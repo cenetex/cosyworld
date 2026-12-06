@@ -2,7 +2,7 @@ import { legalActions, play } from "../../v2/card-game/world.mjs";
 import { greekStart, playGreek as playOpenDoor } from "./open-door.mjs";
 import { greekTravelTargets } from "./greek-travel.mjs";
 import { packDefinition } from "../../v2/card-game/pack-registry.mjs";
-import { MAX_DWELL } from "../../v2/card-game/world/dwell.mjs";
+import { MAX_DWELL, startDwell } from "../../v2/card-game/world/dwell.mjs";
 import { DAY_TURNS, homeOf } from "../../v2/card-game/resident-home.mjs";
 import { openGreekGate } from "./greek-gate.mjs";
 import { beside, findPerson, RETURN_TURNS } from "./find-person.mjs";
@@ -10,6 +10,14 @@ import { beside, findPerson, RETURN_TURNS } from "./find-person.mjs";
 export const AJAX_RESIDENT_WAIT = Math.max(4 * (MAX_DWELL + DAY_TURNS / 2), RETURN_TURNS);
 
 export const ajaxState = (world) => world.packs["greek-drama"];
+export const ODYSSEUS = "greek-odysseus";
+export function bringOdysseus(world, actor = "vale") {
+  const next = structuredClone(world);
+  next.actors[ODYSSEUS].place = next.actors[actor].place;
+  delete next.actors[ODYSSEUS].sleeping;
+  startDwell(next, ODYSSEUS);
+  return next;
+}
 export function ajaxChoice(world, id) {
   const choiceId = `greek-ajax-${id}`;
   const {
@@ -21,6 +29,7 @@ export function ajaxChoice(world, id) {
     on === "give" ? requires.find((c) => c.kind === "holding").item : null;
   const fields =
     on === "give" ? { item, target } : on === "talk" ? { target } : {};
+  if (target === ODYSSEUS) world = bringOdysseus(world);
   if (on === "give" || on === "talk") {
     const canAct = () => legalActions(world).some((action) =>
       action.kind === on && !action.guards &&
@@ -55,6 +64,7 @@ export function ajaxTalk(
   topicId,
   { actor = "vale", target = "greek-ajax-teucer" } = {},
 ) {
+  if (target === ODYSSEUS) world = bringOdysseus(world, actor);
   if (world.actors[target] && !beside(world, target, actor))
     world =
       homeOf(target, world) === world.actors[actor].place
@@ -122,14 +132,21 @@ export function ajaxPlea(route = "public") {
   return ajaxMove(world, "greek-greek-camp");
 }
 
+export const AJAX_LINEN = "greek-shelter-blanket";
+export function carryLinen(world) {
+  const next = structuredClone(world);
+  next.items[AJAX_LINEN].holder = "vale";
+  next.usedUp = next.usedUp.filter((id) => id !== AJAX_LINEN);
+  return next;
+}
+
 export function ajaxGrave(route = "public", witness = true) {
   let world = ajaxPlea(route);
   if (route === "appeal" && witness)
     world = ajaxChoice(world, "witness-appeal");
-  for (const item of ["greek-ajax-tools", "greek-ajax-cloth"])
-    world = playOpenDoor(world, "take", { item });
+  world = carryLinen(playOpenDoor(world, "take", { item: "greek-ajax-tools" }));
   world = ajaxMove(world, "greek-ajax-grave");
-  for (const item of ["greek-ajax-tools", "greek-ajax-cloth"])
+  for (const item of ["greek-ajax-tools", AJAX_LINEN])
     world = playOpenDoor(world, "drop", { item, target: "greek-ajax-grave" });
   world = ajaxChoice(world, "prepare-grave");
   return ajaxChoice(world, "lay-cloth");

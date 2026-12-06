@@ -27,7 +27,6 @@ const FILED = "greek-areopagus-file-atreid-evidence";
 const CONSENT = "greek-cilissa-agrees-to-testify";
 const TESTIFY = "greek-areopagus-hear-cilissa";
 const BENCH = "greek-areopagus-open-witness-bench";
-const WATER = "greek-areopagus-witness-water";
 const ISMENE = "greek-ismene";
 const ELECTRA = "greek-electra-aeschylus";
 const TOMB_QUESTION = "greek-areopagus-question-from-tomb";
@@ -67,8 +66,8 @@ function fileEvidence(t) {
     .give("household-token", "ismene")
     .creonWrit()
     .move("gate")
-    .waitFor("guard")
-    .give("creon-writ", "guard").waitForDeparture("guard", "gate")
+    .waitForDeparture("guard", "gate")
+    .drop("creon-writ")
     .move(COURT)
     .act("talk", { target: "greek-story-aeschylus-eumenides-first" });
 }
@@ -98,7 +97,6 @@ it("hears Electra, escorts Cilissa, and lets a late arrival open the witness ben
   expect(receipts(t)[FILED]).toBe(t.s.turn);
   expect(t.s.packs[PACK].flags[`${STEM}-heard`]).toBeUndefined();
   t.act("talk", { target: ATHENA });
-  expect(entityActive(t.s, WATER)).toBe(false);
   expect(talkChoice(t, ATHENA)).toBe(TOMB_QUESTION);
   expect(talkChoice(t, FURY)).not.toBe(PALACE_QUESTION);
   t.act("talk", { target: ATHENA });
@@ -118,7 +116,6 @@ it("hears Electra, escorts Cilissa, and lets a late arrival open the witness ben
   expect(lastTalk(t.s, CILISSA)).toContain("The Furies listen to every word.");
   expect(ballot(t)).toBeUndefined();
   expect(ballot(t.fork().take(BALLOT).give(BALLOT, FURY))).toBe("second");
-  expect(entityActive(t.s, WATER)).toBe(false);
 
   const shared = dispatchShared({ op: "create", save: encodeSave(t.s) });
   expect(shared.ok, shared.error).toBe(true);
@@ -143,17 +140,11 @@ it("hears Electra, escorts Cilissa, and lets a late arrival open the witness ben
   act("talk", { target: FURY });
   const opened = receipts({ s: world })[BENCH];
   expect(opened).toBe(world.turn);
-  expect(world.items[WATER].holder).toBe(COURT);
-  expect(entityActive(world, WATER)).toBe(true);
   expect(ballot({ s: world })).toBeUndefined();
-
-  act("take", { item: WATER });
-  act("eat", { item: WATER, target: null });
-  expect(world.items[WATER].holder).toBe(COURT);
   act("talk", { target: FURY }, "vale");
   expect(receipts({ s: world })["greek-areopagus-admit-atreid-witnesses"]).toBe(world.turn);
   act("talk", { target: FURY }, "vale");
-  expect(lastTalk(world, FURY)).toContain("Anyone may use the water");
+  expect(lastTalk(world, FURY)).toContain("where the door witnesses can wait");
   expect(receipts({ s: world })[BENCH]).toBe(opened);
   world = handOver(world, BALLOT, "mara");
   act("give", { item: BALLOT, target: FURY });
@@ -166,9 +157,16 @@ it("hears Electra, escorts Cilissa, and lets a late arrival open the witness ben
 it("asks a different follow-up after the Agamemnon palace outcome", () => {
   const agamemnon = "greek-story-aeschylus-agamemnon";
   const t = aeschyleanAccount()
-    .move("argolid-road", TOMB, "argos-palace")
-    .talk(`${agamemnon}-first`)
+    .move("argolid-road", TOMB)
+    .talk(ELECTRA)
+    .move("argos-palace")
+    .act("wait")
+    .take("greek-antigone-grave-honey")
+    .move(TOMB)
+    .give("greek-antigone-grave-honey", "greek-orestes-aeschylus")
     .take(`${agamemnon}-object`)
+    .move("argos-palace")
+    .talk(`${agamemnon}-first`)
     .give(`${agamemnon}-object`, `${agamemnon}-second`)
     .move(TOMB, "argolid-road");
   fileEvidence(t);
@@ -180,6 +178,5 @@ it("asks a different follow-up after the Agamemnon palace outcome", () => {
   expect(lastTalk(t.s, FURY)).toContain(
     "Ask her what the women there told her to change",
   );
-  expect(entityActive(t.s, WATER)).toBe(false);
   expect(ballot(t)).toBeUndefined();
 }, 60_000);

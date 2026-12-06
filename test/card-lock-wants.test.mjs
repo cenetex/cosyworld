@@ -535,6 +535,7 @@ describe("a lock in a real world shows only what the traveler knows", () => {
     for (const def of boxDefs()) {
       if (def.kind === "ship" && !entityActive(s, def.at)) continue;
       if (def.kind === "way" && academyRoom(def.id)) continue;
+      if (def.route?.travelerRequires?.some((c) => c.kind === "traveler_is" && !c.actors.includes("vale"))) continue;
       if (def.guard && !def.route && !guardOf(s, def.at, def.id, "vale")) continue;
       const goalsOfBox = goalsFor(s, def, "vale").slice(0, MOST_GOALS);
       if (!goalsOfBox.length) empty.push(`${def.kind}:${def.at}>${def.id}`);

@@ -4,8 +4,8 @@ import { createWorld, decodeSave } from "../v2/card-game/world.mjs";
 import { packThings } from "../v2/card-game/pack-registry.mjs";
 import { mergeItems } from "../v2/card-game/world/merged-items.mjs";
 
-const OLD = "greek-truce-wine",
-  NEW = "greek-unmixed-wine",
+const OLD = "greek-pitch-jar",
+  NEW = "greek-healing-earth",
   OTHER = "greek-gold-cup";
 const world = () => createWorld({ seed: 3 });
 const carried = (s, actor) =>

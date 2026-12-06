@@ -93,9 +93,9 @@ describe("authored character expression", () => {
       expect(validExpression(profile, text)).toBe(false);
   });
 
-  it("keeps a physical reply as narration through local generation and reload", () => {
-    profiles.moth.expression = people.moth.expression = "movement";
+  it("keeps a muted avatar's physical reply as narration through generation and reload", () => {
     const world = createWorld();
+    world.actors.moth.curses = { mute: { by: "vale", turn: 0 } };
     world.actors.moth.place = world.actors.vale.place = "station";
     const context = narrativeContext(world);
     context.speakers = ["vale", "moth"];
@@ -116,7 +116,7 @@ describe("authored character expression", () => {
     );
     expect(line.kind).toBe("narration");
     expect(isSceneText(line)).toBe(true);
-    expect(expressionLabel(profiles.moth, line.text)).toBe(line.text);
+    expect(context.entities.find(({ id }) => id === "moth").expression).toBe("movement");
     const loaded = decodeSave(encodeSave(next));
     expect(loaded.log.find((entry) => entry.seq === line.seq)).toEqual(line);
     response.entries.find((entry) => entry.id === "moth").text =

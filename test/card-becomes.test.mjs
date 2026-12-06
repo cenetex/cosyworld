@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { createWorld, decodeSave, encodeSave, legalActions, play, validateWorld } from "../v2/card-game/world.mjs";
+import { createWorld, decodeSave, encodeSave, legalActions, play, validateWorld, wantAPI } from "../v2/card-game/world.mjs";
 import { entityActive } from "../v2/card-game/pack-registry.mjs";
 import { rankOf } from "../v2/card-game/level-tiers.mjs";
 import { nameOf } from "../v2/card-game/world/catalog.mjs";
 import { residentForm, settleForms, unbecome } from "../v2/card-game/world/forms.mjs";
 import { beginHistory } from "../v2/card-game/world/history.mjs";
 import { changes } from "../v2/scripts/world-history.mjs";
-import { stagedNext } from "../v2/card-game/want.mjs";
+import { settleWants, stagedNext } from "../v2/card-game/want.mjs";
+import { cardsFor } from "./fixtures/fate-stacks.mjs";
 import { stagedWants } from "../v2/card-game/want-talk.mjs";
 import { factionPass, factions, factionTable, membersOf } from "../v2/card-game/faction.mjs";
 import senses from "../v2/card-game/senses.json" with { type: "json" };
@@ -83,6 +84,21 @@ describe("a form that becomes another person", () => {
     expect(residentForm(s, oedipus).senses).toEqual(["blind"]);
   });
 
+  it("puts the painting of Tiresias in the Bard's hands once Ismene has changed", () => {
+    const s = world(),
+      painting = "greek-painting-tiresias";
+    s.items[token].holder = ismene;
+    at(s, ismene, 4);
+    expect(s.items[painting].holder).toBe("greek-rhapsode");
+    expect(entityActive(s, painting)).toBe(false);
+    at(s, ismene, 6);
+    expect(figures(s)).toEqual([tiresias]);
+    expect(s.items[painting].holder).toBe("greek-rhapsode");
+    expect(entityActive(s, painting)).toBe(true);
+    delete s.items[painting];
+    expect(entityActive(decodeSave(JSON.stringify(s)), painting)).toBe(true);
+  });
+
   it("turns wants for Ismene into wants for Tiresias once she has changed", () => {
     const s = world();
     s.items[token].holder = ismene;
@@ -125,7 +141,35 @@ describe("a form that becomes another person", () => {
     s.items["greek-olive-branch"].holder = tiresias;
     const loaded = decodeSave(JSON.stringify(s));
     expect(figures(loaded)).toEqual([ismene]);
-    expect(loaded.actors[tiresias].place).toBe("greek-sanctuary");
+    expect(loaded.actors[tiresias].place).toBe("greek-fates-terrace");
     expect(loaded.items["greek-olive-branch"].holder).toBe(branch);
+  });
+});
+
+describe("a form that lays a fate on the one given to", () => {
+  it("records who received the gift that met a want", () => {
+    const s = world();
+    s.actors[ismene].want = { kind: "item", target: token, since: s.turn, refusals: 0, step: { verb: "give", to: oedipus } };
+    settleWants(s, [ismene], wantAPI(s), { kind: "give", actor: ismene, target: oedipus, item: token, accepted: true });
+    expect(s.actors[ismene].gift).toBe(oedipus);
+  });
+
+  it("sends blindness to the blind Fate for the one Ismene crowned when she becomes Tiresias", () => {
+    const s = world();
+    s.items[token].holder = ismene;
+    at(s, ismene, 4);
+    s.actors[ismene].gift = oedipus;
+    at(s, ismene, 6);
+    expect(s.became).toEqual({ [ismene]: tiresias });
+    expect(cardsFor(s, oedipus)).toEqual([{ fate: "blind", for: oedipus, by: tiresias, turn: s.turn }]);
+    expect(s.actors[oedipus].curses).toBeUndefined();
+    expect(() => validateWorld(s)).not.toThrow();
+  });
+
+  it("lays nothing when the want was not met by a gift", () => {
+    const s = world();
+    s.items[token].holder = ismene;
+    at(at(s, ismene, 4), ismene, 6);
+    expect(cardsFor(s, oedipus)).toEqual([]);
   });
 });

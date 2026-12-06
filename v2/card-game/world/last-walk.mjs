@@ -1,9 +1,9 @@
 import { dormant, packPeople } from "../pack-registry.mjs";
 import { transportPlace } from "../pack-transport.mjs";
-import { levelTier } from "../level-tiers.mjs";
 import { seeded } from "./fates.mjs";
 import { fateTraits } from "./forms.mjs";
 import { doomable } from "./prophecy.mjs";
+import { layFate, walked } from "./fate-cards.mjs";
 
 const standing = (s, id, place) => ({ ...s, actors: { ...s.actors, [id]: { ...s.actors[id], place } } });
 
@@ -19,27 +19,24 @@ export function farthestPlace(s, id, exits) {
   return seeded(s, `last-walk:${id}`, [...depth].filter(([, d]) => d === far).map(([place]) => place));
 }
 
-function foretell(s, id, level) {
+function foretell(s, id) {
   const place = s.actors[id].place;
   const doomed = seeded(s, `last-walk:${id}:${place}`, Object.keys(s.actors).filter((other) => doomable(s, other, id)));
-  if (doomed) s.actors[doomed].doom = { by: id, turn: s.turn, tier: levelTier(level(s, doomed)).rank, want: true };
+  if (doomed) layFate(s, doomed, id, "death");
 }
 
 export function settleLastWalk(s, level, exits) {
   for (const [id, a] of Object.entries(s.actors)) {
-    if (a.fate || dormant(s, id) || !fateTraits(s, id).lastWalk) continue;
-    if (!a.lastWalk) {
-      a.lastWalk = { stops: [a.place] };
-      a.exile = farthestPlace(s, id, exits);
-    }
+    if (a.fate || dormant(s, id) || !fateTraits(s, id).lastWalk || walked(a)) continue;
+    a.lastWalk ??= { stops: [a.place], to: farthestPlace(s, id, exits) };
     if (!a.lastWalk.stops.includes(a.place)) {
       a.lastWalk.stops.push(a.place);
-      if (a.place !== a.exile) foretell(s, id, level);
+      if (a.place !== a.lastWalk.to) foretell(s, id);
     }
-    if (a.place !== a.exile) a.homeward = true;
+    if (a.place !== a.lastWalk.to) a.homeward = true;
     else {
-      a.fate = { state: "shade", place: a.place, turn: s.turn };
-      a.want = null;
+      a.exile = null;
+      delete a.fateCards?.death;
       delete a.homeward;
     }
   }

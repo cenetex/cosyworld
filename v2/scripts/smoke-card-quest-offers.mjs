@@ -640,7 +640,7 @@ try {
       assert.equal((await t.state()).actors.vale.place, gate);
       assert.equal(await fold.getAttribute("data-face"), "down", "it lies face down on arrival");
       assert.equal((await page.evaluate((id) => [...document.querySelectorAll("#hand > .card-frame")]
-        .filter((f) => !f.hidden && f.dataset.holder === id).map((f) => f.dataset.questId ?? f.querySelector(".card").dataset.card), gate)).at(-1),
+        .filter((f) => !f.hidden && f.dataset.holder === id && f.querySelector(".card")?.dataset.locked !== "true").map((f) => f.dataset.questId ?? f.querySelector(".card").dataset.card), gate)).at(-1),
         `offer:${gate}`, "it fans after the place's things");
       assert.equal(await card.getAttribute("data-unrevealed"), "true");
       assert.doesNotMatch(await surfaces(page), /\bfigs\b/iu);

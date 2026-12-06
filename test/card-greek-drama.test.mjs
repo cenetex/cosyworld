@@ -7,6 +7,7 @@ import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import { ajaxTalk } from "./helpers/greek-ajax.mjs";
 import {
   knowsLane,
+  learnLane,
   summonTransport,
   transportPlace,
 } from "../v2/card-game/pack-transport.mjs";
@@ -38,11 +39,13 @@ import {
   conditionsMet,
   entityActive,
   packDefinition,
+  packGiveChoice,
   transports,
 } from "../v2/card-game/pack-registry.mjs";
 
 import { endStandoff } from "./helpers/standoff.mjs";
 import { act as playAct, reload } from "./helpers/play.mjs";
+import { standAside } from "./helpers/greek-gate.mjs";
 import { SAVE_SCHEMA } from "../v2/card-game/legacy-saves.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
 import { stowProvisions } from "./helpers/provisions.mjs";
@@ -139,6 +142,7 @@ function move(world, target, planned = false) {
     )
       world = act(world, "wait");
   }
+  standAside(world, "move", { target });
   expect(exits(world, world.actors.vale.place, "vale")).toContain(target);
   expect(availableCards(world)).toContain(target);
   const action = cardPlay(world, [target]).action;
@@ -174,6 +178,7 @@ function reachHelen(world, destination, evidence) {
     if (!legalActions(world).some((a) => a.kind === "talk" && a.target === "greek-pagasae-pilot"))
       world = act(world, "wait");
     world = ajaxTalk(world, `lane:${PAGASAE}>${LEMNOS}`, { target: "greek-pagasae-pilot" });
+    learnLane(world, "vale", LEMNOS, "greek-thrace");
   }
   return sailTo(move(world, SCYLLA), destination);
 }
@@ -389,18 +394,31 @@ describe("Greek choices and their receipts", () => {
     expect(roads).not.toContain("greek-troy-beach");
   });
   it("keeps a saved completed burial complete when supplies reach the Hollow", () => {
-    const world = funeralJourney().buried;
+    let world = reload(funeralJourney().buried);
     const hollow = "greek-polynices-hollow";
-    world.actors.vale.place = hollow;
-    world.actors["greek-antigone"].place = hollow;
+    const receipt = done(world, "bury-polynices");
+    world = take(move(world, "greek-athens"), "greek-agora-olives");
+    world = act(move(world, "greek-olive-press"), "drop", {
+      item: "greek-agora-olives", target: "greek-olive-press",
+    });
+    expect(world.usedUp).not.toContain("greek-oil-flask");
+    world = take(world, "greek-oil-flask");
+    world = act(move(world, hollow), "drop", {
+      item: "greek-oil-flask", target: hollow,
+    });
+    world = act(move(world, BATTLEFIELD), "accompany", {
+      target: "greek-antigone", destination: hollow,
+    });
+    world = reload(world);
     for (const item of ["greek-oil-flask", "greek-shovel"])
-      world.items[item].holder = hollow;
+      expect(world.items[item].holder).toBe(hollow);
     expect(stateOf(world).flags["greek-burial-performed"]).toBe(true);
-    expect(
-      legalActions(reload(world)).filter(
-        (a) => a.choiceId === "greek-anoint-polynices",
-      ),
-    ).toEqual([]);
+    expect(done(world, "bury-polynices")).toBe(receipt);
+    expect(world.actors["greek-antigone"].place).toBe(hollow);
+    world = take(world, "greek-oil-flask");
+    expect(packGiveChoice(world, {
+      kind: "give", actor: "vale", item: "greek-oil-flask", target: "greek-antigone",
+    })).toBeNull();
   });
 });
 
@@ -455,12 +473,17 @@ describe("Before the Burial", () => {
     const turns = [beforeAnoint, anointed, veiled, buried].map((w) => w.turn);
     expect(turns).toEqual([...turns].sort((a, b) => a - b));
     expect(new Set(turns).size).toBe(4);
-    expect(anointed.items["greek-oil-flask"].holder).toBe("greek-colonus");
+    expect(anointed.usedUp).toContain("greek-oil-flask");
+    expect(anointed.items["greek-oil-flask"]).toEqual({ holder: COURTYARD, history: [] });
+    expect(done(anointed, "anoint-polynices")).toBe(anointed.turn);
+    expect(anointed.log.at(-1)).toMatchObject({
+      verb: "give", itemId: "greek-oil-flask", targetId: "greek-antigone", accepted: true,
+    });
     expect(veiled.gone).toEqual(["cloth"]);
     expect(entityActive(buried, "greek-colonus")).toBe(true);
     expect(entityActive(buried, "greek-eleusis")).toBe(true);
-    const oilAgain = take(move(buried, "greek-colonus"), "greek-oil-flask");
-    expect(oilAgain.items["greek-oil-flask"].holder).toBe("vale");
+    expect(reload(buried).usedUp).toContain("greek-oil-flask");
+    expect(availableCards(move(buried, COURTYARD))).not.toContain("greek-oil-flask");
     expect(buried.items["greek-shovel"].holder).toBe("greek-polynices-hollow");
     expect(stateOf(buried).flags).toMatchObject({
       "greek-burial-performed": true,
@@ -576,7 +599,7 @@ describe("incompatible histories become playable branches", () => {
     [
       "evidence stolen from an inactive account",
       (world) => {
-        world.items["greek-argos-palace-honey"].holder = "vale";
+        world.items["greek-story-aeschylus-agamemnon-object"].holder = "vale";
       },
     ],
     [
@@ -658,10 +681,10 @@ describe("incompatible histories become playable branches", () => {
   );
 
   it.each([
-    ["aeschylus", "greek-argos-tomb", "greek-argos-palace-honey", "hearing"],
+    ["aeschylus", "greek-argos-tomb", "greek-antigone-grave-honey", "hearing"],
     ["sophocles", "greek-mycenae-palace", "greek-ash-urn", "hearing"],
-    ["euripides", "greek-argive-farm", "greek-argive-jury-cheese", "hearing"],
-    ["euripides", "greek-argive-farm", "greek-argive-jury-cheese", "refusal"],
+    ["euripides", "greek-argive-farm", "greek-agora-cheese", "hearing"],
+    ["euripides", "greek-argive-farm", "greek-agora-cheese", "refusal"],
   ])(
     "offers the %s Atreid history at %s with %s and %s",
     (branch, destination, evidence, response) => {
@@ -696,7 +719,9 @@ describe("incompatible histories become playable branches", () => {
         world = endWar(world, THEBES_ARGOS);
         world.usedUp = world.usedUp.filter((id) => id !== evidence);
         world.items[evidence].holder = "vale";
-      } else world = take(move(world, kept.holder), evidence);
+      } else if (kept.startsUsed)
+        world = take(act(move(world, "greek-argos-palace"), "wait"), evidence);
+      else world = take(move(world, kept.holder), evidence);
       world = walk(
         reload(world),
         ...(branch === "aeschylus" ? [destination] : approach.toReversed().slice(1)),

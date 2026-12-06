@@ -1,77 +1,18 @@
 {
   "items": {
-    "greek-acharnae-oil": {
-      "type": "greek-oil-flask",
-      "holder": "greek-acharnae",
-      "home": "greek-acharnae",
-      "startsUsed": true,
-      "locked": {
-        "by": "greek-story-aristophanes-acharnians-first",
-        "consumes": ["greek-agora-olives", "greek-press"]
-      },
-      "absentReturn": true
-    },
-    "greek-trachis-linen": {
-      "type": "greek-shelter-blanket",
-      "holder": "greek-trachis",
-      "home": "greek-trachis",
-      "startsUsed": true,
-      "locked": {
-        "by": "greek-story-sophocles-women-of-trachis-first",
-        "consumes": ["greek-wool-bale", "greek-loom"]
-      },
-      "absentReturn": true
-    },
     "greek-delphi-wreath": {
       "name": "Oracle Wreath",
       "holder": "greek-ion-court",
       "home": "greek-ion-court",
+      "office": "greek-ion-court",
       "art": "assets/greek-drama/oracle-wreath.webp",
       "seed": "A wreath a traveler wears home from an oracle.",
       "startsUsed": true,
       "locked": {
         "by": "greek-story-euripides-ion-first",
-        "consumes": ["greek-olive-sprig", "greek-wool-bale"]
+        "consumes": ["greek-olive-sprig", "greek-wool-fillets"]
       },
       "absentReturn": true
     }
-  },
-  "choices": [
-    {
-      "id": "greek-acharnae-press-oil",
-      "subject": "greek-story-aristophanes-acharnians-first",
-      "at": "greek-acharnae",
-      "on": "give",
-      "humanOnly": true,
-      "repeats": true,
-      "text": "Dicaeopolis tips the Olives into his press and sets a flask of Olive Oil on the bench.",
-      "requires": [
-        { "kind": "holding", "item": "greek-agora-olives", "role": "actor" },
-        { "kind": "item_at", "item": "greek-press", "place": "greek-acharnae" }
-      ],
-      "effects": [
-        { "kind": "retire_item", "item": "greek-agora-olives" },
-        { "kind": "retire_item", "item": "greek-press" },
-        { "kind": "drop_item", "item": "greek-acharnae-oil" }
-      ]
-    },
-    {
-      "id": "greek-trachis-weave-linen",
-      "subject": "greek-story-sophocles-women-of-trachis-first",
-      "at": "greek-trachis",
-      "on": "give",
-      "humanOnly": true,
-      "repeats": true,
-      "text": "Deianeira sets the Wool on her loom and weaves a length of Linen. She folds it on the bench.",
-      "requires": [
-        { "kind": "holding", "item": "greek-wool-bale", "role": "actor" },
-        { "kind": "item_at", "item": "greek-loom", "place": "greek-trachis" }
-      ],
-      "effects": [
-        { "kind": "retire_item", "item": "greek-wool-bale" },
-        { "kind": "retire_item", "item": "greek-loom" },
-        { "kind": "drop_item", "item": "greek-trachis-linen" }
-      ]
-    }
-  ]
+  }
 }

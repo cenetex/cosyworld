@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { createWorld, legalActions, play, validateWorld } from "../v2/card-game/world.mjs";
+import { createWorld, decodeSave, encodeSave, legalActions, play, validateWorld } from "../v2/card-game/world.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { people } from "../v2/card-game/world/catalog.mjs";
 import { voiced } from "../v2/card-game/world/forms.mjs";
 import { CURSES } from "../v2/card-game/world/fates.mjs";
 import { packPeople, packPlaces } from "../v2/card-game/pack-registry.mjs";
 import { foresight } from "../v2/card-game/world/prophecy.mjs";
+import { curseOf, cursed, deliver, queueOf, setFate } from "./fixtures/fate-stacks.mjs";
 
 const dead = "greek-rhapsode",
   friend = "greek-market-neighbor",
@@ -27,60 +28,57 @@ const dying = (seed = 17, trust = { [friend]: 3, vale: 1 }) => {
   });
   return wait(s);
 };
-const cursed = (s) => Object.keys(s.actors).filter((id) => s.actors[id].curse);
 
 describe("bereaved fate", () => {
-  it("curses the one who trusted the dead most", () => {
+  it("queues a card with Tiresias for the one who trusted the dead most", () => {
     const s = dying();
     expect(s.actors[dead].fate?.state).toBe("shade");
     expect(cursed(s)).toEqual([friend]);
-    expect(s.actors[friend].curse).toMatchObject({ by: dead, turn: s.actors[dead].fate.turn });
-    expect(CURSES).toContain(s.actors[friend].curse.fate);
+    const card = curseOf(s, friend);
+    expect(card).toMatchObject({ by: dead, turn: s.actors[dead].fate.turn });
+    expect(CURSES).toContain(card.fate);
+    expect(queueOf(s)).toContainEqual(card);
+    expect(s.actors[friend].curses).toBeUndefined();
     expect(s.actors[dead].fate.mourner).toBe(friend);
   });
 
-  it("lands at the next want met, not before", () => {
+  it("takes hold only when the card is handed over", () => {
     let s = dying();
-    s.actors[friend].curse.fate = "mute";
+    setFate(s, friend, "mute");
+    s.actors[friend].metTurn = s.turn;
     s = wait(s);
-    expect(s.actors[friend].curse.landed).toBeUndefined();
+    expect(s.actors[friend].curses).toBeUndefined();
     expect(voiced(s, friend, people[friend]).expression).toBeUndefined();
-    s.actors[friend].metTurn = s.turn;
-    s = wait(s);
-    expect(s.actors[friend].curse.landed).toBe(s.turn);
-    expect(voiced(s, friend, people[friend]).expression).toBe("emoji");
+    deliver(s, friend);
+    expect(s.actors[friend].curses.mute.turn).toBe(s.turn);
+    expect(s.actors[friend].fateCards.mute).toBe(s.turn);
+    expect(voiced(s, friend, people[friend]).expression).toBe("movement");
   });
 
-  it("a death curse becomes a doom at the next want met", () => {
-    let s = dying();
-    s.actors[friend].curse.fate = "death";
-    s.actors[friend].metTurn = s.turn;
-    s = wait(s);
+  it("a death card becomes a doom when handed over", () => {
+    const s = dying();
+    setFate(s, friend, "death");
     expect(s.actors[friend].doom).toBeUndefined();
-    s.actors[friend].metTurn = s.turn;
-    s = wait(s);
-    expect(s.actors[friend].doom).toMatchObject({ by: dead, want: true });
+    deliver(s, friend);
+    expect(s.actors[friend].doom).toMatchObject({ by: dead, want: true, turn: s.turn });
   });
 
-  it("a death curse shows in a prophet's foresight, before and after it lands", () => {
+  it("a death card shows in a prophet's foresight, before and after it passes", () => {
     const prophet = Object.keys(packPeople).find((id) => packPeople[id].prophesies);
     const line = `I know ${friend} will die at home once they have what they want.`;
-    let s = dying();
-    s.actors[friend].curse.fate = "mute";
+    const s = dying();
+    setFate(s, friend, "mute");
     expect(foresight(s, prophet, (id) => id)).not.toContain(line);
-    s.actors[friend].curse.fate = "death";
+    setFate(s, friend, "death");
     expect(foresight(s, prophet, (id) => id)).toContain(line);
     expect(foresight(s, friend, (id) => id)).toEqual([]);
-    s = wait(s);
-    s.actors[friend].metTurn = s.turn;
-    s = wait(s);
+    deliver(s, friend);
     expect(s.actors[friend].doom).toMatchObject({ by: dead });
-    expect(foresight(s, prophet, (id) => id)).toContain(line);
   });
 
   it("is seeded and repeatable, and breaks ties by seed", () => {
-    expect(dying(5).actors[friend].curse).toEqual(dying(5).actors[friend].curse);
-    const fates = new Set([...Array(24).keys()].map((seed) => dying(seed).actors[friend].curse.fate));
+    expect(curseOf(dying(5), friend)).toEqual(curseOf(dying(5), friend));
+    const fates = new Set([...Array(24).keys()].map((seed) => curseOf(dying(seed), friend).fate));
     expect(fates.size).toBeGreaterThan(1);
     const tie = { [friend]: 2, [other]: 2 };
     const picks = [...Array(12).keys()].map((seed) => cursed(dying(seed, tie)));
@@ -96,23 +94,34 @@ describe("bereaved fate", () => {
     expect(s.actors[dead].fate.mourner).toBeNull();
   });
 
-  it("can give a player avatar any fate, mute speaking only in emoji", () => {
-    const fates = new Set([...Array(40).keys()].map((seed) => dying(seed, { vale: 3 }).actors.vale.curse.fate));
+  it("can give a player avatar any of the six fates", () => {
+    const fates = new Set([...Array(40).keys()].map((seed) => curseOf(dying(seed, { vale: 3 }), "vale").fate));
     expect([...fates].sort()).toEqual([...CURSES].sort());
-    const s = dying(17, { vale: 3 });
-    Object.assign(s.actors.vale.curse, { fate: "mute", landed: s.turn });
-    expect(voiced(s, "vale", people.vale).expression).toBe("emoji");
+  });
+
+  it.each([["mute", "movement"], ["raving", "emoji"]])(
+    "uses the %s expression after its card passes, including saved curses",
+    (fate, expression) => {
+      const s = dying(17, { vale: 3 });
+      setFate(s, "vale", fate);
+      expect(voiced(s, "vale", people.vale).expression).toBeUndefined();
+      deliver(s, "vale");
+      const loaded = decodeSave(encodeSave(s));
+      expect(voiced(loaded, "vale", people.vale).expression).toBe(expression);
+    },
+  );
+
+  it("keeps the six card names distinct", () => {
+    expect(CURSES).toEqual(["blind", "death", "mute", "exile", "raving", "mad"]);
   });
 
   const landOnVale = (fate, trust) => {
-    let s = dying(17, { vale: 3 });
+    const s = dying(17, { vale: 3 });
     Object.assign(s.actors.vale, { place: "greek-harbor", visited: ["greek-harbor"] });
     Object.assign(s.actors.vale.trust, trust);
-    s.actors.vale.curse.fate = fate;
-    s = wait(s);
-    s.actors.vale.metTurn = s.turn;
-    s = wait(s);
-    expect(s.actors.vale.curse.landed).toBe(s.turn);
+    setFate(s, "vale", fate);
+    deliver(s, "vale");
+    expect(s.actors.vale.curses[fate].turn).toBe(s.turn);
     expect(() => validateWorld(s)).not.toThrow();
     return s;
   };

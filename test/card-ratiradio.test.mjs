@@ -8,6 +8,7 @@ import {
   plan,
 } from "../v2/card-game/world.mjs";
 import { availableCards, sealedReason } from "../v2/card-game/cards.mjs";
+import { backdrop } from "../v2/card-game/scene.mjs";
 import { questFaceKey } from "../v2/card-game/card-entry.mjs";
 import { knowsFact, questFactId } from "../v2/card-game/knowledge.mjs";
 import { tableQuest } from "../v2/card-game/quest-hand.mjs";
@@ -165,7 +166,7 @@ it("rejects duplicate or ambiguous authored quest stages", () => {
 
 it("walks the full return, introduces both residents at home, then keeps the unlock", () => {
   let s = fixture();
-  expect(packPeople[rati]).toMatchObject({ home, levelAtHome: true });
+  expect(packPeople[rati]).toMatchObject({ home });
   for (const [step, [kind, target]] of route.entries()) {
     s = act(s, kind, target);
     if (step < arrive) {
@@ -450,10 +451,12 @@ it("keeps the entrance open while the key lies anywhere inside, shut once it is 
   for (const room of station) {
     const s = put(fixture(), "station-key", room, entrancePlace);
     expect(canMove(s, id("staff-kitchen")), `key at ${room}`).toBe(true);
+    expect(backdrop(entrancePlace, s)).toBe("./assets/ratiradio/behind-station-staff-open.webp");
   }
   for (const away of ["pond", "clearing", "station", entrancePlace]) {
     const s = put(fixture(), "station-key", away, entrancePlace);
     expect(canMove(s, id("staff-kitchen")), `key at ${away}`).toBe(false);
+    expect(backdrop(entrancePlace, s)).toBe("./assets/shared/places/behind-station.webp");
   }
   // Carried by a traveler, it opens for that traveler.
   expect(canMove(put(fixture(), "station-key", "vale", "station"), id("staff-kitchen"))).toBe(false);
@@ -519,6 +522,7 @@ it("opens the Broadcast Booth by talking with RATi while holding the figurine", 
   s = act(s);
   expect(flags(s)["booth-open"]).toBeUndefined();
   expect(canMove(s, id("broadcast-booth"))).toBe(false);
+  expect(backdrop(home, s)).toBe("./assets/ratiradio/listening-room.webp");
   // Talking with RATi without the figurine opens nothing either.
   s = act(s, "drop", id("raven-figurine"));
   s = gather(s, rati);
@@ -529,6 +533,7 @@ it("opens the Broadcast Booth by talking with RATi while holding the figurine", 
   expect(box(s, id("broadcast-booth")).locked).toBe(true);
   s = reload(act(s, "talk", rati));
   expect(flags(s)["booth-open"]).toBe(true);
+  expect(backdrop(home, s)).toBe("./assets/ratiradio/listening-room-booth-open.webp");
   expect(box(s, id("broadcast-booth")).locked).toBe(false);
   // The way stays open once the figurine is set down; Raven still waits on
   // her three things.

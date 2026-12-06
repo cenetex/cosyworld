@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "elysium",
   "packId": "cosyworld.elysium",
-  "revision": 6,
+  "revision": 7,
   "name": "Elysium",
   "description": "Gold in the void. Filaments join stone islands, where silver figures keep strange tokens. Beyond the Gold Spiral an unlit passage leads to an old observatory.",
   "entry": "elysium-void-001",
@@ -142,7 +142,7 @@
       "name": "Void 008",
       "persona": "In the Sum Gallery, gold strands pass through a tall stone loom. Three and five are picked out on separate bronze combs. Eight threads emerge over the open terrace. On either side of the loom is a groove for a new filament. One filament leads back to the Still Observatory.",
       "exits": ["elysium-observatory"],
-      "backdrop": "assets/elysium/void-008.png"
+      "backdrop": "assets/elysium/void-008.webp"
     },
     "elysium-void-013": {
       "music": [
@@ -152,7 +152,7 @@
       "name": "Void 013",
       "persona": "In the Thirteenfold, two pale mirrors send a star back and forth over basalt steps. The near rail is engraved with five marks and the far one with eight. Thirteen pinpoints hang between them. One filament returns to the Sum Gallery. A narrow groove climbs away between the mirrors.",
       "exits": ["elysium-void-008"],
-      "backdrop": "assets/elysium/void-013.png"
+      "backdrop": "assets/elysium/void-013.webp"
     },
     "elysium-void-019": {
       "music": [
@@ -162,7 +162,7 @@
       "name": "Void 019",
       "persona": "At the Prime Well, dark indigo rings step down into a shaft. Nineteen apertures cut the upper rail, with tiny gold lamps picking out the primes. A single filament crosses the lowest ring back to the Sum Gallery.",
       "exits": ["elysium-void-008"],
-      "backdrop": "assets/elysium/void-019.png"
+      "backdrop": "assets/elysium/void-019.webp"
     },
     "elysium-void-021": {
       "music": [
@@ -172,7 +172,7 @@
       "name": "Void 021",
       "persona": "In the Convergence, eight jade steps rise to meet thirteen on the opposite side of a low cloud. Where the two runs join, a fixed star throws a long shadow across the stone. From the outermost terrace, a gold filament descends to the Thirteenfold.",
       "exits": ["elysium-void-013"],
-      "backdrop": "assets/elysium/void-021.png"
+      "backdrop": "assets/elysium/void-021.webp"
     }
   },
   "avatars": {

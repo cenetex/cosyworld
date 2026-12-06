@@ -1,0 +1,34 @@
+{
+  "items": {
+    "greek-ion-weaving": {
+      "name": "Unfinished Weaving",
+      "holder": "greek-delphi",
+      "home": "greek-delphi",
+      "art": "assets/greek-drama/ajax-cloth.png",
+      "seed": "A girl’s weaving, never finished, with a Gorgon at its centre and serpents at its edge.",
+      "requires": [{ "kind": "choice_unset", "key": "greek-story-euripides-ion-outcome" }],
+      "absentReturn": true
+    },
+    "greek-ion-gorgon": {
+      "name": "Gold Gorgon",
+      "holder": "greek-story-aeschylus-eumenides-first",
+      "home": "greek-areopagus",
+      "art": "assets/greek-drama/ajax-shield.png",
+      "seed": "A small Gorgon’s head in gold, made to hang at an infant’s throat.",
+      "requires": [{ "kind": "choice_unset", "key": "greek-story-euripides-ion-outcome" }],
+      "absentReturn": true
+    },
+    "greek-ion-serpents": {
+      "name": "Serpent Necklace",
+      "holder": "greek-acropolis",
+      "home": "greek-acropolis",
+      "art": "assets/greek-drama/household-token.png",
+      "seed": "Two golden serpents on a chain, the heirloom of the house of Erechtheus.",
+      "requires": [
+        { "kind": "flag", "key": "greek-story-euripides-ion-heard", "value": true },
+        { "kind": "choice_unset", "key": "greek-story-euripides-ion-outcome" }
+      ],
+      "absentReturn": true
+    }
+  }
+}

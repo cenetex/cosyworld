@@ -3,6 +3,7 @@ import { controlledByHuman, humanAvatarIds, sharedEnabled } from "./human-cast.m
 import {
   entityActive,
   crossings,
+  entranceGuides,
   isFood,
   released,
   isPackActor,
@@ -19,17 +20,20 @@ import {
 import forest from "./forest.json" with { type: "json" };
 import { DAYLIGHT_TURNS, packDiscovered, runHash } from "./pack-rules.mjs";
 import { validGlimpse } from "./glimpse.mjs";
-import { authoredWant, stagedWants } from "./want-talk.mjs";
+import { authoredWant, stagedChoices, stagedWants } from "./want-talk.mjs";
 import { validOffered } from "./offer-chance.mjs";
 import { MAX_DWELL } from "./world/dwell.mjs";
 import { elysiumResidentAnchored } from "./elysium-models.mjs";
 import { knowsFact, questFactId, questTerms } from "./knowledge.mjs";
 import { gainTrust } from "./world/company.mjs";
 import { HEARD_FROM, heardWant, validRumours } from "./world/rumours.mjs";
-import { LEVEL_CAP, rankOf, trackLevel } from "./level-tiers.mjs";
+import { LEVEL_CAP, levelFor, levelReady, rankOf, trackLevel } from "./level-tiers.mjs";
 import { formHome, residentForm, settleForms } from "./world/forms.mjs";
 import { doomDue, settleProphecy } from "./world/prophecy.mjs";
-import { settleCurses } from "./world/fates.mjs";
+import { settleCurses } from "./world/fate-cards.mjs";
+import { crownWant, learnHeirs, rivalCurse, rivalries } from "./world/office.mjs";
+import { rootHolder } from "./world/items.mjs";
+import { heirloomTable, heirloomWant } from "./world/heirloom.mjs";
 import { settleLastWalk } from "./world/last-walk.mjs";
 import { homeOf } from "./resident-home.mjs";
 import {
@@ -83,7 +87,7 @@ export const travels = (id, s = null) =>
   humanAvatarIds.includes(id);
 
 // Experience reaches each level on a rising curve: 0, 1, 3, 6, 10 ... points.
-export const levelFor = (xp) => Math.floor((1 + Math.sqrt(1 + 8 * xp)) / 2);
+export { levelFor };
 const rankAt = (s, id) =>
   s.actors[id]?.level ?? levelFor(s.actors[id]?.xp || 0);
 export const PLACE_FROM = "quest:place:";
@@ -93,17 +97,22 @@ export const levelOf = (s, id) =>
   humanAvatarIds.includes(id)
     ? arcanaLevel(s, id)
     : trackLevel(placeRank(s, id) ?? rankAt(s, id));
-// Opted-in residents bank experience while away. Their authored home stays
+// Residents bank experience while away. Their authored home stays
 // fixed even when a journey or a visit changes their latest sanctuary.
+export const levelHome = (s, id) =>
+  humanAvatarIds.includes(id) || Object.hasOwn(s.actors[id] ?? {}, "exile")
+    ? null
+    : formHome(s, id) ?? packPeople[id]?.home ?? forest.people[id]?.home ?? null;
+const banked = (s, id) => levelReady(s.actors[id]);
 export const levelReturnHome = (s, id) =>
-  packPeople[id]?.levelAtHome && !s.actors[id].fate && levelFor(s.actors[id].xp) > rankAt(s, id)
-    ? formHome(s, id) ?? packPeople[id].home
+  banked(s, id) && levelHome(s, id)
+    ? levelHome(s, id)
     : doomDue(s, id, levelOf) && !humanAvatarIds.includes(id) ? homeOf(id, s) : null;
-export function settleHomeLevels(s, exits) {
+export function settleHomeLevels(s, exits, reach) {
   for (const id of Object.keys(s.actors)) {
-    const home = levelReturnHome(s, id);
+    const home = levelHome(s, id);
     if (
-      home && packPeople[id]?.levelAtHome &&
+      home && banked(s, id) &&
       s.actors[id].place === home &&
       entityActive(s, id) &&
       entityActive(s, home)
@@ -113,7 +122,7 @@ export function settleHomeLevels(s, exits) {
   settleForms(s, (a, id) => setWant(a, stagedNext(s, id)));
   settleProphecy(s, { level: levelOf, rank: (key) => mixed(runHash(s, key)), home: (w, id) => homeOf(id, w) });
   settleLastWalk(s, levelOf, exits);
-  settleCurses(s, levelOf);
+  settleCurses(s, levelOf, reach);
 }
 export const rankXp = (r) => (r * (r - 1)) / 2;
 export const startXp = (id) =>
@@ -316,9 +325,12 @@ const mixed = (h) => {
 };
 export const stagedOrder = (a, b) => a.rank - b.rank || a.index - b.index;
 export function stagedNext(s, id, previous = null) {
-  if (!packPeople[id]?.wants && !residentForm(s, id)?.want) return null;
+  const crown = crownWant(s, id) ?? heirloomWant(s, id);
+  const fallback = crown && !(previous && questTerms(crown) === questTerms(previous)) &&
+    !questMet(s, id, crown, null, null) ? crown : null;
+  if (!packPeople[id]?.wants && !residentForm(s, id)?.want) return fallback;
   const day = Math.floor(s.turn / (2 * DAYLIGHT_TURNS));
-  const entries = stagedWants(s, id)
+  const entries = stagedChoices(s, id)
     .filter(
       ({ open, want }) =>
         open &&
@@ -336,7 +348,7 @@ export function stagedNext(s, id, previous = null) {
       rank: mixed(runHash(s, `staged:${id}:${entry.index}:${day}`)),
     }))
     .sort(stagedOrder);
-  return entries.length ? heldWant(s, entries[0].want) : null;
+  return entries.length ? heldWant(s, entries[0].want) : fallback;
 }
 
 export function installWants(s) {
@@ -364,8 +376,6 @@ export function installWants(s) {
     }
     while (heldOf(a).length && slotsUsed(a) > MAX_HELD)
       releaseQuest(a, heldOf(a).at(-1));
-    // Old saves without an explicit level retain their already earned level.
-    if (packPeople[id]?.levelAtHome) a.level ??= levelFor(a.xp);
     a.visited ??= [a.place];
     a.talked ??= [];
   }
@@ -409,6 +419,9 @@ export function wantCandidates(
   const afield = (place) =>
     place !== a.place &&
     (roams ? within(place) : !world || api.worldOf(place) === world);
+  const sought = Object.entries(s.actors)
+    .filter(([id, other]) => id !== actor && !api.player?.(id) && other.want?.kind === "item")
+    .map(([, other]) => other.want);
   const free = Object.keys(s.items).filter((id) => {
     const owner = api.rootHolder(id);
     const person = Object.hasOwn(s.actors, owner);
@@ -419,6 +432,7 @@ export function wantCandidates(
       entityActive(s, owner) &&
       afield(s.actors[owner].place) &&
       !matchesWantedItem(s.actors[owner].want, id) &&
+      !sought.some((want) => matchesWantedItem(want, id)) &&
       api.valueOf(actor, id) > floor &&
       (wide || !api.obtainable || api.obtainable(actor, id))
     );
@@ -430,19 +444,16 @@ export function wantCandidates(
   const items = gated.length ? gated : free;
   // A place is wanted only while a route to it is open.
   const places = reach.filter((id) => wide || !a.visited.includes(id));
-  const people = [
-    ...new Set([
-      ...knownActors(s),
-      ...Object.keys(s.actors).filter(
-        (id) => !humanAvatarIds.includes(id) && entityActive(s, id),
-      ),
-    ]),
-  ].filter(
-    (id) =>
-      id !== actor &&
-      (wide || !a.talked.includes(id)) &&
-      within(s.actors[id].place),
-  );
+  const known = new Set(knownActors(s));
+  // A distant guide can become a mystery once someone outside the temple has met them.
+  const people = Object.keys(s.actors).filter((id) => {
+    const place = s.actors[id].place;
+    if (id === actor || (!wide && a.talked.includes(id)) || !within(place)) return false;
+    if (known.has(id)) return true;
+    if (humanAvatarIds.includes(id) || !entityActive(s, id)) return false;
+    return !anywhere || !entranceGuides.has(id) || near.has(place) ||
+      packPeople[id]?.packId === packPeople[actor]?.packId;
+  });
   return [
     ...items.map((target) => ["item", target]),
     ...places.map((target) => ["place", target]),
@@ -590,7 +601,7 @@ function stepMet(s, actor, want, action) {
   if (verb === "meet")
     return together(s, actor, want.target) && (!at || me.place === at);
   if (verb === "rest") return false; // met only on waking there
-  return by(verb); // threaten, attack: any outcome
+  return verb === "threaten" && by(verb);
 }
 export const wantMet = (s, actor, talk = null, action = null) =>
   questMet(s, actor, wantOf(s, actor), talk, action);
@@ -619,7 +630,8 @@ export const staleWants = (s, ids, actor, api) => [
 ];
 function questMet(s, actor, want, talk, action) {
   if (!want) return false;
-  if (want.step) return stepMet(s, actor, want, action);
+  const conversation = want.step?.verb === "talk";
+  if (want.step && !conversation) return stepMet(s, actor, want, action);
   if (want.kind === "connect") return introduced(s, actor, talk);
   if (want.kind === "item")
     return (
@@ -636,7 +648,7 @@ function questMet(s, actor, want, talk, action) {
       (talk
         ? (talk.actor === actor && talk.target === want.target) ||
           (talk.actor === want.target && talk.target === actor)
-        : action?.led?.includes(actor) && entityActive(s, want.target)),
+        : !conversation && action?.led?.includes(actor) && entityActive(s, want.target)),
   );
 }
 export const meetsItemWant = (s, actor, item, action = null) => {
@@ -694,6 +706,7 @@ export function settleWants(s, actors, api, action = null, stale = []) {
       const other = talk.actor === id ? talk.target : talk.actor;
       if (s.actors[other] && !a.talked.includes(other))
         a.talked = [...a.talked, other].slice(-64);
+      if (packPeople[other]?.prophesies && !s.actors[other]?.fate) learnHeirs(s, id);
     }
     const known =
       action?.actor === id && api.player(id)
@@ -708,6 +721,28 @@ export function settleWants(s, actors, api, action = null, stale = []) {
       }
   }
   return met;
+}
+export function settleCrowns(s) {
+  for (const r of rivalries())
+    for (const id of r.members.map((m) => becameOf(s, m))) {
+      const a = s.actors[id];
+      if (!a || controlledByHuman(s, id)) continue;
+      const want = crownWant(s, id);
+      for (const held of heldOf(a).filter((w) => w.target === r.office && w.step?.verb === "give"))
+        if (!want || !sameQuest(held, want)) releaseQuest(a, held);
+      if (want?.step && !a.want && s.items[r.office] && rootHolder(s, r.office) === id) setWant(a, want);
+    }
+  settleHeirlooms(s);
+}
+export function settleHeirlooms(s) {
+  for (const h of heirloomTable().heirs)
+    for (const id of [h.heir, ...h.members].map((m) => becameOf(s, m))) {
+      const a = s.actors[id];
+      if (!a || controlledByHuman(s, id)) continue;
+      const want = heirloomWant(s, id);
+      for (const held of heldOf(a).filter((w) => w.kind === "item" && h.pieces.includes(w.target)))
+        if (!want || !sameQuest(held, want)) releaseQuest(a, held);
+    }
 }
 export function completeCall(s, owner, by, api) {
   const a = s.actors[owner], want = a.want;
@@ -738,16 +773,15 @@ function helped(s, owner, api, action, met, card) {
   )
     return;
   if (api.player(helper)) credit(s, owner, helper, api, met, card);
-  if (!own && api.player(helper) && !humanAvatarIds.includes(helper)) {
+  if (!own && api.player(helper) && !humanAvatarIds.includes(helper) && !h.fate) {
     h.level ??= levelFor(h.xp);
     h.xp += 1;
   }
   const o = s.actors[owner];
-  if (!own && api.player(helper) && humanAvatarIds.includes(helper) && !humanAvatarIds.includes(owner)) {
+  if (!own && api.player(helper) && humanAvatarIds.includes(helper) && !humanAvatarIds.includes(owner) && !o.fate) {
     const rank = levelFor(Math.max(0, o.xp - 1));
+    o.level ??= levelFor(o.xp);
     if (rank < rankOf(LEVEL_CAP)) o.xp = Math.max(o.xp, rankXp(rank + 1));
-    if (!packPeople[owner]?.levelAtHome)
-      o.level = Math.max(o.level ?? 1, levelFor(o.xp));
   }
   if (action.kind !== "give" || action.chosen) gainTrust(s, owner, helper);
 }
@@ -770,10 +804,12 @@ function commitMet(s, id, api, met, held = null) {
     want = held ?? a.want,
     owner = ownerOf(id, want),
     traveler = humanAvatarIds.includes(id);
-  const xp = traveler || want.from?.startsWith("quest:box:") ? 0 : 1;
+  const xp = traveler || a.fate || want.from?.startsWith("quest:box:") ? 0 : 1;
   if (!traveler) a.level ??= levelFor(a.xp);
   a.xp += xp;
   a.metTurn = s.turn;
+  if (want.step?.verb === "give" && s.actors[want.step.to]) a.gift = want.step.to;
+  rivalCurse(s, id, want);
   met.push({ actorId: id, want });
   api.log(id, want, owner);
   if (traveler && owner !== id && api.kindOf(owner) === "person")
@@ -783,8 +819,6 @@ function commitMet(s, id, api, met, held = null) {
       laid = want.step.items.filter((item) => !done.includes(item));
     if (laid.length) s.placeMet = { ...s.placeMet, [owner]: [...done, ...laid] };
   }
-  if (!traveler && !api.player(id) && !packPeople[id]?.levelAtHome)
-    a.level = Math.max(a.level, levelFor(a.xp));
   if (api.player(id)) closeQuest(a, want, s.turn);
   if (api.player(id) || a.under) releaseQuest(a, want);
   else a.want = null;
@@ -867,6 +901,7 @@ export function reviseStalledWants(s, actors, api, before = s) {
       want &&
       want.step?.verb !== "call" &&
       !elysiumResidentAnchored(s, id) &&
+      !packPeople[id]?.watchItem &&
       !api.player(id) &&
       !humanAvatarIds.includes(id) &&
       entityActive(s, id) &&
@@ -916,7 +951,7 @@ function sawLost(s, id, lost, action, api) {
 export function fillWants(s, api, now = false) {
   for (const [id, a] of Object.entries(s.actors)) {
     if (a.want) delete a.content;
-    if (api.player(id) || wantless(id) || a.completedQuest) continue;
+    if (api.player(id) || wantless(id) || a.completedQuest || a.fate) continue;
     if (
       !a.want &&
       entityActive(s, id) &&
@@ -928,7 +963,7 @@ export function fillWants(s, api, now = false) {
 // Waking from Sleep ends a resident's contentment and can draw the next want.
 export function renewWant(s, id, api) {
   const a = s.actors[id];
-  if (!a?.content || api.player(id) || a.completedQuest) return;
+  if (!a?.content || api.player(id) || a.completedQuest || a.fate) return;
   delete a.content;
   if (!a.want) setWant(a, nextWant(s, id, api));
 }
@@ -936,6 +971,7 @@ export function renewWant(s, id, api) {
 const STEP_CARDS = { give: ["to"], bring: ["to", "at"] };
 function validStep(s, w, id) {
   const { verb, ...cards } = w.step;
+  if (verb === "talk") return w.kind === "person" && !Object.keys(cards).length;
   if (verb === "call")
     return w.kind === "place" && Object.keys(cards).join() === "crossing" &&
       crossings.some((c) => c.id === cards.crossing && c.from === w.target && c.unlockWhen?.length);
@@ -1034,6 +1070,8 @@ export function validWant(s, id) {
         typeof a.gaveUp.target === "string" &&
         whole(a.gaveUp.turn))) &&
     list(a.talked, s.actors) &&
+    (a.foreseen === undefined || list(a.foreseen, s.actors)) &&
+    (a.gift === undefined || (Object.hasOwn(s.actors, a.gift) && a.gift !== id)) &&
     a.heard === undefined &&
     validTold(s, id) &&
     validRumours(s, id) &&

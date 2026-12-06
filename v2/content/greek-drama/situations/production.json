@@ -6,18 +6,21 @@
       "home": "greek-attic-farm",
       "art": "assets/greek-drama/grapes.webp",
       "tags": ["staple"],
-      "absentReturn": true
-    },
-    "greek-press": {
-      "name": "Press",
-      "holder": "greek-acharnae",
-      "home": "greek-acharnae",
-      "art": "assets/greek-drama/press.webp",
-      "tags": ["staple"],
-      "locked": {
-        "by": "greek-story-aristophanes-acharnians-first",
-        "consumes": ["greek-bread"]
-      },
+      "returnsTo": [
+        "greek-cithaeron",
+        "greek-oeta",
+        "greek-road-athens-eleusis",
+        "greek-road-athens-marathon",
+        "greek-road-athens-piraeus",
+        "greek-road-cithaeron-eleusis",
+        "greek-road-isthmian-grove",
+        "greek-road-oeta-pass",
+        "greek-road-royal",
+        "greek-road-sacred-way",
+        "greek-road-saronic",
+        "greek-road-thebes",
+        "greek-road-troezen-coast"
+      ],
       "absentReturn": true
     },
     "greek-loom": {
@@ -26,102 +29,11 @@
       "home": "greek-trachis",
       "art": "assets/greek-drama/loom.webp",
       "tags": ["staple"],
-      "locked": {
-        "by": "greek-story-sophocles-women-of-trachis-first",
-        "consumes": ["greek-bread"]
-      },
-      "absentReturn": true
-    },
-    "greek-acharnae-wine": {
-      "type": "greek-wine-skin",
-      "holder": "greek-acharnae",
-      "home": "greek-acharnae",
-      "startsUsed": true,
-      "locked": {
-        "by": "greek-story-aristophanes-acharnians-first",
-        "consumes": ["greek-grapes", "greek-press"]
-      },
-      "absentReturn": true
+      "absentReturn": true,
+      "scattersAboard": true
     }
   },
   "choices": [
-    {
-      "id": "greek-acharnae-press-wine",
-      "subject": "greek-story-aristophanes-acharnians-first",
-      "at": "greek-acharnae",
-      "on": "give",
-      "humanOnly": true,
-      "repeats": true,
-      "requires": [
-        { "kind": "holding", "item": "greek-grapes", "role": "actor" },
-        { "kind": "item_at", "item": "greek-press", "place": "greek-acharnae" }
-      ],
-      "effects": [
-        { "kind": "retire_item", "item": "greek-grapes" },
-        { "kind": "retire_item", "item": "greek-press" },
-        { "kind": "drop_item", "item": "greek-acharnae-wine" }
-      ]
-    },
-    {
-      "id": "greek-press-bread-upkeep",
-      "subject": "greek-story-aristophanes-acharnians-first",
-      "at": "greek-acharnae",
-      "on": "give",
-      "humanOnly": true,
-      "repeats": true,
-      "requires": [
-        { "kind": "holding", "item": "greek-bread", "role": "actor" }
-      ],
-      "effects": [
-        { "kind": "retire_item", "item": "greek-bread" },
-        { "kind": "drop_item", "item": "greek-press" }
-      ]
-    },
-    {
-      "id": "greek-press-figs-upkeep",
-      "subject": "greek-story-aristophanes-acharnians-first",
-      "at": "greek-acharnae",
-      "on": "give",
-      "humanOnly": true,
-      "repeats": true,
-      "requires": [
-        { "kind": "holding", "item": "greek-figs", "role": "actor" }
-      ],
-      "effects": [
-        { "kind": "retire_item", "item": "greek-figs" },
-        { "kind": "drop_item", "item": "greek-press" }
-      ]
-    },
-    {
-      "id": "greek-loom-bread-upkeep",
-      "subject": "greek-story-sophocles-women-of-trachis-first",
-      "at": "greek-trachis",
-      "on": "give",
-      "humanOnly": true,
-      "repeats": true,
-      "requires": [
-        { "kind": "holding", "item": "greek-bread", "role": "actor" }
-      ],
-      "effects": [
-        { "kind": "retire_item", "item": "greek-bread" },
-        { "kind": "drop_item", "item": "greek-loom" }
-      ]
-    },
-    {
-      "id": "greek-loom-figs-upkeep",
-      "subject": "greek-story-sophocles-women-of-trachis-first",
-      "at": "greek-trachis",
-      "on": "give",
-      "humanOnly": true,
-      "repeats": true,
-      "requires": [
-        { "kind": "holding", "item": "greek-figs", "role": "actor" }
-      ],
-      "effects": [
-        { "kind": "retire_item", "item": "greek-figs" },
-        { "kind": "drop_item", "item": "greek-loom" }
-      ]
-    },
     {
       "id": "greek-shroud-polynices-woven",
       "subject": "greek-antigone",

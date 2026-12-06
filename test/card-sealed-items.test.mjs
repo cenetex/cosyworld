@@ -1,60 +1,116 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import "./helpers/still-cast.mjs";
-import {
-  createWorld,
-  legalActions,
-  play,
-} from "../v2/card-game/world.mjs";
-import {
-  boxesAt,
-  boxOpen,
-  boxWant,
-  creditOpened,
-} from "../v2/card-game/world/boxes.mjs";
-import {
-  availableCards,
-  cardPlay,
-  sealedReason,
-} from "../v2/card-game/cards.mjs";
-import { isLockedBox, lockedQuest } from "../v2/card-game/locked-box.mjs";
-import {
+
+const PACK = "seal-pack",
+  SHOVEL = "seal-shovel",
+  TOKEN = "seal-token",
+  FIGS = "seal-figs",
+  SKIN = "seal-skin",
+  BREAD = "seal-bread",
+  KEEPER = "seal-keeper",
+  gate = "seal-gate",
+  sanctuary = "seal-hall",
+  yard = "seal-yard";
+const at = (item, place) => [{ kind: "item_at", item, place }];
+
+vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
+  const real = await importOriginal();
+  const item = (name, holder, extra = {}) => ({
+    name,
+    text: `${name}.`,
+    holder,
+    persona: `${name}.`,
+    art: "assets/seal-pack/i.png",
+    ...extra,
+  });
+  const spot = (name, exits) => ({
+    name,
+    text: `${name}.`,
+    persona: `${name}.`,
+    exits,
+    backdrop: "assets/seal-pack/p.png",
+  });
+  const atPlace = (id, place) => [{ kind: "item_at", item: id, place }];
+  const sealPack = {
+    schemaVersion: 1,
+    id: "seal-pack",
+    packId: "cosyworld.seal-pack",
+    revision: 1,
+    name: "Seal Test Pack",
+    description: "Invented pack for sealed item rules.",
+    entry: "seal-gate",
+    places: {
+      "seal-gate": spot("Seal Gate", ["seal-hall", "seal-yard"]),
+      "seal-hall": spot("Seal Hall", ["seal-gate"]),
+      "seal-yard": spot("Seal Yard", ["seal-gate"]),
+    },
+    avatars: {
+      "seal-keeper": {
+        name: "Keeper",
+        text: "Keeper.",
+        place: "seal-yard",
+        home: "seal-yard",
+        seed: "Keeper.",
+        portrait: "assets/seal-pack/a.png",
+        tastes: { likes: "quiet", sore: "noise", reason: "Quiet." },
+      },
+    },
+    items: {
+      "seal-figs": item("Test Figs", "seal-yard"),
+      "seal-skin": item("Test Skin", "seal-yard"),
+      "seal-grain": item("Test Grain", "seal-gate", { home: "seal-gate" }),
+      "seal-pebble": item("Test Pebble", "seal-gate"),
+      "seal-shovel": item("Test Shovel", "seal-gate", { home: "seal-gate", requires: atPlace("seal-figs", "seal-gate"), sealed: {} }),
+      "seal-token": item("Test Token", "seal-hall", { requires: atPlace("seal-skin", "seal-hall"), sealed: {} }),
+      "seal-bread": item("Test Bread", "seal-yard", { home: "seal-yard", startsUsed: true, locked: { by: "seal-keeper", consumes: ["seal-grain"] }, absentReturn: true }),
+    },
+    crossings: [
+      { id: "station-seal-gate", from: "station", to: "seal-gate", travelers: "any", travel: "through the gate", requires: [] },
+      { id: "seal-gate-station", from: "seal-gate", to: "station", travelers: "any", travel: "back to station", requires: [] },
+    ],
+    choices: [],
+    bridge: { id: "shore-seal-pack", description: "Invented." },
+  };
+  return {
+    default: {
+      ...real.default,
+      packs: [...real.default.packs, sealPack],
+    },
+  };
+});
+
+const { createWorld, legalActions, play } = await import(
+  "../v2/card-game/world.mjs"
+);
+const { boxesAt, boxOpen, boxWant, creditOpened } = await import(
+  "../v2/card-game/world/boxes.mjs"
+);
+const { availableCards, cardPlay, sealedReason } = await import(
+  "../v2/card-game/cards.mjs"
+);
+const { isLockedBox, lockedQuest } = await import(
+  "../v2/card-game/locked-box.mjs"
+);
+const {
   entityActive,
   entityShown,
   packDefinition,
   packThings,
   validatePackDefinition,
-} from "../v2/card-game/pack-registry.mjs";
-import { consume, settleSealedItems } from "../v2/card-game/pack-items.mjs";
-import { usedUp } from "../v2/card-game/item-use.mjs";
-import { act } from "./helpers/play.mjs";
-
-// Sealed items (rules 133): an item that lies shut where it is until its
-// `requires` hold. The shovel opens while the figs lie at the gate; the
-// household token while the wine skin lies in the sanctuary. The rules memo the box lists on first use,
-// so the content is patched here, before any world is read.
-const SHOVEL = "greek-shovel",
-  TOKEN = "greek-household-token",
-  FIGS = "greek-figs",
-  SKIN = "greek-wine-skin",
-  gate = "greek-gate",
-  sanctuary = "greek-sanctuary";
-const at = (item, place) => [{ kind: "item_at", item, place }];
-packThings[SHOVEL].requires = at(FIGS, gate);
-packThings[SHOVEL].sealed = {};
-for (const token of [packThings[TOKEN], packDefinition("greek-drama").items[TOKEN]])
-  token.holder = sanctuary;
-packThings[TOKEN].requires = at(SKIN, sanctuary);
-packThings[TOKEN].sealed = {};
+} = await import("../v2/card-game/pack-registry.mjs");
+const { consume, settleSealedItems } = await import(
+  "../v2/card-game/pack-items.mjs"
+);
+const { usedUp } = await import("../v2/card-game/item-use.mjs");
+const { act } = await import("./helpers/play.mjs");
 
 const world = (place = gate) => {
-  const s = createWorld({ seed: 7, packScopes: { "greek-drama": "full" } });
+  const s = createWorld({ seed: 7 });
   s.actors.vale.place = place;
-  s.items[TOKEN].holder = sanctuary;
   return s;
 };
 const touches = (s, id) =>
   legalActions(s).filter((a) => a.item === id || a.target === id);
-const quiet = () => {};
 const the = (id) => id;
 
 describe("a sealed item lies shut", () => {
@@ -75,7 +131,7 @@ describe("a sealed item lies shut", () => {
     ]);
     expect(availableCards(s)).toContain(SHOVEL);
     expect(isLockedBox(s, SHOVEL)).toBe(true);
-    expect(lockedQuest(s, SHOVEL, () => true).text).toMatch(/Dried Figs/);
+    expect(lockedQuest(s, SHOVEL, () => true).text).toMatch(/Test Figs/);
     expect(lockedQuest(s, SHOVEL).text).not.toMatch(/Figs/);
     expect(boxOpen(s, { kind: "item", at: gate, id: SHOVEL }, "vale")).toBe(
       false,
@@ -85,19 +141,14 @@ describe("a sealed item lies shut", () => {
       target: gate,
       step: { verb: "lay", items: [FIGS] },
     });
-    // Elsewhere it is not on the table.
-    expect(
-      boxesAt(world("greek-courtyard"), "greek-courtyard").map((b) => b.id),
-    ).not.toContain(SHOVEL);
+    expect(boxesAt(world(yard), yard).map((b) => b.id)).not.toContain(SHOVEL);
   });
   it("cannot be taken, held, given or used", () => {
     const s = world();
     expect(touches(s, SHOVEL)).toEqual([]);
-    // Selecting it plays nothing and says why on the button.
     const pick = cardPlay(s, [SHOVEL]);
     expect(pick.action).toBeFalsy();
     expect(pick.hint).toBe(sealedReason(s, SHOVEL));
-    // A forged play is refused.
     const forged = {
       ...legalActions(s).find((a) => a.kind === "take"),
       item: SHOVEL,
@@ -117,7 +168,6 @@ describe("opening", () => {
     expect(boxesAt(s, gate, "vale").some((b) => b.id === SHOVEL)).toBe(false);
     expect(s.opened[SHOVEL]).toEqual(["vale"]);
     expect(s.actors.vale.xp).toBe(xp);
-    // Taken like any item.
     s = act(s, { kind: "take", item: SHOVEL });
     expect(s.items[SHOVEL].holder).toBe("vale");
     s = act(s, { kind: "take", item: FIGS });
@@ -152,7 +202,6 @@ describe("a seal locks again", () => {
       true,
     );
     expect(touches(s, TOKEN)).toEqual([]);
-    // Nothing moves a second time.
     settleSealedItems(s, the, () => lines.push("again"));
     expect(lines).toHaveLength(1);
   });
@@ -165,12 +214,10 @@ describe("a seal locks again", () => {
     expect(s.opened[TOKEN]).toEqual(["vale"]);
     s = act(s, { kind: "take", item: TOKEN });
     expect(s.items[TOKEN].holder).toBe("vale");
-    // Taking the skin away shuts the token and it goes home.
     s = act(s, { kind: "take", item: SKIN });
     expect(s.items[TOKEN].holder).toBe(sanctuary);
     expect(entityActive(s, TOKEN)).toBe(false);
     expect(s.log.some((entry) => /sealed again/u.test(entry.text))).toBe(true);
-    // Opening it again pays nothing more.
     const xpNow = s.actors.vale.xp;
     s = act(s, { kind: "drop", item: SKIN });
     expect(entityActive(s, TOKEN)).toBe(true);
@@ -188,14 +235,11 @@ describe("a seal locks again", () => {
 
 describe("made things and consumed items", () => {
   it("lists a made thing exactly as before", () => {
-    const s = createWorld();
-    s.actors.vale.place = "greek-courtyard";
-    const bread = boxesAt(s, "greek-courtyard", "vale").find(
-      (b) => b.id === "greek-bread",
-    );
+    const s = world(yard);
+    const bread = boxesAt(s, yard, "vale").find((b) => b.id === BREAD);
     expect(bread).toMatchObject({ kind: "item", open: false });
     expect(bread.goals).toHaveLength(1);
-    expect(s.items["greek-bread"]).toBeDefined();
+    expect(s.items[BREAD]).toBeDefined();
   });
   it("brings a consumed sealed item home still shut", () => {
     const s = world();
@@ -211,7 +255,7 @@ describe("made things and consumed items", () => {
 
 describe("schema", () => {
   const attempt = (patch) => {
-    const p = structuredClone(packDefinition("greek-drama"));
+    const p = structuredClone(packDefinition(PACK));
     patch(p.items[SHOVEL]);
     return validatePackDefinition(p);
   };
@@ -233,7 +277,7 @@ describe("schema", () => {
     bad({ reason: "Shut." });
     bad({ live: true });
     bad({ quest: {} });
-    bad({}, { holder: "greek-antigone" });
-    bad({}, { home: "greek-courtyard" });
+    bad({}, { holder: KEEPER });
+    bad({}, { home: yard });
   });
 });

@@ -51,6 +51,8 @@ use entity_profiles::{base_profiles, kind, name, names, own_i_am, profiles, seed
 mod expression;
 #[path = "card_narrative/fallback.rs"]
 mod fallback;
+#[path = "card_narrative/memory_summaries.rs"]
+mod memory_summaries;
 #[path = "card_narrative/model_tiers.rs"]
 mod model_tiers;
 use model_tiers::{tier_config, AION_MINI};
@@ -65,6 +67,11 @@ pub(crate) mod imported;
 mod knowledge;
 #[path = "card_narrative/observations.rs"]
 mod observations;
+#[path = "card_narrative/outcome.rs"]
+mod outcome;
+use outcome::{valid_outcome, TurnOutcome};
+#[cfg(test)]
+use outcome::{AvatarOutcome, CardOutcome, ItemOutcome, Travel};
 #[path = "card_narrative/perception.rs"]
 mod perception;
 #[path = "card_narrative/person.rs"]
@@ -213,6 +220,7 @@ fn bounded(text: &str, limit: usize) -> bool {
 #[derive(Clone)]
 struct TextState {
     background: Arc<reflections::Queue>,
+    memory_summaries: Arc<memory_summaries::Queue>,
     ai: Arc<Option<AiConfig>>,
     character_models: Arc<Result<BTreeMap<String, String>, String>>,
     settings: Arc<Result<VoiceSettings, String>>,
@@ -254,6 +262,7 @@ fn router_with_models<S: Clone + Send + Sync + 'static>(
     Router::new()
         .route("/card-game/text", post(generate))
         .merge(reflections::router())
+        .merge(memory_summaries::router())
         .route(
             "/.well-known/cosyworld-signing-keys.json",
             axum::routing::get(crate::routes::signed_envelope::well_known),
@@ -271,6 +280,7 @@ fn router_with_models<S: Clone + Send + Sync + 'static>(
             capacity: Arc::new(Semaphore::new(TOTAL_CONCURRENCY)),
             discord_capacity: Arc::new(Semaphore::new(channel::CONCURRENCY)),
             discord_guilds: Arc::new(channel::GuildSlots::default()),
+            memory_summaries: Arc::default(),
             background: Arc::new(reflections::Queue::new(
                 settings
                     .as_ref()
@@ -372,58 +382,6 @@ struct Reflection {
     models: BTreeMap<String, String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     evidence: Vec<u64>,
-}
-#[derive(Clone, Debug, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-struct CardOutcome {
-    kind: String,
-    target: Option<String>,
-    item: Option<String>,
-    receive: Option<String>,
-    destination: Option<String>,
-    accepted: Option<bool>,
-    /// The player's want met by this play: an item, a place or a person.
-    #[serde(default, rename = "wantMet", skip_serializing_if = "Option::is_none")]
-    want_met: Option<WantMet>,
-}
-#[derive(Clone, Debug, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-struct WantMet {
-    kind: String,
-    target: String,
-}
-#[derive(Clone, Debug, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-struct Travel {
-    from: String,
-    to: String,
-    companions: Vec<String>,
-}
-#[derive(Clone, Debug, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-struct AvatarOutcome {
-    id: String,
-    location: String,
-    holding: Vec<String>,
-    #[serde(default, rename = "heldItem", skip_serializing_if = "Option::is_none")]
-    held_item: Option<String>,
-    travel: Option<Travel>,
-}
-#[derive(Clone, Debug, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-struct ItemOutcome {
-    id: String,
-    holder: String,
-    location: String,
-}
-#[derive(Clone, Debug, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-struct TurnOutcome {
-    card: CardOutcome,
-    avatars: Vec<AvatarOutcome>,
-    items: Vec<ItemOutcome>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    observations: Vec<observations::Observation>,
 }
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -596,123 +554,6 @@ fn valid(context: &Context) -> bool {
                 } else {
                     e.desire.is_none()
                 }
-        })
-}
-
-fn valid_outcome(outcome: &TurnOutcome) -> bool {
-    let card = &outcome.card;
-    let avatars: BTreeSet<_> = outcome.avatars.iter().map(|a| a.id.as_str()).collect();
-    let items: BTreeSet<_> = outcome.items.iter().map(|i| i.id.as_str()).collect();
-    matches!(
-        card.kind.as_str(),
-        "arrive"
-            | "wait"
-            | "move"
-            | "course"
-            | "accompany"
-            | "talk"
-            | "ask"
-            | "take"
-            | "drop"
-            | "give"
-            | "trade"
-            | "eat"
-            | "read"
-            | "light"
-            | "snuff"
-            | "ring"
-            | "bury"
-            | "refuel"
-            | "cover"
-            | "threaten"
-            | "guard"
-            | "attack"
-            | "choose"
-    ) && card
-        .target
-        .as_ref()
-        .is_none_or(|id| profiles().get(id).is_some())
-        && card.item.as_ref().is_none_or(|id| kind(id, "item"))
-        && card.receive.as_ref().is_none_or(|id| kind(id, "item"))
-        && card
-            .destination
-            .as_ref()
-            .is_none_or(|id| kind(id, "location"))
-        && if card.kind == "accompany" {
-            card.accepted.is_some()
-                && card.destination.is_some()
-                && card
-                    .target
-                    .as_ref()
-                    .is_some_and(|id| kind(id, "avatar") && id != "vale")
-        } else if card.kind == "ask" {
-            card.destination.is_none()
-                && card
-                    .target
-                    .as_ref()
-                    .is_some_and(|id| kind(id, "avatar") && id != "vale")
-                && card.item.is_some()
-        } else if matches!(card.kind.as_str(), "give" | "trade" | "eat") {
-            // Every offer carries its recorded answer. A refusal moves
-            // nothing, and the cast says why.
-            card.destination.is_none()
-        } else {
-            card.accepted.is_none() && card.destination.is_none()
-        }
-        && card
-            .want_met
-            .as_ref()
-            .is_none_or(|want| match want.kind.as_str() {
-                "item" => kind(&want.target, "item"),
-                "place" => kind(&want.target, "location"),
-                "person" => kind(&want.target, "avatar"),
-                _ => false,
-            })
-        // Any player avatar can act: a non-Vale local world opens at that
-        // avatar's home with Vale nowhere in the scene (#1763).
-        && (1..=8).contains(&outcome.avatars.len())
-        && avatars.len() == outcome.avatars.len()
-        && avatars.iter().all(|id| kind(id, "avatar"))
-        && outcome.items.len() <= 24
-        && items.len() == outcome.items.len()
-        && items.iter().all(|id| kind(id, "item"))
-        && outcome.items.iter().all(|item| {
-            profiles().get(&item.holder).is_some()
-                && item.holder != item.id
-                && kind(&item.location, "location")
-        })
-        && outcome.avatars.iter().all(|avatar| {
-            kind(&avatar.location, "location")
-                && avatar.holding.len() <= 4
-                && avatar.holding.iter().collect::<BTreeSet<_>>().len() == avatar.holding.len()
-                && avatar.holding.iter().all(|id| kind(id, "item"))
-                && avatar.held_item.as_ref().is_none_or(|id| {
-                    avatar.holding.contains(id)
-                        && outcome.items.iter().any(|item| {
-                            &item.id == id
-                                && item.holder == avatar.id
-                                && item.location == avatar.location
-                        })
-                })
-                && avatar.travel.as_ref().is_none_or(|travel| {
-                    kind(&travel.from, "location")
-                        && travel.to == avatar.location
-                        && travel.from != travel.to
-                        && travel.companions.len() <= 2
-                        && travel.companions.iter().collect::<BTreeSet<_>>().len()
-                            == travel.companions.len()
-                        && travel.companions.iter().all(|id| {
-                            id != &avatar.id
-                                && outcome.avatars.iter().any(|other| {
-                                    &other.id == id
-                                        && other.travel.as_ref().is_some_and(|trip| {
-                                            trip.from == travel.from
-                                                && trip.to == travel.to
-                                                && trip.companions.contains(&avatar.id)
-                                        })
-                                })
-                        })
-                })
         })
 }
 
@@ -2547,6 +2388,22 @@ pub(crate) mod tests {
             {"id":"moth","facts":["Holding the black cloth."],"desire":{"items":["lamp"],"location":"pond","avatars":["vale"]},"memories":[{"turn":3,"kind":"expression","text":"Pip: I offered my cloth."}],"previous":null}
         ]})).unwrap()
     }
+    #[test]
+    fn fate_avatars_are_cards_a_scene_may_name_or_conceal() {
+        let mut scene = context();
+        scene.speakers = vec!["vale".into(), "fate-death".into()];
+        scene.entities[3] = serde_json::from_value(json!({"id":"fate-death","facts":[],
+            "desire":{"items":[],"avatars":[]},"memories":[],"previous":null}))
+        .unwrap();
+        scene.concealed = ["blind", "mute", "exile", "raving", "mad"]
+            .map(|fate| format!("fate-{fate}"))
+            .into();
+        assert!(valid(&scene));
+        assert!(kind("fate-death", "avatar"));
+        scene.concealed.push("fate:vale:mute:0".into());
+        assert!(!valid(&scene));
+    }
+
     #[test]
     fn witnessed_battle_facts_reach_the_personal_prompt() {
         let mut c = context();

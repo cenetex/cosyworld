@@ -1,4 +1,4 @@
-import { humanAvatarIds } from "./human-cast.mjs";
+import { humanAvatarIds } from "./rules.mjs";
 
 const root = "assets/shared/characters";
 const shades = new Map(humanAvatarIds.map((id) => [id, `${root}/${id}-shade.webp`]));

@@ -1,12 +1,12 @@
-import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, expressionOf, nativeDisclosure, sceneChanges, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine } from "./rules.mjs";
+import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, nativeDisclosure, sceneChanges, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine, isForm } from "./rules.mjs";
 
 import { daylightBackdrop, locationDaylight } from "./daylight.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
+import { fatePortraitScale } from "./fate-art.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
 import { moodPortrait } from "./mood-art.mjs";
 import { moodOf } from "./mood.mjs";
-import { isForm } from "./pack-schema-forms.mjs";
 import { hasTierArt, tiresiasArt, tiresiasRoadPortrait, tiresiasTravels } from "./tiresias-art.mjs";
 import { residentPortrait } from "./resident-portrait.mjs";
 import { rarityForm } from "./rarity-portraits.mjs";
@@ -37,35 +37,52 @@ function stateBackdrop(world, id) {
         )
       : b.requires.every((c) => conditionMet(world, c, null)),
   );
-  return match?.backdrop || null;
+  return match || null;
 }
 // A hub place's own backdrop applies only to a live world.
 const baseBackdrop = (world, id) =>
   packPlaces[id]?.backdrop || (world?.actors && places[id]?.backdrop) || null;
-export function backdrop(id, world = null) {
-  const variant = world?.actors && visibleCrossing(world, id)?.scenery.backdrop;
-  const file = variant
-    ? daylightBackdrop(world, id, variant)
-    : placeBackdrop(world, id);
+// A covered resident stays concealed even when the location card is already open.
+function occupiedHomeScene(world, place, covered) {
+  const scene = packPlaces[place]?.homeScene;
+  const actor = world?.actors?.[scene?.actor];
+  if (!scene || actor?.place !== place || covered?.(scene.actor)) return null;
+  if (actor.sleeping || actor.guarding || actor.fate ||
+      world.standoffs?.some((fight) => fight.location === place)) return null;
+  return entityActive(world, scene.actor) ? scene : null;
+}
+function stagePainting(world, id, covered) {
+  const crossing = world?.actors && visibleCrossing(world, id)?.scenery.backdrop;
+  return crossing
+    ? { file: daylightBackdrop(world, id, crossing), resident: null }
+    : roomPainting(world, id, covered);
+}
+export function backdrop(id, world = null, covered) {
+  const { file } = stagePainting(world, id, covered);
   return file ? `./${file}` : `./assets/${id}.png`;
 }
 // Preview arrival with carried light, including the lit attic through the Pond mirror.
-export function placeCardArt(world, id) {
+export function placeCardArt(world, id, covered) {
   const who = world?.actors && currentActor(world);
   const actor = who && world.actors[who];
-  if (!actor || actor.place === id) return backdrop(id, world);
+  if (!actor || actor.place === id) return backdrop(id, world, covered);
   return backdrop(id, {
     ...world,
     actors: { ...world.actors, [who]: { ...actor, place: id } },
-  });
+  }, covered);
 }
 // A matching state painting is final, including its authored lighting.
 // Only the ordinary base painting falls through to the legacy night table.
-export function placeBackdrop(world, id) {
-  return (
-    stateBackdrop(world, id) ||
-    daylightBackdrop(world, id, baseBackdrop(world, id))
-  );
+function roomPainting(world, id, covered) {
+  const state = stateBackdrop(world, id);
+  const home = occupiedHomeScene(world, id, covered);
+  const occupied = home && (state ? state.homeBackdrop : home.backdrop);
+  const source = occupied || state?.backdrop || baseBackdrop(world, id);
+  const file = state ? source : daylightBackdrop(world, id, source);
+  return { file, resident: occupied && file === occupied ? home.actor : null };
+}
+export function placeBackdrop(world, id, covered) {
+  return roomPainting(world, id, covered).file;
 }
 export function portrait(id, facing = null, world = null, listenerOffering = true) {
   const shade = playerShadeArt(world, id);
@@ -146,7 +163,7 @@ export function locationVariant(world, id) {
   // A hub place with state backdrops names its variant after the painting.
   const hub =
     !packPlaces[id] && places[id]?.backdrops
-      ? stateBackdrop(world, id) || baseBackdrop(world, id)
+      ? stateBackdrop(world, id)?.backdrop || baseBackdrop(world, id)
       : null;
   const crossing =
     visibleCrossing(world, id)?.id ||
@@ -173,12 +190,12 @@ export const locationOverlay = (world, id) => {
   const f = visibleCrossing(world, id)?.scenery.overlay;
   return f ? `./${f}` : null;
 };
-export function travelCard(world, id) {
+export function travelCard(world, id, covered) {
   const from = world.actors[currentActor(world)].place;
   const road = packPlaces[id];
   if (road?.road?.includes(from)) {
     const other = road.road.find((end) => end !== from);
-    return { name: `Road to ${nameOf(other)}`, art: backdrop(id, world) };
+    return { name: `Road to ${nameOf(other)}`, art: backdrop(id, world, covered) };
   }
   const c = crossings.find(
     (c) =>
@@ -190,7 +207,7 @@ export function travelCard(world, id) {
   // the place's own current painting (the ship's deck, lit for the hour and
   // weather), the same art the action beat shows for that place.
   return c?.scenery
-    ? { name: c.scenery.cardName || nameOf(id), art: placeCardArt(world, id) }
+    ? { name: c.scenery.cardName || nameOf(id), art: placeCardArt(world, id, covered) }
     : null;
 }
 const personIds = Object.keys(people);
@@ -377,6 +394,8 @@ export function sceneStaging(
   // Residents painted into the backdrop, and a player the place leaves off
   // stage, are not floor figures.
   const stage = stageOf(world, locationId);
+  const painted = packPlaces[locationId]?.homeScene &&
+    stagePainting(world, locationId, floorCovered).resident;
   const selected = [...new Set([currentActor(world), activeSpeaker, ...cast])]
     .filter(
       (id) =>
@@ -384,7 +403,7 @@ export function sceneStaging(
         people[id] &&
         showsOnStage(world, id) &&
         packPeople[id]?.presentation !== "backdrop" &&
-        id !== stage.resident &&
+        id !== stage.resident && id !== painted &&
         !(stage.player === false && id === currentActor(world)),
     )
     .slice(0, world.controlledActors ? 6 : 3);
@@ -424,7 +443,7 @@ export function sceneStaging(
     ? {}
     : preferredLocations(
         locationId,
-        backdrop(locationId, world),
+        backdrop(locationId, world, floorCovered),
         ids,
         preferredCatalog,
       );
@@ -585,6 +604,7 @@ export function sceneStaging(
   return {
     layout: mirror ? "foreground-right" : "foreground-left",
     focalId: focal || null,
+    paintedResident: painted || null,
     floorItems,
     actors: order.map((id, index) => {
       // Combatants watch the latest exchange, whoever speaks.
@@ -611,7 +631,8 @@ export function sceneStaging(
         : mirror
           ? "left"
           : "right";
-      const movement = events.findLast(
+      const sleeping = Boolean(world.actors[id]?.sleeping);
+      const movement = !sleeping && events.findLast(
         (e) =>
           e.fromLocationId &&
           e.fromLocationId !== e.locationId &&
@@ -659,7 +680,7 @@ export function sceneStaging(
         x: at.get(id),
         paintedSpot: preferred[id] || null,
         scale:
-          positions[index][1] *
+          positions[index][1] * fatePortraitScale(id) *
           (residentPose(world, id, listenerOffering)?.scale ?? 1) *
           (preferred[id]?.[2] ?? 1),
         floor: positions[index][2],
@@ -667,7 +688,7 @@ export function sceneStaging(
         gazeTargetId,
         cutout,
         flip: flipStagePortrait(cutout, facing),
-        pose: sleepingPortrait(world, id)
+        pose: sleeping
           ? "sleep"
           : movement
             ? "walk"
@@ -733,7 +754,7 @@ function visitStart(world, through = world.log.length - 1) {
 export function currentScene(
   world,
   lineIndex = null,
-  { hold = false, seq = null, review = false } = {},
+  { hold = false, seq = null, review = false, covered } = {},
 ) {
   const lines = sceneLines(world);
   const chosen = lines.find((e) =>
@@ -747,7 +768,7 @@ export function currentScene(
     : null;
   return {
     locationId: world.actors[currentActor(world)].place,
-    background: backdrop(world.actors[currentActor(world)].place, world),
+    background: backdrop(world.actors[currentActor(world)].place, world, covered),
     variant: locationVariant(world, world.actors[currentActor(world)].place),
     overlay: locationOverlay(world, world.actors[currentActor(world)].place),
     weather: locationWeather(world, world.actors[currentActor(world)].place),
@@ -889,6 +910,6 @@ export function isSceneText(entry, shared = false, viewer) {
     entry?.generated && !isSignalEcho(entry) && !isLegacyElysiumLine(entry) &&
       (entry.kind === "dialogue" ||
         (entry.kind === "narration" &&
-          (shared || expressionOf(people[entry.actorId]) === "movement"))),
+          (shared || Boolean(people[entry.actorId])))),
   );
 }

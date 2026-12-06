@@ -7,7 +7,7 @@ import { decodeSave, encodeSave, legalActions } from "../v2/card-game/world.mjs"
 import { greekStart, seaRoad, traveler } from "./helpers/open-door.mjs";
 
 const STALL = "greek-acharnae-stall";
-const WINE = "truce-wine";
+const WINE = "wine-skin";
 const DICAEOPOLIS = "greek-story-aristophanes-acharnians-first";
 const MEGARIAN = "greek-story-aristophanes-acharnians-second";
 const CROSSROADS = "greek-argolid-road";
@@ -29,16 +29,17 @@ function expectOffer(world, id, mode) {
 
 describe("sealed Greek ways after a commitment", () => {
   it("opens the market stall's lock with the peace, whichever sale follows", () => {
-    const market = traveler(greekStart())
+    const walked = traveler(greekStart())
       .move("well").take("water-jar")
       .move("courtyard").waitFor("baker").give("water-jar", "baker")
       .act("ask", { item: "greek-household-token" })
       .move("sanctuary").give("household-token", "ismene")
       .creonWrit()
-      .move("gate").waitFor("guard").give("creon-writ", "guard").waitForDeparture("guard", "gate")
-      .move("battlefield", "cithaeron", "eleusis", "attic-farm")
-      .take(WINE)
-      .move("acharnae");
+      .move("gate").waitForDeparture("guard", "gate")
+      .move("battlefield", "cithaeron", "eleusis", "attic-farm");
+    walked.s.items[`greek-${WINE}`].holder = "vale";
+    walked.s.usedUp = walked.s.usedUp.filter((id) => id !== `greek-${WINE}`);
+    const market = walked.move("acharnae");
     expectOffer(market.s, STALL, "shut");
 
     market.talk(DICAEOPOLIS);

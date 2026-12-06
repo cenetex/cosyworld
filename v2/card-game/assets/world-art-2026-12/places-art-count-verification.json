@@ -1,0 +1,123 @@
+{
+  "elysium-void-013": {
+    "method": "Bright connected components in star-chain region only; reflections outside region excluded",
+    "region": [
+      430,
+      160,
+      1250,
+      330
+    ],
+    "threshold": "all RGB channels >170;4-connected blobs>2pixels",
+    "count": 13,
+    "components": [
+      [
+        462.2,
+        217.2,
+        30
+      ],
+      [
+        513.6,
+        242.0,
+        31
+      ],
+      [
+        568.9,
+        260.6,
+        33
+      ],
+      [
+        624.5,
+        273.0,
+        30
+      ],
+      [
+        680.5,
+        280.0,
+        32
+      ],
+      [
+        800.5,
+        285.1,
+        29
+      ],
+      [
+        856.0,
+        285.5,
+        28
+      ],
+      [
+        911.1,
+        283.3,
+        29
+      ],
+      [
+        965.8,
+        279.3,
+        27
+      ],
+      [
+        1020.3,
+        272.8,
+        27
+      ],
+      [
+        1073.0,
+        263.1,
+        24
+      ],
+      [
+        1123.5,
+        251.6,
+        25
+      ],
+      [
+        1173.5,
+        236.7,
+        27
+      ]
+    ]
+  },
+  "elysium-void-019": {
+    "method": "Visual count of discrete dark aperture interiors at native size",
+    "leftCentersApprox": [
+      320,
+      379,
+      435,
+      492,
+      550,
+      610,
+      675,
+      737,
+      800
+    ],
+    "rightCentersApprox": [
+      932,
+      989,
+      1050,
+      1111,
+      1167,
+      1218,
+      1321,
+      1370,
+      1425,
+      1480
+    ],
+    "count": 19,
+    "primeGlobalPositionsLit": [
+      2,
+      3,
+      5,
+      7,
+      11,
+      13,
+      17,
+      19
+    ]
+  },
+  "elysium-void-021": {
+    "method": "Visual review of full native image plus enlarged stair inspection views",
+    "leftStepCount": 8,
+    "rightStepCount": 13,
+    "note": "Top risers are compressed by perspective."
+  }
+}

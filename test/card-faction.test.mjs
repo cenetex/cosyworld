@@ -72,6 +72,7 @@ afterEach(() => {
 function guardingDelphi() {
   const s = lifeWorld({ place: ROAD });
   s.actors[NURSE].place = DELPHI;
+  s.actors[NURSE].want = null;
   hold(s, SHOVEL, NURSE);
   s.actors[ARGIVE].place = ROAD;
   settleGuards(s);
@@ -236,7 +237,7 @@ describe("at ease or aroused, read from where things are", () => {
       ["greek-athenians", true, "greek-road-athens-piraeus", "greek-piraeus", null],
       ["greek-spartans", true, "greek-road-cithaeron-eleusis", null, null],
       ["greek-creons-thebes", false, GATE, FIELD, FIELD],
-      ["greek-house-of-oedipus", false, "greek-cadmea-street", null, null],
+      ["greek-house-of-oedipus", true, "greek-cadmea-street", null, null],
     ]);
     expect(row(s, "greek-creons-thebes").forbiddenAt).toBe(GATE);
     expect(placeText(s, ALTAR)).not.toMatch(/guards the way/u);
@@ -424,6 +425,7 @@ describe("dispatch is the guard's own motive", () => {
     let s = lifeWorld({ place: ROAD });
     expect(factionPost(s, ARGIVE)).toBeNull();
     s.actors[NURSE].place = DELPHI;
+    s.actors[NURSE].want = null;
     s = reload(hold(s, SHOVEL, NURSE));
     expect(row(s, "greek-argives")).toMatchObject({
       atEase: false,
@@ -544,7 +546,7 @@ describe("agreement with the Theban gate", () => {
     expect(guardPost(GUARD, s)).toEqual({ from: GATE, to: FIELD });
     settleGuards(s);
     expect(s.actors[GUARD].guarding).toBe(FIELD);
-    expect(homeOf(GUARD, s)).toBe(GATE);
+    expect(homeOf(GUARD, s)).toBe("greek-palace");
 
     hold(s, WRIT, GUARD);
     expect(homeOf(GUARD, s)).toBe("greek-attic-farm");

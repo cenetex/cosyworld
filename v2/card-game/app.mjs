@@ -1,10 +1,12 @@
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder, tableType } from "./mystery-view.mjs";
 import { playerGraveArt } from "./player-fate-art.mjs";
-import { packTapKind, resolveEscape, transitionFoldHand, transitionHandTap, transitionOpenPack } from "./hand-state.mjs";
+import { itemStateArt } from "./item-art.mjs";
+import { packTapKind, resolveEscape, transitionFoldHand, transitionHandTap } from "./hand-state.mjs";
 import { createHandDock, setStyle } from "./hand-dock.mjs";
+import { createPackTable } from "./pack-table.mjs";
 import { createStageScenery } from "./stage-scenery.mjs";
-import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, seatActors, retiredSave, returnsPondLamp, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
+import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, seatActors, retiredSave, returnsPondLamp, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, fateCardOf, fateName, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
 import { firstFoolBeat, firstFoolNote } from "./first-fool-view.mjs";
 import { pondSignalBeat, pondSignalNote } from "./pond-signal-view.mjs";
@@ -29,14 +31,9 @@ import greekLocations from "./assets/staging/greek.json" with { type: "json" };
 import worldLocations from "./assets/staging/worlds.json" with { type: "json" };
 import { createPreferredLocationsView } from "./preferred-locations-view.mjs";
 import { blankLevel, cardLevel, levelTier, romanLevel, shownLevel } from "./rarity.mjs";
-import { clearTell, finishCardReveal, revealCard, tellCard } from "./card-reveal.mjs";
+import { finishCardReveal, revealCard, tellCard } from "./card-reveal.mjs";
 import {
-  createPackOpening,
   PACK_REVEAL_ONE,
-  PACK_TEXT,
-  packOrder,
-  revealAnnouncement,
-  tierRank,
   turnPlan,
 } from "./pack-opening.mjs";
 import { setCardLabel } from "./card-label.mjs";
@@ -72,6 +69,7 @@ import {
   closeTiming,
   createHandMotions,
   handedOver,
+  receivedGift,
   heldFrom,
   travelFrames,
   tuckFrames,
@@ -94,10 +92,10 @@ import {
 import {
   LOCKED_BACK,
   TAROT_LOCKED_BACK,
-  LOCKED_BOX,
+  inspectClosedCards,
+  lockCaption,
   createLockedBoxes,
   isLockedBox,
-  lockedQuest,
 } from "./locked-box.mjs";
 import { fadeInRevealed, revealedCover, revealedStage } from "./stage-reveal.mjs";
 import {
@@ -141,7 +139,7 @@ import {
 } from "./quest-card.mjs";
 import { pickedQuestAction } from "./quest-action.mjs";
 import { actionScene, questScreen } from "./quest-screen.mjs";
-import { besideOwners, notBehindOwners, syncTableFold, tableBack, tableOwner, tableQuest, tableQuests } from "./quest-hand.mjs";
+import { besideOwners, notBehindOwners, questStack, syncTableFold, tableBack, tableOwner, tableQuest, tableQuests } from "./quest-hand.mjs";
 import { createLandingWorld, newRunSeed } from "./pack-landing.mjs";
 import { beginPipJourney, createPipWorld, pipHeard } from "./pip-landing.mjs";
 import { flipStagePortrait, portraitFraming } from "./portrait-facing.mjs";
@@ -173,7 +171,7 @@ import { settle } from "./figure-settle.mjs";
 import { installToolbar, renderPlayers } from "./toolbar.mjs";
 import { showWorldTier } from "./world-level.mjs";
 import { worldLogoKey } from "./title-logo.mjs";
-import { memoriesSection, innerLifeChain, innerLifeSection, personaSection } from "./inner-life.mjs";
+import { createMemoryProse, memoriesSection, innerLifeChain, innerLifeSection, personaSection } from "./inner-life.mjs";
 import { characterSheet, characterSheetSection } from "./character-sheet.mjs";
 import { combatBeats, lastSeq, theName } from "./combat-beats.mjs";
 import {
@@ -531,10 +529,10 @@ const tarotLocks = createLockedBoxes({ retainAbsent: false });
 const coveredCards = new Set();
 let openingHeld = false;
 // The held quest on show (none or one) and whether its card is chosen. A
-// first quest glows (questFresh); questSeq is the last event seen, to count
-// the wants the rules met.
+// first quest glows (questFresh); seenEventSeq is the last event seen, to count
+// the wants the rules met and show gifts once.
 let shownQuests = [],
-  questSeq = null,
+  seenEventSeq = null,
   questOpen = false,
   questFresh = false,
   avatarFan = null,
@@ -566,19 +564,21 @@ const questEntries = () => {
 const questEntry = (id) => questEntries().find((entry) => entry.id === id);
 const pickedQuest = () => (questOpen && questEntry(questOpen)?.quest) || null;
 const tarotKeys = () => questEntries().map((entry) => entry.id).filter(isTarotKey);
+const ownQuestIds = () => questEntries().map((entry) => entry.id).filter((id) => !isResidentOffer(id) && !pack.has(id));
 const withheldTarot = (cards = levelCards(world)) =>
   listenerCardHeld ? (cards.find((card) => card.turnable) ?? cards.findLast((card) => card.face === "down"))?.index : undefined;
-const cardArt = (id) => playerGraveArt(world, id) || packMedia(id, "art") ||
+const cardArt = (id) => (fateCardOf(world, id) ? `./assets/fates/${fateCardOf(world, id).fate}.webp` : null) || playerGraveArt(world, id) || itemStateArt(world, id) || packMedia(id, "art") ||
   (things[id]?.art ? `./${things[id].art}` : `./assets/${id}-card.png`);
 // A place card shows that place as you would find it there: the same
 // painting the action beat shows, so a destination card shows where you are
 // going (the ship's deck from its berth), lit for the hour and weather.
-const placeArt = (id) => placeCardArt(world, id);
+const placeArt = (id) => placeCardArt(world, id, cardIsCovered);
 const pipPrelude = () => startingPip && !world.opening;
 // The printed card says "Wants Lamp": a visitor with it in hand already knows
 // Pip and the Lamp, so both are known cards from the first look.
 const PIP_KNOWN = ["moth", "lamp"];
 const cardIsCovered = (id) => {
+  if (fateCardOf(world, id)) return false;
   const artSeen = isTarotKey(id) ? tarotArtSeen(world, id, encountered) : null;
   if (artSeen !== null) return !artSeen;
   return unmet(world, id) || (pipPrelude()
@@ -588,35 +588,12 @@ const cardIsCovered = (id) => {
 const unseenCards = () =>
   availableCards(world).filter((id) => !encountered.has(id) && !unmet(world, id));
 const cardIsClosed = (id) => cardIsCovered(id) || isLockedBox(world, id);
-// The pack opening (pack-opening.mjs): three or more cards not yet turned sit
-// in the hand as one face-down stack. It holds card ids only.
-const pack = createPackOpening({ reduced: () => reducedMotion.matches });
-const packTucked = (id) => pack.state === "closed" && pack.has(id);
-const packKind = (id) =>
-  isTarotKey(id)
-    ? "tarot"
-    : isLockedBox(world, id)
-    ? "box"
-    : id === placeHere()
-      ? "place"
-      : people[id]
-        ? "avatar"
-        : things[id]
-          ? "item"
-          : "way";
-// A card's real tier, for the order of a Reveal all and the rim of a card
-// face down in an open pack (the one place a covered card's tier shows).
-const packTier = (id) =>
-  isTarotKey(id)
-    ? questTier(questEntry(id)?.quest ?? { kind: "arcanum", level: 0 }).id
-    : levelTier(cardLevel(world, id)).id;
-const packHolder = (id) => (isResidentOffer(id) ? tableOwner(id, world, currentActor(world)) : isTarotKey(id) ? null : tableHolder(world, id));
 const handCard = (id) =>
   $("hand").querySelector(`.card[data-card="${id}"], .card[data-quest-id="${id}"]`);
 const CARD_BACK = "./assets/card-back.webp";
 const cardBack = (id) => isLockedBox(world, id) ? LOCKED_BACK : CARD_BACK;
 const visibleText = (text, line) => elysiumPortrait.text(coveredText(world, text, cardIsClosed, line));
-const displayName = (id) => elysiumPortrait.name(id) ?? nameOf(id);
+const displayName = (id) => fateName(fateCardOf(world, id)?.fate) ?? elysiumPortrait.name(id) ?? nameOf(id);
 const voidSpeaker = (id) => id && !cardIsCovered(id) && elysiumPortrait.name(id);
 const cardColours = (ids) =>
   ids.map((id) => ({
@@ -700,7 +677,7 @@ function loadSeen(reset = false) {
   shownStageLevels.clear();
   tarotLocks.clear();
   shownQuests = [];
-  questSeq = null;
+  seenEventSeq = null;
   questFresh = false;
   selected = selected.filter((id) => !cardIsCovered(id));
   rememberCards();
@@ -1539,16 +1516,10 @@ function avatarStack(id) {
         expandedHolders.has(tableOwner(id, world, actor)),
     };
   if (isQuestId(id) || isTarotKey(id))
-    return {
-      kind: "quest",
-      chosen: questOpen === id,
-      open: false,
-      top: true,
-      under: isQuestId(id)
-        ? Math.max(0, visibleQuests().filter((q) => q.kind !== "arcanum").length - 1)
-        : 0,
-      shown: expandedHolders.has(actor),
-    };
+    return questStack(ownQuestIds(), id, {
+      open: avatarFan === "quests", chosen: questOpen === id, expanded: expandedHolders.has(actor),
+      extra: Math.max(0, visibleQuests().filter((q) => q.kind !== "arcanum").length - 1),
+    });
   if (!(things[id] && rootHolder(world, id) === actor)) return null;
   const chosen = selected.includes(id),
     rest = availableCards(world).filter(
@@ -1632,7 +1603,7 @@ function uncover(
   id,
   { flip = true, lid = null, fade = true, batch = false, announce = true } = {},
 ) {
-  if (!cardIsCovered(id) || unmet(world, id)) return;
+  if (!cardIsCovered(id) || unmet(world, id) || isLockedBox(world, id)) return;
   const tarot = isTarotKey(id) && questEntry(id)?.quest;
   const art = tarot && ["up", "reward"].includes(tarot.face) && tarot.target;
   encountered.add(id);
@@ -1660,139 +1631,48 @@ function turnCard(button, { lid, tier = button.dataset.tier } = {}) {
   sfx.cardTurn(plan, [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7));
   return revealCard(button, { lid, tier });
 }
-// The pack, in three moves: tap the stack (open), turn cards (a tap, or
-// Reveal all), Done (settle back). The page only wires them to the card
-// table; pack-opening.mjs decides everything else.
-function packSync(cards) {
-  return pack.sync(cards.filter((id) => !isStackedLock(id)), {
-    unturned: cardIsCovered,
-    kindOf: packKind,
-    holderOf: packHolder,
-    allowed: !saveBlocked && !pipPrelude() && !titleShowing(),
-  });
-}
-const packHand = (cards) =>
-  packOrder(cards, pack.ids, packHolder);
-// A pack card's frame: the stack's top shows over its folded edges, the rest
-// are tucked; an open pack shows them all in the row.
-function applyPackFrame(frame, id) {
-  const part = pack.frameFor(id),
-    button = frame.querySelector(".card");
-  if (!part) {
-    delete frame.dataset.pack;
-    return;
-  }
-  frame.dataset.pack = pack.state === "closed" ? "closed" : "open";
-  frame.hidden = !part.shown;
-  frame
-    .querySelectorAll(":scope > .place-edge")
-    .forEach((edge) => edge.remove());
-  if (part.top) {
-    stackEdges(frame, part.under);
-    button.setAttribute("aria-expanded", "false");
-    if (part.under) button.setAttribute("aria-label", `${part.under + 1} closed boxes. Select to open.`);
-  } else if (pack.state === "closed") button.removeAttribute("aria-expanded");
-}
-// What the one button asks while the pack owns it: nothing is chosen, or
-// only a held item with no play of its own beside a closed pack.
-const packPrompt = () =>
-  !questOpen &&
-  (!selected.length ||
-    (pack.state === "closed" &&
-      selected.join() === shownHeld().join() &&
-      !cardPlay(world, selected).action))
-    ? pack.prompt(cardIsCovered)
-    : null;
-// A face-down card in an open pack shows its tier only as a rim glow, from
-// Rare up: no number, name or art, and no `data-level` (a covered card still
-// reads level 1 everywhere else).
-const packTell = (id) =>
-  pack.has(id) && (pack.state === "open" || pack.running)
-    ? pack.tellFor(id, packTier(id), cardIsCovered(id))
-    : null;
-// Rims follow the redraw: a card gets its glow when it has a tell and loses
-// it the moment it turns (card-reveal.mjs).
-function syncPackTells() {
-  for (const button of $("hand").querySelectorAll(".card[data-card], .card[data-quest-id]")) {
-    if (button.dataset.tell) tellCard(button, button.dataset.tell, reducedMotion.matches);
-    else clearTell(button);
-  }
-}
-const packTopTier = () =>
-  pack.ids
-    .map(packTier)
-    .reduce((top, tier) => (tierRank(tier) > tierRank(top) ? tier : top), "common");
-function packAnnounce() {
-  $("discovery-announcement").textContent = revealAnnouncement(
-    pack.ids.length,
-    packTopTier(),
-    (id) => id.charAt(0).toUpperCase() + id.slice(1),
-  );
-}
-// The run's end, whether it played out or was skipped: every turn in flight
-// is finished, the redraw is one, and the button becomes Done.
-function packTurned() {
-  packStepAt = performance.now();
-  for (const id of pack.ids) finishCardReveal(id);
-  rememberCards();
-  packAnnounce();
-  render();
-}
-const packTurnNow = (id) => uncover(id, { flip: false, batch: true });
-// When the pack last changed what its one button does.
-let packStepAt = -Infinity,
-  packPlace = null;
-function openPack() {
-  if (!pack.open()) return;
-  const next = transitionOpenPack();
-  if (next.dropQueuedPlay) dropQueuedPlay();
-  lastPlayAt = -Infinity;
-  selectCards(next.selected);
-  restedChoice = next.restedChoice;
-  if (next.clearExpandedHolders) expandedHolders.clear();
-  avatarFan = next.avatarFan;
-  roomFan = next.roomFan;
-  questOpen = next.questOpen;
-  rowCollapsed = next.rowCollapsed;
-  render();
-  const frames = pack.ids
-    .map((id) => handCard(id)?.closest(".card-frame"))
-    .filter((frame) => frame && !frame.hidden);
-  entryDelays(frames.length).forEach((delay, i) => {
-    if (i) riseIn(frames[i], { delay, reduced: reducedMotion.matches });
-  });
-  if (!reducedMotion.matches) sfx.card("slide", pack.ids.length);
-  revealHandCard(pack.ids[0]);
-}
-function revealAllPack() {
-  packStepAt = performance.now();
-  pack.revealAll({
-    unturned: cardIsCovered,
-    tierOf: packTier,
-    turn: (id) => {
-      uncover(id, { announce: false });
-      revealHandCard(id);
-    },
-    done: packTurned,
-  });
-  render();
-}
-function skipPack() {
-  pack.skip({ unturned: cardIsCovered, turnNow: packTurnNow });
-}
-const meetingCard = (id) => people[id] && id !== currentActor(world) && cardIsCovered(id) &&
-  !isLockedBox(world, id) && pack.ids.every((other) => other === id);
-// A tap on a pack's card: the stack opens; during the run a tap finishes it.
-// An open pack's card is chosen as any card is.
-function packDismiss() {
-  if (!["open", "running", "turned"].includes(pack.state)) return;
-  if (pack.dismiss({ unturned: cardIsCovered, turnNow: packTurnNow, tierOf: packTier }))
-    sfx.card("settle", 3);
-}
+let packPlace = null;
+const {
+  pack, packTucked, packSync, packHand, applyPackFrame, packPrompt, packTell,
+  packSteppedAt, openPack, revealAllPack, skipPack,
+  meetingCard, packDismiss,
+} = createPackTable({
+  hand: $("hand"), announcement: $("discovery-announcement"), reducedMotion, sfx,
+  getWorld: () => world, getSelected: () => selected, isQuestOpen: () => Boolean(questOpen),
+  isSaveBlocked: () => saveBlocked, isPipPrelude: pipPrelude, isTitleShowing: titleShowing,
+  placeHere, questEntry, isResidentOffer, cardIsCovered,
+  shownHeld, stackEdges, handCard, rememberCards, render, uncover,
+  revealHandCard: (id) => revealHandCard(id),
+  onOpenPack(next) {
+    if (next.dropQueuedPlay) dropQueuedPlay();
+    lastPlayAt = -Infinity;
+    selectCards(next.selected);
+    restedChoice = next.restedChoice;
+    if (next.clearExpandedHolders) expandedHolders.clear();
+    avatarFan = next.avatarFan;
+    roomFan = next.roomFan;
+    questOpen = next.questOpen;
+    rowCollapsed = next.rowCollapsed;
+    render();
+  },
+});
 function choose(id) {
   if (finishCardReveal(id) || selectionBlocked()) return;
   if (reviewing) returnToLive();
   queueChoice();
+  const fated = fateCardOf(world, id);
+  if (fated) {
+    dropQueuedPlay();
+    questOpen = false;
+    rowCollapsed = false;
+    selectCards(selected.includes(id) ? [] : [id]);
+    expandedHolders.add(fated.holder);
+    lastPlayAt = -Infinity;
+    selectionRevision = world.revision;
+    render();
+    handCard(id)?.focus({ preventScroll: true });
+    return;
+  }
   const room = roomStack(id);
   const actor = currentActor(world);
   const meeting = meetingCard(id);
@@ -2520,10 +2400,9 @@ function renderActions() {
       : null;
   const closed = chosen.some(cardIsClosed) || Boolean(coveredPick);
   const sealed = !rested && closed;
-  const openingBox = sealed
-    ? selected.find((id) => !isStackedLock(id) && cardIsCovered(id)) ?? coveredPick
-    : null;
-  const actions = rested || closed ? [] : ready;
+  const lockShown = sealed ? inspectClosedCards(world, chosen, coveredPick, cardIsCovered, known) : null;
+  const openingBox = lockShown?.reveal;
+  const actions = lockShown?.accept ? [lockShown.accept] : rested || closed ? [] : ready;
   const clientText = packAsk
       ? packAsk.text
       : !rested &&
@@ -2559,13 +2438,6 @@ function renderActions() {
     // The chosen quest card names itself, as a play does.
     questShown =
       !selected.length && !rested && !coveredPick ? pickedQuest() : null,
-    lockShown =
-      !rested && closed
-        ? openingBox
-          ? { text: PACK_TEXT.one, cards: [] }
-          : (selected.length === 1 && lockedQuest(world, selected[0], known)) ||
-            { text: LOCKED_BOX, cards: [] }
-        : null,
     sentence = lockShown
       ? lockShown.text
       : questShown
@@ -2604,7 +2476,7 @@ function renderActions() {
     lockShown
       ? coveredPick
         ? { kind: "arcanum", art: tarotBack(pickedQuest()?.face) }
-        : { kind: "place", target: selected.find(cardIsClosed), covered: true }
+        : { kind: "place", target: lockShown.id, covered: true }
       : packAsk
         ? // The pack is the carved back, as any unknown card is.
           { kind: "place", target: pack.ids[0], covered: true }
@@ -2643,7 +2515,7 @@ function renderActions() {
         refused,
         disabled: !refused && selectionBlocked(),
         label: elysiumPortrait.text(refused ? refusalLabel(refused) : playLabel(action, world)),
-        title: elysiumPortrait.text(refused || playText(action)),
+        title: elysiumPortrait.text(refused || lockShown?.acceptText || playText(action)),
       };
     }),
     elysiumPortrait.text(sentence),
@@ -2657,7 +2529,7 @@ function renderActions() {
     reveal.onclick = () => {
       // A double tap on Reveal all, or on the last card, must not land on
       // the button that replaces it.
-      if (packAsk.kind !== "reveal" && performance.now() - packStepAt < 250) return;
+      if (packAsk.kind !== "reveal" && performance.now() - packSteppedAt() < 250) return;
       if (packAsk.kind === "reveal") {
         openPack();
         revealAllPack();
@@ -2714,9 +2586,8 @@ function renderActions() {
     look.onclick = () => showItemView(viewed);
     row.append(look);
   }
-  // The context button keeps a closed box's contents concealed.
-  if (sealed) {
-    const why = node("button", openingBox ? PACK_REVEAL_ONE : "Locked", "card-action");
+  if (sealed && !lockShown.accept) {
+    const why = node("button", openingBox ? PACK_REVEAL_ONE : lockShown.status, "card-action");
     why.type = "button";
     why.disabled = Boolean(openingBox) && selectionBlocked();
     why.title = lockShown.text;
@@ -2735,10 +2606,10 @@ function renderActions() {
       };
     } else {
       blockPlay(why, "gate");
-      why.setAttribute("aria-label", `Locked. ${lockShown.text}`);
+      why.setAttribute("aria-label", `${lockShown.status}. ${lockShown.text}`);
     }
     row.append(why);
-    cardTapHint(why, openingBox ? PACK_REVEAL_ONE : "Locked");
+    cardTapHint(why, openingBox ? PACK_REVEAL_ONE : lockShown.status);
   }
   for (const [reason, kind] of [
     [asleep, "asleep"],
@@ -2757,7 +2628,7 @@ function renderActions() {
   if (
     sentence &&
     row.childElementCount === 1 &&
-    !row.firstElementChild.dataset.blocked &&
+    !row.firstElementChild.dataset.blocked && !lockShown?.accept &&
     (only || packAsk || openingBox || row.firstElementChild.dataset.look)
   ) {
     const button = row.firstElementChild,
@@ -2776,6 +2647,8 @@ function renderActions() {
     );
     message = button;
     heading.hidden = true;
+  } else if (lockShown?.accept) {
+    cardTapHint(row.firstElementChild, "Accept quest", `Accept quest. ${lockShown.acceptText}`);
   } else if (questShown && row.childElementCount === 1) {
     cardTapHint(
       row.firstElementChild,
@@ -3030,21 +2903,22 @@ function tuckQuest(frame, from) {
 }
 function card(id) {
   const type = tableType(world, id),
-    crossingFace = type === "location" ? travelCard(world, id) : null,
+    crossingFace = type === "location" ? travelCard(world, id, cardIsCovered) : null,
     name = crossingFace?.name ?? displayName(id),
-    locked = isLockedBox(world, id),
+    clue = lockCaption(world, id, known),
+    locked = clue !== null,
     hidden = cardIsCovered(id) || locked;
   const raised =
     selected.includes(id) || Boolean(places[id] && expandedHolders.has(id));
   const chosen = raised ? cardPlay(world, selected) : null;
-  const el = node("button", undefined, `card ${type}`);
+  const el = node("button", undefined, `card ${type}${fateCardOf(world, id) ? " fate-card" : ""}`);
   const level = hidden ? 1 : cardLevel(world, id),
     tier = levelTier(level),
     levelWords = blankLevel(id, level) ? "" : `, level ${level}`;
   el.dataset.level = String(level);
   el.dataset.tier = tier.id;
   const tell = packTell(id);
-  if (tell) el.dataset.tell = tell;
+  if (tell) tellCard(el, tell);
   el.dataset.selected = String(selected.includes(id));
   el.style.setProperty("--tier-color", tier.color);
   el.type = "button";
@@ -3091,7 +2965,7 @@ function card(id) {
       graphic.append(overlay);
     }
   }
-  if (type === "item" && !locked) {
+  if (type === "item" && !locked && world.items[id]) {
     const item = world.items[id];
     // Observable physical states, never fuel arithmetic or puzzle progress.
     if (typeof item.lit === "boolean") el.dataset.lit = String(item.lit);
@@ -3114,12 +2988,11 @@ function card(id) {
   observation.id = `card-detail-${id}`;
   if (raised && label) observation.textContent += ` ${label}.`;
   if (hidden) observation.textContent = "";
-  // Every closed lid stays nameless until it opens.
   el.append(
     graphic,
     setCardLabel(
       node("span", undefined, "name"),
-      hidden ? "" : name,
+      locked ? clue : hidden ? "" : name,
     ),
     observation,
   );
@@ -3198,17 +3071,15 @@ function card(id) {
     );
   }
   if (!locked && (people[id] || places[id])) {
-    const held = availableCards(world).filter(
-      (item) => tableHolder(world, item) === id,
-    );
+    const held = availableCards(world).filter((item) => tableHolder(world, item) === id);
     if (held.length && !hidden) {
       frame.dataset.inventory = String(held.length);
       frame.dataset.expanded = String(expandedHolders.has(id));
       el.setAttribute("aria-expanded", String(expandedHolders.has(id)));
-      const named = held.filter((item) => !cardIsClosed(item)).map(nameOf);
+      const named = held.filter((item) => !cardIsClosed(item)).map(displayName);
       if (named.length < held.length)
         named.push(`${held.length - named.length} covered`);
-      if (!hidden)
+      if (held.length)
         observation.textContent += ` ${places[id] ? "Contains" : "Carries"} ${named.join(", ")}. Select to show these cards.`;
       const item = id === placeHere() ? featuredRoomItem ?? held.find((id) => !isStackedLock(id) && !packTucked(id)) : held[0];
       if (item) {
@@ -3322,7 +3193,7 @@ function questFrame({ id, quest }) {
     covered || quest.face === "down" || questsInView.down(questFaceKey(quest)),
   );
   const tell = packTell(id);
-  if (tell) el.dataset.tell = tell;
+  if (tell) tellCard(el, tell);
   el.dataset.picked = String(picked);
   if (id === LISTENER_CARD) el.dataset.ready = String(quest.ready);
   if (!quest.ready) el.setAttribute("aria-pressed", String(picked));
@@ -3355,7 +3226,10 @@ function questFrame({ id, quest }) {
     if (questOpen === id && shownPhase === "choosing") {
       questOpen = false;
       render();
-    } else openQuest(id);
+    } else {
+      if (avatarStack(id)?.under && !isResidentOffer(id)) avatarFan = "quests";
+      openQuest(id);
+    }
   });
   const frame = node("div", undefined, "card-frame want-frame");
   frame.dataset.want = quest.kind;
@@ -3506,6 +3380,7 @@ function renderScene() {
     seq: lineSeq,
     hold: exchange.preparing,
     review: reviewing || Boolean(sharedSession),
+    covered: cardIsCovered,
   });
   renderStage(scene.locationId);
   renderCoordinateReadout($("keystone-coordinates"), world, currentActor(world), !reviewing && scene.locationId === placeHere() && !cardIsCovered(scene.locationId));
@@ -3650,6 +3525,7 @@ function renderScene() {
     shownStageLevels.set(id, level);
     image.decoding = "async";
     image.fetchPriority = "high";
+    if (sleeping) frameFigure(image);
     if (previous !== source) image.src = source;
     if (previous !== source && !reviewing && (drawn || crossedPortraitTier(id, from, level)))
       void transformPortrait(image, previous, {
@@ -3726,7 +3602,7 @@ function renderScene() {
       });
     }
   });
-  showPreferredLocations(staging.actors, stageOf(world, placeHere()).focus);
+  showPreferredLocations(staging.actors, stageOf(world, placeHere()).focus, staging.paintedResident);
   renderStageLight($("stage"), {
     turn: sleepLight.turn,
     strength: gradeStrength({
@@ -4428,27 +4304,26 @@ document.addEventListener("keydown", (event) => {
     if (moved && event.cancelable) event.preventDefault();
   });
 }
-let renderedMemory = "";
+const memoryProse = createMemoryProse(renderLog);
 function renderLog(open = $("history-dialog").open) {
   const box = $("messages"), actor = currentActor(world);
   if (!open) {
     releaseImages(box);
     box.replaceChildren();
-    renderedMemory = "";
+    memoryProse.close();
     return;
   }
   const visibleText = elysiumPortrait.reader(coveredTextReader(world, cardIsCovered));
   const sheet = characterSheet(world, { known: (id) => !cardIsCovered(id), withheldTarot: withheldTarot(), caption: elysiumPortrait.text });
   const inner = innerLifeChain(world, actor, visibleText, (id) => !cardIsCovered(id));
-  const key = JSON.stringify([sheet, inner]);
-  if (key === renderedMemory) return;
-  renderedMemory = key;
+  const paragraphs = memoryProse.show(`${sharedWorldId ?? SAVE_KEY}:${world.run?.seed ?? ""}`, actor, inner.memories, visibleText);
+  if (!memoryProse.changed(JSON.stringify([sheet, inner, paragraphs]))) return;
   const focused = box.contains(document.activeElement) && document.activeElement.dataset.tarot;
   const scroll = box.scrollTop;
   box.replaceChildren(
     characterSheetSection(sheet, { viewCard: showItemView, persona: personaSection(inner) }),
     innerLifeSection(inner),
-    memoriesSection(inner),
+    memoriesSection(inner, paragraphs),
   );
   box.scrollTop = scroll;
   if (focused) box.querySelector(`[data-tarot="${focused}"]`)?.focus({ preventScroll: true });
@@ -4497,9 +4372,7 @@ function render() {
   const focused = document.activeElement?.dataset.card,
     scroll = $("hand").scrollLeft;
   $("hand").dataset.presentedRevision = String(world.revision);
-  $("place-title").textContent = knownName(
-    world.actors[currentActor(world)].place,
-  );
+  $("place-title").textContent = knownName(placeHere());
   if (rowCollapsed) expandedHolders.clear();
   else
     for (const id of selected) {
@@ -4510,9 +4383,10 @@ function render() {
     avatarFan = null;
     questOpen = false;
   }
-  for (let i = metWants(world.log, questSeq, currentActor(world)); i > 0; i--)
+  const gift = receivedGift(world, seenEventSeq, currentActor(world));
+  for (let i = metWants(world.log, seenEventSeq, currentActor(world)); i > 0; i--)
     count("quest.met");
-  questSeq = world.eventSeq;
+  seenEventSeq = world.eventSeq;
   const previousOffer = handCard(LISTENER_CARD);
   const awaitingReading = listenerCardHeld;
   listenerCardHeld = listenerCardPending();
@@ -4566,7 +4440,7 @@ function render() {
   if (roomFan === "locks" && roomLocks.length < 2) roomFan = null;
   if (seenAt?.place === placeHere()) for (const id of metSince(world, seenAt.turn)) encountered.delete(id);
   seenAt = { place: placeHere(), turn: world.turn };
-  packSync([...dealt, ...tarotKeys()]);
+  packSync([...dealt, ...tarotKeys()], shut);
   if (packPlace !== placeHere() && packPrompt()?.kind === "reveal") restedChoice = null;
   packPlace = placeHere();
   featuredRoomItem = roomItemLead(world, dealt, [pickedQuest(), ...liveQuests.filter((quest) => questVisible(world, quest))], plays, cardIsClosed);
@@ -4630,6 +4504,7 @@ function render() {
       stayed = renderedHandPlace === world.actors[currentActor(world)].place,
       samePlace = stayed,
       arriving = renderedHandPlace !== null && !stayed,
+      resetArrival = opening || quietExits || !stayed,
       here = world.actors[currentActor(world)].place,
       scene = `${here}:${lampLitHere(world, here)}`,
       sceneChanged = !opening && !quietExits && renderedScene !== scene,
@@ -4717,6 +4592,8 @@ function render() {
     // it was to its fanned place.
     fanHand();
     handMotions.reconcile();
+    const recipient = gift && handCard(gift.targetId)?.parentElement;
+    handMotions.showRecipient(world, gift, recipient, { reduced: reducedMotion.matches, reset: resetArrival });
     $("hand").scrollLeft = stayed ? scroll : 0;
     // A thing taken or received by the player's own play is in their hand
     // at once: the row keeps its scroll, so the card would land out of view
@@ -4824,7 +4701,6 @@ function render() {
           settling.get(id) ?? closing.delay,
         );
     }
-    syncPackTells();
   }
   // After a loss the new hand is dealt in as the black lifts; the old one
   // never shows again.

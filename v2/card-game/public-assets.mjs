@@ -1,3 +1,4 @@
+import fateAvatars from "./assets/fates/avatars/neutral.json" with { type: "json" };
 import arcana from "./arcana.json" with { type: "json" };
 import musicStreams from "./music-streams.json" with { type: "json" };
 import titleLogos from "./title-logos.json" with { type: "json" };
@@ -11,13 +12,19 @@ import { daylightAssets } from "./daylight.mjs";
 import { stageAmbienceAssets } from "./stage-light.mjs";
 import { rarityPortraitAssets } from "./rarity-portraits.mjs";
 import { tiresiasPortraitAssets, tiresiasRoadPortrait } from "./tiresias-art.mjs";
+import { oedipusPoseAssets } from "./oedipus-art.mjs";
+import { antigoneEpicAssets } from "./antigone-art.mjs";
 import { castCombatAssets } from "./cast-combat-art.mjs";
+import { residentMoodAssets } from "./mood-art.mjs";
 import { sleepPortraitAssets } from "./sleep-portraits.mjs";
 import { BENCH, SCENE } from "./settings-cards.mjs";
 import { playerFateArtAssets } from "./player-fate-art.mjs";
+import { itemStateAssets } from "./item-art.mjs";
 import { CHIME_FILES } from "./card-sfx.mjs";
 
 const files = [
+  "antigone-art.mjs",
+  ...antigoneEpicAssets.filter((file) => !file.includes("/sleep/")),
   "rules.mjs",
   "handover.mjs",
   "battle-context.mjs",
@@ -35,6 +42,7 @@ const files = [
   "assets/authoring-guide/dino-poses.png",
   "build-info.mjs",
   "media.mjs",
+  "image-retry.mjs",
   "images.mjs",
   "image-variants.json",
   "media-manifest.json",
@@ -48,12 +56,14 @@ const files = [
   "world/elysium-travel.mjs",
   "world/moved-homes.mjs",
   "world/merged-items.mjs",
+  "world/merged-avatars.mjs",
   "world/greek-roads.mjs",
   "world/read-quests.mjs",
   "world/theban-wine.mjs",
   "world/pack-records.mjs",
   "world/greek-paperwork.mjs",
   "world/greek-wars.mjs",
+  "world/press-goals.mjs",
   "world/factions.mjs",
   "pack-wars.mjs",
   "world/fool-journey.mjs",
@@ -61,6 +71,7 @@ const files = [
   "world/academy-layout.mjs",
   "moved-homes.json",
   "merged-items.json",
+  "merged-avatars.json",
   "world/elysium-coordinates.mjs",
   "authoring-account-tools.mjs",
   "authoring-seed-tools.mjs",
@@ -131,6 +142,7 @@ const files = [
   "assets/rest/short-rest.webp",
   "assets/rest/long-rest.webp",
   "mood-art.mjs",
+  ...residentMoodAssets,
   "mood.mjs",
   "sleep-portraits.mjs",
   ...sleepPortraitAssets,
@@ -171,9 +183,19 @@ const files = [
   "rarity-portraits.mjs",
   ...rarityPortraitAssets,
   "tiresias-art.mjs",
+  "oedipus-art.mjs",
   "player-fate-art.mjs",
+  "fate-art.mjs",
+  "assets/sleep/audited-portraits.json",
+  "item-art.mjs",
+  ...itemStateAssets,
   tiresiasRoadPortrait,
   ...playerFateArtAssets,
+  "assets/fates/avatars/neutral.json",
+  ...Object.values(fateAvatars.avatars).map(({ portrait }) => portrait),
+  ...["blind", "death", "mute", "exile", "raving", "mad"].map(
+    (fate) => `assets/fates/${fate}.webp`,
+  ),
   "assets/greek-drama/ajax-mad.webp",
   "quest-action.mjs",
   "quest-card.mjs",
@@ -186,6 +208,7 @@ const files = [
   "card-descriptor.mjs",
   "card-reveal.mjs",
   "pack-opening.mjs",
+  "pack-table.mjs",
   "card-sfx.mjs",
   ...Object.values(CHIME_FILES),
   "voice-tone.mjs",
@@ -373,6 +396,7 @@ const files = [
   "world/geography.mjs",
   "world/routing.mjs",
   "world/social.mjs",
+  "world/standoffs.mjs",
   "world/home.mjs",
   "world/offers.mjs",
   "world/rumours.mjs",
@@ -380,11 +404,14 @@ const files = [
   "world/gone-residents.mjs",
   "world/found.mjs",
   "world/history.mjs",
+  "world/office.mjs",
+  "world/heirloom.mjs",
   "world/items.mjs",
   "world/watch.mjs",
   "world/lanes.mjs",
   "world/talk-knowledge.mjs",
   "world/senses.mjs",
+  "world/fate-cards.mjs",
   "world/fates.mjs",
   "world/forms.mjs",
   "world/last-walk.mjs",
@@ -481,6 +508,7 @@ const files = [
   "pack-transport.mjs",
   "item-use.mjs",
   "pack-items.mjs",
+  "wine-production.mjs",
   "pack-items-schema.mjs",
   "faction.mjs",
   "faction-schema.mjs",
@@ -552,7 +580,7 @@ const files = [
     "water-jar",
   ].map((id) => `assets/greek-drama/${id}.svg`),
 ];
-for (const file of [...packMediaFiles, ...stageAmbienceAssets, ...tiresiasPortraitAssets])
+for (const file of [...packMediaFiles, ...stageAmbienceAssets, ...tiresiasPortraitAssets, ...oedipusPoseAssets])
   if (!files.includes(file)) files.push(file);
 for (const { art } of arcana.cards)
   if (art && !files.includes(art)) files.push(art);

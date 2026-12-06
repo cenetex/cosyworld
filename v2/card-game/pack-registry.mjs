@@ -14,10 +14,12 @@ import {
 import { restForGood } from "./world/for-good.mjs";
 import { legacyChoiceText } from "./world/history.mjs";
 import { hasSpaceForItems } from "./world/items.mjs";
+import { isWineStock, wineProductionReady } from "./wine-production.mjs";
 import { makePeace, peaceKeys, validPeace } from "./world/factions.mjs";
 import compiled from "./packs.json" with { type: "json" };
 import forest from "./forest.json" with { type: "json" };
 import {
+  carriesCurse,
   humanHomePack,
   currentActor,
   humanAvatar,
@@ -32,7 +34,7 @@ import {
   observationProblems,
   packCompositionProblems,
 } from "./pack-schema.mjs";
-import { conditionMet as evaluateCondition } from "./pack-rules.mjs";
+import { conditionMet as evaluateCondition, runHash } from "./pack-rules.mjs";
 import { coordinateEntityActive, coordinateRouteDiscovered } from "./world/elysium-coordinates.mjs";
 const owns = (o, key) =>
   typeof key === "string" && !!o && Object.hasOwn(o, key);
@@ -253,6 +255,7 @@ export const crossings = packDefinitions.flatMap((pack) =>
 export const isPackActor = (id) =>
   Object.hasOwn(packPeople, id) && !humanAvatar(id);
 export const isPackPlace = (id) => Object.hasOwn(packPlaces, id);
+export const entranceGuides = new Set(crossings.flatMap((c) => c.guides || []));
 export const packOf = (id) => packDefinition(entities[id]?.packId);
 export const resident = (id) => packPeople[id] || null;
 const anchor = (id) => (packPeople[id] ?? forest.people[id])?.anchored;
@@ -333,8 +336,9 @@ export const packMediaFiles = [
     packDefinitions.flatMap((pack) => [
       ...Object.values(pack.places).flatMap((p) => [
         p.backdrop,
+        p.homeScene?.backdrop,
         p.art,
-        ...(p.backdrops || []).map((b) => b.backdrop),
+        ...(p.backdrops || []).flatMap((b) => [b.backdrop, b.homeBackdrop]),
       ]),
       ...Object.values(pack.items || {}).flatMap((i) => [
         i.art,
@@ -468,6 +472,12 @@ function entityLive(world, id, lockView) {
   return entityEnabled(world, id, false, lockView);
 }
 export const entityActive = (world, id) => entityLive(world, id, false);
+export function returnPlace(world, id) {
+  const places = (packThings[id]?.returnsTo || []).filter((p) => entityActive(world, p));
+  return places.length
+    ? places[runHash(world, `returns:${id}:${world.turn}`) % places.length]
+    : packThings[id].home;
+}
 // The card may lie shut on the table: it exists and is not retired, used up,
 // off or unmounted, but its own conditions may not hold yet.
 export const entityShown = (world, id) => entityLive(world, id, true);
@@ -573,6 +583,7 @@ export function personalRouteOpen(world, from, to, actor) {
       .map((route) => ({ pack: pack.id, route })),
   );
   return (
+    carriesCurse(world, actor) ||
     !routes.some(({ route }) => route.travelerRequires?.length) ||
     routes.some(
       ({ pack, route }) =>
@@ -587,13 +598,14 @@ export function packExits(world, place, actor = null) {
       .filter(
         (r) =>
           r.from === place &&
-          routeOpen(world, pack.id, r) &&
-          conditionsMet(
-            world,
-            pack.id,
-            r.travelerRequires,
-            actor || currentActor(world),
-          ),
+          (carriesCurse(world, actor) ||
+            (routeOpen(world, pack.id, r) &&
+              conditionsMet(
+                world,
+                pack.id,
+                r.travelerRequires,
+                actor || currentActor(world),
+              ))),
       )
       .map((r) => r.to),
   );
@@ -610,7 +622,7 @@ const PERSON_MODES = ["talk", "give", "meet", "wait"];
 export function choiceAt(world, choice) {
   const person = packPeople[choice.subject];
   if (!person || !PERSON_MODES.includes(choice.on) || choice.at !== person.home ||
-    person.anchored?.while || humanAvatar(choice.subject))
+    (person.anchored?.while && anchored(choice.subject, world)) || humanAvatar(choice.subject))
     return choice.at;
   return world.actors?.[choice.subject]?.place ?? choice.at;
 }
@@ -685,7 +697,8 @@ function choiceFeasible(
         : e.kind === "fetch_item"
           ? world.items[e.item]?.holder === e.from && entityActive(atTurn, e.item)
           : e.kind === "drop_item"
-            ? (usedUp(world, e.item) && !gone(world, e.item)) || restsAtSource(world, e.item)
+            ? (!isWineStock(e.item) || wineProductionReady(world)) &&
+              ((usedUp(world, e.item) && !gone(world, e.item)) || restsAtSource(world, e.item))
             : true,
   );
 }
@@ -976,18 +989,20 @@ export function applyPackChoice(
         [action.actor, choice.at].includes(rootOf(world, id)),
       );
       if (!id) continue;
-      const thing = pack.items[id];
+      const thing = packThings[id];
       if (!thing || e.forGood) {
         useUpForGood(world, id, restForGood(id));
       } else {
         useUp(world, id, thing.holder);
-        if (thing.home && !thing.locked) {
+        if (thing.home && !thing.locked && !isWineStock(id)) {
           bringBack(
             world,
             id,
-            e.waitAtHome || entityActive(world, thing.home)
+            e.waitAtHome
               ? thing.home
-              : thing.holder,
+              : entityActive(world, thing.home)
+                ? returnPlace(world, id)
+                : thing.holder,
           );
           if (!e.waitAtHome && !entityEnabled(world, id))
             useUp(world, id, thing.holder);
@@ -1037,8 +1052,9 @@ export function applyPackChoice(
     }
     if (e.kind === "choose") state.choices[e.key] = e.value;
     if (e.kind === "set_flag") state.flags[e.key] = e.value;
-    if (e.kind === "bury" && world.actors[e.actor]?.fate?.state === "shade")
-      Object.assign(world.actors[e.actor].fate, { state: "grave", buriedAt: world.turn });
+    if (e.kind === "bury" && world.actors[e.actor] && world.actors[e.actor].fate?.state !== "grave")
+      world.actors[e.actor].fate = { place: world.actors[e.actor].place, turn: world.turn,
+        ...world.actors[e.actor].fate, state: "grave", buriedAt: world.turn };
     if (e.kind === "make_peace") makePeace(world, pack.id, e.factions);
     if (e.kind === "fetch_item") {
       world.items[e.item].holder = choice.at;
@@ -1109,11 +1125,11 @@ export function packNarration(world, id) {
   const pack = packDefinition(e.packId),
     state = packState(world, e.packId);
   if (!state || pack.places?.[id]?.voice === undefined) return [];
-  const count = (pack.choices || []).filter(
-    (c) =>
-      owns(state.receipts, c.id) &&
-      c.effects.every((effect) => effect.kind === "set_flag"),
-  ).length;
+  const discoveries = (pack.choices || []).filter((c) =>
+    c.effects.length && c.effects.every((effect) => effect.kind === "set_flag"),
+  );
+  if (!discoveries.length) return [];
+  const count = discoveries.filter((c) => owns(state.receipts, c.id)).length;
   return [`Discoveries recorded so far: ${count}.`];
 }
 export function packSceneFacts(world, location, known = () => true) {
@@ -1303,7 +1319,8 @@ export function packStatesFault(world) {
           world.actors[id]?.lastTalk !== -9 ||
           owns(state.met, id)) &&
         !entityEnabled(world, id, true) &&
-        !departed(pack, state, id)
+        !departed(pack, state, id) &&
+        world.actors[id]?.fate?.state !== "grave"
       )
         return `pack:${pack.id}:actor:${id}`;
     for (const [id, item] of Object.entries(pack.items || {}))

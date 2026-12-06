@@ -1,5 +1,5 @@
 #!/bin/sh
-# .dev's releases on the data volume: docs/design/fast-deploys.md#releases-on-the-dev-volume
+# .dev's releases on the data volume
 set -eu
 
 store="${COSYWORLD_RELEASE_STORE:-/data/releases}"
@@ -60,15 +60,21 @@ stage() {
   current="$(link current)" previous="$(link previous)"
   [ "$store/$commit" != "$current" ] || fail "$commit is the release .dev serves"
   mkdir -p "$store/objects"
-  exec 9< "$store"
-  flock -n 9 || fail "another stage is running on $store; try again once it ends"
+  lockdir=""
+  work="$store/incoming"
+  if command -v flock >/dev/null 2>&1; then
+    exec 9< "$store"
+    flock -n 9 || fail "another stage is running on $store; try again once it ends"
+  else
+    lockdir="$store/.stage.lock"
+    mkdir "$lockdir" 2>/dev/null || fail "another stage is running on $store; try again once it ends"
+  fi
+  trap 'rm -rf "$work"; find "$store/objects" -type f -links 1 -delete; [ -z "$lockdir" ] || rmdir "$lockdir" 2>/dev/null || true' EXIT
   set -- $(df -Pk "$store" | tail -n 1)
   [ $((($3 + needed / 1024) * 100)) -lt $((limit * ($3 + $4))) ] ||
     fail "$needed more bytes would fill $6 past ${limit}%; extend the volume (flyctl volumes extend)"
-  work="$store/incoming"
   rm -rf "$work"
   mkdir -p "$work"
-  trap 'rm -rf "$work"; find "$store/objects" -type f -links 1 -delete' EXIT
   head -c "$bytes" | tar -xzf - -C "$work"
   set -- $(df -Pk "$store" | tail -n 1)
   [ $(($3 * 100)) -lt $((limit * ($3 + $4))) ] ||

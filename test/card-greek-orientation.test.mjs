@@ -104,7 +104,8 @@ it("lets Theseus hear the nurse or act on Phaedra’s word, with no tablet", () 
   let world = saved.world;
   world.actors.mara.place = "greek-troezen";
   const lateAction = (kind, fields) => {
-    world = waitLiving(world, fields.target, "mara");
+    world.actors[fields.target].place = world.actors.mara.place;
+    delete world.actors[fields.target].sleeping;
     const seats = ["vale", "mara"];
     const request = { world, actor: "mara", claimed: seats, present: seats };
     const action = dispatchShared({ ...request, op: "view" }).actions.find(
@@ -123,7 +124,8 @@ it("lets Theseus hear the nurse or act on Phaedra’s word, with no tablet", () 
   lateAction("talk", { target: theseus });
   expect(storyState(world).receipts[hearing]).toBe(world.turn);
 
-  oral.s = waitLiving(oral.s, theseus);
+  oral.s.actors[theseus].place = oral.s.actors.vale.place;
+  delete oral.s.actors[theseus].sleeping;
   oral.talk(theseus);
   expect(storyState(oral.s).receipts[hearing]).toBe(oral.s.turn);
   expect(recapOf(oral.s, troezen).map(([id]) => id)).toContain(hearing);
@@ -134,14 +136,15 @@ it("shows the eligible Acharnae Give decisions and lets the later bond scene tak
   const stem = "greek-story-aristophanes-acharnians";
   const first = `${stem}-first`;
   const second = `${stem}-second`;
-  const item = "greek-truce-wine";
-  const t = landRoad(traveler(greekStart()))
+  const item = "greek-wine-skin";
+  const walked = landRoad(traveler(greekStart()))
     .move("battlefield")
     .drop("shovel")
     .drop("oil-flask")
-    .move("cithaeron", "eleusis", "attic-farm")
-    .take(item)
-    .move("acharnae");
+    .move("cithaeron", "eleusis", "attic-farm");
+  walked.s.items[item].holder = "vale";
+  walked.s.usedUp = walked.s.usedUp.filter((id) => id !== item);
+  const t = walked.move("acharnae");
   t.talk(first).s = endWar(t.s, ATHENS_SPARTA);
   for (const [branch, target] of [
     ["first", first],
@@ -166,7 +169,7 @@ it("shows the eligible Acharnae Give decisions and lets the later bond scene tak
   t.talk(first);
   const bond = "greek-acharnae-sign-household-bond";
   expect(storyState(t.s).receipts[bond]).toBe(t.s.turn);
-  expect(lastTalk(t.s, "vale").text).toContain("from his own press");
+  expect(lastTalk(t.s, "vale").text).toContain("on his account");
   const expected = structuredClone(storyState(t.s));
   const [[, settlement]] = recapOf(t.s, stem);
   t.s = waitLiving(t.s, first);

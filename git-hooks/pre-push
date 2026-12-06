@@ -28,3 +28,13 @@ echo "[pre-push] npm run check:version" >&2
 npm run check:version
 echo "[pre-push] npm run check:test-guards" >&2
 npm run check:test-guards
+echo "[pre-push] npm run check:save-safety" >&2
+npm run check:save-safety
+echo "[pre-push] npm run check:rules-immutability" >&2
+npm run check:rules-immutability
+echo "[pre-push] npm run check:pack-revisions" >&2
+npm run check:pack-revisions
+if git diff --name-only origin/main...HEAD 2>/dev/null | grep -Eq '^(v2/card-game/(packs\.json|pack-schema.*\.mjs)|v2/content/[^/]+/card-world\.json|v2/orchestrator-rust/src/card_shared/content\.json)$'; then
+  echo "[pre-push] fast pack compatibility and map checks" >&2
+  npx vitest run test/card-lamp-oil.test.mjs test/card-map-rule.test.mjs
+fi

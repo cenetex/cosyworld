@@ -3,6 +3,7 @@ import { elysiumModelTalked, isElysiumModelToken, keepsElysiumToken } from "../e
 import { controlledByHuman, heldByHuman, humanAvatar, residentAvatar, sharedEnabled } from "../human-cast.mjs";
 import { keepReason } from "../life.mjs";
 import { giftDecision, resentment, socialTravel, tradeDecision, valueOf } from "../motives.mjs";
+import { wantsWeavingSupply } from "../pack-items.mjs";
 import { entityActive, packActorIds } from "../pack-registry.mjs";
 import { residentAsleep } from "../resident-sleep.mjs";
 import { toldWant } from "../talk-quest.mjs";
@@ -15,6 +16,7 @@ import { canSacrifice } from "./for-good.mjs";
 import { homeOf } from "./home.mjs";
 import { carried as carriedItems, itemPlace, loadOf, rootHolder } from "./items.mjs";
 import { routeBetween as routeBetweenDefault } from "./routing.mjs";
+import { keptByOffice, officePrice } from "./watch.mjs";
 
 const ids = Object.keys(things);
 const actorIds = [...Object.keys(forest.people), ...packActorIds];
@@ -41,6 +43,7 @@ export function willingToGive(s, owner, item, recipient = null) {
     !humanHeld(s, owner) &&
     recipient !== null &&
     !keepsElysiumToken(owner, item) &&
+    !keptByOffice(s, owner, item) &&
     !resentment(s, owner, recipient) && !hostile(s, owner, recipient) &&
     !needed(s, owner, item) &&
     giftDecision(s, owner, item, recipient).accepted
@@ -73,6 +76,8 @@ export function tradePossible(s, actor, give, receive, known = readKnownActors) 
 // worth any grudge.
 export function tradeWilling(s, actor, give, receive) {
   const other = s.items[receive].holder;
+  if (keptByOffice(s, other, receive))
+    return !hostile(s, other, actor) && officePrice(other, give);
   return (
     !needed(s, other, receive) && !hostile(s, other, actor) &&
     (needed(s, other, give) || tradeDecision(s, actor, give, receive).accepted)
@@ -87,7 +92,7 @@ export function canTrade(s, actor, give, receive, known = readKnownActors) {
 function giftWilling(s, item, recipient) {
   return (
     controlledByHuman(s, recipient) ||
-    needed(s, recipient, item) ||
+    needed(s, recipient, item) || wantsWeavingSupply(s, recipient, item) ||
     valueOf(s, recipient, item) >= 2
   );
 }
@@ -113,10 +118,11 @@ export function shareDecision(s, actor, companion) {
 export function refusalReason(s, a) {
   const other = a.kind === "trade" ? s.items[a.receive].holder : a.target;
   if (resentment(s, other, a.actor) || hostile(s, other, a.actor)) return "grudge";
-  if (a.kind === "trade" && needed(s, other, a.receive)) return "needs-it";
+  if (a.kind === "trade" && (needed(s, other, a.receive) || keptByOffice(s, other, a.receive)))
+    return "needs-it";
   if (
     a.kind === "ask" &&
-    (needed(s, other, a.item) || keepReason(s, other, a.item))
+    (needed(s, other, a.item) || keepReason(s, other, a.item) || keptByOffice(s, other, a.item))
   )
     return "needs-it";
   return "wants-something-else";

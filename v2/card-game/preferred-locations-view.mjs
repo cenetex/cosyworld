@@ -1,15 +1,19 @@
 import { projectPaintedSpot } from "./preferred-locations.mjs";
+import { fatePortraitScale } from "./fate-art.mjs";
 
 export function createPreferredLocationsView(stage, art, cast) {
   let spots = new Map();
   let frame = 0;
   let originalFocus = "0.5";
   let authoredFocus = false;
+  let paintedResident = null;
   const dialogue = document.querySelector(".dialogue");
   function draw() {
     frame = 0;
     const stageBox = stage.getBoundingClientRect();
     const closeUp = stageBox.width < 701 && spots.size <= 3;
+    // A phone crops the painting tightly around its resident. Keep visitors at the sides.
+    const homePortrait = paintedResident && stageBox.width < 701 && stageBox.height > stageBox.width;
     let artBox = art.getBoundingClientRect();
     if (!authoredFocus && spots.size && stageBox.width < 701 && artBox.width > stageBox.width) {
       const middle =
@@ -42,9 +46,11 @@ export function createPreferredLocationsView(stage, art, cast) {
         figure.style.removeProperty("min-height");
         continue;
       }
+      const scale = fatePortraitScale(figure.dataset.avatar);
       const maxHeight = Math.max(
         1,
         Math.min(
+          homePortrait ? stageBox.width * 1.08 : Infinity,
           (stageBox.width * 1.5) /
             (stageBox.width < 701
               ? closeUp
@@ -52,20 +58,27 @@ export function createPreferredLocationsView(stage, art, cast) {
                 : Math.min(spots.size, 3)
               : Math.max(1, spots.size)),
           floor - stageBox.top,
-        ),
+        ) * scale,
       );
       figure.style.maxHeight = `${maxHeight}px`;
-      figure.style.minHeight = `${Math.min(maxHeight, stageBox.height * 0.4, 140)}px`;
+      figure.style.minHeight = `${Math.min(maxHeight, stageBox.height * 0.4 * scale, 140 * scale)}px`;
       const { width, height } = figure.getBoundingClientRect();
+      const image = figure.dataset.pose === "sleep"
+        ? figure.querySelector(".portrait-body > img") : null;
+      const imageHeight = image?.naturalWidth
+        ? Math.min(height, width * image.naturalHeight / image.naturalWidth) : height;
+      const emptyTop = figure.dataset.pose === "sleep"
+        ? height - imageHeight + imageHeight * (Number.parseFloat(image?.style.getPropertyValue("--figure-top")) || 0) : 0;
+      const topLimit = castBox.bottom - stageBox.top - height + emptyTop;
       const point = projectPaintedSpot(spot, artBox, castBox, stageBox, floor);
       point.bottom = Math.min(
         point.bottom,
-        castBox.bottom - stageBox.top - height,
+        topLimit,
       );
       const half = width / 2;
       const min = stageBox.left - castBox.left + half;
       const max = stageBox.right - castBox.left - half;
-      placed.push({ figure, point, min, max, width, height });
+      placed.push({ figure, point, min, max, width, height, topLimit });
     }
     placed.sort((a, b) => a.point.left - b.point.left);
     const gap =
@@ -86,17 +99,18 @@ export function createPreferredLocationsView(stage, art, cast) {
         Math.min(placed[i].left, placed[i + 1].left - gap),
       );
     }
-    for (const { figure, point, left, width, height } of placed) {
+    for (const { figure, point, left, width, height, topLimit } of placed) {
       const center = castBox.left + left;
       for (const obstruction of obstructions)
         if (center + width / 2 > obstruction.left && center - width / 2 < obstruction.right)
           point.bottom = Math.max(
             point.bottom,
-            castBox.bottom - obstruction.top + 12 - height * (closeUp ? 0.25 : 0.7),
+            castBox.bottom - obstruction.top + 12 - height *
+              (figure.dataset.pose === "sleep" ? 0 : closeUp ? 0.25 : 0.7),
           );
       point.bottom = Math.min(
         point.bottom,
-        castBox.bottom - stageBox.top - height,
+        topLimit,
       );
       figure.style.left = `${left}px`;
       figure.style.bottom = `${point.bottom}px`;
@@ -106,13 +120,15 @@ export function createPreferredLocationsView(stage, art, cast) {
     if (!frame) frame = requestAnimationFrame(draw);
   }
   const observer = new ResizeObserver(schedule);
+  cast.addEventListener("load", schedule, true);
   const watched = new Set();
   observer.observe(stage);
   observer.observe(art);
   observer.observe(cast);
   observer.observe(document.querySelector(".play-dock"));
   if (dialogue) observer.observe(dialogue);
-  return (actors, focus = null) => {
+  return (actors, focus = null, resident = null) => {
+    paintedResident = resident;
     // Re-clamp portraits as their animated height changes.
     for (const figure of watched) {
       if (figure.parentElement === cast) continue;

@@ -312,6 +312,8 @@ try {
   assert.equal((await view(tavi)).world.presentActors.includes("tavi"), true);
   presentPages.add(tavi);
   assert.ok(!(await view(vale)).exits.includes("greek-athens"));
+  for (let n = 0; n < 24 && !(await view(vale)).actions.some((a) => a.kind === "move" && a.target === "greek-eleusis"); n++)
+    await step("wait");
   await step("move", "greek-eleusis");
   evidence.checks.push({
     name: "leave restores road; full room delays re-entry; freed place admits re-entry",

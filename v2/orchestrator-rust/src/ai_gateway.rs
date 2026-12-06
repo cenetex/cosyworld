@@ -4,6 +4,9 @@ pub(crate) mod image_options;
 #[path = "ai_gateway_chat_response.rs"]
 mod chat_response;
 
+#[path = "ai_gateway_error.rs"]
+mod error;
+
 #[path = "ai_gateway_spend.rs"]
 mod spend;
 
@@ -20,6 +23,7 @@ use crate::ai_readiness::{
 use base64::{engine::general_purpose::STANDARD as BASE64_STANDARD, Engine as _};
 #[cfg(test)]
 use chat_response::{readable_message_content, readable_reasoning_trace};
+pub(crate) use error::{AiFailureKind, AiGatewayError};
 pub(crate) use registry::{
     CapabilityRegistrySnapshot, ConcreteModelIdentity, DataPolicyMode, ModelAttribution,
     ModelCapability, PinnedModelSelection, RegistryError, AI_CAPABILITY_MODELS_ENV,
@@ -28,7 +32,7 @@ pub(crate) use registry::{
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
-use spend::{current_unix_secs, SERVER_PAID_DAILY_LIMIT_USD, SERVER_PAID_IMAGE_ESTIMATE_USD};
+use spend::SERVER_PAID_IMAGE_ESTIMATE_USD;
 pub(crate) use spend::{
     enforce_server_paid_daily_limit, enforce_server_paid_daily_limit_estimating,
     SERVER_PAID_VOICE_ESTIMATE_USD,
@@ -38,7 +42,7 @@ use spend::{
     next_utc_day_unix, server_daily_spend_exhausted, server_spend_ledger,
     uses_server_paid_openrouter,
 };
-use std::{collections::BTreeMap, fmt, sync::Arc, time::Duration};
+use std::{collections::BTreeMap, sync::Arc, time::Duration};
 use tokio::time::{sleep, Instant};
 
 pub(crate) const DEFAULT_OPENROUTER_CHAT_MODEL: &str = "openai/gpt-5.4-nano";
@@ -401,178 +405,6 @@ fn parse_capability_models(
             }
         })
         .collect()
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum AiFailureKind {
-    Registry,
-    Capability,
-    Alias,
-    Client,
-    Timeout,
-    Transport,
-    ProviderHttp {
-        status: u16,
-        retry_after_secs: Option<u64>,
-    },
-    Readiness {
-        reason_code: &'static str,
-        retry_at_unix: Option<u64>,
-        terminal: bool,
-    },
-    InvalidResponse,
-    InvalidChatResponse(chat_response::Problem),
-}
-
-impl AiFailureKind {
-    pub(crate) fn code(self) -> &'static str {
-        match self {
-            Self::Registry => "inference_registry_error",
-            Self::Capability => "inference_capability_mismatch",
-            Self::Alias => "inference_alias_unresolved",
-            Self::Client => "inference_client_error",
-            Self::Timeout => "inference_timeout",
-            Self::Transport => "inference_transport_error",
-            Self::ProviderHttp { .. } => "inference_provider_error",
-            Self::Readiness { reason_code, .. } => reason_code,
-            Self::InvalidResponse | Self::InvalidChatResponse(_) => "inference_invalid_response",
-        }
-    }
-}
-
-#[derive(Clone, Debug)]
-pub(crate) struct AiGatewayError {
-    kind: AiFailureKind,
-    message: String,
-    pub(crate) attempts: u8,
-    pub(crate) latency: Duration,
-}
-
-impl AiGatewayError {
-    fn daily_spend_exhausted(feature: &str, retry_at_unix: u64) -> Self {
-        Self {
-            kind: AiFailureKind::Readiness {
-                reason_code: "inference_daily_spend_exhausted",
-                retry_at_unix: Some(retry_at_unix),
-                terminal: true,
-            },
-            message: format!(
-                "AI {feature} is paused because the ${SERVER_PAID_DAILY_LIMIT_USD:.0} UTC daily server budget is exhausted"
-            ),
-            attempts: 0,
-            latency: Duration::ZERO,
-        }
-    }
-
-    fn daily_spend_check_unavailable(feature: &str) -> Self {
-        Self {
-            kind: AiFailureKind::Readiness {
-                reason_code: "inference_daily_spend_check_unavailable",
-                retry_at_unix: Some(current_unix_secs().saturating_add(60)),
-                terminal: false,
-            },
-            message: format!("AI {feature} paused because server spend could not be verified"),
-            attempts: 0,
-            latency: Duration::ZERO,
-        }
-    }
-
-    fn registry(feature: &str, error: RegistryError) -> Self {
-        let kind = match error.code() {
-            "inference_capability_mismatch" => AiFailureKind::Capability,
-            "inference_alias_unresolved" => AiFailureKind::Alias,
-            _ => AiFailureKind::Registry,
-        };
-        Self {
-            kind,
-            message: format!("AI {feature} registry rejected the request: {error}"),
-            attempts: 0,
-            latency: Duration::ZERO,
-        }
-    }
-
-    pub(crate) fn readiness(feature: &str, gate: AiReadinessGate) -> Self {
-        let reason_code = gate.reason_code().unwrap_or("ai_route_unavailable");
-        Self {
-            kind: AiFailureKind::Readiness {
-                reason_code,
-                retry_at_unix: gate.retry_at_unix(),
-                terminal: gate.is_terminal_block(),
-            },
-            message: format!("AI {feature} exact route is not ready ({reason_code})"),
-            attempts: 0,
-            latency: Duration::ZERO,
-        }
-    }
-
-    fn provider_http(
-        feature: &str,
-        status: reqwest::StatusCode,
-        retry_after: Option<Duration>,
-        detail: Option<&str>,
-        attempts: u8,
-        latency: Duration,
-    ) -> Self {
-        Self {
-            kind: AiFailureKind::ProviderHttp {
-                status: status.as_u16(),
-                retry_after_secs: retry_after.map(|duration| duration.as_secs()),
-            },
-            message: format!(
-                "{feature} provider returned HTTP {status}{}",
-                detail
-                    .map(|detail| format!(": {detail}"))
-                    .unwrap_or_default()
-            ),
-            attempts,
-            latency,
-        }
-    }
-
-    pub(crate) fn code(&self) -> &'static str {
-        self.kind.code()
-    }
-
-    pub(crate) fn response_detail(&self) -> Option<&'static str> {
-        match self.kind {
-            AiFailureKind::InvalidChatResponse(problem) => Some(problem.label()),
-            _ => None,
-        }
-    }
-
-    pub(crate) fn retryable_chat_response(&self) -> bool {
-        matches!(self.kind, AiFailureKind::InvalidChatResponse(problem) if problem.retryable())
-    }
-
-    pub(crate) fn provider_http_status(&self) -> Option<u16> {
-        match self.kind {
-            AiFailureKind::ProviderHttp { status, .. } => Some(status),
-            _ => None,
-        }
-    }
-
-    pub(crate) fn retry_after(&self) -> Option<Duration> {
-        match self.kind {
-            AiFailureKind::ProviderHttp {
-                retry_after_secs: Some(seconds),
-                ..
-            } => Some(Duration::from_secs(seconds)),
-            _ => None,
-        }
-    }
-}
-
-impl fmt::Display for AiGatewayError {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            formatter,
-            "{} (code={}, attempts={}, latency_ms={})",
-            self.message,
-            self.code(),
-            self.attempts,
-            self.latency.as_millis()
-        )
-    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -1448,7 +1280,8 @@ async fn request_completion(
     }
     if let Some(response_format) = response_format {
         payload["response_format"] = response_format.clone();
-        if response_format.get("type").and_then(Value::as_str) == Some("json_schema")
+        if (response_format.get("type").and_then(Value::as_str) == Some("json_schema")
+            || model == OPENROUTER_FREE_MODEL)
             && config.base_url.contains("openrouter.ai")
         {
             payload["provider"] = json!({ "require_parameters": true });
@@ -2256,6 +2089,36 @@ mod tests {
             .expect("legacy local development stays compatible");
     }
 
+    #[test]
+    fn both_deployments_boot_with_their_registry_and_capability_models() {
+        let field = |file: &'static str, name: &str| {
+            file.lines()
+                .find_map(|line| line.trim().strip_prefix(name)?.strip_prefix(" = '"))
+                .and_then(|value| value.strip_suffix('\''))
+                .unwrap()
+        };
+        for file in [
+            include_str!("../../../fly.toml"),
+            include_str!("../../../fly.lonelyforest.toml"),
+        ] {
+            let registry =
+                CapabilityRegistrySnapshot::from_json(field(file, AI_REGISTRY_ENV)).unwrap();
+            let models =
+                parse_capability_models(Some(field(file, AI_CAPABILITY_MODELS_ENV))).unwrap();
+            validate_ai_routing_configuration(&registry, &models, DataPolicyMode::Production)
+                .unwrap();
+        }
+        let dev = include_str!("../../../fly.toml");
+        let models = parse_capability_models(Some(field(dev, AI_CAPABILITY_MODELS_ENV))).unwrap();
+        for capability in [
+            ModelCapability::Voice,
+            ModelCapability::IntentJson,
+            ModelCapability::WorldContent,
+        ] {
+            assert_eq!(models[&capability], OPENROUTER_FREE_MODEL);
+        }
+    }
+
     #[tokio::test]
     async fn gateway_retries_transient_provider_failures_once() {
         let attempts = Arc::new(AtomicUsize::new(0));
@@ -2936,6 +2799,75 @@ mod tests {
         assert!(!uses_server_paid_openrouter(
             &server.for_transient_openrouter("sk-or-player".to_string())
         ));
+    }
+
+    #[tokio::test]
+    async fn free_router_json_asks_only_providers_that_honour_the_format() {
+        use std::sync::Mutex;
+
+        let bodies = Arc::new(Mutex::new(Vec::<Value>::new()));
+        let captured = Arc::clone(&bodies);
+        let inner = Router::new().route(
+            "/chat/completions",
+            post(move |Json(body): Json<Value>| {
+                let captured = Arc::clone(&captured);
+                async move {
+                    captured.lock().unwrap().push(body);
+                    Json(json!({
+                        "model": "example/resolved-free-model:free",
+                        "choices": [{"message": {"content": "{}"}, "finish_reason": "stop"}],
+                        "usage": {"total_tokens": 3}
+                    }))
+                }
+            }),
+        );
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let app = Router::new().nest("/openrouter.ai", inner);
+        let server = tokio::spawn(async move {
+            let _ = axum::serve(listener, app).await;
+        });
+        let config = AiConfig {
+            api_key: "test".to_string(),
+            base_url: format!("http://{address}/openrouter.ai"),
+            data_policy_mode: DataPolicyMode::Development,
+            ..AiConfig::default()
+        };
+        let object = json!({"type": "json_object"});
+        for (model, format) in [
+            (OPENROUTER_FREE_MODEL, Some(&object)),
+            ("openrouter/auto", Some(&object)),
+            (OPENROUTER_FREE_MODEL, None),
+        ] {
+            request_routed_chat_completion(
+                &config,
+                model,
+                ChatCompletionRequest {
+                    feature: "free_json_test",
+                    prompt_version: "free-json-test-v1",
+                    capability: ModelCapability::IntentJson,
+                    system: "Answer in JSON.",
+                    user: "{}",
+                    temperature: 0.0,
+                    max_tokens: 64,
+                    timeout: Duration::from_secs(2),
+                    max_attempts: 1,
+                    referer: "http://127.0.0.1",
+                    response_format: format,
+                    room_id: None,
+                },
+            )
+            .await
+            .unwrap();
+        }
+        let required: Vec<_> = bodies
+            .lock()
+            .unwrap()
+            .iter()
+            .map(|body| body["provider"]["require_parameters"].as_bool())
+            .collect();
+        assert_eq!(required, [Some(true), None, None]);
+        server.abort();
     }
 
     #[tokio::test]

@@ -70,15 +70,6 @@ describe("Antigone's home is the Hollow", () => {
       target: "greek-ismene",
     });
     world = askCreonWithIsmene(world);
-    world = walk(
-      world,
-      world.actors["greek-guard"].place.replace("greek-", ""),
-    );
-    world = act(world, {
-      kind: "give",
-      item: "greek-creon-writ",
-      target: "greek-guard",
-    });
     for (let turn = 0; turn < 24 && world.actors["greek-guard"].place === GATE; turn++)
       world = act(world, "wait");
     expect(exits(world, GATE, "vale")).toContain("greek-battlefield");
@@ -100,18 +91,7 @@ describe("Antigone's home is the Hollow", () => {
       world = act(world, "wait");
     expect(antigone(world).place).toBe(GATE);
     world = act(world, { kind: "talk", target: "greek-polynices-shade" });
-    // The guard has returned during the wait for night. Wine sends him away
-    // again so Antigone can walk through the physical gate herself.
-    world = walk(world, "courtyard");
-    world = act(world, { kind: "take", item: "greek-wine-skin" });
     world = walk(world, "gate");
-    for (let turn = 0; turn < 120 &&
-      (world.actors["greek-guard"].place !== GATE || world.actors["greek-guard"].sleeping);
-      turn++) world = act(world, "wait");
-    expect(world.actors["greek-guard"].place).toBe(GATE);
-    world = act(world, { kind: "give", item: "greek-wine-skin", target: "greek-guard" });
-    for (let turn = 0; turn < 24 && world.actors["greek-guard"].place === GATE; turn++)
-      world = act(world, "wait");
     expect(exits(world, GATE, "vale")).toContain("greek-battlefield");
     // Each step is a move of her own, so she dwells at the gate and again on
     // the battlefield (rules 133): wait for her, not for a count of turns.

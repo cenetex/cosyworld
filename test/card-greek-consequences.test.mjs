@@ -36,7 +36,12 @@ const STALL = "greek-acharnae-stall";
 const PIREAUS = "greek-piraeus";
 const DICAEOPOLIS = "greek-story-aristophanes-acharnians-first";
 const MEGARIAN = "greek-story-aristophanes-acharnians-second";
-const TRUCE_WINE = "greek-truce-wine";
+const TRUCE_WINE = "greek-wine-skin";
+const carryWine = (t) => {
+  t.s.items[TRUCE_WINE].holder = "vale";
+  t.s.usedUp = t.s.usedUp.filter((id) => id !== TRUCE_WINE);
+  return t;
+};
 const HOST = "greek-quay-host";
 const ORDER = "greek-acharnae-quay-order";
 const PUBLIC = "greek-acharnae-accept-public-order";
@@ -44,6 +49,7 @@ const PRIVATE = "greek-acharnae-accept-private-order";
 const CREDIT = "greek-acharnae-quay-travel-credit";
 const CREDIT_WAITING = "greek-acharnae-quay-travel-credit-waiting";
 const BOND = "greek-acharnae-household-bond";
+const OIL = "greek-oil-flask";
 const BREAD = "greek-bread";
 const PUBLIC_STALL = "greek-acharnae-trader-loaf-supply";
 const PRIVATE_PANTRY = "greek-acharnae-private-loaf-supply";
@@ -118,7 +124,7 @@ function reachAcharnaeAfterWheatRecovery() {
     "eleusis",
     "attic-farm",
   );
-  t.take(TRUCE_WINE).move(MARKET);
+  carryWine(t).move(MARKET);
   expect(t.s.items[WHEAT].holder).toBe(COURTYARD);
   return t.s;
 }
@@ -160,19 +166,19 @@ describe("Acharnae orders at Piraeus", () => {
   let marketAfterRecovery;
   beforeAll(() => {
     marketAfterRecovery = reachAcharnaeAfterWheatRecovery();
-    market = landRoad(traveler(greekStart()))
-      .move("battlefield")
-      .drop("shovel")
-      .drop("oil-flask")
-      .move(
-        "cithaeron",
-        "cithaeron-shrine",
-        "road-cithaeron-eleusis",
-        "eleusis",
-        "attic-farm",
-      )
-      .take(TRUCE_WINE)
-      .move(MARKET).s;
+    market = carryWine(
+      landRoad(traveler(greekStart()))
+        .move("battlefield")
+        .drop("shovel")
+        .drop("oil-flask")
+        .move(
+          "cithaeron",
+          "cithaeron-shrine",
+          "road-cithaeron-eleusis",
+          "eleusis",
+          "attic-farm",
+        ),
+    ).move(MARKET).s;
   });
 
   it("bakes the one Bread from Water before the market dispute is heard", () => {
@@ -239,7 +245,7 @@ describe("Acharnae orders at Piraeus", () => {
     expect(
       t.s.log.findLast((e) => e.verb === "give" && e.itemId === TRUCE_WINE).text,
     ).toContain("what the market agreed");
-    expect(t.s.items[TRUCE_WINE].holder).toBe("greek-attic-farm");
+    expect(t.s.items[TRUCE_WINE].holder).toBe("greek-courtyard");
     expect(
       packState(t.s).receipts["greek-acharnae-hear-quay-invitation"],
     ).toBeUndefined();
@@ -260,7 +266,6 @@ describe("Acharnae orders at Piraeus", () => {
     );
     expect(packState(witness.s).choices[ORDER]).toBeUndefined();
     expect(supplier(witness.s, QUAY_SUPPLY)).toBeUndefined();
-    expect(entityActive(witness.s, BOND)).toBe(false);
     witness.act("talk", { target: HOST });
     expectReply(
       witness.s,
@@ -347,37 +352,40 @@ describe("Acharnae orders at Piraeus", () => {
     expect(
       t.s.log.findLast((e) => e.verb === "give" && e.itemId === TRUCE_WINE).text,
     ).toContain("oil from my press for Thaleia at Piraeus");
-    expect(entityActive(t.s, BOND)).toBe(false);
     expect(supplier(t.s, PRIVATE_PANTRY)).toBeDefined();
     const withoutBond = walkToQuay(t.fork()).act("talk", { target: HOST });
     expect(packState(withoutBond.s).choices[ORDER]).toBeUndefined();
-    t.meetAt(DICAEOPOLIS, MARKET).talk(DICAEOPOLIS).take(BOND);
-    expect(packState(t.s).receipts["greek-acharnae-sign-household-bond"]).toBe(
-      t.s.turn - 1,
-    );
+    t.meetAt(DICAEOPOLIS, MARKET).talk(DICAEOPOLIS);
+    t.s.usedUp = t.s.usedUp.filter((id) => id !== OIL);
+    t.s.items[OIL].holder = "vale";
+    t.s = reload(t.s);
+    expect(packState(t.s).receipts["greek-acharnae-sign-household-bond"]).toBe(t.s.turn);
     walkToQuay(t);
     expect(canReportPublic(t.s)).toBe(false);
     const cargo = structuredClone(cargoState(t.s));
     const gateWine = structuredClone(t.s.items[WINE]);
     const oldTrust = t.s.actors[HOST].trust.vale ?? 0;
     expect(oldTrust).toBeLessThan(2);
-    t.give(BOND, HOST);
+    t.give(OIL, HOST);
     const ordered = expectOrder(t.s, "private", PRIVATE, cargo);
     expect(ordered.items[WHEAT].holder).toBe(COURTYARD);
     expect(ordered.actors[HOST].trust.vale).toBe(2);
     expect(ordered.items[WINE]).toEqual(gateWine);
     expect(ordered.items[OLD_QUAY_WINE]).toBeUndefined();
     expect(
-      ordered.log.findLast((e) => e.verb === "give" && e.itemId === BOND).text,
+      ordered.log.findLast((e) => e.verb === "give" && e.itemId === OIL).text,
     ).toContain("her own wine");
     expect(supplier(t.s, QUAY_SUPPLY)).toBeUndefined();
-    expect(ordered.gone ?? []).not.toContain(BOND);
-    expect(ordered.items[BOND].holder).toBe(MARKET);
+    expect(ordered.gone ?? []).not.toContain(OIL);
+    expect(ordered.items[OIL].holder).toBe(COURTYARD);
+    expect(ordered.usedUp).toContain(OIL);
 
     const old = structuredClone(t.s);
     old.packs[PACK].revision = 42;
     old.actors[HOST].trust.vale = oldTrust;
     old.items[OLD_QUAY_WINE] = { holder: "vale", history: [] };
+    old.items[BOND] = { holder: MARKET, history: [] };
+    for (const entry of old.log) if (entry.verb === "give" && entry.itemId === OIL) entry.itemId = BOND;
     const migrated = decodeSave(JSON.stringify(old));
     expect(migrated.actors[HOST].trust.vale).toBe(2);
     expect(migrated.items[OLD_QUAY_WINE]).toBeUndefined();

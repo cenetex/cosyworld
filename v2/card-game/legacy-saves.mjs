@@ -17,7 +17,7 @@ import { humanAvatarIds } from "./human-cast.mjs";
 import forest from "./forest.json" with { type: "json" };
 import { installItemCycle, returnRawHome } from "./pack-items.mjs";
 import { carried } from "./world/items.mjs";
-import { mergeItems } from "./world/merged-items.mjs";
+import { mergeItems, upgradeWillowsBank } from "./world/merged-items.mjs";
 import { bringBack, gone, sendHome, usedUp, useUp } from "./item-use.mjs";
 import { savedClaim } from "./claims.mjs";
 import { installQuestFacts } from "./quest-learn.mjs";
@@ -34,8 +34,10 @@ import { settleWatchWants } from "./world/watch.mjs";
 import { settleThebanWine } from "./world/theban-wine.mjs";
 import { extendPackRecords } from "./world/pack-records.mjs";
 import { forgetGoneResidents } from "./world/gone-residents.mjs";
+import { mergeAvatars } from "./world/merged-avatars.mjs";
 import { settleGreekPaperwork } from "./world/greek-paperwork.mjs";
 import { settleGreekWars } from "./world/greek-wars.mjs";
+import { migratePressGoals } from "./world/press-goals.mjs";
 import { settlePeace } from "./world/factions.mjs";
 import { ELYSIUM_PACK } from "./elysium-models.mjs";
 import {
@@ -60,7 +62,7 @@ export function canBackfillPackResidents(pack, previous) {
   if (!(previous.revision < pack.revision)) return false;
   if (pack.id === ELYSIUM_PACK) return true;
   return (
-    ["greek-drama", "willows"].includes(pack.id) &&
+    ["greek-drama", "willows", "shared-homes"].includes(pack.id) &&
     Number.isSafeInteger(previous.revision) &&
     previous.revision > 0
   );
@@ -138,6 +140,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     delete a?.companion;
     delete a?.actedAt;
   }
+  mergeAvatars(s);
   installPacks(s);
   forgetGoneResidents(s);
   extendPackRecords(s);
@@ -145,6 +148,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     relocateAcademyResidents(s);
   const greekRevision = s.packs?.["greek-drama"]?.revision;
   if (reworked.has("greek-drama")) {
+    migratePressGoals(s, greekRevision);
     const restore = greekRevision < 43 ? releaseGreekStaples(s) : [];
     if (greekRevision < 41) {
       reconcileSingletonStock(s, "greek-bread");
@@ -163,6 +167,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
       if (!item.locked && usedUp(s, id)) bringBack(s, id, item.holder);
     }
   }
+  if (reworked.has("willows") && s.packs.willows.revision < 11) upgradeWillowsBank(s);
   reconcileContent(s);
   if (reworked.has("greek-drama") && greekRevision < 52) returnRawHome(s);
   upgradePlaceMemory(s);
@@ -204,8 +209,9 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
           s.actors[friend].trust[id] ??= packEntity(friend).bonds[id];
         }
       }
-      settleWatchWants(s);
     }
+    if (greekRevision < 93) settleWatchWants(s);
+    if (greekRevision < 85) reconcileScyllaLanes(s);
   }
   forgetPlaceCards(s, leftHome);
   if (reworked.has("elysium")) settleStrandedWayfinder(s);
@@ -235,6 +241,26 @@ function retargetOldChoosePlays(s) {
       ?.choices?.find(({ id }) => id === entry.choiceId);
     if (choice) entry.targetId = choice.subject;
   }
+}
+
+function retainRopeHistory(s) {
+  const old = "greek-story-aristophanes-peace-object", rope = "willows-rope";
+  if (!s.items?.[old]) return;
+  for (const entry of s.log || []) {
+    for (const field of ["itemId", "receiveId", "entityId", "targetId", "wantId"])
+      if (entry[field] === old) entry[field] = rope;
+    if (entry.wantMet?.target === old) entry.wantMet.target = rope;
+    if (!Array.isArray(entry.items)) continue;
+    const hasRope = entry.items.some((item) => item.id === rope);
+    if (hasRope) entry.items = entry.items.filter((item) => item.id !== old);
+    for (const item of entry.items) {
+      if (item.id === old) item.id = rope;
+      if (item.holder === old) item.holder = rope;
+    }
+  }
+  for (const actor of Object.values(s.actors || {}))
+    for (const rumour of actor.rumours || [])
+      if (rumour.subject === old) rumour.subject = rope;
 }
 
 // Recover staples surrendered before the rule that protects their renewal.
@@ -446,6 +472,45 @@ function reconcileAulis(s) {
   forgetRouteEdges(s, new Set(["greek-aulis>greek-gate", "greek-gate>greek-aulis"]));
   for (const [id, actor] of Object.entries(s.actors))
     if (actor.place === "greek-aulis") learnLane(s, id, "greek-aulis", "greek-pagasae");
+}
+
+const movedScyllaLanes = [
+  [["greek-pagasae", "greek-aulis"], ["greek-tauris", "greek-aulis"]],
+  [["greek-lemnos", "greek-troy-beach"], ["greek-thrace", "greek-troy-beach"]],
+];
+
+function reconcileScyllaLanes(s) {
+  const scylla = transports["greek-scylla"];
+  for (const [[a, b], [c, d]] of movedScyllaLanes) {
+    const old = new Set([seaEdge(a, b), seaEdge(b, a)].map((e) => e.join(">")));
+    const knew = Object.entries(s.routeKnowledge || {})
+      .filter(([, edges]) => Array.isArray(edges) && edges.some((e) => Array.isArray(e) && old.has(e.join(">"))))
+      .map(([actor]) => actor);
+    forgetRouteEdges(s, old);
+    for (const actor of knew) learnLane(s, actor, c, d);
+  }
+  for (const [id, actor] of Object.entries(s.actors))
+    if (actor.place === "greek-aulis") learnLane(s, id, "greek-aulis", "greek-tauris");
+  const ship = s.transports?.["greek-scylla"];
+  if (
+    !scylla ||
+    ship?.version !== TRANSPORT_VERSION ||
+    ship.destination === null ||
+    lanesFrom(scylla, ship.dock).includes(ship.destination)
+  )
+    return;
+  const riders = Object.keys(s.actors)
+    .filter((id) => s.actors[id].place === scylla.place && entityEnabled(s, id, true))
+    .sort();
+  s.transports["greek-scylla"] = {
+    version: TRANSPORT_VERSION,
+    phase: riders.length ? "arrived" : "docked",
+    dock: ship.dock,
+    destination: null,
+    riders,
+    since: s.turn,
+    recall: null,
+  };
 }
 
 function reconcileMarathonRoad(s) {
@@ -667,6 +732,7 @@ export function reconcileContent(s) {
       if (s.memories) s.memories[id] ??= fresh[id];
       added.push(id);
     }
+  retainRopeHistory(s);
   mergeItems(s);
   const root = (id) => {
     let holder = s.items[id]?.holder;

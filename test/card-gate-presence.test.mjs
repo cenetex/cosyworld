@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { createWorld, decodeSave, encodeSave, exits, legalActions } from "../v2/card-game/world.mjs";
+import { createWorld, decodeSave, encodeSave, exits, legalActions, play } from "../v2/card-game/world.mjs";
 import { life, homeOf } from "../v2/card-game/resident-home.mjs";
 import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
 import { guardOf, settleGuards } from "../v2/card-game/resident-guard.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
+import { watchDelivery } from "../v2/card-game/world/watch.mjs";
 import { packDefinition, packPlaces } from "../v2/card-game/pack-registry.mjs";
 import { cardActions } from "../v2/card-game/cards.mjs";
 import { act, lifeFor } from "./helpers/play.mjs";
@@ -47,6 +48,59 @@ describe("physical gate presence", () => {
         expect(backdrop(from, s)).toBe(open);
       }
     }
+  });
+
+  const step = (s, pick) => {
+    const action = legalActions(s).find((a) => Object.entries(pick).every(([k, v]) => a[k] === v));
+    expect(action, JSON.stringify(pick)).toBeTruthy();
+    const done = play(s, action, s.revision);
+    expect(done.ok, done.error).toBe(true);
+    return done.state;
+  };
+  it.each(life.guardable)("lets a traveller reach $from from every side, then only back the way they came", ({ from }) => {
+    lifeFor(false);
+    const sides = exits(fixture(from), from, "vale");
+    expect(sides.length).toBeGreaterThan(0);
+    for (const side of sides) {
+      let s = fixture(side);
+      if (!exits(s, side, "vale").includes(from)) continue;
+      s.actors["greek-theban-guard"].place = from;
+      s = step(s, { kind: "move", target: from });
+      expect(s.actors.vale.cameFrom).toBe(side);
+      expect(exits(s, from, "vale").filter((to) => sides.includes(to))).toEqual([side]);
+      expect(exits(s, from, "greek-theban-guard")).toEqual(expect.arrayContaining(sides));
+    }
+  });
+
+  it("opens every way at the gate when Wine sends the guard off", () => {
+    lifeFor(true);
+    let s = fixture(FIELD);
+    for (const id of gateGuardIds()) s.actors[id].place = homeOf(id, s);
+    s.actors[ROYAL].place = GATE;
+    s.items[WINE].holder = "vale";
+    s = step(s, { kind: "move", target: GATE });
+    expect(exits(s, GATE, "vale")).not.toContain("greek-courtyard");
+    s = step(s, { kind: "give", item: WINE, target: ROYAL });
+    for (let i = 0; i < 12 && s.actors[ROYAL].place === GATE; i++) s = wait(s);
+    expect(s.actors[ROYAL].place).not.toBe(GATE);
+    expect(exits(s, GATE, "vale")).toEqual(expect.arrayContaining(["greek-courtyard", FIELD]));
+  });
+
+  it("knocks a beaten guard onward into the way the winner wanted, with a grudge", () => {
+    lifeFor(false);
+    let s = fixture(FIELD);
+    s.actors[ROYAL].place = GATE;
+    s = step(s, { kind: "move", target: GATE });
+    s = step(s, { kind: "threaten", target: ROYAL });
+    for (let i = 0; i < 24 && s.actors[ROYAL].place === GATE; i++) {
+      const strike = legalActions(s).find((a) => a.kind === "attack" && a.target === ROYAL);
+      const done = play(s, strike || legalActions(s)[0], s.revision);
+      expect(done.ok, done.error).toBe(true);
+      s = done.state;
+    }
+    expect(s.actors[ROYAL].place).toBe("greek-courtyard");
+    expect(s.motives.grievances[ROYAL].some((g) => g.other === "vale")).toBe(true);
+    expect(exits(s, GATE, "vale")).toContain("greek-courtyard");
   });
 
   it("stays shut until the last guard leaves, including a sleeping guard", () => {
@@ -122,7 +176,8 @@ describe("physical gate presence", () => {
     const next = decodeSave(JSON.stringify(s));
     expect(next.packs["greek-drama"].revision).toBe(packDefinition("greek-drama").revision);
     expect(next.items[WRIT].holder).toBe(ROYAL);
-    expect(next.actors[ROYAL].want.step).toEqual({ verb: "give", to: CREON });
+    expect(next.actors[ROYAL].want.target).toBe(WINE);
+    expect(watchDelivery(next, ROYAL)?.step).toEqual({ verb: "give", to: CREON });
     expect(next.actors.vale.guarding).toBeUndefined();
     expect(next.actors[ROYAL].trust.vale).toBe(2);
     expect(next.log).toEqual(history);

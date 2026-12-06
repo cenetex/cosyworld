@@ -3,6 +3,7 @@ import { actorLevel } from "../pack-rules.mjs";
 import { levelTier } from "../level-tiers.mjs";
 import { isForm } from "../pack-schema-forms.mjs";
 import { curseForm, turnForm } from "./fates.mjs";
+import { handOver, heldFate, layFate } from "./fate-cards.mjs";
 
 const tierOf = (world, id) => levelTier(actorLevel(world.actors[id])).rank;
 const holds = (world, id, person, pose, index) =>
@@ -24,10 +25,11 @@ function prime(s, id, a) {
 }
 
 const swapped = (x, from, to) => (x === from ? to : x === to ? from : x);
-function swapIds(v, from, to) {
-  if (!v || typeof v !== "object") return;
+function swapIds(v, from, to, seen = new WeakSet()) {
+  if (!v || typeof v !== "object" || seen.has(v)) return;
+  seen.add(v);
   for (const key of Object.keys(v)) {
-    swapIds(v[key], from, to);
+    swapIds(v[key], from, to, seen);
     v[key] = swapped(v[key], from, to);
   }
   if (Array.isArray(v)) return;
@@ -41,6 +43,11 @@ function swapIds(v, from, to) {
 function swapActors(s, from, to) {
   swapIds(s, from, to);
   for (const row of s.conversations || []) row.actors.sort();
+  for (const e of s.log || []) {
+    if (typeof e.wantKey !== "string") continue;
+    const [actor, kind, target, ...rest] = e.wantKey.split(":");
+    e.wantKey = [swapped(actor, from, to), kind, swapped(target, from, to), ...rest].join(":");
+  }
 }
 
 function become(s, from, to) {
@@ -70,7 +77,11 @@ export const formHome = (world, id) => {
   return a && Object.hasOwn(a, "exile") ? a.exile : residentForm(world, id)?.home ?? null;
 };
 export const homeless = (world, id) => world?.actors?.[id]?.exile === null && !world.actors[id].fate;
-export const fateTraits = (world, id) => ({ ...curseForm(world, id), ...residentForm(world, id) });
+export function fateTraits(world, id) {
+  const traits = { ...curseForm(world, id), ...residentForm(world, id) };
+  if (traits.unbelieved) traits.expression ??= "emoji";
+  return traits;
+}
 export const voiced = (world, id, profile) => {
   const expression = fateTraits(world, id).expression;
   return expression && profile ? { ...profile, expression } : profile;
@@ -85,7 +96,7 @@ export function settleForms(s, nextWant) {
     prime(s, id, a);
     const form = residentForm(s, id);
     if (form?.becomes) {
-      if (dormant(s, form.becomes)) changes.push([id, form.becomes]);
+      if (dormant(s, form.becomes)) changes.push([id, form.becomes, form.lays]);
       continue;
     }
     const index = form ? packPeople[id].poses.indexOf(form) : -1;
@@ -94,6 +105,9 @@ export function settleForms(s, nextWant) {
       else a.form = index;
       if (form?.want) nextWant(a, id);
       if (form) turnForm(s, id, a, form);
+      if (form?.lays && a.gift) layFate(s, a.gift, id, form.lays);
+      for (const fate of form?.curses ?? [])
+        if (!heldFate(s, id, fate)) handOver(s, { fate, for: id, by: id }, (w, x) => actorLevel(w.actors[x]));
     }
     if (form?.fate === "shade" && a.place === form.home) {
       a.fate = { state: "shade", place: a.place, turn: s.turn };
@@ -101,5 +115,8 @@ export function settleForms(s, nextWant) {
       delete a.homeward;
     }
   }
-  for (const [from, to] of changes) become(s, from, to);
+  for (const [from, to, lays] of changes) {
+    become(s, from, to);
+    if (lays && s.actors[to].gift) layFate(s, s.actors[to].gift, to, lays);
+  }
 }

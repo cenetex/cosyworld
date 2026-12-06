@@ -1,0 +1,162 @@
+import forest from "../forest.json" with { type: "json" };
+import { controlledByHuman, humanPresent } from "../human-cast.mjs";
+import { levelTier } from "../level-tiers.mjs";
+import { avoidsStandoffs, entityActive, packActorIds, packPeople } from "../pack-registry.mjs";
+import { markCrossed, runHash } from "../pack-rules.mjs";
+import { isCourse, moveTransport } from "../pack-transport.mjs";
+import { guardPost, wayLifted } from "../resident-guard.mjs";
+import { gateGuardIds, gatePost } from "../gate-presence.mjs";
+import { rangeOf } from "../resident-home.mjs";
+import { levelOf } from "../want.mjs";
+import { nameOf, theName, things } from "./catalog.mjs";
+import { exits } from "./geography.mjs";
+import { homeOf } from "./home.mjs";
+import { carried as carriedItems, rootHolder } from "./items.mjs";
+import { routeBetween as routeBetweenDefault } from "./routing.mjs";
+import { humanHeld, needed, safeAtHome } from "./social.mjs";
+import { finishWatchDefeat } from "./watch.mjs";
+
+const ids = Object.keys(things);
+const actorIds = [...Object.keys(forest.people), ...packActorIds];
+
+// A battle holds its whole room. Its combatants are the keys of `resolve`,
+// in the order they joined; rules 84 keeps no sides.
+export const fightersOf = (c) => Object.keys(c.resolve);
+export const standoffFor = (s, actor) =>
+  s.standoffs.find((c) => Object.hasOwn(c.resolve, actor));
+export const opponentOf = (c, actor) =>
+  c.challenger === actor ? c.defender : c.challenger;
+// Strength in a contest goes by level tier: avatars in one tier are equal.
+const tierOf = (s, id) => levelTier(levelOf(s, id)).rank;
+export const outranks = (s, actor, other) => tierOf(s, actor) > tierOf(s, other);
+export const strikePower = (s, actor, target) =>
+  2 + Math.sign(tierOf(s, actor) - tierOf(s, target));
+// A strike lands a seeded 1 to strikePower, rolled from the run seed and the
+// play, so every table and every replay agrees on it.
+export function strikeDamage(s, actor, target) {
+  const roll = runHash(s, `strike:${s.revision}:${actor}:${target}`);
+  return 1 + (roll % strikePower(s, actor, target));
+}
+export function closeStandoff(s, c) {
+  s.standoffs = s.standoffs.filter((entry) => entry !== c);
+  for (const id of fightersOf(c)) s.peaceUntil[id] = s.turn + 3;
+}
+// Everyone present joins, except humans in shared play (#1511) and avatars
+// whose pack keeps them out of fights. Each joins with four resolve and must
+// play before a round without a Strike can complete.
+function joinBattle(s, c, id) {
+  c.resolve[id] = 4;
+  for (const field of ["guarding", "struck", "steppedBack"]) c[field][id] = false;
+  s.peaceUntil[id] = Math.min(s.peaceUntil[id], s.turn);
+}
+function leaveBattle(s, c, id) {
+  for (const field of ["resolve", "guarding", "struck", "steppedBack"]) delete c[field][id];
+  for (const map of [c.covering, c.hitBy])
+    for (const [key, value] of Object.entries(map || {}))
+      if (key === id || value === id) delete map[key];
+  s.peaceUntil[id] = s.turn + 3;
+}
+const fightsHere = (s, c, id) =>
+  [c.challenger, c.defender].includes(id) || (!avoidsStandoffs(id) && !safeAtHome(s, id));
+// Consecutive defeats per avatar. A win or a rest at a sanctuary clears it;
+// the third defeat sends the loser home with empty hands.
+export const DEFEATS_TO_SEND_HOME = 3;
+// A loss at zero resolve. The first two drop the disputed item and fall back
+// along an open path. The third drops everything the loser carries where they
+// fell and puts them at home. Being sent home is not a crossing.
+export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember, routeBetween = routeBetweenDefault }) {
+  const defeats = (s.defeats ??= {});
+  delete defeats[winner];
+  s.actors[loser].beatenAt = s.turn;
+  const lossCount = (defeats[loser] || 0) + 1;
+  const watchItem = packPeople[loser]?.watchItem;
+  finishWatchDefeat(s, loser);
+  const home = homeOf(loser, s);
+  // A guard beaten at its post is knocked through the way it guards, even
+  // a third time: its home is the post (rules 100).
+  const gate = gatePost(here) && gateGuardIds().includes(loser) ? gatePost(here) : null;
+  const onward = gate && exits(s, here, loser).filter((next) => next !== s.actors[winner].cameFrom && !isCourse(s, here, next, loser));
+  const post = gate ? { from: here, to: onward.includes(gate.to) ? gate.to : onward[0] } : guardPost(loser, s);
+  const knocked = Boolean(post?.to) &&
+    post.from === here && (gate || !wayLifted(s, post.from, post.to)) && entityActive(s, post.to);
+  const sentHome =
+    !knocked && lossCount >= DEFEATS_TO_SEND_HOME && Boolean(home) && entityActive(s, home) &&
+    (humanHeld(s, loser) || Boolean(routeBetween(s, here, home, loser)));
+  const dropped = sentHome
+    ? ids.filter((id) => s.items[id].holder === loser)
+    : [c.item && rootHolder(s, c.item) === loser
+        ? c.item
+        : ids.find((id) => s.items[id].holder === loser && needed(s, winner, id))].filter(Boolean);
+  if (watchItem && s.items[watchItem]?.holder === loser && !dropped.includes(watchItem))
+    dropped.push(watchItem);
+  let text = "";
+  for (const id of dropped)
+    transfer(s, id, here, `${nameOf(loser)} yields ${theName(id)}.`, true);
+  if (dropped.length) text += ` ${nameOf(loser)} drops ${dropped.map(theName).join(", ")}.`;
+  if (lossCount >= DEFEATS_TO_SEND_HOME) delete defeats[loser];
+  else defeats[loser] = lossCount;
+  const outcome = sentHome ? "sent-home" : "yield";
+  const to = knocked ? post.to : sentHome ? home
+    : exits(s, here, loser).find((next) => !isCourse(s, here, next, loser));
+  // The loser leaves the battle; it ends with one combatant left or the
+  // disputed item let go.
+  leaveBattle(s, c, loser);
+  const over = fightersOf(c).length < 2 || dropped.includes(c.item);
+  if (over) closeStandoff(s, c);
+  const ends = over ? " The battle ends." : "";
+  if (!to || to === here) {
+    text += sentHome
+      ? ` ${nameOf(loser)} is already home.${ends}`
+      : ` ${nameOf(loser)} yields here.${ends}`;
+    return { text, outcome, lossCount, droppedItemIds: dropped, to: null };
+  }
+  // A retreat walks an open path; being sent home crosses nothing.
+  if (!sentHome) markCrossed(s, here, to);
+  s.actors[loser].place = to;
+  moveTransport(s, here, to);
+  // A resident pushed from home walks back to it (rules 100).
+  if (!humanHeld(s, loser) && rangeOf(s, loser) !== null && to !== homeOf(loser, s))
+    s.actors[loser].homeward = true;
+  for (const id of carriedItems(s, loser, ids))
+    remember(s, id, `${nameOf(loser)} retreated to ${nameOf(to)} with it.`);
+  text += sentHome
+    ? ` ${nameOf(loser)} is beaten a third time and sent home to ${nameOf(to)}.${ends}`
+    : knocked
+      ? ` ${nameOf(loser)} is knocked through to ${nameOf(to)}.${ends}`
+      : ` ${nameOf(loser)} retreats to ${nameOf(to)}.${ends}`;
+  return {
+    text, outcome, lossCount, droppedItemIds: dropped, to,
+    arrivalText: sentHome
+      ? `${nameOf(loser)} arrives home at ${nameOf(to)} with empty hands after a third defeat by ${nameOf(winner)}.`
+      : `${nameOf(loser)} arrives at ${nameOf(to)} after yielding to ${nameOf(winner)}.`,
+  };
+}
+export function settleStandoffs(s, addLog) {
+  for (const c of [...s.standoffs]) {
+    for (const id of fightersOf(c))
+      if (s.actors[id].place !== c.location) leaveBattle(s, c, id);
+    // Arrivals join the battle: there are no bystanders.
+    for (const id of actorIds)
+      if (
+        entityActive(s, id) && !Object.hasOwn(c.resolve, id) &&
+        s.actors[id].place === c.location && !standoffFor(s, id) &&
+        fightsHere(s, c, id) && (!controlledByHuman(s, id) || humanPresent(s, id))
+      )
+        joinBattle(s, c, id);
+    const separated = fightersOf(c).length < 2;
+    const released = c.item && rootHolder(s, c.item) !== c.defender;
+    // A resident challenger that has set the disputed item aside before
+    // any blow would only stand there; it lets the item go.
+    const forgone =
+      c.item && !controlledByHuman(s, c.challenger) &&
+      !Object.values(c.struck).some(Boolean) && !needed(s, c.challenger, c.item);
+    if (separated || released || forgone) {
+      closeStandoff(s, c);
+      addLog(s, "World",
+        separated ? `The fighters part. The battle ends.`
+          : released ? `The ${nameOf(c.item)} changes hands. The battle ends.`
+            : `${nameOf(c.challenger)} lets ${theName(c.item)} go. The battle ends.`,
+        { kind: "narration", actorId: c.challenger, targetId: c.defender, itemId: c.item, locationId: c.location });
+    }
+  }
+}

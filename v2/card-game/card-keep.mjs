@@ -4,6 +4,13 @@
 // pictures changed. What lies around its button (a folded quest, a stack's
 // edges) is redrawn when that changed. Presentation only.
 import { cardOf } from "./card-exit.mjs";
+import {
+  hasBrokenImage,
+  isBrokenImage,
+  retryBrokenImage,
+  sameImageSource,
+  stripRetryParam,
+} from "./image-retry.mjs";
 
 const keyOf = (frame) => `${cardOf(frame)}@${frame.dataset.holder ?? ""}`;
 const cardIn = (frame) =>
@@ -12,11 +19,17 @@ const cardIn = (frame) =>
 // Whether two frames show the same card the same way. Whether a card takes
 // taps and the row's fan are set on the drawn row, so they never count.
 export function sameFace(a, b) {
+  if (hasBrokenImage(a)) return false;
   const [x, y] = [a, b].map((frame) => {
     const copy = frame.cloneNode(true);
     copy.removeAttribute("style");
-    for (const part of [copy, ...copy.querySelectorAll("*")])
+    for (const part of [copy, ...copy.querySelectorAll("*")]) {
       for (const name of ["disabled", "draggable"]) part.removeAttribute(name);
+      if (part.nodeName === "IMG") {
+        const src = part.getAttribute?.("src");
+        if (src) part.setAttribute("src", stripRetryParam(src));
+      }
+    }
     return copy;
   });
   return x.isEqualNode(y);
@@ -30,9 +43,17 @@ const sameShape = (a, b) =>
 function syncAttributes(node, like) {
   for (const { name } of [...node.attributes])
     if (!like.hasAttribute(name)) node.removeAttribute(name);
-  for (const { name, value } of like.attributes)
-    if (name !== "style" && node.getAttribute(name) !== value)
-      node.setAttribute(name, value);
+  for (const { name, value } of like.attributes) {
+    if (name === "style") continue;
+    if (node.nodeName === "IMG" && name === "src") {
+      if (isBrokenImage(node)) {
+        retryBrokenImage(node, value);
+        continue;
+      }
+      if (sameImageSource(node.getAttribute("src"), value)) continue;
+    }
+    if (node.getAttribute(name) !== value) node.setAttribute(name, value);
+  }
 }
 
 // Brings `node` to look like `like`, which has its shape, keeping its nodes.
@@ -61,8 +82,12 @@ export function morphFrame(was, frame, syncImage) {
 
 // The CSP drops a redrawn style attribute, so a kept card's tier goes by CSSOM.
 export function syncTier(frame, like) {
-  const tier = cardIn(like)?.style.getPropertyValue("--tier-color");
-  if (tier) cardIn(frame).style.setProperty("--tier-color", tier);
+  const next = cardIn(like), card = cardIn(frame);
+  if (next && card) {
+    const tier = next.style.getPropertyValue("--tier-color");
+    if (tier) card.style.setProperty("--tier-color", tier);
+    card.style.boxShadow = next.style.boxShadow;
+  }
   return frame;
 }
 

@@ -39,6 +39,7 @@ import {
   traveler,
 } from "./helpers/open-door.mjs";
 import { settleGate } from "./helpers/world-life.mjs";
+import { standAside } from "./helpers/greek-gate.mjs";
 import { settleGuards } from "../v2/card-game/resident-guard.mjs";
 import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
@@ -90,8 +91,8 @@ const FAR_SHORE_LANES = [
   ["greek-lemnos", AJAX_LANDING],
   [PAGASAE, "greek-sicily"],
   [PAGASAE, EGYPT_TOMB],
-  [PAGASAE, "greek-aulis"],
-  ["greek-lemnos", HOMECOMING_BEACH],
+  ["greek-tauris", "greek-aulis"],
+  ["greek-thrace", HOMECOMING_BEACH],
 ];
 
 const keysIn = (conditions = []) =>
@@ -474,10 +475,10 @@ describe("ports reachable on foot or by a free leg home", () => {
     expect(lanePath(s, SCYLLA, PAGASAE, EGYPT_TOMB)).toBeNull();
     expect(lanePath(s, SCYLLA, PAGASAE, AJAX_LANDING)).toBeNull();
     expect(lanePath(s, SCYLLA, PAGASAE, HOMECOMING_BEACH)).toEqual([
-      PAGASAE, "greek-lemnos", HOMECOMING_BEACH,
+      PAGASAE, "greek-lemnos", "greek-thrace", HOMECOMING_BEACH,
     ]);
     expect(lanePath(s, SCYLLA, HOMECOMING_BEACH, PAGASAE)).toEqual([
-      HOMECOMING_BEACH, "greek-lemnos", PAGASAE,
+      HOMECOMING_BEACH, "greek-thrace", "greek-lemnos", PAGASAE,
     ]);
     expect(exits(s, "greek-harbor", "vale")).not.toContain(HOMECOMING_BEACH);
     expect(exits(s, HOMECOMING_BEACH, "vale")).not.toContain("greek-harbor");
@@ -596,7 +597,7 @@ describe("ports reachable on foot or by a free leg home", () => {
       "greek-road-thebes",
       "greek-harbor",
     ])
-      step({ kind: "move", target });
+      step({ kind: "move", target: standAside(s, "move", { target }) && target });
     expect(s.actors.vale.place).toBe("greek-harbor");
   });
 });

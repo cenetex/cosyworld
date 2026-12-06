@@ -43,6 +43,7 @@
       ],
       "grove": [
         "greek-sanctuary",
+        "greek-fates-terrace",
         "greek-cithaeron",
         "greek-cithaeron-shrine"
       ]
@@ -53,6 +54,8 @@
         "greek-civic-avenue",
         "greek-acropolis",
         "greek-acharnae",
+        "greek-wine-press",
+        "greek-olive-press",
         "greek-acharnae-stall",
         "greek-areopagus"
       ],

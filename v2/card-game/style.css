@@ -1266,7 +1266,7 @@ body
   --fan-overlap: calc(var(--card-height) * 0.14);
 }
 .hand > .card-frame:not([hidden]) ~ .card-frame {
-  margin-left: calc(var(--fan-overlap) * -1);
+  margin-left: calc(var(--frame-overlap, var(--fan-overlap)) * -1);
 }
 /* A raised or chosen card lies on top, so the card after it moves out from
    under it instead of hiding the start of its name. */
@@ -1275,7 +1275,7 @@ body
     [data-raised="true"],
     :has(> .card[data-selected="true"])
   ):has(~ .card-frame:not([hidden])) {
-  margin-right: var(--fan-overlap);
+  margin-right: var(--next-frame-overlap, var(--fan-overlap));
 }
 body .hand > .card-frame {
   --fan-at: 0;

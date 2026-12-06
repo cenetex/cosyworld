@@ -1,5 +1,6 @@
 import { currentActor, nameOf, profiles, humanAvatar, witnessedBy } from "./rules.mjs";
 import { groundedInner, unfoundBlur } from "./speech-knowledge.mjs";
+import { glimpseCompanion, paintGlimpse } from "./glimpse-card.mjs";
 
 // Screen older saved thoughts.
 const ASSISTANT_TALK = [
@@ -42,18 +43,61 @@ const newestFirst = (moments) =>
     .map((m) => m.text);
 
 
-export function placeMemories(world, actor = currentActor(world), known = () => true) {
-  const places = new Map();
-  for (const r of witnessedBy(world, actor).sort((x, y) => y.seq - x.seq)) {
-    if (!known(r.place) || !profiles[r.place]) continue;
-    if (!places.has(r.place)) places.set(r.place, { id: r.place, name: nameOf(r.place), lines: [] });
-    places.get(r.place).lines.push({
-      text: r.text.replace(/^World: /u, ""),
-      mentions: r.mentions.filter((id) =>
-        id !== actor && known(id) && ["avatar", "item"].includes(profiles[id]?.kind)),
-    });
+const HANDLING = { take: [1, "takes"], drop: [-1, "puts"] };
+const counted = (text, n) => (n > 1 ? text.replace(/\.?$/u, ` (${n} times).`) : text);
+
+export function summarizePlace(records, { nameOf: name, kindOf }) {
+  const lines = new Map();
+  const note = (key, r, text, mentions) => {
+    const line = lines.get(key) ?? { count: 0 };
+    lines.set(key, { count: line.count + 1, seq: r.seq, text, mentions });
+  };
+  const held = new Map();
+  for (const r of [...records].sort((x, y) => x.seq - y.seq)) {
+    const text = r.text.replace(/^World: /u, "");
+    const [actor, other] = r.mentions;
+    const [shift, word] = HANDLING[r.verb] ?? [];
+    if (r.verb === "move") continue;
+    if (shift && kindOf(other) === "item" && text.startsWith(`${name(actor)} ${word} `)) {
+      const key = `${actor}|${other}`;
+      const tally = held.get(key) ?? { net: 0 };
+      held.set(key, { ...tally, net: tally.net + shift, [shift]: { r, text } });
+    } else if (r.verb === "talk") {
+      if (kindOf(actor) === "avatar" && kindOf(other) === "avatar")
+        note(`talk|${actor}|${other}`, r, `${name(actor)} talks with ${name(other)}.`, [actor, other]);
+    } else note(text, r, text, r.mentions);
   }
-  return [...places.values()];
+  for (const [key, { net, ...last }] of held) {
+    if (!net) continue;
+    const { r, text } = last[Math.sign(net)];
+    lines.set(key, { count: 1, seq: r.seq, text, mentions: r.mentions });
+  }
+  return [...lines.values()]
+    .sort((x, y) => y.seq - x.seq)
+    .map(({ count, seq, text, mentions }) => ({ seq, text: counted(text, count), mentions }));
+}
+
+export function placeMemories(world, actor = currentActor(world), known = () => true) {
+  const byPlace = Map.groupBy(
+    witnessedBy(world, actor).filter((r) => known(r.place) && profiles[r.place]),
+    (r) => r.place,
+  );
+  const kindOf = (id) => profiles[id]?.kind;
+  const shown = (id) => id !== actor && known(id) && ["avatar", "item"].includes(kindOf(id));
+  const places = [...byPlace].map(([id, records]) => {
+    const lines = summarizePlace(records, { nameOf, kindOf });
+    return {
+      id,
+      name: nameOf(id),
+      seq: lines[0]?.seq ?? Math.max(...records.map((r) => r.seq)),
+      lines: lines.map(({ text, mentions }) => ({ text, mentions: mentions.filter(shown) })),
+    };
+  });
+  const order = (x, y) => y.seq - x.seq;
+  return [
+    ...places.filter((p) => p.lines.length).sort(order),
+    ...places.filter((p) => !p.lines.length).sort(order),
+  ].map(({ id, name, lines }) => ({ id, name, lines }));
 }
 
 export function innerLifeChain(world, actor = currentActor(world), read = (text) => text, known = () => true) {
@@ -74,7 +118,10 @@ export function innerLifeChain(world, actor = currentActor(world), read = (text)
       0,
       1,
     ),
-    dreams: shown(newestFirst(inner.dreams)).slice(0, 4),
+    dreams: (inner.dreams ?? []).slice().reverse().map(({ card, text }) => ({
+      card,
+      text: shown([text])[0] || "",
+    })).filter(({ card, text }) => card || text).slice(0, 4),
     description: read(avatar?.text || ""),
     persona: shown([inner.persona])[0] || "",
     memories: placeMemories(world, actor, known).map((place) => ({
@@ -92,11 +139,12 @@ function lifeSection(chain, label) {
   const section = document.createElement("section");
   section.className = "inner-life";
   section.setAttribute("aria-label", `${chain.name}'s ${label}`);
-  const add = (tag, text, className) => {
+  const add = (tag, text, className, parent = section) => {
     const node = document.createElement(tag);
     node.textContent = text;
     if (className) node.className = className;
-    section.append(node);
+    parent.append(node);
+    return node;
   };
   return { section, add };
 }
@@ -114,7 +162,16 @@ export function personaSection(chain) {
 export function innerLifeSection(chain) {
   const { section, add } = lifeSection(chain, "dreams");
   add("h3", "Dreams");
-  for (const line of chain.dreams) add("p", line);
+  for (const { card, text } of chain.dreams) {
+    if (!card) {
+      add("p", text);
+      continue;
+    }
+    const row = add("div", "");
+    row.dataset.dreamEntry = "";
+    paintGlimpse(row, glimpseCompanion({ kind: "arcanum", id: card }), { nameOf });
+    if (text) add("p", text, "", row);
+  }
   if (!chain.dreams.length) add("p", "None yet.", "sheet-note");
   return section;
 }
@@ -139,13 +196,128 @@ function markedLine(line) {
   return p;
 }
 
-export function memoriesSection(chain) {
+const MEMORY_BATCH = 8;
+const MEMORY_CACHE = 64;
+const MEMORY_TIMEOUT = 10000;
+
+function memoryEvidence(lines) {
+  const evidence = [];
+  let length = 0;
+  for (const line of lines) {
+    const text = line.text.replace(/([!?]?) \(\d+ times\)\.$/u, (_, end) => end || ".").trim();
+    if (!text || text.length > 400 || /[\u0000-\u001f\u007f]/u.test(text)) continue;
+    if (length + text.length > 600) continue;
+    evidence.push(text);
+    length += text.length + 1;
+    if (evidence.length === 8) break;
+  }
+  return evidence.reverse().join("\n");
+}
+
+async function requestMemoryProse(actor, places, signal) {
+  const response = await fetch("/card-game/memory-summaries", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ actor, places }),
+    signal,
+  });
+  if (!response.ok) throw new Error("Memory prose unavailable");
+  const { summaries } = await response.json();
+  return summaries;
+}
+
+function memoryProseFits(text) {
+  return typeof text === "string" && text.length <= 400 &&
+    !/[\u0000-\u001f\u007f]/u.test(text) && !/^\s*(?:[-*]|\d+[.)])\s/u.test(text) &&
+    /\b(I|me|my|mine|myself)\b/iu.test(text) && inCharacter(text);
+}
+
+function rememberParagraph(cache, id, record) {
+  cache.delete(id);
+  cache.set(id, record);
+  if (cache.size > MEMORY_CACHE) cache.delete(cache.keys().next().value);
+}
+
+export function createMemoryProse(update, request = requestMemoryProse) {
+  const cache = new Map();
+  const attempted = new Map();
+  let scope, controller, paused = false, rendered = "";
+  function close() {
+    controller?.abort();
+    controller = null;
+    attempted.clear();
+    paused = false;
+    rendered = "";
+  }
+  async function fetchBatch(actor, places, active) {
+    const signal = AbortSignal.any([active.signal, AbortSignal.timeout(MEMORY_TIMEOUT)]);
+    try {
+      const summaries = await request(actor, places, signal);
+      if (controller !== active || signal.aborted) return;
+      if (!Array.isArray(summaries)) {
+        paused = true;
+        return;
+      }
+      for (const { id, evidence } of places) {
+        const text = summaries.find((summary) => summary?.id === id)?.text;
+        if (memoryProseFits(text)) rememberParagraph(cache, id, { evidence, text: text.trim() });
+      }
+    } catch {
+      if (controller === active) paused = true;
+    } finally {
+      if (controller === active) {
+        controller = null;
+        update();
+      }
+    }
+  }
+  return {
+    close,
+    changed(key) {
+      if (key === rendered) return false;
+      rendered = key;
+      return true;
+    },
+    show(worldKey, actor, places, read = (text) => text) {
+      const nextScope = JSON.stringify([worldKey, actor]);
+      if (nextScope !== scope) {
+        close();
+        cache.clear();
+        scope = nextScope;
+      }
+      const pending = [];
+      let eligible = 0;
+      const paragraphs = places.map(({ id, name, lines }) => {
+        const evidence = memoryEvidence(lines);
+        const saved = cache.get(id);
+        const cached = saved?.evidence === evidence;
+        if (evidence && eligible++ < MEMORY_CACHE && !cached &&
+          attempted.get(id) !== evidence && pending.length < MEMORY_BATCH)
+          pending.push({ id, evidence });
+        const fallback = lines.slice(0, 3).reverse().map(({ text }) => text).join(" ");
+        const text = cached ? read(saved.text) : fallback;
+        const marks = [...new Set(lines.flatMap((line) => line.marks))];
+        return { id, name, text, marks };
+      });
+      if (!controller && !paused && pending.length) {
+        for (const { id, evidence } of pending) rememberParagraph(attempted, id, evidence);
+        controller = new AbortController();
+        void fetchBatch(actor, pending, controller);
+      }
+      return paragraphs;
+    },
+  };
+}
+
+export function memoriesSection(chain, paragraphs) {
   const { section, add } = lifeSection(chain, "memories");
   add("h3", "Memories");
-  for (const place of chain.memories) {
+  const passed = paragraphs.filter((place) => !place.text).map((place) => place.name);
+  for (const place of paragraphs.filter((place) => place.text)) {
     add("h4", place.name, "memory-place");
-    for (const line of place.lines) section.append(markedLine(line));
+    section.append(markedLine(place));
   }
-  if (!chain.memories.length) add("p", "None yet.", "sheet-note");
+  if (passed.length || !paragraphs.length)
+    add("p", passed.length ? `I passed through ${new Intl.ListFormat("en").format(passed)}.` : "None yet.", "sheet-note");
   return section;
 }

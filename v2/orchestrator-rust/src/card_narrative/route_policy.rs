@@ -160,6 +160,49 @@ mod tests {
     }
 
     #[test]
+    fn a_default_speaker_on_a_voice_only_table_model_speaks_through_the_voice_model() {
+        use crate::ai_gateway::{CapabilityRegistrySnapshot, ModelCapability};
+        use serde_json::json;
+        use std::sync::Arc;
+        let free = "openrouter/free";
+        let mut config = tiered_config("127.0.0.1:9".parse().unwrap(), &[]);
+        let declared = |id: &str, capability: &str, structured: bool| {
+            json!({
+                "requested_model_id":id,"provider":"openrouter","concrete_model":{"model_id":id},
+                "input_modalities":["text"],"output_modalities":["text"],
+                "supported_parameters":{"structured_output":structured,"json_mode":structured},
+                "capabilities":[capability],"prompt_adapter":{"id":"openai-chat","version":"1"}
+            })
+        };
+        let registry = json!({"schema_version":1,"snapshot_version":"voice-only-table",
+            "declared":[declared("test-entity-model","world_content",true),declared(free,"voice",false)],
+            "discovered":[]});
+        config.registry = Some(Arc::new(
+            CapabilityRegistrySnapshot::from_json(&registry.to_string()).unwrap(),
+        ));
+        config
+            .capability_models
+            .insert(ModelCapability::WorldContent, free.into());
+        config
+            .capability_models
+            .insert(ModelCapability::Voice, free.into());
+        let c = context();
+        let settings = VoiceSettings::hosted();
+        let none = BTreeMap::new();
+        let resolve = |config: &AiConfig| {
+            RoutePlan::resolve(config, &c, &none, &settings, "greek-creon", Part::Line)
+        };
+        let plan = resolve(&config).unwrap();
+        assert_eq!(plan.binding, Binding::Default);
+        assert_eq!(plan.links.len(), 1);
+        assert_eq!(plan.links[0].model, free);
+        assert_eq!(plan.links[0].capability, ModelCapability::Voice);
+
+        config.capability_models.remove(&ModelCapability::Voice);
+        assert!(resolve(&config).is_none());
+    }
+
+    #[test]
     fn bound_void_routes_disable_fallbacks_and_raise_token_budgets() {
         let config = tiered_config(
             "127.0.0.1:9".parse().unwrap(),

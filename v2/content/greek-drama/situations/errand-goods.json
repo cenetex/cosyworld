@@ -1,9 +1,21 @@
 {
   "items": {
     "greek-wool-fillets": {
-      "type": "greek-wool-bale",
+      "name": "Wool",
       "holder": "greek-cithaeron-shrine",
-      "home": "greek-cithaeron-shrine"
+      "art": "assets/greek-drama/wool.webp",
+      "seed": "A bundle of raw wool ready for the loom.",
+      "home": "greek-cithaeron-shrine",
+      "returnsTo": [
+        "greek-attic-farm",
+        "greek-cithaeron",
+        "greek-cithaeron-shrine",
+        "greek-oeta",
+        "greek-road-cithaeron-eleusis",
+        "greek-road-oeta-pass",
+        "greek-road-sacred-way",
+        "greek-road-thebes"
+      ]
     },
     "greek-heralds-wand": {
       "name": "Herald’s Wand",
@@ -38,11 +50,6 @@
       "art": "assets/greek-drama/honey-cake.webp",
       "seed": "A honey cake, still warm."
     },
-    "greek-truce-wine": {
-      "type": "greek-wine-skin",
-      "holder": "greek-attic-farm",
-      "home": "greek-attic-farm"
-    },
     "greek-pitch-jar": {
       "name": "Jar of Pitch",
       "holder": "greek-marathon",
@@ -63,23 +70,6 @@
       "home": "greek-colonus",
       "absentReturn": true
     },
-    "greek-wool-bale": {
-      "name": "Wool",
-      "holder": "greek-thetis",
-      "art": "assets/greek-drama/wool.webp",
-      "seed": "A bundle of raw wool ready for the loom.",
-      "home": "greek-thetis"
-    },
-    "greek-lustral-water": {
-      "type": "greek-water-jar",
-      "holder": "greek-delphi",
-      "home": "greek-delphi"
-    },
-    "greek-unmixed-wine": {
-      "type": "greek-wine-skin",
-      "holder": "greek-trachis",
-      "home": "greek-trachis"
-    },
     "greek-healing-earth": {
       "name": "Healing Earth",
       "holder": "greek-lemnos",
@@ -95,12 +85,9 @@
     "greek-muster-seal": {
       "name": "Fleet Muster Seal",
       "holder": "greek-pagasae",
+      "office": "greek-pagasae",
       "art": "assets/greek-drama/muster-seal.webp",
       "seed": "A seal used to stamp the fleet’s muster orders."
-    },
-    "greek-bordered-cloak": {
-      "type": "greek-shelter-blanket",
-      "holder": "greek-trojan-camp"
     }
   }
 }

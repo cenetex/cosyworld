@@ -56,6 +56,13 @@ describe("a quest's giver speaks when its quest is completed", () => {
     expect(moth.facts[0]).toBe("Vale did what I asked.");
   });
 
+  it.each(["mute", "raving"])("keeps a %s giver's quest reply unvoiced", (fate) => {
+    const s = completed({ verb: "move" });
+    s.actors.moth.curses = { [fate]: { by: "vale", turn: s.turn } };
+    expect(questLine(s, said(s, "moth"))).toBe(true);
+    expect(voicedLine(s, said(s, "moth"))).toBe(false);
+  });
+
   it("voices the giver of a Give quest once", () => {
     const s = completed({ verb: "give" });
     expect(speakers(s).filter((id) => id === "moth")).toEqual(["moth"]);

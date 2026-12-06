@@ -17,7 +17,7 @@ function expectPublished(source) {
 
 it.each(["008", "013", "019", "021"])("publishes dedicated room and stage cast art in Void %s", (number) => {
   const room = `elysium-void-${number}`, resident = `elysium-coordinate-${number}`;
-  const backdropArt = `./assets/elysium/void-${number}.png`;
+  const backdropArt = `./assets/elysium/void-${number}.webp`;
   const residentArt = `./assets/elysium/coordinate-${number}.webp`;
   const world = createWorld();
   world.actors.vale.place = room;
@@ -40,14 +40,5 @@ it.each([
 ])("publishes the faceless %s resident before the generated portrait reveal", (id, number) => {
   const source = `./assets/elysium/resident-${number}.webp`;
   expect(portrait(`elysium-${id}`, null, createWorld())).toBe(source);
-  expectPublished(source);
-});
-
-it.each([
-  ["greek-road-cithaeron-eleusis", "eleusis-pass"],
-  ["greek-road-saronic", "saronic-road"],
-])("publishes a distinct painting for %s", (place, stem) => {
-  const source = `./assets/greek-drama/${stem}.webp`;
-  expect(backdrop(place, createWorld())).toBe(source);
   expectPublished(source);
 });

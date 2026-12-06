@@ -2,6 +2,7 @@ import {
   applyMeetingChoices,
   conditionsMet,
   packDefinition,
+  packPeople, packPlaces, packThings,
 } from "../../v2/card-game/pack-registry.mjs";
 import { legalActions, play } from "../../v2/card-game/world.mjs";
 import { endWar, warOf } from "./greek-wars.mjs";
@@ -13,9 +14,8 @@ export const playObject = (id) =>
   id.startsWith("greek-story-") && id.endsWith("-object");
 
 export function objectStart(id) {
-  const { places, items, avatars } = pack();
-  if (places[id]) return id;
-  return items[id] ? objectStart(items[id].holder) : avatars[id].place;
+  if (packPlaces[id]) return id;
+  return packThings[id] ? objectStart(packThings[id].holder) : packPeople[id].place;
 }
 
 function stand(world, place, actor) {
@@ -86,6 +86,17 @@ function played(world, wanted, actor) {
 }
 
 function fetch(world, item, actor) {
+  if (world.usedUp.includes(item))
+    world = firstThatWorks(
+      world,
+      pack()
+        .choices.filter(
+          (choice) =>
+            choice.on === "wait" &&
+            choice.effects.some((e) => e.kind === "drop_item" && e.item === item),
+        )
+        .map((choice) => (w) => settleChoice(w, choice, actor)),
+    );
   const back = world.actors[actor].place;
   let holder = world.items[item].holder;
   while (world.items[holder]) holder = world.items[holder].holder;
@@ -155,8 +166,9 @@ function settleChoice(world, choice, actor) {
 
 export function handOver(world, item, actor = "vale") {
   let next = world;
-  for (const condition of pack().items[item].requires || [])
+  for (const condition of packThings[item].requires || [])
     next = meet(next, condition, actor);
+  next.usedUp = next.usedUp.filter((id) => id !== item);
   next.items[item].holder = actor;
   return next;
 }

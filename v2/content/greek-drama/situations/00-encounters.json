@@ -107,19 +107,20 @@
     },
     "sophocles-philoctetes": {
       "at": "greek-lemnos",
+      "second": "greek-odysseus",
       "opening": "The Greeks left me on Lemnos with a wound that still keeps me awake, and now they say they need my bow at Troy. Neoptolemus tells me why you are here. Give me the bow and I'll hear what the ships are offering. Return the bow to Philoctetes. Hand the bow to Odysseus for Troy.",
       "outcomes": [
         {
           "text": "Philoctetes lays the bow within reach and makes the crew bring food and water ashore before he hears their terms. Odysseus must ask him in person to sail."
         },
         {
-          "text": "Odysseus sends the bow aboard with his crew. Philoctetes refuses the offered berth and tells Neoptolemus to leave him enough water to last the night.",
-          "spend": true
+          "text": "Odysseus lays the bow on the shingle for his crew to carry to the ships. Philoctetes refuses the offered berth and tells Neoptolemus to leave him enough water to last the night."
         }
       ]
     },
     "euripides-alcestis": {
       "at": "greek-pherae",
+      "item": "greek-shelter-blanket",
       "opening": "I keep watch beside Alcestis, who died in Admetus’s place. Heracles takes supper without knowing whom we mourn, and the children can hear him singing. Her mourning cloth is gone from the bier.",
       "outcomes": [
         {
@@ -195,7 +196,8 @@
           "spend": true
         },
         {
-          "text": "Talthybius takes the linen down to the river. He washes the boy, wraps him and digs his grave below the walls, and Andromache sails knowing where he lies."
+          "text": "Talthybius takes the linen down to the river. He washes the boy, wraps him and digs his grave below the walls, and Andromache sails knowing where he lies.",
+          "spend": true
         }
       ]
     },
@@ -221,7 +223,7 @@
     },
     "euripides-ion": {
       "at": "greek-ion-court",
-      "opening": "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus’s son. Creusa wants to know what is in the basket before Xuthus takes the boy away. Return the basket to the Pythia for a witnessed opening. Give Creusa the basket to examine in private.",
+      "opening": "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus’s son. Creusa wants to know what was in the basket before Xuthus takes the boy away. Athena keeps the Gorgon of gold, the treasury on the rock keeps the necklace of serpents, and the temple below keeps a girl’s unfinished weaving. Return the basket to the Pythia for a witnessed opening. Give Creusa the basket to examine in private.",
       "recap": {
         "greek-story-euripides-ion-first-answer": "Creusa recognizes the tokens she left with her infant before Ion and the Pythia at the temple bench."
       },
@@ -365,6 +367,7 @@
       ]
     },
     "aristophanes-peace": {
+      "item": "willows-rope",
       "at": "greek-divine-heights",
       "opening": "War has buried Peace under these stones, and that beetle won't carry a goddess home. Lend me the rope for the farmers, or give it to Hermes and see what an immortal charges to look the other way. Put the rope in the farmers' hands. Pay Hermes to open the pit path.",
       "outcomes": [

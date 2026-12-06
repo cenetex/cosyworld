@@ -1,0 +1,86 @@
+{
+  "generator": "OpenAI built-in imagegen",
+  "sourceDesign": "Approved flat watercolor Solar Temple cast sheet",
+  "sourceDesignSha256": "7df47585b95cee7cf3c8c57e46506272971484cb202bf414ecfa139bb7f155ea",
+  "commonPrompt": "Make ONE production-ready game character sprite ATLAS, horizontal canvas. EXACTLY FOUR isolated figures across in ONE row, four equal width columns, absolutely no grids, text or captions. SUPPLIED IMAGES 1\u20134 are the four exact candidate identities in left-to-right order: Samael the purple-winged dark-haired, bronze-skinned angel in a long purple wrap; Chamuel the grey-winged, spectacles-wearing ash-haired page with slate trousers and white waist wrap; Jophiel the white-gold-winged athletic golden-curled angel with blue sash, cream trousers; Flit the rust-curled scout with ivory/terracotta draped tunic and pale wings. Disregard any fragments at the edges of references. Each figure has only their own pair of wings and two arms. Preserve all four exact clothing designs, complexions, hair, proportions and sandals. Match the flat handpainted watercolor washes, light flat pigment and delicate graphite contours of these references. Genuine transparent RGBA background, no paper plane, no background/shadow blobs/haze, alpha zero between figures. Only natural watercolor texture INSIDE each figure. EXACT 4x1 sprite sheet, four isolated full-body subjects with EXACTLY one figure in each quarter of the image, centers x=12.5%,37.5%,62.5%,87.5%. Each sprite including its folded wings fits ENTIRELY in its quarter with ample margins above head, below both feet, left and right of both wings. Full head and feet visible, no overlap, avoid wide arm spans. All four similarly scaled and neatly separated to allow cutting into portrait assets. No other artwork. POSE: ",
+  "processing": "Split the seven transparent four-character atlases into individual poses. Preserve watercolor interiors and edge alpha. Clear isolated alpha <=2. Keep the full silhouettes inside a 560x840 frame on a common baseline. Normalize right-facing standing figures to the left. Reduce seated sleep silhouettes to a resting height. Encode WebP at quality 92.",
+  "generations": [
+    {
+      "role": "neutral",
+      "source": "exec-c6e1f15b-0ce7-4e14-897d-9782d2cc2dfd.png",
+      "posePrompt": "All four at ease, standing in a relaxed upright three-quarter view facing SCREEN LEFT. Their clothing hangs naturally.",
+      "outputs": [
+        "assets/solar-temple/samael.webp",
+        "assets/solar-temple/chamuel.webp",
+        "assets/solar-temple/jophiel.webp",
+        "assets/solar-temple/flit.webp"
+      ]
+    },
+    {
+      "role": "happy",
+      "source": "exec-e475f78c-cd17-4998-b66c-039d884bf5ec.png",
+      "posePrompt": "All four standing smiling with visible distinct joyful body language, a raised open hand or delighted smile, facing SCREEN LEFT.",
+      "outputs": [
+        "assets/solar-temple/samael-happy.webp",
+        "assets/solar-temple/chamuel-happy.webp",
+        "assets/solar-temple/jophiel-happy.webp",
+        "assets/solar-temple/flit-happy.webp"
+      ]
+    },
+    {
+      "role": "sad",
+      "source": "exec-a9d4026f-20b9-472d-a42a-5b27fa485753.png",
+      "posePrompt": "All four standing with a visibly downcast face, slumped shoulders, lowered wings and a hand close to their chest; turned SCREEN LEFT.",
+      "outputs": [
+        "assets/solar-temple/samael-sad.webp",
+        "assets/solar-temple/chamuel-sad.webp",
+        "assets/solar-temple/jophiel-sad.webp",
+        "assets/solar-temple/flit-sad.webp"
+      ]
+    },
+    {
+      "role": "attack",
+      "source": "exec-34516fb4-7e26-4c5a-91f1-466ef4b0ed8a.png",
+      "posePrompt": "All four strong athletic full-body sparring lunges towards SCREEN LEFT. Leading open hand reaches left, eyes looking left; trailing foot stays planted. Wings streamline behind them. Dynamic yet readable silhouette. No weapons.",
+      "outputs": [
+        "assets/combat/solar-samael-attack.webp",
+        "assets/combat/solar-chamuel-attack.webp",
+        "assets/combat/solar-jophiel-attack.webp",
+        "assets/combat/solar-flit-attack.webp"
+      ]
+    },
+    {
+      "role": "guard",
+      "source": "exec-773f2164-4e42-49f6-b49e-8fe2c9d0e928.png",
+      "posePrompt": "All four in a braced sparring stance toward SCREEN LEFT, both forearms guarding their chest and face, bent knees, lowered centre of gravity; folded wings behind. No weapons.",
+      "outputs": [
+        "assets/combat/solar-samael-guard.webp",
+        "assets/combat/solar-chamuel-guard.webp",
+        "assets/combat/solar-jophiel-guard.webp",
+        "assets/combat/solar-flit-guard.webp"
+      ]
+    },
+    {
+      "role": "hit",
+      "source": "exec-6d5757ca-3258-4cef-9d6a-980431ddb70b.png",
+      "posePrompt": "All four recoil toward SCREEN RIGHT after being startled from the left. Faces clearly turned SCREEN LEFT, torso recoils back, a foot steps back. No wounds, motion lines or effects.",
+      "outputs": [
+        "assets/combat/solar-samael-hit.webp",
+        "assets/combat/solar-chamuel-hit.webp",
+        "assets/combat/solar-jophiel-hit.webp",
+        "assets/combat/solar-flit-hit.webp"
+      ]
+    },
+    {
+      "role": "sleep",
+      "source": "exec-d00dff1d-546a-4b5d-8bac-59d3a2be8db1.png",
+      "posePrompt": "Four individual angels resting asleep, each seated, knees gathered comfortably in front, heads resting to side or on arms, eyes closed and wings folded snugly. A small compact seated sleeping silhouette. No beds, floor, pillows or props beyond their costumes.",
+      "outputs": [
+        "assets/sleep/residents/solar-samael-sleeping.webp",
+        "assets/sleep/residents/solar-chamuel-sleeping.webp",
+        "assets/sleep/residents/solar-jophiel-sleeping.webp",
+        "assets/sleep/residents/solar-flit-sleeping.webp"
+      ]
+    }
+  ]
+}

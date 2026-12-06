@@ -554,6 +554,7 @@ for (const sentence of retiredSentences) {
 // comes from the immutable rules-137 catalog at 521c76cb39df10c2e552a9e2d88dc4a8d02d6fe9;
 // open-door-import.mjs verifies each ID/name against that original catalog.
 const retiredNames = [
+  ["greek-ajax-cloth", "The Camp’s Burial Cloth"],
   ["greek-ajax-plea", "Teucer’s Written Plea"],
   ["greek-atreid-record", "Record of the House of Atreus"],
   ["greek-burial-account", "Burial Account"],

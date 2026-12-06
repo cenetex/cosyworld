@@ -7,6 +7,7 @@ import {
   play,
 } from "../v2/card-game/world.mjs";
 import { rememberRoutes } from "../v2/card-game/roaming-routes.mjs";
+import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { stowProvisions } from "./helpers/provisions.mjs";
 import { act, reload } from "./helpers/play.mjs";
 
@@ -286,5 +287,43 @@ describe("Ajax's landing moves off the Northern Road", () => {
     const world = createWorld();
     rememberRoutes(world, "vale", [[harbor, north]]);
     expect(() => load(world)).toThrow();
+  });
+});
+
+describe("the Scylla keeps three lanes at each port", () => {
+  const aulis = "greek-aulis", tauris = "greek-tauris", beach = "greek-troy-beach";
+  const sea = (a, b) => [`sea:${a}`, `sea:${b}`];
+
+  it("stops a voyage on a lane that moved and trades old lanes for their new ones", () => {
+    const old = createWorld();
+    old.packs["greek-drama"].revision = 84;
+    old.actors.vale.place = scylla;
+    old.transports[scylla] = {
+      ...old.transports[scylla],
+      phase: "course",
+      dock: pagasae,
+      destination: aulis,
+      riders: [],
+      recall: null,
+    };
+    rememberRoutes(old, "vale", [
+      sea(pagasae, aulis), sea(aulis, pagasae),
+      sea(lemnos, beach), sea(beach, lemnos),
+      sea(pagasae, lemnos),
+    ]);
+    const save = JSON.stringify(old);
+    const shared = dispatchShared({ op: "create", save });
+    expect(shared.ok, shared.error).toBe(true);
+    for (const world of [decodeSave(save), shared.world]) {
+      expect(world.transports[scylla]).toMatchObject({
+        phase: "arrived", dock: pagasae, destination: null, riders: ["vale"],
+      });
+      const known = world.routeKnowledge.vale;
+      for (const edge of [sea(pagasae, aulis), sea(aulis, pagasae), sea(lemnos, beach), sea(beach, lemnos)])
+        expect(known).not.toContainEqual(edge);
+      for (const edge of [sea(tauris, aulis), sea(aulis, tauris), sea(thrace, beach), sea(beach, thrace), sea(pagasae, lemnos)])
+        expect(known).toContainEqual(edge);
+      expect(legalActions(world).some((a) => a.kind === "move" && a.target === pagasae)).toBe(true);
+    }
   });
 });

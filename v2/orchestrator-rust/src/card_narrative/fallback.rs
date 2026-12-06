@@ -189,7 +189,7 @@ mod tests {
     }
 
     #[test]
-    fn dev_voices_default_to_gemma_and_fall_back_to_luna() {
+    fn deployed_voices_use_their_default_and_fall_back_to_luna() {
         let field = |file: &'static str, name: &str| {
             let line = file.lines().find_map(|line| {
                 let value = line.trim().strip_prefix(name)?.strip_prefix(" = ")?;
@@ -198,41 +198,53 @@ mod tests {
             line.map(String::from)
         };
         let dev = include_str!("../../../../fly.toml");
-        let default = field(dev, "COSYWORLD_CARD_TEXT_MODEL").unwrap();
-        assert_eq!(default, "google/gemma-4-26b-a4b-it");
-        let fallbacks = models(field(dev, LIST), false).unwrap();
-        assert_eq!(fallbacks, ["openai/gpt-6-luna"]);
-        let mut config = tiered_config("127.0.0.1:9".parse().unwrap(), &[]);
-        let registry = field(dev, "COSYWORLD_AI_REGISTRY_JSON").unwrap();
-        let registry = crate::ai_gateway::CapabilityRegistrySnapshot::from_json(&registry);
-        config.registry = Some(Arc::new(registry.unwrap()));
-        config
-            .capability_models
-            .insert(ModelCapability::WorldContent, default.clone());
-        let cast = field(dev, "COSYWORLD_CARD_CHARACTER_MODELS_JSON").unwrap();
-        let cast: std::collections::BTreeMap<String, String> = serde_json::from_str(&cast).unwrap();
-        let models = |id: &str| {
-            let own = tier_config(&config, cast.get(id).map(String::as_str));
-            let chain = chain(&config, own, &fallbacks).unwrap();
-            for link in &chain {
-                let pinned = link.config.pin_model(link.capability);
-                assert!(pinned.unwrap().candidate().supported_parameters().reasoning);
-            }
-            chain.into_iter().map(|link| link.model).collect::<Vec<_>>()
-        };
-        for id in ["vale", "moth", "badger", "pip"] {
-            assert_eq!(models(id), [default.as_str(), "openai/gpt-6-luna"]);
-        }
-        let keeper = ["anthropic/claude-haiku-5.5", "openai/gpt-6-luna"];
-        assert_eq!(models("keeper"), keeper);
         let production = include_str!("../../../../fly.lonelyforest.toml");
-        let text = field(production, "COSYWORLD_CARD_TEXT_MODEL");
-        assert_eq!(text.as_deref(), Some(default.as_str()));
+        let gemma = "google/gemma-4-26b-a4b-it";
+        let free = "openrouter/free";
+        for (file, text_model, keeper, voiced) in [
+            (dev, free, free, &["vale", "moth", "badger"][..]),
+            (
+                production,
+                gemma,
+                "anthropic/claude-haiku-5.5",
+                &["vale", "moth", "badger", "pip"][..],
+            ),
+        ] {
+            let default = field(file, "COSYWORLD_CARD_TEXT_MODEL").unwrap();
+            assert_eq!(default, text_model);
+            let fallbacks = models(field(file, LIST), false).unwrap();
+            assert_eq!(fallbacks, ["openai/gpt-6-luna"]);
+            let mut config = tiered_config("127.0.0.1:9".parse().unwrap(), &[]);
+            let registry = field(file, "COSYWORLD_AI_REGISTRY_JSON").unwrap();
+            let registry = crate::ai_gateway::CapabilityRegistrySnapshot::from_json(&registry);
+            config.registry = Some(Arc::new(registry.unwrap()));
+            let deployed = field(file, "COSYWORLD_AI_CAPABILITY_MODELS_JSON").unwrap();
+            let deployed: std::collections::BTreeMap<String, String> =
+                serde_json::from_str(&deployed).unwrap();
+            config
+                .capability_models
+                .insert(ModelCapability::Voice, deployed["voice"].clone());
+            config
+                .capability_models
+                .insert(ModelCapability::WorldContent, default.clone());
+            let cast = field(file, "COSYWORLD_CARD_CHARACTER_MODELS_JSON").unwrap();
+            let cast: std::collections::BTreeMap<String, String> =
+                serde_json::from_str(&cast).unwrap();
+            let models = |id: &str| {
+                let own = tier_config(&config, cast.get(id).map(String::as_str));
+                let chain = chain(&config, own, &fallbacks).unwrap();
+                for link in &chain {
+                    let pinned = link.config.pin_model(link.capability);
+                    assert!(pinned.unwrap().candidate().supported_parameters().reasoning);
+                }
+                chain.into_iter().map(|link| link.model).collect::<Vec<_>>()
+            };
+            for &id in voiced.iter().chain(&["greek-creon"]) {
+                assert_eq!(models(id), [default.as_str(), "openai/gpt-6-luna"]);
+            }
+            assert_eq!(models("keeper"), [keeper, "openai/gpt-6-luna"]);
+        }
         assert_eq!(field(production, LIST), field(dev, LIST));
-        assert_eq!(
-            field(production, "COSYWORLD_CARD_CHARACTER_MODELS_JSON"),
-            field(dev, "COSYWORLD_CARD_CHARACTER_MODELS_JSON")
-        );
     }
 
     #[tokio::test]

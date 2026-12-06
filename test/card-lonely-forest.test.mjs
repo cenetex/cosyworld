@@ -233,7 +233,9 @@ describe("Tea beneath the oak", () => {
 
   it("validates the source cast, routes, choices and mirror crossing", () => {
     const pack = packDefinition(PACK);
-    expect(packProblems(pack, hub)).toEqual([]);
+    const greekItems = Object.keys(packDefinition("greek-drama").items);
+    expect(packProblems(pack, hub, [], greekItems)).toEqual([]);
+    expect(packProblems(pack, hub).join(" ")).toContain("attic-forest-cottage");
     expect(Object.keys(pack.places)).toEqual([COTTAGE, GARDEN, TRAIL, OAK]);
     expect(
       Object.fromEntries(
@@ -328,6 +330,19 @@ describe("Tea beneath the oak", () => {
     const unsewn = scarfed("forest-scarf-vale", "vale");
     delete unsewn.packs["lonely-forest"].flags["forest-scarf-vale-sewn"];
     expect(exits(unsewn, "attic", "vale")).toEqual([]);
+  });
+
+  it("opens the cottage stairs for Linen carried into the lit attic", () => {
+    const world = attic();
+    world.items.cloth.holder = "pond";
+    expect(exits(world, "attic", "vale")).toEqual([]);
+    world.items["greek-shelter-blanket"].holder = "vale";
+    expect(exits(world, "attic", "vale")).toEqual([COTTAGE]);
+    expect(
+      legalActions(world).some(
+        (a) => a.kind === "move" && a.target === COTTAGE,
+      ),
+    ).toBe(true);
   });
 
   it.each(["unlit", "empty", "covered", "at the pond", "at the station"])(

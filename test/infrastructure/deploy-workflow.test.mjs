@@ -181,11 +181,12 @@ describe("deploy workflow", () => {
 
   it("checks main beside the .dev build, without holding the rollout", () => {
     const checks = job("dev-checks", "dev-image");
-    expect(checks).toContain("needs: [dev-plan, dev-checks-base]\n    if: needs.dev-plan.outputs.deploy == 'true'");
-    expect(checks).toContain("cancel-in-progress: true");
+    expect(checks).toContain("needs: [dev-plan, dev-checks-base]\n    if: needs.dev-plan.result == 'success'");
+    expect(checks).toContain("cancel-in-progress: false");
     expect(checks).toContain("uses: ./.github/workflows/fast-check.yml");
     expect(checks).toContain("base: ${{ needs.dev-checks-base.outputs.base }}");
     const base = job("dev-checks-base", "dev-checks");
+    expect(base).toContain("if: needs.dev-plan.result == 'success'");
     expect(base).toContain("base: ${{ steps.checked.outputs.base || needs.dev-plan.outputs.base }}");
     expect(base).toContain("node scripts/last-dev-rollout.mjs --checked");
     expect(job("dev-plan", "dev-checks-base")).not.toContain("--checked");
@@ -236,7 +237,7 @@ describe("deploy workflow", () => {
 
     expect(dev).toContain(`if: >-\n      ${train}`);
     expect(dev).toContain(
-      "needs: dev-plan\n    if: needs.dev-plan.outputs.deploy == 'true'",
+      "needs: dev-plan\n    if: needs.dev-plan.result == 'success'",
     );
     expect(dev).toContain("needs: [dev-plan, dev-image]");
     expect(impact).toContain(
@@ -1069,8 +1070,11 @@ describe("deploy workflow", () => {
     const voiceDeclaration =
       '"requested_model_id":"openai/gpt-6-luna","provider":"openrouter"';
 
+    expect(lonelyForestFlyConfig).toContain(capabilities);
+    expect(primaryFlyConfig).toContain(
+      'COSYWORLD_AI_CAPABILITY_MODELS_JSON = \'{"voice":"openrouter/free","intent_json":"openrouter/free","world_content":"openrouter/free"}\'',
+    );
     for (const config of [primaryFlyConfig, lonelyForestFlyConfig]) {
-      expect(config).toContain(capabilities);
       expect(config).toContain(voiceDeclaration);
       expect(config).not.toContain('"voice":"mistralai/mistral-nemo"');
     }
@@ -1079,15 +1083,23 @@ describe("deploy workflow", () => {
     );
   });
 
-  it("answers residents on Gemma with Luna behind it on .dev and production", () => {
-    const gemma = "google/gemma-4-26b-a4b-it";
-    expect(primaryFlyConfig).toContain(`COSYWORLD_CARD_TEXT_MODEL = "${gemma}"`);
+  it("voices every .dev resident on openrouter/free with Luna behind it", () => {
+    const free = "openrouter/free";
+    expect(primaryFlyConfig).toContain(`COSYWORLD_CARD_TEXT_MODEL = "${free}"`);
     expect(primaryFlyConfig).toContain(
       `COSYWORLD_CARD_FALLBACK_MODELS = '["openai/gpt-6-luna"]'`,
     );
     expect(primaryFlyConfig).toContain(
-      `"requested_model_id":"${gemma}","provider":"openrouter"`,
+      `"requested_model_id":"${free}","provider":"openrouter"`,
     );
+    const [, devModels] = primaryFlyConfig.match(
+      /COSYWORLD_CARD_CHARACTER_MODELS_JSON = '([^']+)'/,
+    );
+    expect(Object.values(JSON.parse(devModels)).every((m) => m === free)).toBe(true);
+  });
+
+  it("answers production residents on Gemma with Luna behind it", () => {
+    const gemma = "google/gemma-4-26b-a4b-it";
     expect(lonelyForestFlyConfig).toContain(`COSYWORLD_CARD_TEXT_MODEL = "${gemma}"`);
     expect(lonelyForestFlyConfig).toContain(
       `COSYWORLD_CARD_FALLBACK_MODELS = '["openai/gpt-6-luna"]'`,
@@ -1107,12 +1119,10 @@ describe("deploy workflow", () => {
       wittgenstein: "thedrummer/unslopnemo-12b",
       baudrillard: "sao10k/l3.1-euryale-70b",
     };
-    for (const config of [primaryFlyConfig, lonelyForestFlyConfig]) {
-      const [, models] = config.match(
-        /COSYWORLD_CARD_CHARACTER_MODELS_JSON = '([^']+)'/,
-      );
-      expect(JSON.parse(models)).toEqual(cast);
-    }
+    const [, models] = lonelyForestFlyConfig.match(
+      /COSYWORLD_CARD_CHARACTER_MODELS_JSON = '([^']+)'/,
+    );
+    expect(JSON.parse(models)).toEqual(cast);
   });
 
   it("copies every out-of-crate compile-time input into the release image build", () => {

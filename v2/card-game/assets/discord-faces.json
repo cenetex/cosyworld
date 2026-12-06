@@ -813,5 +813,25 @@
   "x": 0.2,
   "y": 0.049,
   "size": 0.56
+ },
+ "assets/solar-temple/samael.webp": {
+  "x": 0.32,
+  "y": 0.06,
+  "size": 0.3
+ },
+ "assets/solar-temple/chamuel.webp": {
+  "x": 0.26,
+  "y": 0.06,
+  "size": 0.3
+ },
+ "assets/solar-temple/jophiel.webp": {
+  "x": 0.33,
+  "y": 0.05,
+  "size": 0.3
+ },
+ "assets/solar-temple/flit.webp": {
+  "x": 0.29,
+  "y": 0.04,
+  "size": 0.3
  }
 }

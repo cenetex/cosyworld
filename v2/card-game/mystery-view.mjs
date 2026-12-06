@@ -6,11 +6,11 @@ import { isLockedBox } from "./locked-box.mjs";
 import { cardType } from "./cards.mjs";
 import { playerGraveArt } from "./player-fate-art.mjs";
 import { lockedStackProjection } from "./presentation.mjs";
-import { currentActor, rootHolder, things } from "./rules.mjs";
+import { currentActor, fateCardOf, rootHolder, things } from "./rules.mjs";
 
 export function tableHolder(world, id) {
   if (isLockedBox(world, id)) return world.actors[currentActor(world)].place;
-  return things[id] ? rootHolder(world, id) : null;
+  return things[id] ? rootHolder(world, id) : fateCardOf(world, id)?.holder ?? null;
 }
 
 // All mysteries have the same silhouette until the committed rules reveal
@@ -64,9 +64,12 @@ export function syncStackFrame(frame, part) {
     delete frame.dataset.expanded;
     button.removeAttribute("aria-expanded");
   }
-  if (part.kind === "locks")
+  if (part.kind === "locks") {
+    const clue = button.querySelector(".name")?.textContent;
     button.setAttribute(
       "aria-label",
-      part.under ? `${part.under + 1} locked boxes. Select to fan out.` : "Locked box",
+      part.under ? `${part.under + 1} locked boxes. Select to fan out.` :
+        clue ? `Locked box. ${clue}` : "Locked box",
     );
+  }
 }

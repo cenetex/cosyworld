@@ -250,9 +250,29 @@ for (const [width, motion] of [
   await shot("1-closed");
 
   // 2. Tap the pack: the hand rises, the cards rise face down, one button.
-  await tapCard(page.locator('#hand [data-pack="closed"]:not([hidden]) > .card'));
+  const inspection = await page.locator("#hand").evaluateHandle((hand) => {
+    const sample = {};
+    hand.addEventListener("click", () => {
+      const eligible = hand.querySelector(
+        '[data-pack="open"]:not([hidden]) > .card:enabled[data-unrevealed="true"]:not([data-locked="true"])',
+      );
+      const cues = hand.getAnimations({ subtree: true }).filter((a) => a.id === "pack-inspect");
+      sample.opened = cues.map((cue) => ({
+        first: eligible?.contains(cue.effect.target),
+        iterations: cue.effect.getTiming().iterations,
+      }));
+    }, { once: true });
+    return sample;
+  });
+  const stack = page.locator('#hand [data-pack="closed"]:not([hidden]) > .card');
+  if (motion === "reduce") await stack.press("Enter");
+  else await tapCard(stack);
   await page.waitForFunction(() => document.querySelectorAll('#hand [data-pack="open"]').length > 1);
   assert.equal(await page.locator("body").getAttribute("data-hand-expanded"), "true");
+  assert.deepEqual(await inspection.evaluate((sample) => sample.opened),
+    motion === "reduce" ? [] : [{ first: true, iterations: 1 }],
+    `${label}: the first available lid gets one opening cue`);
+  await inspection.dispose();
   await page.waitForTimeout(400);
   assert.deepEqual(await buttons(page), [], `${label}: a raised hand puts Reveal all away`);
   const shownOpen = await page.evaluate(
@@ -268,10 +288,10 @@ for (const [width, motion] of [
       tell: c.dataset.tell || "",
       unrevealed: c.dataset.unrevealed,
       locked: c.dataset.locked,
-      glow: c.getAnimations().filter((a) => a.id === "pack-tell").length,
+      glow: c.style.boxShadow,
       breathes: c
         .getAnimations()
-        .some((a) => a.id === "pack-tell" && a.effect.getKeyframes().some((k) => "opacity" in k)),
+        .some((a) => a.effect.getTiming().iterations === Infinity && a.effect.getKeyframes().some((k) => "opacity" in k)),
       name: c.querySelector(".name")?.textContent.trim() ?? "",
     })),
   );
@@ -285,8 +305,8 @@ for (const [width, motion] of [
   assert.ok(tells.length >= scenario.rare, `${label}: the Rare or better show a tell`);
   assert.ok(tells.length < open.length, `${label}: not every card shows a tell`);
   for (const card of tells) {
-    assert.ok(card.glow >= 1, `${label}: ${card.id} glows`);
-    assert.equal(card.breathes, motion !== "reduce", `${label}: the glow pulses only with motion`);
+    assert.ok(card.glow, `${label}: ${card.id} glows`);
+    assert.equal(card.breathes, false, `${label}: rarity rims stay steady`);
   }
   await page.waitForTimeout(700);
   assert.deepEqual(await unreachableCards(page), [], `${label}: an open pack's cards are reachable`);
@@ -343,14 +363,14 @@ for (const [width, motion] of [
       level: c.dataset.level,
       revealing: c.dataset.revealing || "",
       tell: c.dataset.tell || "",
-      glow: c.getAnimations().filter((a) => a.id === "pack-tell").length,
+      glow: c.style.boxShadow,
     })),
   );
   for (const card of turned) {
     assert.equal(card.unrevealed, "false", `${label}: ${card.id} is turned`);
     assert.equal(card.revealing, "", `${label}: ${card.id} is not half turned`);
     assert.equal(card.tell, "", `${label}: ${card.id} keeps no tell once turned`);
-    assert.equal(card.glow, 0, `${label}: ${card.id} keeps no glow once turned`);
+    assert.equal(card.glow, "", `${label}: ${card.id} keeps no glow once turned`);
   }
   for (const id of members.filter((id) => isLockedBox(scenario.world, id))) {
     const box = turned.find((card) => card.id === id);
@@ -491,36 +511,14 @@ for (const width of [390, 1440])
   await page.close();
 }
 
-function chooseHandover() {
-  for (const place of Object.keys(places)) {
-    try {
-      const world = createWorld({ opening: false, seed: 7 });
-      world.actors.vale.place = place;
-      const here = availableCards(world).filter(
-        (id) => id !== "vale" && !id.startsWith("quest:"),
-      );
-      if (here.length < 3) continue;
-      for (const take of legalActions(world).filter((a) => a.kind === "take")) {
-        if (world.items[take.item].holder !== place || isLockedBox(world, take.item)) continue;
-        const taken = play(world, take);
-        if (!taken.ok) continue;
-        const give = legalActions(taken.state)
-          .filter((a) => a.kind === "give" && a.item === take.item && here.includes(a.target))
-          .find((a) => {
-            const given = play(taken.state, a);
-            return given.ok && given.state.items[a.item].holder === a.target;
-          });
-        if (give) return { place, here, item: take.item, resident: give.target };
-      }
-    } catch {
-      continue;
-    }
-  }
-  return null;
-}
-const handover = chooseHandover();
-assert.ok(handover, "a place has a loose thing to take and a resident to give it to");
-console.log(`handover: ${handover.item} at ${handover.place}, then to ${handover.resident}`);
+const handoverWorld = createWorld({ opening: false, seed: 7 });
+const item = "oil", resident = "keeper", place = "station";
+handoverWorld.actors.vale.place = place;
+handoverWorld.actors[resident].place = place;
+handoverWorld.items[item].holder = place;
+const handoverCards = availableCards(handoverWorld).filter(
+  (id) => id !== "vale" && !id.startsWith("quest:"),
+);
 
 const besideHolder = (page, item, holder) =>
   page.evaluate(
@@ -591,11 +589,10 @@ for (const [width, motion] of [
   [390, "reduce"],
 ]) {
   const label = `${width}px ${motion} handover`;
-  const { item, resident, place, here } = handover;
   const { page, errors } = await openTable(width, motion, {
-    covered: here,
+    covered: handoverCards,
     tag: `pack-handover-${width}-${motion}`,
-    place,
+    world: handoverWorld,
   });
   await page.waitForFunction(() => document.querySelectorAll('#hand [data-pack="closed"]').length > 1);
   await tapCard(page.locator('#hand [data-pack="closed"]:not([hidden]) > .card'));

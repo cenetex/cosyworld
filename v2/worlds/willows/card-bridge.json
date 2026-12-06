@@ -79,9 +79,10 @@
       "to": "pond",
       "travelers": "any",
       "travel": "downriver in the mended canoe",
+      "sealed": {},
       "requires": [
         {
-          "kind": "item_near",
+          "kind": "item_at",
           "item": "willows-paddle",
           "place": "willows-landing"
         },

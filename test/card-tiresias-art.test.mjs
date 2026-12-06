@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave } from "../v2/card-game/world.mjs";
+import { packPeople } from "../v2/card-game/pack-registry.mjs";
 import { levelOf, rankXp } from "../v2/card-game/want.mjs";
 import { rankOf, tiers } from "../v2/card-game/level-tiers.mjs";
 import {
@@ -22,6 +23,7 @@ import {
 } from "../v2/card-game/tiresias-art.mjs";
 
 const id = "greek-tiresias";
+const home = packPeople[id].home;
 const file = (tier, role = "neutral") =>
   `assets/greek-drama/tiresias-${tier}-${role}.png`;
 const atLevel = (level) => {
@@ -32,10 +34,10 @@ const atLevel = (level) => {
   Object.assign(world.actors[id], {
     level: rankOf(level),
     xp: rankXp(rankOf(level)),
-    place: "greek-sanctuary",
+    place: home,
     want: null,
   });
-  world.actors.vale.place = "greek-sanctuary";
+  world.actors.vale.place = home;
   delete world.actors[id].content;
   world.packs["greek-drama"].met[id] = 0;
   return world;
@@ -114,7 +116,7 @@ describe("Tiresias tier art", () => {
     expect(portrait(id, null, decodeSave(encodeSave(world)))).toBe(away);
     expect(sceneStaging(world, { cast: [id] }).actors.find((person) => person.id === id)?.cutout).toBe(away);
     expect(nativePortraitFacing(away)).toBe("left");
-    actor.place = "greek-sanctuary";
+    actor.place = home;
     expect(portrait(id, null, world)).toBe(`./${file("rare")}`);
     actor.exile = null;
     expect(portrait(id, null, world)).toBe(away);

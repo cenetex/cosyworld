@@ -3,19 +3,19 @@ import { BOOK_KEYS, bookProblems, knowledgeAuthor } from "./book-schema.mjs";
 import { EXPRESSION_TYPES } from "./expression.mjs";
 import { humanAvatarIds } from "./human-cast.mjs";
 import { RARITY_WEIGHTS } from "./pack-specials.mjs";
-import { ITEM_IDENTITY_FIELDS, forGoodWarnings, itemCycleProblems, itemPlacementEffect } from "./pack-items-schema.mjs";
+import { ITEM_IDENTITY_FIELDS, forGoodWarnings, itemCycleProblems, itemPlacementEffect, mountedItemCycleProblems } from "./pack-items-schema.mjs";
 import { PACK_CHOICE_LIMIT, choiceCountProblem, choicePresentationProblems, validChoiceReceipt } from "./pack-choice-schema.mjs";
 import { laneProblems } from "./pack-transport-schema.mjs";
 import { academyRoom } from "./world/academy-layout.mjs";
 import { makePeaceOk, warConditionOk, warProblems } from "./pack-wars.mjs";
-import { FORM_KEYS, formConditionOk, poseFormOk, prophesiesOk } from "./pack-schema-forms.mjs";
+import { FORM_KEYS, castListOk, formConditionOk, heirloomOk, poseFormOk, prophesiesOk } from "./pack-schema-forms.mjs";
 
 export { laneProblems, MAX_LANES } from "./pack-transport-schema.mjs";
 
 export const PACK_SCHEMA_VERSION = 1;
 export const AUTHORED_TOPIC_LIMIT = 128;
 export function packCompositionProblems(packs) {
-  const problems = [],
+  const problems = mountedItemCycleProblems(packs),
     seen = new Map(),
     families = new Map();
   let count = 0;
@@ -81,7 +81,7 @@ export const CONDITION_KINDS = [
   "drawn",
   "chance",
   "upgraded",
-  "gate_open",
+  "gate_open", "box_opened",
   "grounded",
   "held",
   "in_hand",
@@ -224,7 +224,7 @@ export function observationProblems(definitions, catalog) {
 export const mediaPathOk = (pack, path) =>
   typeof path === "string" &&
   (new RegExp(`^assets/${pack}/[a-z0-9-]+\\.(?:png|svg|webp)$`).test(path) ||
-    /^assets\/shared\/(characters|places|items)\/[a-z0-9-]+\.(png|webp)$/.test(
+    /^assets\/(?:shared\/(?:characters|places|items)|fates\/avatars)\/[a-z0-9-]+\.(png|webp)$/.test(
       path,
     ));
 
@@ -455,6 +455,7 @@ export function packProblems(
         "exits",
         "backdrop",
         "backdrops",
+        "homeScene",
         "art",
         "music",
         "musicMode",
@@ -488,6 +489,14 @@ export function packProblems(
       `place ${id} exits must name other places in this pack`,
     );
     media(p.backdrop, `place ${id} backdrop`);
+    if (p.homeScene !== undefined) {
+      const scene = p.homeScene;
+      check(
+        keysOk(scene, ["actor", "backdrop"]) && owns(avatars, scene.actor) &&
+          avatars[scene.actor].home === id && mediaPathOk(pack.id, scene.backdrop),
+        `place ${id} homeScene needs its own resident and a painting in this pack`,
+      );
+    }
     // State backdrops: the first entry whose saved conditions hold replaces
     // the backdrop, like a resident's poses. They change presentation only.
     if (p.backdrops !== undefined)
@@ -497,7 +506,8 @@ export function packProblems(
           p.backdrops.length <= 8 &&
           p.backdrops.every(
             (b) =>
-              keysOk(b, ["backdrop", "requires"]) &&
+              keysOk(b, ["backdrop", "requires", "homeBackdrop"]) &&
+              (b.homeBackdrop === undefined || (p.homeScene && mediaPathOk(pack.id, b.homeBackdrop))) &&
               mediaPathOk(pack.id, b.backdrop) &&
               Array.isArray(b.requires) &&
               b.requires.length > 0,
@@ -614,6 +624,7 @@ export function packProblems(
     (w.minTrust === undefined || intOk(w.minTrust, 1, 3)) &&
     // An eat quest (rules 102): eat or drink one, somewhere, with someone.
     (w.step === undefined ||
+      (w.kind === "person" && keysOk(w.step, ["verb"]) && w.step.verb === "talk") ||
       (w.kind === "place" &&
         w.step.verb === "lay" &&
         keysOk(w.step, ["verb", "items", "finish"]) &&
@@ -663,9 +674,8 @@ export function packProblems(
         "temperament",
         "variants",
         "home",
-        "levelAtHome",
         "prophesies", "doomCard",
-        "homeWhen", "watchItem",
+        "homeWhen", "visits", "watchItem",
         "passWhen",
         "appearsWhen",
         "values",
@@ -673,8 +683,7 @@ export function packProblems(
         "want",
         "wants",
         "requires",
-        "canonicalPerson",
-        "sealed",
+        "canonicalPerson", "sealed", "heirloom", "exile",
       ]),
       `avatar ${id} has an unknown field`,
     );
@@ -687,7 +696,7 @@ export function packProblems(
       textOk(a.name, 120) &&
         proseOk(a.text) &&
         textOk(a.seed, 120) &&
-        owns(places, a.place),
+        (owns(places, a.place) || mountedPlaces.includes(a.place)),
       `avatar ${id} needs a name, one seed sentence and a home place in this pack`,
     );
     check(
@@ -887,7 +896,7 @@ export function packProblems(
           ok = validChoiceReceipt(c, pack.choices || [], keysOk, idOk, intOk);
           break;
         case "actor_at":
-          ok = keysOk(c, ["kind", "place"]) && anyPlace(c.place);
+          ok = keysOk(c, ["kind", "place", "actors"]) && anyPlace(c.place) && (c.actors === undefined || castListOk(c.actors, (id) => owns(avatars, id) || hub.avatars.includes(id)));
           break;
         case "sound":
           ok =
@@ -949,7 +958,9 @@ export function packProblems(
             typeof c.value === "boolean";
           break;
         case "talked":
-          ok = keysOk(c, ["kind", "person"]) && owns(avatars, c.person);
+          ok = keysOk(c, ["kind", "person", "actor"]) &&
+            (owns(avatars, c.person) || hub.avatars.includes(c.person)) &&
+            (c.actor === undefined || (owns(avatars, c.actor) && c.actor !== c.person));
           break;
         case "beaten":
           ok = keysOk(c, ["kind", "actor"]) && owns(avatars, c.actor);
@@ -965,7 +976,7 @@ export function packProblems(
             intOk(c.min, 1, 3);
           break;
         case "traveler_is":
-          ok = keysOk(c, ["kind", "actor"]) && owns(avatars, c.actor);
+          ok = keysOk(c, ["kind", "actor", "actors"]) && (c.actors === undefined ? owns(avatars, c.actor) : c.actor === undefined && castListOk(c.actors, (id) => owns(avatars, id) || hub.avatars.includes(id)));
           break;
         case "watch_claim":
           ok = keysOk(c, ["kind", "actor", "item"]) && owns(avatars, c.actor) && owns(items, c.item) && avatars[c.actor].watchItem === c.item;
@@ -973,7 +984,7 @@ export function packProblems(
         case "holding":
           ok =
             keysOk(c, ["kind", "item", "actor", "role"]) &&
-            (owns(items, c.item) || hub.items.includes(c.item)) &&
+            (owns(items, c.item) || hub.items.includes(c.item) || mountedItems.includes(c.item)) &&
             (c.role === undefined
               ? c.actor === hub.player || owns(avatars, c.actor)
               : c.role === "actor" && c.actor === undefined);
@@ -989,10 +1000,10 @@ export function packProblems(
           ok = keysOk(c, ["kind"]);
           break;
         case "gate_open":
-          ok =
-            keysOk(c, ["kind", "from", "to"]) &&
-            anyPlace(c.from) &&
-            anyPlace(c.to);
+          ok = keysOk(c, ["kind", "from", "to"]) && anyPlace(c.from) && anyPlace(c.to);
+          break;
+        case "box_opened":
+          ok = keysOk(c, ["kind", "box"]) && entity(c.box);
           break;
         // Where this world's seed put a home's door (homecoming.mjs).
         case "home_door":
@@ -1109,8 +1120,9 @@ export function packProblems(
         : (scope === "route" &&
             c?.kind === "light" &&
             hub.items.includes(c.item)) ||
+          ((scope === "traveler" || scope === "humanChoice") && c?.kind === "trusted") ||
           [
-            "choice",
+            "clock", "actor_at", "traveler_is", "choice",
             "choice_unset",
             "flag",
             "receipt",
@@ -1129,7 +1141,7 @@ export function packProblems(
             "drawn",
             "chance",
             "upgraded",
-            "gate_open",
+            "gate_open", "box_opened",
             "home_door",
             "academy_open", "at_war", "at_peace", "token_returned", "beaten", "level", "fate",
           ].includes(c?.kind);
@@ -1140,13 +1152,13 @@ export function packProblems(
       if (
         [
           "trusted", "traveler_is",
-          "talked",
           "knows",
           "upgraded",
           "in_hand",
           "held",
           "actor_at",
         ].includes(c?.kind) ||
+        (c?.kind === "talked" && !c.actor) ||
         (c?.kind === "holding" && c.role === "actor")
       )
         return c.kind;
@@ -1169,9 +1181,7 @@ export function packProblems(
       cs.forEach((c) => {
         condition(c, what);
         check(
-          !persistent ||
-            savedCondition(c, scope) ||
-            ((scope === "traveler" || scope === "humanChoice") && c?.kind === "trusted"),
+          !persistent || savedCondition(c, scope),
           `${what} must use saved state or human presence conditions`,
         );
       });
@@ -1207,23 +1217,22 @@ export function packProblems(
     );
     for (const [n, p] of (Array.isArray(a.poses) ? a.poses : []).entries())
       requirements(p?.requires, `avatar ${id} pose ${n + 1} requires`);
+    check(heirloomOk(a, (item) => owns(items, item)), `avatar ${id} heirloom needs 1 to 5 distinct items of the pack, and exile may only be true`);
     if (a.canonicalPerson !== undefined)
       check(
         idOk(a.canonicalPerson),
         `avatar ${id} canonical identity is invalid`,
       );
-    check(owns(places, a.home), `avatar ${id} needs a home place in this pack`);
-    check(
-      a.levelAtHome === undefined ||
-        (a.levelAtHome === true &&
-          !humanAvatarIds.includes(id) &&
-          owns(places, a.home) &&
-          places[a.home].sanctuary === true &&
-          a.homeWhen === undefined),
-      `avatar ${id} levelAtHome needs a fixed sanctuary home for a resident`,
-    );
-    check(prophesiesOk(a, id, items), `avatar ${id} prophesies needs 1 to 5 whole counts, and its doomCard an item it holds`);
+    check(owns(places, a.home) || mountedPlaces.includes(a.home), `avatar ${id} needs a home place in this pack`);
+    check(prophesiesOk(a, id, items), `avatar ${id} prophesies needs 1 to 5 whole percents of the population, and its doomCard an item it holds`);
     requirements(a.appearsWhen, `avatar ${id} appearance`, false);
+    if (a.visits !== undefined) {
+      const visit = a.visits;
+      check(keysOk(visit, ["at", "from", "to"]) &&
+        (owns(places, visit.at) || mountedPlaces.includes(visit.at) || hub.places.includes(visit.at)) &&
+        intOk(visit.from, 0, 47) && intOk(visit.to, 0, 47) && visit.from !== visit.to,
+        `avatar ${id} needs a visit with a known place and clock window`);
+    }
     if (a.homeWhen !== undefined) {
       check(
         keysOk(a.homeWhen, ["place", "requires", "withActor"]) &&
@@ -1273,9 +1282,9 @@ export function packProblems(
         "locked",
         "sealed",
         "reservedUntil",
-        "recoverTo",
+        "recoverTo", "returnsTo",
         "scatterOutside",
-        "legend", "refuels", "combatProfile",
+        "legend", "refuels", "combatProfile", "office", "scattersAboard",
       ]) &&
         (i.combatProfile === undefined || i.combatProfile === "spear") &&
         (i.legend === undefined || textOk(i.legend, 120)) &&
@@ -1324,6 +1333,7 @@ export function packProblems(
         (Array.isArray(i.reservedUntil) && i.reservedUntil.length > 0),
       `item ${id} reservedUntil needs a condition`,
     );
+    check((i.office === undefined || owns(places, i.office)) && [undefined, true].includes(i.scattersAboard), `item ${id} office needs a place of the pack, and scattersAboard may only be true`);
     check(
       i.recoverTo === undefined || ((r) => r.length && r.every(anyPlace) && new Set(r).size === r.length)([i.recoverTo].flat()),
       `item ${id} recoverTo needs a known place`,
@@ -1446,7 +1456,7 @@ export function packProblems(
         flags.add(e.key);
       }
       if (["place_item", "fetch_item"].includes(e.kind))
-        valid = itemPlacementEffect(items, places, avatars, hub.player, c, e);
+        valid = itemPlacementEffect(items, places, avatars, hub.player, c, e, mountedItems);
       // A meeting hides one of the pack's things somewhere in the world.
       if (e.kind === "hide_item")
         valid =
@@ -1474,7 +1484,7 @@ export function packProblems(
       if (e.kind === "retire_item")
         valid =
           keysOk(e, ["kind", "item", "waitAtHome", "forGood"]) &&
-          (owns(items, e.item) || hub.items.includes(e.item)) &&
+          (owns(items, e.item) || hub.items.includes(e.item) || (c.on === "give" && mountedItems.includes(e.item))) &&
           (e.forGood === undefined ||
             (e.forGood === true &&
               e.waitAtHome === undefined &&
@@ -1832,6 +1842,7 @@ export function packProblems(
         "from",
         "to",
         "travelers",
+        "guides",
         "travel",
         "signal",
         "unlockWhen",
@@ -1863,6 +1874,9 @@ export function packProblems(
       c.from !== c.to &&
       transportDocks.includes(c.from) &&
       transportDocks.includes(c.to);
+    if (c.guides !== undefined)
+      check(c.travelers === "any" && !c.transport && castListOk(c.guides, (id) => owns(avatars, id)),
+        `${name} guides must be distinct resident avatars on a walkable crossing`);
     if (c.transport !== undefined)
       check(boardsTransport, `${name} has an invalid transport`);
     check(
@@ -2011,7 +2025,7 @@ export function packProblems(
   for (const kit of Array.isArray(pack.kits) ? pack.kits : [])
     requirements(kit?.requires, `kit ${kit?.id} requires`);
   checkedConditions.forEach(verifyRefs);
-  problems.push(...itemCycleProblems(pack, mountedPlaces, hub?.places || []), ...bookProblems(pack));
+  problems.push(...itemCycleProblems(pack, mountedPlaces, hub?.places || [], mountedItems), ...bookProblems(pack));
   return problems;
 }
 

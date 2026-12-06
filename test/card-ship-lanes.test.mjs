@@ -14,6 +14,7 @@ import {
   learnLane,
   summonTransport,
 } from "../v2/card-game/pack-transport.mjs";
+import { packDefinitions } from "../v2/card-game/pack-registry.mjs";
 import { knowsFact } from "../v2/card-game/knowledge.mjs";
 import { openDoorStart, openSeas } from "./helpers/open-door.mjs";
 import { stowProvisions } from "./helpers/provisions.mjs";
@@ -154,15 +155,13 @@ describe("knowing a lane is personal", () => {
     expect(knowsFact(s, "mara", clue.disclosedFactId)).toBe(false);
     const chart = act(s, "vale", "talk", pilot);
     expect(knowsLane(chart, "vale", pagasae, "greek-sicily")).toBe(true);
-    const anchorage = act(chart, "vale", "talk", pilot);
-    expect(knowsLane(anchorage, "vale", pagasae, "greek-aulis")).toBe(true);
-    const outOfDirections = act(anchorage, "vale", "talk", pilot);
+    const outOfDirections = act(chart, "vale", "talk", pilot);
     expect(outOfDirections.log.filter((line) => line.actorId === pilot && line.disclosedFactId)
       .map((line) => line.disclosedFactId)).toEqual([
       `lane:${pagasae}>${lemnos}`,
       `lane:${pagasae}>greek-sicily`,
-      `lane:${pagasae}>greek-aulis`,
     ]);
+    expect(knowsLane(outOfDirections, "vale", pagasae, "greek-aulis")).toBe(false);
     expect(knowsLane(outOfDirections, "vale", pagasae, "greek-egypt-tomb")).toBe(false);
     expect(knowsLane(outOfDirections, "vale", "greek-harbor", "greek-piraeus")).toBe(false);
     learnLane(s, "mara", pagasae, "greek-sicily");
@@ -306,4 +305,20 @@ describe("knowing a lane is personal", () => {
     s.routeKnowledge.vale = [["sea:pond", "sea:greek-piraeus"]];
     expect(() => reload(s)).toThrow();
   });
+});
+
+it("gives no dock of any ship more than three lanes", () => {
+  const crowded = packDefinitions.flatMap((pack) =>
+    Object.entries(pack.transports || {}).flatMap(([id, ship]) =>
+      ship.docks
+        .map((dock) => {
+          const near = new Set(
+            ship.lanes.flatMap((l) => (l.from === dock ? [l.to] : l.to === dock ? [l.from] : [])),
+          );
+          return [`${id}@${dock}`, near.size];
+        })
+        .filter(([, n]) => n > 3),
+    ),
+  );
+  expect(crowded).toEqual([]);
 });

@@ -11,18 +11,19 @@ const idOk = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
 
 export const ITEM_IDENTITY_FIELDS = ["name", "art", "tags", "startLevel"];
 
-export function itemPlacementEffect(items, places, avatars, player, choice, effect) {
+export function itemPlacementEffect(items, places, avatars, player, choice, effect, mountedItems = []) {
   const fromGround = effect.kind === "fetch_item";
-  if (!owns(items, effect.item) || Object.keys(effect).length !== 3) return false;
+  const local = owns(items, effect.item);
+  if ((!local && !mountedItems.includes(effect.item)) || Object.keys(effect).length !== 3) return false;
   if (fromGround)
-    return choice.on === "talk" && choice.humanOnly === true &&
+    return local && choice.on === "talk" && choice.humanOnly === true &&
       owns(places, effect.from) && effect.from !== choice.at &&
       items[effect.item].lifecycle !== "fixed" &&
       choice.requires?.some((r) =>
         r.kind === "item_at" && r.item === effect.item && r.place === effect.from,
       );
   const localPlace = effect.place === choice.at;
-  const giveRecipient = choice.on === "give" && choice.humanOnly === true &&
+  const giveRecipient = local && choice.on === "give" && choice.humanOnly === true &&
     effect.holder === choice.subject && owns(avatars, effect.holder) &&
     items[effect.item].lifecycle !== "fixed";
   return (localPlace || giveRecipient) && choice.requires?.some((r) =>
@@ -62,6 +63,7 @@ export function itemTypeProblem(items, id, { thin = false } = {}) {
     if (thin && !Object.hasOwn(item, field)) continue;
     const value = item[field],
       expected = canonical[field];
+    if (field === "name" && typeof value === "string" && value.trim() && value.length <= 80) continue;
     if (
       value === expected ||
       (field === "tags" &&
@@ -123,7 +125,32 @@ export function forGoodWarnings(pack) {
   );
 }
 
-export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
+export function mountedItemCycleProblems(packs) {
+  const items = Object.assign({}, ...packs.map((p) => p?.items));
+  const problems = [];
+  for (const pack of packs) {
+    for (const [id, thing] of Object.entries(pack?.items ?? {})) {
+      const inputs = thing.locked?.consumes;
+      if (!thing.locked?.tool || !Array.isArray(inputs)) continue;
+      for (const input of inputs)
+        if (!owns(pack.items, input) && !items[input]?.home)
+          problems.push(`${pack.id}: item ${id} needs a renewable mounted supply ${input} with a home`);
+    }
+    for (const choice of pack?.choices ?? []) {
+      for (const effect of choice?.effects ?? []) {
+        const item = items[effect.item];
+        if (!item || owns(pack.items, effect.item)) continue;
+        if (effect.kind === "retire_item" && !item.home && !item.locked?.tool)
+          problems.push(`${pack.id}: choice ${choice.id} can only use a renewable mounted item`);
+        if (effect.kind === "place_item" && item.lifecycle === "fixed")
+          problems.push(`${pack.id}: choice ${choice.id} cannot move a fixed mounted item`);
+      }
+    }
+  }
+  return problems;
+}
+
+export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], mountedItems = []) {
   const problems = [];
   const check = (ok, message) => {
     if (!ok) problems.push(`${pack.id}: ${message}`);
@@ -143,6 +170,9 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
     const thing = items[id];
     if (!thing || seen.has(id)) return false;
     if (thing.home) return true;
+    if (thing.locked?.tool || owns(items, thing.locked?.by))
+      return Array.isArray(thing.locked.consumes) && thing.locked.consumes.every((c) =>
+        owns(items, c) ? renews(c, new Set([...seen, id])) : mountedItems.includes(c));
     return drops(id).some(
       (c) =>
         c.repeats &&
@@ -163,6 +193,14 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
           scatter.every((place) => known.has(place) && !owns(places, place))),
       `item ${id} scatterOutside must be true or list distinct places outside its pack`,
     );
+    check(
+      i.returnsTo === undefined ||
+        (Array.isArray(i.returnsTo) && i.returnsTo.length > 0 &&
+          i.returnsTo.every((p) => owns(places, p)) &&
+          new Set(i.returnsTo).size === i.returnsTo.length &&
+          i.home !== undefined && i.locked === undefined),
+      `item ${id} returnsTo needs distinct places of the pack and a raw thing with a home`,
+    );
     // Rules 102: a food goes home once eaten; a crafted thing waits there
     // locked until its maker, a resident of the pack, consumes its set.
     check(
@@ -179,15 +217,24 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
     if (lock !== undefined)
       check(
         record(lock) &&
-          Object.keys(lock).length === 2 &&
-          owns(pack.avatars, lock.by) &&
-          owns(places, i.home) &&
+          Object.keys(lock).every((k) => ["by", "consumes", "tool"].includes(k)) &&
+          (lock.tool !== undefined
+            ? owns(pack.avatars, lock.by) && !i.home && owns(places, i.holder) &&
+              lock.tool !== id && (owns(items, lock.tool) || mountedItems.includes(lock.tool)) &&
+              Array.isArray(lock.consumes) && !lock.consumes.includes(lock.tool)
+            : owns(items, lock.by) && lock.by !== id && !items[lock.by].locked
+            ? i.home === undefined && owns(places, i.holder)
+            : (owns(pack.avatars, lock.by) ||
+                (owns(places, lock.by) && lock.by === i.home)) &&
+              owns(places, i.home)) &&
           Array.isArray(lock.consumes) &&
           lock.consumes.length >= 1 &&
           lock.consumes.length <= 3 &&
           new Set(lock.consumes).size === lock.consumes.length &&
-          lock.consumes.every((c) => c !== id && owns(places, items[c]?.home)),
-        `item ${id} locked needs a maker of the pack, a home and homed things it consumes`,
+          lock.consumes.every((c) => c !== id && (owns(places, items[c]?.home) ||
+            (items[c]?.locked?.tool && renews(c)) ||
+            (lock.tool && !owns(items, c) && mountedItems.includes(c)))),
+        `item ${id} locked needs a maker or its home place, and homed things it consumes`,
       );
     if (
       i.home === undefined &&
@@ -222,6 +269,13 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
     const effects = Array.isArray(c.effects) ? c.effects : [];
     if (c.repeats === true && c.on === "talk" && effects.length === 1 && effects[0].kind === "fetch_item")
       continue;
+    // Each traveler can earn the introduction once at each trust threshold.
+    const [bond] = effects;
+    if (c.repeats === true && c.on === "talk" && c.humanOnly && effects.length === 1 &&
+        bond.kind === "trust" && c.requires?.some((r) => r.kind === "not" &&
+          r.condition?.kind === "trusted" && r.condition.actor === c.subject &&
+          r.condition.min === bond.level))
+      continue;
     const made = effects.filter((e) => e.kind === "drop_item");
     const consumed = effects.filter((e) => e.kind === "retire_item");
     const servesSupply = effects.length === 1 && consumed.length === 1 &&
@@ -230,7 +284,7 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
       effects.every((e) => ["retire_item", "drop_item", "set_flag"].includes(e.kind));
     check(
       c.repeats === true && c.on === "give" && (servesSupply || makesSupply),
-      `choice ${c.id} repeats only as a give that uses or restores a supply, or a talk that fetches one thing`,
+      `choice ${c.id} repeats only as a give that uses or restores a supply, or a talk that fetches one thing or establishes personal trust`,
     );
     for (const e of consumed)
       check(

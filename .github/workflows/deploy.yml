@@ -121,11 +121,11 @@ jobs:
 
   # Lint, tests and smokes for main, beside the build. They never hold .dev;
   # a failure turns main red, and the tag's gates keep it out of production.
-  # Latest wins: checks start where they last passed, so they cover cancelled ones.
+  # Active checks finish and cover any skipped intermediate commits.
   dev-checks-base:
     name: Find where main's checks last passed
     needs: dev-plan
-    if: needs.dev-plan.outputs.deploy == 'true'
+    if: needs.dev-plan.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -150,10 +150,10 @@ jobs:
   dev-checks:
     name: Check main
     needs: [dev-plan, dev-checks-base]
-    if: needs.dev-plan.outputs.deploy == 'true'
+    if: needs.dev-plan.result == 'success'
     concurrency:
       group: deploy-${{ github.repository }}-dev-checks
-      cancel-in-progress: true
+      cancel-in-progress: false
     permissions:
       contents: read
       actions: read

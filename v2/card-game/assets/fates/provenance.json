@@ -1,0 +1,351 @@
+{
+  "assets": [
+    "assets/fates/blind.webp",
+    "assets/fates/death.webp",
+    "assets/fates/mute.webp",
+    "assets/fates/exile.webp",
+    "assets/fates/raving.webp",
+    "assets/fates/mad.webp"
+  ],
+  "created": "2026-12-05",
+  "status": "final",
+  "supplied_by": "owner",
+  "published_in": "https://github.com/cenetex/cosyworld/pull/3888",
+  "issue": "https://github.com/cenetex/cosyworld/issues/3883",
+  "source": {
+    "file": "fate-cards-sheet.webp",
+    "note": "Owner-supplied sheet of six fate cards side by side. Each card has its gold rule, emblem and name drawn in. The sheet itself isn't kept in the repo. Each face was cut from it at 208 by 952.",
+    "sha256": "d6af683f53422a71aa349f1dbe61f982c528f7e093afe092aef3582acde8082e",
+    "width": 1536,
+    "height": 1024
+  },
+  "cards": {
+    "blind": "Ash grey, closed eye",
+    "death": "Black, amphora",
+    "mute": "Indigo, red wax seal with lips",
+    "exile": "Ochre, oar",
+    "raving": "Violet, laurel branch with theatre masks. It is the card for the unbelieved fate, which the owner named Raving on 2026-12-05.",
+    "mad": "Crimson, gold spiral"
+  },
+  "runtime": {
+    "blind": "cedfe761a818de7996f1949fec909c12f549916160cfb674132f61d5e1bb35f9",
+    "death": "c45d19f69657c3183809e17275cda71166e66127c5874ad6dc6207961143a267",
+    "mute": "27a5f58150e3a377f235615a2c23d2ba3b93d1330d83bef665294758023f164b",
+    "exile": "f6c100ac7a3895dee5d1af51c14757c5ce4eb7312869e139ac9413b24a7e8d37",
+    "raving": "7d7925ecc2056cd8a01155067989b98655bebd2c44386e835c6377c3f936bee7",
+    "mad": "caed86f9a5db95012bb6bbc0bf49fa9be71077f7b51ebd92a19dfe97eb81a8a8"
+  },
+  "revisions": [
+    {
+      "date": "2026-12-05",
+      "request": "Move the six existing Curse titles from bottom to top.",
+      "generator": "OpenAI built-in image_gen.imagegen",
+      "model": "Not exposed by built-in tool",
+      "owner_original_runtime_sha256": {
+        "blind": "7cc87789629f68c527b16f6f99a658b0d3b61c509ae0d8921715c23863a10bc6",
+        "death": "93904927998d4b9ec237db885d7a464f2d7a62a7863cba32679611ef07c2f4b6",
+        "mute": "b8868f1911bd054ec7a0b22eafcb34863530c009bf96c5449a2cb153c4848336",
+        "exile": "ff5f4063e02c2a558d0654c1e63c64c98445759edb416f6159554a66b6734909",
+        "raving": "cd0502b8f407e448cb38744529abac3a728e53b2102472514bc3ad8b4016bdb8",
+        "mad": "c873715ad0437b1f130eb3ba6377398e0f57c7a53d4065272d004f2414317ebc"
+      },
+      "physical_face_ratio": [
+        208,
+        952
+      ],
+      "runtime_presentation": "The built-in tool returns a supported1:3 canvas. Its narrow card is centered horizontally with black external sidepadding; the full generated canvas is retained. CSS cover in the208:952 cardframe displays the painted face.",
+      "processing": "Full generated canvas preserved. Only aspect-preserving resize to952pxheight and WebP encoding. No raster cropping, compositing, or manual text drawing. Runtime208:952 frame uses CSS cover to hide external black sidepadding.",
+      "generation_records": [
+        {
+          "id": "blind",
+          "title": "Blind",
+          "status": "selected",
+          "source_generation_id": "exec-835487e7-648f-4242-8e11-a00736c5a4b9",
+          "prompt": "Use case: precise-object-edit.\nAsset type: Blind top-title card matching the accepted skinny card template.\nImage1 is the EDIT TARGET and exact geometry template: the accepted Raving card. Image2 is the Blind design reference.\nKeep Image1's entire725×2170canvas, plain black side margins, exact outer gold frame atx126through599, full top/bottom edges and skinny face208:952 ratio absolutely unchanged.\nChange ONLY the inside painting to the Blind design from Image2: muted smoky ash-grey/brown texture, one thin golden closed eyelid with downward lashes at the original Blind emblem's center/size. Replace Image1's top title \"Raving\" with exactly \"Blind\" in the same gold serif style and same upper10% placement. Remove ALL laurel leaves and masks from Raving. No other emblems. Below the central closed eye, keep only plain ash-grey texture to the bottom. There must be exactly one text word, \"Blind\", at the TOP, no bottom letters.\nSTRICTLY preserve Image1's card outline geometry and thickness and sidepadding rather than using Image2's wider output geometry. Only interior art and title changes. Complete gold rounded border, no outerframe, no cropping, no vertical padding, no watermark.",
+          "references": [
+            "raving-top-title-original.png",
+            "v2/card-game/assets/fates/blind.webp"
+          ],
+          "source_sha256": "8e74a6ddf1e1477bc4ce4bf2c1027db72037ac6b7f476ce74079db1704171e20",
+          "generated_dimensions": [
+            725,
+            2170
+          ],
+          "saved_original": "blind-top-title-original.png",
+          "edit_target_original_sha256": "7cc87789629f68c527b16f6f99a658b0d3b61c509ae0d8921715c23863a10bc6",
+          "runtime": "v2/card-game/assets/fates/blind.webp",
+          "runtime_sha256": "cedfe761a818de7996f1949fec909c12f549916160cfb674132f61d5e1bb35f9",
+          "runtime_bytes": 21252,
+          "runtime_dimensions": [
+            318,
+            952
+          ],
+          "review": {
+            "title_exactly_once": true,
+            "title_at_top": true,
+            "bottom_text_removed": true,
+            "original_emblem_family_retained": true,
+            "original_palette_retained": true,
+            "full_gold_rule_retained": true,
+            "visually_reviewed": true,
+            "approximate_face_bounds_native": [
+              124,
+              0,
+              600,
+              2170
+            ],
+            "processing": "Aspect-preserving resize and WebP encoding only; full generated canvas retained."
+          },
+          "source_generation_filename": "exec-835487e7-648f-4242-8e11-a00736c5a4b9.png"
+        },
+        {
+          "id": "death",
+          "title": "Death",
+          "status": "selected",
+          "source_generation_id": "exec-86a7d39c-df28-42e9-a778-bee855834fe0",
+          "prompt": "Use case: text-localization.\nAsset type: existing painted skinny Curse card for CosyWorld.\nInput image 1 is the exact EDIT TARGET, Death. Input image 2 is a TITLE-PLACEMENT reference only: accepted Raving card, with its title at the top. Do not copy Raving's emblem or purple colour.\nPrimary request: move the existing single gold serif title \"Death\" from the bottom to the TOP. Put \"Death\" horizontally centered in the upper 10% of the card, matching reference2's top title placement, elegant serif font, readable size and warm gold. Exact text once: \"Death\".\nRemove the original bottom title completely and restore only matching plain painted texture there. No bottom duplicate. No word \"Curse\".\nStrict invariants: retain the source's entire narrow 208:952 CARD FACE geometry, continuous thin gold rounded rule at all four edges, near-black subtly textured painted surface, exact warm ivory-gold two-handled ancient amphora with its bands of laurel leaves, exact original emblem size, position, tilt and detail. Change only the location of the title. Do not redesign or enlarge the emblem.\nCanvas/output: a supported 1:3 portrait canvas containing this very skinny 208:952 face exactly centered horizontally. The complete card's gold TOP and BOTTOM edge must touch the top/bottom of the output, with NO vertical padding. The face width must be 208/952 of full image height, identical to source. Only plain black external padding at the LEFT and RIGHT of that narrow complete face, like reference2. This is a flat full card face with one gold border, no mockup or extra frame. Keep full top-to-bottom card; no cropping. No other objects, extra text, watermark, or external shadows.",
+          "references": [
+            "v2/card-game/assets/fates/death.webp",
+            "raving-top-title-original.png"
+          ],
+          "source_sha256": "4221bd0ef5ab30a21dc4e0fd94d384b417efa59ed959721ba63a27b0428d5500",
+          "generated_dimensions": [
+            727,
+            2163
+          ],
+          "saved_original": "death-top-title-original.png",
+          "edit_target_original_sha256": "93904927998d4b9ec237db885d7a464f2d7a62a7863cba32679611ef07c2f4b6",
+          "runtime": "v2/card-game/assets/fates/death.webp",
+          "runtime_sha256": "c45d19f69657c3183809e17275cda71166e66127c5874ad6dc6207961143a267",
+          "runtime_bytes": 33728,
+          "runtime_dimensions": [
+            320,
+            952
+          ],
+          "review": {
+            "title_exactly_once": true,
+            "title_at_top": true,
+            "bottom_text_removed": true,
+            "original_emblem_family_retained": true,
+            "original_palette_retained": true,
+            "full_gold_rule_retained": true,
+            "visually_reviewed": true,
+            "approximate_face_bounds_native": [
+              125,
+              0,
+              601,
+              2163
+            ],
+            "processing": "Aspect-preserving resize and WebP encoding only; full generated canvas retained."
+          },
+          "source_generation_filename": "exec-86a7d39c-df28-42e9-a778-bee855834fe0.png"
+        },
+        {
+          "id": "mute",
+          "title": "Mute",
+          "status": "selected",
+          "source_generation_id": "exec-ee03d5bb-9b56-4da0-b59e-03fd751967a7",
+          "prompt": "Use case: text-localization.\nAsset type: existing painted skinny Curse card for CosyWorld.\nInput image 1 is the exact EDIT TARGET, Mute. Input image 2 is a TITLE-PLACEMENT reference only: accepted Raving card, with its title at the top. Do not copy Raving's emblem or purple colour.\nPrimary request: move the existing single gold serif title \"Mute\" from the bottom to the TOP. Put \"Mute\" horizontally centered in the upper 10% of the card, matching reference2's top title placement, elegant serif font, readable size and warm gold. Exact text once: \"Mute\".\nRemove the original bottom title completely and restore only matching plain painted texture there. No bottom duplicate. No word \"Curse\".\nStrict invariants: retain the source's entire narrow 208:952 CARD FACE geometry, continuous thin gold rounded rule at all four edges, deep dark indigo painted surface, exact centered red wax seal bearing closed red lips, exact original emblem size, position, tilt and detail. Change only the location of the title. Do not redesign or enlarge the emblem.\nCanvas/output: a supported 1:3 portrait canvas containing this very skinny 208:952 face exactly centered horizontally. The complete card's gold TOP and BOTTOM edge must touch the top/bottom of the output, with NO vertical padding. The face width must be 208/952 of full image height, identical to source. Only plain black external padding at the LEFT and RIGHT of that narrow complete face, like reference2. This is a flat full card face with one gold border, no mockup or extra frame. Keep full top-to-bottom card; no cropping. No other objects, extra text, watermark, or external shadows.",
+          "references": [
+            "v2/card-game/assets/fates/mute.webp",
+            "raving-top-title-original.png"
+          ],
+          "source_sha256": "78e9fc1f0880f4980ea83a71dfb1034131293022b3cc875354fe6467f4f60dc4",
+          "generated_dimensions": [
+            725,
+            2170
+          ],
+          "saved_original": "mute-top-title-original.png",
+          "edit_target_original_sha256": "b8868f1911bd054ec7a0b22eafcb34863530c009bf96c5449a2cb153c4848336",
+          "runtime": "v2/card-game/assets/fates/mute.webp",
+          "runtime_sha256": "27a5f58150e3a377f235615a2c23d2ba3b93d1330d83bef665294758023f164b",
+          "runtime_bytes": 22798,
+          "runtime_dimensions": [
+            318,
+            952
+          ],
+          "review": {
+            "title_exactly_once": true,
+            "title_at_top": true,
+            "bottom_text_removed": true,
+            "original_emblem_family_retained": true,
+            "original_palette_retained": true,
+            "full_gold_rule_retained": true,
+            "visually_reviewed": true,
+            "approximate_face_bounds_native": [
+              124,
+              0,
+              600,
+              2170
+            ],
+            "processing": "Aspect-preserving resize and WebP encoding only; full generated canvas retained."
+          },
+          "source_generation_filename": "exec-ee03d5bb-9b56-4da0-b59e-03fd751967a7.png"
+        },
+        {
+          "id": "exile",
+          "title": "Exile",
+          "status": "selected",
+          "source_generation_id": "exec-b3dce029-4fb7-4fd8-942b-cf7b5ff9a5ee",
+          "prompt": "Use case: text-localization.\nAsset type: existing painted skinny Curse card for CosyWorld.\nInput image 1 is the exact EDIT TARGET, Exile. Input image 2 is a TITLE-PLACEMENT reference only: accepted Raving card, with its title at the top. Do not copy Raving's emblem or purple colour.\nPrimary request: move the existing single gold serif title \"Exile\" from the bottom to the TOP. Put \"Exile\" horizontally centered in the upper 10% of the card, matching reference2's top title placement, elegant serif font, readable size and warm gold. Exact text once: \"Exile\".\nRemove the original bottom title completely and restore only matching plain painted texture there. No bottom duplicate. No word \"Curse\".\nStrict invariants: retain the source's entire narrow 208:952 CARD FACE geometry, continuous thin gold rounded rule at all four edges, warm ochre-brown painted surface, exact long diagonally slanting pale wooden oar, exact original emblem size, position, tilt and detail. Change only the location of the title. Do not redesign or enlarge the emblem.\nCanvas/output: a supported 1:3 portrait canvas containing this very skinny 208:952 face exactly centered horizontally. The complete card's gold TOP and BOTTOM edge must touch the top/bottom of the output, with NO vertical padding. The face width must be 208/952 of full image height, identical to source. Only plain black external padding at the LEFT and RIGHT of that narrow complete face, like reference2. This is a flat full card face with one gold border, no mockup or extra frame. Keep full top-to-bottom card; no cropping. No other objects, extra text, watermark, or external shadows.",
+          "references": [
+            "v2/card-game/assets/fates/exile.webp",
+            "raving-top-title-original.png"
+          ],
+          "source_sha256": "63f409bec56bb1ff7a5751232a7e0068c4a569d6aede6d344635a75b3ba1a80d",
+          "generated_dimensions": [
+            727,
+            2163
+          ],
+          "saved_original": "exile-top-title-original.png",
+          "edit_target_original_sha256": "ff5f4063e02c2a558d0654c1e63c64c98445759edb416f6159554a66b6734909",
+          "runtime": "v2/card-game/assets/fates/exile.webp",
+          "runtime_sha256": "f6c100ac7a3895dee5d1af51c14757c5ce4eb7312869e139ac9413b24a7e8d37",
+          "runtime_bytes": 26716,
+          "runtime_dimensions": [
+            320,
+            952
+          ],
+          "review": {
+            "title_exactly_once": true,
+            "title_at_top": true,
+            "bottom_text_removed": true,
+            "original_emblem_family_retained": true,
+            "original_palette_retained": true,
+            "full_gold_rule_retained": true,
+            "visually_reviewed": true,
+            "approximate_face_bounds_native": [
+              125,
+              0,
+              601,
+              2163
+            ],
+            "processing": "Aspect-preserving resize and WebP encoding only; full generated canvas retained."
+          },
+          "source_generation_filename": "exec-b3dce029-4fb7-4fd8-942b-cf7b5ff9a5ee.png"
+        },
+        {
+          "id": "raving",
+          "title": "Raving",
+          "status": "selected",
+          "source_generation_id": "exec-4d41a645-77a4-4944-b8ba-dcca20e74c12",
+          "prompt": "Use case: text-localization.\nAsset type: existing painted skinny Curse card for CosyWorld.\nInput image 1 is the exact EDIT TARGET: Raving, a very tall narrow 208 by 952 pixel card.\nPrimary request: move its existing single gold serif title \"Raving\" from the bottom to the TOP. Place the title horizontally centered with its baseline at about 10% of the image height, inside the existing upper gold rule. Keep the same elegant serif letters, capitalization and warm gold, with a clear dark-violet gap above and below the word.\nRemove the original bottom title completely and restore the matching plain violet painted texture in that former text area. There must be exactly ONE word on the entire card: \"Raving\".\nStrict invariants: preserve the same extremely narrow 208:952 canvas aspect ratio, complete gold rounded rule at all four edges, dark violet painted texture, exact laurel branch and its three small gold theatre masks, their arrangement, detail, size and position. Change only the location of the title. Preserve the full card from top to bottom with no cropping or added external padding. This image IS the complete card face; no extra surrounding background, no mockup, no second frame, no new emblem, no extra text, no watermark. Match the original aspect ratio exactly.",
+          "references": [
+            "v2/card-game/assets/fates/raving.webp"
+          ],
+          "source_sha256": "6d8a6ba57ffb8e6b6dafdc6ca148b9c8ddf6e884f84494f8227a38f9e65b7f63",
+          "generated_dimensions": [
+            725,
+            2170
+          ],
+          "saved_original": "raving-top-title-original.png",
+          "edit_target_original_sha256": "cd0502b8f407e448cb38744529abac3a728e53b2102472514bc3ad8b4016bdb8",
+          "runtime": "v2/card-game/assets/fates/raving.webp",
+          "runtime_sha256": "7d7925ecc2056cd8a01155067989b98655bebd2c44386e835c6377c3f936bee7",
+          "runtime_bytes": 34880,
+          "runtime_dimensions": [
+            318,
+            952
+          ],
+          "review": {
+            "title_exactly_once": true,
+            "title_at_top": true,
+            "bottom_text_removed": true,
+            "original_emblem_family_retained": true,
+            "original_palette_retained": true,
+            "full_gold_rule_retained": true,
+            "visually_reviewed": true,
+            "approximate_face_bounds_native": [
+              124,
+              0,
+              600,
+              2170
+            ],
+            "processing": "Aspect-preserving resize and WebP encoding only; full generated canvas retained."
+          },
+          "source_generation_filename": "exec-4d41a645-77a4-4944-b8ba-dcca20e74c12.png"
+        },
+        {
+          "id": "mad",
+          "title": "Mad",
+          "status": "selected",
+          "source_generation_id": "exec-a4070b2d-1909-4d71-8b41-89c1f9ffbe22",
+          "prompt": "Use case: text-localization.\nAsset type: existing painted skinny Curse card for CosyWorld.\nInput image 1 is the exact EDIT TARGET, Mad. Input image 2 is a TITLE-PLACEMENT reference only: accepted Raving card, with its title at the top. Do not copy Raving's emblem or purple colour.\nPrimary request: move the existing single gold serif title \"Mad\" from the bottom to the TOP. Put \"Mad\" horizontally centered in the upper 10% of the card, matching reference2's top title placement, elegant serif font, readable size and warm gold. Exact text once: \"Mad\".\nRemove the original bottom title completely and restore only matching plain painted texture there. No bottom duplicate. No word \"Curse\".\nStrict invariants: retain the source's entire narrow 208:952 CARD FACE geometry, continuous thin gold rounded rule at all four edges, dark crimson-red painted surface, exact single centered uneven golden spiral, exact original emblem size, position, tilt and detail. Change only the location of the title. Do not redesign or enlarge the emblem.\nCanvas/output: a supported 1:3 portrait canvas containing this very skinny 208:952 face exactly centered horizontally. The complete card's gold TOP and BOTTOM edge must touch the top/bottom of the output, with NO vertical padding. The face width must be 208/952 of full image height, identical to source. Only plain black external padding at the LEFT and RIGHT of that narrow complete face, like reference2. This is a flat full card face with one gold border, no mockup or extra frame. Keep full top-to-bottom card; no cropping. No other objects, extra text, watermark, or external shadows.",
+          "references": [
+            "v2/card-game/assets/fates/mad.webp",
+            "raving-top-title-original.png"
+          ],
+          "source_sha256": "963c4a566c6ae6442d91bd1c0c2067592cb0f3bd11bee2aad9e7be97d4742e8c",
+          "generated_dimensions": [
+            725,
+            2170
+          ],
+          "saved_original": "mad-top-title-original.png",
+          "edit_target_original_sha256": "c873715ad0437b1f130eb3ba6377398e0f57c7a53d4065272d004f2414317ebc",
+          "runtime": "v2/card-game/assets/fates/mad.webp",
+          "runtime_sha256": "caed86f9a5db95012bb6bbc0bf49fa9be71077f7b51ebd92a19dfe97eb81a8a8",
+          "runtime_bytes": 25038,
+          "runtime_dimensions": [
+            318,
+            952
+          ],
+          "review": {
+            "title_exactly_once": true,
+            "title_at_top": true,
+            "bottom_text_removed": true,
+            "original_emblem_family_retained": true,
+            "original_palette_retained": true,
+            "full_gold_rule_retained": true,
+            "visually_reviewed": true,
+            "approximate_face_bounds_native": [
+              124,
+              0,
+              600,
+              2170
+            ],
+            "processing": "Aspect-preserving resize and WebP encoding only; full generated canvas retained."
+          },
+          "source_generation_filename": "exec-a4070b2d-1909-4d71-8b41-89c1f9ffbe22.png"
+        },
+        {
+          "id": "blind",
+          "status": "discarded",
+          "reason": "Card face about3.6% wider than208:952 runtimewindow.",
+          "source_generation_id": "exec-9fcb6f1b-e6ad-4cd6-8a54-f83352a3b260",
+          "prompt": "Use case: text-localization.\nAsset type: existing painted skinny Curse card for CosyWorld.\nInput image 1 is the exact EDIT TARGET, Blind. Input image 2 is a TITLE-PLACEMENT reference only: accepted Raving card, with its title at the top. Do not copy Raving's emblem or purple colour.\nPrimary request: move the existing single gold serif title \"Blind\" from the bottom to the TOP. Put \"Blind\" horizontally centered in the upper 10% of the card, matching reference2's top title placement, elegant serif font, readable size and warm gold. Exact text once: \"Blind\".\nRemove the original bottom title completely and restore only matching plain painted texture there. No bottom duplicate. No word \"Curse\".\nStrict invariants: retain the source's entire narrow 208:952 CARD FACE geometry, continuous thin gold rounded rule at all four edges, ash-grey smoky painted surface, single centered golden CLOSED eye with downward lashes, exact original emblem size, position, tilt and detail. Change only the location of the title. Do not redesign or enlarge the emblem.\nCanvas/output: a supported 1:3 portrait canvas containing this very skinny 208:952 face exactly centered horizontally. The complete card's gold TOP and BOTTOM edge must touch the top/bottom of the output, with NO vertical padding. The face width must be 208/952 of full image height, identical to source. Only plain black external padding at the LEFT and RIGHT of that narrow complete face, like reference2. This is a flat full card face with one gold border, no mockup or extra frame. Keep full top-to-bottom card; no cropping. No other objects, extra text, watermark, or external shadows.",
+          "references": [
+            "v2/card-game/assets/fates/blind.webp",
+            "raving-top-title-original.png"
+          ],
+          "source_sha256": "d4db12a5ff7dc2b48c5fc1d006b8ae717a7d31ba1dd8850ceb1464e5163fa8f8",
+          "generated_dimensions": [
+            725,
+            2169
+          ],
+          "saved_original": "blind-exec-9fcb6f1b-e6ad-4cd6-8a54-f83352a3b260-discarded.png",
+          "edit_target_original_sha256": "7cc87789629f68c527b16f6f99a658b0d3b61c509ae0d8921715c23863a10bc6",
+          "source_generation_filename": "exec-9fcb6f1b-e6ad-4cd6-8a54-f83352a3b260.png"
+        },
+        {
+          "id": "blind",
+          "status": "discarded",
+          "reason": "Targeted geometry correction retained wider face; superseded by exact Raving outline template.",
+          "source_generation_id": "exec-8c979d1b-775e-4ad9-a9b8-d851918d79a7",
+          "prompt": "Use case: precise-object-edit.\nAsset type: final Blind skinny card geometry correction.\nImage1 is the EDIT TARGET: the accepted Blind top-title painting. Image2 is the accepted Raving card used ONLY as an exact card-outline geometry reference.\nMake just ONE geometric correction to Image1: its gold outer face is slightly too wide. Narrow the COMPLETE Blind card face horizontally by about 3.6%, centering it, so the outer gold left and right edges exactly match Image2. Keep the entire output canvas at Image1's supported 1:3 aspect ratio, black side padding outside the face. For a725×2170 output, card left edge must bex126 and right edge x599, full height y0through2169. Thus card face width473px, matching208:952 physical face ratio; NOT491px. Full gold top/bottom remain at the output's top/bottom. No vertical padding.\nPreserve Blind's existing top \"Blind\" title exactly, its gold serif font and upper10% position, exact ash-grey smoky surface, single closed gold eye and downwards lashes, eye centre, proportions, and all details. Keep the title at TOP, no bottom text. Keep the same complete thin gold rounded border. No additional words or emblems, no purple or masks. Do not redraw or change the design. Exact geometry correction only.",
+          "references": [
+            "exec-9fcb6f1b-e6ad-4cd6-8a54-f83352a3b260.png",
+            "raving-top-title-original.png"
+          ],
+          "source_sha256": "0cf91a675e1e46426cdc732f460c875f9c6cddf59ca947767a2ad7fbcad53d86",
+          "generated_dimensions": [
+            725,
+            2170
+          ],
+          "saved_original": "blind-exec-8c979d1b-775e-4ad9-a9b8-d851918d79a7-discarded.png",
+          "edit_target_original_sha256": "7cc87789629f68c527b16f6f99a658b0d3b61c509ae0d8921715c23863a10bc6",
+          "source_generation_filename": "exec-8c979d1b-775e-4ad9-a9b8-d851918d79a7.png"
+        }
+      ]
+    }
+  ]
+}

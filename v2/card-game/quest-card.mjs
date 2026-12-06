@@ -164,6 +164,16 @@ export function spreadLocks(world, actor = currentActor(world)) {
 export const questCard = (world, actor = currentActor(world)) =>
   questCards(world, actor)[0] ?? null;
 
+// The exposed roots tell the traveller what kind of tool to look for.
+// Learning the item names it on the same quest, wherever it is carried.
+function bankRopeClue(want, known) {
+  if (want.target !== "willows-bank" || want.step?.verb !== "lay" ||
+      want.step.items.length !== 1 || want.step.items[0] !== "willows-rope") return null;
+  const item = known("willows-rope") ? inSentence("willows-rope") : "a rope";
+  const where = known(want.target) ? `at ${theName(want.target)}` : UNKNOWN.place;
+  return `lay ${item} ${where}`;
+}
+
 // A quest in words: the one wording of a want (world/want-words.mjs), with
 // the first letter raised. A card the traveler has not discovered is worded
 // as unknown; `covered` marks the target as one even when `known` is not given.
@@ -193,7 +203,7 @@ export function questCaption(
       ? (conditionWords(quest.conditions, known, { home: quest.home, cards: SPOKEN }) ?? "…")
       : want.step?.verb === "call"
         ? `Hold ${shown("cloth") ? inSentence("cloth") : "something"} at ${shown(want.target) ? inSentence(want.target) : "an unknown place"}; keep ${shown("lamp") ? theName("lamp") : "a light"} burning on the ground`
-        : wantWords(want, shown, {
+        : bankRopeClue(want, shown) ?? wantWords(want, shown, {
           cards: SPOKEN,
           // The accessible goal names the same verb as the place card, including
           // places whose name is known but which this avatar has not visited yet.
@@ -223,23 +233,17 @@ export const questDistance = (world, actor, to) =>
   movesTo(world, actor, to);
 
 // The place a quest card's screen shows behind its figures, or null: a
-// step's own place (`at`) once it is known, or else where the player stands
-// when the target is there too. A step bound to a place the player has not
-// found shows no place at all: never the one the player stands in, which
-// would say the step happens here (questBox shows the carved box instead).
-// A give step shows a place only when the want binds the gift to one; the
-// rules draw none today, so a Give shows the player, the thing and the
-// recipient on the card's dark ground.
+// step's own place (`at`) once it is known, or else, for a held thing,
+// where the player stands when the thing is there too. A step bound to a
+// place the player has not found shows no place (questBox shows the carved
+// box instead). A Give, and a person quest with no place in it, show their
+// figures on the card's dark ground.
 export function questGround(world, quest, covered, known = () => true) {
   const { step, target } = quest;
   if (step?.at) return known(step.at) ? step.at : null;
-  if (step?.verb === "give" || covered || !target) return null;
-  const here = world.actors[quest.actor]?.place,
-    at =
-      quest.kind === "item"
-        ? itemPlace(world, target)
-        : world.actors[target]?.place;
-  return at === here ? here : null;
+  if (step?.verb === "give" || quest.kind !== "item" || covered || !target) return null;
+  const here = world.actors[quest.actor]?.place;
+  return itemPlace(world, target) === here ? here : null;
 }
 
 // Whether the card shows the carved box for a step's place: one rule for

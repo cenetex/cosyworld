@@ -58,7 +58,7 @@ describe("player fate artwork", () => {
     world.controlledActors = world.presentActors = ["vale", "mara"];
     world.playerActorId = "mara";
     world.actors.mara.place = home;
-    for (const id of ["greek-oil-flask", "cloth", "greek-shovel"])
+    for (const id of ["greek-oil-flask", "greek-shelter-blanket", "greek-shovel"])
       world.items[id].holder = home;
     const day = { ...world, turn: DAY };
     const cast = ["vale", "mara"];

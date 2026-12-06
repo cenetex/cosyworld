@@ -77,8 +77,8 @@ import {
   closeRepaired,
   validMotives,
 } from "./motives.mjs";
-import { newMemories, rememberEvent, validMemories } from "./memory.mjs";
-import { changeWatchHolder, finishWatchDefeat, localWatchExchanges, settleWatchWants, validWatchItem, walkingWatch, watchExchange } from "./world/watch.mjs";
+import { newMemories, rememberEvent, storeDream, validMemories } from "./memory.mjs";
+import { changeWatchHolder, keptByOffice, localWatchExchanges, settleWatchWants, validWatchItem, walkingWatch, watchDrink, watchExchange } from "./world/watch.mjs";
 import { activeWeapon, applyHeldChoice, chooseHeldItem, handSnapshot, settleHeldItems, validHeldItems } from "./held-item.mjs";
 import {
   installKnowledge,
@@ -122,6 +122,7 @@ import {
   DREAM_FROM,
   newWant,
   setWant,
+  settleCrowns,
 } from "./want.mjs";
 import { pruneTalkQuests, questFor, talkQuest } from "./talk-quest.mjs";
 import {
@@ -171,6 +172,7 @@ import { authoredWant, stagedWants } from "./want-talk.mjs";
 import { dailyRumours, dayOf, noteRumours, talkRumours } from "./world/rumours.mjs";
 import {
   newCrossingState,
+  canGuideCrossing,
   newPackRecord,
   newTemperament,
   crossingBetween,
@@ -230,7 +232,7 @@ import {
   wanders,
   inRange,
   rangeTest,
-  walksHome, onDuty,
+  walksHome, onDuty, scheduledVisit,
   keepsHome,
   lifeDataProblems,
   validHome,
@@ -263,7 +265,7 @@ const startDwell = (s, id) => dwellRule.on && startDwellNow(s, id);
 import {
   guardPost,
   guardOf,
-  wayLifted,
+  wayLifted, arriveAt,
   settleGuards,
   validGuard,
   staysByRole,
@@ -315,7 +317,7 @@ export function knownActors(world, place) {
   if (!reads) return readKnownActors(world);
   return (reads.knownActors ??= readKnownActors(world)).slice();
 }
-
+import { settleFateCards, validFateCards } from "./world/fate-cards.mjs";
 import { createWorld, seedRun } from "./world/create.mjs";
 import { settleAcademy, validAcademy } from "./world/academy.mjs";
 import { hostile } from "./world/factions.mjs";
@@ -384,7 +386,7 @@ export function installPacks(s) {
         crossed: 0,
         lastTalk: -9,
         trust: startingTrust(id, actorIds),
-        ...newTemperament(id),
+        ...newTemperament(id), ...(a.exile && { exile: null }),
       };
       addTrustLinks(s.actors, id);
       s.peaceUntil[id] = 0;
@@ -454,7 +456,7 @@ import {
 } from "./world/arcana.mjs";
 import { homeOf, restsAt } from "./world/home.mjs";
 import {
-  offer, boxOffer,
+  offer, boxOffer, boxAccepts, acceptCurse,
   placeOffer,
   lockedOffer,
   questOffers,
@@ -466,7 +468,8 @@ import { lapseOffer } from "./offer-chance.mjs";
 import { settlePlaceCards, validPlaceCard } from "./quest-deck.mjs";
 import { canSacrifice, giveUpForGood, goneSince } from "./world/for-good.mjs";
 import { shadeOnly } from "./world/prophecy.mjs";
-import { buryOffers, buryShade } from "./world/burial.mjs";
+import { buryOffers, buryShade, burialWithheld } from "./world/burial.mjs";
+import { guestHarmed, officesFall } from "./world/office.mjs";
 import { settleStops, unmetAt } from "./world/stops.mjs";
 const keepsForGood = (id) => forest.people[id]?.keepsForGood === true;
 export { boxOffer, lockedOffer, placeOffer, questOffers, residentOffer, residentOffers };
@@ -765,190 +768,21 @@ export function holdChoice(s, actor, choice) {
   );
   settleGuards(s);
   settleStationExits(s);
+  settleFateCards(s, before);
   validateWorld(s);
 }
-// A battle holds its whole room. Its combatants are the keys of `resolve`,
-// in the order they joined; rules 84 keeps no sides.
-export const fightersOf = (c) => Object.keys(c.resolve);
-export function standoffFor(s, actor) {
-  return s.standoffs.find((c) => Object.hasOwn(c.resolve, actor));
-}
-export function opponentOf(c, actor) {
-  return c.challenger === actor ? c.defender : c.challenger;
-}
-// Strength in a contest goes by level tier: avatars in one tier are equal.
-const tierOf = (s, id) => levelTier(levelOf(s, id)).rank;
-export const outranks = (s, actor, other) =>
-  tierOf(s, actor) > tierOf(s, other);
-export function strikePower(s, actor, target) {
-  return 2 + Math.sign(tierOf(s, actor) - tierOf(s, target));
-}
-// A strike lands a seeded 1 to strikePower, rolled from the run seed and the
-// play, so every table and every replay agrees on it.
-export function strikeDamage(s, actor, target) {
-  const roll = runHash(s, `strike:${s.revision}:${actor}:${target}`);
-  return 1 + (roll % strikePower(s, actor, target));
-}
-function closeStandoff(s, c) {
-  s.standoffs = s.standoffs.filter((entry) => entry !== c);
-  for (const id of fightersOf(c)) s.peaceUntil[id] = s.turn + 3;
-}
-// Everyone present joins, except humans in shared play (#1511) and avatars
-// whose pack keeps them out of fights. Each joins with four resolve and must
-// play before a round without a Strike can complete.
-function joinBattle(s, c, id) {
-  c.resolve[id] = 4;
-  for (const field of ["guarding", "struck", "steppedBack"])
-    c[field][id] = false;
-  s.peaceUntil[id] = Math.min(s.peaceUntil[id], s.turn);
-}
-function leaveBattle(s, c, id) {
-  for (const field of ["resolve", "guarding", "struck", "steppedBack"])
-    delete c[field][id];
-  for (const map of [c.covering, c.hitBy])
-    for (const [key, value] of Object.entries(map || {}))
-      if (key === id || value === id) delete map[key];
-  s.peaceUntil[id] = s.turn + 3;
-}
-const fightsHere = (s, c, id) =>
-  [c.challenger, c.defender].includes(id) ||
-  (!avoidsStandoffs(id) && !safeAtHome(s, id));
-// Consecutive defeats per avatar. A win or a rest at a sanctuary clears it;
-// the third defeat sends the loser home with empty hands.
-export const DEFEATS_TO_SEND_HOME = 3;
-// A loss at zero resolve. The first two drop the disputed item and fall back
-// along an open path. The third drops everything the loser carries where they
-// fell and puts them at home. Being sent home is not a crossing.
-function defeatInStandoff(s, c, winner, loser, here) {
-  const defeats = (s.defeats ??= {});
-  delete defeats[winner];
-  s.actors[loser].beatenAt = s.turn;
-  const lossCount = (defeats[loser] || 0) + 1;
-  const watchItem = packPeople[loser]?.watchItem;
-  finishWatchDefeat(s, loser);
-  const home = homeOf(loser, s);
-  // A guard beaten at its post is knocked through the way it guards, even
-  // a third time: its home is the post (rules 100).
-  const post = guardPost(loser, s);
-  const knocked =
-    post?.from === here &&
-    !wayLifted(s, post.from, post.to) &&
-    entityActive(s, post.to);
-  const sentHome =
-    !knocked &&
-    lossCount >= DEFEATS_TO_SEND_HOME &&
-    Boolean(home) &&
-    entityActive(s, home) &&
-    (humanHeld(s, loser) || Boolean(routeBetween(s, here, home, loser)));
-  const dropped = sentHome
-    ? ids.filter((id) => s.items[id].holder === loser)
-    : [
-        c.item && rootHolder(s, c.item) === loser
-          ? c.item
-          : ids.find(
-              (id) => s.items[id].holder === loser && needed(s, winner, id),
-            ),
-      ].filter(Boolean);
-  if (watchItem && s.items[watchItem]?.holder === loser && !dropped.includes(watchItem)) dropped.push(watchItem);
-  let text = "";
-  for (const id of dropped)
-    transfer(s, id, here, `${nameOf(loser)} yields ${theName(id)}.`, true);
-  if (dropped.length)
-    text += ` ${nameOf(loser)} drops ${dropped.map(theName).join(", ")}.`;
-  if (lossCount >= DEFEATS_TO_SEND_HOME) delete defeats[loser];
-  else defeats[loser] = lossCount;
-  const outcome = sentHome ? "sent-home" : "yield";
-  const to = knocked
-    ? post.to
-    : sentHome
-      ? home
-      : exits(s, here, loser).find((next) => !isCourse(s, here, next, loser));
-  // The loser leaves the battle; it ends with one combatant left or the
-  // disputed item let go.
-  leaveBattle(s, c, loser);
-  const over = fightersOf(c).length < 2 || dropped.includes(c.item);
-  if (over) closeStandoff(s, c);
-  const ends = over ? " The battle ends." : "";
-  if (!to || to === here) {
-    text += sentHome
-      ? ` ${nameOf(loser)} is already home.${ends}`
-      : ` ${nameOf(loser)} yields here.${ends}`;
-    return { text, outcome, lossCount, droppedItemIds: dropped, to: null };
-  }
-  // A retreat walks an open path; being sent home crosses nothing.
-  if (!sentHome) markCrossed(s, here, to);
-  s.actors[loser].place = to;
-  moveTransport(s, here, to);
-  // A resident pushed from home walks back to it (rules 100).
-  if (
-    !humanHeld(s, loser) &&
-    rangeOf(s, loser) !== null &&
-    to !== homeOf(loser, s)
-  )
-    s.actors[loser].homeward = true;
-  for (const id of carried(s, loser))
-    remember(s, id, `${nameOf(loser)} retreated to ${nameOf(to)} with it.`);
-  text += sentHome
-    ? ` ${nameOf(loser)} is beaten a third time and sent home to ${nameOf(to)}.${ends}`
-    : knocked
-      ? ` ${nameOf(loser)} is knocked through to ${nameOf(to)}.${ends}`
-      : ` ${nameOf(loser)} retreats to ${nameOf(to)}.${ends}`;
-  return {
-    text,
-    outcome,
-    lossCount,
-    droppedItemIds: dropped,
-    to,
-    arrivalText: sentHome
-      ? `${nameOf(loser)} arrives home at ${nameOf(to)} with empty hands after a third defeat by ${nameOf(winner)}.`
-      : `${nameOf(loser)} arrives at ${nameOf(to)} after yielding to ${nameOf(winner)}.`,
-  };
-}
-function settleStandoffs(s) {
-  for (const c of [...s.standoffs]) {
-    for (const id of fightersOf(c))
-      if (s.actors[id].place !== c.location) leaveBattle(s, c, id);
-    // Arrivals join the battle: there are no bystanders.
-    for (const id of actorIds)
-      if (
-        entityActive(s, id) &&
-        !Object.hasOwn(c.resolve, id) &&
-        s.actors[id].place === c.location &&
-        !standoffFor(s, id) &&
-        fightsHere(s, c, id) &&
-        (!controlledByHuman(s, id) || humanPresent(s, id))
-      )
-        joinBattle(s, c, id);
-    const separated = fightersOf(c).length < 2;
-    const released = c.item && rootHolder(s, c.item) !== c.defender;
-    // A resident challenger that has set the disputed item aside before
-    // any blow would only stand there; it lets the item go.
-    const forgone =
-      c.item &&
-      !controlledByHuman(s, c.challenger) &&
-      !Object.values(c.struck).some(Boolean) &&
-      !needed(s, c.challenger, c.item);
-    if (separated || released || forgone) {
-      closeStandoff(s, c);
-      addLog(
-        s,
-        "World",
-        separated
-          ? `The fighters part. The battle ends.`
-          : released
-            ? `The ${nameOf(c.item)} changes hands. The battle ends.`
-            : `${nameOf(c.challenger)} lets ${theName(c.item)} go. The battle ends.`,
-        {
-          kind: "narration",
-          actorId: c.challenger,
-          targetId: c.defender,
-          itemId: c.item,
-          locationId: c.location,
-        },
-      );
-    }
-  }
-}
+import {
+  DEFEATS_TO_SEND_HOME, closeStandoff, defeatInStandoff as defeatInStandoffIn,
+  fightersOf, opponentOf, outranks, settleStandoffs as settleStandoffsIn,
+  standoffFor, strikeDamage, strikePower,
+} from "./world/standoffs.mjs";
+export {
+  DEFEATS_TO_SEND_HOME, fightersOf, opponentOf, outranks,
+  standoffFor, strikeDamage, strikePower,
+};
+const defeatInStandoff = (s, c, winner, loser, here) =>
+  defeatInStandoffIn(s, c, winner, loser, here, { transfer, remember, routeBetween });
+const settleStandoffs = (s) => settleStandoffsIn(s, addLog);
 export function legalActions(s, actor = currentActor(s)) {
   if (
     !s.actors[actor] ||
@@ -987,7 +821,7 @@ export function legalActions(s, actor = currentActor(s)) {
     )?.verb === "wait"
   )
     out.push(sleep);
-  for (const to of exits(s, here, actor)) {
+  for (const to of exits(s, here, actor, null, true)) {
     if (departureWaits(s, actor, to)) continue;
     // A course card aboard a docked ship sets the voyage for everyone aboard.
     if (isCourse(s, here, to, actor)) {
@@ -1016,6 +850,7 @@ export function legalActions(s, actor = currentActor(s)) {
     for (const other of company.filter(
       (id) =>
         !wayfinderPassage(here, to) &&
+        (!crossing?.guides || canGuideCrossing(s, crossing, actor, id)) &&
         (crossing?.travelers !== "player" || human) &&
         (!transportPlace(here) ||
           !crossing?.transport ||
@@ -1036,6 +871,7 @@ export function legalActions(s, actor = currentActor(s)) {
       request.key += `:${to}`;
       out.push(request);
     }
+    if (crossing?.guides && !crossing.guides.includes(actor)) continue;
     out.push(
       offer(
         "move",
@@ -1216,6 +1052,7 @@ export function legalActions(s, actor = currentActor(s)) {
       actorIds.includes(item.holder) &&
       item.holder !== actor &&
       !keepsElysiumToken(item.holder, id) &&
+      !keptByOffice(s, item.holder, id) &&
       hasSpace(s, actor, id)
     ) {
       const owner = item.holder;
@@ -1240,7 +1077,7 @@ export function legalActions(s, actor = currentActor(s)) {
   const tradePartners = new Set(
     payments.length ? company.filter((other) => !humanHeld(s, other)) : [],
   );
-  const tradeGoods = ids.filter((id) => tradePartners.has(s.items[id].holder));
+  const tradeGoods = ids.filter((id) => tradePartners.has(s.items[id].holder) && entityActive(s, id));
   for (const give of payments)
     for (const receive of tradeGoods) {
       if (!tradePossible(s, actor, give, receive)) continue;
@@ -1270,11 +1107,7 @@ export function legalActions(s, actor = currentActor(s)) {
           [],
         ),
       );
-  for (const shut of questOffers(s, actor)) {
-    if (shut.kind !== "box") continue;
-    const take = offer("accept", actor, null, null, `${nameOf(actor)} accepts the closed box's quest.`, []);
-    out.push({ ...take, box: shut.source, key: `${take.key}box:${shut.source}` });
-  }
+  out.push(...boxAccepts(s, actor, offer));
   const called = placeOffer(s, actor);
   if (called && !called.full) {
     const take = offer("accept", actor, null, null, `${nameOf(actor)} accepts ${nameOf(called.source)}'s quest.`, []);
@@ -1366,7 +1199,7 @@ function travelParty(s, actors, destination) {
     if (own && own.home.id === from && s.items[own.item.id]?.holder === actor)
       s.items[own.item.id].holder = from;
     if (through) s.actors[actor].crossed += 1;
-    s.actors[actor].place = destination;
+    arriveAt(s.actors[actor], from, destination);
     // A resident that arrives stays a while (rules 133).
     if (!controlledByHuman(s, actor) && !transportPlace(destination) &&
       (joined || [wantPlace(s, actor) ?? destination, homeOf(actor, s)].includes(destination)))
@@ -1479,14 +1312,14 @@ export const LONG_SLEEP_TURNS = DAYLIGHT_TURNS / 2;
 // more in the sanctuary where it fell asleep is a long rest; a shorter one
 // there is a short rest that only clears losses.
 function wakeUp(s, id, woke, text) {
-  const z = s.actors[id].sleeping,
-    here = s.actors[id].place;
-  delete s.actors[id].sleeping;
+  const actor = s.actors[id], z = actor.sleeping, here = actor.place;
+  delete actor.sleeping;
   const sanctuary = here === z.place && restsAt(id, here),
     long = sanctuary && s.turn - z.since >= LONG_SLEEP_TURNS;
   if (sanctuary && s.defeats?.[id]) delete s.defeats[id];
   renewWant(s, id, wantAPI(s));
   const dream = long ? wake(s, id, wantAPI(s)) : null;
+  if (dream === "glimpse") storeDream(s, id, s.turn, { card: actor.glimpse.id, text: null });
   addLog(s, "World", text, {
     kind: "action",
     actorId: id,
@@ -1703,13 +1536,14 @@ function residentRound(s, acted) {
     if (!open) delete a.homeward;
     const goal = wantPlace(s, id), settled = dwelling(s, id), roams = wanders(s, id);
     if (roams && open) settleStay(s, id, home, goal);
-    const target = ashore ||
-      (open && (!settled || bedtime(s, id)) && here !== home && walksHome(s, id)
-        ? home
-        : !settled && !held(s, id) && daytime && seeks(s, id) && goal !== here
-          ? goal
-          : null);
-    if (!target) continue;
+    const visit = !a.homeward && scheduledVisit(s, id);
+    const stop = visit && (levelReturnHome(s, id) || visit);
+    let target = ashore || stop;
+    if (!target && open && (!settled || bedtime(s, id)) && here !== home && walksHome(s, id))
+      target = home;
+    if (!target && !settled && !held(s, id) && daytime && seeks(s, id))
+      target = goal;
+    if (!target || target === here) continue;
     steps += 1;
     prepareResidentLamp(s, id, target);
     const step = (target === home ? sailingHome(() => stepToward(s, id, target, null)) : stepToward(s, id, target)).action;
@@ -1894,6 +1728,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       break;
     }
     case "threaten":
+      guestHarmed(s, a.actor, a.target, here);
       if (wakeResident(s, a.target)) text += ` ${nameOf(a.target)} wakes.`;
       if (here === "pond") s.locations.pond.answer = null;
       s.standoffs.push({
@@ -1923,6 +1758,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
         (id) => id !== a.actor && conflict.covering?.[id] === a.target,
       );
       const hit = guard || a.target;
+      guestHarmed(s, a.actor, hit, here);
       const pierce = activeWeapon(s, a.actor) === "spear";
       const guarded = conflict.guarding[hit] && !pierce;
       const damage = Math.max(
@@ -2338,7 +2174,7 @@ function awayPlan(s, actor) {
   };
   const step = (w) => {
     const { verb, to, at, finish } = w.step || {};
-    if (!verb || verb === "eat") return as(w);
+    if (!verb || verb === "eat" || verb === "talk") return as(w);
     const stock = w.kind === "item" ? nearbyWantedItem(s, actor, w) : null;
     if (verb === "give")
       return holding(stock, () =>
@@ -2450,10 +2286,11 @@ function wantPlan(s, actor) {
     );
     return answer(friend && find("intercept", (a) => a.target === friend));
   }
+  const visit = scheduledVisit(s, actor);
   const levelHome = levelReturnHome(s, actor);
   if (levelHome) {
     const step =
-      here === levelHome || dwelling(s, actor)
+      here === levelHome || (dwelling(s, actor) && (!visit || attending(s, actor)))
         ? {}
         : stepToward(s, actor, levelHome);
     return { ...step, action: step.action || idle().action };
@@ -2478,20 +2315,20 @@ function wantPlan(s, actor) {
   const exchange = watchExchange(s, actor, acts, expects, standoffFor);
   if (exchange) return { action: exchange };
   if (!met && walksHome(s, actor)) return settled ? idle() : homeStep();
-  const meal = acts.find(
-    (a) =>
-      a.kind === "eat" &&
-      (() => {
-        const w = wantOf(s, actor);
-        return Boolean(
-          w?.step?.verb === "eat" &&
-            matchesWantedItem(w, a.item) &&
-            (w.step.with ?? null) === (a.target ?? null) &&
-            (!w.step.at || w.step.at === here),
-        );
-      })(),
+  const mealWant = watchDrink(s, actor) || want;
+  const meal = acts.find((a) =>
+    a.kind === "eat" &&
+    mealWant?.step?.verb === "eat" &&
+    matchesWantedItem(mealWant, a.item) &&
+    (mealWant.step.with ?? null) === (a.target ?? null) &&
+    (!mealWant.step.at || mealWant.step.at === here),
   );
   if (meal) return { action: meal };
+  if (visit && !met) {
+    if (here === visit || attending(s, actor)) return idle();
+    const step = stepToward(s, actor, visit);
+    if (step.action?.kind === "move" && !transportPlace(step.action.target)) return step;
+  }
   if (!want) return drift();
   if (want.step?.verb === "call") return homeStep();
   // A meal it can only have somewhere it cannot go is left where it lies.
@@ -2510,7 +2347,7 @@ function wantPlan(s, actor) {
     if ((!travels(actor, s) && !wanders(s, actor)) || keepsHome(s, actor))
       return drift();
     const step = stepToward(s, actor, place);
-    if (wanders(s, actor) && step.action?.kind === "move" && transportPlace(step.action.target))
+    if (wanders(s, actor) && s.actors[actor].exile !== null && step.action?.kind === "move" && transportPlace(step.action.target))
       return drift();
     const open = exits(s, here, actor).length;
     const key =
@@ -2578,6 +2415,7 @@ function wantPlan(s, actor) {
           x.item.localeCompare(y.item),
       );
   if (!actorIds.includes(owner)) {
+    if (s.items[top].yieldedBy === actor) return idle();
     if (stagedWants(s, actor).some((entry) => entry.want.minTrust)) return idle();
     const take =
       find("take", (a) => a.item === top) ||
@@ -2658,6 +2496,7 @@ export function play(
     settleStationExits(next);
     settleAcademy(s, next);
     settleQuests(next);
+    settleFateCards(next, s);
     validateWorld(next);
     return { ok: true, state: next };
   }
@@ -2672,6 +2511,7 @@ export function play(
   if (exact.kind === "accept") {
     if (exact.tarot !== undefined)
       acceptTarot(next, actor, exact.tarot, (text, detail) => addLog(next, "World", text, detail));
+    else if (exact.curse) acceptCurse(s, next, actor, exact.box, transfer, (text, detail) => addLog(next, "World", text, detail));
     else {
       const asked = exact.box
         ? boxOffer(next, exact.box, actor)
@@ -2682,6 +2522,7 @@ export function play(
       if (!exact.box && !exact.place) lapseOffer(next, actor);
     }
     next.revision += 1;
+    settleFateCards(next, s);
     validateWorld(next);
     return { ok: true, state: next };
   }
@@ -2836,16 +2677,13 @@ export function play(
     next.actors[exact.target]?.place === next.actors[actor].place
   )
     talkQuest(next, actor, exact.target, wantAPI(next));
-  settleHomeLevels(next, exits);
+  settleHomeLevels(next, exits, wantAPI(next).reachable);
+  officesFall(next);
+  burialWithheld(next);
+  settleCrowns(next);
   // A round of waits still ends a standoff nobody would carry on.
   settleStandoffs(next);
-  settleArcana(
-    next,
-    actor,
-    s.eventSeq ?? s.log.length,
-    (text, detail) => addLog(next, "World", text, detail),
-    s,
-  );
+  settleArcana(next, actor, s.eventSeq ?? s.log.length, (text, detail) => addLog(next, "World", text, detail), s);
   settleSealedItems(next, nameOf, worldLine);
   settleGuards(next);
   settleCompany(next, entityActive);
@@ -2871,6 +2709,7 @@ export function play(
   settleQuests(next);
   noteRumours(s, next, wantAPI(next), wantAPI(s));
   if (dayOf(next) !== dayOf(s)) dailyRumours(next, wantAPI(next));
+  settleFateCards(next, s);
   validateWorld(next);
   // Solo sleep advances until a wake, a refused play, or the sleep cap.
   let slept = next;
@@ -3143,6 +2982,7 @@ export function validateWorld(s) {
     return active.get(id);
   };
   for (const [id, a] of Object.entries(s.actors)) {
+    if (!validFateCards(s, id)) fail(`actor:${id}:fate-cards`);
     if (!validVisitSpeech(a, s.turn)) fail(`actor:${id}:speech`);
     if (!validTrust(s.actors, id, a.trust, actorIds.length)) fail(`actor:${id}:trust`);
     if (

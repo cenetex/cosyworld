@@ -11,9 +11,11 @@ import {
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
 
 const PACK = "greek-drama";
-const NEW = ["greek-grapes", "greek-press", "greek-loom", "greek-acharnae-wine"];
-const OIL = "greek-acharnae-oil";
-const LINEN = "greek-trachis-linen";
+const NEW = ["greek-grapes", "greek-loom"];
+const OIL = "greek-oil-flask";
+const LINEN = "greek-shelter-blanket";
+const OLD_OIL = "greek-acharnae-oil";
+const OLD_LINEN = "greek-trachis-linen";
 
 function before(world, edit = () => {}) {
   const old = structuredClone(world);
@@ -22,6 +24,8 @@ function before(world, edit = () => {}) {
     delete old.items[id];
     delete old.memories?.[id];
   }
+  for (const id of ["greek-wine-press", "greek-olive-press"])
+    delete old.memories?.[id];
   old.usedUp = old.usedUp.filter((id) => !NEW.includes(id));
   edit(old);
   return JSON.stringify(old);
@@ -45,26 +49,29 @@ describe("saves from main before the press and loom", () => {
   it("loads a fresh world and sets the new cards where they start", () => {
     for (const world of loaded(before(createWorld()))) {
       expect(world.packs[PACK].revision).toBe(packDefinition(PACK).revision);
-      expect(world.items["greek-press"].holder).toBe("greek-acharnae");
+      expect(world.items["greek-press"]).toBeUndefined();
+      for (const id of ["greek-wine-press", "greek-olive-press"])
+        expect(world.memories[id]).toBeDefined();
+      expect(world.items[OIL].holder).toBe("greek-courtyard");
+      expect(world.usedUp).not.toContain(OIL);
       expect(world.items["greek-loom"].holder).toBe("greek-trachis");
       expect(world.items["greek-grapes"].holder).toBe("greek-attic-farm");
-      for (const id of ["greek-acharnae-wine", OIL, LINEN])
-        expect(world.usedUp).toContain(id);
-      for (const id of ["greek-press", "greek-loom", "greek-grapes"])
+      for (const id of ["greek-loom", "greek-grapes"])
         expect(world.usedUp).not.toContain(id);
       sound(world);
     }
   });
 
-  it("keeps Oil and Linen already made, in hand or at their maker", () => {
+  it("folds Oil and Linen already made into the one Oil and the one Linen", () => {
     const save = before(createWorld(), (old) => {
-      old.usedUp = old.usedUp.filter((id) => ![OIL, LINEN].includes(id));
-      old.items[OIL] = { holder: "vale", history: ["Turn 3: Vale took it."] };
-      old.items[LINEN] = { holder: "greek-trachis", history: [] };
+      old.items[OLD_OIL] = { holder: "vale", history: ["Turn 3: Vale took it."] };
+      old.items[OLD_LINEN] = { holder: "greek-trachis", history: [] };
     });
     for (const world of loaded(save)) {
+      expect(world.items[OLD_OIL]).toBeUndefined();
+      expect(world.items[OLD_LINEN]).toBeUndefined();
       expect(world.items[OIL].holder).toBe("vale");
-      expect(world.items[LINEN].holder).toBe("greek-trachis");
+      expect(world.items[LINEN].holder).toBe("greek-piraeus");
       expect(world.usedUp).not.toContain(OIL);
       expect(world.usedUp).not.toContain(LINEN);
       sound(world);
@@ -81,4 +88,16 @@ describe("saves from main before the press and loom", () => {
       sound(world);
     }
   });
+});
+
+it.each(["vale", "greek-trachis", "greek-piraeus"])("preserves the old live Bowstring at %s", (holder) => {
+  const old = createWorld(), id = "greek-bowstring";
+  old.packs[PACK].revision = 97;
+  old.usedUp = old.usedUp.filter((item) => item !== id);
+  old.items[id].holder = holder;
+  for (const world of loaded(JSON.stringify(old))) {
+    expect(world.items[id].holder).toBe(holder);
+    expect(world.usedUp).not.toContain(id);
+    sound(world);
+  }
 });

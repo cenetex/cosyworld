@@ -4,8 +4,10 @@ import { createPipWorld } from "../v2/card-game/pip-landing.mjs";
 import {
   DREAM_FROM,
   heldOf,
+  levelHome,
   levelOf,
   newWant,
+  settleHomeLevels,
   settleWants,
   sleepQuest,
 } from "../v2/card-game/want.mjs";
@@ -198,13 +200,16 @@ describe("experience", () => {
     expect(opening.actors.vale.xp).toBe(before);
   });
 
-  it("still pays residents and raises their level", () => {
+  it("still pays residents and raises their level at home", () => {
     const s = createWorld();
     Object.assign(s.actors.keeper, { xp: 2, level: 2 });
     s.actors.keeper.want = newWant("place", s.actors.keeper.place, 0);
     const level = levelOf(s, "keeper");
     settleWants(s, ["keeper"], wantAPI(s));
     expect(s.actors.keeper.xp).toBe(3);
+    expect(levelOf(s, "keeper")).toBe(level);
+    s.actors.keeper.place = levelHome(s, "keeper");
+    settleHomeLevels(s, () => []);
     expect(levelOf(s, "keeper")).toBeGreaterThan(level);
   });
 });

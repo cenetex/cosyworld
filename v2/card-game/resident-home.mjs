@@ -15,16 +15,18 @@ import { humanAvatar, unplayedAvatar } from "./human-cast.mjs";
 import { authoredRouteEdges } from "./roaming-routes.mjs";
 import { DAYLIGHT_TURNS } from "./pack-rules.mjs";
 import { BOARDY } from "./boardyai.mjs";
-import { watchDestination, watchDelivery } from "./world/watch.mjs";
+import { watchDestination, watchDelivery, watchDrink } from "./world/watch.mjs";
 import { factionPost } from "./faction.mjs";
 import { formHome, homeless } from "./world/forms.mjs";
+import { levelReady } from "./level-tiers.mjs";
+import { kingOf, rivalries } from "./world/office.mjs";
 
 export { life };
 // The rules day: day then night, turn 0 is 06:00 and each turn half an hour.
 export const DAY_TURNS = DAYLIGHT_TURNS * 2;
 export const OFFSTAGE_STEPS = 24;
 // Still-cast tests turn this off to isolate the story. The rules leave it unchanged.
-export const worldLife = { on: true };
+export const worldLife = { on: true, visits: true };
 
 
 const own = (o, k) => Boolean(o) && Object.hasOwn(o, k);
@@ -75,7 +77,19 @@ export function wayHome(s, id, action, route) {
   if (action?.kind !== "move" || !home || to === home || !entityActive(s, home)) return action || null;
   return !route(s, here, home, id) || route(s, to, home, id) ? action : null;
 }
+export function scheduledVisit(s, id) {
+  const visit = packPeople[id]?.visits;
+  if (!visit || !worldLife.visits) return null;
+  const resident = s.actors[id];
+  if (!worldLife.on || resident.fate || Object.hasOwn(resident, "exile") ||
+      resident.lastWalk || !wanders(s, id)) return null;
+  const hour = s.turn % DAY_TURNS;
+  const open = visit.from < visit.to ? hour >= visit.from && hour < visit.to : hour >= visit.from || hour < visit.to;
+  return open && entityActive(s, visit.at) ? visit.at : null;
+}
 export function homeOf(id, world) {
+  const walk = world?.actors[id]?.lastWalk;
+  if (walk && !world.actors[id].fate && !Object.hasOwn(world.actors[id], "exile") && !levelReady(world.actors[id])) return walk.to;
   const resident = packPeople[id], form = formHome(world, id);
   if (form || homeless(world, id)) return form;
   const delivery = world && watchDelivery(world, id);
@@ -84,8 +98,10 @@ export function homeOf(id, world) {
   const next = resident?.homeWhen;
   if (world && next && conditionsMet(world, resident.packId, next.requires, id)) {
     const friend = world.actors[next.withActor]?.place;
-    return world.actors[id].want?.step?.at ?? (friend && friend !== resident.home ? friend : next.place);
+    return watchDrink(world, id)?.step.at ?? world.actors[id].want?.step?.at ?? (friend && friend !== resident.home ? friend : next.place);
   }
+  const court = world && rivalries().find((r) => r.guard === id && !kingOf(world, r))?.place;
+  if (court) return court;
   const seeking = world && watchDestination(world, id);
   if (seeking) return seeking;
   if (lifeField(id, "guards")) return resident.home;
@@ -105,7 +121,7 @@ export function rangeOf(s, id) {
     return id === "vale" || forest.people[id].stops ? null : Infinity;
   if (!packPeople[id] || humanAvatar(id) || id === BOARDY) return null;
   if (s?.actors?.[id]?.fate) return 0;
-  const p = packPeople[id], unmet = p.requires && !s?.packs?.[p.packId]?.met?.[id];
+  const p = packPeople[id], unmet = p.requires?.some((c) => c.kind !== "shared_world") && !s?.packs?.[p.packId]?.met?.[id];
   return unmet || anchored(id, s) ? 0 : Infinity;
 }
 export const wanders = (s, id) =>

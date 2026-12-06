@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
-import { legalActions, validateWorld } from "../v2/card-game/world.mjs";
+import { legalActions, play, validateWorld } from "../v2/card-game/world.mjs";
 import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
 import { beginHistory, historyOf } from "../v2/card-game/world/history.mjs";
 import { levelOf } from "../v2/card-game/want.mjs";
@@ -8,7 +8,7 @@ import { doomDue } from "../v2/card-game/world/prophecy.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import recorded from "../v2/card-game/world-history.json" with { type: "json" };
 import { DAY_TURNS } from "../v2/card-game/resident-home.mjs";
-import { changes, refusal, startWorld } from "../v2/scripts/world-history.mjs";
+import { changes, refusal, runHistory, startWorld } from "../v2/scripts/world-history.mjs";
 
 const RESIDENT = "whiskerwind";
 const thebes = Object.keys(packDefinition("greek-drama").avatars);
@@ -28,6 +28,16 @@ const deed = (seq, text, witnesses = [RESIDENT]) =>
   ({ seq, turn: 1, verb: "ring", text, mentions: [], witnesses, landmark: false, private: false });
 
 describe("a new world begins with history", () => {
+  it("starts public morning visits in play while leaving prehistory crossings untouched", () => {
+    const opening = startWorld(11);
+    const { end } = runHistory(structuredClone(opening), 1);
+    expect(end.crossings).toEqual(opening.crossings);
+    const wait = legalActions(opening).find((action) => action.kind === "wait" && !action.sleep && !action.guards);
+    const live = play(opening, wait);
+    expect(live.ok).toBe(true);
+    expect(live.state.actors["solar-flit"].place).toBe("greek-divine-heights");
+  });
+
   it("applies the kept changes, starts its clock there and keeps only the opening's lines", () => {
     const start = startWorld(5);
     start.actors[RESIDENT].dwellUntil = 1;
@@ -142,18 +152,16 @@ describe("a new world begins with history", () => {
     for (const id of cast) expect(authored(world, id)).toEqual(authored(fresh, id));
   });
 
-  it("lays dooms and curses in history but lands none until players enter", () => {
+  it("lays dooms in history but lands none until players enter", () => {
     const start = startWorld(5);
     const end = lived(start, (s) => {
       Object.assign(s.actors[RESIDENT], {
         metTurn: s.turn - 1,
         doom: { by: CREON, turn: 10, tier: 0, want: true },
-        curse: { fate: "death", by: CREON, turn: 10 },
       });
     });
     const world = beginHistory(structuredClone(start), changes(start, end, new Set()));
     expect(doomDue(world, RESIDENT, levelOf)).toBe(false);
-    expect(world.actors[RESIDENT].curse.turn).toBe(world.turn);
     const died = lived(start, (s) => (s.actors[RESIDENT].fate = { state: "shade", place: s.actors[RESIDENT].place, turn: 9 }));
     expect(refusal(start, died, new Set())).toBe(`history landed a death for ${RESIDENT}`);
   });

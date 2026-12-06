@@ -25,8 +25,10 @@ export {
 export { homeOf } from "./world/home.mjs";
 export { residentForm, fateTraits, voiced } from "./world/forms.mjs";
 export { foresight, shadeUnseen } from "./world/prophecy.mjs";
+export { fateCardIds, fateCardOf, fateName } from "./world/fate-cards.mjs";
 export { stepGoal } from "./world/lock-goals.mjs";
-export { placeWant } from "./world/offers.mjs";
+export { curseOffer, placeWant } from "./world/offers.mjs";
+export { placeCraftOutput } from "./pack-items.mjs";
 export { rumourWords } from "./world/rumours.mjs";
 export {
   UNKNOWN,
@@ -84,7 +86,7 @@ export {
 } from "./legacy-saves.mjs";
 export { levelTier, tiers, trackLevel } from "./level-tiers.mjs";
 export { lifeFacts, nameIn } from "./life.mjs";
-export { newMemories, profiles, witnessedBy } from "./memory.mjs";
+export { dreamAt, newMemories, profiles, witnessedBy } from "./memory.mjs";
 export {
   enableMotives,
   hasMotives,
@@ -131,6 +133,7 @@ export {
   variantOf,
 } from "./pack-rules.mjs";
 export { laneProblems } from "./pack-schema.mjs";
+export { isForm } from "./pack-schema-forms.mjs";
 export { RARITY_WEIGHTS, validSeed } from "./pack-specials.mjs";
 export { groupOn, packToggleBlock } from "./pack-toggle.mjs";
 export { owedPondLamp, returnsPondLamp } from "./pond-lamp-loan.mjs";

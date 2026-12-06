@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { encodeSave, exits, legalActions, play } from "../v2/card-game/world.mjs";
 import { reload } from "./helpers/play.mjs";
+import { standAside } from "./helpers/greek-gate.mjs";
 import {
   entityActive,
   packDefinition,
@@ -30,6 +31,7 @@ import {
   ajaxTalk,
   ajaxMove,
   ajaxState,
+  waitBeside,
 } from "./helpers/greek-ajax.mjs";
 
 const pack = packDefinition("greek-drama");
@@ -114,11 +116,11 @@ describe("Earth Beside the Ships", () => {
         "greek-ajax-return": route,
       });
       for (const [item, holder] of Object.entries({
-        shield: "greek-ajax-household",
-        cloth: "greek-ajax-grave",
-        tools: "greek-ajax-grave",
+        "greek-ajax-shield": "greek-ajax-household",
+        "greek-ajax-tools": "greek-ajax-grave",
       }))
-        expect(world.items[`greek-ajax-${item}`].holder).toBe(holder);
+        expect(world.items[item].holder).toBe(holder);
+      expect(world.usedUp).toContain("greek-shelter-blanket");
       for (const choice of [
         "deliver-shield",
         "deliver-plea",
@@ -199,7 +201,7 @@ describe("Earth Beside the Ships", () => {
     ]) {
       const world = talkTo(
         ajaxMove(camp, place),
-        `greek-ajax-${speaker}`,
+        speaker === "odysseus" ? "greek-odysseus" : `greek-ajax-${speaker}`,
         `shield-${speaker}`,
       );
       expect(
@@ -225,12 +227,12 @@ describe("Earth Beside the Ships", () => {
   });
   it("requires the actual cloth and tools when the burial is performed", () => {
     let world = ajaxGrave();
-    world = playOpenDoor(world, "take", { item: "greek-ajax-cloth" });
+    world = playOpenDoor(world, "take", { item: "greek-shelter-blanket" });
     expect(graveRite(world)).toBeUndefined();
     world = playOpenDoor(world, "wait");
     expect(buried(world)).toBeUndefined();
     world = playOpenDoor(world, "drop", {
-      item: "greek-ajax-cloth",
+      item: "greek-shelter-blanket",
       target: "greek-ajax-grave",
     });
     world = playOpenDoor(world, "take", { item: "greek-ajax-tools" });
@@ -242,7 +244,7 @@ describe("Earth Beside the Ships", () => {
     expect(graveRite(world)).toBe("greek-ajax-bury-public");
   });
   it("records the exact plea on Talk before any optional narration", () => {
-    let world = shieldDelivered();
+    let world = waitBeside(shieldDelivered(), "greek-ajax-teucer");
     const topic = pack.topics.find(({ id }) => id === "greek-ajax-plea");
     expect(world.items["greek-ajax-plea"]).toBeUndefined();
     const talk = legalActions(world).find(
@@ -340,6 +342,7 @@ describe("shared Ajax testimony", () => {
           Object.entries(fields).every(([k, v]) => a[k] === v),
       );
     const act = (actor, kind, fields = {}) => {
+      standAside(world, kind, fields, actor);
       const action = available(actor, kind, fields);
       expect(action, `${actor} ${kind} ${JSON.stringify(fields)}`).toBeTruthy();
       return request("play", actor, { action });

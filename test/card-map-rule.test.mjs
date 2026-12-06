@@ -19,6 +19,13 @@ import { ACADEMY, academyRooms } from "../v2/card-game/world/academy-layout.mjs"
 
 const TOWNS = {
   ratiradio: ["ratiradio-staff-kitchen", "ratiradio-dispatch-window", "ratiradio-listening-room", "ratiradio-broadcast-booth"].filter((id) => packPlaces[id]),
+  "solar-temple": [
+    "solar-sun-gate",
+    "solar-ledger-arcade",
+    "solar-practice-court",
+    "solar-cloud-landing",
+    "solar-bell-court",
+  ],
   "wine-dark-harbor": ["greek-harbor"],
   argolid: [
     "greek-argolid-road",
@@ -36,6 +43,7 @@ const TOWNS = {
     "greek-well",
     "greek-gate",
     "greek-sanctuary",
+    "greek-fates-terrace",
     "greek-palace",
     // Outside the walls but still Theban: the gate opens onto it directly,
     // by a route that needs the guard to hold the decree there. No road.
@@ -60,6 +68,8 @@ const TOWNS = {
     ...academyRooms,
     "greek-attic-farm",
     "greek-acharnae",
+    "greek-wine-press",
+    "greek-olive-press",
     "greek-acharnae-stall",
     "greek-underworld",
     "greek-bird-wilderness",

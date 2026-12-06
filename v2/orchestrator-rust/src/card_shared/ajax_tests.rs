@@ -96,7 +96,8 @@ fn fixture() -> (std::path::PathBuf, rusqlite::Connection, String, World) {
              import { learnLane } from './v2/card-game/pack-transport.mjs';\
              import { startDwell } from './v2/card-game/world/dwell.mjs';\
              let world = ajaxGrave('appeal', false);\
-             startDwell(world, 'greek-ajax-odysseus');\
+             world.actors['greek-odysseus'].place = 'greek-greek-camp';\
+             startDwell(world, 'greek-odysseus');\
              while (world.turn % DAYLIGHT_TURNS) world = playGreek(world, 'wait');\
              startDwell(world, 'greek-ajax-teucer');\
              const dione = world.actors['greek-baker'];\
@@ -149,7 +150,7 @@ fn ajax_appeal_custody_spoken_accounts_and_second_carrier_replay_from_the_journa
         &id,
         &mut world,
         0,
-        &[("kind", "talk"), ("target", "greek-ajax-odysseus")],
+        &[("kind", "talk"), ("target", "greek-odysseus")],
     );
     for actor in [0, 1] {
         for target in ["greek-trojan-camp-lane", "greek-ajax-grave"] {
@@ -167,17 +168,20 @@ fn ajax_appeal_custody_spoken_accounts_and_second_carrier_replay_from_the_journa
         &id,
         &mut world,
         1,
-        &[("kind", "take"), ("item", "greek-ajax-cloth")],
+        &[("kind", "take"), ("item", "greek-shelter-blanket")],
     );
     play(&c, &id, &mut world, 0, &[("kind", "wait")]);
     assert!(world.game["packs"]["greek-drama"]["receipts"]["greek-ajax-bury-appeal"].is_null());
-    assert_eq!(world.game["items"]["greek-ajax-cloth"]["holder"], "mara");
+    assert_eq!(
+        world.game["items"]["greek-shelter-blanket"]["holder"],
+        "mara"
+    );
     play(
         &c,
         &id,
         &mut world,
         1,
-        &[("kind", "drop"), ("item", "greek-ajax-cloth")],
+        &[("kind", "drop"), ("item", "greek-shelter-blanket")],
     );
     play(&c, &id, &mut world, 0, &[("kind", "wait")]);
     assert_eq!(
@@ -241,6 +245,13 @@ fn ajax_appeal_custody_spoken_accounts_and_second_carrier_replay_from_the_journa
         "greek-gate",
         "greek-courtyard",
     ] {
+        if target == "greek-courtyard" {
+            let guard = [("target", "greek-guard")];
+            play(&c, &id, &mut world, 1, &[("kind", "threaten"), guard[0]]);
+            while world.game["actors"]["greek-guard"]["place"] == "greek-gate" {
+                play(&c, &id, &mut world, 1, &[("kind", "attack"), guard[0]]);
+            }
+        }
         play(
             &c,
             &id,

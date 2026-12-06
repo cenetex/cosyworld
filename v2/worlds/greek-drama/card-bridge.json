@@ -121,7 +121,7 @@
     {
       "id": "greek-troy-beach-ship",
       "from": "greek-troy-beach",
-      "to": "greek-lemnos",
+      "to": "greek-thrace",
       "travelers": "any",
       "travel": "aboard the Scylla",
       "requires": [],
@@ -242,7 +242,7 @@
     {
       "id": "greek-aulis-ship",
       "from": "greek-aulis",
-      "to": "greek-pagasae",
+      "to": "greek-tauris",
       "travelers": "any",
       "travel": "aboard the Scylla",
       "requires": [],
@@ -371,7 +371,7 @@
           "to": "greek-ajax-landing"
         },
         {
-          "from": "greek-lemnos",
+          "from": "greek-thrace",
           "to": "greek-troy-beach"
         },
         {
@@ -383,7 +383,7 @@
           "to": "greek-egypt-tomb"
         },
         {
-          "from": "greek-pagasae",
+          "from": "greek-tauris",
           "to": "greek-aulis"
         }
       ],

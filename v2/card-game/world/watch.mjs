@@ -3,10 +3,20 @@ import {
   packPeople,
   entityActive,
 } from "../pack-registry.mjs";
-import { stagedWants } from "../want-talk.mjs";
+import { stagedChoices, stagedWants } from "../want-talk.mjs";
 import { sameQuest, setWant, stagedNext } from "../want.mjs";
 import { hops } from "../resident-home.mjs";
 import { itemPlace } from "./items.mjs";
+
+const held = (person, conditions) => (conditions || [])
+  .filter((c) => c.kind === "holding" && c.actor === person).map((c) => c.item);
+export const homeLures = (person) => held(person, packPeople[person]?.homeWhen?.requires);
+export const sendsOf = (person) => [...homeLures(person), ...held(person, (packPeople[person]?.wants || [])
+  .filter((w) => w.want?.step).flatMap((w) => w.when || []))];
+export const keptByOffice = (s, owner, id) =>
+  packPeople[owner]?.watchItem === id && s.items[id]?.holder === owner;
+export const officePrice = (owner, give) =>
+  homeLures(owner).some((lure) => itemCopies(lure).includes(give));
 
 export function changeWatchHolder(s, id, holder, yielded) {
   const item = s.items[id];
@@ -42,15 +52,25 @@ export function watchDelivery(s, actor) {
   )?.want;
 }
 
+export function watchDrink(s, actor) {
+  return packPeople[actor]?.watchItem && stagedWants(s, actor).find(({ open, want }) =>
+    open && want.step?.verb === "eat",
+  )?.want;
+}
+
 export function watchExchange(s, actor, actions, willing, conflict) {
   const id = packPeople[actor]?.watchItem;
   if (!id) return null;
   const delivery = watchDelivery(s, actor);
   if (delivery) return actions.find((a) => a.kind === "give" &&
     a.target === delivery.step.to && itemCopies(delivery.target).includes(a.item) && willing(s, a));
+  const handoff = packPeople[actor].wants?.find(({ want }) => want.step?.verb === "give");
+  const pickup = handoff && actions.find((a) =>
+    a.kind === "take" && itemCopies(handoff.want.target).includes(a.item),
+  );
+  if (pickup) return pickup;
   const item = s.items[id];
-  if (s.actors[actor].want?.step?.verb === "eat") {
-    if (item?.holder !== actor) return null;
+  if (item?.holder === actor && watchDrink(s, actor)) {
     return actions.find(
       (a) =>
         a.kind === "give" &&
@@ -100,7 +120,7 @@ export function localWatchExchanges(s) {
             s.actors[watchDelivery(s, id).step.to]?.place === a.place) ||
           (item.holder === a.place && item.yieldedBy !== id) ||
           (item.holder === id &&
-            a.want?.step?.verb === "eat" &&
+            watchDrink(s, id) &&
             roster.some(
               ([other]) => other !== id && s.actors[other]?.place === a.place,
             )))
@@ -112,8 +132,7 @@ export function localWatchExchanges(s) {
 export function settleWatchWants(s, hands) {
   for (const [id, guard] of watchRoster()) {
     const a = s.actors[id];
-    if (!a) continue;
-    const item = s.items[guard.watchItem];
+    if (!a || a.fate) continue;
     const stages = guard.wants ?? [];
     const targets = stages.flatMap((entry) => itemCopies(entry.want.target));
     const drink = stages.find((entry) => entry.want.step?.verb === "eat")?.want
@@ -129,28 +148,23 @@ export function settleWatchWants(s, hands) {
     )
       a.homeward = true;
     if (
-      hands &&
+      hands && a.want &&
       !targets.some(
         (key) =>
           hands[key] !==
           (s.actors[s.items[key]?.holder] ? s.items[key].holder : undefined),
-      ) &&
-      !(a.want?.target === guard.watchItem && item?.watchClaim !== id)
+      )
     )
       continue;
-    if (!entityActive(s, id)) continue;
-    const eligible = stagedWants(s, id);
+    if (hands && !entityActive(s, id)) continue;
+    const eligible = stagedChoices(s, id);
     if (
       a.want &&
       eligible.some((entry) => entry.open && sameQuest(a.want, entry.want))
     )
       continue;
     const next = stagedNext(s, id);
-    if (
-      next ||
-      eligible.some((entry) => a.want && sameQuest(a.want, entry.want))
-    )
-      setWant(a, next);
+    setWant(a, next);
   }
 }
 
@@ -163,9 +177,5 @@ export function walkingWatch(s, actor) {
   if (s.items[guard.watchItem]?.watchClaim === actor) return true;
   if (!guard.homeWhen || hops(guard.home, guard.homeWhen.place) <= 3)
     return false;
-  return (
-    a.homeward ||
-    (a.want?.step?.verb === "eat" &&
-      itemCopies(a.want.target).some((id) => s.items[id]?.holder === actor))
-  );
+  return Boolean(watchDrink(s, actor));
 }

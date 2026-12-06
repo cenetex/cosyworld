@@ -80,6 +80,11 @@ pub(super) fn base_profiles() -> &'static Value {
                 }
             }
         }
+        for fate in cast["fates"].as_array().expect("Fate avatars") {
+            let id = fate["id"].as_str().expect("Fate id");
+            let profile = json!({"kind":"avatar","name":fate["name"],"pack":"shared-homes","seed":fate["seed"]});
+            assert!(map.insert(id.into(), profile).is_none(), "duplicate card profile {id}");
+        }
         // Sense lines and pronouns for the speaker's own view (P3); rules never read them.
         let senses: Value = serde_json::from_str(card_assets::text("card-game/senses.json"))
             .expect("embedded senses");

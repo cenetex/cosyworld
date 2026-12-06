@@ -134,27 +134,31 @@ it("gives travelers saved at Aulis a way home on the Scylla", () => {
   old.actors.vale.place = aulis;
   (old.routeKnowledge[rhapsode] ||= []).push([aulis, gate], [gate, aulis]);
   const save = JSON.stringify(old);
-  const world = decodeSave(save);
+  let world = decodeSave(save);
   const shared = dispatchShared({ op: "create", save });
   expect(shared.ok, shared.error).toBe(true);
   for (const loaded of [world, shared.world]) {
     expect(loaded.actors.vale.place).toBe(aulis);
-    expect(loaded.items["greek-aulis-waiting-tent-water"].holder).toBe(aulis);
     expect(loaded.routeKnowledge[rhapsode]).not.toContainEqual([aulis, gate]);
     expect(loaded.routeKnowledge[rhapsode]).not.toContainEqual([gate, aulis]);
-    expect(knowsLane(loaded, "vale", aulis, pagasae)).toBe(true);
+    expect(knowsLane(loaded, "vale", aulis, "greek-tauris")).toBe(true);
+    expect(knowsLane(loaded, "vale", aulis, pagasae)).toBe(false);
   }
-  const wait = legalActions(world).find((action) => action.kind === "wait" && !action.sleep);
-  expect(wait).toBeDefined();
-  const arrival = play(world, wait, world.revision);
-  expect(arrival.ok, arrival.error).toBe(true);
-  expect(legalActions(arrival.state).some((action) =>
+  const boards = (s) => legalActions(s).some((action) =>
     action.kind === "move" && action.target === "greek-scylla",
-  )).toBe(true);
+  );
+  for (let legs = 0; legs < 4 && !boards(world); legs++) {
+    const wait = legalActions(world).find((action) => action.kind === "wait" && !action.sleep);
+    expect(wait).toBeDefined();
+    const arrival = play(world, wait, world.revision);
+    expect(arrival.ok, arrival.error).toBe(true);
+    world = arrival.state;
+  }
+  expect(boards(world)).toBe(true);
 });
 
 it("keeps the Trojan account and gives travelers saved at Homecoming Beach a way back to Pagasae", () => {
-  const beach = "greek-troy-beach", harbor = "greek-harbor", lemnos = "greek-lemnos";
+  const beach = "greek-troy-beach", harbor = "greek-harbor", lemnos = "greek-lemnos", thrace = "greek-thrace";
   const scylla = "greek-scylla", pagasae = "greek-pagasae";
   const oldEdges = [[harbor, beach], [beach, harbor]];
   const old = witnessed("troy");
@@ -174,11 +178,18 @@ it("keeps the Trojan account and gives travelers saved at Homecoming Beach a way
     );
     for (const edge of oldEdges) expect(loaded.routeKnowledge.vale).not.toContainEqual(edge);
     expect(legalActions(loaded).some((a) => a.kind === "move" && a.target === harbor)).toBe(false);
-    expect(knowsLane(loaded, "vale", beach, lemnos)).toBe(true);
+    expect(knowsLane(loaded, "vale", beach, thrace)).toBe(true);
   }
   let world = decodeSave(save);
-  world = act(world, "wait", (a) => !a.sleep);
-  world = act(world, "wait", (a) => !a.sleep);
+  for (let legs = 0; legs < 4 && !legalActions(world).some((a) => a.kind === "move" && a.target === scylla); legs++)
+    world = act(world, "wait", (a) => !a.sleep);
+  world = act(world, "move", (a) => a.target === scylla);
+  world = act(world, "course", (a) => a.target === thrace);
+  world = act(world, "wait");
+  world = act(world, "move", (a) => a.target === thrace);
+  expect(knowsLane(world, "vale", thrace, lemnos)).toBe(false);
+  world = act(world, "talk", (a) => a.target === "greek-story-euripides-hecuba-first");
+  expect(knowsLane(world, "vale", thrace, lemnos)).toBe(true);
   world = act(world, "move", (a) => a.target === scylla);
   world = act(world, "course", (a) => a.target === lemnos);
   world = act(world, "wait");
@@ -255,7 +266,7 @@ it("keeps old Rhesus choices and direct action history as report receipts, and f
   }
 });
 
-it("preserves an old Polyphemus bargain made with the ship’s wineskin", async () => {
+it("preserves an old Polyphemus bargain made with the ship’s wineskin, now the one Wine", async () => {
   const prior = await releasedRules("0c5f4f1d683f33061a500ec64aebf4e8ce14df51", 232);
   const stem = "greek-story-euripides-cyclops";
   const vesselWine = `${stem}-object`;
@@ -273,7 +284,9 @@ it("preserves an old Polyphemus bargain made with the ship’s wineskin", async 
   const upgraded = decodeSave(JSON.stringify(world));
   expect(upgraded.packs[greek].receipts[answer]).toBe(world.packs[greek].receipts[answer]);
   expect(upgraded.packs[greek].choices[`${stem}-outcome`]).toBe("second");
-  expect(upgraded.gone).toContain(vesselWine);
+  expect(upgraded.items[vesselWine]).toBeUndefined();
+  expect(upgraded.gone ?? []).not.toContain(vesselWine);
+  expect(upgraded.gone ?? []).not.toContain("greek-wine-skin");
   expect(upgraded.items["greek-wine-skin"].holder).toBe("greek-courtyard");
   expect(upgraded.knowledge.facts[fact]).toBeUndefined();
   expect(upgraded.knowledge.known.vale[fact]).toBeUndefined();

@@ -1,7 +1,14 @@
 import { LEVEL_CAP, tiers } from "./level-tiers.mjs";
-export const FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad", "next", "becomes", "lastWalk"];
+import { fateAvatars, humanAvatarIds } from "./human-cast.mjs";
+const castIds = [...humanAvatarIds, ...fateAvatars.map((a) => a.id)];
+export const castListOk = (ids, known) => Array.isArray(ids) && ids.length >= 1 && ids.length <= 8 &&
+  new Set(ids).size === ids.length && ids.every((id) => known(id) || castIds.includes(id));
+export const FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "curses", "next", "becomes", "lastWalk", "lays"];
+const LAID = ["blind", "death", "mute", "exile", "raving", "mad"];
 export const FATES = ["alive", "shade", "grave"];
 export const FORM_SENSES = ["blind"];
+export const heirloomOk = (a, item) => [undefined, true].includes(a.exile) && (a.heirloom === undefined ||
+  (Array.isArray(a.heirloom) && a.heirloom.length >= 1 && a.heirloom.length <= 5 && new Set(a.heirloom).size === a.heirloom.length && a.heirloom.every(item)));
 export const isForm = (pose) => FORM_KEYS.some((key) => pose?.[key] !== undefined);
 
 export function formConditionOk(c, keysOk, actorOk) {
@@ -31,10 +38,13 @@ export function poseFormOk(p, { place, seed, want, avatar }) {
         new Set(p.senses).size === p.senses.length &&
         p.senses.every((sense) => FORM_SENSES.includes(sense)))) &&
     (p.fate === undefined || (p.fate === "shade" && p.home !== undefined)) &&
-    (p.expression === undefined || p.expression === "emoji") &&
+    (p.expression === undefined || ["emoji", "movement"].includes(p.expression)) &&
     (p.next === undefined || p.next === true) &&
     (p.becomes === undefined || avatar(p.becomes)) &&
-    ["exile", "unbelieved", "mad"].every((key) => p[key] === undefined || p[key] === true) &&
+    (p.lays === undefined || LAID.includes(p.lays)) &&
+    (p.curses === undefined || (Array.isArray(p.curses) && p.curses.length > 0 &&
+      new Set(p.curses).size === p.curses.length && p.curses.every((fate) => LAID.includes(fate)))) &&
+    ["exile", "unbelieved"].every((key) => p[key] === undefined || p[key] === true) &&
     (p.lastWalk === undefined || (p.lastWalk === true && p.exile === true)) &&
     !(p.exile && (p.home !== undefined || p.fate !== undefined))
   );
@@ -43,7 +53,7 @@ export function poseFormOk(p, { place, seed, want, avatar }) {
 const countsOk = (counts) =>
   counts === undefined ||
   (Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 &&
-    counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 5));
+    counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 100));
 export const prophesiesOk = (a, id, items) =>
   countsOk(a.prophesies) &&
   (a.doomCard === undefined || (a.prophesies !== undefined && items[a.doomCard]?.holder === id));

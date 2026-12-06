@@ -13,6 +13,7 @@ import { g, greekStart } from "./helpers/open-door.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import { nextVoyagePlay } from "./helpers/voyage.mjs";
 import { reload } from "./helpers/world-life.mjs";
+import { standAside } from "./helpers/greek-gate.mjs";
 
 vi.setConfig({ testTimeout: 120000 });
 const pack = "greek-drama",
@@ -43,7 +44,7 @@ const errands = [
   ["walk", g("courtyard")],
   ["take", { item: g("oil-flask") }],
   ["walk", gate],
-  ["give", { item: writ, target: guard }],
+  ["drop", { item: writ, target: gate }],
   ["take", { item: "cloth" }],
   ["accompany", { target: mourner, destination: field }],
   ["talk", { target: shade }],
@@ -114,12 +115,12 @@ const own = (world, actor) =>
     ),
   });
 const consequences = (world) => ({
-  ...pick(world, ["turn", "crossings"]),
+  turn: world.turn,
   ...deed(world),
   greek: world.packs[pack],
   vale: own(world, "vale"),
   visited: world.actors.vale.visited,
-  ship: world.transports[ship],
+  ship: pick(world.transports[ship], ["phase", "dock", "destination", "riders"]),
   custody: Object.keys(world.items)
     .filter((id) => id.startsWith("greek-"))
     .map((id) => [id, world.items[id].holder]),
@@ -202,7 +203,7 @@ function traveler(engine, world, actor = "vale") {
       for (const target of greekTravelTargets(here(), place))
         if (transportPlace(here()) && !t.find("move", { target }))
           t.sail(target);
-        else t.act("move", { target });
+        else standAside(t.world, "move", { target }, actor) && t.act("move", { target });
       return t;
     },
     passGate() {
@@ -311,11 +312,9 @@ for (const name of ["local", "shared"])
         expect(traveler(engine, world).retried(action)).toBe(false);
     }
     const away = traveler(engine, structuredClone(at.leaving)).walk(gate);
-    expect(away.world.items[writ].holder).toBe(g("creon"));
-    expect(away.find("move", { target: field })).toBeFalsy();
-    away.world.items[writ].holder = harbor;
-    away.world = reload(away.world);
-    expect(away.find("move", { target: field })).toBeUndefined();
+    expect(away.world.items[writ].holder).toBe(gate);
+    expect(away.world.actors[guard].place).not.toBe(gate);
+    expect(away.find("move", { target: field })).toBeTruthy();
   });
 
 it("reaches the same consequences through shared play as through local play", () => {

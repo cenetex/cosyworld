@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { packPeople, packTalkChoice } from "../v2/card-game/pack-registry.mjs";
-import { courseOptions } from "../v2/card-game/pack-transport.mjs";
+import { courseOptions, learnLane } from "../v2/card-game/pack-transport.mjs";
 import { decodeSave, encodeSave, exits } from "../v2/card-game/world.mjs";
 import { ajaxTalk } from "./helpers/greek-ajax.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import { openGreekGate } from "./helpers/greek-gate.mjs";
+import { handOver } from "./helpers/greek-objects.mjs";
 
 const PACK = "greek-drama";
 const COURTYARD = "greek-courtyard";
@@ -33,6 +34,10 @@ const WINE = "greek-wine-skin";
 function takeWine(t) {
   t.move(COURTYARD);
   for (let n = 0; n < 192 && packPeople[t.s.items[WINE].holder]?.watchItem; n++) t.act("wait");
+  if (t.s.usedUp.includes(WINE)) {
+    t.s = handOver(t.s, WINE);
+    return t;
+  }
   const holder = t.s.items[WINE].holder;
   return t.s.actors[holder]
     ? t.act("ask", { item: WINE, target: holder })
@@ -104,6 +109,7 @@ describe("Dione's wheat recovery", () => {
     t.move("harbor", SHIP).drop(PROVISIONS).act("course", { target: PIRAEUS }).act("wait");
     t.take(PROVISIONS).act("move", { target: PIRAEUS }).move(...inland);
     t.s = ajaxTalk(t.s, `lane:${PAGASAE}>${LEMNOS}`, { target: "greek-pagasae-pilot" });
+    learnLane(t.s, "vale", LEMNOS, "greek-thrace");
     t.move(SCYLLA, BEACH).waitFor("helen-troy").talk("helen-troy");
     t.waitFor("menelaus-troy");
     t.give(PROVISIONS, "menelaus-troy");

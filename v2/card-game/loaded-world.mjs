@@ -5,6 +5,7 @@ import { settleLamp } from "./lamp-state.mjs";
 import { restoreStationExits } from "./world/station.mjs";
 import { laneFactText } from "./world/lanes.mjs";
 import { SAVE_SCHEMA, upgradeSave } from "./legacy-saves.mjs";
+import { installFates } from "./world/fate-cards.mjs";
 import { validPlaceMet } from "./world/offers.mjs";
 import { validPlaceCard } from "./quest-deck.mjs";
 import { installLife } from "./life.mjs";
@@ -19,6 +20,7 @@ export function upgradeLoaded(s, installPacks) {
   settleLamp(s);
   restoreStationExits(s);
   settlePlaceRecords(s);
+  installFates(s);
   installLife(s, (id) => ELYSIUM_MODEL_IDS.includes(id) && elysiumTokenReturned(s, id));
   return s;
 }

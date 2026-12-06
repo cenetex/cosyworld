@@ -4,9 +4,8 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { sharedContentInput } from "../v2/scripts/shared-content-input.mjs";
 
-// Every shared rules module must replay forever, so new imports change the engine.
-// See docs/design/pack-content-outside-the-engine.md. The narrator bundle owns
-// scene, narrative, and daylight. The host supplies content.json per request.
+// Rules replay forever; new imports change the engine (docs/design/pack-content-outside-the-engine.md).
+// The narrator owns presentation. The host supplies content.json per request.
 const RULES = [
   "avatar-reset.mjs",
   "adaptive-learning.mjs",
@@ -72,6 +71,9 @@ const RULES = [
   "want-talk.mjs",
   "want.mjs",
   "weather.mjs",
+  // Rules 326: Wine stock conservation and saved press goals.
+  "wine-production.mjs",
+  "world/press-goals.mjs",
   "world.mjs",
   "world/academy-layout.mjs",
   "world/academy.mjs",
@@ -88,9 +90,11 @@ const RULES = [
   "world/geography.mjs",
   "world/routing.mjs",
   "world/social.mjs",
+  "world/standoffs.mjs",
   "world/history.mjs",
   "world/moved-homes.mjs",
   "world/merged-items.mjs",
+  "world/merged-avatars.mjs",
   "world/greek-roads.mjs",
   "world/read-quests.mjs",
   "world/theban-wine.mjs",
@@ -107,9 +111,12 @@ const RULES = [
   "world/rumours.mjs",
   "world/for-good.mjs",
   "world/burial.mjs",
+  "world/fate-cards.mjs",
   "world/fates.mjs",
   "world/forms.mjs",
   "world/last-walk.mjs",
+  "world/office.mjs",
+  "world/heirloom.mjs",
   "world/prophecy.mjs",
   "world/gone-residents.mjs",
   "world/senses.mjs",

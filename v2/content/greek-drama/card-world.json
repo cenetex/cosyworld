@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 72,
+  "revision": 99,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -204,18 +204,57 @@
       "exits": ["greek-palace"],
       "backdrop": "assets/greek-drama/sanctuary-dawn.webp"
     },
+    "greek-fates-terrace": {
+      "name": "The Fates' Terrace",
+      "seed": "Steps climb under an old olive tree. Tiresias keeps the curses the Fates carry here.",
+      "exits": ["greek-sanctuary"],
+      "backdrop": "assets/greek-drama/fates-terrace-day.webp",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/fates-terrace-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
+    },
     "greek-cithaeron": {
       "name": "The Cithaeron Road",
       "exits": ["greek-battlefield", "greek-cithaeron-shrine"],
       "backdrop": "assets/greek-drama/bacchae-cithaeron-day.webp",
-      "road": ["greek-battlefield", "greek-cithaeron-shrine"]
+      "road": ["greek-battlefield", "greek-cithaeron-shrine"],
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/bacchae-cithaeron-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     },
     "greek-road-cithaeron-eleusis": {
       "name": "The Eleusis Pass",
       "seed": "The road comes down from the slopes of Cithaeron to the Eleusinian Sanctuary.",
       "exits": ["greek-cithaeron-shrine", "greek-eleusis"],
       "road": ["greek-cithaeron-shrine", "greek-eleusis"],
-      "backdrop": "assets/greek-drama/eleusis-pass.webp"
+      "backdrop": "assets/greek-drama/attic-road.webp",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/attic-road-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     },
     "greek-aulis": {
       "name": "Aulis Anchorage",
@@ -236,7 +275,18 @@
     "greek-city-road-fork": {
       "name": "City Road Fork",
       "exits": ["greek-civic-avenue", "greek-north-gate"],
-      "backdrop": "assets/greek-drama/repertoire-greek-city-road-fork.webp"
+      "backdrop": "assets/greek-drama/repertoire-greek-city-road-fork.webp",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-city-road-fork-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     },
     "greek-north-gate": {
       "name": "North Gate",
@@ -333,7 +383,7 @@
       "exits": [
         "greek-eleusis-lower-precinct",
         "greek-colonus",
-        "greek-acharnae"
+        "greek-wine-press"
       ],
       "backdrop": "assets/greek-drama/repertoire-greek-attic-farm.webp",
       "seed": "The conflict of Wealth is unfolding here.",
@@ -385,9 +435,23 @@
     },
     "greek-acharnae": {
       "name": "Acharnae Market",
-      "exits": ["greek-attic-farm", "greek-bird-wilderness"],
+      "exits": ["greek-wine-press", "greek-bird-wilderness"],
       "backdrop": "assets/greek-drama/repertoire-greek-acharnae.webp",
       "seed": "An Attic market with a salt trader at the stall rope and a truce backed by Dicaeopolis's household."
+    },
+    "greek-wine-press": {
+      "name": "Wine Press",
+      "seed": "A timber press waits over a stone basin. Make wine here after the last wine has been consumed.",
+      "exits": ["greek-acharnae", "greek-attic-farm", "greek-olive-press"],
+      "backdrop": "assets/greek-drama/wine-press-day.webp",
+      "backdrops": [{"backdrop": "assets/greek-drama/wine-press-night.webp", "requires": [{"kind": "daylight", "phase": "night"}]}]
+    },
+    "greek-olive-press": {
+      "name": "Olive Press",
+      "seed": "An old stone wheel crushes olives beside a timber press. Its channels lead into clay receiving vessels.",
+      "exits": ["greek-wine-press"],
+      "backdrop": "assets/greek-drama/olive-press-day.webp",
+      "backdrops": [{"backdrop": "assets/greek-drama/olive-press-night.webp", "requires": [{"kind": "daylight", "phase": "night"}]}]
     },
     "greek-colonus": {
       "name": "Colonus Grove",
@@ -407,11 +471,26 @@
     },
     "greek-eleusis-lower-precinct": {
       "name": "Lower Precinct",
+      "seed": "A bronze door bars the steps into the underworld. Accepting the Death Curse opens it for everyone.",
       "exits": ["greek-eleusis", "greek-underworld", "greek-attic-farm"],
-      "backdrop": "assets/greek-drama/repertoire-greek-eleusis-lower-precinct.webp",
+      "backdrop": "assets/greek-drama/underworld-door-closed-day.webp",
       "backdrops": [
         {
           "backdrop": "assets/greek-drama/repertoire-greek-eleusis-lower-precinct-night.webp",
+          "requires": [{ "kind": "daylight", "phase": "night" }, {"kind": "any", "conditions": [
+            {"kind": "holding", "item": "greek-doom-card", "role": "actor"},
+            {"kind": "box_opened", "box": "greek-underworld"}
+          ]}]
+        },
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-eleusis-lower-precinct.webp",
+          "requires": [{ "kind": "daylight", "phase": "day" }, {"kind": "any", "conditions": [
+            {"kind": "holding", "item": "greek-doom-card", "role": "actor"},
+            {"kind": "box_opened", "box": "greek-underworld"}
+          ]}]
+        },
+        {
+          "backdrop": "assets/greek-drama/underworld-door-closed-night.webp",
           "requires": [{ "kind": "daylight", "phase": "night" }]
         }
       ]
@@ -425,7 +504,18 @@
     "greek-argolid-road": {
       "name": "The Argolid Crossroads",
       "exits": ["greek-road-saronic", "greek-argos-sanctuary"],
-      "backdrop": "assets/greek-drama/repertoire-greek-argolid-road.webp"
+      "backdrop": "assets/greek-drama/repertoire-greek-argolid-road.webp",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-argolid-road-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     },
     "greek-argos-sanctuary": {
       "name": "Argive Shore Altar",
@@ -655,7 +745,18 @@
       "seed": "The pass links Delphi and Trachis. Continue through Trachis for Pherae and the coast.",
       "exits": ["greek-delphi", "greek-trachis"],
       "backdrop": "assets/greek-drama/repertoire-greek-oeta.webp",
-      "road": ["greek-delphi", "greek-trachis"]
+      "road": ["greek-delphi", "greek-trachis"],
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-oeta-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     },
     "greek-pherae": {
       "name": "The House of Admetus at Pherae",
@@ -667,7 +768,7 @@
       "name": "Pagasae Anchorage",
       "exits": ["greek-pherae"],
       "backdrop": "assets/greek-drama/repertoire-greek-pagasae.webp",
-      "seed": "At the Scylla’s home berth, Philon tells travelers from Pherae how to reach Aulis, Lemnos and Sicily."
+      "seed": "At the Scylla’s home berth, Philon tells travelers from Pherae how to reach Lemnos and Sicily."
     },
     "greek-thetis": {
       "name": "Thetis’s Altar in Phthia",
@@ -757,7 +858,7 @@
     },
     "greek-troy-beach": {
       "name": "The Homecoming Beach",
-      "seed": "The Scylla calls here from Lemnos. The same course leads back to the island.",
+      "seed": "The Scylla calls here from Thrace. The same course leads back to the Thracian shore.",
       "exits": [],
       "backdrop": "assets/greek-drama/homecoming-beach-day.webp",
       "requires": [
@@ -1066,13 +1167,35 @@
       "seed": "The Civic Avenue leads into Athens. The Delphic Temple lies inland, on the way to Pagasae.",
       "exits": ["greek-civic-avenue", "greek-delphi"],
       "road": ["greek-civic-avenue", "greek-delphi"],
-      "backdrop": "assets/greek-drama/repertoire-greek-road-sacred-way.webp"
+      "backdrop": "assets/greek-drama/repertoire-greek-road-sacred-way.webp",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-road-sacred-way-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     },
     "greek-road-royal": {
       "name": "The Royal Road",
       "exits": ["greek-troy", "greek-susa"],
       "road": ["greek-troy", "greek-susa"],
-      "backdrop": "assets/greek-drama/repertoire-greek-road-royal.webp"
+      "backdrop": "assets/greek-drama/repertoire-greek-road-royal.webp",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-road-royal-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     },
     "greek-road-black-sea": {
       "name": "The Black Sea Road",
@@ -1114,7 +1237,18 @@
       "seed": "The road runs west along the gulf from Piraeus Quays to the Argolid Crossroads.",
       "exits": ["greek-piraeus", "greek-argolid-road"],
       "road": ["greek-piraeus", "greek-argolid-road"],
-      "backdrop": "assets/greek-drama/saronic-road.webp"
+      "backdrop": "assets/greek-drama/repertoire-greek-road-saronic.webp",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-road-saronic-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     },
     "greek-road-coast": {
       "name": "The Coast Road",
@@ -1402,7 +1536,18 @@
       "exits": ["greek-tauris", "greek-scythian-crag"],
       "backdrop": "assets/greek-drama/repertoire-greek-road-scythia.webp",
       "seed": "The track rises from the Taurian shore to the crag where Prometheus is bound.",
-      "road": ["greek-tauris", "greek-scythian-crag"]
+      "road": ["greek-tauris", "greek-scythian-crag"],
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-road-scythia-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     }
   },
   "avatars": {
@@ -1428,7 +1573,7 @@
         "likes": "A well-chosen comparison",
         "sore": "Taking a familiar appearance for an explanation"
       },
-      "portrait": "assets/greek-drama/academy-plato.webp"
+      "portrait": "assets/greek-drama/greek-academy-plato-neutral.webp"
     },
     "greek-academy-aristotle": {
       "name": "Aristotle",
@@ -1440,7 +1585,7 @@
         "likes": "Careful observations of the particular case",
         "sore": "A rule based on just one example"
       },
-      "portrait": "assets/greek-drama/academy-aristotle.webp"
+      "portrait": "assets/greek-drama/greek-academy-aristotle-neutral.webp"
     },
     "greek-antigone": {
       "name": "Antigone",
@@ -1579,11 +1724,11 @@
         "sore": "being called indifferent because she is afraid"
       },
       "bonds": {
-        "greek-antigone": 3
+        "greek-antigone": 3,
+        "greek-colonus-keeper": 1
       },
-      "levelAtHome": true,
       "poses": [
-        {"portrait": "assets/greek-drama/tiresias-common-neutral.png", "requires": [{"kind": "holding", "item": "greek-household-token", "actor": "greek-ismene"}], "next": true, "becomes": "greek-tiresias"},
+        {"portrait": "assets/greek-drama/tiresias-common-neutral.png", "requires": [{"kind": "holding", "item": "greek-household-token", "actor": "greek-ismene"}], "next": true, "becomes": "greek-tiresias", "lays": "blind"},
         {
           "portrait": "assets/greek-drama/chthonic-ismene.png",
           "requires": [
@@ -1682,8 +1827,7 @@
       },
       "values": {
         "greek-wine-skin": 4,
-        "greek-guards-spear": 3,
-        "greek-truce-wine": 4
+        "greek-guards-spear": 3
       },
       "bonds": {
         "greek-shipmaster": 2
@@ -1697,12 +1841,9 @@
           },
           "when": [
             {
-              "kind": "not",
-              "condition": {
-                "kind": "watch_claim",
-                "actor": "greek-theban-guard",
-                "item": "greek-guards-spear"
-              }
+              "kind": "holding",
+              "item": "greek-guards-spear",
+              "actor": "greek-theban-guard"
             },
             {
               "kind": "not",
@@ -1740,15 +1881,10 @@
           },
           "when": [
             {
-              "kind": "watch_claim",
-              "actor": "greek-theban-guard",
-              "item": "greek-guards-spear"
-            },
-            {
               "kind": "not",
               "condition": {
                 "kind": "holding",
-                "item": "greek-wine-skin",
+                "item": "greek-guards-spear",
                 "actor": "greek-theban-guard"
               }
             }
@@ -1793,8 +1929,7 @@
       },
       "values": {
         "greek-wine-skin": 4,
-        "greek-guards-spear": 3,
-        "greek-truce-wine": 4
+        "greek-guards-spear": 3
       },
       "bonds": {
         "greek-quay-host": 2
@@ -1808,12 +1943,9 @@
           },
           "when": [
             {
-              "kind": "not",
-              "condition": {
-                "kind": "watch_claim",
-                "actor": "greek-attic-guard",
-                "item": "greek-guards-spear"
-              }
+              "kind": "holding",
+              "item": "greek-guards-spear",
+              "actor": "greek-attic-guard"
             },
             {
               "kind": "not",
@@ -1851,15 +1983,10 @@
           },
           "when": [
             {
-              "kind": "watch_claim",
-              "actor": "greek-attic-guard",
-              "item": "greek-guards-spear"
-            },
-            {
               "kind": "not",
               "condition": {
                 "kind": "holding",
-                "item": "greek-wine-skin",
+                "item": "greek-guards-spear",
                 "actor": "greek-attic-guard"
               }
             }
@@ -1904,8 +2031,7 @@
       },
       "values": {
         "greek-wine-skin": 4,
-        "greek-guards-spear": 3,
-        "greek-truce-wine": 4
+        "greek-guards-spear": 3
       },
       "bonds": {
         "greek-story-aeschylus-suppliant-women-first": 2
@@ -1919,12 +2045,9 @@
           },
           "when": [
             {
-              "kind": "not",
-              "condition": {
-                "kind": "watch_claim",
-                "actor": "greek-argive-guard",
-                "item": "greek-guards-spear"
-              }
+              "kind": "holding",
+              "item": "greek-guards-spear",
+              "actor": "greek-argive-guard"
             },
             {
               "kind": "not",
@@ -1962,15 +2085,10 @@
           },
           "when": [
             {
-              "kind": "watch_claim",
-              "actor": "greek-argive-guard",
-              "item": "greek-guards-spear"
-            },
-            {
               "kind": "not",
               "condition": {
                 "kind": "holding",
-                "item": "greek-wine-skin",
+                "item": "greek-guards-spear",
                 "actor": "greek-argive-guard"
               }
             }
@@ -2015,8 +2133,7 @@
       },
       "values": {
         "greek-wine-skin": 4,
-        "greek-guards-spear": 3,
-        "greek-truce-wine": 4
+        "greek-guards-spear": 3
       },
       "bonds": {
         "greek-story-euripides-bacchae-first": 2
@@ -2030,12 +2147,9 @@
           },
           "when": [
             {
-              "kind": "not",
-              "condition": {
-                "kind": "watch_claim",
-                "actor": "greek-spartan-guard",
-                "item": "greek-guards-spear"
-              }
+              "kind": "holding",
+              "item": "greek-guards-spear",
+              "actor": "greek-spartan-guard"
             },
             {
               "kind": "not",
@@ -2073,15 +2187,10 @@
           },
           "when": [
             {
-              "kind": "watch_claim",
-              "actor": "greek-spartan-guard",
-              "item": "greek-guards-spear"
-            },
-            {
               "kind": "not",
               "condition": {
                 "kind": "holding",
-                "item": "greek-wine-skin",
+                "item": "greek-guards-spear",
                 "actor": "greek-spartan-guard"
               }
             }
@@ -2126,8 +2235,7 @@
       },
       "values": {
         "greek-wine-skin": 4,
-        "greek-guards-spear": 3,
-        "greek-truce-wine": 4
+        "greek-guards-spear": 3
       },
       "bonds": {
         "greek-story-sophocles-oedipus-tyrannus-first": 2
@@ -2141,12 +2249,9 @@
           },
           "when": [
             {
-              "kind": "not",
-              "condition": {
-                "kind": "watch_claim",
-                "actor": "greek-oedipus-guard",
-                "item": "greek-guards-spear"
-              }
+              "kind": "holding",
+              "item": "greek-guards-spear",
+              "actor": "greek-oedipus-guard"
             },
             {
               "kind": "not",
@@ -2184,15 +2289,10 @@
           },
           "when": [
             {
-              "kind": "watch_claim",
-              "actor": "greek-oedipus-guard",
-              "item": "greek-guards-spear"
-            },
-            {
               "kind": "not",
               "condition": {
                 "kind": "holding",
-                "item": "greek-wine-skin",
+                "item": "greek-guards-spear",
                 "actor": "greek-oedipus-guard"
               }
             }
@@ -2221,8 +2321,7 @@
         "greek-wine-skin": 4,
         "greek-creon-writ": 7,
         "greek-olive-branch": 6,
-        "greek-guards-spear": 3,
-        "greek-truce-wine": 4
+        "greek-guards-spear": 3
       },
       "seed": "Creon’s Gate Guard wears royal gold and carries a bronze sun on his shield.",
       "portrait": "assets/greek-drama/guard-royal.webp",
@@ -2258,8 +2357,8 @@
           "when": [
             {
               "kind": "holding",
-              "item": "greek-creon-writ",
-              "actor": "greek-creon"
+              "item": "greek-guards-spear",
+              "actor": "greek-guard"
             },
             {
               "kind": "not",
@@ -2267,14 +2366,6 @@
                 "kind": "holding",
                 "item": "greek-wine-skin",
                 "actor": "greek-guard"
-              }
-            },
-            {
-              "kind": "not",
-              "condition": {
-                "kind": "watch_claim",
-                "actor": "greek-guard",
-                "item": "greek-guards-spear"
               }
             }
           ]
@@ -2299,47 +2390,6 @@
           ]
         },
         {
-          "want": {
-            "kind": "item",
-            "target": "greek-creon-writ"
-          },
-          "when": [
-            {
-              "kind": "not",
-              "condition": {
-                "kind": "holding",
-                "item": "greek-creon-writ",
-                "actor": "greek-creon"
-              }
-            },
-            {
-              "kind": "not",
-              "condition": {
-                "kind": "holding",
-                "item": "greek-wine-skin",
-                "actor": "greek-guard"
-              }
-            },
-            {
-              "kind": "not",
-              "condition": {
-                "kind": "watch_claim",
-                "actor": "greek-guard",
-                "item": "greek-guards-spear"
-              }
-            },
-            {
-              "kind": "not",
-              "condition": {
-                "kind": "holding",
-                "item": "greek-creon-writ",
-                "actor": "greek-guard"
-              }
-            }
-          ],
-          "id": "writ"
-        },
-        {
           "id": "recover",
           "want": {
             "kind": "item",
@@ -2347,15 +2397,10 @@
           },
           "when": [
             {
-              "kind": "watch_claim",
-              "actor": "greek-guard",
-              "item": "greek-guards-spear"
-            },
-            {
               "kind": "not",
               "condition": {
                 "kind": "holding",
-                "item": "greek-wine-skin",
+                "item": "greek-guards-spear",
                 "actor": "greek-guard"
               }
             }
@@ -3063,16 +3108,15 @@
     },
     "greek-tiresias": {
       "name": "Tiresias",
-      "place": "greek-sanctuary",
-      "home": "greek-sanctuary",
-      "levelAtHome": true,
+      "place": "greek-fates-terrace",
+      "home": "greek-fates-terrace",
       "values": {},
       "seed": "Tiresias of Thebes, who has lived seven lives and hears what the gods intend.",
       "portrait": "assets/greek-drama/tiresias-common-neutral.png",
       "tastes": {"likes": "a guiding hand and a question asked plainly", "sore": "kings who pay for a hearing and then refuse it"},
-      "prophesies": [1, 2, 4],
+      "prophesies": [2, 2, 3],
       "doomCard": "greek-doom-card",
-      "poses": [{"portrait": "assets/greek-drama/tiresias-mythic-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "mythic"}], "senses": ["blind"], "expression": "emoji", "unbelieved": true, "exile": true, "mad": true, "lastWalk": true}, {"portrait": "assets/greek-drama/tiresias-uncommon-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}], "senses": ["blind"]}],
+      "poses": [{"portrait": "assets/greek-drama/tiresias-mythic-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "min": 9}], "senses": ["blind"], "expression": "emoji", "unbelieved": true, "exile": true, "curses": ["mad"], "lastWalk": true}, {"portrait": "assets/greek-drama/tiresias-uncommon-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}], "senses": ["blind"]}],
       "wants": [
         {"want": {"kind": "person", "target": "greek-creon"}},
         {"want": {"kind": "person", "target": "greek-colonus-keeper"}},
@@ -3178,28 +3222,37 @@
         "greek-ajax-tecmessa": 2
       }
     },
-    "greek-ajax-odysseus": {
+    "greek-odysseus": {
       "name": "Odysseus",
       "startLevel": 15,
-      "place": "greek-greek-camp",
-      "home": "greek-greek-camp",
+      "place": "greek-lemnos",
+      "home": "greek-lemnos",
       "values": {},
       "canonicalPerson": "odysseus",
-      "seed": "Odysseus, King of Ithaca.",
+      "seed": "Odysseus of Ithaca, who left Penelope at her loom.",
       "portrait": "assets/greek-drama/ajax-odysseus.png",
-      "requires": [
-        {
-          "kind": "flag",
-          "key": "greek-ajax-open",
-          "value": true
-        }
-      ],
+      "exile": true,
+      "heirloom": ["greek-loom", "greek-story-sophocles-philoctetes-object", "greek-bowstring"],
       "tastes": {
         "likes": "a deed carried through with its witnesses",
         "sore": "a promise called a finished burial"
+      }
+    },
+    "greek-eteocles": {
+      "name": "Eteocles",
+      "startLevel": 15,
+      "place": "greek-jocasta-rooms",
+      "home": "greek-jocasta-rooms",
+      "values": {},
+      "canonicalPerson": "eteocles",
+      "seed": "Eteocles, son of Oedipus, rules Thebes and will not give the throne to his brother.",
+      "portrait": "assets/greek-drama/creon.svg",
+      "tastes": {
+        "likes": "a city that keeps its walls and its word",
+        "sore": "talk of sharing the throne by turns"
       },
-      "sealed": {
-        "at": "greek-greek-camp"
+      "bonds": {
+        "greek-story-euripides-phoenician-women-first": 2
       }
     },
     "greek-polynices-shade": {
@@ -3493,7 +3546,7 @@
       "seed": "Io asks for help with the dispute at The Scythian Crag.",
       "text": "Hera’s gadfly drives me from country to country. Prometheus has told me the crossings from this crag. I can set out with his directions now, or the Oceanid can wait at the fork and tell travelers where to start.",
       "values": {
-        "greek-story-euripides-tauris-object": 5,
+        "greek-shelter-blanket": 5,
         "greek-healing-earth": 6
       },
       "want": {
@@ -3618,7 +3671,7 @@
       "seed": "Athena asks for help with the dispute at The Court on the Areopagus.",
       "text": "I have called citizens to hear the charge against Orestes. The Furies have followed him here from Delphi and want to know what place Athens will offer them. Give me the stone for the court’s ballot, or hand it to their leader so she can set a seal on the place I have offered her people.",
       "values": {
-        "greek-story-euripides-ion-object": 5
+        "greek-ion-gorgon": 5
       },
       "want": {
         "kind": "place",
@@ -3671,14 +3724,14 @@
       "seed": "Deianeira asks for help with the dispute at House at Trachis.",
       "text": "Lichas brings Iole here as a captive, and Heracles means to bring her into our house. I shut a robe in a chest with the charm Nessus promised would win him back. Lichas wants to take it before Heracles makes his offering.",
       "values": {
-        "greek-story-euripides-alcestis-object": 5
+        "greek-wool-fillets": 5
       },
       "want": {
         "kind": "place",
         "target": "greek-trachis",
         "step": {
           "verb": "lay",
-          "items": ["greek-wool-bale"]
+          "items": ["greek-wool-fillets"]
         }
       },
       "tastes": {
@@ -3761,41 +3814,6 @@
         "sore": "a promise without a deed"
       }
     },
-    "greek-story-sophocles-philoctetes-second": {
-      "name": "Odysseus",
-      "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-second.png",
-      "place": "greek-lemnos",
-      "home": "greek-lemnos",
-      "anchored": {
-        "while": [
-          {
-            "kind": "choice_unset",
-            "key": "greek-story-sophocles-philoctetes-outcome"
-          }
-        ]
-      },
-      "standoffs": false,
-      "seed": "Odysseus has a stake in the dispute at The Lemnian Cave.",
-      "values": {
-        "greek-story-euripides-cyclops-object": 5,
-        "greek-spare-oar": 6
-      },
-      "want": {
-        "kind": "item",
-        "target": "greek-spare-oar"
-      },
-      "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
-      },
-      "appearsWhen": [
-        {
-          "kind": "flag",
-          "key": "greek-story-sophocles-philoctetes-heard",
-          "value": true
-        }
-      ]
-    },
     "greek-story-euripides-alcestis-first": {
       "name": "The Servant of Alcestis",
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-alcestis-first.png",
@@ -3813,11 +3831,11 @@
       "seed": "The Servant of Alcestis asks for help with the dispute at The House of Admetus at Pherae.",
       "text": "I keep watch beside Alcestis, who died in Admetus’s place. Heracles takes supper without knowing whom we mourn, and the children can hear him singing. Her mourning cloth is gone from the bier.",
       "values": {
-        "greek-lustral-water": 6
+        "greek-water-jar": 6
       },
       "want": {
         "kind": "item",
-        "target": "greek-lustral-water"
+        "target": "greek-water-jar"
       },
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3868,11 +3886,11 @@
       "seed": "Medea’s Nurse asks for help with the dispute at Medea’s House in Corinth.",
       "text": "I have one day to get the children out before Creon’s exile order takes effect. Jason goes to his new bride and leaves me here with their mother, who has a promise of refuge if she can reach Athens. The boys need linen against the sea wind.",
       "values": {
-        "greek-trachis-linen": 6
+        "greek-shelter-blanket": 6
       },
       "want": {
         "kind": "item",
-        "target": "greek-trachis-linen"
+        "target": "greek-shelter-blanket"
       },
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3978,7 +3996,7 @@
         "target": "greek-thetis",
         "step": {
           "verb": "lay",
-          "items": ["greek-unmixed-wine"]
+          "items": ["greek-wine-skin"]
         }
       },
       "tastes": {
@@ -4050,7 +4068,7 @@
       "standoffs": false,
       "seed": "Agamemnon has a stake in the dispute at Thracian Shore.",
       "values": {
-        "greek-story-euripides-iphigenia-at-aulis-object": 5,
+        "greek-shelter-blanket": 5,
         "greek-muster-seal": 6
       },
       "want": {
@@ -4145,7 +4163,7 @@
         "target": "greek-troy",
         "step": {
           "verb": "lay",
-          "items": ["greek-bordered-cloak"]
+          "items": ["greek-shelter-blanket"]
         }
       },
       "tastes": {
@@ -4243,11 +4261,21 @@
       },
       "standoffs": false,
       "seed": "The Pythia asks for help with the dispute at Apollo’s Temple at Delphi.",
-      "text": "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus’s son. Creusa wants to know what is in the basket before Xuthus takes the boy away.",
+      "text": "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus’s son. Creusa wants to know what was in the basket before Xuthus takes the boy away. Athena keeps the Gorgon of gold, the treasury on the rock keeps the necklace of serpents, and the temple below keeps a girl’s unfinished weaving.",
       "values": {
         "greek-olive-sprig": 2,
-        "greek-wool-bale": 2
+        "greek-wool-fillets": 2
       },
+      "wants": [
+        {
+          "want": {
+            "kind": "place",
+            "target": "greek-ion-court",
+            "step": { "verb": "lay", "items": ["greek-ion-weaving", "greek-ion-gorgon", "greek-ion-serpents"] }
+          },
+          "when": [{ "kind": "choice_unset", "key": "greek-story-euripides-ion-outcome" }]
+        }
+      ],
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -4377,8 +4405,8 @@
       "place": "greek-cithaeron-shrine",
       "home": "greek-cithaeron-shrine",
       "values": {
-        "greek-acharnae-barley": 2,
-        "greek-acharnae-olives": 2
+        "greek-wheat": 2,
+        "greek-agora-olives": 2
       },
       "anchored": {
         "while": [
@@ -4499,7 +4527,7 @@
       "seed": "Rhesus’s Charioteer asks for help with the dispute at Trojan Night Camp.",
       "text": "Rhesus lies dead and his horses are gone. Come to my mat at the start of the night watch and I’ll tell you what I saw.",
       "values": {
-        "greek-story-euripides-trojan-women-object": 5
+        "greek-shelter-blanket": 5
       },
       "want": {
         "kind": "item",
@@ -4551,7 +4579,7 @@
       },
       "standoffs": false,
       "seed": "Silenus asks for help with the dispute at Sicilian Cave of Polyphemus.",
-      "text": "I’ll trade a cheese for the wineskin from the ship. My master will give the satyrs a rest if you bring him Wine.",
+      "text": "I’ll trade a cheese for Wine from the press. My master will give the satyrs a rest if you bring him some.",
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -4591,6 +4619,19 @@
         ]
       },
       "standoffs": false,
+      "values": {
+        "greek-grapes": 3
+      },
+      "want": {
+        "kind": "place",
+        "target": "greek-wine-press",
+        "step": {
+          "verb": "lay",
+          "items": [
+            "greek-grapes"
+          ]
+        }
+      },
       "seed": "Dicaeopolis asks for help with the dispute at Acharnae Market.",
       "text": "Athens is at war with Sparta, so the Megarian may not sell at an Athenian market. My own truce came in a wineskin and covers only my house. Will you carry an olive bough to Lampito on the Acropolis steps for me?",
       "tastes": {
@@ -4822,7 +4863,7 @@
       "standoffs": false,
       "seed": "Hermes has a stake in the dispute at The Divine Heights.",
       "values": {
-        "greek-story-aristophanes-frogs-object": 5,
+        "greek-jurors-pay": 5,
         "greek-gold-cup": 6
       },
       "want": {
@@ -5037,11 +5078,11 @@
       "seed": "Euripides has a stake in the dispute at The Underworld Landing.",
       "values": {
         "greek-story-aristophanes-thesmophoria-object": 5,
-        "greek-acharnae-oil": 6
+        "greek-oil-flask": 6
       },
       "want": {
         "kind": "item",
-        "target": "greek-acharnae-oil"
+        "target": "greek-oil-flask"
       },
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -5199,7 +5240,6 @@
       "standoffs": false,
       "seed": "Nausicrates knows the Charybdis passages and directs travelers for the farther shores to Pagasae by way of Pherae.",
       "values": {
-        "greek-story-aristophanes-peace-object": 5,
         "greek-pitch-jar": 6
       },
       "want": {
@@ -5271,18 +5311,28 @@
       "name": "Wine",
       "holder": "greek-courtyard",
       "art": "assets/greek-drama/wine-skin.png",
-      "home": "greek-courtyard",
+      "home": "greek-wine-press",
       "tags": [
         "drink",
         "staple"
       ],
+      "locked": {
+        "by": "greek-wine-press",
+        "consumes": [
+          "greek-grapes"
+        ]
+      },
       "absentReturn": true
     },
     "greek-oil-flask": {
       "name": "Olive Oil",
       "holder": "greek-courtyard",
       "art": "assets/greek-drama/oil-lekythos.png",
-      "home": "greek-colonus",
+      "home": "greek-olive-press",
+      "locked": {
+        "by": "greek-olive-press",
+        "consumes": ["greek-agora-olives"]
+      },
       "tags": ["staple"],
       "refuels": "lamp",
       "absentReturn": true
@@ -5315,14 +5365,22 @@
       "absentReturn": true
     },
     "greek-doom-card": {
-      "name": "Doom Card",
+      "name": "Death Curse",
       "holder": "greek-tiresias",
       "seed": "A card from the hand of Tiresias. Whoever carries it is owed to the dead.",
       "art": "assets/greek-drama/doom-card.webp"
     },
+    "greek-painting-tiresias": {
+      "name": "Tiresias at the Sanctuary",
+      "holder": "greek-rhapsode",
+      "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}],
+      "seed": "A painting of Tiresias on the sanctuary steps at dusk, the six Fates gathered close.",
+      "art": "assets/greek-drama/tiresias-sanctuary-painting.webp"
+    },
     "greek-household-token": {
       "name": "Household Token",
       "holder": "greek-baker",
+      "office": "greek-oedipus-court",
       "seed": "A clay token stamped with the house of Oedipus. Whoever holds it may speak for the family.",
       "art": "assets/greek-drama/household-token.png"
     },
@@ -5374,26 +5432,19 @@
     "greek-shelter-blanket": {
       "name": "Linen",
       "holder": "greek-piraeus",
-      "home": "greek-piraeus",
       "art": "assets/greek-drama/funeral-cloth.png",
-      "seed": "A length of plain linen, woven for a blanket, a shroud or a cloak."
+      "seed": "A length of plain linen, woven for a blanket, a shroud or a cloak.",
+      "locked": {
+        "by": "greek-story-sophocles-women-of-trachis-first",
+        "tool": "greek-loom",
+        "consumes": ["greek-wool-fillets"]
+      }
     },
     "greek-ajax-shield": {
       "name": "Ajax’s Shield",
       "startLevel": 11,
       "holder": "greek-greek-camp",
       "art": "assets/greek-drama/ajax-shield.png",
-      "requires": [
-        {
-          "kind": "flag",
-          "key": "greek-ajax-open",
-          "value": true
-        }
-      ]
-    },
-    "greek-ajax-cloth": {
-      "type": "greek-shelter-blanket",
-      "holder": "greek-greek-camp",
       "requires": [
         {
           "kind": "flag",
@@ -5418,6 +5469,7 @@
       "name": "Creon's Writ",
       "seed": "Creon’s written leave for the household to bury the brother.",
       "holder": "greek-creon",
+      "office": "greek-palace",
       "art": "assets/greek-drama/creon-writ.webp",
       "author": "greek-creon",
       "claims": [
@@ -5491,34 +5543,21 @@
       "name": "Bow of Heracles",
       "holder": "greek-story-euripides-andromache-first",
       "art": "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp",
-      "seed": "The object Philoctetes asks you to bring to the dispute."
+      "seed": "The object Philoctetes asks you to bring to the dispute.",
+      "scattersAboard": true
     },
-    "greek-story-euripides-alcestis-object": {
-      "name": "Alcestis’s mourning cloth",
-      "holder": "greek-story-sophocles-women-of-trachis-first",
-      "art": "assets/greek-drama/repertoire-greek-story-euripides-alcestis-object.webp",
-      "seed": "The object The Servant of Alcestis asks you to bring to the dispute."
-    },
-    "greek-story-euripides-medea-object": {
-      "type": "greek-shelter-blanket",
-      "holder": "greek-troezen",
-      "requires": [
-        {
-          "kind": "any",
-          "conditions": [
-            {
-              "kind": "choice",
-              "key": "greek-story-euripides-hippolytus-outcome",
-              "value": "first"
-            },
-            {
-              "kind": "choice",
-              "key": "greek-story-euripides-hippolytus-outcome",
-              "value": "second"
-            }
-          ]
-        }
-      ]
+    "greek-bowstring": {
+      "name": "Bowstring",
+      "startsUsed": true,
+      "holder": "greek-piraeus",
+      "art": "assets/greek-drama/wool.webp",
+      "seed": "A tightly plied string, cut to the length of a great bow. Jocasta weaves a fresh one from Wool on the Loom.",
+      "locked": {
+        "by": "greek-story-euripides-phoenician-women-first",
+        "tool": "greek-loom",
+        "consumes": ["greek-wool-fillets"]
+      },
+      "scattersAboard": true
     },
     "greek-story-euripides-hecuba-object": {
       "name": "Polydorus’s Gold",
@@ -5544,17 +5583,16 @@
       "art": "assets/greek-drama/repertoire-greek-story-euripides-hecuba-object.webp",
       "seed": "The object Hecuba asks you to bring to the dispute."
     },
-    "greek-story-euripides-trojan-women-object": {
-      "type": "greek-shelter-blanket",
-      "holder": "greek-story-euripides-rhesus-first"
-    },
-    "greek-story-euripides-tauris-object": {
-      "type": "greek-shelter-blanket",
-      "holder": "greek-story-aeschylus-prometheus-bound-first"
-    },
     "greek-story-euripides-ion-object": {
       "name": "Delphic cradle basket",
-      "holder": "greek-story-aeschylus-eumenides-first",
+      "holder": "greek-ion-court",
+      "home": "greek-ion-court",
+      "startsUsed": true,
+      "locked": {
+        "by": "greek-story-euripides-ion-first",
+        "consumes": ["greek-ion-weaving", "greek-ion-gorgon", "greek-ion-serpents"]
+      },
+      "absentReturn": true,
       "art": "assets/greek-drama/repertoire-greek-story-euripides-ion-object.webp",
       "seed": "The object The Pythia asks you to bring to the dispute."
     },
@@ -5563,30 +5601,6 @@
       "holder": "greek-story-euripides-phoenician-women-first",
       "art": "assets/greek-drama/repertoire-greek-story-euripides-bacchae-object.webp",
       "seed": "The object Cadmus asks you to bring to the dispute."
-    },
-    "greek-story-euripides-iphigenia-at-aulis-object": {
-      "type": "greek-shelter-blanket",
-      "holder": "greek-story-euripides-hecuba-second",
-      "requires": [
-        {
-          "kind": "flag",
-          "key": "greek-story-euripides-hecuba-heard",
-          "value": true
-        }
-      ]
-    },
-    "greek-story-euripides-cyclops-object": {
-      "name": "Wine Skin from the Ship",
-      "holder": "greek-story-sophocles-philoctetes-second",
-      "requires": [
-        {
-          "kind": "flag",
-          "key": "greek-story-sophocles-philoctetes-heard",
-          "value": true
-        }
-      ],
-      "art": "assets/greek-drama/wine-skin.png",
-      "seed": "The object Silenus asks you to bring to the dispute."
     },
     "greek-story-aristophanes-knights-object": {
       "name": "Covered Pantry Basket",
@@ -5636,12 +5650,6 @@
       "art": "assets/greek-drama/repertoire-greek-story-aristophanes-wasps-object.webp",
       "seed": "The object Philocleon asks you to bring to the dispute."
     },
-    "greek-story-aristophanes-peace-object": {
-      "name": "Hauling Rope",
-      "holder": "greek-piraeus-pilot",
-      "art": "assets/greek-drama/repertoire-greek-story-aristophanes-peace-object.webp",
-      "seed": "The object Trygaeus asks you to bring to the dispute."
-    },
     "greek-story-aristophanes-lysistrata-object": {
       "name": "Treasury Key",
       "holder": "greek-story-aristophanes-knights-first",
@@ -5660,19 +5668,6 @@
       ],
       "art": "assets/greek-drama/repertoire-greek-story-aristophanes-thesmophoria-object.webp",
       "seed": "The object The First Woman asks you to bring to the dispute."
-    },
-    "greek-story-aristophanes-frogs-object": {
-      "type": "greek-jurors-pay",
-      "holder": "greek-story-aristophanes-peace-second",
-      "home": "greek-divine-heights",
-      "absentReturn": true,
-      "requires": [
-        {
-          "kind": "flag",
-          "key": "greek-story-aristophanes-peace-heard",
-          "value": true
-        }
-      ]
     },
     "greek-story-aristophanes-wealth-object": {
       "name": "Wealth's First Coin",
@@ -5921,8 +5916,26 @@
     {
       "from": "greek-eleusis-lower-precinct",
       "to": "greek-underworld",
-      "travelerRequires": [{"kind": "holding", "item": "greek-doom-card", "role": "actor"}],
+      "travelerRequires": [{"kind": "any", "conditions": [
+        {"kind": "holding", "item": "greek-doom-card", "role": "actor"},
+        {"kind": "box_opened", "box": "greek-underworld"}
+      ]}],
       "sealed": {"quest": {"kind": "item", "target": "greek-doom-card"}}
+    },
+    {
+      "from": "greek-sanctuary",
+      "to": "greek-fates-terrace",
+      "requires": [
+        {"kind": "clock", "from": 0, "to": 8},
+        {"kind": "actor_at", "place": "greek-fates-terrace", "actors": ["greek-tiresias"]}
+      ],
+      "sealed": {"quest": {"kind": "place", "target": "greek-fates-terrace"}}
+    },
+    {
+      "from": "greek-sanctuary",
+      "to": "greek-fates-terrace",
+      "travelerRequires": [{"kind": "traveler_is", "actors": ["fate-blind", "fate-death", "fate-mute", "fate-exile", "fate-raving", "fate-mad", "greek-tiresias"]}],
+      "sealed": {"quest": {"kind": "place", "target": "greek-fates-terrace"}}
     }
   ],
   "choices": [
@@ -6006,6 +6019,11 @@
             "item": "greek-wine-skin",
             "actor": "greek-guard"
           }
+        },
+        {
+          "kind": "holding",
+          "item": "greek-guards-spear",
+          "actor": "greek-guard"
         }
       ],
       "effects": [
@@ -6021,7 +6039,7 @@
       "id": "greek-creon-grants-writ",
       "subject": "greek-creon",
       "at": "greek-palace",
-      "text": "Ismene holds up the token. “I speak for our house, and I ask for our brother.” Creon hears her out and hands you his writ. “Give this to the guard. Let the household bury him, and let the city see it done.”",
+      "text": "Ismene holds up the token. “I speak for our house, and I ask for our brother.” Creon hears her out and hands you his writ. “Take it, and my guards stand down. Let the household bury him, and let the city see it done.”",
       "fullHandsText": "Creon holds out his writ, but your hands are full.",
       "humanOnly": true,
       "requires": [
@@ -6097,7 +6115,7 @@
       "at": "greek-well",
       "humanOnly": true,
       "on": "talk",
-      "text": "The Elder sings Helen home from Troy, with no phantom in her place. He sends you to the Scylla at Pagasae to ask Philon for the Lemnos course before sailing on to Homecoming Beach.",
+      "text": "The Elder sings Helen home from Troy, with no phantom in her place. He sends you to the Scylla at Pagasae to ask Philon for the Lemnos course, then to sail on by Thrace to Homecoming Beach.",
       "requires": [
         {
           "kind": "choice_unset",
@@ -6793,7 +6811,7 @@
     },
     {
       "id": "greek-ajax-learn-shield-odysseus",
-      "subject": "greek-ajax-odysseus",
+      "subject": "greek-odysseus",
       "at": "greek-greek-camp",
       "requires": [
         {
@@ -6921,7 +6939,7 @@
     },
     {
       "id": "greek-ajax-deliver-plea",
-      "subject": "greek-ajax-odysseus",
+      "subject": "greek-odysseus",
       "at": "greek-greek-camp",
       "requires": [
         {
@@ -6952,7 +6970,7 @@
     },
     {
       "id": "greek-ajax-choose-public",
-      "subject": "greek-ajax-odysseus",
+      "subject": "greek-odysseus",
       "at": "greek-greek-camp",
       "requires": [
         {
@@ -7057,7 +7075,7 @@
     },
     {
       "id": "greek-ajax-witness-appeal",
-      "subject": "greek-ajax-odysseus",
+      "subject": "greek-odysseus",
       "at": "greek-greek-camp",
       "requires": [
         {
@@ -7128,7 +7146,7 @@
         },
         {
           "kind": "item_at",
-          "item": "greek-ajax-cloth",
+          "item": "greek-shelter-blanket",
           "place": "greek-ajax-grave"
         }
       ],
@@ -7169,7 +7187,7 @@
         },
         {
           "kind": "item_at",
-          "item": "greek-ajax-cloth",
+          "item": "greek-shelter-blanket",
           "place": "greek-ajax-grave"
         },
         {
@@ -7184,6 +7202,10 @@
         }
       ],
       "effects": [
+        {
+          "kind": "retire_item",
+          "item": "greek-shelter-blanket"
+        },
         {
           "kind": "set_flag",
           "key": "greek-ajax-buried",
@@ -7296,7 +7318,7 @@
         },
         {
           "kind": "item_at",
-          "item": "greek-ajax-cloth",
+          "item": "greek-shelter-blanket",
           "place": "greek-ajax-grave"
         },
         {
@@ -7311,6 +7333,10 @@
         }
       ],
       "effects": [
+        {
+          "kind": "retire_item",
+          "item": "greek-shelter-blanket"
+        },
         {
           "kind": "set_flag",
           "key": "greek-ajax-buried",
@@ -7423,7 +7449,7 @@
         },
         {
           "kind": "item_at",
-          "item": "greek-ajax-cloth",
+          "item": "greek-shelter-blanket",
           "place": "greek-ajax-grave"
         },
         {
@@ -7443,6 +7469,10 @@
         }
       ],
       "effects": [
+        {
+          "kind": "retire_item",
+          "item": "greek-shelter-blanket"
+        },
         {
           "kind": "set_flag",
           "key": "greek-ajax-buried",
@@ -7572,8 +7602,7 @@
       "effects": [
         {
           "kind": "retire_item",
-          "item": "greek-oil-flask",
-          "waitAtHome": true
+          "item": "greek-oil-flask"
         },
         {
           "kind": "set_flag",
@@ -7653,6 +7682,10 @@
           "kind": "set_flag",
           "key": "greek-burial-performed",
           "value": true
+        },
+        {
+          "kind": "bury",
+          "actor": "greek-polynices-shade"
         }
       ],
       "on": "give"
@@ -7695,8 +7728,7 @@
       "effects": [
         {
           "kind": "retire_item",
-          "item": "greek-oil-flask",
-          "waitAtHome": true
+          "item": "greek-oil-flask"
         },
         {
           "kind": "set_flag",
@@ -7723,7 +7755,7 @@
         },
         {
           "kind": "holding",
-          "item": "cloth",
+          "item": "greek-shelter-blanket",
           "role": "actor"
         },
         {
@@ -7735,7 +7767,7 @@
       "effects": [
         {
           "kind": "retire_item",
-          "item": "cloth"
+          "item": "greek-shelter-blanket"
         },
         {
           "kind": "set_flag",
@@ -9655,6 +9687,7 @@
       "greek-battlefield",
       "greek-palace",
       "greek-sanctuary",
+      "greek-fates-terrace",
       "greek-ship",
       "greek-scylla",
       "greek-athens",
@@ -9727,6 +9760,8 @@
       "greek-cithaeron-shrine",
       "greek-sicily",
       "greek-acharnae",
+      "greek-wine-press",
+      "greek-olive-press",
       "greek-jury-house",
       "greek-divine-heights",
       "greek-bird-wilderness",
@@ -9775,7 +9810,7 @@
       "greek-marathon-keeper",
       "greek-ajax-tecmessa",
       "greek-ajax-teucer",
-      "greek-ajax-odysseus",
+      "greek-odysseus",
       "greek-story-aeschylus-persians-first",
       "greek-story-aeschylus-persians-second",
       "greek-story-aeschylus-seven-thebes-first",
@@ -9792,7 +9827,6 @@
       "greek-story-sophocles-women-of-trachis-second",
       "greek-story-sophocles-oedipus-tyrannus-first",
       "greek-story-sophocles-philoctetes-first",
-      "greek-story-sophocles-philoctetes-second",
       "greek-story-euripides-alcestis-first",
       "greek-story-euripides-alcestis-second",
       "greek-story-euripides-medea-first",
@@ -9861,32 +9895,25 @@
       "greek-creon-writ",
       "greek-household-token",
       "greek-doom-card",
+      "greek-painting-tiresias",
       "greek-figs",
       "greek-wine-skin",
       "greek-wheat",
       "greek-ajax-shield",
-      "greek-ajax-cloth",
       "greek-ajax-tools",
       "greek-shelter-blanket",
       "greek-story-aeschylus-agamemnon-object",
       "greek-story-aeschylus-eumenides-object",
       "greek-story-sophocles-women-of-trachis-object",
       "greek-story-sophocles-philoctetes-object",
-      "greek-story-euripides-alcestis-object",
-      "greek-story-euripides-medea-object",
+      "greek-bowstring",
       "greek-story-euripides-hecuba-object",
-      "greek-story-euripides-trojan-women-object",
-      "greek-story-euripides-tauris-object",
       "greek-story-euripides-ion-object",
       "greek-story-euripides-bacchae-object",
-      "greek-story-euripides-iphigenia-at-aulis-object",
-      "greek-story-euripides-cyclops-object",
       "greek-story-aristophanes-knights-object",
       "greek-story-aristophanes-wasps-object",
-      "greek-story-aristophanes-peace-object",
       "greek-story-aristophanes-lysistrata-object",
       "greek-story-aristophanes-thesmophoria-object",
-      "greek-story-aristophanes-frogs-object",
       "greek-story-aristophanes-wealth-object"
     ],
     "choices": [
@@ -10383,7 +10410,7 @@
     },
     {
       "id": "greek-ajax-shield-odysseus",
-      "speaker": "greek-ajax-odysseus",
+      "speaker": "greek-odysseus",
       "at": "greek-greek-camp",
       "text": "Odysseus says the shield should go to Eurysaces, the son Ajax left in Tecmessa’s care at the household tent.",
       "requires": [
@@ -10428,7 +10455,12 @@
         "greek-story-euripides-phoenician-women-first",
         "greek-story-aeschylus-seven-thebes-first",
         "greek-story-aeschylus-seven-thebes-second",
+        "greek-eteocles",
         "greek-theban-guard"
+      ],
+      "rivals": [
+        "greek-eteocles",
+        "greek-polynices-shade"
       ],
       "guard": "greek-theban-guard",
       "posts": [],
@@ -10446,6 +10478,7 @@
         "greek-story-aeschylus-suppliant-women-second",
         "greek-argive-guard"
       ],
+      "rivals": ["greek-adrastus", "greek-polynices-shade"],
       "guard": "greek-argive-guard",
       "posts": [
         {
@@ -10519,6 +10552,7 @@
         "greek-guard",
         "greek-elder"
       ],
+      "rivals": ["greek-creon", "greek-polynices-shade"],
       "guard": "greek-guard",
       "posts": [
         {
@@ -10547,8 +10581,10 @@
       "members": [
         "greek-antigone",
         "greek-ismene",
-        "greek-oedipus-guard"
+        "greek-oedipus-guard",
+        "greek-baker"
       ],
+      "rivals": [["greek-colonus-keeper", "greek-polynices-shade"], "greek-creon"],
       "guard": "greek-oedipus-guard",
       "posts": [],
       "want": "greek-household-token",
@@ -10560,13 +10596,15 @@
       "id": "greek-war-thebes-argos",
       "factions": ["greek-thebans", "greek-argives"],
       "item": "greek-olive-branch",
-      "text": "Adrastus takes the Olive Bough and lays it on the altar. The Thebans and the Argives are at peace, and Thebes gives up the Argive dead to their mothers at Eleusis."
+      "bough": "Theban Olive Bough",
+      "text": "Adrastus takes the Theban Olive Bough and lays it on the altar. The Thebans and the Argives are at peace, and Thebes gives up the Argive dead to their mothers at Eleusis."
     },
     {
       "id": "greek-war-athens-sparta",
       "factions": ["greek-athenians", "greek-spartans"],
       "item": "greek-olive-branch",
-      "text": "Lampito takes the Olive Bough and lays it on the treasury steps. The Athenians and the Spartans are at peace, and the Megarian may sell at Acharnae again."
+      "bough": "Athenian Olive Bough",
+      "text": "Lampito takes the Athenian Olive Bough and lays it on the treasury steps. The Athenians and the Spartans are at peace, and the Megarian may sell at Acharnae again."
     }
   ]
 }

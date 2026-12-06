@@ -1,0 +1,136 @@
+import { describe, expect, it } from "vitest";
+import { createWorld, encodeSave, decodeSave, legalActions, questOffers, validateWorld } from "../v2/card-game/world.mjs";
+import { cardPlay, playLabel, TOO_MANY_ITEMS } from "../v2/card-game/cards.mjs";
+import { conditionMet } from "../v2/card-game/pack-rules.mjs";
+import { hub, packDefinition, packPlaces, packThings } from "../v2/card-game/pack-registry.mjs";
+import { packProblems } from "../v2/card-game/pack-schema.mjs";
+import { settleForms } from "../v2/card-game/world/forms.mjs";
+import { rankOf } from "../v2/card-game/level-tiers.mjs";
+import { levelOf } from "../v2/card-game/want.mjs";
+import { goalsOf } from "../v2/card-game/world/lock-goals.mjs";
+import { isLockedBox } from "../v2/card-game/locked-box.mjs";
+import { buildPackGraph, LATCH_KINDS } from "../scripts/lib/level-graph.mjs";
+import { act, lifeIn } from "./helpers/play.mjs";
+
+const precinct = "greek-eleusis-lower-precinct", beyond = "greek-underworld";
+const curse = "greek-doom-card", prophet = "greek-tiresias", ismene = "greek-ismene";
+const pack = packDefinition("greek-drama");
+const route = pack.routes.find((r) => r.from === precinct && r.to === beyond);
+const opened = { kind: "box_opened", box: beyond };
+const canEnter = (s, actor) => legalActions(s, actor).some((a) => a.kind === "move" && a.target === beyond);
+const reload = (s) => decodeSave(encodeSave(s));
+function world() {
+  const s = createWorld({ opening: false, seed: 17, packScopes: { "greek-drama": "full" } });
+  s.sharedVersion = 1;
+  s.controlledActors = s.presentActors = s.heldActors = ["vale", "mara"];
+  s.items["greek-household-token"].holder = ismene;
+  for (const level of [4, 6]) {
+    s.actors[ismene].level = rankOf(level);
+    settleForms(s, () => {});
+  }
+  for (const id of ["vale", "mara", prophet]) {
+    s.actors[id].place = precinct;
+    s.actors[id].visited = [...new Set([...s.actors[id].visited, precinct])];
+  }
+  Object.assign(s.actors[prophet].trust, { vale: 3, mara: 3 });
+  s.packs[pack.id].met[prophet] = s.turn;
+  validateWorld(s);
+  return s;
+}
+const accept = (s) => act(s, { kind: "ask", item: curse, target: prophet });
+
+describe("the Underworld door opens once for the whole world", () => {
+  lifeIn(false);
+
+  it("starts locked for both travelers and traces the lock to accepting the card", () => {
+    const s = reload(world());
+    expect(conditionMet(s, opened, null)).toBe(false);
+    expect(goalsOf(s, pack.id, route.travelerRequires, "vale"))
+      .toEqual([{ kind: "item", target: curse }]);
+    for (const id of ["vale", "mara"]) expect(canEnter(s, id)).toBe(false);
+    expect(isLockedBox(s, beyond)).toBe(true);
+  });
+
+  it("records a real accepted Ask, applies Death, and opens access to the other traveler", () => {
+    const s = accept(world());
+    expect(s.items[curse].holder).toBe("vale");
+    expect(s.actors.vale.doom).toMatchObject({ by: prophet, card: curse, turn: s.turn });
+    expect(s.actors.vale.fateCards.death).toBe(s.turn);
+    expect(s.opened[beyond]).toEqual(["vale"]);
+    expect(conditionMet(s, opened, null)).toBe(true);
+    expect(s.actors.mara.doom).toBeUndefined();
+    for (const id of ["vale", "mara"]) expect(canEnter(s, id)).toBe(true);
+  });
+
+  it("offers the Death Curse on the door itself, with Tiresias far away", () => {
+    const s = world();
+    s.actors[prophet].place = "greek-fates-terrace";
+    expect(questOffers(s)).toEqual([]);
+    const door = cardPlay(s, [beyond]);
+    expect(playLabel(door.action)).toBe("Accept the Death Curse");
+    const next = reload(act(s, { key: door.action.key }));
+    expect(next.items[curse].holder).toBe("vale");
+    expect(next.actors.vale.doom).toMatchObject({ by: prophet, card: curse });
+    expect(next.actors.vale.fateCards.death).toBe(next.turn);
+    expect(next.opened[beyond]).toEqual(["vale"]);
+    for (const id of ["vale", "mara"]) expect(canEnter(next, id)).toBe(true);
+    expect(cardPlay(next, [beyond]).action).toMatchObject({ kind: "move", target: beyond });
+  });
+
+  it("names full hands on the door instead of the curse", () => {
+    const s = world();
+    for (const id of Object.keys(s.items).filter((id) => id !== curse && s.items[id].holder !== "vale").slice(0, 3))
+      s.items[id].holder = "vale";
+    expect(cardPlay(s, [beyond])).toMatchObject({ action: undefined, hint: TOO_MANY_ITEMS });
+  });
+
+  it("stays open after dropping, another traveler taking, returning, and reloading", () => {
+    let s = act(accept(world()), { kind: "drop", item: curse });
+    for (const id of ["vale", "mara"]) expect(canEnter(s, id)).toBe(true);
+    s = act(s, { kind: "take", item: curse }, "mara");
+    expect(s.actors.mara.doom.card).toBe(curse);
+    expect(s.opened[beyond]).toEqual(["vale"]);
+    s = act(s, { kind: "give", item: curse, target: "vale" }, "mara");
+    expect(s.items[curse].holder).toBe("vale");
+    s = reload(s);
+    expect(s.opened[beyond]).toEqual(["vale"]);
+    expect(goalsOf(s, pack.id, route.travelerRequires, "mara")).toEqual([]);
+    for (const id of ["vale", "mara"]) {
+      expect(canEnter(s, id)).toBe(true);
+      s = act(s, { kind: "move", target: beyond }, id);
+      expect(s.actors[id].place).toBe(beyond);
+    }
+    expect(reload(s).opened[beyond]).toEqual(["vale"]);
+  });
+
+  it("keeps the latch when Tiresias reclaims the card at his next level", () => {
+    let s = accept(world());
+    s.actors[prophet].level = rankOf(levelOf(s, prophet) + 1);
+    s = act(s, { kind: "wait" });
+    expect(s.items[curse].holder).toBe(prophet);
+    expect(reload(s).opened[beyond]).toEqual(["vale"]);
+    for (const id of ["vale", "mara"]) expect(canEnter(s, id)).toBe(true);
+  });
+
+  it("validates a box reference and rejects missing references and extra fields", () => {
+    const candidate = structuredClone(pack);
+    const door = candidate.routes.find((r) => r.from === precinct && r.to === beyond);
+    const problems = (condition) => {
+      door.travelerRequires = [condition];
+      return packProblems(candidate, hub, Object.keys(packPlaces), Object.keys(packThings))
+        .filter((p) => p.includes("closed condition vocabulary"));
+    };
+    expect(problems(opened)).toEqual([]);
+    expect(problems({ ...opened, box: "missing-door" })).not.toEqual([]);
+    expect(problems({ ...opened, actor: "vale" })).not.toEqual([]);
+  });
+
+  it("models the permanent record separately from the live card custody in maps", () => {
+    const graph = buildPackGraph(pack, hub);
+    const gate = graph.mission.gates.find((g) => g.id === `route:${precinct}>${beyond}`);
+    expect(LATCH_KINDS).toContain("box_opened");
+    expect(gate.latch).toContain(`box_opened(box=${beyond})`);
+    expect(gate.live).toContain(`holding(item=${curse},role=actor)`);
+    expect(gate.words).toContain("has been opened in this world");
+  });
+});

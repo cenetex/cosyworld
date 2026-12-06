@@ -1,5 +1,5 @@
 import merged from "../merged-items.json" with { type: "json" };
-import { gone, usedUp } from "../item-use.mjs";
+import { bringBack, gone, useUp, usedUp } from "../item-use.mjs";
 import { humanAvatarIds } from "../human-cast.mjs";
 import { entityEnabled, packThings } from "../pack-registry.mjs";
 import { rootHolder } from "./items.mjs";
@@ -12,6 +12,41 @@ const moved = (s, id) =>
 const untouched = (s, id) =>
   !gone(s, id) && !s.items[id].history.length &&
   (usedUp(s, id) || s.items[id].holder === authoredHolder(id));
+
+export function upgradeWillowsBank(s) {
+  const bank = "willows-bank", camp = "willows-camp";
+  const paddle = s.items?.["willows-paddle"], rope = s.items?.["willows-rope"];
+  if (!paddle || !rope) return;
+  if (gone(s, "willows-rope")) {
+    s.gone = s.gone.filter((id) => id !== "willows-rope");
+    if (!s.gone.length) delete s.gone;
+  }
+  const laid = rope.holder === bank && !usedUp(s, "willows-rope") &&
+    (s.packs.willows.revision >= 9 || rope.history.length > 0);
+  const freed = laid || paddle.holder !== bank || paddle.history.length > 0 ||
+    Boolean(s.opened?.["willows-paddle"]?.length);
+  if (!freed) useUp(s, "willows-paddle", bank);
+  else if (usedUp(s, "willows-paddle") && !gone(s, "willows-paddle"))
+    bringBack(s, "willows-paddle", paddle.holder);
+  if (laid) useUp(s, "willows-rope", camp);
+  else if (rope.holder === "willows-swede" && !rope.history.length)
+    rope.holder = camp;
+}
+
+function ropePriority(s, id, start) {
+  if (gone(s, id) || usedUp(s, id)) return -1;
+  const owner = rootHolder(s, id);
+  if (humanAvatarIds.includes(owner)) return s.actors[owner].heldItem === id ? 3 : 2;
+  return s.items[id].history.length || s.items[id].holder !== start ? 1 : 0;
+}
+
+function transferCustody(s, old, to) {
+  if (old === "greek-story-aristophanes-peace-object" && to === "willows-rope") {
+    const from = ropePriority(s, old, "greek-piraeus-pilot");
+    return from > 0 && from > ropePriority(s, to, "willows-camp");
+  }
+  return moved(s, old) && untouched(s, to);
+}
 
 function enabledWhenMade(s, id) {
   if (!usedUp(s, id)) return entityEnabled(s, id);
@@ -64,7 +99,7 @@ export function mergeItems(s, merges = merged) {
   const taken = new Set(), placed = new Map();
   for (const [old, to] of [...pairs].sort((a, b) => human(a[0]) - human(b[0]))) {
     const item = s.items[old];
-    if (moved(s, old) && !taken.has(to) && untouched(s, to) && enabledWhenMade(s, to)) {
+    if (!taken.has(to) && transferCustody(s, old, to) && enabledWhenMade(s, to)) {
       if (usedUp(s, to)) s.usedUp = s.usedUp.filter((id) => id !== to);
       Object.assign(s.items[to], { holder: item.holder, history: item.history });
       taken.add(to);

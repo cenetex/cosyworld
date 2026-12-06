@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 const rites = vi.hoisted(() =>
   [
     ["greek-honey-cake", true],
-    ["greek-wine-skin", undefined],
+    ["greek-shovel", undefined],
   ].map(([item, forGood]) => ({
     id: `greek-test-keep-${item}`,
     subject: "greek-baker",
@@ -41,7 +41,7 @@ import { packProblems, packWarnings } from "../v2/card-game/pack-schema.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
 
 const CAKE = "greek-honey-cake",
-  WINE = "greek-wine-skin";
+  KEPT = "greek-shovel";
 const edited = (change = () => {}) => {
   const p = structuredClone(packDefinition("greek-drama"));
   change(p);
@@ -52,6 +52,7 @@ const problems = (change) =>
     edited(change),
     hub,
     packDefinitions.flatMap((d) => Object.keys(d.places)),
+    packDefinitions.flatMap((p) => Object.keys(p.items || {})),
   ).join(" ");
 const effect = (p, id) => p.choices.find((c) => c.id === id).effects;
 function atCourtyard() {
@@ -59,7 +60,7 @@ function atCourtyard() {
   s.crossings["pond-greek-harbor"].discovered = true;
   s.actors.vale.place = s.actors["greek-baker"].place = "greek-courtyard";
   s.actors.vale.visited.push("pond", "greek-courtyard");
-  for (const id of [CAKE, WINE]) s.items[id].holder = "vale";
+  for (const id of [CAKE, KEPT]) s.items[id].holder = "vale";
   for (const id of ["lamp", "cloth"]) s.items[id].holder = "pond";
   return s;
 }
@@ -116,11 +117,11 @@ describe("a retire_item marked forGood", () => {
   });
 
   it("still sends the thing home when the use is not marked", () => {
-    const s = given(atCourtyard(), WINE);
+    const s = given(atCourtyard(), KEPT);
     expect(s.gone).toBeUndefined();
-    expect(s.usedUp).not.toContain(WINE);
-    expect(s.items[WINE].holder).toBe("greek-courtyard");
-    expect(neverBack(s, WINE)).toBe(false);
+    expect(s.usedUp).not.toContain(KEPT);
+    expect(s.items[KEPT].holder).toBe(packDefinition("greek-drama").items[KEPT].home);
+    expect(neverBack(s, KEPT)).toBe(false);
   });
 
   it("uses nothing up when the play is refused", () => {

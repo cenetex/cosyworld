@@ -4,7 +4,8 @@ import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
 import { academyQuestText } from "./rules.mjs";
-import { shadeUnseen } from "./rules.mjs";
+import { fateCardIds, fateCardOf, fateName, shadeUnseen } from "./rules.mjs";
+import { curseOffer, placeCraftOutput } from "./rules.mjs";
 
 // The boxes shut at the player's place: the one list the rules keep (rules
 // 133, world/boxes.mjs). The hand draws each face down and the context
@@ -40,7 +41,7 @@ export function availableCards(world) {
     items
       .filter((id) => world.items[id].holder === holder)
       .flatMap((id) => [id, ...after(id)]);
-  const destinations = exits(world, here, player).filter(
+  const destinations = exits(world, here, player, null, true).filter(
     (place) =>
       !world.presentActors ||
       world.presentActors.filter((id) => world.actors[id]?.place === place)
@@ -62,7 +63,7 @@ export function availableCards(world) {
     .map((box) => box.id)
     .filter((id) => !destinations.includes(id));
   return [
-    ...cast.flatMap((id) => [id, ...after(id)]),
+    ...cast.flatMap((id) => [id, ...after(id), ...fateCardIds(world, id)]),
     ...(road && destinations.includes(road[0]) ? [road[0]] : []),
     here,
     ...after(here),
@@ -83,7 +84,7 @@ export const metSince = (world, turn) =>
     world.opening?.met, world.packs?.[packPeople[id]?.packId]?.met,
   ].some((met) => met?.[id] > turn));
 export function cardType(id) {
-  return things[id] ? "item" : people[id] ? "avatar" : "location";
+  return things[id] || id?.startsWith?.("fate:") ? "item" : people[id] ? "avatar" : "location";
 }
 
 const PLAY_ORDER = ["talk", "wait", "threaten", "guard", "intercept", "attack"];
@@ -152,7 +153,7 @@ export function asleepReason(world, selected) {
 // rules own the goals (`box.goals`, world/boxes.mjs); a box with none shows
 // only that it is shut.
 export const LOCKED_BOX = "A locked box.";
-export function lockWords(world, id, known = () => false) {
+export function lockWords(world, id, known = () => false, limit = Infinity) {
   const box = shutBox(world, id);
   if (!box) return null;
   const academy = academyQuestText(world, id);
@@ -161,7 +162,7 @@ export function lockWords(world, id, known = () => false) {
   const text = joinWants(
     (box.goals.length ? box.goals : box.want ? [box.want] : [])
       // The locked card itself cannot explain how to open it.
-      .filter((goal) => goal.target !== id),
+      .filter((goal) => goal.target !== id).slice(0, limit),
     (goal) => {
       const quest = { actor, ...goal };
       return questCaption(quest, false, questVerb(world, quest), known);
@@ -198,7 +199,17 @@ function invitationReason(world, selected) {
 export function cardPlay(world, selected) {
   return playFromHand(world, [...new Set(selected)], availableCards(world));
 }
+export const fateReason = (world, id) => {
+  const card = fateCardOf(world, id);
+  if (!card) return null;
+  const curse = { blind: "blindness", mute: "muteness", mad: "madness" }[card.fate] ?? fateName(card.fate).toLowerCase();
+  return card.carried
+    ? `${nameOf(card.holder)} holds the ${fateName(card.fate)} Curse.`
+    : `${nameOf(card.holder)} is cursed with ${curse}.`;
+};
 function playFromHand(world, cards, available) {
+  const fated = cards.find((id) => fateCardOf(world, id));
+  if (fated) return { action: null, hint: fateReason(world, fated) };
   const own = selectionPlay(world, cards, available);
   if (
     own.action ||
@@ -268,10 +279,13 @@ function selectionPlay(world, selected, available = availableCards(world)) {
         id === here
           ? fixturesOn(id, actions)[0] || wait
           : find("move", null, id) ||
-              find("course", null, id),
-        sealedReason(world, id) || `Travel to ${nameOf(id)}.`,
+              find("course", null, id) ||
+              actions.find((a) => a.kind === "accept" && a.curse && a.box === id),
+        (curseOffer(world, player, id)?.full && TOO_MANY_ITEMS) ||
+          sealedReason(world, id) || `Travel to ${nameOf(id)}.`,
       );
-    if (id === currentActor(world)) return result(find("guard") || wait);
+    if (id === currentActor(world))
+      return result(actions.find((a) => a.kind === "accept" && a.label === "Collect" && a.tarot !== undefined) || find("guard") || wait);
     if (people[id])
       return result(
         find("bury", null, id) || find("talk", null, id) || find("attack", null, id),
@@ -434,6 +448,17 @@ export function cardActions(world, selected) {
 }
 
 function shownPlay(world, action) {
+  const output = placeCraftOutput(world, action);
+  if (output === "willows-paddle") return {
+    ...action,
+    label: "Lay",
+    shown: `${nameOf(action.actor)} lowers the Rope over the Crumbling Bank.`,
+  };
+  if (output) return {
+    ...action,
+    label: "Press",
+    shown: `${nameOf(action.actor)} presses ${nameOf(action.item)} at ${nameOf(action.target)}.`,
+  };
   if (
     action?.kind === "wait" &&
     !action.guards &&
@@ -521,6 +546,7 @@ export function restPlays(world, actions, again, cards = []) {
 }
 
 export function cardObservation(world, id) {
+  if (fateCardOf(world, id)) return fateReason(world, id);
   const item = world.items[id];
   if (item) {
     const observations = [];

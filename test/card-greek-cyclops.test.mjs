@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { cardPlay } from "../v2/card-game/cards.mjs";
 import { entityActive, packGiveChoice } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
-import { encodeSave, legalActions } from "../v2/card-game/world.mjs";
+import { encodeSave } from "../v2/card-game/world.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import "./helpers/still-cast.mjs";
 
@@ -11,29 +11,23 @@ const cave = "greek-sicily";
 const stem = "greek-story-euripides-cyclops";
 const silenus = `${stem}-first`;
 const polyphemus = `${stem}-second`;
-const vesselWine = `${stem}-object`;
 const wine = "greek-wine-skin";
-const cheese = "greek-cyclops-silenus-cheese";
 
-it("trades the Theban Wine for a public respite before any opener and leaves the cheese", () => {
+it("trades the Theban Wine for a public respite before any opener", () => {
   const t = traveler(greekStart()).take(wine);
   t.s.actors.vale.place = cave;
   expect(entityActive(t.s, polyphemus)).toBe(true);
   expect(t.s.packs[pack].receipts[`${stem}-hear`]).toBeUndefined();
   expect(t.s.packs[pack].choices[`${stem}-outcome`]).toBeUndefined();
-  expect(entityActive(t.s, cheese)).toBe(false);
   const action = cardPlay(t.s, [wine, polyphemus]).action;
   expect(action).toMatchObject({ kind: "give", item: wine, target: polyphemus });
   expect(packGiveChoice(t.s, action)?.choiceId).toBe(`${stem}-second-answer`);
-  const originalVessel = structuredClone(t.s.items[vesselWine]);
 
   t.act("give", { item: wine, target: polyphemus });
   expect(t.s.packs[pack].receipts[`${stem}-hear`]).toBeUndefined();
   expect(t.s.packs[pack].receipts[`${stem}-second-answer`]).toBe(t.s.turn);
   expect(t.s.items[wine].holder).toBe("greek-courtyard");
-  expect(t.s.items[vesselWine]).toEqual(originalVessel);
   expect(t.s.gone ?? []).not.toContain(wine);
-  expect(entityActive(t.s, cheese)).toBe(true);
 
   const shared = dispatchShared({ op: "create", save: encodeSave(t.s) });
   expect(shared.ok, shared.error).toBe(true);
@@ -57,18 +51,17 @@ it("trades the Theban Wine for a public respite before any opener and leaves the
     world = result.world;
   };
   playAsMara("move", { target: cave });
-  playAsMara("take", { item: cheese });
-  expect(world.items[cheese].holder).toBe("mara");
+  expect(world.actors.mara.place).toBe(cave);
   expect(world.packs[pack].receipts[`${stem}-second-answer`]).toBe(t.s.turn);
 });
 
-it("still buys Silenus’s cheese with the ship’s distinct wineskin", () => {
-  const world = greekStart();
-  world.actors.vale.place = cave;
-  const t = traveler(world).talk(silenus).take(vesselWine);
-  t.act("give", { item: vesselWine, target: silenus });
+it("pays Silenus with the one Wine, which is made again for the guards", () => {
+  const t = traveler(greekStart()).take(wine);
+  t.s.actors.vale.place = cave;
+  t.talk(silenus);
+  t.act("give", { item: wine, target: silenus });
   expect(t.s.packs[pack].receipts[`${stem}-first-answer`]).toBe(t.s.turn);
-  expect(t.s.gone).toContain(vesselWine);
+  expect(t.s.gone ?? []).not.toContain(wine);
+  expect(t.s.usedUp).toContain(wine);
   expect(t.s.items[wine].holder).toBe("greek-courtyard");
-  expect(legalActions(t.s).some((action) => action.kind === "take" && action.item === cheese)).toBe(true);
 });

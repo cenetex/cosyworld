@@ -3,6 +3,9 @@ import cast from "./shared-cast.json" with { type: "json" };
 export const humanAvatars = cast.avatars;
 export const lamplessPlaces = cast.lampless;
 export const humanAvatarIds = humanAvatars.map((a) => a.id);
+export const fateAvatars = cast.fates;
+export const carriesCurse = (world, id) =>
+  fateAvatars.some((a) => a.id === id) && world.actors?.[id]?.fateStack?.length > 0;
 const avatarById = new Map();
 for (const a of humanAvatars)
   if (!avatarById.has(a.id)) avatarById.set(a.id, a);
@@ -59,7 +62,7 @@ export const humanHomePack = {
   schemaVersion: 1,
   id: "shared-homes",
   packId: "cosyworld.shared-homes",
-  revision: 1,
+  revision: 2,
   name: "Homes beside the shore",
   description:
     "Seven visitors bring their belongings and homes to the existing shore.",
@@ -82,8 +85,8 @@ export const humanHomePack = {
       },
     ]),
   ),
-  avatars: Object.fromEntries(
-    visitors.map((a) => [
+  avatars: Object.fromEntries([
+    ...visitors.map((a) => [
       a.id,
       {
         name: a.name,
@@ -101,7 +104,20 @@ export const humanHomePack = {
         values: { [a.item.id]: 8 },
       },
     ]),
-  ),
+    ...fateAvatars.map((a) => [
+      a.id,
+      {
+        name: a.name,
+        text: a.seed,
+        place: a.home,
+        home: a.home,
+        seed: a.seed,
+        requires: [{ kind: "shared_world" }],
+        portrait: a.image,
+        tastes: { likes: a.pleasure, sore: "Someone deciding for them", reason: a.pleasure },
+      },
+    ]),
+  ]),
   items: Object.fromEntries(
     visitors.map((a) => [
       a.item.id,

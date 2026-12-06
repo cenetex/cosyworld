@@ -86,6 +86,21 @@ fn only_known_senses_on_avatars_are_valid() {
 }
 
 #[test]
+fn a_fated_avatar_uses_its_new_expression() {
+    let mut c = scene(false);
+    for (voice, mode) in [
+        ("movement", expression::Mode::Movement),
+        ("emoji", expression::Mode::Emoji),
+    ] {
+        c.entities[0].expression = Some(voice.into());
+        assert!(senses::valid(&c.entities[0]));
+        assert_eq!(expression::of(&c.entities[0]), mode);
+    }
+    c.entities[1].expression = Some("movement".into());
+    assert!(!senses::valid(&c.entities[1]));
+}
+
+#[test]
 fn a_form_seed_replaces_the_profile_seed() {
     let mut c = scene(false);
     let before = messages(&c, &c.entities[0], Part::Line).system;

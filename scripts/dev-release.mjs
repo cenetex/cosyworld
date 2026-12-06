@@ -207,7 +207,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     for (const [key, value] of Object.entries(result)) console.log(`${key}=${value}`);
   } else {
     console.error(
-      "Usage: dev-release.mjs image-input <image commit> <commit> [<serving commit>] | materialize <serving dir> [<commit>] | pack <serving dir> <manifest> <archive> [<server>|carry] (docs/design/fast-deploys.md)",
+      "Usage: dev-release.mjs image-input <image commit> <commit> [<serving commit>] | materialize <serving dir> [<commit>] | pack <serving dir> <manifest> <archive> [<server>|carry]",
     );
     process.exit(2);
   }

@@ -1,0 +1,34 @@
+{
+  "tool": "built-in imagegen",
+  "created": "2026-12-05",
+  "records": [
+    {
+      "key": "underworldClosedDay",
+      "name": "underworld-door-closed-day",
+      "prompt": "Use case: precise-object-edit. Asset type: landscape painting for a classical Greek game location. Input image: EDIT TARGET. Change only the dark open stairwell entrance at the centre of the Lower Precinct into a clearly CLOSED ancient Greek underworld door. Put a fitted pair of heavy dark bronze door leaves across the opening at the bottom of its short steps, with restrained horizontal bronze bands and two simple ring handles. Follow the existing stone recess geometry; leave the triangular stone hood and wall torch where they are. The doors meet firmly shut, with no visible open gap. Preserve the entire surrounding painting: olive branches, cypress, distant hills, paving, right-hand stairway, camera position, architecture, warm sunset/day illumination, painterly textures, and wide landscape composition. No people, no text, no logos, no new ornaments, no glowing symbols. Keep the image opaque, full bleed, and the same aspect ratio as the reference.",
+      "reference": "assets/greek-drama/repertoire-greek-eleusis-lower-precinct.webp",
+      "source": "/Users/ratimics/.codex/generated_images/01a24319-a1e1-76d0-b39e-f5535de67713/exec-d2ad35c9-f097-4d10-9c59-17854e2e1051.png",
+      "original": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/underworld-door/underworld-door-closed-day.png",
+      "file": "assets/greek-drama/underworld-door-closed-day.webp",
+      "sourceSha256": "5295e09cb940b9caa748447d42bb17cf740321a0c8fc661eaa2135c14edcb513",
+      "runtimeSha256": "c6f51bb529363078660fc81c9e4a36a433122b23e525e7f6c8d7fe36588fd6b1",
+      "width": 1672,
+      "height": 941,
+      "review": "Closed bronze door; original location and time of day preserved; no characters or lettering."
+    },
+    {
+      "key": "underworldClosedNight",
+      "name": "underworld-door-closed-night",
+      "prompt": "Use case: precise-object-edit. Asset type: landscape painting for a classical Greek game location. Input image: EDIT TARGET. Change only the dark open stairwell entrance at the centre of the Lower Precinct into a clearly CLOSED ancient Greek underworld door. Put a fitted pair of heavy dark bronze door leaves across the opening at the bottom of its short steps, with restrained horizontal bronze bands and two simple ring handles. Follow the existing stone recess geometry; leave the triangular stone hood and wall torch where they are. The doors meet firmly shut, with no visible open gap. Preserve the entire surrounding painting: olive branches, cypress, distant hills, paving, right-hand stairway, camera position, architecture, moonlit night with the same wall torch burning illumination, painterly textures, and wide landscape composition. No people, no text, no logos, no new ornaments, no glowing symbols. Keep the image opaque, full bleed, and the same aspect ratio as the reference.",
+      "reference": "assets/greek-drama/repertoire-greek-eleusis-lower-precinct-night.webp",
+      "source": "/Users/ratimics/.codex/generated_images/01a24319-a1e1-76d0-b39e-f5535de67713/exec-76c3c9f2-939b-4046-b8b7-98bcb9932243.png",
+      "original": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/underworld-door/underworld-door-closed-night.png",
+      "file": "assets/greek-drama/underworld-door-closed-night.webp",
+      "sourceSha256": "20c108be7f3f22220e3b9a7b826de901493c23a9ece05c8ed3425e99ac56a17a",
+      "runtimeSha256": "56faad89ffea6c1e7f62aea1131405ca6b247b6b5ebbd57f65e9bc975aac83e9",
+      "width": 1672,
+      "height": 941,
+      "review": "Closed bronze door; original location and time of day preserved; no characters or lettering."
+    }
+  ]
+}

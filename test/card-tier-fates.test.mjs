@@ -23,7 +23,7 @@ const restore = () => {
 const portrait = packPeople[resident].portrait;
 const atLevel = (min) => [{ kind: "level", actor: resident, min }];
 const author = (form) =>
-  Object.assign(packPeople[resident], { home, levelAtHome: true, poses: [{ portrait, requires: atLevel(3), ...form }] });
+  Object.assign(packPeople[resident], { home, poses: [{ portrait, requires: atLevel(3), ...form }] });
 const banked = () => {
   const s = createWorld({ seed: 17 });
   s.actors.vale.place = "pond";
@@ -40,7 +40,7 @@ const wait = (s) => {
 describe("tier fates", () => {
   afterEach(restore);
 
-  it("a mute form speaks only in the emoji voice", () => {
+  it("a raving form speaks only in the emoji voice", () => {
     author({ expression: "emoji" });
     const before = banked();
     expect(voiced(before, resident, people[resident]).expression).toBeUndefined();
@@ -86,8 +86,27 @@ describe("tier fates", () => {
     expect(homeOf(resident, wanderer)).toBeNull();
   });
 
+  it("a mad form lays the Mad curse once, which lifts when the friend carries Death", () => {
+    author({ curses: ["mad"] });
+    const before = banked();
+    Object.assign(before.actors[resident].trust, { vale: 1, [friend]: 3 });
+    before.actors[friend].place = "greek-well";
+    let s = wait(before);
+    const a = () => s.actors[resident];
+    expect(a().curses.mad).toMatchObject({ by: resident, turn: s.turn });
+    expect(a().fateCards.mad).toBe(s.turn);
+    expect(a().want).toMatchObject({ kind: "person", target: friend, step: { verb: "attack" } });
+    s.actors[friend].doom = { by: "vale", turn: s.turn, tier: 1, want: true };
+    s = wait(s);
+    expect(a().curses?.mad).toBeUndefined();
+    expect(a().fateCards?.mad).toBeUndefined();
+    for (let i = 0; i < 3; i++) s = wait(s);
+    expect(a().form).toBe(0);
+    expect(a().curses?.mad).toBeUndefined();
+  });
+
   it("a mad form turns its want on the friend it trusts most, and fights them", () => {
-    author({ mad: true });
+    author({ curses: ["mad"] });
     const before = banked();
     Object.assign(before.actors[resident].trust, { vale: 1, [friend]: 3 });
     before.actors[friend].place = before.actors.vale.place = home;
@@ -104,9 +123,9 @@ describe("tier fates", () => {
       packProblems(definition, hub, Object.keys(packPlaces), Object.keys(packThings)).filter((p) => /rhapsode/u.test(p));
     const person = definition.avatars[resident];
     const form = (keys) => (person.poses = [{ portrait, requires: atLevel(3), ...keys }]);
-    form({ expression: "emoji", exile: true, unbelieved: true, mad: true });
+    form({ expression: "emoji", exile: true, unbelieved: true, curses: ["mad"] });
     expect(problems()).toEqual([]);
-    for (const bad of [{ expression: "speech" }, { mad: false }, { exile: true, home }]) {
+    for (const bad of [{ expression: "speech" }, { mad: true }, { curses: [] }, { curses: ["mad", "mad"] }, { exile: true, home }]) {
       form(bad);
       expect(problems().length).toBeGreaterThan(0);
     }
