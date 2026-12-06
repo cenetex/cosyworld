@@ -173,6 +173,7 @@ fn rules_text(context: &Context) -> impl Iterator<Item = &str> {
             e.facts
                 .iter()
                 .chain(e.between.iter().flat_map(|b| &b.facts))
+                .chain(e.place_evidence.iter().flatten())
                 .map(String::as_str)
                 .chain(
                     e.memories

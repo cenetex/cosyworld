@@ -88,7 +88,13 @@ pub(super) fn observations(context: &Context, entity: &Entity) -> Vec<String> {
         .as_deref()
         .and_then(here)
     {
-        if visible(&other.id) && other.holding.is_empty() && other.held_item.is_none() {
+        let obscured = context
+            .covered
+            .iter()
+            .chain(&context.concealed)
+            .any(|id| kind(id, "item"));
+        if !obscured && visible(&other.id) && other.holding.is_empty() && other.held_item.is_none()
+        {
             lines.push(format!("{} has empty hands.", super::name(&other.id)));
         }
     }
@@ -237,6 +243,7 @@ mod tests {
         assert!(remembered.is_none());
         let prompt = super::super::messages(&c, speaker, Part::Line);
         assert!(!prompt.assistant.contains("What I remember here"));
+        assert!(!prompt.assistant.contains("has empty hands"));
         let requests = requests.lock().unwrap();
         assert_eq!(requests.len(), 1);
         assert!(!turn_of(&requests[0], "user").contains("Olive Oil"));
