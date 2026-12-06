@@ -1,12 +1,11 @@
 //! A queued scene keeps its committed cast and reads the present facts.
 use super::*;
 
-pub(super) fn context(
+pub(super) fn request(
     c: &rusqlite::Connection,
     w: &World,
     key: &str,
     actor: usize,
-    prior: &Value,
 ) -> Result<Value> {
     let command: String = c
         .query_row(
@@ -22,7 +21,10 @@ pub(super) fn context(
     if let Some(revealed) = revealed {
         request["revealed"] = revealed;
     }
-    let mut context = super::super::narrator::context(&request)?;
+    Ok(request)
+}
+
+pub(super) fn merge(prior: &Value, mut context: Value) -> Value {
     let legacy_void_speakers = super::elysium_models::talk_target(prior)
         .is_some_and(|target| prior["context"]["speakers"] == json!([target]));
     // The committed occasion owns its cast. Only present facts are refreshed.
@@ -36,5 +38,5 @@ pub(super) fn context(
     }
     let mut narrative = prior.clone();
     narrative["context"] = context;
-    Ok(narrative)
+    narrative
 }

@@ -174,3 +174,21 @@ fn a_rules_upgrade_replaces_retained_events_with_the_current_private_view() {
     assert!(chain.events.is_empty());
     assert!(!saved.contains("private thought"));
 }
+
+#[test]
+fn readonly_response_serves_unchanged_state_and_defers_changes() {
+    let c = Connection::open_in_memory().unwrap();
+    let first = send(&c, state(1, 1), "snapshot");
+    let cur = cursor(&first);
+    let same = respond(&c, "world", "user", state(2, 1), Some(&cur), true)
+        .unwrap()
+        .unwrap();
+    assert_eq!(same["events"], json!([]));
+    assert_eq!(same["now"], 2);
+    assert!(respond(&c, "world", "user", state(3, 2), Some(&cur), true)
+        .unwrap()
+        .is_none());
+    assert!(respond(&c, "world", "other", state(3, 1), Some(&cur), true)
+        .unwrap()
+        .is_none());
+}
