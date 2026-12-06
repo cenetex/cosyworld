@@ -2446,7 +2446,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 93,
+        revision: 94,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -7513,6 +7513,13 @@
           },
           "greek-story-euripides-iphigenia-at-aulis-second": {
             name: "Achilles",
+            heirloom: [
+              "greek-guards-spear",
+              "greek-ajax-shield"
+            ],
+            heirloomKin: [
+              "greek-story-euripides-andromache-second"
+            ],
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-iphigenia-at-aulis-second.png",
             place: "greek-aulis",
             home: "greek-aulis",
@@ -8402,11 +8409,24 @@
             absentReturn: true
           },
           "greek-guards-spear": {
-            name: "Guard\u2019s Spear",
+            name: "Ash Spear",
             holder: "greek-guard",
             art: "assets/greek-drama/guards-spear.webp",
             combatProfile: "spear",
-            seed: "Black linen binds the nicked bronze head. Select it to use Pierce. The hit deals one extra damage and ignores Brace."
+            wielders: [
+              "greek-guard",
+              "greek-theban-guard",
+              "greek-attic-guard",
+              "greek-argive-guard",
+              "greek-spartan-guard",
+              "greek-oedipus-guard",
+              "greek-story-euripides-iphigenia-at-aulis-second",
+              "greek-story-euripides-andromache-second",
+              "greek-theseus",
+              "greek-story-euripides-hippolytus-second",
+              "greek-colonus-theseus"
+            ],
+            seed: "Pelops\u2019s ash spear, then Peleus\u2019s and Achilles\u2019; only guards, Achilles\u2019 kin and Theseus can Pierce with it."
           },
           "greek-shovel": {
             name: "Burial Shovel",
@@ -8525,10 +8545,11 @@
             }
           },
           "greek-ajax-shield": {
-            name: "Ajax\u2019s Shield",
+            name: "Achilles\u2019 Shield",
             startLevel: 11,
             holder: "greek-greek-camp",
             art: "assets/greek-drama/ajax-shield.png",
+            seed: "The shield of Achilles, the arms that Ajax and Odysseus quarrelled over.",
             requires: [
               {
                 kind: "flag",
@@ -28997,7 +29018,8 @@
   var LAID = ["blind", "death", "mute", "exile", "raving", "mad"];
   var FATES = ["alive", "shade", "grave"];
   var FORM_SENSES = ["blind"];
-  var heirloomOk = (a, item) => [void 0, true].includes(a.exile) && (a.heirloom === void 0 || Array.isArray(a.heirloom) && a.heirloom.length >= 1 && a.heirloom.length <= 5 && new Set(a.heirloom).size === a.heirloom.length && a.heirloom.every(item));
+  var idListOk = (list, max, ok) => Array.isArray(list) && list.length >= 1 && list.length <= max && new Set(list).size === list.length && list.every(ok);
+  var heirloomOk = (a, item, kin) => [void 0, true].includes(a.exile) && (a.heirloom === void 0 || idListOk(a.heirloom, 5, item)) && (a.heirloomKin === void 0 || a.heirloom && idListOk(a.heirloomKin, 5, kin));
   var isForm = (pose) => FORM_KEYS.some((key2) => pose?.[key2] !== void 0);
   function formConditionOk(c, keysOk2, actorOk) {
     if (c.kind === "fate")
@@ -29691,7 +29713,7 @@
         heirs: packDefinitions.flatMap((pack) => Object.entries(pack.avatars ?? {}).filter(([, a]) => a.heirloom).map(([heir, a]) => ({
           heir,
           pieces: a.heirloom,
-          members: Object.values(pack.factions ?? {}).filter((f) => f.members.includes(heir)).flatMap((f) => f.members.filter((m) => m !== heir && m !== f.guard))
+          members: Object.values(pack.factions ?? {}).filter((f) => f.members.includes(heir)).flatMap((f) => f.members.filter((m) => m !== heir && m !== f.guard)).concat(a.heirloomKin ?? [])
         }))),
         ships: Object.values(transports).map((t) => t.place),
         scatter: Object.fromEntries(packDefinitions.flatMap((pack) => Object.entries(pack.items ?? {}).filter(([, i]) => i.scattersAboard).map(([id]) => [
@@ -29717,7 +29739,7 @@
       const missing = h.pieces.filter((item) => inPlay2(s, item) && !his(s, heir, item));
       if (heir === id) {
         const home = homeOf2(heir, s);
-        if (missing.length) return want(s, missing[0], home && { verb: "bring", at: home });
+        if (missing.length) return { ...want(s, missing[0], home && { verb: "bring", at: home }), ...home && { story: true } };
       } else {
         const piece = missing.find((item) => rootHolder(s, item) !== heir);
         if (piece) return want(s, piece, { verb: "give", to: heir });
@@ -30884,6 +30906,7 @@
           "canonicalPerson",
           "sealed",
           "heirloom",
+          "heirloomKin",
           "exile"
         ]),
         `avatar ${id} has an unknown field`
@@ -31243,7 +31266,7 @@
       );
       for (const [n, p] of (Array.isArray(a.poses) ? a.poses : []).entries())
         requirements(p?.requires, `avatar ${id} pose ${n + 1} requires`);
-      check(heirloomOk(a, (item) => owns6(items2, item)), `avatar ${id} heirloom needs 1 to 5 distinct items of the pack, and exile may only be true`);
+      check(heirloomOk(a, (item) => owns6(items2, item), (kin) => kin !== id && owns6(avatars, kin)), `avatar ${id} heirloom needs 1 to 5 distinct items of the pack, heirloomKin 1 to 5 other avatars, and exile may only be true`);
       if (a.canonicalPerson !== void 0)
         check(
           idOk4(a.canonicalPerson),
@@ -31306,9 +31329,10 @@
           "legend",
           "refuels",
           "combatProfile",
+          "wielders",
           "office",
           "scattersAboard"
-        ]) && (i.combatProfile === void 0 || i.combatProfile === "spear") && (i.legend === void 0 || textOk2(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk2(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
+        ]) && (i.combatProfile === void 0 || i.combatProfile === "spear") && (i.wielders === void 0 || i.combatProfile && idListOk(i.wielders, 12, (a) => owns6(avatars, a))) && (i.legend === void 0 || textOk2(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk2(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
           (choice) => Array.isArray(pack.choices) && pack.choices.some((c) => c?.id === choice)
         )) && (anyPlace(i.holder) || owns6(avatars, i.holder)),
         `item ${id} is invalid`

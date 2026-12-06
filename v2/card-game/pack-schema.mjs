@@ -8,7 +8,7 @@ import { PACK_CHOICE_LIMIT, choiceCountProblem, choicePresentationProblems, vali
 import { laneProblems } from "./pack-transport-schema.mjs";
 import { academyRoom } from "./world/academy-layout.mjs";
 import { makePeaceOk, warConditionOk, warProblems } from "./pack-wars.mjs";
-import { FORM_KEYS, castListOk, formConditionOk, heirloomOk, poseFormOk, prophesiesOk } from "./pack-schema-forms.mjs";
+import { FORM_KEYS, castListOk, formConditionOk, heirloomOk, idListOk, poseFormOk, prophesiesOk } from "./pack-schema-forms.mjs";
 
 export { laneProblems, MAX_LANES } from "./pack-transport-schema.mjs";
 
@@ -683,7 +683,7 @@ export function packProblems(
         "want",
         "wants",
         "requires",
-        "canonicalPerson", "sealed", "heirloom", "exile",
+        "canonicalPerson", "sealed", "heirloom", "heirloomKin", "exile",
       ]),
       `avatar ${id} has an unknown field`,
     );
@@ -1217,7 +1217,7 @@ export function packProblems(
     );
     for (const [n, p] of (Array.isArray(a.poses) ? a.poses : []).entries())
       requirements(p?.requires, `avatar ${id} pose ${n + 1} requires`);
-    check(heirloomOk(a, (item) => owns(items, item)), `avatar ${id} heirloom needs 1 to 5 distinct items of the pack, and exile may only be true`);
+    check(heirloomOk(a, (item) => owns(items, item), (kin) => kin !== id && owns(avatars, kin)), `avatar ${id} heirloom needs 1 to 5 distinct items of the pack, heirloomKin 1 to 5 other avatars, and exile may only be true`);
     if (a.canonicalPerson !== undefined)
       check(
         idOk(a.canonicalPerson),
@@ -1284,9 +1284,9 @@ export function packProblems(
         "reservedUntil",
         "recoverTo", "returnsTo",
         "scatterOutside",
-        "legend", "refuels", "combatProfile", "office", "scattersAboard",
+        "legend", "refuels", "combatProfile", "wielders", "office", "scattersAboard",
       ]) &&
-        (i.combatProfile === undefined || i.combatProfile === "spear") &&
+        (i.combatProfile === undefined || i.combatProfile === "spear") && (i.wielders === undefined || (i.combatProfile && idListOk(i.wielders, 12, (a) => owns(avatars, a)))) &&
         (i.legend === undefined || textOk(i.legend, 120)) &&
         (i.tags === undefined ||
           (Array.isArray(i.tags) &&

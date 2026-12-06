@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 93,
+  "revision": 94,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -4505,6 +4505,8 @@
     },
     "greek-story-euripides-iphigenia-at-aulis-second": {
       "name": "Achilles",
+      "heirloom": ["greek-guards-spear", "greek-ajax-shield"],
+      "heirloomKin": ["greek-story-euripides-andromache-second"],
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-iphigenia-at-aulis-second.png",
       "place": "greek-aulis",
       "home": "greek-aulis",
@@ -5365,11 +5367,16 @@
       "absentReturn": true
     },
     "greek-guards-spear": {
-      "name": "Guard’s Spear",
+      "name": "Ash Spear",
       "holder": "greek-guard",
       "art": "assets/greek-drama/guards-spear.webp",
       "combatProfile": "spear",
-      "seed": "Black linen binds the nicked bronze head. Select it to use Pierce. The hit deals one extra damage and ignores Brace."
+      "wielders": [
+        "greek-guard", "greek-theban-guard", "greek-attic-guard", "greek-argive-guard", "greek-spartan-guard", "greek-oedipus-guard",
+        "greek-story-euripides-iphigenia-at-aulis-second", "greek-story-euripides-andromache-second",
+        "greek-theseus", "greek-story-euripides-hippolytus-second", "greek-colonus-theseus"
+      ],
+      "seed": "Pelops’s ash spear, then Peleus’s and Achilles’; only guards, Achilles’ kin and Theseus can Pierce with it."
     },
     "greek-shovel": {
       "name": "Burial Shovel",
@@ -5467,10 +5474,11 @@
       }
     },
     "greek-ajax-shield": {
-      "name": "Ajax’s Shield",
+      "name": "Achilles’ Shield",
       "startLevel": 11,
       "holder": "greek-greek-camp",
       "art": "assets/greek-drama/ajax-shield.png",
+      "seed": "The shield of Achilles, the arms that Ajax and Odysseus quarrelled over.",
       "requires": [
         {
           "kind": "flag",

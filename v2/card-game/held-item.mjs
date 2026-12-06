@@ -20,7 +20,10 @@ export function heldItem(world, actor) {
     ? world.actors[actor].heldItem
     : (choices[0] ?? null);
 }
-export const activeWeapon = (world, actor) => packThings[heldItem(world, actor)]?.combatProfile;
+export function activeWeapon(world, actor) {
+  const item = packThings[heldItem(world, actor)];
+  return !item?.wielders || item.wielders.includes(actor) ? item?.combatProfile : undefined;
+}
 export const validHeldItems = (world) =>
   Object.values(world.actors || {}).every(
     (actor) =>
