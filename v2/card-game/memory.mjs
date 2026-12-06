@@ -42,29 +42,28 @@ function mentionsOf(entry) {
 
 // Keep the audience at the time words were spoken. A disclosure can be
 // private even when other characters appear in the room's cast.
-function spokenAt(world, entry) {
+function rememberDialogue(world, entry, places, recoverShared = false) {
   if (entry?.kind !== "dialogue" || entry.silent || entry.migration ||
     (!entry.generated && !nativeDisclosure(entry)) ||
-    profiles[entry.locationId]?.kind !== "location" || profiles[entry.actorId]?.kind !== "avatar" ||
-    typeof entry.text !== "string" || !entry.text.trim() || entry.text.length > 600 ||
-    /[\u0000-\u001f\u007f]/u.test(entry.text) || /^(?:…|\.{3})$/u.test(entry.text.trim()) ||
-    !Number.isSafeInteger(entry.seq) || entry.seq < 1 || entry.seq > world.eventSeq ||
-    !Number.isSafeInteger(entry.turn) || entry.turn < 0 || entry.turn > world.turn ||
-    isLegacyElysiumLine(entry) ||
-    (entry.generated && dreamAt(world, entry.actorId, entry.turn)?.card)) return null;
+    profiles[entry.locationId]?.kind !== "location" || isLegacyElysiumLine(entry) ||
+    (entry.generated && dreamAt(world, entry.actorId, entry.turn)?.card)) return;
   const audience = entry.witnesses ?? entry.cast;
-  if (!Array.isArray(audience)) return null;
-  const witnesses = [...new Set(audience.filter((id) => profiles[id]?.kind === "avatar"))].slice(0, WITNESS_LIMIT);
-  return witnesses.length ? {
-    seq: entry.seq, turn: entry.turn, actorId: entry.actorId,
-    text: entry.text, generated: !!entry.generated, witnesses,
-  } : null;
-}
-
-function rememberDialogue(world, entry, places) {
-  const line = spokenAt(world, entry);
-  if (!line) return;
+  if (!Array.isArray(audience)) return;
+  let hearers = audience.filter((id) => profiles[id]?.kind === "avatar");
+  if (recoverShared) {
+    // A released seat can have old log lines but no lived memory of that
+    // turn. Its surviving witness record confirms the avatar still knows it.
+    const records = world.placeMemory?.[entry.locationId];
+    if (!Array.isArray(records)) return;
+    hearers = hearers.filter((id) => records.some((r) => r?.turn === entry.turn && Array.isArray(r.witnesses) && r.witnesses.includes(id)));
+  }
+  const line = {
+    seq: entry.seq, turn: entry.turn, actorId: entry.actorId, text: entry.text,
+    generated: !!entry.generated, witnesses: [...new Set(hearers)].slice(0, WITNESS_LIMIT),
+  };
+  if (!validDialogue(world, line)) return;
   const records = (places[entry.locationId] ??= []);
+  if (records.some((r) => r.seq === entry.seq)) return;
   records.push(line);
   if (records.length > PLACE_DIALOGUE_LIMIT) records.shift();
 }
@@ -72,7 +71,7 @@ function rememberDialogue(world, entry, places) {
 function dialogueFromLog(world) {
   const places = {};
   for (const entry of Array.isArray(world.log) ? world.log : [])
-    rememberDialogue(world, entry, places);
+    rememberDialogue(world, entry, places, world.sharedVersion === 1);
   return places;
 }
 
@@ -91,7 +90,7 @@ function validDialogue(world, line) {
     Number.isSafeInteger(line.seq) && line.seq > 0 && line.seq <= world.eventSeq &&
     Number.isSafeInteger(line.turn) && line.turn >= 0 && line.turn <= world.turn &&
     typeof line.text === "string" && !!line.text.trim() && line.text.length <= 600 &&
-    !/[\u0000-\u001f\u007f]/u.test(line.text) &&
+    !/[\u0000-\u001f\u007f]/u.test(line.text) && !/^(?:…|\.{3})$/u.test(line.text.trim()) &&
     Array.isArray(line.witnesses) && line.witnesses.length > 0 && line.witnesses.length <= WITNESS_LIMIT &&
     new Set(line.witnesses).size === line.witnesses.length &&
     line.witnesses.every((id) => profiles[id]?.kind === "avatar");
@@ -99,6 +98,10 @@ function validDialogue(world, line) {
 
 export function rememberEvent(world, entry) {
   if (entry.kind === "dialogue") rememberDialogue(world, entry, world.placeDialogue ??= {});
+  rememberDeed(world, entry);
+}
+
+function rememberDeed(world, entry) {
   const place = entry.locationId;
   if (!isDeed(entry) || profiles[place]?.kind !== "location" ||
     !Number.isSafeInteger(entry.seq) || entry.seq < 1) return;
@@ -205,7 +208,7 @@ export function upgradePlaceMemory(world) {
   if (legacy || world.placeMemory === undefined) {
     world.placeMemory = {};
     for (const entry of Array.isArray(world.log) ? world.log : [])
-      if (entry && typeof entry === "object" && entry.kind !== "dialogue") rememberEvent(world, entry);
+      if (entry && typeof entry === "object") rememberDeed(world, entry);
   }
   if (!world.placeMemory || typeof world.placeMemory !== "object" || Array.isArray(world.placeMemory))
     world.placeMemory = {};
