@@ -8,6 +8,7 @@ export const newMemories = () =>
   Object.fromEntries(Object.keys(profiles).map((id) => [id, { text: null, turn: null }]));
 
 export const PLACE_MEMORY_LIMIT = 24;
+export const RECENT_PLACE_DEEDS = 8;
 export const RECALL_LIMIT = 6;
 const MENTION_LIMIT = 24;
 const WITNESS_LIMIT = 128;
@@ -62,8 +63,9 @@ export function rememberEvent(world, entry) {
 export const memoryWeight = (r) => (r.landmark ? 2 : r.verb === "move" ? 0 : 1);
 export function trimPlace(records) {
   while (records.length > PLACE_MEMORY_LIMIT) {
-    const lightest = Math.min(...records.map(memoryWeight));
-    records.splice(records.findIndex((r) => memoryWeight(r) === lightest), 1);
+    const older = records.slice(0, -RECENT_PLACE_DEEDS);
+    const lightest = Math.min(...older.map(memoryWeight));
+    records.splice(older.findIndex((r) => memoryWeight(r) === lightest), 1);
   }
   return records;
 }

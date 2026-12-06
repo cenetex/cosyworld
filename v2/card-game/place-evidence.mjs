@@ -1,4 +1,4 @@
-import { PLACE_MEMORY_LIMIT } from "./memory.mjs";
+import { PLACE_MEMORY_LIMIT, RECENT_PLACE_DEEDS } from "./memory.mjs";
 import { nameOf, profiles } from "./rules.mjs";
 
 export function placeEvidence(world, speaker, place, { talking, read = (text) => text } = {}) {
@@ -30,7 +30,7 @@ export function placeEvidence(world, speaker, place, { talking, read = (text) =>
     if (length + text.length + lines.length > 1200) break;
     lines.push(text);
     length += text.length;
-    if (lines.length === 8) break;
+    if (lines.length === RECENT_PLACE_DEEDS) break;
   }
   return lines.reverse();
 }
