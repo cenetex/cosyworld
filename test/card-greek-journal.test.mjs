@@ -1,5 +1,4 @@
 import { expect, it } from "vitest";
-import { characterSheet } from "../v2/card-game/character-sheet.mjs";
 import { greekJournal } from "../v2/card-game/greek-journal.mjs";
 import { seatActors } from "../v2/card-game/human-cast.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
@@ -21,9 +20,9 @@ function visit(world, actor, place) {
 
 it("keeps the world result separate from each traveler's own evidence", () => {
   const t = traveler(visit(greekStart(), "vale", crag));
-  expect(characterSheet(t.s, { known }).greek).toEqual([]);
+  expect(greekJournal(t.s, "vale", known)).toEqual([]);
   t.talk(`${prometheus}-first`);
-  expect(characterSheet(t.s, { known }).greek).toEqual([
+  expect(greekJournal(t.s, "vale", known)).toEqual([
     expect.objectContaining({
       title: "Prometheus Bound",
       personal: "You heard an account.",
@@ -48,7 +47,7 @@ it("keeps the world result separate from each traveler's own evidence", () => {
   const told = result.state.log.findLast((entry) => entry.verb === "talk" && entry.actorId === "mara").text;
   expect(told).not.toMatch(/points to|Settlement/u);
   const before = encodeSave(result.state);
-  expect(characterSheet(result.state, { known }).greek[0]).toMatchObject({ personal: "You heard an account.", settled: true });
+  expect(greekJournal(result.state, "mara", known)[0]).toMatchObject({ personal: "You heard an account.", settled: true });
   expect(encodeSave(result.state)).toBe(before);
 });
 
