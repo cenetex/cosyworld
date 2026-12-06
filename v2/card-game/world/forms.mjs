@@ -41,6 +41,12 @@ function swapIds(v, from, to, seen = new WeakSet()) {
   if (y) v[from] = y[0];
 }
 
+const swapJson = (text, from, to) => {
+  const value = JSON.parse(text);
+  swapIds(value, from, to);
+  return JSON.stringify(value);
+};
+
 function swapActors(s, from, to) {
   swapIds(s, from, to);
   for (const row of s.conversations || []) row.actors.sort();
@@ -49,6 +55,19 @@ function swapActors(s, from, to) {
     const [actor, kind, target, ...rest] = e.wantKey.split(":");
     e.wantKey = [swapped(actor, from, to), kind, swapped(target, from, to), ...rest].join(":");
   }
+  for (const m of Object.values(s.memories || {}))
+    for (const l of m?.learning || []) {
+      if (typeof l.key === "string")
+        l.key = l.key.split(":").map((part) => swapped(part, from, to)).join(":");
+      if (typeof l.intent === "string") l.intent = swapJson(l.intent, from, to);
+      for (const field of ["conditions", "afterConditions"]) {
+        if (typeof l[field] !== "string") continue;
+        const parsed = JSON.parse(l[field]);
+        swapIds(parsed, from, to);
+        if (typeof parsed[7] === "string") parsed[7] = swapJson(parsed[7], from, to);
+        l[field] = JSON.stringify(parsed);
+      }
+    }
 }
 
 function become(s, from, to) {

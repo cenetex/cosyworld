@@ -17,12 +17,13 @@ const world = (turn = 0) => {
   s.actors.vale.place = sanctuary;
   return s;
 };
-const withTiresias = (s) => {
+const withTiresias = (s, clearFates = true) => {
   s.items["greek-household-token"].holder = ismene;
   for (const level of [7, 10, 11]) {
     s.actors[ismene].level = rankOf(level);
     settleForms(s, () => {});
   }
+  if (clearFates) s.actors[tiresias].fateQueue = [];
   return s;
 };
 const open = (s, who = "vale") => exits(s, sanctuary, who).includes(terrace);
@@ -62,9 +63,9 @@ describe("Fates fetch their curses from Tiresias", () => {
     expect(layFate(s, "greek-creon", "vale", blind.fate)).toBe(true);
     expect(s.actors[blind.id].fateStack).toEqual([]);
     expect(s.actors[tiresias].fateQueue.map((card) => card.for)).toEqual(["greek-creon"]);
-    withTiresias(s);
+    withTiresias(s, false);
     armFates(s, wantAPI(s).reachable);
-    expect(s.actors[tiresias].fateQueue.map((card) => card.for)).toEqual(["greek-creon"]);
+    expect(s.actors[tiresias].fateQueue.map((card) => card.for)).toEqual(["greek-colonus-keeper", "greek-creon"]);
   });
 
   it("sends an empty-handed Fate to find Tiresias and hands it one curse of its kind for someone in the world, with an errand to them", () => {

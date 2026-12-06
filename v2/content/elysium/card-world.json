@@ -224,7 +224,7 @@
       "home": "elysium-void-002",
       "anchored": { "until": [{ "kind": "token_returned" }] },
       "standoffs": false,
-      "portrait": "assets/elysium/resident.png",
+      "portrait": "assets/elysium/resident-002.webp",
       "tastes": { "likes": "The quiet of its Void", "sore": "A cut filament" }
     },
     "elysium-gemini": {
@@ -234,7 +234,7 @@
       "home": "elysium-void-003",
       "anchored": { "until": [{ "kind": "token_returned" }] },
       "standoffs": false,
-      "portrait": "assets/elysium/resident.png",
+      "portrait": "assets/elysium/resident-003.webp",
       "tastes": { "likes": "The quiet of its Void", "sore": "A cut filament" }
     },
     "elysium-chatgpt": {
@@ -244,7 +244,7 @@
       "home": "elysium-void-004",
       "anchored": { "until": [{ "kind": "token_returned" }] },
       "standoffs": false,
-      "portrait": "assets/elysium/resident.png",
+      "portrait": "assets/elysium/resident-004.webp",
       "tastes": { "likes": "The quiet of its Void", "sore": "A cut filament" }
     },
     "elysium-grok": {
@@ -254,7 +254,7 @@
       "home": "elysium-void-005",
       "anchored": { "until": [{ "kind": "token_returned" }] },
       "standoffs": false,
-      "portrait": "assets/elysium/resident.png",
+      "portrait": "assets/elysium/resident-005.webp",
       "tastes": { "likes": "The quiet of its Void", "sore": "A cut filament" }
     },
     "elysium-deepseek": {
@@ -264,7 +264,7 @@
       "home": "elysium-void-006",
       "anchored": { "until": [{ "kind": "token_returned" }] },
       "standoffs": false,
-      "portrait": "assets/elysium/resident.png",
+      "portrait": "assets/elysium/resident-006.webp",
       "tastes": { "likes": "The quiet of its Void", "sore": "A cut filament" }
     },
     "elysium-qwen": {
@@ -274,7 +274,7 @@
       "home": "elysium-void-007",
       "anchored": { "until": [{ "kind": "token_returned" }] },
       "standoffs": false,
-      "portrait": "assets/elysium/resident.png",
+      "portrait": "assets/elysium/resident-007.webp",
       "tastes": { "likes": "The quiet of its Void", "sore": "A cut filament" }
     },
     "elysium-coordinate-008": {
@@ -283,7 +283,7 @@
       "place": "elysium-void-008",
       "home": "elysium-void-008",
       "standoffs": false,
-      "portrait": "assets/elysium/resident.png",
+      "portrait": "assets/elysium/coordinate-008.webp",
       "tastes": { "likes": "Showing the work behind a sum", "sore": "A length cut before it is measured" }
     },
     "elysium-coordinate-013": {
@@ -292,7 +292,7 @@
       "place": "elysium-void-013",
       "home": "elysium-void-013",
       "standoffs": false,
-      "portrait": "assets/elysium/resident.png",
+      "portrait": "assets/elysium/coordinate-013.webp",
       "tastes": { "likes": "Keeping a second record", "sore": "A mirror turned toward the wall" }
     },
     "elysium-coordinate-019": {
@@ -301,7 +301,7 @@
       "place": "elysium-void-019",
       "home": "elysium-void-019",
       "standoffs": false,
-      "portrait": "assets/elysium/resident.png",
+      "portrait": "assets/elysium/coordinate-019.webp",
       "tastes": { "likes": "Counting from two", "sore": "A mark given to the wrong number" }
     },
     "elysium-coordinate-021": {
@@ -310,7 +310,7 @@
       "place": "elysium-void-021",
       "home": "elysium-void-021",
       "standoffs": false,
-      "portrait": "assets/elysium/resident.png",
+      "portrait": "assets/elysium/coordinate-021.webp",
       "tastes": { "likes": "Two paths meeting exactly", "sore": "A measurement made in haste" }
     }
   },

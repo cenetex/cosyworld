@@ -3436,6 +3436,11 @@
     if (x) v[to] = x[0];
     if (y) v[from] = y[0];
   }
+  var swapJson = (text2, from, to) => {
+    const value = JSON.parse(text2);
+    swapIds(value, from, to);
+    return JSON.stringify(value);
+  };
   function swapActors(s, from, to) {
     swapIds(s, from, to);
     for (const row of s.conversations || []) row.actors.sort();
@@ -3444,6 +3449,19 @@
       const [actor, kind, target, ...rest2] = e.wantKey.split(":");
       e.wantKey = [swapped(actor, from, to), kind, swapped(target, from, to), ...rest2].join(":");
     }
+    for (const m of Object.values(s.memories || {}))
+      for (const l of m?.learning || []) {
+        if (typeof l.key === "string")
+          l.key = l.key.split(":").map((part) => swapped(part, from, to)).join(":");
+        if (typeof l.intent === "string") l.intent = swapJson(l.intent, from, to);
+        for (const field of ["conditions", "afterConditions"]) {
+          if (typeof l[field] !== "string") continue;
+          const parsed = JSON.parse(l[field]);
+          swapIds(parsed, from, to);
+          if (typeof parsed[7] === "string") parsed[7] = swapJson(parsed[7], from, to);
+          l[field] = JSON.stringify(parsed);
+        }
+      }
   }
   function become(s, from, to) {
     swapActors(s, from, to);
@@ -11521,7 +11539,7 @@
     const stock = wantedItems(want2).filter((id) => entityActive(s, id) || id === want2.target);
     if (stock.some((id) => rootHolder(s, id) === actor)) return { accepted: true };
     const item = want2?.kind === "item" && nearbyWantedItem(s, companion, want2);
-    const goal = want2?.kind === "place" ? want2.target : want2?.kind === "person" ? s.actors[want2.target]?.place : item && rootHolder(s, item) !== companion ? itemPlace(s, item) : null;
+    const goal = want2?.kind === "place" ? want2.target : want2?.kind === "person" ? s.actors[want2.target]?.place : item && rootHolder(s, item) !== companion ? itemPlace(s, item) : item && want2.step?.verb === "give" ? s.actors[want2.step.to]?.place : item && ["eat", "bring"].includes(want2.step?.verb) ? want2.step.at : null;
     const distance = (from, to) => {
       const path = route(s, from, to);
       return path ? path.length - 1 : Infinity;
@@ -13232,7 +13250,7 @@
     }
     const exchange = watchExchange(s, actor, acts, expects, standoffFor);
     if (exchange) return { action: exchange };
-    const met2 = want2?.kind === "person" && want2.step?.verb !== "attack" && s.actors[want2.target]?.place === here && s.turn - s.actors[actor].lastTalk >= 1 && find("talk", (a) => a.target === want2.target) || want2?.kind === "item" && want2.step?.verb === "give" && rootHolder(s, nearbyWantedItem(s, actor, want2)) === actor && s.actors[want2.step.to]?.place === here && find("give", (a) => matchesWantedItem(want2, a.item) && a.target === want2.step.to && expects(s, a));
+    const met2 = want2?.kind === "person" && want2.step?.verb === "talk" && s.actors[want2.target]?.place === here && s.turn - s.actors[actor].lastTalk >= 1 && find("talk", (a) => a.target === want2.target) || want2?.kind === "item" && want2.step?.verb === "give" && rootHolder(s, nearbyWantedItem(s, actor, want2)) === actor && s.actors[want2.step.to]?.place === here && find("give", (a) => matchesWantedItem(want2, a.item) && a.target === want2.step.to && expects(s, a));
     if (met2) return { action: met2 };
     const visit2 = scheduledVisit(s, actor);
     const levelHome2 = levelReturnHome(s, actor);
@@ -13302,7 +13320,10 @@
     }
     const item = nearbyWantedItem(s, actor, want2), owner2 = rootHolder(s, item);
     if (owner2 === actor) {
-      if (want2.step?.verb === "give") return go(s.actors[want2.step.to]?.place);
+      if (want2.step?.verb === "give") {
+        const to = s.actors[want2.step.to]?.place;
+        return to && to !== here && toward2(s, actor, to, planningReadsFor(s)) ? go(to) : idle();
+      }
       if (["eat", "bring"].includes(want2.step?.verb) && want2.step.at && want2.step.at !== here) return go(want2.step.at);
       if (want2.lit === void 0) return idle();
       const cover = ids3.find((id) => s.items[id].holder === item);

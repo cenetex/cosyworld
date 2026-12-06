@@ -25671,7 +25671,7 @@
               ]
             },
             standoffs: false,
-            portrait: "assets/elysium/resident.png",
+            portrait: "assets/elysium/resident-002.webp",
             tastes: {
               likes: "The quiet of its Void",
               sore: "A cut filament"
@@ -25690,7 +25690,7 @@
               ]
             },
             standoffs: false,
-            portrait: "assets/elysium/resident.png",
+            portrait: "assets/elysium/resident-003.webp",
             tastes: {
               likes: "The quiet of its Void",
               sore: "A cut filament"
@@ -25709,7 +25709,7 @@
               ]
             },
             standoffs: false,
-            portrait: "assets/elysium/resident.png",
+            portrait: "assets/elysium/resident-004.webp",
             tastes: {
               likes: "The quiet of its Void",
               sore: "A cut filament"
@@ -25728,7 +25728,7 @@
               ]
             },
             standoffs: false,
-            portrait: "assets/elysium/resident.png",
+            portrait: "assets/elysium/resident-005.webp",
             tastes: {
               likes: "The quiet of its Void",
               sore: "A cut filament"
@@ -25747,7 +25747,7 @@
               ]
             },
             standoffs: false,
-            portrait: "assets/elysium/resident.png",
+            portrait: "assets/elysium/resident-006.webp",
             tastes: {
               likes: "The quiet of its Void",
               sore: "A cut filament"
@@ -25766,7 +25766,7 @@
               ]
             },
             standoffs: false,
-            portrait: "assets/elysium/resident.png",
+            portrait: "assets/elysium/resident-007.webp",
             tastes: {
               likes: "The quiet of its Void",
               sore: "A cut filament"
@@ -25778,7 +25778,7 @@
             place: "elysium-void-008",
             home: "elysium-void-008",
             standoffs: false,
-            portrait: "assets/elysium/resident.png",
+            portrait: "assets/elysium/coordinate-008.webp",
             tastes: {
               likes: "Showing the work behind a sum",
               sore: "A length cut before it is measured"
@@ -25790,7 +25790,7 @@
             place: "elysium-void-013",
             home: "elysium-void-013",
             standoffs: false,
-            portrait: "assets/elysium/resident.png",
+            portrait: "assets/elysium/coordinate-013.webp",
             tastes: {
               likes: "Keeping a second record",
               sore: "A mirror turned toward the wall"
@@ -25802,7 +25802,7 @@
             place: "elysium-void-019",
             home: "elysium-void-019",
             standoffs: false,
-            portrait: "assets/elysium/resident.png",
+            portrait: "assets/elysium/coordinate-019.webp",
             tastes: {
               likes: "Counting from two",
               sore: "A mark given to the wrong number"
@@ -25814,7 +25814,7 @@
             place: "elysium-void-021",
             home: "elysium-void-021",
             standoffs: false,
-            portrait: "assets/elysium/resident.png",
+            portrait: "assets/elysium/coordinate-021.webp",
             tastes: {
               likes: "Two paths meeting exactly",
               sore: "A measurement made in haste"
@@ -39168,6 +39168,8 @@
   var auditedFacing = (facing) => Object.entries(audited_portraits_default.facings ?? {}).filter(([, value]) => value === facing).map(([file]) => file);
   var groups = {
     right: [
+      "assets/elysium/coordinate-021.webp",
+      "assets/elysium/coordinate-008.webp",
       ...auditedFacing("right"),
       ...playerShadeAssets,
       ...[
@@ -39216,6 +39218,7 @@
       )
     ],
     left: [
+      "assets/elysium/coordinate-013.webp",
       ...auditedFacing("left"),
       ...antigoneEpicAssets,
       ...oedipusPoseAssets,
@@ -39370,6 +39373,7 @@
       ].map((name) => `assets/greek-drama/open-door-${name}.webp`)
     ],
     front: [
+      "assets/elysium/coordinate-019.webp",
       ...auditedFacing("front"),
       ...castCombatFacings("front"),
       "assets/fates/avatars/blind.webp",
@@ -39381,6 +39385,12 @@
       "assets/ratiradio/rati.webp",
       "assets/ratiradio/raven.webp",
       "assets/elysium/resident.png",
+      "assets/elysium/resident-002.webp",
+      "assets/elysium/resident-003.webp",
+      "assets/elysium/resident-004.webp",
+      "assets/elysium/resident-005.webp",
+      "assets/elysium/resident-006.webp",
+      "assets/elysium/resident-007.webp",
       "assets/greek-drama/patroclus.png",
       "assets/greek-drama/patroclus-bread.png",
       "assets/sleep/residents/greek-patroclus-sleeping.png",

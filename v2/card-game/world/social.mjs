@@ -172,7 +172,11 @@ export function accompanyDecision(s, actor, companion, destination, _routeApprov
         ? s.actors[want.target]?.place
         : item && rootHolder(s, item) !== companion
           ? itemPlace(s, item)
-          : null;
+          : item && want.step?.verb === "give"
+            ? s.actors[want.step.to]?.place
+            : item && ["eat", "bring"].includes(want.step?.verb)
+              ? want.step.at
+              : null;
   const distance = (from, to) => {
     const path = route(s, from, to);
     return path ? path.length - 1 : Infinity;

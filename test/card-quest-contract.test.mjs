@@ -39,6 +39,10 @@ describe("quest lifecycle contract", () => {
     s.actors[ISMENE].want = crownWant(s, ISMENE);
     s.actors[ISMENE].place = "greek-cadmea-street";
     expect(plan(s, ISMENE).action).toMatchObject({ kind: "move", target: "greek-oedipus-court" });
+    s.actors.vale.place = "greek-cadmea-street";
+    s.actors[ISMENE].trust.vale = 1;
+    const acc = legalActions(s).find((a) => a.kind === "accompany" && a.target === ISMENE && a.destination === "greek-oedipus-court");
+    expect(play(s, acc).state.actors[ISMENE].place).toBe("greek-oedipus-court");
 
     s.actors[ISMENE].place = "greek-oedipus-court";
     const give = { kind: "give", actor: ISMENE, item: TOKEN, target: OEDIPUS };

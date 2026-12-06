@@ -2288,7 +2288,7 @@ function wantPlan(s, actor) {
   }
   const exchange = watchExchange(s, actor, acts, expects, standoffFor);
   if (exchange) return { action: exchange };
-  const met = (want?.kind === "person" && want.step?.verb !== "attack" && s.actors[want.target]?.place === here && s.turn - s.actors[actor].lastTalk >= 1 && find("talk", (a) => a.target === want.target)) ||
+  const met = (want?.kind === "person" && want.step?.verb === "talk" && s.actors[want.target]?.place === here && s.turn - s.actors[actor].lastTalk >= 1 && find("talk", (a) => a.target === want.target)) ||
     (want?.kind === "item" && want.step?.verb === "give" && rootHolder(s, nearbyWantedItem(s, actor, want)) === actor && s.actors[want.step.to]?.place === here && find("give", (a) => matchesWantedItem(want, a.item) && a.target === want.step.to && expects(s, a)));
   if (met) return { action: met };
   const visit = scheduledVisit(s, actor);
@@ -2393,7 +2393,7 @@ function wantPlan(s, actor) {
   const item = nearbyWantedItem(s, actor, want),
     owner = rootHolder(s, item);
   if (owner === actor) {
-    if (want.step?.verb === "give") return go(s.actors[want.step.to]?.place);
+    if (want.step?.verb === "give") { const to = s.actors[want.step.to]?.place; return to && to !== here && toward(s, actor, to, planningReadsFor(s)) ? go(to) : idle(); }
     if (["eat", "bring"].includes(want.step?.verb) && want.step.at && want.step.at !== here) return go(want.step.at);
     if (want.lit === undefined) return idle();
     const cover = ids.find((id) => s.items[id].holder === item);
