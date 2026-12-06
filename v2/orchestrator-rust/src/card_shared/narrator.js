@@ -32658,6 +32658,7 @@
   var profiles = { ...entity_profiles_default, ...packProfiles };
   var newMemories = () => Object.fromEntries(Object.keys(profiles).map((id) => [id, { text: null, turn: null }]));
   var PLACE_MEMORY_LIMIT = 24;
+  var RECENT_PLACE_DEEDS = 8;
   var RECALL_LIMIT = 6;
   var MENTION_LIMIT = 24;
   var WITNESS_LIMIT = 128;
@@ -32709,8 +32710,9 @@
   var memoryWeight = (r) => r.landmark ? 2 : r.verb === "move" ? 0 : 1;
   function trimPlace(records) {
     while (records.length > PLACE_MEMORY_LIMIT) {
-      const lightest = Math.min(...records.map(memoryWeight));
-      records.splice(records.findIndex((r) => memoryWeight(r) === lightest), 1);
+      const older = records.slice(0, -RECENT_PLACE_DEEDS);
+      const lightest = Math.min(...older.map(memoryWeight));
+      records.splice(older.findIndex((r) => memoryWeight(r) === lightest), 1);
     }
     return records;
   }
@@ -36955,7 +36957,7 @@
       if (length + text2.length + lines.length > 1200) break;
       lines.push(text2);
       length += text2.length;
-      if (lines.length === 8) break;
+      if (lines.length === RECENT_PLACE_DEEDS) break;
     }
     return lines.reverse();
   }
