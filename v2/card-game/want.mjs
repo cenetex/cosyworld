@@ -34,8 +34,9 @@ import { settleCurses } from "./world/fate-cards.mjs";
 import { crownWant, learnHeirs, rivalCurse, rivalries } from "./world/office.mjs";
 import { rootHolder } from "./world/items.mjs";
 import { heirloomTable, heirloomWant } from "./world/heirloom.mjs";
+import { isWeavingTool, validWeavingWant, weavingActors, weavingGoal, weavingWant } from "./world/weaving-work.mjs";
 import { settleLastWalk } from "./world/last-walk.mjs";
-import { homeOf } from "./resident-home.mjs";
+import { homeOf, keepsHome } from "./resident-home.mjs";
 import {
   arcanaLevel,
   countResidentQuest,
@@ -196,6 +197,42 @@ export function releaseQuest(a, want) {
   else delete a.under;
 }
 export const MAX_CLOSED = 64;
+function acceptedWeavingPredecessor(s, id, ordinary, askerOf) {
+  if (!ordinary || !askerOf) return false;
+  const from = `quest:from:${id}`;
+  return humanAvatarIds.some((human) => s.actors[human] && heldOf(s.actors[human]).some(
+    (held) => held.from === from &&
+      askerOf(s, held, (who) => who === id ? ordinary : s.actors[who]?.want) === id,
+  ));
+}
+
+export function settleWeavingWants(s, askerOf) {
+  for (const id of weavingActors()) {
+    const a = s.actors[id];
+    if (!a || controlledByHuman(s, id)) continue;
+    const current = a.want, next = weavingGoal(s, id);
+    const ordinary = weavingWant(current) ? a.under?.[0] : current;
+    const authored = ordinary && authoredWant(id);
+    const anchoredStory = next && authored && isWeavingTool(id, next.target) && keepsHome(s, id) &&
+      sameQuest(heldWant(s, authored), ordinary);
+    if (next && (anchoredStory || acceptedWeavingPredecessor(s, id, ordinary, askerOf))) {
+      if (weavingWant(current)) releaseQuest(a, current);
+      continue;
+    }
+    if (weavingWant(current)) {
+      if (!next) releaseQuest(a, current);
+      else if (!sameQuest(current, next)) {
+        const previous = a.under?.[0];
+        if (previous && sameQuest(previous, next)) releaseQuest(a, previous);
+        setWant(a, next);
+      }
+    } else if (current && next && sameQuest(current, next)) {
+      setWant(a, next);
+    } else if (next) {
+      holdQuest(s, id, next);
+    }
+  }
+}
 function closeQuest(a, want, turn) {
   if (!want.from) return;
   const closed = { ...a.closed };
@@ -632,7 +669,8 @@ export const staleWants = (s, ids, actor, api) => [
     : []),
 ];
 function questMet(s, actor, want, talk, action) {
-  if (!want) return false;
+  // Getting to the Loom or picking up Wool advances the job without XP.
+  if (!want || weavingWant(want)) return false;
   const conversation = want.step?.verb === "talk";
   if (want.step && !conversation) return stepMet(s, actor, want, action);
   if (want.kind === "connect") return introduced(s, actor, talk);
@@ -743,7 +781,7 @@ export function settleHeirlooms(s) {
       const a = s.actors[id];
       if (!a || controlledByHuman(s, id)) continue;
       const want = heirloomWant(s, id);
-      for (const held of heldOf(a).filter((w) => w.kind === "item" && h.pieces.includes(w.target)))
+      for (const held of heldOf(a).filter((w) => !weavingWant(w) && w.kind === "item" && h.pieces.includes(w.target)))
         if (!want || !sameQuest(held, want)) releaseQuest(a, held);
     }
 }
@@ -883,6 +921,7 @@ export function reviseStalledWants(s, actors, api, before = s) {
     if (
       !api.player(id) &&
       !accepted(s, id) &&
+      !weavingWant(want) &&
       want?.step?.verb !== "call" &&
       (travels(id, s) || api.wanders?.(id)) &&
       (want?.kind === "place"
@@ -902,6 +941,7 @@ export function reviseStalledWants(s, actors, api, before = s) {
     const want = s.actors[id].want;
     if (
       want &&
+      !weavingWant(want) &&
       want.step?.verb !== "call" &&
       !elysiumResidentAnchored(s, id) &&
       !packPeople[id]?.watchItem &&
@@ -1106,8 +1146,10 @@ function validUnder(s, id) {
   const a = s.actors[id];
   if (a.under === undefined) return true;
   const held = heldOf(a);
+  const parkedWeaverGoal = weavingActors().includes(id) && weavingWant(a.want) &&
+    Array.isArray(a.under) && a.under.length === 1 && !weavingWant(a.under[0]);
   return Boolean(
-    humanAvatarIds.includes(id) &&
+    (humanAvatarIds.includes(id) || parkedWeaverGoal) &&
       Array.isArray(a.under) &&
       a.want &&
       a.under.length >= 1 &&
@@ -1152,7 +1194,8 @@ function validQuest(s, id, w) {
           (w.story === undefined ? 0 : 1) +
           (w.from === undefined ? 0 : 1) &&
       (w.from === undefined ||
-        (typeof w.from === "string" && OFFER_FROM.test(w.from))) &&
+        (typeof w.from === "string" && OFFER_FROM.test(w.from) &&
+          (!weavingWant(w) || validWeavingWant(id, w)))) &&
       (w.step === undefined || validStep(s, w, id)) &&
       (w.lit === undefined ||
         (w.kind === "item" && typeof w.lit === "boolean") ||

@@ -2434,7 +2434,6 @@ function renderActions() {
   const heading = document.querySelector(".action-beat-heading"),
     actor = currentActor(world),
     name = nameOf(actor),
-    // The chosen quest card names itself, as a play does.
     questShown =
       !selected.length && !rested && !coveredPick ? pickedQuest() : null,
     sentence = lockShown
@@ -3280,14 +3279,15 @@ function questFold(owner) {
   return fold;
 }
 const tableView = (owner) => ({
-  fanned: questOpen === `offer:${owner}` || expandedHolders.has(owner),
+  fanned: (isResidentOffer(questOpen) && tableOwner(questOpen, world, currentActor(world)) === owner) || expandedHolders.has(owner),
   art: questArt,
   covered: questCovered,
   known,
   name: knownName,
   blocked: selectionBlocked(),
   tap: () => {
-    if (questEntry(`offer:${owner}`)) openQuest(`offer:${owner}`, true);
+    const id = tableQuest(world, currentActor(world), owner)?.id ?? `offer:${owner}`;
+    if (questEntry(id)) openQuest(id, true);
     else if (!selectionBlocked() && !selected.includes(owner)) choose(owner);
   },
 });

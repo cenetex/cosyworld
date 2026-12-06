@@ -20,6 +20,7 @@ import { carried } from "./world/items.mjs";
 import { mergeItems, upgradeWillowsBank } from "./world/merged-items.mjs";
 import { bringBack, gone, sendHome, usedUp, useUp } from "./item-use.mjs";
 import { savedClaim } from "./claims.mjs";
+import { heldOf, releaseQuest, sameQuest } from "./want.mjs";
 import { installQuestFacts } from "./quest-learn.mjs";
 import { compactTrust } from "./world/company.mjs";
 import { settleStrandedWayfinder, spreadVoidTokens } from "./world/elysium-travel.mjs";
@@ -211,9 +212,20 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
       }
     }
     if (greekRevision < 93) settleWatchWants(s);
+    if (greekRevision < 104) {
+      const heir = s.actors["greek-odysseus"], want = heir?.want;
+      if (want?.kind === "item" && !want.from && want.target === "greek-loom" &&
+          (!want.step || (want.story && want.step.verb === "bring"))) heir.want = null;
+    }
     if (greekRevision < 85) reconcileScyllaLanes(s);
   }
   forgetPlaceCards(s, leftHome);
+  const changedWeavers = new Map();
+  if (reworked.has("greek-drama") && greekRevision < 104)
+    changedWeavers.set("quest:box:greek-bowstring", ["greek-bowstring", "greek-story-euripides-phoenician-women-first"]);
+  if (reworked.has("willows") && s.packs.willows.revision < 12)
+    changedWeavers.set("quest:box:willows-rope", ["willows-rope", "willows-swede"]);
+  if (changedWeavers.size) reassignWeavers(s, changedWeavers);
   if (reworked.has("elysium")) settleStrandedWayfinder(s);
   // A told lane keeps its id; its words follow the lane's current conditions.
   // A lane the ship no longer sails is forgotten (Greek revision 16).
@@ -232,6 +244,25 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
   if (Number.isSafeInteger(savedGreekRevision) && savedGreekRevision < s.packs["greek-drama"].revision)
     compactTrust(s.actors);
   return s;
+}
+
+function reassignWeavers(s, changes) {
+  for (const actor of Object.values(s.actors)) {
+    const moved = [];
+    for (const want of heldOf(actor)) {
+      if (!changes.has(want.from)) continue;
+      const [output, before] = changes.get(want.from);
+      const { by, tool, consumes } = packEntity(output).locked;
+      if (want.step?.verb === "give" && want.step.to === before && consumes.includes(want.target))
+        want.step = { ...want.step, to: by };
+      else if (want.step?.verb === "bring" && want.target === tool && s.actors[by])
+        want.step = { ...want.step, at: s.actors[by].place };
+      else continue;
+      moved.push(want);
+    }
+    for (const want of moved)
+      if (heldOf(actor).some((other) => other !== want && sameQuest(want, other))) releaseQuest(actor, want);
+  }
 }
 
 function retargetOldChoosePlays(s) {

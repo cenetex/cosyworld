@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 103,
+  "revision": 104,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -5221,7 +5221,7 @@
         "latch": [],
         "live": [],
         "recipe": {
-          "by": "greek-story-euripides-phoenician-women-first",
+          "by": "greek-penelope",
           "consumes": [
             "greek-wool-fillets"
           ]
@@ -17828,6 +17828,27 @@
         "retires": []
       },
       {
+        "id": "act:greek-penelope-introduction",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "prerequisites": {},
+        "at": "greek-pagasae",
+        "subject": "greek-penelope",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
         "id": "act:greek-shroud-polynices-woven",
         "kind": "act",
         "cond": {
@@ -21349,6 +21370,12 @@
         "avatar": "greek-household-witness",
         "kind": "place",
         "target": "greek-piraeus",
+        "items": []
+      },
+      {
+        "avatar": "greek-odysseus",
+        "kind": "item",
+        "target": "greek-bowstring",
         "items": []
       },
       {
@@ -25358,6 +25385,10 @@
         "place:greek-piraeus",
         "resident:greek-quay-host"
       ],
+      "act:greek-penelope-introduction": [
+        "place:greek-pagasae",
+        "resident:greek-penelope"
+      ],
       "act:greek-pherae-guest-loaf-supply": [
         "choice:greek-story-euripides-alcestis-outcome=second",
         "place:greek-pherae",
@@ -26723,7 +26754,7 @@
       ],
       "item:greek-bowstring": [
         "item:greek-wool-fillets",
-        "resident:greek-story-euripides-phoenician-women-first"
+        "resident:greek-penelope"
       ],
       "item:greek-bread": [
         "item:greek-water-jar",
@@ -27178,6 +27209,9 @@
       ],
       "want:greek-market-neighbor": [
         "resident:greek-market-neighbor"
+      ],
+      "want:greek-odysseus": [
+        "resident:greek-odysseus"
       ],
       "want:greek-oedipus-guard": [
         "resident:greek-oedipus-guard"

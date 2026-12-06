@@ -45,6 +45,7 @@ export function validatePackDefinition(pack) {
     compiled.hub,
     compiled.packs.flatMap((p) => Object.keys(p.places)),
     compiled.packs.flatMap((p) => Object.keys(p.items || {})),
+    { mountedAvatars: compiled.packs.flatMap((p) => Object.keys(p.avatars || {})) },
   );
   if (problems.length)
     throw new Error(
@@ -61,6 +62,7 @@ const problems =
           compiled.hub,
           compiled.packs.flatMap((p) => Object.keys(p.places)),
           compiled.packs.flatMap((p) => Object.keys(p.items || {})),
+          { mountedAvatars: compiled.packs.flatMap((p) => Object.keys(p.avatars || {})) },
         ),
       )
     : ["packs.json needs schemaVersion 1 and a pack list"];

@@ -29,7 +29,7 @@ import {
   sealedRouteCanOpen,
   transports,
 } from "../pack-registry.mjs";
-import { craftPlace, craftSupplies, toolReady } from "../pack-items.mjs";
+import { craftPlace, craftSupplies, toolReady, weavingWorkOpen } from "../pack-items.mjs";
 import { conditionMet } from "../pack-rules.mjs";
 import {
   knowsLane,
@@ -561,7 +561,7 @@ export function boxesAt(s, place, actor = currentActor(s)) {
         if (
           def.sealed
             ? !entityActive(s, def.id) && entityShown(s, def.id)
-            : usedUp(s, def.id) && entityActive(s, def.by)
+            : packThings[def.id].locked.tool ? weavingWorkOpen(s, def.id) : usedUp(s, def.id) && entityActive(s, def.by)
         )
           add(def, false);
         break;

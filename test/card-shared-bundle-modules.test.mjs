@@ -120,6 +120,8 @@ const RULES = [
   "world/office.mjs",
   "world/office-authority.mjs", // rules 338: authority independent of guard service
   "world/heirloom.mjs",
+  "world/weaving-registry.mjs",
+  "world/weaving-work.mjs",
   "world/prophecy.mjs",
   "world/gone-residents.mjs",
   "world/senses.mjs",

@@ -164,8 +164,15 @@ export function changes(start, end, scene) {
 
 export function refusal(start, end, scene) {
   const player = playerOf(start);
-  for (const key of new Set([...Object.keys(start), ...Object.keys(end)]))
+  for (const key of new Set([...Object.keys(start), ...Object.keys(end)])) {
+    // The projection restores Greek woven goods with their authored custody
+    // and stock. A weaver may have worked before the player's opening.
+    if (key === "usedUp") {
+      const otherStock = (world) => world.usedUp.filter((id) => !thebes.items[id]?.locked?.tool);
+      if (same(otherStock(start), otherStock(end))) continue;
+    }
     if (!KEPT.has(key) && !same(start[key], end[key])) return `history changed ${key}`;
+  }
   for (const row of end.conversations || [])
     if (row.actors.some((id) => protectedIds.has(id)) && row.actors.some((id) => !protectedIds.has(id)))
       return `history talked with ${row.actors.find((id) => protectedIds.has(id))}`;

@@ -4,7 +4,7 @@ import { questAction } from "./presentation.mjs";
 
 export function pickedQuestAction(quest, legal, revision, confirmation) {
   if (!quest) return null;
-  const action = questAction(
+  const action = quest.tool ? legal.find((a) => a.kind === "accept" && a.box === quest.offer && !a.curse) : questAction(
     legal,
     quest.index,
     quest.turnable,

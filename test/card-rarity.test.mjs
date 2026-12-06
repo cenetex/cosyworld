@@ -8,7 +8,7 @@ import {
 } from "../v2/card-game/rarity.mjs";
 import { createWorld } from "../v2/card-game/world.mjs";
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
-import { packDefinitions, packPlaces, packThings, hub } from "../v2/card-game/pack-registry.mjs";
+import { packDefinitions, packPeople, packPlaces, packThings, hub } from "../v2/card-game/pack-registry.mjs";
 
 describe("card level presentation", () => {
   it.each([
@@ -69,9 +69,10 @@ describe("card level presentation", () => {
     const pack = structuredClone(
       packDefinitions.find((p) => p.id === "willows"),
     );
-    expect(packProblems(pack, hub, Object.keys(packPlaces), Object.keys(packThings)).join(" ")).not.toContain("item ");
+    const problems = () => packProblems(pack, hub, Object.keys(packPlaces), Object.keys(packThings), { mountedAvatars: Object.keys(packPeople) });
+    expect(problems().join(" ")).not.toContain("item ");
     pack.items["willows-paddle"].startLevel = 0;
-    expect(packProblems(pack, hub, Object.keys(packPlaces), Object.keys(packThings)).join(" ")).toContain(
+    expect(problems().join(" ")).toContain(
       "willows-paddle startLevel",
     );
   });

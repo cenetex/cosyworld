@@ -104,6 +104,7 @@ export function offerWords(quest, known = () => true) {
     source = from ? `${who} via ${nameOf(from)}` : who,
     said = quest.goal ?? quest;
   if (quest.completed) return `${nameOf(quest.completed.by)} called the ship for ${who}`;
+  if (quest.tool) return `Bring ${known(quest.target) ? theName(quest.target) : UNKNOWN.item} to ${known(quest.step.to) ? nameOf(quest.step.to) : "the weaver"} for ${known(quest.offer) ? theName(quest.offer) : UNKNOWN.item}.`;
   if (quest.lies) {
     const [item] = quest.step.items,
       place = theName(quest.offer);

@@ -549,9 +549,10 @@ it("joins homes through distinct hub places and notes a home with no route", () 
     (c) => c.to !== "train",
   );
   expect(packProblems(disconnected, hub, mounted)).toEqual([]);
-  expect(packWarnings(disconnected, hub, mounted)).toContain(
-    "shared-homes: every place must be reachable from the entry",
-  );
+  const warnings = [];
+  expect(packProblems(disconnected, hub, mounted, [], warnings)).toEqual([]);
+  expect(warnings).toContain("shared-homes: every place must be reachable from the entry");
+  expect(packWarnings(disconnected, hub, mounted)).toEqual(warnings);
   const noWayBack = forest();
   noWayBack.crossings.splice(1, 1);
   expect(packProblems(noWayBack, hub)).toEqual([]);

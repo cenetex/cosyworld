@@ -2488,7 +2488,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 103,
+        revision: 104,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -6284,19 +6284,54 @@
             startLevel: 15,
             place: "greek-lemnos",
             home: "greek-lemnos",
-            values: {},
+            values: {
+              "greek-bowstring": 3
+            },
             canonicalPerson: "odysseus",
-            seed: "Odysseus of Ithaca, who left Penelope at her loom.",
+            seed: "Odysseus of Ithaca carries the memory of Penelope and the bow he once held.",
             portrait: "assets/greek-drama/ajax-odysseus.png",
             exile: true,
             heirloom: [
-              "greek-loom",
               "greek-story-sophocles-philoctetes-object",
-              "greek-bowstring"
+              "greek-strung-bow"
+            ],
+            wants: [
+              {
+                id: "string-the-bow",
+                want: {
+                  kind: "item",
+                  target: "greek-bowstring"
+                },
+                when: [
+                  {
+                    kind: "holding",
+                    actor: "greek-odysseus",
+                    item: "greek-story-sophocles-philoctetes-object"
+                  },
+                  {
+                    kind: "item_used_up",
+                    item: "greek-strung-bow"
+                  }
+                ]
+              }
             ],
             tastes: {
               likes: "a deed carried through with its witnesses",
               sore: "a promise called a finished burial"
+            }
+          },
+          "greek-penelope": {
+            name: "Penelope",
+            place: "greek-pagasae",
+            home: "greek-pagasae",
+            portrait: "assets/greek-drama/repertoire-greek-story-euripides-heracles-second.png",
+            canonicalPerson: "penelope",
+            values: {},
+            seed: "Penelope waits at Pagasae, where the Scylla brings news from Lemnos.",
+            text: "I keep the Loom with Jocasta and Deianeira. Bring it to me with Wool. I can weave a string for Odysseus's bow.",
+            tastes: {
+              likes: "someone who brings word of a traveler",
+              sore: "a promise made to hurry her"
             }
           },
           "greek-eteocles": {
@@ -8880,6 +8915,26 @@
             holder: "greek-story-euripides-andromache-first",
             art: "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp",
             seed: "The object Philoctetes asks you to bring to the dispute.",
+            reservedUntil: [
+              {
+                kind: "not",
+                condition: {
+                  kind: "any",
+                  conditions: [
+                    {
+                      kind: "receipt",
+                      choiceId: "greek-story-sophocles-philoctetes-first-answer",
+                      within: 1
+                    },
+                    {
+                      kind: "receipt",
+                      choiceId: "greek-story-sophocles-philoctetes-second-answer",
+                      within: 1
+                    }
+                  ]
+                }
+              }
+            ],
             scattersAboard: true
           },
           "greek-bowstring": {
@@ -8887,15 +8942,20 @@
             startsUsed: true,
             holder: "greek-piraeus",
             art: "assets/greek-drama/wool.webp",
-            seed: "A tightly plied string, cut to the length of a great bow. Jocasta weaves a fresh one from Wool on the Loom.",
+            seed: "Penelope weaves this string from Wool for the Bow of Heracles.",
             locked: {
-              by: "greek-story-euripides-phoenician-women-first",
+              by: "greek-penelope",
               tool: "greek-loom",
               consumes: [
                 "greek-wool-fillets"
+              ],
+              requires: [
+                {
+                  kind: "item_used_up",
+                  item: "greek-strung-bow"
+                }
               ]
-            },
-            scattersAboard: true
+            }
           },
           "greek-strung-bow": {
             name: "Strung Bow",
@@ -9348,11 +9408,11 @@
             holder: "greek-trachis",
             home: "greek-trachis",
             art: "assets/greek-drama/loom.webp",
+            seed: "A portable loom shared by Jocasta, Penelope and Deianeira.",
             tags: [
               "staple"
             ],
-            absentReturn: true,
-            scattersAboard: true
+            absentReturn: true
           },
           "greek-delphi-wreath": {
             name: "Oracle Wreath",
@@ -16280,6 +16340,16 @@
             ]
           },
           {
+            id: "greek-penelope-introduction",
+            subject: "greek-penelope",
+            at: "greek-pagasae",
+            on: "talk",
+            humanOnly: true,
+            text: "I keep the Loom with Jocasta and Deianeira. Bring it to me with Wool. I can weave a string for Odysseus's bow.",
+            requires: [],
+            effects: []
+          },
+          {
             id: "greek-shroud-polynices-woven",
             subject: "greek-antigone",
             at: "greek-polynices-hollow",
@@ -19119,6 +19189,7 @@
             "greek-ajax-tecmessa",
             "greek-ajax-teucer",
             "greek-odysseus",
+            "greek-penelope",
             "greek-story-aeschylus-persians-first",
             "greek-story-aeschylus-persians-second",
             "greek-story-aeschylus-seven-thebes-first",
@@ -19261,6 +19332,7 @@
             "greek-war-athens-sparta-bough"
           ],
           choices: [
+            "greek-penelope-introduction",
             "greek-return-water-jar",
             "greek-hear-decree",
             "greek-gather-witness",
@@ -22975,14 +23047,14 @@
         schemaVersion: 1,
         id: "willows",
         packId: "cosyworld.willows",
-        revision: 11,
+        revision: 12,
         name: "The Willows",
         description: "A small island in the flooded Danube. The Swede keeps camp while the river and the willows gather around him.",
         tone: "Quiet river horror in the work of getting home. Give the island a voice through wet canvas, bare roots and the current. The residents have their own reasons to keep the map and the pipe.",
         entry: "willows-landing",
         continuity: {
           startingEra: "willows-island",
-          policy: "The traveller joins the Swede on the island. The Vodn\xEDk keeps the lost map and wants the Swede's pipe. A coil of Rope lies at River Camp. Lower it at the Crumbling Bank to free the Worn Paddle. The current takes the rope. The Swede can weave another from Wool with the Loom. Anyone can take the canoe downriver while the paddle lies at River Landing and the Swede holds the map. The Swede himself needs his pipe to leave.",
+          policy: "The traveller joins the Swede on the island. The Vodn\xEDk keeps the lost map and wants the Swede's pipe. A coil of Rope lies at River Camp. Lower it at the Crumbling Bank to free the Worn Paddle. The current takes the rope. Jocasta can weave another from Wool with the Loom. Anyone can take the canoe downriver while the paddle lies at River Landing and the Swede holds the map. The Swede himself needs his pipe to leave.",
           groups: []
         },
         places: {
@@ -23336,10 +23408,10 @@
             ],
             startLevel: 6,
             text: "A long coil of rope, sturdy enough to haul a paddle up the riverbank.",
-            persona: "A long coil of rope. The Swede can weave another from Wool if someone brings him the Loom.",
+            persona: "A long coil of rope. Jocasta can weave another from Wool if someone brings her the Loom.",
             holder: "willows-camp",
             locked: {
-              by: "willows-swede",
+              by: "greek-story-euripides-phoenician-women-first",
               tool: "greek-loom",
               consumes: [
                 "greek-wool-fillets"
@@ -27609,10 +27681,10 @@
   var GRIEVANCE_DORMANT_TURNS = 24;
   var grievanceActive = (world, g) => !g.repaired && world.turn - (g.lastTouched ?? g.turn) < GRIEVANCE_DORMANT_TURNS;
   var ageText = (turns) => turns <= 1 ? "just now" : turns < STALE_TURNS ? "a little while ago" : turns <= 20 ? "some time ago" : "long ago";
-  function validKnowledge(world, actors2, places2, topics = [], laneText = () => null, claimOf = () => null, questIn = () => null) {
+  function validKnowledge(world, actors3, places2, topics = [], laneText = () => null, claimOf = () => null, questIn = () => null) {
     const k = world.knowledge;
     if (k === void 0) return true;
-    if (!fields(k, ["version", "facts", "known", "pending"]) || k.version !== KNOWLEDGE_VERSION || !record(k.facts) || Object.keys(k.facts).length > KNOWLEDGE_FACT_LIMIT || !record(k.known) || Object.keys(k.known).length > actors2.length || !Array.isArray(k.pending) || k.pending.length > KNOWLEDGE_PENDING_LIMIT)
+    if (!fields(k, ["version", "facts", "known", "pending"]) || k.version !== KNOWLEDGE_VERSION || !record(k.facts) || Object.keys(k.facts).length > KNOWLEDGE_FACT_LIMIT || !record(k.known) || Object.keys(k.known).length > actors3.length || !Array.isArray(k.pending) || k.pending.length > KNOWLEDGE_PENDING_LIMIT)
       return false;
     const settles2 = {};
     for (const [id, fact] of Object.entries(k.facts)) {
@@ -27639,15 +27711,15 @@
         "repair",
         "claim",
         "quest"
-      ].includes(s.kind) || !whole(s.eventSeq, world.eventSeq) || s.eventSeq < 1 || !whole(s.turn, world.turn) || !(actors2.includes(s.actorId) || s.kind === "quest" && s.actorId === s.locationId) || !places2.includes(s.locationId) || !Array.isArray(s.witnesses) || s.witnesses.length > actors2.length || s.witnesses.some(
-        (a, i) => !actors2.includes(a) || i && s.witnesses[i - 1] >= a
+      ].includes(s.kind) || !whole(s.eventSeq, world.eventSeq) || s.eventSeq < 1 || !whole(s.turn, world.turn) || !(actors3.includes(s.actorId) || s.kind === "quest" && s.actorId === s.locationId) || !places2.includes(s.locationId) || !Array.isArray(s.witnesses) || s.witnesses.length > actors3.length || s.witnesses.some(
+        (a, i) => !actors3.includes(a) || i && s.witnesses[i - 1] >= a
       ))
         return false;
       if (s.kind === "event") {
         if (id !== `event:${s.eventSeq}` || s.topic !== null) return false;
       } else if (s.kind === "repair") {
         const a = s.answers;
-        if (id !== `repair:${s.eventSeq}` || s.topic !== null || !fields(a, ["recipient", "incident"]) || !actors2.includes(a.recipient) || !/^event:[1-9]\d*$/u.test(a.incident) || Number(a.incident.slice(6)) >= s.eventSeq)
+        if (id !== `repair:${s.eventSeq}` || s.topic !== null || !fields(a, ["recipient", "incident"]) || !actors3.includes(a.recipient) || !/^event:[1-9]\d*$/u.test(a.incident) || Number(a.incident.slice(6)) >= s.eventSeq)
           return false;
       } else if (s.kind === "lane") {
         if (laneText(id) !== fact.text || s.topic !== null) return false;
@@ -27675,14 +27747,14 @@
     ).length > PROTECTED_FACT_LIMIT)
       return false;
     for (const [actor2, known] of Object.entries(k.known)) {
-      if (!actors2.includes(actor2) || !record(known) || Object.keys(known).length > KNOWLEDGE_PERSON_LIMIT)
+      if (!actors3.includes(actor2) || !record(known) || Object.keys(known).length > KNOWLEDGE_PERSON_LIMIT)
         return false;
       for (const [id, m] of Object.entries(known)) {
         const fact = k.facts[id];
         if (!owns(k.facts, id) || fact.source.kind === "quest" && fact.source.actorId === actor2 || !fields(m, [
           ...m?.kind === "read" ? READ_KEYS : MEMORY_KEYS,
           ...m?.status === void 0 ? [] : ["status"]
-        ]) || m.status !== void 0 && (!settles2[id] || m.status !== settles2[id]) || !["witnessed", "heard", "read"].includes(m.kind) || !whole(m.eventSeq, world.eventSeq) || m.eventSeq < fact.source.eventSeq || !whole(m.learnedTurn, world.turn) || m.learnedTurn < fact.source.turn || (m.kind === "heard" ? !actors2.includes(m.teller) || m.teller === actor2 : m.teller !== null || !fact.source.witnesses.includes(actor2) || (m.kind === "read" ? !READ_KINDS.has(fact.source.kind) || !safeId(m.book) || (fact.source.kind === "claim" ? m.book !== fact.source.book : questIn(m.book) !== id && questIn(m.book, true) !== id) : fact.source.kind === "claim")))
+        ]) || m.status !== void 0 && (!settles2[id] || m.status !== settles2[id]) || !["witnessed", "heard", "read"].includes(m.kind) || !whole(m.eventSeq, world.eventSeq) || m.eventSeq < fact.source.eventSeq || !whole(m.learnedTurn, world.turn) || m.learnedTurn < fact.source.turn || (m.kind === "heard" ? !actors3.includes(m.teller) || m.teller === actor2 : m.teller !== null || !fact.source.witnesses.includes(actor2) || (m.kind === "read" ? !READ_KINDS.has(fact.source.kind) || !safeId(m.book) || (fact.source.kind === "claim" ? m.book !== fact.source.book : questIn(m.book) !== id && questIn(m.book, true) !== id) : fact.source.kind === "claim")))
           return false;
       }
     }
@@ -27696,7 +27768,7 @@
         "turn",
         "locationId",
         "commitChoice"
-      ]) || !owns(k.facts, p.factId) || !actors2.includes(p.speaker) || !actors2.includes(p.listener) || p.speaker === p.listener || !knowsFact(world, p.speaker, p.factId) || !whole(p.eventSeq, world.eventSeq) || p.eventSeq < 1 || !whole(p.turn, world.turn) || typeof p.commitChoice !== "boolean" || !places2.includes(p.locationId))
+      ]) || !owns(k.facts, p.factId) || !actors3.includes(p.speaker) || !actors3.includes(p.listener) || p.speaker === p.listener || !knowsFact(world, p.speaker, p.factId) || !whole(p.eventSeq, world.eventSeq) || p.eventSeq < 1 || !whole(p.turn, world.turn) || typeof p.commitChoice !== "boolean" || !places2.includes(p.locationId))
         return false;
       const learned = k.known[p.speaker][p.factId];
       if (learned.kind !== "witnessed" && learned.learnedTurn >= p.turn)
@@ -27718,13 +27790,13 @@
   function recordConversation(s, event, current = true) {
     if (event?.kind !== "action" || event.verb !== "talk" || event.generated)
       return;
-    const actors2 = [event.actorId, event.targetId].sort();
-    if (actors2[0] === actors2[1] || actors2.some((id) => !s.actors[id])) return;
+    const actors3 = [event.actorId, event.targetId].sort();
+    if (actors3[0] === actors3[1] || actors3.some((id) => !s.actors[id])) return;
     let row = (s.conversations || []).find(
-      (c) => c.actors.join() === actors2.join()
+      (c) => c.actors.join() === actors3.join()
     );
     if (!row) {
-      row = { actors: actors2, seq: event.seq, turn: event.turn };
+      row = { actors: actors3, seq: event.seq, turn: event.turn };
       (s.conversations ??= []).push(row);
     }
     if (current) row.company = event.seq;
@@ -27755,28 +27827,28 @@
   var coreActors = [.../* @__PURE__ */ new Set([...humanAvatarIds, ...Object.keys(forest_default.people)])];
   var core = new Set(coreActors);
   var needsTrust = (id, other) => id !== other && (core.has(id) || core.has(other));
-  function startingTrust(id, actors2) {
+  function startingTrust(id, actors3) {
     return Object.fromEntries(
-      (core.has(id) ? actors2 : coreActors).filter((other) => id !== other).map((other) => [other, 0])
+      (core.has(id) ? actors3 : coreActors).filter((other) => id !== other).map((other) => [other, 0])
     );
   }
-  function addTrustLinks(actors2, id) {
-    for (const [other, actor2] of Object.entries(actors2))
+  function addTrustLinks(actors3, id) {
+    for (const [other, actor2] of Object.entries(actors3))
       if (needsTrust(id, other)) actor2.trust[id] ??= 0;
   }
-  function compactTrust(actors2) {
-    for (const [id, actor2] of Object.entries(actors2))
+  function compactTrust(actors3) {
+    for (const [id, actor2] of Object.entries(actors3))
       for (const [other, value] of Object.entries(actor2?.trust ?? {}))
-        if (value === 0 && id !== other && Object.hasOwn(actors2, other) && !needsTrust(id, other))
+        if (value === 0 && id !== other && Object.hasOwn(actors3, other) && !needsTrust(id, other))
           delete actor2.trust[other];
   }
   var ACCOMPANY_TRUST = 2;
-  function validTrust(actors2, id, trust, actorCount) {
+  function validTrust(actors3, id, trust, actorCount) {
     if (!trust || typeof trust !== "object" || Array.isArray(trust)) return false;
     const peers = Object.keys(trust);
     const complete = core.has(id) ? peers.length === actorCount - 1 : coreActors.every((other) => Object.hasOwn(trust, other));
     return complete && peers.every(
-      (other) => other !== id && Object.hasOwn(actors2, other) && Number.isInteger(trust[other]) && trust[other] >= 0 && trust[other] <= 3
+      (other) => other !== id && Object.hasOwn(actors3, other) && Number.isInteger(trust[other]) && trust[other] >= 0 && trust[other] <= 3
     );
   }
 
@@ -29966,6 +30038,41 @@
     return null;
   }
 
+  // v2/card-game/world/weaving-registry.mjs
+  var recipes;
+  function weavingRecipes() {
+    return recipes ??= Object.keys(packThings).filter((id) => packThings[id].locked?.tool).sort();
+  }
+  function weavingWorkOpen(s, id) {
+    const { locked, packId } = packThings[id];
+    return usedUp(s, id) && !gone(s, id) && entityActive(s, locked.by) && conditionsMet(s, packId, locked.requires, locked.by) && entityEnabled({ ...s, usedUp: s.usedUp.filter((item) => item !== id) }, id);
+  }
+
+  // v2/card-game/world/weaving-work.mjs
+  var WEAVING_WANT = "quest:craft";
+  var ODYSSEUS = "greek-odysseus";
+  var BOWSTRING = "greek-bowstring";
+  var byMaker;
+  var actors;
+  function makerOutputs() {
+    return byMaker ??= new Map(weavingRecipes().map((id) => [packThings[id].locked.by, id]));
+  }
+  var weavingActors = () => actors ??= [...makerOutputs().keys(), ODYSSEUS];
+  var weavingWant = (want2) => want2?.from === WEAVING_WANT;
+  function validWeavingWant(actor2, want2) {
+    if (want2.step || want2.lit !== void 0 || want2.story) return false;
+    if (actor2 === ODYSSEUS)
+      return want2.kind === "item" && want2.target === BOWSTRING || want2.kind === "person" && want2.target === packThings[BOWSTRING].locked.by;
+    const recipe = packThings[makerOutputs().get(actor2)]?.locked;
+    return want2.kind === "item" && Boolean(recipe && (want2.target === recipe.tool || recipe.consumes.includes(want2.target)));
+  }
+  function keepsWeavingInput(s, actor2, id) {
+    const output = makerOutputs().get(actor2);
+    if (!output || !weavingWorkOpen(s, output)) return false;
+    const { tool, consumes } = packThings[output].locked;
+    return tool === id || consumes.some((input) => itemCopies(input).includes(id));
+  }
+
   // v2/card-game/want.mjs
   var WANT_KINDS = ["item", "place", "person", "connect"];
   var STEP_VERBS = {
@@ -30155,7 +30262,7 @@
     return verb === "threaten" && by(verb);
   }
   function questMet(s, actor2, want2, talk, action) {
-    if (!want2) return false;
+    if (!want2 || weavingWant(want2)) return false;
     const conversation = want2.step?.verb === "talk";
     if (want2.step && !conversation) return stepMet(s, actor2, want2, action);
     if (want2.kind === "connect") return introduced(s, actor2, talk);
@@ -30225,8 +30332,9 @@
     const a = s.actors[id];
     if (a.under === void 0) return true;
     const held3 = heldOf(a);
+    const parkedWeaverGoal = weavingActors().includes(id) && weavingWant(a.want) && Array.isArray(a.under) && a.under.length === 1 && !weavingWant(a.under[0]);
     return Boolean(
-      humanAvatarIds.includes(id) && Array.isArray(a.under) && a.want && a.under.length >= 1 && slotsUsed(a) <= MAX_HELD && a.under.every((w) => validQuest(s, id, w)) && new Set(held3.map(closedKey)).size === held3.length
+      (humanAvatarIds.includes(id) || parkedWeaverGoal) && Array.isArray(a.under) && a.want && a.under.length >= 1 && slotsUsed(a) <= MAX_HELD && a.under.every((w) => validQuest(s, id, w)) && new Set(held3.map(closedKey)).size === held3.length
     );
   }
   function validClosed(s, a) {
@@ -30242,7 +30350,7 @@
   function validQuest(s, id, w) {
     const whole6 = (n) => Number.isSafeInteger(n) && n >= 0 && n <= s.turn;
     return Boolean(
-      w && typeof w === "object" && Object.keys(w).length === 4 + (w.step === void 0 ? 0 : 1) + (w.lit === void 0 ? 0 : 1) + (w.story === void 0 ? 0 : 1) + (w.from === void 0 ? 0 : 1) && (w.from === void 0 || typeof w.from === "string" && OFFER_FROM.test(w.from)) && (w.step === void 0 || validStep(s, w, id)) && (w.lit === void 0 || w.kind === "item" && typeof w.lit === "boolean" || w.step?.verb === "lay" && w.lit === true) && w.quest === void 0 && (w.story === void 0 || w.story === true) && WANT_KINDS.includes(w.kind) && typeof w.target === "string" && validTarget(s, w.kind, w.target) && !(w.kind === "person" && w.target === id) && whole6(w.since) && Number.isInteger(w.refusals) && w.refusals >= 0 && w.refusals <= REFUSAL_LIMIT
+      w && typeof w === "object" && Object.keys(w).length === 4 + (w.step === void 0 ? 0 : 1) + (w.lit === void 0 ? 0 : 1) + (w.story === void 0 ? 0 : 1) + (w.from === void 0 ? 0 : 1) && (w.from === void 0 || typeof w.from === "string" && OFFER_FROM.test(w.from) && (!weavingWant(w) || validWeavingWant(id, w))) && (w.step === void 0 || validStep(s, w, id)) && (w.lit === void 0 || w.kind === "item" && typeof w.lit === "boolean" || w.step?.verb === "lay" && w.lit === true) && w.quest === void 0 && (w.story === void 0 || w.story === true) && WANT_KINDS.includes(w.kind) && typeof w.target === "string" && validTarget(s, w.kind, w.target) && !(w.kind === "person" && w.target === id) && whole6(w.since) && Number.isInteger(w.refusals) && w.refusals >= 0 && w.refusals <= REFUSAL_LIMIT
     );
   }
 
@@ -30495,7 +30603,7 @@
     }
     return problems2;
   }
-  function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], mountedItems = []) {
+  function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], mountedItems = [], mountedAvatars = []) {
     const problems2 = [];
     const check = (ok, message) => {
       if (!ok) problems2.push(`${pack.id}: ${message}`);
@@ -30540,7 +30648,7 @@
       const lock = i.locked, inHand = owns5(pack.avatars, lock?.by) && i.home === void 0;
       if (lock !== void 0)
         check(
-          record5(lock) && Object.keys(lock).every((k) => ["by", "consumes", "tool"].includes(k)) && (lock.tool !== void 0 ? owns5(pack.avatars, lock.by) && !i.home && owns5(places2, i.holder) && lock.tool !== id && (owns5(items2, lock.tool) || mountedItems.includes(lock.tool)) && Array.isArray(lock.consumes) && !lock.consumes.includes(lock.tool) : owns5(items2, lock.by) && lock.by !== id && !items2[lock.by].locked ? i.home === void 0 && owns5(places2, i.holder) : inHand ? owns5(places2, i.holder) : (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home)) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && (owns5(places2, items2[c]?.home) || items2[c]?.locked?.tool && renews(c) || lock.tool && !owns5(items2, c) && mountedItems.includes(c) || inHand && !lock.tool && owns5(items2, c))),
+          record5(lock) && Object.keys(lock).every((k) => ["by", "consumes", "tool", "requires"].includes(k)) && (lock.requires === void 0 || lock.tool !== void 0) && (lock.tool !== void 0 ? (owns5(pack.avatars, lock.by) || mountedAvatars.includes(lock.by)) && !i.home && owns5(places2, i.holder) && lock.tool !== id && (owns5(items2, lock.tool) || mountedItems.includes(lock.tool)) && Array.isArray(lock.consumes) && !lock.consumes.includes(lock.tool) : owns5(items2, lock.by) && lock.by !== id && !items2[lock.by].locked ? i.home === void 0 && owns5(places2, i.holder) : inHand ? owns5(places2, i.holder) : (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home)) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && (owns5(places2, items2[c]?.home) || items2[c]?.locked?.tool && renews(c) || lock.tool && !owns5(items2, c) && mountedItems.includes(c) || inHand && !lock.tool && owns5(items2, c))),
           `item ${id} locked needs a maker or its home place, and homed things it consumes`
         );
       if (i.home === void 0 && !i.startsUsed && !i.locked && i.absentReturn === void 0)
@@ -30832,7 +30940,8 @@
   var mediaPathOk = (pack, path) => typeof path === "string" && (new RegExp(`^assets/${pack}/[a-z0-9-]+\\.(?:png|svg|webp)$`).test(path) || /^assets\/(?:shared\/(?:characters|places|items)|fates\/avatars)\/[a-z0-9-]+\.(png|webp)$/.test(
     path
   ));
-  function packProblems(pack, hub2, mountedPlaces = [], mountedItems = [], warnings = []) {
+  function packProblems(pack, hub2, mountedPlaces = [], mountedItems = [], options = {}) {
+    const warnings = Array.isArray(options) ? options : options.warnings ?? [];
     const problems2 = [];
     const check = (ok, message) => {
       if (!ok) problems2.push(`${pack?.id || "pack"}: ${message}`);
@@ -31589,6 +31698,7 @@
       );
       media(i.art, `item ${id} art`);
       requirements(i.requires, `item ${id} requires`);
+      requirements(i.locked?.requires, `item ${id} recipe requires`);
       check(
         i.sealed === void 0 || keysOk(i.sealed, []) && Array.isArray(i.requires) && i.requires.length > 0 && owns6(places2, i.holder) && (i.home === void 0 || i.home === i.holder) && i.locked === void 0 && !i.startsUsed,
         `item ${id} sealed needs requires and a place of the pack where it lies (home, if any, the same place)`
@@ -32079,7 +32189,7 @@
     for (const kit of Array.isArray(pack.kits) ? pack.kits : [])
       requirements(kit?.requires, `kit ${kit?.id} requires`);
     checkedConditions.forEach(verifyRefs);
-    problems2.push(...itemCycleProblems(pack, mountedPlaces, hub2?.places || [], mountedItems), ...bookProblems(pack));
+    problems2.push(...itemCycleProblems(pack, mountedPlaces, hub2?.places || [], mountedItems, options.mountedAvatars), ...bookProblems(pack));
     return problems2;
   }
 
@@ -32091,7 +32201,8 @@
       pack,
       packs_default.hub,
       packs_default.packs.flatMap((p) => Object.keys(p.places)),
-      packs_default.packs.flatMap((p) => Object.keys(p.items || {}))
+      packs_default.packs.flatMap((p) => Object.keys(p.items || {})),
+      { mountedAvatars: packs_default.packs.flatMap((p) => Object.keys(p.avatars || {})) }
     );
     if (problems2.length)
       throw new Error(
@@ -32104,7 +32215,8 @@
       pack,
       packs_default.hub,
       packs_default.packs.flatMap((p) => Object.keys(p.places)),
-      packs_default.packs.flatMap((p) => Object.keys(p.items || {}))
+      packs_default.packs.flatMap((p) => Object.keys(p.items || {})),
+      { mountedAvatars: packs_default.packs.flatMap((p) => Object.keys(p.avatars || {})) }
     )
   ) : ["packs.json needs schemaVersion 1 and a pack list"];
   if (problems.length)
@@ -32199,11 +32311,11 @@
       (c) => world.packs[item.packId]?.receipts[c.id] !== void 0 && c.effects.some((e) => e.waitAtHome && itemTypeMatches(e.item, id))
     );
   };
-  function validatePackLinks(places2, actors2, items2) {
+  function validatePackLinks(places2, actors3, items2) {
     for (const pack of packDefinitions)
       for (const [kind, catalog] of [
         ["places", places2],
-        ["avatars", actors2],
+        ["avatars", actors3],
         ["items", items2]
       ])
         for (const id of Object.keys(pack[kind] || {}))
@@ -32877,7 +32989,7 @@
     ])
   ];
   function stationCandidates(s) {
-    const actors2 = [
+    const actors3 = [
       null,
       ...Object.keys(s.actors).filter(
         (id) => s.actors[id].place === "station" && entityActive(s, id) && (!humanAvatar(id) || humanPresent(s, id) || residentAvatar(s, id))
@@ -32888,7 +33000,7 @@
         ...baseExits(s, "station"),
         ...reflectionsFrom(s, "station"),
         ...stationCrossings.filter(
-          (c) => actors2.some((actor2) => crossingOpen(s, c, sensesFor(s), actor2))
+          (c) => actors3.some((actor2) => crossingOpen(s, c, sensesFor(s), actor2))
         ).map((c) => c.transport ? transports[c.transport].place : c.to),
         ...packExits(s, "station", null)
       ])
@@ -33437,11 +33549,11 @@
   var restOf2 = (id) => packThings[id].home ?? packThings[id].holder;
   var rawThing = (id) => Boolean(packThings[id]?.home && !packThings[id].locked && !isWineStock(id));
   var lockedThings = Object.keys(packThings).filter((id) => packThings[id].locked).sort();
+  var weaving = weavingRecipes();
   var craftPlace = (s, id) => {
     const thing = packThings[id];
     return thing.locked?.tool ? s.actors[thing.locked.by]?.place : thing.home;
   };
-  var weaving = lockedThings.filter((id) => packThings[id].locked.tool);
   function validCraftEvent(s, event) {
     if (event.verb !== "craft") return event.consumedIds === void 0;
     const { consumedIds, sourceSeq } = event;
@@ -33861,14 +33973,14 @@
         w.step.items = [...new Set(w.step.items.map((id) => map.get(id) ?? id))];
     }
   }
-  function keepHands(s, actors2, leaving) {
+  function keepHands(s, actors3, leaving) {
     const count = {};
     for (const id of Object.keys(s.items)) {
       if (leaving.has(id)) continue;
       const root3 = rootHolder(s, id);
       count[root3] = (count[root3] ?? 0) + 1;
     }
-    for (const [actor2, targets] of actors2) {
+    for (const [actor2, targets] of actors3) {
       const a = s.actors[actor2];
       if (s.sharedMigration?.inventoryAllowances?.[actor2]) continue;
       for (const id of [...targets].reverse()) {
@@ -34269,7 +34381,7 @@
     ),
     ...packTastes
   };
-  var actors = Object.keys(tastes);
+  var actors2 = Object.keys(tastes);
   var items = ["lamp", "oil", "bell", "cloth", ...Object.keys(packThings)];
   var names = {
     ...packNames,
@@ -34347,9 +34459,9 @@
   function validMotives(s) {
     if (s.motives === void 0) return true;
     const m = s.motives;
-    return m?.version === 1 && m.questPrograms === void 0 && Object.keys(m.grievances || {}).sort().join() === actors.slice().sort().join() && actors.every(
+    return m?.version === 1 && m.questPrograms === void 0 && Object.keys(m.grievances || {}).sort().join() === actors2.slice().sort().join() && actors2.every(
       (id) => Array.isArray(m.grievances[id]) && m.grievances[id].length <= 6 && m.grievances[id].every(
-        (g) => actors.includes(g.other) && g.other !== id && ["noise", "light", "threat", "pestering"].includes(g.kind) && typeof g.reason === "string" && g.reason.length <= 180 && Number.isSafeInteger(g.turn) && g.turn >= 0 && g.turn <= s.turn && Number.isInteger(g.weight) && g.weight >= 1 && g.weight <= 3 && // Saves from before #2020 lack the incident and its touch.
+        (g) => actors2.includes(g.other) && g.other !== id && ["noise", "light", "threat", "pestering"].includes(g.kind) && typeof g.reason === "string" && g.reason.length <= 180 && Number.isSafeInteger(g.turn) && g.turn >= 0 && g.turn <= s.turn && Number.isInteger(g.weight) && g.weight >= 1 && g.weight <= 3 && // Saves from before #2020 lack the incident and its touch.
         (g.incident === void 0 || /^event:[1-9]\d*$/u.test(g.incident) && Number(g.incident.slice(6)) <= (s.eventSeq ?? Infinity)) && (g.lastTouched === void 0 || Number.isSafeInteger(g.lastTouched) && g.lastTouched >= g.turn && g.lastTouched <= s.turn) && (g.repaired === void 0 || typeof g.repaired === "boolean") && (g.item === void 0 || typeof g.item === "string" && g.item.length <= 80)
       )
     );
@@ -35120,7 +35232,7 @@
   var needed = (s, actor2, item) => bundle(s, item).some((id) => matchesWantedItem(wantOf2(s, actor2), id));
   var humanHeld = (s, id) => controlledByHuman(s, id) || residentAvatar(s, id) && heldByHuman(s, id);
   function willingToGive(s, owner2, item, recipient = null) {
-    return !humanHeld(s, owner2) && recipient !== null && !keepsElysiumToken(owner2, item) && !keptByOffice(s, owner2, item) && !resentment(s, owner2, recipient) && !hostile(s, owner2, recipient) && !needed(s, owner2, item) && giftDecision(s, owner2, item, recipient).accepted;
+    return !humanHeld(s, owner2) && recipient !== null && !keepsElysiumToken(owner2, item) && !keptByOffice(s, owner2, item) && !resentment(s, owner2, recipient) && !hostile(s, owner2, recipient) && !needed(s, owner2, item) && !keepsWeavingInput(s, owner2, item) && giftDecision(s, owner2, item, recipient).accepted;
   }
   function tradePossible(s, actor2, give, receive, known = knownActors) {
     const other = s.items[receive]?.holder;
@@ -35133,7 +35245,7 @@
     const other = s.items[receive].holder;
     if (keptByOffice(s, other, receive))
       return !hostile(s, other, actor2) && officePrice(other, give);
-    return !needed(s, other, receive) && !hostile(s, other, actor2) && (needed(s, other, give) || tradeDecision(s, actor2, give, receive).accepted);
+    return !needed(s, other, receive) && !keepsWeavingInput(s, other, receive) && !hostile(s, other, actor2) && (needed(s, other, give) || tradeDecision(s, actor2, give, receive).accepted);
   }
   function canTrade(s, actor2, give, receive, known = knownActors) {
     return tradePossible(s, actor2, give, receive, known) && tradeWilling(s, actor2, give, receive);
@@ -36085,9 +36197,19 @@
         }
       }
       if (greekRevision < 93) settleWatchWants(s);
+      if (greekRevision < 104) {
+        const heir = s.actors["greek-odysseus"], want2 = heir?.want;
+        if (want2?.kind === "item" && !want2.from && want2.target === "greek-loom" && (!want2.step || want2.story && want2.step.verb === "bring")) heir.want = null;
+      }
       if (greekRevision < 85) reconcileScyllaLanes(s);
     }
     forgetPlaceCards(s, leftHome);
+    const changedWeavers = /* @__PURE__ */ new Map();
+    if (reworked.has("greek-drama") && greekRevision < 104)
+      changedWeavers.set("quest:box:greek-bowstring", ["greek-bowstring", "greek-story-euripides-phoenician-women-first"]);
+    if (reworked.has("willows") && s.packs.willows.revision < 12)
+      changedWeavers.set("quest:box:willows-rope", ["willows-rope", "willows-swede"]);
+    if (changedWeavers.size) reassignWeavers(s, changedWeavers);
     if (reworked.has("elysium")) settleStrandedWayfinder(s);
     for (const [id, fact] of Object.entries(s?.knowledge?.facts || {})) {
       if (fact?.source?.kind !== "lane") continue;
@@ -36104,6 +36226,24 @@
     if (Number.isSafeInteger(savedGreekRevision) && savedGreekRevision < s.packs["greek-drama"].revision)
       compactTrust(s.actors);
     return s;
+  }
+  function reassignWeavers(s, changes2) {
+    for (const actor2 of Object.values(s.actors)) {
+      const moved3 = [];
+      for (const want2 of heldOf(actor2)) {
+        if (!changes2.has(want2.from)) continue;
+        const [output, before] = changes2.get(want2.from);
+        const { by, tool, consumes } = packEntity(output).locked;
+        if (want2.step?.verb === "give" && want2.step.to === before && consumes.includes(want2.target))
+          want2.step = { ...want2.step, to: by };
+        else if (want2.step?.verb === "bring" && want2.target === tool && s.actors[by])
+          want2.step = { ...want2.step, at: s.actors[by].place };
+        else continue;
+        moved3.push(want2);
+      }
+      for (const want2 of moved3)
+        if (heldOf(actor2).some((other) => other !== want2 && sameQuest(want2, other))) releaseQuest(actor2, want2);
+    }
   }
   function retargetOldChoosePlays(s) {
     for (const entry of Array.isArray(s.log) ? s.log : []) {
@@ -36146,8 +36286,8 @@
     const carried3 = (pack.choices || []).filter(
       (choice) => choice.id.endsWith("-supply") && choice.effects.some((effect) => effect.kind === "drop_item" && effect.item === staple) && conditionsMet(s, pack.id, choice.requires)
     ).map(({ id }) => id.slice(0, -"-supply".length)).filter((id) => s.actors[s.items[id]?.holder] && !usedUp(s, id) && !gone(s, id)).sort();
-    const actors2 = [.../* @__PURE__ */ new Set([...humanAvatarIds, ...Object.keys(s.actors).sort()])];
-    for (const actor2 of actors2) {
+    const actors3 = [.../* @__PURE__ */ new Set([...humanAvatarIds, ...Object.keys(s.actors).sort()])];
+    for (const actor2 of actors3) {
       const candidates2 = carried3.filter((id2) => s.items[id2].holder === actor2);
       if (!candidates2.length) continue;
       const selected = s.actors[actor2].heldItem;

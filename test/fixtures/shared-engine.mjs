@@ -41,6 +41,7 @@ export const WEAVERS_SINCE = 340;
 const HEIRLOOMS_SINCE = 333;
 const GUARD_SHIELDS_SINCE = 351;
 const BOW_SINCE = 348;
+const SHARED_LOOM_SINCE = 352;
 const PRESS_MAKERS = {
   "greek-wine-press": "greek-story-aristophanes-acharnians-first",
   "greek-olive-press": "greek-story-aristophanes-acharnians-first",
@@ -142,6 +143,41 @@ function withoutGuardShields(pack) {
     pack.release.items = pack.release.items.filter((id) => !removed.has(id));
   }
 }
+function originalWeavers(packs) {
+  const greek = packs.find((pack) => pack.id === "greek-drama");
+  const penelope = "greek-penelope";
+  if (!greek?.avatars?.[penelope]) return;
+  const island = packs.find((pack) => pack.id === "willows");
+  const loom = "greek-loom", string = "greek-bowstring";
+  const removed = new Set(greek.choices.filter((choice) => choice.subject === penelope).map((choice) => choice.id));
+  greek.revision = Math.min(greek.revision, 103);
+  delete greek.avatars[penelope];
+  greek.choices = greek.choices.filter((choice) => !removed.has(choice.id));
+  greek.release.avatars = greek.release.avatars.filter((id) => id !== penelope);
+  greek.release.choices = greek.release.choices.filter((id) => !removed.has(id));
+
+  const odysseus = greek.avatars["greek-odysseus"], bowstring = greek.items[string];
+  const bow = "greek-story-sophocles-philoctetes-object";
+  odysseus.heirloom = [loom, bow, string];
+  delete greek.items[bow].reservedUntil;
+  odysseus.seed = "Odysseus of Ithaca, who left Penelope at her loom.";
+  delete odysseus.values[string];
+  delete odysseus.wants;
+  delete greek.items[loom].seed;
+  delete greek.items[loom].persona;
+  greek.items[loom].scattersAboard = true;
+  bowstring.locked.by = "greek-story-euripides-phoenician-women-first";
+  delete bowstring.locked.requires;
+  bowstring.scattersAboard = true;
+  bowstring.seed = "A tightly plied string, cut to the length of a great bow. Jocasta weaves a fresh one from Wool on the Loom.";
+
+  if (!island?.items["willows-rope"]?.locked?.tool) return;
+  island.revision = Math.min(island.revision, 11);
+  island.items["willows-rope"].locked.by = "willows-swede";
+  island.items["willows-rope"].persona = "A long coil of rope. The Swede can weave another from Wool if someone brings him the Loom.";
+  island.continuity.policy = island.continuity.policy.replace("Jocasta can weave", "The Swede can weave");
+}
+
 function separateRopes(content, packs) {
   const greek = packs.find((pack) => pack.id === "greek-drama");
   const island = packs.find((pack) => pack.id === "willows");
@@ -178,11 +214,16 @@ function separateRopes(content, packs) {
 
 export function contentFor(version, content = JSON.parse(read("content.json"))) {
   const packs = content.files["v2/card-game/packs.json"];
+  if (version < SHARED_LOOM_SINCE) originalWeavers(packs.packs);
   if (version < 341) separateRopes(content, packs.packs);
   if (version < SOLAR_TEMPLE_SINCE) {
     packs.packs = packs.packs.filter((pack) => pack.id !== "solar-temple");
+  }
+  if (version < SHARED_LOOM_SINCE) {
+    // Opening histories contain actor and custody patches from their own cast.
+    const pin = version < SOLAR_TEMPLE_SINCE ? 321 : 351;
     content.files["v2/card-game/world-history.json"] = JSON.parse(readFileSync(
-      new URL("./card-world-history-rules-321.json", import.meta.url), "utf8",
+      new URL(`./card-world-history-rules-${pin}.json`, import.meta.url), "utf8",
     ));
   }
   if (version < BEATEN_SINCE) unbeaten(packs);

@@ -34,6 +34,9 @@ import { laneBetween } from "./pack-transport.mjs";
 import { restForGood } from "./world/for-good.mjs";
 import { scatterAboard } from "./world/heirloom.mjs";
 import { isWineStock, wineProductionReady } from "./wine-production.mjs";
+import { weavingRecipes, weavingWorkOpen } from "./world/weaving-registry.mjs";
+
+export { weavingWorkOpen } from "./world/weaving-registry.mjs";
 
 const homed = Object.keys(packThings)
   .filter((id) => packThings[id].home)
@@ -90,6 +93,7 @@ export function consume(s, id) {
 const lockedThings = Object.keys(packThings)
   .filter((id) => packThings[id].locked)
   .sort();
+export const weaving = weavingRecipes();
 export const craftPlace = (s, id) => {
   const thing = packThings[id];
   return thing.locked?.tool ? s.actors[thing.locked.by]?.place : thing.home;
@@ -171,7 +175,7 @@ export function settleCrafting(s, a, nameOf, log) {
         (a.kind === "drop" && a.target === home)) &&
       locked.consumes.some((expected) => itemTypeMatches(expected, a.item));
     if (!handed || !entityActive(s, locked.by) || !toolReady(s, id)) continue;
-    if (locked.tool && a.kind === "drop" && ambiguousWeave(s, id, weavers)) continue;
+    if (locked.tool && (!weavers.includes(id) || (a.kind === "drop" && ambiguousWeave(s, id, weavers)))) continue;
     const consumedIds = craftSupplies(s, id, a.item).map(
       (slot) => slot.selected,
     );
@@ -202,12 +206,11 @@ export function settleCrafting(s, a, nameOf, log) {
   }
 }
 
-const weaving = lockedThings.filter((id) => packThings[id].locked.tool);
 const readyWeavers = (s) => weaving.filter((id) =>
-  usedUp(s, id) && !gone(s, id) && entityActive(s, packThings[id].locked.by) && toolReady(s, id));
+  weavingWorkOpen(s, id) && toolReady(s, id));
 export function wantsWeavingSupply(s, recipient, item) {
-  return weaving.some((id) => packThings[id].locked.by === recipient && usedUp(s, id) &&
-    !gone(s, id) && toolReady(s, id) &&
+  return weaving.some((id) => packThings[id].locked.by === recipient &&
+    weavingWorkOpen(s, id) && toolReady(s, id) &&
     packThings[id].locked.consumes.some((expected) => itemTypeMatches(expected, item)));
 }
 function ambiguousWeave(s, id, weavers) {

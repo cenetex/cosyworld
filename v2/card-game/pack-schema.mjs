@@ -238,8 +238,9 @@ export function packProblems(
   hub,
   mountedPlaces = [],
   mountedItems = [],
-  warnings = [],
+  options = {},
 ) {
+  const warnings = Array.isArray(options) ? options : options.warnings ?? [];
   const problems = [];
   const check = (ok, message) => {
     if (!ok) problems.push(`${pack?.id || "pack"}: ${message}`);
@@ -1320,6 +1321,7 @@ export function packProblems(
     );
     media(i.art, `item ${id} art`);
     requirements(i.requires, `item ${id} requires`);
+    requirements(i.locked?.requires, `item ${id} recipe requires`);
     check(
       i.sealed === undefined ||
         (keysOk(i.sealed, []) &&
@@ -2029,17 +2031,15 @@ export function packProblems(
   for (const kit of Array.isArray(pack.kits) ? pack.kits : [])
     requirements(kit?.requires, `kit ${kit?.id} requires`);
   checkedConditions.forEach(verifyRefs);
-  problems.push(...itemCycleProblems(pack, mountedPlaces, hub?.places || [], mountedItems), ...bookProblems(pack));
+  problems.push(...itemCycleProblems(pack, mountedPlaces, hub?.places || [], mountedItems, options.mountedAvatars), ...bookProblems(pack));
   return problems;
 }
 
-// Notes for authors that do not fail a pack. A staged want met by a gift
-// raises the giver's trust by a plain Give; a pack `on: "give"` choice for the
-// same resident and item takes the Give first, so no trust is raised. Author
-// a `trust` effect on that choice, or drop the choice.
-export function packWarnings(pack, hub, mountedPlaces, mountedItems) {
+// A pack Give choice intercepts the trust awarded for a staged want.
+// Add a trust effect to the choice to credit that gift.
+export function packWarnings(pack, hub, mountedPlaces, mountedItems, mountedAvatars) {
   const warnings = [];
-  if (hub) packProblems(pack, hub, mountedPlaces, mountedItems, warnings);
+  if (hub) packProblems(pack, hub, mountedPlaces, mountedItems, { warnings, mountedAvatars });
   for (const [id, a] of Object.entries(pack?.avatars || {})) {
     const wanted = new Set(
       (Array.isArray(a?.wants) ? a.wants : [])

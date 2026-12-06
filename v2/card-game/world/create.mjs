@@ -4,7 +4,7 @@ import { enableMotives } from "../motives.mjs";
 import { newMemories, rememberEvent } from "../memory.mjs";
 import { settleHeldItems } from "../held-item.mjs";
 import { installKnowledge } from "../knowledge.mjs";
-import { travels, fillWants } from "../want.mjs";
+import { travels, fillWants, settleWeavingWants } from "../want.mjs";
 import { installLife } from "../life.mjs";
 import { packDefinition, packDefinitions } from "../pack-registry.mjs";
 import { validSeed } from "../pack-specials.mjs";
@@ -74,6 +74,7 @@ export function createWorld({ opening = false, packScopes = {}, seed } = {}) {
   settleFateCards(world);
   settleGuardShields(world);
   settleGuards(world);
+  settleWeavingWants(world);
   return world;
 }
 
