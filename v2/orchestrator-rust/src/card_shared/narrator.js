@@ -36668,6 +36668,7 @@
     const kept = ({ text: text2 }) => blur(text2) === text2;
     const { inner_life: life, previous } = entity;
     return {
+      ...entity.placeEvidence && { placeEvidence: entity.placeEvidence.filter((text2) => blur(text2) === text2) },
       previous: blur(previous) === previous ? previous : null,
       ...life && { inner_life: {
         ...life,
@@ -36924,6 +36925,41 @@
       arrival: arrival(world, id, present, location),
       ...pull ? { pull } : {}
     };
+  }
+
+  // v2/card-game/dialogue-place-evidence.mjs
+  function dialoguePlaceEvidence(world, speaker, place, talking) {
+    const stored = world.placeMemory?.[place] || [];
+    const deeds = /* @__PURE__ */ new Map();
+    const encounters = new Map(world.log.filter(
+      (e) => !e.generated && e.locationId === place && e.kind === "action" && e.verb === "talk"
+    ).map((e) => [e.seq, e]));
+    for (const record9 of stored) {
+      if (record9.seq === talking || !record9.witnesses.includes(speaker)) continue;
+      if (record9.verb === "talk") {
+        const event = encounters.get(record9.seq);
+        if (profiles[event?.actorId]?.kind === "avatar" && profiles[event.targetId]?.kind === "avatar")
+          deeds.set(record9.seq, `${nameOf2(event.actorId)} talks with ${nameOf2(event.targetId)}.`);
+      } else deeds.set(record9.seq, record9.text.replace(/^World: /u, ""));
+    }
+    if (stored.length === PLACE_MEMORY_LIMIT) {
+      const since = world.sharedVersion ? Math.min(...Object.values(world.placeMemory).flatMap((room) => room.filter((r) => r.witnesses.includes(speaker)).map((r) => r.seq))) : 0;
+      const retained = new Set(stored.map((record9) => record9.seq));
+      for (const e of world.log) {
+        if (e.seq <= since || retained.has(e.seq) || e.generated || e.consequence || e.kind !== "action" || !["take", "drop"].includes(e.verb) || e.locationId !== place) continue;
+        if (e.actorId === speaker || e.cast?.includes(speaker)) deeds.set(e.seq, e.text);
+      }
+    }
+    const lines = [];
+    let length = 0;
+    for (const [, text2] of [...deeds].sort(([a], [b]) => b - a)) {
+      if (!text2 || text2.length > 400 || /[\u0000-\u001f\u007f]/u.test(text2)) continue;
+      if (length + text2.length + lines.length > 1200) break;
+      lines.push(text2);
+      length += text2.length;
+      if (lines.length === 8) break;
+    }
+    return lines.reverse();
   }
 
   // v2/card-game/battle-context.mjs
@@ -37528,6 +37564,7 @@
           } : {},
           ...between.entries.length ? { between: between.entries } : {},
           ...kind === "avatar" && speakers.includes(id) ? {
+            placeEvidence: beforeFirstLight || isCovered?.(location) ? [] : dialoguePlaceEvidence(world, id, location, played?.verb === "talk" ? played.seq : null),
             perception: perception(world, id, {
               speakers,
               entries: eventEntries,
