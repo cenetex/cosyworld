@@ -115,7 +115,6 @@ export const humanHomePack = {
         place: a.home,
         home: a.home,
         seed: a.seed,
-        requires: [{ kind: "shared_world" }],
         portrait: a.image,
         tastes: { likes: a.pleasure, sore: "Someone deciding for them", reason: a.pleasure },
       },

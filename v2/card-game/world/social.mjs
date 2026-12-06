@@ -1,6 +1,6 @@
 import forest from "../forest.json" with { type: "json" };
 import { elysiumModelTalked, isElysiumModelToken, keepsElysiumToken } from "../elysium-models.mjs";
-import { controlledByHuman, heldByHuman, humanAvatar, residentAvatar, sharedEnabled } from "../human-cast.mjs";
+import { controlledByHuman, heldByHuman, humanAvatar, residentAvatar } from "../human-cast.mjs";
 import { keepReason } from "../life.mjs";
 import { giftDecision, resentment, socialTravel, tradeDecision, valueOf } from "../motives.mjs";
 import { wantsWeavingSupply } from "../pack-items.mjs";
@@ -39,7 +39,7 @@ export function nearbyWantedItem(s, actor, want) {
 export const humanHeld = (s, id) =>
   controlledByHuman(s, id) || (residentAvatar(s, id) && heldByHuman(s, id));
 export const safeAtHome = (s, id) =>
-  sharedEnabled(s) && Boolean(humanAvatar(id)) && s.actors[id].place === homeOf(id, s);
+  Boolean(humanAvatar(id)) && s.actors[id].place === homeOf(id, s);
 export function willingToGive(s, owner, item, recipient = null) {
   return (
     !humanHeld(s, owner) &&

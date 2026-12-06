@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createWorld, wantAPI } from "../v2/card-game/world.mjs";
-import { packPeople } from "../v2/card-game/pack-registry.mjs";
+import { createWorld, decodeSave, encodeSave, wantAPI } from "../v2/card-game/world.mjs";
+import { entityActive, packPeople } from "../v2/card-game/pack-registry.mjs";
+import { safeAtHome } from "../v2/card-game/world/social.mjs";
 import { fateAvatars } from "../v2/card-game/human-cast.mjs";
 import { rankOf } from "../v2/card-game/level-tiers.mjs";
 import { exits } from "../v2/card-game/world/geography.mjs";
@@ -109,5 +110,28 @@ describe("Fates fetch their curses from Tiresias", () => {
     expect(s.actors[blind.id].fateStack).toEqual([]);
     armFates(s, () => ["greek-palace"]);
     expect(s.actors[blind.id].fateStack.map((card) => card.for)).toEqual(["greek-creon"]);
+  });
+
+  it("runs Fates, Death delivery, and safeAtHome in solo worlds without unlocking locked visitors", () => {
+    const s = createWorld({ seed: 7, opening: true });
+    expect(s.sharedVersion).toBeUndefined();
+    for (const id of fates) expect(entityActive(s, id)).toBe(true);
+    expect(entityActive(s, "ada")).toBe(false);
+    expect(entityActive(s, "mara")).toBe(false);
+    expect(safeAtHome(s, "vale")).toBe(true);
+    s.actors.vale.place = "pond";
+    expect(safeAtHome(s, "vale")).toBe(false);
+
+    withTiresias(s);
+    const death = fateAvatars.find((f) => f.fate === "death");
+    layFate(s, "greek-creon", "vale", "death");
+    s.actors[death.id].place = s.actors[tiresias].place;
+    armFates(s, wantAPI(s).reachable);
+    expect(s.actors[death.id].fateStack.map((card) => card.for)).toEqual(["greek-creon"]);
+    s.actors[death.id].place = s.actors["greek-creon"].place;
+    passFateCards(s, () => 1);
+    expect(Object.keys(s.actors["greek-creon"].fateCards ?? {})).toContain("death");
+    s.packs["shared-homes"].met[death.id] = s.turn;
+    expect(decodeSave(encodeSave(s)).actors["greek-creon"].fateCards?.death).toBeDefined();
   });
 });

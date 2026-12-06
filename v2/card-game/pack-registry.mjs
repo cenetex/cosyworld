@@ -20,6 +20,7 @@ import compiled from "./packs.json" with { type: "json" };
 import forest from "./forest.json" with { type: "json" };
 import {
   carriesCurse,
+  fateAvatars,
   humanHomePack,
   currentActor,
   humanAvatar,
@@ -1215,6 +1216,7 @@ export function packStatesFault(world) {
             )) ||
           (world.opening &&
             !sharedEnabled(world) &&
+            !fateAvatars.some((f) => f.id === id) &&
             world.opening.met?.[id] !== turn) ||
           !Number.isSafeInteger(turn) ||
           turn < 0 ||
@@ -1226,7 +1228,10 @@ export function packStatesFault(world) {
       world.opening &&
       !sharedEnabled(world) &&
       Object.keys(world.opening.met || {}).some(
-        (id) => owns(pack.avatars, id) && !owns(state.met, id),
+        (id) =>
+          owns(pack.avatars, id) &&
+          !fateAvatars.some((f) => f.id === id) &&
+          !owns(state.met, id),
       )
     )
       return `pack:${pack.id}:met`;
