@@ -52,7 +52,7 @@ describe("memory summary for one place", () => {
     ])).toEqual(["Hero abandons their quest to light the Light."]);
   });
 
-  it("folds talks into one line per pair and never shows what was said", () => {
+  it("keeps talk actions separate from spoken lines and unchosen options", () => {
     const lines = summarizePlace([
       deed("talk", "Hero has a conversation with Friend.", ["hero", "friend", "light"]),
       deed("talk", "A long reply. Choose this. Or choose that.", ["hero", "friend"]),
@@ -87,14 +87,14 @@ const place = (id, ...texts) => ({
 });
 
 describe("memory prose", () => {
-  it("shows factual prose immediately then applies and caches the generated paragraph", async () => {
+  it("waits for a generated paragraph and reuses it for the same evidence", async () => {
     const update = vi.fn();
     const request = vi.fn().mockResolvedValue([{ id: "pond", text: "I still think of Pip at the pond." }]);
     const prose = createMemoryProse(update, request);
     const places = [place("pond", "Vale talks with Pip (3 times).", "Pip takes the Lamp."), place("attic")];
     const show = () => prose.show("world", "vale", places);
-    expect(show()[0].text).toBe("Pip takes the Lamp. Vale talks with Pip (3 times).");
-    expect(show()[1].text).toBe("");
+    expect(show()[0]).toMatchObject({ state: "pending", text: "" });
+    expect(show()[1].state).toBe("passed");
     expect(request).toHaveBeenCalledExactlyOnceWith("vale", [
       { id: "pond", evidence: "Pip takes the Lamp.\nVale talks with Pip." },
     ], expect.any(AbortSignal));
@@ -105,7 +105,7 @@ describe("memory prose", () => {
     expect(request).toHaveBeenCalledOnce();
 
     const changed = [place("pond", "Pip puts the Lamp down.")];
-    expect(prose.show("world", "vale", changed)[0].text).toBe("Pip puts the Lamp down.");
+    expect(prose.show("world", "vale", changed)[0]).toMatchObject({ state: "pending", text: "" });
     expect(request).toHaveBeenCalledTimes(2);
   });
 
@@ -149,27 +149,27 @@ describe("memory prose", () => {
     first.resolve([{ id: "pond", text: "I remember Vale's words." }]);
     await first.promise;
     expect(update).not.toHaveBeenCalled();
-    expect(prose.show("world", "moth", memories)[0].text).toBe("Pip looks for the Lamp.");
+    expect(prose.show("world", "moth", memories)[0]).toMatchObject({ state: "pending", text: "" });
     second.resolve([{ id: "pond", text: "I looked for the Lamp." }]);
     await vi.waitFor(() => expect(update).toHaveBeenCalledOnce());
     expect(prose.show("world", "moth", memories)[0].text).toBe("I looked for the Lamp.");
   });
 
-  it("falls back when the response is invalid or unavailable", async () => {
+  it("keeps raw deeds out of the backdrop after rejection and retries after reopening", async () => {
     const request = vi.fn()
       .mockResolvedValueOnce([{ id: "pond", text: "- I saw Pip." }, { id: "elsewhere", text: "I saw the Lamp." }])
       .mockRejectedValueOnce(new Error("offline"));
     const update = vi.fn();
     const prose = createMemoryProse(update, request);
-    const show = () => prose.show("world", "vale", [place("pond", "Vale sees Pip.")])[0].text;
-    expect(show()).toBe("Vale sees Pip.");
+    const show = () => prose.show("world", "vale", [place("pond", "Vale sees Pip.")])[0];
+    expect(show()).toMatchObject({ state: "pending", text: "" });
     await vi.waitFor(() => expect(update).toHaveBeenCalledOnce());
-    expect(show()).toBe("Vale sees Pip.");
+    expect(show()).toMatchObject({ state: "unavailable", text: "" });
     expect(request).toHaveBeenCalledOnce();
     prose.close();
-    expect(show()).toBe("Vale sees Pip.");
+    expect(show()).toMatchObject({ state: "pending", text: "" });
     await vi.waitFor(() => expect(update).toHaveBeenCalledTimes(2));
-    expect(show()).toBe("Vale sees Pip.");
+    expect(show()).toMatchObject({ state: "unavailable", text: "" });
     expect(request).toHaveBeenCalledTimes(2);
   });
 
