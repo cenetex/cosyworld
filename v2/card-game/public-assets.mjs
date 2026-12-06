@@ -418,6 +418,7 @@ const files = [
   "world/heirloom.mjs",
   "world/items.mjs",
   "world/watch.mjs",
+  "world/offstage.mjs",
   "world/lanes.mjs",
   "world/talk-knowledge.mjs",
   "world/senses.mjs",

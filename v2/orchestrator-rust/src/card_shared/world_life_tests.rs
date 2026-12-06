@@ -125,6 +125,9 @@ fn resident_passage_checks_each_traveller_in_the_c_host() {
     for actor in ["vale", "mara", "greek-ismene", guard] {
         world.game["actors"][actor]["place"] = json!("greek-road-sacred-way");
     }
+    world.game["packs"]["greek-drama"]["met"]["greek-adrastus"] = json!(0);
+    world.game["packs"]["greek-drama"]["met"][guard] = json!(0);
+    world.game["items"]["greek-argive-shield"]["holder"] = json!(guard);
     world.game["actors"][guard]["guarding"] = beyond.clone();
     world.game["actors"][guard]["trust"]["vale"] = json!(0);
     world.game["actors"]["greek-story-euripides-medea-first"]["place"] = beyond.clone();
@@ -173,6 +176,15 @@ fn rules_100_world_life_commits_and_replays_in_the_c_host() {
     for _ in 0..14 {
         let next = wait(&world);
         commit(&mut world, next);
+        if world.game["turn"] == 121 {
+            assert_eq!(world.game["offstageSchedule"]["at"], 120);
+            assert!(world.project(0).unwrap()["world"]
+                .get("offstageSchedule")
+                .is_none());
+            c.execute("DELETE FROM card_full_checkpoints WHERE world=?", [&id])
+                .unwrap();
+            assert_eq!(full_store::world(&c, &id, now()).unwrap(), world);
+        }
     }
     let creon = &world.game["actors"]["greek-creon"];
     assert_eq!(creon["sleeping"]["place"], creon["place"]);

@@ -57,17 +57,11 @@ const invitations = ({ s }) =>
 
 function fileEvidence(t) {
   return t
-    .move("harbor", "courtyard", "well")
-    .take("water-jar")
-    .move("courtyard")
-    .give("water-jar", "baker")
-    .act("ask", { item: "greek-household-token" })
-    .move("sanctuary")
-    .give("household-token", "ismene")
-    .creonWrit()
+    .move("harbor", "courtyard")
+    .take("wine-skin")
     .move("gate")
+    .give("wine-skin", "guard")
     .waitForDeparture("guard", "gate")
-    .drop("creon-writ")
     .move(COURT)
     .act("talk", { target: "greek-story-aeschylus-eumenides-first" });
 }

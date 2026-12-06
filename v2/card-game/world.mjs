@@ -45,6 +45,7 @@ import { placeDoors, validDoors } from "./homecoming.mjs";
 import {
   currentActor,
   humanAvatar,
+  humanAvatarIds,
   controlledByHuman,
   humanPresent,
   sharedEnabled,
@@ -78,6 +79,7 @@ import {
   validMotives,
 } from "./motives.mjs";
 import { newMemories, rememberEvent, storeDream, validMemories } from "./memory.mjs";
+import { dueOffstageResidents, validOffstageSchedule } from "./world/offstage.mjs";
 import { changeWatchHolder, keptByOffice, localWatchExchanges, settleWatchWants, validWatchItem, walkingWatch, watchDrink, watchExchange } from "./world/watch.mjs";
 import { activeWeapon, applyHeldChoice, chooseHeldItem, handSnapshot, settleHeldItems, validHeldItems } from "./held-item.mjs";
 import {
@@ -1415,31 +1417,28 @@ function seeks(s, id) {
 }
 const OFFSTAGE_PLAYS = ["talk", "ask", "trade", "give", "take", "drop", "eat"];
 function lightPlays(s, round, acted) {
-  if (!worldLife.on) return [];
-  const daylightPlay = s.turn % DAYLIGHT_TURNS === 0;
-  const candidates = daylightPlay ? [...actorIds].sort() : localWatchExchanges(s);
-  if (!candidates.length) return [];
-  const seen = new Set(
-    actorIds
-      .filter((id) => controlledByHuman(s, id) && humanPresent(s, id))
-      .map((id) => s.actors[id].place),
-  );
+  if (!worldLife.on) {
+    delete s.offstageSchedule;
+    return [];
+  }
+  const seen = new Set(humanAvatarIds
+    .filter((id) => humanPresent(s, id)).map((id) => s.actors[id].place));
+  const eligible = (id) =>
+    !acted.includes(id) && !controlledByHuman(s, id) &&
+    (isPackActor(id) || unplayedAvatar(s, id)) && entityActive(s, id) &&
+    !seen.has(s.actors[id].place) && !residentAsleep(s, id) && !standoffFor(s, id);
+  const boundary = s.turn % DAYLIGHT_TURNS === 0;
+  const watch = new Set(localWatchExchanges(s));
+  const due = new Set(dueOffstageResidents(s, () => actorIds.filter((id) => !watch.has(id) && eligible(id)).sort()));
   const played = [];
-  for (const id of candidates) {
-    if (
-      acted.includes(id) ||
-      controlledByHuman(s, id) ||
-      !(isPackActor(id) || unplayedAvatar(s, id)) ||
-      !entityActive(s, id) ||
-      seen.has(s.actors[id].place) ||
-      residentAsleep(s, id) ||
-      standoffFor(s, id)
-    )
-      continue;
+  for (const id of [...new Set([...due, ...watch])].sort()) {
+    if (!eligible(id)) continue;
     const seq = s.eventSeq ?? s.log.length;
     offstage = true;
     try {
-      const action = daylightPlay ? plan(s, id).action : watchExchange(s, id, plannedActions(s, id), expects, standoffFor);
+      const exchange = !boundary && watch.has(id)
+        ? watchExchange(s, id, plannedActions(s, id), expects, standoffFor) : null;
+      const action = exchange ?? (boundary || due.has(id) ? plan(s, id).action : null);
       if (!OFFSTAGE_PLAYS.includes(action?.kind)) continue;
       prepareResidentLamp(s, id);
       perform(s, action, round, [id, action.target].filter(Boolean));
@@ -2758,6 +2757,7 @@ export function validateWorld(s) {
       (!Number.isSafeInteger(s.began) || s.began < 0 || s.began > s.turn))
   )
     fail("turn");
+  if (!validOffstageSchedule(s)) fail("offstage-schedule");
   if (!validStationExitOrder(s, stationTargets)) fail("station-exits");
   if (!validGuardShields(s)) fail("guard-shields");
   if (!validPondLampLoan(s)) fail("pond-lamp-loan");

@@ -36547,6 +36547,21 @@
     );
   }
 
+  // v2/card-game/world/offstage.mjs
+  var OFFSTAGE_TURNS = 6;
+  function restoreOffstageSchedule(world) {
+    const age = world.turn - world.offstageSchedule?.at;
+    if (!Number.isSafeInteger(age) || age < 0 || age >= OFFSTAGE_TURNS - 1 || !validOffstageSchedule(world))
+      delete world.offstageSchedule;
+  }
+  function validOffstageSchedule(world) {
+    const schedule = world.offstageSchedule;
+    if (schedule === void 0) return true;
+    return Boolean(
+      schedule && !Array.isArray(schedule) && Object.keys(schedule).length === 2 && Number.isSafeInteger(schedule.at) && schedule.at > 0 && schedule.at % DAYLIGHT_TURNS === 0 && Array.isArray(schedule.ids) && schedule.ids.length > 0 && schedule.ids.length <= Object.keys(world.actors).length && new Set(schedule.ids).size === schedule.ids.length && schedule.ids.every((id) => typeof id === "string" && Object.hasOwn(world.actors, id))
+    );
+  }
+
   // v2/card-game/pond-lamp-loan.mjs
   function validPondLampLoan(world) {
     const loan = world.pondLampLoan;
@@ -37579,6 +37594,7 @@
     };
     if (!s || s.schema !== SAVE_SCHEMA || !Number.isSafeInteger(s.turn) || s.turn < 0 || !Number.isSafeInteger(s.revision) || s.revision < s.turn || s.began !== void 0 && (!Number.isSafeInteger(s.began) || s.began < 0 || s.began > s.turn))
       fail("turn");
+    if (!validOffstageSchedule(s)) fail("offstage-schedule");
     if (!validStationExitOrder(s, stationTargets)) fail("station-exits");
     if (!validGuardShields(s)) fail("guard-shields");
     if (!validPondLampLoan(s)) fail("pond-lamp-loan");
@@ -38963,6 +38979,7 @@
   function upgradeLoaded(s, installPacks2) {
     upgradeSave(s, { installPacks: installPacks2, laneText: laneFactText });
     delete s.journeyProgress;
+    restoreOffstageSchedule(s);
     installConversations(s);
     settleGuards(s);
     settleHeldItems(s);

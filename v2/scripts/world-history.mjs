@@ -165,7 +165,7 @@ export function changes(start, end, scene) {
 export function refusal(start, end, scene) {
   const player = playerOf(start);
   for (const key of new Set([...Object.keys(start), ...Object.keys(end)]))
-    if (!KEPT.has(key) && !same(start[key], end[key])) return `history changed ${key}`;
+    if (key !== "offstageSchedule" && !KEPT.has(key) && !same(start[key], end[key])) return `history changed ${key}`;
   for (const row of end.conversations || [])
     if (row.actors.some((id) => protectedIds.has(id)) && row.actors.some((id) => !protectedIds.has(id)))
       return `history talked with ${row.actors.find((id) => protectedIds.has(id))}`;
