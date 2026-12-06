@@ -123,6 +123,7 @@ import {
   newWant,
   setWant,
   settleCrowns,
+  settleWeavingWants,
 } from "./want.mjs";
 import { pruneTalkQuests, questFor, talkQuest } from "./talk-quest.mjs";
 import {
@@ -241,6 +242,7 @@ import {
   worldLife,
 } from "./resident-home.mjs";
 import { bedtime, residentAsleep, validSleep } from "./resident-sleep.mjs";
+import { keepsWeavingInput, weavingDelivery } from "./world/weaving-work.mjs";
 import {
   attending,
   dwellRule,
@@ -412,6 +414,7 @@ export function installPacks(s) {
   installLife(s, travels);
   installRouteKnowledge(s);
   installWants(s);
+  settleWeavingWants(s);
 }
 // Travellers who learn the roads start from their home region's routes.
 export function installRouteKnowledge(s) {
@@ -2299,6 +2302,8 @@ function wantPlan(s, actor) {
   }
   const exchange = watchExchange(s, actor, acts, expects, standoffFor);
   if (exchange) return { action: exchange };
+  const delivery = find("give", (a) => weavingDelivery(s, actor, a.target, a.item) && expects(s, a));
+  if (delivery) return { action: delivery };
   const met = (want?.kind === "person" && want.step?.verb !== "attack" && s.actors[want.target]?.place === here && s.turn - s.actors[actor].lastTalk >= 1 && find("talk", (a) => a.target === want.target)) ||
     (want?.kind === "item" && want.step?.verb === "give" && rootHolder(s, nearbyWantedItem(s, actor, want)) === actor && s.actors[want.step.to]?.place === here && find("give", (a) => matchesWantedItem(want, a.item) && a.target === want.step.to && expects(s, a)));
   if (met) return { action: met };
@@ -2416,7 +2421,8 @@ function wantPlan(s, actor) {
   while (s.items[s.items[top].holder]) top = s.items[top].holder;
   const spares = (kind) =>
     acts
-      .filter((a) => a.kind === kind && a.item && !needed(s, actor, a.item))
+      .filter((a) => a.kind === kind && a.item && !needed(s, actor, a.item) &&
+        !keepsWeavingInput(s, actor, a.item))
       .sort(
         (x, y) =>
           valueOf(s, actor, x.item) - valueOf(s, actor, y.item) ||
@@ -2578,6 +2584,7 @@ export function play(
   ];
   scatterElysiumToken(next, actor);
   const respondent = perform(next, exact, round, residents);
+  settleWeavingWants(next);
   madStrikes(next, actor, exact, (id) => legalActions(next, id), (a) => perform(next, a, round, residents));
   if (
     dwellRule.on &&
@@ -2671,6 +2678,7 @@ export function play(
   if (stops() && unmetAt(next, next.actors[currentActor(next)]?.place)) meetCast(next);
   // Regrowth and kits follow the light and long rests.
   settleItemCycle(next, nameOf, worldLine);
+  settleWeavingWants(next);
   reviseStalledWants(
     next,
     wantActors(next, residents).filter(

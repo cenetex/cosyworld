@@ -34,6 +34,9 @@ import { laneBetween } from "./pack-transport.mjs";
 import { restForGood } from "./world/for-good.mjs";
 import { scatterAboard } from "./world/heirloom.mjs";
 import { isWineStock, wineProductionReady } from "./wine-production.mjs";
+import { weavingRecipes, weavingWorkOpen } from "./world/weaving-registry.mjs";
+
+export { weavingWorkOpen } from "./world/weaving-registry.mjs";
 
 const homed = Object.keys(packThings)
   .filter((id) => packThings[id].home)
@@ -90,13 +93,7 @@ export function consume(s, id) {
 const lockedThings = Object.keys(packThings)
   .filter((id) => packThings[id].locked)
   .sort();
-export const weaving = lockedThings.filter((id) => packThings[id].locked.tool);
-// A spent product can still be unavailable, e.g. the string fitted to a Bow.
-// Check its authored conditions as they would stand when restoring this card.
-export function weavingWorkOpen(s, id) {
-  return usedUp(s, id) && !gone(s, id) && entityActive(s, packThings[id].locked.by) &&
-    entityEnabled({ ...s, usedUp: s.usedUp.filter((item) => item !== id) }, id);
-}
+export const weaving = weavingRecipes();
 export const craftPlace = (s, id) => {
   const thing = packThings[id];
   return thing.locked?.tool ? s.actors[thing.locked.by]?.place : thing.home;
