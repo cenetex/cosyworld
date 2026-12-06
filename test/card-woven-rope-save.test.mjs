@@ -62,6 +62,18 @@ describe("the two former ropes in an older world", () => {
     for (const next of upgrades(s)) expect(next.items[rope]).toEqual(s.items[rope]);
   });
 
+  it("lets the Swede reweave an old sacrificed rope without issuing a free replacement", () => {
+    const s = old();
+    s.items[rope].holder = camp;
+    s.usedUp = [...s.usedUp, rope].sort();
+    s.gone = [rope];
+    for (const next of upgrades(s)) {
+      expect(next.usedUp).toContain(rope);
+      expect(next.gone ?? []).not.toContain(rope);
+      expect(next.items[rope].holder).toBe(camp);
+    }
+  });
+
   it("does not charge again for an old paddle that was already taken", () => {
     const s = old();
     s.items[paddle] = { holder: "vale", history: ["Taken from the bank."] };

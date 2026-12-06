@@ -16,6 +16,7 @@ import {
   willingToGive,
 } from "../v2/card-game/world.mjs";
 import { bringBack } from "../v2/card-game/item-use.mjs";
+import { canSacrifice } from "../v2/card-game/world/for-good.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
 import {
   packDefinitions,
@@ -168,6 +169,30 @@ describe("The Willows", () => {
     expect(world.items[ROPE].holder).toBe(bank);
     expect(world.usedUp).not.toContain(ROPE);
     expect(world.log.filter((e) => e.verb === "craft" && e.itemId === PADDLE)).toHaveLength(1);
+  });
+
+  it("weaves the Rope again after Hermes takes it as payment", () => {
+    const place = "greek-divine-heights", scene = "greek-story-aristophanes-peace";
+    const camp = "willows-camp", swede = "willows-swede";
+    let world = createWorld({ seed: 7 });
+    world.crossings["pond-greek-harbor"].discovered = true;
+    world.actors.vale.visited.push("greek-harbor", place);
+    world.actors.vale.place = place;
+    world.items[ROPE].holder = "vale";
+    expect(canSacrifice(ROPE)).toBe(false);
+    world = act(world, { kind: "talk", target: `${scene}-first` });
+    world = act(world, { kind: "give", item: ROPE, target: `${scene}-second` });
+    expect(world.packs["greek-drama"].choices[`${scene}-outcome`]).toBe("second");
+    expect(world.usedUp).toContain(ROPE);
+    expect(world.gone ?? []).not.toContain(ROPE);
+    world = decodeSave(encodeSave(world));
+    world.actors.vale.place = camp;
+    world.actors[swede].place = camp;
+    world.items["greek-loom"].holder = camp;
+    world.items["greek-wool-fillets"].holder = "vale";
+    world = act(world, { kind: "give", item: "greek-wool-fillets", target: swede });
+    expect(world.usedUp).not.toContain(ROPE);
+    expect(world.items[ROPE].holder).toBe(camp);
   });
 
   it("wins the Swede's trust with his lost pipe: he smokes it at his fire", () => {

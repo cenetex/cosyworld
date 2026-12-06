@@ -20912,6 +20912,9 @@
         },
         "willows-rope": {
           "name": "Rope",
+          "tags": [
+            "staple"
+          ],
           "startLevel": 6,
           "text": "A long coil of rope, sturdy enough to haul a paddle up the riverbank.",
           "persona": "A long coil of rope. The Swede can weave another from Wool if someone brings him the Loom.",

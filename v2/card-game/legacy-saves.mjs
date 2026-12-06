@@ -248,6 +248,12 @@ function upgradeWillowsBank(s) {
   const bank = "willows-bank", camp = "willows-camp";
   const paddle = s.items?.["willows-paddle"], rope = s.items?.["willows-rope"];
   if (!paddle || !rope) return;
+  // The single Rope may always be woven again, even if its old owner had
+  // surrendered the tent rope for good. Leave it spent until the next weave.
+  if (gone(s, "willows-rope")) {
+    s.gone = s.gone.filter((id) => id !== "willows-rope");
+    if (!s.gone.length) delete s.gone;
+  }
   const laid = rope.holder === bank && !usedUp(s, "willows-rope") &&
     (s.packs.willows.revision >= 9 || rope.history.length > 0);
   const freed = laid || paddle.holder !== bank || paddle.history.length > 0 ||

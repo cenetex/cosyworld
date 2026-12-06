@@ -124,6 +124,7 @@ function separateRopes(content, packs) {
   island.revision = 10;
   greek.revision = Math.min(greek.revision, 98);
   Object.assign(island.items[rope], { holder: "willows-swede", name: "Tent Rope" });
+  delete island.items[rope].tags;
   delete island.items[rope].locked;
   const paddle = island.items["willows-paddle"];
   delete paddle.home;

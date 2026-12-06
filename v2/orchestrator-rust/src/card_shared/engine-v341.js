@@ -3859,7 +3859,7 @@
     for (const h of heirloomTable().heirs) {
       const heir = becameOf(s, h.heir);
       if (!alive2(s, heir) || heir !== id && !h.members.some((m) => becameOf(s, m) === id)) continue;
-      const missing = h.pieces.filter((item) => inPlay2(s, item) && !his(s, heir, item));
+      const missing = h.pieces.filter((item) => inPlay2(s, item) ? !his(s, heir, item) : s.items[item] && packThings[item]?.locked?.tool && !gone(s, item));
       if (heir === id) {
         const home = homeOf2(heir, s);
         if (missing.length) return want(s, missing[0], home && { verb: "bring", at: home });
@@ -14468,6 +14468,10 @@
     const bank = "willows-bank", camp = "willows-camp";
     const paddle = s.items?.["willows-paddle"], rope = s.items?.["willows-rope"];
     if (!paddle || !rope) return;
+    if (gone(s, "willows-rope")) {
+      s.gone = s.gone.filter((id) => id !== "willows-rope");
+      if (!s.gone.length) delete s.gone;
+    }
     const laid = rope.holder === bank && !usedUp(s, "willows-rope") && (s.packs.willows.revision >= 9 || rope.history.length > 0);
     const freed = laid || paddle.holder !== bank || paddle.history.length > 0 || Boolean(s.opened?.["willows-paddle"]?.length);
     if (!freed) useUp(s, "willows-paddle", bank);

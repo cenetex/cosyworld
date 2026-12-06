@@ -22956,6 +22956,9 @@
           },
           "willows-rope": {
             name: "Rope",
+            tags: [
+              "staple"
+            ],
             startLevel: 6,
             text: "A long coil of rope, sturdy enough to haul a paddle up the riverbank.",
             persona: "A long coil of rope. The Swede can weave another from Wool if someone brings him the Loom.",
@@ -35389,6 +35392,10 @@
     const bank = "willows-bank", camp = "willows-camp";
     const paddle = s.items?.["willows-paddle"], rope = s.items?.["willows-rope"];
     if (!paddle || !rope) return;
+    if (gone(s, "willows-rope")) {
+      s.gone = s.gone.filter((id) => id !== "willows-rope");
+      if (!s.gone.length) delete s.gone;
+    }
     const laid = rope.holder === bank && !usedUp(s, "willows-rope") && (s.packs.willows.revision >= 9 || rope.history.length > 0);
     const freed = laid || paddle.holder !== bank || paddle.history.length > 0 || Boolean(s.opened?.["willows-paddle"]?.length);
     if (!freed) useUp(s, "willows-paddle", bank);
