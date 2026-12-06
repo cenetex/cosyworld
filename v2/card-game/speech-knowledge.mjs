@@ -173,6 +173,7 @@ function privateWords(entity, blur) {
   const kept = ({ text }) => blur(text) === text;
   const { inner_life: life, previous } = entity;
   return {
+    ...(entity.placeEvidence && { placeEvidence: entity.placeEvidence.filter((text) => blur(text) === text) }),
     previous: blur(previous) === previous ? previous : null,
     ...(life && { inner_life: {
       ...life,
