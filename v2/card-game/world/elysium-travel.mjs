@@ -1,12 +1,13 @@
 import { heldItem } from "../held-item.mjs";
 import {
-  ELYSIUM_ENTRY, ELYSIUM_MODEL_IDS, ELYSIUM_PACK, elysiumModelToken, isElysiumModelToken,
+  ELYSIUM_ENTRY, ELYSIUM_MODEL_IDS, ELYSIUM_PACK, elysiumModelToken, isElysiumModel, isElysiumModelToken, keepsElysiumToken,
 } from "../elysium-models.mjs";
-import { humanAvatarIds, humanPresent } from "../human-cast.mjs";
-import { entityActive, packIdOf, packPlaces, packThings } from "../pack-registry.mjs";
+import { controlledByHuman, humanAvatarIds, humanPresent } from "../human-cast.mjs";
+import { entityActive, packIdOf, packPeople, packPlaces, packThings } from "../pack-registry.mjs";
 import { DAYLIGHT_TURNS, runHash } from "../pack-rules.mjs";
 import { transportPlace } from "../pack-transport.mjs";
-import { places } from "./catalog.mjs";
+import { newWant, setWant } from "../want.mjs";
+import { nameOf, places } from "./catalog.mjs";
 import { itemPlace } from "./items.mjs";
 
 const WAYFINDER = "elysium-wayfinder";
@@ -73,6 +74,43 @@ export function scatterWayfinder(world) {
   if (!entityActive(world, WAYFINDER) || !home || !entityActive(world, home)) return;
   world.items[WAYFINDER].holder = home;
 }
+
+export function scatterElysiumToken(s, actor, { transfer, addLog }) {
+  if (!humanPresent(s, actor)) return;
+  const target = ELYSIUM_MODEL_IDS.find((id) => packPeople[id]?.home === s.actors[actor].place);
+  if (!target || s.elysiumEncounters?.[target] || !entityActive(s, target)) return;
+  const token = elysiumModelToken(target);
+  if (s.items[token]?.holder !== target) return;
+  const place = elysiumTokenLanding(s, token);
+  if (!place) return;
+  const text = `The silver figure opens a hand. ${nameOf(token)} slips along a gold filament into the ordinary world and vanishes.`;
+  transfer(s, token, place, text);
+  setWant(s.actors[target], newWant("item", token, s.turn));
+  addLog(s, "World", text, {
+    kind: "narration", actorId: actor, targetId: target, itemId: token, elysiumArrival: target,
+  });
+}
+
+export const elysiumTokenPortraitTarget = (s, actor, target, item, here, pressure) =>
+  !pressure &&
+  controlledByHuman(s, actor) &&
+  keepsElysiumToken(target, item) &&
+  packPeople[target].home === here &&
+  !s.elysiumEncounters?.[target]?.returnedAt
+    ? target
+    : undefined;
+
+export const elysiumTalkTarget = (s, actor, target) =>
+  humanPresent(s, actor) &&
+  isElysiumModel(target) &&
+  s.elysiumEncounters?.[target]?.talkedAt === null
+    ? target
+    : undefined;
+
+export const elysiumRefusalText = (target, item) =>
+  keepsElysiumToken(target, item)
+    ? " The figure waits to speak before accepting the token."
+    : null;
 
 export function settleStrandedWayfinder(world) {
   if (

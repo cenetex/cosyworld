@@ -1,0 +1,503 @@
+import { RADIO_ITEM } from "../radio-item.mjs";
+import { keepsElysiumToken } from "../elysium-models.mjs";
+import { wantWords } from "./want-words.mjs";
+import { stepGoal } from "./lock-goals.mjs";
+import { controlledByHuman, currentActor } from "../human-cast.mjs";
+import { keptByOffice } from "./watch.mjs";
+import { activeWeapon } from "../held-item.mjs";
+import { fixedBook, readableBook } from "../claims.mjs";
+import { knownActors as readKnownActors, questsOf } from "../want.mjs";
+import {
+  avoidsStandoffs,
+  consumable,
+  departureWaits,
+  entityActive,
+  packActorIds,
+} from "../pack-registry.mjs";
+import {
+  canGuideCrossing,
+  crossingBetween,
+  fixtureOffers,
+  greeting,
+  hasTemperament,
+} from "../pack-rules.mjs";
+import { canBorrowPondLamp, returnsPondLamp } from "../pond-lamp-loan.mjs";
+import {
+  canDisembark,
+  isCourse,
+  transportPlace,
+  transportWait,
+} from "../pack-transport.mjs";
+import forest from "../forest.json" with { type: "json" };
+import { residentAsleep } from "../resident-sleep.mjs";
+import { staysByRole } from "../resident-guard.mjs";
+import { nameOf, ownName, sanctuaries, theName, things } from "./catalog.mjs";
+import { wayfinderPassage } from "./elysium-travel.mjs";
+import { hasSpace as hasItemSpace, itemPlace, rootHolder } from "./items.mjs";
+import { reflectionsFrom, senses, sensesFor } from "./senses.mjs";
+import { exits } from "./geography.mjs";
+import { tarotActions } from "./arcana.mjs";
+import { boxAccepts, offer, placeOffer, residentOffers } from "./offers.mjs";
+import { canSacrifice } from "./for-good.mjs";
+import { shadeOnly } from "./prophecy.mjs";
+import { buryOffers } from "./burial.mjs";
+import { strikeWords } from "./bow.mjs";
+import { baseExits } from "./station.mjs";
+import {
+  canTrade as canTradeIn,
+  expects,
+  humanHeld,
+  needed,
+  safeAtHome,
+  tradePossible as tradePossibleIn,
+} from "./social.mjs";
+import { opponentOf, standoffFor } from "./standoffs.mjs";
+
+const ids = Object.keys(things);
+const actorIds = [...Object.keys(forest.people), ...packActorIds];
+export const keepsForGood = (id) => forest.people[id]?.keepsForGood === true;
+
+let planReads = null;
+export function planningReadsFor(world) {
+  if (!planReads) return null;
+  let reads = planReads.get(world);
+  if (!reads) {
+    reads = {};
+    planReads.set(world, reads);
+  }
+  return reads;
+}
+export function withPlanningReads(fn) {
+  const previousReads = planReads;
+  planReads = new WeakMap();
+  try {
+    return fn();
+  } finally {
+    planReads = previousReads;
+  }
+}
+let offstage = false;
+export const isOffstage = () => offstage;
+export function setOffstage(value) {
+  offstage = value;
+}
+export function knownActors(world, place) {
+  if (offstage) return actorIds.filter((id) =>
+    (place === undefined || world.actors[id].place === place) && entityActive(world, id),
+  );
+  if (place !== undefined) return readKnownActors(world, place);
+  const reads = planningReadsFor(world);
+  if (!reads) return readKnownActors(world);
+  return (reads.knownActors ??= readKnownActors(world)).slice();
+}
+export const canReach = (s, actor, item) =>
+  (itemPlace(s, item) === s.actors[actor].place &&
+    !actorIds.includes(rootHolder(s, item))) ||
+  rootHolder(s, item) === actor;
+export const canUse = canReach;
+const hasSpace = (s, actor, id) => hasItemSpace(s, actor, id, ids);
+export const tradePossible = (s, actor, give, receive) => tradePossibleIn(s, actor, give, receive, knownActors);
+export const canTrade = (s, actor, give, receive) => canTradeIn(s, actor, give, receive, knownActors);
+
+export function legalActions(s, actor = currentActor(s)) {
+  if (
+    !s.actors[actor] ||
+    !entityActive(s, actor)
+  )
+    return [];
+  const here = s.actors[actor].place;
+  const known = knownActors(s, here);
+  const company = known.filter((id) => id !== actor);
+  const payments = ids.filter((id) => s.items[id].holder === actor);
+  // Sleep lasts until something changes. Any different play wakes the sleeper.
+  const asleep = Boolean(s.actors[actor].sleeping),
+    sleep = {
+      ...offer("wait", actor, null, null, `${nameOf(actor)} sleeps.`, []),
+      key: `sleep:${actor}::`,
+      label: "Sleep",
+      sleep: true,
+    };
+  const out = [
+    ...(asleep ? [sleep] : []),
+    transportWait(s, offer("wait", actor, null, null, `${nameOf(actor)} waits one turn.`, [])),
+  ];
+  const conflict = standoffFor(s, actor);
+  if (conflict)
+    out.push(offer("guard", actor, null, null, `${nameOf(actor)} braces.`, [actor]));
+  // A player's Wait after a Wait may become Sleep, never aboard or mid-fight.
+  else if (
+    !asleep &&
+    !transportPlace(here) &&
+    (actor === currentActor(s) || controlledByHuman(s, actor)) &&
+    s.log.findLast(
+      (e) =>
+        e.kind === "action" &&
+        e.actorId === actor &&
+        !e.generated,
+    )?.verb === "wait"
+  )
+    out.push(sleep);
+  for (const to of exits(s, here, actor, null, true)) {
+    if (departureWaits(s, actor, to)) continue;
+    // A course card aboard a docked ship sets the voyage for everyone aboard.
+    if (isCourse(s, here, to, actor)) {
+      const course = offer(
+        "course",
+        actor,
+        null,
+        to,
+        `${nameOf(actor)} sets the ship's course for ${nameOf(to)}.`,
+        [to],
+      );
+      course.label = "Set course";
+      out.push(course);
+      continue;
+    }
+    const through = !baseExits(s, here).includes(to);
+    const crossing = crossingBetween(here, to, s);
+    const way = !through
+      ? ""
+      : crossing?.travel
+        ? ` ${crossing.travel}`
+        : reflectionsFrom(s, here).includes(to)
+          ? " through the reflection"
+          : "";
+    const human = controlledByHuman(s, actor);
+    for (const other of company.filter(
+      (id) =>
+        !wayfinderPassage(here, to) &&
+        (!crossing?.guides || canGuideCrossing(s, crossing, actor, id)) &&
+        (crossing?.travelers !== "player" || human) &&
+        (!transportPlace(here) ||
+          !crossing?.transport ||
+          canDisembark(s, crossing.transport, id)) &&
+        !controlledByHuman(s, id) &&
+        !staysByRole(s, id) &&
+        !departureWaits(s, id, to),
+    )) {
+      const request = offer(
+        "accompany",
+        actor,
+        null,
+        other,
+        `${nameOf(actor)} asks ${nameOf(other)} to accompany them to ${nameOf(to)}.`,
+        [other, to],
+      );
+      request.destination = to;
+      request.key += `:${to}`;
+      out.push(request);
+    }
+    if (crossing?.guides && !crossing.guides.includes(actor)) continue;
+    out.push(
+      offer(
+        "move",
+        actor,
+        null,
+        to,
+        crossing?.transport
+          ? `${nameOf(actor)} ${transportPlace(to) ? "boards" : "disembarks at"} ${nameOf(to)}.`
+          : `${nameOf(actor)} goes to ${nameOf(to)}${way}.`,
+        [to],
+      ),
+    );
+    for (const id of payments) {
+      out.push(
+        offer(
+          "move",
+          actor,
+          id,
+          to,
+          crossing?.transport
+            ? `${nameOf(actor)} carries ${theName(id)} ${transportPlace(to) ? "aboard" : "ashore at"} ${nameOf(to)}.`
+            : `${nameOf(actor)} carries ${theName(id)} to ${nameOf(to)}${way}.`,
+          [id, to],
+        ),
+      );
+    }
+  }
+  for (const other of company) {
+    // A resident with a temperament is greeted (or woken) rather than asked
+    // what it wants, and one that avoids standoffs cannot be threatened.
+    if (hasTemperament(other)) {
+      const greet = greeting(s, other, actor, senses);
+      out.push(offer("talk", actor, null, other, greet.text, [other]));
+    }
+    // In battle, Guard covers another combatant and Strike hits one.
+    if (conflict && Object.hasOwn(conflict.resolve, other)) {
+      out.push(
+        offer(
+          "intercept",
+          actor,
+          null,
+          other,
+          `${nameOf(actor)} covers ${nameOf(other)}.`,
+          [actor, other],
+        ),
+      );
+      // A sanctuary allows a threat but never an attack.
+      if (!sanctuaries.includes(here)) {
+        const { text, label } = strikeWords(activeWeapon(s, actor), nameOf(actor), nameOf(other));
+        const attack = offer("attack", actor, null, other, text, [other]);
+        if (label) attack.label = label;
+        out.push(attack);
+      }
+    } else if (
+      !safeAtHome(s, other) &&
+      !avoidsStandoffs(other) &&
+      !conflict &&
+      !standoffFor(s, other) &&
+      s.peaceUntil[actor] <= s.turn &&
+      s.peaceUntil[other] <= s.turn
+    ) {
+      const stake =
+        ids.find(
+          (id) => s.items[id].holder === other && needed(s, actor, id),
+        ) ||
+        ids.find((id) => s.items[id].holder === other) ||
+        null;
+      out.push(
+        offer(
+          "threaten",
+          actor,
+          stake,
+          other,
+          `${nameOf(actor)} threatens ${nameOf(other)}${stake ? ` over ${theName(stake)}` : ""}.`,
+          [other],
+        ),
+      );
+    }
+    if (!hasTemperament(other))
+      out.push(
+        offer(
+          "talk",
+          actor,
+          null,
+          other,
+          `${nameOf(actor)} has a conversation with ${nameOf(other)}.`,
+          [other],
+        ),
+      );
+  }
+  const visibleHolders = new Set(known);
+  for (const id of ids) {
+    const item = s.items[id];
+    const root = rootHolder(s, id);
+    if (
+      (s.actors[root]?.place ?? root) !== here ||
+      !entityActive(s, id) ||
+      (Object.hasOwn(s.actors, root) && !visibleHolders.has(root))
+    )
+      continue;
+    if (
+      !fixedBook(id) &&
+      canReach(s, actor, id) &&
+      item.holder !== actor &&
+      hasSpace(s, actor, id)
+    ) {
+      out.push(
+        offer(
+          "take",
+          actor,
+          id,
+          null,
+          `${nameOf(actor)} ${things[item.holder] ? "uncovers and takes" : "takes"} ${theName(id)}.`,
+          [id],
+        ),
+      );
+    }
+    if (id === RADIO_ITEM && canReach(s, actor, id)) {
+      const on = item.radioOn !== true;
+      out.push({
+        ...offer("radio", actor, id, null,
+          `${nameOf(actor)} turns the Portable Radio ${on ? "on" : "off"}.`, [id]),
+        key: `radio:${actor}:${id}:${on ? "on" : "off"}`,
+        radioOn: on,
+        label: `Turn ${on ? "on" : "off"}`,
+      });
+    }
+    if (readableBook(s, id, actor))
+      out.push({ ...offer("read", actor, id, null, `${nameOf(actor)} reads ${theName(id)}.`, [id]), label: "Read" });
+    if (item.holder === actor) {
+      // Food and drink are eaten or drunk by whoever holds them, alone or
+      // with someone here (rules 102).
+      const meal = consumable(id);
+      if (meal) {
+        const verb = meal === "drink" ? "drinks" : "eats";
+        out.push(
+          offer(
+            "eat",
+            actor,
+            id,
+            null,
+            `${nameOf(actor)} ${verb} ${theName(id)}.`,
+            [id],
+          ),
+        );
+        for (const other of company)
+          out.push(
+            offer(
+              "eat",
+              actor,
+              id,
+              other,
+              `${nameOf(actor)} ${verb} ${theName(id)} with ${nameOf(other)}.`,
+              [id, other],
+            ),
+          );
+      }
+      out.push(
+        offer(
+          "drop",
+          actor,
+          id,
+          here,
+          `${nameOf(actor)} puts ${theName(id)} in ${nameOf(here)}.`,
+          [id],
+        ),
+      );
+      for (const other of company) {
+        if (!hasSpace(s, other, id)) continue;
+        if (keepsForGood(other) && !canSacrifice(id)) continue;
+        const returning = returnsPondLamp(s, { actor, item: id, target: other });
+        const words = returning ? "returns" : "gives";
+        out.push(offer("give", actor, id, other,
+          `${nameOf(actor)} ${words} ${theName(id)} to ${nameOf(other)}.`, [id, other]));
+      }
+    } else if (
+      actorIds.includes(item.holder) &&
+      item.holder !== actor &&
+      !keepsElysiumToken(item.holder, id) &&
+      !keptByOffice(s, item.holder, id) &&
+      hasSpace(s, actor, id)
+    ) {
+      const owner = item.holder;
+      const borrowing = canBorrowPondLamp(s, actor, id, owner);
+      const text = borrowing ? `${nameOf(actor)} asks to borrow the Lamp from Pip.`
+        : `${nameOf(actor)} asks ${nameOf(owner)} for ${theName(id)}.`;
+      out.push(offer("ask", actor, id, owner, text, [id, owner]));
+    }
+    if (!canUse(s, actor, id)) continue;
+    if (id === "bell")
+      out.push(
+        offer(
+          "ring",
+          actor,
+          id,
+          null,
+          `${nameOf(actor)} rings the Bell. The sound carries across the shore.`,
+          [id],
+        ),
+      );
+  }
+  const tradePartners = new Set(
+    payments.length ? company.filter((other) => !humanHeld(s, other)) : [],
+  );
+  const tradeGoods = ids.filter((id) => tradePartners.has(s.items[id].holder) && entityActive(s, id));
+  for (const give of payments)
+    for (const receive of tradeGoods) {
+      if (!tradePossible(s, actor, give, receive)) continue;
+      const other = s.items[receive].holder;
+      const action = offer(
+        "trade",
+        actor,
+        give,
+        other,
+        `${nameOf(actor)} trades ${theName(give)} for ${ownName(other, receive)}.`,
+        [give, receive],
+      );
+      action.receive = receive;
+      action.key += ":" + receive;
+      out.push(action);
+    }
+  out.push(...fixtureOffers(s, actor, sensesFor(s)));
+  for (const asked of residentOffers(s, actor))
+    if (!asked.full)
+      out.push(
+        offer(
+          "accept",
+          actor,
+          null,
+          asked.source,
+          `${nameOf(actor)} accepts ${nameOf(asked.source)}'s quest.`,
+          [],
+        ),
+      );
+  out.push(...boxAccepts(s, actor, offer));
+  const called = placeOffer(s, actor);
+  if (called && !called.full) {
+    const take = offer("accept", actor, null, null, `${nameOf(actor)} accepts ${nameOf(called.source)}'s quest.`, []);
+    out.push({ ...take, place: called.source, key: `${take.key}place:${called.source}` });
+  }
+  if (actor === currentActor(s) || controlledByHuman(s, actor))
+    questsOf(s, actor).forEach((w, quest) => {
+      const goal =
+        w.kind === "person" && !w.step
+          ? `meet ${nameOf(w.target)}`
+          : wantWords(stepGoal(s, w, actor));
+      const drop = offer(
+        "drop",
+        actor,
+        null,
+        null,
+        `${nameOf(actor)} abandons their quest to ${goal}.`,
+        [],
+      );
+      out.push({ ...drop, quest, key: `${drop.key}:${quest}` });
+    });
+  if (actor === currentActor(s) || controlledByHuman(s, actor))
+    out.push(...tarotActions(s, actor, offer));
+  out.push(...buryOffers(s, actor, offer, nameOf));
+  // A sleeping resident is asked, traded with and invited only once awake;
+  // a Give it keeps for waking (rules 100).
+  const open = roomLocked(s, here, actor, out).filter(
+    (a) =>
+      (!["ask", "trade", "accompany"].includes(a.kind) ||
+      !residentAsleep(s, a.target)) && shadeOnly(s, actor, a),
+  );
+  // Every Give and Trade is offered. While planning, residents only consider
+  // the offers they expect the other side to accept.
+  return planReads ? open.filter((a) => expects(s, a)) : open;
+}
+// A battle locks movement, conversation and ordinary item and story plays.
+// Wait, combat plays and the defender's demanded handover are still allowed.
+const ROOM_LOCKED = new Set([
+  "accept",
+  "eat",
+  "talk",
+  "threaten",
+  "move",
+  "accompany",
+  "course",
+  "gate",
+  "take",
+  "drop",
+  "give",
+  "trade",
+  "ask",
+  "read",
+]);
+function roomLocked(s, here, actor, actions) {
+  if (!s.standoffs.some((c) => c.location === here)) return actions;
+  const conflict = standoffFor(s, actor);
+  return actions.filter(
+    (a) =>
+      !ROOM_LOCKED.has(a.kind) ||
+      (a.kind === "drop" && !a.item) ||
+      (a.kind === "give" &&
+        conflict?.item === a.item &&
+        a.target === opponentOf(conflict, actor)),
+  );
+}
+// A selection names its plays. One that names the actor (Brace, Guard) wins
+// over the same cards without the actor (yourself + Pip threatens Pip).
+export function matchingActions(s, selected, actor = currentActor(s)) {
+  const all = [...new Set(selected)];
+  const set = all.filter((id) => id !== actor);
+  const match = (cards) => (a) =>
+    Array.isArray(a.cards) &&
+    a.cards.length === cards.length &&
+    cards.every((id) => a.cards.includes(id));
+  const actions = legalActions(s, actor);
+  const exact = all.length > set.length ? actions.filter(match(all)) : [];
+  return exact.length || !set.length ? exact : actions.filter(match(set));
+}
