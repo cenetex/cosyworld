@@ -11,6 +11,20 @@ const PROMPT: &str = "Write one short first-person memory paragraph per place in
     Keep the names from the deeds exactly as given. Do not add dialogue, motives, sensory details, \
     or events. Return a JSON object mapping the supplied place ids to paragraphs.";
 
+pub(super) struct Queue {
+    capacity: Semaphore,
+    in_flight: Arc<InFlight>,
+}
+
+impl Default for Queue {
+    fn default() -> Self {
+        Self {
+            capacity: Semaphore::new(2),
+            in_flight: Arc::new(InFlight::default()),
+        }
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Request {
@@ -173,7 +187,7 @@ async fn generate(
         return StatusCode::SERVICE_UNAVAILABLE.into_response();
     };
     let client = peer.ip();
-    let Some(_slot) = state.background.in_flight.try_enter(client, 1) else {
+    let Some(_slot) = state.memory_summaries.in_flight.try_enter(client, 1) else {
         return StatusCode::TOO_MANY_REQUESTS.into_response();
     };
     if !state
@@ -189,7 +203,7 @@ async fn generate(
     if request.places.is_empty() {
         return private_summaries(Vec::new());
     }
-    let Ok(_permit) = state.background.capacity.try_acquire() else {
+    let Ok(_permit) = state.memory_summaries.capacity.try_acquire() else {
         return StatusCode::TOO_MANY_REQUESTS.into_response();
     };
     let model = settings

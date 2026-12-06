@@ -220,6 +220,7 @@ fn bounded(text: &str, limit: usize) -> bool {
 #[derive(Clone)]
 struct TextState {
     background: Arc<reflections::Queue>,
+    memory_summaries: Arc<memory_summaries::Queue>,
     ai: Arc<Option<AiConfig>>,
     character_models: Arc<Result<BTreeMap<String, String>, String>>,
     settings: Arc<Result<VoiceSettings, String>>,
@@ -279,6 +280,7 @@ fn router_with_models<S: Clone + Send + Sync + 'static>(
             capacity: Arc::new(Semaphore::new(TOTAL_CONCURRENCY)),
             discord_capacity: Arc::new(Semaphore::new(channel::CONCURRENCY)),
             discord_guilds: Arc::new(channel::GuildSlots::default()),
+            memory_summaries: Arc::default(),
             background: Arc::new(reflections::Queue::new(
                 settings
                     .as_ref()
