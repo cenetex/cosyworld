@@ -552,7 +552,6 @@
     return validElysiumName(name) ? name : null;
   }
   var isLegacyElysiumSpeech = (id, text2) => typeof text2 === "string" && isElysiumModel(id) && (legacyElysiumName(text2) !== null || oldWaitingLines.all.includes(text2) || oldWaitingLines[id]?.includes(text2));
-  var isLegacyElysiumLine = (line) => line?.kind === "dialogue" && isLegacyElysiumSpeech(line.actorId, line.text);
   function elysiumTalk(world, actor, resident2, place2, turn, before = Infinity) {
     return world.log.some((entry) => entry.seq < before && entry.turn === turn && entry.kind === "action" && entry.verb === "talk" && entry.actorId === actor && entry.targetId === resident2 && entry.locationId === place2 && entry.fromLocationId === place2);
   }
@@ -705,7 +704,6 @@
     pending: []
   });
   var knowsFact = (world, actor, id) => owns(world.knowledge?.facts, id) && owns(world.knowledge?.known?.[actor], id);
-  var nativeDisclosure = (entry, viewer) => entry?.kind === "dialogue" && !entry.generated && !!entry.disclosedFactId && (viewer === void 0 || entry.witnesses?.includes(viewer));
   var compareFacts = (a, b) => b.source.turn - a.source.turn || b.source.eventSeq - a.source.eventSeq || a.id.localeCompare(b.id);
   function remember(world, actor, fact, kind, teller, eventSeq, learnedTurn) {
     const knowledge = world.knowledge;
@@ -2566,7 +2564,8 @@
   var LAID = ["blind", "death", "mute", "exile", "raving", "mad"];
   var FATES = ["alive", "shade", "grave"];
   var FORM_SENSES = ["blind"];
-  var heirloomOk = (a, item) => [void 0, true].includes(a.exile) && (a.heirloom === void 0 || Array.isArray(a.heirloom) && a.heirloom.length >= 1 && a.heirloom.length <= 5 && new Set(a.heirloom).size === a.heirloom.length && a.heirloom.every(item));
+  var idListOk = (list, max, ok) => Array.isArray(list) && list.length >= 1 && list.length <= max && new Set(list).size === list.length && list.every(ok);
+  var heirloomOk = (a, item, kin) => [void 0, true].includes(a.exile) && (a.heirloom === void 0 || idListOk(a.heirloom, 5, item)) && (a.heirloomKin === void 0 || a.heirloom && idListOk(a.heirloomKin, 5, kin));
   var isForm = (pose) => FORM_KEYS.some((key2) => pose?.[key2] !== void 0);
   function formConditionOk(c, keysOk2, actorOk) {
     if (c.kind === "fate")
@@ -3858,7 +3857,7 @@
         heirs: packDefinitions.flatMap((pack) => Object.entries(pack.avatars ?? {}).filter(([, a]) => a.heirloom).map(([heir, a]) => ({
           heir,
           pieces: a.heirloom,
-          members: Object.values(pack.factions ?? {}).filter((f) => f.members.includes(heir)).flatMap((f) => f.members.filter((m) => m !== heir && m !== f.guard))
+          members: Object.values(pack.factions ?? {}).filter((f) => f.members.includes(heir)).flatMap((f) => f.members.filter((m) => m !== heir && m !== f.guard)).concat(a.heirloomKin ?? [])
         }))),
         ships: Object.values(transports).map((t) => t.place),
         scatter: Object.fromEntries(packDefinitions.flatMap((pack) => Object.entries(pack.items ?? {}).filter(([, i]) => i.scattersAboard).map(([id]) => [
@@ -3886,7 +3885,7 @@
       const missing = h.pieces.filter((item) => inPlay2(s, item) ? !his(s, heir, item) : s.items[item] && packThings[item]?.locked?.tool && !gone(s, item));
       if (heir === id) {
         const home = homeOf2(heir, s);
-        if (missing.length) return want(s, missing[0], home && { verb: "bring", at: home });
+        if (missing.length) return { ...want(s, missing[0], home && { verb: "bring", at: home }), ...home && { story: true } };
       } else {
         const piece = missing.find((item) => rootHolder(s, item) !== heir);
         if (piece) return want(s, piece, { verb: "give", to: heir });
@@ -5519,6 +5518,7 @@
           "canonicalPerson",
           "sealed",
           "heirloom",
+          "heirloomKin",
           "exile"
         ]),
         `avatar ${id} has an unknown field`
@@ -5878,7 +5878,7 @@
       );
       for (const [n, p] of (Array.isArray(a.poses) ? a.poses : []).entries())
         requirements(p?.requires, `avatar ${id} pose ${n + 1} requires`);
-      check(heirloomOk(a, (item) => owns6(items2, item)), `avatar ${id} heirloom needs 1 to 5 distinct items of the pack, and exile may only be true`);
+      check(heirloomOk(a, (item) => owns6(items2, item), (kin) => kin !== id && owns6(avatars, kin)), `avatar ${id} heirloom needs 1 to 5 distinct items of the pack, heirloomKin 1 to 5 other avatars, and exile may only be true`);
       if (a.canonicalPerson !== void 0)
         check(
           idOk4(a.canonicalPerson),
@@ -5941,9 +5941,10 @@
           "legend",
           "refuels",
           "combatProfile",
+          "wielders",
           "office",
           "scattersAboard"
-        ]) && (i.combatProfile === void 0 || i.combatProfile === "spear") && (i.legend === void 0 || textOk2(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk2(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
+        ]) && (i.combatProfile === void 0 || i.combatProfile === "spear") && (i.wielders === void 0 || i.combatProfile && idListOk(i.wielders, 12, (a) => owns6(avatars, a))) && (i.legend === void 0 || textOk2(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk2(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
           (choice) => Array.isArray(pack.choices) && pack.choices.some((c) => c?.id === choice)
         )) && (anyPlace(i.holder) || owns6(avatars, i.holder)),
         `item ${id} is invalid`
@@ -7286,7 +7287,10 @@
     const choices = choicesFor(handSnapshot(world), actor);
     return choices.includes(world.actors[actor]?.heldItem) ? world.actors[actor].heldItem : choices[0] ?? null;
   }
-  var activeWeapon = (world, actor) => packThings[heldItem(world, actor)]?.combatProfile;
+  function activeWeapon(world, actor) {
+    const item = packThings[heldItem(world, actor)];
+    return !item?.wielders || item.wielders.includes(actor) ? item?.combatProfile : void 0;
+  }
   var validHeldItems = (world) => Object.values(world.actors || {}).every(
     (actor) => actor.heldItem === void 0 || actor.heldItem === null || typeof actor.heldItem === "string" && Object.hasOwn(world.items, actor.heldItem)
   );
@@ -7912,11 +7916,9 @@
       delete memory.reflections;
       delete memory.learning;
     }
-    for (const places2 of [view2.placeMemory, view2.placeDialogue]) {
-      for (const [place2, records] of Object.entries(places2 || {})) {
-        places2[place2] = records.filter((r) => r.witnesses.includes(actor));
-        if (!places2[place2].length) delete places2[place2];
-      }
+    for (const [place2, records] of Object.entries(view2.placeMemory || {})) {
+      view2.placeMemory[place2] = records.filter((r) => r.witnesses.includes(actor));
+      if (!view2.placeMemory[place2].length) delete view2.placeMemory[place2];
     }
     return view2;
   }
@@ -7928,7 +7930,6 @@
   var profiles = { ...entity_profiles_default, ...packProfiles };
   var newMemories = () => Object.fromEntries(Object.keys(profiles).map((id) => [id, { text: null, turn: null }]));
   var PLACE_MEMORY_LIMIT = 24;
-  var PLACE_DIALOGUE_LIMIT = 16;
   var RECALL_LIMIT = 6;
   var MENTION_LIMIT = 24;
   var WITNESS_LIMIT = 128;
@@ -7957,56 +7958,7 @@
     ];
     return [...new Set(ids5)].filter((id) => profiles[id] && id !== entry.locationId).slice(0, MENTION_LIMIT);
   }
-  function disclosureOf(world, entry, audience) {
-    const id = entry.disclosedFactId;
-    const fact = safeId(id) && world.knowledge?.facts?.[id];
-    if (!fact) return null;
-    if (!entry.generated) return fact.text === entry.text ? id : null;
-    return audience.some((actor) => {
-      const memory = world.knowledge.known?.[actor]?.[id];
-      return memory?.kind === "heard" && memory.teller === entry.actorId && memory.learnedTurn === entry.turn;
-    }) ? id : null;
-  }
-  function rememberDialogue(world, entry, places2, recoverShared = false) {
-    if (entry?.kind !== "dialogue" || entry.silent || entry.migration || !entry.generated && !nativeDisclosure(entry) || profiles[entry.locationId]?.kind !== "location" || isLegacyElysiumLine(entry) || entry.generated && dreamAt(world, entry.actorId, entry.turn)?.card) return;
-    const audience = entry.witnesses ?? entry.cast;
-    if (!Array.isArray(audience)) return;
-    let hearers = audience.filter((id) => profiles[id]?.kind === "avatar");
-    if (recoverShared) {
-      const records2 = world.placeMemory?.[entry.locationId];
-      if (!Array.isArray(records2)) return;
-      hearers = hearers.filter((id) => records2.some((r) => r?.turn === entry.turn && Array.isArray(r.witnesses) && r.witnesses.includes(id)));
-    }
-    const line = {
-      seq: entry.seq,
-      turn: entry.turn,
-      actorId: entry.actorId,
-      text: entry.text,
-      generated: !!entry.generated,
-      witnesses: [...new Set(hearers)].slice(0, WITNESS_LIMIT)
-    };
-    const factId = disclosureOf(world, entry, line.witnesses);
-    if (factId) line.disclosedFactId = factId;
-    if (!validDialogue(world, line)) return;
-    const records = places2[entry.locationId] ??= [];
-    if (records.some((r) => r.seq === entry.seq)) return;
-    records.push(line);
-    if (records.length > PLACE_DIALOGUE_LIMIT) records.shift();
-  }
-  function dialogueFromLog(world) {
-    const places2 = {};
-    for (const entry of Array.isArray(world.log) ? world.log : [])
-      rememberDialogue(world, entry, places2, world.sharedVersion === 1);
-    return places2;
-  }
-  function validDialogue(world, line) {
-    return line && typeof line === "object" && Object.keys(line).length === (line.disclosedFactId === void 0 ? 6 : 7) && (line.disclosedFactId === void 0 || safeId(line.disclosedFactId)) && profiles[line.actorId]?.kind === "avatar" && typeof line.generated === "boolean" && Number.isSafeInteger(line.seq) && line.seq > 0 && line.seq <= world.eventSeq && Number.isSafeInteger(line.turn) && line.turn >= 0 && line.turn <= world.turn && typeof line.text === "string" && !!line.text.trim() && line.text.length <= 600 && !/[\u0000-\u001f\u007f]/u.test(line.text) && !/^(?:…|\.{3})$/u.test(line.text.trim()) && Array.isArray(line.witnesses) && line.witnesses.length > 0 && line.witnesses.length <= WITNESS_LIMIT && new Set(line.witnesses).size === line.witnesses.length && line.witnesses.every((id) => profiles[id]?.kind === "avatar");
-  }
   function rememberEvent(world, entry) {
-    if (entry.kind === "dialogue") rememberDialogue(world, entry, world.placeDialogue ??= {});
-    rememberDeed(world, entry);
-  }
-  function rememberDeed(world, entry) {
     const place2 = entry.locationId;
     if (!isDeed(entry) || profiles[place2]?.kind !== "location" || !Number.isSafeInteger(entry.seq) || entry.seq < 1) return;
     const witnesses = witnessesOf(world, entry);
@@ -8044,18 +7996,15 @@
     return open.filter((r) => r.mentions.includes(id));
   }
   function forgetWitness(world, id) {
-    for (const places2 of [world.placeMemory, world.placeDialogue]) {
-      for (const [place2, records] of Object.entries(places2 || {})) {
-        for (const r of records) r.witnesses = r.witnesses.filter((w) => w !== id);
-        places2[place2] = records.filter((r) => r.witnesses.length);
-        if (!places2[place2].length) delete places2[place2];
-      }
+    for (const records of Object.values(world.placeMemory || {}))
+      for (const r of records) r.witnesses = r.witnesses.filter((w) => w !== id);
+    for (const [place2, records] of Object.entries(world.placeMemory || {})) {
+      world.placeMemory[place2] = records.filter((r) => r.witnesses.length);
+      if (!world.placeMemory[place2].length) delete world.placeMemory[place2];
     }
   }
   var validRecord = (world, r) => r && typeof r === "object" && !Array.isArray(r) && Object.keys(r).length === PLACE_MEMORY_KEYS.length && PLACE_MEMORY_KEYS.every((key2) => Object.hasOwn(r, key2)) && Number.isSafeInteger(r.seq) && r.seq > 0 && r.seq <= world.eventSeq && Number.isSafeInteger(r.turn) && r.turn >= 0 && r.turn <= world.turn && typeof r.text === "string" && r.text.trim().length > 0 && r.text.length <= TEXT_LIMIT && !/[\u0000-\u001f\u007f]/u.test(r.text) && Array.isArray(r.mentions) && r.mentions.length <= MENTION_LIMIT && r.mentions.every(savedId) && new Set(r.mentions).size === r.mentions.length && Array.isArray(r.witnesses) && r.witnesses.length > 0 && r.witnesses.length <= WITNESS_LIMIT && r.witnesses.every(savedId) && new Set(r.witnesses).size === r.witnesses.length && (r.verb === null || savedId(r.verb)) && typeof r.landmark === "boolean" && typeof r.private === "boolean";
   function validPlaceMemory(world) {
-    const spoken = world.placeDialogue;
-    if (spoken !== void 0 && (!spoken || typeof spoken !== "object" || Array.isArray(spoken) || !Object.entries(spoken).every(([place2, lines]) => profiles[place2]?.kind === "location" && Array.isArray(lines) && lines.length > 0 && lines.length <= PLACE_DIALOGUE_LIMIT && lines.every((line, i) => validDialogue(world, line) && (!i || lines[i - 1].seq < line.seq))))) return false;
     const memory = world.placeMemory;
     if (memory === void 0) return true;
     return memory !== null && typeof memory === "object" && !Array.isArray(memory) && Object.entries(memory).every(([place2, records]) => savedId(place2) && Array.isArray(records) && records.length > 0 && records.length <= PLACE_MEMORY_LIMIT && records.every((r, i) => validRecord(world, r) && (!i || records[i - 1].seq < r.seq)));
@@ -8067,18 +8016,10 @@
     for (const memory of Object.values(world.memories))
       if (memory && typeof memory === "object")
         for (const key2 of LEGACY_MEMORY_KEYS) delete memory[key2];
-    if (world.placeDialogue === void 0) world.placeDialogue = dialogueFromLog(world);
-    else if (!world.placeDialogue || typeof world.placeDialogue !== "object" || Array.isArray(world.placeDialogue))
-      world.placeDialogue = {};
-    for (const [place2, lines] of Object.entries(world.placeDialogue)) {
-      const kept = (Array.isArray(lines) ? lines : []).filter((line) => validDialogue(world, line)).sort((a, b) => a.seq - b.seq).filter((line, i, all) => !i || line.seq !== all[i - 1].seq).slice(-PLACE_DIALOGUE_LIMIT);
-      if (profiles[place2]?.kind === "location" && kept.length) world.placeDialogue[place2] = kept;
-      else delete world.placeDialogue[place2];
-    }
     if (legacy || world.placeMemory === void 0) {
       world.placeMemory = {};
       for (const entry of Array.isArray(world.log) ? world.log : [])
-        if (entry && typeof entry === "object") rememberDeed(world, entry);
+        if (entry && typeof entry === "object") rememberEvent(world, entry);
     }
     if (!world.placeMemory || typeof world.placeMemory !== "object" || Array.isArray(world.placeMemory))
       world.placeMemory = {};
@@ -9384,8 +9325,6 @@
     if (!heard) return null;
     const { factId, listener, turn } = heard;
     line.disclosedFactId = factId;
-    const remembered = world.placeDialogue?.[location]?.find((r) => r.seq === line.seq);
-    if (remembered) remembered.disclosedFactId = factId;
     const { kind, topic } = world.knowledge.facts[factId].source;
     if (kind === "lane")
       learnLane(world, listener, ...factId.slice(5).split(">"));
@@ -10100,7 +10039,6 @@
       ...structuredClone(forest_default.initialState),
       memories: newMemories(),
       placeMemory: {},
-      placeDialogue: {},
       turn: 0,
       revision: 0,
       eventSeq: 1,
@@ -15876,7 +15814,6 @@
     if (!raw || typeof raw !== "object" || Array.isArray(raw))
       throw new Error("Choose a saved world.");
     for (const key2 of [
-      "placeDialogue",
       "sharedMigration",
       "playerActorId",
       "controlledActors",

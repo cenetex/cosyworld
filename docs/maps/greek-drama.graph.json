@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 99,
+  "revision": 100,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -4824,7 +4824,7 @@
       {
         "id": "item:greek-ajax-shield",
         "kind": "item",
-        "title": "Ajax’s Shield appears",
+        "title": "Achilles’ Shield appears",
         "cond": {
           "op": "and",
           "of": [
@@ -5825,7 +5825,7 @@
             }
           ]
         },
-        "words": "Creon holds Creon's Writ and not (The Gate Guard holds Wine) and The Gate Guard holds Guard’s Spear",
+        "words": "Creon holds Creon's Writ and not (The Gate Guard holds Wine) and The Gate Guard holds Ash Spear",
         "ids": "greek-creon holds greek-creon-writ and not (greek-guard holds greek-wine-skin) and greek-guard holds greek-guards-spear",
         "latch": [],
         "live": [
@@ -7359,7 +7359,7 @@
             }
           ]
         },
-        "words": "greek-ajax-open is set and the traveler holds Ajax’s Shield and the traveler knows greek-ajax-shield-teucer or greek-ajax-shield-odysseus or greek-ajax-shield-tecmessa",
+        "words": "greek-ajax-open is set and the traveler holds Achilles’ Shield and the traveler knows greek-ajax-shield-teucer or greek-ajax-shield-odysseus or greek-ajax-shield-tecmessa",
         "ids": "greek-ajax-open is set and the traveler holds greek-ajax-shield and the traveler knows greek-ajax-shield-teucer or greek-ajax-shield-odysseus or greek-ajax-shield-tecmessa",
         "latch": [
           "flag(key=greek-ajax-open,value=true)",
@@ -23658,7 +23658,7 @@
       },
       {
         "id": "greek-guards-spear",
-        "name": "Guard’s Spear",
+        "name": "Ash Spear",
         "holder": "greek-guard",
         "consumedBy": [],
         "readBy": [
@@ -23795,7 +23795,7 @@
       },
       {
         "id": "greek-ajax-shield",
-        "name": "Ajax’s Shield",
+        "name": "Achilles’ Shield",
         "holder": "greek-greek-camp",
         "consumedBy": [],
         "readBy": [

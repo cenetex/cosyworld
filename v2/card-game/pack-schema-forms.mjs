@@ -7,8 +7,10 @@ export const FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression"
 const LAID = ["blind", "death", "mute", "exile", "raving", "mad"];
 export const FATES = ["alive", "shade", "grave"];
 export const FORM_SENSES = ["blind"];
-export const heirloomOk = (a, item) => [undefined, true].includes(a.exile) && (a.heirloom === undefined ||
-  (Array.isArray(a.heirloom) && a.heirloom.length >= 1 && a.heirloom.length <= 5 && new Set(a.heirloom).size === a.heirloom.length && a.heirloom.every(item)));
+export const idListOk = (list, max, ok) =>
+  Array.isArray(list) && list.length >= 1 && list.length <= max && new Set(list).size === list.length && list.every(ok);
+export const heirloomOk = (a, item, kin) => [undefined, true].includes(a.exile) &&
+  (a.heirloom === undefined || idListOk(a.heirloom, 5, item)) && (a.heirloomKin === undefined || (a.heirloom && idListOk(a.heirloomKin, 5, kin)));
 export const isForm = (pose) => FORM_KEYS.some((key) => pose?.[key] !== undefined);
 
 export function formConditionOk(c, keysOk, actorOk) {
