@@ -29,7 +29,8 @@
       "home": "greek-trachis",
       "art": "assets/greek-drama/loom.webp",
       "tags": ["staple"],
-      "absentReturn": true
+      "absentReturn": true,
+      "scattersAboard": true
     }
   },
   "choices": [

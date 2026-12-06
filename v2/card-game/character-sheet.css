@@ -71,6 +71,14 @@ button.sheet-tarot:hover img { border-color: var(--gold); }
 }
 #history-dialog .character-sheet .inner-life { margin: 12px 0 0; padding: 0; border: 0; }
 #history-dialog .inner-life .inner-life-persona { color: var(--ink); font-style: italic; }
+#history-dialog [data-dream-entry] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+#history-dialog [data-dream-entry] .glimpse-card { position: static; animation: none; }
 #history-dialog .memory-place { margin-top: 18px; }
 @media (min-width: 600px) {
   #history-dialog { padding: 24px; }

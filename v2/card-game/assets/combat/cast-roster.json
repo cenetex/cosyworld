@@ -73,6 +73,76 @@
       ]
     },
     {
+      "stem": "greek-theban-guard",
+      "actorIds": [
+        "greek-theban-guard"
+      ],
+      "name": "The Theban Guard",
+      "reference": "assets/greek-drama/guard-theban.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "hit",
+        "guard"
+      ]
+    },
+    {
+      "stem": "greek-attic-guard",
+      "actorIds": [
+        "greek-attic-guard"
+      ],
+      "name": "The Attic Guard",
+      "reference": "assets/greek-drama/guard-attic.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "hit",
+        "guard"
+      ]
+    },
+    {
+      "stem": "greek-argive-guard",
+      "actorIds": [
+        "greek-argive-guard"
+      ],
+      "name": "The Argive Guard",
+      "reference": "assets/greek-drama/guard-argive.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "hit",
+        "guard"
+      ]
+    },
+    {
+      "stem": "greek-spartan-guard",
+      "actorIds": [
+        "greek-spartan-guard"
+      ],
+      "name": "The Spartan Guard",
+      "reference": "assets/greek-drama/guard-spartan.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "hit",
+        "guard"
+      ]
+    },
+    {
+      "stem": "greek-oedipus-guard",
+      "actorIds": [
+        "greek-oedipus-guard"
+      ],
+      "name": "The Guard of Oedipus",
+      "reference": "assets/greek-drama/guard-oedipus.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "hit",
+        "guard"
+      ]
+    },
+    {
       "stem": "greek-baker",
       "actorIds": [
         "greek-baker"
@@ -291,7 +361,8 @@
     {
       "stem": "greek-theseus",
       "actorIds": [
-        "greek-theseus"
+        "greek-theseus",
+        "greek-colonus-theseus"
       ],
       "name": "Theseus",
       "reference": "assets/greek-drama/open-door-theseus.webp",
@@ -309,20 +380,6 @@
       ],
       "name": "Thaleia the Quay Host",
       "reference": "assets/greek-drama/open-door-quay-host.webp",
-      "nativeFacing": "left",
-      "poses": [
-        "attack",
-        "hit",
-        "guard"
-      ]
-    },
-    {
-      "stem": "greek-colonus-keeper",
-      "actorIds": [
-        "greek-colonus-keeper"
-      ],
-      "name": "The Grove Keeper",
-      "reference": "assets/greek-drama/open-door-grove-keeper.webp",
       "nativeFacing": "left",
       "poses": [
         "attack",
@@ -389,7 +446,7 @@
     {
       "stem": "greek-ajax-odysseus",
       "actorIds": [
-        "greek-ajax-odysseus"
+        "greek-odysseus"
       ],
       "name": "Odysseus",
       "reference": "assets/greek-drama/ajax-odysseus.png",
@@ -640,12 +697,20 @@
     },
     {
       "stem": "willows-vodnik",
-      "actorIds": ["willows-vodnik"],
+      "actorIds": [
+        "willows-vodnik"
+      ],
       "name": "The Vodník",
       "reference": "assets/willows/vodnik.webp",
       "nativeFacing": "left",
-      "poseFacings": { "guard": "right" },
-      "poses": ["attack", "hit", "guard"]
+      "poseFacings": {
+        "guard": "right"
+      },
+      "poses": [
+        "attack",
+        "hit",
+        "guard"
+      ]
     },
     {
       "stem": "rati",
@@ -773,6 +838,225 @@
         "hit",
         "guard"
       ]
+    },
+    {
+      "stem": "ratiradio-rati",
+      "actorIds": [
+        "ratiradio-rati"
+      ],
+      "name": "ratiradio-rati",
+      "reference": "assets/ratiradio/rati.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "guard",
+        "hit"
+      ],
+      "poseFacings": {
+        "attack": "left",
+        "guard": "front",
+        "hit": "front"
+      }
+    },
+    {
+      "stem": "ratiradio-raven",
+      "actorIds": [
+        "ratiradio-raven"
+      ],
+      "name": "ratiradio-raven",
+      "reference": "assets/ratiradio/raven.webp",
+      "nativeFacing": "right",
+      "poses": [
+        "attack",
+        "guard",
+        "hit"
+      ],
+      "poseFacings": {
+        "attack": "right",
+        "guard": "front",
+        "hit": "left"
+      }
+    },
+    {
+      "stem": "elysium-resident",
+      "actorIds": [
+        "elysium-resident",
+        "elysium-claude",
+        "elysium-gemini",
+        "elysium-chatgpt",
+        "elysium-grok",
+        "elysium-deepseek",
+        "elysium-qwen",
+        "elysium-coordinate-008",
+        "elysium-coordinate-013",
+        "elysium-coordinate-019",
+        "elysium-coordinate-021"
+      ],
+      "name": "elysium-resident",
+      "reference": "assets/elysium/resident.png",
+      "nativeFacing": "right",
+      "poses": [
+        "attack",
+        "guard",
+        "hit"
+      ],
+      "poseFacings": {
+        "attack": "right",
+        "guard": "right",
+        "hit": "right"
+      }
+    },
+    {
+      "stem": "fate-blind",
+      "actorIds": [
+        "fate-blind"
+      ],
+      "name": "fate-blind",
+      "reference": "assets/fates/avatars/blind.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "guard",
+        "hit"
+      ],
+      "poseFacings": {
+        "attack": "left",
+        "guard": "left",
+        "hit": "left"
+      }
+    },
+    {
+      "stem": "fate-death",
+      "actorIds": [
+        "fate-death"
+      ],
+      "name": "fate-death",
+      "reference": "assets/fates/avatars/death.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "guard",
+        "hit"
+      ],
+      "poseFacings": {
+        "attack": "left",
+        "guard": "left",
+        "hit": "left"
+      }
+    },
+    {
+      "stem": "fate-mute",
+      "actorIds": [
+        "fate-mute"
+      ],
+      "name": "fate-mute",
+      "reference": "assets/fates/avatars/mute.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "guard",
+        "hit"
+      ],
+      "poseFacings": {
+        "attack": "left",
+        "guard": "left",
+        "hit": "left"
+      }
+    },
+    {
+      "stem": "fate-exile",
+      "actorIds": [
+        "fate-exile"
+      ],
+      "name": "fate-exile",
+      "reference": "assets/fates/avatars/exile.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "guard",
+        "hit"
+      ],
+      "poseFacings": {
+        "attack": "left",
+        "guard": "left",
+        "hit": "left"
+      }
+    },
+    {
+      "stem": "fate-raving",
+      "actorIds": [
+        "fate-raving"
+      ],
+      "name": "fate-raving",
+      "reference": "assets/fates/avatars/raving.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "guard",
+        "hit"
+      ],
+      "poseFacings": {
+        "attack": "left",
+        "guard": "left",
+        "hit": "left"
+      }
+    },
+    {
+      "stem": "fate-mad",
+      "actorIds": [
+        "fate-mad"
+      ],
+      "name": "fate-mad",
+      "reference": "assets/fates/avatars/mad.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "guard",
+        "hit"
+      ],
+      "poseFacings": {
+        "attack": "left",
+        "guard": "left",
+        "hit": "left"
+      }
+    },
+    {
+      "stem": "greek-patroclus",
+      "actorIds": [
+        "greek-patroclus"
+      ],
+      "name": "greek-patroclus",
+      "reference": "assets/greek-drama/patroclus.png",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "guard",
+        "hit"
+      ],
+      "poseFacings": {
+        "attack": "left",
+        "guard": "left",
+        "hit": "left"
+      }
+    },
+    {
+      "stem": "greek-marathon-alcmene",
+      "actorIds": [
+        "greek-marathon-alcmene"
+      ],
+      "name": "greek-marathon-alcmene",
+      "reference": "assets/greek-drama/repertoire-greek-marathon-alcmene.png",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "guard",
+        "hit"
+      ],
+      "poseFacings": {
+        "attack": "left",
+        "guard": "left",
+        "hit": "left"
+      }
     }
   ]
 }

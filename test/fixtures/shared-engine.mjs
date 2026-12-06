@@ -14,8 +14,8 @@ const read = (path) =>
 export function currentSharedEngine(transform = (source) => source) {
   return sharedEngine(newest(read("rules.json")), transform);
 }
-export const PACK_ITEM_FIELD_SINCE = { refuels: 251, combatProfile: 286, office: 310, returnsTo: 321, wielders: 338 };
-const HEIRLOOM_SINCE = { heirloom: 333, heirloomKin: 338 };
+export const PACK_ITEM_FIELD_SINCE = { refuels: 251, combatProfile: 286, office: 310, returnsTo: 321, scattersAboard: 333, wielders: 340 };
+const HEIRLOOM_SINCE = { heirloom: 333, heirloomKin: 340 };
 const GUARD_FIELDS_SINCE = 251;
 const HOLDER_ANYWHERE_SINCE = 257;
 const ANCHORED_SINCE = 263;
@@ -36,6 +36,8 @@ const BOX_OPENED_SINCE = 326;
 const PLACE_CRAFTING_SINCE = 326;
 const SOLAR_TEMPLE_SINCE = 324;
 const ITEM_MAKERS_SINCE = 329;
+export const FORM_CURSES_SINCE = 339;
+const HEIRLOOMS_SINCE = 333;
 const PRESS_MAKERS = {
   "greek-wine-press": "greek-story-aristophanes-acharnians-first",
   "greek-olive-press": "greek-story-aristophanes-acharnians-first",
@@ -166,6 +168,12 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
         a.prophesies = a.prophesies.map((p) => Math.min(5, Math.max(1, Math.round(p / 10))));
       if (version < PROPHECY_SINCE) delete a.prophesies;
       if (version < DOOM_CARD_SINCE) delete a.doomCard;
+      if (version < FORM_CURSES_SINCE)
+        for (const pose of a.poses || []) {
+          if (pose.curses?.includes("mad")) pose.mad = true;
+          delete pose.curses;
+        }
+      if (version < HEIRLOOMS_SINCE) for (const key of ["heirloom", "exile"]) delete a[key];
       for (const [field, since] of Object.entries(HEIRLOOM_SINCE)) if (version < since) delete a[field];
     }
     if (version < WAR_BOUGH_NAME_SINCE) unnameBoughs(pack);

@@ -17,7 +17,7 @@ export const spearGuards = [
   "oedipus",
 ].map((role) => ({
   actor: role === "royal" ? "greek-guard" : `greek-${role}-guard`,
-  stem: `greek-guard-${role}-spear`,
+  stem: `greek-guard-${role}-spear${role === "theban" ? "-v2" : ""}`,
   reference: `assets/greek-drama/guard-${role}-spear.webp`,
   nativeFacing: "left",
   poses: ["attack", "guard", "hit"],

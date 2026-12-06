@@ -51,7 +51,6 @@ export const aimMad = (s, id, a) => {
 
 export function turnForm(s, id, a, form) {
   if (form.exile && !form.lastWalk && !Object.hasOwn(a, "exile")) a.exile = exileHome(s, id);
-  if (form.mad) aimMad(s, id, a);
 }
 
 export const CURSES = ["blind", "death", "mute", "exile", "raving", "mad"];
@@ -62,7 +61,7 @@ export const CURSE_FORMS = {
   mute: { expression: "movement" },
   exile: { exile: true },
   raving: { expression: "emoji", unbelieved: true },
-  mad: { mad: true },
+  mad: {},
 };
 export const curseForm = (world, id) => {
   const curses = Object.keys(world?.actors?.[id]?.curses ?? {});

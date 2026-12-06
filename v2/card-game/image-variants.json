@@ -773,6 +773,195 @@
       "phone": "assets/optimized/phone/png/combat/effects/swipe-right.webp",
       "phoneHash": "ebc86315b378a7ae11c9e6a14e4c83c9c969c4a968adb839ae9bf4d60a693e87"
     },
+    "assets/combat/elysium-resident-attack.webp": {
+      "sourceHash": "c4a00adaba56b1288c6371228dc3e4494c1e742692625f9b88ff5a34197c8c2c",
+      "stage": "assets/combat/elysium-resident-attack.webp",
+      "stageHash": "c4a00adaba56b1288c6371228dc3e4494c1e742692625f9b88ff5a34197c8c2c",
+      "card": "assets/optimized/card/webp/combat/elysium-resident-attack.webp",
+      "cardHash": "cd0c6b330b70e2d8d9e5188ce05503e87ab69b2af34d59ffd3337b4a59d9feac",
+      "phone": "assets/optimized/phone/webp/combat/elysium-resident-attack.webp",
+      "phoneHash": "c818949a0d65621b9dbdfd99aa47e0098a7645845b6cc7d8f645eac86bbbeb05"
+    },
+    "assets/combat/elysium-resident-guard.webp": {
+      "sourceHash": "bf06a25683bf418a713a7d82fbdcd70d0725b1a278177037f0f011b4d4e7d09f",
+      "stage": "assets/combat/elysium-resident-guard.webp",
+      "stageHash": "bf06a25683bf418a713a7d82fbdcd70d0725b1a278177037f0f011b4d4e7d09f",
+      "card": "assets/optimized/card/webp/combat/elysium-resident-guard.webp",
+      "cardHash": "d35cae475a2f05e51c76c15a113d801f3702f9a599f7ae73a5316af33b52d724",
+      "phone": "assets/optimized/phone/webp/combat/elysium-resident-guard.webp",
+      "phoneHash": "b1ad482a069f05d99a4e061e94919bb011270921950aaae5a4c415676ed8afc4"
+    },
+    "assets/combat/elysium-resident-hit.webp": {
+      "sourceHash": "69ccff76c48f52d662e92926d121b8311b5204852b744f69a5bb2ac4cff1bf70",
+      "stage": "assets/combat/elysium-resident-hit.webp",
+      "stageHash": "69ccff76c48f52d662e92926d121b8311b5204852b744f69a5bb2ac4cff1bf70",
+      "card": "assets/optimized/card/webp/combat/elysium-resident-hit.webp",
+      "cardHash": "9d9377c1b7a77bf9a5fb1c0d68c79fb4ab419c1cc5a656fb0381eb62d47fda1a",
+      "phone": "assets/optimized/phone/webp/combat/elysium-resident-hit.webp",
+      "phoneHash": "9db88416c2a6ee2ebc0d6f5c75d17918fefa0bf2e9e2fffff6ce4ca96d0a7eda"
+    },
+    "assets/combat/fate-blind-attack.webp": {
+      "sourceHash": "29be2d0034f49228073301bca276c47258321ef02a34e8e3b0d5b2cf8e88583a",
+      "stage": "assets/combat/fate-blind-attack.webp",
+      "stageHash": "29be2d0034f49228073301bca276c47258321ef02a34e8e3b0d5b2cf8e88583a",
+      "card": "assets/optimized/card/webp/combat/fate-blind-attack.webp",
+      "cardHash": "9667747e560a35722a219623eef37332e3a60a4fb82acf0b09d498d8882331b8",
+      "phone": "assets/optimized/phone/webp/combat/fate-blind-attack.webp",
+      "phoneHash": "e65038bea463386493abd42bfb55f77ebc44a52988ec5092bdae8ab65db9ec6a"
+    },
+    "assets/combat/fate-blind-guard.webp": {
+      "sourceHash": "ba0af3529175d9419aa4d9ba2338730b008e8c457bdc71271e31e89d814cd184",
+      "stage": "assets/combat/fate-blind-guard.webp",
+      "stageHash": "ba0af3529175d9419aa4d9ba2338730b008e8c457bdc71271e31e89d814cd184",
+      "card": "assets/optimized/card/webp/combat/fate-blind-guard.webp",
+      "cardHash": "24f3b60fd1fe8d5233306725fa83b7b00af13ccdeaee53e5d66555bdd35d5583",
+      "phone": "assets/optimized/phone/webp/combat/fate-blind-guard.webp",
+      "phoneHash": "8bd42e76b3dc66e648974c18af66abc7944033a9918d5e0871172b4e0e12eea3"
+    },
+    "assets/combat/fate-blind-hit.webp": {
+      "sourceHash": "7835d42b4fd9d76eb4d5b3cf43af4390102fcd145115c01aaf3b9ff0867a445e",
+      "stage": "assets/combat/fate-blind-hit.webp",
+      "stageHash": "7835d42b4fd9d76eb4d5b3cf43af4390102fcd145115c01aaf3b9ff0867a445e",
+      "card": "assets/optimized/card/webp/combat/fate-blind-hit.webp",
+      "cardHash": "e8aba659abd1b718b3f8e873f1b5215a6e2a8125ee55d84cb48cb88379a93c5e",
+      "phone": "assets/optimized/phone/webp/combat/fate-blind-hit.webp",
+      "phoneHash": "1b138b45504a7e0ab9ca9b7129ca979999003e9aa7602e053b32c0e0e74d5e46"
+    },
+    "assets/combat/fate-death-attack.webp": {
+      "sourceHash": "e6982df7291ad0b16a079515204d72776ef8aac6cc0711761b990b3ba3f318ed",
+      "stage": "assets/combat/fate-death-attack.webp",
+      "stageHash": "e6982df7291ad0b16a079515204d72776ef8aac6cc0711761b990b3ba3f318ed",
+      "card": "assets/optimized/card/webp/combat/fate-death-attack.webp",
+      "cardHash": "6c494d68099ad46149fe64af4cbd858ff3c16ff601437e33380cff50bdf687c0",
+      "phone": "assets/optimized/phone/webp/combat/fate-death-attack.webp",
+      "phoneHash": "56b390b228dd7183e7af18176161570a34deb6da44967f774298296b658eea0c"
+    },
+    "assets/combat/fate-death-guard.webp": {
+      "sourceHash": "5c45f03bc9b53905271f2ce6d01f4905e5aaf60e880d07a849cbe280f91f4cf3",
+      "stage": "assets/combat/fate-death-guard.webp",
+      "stageHash": "5c45f03bc9b53905271f2ce6d01f4905e5aaf60e880d07a849cbe280f91f4cf3",
+      "card": "assets/optimized/card/webp/combat/fate-death-guard.webp",
+      "cardHash": "04057e8c57ce11c57befa8e705a1cec51c18a01e52cb014480ea58dea692aeda",
+      "phone": "assets/optimized/phone/webp/combat/fate-death-guard.webp",
+      "phoneHash": "05db0e0b89ed09717962e7728907a702b701f16218e37a07d84ec5f9f6b4a76f"
+    },
+    "assets/combat/fate-death-hit.webp": {
+      "sourceHash": "1be8d459826df39f328792542c177c9df0697cab1119385fc0e143cc9edc52e6",
+      "stage": "assets/combat/fate-death-hit.webp",
+      "stageHash": "1be8d459826df39f328792542c177c9df0697cab1119385fc0e143cc9edc52e6",
+      "card": "assets/optimized/card/webp/combat/fate-death-hit.webp",
+      "cardHash": "e2c85eff093c75ee42adcf65288b27d72dacccad86bb88730539fba6c2920992",
+      "phone": "assets/optimized/phone/webp/combat/fate-death-hit.webp",
+      "phoneHash": "c364e6214e5220eb41ff2206970dfe69084560823c38be14cd304b6ce4efef3b"
+    },
+    "assets/combat/fate-exile-attack.webp": {
+      "sourceHash": "da8f95823384c2dc55feb70960abfc2c145ecf617eb80a01b2d0a30fc7168003",
+      "stage": "assets/combat/fate-exile-attack.webp",
+      "stageHash": "da8f95823384c2dc55feb70960abfc2c145ecf617eb80a01b2d0a30fc7168003",
+      "card": "assets/optimized/card/webp/combat/fate-exile-attack.webp",
+      "cardHash": "d9401ab4f40bb687cebeb8843e0bee1a958cc43d51861b4f3682d9ff11b8b221",
+      "phone": "assets/optimized/phone/webp/combat/fate-exile-attack.webp",
+      "phoneHash": "6234e74a29f026a1d5068d29380b3aa20f72cc1a5ec6b3b7fb59453f646f415e"
+    },
+    "assets/combat/fate-exile-guard.webp": {
+      "sourceHash": "a54df40a0983dbdd31e53aa34a58ce7e539d7167f66768384007323c366aa60b",
+      "stage": "assets/combat/fate-exile-guard.webp",
+      "stageHash": "a54df40a0983dbdd31e53aa34a58ce7e539d7167f66768384007323c366aa60b",
+      "card": "assets/optimized/card/webp/combat/fate-exile-guard.webp",
+      "cardHash": "5c799ae6d5d1834a7f1e651832c13ffc82ddb00cb03b2a69816a41f3ed4a4cad",
+      "phone": "assets/optimized/phone/webp/combat/fate-exile-guard.webp",
+      "phoneHash": "85a8fee3e2fa6a232e211a65b1314e7c91365773d5122f6c1d68a2007d720710"
+    },
+    "assets/combat/fate-exile-hit.webp": {
+      "sourceHash": "aa711ca5d65d6b3ef3c724a83814b44ecdbea785e28fe6128b8e0ca455f2dfc4",
+      "stage": "assets/combat/fate-exile-hit.webp",
+      "stageHash": "aa711ca5d65d6b3ef3c724a83814b44ecdbea785e28fe6128b8e0ca455f2dfc4",
+      "card": "assets/optimized/card/webp/combat/fate-exile-hit.webp",
+      "cardHash": "f18f08c1be6fa0e36d2825fead83634f483ffaeee0f19c7d5b41e1b706320741",
+      "phone": "assets/optimized/phone/webp/combat/fate-exile-hit.webp",
+      "phoneHash": "bc0f7909873bc7d3331a41fb0448a5e32f65b1c123bd2f80b77b26b7cfda5928"
+    },
+    "assets/combat/fate-mad-attack.webp": {
+      "sourceHash": "5b1ac08f67cc554837678432bfed7ca767aaa7a39d9862fd5a06aa878e2a1646",
+      "stage": "assets/combat/fate-mad-attack.webp",
+      "stageHash": "5b1ac08f67cc554837678432bfed7ca767aaa7a39d9862fd5a06aa878e2a1646",
+      "card": "assets/optimized/card/webp/combat/fate-mad-attack.webp",
+      "cardHash": "f8eda2a7a56586397844d2589a83697729362b1a3522a1263565b270a6372cfe",
+      "phone": "assets/optimized/phone/webp/combat/fate-mad-attack.webp",
+      "phoneHash": "c17c110f5c2f2e181bf3417e93728b95c91380b5dbe027d887fd293010a32dd6"
+    },
+    "assets/combat/fate-mad-guard.webp": {
+      "sourceHash": "dc675423a4f396bc7166499af3dfe949a2db172a9d6606478039bdb969e894e3",
+      "stage": "assets/combat/fate-mad-guard.webp",
+      "stageHash": "dc675423a4f396bc7166499af3dfe949a2db172a9d6606478039bdb969e894e3",
+      "card": "assets/optimized/card/webp/combat/fate-mad-guard.webp",
+      "cardHash": "4e5aac1eccde2c3709b0e58c942b4d9c61dc52402d6874a37391f4419625eea9",
+      "phone": "assets/optimized/phone/webp/combat/fate-mad-guard.webp",
+      "phoneHash": "af5a53151deaa0e28e2eff5ef4294f3977ea154619d2fb0cab69786f3068d50e"
+    },
+    "assets/combat/fate-mad-hit.webp": {
+      "sourceHash": "bce82b1b1228cd018573c2ffd483472ee1ebb69efefe3376d2ef3acdc5d06b1e",
+      "stage": "assets/combat/fate-mad-hit.webp",
+      "stageHash": "bce82b1b1228cd018573c2ffd483472ee1ebb69efefe3376d2ef3acdc5d06b1e",
+      "card": "assets/optimized/card/webp/combat/fate-mad-hit.webp",
+      "cardHash": "360c5b5b09d489a02ca75c4659014f92f35a3df69a9858578d7c2a13012ea88a",
+      "phone": "assets/optimized/phone/webp/combat/fate-mad-hit.webp",
+      "phoneHash": "2819c40e1086fbb62dfc63c7392e6c8e95451dc90e5650f267acc0de6409c627"
+    },
+    "assets/combat/fate-mute-attack.webp": {
+      "sourceHash": "28bab7243eb49484c8fdae40621e08c9a8eb2d4fe3d01279037f82a3aba52190",
+      "stage": "assets/combat/fate-mute-attack.webp",
+      "stageHash": "28bab7243eb49484c8fdae40621e08c9a8eb2d4fe3d01279037f82a3aba52190",
+      "card": "assets/optimized/card/webp/combat/fate-mute-attack.webp",
+      "cardHash": "8682d41754f1725bc95f5d809ef5b312716707c4f73962055bbbbe95878d3236",
+      "phone": "assets/optimized/phone/webp/combat/fate-mute-attack.webp",
+      "phoneHash": "8307e9945db685dd98ad79fdaab5d7dab06e886d0350121f03f43099f704634b"
+    },
+    "assets/combat/fate-mute-guard.webp": {
+      "sourceHash": "26cfd002e201586c48292b38377aac15f74ab6b56544ac869b670ad00c23222e",
+      "stage": "assets/combat/fate-mute-guard.webp",
+      "stageHash": "26cfd002e201586c48292b38377aac15f74ab6b56544ac869b670ad00c23222e",
+      "card": "assets/optimized/card/webp/combat/fate-mute-guard.webp",
+      "cardHash": "6c2921578f3955f4a82802f719584d2d8c71d9a7e5717a0c1b32574b4a69bd13",
+      "phone": "assets/optimized/phone/webp/combat/fate-mute-guard.webp",
+      "phoneHash": "7c3bf98970f25410f59fe0ac0baedf7b7b017f46d653482757c9aa83357991e4"
+    },
+    "assets/combat/fate-mute-hit.webp": {
+      "sourceHash": "bb9e8bbfd4769afd96ee4217673ece60eadd8126a91bb18ee0abeb5eae9597ea",
+      "stage": "assets/combat/fate-mute-hit.webp",
+      "stageHash": "bb9e8bbfd4769afd96ee4217673ece60eadd8126a91bb18ee0abeb5eae9597ea",
+      "card": "assets/optimized/card/webp/combat/fate-mute-hit.webp",
+      "cardHash": "f03f71192db028d1781528c80e25005a96fc78bbf0acdb8d80a4bf58e63c98cb",
+      "phone": "assets/optimized/phone/webp/combat/fate-mute-hit.webp",
+      "phoneHash": "405745d2eb2e58f5f5911ca85fbc1703c29ba29017824aad5a4a0f08a3a10953"
+    },
+    "assets/combat/fate-raving-attack.webp": {
+      "sourceHash": "e5e9078a76354895f8f93d9e1c9d161ba88fa76d3c0d724f705fbb19a10b8687",
+      "stage": "assets/combat/fate-raving-attack.webp",
+      "stageHash": "e5e9078a76354895f8f93d9e1c9d161ba88fa76d3c0d724f705fbb19a10b8687",
+      "card": "assets/optimized/card/webp/combat/fate-raving-attack.webp",
+      "cardHash": "1f2f7ec65275ee30690c2d4a1509607b534935734acb707b3435dd9192fb71a4",
+      "phone": "assets/optimized/phone/webp/combat/fate-raving-attack.webp",
+      "phoneHash": "96fcd8dabb9e96d93b9862e8886fc9e038b717da5a6a8417b86124de2099b4c0"
+    },
+    "assets/combat/fate-raving-guard.webp": {
+      "sourceHash": "08d7269cf9331f21543bcb0cd1edb5650d71b9cc0bb317292d4e354d9d8a638a",
+      "stage": "assets/combat/fate-raving-guard.webp",
+      "stageHash": "08d7269cf9331f21543bcb0cd1edb5650d71b9cc0bb317292d4e354d9d8a638a",
+      "card": "assets/optimized/card/webp/combat/fate-raving-guard.webp",
+      "cardHash": "dbcb27f34df9e0be360dbc069118655d6889d1466d5c35bdeec5a7ca6f003c44",
+      "phone": "assets/optimized/phone/webp/combat/fate-raving-guard.webp",
+      "phoneHash": "f7a078096c96a87b6644dbf8f9bcabef1a69d1274999ae0abaa9c2112265a60d"
+    },
+    "assets/combat/fate-raving-hit.webp": {
+      "sourceHash": "e28578c187170ade79ac5fe384120c7c94239f7243bca9dd9ede14da7c073f28",
+      "stage": "assets/combat/fate-raving-hit.webp",
+      "stageHash": "e28578c187170ade79ac5fe384120c7c94239f7243bca9dd9ede14da7c073f28",
+      "card": "assets/optimized/card/webp/combat/fate-raving-hit.webp",
+      "cardHash": "483cc1869223da751560bc38d66653daa7cb86bc38793a39d0f674fced9fc915",
+      "phone": "assets/optimized/phone/webp/combat/fate-raving-hit.webp",
+      "phoneHash": "815a6aed236213053dfb4763209065355163ef26cefd57e5aab808f8875dc97f"
+    },
     "assets/combat/greek-adrastus-attack.webp": {
       "sourceHash": "818debe2ad2fc6b22b1adf9895bf48f2acf66a82721bce09bf411a5a85c0c9c7",
       "stage": "assets/combat/greek-adrastus-attack.webp",
@@ -917,6 +1106,33 @@
       "phone": "assets/optimized/phone/webp/combat/greek-antigone-attack.webp",
       "phoneHash": "82f02256d9fc27b22625ec9bc84ae0883b2a4d90d2d510fb1e80529b08bac1f4"
     },
+    "assets/combat/greek-antigone-epic-attack.webp": {
+      "sourceHash": "c3929fea66972beabec9fc83f0c2d5367c23f65661eabbb43ffdd72d5ecc709a",
+      "stage": "assets/combat/greek-antigone-epic-attack.webp",
+      "stageHash": "c3929fea66972beabec9fc83f0c2d5367c23f65661eabbb43ffdd72d5ecc709a",
+      "card": "assets/optimized/card/webp/combat/greek-antigone-epic-attack.webp",
+      "cardHash": "8ca9e9dd753dc7b09fa614a699245f4ccd10be49a97052ad71736e1788114213",
+      "phone": "assets/optimized/phone/webp/combat/greek-antigone-epic-attack.webp",
+      "phoneHash": "140668ef9fcec6e7b7caa516fcdb46e9b1577bcb8f5d96e6b5443a005ba96765"
+    },
+    "assets/combat/greek-antigone-epic-guard.webp": {
+      "sourceHash": "6eafc43b45b64b1ced5b0c1fd60174d6e60a61a52a44f018b4a64a9fb82667b5",
+      "stage": "assets/combat/greek-antigone-epic-guard.webp",
+      "stageHash": "6eafc43b45b64b1ced5b0c1fd60174d6e60a61a52a44f018b4a64a9fb82667b5",
+      "card": "assets/optimized/card/webp/combat/greek-antigone-epic-guard.webp",
+      "cardHash": "7487b2d0b0b6fdc6d6ac9a1cc1512dc6493cdb199446973a909874e81639bad7",
+      "phone": "assets/optimized/phone/webp/combat/greek-antigone-epic-guard.webp",
+      "phoneHash": "46ee9d2f75bc872c603a7ddb4aee0297c8dc0033ce0c3aeb954f03a5a1a58e8f"
+    },
+    "assets/combat/greek-antigone-epic-hit.webp": {
+      "sourceHash": "0ef32f5248f4e75f800bed77d56fe6416e35689533cd9c1376e730414d8a8876",
+      "stage": "assets/combat/greek-antigone-epic-hit.webp",
+      "stageHash": "0ef32f5248f4e75f800bed77d56fe6416e35689533cd9c1376e730414d8a8876",
+      "card": "assets/optimized/card/webp/combat/greek-antigone-epic-hit.webp",
+      "cardHash": "4b1dd9cbc259c7fca084e20d610bacc12d2883ddd768d9e3ae9c52d73427fbd0",
+      "phone": "assets/optimized/phone/webp/combat/greek-antigone-epic-hit.webp",
+      "phoneHash": "8c3685c76fadab9e296f58117a1cbb4ddde7b91e38f6def5f86ef48a355daa78"
+    },
     "assets/combat/greek-antigone-guard.webp": {
       "sourceHash": "4fa79497ec5ebb6aac6ea5259cba66549866479cee0bcefb437d59ea5a02da72",
       "stage": "assets/combat/greek-antigone-guard.webp",
@@ -934,6 +1150,33 @@
       "cardHash": "0207e5848a398f84f64597f06a070c842018b82f2e0ed5c19de84074846695e4",
       "phone": "assets/optimized/phone/webp/combat/greek-antigone-hit.webp",
       "phoneHash": "4f6ac7e1f6ce3e2270488ee12b691e2d987ae6dc095a1442899f60773d686854"
+    },
+    "assets/combat/greek-argive-guard-attack.webp": {
+      "sourceHash": "7475c688a5b5d3f31b5ecbcde62c8e685dc9241fc9d59bbdf48442032a18e67e",
+      "stage": "assets/combat/greek-argive-guard-attack.webp",
+      "stageHash": "7475c688a5b5d3f31b5ecbcde62c8e685dc9241fc9d59bbdf48442032a18e67e",
+      "card": "assets/optimized/card/webp/combat/greek-argive-guard-attack.webp",
+      "cardHash": "fbad2f037dfbb2c14cd224698fbf09d7b2a4a605619c2d77a05393a8f2253181",
+      "phone": "assets/optimized/phone/webp/combat/greek-argive-guard-attack.webp",
+      "phoneHash": "824c98fe9455273f2026238dd49899e22154706c64e25e2152f196dbd71119ee"
+    },
+    "assets/combat/greek-argive-guard-guard.webp": {
+      "sourceHash": "204084218bf1ba4d9e594dfd4fe6bdfcde629ef7bfe4d4f2d972584d520a81cb",
+      "stage": "assets/combat/greek-argive-guard-guard.webp",
+      "stageHash": "204084218bf1ba4d9e594dfd4fe6bdfcde629ef7bfe4d4f2d972584d520a81cb",
+      "card": "assets/optimized/card/webp/combat/greek-argive-guard-guard.webp",
+      "cardHash": "941f8ab54dc6c7f78e0998f96651de4698043a6d47285ed32a3ffd209de85b1f",
+      "phone": "assets/optimized/phone/webp/combat/greek-argive-guard-guard.webp",
+      "phoneHash": "cc6991e6d3ee1260c9d15eec1f86275d943c935cb54e430bfc49455b83f3b645"
+    },
+    "assets/combat/greek-argive-guard-hit.webp": {
+      "sourceHash": "cfd6f4292a56608b7e99ae36e8c430829bb3a7f0ba0f9428b84701d49cc66257",
+      "stage": "assets/combat/greek-argive-guard-hit.webp",
+      "stageHash": "cfd6f4292a56608b7e99ae36e8c430829bb3a7f0ba0f9428b84701d49cc66257",
+      "card": "assets/optimized/card/webp/combat/greek-argive-guard-hit.webp",
+      "cardHash": "6521eeb9e550ce8f23a7971fed2456d531cddc80436d3a643b9ea319ed85d032",
+      "phone": "assets/optimized/phone/webp/combat/greek-argive-guard-hit.webp",
+      "phoneHash": "31c11c2e8d77278391eca5cac31d63ff6da94ad7a5fcc9040e29299307b18e27"
     },
     "assets/combat/greek-argive-mother-attack.webp": {
       "sourceHash": "7c03bcde67838c7e8d1587e7f0ca7aebca9a44f2298fc7a81be137c6265493fe",
@@ -961,6 +1204,33 @@
       "cardHash": "91934cbd08f138fb89635535cf4f9c544dd5d0a61a69ed8e554353d886df1b1e",
       "phone": "assets/optimized/phone/webp/combat/greek-argive-mother-hit.webp",
       "phoneHash": "56b6cddd19ba5277bc47bd7809096937c84fa4de6128f09b0986ff3addc33fc2"
+    },
+    "assets/combat/greek-attic-guard-attack.webp": {
+      "sourceHash": "b195ceaa7a9f05a134ac2d5f22532969e857d8ce1d6fc568b65b3ef44d181ae1",
+      "stage": "assets/combat/greek-attic-guard-attack.webp",
+      "stageHash": "b195ceaa7a9f05a134ac2d5f22532969e857d8ce1d6fc568b65b3ef44d181ae1",
+      "card": "assets/optimized/card/webp/combat/greek-attic-guard-attack.webp",
+      "cardHash": "72a98a816c6e3b90c8a0f73d1409f703819b0c5e00bc56b5d8147cf9bd63a4ec",
+      "phone": "assets/optimized/phone/webp/combat/greek-attic-guard-attack.webp",
+      "phoneHash": "a86089981db120b1c1db7b5b569009acecfc85be727405f50a7bcbc031566377"
+    },
+    "assets/combat/greek-attic-guard-guard.webp": {
+      "sourceHash": "3279d8e9f0d9e4b8c9493806ae93962227f218148a940a5962eb72f811321eda",
+      "stage": "assets/combat/greek-attic-guard-guard.webp",
+      "stageHash": "3279d8e9f0d9e4b8c9493806ae93962227f218148a940a5962eb72f811321eda",
+      "card": "assets/optimized/card/webp/combat/greek-attic-guard-guard.webp",
+      "cardHash": "319dcd3f927e5991c29cd91086a721b75986a38a4700ef50a948f8bb54191eaf",
+      "phone": "assets/optimized/phone/webp/combat/greek-attic-guard-guard.webp",
+      "phoneHash": "b1468072541dc918fc219ef070c1e17177a0c5c97a612b8dfa95186da3b52f49"
+    },
+    "assets/combat/greek-attic-guard-hit.webp": {
+      "sourceHash": "2f2e2bef5534260eb4eda2f2f535490cc1ce9c5edd3f1d01705a1428b1bf1057",
+      "stage": "assets/combat/greek-attic-guard-hit.webp",
+      "stageHash": "2f2e2bef5534260eb4eda2f2f535490cc1ce9c5edd3f1d01705a1428b1bf1057",
+      "card": "assets/optimized/card/webp/combat/greek-attic-guard-hit.webp",
+      "cardHash": "a6e0d39d7147afb5fd2abc2b4af18a319c653a5eda6d62e423cd9f8ed8a2aaf0",
+      "phone": "assets/optimized/phone/webp/combat/greek-attic-guard-hit.webp",
+      "phoneHash": "5a7419171af92dd27a8ee99c6d63f511af055818b6592b1cd9b446a1d28b80e9"
     },
     "assets/combat/greek-baker-attack.webp": {
       "sourceHash": "3cf8ef26f15c008958fd79e8ca99ea9368e99e28eef9d58fbc4728421bd41ecb",
@@ -1313,6 +1583,33 @@
       "phone": "assets/combat/greek-guard-theban-spear-hit.webp",
       "phoneHash": "82f6dc79ef37d9a69963cad1d1229cd0eac4ade1e3d81edade9818f4439fc5f8"
     },
+    "assets/combat/greek-guard-theban-spear-v2-attack.webp": {
+      "sourceHash": "ba8b3650a42bd6c640066ebcd9d79d044ebcf394278257bf9c8637d55e800b12",
+      "stage": "assets/combat/greek-guard-theban-spear-v2-attack.webp",
+      "stageHash": "ba8b3650a42bd6c640066ebcd9d79d044ebcf394278257bf9c8637d55e800b12",
+      "card": "assets/optimized/card/webp/combat/greek-guard-theban-spear-v2-attack.webp",
+      "cardHash": "446d6e0d602cffb4158c8be52e3dde00865ec4dd7651101d3bb4086f0e37b7bf",
+      "phone": "assets/combat/greek-guard-theban-spear-v2-attack.webp",
+      "phoneHash": "ba8b3650a42bd6c640066ebcd9d79d044ebcf394278257bf9c8637d55e800b12"
+    },
+    "assets/combat/greek-guard-theban-spear-v2-guard.webp": {
+      "sourceHash": "53b0f8351784cc5ad4d0ea6d9459f11bd97c2b9d5d40e96b1ecd637fb2a0bb87",
+      "stage": "assets/combat/greek-guard-theban-spear-v2-guard.webp",
+      "stageHash": "53b0f8351784cc5ad4d0ea6d9459f11bd97c2b9d5d40e96b1ecd637fb2a0bb87",
+      "card": "assets/optimized/card/webp/combat/greek-guard-theban-spear-v2-guard.webp",
+      "cardHash": "65dbd41a9300b29aae9276a8daffaf49ec5345d38658ae7ef38ad9fcdefa0629",
+      "phone": "assets/optimized/phone/webp/combat/greek-guard-theban-spear-v2-guard.webp",
+      "phoneHash": "259708b568620bd1ec7f9f7d62ec522d81c7f5b621e3b63cfb49ee3febc45207"
+    },
+    "assets/combat/greek-guard-theban-spear-v2-hit.webp": {
+      "sourceHash": "82f6dc79ef37d9a69963cad1d1229cd0eac4ade1e3d81edade9818f4439fc5f8",
+      "stage": "assets/combat/greek-guard-theban-spear-v2-hit.webp",
+      "stageHash": "82f6dc79ef37d9a69963cad1d1229cd0eac4ade1e3d81edade9818f4439fc5f8",
+      "card": "assets/optimized/card/webp/combat/greek-guard-theban-spear-v2-hit.webp",
+      "cardHash": "554bdedf8ccfa9ca2e16ee1718e462ddfe9cd23a42703b3fbd9c490254dd9742",
+      "phone": "assets/combat/greek-guard-theban-spear-v2-hit.webp",
+      "phoneHash": "82f6dc79ef37d9a69963cad1d1229cd0eac4ade1e3d81edade9818f4439fc5f8"
+    },
     "assets/combat/greek-helen-egypt-attack.webp": {
       "sourceHash": "4c53bd21557d13664c2bbfaade3e4ce908ad8e67c5a10ab67d4fb914d95e54d5",
       "stage": "assets/combat/greek-helen-egypt-attack.webp",
@@ -1421,6 +1718,33 @@
       "phone": "assets/optimized/phone/webp/combat/greek-ismene-hit.webp",
       "phoneHash": "bdc73e508df2ce5b021c62dda3fb8c6a1618467afccf9cb0d989744413810712"
     },
+    "assets/combat/greek-marathon-alcmene-attack.webp": {
+      "sourceHash": "446b3dd717781409ac4fd0131d1bd9d245bdafeb3011e68fe3f6746d2d9f3f43",
+      "stage": "assets/combat/greek-marathon-alcmene-attack.webp",
+      "stageHash": "446b3dd717781409ac4fd0131d1bd9d245bdafeb3011e68fe3f6746d2d9f3f43",
+      "card": "assets/optimized/card/webp/combat/greek-marathon-alcmene-attack.webp",
+      "cardHash": "1ecbb808db4a0faaa90a0ce03d35e944ae08a4313d027f0a09c63bdbeafd006e",
+      "phone": "assets/optimized/phone/webp/combat/greek-marathon-alcmene-attack.webp",
+      "phoneHash": "befa342119766eea5838ae4f3b6d28b88ae2486fe79556813240d281e236a2b9"
+    },
+    "assets/combat/greek-marathon-alcmene-guard.webp": {
+      "sourceHash": "7c5f4d5ca4da85e01b551d9753594a2ca8f9b6b808660a757c3768639e483d51",
+      "stage": "assets/combat/greek-marathon-alcmene-guard.webp",
+      "stageHash": "7c5f4d5ca4da85e01b551d9753594a2ca8f9b6b808660a757c3768639e483d51",
+      "card": "assets/optimized/card/webp/combat/greek-marathon-alcmene-guard.webp",
+      "cardHash": "f8f7ac82dd5b2c49963e048a20add4d2156d6bafa38c1b2b51987f4b068c1091",
+      "phone": "assets/optimized/phone/webp/combat/greek-marathon-alcmene-guard.webp",
+      "phoneHash": "47137cb2382ea70a2d1e1fa51f685c88982279b1ddf786552781410b32dcb2b9"
+    },
+    "assets/combat/greek-marathon-alcmene-hit.webp": {
+      "sourceHash": "471548b375d69a960ce586873204591bbe2eb0fe332f9e9380aec5cfc8e392f0",
+      "stage": "assets/combat/greek-marathon-alcmene-hit.webp",
+      "stageHash": "471548b375d69a960ce586873204591bbe2eb0fe332f9e9380aec5cfc8e392f0",
+      "card": "assets/optimized/card/webp/combat/greek-marathon-alcmene-hit.webp",
+      "cardHash": "48126eb4b88edccfb33688aeaf33504d455a3263c1d5579b5289ce38693652d5",
+      "phone": "assets/optimized/phone/webp/combat/greek-marathon-alcmene-hit.webp",
+      "phoneHash": "1ea82bed1daf4438f55010320b746b4c557a70741e864e12f2243656c577ad9c"
+    },
     "assets/combat/greek-marathon-keeper-attack.webp": {
       "sourceHash": "6077bff0a4257b66d95c1a1049d1bbcb09fbbc8fb7db9667febe81fc8d01a32e",
       "stage": "assets/combat/greek-marathon-keeper-attack.webp",
@@ -1502,6 +1826,33 @@
       "phone": "assets/optimized/phone/webp/combat/greek-menelaus-egypt-hit.webp",
       "phoneHash": "ffc4a133219736c8b5a69029c3f621b198d26e48a9dab7729297288ab2e649f9"
     },
+    "assets/combat/greek-oedipus-guard-attack.webp": {
+      "sourceHash": "3152da0fe30d5ba377afc80a1fa55b10278ab8422998b1ee99eb321dd1248c6a",
+      "stage": "assets/combat/greek-oedipus-guard-attack.webp",
+      "stageHash": "3152da0fe30d5ba377afc80a1fa55b10278ab8422998b1ee99eb321dd1248c6a",
+      "card": "assets/optimized/card/webp/combat/greek-oedipus-guard-attack.webp",
+      "cardHash": "9ae3f67462bd36bb73c63bc1c14569ec9a6666a1e0023c91ea5e313a4f4f92bb",
+      "phone": "assets/optimized/phone/webp/combat/greek-oedipus-guard-attack.webp",
+      "phoneHash": "e796bbbb395737e82da84a6415d56ea8cb0355881149be6ec63e3971e1e33622"
+    },
+    "assets/combat/greek-oedipus-guard-guard.webp": {
+      "sourceHash": "915efe1d4ef3b6a32588eacf18699b813aed405985eb0d94641bbc0de2e71f8b",
+      "stage": "assets/combat/greek-oedipus-guard-guard.webp",
+      "stageHash": "915efe1d4ef3b6a32588eacf18699b813aed405985eb0d94641bbc0de2e71f8b",
+      "card": "assets/optimized/card/webp/combat/greek-oedipus-guard-guard.webp",
+      "cardHash": "d52e1e43a5307c94df817ccec4495c3c22a33243cac82f8833797512a1c98b42",
+      "phone": "assets/optimized/phone/webp/combat/greek-oedipus-guard-guard.webp",
+      "phoneHash": "1da72669abc2104e8bf9c47c88aa8677394ab6290beab846001b602424125d0c"
+    },
+    "assets/combat/greek-oedipus-guard-hit.webp": {
+      "sourceHash": "0ebbaff4f4fc8b5aa9fb1f6e95fa76e69bdc6e2b9243ebb49b90380ba6f582d0",
+      "stage": "assets/combat/greek-oedipus-guard-hit.webp",
+      "stageHash": "0ebbaff4f4fc8b5aa9fb1f6e95fa76e69bdc6e2b9243ebb49b90380ba6f582d0",
+      "card": "assets/optimized/card/webp/combat/greek-oedipus-guard-hit.webp",
+      "cardHash": "6c80f3570e440f7576028c45f19b716b80c23ac671cd1ce61172e05a632823a0",
+      "phone": "assets/optimized/phone/webp/combat/greek-oedipus-guard-hit.webp",
+      "phoneHash": "e03d59e94ceec3acbd775f00fc17573b1214c5f4f883e7c1a3fa624108e40de1"
+    },
     "assets/combat/greek-orestes-aeschylus-attack.webp": {
       "sourceHash": "67fae691176a2c2ee924b8c2750c5bf3e7eb2db189d7c3949090d48861a25197",
       "stage": "assets/combat/greek-orestes-aeschylus-attack.webp",
@@ -1528,6 +1879,33 @@
       "cardHash": "9c2247a5439264cc2947f18ca766a216be1e85fb602201c189c918c383b3a568",
       "phone": "assets/optimized/phone/webp/combat/greek-orestes-aeschylus-hit.webp",
       "phoneHash": "9dcb6d653700b45d55fce12ed870ede916685b7c8f1594211b7e84ec70cc5c65"
+    },
+    "assets/combat/greek-patroclus-attack.webp": {
+      "sourceHash": "abfbacf55dc7a0acb049cc9950caad5d348e9679733e8522a493c8fc2bc2bdce",
+      "stage": "assets/combat/greek-patroclus-attack.webp",
+      "stageHash": "abfbacf55dc7a0acb049cc9950caad5d348e9679733e8522a493c8fc2bc2bdce",
+      "card": "assets/optimized/card/webp/combat/greek-patroclus-attack.webp",
+      "cardHash": "44e2e2718e81410809a0dfe88fa1c09009dd1fcb31d372122329bbda33609149",
+      "phone": "assets/optimized/phone/webp/combat/greek-patroclus-attack.webp",
+      "phoneHash": "5b2bc73e4b8ef28526acc96268c52627c2482fbb4b676b469d8924382ad672d7"
+    },
+    "assets/combat/greek-patroclus-guard.webp": {
+      "sourceHash": "059bd059928dacfabeb7accffd2f67762d8ae5fef3858da1e785010d1f6a50f9",
+      "stage": "assets/combat/greek-patroclus-guard.webp",
+      "stageHash": "059bd059928dacfabeb7accffd2f67762d8ae5fef3858da1e785010d1f6a50f9",
+      "card": "assets/optimized/card/webp/combat/greek-patroclus-guard.webp",
+      "cardHash": "60c89c8c972ce3a520bff4ecdc274c263d8b2b8f4a8edb0a41cb724f0b44e133",
+      "phone": "assets/optimized/phone/webp/combat/greek-patroclus-guard.webp",
+      "phoneHash": "3d1da6f593eccfe0b090bb742911c8b032c342f62f9043d77aba330568303ed7"
+    },
+    "assets/combat/greek-patroclus-hit.webp": {
+      "sourceHash": "c0e5584a4deb947d2b53ae7e1a98da9661af55d4116c103dc1b7e69de21624df",
+      "stage": "assets/combat/greek-patroclus-hit.webp",
+      "stageHash": "c0e5584a4deb947d2b53ae7e1a98da9661af55d4116c103dc1b7e69de21624df",
+      "card": "assets/optimized/card/webp/combat/greek-patroclus-hit.webp",
+      "cardHash": "819b6c02bed10ae02eae9ca28f614ecde22f8e30d4504bd852e4460748861b30",
+      "phone": "assets/optimized/phone/webp/combat/greek-patroclus-hit.webp",
+      "phoneHash": "38febfc1eb763f8dd89e0bf8919de5955c74b84e78bb4b4db9e9631afd277fde"
     },
     "assets/combat/greek-quay-host-attack.webp": {
       "sourceHash": "3adca5afec6d85c30692ec6f8fba4ff1c35b6f62d34bf52a106c97d4b92e44ea",
@@ -1637,6 +2015,33 @@
       "phone": "assets/optimized/phone/webp/combat/greek-shipmaster-hit.webp",
       "phoneHash": "fad8b7bfc3f6e69569b1fe5f5e483ad9e38c3ec5faefc9a1dd9f1a8927ca0e78"
     },
+    "assets/combat/greek-spartan-guard-attack.webp": {
+      "sourceHash": "061c6d30dc1249e0aa01edd07562c333a9c09bb0ad170fa94b29aff3e3b6618b",
+      "stage": "assets/combat/greek-spartan-guard-attack.webp",
+      "stageHash": "061c6d30dc1249e0aa01edd07562c333a9c09bb0ad170fa94b29aff3e3b6618b",
+      "card": "assets/optimized/card/webp/combat/greek-spartan-guard-attack.webp",
+      "cardHash": "0454a92b7cdd8af0f20c3c16cc9fbc5438aa505f0a3b7006c62735b97e63ac50",
+      "phone": "assets/optimized/phone/webp/combat/greek-spartan-guard-attack.webp",
+      "phoneHash": "71913d0c1c52e47b7d4a6c4e2407b7090b026b0d9a2990b21e8fa48bdbfd57ea"
+    },
+    "assets/combat/greek-spartan-guard-guard.webp": {
+      "sourceHash": "5f9c5aac99d54da19c38030f5053f0893355fe100d3850a52553f17b7b299225",
+      "stage": "assets/combat/greek-spartan-guard-guard.webp",
+      "stageHash": "5f9c5aac99d54da19c38030f5053f0893355fe100d3850a52553f17b7b299225",
+      "card": "assets/optimized/card/webp/combat/greek-spartan-guard-guard.webp",
+      "cardHash": "20eaa30b9b358af0af7f95f7067c03799fbb3d1383cbb71df41105924411fec0",
+      "phone": "assets/optimized/phone/webp/combat/greek-spartan-guard-guard.webp",
+      "phoneHash": "c7ad34fb146b43e17642f0d3e49be5f622877a1b794f83aa77dbbef7622d5d4d"
+    },
+    "assets/combat/greek-spartan-guard-hit.webp": {
+      "sourceHash": "e8fc99692386684a6540e0621aa8ee9db548026d801a9bc05186a949cf2c3f8a",
+      "stage": "assets/combat/greek-spartan-guard-hit.webp",
+      "stageHash": "e8fc99692386684a6540e0621aa8ee9db548026d801a9bc05186a949cf2c3f8a",
+      "card": "assets/optimized/card/webp/combat/greek-spartan-guard-hit.webp",
+      "cardHash": "4ff7d6a8f239195d53804a220ee1976953f694ae853adbca478f3056fe1a80c2",
+      "phone": "assets/optimized/phone/webp/combat/greek-spartan-guard-hit.webp",
+      "phoneHash": "be8341c28ac9d3ee5f68e67f13ab9ddb574b2d6858677a98a9a0d37606d9cdff"
+    },
     "assets/combat/greek-temple-attendant-attack.webp": {
       "sourceHash": "bb1d94f29379943892c06ad3a5cb4f471bb1488cde4c2eaa5921dfdc6dcd98f8",
       "stage": "assets/combat/greek-temple-attendant-attack.webp",
@@ -1663,6 +2068,33 @@
       "cardHash": "8c1f9e719d0e4688a503caaf11f00b5b70813778d6ed0b70e6281466227f59d9",
       "phone": "assets/optimized/phone/webp/combat/greek-temple-attendant-hit.webp",
       "phoneHash": "817fd8b18b3c66443963074ed4b1deb64a56e5acdf4ddd369e35fc5cd02454e7"
+    },
+    "assets/combat/greek-theban-guard-attack.webp": {
+      "sourceHash": "bfdb34a34ab86a6103c345ff379967278ba18cfe6848555c4b9ee9733e92afb1",
+      "stage": "assets/combat/greek-theban-guard-attack.webp",
+      "stageHash": "bfdb34a34ab86a6103c345ff379967278ba18cfe6848555c4b9ee9733e92afb1",
+      "card": "assets/optimized/card/webp/combat/greek-theban-guard-attack.webp",
+      "cardHash": "555224fde795327815d6da3236acc4bdf800af2dee583ce4124e69d6804d254f",
+      "phone": "assets/optimized/phone/webp/combat/greek-theban-guard-attack.webp",
+      "phoneHash": "81472f98a8e9c11543c35795fc7fc85f1d8ed9cd500b2240ba0e3bece609c699"
+    },
+    "assets/combat/greek-theban-guard-guard.webp": {
+      "sourceHash": "d42332655655032c19d97198aecbe4931afe902d33a00a6dcbdacee7513e64cd",
+      "stage": "assets/combat/greek-theban-guard-guard.webp",
+      "stageHash": "d42332655655032c19d97198aecbe4931afe902d33a00a6dcbdacee7513e64cd",
+      "card": "assets/optimized/card/webp/combat/greek-theban-guard-guard.webp",
+      "cardHash": "86e3d025dffa6f0a139285ed14342d9d209bf510b03713460f33617f0e1f7357",
+      "phone": "assets/optimized/phone/webp/combat/greek-theban-guard-guard.webp",
+      "phoneHash": "f6006f8ddedfe830c0e9f76e39af3d8f9eeed9c1bf7a6b63d6405a9141bebc36"
+    },
+    "assets/combat/greek-theban-guard-hit.webp": {
+      "sourceHash": "848092b29f97332ab1191fecb4c35ef1371a46b9236c4e00b35612653d686b41",
+      "stage": "assets/combat/greek-theban-guard-hit.webp",
+      "stageHash": "848092b29f97332ab1191fecb4c35ef1371a46b9236c4e00b35612653d686b41",
+      "card": "assets/optimized/card/webp/combat/greek-theban-guard-hit.webp",
+      "cardHash": "7610d4a7a31702138883ba1d6c9b8d8f6e07c974658b84dc703aff259be22b24",
+      "phone": "assets/optimized/phone/webp/combat/greek-theban-guard-hit.webp",
+      "phoneHash": "d135bd0877fd000adebe971db0d1fd524192b4127a01885f8ffbab2c2a77eacc"
     },
     "assets/combat/greek-theseus-attack.webp": {
       "sourceHash": "431695fe2e79c034bb7308d376855ee9012d4ef8ebc30f8c2ce7dfea0c7e277e",
@@ -2447,6 +2879,60 @@
       "phone": "assets/optimized/phone/webp/combat/rati-hit.webp",
       "phoneHash": "197f6568c4462d21c2c2871756a939dba7e9e073c538e4e59fc4979a254dd5eb"
     },
+    "assets/combat/ratiradio-rati-attack.webp": {
+      "sourceHash": "b4ed24ff54bd497ba2febb4938562791b45e71986cab6565450d2c43b561adb5",
+      "stage": "assets/combat/ratiradio-rati-attack.webp",
+      "stageHash": "b4ed24ff54bd497ba2febb4938562791b45e71986cab6565450d2c43b561adb5",
+      "card": "assets/optimized/card/webp/combat/ratiradio-rati-attack.webp",
+      "cardHash": "284156e775cece630fc348ef4473030c33edd41f33f36433cbcb37c4f4187c1c",
+      "phone": "assets/optimized/phone/webp/combat/ratiradio-rati-attack.webp",
+      "phoneHash": "337f4003d2dd0223f080e4d3f56d37bb722ce4d0cce10cc83498f1eec2155ef6"
+    },
+    "assets/combat/ratiradio-rati-guard.webp": {
+      "sourceHash": "76374f48311f9256cef0189ad86a7a69a82a261dc75735af3b6a140a3c8433f9",
+      "stage": "assets/combat/ratiradio-rati-guard.webp",
+      "stageHash": "76374f48311f9256cef0189ad86a7a69a82a261dc75735af3b6a140a3c8433f9",
+      "card": "assets/optimized/card/webp/combat/ratiradio-rati-guard.webp",
+      "cardHash": "62aa4e1321020092908883f3ad021f4aeaa43355e0fbc54ea3b48fe9fccaf085",
+      "phone": "assets/optimized/phone/webp/combat/ratiradio-rati-guard.webp",
+      "phoneHash": "c6369533e9d28b6fa0ee10b48e3c6e69107ff86d1db6ece1f120caed22effaa6"
+    },
+    "assets/combat/ratiradio-rati-hit.webp": {
+      "sourceHash": "fd81bf598e57f6c03deee3c1aa97f412d934078094c5265f790a17c1a6173bc1",
+      "stage": "assets/combat/ratiradio-rati-hit.webp",
+      "stageHash": "fd81bf598e57f6c03deee3c1aa97f412d934078094c5265f790a17c1a6173bc1",
+      "card": "assets/optimized/card/webp/combat/ratiradio-rati-hit.webp",
+      "cardHash": "049534a969d65a06b4a36783db5e56cf4f2d6a0be07b70301cd18618b66148bf",
+      "phone": "assets/optimized/phone/webp/combat/ratiradio-rati-hit.webp",
+      "phoneHash": "407fa887769715d4aaff7a7f9444de4bf3c195c460d7693fa01c679a61e233bf"
+    },
+    "assets/combat/ratiradio-raven-attack.webp": {
+      "sourceHash": "861667bca3c6569ff68bd75c3a64580a80cbe889b38c9a0e52633cef123e01be",
+      "stage": "assets/combat/ratiradio-raven-attack.webp",
+      "stageHash": "861667bca3c6569ff68bd75c3a64580a80cbe889b38c9a0e52633cef123e01be",
+      "card": "assets/optimized/card/webp/combat/ratiradio-raven-attack.webp",
+      "cardHash": "1a4196652cbadad772f0a45a9d1b388c3be8e4d1d97237d7912489647150a3f9",
+      "phone": "assets/optimized/phone/webp/combat/ratiradio-raven-attack.webp",
+      "phoneHash": "76a5053447ca6af7a1c443ea0b720f773936c16388b048e32f59743a61587965"
+    },
+    "assets/combat/ratiradio-raven-guard.webp": {
+      "sourceHash": "e4b3f0df66bc6e1f51cd6bd379882e81175751b5079c15f89f7fa152a9173c85",
+      "stage": "assets/combat/ratiradio-raven-guard.webp",
+      "stageHash": "e4b3f0df66bc6e1f51cd6bd379882e81175751b5079c15f89f7fa152a9173c85",
+      "card": "assets/optimized/card/webp/combat/ratiradio-raven-guard.webp",
+      "cardHash": "c1eefb4039e9bd51df8185b9249289bc3a645b68298e09a91eadedb16197bc56",
+      "phone": "assets/optimized/phone/webp/combat/ratiradio-raven-guard.webp",
+      "phoneHash": "092ec217fed4c8477f44250222fd87f9c201d0c2a5565e7284164c3a5440a85c"
+    },
+    "assets/combat/ratiradio-raven-hit.webp": {
+      "sourceHash": "71ec824ea84111c13be056df4ae04afcaefe9e09254d20a90e5ad66224d6df83",
+      "stage": "assets/combat/ratiradio-raven-hit.webp",
+      "stageHash": "71ec824ea84111c13be056df4ae04afcaefe9e09254d20a90e5ad66224d6df83",
+      "card": "assets/optimized/card/webp/combat/ratiradio-raven-hit.webp",
+      "cardHash": "411647a686df6c2628674a38f62b8df712760ebc7d3d43b857369de00ed98ca4",
+      "phone": "assets/optimized/phone/webp/combat/ratiradio-raven-hit.webp",
+      "phoneHash": "837dc47ec0db99ebc0f6d10f79a0decf46d15fb4d7a15593085125ddd1fb0d9c"
+    },
     "assets/combat/rue-attack.webp": {
       "sourceHash": "4248c08e494051a71b764eb822ca2163815f1be37ac3b9de9bfb40b703b85df3",
       "stage": "assets/combat/rue-attack.webp",
@@ -3095,6 +3581,15 @@
       "phone": "assets/optimized/phone/png/elysium/wayfinder.webp",
       "phoneHash": "7a04bd4489cc04889a675804085bd979fd78574612af66b82d07623eb6040f9f"
     },
+    "assets/fates/avatars/blind-sleeping.webp": {
+      "sourceHash": "702af78f3bd7e9f72957dd45e268739bd0ac71d188dd6567f9e43a3abe3451b5",
+      "stage": "assets/fates/avatars/blind-sleeping.webp",
+      "stageHash": "702af78f3bd7e9f72957dd45e268739bd0ac71d188dd6567f9e43a3abe3451b5",
+      "card": "assets/optimized/card/webp/fates/avatars/blind-sleeping.webp",
+      "cardHash": "318ed5db443bbada9008afd009d2d8063d8f8e763c23c85a8f14bc86644a0916",
+      "phone": "assets/optimized/phone/webp/fates/avatars/blind-sleeping.webp",
+      "phoneHash": "032f98359cd4abf3a8a9e45dbbbcce7120477e9dcda6a21bcdf59a122a4389a0"
+    },
     "assets/fates/avatars/blind.webp": {
       "sourceHash": "b4d429649c809ef9602e5028de8c2034dc42a0a5b03925862cf13da936639ebe",
       "stage": "assets/fates/avatars/blind.webp",
@@ -3103,6 +3598,15 @@
       "cardHash": "b4d429649c809ef9602e5028de8c2034dc42a0a5b03925862cf13da936639ebe",
       "phone": "assets/fates/avatars/blind.webp",
       "phoneHash": "b4d429649c809ef9602e5028de8c2034dc42a0a5b03925862cf13da936639ebe"
+    },
+    "assets/fates/avatars/death-sleeping.webp": {
+      "sourceHash": "db03f7664c871e2b396043c2e66824f5a60e983364ba09c7a8f1f78637cf4de9",
+      "stage": "assets/fates/avatars/death-sleeping.webp",
+      "stageHash": "db03f7664c871e2b396043c2e66824f5a60e983364ba09c7a8f1f78637cf4de9",
+      "card": "assets/optimized/card/webp/fates/avatars/death-sleeping.webp",
+      "cardHash": "e31690fe3354b0b96d20d5f8b2a422f14e4bd7273e0e3ae47e6bc1b51ef88b68",
+      "phone": "assets/optimized/phone/webp/fates/avatars/death-sleeping.webp",
+      "phoneHash": "6072f9e1513a4237b56725477e3aa5f655a41644209433934ebd769934ec35ea"
     },
     "assets/fates/avatars/death.webp": {
       "sourceHash": "87718bacda0d84cdb9fcb26c7d4d172681401f664aea389cab648d4a67c1f718",
@@ -3113,6 +3617,15 @@
       "phone": "assets/fates/avatars/death.webp",
       "phoneHash": "87718bacda0d84cdb9fcb26c7d4d172681401f664aea389cab648d4a67c1f718"
     },
+    "assets/fates/avatars/exile-sleeping.webp": {
+      "sourceHash": "bb6bcda00b4fb65cb6a6190688f61c8f7319f063cd685c96ad980c15423a10a4",
+      "stage": "assets/fates/avatars/exile-sleeping.webp",
+      "stageHash": "bb6bcda00b4fb65cb6a6190688f61c8f7319f063cd685c96ad980c15423a10a4",
+      "card": "assets/optimized/card/webp/fates/avatars/exile-sleeping.webp",
+      "cardHash": "6db10669518b71c27f985b99b4976b9ba105ef6a18d681a8766d1c2fa4193d49",
+      "phone": "assets/optimized/phone/webp/fates/avatars/exile-sleeping.webp",
+      "phoneHash": "cb4760dceca2aa2fd6c33f236ac2fd3f0a8d93ef0129729f8be23f94c02abc95"
+    },
     "assets/fates/avatars/exile.webp": {
       "sourceHash": "349735120329302acc900c8452acd85079b64c53185695e25089762bf4f8a963",
       "stage": "assets/fates/avatars/exile.webp",
@@ -3121,6 +3634,15 @@
       "cardHash": "349735120329302acc900c8452acd85079b64c53185695e25089762bf4f8a963",
       "phone": "assets/fates/avatars/exile.webp",
       "phoneHash": "349735120329302acc900c8452acd85079b64c53185695e25089762bf4f8a963"
+    },
+    "assets/fates/avatars/mad-sleeping.webp": {
+      "sourceHash": "5e24b4dff617c9b5a1e863da45e72b9098f530f0815bf24bfa88c6ba2b25162e",
+      "stage": "assets/fates/avatars/mad-sleeping.webp",
+      "stageHash": "5e24b4dff617c9b5a1e863da45e72b9098f530f0815bf24bfa88c6ba2b25162e",
+      "card": "assets/optimized/card/webp/fates/avatars/mad-sleeping.webp",
+      "cardHash": "c01c4fbce3383461b4f86a0ef18ba38bc22c0012b066145773b172d1ddc44bec",
+      "phone": "assets/optimized/phone/webp/fates/avatars/mad-sleeping.webp",
+      "phoneHash": "240b711436a256074ccc4a9e0e6186a818b354f236c3958b84f3ebac90495453"
     },
     "assets/fates/avatars/mad.webp": {
       "sourceHash": "b789528db28e90ac0aab978ee790d086fcaa4b6bc81b43aeb59893db7e3081e2",
@@ -3131,6 +3653,15 @@
       "phone": "assets/fates/avatars/mad.webp",
       "phoneHash": "b789528db28e90ac0aab978ee790d086fcaa4b6bc81b43aeb59893db7e3081e2"
     },
+    "assets/fates/avatars/mute-sleeping.webp": {
+      "sourceHash": "383179193bf87f6f347995a25328c62c55f33a8d2252358c271bed1209545cdb",
+      "stage": "assets/fates/avatars/mute-sleeping.webp",
+      "stageHash": "383179193bf87f6f347995a25328c62c55f33a8d2252358c271bed1209545cdb",
+      "card": "assets/optimized/card/webp/fates/avatars/mute-sleeping.webp",
+      "cardHash": "e257debb1cb1b1955b58d2cbcc88a5fb55fdf92e767a397dafc1c17ee9640d9a",
+      "phone": "assets/optimized/phone/webp/fates/avatars/mute-sleeping.webp",
+      "phoneHash": "3f2953bb07509677ed31217bb57c05b30ece0f74a1f80d372b660cfdcc45662d"
+    },
     "assets/fates/avatars/mute.webp": {
       "sourceHash": "a0406419f411fd0ea2ed4e519c3dcf09f35b088a3a1e736bf643a98a43da9e60",
       "stage": "assets/fates/avatars/mute.webp",
@@ -3139,6 +3670,15 @@
       "cardHash": "a0406419f411fd0ea2ed4e519c3dcf09f35b088a3a1e736bf643a98a43da9e60",
       "phone": "assets/fates/avatars/mute.webp",
       "phoneHash": "a0406419f411fd0ea2ed4e519c3dcf09f35b088a3a1e736bf643a98a43da9e60"
+    },
+    "assets/fates/avatars/raving-sleeping.webp": {
+      "sourceHash": "a06f208f320f7f2b65a06fbf8f471cb6b9ef242144ad3823c562a1c5eeff9354",
+      "stage": "assets/fates/avatars/raving-sleeping.webp",
+      "stageHash": "a06f208f320f7f2b65a06fbf8f471cb6b9ef242144ad3823c562a1c5eeff9354",
+      "card": "assets/optimized/card/webp/fates/avatars/raving-sleeping.webp",
+      "cardHash": "b971707723fe2b1d22a7125112bf8f3e13ed51f603d69c20987f64cecb705e2b",
+      "phone": "assets/optimized/phone/webp/fates/avatars/raving-sleeping.webp",
+      "phoneHash": "08f80afbb66794613a96e91021ea90d0bd4dfa5f693b7e6ea6c25c3848c23a5d"
     },
     "assets/fates/avatars/raving.webp": {
       "sourceHash": "084664a133fbdd3d2336ad9e2ba96eae471a95ca9c7e4ebd4966c8f3c309d716",
@@ -3914,6 +4454,24 @@
       "phone": "assets/optimized/phone/webp/greek-drama/grapes.webp",
       "phoneHash": "9acd41ba643ad4cec3856b5c48461403af811d5979bb8db7b322f754566c2a94"
     },
+    "assets/greek-drama/greek-academy-aristotle-neutral.webp": {
+      "sourceHash": "4e21006417489480f0459622e6e4fb027b974e6ecdeae704e8351ced710ae973",
+      "stage": "assets/greek-drama/greek-academy-aristotle-neutral.webp",
+      "stageHash": "4e21006417489480f0459622e6e4fb027b974e6ecdeae704e8351ced710ae973",
+      "card": "assets/optimized/card/webp/greek-drama/greek-academy-aristotle-neutral.webp",
+      "cardHash": "26412cec5761940f6f7703aac62272c0a2b39566818da5906ce7df33f7454443",
+      "phone": "assets/optimized/phone/webp/greek-drama/greek-academy-aristotle-neutral.webp",
+      "phoneHash": "45f4c59fe52177481f969acdbc43cda3d0c7d340a8dcd76916aa4ec8db2c6919"
+    },
+    "assets/greek-drama/greek-academy-plato-neutral.webp": {
+      "sourceHash": "3d97f5fac02ad9353f35ff28026ddcd5524cfe6bd7f408710dba0069750ec759",
+      "stage": "assets/greek-drama/greek-academy-plato-neutral.webp",
+      "stageHash": "3d97f5fac02ad9353f35ff28026ddcd5524cfe6bd7f408710dba0069750ec759",
+      "card": "assets/optimized/card/webp/greek-drama/greek-academy-plato-neutral.webp",
+      "cardHash": "0b89e58ee713d01c2172be047e59d6318cdfa7b7b836ac657abc8efc66580fc8",
+      "phone": "assets/optimized/phone/webp/greek-drama/greek-academy-plato-neutral.webp",
+      "phoneHash": "188f0eacef36633e5b17eccf0068a9111b1b1e0a1f8d06adde28933d8e9ce345"
+    },
     "assets/greek-drama/grove-honey.png": {
       "sourceHash": "be52d7c78b142ac2bb57df0901052b92d93dc8574d92d1991313be75e48e7691",
       "stage": "assets/optimized/stage/png/greek-drama/grove-honey.webp",
@@ -4382,6 +4940,42 @@
       "phone": "assets/optimized/phone/webp/greek-drama/myrine.webp",
       "phoneHash": "4467e21edabeb3c8e4f7427f51010617425d2fa25c677b186c18de14c6f90641"
     },
+    "assets/greek-drama/oedipus-blind-attack.png": {
+      "sourceHash": "a2fc520afd5973df589a36172f30ee094866162a8fb413f65a806d08c6e248ef",
+      "stage": "assets/optimized/stage/png/greek-drama/oedipus-blind-attack.webp",
+      "stageHash": "ba666c6feb6d97222c025bc6e6bd04caeebc969eaa3bd106f209af6432d7e874",
+      "card": "assets/optimized/card/png/greek-drama/oedipus-blind-attack.webp",
+      "cardHash": "d5d4cac585a233611fc6fbb088ec310a3e60a6a14ffc18ae7761c75bc0127ec3",
+      "phone": "assets/optimized/phone/png/greek-drama/oedipus-blind-attack.webp",
+      "phoneHash": "81cc3250811025ff7e094b2a5170515d05fa60d731207919773da740a2d711c0"
+    },
+    "assets/greek-drama/oedipus-blind-guard.png": {
+      "sourceHash": "8d315686efaa5cf101d776e2e9c8620283139b8abcdd6ab808d4569495bcbbbe",
+      "stage": "assets/optimized/stage/png/greek-drama/oedipus-blind-guard.webp",
+      "stageHash": "236dbb4966e7a0c1e1b037bf4be576a26cbe6ac4f81778dcaecb757055814fee",
+      "card": "assets/optimized/card/png/greek-drama/oedipus-blind-guard.webp",
+      "cardHash": "90eb3cc0da8c710cba5237641f62a09d3bba0fedf907e34e8973191f0d6db3f1",
+      "phone": "assets/optimized/phone/png/greek-drama/oedipus-blind-guard.webp",
+      "phoneHash": "06c71b39920fbc15178199f2b056f22cbb99aa9528df3b999cc7ee76fa3b786f"
+    },
+    "assets/greek-drama/oedipus-blind-hit.png": {
+      "sourceHash": "ac7c4e1ea06937db675351a919163c151edc201433d34aa67c86818cd64c1c6d",
+      "stage": "assets/optimized/stage/png/greek-drama/oedipus-blind-hit.webp",
+      "stageHash": "37a06f7e2e369cc98acf02adf788be681f64868a7e77c5e839ad52b942deedbd",
+      "card": "assets/optimized/card/png/greek-drama/oedipus-blind-hit.webp",
+      "cardHash": "e82204b8f96b57ebac39525b7615da1601d3359e79bfed02430b60becf2ab9a1",
+      "phone": "assets/optimized/phone/png/greek-drama/oedipus-blind-hit.webp",
+      "phoneHash": "1befd36113c5d682fd5f5686c99acb2a6e449f13afbbfd9f597628553f258843"
+    },
+    "assets/greek-drama/oedipus-blind-sleep.png": {
+      "sourceHash": "0141c6ab8ecb9eaed81babae93ef99038a57c418e033a9801ef84f0e9f59bd38",
+      "stage": "assets/optimized/stage/png/greek-drama/oedipus-blind-sleep.webp",
+      "stageHash": "d057e1b8044ab285383ace808fd8552b886c48a4c2c46f6c44733f804d7b0956",
+      "card": "assets/optimized/card/png/greek-drama/oedipus-blind-sleep.webp",
+      "cardHash": "1c15c7892056e1b8a42c1d72a9a7c0d6e8ad6aac63af357c122e39ffdae33560",
+      "phone": "assets/optimized/phone/png/greek-drama/oedipus-blind-sleep.webp",
+      "phoneHash": "367f1c829866ffff2f80f097c7e78c03232ca1d9de131130405bb8e2f2aec1ad"
+    },
     "assets/greek-drama/oedipus-blind.webp": {
       "sourceHash": "8e9adcfe2d1d35c170be244886c11cb3e35c6acea70dd0e3a3b55364f8dae3e2",
       "stage": "assets/greek-drama/oedipus-blind.webp",
@@ -4391,6 +4985,42 @@
       "phone": "assets/optimized/phone/webp/greek-drama/oedipus-blind.webp",
       "phoneHash": "f8ff0786557cfa8274bdf99530201f270e7ffc21da6e9ad0c02cd719e69a9220"
     },
+    "assets/greek-drama/oedipus-exile-attack.png": {
+      "sourceHash": "61ef9953258fd4f13ffe39591b7d7acd2058fe22b3e663a7f358dd33fd7f1ae5",
+      "stage": "assets/optimized/stage/png/greek-drama/oedipus-exile-attack.webp",
+      "stageHash": "0643a9d7774a16932e99b99990778c912460c480be57e44ed6fbb3d5924dab39",
+      "card": "assets/optimized/card/png/greek-drama/oedipus-exile-attack.webp",
+      "cardHash": "569c12abd68fb2096637caff6d371a46bfa8572852f5d65444bc5b9b33aade8c",
+      "phone": "assets/optimized/phone/png/greek-drama/oedipus-exile-attack.webp",
+      "phoneHash": "0e6596e4fc8a0815076ce334ce70e587d8d990ee3db3898ba9c21aae289c5570"
+    },
+    "assets/greek-drama/oedipus-exile-guard.png": {
+      "sourceHash": "e661fc8cc8bdc8f3a5f7217795d110eebf23e5580da1882eda661bf769d0f8f6",
+      "stage": "assets/optimized/stage/png/greek-drama/oedipus-exile-guard.webp",
+      "stageHash": "cfdf8867253dce82fbe05585f08623a62c248ffde628a3eb8403c90e11d352b8",
+      "card": "assets/optimized/card/png/greek-drama/oedipus-exile-guard.webp",
+      "cardHash": "e81b0ba6b87c6f2b4c6821296dcb74b43103208ae5ff791131211242e9f6600d",
+      "phone": "assets/optimized/phone/png/greek-drama/oedipus-exile-guard.webp",
+      "phoneHash": "95b92c3eb7c66cdcca9d8b2fac65c399d1910020c486273fd58b3281fb1f2151"
+    },
+    "assets/greek-drama/oedipus-exile-hit.png": {
+      "sourceHash": "026e921ae0991ff04a24796e58b796ecbaf545ca5b09c94244816ee5223ba47d",
+      "stage": "assets/optimized/stage/png/greek-drama/oedipus-exile-hit.webp",
+      "stageHash": "c0d4f85856777e720253b57395c477fa1ebf056156593d6c6e98ff9aaea793e3",
+      "card": "assets/optimized/card/png/greek-drama/oedipus-exile-hit.webp",
+      "cardHash": "4c3b6255da7de12d1893345aa25cec38f1d3707d8f554255f03a5df0ad4994c2",
+      "phone": "assets/optimized/phone/png/greek-drama/oedipus-exile-hit.webp",
+      "phoneHash": "0a092d6e7d5467c92ddee35a2d9034603b8af90c754df2d70166b86c31898c93"
+    },
+    "assets/greek-drama/oedipus-exile-sleep.png": {
+      "sourceHash": "7dcd53ac37b0d52b5971c2c207d2f7f480455b74e7f5b7bb046e377e0661b0ba",
+      "stage": "assets/optimized/stage/png/greek-drama/oedipus-exile-sleep.webp",
+      "stageHash": "644805e283746f7ab32baa48b308b83e9f10881abca8431e5ee551ce0195c8ef",
+      "card": "assets/optimized/card/png/greek-drama/oedipus-exile-sleep.webp",
+      "cardHash": "1b17c69efca44a148ce187be720bcfd3f8c4c90725f225f00851170ebe3a423e",
+      "phone": "assets/optimized/phone/png/greek-drama/oedipus-exile-sleep.webp",
+      "phoneHash": "9d6d9369308caf0d178980ee2ebf8ad72b185c10c908dbbcc9681f11b71cbd7b"
+    },
     "assets/greek-drama/oedipus-exile.webp": {
       "sourceHash": "d05ce96ad9471f470bc5229954889a9cc0e6edf25bbb8e128941556f6818f6ae",
       "stage": "assets/greek-drama/oedipus-exile.webp",
@@ -4399,6 +5029,42 @@
       "cardHash": "7c38b68c98df132a401f52dda51936d4eeb139922f89fa8c40bb5819ff94f363",
       "phone": "assets/optimized/phone/webp/greek-drama/oedipus-exile.webp",
       "phoneHash": "bd893b4fb9c14c8b7ab16437ed982c001579c4cb1e85f6cd5b9171eaf2d986c2"
+    },
+    "assets/greek-drama/oedipus-king-attack.png": {
+      "sourceHash": "64f3b1887e51fd21e4c2f6d9523cb3978b88e570fc3ec06eb2c9e9eb936dd18c",
+      "stage": "assets/optimized/stage/png/greek-drama/oedipus-king-attack.webp",
+      "stageHash": "71ea49284e907302ac83568400c5aef126c96bbe0c634c9e732e1f6390935c27",
+      "card": "assets/optimized/card/png/greek-drama/oedipus-king-attack.webp",
+      "cardHash": "7a7d4b883adc94d2f6607661cc12cabffe897bf11a002f9b79db38f9da6a236b",
+      "phone": "assets/optimized/phone/png/greek-drama/oedipus-king-attack.webp",
+      "phoneHash": "7e653a46ac5392c1f113e71e07b53c075df5104c6aa50d30bc311e595e6edfe7"
+    },
+    "assets/greek-drama/oedipus-king-guard.png": {
+      "sourceHash": "1aa00ccceeed2442f47d3d51ac11a06a6583db6d1c499a1b727b94b4f6435ad8",
+      "stage": "assets/optimized/stage/png/greek-drama/oedipus-king-guard.webp",
+      "stageHash": "f0a8b7376fa88c26b4543cf1c8f2711512b001a96ad093d12008becf0e0d785d",
+      "card": "assets/optimized/card/png/greek-drama/oedipus-king-guard.webp",
+      "cardHash": "f72d8cb3132a61ca7860f42a431509b7286b87dfcaeb5483be2fed08f8bc5dbb",
+      "phone": "assets/optimized/phone/png/greek-drama/oedipus-king-guard.webp",
+      "phoneHash": "cedd82337ec7123ec64185a6b8a4165ea92fe3ede600a2bdf73d6396f447028d"
+    },
+    "assets/greek-drama/oedipus-king-hit.png": {
+      "sourceHash": "2481db4f06404977271847269eb153acadd5dec7d1867907e4640ce73d046e82",
+      "stage": "assets/optimized/stage/png/greek-drama/oedipus-king-hit.webp",
+      "stageHash": "443ef614d8d8a6a086fa8c25ef0edc62ee611ee639f15c14f5eceee013e7d515",
+      "card": "assets/optimized/card/png/greek-drama/oedipus-king-hit.webp",
+      "cardHash": "00fee6b6a39a9a5db14413321399f7f8ff09197734e02adda303c5a1465c8bff",
+      "phone": "assets/optimized/phone/png/greek-drama/oedipus-king-hit.webp",
+      "phoneHash": "81c14d447dee9485ef35a8d480315380cb80f0f1972758319904c77b9438d076"
+    },
+    "assets/greek-drama/oedipus-king-sleep.png": {
+      "sourceHash": "aec88e1515b0d9e90360f9dae46f9cba1040de65647211218c8e32008079c14d",
+      "stage": "assets/optimized/stage/png/greek-drama/oedipus-king-sleep.webp",
+      "stageHash": "86ec61360b208442496391290e4cb6ee7f0b33f28bedd0080d8fab99ea429867",
+      "card": "assets/optimized/card/png/greek-drama/oedipus-king-sleep.webp",
+      "cardHash": "84ea2bf7be50ddae7efaf56aebc2736735b462b2bb69639654bd49a5ad7a80a7",
+      "phone": "assets/optimized/phone/png/greek-drama/oedipus-king-sleep.webp",
+      "phoneHash": "c915dbb4813c6457e72291ad8d75b43f817e619fd68ca8efb16a081a794e9210"
     },
     "assets/greek-drama/oeta-pass-day.webp": {
       "sourceHash": "e4058bfffbecf8a0b5e6e9e90035393bb54b7c065f36dc82f9ba2fbf1cdb7a95",
@@ -6731,15 +7397,6 @@
       "phone": "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-record.webp",
       "phoneHash": "1dbdcfd6ac0017500660952182e72d181c55e0dbf59481b01c24a45a7cb83141"
     },
-    "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-second.png": {
-      "sourceHash": "177dbbe567ed31ab807a347bd7c8ce2fa367aaf2c6458fd9b51ea73775e9e91a",
-      "stage": "assets/optimized/stage/png/greek-drama/repertoire-greek-story-sophocles-philoctetes-second.webp",
-      "stageHash": "ae800a0054770a60b1192eb523c16423c4cb0c41589c539f6b2c7cc69c1c7b90",
-      "card": "assets/optimized/stage/png/greek-drama/repertoire-greek-story-sophocles-philoctetes-second.webp",
-      "cardHash": "ae800a0054770a60b1192eb523c16423c4cb0c41589c539f6b2c7cc69c1c7b90",
-      "phone": "assets/optimized/stage/png/greek-drama/repertoire-greek-story-sophocles-philoctetes-second.webp",
-      "phoneHash": "ae800a0054770a60b1192eb523c16423c4cb0c41589c539f6b2c7cc69c1c7b90"
-    },
     "assets/greek-drama/repertoire-greek-story-sophocles-women-of-trachis-first.png": {
       "sourceHash": "560fff8f0c4de101ee2662f8a913d419502465a803cee9fd324768002107bcd6",
       "stage": "assets/optimized/stage/png/greek-drama/repertoire-greek-story-sophocles-women-of-trachis-first.webp",
@@ -8306,6 +8963,15 @@
       "phone": "assets/optimized/phone/png/keeper.webp",
       "phoneHash": "95e3f1a0e82985ccc3f021a898e23acf8c139dedc3888053b0f74107981b6eed"
     },
+    "assets/lamp-card-doused.webp": {
+      "sourceHash": "b907a61fb23dd83c435adfcc4fd19823875e5cdf3af90a63299bf93bffe04a77",
+      "stage": "assets/lamp-card-doused.webp",
+      "stageHash": "b907a61fb23dd83c435adfcc4fd19823875e5cdf3af90a63299bf93bffe04a77",
+      "card": "assets/optimized/card/webp/lamp-card-doused.webp",
+      "cardHash": "2cab725aca536db2337fc31ad0f66fe7847a1cd6e74b6dd79421d1285620d784",
+      "phone": "assets/optimized/phone/webp/lamp-card-doused.webp",
+      "phoneHash": "44697e34e4be007c1a72074527ba3f4b2773feb2c828d3c38c6028399763fb22"
+    },
     "assets/lamp-card.png": {
       "sourceHash": "efb35f0a22872c049ef88e9afabced379fffff42db7f8d2f197ad69fb52a7934",
       "stage": "assets/optimized/stage/png/lamp-card.webp",
@@ -9620,6 +10286,42 @@
       "phone": "assets/optimized/phone/webp/sleep/moth-sleeping.webp",
       "phoneHash": "6ae23677abfd123501a7fd8e96cc11674859fe7adfdfb7917b0faeeeaed1c1d6"
     },
+    "assets/sleep/residents/elysium-resident-sleeping.webp": {
+      "sourceHash": "c1aac6b5821059feda46cbc59a71f9fedd0d9e4ec6c5b7b91903c81f254ba415",
+      "stage": "assets/sleep/residents/elysium-resident-sleeping.webp",
+      "stageHash": "c1aac6b5821059feda46cbc59a71f9fedd0d9e4ec6c5b7b91903c81f254ba415",
+      "card": "assets/optimized/card/webp/sleep/residents/elysium-resident-sleeping.webp",
+      "cardHash": "5f01c5c57b4cfc67f23b75ab852c01d249f11542c40e17a809a8fa89787635bd",
+      "phone": "assets/optimized/phone/webp/sleep/residents/elysium-resident-sleeping.webp",
+      "phoneHash": "41454594f0448dd77848c875678a3b3ce31f1a1a4a8f9ee9e3583f216a9d72e6"
+    },
+    "assets/sleep/residents/greek-academy-aristotle-sleeping.webp": {
+      "sourceHash": "67b3758160781273cd3b2efcae53f7d255ea2e53b130960f991d3b2f2ebdc789",
+      "stage": "assets/sleep/residents/greek-academy-aristotle-sleeping.webp",
+      "stageHash": "67b3758160781273cd3b2efcae53f7d255ea2e53b130960f991d3b2f2ebdc789",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-academy-aristotle-sleeping.webp",
+      "cardHash": "f454a113334554a22c3d0fbccb4833e90b001730d7c16d859345c05650613267",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-academy-aristotle-sleeping.webp",
+      "phoneHash": "e669689db9f0adbe3a19d7fc50c557fa437a3cf5c4df7f1b60640d729c1740a3"
+    },
+    "assets/sleep/residents/greek-academy-plato-sleeping.webp": {
+      "sourceHash": "440b5877356e26efc45c9d3114a40877fe49162cd911ff19283fbf31649bfded",
+      "stage": "assets/sleep/residents/greek-academy-plato-sleeping.webp",
+      "stageHash": "440b5877356e26efc45c9d3114a40877fe49162cd911ff19283fbf31649bfded",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-academy-plato-sleeping.webp",
+      "cardHash": "7186d76da79bf1fe6bf1e0aa5da631645e4165389fe4ee59b7c3f99c48e426f1",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-academy-plato-sleeping.webp",
+      "phoneHash": "26050e6b908dd9446bc995574efb4066ec966963aaef72a7cd067af3c1348ddc"
+    },
+    "assets/sleep/residents/greek-academy-socrates-sleeping.webp": {
+      "sourceHash": "84c0ec5b7e65e2710bbcda339202b833038090c333ce8cbd9efdf26504a295b9",
+      "stage": "assets/sleep/residents/greek-academy-socrates-sleeping.webp",
+      "stageHash": "84c0ec5b7e65e2710bbcda339202b833038090c333ce8cbd9efdf26504a295b9",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-academy-socrates-sleeping.webp",
+      "cardHash": "796616afbae0bb2df46c15a67b9a4943ca1e82a7be59d347d49d4f5e66e3ab14",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-academy-socrates-sleeping.webp",
+      "phoneHash": "eaf9c83e1145f5fe0462e1bdc6921a0570881e270688b8f00e1d6e4f2250cc44"
+    },
     "assets/sleep/residents/greek-adrastus-sleeping.webp": {
       "sourceHash": "20bb5f4da29f1ec193639089713053043d0a519e3e8b714d54f9d3bd863e9fa2",
       "stage": "assets/sleep/residents/greek-adrastus-sleeping.webp",
@@ -9674,6 +10376,15 @@
       "phone": "assets/optimized/phone/png/sleep/residents/greek-antigone-sleeping.webp",
       "phoneHash": "72285b4a1ee9159c3da883578f49b372fcc53412e998daceec11150e73374a37"
     },
+    "assets/sleep/residents/greek-argive-guard-sleeping.webp": {
+      "sourceHash": "c3aadcb4c8121ea0aebe82bcc8bc5f806d888031222151db807bc60116c5ec80",
+      "stage": "assets/sleep/residents/greek-argive-guard-sleeping.webp",
+      "stageHash": "c3aadcb4c8121ea0aebe82bcc8bc5f806d888031222151db807bc60116c5ec80",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-argive-guard-sleeping.webp",
+      "cardHash": "09a44c6ea31cf83962b2a701dc80fed5ff42b390c4f46f16d31a443a92592ac0",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-argive-guard-sleeping.webp",
+      "phoneHash": "070ba35724b9d9ad3b452b994cc96898b2583dd79c2936658598e2f6bc0b0e88"
+    },
     "assets/sleep/residents/greek-argive-mother-sleeping.webp": {
       "sourceHash": "3b0f3ea2721ec043fa1d78ba5daf7ecda51bde674640a98ef245215b2c1b3202",
       "stage": "assets/sleep/residents/greek-argive-mother-sleeping.webp",
@@ -9682,6 +10393,24 @@
       "cardHash": "3307deffb849cb2b4b2c8997015bb56a67b6d98b7649fcfad77e0cab99e643ad",
       "phone": "assets/optimized/phone/webp/sleep/residents/greek-argive-mother-sleeping.webp",
       "phoneHash": "92ecf98e7ea34f0ab8d14dca1cf3d5ba779c91392b5be24d15ce3750a2395188"
+    },
+    "assets/sleep/residents/greek-attic-guard-sleeping.webp": {
+      "sourceHash": "00dafaf800ca7b9b6f87ab195a875ab62d4beead3e88622324e2d35c50b294c3",
+      "stage": "assets/sleep/residents/greek-attic-guard-sleeping.webp",
+      "stageHash": "00dafaf800ca7b9b6f87ab195a875ab62d4beead3e88622324e2d35c50b294c3",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-attic-guard-sleeping.webp",
+      "cardHash": "b90910b727a16ac65c04fc3597ae242ab891dea706f2b22359993d7231b5c52b",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-attic-guard-sleeping.webp",
+      "phoneHash": "01c065f0269f4730c6b1e39a6ae05557f83cf205c600310ee9dc228f4666a9d0"
+    },
+    "assets/sleep/residents/greek-cilissa-sleeping.webp": {
+      "sourceHash": "26d13abb03336e8ec3048f46afb7b51db2edba9cc0037eeb326294ca0b3d05cc",
+      "stage": "assets/sleep/residents/greek-cilissa-sleeping.webp",
+      "stageHash": "26d13abb03336e8ec3048f46afb7b51db2edba9cc0037eeb326294ca0b3d05cc",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-cilissa-sleeping.webp",
+      "cardHash": "8d0e2394437df4e1f19e3d9e302bab7688578993c260bd0dd80fa316ed5b2284",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-cilissa-sleeping.webp",
+      "phoneHash": "d044b5ad0bce7fd594d7d13b7dde281e311dd686e484c90d452529c439ef9d52"
     },
     "assets/sleep/residents/greek-colonus-keeper-sleeping.webp": {
       "sourceHash": "e4aa7a4bc078354edae2f37eeb815c5f892319aa711d2bcd9f73c1fa02fe8c30",
@@ -9764,6 +10493,15 @@
       "phone": "assets/optimized/phone/webp/sleep/residents/greek-ismene-sleeping.webp",
       "phoneHash": "3c971ed67830b1d5b4b197863507524d14d27f95e4c8fef408e48107660a74ef"
     },
+    "assets/sleep/residents/greek-marathon-alcmene-sleeping.webp": {
+      "sourceHash": "0209e473bc2f1de54c0521f0df6948017dfe3d5f766e7bfd0c774e1e230f45b1",
+      "stage": "assets/sleep/residents/greek-marathon-alcmene-sleeping.webp",
+      "stageHash": "0209e473bc2f1de54c0521f0df6948017dfe3d5f766e7bfd0c774e1e230f45b1",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-marathon-alcmene-sleeping.webp",
+      "cardHash": "79ace90ce1442d1a75dfd336e338b9ed80e5ee585604a7ea0e43ec4e13b8e3c0",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-marathon-alcmene-sleeping.webp",
+      "phoneHash": "819dcb1a175339e31645ca8500083e20192d31d81561c992fa45e1a2273a6b0e"
+    },
     "assets/sleep/residents/greek-marathon-keeper-sleeping.webp": {
       "sourceHash": "ee356fdbaad6aec965bf301255c718196c3228aa559cabc08757ceae32135d81",
       "stage": "assets/sleep/residents/greek-marathon-keeper-sleeping.webp",
@@ -9791,6 +10529,15 @@
       "phone": "assets/optimized/phone/webp/sleep/residents/greek-menelaus-egypt-sleeping.webp",
       "phoneHash": "ede4d40a9e8696da217cfb5bad284c3aeea0b0f0e3002bd3d5739644907c3ef6"
     },
+    "assets/sleep/residents/greek-oedipus-guard-sleeping.webp": {
+      "sourceHash": "62eda23e6c13175452f30b38977d49fa1d691fa9ef509b778134a0db08d2eba5",
+      "stage": "assets/sleep/residents/greek-oedipus-guard-sleeping.webp",
+      "stageHash": "62eda23e6c13175452f30b38977d49fa1d691fa9ef509b778134a0db08d2eba5",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-oedipus-guard-sleeping.webp",
+      "cardHash": "c2e866cc825af7a53c800549afeaa525d0dc9fcbb6029c940fc8b6e7c2cc802a",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-oedipus-guard-sleeping.webp",
+      "phoneHash": "d43d137d3c952864cd187d88932829d518a24a4689d226f210aeabc52be60d83"
+    },
     "assets/sleep/residents/greek-orestes-aeschylus-sleeping.webp": {
       "sourceHash": "d57c3b1955da1fadf416908e0086a6d385f4ac69857a1df6bf9ebcc0a1f1ab33",
       "stage": "assets/sleep/residents/greek-orestes-aeschylus-sleeping.webp",
@@ -9800,6 +10547,15 @@
       "phone": "assets/optimized/phone/webp/sleep/residents/greek-orestes-aeschylus-sleeping.webp",
       "phoneHash": "aa401310aead37c88d09d69f50e7caa20fdfe63aec032eb9cb65faf8a9940967"
     },
+    "assets/sleep/residents/greek-pagasae-pilot-sleeping.webp": {
+      "sourceHash": "67bc3d06822286730c9732cfbfa724c5d0473eecd95b581e147866f90bf44ae9",
+      "stage": "assets/sleep/residents/greek-pagasae-pilot-sleeping.webp",
+      "stageHash": "67bc3d06822286730c9732cfbfa724c5d0473eecd95b581e147866f90bf44ae9",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-pagasae-pilot-sleeping.webp",
+      "cardHash": "1bbeb4df29aa9d827e2e7a2a37035a8c0f0107cd242cd1bc7699dc725e104d38",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-pagasae-pilot-sleeping.webp",
+      "phoneHash": "b2444baa1fd27ccef74157d1822146127cc81c2125aee748981d8a0f39ce89e1"
+    },
     "assets/sleep/residents/greek-patroclus-sleeping.png": {
       "sourceHash": "f43fca6438e5b9abc85d79d612d51c4c442f0902cdd2d63468abe114eea6a0bd",
       "stage": "assets/optimized/stage/png/sleep/residents/greek-patroclus-sleeping.webp",
@@ -9808,6 +10564,15 @@
       "cardHash": "3a132f296cd4ab5518d4cc7d95cb2b9f85504f6f423998a6c07c884a2e02204f",
       "phone": "assets/optimized/phone/png/sleep/residents/greek-patroclus-sleeping.webp",
       "phoneHash": "8624079afecfed2d0db6c4d72ac6d0820cc91700857de56233d6dcae2c9812e1"
+    },
+    "assets/sleep/residents/greek-piraeus-pilot-sleeping.webp": {
+      "sourceHash": "ccf82ec8807f54b248cb7a05f8dba8c1444a70fa7aafa66ea1f96cf146178dac",
+      "stage": "assets/sleep/residents/greek-piraeus-pilot-sleeping.webp",
+      "stageHash": "ccf82ec8807f54b248cb7a05f8dba8c1444a70fa7aafa66ea1f96cf146178dac",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-piraeus-pilot-sleeping.webp",
+      "cardHash": "057f75ababd7cf0bd5067b9ad5c7156bffa46a80a9eda0dde7ddfbd3b5d115d0",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-piraeus-pilot-sleeping.webp",
+      "phoneHash": "59bfccc4b1403e2285f7a707b4063c7dea45302d8ec5fa3c167c083d59503c91"
     },
     "assets/sleep/residents/greek-quay-host-sleeping.webp": {
       "sourceHash": "423c142e8d303a7773e7341a262e29e512fd9336676d2d30313ce5019cf50602",
@@ -9827,6 +10592,636 @@
       "phone": "assets/optimized/phone/webp/sleep/residents/greek-shipmaster-sleeping.webp",
       "phoneHash": "d84ee20df57709bbc9749fa9437e679ca76c3163aeb60fb16ff07a1e2c08f6a3"
     },
+    "assets/sleep/residents/greek-spartan-guard-sleeping.webp": {
+      "sourceHash": "425aebae97ac7b64c0c958e52ecd346bbeace7e2dae9bb67b5cffc2415cb08f5",
+      "stage": "assets/sleep/residents/greek-spartan-guard-sleeping.webp",
+      "stageHash": "425aebae97ac7b64c0c958e52ecd346bbeace7e2dae9bb67b5cffc2415cb08f5",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-spartan-guard-sleeping.webp",
+      "cardHash": "bb554a47979fa9e6fcc5774833811fc67455e483945d22dbce7ba907e4ee777e",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-spartan-guard-sleeping.webp",
+      "phoneHash": "769c2d20497011e98cc18d1c1cb3f6bdb00bfe332e8432b691758c6eede0b335"
+    },
+    "assets/sleep/residents/greek-story-aeschylus-agamemnon-first-sleeping.webp": {
+      "sourceHash": "e020fe2402a4612d894b57768d08f2872725a2f91688e4a341f27bf62435f23f",
+      "stage": "assets/sleep/residents/greek-story-aeschylus-agamemnon-first-sleeping.webp",
+      "stageHash": "e020fe2402a4612d894b57768d08f2872725a2f91688e4a341f27bf62435f23f",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aeschylus-agamemnon-first-sleeping.webp",
+      "cardHash": "ea10199c6e1be443541d57b41760732eae6d1033c250b06de970f7fc2fd2f3ed",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aeschylus-agamemnon-first-sleeping.webp",
+      "phoneHash": "98ae7d9479b13edfc85655026d46b066abb7d27291ac685e194658ad0a345087"
+    },
+    "assets/sleep/residents/greek-story-aeschylus-agamemnon-second-sleeping.webp": {
+      "sourceHash": "57719602b3d16ebff6b4cbbc42c1692f11d58f8d36b8b77bd3831a34c68abf7b",
+      "stage": "assets/sleep/residents/greek-story-aeschylus-agamemnon-second-sleeping.webp",
+      "stageHash": "57719602b3d16ebff6b4cbbc42c1692f11d58f8d36b8b77bd3831a34c68abf7b",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aeschylus-agamemnon-second-sleeping.webp",
+      "cardHash": "ca56c4236cb512f8d8627d0c3b601c3190ec6298e039599bd283744614ac250e",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aeschylus-agamemnon-second-sleeping.webp",
+      "phoneHash": "82ac4623c7868ff2dad77e35ed044750fff3010a7bf0a3143f63cbf4d775b494"
+    },
+    "assets/sleep/residents/greek-story-aeschylus-eumenides-first-sleeping.webp": {
+      "sourceHash": "8e0c7cece6be614ffb2cd23becb19ff18ca0f0aa75706213b5455cddf7c612c9",
+      "stage": "assets/sleep/residents/greek-story-aeschylus-eumenides-first-sleeping.webp",
+      "stageHash": "8e0c7cece6be614ffb2cd23becb19ff18ca0f0aa75706213b5455cddf7c612c9",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aeschylus-eumenides-first-sleeping.webp",
+      "cardHash": "cfdb2c002218ebf23d87b73baeed14b6402f6da84e12481e4db724e09bb40367",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aeschylus-eumenides-first-sleeping.webp",
+      "phoneHash": "b88afb5403b33f268031eeeb85a8cb7645b62e1702fcb6c60a31f4c72c1cc6e7"
+    },
+    "assets/sleep/residents/greek-story-aeschylus-eumenides-second-sleeping.webp": {
+      "sourceHash": "84670c1ff0fb5e511696de58bd3ff705483f1e028794fb27e6c42fa6a16f92ee",
+      "stage": "assets/sleep/residents/greek-story-aeschylus-eumenides-second-sleeping.webp",
+      "stageHash": "84670c1ff0fb5e511696de58bd3ff705483f1e028794fb27e6c42fa6a16f92ee",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aeschylus-eumenides-second-sleeping.webp",
+      "cardHash": "23fc9ae648e3c12f4821ee47bb3f6c1188982f76c8830a4845ce4ac580ebc456",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aeschylus-eumenides-second-sleeping.webp",
+      "phoneHash": "4dcd06224048765943c205a0bb4eac922a8b4241326d50f4efdcc08dbe5ddab9"
+    },
+    "assets/sleep/residents/greek-story-aeschylus-persians-first-sleeping.webp": {
+      "sourceHash": "a68212fe742c777cb9c06c28ae0adbc040b6154c9ef28479fe7d25361bbe000b",
+      "stage": "assets/sleep/residents/greek-story-aeschylus-persians-first-sleeping.webp",
+      "stageHash": "a68212fe742c777cb9c06c28ae0adbc040b6154c9ef28479fe7d25361bbe000b",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aeschylus-persians-first-sleeping.webp",
+      "cardHash": "0ce606cd877fd57383b7909fcda36922b0bbe42628ae107e6a9c43538dc44abd",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aeschylus-persians-first-sleeping.webp",
+      "phoneHash": "eeb5fa24b1601bc3bdec66da6a30c073e879a566420e290e0cbccc694a14576c"
+    },
+    "assets/sleep/residents/greek-story-aeschylus-persians-second-sleeping.webp": {
+      "sourceHash": "2db9538f6d25f394f1511ba95933f471407027b6b6c3e618733a239e09d4ad44",
+      "stage": "assets/sleep/residents/greek-story-aeschylus-persians-second-sleeping.webp",
+      "stageHash": "2db9538f6d25f394f1511ba95933f471407027b6b6c3e618733a239e09d4ad44",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aeschylus-persians-second-sleeping.webp",
+      "cardHash": "feb393687937f37dd461dfd81de335de017db1dd6ff45b743424a90e2cfff5bb",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aeschylus-persians-second-sleeping.webp",
+      "phoneHash": "b5ed5ce6e098b859d5dc52c9141693237e0340a7716dda475e50e9116c70ccc9"
+    },
+    "assets/sleep/residents/greek-story-aeschylus-prometheus-bound-first-sleeping.webp": {
+      "sourceHash": "ad4739d9b5dc7552d014c8062919ac6edcb7d1a271088156172b58679f4ca5ee",
+      "stage": "assets/sleep/residents/greek-story-aeschylus-prometheus-bound-first-sleeping.webp",
+      "stageHash": "ad4739d9b5dc7552d014c8062919ac6edcb7d1a271088156172b58679f4ca5ee",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aeschylus-prometheus-bound-first-sleeping.webp",
+      "cardHash": "f80a1431aee441c375d39ee9785263f618ed0adad89bdd1a7ebc766f0093dac2",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aeschylus-prometheus-bound-first-sleeping.webp",
+      "phoneHash": "9f2ddbe7adeb6549a29fe1d17c2ef69fbd1adad45ff8fd6649586e15e363dba3"
+    },
+    "assets/sleep/residents/greek-story-aeschylus-prometheus-bound-second-sleeping.webp": {
+      "sourceHash": "e7a4864cdc0b964c2d5f0c470b0e6df06cc9b155c818420cb12eec9a14e9dda7",
+      "stage": "assets/sleep/residents/greek-story-aeschylus-prometheus-bound-second-sleeping.webp",
+      "stageHash": "e7a4864cdc0b964c2d5f0c470b0e6df06cc9b155c818420cb12eec9a14e9dda7",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aeschylus-prometheus-bound-second-sleeping.webp",
+      "cardHash": "6501dd5dd0a7834e87b28637327f05064f010807fb09bcbbdf2e22b5d82c401b",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aeschylus-prometheus-bound-second-sleeping.webp",
+      "phoneHash": "fb552a8186e4496710c05f2cb00c7ab854e0bebef8fcb39620835df97cbe95cd"
+    },
+    "assets/sleep/residents/greek-story-aeschylus-seven-thebes-first-sleeping.webp": {
+      "sourceHash": "3edaf584a2c7cad5e32069b63f65d42a1ec580b2eea5e270a76e2d85f64f02b1",
+      "stage": "assets/sleep/residents/greek-story-aeschylus-seven-thebes-first-sleeping.webp",
+      "stageHash": "3edaf584a2c7cad5e32069b63f65d42a1ec580b2eea5e270a76e2d85f64f02b1",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aeschylus-seven-thebes-first-sleeping.webp",
+      "cardHash": "363066f100cd5ffe1a0a7eb5079af6d8d7ee6da1f5a898c3db05c8790e3001ec",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aeschylus-seven-thebes-first-sleeping.webp",
+      "phoneHash": "7e554102ec5c0d269d2b7e1c925fda8af80318201991aa4b7c91a09e83604e6d"
+    },
+    "assets/sleep/residents/greek-story-aeschylus-seven-thebes-second-sleeping.webp": {
+      "sourceHash": "dd1eace7f17eed016312ddcf89f02ecf5927584cd9d4e40631f995a31a14cedd",
+      "stage": "assets/sleep/residents/greek-story-aeschylus-seven-thebes-second-sleeping.webp",
+      "stageHash": "dd1eace7f17eed016312ddcf89f02ecf5927584cd9d4e40631f995a31a14cedd",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aeschylus-seven-thebes-second-sleeping.webp",
+      "cardHash": "35de0885594eb9803e384b2bf267c1c55cc82cc9fb59d4f14d76cbd556834ded",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aeschylus-seven-thebes-second-sleeping.webp",
+      "phoneHash": "2e3da38af508a59a1007e98e8dc21e6b840786b6bcd4f78ca90d5656289806be"
+    },
+    "assets/sleep/residents/greek-story-aeschylus-suppliant-women-first-sleeping.webp": {
+      "sourceHash": "501f1c4b9ca237a59a8fa915ba97b29001793e0d2e0cee3f2c897b67d2d9bcbc",
+      "stage": "assets/sleep/residents/greek-story-aeschylus-suppliant-women-first-sleeping.webp",
+      "stageHash": "501f1c4b9ca237a59a8fa915ba97b29001793e0d2e0cee3f2c897b67d2d9bcbc",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aeschylus-suppliant-women-first-sleeping.webp",
+      "cardHash": "5fdc5376373c5c19534bd046ddd23182f4a6cd27e8b78c762b2a3993a717d9d8",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aeschylus-suppliant-women-first-sleeping.webp",
+      "phoneHash": "ec5202d413c59f3f17727386284c13ebce6d995c7e2abfbbb1a3818e3bd79223"
+    },
+    "assets/sleep/residents/greek-story-aeschylus-suppliant-women-second-sleeping.webp": {
+      "sourceHash": "612e7fac5ae28969d66b2b36bce52f1d1553c90e5624ddc260f44c51158998d7",
+      "stage": "assets/sleep/residents/greek-story-aeschylus-suppliant-women-second-sleeping.webp",
+      "stageHash": "612e7fac5ae28969d66b2b36bce52f1d1553c90e5624ddc260f44c51158998d7",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aeschylus-suppliant-women-second-sleeping.webp",
+      "cardHash": "3315087328e54247e95ecae1bc043e4a87b666e42c11b2e036b4cb1926f6d8c8",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aeschylus-suppliant-women-second-sleeping.webp",
+      "phoneHash": "56c89ba12ee24ca4379c45c8591ae21be6113be3d9d5259b237250d4dd7867c1"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-acharnians-first-sleeping.webp": {
+      "sourceHash": "cafcc470d2fb9d18a3e18911f15696bb5bebbd73c6862d942d3d69bf07ae107e",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-acharnians-first-sleeping.webp",
+      "stageHash": "cafcc470d2fb9d18a3e18911f15696bb5bebbd73c6862d942d3d69bf07ae107e",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-acharnians-first-sleeping.webp",
+      "cardHash": "d5f74ba9cff8c37077dbfdae3e39a9e4ec9ace25441e3b6b44d628a35e2295ec",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-acharnians-first-sleeping.webp",
+      "phoneHash": "96a67b3a176a8ca0f49f08b53657a096c922334787ef9f78c2f0c8b36af84097"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-acharnians-second-sleeping.webp": {
+      "sourceHash": "39c51ddc8abbdb1adae6874ab29221e7c1733ae9e52df61b8e1b859f9875edf7",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-acharnians-second-sleeping.webp",
+      "stageHash": "39c51ddc8abbdb1adae6874ab29221e7c1733ae9e52df61b8e1b859f9875edf7",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-acharnians-second-sleeping.webp",
+      "cardHash": "f61fed3c93c7f7d0bc49d105dd0df90cce8357c32c0f5389795a0071b5de1e4f",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-acharnians-second-sleeping.webp",
+      "phoneHash": "06b17c87e24dc045fc3c4c7bf75e4024a35049fcf5ff77122ca2f55f8c48c74c"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-assemblywomen-first-sleeping.webp": {
+      "sourceHash": "81c7aa53b567fec12c761428f9570f7f7aa8305925436f35a9ccd12df8efd662",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-assemblywomen-first-sleeping.webp",
+      "stageHash": "81c7aa53b567fec12c761428f9570f7f7aa8305925436f35a9ccd12df8efd662",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-assemblywomen-first-sleeping.webp",
+      "cardHash": "4296fc403665b42ddc4b3989254ab223a7b62effbcfcc6a4ca6fc0c4b57689ca",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-assemblywomen-first-sleeping.webp",
+      "phoneHash": "effd2651565b861515e04b8dcb648bc2c131e4d9f03e209914e77b2d11da2792"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-assemblywomen-second-sleeping.webp": {
+      "sourceHash": "47d14410b456c5ff007de5c2e1868bebf42c9ca35e337a38e1098c3bd00715e5",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-assemblywomen-second-sleeping.webp",
+      "stageHash": "47d14410b456c5ff007de5c2e1868bebf42c9ca35e337a38e1098c3bd00715e5",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-assemblywomen-second-sleeping.webp",
+      "cardHash": "52ae2440ffd5bb37f8640ebb7e8465fe5f51363ee3f5c7c611daf16170af8452",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-assemblywomen-second-sleeping.webp",
+      "phoneHash": "1045cea81812f3eb804442cafd11e9bda96b1a4ca628b0b9c41141230d5a3b3c"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-birds-first-sleeping.webp": {
+      "sourceHash": "713d65d0dff7bc75502a20e492bf06d61a17f53b7eb3410fce784edf88e36512",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-birds-first-sleeping.webp",
+      "stageHash": "713d65d0dff7bc75502a20e492bf06d61a17f53b7eb3410fce784edf88e36512",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-birds-first-sleeping.webp",
+      "cardHash": "c4f50f267836c70c8024c8bd6ccd397e81cfb53bd633bae030abd43234ca8c19",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-birds-first-sleeping.webp",
+      "phoneHash": "f0059c55a0307db3d6a87ca7b63c514644b3aafa974a89ca859542e0c98cb386"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-birds-second-sleeping.webp": {
+      "sourceHash": "025d0fba44bea30e58647b181f5503c2fb5dd1ba84add71ee1b4795bed9dfd49",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-birds-second-sleeping.webp",
+      "stageHash": "025d0fba44bea30e58647b181f5503c2fb5dd1ba84add71ee1b4795bed9dfd49",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-birds-second-sleeping.webp",
+      "cardHash": "b698bd64066452dfce2e923d82447d1d467e47f46d1473aa3d46e658d2b283d3",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-birds-second-sleeping.webp",
+      "phoneHash": "d7b78e89d8147cb8eeeec09c6561ab80d2bfa45452d2dcb59ceb014a735b0488"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-clouds-first-sleeping.webp": {
+      "sourceHash": "e0a015e069000b683aa235de2f1f22cb35e34725e64eeb787bf1abefe3f75331",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-clouds-first-sleeping.webp",
+      "stageHash": "e0a015e069000b683aa235de2f1f22cb35e34725e64eeb787bf1abefe3f75331",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-clouds-first-sleeping.webp",
+      "cardHash": "32eda51c01aa79938bfa6ad8179daa3b97922ccc0316783353c897111a3f7bb2",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-clouds-first-sleeping.webp",
+      "phoneHash": "e8b466f5e40a39812e5605483f8be5a2c1e90dee185a33574feb366caabb4602"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-clouds-second-sleeping.webp": {
+      "sourceHash": "e4d3509b2554482d0b7e9d0796bc075ab90d9eb6a784fb37493c2f3996aeeda5",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-clouds-second-sleeping.webp",
+      "stageHash": "e4d3509b2554482d0b7e9d0796bc075ab90d9eb6a784fb37493c2f3996aeeda5",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-clouds-second-sleeping.webp",
+      "cardHash": "07790fedffbd4f2cdbbf5c5a43a397e1617e491ffb04c6fa083e0798c3c04ef4",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-clouds-second-sleeping.webp",
+      "phoneHash": "e525dc9f4335fd5392353730ba25a19f8475dff47ac8e81149970595da55ebab"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-frogs-first-sleeping.webp": {
+      "sourceHash": "21b3e57491527cbc625640725ab96680bfd8ba3794bd43ae49d50177242c94bc",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-frogs-first-sleeping.webp",
+      "stageHash": "21b3e57491527cbc625640725ab96680bfd8ba3794bd43ae49d50177242c94bc",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-frogs-first-sleeping.webp",
+      "cardHash": "6603c7a7b29e0b2baf4ae3464de2c11fca98d08acf0a16a8f6c3bb775880ea9d",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-frogs-first-sleeping.webp",
+      "phoneHash": "039fda3f7c3b41f4576c66d690d6564992f7fc793c858980552330e787609115"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-frogs-second-sleeping.webp": {
+      "sourceHash": "d96334069629264de85c228ee32a11b7238eb84947110f9ccbe2bffce7ad5ddb",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-frogs-second-sleeping.webp",
+      "stageHash": "d96334069629264de85c228ee32a11b7238eb84947110f9ccbe2bffce7ad5ddb",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-frogs-second-sleeping.webp",
+      "cardHash": "e33a2ab5c0b2f423400a0663ea8b89447489a1fa80ac29a53ed7418ae3bbbc5f",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-frogs-second-sleeping.webp",
+      "phoneHash": "970122aacdd75041824bc0467fa5a21c50370f8deb0572115a6a0554314e35cf"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-knights-first-sleeping.webp": {
+      "sourceHash": "35d56e595793fe639b636a433cde0cfb770b777a7ef0536a8039f2bf76985572",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-knights-first-sleeping.webp",
+      "stageHash": "35d56e595793fe639b636a433cde0cfb770b777a7ef0536a8039f2bf76985572",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-knights-first-sleeping.webp",
+      "cardHash": "d1d25755fc365e2b1214688b99a2b254b69e741516c73ac82d686b0cf01803ca",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-knights-first-sleeping.webp",
+      "phoneHash": "9c2acebae7e7053e40ae0e085a30cd8a9837f3c0ea7130c881a546fe9b9036ad"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-knights-second-sleeping.webp": {
+      "sourceHash": "ee273d857901028de44924ef65bab09504dcc97df4d6e61241e190a5c7cbbee2",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-knights-second-sleeping.webp",
+      "stageHash": "ee273d857901028de44924ef65bab09504dcc97df4d6e61241e190a5c7cbbee2",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-knights-second-sleeping.webp",
+      "cardHash": "5eff04e8828b1e5fddef63459d417c4419307d06ad8fd7cefac819e34b248ab1",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-knights-second-sleeping.webp",
+      "phoneHash": "c81147cb46cbc680f1cb317b39624f3778bc152920fd61e21c5bbe34df977d7c"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-lysistrata-first-sleeping.webp": {
+      "sourceHash": "147f47dd567d69d6fdf750d5e98468347ecc469c23c4dd8b7c4dc0a31afd0100",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-lysistrata-first-sleeping.webp",
+      "stageHash": "147f47dd567d69d6fdf750d5e98468347ecc469c23c4dd8b7c4dc0a31afd0100",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-lysistrata-first-sleeping.webp",
+      "cardHash": "d22ad5a620762de58c3c1f4e8ea844d8a184ae1c37d5d117d51e887ea554391b",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-lysistrata-first-sleeping.webp",
+      "phoneHash": "013055bb3821e5d47a745388d1868d2c63365aaf55bd565e7e16b00eab0179ec"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-lysistrata-second-sleeping.webp": {
+      "sourceHash": "62752a4fd3e76e02d259b8610e0fca71f87d18825c57992e995bcd8d168671be",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-lysistrata-second-sleeping.webp",
+      "stageHash": "62752a4fd3e76e02d259b8610e0fca71f87d18825c57992e995bcd8d168671be",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-lysistrata-second-sleeping.webp",
+      "cardHash": "85c39d003e3a85a438969d7bf53469f65375ddbbc644c134ad2b23097b40c6d6",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-lysistrata-second-sleeping.webp",
+      "phoneHash": "478a36510725378e992be3f4a0eff54cbf698ad93ca5e94d2e2f89c2353b82be"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-peace-first-sleeping.webp": {
+      "sourceHash": "afd6571b3ca950bd5c2841e75cce171c58a96c68cede24908037aaa72d5ca0f8",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-peace-first-sleeping.webp",
+      "stageHash": "afd6571b3ca950bd5c2841e75cce171c58a96c68cede24908037aaa72d5ca0f8",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-peace-first-sleeping.webp",
+      "cardHash": "cfc78a176513c61b7dd0f4b4b6bbbcfbfb09e01dc298201e04a94d5dbb73ef4a",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-peace-first-sleeping.webp",
+      "phoneHash": "0ebec14b25a8ea151c65019b8a40eb03d909abdbc8917efe44724339dc574a47"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-peace-second-sleeping.webp": {
+      "sourceHash": "978bcfe429114733851556fbf8b5d5e6d9ac173ed0a504aa4d7c03c37f8de26c",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-peace-second-sleeping.webp",
+      "stageHash": "978bcfe429114733851556fbf8b5d5e6d9ac173ed0a504aa4d7c03c37f8de26c",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-peace-second-sleeping.webp",
+      "cardHash": "ff1257a66019d29f4e254b16e73dfe57b3c923096a21b121e619997c9dbe8fe7",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-peace-second-sleeping.webp",
+      "phoneHash": "177e1c222c95d596dd7b2fb03b21272774d596d2285c491f25c460d660ed3a34"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-thesmophoria-first-sleeping.webp": {
+      "sourceHash": "8df7ee25261c1f667e2fd8040416f7becb45ad33c3d0b31ddd1bb234b0c46bd8",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-thesmophoria-first-sleeping.webp",
+      "stageHash": "8df7ee25261c1f667e2fd8040416f7becb45ad33c3d0b31ddd1bb234b0c46bd8",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-thesmophoria-first-sleeping.webp",
+      "cardHash": "4b23f4a0bdd5f7015edf2d043ebf20c27eba2b635f16669f67110dd1d932c6ab",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-thesmophoria-first-sleeping.webp",
+      "phoneHash": "e311be636f5e73bae839167f40b31246efa109a3b16c50cd27392b262e9900e1"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-thesmophoria-second-sleeping.webp": {
+      "sourceHash": "5be1dd877c23e3e340f2205afdcc888afba667efe2028dab09c074a548b865c1",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-thesmophoria-second-sleeping.webp",
+      "stageHash": "5be1dd877c23e3e340f2205afdcc888afba667efe2028dab09c074a548b865c1",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-thesmophoria-second-sleeping.webp",
+      "cardHash": "0213a890b53b4c3b106c46c125e0dd9bf9fd533c62dafff3bd059a06cd479dd0",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-thesmophoria-second-sleeping.webp",
+      "phoneHash": "593da08eed4325c9f96a896642a5f8d87a578d41f576592195039cb01d018fff"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-wasps-first-sleeping.webp": {
+      "sourceHash": "965f0c0e0eac03439be636c948d66c7bede38684b41378c0493796f60259b40c",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-wasps-first-sleeping.webp",
+      "stageHash": "965f0c0e0eac03439be636c948d66c7bede38684b41378c0493796f60259b40c",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-wasps-first-sleeping.webp",
+      "cardHash": "c019a610655588909794d48a80c8601575b760229cdc6ed8beee74e24b0aa3c6",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-wasps-first-sleeping.webp",
+      "phoneHash": "9b15ec6640d0759cc0f7bc797ebc3b1f041332a8d0386a99a2f1a7a2d4ffac55"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-wasps-second-sleeping.webp": {
+      "sourceHash": "2d5dacd4dba6d2aae97ac1da948c0989f7ad88cbbb771bcf3009b4d21f318419",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-wasps-second-sleeping.webp",
+      "stageHash": "2d5dacd4dba6d2aae97ac1da948c0989f7ad88cbbb771bcf3009b4d21f318419",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-wasps-second-sleeping.webp",
+      "cardHash": "6b519e58fde6edc0d118e0bc799d026d4f3581a55cdaff8b97adc73ecf83dd6a",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-wasps-second-sleeping.webp",
+      "phoneHash": "ce65e8e6fcfbc2abd0e801823cea2c0be356dc1eec193ff0b386e509f8718df8"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-wealth-first-sleeping.webp": {
+      "sourceHash": "cbb0c7feb76663022670bdf50cdd3277210db1c45cdd127b57ed49a4e22927c7",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-wealth-first-sleeping.webp",
+      "stageHash": "cbb0c7feb76663022670bdf50cdd3277210db1c45cdd127b57ed49a4e22927c7",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-wealth-first-sleeping.webp",
+      "cardHash": "d76f2bf1ffce6b58085e316045f62e0868aa029c25e0e6104996fa9a933243a3",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-wealth-first-sleeping.webp",
+      "phoneHash": "fd6a838ec8ae20175f7dd25709b73841a911c09607e8b5a4c9f4184acdfac8f9"
+    },
+    "assets/sleep/residents/greek-story-aristophanes-wealth-second-sleeping.webp": {
+      "sourceHash": "dcfc2f31bad27c3af2af8aec0d7b36cb87bd49338b61b68691eef42e3bb433dd",
+      "stage": "assets/sleep/residents/greek-story-aristophanes-wealth-second-sleeping.webp",
+      "stageHash": "dcfc2f31bad27c3af2af8aec0d7b36cb87bd49338b61b68691eef42e3bb433dd",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-aristophanes-wealth-second-sleeping.webp",
+      "cardHash": "ffb038d92eb42ad5001d66ee7e9d958859b007af3ae6be766ba268e92c7f1363",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-aristophanes-wealth-second-sleeping.webp",
+      "phoneHash": "ebf9de6d07bfc93b7fabe73c312a71f9d7a65802da1bbc33d3b31495cad68e5f"
+    },
+    "assets/sleep/residents/greek-story-euripides-alcestis-first-sleeping.webp": {
+      "sourceHash": "97afd6ed8437e65205a92787289567bc004cf0dfb4c860da59cd9949ba3bb8cb",
+      "stage": "assets/sleep/residents/greek-story-euripides-alcestis-first-sleeping.webp",
+      "stageHash": "97afd6ed8437e65205a92787289567bc004cf0dfb4c860da59cd9949ba3bb8cb",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-alcestis-first-sleeping.webp",
+      "cardHash": "321d0eb3e082078cc4d2da0a6473ce72209be3c6584a8798c7cc2a8b5d833456",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-alcestis-first-sleeping.webp",
+      "phoneHash": "5f5faa8d94bc780775086712a5f7660dd410f6a8fc3f462831fbceb26293e24b"
+    },
+    "assets/sleep/residents/greek-story-euripides-alcestis-second-sleeping.webp": {
+      "sourceHash": "ba463e85ad72f49e6048528339019f9822b2bd281dff2ee121d0bf22d7fe1172",
+      "stage": "assets/sleep/residents/greek-story-euripides-alcestis-second-sleeping.webp",
+      "stageHash": "ba463e85ad72f49e6048528339019f9822b2bd281dff2ee121d0bf22d7fe1172",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-alcestis-second-sleeping.webp",
+      "cardHash": "c7160b2ab2e44469bf1e49bbb2e14ed32ad554310e661d00528ded279cb84ad8",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-alcestis-second-sleeping.webp",
+      "phoneHash": "23ceac2d438ffe96c19169401272844fbe8c47275de8bbfd30e00b0802c569a6"
+    },
+    "assets/sleep/residents/greek-story-euripides-andromache-first-sleeping.webp": {
+      "sourceHash": "a08b3b41a9f7d947a2d30a89d98a91aeb80440d88682d6c9f710744d8021ae2e",
+      "stage": "assets/sleep/residents/greek-story-euripides-andromache-first-sleeping.webp",
+      "stageHash": "a08b3b41a9f7d947a2d30a89d98a91aeb80440d88682d6c9f710744d8021ae2e",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-andromache-first-sleeping.webp",
+      "cardHash": "e22cf8e0f114e20b9701cbdf4f325e5aaf8172ed92bed6dd825c10893cfffdb3",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-andromache-first-sleeping.webp",
+      "phoneHash": "f3827e84691240c7847936aaffa0568de6fbeca6e8632b6262b245cb6e9e1867"
+    },
+    "assets/sleep/residents/greek-story-euripides-andromache-second-sleeping.webp": {
+      "sourceHash": "673b19f46a4db788818a3fc54c25baf7a7c2cfbd4578d25a512097d17bc39b25",
+      "stage": "assets/sleep/residents/greek-story-euripides-andromache-second-sleeping.webp",
+      "stageHash": "673b19f46a4db788818a3fc54c25baf7a7c2cfbd4578d25a512097d17bc39b25",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-andromache-second-sleeping.webp",
+      "cardHash": "f72a082f776858f138aa448664c376afff984976e3e01b229afde780ea05f782",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-andromache-second-sleeping.webp",
+      "phoneHash": "29af2996a3d8458c4e296cfea60526edfaff513649c6e85bc6710d62589aebc2"
+    },
+    "assets/sleep/residents/greek-story-euripides-bacchae-first-sleeping.webp": {
+      "sourceHash": "f256910d0d7533bda2554b0772bb79b013243697f678fa33c473266d124e939a",
+      "stage": "assets/sleep/residents/greek-story-euripides-bacchae-first-sleeping.webp",
+      "stageHash": "f256910d0d7533bda2554b0772bb79b013243697f678fa33c473266d124e939a",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-bacchae-first-sleeping.webp",
+      "cardHash": "eb273fcfa9470c96f7db8a206ab9cfb902a7dc6344a7446b4604296d82cf4c1f",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-bacchae-first-sleeping.webp",
+      "phoneHash": "084a0b75937da38297f781c8bffe574c593f790cf4cb8a28c520875946dbe1eb"
+    },
+    "assets/sleep/residents/greek-story-euripides-bacchae-second-sleeping.webp": {
+      "sourceHash": "2c411b9ed039624a82f8954718573dd2696f7999837781ffcc3e46a389385486",
+      "stage": "assets/sleep/residents/greek-story-euripides-bacchae-second-sleeping.webp",
+      "stageHash": "2c411b9ed039624a82f8954718573dd2696f7999837781ffcc3e46a389385486",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-bacchae-second-sleeping.webp",
+      "cardHash": "2c0b5022d3f6185002d4bfa96f20a084e864e18ab62d100176c89da964823311",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-bacchae-second-sleeping.webp",
+      "phoneHash": "9414cb0a1812499312838544c77a74dceb704b58465753fe20eec793f0fe1367"
+    },
+    "assets/sleep/residents/greek-story-euripides-cyclops-first-sleeping.webp": {
+      "sourceHash": "4e6ca5c95f3ad0562b16077a86f2dc0921f3d27344370a54e2a57d855cfec88a",
+      "stage": "assets/sleep/residents/greek-story-euripides-cyclops-first-sleeping.webp",
+      "stageHash": "4e6ca5c95f3ad0562b16077a86f2dc0921f3d27344370a54e2a57d855cfec88a",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-cyclops-first-sleeping.webp",
+      "cardHash": "45e68891c1a43a4cc26c2837ebf0fab7f52cc838644649411cc9679135dbc35f",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-cyclops-first-sleeping.webp",
+      "phoneHash": "f4596075c488d4943ec38622092ffb6c73f32553aa74903aab704a549c8e9ce6"
+    },
+    "assets/sleep/residents/greek-story-euripides-cyclops-second-sleeping.webp": {
+      "sourceHash": "83024928b194a700e9541d3f816d8d178579e8df10e3ac9e313743499ff815fd",
+      "stage": "assets/sleep/residents/greek-story-euripides-cyclops-second-sleeping.webp",
+      "stageHash": "83024928b194a700e9541d3f816d8d178579e8df10e3ac9e313743499ff815fd",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-cyclops-second-sleeping.webp",
+      "cardHash": "3453b4530b63df57a6281d99e309040d197d6b7f8408b487dcf7e21950f33c8f",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-cyclops-second-sleeping.webp",
+      "phoneHash": "0ce9930056d13961b272ed58cf6a66bca90f22cc883deec974d41480ca150d85"
+    },
+    "assets/sleep/residents/greek-story-euripides-hecuba-first-sleeping.webp": {
+      "sourceHash": "26ddb6a99996d6e907b767495921daf2c105ec875231617ded84f5f0f9dc36b2",
+      "stage": "assets/sleep/residents/greek-story-euripides-hecuba-first-sleeping.webp",
+      "stageHash": "26ddb6a99996d6e907b767495921daf2c105ec875231617ded84f5f0f9dc36b2",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-hecuba-first-sleeping.webp",
+      "cardHash": "f3349017fb77eeeb45616f729ce3e0a75fd6c7e4a0901c823f03f05d5be05e4d",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-hecuba-first-sleeping.webp",
+      "phoneHash": "7468906b2b54acfa4a8bd84fea4f855ea52872020d4ee9812476a0846c115ecb"
+    },
+    "assets/sleep/residents/greek-story-euripides-hecuba-second-sleeping.webp": {
+      "sourceHash": "0a0e5908497fc1ffcb39815e767f7a0dc41c990a06b3f0e843c0d4d08afa96ad",
+      "stage": "assets/sleep/residents/greek-story-euripides-hecuba-second-sleeping.webp",
+      "stageHash": "0a0e5908497fc1ffcb39815e767f7a0dc41c990a06b3f0e843c0d4d08afa96ad",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-hecuba-second-sleeping.webp",
+      "cardHash": "4fbf036123a2357b8cf6b98a191f747c9b682cad59c4777c758bd76e93c31103",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-hecuba-second-sleeping.webp",
+      "phoneHash": "b45883fdf34fbe48c099cf1a13a38afb9646cbf7972ec23089d4d4032420c5d9"
+    },
+    "assets/sleep/residents/greek-story-euripides-heracles-first-sleeping.webp": {
+      "sourceHash": "9e5706a3fead245f20adca0bce6288b54fcc9fd4296e518390eea6b40c00e9ff",
+      "stage": "assets/sleep/residents/greek-story-euripides-heracles-first-sleeping.webp",
+      "stageHash": "9e5706a3fead245f20adca0bce6288b54fcc9fd4296e518390eea6b40c00e9ff",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-heracles-first-sleeping.webp",
+      "cardHash": "caeb420733e2bab69070fde48be3fccb37e2d75e8e126a8044ab68a57b271a15",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-heracles-first-sleeping.webp",
+      "phoneHash": "9c31f7ef74db0c229a9032273d04775e34c0c27953b8ea02187b306426ae926a"
+    },
+    "assets/sleep/residents/greek-story-euripides-heracles-second-sleeping.webp": {
+      "sourceHash": "664ccf6ba73f5af5bc662ed963b93e01f3308394facea19744a5176bcc425451",
+      "stage": "assets/sleep/residents/greek-story-euripides-heracles-second-sleeping.webp",
+      "stageHash": "664ccf6ba73f5af5bc662ed963b93e01f3308394facea19744a5176bcc425451",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-heracles-second-sleeping.webp",
+      "cardHash": "f8688b2f901880f2358bdd4c429eb1402985e3c4e91fa53c5b513b91307a883b",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-heracles-second-sleeping.webp",
+      "phoneHash": "0fa25d80ad703697651c6e12ea5fea621d7a98b04757597e372da0e569972fed"
+    },
+    "assets/sleep/residents/greek-story-euripides-hippolytus-first-sleeping.webp": {
+      "sourceHash": "378727705facca485a857cc897ca2320ef2d1961ebfab9018e78788d724a5198",
+      "stage": "assets/sleep/residents/greek-story-euripides-hippolytus-first-sleeping.webp",
+      "stageHash": "378727705facca485a857cc897ca2320ef2d1961ebfab9018e78788d724a5198",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-hippolytus-first-sleeping.webp",
+      "cardHash": "0dce2f18dd91db53119d537626749138b40a88b64a8e1119d84134465075f3dd",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-hippolytus-first-sleeping.webp",
+      "phoneHash": "bead8c590637e9b19499a53d13603357e476d3bfa1849e50fea44f9c0e641a80"
+    },
+    "assets/sleep/residents/greek-story-euripides-hippolytus-second-sleeping.webp": {
+      "sourceHash": "34c046a1617ce0e057f9604c7f0e2c42e5f3cfc07107cfdbc972587d165792b7",
+      "stage": "assets/sleep/residents/greek-story-euripides-hippolytus-second-sleeping.webp",
+      "stageHash": "34c046a1617ce0e057f9604c7f0e2c42e5f3cfc07107cfdbc972587d165792b7",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-hippolytus-second-sleeping.webp",
+      "cardHash": "bf47279e8c2199c9c0214ae43fddbebbeb36bc04123dbd7b35bab947e1a07b4d",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-hippolytus-second-sleeping.webp",
+      "phoneHash": "249f690d72a58a6c9af75120679722ad47f5c652fefba0693469da831c29f02e"
+    },
+    "assets/sleep/residents/greek-story-euripides-ion-first-sleeping.webp": {
+      "sourceHash": "314cd4aa00eea7ff3c79511576dae14049dc2f029ef87666e3d23f8381efda5b",
+      "stage": "assets/sleep/residents/greek-story-euripides-ion-first-sleeping.webp",
+      "stageHash": "314cd4aa00eea7ff3c79511576dae14049dc2f029ef87666e3d23f8381efda5b",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-ion-first-sleeping.webp",
+      "cardHash": "70d200aee85a7d802d9083f65711363fa690cf31e7accd16894eb1ff78a5bf18",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-ion-first-sleeping.webp",
+      "phoneHash": "8fdc0c13a071bbd7aee9b3703aeafc137badeb973595fd09a6af2dd01c056cc7"
+    },
+    "assets/sleep/residents/greek-story-euripides-ion-second-sleeping.webp": {
+      "sourceHash": "0d27e0f7aee8ded6bc2ca99ea4157bed3293272493e92558c71b5052e72e53d3",
+      "stage": "assets/sleep/residents/greek-story-euripides-ion-second-sleeping.webp",
+      "stageHash": "0d27e0f7aee8ded6bc2ca99ea4157bed3293272493e92558c71b5052e72e53d3",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-ion-second-sleeping.webp",
+      "cardHash": "e458d01ffc2d6a13585e8a3c0345dfe1d86f2e227cad6dbf7493c4c744c52e44",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-ion-second-sleeping.webp",
+      "phoneHash": "21a437cc75c34bcefec5b5b721ee866e924703303de79d19c440e8d015d42e89"
+    },
+    "assets/sleep/residents/greek-story-euripides-iphigenia-at-aulis-first-sleeping.webp": {
+      "sourceHash": "5447854035e886ce10a69948052cdab1edc952a686ab6129056aaad52a2808b4",
+      "stage": "assets/sleep/residents/greek-story-euripides-iphigenia-at-aulis-first-sleeping.webp",
+      "stageHash": "5447854035e886ce10a69948052cdab1edc952a686ab6129056aaad52a2808b4",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-iphigenia-at-aulis-first-sleeping.webp",
+      "cardHash": "2e5663ac02b143b71e4f063a1021fd0121aadcc9274b6d6d9490679118adf66a",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-iphigenia-at-aulis-first-sleeping.webp",
+      "phoneHash": "0f0fb97a5dc15a9d8fda8d286f747824106c2a15985c94b6b370b4ee0f0aff22"
+    },
+    "assets/sleep/residents/greek-story-euripides-iphigenia-at-aulis-second-sleeping.webp": {
+      "sourceHash": "aaf066f1d7307b563c06585e7d75bd27a21e5d364da88eb7a17842b4cb175fb2",
+      "stage": "assets/sleep/residents/greek-story-euripides-iphigenia-at-aulis-second-sleeping.webp",
+      "stageHash": "aaf066f1d7307b563c06585e7d75bd27a21e5d364da88eb7a17842b4cb175fb2",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-iphigenia-at-aulis-second-sleeping.webp",
+      "cardHash": "f3e324063267bd2ea28beee4ee348532b03240ce58d081b5fd6fcd104b2252d4",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-iphigenia-at-aulis-second-sleeping.webp",
+      "phoneHash": "72083d2336ead064c028a30ed3e7c565d685b3e6ca93aadfdb4e0d42de7b805d"
+    },
+    "assets/sleep/residents/greek-story-euripides-medea-first-sleeping.webp": {
+      "sourceHash": "3900777c03c46771ed312b5516d6fabfe572612177b8f87e760ab30def29cbdd",
+      "stage": "assets/sleep/residents/greek-story-euripides-medea-first-sleeping.webp",
+      "stageHash": "3900777c03c46771ed312b5516d6fabfe572612177b8f87e760ab30def29cbdd",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-medea-first-sleeping.webp",
+      "cardHash": "c0e6bf2263cc10f5da9ffc71fa123c249feaa6d5b17569b0ed74bbe85251b32c",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-medea-first-sleeping.webp",
+      "phoneHash": "e8319788d76d1ce850cdb2370610c995b1e8c2668f023a193f5a7e8e109923dc"
+    },
+    "assets/sleep/residents/greek-story-euripides-medea-second-sleeping.webp": {
+      "sourceHash": "24950a4f1a7f2c960c48c035e078932ced26c77e2091fe003c5c3dadb27c3edb",
+      "stage": "assets/sleep/residents/greek-story-euripides-medea-second-sleeping.webp",
+      "stageHash": "24950a4f1a7f2c960c48c035e078932ced26c77e2091fe003c5c3dadb27c3edb",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-medea-second-sleeping.webp",
+      "cardHash": "53c7a037fb8ccd8dc1c1e2c431a83b67d5d70de71da369b37b222f1425208fe6",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-medea-second-sleeping.webp",
+      "phoneHash": "4d48579008198dba10e03b8dc75a2fa113f7e21c1e6d00eeee0a27f838f92bf6"
+    },
+    "assets/sleep/residents/greek-story-euripides-orestes-first-sleeping.webp": {
+      "sourceHash": "9a0880a44d4ffddcb8d7a3fe1b256a48a50f65f622ebbb58e88d27f73f9a9435",
+      "stage": "assets/sleep/residents/greek-story-euripides-orestes-first-sleeping.webp",
+      "stageHash": "9a0880a44d4ffddcb8d7a3fe1b256a48a50f65f622ebbb58e88d27f73f9a9435",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-orestes-first-sleeping.webp",
+      "cardHash": "e29b264fc4511aad10e1967f22b6cdf5bf5819f2416dba9f937a3ae86dfe2c6e",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-orestes-first-sleeping.webp",
+      "phoneHash": "b2f34b758c830bf7bc982df5066d0403510f4014ab109476b9802ebec5c8424f"
+    },
+    "assets/sleep/residents/greek-story-euripides-orestes-second-sleeping.webp": {
+      "sourceHash": "c717863dd3477edee81c6bd0524f1ed3115c24fb6802c72196b0b19b680c1fd9",
+      "stage": "assets/sleep/residents/greek-story-euripides-orestes-second-sleeping.webp",
+      "stageHash": "c717863dd3477edee81c6bd0524f1ed3115c24fb6802c72196b0b19b680c1fd9",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-orestes-second-sleeping.webp",
+      "cardHash": "103cdcf116019a5394d443e17b30b12c7513edb51abe0fa51ef9013350d70db5",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-orestes-second-sleeping.webp",
+      "phoneHash": "49d3f835698a24e21ba5e7c4acf90bd02f6757f80278fbcc33ec1bf4e1b1a4cc"
+    },
+    "assets/sleep/residents/greek-story-euripides-phoenician-women-first-sleeping.webp": {
+      "sourceHash": "1021b10421db8a4b4464292daae109aeef10ab3c53b2c0e637afdcdf15dfa8d3",
+      "stage": "assets/sleep/residents/greek-story-euripides-phoenician-women-first-sleeping.webp",
+      "stageHash": "1021b10421db8a4b4464292daae109aeef10ab3c53b2c0e637afdcdf15dfa8d3",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-phoenician-women-first-sleeping.webp",
+      "cardHash": "c114b916d60e8bab5ab9cb11e4ab7a1fc4f4fb1a9f3a06ca15f4e3e2fb6ddcae",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-phoenician-women-first-sleeping.webp",
+      "phoneHash": "459c2ebf147e11a78f0e7c241b8e058c51fd714aa3d4de88c4aaf6998367c6ef"
+    },
+    "assets/sleep/residents/greek-story-euripides-phoenician-women-second-sleeping.webp": {
+      "sourceHash": "3f64a3b09efd99b5c27e1adfbc42c9b29850506ec3fd64dd5ed40fea257e195a",
+      "stage": "assets/sleep/residents/greek-story-euripides-phoenician-women-second-sleeping.webp",
+      "stageHash": "3f64a3b09efd99b5c27e1adfbc42c9b29850506ec3fd64dd5ed40fea257e195a",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-phoenician-women-second-sleeping.webp",
+      "cardHash": "2d66c59c2b15246ae9390ad126f0053f562b85ace4c835b77aef8134b4b2f511",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-phoenician-women-second-sleeping.webp",
+      "phoneHash": "4d9bd39ed0d4d9b497b1207429ff2d2a63761d8387d20422be060b669ed33257"
+    },
+    "assets/sleep/residents/greek-story-euripides-rhesus-first-sleeping.webp": {
+      "sourceHash": "7d9fd261af0e58e222ff91f5022e6fcc41db43fd124aeb9a147977fcd704dc2b",
+      "stage": "assets/sleep/residents/greek-story-euripides-rhesus-first-sleeping.webp",
+      "stageHash": "7d9fd261af0e58e222ff91f5022e6fcc41db43fd124aeb9a147977fcd704dc2b",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-rhesus-first-sleeping.webp",
+      "cardHash": "91d0da290dd180166f39eee48f0a69eb456996c4a5db92a70c667a6bf31a3be0",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-rhesus-first-sleeping.webp",
+      "phoneHash": "03c1a93e62802b6fb9a95845fdda998d07160739e6ce6d1ee8ca2ac4870a5681"
+    },
+    "assets/sleep/residents/greek-story-euripides-rhesus-second-sleeping.webp": {
+      "sourceHash": "91eb21068b473750bd4cf7692cf64b479f81ca7a7df90fb1663449a10a0e26b9",
+      "stage": "assets/sleep/residents/greek-story-euripides-rhesus-second-sleeping.webp",
+      "stageHash": "91eb21068b473750bd4cf7692cf64b479f81ca7a7df90fb1663449a10a0e26b9",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-rhesus-second-sleeping.webp",
+      "cardHash": "1b738090c7e834faa713a19fb3f3dd3b5dba4d21d4d61893cec9002b74e4afd3",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-rhesus-second-sleeping.webp",
+      "phoneHash": "05931537c3bf3942afd9091fb941ae01c92855c0df4435c858f9ba44d6afda9c"
+    },
+    "assets/sleep/residents/greek-story-euripides-tauris-first-sleeping.webp": {
+      "sourceHash": "60159bb2807d405b774017a2ec27c2ca24798cac26701850d54d3aad317a371f",
+      "stage": "assets/sleep/residents/greek-story-euripides-tauris-first-sleeping.webp",
+      "stageHash": "60159bb2807d405b774017a2ec27c2ca24798cac26701850d54d3aad317a371f",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-tauris-first-sleeping.webp",
+      "cardHash": "612efb592d58ca957a1b55325a6b94a2625a1aaaf6e4a875e64ff307cc56d2d6",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-tauris-first-sleeping.webp",
+      "phoneHash": "71a0f3e2be3ae257261e4220f4c10d7ee53477fa5381929a27ff15c5564a2e00"
+    },
+    "assets/sleep/residents/greek-story-euripides-tauris-second-sleeping.webp": {
+      "sourceHash": "32e0c5294648a87043adf026315eb2e82aaa3e8ceced6769fba3593287f5d161",
+      "stage": "assets/sleep/residents/greek-story-euripides-tauris-second-sleeping.webp",
+      "stageHash": "32e0c5294648a87043adf026315eb2e82aaa3e8ceced6769fba3593287f5d161",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-tauris-second-sleeping.webp",
+      "cardHash": "41cfcc280960c336620a5c604518230fa518c1e6771620b905affa76e46f54eb",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-tauris-second-sleeping.webp",
+      "phoneHash": "15b35e5e4acd573cc9e20da89e0b30cd3293d824b671ddd2b0b32e46fefc3bc0"
+    },
+    "assets/sleep/residents/greek-story-euripides-trojan-women-first-sleeping.webp": {
+      "sourceHash": "c5656052e905dd53168bcec4082472fb339b557fa20520ef25dfb3cf10889e1c",
+      "stage": "assets/sleep/residents/greek-story-euripides-trojan-women-first-sleeping.webp",
+      "stageHash": "c5656052e905dd53168bcec4082472fb339b557fa20520ef25dfb3cf10889e1c",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-trojan-women-first-sleeping.webp",
+      "cardHash": "c14314473871c1d898ab2727542f51a07d097c00afd70071299c9dbaff9082df",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-trojan-women-first-sleeping.webp",
+      "phoneHash": "293fa6346ade769e28b43e950079444ee70eb52d2605aa9da8b66cdc9fcbbde4"
+    },
+    "assets/sleep/residents/greek-story-euripides-trojan-women-second-sleeping.webp": {
+      "sourceHash": "7f8c844a8ec18bab26a18a22c644f588b3da9311a100bef9106644d3473eac55",
+      "stage": "assets/sleep/residents/greek-story-euripides-trojan-women-second-sleeping.webp",
+      "stageHash": "7f8c844a8ec18bab26a18a22c644f588b3da9311a100bef9106644d3473eac55",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-euripides-trojan-women-second-sleeping.webp",
+      "cardHash": "06b7c33abf391d4dc502fb8309854eab300734715488ecfebdd7017f04fc59f5",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-euripides-trojan-women-second-sleeping.webp",
+      "phoneHash": "5125e6dde5bbd6efc3b03fc1c2a866f29ddbe02b7c497dd95acff569f4e0bbdd"
+    },
+    "assets/sleep/residents/greek-story-sophocles-oedipus-tyrannus-first-sleeping.webp": {
+      "sourceHash": "af5656f207697f777ffc02ad26954c0cce590fd38c22beebc3cf0e8755024d94",
+      "stage": "assets/sleep/residents/greek-story-sophocles-oedipus-tyrannus-first-sleeping.webp",
+      "stageHash": "af5656f207697f777ffc02ad26954c0cce590fd38c22beebc3cf0e8755024d94",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-sophocles-oedipus-tyrannus-first-sleeping.webp",
+      "cardHash": "95c98c3079a31af1f0684444f5a805767dba9f2683daced5417f56487e6122c5",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-sophocles-oedipus-tyrannus-first-sleeping.webp",
+      "phoneHash": "e38a294244eda79376abfe05c1a76e78a64b66c1731ba01b4ef12778ff2159fd"
+    },
+    "assets/sleep/residents/greek-story-sophocles-philoctetes-first-sleeping.webp": {
+      "sourceHash": "8dca36f4155e7bacc8ea8a8986dea7d54339f023d2b6dab58bbf6190d6f41dd2",
+      "stage": "assets/sleep/residents/greek-story-sophocles-philoctetes-first-sleeping.webp",
+      "stageHash": "8dca36f4155e7bacc8ea8a8986dea7d54339f023d2b6dab58bbf6190d6f41dd2",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-sophocles-philoctetes-first-sleeping.webp",
+      "cardHash": "630d994baf10e4020073c438139c33ea94237962f5244b94c3b904b0050d46b4",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-sophocles-philoctetes-first-sleeping.webp",
+      "phoneHash": "ed16b09361fc8592c8a277f27cea180bb92ac23569026d03d7e36b94a6a8fd51"
+    },
+    "assets/sleep/residents/greek-story-sophocles-philoctetes-second-sleeping.webp": {
+      "sourceHash": "389e741765154ba00774da2a974bd7f82a62f9e49a784444263ccc06da12d976",
+      "stage": "assets/sleep/residents/greek-story-sophocles-philoctetes-second-sleeping.webp",
+      "stageHash": "389e741765154ba00774da2a974bd7f82a62f9e49a784444263ccc06da12d976",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-sophocles-philoctetes-second-sleeping.webp",
+      "cardHash": "d7577047a21374fb36e9ae588ca14e9f19913d93a08b0deb91745434ef5928e6",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-sophocles-philoctetes-second-sleeping.webp",
+      "phoneHash": "570ab75ee89b9fc7b73300b38b8012fd9371ece65dba127629237bd98b6ef31b"
+    },
+    "assets/sleep/residents/greek-story-sophocles-women-of-trachis-first-sleeping.webp": {
+      "sourceHash": "9e9ef7525c57025a21df7aa6d4435f2c212e575e194bcc49a8826fc6561abd73",
+      "stage": "assets/sleep/residents/greek-story-sophocles-women-of-trachis-first-sleeping.webp",
+      "stageHash": "9e9ef7525c57025a21df7aa6d4435f2c212e575e194bcc49a8826fc6561abd73",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-sophocles-women-of-trachis-first-sleeping.webp",
+      "cardHash": "80ed77c120fbcbaed25baf94af5e6d82e57b85e45259d1e5c47eae4355322471",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-sophocles-women-of-trachis-first-sleeping.webp",
+      "phoneHash": "0f7d32bce5a8c2b2be735e43e2644f3997b1077b782768b0dfde02735340b1a8"
+    },
+    "assets/sleep/residents/greek-story-sophocles-women-of-trachis-second-sleeping.webp": {
+      "sourceHash": "549bc19a6fcfaf037571b27d59e4676474732baaf06db7d80eb8ab34fa9b4e4b",
+      "stage": "assets/sleep/residents/greek-story-sophocles-women-of-trachis-second-sleeping.webp",
+      "stageHash": "549bc19a6fcfaf037571b27d59e4676474732baaf06db7d80eb8ab34fa9b4e4b",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-story-sophocles-women-of-trachis-second-sleeping.webp",
+      "cardHash": "6821bc1b988bd01df5b15a92a8d5d5a5bfdfbed25649a4f35ab99945e29ae9c2",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-story-sophocles-women-of-trachis-second-sleeping.webp",
+      "phoneHash": "aaeb0878fa02297d05acfeb3803ad90d3953c25077f13101bb45892541570116"
+    },
     "assets/sleep/residents/greek-temple-attendant-sleeping.webp": {
       "sourceHash": "904ca7426fdeb8e6f0bf7596440aa5b64ee36fae60dcb1d21ce92c3e39ca1a14",
       "stage": "assets/sleep/residents/greek-temple-attendant-sleeping.webp",
@@ -9835,6 +11230,15 @@
       "cardHash": "8c83116ce318d048726c619399aa57348aec3060d5907e9554c2654a8f26a054",
       "phone": "assets/optimized/phone/webp/sleep/residents/greek-temple-attendant-sleeping.webp",
       "phoneHash": "20170d9027f5bf043f4cc2774597bbb31fff8cb3336d4a47fe9ef5482fa819bc"
+    },
+    "assets/sleep/residents/greek-theban-guard-sleeping.webp": {
+      "sourceHash": "a634a8aef532afefcff19fb6fdf7393dbbb5a168896299945386591b05a2f2b4",
+      "stage": "assets/sleep/residents/greek-theban-guard-sleeping.webp",
+      "stageHash": "a634a8aef532afefcff19fb6fdf7393dbbb5a168896299945386591b05a2f2b4",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-theban-guard-sleeping.webp",
+      "cardHash": "e974fef2f4ca0cafbc51f7900c4028a443823512df6db5bbe5f6792b7a9a1cd0",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-theban-guard-sleeping.webp",
+      "phoneHash": "bcc2f5e648c6982916fbb3e84250c709c75aca9fc0d7482705ccf0c2c71f4676"
     },
     "assets/sleep/residents/greek-theseus-sleeping.webp": {
       "sourceHash": "c2979ca408c57c4faf6c6c5b080c86021e944bdd4eb6d8992891ad8eabe4d10a",
@@ -10006,6 +11410,24 @@
       "cardHash": "84c30fa67637ec820d28412df051424ab79a66b9745b6b446f34c24cb41e68e5",
       "phone": "assets/optimized/phone/webp/sleep/residents/rati-sleeping.webp",
       "phoneHash": "7504a3f0a8a91c16d0dcba842a52c6974e4985a2e88a29797e3f9269ef1fa928"
+    },
+    "assets/sleep/residents/ratiradio-rati-sleeping.webp": {
+      "sourceHash": "4765ee15470a5e26952104d45c5b9311c020358a7e8934479172d8fadaabce41",
+      "stage": "assets/sleep/residents/ratiradio-rati-sleeping.webp",
+      "stageHash": "4765ee15470a5e26952104d45c5b9311c020358a7e8934479172d8fadaabce41",
+      "card": "assets/optimized/card/webp/sleep/residents/ratiradio-rati-sleeping.webp",
+      "cardHash": "b65484b061ebb3a8f0c8f17703049ba77775ed7564f6b743df1531886521d3b6",
+      "phone": "assets/optimized/phone/webp/sleep/residents/ratiradio-rati-sleeping.webp",
+      "phoneHash": "14a5deee74a3942e0f3eda1049a537f555370f54a95bb6dd0e15a68f31f1cc15"
+    },
+    "assets/sleep/residents/ratiradio-raven-sleeping.webp": {
+      "sourceHash": "298057f673704a2686ada2056abf12c42a68e096940765c178ed6c61482db361",
+      "stage": "assets/sleep/residents/ratiradio-raven-sleeping.webp",
+      "stageHash": "298057f673704a2686ada2056abf12c42a68e096940765c178ed6c61482db361",
+      "card": "assets/optimized/card/webp/sleep/residents/ratiradio-raven-sleeping.webp",
+      "cardHash": "5df3181845f846a9cafd17b6b511a95ec22c3b6458ae208a77e8379448e03361",
+      "phone": "assets/optimized/phone/webp/sleep/residents/ratiradio-raven-sleeping.webp",
+      "phoneHash": "e7c96426274fa6134ddbf430312b05c914a1770b52927b1d6fe0315c9d0eb08e"
     },
     "assets/sleep/residents/skull-sleeping.webp": {
       "sourceHash": "7dcb340c0bc6c3f2f140314bbb62236e03dffc41b9b81868ef3591dff1cef606",
@@ -10258,6 +11680,15 @@
       "cardHash": "ad2637201b2531de4f3fc925e03112ab6e5538f3b88c1446f21a2452d33cbda4",
       "phone": "assets/optimized/phone/webp/solar-temple/practice-court.webp",
       "phoneHash": "2ab97f962421cb8980d0ccd7202e9d9c7b400a6783aa6bbbc937e9e92028af64"
+    },
+    "assets/solar-temple/return-bell-cutout.webp": {
+      "sourceHash": "98a9d8005f34ed4a9f3dd7678a629e35a5841c3ca14705fae5d7fd0850fd1afe",
+      "stage": "assets/solar-temple/return-bell-cutout.webp",
+      "stageHash": "98a9d8005f34ed4a9f3dd7678a629e35a5841c3ca14705fae5d7fd0850fd1afe",
+      "card": "assets/optimized/card/webp/solar-temple/return-bell-cutout.webp",
+      "cardHash": "639fab0fa09429f92a8c0620858dc970b16618b87f2bfa88b625b4437c643b2c",
+      "phone": "assets/optimized/phone/webp/solar-temple/return-bell-cutout.webp",
+      "phoneHash": "42b0e8520fa56699785b7242665df7799c4cc99f68313bb86e6cee041076a421"
     },
     "assets/solar-temple/return-bell.webp": {
       "sourceHash": "e1e23613f2ff503d2011a224e1b810f49cf4e01ee8e252036d1916ff4ac77e2f",

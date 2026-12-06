@@ -242,6 +242,9 @@ it("accepts a later reflection after a real Sleep long rest at a sanctuary", () 
     dream: "glimpse",
   });
   const world = dispatchShared({ op: "create", save: encodeSave(s) }).world;
+  expect(world.memories.vale.innerLife.dreams).toEqual([
+    { turn: waking.turn, card: s.actors.vale.glimpse.id, text: null },
+  ]);
   const context = reflectionContext({
     ...world,
     playerActorId: "vale",
@@ -284,6 +287,7 @@ it("accepts a later reflection after a real Sleep long rest at a sanctuary", () 
   });
   expect(life.dreams.at(-1)).toEqual({
     turn: waking.turn,
+    card: s.actors.vale.glimpse.id,
     text: entry.reflection.dream,
   });
   // An ordinary long rest brings a thought and no dream.
@@ -358,6 +362,8 @@ it("gives a shared sleeper woken by another seat's play its dream at its own nex
     dispatchShared({ op: "view", world, actor, ...seats }).world;
   expect(reflectionContext(own("mara"))).toMatchObject({ resting: "mara" });
   expect(reflectionContext(own("mara")).rest).toBeUndefined();
+  expect(own("mara").memories.vale.innerLife).toBeUndefined();
+  const [dream] = world.memories.vale.innerLife.dreams;
   // Vale's next play, whatever it is, is the scene she wakes into.
   run("vale", (a) => a.kind === "move");
   const context = reflectionContext(own("vale"));
@@ -391,7 +397,7 @@ it("gives a shared sleeper woken by another seat's play its dream at its own nex
     entries: [entry],
   }).world;
   expect(done.memories.vale.innerLife.dreams.at(-1)).toEqual({
-    turn: world.turn,
+    ...dream,
     text: entry.reflection.dream,
   });
   // Only once: her play after that is no longer the waking scene.

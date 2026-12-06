@@ -7,6 +7,8 @@ import { portraitFormForSource } from "./rarity-portraits.mjs";
 import { castCombatStem } from "./cast-combat-art.mjs";
 import { fightPortrait } from "./mood-art.mjs";
 import { tiresiasCombatArt } from "./tiresias-art.mjs";
+import { oedipusCombatArt } from "./oedipus-art.mjs";
+import { antigoneCombatArt } from "./antigone-art.mjs";
 import poseFit from "./assets/combat/pose-fit.json" with { type: "json" };
 
 const players = new Set(humanAvatarIds);
@@ -19,6 +21,10 @@ export function combatPortrait(id, pose, source, facing) {
   if (own) return `./${own}`;
   const tierArt = tiresiasCombatArt(id, pose, source);
   if (tierArt) return `./${tierArt}`;
+  const oedipus = oedipusCombatArt(id, pose, source);
+  if (oedipus) return `./${oedipus}`;
+  const antigone = antigoneCombatArt(id, pose, source);
+  if (antigone) return `./${antigone}`;
   const form = portraitFormForSource(id, source),
     stem = castCombatStem(id, source);
   if (

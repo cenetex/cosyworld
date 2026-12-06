@@ -31,6 +31,7 @@ import {
   ajaxTalk,
   ajaxMove,
   ajaxState,
+  waitBeside,
 } from "./helpers/greek-ajax.mjs";
 
 const pack = packDefinition("greek-drama");
@@ -200,7 +201,7 @@ describe("Earth Beside the Ships", () => {
     ]) {
       const world = talkTo(
         ajaxMove(camp, place),
-        `greek-ajax-${speaker}`,
+        speaker === "odysseus" ? "greek-odysseus" : `greek-ajax-${speaker}`,
         `shield-${speaker}`,
       );
       expect(
@@ -243,7 +244,7 @@ describe("Earth Beside the Ships", () => {
     expect(graveRite(world)).toBe("greek-ajax-bury-public");
   });
   it("records the exact plea on Talk before any optional narration", () => {
-    let world = shieldDelivered();
+    let world = waitBeside(shieldDelivered(), "greek-ajax-teucer");
     const topic = pack.topics.find(({ id }) => id === "greek-ajax-plea");
     expect(world.items["greek-ajax-plea"]).toBeUndefined();
     const talk = legalActions(world).find(
