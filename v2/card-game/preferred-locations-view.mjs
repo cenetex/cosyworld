@@ -63,7 +63,8 @@ export function createPreferredLocationsView(stage, art, cast) {
       figure.style.maxHeight = `${maxHeight}px`;
       figure.style.minHeight = `${Math.min(maxHeight, stageBox.height * 0.4 * scale, 140 * scale)}px`;
       const { width, height } = figure.getBoundingClientRect();
-      const image = figure.querySelector(".portrait-body > img");
+      const image = figure.dataset.pose === "sleep"
+        ? figure.querySelector(".portrait-body > img") : null;
       const imageHeight = image?.naturalWidth
         ? Math.min(height, width * image.naturalHeight / image.naturalWidth) : height;
       const emptyTop = figure.dataset.pose === "sleep"
