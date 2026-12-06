@@ -1,7 +1,8 @@
 import { dormant, entityActive, packPeople, wasOf } from "../pack-registry.mjs";
-import { fateAvatars, humanAvatars } from "../human-cast.mjs";
-import { levelTier } from "../level-tiers.mjs";
-import { canonicalFate, CURSE_FORMS, CURSES, seeded, turnForm } from "./fates.mjs";
+import { fateAvatars, humanAvatarIds, humanAvatars } from "../human-cast.mjs";
+import { levelFor, levelTier } from "../level-tiers.mjs";
+import { aimMad, canonicalFate, CURSE_FORMS, CURSES, madWant, seeded, turnForm } from "./fates.mjs";
+import { releaseQuest } from "../want.mjs";
 import { residentForm } from "./forms.mjs";
 
 const DRAWERS = humanAvatars.filter((a) => a.carriesFates).map((a) => a.id);
@@ -83,7 +84,7 @@ function activeFates(world, id) {
 }
 
 export const bearers = (s) => Object.keys(s.actors).filter((id) => Array.isArray(s.actors[id].fateStack)).sort();
-const heldFate = (s, id, fate) =>
+export const heldFate = (s, id, fate) =>
   activeFates(s, id).includes(fate) || Object.hasOwn(s.actors[id].fateCards ?? {}, fate);
 export const fateComing = (s, id, fate) =>
   [...bearers(s).map((bearer) => s.actors[bearer].fateStack), s.actors[fateKeeper(s)]?.fateQueue ?? []]
@@ -160,10 +161,31 @@ export function passFateCards(s, level) {
   }
 }
 
+export function settleMadness(s) {
+  for (const [id, a] of Object.entries(s.actors)) {
+    const aimed = madWant(a.want), cursed = Object.hasOwn(a.curses ?? {}, "mad");
+    if (a.fate || !(aimed || cursed) || (aimed && !heldFate(s, a.want.target, "death"))) continue;
+    if (!aimed && aimMad(s, id, a)) continue;
+    if (cursed) {
+      delete a.curses.mad;
+      delete a.fateCards?.mad;
+    }
+    if (!aimed) continue;
+    if (!humanAvatarIds.includes(id)) {
+      a.level ??= levelFor(a.xp);
+      a.xp += 1;
+    }
+    a.metTurn = s.turn;
+    releaseQuest(a, a.want);
+    if (!a.want) a.content = true;
+  }
+}
+
 export function settleCurses(s, level, reach) {
   for (const [id, a] of Object.entries(s.actors))
     if (a.fate?.turn === s.turn && !Object.hasOwn(a.fate, "mourner")) a.fate.mourner = bereave(s, id);
   passFateCards(s, level);
+  settleMadness(s);
   armFates(s, reach);
 }
 

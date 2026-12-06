@@ -158,6 +158,11 @@ describe("want data", () => {
         target: "greek-troy",
         step: { verb: "lay", items: ["greek-shelter-blanket"] },
       },
+      "greek-story-aeschylus-eumenides-first": {
+        kind: "place",
+        target: "greek-areopagus",
+        step: { verb: "lay", items: ["greek-olive-sprig"] },
+      },
       "greek-story-aeschylus-prometheus-bound-first": { kind: "item", target: "greek-healing-earth" },
       "greek-story-aristophanes-peace-second": { kind: "item", target: "greek-gold-cup" },
       "greek-story-euripides-hecuba-second": { kind: "item", target: "greek-muster-seal" },
