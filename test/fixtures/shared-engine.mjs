@@ -157,7 +157,9 @@ function originalWeavers(packs) {
   greek.release.choices = greek.release.choices.filter((id) => !removed.has(id));
 
   const odysseus = greek.avatars["greek-odysseus"], bowstring = greek.items[string];
-  odysseus.heirloom = [loom, "greek-story-sophocles-philoctetes-object", string];
+  const bow = "greek-story-sophocles-philoctetes-object";
+  odysseus.heirloom = [loom, bow, string];
+  delete greek.items[bow].reservedUntil;
   odysseus.seed = "Odysseus of Ithaca, who left Penelope at her loom.";
   delete odysseus.values[string];
   delete odysseus.wants;
