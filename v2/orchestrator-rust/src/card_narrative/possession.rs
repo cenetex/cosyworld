@@ -275,7 +275,7 @@ impl Scene<'_> {
             [nothing, but, tail @ ..] if nothing == "nothing" && but == "but" => tail,
             _ => object,
         };
-        Some((owners, hand, object))
+        (first(object) != "to").then_some((owners, hand, object))
     }
 
     fn subject_claim(&self, words: &[String]) -> Option<bool> {
@@ -369,24 +369,30 @@ fn figurative(noun: &str) -> bool {
     IDIOMS.split_whitespace().any(|word| word == noun)
 }
 
-fn scoped_out(before: &[String]) -> bool {
+fn scoped_out(words: &[String], at: usize, scene: &Scene) -> bool {
     const CONDITIONAL: &str =
-        "if when once unless whether wish imagine suppose perhaps maybe would \
+        "if when once unless whether wish hope imagine suppose perhaps maybe would \
         could might remember remembered yesterday saw said";
     const INTENT: &[&str] = &[
-        "put", "place", "lay", "take", "bring", "want", "need", "let",
+        "put", "place", "lay", "take", "bring", "want", "need", "let", "help", "helping",
     ];
-    let clause = before
-        .rsplit(|w| matches!(w.as_str(), "," | "but" | "yet"))
-        .next()
-        .unwrap_or(before);
+    let start = words[..at]
+        .iter()
+        .rposition(|w| matches!(w.as_str(), "," | "but" | "yet"))
+        .map_or(0, |i| i + 1);
+    let clause = &words[start..at];
     if clause
         .iter()
         .any(|word| CONDITIONAL.split_whitespace().any(|mark| mark == word))
     {
         return true;
     }
-    let clause = clause.rsplit(|w| w == "and").next().unwrap_or(clause);
+    // "and cloth" is another object of the negated verb. "and you have"
+    // introduces a separate assertion with its own subject and polarity.
+    let independent = (start..at)
+        .rev()
+        .find(|&i| words[i] == "and" && scene.owner_verb(&words[i + 1..]).is_some());
+    let clause = &words[independent.map_or(start, |i| i + 1)..at];
     matches!(first(skip(clause, &["please", "now"])), "hold" | "keep")
         || clause.iter().any(|word| {
             INTENT.contains(&word.as_str())
@@ -418,7 +424,7 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
         let mut at = 0;
         while at < words.len() {
             let tail = &words[at..];
-            if !scoped_out(&words[..at])
+            if !scoped_out(&words, at, &scene)
                 && (scene.subject_claim(tail) == Some(false)
                     || scene.item_claim(tail) == Some(false))
             {
@@ -487,6 +493,7 @@ mod tests {
             ),
             ("greek-ismene", "I know you’re holding oil."),
             ("greek-ismene", "I see you with oil in your hand."),
+            ("greek-ismene", "I see you holding oil."),
             ("greek-ismene", "You have nothing but oil."),
         ] {
             assert!(!consistent(line, &c, speaker), "{line}");
@@ -502,6 +509,9 @@ mod tests {
             ("vale", "Do you have the cloth?"),
             ("vale", "Put the cloth in my hands."),
             ("vale", "I don't have the oil."),
+            ("vale", "I don't have oil and cloth in my hands."),
+            ("greek-ismene", "Happy to help you carry the oil, Vale."),
+            ("greek-ismene", "Show me the cloth you have to bring."),
             ("vale", "I have a question."),
             ("vale", "I hold my breath."),
             ("vale", "I hold a grudge."),
