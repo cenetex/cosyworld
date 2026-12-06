@@ -339,17 +339,19 @@ mod tests {
             "in Creon's Writ, by Creon: {}",
             claim["text"].as_str().unwrap()
         );
-        assert!(
-            known
-                .as_array()
-                .unwrap()
-                .iter()
-                .any(|fact| fact.as_str().is_some_and(|fact| fact.contains(&writ))),
-            "{known}"
-        );
-        for line in known.as_array().unwrap() {
-            assert!(guard["facts"].as_array().unwrap().contains(line), "{line}");
-        }
+        let known = known.as_array().unwrap();
+        let talk = guard["facts"].as_array().unwrap();
+        let writ_fact = known
+            .iter()
+            .find(|fact| fact.as_str().is_some_and(|text| text.contains(&writ)))
+            .expect("the guard remembers reading Creon's Writ");
+        assert!(talk.contains(writ_fact), "{talk:?}");
+
+        let sailing = "Ships for Piraeus Quays leave";
+        let mentions_sailing =
+            |fact: &Value| fact.as_str().is_some_and(|text| text.contains(sailing));
+        assert!(known.iter().any(mentions_sailing), "{known:?}");
+        assert!(!talk.iter().any(mentions_sailing), "{talk:?}");
     }
 
     #[test]

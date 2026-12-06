@@ -235,6 +235,15 @@ try {
         { key, save },
       );
       let itemReply = null;
+      await page.route("**/card-game/memory-summaries", async (route) => {
+        const { actor, places } = route.request().postDataJSON();
+        assert.equal(actor, "vale");
+        await route.fulfill({ json: {
+          summaries: places
+            .filter((place) => /Pip|"moth"/u.test(JSON.stringify(place)))
+            .map(({ id }) => ({ id, text: "I asked Pip to wait for me by the water." })),
+        } });
+      });
       await page.route("**/card-game/text", async (route) => {
         const input = route.request().postDataJSON();
         await route.fulfill({
@@ -600,6 +609,8 @@ try {
       await page.evaluate(() =>
         document.querySelector("#history-button").click(),
       );
+      await page.waitForFunction(() =>
+        !document.querySelector("#messages").innerText.includes("Remembering…"));
       assert.match(await page.locator("#messages").innerText(), /Memories[\s\S]+Pip/u);
       const memory = await page.evaluate((key) =>
         JSON.parse(localStorage.getItem(key)).log.map(({ text }) => text).join("\n"), key);
