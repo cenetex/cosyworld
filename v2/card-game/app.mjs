@@ -125,8 +125,6 @@ import {
   questCaption,
   questHeading,
   questLabel as questCardLabel,
-  questBox,
-  questGround,
   handWithQuest,
   questId,
   questNear,
@@ -138,7 +136,7 @@ import {
   questVerb,
 } from "./quest-card.mjs";
 import { pickedQuestAction } from "./quest-action.mjs";
-import { actionScene, questScreen } from "./quest-screen.mjs";
+import { actionScene, questCardView, questSceneView, questScreen } from "./quest-screen.mjs";
 import { besideOwners, notBehindOwners, questStack, syncTableFold, tableBack, tableOwner, tableQuest, tableQuests } from "./quest-hand.mjs";
 import { createLandingWorld, newRunSeed } from "./pack-landing.mjs";
 import { beginPipJourney, createPipWorld, pipHeard } from "./pip-landing.mjs";
@@ -3134,33 +3132,10 @@ const questArt = {
   place: placeArt,
   back: cardBack,
 };
-function questView(quest) {
-  if (quest.kind === "arcanum")
-    return { kind: quest.kind, art: quest.art ?? tarotBack(quest.face) };
-  const covered = questCovered(quest);
-  return {
-    verb: questVerb(world, quest, covered),
-    actor: quest.actor,
-    kind: quest.kind,
-    target: quest.target,
-    covered,
-    here: questGround(world, quest, covered, known),
-    hereCovered: Boolean(quest.step?.at && !known(quest.step.at)),
-    to: quest.step?.to,
-    toCovered: Boolean(quest.step?.to && !known(quest.step.to)),
-    atCovered: questBox(quest, known),
-    at: quest.step?.at,
-  };
-}
+const questView = (quest) => questSceneView(world, quest, known, questCovered(quest));
 const questLabel = (quest, near) => questCardLabel(quest, near, shownQuestCaption(quest, false), known);
 function questFace(quest, verb) {
-  const rite = quest.kind !== "arcanum" && quest.art
-    ? { ...questView({ ...quest, ...quest.goal }), here: quest.target }
-    : null;
-  const screen = questScreen(
-    rite ? { ...rite, actor: quest.goal ? rite.actor : null } : questView(quest),
-    rite ? { ...questArt, place: () => quest.art } : questArt,
-  );
+  const screen = questScreen(questCardView(quest, questView, known), questArt);
   if (quest.face === "down") return [screen];
   const head = node("span", undefined, "quest-head");
   head.append(
@@ -4316,14 +4291,14 @@ function renderLog(open = $("history-dialog").open) {
   const visibleText = elysiumPortrait.reader(coveredTextReader(world, cardIsCovered));
   const sheet = characterSheet(world, { known: (id) => !cardIsCovered(id), withheldTarot: withheldTarot(), caption: elysiumPortrait.text });
   const inner = innerLifeChain(world, actor, visibleText, (id) => !cardIsCovered(id));
-  const paragraphs = memoryProse.show(`${sharedWorldId ?? SAVE_KEY}:${world.run?.seed ?? ""}`, actor, inner.memories, visibleText);
+  const paragraphs = memoryProse.show(`${sharedWorldId ?? SAVE_KEY}:${world.run?.seed ?? ""}`, actor, inner.memories, visibleText, sharedSession ? sharedWorldId : undefined);
   if (!memoryProse.changed(JSON.stringify([sheet, inner, paragraphs]))) return;
   const focused = box.contains(document.activeElement) && document.activeElement.dataset.tarot;
   const scroll = box.scrollTop;
   box.replaceChildren(
-    characterSheetSection(sheet, { viewCard: showItemView, persona: personaSection(inner) }),
+    characterSheetSection(sheet, { viewCard: showItemView, questArt, persona: personaSection(inner) }),
     innerLifeSection(inner),
-    memoriesSection(inner, paragraphs),
+    memoriesSection(inner, paragraphs, () => { memoryProse.close(); renderLog(); }),
   );
   box.scrollTop = scroll;
   if (focused) box.querySelector(`[data-tarot="${focused}"]`)?.focus({ preventScroll: true });

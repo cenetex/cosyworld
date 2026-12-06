@@ -66,8 +66,6 @@ world = play(
   world,
   legalActions(world).find((a) => a.kind === "ask" && a.item === "oil"),
 ).state;
-// Thoughts and dreams come only on a Wait (#1427), so Vale rests until a
-// thought and a dream are both due before the reflection is written.
 world = rest(world, { dream: true });
 const context = narrativeContext(world);
 world = applyGeneratedText(world, context, {
@@ -81,7 +79,6 @@ world = applyGeneratedText(world, context, {
           reflection: {
             thought: "I expected an easy gift. A fair offer may help.",
             persona: "I am learning to listen before asking again.",
-            // Inner-life lines are first person (#1850).
             dream: "I dreamt a little boat carried a gift across the pond.",
           },
         }
@@ -124,7 +121,7 @@ try {
       const request = route.request().postDataJSON();
       assert.equal(request.actor, "vale");
       const station = request.places.find(({ id }) => id === "station");
-      assert.doesNotMatch(JSON.stringify(request), /The shore feels quiet|private sentinel/u);
+      assert.doesNotMatch(JSON.stringify(request), /private sentinel/u);
       if (station) assert.match(station.evidence, /asks .+ for the Oil flask/u);
       await route.fulfill({ json: {
         summaries: station ? [{ id: "station", text: recollection }] : [],
@@ -197,7 +194,7 @@ try {
       const memories = dialog.getByRole("region", { name: "Vale's memories" });
       await memories.getByRole("heading", { name: "Memories", exact: true }).waitFor();
       await memories.getByRole("heading", { name: latest.name, exact: true }).first().waitFor();
-      await memories.getByText(latest.lines[0].text).first().waitFor();
+      assert.equal(await memories.getByText(latest.lines[0].text, { exact: true }).count(), 0);
       const written = memories.locator("p").filter({ hasText: recollection });
       await written.waitFor();
       assert.equal(await written.locator("strong").filter({ hasText: "Oil flask" }).count(), 1);

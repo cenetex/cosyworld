@@ -28,6 +28,19 @@ it("remembers the drops at the Hollow independently for Vale and Ismene", () => 
   expect(memory(narrativeContext(world, null, (id) => id === room), "vale")).toEqual([]);
 });
 
+it("remembers handling beside a scripted conversation in the journal", () => {
+  const world = createWorld();
+  const note = (verb, text, fields) => addLog(world, "World", text, {
+    actorId: "vale", locationId: "station", cast: ["vale", "moth"], kind: "action", verb, ...fields,
+  });
+  note("take", "Vale takes the Lamp.", { itemId: "lamp" });
+  note("drop", "Vale puts the Lamp in Empty station.", { itemId: "lamp" });
+  note("talk", "Pip asks for time.", { targetId: "moth" });
+  const deeds = ["Vale takes the Lamp.", "Vale puts the Lamp in Empty station.", "Vale talks with Pip."];
+  expect(placeEvidence(world, "vale", "station")).toEqual(deeds);
+  expect(placeEvidence(world, "vale", "station", { journal: true })).toEqual([...deeds, "Pip asks for time."]);
+});
+
 it("recovers handling evicted by earlier rules and respects an avatar's fresh start", () => {
   const world = createWorld();
   world.sharedVersion = 1;

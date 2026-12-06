@@ -1,3 +1,4 @@
+import { witnessedDialogue } from "../v2/card-game/memory.mjs";
 import { describe, expect, it } from "vitest";
 import { createWorld, legalActions, nameOf, play } from "../v2/card-game/world.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
@@ -105,6 +106,10 @@ describe("speech knows only uncovered cards (#1575)", () => {
     expect((disclosures || []).filter((d) => d.listener === "vale")).toEqual([]);
     expect(clue).toMatchObject({ actorId: speaker, targetId: "vale", witnesses: [speaker, "vale"] });
     expect(clue.text).toContain("Tecmessa");
+    const remembered = witnessedDialogue(world, "vale").find((line) => line.seq === clue.seq);
+    expect(remembered.disclosedFactId).toBe(clue.disclosedFactId);
+    expect(coveredTextReader(world, covered)(remembered.text, remembered)).toContain("Tecmessa");
+
     expect(JSON.stringify(limited)).not.toContain("Tecmessa");
 
     const text = "Tecmessa cares for Eurysaces while Mara waits.";
