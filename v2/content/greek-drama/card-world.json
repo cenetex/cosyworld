@@ -5548,6 +5548,7 @@
     },
     "greek-bowstring": {
       "name": "Bowstring",
+      "startsUsed": true,
       "holder": "greek-piraeus",
       "art": "assets/greek-drama/wool.webp",
       "seed": "A tightly plied string, cut to the length of a great bow. Jocasta weaves a fresh one from Wool on the Loom.",

@@ -165,7 +165,10 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
     for (const item of Object.values(pack.items || {})) {
       if (version < WEAVERS_SINCE && item.locked?.tool) {
         if (item.name === "Linen") item.locked = { by: item.locked.tool, consumes: item.locked.consumes };
-        else delete item.locked;
+        else {
+          delete item.locked;
+          delete item.startsUsed;
+        }
       }
       for (const [field, since] of Object.entries(PACK_ITEM_FIELD_SINCE))
         if (version < since) delete item[field];
