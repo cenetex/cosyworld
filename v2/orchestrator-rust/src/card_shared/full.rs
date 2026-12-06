@@ -624,8 +624,8 @@ pub(super) fn run(
         )
         .map_err(sql_error)?;
         let enter = json!({"op":"enter","actor":actor_id(a)});
-        if w.clone().apply(&enter).is_ok() {
-            store::commit(c, id, &mut w, enter, time)?;
+        if w.apply(&enter).is_ok() {
+            store::record(c, id, &w, &enter, time)?;
         }
     } else {
         let a = member
@@ -641,8 +641,8 @@ pub(super) fn run(
                 .map_err(sql_error)?;
                 if w.present[a] == 0 {
                     let cmd = json!({"op":"enter","actor":actor_id(a)});
-                    if w.clone().apply(&cmd).is_ok() {
-                        store::commit(c, id, &mut w, cmd, time)?;
+                    if w.apply(&cmd).is_ok() {
+                        store::record(c, id, &w, &cmd, time)?;
                     }
                 }
                 if b.op == "enter" {
@@ -898,17 +898,14 @@ fn claim_work(
     Ok(None)
 }
 type WorkerKey = (Option<Arc<std::path::PathBuf>>, String);
-
 fn workers() -> &'static Mutex<HashMap<WorkerKey, bool>> {
     static WORKERS: OnceLock<Mutex<HashMap<WorkerKey, bool>>> = OnceLock::new();
     WORKERS.get_or_init(|| Mutex::new(HashMap::new()))
 }
-
 struct WorkerGuard {
     key: WorkerKey,
     active: bool,
 }
-
 impl Drop for WorkerGuard {
     fn drop(&mut self) {
         if self.active {
@@ -918,19 +915,18 @@ impl Drop for WorkerGuard {
         }
     }
 }
-
 enum TakeOutcome {
     Work(Work),
     Wait(Duration),
     Idle,
 }
-
-enum VoiceStep {
+#[cfg_attr(test, derive(Debug, PartialEq))]
+pub(super) enum VoiceStep {
     Done,
     Wait(Duration),
+    Retry,
     Idle,
 }
-
 fn next_wakeup_delay(state: &AppState, id: &str) -> Result<Option<Duration>> {
     let c = db(state)?;
     store::schema(&c)?;
@@ -1003,22 +999,29 @@ fn kick(state: AppState, id: String) {
 
 async fn run_world(state: AppState, id: String, key: WorkerKey) {
     let mut guard = WorkerGuard { key, active: true };
+    let mut retries = 0u32;
     loop {
         match voice_once(&state, &id).await {
-            Ok(VoiceStep::Done) => continue,
+            Ok(VoiceStep::Done) => retries = 0,
             Ok(VoiceStep::Wait(delay)) => {
+                retries = 0;
                 tokio::time::sleep(delay).await;
-                continue;
             }
-            Ok(VoiceStep::Idle) => {
+            Ok(VoiceStep::Retry) if retries < 5 => {
+                let ms = if cfg!(test) { 5 } else { 100 << retries };
+                retries += 1;
+                tokio::time::sleep(Duration::from_millis(ms)).await;
+            }
+            Ok(VoiceStep::Retry | VoiceStep::Idle) => {
                 let Ok(mut map) = workers().lock() else {
                     return;
                 };
-                if let Some(recheck) = map.get_mut(&guard.key) {
-                    if *recheck {
-                        *recheck = false;
-                        continue;
-                    }
+                if map
+                    .get_mut(&guard.key)
+                    .is_some_and(|r| std::mem::replace(r, false))
+                {
+                    retries = 0;
+                    continue;
                 }
                 map.remove(&guard.key);
                 guard.active = false;
@@ -1028,7 +1031,14 @@ async fn run_world(state: AppState, id: String, key: WorkerKey) {
         }
     }
 }
-
+pub(super) fn classify_take_error(id: &str, error: &str) -> VoiceStep {
+    if !is_transient_error(error) {
+        return VoiceStep::Idle;
+    }
+    super::metrics::record_worker_retry();
+    tracing::warn!(world = %id, %error, "shared world worker retrying");
+    VoiceStep::Retry
+}
 async fn voice_once(state: &AppState, id: &str) -> Result<VoiceStep> {
     let s = state.clone();
     let wid = id.to_string();
@@ -1046,7 +1056,8 @@ async fn voice_once(state: &AppState, id: &str) -> Result<VoiceStep> {
         Ok(Ok(TakeOutcome::Work(work))) => work,
         Ok(Ok(TakeOutcome::Wait(delay))) => return Ok(VoiceStep::Wait(delay)),
         Ok(Ok(TakeOutcome::Idle)) => return Ok(VoiceStep::Idle),
-        _ => return Ok(VoiceStep::Idle),
+        Ok(Err(error)) => return Ok(classify_take_error(id, &error)),
+        Err(_) => return Ok(VoiceStep::Idle),
     };
     if work.context["opening"] == true {
         let Ok(_permit) = capacity().clone().acquire_owned().await else {
@@ -1104,10 +1115,12 @@ async fn voice_work(state: &AppState, id: &str, work: Work) -> Result<()> {
         }
     }
 }
+fn is_transient_error(error: &str) -> bool {
+    error == super::store::STORAGE_BUSY || error == super::engine::DEADLINE_ERROR
+}
 fn is_infrastructure_error(error: &str) -> bool {
-    error == super::store::STORAGE_BUSY
+    is_transient_error(error)
         || error == super::store::STORAGE_FAULT
-        || error == super::engine::DEADLINE_ERROR
         || error == super::engine::UPDATING
         || error == "Shared worlds need the saved-world service."
 }
@@ -1150,6 +1163,13 @@ pub(super) fn publish_with_lock_budget(
             tracing::info!(play = %fenced.id, "shared card play cancelled after account reset");
             let _ = cancel_fenced_work(state, &fenced);
             Ok(false)
+        }
+        (Err(error), Some(work)) if is_transient_error(&error) => {
+            tracing::warn!(%error, play = %work.id, "shared speech settling silent");
+            let settle = budget.min(Duration::from_millis(500));
+            finish_work_with_lock_budget(state, id, work, Err(error.clone()), settle)
+                .inspect(|_| super::metrics::record_speech_settled_on_transient())
+                .or(Err(error))
         }
         (Err(error), _) if is_infrastructure_error(&error) => Err(error),
         (Err(error), Some(work)) => {

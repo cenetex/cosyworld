@@ -142,6 +142,20 @@ fn worker(pool: &'static Pool) {
         let _ = tx.send(r);
     }
 }
+#[cfg(not(test))]
+fn timeout() -> Duration {
+    TIMEOUT
+}
+#[cfg(test)]
+thread_local! {
+    pub(super) static TEST_TIMEOUT: std::cell::Cell<Option<Duration>> =
+        const { std::cell::Cell::new(None) };
+}
+#[cfg(test)]
+fn timeout() -> Duration {
+    TEST_TIMEOUT.with(std::cell::Cell::get).unwrap_or(TIMEOUT)
+}
+
 pub(super) fn call(
     src: &'static str,
     pack: Option<(String, Arc<str>)>,
@@ -149,7 +163,7 @@ pub(super) fn call(
     input: String,
     t: Option<Duration>,
 ) -> Res<String> {
-    let t = t.unwrap_or(TIMEOUT);
+    let t = t.unwrap_or_else(timeout);
     let (id, content) = pack.map_or((None, None), |(p, c)| (Some(p), Some(c)));
     let req = (
         (src.as_ptr() as usize, src.len(), entry, id),

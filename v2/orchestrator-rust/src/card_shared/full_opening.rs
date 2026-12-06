@@ -41,9 +41,10 @@ pub(super) fn enqueue(
         .filter_map(|e| e["id"].as_str())
         .filter(|id| *id != actor_id(a))
         .collect::<Vec<_>>());
-    let view = w.project(a)?;
+    let all = crate::routes::card_game::narrative::shared_profiles();
+    let profiles = json!({actor_id(a): all[actor_id(a)], room: all[room]});
     let scene = json!({"play":key,"actor":actor_id(a),"room":room,"turn":w.game["turn"],"opening":true,
-        "context":context,"profiles":view["profiles"],"events":[],"lines":[],"after":w.game["eventSeq"],
+        "context":context,"profiles":profiles,"events":[],"lines":[],"after":w.game["eventSeq"],
         "starts_at":now,"until_at":now,"error":null});
     // A prepared retry already has its committed scene. Taking it asks for
     // words without spending a game turn. Its stable key keeps one opener.

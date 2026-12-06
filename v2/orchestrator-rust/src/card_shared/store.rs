@@ -132,9 +132,11 @@ fn err(e: impl std::fmt::Display) -> String {
 }
 fn storage_error(text: &str) -> &'static str {
     if text.to_lowercase().contains("is locked") {
+        super::metrics::record_storage_busy();
         tracing::warn!(cause = "sqlite_busy", error = text, "storage busy");
         STORAGE_BUSY
     } else {
+        super::metrics::record_storage_fault();
         tracing::error!(cause = "sqlite_fault", error = text, "storage fault");
         STORAGE_FAULT
     }

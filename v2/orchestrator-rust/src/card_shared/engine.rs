@@ -219,11 +219,17 @@ fn reduce_source(
     if output.len() > MAX_BYTES {
         return Err("This saved world is too large to share.".into());
     }
-    let value: Value = serde_json::from_str(&output)
+    let mut value: Value = serde_json::from_str(&output)
         .map_err(|_| "The shared-world rules need attention.".to_string())?;
+    if view {
+        if let Some(map) = value.as_object_mut() {
+            map.remove("profiles");
+        }
+    }
     if let Some(cache_key) = cache_key.filter(|_| refusal(&value).is_none()) {
+        let cached = if view { value.to_string() } else { output };
         if let Ok(mut cache) = store.lock() {
-            cache.put(cache_key, output);
+            cache.put(cache_key, cached);
         }
     }
     Ok(value)
@@ -252,10 +258,12 @@ pub(super) fn call_rules(
 pub(super) const DEADLINE_ERROR: &str = "The shared world is taking a moment. Try again.";
 const RULES_FAULT: &str = "The shared-world rules hit an error. Nothing changed.";
 fn deadline_error(version: &str) -> String {
+    super::metrics::record_deadline_error();
     tracing::warn!(cause = "quickjs_deadline", version, "rules hit deadline");
     DEADLINE_ERROR.into()
 }
 fn engine_error(error: impl std::fmt::Display) -> String {
+    super::metrics::record_engine_host_error();
     tracing::warn!(cause = "quickjs_host", %error, "shared C interpreter error");
     "The shared world is taking a moment. Try again.".into()
 }
@@ -439,5 +447,27 @@ mod tests {
                 .map(|(key, value)| key.len() + value.len())
                 .sum::<usize>()
         );
+    }
+
+    #[test]
+    fn view_omits_static_profiles_from_response_and_cache() -> Result<()> {
+        let world = reduce(json!({"op": "create", "seed": 7}))?["world"].clone();
+        let req = json!({
+            "op": "view", "world": world, "actor": "vale",
+            "claimed": ["vale"], "present": ["vale"],
+        });
+        let first = reduce(req.clone())?;
+        assert!(first.get("profiles").is_none());
+        assert!(first["world"].is_object());
+        assert!(first["actions"].is_array());
+        assert!(first["exits"].is_array());
+        let key = view_cache_key(
+            &format!("{}+{}", version(), content::current()),
+            &req.to_string(),
+        );
+        let cached = views().lock().unwrap().get(&key).expect("cached view");
+        assert!(!cached.contains("\"profiles\""));
+        assert_eq!(reduce(req)?, first);
+        Ok(())
     }
 }

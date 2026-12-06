@@ -35,10 +35,17 @@ fn describe(request: &Value) -> Result<Value> {
     let source = cosyworld_orchestrator::card_assets::text("card_shared/narrator.js");
     let output = sandbox::call(source, None, "cardNarrator", input, None).map_err(|err| {
         match err {
-            CallError::Deadline => tracing::warn!(cause = "narrator_deadline", "narrator deadline"),
-            CallError::Js(true, d) => tracing::error!(cause = "narrator_load", %d, "narrator load"),
+            CallError::Deadline => {
+                super::metrics::record_narrator_timeout();
+                tracing::warn!(cause = "narrator_deadline", "narrator deadline");
+            }
+            CallError::Js(true, d) => {
+                super::metrics::record_narrator_fault();
+                tracing::error!(cause = "narrator_load", %d, "narrator load");
+            }
             CallError::Js(false, d) | CallError::Host(d) => {
-                tracing::warn!(cause = "narrator_fault", %d, "narrator fail")
+                super::metrics::record_narrator_fault();
+                tracing::warn!(cause = "narrator_fault", %d, "narrator fail");
             }
         }
         "The shared world is taking a moment. Try again.".to_string()
