@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { factionData } from "../v2/card-game/faction.mjs";
 import { kiteArt, kiteFaction } from "../v2/card-game/kite-art.mjs";
+import { itemStateArt } from "../v2/card-game/item-art.mjs";
 
 afterEach(() => { factionData.override = null; });
 function fixture() {
@@ -32,5 +33,21 @@ describe("the Signal Kite's faction colors", () => {
     world.items.kite.holder = "hill";
     expect(kiteArt(world, "kite")).toBeNull();
     expect(kiteArt(world, "lamp")).toBeNull();
+  });
+  it("follows nested custody and respects a grievance until it is repaired", () => {
+    const world = fixture();
+    world.turn = 4;
+    world.items.cloth = { holder: "vale" };
+    world.items.kite.holder = "cloth";
+    expect(itemStateArt(world, "kite")).toContain("kite-theban.webp");
+    world.items.cloth.holder = "tavi";
+    expect(itemStateArt(world, "kite")).toContain("kite-attic.webp");
+    const grievance = { other: "tavi", kind: "threat", weight: 1, turn: 4 };
+    world.motives = { grievances: { attic: [grievance] } };
+    expect(itemStateArt(world, "kite")).toContain("kite-theban.webp");
+    grievance.repaired = true;
+    expect(itemStateArt(world, "kite")).toContain("kite-attic.webp");
+    world.items.cloth.holder = "hill";
+    expect(itemStateArt(world, "kite")).toBeNull();
   });
 });

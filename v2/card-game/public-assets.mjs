@@ -27,6 +27,7 @@ const files = [
   "bow-art.mjs",
   ...bowPortraitAssets,
   "kite-art.mjs",
+  "embedded-props.mjs",
   "antigone-art.mjs",
   ...antigoneEpicAssets.filter((file) => !file.includes("/sleep/")),
   "rules.mjs",
