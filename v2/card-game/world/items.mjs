@@ -1,4 +1,5 @@
 import { entityActive } from "../pack-registry.mjs";
+import { wearsShield } from "../guard-shields.mjs";
 
 // Shallow holder walks avoid allocating a cycle-detection set.
 const SHORT_CHAIN = 32;
@@ -25,16 +26,17 @@ export function itemPlace(s, id) {
 export const carried = (s, actor, itemIds = Object.keys(s.items)) =>
   itemIds.filter((id) => rootHolder(s, id) === actor);
 export const loadOf = (s, id) => 1 + (s.items.cloth.holder === id ? 1 : 0);
+export const itemCapacity = (s, actor) => 3 + Number(wearsShield(s, actor));
 export function hasSpace(s, actor, id, itemIds) {
   const added = rootHolder(s, id) === actor ? 0 : loadOf(s, id);
-  return carried(s, actor, itemIds).length + added <= 3;
+  return carried(s, actor, itemIds).length + added <= itemCapacity(s, actor);
 }
 export function hasSpaceForItems(s, actor, items) {
   if (items.length === 1) return hasSpace(s, actor, items[0]);
   const incoming = new Set(items);
   if (incoming.has(s.items.cloth.holder)) incoming.add("cloth");
   const added = [...incoming].filter((id) => rootHolder(s, id) !== actor);
-  return carried(s, actor).length + added.length <= 3;
+  return carried(s, actor).length + added.length <= itemCapacity(s, actor);
 }
 export const shining = (s) =>
   entityActive(s, "lamp") &&

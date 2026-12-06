@@ -452,7 +452,7 @@ function rootOf(world, id) {
 }
 // A lock view shows cards without evaluating their own requires, appearance
 // or section conditions. Exits, residents and plays still use entityActive.
-function entityLive(world, id, lockView) {
+function entityLive(world, id, lockView, ignoreGuardReadiness = false) {
   if (world.items?.[id]) {
     const holder = rootOf(world, id);
     if (!coordinateEntityActive(world, holder)) return false;
@@ -469,9 +469,11 @@ function entityLive(world, id, lockView) {
   }
   if (humanAvatar(id) && !humanPresent(world, id) && !residentAvatar(world, id))
     return false;
-  return entityEnabled(world, id, false, lockView);
+  return entityEnabled(world, id, false, lockView, ignoreGuardReadiness);
 }
 export const entityActive = (world, id) => entityLive(world, id, false);
+export const authorityActive = (world, id) => entityLive(world, id, false, true);
+const persistentCondition = (c) => !["connected_humans", "humans_at", "guard_ready"].includes(c.kind);
 export function returnPlace(world, id) {
   const places = (packThings[id]?.returnsTo || []).filter((p) => entityActive(world, p));
   return places.length
@@ -481,7 +483,7 @@ export function returnPlace(world, id) {
 // The card may lie shut on the table: it exists and is not retired, used up,
 // off or unmounted, but its own conditions may not hold yet.
 export const entityShown = (world, id) => entityLive(world, id, true);
-export function entityEnabled(world, id, saved = false, lockView = false) {
+export function entityEnabled(world, id, saved = false, lockView = false, ignoreGuardReadiness = false) {
   if (localRoads.has(id) || retiredPlaces.has(id) || usedUp(world, id) || dormant(world, id) ||
     (world.actors?.[id]?.fate?.state === "grave" && !humanAvatarIds.includes(id)))
     return false;
@@ -508,10 +510,8 @@ export function entityEnabled(world, id, saved = false, lockView = false) {
       (!conditionsMet(
         world,
         e.packId,
-        saved
-          ? (requires || []).filter(
-              (c) => !["connected_humans", "humans_at"].includes(c.kind),
-            )
+        saved ? (requires || []).filter(persistentCondition)
+          : ignoreGuardReadiness ? (requires || []).filter((c) => c.kind !== "guard_ready")
           : requires,
         currentActor(world),
       ) ||
@@ -1235,9 +1235,7 @@ export function packStatesFault(world) {
             !conditionsMet(
               world,
               pack.id,
-              (pack.avatars[id]?.requires || []).filter(
-                (c) => !["connected_humans", "humans_at"].includes(c.kind),
-              ),
+              (pack.avatars[id]?.requires || []).filter(persistentCondition),
             )) ||
           (world.opening &&
             !sharedEnabled(world) &&

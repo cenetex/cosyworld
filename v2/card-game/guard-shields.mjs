@@ -1,4 +1,4 @@
-import { becameOf, dormant, entityActive, packDefinitions, packPeople, packPlaces } from "./pack-registry.mjs";
+import { authorityActive, becameOf, dormant, packDefinitions, packOn, packPeople, packPlaces } from "./pack-registry.mjs";
 import { usedUp } from "./item-use.mjs";
 import { kingOf, rivalries } from "./world/office-authority.mjs";
 import { rootHolder } from "./world/items.mjs";
@@ -23,9 +23,10 @@ export function guardAuthority(s, guard) {
   const office = rivalries().find((r) => r.guard === guard);
   if (office) return kingOf(s, office);
   const id = becameOf(s, f.leader), actor = s.actors[id];
-  return actor && !actor.fate && !dormant(s, id) && entityActive(s, id) ? id : null;
+  return actor && !actor.fate && authorityActive(s, id) ? id : null;
 }
 const equipped = (s, f) => Boolean(s.items[f.shield]) && !usedUp(s, f.shield) && s.items[f.shield].holder === f.guard;
+export const wearsShield = (s, id) => guardShields().some((f) => f.guard === id && equipped(s, f));
 const ready = (s, f) => Boolean(s.actors[f.guard]) && !s.actors[f.guard].fate && !dormant(s, f.guard) && Boolean(guardAuthority(s, f.guard)) && equipped(s, f);
 export function guardReady(s, id) {
   const records = guardShields();
@@ -34,54 +35,58 @@ export function guardReady(s, id) {
   return Boolean(f && ready(s, f));
 }
 
-function reachableFrom(home) {
-  const edges = [...Object.entries(packPlaces).flatMap(([from, p]) =>
-    (p.exits ?? []).map((to) => [from, to])), ...packDefinitions.flatMap((p) =>
-    (p.routes ?? []).map((r) => [r.from, r.to]))];
-  const seen = new Set([home]), queue = [home];
-  for (let i = 0; i < queue.length; i++) for (const [from, to] of edges)
-    if (from === queue[i] && !seen.has(to)) { seen.add(to); queue.push(to); }
-  return seen;
-}
-function scatterShield(s, before, f, ruler) {
+function scatterShield(s, before, f, ruler, { actor, exits, closeStandoff, announce }) {
   const previous = guardAuthority(before, f.guard);
-  if (!ruler || previous === ruler) return;
+  if (!ruler || previous === ruler || !exits || !packOn(before, f.packId)) return;
   const last = s.guardCrowns?.[f.shield];
   if (last?.ruler === ruler && last.turn === s.turn) return;
-  const from = before.actors[f.guard]?.place;
-  const reachable = reachableFrom(f.home);
-  const places = Object.keys(packPlaces).filter((id) => packPlaces[id].packId === f.packId &&
-    id !== f.home && id !== from && id !== before.actors[ruler]?.place &&
-    entityActive(s, id) && reachable.has(id)).sort();
-  const to = seeded(s, `guard-crown:${f.shield}:${previous ?? "none"}:${ruler}:${s.turn}`, places);
-  if (!to) return;
-  s.items[f.shield].holder = to;
+  const item = s.items[f.shield], oldHolder = item.holder;
+  item.holder = f.home; // Check paths with the shieldbearer already out of service.
+  const nearby = exits(s, f.home, actor).filter((id) =>
+    packPlaces[id]?.packId === f.packId && exits(s, id, actor, f.home).includes(f.home));
+  const fresh = nearby.filter((id) => id !== before.actors[f.guard]?.place && id !== s.actors[ruler]?.place);
+  const here = s.actors[actor]?.place;
+  const fallback = here !== f.home && packPlaces[here]?.packId === f.packId ? [here] : [];
+  const candidates = fresh.length ? fresh : nearby.length ? nearby : fallback;
+  const to = seeded(s, `guard-crown:${f.shield}:${previous ?? "none"}:${ruler}:${s.turn}`, candidates.sort());
+  if (!to) {
+    item.holder = oldHolder;
+    return;
+  }
+  item.holder = to;
+  for (const fight of s.standoffs || [])
+    if (fight.item === f.shield) closeStandoff?.(s, fight);
   (s.guardCrowns ??= {})[f.shield] = { ruler, turn: s.turn };
-  const name = packPeople[ruler]?.name ?? "the ruler";
-  const item = s.items[f.shield];
-  item.history = [...(item.history ?? []), `Turn ${s.turn}: Scattered when ${name} was crowned.`].slice(-12);
+  item.history = [...(item.history ?? []), `Turn ${s.turn}: Scattered at the coronation.`].slice(-12);
+  announce?.(f.shield, ruler, f.home);
 }
-function seal(s, id, home) {
+function seal(s, id, home, closeStandoff) {
   const a = s.actors[id];
-  if (!a) return;
+  if (!a || !home) return;
+  for (const fight of s.standoffs || [])
+    if (Object.hasOwn(fight.resolve, id) || fight.challenger === id || fight.defender === id)
+      closeStandoff?.(s, fight);
+  for (const item of Object.values(s.items))
+    if (item.holder === id) item.holder = home;
   if (!a.fate) a.place = home;
   delete a.guarding;
   delete a.sleeping;
 }
-export function settleGuardShields(s, before = null) {
+export function settleGuardShields(s, before = null, options = {}) {
   const records = guardShields();
   for (const f of records) {
     const item = s.items[f.shield], actor = s.actors[f.guard];
-    if (!item || !actor) continue;
+    if (!item || !actor || !packOn(s, f.packId)) continue;
     const ruler = guardAuthority(s, f.guard);
     if (!ruler && rootHolder(s, f.shield) === f.guard) item.holder = f.home;
-    if (before) scatterShield(s, before, f, ruler);
+    if (before) scatterShield(s, before, f, ruler, options);
     if (ruler && !actor.fate && !dormant(s, f.guard) && !usedUp(s, f.shield) && item.holder === f.home)
       item.holder = f.guard;
-    if (!ready(s, f)) seal(s, f.guard, f.home);
+    if (!ready(s, f)) seal(s, f.guard, f.home, options.closeStandoff);
   }
-  if (records.length && !guardReady(s, shieldlessGuardId))
-    seal(s, shieldlessGuardId, packPeople[shieldlessGuardId]?.sealed?.at);
+  const generic = packPeople[shieldlessGuardId];
+  if (generic && packOn(s, generic.packId) && !guardReady(s, shieldlessGuardId))
+    seal(s, shieldlessGuardId, generic.sealed?.at, options.closeStandoff);
   return s;
 }
 export function validGuardShields(s) {

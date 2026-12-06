@@ -422,6 +422,7 @@ import {
   itemPlace,
   carried as carriedItems,
   shining,
+  itemCapacity,
   hasSpace as hasItemSpace,
 } from "./world/items.mjs";
 export { rootHolder, itemPlace, shining };
@@ -770,8 +771,7 @@ export function holdChoice(s, actor, choice) {
   settleGuards(s);
   settleStationExits(s);
   settleFateCards(s, before);
-  settleGuardShields(s, before);
-  settleGuards(s);
+  settleGuardService(s, before, actor);
   validateWorld(s);
 }
 import {
@@ -786,6 +786,15 @@ export {
 const defeatInStandoff = (s, c, winner, loser, here) =>
   defeatInStandoffIn(s, c, winner, loser, here, { transfer, remember, routeBetween });
 const settleStandoffs = (s) => settleStandoffsIn(s, addLog);
+function settleGuardService(s, before, actor) {
+  settleGuardShields(s, before, {
+    actor, exits, closeStandoff,
+    announce: (shield, ruler, home) => addLog(s, "World",
+      `${theName(shield)} scatters as ${nameOf(ruler)} takes office. Return it to ${nameOf(home)} to restore the guard.`,
+      { kind: "narration", actorId: ruler, itemId: shield, locationId: home, witnesses: [actor] }),
+  });
+  settleGuards(s);
+}
 export function legalActions(s, actor = currentActor(s)) {
   if (
     !s.actors[actor] ||
@@ -2500,8 +2509,7 @@ export function play(
     settleAcademy(s, next);
     settleQuests(next);
     settleFateCards(next, s);
-    settleGuardShields(next, s);
-    settleGuards(next);
+    settleGuardService(next, s, actor);
     validateWorld(next);
     return { ok: true, state: next };
   }
@@ -2528,8 +2536,7 @@ export function play(
     }
     next.revision += 1;
     settleFateCards(next, s);
-    settleGuardShields(next, s);
-    settleGuards(next);
+    settleGuardService(next, s, actor);
     validateWorld(next);
     return { ok: true, state: next };
   }
@@ -2717,8 +2724,7 @@ export function play(
   noteRumours(s, next, wantAPI(next), wantAPI(s));
   if (dayOf(next) !== dayOf(s)) dailyRumours(next, wantAPI(next));
   settleFateCards(next, s);
-  settleGuardShields(next, s);
-  settleGuards(next);
+  settleGuardService(next, s, actor);
   validateWorld(next);
   // Solo sleep advances until a wake, a refused play, or the sleep cap.
   let slept = next;
@@ -3053,7 +3059,7 @@ export function validateWorld(s) {
   for (const actor of actorIds) {
     const allowance = s.sharedMigration?.inventoryAllowances?.[actor];
     const count = itemCounts[actor] ?? 0;
-    if (count > (allowance || 3) || (allowance && allowance !== count)) fail(`actor:${actor}:carried`);
+    if (count > (allowance || itemCapacity(s, actor)) || (allowance && allowance !== count)) fail(`actor:${actor}:carried`);
   }
   if (!validRadioItem(s)) fail("radio");
   const lamp = s.items.lamp,
@@ -3331,8 +3337,7 @@ export function decodeSave(text) {
          lamp.fuel !== lamp.fuelRooms * 4))
       throw new Error("Invalid saved lamp room fuel.");
     upgradeLoaded(s, installPacks);
-    settleGuardShields(s);
-    settleGuards(s);
+    settleGuardService(s, null, currentActor(s));
     validateWorld(s);
   } catch (error) {
     // A save that cannot be read starts fresh; it never surfaces a crash.

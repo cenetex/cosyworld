@@ -1,4 +1,4 @@
-import { dormant, entityActive, packDefinitions, packThings } from "../pack-registry.mjs";
+import { authorityActive, dormant, packDefinitions, packThings } from "../pack-registry.mjs";
 import { usedUp } from "../item-use.mjs";
 import { seeded } from "./fates.mjs";
 import { rootHolder } from "./items.mjs";
@@ -7,7 +7,7 @@ let offices;
 export const OFFICES = () => (offices ??= Object.keys(packThings).filter((id) => packThings[id].office).sort());
 export const officePlace = (item) => packThings[item].office;
 export const inPlay = (s, item) => Boolean(s.items[item]) && !usedUp(s, item);
-export const king = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate && entityActive(s, id) && !dormant(s, id);
+export const king = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate && authorityActive(s, id) && !dormant(s, id);
 export const alive = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate;
 const unburied = (s, id) => Boolean(s.actors[id]) && s.actors[id].fate?.state !== "grave";
 
@@ -49,4 +49,3 @@ export const officeOpen = (s, r) => inPlay(s, r.office) && !kingOf(s, r);
 export const hiddenHeirs = (s) =>
   [...new Map(rivalries().flatMap((r) => r.rivals).map((line) => [line.at(-1), claimant(s, line)])
     .filter(([, c]) => c.hidden && c.id).map(([of, c]) => [of, c.id]))];
-
