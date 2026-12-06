@@ -85,7 +85,10 @@ fn catalog() -> &'static Catalog {
                     // Last nouns cover Olive Oil, Black cloth, Household Token, etc.
                     if label.len() > 1 {
                         let noun = &label[label.len() - 1..];
-                        if noun[0].len() >= 3 {
+                        if noun[0].len() >= 3
+                            && !super::grounding::generic_noun(&noun[0])
+                            && !figurative(&noun[0])
+                        {
                             aliases.insert(noun, id);
                         }
                     }
@@ -215,16 +218,11 @@ impl Scene<'_> {
         }
         if let Some(outcome) = &ctx.outcome {
             if in_hand {
-                if owner != self.speaker {
-                    return custody::visible_holder(ctx, self.speaker, id) == Some(owner);
-                }
-                if outcome
-                    .avatars
-                    .iter()
-                    .any(|actor| actor.id == owner && actor.held_item.is_some())
-                {
-                    return custody::hand_item(ctx, owner) == Some(id);
-                }
+                return if owner == self.speaker {
+                    custody::hand_item(ctx, owner) == Some(id)
+                } else {
+                    custody::visible_holder(ctx, self.speaker, id) == Some(owner)
+                };
             }
             // The item table may omit entries at its cap. If present, its
             // final holder wins over an older or contradictory avatar row.
@@ -256,14 +254,16 @@ impl Scene<'_> {
             })
     }
 
-    fn subject_claim(&self, words: &[String]) -> Option<bool> {
+    // The items can follow their owner ("you carry the oil") or precede
+    // them in a relative clause ("the oil you're carrying").
+    fn owner_verb<'a, 'b>(
+        &'a self,
+        words: &'b [String],
+    ) -> Option<(Vec<&'a str>, bool, &'b [String])> {
+        const ADVERBS: &[&str] = &["now", "still", "already", "currently"];
         let (owners, len) = self.owner(words)?;
-        let after_subject = &words[len..];
-        let verb = skip(after_subject, &["now", "still", "already", "currently"]);
-        let verb = skip(
-            skip(verb, &["am", "are", "is", "'s"]),
-            &["now", "still", "already", "currently"],
-        );
+        let after_subject = skip(&words[len..], ADVERBS);
+        let verb = skip(skip(after_subject, &["am", "are", "is", "'s"]), ADVERBS);
         let hand = match first(verb) {
             "hold" | "holds" | "holding" => true,
             "carry" | "carries" | "carrying" | "have" | "has" => false,
@@ -271,9 +271,21 @@ impl Scene<'_> {
             _ => return None,
         };
         let object = skip(&verb[1..], &["got"]);
+        let object = match object {
+            [nothing, but, tail @ ..] if nothing == "nothing" && but == "but" => tail,
+            _ => object,
+        };
+        Some((owners, hand, object))
+    }
+
+    fn subject_claim(&self, words: &[String]) -> Option<bool> {
+        let (owners, hand, object) = self.owner_verb(words)?;
         let (items, rest) = item_list(object);
         if items.is_empty() {
-            return physical_noun(object, hand).then_some(false);
+            let verb = words[..words.len() - object.len()]
+                .last()
+                .map(String::as_str);
+            return (verb == Some("holding") && physical_noun(object, hand)).then_some(false);
         }
         if matches!(first(rest), "," | "and" | "plus")
             && physical_noun(skip(&rest[1..], &["and"]), hand)
@@ -286,18 +298,34 @@ impl Scene<'_> {
     fn item_claim(&self, words: &[String]) -> Option<bool> {
         let (items, rest) = item_list(words);
         if items.is_empty() {
+            // An unfamiliar object can still be an explicit physical claim:
+            // "a jeweled dagger in your hand". Keep the noun phrase local.
+            if physical_noun(words, true)
+                && words.iter().skip(2).take(4).enumerate().any(|(i, w)| {
+                    w == "in"
+                        && words[1..i + 2]
+                            .iter()
+                            .all(|w| !matches!(w.as_str(), "," | "and" | "with" | "for"))
+                        && self.hand_owner(&words[i + 2..]).is_some()
+                })
+            {
+                return Some(false);
+            }
             return None;
+        }
+        if let Some((owners, hand, object)) = self.owner_verb(skip(rest, &["that", "which"])) {
+            // "The oil you carry" has no direct object after "carry".
+            if !object
+                .first()
+                .is_some_and(|w| matches!(w.as_str(), "a" | "an" | "the" | "my" | "your"))
+            {
+                return Some(self.supported(&owners, &items, hand));
+            }
         }
         let verb = skip(rest, &["is", "are", "'s", "rests", "lies"]);
         let tail = skip(verb, &["now", "still", "already"]);
-        if first(tail) == "in" {
-            let (owners, len) = self.owner(&tail[1..])?;
-            let end = skip(
-                skip(&tail[1 + len..], &["'s"]),
-                &["left", "right", "own", "two", "bare"],
-            );
-            return matches!(first(end), "hands" | "hand" | "grasp" | "grip")
-                .then(|| self.supported(&owners, &items, true));
+        if let Some(owners) = self.hand_owner(tail) {
+            return Some(self.supported(&owners, &items, true));
         }
         if verb.len() == rest.len() {
             return None;
@@ -308,6 +336,18 @@ impl Scene<'_> {
             || matches!(first(with), "mine" | "yours" | "his" | "hers" | "theirs")
             || first(&with[len..]) == "'s")
             .then(|| self.supported(&owners, &items, false))
+    }
+
+    fn hand_owner(&self, words: &[String]) -> Option<Vec<&str>> {
+        if first(words) != "in" {
+            return None;
+        }
+        let (owners, len) = self.owner(&words[1..])?;
+        let end = skip(
+            skip(&words[1 + len..], &["'s"]),
+            &["left", "right", "own", "two", "bare"],
+        );
+        matches!(first(end), "hands" | "hand" | "grasp" | "grip").then_some(owners)
     }
 }
 
@@ -320,74 +360,38 @@ fn physical_noun(object: &[String], hand: bool) -> bool {
             "a", "an", "the", "this", "that", "my", "your", "his", "her", "their",
         ],
     );
-    hand && noun.len() < object.len()
-        && !matches!(
-            first(noun),
-            "" | "breath"
-                | "gaze"
-                | "ground"
-                | "tongue"
-                | "place"
-                | "hand"
-                | "hands"
-                | "head"
-                | "arm"
-                | "arms"
-                | "wrist"
-                | "eyes"
-                | "attention"
-                | "peace"
-                | "course"
-                | "line"
-                | "hope"
-                | "thought"
-                | "space"
-                | "promise"
-                | "memory"
-                | "word"
-                | "heart"
-        )
+    hand && noun.len() < object.len() && !noun.is_empty() && !figurative(first(noun))
+}
+
+fn figurative(noun: &str) -> bool {
+    const IDIOMS: &str = "breath gaze ground tongue place hand hands head arm arms wrist eyes attention \
+        peace course line hope thought space promise memory word heart life future fate grudge view opinion door";
+    IDIOMS.split_whitespace().any(|word| word == noun)
 }
 
 fn scoped_out(before: &[String]) -> bool {
-    before
+    const CONDITIONAL: &str =
+        "if when once unless whether wish imagine suppose perhaps maybe would \
+        could might remember remembered yesterday saw said";
+    const INTENT: &[&str] = &[
+        "put", "place", "lay", "take", "bring", "want", "need", "let",
+    ];
+    let clause = before
+        .rsplit(|w| matches!(w.as_str(), "," | "but" | "yet"))
+        .next()
+        .unwrap_or(before);
+    if clause
         .iter()
-        .rev()
-        .take_while(|w| !matches!(w.as_str(), "," | "but" | "yet"))
-        .any(|word| {
-            matches!(
-                word.as_str(),
-                "if" | "when"
-                    | "once"
-                    | "unless"
-                    | "whether"
-                    | "wish"
-                    | "imagine"
-                    | "suppose"
-                    | "perhaps"
-                    | "maybe"
-                    | "would"
-                    | "could"
-                    | "might"
-                    | "remember"
-                    | "remembered"
-                    | "yesterday"
-                    | "saw"
-                    | "said"
-                    | "had"
-                    | "was"
-                    | "were"
-                    | "never"
-                    | "not"
-                    | "put"
-                    | "place"
-                    | "lay"
-                    | "take"
-                    | "bring"
-                    | "want"
-                    | "need"
-                    | "let"
-            ) || word.ends_with("n't")
+        .any(|word| CONDITIONAL.split_whitespace().any(|mark| mark == word))
+    {
+        return true;
+    }
+    let clause = clause.rsplit(|w| w == "and").next().unwrap_or(clause);
+    matches!(first(skip(clause, &["please", "now"])), "hold" | "keep")
+        || clause.iter().any(|word| {
+            INTENT.contains(&word.as_str())
+                || matches!(word.as_str(), "was" | "were" | "had" | "never" | "not")
+                || word.ends_with("n't")
         })
 }
 
@@ -411,14 +415,18 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
             continue;
         }
         let words = words(sentence);
-        for at in 0..words.len() {
-            if scoped_out(&words[..at]) {
-                continue;
-            }
+        let mut at = 0;
+        while at < words.len() {
             let tail = &words[at..];
-            if scene.subject_claim(tail) == Some(false) || scene.item_claim(tail) == Some(false) {
+            if !scoped_out(&words[..at])
+                && (scene.subject_claim(tail) == Some(false)
+                    || scene.item_claim(tail) == Some(false))
+            {
                 return false;
             }
+            // Never reinterpret the middle of a matched full item name as a
+            // second, shorter item. "Black cloth" refers to that exact card.
+            at += catalog().items.prefix(tail).map_or(1, |(_, len)| len);
         }
     }
     true
@@ -470,6 +478,16 @@ mod tests {
             ("vale", "Vale has the token."),
             ("greek-ismene", "The token is yours to keep now, Vale."),
             ("vale", "I am holding a jeweled dagger."),
+            ("vale", "I see a jeweled dagger in your hand."),
+            ("greek-ismene", "I see the oil you’re holding."),
+            ("greek-ismene", "Look at the cloth Vale is carrying."),
+            (
+                "greek-ismene",
+                "I don’t have the cloth and you have the oil.",
+            ),
+            ("greek-ismene", "I know you’re holding oil."),
+            ("greek-ismene", "I see you with oil in your hand."),
+            ("greek-ismene", "You have nothing but oil."),
         ] {
             assert!(!consistent(line, &c, speaker), "{line}");
         }
@@ -486,9 +504,43 @@ mod tests {
             ("vale", "I don't have the oil."),
             ("vale", "I have a question."),
             ("vale", "I hold my breath."),
+            ("vale", "I hold a grudge."),
+            ("vale", "I hold the door open."),
+            ("vale", "You have my heart."),
+            ("vale", "Tell me if you have oil."),
+            ("vale", "Hold the lamp in your hand."),
+            ("vale", "Keep the oil in your hands."),
+            ("vale", "I see the oil you’re holding."),
         ] {
             assert!(consistent(line, &c, speaker), "{line}");
         }
+    }
+
+    #[test]
+    fn full_card_names_and_the_selected_hand_are_authoritative() {
+        let mut c = scene();
+        let id = "greek-story-aeschylus-agamemnon-object";
+        let outcome = c.outcome.as_mut().unwrap();
+        outcome.avatars[0].holding.push(id.into());
+        outcome.avatars[0].held_item = Some(id.into());
+        outcome.items.push(super::super::ItemOutcome {
+            id: id.into(),
+            holder: "vale".into(),
+            location: c.location.clone(),
+        });
+        assert!(consistent(
+            "I have the Purple Welcome Cloth in my hands.",
+            &c,
+            "vale"
+        ));
+        assert!(!consistent(
+            "I have the Black cloth in my hands.",
+            &c,
+            "vale"
+        ));
+        c.outcome.as_mut().unwrap().avatars[0].held_item = None;
+        assert!(consistent("I carry the Purple Welcome Cloth.", &c, "vale"));
+        assert!(!consistent("I hold the Purple Welcome Cloth.", &c, "vale"));
     }
 
     #[test]
