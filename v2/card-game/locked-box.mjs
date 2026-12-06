@@ -1,13 +1,8 @@
-// A card locked behind a quest lies in the hand as a carved wooden box: the
-// card back, its painting and name hidden. Its closed lid keeps the contents
-// concealed, while selection can show the authored quest needed to open it.
-// Once the rules open the way, the box turns over once, with the
-// same lift as an uncovered card (card-reveal.mjs), and the card shows as
-// itself from then on. Presentation only: it reads the committed world and
-// never touches rules, saves, the journal or sync.
+// A carved lid shows its next requirement. Its reward enters discovery when the rules open it.
 import { LOCKED_BOX, lockWords, sealedReason } from "./cards.mjs";
 import { PACK_TEXT } from "./pack-opening.mjs";
-import { legalActions } from "./rules.mjs";
+import { questCaption, questVerb } from "./quest-card.mjs";
+import { boxOffer, currentActor, legalActions, questsOf } from "./rules.mjs";
 
 export { LOCKED_BOX };
 // What opens a locked box (cards.mjs `lockWords`), or null for any other card.
@@ -16,8 +11,6 @@ export function lockedQuest(world, id, known = () => false) {
   return text === null ? null : { text, cards: [] };
 }
 
-// A quest stays on the lid even if the reward has never been seen or a
-// carried card is still selected beside it. Only ordinary discoveries turn.
 export function inspectClosedCards(world, selected, coveredPick, covered, known) {
   for (const id of selected) {
     const quest = lockedQuest(world, id, known);
@@ -25,11 +18,19 @@ export function inspectClosedCards(world, selected, coveredPick, covered, known)
       const accept = legalActions(world).find(
         (action) => action.kind === "accept" && action.box === id && !action.curse,
       );
-      return { ...quest, id, accept };
+      const actor = currentActor(world);
+      const offer = boxOffer(world, id, actor);
+      const goal = offer && { ...offer.want, actor };
+      const tracked = questsOf(world, actor).some((q) => q.from === `quest:box:${id}`);
+      return {
+        ...quest, id, accept,
+        acceptText: accept && goal && questCaption(goal, false, questVerb(world, goal), known),
+        status: tracked ? "Quest accepted" : offer?.full ? "Quest slots full" : "Locked",
+      };
     }
   }
   const reveal = selected.find(covered) ?? coveredPick;
-  return { id: reveal, reveal, text: reveal ? PACK_TEXT.one : LOCKED_BOX };
+  return { id: reveal, reveal, text: reveal ? PACK_TEXT.one : LOCKED_BOX, status: "Locked" };
 }
 
 export function lockCaption(world, id, known) {

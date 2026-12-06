@@ -2515,7 +2515,7 @@ function renderActions() {
         refused,
         disabled: !refused && selectionBlocked(),
         label: elysiumPortrait.text(refused ? refusalLabel(refused) : playLabel(action, world)),
-        title: elysiumPortrait.text(refused || playText(action)),
+        title: elysiumPortrait.text(refused || lockShown?.acceptText || playText(action)),
       };
     }),
     elysiumPortrait.text(sentence),
@@ -2586,9 +2586,8 @@ function renderActions() {
     look.onclick = () => showItemView(viewed);
     row.append(look);
   }
-  // The context button keeps a closed box's contents concealed.
   if (sealed && !lockShown.accept) {
-    const why = node("button", openingBox ? PACK_REVEAL_ONE : "Locked", "card-action");
+    const why = node("button", openingBox ? PACK_REVEAL_ONE : lockShown.status, "card-action");
     why.type = "button";
     why.disabled = Boolean(openingBox) && selectionBlocked();
     why.title = lockShown.text;
@@ -2607,10 +2606,10 @@ function renderActions() {
       };
     } else {
       blockPlay(why, "gate");
-      why.setAttribute("aria-label", `Locked. ${lockShown.text}`);
+      why.setAttribute("aria-label", `${lockShown.status}. ${lockShown.text}`);
     }
     row.append(why);
-    cardTapHint(why, openingBox ? PACK_REVEAL_ONE : "Locked");
+    cardTapHint(why, openingBox ? PACK_REVEAL_ONE : lockShown.status);
   }
   for (const [reason, kind] of [
     [asleep, "asleep"],
@@ -2629,7 +2628,7 @@ function renderActions() {
   if (
     sentence &&
     row.childElementCount === 1 &&
-    !row.firstElementChild.dataset.blocked &&
+    !row.firstElementChild.dataset.blocked && !lockShown?.accept &&
     (only || packAsk || openingBox || row.firstElementChild.dataset.look)
   ) {
     const button = row.firstElementChild,
@@ -2648,6 +2647,8 @@ function renderActions() {
     );
     message = button;
     heading.hidden = true;
+  } else if (lockShown?.accept) {
+    cardTapHint(row.firstElementChild, "Accept quest", `Accept quest. ${lockShown.acceptText}`);
   } else if (questShown && row.childElementCount === 1) {
     cardTapHint(
       row.firstElementChild,
@@ -2987,7 +2988,6 @@ function card(id) {
   observation.id = `card-detail-${id}`;
   if (raised && label) observation.textContent += ` ${label}.`;
   if (hidden) observation.textContent = "";
-  // Every closed lid stays nameless until it opens.
   el.append(
     graphic,
     setCardLabel(
