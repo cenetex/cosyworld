@@ -781,7 +781,7 @@ mod tests {
             &test_config(address),
             &c,
             &BTreeMap::new(),
-            &quick(),
+            &VoiceSettings::hosted(),
             &c.speakers,
             false,
             Some(&emit),
@@ -790,11 +790,48 @@ mod tests {
         assert!(result.is_err());
         assert!(published.lock().unwrap().is_empty());
         let requests = seen.lock().unwrap();
-        assert_eq!(requests.len(), 2);
-        assert!(requests.iter().any(|r| stem_of(r) == "Ismene:"));
+        assert_eq!(requests.iter().filter(|r| stem_of(r) == "Vale:").count(), 2);
+        assert_eq!(
+            requests.iter().filter(|r| stem_of(r) == "Ismene:").count(),
+            2
+        );
         assert!(requests
             .iter()
             .all(|r| !turn_of(r, "user").contains(opener)));
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn the_listener_hears_only_the_corrected_opener() {
+        use super::super::tests::{plain_provider, turn_of};
+        let c = talk();
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let reply = "Will you help me find the oil?";
+        let provider = plain_provider(seen.clone(), move |body, stem| match stem {
+            "Vale:" if body["temperature"] == 1.0 => "I'm holding the oil.".into(),
+            "Vale:" => reply.into(),
+            _ => "We can look for it together.".into(),
+        });
+        let (address, server) = serve(provider).await;
+        let result = complete_selected(
+            &test_config(address),
+            &c,
+            &BTreeMap::new(),
+            &VoiceSettings::hosted(),
+            &c.speakers,
+            false,
+            None,
+        )
+        .await
+        .unwrap();
+        assert_eq!(result["entries"][0]["text"], reply);
+        assert_eq!(result["entries"][1]["text"], "We can look for it together.");
+        let listener = pip_requests(&seen);
+        assert_eq!(listener.len(), 1);
+        assert_eq!(
+            turn_of(&listener[0], "user"),
+            format!("Vale says, “{reply}”")
+        );
         server.abort();
     }
 

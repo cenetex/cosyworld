@@ -99,6 +99,7 @@ impl Miss {
 
     pub(super) fn of(reason: &str) -> Self {
         match reason {
+            "possession" => Self::RetryableResponse,
             "empty" => Self::Failed,
             _ => Self::Blocked,
         }

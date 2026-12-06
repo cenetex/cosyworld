@@ -404,9 +404,10 @@ fn false_claim_detector_reads_the_resolved_frame() {
     assert!(!vale_check
         .flags("I have the lamp right here.")
         .contains(&"false_claim"));
-    assert!(vale_check
-        .flags("I have the black cloth, so stay close.")
-        .contains(&"false_claim"));
+    assert_eq!(
+        vale_check.verdict("I have the black cloth, so stay close.", true),
+        Err("possession")
+    );
     let moth_check = Check::new(&c, entity(&c, "moth"), Part::Line);
     assert!(moth_check
         .flags("I gave you the lamp.")
@@ -502,13 +503,10 @@ fn a_character_speaks_as_itself_in_the_assistant_turn() {
         prompt.user,
         "Vale says, \u{201c}Good evening, Dione. What are you baking?\u{201d}"
     );
-    // A wrong custody claim about Vale's oil is flagged and published; the
-    // view read back across its facts is an echo.
+    // Dione cannot claim the oil Vale carries.
     let check = Check::new(&heard, dione, Part::Line);
     for claim in ["I'm holding the Olive Oil.", "The Olive Oil is mine."] {
-        let (text, flags) = check.verdict(claim, true).unwrap();
-        assert_eq!(text, claim);
-        assert!(flags.contains(&"custody"), "{claim}");
+        assert_eq!(check.verdict(claim, true), Err("possession"), "{claim}");
     }
     let echo = "I smell bread cooling under a cloth; one place at the table is empty. \
                 I ask Vale for the Olive Oil.";

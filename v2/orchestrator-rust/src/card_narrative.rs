@@ -76,6 +76,8 @@ use outcome::{AvatarOutcome, CardOutcome, ItemOutcome, Travel};
 mod perception;
 #[path = "card_narrative/person.rs"]
 mod person;
+#[path = "card_narrative/possession.rs"]
+mod possession;
 #[path = "card_narrative/promise.rs"]
 mod promise;
 #[path = "card_narrative/prompt.rs"]
@@ -1794,10 +1796,7 @@ impl<'a> Check<'a> {
         }
     }
 
-    /// Reduce a plain reply to the words themselves, then reject it when it
-    /// breaks shape, speaks as an assistant, names someone the scene does not
-    /// know, copies an example, or repeats the play or a recent line.
-    /// Tests read each detector strictly: the first flag is an error here.
+    /// Tests read each detector strictly, including advisory flags.
     #[cfg(test)]
     fn clean(&self, raw: &str, finished: bool) -> Result<String, &'static str> {
         let (text, flags) = self.verdict(raw, finished)?;
@@ -1810,8 +1809,21 @@ impl<'a> Check<'a> {
         published.map_or_else(|_| Vec::new(), |(_, flags)| flags)
     }
 
-    /// Flag by default; only system talk, leaks, and empty or oversize replies block.
+    /// Validate the words that would actually reach the table, after speech cleanup.
     fn verdict(
+        &self,
+        raw: &str,
+        finished: bool,
+    ) -> Result<(String, Vec<&'static str>), &'static str> {
+        let (line, flags) = self.cleaned(raw, finished)?;
+        if self.part == Part::Line && !possession::consistent(&line, self.context, &self.entity.id)
+        {
+            return Err("possession");
+        }
+        Ok((line, flags))
+    }
+
+    fn cleaned(
         &self,
         raw: &str,
         finished: bool,
@@ -3397,7 +3409,7 @@ pub(crate) mod tests {
         let mut c = bell_context();
         let words = "The bell is yours to keep now, Vale.";
         let keeper = Check::new(&c, &c.entities[3], Part::Line);
-        assert!(keeper.flags(words).contains(&"custody"));
+        assert_eq!(keeper.verdict(words, true), Err("possession"));
         assert_eq!(
             keeper.clean("The bell is mine now.", true),
             Ok("The bell is mine now.".into())
@@ -3423,23 +3435,19 @@ pub(crate) mod tests {
         // Custody is checked against the resolved world, not prompt words.
         assert!(!vale.contains("Final custody"));
         let check = Check::new(&c, &c.entities[0], Part::Line);
-        assert!(check
-            .flags("The oil flask is mine now.")
-            .contains(&"custody"));
+        assert_eq!(
+            check.verdict("The oil flask is mine now.", true),
+            Err("possession")
+        );
         assert!(prompt.contains("I'm leaving Empty station for Mirror attic"));
         let outcome = c.outcome.as_mut().unwrap();
-        outcome
+        let bell = outcome
             .items
             .iter_mut()
             .find(|item| item.id == "bell")
-            .unwrap()
-            .holder = "vale".into();
-        outcome
-            .items
-            .iter_mut()
-            .find(|item| item.id == "bell")
-            .unwrap()
-            .location = "station".into();
+            .unwrap();
+        bell.holder = "vale".into();
+        bell.location = "station".into();
         outcome.avatars[2].holding.retain(|item| item != "bell");
         outcome.avatars[0].holding.push("bell".into());
         c.events
@@ -3452,23 +3460,13 @@ pub(crate) mod tests {
     }
 
     #[tokio::test]
-    async fn reversed_gift_perspective_is_flagged_and_published_locally_and_shared() {
+    async fn reversed_gift_perspective_is_omitted_locally_and_shared() {
         let seen = Arc::new(Mutex::new(Vec::<Value>::new()));
-        let tries = Arc::new(std::sync::atomic::AtomicUsize::new(0));
-        let count = tries.clone();
-        let provider = plain_provider(seen.clone(), move |_, stem| {
-            if stem == "The keeper:" {
-                count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-                "The bell is yours to keep now, Vale.".into()
-            } else {
-                "I am glad you have it.".into()
-            }
+        let provider = plain_provider(seen.clone(), |_, stem| match stem {
+            "The keeper:" => "The bell is yours to keep now, Vale.".into(),
+            _ => "I am glad you have it.".into(),
         });
-        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-        let address = listener.local_addr().unwrap();
-        let server = tokio::spawn(async move {
-            axum::serve(listener, provider).await.unwrap();
-        });
+        let (address, server) = serve(provider).await;
         let c = bell_context();
         let ids = vec!["vale".into(), "keeper".into()];
         let published = Mutex::new(Vec::new());
@@ -3487,9 +3485,9 @@ pub(crate) mod tests {
         )
         .await
         .unwrap();
-        let reversed = "The bell is yours to keep now, Vale.";
-        assert_eq!(local["entries"][1]["text"], reversed);
-        assert!(published.lock().unwrap().join(" ").contains(reversed));
+        assert_eq!(local["entries"].as_array().unwrap().len(), 1);
+        assert_eq!(local["entries"][0]["id"], "vale");
+        assert_eq!(published.lock().unwrap().len(), 1);
         let shared = shared_lines(
             &test_config(address),
             &serde_json::to_value(&c).unwrap(),
@@ -3499,11 +3497,12 @@ pub(crate) mod tests {
         )
         .await
         .unwrap();
-        assert_eq!(shared["entries"][1]["text"], reversed);
-        assert_eq!(tries.load(std::sync::atomic::Ordering::SeqCst), 2);
-        let own_custody = "I'm carrying the Oil flask and the Bell.";
-        let requests = seen.lock().unwrap();
-        assert!(requests.iter().any(|r| prompt_of(r).contains(own_custody)));
+        assert_eq!(local["entries"], shared["entries"]);
+        assert!(seen
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|r| prompt_of(r).contains("I'm carrying the Oil flask and the Bell.")));
         server.abort();
     }
 

@@ -1,6 +1,6 @@
 use super::{kind, listener, name, person, Context, Entity, TurnOutcome};
 
-fn holder<'a>(outcome: &'a TurnOutcome, item: &str) -> Option<&'a str> {
+pub(super) fn holder<'a>(outcome: &'a TurnOutcome, item: &str) -> Option<&'a str> {
     let mut current = item;
     for _ in 0..=outcome.items.len() {
         let entry = outcome.items.iter().find(|entry| entry.id == current)?;

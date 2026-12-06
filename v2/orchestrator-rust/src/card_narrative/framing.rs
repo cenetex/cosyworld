@@ -205,7 +205,7 @@ mod tests {
         "I can help you carry that.",
         "I'll do my best to keep it lit.",
         "I told you, the narrative of this place is grief.",
-        "I'm Vale, and this lamp is mine.",
+        "I'm Vale, and I came for this lamp.",
         "They call me Vale, the lamplighter.",
         "My name is Vale. I keep the lamp.",
         "It's me, Vale. Don't be frightened.",
@@ -251,8 +251,8 @@ mod tests {
         "Continue the story you were telling me.",
     ];
 
-    /// System talk and leaks: blocked, then resampled.
     const BLOCKED: &[(&str, &str)] = &[
+        ("I'm Vale, and this lamp is mine.", "possession"),
         ("As an AI, I love lamps.", "assistant"),
         ("As a language model, I cannot hold a lamp.", "assistant"),
         ("Certainly! Here is Pip's line.", "assistant"),
