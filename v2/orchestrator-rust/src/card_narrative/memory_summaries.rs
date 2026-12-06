@@ -32,7 +32,7 @@ struct Request {
     places: Vec<Place>,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Place {
     id: String,
@@ -116,7 +116,7 @@ impl Request {
                 continue;
             };
             let text = text.trim();
-            let mut known = BTreeSet::from([self.actor.clone()]);
+            let mut known = BTreeSet::from([self.actor.clone(), place.id.clone()]);
             let mut anchors = Vec::new();
             for (id, profile) in profiles().as_object().expect("profiles") {
                 if let Some(label) = profile["name"].as_str() {
@@ -150,6 +150,17 @@ impl Request {
             .into_iter()
             .flatten()
             .find(|avatar| avatar["id"] == self.actor);
+        let places: Vec<_> = self
+            .places
+            .iter()
+            .map(|place| {
+                json!({
+                    "id": place.id,
+                    "name": name(&place.id),
+                    "evidence": place.evidence,
+                })
+            })
+            .collect();
         json!({
             "character": {
                 "name": name(&self.actor),
@@ -157,7 +168,7 @@ impl Request {
                 "idiolect": profile["idiolect"],
                 "temperament": avatar.map(|entry| &entry["text"]),
             },
-            "places": self.places,
+            "places": places,
         })
     }
 }
@@ -254,7 +265,7 @@ mod tests {
     async fn writes_private_grounded_paragraphs_from_screened_deeds() {
         let seen = Arc::new(Mutex::new(Vec::new()));
         let provider = super::super::tests::plain_provider(seen.clone(), |_, _| {
-            r#"{ "pond": "I took the Lamp and spoke with Pip.", "attic": "I met Myrto the Shipmaster.", "station": "I was here." }"#.into()
+            r#"{ "pond": "At Black pond, I took the Lamp and spoke with Pip.", "attic": "I met Myrto the Shipmaster.", "station": "I was here." }"#.into()
         });
         let (address, server) = super::super::tests::serve(provider).await;
         let app = router_with_models::<()>(
@@ -283,7 +294,7 @@ mod tests {
         let value: Value = serde_json::from_slice(&body).unwrap();
         assert_eq!(
             value,
-            json!({ "summaries": [{ "id": "pond", "text": "I took the Lamp and spoke with Pip." }] })
+            json!({ "summaries": [{ "id": "pond", "text": "At Black pond, I took the Lamp and spoke with Pip." }] })
         );
         let calls = seen.lock().unwrap();
         assert_eq!(calls.len(), 1);

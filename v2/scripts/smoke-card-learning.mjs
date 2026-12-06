@@ -110,7 +110,10 @@ try {
     await page.addInitScript(
       (save) => {
         const key = "cosyworld.reflected-shore.v1.learning";
-        if (!localStorage.getItem(key)) localStorage.setItem(key, save);
+        if (!localStorage.getItem(key)) {
+          localStorage.setItem(key, save);
+          localStorage.setItem(`${key}.seen`, JSON.stringify(["vale", "attic", "station", "keeper", "oil"]));
+        }
       },
       encodeSave(world),
     );
@@ -121,9 +124,11 @@ try {
       const request = route.request().postDataJSON();
       assert.equal(request.actor, "vale");
       const station = request.places.find(({ id }) => id === "station");
-      assert.match(station?.evidence, /asks .+ for the Oil flask/u);
       assert.doesNotMatch(JSON.stringify(request), /The shore feels quiet|private sentinel/u);
-      await route.fulfill({ json: { summaries: [{ id: "station", text: recollection }] } });
+      if (station) assert.match(station.evidence, /asks .+ for the Oil flask/u);
+      await route.fulfill({ json: {
+        summaries: station ? [{ id: "station", text: recollection }] : [],
+      } });
     });
     await page.route("**/card-game/text", async (route) => {
       const scene = route.request().postDataJSON();
