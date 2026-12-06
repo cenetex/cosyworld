@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "elysium",
   "packId": "cosyworld.elysium",
-  "revision": 7,
+  "revision": 8,
   "name": "Elysium",
   "description": "Gold in the void. Filaments join stone islands, where silver figures keep strange tokens. Beyond the Gold Spiral an unlit passage leads to an old observatory.",
   "entry": "elysium-void-001",
@@ -70,7 +70,7 @@
         {"file": "elysium-still-observatory-2.mp3", "title": "Elysium — Still Observatory II"}
       ],
       "name": "Still Observatory",
-      "persona": "Two immense bronze rings sight along a single star. Around the rim, three dials turn for the outer, middle, and inner rings, each counting the Void where its sighting stone rests. One groove leads to the Gold Spiral and another traces a near-invisible path down to Keystone Ledge. A third groove stops at the rim, waiting for the first address.",
+      "persona": "Two immense bronze rings sight along a single star. Three dials around the rim multiply the numbers of the Voids where their sighting stones rest. The dial faces mark the primes in gold. A single gold point marks one. Filaments run to the Gold Spiral and down to Keystone Ledge.",
       "exits": ["elysium-gold-spiral", "elysium-keystone-ledge"],
       "backdrop": "assets/elysium/observatory.png"
     },
@@ -100,7 +100,7 @@
         {"file": "elysium-gold-in-the-void-2.mp3", "title": "Elysium — Gold in the Void II"}
       ],
       "name": "Void 004",
-      "persona": "Teal and gold threads pass through a stone loom that reaches from floor to ceiling. A narrow channel runs the length of its unfinished weave. Beyond it, both gold filaments stay bright enough to follow.",
+      "persona": "Teal and gold threads pass through a stone loom that reaches from floor to ceiling. A narrow channel runs the length of its unfinished weave. Gold filaments leave through gaps in the weave.",
       "exits": ["elysium-void-003", "elysium-void-007"],
       "backdrop": "assets/elysium/void-004.png"
     },
@@ -110,7 +110,7 @@
         {"file": "elysium-gold-in-the-void-2.mp3", "title": "Elysium — Gold in the Void II"}
       ],
       "name": "Void 005",
-      "persona": "Copper tethers bind an overhanging cliff to spires in the dark. Brief flashes travel the wires and light a fork-shaped notch in the rail. The two gold paths hang clear of the tethers.",
+      "persona": "Copper tethers bind an overhanging cliff to spires in the dark. Brief flashes travel the wires and light a fork-shaped notch in the rail. Beside the notch someone etched two times three times one.",
       "exits": ["elysium-void-003", "elysium-void-006"],
       "backdrop": "assets/elysium/void-005-quiet.png"
     },
@@ -130,7 +130,7 @@
         {"file": "elysium-gold-in-the-void-2.mp3", "title": "Elysium — Gold in the Void II"}
       ],
       "name": "Void 007",
-      "persona": "Steep jade terraces fold around a coil of pale cloud. Thin ridges run through each step like the creases of a sheet. Gold filaments leave from opposite ends of the lowest terrace.",
+      "persona": "Steep jade terraces fold around a coil of pale cloud. Thin ridges run through each step like the creases of a sheet. At the lowest terrace, a bronze seal of the Still Observatory bears three twos.",
       "exits": ["elysium-void-006", "elysium-void-004"],
       "backdrop": "assets/elysium/void-007.png"
     },
@@ -140,9 +140,19 @@
         {"file": "elysium-sum-gallery-2.mp3", "title": "Elysium — Sum Gallery II"}
       ],
       "name": "Void 008",
-      "persona": "In the Sum Gallery, gold strands pass through a tall stone loom. Three and five are picked out on separate bronze combs. Eight threads emerge over the open terrace. On either side of the loom is a groove for a new filament. One filament leads back to the Still Observatory.",
-      "exits": ["elysium-observatory"],
+      "persona": "In the Sum Gallery, gold strands pass through a tall stone loom. Three bronze combs divide the threads in two at each pass. Eight threads emerge over the open terrace. A filament leads back to the Still Observatory.",
+      "exits": ["elysium-observatory", "elysium-void-009"],
       "backdrop": "assets/elysium/void-008.webp"
+    },
+    "elysium-void-009": {
+      "music": [
+        {"file": "elysium-sum-gallery-1.mp3", "title": "Elysium — Sum Gallery"},
+        {"file": "elysium-sum-gallery-2.mp3", "title": "Elysium — Sum Gallery II"}
+      ],
+      "name": "Void 009",
+      "persona": "At the Ninefold, two banks of silver mirrors catch the same star. Three points reflected three times hang like pinholes above the terrace. A low gold filament leads back to the Sum Gallery. Empty grooves along the rail point out into the dark.",
+      "exits": ["elysium-void-008"],
+      "backdrop": "assets/elysium/void-003.png"
     },
     "elysium-void-013": {
       "music": [
@@ -150,7 +160,7 @@
         {"file": "elysium-sum-gallery-2.mp3", "title": "Elysium — Sum Gallery II"}
       ],
       "name": "Void 013",
-      "persona": "In the Thirteenfold, two pale mirrors send a star back and forth over basalt steps. The near rail is engraved with five marks and the far one with eight. Thirteen pinpoints hang between them. One filament returns to the Sum Gallery. A narrow groove climbs away between the mirrors.",
+      "persona": "In the Thirteenfold, two pale mirrors send a star back and forth over basalt steps. Twelve pinpoints hang over the near rail. A thirteenth burns on its own between the mirrors. One filament returns to the Sum Gallery. A narrow groove climbs away between the mirrors.",
       "exits": ["elysium-void-008"],
       "backdrop": "assets/elysium/void-013.webp"
     },
@@ -170,7 +180,7 @@
         {"file": "elysium-sum-gallery-2.mp3", "title": "Elysium — Sum Gallery II"}
       ],
       "name": "Void 021",
-      "persona": "In the Convergence, eight jade steps rise to meet thirteen on the opposite side of a low cloud. Where the two runs join, a fixed star throws a long shadow across the stone. From the outermost terrace, a gold filament descends to the Thirteenfold.",
+      "persona": "In the Convergence, two flights of jade steps meet above a low cloud. A fixed star throws a long shadow across the landing. From the outermost terrace, a gold filament descends to the Thirteenfold.",
       "exits": ["elysium-void-013"],
       "backdrop": "assets/elysium/void-021.webp"
     }
@@ -336,22 +346,22 @@
     "elysium-ring-outer": {
       "name": "Outer Sighting Stone",
       "text": "A jade stone cut with the widest of three rings.",
-      "persona": "A broad jade stone cut with the widest ring of the Still Observatory. Left on the ground in a numbered Void, it turns the outer dial to that number.",
-      "holder": "elysium-observatory",
+      "persona": "A broad jade stone cut with the widest ring of the Still Observatory. Set it down in Void 001 or a prime-numbered Void. Its room number multiplies the readings of the other two stones.",
+      "holder": "elysium-void-002",
       "art": "assets/elysium/ring-outer.webp"
     },
     "elysium-ring-middle": {
       "name": "Middle Sighting Stone",
       "text": "An indigo stone cut with the middle ring.",
-      "persona": "An indigo stone cut with the middle ring of the Still Observatory. Left on the ground in a numbered Void, it turns the middle dial to that number.",
-      "holder": "elysium-gold-spiral",
+      "persona": "An indigo stone cut with the middle ring of the Still Observatory. Set it down in Void 001 or a prime-numbered Void. Its room number multiplies the readings of the other two stones.",
+      "holder": "elysium-keystone-ledge",
       "art": "assets/elysium/ring-middle.webp"
     },
     "elysium-ring-inner": {
       "name": "Inner Sighting Stone",
       "text": "A pale stone cut with the smallest ring.",
-      "persona": "A pale stone cut with the smallest ring of the Still Observatory. Left on the ground in a numbered Void, it turns the inner dial to that number.",
-      "holder": "elysium-keystone-ledge",
+      "persona": "A pale stone cut with the smallest ring of the Still Observatory. Set it down in Void 001 or a prime-numbered Void. Its room number multiplies the readings of the other two stones.",
+      "holder": "elysium-void-001",
       "art": "assets/elysium/ring-inner.webp"
     },
     "elysium-claude-token": {
@@ -510,7 +520,7 @@
       "id": "elysium-first-address-at-void",
       "subject": "elysium-resident",
       "at": "elysium-void-001",
-      "text": "The Silver Resident looks along the gold lines at last. “The rings in the observatory read outer, middle, inner. Each counts the Void where its stone lies on the ground. Rest the outer stone in Void 005, the middle in Void 003, and the inner here in Void 001. Once a filament opens, it stays lit.”",
+      "text": "The Silver Resident looks along the gold lines at last. “Leave the stones on the ground in prime-numbered Voids. One also answers. The rings multiply their three numbers. One keeps the count steady. Leave two stones in Void 002 and one here to open Four. Five opens with it. Once a filament opens, it stays lit.”",
       "requires": [
         { "kind": "item_at", "item": "elysium-keystone", "place": "elysium-void-001" },
         { "kind": "flag", "key": "elysium-first-address-heard", "value": false }
@@ -524,7 +534,7 @@
       "id": "elysium-first-address-at-spiral",
       "subject": "elysium-resident",
       "at": "elysium-gold-spiral",
-      "text": "The Silver Resident watches the gold wind toward the observatory. “The rings in the observatory read outer, middle, inner. Each counts the Void where its stone lies on the ground. Rest the outer stone in Void 005, the middle in Void 003, and the inner in Void 001. Once a filament opens, it stays lit.”",
+      "text": "The Silver Resident watches the gold wind toward the observatory. “Leave the stones on the ground in prime-numbered Voids. One also answers. The rings multiply their three numbers. One keeps the count steady. Leave two stones in Void 002 and one in Void 001 to open Four. Five opens with it. Once a filament opens, it stays lit.”",
       "requires": [
         { "kind": "item_at", "item": "elysium-keystone", "place": "elysium-void-001" },
         { "kind": "flag", "key": "elysium-first-address-heard", "value": false }
@@ -538,7 +548,7 @@
       "id": "elysium-sum-address",
       "subject": "elysium-coordinate-008",
       "at": "elysium-void-008",
-      "text": "The Sumkeeper draws a thread of three and a thread of five through the comb, and eight come out. “Leave the outer stone in Void 005 and the middle in Void 003, and rest the inner here. The next filament leaves from this gallery.”",
+      "text": "The Sumkeeper lifts three threads from the first comb. “To find Nine, let Void 003 speak twice. Leave two stones there and one in Void 001. The next filament leaves from this gallery.”",
       "requires": [
         { "kind": "flag", "key": "elysium-sum-address-heard", "value": false }
       ],
@@ -551,7 +561,7 @@
       "id": "elysium-prime-spur",
       "subject": "elysium-coordinate-008",
       "at": "elysium-void-008",
-      "text": "The Sumkeeper taps the comb below the sum. “This gallery has a second setting: thirty-two, six thousand five hundred and sixty-one, and five. Count the twos in the first for the outer stone, the threes in the second for the middle, and the fives in the last for the inner.”",
+      "text": "The Sumkeeper taps the empty groove beside the loom. “Past Nine, watch for two filaments. When the stones make ten or more, the next prime lights alongside the chamber they opened.”",
       "requires": [
         { "kind": "flag", "key": "elysium-sum-address-heard", "value": true },
         { "kind": "flag", "key": "elysium-prime-spur-heard", "value": false }
@@ -565,7 +575,7 @@
       "id": "elysium-mirror-address",
       "subject": "elysium-coordinate-013",
       "at": "elysium-void-013",
-      "text": "The Mirror Reader keeps both rails in view as the star crosses between them. “Five and eight led here, and eight and thirteen lead on. Leave the outer stone in Void 005 and the inner in Void 008, and rest the middle here.”",
+      "text": "The Mirror Reader keeps both rails in view as the star crosses between them. “Three times seven reaches the far stairs. Let Void 001 keep the third reading steady.”",
       "requires": [
         { "kind": "flag", "key": "elysium-mirror-address-heard", "value": false }
       ],
