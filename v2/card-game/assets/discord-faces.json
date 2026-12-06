@@ -49,6 +49,11 @@
   "y": 0,
   "size": 0.3
  },
+ "assets/greek-drama/creon.svg": {
+  "x": 0.27,
+  "y": 0.05,
+  "size": 0.37
+ },
  "assets/greek-drama/chthonic-guard.png": {
   "x": 0.283,
   "y": 0.022,
@@ -303,6 +308,56 @@
   "x": 0.409,
   "y": 0.026,
   "size": 0.225
+ },
+ "assets/elysium/resident-002.webp": {
+  "x": 0.41,
+  "y": 0.01,
+  "size": 0.2
+ },
+ "assets/elysium/resident-003.webp": {
+  "x": 0.4,
+  "y": 0.01,
+  "size": 0.2
+ },
+ "assets/elysium/resident-004.webp": {
+  "x": 0.41,
+  "y": 0.01,
+  "size": 0.2
+ },
+ "assets/elysium/resident-005.webp": {
+  "x": 0.38,
+  "y": 0.01,
+  "size": 0.2
+ },
+ "assets/elysium/resident-006.webp": {
+  "x": 0.42,
+  "y": 0.01,
+  "size": 0.2
+ },
+ "assets/elysium/resident-007.webp": {
+  "x": 0.4,
+  "y": 0.01,
+  "size": 0.2
+ },
+ "assets/elysium/coordinate-008.webp": {
+  "x": 0.45,
+  "y": 0.005,
+  "size": 0.2
+ },
+ "assets/elysium/coordinate-013.webp": {
+  "x": 0.37,
+  "y": 0.01,
+  "size": 0.2
+ },
+ "assets/elysium/coordinate-019.webp": {
+  "x": 0.405,
+  "y": 0.012,
+  "size": 0.26
+ },
+ "assets/elysium/coordinate-021.webp": {
+  "x": 0.365,
+  "y": 0.035,
+  "size": 0.2
  },
  "assets/vale.png": {
   "x": 0.322,
