@@ -72,6 +72,7 @@ const outside = [
   "greek-story-euripides-ion-object",
   "greek-wine-skin",
   "greek-shelter-blanket",
+  "greek-bowstring",
 ];
 const inLoop = (used) =>
   used.filter((id) => !outside.includes(id) && !unmade(id));

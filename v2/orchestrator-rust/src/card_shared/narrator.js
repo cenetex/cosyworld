@@ -8613,6 +8613,7 @@
           },
           "greek-bowstring": {
             name: "Bowstring",
+            startsUsed: true,
             holder: "greek-piraeus",
             art: "assets/greek-drama/wool.webp",
             seed: "A tightly plied string, cut to the length of a great bow. Jocasta weaves a fresh one from Wool on the Loom.",
@@ -29401,7 +29402,7 @@
     for (const h of heirloomTable().heirs) {
       const heir = becameOf(s, h.heir);
       if (!alive2(s, heir) || heir !== id && !h.members.some((m) => becameOf(s, m) === id)) continue;
-      const missing = h.pieces.filter((item) => inPlay2(s, item) && !his(s, heir, item));
+      const missing = h.pieces.filter((item) => inPlay2(s, item) ? !his(s, heir, item) : s.items[item] && packThings[item]?.locked?.tool && !gone(s, item));
       if (heir === id) {
         const home = homeOf2(heir, s);
         if (missing.length) return want(s, missing[0], home && { verb: "bring", at: home });

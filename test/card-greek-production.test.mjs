@@ -90,6 +90,19 @@ describe("one Oil and one Linen", () => {
     saves(t);
   });
 
+  it("makes the first Bowstring in Jocasta’s rooms from fresh stock", () => {
+    const t = traveler(greekStart());
+    expect(used(t, STRING)).toBe(true);
+    t.move(HOUSE).take(LOOM).move(WOOL_HOME).take(WOOL);
+    t.move("greek-jocasta-rooms").give(WOOL, JOCASTA);
+    expect(used(t, STRING)).toBe(false);
+    expect(t.s.log.findLast((e) => e.verb === "craft")).toMatchObject({
+      actorId: JOCASTA, itemId: STRING, holderId: "greek-jocasta-rooms", consumedIds: [WOOL],
+    });
+    expect(at(t, LOOM)).toBe("vale");
+    saves(t);
+  });
+
   it("moves the closed card with Jocasta and shows which handover opens it", () => {
     const t = spend(standAt(HOUSE, WOOL), STRING);
     t.s.actors[JOCASTA].place = AWAY;

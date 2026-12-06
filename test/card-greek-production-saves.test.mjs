@@ -89,3 +89,15 @@ describe("saves from main before the press and loom", () => {
     }
   });
 });
+
+it.each(["vale", "greek-trachis", "greek-piraeus"])("preserves the old live Bowstring at %s", (holder) => {
+  const old = createWorld(), id = "greek-bowstring";
+  old.packs[PACK].revision = 97;
+  old.usedUp = old.usedUp.filter((item) => item !== id);
+  old.items[id].holder = holder;
+  for (const world of loaded(JSON.stringify(old))) {
+    expect(world.items[id].holder).toBe(holder);
+    expect(world.usedUp).not.toContain(id);
+    sound(world);
+  }
+});

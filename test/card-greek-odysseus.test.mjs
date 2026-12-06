@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { bringBack } from "../v2/card-game/item-use.mjs";
 import { packDefinition, transports } from "../v2/card-game/pack-registry.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { levelHome } from "../v2/card-game/want.mjs";
@@ -45,7 +46,8 @@ describe("Odysseus, the exiled heir", () => {
 describe("the sea scatters his heirloom", () => {
   it("scatters the Loom and lets Deianeira weave where it lands", () => {
     const s = greekStart();
-    for (const id of [LOOM, BOW, STRING]) s.items[id].holder = SCYLLA;
+    bringBack(s, STRING, SCYLLA);
+    for (const id of [LOOM, BOW]) s.items[id].holder = SCYLLA;
     const t = traveler(reload(s)).act("wait");
     for (const id of [LOOM, BOW, STRING]) {
       expect(t.s.usedUp, id).not.toContain(id);
@@ -67,7 +69,7 @@ describe("the sea scatters his heirloom", () => {
   it("takes a piece from anyone aboard", () => {
     const s = greekStart();
     s.actors[ODYSSEUS].place = SCYLLA;
-    s.items[STRING].holder = ODYSSEUS;
+    bringBack(s, STRING, ODYSSEUS);
     const t = traveler(reload(s)).act("wait");
     expect(t.s.items[STRING].holder).not.toBe(ODYSSEUS);
     expect(t.s.log.some((e) => e.text === "The sea takes the Bowstring.")).toBe(true);
