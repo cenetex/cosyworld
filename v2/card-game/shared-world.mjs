@@ -1,6 +1,10 @@
 import { isArcanum } from "./world/arcana-record.mjs";
 import { settleLamp } from "./lamp-state.mjs";
-import { checkpointed, upgradeLoaded } from "./loaded-world.mjs";
+import {
+  checkpointCurrent,
+  checkpointed,
+  upgradeLoaded,
+} from "./loaded-world.mjs";
 import { privateView } from "./learning.mjs";
 import { settleHeldItems } from "./held-item.mjs";
 import { expressionKind, validExpression } from "./expression.mjs";
@@ -97,6 +101,7 @@ export function load(request) {
 }
 function loadCheckpoint(request) {
   const world = contextual(request.world, request);
+  if (checkpointCurrent(world)) return world;
   try {
     return upgradeLoaded(world, installPacks);
   } catch (error) {

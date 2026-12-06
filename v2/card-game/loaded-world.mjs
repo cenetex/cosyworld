@@ -5,6 +5,7 @@ import { settleLamp } from "./lamp-state.mjs";
 import { restoreStationExits } from "./world/station.mjs";
 import { laneFactText } from "./world/lanes.mjs";
 import { SAVE_SCHEMA, upgradeSave } from "./legacy-saves.mjs";
+import { packDefinitions } from "./pack-registry.mjs";
 import { installFates } from "./world/fate-cards.mjs";
 import { restoreOffstageSchedule } from "./world/offstage.mjs";
 import { validPlaceMet } from "./world/offers.mjs";
@@ -51,3 +52,18 @@ export const checkpointed = (request) =>
   request.trusted === true &&
   request.op !== "upgrade" &&
   request.world.schema === SAVE_SCHEMA;
+
+export function checkpointCurrent(s) {
+  if (
+    !s?.packs ||
+    typeof s.packs !== "object" ||
+    !s.life ||
+    typeof s.life !== "object" ||
+    s.journeyProgress !== undefined ||
+    !Array.isArray(s.conversations)
+  )
+    return false;
+  for (const pack of packDefinitions)
+    if (s.packs[pack.id]?.revision !== pack.revision) return false;
+  return true;
+}

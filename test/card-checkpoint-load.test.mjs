@@ -157,4 +157,18 @@ describe("an unmarked or imported world still takes the full load", () => {
       ask({ op: "validate", world, ...seats }),
     );
   });
+  it("falls back to upgradeLoaded when a marked checkpoint has an older pack revision", () => {
+    const stalePack = structuredClone(world);
+    stalePack.packs["greek-drama"].revision -= 1;
+    const upgraded = ask({
+      op: "validate",
+      world: stalePack,
+      trusted: true,
+      ...seats,
+    });
+    expect(upgraded.ok).toBe(true);
+    expect(upgraded.world.packs["greek-drama"].revision).toBe(
+      world.packs["greek-drama"].revision,
+    );
+  });
 });
