@@ -20,7 +20,7 @@ import {
 import forest from "./forest.json" with { type: "json" };
 import { DAYLIGHT_TURNS, packDiscovered, runHash } from "./pack-rules.mjs";
 import { validGlimpse } from "./glimpse.mjs";
-import { authoredWant, stagedWants } from "./want-talk.mjs";
+import { authoredWant, stagedChoices, stagedWants } from "./want-talk.mjs";
 import { validOffered } from "./offer-chance.mjs";
 import { MAX_DWELL } from "./world/dwell.mjs";
 import { elysiumResidentAnchored } from "./elysium-models.mjs";
@@ -330,7 +330,7 @@ export function stagedNext(s, id, previous = null) {
     !questMet(s, id, crown, null, null) ? crown : null;
   if (!packPeople[id]?.wants && !residentForm(s, id)?.want) return fallback;
   const day = Math.floor(s.turn / (2 * DAYLIGHT_TURNS));
-  const entries = stagedWants(s, id)
+  const entries = stagedChoices(s, id)
     .filter(
       ({ open, want }) =>
         open &&
@@ -601,7 +601,7 @@ function stepMet(s, actor, want, action) {
   if (verb === "meet")
     return together(s, actor, want.target) && (!at || me.place === at);
   if (verb === "rest") return false; // met only on waking there
-  return by(verb); // threaten, attack: any outcome
+  return verb === "threaten" && by(verb);
 }
 export const wantMet = (s, actor, talk = null, action = null) =>
   questMet(s, actor, wantOf(s, actor), talk, action);
@@ -901,6 +901,7 @@ export function reviseStalledWants(s, actors, api, before = s) {
       want &&
       want.step?.verb !== "call" &&
       !elysiumResidentAnchored(s, id) &&
+      !packPeople[id]?.watchItem &&
       !api.player(id) &&
       !humanAvatarIds.includes(id) &&
       entityActive(s, id) &&

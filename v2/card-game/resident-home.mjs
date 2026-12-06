@@ -15,10 +15,11 @@ import { humanAvatar, unplayedAvatar } from "./human-cast.mjs";
 import { authoredRouteEdges } from "./roaming-routes.mjs";
 import { DAYLIGHT_TURNS } from "./pack-rules.mjs";
 import { BOARDY } from "./boardyai.mjs";
-import { watchDestination, watchDelivery } from "./world/watch.mjs";
+import { watchDestination, watchDelivery, watchDrink } from "./world/watch.mjs";
 import { factionPost } from "./faction.mjs";
 import { formHome, homeless } from "./world/forms.mjs";
 import { levelReady } from "./level-tiers.mjs";
+import { kingOf, rivalries } from "./world/office.mjs";
 
 export { life };
 // The rules day: day then night, turn 0 is 06:00 and each turn half an hour.
@@ -97,8 +98,10 @@ export function homeOf(id, world) {
   const next = resident?.homeWhen;
   if (world && next && conditionsMet(world, resident.packId, next.requires, id)) {
     const friend = world.actors[next.withActor]?.place;
-    return world.actors[id].want?.step?.at ?? (friend && friend !== resident.home ? friend : next.place);
+    return watchDrink(world, id)?.step.at ?? world.actors[id].want?.step?.at ?? (friend && friend !== resident.home ? friend : next.place);
   }
+  const court = world && rivalries().find((r) => r.guard === id && !kingOf(world, r))?.place;
+  if (court) return court;
   const seeking = world && watchDestination(world, id);
   if (seeking) return seeking;
   if (lifeField(id, "guards")) return resident.home;

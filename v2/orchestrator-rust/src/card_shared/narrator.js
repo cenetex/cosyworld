@@ -2446,7 +2446,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 90,
+        revision: 94,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -4395,7 +4395,7 @@
               likes: "A well-chosen comparison",
               sore: "Taking a familiar appearance for an explanation"
             },
-            portrait: "assets/greek-drama/academy-plato.webp"
+            portrait: "assets/greek-drama/greek-academy-plato-neutral.webp"
           },
           "greek-academy-aristotle": {
             name: "Aristotle",
@@ -4407,7 +4407,7 @@
               likes: "Careful observations of the particular case",
               sore: "A rule based on just one example"
             },
-            portrait: "assets/greek-drama/academy-aristotle.webp"
+            portrait: "assets/greek-drama/greek-academy-aristotle-neutral.webp"
           },
           "greek-antigone": {
             name: "Antigone",
@@ -4675,12 +4675,9 @@
                 },
                 when: [
                   {
-                    kind: "not",
-                    condition: {
-                      kind: "watch_claim",
-                      actor: "greek-theban-guard",
-                      item: "greek-guards-spear"
-                    }
+                    kind: "holding",
+                    item: "greek-guards-spear",
+                    actor: "greek-theban-guard"
                   },
                   {
                     kind: "not",
@@ -4718,15 +4715,10 @@
                 },
                 when: [
                   {
-                    kind: "watch_claim",
-                    actor: "greek-theban-guard",
-                    item: "greek-guards-spear"
-                  },
-                  {
                     kind: "not",
                     condition: {
                       kind: "holding",
-                      item: "greek-wine-skin",
+                      item: "greek-guards-spear",
                       actor: "greek-theban-guard"
                     }
                   }
@@ -4785,12 +4777,9 @@
                 },
                 when: [
                   {
-                    kind: "not",
-                    condition: {
-                      kind: "watch_claim",
-                      actor: "greek-attic-guard",
-                      item: "greek-guards-spear"
-                    }
+                    kind: "holding",
+                    item: "greek-guards-spear",
+                    actor: "greek-attic-guard"
                   },
                   {
                     kind: "not",
@@ -4828,15 +4817,10 @@
                 },
                 when: [
                   {
-                    kind: "watch_claim",
-                    actor: "greek-attic-guard",
-                    item: "greek-guards-spear"
-                  },
-                  {
                     kind: "not",
                     condition: {
                       kind: "holding",
-                      item: "greek-wine-skin",
+                      item: "greek-guards-spear",
                       actor: "greek-attic-guard"
                     }
                   }
@@ -4895,12 +4879,9 @@
                 },
                 when: [
                   {
-                    kind: "not",
-                    condition: {
-                      kind: "watch_claim",
-                      actor: "greek-argive-guard",
-                      item: "greek-guards-spear"
-                    }
+                    kind: "holding",
+                    item: "greek-guards-spear",
+                    actor: "greek-argive-guard"
                   },
                   {
                     kind: "not",
@@ -4938,15 +4919,10 @@
                 },
                 when: [
                   {
-                    kind: "watch_claim",
-                    actor: "greek-argive-guard",
-                    item: "greek-guards-spear"
-                  },
-                  {
                     kind: "not",
                     condition: {
                       kind: "holding",
-                      item: "greek-wine-skin",
+                      item: "greek-guards-spear",
                       actor: "greek-argive-guard"
                     }
                   }
@@ -5005,12 +4981,9 @@
                 },
                 when: [
                   {
-                    kind: "not",
-                    condition: {
-                      kind: "watch_claim",
-                      actor: "greek-spartan-guard",
-                      item: "greek-guards-spear"
-                    }
+                    kind: "holding",
+                    item: "greek-guards-spear",
+                    actor: "greek-spartan-guard"
                   },
                   {
                     kind: "not",
@@ -5048,15 +5021,10 @@
                 },
                 when: [
                   {
-                    kind: "watch_claim",
-                    actor: "greek-spartan-guard",
-                    item: "greek-guards-spear"
-                  },
-                  {
                     kind: "not",
                     condition: {
                       kind: "holding",
-                      item: "greek-wine-skin",
+                      item: "greek-guards-spear",
                       actor: "greek-spartan-guard"
                     }
                   }
@@ -5115,12 +5083,9 @@
                 },
                 when: [
                   {
-                    kind: "not",
-                    condition: {
-                      kind: "watch_claim",
-                      actor: "greek-oedipus-guard",
-                      item: "greek-guards-spear"
-                    }
+                    kind: "holding",
+                    item: "greek-guards-spear",
+                    actor: "greek-oedipus-guard"
                   },
                   {
                     kind: "not",
@@ -5158,15 +5123,10 @@
                 },
                 when: [
                   {
-                    kind: "watch_claim",
-                    actor: "greek-oedipus-guard",
-                    item: "greek-guards-spear"
-                  },
-                  {
                     kind: "not",
                     condition: {
                       kind: "holding",
-                      item: "greek-wine-skin",
+                      item: "greek-guards-spear",
                       actor: "greek-oedipus-guard"
                     }
                   }
@@ -5231,8 +5191,8 @@
                 when: [
                   {
                     kind: "holding",
-                    item: "greek-creon-writ",
-                    actor: "greek-creon"
+                    item: "greek-guards-spear",
+                    actor: "greek-guard"
                   },
                   {
                     kind: "not",
@@ -5240,14 +5200,6 @@
                       kind: "holding",
                       item: "greek-wine-skin",
                       actor: "greek-guard"
-                    }
-                  },
-                  {
-                    kind: "not",
-                    condition: {
-                      kind: "watch_claim",
-                      actor: "greek-guard",
-                      item: "greek-guards-spear"
                     }
                   }
                 ]
@@ -5272,47 +5224,6 @@
                 ]
               },
               {
-                want: {
-                  kind: "item",
-                  target: "greek-creon-writ"
-                },
-                when: [
-                  {
-                    kind: "not",
-                    condition: {
-                      kind: "holding",
-                      item: "greek-creon-writ",
-                      actor: "greek-creon"
-                    }
-                  },
-                  {
-                    kind: "not",
-                    condition: {
-                      kind: "holding",
-                      item: "greek-wine-skin",
-                      actor: "greek-guard"
-                    }
-                  },
-                  {
-                    kind: "not",
-                    condition: {
-                      kind: "watch_claim",
-                      actor: "greek-guard",
-                      item: "greek-guards-spear"
-                    }
-                  },
-                  {
-                    kind: "not",
-                    condition: {
-                      kind: "holding",
-                      item: "greek-creon-writ",
-                      actor: "greek-guard"
-                    }
-                  }
-                ],
-                id: "writ"
-              },
-              {
                 id: "recover",
                 want: {
                   kind: "item",
@@ -5320,15 +5231,10 @@
                 },
                 when: [
                   {
-                    kind: "watch_claim",
-                    actor: "greek-guard",
-                    item: "greek-guards-spear"
-                  },
-                  {
                     kind: "not",
                     condition: {
                       kind: "holding",
-                      item: "greek-wine-skin",
+                      item: "greek-guards-spear",
                       actor: "greek-guard"
                     }
                   }
@@ -6706,7 +6612,7 @@
             seed: "Athena asks for help with the dispute at The Court on the Areopagus.",
             text: "I have called citizens to hear the charge against Orestes. The Furies have followed him here from Delphi and want to know what place Athens will offer them. Give me the stone for the court\u2019s ballot, or hand it to their leader so she can set a seal on the place I have offered her people.",
             values: {
-              "greek-story-euripides-ion-object": 5
+              "greek-ion-gorgon": 5
             },
             want: {
               kind: "place",
@@ -7352,11 +7258,33 @@
             },
             standoffs: false,
             seed: "The Pythia asks for help with the dispute at Apollo\u2019s Temple at Delphi.",
-            text: "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus\u2019s son. Creusa wants to know what is in the basket before Xuthus takes the boy away.",
+            text: "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus\u2019s son. Creusa wants to know what was in the basket before Xuthus takes the boy away. Athena keeps the Gorgon of gold, the treasury on the rock keeps the necklace of serpents, and the temple below keeps a girl\u2019s unfinished weaving.",
             values: {
               "greek-olive-sprig": 2,
               "greek-wool-fillets": 2
             },
+            wants: [
+              {
+                want: {
+                  kind: "place",
+                  target: "greek-ion-court",
+                  step: {
+                    verb: "lay",
+                    items: [
+                      "greek-ion-weaving",
+                      "greek-ion-gorgon",
+                      "greek-ion-serpents"
+                    ]
+                  }
+                },
+                when: [
+                  {
+                    kind: "choice_unset",
+                    key: "greek-story-euripides-ion-outcome"
+                  }
+                ]
+              }
+            ],
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -8727,7 +8655,18 @@
           },
           "greek-story-euripides-ion-object": {
             name: "Delphic cradle basket",
-            holder: "greek-story-aeschylus-eumenides-first",
+            holder: "greek-ion-court",
+            home: "greek-ion-court",
+            startsUsed: true,
+            locked: {
+              by: "greek-story-euripides-ion-first",
+              consumes: [
+                "greek-ion-weaving",
+                "greek-ion-gorgon",
+                "greek-ion-serpents"
+              ]
+            },
+            absentReturn: true,
             art: "assets/greek-drama/repertoire-greek-story-euripides-ion-object.webp",
             seed: "The object The Pythia asks you to bring to the dispute."
           },
@@ -9013,6 +8952,53 @@
             office: "greek-pagasae",
             art: "assets/greek-drama/muster-seal.webp",
             seed: "A seal used to stamp the fleet\u2019s muster orders."
+          },
+          "greek-ion-weaving": {
+            name: "Unfinished Weaving",
+            holder: "greek-delphi",
+            home: "greek-delphi",
+            art: "assets/greek-drama/ajax-cloth.png",
+            seed: "A girl\u2019s weaving, never finished, with a Gorgon at its centre and serpents at its edge.",
+            requires: [
+              {
+                kind: "choice_unset",
+                key: "greek-story-euripides-ion-outcome"
+              }
+            ],
+            absentReturn: true
+          },
+          "greek-ion-gorgon": {
+            name: "Gold Gorgon",
+            holder: "greek-story-aeschylus-eumenides-first",
+            home: "greek-areopagus",
+            art: "assets/greek-drama/ajax-shield.png",
+            seed: "A small Gorgon\u2019s head in gold, made to hang at an infant\u2019s throat.",
+            requires: [
+              {
+                kind: "choice_unset",
+                key: "greek-story-euripides-ion-outcome"
+              }
+            ],
+            absentReturn: true
+          },
+          "greek-ion-serpents": {
+            name: "Serpent Necklace",
+            holder: "greek-acropolis",
+            home: "greek-acropolis",
+            art: "assets/greek-drama/household-token.png",
+            seed: "Two golden serpents on a chain, the heirloom of the house of Erechtheus.",
+            requires: [
+              {
+                kind: "flag",
+                key: "greek-story-euripides-ion-heard",
+                value: true
+              },
+              {
+                kind: "choice_unset",
+                key: "greek-story-euripides-ion-outcome"
+              }
+            ],
+            absentReturn: true
           },
           "greek-grapes": {
             name: "Grapes",
@@ -9518,6 +9504,11 @@
                   item: "greek-wine-skin",
                   actor: "greek-guard"
                 }
+              },
+              {
+                kind: "holding",
+                item: "greek-guards-spear",
+                actor: "greek-guard"
               }
             ],
             effects: [
@@ -9533,7 +9524,7 @@
             id: "greek-creon-grants-writ",
             subject: "greek-creon",
             at: "greek-palace",
-            text: "Ismene holds up the token. \u201CI speak for our house, and I ask for our brother.\u201D Creon hears her out and hands you his writ. \u201CGive this to the guard. Let the household bury him, and let the city see it done.\u201D",
+            text: "Ismene holds up the token. \u201CI speak for our house, and I ask for our brother.\u201D Creon hears her out and hands you his writ. \u201CTake it, and my guards stand down. Let the household bury him, and let the city see it done.\u201D",
             fullHandsText: "Creon holds out his writ, but your hands are full.",
             humanOnly: true,
             requires: [
@@ -13058,7 +13049,7 @@
             subject: "greek-story-euripides-ion-first",
             at: "greek-ion-court",
             workId: "euripides-ion",
-            text: "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus\u2019s son. Creusa wants to know what is in the basket before Xuthus takes the boy away. Return the basket to the Pythia for a witnessed opening. Give Creusa the basket to examine in private.",
+            text: "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus\u2019s son. Creusa wants to know what was in the basket before Xuthus takes the boy away. Athena keeps the Gorgon of gold, the treasury on the rock keeps the necklace of serpents, and the temple below keeps a girl\u2019s unfinished weaving. Return the basket to the Pythia for a witnessed opening. Give Creusa the basket to examine in private.",
             on: "talk",
             requires: [],
             effects: [
@@ -18907,6 +18898,9 @@
             "greek-healing-earth",
             "greek-spare-oar",
             "greek-muster-seal",
+            "greek-ion-weaving",
+            "greek-ion-gorgon",
+            "greek-ion-serpents",
             "greek-grapes",
             "greek-loom",
             "greek-delphi-wreath",
@@ -26557,7 +26551,7 @@
         schemaVersion: 1,
         id: "solar-temple",
         packId: "cosyworld.solar-temple",
-        revision: 1,
+        revision: 2,
         name: "Solar Temple",
         description: "Four angels share five sunlit terraces above the clouds. A smaller bronze bell is missing from the Bell Court.",
         entry: "solar-cloud-landing",
@@ -26987,7 +26981,7 @@
             name: "Temple Bell",
             seed: "An indigo cord is knotted through its bronze crown. The loop fits the eastern bracket in the Solar Temple\u2019s Bell Court.",
             holder: "clearing",
-            art: "assets/solar-temple/return-bell.webp",
+            art: "assets/solar-temple/return-bell-cutout.webp",
             scatterOutside: [
               "clearing",
               "forest-cottage",
@@ -29017,23 +29011,6 @@
   var countsOk = (counts) => counts === void 0 || Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 && counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 100);
   var prophesiesOk = (a, id, items2) => countsOk(a.prophesies) && (a.doomCard === void 0 || a.prophesies !== void 0 && items2[a.doomCard]?.holder === id);
 
-  // v2/card-game/world/fates.mjs
-  var seeded = (s, key2, ids5) => ids5.map((id) => [runHash(s, `${key2}:${id}`), id]).sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1]))[0]?.[1] ?? null;
-  var CURSES = ["blind", "death", "mute", "exile", "raving", "mad"];
-  var canonicalFate = (id) => id === "unbelieved" ? "raving" : id;
-  var CURSE_FORMS = {
-    blind: { senses: ["blind"] },
-    death: {},
-    mute: { expression: "movement" },
-    exile: { exile: true },
-    raving: { expression: "emoji", unbelieved: true },
-    mad: { mad: true }
-  };
-  var curseForm = (world, id) => {
-    const curses = Object.keys(world?.actors?.[id]?.curses ?? {});
-    return curses.length ? Object.assign({}, ...curses.map((fate) => CURSE_FORMS[canonicalFate(fate)])) : null;
-  };
-
   // v2/card-game/world/fate-cards.mjs
   var DRAWERS = humanAvatars.filter((a) => a.carriesFates).map((a) => a.id);
   var FATE_AVATAR = Object.fromEntries(fateAvatars.map((a) => [a.fate, a.id]));
@@ -29103,6 +29080,23 @@
     );
   }
 
+  // v2/card-game/world/fates.mjs
+  var seeded = (s, key2, ids5) => ids5.map((id) => [runHash(s, `${key2}:${id}`), id]).sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1]))[0]?.[1] ?? null;
+  var CURSES = ["blind", "death", "mute", "exile", "raving", "mad"];
+  var canonicalFate = (id) => id === "unbelieved" ? "raving" : id;
+  var CURSE_FORMS = {
+    blind: { senses: ["blind"] },
+    death: {},
+    mute: { expression: "movement" },
+    exile: { exile: true },
+    raving: { expression: "emoji", unbelieved: true },
+    mad: { mad: true }
+  };
+  var curseForm = (world, id) => {
+    const curses = Object.keys(world?.actors?.[id]?.curses ?? {});
+    return curses.length ? Object.assign({}, ...curses.map((fate) => CURSE_FORMS[canonicalFate(fate)])) : null;
+  };
+
   // v2/card-game/world/forms.mjs
   var tierOf = (world, id) => levelTier(actorLevel(world.actors[id])).rank;
   var holds = (world, id, person, pose, index) => pose.next ? world.actors?.[id]?.primed?.[index] < tierOf(world, id) : conditionsMet(world, person.packId, pose.requires, id);
@@ -29136,6 +29130,15 @@
       when: entry.when ?? [],
       open: !entry.when?.length || Boolean(person && conditionsMet(world, person.packId, entry.when))
     }));
+  }
+  function stagedChoices(world, id) {
+    const entries = stagedWants(world, id);
+    const spear = packPeople[id]?.watchItem;
+    if (!spear) return entries;
+    const armed = world.items[spear]?.holder === id;
+    return entries.filter(
+      ({ want: want2 }) => armed ? want2.target !== spear && want2.step?.verb !== "give" : want2.target === spear
+    );
   }
   var wantOf = (world, id) => world.actors?.[id]?.want || followBecome(world, authoredWant(id));
   var article = (name) => /^(the|a|an) /iu.test(name) ? name : `the ${name}`;
@@ -29313,6 +29316,11 @@
       ({ open, want: want2 }) => open && want2.step?.verb === "give" && itemCopies(want2.target).some((id) => s.items[id]?.holder === actor2) && entityActive(s, want2.step.to)
     )?.want;
   }
+  function watchDrink(s, actor2) {
+    return packPeople[actor2]?.watchItem && stagedWants(s, actor2).find(
+      ({ open, want: want2 }) => open && want2.step?.verb === "eat"
+    )?.want;
+  }
   function validWatchItem(s, id, item) {
     if (item.watchClaim !== void 0 && (packPeople[item.watchClaim]?.watchItem !== id || packPeople[item.holder]?.watchItem === id))
       return false;
@@ -29326,7 +29334,6 @@
     for (const [id, guard] of watchRoster()) {
       const a = s.actors[id];
       if (!a || a.fate) continue;
-      const item = s.items[guard.watchItem];
       const stages = guard.wants ?? [];
       const targets = stages.flatMap((entry) => itemCopies(entry.want.target));
       const drink = stages.find((entry) => entry.want.step?.verb === "eat")?.want.target;
@@ -29336,17 +29343,16 @@
         (key2) => hands?.[key2] === id && s.items[key2]?.holder !== id
       ))
         a.homeward = true;
-      if (hands && !targets.some(
+      if (hands && a.want && !targets.some(
         (key2) => hands[key2] !== (s.actors[s.items[key2]?.holder] ? s.items[key2].holder : void 0)
-      ) && !(a.want?.target === guard.watchItem && item?.watchClaim !== id))
+      ))
         continue;
-      if (!entityActive(s, id)) continue;
-      const eligible = stagedWants(s, id);
+      if (hands && !entityActive(s, id)) continue;
+      const eligible = stagedChoices(s, id);
       if (a.want && eligible.some((entry) => entry.open && sameQuest(a.want, entry.want)))
         continue;
       const next = stagedNext(s, id);
-      if (next || eligible.some((entry) => a.want && sameQuest(a.want, entry.want)))
-        setWant(a, next);
+      setWant(a, next);
     }
   }
 
@@ -29492,6 +29498,68 @@
     );
   }
 
+  // v2/card-game/world/office.mjs
+  var inPlay = (s, item) => Boolean(s.items[item]) && !usedUp(s, item);
+  var king = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate && entityActive(s, id) && !dormant(s, id);
+  var alive = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate;
+  var unburied = (s, id) => Boolean(s.actors[id]) && s.actors[id].fate?.state !== "grave";
+  var rivalData = { override: null };
+  var rivalSource;
+  var rivalTable;
+  function rivalries() {
+    const from = rivalData.override ?? packDefinitions;
+    if (rivalSource !== from)
+      rivalTable = rivalData.override ?? packDefinitions.flatMap((pack) => Object.entries(pack.factions ?? {}).filter(([, f]) => f.rivals && packThings[f.want]?.office).map(([id, f]) => ({ id, office: f.want, place: packThings[f.want].office, members: f.members, guard: f.guard, rivals: f.rivals.map((r) => [r].flat()) })));
+    rivalSource = from;
+    return rivalTable;
+  }
+  function heirOf(s, id) {
+    const ids5 = Object.keys(s.actors).sort(), seen = /* @__PURE__ */ new Set([id]);
+    for (let heir = id; ; ) {
+      heir = seeded(s, `heir:${heir}`, ids5.filter((other) => !seen.has(other)));
+      if (!heir || alive(s, heir)) return heir;
+      seen.add(heir);
+    }
+  }
+  function claimant(s, line) {
+    const head = line.find((id) => unburied(s, id));
+    return head ? { id: head, hidden: false } : { id: heirOf(s, line.at(-1)), hidden: true };
+  }
+  var claimants = (s, r) => r.rivals.map((line) => claimant(s, line).id);
+  function kingOf(s, r) {
+    const id = inPlay(s, r.office) ? rootHolder(s, r.office) : null;
+    return id && king(s, id) && claimants(s, r).includes(id) ? id : null;
+  }
+  var officeOpen = (s, r) => inPlay(s, r.office) && !kingOf(s, r);
+  var hiddenHeirs = (s) => [...new Map(rivalries().flatMap((r) => r.rivals).map((line) => [line.at(-1), claimant(s, line)]).filter(([, c]) => c.hidden && c.id).map(([of, c]) => [of, c.id]))];
+  var metRank = (a, id) => {
+    const met2 = [...Object.keys(a.trust ?? {}).filter((other) => a.trust[other] > 0), ...a.talked ?? []].indexOf(id);
+    return met2 < 0 ? Infinity : met2;
+  };
+  function crownFor(s, id, r) {
+    const a = s.actors[id];
+    return r.rivals.map((line) => {
+      const c = claimant(s, line), knows = !c.hidden || Boolean(a.foreseen?.includes(line.at(-1)));
+      const ids5 = knows && c.id ? [...line, c.id] : line;
+      return {
+        to: knows ? c.id : null,
+        trust: Math.max(...ids5.map((other) => a.trust?.[other] ?? 0)),
+        met: Math.min(...ids5.map((other) => metRank(a, other)))
+      };
+    }).filter((line) => line.met < Infinity).sort((x, y) => y.trust - x.trust || x.met - y.met)[0] ?? null;
+  }
+  function crownWant(s, id) {
+    if (!alive(s, id)) return null;
+    for (const r of rivalries()) {
+      if (!r.members.some((m) => becameOf(s, m) === id) || id === r.guard || claimants(s, r).includes(id) || !officeOpen(s, r))
+        continue;
+      const pick2 = crownFor(s, id, r);
+      if (pick2 && (pick2.to || rootHolder(s, r.office) !== id))
+        return { kind: "item", target: r.office, since: s.turn, refusals: 0, ...pick2.to && { step: { verb: "give", to: pick2.to } } };
+    }
+    return null;
+  }
+
   // v2/card-game/resident-home.mjs
   var DAY_TURNS = DAYLIGHT_TURNS * 2;
   var own = (o, k) => Boolean(o) && Object.hasOwn(o, k);
@@ -29526,8 +29594,10 @@
     const next = resident2?.homeWhen;
     if (world && next && conditionsMet(world, resident2.packId, next.requires, id)) {
       const friend = world.actors[next.withActor]?.place;
-      return world.actors[id].want?.step?.at ?? (friend && friend !== resident2.home ? friend : next.place);
+      return watchDrink(world, id)?.step.at ?? world.actors[id].want?.step?.at ?? (friend && friend !== resident2.home ? friend : next.place);
     }
+    const court = world && rivalries().find((r) => r.guard === id && !kingOf(world, r))?.place;
+    if (court) return court;
     const seeking = world && watchDestination(world, id);
     if (seeking) return seeking;
     if (lifeField(id, "guards")) return resident2.home;
@@ -29595,68 +29665,6 @@
     return (a.heardOn === void 0 || Number.isSafeInteger(a.heardOn) && a.heardOn >= 0 && a.heardOn <= day) && (list === void 0 || Array.isArray(list) && list.length >= 1 && list.length <= RUMOURS_HELD && new Set(list.map((r) => keyOf(r?.kind, r?.subject))).size === list.length && list.every(
       (r) => r && Object.keys(r).filter((k) => k !== "fails").sort().join() === FIELDS && (r.fails === void 0 || Number.isInteger(r.fails) && r.fails >= 1 && r.fails <= TELL_FAILS) && KINDS.includes(r.kind) && typeof r.subject === "string" && r.subject.length <= 80 && ref(r.at) && ref(r.holder) && ref(r.teller) && [0, 1, 2, 3].includes(r.hops) && Number.isSafeInteger(r.day) && r.day >= 0 && r.day <= day
     ));
-  }
-
-  // v2/card-game/world/office.mjs
-  var inPlay = (s, item) => Boolean(s.items[item]) && !usedUp(s, item);
-  var king = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate && entityActive(s, id) && !dormant(s, id);
-  var alive = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate;
-  var unburied = (s, id) => Boolean(s.actors[id]) && s.actors[id].fate?.state !== "grave";
-  var rivalData = { override: null };
-  var rivalSource;
-  var rivalTable;
-  function rivalries() {
-    const from = rivalData.override ?? packDefinitions;
-    if (rivalSource !== from)
-      rivalTable = rivalData.override ?? packDefinitions.flatMap((pack) => Object.entries(pack.factions ?? {}).filter(([, f]) => f.rivals && packThings[f.want]?.office).map(([id, f]) => ({ id, office: f.want, place: packThings[f.want].office, members: f.members, guard: f.guard, rivals: f.rivals.map((r) => [r].flat()) })));
-    rivalSource = from;
-    return rivalTable;
-  }
-  function heirOf(s, id) {
-    const ids5 = Object.keys(s.actors).sort(), seen = /* @__PURE__ */ new Set([id]);
-    for (let heir = id; ; ) {
-      heir = seeded(s, `heir:${heir}`, ids5.filter((other) => !seen.has(other)));
-      if (!heir || alive(s, heir)) return heir;
-      seen.add(heir);
-    }
-  }
-  function claimant(s, line) {
-    const head = line.find((id) => unburied(s, id));
-    return head ? { id: head, hidden: false } : { id: heirOf(s, line.at(-1)), hidden: true };
-  }
-  var claimants = (s, r) => r.rivals.map((line) => claimant(s, line).id);
-  function kingOf(s, r) {
-    const id = inPlay(s, r.office) ? rootHolder(s, r.office) : null;
-    return id && king(s, id) && claimants(s, r).includes(id) ? id : null;
-  }
-  var officeOpen = (s, r) => inPlay(s, r.office) && !kingOf(s, r);
-  var hiddenHeirs = (s) => [...new Map(rivalries().flatMap((r) => r.rivals).map((line) => [line.at(-1), claimant(s, line)]).filter(([, c]) => c.hidden && c.id).map(([of, c]) => [of, c.id]))];
-  var metRank = (a, id) => {
-    const met2 = [...Object.keys(a.trust ?? {}).filter((other) => a.trust[other] > 0), ...a.talked ?? []].indexOf(id);
-    return met2 < 0 ? Infinity : met2;
-  };
-  function crownFor(s, id, r) {
-    const a = s.actors[id];
-    return r.rivals.map((line) => {
-      const c = claimant(s, line), knows = !c.hidden || Boolean(a.foreseen?.includes(line.at(-1)));
-      const ids5 = knows && c.id ? [...line, c.id] : line;
-      return {
-        to: knows ? c.id : null,
-        trust: Math.max(...ids5.map((other) => a.trust?.[other] ?? 0)),
-        met: Math.min(...ids5.map((other) => metRank(a, other)))
-      };
-    }).filter((line) => line.met < Infinity).sort((x, y) => y.trust - x.trust || x.met - y.met)[0] ?? null;
-  }
-  function crownWant(s, id) {
-    if (!alive(s, id)) return null;
-    for (const r of rivalries()) {
-      if (!r.members.some((m) => becameOf(s, m) === id) || id === r.guard || claimants(s, r).includes(id) || !officeOpen(s, r))
-        continue;
-      const pick2 = crownFor(s, id, r);
-      if (pick2 && (pick2.to || rootHolder(s, r.office) !== id))
-        return { kind: "item", target: r.office, since: s.turn, refusals: 0, ...pick2.to && { step: { verb: "give", to: pick2.to } } };
-    }
-    return null;
   }
 
   // v2/card-game/world/prophecy.mjs
@@ -29748,9 +29756,6 @@
   }
   var wantless = (id) => forest_default.people[id]?.wants === false;
   var travels = (id, s = null) => !isPackActor(id) && forest_default.people[id]?.anchored !== true || released(s, id) || id === BOARDY || humanAvatarIds.includes(id);
-  var rankAt = (s, id) => s.actors[id]?.level ?? levelFor(s.actors[id]?.xp || 0);
-  var placeRank = (s, id) => s.placeMet && Object.hasOwn(s.placeMet, id) ? 1 + s.placeMet[id].length : null;
-  var levelOf = (s, id) => humanAvatarIds.includes(id) ? arcanaLevel(s, id) : trackLevel(placeRank(s, id) ?? rankAt(s, id));
   var rankXp = (r) => r * (r - 1) / 2;
   var startXp = (id) => rankXp(rankOf(isPackActor(id) ? packPeople[id].startLevel || 1 : 1));
   var wantOf2 = (s, id) => s.actors[id]?.want ?? null;
@@ -29822,7 +29827,7 @@
     const fallback = crown && !(previous && questTerms(crown) === questTerms(previous)) && !questMet(s, id, crown, null, null) ? crown : null;
     if (!packPeople[id]?.wants && !residentForm(s, id)?.want) return fallback;
     const day = Math.floor(s.turn / (2 * DAYLIGHT_TURNS));
-    const entries = stagedWants(s, id).filter(
+    const entries = stagedChoices(s, id).filter(
       ({ open, want: want2 }) => open && (!want2.minTrust || Object.entries(s.actors[id].trust || {}).some(
         ([who, trust]) => trust >= want2.minTrust && controlledByHuman(s, who)
       )) && validTarget(s, want2.kind, want2.target) && !lostOf(s, want2) && !(previous && questTerms(heldWant(s, want2)) === questTerms(previous)) && !questMet(s, id, heldWant(s, want2), null, null)
@@ -29906,7 +29911,7 @@
     if (verb === "meet")
       return together(s, actor2, want2.target) && (!at || me.place === at);
     if (verb === "rest") return false;
-    return by(verb);
+    return verb === "threaten" && by(verb);
   }
   function questMet(s, actor2, want2, talk, action) {
     if (!want2) return false;
@@ -30153,7 +30158,7 @@
   var owns5 = (o, key2) => record5(o) && typeof key2 === "string" && Object.hasOwn(o, key2);
   var idOk3 = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
   var ITEM_IDENTITY_FIELDS = ["name", "art", "tags", "startLevel"];
-  function itemPlacementEffect(items2, places2, avatars, player2, choice, effect) {
+  function itemPlacementEffect(items2, places2, avatars2, player2, choice, effect) {
     const fromGround = effect.kind === "fetch_item";
     if (!owns5(items2, effect.item) || Object.keys(effect).length !== 3) return false;
     if (fromGround)
@@ -30161,7 +30166,7 @@
         (r) => r.kind === "item_at" && r.item === effect.item && r.place === effect.from
       );
     const localPlace = effect.place === choice.at;
-    const giveRecipient = choice.on === "give" && choice.humanOnly === true && effect.holder === choice.subject && owns5(avatars, effect.holder) && items2[effect.item].lifecycle !== "fixed";
+    const giveRecipient = choice.on === "give" && choice.humanOnly === true && effect.holder === choice.subject && owns5(avatars2, effect.holder) && items2[effect.item].lifecycle !== "fixed";
     return (localPlace || giveRecipient) && choice.requires?.some(
       (r) => r.kind === "holding" && r.item === effect.item && (r.role === "actor" || r.actor === player2)
     );
@@ -30418,17 +30423,17 @@
   var PACK_SCHEMA_VERSION = 1;
   var AUTHORED_TOPIC_LIMIT = 128;
   function packCompositionProblems(packs) {
-    const problems2 = [], seen = /* @__PURE__ */ new Map(), families = /* @__PURE__ */ new Map();
+    const problems2 = [], seen = /* @__PURE__ */ new Map(), families2 = /* @__PURE__ */ new Map();
     let count = 0;
     for (const pack of packs) {
       const stories = Array.isArray(pack?.storyQuests) ? pack.storyQuests : [];
       for (const id of new Set(stories.map((story) => story?.id))) {
         if (typeof id !== "string") continue;
-        if (families.has(id))
+        if (families2.has(id))
           problems2.push(
-            `${pack.id}: story family ${id} is also defined by ${families.get(id)}`
+            `${pack.id}: story family ${id} is also defined by ${families2.get(id)}`
           );
-        else families.set(id, pack.id);
+        else families2.set(id, pack.id);
       }
       if (!Array.isArray(pack?.topics)) continue;
       for (const topic of pack.topics) {
@@ -30694,16 +30699,16 @@
       return problems2;
     if (problems2.length) return problems2;
     const places2 = record6(pack.places) ? pack.places : {};
-    const avatars = record6(pack.avatars) ? pack.avatars : {};
+    const avatars2 = record6(pack.avatars) ? pack.avatars : {};
     const items2 = pack.items === void 0 ? {} : pack.items;
     check(record6(items2), "items must be a map");
     const fixtures = pack.fixtures === void 0 ? {} : pack.fixtures;
     check(record6(places2) && Object.keys(places2).length > 0, "needs places");
-    check(record6(avatars), "avatars must be a map");
+    check(record6(avatars2), "avatars must be a map");
     check(record6(fixtures), "fixtures must be a map");
     const own2 = [
       ...Object.keys(places2),
-      ...Object.keys(avatars),
+      ...Object.keys(avatars2),
       ...Object.keys(fixtures),
       ...Object.keys(items2)
     ];
@@ -30768,7 +30773,7 @@
       if (p.homeScene !== void 0) {
         const scene = p.homeScene;
         check(
-          keysOk(scene, ["actor", "backdrop"]) && owns6(avatars, scene.actor) && avatars[scene.actor].home === id && mediaPathOk(pack.id, scene.backdrop),
+          keysOk(scene, ["actor", "backdrop"]) && owns6(avatars2, scene.actor) && avatars2[scene.actor].home === id && mediaPathOk(pack.id, scene.backdrop),
           `place ${id} homeScene needs its own resident and a painting in this pack`
         );
       }
@@ -30823,7 +30828,7 @@
             "player"
           ]) && [p.stage.focus, p.stage.lamp].every(
             (point) => point === void 0 || pointOk(point)
-          ) && (p.stage.mark === void 0 || intOk(p.stage.mark, 0, 100)) && (p.stage.player === void 0 || p.stage.player === false) && (p.stage.resident === void 0 ? p.stage.alt === void 0 && p.stage.sprite === void 0 : textOk2(p.stage.alt, 240) && owns6(avatars, p.stage.resident) && avatars[p.stage.resident].place === id && avatars[p.stage.resident].anchored !== void 0 && keysOk(p.stage.sprite, ["left", "top", "width"]) && ["left", "top", "width"].every(
+          ) && (p.stage.mark === void 0 || intOk(p.stage.mark, 0, 100)) && (p.stage.player === void 0 || p.stage.player === false) && (p.stage.resident === void 0 ? p.stage.alt === void 0 && p.stage.sprite === void 0 : textOk2(p.stage.alt, 240) && owns6(avatars2, p.stage.resident) && avatars2[p.stage.resident].place === id && avatars2[p.stage.resident].anchored !== void 0 && keysOk(p.stage.sprite, ["left", "top", "width"]) && ["left", "top", "width"].every(
             (k) => intOk(p.stage.sprite?.[k], 0, 100)
           )),
           `place ${id} stage needs focus, lamp and mark percentages, player false, and a resident with alt text and sprite left/top/width percentages`
@@ -30842,8 +30847,8 @@
     const wantOk = (w, id) => keysOk(w, ["kind", "target", "step", "minTrust"]) && (w.minTrust === void 0 || intOk(w.minTrust, 1, 3)) && // An eat quest (rules 102): eat or drink one, somewhere, with someone.
     (w.step === void 0 || w.kind === "person" && keysOk(w.step, ["verb"]) && w.step.verb === "talk" || w.kind === "place" && w.step.verb === "lay" && keysOk(w.step, ["verb", "items", "finish"]) && Array.isArray(w.step.items) && intOk(w.step.items.length, 1, 3) && new Set(w.step.items).size === w.step.items.length && w.step.items.every(
       (item) => owns6(items2, item) || hub2.items.includes(item)
-    ) && (w.step.finish === void 0 || idOk4(w.step.finish)) || w.kind === "item" && avatars[id]?.watchItem && keysOk(w.step, ["verb", "to"]) && w.step.verb === "give" && w.step.to !== id && owns6(avatars, w.step.to) || w.kind === "item" && keysOk(w.step, ["verb", "at", "with"]) && w.step.verb === "eat" && ["food", "drink"].some((tag) => items2[w.target]?.tags?.includes(tag)) && (w.step.with === void 0 || w.step.with !== id && (owns6(avatars, w.step.with) || hub2.avatars.includes(w.step.with))) && (w.step.at === void 0 || owns6(places2, w.step.at))) && (w.kind === "item" ? owns6(items2, w.target) || hub2.items.includes(w.target) : w.kind === "place" ? owns6(places2, w.target) || hub2.places.includes(w.target) : w.kind === "connect" ? w.target === "humans" : w.kind === "person" && w.target !== id && (owns6(avatars, w.target) || hub2.avatars.includes(w.target)));
-    for (const [id, a] of Object.entries(avatars)) {
+    ) && (w.step.finish === void 0 || idOk4(w.step.finish)) || w.kind === "item" && avatars2[id]?.watchItem && keysOk(w.step, ["verb", "to"]) && w.step.verb === "give" && w.step.to !== id && owns6(avatars2, w.step.to) || w.kind === "item" && keysOk(w.step, ["verb", "at", "with"]) && w.step.verb === "eat" && ["food", "drink"].some((tag) => items2[w.target]?.tags?.includes(tag)) && (w.step.with === void 0 || w.step.with !== id && (owns6(avatars2, w.step.with) || hub2.avatars.includes(w.step.with))) && (w.step.at === void 0 || owns6(places2, w.step.at))) && (w.kind === "item" ? owns6(items2, w.target) || hub2.items.includes(w.target) : w.kind === "place" ? owns6(places2, w.target) || hub2.places.includes(w.target) : w.kind === "connect" ? w.target === "humans" : w.kind === "person" && w.target !== id && (owns6(avatars2, w.target) || hub2.avatars.includes(w.target)));
+    for (const [id, a] of Object.entries(avatars2)) {
       check(
         keysOk(a, [
           "name",
@@ -30940,7 +30945,7 @@
         if (a.poses !== void 0)
           check(
             Array.isArray(a.poses) && a.poses.length > 0 && a.poses.length <= 8 && a.poses.every(
-              (p) => keysOk(p, ["portrait", "at", "requires", "scale", ...FORM_KEYS]) && poseFormOk(p, { place: (h) => owns6(places2, h), seed: (t2) => textOk2(t2, 120), want: (w) => wantOk(w, id), avatar: (x) => x !== id && owns6(avatars, x) }) && mediaPathOk(pack.id, p.portrait) && (p.at !== void 0 || p.requires !== void 0) && (p.at === void 0 || owns6(places2, p.at)) && (p.scale === void 0 || typeof p.scale === "number" && p.scale >= 0.3 && p.scale <= 1)
+              (p) => keysOk(p, ["portrait", "at", "requires", "scale", ...FORM_KEYS]) && poseFormOk(p, { place: (h) => owns6(places2, h), seed: (t2) => textOk2(t2, 120), want: (w) => wantOk(w, id), avatar: (x) => x !== id && owns6(avatars2, x) }) && mediaPathOk(pack.id, p.portrait) && (p.at !== void 0 || p.requires !== void 0) && (p.at === void 0 || owns6(places2, p.at)) && (p.scale === void 0 || typeof p.scale === "number" && p.scale >= 0.3 && p.scale <= 1)
             ),
             `avatar ${id} poses need a portrait in this pack, a place or saved conditions, and a scale from 0.3 to 1`
           );
@@ -30983,14 +30988,14 @@
     const values = pack.values === void 0 ? {} : pack.values;
     check(
       record6(values) && Object.entries(values).every(
-        ([actor2, v]) => owns6(avatars, actor2) && record6(v) && Object.entries(v).every(
+        ([actor2, v]) => owns6(avatars2, actor2) && record6(v) && Object.entries(v).every(
           ([item, n]) => hub2?.items?.includes(item) && intOk(n, 0, 20)
         )
       ),
       "bridge values map pack avatars to hub item values from 0 to 20"
     );
     const anyPlace = (id) => owns6(places2, id) || hub2?.places?.includes(id) || mountedPlaces.includes(id);
-    const entity = (id) => owns6(places2, id) || owns6(avatars, id) || owns6(items2, id) || hubIds2.includes(id);
+    const entity = (id) => owns6(places2, id) || owns6(avatars2, id) || owns6(items2, id) || hubIds2.includes(id);
     const pattern = (p, what) => check(
       keysOk(p, ["verb", "item", "target", "from"]) && SIGNAL_VERBS.includes(p?.verb) && (p.item === void 0 || hub2?.items?.includes(p.item) || owns6(items2, p.item)) && (p.target === void 0 || entity(p.target)) && (p.from === void 0 || entity(p.from)),
       `${what} must match a known verb with hub items or entities`
@@ -31007,7 +31012,7 @@
             ok = warConditionOk(pack, c);
             break;
           case "held":
-            ok = keysOk(c, ["kind", "item", "actor"]) && (hub2.items.includes(c.item) || owns6(items2, c.item)) && (c.actor === void 0 || c.actor === hub2.player || owns6(avatars, c.actor));
+            ok = keysOk(c, ["kind", "item", "actor"]) && (hub2.items.includes(c.item) || owns6(items2, c.item)) && (c.actor === void 0 || c.actor === hub2.player || owns6(avatars2, c.actor));
             break;
           case "in_hand":
           case "grounded":
@@ -31018,7 +31023,7 @@
             ok = validChoiceReceipt(c, pack.choices || [], keysOk, idOk4, intOk);
             break;
           case "actor_at":
-            ok = keysOk(c, ["kind", "place", "actors"]) && anyPlace(c.place) && (c.actors === void 0 || castListOk(c.actors, (id) => owns6(avatars, id) || hub2.avatars.includes(id)));
+            ok = keysOk(c, ["kind", "place", "actors"]) && anyPlace(c.place) && (c.actors === void 0 || castListOk(c.actors, (id) => owns6(avatars2, id) || hub2.avatars.includes(id)));
             break;
           case "sound":
             ok = keysOk(c, ["kind", "at"]) && Array.isArray(c.at) && c.at.length > 0 && c.at.length <= 4 && new Set(c.at).size === c.at.length && c.at.every((p) => anyPlace(p) || mountedPlaces.includes(p));
@@ -31049,26 +31054,26 @@
             ok = keysOk(c, ["kind", "key", "value"]) && idOk4(c.key) && typeof c.value === "boolean";
             break;
           case "talked":
-            ok = keysOk(c, ["kind", "person", "actor"]) && (owns6(avatars, c.person) || hub2.avatars.includes(c.person)) && (c.actor === void 0 || owns6(avatars, c.actor) && c.actor !== c.person);
+            ok = keysOk(c, ["kind", "person", "actor"]) && (owns6(avatars2, c.person) || hub2.avatars.includes(c.person)) && (c.actor === void 0 || owns6(avatars2, c.actor) && c.actor !== c.person);
             break;
           case "beaten":
-            ok = keysOk(c, ["kind", "actor"]) && owns6(avatars, c.actor);
+            ok = keysOk(c, ["kind", "actor"]) && owns6(avatars2, c.actor);
             break;
           case "level":
           case "fate":
-            ok = formConditionOk(c, keysOk, (actor2) => owns6(avatars, actor2));
+            ok = formConditionOk(c, keysOk, (actor2) => owns6(avatars2, actor2));
             break;
           case "trusted":
-            ok = keysOk(c, ["kind", "actor", "min"]) && owns6(avatars, c.actor) && intOk(c.min, 1, 3);
+            ok = keysOk(c, ["kind", "actor", "min"]) && owns6(avatars2, c.actor) && intOk(c.min, 1, 3);
             break;
           case "traveler_is":
-            ok = keysOk(c, ["kind", "actor", "actors"]) && (c.actors === void 0 ? owns6(avatars, c.actor) : c.actor === void 0 && castListOk(c.actors, (id) => owns6(avatars, id) || hub2.avatars.includes(id)));
+            ok = keysOk(c, ["kind", "actor", "actors"]) && (c.actors === void 0 ? owns6(avatars2, c.actor) : c.actor === void 0 && castListOk(c.actors, (id) => owns6(avatars2, id) || hub2.avatars.includes(id)));
             break;
           case "watch_claim":
-            ok = keysOk(c, ["kind", "actor", "item"]) && owns6(avatars, c.actor) && owns6(items2, c.item) && avatars[c.actor].watchItem === c.item;
+            ok = keysOk(c, ["kind", "actor", "item"]) && owns6(avatars2, c.actor) && owns6(items2, c.item) && avatars2[c.actor].watchItem === c.item;
             break;
           case "holding":
-            ok = keysOk(c, ["kind", "item", "actor", "role"]) && (owns6(items2, c.item) || hub2.items.includes(c.item)) && (c.role === void 0 ? c.actor === hub2.player || owns6(avatars, c.actor) : c.role === "actor" && c.actor === void 0);
+            ok = keysOk(c, ["kind", "item", "actor", "role"]) && (owns6(items2, c.item) || hub2.items.includes(c.item)) && (c.role === void 0 ? c.actor === hub2.player || owns6(avatars2, c.actor) : c.role === "actor" && c.actor === void 0);
             break;
           case "upgraded":
             ok = keysOk(c, ["kind", "upgrade", "role"]) && idOk4(c.upgrade) && c.role === "actor";
@@ -31108,7 +31113,7 @@
             ok = keysOk(c, ["kind", "item", "place"]) && owns6(items2, c.item) && anyPlace(c.place);
             break;
           case "met":
-            ok = keysOk(c, ["kind", "actor"]) && owns6(avatars, c.actor);
+            ok = keysOk(c, ["kind", "actor"]) && owns6(avatars2, c.actor);
             break;
           case "drawn":
             ok = keysOk(c, ["kind", "id"]) && (pack.specials?.pool || []).some((e) => e?.id === c.id);
@@ -31219,7 +31224,7 @@
       for (const b of Array.isArray(p.backdrops) ? p.backdrops : [])
         requirements(b?.requires, `place ${id} backdrop requires`, false);
     }
-    for (const [id, a] of Object.entries(avatars)) {
+    for (const [id, a] of Object.entries(avatars2)) {
       requirements(a.requires, `avatar ${id} requires`);
       for (const [n, entry] of (Array.isArray(a.wants) ? a.wants : []).entries()) {
         const asks = travelerKind(entry?.when);
@@ -31253,7 +31258,7 @@
       }
       if (a.homeWhen !== void 0) {
         check(
-          keysOk(a.homeWhen, ["place", "requires", "withActor"]) && (a.homeWhen.withActor === void 0 || a.homeWhen.withActor !== id && owns6(avatars, a.homeWhen.withActor)) && owns6(places2, a.homeWhen?.place) && Array.isArray(a.homeWhen?.requires) && a.homeWhen.requires.length >= 1 && a.homeWhen.requires.length <= 4,
+          keysOk(a.homeWhen, ["place", "requires", "withActor"]) && (a.homeWhen.withActor === void 0 || a.homeWhen.withActor !== id && owns6(avatars2, a.homeWhen.withActor)) && owns6(places2, a.homeWhen?.place) && Array.isArray(a.homeWhen?.requires) && a.homeWhen.requires.length >= 1 && a.homeWhen.requires.length <= 4,
           `avatar ${id} needs a conditional home with one to four requirements`
         );
         requirements(a.homeWhen?.requires, `avatar ${id} home requires`);
@@ -31267,7 +31272,7 @@
         );
       check(
         a.bonds === void 0 || record6(a.bonds) && Object.entries(a.bonds).every(
-          ([other, n]) => other !== id && owns6(avatars, other) && intOk(n, 0, 3)
+          ([other, n]) => other !== id && owns6(avatars2, other) && intOk(n, 0, 3)
         ),
         `avatar ${id} bonds are invalid`
       );
@@ -31302,7 +31307,7 @@
           "scattersAboard"
         ]) && (i.combatProfile === void 0 || i.combatProfile === "spear") && (i.legend === void 0 || textOk2(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk2(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
           (choice) => Array.isArray(pack.choices) && pack.choices.some((c) => c?.id === choice)
-        )) && (anyPlace(i.holder) || owns6(avatars, i.holder)),
+        )) && (anyPlace(i.holder) || owns6(avatars2, i.holder)),
         `item ${id} is invalid`
       );
       check(
@@ -31340,7 +31345,7 @@
       );
       const q = r.sealed?.quest;
       check(
-        r.sealed === void 0 || keysOk(r.sealed, ["quest"]) && Boolean(r.requires?.length || r.travelerRequires?.length) && keysOk(q, ["kind", "target", "to"]) && (q.kind === "item" ? owns6(items2, q.target) && (q.to === void 0 || owns6(avatars, q.to)) : q.to === void 0 && (q.kind === "place" ? owns6(places2, q.target) : q.kind === "person" && owns6(avatars, q.target))),
+        r.sealed === void 0 || keysOk(r.sealed, ["quest"]) && Boolean(r.requires?.length || r.travelerRequires?.length) && keysOk(q, ["kind", "target", "to"]) && (q.kind === "item" ? owns6(items2, q.target) && (q.to === void 0 || owns6(avatars2, q.to)) : q.to === void 0 && (q.kind === "place" ? owns6(places2, q.target) : q.kind === "person" && owns6(avatars2, q.target))),
         `route ${r.from}>${r.to} sealed card needs a gate and a quest`
       );
       requirements(r.requires, "route requires", true, "route");
@@ -31371,12 +31376,12 @@
           "humanOnly",
           "recap",
           "fullHandsText"
-        ]) && idOk4(c.id) && (c.on === void 0 && c.archived === true || c.on === "meet" || c.on === "wait" || c.on === "depart" && Boolean(avatars[c.subject]) || c.on === "talk" && Boolean(avatars[c.subject]) || // A hold choice is for the one traveler its item belongs to.
+        ]) && idOk4(c.id) && (c.on === void 0 && c.archived === true || c.on === "meet" || c.on === "wait" || c.on === "depart" && Boolean(avatars2[c.subject]) || c.on === "talk" && Boolean(avatars2[c.subject]) || // A hold choice is for the one traveler its item belongs to.
         c.on === "hold" && Boolean(items2[c.subject]) && c.for !== void 0 && (c.requires || []).some(
           (r) => r.kind === "holding" && r.role === "actor" && r.item === c.subject
         ) || c.on === "give" && (c.requires || []).some(
           (r) => r.kind === "holding" && r.role === "actor"
-        ) && Boolean(avatars[c.subject])) && (c.for === void 0 || humanAvatarIds.includes(c.for)) && (c.archived === void 0 || c.archived === true) && (c.humanOnly === void 0 || c.humanOnly === true) && !choiceIds.has(c.id) && own2.includes(c.subject) && owns6(places2, c.at) && proseOk(c.label, 120) && proseOk(c.text, 600) && (c.textTemplate === void 0 || templateOk(c.textTemplate, 600, ["actor"])) && (c.summary === void 0 || textOk2(c.summary, 600)),
+        ) && Boolean(avatars2[c.subject])) && (c.for === void 0 || humanAvatarIds.includes(c.for)) && (c.archived === void 0 || c.archived === true) && (c.humanOnly === void 0 || c.humanOnly === true) && !choiceIds.has(c.id) && own2.includes(c.subject) && owns6(places2, c.at) && proseOk(c.label, 120) && proseOk(c.text, 600) && (c.textTemplate === void 0 || templateOk(c.textTemplate, 600, ["actor"])) && (c.summary === void 0 || textOk2(c.summary, 600)),
         `choice ${c.id} is invalid`
       );
       choiceIds.add(c.id);
@@ -31394,16 +31399,16 @@
           flags.add(e.key);
         }
         if (["place_item", "fetch_item"].includes(e.kind))
-          valid = itemPlacementEffect(items2, places2, avatars, hub2.player, c, e);
+          valid = itemPlacementEffect(items2, places2, avatars2, hub2.player, c, e);
         if (e.kind === "hide_item")
           valid = keysOk(e, ["kind", "item"]) && owns6(items2, e.item) && c.on === "meet";
         if (e.kind === "trust")
-          valid = keysOk(e, ["kind", "level"]) && intOk(e.level, 1, 3) && (c.on === "meet" || c.on === "talk" || c.on === "give" && c.humanOnly) && Boolean(avatars[c.subject]);
+          valid = keysOk(e, ["kind", "level"]) && intOk(e.level, 1, 3) && (c.on === "meet" || c.on === "talk" || c.on === "give" && c.humanOnly) && Boolean(avatars2[c.subject]);
         if (e.kind === "give_item")
           valid = keysOk(e, ["kind", "item"]) && owns6(items2, e.item) && c.on !== "meet";
         if (e.kind === "upgrade")
           valid = keysOk(e, ["kind", "upgrade"]) && idOk4(e.upgrade) && c.for !== void 0;
-        if (e.kind === "bury") valid = keysOk(e, ["kind", "actor"]) && owns6(avatars, e.actor);
+        if (e.kind === "bury") valid = keysOk(e, ["kind", "actor"]) && owns6(avatars2, e.actor);
         if (e.kind === "retire_item")
           valid = keysOk(e, ["kind", "item", "waitAtHome", "forGood"]) && (owns6(items2, e.item) || hub2.items.includes(e.item)) && (e.forGood === void 0 || e.forGood === true && e.waitAtHome === void 0 && owns6(items2, e.item) && !items2[e.item].tags?.includes("staple")) && (e.waitAtHome === void 0 || e.waitAtHome === true && items2[e.item]?.home && !items2[e.item].locked) && (c.requires || []).flatMap((r) => r.kind === "any" ? r.conditions : [r]).some(
             (r) => r.item === e.item && (r.kind === "holding" && r.role === "actor" || ["item_near", "item_at"].includes(r.kind) && r.place === c.at)
@@ -31425,7 +31430,7 @@
     const topicIds = /* @__PURE__ */ new Set();
     for (const topic of pack.topics || []) {
       check(
-        keysOk(topic, ["id", "speaker", "at", "text", "requires", "choiceId"]) && idOk4(topic.id) && !topicIds.has(topic.id) && owns6(avatars, topic.speaker) && owns6(places2, topic.at) && validFactText(topic.text) && (topic.choiceId === void 0 || choiceIds.has(topic.choiceId)),
+        keysOk(topic, ["id", "speaker", "at", "text", "requires", "choiceId"]) && idOk4(topic.id) && !topicIds.has(topic.id) && owns6(avatars2, topic.speaker) && owns6(places2, topic.at) && validFactText(topic.text) && (topic.choiceId === void 0 || choiceIds.has(topic.choiceId)),
         `topic ${topic.id} needs a unique id, speaker, place, sentence and valid choice`
       );
       topicIds.add(topic.id);
@@ -31483,7 +31488,7 @@
     if (pack.recital !== void 0) {
       const r = pack.recital;
       check(
-        keysOk(r, ["actor", "title", "verses", "claims"]) && owns6(avatars, r?.actor) && avatars[r.actor].standoffs === false && textOk2(r.title, 80) && Array.isArray(r.verses) && r.verses.length > 0 && r.verses.length <= 64,
+        keysOk(r, ["actor", "title", "verses", "claims"]) && owns6(avatars2, r?.actor) && avatars2[r.actor].standoffs === false && textOk2(r.title, 80) && Array.isArray(r.verses) && r.verses.length > 0 && r.verses.length <= 64,
         "recital needs a singer, a title and up to 64 verses"
       );
       const seen = /* @__PURE__ */ new Set();
@@ -31513,7 +31518,7 @@
       [{}]
     );
     for (const account of combinations) {
-      const cast = Object.values(avatars).filter(
+      const cast = Object.values(avatars2).filter(
         (a) => (a.requires || []).every(
           (c) => c.kind === "choice" && account[c.key] === c.value
         )
@@ -31539,7 +31544,7 @@
       );
       for (const [key2, all] of [
         ["places", places2],
-        ["avatars", avatars],
+        ["avatars", avatars2],
         ["items", items2]
       ])
         check(
@@ -31553,7 +31558,7 @@
       );
       for (const id of r.avatars)
         check(
-          r.places.includes(avatars[id]?.place) || pack.recital?.actor === id,
+          r.places.includes(avatars2[id]?.place) || pack.recital?.actor === id,
           "release avatar is outside its places"
         );
       for (const id of r.items)
@@ -31686,7 +31691,7 @@
       const boardsTransport = Array.isArray(transportDocks) && c.from !== c.to && transportDocks.includes(c.from) && transportDocks.includes(c.to);
       if (c.guides !== void 0)
         check(
-          c.travelers === "any" && !c.transport && castListOk(c.guides, (id) => owns6(avatars, id)),
+          c.travelers === "any" && !c.transport && castListOk(c.guides, (id) => owns6(avatars2, id)),
           `${name} guides must be distinct resident avatars on a walkable crossing`
         );
       if (c.transport !== void 0)
@@ -34057,7 +34062,6 @@
     "greek-story-euripides-bacchae-object": "greek-cithaeron-shrine",
     "greek-story-euripides-cyclops-object": "greek-sicily",
     "greek-story-euripides-hecuba-object": "greek-thrace",
-    "greek-story-euripides-ion-object": "greek-ion-court",
     "greek-story-sophocles-philoctetes-object": "greek-lemnos",
     "greek-story-sophocles-women-of-trachis-object": "greek-trachis",
     "greek-wine-skin": "greek-gate",
@@ -34614,8 +34618,8 @@
       (key2) => ["base", "bind", "bonus", "card", "done", "face", "scale"].includes(key2)
     ) || !["up", "down", "locked", "reward"].includes(slot.face) || slot.bonus !== void 0 && !(slot.bonus === true && ["up", "reward"].includes(slot.face)) || slot.done !== void 0 && !(slot.done === true && ["down", "reward"].includes(slot.face)) || slot.scale !== void 0 && ![2, 3].includes(slot.scale))
       return false;
-    const roles2 = (card.roles || []).map((role) => role.name).sort();
-    if (roles2.length ? !plainObject(slot.bind) || Object.keys(slot.bind).sort().join() !== roles2.join() || !Object.values(slot.bind).every((id) => typeof id === "string" && id) : slot.bind !== void 0)
+    const roles3 = (card.roles || []).map((role) => role.name).sort();
+    if (roles3.length ? !plainObject(slot.bind) || Object.keys(slot.bind).sort().join() !== roles3.join() || !Object.values(slot.bind).every((id) => typeof id === "string" && id) : slot.bind !== void 0)
       return false;
     const rising = [...new Set(risingIn(card).map((c) => c.of))].sort();
     if (card.id === STARTER && !rising.length && plainObject(slot.base) && Object.keys(slot.base).length === 1 && Number.isSafeInteger(slot.base.visited) && slot.base.visited >= 0) return true;
@@ -35395,6 +35399,43 @@
     }
   }
 
+  // v2/card-game/merged-avatars.json
+  var merged_avatars_default = {
+    "greek-ajax-odysseus": "greek-odysseus",
+    "greek-story-sophocles-philoctetes-second": "greek-odysseus"
+  };
+
+  // v2/card-game/world/merged-avatars.mjs
+  function rename(value, map, targets) {
+    if (typeof value === "string") return map.get(value) ?? value;
+    if (Array.isArray(value)) {
+      const out2 = value.map((v) => rename(v, map, targets));
+      return out2.filter((v, i) => !targets.has(v) || out2.indexOf(v) === i);
+    }
+    if (!value || typeof value !== "object") return value;
+    const out = {};
+    for (const [key2, v] of Object.entries(value)) {
+      const to = map.get(key2) ?? key2;
+      if (!Object.hasOwn(out, to)) out[to] = rename(v, map, targets);
+    }
+    return out;
+  }
+  function mergeAvatars(s, merges = merged_avatars_default, people2 = packPeople) {
+    const pairs = Object.entries(merges ?? {}).filter(
+      ([old, to]) => old !== to && !people2[old] && people2[to] && s.actors?.[old] && !s.actors[to]
+    );
+    if (!pairs.length) return [];
+    const map = new Map(pairs.sort(([a], [b]) => a < b ? -1 : 1));
+    const targets = new Set(map.values());
+    Object.assign(s, rename({ ...s }, map, targets));
+    for (const to of targets) {
+      const a = s.actors[to];
+      delete a.trust?.[to];
+      if (people2[to].exile && !Object.hasOwn(a, "exile")) a.exile = null;
+    }
+    return [...targets].sort();
+  }
+
   // v2/card-game/world/greek-paperwork.mjs
   var LINEN = "greek-story-euripides-trojan-women-object";
   var HEARD = [
@@ -35521,6 +35562,7 @@
       delete a?.companion;
       delete a?.actedAt;
     }
+    mergeAvatars(s);
     installPacks2(s);
     forgetGoneResidents(s);
     extendPackRecords(s);
@@ -35588,8 +35630,8 @@
             s.actors[friend].trust[id] ??= packEntity(friend).bonds[id];
           }
         }
-        settleWatchWants(s);
       }
+      if (greekRevision < 93) settleWatchWants(s);
       if (greekRevision < 85) reconcileScyllaLanes(s);
     }
     forgetPlaceCards(s, leftHome);
@@ -36496,7 +36538,7 @@
     const conflict = standoffFor(world, actor2);
     const closedNow = (id) => world.peaceUntil?.[id] === world.turn + 3;
     const fighters = conflict ? fightersOf(conflict) : closedNow(actor2) ? Object.keys(world.actors).filter(closedNow) : [];
-    const roles2 = {
+    const roles3 = {
       actor: [actor2],
       target: [target],
       host: cast.defeat ? [cast.speakers[0]] : [],
@@ -36527,8 +36569,8 @@
       threatened: verb === "threaten" && Boolean(target),
       battle_wait: waited && fighters.length > 0,
       companion: verb === "accompany" && played.accepted === true,
-      first_meeting: roles2.newcomer.length > 0,
-      want_met: roles2.met.length > 0,
+      first_meeting: roles3.newcomer.length > 0,
+      want_met: roles3.met.length > 0,
       long_rest: waited && cast.rest === "long",
       first_wait: verb === "wait" && !played.sleep && !played.guards && visitSpeech(world, actor2).turn === world.turn,
       signal_echo: Boolean(echo),
@@ -36551,7 +36593,7 @@
     const occasions = meets.defeat ? ["defeat"] : SPEECH_OCCASIONS.filter((name) => meets[name]);
     const named2 = occasions.flatMap((name) => speech_default[name] || []);
     const voices = [
-      ...new Set(named2.flatMap((role) => roles2[role] || []))
+      ...new Set(named2.flatMap((role) => roles3[role] || []))
     ].filter(
       (id) => id && cast.ids.includes(id) && profiles[id]?.kind === "avatar"
     );
@@ -36941,17 +36983,17 @@
       card.accepted = null;
       card.destination = null;
     }
-    const avatars = outcome.avatars.filter(
+    const avatars2 = outcome.avatars.filter(
       ({ id, location }) => id === actor2 || kept(id) && kept(location)
     );
-    const avatarIds = new Set(avatars.map(({ id }) => id));
+    const avatarIds = new Set(avatars2.map(({ id }) => id));
     const items2 = outcome.items.filter(
       ({ id, holder: holder2, location }) => kept(id) && kept(holder2) && kept(location) && kept(rootHolder(world, id))
     );
     const itemIds = new Set(items2.map(({ id }) => id));
     return {
       card,
-      avatars: avatars.map((avatar) => ({
+      avatars: avatars2.map((avatar) => ({
         ...avatar,
         holding: avatar.holding.filter(kept),
         ...Object.hasOwn(avatar, "heldItem") && {
@@ -37201,209 +37243,6 @@
     return facts;
   }
 
-  // v2/card-game/account-reset-storage.mjs
-  var META = "cosyworld.account-reset";
-  var PREFIX = "cosyworld.reset-data:";
-  var DB = "cosyworld.authoring";
-  var gameKeys = /* @__PURE__ */ new Set([
-    "cosyworld.playing",
-    "cosyworld.invite",
-    "cosyworld.menu",
-    "cosyworld.local.upgrades",
-    "cosyworld.world-tier",
-    "cosyworld-card-signed-words",
-    "cosyworld.title-intro",
-    "cosyworld.title-logo",
-    "cosyworld.music-revealed"
-  ]);
-  var isAccountGameKey = (key2) => gameKeys.has(key2) || /^(cosyworld\.cards\.|cosyworld\.reflected-shore\.v1|cosyworld\.performance:)/u.test(key2);
-  var metadata = (storage) => JSON.parse(storage.getItem(META) || "{}");
-  var databaseName = (epoch) => epoch ? `${DB}:${epoch}` : DB;
-  var physicalKey = (epoch, key2) => epoch && isAccountGameKey(key2) ? `${PREFIX}${epoch}:${key2}` : key2;
-  var stale = () => new Error("Account reset changed this browser. Reload to continue.");
-  function createAccountStorage(storage, control = storage) {
-    const initial = metadata(control);
-    function assertCurrent() {
-      const now = metadata(control);
-      if (initial.pending || now.pending || now.fence !== initial.fence) throw stale();
-    }
-    return {
-      assertCurrent,
-      databaseName: databaseName(initial.epoch),
-      keyFor: (key2) => physicalKey(initial.epoch, key2),
-      getItem(key2) {
-        if (isAccountGameKey(key2)) assertCurrent();
-        return storage.getItem(physicalKey(initial.epoch, key2));
-      },
-      setItem(key2, value) {
-        if (isAccountGameKey(key2)) assertCurrent();
-        storage.setItem(physicalKey(initial.epoch, key2), value);
-      },
-      removeItem(key2) {
-        if (isAccountGameKey(key2)) assertCurrent();
-        storage.removeItem(physicalKey(initial.epoch, key2));
-      }
-    };
-  }
-  var browserStore;
-  try {
-    if (globalThis.localStorage) browserStore = createAccountStorage(globalThis.localStorage);
-  } catch {
-  }
-  var sessionStore;
-  try {
-    if (globalThis.sessionStorage && globalThis.localStorage)
-      sessionStore = createAccountStorage(globalThis.sessionStorage, globalThis.localStorage);
-  } catch {
-  }
-
-  // v2/card-game/scarves.mjs
-  var scarfItemId = (actor2) => `forest-scarf-${actor2}`;
-  var holdsScarf = (world, actor2) => Boolean(actor2) && world?.items?.[scarfItemId(actor2)]?.holder === actor2;
-  var scarfPortrait = (actor2) => `assets/shared/characters/${actor2}-scarf.png`;
-  var PORTRAITS = { scarf: scarfPortrait };
-  var upgradesOf = (world, actor2) => world?.actors?.[actor2]?.upgrades || [];
-  function avatarImage(world, actor2) {
-    const avatar = humanAvatar(actor2);
-    if (!avatar) return null;
-    const has = upgradesOf(world, actor2);
-    const upgrade = Object.keys(PORTRAITS).find((id) => has.includes(id));
-    if (upgrade) return PORTRAITS[upgrade](actor2);
-    return holdsScarf(world, actor2) ? scarfPortrait(actor2) : avatar.image;
-  }
-
-  // v2/card-game/tiresias-art.mjs
-  var actor = "greek-tiresias";
-  var roles = ["neutral", "happy", "sad", "strike", "brace", "hit", "sleep"];
-  var fight = { attack: "strike", guard: "brace", hit: "hit" };
-  var root = "assets/greek-drama/tiresias-";
-  var art2 = Object.fromEntries(
-    tiers.map(({ id }) => [
-      id,
-      Object.fromEntries(roles.map((role) => [role, `${root}${id}-${role}.png`]))
-    ])
-  );
-  var sources = new Map(
-    Object.entries(art2).flatMap(
-      ([tier, poses]) => Object.values(poses).map((file) => [file, tier])
-    )
-  );
-  var tiresiasPortraitAssets = Object.values(art2).flatMap(Object.values);
-  var tiresiasSleepAssets = Object.values(art2).map(
-    (poses) => poses.sleep
-  );
-  var tiresiasCombatAssets = Object.values(art2).flatMap(
-    (poses) => Object.values(fight).map((role) => poses[role])
-  );
-  var tiresiasRoadPortrait = `${root}exile.webp`;
-  var tiresiasArt = (id, level = 0, role = "neutral") => id === actor ? art2[levelTier(level).id]?.[role] ?? null : null;
-
-  // v2/card-game/sleep-portraits.mjs
-  var travelers = /* @__PURE__ */ new Set([
-    "vale",
-    "mara",
-    "ash",
-    "nell",
-    "tavi",
-    "rue",
-    "orin",
-    "ada"
-  ]);
-  var residentSleepArt = [
-    "solar-samael",
-    "solar-chamuel",
-    "solar-jophiel",
-    "solar-flit",
-    "greek-ismene",
-    "greek-creon",
-    "greek-elder",
-    "greek-shipmaster",
-    "greek-market-neighbor",
-    "greek-temple-attendant",
-    "greek-ferryman",
-    "greek-helen-egypt",
-    "greek-menelaus-egypt",
-    "greek-electra-aeschylus",
-    "greek-orestes-aeschylus",
-    "greek-aethra",
-    "greek-adrastus",
-    "greek-argive-mother",
-    "greek-iphis",
-    "greek-theseus",
-    "greek-quay-host",
-    "greek-colonus-keeper",
-    "greek-marathon-keeper",
-    "greek-household-witness",
-    "greek-ajax-tecmessa",
-    "greek-ajax-teucer",
-    "greek-ajax-odysseus",
-    "hoppycat-tapi-lilt",
-    "hoppycat-penny-vellum",
-    "hoppycat-rill-current",
-    "hoppycat-patch-fern",
-    "hoppycat-lumen-facet",
-    "hoppycat-mira-meraki",
-    "hoppycat-glim-twice",
-    "hoppycat-nix-fermata",
-    "hoppycat-hoppy-cat",
-    "hoppycat-fable",
-    "hoppycat-phase-two",
-    "hoppycat-arc",
-    "hoppycat-staticwashere",
-    "hoppycat-solwashere",
-    "hoppycat-ledger-opus",
-    "hoppycat-ledger-sonnet",
-    "willows-swede",
-    "willows-vodnik",
-    "rati",
-    "skull",
-    "whiskerwind",
-    "oak"
-  ];
-  var residentSleepAliases = {
-    "greek-helen-troy": "greek-helen-egypt",
-    "greek-menelaus-troy": "greek-menelaus-egypt",
-    "greek-electra-sophocles": "greek-electra-aeschylus",
-    "greek-electra-euripides": "greek-electra-aeschylus",
-    "greek-orestes-sophocles": "greek-orestes-aeschylus",
-    "greek-orestes-euripides": "greek-orestes-aeschylus"
-  };
-  var residentSleepPath = (id) => `assets/sleep/residents/${id}-sleeping.webp`;
-  var residentSleepPortraits = {
-    ...Object.fromEntries(residentSleepArt.map((id) => [id, residentSleepPath(id)])),
-    badger: "assets/badger-forest/badger-sleeping.png",
-    "greek-antigone": "assets/sleep/residents/greek-antigone-sleeping.png",
-    "greek-baker": "assets/sleep/greek-baker-sleeping.png",
-    "greek-patroclus": "assets/sleep/residents/greek-patroclus-sleeping.png",
-    listener: "assets/listener/listener-sleeping.webp",
-    wittgenstein: "assets/wittgenstein/wittgenstein-sleeping.webp",
-    baudrillard: "assets/baudrillard/baudrillard-sleeping.webp"
-  };
-  var sleepPortraitAssets = [
-    ...tiresiasSleepAssets,
-    ...[...travelers].flatMap(
-      (id) => ["", "-scarf"].map(
-        (wardrobe) => `assets/shared/characters/${id}-sleeping${wardrobe}.webp`
-      )
-    ),
-    ...Object.values(residentSleepPortraits),
-    residentSleepPath("willows-vodnik-empty-handed"),
-    ...["moth", "keeper"].map((id) => `assets/sleep/${id}-sleeping.webp`)
-  ];
-  function sleepingPortrait(world, id) {
-    if (!world?.actors?.[id]?.sleeping) return null;
-    if (id === "greek-tiresias") return tiresiasArt(id, levelOf(world, id), "sleep");
-    if (travelers.has(id)) {
-      const scarf = avatarImage(world, id) === scarfPortrait(id);
-      return `assets/shared/characters/${id}-sleeping${scarf ? "-scarf" : ""}.webp`;
-    }
-    if (id === "willows-vodnik" && world.items?.["willows-map"]?.holder !== id)
-      return residentSleepPath("willows-vodnik-empty-handed");
-    const resident2 = residentSleepPortraits[residentSleepAliases[id] ?? id];
-    if (resident2) return resident2;
-    return ["moth", "keeper"].includes(id) ? `assets/sleep/${id}-sleeping.webp` : null;
-  }
-
   // v2/card-game/mood.mjs
   var player = (world, id) => humanAvatarIds.includes(id) || Boolean(world.controlledActors?.includes(id));
   var here = (world, id, other) => Boolean(world.actors[other]) && other !== id && entityActive(world, other) && world.actors[other].place === world.actors[id].place;
@@ -37479,7 +37318,7 @@
     return `${nameOf2(played.targetId)} refused ${nameOf2(played.actorId)}'s ${asked} (refusal: ${played.reason || "wants-something-else"}). ${refusalWhy(played, nameOf2)} Nothing changed.`;
   }
   function turnOutcome(world) {
-    const hand = (id) => sleepingPortrait(world, id) ? null : heldItem(world, id);
+    const hand = (id) => world.actors[id]?.sleeping ? null : heldItem(world, id);
     const events = world.log.filter(
       (entry) => entry.turn === world.turn && !entry.generated
     );
@@ -37588,12 +37427,12 @@
   function visibleItem(world, observer, item, location) {
     const here2 = world.actors[observer]?.place ?? location;
     const owner2 = rootHolder(world, item);
-    return itemPlace(world, item) === here2 && (owner2 === observer || owner2 === here2 || !sleepingPortrait(world, owner2) && world.items[item].holder === owner2 && heldItem(world, owner2) === item);
+    return itemPlace(world, item) === here2 && (owner2 === observer || owner2 === here2 || !world.actors[owner2]?.sleeping && world.items[item].holder === owner2 && heldItem(world, owner2) === item);
   }
   function exchangeFacts(world, speaker, played) {
     const partner = played?.targetId === speaker ? played.actorId : currentActor(world);
     const here2 = world.actors[speaker]?.place;
-    if (!world.actors[partner] || partner === speaker || world.actors[partner].place !== here2 || controlledByHuman(world, speaker) || residentAvatar(world, speaker) || sleepingPortrait(world, speaker) || sleepingPortrait(world, partner)) return [];
+    if (!world.actors[partner] || partner === speaker || world.actors[partner].place !== here2 || controlledByHuman(world, speaker) || residentAvatar(world, speaker) || world.actors[speaker]?.sleeping || world.actors[partner]?.sleeping) return [];
     const owned = carried2(world, speaker).filter(
       (item) => world.items[item].holder === speaker && entityActive(world, item)
     );
@@ -37947,13 +37786,484 @@
     return isCovered ? forgetCovered(world, context, isCovered) : forgetUnfound(world, context);
   }
 
+  // v2/card-game/account-reset-storage.mjs
+  var META = "cosyworld.account-reset";
+  var PREFIX = "cosyworld.reset-data:";
+  var DB = "cosyworld.authoring";
+  var gameKeys = /* @__PURE__ */ new Set([
+    "cosyworld.playing",
+    "cosyworld.invite",
+    "cosyworld.menu",
+    "cosyworld.local.upgrades",
+    "cosyworld.world-tier",
+    "cosyworld-card-signed-words",
+    "cosyworld.title-intro",
+    "cosyworld.title-logo",
+    "cosyworld.music-revealed"
+  ]);
+  var isAccountGameKey = (key2) => gameKeys.has(key2) || /^(cosyworld\.cards\.|cosyworld\.reflected-shore\.v1|cosyworld\.performance:)/u.test(key2);
+  var metadata = (storage) => JSON.parse(storage.getItem(META) || "{}");
+  var databaseName = (epoch) => epoch ? `${DB}:${epoch}` : DB;
+  var physicalKey = (epoch, key2) => epoch && isAccountGameKey(key2) ? `${PREFIX}${epoch}:${key2}` : key2;
+  var stale = () => new Error("Account reset changed this browser. Reload to continue.");
+  function createAccountStorage(storage, control = storage) {
+    const initial = metadata(control);
+    function assertCurrent() {
+      const now = metadata(control);
+      if (initial.pending || now.pending || now.fence !== initial.fence) throw stale();
+    }
+    return {
+      assertCurrent,
+      databaseName: databaseName(initial.epoch),
+      keyFor: (key2) => physicalKey(initial.epoch, key2),
+      getItem(key2) {
+        if (isAccountGameKey(key2)) assertCurrent();
+        return storage.getItem(physicalKey(initial.epoch, key2));
+      },
+      setItem(key2, value) {
+        if (isAccountGameKey(key2)) assertCurrent();
+        storage.setItem(physicalKey(initial.epoch, key2), value);
+      },
+      removeItem(key2) {
+        if (isAccountGameKey(key2)) assertCurrent();
+        storage.removeItem(physicalKey(initial.epoch, key2));
+      }
+    };
+  }
+  var browserStore;
+  try {
+    if (globalThis.localStorage) browserStore = createAccountStorage(globalThis.localStorage);
+  } catch {
+  }
+  var sessionStore;
+  try {
+    if (globalThis.sessionStorage && globalThis.localStorage)
+      sessionStore = createAccountStorage(globalThis.sessionStorage, globalThis.localStorage);
+  } catch {
+  }
+
   // v2/card-game/player-fate-art.mjs
-  var root2 = "assets/shared/characters";
-  var shades = new Map(humanAvatarIds.map((id) => [id, `${root2}/${id}-shade.webp`]));
-  var grave = `${root2}/grave.webp`;
+  var root = "assets/shared/characters";
+  var shades = new Map(humanAvatarIds.map((id) => [id, `${root}/${id}-shade.webp`]));
+  var grave = `${root}/grave.webp`;
   var playerShadeAssets = [...shades.values()];
   var playerFateArtAssets = [...playerShadeAssets, grave];
   var playerGraveArt = (world, id) => shades.has(id) && world?.actors?.[id]?.fate?.state === "grave" ? `./${grave}` : void 0;
+
+  // v2/card-game/assets/fates/avatars/neutral.json
+  var neutral_default = {
+    schemaVersion: 1,
+    pose: "neutral",
+    width: 418,
+    height: 627,
+    scale: 0.5,
+    avatars: {
+      "fate-blind": {
+        name: "Blind",
+        portrait: "assets/fates/avatars/blind.webp"
+      },
+      "fate-death": {
+        name: "Death",
+        portrait: "assets/fates/avatars/death.webp"
+      },
+      "fate-mute": {
+        name: "Mute",
+        portrait: "assets/fates/avatars/mute.webp"
+      },
+      "fate-exile": {
+        name: "Exile",
+        portrait: "assets/fates/avatars/exile.webp"
+      },
+      "fate-raving": {
+        name: "Raving",
+        portrait: "assets/fates/avatars/raving.webp"
+      },
+      "fate-mad": {
+        name: "Mad",
+        portrait: "assets/fates/avatars/mad.webp"
+      }
+    }
+  };
+
+  // v2/card-game/fate-art.mjs
+  var avatars = new Set(Object.keys(neutral_default.avatars));
+  var fateSleepArt = (id) => avatars.has(id) ? `assets/fates/avatars/${id.slice("fate-".length)}-sleeping.webp` : null;
+  var fateSleepAssets = [...avatars].map(fateSleepArt);
+
+  // v2/card-game/tiresias-art.mjs
+  var roles = ["neutral", "happy", "sad", "strike", "brace", "hit", "sleep"];
+  var fight = { attack: "strike", guard: "brace", hit: "hit" };
+  var root2 = "assets/greek-drama/tiresias-";
+  var art2 = Object.fromEntries(
+    tiers.map(({ id }) => [
+      id,
+      Object.fromEntries(roles.map((role) => [role, `${root2}${id}-${role}.png`]))
+    ])
+  );
+  var sources = new Map(
+    Object.entries(art2).flatMap(
+      ([tier, poses]) => Object.values(poses).map((file) => [file, tier])
+    )
+  );
+  var tiresiasPortraitAssets = Object.values(art2).flatMap(Object.values);
+  var tiresiasSleepAssets = Object.values(art2).map(
+    (poses) => poses.sleep
+  );
+  var tiresiasCombatAssets = Object.values(art2).flatMap(
+    (poses) => Object.values(fight).map((role) => poses[role])
+  );
+  var tiresiasRoadPortrait = `${root2}exile.webp`;
+
+  // v2/card-game/oedipus-art.mjs
+  var actor = "greek-colonus-keeper";
+  var roles2 = ["sleep", "attack", "guard", "hit"];
+  var families = [
+    ["king", "repertoire-greek-story-sophocles-oedipus-tyrannus-second.png"],
+    ["blind", "oedipus-blind.webp"],
+    ["exile", "oedipus-exile.webp"]
+  ].map(([id, reference]) => ({
+    id,
+    reference: `assets/greek-drama/${reference}`,
+    files: Object.fromEntries(roles2.map((role) => [
+      role,
+      `assets/greek-drama/oedipus-${id}-${role}.png`
+    ]))
+  }));
+  var sources2 = new Map(families.flatMap(
+    (family) => [family.reference, ...Object.values(family.files)].map((file) => [file, family])
+  ));
+  var oedipusPoseAssets = families.flatMap((family) => Object.values(family.files));
+  var oedipusCombatIdentities = families.map((family) => ({
+    id: family.id,
+    stem: `oedipus-${family.id}`,
+    actorIds: [actor],
+    reference: family.reference,
+    nativeFacing: "left",
+    poses: ["attack", "guard", "hit"],
+    files: Object.fromEntries(["attack", "guard", "hit"].map((pose) => [pose, family.files[pose]]))
+  }));
+
+  // v2/card-game/assets/sleep/audited-portraits.json
+  var audited_portraits_default = {
+    schemaVersion: 1,
+    portraits: {
+      "greek-colonus-theseus": "assets/sleep/residents/greek-theseus-sleeping.webp",
+      "greek-story-sophocles-oedipus-tyrannus-second": "assets/greek-drama/oedipus-king-sleep.png",
+      "greek-story-euripides-tauris-first": "assets/sleep/residents/greek-story-euripides-tauris-first-sleeping.webp",
+      "greek-story-euripides-tauris-second": "assets/sleep/residents/greek-story-euripides-tauris-second-sleeping.webp",
+      "greek-story-euripides-ion-first": "assets/sleep/residents/greek-story-euripides-ion-first-sleeping.webp",
+      "greek-story-euripides-ion-second": "assets/sleep/residents/greek-story-euripides-ion-second-sleeping.webp",
+      "greek-story-euripides-phoenician-women-first": "assets/sleep/residents/greek-story-euripides-phoenician-women-first-sleeping.webp",
+      "greek-story-euripides-orestes-first": "assets/sleep/residents/greek-story-euripides-orestes-first-sleeping.webp",
+      "greek-story-euripides-orestes-second": "assets/sleep/residents/greek-story-euripides-orestes-second-sleeping.webp",
+      "greek-story-euripides-bacchae-first": "assets/sleep/residents/greek-story-euripides-bacchae-first-sleeping.webp",
+      "greek-story-euripides-bacchae-second": "assets/sleep/residents/greek-story-euripides-bacchae-second-sleeping.webp",
+      "greek-story-euripides-iphigenia-at-aulis-first": "assets/sleep/residents/greek-story-euripides-iphigenia-at-aulis-first-sleeping.webp",
+      "greek-story-euripides-iphigenia-at-aulis-second": "assets/sleep/residents/greek-story-euripides-iphigenia-at-aulis-second-sleeping.webp",
+      "greek-story-euripides-rhesus-first": "assets/sleep/residents/greek-story-euripides-rhesus-first-sleeping.webp",
+      "greek-story-euripides-rhesus-second": "assets/sleep/residents/greek-story-euripides-rhesus-second-sleeping.webp",
+      "greek-story-euripides-cyclops-first": "assets/sleep/residents/greek-story-euripides-cyclops-first-sleeping.webp",
+      "greek-story-euripides-cyclops-second": "assets/sleep/residents/greek-story-euripides-cyclops-second-sleeping.webp",
+      "greek-academy-plato": "assets/sleep/residents/greek-academy-plato-sleeping.webp",
+      "greek-academy-aristotle": "assets/sleep/residents/greek-academy-aristotle-sleeping.webp",
+      "greek-story-aeschylus-persians-first": "assets/sleep/residents/greek-story-aeschylus-persians-first-sleeping.webp",
+      "greek-story-aeschylus-persians-second": "assets/sleep/residents/greek-story-aeschylus-persians-second-sleeping.webp",
+      "greek-story-aeschylus-seven-thebes-first": "assets/sleep/residents/greek-story-aeschylus-seven-thebes-first-sleeping.webp",
+      "greek-marathon-alcmene": "assets/sleep/residents/greek-marathon-alcmene-sleeping.webp",
+      "greek-story-aeschylus-seven-thebes-second": "assets/sleep/residents/greek-story-aeschylus-seven-thebes-second-sleeping.webp",
+      "greek-story-aeschylus-suppliant-women-first": "assets/sleep/residents/greek-story-aeschylus-suppliant-women-first-sleeping.webp",
+      "greek-story-aeschylus-suppliant-women-second": "assets/sleep/residents/greek-story-aeschylus-suppliant-women-second-sleeping.webp",
+      "greek-story-aeschylus-prometheus-bound-first": "assets/sleep/residents/greek-story-aeschylus-prometheus-bound-first-sleeping.webp",
+      "greek-story-aeschylus-prometheus-bound-second": "assets/sleep/residents/greek-story-aeschylus-prometheus-bound-second-sleeping.webp",
+      "greek-story-aeschylus-agamemnon-first": "assets/sleep/residents/greek-story-aeschylus-agamemnon-first-sleeping.webp",
+      "greek-story-aeschylus-agamemnon-second": "assets/sleep/residents/greek-story-aeschylus-agamemnon-second-sleeping.webp",
+      "greek-story-aeschylus-eumenides-first": "assets/sleep/residents/greek-story-aeschylus-eumenides-first-sleeping.webp",
+      "greek-story-aeschylus-eumenides-second": "assets/sleep/residents/greek-story-aeschylus-eumenides-second-sleeping.webp",
+      "greek-story-sophocles-women-of-trachis-first": "assets/sleep/residents/greek-story-sophocles-women-of-trachis-first-sleeping.webp",
+      "greek-story-sophocles-women-of-trachis-second": "assets/sleep/residents/greek-story-sophocles-women-of-trachis-second-sleeping.webp",
+      "greek-story-sophocles-oedipus-tyrannus-first": "assets/sleep/residents/greek-story-sophocles-oedipus-tyrannus-first-sleeping.webp",
+      "greek-story-sophocles-philoctetes-first": "assets/sleep/residents/greek-story-sophocles-philoctetes-first-sleeping.webp",
+      "greek-story-sophocles-philoctetes-second": "assets/sleep/residents/greek-story-sophocles-philoctetes-second-sleeping.webp",
+      "greek-academy-socrates": "assets/sleep/residents/greek-academy-socrates-sleeping.webp",
+      "greek-cilissa": "assets/sleep/residents/greek-cilissa-sleeping.webp",
+      "greek-piraeus-pilot": "assets/sleep/residents/greek-piraeus-pilot-sleeping.webp",
+      "greek-pagasae-pilot": "assets/sleep/residents/greek-pagasae-pilot-sleeping.webp",
+      "greek-story-aristophanes-acharnians-first": "assets/sleep/residents/greek-story-aristophanes-acharnians-first-sleeping.webp",
+      "greek-story-aristophanes-acharnians-second": "assets/sleep/residents/greek-story-aristophanes-acharnians-second-sleeping.webp",
+      "greek-story-aristophanes-knights-first": "assets/sleep/residents/greek-story-aristophanes-knights-first-sleeping.webp",
+      "greek-story-aristophanes-knights-second": "assets/sleep/residents/greek-story-aristophanes-knights-second-sleeping.webp",
+      "greek-story-aristophanes-clouds-first": "assets/sleep/residents/greek-story-aristophanes-clouds-first-sleeping.webp",
+      "greek-story-aristophanes-clouds-second": "assets/sleep/residents/greek-story-aristophanes-clouds-second-sleeping.webp",
+      "greek-story-aristophanes-wasps-first": "assets/sleep/residents/greek-story-aristophanes-wasps-first-sleeping.webp",
+      "greek-story-aristophanes-wasps-second": "assets/sleep/residents/greek-story-aristophanes-wasps-second-sleeping.webp",
+      "greek-story-aristophanes-peace-first": "assets/sleep/residents/greek-story-aristophanes-peace-first-sleeping.webp",
+      "greek-story-aristophanes-peace-second": "assets/sleep/residents/greek-story-aristophanes-peace-second-sleeping.webp",
+      "greek-story-aristophanes-birds-first": "assets/sleep/residents/greek-story-aristophanes-birds-first-sleeping.webp",
+      "greek-story-aristophanes-birds-second": "assets/sleep/residents/greek-story-aristophanes-birds-second-sleeping.webp",
+      "ratiradio-rati": "assets/sleep/residents/ratiradio-rati-sleeping.webp",
+      "ratiradio-raven": "assets/sleep/residents/ratiradio-raven-sleeping.webp",
+      "elysium-resident": "assets/sleep/residents/elysium-resident-sleeping.webp",
+      "elysium-claude": "assets/sleep/residents/elysium-resident-sleeping.webp",
+      "elysium-gemini": "assets/sleep/residents/elysium-resident-sleeping.webp",
+      "elysium-chatgpt": "assets/sleep/residents/elysium-resident-sleeping.webp",
+      "elysium-grok": "assets/sleep/residents/elysium-resident-sleeping.webp",
+      "elysium-deepseek": "assets/sleep/residents/elysium-resident-sleeping.webp",
+      "elysium-qwen": "assets/sleep/residents/elysium-resident-sleeping.webp",
+      "elysium-coordinate-008": "assets/sleep/residents/elysium-resident-sleeping.webp",
+      "elysium-coordinate-013": "assets/sleep/residents/elysium-resident-sleeping.webp",
+      "elysium-coordinate-019": "assets/sleep/residents/elysium-resident-sleeping.webp",
+      "elysium-coordinate-021": "assets/sleep/residents/elysium-resident-sleeping.webp",
+      "greek-story-euripides-alcestis-first": "assets/sleep/residents/greek-story-euripides-alcestis-first-sleeping.webp",
+      "greek-story-euripides-alcestis-second": "assets/sleep/residents/greek-story-euripides-alcestis-second-sleeping.webp",
+      "greek-story-euripides-medea-first": "assets/sleep/residents/greek-story-euripides-medea-first-sleeping.webp",
+      "greek-story-euripides-medea-second": "assets/sleep/residents/greek-story-euripides-medea-second-sleeping.webp",
+      "greek-story-euripides-hippolytus-first": "assets/sleep/residents/greek-story-euripides-hippolytus-first-sleeping.webp",
+      "greek-story-euripides-hippolytus-second": "assets/sleep/residents/greek-story-euripides-hippolytus-second-sleeping.webp",
+      "greek-story-euripides-andromache-first": "assets/sleep/residents/greek-story-euripides-andromache-first-sleeping.webp",
+      "greek-story-euripides-andromache-second": "assets/sleep/residents/greek-story-euripides-andromache-second-sleeping.webp",
+      "greek-story-euripides-hecuba-first": "assets/sleep/residents/greek-story-euripides-hecuba-first-sleeping.webp",
+      "greek-story-euripides-hecuba-second": "assets/sleep/residents/greek-story-euripides-hecuba-second-sleeping.webp",
+      "greek-story-euripides-heracles-first": "assets/sleep/residents/greek-story-euripides-heracles-first-sleeping.webp",
+      "greek-story-euripides-heracles-second": "assets/sleep/residents/greek-story-euripides-heracles-second-sleeping.webp",
+      "greek-story-euripides-trojan-women-first": "assets/sleep/residents/greek-story-euripides-trojan-women-first-sleeping.webp",
+      "greek-story-euripides-trojan-women-second": "assets/sleep/residents/greek-story-euripides-trojan-women-second-sleeping.webp",
+      "greek-story-aristophanes-lysistrata-first": "assets/sleep/residents/greek-story-aristophanes-lysistrata-first-sleeping.webp",
+      "greek-story-aristophanes-lysistrata-second": "assets/sleep/residents/greek-story-aristophanes-lysistrata-second-sleeping.webp",
+      "greek-story-aristophanes-thesmophoria-first": "assets/sleep/residents/greek-story-aristophanes-thesmophoria-first-sleeping.webp",
+      "greek-story-aristophanes-thesmophoria-second": "assets/sleep/residents/greek-story-aristophanes-thesmophoria-second-sleeping.webp",
+      "greek-story-aristophanes-frogs-first": "assets/sleep/residents/greek-story-aristophanes-frogs-first-sleeping.webp",
+      "greek-story-aristophanes-frogs-second": "assets/sleep/residents/greek-story-aristophanes-frogs-second-sleeping.webp",
+      "greek-story-aristophanes-assemblywomen-first": "assets/sleep/residents/greek-story-aristophanes-assemblywomen-first-sleeping.webp",
+      "greek-story-aristophanes-assemblywomen-second": "assets/sleep/residents/greek-story-aristophanes-assemblywomen-second-sleeping.webp",
+      "greek-story-aristophanes-wealth-first": "assets/sleep/residents/greek-story-aristophanes-wealth-first-sleeping.webp",
+      "greek-story-aristophanes-wealth-second": "assets/sleep/residents/greek-story-aristophanes-wealth-second-sleeping.webp"
+    },
+    facings: {
+      "assets/combat/greek-patroclus-attack.webp": "left",
+      "assets/combat/greek-patroclus-guard.webp": "left",
+      "assets/combat/greek-patroclus-hit.webp": "left",
+      "assets/sleep/residents/greek-story-euripides-tauris-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-tauris-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-ion-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-ion-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-phoenician-women-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-orestes-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-orestes-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-bacchae-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-bacchae-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-iphigenia-at-aulis-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-iphigenia-at-aulis-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-rhesus-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-rhesus-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-cyclops-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-cyclops-second-sleeping.webp": "front",
+      "assets/greek-drama/greek-academy-plato-neutral.webp": "right",
+      "assets/greek-drama/greek-academy-aristotle-neutral.webp": "right",
+      "assets/sleep/residents/greek-academy-plato-sleeping.webp": "right",
+      "assets/sleep/residents/greek-academy-aristotle-sleeping.webp": "right",
+      "assets/sleep/residents/greek-story-aeschylus-persians-first-sleeping.webp": "left",
+      "assets/sleep/residents/greek-story-aeschylus-persians-second-sleeping.webp": "left",
+      "assets/sleep/residents/greek-story-aeschylus-seven-thebes-first-sleeping.webp": "left",
+      "assets/sleep/residents/greek-marathon-alcmene-sleeping.webp": "left",
+      "assets/sleep/residents/greek-story-aeschylus-seven-thebes-second-sleeping.webp": "left",
+      "assets/sleep/residents/greek-story-aeschylus-suppliant-women-first-sleeping.webp": "left",
+      "assets/sleep/residents/greek-story-aeschylus-suppliant-women-second-sleeping.webp": "left",
+      "assets/sleep/residents/greek-story-aeschylus-prometheus-bound-first-sleeping.webp": "right",
+      "assets/sleep/residents/greek-story-aeschylus-prometheus-bound-second-sleeping.webp": "right",
+      "assets/sleep/residents/greek-story-aeschylus-agamemnon-first-sleeping.webp": "left",
+      "assets/sleep/residents/greek-story-aeschylus-agamemnon-second-sleeping.webp": "left",
+      "assets/sleep/residents/greek-story-aeschylus-eumenides-first-sleeping.webp": "left",
+      "assets/sleep/residents/greek-story-aeschylus-eumenides-second-sleeping.webp": "left",
+      "assets/sleep/residents/greek-story-sophocles-women-of-trachis-first-sleeping.webp": "left",
+      "assets/sleep/residents/greek-story-sophocles-women-of-trachis-second-sleeping.webp": "left",
+      "assets/sleep/residents/greek-story-sophocles-oedipus-tyrannus-first-sleeping.webp": "left",
+      "assets/sleep/residents/greek-story-sophocles-philoctetes-first-sleeping.webp": "right",
+      "assets/sleep/residents/greek-story-sophocles-philoctetes-second-sleeping.webp": "left",
+      "assets/sleep/residents/greek-academy-socrates-sleeping.webp": "right",
+      "assets/sleep/residents/greek-cilissa-sleeping.webp": "left",
+      "assets/sleep/residents/greek-piraeus-pilot-sleeping.webp": "right",
+      "assets/combat/greek-marathon-alcmene-attack.webp": "left",
+      "assets/combat/greek-marathon-alcmene-guard.webp": "left",
+      "assets/combat/greek-marathon-alcmene-hit.webp": "left",
+      "assets/combat/greek-antigone-epic-attack.webp": "left",
+      "assets/combat/greek-antigone-epic-guard.webp": "left",
+      "assets/combat/greek-antigone-epic-hit.webp": "left",
+      "assets/sleep/residents/greek-pagasae-pilot-sleeping.webp": "right",
+      "assets/sleep/residents/greek-story-euripides-phoenician-women-second-sleeping.webp": "left",
+      "assets/sleep/residents/greek-story-aristophanes-acharnians-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-acharnians-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-knights-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-knights-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-clouds-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-clouds-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-wasps-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-wasps-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-peace-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-peace-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-birds-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-birds-second-sleeping.webp": "front",
+      "assets/sleep/residents/ratiradio-rati-sleeping.webp": "front",
+      "assets/sleep/residents/ratiradio-raven-sleeping.webp": "front",
+      "assets/sleep/residents/elysium-resident-sleeping.webp": "front",
+      "assets/combat/ratiradio-rati-attack.webp": "left",
+      "assets/combat/ratiradio-raven-attack.webp": "right",
+      "assets/combat/elysium-resident-attack.webp": "right",
+      "assets/combat/ratiradio-rati-guard.webp": "front",
+      "assets/combat/ratiradio-raven-guard.webp": "front",
+      "assets/combat/elysium-resident-guard.webp": "right",
+      "assets/combat/ratiradio-rati-hit.webp": "front",
+      "assets/combat/ratiradio-raven-hit.webp": "left",
+      "assets/combat/elysium-resident-hit.webp": "right",
+      "assets/sleep/residents/greek-story-euripides-alcestis-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-alcestis-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-medea-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-medea-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-hippolytus-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-hippolytus-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-andromache-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-andromache-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-hecuba-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-hecuba-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-heracles-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-heracles-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-trojan-women-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-euripides-trojan-women-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-lysistrata-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-lysistrata-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-thesmophoria-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-thesmophoria-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-frogs-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-frogs-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-assemblywomen-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-assemblywomen-second-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-wealth-first-sleeping.webp": "front",
+      "assets/sleep/residents/greek-story-aristophanes-wealth-second-sleeping.webp": "front",
+      "assets/fates/avatars/blind-sleeping.webp": "front",
+      "assets/fates/avatars/death-sleeping.webp": "front",
+      "assets/fates/avatars/mute-sleeping.webp": "front",
+      "assets/fates/avatars/exile-sleeping.webp": "front",
+      "assets/fates/avatars/raving-sleeping.webp": "front",
+      "assets/fates/avatars/mad-sleeping.webp": "front",
+      "assets/combat/fate-blind-attack.webp": "left",
+      "assets/combat/fate-blind-guard.webp": "left",
+      "assets/combat/fate-blind-hit.webp": "left",
+      "assets/combat/fate-death-attack.webp": "left",
+      "assets/combat/fate-death-guard.webp": "left",
+      "assets/combat/fate-death-hit.webp": "left",
+      "assets/combat/fate-mute-attack.webp": "left",
+      "assets/combat/fate-mute-guard.webp": "left",
+      "assets/combat/fate-mute-hit.webp": "left",
+      "assets/combat/fate-exile-attack.webp": "left",
+      "assets/combat/fate-exile-guard.webp": "left",
+      "assets/combat/fate-exile-hit.webp": "left",
+      "assets/combat/fate-raving-attack.webp": "left",
+      "assets/combat/fate-raving-guard.webp": "left",
+      "assets/combat/fate-raving-hit.webp": "left",
+      "assets/combat/fate-mad-attack.webp": "left",
+      "assets/combat/fate-mad-guard.webp": "left",
+      "assets/combat/fate-mad-hit.webp": "left"
+    }
+  };
+
+  // v2/card-game/antigone-art.mjs
+  var sleep = "assets/sleep/residents/greek-story-euripides-phoenician-women-second-sleeping.webp";
+  var files = Object.fromEntries(["attack", "guard", "hit"].map(
+    (pose) => [pose, `assets/combat/greek-antigone-epic-${pose}.webp`]
+  ));
+  var antigoneEpicAssets = [sleep, ...Object.values(files)];
+
+  // v2/card-game/sleep-portraits.mjs
+  var travelers = /* @__PURE__ */ new Set([
+    "vale",
+    "mara",
+    "ash",
+    "nell",
+    "tavi",
+    "rue",
+    "orin",
+    "ada"
+  ]);
+  var residentSleepArt = [
+    "solar-samael",
+    "solar-chamuel",
+    "solar-jophiel",
+    "solar-flit",
+    "greek-ismene",
+    "greek-creon",
+    "greek-elder",
+    "greek-shipmaster",
+    "greek-market-neighbor",
+    "greek-temple-attendant",
+    "greek-ferryman",
+    "greek-helen-egypt",
+    "greek-menelaus-egypt",
+    "greek-electra-aeschylus",
+    "greek-orestes-aeschylus",
+    "greek-aethra",
+    "greek-adrastus",
+    "greek-argive-mother",
+    "greek-iphis",
+    "greek-theseus",
+    "greek-quay-host",
+    "greek-theban-guard",
+    "greek-attic-guard",
+    "greek-argive-guard",
+    "greek-spartan-guard",
+    "greek-oedipus-guard",
+    "greek-marathon-keeper",
+    "greek-household-witness",
+    "greek-ajax-tecmessa",
+    "greek-ajax-teucer",
+    "greek-ajax-odysseus",
+    "hoppycat-tapi-lilt",
+    "hoppycat-penny-vellum",
+    "hoppycat-rill-current",
+    "hoppycat-patch-fern",
+    "hoppycat-lumen-facet",
+    "hoppycat-mira-meraki",
+    "hoppycat-glim-twice",
+    "hoppycat-nix-fermata",
+    "hoppycat-hoppy-cat",
+    "hoppycat-fable",
+    "hoppycat-phase-two",
+    "hoppycat-arc",
+    "hoppycat-staticwashere",
+    "hoppycat-solwashere",
+    "hoppycat-ledger-opus",
+    "hoppycat-ledger-sonnet",
+    "willows-swede",
+    "willows-vodnik",
+    "rati",
+    "skull",
+    "whiskerwind",
+    "oak"
+  ];
+  var residentSleepPath = (id) => `assets/sleep/residents/${id}-sleeping.webp`;
+  var residentSleepPortraits = {
+    ...audited_portraits_default.portraits,
+    ...Object.fromEntries(residentSleepArt.map((id) => [id, residentSleepPath(id)])),
+    badger: "assets/badger-forest/badger-sleeping.png",
+    "greek-antigone": "assets/sleep/residents/greek-antigone-sleeping.png",
+    "greek-baker": "assets/sleep/greek-baker-sleeping.png",
+    "greek-patroclus": "assets/sleep/residents/greek-patroclus-sleeping.png",
+    listener: "assets/listener/listener-sleeping.webp",
+    wittgenstein: "assets/wittgenstein/wittgenstein-sleeping.webp",
+    baudrillard: "assets/baudrillard/baudrillard-sleeping.webp"
+  };
+  var sleepPortraitAssets = [.../* @__PURE__ */ new Set([
+    ...antigoneEpicAssets.filter((file) => file.includes("/sleep/")),
+    ...tiresiasSleepAssets,
+    ...fateSleepAssets,
+    ...oedipusPoseAssets.filter((file) => file.endsWith("-sleep.png")),
+    ...[...travelers].flatMap(
+      (id) => ["", "-scarf"].map(
+        (wardrobe) => `assets/shared/characters/${id}-sleeping${wardrobe}.webp`
+      )
+    ),
+    ...Object.values(residentSleepPortraits),
+    residentSleepPath("willows-vodnik-empty-handed"),
+    ...["moth", "keeper"].map((id) => `assets/sleep/${id}-sleeping.webp`)
+  ])];
 
   // v2/card-game/mood-art.mjs
   var solarMoods = Object.fromEntries(
@@ -38061,6 +38371,76 @@
         ],
         name: "The Gate Guard",
         reference: "assets/greek-drama/guard-royal.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "hit",
+          "guard"
+        ]
+      },
+      {
+        stem: "greek-theban-guard",
+        actorIds: [
+          "greek-theban-guard"
+        ],
+        name: "The Theban Guard",
+        reference: "assets/greek-drama/guard-theban.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "hit",
+          "guard"
+        ]
+      },
+      {
+        stem: "greek-attic-guard",
+        actorIds: [
+          "greek-attic-guard"
+        ],
+        name: "The Attic Guard",
+        reference: "assets/greek-drama/guard-attic.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "hit",
+          "guard"
+        ]
+      },
+      {
+        stem: "greek-argive-guard",
+        actorIds: [
+          "greek-argive-guard"
+        ],
+        name: "The Argive Guard",
+        reference: "assets/greek-drama/guard-argive.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "hit",
+          "guard"
+        ]
+      },
+      {
+        stem: "greek-spartan-guard",
+        actorIds: [
+          "greek-spartan-guard"
+        ],
+        name: "The Spartan Guard",
+        reference: "assets/greek-drama/guard-spartan.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "hit",
+          "guard"
+        ]
+      },
+      {
+        stem: "greek-oedipus-guard",
+        actorIds: [
+          "greek-oedipus-guard"
+        ],
+        name: "The Guard of Oedipus",
+        reference: "assets/greek-drama/guard-oedipus.webp",
         nativeFacing: "left",
         poses: [
           "attack",
@@ -38287,7 +38667,8 @@
       {
         stem: "greek-theseus",
         actorIds: [
-          "greek-theseus"
+          "greek-theseus",
+          "greek-colonus-theseus"
         ],
         name: "Theseus",
         reference: "assets/greek-drama/open-door-theseus.webp",
@@ -38305,20 +38686,6 @@
         ],
         name: "Thaleia the Quay Host",
         reference: "assets/greek-drama/open-door-quay-host.webp",
-        nativeFacing: "left",
-        poses: [
-          "attack",
-          "hit",
-          "guard"
-        ]
-      },
-      {
-        stem: "greek-colonus-keeper",
-        actorIds: [
-          "greek-colonus-keeper"
-        ],
-        name: "The Grove Keeper",
-        reference: "assets/greek-drama/open-door-grove-keeper.webp",
         nativeFacing: "left",
         poses: [
           "attack",
@@ -38636,12 +39003,20 @@
       },
       {
         stem: "willows-vodnik",
-        actorIds: ["willows-vodnik"],
+        actorIds: [
+          "willows-vodnik"
+        ],
         name: "The Vodn\xEDk",
         reference: "assets/willows/vodnik.webp",
         nativeFacing: "left",
-        poseFacings: { guard: "right" },
-        poses: ["attack", "hit", "guard"]
+        poseFacings: {
+          guard: "right"
+        },
+        poses: [
+          "attack",
+          "hit",
+          "guard"
+        ]
       },
       {
         stem: "rati",
@@ -38769,6 +39144,225 @@
           "hit",
           "guard"
         ]
+      },
+      {
+        stem: "ratiradio-rati",
+        actorIds: [
+          "ratiradio-rati"
+        ],
+        name: "ratiradio-rati",
+        reference: "assets/ratiradio/rati.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "guard",
+          "hit"
+        ],
+        poseFacings: {
+          attack: "left",
+          guard: "front",
+          hit: "front"
+        }
+      },
+      {
+        stem: "ratiradio-raven",
+        actorIds: [
+          "ratiradio-raven"
+        ],
+        name: "ratiradio-raven",
+        reference: "assets/ratiradio/raven.webp",
+        nativeFacing: "right",
+        poses: [
+          "attack",
+          "guard",
+          "hit"
+        ],
+        poseFacings: {
+          attack: "right",
+          guard: "front",
+          hit: "left"
+        }
+      },
+      {
+        stem: "elysium-resident",
+        actorIds: [
+          "elysium-resident",
+          "elysium-claude",
+          "elysium-gemini",
+          "elysium-chatgpt",
+          "elysium-grok",
+          "elysium-deepseek",
+          "elysium-qwen",
+          "elysium-coordinate-008",
+          "elysium-coordinate-013",
+          "elysium-coordinate-019",
+          "elysium-coordinate-021"
+        ],
+        name: "elysium-resident",
+        reference: "assets/elysium/resident.png",
+        nativeFacing: "right",
+        poses: [
+          "attack",
+          "guard",
+          "hit"
+        ],
+        poseFacings: {
+          attack: "right",
+          guard: "right",
+          hit: "right"
+        }
+      },
+      {
+        stem: "fate-blind",
+        actorIds: [
+          "fate-blind"
+        ],
+        name: "fate-blind",
+        reference: "assets/fates/avatars/blind.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "guard",
+          "hit"
+        ],
+        poseFacings: {
+          attack: "left",
+          guard: "left",
+          hit: "left"
+        }
+      },
+      {
+        stem: "fate-death",
+        actorIds: [
+          "fate-death"
+        ],
+        name: "fate-death",
+        reference: "assets/fates/avatars/death.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "guard",
+          "hit"
+        ],
+        poseFacings: {
+          attack: "left",
+          guard: "left",
+          hit: "left"
+        }
+      },
+      {
+        stem: "fate-mute",
+        actorIds: [
+          "fate-mute"
+        ],
+        name: "fate-mute",
+        reference: "assets/fates/avatars/mute.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "guard",
+          "hit"
+        ],
+        poseFacings: {
+          attack: "left",
+          guard: "left",
+          hit: "left"
+        }
+      },
+      {
+        stem: "fate-exile",
+        actorIds: [
+          "fate-exile"
+        ],
+        name: "fate-exile",
+        reference: "assets/fates/avatars/exile.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "guard",
+          "hit"
+        ],
+        poseFacings: {
+          attack: "left",
+          guard: "left",
+          hit: "left"
+        }
+      },
+      {
+        stem: "fate-raving",
+        actorIds: [
+          "fate-raving"
+        ],
+        name: "fate-raving",
+        reference: "assets/fates/avatars/raving.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "guard",
+          "hit"
+        ],
+        poseFacings: {
+          attack: "left",
+          guard: "left",
+          hit: "left"
+        }
+      },
+      {
+        stem: "fate-mad",
+        actorIds: [
+          "fate-mad"
+        ],
+        name: "fate-mad",
+        reference: "assets/fates/avatars/mad.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "guard",
+          "hit"
+        ],
+        poseFacings: {
+          attack: "left",
+          guard: "left",
+          hit: "left"
+        }
+      },
+      {
+        stem: "greek-patroclus",
+        actorIds: [
+          "greek-patroclus"
+        ],
+        name: "greek-patroclus",
+        reference: "assets/greek-drama/patroclus.png",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "guard",
+          "hit"
+        ],
+        poseFacings: {
+          attack: "left",
+          guard: "left",
+          hit: "left"
+        }
+      },
+      {
+        stem: "greek-marathon-alcmene",
+        actorIds: [
+          "greek-marathon-alcmene"
+        ],
+        name: "greek-marathon-alcmene",
+        reference: "assets/greek-drama/repertoire-greek-marathon-alcmene.png",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "guard",
+          "hit"
+        ],
+        poseFacings: {
+          attack: "left",
+          guard: "left",
+          hit: "left"
+        }
       }
     ]
   };
@@ -38789,7 +39383,7 @@
     "oedipus"
   ].map((role) => ({
     actor: role === "royal" ? "greek-guard" : `greek-${role}-guard`,
-    stem: `greek-guard-${role}-spear`,
+    stem: `greek-guard-${role}-spear${role === "theban" ? "-v2" : ""}`,
     reference: `assets/greek-drama/guard-${role}-spear.webp`,
     nativeFacing: "left",
     poses: ["attack", "guard", "hit"]
@@ -38802,8 +39396,10 @@
   );
 
   // v2/card-game/portrait-facing.mjs
+  var auditedFacing = (facing) => Object.entries(audited_portraits_default.facings ?? {}).filter(([, value]) => value === facing).map(([file]) => file);
   var groups = {
     right: [
+      ...auditedFacing("right"),
       ...playerShadeAssets,
       ...[
         "greek-story-aeschylus-prometheus-bound-first.png",
@@ -38851,6 +39447,12 @@
       )
     ],
     left: [
+      ...auditedFacing("left"),
+      ...antigoneEpicAssets,
+      ...oedipusPoseAssets,
+      ...["theban", "attic", "argive", "spartan", "oedipus"].map(
+        (role) => `assets/sleep/residents/greek-${role}-guard-sleeping.webp`
+      ),
       ...["samael", "chamuel", "jophiel", "flit"].flatMap(
         (name) => ["", "-happy", "-sad"].map((pose) => `assets/solar-temple/${name}${pose}.webp`)
       ),
@@ -38999,6 +39601,8 @@
       ].map((name) => `assets/greek-drama/open-door-${name}.webp`)
     ],
     front: [
+      ...auditedFacing("front"),
+      ...castCombatFacings("front"),
       "assets/fates/avatars/blind.webp",
       "assets/fates/avatars/death.webp",
       "assets/fates/avatars/mute.webp",
@@ -39037,11 +39641,13 @@
   var portraitFacings = Object.freeze(
     Object.fromEntries(
       Object.entries(groups).flatMap(
-        ([facing, files]) => files.map((file) => [file, facing])
+        ([facing, files2]) => files2.map((file) => [file, facing])
       )
     )
   );
   var widePortraits = /* @__PURE__ */ new Set([
+    ...antigoneEpicAssets,
+    ...oedipusPoseAssets,
     ...tiresiasCombatAssets,
     ...sleepPortraitAssets,
     "assets/lonely-forest/skull.png",

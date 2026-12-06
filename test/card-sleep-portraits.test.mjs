@@ -115,7 +115,7 @@ describe("sleeping art", () => {
     world.actors.vale.place = "station";
     expect(sleepingPortrait(wait(world), "vale")).toBeNull();
     // A resident without a sleeping painting keeps its ordinary art.
-    const id = "ratiradio-raven";
+    const id = "future-unpainted-avatar";
     const before = portrait(id, null, world);
     world.actors[id] = {
       ...world.actors[id],

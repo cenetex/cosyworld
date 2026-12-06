@@ -106,7 +106,7 @@ export function createStageScenery({
     const covering = Object.keys(world.items).find(
       (id) => world.items[id].holder === itemId,
     );
-    const cover = revealedCover(covering, cardIsClosed), key = JSON.stringify([itemId, cover]);
+    const cover = revealedCover(covering, cardIsClosed), key = JSON.stringify([itemId, cover, cardArt(itemId), cover && cardArt(cover)]);
     if (preview.dataset.key !== key || hasBrokenImage(preview)) {
       const images = [itemId, cover].filter(Boolean).map((id, index) => {
         const image = node("img", undefined, index ? "object-cover" : "");
@@ -139,7 +139,7 @@ export function createStageScenery({
           if (stageReveals.delete(id))
             fadeInRevealed(prop, { reduced: reducedMotion.matches });
         }
-        const exposed = revealedCover(cover, cardIsClosed), key = JSON.stringify([id, exposed]);
+        const exposed = revealedCover(cover, cardIsClosed), key = JSON.stringify([id, exposed, cardArt(id), exposed && cardArt(exposed)]);
         if (prop.dataset.key !== key || hasBrokenImage(prop)) {
           prop.dataset.key = key;
           prop.replaceChildren(

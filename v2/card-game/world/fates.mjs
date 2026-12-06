@@ -1,5 +1,6 @@
 import { entityActive, packPeople, packPlaces } from "../pack-registry.mjs";
 import { runHash } from "../pack-rules.mjs";
+import { heldFate } from "./fate-cards.mjs";
 
 export const WELL_TRAVELLED = 6;
 export const seeded = (s, key, ids) =>
@@ -33,16 +34,24 @@ export function exileHome(s, id) {
 export function friendToFight(s, id) {
   const trust = s.actors[id].trust || {};
   const friends = Object.keys(trust).filter(
-    (other) => trust[other] > 0 && s.actors[other] && !s.actors[other].fate && entityActive(s, other),
+    (other) =>
+      trust[other] > 0 && s.actors[other] && !s.actors[other].fate && entityActive(s, other) &&
+      !heldFate(s, other, "death"),
   );
   const most = Math.max(0, ...friends.map((other) => trust[other]));
   return seeded(s, `mad:${id}`, friends.filter((other) => trust[other] === most));
 }
 
+export const madWant = (w) => w?.kind === "person" && w.step?.verb === "attack";
+export const aimMad = (s, id, a) => {
+  const foe = friendToFight(s, id);
+  if (foe) a.want = { kind: "person", target: foe, since: s.turn, refusals: 0, step: { verb: "attack" } };
+  return foe;
+};
+
 export function turnForm(s, id, a, form) {
   if (form.exile && !form.lastWalk && !Object.hasOwn(a, "exile")) a.exile = exileHome(s, id);
-  const foe = form.mad && friendToFight(s, id);
-  if (foe) a.want = { kind: "person", target: foe, since: s.turn, refusals: 0, step: { verb: "attack" } };
+  if (form.mad) aimMad(s, id, a);
 }
 
 export const CURSES = ["blind", "death", "mute", "exile", "raving", "mad"];

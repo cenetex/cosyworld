@@ -4,6 +4,7 @@ import { life, homeOf } from "../v2/card-game/resident-home.mjs";
 import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
 import { guardOf, settleGuards } from "../v2/card-game/resident-guard.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
+import { watchDelivery } from "../v2/card-game/world/watch.mjs";
 import { packDefinition, packPlaces } from "../v2/card-game/pack-registry.mjs";
 import { cardActions } from "../v2/card-game/cards.mjs";
 import { act, lifeFor } from "./helpers/play.mjs";
@@ -175,7 +176,8 @@ describe("physical gate presence", () => {
     const next = decodeSave(JSON.stringify(s));
     expect(next.packs["greek-drama"].revision).toBe(packDefinition("greek-drama").revision);
     expect(next.items[WRIT].holder).toBe(ROYAL);
-    expect(next.actors[ROYAL].want.step).toEqual({ verb: "give", to: CREON });
+    expect(next.actors[ROYAL].want.target).toBe(WINE);
+    expect(watchDelivery(next, ROYAL)?.step).toEqual({ verb: "give", to: CREON });
     expect(next.actors.vale.guarding).toBeUndefined();
     expect(next.actors[ROYAL].trust.vale).toBe(2);
     expect(next.log).toEqual(history);

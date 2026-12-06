@@ -44,7 +44,7 @@ const errands = [
   ["walk", g("courtyard")],
   ["take", { item: g("oil-flask") }],
   ["walk", gate],
-  ["give", { item: writ, target: guard }],
+  ["drop", { item: writ, target: gate }],
   ["take", { item: "cloth" }],
   ["accompany", { target: mourner, destination: field }],
   ["talk", { target: shade }],
@@ -312,11 +312,9 @@ for (const name of ["local", "shared"])
         expect(traveler(engine, world).retried(action)).toBe(false);
     }
     const away = traveler(engine, structuredClone(at.leaving)).walk(gate);
-    expect(away.world.items[writ].holder).toBe(g("creon"));
-    expect(away.find("move", { target: field })).toBeFalsy();
-    away.world.items[writ].holder = harbor;
-    away.world = reload(away.world);
-    expect(away.find("move", { target: field })).toBeUndefined();
+    expect(away.world.items[writ].holder).toBe(gate);
+    expect(away.world.actors[guard].place).not.toBe(gate);
+    expect(away.find("move", { target: field })).toBeTruthy();
   });
 
 it("reaches the same consequences through shared play as through local play", () => {

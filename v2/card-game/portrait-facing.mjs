@@ -6,9 +6,15 @@ import { castCombatFacings, spearGuards } from "./cast-combat-art.mjs";
 import { sleepPortraitAssets } from "./sleep-portraits.mjs";
 import { tiresiasPortraitAssets, tiresiasCombatAssets, tiresiasRoadPortrait } from "./tiresias-art.mjs";
 import { playerShadeAssets } from "./player-fate-art.mjs";
+import { oedipusPoseAssets } from "./oedipus-art.mjs";
+import audited from "./assets/sleep/audited-portraits.json" with { type: "json" };
+import { antigoneEpicAssets } from "./antigone-art.mjs";
 import { bowPortraitAssets } from "./bow-art.mjs";
+const auditedFacing = (facing) => Object.entries(audited.facings ?? {})
+  .filter(([, value]) => value === facing).map(([file]) => file);
 const groups = {
   right: [
+    ...auditedFacing("right"),
     ...playerShadeAssets,
     ...[
       "greek-story-aeschylus-prometheus-bound-first.png",
@@ -57,6 +63,12 @@ const groups = {
   ],
   left: [
     ...bowPortraitAssets,
+    ...auditedFacing("left"),
+    ...antigoneEpicAssets,
+    ...oedipusPoseAssets,
+    ...["theban", "attic", "argive", "spartan", "oedipus"].map(
+      (role) => `assets/sleep/residents/greek-${role}-guard-sleeping.webp`,
+    ),
     ...["samael", "chamuel", "jophiel", "flit"].flatMap((name) =>
       ["", "-happy", "-sad"].map((pose) => `assets/solar-temple/${name}${pose}.webp`),
     ),
@@ -198,6 +210,8 @@ const groups = {
     ].map((name) => `assets/greek-drama/open-door-${name}.webp`),
   ],
   front: [
+    ...auditedFacing("front"),
+    ...castCombatFacings("front"),
     "assets/fates/avatars/blind.webp",
     "assets/fates/avatars/death.webp",
     "assets/fates/avatars/mute.webp",
@@ -256,6 +270,8 @@ export function flipStagePortrait(cutout, facing) {
 // Broad silhouettes keep their whole face and arms inside a narrow scene.
 const widePortraits = new Set([
   ...bowPortraitAssets,
+  ...antigoneEpicAssets,
+  ...oedipusPoseAssets,
   ...tiresiasCombatAssets,
   ...sleepPortraitAssets,
   "assets/lonely-forest/skull.png",

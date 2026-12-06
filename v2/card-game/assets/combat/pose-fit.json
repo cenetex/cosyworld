@@ -59,6 +59,42 @@
     "drop": 0.021,
     "scale": 1.28
   },
+  "assets/combat/greek-theban-guard-attack.webp": {
+    "drop": -0.013,
+    "scale": 1
+  },
+  "assets/combat/greek-theban-guard-hit.webp": {
+    "drop": -0.016,
+    "scale": 1
+  },
+  "assets/combat/greek-theban-guard-guard.webp": {
+    "drop": -0.018,
+    "scale": 1
+  },
+  "assets/combat/greek-attic-guard-attack.webp": {
+    "drop": -0.014,
+    "scale": 1
+  },
+  "assets/combat/greek-attic-guard-hit.webp": {
+    "drop": -0.01,
+    "scale": 1
+  },
+  "assets/combat/greek-attic-guard-guard.webp": {
+    "drop": -0.025,
+    "scale": 1
+  },
+  "assets/combat/greek-argive-guard-hit.webp": {
+    "drop": -0.01,
+    "scale": 1
+  },
+  "assets/combat/greek-argive-guard-guard.webp": {
+    "drop": -0.01,
+    "scale": 1
+  },
+  "assets/combat/greek-oedipus-guard-attack.webp": {
+    "drop": 0.012,
+    "scale": 1
+  },
   "assets/combat/greek-baker-attack.webp": {
     "drop": 0.034,
     "scale": 1
@@ -233,14 +269,6 @@
   },
   "assets/combat/greek-quay-host-guard.webp": {
     "drop": 0.016,
-    "scale": 1
-  },
-  "assets/combat/greek-colonus-keeper-attack.webp": {
-    "drop": 0.051,
-    "scale": 1
-  },
-  "assets/combat/greek-colonus-keeper-guard.webp": {
-    "drop": 0.033,
     "scale": 1
   },
   "assets/combat/greek-marathon-keeper-attack.webp": {
@@ -535,6 +563,110 @@
     "drop": 0.005,
     "scale": 1.124
   },
+  "assets/combat/ratiradio-raven-attack.webp": {
+    "drop": 0.08,
+    "scale": 1.21
+  },
+  "assets/combat/ratiradio-raven-guard.webp": {
+    "drop": 0.074,
+    "scale": 1.21
+  },
+  "assets/combat/ratiradio-raven-hit.webp": {
+    "drop": -0.005,
+    "scale": 1.21
+  },
+  "assets/combat/elysium-resident-attack.webp": {
+    "drop": 0.027,
+    "scale": 1
+  },
+  "assets/combat/elysium-resident-hit.webp": {
+    "drop": 0.012,
+    "scale": 1
+  },
+  "assets/combat/fate-blind-attack.webp": {
+    "drop": -0.035,
+    "scale": 1
+  },
+  "assets/combat/fate-blind-guard.webp": {
+    "drop": -0.034,
+    "scale": 1
+  },
+  "assets/combat/fate-blind-hit.webp": {
+    "drop": -0.038,
+    "scale": 1
+  },
+  "assets/combat/fate-death-attack.webp": {
+    "drop": -0.019,
+    "scale": 1
+  },
+  "assets/combat/fate-death-guard.webp": {
+    "drop": -0.011,
+    "scale": 1
+  },
+  "assets/combat/fate-death-hit.webp": {
+    "drop": -0.028,
+    "scale": 1
+  },
+  "assets/combat/fate-mute-attack.webp": {
+    "drop": -0.022,
+    "scale": 1
+  },
+  "assets/combat/fate-mute-hit.webp": {
+    "drop": -0.016,
+    "scale": 1
+  },
+  "assets/combat/fate-exile-attack.webp": {
+    "drop": -0.042,
+    "scale": 1
+  },
+  "assets/combat/fate-exile-guard.webp": {
+    "drop": -0.045,
+    "scale": 1
+  },
+  "assets/combat/fate-exile-hit.webp": {
+    "drop": -0.039,
+    "scale": 1
+  },
+  "assets/combat/fate-raving-attack.webp": {
+    "drop": -0.061,
+    "scale": 1
+  },
+  "assets/combat/fate-raving-guard.webp": {
+    "drop": -0.04,
+    "scale": 1
+  },
+  "assets/combat/fate-raving-hit.webp": {
+    "drop": -0.037,
+    "scale": 1
+  },
+  "assets/combat/fate-mad-attack.webp": {
+    "drop": -0.054,
+    "scale": 0.916
+  },
+  "assets/combat/fate-mad-guard.webp": {
+    "drop": -0.054,
+    "scale": 0.916
+  },
+  "assets/combat/fate-mad-hit.webp": {
+    "drop": -0.077,
+    "scale": 0.916
+  },
+  "assets/combat/greek-patroclus-attack.webp": {
+    "drop": 0.01,
+    "scale": 1
+  },
+  "assets/combat/greek-patroclus-guard.webp": {
+    "drop": 0.014,
+    "scale": 1
+  },
+  "assets/combat/greek-marathon-alcmene-guard.webp": {
+    "drop": -0.011,
+    "scale": 1
+  },
+  "assets/combat/greek-marathon-alcmene-hit.webp": {
+    "drop": -0.014,
+    "scale": 1
+  },
   "assets/combat/greek-guard-royal-spear-attack.webp": {
     "drop": -0.007,
     "scale": 1.204
@@ -547,15 +679,15 @@
     "drop": -0.005,
     "scale": 1.204
   },
-  "assets/combat/greek-guard-theban-spear-attack.webp": {
+  "assets/combat/greek-guard-theban-spear-v2-attack.webp": {
     "drop": -0.003,
     "scale": 1.313
   },
-  "assets/combat/greek-guard-theban-spear-guard.webp": {
-    "drop": -0.001,
+  "assets/combat/greek-guard-theban-spear-v2-guard.webp": {
+    "drop": 0.023,
     "scale": 1.313
   },
-  "assets/combat/greek-guard-theban-spear-hit.webp": {
+  "assets/combat/greek-guard-theban-spear-v2-hit.webp": {
     "drop": -0.001,
     "scale": 1.313
   },
@@ -607,20 +739,36 @@
     "drop": -0.01,
     "scale": 1.208
   },
-  "assets/combat/greek-heracles-bow-attack.webp": {
-    "drop": -0.053,
+  "assets/greek-drama/oedipus-king-attack.png": {
+    "drop": -0.043,
     "scale": 1
   },
-  "assets/combat/greek-heracles-bow-guard.webp": {
-    "drop": -0.042,
+  "assets/greek-drama/oedipus-king-guard.png": {
+    "drop": -0.033,
     "scale": 1
   },
-  "assets/combat/greek-heracles-bow-hit.webp": {
-    "drop": -0.048,
+  "assets/greek-drama/oedipus-king-hit.png": {
+    "drop": -0.017,
     "scale": 1
   },
-  "assets/combat/greek-odysseus-bow-guard.webp": {
-    "drop": -0.011,
+  "assets/greek-drama/oedipus-blind-attack.png": {
+    "drop": 0.011,
+    "scale": 1
+  },
+  "assets/greek-drama/oedipus-exile-attack.png": {
+    "drop": 0.093,
+    "scale": 1
+  },
+  "assets/greek-drama/oedipus-exile-guard.png": {
+    "drop": 0.011,
+    "scale": 1
+  },
+  "assets/greek-drama/oedipus-exile-hit.png": {
+    "drop": 0.014,
+    "scale": 1
+  },
+  "assets/combat/greek-antigone-epic-guard.webp": {
+    "drop": -0.013,
     "scale": 1
   }
 }

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 90,
+  "revision": 94,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -1573,7 +1573,7 @@
         "likes": "A well-chosen comparison",
         "sore": "Taking a familiar appearance for an explanation"
       },
-      "portrait": "assets/greek-drama/academy-plato.webp"
+      "portrait": "assets/greek-drama/greek-academy-plato-neutral.webp"
     },
     "greek-academy-aristotle": {
       "name": "Aristotle",
@@ -1585,7 +1585,7 @@
         "likes": "Careful observations of the particular case",
         "sore": "A rule based on just one example"
       },
-      "portrait": "assets/greek-drama/academy-aristotle.webp"
+      "portrait": "assets/greek-drama/greek-academy-aristotle-neutral.webp"
     },
     "greek-antigone": {
       "name": "Antigone",
@@ -1841,12 +1841,9 @@
           },
           "when": [
             {
-              "kind": "not",
-              "condition": {
-                "kind": "watch_claim",
-                "actor": "greek-theban-guard",
-                "item": "greek-guards-spear"
-              }
+              "kind": "holding",
+              "item": "greek-guards-spear",
+              "actor": "greek-theban-guard"
             },
             {
               "kind": "not",
@@ -1884,15 +1881,10 @@
           },
           "when": [
             {
-              "kind": "watch_claim",
-              "actor": "greek-theban-guard",
-              "item": "greek-guards-spear"
-            },
-            {
               "kind": "not",
               "condition": {
                 "kind": "holding",
-                "item": "greek-wine-skin",
+                "item": "greek-guards-spear",
                 "actor": "greek-theban-guard"
               }
             }
@@ -1951,12 +1943,9 @@
           },
           "when": [
             {
-              "kind": "not",
-              "condition": {
-                "kind": "watch_claim",
-                "actor": "greek-attic-guard",
-                "item": "greek-guards-spear"
-              }
+              "kind": "holding",
+              "item": "greek-guards-spear",
+              "actor": "greek-attic-guard"
             },
             {
               "kind": "not",
@@ -1994,15 +1983,10 @@
           },
           "when": [
             {
-              "kind": "watch_claim",
-              "actor": "greek-attic-guard",
-              "item": "greek-guards-spear"
-            },
-            {
               "kind": "not",
               "condition": {
                 "kind": "holding",
-                "item": "greek-wine-skin",
+                "item": "greek-guards-spear",
                 "actor": "greek-attic-guard"
               }
             }
@@ -2061,12 +2045,9 @@
           },
           "when": [
             {
-              "kind": "not",
-              "condition": {
-                "kind": "watch_claim",
-                "actor": "greek-argive-guard",
-                "item": "greek-guards-spear"
-              }
+              "kind": "holding",
+              "item": "greek-guards-spear",
+              "actor": "greek-argive-guard"
             },
             {
               "kind": "not",
@@ -2104,15 +2085,10 @@
           },
           "when": [
             {
-              "kind": "watch_claim",
-              "actor": "greek-argive-guard",
-              "item": "greek-guards-spear"
-            },
-            {
               "kind": "not",
               "condition": {
                 "kind": "holding",
-                "item": "greek-wine-skin",
+                "item": "greek-guards-spear",
                 "actor": "greek-argive-guard"
               }
             }
@@ -2171,12 +2147,9 @@
           },
           "when": [
             {
-              "kind": "not",
-              "condition": {
-                "kind": "watch_claim",
-                "actor": "greek-spartan-guard",
-                "item": "greek-guards-spear"
-              }
+              "kind": "holding",
+              "item": "greek-guards-spear",
+              "actor": "greek-spartan-guard"
             },
             {
               "kind": "not",
@@ -2214,15 +2187,10 @@
           },
           "when": [
             {
-              "kind": "watch_claim",
-              "actor": "greek-spartan-guard",
-              "item": "greek-guards-spear"
-            },
-            {
               "kind": "not",
               "condition": {
                 "kind": "holding",
-                "item": "greek-wine-skin",
+                "item": "greek-guards-spear",
                 "actor": "greek-spartan-guard"
               }
             }
@@ -2281,12 +2249,9 @@
           },
           "when": [
             {
-              "kind": "not",
-              "condition": {
-                "kind": "watch_claim",
-                "actor": "greek-oedipus-guard",
-                "item": "greek-guards-spear"
-              }
+              "kind": "holding",
+              "item": "greek-guards-spear",
+              "actor": "greek-oedipus-guard"
             },
             {
               "kind": "not",
@@ -2324,15 +2289,10 @@
           },
           "when": [
             {
-              "kind": "watch_claim",
-              "actor": "greek-oedipus-guard",
-              "item": "greek-guards-spear"
-            },
-            {
               "kind": "not",
               "condition": {
                 "kind": "holding",
-                "item": "greek-wine-skin",
+                "item": "greek-guards-spear",
                 "actor": "greek-oedipus-guard"
               }
             }
@@ -2397,8 +2357,8 @@
           "when": [
             {
               "kind": "holding",
-              "item": "greek-creon-writ",
-              "actor": "greek-creon"
+              "item": "greek-guards-spear",
+              "actor": "greek-guard"
             },
             {
               "kind": "not",
@@ -2406,14 +2366,6 @@
                 "kind": "holding",
                 "item": "greek-wine-skin",
                 "actor": "greek-guard"
-              }
-            },
-            {
-              "kind": "not",
-              "condition": {
-                "kind": "watch_claim",
-                "actor": "greek-guard",
-                "item": "greek-guards-spear"
               }
             }
           ]
@@ -2438,47 +2390,6 @@
           ]
         },
         {
-          "want": {
-            "kind": "item",
-            "target": "greek-creon-writ"
-          },
-          "when": [
-            {
-              "kind": "not",
-              "condition": {
-                "kind": "holding",
-                "item": "greek-creon-writ",
-                "actor": "greek-creon"
-              }
-            },
-            {
-              "kind": "not",
-              "condition": {
-                "kind": "holding",
-                "item": "greek-wine-skin",
-                "actor": "greek-guard"
-              }
-            },
-            {
-              "kind": "not",
-              "condition": {
-                "kind": "watch_claim",
-                "actor": "greek-guard",
-                "item": "greek-guards-spear"
-              }
-            },
-            {
-              "kind": "not",
-              "condition": {
-                "kind": "holding",
-                "item": "greek-creon-writ",
-                "actor": "greek-guard"
-              }
-            }
-          ],
-          "id": "writ"
-        },
-        {
           "id": "recover",
           "want": {
             "kind": "item",
@@ -2486,15 +2397,10 @@
           },
           "when": [
             {
-              "kind": "watch_claim",
-              "actor": "greek-guard",
-              "item": "greek-guards-spear"
-            },
-            {
               "kind": "not",
               "condition": {
                 "kind": "holding",
-                "item": "greek-wine-skin",
+                "item": "greek-guards-spear",
                 "actor": "greek-guard"
               }
             }
@@ -3756,7 +3662,7 @@
       "seed": "Athena asks for help with the dispute at The Court on the Areopagus.",
       "text": "I have called citizens to hear the charge against Orestes. The Furies have followed him here from Delphi and want to know what place Athens will offer them. Give me the stone for the court’s ballot, or hand it to their leader so she can set a seal on the place I have offered her people.",
       "values": {
-        "greek-story-euripides-ion-object": 5
+        "greek-ion-gorgon": 5
       },
       "want": {
         "kind": "place",
@@ -4381,11 +4287,21 @@
       },
       "standoffs": false,
       "seed": "The Pythia asks for help with the dispute at Apollo’s Temple at Delphi.",
-      "text": "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus’s son. Creusa wants to know what is in the basket before Xuthus takes the boy away.",
+      "text": "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus’s son. Creusa wants to know what was in the basket before Xuthus takes the boy away. Athena keeps the Gorgon of gold, the treasury on the rock keeps the necklace of serpents, and the temple below keeps a girl’s unfinished weaving.",
       "values": {
         "greek-olive-sprig": 2,
         "greek-wool-fillets": 2
       },
+      "wants": [
+        {
+          "want": {
+            "kind": "place",
+            "target": "greek-ion-court",
+            "step": { "verb": "lay", "items": ["greek-ion-weaving", "greek-ion-gorgon", "greek-ion-serpents"] }
+          },
+          "when": [{ "kind": "choice_unset", "key": "greek-story-euripides-ion-outcome" }]
+        }
+      ],
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -5681,7 +5597,14 @@
     },
     "greek-story-euripides-ion-object": {
       "name": "Delphic cradle basket",
-      "holder": "greek-story-aeschylus-eumenides-first",
+      "holder": "greek-ion-court",
+      "home": "greek-ion-court",
+      "startsUsed": true,
+      "locked": {
+        "by": "greek-story-euripides-ion-first",
+        "consumes": ["greek-ion-weaving", "greek-ion-gorgon", "greek-ion-serpents"]
+      },
+      "absentReturn": true,
       "art": "assets/greek-drama/repertoire-greek-story-euripides-ion-object.webp",
       "seed": "The object The Pythia asks you to bring to the dispute."
     },
@@ -6114,6 +6037,11 @@
             "item": "greek-wine-skin",
             "actor": "greek-guard"
           }
+        },
+        {
+          "kind": "holding",
+          "item": "greek-guards-spear",
+          "actor": "greek-guard"
         }
       ],
       "effects": [
@@ -6129,7 +6057,7 @@
       "id": "greek-creon-grants-writ",
       "subject": "greek-creon",
       "at": "greek-palace",
-      "text": "Ismene holds up the token. “I speak for our house, and I ask for our brother.” Creon hears her out and hands you his writ. “Give this to the guard. Let the household bury him, and let the city see it done.”",
+      "text": "Ismene holds up the token. “I speak for our house, and I ask for our brother.” Creon hears her out and hands you his writ. “Take it, and my guards stand down. Let the household bury him, and let the city see it done.”",
       "fullHandsText": "Creon holds out his writ, but your hands are full.",
       "humanOnly": true,
       "requires": [
