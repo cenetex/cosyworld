@@ -54,3 +54,16 @@ it("retires the old heirloom errand while leaving the Loom with its carrier", ()
   expect(loaded.actors["greek-odysseus"].want?.target).not.toBe(LOOM);
   expect(loaded.items[LOOM].holder).toBe("greek-odysseus");
 });
+
+it("reroutes already accepted Wool deliveries to the new maker of each product", () => {
+  const s = greekStart();
+  s.packs["greek-drama"].revision = 103;
+  s.packs.willows.revision = 11;
+  const delivery = (id, to) => ({ kind: "item", target: WOOL, since: s.turn, refusals: 0,
+    from: `quest:box:${id}`, story: true, step: { verb: "give", to } });
+  s.actors.vale.want = delivery(STRING, JOCASTA);
+  s.actors.vale.under = [delivery("willows-rope", "willows-swede")];
+  const restored = decodeSave(JSON.stringify(s));
+  expect(restored.actors.vale.want.step.to).toBe(PEN);
+  expect(restored.actors.vale.under[0].step.to).toBe(JOCASTA);
+});

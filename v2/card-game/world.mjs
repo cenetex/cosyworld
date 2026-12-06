@@ -444,6 +444,7 @@ import {
   routeBetween as routeBetweenIn, homeRoute,
   voyageAction,
   toward as towardIn,
+  wantPlace,
 } from "./world/routing.mjs";
 export { atticInterior, movesTo };
 import { boxIdOpen, creditOpened, validOpened } from "./world/boxes.mjs";
@@ -1398,23 +1399,6 @@ function wakeResident(s, id) {
   delete s.actors[id].sleeping;
   return true;
 }
-// Where a resident's want would take it, or null.
-function wantPlace(s, id) {
-  const home = levelReturnHome(s, id);
-  if (home) return home;
-  const want = wantOf(s, id);
-  if (!want || resting(s, id)) return null;
-  if (want.kind === "place") return want.target;
-  if (!entityActive(s, want.target)) return null;
-  if (want.kind === "person") return s.actors[want.target]?.place ?? null;
-  if (want.kind === "item" && rootHolder(s, want.target) !== id)
-    return keptByOffice(s, rootHolder(s, want.target), want.target) ? null : itemPlace(s, want.target);
-  return null;
-}
-function seeks(s, id) {
-  const goal = wantPlace(s, id);
-  return Boolean(goal) && wanders(s, id) && inRange(s, id, goal);
-}
 const OFFSTAGE_PLAYS = ["talk", "ask", "trade", "give", "take", "drop", "eat"];
 function lightPlays(s, round, acted) {
   if (!worldLife.on) return [];
@@ -1555,7 +1539,7 @@ function residentRound(s, acted) {
     let target = ashore || stop;
     if (!target && open && (!settled || bedtime(s, id)) && here !== home && walksHome(s, id))
       target = home;
-    if (!target && !settled && (weavingWant(a.want) || !held(s, id)) && daytime && seeks(s, id))
+    if (!target && !settled && (weavingWant(a.want) || !held(s, id)) && daytime && goal && roams && inRange(s, id, goal))
       target = goal;
     if (!target || target === here) continue;
     steps += 1;

@@ -5,6 +5,23 @@ import { courseToward, transportPlace, VOYAGE } from "../pack-transport.mjs";
 import { places } from "./catalog.mjs";
 import { homeless } from "./forms.mjs";
 import { exits, sailingHome } from "./geography.mjs";
+import { levelReturnHome, resting, wantOf } from "../want.mjs";
+import { itemPlace, rootHolder } from "./items.mjs";
+import { keptByOffice } from "./watch.mjs";
+
+// The destination follows the live holder, including a portable tool on the road.
+export function wantPlace(s, id) {
+  const home = levelReturnHome(s, id);
+  if (home) return home;
+  const want = wantOf(s, id);
+  if (!want || resting(s, id)) return null;
+  if (want.kind === "place") return want.target;
+  if (!entityActive(s, want.target)) return null;
+  if (want.kind === "person") return s.actors[want.target]?.place ?? null;
+  if (want.kind !== "item") return null;
+  const holder = rootHolder(s, want.target);
+  return holder === id || keptByOffice(s, holder, want.target) ? null : itemPlace(s, want.target);
+}
 
 // Geography identifies resources beyond the attic; each real trip keeps its gates.
 export const atticInterior = (() => {
