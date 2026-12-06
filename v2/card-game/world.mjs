@@ -2288,7 +2288,7 @@ function wantPlan(s, actor) {
   }
   const exchange = watchExchange(s, actor, acts, expects, standoffFor);
   if (exchange) return { action: exchange };
-  const met = (want?.kind === "person" && want.step?.verb === "talk" && s.actors[want.target]?.place === here && s.turn - s.actors[actor].lastTalk >= 1 && find("talk", (a) => a.target === want.target)) ||
+  const met = (want?.kind === "person" && want.step?.verb !== "attack" && s.actors[want.target]?.place === here && s.turn - s.actors[actor].lastTalk >= 1 && find("talk", (a) => a.target === want.target)) ||
     (want?.kind === "item" && want.step?.verb === "give" && rootHolder(s, nearbyWantedItem(s, actor, want)) === actor && s.actors[want.step.to]?.place === here && find("give", (a) => matchesWantedItem(want, a.item) && a.target === want.step.to && expects(s, a)));
   if (met) return { action: met };
   const visit = scheduledVisit(s, actor);

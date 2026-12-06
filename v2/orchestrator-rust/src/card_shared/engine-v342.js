@@ -13250,7 +13250,7 @@
     }
     const exchange = watchExchange(s, actor, acts, expects, standoffFor);
     if (exchange) return { action: exchange };
-    const met2 = want2?.kind === "person" && want2.step?.verb === "talk" && s.actors[want2.target]?.place === here && s.turn - s.actors[actor].lastTalk >= 1 && find("talk", (a) => a.target === want2.target) || want2?.kind === "item" && want2.step?.verb === "give" && rootHolder(s, nearbyWantedItem(s, actor, want2)) === actor && s.actors[want2.step.to]?.place === here && find("give", (a) => matchesWantedItem(want2, a.item) && a.target === want2.step.to && expects(s, a));
+    const met2 = want2?.kind === "person" && want2.step?.verb !== "attack" && s.actors[want2.target]?.place === here && s.turn - s.actors[actor].lastTalk >= 1 && find("talk", (a) => a.target === want2.target) || want2?.kind === "item" && want2.step?.verb === "give" && rootHolder(s, nearbyWantedItem(s, actor, want2)) === actor && s.actors[want2.step.to]?.place === here && find("give", (a) => matchesWantedItem(want2, a.item) && a.target === want2.step.to && expects(s, a));
     if (met2) return { action: met2 };
     const visit2 = scheduledVisit(s, actor);
     const levelHome2 = levelReturnHome(s, actor);
