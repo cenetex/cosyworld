@@ -3533,6 +3533,7 @@ function renderScene() {
     shownStageLevels.set(id, level);
     image.decoding = "async";
     image.fetchPriority = "high";
+    if (sleeping) frameFigure(image);
     if (previous !== source) image.src = source;
     if (previous !== source && !reviewing && (drawn || crossedPortraitTier(id, from, level)))
       void transformPortrait(image, previous, {

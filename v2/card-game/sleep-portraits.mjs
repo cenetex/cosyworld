@@ -5,7 +5,7 @@ import { tiresiasArt, tiresiasSleepAssets } from "./tiresias-art.mjs";
 import { oedipusPoseAssets, oedipusSleepArt } from "./oedipus-art.mjs";
 import { fateSleepArt, fateSleepAssets } from "./fate-art.mjs";
 import audited from "./assets/sleep/audited-portraits.json" with { type: "json" };
-import { antigoneSleepArt } from "./antigone-art.mjs";
+import { antigoneSleepArt, antigoneEpicAssets } from "./antigone-art.mjs";
 
 const travelers = new Set([
   "vale",
@@ -96,6 +96,7 @@ const residentSleepPortraits = {
   baudrillard: "assets/baudrillard/baudrillard-sleeping.webp",
 };
 export const sleepPortraitAssets = [...new Set([
+  ...antigoneEpicAssets.filter((file) => file.includes("/sleep/")),
   ...tiresiasSleepAssets,
   ...fateSleepAssets,
   ...oedipusPoseAssets.filter((file) => file.endsWith("-sleep.png")),

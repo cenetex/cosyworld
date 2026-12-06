@@ -38208,6 +38208,7 @@
     baudrillard: "assets/baudrillard/baudrillard-sleeping.webp"
   };
   var sleepPortraitAssets = [.../* @__PURE__ */ new Set([
+    ...antigoneEpicAssets.filter((file) => file.includes("/sleep/")),
     ...tiresiasSleepAssets,
     ...fateSleepAssets,
     ...oedipusPoseAssets.filter((file) => file.endsWith("-sleep.png")),
@@ -39602,6 +39603,7 @@
     )
   );
   var widePortraits = /* @__PURE__ */ new Set([
+    ...antigoneEpicAssets,
     ...oedipusPoseAssets,
     ...tiresiasCombatAssets,
     ...sleepPortraitAssets,

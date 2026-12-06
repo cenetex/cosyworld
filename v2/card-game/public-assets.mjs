@@ -24,7 +24,7 @@ import { CHIME_FILES } from "./card-sfx.mjs";
 
 const files = [
   "antigone-art.mjs",
-  ...antigoneEpicAssets,
+  ...antigoneEpicAssets.filter((file) => !file.includes("/sleep/")),
   "rules.mjs",
   "handover.mjs",
   "battle-context.mjs",
