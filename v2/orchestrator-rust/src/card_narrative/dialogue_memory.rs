@@ -120,3 +120,126 @@ pub(super) fn observations(context: &Context, entity: &Entity) -> Vec<String> {
     }
     lines
 }
+
+#[cfg(test)]
+mod tests {
+    use super::super::{
+        complete_selected, shared_lines,
+        tests::{plain_provider, serve, test_config, turn_of},
+        untrusted, valid,
+    };
+    use super::*;
+    use serde_json::{json, Value};
+    use std::sync::{Arc, Mutex};
+
+    const PLACE: &str = "greek-polynices-hollow";
+    const ISMENE: &str = "greek-ismene";
+    const MEMORY: &str = "I put down the Olive Oil and the Black cloth here.";
+    const OPENER: &str = "Will you stay beside me, Ismene?";
+
+    fn hollow() -> Context {
+        let oil = "Vale puts the Olive Oil in Polynices' Hollow.";
+        let cloth = "Vale puts the Black cloth in Polynices' Hollow.";
+        serde_json::from_value(json!({
+            "revision":54,"turn":54,"location":PLACE,"scenery":false,"speakers":["vale",ISMENE],
+            "entities":[
+                {"id":PLACE,"facts":[],"memories":[]},
+                {"id":"vale","facts":[],"memories":[],"desire":{"items":[],"avatars":[]},"perception":{},"placeEvidence":[oil,cloth]},
+                {"id":ISMENE,"facts":[],"memories":[],"desire":{"items":[],"avatars":[]},"perception":{},"placeEvidence":[cloth]}
+            ],
+            "outcome":{"card":{"kind":"talk","target":ISMENE},"avatars":[
+                {"id":"vale","location":PLACE,"holding":[]},{"id":ISMENE,"location":PLACE,"holding":[]}
+            ],"items":[{"id":"greek-oil-flask","location":PLACE,"holder":PLACE},{"id":"cloth","location":PLACE,"holder":PLACE}]}
+        })).unwrap()
+    }
+
+    #[tokio::test]
+    async fn local_and_shared_talk_use_each_witnesses_recollection_before_present_custody() {
+        let requests = Arc::new(Mutex::new(Vec::new()));
+        let provider = plain_provider(requests.clone(), |body, stem| {
+            let user = turn_of(body, "user");
+            if let Ok(evidence) = serde_json::from_str::<Value>(&user) {
+                let vale = evidence["character"]["name"] == "Vale";
+                assert_eq!(
+                    evidence["places"][0]["evidence"]
+                        .as_str()
+                        .unwrap()
+                        .contains("Olive Oil"),
+                    vale
+                );
+                let memory = if vale {
+                    MEMORY
+                } else {
+                    "I watched Vale put down the Black cloth."
+                };
+                return json!({PLACE: memory}).to_string();
+            }
+            if stem == "Vale:" {
+                OPENER.into()
+            } else {
+                "I can stay a little longer.".into()
+            }
+        });
+        let (address, server) = serve(provider).await;
+        let config = test_config(address);
+        let raw = hollow();
+        assert!(valid(&raw));
+        let scene = serde_json::to_value(&raw).unwrap();
+        let c = untrusted::trusted(raw).unwrap();
+        let ids = &c.speakers;
+        let models = BTreeMap::new();
+        complete_selected(
+            &config,
+            &c,
+            &models,
+            &VoiceSettings::hosted(),
+            ids,
+            false,
+            None,
+        )
+        .await
+        .unwrap();
+        shared_lines(&config, &scene, "vale", ids, &models)
+            .await
+            .unwrap();
+        let requests = requests.lock().unwrap();
+        assert_eq!(requests.len(), 8);
+        for calls in requests.chunks_exact(4) {
+            let vale = turn_of(&calls[1], "assistant");
+            let ismene = turn_of(&calls[3], "assistant");
+            assert!(vale.find(MEMORY).unwrap() < vale.find("I'm carrying nothing.").unwrap());
+            assert!(vale.contains("on the ground here."));
+            assert!(ismene.contains("I watched Vale put down the Black cloth."));
+            assert!(ismene.contains("Vale has empty hands."));
+            assert!(!ismene.contains("Olive Oil"));
+            assert!(turn_of(&calls[3], "user").contains(OPENER));
+        }
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn hidden_deeds_and_unavailable_memory_leave_only_current_state() {
+        let requests = Arc::new(Mutex::new(Vec::new()));
+        let (address, server) = serve(plain_provider(requests.clone(), |_, _| "{}".into())).await;
+        let mut c = hollow();
+        c.covered.push("greek-oil-flask".into());
+        let speaker = super::super::entity(&c, "vale");
+        let remembered = prepare(
+            &test_config(address),
+            &BTreeMap::new(),
+            &VoiceSettings::hosted(),
+            Instant::now() + std::time::Duration::from_secs(4),
+            &c,
+            speaker,
+            Part::Line,
+        )
+        .await;
+        assert!(remembered.is_none());
+        let prompt = super::super::messages(&c, speaker, Part::Line);
+        assert!(!prompt.assistant.contains("What I remember here"));
+        let requests = requests.lock().unwrap();
+        assert_eq!(requests.len(), 1);
+        assert!(!turn_of(&requests[0], "user").contains("Olive Oil"));
+        server.abort();
+    }
+}
