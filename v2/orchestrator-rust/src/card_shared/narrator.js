@@ -2446,7 +2446,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 96,
+        revision: 97,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -8496,7 +8496,8 @@
             art: "assets/greek-drama/funeral-cloth.png",
             seed: "A length of plain linen, woven for a blanket, a shroud or a cloak.",
             locked: {
-              by: "greek-loom",
+              by: "greek-story-sophocles-women-of-trachis-first",
+              tool: "greek-loom",
               consumes: [
                 "greek-wool-fillets"
               ]
@@ -8612,7 +8613,14 @@
             name: "Bowstring",
             holder: "greek-piraeus",
             art: "assets/greek-drama/wool.webp",
-            seed: "A twisted gut string, cut to the length of a great bow.",
+            seed: "A tightly plied string, cut to the length of a great bow. Jocasta weaves a fresh one from Wool on the Loom.",
+            locked: {
+              by: "greek-story-euripides-phoenician-women-first",
+              tool: "greek-loom",
+              consumes: [
+                "greek-wool-fillets"
+              ]
+            },
             scattersAboard: true
           },
           "greek-story-euripides-hecuba-object": {
@@ -29836,15 +29844,16 @@
   var owns5 = (o, key2) => record5(o) && typeof key2 === "string" && Object.hasOwn(o, key2);
   var idOk3 = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
   var ITEM_IDENTITY_FIELDS = ["name", "art", "tags", "startLevel"];
-  function itemPlacementEffect(items2, places2, avatars2, player2, choice, effect) {
+  function itemPlacementEffect(items2, places2, avatars2, player2, choice, effect, mountedItems = []) {
     const fromGround = effect.kind === "fetch_item";
-    if (!owns5(items2, effect.item) || Object.keys(effect).length !== 3) return false;
+    const local = owns5(items2, effect.item);
+    if (!local && !mountedItems.includes(effect.item) || Object.keys(effect).length !== 3) return false;
     if (fromGround)
-      return choice.on === "talk" && choice.humanOnly === true && owns5(places2, effect.from) && effect.from !== choice.at && items2[effect.item].lifecycle !== "fixed" && choice.requires?.some(
+      return local && choice.on === "talk" && choice.humanOnly === true && owns5(places2, effect.from) && effect.from !== choice.at && items2[effect.item].lifecycle !== "fixed" && choice.requires?.some(
         (r) => r.kind === "item_at" && r.item === effect.item && r.place === effect.from
       );
     const localPlace = effect.place === choice.at;
-    const giveRecipient = choice.on === "give" && choice.humanOnly === true && effect.holder === choice.subject && owns5(avatars2, effect.holder) && items2[effect.item].lifecycle !== "fixed";
+    const giveRecipient = local && choice.on === "give" && choice.humanOnly === true && effect.holder === choice.subject && owns5(avatars2, effect.holder) && items2[effect.item].lifecycle !== "fixed";
     return (localPlace || giveRecipient) && choice.requires?.some(
       (r) => r.kind === "holding" && r.item === effect.item && (r.role === "actor" || r.actor === player2)
     );
@@ -29907,7 +29916,7 @@
       }))
     ];
   }
-  function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
+  function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], mountedItems = []) {
     const problems2 = [];
     const check = (ok, message) => {
       if (!ok) problems2.push(`${pack.id}: ${message}`);
@@ -29923,8 +29932,8 @@
       const thing = items2[id];
       if (!thing || seen.has(id)) return false;
       if (thing.home) return true;
-      if (owns5(items2, thing.locked?.by))
-        return thing.locked.consumes.every((c) => renews(c, /* @__PURE__ */ new Set([...seen, id])));
+      if (thing.locked?.tool || owns5(items2, thing.locked?.by))
+        return thing.locked.consumes.every((c) => owns5(items2, c) ? renews(c, /* @__PURE__ */ new Set([...seen, id])) : mountedItems.includes(c));
       return drops(id).some(
         (c) => c.repeats && c.effects.filter((e) => e.kind === "retire_item").every((e) => renews(e.item, /* @__PURE__ */ new Set([...seen, id])))
       );
@@ -29952,7 +29961,7 @@
       const lock = i.locked;
       if (lock !== void 0)
         check(
-          record5(lock) && Object.keys(lock).length === 2 && (owns5(items2, lock.by) && lock.by !== id && !items2[lock.by].locked ? i.home === void 0 && owns5(places2, i.holder) : (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home)) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && owns5(places2, items2[c]?.home)),
+          record5(lock) && Object.keys(lock).every((k) => ["by", "consumes", "tool"].includes(k)) && (lock.tool !== void 0 ? owns5(pack.avatars, lock.by) && !i.home && owns5(places2, i.holder) && lock.tool !== id && (owns5(items2, lock.tool) || mountedItems.includes(lock.tool)) && Array.isArray(lock.consumes) && !lock.consumes.includes(lock.tool) : owns5(items2, lock.by) && lock.by !== id && !items2[lock.by].locked ? i.home === void 0 && owns5(places2, i.holder) : (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home)) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && (owns5(places2, items2[c]?.home) || items2[c]?.locked?.tool && renews(c) || lock.tool && !owns5(items2, c) && mountedItems.includes(c))),
           `item ${id} locked needs a maker or its home place, and homed things it consumes`
         );
       if (i.home === void 0 && !i.startsUsed && !i.locked && i.absentReturn === void 0)
@@ -30751,7 +30760,7 @@
             ok = keysOk(c, ["kind", "actor", "item"]) && owns6(avatars2, c.actor) && owns6(items2, c.item) && avatars2[c.actor].watchItem === c.item;
             break;
           case "holding":
-            ok = keysOk(c, ["kind", "item", "actor", "role"]) && (owns6(items2, c.item) || hub2.items.includes(c.item)) && (c.role === void 0 ? c.actor === hub2.player || owns6(avatars2, c.actor) : c.role === "actor" && c.actor === void 0);
+            ok = keysOk(c, ["kind", "item", "actor", "role"]) && (owns6(items2, c.item) || hub2.items.includes(c.item) || mountedItems.includes(c.item)) && (c.role === void 0 ? c.actor === hub2.player || owns6(avatars2, c.actor) : c.role === "actor" && c.actor === void 0);
             break;
           case "upgraded":
             ok = keysOk(c, ["kind", "upgrade", "role"]) && idOk4(c.upgrade) && c.role === "actor";
@@ -31077,7 +31086,7 @@
           flags.add(e.key);
         }
         if (["place_item", "fetch_item"].includes(e.kind))
-          valid = itemPlacementEffect(items2, places2, avatars2, hub2.player, c, e);
+          valid = itemPlacementEffect(items2, places2, avatars2, hub2.player, c, e, mountedItems);
         if (e.kind === "hide_item")
           valid = keysOk(e, ["kind", "item"]) && owns6(items2, e.item) && c.on === "meet";
         if (e.kind === "trust")
@@ -31088,7 +31097,7 @@
           valid = keysOk(e, ["kind", "upgrade"]) && idOk4(e.upgrade) && c.for !== void 0;
         if (e.kind === "bury") valid = keysOk(e, ["kind", "actor"]) && owns6(avatars2, e.actor);
         if (e.kind === "retire_item")
-          valid = keysOk(e, ["kind", "item", "waitAtHome", "forGood"]) && (owns6(items2, e.item) || hub2.items.includes(e.item)) && (e.forGood === void 0 || e.forGood === true && e.waitAtHome === void 0 && owns6(items2, e.item) && !items2[e.item].tags?.includes("staple")) && (e.waitAtHome === void 0 || e.waitAtHome === true && items2[e.item]?.home && !items2[e.item].locked) && (c.requires || []).flatMap((r) => r.kind === "any" ? r.conditions : [r]).some(
+          valid = keysOk(e, ["kind", "item", "waitAtHome", "forGood"]) && (owns6(items2, e.item) || hub2.items.includes(e.item) || c.on === "give" && mountedItems.includes(e.item)) && (e.forGood === void 0 || e.forGood === true && e.waitAtHome === void 0 && owns6(items2, e.item) && !items2[e.item].tags?.includes("staple")) && (e.waitAtHome === void 0 || e.waitAtHome === true && items2[e.item]?.home && !items2[e.item].locked) && (c.requires || []).flatMap((r) => r.kind === "any" ? r.conditions : [r]).some(
             (r) => r.item === e.item && (r.kind === "holding" && r.role === "actor" || ["item_near", "item_at"].includes(r.kind) && r.place === c.at)
           );
         if (e.kind === "make_peace") valid = makePeaceOk(pack, e);
@@ -31484,7 +31493,7 @@
     for (const kit of Array.isArray(pack.kits) ? pack.kits : [])
       requirements(kit?.requires, `kit ${kit?.id} requires`);
     checkedConditions.forEach(verifyRefs);
-    problems2.push(...itemCycleProblems(pack, mountedPlaces, hub2?.places || []), ...bookProblems(pack));
+    problems2.push(...itemCycleProblems(pack, mountedPlaces, hub2?.places || [], mountedItems), ...bookProblems(pack));
     return problems2;
   }
 
@@ -32782,6 +32791,11 @@
   var restOf2 = (id) => packThings[id].home ?? packThings[id].holder;
   var rawThing = (id) => Boolean(packThings[id]?.home && !packThings[id].locked && !isWineStock(id));
   var lockedThings = Object.keys(packThings).filter((id) => packThings[id].locked).sort();
+  var craftPlace = (s, id) => {
+    const thing = packThings[id];
+    return thing.locked?.tool ? s.actors[thing.locked.by]?.place : thing.home;
+  };
+  var weaving = lockedThings.filter((id) => packThings[id].locked.tool);
   function validCraftEvent(s, event) {
     if (event.verb !== "craft") return event.consumedIds === void 0;
     const { consumedIds, sourceSeq } = event;
@@ -33063,9 +33077,9 @@
     if (r.sealed !== void 0 && !(Object.keys(r.sealed).length === 0 && r.requires?.length))
       throw new Error(`Reflection ${r.from}>${r.to} sealed card needs a gate.`);
   var hubDefs = () => (forest_default.reflectionRoutes || []).filter((r) => r.sealed).map((route) => ({ kind: "hub", at: route.from, id: route.to, route }));
-  var boxDefs = () => [
+  var boxDefs = (s) => [
     ...wayDefs().values(),
-    ...itemDefs(),
+    ...itemDefs().map((d) => s && packThings[d.id].locked?.tool ? { ...d, at: craftPlace(s, d.id) } : d),
     ...residentDefs(),
     ...laneDefs(),
     ...crossingDefs(),

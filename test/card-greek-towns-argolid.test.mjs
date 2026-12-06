@@ -57,13 +57,13 @@ describe("Trachis, the loom", () => {
     const fresh = greekStart();
     expect(fresh.usedUp).not.toContain(LINEN);
     fresh.usedUp = [...fresh.usedUp, LINEN].sort();
-    const t = standAt(carry(fresh, WOOL), TRACHIS).act("wait");
+    const t = standAt(carry(fresh, WOOL), TRACHIS).drop(WOOL);
     expect(t.s.usedUp).not.toContain(LINEN);
     expect(t.s.items[LINEN].holder).toBe(TRACHIS);
     expect(packThings[WOOL].returnsTo).toContain(t.s.items[WOOL].holder);
     expect(t.s.usedUp).not.toContain(WOOL);
     expect(t.s.items["greek-loom"].holder).toBe(TRACHIS);
-    expect(t.s.log.at(-1).text).toBe("The Loom turns the Wool into the Linen.");
+    expect(t.s.log.findLast((e) => e.verb === "craft").text).toBe("Deianeira weaves the Linen on the Loom.");
   });
 });
 
