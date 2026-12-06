@@ -125,7 +125,6 @@ const groups = {
       "greek-story-euripides-trojan-women-second.png",
       "greek-story-sophocles-oedipus-tyrannus-first.png",
       "greek-story-sophocles-oedipus-tyrannus-second.png",
-      "greek-story-sophocles-philoctetes-second.png",
       "greek-story-sophocles-women-of-trachis-first.png",
       "greek-story-sophocles-women-of-trachis-second.png",
     ].map((file) => `assets/greek-drama/repertoire-${file}`),
