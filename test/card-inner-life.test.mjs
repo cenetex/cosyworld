@@ -112,7 +112,7 @@ describe("inner life panel", () => {
     expect(placeMemories(world, "vale", (id) => id !== "cloth")[1].lines[0].mentions).toEqual(["moth"]);
     expect(placeMemories(world, "vale", (id) => id !== "station").map((p) => p.id)).toEqual(["pond"]);
     const chain = innerLifeChain(world, "vale");
-    expect(chain.memories[1]).toEqual({ id: "station", name: "Empty station",
+    expect(chain.memories[1]).toEqual({ id: "station", name: "Empty station", evidence: "Pip gives the Black cloth to Vale.",
       lines: [{ text: "Pip gives the Black cloth to Vale.", marks: ["Pip", "Black cloth"] }] });
   });
 

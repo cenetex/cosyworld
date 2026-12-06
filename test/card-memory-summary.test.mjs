@@ -3,6 +3,7 @@ import { createMemoryProse, innerLifeChain, summarizePlace } from "../v2/card-ga
 import { rememberEvent } from "../v2/card-game/memory.mjs";
 import { coveredTextReader } from "../v2/card-game/speech-knowledge.mjs";
 import { createWorld } from "../v2/card-game/world.mjs";
+import { act } from "./helpers/play.mjs";
 
 const cards = {
   hero: ["avatar", "Hero"],
@@ -107,6 +108,27 @@ describe("memory prose", () => {
     const changed = [place("pond", "Pip puts the Lamp down.")];
     expect(prose.show("world", "vale", changed)[0].text).toBe("Pip puts the Lamp down.");
     expect(request).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks for a paragraph after a pickup and drop even when the display summary is empty", async () => {
+    let world = createWorld();
+    const room = "greek-polynices-hollow";
+    world.actors.vale.place = world.items.lamp.holder = room;
+    world.actors.vale.visited.push(room);
+    world = act(world, { kind: "take", item: "lamp" });
+    world = act(world, { kind: "drop", item: "lamp" });
+    const request = vi.fn().mockResolvedValue([{ id: room, text: "I set the Lamp back down." }]);
+    const update = vi.fn(), prose = createMemoryProse(update, request);
+    const { memories } = innerLifeChain(world, "vale");
+    expect(memories.find(({ id }) => id === room).lines).toEqual([]);
+    const show = () => prose.show("world", "vale", memories);
+    expect(show().find(({ id }) => id === room).text).toBe("");
+    expect(request.mock.calls[0][1]).toContainEqual({
+      id: room, evidence: "Vale takes the Lamp.\nVale puts the Lamp in Polynices' Hollow.",
+    });
+    await vi.waitFor(() => expect(update).toHaveBeenCalledOnce());
+    expect(show().find(({ id }) => id === room).text).toBe("I set the Lamp back down.");
+    expect(request).toHaveBeenCalledOnce();
   });
 
   it("uses only deeds the avatar witnessed and sends covered names blurred", async () => {
