@@ -8,7 +8,7 @@ export function pickedQuestAction(quest, legal, revision, confirmation) {
     legal,
     quest.index,
     quest.turnable,
-    quest.face === "reward",
+    quest.face === "reward" || Boolean(quest.choice),
     discardable(quest),
   );
   if (!action) return null;

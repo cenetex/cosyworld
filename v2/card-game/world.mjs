@@ -2606,8 +2606,7 @@ export function play(
     next.items.bell.ringing = Math.max(0, next.items.bell.ringing - 1);
   const cast = [actor, respondent, ...residents].filter(Boolean);
   residentRound(next, [...cast, ...lightPlays(next, round, cast)]);
-  settleStops(next, {
-    distance: (traveler, to) => movesTo(next, traveler, to),
+  const stops = () => settleStops(next, {
     arrive: (id, to) =>
       addLog(next, "World", `${nameOf(id)} arrives.`, {
         kind: "narration",
@@ -2615,6 +2614,7 @@ export function play(
         locationId: to,
       }),
   });
+  stops();
   if (unmetAt(next, next.actors[currentActor(next)]?.place)) meetCast(next);
   const worldLine = (text, locationId) =>
     addLog(next, "World", text, { kind: "narration", locationId });
@@ -2655,6 +2655,7 @@ export function play(
       { locationId: reflectionSource },
     );
   wakeSleepers(next, s, voyages);
+  if (stops() && unmetAt(next, next.actors[currentActor(next)]?.place)) meetCast(next);
   // Regrowth and kits follow the light and long rests.
   settleItemCycle(next, nameOf, worldLine);
   reviseStalledWants(
