@@ -1,3 +1,4 @@
+import { dreamAt } from "./memory.mjs";
 import { learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, revealed, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, signalEcho, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight } from "./rules.mjs";
 import { locationDaylight } from "./daylight.mjs";
 import { waySaid } from "./branch-ways.mjs";
@@ -459,12 +460,10 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
           ? wantFact(world, id, nameOf, currentActor(world))
           : null;
       const cause = want && world.actors[id]?.rumours?.find((r) => r.subject === wantOf(world, id)?.target);
-      // Halfway there, the dream shows one part of the coming quest.
-      const glimpse = world.actors[id]?.glimpse;
-      const glimpsed =
-        cast.dream === "glimpse" && id === resting && glimpse
-          ? `In a dream, a glimpse: ${glimpse.kind === "verb" ? glimpse.id : nameOf(glimpse.id)}.`
-          : null;
+      const dreamCard = cast.dream === "glimpse" && id === resting
+        ? dreamAt(world, id, cast.dreamTurn)?.card ?? world.actors[id]?.glimpse?.id
+        : null;
+      const glimpsed = dreamCard ? `In a dream, a glimpse: ${nameOf(dreamCard)}.` : null;
       const between = beforeFirstLight
         ? { entries: [], retold: [] }
         : betweenUs(world, id, speakers, nameOf);

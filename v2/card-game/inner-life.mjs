@@ -1,5 +1,6 @@
 import { currentActor, nameOf, profiles, humanAvatar, witnessedBy } from "./rules.mjs";
 import { groundedInner, unfoundBlur } from "./speech-knowledge.mjs";
+import { glimpseCompanion, paintGlimpse } from "./glimpse-card.mjs";
 
 // Screen older saved thoughts.
 const ASSISTANT_TALK = [
@@ -117,7 +118,10 @@ export function innerLifeChain(world, actor = currentActor(world), read = (text)
       0,
       1,
     ),
-    dreams: shown(newestFirst(inner.dreams)).slice(0, 4),
+    dreams: (inner.dreams ?? []).slice().reverse().map(({ card, text }) => ({
+      card,
+      text: shown([text])[0] || "",
+    })).filter(({ card, text }) => card || text).slice(0, 4),
     description: read(avatar?.text || ""),
     persona: shown([inner.persona])[0] || "",
     memories: placeMemories(world, actor, known).map((place) => ({
@@ -135,11 +139,12 @@ function lifeSection(chain, label) {
   const section = document.createElement("section");
   section.className = "inner-life";
   section.setAttribute("aria-label", `${chain.name}'s ${label}`);
-  const add = (tag, text, className) => {
+  const add = (tag, text, className, parent = section) => {
     const node = document.createElement(tag);
     node.textContent = text;
     if (className) node.className = className;
-    section.append(node);
+    parent.append(node);
+    return node;
   };
   return { section, add };
 }
@@ -157,7 +162,16 @@ export function personaSection(chain) {
 export function innerLifeSection(chain) {
   const { section, add } = lifeSection(chain, "dreams");
   add("h3", "Dreams");
-  for (const line of chain.dreams) add("p", line);
+  for (const { card, text } of chain.dreams) {
+    if (!card) {
+      add("p", text);
+      continue;
+    }
+    const row = add("div", "");
+    row.dataset.dreamEntry = "";
+    paintGlimpse(row, glimpseCompanion({ kind: "arcanum", id: card }), { nameOf });
+    if (text) add("p", text, "", row);
+  }
   if (!chain.dreams.length) add("p", "None yet.", "sheet-note");
   return section;
 }

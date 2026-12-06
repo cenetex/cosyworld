@@ -1,4 +1,5 @@
 import { validLearning } from "./learning.mjs";
+import { isArcanum } from "./world/arcana-record.mjs";
 import baseProfiles from "./entity-profiles.json" with { type: "json" };
 import { packProfiles } from "./pack-registry.mjs";
 
@@ -139,6 +140,19 @@ export function upgradePlaceMemory(world) {
   }
 }
 
+export const dreamAt = (world, id, turn) =>
+  world?.memories?.[id]?.innerLife?.dreams?.find((dream) => dream.turn === turn);
+
+export function storeDream(world, id, turn, dream) {
+  const memory = world.memories[id];
+  memory.innerLife ??= { persona: null, thoughts: [], dreams: [] };
+  const dreams = memory.innerLife.dreams;
+  memory.innerLife.dreams = [
+    ...dreams.filter((entry) => entry.turn !== turn),
+    { turn, ...dreamAt(world, id, turn), ...dream },
+  ].sort((a, b) => a.turn - b.turn).slice(-4);
+}
+
 export function validInnerLife(life, turn) {
   if (life === undefined || life === null) return true;
   const text = (value, limit) =>
@@ -163,7 +177,10 @@ export function validInnerLife(life, turn) {
             Number.isSafeInteger(m.turn) &&
             m.turn >= 0 &&
             m.turn <= turn &&
-            text(m.text, 400) &&
+            (moments === life.dreams
+              ? (m.card === undefined || isArcanum(m.card)) &&
+                (text(m.text, 400) || (m.card !== undefined && m.text === null))
+              : text(m.text, 400)) &&
             (index === 0 || moments[index - 1].turn < m.turn),
         ),
     )
