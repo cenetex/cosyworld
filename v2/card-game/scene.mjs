@@ -630,7 +630,8 @@ export function sceneStaging(
         : mirror
           ? "left"
           : "right";
-      const movement = events.findLast(
+      const sleeping = Boolean(world.actors[id]?.sleeping);
+      const movement = !sleeping && events.findLast(
         (e) =>
           e.fromLocationId &&
           e.fromLocationId !== e.locationId &&
@@ -686,7 +687,7 @@ export function sceneStaging(
         gazeTargetId,
         cutout,
         flip: flipStagePortrait(cutout, facing),
-        pose: sleepingPortrait(world, id)
+        pose: sleeping
           ? "sleep"
           : movement
             ? "walk"

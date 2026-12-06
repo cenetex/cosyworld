@@ -2,6 +2,7 @@
 import { avatarImage, scarfPortrait } from "./scarves.mjs";
 import { levelOf } from "./rules.mjs";
 import { tiresiasArt, tiresiasSleepAssets } from "./tiresias-art.mjs";
+import { oedipusPoseAssets, oedipusSleepArt } from "./oedipus-art.mjs";
 
 const travelers = new Set([
   "vale",
@@ -38,7 +39,11 @@ const residentSleepArt = [
   "greek-iphis",
   "greek-theseus",
   "greek-quay-host",
-  "greek-colonus-keeper",
+  "greek-theban-guard",
+  "greek-attic-guard",
+  "greek-argive-guard",
+  "greek-spartan-guard",
+  "greek-oedipus-guard",
   "greek-marathon-keeper",
   "greek-household-witness",
   "greek-ajax-tecmessa",
@@ -88,6 +93,7 @@ const residentSleepPortraits = {
 };
 export const sleepPortraitAssets = [
   ...tiresiasSleepAssets,
+  ...oedipusPoseAssets.filter((file) => file.endsWith("-sleep.png")),
   ...[...travelers].flatMap((id) =>
     ["", "-scarf"].map(
       (wardrobe) => `assets/shared/characters/${id}-sleeping${wardrobe}.webp`,
@@ -100,6 +106,8 @@ export const sleepPortraitAssets = [
 
 export function sleepingPortrait(world, id) {
   if (!world?.actors?.[id]?.sleeping) return null;
+  const oedipus = oedipusSleepArt(world, id);
+  if (oedipus) return oedipus;
   if (id === "greek-tiresias") return tiresiasArt(id, levelOf(world, id), "sleep");
   if (travelers.has(id)) {
     const scarf = avatarImage(world, id) === scarfPortrait(id);
