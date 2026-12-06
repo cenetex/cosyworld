@@ -196,12 +196,13 @@ try {
       await page.locator('[data-card="lamp"]').waitFor({ state: "attached" });
       await t.ready();
       assert.equal(await offerCards(page).count(), 0);
-      // The shut pond has no quest; its one disabled button says why.
       await selectCard(page, "pond");
       assert.equal(await t.oneButton(), 1);
       const shut = page.locator("#card-actions button").first();
-      assert.equal(await shut.isDisabled(), true);
-      assert.equal(await shut.textContent(), "Locked");
+      assert.ok(legalActions(await t.state()).some((a) => a.kind === "accept" && a.box === "pond"));
+      assert.equal(await shut.isEnabled(), true);
+      assert.equal(await shut.getAttribute("data-action"), "accept");
+      assert.equal(await shut.getAttribute("aria-label"), "Accept quest. Find something");
       assert.equal(
         await page.locator(".action-beat-text").textContent(),
         "Find something",
