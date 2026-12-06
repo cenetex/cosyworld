@@ -204,7 +204,13 @@ export function settleWeavingWants(s) {
     const current = a.want, next = weavingGoal(s, id);
     if (weavingWant(current)) {
       if (!next) releaseQuest(a, current);
-      else if (!sameQuest(current, next)) setWant(a, next);
+      else if (!sameQuest(current, next)) {
+        const previous = a.under?.[0];
+        if (sameQuest(previous, next)) releaseQuest(a, previous);
+        setWant(a, next);
+      }
+    } else if (sameQuest(current, next)) {
+      setWant(a, next);
     } else if (next) {
       holdQuest(s, id, next);
     }
@@ -1123,8 +1129,10 @@ function validUnder(s, id) {
   const a = s.actors[id];
   if (a.under === undefined) return true;
   const held = heldOf(a);
+  const parkedWeaverGoal = weavingActors().includes(id) && weavingWant(a.want) &&
+    a.under.length === 1 && !weavingWant(a.under[0]);
   return Boolean(
-    humanAvatarIds.includes(id) &&
+    (humanAvatarIds.includes(id) || parkedWeaverGoal) &&
       Array.isArray(a.under) &&
       a.want &&
       a.under.length >= 1 &&
@@ -1169,7 +1177,8 @@ function validQuest(s, id, w) {
           (w.story === undefined ? 0 : 1) +
           (w.from === undefined ? 0 : 1) &&
       (w.from === undefined ||
-        (typeof w.from === "string" && OFFER_FROM.test(w.from))) &&
+        (typeof w.from === "string" && OFFER_FROM.test(w.from) &&
+          (!weavingWant(w) || weavingActors().includes(id)))) &&
       (w.step === undefined || validStep(s, w, id)) &&
       (w.lit === undefined ||
         (w.kind === "item" && typeof w.lit === "boolean") ||
