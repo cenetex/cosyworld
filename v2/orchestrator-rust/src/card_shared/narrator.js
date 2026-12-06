@@ -2446,7 +2446,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 98,
+        revision: 99,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -8263,7 +8263,6 @@
             standoffs: false,
             seed: "Nausicrates knows the Charybdis passages and directs travelers for the farther shores to Pagasae by way of Pherae.",
             values: {
-              "greek-story-aristophanes-peace-object": 5,
               "greek-pitch-jar": 6
             },
             want: {
@@ -8719,12 +8718,6 @@
             ],
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-wasps-object.webp",
             seed: "The object Philocleon asks you to bring to the dispute."
-          },
-          "greek-story-aristophanes-peace-object": {
-            name: "Hauling Rope",
-            holder: "greek-piraeus-pilot",
-            art: "assets/greek-drama/repertoire-greek-story-aristophanes-peace-object.webp",
-            seed: "The object Trygaeus asks you to bring to the dispute."
           },
           "greek-story-aristophanes-lysistrata-object": {
             name: "Treasury Key",
@@ -13820,7 +13813,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-aristophanes-peace-object",
+                item: "willows-rope",
                 role: "actor"
               },
               {
@@ -13836,7 +13829,7 @@
               },
               {
                 kind: "place_item",
-                item: "greek-story-aristophanes-peace-object",
+                item: "willows-rope",
                 place: "greek-divine-heights"
               }
             ]
@@ -13857,7 +13850,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-aristophanes-peace-object",
+                item: "willows-rope",
                 role: "actor"
               },
               {
@@ -13873,8 +13866,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-aristophanes-peace-object",
-                forGood: true
+                item: "willows-rope"
               }
             ]
           },
@@ -18872,7 +18864,6 @@
             "greek-story-euripides-bacchae-object",
             "greek-story-aristophanes-knights-object",
             "greek-story-aristophanes-wasps-object",
-            "greek-story-aristophanes-peace-object",
             "greek-story-aristophanes-lysistrata-object",
             "greek-story-aristophanes-thesmophoria-object",
             "greek-story-aristophanes-wealth-object",
@@ -22608,14 +22599,14 @@
         schemaVersion: 1,
         id: "willows",
         packId: "cosyworld.willows",
-        revision: 10,
+        revision: 11,
         name: "The Willows",
         description: "A small island in the flooded Danube. The Swede keeps camp while the river and the willows gather around him.",
         tone: "Quiet river horror in the work of getting home. Give the island a voice through wet canvas, bare roots and the current. The residents have their own reasons to keep the map and the pipe.",
         entry: "willows-landing",
         continuity: {
           startingEra: "willows-island",
-          policy: "The traveller joins the Swede on the island. The Vodn\xEDk keeps the lost map and wants the Swede's pipe. Tent Rope laid at the Crumbling Bank frees the Worn Paddle. Anyone can take the canoe downriver while the paddle lies at River Landing and the Swede holds the map. The Swede himself needs his pipe to leave.",
+          policy: "The traveller joins the Swede on the island. The Vodn\xEDk keeps the lost map and wants the Swede's pipe. A coil of Rope lies at River Camp. Lower it at the Crumbling Bank to free the Worn Paddle. The current takes the rope. The Swede can weave another from Wool with the Loom. Anyone can take the canoe downriver while the paddle lies at River Landing and the Swede holds the map. The Swede himself needs his pipe to leave.",
           groups: []
         },
         places: {
@@ -22682,9 +22673,11 @@
                 backdrop: "assets/willows/camp-tent-pressure.webp",
                 requires: [
                   {
-                    kind: "item_at",
-                    item: "willows-rope",
-                    place: "willows-bank"
+                    kind: "not",
+                    condition: {
+                      kind: "item_used_up",
+                      item: "willows-paddle"
+                    }
                   },
                   {
                     kind: "daylight",
@@ -22728,9 +22721,11 @@
                 backdrop: "assets/willows/bank-roots.webp",
                 requires: [
                   {
-                    kind: "item_at",
-                    item: "willows-rope",
-                    place: "willows-bank"
+                    kind: "not",
+                    condition: {
+                      kind: "item_used_up",
+                      item: "willows-paddle"
+                    }
                   },
                   {
                     kind: "daylight",
@@ -22949,34 +22944,28 @@
             persona: "A long wooden canoe paddle with a blade scraped strangely thin. The canoe needs it at the landing.",
             holder: "willows-bank",
             art: "assets/willows/paddle.png",
-            sealed: {},
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "item_at",
-                    item: "willows-rope",
-                    place: "willows-bank"
-                  },
-                  {
-                    kind: "not",
-                    condition: {
-                      kind: "item_at",
-                      item: "willows-paddle",
-                      place: "willows-bank"
-                    }
-                  }
-                ]
-              }
-            ]
+            home: "willows-bank",
+            startsUsed: true,
+            locked: {
+              by: "willows-bank",
+              consumes: [
+                "willows-rope"
+              ]
+            }
           },
           "willows-rope": {
-            name: "Tent Rope",
+            name: "Rope",
             startLevel: 6,
-            text: "A spare coil of hemp rope from the Swede's tent, long enough to reach the water from a high bank.",
-            persona: "A spare coil of sound hemp rope, long enough to lower from a bank to the water. The Swede keeps it by him.",
-            holder: "willows-swede",
+            text: "A long coil of rope, sturdy enough to haul a paddle up the riverbank.",
+            persona: "A long coil of rope. The Swede can weave another from Wool if someone brings him the Loom.",
+            holder: "willows-camp",
+            locked: {
+              by: "willows-swede",
+              tool: "greek-loom",
+              consumes: [
+                "greek-wool-fillets"
+              ]
+            },
             art: "assets/willows/rope.png"
           },
           "willows-map": {
@@ -33165,6 +33154,7 @@
     "greek-story-aristophanes-acharnians-object": "greek-wine-skin",
     "greek-story-aristophanes-clouds-object": "greek-jurors-pay",
     "greek-story-aristophanes-frogs-object": "greek-jurors-pay",
+    "greek-story-aristophanes-peace-object": "willows-rope",
     "greek-story-aristophanes-wealth-sowing-seed": "greek-wheat",
     "greek-story-euripides-alcestis-object": "greek-shelter-blanket",
     "greek-story-euripides-cyclops-object": "greek-wine-skin",
@@ -33193,6 +33183,19 @@
   var authoredHolder = (id) => packThings[id]?.holder;
   var moved = (s, id) => !usedUp(s, id) && !gone(s, id) && (s.items[id].history.length > 0 || Boolean(s.actors?.[rootHolder(s, id)]));
   var untouched = (s, id) => !gone(s, id) && !s.items[id].history.length && (usedUp(s, id) || s.items[id].holder === authoredHolder(id));
+  function ropePriority(s, id, start) {
+    if (gone(s, id) || usedUp(s, id)) return -1;
+    const owner2 = rootHolder(s, id);
+    if (humanAvatarIds.includes(owner2)) return s.actors[owner2].heldItem === id ? 3 : 2;
+    return s.items[id].history.length || s.items[id].holder !== start ? 1 : 0;
+  }
+  function transferCustody(s, old, to) {
+    if (old === "greek-story-aristophanes-peace-object" && to === "willows-rope") {
+      const from = ropePriority(s, old, "greek-piraeus-pilot");
+      return from > 0 && from > ropePriority(s, to, "willows-camp");
+    }
+    return moved(s, old) && untouched(s, to);
+  }
   function enabledWhenMade(s, id) {
     if (!usedUp(s, id)) return entityEnabled(s, id);
     const was = s.usedUp;
@@ -33237,7 +33240,7 @@
     const taken = /* @__PURE__ */ new Set(), placed = /* @__PURE__ */ new Map();
     for (const [old, to] of [...pairs].sort((a, b) => human(a[0]) - human(b[0]))) {
       const item = s.items[old];
-      if (moved(s, old) && !taken.has(to) && untouched(s, to) && enabledWhenMade(s, to)) {
+      if (!taken.has(to) && transferCustody(s, old, to) && enabledWhenMade(s, to)) {
         if (usedUp(s, to)) s.usedUp = s.usedUp.filter((id) => id !== to);
         Object.assign(s.items[to], { holder: item.holder, history: item.history });
         taken.add(to);
@@ -35309,6 +35312,8 @@
         if (!item.locked && usedUp(s, id)) bringBack(s, id, item.holder);
       }
     }
+    if (reworked.has("willows") && s.packs.willows.revision < 11)
+      upgradeWillowsBank(s);
     reconcileContent(s);
     if (reworked.has("greek-drama") && greekRevision < 52) returnRawHome(s);
     upgradePlaceMemory(s);
@@ -35378,6 +35383,38 @@
       const choice = packDefinitions.find(({ id }) => id === entry.packId)?.choices?.find(({ id }) => id === entry.choiceId);
       if (choice) entry.targetId = choice.subject;
     }
+  }
+  function upgradeWillowsBank(s) {
+    const bank = "willows-bank", camp = "willows-camp";
+    const paddle = s.items?.["willows-paddle"], rope = s.items?.["willows-rope"];
+    if (!paddle || !rope) return;
+    const laid = rope.holder === bank && !usedUp(s, "willows-rope") && (s.packs.willows.revision >= 9 || rope.history.length > 0);
+    const freed = laid || paddle.holder !== bank || paddle.history.length > 0 || Boolean(s.opened?.["willows-paddle"]?.length);
+    if (!freed) useUp(s, "willows-paddle", bank);
+    else if (usedUp(s, "willows-paddle") && !gone(s, "willows-paddle"))
+      bringBack(s, "willows-paddle", paddle.holder);
+    if (laid) useUp(s, "willows-rope", camp);
+    else if (rope.holder === "willows-swede" && !rope.history.length)
+      rope.holder = camp;
+  }
+  function retainRopeHistory(s) {
+    const old = "greek-story-aristophanes-peace-object", rope = "willows-rope";
+    if (!s.items?.[old]) return;
+    for (const entry of s.log || []) {
+      for (const field of ["itemId", "receiveId", "entityId", "targetId", "wantId"])
+        if (entry[field] === old) entry[field] = rope;
+      if (entry.wantMet?.target === old) entry.wantMet.target = rope;
+      if (!Array.isArray(entry.items)) continue;
+      const hasRope = entry.items.some((item) => item.id === rope);
+      if (hasRope) entry.items = entry.items.filter((item) => item.id !== old);
+      for (const item of entry.items) {
+        if (item.id === old) item.id = rope;
+        if (item.holder === old) item.holder = rope;
+      }
+    }
+    for (const actor2 of Object.values(s.actors || {}))
+      for (const rumour of actor2.rumours || [])
+        if (rumour.subject === old) rumour.subject = rope;
   }
   function releaseGreekStaples(s) {
     if (!Array.isArray(s.gone)) return [];
@@ -35771,6 +35808,7 @@
         if (s.memories) s.memories[id] ??= fresh[id];
         added.push(id);
       }
+    retainRopeHistory(s);
     mergeItems(s);
     const root3 = (id) => {
       let holder2 = s.items[id]?.holder;

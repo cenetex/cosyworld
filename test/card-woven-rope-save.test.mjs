@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { holdQuest, newWant } from "../v2/card-game/want.mjs";
+import { sharedEngine } from "./fixtures/shared-engine.mjs";
 
 const hauling = "greek-story-aristophanes-peace-object", rope = "willows-rope";
 const paddle = "willows-paddle", camp = "willows-camp", bank = "willows-bank";
@@ -19,6 +20,17 @@ const upgrades = (s) => {
 };
 
 describe("the two former ropes in an older world", () => {
+  it.each([339, 340])("upgrades an actual two-rope shared world from rules %i", (version) => {
+    const oldEngine = sharedEngine(version);
+    const { world } = JSON.parse(oldEngine.cardShared(JSON.stringify({ op: "create", seed: 7 })));
+    expect(world.items[hauling].holder).toBe("greek-piraeus-pilot");
+    expect(world.items[rope].holder).toBe("willows-swede");
+    const next = dispatchShared({ op: "upgrade", from: `full-card-world/${version}`, world }).world;
+    expect(next.items[hauling]).toBeUndefined();
+    expect(next.items[rope].holder).toBe(camp);
+    expect(next.usedUp).toContain(paddle);
+  });
+
   it("moves untouched stock to camp and keeps the paddle locked on reload", () => {
     for (const s of upgrades(old())) {
       expect(s.items[hauling]).toBeUndefined();
