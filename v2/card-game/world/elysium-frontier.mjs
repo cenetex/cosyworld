@@ -19,7 +19,7 @@ function prime(number) {
 }
 
 export const socketNumber = (number) =>
-  Number.isSafeInteger(number) && (number === 1 || prime(number));
+  Number.isSafeInteger(number) && number <= 999 && (number === 1 || prime(number));
 
 export function sightingProduct(address) {
   return Array.isArray(address) && address.length === sightingStones.length &&
@@ -95,8 +95,9 @@ export function validElysiumFrontier(world, progression, places, coordinateRooms
   });
 }
 
-export function migrateElysiumFrontier(world, humans) {
+export function migrateElysiumFrontier(world, humans, encounteredHomes) {
   const visited = [
+    ...encounteredHomes,
     ...humans.flatMap((id) => [
       world.actors[id]?.place,
       ...(world.actors[id]?.visited || []),

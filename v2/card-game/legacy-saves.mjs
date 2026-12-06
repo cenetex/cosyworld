@@ -217,7 +217,9 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
   }
   forgetPlaceCards(s, leftHome);
   if (reworked.has("elysium")) settleStrandedWayfinder(s);
-  if (savedElysiumRevision < 8) migrateElysiumFrontier(s, humanAvatarIds);
+  if (savedElysiumRevision < 8)
+    migrateElysiumFrontier(s, humanAvatarIds,
+      Object.keys(s.elysiumEncounters || {}).map((id) => packEntity(id)?.home));
   // A told lane keeps its id; its words follow the lane's current conditions.
   // A lane the ship no longer sails is forgotten (Greek revision 16).
   for (const [id, fact] of Object.entries(s?.knowledge?.facts || {})) {

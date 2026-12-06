@@ -16,9 +16,10 @@ const coordinateRoom = (resident) =>
     : null;
 export const isCoordinateResident = (id) =>
   numberOf(coordinateRoom(id)) > 7;
-const coordinateEntityRoom = (id) =>
-  frontierEntityRoom(id) ??
-  (isCoordinateResident(id) ? coordinateRoom(id) : numberOf(id) ? id : null);
+function coordinateEntityRoom(id) {
+  if (typeof id !== "string" || !id.startsWith("elysium-")) return null;
+  return frontierEntityRoom(id) ?? (numberOf(id) ? id : packDefinition("elysium").avatars[id]?.home);
+}
 
 // Authored residents keep the same ordered identity as their earliest saves.
 let routes;
@@ -67,8 +68,8 @@ export function observatoryCoordinates(world, actor) {
 }
 
 export function coordinateEntityActive(world, id) {
-  const room = coordinateEntityRoom(id);
-  return !room || voidRoomOpen(world, numberOf(room));
+  const number = numberOf(coordinateEntityRoom(id));
+  return number === null || voidRoomOpen(world, number);
 }
 
 export const isCoordinateRoute = (from, to) =>

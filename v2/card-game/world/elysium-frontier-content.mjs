@@ -96,10 +96,15 @@ export function frontierPackContent(pack) {
     const room = voidRoom(number), suffix = room.slice(-3);
     if (Object.hasOwn(places, room)) continue;
     const template = templates[(number + Math.floor(number / 7)) % templates.length];
+    const index = products.indexOf(number);
+    const next = index < 0 ? null : products[index + 1];
+    const setting = next
+      ? `${template.setting} The next groove bears the number ${next}.`
+      : template.setting;
     places[room] = {
       name: `Void ${suffix}`,
-      text: template.setting,
-      persona: template.setting,
+      text: setting,
+      persona: setting,
       backdrop: art(template.backdrop),
       exits: [],
     };

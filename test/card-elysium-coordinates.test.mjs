@@ -6,6 +6,7 @@ import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { createWorld, decodeSave, encodeSave, legalActions } from "../v2/card-game/world.mjs";
 import { coordinateNarrative } from "../v2/card-game/world/elysium-coordinates.mjs";
+import { candidates } from "../v2/card-game/world/arcana.mjs";
 import { act, reload } from "./helpers/play.mjs";
 import { stepToward } from "./helpers/c-find.mjs";
 
@@ -48,6 +49,9 @@ function setDown(world, item, number) {
 
 it("opens the prime pairs, keeps discoveries, and reaches generated Void content", () => {
   let world = arrive();
+  const resident = "elysium-frontier-resident-010", relic = "elysium-frontier-relic-010";
+  const generated = [["resident", resident], ["item", relic], ["place", room(10)]];
+  for (const [kind, id] of generated) expect(candidates(world, kind)).not.toContain(id);
   expect(opens(world, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])).toEqual([
     true, true, true, false, false, false, false, false, false, false,
   ]);
@@ -55,6 +59,9 @@ it("opens the prime pairs, keeps discoveries, and reaches generated Void content
   world = setDown(world, middle, 2);
   expect(opens(world, [4, 5, 6, 7])).toEqual([true, true, false, false]);
   expect(checkpoint(world, 5)).toEqual(checkpoint(world, 4));
+  world = setDown(world, inner, 2);
+  expect(opens(world, [8])).toEqual([false]);
+  world = setDown(world, inner, 1);
   world = setDown(world, outer, 3);
   expect(opens(world, [6, 7])).toEqual([true, true]);
   expect(checkpoint(world, 7)).toEqual(checkpoint(world, 6));
@@ -75,9 +82,8 @@ it("opens the prime pairs, keeps discoveries, and reaches generated Void content
   expect(opens(world, [10, 11])).toEqual([true, true]);
   expect(checkpoint(world, 10)).toEqual(checkpoint(world, 11));
   world = visit(reload(world), room(10));
-  expect(legalActions(world).some(({ kind, target }) =>
-    kind === "talk" && target === "elysium-frontier-resident-010")).toBe(true);
-  const relic = "elysium-frontier-relic-010";
+  for (const [kind, id] of generated) expect(candidates(world, kind)).toContain(id);
+  world = act(world, { kind: "talk", target: resident });
   world = reload(take(world, relic));
   expect(world.items[relic].holder).toBe("vale");
 
@@ -113,7 +119,7 @@ it("commits the first chamber pair for both shared travelers", () => {
   expect(canEnter(request(played.world, "mara", "validate").world)).toBe(true);
 });
 
-it("keeps a deep discovery and its resident identity from rules 351", () => {
+it("keeps all authored discoveries and their resident identities from rules 351", () => {
   const base = "5d7bc9868:v2/orchestrator-rust/src/card_shared";
   const read = (file) => execFileSync("git", ["show", `${base}/${file}`], { encoding: "utf8", maxBuffer: 64 << 20 });
   const sandbox = { cardContent: JSON.parse(read("content.json")) };
@@ -135,12 +141,19 @@ it("keeps a deep discovery and its resident identity from rules 351", () => {
   world.items[middle].holder = room(3);
   world.items[inner].holder = "vale";
   playPrior("drop", "item", inner);
-  const priorRecord = world.elysiumCoordinates[room(8)];
-  expect(priorRecord).toBeTruthy();
+  for (const [number, stone] of [[8, inner], [13, middle], [1, inner], [8, middle]]) {
+    world.actors.vale.place = room(number);
+    world.items[stone].holder = "vale";
+    playPrior("drop", "item", stone);
+  }
+  const old = world.elysiumCoordinates;
+  expect(Object.keys(old)).toHaveLength(4);
   const restored = decodeSave(JSON.stringify(world));
-  expect(opens(restored, [4, 5, 6, 7, 8])).toEqual([true, true, true, true, true]);
-  expect(restored.elysiumCoordinates[room(8)]).toEqual(priorRecord);
-  expect(coordinateNarrative(restored, room(8))).toMatchObject({
-    address: [5, 3, 1], resident: "elysium-coordinate-008", model: priorRecord.model,
-  });
+  expect(opens(restored, [4, 5, 6, 7, 8, 13, 19, 21]).every(Boolean)).toBe(true);
+  expect(restored.elysiumCoordinates).toEqual(old);
+  for (const [number, address] of [[8, [5, 3, 1]], [13, [5, 3, 8]], [19, [5, 8, 1]], [21, [5, 13, 8]]])
+    expect(coordinateNarrative(restored, room(number))).toMatchObject({
+      address, model: old[room(number)].model,
+    });
+  expect(visit(restored, room(21)).actors.vale.place).toBe(room(21));
 });
