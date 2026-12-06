@@ -27,7 +27,7 @@ import { elysiumResidentAnchored } from "./elysium-models.mjs";
 import { knowsFact, questFactId, questTerms } from "./knowledge.mjs";
 import { gainTrust } from "./world/company.mjs";
 import { HEARD_FROM, heardWant, validRumours } from "./world/rumours.mjs";
-import { LEVEL_CAP, levelFor, levelReady, maddened, rankOf, trackLevel } from "./level-tiers.mjs";
+import { LEVEL_CAP, cappedRank, levelFor, levelReady, maddened, rankOf, trackLevel } from "./level-tiers.mjs";
 import { formHome, residentForm, settleForms } from "./world/forms.mjs";
 import { doomDue, settleProphecy } from "./world/prophecy.mjs";
 import { settleCurses } from "./world/fate-cards.mjs";
@@ -118,7 +118,7 @@ export function settleHomeLevels(s, exits, reach) {
       entityActive(s, id) &&
       entityActive(s, home)
     )
-      s.actors[id].level = levelFor(s.actors[id].xp);
+      s.actors[id].level = cappedRank(s.actors[id].xp);
   }
   settleForms(s, (a, id) => setWant(a, stagedNext(s, id)));
   settleProphecy(s, { level: levelOf, rank: (key) => mixed(runHash(s, key)), home: (w, id) => homeOf(id, w) });
@@ -249,7 +249,7 @@ export function wake(s, actor, api) {
   const a = s.actors[actor];
   if (api.sanctuaries.includes(a.place)) a.sanctuary = a.place;
   if (!humanAvatarIds.includes(actor)) {
-    a.level ??= levelFor(a.xp);
+    a.level ??= cappedRank(a.xp);
     return null;
   }
   if (api.home(actor) !== a.place) return null;
@@ -455,7 +455,7 @@ export function wantCandidates(
   // A distant guide can become a mystery once someone outside the temple has met them.
   const people = Object.keys(s.actors).filter((id) => {
     const place = s.actors[id].place;
-    if (id === actor || (!wide && a.talked.includes(id)) || !within(place)) return false;
+    if (id === actor || !within(place) || (a.talked.includes(id) && (!wide || place === a.place))) return false;
     if (known.has(id)) return true;
     if (humanAvatarIds.includes(id) || !entityActive(s, id)) return false;
     return !anywhere || !entranceGuides.has(id) || near.has(place) ||
@@ -497,7 +497,7 @@ export function nextWant(s, actor, api, previous = null) {
   let pool = wantCandidates(s, actor, api, previous);
   if (!pool.length) {
     a.visited = [a.place];
-    a.talked = [];
+    a.talked = a.talked.filter((id) => s.actors[id]?.place === a.place);
     pool = wantCandidates(s, actor, api, previous);
   }
   if (!pool.length) pool = wantCandidates(s, actor, api, previous, true);
@@ -781,13 +781,13 @@ function helped(s, owner, api, action, met, card) {
     return;
   if (api.player(helper)) credit(s, owner, helper, api, met, card);
   if (!own && api.player(helper) && !humanAvatarIds.includes(helper) && !h.fate) {
-    h.level ??= levelFor(h.xp);
+    h.level ??= cappedRank(h.xp);
     h.xp += 1;
   }
   const o = s.actors[owner];
   if (!own && api.player(helper) && humanAvatarIds.includes(helper) && !humanAvatarIds.includes(owner) && !o.fate) {
     const rank = levelFor(Math.max(0, o.xp - 1));
-    o.level ??= levelFor(o.xp);
+    o.level ??= cappedRank(o.xp);
     if (rank < rankOf(LEVEL_CAP)) o.xp = Math.max(o.xp, rankXp(rank + 1));
   }
   if (action.kind !== "give" || action.chosen) gainTrust(s, owner, helper);
@@ -812,7 +812,7 @@ function commitMet(s, id, api, met, held = null) {
     owner = ownerOf(id, want),
     traveler = humanAvatarIds.includes(id);
   const xp = traveler || a.fate || want.from?.startsWith("quest:box:") ? 0 : 1;
-  if (!traveler) a.level ??= levelFor(a.xp);
+  if (!traveler) a.level ??= cappedRank(a.xp);
   a.xp += xp;
   a.metTurn = s.turn;
   if (want.step?.verb === "give" && s.actors[want.step.to]) a.gift = want.step.to;

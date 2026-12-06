@@ -447,4 +447,15 @@ describe("one want per avatar", () => {
     }
     expect(met).toBeGreaterThan(0);
   }, 60000);
+
+  it("does not redraw a co-located roommate after already talking with them", () => {
+    const s = baseCreateWorld();
+    const creon = "greek-creon", ismene = "greek-ismene";
+    s.actors[creon].place = s.actors[ismene].place = "greek-palace";
+    s.actors[creon].talked = [ismene];
+    const api = wantAPI(s);
+    expect(wantCandidates(s, creon, api)).not.toContain(`person:${ismene}`);
+    expect(wantCandidates(s, creon, api, null, true)).not.toContain(`person:${ismene}`);
+    expect(wantCandidates(s, creon, api, null, true, true)).not.toContain(`person:${ismene}`);
+  });
 });

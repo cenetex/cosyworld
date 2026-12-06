@@ -732,8 +732,9 @@
     return tier.minRank + Math.ceil((capped - tier.minLevel) * tier.per);
   }
   var levelFor = (xp) => Math.floor((1 + Math.sqrt(1 + 8 * xp)) / 2);
+  var cappedRank = (xp) => Math.min(rankOf(LEVEL_CAP), levelFor(xp || 0));
   var maddened = (a) => Object.hasOwn(a?.curses ?? {}, "mad");
-  var levelReady = (a) => Boolean(a) && !a.fate && !maddened(a) && levelFor(a.xp || 0) > (a.level ?? levelFor(a.xp || 0));
+  var levelReady = (a) => Boolean(a) && !a.fate && !maddened(a) && trackLevel(cappedRank(a.xp)) > trackLevel(a.level ?? cappedRank(a.xp));
 
   // v2/card-game/shared-cast.json
   var shared_cast_default = {

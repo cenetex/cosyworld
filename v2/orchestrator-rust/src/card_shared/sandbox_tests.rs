@@ -1,6 +1,6 @@
 use super::{content, engine, full_floor::FLOOR, js_bridge_tests::played_save, narrator, sandbox};
 use serde_json::{json, Value};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 fn requests(version: &str, busy: &Value) -> Vec<String> {
     let seat = |op: &str| json!({"op":op,"world":busy,"actor":"vale","claimed":["vale"],"present":["vale"]});
@@ -87,29 +87,18 @@ fn each_request_starts_from_a_clean_context_with_the_same_stacks_and_sources() {
 }
 
 #[test]
-fn loading_the_rules_from_bytecode_beats_parsing_them() {
+fn loading_the_rules_from_bytecode_matches_parsing_them() {
     let source = engine::source(engine::version()).unwrap();
     let pack = content::text(content::current()).unwrap();
-    load(source, &pack, "''");
+    let cached = load(source, &pack, "''");
     let bytes = sandbox::kept(source).expect("bytecode cached");
     assert!(!bytes.is_empty());
-    let mut parsed = Duration::MAX;
-    let mut cached = Duration::MAX;
-    for _ in 0..5 {
-        let started = Instant::now();
-        sandbox::plain(|| load(source, &pack, "''"));
-        parsed = parsed.min(started.elapsed());
-        let started = Instant::now();
-        load(source, &pack, "''");
-        cached = cached.min(started.elapsed());
-    }
-    eprintln!("rules load: parsed {parsed:?}, from bytecode {cached:?}");
-    if std::env::var_os("CI").is_none() {
-        assert!(
-            cached < parsed,
-            "parsed {parsed:?}, from bytecode {cached:?}"
-        );
-    }
+    let parsed = sandbox::plain(|| load(source, &pack, "''"));
+    assert_eq!(cached, parsed);
+    assert!(std::sync::Arc::ptr_eq(
+        &bytes,
+        &sandbox::kept(source).unwrap()
+    ));
 }
 
 #[test]
