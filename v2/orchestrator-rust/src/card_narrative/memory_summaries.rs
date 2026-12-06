@@ -427,14 +427,17 @@ async fn generate(
         },
     )
     .await;
-    let summaries = completion
-        .ok()
-        .filter(|value| matches!(value.finish_reason.as_str(), "stop" | "end_turn"))
-        .and_then(|value| request.summaries(&value.text));
-    match summaries {
-        Some(summaries) => private_summaries(summaries),
-        None => StatusCode::BAD_GATEWAY.into_response(),
+    match completion {
+        Ok(value) if matches!(value.finish_reason.as_str(), "stop" | "end_turn") => {
+            if let Some(summaries) = request.summaries(&value.text) {
+                return private_summaries(summaries);
+            }
+            tracing::warn!(feature = "card_memory", reason = "invalid_summary_format");
+        }
+        Ok(_) => tracing::warn!(feature = "card_memory", reason = "incomplete_reply"),
+        Err(error) => tracing::warn!(feature = "card_memory", reason = error.code()),
     }
+    StatusCode::BAD_GATEWAY.into_response()
 }
 
 #[cfg(test)]
