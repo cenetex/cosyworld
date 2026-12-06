@@ -1,6 +1,6 @@
 import life from "./world-life.json" with { type: "json" };
 import { packDefinitions, entityActive } from "./pack-registry.mjs";
-import { shieldlessGuardId } from "./guard-shields.mjs";
+import { guardAuthority, shieldlessGuardId } from "./guard-shields.mjs";
 
 export const gateGuardIds = () => [...new Set([
   shieldlessGuardId,
@@ -15,6 +15,55 @@ export function arriveAt(a, from, to) {
   else delete a.cameFrom;
 }
 export const gatePost = (place) => (life.guardable || []).find((g) => g.from === place) ?? null;
+const guardAt = (s, id, place) => {
+  const a = s.actors?.[id];
+  return Boolean(a) && a.place === place && entityActive(s, id) &&
+    !["shade", "grave"].includes(a.fate?.state);
+};
+export function kingTrusts(s, guard, other) {
+  const king = guardAuthority(s, guard);
+  if (!king || !other) return false;
+  return other === king || (s.actors?.[king]?.trust?.[other] ?? 0) > 0;
+}
+const trustedOpener = (s, place, guards, opener) => {
+  const a = s.actors?.[opener];
+  return Boolean(a) && a.place === place && !a.fate && entityActive(s, opener) &&
+    guards.every((id) => kingTrusts(s, id, opener));
+};
+export function gateOpenBy(s, place) {
+  const openers = s.gateOpen?.[place];
+  if (!Array.isArray(openers) || !openers.length) return null;
+  const guards = gateGuardIds().filter((id) => guardAt(s, id, place));
+  if (!guards.length) return null;
+  return openers.find((id) => trustedOpener(s, place, guards, id)) ?? null;
+}
+export function openGateOnTalk(s, a, b) {
+  const here = s.actors?.[a]?.place;
+  if (!here || s.actors?.[b]?.place !== here || !gatePost(here)) return false;
+  const guards = gateGuardIds();
+  const pair = guards.includes(a) ? [a, b] : guards.includes(b) ? [b, a] : null;
+  if (!pair) return false;
+  const [guard, other] = pair;
+  if (!guardAt(s, guard, here) || s.actors[other]?.fate || !entityActive(s, other)) return false;
+  const present = guards.filter((id) => guardAt(s, id, here));
+  if (!present.length || !present.every((id) => kingTrusts(s, id, other))) return false;
+  const list = s.gateOpen?.[here] ?? [];
+  if (!list.includes(other)) (s.gateOpen ??= {})[here] = [...list, other].sort();
+  return true;
+}
+export function settleGateOpen(s) {
+  if (!s.gateOpen) return;
+  const all = gateGuardIds();
+  for (const [place, openers] of Object.entries(s.gateOpen)) {
+    const guards = gatePost(place) ? all.filter((id) => guardAt(s, id, place)) : [];
+    const kept = guards.length && Array.isArray(openers)
+      ? openers.filter((id) => trustedOpener(s, place, guards, id))
+      : [];
+    if (kept.length) s.gateOpen[place] = kept;
+    else delete s.gateOpen[place];
+  }
+  if (!Object.keys(s.gateOpen).length) delete s.gateOpen;
+}
 export function gateHeld(s, place, to, traveller = null) {
   const gate = gatePost(place), back = s.actors[traveller]?.cameFrom;
   if (!gate || (back === undefined ? to !== gate.to : to === back)) return null;
@@ -26,9 +75,6 @@ export function gateGuard(s, from, to, traveller = null) {
   if (!gate) return null;
   const guards = gateGuardIds();
   if (guards.includes(traveller)) return null;
-  return guards.find((id) => {
-    const a = s.actors[id];
-    return a?.place === gate.from && entityActive(s, id) &&
-      !["shade", "grave"].includes(a.fate?.state);
-  }) ?? null;
+  if (gateOpenBy(s, gate.from)) return null;
+  return guards.find((id) => guardAt(s, id, gate.from)) ?? null;
 }
