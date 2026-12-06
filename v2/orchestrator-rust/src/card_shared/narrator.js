@@ -2446,7 +2446,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 93,
+        revision: 94,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -6158,6 +6158,23 @@
             },
             sealed: {
               at: "greek-greek-camp"
+            }
+          },
+          "greek-eteocles": {
+            name: "Eteocles",
+            startLevel: 15,
+            place: "greek-jocasta-rooms",
+            home: "greek-jocasta-rooms",
+            values: {},
+            canonicalPerson: "eteocles",
+            seed: "Eteocles, son of Oedipus, rules Thebes and will not give the throne to his brother.",
+            portrait: "assets/greek-drama/creon.svg",
+            tastes: {
+              likes: "a city that keeps its walls and its word",
+              sore: "talk of sharing the throne by turns"
+            },
+            bonds: {
+              "greek-story-euripides-phoenician-women-first": 2
             }
           },
           "greek-polynices-shade": {
@@ -19562,7 +19579,12 @@
               "greek-story-euripides-phoenician-women-first",
               "greek-story-aeschylus-seven-thebes-first",
               "greek-story-aeschylus-seven-thebes-second",
+              "greek-eteocles",
               "greek-theban-guard"
+            ],
+            rivals: [
+              "greek-eteocles",
+              "greek-polynices-shade"
             ],
             guard: "greek-theban-guard",
             posts: [],
@@ -38902,6 +38924,7 @@
       ...tiresiasPortraitAssets,
       tiresiasRoadPortrait,
       "assets/greek-drama/oedipus-blind.webp",
+      "assets/greek-drama/creon.svg",
       "assets/greek-drama/oedipus-exile.webp",
       ...spearGuards.map((g) => g.reference),
       ...["theban", "attic", "argive", "spartan", "oedipus", "royal"].map(
