@@ -1041,7 +1041,10 @@
   var lamplessPlaces = shared_cast_default.lampless;
   var humanAvatarIds = humanAvatars.map((a) => a.id);
   var fateAvatars = shared_cast_default.fates;
-  var carriesCurse = (world, id) => fateAvatars.some((a) => a.id === id) && world.actors?.[id]?.fateStack?.length > 0;
+  var carriesCurse = (world, id) => {
+    const a = world.actors?.[id];
+    return fateAvatars.some((f) => f.id === id) && (a?.fateStack?.length > 0 || a?.want?.kind === "person" && Boolean(world.actors[a.want.target]?.fateQueue?.length));
+  };
   var avatarById = /* @__PURE__ */ new Map();
   for (const a of humanAvatars)
     if (!avatarById.has(a.id)) avatarById.set(a.id, a);

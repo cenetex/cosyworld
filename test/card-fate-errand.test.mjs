@@ -64,6 +64,26 @@ describe("a Fate's errand", () => {
     expect(exits(s, "co-b", next)).not.toContain("co-yard");
   });
 
+  for (const [where, place, exile] of [["behind a locked way", "co-yard", undefined], ["in exile", "co-dock", "co-dock"]])
+    it(`collects from a seer ${where}`, () => {
+      let s = world();
+      Object.assign(s.actors[seer], { place, exile });
+      expect(layFate(s, target, seer, "blind")).toBe(true);
+      for (let turn = 0; turn < 10 * 48 && s.actors[seer].fateQueue.length; turn++) s = wait(s);
+      expect(s.actors[fate].fateStack.map((card) => card.for)).toEqual([target]);
+      expect(s.actors[seer].fateQueue).toEqual([]);
+    });
+
+  it("passes a locked way on its way back to the seer", () => {
+    const s = world();
+    s.actors[fate].place = "co-b";
+    layFate(s, target, seer, "blind");
+    s.actors[fate].want = { kind: "person", target: seer, since: s.turn, refusals: 0 };
+    expect(exits(s, "co-b", fate)).toContain("co-yard");
+    s.actors[seer].fateQueue = [];
+    expect(exits(s, "co-b", fate)).not.toContain("co-yard");
+  });
+
   it("is handed a curse for a target behind a locked way", () => {
     const s = world();
     for (const id of [fate, seer]) s.actors[id].place = "co-b";
