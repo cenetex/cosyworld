@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { bringBack } from "../v2/card-game/item-use.mjs";
 import { packDefinition, transports } from "../v2/card-game/pack-registry.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { levelHome } from "../v2/card-game/want.mjs";
@@ -43,9 +44,10 @@ describe("Odysseus, the exiled heir", () => {
 });
 
 describe("the sea scatters his heirloom", () => {
-  it("takes each piece off the deck, and the scattered Loom still weaves Linen where it lands", () => {
+  it("scatters the Loom and lets Deianeira weave where it lands", () => {
     const s = greekStart();
-    for (const id of [LOOM, BOW, STRING]) s.items[id].holder = SCYLLA;
+    bringBack(s, STRING, SCYLLA);
+    for (const id of [LOOM, BOW]) s.items[id].holder = SCYLLA;
     const t = traveler(reload(s)).act("wait");
     for (const id of [LOOM, BOW, STRING]) {
       expect(t.s.usedUp, id).not.toContain(id);
@@ -53,9 +55,14 @@ describe("the sea scatters his heirloom", () => {
       expect(Object.keys(pack.places), id).toContain(t.s.items[id].holder);
     }
     const landed = t.s.items[LOOM].holder;
-    t.s.items[WOOL].holder = landed;
+    t.s.actors.vale.place = landed;
+    t.s.actors.vale.visited.push(landed);
+    t.s.items[WOOL].holder = "vale";
     t.s.usedUp = [...new Set([...t.s.usedUp, LINEN])].sort();
     t.s = reload(t.s);
+    t.drop(WOOL);
+    expect(t.s.usedUp).toContain(LINEN);
+    t.s.actors["greek-story-sophocles-women-of-trachis-first"].place = landed;
     t.act("wait");
     expect(t.s.usedUp).not.toContain(LINEN);
     expect(t.s.items[LINEN].holder).toBe(landed);
@@ -64,7 +71,7 @@ describe("the sea scatters his heirloom", () => {
   it("takes a piece from anyone aboard", () => {
     const s = greekStart();
     s.actors[ODYSSEUS].place = SCYLLA;
-    s.items[STRING].holder = ODYSSEUS;
+    bringBack(s, STRING, ODYSSEUS);
     const t = traveler(reload(s)).act("wait");
     expect(t.s.items[STRING].holder).not.toBe(ODYSSEUS);
     expect(t.s.log.some((e) => e.text === "The sea takes the Bowstring.")).toBe(true);

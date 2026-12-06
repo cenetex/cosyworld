@@ -87,38 +87,16 @@ describe("alternate place paintings", () => {
   });
 
 
-  it("shows each Willows sign's painting in its own light", () => {
+  it("keeps the freed bank and its night camp painting after the paddle leaves", () => {
     const world = createWorld();
-    const flags = world.packs.willows.flags;
-    const art = (name) => `./assets/willows/${name}.webp`;
-    const at = (w) =>
-      ["willows-camp", "willows-thicket", "willows-bank"].map((id) =>
-        backdrop(id, w),
-      );
-    flags["willows-hollows-seen"] = true;
-    flags["willows-humming-heard"] = true;
-    expect(at(world)).toEqual([
-      before.day["willows-camp"],
-      art("thicket-hollows"),
-      art("bank-humming"),
-    ]);
-    expect(at(night(world))).toEqual([
-      art("camp-lit-night"),
-      art("thicket-night"),
-      art("bank-night"),
-    ]);
-    flags["willows-willows-nearer"] = true;
-    flags["willows-shapes-seen"] = true;
-    flags["willows-mark-seen"] = true;
-    expect(at(night(world))).toEqual([
-      art("camp-closer"),
-      art("thicket-bronze"),
-      art("bank-drowned"),
-    ]);
-    expect(backdrop("willows-bank", world)).toBe(art("bank-roots"));
-    flags["willows-patterings-heard"] = true;
-    expect(backdrop("willows-camp", night(world))).toBe(
-      art("camp-tent-pressure"),
-    );
+    const camp = "willows-camp", bank = "willows-bank", paddle = "willows-paddle";
+    expect(backdrop(bank, world)).toBe(before.day[bank]);
+    expect(backdrop(camp, night(world))).toBe("./assets/willows/camp-lit-night.webp");
+    world.usedUp = world.usedUp.filter((id) => id !== paddle);
+    for (const holder of [bank, "vale", "willows-landing"]) {
+      world.items[paddle].holder = holder;
+      expect(backdrop(bank, world)).toBe("./assets/willows/bank-roots.webp");
+      expect(backdrop(camp, night(world))).toBe("./assets/willows/camp-tent-pressure.webp");
+    }
   });
 });

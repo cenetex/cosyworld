@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 98,
+  "revision": 100,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -5242,7 +5242,6 @@
       "standoffs": false,
       "seed": "Nausicrates knows the Charybdis passages and directs travelers for the farther shores to Pagasae by way of Pherae.",
       "values": {
-        "greek-story-aristophanes-peace-object": 5,
         "greek-pitch-jar": 6
       },
       "want": {
@@ -5443,7 +5442,8 @@
       "art": "assets/greek-drama/funeral-cloth.png",
       "seed": "A length of plain linen, woven for a blanket, a shroud or a cloak.",
       "locked": {
-        "by": "greek-loom",
+        "by": "greek-story-sophocles-women-of-trachis-first",
+        "tool": "greek-loom",
         "consumes": ["greek-wool-fillets"]
       }
     },
@@ -5556,9 +5556,15 @@
     },
     "greek-bowstring": {
       "name": "Bowstring",
+      "startsUsed": true,
       "holder": "greek-piraeus",
       "art": "assets/greek-drama/wool.webp",
-      "seed": "A twisted gut string, cut to the length of a great bow.",
+      "seed": "A tightly plied string, cut to the length of a great bow. Jocasta weaves a fresh one from Wool on the Loom.",
+      "locked": {
+        "by": "greek-story-euripides-phoenician-women-first",
+        "tool": "greek-loom",
+        "consumes": ["greek-wool-fillets"]
+      },
       "scattersAboard": true
     },
     "greek-story-euripides-hecuba-object": {
@@ -5651,12 +5657,6 @@
       ],
       "art": "assets/greek-drama/repertoire-greek-story-aristophanes-wasps-object.webp",
       "seed": "The object Philocleon asks you to bring to the dispute."
-    },
-    "greek-story-aristophanes-peace-object": {
-      "name": "Hauling Rope",
-      "holder": "greek-piraeus-pilot",
-      "art": "assets/greek-drama/repertoire-greek-story-aristophanes-peace-object.webp",
-      "seed": "The object Trygaeus asks you to bring to the dispute."
     },
     "greek-story-aristophanes-lysistrata-object": {
       "name": "Treasury Key",
@@ -9920,7 +9920,6 @@
       "greek-story-euripides-bacchae-object",
       "greek-story-aristophanes-knights-object",
       "greek-story-aristophanes-wasps-object",
-      "greek-story-aristophanes-peace-object",
       "greek-story-aristophanes-lysistrata-object",
       "greek-story-aristophanes-thesmophoria-object",
       "greek-story-aristophanes-wealth-object"

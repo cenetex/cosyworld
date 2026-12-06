@@ -41,6 +41,7 @@ export function claimant(s, line) {
 }
 const claimants = (s, r) => r.rivals.map((line) => claimant(s, line).id);
 const crowned = (s, item, id) => !rivalryOf(item) || claimants(s, rivalryOf(item)).includes(id);
+export const claimsOffice = (s, id, item) => Boolean(rivalryOf(item)) && claimants(s, rivalryOf(item)).includes(id);
 export const officesOf = (s, id) =>
   OFFICES().filter((item) => inPlay(s, item) && rootHolder(s, item) === id && crowned(s, item, id));
 export function kingOf(s, r) {

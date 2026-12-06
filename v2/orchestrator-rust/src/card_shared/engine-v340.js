@@ -2564,8 +2564,7 @@
   var LAID = ["blind", "death", "mute", "exile", "raving", "mad"];
   var FATES = ["alive", "shade", "grave"];
   var FORM_SENSES = ["blind"];
-  var idListOk = (list, max, ok) => Array.isArray(list) && list.length >= 1 && list.length <= max && new Set(list).size === list.length && list.every(ok);
-  var heirloomOk = (a, item, kin) => [void 0, true].includes(a.exile) && (a.heirloom === void 0 || idListOk(a.heirloom, 5, item)) && (a.heirloomKin === void 0 || a.heirloom && idListOk(a.heirloomKin, 5, kin));
+  var heirloomOk = (a, item) => [void 0, true].includes(a.exile) && (a.heirloom === void 0 || Array.isArray(a.heirloom) && a.heirloom.length >= 1 && a.heirloom.length <= 5 && new Set(a.heirloom).size === a.heirloom.length && a.heirloom.every(item));
   var isForm = (pose) => FORM_KEYS.some((key2) => pose?.[key2] !== void 0);
   function formConditionOk(c, keysOk2, actorOk) {
     if (c.kind === "fate")
@@ -3836,7 +3835,7 @@
         heirs: packDefinitions.flatMap((pack) => Object.entries(pack.avatars ?? {}).filter(([, a]) => a.heirloom).map(([heir, a]) => ({
           heir,
           pieces: a.heirloom,
-          members: Object.values(pack.factions ?? {}).filter((f) => f.members.includes(heir)).flatMap((f) => f.members.filter((m) => m !== heir && m !== f.guard)).concat(a.heirloomKin ?? [])
+          members: Object.values(pack.factions ?? {}).filter((f) => f.members.includes(heir)).flatMap((f) => f.members.filter((m) => m !== heir && m !== f.guard))
         }))),
         ships: Object.values(transports).map((t) => t.place),
         scatter: Object.fromEntries(packDefinitions.flatMap((pack) => Object.entries(pack.items ?? {}).filter(([, i]) => i.scattersAboard).map(([id]) => [
@@ -3860,10 +3859,10 @@
     for (const h of heirloomTable().heirs) {
       const heir = becameOf(s, h.heir);
       if (!alive2(s, heir) || heir !== id && !h.members.some((m) => becameOf(s, m) === id)) continue;
-      const missing = h.pieces.filter((item) => inPlay2(s, item) && !his(s, heir, item));
+      const missing = h.pieces.filter((item) => inPlay2(s, item) ? !his(s, heir, item) : s.items[item] && packThings[item]?.locked?.tool && !gone(s, item));
       if (heir === id) {
         const home = homeOf2(heir, s);
-        if (missing.length) return { ...want(s, missing[0], home && { verb: "bring", at: home }), ...home && { story: true } };
+        if (missing.length) return want(s, missing[0], home && { verb: "bring", at: home });
       } else {
         const piece = missing.find((item) => rootHolder(s, item) !== heir);
         if (piece) return want(s, piece, { verb: "give", to: heir });
@@ -4748,15 +4747,16 @@
   var owns5 = (o, key2) => record5(o) && typeof key2 === "string" && Object.hasOwn(o, key2);
   var idOk3 = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
   var ITEM_IDENTITY_FIELDS = ["name", "art", "tags", "startLevel"];
-  function itemPlacementEffect(items2, places2, avatars, player, choice, effect) {
+  function itemPlacementEffect(items2, places2, avatars, player, choice, effect, mountedItems = []) {
     const fromGround = effect.kind === "fetch_item";
-    if (!owns5(items2, effect.item) || Object.keys(effect).length !== 3) return false;
+    const local = owns5(items2, effect.item);
+    if (!local && !mountedItems.includes(effect.item) || Object.keys(effect).length !== 3) return false;
     if (fromGround)
-      return choice.on === "talk" && choice.humanOnly === true && owns5(places2, effect.from) && effect.from !== choice.at && items2[effect.item].lifecycle !== "fixed" && choice.requires?.some(
+      return local && choice.on === "talk" && choice.humanOnly === true && owns5(places2, effect.from) && effect.from !== choice.at && items2[effect.item].lifecycle !== "fixed" && choice.requires?.some(
         (r) => r.kind === "item_at" && r.item === effect.item && r.place === effect.from
       );
     const localPlace = effect.place === choice.at;
-    const giveRecipient = choice.on === "give" && choice.humanOnly === true && effect.holder === choice.subject && owns5(avatars, effect.holder) && items2[effect.item].lifecycle !== "fixed";
+    const giveRecipient = local && choice.on === "give" && choice.humanOnly === true && effect.holder === choice.subject && owns5(avatars, effect.holder) && items2[effect.item].lifecycle !== "fixed";
     return (localPlace || giveRecipient) && choice.requires?.some(
       (r) => r.kind === "holding" && r.item === effect.item && (r.role === "actor" || r.actor === player)
     );
@@ -4819,7 +4819,31 @@
       }))
     ];
   }
-  function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
+  function mountedItemCycleProblems(packs) {
+    const items2 = Object.assign({}, ...packs.map((p) => p?.items));
+    const problems2 = [];
+    for (const pack of packs) {
+      for (const [id, thing] of Object.entries(pack?.items ?? {})) {
+        const inputs = thing.locked?.consumes;
+        if (!thing.locked?.tool || !Array.isArray(inputs)) continue;
+        for (const input of inputs)
+          if (!owns5(pack.items, input) && !items2[input]?.home)
+            problems2.push(`${pack.id}: item ${id} needs a renewable mounted supply ${input} with a home`);
+      }
+      for (const choice of pack?.choices ?? []) {
+        for (const effect of choice?.effects ?? []) {
+          const item = items2[effect.item];
+          if (!item || owns5(pack.items, effect.item)) continue;
+          if (effect.kind === "retire_item" && !item.home && !item.locked?.tool)
+            problems2.push(`${pack.id}: choice ${choice.id} can only use a renewable mounted item`);
+          if (effect.kind === "place_item" && item.lifecycle === "fixed")
+            problems2.push(`${pack.id}: choice ${choice.id} cannot move a fixed mounted item`);
+        }
+      }
+    }
+    return problems2;
+  }
+  function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], mountedItems = []) {
     const problems2 = [];
     const check = (ok, message) => {
       if (!ok) problems2.push(`${pack.id}: ${message}`);
@@ -4835,8 +4859,8 @@
       const thing = items2[id];
       if (!thing || seen.has(id)) return false;
       if (thing.home) return true;
-      if (owns5(items2, thing.locked?.by))
-        return thing.locked.consumes.every((c) => renews(c, /* @__PURE__ */ new Set([...seen, id])));
+      if (thing.locked?.tool || owns5(items2, thing.locked?.by))
+        return Array.isArray(thing.locked.consumes) && thing.locked.consumes.every((c) => owns5(items2, c) ? renews(c, /* @__PURE__ */ new Set([...seen, id])) : mountedItems.includes(c));
       return drops(id).some(
         (c) => c.repeats && c.effects.filter((e) => e.kind === "retire_item").every((e) => renews(e.item, /* @__PURE__ */ new Set([...seen, id])))
       );
@@ -4864,7 +4888,7 @@
       const lock = i.locked;
       if (lock !== void 0)
         check(
-          record5(lock) && Object.keys(lock).length === 2 && (owns5(items2, lock.by) && lock.by !== id && !items2[lock.by].locked ? i.home === void 0 && owns5(places2, i.holder) : (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home)) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && owns5(places2, items2[c]?.home)),
+          record5(lock) && Object.keys(lock).every((k) => ["by", "consumes", "tool"].includes(k)) && (lock.tool !== void 0 ? owns5(pack.avatars, lock.by) && !i.home && owns5(places2, i.holder) && lock.tool !== id && (owns5(items2, lock.tool) || mountedItems.includes(lock.tool)) && Array.isArray(lock.consumes) && !lock.consumes.includes(lock.tool) : owns5(items2, lock.by) && lock.by !== id && !items2[lock.by].locked ? i.home === void 0 && owns5(places2, i.holder) : (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home)) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && (owns5(places2, items2[c]?.home) || items2[c]?.locked?.tool && renews(c) || lock.tool && !owns5(items2, c) && mountedItems.includes(c))),
           `item ${id} locked needs a maker or its home place, and homed things it consumes`
         );
       if (i.home === void 0 && !i.startsUsed && !i.locked && i.absentReturn === void 0)
@@ -5013,7 +5037,7 @@
   var PACK_SCHEMA_VERSION = 1;
   var AUTHORED_TOPIC_LIMIT = 128;
   function packCompositionProblems(packs) {
-    const problems2 = [], seen = /* @__PURE__ */ new Map(), families = /* @__PURE__ */ new Map();
+    const problems2 = mountedItemCycleProblems(packs), seen = /* @__PURE__ */ new Map(), families = /* @__PURE__ */ new Map();
     let count = 0;
     for (const pack of packs) {
       const stories = Array.isArray(pack?.storyQuests) ? pack.storyQuests : [];
@@ -5471,7 +5495,6 @@
           "canonicalPerson",
           "sealed",
           "heirloom",
-          "heirloomKin",
           "exile"
         ]),
         `avatar ${id} has an unknown field`
@@ -5664,7 +5687,7 @@
             ok = keysOk(c, ["kind", "actor", "item"]) && owns6(avatars, c.actor) && owns6(items2, c.item) && avatars[c.actor].watchItem === c.item;
             break;
           case "holding":
-            ok = keysOk(c, ["kind", "item", "actor", "role"]) && (owns6(items2, c.item) || hub2.items.includes(c.item)) && (c.role === void 0 ? c.actor === hub2.player || owns6(avatars, c.actor) : c.role === "actor" && c.actor === void 0);
+            ok = keysOk(c, ["kind", "item", "actor", "role"]) && (owns6(items2, c.item) || hub2.items.includes(c.item) || mountedItems.includes(c.item)) && (c.role === void 0 ? c.actor === hub2.player || owns6(avatars, c.actor) : c.role === "actor" && c.actor === void 0);
             break;
           case "upgraded":
             ok = keysOk(c, ["kind", "upgrade", "role"]) && idOk4(c.upgrade) && c.role === "actor";
@@ -5831,7 +5854,7 @@
       );
       for (const [n, p] of (Array.isArray(a.poses) ? a.poses : []).entries())
         requirements(p?.requires, `avatar ${id} pose ${n + 1} requires`);
-      check(heirloomOk(a, (item) => owns6(items2, item), (kin) => kin !== id && owns6(avatars, kin)), `avatar ${id} heirloom needs 1 to 5 distinct items of the pack, heirloomKin 1 to 5 other avatars, and exile may only be true`);
+      check(heirloomOk(a, (item) => owns6(items2, item)), `avatar ${id} heirloom needs 1 to 5 distinct items of the pack, and exile may only be true`);
       if (a.canonicalPerson !== void 0)
         check(
           idOk4(a.canonicalPerson),
@@ -5894,10 +5917,9 @@
           "legend",
           "refuels",
           "combatProfile",
-          "wielders",
           "office",
           "scattersAboard"
-        ]) && (i.combatProfile === void 0 || i.combatProfile === "spear") && (i.wielders === void 0 || i.combatProfile && idListOk(i.wielders, 12, (a) => owns6(avatars, a))) && (i.legend === void 0 || textOk2(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk2(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
+        ]) && (i.combatProfile === void 0 || i.combatProfile === "spear") && (i.legend === void 0 || textOk2(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk2(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
           (choice) => Array.isArray(pack.choices) && pack.choices.some((c) => c?.id === choice)
         )) && (anyPlace(i.holder) || owns6(avatars, i.holder)),
         `item ${id} is invalid`
@@ -5991,7 +6013,7 @@
           flags.add(e.key);
         }
         if (["place_item", "fetch_item"].includes(e.kind))
-          valid = itemPlacementEffect(items2, places2, avatars, hub2.player, c, e);
+          valid = itemPlacementEffect(items2, places2, avatars, hub2.player, c, e, mountedItems);
         if (e.kind === "hide_item")
           valid = keysOk(e, ["kind", "item"]) && owns6(items2, e.item) && c.on === "meet";
         if (e.kind === "trust")
@@ -6002,7 +6024,7 @@
           valid = keysOk(e, ["kind", "upgrade"]) && idOk4(e.upgrade) && c.for !== void 0;
         if (e.kind === "bury") valid = keysOk(e, ["kind", "actor"]) && owns6(avatars, e.actor);
         if (e.kind === "retire_item")
-          valid = keysOk(e, ["kind", "item", "waitAtHome", "forGood"]) && (owns6(items2, e.item) || hub2.items.includes(e.item)) && (e.forGood === void 0 || e.forGood === true && e.waitAtHome === void 0 && owns6(items2, e.item) && !items2[e.item].tags?.includes("staple")) && (e.waitAtHome === void 0 || e.waitAtHome === true && items2[e.item]?.home && !items2[e.item].locked) && (c.requires || []).flatMap((r) => r.kind === "any" ? r.conditions : [r]).some(
+          valid = keysOk(e, ["kind", "item", "waitAtHome", "forGood"]) && (owns6(items2, e.item) || hub2.items.includes(e.item) || c.on === "give" && mountedItems.includes(e.item)) && (e.forGood === void 0 || e.forGood === true && e.waitAtHome === void 0 && owns6(items2, e.item) && !items2[e.item].tags?.includes("staple")) && (e.waitAtHome === void 0 || e.waitAtHome === true && items2[e.item]?.home && !items2[e.item].locked) && (c.requires || []).flatMap((r) => r.kind === "any" ? r.conditions : [r]).some(
             (r) => r.item === e.item && (r.kind === "holding" && r.role === "actor" || ["item_near", "item_at"].includes(r.kind) && r.place === c.at)
           );
         if (e.kind === "make_peace") valid = makePeaceOk(pack, e);
@@ -6398,7 +6420,7 @@
     for (const kit of Array.isArray(pack.kits) ? pack.kits : [])
       requirements(kit?.requires, `kit ${kit?.id} requires`);
     checkedConditions.forEach(verifyRefs);
-    problems2.push(...itemCycleProblems(pack, mountedPlaces, hub2?.places || []), ...bookProblems(pack));
+    problems2.push(...itemCycleProblems(pack, mountedPlaces, hub2?.places || [], mountedItems), ...bookProblems(pack));
     return problems2;
   }
 
@@ -7036,7 +7058,7 @@
           (id2) => world.items[id2] && !usedUp(world, id2) && [action.actor, choice.at].includes(rootOf2(world, id2))
         );
         if (!id) continue;
-        const thing = pack.items[id];
+        const thing = packThings[id];
         if (!thing || e.forGood) {
           useUpForGood(world, id, restForGood(id));
         } else {
@@ -7240,10 +7262,7 @@
     const choices = choicesFor(handSnapshot(world), actor);
     return choices.includes(world.actors[actor]?.heldItem) ? world.actors[actor].heldItem : choices[0] ?? null;
   }
-  function activeWeapon(world, actor) {
-    const item = packThings[heldItem(world, actor)];
-    return !item?.wielders || item.wielders.includes(actor) ? item?.combatProfile : void 0;
-  }
+  var activeWeapon = (world, actor) => packThings[heldItem(world, actor)]?.combatProfile;
   var validHeldItems = (world) => Object.values(world.actors || {}).every(
     (actor) => actor.heldItem === void 0 || actor.heldItem === null || typeof actor.heldItem === "string" && Object.hasOwn(world.items, actor.heldItem)
   );
@@ -8061,8 +8080,17 @@
     if (rawThing(id)) tryBack(s, id, returnPlace(s, id));
   }
   var lockedThings = Object.keys(packThings).filter((id) => packThings[id].locked).sort();
+  var craftPlace = (s, id) => {
+    const thing = packThings[id];
+    return thing.locked?.tool ? s.actors[thing.locked.by]?.place : thing.home;
+  };
+  var placeOf3 = (s, id) => s.actors[rootOf3(s, id)]?.place ?? rootOf3(s, id);
+  var toolReady = (s, id) => {
+    const tool = packThings[id].locked.tool;
+    return !tool || s.items[tool] && entityActive(s, tool) && placeOf3(s, tool) === craftPlace(s, id);
+  };
   function craftSupplies(s, id, offered) {
-    const { home, locked } = packThings[id];
+    const { locked } = packThings[id], home = craftPlace(s, id);
     const slots = locked.consumes.map((expected) => {
       const copies = itemCopies(expected).filter(
         (copy) => s.items[copy] && itemTypeMatches(expected, copy) && entityActive(s, copy)
@@ -8082,12 +8110,14 @@
     return slots;
   }
   function settleCrafting(s, a, nameOf3, log) {
+    const weavers = readyWeavers(s);
     for (const id of lockedThings) {
-      const { home, locked } = packThings[id], placeMaker = Boolean(packPlaces[locked.by] && locked.by === home), maker = s.actors[locked.by];
+      const { locked } = packThings[id], home = craftPlace(s, id), placeMaker = Boolean(packPlaces[locked.by] && locked.by === home), maker = s.actors[locked.by];
       if (!usedUp(s, id) || !placeMaker && (!maker || maker.place !== home)) continue;
       if (isWineStock(id) && !wineProductionReady(s)) continue;
       const handed = (!placeMaker && ["give", "trade"].includes(a.kind) && a.target === locked.by || a.kind === "drop" && a.target === home) && locked.consumes.some((expected) => itemTypeMatches(expected, a.item));
-      if (!handed || !entityActive(s, locked.by)) continue;
+      if (!handed || !entityActive(s, locked.by) || !toolReady(s, id)) continue;
+      if (locked.tool && a.kind === "drop" && ambiguousWeave(s, id, weavers)) continue;
       const consumedIds = craftSupplies(s, id, a.item).map(
         (slot) => slot.selected
       );
@@ -8096,8 +8126,9 @@
       for (const copy of consumedIds) consume(s, copy);
       const used = consumedIds.map((copy) => the2(nameOf3(copy)));
       const performer = placeMaker ? a.actor : locked.by;
+      const words = locked.tool ? `${nameOf3(performer)} weaves ${the2(nameOf3(id))} on ${the2(nameOf3(locked.tool))}.` : id === "willows-paddle" ? `${nameOf3(performer)} frees ${the2(nameOf3(id))} with ${used[0]}.` : `${nameOf3(performer)} ${placeMaker ? "presses" : "uses"} ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}${placeMaker ? ` at ${nameOf3(home)}` : ""}. ${capital(the2(nameOf3(id)))} is ready.`;
       log(
-        `${nameOf3(performer)} ${placeMaker ? "presses" : "uses"} ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}${placeMaker ? ` at ${nameOf3(home)}` : ""}. ${capital(the2(nameOf3(id)))} is ready.`,
+        words,
         home,
         {
           actorId: performer,
@@ -8108,17 +8139,29 @@
       );
     }
   }
+  var weaving = lockedThings.filter((id) => packThings[id].locked.tool);
+  var readyWeavers = (s) => weaving.filter((id) => usedUp(s, id) && !gone(s, id) && entityActive(s, packThings[id].locked.by) && toolReady(s, id));
+  function wantsWeavingSupply(s, recipient, item) {
+    return weaving.some((id) => packThings[id].locked.by === recipient && usedUp(s, id) && !gone(s, id) && toolReady(s, id) && packThings[id].locked.consumes.some((expected) => itemTypeMatches(expected, item)));
+  }
+  function ambiguousWeave(s, id, weavers) {
+    const lock = packThings[id].locked;
+    return weavers.some((other) => other !== id && craftPlace(s, other) === craftPlace(s, id) && packThings[other].locked.consumes.some((item) => lock.consumes.includes(item)));
+  }
   function settleReadyCrafts(s, nameOf3, log) {
+    const weavers = readyWeavers(s);
     for (const id of lockedThings) {
-      const { home, locked } = packThings[id];
+      const { locked } = packThings[id], home = craftPlace(s, id);
       if (!home || !usedUp(s, id) || s.actors[locked.by]?.place !== home || !entityActive(s, locked.by)) continue;
       if (isWineStock(id) && !wineProductionReady(s)) continue;
       const consumedIds = craftSupplies(s, id).map((slot) => slot.selected);
-      if (consumedIds.some((copy) => !copy || rootOf3(s, copy) === packThings[copy].home) || !tryBack(s, id, home)) continue;
+      if (locked.tool && (!weavers.includes(id) || ambiguousWeave(s, id, weavers) && !consumedIds.every((copy) => copy && rootOf3(s, copy) === locked.by))) continue;
+      const untouchedSupply = (copy) => !s.items[copy].history.length && packThings[copy].returnsTo?.includes(s.items[copy].holder);
+      if (consumedIds.some((copy) => !copy || rootOf3(s, copy) === packThings[copy].home || locked.tool && untouchedSupply(copy)) || !tryBack(s, id, home)) continue;
       for (const copy of consumedIds) consume(s, copy);
       const used = consumedIds.map((copy) => the2(nameOf3(copy)));
       log(
-        `${nameOf3(locked.by)} uses ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}. ${capital(the2(nameOf3(id)))} is ready.`,
+        locked.tool ? `${nameOf3(locked.by)} weaves ${the2(nameOf3(id))} on ${the2(nameOf3(locked.tool))}.` : `${nameOf3(locked.by)} uses ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}. ${capital(the2(nameOf3(id)))} is ready.`,
         home
       );
     }
@@ -8220,7 +8263,6 @@
     }
     return back;
   }
-  var placeOf3 = (s, id) => s.actors[rootOf3(s, id)]?.place ?? rootOf3(s, id);
   function settleItemMakers(s, nameOf3, log) {
     for (const id of lockedThings) {
       const { by, consumes } = packThings[id].locked;
@@ -8541,16 +8583,16 @@
     if (r.sealed !== void 0 && !(Object.keys(r.sealed).length === 0 && r.requires?.length))
       throw new Error(`Reflection ${r.from}>${r.to} sealed card needs a gate.`);
   var hubDefs = () => (forest_default.reflectionRoutes || []).filter((r) => r.sealed).map((route) => ({ kind: "hub", at: route.from, id: route.to, route }));
-  var boxDefs = () => [
+  var boxDefs = (s) => [
     ...wayDefs().values(),
-    ...itemDefs(),
+    ...itemDefs().map((d) => s && packThings[d.id].locked?.tool ? { ...d, at: craftPlace(s, d.id) } : d),
     ...residentDefs(),
     ...laneDefs(),
     ...crossingDefs(),
     ...hubDefs(),
     ...shipDefs()
   ];
-  var defOf = (box) => boxDefs().find(
+  var defOf = (s, box) => boxDefs(s).find(
     (d) => d.kind === box.kind && d.at === box.at && d.id === box.id
   );
   var ownConditions = (id) => {
@@ -8597,11 +8639,11 @@
         return true;
     }
   }
-  var boxIdOpen = (s, id, actor) => boxDefs().some(
+  var boxIdOpen = (s, id, actor) => boxDefs(s).some(
     (def) => def.id === id && present(s, def) && boxOpen(s, def, actor)
   );
   function boxOpen(s, box, actor = currentActor(s)) {
-    const def = defOf(box);
+    const def = defOf(s, box);
     if (!def) return true;
     switch (def.kind) {
       // A way is open when the traveller can walk it: a gate, a door or the mirror.
@@ -8657,9 +8699,14 @@
     return null;
   }
   function craftedGoal(s, id, actor) {
-    const { by } = packThings[id].locked, home = packThings[id].home;
+    const { by, tool } = packThings[id].locked, home = craftPlace(s, id);
+    if (tool && !toolReady(s, id)) return { kind: "item", target: tool, step: { verb: "bring", at: home } };
     const supplies = craftSupplies(s, id);
     const missing = supplies.filter((slot) => !slot.selected);
+    if (tool) {
+      const supply = missing[0] ?? supplies.find((slot) => rootHolder(s, slot.selected) !== by);
+      return supply ? { kind: "item", target: supply.expected, step: { verb: "give", to: by } } : null;
+    }
     if (!missing.length) return null;
     const selected = new Set(supplies.map((slot) => slot.selected));
     const held3 = missing.flatMap((slot) => slot.copies).find((copy) => !selected.has(copy) && rootHolder(s, copy) === actor);
@@ -8766,7 +8813,7 @@
     }
   }
   function boxWant(s, box, actor = currentActor(s)) {
-    const def = defOf(box);
+    const def = defOf(s, box);
     return def ? wantOf3(s, def, actor) : null;
   }
   function boxFor(s, def, actor, open) {
@@ -8789,7 +8836,7 @@
       seen.add(k);
       out.push(boxFor(s, def, actor, open));
     };
-    const here = boxDefs().filter((d) => d.at === place2);
+    const here = boxDefs(s).filter((d) => d.at === place2);
     for (const def of here) {
       if (!present(s, def)) continue;
       switch (def.kind) {
@@ -11398,7 +11445,7 @@
     return !needed(s, other, receive) && !hostile(s, other, actor) && (needed(s, other, give) || tradeDecision(s, actor, give, receive).accepted);
   }
   function giftWilling(s, item, recipient) {
-    return controlledByHuman(s, recipient) || needed(s, recipient, item) || valueOf(s, recipient, item) >= 2;
+    return controlledByHuman(s, recipient) || needed(s, recipient, item) || wantsWeavingSupply(s, recipient, item) || valueOf(s, recipient, item) >= 2;
   }
   var REFUSAL_REASONS = ["grudge", "needs-it", "wants-something-else"];
   var REFUSED_VERBS = ["give", "trade", "ask", "accompany", "eat"];

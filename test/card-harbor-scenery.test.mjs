@@ -19,6 +19,7 @@ import {
   packDefinition,
   packDefinitions,
   hub,
+  packThings,
 } from "../v2/card-game/pack-registry.mjs";
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
 
@@ -100,6 +101,7 @@ describe("harbor scenery follows the ship", () => {
         pack,
         hub,
         packDefinitions.flatMap((p) => Object.keys(p.places)),
+        Object.keys(packThings),
       ),
     ).toEqual([]);
     pack.crossings.find((c) => c.from === harbor).scenery.backdrop =
@@ -109,6 +111,7 @@ describe("harbor scenery follows the ship", () => {
         pack,
         hub,
         packDefinitions.flatMap((p) => Object.keys(p.places)),
+        Object.keys(packThings),
       ).some((p) => p.includes("scenery")),
     ).toBe(true);
   });

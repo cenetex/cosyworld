@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 98,
+  "revision": 100,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -4810,7 +4810,7 @@
         "latch": [],
         "live": [],
         "recipe": {
-          "by": "greek-loom",
+          "by": "greek-story-sophocles-women-of-trachis-first",
           "consumes": [
             "greek-wool-fillets"
           ]
@@ -5030,6 +5030,30 @@
           ],
           "resident": [
             "greek-story-euripides-andromache-second"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-bowstring",
+        "kind": "recipe",
+        "title": "Bowstring is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-story-euripides-phoenician-women-first",
+          "consumes": [
+            "greek-wool-fillets"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-wool-fillets"
           ]
         }
       },
@@ -5412,7 +5436,7 @@
             "greek-story-aristophanes-peace-heard"
           ],
           "item": [
-            "greek-story-aristophanes-peace-object"
+            "willows-rope"
           ]
         }
       },
@@ -13500,7 +13524,7 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-story-aristophanes-peace-object,role=actor)"
+              "atom": "holding(item=willows-rope,role=actor)"
             },
             {
               "op": "atom",
@@ -13508,14 +13532,14 @@
             }
           ]
         },
-        "words": "greek-story-aristophanes-peace-heard is set and the traveler holds Hauling Rope and greek-story-aristophanes-peace-outcome not chosen yet",
-        "ids": "greek-story-aristophanes-peace-heard is set and the traveler holds greek-story-aristophanes-peace-object and greek-story-aristophanes-peace-outcome not chosen yet",
+        "words": "greek-story-aristophanes-peace-heard is set and the traveler holds Rope and greek-story-aristophanes-peace-outcome not chosen yet",
+        "ids": "greek-story-aristophanes-peace-heard is set and the traveler holds willows-rope and greek-story-aristophanes-peace-outcome not chosen yet",
         "latch": [
           "choice_unset(key=greek-story-aristophanes-peace-outcome)",
           "flag(key=greek-story-aristophanes-peace-heard,value=true)"
         ],
         "live": [
-          "holding(item=greek-story-aristophanes-peace-object,role=actor)"
+          "holding(item=willows-rope,role=actor)"
         ],
         "prerequisites": {
           "act": [
@@ -13525,7 +13549,7 @@
             "greek-story-aristophanes-peace-heard"
           ],
           "item": [
-            "greek-story-aristophanes-peace-object"
+            "willows-rope"
           ]
         },
         "at": "greek-divine-heights",
@@ -13551,7 +13575,7 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-story-aristophanes-peace-object,role=actor)"
+              "atom": "holding(item=willows-rope,role=actor)"
             },
             {
               "op": "atom",
@@ -13559,14 +13583,14 @@
             }
           ]
         },
-        "words": "greek-story-aristophanes-peace-heard is set and the traveler holds Hauling Rope and greek-story-aristophanes-peace-outcome not chosen yet",
-        "ids": "greek-story-aristophanes-peace-heard is set and the traveler holds greek-story-aristophanes-peace-object and greek-story-aristophanes-peace-outcome not chosen yet",
+        "words": "greek-story-aristophanes-peace-heard is set and the traveler holds Rope and greek-story-aristophanes-peace-outcome not chosen yet",
+        "ids": "greek-story-aristophanes-peace-heard is set and the traveler holds willows-rope and greek-story-aristophanes-peace-outcome not chosen yet",
         "latch": [
           "choice_unset(key=greek-story-aristophanes-peace-outcome)",
           "flag(key=greek-story-aristophanes-peace-heard,value=true)"
         ],
         "live": [
-          "holding(item=greek-story-aristophanes-peace-object,role=actor)"
+          "holding(item=willows-rope,role=actor)"
         ],
         "prerequisites": {
           "act": [
@@ -13576,7 +13600,7 @@
             "greek-story-aristophanes-peace-heard"
           ],
           "item": [
-            "greek-story-aristophanes-peace-object"
+            "willows-rope"
           ],
           "resident": [
             "greek-story-aristophanes-peace-second"
@@ -13592,7 +13616,7 @@
         ],
         "gives": [],
         "retires": [
-          "greek-story-aristophanes-peace-object"
+          "willows-rope"
         ]
       },
       {
@@ -23914,18 +23938,6 @@
         ]
       },
       {
-        "id": "greek-story-aristophanes-peace-object",
-        "name": "Hauling Rope",
-        "holder": "greek-piraeus-pilot",
-        "consumedBy": [
-          "greek-story-aristophanes-peace-second-answer"
-        ],
-        "readBy": [
-          "act:greek-story-aristophanes-peace-first-answer",
-          "act:greek-story-aristophanes-peace-second-answer"
-        ]
-      },
-      {
         "id": "greek-story-aristophanes-lysistrata-object",
         "name": "Treasury Key",
         "holder": "greek-story-aristophanes-knights-first",
@@ -25325,7 +25337,7 @@
       ],
       "act:greek-story-aristophanes-peace-first-answer": [
         "flag:greek-story-aristophanes-peace-heard",
-        "item:greek-story-aristophanes-peace-object",
+        "item:willows-rope",
         "place:greek-divine-heights",
         "resident:greek-story-aristophanes-peace-first"
       ],
@@ -25335,7 +25347,7 @@
       ],
       "act:greek-story-aristophanes-peace-second-answer": [
         "flag:greek-story-aristophanes-peace-heard",
-        "item:greek-story-aristophanes-peace-object",
+        "item:willows-rope",
         "place:greek-divine-heights",
         "resident:greek-story-aristophanes-peace-second"
       ],
@@ -26396,6 +26408,10 @@
         "item:greek-olive-branch",
         "resident:greek-aethra"
       ],
+      "item:greek-bowstring": [
+        "item:greek-wool-fillets",
+        "resident:greek-story-euripides-phoenician-women-first"
+      ],
       "item:greek-bread": [
         "item:greek-water-jar",
         "item:greek-wheat",
@@ -26432,7 +26448,7 @@
       ],
       "item:greek-shelter-blanket": [
         "item:greek-wool-fillets",
-        "resident:greek-loom"
+        "resident:greek-story-sophocles-women-of-trachis-first"
       ],
       "item:greek-story-aeschylus-agamemnon-object": [
         "choice:greek-atreid-account=aeschylus",
@@ -28252,11 +28268,6 @@
       "class": "live",
       "words": "the traveler holds greek-story-aristophanes-lysistrata-object"
     },
-    "holding(item=greek-story-aristophanes-peace-object,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds greek-story-aristophanes-peace-object"
-    },
     "holding(item=greek-story-aristophanes-thesmophoria-object,role=actor)": {
       "kind": "holding",
       "class": "live",
@@ -28326,6 +28337,11 @@
       "kind": "holding",
       "class": "live",
       "words": "the traveler holds greek-wine-skin"
+    },
+    "holding(item=willows-rope,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds willows-rope"
     },
     "in_hand(item=cloth)": {
       "kind": "in_hand",

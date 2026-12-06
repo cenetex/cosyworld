@@ -98,7 +98,7 @@ mod tests {
         assert!(!narrator("attic"));
         assert!(voice("willows-camp").contains("first person"));
         assert!(consistent(
-            "I paced it at supper. Nine now.",
+            "I feel the tent rope pull against my sand.",
             "willows-camp"
         ));
         assert!(consistent("We lean to count again.", "willows-thicket"));

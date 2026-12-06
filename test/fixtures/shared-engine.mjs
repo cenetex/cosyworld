@@ -14,8 +14,8 @@ const read = (path) =>
 export function currentSharedEngine(transform = (source) => source) {
   return sharedEngine(newest(read("rules.json")), transform);
 }
-export const PACK_ITEM_FIELD_SINCE = { refuels: 251, combatProfile: 286, office: 310, returnsTo: 321, scattersAboard: 333, wielders: 340 };
-const HEIRLOOM_SINCE = { heirloom: 333, heirloomKin: 340 };
+export const PACK_ITEM_FIELD_SINCE = { refuels: 251, combatProfile: 286, office: 310, returnsTo: 321, scattersAboard: 333, wielders: 343 };
+const HEIRLOOM_SINCE = { heirloom: 333, heirloomKin: 343 };
 const GUARD_FIELDS_SINCE = 251;
 const HOLDER_ANYWHERE_SINCE = 257;
 const ANCHORED_SINCE = 263;
@@ -37,6 +37,7 @@ const PLACE_CRAFTING_SINCE = 326;
 const SOLAR_TEMPLE_SINCE = 324;
 const ITEM_MAKERS_SINCE = 329;
 export const FORM_CURSES_SINCE = 339;
+export const WEAVERS_SINCE = 340;
 const HEIRLOOMS_SINCE = 333;
 const PRESS_MAKERS = {
   "greek-wine-press": "greek-story-aristophanes-acharnians-first",
@@ -116,8 +117,43 @@ const unanchor = (people) => {
       a.stayUntil = anchored.until;
   }
 };
+function separateRopes(content, packs) {
+  const greek = packs.find((pack) => pack.id === "greek-drama");
+  const island = packs.find((pack) => pack.id === "willows");
+  const old = "greek-story-aristophanes-peace-object", rope = "willows-rope", bank = "willows-bank";
+  if (!island?.items[rope]?.locked?.tool || !greek) return;
+  island.revision = 10;
+  greek.revision = Math.min(greek.revision, 98);
+  Object.assign(island.items[rope], { holder: "willows-swede", name: "Tent Rope" });
+  delete island.items[rope].tags;
+  delete island.items[rope].locked;
+  const paddle = island.items["willows-paddle"];
+  delete paddle.home;
+  delete paddle.startsUsed;
+  delete paddle.locked;
+  paddle.sealed = {};
+  paddle.requires = [{ kind: "any", conditions: [
+    { kind: "item_at", item: rope, place: bank },
+    { kind: "not", condition: { kind: "item_at", item: "willows-paddle", place: bank } },
+  ] }];
+  greek.items[old] = { name: "Hauling Rope", holder: "greek-piraeus-pilot",
+    art: "assets/greek-drama/repertoire-greek-story-aristophanes-peace-object.webp",
+    seed: "The object Trygaeus asks you to bring to the dispute." };
+  greek.release.items.push(old);
+  greek.avatars["greek-piraeus-pilot"].values[old] = 5;
+  for (const choice of greek.choices.filter((c) => c.workId === "aristophanes-peace")) {
+    for (const part of [...choice.requires, ...choice.effects]) {
+      if (part.item !== rope) continue;
+      part.item = old;
+      if (part.kind === "retire_item") part.forGood = true;
+    }
+  }
+  delete content.files["v2/card-game/merged-items.json"]?.[old];
+}
+
 export function contentFor(version, content = JSON.parse(read("content.json"))) {
   const packs = content.files["v2/card-game/packs.json"];
+  if (version < 341) separateRopes(content, packs.packs);
   if (version < SOLAR_TEMPLE_SINCE) {
     packs.packs = packs.packs.filter((pack) => pack.id !== "solar-temple");
     content.files["v2/card-game/world-history.json"] = JSON.parse(readFileSync(
@@ -129,6 +165,13 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
   if (version < ANCHORED_SINCE) unanchor(content.files["v2/card-game/forest.json"].people);
   for (const pack of packs.packs) {
     for (const item of Object.values(pack.items || {})) {
+      if (version < WEAVERS_SINCE && item.locked?.tool) {
+        if (item.name === "Linen") item.locked = { by: item.locked.tool, consumes: item.locked.consumes };
+        else {
+          delete item.locked;
+          delete item.startsUsed;
+        }
+      }
       for (const [field, since] of Object.entries(PACK_ITEM_FIELD_SINCE))
         if (version < since) delete item[field];
       if (version < PLACE_CRAFTING_SINCE && PRESS_MAKERS[item.locked?.by])
@@ -174,7 +217,10 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
           delete pose.curses;
         }
       if (version < HEIRLOOMS_SINCE) for (const key of ["heirloom", "exile"]) delete a[key];
-      for (const [field, since] of Object.entries(HEIRLOOM_SINCE)) if (version < since) delete a[field];
+      if (version < HEIRLOOM_SINCE.heirloomKin) {
+        delete a.heirloomKin;
+        if (!a.exile) delete a.heirloom;
+      }
     }
     if (version < WAR_BOUGH_NAME_SINCE) unnameBoughs(pack);
     if (version < ROAMING_SINCE && pack.recital) pack.avatars[pack.recital.actor].roamingQuest = "latest-completion";

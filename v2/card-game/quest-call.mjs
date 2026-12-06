@@ -17,6 +17,8 @@ export function callTeller(s, viewer, owner) {
 
 export function completionWords(actor, want, owner) {
   if (want.step?.verb === "call") return `${nameOf(actor)} calls the ship for ${nameOf(owner)}.`;
+  if (want.step?.verb === "bring" && want.kind === "person")
+    return `${nameOf(actor)} brings ${nameOf(want.target)} to ${nameOf(want.step.to ?? want.step.at)}.`;
   return want.kind === "item"
     ? `${nameOf(want.step?.verb === "give" ? want.step.to : actor)} has ${theName(want.target)} at last.`
     : want.kind === "place"
