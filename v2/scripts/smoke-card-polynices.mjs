@@ -12,7 +12,6 @@ import { profiles } from "../card-game/memory.mjs";
 import { questFor } from "../card-game/talk-quest.mjs";
 import { heldOf, holdQuest } from "../card-game/want.mjs";
 import { openGreekGate } from "../../test/helpers/greek-gate.mjs";
-import { greekTravelTargets } from "../../test/helpers/greek-travel.mjs";
 import {
   clearSelection,
   readyActionButton,
@@ -308,7 +307,7 @@ try {
       }));
       assert.equal(musicBefore.loop, false);
       assert.ok(musicBefore.duration > 30);
-      for (const place of greekTravelTargets(hollow, "greek-courtyard")) {
+      for (const place of ["greek-battlefield", "greek-gate"]) {
         await clearSelection(page);
         await selectCard(page, place, { touch: width === 390 });
         await readyActionButton(page, "move").click();
@@ -325,12 +324,12 @@ try {
       });
       await page.waitForFunction(() => window.funeralSong.ended);
       await page.waitForFunction(() => !document.querySelector("#room-music").paused);
-      assert.match(await page.locator("#room-music").getAttribute("src"), /greek-courtyard/);
+      assert.match(await page.locator("#room-music").getAttribute("src"), /greek-gate/);
       const completedRites = (await state()).packs["greek-drama"];
       await page.reload();
       await settle();
       assert.deepEqual((await state()).packs["greek-drama"], completedRites, "Reload keeps the final rite");
-      assert.equal((await state()).actors.vale.place, "greek-courtyard");
+      assert.equal((await state()).actors.vale.place, "greek-gate");
       assert.equal(await page.evaluate(() => Boolean(window.funeralSong)), false);
       console.log(JSON.stringify({ width, funeralMusic: musicBefore, travelled: true, ended: true, reload: true }));
       // The met funeral quest goes on the last rite and pays a traveler no XP:
