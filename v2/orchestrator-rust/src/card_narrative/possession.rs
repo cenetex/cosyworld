@@ -1,5 +1,3 @@
-//! Ground explicit, present-tense claims about game items before a speaker's
-//! words become part of the conversation.
 use super::{custody, kind, listener, name, profiles, Context};
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
@@ -30,8 +28,6 @@ fn words(text: &str) -> Vec<String> {
     result
 }
 
-// Longest full names win. Short names can represent several real items: a
-// speaker carrying Olive Oil may call it oil, but cannot call it Black cloth.
 #[derive(Default)]
 struct Names {
     labels: BTreeMap<Vec<String>, Vec<String>>,
@@ -82,7 +78,6 @@ fn catalog() -> &'static Catalog {
             match profile["kind"].as_str() {
                 Some("item") => {
                     catalog.items.insert(label, id);
-                    // Last nouns cover Olive Oil, Black cloth, Household Token, etc.
                     if label.len() > 1 {
                         let noun = &label[label.len() - 1..];
                         if noun[0].len() >= 3
@@ -167,8 +162,6 @@ struct Scene<'a> {
 }
 
 impl Scene<'_> {
-    // An empty candidate set means the words name a person whose current
-    // inventory cannot be verified. Never guess between ambiguous pronouns.
     fn owner<'a>(&'a self, words: &[String]) -> Option<(Vec<&'a str>, usize)> {
         let token = first(words);
         let ids = match token {
@@ -234,7 +227,6 @@ impl Scene<'_> {
                 .iter()
                 .any(|a| a.id == owner && a.holding.iter().any(|item| item == id));
         }
-        // Older local saves sent a bounded list of named holdings as a fact.
         let label = name(id);
         ctx.entities
             .iter()
@@ -254,18 +246,31 @@ impl Scene<'_> {
             })
     }
 
-    // The items can follow their owner ("you carry the oil") or precede
-    // them in a relative clause ("the oil you're carrying").
     fn owner_verb<'a, 'b>(
         &'a self,
         words: &'b [String],
     ) -> Option<(Vec<&'a str>, bool, &'b [String])> {
         const ADVERBS: &[&str] = &["now", "still", "already", "currently"];
         let (owners, len) = self.owner(words)?;
-        let after_subject = skip(&words[len..], ADVERBS);
+        let after_owner = &words[len..];
+        let after_subject = if matches!(first(words), "my" | "your" | "his" | "her" | "their")
+            || first(after_owner) == "'s"
+        {
+            let hand = skip(after_owner, &["'s"]);
+            if matches!(first(hand), "hand" | "hands") {
+                &hand[1..]
+            } else {
+                after_owner
+            }
+        } else {
+            after_owner
+        };
+        let after_subject = skip(after_subject, ADVERBS);
         let verb = skip(skip(after_subject, &["am", "are", "is", "'s"]), ADVERBS);
         let hand = match first(verb) {
-            "hold" | "holds" | "holding" => true,
+            "hold" | "holds" | "holding" | "clutch" | "clutches" | "clutching" | "grip"
+            | "grips" | "gripping" | "cradle" | "cradles" | "cradling" | "wield" | "wields"
+            | "wielding" => true,
             "carry" | "carries" | "carrying" | "have" | "has" => false,
             "got" if first(after_subject) == "'s" => false,
             _ => return None,
@@ -278,8 +283,45 @@ impl Scene<'_> {
         (first(object) != "to").then_some((owners, hand, object))
     }
 
+    fn pronoun_claim(&self, owners: &[&str], object: &[String], hand: bool) -> Option<bool> {
+        if !matches!(first(object), "it" | "them") {
+            return None;
+        }
+        let tail = skip(&object[1..], &["now", "still"]);
+        let explicit_hand = self.hand_owner(tail);
+        if !tail.is_empty() && explicit_hand.is_none() {
+            return None;
+        }
+        let ctx = self.context;
+        let named = ctx
+            .outcome
+            .as_ref()
+            .filter(|o| o.card.receive.is_none())
+            .and_then(|o| o.card.item.as_deref())
+            .or_else(|| ctx.focus.as_deref().filter(|id| kind(id, "item")));
+        if let Some(id) = named {
+            return Some(
+                !owners.is_empty()
+                    && owners.iter().all(|owner| self.holds(owner, id, hand))
+                    && explicit_hand.is_none_or(|hands| {
+                        !hands.is_empty() && hands.iter().all(|owner| self.holds(owner, id, true))
+                    }),
+            );
+        }
+        let owners = explicit_hand.as_deref().unwrap_or(owners);
+        (hand || explicit_hand.is_some()).then(|| {
+            !owners.is_empty()
+                && owners.iter().all(|owner| {
+                    custody::hand_item(ctx, owner).is_some_and(|id| self.holds(owner, id, true))
+                })
+        })
+    }
+
     fn subject_claim(&self, words: &[String]) -> Option<bool> {
         let (owners, hand, object) = self.owner_verb(words)?;
+        if let Some(supported) = self.pronoun_claim(&owners, object, hand) {
+            return Some(supported);
+        }
         let (items, rest) = item_list(object);
         if items.is_empty() {
             let verb = words[..words.len() - object.len()]
@@ -298,8 +340,6 @@ impl Scene<'_> {
     fn item_claim(&self, words: &[String]) -> Option<bool> {
         let (items, rest) = item_list(words);
         if items.is_empty() {
-            // An unfamiliar object can still be an explicit physical claim:
-            // "a jeweled dagger in your hand". Keep the noun phrase local.
             if physical_noun(words, true)
                 && words.iter().skip(2).take(4).enumerate().any(|(i, w)| {
                     w == "in"
@@ -314,7 +354,6 @@ impl Scene<'_> {
             return None;
         }
         if let Some((owners, hand, object)) = self.owner_verb(skip(rest, &["that", "which"])) {
-            // "The oil you carry" has no direct object after "carry".
             if !object
                 .first()
                 .is_some_and(|w| matches!(w.as_str(), "a" | "an" | "the" | "my" | "your"))
@@ -351,8 +390,6 @@ impl Scene<'_> {
     }
 }
 
-// An unrecognized noun after an explicit physical "holding a/the ..." is
-// equally unsupported. Everyday non-item expressions remain available.
 fn physical_noun(object: &[String], hand: bool) -> bool {
     let noun = skip(
         object,
@@ -430,8 +467,6 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
             {
                 return false;
             }
-            // Never reinterpret the middle of a matched full item name as a
-            // second, shorter item. "Black cloth" refers to that exact card.
             at += catalog().items.prefix(tail).map_or(1, |(_, len)| len);
         }
     }
@@ -474,6 +509,9 @@ mod tests {
                 "Vale. I see the oil and cloth in your hands. Good.",
             ),
             ("vale", "I've got the oil."),
+            ("greek-ismene", "Vale clutches the cloth."),
+            ("greek-ismene", "Your hands hold the oil."),
+            ("greek-ismene", "Vale’s hands are gripping the oil."),
             ("vale", "Vale is carrying the household token."),
             (
                 "vale",
@@ -484,6 +522,8 @@ mod tests {
             ("vale", "Vale has the token."),
             ("greek-ismene", "The token is yours to keep now, Vale."),
             ("vale", "I am holding a jeweled dagger."),
+            ("vale", "I'm holding it."),
+            ("greek-ismene", "You have it."),
             ("vale", "I see a jeweled dagger in your hand."),
             ("greek-ismene", "I see the oil you’re holding."),
             ("greek-ismene", "Look at the cloth Vale is carrying."),
@@ -501,6 +541,7 @@ mod tests {
         for (speaker, line) in [
             ("vale", "Ismene has the oil and the household token."),
             ("vale", "She is holding the oil."),
+            ("vale", "Your hands cradle the Olive Oil."),
             ("vale", "I see the oil in your hands."),
             ("vale", "The Olive Oil is with Ismene now."),
             ("greek-ismene", "The token is mine."),
@@ -513,6 +554,7 @@ mod tests {
             ("greek-ismene", "Happy to help you carry the oil, Vale."),
             ("greek-ismene", "Show me the cloth you have to bring."),
             ("vale", "I have a question."),
+            ("vale", "You have it all wrong."),
             ("vale", "I hold my breath."),
             ("vale", "I hold a grudge."),
             ("vale", "I hold the door open."),
@@ -524,6 +566,17 @@ mod tests {
         ] {
             assert!(consistent(line, &c, speaker), "{line}");
         }
+    }
+
+    #[test]
+    fn physical_pronouns_use_the_focused_item_or_the_visible_hand() {
+        let mut c = scene();
+        c.focus = Some("greek-oil-flask".into());
+        assert!(consistent("You have it.", &c, "vale"));
+        assert!(!consistent("You have it.", &c, "greek-ismene"));
+        c.focus = None;
+        assert!(consistent("You're holding it.", &c, "vale"));
+        assert!(!consistent("You're holding it.", &c, "greek-ismene"));
     }
 
     #[test]
