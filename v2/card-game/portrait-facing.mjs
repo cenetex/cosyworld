@@ -35,6 +35,7 @@ const groups = {
     ...sleepPortraitAssets.filter((file) => file.includes("/shared/")),
     ...castCombatFacings("right"),
     ...rarityPortraitAssets.filter((file) => file.startsWith("assets/combat/")),
+    "assets/greek-drama/ajax-mad.webp",
     "assets/greek-drama/academy-socrates.webp",
     "assets/greek-drama/academy-plato.webp",
     "assets/greek-drama/academy-aristotle.webp",
