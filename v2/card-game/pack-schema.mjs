@@ -238,8 +238,9 @@ export function packProblems(
   hub,
   mountedPlaces = [],
   mountedItems = [],
-  { warnings = [], mountedAvatars = [] } = {},
+  options = {},
 ) {
+  const warnings = Array.isArray(options) ? options : options.warnings ?? [];
   const problems = [];
   const check = (ok, message) => {
     if (!ok) problems.push(`${pack?.id || "pack"}: ${message}`);
@@ -2030,11 +2031,10 @@ export function packProblems(
   for (const kit of Array.isArray(pack.kits) ? pack.kits : [])
     requirements(kit?.requires, `kit ${kit?.id} requires`);
   checkedConditions.forEach(verifyRefs);
-  problems.push(...itemCycleProblems(pack, mountedPlaces, hub?.places || [], mountedItems, mountedAvatars), ...bookProblems(pack));
+  problems.push(...itemCycleProblems(pack, mountedPlaces, hub?.places || [], mountedItems, options.mountedAvatars), ...bookProblems(pack));
   return problems;
 }
 
-// Notes for authors that do not fail a pack.
 // A pack Give choice intercepts the trust awarded for a staged want.
 // Add a trust effect to the choice to credit that gift.
 export function packWarnings(pack, hub, mountedPlaces, mountedItems, mountedAvatars) {
