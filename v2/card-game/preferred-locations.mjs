@@ -18,19 +18,18 @@ export function standingEntry(place, backdrop, catalog) {
   }
   if (!/^elysium-void-\d{3}$/u.test(place)) return null;
   const source = catalog[voidStandingSources[file]];
-  // Reuse the painting's floor coordinates without borrowing its cast assignments.
   return source ? { spots: source.backdrops?.[file]?.spots || source.spots } : null;
 }
 
 // Spots use full painting percentages: x, feet y, and portrait size multiplier.
 export function preferredLocations(place, backdrop, ids, catalog = {}) {
-  const { spots, avatars = {} } = standingEntry(place, backdrop, catalog) ?? {};
+  const { spots, avatars } = standingEntry(place, backdrop, catalog) ?? {};
   if (!Array.isArray(spots) || spots.length < ids.length) return {};
   const available = new Set(spots.map((_, index) => index));
   const result = {};
   const sorted = [...ids].sort();
   for (const id of sorted) {
-    const index = avatars[id];
+    const index = avatars?.[id];
     if (Number.isInteger(index) && available.has(index)) {
       result[id] = spots[index];
       available.delete(index);

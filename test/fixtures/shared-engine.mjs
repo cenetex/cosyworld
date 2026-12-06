@@ -182,8 +182,6 @@ let historicalElysium;
 function restoreHistoricalElysium(packs) {
   const index = packs.findIndex((pack) => pack.id === "elysium" && pack.revision > 7);
   if (index < 0) return;
-  // A live world replays with its recorded content hash. Test runtimes combine
-  // current content with frozen rules and need the matching Void catalog.
   historicalElysium ??= JSON.parse(execFileSync("git", [
     "show", "5d7bc9868059f62456f7c09a21fd697a735816bf:v2/card-game/packs.json",
   ], { encoding: "utf8", maxBuffer: 64 << 20 })).packs.find((pack) => pack.id === "elysium");

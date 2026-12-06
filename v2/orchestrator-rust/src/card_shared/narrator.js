@@ -1899,6 +1899,7 @@
 
   // v2/card-game/world/elysium-frontier.mjs
   var OBSERVATORY = "elysium-observatory";
+  var MAX_FRONTIER_ROOM = 99;
   var sightingStones = ["outer", "middle", "inner"].map(
     (ring) => `elysium-ring-${ring}`
   );
@@ -1923,6 +1924,39 @@
     for (let next = product + 1; next <= limit; next++)
       if (prime(next)) return next;
     return null;
+  }
+  function frontierGraph() {
+    const numbers2 = /* @__PURE__ */ new Set(), primes = /* @__PURE__ */ new Set([2, 3, 5, 7]);
+    const products2 = [], primeParents = /* @__PURE__ */ new Map();
+    for (let number = 10; number <= MAX_FRONTIER_ROOM; number++) {
+      let remainder = number, factors = 0;
+      for (const prime2 of primes) {
+        while (remainder % prime2 === 0) {
+          remainder /= prime2;
+          factors++;
+        }
+      }
+      if (remainder !== 1 || factors < 2 || factors > 3) continue;
+      numbers2.add(number);
+      products2.push(number);
+      const nextPrime = companionPrime(number, MAX_FRONTIER_ROOM);
+      if (nextPrime !== null) {
+        primes.add(nextPrime);
+        numbers2.add(nextPrime);
+        if (!primeParents.has(nextPrime)) primeParents.set(nextPrime, number);
+      }
+    }
+    return { numbers: numbers2, products: products2, primeParents };
+  }
+  var frontierLayout = frontierGraph();
+  var { numbers, products } = frontierLayout;
+  function previousFrontierProduct(number) {
+    const index = products.indexOf(number);
+    return index === -1 ? null : products[index - 1] ?? 9;
+  }
+  function frontierEntityRoom(id) {
+    const match = /^elysium-(?:void|frontier-resident|frontier-relic)-(\d{3})$/u.exec(id);
+    return match && numbers.has(Number(match[1])) ? voidRoom(Number(match[1])) : null;
   }
   var discovery = (world, number) => world.elysiumFrontier?.[voidRoom(number)];
   var previousDiscovery = (world, number) => world.elysiumCoordinates?.[voidRoom(number)];
@@ -1982,42 +2016,6 @@
       if (item?.holder === previous[index] && item.history?.length === 0)
         item.holder = starts[index];
     });
-  }
-
-  // v2/card-game/world/elysium-frontier-content.mjs
-  var MAX_FRONTIER_ROOM = 99;
-  var FIRST_FRONTIER_ROOM = 10;
-  function frontierGraph() {
-    const numbers2 = /* @__PURE__ */ new Set(), primes = /* @__PURE__ */ new Set([2, 3, 5, 7]);
-    const products2 = [], primeParents2 = /* @__PURE__ */ new Map();
-    for (let number = FIRST_FRONTIER_ROOM; number <= MAX_FRONTIER_ROOM; number++) {
-      let remainder = number, factors = 0;
-      for (const prime2 of primes) {
-        while (remainder % prime2 === 0) {
-          remainder /= prime2;
-          factors++;
-        }
-      }
-      if (remainder !== 1 || factors < 2 || factors > 3) continue;
-      numbers2.add(number);
-      products2.push(number);
-      const nextPrime = companionPrime(number, MAX_FRONTIER_ROOM);
-      if (nextPrime !== null) {
-        primes.add(nextPrime);
-        numbers2.add(nextPrime);
-        if (!primeParents2.has(nextPrime)) primeParents2.set(nextPrime, number);
-      }
-    }
-    return { numbers: numbers2, products: products2, primeParents: primeParents2 };
-  }
-  var { numbers, products, primeParents } = frontierGraph();
-  function previousFrontierProduct(number) {
-    const index = products.indexOf(number);
-    return index === -1 ? null : products[index - 1] ?? 9;
-  }
-  function frontierEntityRoom(id) {
-    const match = /^elysium-(?:void|frontier-resident|frontier-relic)-(\d{3})$/u.exec(id);
-    return match && numbers.has(Number(match[1])) ? voidRoom(Number(match[1])) : null;
   }
 
   // v2/card-game/world/elysium-coordinates.mjs

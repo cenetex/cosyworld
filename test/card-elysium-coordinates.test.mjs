@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { expect, it } from "vitest";
 import { entityActive } from "../v2/card-game/pack-registry.mjs";
@@ -9,6 +9,7 @@ import { coordinateNarrative } from "../v2/card-game/world/elysium-coordinates.m
 import { candidates } from "../v2/card-game/world/arcana.mjs";
 import { act, reload } from "./helpers/play.mjs";
 import { stepToward } from "./helpers/c-find.mjs";
+import { contentFor } from "./fixtures/shared-engine.mjs";
 
 const room = (n) => `elysium-void-${String(n).padStart(3, "0")}`;
 const [outer, middle, inner] = ["outer", "middle", "inner"].map((ring) => `elysium-ring-${ring}`);
@@ -120,10 +121,9 @@ it("commits the first chamber pair for both shared travelers", () => {
 });
 
 it("keeps all authored discoveries and their resident identities from rules 351", () => {
-  const base = "5d7bc9868:v2/orchestrator-rust/src/card_shared";
-  const read = (file) => execFileSync("git", ["show", `${base}/${file}`], { encoding: "utf8", maxBuffer: 64 << 20 });
-  const sandbox = { cardContent: JSON.parse(read("content.json")) };
-  runInNewContext(read("engine-v351.js").replace(
+  const engine = new URL("../v2/orchestrator-rust/src/card_shared/engine-v351.js", import.meta.url);
+  const sandbox = { cardContent: contentFor(351) };
+  runInNewContext(readFileSync(engine, "utf8").replace(
     "globalThis.cardShared =", "globalThis.rules = {createWorld, legalActions, play}; globalThis.cardShared =",
   ), sandbox);
   const prior = sandbox.rules;
