@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cardPlay } from "../v2/card-game/cards.mjs";
 import { entityActive, packDefinition } from "../v2/card-game/pack-registry.mjs";
+import { boxesAt } from "../v2/card-game/world/boxes.mjs";
 import { matchesWantedItem } from "../v2/card-game/want.mjs";
 import { worldLife } from "../v2/card-game/resident-home.mjs";
 import { decodeSave, encodeSave, legalActions } from "../v2/card-game/world.mjs";
@@ -87,6 +88,16 @@ describe("one Oil and one Linen", () => {
     expect(at(t, LOOM)).toBe("vale");
     expect(used(t, LOOM)).toBe(false);
     saves(t);
+  });
+
+  it("moves the closed card with Jocasta and shows which handover opens it", () => {
+    const t = spend(standAt(HOUSE, WOOL), STRING);
+    t.s.actors[JOCASTA].place = AWAY;
+    const box = () => boxesAt(t.s, AWAY).find((b) => b.id === STRING);
+    expect(box().want).toMatchObject({ target: LOOM, step: { verb: "bring", at: AWAY } });
+    t.s.items[LOOM].holder = AWAY;
+    expect(box().want).toMatchObject({ target: WOOL, step: { verb: "give", to: JOCASTA } });
+    expect(boxesAt(t.s, HOUSE).find((b) => b.id === STRING)).toBeUndefined();
   });
 
   it("lets the player choose the weaver when two can work at the same loom", () => {

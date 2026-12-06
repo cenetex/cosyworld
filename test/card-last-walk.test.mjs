@@ -19,7 +19,7 @@ const restore = () => {
   for (const key of Object.keys(packPeople[walker])) delete packPeople[walker][key];
   Object.assign(packPeople[walker], structuredClone(original));
 };
-const lastForm = { senses: ["blind"], expression: "emoji", unbelieved: true, exile: true, mad: true, lastWalk: true };
+const lastForm = { senses: ["blind"], expression: "emoji", unbelieved: true, exile: true, curses: ["mad"], lastWalk: true };
 const world = (seed = 17) => {
   Object.assign(packPeople[walker], {
     home,

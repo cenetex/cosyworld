@@ -69,7 +69,6 @@ function formFates(form) {
   if (form.expression === "movement") fates.push("mute");
   if (form.exile) fates.push("exile");
   if (form.expression === "emoji" || form.unbelieved) fates.push("raving");
-  if (form.mad) fates.push("mad");
   return fates;
 }
 
@@ -129,6 +128,7 @@ export function handOver(s, card, level) {
   (a.fateCards ??= {})[card.fate] = s.turn;
   if (card.fate === "death")
     a.doom ??= { by: card.by, turn: s.turn, tier: levelTier(level(s, id)).rank, want: true };
+  else if (card.fate === "mad") aimMad(s, id, a);
   else turnForm(s, id, a, CURSE_FORMS[card.fate]);
 }
 

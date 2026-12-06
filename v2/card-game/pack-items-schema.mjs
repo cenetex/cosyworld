@@ -125,6 +125,31 @@ export function forGoodWarnings(pack) {
   );
 }
 
+export function mountedItemCycleProblems(packs) {
+  const items = Object.assign({}, ...packs.map((p) => p?.items));
+  const problems = [];
+  for (const pack of packs) {
+    for (const [id, thing] of Object.entries(pack?.items ?? {})) {
+      const inputs = thing.locked?.consumes;
+      if (!thing.locked?.tool || !Array.isArray(inputs)) continue;
+      for (const input of inputs)
+        if (!owns(pack.items, input) && !items[input]?.home)
+          problems.push(`${pack.id}: item ${id} needs a renewable mounted supply ${input} with a home`);
+    }
+    for (const choice of pack?.choices ?? []) {
+      for (const effect of choice?.effects ?? []) {
+        const item = items[effect.item];
+        if (!item || owns(pack.items, effect.item)) continue;
+        if (effect.kind === "retire_item" && !item.home && !item.locked?.tool)
+          problems.push(`${pack.id}: choice ${choice.id} can only use a renewable mounted item`);
+        if (effect.kind === "place_item" && item.lifecycle === "fixed")
+          problems.push(`${pack.id}: choice ${choice.id} cannot move a fixed mounted item`);
+      }
+    }
+  }
+  return problems;
+}
+
 export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], mountedItems = []) {
   const problems = [];
   const check = (ok, message) => {
@@ -146,7 +171,7 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], moun
     if (!thing || seen.has(id)) return false;
     if (thing.home) return true;
     if (thing.locked?.tool || owns(items, thing.locked?.by))
-      return thing.locked.consumes.every((c) =>
+      return Array.isArray(thing.locked.consumes) && thing.locked.consumes.every((c) =>
         owns(items, c) ? renews(c, new Set([...seen, id])) : mountedItems.includes(c));
     return drops(id).some(
       (c) =>
