@@ -12,6 +12,7 @@ import { profiles } from "../card-game/memory.mjs";
 import { questFor } from "../card-game/talk-quest.mjs";
 import { heldOf, holdQuest } from "../card-game/want.mjs";
 import { openGreekGate } from "../../test/helpers/greek-gate.mjs";
+import { greekTravelTargets } from "../../test/helpers/greek-travel.mjs";
 import {
   clearSelection,
   readyActionButton,
@@ -172,7 +173,9 @@ try {
       await selectCard(page, hollow, { touch: width === 390 });
       const locked = page.locator(`#hand [data-card="${hollow}"]`);
       assert.equal(await locked.getAttribute("data-locked"), "true");
-      assert.equal(await page.locator('#card-actions [data-blocked="gate"]').getAttribute("title"), await page.locator(".action-beat-text").textContent());
+      const accept = page.locator('#card-actions [data-action="accept"]');
+      assert(await accept.isEnabled());
+      assert.equal(await accept.getAttribute("title"), await page.locator(".action-beat-text").textContent());
       assert.equal(await page.locator('#card-actions [data-action="gate"]').count(), 0);
       await photograph("locked");
       assert.equal((await state()).turn, 47, "Talk is chosen on the last night turn");
@@ -292,7 +295,7 @@ try {
         done.packs["greek-drama"].flags["greek-open-door-open"],
         undefined,
       );
-      assert.equal(done.items["greek-oil-flask"].holder, "greek-colonus");
+      assert.equal(done.items["greek-oil-flask"].holder, "greek-courtyard");
       assert.deepEqual(done.gone, ["cloth"]);
       assert.equal(done.items["greek-shovel"].holder, hollow);
       await photograph("buried");
@@ -305,7 +308,7 @@ try {
       }));
       assert.equal(musicBefore.loop, false);
       assert.ok(musicBefore.duration > 30);
-      for (const place of ["greek-battlefield", "greek-gate", "greek-courtyard"]) {
+      for (const place of greekTravelTargets(hollow, "greek-courtyard")) {
         await clearSelection(page);
         await selectCard(page, place, { touch: width === 390 });
         await readyActionButton(page, "move").click();

@@ -6,6 +6,7 @@ import {
   lockCaption,
 } from "../v2/card-game/locked-box.mjs";
 import { createPackTable } from "../v2/card-game/pack-table.mjs";
+import { nameOf } from "../v2/card-game/rules.mjs";
 import { questCaption, questCards } from "../v2/card-game/quest-card.mjs";
 import {
   createWorld,
@@ -61,7 +62,7 @@ it("offers the paddle quest on first inspection, even beside a selected item", (
   const [quest] = questCards(held);
   expect(questCaption(quest, false, null, knownBank)).toBe(hint);
   expect(questCaption(quest, false, null, all)).toBe(
-    "Lay Tent Rope at the Crumbling Bank",
+    `Lay ${nameOf(rope)} at the Crumbling Bank`,
   );
   held.items[rope].holder = "vale";
   const open = act(held, { kind: "drop", item: rope, target: bank });
@@ -89,7 +90,7 @@ it("keeps the clue readable with a full quest hand", () => {
 });
 
 it("keeps the reward out of discovery packs until its lock opens", () => {
-  const world = atBank();
+  let world = atBank();
   const table = createPackTable({
     getWorld: () => world,
     placeHere: () => bank,
@@ -106,7 +107,8 @@ it("keeps the reward out of discovery packs until its lock opens", () => {
     );
   sync();
   expect(table.pack.ids).toEqual([bank]);
-  world.items[rope].holder = bank;
+  world.items[rope].holder = "vale";
+  world = act(world, { kind: "drop", item: rope, target: bank });
   sync();
   expect(table.pack.ids).toEqual([bank, paddle]);
   expect(inspectClosedCards(world, [paddle], null, all, knownBank).reveal).toBe(
