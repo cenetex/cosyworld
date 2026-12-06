@@ -172,7 +172,9 @@ try {
       await selectCard(page, hollow, { touch: width === 390 });
       const locked = page.locator(`#hand [data-card="${hollow}"]`);
       assert.equal(await locked.getAttribute("data-locked"), "true");
-      assert.equal(await page.locator('#card-actions [data-blocked="gate"]').getAttribute("title"), await page.locator(".action-beat-text").textContent());
+      const accept = page.locator('#card-actions [data-action="accept"]');
+      assert(await accept.isEnabled());
+      assert.equal(await accept.getAttribute("title"), await page.locator(".action-beat-text").textContent());
       assert.equal(await page.locator('#card-actions [data-action="gate"]').count(), 0);
       await photograph("locked");
       assert.equal((await state()).turn, 47, "Talk is chosen on the last night turn");
@@ -292,7 +294,7 @@ try {
         done.packs["greek-drama"].flags["greek-open-door-open"],
         undefined,
       );
-      assert.equal(done.items["greek-oil-flask"].holder, "greek-colonus");
+      assert.equal(done.items["greek-oil-flask"].holder, "greek-courtyard");
       assert.deepEqual(done.gone, ["cloth"]);
       assert.equal(done.items["greek-shovel"].holder, hollow);
       await photograph("buried");
@@ -305,7 +307,7 @@ try {
       }));
       assert.equal(musicBefore.loop, false);
       assert.ok(musicBefore.duration > 30);
-      for (const place of ["greek-battlefield", "greek-gate", "greek-courtyard"]) {
+      for (const place of ["greek-battlefield", "greek-gate"]) {
         await clearSelection(page);
         await selectCard(page, place, { touch: width === 390 });
         await readyActionButton(page, "move").click();
@@ -322,12 +324,12 @@ try {
       });
       await page.waitForFunction(() => window.funeralSong.ended);
       await page.waitForFunction(() => !document.querySelector("#room-music").paused);
-      assert.match(await page.locator("#room-music").getAttribute("src"), /greek-courtyard/);
+      assert.match(await page.locator("#room-music").getAttribute("src"), /greek-gate/);
       const completedRites = (await state()).packs["greek-drama"];
       await page.reload();
       await settle();
       assert.deepEqual((await state()).packs["greek-drama"], completedRites, "Reload keeps the final rite");
-      assert.equal((await state()).actors.vale.place, "greek-courtyard");
+      assert.equal((await state()).actors.vale.place, "greek-gate");
       assert.equal(await page.evaluate(() => Boolean(window.funeralSong)), false);
       console.log(JSON.stringify({ width, funeralMusic: musicBefore, travelled: true, ended: true, reload: true }));
       // The met funeral quest goes on the last rite and pays a traveler no XP:

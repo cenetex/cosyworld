@@ -13,7 +13,7 @@ import { currentActor, people, things } from "./rules.mjs";
 export function createPackTable({
   hand, announcement, reducedMotion, sfx,
   getWorld, getSelected, isQuestOpen, isSaveBlocked, isPipPrelude, isTitleShowing,
-  placeHere, questEntry, isResidentOffer, isStackedLock, cardIsCovered,
+  placeHere, questEntry, isResidentOffer, cardIsCovered,
   shownHeld, stackEdges, handCard, rememberCards, render, uncover,
   revealHandCard, onOpenPack,
 }) {
@@ -21,18 +21,12 @@ export function createPackTable({
   // in the hand as one face-down stack. It holds card ids only.
   const pack = createPackOpening({ reduced: () => reducedMotion.matches });
   const packTucked = (id) => pack.state === "closed" && pack.has(id);
-  const packKind = (id) =>
-    isTarotKey(id)
-      ? "tarot"
-      : isLockedBox(getWorld(), id)
-        ? "box"
-        : id === placeHere()
-          ? "place"
-          : people[id]
-            ? "avatar"
-            : things[id]
-              ? "item"
-              : "way";
+  const packKind = (id) => {
+    if (isTarotKey(id)) return "tarot";
+    if (id === placeHere()) return "place";
+    if (people[id]) return "avatar";
+    return things[id] ? "item" : "way";
+  };
   // A card's real tier, for the order of a Reveal all and the rim of a card
   // face down in an open pack (the one place a covered card's tier shows).
   const packTier = (id) =>
@@ -46,8 +40,8 @@ export function createPackTable({
   // The pack, in three moves: tap the stack (open), turn cards (a tap, or
   // Reveal all), Done (settle back). The page only wires them to the card
   // table; pack-opening.mjs decides everything else.
-  function packSync(cards) {
-    return pack.sync(cards.filter((id) => !isStackedLock(id)), {
+  function packSync(cards, shut) {
+    return pack.sync(cards.filter((id) => !shut.has(id)), {
       unturned: cardIsCovered,
       kindOf: packKind,
       holderOf: packHolder,
