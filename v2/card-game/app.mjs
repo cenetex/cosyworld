@@ -34,7 +34,6 @@ import { blankLevel, cardLevel, levelTier, romanLevel, shownLevel } from "./rari
 import { finishCardReveal, revealCard, tellCard } from "./card-reveal.mjs";
 import {
   PACK_REVEAL_ONE,
-  PACK_TEXT,
   turnPlan,
 } from "./pack-opening.mjs";
 import { setCardLabel } from "./card-label.mjs";
@@ -93,10 +92,10 @@ import {
 import {
   LOCKED_BACK,
   TAROT_LOCKED_BACK,
-  LOCKED_BOX,
+  inspectClosedCards,
+  lockCaption,
   createLockedBoxes,
   isLockedBox,
-  lockedQuest,
 } from "./locked-box.mjs";
 import { fadeInRevealed, revealedCover, revealedStage } from "./stage-reveal.mjs";
 import {
@@ -1604,7 +1603,7 @@ function uncover(
   id,
   { flip = true, lid = null, fade = true, batch = false, announce = true } = {},
 ) {
-  if (!cardIsCovered(id) || unmet(world, id)) return;
+  if (!cardIsCovered(id) || unmet(world, id) || isLockedBox(world, id)) return;
   const tarot = isTarotKey(id) && questEntry(id)?.quest;
   const art = tarot && ["up", "reward"].includes(tarot.face) && tarot.target;
   encountered.add(id);
@@ -1641,7 +1640,7 @@ const {
   hand: $("hand"), announcement: $("discovery-announcement"), reducedMotion, sfx,
   getWorld: () => world, getSelected: () => selected, isQuestOpen: () => Boolean(questOpen),
   isSaveBlocked: () => saveBlocked, isPipPrelude: pipPrelude, isTitleShowing: titleShowing,
-  placeHere, questEntry, isResidentOffer, isStackedLock, cardIsCovered,
+  placeHere, questEntry, isResidentOffer, cardIsCovered,
   shownHeld, stackEdges, handCard, rememberCards, render, uncover,
   revealHandCard: (id) => revealHandCard(id),
   onOpenPack(next) {
@@ -2401,10 +2400,9 @@ function renderActions() {
       : null;
   const closed = chosen.some(cardIsClosed) || Boolean(coveredPick);
   const sealed = !rested && closed;
-  const openingBox = sealed
-    ? selected.find((id) => !isStackedLock(id) && cardIsCovered(id)) ?? coveredPick
-    : null;
-  const actions = rested || closed ? [] : ready;
+  const lockShown = sealed ? inspectClosedCards(world, chosen, coveredPick, cardIsCovered, known) : null;
+  const openingBox = lockShown?.reveal;
+  const actions = lockShown?.accept ? [lockShown.accept] : rested || closed ? [] : ready;
   const clientText = packAsk
       ? packAsk.text
       : !rested &&
@@ -2440,13 +2438,6 @@ function renderActions() {
     // The chosen quest card names itself, as a play does.
     questShown =
       !selected.length && !rested && !coveredPick ? pickedQuest() : null,
-    lockShown =
-      !rested && closed
-        ? openingBox
-          ? { text: PACK_TEXT.one, cards: [] }
-          : (selected.length === 1 && lockedQuest(world, selected[0], known)) ||
-            { text: LOCKED_BOX, cards: [] }
-        : null,
     sentence = lockShown
       ? lockShown.text
       : questShown
@@ -2485,7 +2476,7 @@ function renderActions() {
     lockShown
       ? coveredPick
         ? { kind: "arcanum", art: tarotBack(pickedQuest()?.face) }
-        : { kind: "place", target: selected.find(cardIsClosed), covered: true }
+        : { kind: "place", target: lockShown.id, covered: true }
       : packAsk
         ? // The pack is the carved back, as any unknown card is.
           { kind: "place", target: pack.ids[0], covered: true }
@@ -2596,7 +2587,7 @@ function renderActions() {
     row.append(look);
   }
   // The context button keeps a closed box's contents concealed.
-  if (sealed) {
+  if (sealed && !lockShown.accept) {
     const why = node("button", openingBox ? PACK_REVEAL_ONE : "Locked", "card-action");
     why.type = "button";
     why.disabled = Boolean(openingBox) && selectionBlocked();
@@ -2913,7 +2904,8 @@ function card(id) {
   const type = tableType(world, id),
     crossingFace = type === "location" ? travelCard(world, id, cardIsCovered) : null,
     name = crossingFace?.name ?? displayName(id),
-    locked = isLockedBox(world, id),
+    clue = lockCaption(world, id, known),
+    locked = clue !== null,
     hidden = cardIsCovered(id) || locked;
   const raised =
     selected.includes(id) || Boolean(places[id] && expandedHolders.has(id));
@@ -3000,7 +2992,7 @@ function card(id) {
     graphic,
     setCardLabel(
       node("span", undefined, "name"),
-      hidden ? "" : name,
+      locked ? clue : hidden ? "" : name,
     ),
     observation,
   );
@@ -4448,7 +4440,7 @@ function render() {
   if (roomFan === "locks" && roomLocks.length < 2) roomFan = null;
   if (seenAt?.place === placeHere()) for (const id of metSince(world, seenAt.turn)) encountered.delete(id);
   seenAt = { place: placeHere(), turn: world.turn };
-  packSync([...dealt, ...tarotKeys()]);
+  packSync([...dealt, ...tarotKeys()], shut);
   if (packPlace !== placeHere() && packPrompt()?.kind === "reveal") restedChoice = null;
   packPlace = placeHere();
   featuredRoomItem = roomItemLead(world, dealt, [pickedQuest(), ...liveQuests.filter((quest) => questVisible(world, quest))], plays, cardIsClosed);

@@ -6,12 +6,35 @@
 // itself from then on. Presentation only: it reads the committed world and
 // never touches rules, saves, the journal or sync.
 import { LOCKED_BOX, lockWords, sealedReason } from "./cards.mjs";
+import { PACK_TEXT } from "./pack-opening.mjs";
+import { legalActions } from "./rules.mjs";
 
 export { LOCKED_BOX };
 // What opens a locked box (cards.mjs `lockWords`), or null for any other card.
 export function lockedQuest(world, id, known = () => false) {
   const text = lockWords(world, id, known);
   return text === null ? null : { text, cards: [] };
+}
+
+// A quest stays on the lid even if the reward has never been seen or a
+// carried card is still selected beside it. Only ordinary discoveries turn.
+export function inspectClosedCards(world, selected, coveredPick, covered, known) {
+  for (const id of selected) {
+    const quest = lockedQuest(world, id, known);
+    if (quest) {
+      const accept = legalActions(world).find(
+        (action) => action.kind === "accept" && action.box === id && !action.curse,
+      );
+      return { ...quest, id, accept };
+    }
+  }
+  const reveal = selected.find(covered) ?? coveredPick;
+  return { id: reveal, reveal, text: reveal ? PACK_TEXT.one : LOCKED_BOX };
+}
+
+export function lockCaption(world, id, known) {
+  const text = lockWords(world, id, known, 1);
+  return text === LOCKED_BOX ? "" : text;
 }
 
 // The locked carved lid has a recessed iron keyhole (assets/README.md).

@@ -64,9 +64,12 @@ export function syncStackFrame(frame, part) {
     delete frame.dataset.expanded;
     button.removeAttribute("aria-expanded");
   }
-  if (part.kind === "locks")
+  if (part.kind === "locks") {
+    const clue = button.querySelector(".name")?.textContent;
     button.setAttribute(
       "aria-label",
-      part.under ? `${part.under + 1} locked boxes. Select to fan out.` : "Locked box",
+      part.under ? `${part.under + 1} locked boxes. Select to fan out.` :
+        clue ? `Locked box. ${clue}` : "Locked box",
     );
+  }
 }
