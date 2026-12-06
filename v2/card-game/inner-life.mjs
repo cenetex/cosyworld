@@ -1,4 +1,5 @@
 import { currentActor, nameOf, profiles, humanAvatar, witnessedBy } from "./rules.mjs";
+import { placeEvidence } from "./place-evidence.mjs";
 import { groundedInner, unfoundBlur } from "./speech-knowledge.mjs";
 import { glimpseCompanion, paintGlimpse } from "./glimpse-card.mjs";
 
@@ -127,6 +128,7 @@ export function innerLifeChain(world, actor = currentActor(world), read = (text)
     memories: placeMemories(world, actor, known).map((place) => ({
       id: place.id,
       name: read(place.name),
+      evidence: placeEvidence(world, actor, place.id, { read: (text) => read(blur(text)) }).join("\n"),
       lines: place.lines.map((line) => ({
         text: read(blur(line.text)),
         marks: [...new Set(line.mentions.map((id) => read(nameOf(id))))],
@@ -287,8 +289,7 @@ export function createMemoryProse(update, request = requestMemoryProse) {
       }
       const pending = [];
       let eligible = 0;
-      const paragraphs = places.map(({ id, name, lines }) => {
-        const evidence = memoryEvidence(lines);
+      const paragraphs = places.map(({ id, name, lines, evidence = memoryEvidence(lines) }) => {
         const saved = cache.get(id);
         const cached = saved?.evidence === evidence;
         if (evidence && eligible++ < MEMORY_CACHE && !cached &&

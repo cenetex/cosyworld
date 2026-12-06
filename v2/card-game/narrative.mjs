@@ -9,7 +9,7 @@ import {
 } from "./speech-knowledge.mjs";
 import { betweenUs } from "./between-us.mjs";
 import { perception } from "./perception.mjs";
-import { dialoguePlaceEvidence } from "./dialogue-place-evidence.mjs";
+import { placeEvidence } from "./place-evidence.mjs";
 import { battleEvents, battleFacts } from "./battle-context.mjs";
 import { moodFact } from "./mood.mjs";
 
@@ -684,8 +684,8 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
         ...(between.entries.length ? { between: between.entries } : {}),
         ...(kind === "avatar" && speakers.includes(id)
           ? {
-              placeEvidence: beforeFirstLight || isCovered?.(location) ? [] :
-                dialoguePlaceEvidence(world, id, location, played?.verb === "talk" ? played.seq : null),
+              placeEvidence: isCovered?.(location) ? [] :
+                placeEvidence(world, id, location, { talking: played?.verb === "talk" ? played.seq : null }),
               perception: perception(world, id, {
                 speakers,
                 entries: eventEntries,
