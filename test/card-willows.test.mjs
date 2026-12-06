@@ -127,8 +127,8 @@ const canoe = (w, from = "willows-landing", to = "pond") =>
   exits(w, from, "vale").includes(to);
 
 describe("The Willows", () => {
-  it("lays the camp Rope to free the paddle once, then weaves another Rope with the Swede", () => {
-    const bank = "willows-bank", camp = "willows-camp", swede = "willows-swede";
+  it("lays the camp Rope to free the paddle once", () => {
+    const bank = "willows-bank", camp = "willows-camp";
     let world = passVodnik(createWorld({ seed: 7 }));
     world.actors.vale.place = camp;
     world = take(world, "rope");
@@ -147,27 +147,16 @@ describe("The Willows", () => {
     world = take(decodeSave(encodeSave(world)), "paddle");
     expect(world.items[PADDLE].holder).toBe("vale");
 
-    world = move(move(world, "willows-thicket"), camp);
-    world.items["greek-loom"].holder = camp;
-    world.items["greek-wool-fillets"].holder = "vale";
-    world.actors[swede].place = camp;
-    world = act(world, { kind: "give", item: "greek-wool-fillets", target: swede });
-    expect(world.usedUp).not.toContain("greek-loom");
-    expect(world.log.findLast((entry) => entry.verb === "craft")).toMatchObject({
-      actorId: swede, itemId: ROPE, consumedIds: ["greek-wool-fillets"],
-    });
-    expect(world.items["greek-loom"].holder).toBe(camp);
-    world = take(world, "rope");
-    world = move(move(world, "willows-thicket"), bank);
-    world = drop(drop(world, "paddle"), "rope");
-    expect(world.items[ROPE].holder).toBe(bank);
-    expect(world.usedUp).not.toContain(ROPE);
+    world = drop(world, "paddle");
+    expect(world.items[PADDLE].holder).toBe(bank);
+    expect(world.usedUp).toContain(ROPE);
     expect(world.log.filter((e) => e.verb === "craft" && e.itemId === PADDLE)).toHaveLength(1);
   });
 
-  it("weaves the Rope again after Hermes takes it as payment", () => {
+  it("lets Jocasta weave the same Rope after Hermes takes it as payment", () => {
     const place = "greek-divine-heights", scene = "greek-story-aristophanes-peace";
-    const camp = "willows-camp", swede = "willows-swede";
+    const court = "greek-jocasta-rooms", jocasta = "greek-story-euripides-phoenician-women-first";
+    const loom = "greek-loom", wool = "greek-wool-fillets";
     let world = createWorld({ seed: 7 });
     world.crossings["pond-greek-harbor"].discovered = true;
     world.actors.vale.visited.push("greek-harbor", place);
@@ -180,14 +169,18 @@ describe("The Willows", () => {
     expect(world.usedUp).toContain(ROPE);
     expect(world.gone ?? []).not.toContain(ROPE);
     world = decodeSave(encodeSave(world));
-    world.actors.vale.place = "willows-thicket";
-    world = move(world, camp);
-    world.actors[swede].place = camp;
-    world.items["greek-loom"].holder = camp;
-    world.items["greek-wool-fillets"].holder = "vale";
-    world = act(world, { kind: "give", item: "greek-wool-fillets", target: swede });
+    world.actors.vale.place = court;
+    world.actors.vale.visited.push(court);
+    world.actors[jocasta].place = court;
+    world.items[loom].holder = "vale";
+    world.items[wool].holder = "vale";
+    world = act(world, { kind: "give", item: wool, target: jocasta });
     expect(world.usedUp).not.toContain(ROPE);
-    expect(world.items[ROPE].holder).toBe(camp);
+    expect(world.items[ROPE].holder).toBe(court);
+    expect(world.items[loom].holder).toBe("vale");
+    expect(world.log.findLast((entry) => entry.verb === "craft")).toMatchObject({
+      actorId: jocasta, itemId: ROPE, consumedIds: [wool],
+    });
   });
 
   it("wins the Swede's trust with his lost pipe: he smokes it at his fire", () => {
