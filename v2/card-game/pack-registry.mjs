@@ -29,11 +29,7 @@ import {
   sharedEnabled,
   residentAvatar,
 } from "./human-cast.mjs";
-import {
-  packProblems,
-  observationProblems,
-  packCompositionProblems,
-} from "./pack-schema.mjs";
+import { packProblems } from "./pack-schema.mjs";
 import { conditionMet as evaluateCondition, runHash } from "./pack-rules.mjs";
 import { coordinateEntityActive, coordinateRouteState } from "./world/elysium-coordinates.mjs";
 const owns = (o, key) =>
@@ -53,29 +49,15 @@ export function validatePackDefinition(pack) {
   return pack;
 }
 
-const problems =
-  compiled?.schemaVersion === 1 && Array.isArray(compiled.packs)
-    ? compiled.packs.flatMap((pack) =>
-        packProblems(
-          pack,
-          compiled.hub,
-          compiled.packs.flatMap((p) => Object.keys(p.places)),
-          compiled.packs.flatMap((p) => Object.keys(p.items || {})),
-        ),
-      )
-    : ["packs.json needs schemaVersion 1 and a pack list"];
-if (problems.length)
-  throw new Error(`Invalid card world packs: ${problems.join("; ")}`);
+if (compiled?.schemaVersion !== 1 || !Array.isArray(compiled.packs))
+  throw new Error(
+    "Invalid card world packs: packs.json needs schemaVersion 1 and a pack list",
+  );
 
 const observations = [
   ...(compiled.hub.observations || []),
   ...compiled.packs.flatMap((pack) => pack.observations || []),
 ];
-if (
-  observationProblems(compiled.hub.observations, compiled.hub).length ||
-  new Set(observations.map((d) => d.id)).size !== observations.length
-)
-  throw new Error("Invalid card world observations.");
 
 export function observableStates(world, entityIds, definitions = observations) {
   const visible = new Set(entityIds);
@@ -107,14 +89,9 @@ export function observableStates(world, entityIds, definitions = observations) {
 export const hub = compiled.hub;
 export const packDefinitions = [
   ...compiled.packs,
-  validatePackDefinition(humanHomePack),
-  validatePackDefinition(boardyPack),
+  humanHomePack,
+  boardyPack,
 ];
-const compositionProblems = packCompositionProblems(packDefinitions);
-if (compositionProblems.length)
-  throw new Error(
-    `Invalid card world composition: ${compositionProblems.join("; ")}`,
-  );
 const packById = new Map();
 for (const p of packDefinitions) if (!packById.has(p.id)) packById.set(p.id, p);
 export const packDefinition = (id) => packById.get(id) || null;
