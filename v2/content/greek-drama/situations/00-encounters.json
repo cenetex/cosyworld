@@ -107,14 +107,14 @@
     },
     "sophocles-philoctetes": {
       "at": "greek-lemnos",
+      "second": "greek-odysseus",
       "opening": "The Greeks left me on Lemnos with a wound that still keeps me awake, and now they say they need my bow at Troy. Neoptolemus tells me why you are here. Give me the bow and I'll hear what the ships are offering. Return the bow to Philoctetes. Hand the bow to Odysseus for Troy.",
       "outcomes": [
         {
           "text": "Philoctetes lays the bow within reach and makes the crew bring food and water ashore before he hears their terms. Odysseus must ask him in person to sail."
         },
         {
-          "text": "Odysseus sends the bow aboard with his crew. Philoctetes refuses the offered berth and tells Neoptolemus to leave him enough water to last the night.",
-          "spend": true
+          "text": "Odysseus lays the bow on the shingle for his crew to carry to the ships. Philoctetes refuses the offered berth and tells Neoptolemus to leave him enough water to last the night."
         }
       ]
     },

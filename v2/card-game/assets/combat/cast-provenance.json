@@ -780,7 +780,7 @@
       "file": "greek-ajax-odysseus-attack.webp",
       "character": "Odysseus",
       "actor_ids": [
-        "greek-ajax-odysseus"
+        "greek-odysseus"
       ],
       "pose": "attack",
       "presentation": "portrait",
@@ -843,7 +843,7 @@
       "file": "greek-ajax-odysseus-guard.webp",
       "character": "Odysseus",
       "actor_ids": [
-        "greek-ajax-odysseus"
+        "greek-odysseus"
       ],
       "pose": "guard",
       "presentation": "portrait",
@@ -906,7 +906,7 @@
       "file": "greek-ajax-odysseus-hit.webp",
       "character": "Odysseus",
       "actor_ids": [
-        "greek-ajax-odysseus"
+        "greek-odysseus"
       ],
       "pose": "hit",
       "presentation": "portrait",
