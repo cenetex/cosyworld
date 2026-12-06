@@ -29,7 +29,7 @@ export { foresight, shadeUnseen } from "./world/prophecy.mjs";
 export { fateCardIds, fateCardOf, fateName } from "./world/fate-cards.mjs";
 export { stepGoal } from "./world/lock-goals.mjs";
 export { curseOffer, placeWant } from "./world/offers.mjs";
-export { placeCraftOutput } from "./pack-items.mjs";
+export { placeCraftOutput, craftPlace, toolReady, weaving, weavingWorkOpen } from "./pack-items.mjs";
 export { rumourWords } from "./world/rumours.mjs";
 export {
   UNKNOWN,

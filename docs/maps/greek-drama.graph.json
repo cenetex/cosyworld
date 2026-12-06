@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 103,
+  "revision": 104,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -5221,7 +5221,7 @@
         "latch": [],
         "live": [],
         "recipe": {
-          "by": "greek-story-euripides-phoenician-women-first",
+          "by": "greek-penelope",
           "consumes": [
             "greek-wool-fillets"
           ]
@@ -21352,6 +21352,12 @@
         "items": []
       },
       {
+        "avatar": "greek-odysseus",
+        "kind": "item",
+        "target": "greek-bowstring",
+        "items": []
+      },
+      {
         "avatar": "greek-polynices-shade",
         "kind": "place",
         "target": "greek-polynices-hollow",
@@ -26723,7 +26729,7 @@
       ],
       "item:greek-bowstring": [
         "item:greek-wool-fillets",
-        "resident:greek-story-euripides-phoenician-women-first"
+        "resident:greek-penelope"
       ],
       "item:greek-bread": [
         "item:greek-water-jar",
@@ -27178,6 +27184,9 @@
       ],
       "want:greek-market-neighbor": [
         "resident:greek-market-neighbor"
+      ],
+      "want:greek-odysseus": [
+        "resident:greek-odysseus"
       ],
       "want:greek-oedipus-guard": [
         "resident:greek-oedipus-guard"

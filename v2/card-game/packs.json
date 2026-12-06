@@ -402,7 +402,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 103,
+      "revision": 104,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -4198,19 +4198,54 @@
           "startLevel": 15,
           "place": "greek-lemnos",
           "home": "greek-lemnos",
-          "values": {},
+          "values": {
+            "greek-bowstring": 3
+          },
           "canonicalPerson": "odysseus",
-          "seed": "Odysseus of Ithaca, who left Penelope at her loom.",
+          "seed": "Odysseus of Ithaca carries the memory of Penelope and the bow he once held.",
           "portrait": "assets/greek-drama/ajax-odysseus.png",
           "exile": true,
           "heirloom": [
-            "greek-loom",
             "greek-story-sophocles-philoctetes-object",
-            "greek-bowstring"
+            "greek-strung-bow"
+          ],
+          "wants": [
+            {
+              "id": "string-the-bow",
+              "want": {
+                "kind": "item",
+                "target": "greek-bowstring"
+              },
+              "when": [
+                {
+                  "kind": "holding",
+                  "actor": "greek-odysseus",
+                  "item": "greek-story-sophocles-philoctetes-object"
+                },
+                {
+                  "kind": "item_used_up",
+                  "item": "greek-strung-bow"
+                }
+              ]
+            }
           ],
           "tastes": {
             "likes": "a deed carried through with its witnesses",
             "sore": "a promise called a finished burial"
+          }
+        },
+        "greek-penelope": {
+          "name": "Penelope",
+          "place": "greek-pagasae",
+          "home": "greek-pagasae",
+          "portrait": "assets/greek-drama/repertoire-greek-story-euripides-heracles-second.png",
+          "canonicalPerson": "penelope",
+          "values": {},
+          "seed": "Penelope waits at Pagasae, where the Scylla brings news from Lemnos.",
+          "text": "I keep the Loom with Jocasta and Deianeira. Bring it to me with Wool. I can weave a string for Odysseus's bow.",
+          "tastes": {
+            "likes": "someone who brings word of a traveler",
+            "sore": "a promise made to hurry her"
           }
         },
         "greek-eteocles": {
@@ -6801,15 +6836,20 @@
           "startsUsed": true,
           "holder": "greek-piraeus",
           "art": "assets/greek-drama/wool.webp",
-          "seed": "A tightly plied string, cut to the length of a great bow. Jocasta weaves a fresh one from Wool on the Loom.",
+          "seed": "Penelope weaves this string from Wool for the Bow of Heracles.",
           "locked": {
-            "by": "greek-story-euripides-phoenician-women-first",
+            "by": "greek-penelope",
             "tool": "greek-loom",
             "consumes": [
               "greek-wool-fillets"
+            ],
+            "requires": [
+              {
+                "kind": "item_used_up",
+                "item": "greek-strung-bow"
+              }
             ]
-          },
-          "scattersAboard": true
+          }
         },
         "greek-strung-bow": {
           "name": "Strung Bow",
@@ -7262,11 +7302,11 @@
           "holder": "greek-trachis",
           "home": "greek-trachis",
           "art": "assets/greek-drama/loom.webp",
+          "persona": "A portable loom shared by Jocasta, Penelope and Deianeira.",
           "tags": [
             "staple"
           ],
-          "absentReturn": true,
-          "scattersAboard": true
+          "absentReturn": true
         },
         "greek-delphi-wreath": {
           "name": "Oracle Wreath",
@@ -17033,6 +17073,7 @@
           "greek-ajax-tecmessa",
           "greek-ajax-teucer",
           "greek-odysseus",
+          "greek-penelope",
           "greek-story-aeschylus-persians-first",
           "greek-story-aeschylus-persians-second",
           "greek-story-aeschylus-seven-thebes-first",
@@ -20889,14 +20930,14 @@
       "schemaVersion": 1,
       "id": "willows",
       "packId": "cosyworld.willows",
-      "revision": 11,
+      "revision": 12,
       "name": "The Willows",
       "description": "A small island in the flooded Danube. The Swede keeps camp while the river and the willows gather around him.",
       "tone": "Quiet river horror in the work of getting home. Give the island a voice through wet canvas, bare roots and the current. The residents have their own reasons to keep the map and the pipe.",
       "entry": "willows-landing",
       "continuity": {
         "startingEra": "willows-island",
-        "policy": "The traveller joins the Swede on the island. The Vodník keeps the lost map and wants the Swede's pipe. A coil of Rope lies at River Camp. Lower it at the Crumbling Bank to free the Worn Paddle. The current takes the rope. The Swede can weave another from Wool with the Loom. Anyone can take the canoe downriver while the paddle lies at River Landing and the Swede holds the map. The Swede himself needs his pipe to leave.",
+        "policy": "The traveller joins the Swede on the island. The Vodník keeps the lost map and wants the Swede's pipe. A coil of Rope lies at River Camp. Lower it at the Crumbling Bank to free the Worn Paddle. The current takes the rope. Jocasta can weave another from Wool with the Loom. Anyone can take the canoe downriver while the paddle lies at River Landing and the Swede holds the map. The Swede himself needs his pipe to leave.",
         "groups": []
       },
       "places": {
@@ -21250,10 +21291,10 @@
           ],
           "startLevel": 6,
           "text": "A long coil of rope, sturdy enough to haul a paddle up the riverbank.",
-          "persona": "A long coil of rope. The Swede can weave another from Wool if someone brings him the Loom.",
+          "persona": "A long coil of rope. Jocasta can weave another from Wool if someone brings her the Loom.",
           "holder": "willows-camp",
           "locked": {
-            "by": "willows-swede",
+            "by": "greek-story-euripides-phoenician-women-first",
             "tool": "greek-loom",
             "consumes": [
               "greek-wool-fillets"

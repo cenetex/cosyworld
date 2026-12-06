@@ -3,10 +3,24 @@ import { questEntryKey } from "./card-entry.mjs";
 import { imageUrl } from "./images.mjs";
 import { LOCKED_BACK } from "./locked-box.mjs";
 import { tableHolder } from "./mystery-view.mjs";
-import { isQuestId, ownerCard, offerWords, questTier } from "./quest-card.mjs";
+import { isQuestId, offerCard, ownerCard, offerWords, questTier } from "./quest-card.mjs";
+import { craftPlace, packThings, toolReady, weaving, weavingWorkOpen } from "./rules.mjs";
 import { questFor, toldWant, revealed, entityActive, people, places, knowsFact, placeFactId, questFactId, callTeller, ownerWant } from "./rules.mjs";
 
+const tools = new Set(weaving.map((output) => packThings[output].locked.tool));
+function loomQuests(world, viewer, owner) {
+  const here = world.actors[viewer]?.place;
+  return weaving.filter((output) => packThings[output].locked.tool === owner &&
+    craftPlace(world, output) === here && weavingWorkOpen(world, output) && toolReady(world, output))
+    .flatMap((output) => {
+      const quest = offerCard(world, viewer, output);
+      return quest?.step?.verb === "give" ? [{
+        id: `offer:${owner}:${output}`, owner, quest: { ...quest, tool: owner },
+      }] : [];
+    });
+}
 export function tableQuest(world, viewer, owner) {
+  if (tools.has(owner)) return loomQuests(world, viewer, owner)[0] ?? null;
   const want = ownerWant(world, owner),
     item = places[owner] && world.actors[viewer]?.place === owner && world.placeCard?.[owner];
   if (item)
@@ -35,7 +49,7 @@ function callSource(world, viewer, owner) {
 }
 
 export function tableQuests(world, viewer, ids) {
-  const local = ids.map((owner) => tableQuest(world, viewer, owner)).filter(Boolean);
+  const local = ids.flatMap((owner) => tools.has(owner) ? loomQuests(world, viewer, owner) : tableQuest(world, viewer, owner) ?? []);
   const remote = Object.keys(world.actors).flatMap((owner) => {
     if (ids.includes(owner)) return [];
     const source = callSource(world, viewer, owner);
@@ -54,7 +68,7 @@ export function notBehindOwners(quests, tableHand) {
 }
 
 export const tableOwner = (id, world = null, viewer = null) => {
-  const owner = id.slice("offer:".length);
+  const [owner] = id.slice("offer:".length).split(":");
   return (world && callSource(world, viewer, owner)?.beside) || owner;
 };
 
