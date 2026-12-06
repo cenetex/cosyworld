@@ -197,15 +197,25 @@ export function releaseQuest(a, want) {
   else delete a.under;
 }
 export const MAX_CLOSED = 64;
-export function settleWeavingWants(s) {
+function acceptedWeavingPredecessor(s, id, ordinary, askerOf) {
+  if (!ordinary || !askerOf) return false;
+  const from = `quest:from:${id}`;
+  return humanAvatarIds.some((human) => s.actors[human] && heldOf(s.actors[human]).some(
+    (held) => held.from === from &&
+      askerOf(s, held, (who) => who === id ? ordinary : s.actors[who]?.want) === id,
+  ));
+}
+
+export function settleWeavingWants(s, askerOf) {
   for (const id of weavingActors()) {
     const a = s.actors[id];
     if (!a || controlledByHuman(s, id)) continue;
     const current = a.want, next = weavingGoal(s, id);
     const ordinary = weavingWant(current) ? a.under?.[0] : current;
     const authored = ordinary && authoredWant(id);
-    if (next && authored && isWeavingTool(id, next.target) && keepsHome(s, id) &&
-      sameQuest(heldWant(s, authored), ordinary)) {
+    const anchoredStory = next && authored && isWeavingTool(id, next.target) && keepsHome(s, id) &&
+      sameQuest(heldWant(s, authored), ordinary);
+    if (next && (anchoredStory || acceptedWeavingPredecessor(s, id, ordinary, askerOf))) {
       if (weavingWant(current)) releaseQuest(a, current);
       continue;
     }
