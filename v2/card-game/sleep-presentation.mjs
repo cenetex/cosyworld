@@ -9,7 +9,7 @@
 // rules, saves, the journal or sync. The timing is the theatre vocabulary's
 // three tiers (turn gap 200–350 ms, pause 700–1000 ms, silence 1500–2200 ms)
 // with its fades, held black and entrance.
-import { dreamAt } from "./memory.mjs";
+import { dreamAt } from "./rules.mjs";
 import { isNight } from "./daylight.mjs";
 import { ENTRY_MS } from "./card-entry.mjs";
 
