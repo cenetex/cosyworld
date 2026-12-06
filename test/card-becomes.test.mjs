@@ -166,10 +166,21 @@ describe("a form that lays a fate on the one given to", () => {
     expect(() => validateWorld(s)).not.toThrow();
   });
 
-  it("lays nothing when the want was not met by a gift", () => {
+  it("still sends blindness to Oedipus when Ismene transforms with the token before crowning anyone", () => {
     const s = world();
     s.items[token].holder = ismene;
     at(at(s, ismene, 4), ismene, 6);
+    expect(s.became).toEqual({ [ismene]: tiresias });
+    expect(cardsFor(s, oedipus)).toEqual([{ fate: "blind", for: oedipus, by: tiresias, turn: s.turn }]);
+  });
+
+  it("sends blindness to whoever she crowned when she gave the token to another rival", () => {
+    const s = world();
+    s.items[token].holder = ismene;
+    at(s, ismene, 4);
+    s.actors[ismene].gift = "greek-creon";
+    at(s, ismene, 6);
+    expect(cardsFor(s, "greek-creon")).toEqual([{ fate: "blind", for: "greek-creon", by: tiresias, turn: s.turn }]);
     expect(cardsFor(s, oedipus)).toEqual([]);
   });
 });

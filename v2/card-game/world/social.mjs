@@ -17,6 +17,8 @@ import { homeOf } from "./home.mjs";
 import { carried as carriedItems, itemPlace, loadOf, rootHolder } from "./items.mjs";
 import { routeBetween as routeBetweenDefault } from "./routing.mjs";
 import { keptByOffice, officePrice } from "./watch.mjs";
+import { claimsOffice } from "./office.mjs";
+import { claimsHeirloom } from "./heirloom.mjs";
 
 const ids = Object.keys(things);
 const actorIds = [...Object.keys(forest.people), ...packActorIds];
@@ -93,6 +95,8 @@ function giftWilling(s, item, recipient) {
   return (
     controlledByHuman(s, recipient) ||
     needed(s, recipient, item) || wantsWeavingSupply(s, recipient, item) ||
+    claimsOffice(s, recipient, item) ||
+    claimsHeirloom(s, recipient, item) ||
     valueOf(s, recipient, item) >= 2
   );
 }
@@ -168,7 +172,11 @@ export function accompanyDecision(s, actor, companion, destination, _routeApprov
         ? s.actors[want.target]?.place
         : item && rootHolder(s, item) !== companion
           ? itemPlace(s, item)
-          : null;
+          : item && want.step?.verb === "give"
+            ? s.actors[want.step.to]?.place
+            : item && ["eat", "bring"].includes(want.step?.verb)
+              ? want.step.at
+              : null;
   const distance = (from, to) => {
     const path = route(s, from, to);
     return path ? path.length - 1 : Infinity;
