@@ -61,9 +61,10 @@ export function summarizePlace(records, { nameOf: name, kindOf }) {
       const key = `${actor}|${other}`;
       const tally = held.get(key) ?? { net: 0 };
       held.set(key, { ...tally, net: tally.net + shift, [shift]: { r, text } });
-    } else if (r.verb === "talk" && other)
-      note(`talk|${actor}|${other}`, r, `${name(actor)} talks with ${name(other)}.`, [actor, other]);
-    else note(text, r, text, r.mentions);
+    } else if (r.verb === "talk") {
+      if (kindOf(actor) === "avatar" && kindOf(other) === "avatar")
+        note(`talk|${actor}|${other}`, r, `${name(actor)} talks with ${name(other)}.`, [actor, other]);
+    } else note(text, r, text, r.mentions);
   }
   for (const [key, { net, ...last }] of held) {
     if (!net) continue;
@@ -181,15 +182,128 @@ function markedLine(line) {
   return p;
 }
 
-export function memoriesSection(chain) {
+const MEMORY_BATCH = 8;
+const MEMORY_CACHE = 64;
+const MEMORY_TIMEOUT = 10000;
+
+function memoryEvidence(lines) {
+  const evidence = [];
+  let length = 0;
+  for (const line of lines) {
+    const text = line.text.replace(/([!?]?) \(\d+ times\)\.$/u, (_, end) => end || ".").trim();
+    if (!text || text.length > 400 || /[\u0000-\u001f\u007f]/u.test(text)) continue;
+    if (length + text.length > 600) continue;
+    evidence.push(text);
+    length += text.length + 1;
+    if (evidence.length === 8) break;
+  }
+  return evidence.reverse().join("\n");
+}
+
+async function requestMemoryProse(actor, places, signal) {
+  const response = await fetch("/card-game/memory-summaries", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ actor, places }),
+    signal,
+  });
+  if (!response.ok) throw new Error("Memory prose unavailable");
+  const { summaries } = await response.json();
+  return summaries;
+}
+
+function memoryProseFits(text) {
+  return typeof text === "string" && text.length <= 400 &&
+    !/[\u0000-\u001f\u007f]/u.test(text) && !/^\s*(?:[-*]|\d+[.)])\s/u.test(text) &&
+    /\b(I|me|my|mine|myself)\b/iu.test(text) && inCharacter(text);
+}
+
+function rememberParagraph(cache, id, record) {
+  cache.delete(id);
+  cache.set(id, record);
+  if (cache.size > MEMORY_CACHE) cache.delete(cache.keys().next().value);
+}
+
+export function createMemoryProse(update, request = requestMemoryProse) {
+  const cache = new Map();
+  const attempted = new Map();
+  let scope, controller, paused = false, rendered = "";
+  function close() {
+    controller?.abort();
+    controller = null;
+    attempted.clear();
+    paused = false;
+    rendered = "";
+  }
+  async function fetchBatch(actor, places, active) {
+    const signal = AbortSignal.any([active.signal, AbortSignal.timeout(MEMORY_TIMEOUT)]);
+    try {
+      const summaries = await request(actor, places, signal);
+      if (controller !== active || signal.aborted) return;
+      if (!Array.isArray(summaries)) {
+        paused = true;
+        return;
+      }
+      for (const { id, evidence } of places) {
+        const text = summaries.find((summary) => summary?.id === id)?.text;
+        if (memoryProseFits(text)) rememberParagraph(cache, id, { evidence, text: text.trim() });
+      }
+    } catch {
+      if (controller === active) paused = true;
+    } finally {
+      if (controller === active) {
+        controller = null;
+        update();
+      }
+    }
+  }
+  return {
+    close,
+    changed(key) {
+      if (key === rendered) return false;
+      rendered = key;
+      return true;
+    },
+    show(worldKey, actor, places, read = (text) => text) {
+      const nextScope = JSON.stringify([worldKey, actor]);
+      if (nextScope !== scope) {
+        close();
+        cache.clear();
+        scope = nextScope;
+      }
+      const pending = [];
+      let eligible = 0;
+      const paragraphs = places.map(({ id, name, lines }) => {
+        const evidence = memoryEvidence(lines);
+        const saved = cache.get(id);
+        const cached = saved?.evidence === evidence;
+        if (evidence && eligible++ < MEMORY_CACHE && !cached &&
+          attempted.get(id) !== evidence && pending.length < MEMORY_BATCH)
+          pending.push({ id, evidence });
+        const fallback = lines.slice(0, 3).reverse().map(({ text }) => text).join(" ");
+        const text = cached ? read(saved.text) : fallback;
+        const marks = [...new Set(lines.flatMap((line) => line.marks))];
+        return { id, name, text, marks };
+      });
+      if (!controller && !paused && pending.length) {
+        for (const { id, evidence } of pending) rememberParagraph(attempted, id, evidence);
+        controller = new AbortController();
+        void fetchBatch(actor, pending, controller);
+      }
+      return paragraphs;
+    },
+  };
+}
+
+export function memoriesSection(chain, paragraphs) {
   const { section, add } = lifeSection(chain, "memories");
   add("h3", "Memories");
-  const passed = chain.memories.filter((place) => !place.lines.length).map((place) => place.name);
-  for (const place of chain.memories.filter((p) => p.lines.length)) {
+  const passed = paragraphs.filter((place) => !place.text).map((place) => place.name);
+  for (const place of paragraphs.filter((place) => place.text)) {
     add("h4", place.name, "memory-place");
-    for (const line of place.lines) section.append(markedLine(line));
+    section.append(markedLine(place));
   }
-  if (passed.length || !chain.memories.length)
-    add("p", passed.length ? `Passed through: ${passed.join(", ")}.` : "None yet.", "sheet-note");
+  if (passed.length || !paragraphs.length)
+    add("p", passed.length ? `I passed through ${new Intl.ListFormat("en").format(passed)}.` : "None yet.", "sheet-note");
   return section;
 }
