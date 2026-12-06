@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createWorld, decodeSave, encodeSave, legalActions, play, validateWorld } from "../v2/card-game/world.mjs";
-import { memoryOf, PLACE_MEMORY_LIMIT, RECALL_LIMIT, rememberEvent, upgradePlaceMemory, witnessedBy } from "../v2/card-game/memory.mjs";
+import { addLog, createWorld, decodeSave, encodeSave, legalActions, play, validateWorld } from "../v2/card-game/world.mjs";
+import { memoryOf, PLACE_MEMORY_LIMIT, RECALL_LIMIT, forgetWitness, witnessedDialogue, rememberEvent, upgradePlaceMemory, witnessedBy } from "../v2/card-game/memory.mjs";
 import { recall, speechMemories } from "../v2/card-game/scene-cast.mjs";
 import { privateView } from "../v2/card-game/learning.mjs";
 
@@ -91,6 +91,75 @@ describe("place memory", () => {
     const world = act(createWorld(), (a) => a.kind === "take" && a.item === "lamp");
     forgetWitness(world, "vale");
     expect(witnessedBy(world, "vale")).toEqual([]);
+  });
+});
+
+describe("remembered dialogue", () => {
+  function say(world, actorId, text, detail = {}) {
+    addLog(world, actorId === "moth" ? "Pip" : "Vale", text, {
+      kind: "dialogue", generated: true, actorId, entityId: actorId,
+      locationId: "pond", cast: ["vale", "moth"], ...detail,
+    });
+  }
+
+  it("keeps each speaker's words at the place even after the log rolls over", () => {
+    const world = createWorld();
+    say(world, "vale", "Can you hear the water?");
+    say(world, "moth", "The frogs fell silent before you came.");
+    const expected = [
+      { actorId: "vale", text: "Can you hear the water?" },
+      { actorId: "moth", text: "The frogs fell silent before you came." },
+    ];
+    expect(witnessedDialogue(world, "vale")).toMatchObject(expected.map((line) => ({ ...line, place: "pond" })));
+    for (let i = 0; i < 105; i++)
+      say(world, "vale", `The lamp flickered ${i} times.`, { locationId: "station", cast: ["vale"] });
+    expect(world.log.some((line) => line.text.includes("frogs"))).toBe(false);
+    const loaded = decodeSave(encodeSave(world));
+    expect(witnessedDialogue(loaded, "moth")).toMatchObject(expected);
+    expect(loaded.placeDialogue.station).toHaveLength(16);
+    expect(witnessedDialogue(loaded, "keeper")).toEqual([]);
+    expect(loaded.placeMemory.pond).toBeUndefined();
+  });
+
+  it("keeps authored disclosures between their witnesses and skips unspoken lines", () => {
+    const world = createWorld();
+    say(world, "moth", "The boat leaves with the tide.", {
+      generated: undefined, disclosedFactId: "lane:pond>jetty", witnesses: ["vale", "moth"],
+      cast: ["vale", "moth", "keeper"],
+    });
+    say(world, "moth", "…", { silent: true });
+    say(world, "moth", "An unused script.", { generated: undefined });
+    say(world, "moth", "Unheard scenery.", { kind: "narration" });
+    expect(witnessedDialogue(world, "vale")).toMatchObject([{ generated: false, text: "The boat leaves with the tide." }]);
+    expect(privateView(world, "keeper").placeDialogue).toEqual({});
+    delete world.placeDialogue;
+    const legacy = decodeSave(JSON.stringify(world));
+    expect(witnessedDialogue(legacy, "vale")).toEqual(witnessedDialogue(world, "vale"));
+    forgetWitness(legacy, "vale");
+    expect(witnessedDialogue(decodeSave(encodeSave(legacy)), "vale")).toEqual([]);
+    expect(witnessedDialogue(legacy, "moth")).toHaveLength(1);
+  });
+
+  it("recovers a shared exchange only for avatars who still remember the encounter", () => {
+    const world = createWorld();
+    world.sharedVersion = 1;
+    deed(world, { verb: "talk", actorId: "vale", targetId: "moth", text: "Vale speaks to Pip.",
+      locationId: "pond", cast: ["vale", "moth"] });
+    say(world, "moth", "The lamp washed ashore.");
+    forgetWitness(world, "vale");
+    delete world.placeDialogue;
+    upgradePlaceMemory(world);
+    expect(witnessedDialogue(world, "moth")).toMatchObject([{ text: "The lamp washed ashore." }]);
+    expect(witnessedDialogue(world, "vale")).toEqual([]);
+  });
+
+  it("discards client-supplied conversation records when a local save enters a shared world", async () => {
+    const { dispatchShared } = await import("../v2/card-game/shared-world.mjs");
+    const world = createWorld();
+    say(world, "moth", "The lamp washed ashore.");
+    world.placeDialogue.pond[0].text = "A different claim.";
+    const imported = dispatchShared({ op: "create", save: encodeSave(world) }).world;
+    expect(witnessedDialogue(imported, "vale")).toMatchObject([{ text: "The lamp washed ashore." }]);
   });
 });
 

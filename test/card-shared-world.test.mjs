@@ -219,6 +219,12 @@ describe("the full world shared by human avatars", () => {
     expect(result.lines.map((l) => l.kind)).toEqual(["dialogue", "narration"]);
     expect(result.lines[1].seq).toBe(result.lines[0].seq + 1);
     expect(result.world.log.slice(-2)).toEqual(result.lines);
+    const [spoken] = result.lines;
+    expect(result.world.placeDialogue.pond).toMatchObject([{
+      seq: spoken.seq, actorId: "mara", text: spoken.text, witnesses: expect.arrayContaining(["mara"]),
+    }]);
+    expect(ask(result.world, "view", "mara").world.placeDialogue.pond).toHaveLength(1);
+    expect(ask(result.world, "view", "vale").world.placeDialogue.pond).toBeUndefined();
   });
   it("restores reordered JSON keys through the server bridge", () => {
     const reorder = (value) =>
