@@ -242,7 +242,7 @@ import {
   worldLife,
 } from "./resident-home.mjs";
 import { bedtime, residentAsleep, validSleep } from "./resident-sleep.mjs";
-import { keepsWeavingInput, localWeavingExchanges, weavingOffer, weavingWant } from "./world/weaving-work.mjs";
+import { keepsWeavingInput, leavesObservedWeavingSupply, localWeavingExchanges, weavingOffer, weavingWant } from "./world/weaving-work.mjs";
 import {
   attending,
   dwellRule,
@@ -2417,7 +2417,7 @@ function wantPlan(s, actor) {
           x.item.localeCompare(y.item),
       );
   if (!actorIds.includes(owner)) {
-    if (s.items[top].yieldedBy === actor) return idle();
+    if (s.items[top].yieldedBy === actor || leavesObservedWeavingSupply(s, actor, item)) return idle();
     if (stagedWants(s, actor).some((entry) => entry.want.minTrust)) return idle();
     const take =
       find("take", (a) => a.item === top) ||

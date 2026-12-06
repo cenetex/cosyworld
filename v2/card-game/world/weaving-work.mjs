@@ -1,3 +1,4 @@
+import { controlledByHuman, roomHumanCount } from "../human-cast.mjs";
 import { gone, usedUp } from "../item-use.mjs";
 import { weavingRecipes, weavingWorkOpen } from "./weaving-registry.mjs";
 import { entityActive, itemCopies, packThings } from "../pack-registry.mjs";
@@ -8,11 +9,39 @@ const ODYSSEUS = "greek-odysseus";
 const STRUNG_BOW = "greek-strung-bow";
 const BOW = "greek-story-sophocles-philoctetes-object";
 const BOWSTRING = "greek-bowstring";
-let byMaker, actors;
+let byMaker, bySupply, actors;
 function makerOutputs() {
   return byMaker ??= new Map(weavingRecipes().map((id) => [packThings[id].locked.by, id]));
 }
 export const weavingActors = () => actors ??= [...makerOutputs().keys(), ODYSSEUS];
+
+function possibleWeaves(item) {
+  if (!bySupply) {
+    bySupply = new Map();
+    for (const id of weavingRecipes())
+      for (const expected of packThings[id].locked.consumes)
+        for (const supply of itemCopies(expected))
+          bySupply.set(supply, [...(bySupply.get(supply) ?? []), id]);
+  }
+  return bySupply.get(item);
+}
+
+// Keep the player's choice when a loose input could go to more than one maker.
+// Fresh regrowth beside an observed working Loom also waits for their play.
+export function leavesObservedWeavingSupply(s, actor, item) {
+  const recipes = possibleWeaves(item);
+  if (!recipes || controlledByHuman(s, actor)) return false;
+  const here = s.actors[actor].place, stock = s.items[item];
+  if (rootHolder(s, item) !== here || !roomHumanCount(s, here)) return false;
+  const fresh = !stock.history.length && packThings[item].returnsTo?.includes(stock.holder);
+  let waiting = 0;
+  for (const output of recipes) {
+    const { by, tool } = packThings[output].locked;
+    if (s.actors[by]?.place === here && activeItem(s, tool) && itemPlace(s, tool) === here &&
+      weavingWorkOpen(s, output) && (++waiting === 2 || fresh)) return true;
+  }
+  return false;
+}
 export const weavingWant = (want) => want?.from === WEAVING_WANT;
 
 const activeItem = (s, id) => Boolean(s.items[id] && entityActive(s, id));
