@@ -289,3 +289,113 @@ fn unchanged_view_reads_without_waiting_for_the_world_writer() {
     drop((c, app));
     let _ = std::fs::remove_file(path);
 }
+
+#[test]
+fn distinct_telemetry_counters_separate_deadline_storage_and_narrator() {
+    let before = shared_metrics();
+    let count = |k: &str| shared_metrics()[k].as_u64().unwrap();
+    let b_busy = before["storage_busy"].as_u64().unwrap();
+    let b_fault = before["storage_faults"].as_u64().unwrap();
+    let b_deadline = before["deadline_errors"].as_u64().unwrap();
+    let b_narrator = before["narrator_timeouts"].as_u64().unwrap();
+
+    assert_eq!(store::sql_error("database is locked"), store::STORAGE_BUSY);
+    assert!(count("storage_busy") > b_busy);
+    assert_eq!(store::sql_error("disk I/O error"), store::STORAGE_FAULT);
+    assert!(count("storage_faults") > b_fault);
+
+    sandbox::TEST_TIMEOUT.set(Some(Duration::from_nanos(1)));
+    let rules_err = engine::reduce(json!({"op": "create", "seed": 7})).unwrap_err();
+    let narrator_err = narrator::own(&json!({}), &[]);
+    sandbox::TEST_TIMEOUT.set(None);
+
+    assert_eq!(rules_err, engine::DEADLINE_ERROR);
+    assert!(narrator_err.is_err());
+    assert!(count("deadline_errors") > b_deadline);
+    assert!(count("narrator_timeouts") > b_narrator);
+}
+
+#[test]
+fn speech_deadline_settles_play_cleanly_instead_of_sticking_working() {
+    let path = std::env::temp_dir().join(format!(
+        "shared-speech-deadline-{}.sqlite",
+        crate::random_hex(12)
+    ));
+    let mut c = store::open(&path).unwrap();
+    c.pragma_update(None, "journal_mode", "WAL").unwrap();
+    full_store::schema(&c).unwrap();
+    let tx = c
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .unwrap();
+    let id = full::found(&tx, "owner", 0, None, now()).unwrap();
+    tx.commit().unwrap();
+    let app = crate::test_app_state(Some(path.clone()));
+    let work = full::take_work(&app, &id).unwrap().unwrap();
+    let (_, ids) = full_speech::prepared(work.actor, &work.context).unwrap();
+    assert_eq!(ids, vec!["vale"]);
+    let lines = json!([{"speaker":"Vale","actorId":"vale","entityId":"vale","text":"Here."}]);
+    let before_settled = shared_metrics()["speech_settled_on_transient"]
+        .as_u64()
+        .unwrap();
+    let before_deadline = shared_metrics()["deadline_errors"].as_u64().unwrap();
+
+    sandbox::TEST_TIMEOUT.set(Some(Duration::from_nanos(1)));
+    let published = full::publish(&app, &id, work.clone(), Ok(lines));
+    sandbox::TEST_TIMEOUT.set(None);
+
+    assert_eq!(published.unwrap(), false);
+    assert!(
+        shared_metrics()["speech_settled_on_transient"]
+            .as_u64()
+            .unwrap()
+            > before_settled
+    );
+    assert!(shared_metrics()["deadline_errors"].as_u64().unwrap() > before_deadline);
+    let (status, result): (String, String) = c
+        .query_row(
+            "SELECT status,result FROM card_full_plays WHERE id=?",
+            [&work.id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .unwrap();
+    let scene: Value = serde_json::from_str(&result).unwrap();
+    assert_eq!(status, "done");
+    assert_eq!(scene["failed"], true);
+    assert_eq!(scene["silent"], json!(["vale"]));
+    drop((c, app));
+    let _ = std::fs::remove_file(path);
+}
+
+#[test]
+fn take_work_transient_errors_retry_instead_of_exiting_idle() {
+    let path =
+        std::env::temp_dir().join(format!("shared-take-busy-{}.sqlite", crate::random_hex(12)));
+    let c = store::open(&path).unwrap();
+    c.pragma_update(None, "journal_mode", "WAL").unwrap();
+    full_store::schema(&c).unwrap();
+    let id = full::found(&c, "owner", 0, None, now()).unwrap();
+    let app = crate::test_app_state(Some(path.clone()));
+    let mut locker = store::open(&path).unwrap();
+    let held = locker
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .unwrap();
+    store::TEST_BUSY_TIMEOUT.set(Duration::from_millis(1));
+    let err = full::take_work(&app, &id).err().unwrap();
+    store::TEST_BUSY_TIMEOUT.set(Duration::from_secs(5));
+    held.commit().unwrap();
+
+    assert_eq!(err, store::STORAGE_BUSY);
+    let before = shared_metrics()["worker_retries"].as_u64().unwrap();
+    assert_eq!(full::classify_take_error(&id, &err), full::VoiceStep::Retry);
+    assert_eq!(
+        full::classify_take_error(&id, engine::DEADLINE_ERROR),
+        full::VoiceStep::Retry
+    );
+    assert_eq!(
+        full::classify_take_error(&id, store::STORAGE_FAULT),
+        full::VoiceStep::Idle
+    );
+    assert!(shared_metrics()["worker_retries"].as_u64().unwrap() >= before + 2);
+    drop((locker, c, app));
+    let _ = std::fs::remove_file(path);
+}

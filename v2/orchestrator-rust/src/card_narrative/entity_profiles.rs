@@ -109,7 +109,7 @@ const PROFILE_FIELDS: [&str; 6] = [
     "pronouns",
 ];
 
-pub(super) fn profiles() -> &'static Value {
+pub(crate) fn profiles() -> &'static Value {
     base_profiles()
 }
 

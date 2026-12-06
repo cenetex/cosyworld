@@ -47,8 +47,8 @@ mod elysium;
 mod entity_profiles;
 #[cfg(test)]
 use entity_profiles::i_am;
-pub(crate) use entity_profiles::known_card;
 use entity_profiles::{base_profiles, kind, name, names, own_i_am, profiles, seed_sentence};
+pub(crate) use entity_profiles::{known_card, profiles as shared_profiles};
 #[path = "card_narrative/expression.rs"]
 mod expression;
 #[path = "card_narrative/fallback.rs"]

@@ -98,6 +98,7 @@ pub(super) struct CardMeta {
     /// Text-free counters for card voice calls since this process started.
     card_voice: serde_json::Value,
     card_portraits: serde_json::Value,
+    card_shared: serde_json::Value,
 }
 
 #[derive(Debug, Serialize)]
@@ -182,6 +183,7 @@ pub(super) async fn card_meta(State(state): State<AppState>) -> Json<CardMeta> {
         },
         card_voice: routes::card_game::narrative::voice_metrics::snapshot(),
         card_portraits: crate::card_shared::portrait_activity(),
+        card_shared: crate::card_shared::shared_metrics(),
     })
 }
 
@@ -258,6 +260,9 @@ mod tests {
             crate::card_shared::rules_version()
         );
         assert_eq!(meta["persistence"]["event_store_enabled"], false);
+        assert!(meta["card_shared"]["deadline_errors"].is_u64());
+        assert!(meta["card_shared"]["storage_busy"].is_u64());
+        assert!(meta["card_shared"]["narrator_timeouts"].is_u64());
         for classic in [
             "worldpack",
             "world",

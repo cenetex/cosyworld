@@ -249,6 +249,23 @@ pub(super) fn commit(
     Ok(result)
 }
 
+pub(super) fn record(
+    c: &Connection,
+    id: &str,
+    w: &World,
+    command: &Value,
+    now: i64,
+) -> Result<i64> {
+    c.execute(
+        "INSERT INTO card_full_log(world,command,at) VALUES(?,?,?)",
+        params![id, command.to_string(), now],
+    )
+    .map_err(sql_error)?;
+    let seq = c.last_insert_rowid();
+    checkpoint(c, id, w, seq)?;
+    Ok(seq)
+}
+
 pub(super) fn commit_play(
     c: &Connection,
     id: &str,
@@ -262,13 +279,7 @@ pub(super) fn commit_play(
     if let Some(surface) = surface {
         command["surface"] = surface;
     }
-    c.execute(
-        "INSERT INTO card_full_log(world,command,at) VALUES(?,?,?)",
-        params![id, command.to_string(), now],
-    )
-    .map_err(sql_error)?;
-    let seq = c.last_insert_rowid();
-    checkpoint(c, id, w, seq)?;
+    let seq = record(c, id, w, &command, now)?;
     // The play is already journaled, so narrator work must not return an error here.
     let mut scene_req = None;
     if command["op"] == "play" {

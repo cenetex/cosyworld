@@ -67,6 +67,8 @@ mod guild_view;
 pub(crate) use guild_view::{guild_talked, guild_view};
 #[cfg(test)]
 mod import_tests;
+mod metrics;
+pub(crate) use metrics::snapshot as shared_metrics;
 #[cfg(test)]
 mod meet_on_arrival_tests;
 mod narrator;
