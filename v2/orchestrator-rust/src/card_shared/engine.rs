@@ -1,16 +1,15 @@
 //! Rust passes JSON to QuickJS with no filesystem, network, clock or entropy access.
 use super::{
     content,
-    sandbox::{self, Sandbox},
+    sandbox::{self, CallError},
     store::Result,
 };
 use cosyworld_orchestrator::card_assets;
-use rquickjs::Function;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{
     collections::{HashMap, VecDeque},
-    sync::{Mutex, OnceLock},
+    sync::{Arc, Mutex, OnceLock},
 };
 
 /// The current rules' source, whose words an imported save may use.
@@ -50,6 +49,13 @@ impl Views {
         let output = entry.1.clone();
         self.entries.push_back(entry);
         Some(output)
+    }
+    fn take(&mut self, input: &str) -> Option<String> {
+        let (k, v) = self
+            .entries
+            .remove(self.entries.iter().position(|(k, _)| k == input)?)?;
+        self.bytes -= k.len() + v.len();
+        Some(v)
     }
     fn put(&mut self, input: String, output: String) {
         let bytes = input.len() + output.len();
@@ -187,18 +193,24 @@ fn reduce_source(
     (content, pack): (&str, &str),
     request: Value,
 ) -> Result<Value> {
-    let view = request["op"] == "view";
+    static PLAYS: OnceLock<Mutex<Views>> = OnceLock::new();
+    let (view, play) = (request["op"] == "view", request["op"] == "play");
     let input = serde_json::to_string(&request).map_err(|_| "Choose a saved world.".to_string())?;
     if input.len() > MAX_BYTES {
         return Err("This saved world is too large to share.".into());
     }
-    let cache_key = view.then(|| view_cache_key(&format!("{version}+{pack}"), &input));
-    if let Some(cache_key) = cache_key.as_deref() {
-        let cached = views()
+    let cache_key = (view || play).then(|| view_cache_key(&format!("{version}+{pack}"), &input));
+    let store = if view {
+        views()
+    } else {
+        PLAYS.get_or_init(Default::default)
+    };
+    if let Some(k) = cache_key.as_deref() {
+        let hit = store
             .lock()
             .ok()
-            .and_then(|mut cache| cache.get(cache_key));
-        if let Some(output) = cached {
+            .and_then(|mut c| if view { c.get(k) } else { c.take(k) });
+        if let Some(output) = hit {
             return serde_json::from_str(&output)
                 .map_err(|_| "The shared-world rules need attention.".to_string());
         }
@@ -210,7 +222,7 @@ fn reduce_source(
     let value: Value = serde_json::from_str(&output)
         .map_err(|_| "The shared-world rules need attention.".to_string())?;
     if let Some(cache_key) = cache_key.filter(|_| refusal(&value).is_none()) {
-        if let Ok(mut cache) = views().lock() {
+        if let Ok(mut cache) = store.lock() {
             cache.put(cache_key, output);
         }
     }
@@ -222,35 +234,29 @@ pub(super) fn call_rules(
     content: &str,
     input: &str,
 ) -> Result<String> {
-    let sandbox = Sandbox::new().map_err(engine_error)?;
-    sandbox.context.with(|ctx| -> Result<String> {
-        let content = ctx.json_parse(content).map_err(engine_error)?;
-        ctx.globals().set("cardContent", content).map_err(engine_error)?;
-        sandbox::run(&ctx, source).map_err(|error| {
-            if sandbox.interrupted() {
-                return deadline_error(version);
-            }
-            tracing::error!(error=%error, exception=?ctx.catch(), "shared rules failed to load");
-            "The shared-world rules need attention.".to_string()
-        })?;
-        let entry: Function = ctx.globals().get("cardShared").map_err(engine_error)?;
-        entry.call((input,)).map_err(|error| {
-            if sandbox.interrupted() {
-                return deadline_error(version);
-            }
-            tracing::error!(error=%error, exception=?ctx.catch(), "shared rules crashed on a request");
-            RULES_FAULT.to_string()
-        })
+    let cur = content::current();
+    let pack = if content == content::current_text() {
+        (cur.into(), content::text(cur)?)
+    } else {
+        (content::hash(content), Arc::from(content))
+    };
+    sandbox::call(source, Some(pack), "cardShared", input.into(), None).map_err(|err| match err {
+        CallError::Deadline => deadline_error(version),
+        CallError::Js(load, d) => {
+            tracing::error!(cause = if load { "quickjs_load" } else { "quickjs_fault" }, version, %d, "rules error");
+            if load { "The shared-world rules need attention." } else { RULES_FAULT }.into()
+        }
+        CallError::Host(d) => engine_error(d),
     })
 }
 pub(super) const DEADLINE_ERROR: &str = "The shared world is taking a moment. Try again.";
 const RULES_FAULT: &str = "The shared-world rules hit an error. Nothing changed.";
 fn deadline_error(version: &str) -> String {
-    tracing::warn!(version, "shared rules reached the interpreter deadline");
+    tracing::warn!(cause = "quickjs_deadline", version, "rules hit deadline");
     DEADLINE_ERROR.into()
 }
 fn engine_error(error: impl std::fmt::Display) -> String {
-    tracing::warn!(error=%error, "shared C interpreter error");
+    tracing::warn!(cause = "quickjs_host", %error, "shared C interpreter error");
     "The shared world is taking a moment. Try again.".into()
 }
 
