@@ -29,7 +29,7 @@ import {
 } from "../v2/card-game/resident-home.mjs";
 import { learnLane, summonTransport } from "../v2/card-game/pack-transport.mjs";
 import { residentAsleep } from "../v2/card-game/resident-sleep.mjs";
-import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
+import { fateAvatars, humanAvatarIds } from "../v2/card-game/human-cast.mjs";
 import { ELYSIUM_MODEL_IDS } from "../v2/card-game/elysium-models.mjs";
 import { selectLamp } from "./fixtures/card-attic-opening.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
@@ -120,6 +120,9 @@ const NO_STANDOFF = {
     Object.keys(packPeople)
       .filter((id) => id.startsWith("hoppycat-"))
       .map((id) => [id, "Hoppy Cat residents do not join standoffs (standoffs: false)."]),
+  ),
+  ...Object.fromEntries(
+    fateAvatars.map(({ id }) => [id, "The six Fates do not join standoffs."]),
   ),
   listener: "The Listener only talks (standoffs: false).",
 };

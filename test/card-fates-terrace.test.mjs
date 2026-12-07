@@ -196,4 +196,34 @@ describe("Fates fetch their curses from Tiresias", () => {
     }
     expect(s.actors[tiresias].lastWalk).toBeDefined();
   });
+
+  it("lets a player accompany Ismene to Oedipus's Forecourt and crown Oedipus after learning Ismene's want", () => {
+    let s = createWorld({ seed: 1, packScopes: { "greek-drama": "full" } });
+    s.sharedVersion = 1;
+    s.packs["greek-drama"].met[ismene] = 0;
+    s.actors.vale.place = "greek-cadmea-street";
+    s.actors[ismene].place = "greek-cadmea-street";
+    s.items["greek-household-token"].holder = ismene;
+    s.actors[ismene].trust.vale = 3;
+    s.actors[ismene].want = {
+      kind: "item",
+      target: "greek-household-token",
+      since: 0,
+      refusals: 0,
+      step: { verb: "give", to: "greek-colonus-keeper" },
+    };
+    const talk = legalActions(s, "vale").find((a) => a.kind === "talk" && a.target === ismene);
+    s = play(s, talk, s.revision, "vale").state;
+    expect(Object.keys(s.knowledge.facts)).toContain(`quest:${ismene}:greek-household-token`);
+    s.actors.vale.place = "greek-cadmea-street";
+    s.actors[ismene].place = "greek-cadmea-street";
+    const escort = legalActions(s, "vale").find(
+      (a) => a.kind === "accompany" && a.target === ismene && a.destination === "greek-oedipus-court",
+    );
+    const res = play(s, escort, s.revision, "vale");
+    expect(res.ok, res.error).toBe(true);
+    expect(res.state.became?.[ismene]).toBe(tiresias);
+    expect(Object.keys(res.state.knowledge.facts)).toContain(`quest:${tiresias}:greek-household-token`);
+    expect(decodeSave(encodeSave(res.state)).became?.[ismene]).toBe(tiresias);
+  });
 });
