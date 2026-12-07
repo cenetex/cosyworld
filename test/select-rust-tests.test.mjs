@@ -52,7 +52,11 @@ describe("fast check Rust test selection", () => {
   });
 
   it("runs the readers of a file the crate compiles in", () => {
-    expect(pick("v2/card-game/senses.json")).toEqual([N]);
+    expect(pick("v2/card-game/senses.json")).toEqual([
+      `${N}entity_profiles::`,
+      `${N}instruction::`,
+      `${N}tests::check_tests::`,
+    ]);
     expect(pick("v2/card-game/voices.json")).toEqual([
       "routes::card_game::local::",
       "routes::card_voices::",
@@ -99,7 +103,9 @@ describe("fast check Rust test selection", () => {
   it("runs the narrative and voice tests when their inputs change", () => {
     const narrator = `${SRC}/card_shared/narrator.js`;
     expect(pick("v2/card-game/senses.json", narrator)).toEqual([
-      N,
+      `${N}entity_profiles::`,
+      `${N}instruction::`,
+      `${N}tests::check_tests::`,
       "card_shared::narrator::",
     ]);
     expect(pick("v2/card-game/narrative.mjs", narrator)).toEqual([
