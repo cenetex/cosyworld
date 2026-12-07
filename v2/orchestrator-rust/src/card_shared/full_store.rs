@@ -405,7 +405,13 @@ pub(super) fn expire(c: &Connection, id: &str, w: &mut World, now: i64) -> Resul
         if w.present[a] == 1 {
             let mut left = w.clone();
             let out = guard(c, || {
-                commit(c, id, &mut left, json!({"op":"leave","actor":actor_id(a)}), now)
+                commit(
+                    c,
+                    id,
+                    &mut left,
+                    json!({"op":"leave","actor":actor_id(a)}),
+                    now,
+                )
             });
             match out {
                 Ok(_) => *w = left,
