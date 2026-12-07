@@ -51,6 +51,8 @@ const swapJson = (text, from, to) => {
 function swapActors(s, from, to) {
   swapIds(s, from, to);
   for (const row of s.conversations || []) row.actors.sort();
+  for (const fact of Object.values(s.knowledge?.facts || {}))
+    fact.source?.witnesses?.sort();
   for (const e of s.log || []) {
     if (typeof e.wantKey !== "string") continue;
     const [actor, kind, target, ...rest] = e.wantKey.split(":");

@@ -25,11 +25,12 @@ describe("a doom carried from the account", () => {
     for (const doom of [-1, 6, 1.5, "2"]) expect(() => joined({ doom })).toThrow("Choose the avatar's fate.");
   });
 
-  it("starts the avatar at the first level and kills it at home past the carried tier", () => {
+  it("starts the avatar with a 3-want doom and turns it into a shade when wants run out", () => {
     const world = joined({ doom: 0 });
     expect(world.actors.mara.fate).toBeUndefined();
+    expect(world.actors.mara.doom).toMatchObject({ tier: 0, remaining: 3 });
     world.actors.mara.place = homeOf("mara", world);
-    world.actors.mara.arcana = { did: [], proved: [], ...(world.actors.mara.arcana || {}), level: 6 };
+    world.actors.mara.doom.remaining = 0;
     const result = play(world, legalActions(world, "mara").find((a) => a.kind === "wait" && !a.sleep), world.revision, "mara");
     expect(result.ok, result.error).toBe(true);
     expect(result.state.actors.mara.fate).toMatchObject({ state: "shade", place: homeOf("mara", world) });

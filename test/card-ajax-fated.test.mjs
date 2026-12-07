@@ -30,7 +30,7 @@ describe("Ajax, fated at his next tier", () => {
     const a = world.actors[ajax];
     expect(levelOf(world, ajax)).toBe(15);
     expect(Object.keys(a.curses).sort()).toEqual(["death", "mad"]);
-    expect(a.doom).toMatchObject({ by: ajax, want: true });
+    expect(a.doom).toMatchObject({ by: ajax, remaining: 3 });
     const most = Math.max(...Object.values(a.trust));
     expect(a.want).toMatchObject({ kind: "person", step: { verb: "attack" } });
     expect(a.trust[a.want.target]).toBe(most);

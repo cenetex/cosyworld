@@ -151,7 +151,8 @@ export const isTarotArtKey = (key) =>
 export function tarotArtSeen(world, key, seen) {
   const card = levelCards(world).find((quest) => quest.key === key);
   if (!card || !["up", "reward"].includes(card.face)) return null;
-  return seen.has(tarotArtKey(card.target)) ||
+  return Boolean(card.choice && card.face === "up") ||
+    seen.has(tarotArtKey(card.target)) ||
     Boolean(world.actors[card.actor]?.upgrades?.includes(card.target));
 }
 export function spreadLocks(world, actor = currentActor(world)) {

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
 import { applyPackChoice, entityActive, hub, packDefinition, packPeople, packPlaces, packThings } from "../v2/card-game/pack-registry.mjs";
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
-import { levelFor, levelOf, RESIDENT_DREAM_TURNS } from "../v2/card-game/want.mjs";
+import { levelFor, levelOf } from "../v2/card-game/want.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { doomCount, foresight } from "../v2/card-game/world/prophecy.mjs";
 import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
@@ -38,11 +38,7 @@ const wait = (s) => {
 };
 const doomed = (s) => Object.keys(s.actors).filter((id) => s.actors[id].doom?.by === prophet ||
   laid(s, "death").some((card) => card.for === id && card.by === prophet)).sort();
-const settleDream = (s) => {
-  const start = s.actors[prophet].level;
-  for (let i = 0; i < RESIDENT_DREAM_TURNS + 2 && s.actors[prophet].level === start; i++) s = wait(s);
-  return s;
-};
+const settleDream = (s) => wait(s);
 const rise = (s) => {
   s.actors[prophet].xp = xpFor(s.actors[prophet].level + 5);
   return settleDream(s);

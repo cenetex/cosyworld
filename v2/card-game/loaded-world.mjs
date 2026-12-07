@@ -59,6 +59,9 @@ export function checkpointCurrent(s) {
     typeof s.packs !== "object" ||
     !s.life ||
     typeof s.life !== "object" ||
+    !s.placeDialogue ||
+    typeof s.placeDialogue !== "object" ||
+    Array.isArray(s.placeDialogue) ||
     s.journeyProgress !== undefined ||
     !Array.isArray(s.conversations)
   )

@@ -87,8 +87,8 @@ describe("last walk", () => {
     handOver(s, card, levelOf);
     const cursed = wait(s);
     expect(cursed.actors[walker].curses.death).toMatchObject({ by: "vale" });
-    expect(cursed.actors[walker].doom).toMatchObject({ by: "vale", want: true });
-    cursed.actors[walker].metTurn = cursed.turn;
+    expect(cursed.actors[walker].doom).toMatchObject({ by: "vale", remaining: 3 });
+    cursed.actors[walker].doom.remaining = 0;
     const place = cursed.actors[walker].place;
     expect(wait(cursed).actors[walker].fate).toMatchObject({ state: "shade", place });
   });
