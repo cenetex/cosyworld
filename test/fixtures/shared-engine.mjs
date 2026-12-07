@@ -70,6 +70,11 @@ const unbecome = (pack) => {
 const formed = (node) => ["level", "fate", "bury"].includes(node?.kind) ||
   (node && typeof node === "object" && Object.values(node).some(formed));
 const unform = (pack) => {
+  for (const p of Object.values(pack.places || {}))
+    if (p.backdrops) {
+      p.backdrops = p.backdrops.filter((b) => !formed(b.requires));
+      if (!p.backdrops.length) delete p.backdrops;
+    }
   for (const [id, a] of Object.entries(pack.avatars || {})) {
     if (formed(a.appearsWhen)) a.appearsWhen = [{ kind: "flag", key: `${id}-formed`, value: true }];
     if (a.poses) {

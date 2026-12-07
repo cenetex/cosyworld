@@ -126,6 +126,11 @@ export function sleepingPortrait(world, id, force = false) {
   }
   if (id === "willows-vodnik" && world.items?.["willows-map"]?.holder !== id)
     return residentSleepPath("willows-vodnik-empty-handed");
+  if (id === "greek-story-euripides-phoenician-women-first") {
+    const a = world?.actors?.[id];
+    if (a?.curses?.death || a?.doom || a?.fate || levelOf(world, id) >= 6)
+      return residentSleepPortraits["greek-story-sophocles-oedipus-tyrannus-first"];
+  }
   const resident = residentSleepPortraits[residentSleepAliases[id] ?? id];
   if (resident) return resident;
   return ["moth", "keeper"].includes(id)

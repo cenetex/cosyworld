@@ -13,6 +13,7 @@ import {
   departureWaits,
   entityActive,
   packActorIds,
+  packGiveChoice,
 } from "../pack-registry.mjs";
 import {
   canGuideCrossing,
@@ -39,7 +40,7 @@ import { exits } from "./geography.mjs";
 import { tarotActions } from "./arcana.mjs";
 import { boxAccepts, offer, placeOffer, residentOffers } from "./offers.mjs";
 import { canSacrifice } from "./for-good.mjs";
-import { shadeOnly } from "./prophecy.mjs";
+import { corpseAt, shadeOnly } from "./prophecy.mjs";
 import { buryOffers } from "./burial.mjs";
 import { cutOffers } from "./fate-cards.mjs";
 import { strikeWords } from "./bow.mjs";
@@ -361,12 +362,22 @@ export function legalActions(s, actor = currentActor(s)) {
             [id],
           ),
         );
-      for (const other of lockedByFight
+      const giveTargets = lockedByFight
         ? conflict?.item === id && fightOpponent && company.includes(fightOpponent)
           ? [fightOpponent]
           : []
-        : company) {
-        if (!hasSpace(s, other, id)) continue;
+        : [
+            ...new Set([
+              ...company,
+              ...actorIds.filter((other) => other !== actor && entityActive(s, other) && corpseAt(s, other, here)),
+            ]),
+          ];
+      for (const other of giveTargets) {
+        const rite = !company.includes(other) || !hasSpace(s, other, id)
+          ? Boolean(packGiveChoice(s, { actor, item: id, target: other }))
+          : false;
+        if (!company.includes(other) && !rite) continue;
+        if (!hasSpace(s, other, id) && !rite) continue;
         if (keepsForGood(other) && !canSacrifice(id)) continue;
         const returning = returnsPondLamp(s, { actor, item: id, target: other });
         const words = returning ? "returns" : "gives";

@@ -49,6 +49,9 @@ export function buryShade(s, id) {
   for (const item of rite.spent)
     if (packThings[item]?.home || packThings[item]?.locked) consume(s, item);
     else useUpForGood(s, item, restForGood(item));
+  for (const item of Object.values(s.items || {}))
+    if (item.holder === id) item.holder = home;
+  if (s.actors[id].heldItem !== undefined) s.actors[id].heldItem = null;
   Object.assign(s.actors[id].fate, { state: "grave", place: home, buriedAt: s.turn });
   s.actors[id].place = home;
   return true;

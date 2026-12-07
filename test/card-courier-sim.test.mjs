@@ -30,7 +30,7 @@ describe("a simulated player who carries story items", () => {
     expect(packPeople[prophet].prophesies?.length).toBeGreaterThan(0);
     expect(entityActive(s, prophet)).toBe(true);
     s = await courier(s, { turns: 40 * 48, until: (w) => w.actors[OEDIPUS].primed });
-    expect(s.actors["greek-story-sophocles-oedipus-tyrannus-first"].fate?.state).toBe("shade");
+    expect(s.actors["greek-story-euripides-phoenician-women-first"].fate?.state).toBe("shade");
     const primed = Object.values(s.actors[OEDIPUS].primed ?? {})[0];
     expect(primed).toBeGreaterThanOrEqual(0);
     s.actors[OEDIPUS].xp = Math.max(s.actors[OEDIPUS].xp, rankXp(rankOf(tiers[primed + 1].minLevel)));

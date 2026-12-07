@@ -24,7 +24,8 @@ function encounterChoices(catalog, file) {
     const talk = scene?.on === "talk";
     if (
       !isId(workId) ||
-      !hasOnly(scene, ["stem", "at", "opening", "outcomes", "on", "recap", "item", "requires", "second"]) ||
+      !hasOnly(scene, ["stem", "at", "opening", "outcomes", "on", "recap", "item", "requires", "first", "second"]) ||
+      (scene.first !== undefined && !isId(scene.first)) ||
       (scene.second !== undefined && !isId(scene.second)) ||
       (scene.requires !== undefined && (!Array.isArray(scene.requires) || !scene.requires.length)) ||
       (scene.item !== undefined && (talk || !isId(scene.item))) ||
@@ -54,9 +55,10 @@ function encounterChoices(catalog, file) {
     const item = scene.item ?? `${stem}-object`;
     const heard = { kind: "flag", key: `${stem}-heard`, value: true };
     const outcome = `${stem}-outcome`;
+    const first = scene.first ?? `${stem}-first`;
     const hear = {
       id: `${stem}-hear`,
-      subject: `${stem}-first`,
+      subject: first,
       at,
       workId,
       text: scene.opening,
@@ -76,7 +78,7 @@ function encounterChoices(catalog, file) {
         : { kind: "place_item", item, place: at };
       return {
         id: `${stem}-${answer}-answer`,
-        subject: answer === "second" && scene.second ? scene.second : `${stem}-${answer}`,
+        subject: answer === "first" ? first : answer === "second" && scene.second ? scene.second : `${stem}-${answer}`,
         at,
         workId,
         on: talk ? "talk" : "give",

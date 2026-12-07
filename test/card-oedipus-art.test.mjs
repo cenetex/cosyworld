@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave } from "../v2/card-game/world.mjs";
 import { rankOf } from "../v2/card-game/level-tiers.mjs";
 import { settleForms } from "../v2/card-game/world/forms.mjs";
+import { settleGuardShields } from "../v2/card-game/guard-shields.mjs";
 import { portrait } from "../v2/card-game/scene.mjs";
 import { portraitFraming } from "../v2/card-game/portrait-facing.mjs";
 import variants from "../v2/card-game/image-variants.json" with { type: "json" };
@@ -34,7 +35,8 @@ function fixture(family) {
     world.items["greek-household-token"].holder = actor;
     settleForms(world, () => {});
     at("greek-tiresias", 6);
-    world.actors["greek-story-sophocles-oedipus-tyrannus-first"].fate = { state: "shade", place: "greek-oedipus-court", turn: world.turn };
+    world.actors["greek-story-euripides-phoenician-women-first"].fate = { state: "shade", place: "greek-jocasta-rooms", turn: world.turn };
+    settleGuardShields(world);
     at(actor, 10);
     at(actor, 11);
   }
@@ -100,7 +102,8 @@ describe("Oedipus pose identity", () => {
     world.items["greek-household-token"].holder = actor;
     settleForms(world, () => {});
     at("greek-tiresias", 6);
-    world.actors["greek-story-sophocles-oedipus-tyrannus-first"].fate = { state: "shade", place: "greek-oedipus-court", turn: world.turn };
+    world.actors["greek-story-euripides-phoenician-women-first"].fate = { state: "shade", place: "greek-jocasta-rooms", turn: world.turn };
+    settleGuardShields(world);
     world.actors[actor].place = world.actors.vale.place = "greek-colonus";
     expect(portrait(actor, null, world)).toBe(`./${oedipusCombatIdentities[0].reference}`);
     world.actors[actor].sleeping = { since: world.turn, place: "greek-colonus", until: world.turn + 12 };

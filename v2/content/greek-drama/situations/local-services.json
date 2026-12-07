@@ -49,7 +49,7 @@
     {
       "id": "greek-oedipus-keep-summons-private",
       "workId": "sophocles-oedipus-tyrannus",
-      "subject": "greek-story-sophocles-oedipus-tyrannus-first",
+      "subject": "greek-story-euripides-phoenician-women-first",
       "at": "greek-oedipus-court",
       "on": "talk",
       "humanOnly": true,
@@ -57,7 +57,7 @@
       "requires": [
         {
           "kind": "talked",
-          "person": "greek-story-sophocles-oedipus-tyrannus-first"
+          "person": "greek-story-euripides-phoenician-women-first"
         },
         {
           "kind": "choice",

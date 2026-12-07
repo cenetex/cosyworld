@@ -17,6 +17,12 @@ import { flipStagePortrait, nativePortraitFacing } from "./portrait-facing.mjs";
 import { preferredLocations } from "./preferred-locations.mjs";
 import staging from "./stage.json" with { type: "json" };
 export { sceneChanges };
+const JOCASTA = "greek-story-euripides-phoenician-women-first";
+const JOCASTA_TIRED = "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-first.png";
+const jocastaWeary = (world, id) => {
+  const a = world?.actors?.[id];
+  return id === JOCASTA && Boolean(a?.curses?.death || a?.doom || a?.fate);
+};
 
 // The lamp lights a place only while it shines there: held by someone in that
 // place or put down in it (#1422). This is display only; the mirror's path
@@ -109,6 +115,7 @@ export function portrait(id, facing = null, world = null, listenerOffering = tru
   const pose = residentPose(world, id, listenerOffering);
   const blindOedipus = !pose && oedipusBlindArt(world, id);
   if (blindOedipus) return `./${blindOedipus}`;
+  if (!pose && jocastaWeary(world, id)) return `./${JOCASTA_TIRED}`;
   // A face made for the mood (mood.mjs) sits below sleep, a fight and an
   // authored pose, and above the ordinary portrait. No art, no change.
   const face = world && !pose && moodPortrait(world, id);
@@ -410,8 +417,11 @@ export function sceneStaging(
   // Residents painted into the backdrop, and a player the place leaves off
   // stage, are not floor figures.
   const stage = stageOf(world, locationId);
-  const painted = packPlaces[locationId]?.homeScene &&
-    stagePainting(world, locationId, floorCovered).resident;
+  const painted = (packPlaces[locationId]?.homeScene &&
+    stagePainting(world, locationId, floorCovered).resident) ||
+    (locationId === "greek-jocasta-rooms" && corpseAt(world, JOCASTA, locationId)
+      ? JOCASTA
+      : null);
   const selected = [...new Set([currentActor(world), activeSpeaker, ...cast])]
     .filter(
       (id) =>

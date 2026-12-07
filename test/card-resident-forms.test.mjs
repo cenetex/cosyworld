@@ -21,6 +21,7 @@ import { newWant, levelFor } from "../v2/card-game/want.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { portrait as scenePortrait, residentPose } from "../v2/card-game/scene.mjs";
 import { residentForm, settleForms } from "../v2/card-game/world/forms.mjs";
+import { settleGuardShields } from "../v2/card-game/guard-shields.mjs";
 import { rankOf } from "../v2/card-game/level-tiers.mjs";
 
 const resident = "greek-rhapsode",
@@ -154,7 +155,8 @@ it("shows blind Oedipus only once his form holds, and in exile at Colonus", () =
   s.items["greek-household-token"].holder = oedipus;
   settleForms(s, () => {});
   at(s, "greek-tiresias", 6);
-  s.actors["greek-story-sophocles-oedipus-tyrannus-first"].fate = { state: "shade", place: "greek-oedipus-court", turn: s.turn };
+  s.actors["greek-story-euripides-phoenician-women-first"].fate = { state: "shade", place: "greek-jocasta-rooms", turn: s.turn };
+  settleGuardShields(s);
   at(s, oedipus, 10);
   expect(residentForm(s, oedipus)).toBeNull();
   expect(scenePortrait(oedipus, null, s)).toBe(`./${packPeople[oedipus].portrait}`);

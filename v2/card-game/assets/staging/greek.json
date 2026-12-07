@@ -14,7 +14,7 @@
     "greek-cithaeron-shrine": {"spots":[[44,86,0.55],[56,86,0.55],[35,89,0.48],[65,89,0.48],[40,82,0.48],[60,82,0.48]],"avatars":{"greek-story-euripides-bacchae-first":0,"greek-story-euripides-bacchae-second":1}},
     "greek-heracles-altar": {"spots":[[44,85,0.55],[56,85,0.55],[35,88,0.48],[65,88,0.48],[40,81,0.48],[60,81,0.48]],"avatars":{"greek-story-euripides-heracles-first":0,"greek-story-euripides-heracles-second":1}},
     "greek-jocasta-rooms": {"spots":[[44,86,0.55],[56,86,0.55],[35,89,0.48],[65,89,0.48],[40,82,0.48],[60,82,0.48]],"avatars":{"greek-story-euripides-phoenician-women-first":0,"greek-antigone":1}},
-    "greek-oedipus-court": {"spots":[[44,85,0.55],[56,85,0.55],[35,88,0.48],[65,88,0.48],[40,81,0.48],[60,81,0.48]],"avatars":{"greek-story-sophocles-oedipus-tyrannus-first":0,"greek-colonus-keeper":1}},
+    "greek-oedipus-court": {"spots":[[44,85,0.55],[56,85,0.55],[35,88,0.48],[65,88,0.48],[40,81,0.48],[60,81,0.48]],"avatars":{"greek-story-euripides-phoenician-women-first":0,"greek-colonus-keeper":1}},
     "greek-seven-gates": {"spots":[[44,84,0.55],[56,84,0.55],[35,87,0.48],[65,87,0.48],[40,80,0.48],[60,80,0.48]],"avatars":{"greek-story-aeschylus-seven-thebes-first":0,"greek-story-aeschylus-seven-thebes-second":1}},
     "greek-cadmea-street": {"spots":[[44,87,0.8],[56,87,0.8],[35,90,0.8],[65,90,0.8],[40,83,0.76],[60,83,0.76]]},
     "greek-scylla": {"spots":[[44,83,0.75],[56,83,0.75],[35,86,0.75],[65,86,0.75],[40,79,0.71],[60,79,0.71]]},

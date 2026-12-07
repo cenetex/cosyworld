@@ -103,7 +103,7 @@ describe("Thebes and Argos", () => {
     s = waitBeside(standAt(s, "greek-eleusis"), "greek-aethra");
     s = give(s, bough, "greek-aethra");
     expect(s.usedUp).not.toContain(URN);
-    expect(s.items[URN].holder).toBe("greek-eleusis");
+    expect(["greek-eleusis", "greek-argive-mother"]).toContain(s.items[URN].holder);
     expect(entityActive(s, "greek-theseus")).toBe(true);
   });
 });

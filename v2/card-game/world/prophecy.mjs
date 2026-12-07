@@ -1,4 +1,4 @@
-import { burialPlace, dormant, entityActive, homeUnlockedByShade, packPeople } from "../pack-registry.mjs";
+import { burialPlace, dormant, entityActive, homeUnlockedByShade, packGiveChoice, packPeople } from "../pack-registry.mjs";
 import { humanAvatarIds } from "../human-cast.mjs";
 import { isForm } from "../pack-schema-forms.mjs";
 import { DAYLIGHT_TURNS } from "../pack-rules.mjs";
@@ -18,7 +18,9 @@ export const corpseAt = (s, id, place) => {
 };
 export const shadeOnly = (s, actor, a) =>
   fateOf(s, actor) !== "grave" && fateOf(s, a.target) !== "grave" &&
-  (!shadeUnseen(s, a.target) || (a.kind === "bury" && corpseAt(s, a.target, s.actors[actor]?.place))) &&
+  (!shadeUnseen(s, a.target) ||
+    (corpseAt(s, a.target, s.actors[actor]?.place) &&
+      (a.kind === "bury" || (a.kind === "give" && Boolean(packGiveChoice(s, a)))))) &&
   (fateOf(s, actor) !== "shade" || (night(s) ? ["talk", "wait"] : ["wait"]).includes(a.kind)) &&
   (!["attack", "threaten", "intercept"].includes(a.kind) || fateOf(s, a.target) !== "shade");
 

@@ -402,7 +402,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 105,
+      "revision": 106,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2241,6 +2241,43 @@
             "greek-oedipus-court"
           ],
           "backdrop": "assets/greek-drama/repertoire-greek-jocasta-rooms.webp",
+          "backdrops": [
+            {
+              "backdrop": "assets/greek-drama/jocasta-rooms-buried.webp",
+              "requires": [
+                {
+                  "kind": "fate",
+                  "actor": "greek-story-euripides-phoenician-women-first",
+                  "state": "grave"
+                }
+              ]
+            },
+            {
+              "backdrop": "assets/greek-drama/jocasta-rooms-shrouded.webp",
+              "requires": [
+                {
+                  "kind": "fate",
+                  "actor": "greek-story-euripides-phoenician-women-first",
+                  "state": "shade"
+                },
+                {
+                  "kind": "flag",
+                  "key": "greek-jocasta-anointed",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "backdrop": "assets/greek-drama/jocasta-rooms-hanging.webp",
+              "requires": [
+                {
+                  "kind": "fate",
+                  "actor": "greek-story-euripides-phoenician-women-first",
+                  "state": "shade"
+                }
+              ]
+            }
+          ],
           "seed": "The brothers are alive and Jocasta is looking for terms before battle."
         },
         "greek-heracles-altar": {
@@ -3048,8 +3085,8 @@
             }
           ],
           "homeWhen": {
-            "place": "greek-oedipus-court",
-            "withActor": "greek-story-sophocles-oedipus-tyrannus-first",
+            "place": "greek-jocasta-rooms",
+            "withActor": "greek-story-euripides-phoenician-women-first",
             "requires": [
               {
                 "kind": "holding",
@@ -3063,7 +3100,7 @@
             "greek-guards-spear": 3
           },
           "bonds": {
-            "greek-story-sophocles-oedipus-tyrannus-first": 2
+            "greek-story-euripides-phoenician-women-first": 2
           },
           "wants": [
             {
@@ -3095,7 +3132,7 @@
                 "target": "greek-wine-skin",
                 "step": {
                   "verb": "eat",
-                  "with": "greek-story-sophocles-oedipus-tyrannus-first"
+                  "with": "greek-story-euripides-phoenician-women-first"
                 }
               },
               "when": [
@@ -3938,7 +3975,7 @@
                   "kind": "not",
                   "condition": {
                     "kind": "fate",
-                    "actor": "greek-story-sophocles-oedipus-tyrannus-first",
+                    "actor": "greek-story-euripides-phoenician-women-first",
                     "state": "alive"
                   }
                 }
@@ -3968,7 +4005,7 @@
                   "kind": "not",
                   "condition": {
                     "kind": "fate",
-                    "actor": "greek-story-sophocles-oedipus-tyrannus-first",
+                    "actor": "greek-story-euripides-phoenician-women-first",
                     "state": "alive"
                   }
                 }
@@ -4028,7 +4065,7 @@
                 "blind"
               ],
               "lays": "death",
-              "laysOn": "greek-story-sophocles-oedipus-tyrannus-first"
+              "laysOn": "greek-story-euripides-phoenician-women-first"
             }
           ],
           "wants": [
@@ -4802,30 +4839,6 @@
             }
           ]
         },
-        "greek-story-sophocles-oedipus-tyrannus-first": {
-          "name": "Jocasta",
-          "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-first.png",
-          "place": "greek-oedipus-court",
-          "home": "greek-oedipus-court",
-          "anchored": {
-            "while": [
-              {
-                "kind": "choice_unset",
-                "key": "greek-story-sophocles-oedipus-tyrannus-outcome"
-              }
-            ]
-          },
-          "standoffs": false,
-          "seed": "Jocasta asks for help with the dispute in Oedipus’s forecourt.",
-          "text": "Oedipus is looking for the man who killed Laius, and the Corinthian messenger says the old shepherd from Cithaeron knows where our king comes from. The shepherd has come down and waits at the gate. Let me hear him before the herald calls him out.",
-          "tastes": {
-            "likes": "a traveler who hears both sides",
-            "sore": "a promise without a deed"
-          },
-          "bonds": {
-            "greek-oedipus-guard": 2
-          }
-        },
         "greek-story-sophocles-philoctetes-first": {
           "name": "Philoctetes",
           "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-first.png",
@@ -5388,9 +5401,12 @@
             "likes": "a traveler who hears both sides",
             "sore": "a promise without a deed"
           },
+          "bonds": {
+            "greek-oedipus-guard": 2
+          },
           "poses": [
             {
-              "portrait": "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-first.png",
+              "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-first.png",
               "requires": [
                 {
                   "kind": "level",
@@ -5400,6 +5416,16 @@
               ],
               "home": "greek-jocasta-rooms",
               "fate": "shade"
+            },
+            {
+              "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-first.png",
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-story-euripides-phoenician-women-first",
+                  "tier": "uncommon"
+                }
+              ]
             }
           ]
         },
@@ -9816,7 +9842,7 @@
               "kind": "not",
               "condition": {
                 "kind": "fate",
-                "actor": "greek-story-sophocles-oedipus-tyrannus-first",
+                "actor": "greek-story-euripides-phoenician-women-first",
                 "state": "alive"
               }
             }
@@ -10689,7 +10715,7 @@
         },
         {
           "id": "greek-story-sophocles-oedipus-tyrannus-hear",
-          "subject": "greek-story-sophocles-oedipus-tyrannus-first",
+          "subject": "greek-story-euripides-phoenician-women-first",
           "at": "greek-oedipus-court",
           "workId": "sophocles-oedipus-tyrannus",
           "text": "Oedipus is looking for the man who killed Laius, and the Corinthian messenger says the old shepherd from Cithaeron knows where our king comes from. The shepherd has come down and waits at the gate. Let me hear him before the herald calls him out.",
@@ -13924,7 +13950,7 @@
         {
           "id": "greek-oedipus-keep-summons-private",
           "workId": "sophocles-oedipus-tyrannus",
-          "subject": "greek-story-sophocles-oedipus-tyrannus-first",
+          "subject": "greek-story-euripides-phoenician-women-first",
           "at": "greek-oedipus-court",
           "on": "talk",
           "humanOnly": true,
@@ -13932,7 +13958,7 @@
           "requires": [
             {
               "kind": "talked",
-              "person": "greek-story-sophocles-oedipus-tyrannus-first"
+              "person": "greek-story-euripides-phoenician-women-first"
             },
             {
               "kind": "choice",
@@ -15092,7 +15118,7 @@
         },
         {
           "id": "greek-story-sophocles-oedipus-tyrannus-first-answer",
-          "subject": "greek-story-sophocles-oedipus-tyrannus-first",
+          "subject": "greek-story-euripides-phoenician-women-first",
           "at": "greek-oedipus-court",
           "workId": "sophocles-oedipus-tyrannus",
           "on": "talk",
@@ -17064,7 +17090,6 @@
           "greek-story-aeschylus-eumenides-second",
           "greek-story-sophocles-women-of-trachis-first",
           "greek-story-sophocles-women-of-trachis-second",
-          "greek-story-sophocles-oedipus-tyrannus-first",
           "greek-story-sophocles-philoctetes-first",
           "greek-story-euripides-alcestis-first",
           "greek-story-euripides-alcestis-second",
@@ -17985,7 +18010,6 @@
           "leader": "greek-antigone",
           "members": [
             "greek-colonus-keeper",
-            "greek-story-sophocles-oedipus-tyrannus-first",
             "greek-antigone",
             "greek-ismene",
             "greek-oedipus-guard",

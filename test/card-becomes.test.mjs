@@ -15,7 +15,7 @@ import senses from "../v2/card-game/senses.json" with { type: "json" };
 const ismene = "greek-ismene",
   tiresias = "greek-tiresias",
   oedipus = "greek-colonus-keeper",
-  jocasta = "greek-story-sophocles-oedipus-tyrannus-first",
+  jocasta = "greek-story-euripides-phoenician-women-first",
   token = "greek-household-token";
 const world = () => {
   const s = createWorld({ seed: 17, packScopes: { "greek-drama": "full" } });
@@ -84,7 +84,7 @@ describe("a form that becomes another person", () => {
     expect(cardsFor(s, jocasta)).toEqual([{ fate: "death", for: jocasta, by: tiresias, turn: s.turn }]);
     at(s, oedipus, 10);
     expect(residentForm(s, oedipus)).toBeNull();
-    s.actors[jocasta].fate = { state: "shade", place: "greek-oedipus-court", turn: s.turn };
+    s.actors[jocasta].fate = { state: "shade", place: "greek-jocasta-rooms", turn: s.turn };
     at(s, oedipus, 10);
     expect(residentForm(s, oedipus)).toBeNull();
     at(s, oedipus, 11);
@@ -94,7 +94,7 @@ describe("a form that becomes another person", () => {
   it("costs Oedipus the Household Token when his blind form lands at home", () => {
     const s = at(world(), oedipus, 7);
     crown(s, 6);
-    s.actors[jocasta].fate = { state: "shade", place: "greek-oedipus-court", turn: s.turn };
+    s.actors[jocasta].fate = { state: "shade", place: "greek-jocasta-rooms", turn: s.turn };
     at(s, oedipus, 10);
     s.actors[tiresias].fateQueue = [];
     s.items[token].holder = oedipus;
