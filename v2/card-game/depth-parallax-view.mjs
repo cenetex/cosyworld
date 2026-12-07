@@ -17,8 +17,6 @@ varying vec2 v_uv;
 void main() { v_uv = a_position * 0.5 + 0.5; gl_Position = vec4(a_position, 0.0, 1.0); }
 `;
 
-// Near ground moves with the aim, far ground stays; mist gathers with
-// distance, so it sits at depth the way the weather layer's mist cannot.
 const fragment = `
 precision mediump float;
 uniform sampler2D u_paint;
@@ -46,7 +44,6 @@ const meter = frameMeter();
 const aim = { target: [0, 0] };
 let listening = false;
 
-// The last frames' timing, for judging a phone: globalThis.cosyDepthFrames().
 globalThis.cosyDepthFrames = () => ({ mean: meter.mean(), worst: meter.worst() });
 
 function listen() {
@@ -56,7 +53,6 @@ function listen() {
     aim.target = [(clientX / innerWidth) * 2 - 1, 1 - (clientY / innerHeight) * 2];
   });
   document.addEventListener("pointerleave", () => (aim.target = [0, 0]));
-  // iOS asks for permission to read tilt; there is no prompt to hold for it.
   if (typeof DeviceOrientationEvent?.requestPermission !== "function")
     addEventListener("deviceorientation", (event) => {
       aim.target = tiltAim(event);
@@ -130,9 +126,6 @@ const load = (source) => {
   return image.decode().then(() => image);
 };
 
-// Replaces one place's backdrop with the depth-shifted painting. Anything that
-// stops it (no WebGL, reduced motion, a weak phone, another painting, a fight
-// pushing in on the backdrop) leaves the still where it was.
 export function renderDepth(stage, backdrop, depth, source) {
   const map = depthMapFor(depth, source);
   const mode = parallaxMode({
@@ -185,7 +178,6 @@ export function renderDepth(stage, backdrop, depth, source) {
       const frame = (now) => {
         state.frame = 0;
         if (state.gone || document.hidden) return;
-        // A fight or a covered place shows the still it already animates.
         const shown = !stage.dataset.combat && stage.dataset.placeCovered !== "true";
         canvas.style.visibility = shown ? "" : "hidden";
         if (shown) backdrop.dataset.depthHidden = "true";
