@@ -552,7 +552,7 @@ try {
         const card = next.page.locator(`#hand [data-quest-id="${quest.key}"] > .want-card`);
         await tapCard(card);
         await next.ready();
-        assert.equal(await card.locator(".quest-verb").textContent(), "Level Up");
+        assert.equal(await card.locator(".quest-verb").textContent(), "Choose 1 of 3");
         assert.equal((await card.locator(".quest-level").textContent()).length > 0, true);
         assert.equal(await next.page.locator("[data-drop-quest]").count(), 0);
         assert.equal(await next.page.locator('#card-actions [data-action="accept"]').count(), 1);
