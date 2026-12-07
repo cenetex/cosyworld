@@ -12,7 +12,6 @@ toolchain="$(awk '$1 == "FROM" && $3 == "AS" && $4 == "chef" { print $2; exit }'
 mkdir -p "$target_cache/target" "$target_cache/registry" "$out"
 compile() {
   docker run --rm --platform linux/amd64 \
-    --mount "type=bind,src=$root/v2/ai-model-rust,dst=/app/v2/ai-model-rust,readonly" \
     --mount "type=bind,src=$root/v2/orchestrator-rust,dst=/src,readonly" \
     --mount "type=bind,src=$root/scripts/compile-release-binary.sh,dst=/usr/local/bin/compile-release-binary,readonly" \
     --mount "type=bind,src=$root/scripts/release-rustc-wrapper.sh,dst=/usr/local/bin/release-rustc-wrapper,readonly" \

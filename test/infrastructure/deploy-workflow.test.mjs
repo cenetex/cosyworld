@@ -530,7 +530,7 @@ describe("deploy workflow", () => {
     expect(dockerfile).toContain(
       "from=dependencies,source=/app/v2/orchestrator-rust/target,sharing=locked",
     );
-    expect(dockerfile).toContain("find src ../ai-model-rust/src");
+    expect(dockerfile).toContain("find src -type f");
     expect(dockerfile).toContain("cargo build --release --locked");
     expect(dockerfile).toContain(
       "cp target/release/cosyworld-orchestrator /app/bin/cosyworld-orchestrator",
@@ -1139,7 +1139,7 @@ describe("deploy workflow", () => {
       dockerfile.indexOf(releaseBuild),
     );
 
-    expect(build).toContain("COPY v2/ai-model-rust /app/v2/ai-model-rust");
+    expect(build).toContain("COPY v2/orchestrator-rust /app/v2/orchestrator-rust");
     for (const dir of ["v2/card-game", "v2/content", "v2/media"])
       expect(build).not.toContain(`COPY ${dir} `);
   });

@@ -68,7 +68,7 @@ function openFailure(error) {
     ? PAUSED
     : errorText(error);
 }
-// A release swap briefly runs rules older than the world's (docs/release.md).
+// A release swap briefly runs rules older than the world's.
 // The world waits, unchanged, and opens itself when the newer build is back.
 export const UPDATING = "Updating — back in a moment";
 export const updatingDelay = (attempt) => Math.min(2000 * 2 ** attempt, 30000);

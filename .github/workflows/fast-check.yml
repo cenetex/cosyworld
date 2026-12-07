@@ -154,7 +154,6 @@ jobs:
           fetch-depth: 1
           sparse-checkout: |
             v2/orchestrator-rust
-            v2/ai-model-rust
             v2/client-rust
             v2/local
             v2/world-check-rust

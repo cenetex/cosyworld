@@ -30,8 +30,6 @@
     "v2:hoppycat:index:sync": "node v2/scripts/hoppycat-source-index.mjs --write",
     "v2:hoppycat:index:check": "node v2/scripts/hoppycat-source-index.mjs --check",
     "v2:hoppycat:index:validate": "node v2/scripts/hoppycat-source-index.mjs --validate",
-    "v2:ai-model:test": "cargo test --manifest-path v2/ai-model-rust/Cargo.toml",
-    "v2:ai-model:wasm": "cargo build --manifest-path v2/ai-model-rust/Cargo.toml --target wasm32-unknown-unknown --release",
     "v2:card:client:build": "node v2/scripts/build-card-client.mjs",
     "v2:rust:test": "bash ./v2/scripts/check-rust.sh test",
     "v2:voice:eval": "cd v2/orchestrator-rust && cargo test --bin cosyworld-orchestrator narrative::voice_eval -- --nocapture",

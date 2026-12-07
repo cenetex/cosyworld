@@ -4,8 +4,8 @@ import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 const pack = packDefinition("greek-drama");
 
 // The archived Theban-response branch (report, permitted burial, courtyard
-// reports, the Guard's Tablet) went with the rules 133 bump
-// (docs/design/wants-and-arcs.md). Nothing may write or read what only it did.
+// reports, the Guard's Tablet) went with the rules 133 bump.
+// Nothing may write or read what only it did.
 const GONE_CHOICES = [
   "greek-prepare-burial-ground",
   "greek-perform-burial",

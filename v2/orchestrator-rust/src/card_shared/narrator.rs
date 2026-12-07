@@ -2,8 +2,7 @@
 //! in QuickJS with no IO, clocks or randomness, but its output only feeds the
 //! story service and is never a journal input. The bundle is rebuilt from
 //! current sources, so it only describes worlds on the current rules; live
-//! worlds always upgrade on load. See
-//! docs/design/pack-content-outside-the-engine.md.
+//! worlds always upgrade on load.
 use super::{
     content,
     sandbox::{self, CallError},

@@ -27,7 +27,6 @@ export default [
       'v2/media/**',
       'v2/content/**',
       'v2/orchestrator-rust/**',
-      'v2/ai-model-rust/**',
       'v2/world-check-rust/**',
       'v2/client-rust/**',
       'v2/desktop/bundle/**',
