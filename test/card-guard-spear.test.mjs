@@ -35,7 +35,14 @@ function visit(id) {
   }
   s.actors.vale.place = s.actors[id].place;
   s.items[wine].holder = "vale";
-  return decodeSave(encodeSave(s));
+  const loaded = decodeSave(encodeSave(s));
+  loaded.actors["greek-colonus-keeper"].want = {
+    kind: "item",
+    target: "greek-household-token",
+    since: 0,
+    refusals: 0,
+  };
+  return loaded;
 }
 const wait = (s) => act(s, (a) => a.kind === "wait" && !a.sleep && !a.guards);
 describe("the guard's watch", () => {

@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { elysiumModelToken } from "../v2/card-game/elysium-models.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
+import { CONTENT_TURNS } from "../v2/card-game/want.mjs";
 import { homeOf, life, rangeOf } from "../v2/card-game/resident-home.mjs";
 import { dispatchShared, load } from "../v2/card-game/shared-world.mjs";
 import { ACCOMPANY_TRUST } from "../v2/card-game/world/company.mjs";
@@ -164,7 +165,7 @@ it.each([false, true])(
     expect(hasInvite(game, saved)).toBe(true);
 
     let normal = saved;
-    for (let i = 0; i < DAYLIGHT_TURNS && !normal.actors[resident].want; i++)
+    for (let i = 0; i < CONTENT_TURNS && !normal.actors[resident].want; i++)
       normal = game.act(normal, wait);
     const currentWant = normal.actors[resident].want;
     expect(["item", "place", "person"]).toContain(currentWant?.kind);
