@@ -72,7 +72,7 @@ import {
   voyageAction,
 } from "./routing.mjs";
 import { homeOf } from "./home.mjs";
-import { OFFICES } from "./office-authority.mjs";
+import { OFFICES, heldCrown } from "./office-authority.mjs";
 import { expects, nearbyWantedItem, needed } from "./social.mjs";
 import { fightersOf, outranks, standoffFor } from "./standoffs.mjs";
 import {
@@ -202,6 +202,9 @@ function readPlan(s, actor) {
           (a.kind === "trade" && a.give === holdFor.target))
       )
         return false;
+      if (["drop", "give", "trade"].includes(a.kind) && heldCrown(s, actor, a.item)) return false;
+      if (a.kind === "ask" && heldCrown(s, a.target, a.item)) return false;
+      if (a.kind === "trade" && heldCrown(s, s.items[a.receive]?.holder, a.receive)) return false;
       if (a.item && (!entityActive(s, a.item) || isProtectedItem(s, a.item))) return false;
       if (a.receive && (!entityActive(s, a.receive) || isProtectedItem(s, a.receive))) return false;
       if (a.kind === "threaten" && (avoidsStandoffs(actor) || sameFaction(s, actor, a.target) || (wearsShield(s, actor) && s.actors[actor].homeward))) return false;
@@ -257,7 +260,7 @@ function readPlan(s, actor) {
       (a) =>
         a.key === selected.action.key ||
         !["trade", "give"].includes(a.kind) ||
-        (!needed(s, actor, a.item) && !keepReason(s, actor, a.item)),
+        (!needed(s, actor, a.item) && !keepReason(s, actor, a.item) && !heldCrown(s, actor, a.item)),
     ),
   );
 }
@@ -533,7 +536,7 @@ function wantPlan(s, actor, acts = plannedActions(s, actor)) {
   while (s.items[s.items[top].holder]) top = s.items[top].holder;
   const spares = (kind) =>
     acts
-      .filter((a) => a.kind === kind && a.item && !needed(s, actor, a.item))
+      .filter((a) => a.kind === kind && a.item && !needed(s, actor, a.item) && !heldCrown(s, actor, a.item))
       .sort(
         (x, y) =>
           valueOf(s, actor, x.item) - valueOf(s, actor, y.item) ||

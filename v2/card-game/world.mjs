@@ -1304,7 +1304,7 @@ export function play(
     talkQuest(next, actor, exact.target, wantAPI(next));
   settleHomeLevels(next, exits, wantAPI(next).reachable, residentDreamLogger(next, addLog));
   settleFateCards(next, s);
-  officesFall(next);
+  officesFall(next, worldLine, nameOf, theName);
   burialWithheld(next);
   settleCrowns(next);
   // A round of waits still ends a standoff nobody would carry on.
@@ -1314,9 +1314,7 @@ export function play(
   settleGuards(next);
   settleCompany(next, entityActive);
   settleVisitSpeech(s, next, exact);
-  for (const [id, allowance] of Object.entries(
-    next.sharedMigration?.inventoryAllowances || {},
-  )) {
+  for (const [id, allowance] of Object.entries(next.sharedMigration?.inventoryAllowances || {})) {
     const count = Math.min(allowance, carried(next, id).length);
     if (count <= 3) delete next.sharedMigration.inventoryAllowances[id];
     else next.sharedMigration.inventoryAllowances[id] = count;

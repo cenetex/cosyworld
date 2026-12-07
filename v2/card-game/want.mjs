@@ -31,7 +31,7 @@ import { DAYLIGHT_TURNS, LEVEL_CAP, cappedRank, levelFor, levelReady, maddened, 
 import { formHome, residentForm, settleForms } from "./world/forms.mjs";
 import { settleProphecy, tickDoom } from "./world/prophecy.mjs";
 import { settleCurses } from "./world/fate-cards.mjs";
-import { crownWant, learnHeirs, rivalCurse, rivalries } from "./world/office.mjs";
+import { crownWant, heldCrown, learnHeirs, rivalCurse, rivalries } from "./world/office.mjs";
 import { rootHolder } from "./world/items.mjs";
 import { heirloomTable, heirloomWant } from "./world/heirloom.mjs";
 import { settleLastWalk } from "./world/last-walk.mjs";
@@ -476,6 +476,7 @@ export function wantCandidates(
       entityActive(s, id) &&
       entityActive(s, owner) &&
       !shieldRecord(id) &&
+      !heldCrown(s, owner, id) &&
       !matchesWantedItem(s.actors[owner].want, id) &&
       api.valueOf(actor, id) > floor &&
       (wide || !api.obtainable || api.obtainable(actor, id))

@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createWorld, decodeSave, encodeSave, validateWorld } from "../v2/card-game/world.mjs";
+import { createWorld, decodeSave, encodeSave, legalActions, plan, play, validateWorld } from "../v2/card-game/world.mjs";
 import { packDefinition, packPeople, packThings } from "../v2/card-game/pack-registry.mjs";
 import { foresight } from "../v2/card-game/world/prophecy.mjs";
-import { guestHarmed, officesFall, officesOf, rivalData } from "../v2/card-game/world/office.mjs";
+import { guestHarmed, heldCrown, officesFall, officesOf, rivalData } from "../v2/card-game/world/office.mjs";
+import { refusalReason, tradeWilling, willingToGive } from "../v2/card-game/world/social.mjs";
 import { curseOf, deliver, fateAvatarFor, setFate } from "./fixtures/fate-stacks.mjs";
 import { act } from "./helpers/play.mjs";
 
@@ -233,6 +234,78 @@ describe("K5 office falls", () => {
     lay(s, "vale", "mute");
     s = wait(s);
     expect(s.items[seal].holder).toBe("vale");
+  });
+
+  it("protects an active crown from casual ask/trade while leaving vacant crowns transferable", () => {
+    rivalData.override = null;
+    const s = world();
+    const oedipus = "greek-colonus-keeper";
+    s.actors.vale.place = "greek-oedipus-court";
+    s.actors["greek-baker"].place = "greek-oedipus-court";
+    s.actors[oedipus].place = "greek-oedipus-court";
+    s.actors[oedipus].trust.vale = 3;
+    s.actors[oedipus].trust["greek-baker"] = 3;
+    s.actors["greek-baker"].trust.vale = 3;
+    s.items["greek-bread"].holder = "vale";
+
+    expect(heldCrown(s, "greek-baker", token)).toBe(false);
+    expect(willingToGive(s, "greek-baker", token, "vale")).toBe(true);
+
+    s.items[token].holder = oedipus;
+    expect(heldCrown(s, oedipus, token)).toBe(true);
+    expect(willingToGive(s, oedipus, token, "vale")).toBe(false);
+    expect(willingToGive(s, oedipus, token, "greek-baker")).toBe(false);
+    expect(tradeWilling(s, "vale", "greek-bread", token)).toBe(false);
+    expect(
+      refusalReason(s, { kind: "ask", actor: "vale", target: oedipus, item: token }),
+    ).toBe("needs-it");
+    expect(
+      refusalReason(s, { kind: "trade", actor: "vale", item: "greek-bread", receive: token }),
+    ).toBe("needs-it");
+
+    s.actors[creon].trust.vale = 3;
+    expect(heldCrown(s, creon, writ)).toBe(true);
+    expect(willingToGive(s, creon, writ, "vale")).toBe(false);
+
+    s.actors[oedipus].want = { kind: "item", target: "greek-bread", since: s.turn, refusals: 1 };
+    const planned = plan(s, oedipus)?.action;
+    expect(planned?.kind === "trade" && planned.item === token).toBe(false);
+    expect(planned?.kind === "drop" && planned.item === token).toBe(false);
+  });
+
+  it("narrates when a crowned ruler loses their office on a fate landing", () => {
+    rivalData.override = null;
+    const s = world();
+    s.actors.vale.place = palace;
+    s.actors[creon].place = palace;
+    const blind = fateAvatarFor("blind");
+    s.actors[blind].place = palace;
+    s.actors[blind].fateStack = [{ fate: "blind", for: creon, by: king, turn: s.turn }];
+    const moveWait = legalActions(s, "vale").find((a) => a.kind === "wait" && !a.sleep && !a.guards);
+    const next = play(s, moveWait).state;
+    expect(next.items[writ].holder).toBe(palace);
+    expect(
+      next.log.some((e) =>
+        /Creon loses Creon['’]s Writ; it lies unclaimed at Theban Palace Forecourt\./u.test(e.text),
+      ),
+    ).toBe(true);
+    expect(() => validateWorld(next)).not.toThrow();
+
+    const s2 = world();
+    const oedipus = "greek-colonus-keeper";
+    s2.items[token].holder = oedipus;
+    s2.actors.vale.place = "greek-oedipus-court";
+    s2.actors[oedipus].place = "greek-oedipus-court";
+    s2.actors[blind].place = "greek-oedipus-court";
+    s2.actors[blind].fateStack = [{ fate: "blind", for: oedipus, by: king, turn: s2.turn }];
+    const next2 = play(s2, legalActions(s2, "vale").find((a) => a.kind === "wait" && !a.sleep && !a.guards)).state;
+    expect(next2.items[token].holder).toBe("greek-baker");
+    expect(
+      next2.log.some((e) =>
+        /Oedipus loses the Household Token; it returns to Dione the Baker\./u.test(e.text),
+      ),
+    ).toBe(true);
+    expect(() => validateWorld(next2)).not.toThrow();
   });
 });
 
