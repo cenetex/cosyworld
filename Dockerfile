@@ -83,7 +83,8 @@ COPY v2/content /app/v2/content
 COPY deploy/entrypoint.sh /app/entrypoint.sh
 COPY deploy/release-store.sh /app/release-store.sh
 
-RUN chmod 0755 /app/entrypoint.sh
+RUN chmod 0755 /app/entrypoint.sh \
+  && /app/cosyworld-orchestrator --check-assets > /dev/null
 
 EXPOSE 3000
 

@@ -12,7 +12,11 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-import { lastRollout, rolledOut } from "../../scripts/last-dev-rollout.mjs";
+import {
+  lastHealthyImage,
+  lastRollout,
+  rolledOut,
+} from "../../scripts/last-dev-rollout.mjs";
 import {
   servingRelease,
   staleMachines,
@@ -150,6 +154,52 @@ describe("a .dev train compares with the commit .dev runs", () => {
     expect(workflow).toContain("- name: Roll out .dev");
     expect(workflow).toContain("name: Deploy primary to Fly");
     expect(workflow).toContain("- name: Deploy primary Fly app");
+  });
+
+  it("finds the newest verified standalone image when .dev has no started machine", async () => {
+    const history = [
+      { id: 14, status: "in_progress", head_sha: "e".repeat(40) },
+      { id: 13, status: "completed", head_sha: "d".repeat(40) },
+      { id: 12, status: "completed", head_sha: "c".repeat(40) },
+      { id: 11, status: "completed", head_sha: "b".repeat(40) },
+      { id: 10, status: "completed", head_sha: "a".repeat(40) },
+    ];
+    const runJobs = {
+      14: [
+        { name: "Build the .dev image", conclusion: "success" },
+        { name: "Deploy main to .dev", conclusion: "success" },
+      ],
+      13: [
+        { name: "Build the .dev image", conclusion: "success" },
+        { name: "Deploy main to .dev", conclusion: "failure" },
+      ],
+      12: [
+        { name: "Build the .dev image", conclusion: "skipped" },
+        { name: "Deploy main to .dev", conclusion: "success" },
+      ],
+      11: [
+        { name: "Prepare primary image", conclusion: "success" },
+        { name: "Deploy primary to Fly", conclusion: "success" },
+      ],
+      10: [
+        { name: "Build the .dev image", conclusion: "success" },
+        { name: "Deploy main to .dev", conclusion: "success" },
+      ],
+    };
+    expect(
+      await lastHealthyImage({
+        runs: history,
+        currentRunId: 15,
+        jobsFor: async (id) => runJobs[id],
+      }),
+    ).toBe("b".repeat(40));
+    expect(
+      await lastHealthyImage({
+        runs: history,
+        currentRunId: 11,
+        jobsFor: async (id) => runJobs[id],
+      }),
+    ).toBe("a".repeat(40));
   });
 });
 

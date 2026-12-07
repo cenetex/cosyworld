@@ -324,7 +324,10 @@ describe("deploy workflow", () => {
     expect(dev).toContain('ahead | diverged) echo "rollout=true" >> "$GITHUB_OUTPUT" ;;');
     expect(dev).toContain("id: rollout\n        if: steps.serving.outputs.rollout == 'true'");
     expect(dev).toContain(
-      "- name: Roll .dev back to ${{ steps.serving.outputs.commit }}\n        if: failure() && steps.rollout.outcome != 'skipped' && steps.serving.outputs.image != ''",
+      "- name: Roll .dev back to ${{ steps.serving.outputs.rollback_commit }}\n        if: failure() && steps.rollout.outcome != 'skipped' && steps.serving.outputs.rollback_image != ''",
+    );
+    expect(dev).toContain(
+      "node scripts/last-dev-rollout.mjs --healthy-image || true",
     );
     expect(dev).toContain("FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}");
     expect(dev).toContain("actions: read");
@@ -1146,6 +1149,7 @@ describe("deploy workflow", () => {
       "COPY --link --from=assets /out/text/ /app/assets/",
     );
     expect(dockerfile).toContain("ENV COSYWORLD_ASSETS_DIR=/app/assets");
+    expect(dockerfile).toContain("/app/cosyworld-orchestrator --check-assets");
   });
 
   it("pins deploy timeouts, expected commits, and discord gateway health checks", () => {

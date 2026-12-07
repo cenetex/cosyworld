@@ -51,7 +51,7 @@ mod entity_profiles;
 #[cfg(test)]
 use entity_profiles::i_am;
 use entity_profiles::{base_profiles, kind, name, names, own_i_am, profiles, seed_sentence};
-pub(crate) use entity_profiles::{known_card, profiles as shared_profiles};
+pub(crate) use entity_profiles::{check_profiles, known_card, profiles as shared_profiles};
 #[path = "card_narrative/expression.rs"]
 mod expression;
 #[path = "card_narrative/fallback.rs"]

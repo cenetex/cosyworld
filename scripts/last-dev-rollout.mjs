@@ -134,6 +134,27 @@ export async function lastRollout({ runs, jobsFor, currentRunId }) {
 }
 
 export const CHECKS_JOB = "Check main / All checks";
+export const HEALTHY_IMAGE_PAIRS = [
+  { image: "Build the .dev image", deploy: "Deploy main to .dev" },
+  { image: "Prepare primary image", deploy: "Deploy primary to Fly" },
+];
+
+export async function lastHealthyImage({ runs, jobsFor, currentRunId }) {
+  for (const run of runs) {
+    if (
+      String(run.id) === String(currentRunId) ||
+      run.status !== "completed" ||
+      !/^[0-9a-f]{40}$/.test(run.head_sha ?? "")
+    )
+      continue;
+    const jobs = (await jobsFor(run.id)) ?? [];
+    const ok = (name) =>
+      jobs.some((job) => job.name === name && job.conclusion === "success");
+    if (HEALTHY_IMAGE_PAIRS.some(({ image, deploy }) => ok(image) && ok(deploy)))
+      return run.head_sha;
+  }
+  return "";
+}
 
 export async function lastChecked({ runs, jobsFor, currentRunId }) {
   for (const run of runs) {
@@ -176,7 +197,13 @@ async function main() {
     `/repos/${repo}/actions/workflows/deploy.yml/runs?per_page=40&exclude_pull_requests=true`,
   );
   const checked = process.argv.includes("--checked");
-  const sha = await (checked ? lastChecked : lastRollout)({
+  const healthyImage = process.argv.includes("--healthy-image");
+  const finder = checked
+    ? lastChecked
+    : healthyImage
+      ? lastHealthyImage
+      : lastRollout;
+  const sha = await finder({
     runs,
     currentRunId: process.env.GITHUB_RUN_ID,
     jobsFor: async (id) => {
@@ -193,7 +220,7 @@ async function main() {
     },
   });
   if (sha) console.log(sha);
-  else if (!checked)
+  else if (!checked && !healthyImage)
     console.error("[last-dev-rollout] no earlier rollout found; deploying");
 }
 

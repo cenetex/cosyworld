@@ -295,6 +295,21 @@ jobs:
           release="$(node scripts/fly-machines-serve-commit.mjs cosyworld --serving)"
           echo "$release" >> "$GITHUB_OUTPUT"
           commit="$(sed -n 's/^commit=//p' <<< "$release")"
+          image="$(sed -n 's/^image=//p' <<< "$release")"
+          image_commit="$(sed -n 's/^image_commit=//p' <<< "$release")"
+          rollback_commit="$commit"
+          rollback_image="$image"
+          rollback_image_commit="$image_commit"
+          if [ -z "$rollback_image" ]; then
+            fallback="$(node scripts/last-dev-rollout.mjs --healthy-image || true)"
+            if [ -n "$fallback" ]; then
+              rollback_commit="$fallback"
+              rollback_image="registry.fly.io/cosyworld:deploy-${fallback}"
+              rollback_image_commit="$fallback"
+            fi
+          fi
+          printf 'rollback_commit=%s\nrollback_image=%s\nrollback_image_commit=%s\n' \
+            "$rollback_commit" "$rollback_image" "$rollback_image_commit" >> "$GITHUB_OUTPUT"
           status=ahead
           if [ -n "$commit" ]; then
             status="$(gh api "repos/${GH_REPO}/compare/${commit}...${GITHUB_SHA}" --jq .status)" ||
@@ -416,12 +431,12 @@ jobs:
           path: ${{ runner.temp }}/release-target
           key: ${{ steps.release-cache.outputs.cache-primary-key }}
 
-      - name: Roll .dev back to ${{ steps.serving.outputs.commit }}
-        if: failure() && steps.rollout.outcome != 'skipped' && steps.serving.outputs.image != ''
+      - name: Roll .dev back to ${{ steps.serving.outputs.rollback_commit }}
+        if: failure() && steps.rollout.outcome != 'skipped' && steps.serving.outputs.rollback_image != ''
         env:
-          PREVIOUS_IMAGE: ${{ steps.serving.outputs.image }}
-          PREVIOUS_COMMIT: ${{ steps.serving.outputs.commit }}
-          PREVIOUS_IMAGE_COMMIT: ${{ steps.serving.outputs.image_commit }}
+          PREVIOUS_IMAGE: ${{ steps.serving.outputs.rollback_image }}
+          PREVIOUS_COMMIT: ${{ steps.serving.outputs.rollback_commit }}
+          PREVIOUS_IMAGE_COMMIT: ${{ steps.serving.outputs.rollback_image_commit }}
         run: |
           echo "::error::${GITHUB_SHA:0:7} failed its .dev rollout or checks; returning .dev to ${PREVIOUS_IMAGE}."
           config=fly.toml
