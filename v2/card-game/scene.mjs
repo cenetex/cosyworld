@@ -1,5 +1,5 @@
 import { solarForm } from "./solar-forms.mjs";
-import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, nativeDisclosure, sceneChanges, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine, isForm } from "./rules.mjs";
+import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, nativeDisclosure, sceneChanges, corpseAt, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine, isForm } from "./rules.mjs";
 
 import { daylightBackdrop, locationDaylight } from "./daylight.mjs";
 import { avatarImage } from "./scarves.mjs";
@@ -88,15 +88,16 @@ export function placeBackdrop(world, id, covered) {
   return roomPainting(world, id, covered).file;
 }
 export function portrait(id, facing = null, world = null, listenerOffering = true) {
-  const shade = playerShadeArt(world, id);
+  const corpse = Boolean(world && corpseAt(world, id, world.actors[currentActor(world)]?.place));
+  const shade = !corpse && playerShadeArt(world, id);
   if (shade) return shade;
   const solar = solarForm(world, id);
   if (solar) {
     const mood = moodOf(world, id);
-    const role = world.actors[id].sleeping ? "sleep" : mood === "happy" || mood === "sad" ? mood : null;
+    const role = corpse || world.actors[id].sleeping ? "sleep" : mood === "happy" || mood === "sad" ? mood : null;
     return `./${solar.art}${role ? `-${role}` : ""}.webp`;
   }
-  const sleeping = sleepingPortrait(world, id);
+  const sleeping = sleepingPortrait(world, id, corpse);
   if (sleeping) return `./${sleeping}`;
   const bow = bowPortrait(world, id);
   if (bow) return `./${bow}`;
@@ -289,8 +290,9 @@ export function movementCaption(world) {
   ].join(" ");
 }
 
-const showsOnStage = (world, id) =>
-  !playerGraveArt(world, id) && (id === currentActor(world) || !shadeUnseen(world, id));
+const showsOnStage = (world, id, here) =>
+  !playerGraveArt(world, id) &&
+  (id === currentActor(world) || !shadeUnseen(world, id) || corpseAt(world, id, here));
 
 // Seats follow the cast, so a reply never pushes another character off stage.
 export function sceneCast(
@@ -306,8 +308,8 @@ export function sceneCast(
     recordedCast ||
     personIds.filter(
       (id) =>
-        (known.has(id) || id === reader) &&
-        world.actors[id].place === here &&
+        (known.has(id) || id === reader || corpseAt(world, id, here)) &&
+        (world.actors[id].place === here || corpseAt(world, id, here)) &&
         (!world.controlledActors?.includes(id) ||
           world.presentActors?.includes(id)),
     );
@@ -320,7 +322,7 @@ export function sceneCast(
         entry.kind === "action",
     )?.targetId;
   const priority = [...new Set([traveler, target, reader, ...present])]
-    .filter((id) => present.includes(id) && people[id] && showsOnStage(world, id))
+    .filter((id) => present.includes(id) && people[id] && showsOnStage(world, id, here))
     .slice(0, world.controlledActors ? 6 : 3);
   const slots = personIds.filter((id) => priority.includes(id));
   while (slots.length < 2) slots.push(null);
@@ -415,7 +417,7 @@ export function sceneStaging(
       (id) =>
         cast.includes(id) &&
         people[id] &&
-        showsOnStage(world, id) &&
+        showsOnStage(world, id, locationId) &&
         packPeople[id]?.presentation !== "backdrop" &&
         id !== stage.resident && id !== painted &&
         !(stage.player === false && id === currentActor(world)),
@@ -645,7 +647,7 @@ export function sceneStaging(
         : mirror
           ? "left"
           : "right";
-      const sleeping = Boolean(world.actors[id]?.sleeping);
+      const sleeping = Boolean(world.actors[id]?.sleeping) || corpseAt(world, id, locationId);
       const movement = !sleeping && events.findLast(
         (e) =>
           e.fromLocationId &&

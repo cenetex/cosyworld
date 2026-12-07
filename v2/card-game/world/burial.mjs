@@ -5,6 +5,7 @@ import { restForGood } from "./for-good.mjs";
 import { carried, itemPlace } from "./items.mjs";
 import { layCurse } from "./fate-cards.mjs";
 import { king, officePlace, officesOf } from "./office.mjs";
+import { burialPlace } from "./prophecy.mjs";
 
 const RITE = {
   spent: [["greek-oil-flask"], ["greek-shelter-blanket"]],
@@ -26,7 +27,7 @@ export function riteAt(s, place) {
 
 export const shadesAt = (s, place) =>
   Object.keys(s.actors)
-    .filter((id) => s.actors[id].fate?.state === "shade" && s.actors[id].place === place)
+    .filter((id) => s.actors[id].fate?.state === "shade" && burialPlace(s, id) === place)
     .sort();
 
 export const buryOffers = (s, actor, offer, nameOf) => {
@@ -37,20 +38,34 @@ export const buryOffers = (s, actor, offer, nameOf) => {
     .map((shade) => offer("bury", actor, null, shade, `${nameOf(actor)} buries ${nameOf(shade)}.`, []));
 };
 
+export function hearShades(s, ...ids) {
+  for (const id of ids) if (s.actors[id]?.fate?.state === "shade") s.actors[id].fate.heard = true;
+}
+
 export function buryShade(s, id) {
-  const rite = riteAt(s, s.actors[id].place);
+  const home = burialPlace(s, id);
+  const rite = home && riteAt(s, home);
   if (!rite || s.actors[id].fate?.state !== "shade") return false;
   for (const item of rite.spent)
     if (packThings[item]?.home || packThings[item]?.locked) consume(s, item);
     else useUpForGood(s, item, restForGood(item));
-  Object.assign(s.actors[id].fate, { state: "grave", buriedAt: s.turn });
+  Object.assign(s.actors[id].fate, { state: "grave", place: home, buriedAt: s.turn });
+  s.actors[id].place = home;
   return true;
 }
 
 export function burialWithheld(s) {
   for (const id of Object.keys(s.actors)) {
     if (!king(s, id) || !carried(s, id).some((item) => RITE_ITEMS.has(item))) continue;
-    const shade = officesOf(s, id).flatMap((item) => shadesAt(s, officePlace(item))).find((other) => other !== id);
+    const places = new Set(officesOf(s, id).map(officePlace));
+    const shade = Object.keys(s.actors)
+      .sort()
+      .find(
+        (other) =>
+          other !== id &&
+          s.actors[other].fate?.state === "shade" &&
+          (places.has(burialPlace(s, other)) || places.has(s.actors[other].place)),
+      );
     if (shade) layCurse(s, id, shade);
   }
 }

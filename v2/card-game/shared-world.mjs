@@ -9,6 +9,7 @@ import { privateView } from "./learning.mjs";
 import { settleHeldItems } from "./held-item.mjs";
 import { expressionKind, validExpression } from "./expression.mjs";
 import { settleFateCards } from "./world/fate-cards.mjs";
+import { DOOM_WANTS } from "./world/prophecy.mjs";
 import { voiced } from "./world/forms.mjs";
 // This shared adapter receives authenticated claims and presence from the host.
 import {
@@ -122,8 +123,8 @@ function carryProgress(actor, progress) {
   if (doom !== undefined) {
     if (!Number.isInteger(doom) || doom < 0 || doom > 5)
       throw new Error("Choose the avatar's fate.");
-    if (!actor.doom || doom < actor.doom.tier)
-      actor.doom = { by: "fates", turn: actor.doom?.turn ?? 0, tier: doom };
+    if (!actor.doom || doom < (actor.doom.tier ?? 6))
+      actor.doom = { by: "fates", turn: actor.doom?.turn ?? 0, tier: doom, remaining: DOOM_WANTS };
     if (xp === undefined && level === undefined && upgrades === undefined) return;
   }
   if (upgrades !== undefined) {

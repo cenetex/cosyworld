@@ -547,6 +547,17 @@ export function sealedRouteCanOpen(world, packId, route) {
   );
 }
 
+export const burialPlace = (world, id) => {
+  const a = world?.actors?.[id];
+  if (!a?.fate) return null;
+  if (a.fate.home) return a.fate.home;
+  if (a.exile === null) return a.fate.place ?? a.place;
+  return packPeople[id]?.home ?? forest.people[id]?.home ?? humanAvatar(id)?.home?.id ?? a.fate.place ?? a.place;
+};
+export const homeUnlockedByShade = (world, place) =>
+  Boolean(place && world?.actors) &&
+  Object.entries(world.actors).some(([id, a]) => a.fate?.heard && burialPlace(world, id) === place);
+
 export const packRouteOpen = (world, from, to) =>
   packDefinitions.some((pack) =>
     (pack.routes || []).some(
@@ -561,6 +572,8 @@ export function personalRouteOpen(world, from, to, actor) {
   );
   return (
     carriesCurse(world, actor) ||
+    homeUnlockedByShade(world, to) ||
+    homeUnlockedByShade(world, from) ||
     !routes.some(({ route }) => route.travelerRequires?.length) ||
     routes.some(
       ({ pack, route }) =>
@@ -576,6 +589,8 @@ export function packExits(world, place, actor = null) {
         (r) =>
           r.from === place &&
           (carriesCurse(world, actor) ||
+            homeUnlockedByShade(world, r.to) ||
+            homeUnlockedByShade(world, r.from) ||
             (routeOpen(world, pack.id, r) &&
               conditionsMet(
                 world,

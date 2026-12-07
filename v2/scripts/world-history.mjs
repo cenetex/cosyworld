@@ -3,6 +3,7 @@ import { enableMotives } from "../card-game/motives.mjs";
 import { fateAvatars, humanAvatarIds } from "../card-game/human-cast.mjs";
 import { levelOf } from "../card-game/want.mjs";
 import { levelTier } from "../card-game/level-tiers.mjs";
+import { DOOM_WANTS } from "../card-game/world/prophecy.mjs";
 import { residentForm } from "../card-game/world/forms.mjs";
 import { rootHolder } from "../card-game/world/items.mjs";
 import { boxDefs, boxOpen } from "../card-game/world/boxes.mjs";
@@ -120,7 +121,7 @@ const diff = (a, b, path, out) => {
 
 const rearmed = (end, id, a) => {
   const out = { ...a }, level = levelOf(end, id);
-  if (a.doom) out.doom = { ...a.doom, turn: end.turn, tier: levelTier(level).rank, ...(a.doom.card ? { level } : {}) };
+  if (a.doom) out.doom = { ...a.doom, turn: end.turn, remaining: DOOM_WANTS };
   return out;
 };
 

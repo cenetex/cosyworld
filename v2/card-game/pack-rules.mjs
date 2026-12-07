@@ -33,6 +33,7 @@ import {
   packDefinitions,
   packPeople,
   packFixtures,
+  homeUnlockedByShade,
   packThings,
   itemCopies,
   crossings,
@@ -381,20 +382,23 @@ export function canGuideCrossing(s, c, traveler, guide) {
     !resident.fate && entityActive(s, guide) && conditionMet(s,
       { kind: "trusted", actor: guide, min: ACCOMPANY_TRUST }, null, c.packId, traveler);
 }
-export const crossingOpen = (s, c, senses, actor = senses?.player ?? null, voyage = false, withGuide = true) =>
-  (!c.retired || Boolean(crossingState(s, c.id)?.discovered)) &&
-  entityActive(s, c.from) &&
-  entityActive(s, c.to) &&
-  (!c.guides || c.guides.includes(actor) ||
-    (withGuide && c.guides.some((guide) => canGuideCrossing(s, c, actor, guide)))) &&
-  (c.transport
-    ? transportUnlocked(s, c.transport) && shipDock(s, c.transport) === c.from
-    : windowOpen(s, c) && signalReady(s, c, senses)) &&
-  c.requires.every(
-    (r) =>
-      (voyage && VOYAGE_WAITS.has(r.kind)) ||
-      conditionMet(s, r, senses, c.packId, actor),
-  );
+export const crossingOpen = (s, c, senses, actor = senses?.player ?? null, voyage = false, withGuide = true) => {
+  const shadeOpen = !c.transport && (homeUnlockedByShade(s, c.to) || homeUnlockedByShade(s, c.from));
+  return (!c.retired || Boolean(crossingState(s, c.id)?.discovered)) &&
+    entityActive(s, c.from) &&
+    entityActive(s, c.to) &&
+    (shadeOpen || !c.guides || c.guides.includes(actor) ||
+      (withGuide && c.guides.some((guide) => canGuideCrossing(s, c, actor, guide)))) &&
+    (c.transport
+      ? transportUnlocked(s, c.transport) && shipDock(s, c.transport) === c.from
+      : shadeOpen || (windowOpen(s, c) && signalReady(s, c, senses))) &&
+    c.requires.every(
+      (r) =>
+        (shadeOpen && !["home_door", "shared_world"].includes(r.kind)) ||
+        (voyage && VOYAGE_WAITS.has(r.kind)) ||
+        conditionMet(s, r, senses, c.packId, actor),
+    );
+};
 export const crossingBetween = (from, to, s = null) =>
   (s && transportCrossing(s, from, to)) ||
   crossings.find((c) => !c.transport && c.from === from && c.to === to) ||

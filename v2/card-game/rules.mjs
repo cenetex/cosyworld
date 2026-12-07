@@ -25,7 +25,7 @@ export {
 } from "./world/elysium-coordinates.mjs";
 export { homeOf } from "./world/home.mjs";
 export { residentForm, fateTraits, voiced } from "./world/forms.mjs";
-export { foresight, shadeUnseen } from "./world/prophecy.mjs";
+export { burialPlace, corpseAt, foresight, shadeUnseen } from "./world/prophecy.mjs";
 export { fateCardIds, fateCardOf, fateName } from "./world/fate-cards.mjs";
 export { stepGoal } from "./world/lock-goals.mjs";
 export { curseOffer, placeWant } from "./world/offers.mjs";

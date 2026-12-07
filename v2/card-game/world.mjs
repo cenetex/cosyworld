@@ -233,7 +233,7 @@ import {
 import { lapseOffer } from "./offer-chance.mjs";
 import { settlePlaceCards } from "./quest-deck.mjs";
 import { giveUpForGood, goneSince } from "./world/for-good.mjs";
-import { buryShade, burialWithheld } from "./world/burial.mjs";
+import { buryShade, burialWithheld, hearShades } from "./world/burial.mjs";
 import { guestHarmed, officesFall } from "./world/office.mjs";
 import { settleGuardShields } from "./guard-shields.mjs";
 import { weaponProfile } from "./world/bow.mjs";
@@ -883,20 +883,15 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       remember(s, "bell", a.text);
       break;
     case "talk": {
-      const turn = s.turn - 1,
-        told = packTalkChoice(s, a, { turn });
+      const turn = s.turn - 1, told = packTalkChoice(s, a, { turn });
       if (told?.topicId) topicChoice = told;
       else if (told?.replyText) text = told.replyText;
-      else if (told)
-        text = choiceText(
-          applyPackChoice(s, told, { mode: "talk", turn }),
-          a.actor,
-        );
+      else if (told) text = choiceText(applyPackChoice(s, told, { mode: "talk", turn }), a.actor);
       elysiumModel = elysiumTalkTarget(s, a.actor, a.target);
-      const woken = wakeByVoice(s, a.target),
-        roused = wakeResident(s, a.target);
+      const woken = wakeByVoice(s, a.target), roused = wakeResident(s, a.target);
       if (woken) text += ` ${woken}`;
       else if (roused) text += ` ${nameOf(a.target)} wakes.`;
+      hearShades(s, a.actor, a.target);
       s.actors[a.actor].lastTalk = s.turn;
       break;
     }

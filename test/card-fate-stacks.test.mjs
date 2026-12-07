@@ -61,7 +61,7 @@ describe("Fate stacks", () => {
     carry(s, "death");
     s.actors["test-a"].place = "test-loft";
     passFateCards(s, level);
-    expect(s.actors["test-a"].doom).toMatchObject({ by: "test-b", turn: 4, want: true });
+    expect(s.actors["test-a"].doom).toMatchObject({ by: "test-b", turn: 4, remaining: 3 });
   });
 
   it("never lays a fate twice, and stacks different fates", () => {

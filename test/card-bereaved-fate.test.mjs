@@ -23,8 +23,7 @@ const dying = (seed = 17, trust = { [friend]: 3, vale: 1 }) => {
   for (const id of Object.keys(trust)) delete s.actors[id].metTurn;
   Object.assign(s.actors[dead], {
     place: homeOf(dead, s),
-    metTurn: s.turn,
-    doom: { by: "fates", turn: -1, tier: 5, want: true },
+    doom: { by: "fates", turn: -1, remaining: 0 },
   });
   return wait(s);
 };
@@ -60,12 +59,12 @@ describe("bereaved fate", () => {
     setFate(s, friend, "death");
     expect(s.actors[friend].doom).toBeUndefined();
     deliver(s, friend);
-    expect(s.actors[friend].doom).toMatchObject({ by: dead, want: true, turn: s.turn });
+    expect(s.actors[friend].doom).toMatchObject({ by: dead, remaining: 3, turn: s.turn });
   });
 
   it("a death card shows in a prophet's foresight, before and after it passes", () => {
     const prophet = Object.keys(packPeople).find((id) => packPeople[id].prophesies);
-    const line = `I know ${friend} will go home to die at the next dawn, or sooner if they get what they want.`;
+    const line = `I know ${friend} will die after 3 wants.`;
     const s = dying();
     setFate(s, friend, "mute");
     expect(foresight(s, prophet, (id) => id)).not.toContain(line);
