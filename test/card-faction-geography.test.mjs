@@ -76,7 +76,7 @@ describe("land access around the faction posts", () => {
         expect(baseline[1], id).toContain(id);
 
       factionData.override = factions;
-      expect(assignments).toHaveLength(100);
+      expect(assignments).toHaveLength(32);
       const homes = factions.map(({ guard }) => world.actors[guard].place);
       for (const assignment of assignments) {
         for (const [index, post] of assignment.entries()) {

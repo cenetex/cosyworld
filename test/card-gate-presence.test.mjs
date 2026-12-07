@@ -280,4 +280,65 @@ describe("physical gate presence", () => {
     expect(backdrop(GATE, s)).toBe("./assets/greek-drama/city-gate-closed-day.webp");
     expect(exits(s, GATE, "vale")).not.toContain(FIELD);
   });
+
+  it("never guards non-gate places and strips stale guarding or cameFrom on settle and load", () => {
+    lifeFor(false);
+    const s = fixture("greek-road-sacred-way");
+    s.actors["greek-argive-guard"].place = "greek-road-sacred-way";
+    s.actors["greek-argive-guard"].guarding = "greek-delphi";
+    s.actors.vale.cameFrom = "greek-delphi";
+    expect(guardOf(s, "greek-road-sacred-way", "greek-delphi", "vale")).toBeNull();
+    expect(exits(s, "greek-road-sacred-way", "vale")).toContain("greek-delphi");
+
+    const loaded = decodeSave(JSON.stringify(s));
+    expect(loaded.actors["greek-argive-guard"].guarding).toBeUndefined();
+    expect(loaded.actors.vale.cameFrom).toBeUndefined();
+    expect(exits(loaded, "greek-road-sacred-way", "vale")).toContain("greek-delphi");
+  });
+
+  it("agrees between guardOf and gateHeld in both directions at a gate and avoids false lets-through when turning back", () => {
+    lifeFor(false);
+    let s = fixture(FIELD);
+    s.actors[ROYAL].place = GATE;
+    s = step(s, { kind: "move", target: GATE });
+    expect(guardOf(s, GATE, COURTYARD, "vale")).toBe(ROYAL);
+    expect(guardOf(s, GATE, FIELD, "vale")).toBeNull();
+    const returned = step(s, { kind: "move", target: FIELD });
+    expect(returned.actors.vale.place).toBe(FIELD);
+    expect(returned.actors.vale.cameFrom).toBeUndefined();
+    expect(returned.log.at(-1).text).not.toMatch(/lets .* through/u);
+  });
+
+  it("does not let two guards talking to each other unlock a gate for strangers", () => {
+    lifeFor(false);
+    let s = fixture(GATE);
+    const other = "greek-theban-guard";
+    s.actors[ROYAL].place = GATE;
+    s.actors[other].place = GATE;
+    s.actors[CREON].trust[other] = 3;
+    s.actors["greek-story-euripides-phoenician-women-first"].trust[ROYAL] = 3;
+    s.actors[ROYAL].lastTalk = -10;
+    s.actors[ROYAL].want = { kind: "person", target: other, since: 0, refusals: 0 };
+    s = wait(s);
+    expect(s.gateOpen).toBeUndefined();
+    expect(exits(s, GATE, "vale")).not.toContain(FIELD);
+  });
+
+  it("clears cameFrom when a beaten guard is knocked onward out of a gate", () => {
+    lifeFor(false);
+    let s = fixture(FIELD);
+    s.actors[ROYAL].place = GATE;
+    s.actors[ROYAL].cameFrom = COURTYARD;
+    s = step(s, { kind: "move", target: GATE });
+    s = step(s, { kind: "threaten", target: ROYAL });
+    for (let i = 0; i < 24 && s.actors[ROYAL].place === GATE; i++) {
+      const strike = legalActions(s).find((a) => a.kind === "attack" && a.target === ROYAL);
+      const done = play(s, strike || legalActions(s)[0], s.revision);
+      expect(done.ok, done.error).toBe(true);
+      s = done.state;
+    }
+    expect(s.actors[ROYAL].place).toBe(COURTYARD);
+    expect(s.actors[ROYAL].cameFrom).toBeUndefined();
+    expect(s.actors[ROYAL].guarding).toBeUndefined();
+  });
 });

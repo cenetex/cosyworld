@@ -25,22 +25,24 @@ export function kingTrusts(s, guard, other) {
   if (!king || !other) return false;
   return other === king || (s.actors?.[king]?.trust?.[other] ?? 0) > 0;
 }
-const trustedOpener = (s, place, guards, opener) => {
+const trustedOpener = (s, place, guards, opener, allGuards = gateGuardIds()) => {
   const a = s.actors?.[opener];
-  return Boolean(a) && a.place === place && !a.fate && entityActive(s, opener) &&
+  return Boolean(a) && !allGuards.includes(opener) && a.place === place && !a.fate && entityActive(s, opener) &&
     guards.every((id) => kingTrusts(s, id, opener));
 };
 export function gateOpenBy(s, place) {
   const openers = s.gateOpen?.[place];
   if (!Array.isArray(openers) || !openers.length) return null;
-  const guards = gateGuardIds().filter((id) => guardAt(s, id, place));
+  const allGuards = gateGuardIds();
+  const guards = allGuards.filter((id) => guardAt(s, id, place));
   if (!guards.length) return null;
-  return openers.find((id) => trustedOpener(s, place, guards, id)) ?? null;
+  return openers.find((id) => trustedOpener(s, place, guards, id, allGuards)) ?? null;
 }
 export function openGateOnTalk(s, a, b) {
   const here = s.actors?.[a]?.place;
   if (!here || s.actors?.[b]?.place !== here || !gatePost(here)) return false;
   const guards = gateGuardIds();
+  if (guards.includes(a) && guards.includes(b)) return false;
   const pair = guards.includes(a) ? [a, b] : guards.includes(b) ? [b, a] : null;
   if (!pair) return false;
   const [guard, other] = pair;
@@ -57,7 +59,7 @@ export function settleGateOpen(s) {
   for (const [place, openers] of Object.entries(s.gateOpen)) {
     const guards = gatePost(place) ? all.filter((id) => guardAt(s, id, place)) : [];
     const kept = guards.length && Array.isArray(openers)
-      ? openers.filter((id) => trustedOpener(s, place, guards, id))
+      ? openers.filter((id) => trustedOpener(s, place, guards, id, all))
       : [];
     if (kept.length) s.gateOpen[place] = kept;
     else delete s.gateOpen[place];

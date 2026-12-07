@@ -168,6 +168,7 @@ const released = {
   372: "4cd3f4278660410ebc2efc20350f408e03ca7496f0ac7a5f57e3b726edaf09ef",
   373: "34175953df87cb6ff31297ad9f33323f51ac37da00f6a2fe36c6acb327cf78e4",
   374: "501c21d3fe3f7e8657e2e30b9ed746820ed5045607b584d80cb3c6b5be06356b",
+  375: "f175331421f3e1bc3cc139f974dff73ec3b38f03ad0cdcf01708067fbfbbbbbc",
 };
 
 it("preserves every released and qualified interpreter for exact journal replay", () => {
