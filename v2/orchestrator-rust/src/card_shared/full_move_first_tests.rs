@@ -79,3 +79,28 @@ fn plays_commit_in_order_while_earlier_words_are_still_coming() {
     play(&c, &id, 1, "move-first-other-00002").unwrap();
     assert_eq!(status(&c, "move-first-other-00001").0, "done");
 }
+
+#[test]
+fn storage_fault_while_committing_leaves_the_play_waiting() {
+    let (path, mut c, id) = fixture();
+    claim(&mut c, &id, 0);
+    let app = crate::test_app_state(Some(path));
+    play(&c, &id, 0, "fault-play-vale-0000001").unwrap();
+    let logged = |c: &rusqlite::Connection| -> i64 {
+        c.query_row(
+            "SELECT COUNT(*) FROM card_full_log WHERE world=?",
+            [&id],
+            |r| r.get(0),
+        )
+        .unwrap()
+    };
+    let before = logged(&c);
+    c.execute_batch("CREATE TRIGGER fault_log BEFORE INSERT ON card_full_log BEGIN SELECT RAISE(ABORT,'disk I/O error'); END;").unwrap();
+    let err = full::take_work(&app, &id).err().unwrap();
+    assert_eq!(err, super::store::STORAGE_FAULT);
+    assert_eq!(status(&c, "fault-play-vale-0000001").0, "waiting");
+    assert_eq!(logged(&c), before);
+    c.execute_batch("DROP TRIGGER fault_log").unwrap();
+    let work = full::take_work(&app, &id).unwrap().unwrap();
+    assert_eq!(work.id, "fault-play-vale-0000001");
+}

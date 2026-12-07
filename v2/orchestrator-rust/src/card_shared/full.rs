@@ -852,6 +852,7 @@ fn claim_work(
         };
         let (result, scene_req) = match valid {
             Ok(v) => v,
+            Err(e) if is_infrastructure_error(&e) => return Err(e),
             Err(e) => {
                 tx.execute(
                     "UPDATE card_full_plays SET status='failed',result=?,narrative='{}' WHERE id=?",
