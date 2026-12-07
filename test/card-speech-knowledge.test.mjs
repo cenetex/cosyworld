@@ -1,4 +1,5 @@
 import { witnessedDialogue } from "../v2/card-game/memory.mjs";
+import { becameOf } from "../v2/card-game/pack-registry.mjs";
 import { describe, expect, it } from "vitest";
 import { createWorld, legalActions, nameOf, play } from "../v2/card-game/world.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
@@ -230,7 +231,7 @@ describe("speech names only what its speaker has found (#1850)", () => {
 
   it("uses the current burial step in conversation after Vale puts the supplies down", () => {
     let world = funeralJourney().beforeAnoint;
-    const ismene = "greek-ismene";
+    const ismene = becameOf(world, "greek-ismene");
     world.actors[ismene].place = world.actors.vale.place;
     world.actors[ismene].dwellUntil = world.turn + 24;
     const act = (kind, fields) => {
