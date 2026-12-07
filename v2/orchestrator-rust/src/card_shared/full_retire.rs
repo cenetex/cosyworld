@@ -8,7 +8,7 @@
 //! closed. Journal rows, checkpoints and plays are kept, so replay is as it was.
 use super::{
     super::store::{sql_error, Result},
-    bindings, store, vacate,
+    bindings, floor, is_infrastructure_error, store, vacate,
 };
 use rusqlite::{params, Connection, OptionalExtension};
 
@@ -84,6 +84,37 @@ pub(in crate::card_shared) fn open(c: &Connection, id: &str) -> Result<()> {
     }
 }
 
+// An avatar is in one world at a time (#1846): a claim empties its seats in
+// every other world, in the same transaction.
+// Loading upgrades earlier rules first. A busy seat keeps its claim and
+// progress until the move can reset it in this same transaction.
+pub(super) fn leave_elsewhere(
+    c: &rusqlite::Connection,
+    id: &str,
+    u: &str,
+    a: usize,
+    time: i64,
+) -> Result<()> {
+    for other in bindings::seats_elsewhere(c, id, u, a)? {
+        // A world on rules older than the floor retires instead of opening.
+        if floor::retire(c, &other, time)? {
+            continue;
+        }
+        let loaded = store::guard(c, || {
+            let mut w = store::world(c, &other, time)?;
+            store::expire(c, &other, &mut w, time)?;
+            Ok(w)
+        });
+        let mut w = match loaded {
+            Ok(w) => w,
+            Err(e) if is_infrastructure_error(&e) => return Err(e),
+            Err(_) => continue,
+        };
+        vacate(c, &other, &mut w, a, time)?;
+        if_empty(c, &other, u, time)?;
+    }
+    Ok(())
+}
 #[cfg(test)]
 mod tests {
     use super::super::{
