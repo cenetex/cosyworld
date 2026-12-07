@@ -46,12 +46,9 @@ const talkChoice = (t, target) =>
   packTalkChoice(t.s, { actor: "vale", target })?.choiceId;
 
 function meetElectra(t = traveler(greekStart())) {
+  Object.assign(t.s.actors[ELECTRA], { place: TOMB, level: 10, xp: 45 });
   return t
-    .move("argolid-road")
-    .move("sanctuary")
-    .waitFor("ismene")
-    .act("talk", { target: "greek-ismene" })
-    .move("palace", "well", "courtyard", TOMB)
+    .move("argolid-road", TOMB)
     .talk(ELECTRA)
     .move("argos-palace")
     .act("wait")

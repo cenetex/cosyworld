@@ -60,9 +60,11 @@ it("names a Helen account only after personal evidence, without listing its undi
 
 it("offers a letter handoff only at a personally known destination and character", () => {
   const yard = "greek-argive-jury", tauris = "greek-tauris";
-  const electra = "greek-story-euripides-orestes-first", iphigenia = "greek-story-euripides-tauris-first";
+  const electra = "greek-electra-aeschylus", iphigenia = "greek-story-euripides-tauris-first";
   const letter = "greek-shelter-blanket";
-  const t = traveler(visit(greekStart(), "vale", yard)).talk(electra);
+  const start = visit(greekStart(), "vale", yard);
+  start.actors[electra].place = yard;
+  const t = traveler(start).talk(electra);
   visit(t.s, "vale", tauris);
   t.talk(iphigenia).s.items[letter].holder = "vale";
   t.give(letter, iphigenia).talk(iphigenia);

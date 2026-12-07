@@ -71,7 +71,7 @@ function runSteps(world, steps) {
       continue;
     }
     if (kind === "await") {
-      world = waitFor(visit(world, homeOf(id(thing))), (w) => beside(w, id(thing)));
+      world = waitFor(visit(world, homeOf(id(thing))), (w) => beside(w, id(thing)), "vale", 384);
       continue;
     }
     world = ready(world, kind, thing, to);

@@ -22,7 +22,6 @@
       "item": "greek-antigone-grave-honey",
       "at": "greek-argos-palace",
       "requires": [
-        { "kind": "choice", "key": "greek-atreid-account", "value": "aeschylus" },
         { "kind": "flag", "key": "greek-atreid-heard-aeschylus", "value": true }
       ]
     },
@@ -169,11 +168,6 @@
       "text": "The Fury hears that Athena has sent for the Argive witnesses. She gives them the first bench and asks you to stand with them until their names are called.",
       "requires": [
         {
-          "kind": "choice",
-          "key": "greek-atreid-account",
-          "value": "aeschylus"
-        },
-        {
           "kind": "flag",
           "key": "greek-areopagus-household-evidence-filed",
           "value": true
@@ -200,7 +194,6 @@
       "on": "talk",
       "text": "Athena says, “Go to Agamemnon’s tomb in Argos and hear Electra, or stand at the Argive palace door and hear Cassandra. Then tell me what you heard. An account of another household will not answer for this one.”",
       "requires": [
-        { "kind": "choice", "key": "greek-atreid-account", "value": "aeschylus" },
         { "kind": "flag", "key": "greek-areopagus-household-evidence-filed", "value": false }
       ],
       "effects": []

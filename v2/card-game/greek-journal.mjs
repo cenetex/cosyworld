@@ -6,9 +6,6 @@ const choices = (pack?.choices || []).filter((choice) => !choice.archived);
 const byId = new Map(choices.map((choice) => [choice.id, choice]));
 const recapsBySpeaker = Map.groupBy(choices.filter((choice) => choice.recap), ({ subject }) => subject);
 const accounts = {
-  "greek-atreid-account": {
-    aeschylus: "Aeschylean account", sophocles: "Sophoclean account", euripides: "Euripidean account",
-  },
   "greek-helen-account": { egypt: "Egyptian account", troy: "Trojan account" },
 };
 const eras = {

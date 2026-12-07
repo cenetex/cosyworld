@@ -70,31 +70,13 @@ describe("sealed Greek ways after a commitment", () => {
     ).toBeUndefined();
   });
 
-  it.each(ATREID_ROUTES)(
-    "retains only the chosen road to %s",
-    (destination, keeper, home, origin) => {
-      const road = seaRoad(traveler(greekStart())).move("road-saronic", CROSSROADS);
-      const shutYard = road.fork().move(ALTAR, JURY).s;
-      for (const [id, , , from] of ATREID_ROUTES)
-        expectOffer(from === CROSSROADS ? road.s : shutYard, id, "shut");
-
-      const account = { ismene: "aeschylus", creon: "sophocles", baker: "euripides" }[keeper];
-      road
-        .move("road-saronic", "piraeus", "harbor", home)
-        .waitFor(keeper)
-        .act("talk", { target: `greek-${keeper}` })
-        .move("harbor", "piraeus", "road-saronic", CROSSROADS);
-      const settledYard = road.fork().move(ALTAR, JURY).s;
-      for (const [id, , , from] of ATREID_ROUTES)
-        expectOffer(
-          from === CROSSROADS ? road.s : settledYard,
-          id,
-          id === destination ? "passable" : "gone",
-        );
-      road
-        .move(origin)
-        .act("move", { target: destination })
-        .act("move", { target: origin });
-    },
-  );
+  it("keeps all four Argive Atreid roads passable in one unified world", () => {
+    const road = seaRoad(traveler(greekStart())).move("road-saronic", CROSSROADS);
+    expectOffer(road.s, "greek-argos-tomb", "passable");
+    road.act("move", { target: "greek-argos-tomb" });
+    expectOffer(road.s, "greek-argos-palace", "passable");
+    road.move(ALTAR, JURY);
+    expectOffer(road.s, "greek-mycenae-palace", "passable");
+    expectOffer(road.s, "greek-argive-farm", "passable");
+  });
 });

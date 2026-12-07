@@ -47,6 +47,17 @@ export function jocastaWearyArt(world, id) {
     : null;
 }
 
+const CHTHONIC = {
+  "greek-electra-aeschylus": "assets/greek-drama/chthonic-electra.png",
+  "greek-orestes-aeschylus": "assets/greek-drama/chthonic-orestes.png",
+};
+export function cursedAtreidArt(world, id) {
+  const person = world?.actors?.[id];
+  return CHTHONIC[id] && (Object.keys(person?.curses ?? {}).length > 0 || Boolean(person?.doom || person?.fate))
+    ? CHTHONIC[id]
+    : null;
+}
+
 export function oedipusSleepArt(world, id) {
   const person = world?.actors?.[id];
   if (id !== actor || !person?.sleeping) return null;

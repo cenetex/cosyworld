@@ -214,6 +214,10 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
     }
     content.files["v2/card-game/world-history.json"] = history;
   }
+  if (version < 374) {
+    for (const w of content.files["v2/card-game/world-history.json"]?.worlds || [])
+      w.changes = (w.changes || []).filter(([path]) => !(path[0] === "actors" && path[2] === "arcana"));
+  }
   if (version < BEATEN_SINCE) unbeaten(packs);
   if (version < BOX_OPENED_SINCE) unopened(packs);
   if (version < ANCHORED_SINCE) unanchor(content.files["v2/card-game/forest.json"].people);
@@ -260,6 +264,9 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
     if (version < BECOMES_SINCE) unbecome(pack);
     if (version < LAYS_ON_SINCE)
       for (const a of Object.values(pack.avatars || {})) for (const pose of a.poses || []) delete pose.laysOn;
+    if (version < 375)
+      for (const a of Object.values(pack.avatars || {}))
+        for (const pose of a.poses || []) if (Array.isArray(pose.lays)) delete pose.lays;
     if (version < LAST_WALK_SINCE)
       for (const a of Object.values(pack.avatars || {})) for (const pose of a.poses || []) delete pose.lastWalk;
     if (version < FORMS_SINCE) unform(pack);
@@ -286,7 +293,11 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
     }
     if (version < WAR_BOUGH_NAME_SINCE) unnameBoughs(pack);
     if (version < ROAMING_SINCE && pack.recital) pack.avatars[pack.recital.actor].roamingQuest = "latest-completion";
-    if (version < ACTOR_LISTS_SINCE && pack.routes) pack.routes = pack.routes.filter((r) => !listed(r));
+    if (version < ACTOR_LISTS_SINCE) {
+      if (pack.routes) pack.routes = pack.routes.filter((r) => !listed(r));
+      for (const c of pack.choices || [])
+        if (c.requires) c.requires = c.requires.filter((r) => !(r.kind === "actor_at" && r.actors));
+    }
     if (version < RIVALS_SINCE)
       for (const faction of Object.values(pack.factions || {})) delete faction.rivals;
     if (version < GUARD_FIELDS_SINCE)

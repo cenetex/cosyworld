@@ -75,6 +75,16 @@ describe("want data", () => {
         target: "greek-courtyard",
         step: { verb: "lay", items: ["greek-water-jar"] },
       },
+      "greek-electra-aeschylus": {
+        kind: "place",
+        target: "greek-argive-farm",
+        step: { verb: "lay", items: ["greek-agora-cheese"] },
+      },
+      "greek-orestes-aeschylus": {
+        kind: "place",
+        target: "greek-argive-farm",
+        step: { verb: "lay", items: ["greek-agora-cheese"] },
+      },
       "greek-story-aristophanes-acharnians-first": {
         kind: "place",
         target: "greek-wine-press",

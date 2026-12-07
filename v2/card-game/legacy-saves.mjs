@@ -214,6 +214,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     }
     if (greekRevision < 93) settleWatchWants(s);
     if (greekRevision < 85) reconcileScyllaLanes(s);
+    if (greekRevision < 107) delete s.packs["greek-drama"].choices?.["greek-atreid-account"];
   }
   forgetPlaceCards(s, leftHome);
   if (reworked.has("elysium")) settleStrandedWayfinder(s);

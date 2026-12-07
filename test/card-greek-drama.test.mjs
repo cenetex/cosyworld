@@ -686,11 +686,8 @@ describe("incompatible histories become playable branches", () => {
     ["euripides", "greek-argive-farm", "greek-agora-cheese", "hearing"],
     ["euripides", "greek-argive-farm", "greek-agora-cheese", "refusal"],
   ])(
-    "offers the %s Atreid history at %s with %s and %s",
+    "offers the %s Atreid scene at %s with %s and %s",
     (branch, destination, evidence, response) => {
-      const choice = packDefinition(PACK).choices.find(
-        (c) => c.id === `greek-atreid-${branch}`,
-      );
       const crossroads = "greek-argolid-road";
       const yard = "greek-argive-jury";
       const yardPath = ["greek-argos-sanctuary", yard];
@@ -701,16 +698,16 @@ describe("incompatible histories become playable branches", () => {
         "greek-argive-farm",
       ];
       let world = move(harbor("opening"), crossroads);
-      expect(stateOf(world).flags["greek-atreid-roads-heard"]).toBe(true);
-      world = choose(move(world, choice.at), choice.id);
-      world = move(world, crossroads);
+      const rank = { aeschylus: 10, sophocles: 20, euripides: 0 }[branch];
+      for (const id of ["greek-electra-aeschylus", "greek-orestes-aeschylus"])
+        Object.assign(world.actors[id], { place: destination, ...(rank ? { level: rank, xp: (rank * (rank - 1)) / 2 } : {}) });
       const yardWorld = walk(world, ...yardPath);
       expect(
         [
           ...exits(world, crossroads, "vale"),
           ...exits(yardWorld, yard, "vale"),
         ].filter((id) => destinations.includes(id)),
-      ).toEqual([destination]);
+      ).toEqual(destinations);
       world = move(branch === "aeschylus" ? world : yardWorld, destination);
       world = choose(world, `greek-hear-electra-${branch}`);
       const kept = packDefinition(PACK).items[evidence];
@@ -732,7 +729,6 @@ describe("incompatible histories become playable branches", () => {
         crossroads,
         ...approach,
       );
-      expect(stateOf(world).choices["greek-atreid-account"]).toBe(branch);
       expect(rootHolder(world, evidence)).toBe("vale");
       world = choose(
         move(world, destination),

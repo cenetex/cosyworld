@@ -94,21 +94,19 @@ describe("the Greek pack's locked boxes", () => {
     expect(canMove(s, card)).toBe(false);
   });
 
-  it("draws the Atreid seals at the Crossroads and Jury Yard", () => {
+  it("keeps all four Argive House of Atreus roads open in one timeline", () => {
     const s = full();
-    flags(s)["greek-atreid-roads-heard"] = true;
-    const wants = [
+    for (const [place, card] of [
       ["greek-argolid-road", "greek-argos-tomb"],
+      ["greek-argos-tomb", "greek-argos-palace"],
       ["greek-argive-jury", "greek-mycenae-palace"],
       ["greek-argive-jury", "greek-argive-farm"],
-    ].map(([place, card]) => {
+    ]) {
       at(s, place);
       expect(availableCards(s)).toContain(card);
-      expect(isLockedBox(s, card), card).toBe(true);
-      return lockText(s, card);
-    });
-    for (const want of wants) expect(want).toMatch(/(Ismene|Creon|Dione)/u);
-    expect(new Set(wants).size).toBe(3);
+      expect(isLockedBox(s, card), card).toBe(false);
+      expect(canMove(s, card), card).toBe(true);
+    }
   });
 
   it("shows the Open Door's remaining item locks", () => {

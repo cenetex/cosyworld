@@ -18,7 +18,6 @@ const bacchae = "greek-story-euripides-bacchae-outcome";
 
 const opened = (s) => {
   const state = s.packs[greek];
-  state.choices = { ...state.choices, "greek-atreid-account": "aeschylus" };
   state.flags = {
     ...state.flags,
     "greek-story-aeschylus-agamemnon-heard": true,

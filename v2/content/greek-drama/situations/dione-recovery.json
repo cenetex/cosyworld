@@ -24,32 +24,6 @@
       "effects": [
         { "kind": "fetch_item", "item": "greek-wheat", "from": "greek-piraeus" }
       ]
-    },
-    {
-      "id": "greek-atreid-euripides",
-      "subject": "greek-baker",
-      "at": "greek-courtyard",
-      "humanOnly": true,
-      "on": "talk",
-      "text": "Dione tells the farmhouse verse: Electra lives as a poor farmer’s wife in the Argive hills. She names the farm that took her in.",
-      "requires": [
-        {
-          "kind": "choice_unset",
-          "key": "greek-atreid-account"
-        },
-        {
-          "kind": "flag",
-          "key": "greek-atreid-roads-heard",
-          "value": true
-        }
-      ],
-      "effects": [
-        {
-          "kind": "choose",
-          "key": "greek-atreid-account",
-          "value": "euripides"
-        }
-      ]
     }
   ]
 }

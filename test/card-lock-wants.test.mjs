@@ -626,10 +626,10 @@ describe("a lock in a real world shows only what the traveler knows", () => {
 
   it("names a card once it is discovered", () => {
     const s = world();
-    const def = boxDefs().find((d) => d.id === "greek-argos-tomb");
+    const def = boxDefs().find((d) => d.id === "greek-polynices-hollow");
     s.actors.vale.place = def.at;
-    expect(lockWords(s, def.id)).toBe("Discover somewhere");
-    expect(lockWords(s, def.id, () => true)).toBe("Discover the Argolid Crossroads");
+    expect(lockWords(s, def.id)).toBe("Meet someone");
+    expect(lockWords(s, def.id, () => true)).toBe("Talk with Polynices' Shade");
   });
 
   it("words a quest a fresh traveler knows without its undiscovered names", () => {

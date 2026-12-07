@@ -402,29 +402,20 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 106,
+      "revision": 107,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
       "entry": "greek-harbor",
       "continuity": {
         "startingEra": "theban-aftermath",
-        "policy": "The shores and districts preserve their plays’ own generations and rival accounts. Older Theban districts precede the burial, and the Sea reaches mythic and historical shores. A saved Helen or Atreid account opens its own people and places. Local outcomes are saved where they happen.",
+        "policy": "The shores and districts preserve their plays’ own generations and rival accounts. Older Theban districts precede the burial, and the Sea reaches mythic and historical shores. A saved Helen account opens its own people and places. Local outcomes are saved where they happen.",
         "groups": [
           {
             "key": "greek-helen-account",
             "options": [
               "egypt",
               "troy"
-            ],
-            "initial": "uncommitted"
-          },
-          {
-            "key": "greek-atreid-account",
-            "options": [
-              "aeschylus",
-              "sophocles",
-              "euripides"
             ],
             "initial": "uncommitted"
           }
@@ -1150,13 +1141,6 @@
           "name": "Argive Palace Threshold",
           "exits": [],
           "backdrop": "assets/greek-drama/house-atreus-palace.webp",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
-            }
-          ],
           "backdrops": [
             {
               "backdrop": "assets/greek-drama/house-atreus-palace-night.webp",
@@ -1180,13 +1164,6 @@
           "name": "Agamemnon's Tomb",
           "exits": [],
           "backdrop": "assets/greek-drama/house-atreus-tomb.webp",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
-            }
-          ],
           "backdrops": [
             {
               "backdrop": "assets/greek-drama/house-atreus-tomb-night.webp",
@@ -1209,13 +1186,6 @@
           "name": "Mycenaean Palace",
           "exits": [],
           "backdrop": "assets/greek-drama/house-atreus-mycenae-closed-day.webp",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "sophocles"
-            }
-          ],
           "backdrops": [
             {
               "backdrop": "assets/greek-drama/house-atreus-mycenae-night.webp",
@@ -1266,13 +1236,6 @@
           "name": "The Argive Farmhouse",
           "exits": [],
           "backdrop": "assets/greek-drama/house-atreus-farmhouse.webp",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "euripides"
-            }
-          ],
           "backdrops": [
             {
               "backdrop": "assets/greek-drama/house-atreus-farmhouse-night.webp",
@@ -3555,49 +3518,347 @@
         },
         "greek-electra-aeschylus": {
           "name": "Electra",
-          "place": "greek-argos-tomb",
-          "home": "greek-argos-tomb",
-          "values": {},
-          "seed": "Electra, daughter of Agamemnon.",
-          "portrait": "assets/greek-drama/repertoire-greek-electra-aeschylus.png",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
+          "place": "greek-argive-farm",
+          "home": "greek-argive-farm",
+          "values": {
+            "greek-agora-cheese": 5,
+            "greek-antigone-grave-honey": 5,
+            "greek-ash-urn": 5
+          },
+          "want": {
+            "kind": "place",
+            "target": "greek-argive-farm",
+            "step": {
+              "verb": "lay",
+              "items": [
+                "greek-agora-cheese"
+              ]
             }
-          ],
+          },
+          "seed": "Electra, daughter of Agamemnon, banished to a farmer's house in the Argive hills.",
+          "portrait": "assets/greek-drama/repertoire-greek-electra-euripides.png",
           "canonicalPerson": "electra",
+          "bonds": {
+            "greek-orestes-aeschylus": 3
+          },
           "tastes": {
             "likes": "testimony about her father, a relative who listens",
             "sore": "silence demanded for the household's convenience"
           },
-          "sealed": {
-            "at": "greek-argos-tomb"
-          }
+          "anchored": {
+            "while": [
+              {
+                "kind": "flag",
+                "key": "greek-story-euripides-orestes-heard",
+                "value": true
+              },
+              {
+                "kind": "choice_unset",
+                "key": "greek-story-euripides-orestes-outcome"
+              }
+            ]
+          },
+          "poses": [
+            {
+              "portrait": "assets/greek-drama/chthonic-electra.png",
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-electra-aeschylus",
+                  "tier": "mythic"
+                }
+              ],
+              "home": "greek-argive-jury",
+              "seed": "Electra, daughter of Agamemnon, tempered by grief and judgment.",
+              "want": {
+                "kind": "person",
+                "target": "greek-orestes-aeschylus"
+              }
+            },
+            {
+              "portrait": "assets/greek-drama/repertoire-greek-story-euripides-orestes-first.png",
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-electra-aeschylus",
+                  "tier": "epic"
+                }
+              ],
+              "home": "greek-argive-jury",
+              "seed": "Electra stands before the Jury Yard of Argos to plead for her brother's life.",
+              "want": {
+                "kind": "place",
+                "target": "greek-argive-jury"
+              }
+            },
+            {
+              "portrait": "assets/greek-drama/repertoire-greek-electra-sophocles.png",
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-electra-aeschylus",
+                  "tier": "rare"
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "choice",
+                    "key": "greek-atreid-response",
+                    "value": "refusal"
+                  }
+                }
+              ],
+              "home": "greek-mycenae-palace",
+              "seed": "Electra waits outside the Mycenaean palace with the urn and calls down the Fates.",
+              "want": {
+                "kind": "place",
+                "target": "greek-mycenae-palace",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "greek-ash-urn"
+                  ]
+                }
+              },
+              "lays": [
+                {
+                  "fate": "death",
+                  "on": "greek-story-aeschylus-agamemnon-first"
+                },
+                {
+                  "fate": "mad",
+                  "on": "greek-orestes-aeschylus"
+                },
+                {
+                  "fate": "exile",
+                  "on": "greek-orestes-aeschylus"
+                }
+              ]
+            },
+            {
+              "portrait": "assets/greek-drama/repertoire-greek-electra-sophocles.png",
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-electra-aeschylus",
+                  "tier": "rare"
+                },
+                {
+                  "kind": "choice",
+                  "key": "greek-atreid-response",
+                  "value": "refusal"
+                }
+              ],
+              "home": "greek-mycenae-palace",
+              "seed": "Electra waits at the Mycenaean palace remembering the dead without swearing revenge.",
+              "want": {
+                "kind": "place",
+                "target": "greek-mycenae-palace",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "greek-ash-urn"
+                  ]
+                }
+              }
+            },
+            {
+              "portrait": "assets/greek-drama/repertoire-greek-electra-aeschylus.png",
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-electra-aeschylus",
+                  "tier": "uncommon"
+                }
+              ],
+              "home": "greek-argos-tomb",
+              "seed": "Electra keeps vigil at Agamemnon's tomb with libations of honey.",
+              "want": {
+                "kind": "place",
+                "target": "greek-argos-tomb",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "greek-antigone-grave-honey"
+                  ]
+                }
+              }
+            },
+            {
+              "portrait": "assets/greek-drama/repertoire-greek-electra-aeschylus.png",
+              "at": "greek-argos-tomb",
+              "requires": [
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "level",
+                    "actor": "greek-electra-aeschylus",
+                    "tier": "mythic"
+                  }
+                }
+              ]
+            },
+            {
+              "portrait": "assets/greek-drama/repertoire-greek-electra-sophocles.png",
+              "at": "greek-mycenae-palace",
+              "requires": [
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "level",
+                    "actor": "greek-electra-aeschylus",
+                    "tier": "mythic"
+                  }
+                }
+              ]
+            },
+            {
+              "portrait": "assets/greek-drama/repertoire-greek-story-euripides-orestes-first.png",
+              "at": "greek-argive-jury",
+              "requires": [
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "level",
+                    "actor": "greek-electra-aeschylus",
+                    "tier": "mythic"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "greek-orestes-aeschylus": {
           "name": "Orestes",
-          "place": "greek-argos-tomb",
-          "home": "greek-argos-tomb",
-          "values": {},
-          "seed": "Orestes, son of Agamemnon.",
-          "portrait": "assets/greek-drama/repertoire-greek-orestes-aeschylus.png",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
+          "place": "greek-argive-farm",
+          "home": "greek-argive-farm",
+          "values": {
+            "greek-agora-cheese": 4,
+            "greek-antigone-grave-honey": 5,
+            "greek-ash-urn": 5,
+            "greek-story-aeschylus-eumenides-object": 5
+          },
+          "want": {
+            "kind": "place",
+            "target": "greek-argive-farm",
+            "step": {
+              "verb": "lay",
+              "items": [
+                "greek-agora-cheese"
+              ]
             }
-          ],
+          },
+          "seed": "Orestes, son of Agamemnon, returned in secret to the Argive hills.",
+          "portrait": "assets/greek-drama/repertoire-greek-orestes-euripides.png",
           "canonicalPerson": "orestes",
+          "bonds": {
+            "greek-electra-aeschylus": 3
+          },
           "tastes": {
             "likes": "evidence before an irreversible promise",
             "sore": "being treated as an instrument of someone else's revenge"
           },
-          "sealed": {
-            "at": "greek-argos-tomb"
-          }
+          "poses": [
+            {
+              "portrait": "assets/greek-drama/chthonic-orestes.png",
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-orestes-aeschylus",
+                  "tier": "epic"
+                }
+              ],
+              "home": "greek-areopagus",
+              "seed": "Orestes, hunted by the Furies, seeks judgment at Athena's court on the Areopagus.",
+              "want": {
+                "kind": "place",
+                "target": "greek-areopagus"
+              }
+            },
+            {
+              "portrait": "assets/greek-drama/repertoire-greek-orestes-sophocles.png",
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-orestes-aeschylus",
+                  "tier": "rare"
+                }
+              ],
+              "home": "greek-mycenae-palace",
+              "seed": "Orestes approaches the Mycenaean palace carrying the urn said to hold his ashes.",
+              "want": {
+                "kind": "place",
+                "target": "greek-mycenae-palace",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "greek-ash-urn"
+                  ]
+                }
+              }
+            },
+            {
+              "portrait": "assets/greek-drama/repertoire-greek-orestes-aeschylus.png",
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-orestes-aeschylus",
+                  "tier": "uncommon"
+                }
+              ],
+              "home": "greek-argos-tomb",
+              "seed": "Orestes returns to Agamemnon's tomb to meet his sister beside their father's grave.",
+              "want": {
+                "kind": "place",
+                "target": "greek-argos-tomb",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "greek-antigone-grave-honey"
+                  ]
+                }
+              }
+            },
+            {
+              "portrait": "assets/greek-drama/repertoire-greek-orestes-aeschylus.png",
+              "at": "greek-argos-tomb",
+              "requires": [
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "level",
+                    "actor": "greek-orestes-aeschylus",
+                    "tier": "epic"
+                  }
+                }
+              ]
+            },
+            {
+              "portrait": "assets/greek-drama/repertoire-greek-orestes-sophocles.png",
+              "at": "greek-mycenae-palace",
+              "requires": [
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "level",
+                    "actor": "greek-orestes-aeschylus",
+                    "tier": "epic"
+                  }
+                }
+              ]
+            },
+            {
+              "portrait": "assets/greek-drama/chthonic-orestes.png",
+              "at": "greek-areopagus",
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-orestes-aeschylus",
+                  "tier": "common"
+                }
+              ]
+            }
+          ]
         },
         "greek-cilissa": {
           "name": "Cilissa",
@@ -3613,11 +3874,6 @@
           },
           "standoffs": false,
           "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
-            },
             {
               "kind": "flag",
               "key": "greek-areopagus-household-evidence-filed",
@@ -3638,100 +3894,6 @@
               ]
             }
           ]
-        },
-        "greek-electra-sophocles": {
-          "name": "Electra",
-          "startLevel": 6,
-          "place": "greek-mycenae-palace",
-          "home": "greek-mycenae-palace",
-          "values": {},
-          "seed": "Electra, daughter of Agamemnon.",
-          "portrait": "assets/greek-drama/repertoire-greek-electra-sophocles.png",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "sophocles"
-            }
-          ],
-          "canonicalPerson": "electra",
-          "tastes": {
-            "likes": "testimony about her father, a relative who listens",
-            "sore": "silence demanded for the household's convenience"
-          },
-          "sealed": {
-            "at": "greek-mycenae-palace"
-          }
-        },
-        "greek-orestes-sophocles": {
-          "name": "Orestes",
-          "startLevel": 6,
-          "place": "greek-mycenae-palace",
-          "home": "greek-mycenae-palace",
-          "values": {},
-          "seed": "Orestes, son of Agamemnon.",
-          "portrait": "assets/greek-drama/repertoire-greek-orestes-sophocles.png",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "sophocles"
-            }
-          ],
-          "canonicalPerson": "orestes",
-          "tastes": {
-            "likes": "evidence before an irreversible promise",
-            "sore": "being treated as an instrument of someone else's revenge"
-          },
-          "sealed": {
-            "at": "greek-mycenae-palace"
-          }
-        },
-        "greek-electra-euripides": {
-          "name": "Electra",
-          "place": "greek-argive-farm",
-          "home": "greek-argive-farm",
-          "values": {},
-          "seed": "Electra, daughter of Agamemnon, wife of a farmer.",
-          "portrait": "assets/greek-drama/repertoire-greek-electra-euripides.png",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "euripides"
-            }
-          ],
-          "canonicalPerson": "electra",
-          "tastes": {
-            "likes": "testimony about her father, a relative who listens",
-            "sore": "silence demanded for the household's convenience"
-          },
-          "sealed": {
-            "at": "greek-argive-farm"
-          }
-        },
-        "greek-orestes-euripides": {
-          "name": "Orestes",
-          "place": "greek-argive-farm",
-          "home": "greek-argive-farm",
-          "values": {},
-          "seed": "Orestes, son of Agamemnon.",
-          "portrait": "assets/greek-drama/repertoire-greek-orestes-euripides.png",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "euripides"
-            }
-          ],
-          "canonicalPerson": "orestes",
-          "tastes": {
-            "likes": "evidence before an irreversible promise",
-            "sore": "being treated as an instrument of someone else's revenge"
-          },
-          "sealed": {
-            "at": "greek-argive-farm"
-          }
         },
         "greek-aethra": {
           "name": "Aethra",
@@ -4635,16 +4797,6 @@
           "tastes": {
             "likes": "a traveler who hears both sides",
             "sore": "a promise without a deed"
-          },
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
-            }
-          ],
-          "sealed": {
-            "at": "greek-argos-palace"
           }
         },
         "greek-story-aeschylus-agamemnon-second": {
@@ -4691,16 +4843,6 @@
           "tastes": {
             "likes": "a traveler who hears both sides",
             "sore": "a promise without a deed"
-          },
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
-            }
-          ],
-          "sealed": {
-            "at": "greek-argos-palace"
           },
           "appearsWhen": [
             {
@@ -5428,27 +5570,6 @@
               ]
             }
           ]
-        },
-        "greek-story-euripides-orestes-first": {
-          "name": "Electra",
-          "portrait": "assets/greek-drama/repertoire-greek-story-euripides-orestes-first.png",
-          "place": "greek-argive-jury",
-          "home": "greek-argive-jury",
-          "anchored": {
-            "while": [
-              {
-                "kind": "choice_unset",
-                "key": "greek-story-euripides-orestes-outcome"
-              }
-            ]
-          },
-          "standoffs": false,
-          "seed": "Electra asks for help with the dispute at The Jury Yard of Argos.",
-          "text": "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment. I can plead for my brother before the jurors, or Tyndareus can hear us as family before he speaks to the city.",
-          "tastes": {
-            "likes": "a traveler who hears both sides",
-            "sore": "a promise without a deed"
-          }
         },
         "greek-story-euripides-orestes-second": {
           "name": "Tyndareus",
@@ -6770,11 +6891,6 @@
           "sealed": {},
           "requires": [
             {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
-            },
-            {
               "kind": "any",
               "conditions": [
                 {
@@ -7497,20 +7613,7 @@
         },
         {
           "from": "greek-argolid-road",
-          "to": "greek-argos-tomb",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
-            }
-          ],
-          "sealed": {
-            "quest": {
-              "kind": "person",
-              "target": "greek-ismene"
-            }
-          }
+          "to": "greek-argos-tomb"
         },
         {
           "from": "greek-argos-tomb",
@@ -7518,20 +7621,7 @@
         },
         {
           "from": "greek-argive-jury",
-          "to": "greek-mycenae-palace",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "sophocles"
-            }
-          ],
-          "sealed": {
-            "quest": {
-              "kind": "person",
-              "target": "greek-creon"
-            }
-          }
+          "to": "greek-mycenae-palace"
         },
         {
           "from": "greek-mycenae-palace",
@@ -7539,20 +7629,7 @@
         },
         {
           "from": "greek-argive-jury",
-          "to": "greek-argive-farm",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "euripides"
-            }
-          ],
-          "sealed": {
-            "quest": {
-              "kind": "person",
-              "target": "greek-baker"
-            }
-          }
+          "to": "greek-argive-farm"
         },
         {
           "from": "greek-argive-farm",
@@ -7560,20 +7637,7 @@
         },
         {
           "from": "greek-argos-tomb",
-          "to": "greek-argos-palace",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
-            }
-          ],
-          "sealed": {
-            "quest": {
-              "kind": "place",
-              "target": "greek-argos-palace"
-            }
-          }
+          "to": "greek-argos-palace"
         },
         {
           "from": "greek-argos-palace",
@@ -8108,63 +8172,110 @@
           "on": "give"
         },
         {
-          "id": "greek-atreid-hear-three-roads",
-          "subject": "greek-argolid-road",
-          "at": "greek-argolid-road",
-          "on": "meet",
-          "humanOnly": true,
-          "text": "At the Argolid crossroads three roads lead into the House of Atreus: to Agamemnon’s tomb, to the Mycenaean palace and to a farmer’s house in the hills. In Thebes, Ismene, Creon and Dione each tell a different homecoming.",
+          "id": "greek-hear-electra-euripides",
+          "subject": "greek-electra-aeschylus",
+          "at": "greek-argive-farm",
           "requires": [
             {
-              "kind": "choice_unset",
-              "key": "greek-atreid-account"
+              "kind": "actor_at",
+              "place": "greek-argive-farm",
+              "actors": [
+                "greek-electra-aeschylus"
+              ]
             }
           ],
           "effects": [
             {
               "kind": "set_flag",
-              "key": "greek-atreid-roads-heard",
+              "key": "greek-atreid-heard-euripides",
               "value": true
             }
-          ]
+          ],
+          "on": "talk"
         },
         {
-          "id": "greek-atreid-aeschylus",
-          "subject": "greek-ismene",
-          "at": "greek-sanctuary",
-          "humanOnly": true,
-          "on": "talk",
-          "text": "Ismene tells the tomb verse: Orestes slips home unseen and finds Electra at Agamemnon’s tomb. She sends you down the Argolid road to the tomb.",
+          "id": "greek-atreid-euripides-hearing",
+          "subject": "greek-orestes-aeschylus",
+          "at": "greek-argive-farm",
+          "text": "Orestes shares the cheese at the farmer’s table and agrees to hear the farmer’s account before anything else is done.",
           "requires": [
             {
-              "kind": "choice_unset",
-              "key": "greek-atreid-account"
+              "kind": "flag",
+              "key": "greek-atreid-heard-euripides",
+              "value": true
             },
             {
-              "kind": "flag",
-              "key": "greek-atreid-roads-heard",
-              "value": true
+              "kind": "holding",
+              "item": "greek-agora-cheese",
+              "role": "actor"
+            },
+            {
+              "kind": "choice_unset",
+              "key": "greek-atreid-response"
             }
           ],
           "effects": [
             {
+              "kind": "retire_item",
+              "item": "greek-agora-cheese"
+            },
+            {
               "kind": "choose",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
+              "key": "greek-atreid-response",
+              "value": "hearing"
+            },
+            {
+              "kind": "set_flag",
+              "key": "greek-atreid-hearing-promised",
+              "value": true
             }
-          ]
+          ],
+          "on": "give"
+        },
+        {
+          "id": "greek-atreid-euripides-refusal",
+          "subject": "greek-electra-aeschylus",
+          "at": "greek-argive-farm",
+          "text": "Electra sets the cheese on the farmer’s table for the guests and refuses to plan revenge at his hearth.",
+          "requires": [
+            {
+              "kind": "flag",
+              "key": "greek-atreid-heard-euripides",
+              "value": true
+            },
+            {
+              "kind": "holding",
+              "item": "greek-agora-cheese",
+              "role": "actor"
+            },
+            {
+              "kind": "choice_unset",
+              "key": "greek-atreid-response"
+            }
+          ],
+          "effects": [
+            {
+              "kind": "retire_item",
+              "item": "greek-agora-cheese"
+            },
+            {
+              "kind": "choose",
+              "key": "greek-atreid-response",
+              "value": "refusal"
+            },
+            {
+              "kind": "set_flag",
+              "key": "greek-atreid-refusal-recorded",
+              "value": true
+            }
+          ],
+          "on": "give"
         },
         {
           "id": "greek-hear-electra-aeschylus",
           "subject": "greek-electra-aeschylus",
           "at": "greek-argos-tomb",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
-            }
-          ],
+          "requires": [],
           "effects": [
             {
               "kind": "set_flag",
@@ -8180,11 +8291,6 @@
           "at": "greek-argos-tomb",
           "text": "Orestes pours the honey on his father’s tomb beside Electra’s offering. He promises the household a hearing before anything else is done.",
           "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
-            },
             {
               "kind": "flag",
               "key": "greek-atreid-heard-aeschylus",
@@ -8225,11 +8331,6 @@
           "text": "Electra pours the honey at her father’s tomb and refuses to swear revenge. She asks that the dead be remembered, not avenged.",
           "requires": [
             {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
-            },
-            {
               "kind": "flag",
               "key": "greek-atreid-heard-aeschylus",
               "value": true
@@ -8263,42 +8364,10 @@
           "on": "give"
         },
         {
-          "id": "greek-atreid-sophocles",
-          "subject": "greek-creon",
-          "at": "greek-palace",
-          "humanOnly": true,
-          "on": "talk",
-          "text": "Creon tells the palace verse: Electra still waits outside the Mycenaean palace for her brother. He names the road to Mycenae.",
-          "requires": [
-            {
-              "kind": "choice_unset",
-              "key": "greek-atreid-account"
-            },
-            {
-              "kind": "flag",
-              "key": "greek-atreid-roads-heard",
-              "value": true
-            }
-          ],
-          "effects": [
-            {
-              "kind": "choose",
-              "key": "greek-atreid-account",
-              "value": "sophocles"
-            }
-          ]
-        },
-        {
           "id": "greek-hear-electra-sophocles",
-          "subject": "greek-electra-sophocles",
+          "subject": "greek-electra-aeschylus",
           "at": "greek-mycenae-palace",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "sophocles"
-            }
-          ],
+          "requires": [],
           "effects": [
             {
               "kind": "set_flag",
@@ -8310,15 +8379,10 @@
         },
         {
           "id": "greek-atreid-sophocles-hearing",
-          "subject": "greek-orestes-sophocles",
+          "subject": "greek-orestes-aeschylus",
           "at": "greek-mycenae-palace",
           "text": "Orestes takes the urn that was said to hold his ashes and sets it aside. He tells Electra who he is and promises the household a hearing.",
           "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "sophocles"
-            },
             {
               "kind": "flag",
               "key": "greek-atreid-heard-sophocles",
@@ -8354,15 +8418,10 @@
         },
         {
           "id": "greek-atreid-sophocles-refusal",
-          "subject": "greek-electra-sophocles",
+          "subject": "greek-electra-aeschylus",
           "at": "greek-mycenae-palace",
           "text": "Electra holds the urn she believes holds her brother’s ashes and mourns him. She will take no part in revenge.",
           "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "sophocles"
-            },
             {
               "kind": "flag",
               "key": "greek-atreid-heard-sophocles",
@@ -8382,114 +8441,6 @@
             {
               "kind": "retire_item",
               "item": "greek-ash-urn"
-            },
-            {
-              "kind": "choose",
-              "key": "greek-atreid-response",
-              "value": "refusal"
-            },
-            {
-              "kind": "set_flag",
-              "key": "greek-atreid-refusal-recorded",
-              "value": true
-            }
-          ],
-          "on": "give"
-        },
-        {
-          "id": "greek-hear-electra-euripides",
-          "subject": "greek-electra-euripides",
-          "at": "greek-argive-farm",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "euripides"
-            }
-          ],
-          "effects": [
-            {
-              "kind": "set_flag",
-              "key": "greek-atreid-heard-euripides",
-              "value": true
-            }
-          ],
-          "on": "talk"
-        },
-        {
-          "id": "greek-atreid-euripides-hearing",
-          "subject": "greek-orestes-euripides",
-          "at": "greek-argive-farm",
-          "text": "Orestes shares the cheese at the farmer’s table and agrees to hear the farmer’s account before anything else is done.",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "euripides"
-            },
-            {
-              "kind": "flag",
-              "key": "greek-atreid-heard-euripides",
-              "value": true
-            },
-            {
-              "kind": "holding",
-              "item": "greek-agora-cheese",
-              "role": "actor"
-            },
-            {
-              "kind": "choice_unset",
-              "key": "greek-atreid-response"
-            }
-          ],
-          "effects": [
-            {
-              "kind": "retire_item",
-              "item": "greek-agora-cheese"
-            },
-            {
-              "kind": "choose",
-              "key": "greek-atreid-response",
-              "value": "hearing"
-            },
-            {
-              "kind": "set_flag",
-              "key": "greek-atreid-hearing-promised",
-              "value": true
-            }
-          ],
-          "on": "give"
-        },
-        {
-          "id": "greek-atreid-euripides-refusal",
-          "subject": "greek-electra-euripides",
-          "at": "greek-argive-farm",
-          "text": "Electra sets the cheese on the farmer’s table for the guests and refuses to plan revenge at his hearth.",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "euripides"
-            },
-            {
-              "kind": "flag",
-              "key": "greek-atreid-heard-euripides",
-              "value": true
-            },
-            {
-              "kind": "holding",
-              "item": "greek-agora-cheese",
-              "role": "actor"
-            },
-            {
-              "kind": "choice_unset",
-              "key": "greek-atreid-response"
-            }
-          ],
-          "effects": [
-            {
-              "kind": "retire_item",
-              "item": "greek-agora-cheese"
             },
             {
               "kind": "choose",
@@ -10314,16 +10265,12 @@
           "summary": "Athena heard the Argive household evidence and sent for Cilissa, separately from the ballot.",
           "requires": [
             {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
-            },
-            {
               "kind": "any",
               "conditions": [
                 {
-                  "kind": "talked",
-                  "person": "greek-electra-aeschylus"
+                  "kind": "flag",
+                  "key": "greek-atreid-heard-aeschylus",
+                  "value": true
                 },
                 {
                   "kind": "talked",
@@ -11474,7 +11421,7 @@
         },
         {
           "id": "greek-story-euripides-orestes-hear",
-          "subject": "greek-story-euripides-orestes-first",
+          "subject": "greek-electra-aeschylus",
           "at": "greek-argive-jury",
           "workId": "euripides-orestes",
           "text": "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment. I can plead for my brother before the jurors, or Tyndareus can hear us as family before he speaks to the city.",
@@ -12939,11 +12886,6 @@
           "text": "Ismene says, “Meet Electra at Agamemnon’s tomb in Argos and hear who met there. Cassandra, at the palace door, tells a different story. Athena can hear either at the Areopagus beyond the Acropolis.”",
           "requires": [
             {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
-            },
-            {
               "kind": "flag",
               "key": "greek-areopagus-household-evidence-filed",
               "value": false
@@ -12960,11 +12902,6 @@
           "humanOnly": true,
           "text": "Electra says, “Tell Athena what I told you. Take the Saronic Road to Piraeus, then cross Athens to the Acropolis. Ask for Athena at the Areopagus.”",
           "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
-            },
             {
               "kind": "flag",
               "key": "greek-areopagus-household-evidence-filed",
@@ -13028,11 +12965,6 @@
           "on": "talk",
           "text": "The Furies’ leader heard Cilissa speak of the women at the door. She opens the witness bench so they can be heard in their own names.",
           "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
-            },
             {
               "kind": "receipt",
               "choiceId": "greek-areopagus-hear-cilissa"
@@ -13374,32 +13306,6 @@
               "kind": "fetch_item",
               "item": "greek-wheat",
               "from": "greek-piraeus"
-            }
-          ]
-        },
-        {
-          "id": "greek-atreid-euripides",
-          "subject": "greek-baker",
-          "at": "greek-courtyard",
-          "humanOnly": true,
-          "on": "talk",
-          "text": "Dione tells the farmhouse verse: Electra lives as a poor farmer’s wife in the Argive hills. She names the farm that took her in.",
-          "requires": [
-            {
-              "kind": "choice_unset",
-              "key": "greek-atreid-account"
-            },
-            {
-              "kind": "flag",
-              "key": "greek-atreid-roads-heard",
-              "value": true
-            }
-          ],
-          "effects": [
-            {
-              "kind": "choose",
-              "key": "greek-atreid-account",
-              "value": "euripides"
             }
           ]
         },
@@ -13818,7 +13724,7 @@
         {
           "id": "greek-tauris-deliver-letter",
           "workId": "euripides-iphigenia-in-tauris",
-          "subject": "greek-story-euripides-orestes-first",
+          "subject": "greek-electra-aeschylus",
           "at": "greek-argive-jury",
           "on": "talk",
           "humanOnly": true,
@@ -14112,11 +14018,6 @@
           "humanOnly": true,
           "text": "Orestes hears what the women saw at the grave. He asks you to stand with Electra if the household challenges their account.",
           "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
-            },
             {
               "kind": "choice",
               "key": "greek-atreid-response",
@@ -14627,11 +14528,6 @@
           "text": "The Fury hears that Athena has sent for the Argive witnesses. She gives them the first bench and asks you to stand with them until their names are called.",
           "requires": [
             {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
-            },
-            {
               "kind": "flag",
               "key": "greek-areopagus-household-evidence-filed",
               "value": true
@@ -14658,11 +14554,6 @@
           "on": "talk",
           "text": "Athena says, “Go to Agamemnon’s tomb in Argos and hear Electra, or stand at the Argive palace door and hear Cassandra. Then tell me what you heard. An account of another household will not answer for this one.”",
           "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
-            },
             {
               "kind": "flag",
               "key": "greek-areopagus-household-evidence-filed",
@@ -14767,7 +14658,7 @@
         {
           "id": "greek-argos-admit-appeal",
           "workId": "euripides-orestes",
-          "subject": "greek-story-euripides-orestes-first",
+          "subject": "greek-electra-aeschylus",
           "at": "greek-argive-jury",
           "on": "talk",
           "humanOnly": true,
@@ -14775,7 +14666,7 @@
           "requires": [
             {
               "kind": "talked",
-              "person": "greek-story-euripides-orestes-first"
+              "person": "greek-electra-aeschylus"
             },
             {
               "kind": "choice",
@@ -14801,7 +14692,7 @@
           "requires": [
             {
               "kind": "talked",
-              "person": "greek-story-euripides-orestes-first"
+              "person": "greek-electra-aeschylus"
             },
             {
               "kind": "choice",
@@ -15294,7 +15185,7 @@
         },
         {
           "id": "greek-story-euripides-orestes-first-answer",
-          "subject": "greek-story-euripides-orestes-first",
+          "subject": "greek-electra-aeschylus",
           "at": "greek-argive-jury",
           "workId": "euripides-orestes",
           "on": "talk",
@@ -15632,11 +15523,6 @@
           "requires": [
             {
               "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "euripides"
-            },
-            {
-              "kind": "choice",
               "key": "greek-atreid-response",
               "value": "refusal"
             }
@@ -15742,11 +15628,6 @@
           "requires": [
             {
               "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "sophocles"
-            },
-            {
-              "kind": "choice",
               "key": "greek-atreid-response",
               "value": "refusal"
             }
@@ -15807,11 +15688,6 @@
           "humanOnly": true,
           "text": "Honey is set out at Argive Palace Threshold.",
           "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-atreid-account",
-              "value": "aeschylus"
-            },
             {
               "kind": "flag",
               "key": "greek-atreid-heard-aeschylus",
@@ -15977,10 +15853,6 @@
             "author": "Aeschylus",
             "work": "Agamemnon",
             "adaptation": "An original playable intervention among the characters at the play’s own location."
-          },
-          "branch": {
-            "key": "greek-atreid-account",
-            "value": "aeschylus"
           }
         },
         {
@@ -15994,7 +15866,6 @@
           "premise": "A meeting at a tomb raises claims of kinship and a demand for revenge.",
           "status": "branching-episode",
           "hookChoiceIds": [
-            "greek-atreid-aeschylus",
             "greek-hear-electra-aeschylus",
             "greek-atreid-aeschylus-hearing",
             "greek-atreid-aeschylus-refusal"
@@ -16004,10 +15875,6 @@
             "author": "Aeschylus",
             "work": "Libation Bearers",
             "adaptation": "Original CosyWorld situation text; no translation passages are bundled."
-          },
-          "branch": {
-            "key": "greek-atreid-account",
-            "value": "aeschylus"
           }
         },
         {
@@ -16155,7 +16022,6 @@
           "premise": "An excluded daughter demands an answer to her father's murder from the palace approach.",
           "status": "branching-episode",
           "hookChoiceIds": [
-            "greek-atreid-sophocles",
             "greek-hear-electra-sophocles",
             "greek-atreid-sophocles-hearing",
             "greek-atreid-sophocles-refusal"
@@ -16165,10 +16031,6 @@
             "author": "Sophocles",
             "work": "Electra",
             "adaptation": "Original CosyWorld situation text; no translation passages are bundled."
-          },
-          "branch": {
-            "key": "greek-atreid-account",
-            "value": "sophocles"
           }
         },
         {
@@ -16387,7 +16249,6 @@
           "premise": "The revenge claim is heard in a poor household beyond the royal city.",
           "status": "branching-episode",
           "hookChoiceIds": [
-            "greek-atreid-euripides",
             "greek-hear-electra-euripides",
             "greek-atreid-euripides-hearing",
             "greek-atreid-euripides-refusal"
@@ -16397,10 +16258,6 @@
             "author": "Euripides",
             "work": "Electra",
             "adaptation": "Original CosyWorld situation text; no translation passages are bundled."
-          },
-          "branch": {
-            "key": "greek-atreid-account",
-            "value": "euripides"
           }
         },
         {
@@ -17068,10 +16925,6 @@
           "greek-electra-aeschylus",
           "greek-orestes-aeschylus",
           "greek-cilissa",
-          "greek-electra-sophocles",
-          "greek-orestes-sophocles",
-          "greek-electra-euripides",
-          "greek-orestes-euripides",
           "greek-marathon-keeper",
           "greek-ajax-tecmessa",
           "greek-ajax-teucer",
@@ -17110,7 +16963,6 @@
           "greek-story-euripides-ion-first",
           "greek-story-euripides-ion-second",
           "greek-story-euripides-phoenician-women-first",
-          "greek-story-euripides-orestes-first",
           "greek-story-euripides-orestes-second",
           "greek-story-euripides-bacchae-first",
           "greek-story-euripides-bacchae-second",
@@ -17261,17 +17113,13 @@
           "greek-hear-helen-troy",
           "greek-helen-troy-passage",
           "greek-helen-troy-shelter",
-          "greek-atreid-hear-three-roads",
-          "greek-atreid-aeschylus",
           "greek-hear-electra-aeschylus",
           "greek-atreid-aeschylus-hearing",
           "greek-atreid-aeschylus-refusal",
           "greek-areopagus-file-atreid-evidence",
-          "greek-atreid-sophocles",
           "greek-hear-electra-sophocles",
           "greek-atreid-sophocles-hearing",
           "greek-atreid-sophocles-refusal",
-          "greek-atreid-euripides",
           "greek-hear-electra-euripides",
           "greek-atreid-euripides-hearing",
           "greek-atreid-euripides-refusal",
