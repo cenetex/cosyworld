@@ -53,6 +53,7 @@ import {
   plan,
   plannedActions,
   prepareResidentLamp,
+  routeBetween,
   stepToward,
 } from "./plan.mjs";
 import { getPlanRanker, rankerFor } from "./ranker.mjs";
@@ -198,6 +199,21 @@ export function wantPlace(s, id) {
     return keptByOffice(s, rootHolder(s, want.target), want.target) ? null : itemPlace(s, want.target);
   return null;
 }
+function reachableShieldTarget(s, id) {
+  if (id !== shieldlessGuardId) return null;
+  const here = s.actors[id]?.place;
+  if (!here) return null;
+  let best = null;
+  for (const f of unclaimedShields(s)) {
+    const at = itemPlace(s, f.shield);
+    if (!at || !entityActive(s, at)) continue;
+    if (at === here) return at;
+    const path = routeBetween(s, here, at, id);
+    if (path && (!best || path.length < best.len || (path.length === best.len && f.shield < best.shield)))
+      best = { at, len: path.length, shield: f.shield };
+  }
+  return best?.at ?? null;
+}
 function seeks(s, id) {
   const goal = wantPlace(s, id);
   return Boolean(goal) && wanders(s, id) && inRange(s, id, goal);
@@ -234,7 +250,6 @@ export function lightPlays(s, round, acted, { perform, trimLog }) {
     ...fighting,
     ...aboard,
     ...factionPulse,
-    ...(eligible(shieldlessGuardId) && unclaimedShields(s).length ? [shieldlessGuardId] : []),
   ]);
   const played = [];
   for (const id of [...new Set([...due, ...watch])].sort()) {
@@ -247,7 +262,7 @@ export function lightPlays(s, round, acted, { perform, trimLog }) {
         ? watchExchange(s, id, plannedActions(s, id), expects, standoffFor) : null;
       const action = exchange ?? (boundary || due.has(id) ? plan(s, id).action : null);
       const allowed = getPlanRanker() ? OFFSTAGE_COMBAT_PLAYS : OFFSTAGE_PLAYS;
-      const freeTraveler = !Number.isFinite(rangeOf(s, id)) && !keepsHome(s, id);
+      const freeTraveler = id !== shieldlessGuardId && !Number.isFinite(rangeOf(s, id)) && !keepsHome(s, id);
       const shipMove =
         Boolean(getPlanRanker()) &&
         freeTraveler &&
@@ -388,14 +403,15 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
     if (transportPlace(here) && !ashore && !sailsHome) continue;
     if (!open) delete a.homeward;
     const goal = wantPlace(s, id), settled = dwelling(s, id), roams = wanders(s, id);
-    if (roams && open) settleStay(s, id, home, goal);
-    if (rankerFor(s, id)) {
-      if (settled || held(s, id)) continue;
+    const shieldGoal = reachableShieldTarget(s, id);
+    if (roams && open) settleStay(s, id, home, shieldGoal ?? goal);
+    if (rankerFor(s, id) && !shieldGoal) {
+      if (settled || (held(s, id) && (!goal || goal === here))) continue;
       if (!roams && !walksHome(s, id)) continue;
       steps += 1;
       const chosen = plan(s, id).action;
       const to = chosen?.kind === "move" ? chosen.target : null;
-      const canBoard = !Number.isFinite(rangeOf(s, id)) && !keepsHome(s, id);
+      const canBoard = id !== shieldlessGuardId && !Number.isFinite(rangeOf(s, id)) && !keepsHome(s, id);
       if (!to || (transportPlace(to) && to !== home && !canBoard)) continue;
       if (to !== home && (!roams || !inRange(s, id, to))) continue;
       travel(s, id, to);
@@ -424,6 +440,8 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
     let target = ashore || stop;
     if (!target && open && (!settled || bedtime(s, id)) && here !== home && walksHome(s, id))
       target = home;
+    if (!target && !settled && !held(s, id) && shieldGoal)
+      target = shieldGoal;
     if (!target && !settled && !held(s, id) && (daytime || (id === shieldlessGuardId && unclaimedShields(s).length)) && seeks(s, id))
       target = goal;
     if (!target || target === here) continue;

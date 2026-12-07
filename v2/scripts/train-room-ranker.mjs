@@ -34,7 +34,7 @@ const strArg = (flag, fallback) => {
 const baseGens = numArg("--base-gens", 8);
 const coevRounds = numArg("--coev-rounds", 3);
 const pop = numArg("--pop", 10);
-const coevPop = numArg("--coev-pop", 6);
+const coevPop = numArg("--coev-pop", 8);
 const turns = numArg("--turns", 96);
 const sigma = numArg("--sigma", 0.25);
 const lr = numArg("--lr", 0.14);

@@ -10,6 +10,7 @@ import {
 import { humanAvatarIds } from "../card-game/human-cast.mjs";
 import { grievanceActive } from "../card-game/knowledge.mjs";
 import { factions, factionMood, membersOf } from "../card-game/faction.mjs";
+import { guardReady, guardShields } from "../card-game/guard-shields.mjs";
 import { gatePost } from "../card-game/gate-presence.mjs";
 import { transportPlace } from "../card-game/pack-transport.mjs";
 import { hostile } from "../card-game/world/factions.mjs";
@@ -132,7 +133,11 @@ function evalRollout({
     actorIds.map((id) => [id, s.actors[id].beatenAt ?? null]),
   );
 
+  const initReadyGuards = new Set(
+    guardShields().filter((f) => guardReady(s, f.guard)).map((f) => f.guard),
+  );
   const verbs = {};
+  const targetVerbs = {};
   const movedActors = new Set();
   const isChallenger =
     mode === "split" ? (actor) => splitCastIncludes(actor, salt) : () => true;
@@ -152,6 +157,7 @@ function evalRollout({
           if (action.kind !== "wait" && action.kind !== "sleep") allNonWait++;
           if (inTarget(actor)) {
             targetTotalActs++;
+            targetVerbs[action.kind] = (targetVerbs[action.kind] || 0) + 1;
             if (action.kind !== "wait" && action.kind !== "sleep") targetNonWait++;
           }
         },
@@ -234,6 +240,7 @@ function evalRollout({
   let oppLevels = 0;
   let oppXp = 0;
   let wantsMet = 0;
+  let targetWantsMet = 0;
   let trustDelta = 0;
   let actedActors = 0;
   let targetLevels = 0;
@@ -252,6 +259,7 @@ function evalRollout({
     if (inTarget(id)) {
       targetLevels += dl;
       targetLevelPts += tierScaledGain(initLevels[id], endLv, TIER_LEVEL_PTS);
+      if (s.actors[id].metTurn > 0) targetWantsMet++;
     }
     if (s.actors[id].metTurn > 0) wantsMet++;
     const nowTrust = Object.values(s.actors[id].trust || {}).reduce((a, b) => a + b, 0);
@@ -321,14 +329,28 @@ function evalRollout({
   const liftPtsAttributed =
     targetBrain === "all" ? liftPts : liftPts * Math.max(0.15, targetActShare);
 
+  const crownedDelta = guardShields().filter(
+    (f) => !initReadyGuards.has(f.guard) && guardReady(s, f.guard),
+  ).length;
+  const maxTargetVerb = Object.values(targetVerbs).reduce((a, b) => Math.max(a, b), 0);
+  const collapsePenalty =
+    targetTotalActs >= 12 && maxTargetVerb / targetTotalActs > 0.72 ? 250 : 0;
+  const friendlyPenalty = 400 * friendlyKos;
+  const warBonus = 250 * warKos + 120 * targetCombatWins + 250 * crownedDelta;
+  const wantBonus = targetBrain !== "all" ? 40 * targetWantsMet : 0;
+
   const fitness =
     failedCheck
       ? -1e6
       : (targetLevelPts +
           liftPtsAttributed +
           treasurePts +
-          60 * factionObjective) *
+          60 * factionObjective +
+          warBonus +
+          wantBonus -
+          friendlyPenalty) *
           turnScale -
+        collapsePenalty -
         (targetTotalActs > 4 && targetNonWait / targetTotalActs < 0.12 ? 150 : 0);
 
   return {
