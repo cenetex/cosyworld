@@ -63,6 +63,7 @@ import {
 } from "./rarity.mjs";
 import {
   currentActor,
+  corpseAt,
   fateCardOf,
   itemCopies,
   legalActions,
@@ -378,7 +379,9 @@ export function createHandCards({
     el.classList.toggle("new", !hidden && fresh.has(id));
     el.dataset.card = id;
     if (type === "avatar")
-      el.dataset.sleeping = String(Boolean(world.actors[id]?.sleeping));
+      el.dataset.sleeping = String(
+        Boolean(world.actors[id]?.sleeping) || corpseAt(world, id, placeHere()),
+      );
     el.disabled = selectionBlocked();
     el.setAttribute("aria-pressed", String(raised));
     el.setAttribute(
@@ -618,9 +621,12 @@ export function createHandCards({
   }
   const drawnPortrait = (
     id,
-    sleeping = getWorld().actors[id]?.sleeping || sleepView.sleeper === id,
+    sleeping = getWorld().actors[id]?.sleeping ||
+      sleepView.sleeper === id ||
+      corpseAt(getWorld(), id, placeHere()),
   ) =>
-    !["shade", "grave"].includes(getWorld().actors[id]?.fate?.state) &&
+    (!["shade", "grave"].includes(getWorld().actors[id]?.fate?.state) ||
+      corpseAt(getWorld(), id, placeHere())) &&
     !cardIsClosed(id) &&
     elysiumPortrait.source(id, sleeping);
   const tablePortrait = (id) =>

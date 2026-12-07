@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { availableCards, cardPlay, playLabel } from "../v2/card-game/cards.mjs";
+import { exits } from "../v2/card-game/world/geography.mjs";
+import { portrait, sceneStaging } from "../v2/card-game/scene.mjs";
 import { gone, usedUp } from "../v2/card-game/item-use.mjs";
 import { entityActive } from "../v2/card-game/pack-registry.mjs";
 
@@ -93,5 +95,43 @@ describe("shades by day", () => {
     s.actors.vale.fate = { state: "grave", place, turn: 0, buriedAt: 0 };
     expect(entityActive(s, "vale")).toBe(true);
     expect(availableCards(s)).toContain("vale");
+  });
+});
+
+describe("on-site shade, home door unlock, and home burial", () => {
+  it("opens a locked home door permanently after talking to a shade and buries the sleeping-pose corpse at home", () => {
+    let s = createWorld({ seed: 5 });
+    s.sharedVersion = 1;
+    s.controlledActors = s.presentActors = ["vale", "ada"];
+    s.turn = s.revision = NIGHT;
+    const door = s.doors.loft;
+    s.actors.ada.place = "pond";
+    s.actors.ada.fate = { state: "shade", place: "pond", home: "loft", turn: 1 };
+    // Remove shears so Sail Loft door is locked.
+    s.items.shears.holder = "attic";
+    s.actors.vale.place = door;
+    expect(exits(s, door, "vale")).not.toContain("loft");
+    // Talk to Sage's shade at Black Pond where she died.
+    s.actors.vale.place = "pond";
+    const talk = legalActions(s, "vale").find((a) => a.kind === "talk" && a.target === "ada");
+    expect(talk).toBeTruthy();
+    s = play(s, talk).state;
+    expect(s.actors.ada.fate.heard).toBe(true);
+    // The locked Sail Loft door is now permanently open.
+    expect(exits(s, door, "vale")).toContain("loft");
+    // Inside Sail Loft by day, Sage appears in her sleeping pose and can be buried there.
+    s.turn = s.revision = NIGHT + 24;
+    s.actors.vale.place = "loft";
+    for (const id of RITE) s.items[id].holder = "loft";
+    expect(availableCards(s)).toContain("ada");
+    expect(portrait("ada", null, s)).toContain("ada-sleeping");
+    expect(sceneStaging(s).actors).toContainEqual(expect.objectContaining({ id: "ada", pose: "sleep" }));
+    const buryAda = legalActions(s, "vale").find((a) => a.kind === "bury" && a.target === "ada");
+    expect(buryAda).toBeTruthy();
+    s = play(s, buryAda).state;
+    expect(s.actors.ada.fate).toMatchObject({ state: "grave", place: "loft", heard: true });
+    expect(s.actors.ada.place).toBe("loft");
+    // Door stays open permanently even after burial.
+    expect(exits(s, door, "vale")).toContain("loft");
   });
 });

@@ -29,7 +29,7 @@ import { gainTrust } from "./world/company.mjs";
 import { HEARD_FROM, heardWant, validRumours } from "./world/rumours.mjs";
 import { LEVEL_CAP, cappedRank, levelFor, levelReady, maddened, rankOf, trackLevel } from "./level-tiers.mjs";
 import { formHome, residentForm, settleForms } from "./world/forms.mjs";
-import { doomDue, settleProphecy } from "./world/prophecy.mjs";
+import { settleProphecy, tickDoom } from "./world/prophecy.mjs";
 import { settleCurses } from "./world/fate-cards.mjs";
 import { crownWant, learnHeirs, rivalCurse, rivalries } from "./world/office.mjs";
 import { rootHolder } from "./world/items.mjs";
@@ -107,9 +107,7 @@ export const levelHome = (s, id) =>
     : formHome(s, id) ?? packPeople[id]?.home ?? forest.people[id]?.home ?? null;
 const banked = (s, id) => levelReady(s.actors[id]);
 export const levelReturnHome = (s, id) =>
-  banked(s, id) && levelHome(s, id)
-    ? levelHome(s, id)
-    : doomDue(s, id, levelOf) && !humanAvatarIds.includes(id) ? homeOf(id, s) : null;
+  banked(s, id) && levelHome(s, id) ? levelHome(s, id) : null;
 export const RESIDENT_DREAM_TURNS = DAYLIGHT_TURNS / 2;
 export function finishResidentDream(s, id, log = null) {
   const a = s.actors?.[id], home = levelHome(s, id);
@@ -839,6 +837,7 @@ function commitMet(s, id, api, met, held = null) {
   if (!traveler) a.level ??= cappedRank(a.xp);
   a.xp += xp;
   a.metTurn = s.turn;
+  tickDoom(s, id);
   if (want.step?.verb === "give" && s.actors[want.step.to]) a.gift = want.step.to;
   rivalCurse(s, id, want);
   met.push({ actorId: id, want });

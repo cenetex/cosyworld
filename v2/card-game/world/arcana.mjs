@@ -44,6 +44,7 @@ import { homeOf } from "./home.mjs";
 import { rootHolder, shining } from "./items.mjs";
 import { questOwners } from "../quest-learn.mjs";
 import { LEVEL_CAP, maddened } from "../level-tiers.mjs";
+import { tickDoom } from "./prophecy.mjs";
 import {
   heldOf,
   MAX_HELD,
@@ -614,6 +615,7 @@ export function acceptTarot(s, traveler, index, say = () => {}) {
     record.done = sorted([...(record.done || []), id]);
   collect(a, [id]);
   leave(record, slot);
+  tickDoom(s, traveler);
   act(`${nameOf(traveler)} collects ${nameOf(id)}.`);
   rise(s, traveler, tell);
   return true;

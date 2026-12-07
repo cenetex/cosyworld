@@ -111,8 +111,8 @@ export const sleepPortraitAssets = [...new Set([
   ...["moth", "keeper"].map((id) => `assets/sleep/${id}-sleeping.webp`),
 ])];
 
-export function sleepingPortrait(world, id) {
-  if (!world?.actors?.[id]?.sleeping) return null;
+export function sleepingPortrait(world, id, force = false) {
+  if (!force && !world?.actors?.[id]?.sleeping) return null;
   const fate = fateSleepArt(id);
   if (fate) return fate;
   const oedipus = oedipusSleepArt(world, id);

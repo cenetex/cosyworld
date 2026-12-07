@@ -1,37 +1,49 @@
-import { dormant, entityActive, packPeople } from "../pack-registry.mjs";
+import { burialPlace, dormant, entityActive, homeUnlockedByShade, packPeople } from "../pack-registry.mjs";
 import { humanAvatarIds } from "../human-cast.mjs";
-import { levelTier } from "../level-tiers.mjs";
 import { isForm } from "../pack-schema-forms.mjs";
 import { DAYLIGHT_TURNS } from "../pack-rules.mjs";
 import { fateComing, fateFits, layFate } from "./fate-cards.mjs";
 import { hiddenHeirs } from "./office.mjs";
 
+export { burialPlace, homeUnlockedByShade };
+export const DOOM_WANTS = 3;
 const FORESIGHT_LIMIT = 5;
 const fateOf = (s, id) => s.actors[id]?.fate?.state;
-const day = (turn) => Math.floor(turn / (2 * DAYLIGHT_TURNS));
 const night = (s) => Math.floor((s.turn ?? 0) / DAYLIGHT_TURNS) % 2 === 1;
 export const shadeUnseen = (s, id) => fateOf(s, id) === "shade" && !night(s);
+export const corpseAt = (s, id, place) => {
+  const a = s?.actors?.[id];
+  if (a?.fate?.state !== "shade" || !place || burialPlace(s, id) !== place) return false;
+  return a.place !== place || Boolean(a.fate.heard && shadeUnseen(s, id));
+};
 export const shadeOnly = (s, actor, a) =>
   fateOf(s, actor) !== "grave" && fateOf(s, a.target) !== "grave" &&
-  !shadeUnseen(s, a.target) &&
+  (!shadeUnseen(s, a.target) || (a.kind === "bury" && corpseAt(s, a.target, s.actors[actor]?.place))) &&
   (fateOf(s, actor) !== "shade" || (night(s) ? ["talk", "wait"] : ["wait"]).includes(a.kind)) &&
   (!["attack", "threaten", "intercept"].includes(a.kind) || fateOf(s, a.target) !== "shade");
 
 export const doomable = (s, id, prophet) => fateFits(s, id, prophet, "death");
 
-const tierRank = (level) => levelTier(level).rank;
-export function doomDue(s, id, level) {
-  const a = s.actors[id], doom = a?.doom;
-  if (!doom || a.fate) return false;
-  if (doom.card) return level(s, id) > doom.level;
-  if (doom.want) return (a.metTurn ?? -1) > doom.turn || day(s.turn) > day(doom.turn);
-  return tierRank(level(s, id)) > doom.tier;
+export function tickDoom(s, id) {
+  const a = s.actors?.[id];
+  if (!a?.doom || a.fate) return;
+  const left = a.doom.remaining ?? DOOM_WANTS;
+  if (left > 0) a.doom.remaining = left - 1;
 }
 
-export function takeDoomCard(s, id, level) {
+export function doomDue(s, id) {
+  const a = s.actors[id], doom = a?.doom;
+  if (!doom || a.fate) return false;
+  return (doom.remaining ?? DOOM_WANTS) <= 0;
+}
+
+export function takeDoomCard(s, id) {
   const card = s.items[packPeople[id]?.doomCard], taker = card && s.actors[card.holder];
-  if (taker && card.holder !== id && !taker.fate && !taker.doom)
-    taker.doom = { by: id, turn: s.turn, tier: tierRank(level(s, card.holder)), level: level(s, card.holder), card: packPeople[id].doomCard };
+  if (taker && card.holder !== id && !taker.fate && !taker.doom) {
+    taker.doom = { by: id, turn: s.turn, remaining: DOOM_WANTS, card: packPeople[id].doomCard };
+    (taker.curses ??= {}).death ??= { by: id, turn: s.turn };
+    (taker.fateCards ??= {}).death ??= s.turn;
+  }
 }
 
 export const doomCount = (s, percent) =>
@@ -41,7 +53,7 @@ export function settleProphecy(s, { level, rank, home }) {
   for (const [id, a] of Object.entries(s.actors)) {
     const shares = packPeople[id]?.prophesies;
     if (!shares || a.fate || dormant(s, id)) continue;
-    takeDoomCard(s, id, level);
+    takeDoomCard(s, id);
     const now = level(s, id);
     const seen = (a.foretold ??= { level: now, made: 0 });
     if (now <= seen.level) continue;
@@ -58,9 +70,9 @@ export function settleProphecy(s, { level, rank, home }) {
     for (const [, other] of doomed) layFate(s, other, id, "death");
   }
   for (const [id, a] of Object.entries(s.actors)) {
-    const at = home(s, id);
-    if (!doomDue(s, id, level) || (at && a.place !== at)) continue;
-    a.fate = { state: "shade", place: a.place, turn: s.turn };
+    if (!doomDue(s, id)) continue;
+    const bodyAt = home(s, id) ?? a.place;
+    a.fate = { state: "shade", place: a.place, home: bodyAt, turn: s.turn };
     delete a.homeward;
     if (!humanAvatarIds.includes(id)) a.want = null;
   }
@@ -78,10 +90,10 @@ export function foresight(s, id, nameOf) {
     .filter((other) => other !== id && !dormant(s, other) && (wanting(s, other, id) || entityActive(s, other) && fated(s, other)))
     .sort((x, y) => entityActive(s, y) - entityActive(s, x) || x.localeCompare(y))
     .slice(0, FORESIGHT_LIMIT)
-    .map((other) => !wanting(s, other, id)
-      ? `I know ${nameOf(other)} will die at home.`
-      : s.actors[other].doom?.by === id && s.actors[other].doom.card
-        ? `I know ${nameOf(other)} will die at home after rising once more.`
-        : `I know ${nameOf(other)} will go home to die at the next dawn, or sooner if they get what they want.`)
+    .map((other) => {
+      if (!wanting(s, other, id)) return `I know ${nameOf(other)} will die at home.`;
+      const left = s.actors[other].doom?.remaining ?? DOOM_WANTS;
+      return `I know ${nameOf(other)} will die after ${left === 1 ? "one more want" : `${left} wants`}.`;
+    })
     .concat(hiddenHeirs(s).map(([of, heir]) => `I know ${nameOf(heir)} is the heir of ${nameOf(of)}.`));
 }

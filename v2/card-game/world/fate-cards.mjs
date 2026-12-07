@@ -2,6 +2,7 @@ import { dormant, entityActive, packPeople, packPlaces, wasOf } from "../pack-re
 import { controlledByHuman, fateAvatars, humanAvatarIds } from "../human-cast.mjs";
 import { cappedRank, levelTier, maddened, tiers } from "../level-tiers.mjs";
 import { aimMad, canonicalFate, CURSE_FORMS, CURSES, madWant, seeded, turnForm } from "./fates.mjs";
+import { DOOM_WANTS, tickDoom } from "./prophecy.mjs";
 import { releaseQuest } from "../want.mjs";
 import { residentForm } from "./forms.mjs";
 import { dayOf } from "./rumours.mjs";
@@ -142,7 +143,7 @@ export function handOver(s, card, level) {
   (a.curses ??= {})[card.fate] = { by: card.by, turn: s.turn };
   (a.fateCards ??= {})[card.fate] = s.turn;
   if (card.fate === "death")
-    a.doom ??= { by: card.by, turn: s.turn, tier: levelTier(level(s, id)).rank, want: true };
+    a.doom ??= { by: card.by, turn: s.turn, remaining: DOOM_WANTS };
   else if (card.fate === "mad") aimMad(s, id, a);
   else turnForm(s, id, a, CURSE_FORMS[card.fate]);
 }
@@ -234,6 +235,7 @@ export function settleMadness(s) {
       a.xp += 1;
     }
     a.metTurn = s.turn;
+    tickDoom(s, id);
     releaseQuest(a, a.want);
     if (!a.want) a.content = true;
   }
@@ -253,6 +255,7 @@ export function installFates(s) {
     if (a.fateStack && !FATE_IDS.has(id)) delete a.fateStack;
   for (const id of Object.values(FATE_AVATAR)) if (s.actors?.[id]) s.actors[id].fateStack ??= [];
   for (const [id, a] of Object.entries(s.actors ?? {})) {
+    if (a.doom && a.doom.remaining === undefined) a.doom.remaining = DOOM_WANTS;
     const curse = a.curse;
     if (!curse) continue;
     delete a.curse;
