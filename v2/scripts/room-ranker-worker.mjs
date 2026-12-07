@@ -13,6 +13,7 @@ import { factions, factionMood, membersOf } from "../card-game/faction.mjs";
 import { guardAuthority, guardReady, guardShields } from "../card-game/guard-shields.mjs";
 import { gatePost } from "../card-game/gate-presence.mjs";
 import { transportPlace } from "../card-game/pack-transport.mjs";
+import { fatesAwake } from "../card-game/world/fate-cards.mjs";
 import { hostile } from "../card-game/world/factions.mjs";
 import { levelTier } from "../card-game/level-tiers.mjs";
 import {
@@ -154,6 +155,13 @@ function evalRollout({
   let targetNonWait = 0;
   let targetTotalActs = 0;
   let allNonWait = 0;
+  let trades = 0;
+  let gives = 0;
+  let asks = 0;
+  let targetTrades = 0;
+  let targetGives = 0;
+  let targetAsks = 0;
+  let targetIntercepts = 0;
 
   const hook = weights
     ? {
@@ -162,10 +170,17 @@ function evalRollout({
         onChoice: ({ actor, action }) => {
           verbs[action.kind] = (verbs[action.kind] || 0) + 1;
           if (action.kind !== "wait" && action.kind !== "sleep") allNonWait++;
+          if (action.kind === "trade") trades++;
+          if (action.kind === "give") gives++;
+          if (action.kind === "ask") asks++;
           if (inTargetAt(s, actor)) {
             targetTotalActs++;
             targetVerbs[action.kind] = (targetVerbs[action.kind] || 0) + 1;
             if (action.kind !== "wait" && action.kind !== "sleep") targetNonWait++;
+            if (action.kind === "trade") targetTrades++;
+            if (action.kind === "give") targetGives++;
+            if (action.kind === "ask") targetAsks++;
+            if (action.kind === "intercept") targetIntercepts++;
           }
         },
       }
@@ -250,6 +265,8 @@ function evalRollout({
   let targetWantsMet = 0;
   let trustDelta = 0;
   let actedActors = 0;
+  let targetActedActors = 0;
+  let fatesDelivered = 0;
   let targetLevels = 0;
   let targetLevelPts = 0;
   for (const id of actorIds) {
@@ -271,8 +288,14 @@ function evalRollout({
     if (s.actors[id].metTurn > 0) wantsMet++;
     const nowTrust = Object.values(s.actors[id].trust || {}).reduce((a, b) => a + b, 0);
     trustDelta += nowTrust - initTrust[id];
-    if (movedActors.has(id) || s.actors[id].metTurn > 0 || (s.actors[id].talked?.length || 0) > 0)
+    const acted = movedActors.has(id) || s.actors[id].metTurn > 0 || (s.actors[id].talked?.length || 0) > 0;
+    if (acted) {
       actedActors++;
+      if (inTarget(id)) targetActedActors++;
+    }
+    const a = s.actors[id];
+    if (a.curses && Object.keys(a.curses).length) fatesDelivered += Object.keys(a.curses).length;
+    if (a.fate) fatesDelivered++;
   }
 
   let itemLifts = 0;
@@ -314,24 +337,24 @@ function evalRollout({
     for (const f of factions()) {
       if (!guardAuthority(s, f.guard)) continue;
       const mood = factionMood(s, f);
-      if (mood.wantHeld) factionObjective += 1;
-      if (!mood.troubleAt) factionObjective += 1;
-      if (guardReady(s, f.guard)) factionObjective += 1;
+      if (mood.wantHeld) factionObjective += 1.5;
+      if (!mood.troubleAt) factionObjective += 1.5;
+      if (guardReady(s, f.guard)) factionObjective += 1.5;
     }
-    factionObjective += targetCombatWins * 2 + targetGateOpens;
+    factionObjective += targetCombatWins * 2 + targetGateOpens * 2 + targetIntercepts * 2;
   } else if (targetBrain === "uncrowned") {
     for (const f of factions()) {
       if (initCrowned.has(f.id) && guardAuthority(s, f.guard)) continue;
       const mood = factionMood(s, f);
-      if (mood.wantHeld) factionObjective += 1.5;
-      if (guardAuthority(s, f.guard)) factionObjective += 2;
+      if (mood.wantHeld) factionObjective += 2;
+      if (guardAuthority(s, f.guard)) factionObjective += 3;
     }
-    factionObjective += targetCombatWins * 2 + targetGateOpens;
+    factionObjective += targetCombatWins * 2.5 + targetGateOpens * 3 + targetIntercepts;
   } else if (targetBrain === "all") {
     for (const f of factions()) {
       const mood = factionMood(s, f);
-      if (mood.wantHeld) factionObjective += 0.5;
-      if (!mood.troubleAt) factionObjective += 0.5;
+      if (mood.wantHeld) factionObjective += 0.75;
+      if (!mood.troubleAt) factionObjective += 0.75;
     }
   }
 
@@ -352,21 +375,39 @@ function evalRollout({
   const collapsePenalty =
     targetTotalActs >= 12 && maxTargetVerb / targetTotalActs > 0.72 ? 250 : 0;
   const friendlyPenalty = 400 * friendlyKos;
+  const ecoScale = targetBrain === "crowned" || targetBrain === "uncrowned" ? 0.65 : 1;
+  const factionWeight =
+    targetBrain === "uncrowned" ? 450 : targetBrain === "crowned" ? 400 : 180;
   const warBonus =
-    250 * warKos +
-    120 * targetCombatWins +
-    (targetBrain === "uncrowned" ? 400 : 250) * crownedDelta;
+    (targetBrain === "uncrowned" ? 350 : 250) * warKos +
+    (targetBrain === "uncrowned" ? 350 : 180) * targetCombatWins +
+    (targetBrain === "uncrowned" ? 2500 : targetBrain === "crowned" ? 900 : 800) * crownedDelta +
+    (targetBrain === "uncrowned" ? 600 : targetBrain === "crowned" ? 350 : 250) *
+      (targetBrain === "all" ? gateOpens : targetGateOpens);
   const wantBonus = targetBrain !== "all" ? 40 * targetWantsMet : 0;
+  const breadthBonus =
+    (targetBrain === "all" ? 80 : 110) * (targetBrain === "all" ? actedActors : targetActedActors);
+  const dealBonus =
+    (targetBrain === "all" ? 80 : 130) *
+    (targetBrain === "all" ? trades + gives : targetTrades + targetGives);
+  const voyageBonus = targetBrain === "natural" || targetBrain === "all" ? 90 * voyages : 0;
+  const dramaBonus = (fatesAwake(s) ? 600 : 0) + 120 * fatesDelivered;
+  const askChurnPenalty =
+    6 * Math.max(0, (targetBrain === "all" ? asks : targetAsks) - itemTransfers * 1.5);
 
   const fitness =
     failedCheck
       ? -1e6
       : (targetLevelPts +
-          liftPtsAttributed +
-          treasurePts +
-          60 * factionObjective +
+          ecoScale * (liftPtsAttributed + treasurePts) +
+          factionWeight * factionObjective +
           warBonus +
-          wantBonus -
+          wantBonus +
+          breadthBonus +
+          dealBonus +
+          voyageBonus +
+          dramaBonus -
+          askChurnPenalty -
           friendlyPenalty) *
           turnScale -
         collapsePenalty -

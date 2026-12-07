@@ -12,6 +12,7 @@ import {
 import { storeDream } from "../memory.mjs";
 import { residentDreamEntry } from "./arcana-record.mjs";
 import {
+  becameOf,
   entityActive,
   isPackActor,
   packActorIds,
@@ -21,12 +22,14 @@ import { DAYLIGHT_TURNS } from "../pack-rules.mjs";
 import { transportPlace } from "../pack-transport.mjs";
 import { factions, membersOf } from "../faction.mjs";
 import { shieldlessGuardId, unclaimedShields, wearsShield } from "../guard-shields.mjs";
+import { gateGuardIds, gateOpenBy, gatePost, kingTrusts } from "../gate-presence.mjs";
 import { openGateOnTalk } from "../resident-guard.mjs";
 import {
   OFFSTAGE_STEPS,
   escortBlocksMove,
   inRange,
   keepsHome,
+  needsEscort,
   onDuty,
   rangeOf,
   scheduledVisit,
@@ -60,7 +63,8 @@ import {
 } from "./plan.mjs";
 import { getPlanRanker, rankerFor } from "./ranker.mjs";
 import { settleEcosystem } from "./ecosystem.mjs";
-import { OFFICES, heldCrown } from "./office-authority.mjs";
+import { fatesAwake } from "./fate-cards.mjs";
+import { OFFICES, heldCrown, rivalries } from "./office-authority.mjs";
 import { homeRoute } from "./routing.mjs";
 import { expects } from "./social.mjs";
 import { standoffFor } from "./standoffs.mjs";
@@ -189,9 +193,48 @@ export function wakeResident(s, id) {
   delete s.actors[id].sleeping;
   return true;
 }
+const fateWakeHome = (s, id) =>
+  id === "greek-tiresias" && !fatesAwake(s) && s.actors[id]?.fateQueue?.length
+    ? homeOf(id, s)
+    : null;
+function escortSeekPlace(s, id) {
+  if (needsEscort(id) || keepsHome(s, id) || !wanders(s, id) || gateGuardIds().includes(id)) return null;
+  const here = s.actors[id]?.place;
+  if (!here) return null;
+  for (const r of rivalries()) {
+    if (!r.members.some((m) => becameOf(s, m) === id)) continue;
+    for (const m of r.members) {
+      const courier = becameOf(s, m);
+      if (courier === id || !needsEscort(courier) || !entityActive(s, courier)) continue;
+      const w = wantOf(s, courier);
+      if (w?.kind !== "item" || w.step?.verb !== "give" || w.target !== r.office || rootHolder(s, r.office) !== courier) continue;
+      const at = s.actors[courier]?.place;
+      if (at && at !== here && routeBetween(s, here, at, id)) return at;
+    }
+  }
+  return null;
+}
+function openableGate(s, id, here) {
+  const guards = gateGuardIds();
+  const posts = [...new Set(guards.map((gid) => s.actors[gid]?.place).filter(Boolean))].sort();
+  let best = null;
+  for (const place of posts) {
+    const g = gatePost(place);
+    if (!g || !entityActive(s, place) || gateOpenBy(s, place)) continue;
+    const present = guards.filter(
+      (gid) => s.actors[gid]?.place === place && entityActive(s, gid) && !s.actors[gid].fate && !s.actors[gid].sleeping,
+    );
+    if (!present.length || !present.every((gid) => kingTrusts(s, gid, id))) continue;
+    if (here === place) return { place, guards: present, len: 0 };
+    const p = routeBetween(s, here, place, id);
+    if (p && (!best || p.length < best.len || (p.length === best.len && place < best.place)))
+      best = { place, guards: present, len: p.length };
+  }
+  return best;
+}
 // Where a resident's want would take it, or null.
 export function wantPlace(s, id) {
-  const home = levelReturnHome(s, id);
+  const home = levelReturnHome(s, id) || fateWakeHome(s, id);
   if (home) return home;
   const want = wantOf(s, id);
   if (!want || resting(s, id)) return null;
@@ -252,10 +295,41 @@ export function lightPlays(s, round, acted, { perform, trimLog }) {
       if (pool.length) factionPulse.push(pool[s.turn % pool.length]);
     }
   }
+  const crownDeliveries = actorIds.filter((id) => {
+    if (!eligible(id)) return false;
+    const w = wantOf(s, id);
+    return Boolean(
+      w?.kind === "item" &&
+        w.step?.verb === "give" &&
+        OFFICES().includes(w.target) &&
+        rootHolder(s, w.target) === id &&
+        s.actors[w.step.to]?.place === s.actors[id].place,
+    );
+  });
+  const escortedPlaces = new Set(
+    actorIds
+      .filter((id) => {
+        if (!needsEscort(id) || !entityActive(s, id)) return false;
+        const w = wantOf(s, id);
+        return Boolean(
+          w?.kind === "item" &&
+            w.step?.verb === "give" &&
+            OFFICES().includes(w.target) &&
+            rootHolder(s, w.target) === id &&
+            s.actors[w.step.to]?.place !== s.actors[id].place,
+        );
+      })
+      .map((id) => s.actors[id].place),
+  );
+  const crownEscorts = escortedPlaces.size
+    ? actorIds.filter((id) => eligible(id) && !needsEscort(id) && escortedPlaces.has(s.actors[id].place))
+    : [];
   const due = new Set([
     ...dueOffstageResidents(s, () => actorIds.filter((id) => !watch.has(id) && eligible(id)).sort()),
     ...fighting,
     ...aboard,
+    ...crownDeliveries,
+    ...crownEscorts,
     ...factionPulse,
   ]);
   const played = [];
@@ -415,11 +489,12 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
     const shieldGoal = reachableShieldTarget(s, id);
     const want = wantOf(s, id);
     const crownErrand = Boolean(want?.kind === "item" && OFFICES().includes(want.target) && want.step?.verb === "give" && rootHolder(s, want.target) === id);
+    const escortGoal = crownErrand ? null : escortSeekPlace(s, id);
     const curseErrand = carriesCurse(s, id);
-    const homeDream = Boolean(levelReturnHome(s, id));
+    const homeDream = Boolean(levelReturnHome(s, id) || fateWakeHome(s, id));
     const guardReturn = Boolean(wearsShield(s, id) && a.homeward);
     if (roams && open) settleStay(s, id, home, shieldGoal ?? goal);
-    if (rankerFor(s, id) && !shieldGoal && !curseErrand && !crownErrand && !homeDream && !guardReturn) {
+    if (rankerFor(s, id) && !shieldGoal && !curseErrand && !crownErrand && !escortGoal && !homeDream && !guardReturn) {
       if (settled || (held(s, id) && (!goal || goal === here))) continue;
       if (!roams && !walksHome(s, id)) continue;
       steps += 1;
@@ -456,12 +531,22 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
       target = home;
     if (!target && !settled && !held(s, id) && shieldGoal)
       target = shieldGoal;
-    if (!target && !settled && !held(s, id) && (daytime || curseErrand || crownErrand || homeDream || (id === shieldlessGuardId && unclaimedShields(s).length)) && seeks(s, id))
+    if (!target && !held(s, id) && escortGoal)
+      target = escortGoal;
+    if (!target && (!settled || curseErrand || crownErrand || Boolean(fateWakeHome(s, id))) && !held(s, id) && (daytime || curseErrand || crownErrand || homeDream || (id === shieldlessGuardId && unclaimedShields(s).length)) && seeks(s, id))
       target = goal;
     if (!target || target === here) continue;
     steps += 1;
     prepareResidentLamp(s, id, target);
-    const step = (target === home ? sailingHome(() => stepToward(s, id, target, null)) : stepToward(s, id, target)).action;
+    let step = (target === home ? sailingHome(() => stepToward(s, id, target, null)) : stepToward(s, id, target)).action;
+    if ((!step || step.kind !== "move") && crownErrand) {
+      const gate = openableGate(s, id, here);
+      if (gate) {
+        if (gate.place === here && openGateOnTalk(s, id, gate.guards[0]))
+          step = stepToward(s, id, target).action;
+        else if (gate.place !== here) step = stepToward(s, id, gate.place).action;
+      }
+    }
     const to = step?.kind === "move" ? step.target : null;
     if (!to || escortBlocksMove(s, id, to) || (transportPlace(to) && target !== home)) { if (!to && roams) delete a.homeward; continue; }
     travel(s, id, to);

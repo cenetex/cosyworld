@@ -15,7 +15,9 @@ import { gateGuardIds, gatePost } from "../card-game/gate-presence.mjs";
 import { transportPlace } from "../card-game/pack-transport.mjs";
 import { levelTier } from "../card-game/level-tiers.mjs";
 import { hostile } from "../card-game/world/factions.mjs";
+import { fatesAwake } from "../card-game/world/fate-cards.mjs";
 import { rootHolder } from "../card-game/world/items.mjs";
+import { kingOf, rivalries } from "../card-game/world/office.mjs";
 import {
   actorEffectiveLevel,
   itemDesireOf,
@@ -58,10 +60,12 @@ const factionByActor = (state, id) =>
 const initLevels = Object.fromEntries(actorIds.map((id) => [id, actorEffectiveLevel(s, id)]));
 const initItemLevels = Object.fromEntries(itemIds.map((id) => [id, itemLevelOf(s, id)]));
 const initPlaceLevels = Object.fromEntries(placeIds.map((id) => [id, placeLevelOf(s, id)]));
+const initPlaces = Object.fromEntries(actorIds.map((id) => [id, s.actors[id].place]));
 const prevLevels = { ...initLevels };
 const prevItemLevels = { ...initItemLevels };
 const prevPlaceLevels = { ...initPlaceLevels };
 const prevBeaten = Object.fromEntries(actorIds.map((id) => [id, s.actors[id].beatenAt ?? null]));
+const movedActors = new Set();
 
 const events = [];
 const verbs = {};
@@ -127,10 +131,26 @@ withPlanRanker(
       for (const id of actorIds) {
         const prevPlace = before.actors[id]?.place;
         const nowPlace = s.actors[id]?.place;
+        if (nowPlace !== initPlaces[id]) movedActors.add(id);
         if (prevPlace !== nowPlace && (transportPlace(prevPlace) || transportPlace(nowPlace))) {
           const line = `T${s.turn}: ${nameOf(id)} sailed ${nameOf(prevPlace)} -> ${nameOf(nowPlace)}`;
           voyages.push(line);
           events.push({ turn: s.turn, kind: "voyage", text: line });
+        }
+        const a = s.actors[id], bActor = before.actors[id];
+        if (bActor && JSON.stringify(bActor.curses || {}) !== JSON.stringify(a.curses || {})) {
+          events.push({
+            turn: s.turn,
+            kind: "curse",
+            text: `${nameOf(id)} receives Fate (${Object.keys(a.curses || {}).join(", ")}) at ${nameOf(nowPlace)}`,
+          });
+        }
+        if (bActor && bActor.fate?.state !== a.fate?.state && a.fate?.state) {
+          events.push({
+            turn: s.turn,
+            kind: "shade",
+            text: `${nameOf(id)} becomes ${a.fate.state} at ${nameOf(nowPlace)}`,
+          });
         }
 
         const b = s.actors[id]?.beatenAt ?? null;
@@ -177,6 +197,20 @@ withPlanRanker(
         }
       }
 
+      if (!before.became?.["greek-ismene"] && s.became?.["greek-ismene"]) {
+        events.push({
+          turn: s.turn,
+          kind: "became",
+          text: `Ismene becomes ${nameOf(s.became["greek-ismene"])} at ${nameOf(s.actors[s.became["greek-ismene"]].place)}`,
+        });
+      }
+      if (!fatesAwake(before) && fatesAwake(s)) {
+        events.push({
+          turn: s.turn,
+          kind: "fates",
+          text: `Tiresias reaches The Fates' Terrace; the six Fates awake`,
+        });
+      }
       for (const iid of itemIds) {
         const lv = itemLevelOf(s, iid);
         if (lv > prevItemLevels[iid]) {
@@ -264,9 +298,43 @@ const factionSummary = factions().map((f) => {
   };
 });
 
+const activeActors = actorIds.filter(
+  (id) => movedActors.has(id) || s.actors[id].metTurn > 0 || (s.actors[id].talked?.length || 0) > 0,
+).length;
+const fatesDelivered = actorIds.reduce(
+  (n, id) => n + Object.keys(s.actors[id].curses || {}).length + (s.actors[id].fate ? 1 : 0),
+  0,
+);
+const officesHeld = Object.fromEntries(
+  rivalries().map((r) => [r.id, kingOf(s, r) ? nameOf(kingOf(s, r)) : null]),
+);
+const brainSignatures = Object.fromEntries(
+  Object.entries(verbsByBrain).map(([bk, map]) => [
+    bk,
+    Object.entries(map)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map(([k, v]) => `${k}:${v}`)
+      .join(" "),
+  ]),
+);
+const storyHealth = {
+  tiresiasBorn: Boolean(s.became?.["greek-ismene"] === "greek-tiresias"),
+  fatesAwake: fatesAwake(s),
+  fatesDelivered,
+  fatesQueued: (s.actors["greek-tiresias"]?.fateQueue || []).length,
+  officesHeld,
+  gateOpens,
+  trades: verbs.trade || 0,
+  gives: verbs.give || 0,
+  asks: verbs.ask || 0,
+  activeActors: `${activeActors}/${actorIds.length} (${((100 * activeActors) / actorIds.length).toFixed(0)}%)`,
+  brainSignatures,
+};
 const csum =
   weights.format === FACTION_BUNDLE_FORMAT ? bundleChecksum(weights) : weightsChecksum(weights);
 console.log(`=== v2 Ecosystem & Faction Story Sim (seed=${seed}, turns=${s.turn}, checksum=${csum}) ===`);
+console.log("Story Health:", storyHealth);
 console.log("Summary:", {
   totalLevelsGained: topLevelers.reduce((n, r) => n + r.dLvl, 0),
   itemsRaised: raisedItems.length,
