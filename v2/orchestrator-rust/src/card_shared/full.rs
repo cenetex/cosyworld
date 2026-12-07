@@ -556,8 +556,16 @@ fn leave_elsewhere(c: &rusqlite::Connection, id: &str, u: &str, a: usize, time: 
         if floor::retire(c, &other, time)? {
             continue;
         }
-        let mut w = store::world(c, &other, time)?;
-        store::expire(c, &other, &mut w, time)?;
+        let loaded = store::guard(c, || {
+            let mut w = store::world(c, &other, time)?;
+            store::expire(c, &other, &mut w, time)?;
+            Ok(w)
+        });
+        let mut w = match loaded {
+            Ok(w) => w,
+            Err(e) if is_infrastructure_error(&e) => return Err(e),
+            Err(_) => continue,
+        };
         vacate(c, &other, &mut w, a, time)?;
         retire::if_empty(c, &other, u, time)?;
     }
@@ -673,6 +681,7 @@ pub(super) fn run(
             "play" => {
                 if b.key.len() < 16
                     || b.key.len() > 80
+                    || b.key.starts_with("opening-")
                     || !b
                         .key
                         .bytes()
@@ -1119,7 +1128,7 @@ async fn voice_work(state: &AppState, id: &str, work: Work) -> Result<()> {
 fn is_transient_error(error: &str) -> bool {
     error == super::store::STORAGE_BUSY || error == super::engine::DEADLINE_ERROR
 }
-fn is_infrastructure_error(error: &str) -> bool {
+pub(super) fn is_infrastructure_error(error: &str) -> bool {
     is_transient_error(error)
         || error == super::store::STORAGE_FAULT
         || error == super::engine::UPDATING

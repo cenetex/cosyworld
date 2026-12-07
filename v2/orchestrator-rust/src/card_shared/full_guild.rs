@@ -1,6 +1,6 @@
 use super::{
     super::store::{create, sql_error, Result},
-    actor_id, admit, bindings, blocking, db, floor, leave, now, reply, store, turn, writer, World,
+    actor_id, admit, bindings, blocking, db, floor, is_infrastructure_error, leave, now, reply, store, turn, writer, World,
 };
 use crate::AppState;
 use axum::{
@@ -75,8 +75,13 @@ pub(super) fn free_idle(
         seats
     };
     for a in idle.into_iter().filter(|a| *a < 8) {
-        if w.claimed[a] == 1 && leave(c, id, w, a, "release", time).is_err() {
-            continue;
+        if w.claimed[a] == 1 {
+            let mut left = w.clone();
+            match store::guard(c, || leave(c, id, &mut left, a, "release", time)) {
+                Ok(()) => *w = left,
+                Err(e) if is_infrastructure_error(&e) => return Err(e),
+                Err(_) => continue,
+            }
         }
         c.execute(
             "DELETE FROM card_members WHERE world=? AND actor=?",

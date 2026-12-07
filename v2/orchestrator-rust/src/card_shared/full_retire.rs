@@ -47,8 +47,10 @@ pub(super) fn if_empty(c: &Connection, id: &str, by: &str, time: i64) -> Result<
     }
     if let Some(a) = bindings::mine(c, id, by)? {
         let mut w = store::world(c, id, time)?;
-        if vacate(c, id, &mut w, a, time).is_err() {
-            return Ok(false);
+        match store::guard(c, || vacate(c, id, &mut w, a, time)) {
+            Ok(()) => {}
+            Err(e) if super::is_infrastructure_error(&e) => return Err(e),
+            Err(_) => return Ok(false),
         }
     }
     c.execute(
