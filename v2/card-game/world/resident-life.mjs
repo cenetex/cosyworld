@@ -24,6 +24,7 @@ import { shieldlessGuardId, unclaimedShields, wearsShield } from "../guard-shiel
 import { openGateOnTalk } from "../resident-guard.mjs";
 import {
   OFFSTAGE_STEPS,
+  escortBlocksMove,
   inRange,
   keepsHome,
   onDuty,
@@ -424,7 +425,7 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
       const chosen = plan(s, id).action;
       const to = chosen?.kind === "move" ? chosen.target : null;
       const canBoard = id !== shieldlessGuardId && !Number.isFinite(rangeOf(s, id)) && !keepsHome(s, id);
-      if (!to || (transportPlace(to) && to !== home && !canBoard)) continue;
+      if (!to || escortBlocksMove(s, id, to) || (transportPlace(to) && to !== home && !canBoard)) continue;
       if (to !== home && (!roams || !inRange(s, id, to))) continue;
       travel(s, id, to);
       settleEcosystem(s, { kind: "move", actor: id, target: to }, here);
@@ -461,7 +462,7 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
     prepareResidentLamp(s, id, target);
     const step = (target === home ? sailingHome(() => stepToward(s, id, target, null)) : stepToward(s, id, target)).action;
     const to = step?.kind === "move" ? step.target : null;
-    if (!to || (transportPlace(to) && target !== home)) { if (!to && roams) delete a.homeward; continue; }
+    if (!to || escortBlocksMove(s, id, to) || (transportPlace(to) && target !== home)) { if (!to && roams) delete a.homeward; continue; }
     travel(s, id, to);
     settleEcosystem(s, { kind: "move", actor: id, target: to }, here);
     if (to === home) delete a.homeward;

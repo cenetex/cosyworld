@@ -9,7 +9,7 @@ import { wantsWeavingSupply } from "../pack-items.mjs";
 import { recitalContext } from "../pack-recital.mjs";
 import { entityActive, packActorIds, packDefinitions, packGiveChoice, packTalkChoice } from "../pack-registry.mjs";
 import { hasTemperament } from "../pack-rules.mjs";
-import { DAY_TURNS } from "../resident-home.mjs";
+import { DAY_TURNS, needsEscort } from "../resident-home.mjs";
 import { residentAsleep } from "../resident-sleep.mjs";
 import { questFor, toldWant } from "../talk-quest.mjs";
 import { refusalWhy, revealed } from "../want-talk.mjs";
@@ -168,6 +168,13 @@ export function accompanyDecision(s, actor, companion, destination, _routeApprov
     return { accepted: false, reason: "wants-something-else" };
   if (resentment(s, companion, actor))
     return socialTravel(s, actor, companion, destination);
+  if (
+    needsEscort(companion) &&
+    (s.actors[companion].talked?.includes(actor) ||
+      s.actors[actor]?.talked?.includes(companion) ||
+      (s.actors[companion].trust?.[actor] ?? 0) > 0)
+  )
+    return { accepted: true };
   // A companion goes along when the trip brings its own want closer.
   const want = wantOf(s, companion);
   // A companion stays near its wanted item when the requester carries it.

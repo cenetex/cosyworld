@@ -246,7 +246,14 @@ export const released = (world, id) =>
 export function anchored(id, world = null) {
   const a = anchor(id);
   if (a === true) return true;
-  if (world?.actors?.[id]?.doom && !world.actors[id].fate) return false;
+  if (
+    world?.actors?.[id]?.doom &&
+    !world.actors[id].fate &&
+    !humanAvatarIds.some(
+      (h) => controlledByHuman(world, h) && humanPresent(world, h) && world.actors[h]?.place === world.actors[id].place,
+    )
+  )
+    return false;
   if (a?.until) return !released(world, id);
   return Boolean(a?.while) && !!world &&
     conditionsMet(world, packPeople[id].packId, a.while, id);

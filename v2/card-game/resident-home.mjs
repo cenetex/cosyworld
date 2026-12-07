@@ -59,22 +59,45 @@ export function lifeDataProblems(places, people) {
   for (const [id, r] of Object.entries(life.residents || {}))
     if (
       !own(people, id) ||
-      !recordOk(r, ["sleep", "guards"]) ||
+      !recordOk(r, ["sleep", "guards", "escort"]) ||
       (r.guards !== undefined &&
         !(life.guardable || []).some(
           (w) => w.from === homeOf(id) && w.to === r.guards,
-        ))
+        )) ||
+      (r.escort !== undefined &&
+        r.escort !== true &&
+        (!Array.isArray(r.escort) ||
+          !r.escort.length ||
+          !r.escort.every((place) => own(places, place))))
     )
       problems.push(`resident ${id} has an unknown or invalid field`);
   return problems;
 }
 export const lifeField = (id, key) =>
   own(life.residents?.[id], key) ? life.residents[id][key] : undefined;
+export const ESCORT_RULES = {
+  "greek-ismene": [
+    "greek-sanctuary",
+    "greek-palace",
+    "greek-well",
+    "greek-courtyard",
+    "greek-gate",
+  ],
+};
+const escortRule = (id) =>
+  lifeField(id, "escort") ?? (own(ESCORT_RULES, id) ? ESCORT_RULES[id] : undefined);
+export const needsEscort = (id) => Boolean(escortRule(id));
+export function escortBlocksMove(s, id, to) {
+  const rule = escortRule(id);
+  if (!rule || !s?.actors?.[id] || s.actors[id].fate || s.actors[id].doom) return false;
+  const safe = rule === true ? [homeOf(id, s)] : rule;
+  return !safe.includes(s.actors[id].place) || !safe.includes(to);
+}
 
 
 export function wayHome(s, id, action, route) {
   const home = homeOf(id, s), here = s.actors[id].place, to = action?.target;
-  if (action?.kind !== "move" || !home || to === home || !entityActive(s, home)) return action || null;
+  if (action?.kind !== "move" || !home || to === home || s.actors[id]?.doom || !entityActive(s, home)) return action || null;
   return !route(s, here, home, id) || route(s, to, home, id) ? action : null;
 }
 const FATE_IDS = new Set(fateAvatars.map((a) => a.id));
