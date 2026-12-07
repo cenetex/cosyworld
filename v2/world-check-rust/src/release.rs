@@ -67,14 +67,20 @@ pub(super) fn add_situation_choices(pack: &mut Pack, directory: &Path) -> Result
             pack.items.insert(id, item);
         }
         for mut item in outcome_items.into_values() {
-            if let Some(id) = item.remove("id").and_then(|id| id.as_str().map(String::from)) {
+            if let Some(id) = item
+                .remove("id")
+                .and_then(|id| id.as_str().map(String::from))
+            {
                 added_items.push(id.clone());
                 pack.items.insert(id, item);
             }
         }
         for (id, Supply { at, item }) in supplies {
             if !pack.items.contains_key(&item) || !pack.places.contains_key(&at) {
-                return Err(format!("{}: supply {id} needs a local item and place", pack.id));
+                return Err(format!(
+                    "{}: supply {id} needs a local item and place",
+                    pack.id
+                ));
             }
             added_choices.push(id.clone());
             pack.choices.push(BTreeMap::from([
