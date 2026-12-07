@@ -2,8 +2,8 @@ import { dormant, entityActive, neverBack, packOf, packPeople, transports } from
 import { packDiscovered, runHash } from "../pack-rules.mjs";
 import { usedUp } from "../item-use.mjs";
 import { arcanaLevel, LISTENER, owesGiving, recordOf, selling } from "./arcana-record.mjs";
-import { hasSpace, rootHolder } from "./items.mjs";
-import { takeDoomCard } from "./prophecy.mjs";
+import { rootHolder } from "./items.mjs";
+import { applyDeathCurse } from "./prophecy.mjs";
 import { controlledByHuman, currentActor, humanAvatar } from "../human-cast.mjs";
 import {
   MAX_HELD,
@@ -11,7 +11,6 @@ import {
   closedAny,
   closedBy,
   heldOf,
-  levelOf,
   lostOf,
   slotsUsed,
   newWant,
@@ -191,7 +190,7 @@ export function curseOffer(s, actor, source) {
   if (!a || !isPlayer(s, actor)) return null;
   const box = shutBoxesAt(s, a.place, actor).find((shut) => shut.id === source);
   const card = box && curseOf(s, boxWant(s, box, actor));
-  return card ? { card, full: !hasSpace(s, actor, card) } : null;
+  return card ? { card, fate: "death", full: false } : null;
 }
 export function boxAccepts(s, actor, offer) {
   const take = (box, text, extra = {}) => {
@@ -208,16 +207,17 @@ export function boxAccepts(s, actor, offer) {
       take(box, `${nameOf(actor)} accepts ${theName(card)}.`, { curse: card, label: `Accept ${theName(card)}` }));
   return [...shut, ...cursed];
 }
-export function acceptCurse(before, s, actor, box, transfer, say) {
+export function acceptCurse(before, s, actor, box, say) {
   const card = curseOffer(before, actor, box)?.card,
     prophet = s.items[card]?.holder;
   const text = dormant(s, prophet)
     ? `${nameOf(actor)} accepts ${theName(card)} at the gate.`
     : `${nameOf(actor)} accepts ${theName(card)} from ${nameOf(prophet)}.`;
-  transfer(s, card, actor, text);
-  takeDoomCard(s, prophet, levelOf);
+  applyDeathCurse(s, actor, prophet, card);
+  s.opened ??= {};
+  s.opened[box] = [...new Set([...(s.opened[box] || []), actor])].sort();
   creditOpened(before, s, actor);
-  say(text, { kind: "action", verb: "accept", actorId: actor, targetId: prophet, itemId: card, witnesses: [actor], consequence: true });
+  say(text, { kind: "action", verb: "accept", actorId: actor, targetId: prophet, witnesses: [actor], consequence: true });
 }
 
 export function residentOffer(s, actor, them) {

@@ -39,13 +39,18 @@ export function doomDue(s, id) {
   return (doom.remaining ?? DOOM_WANTS) <= 0;
 }
 
-export function takeDoomCard(s, id) {
-  const card = s.items[packPeople[id]?.doomCard], taker = card && s.actors[card.holder];
-  if (taker && card.holder !== id && !taker.fate && !taker.doom) {
-    taker.doom = { by: id, turn: s.turn, remaining: DOOM_WANTS, card: packPeople[id].doomCard };
-    (taker.curses ??= {}).death ??= { by: id, turn: s.turn };
+export function applyDeathCurse(s, actor, prophet, card = packPeople[prophet]?.doomCard) {
+  const taker = s.actors[actor];
+  if (taker && actor !== prophet && !taker.fate && !taker.doom) {
+    taker.doom = { by: prophet, turn: s.turn, remaining: DOOM_WANTS, ...(card ? { card } : {}) };
+    (taker.curses ??= {}).death ??= { by: prophet, turn: s.turn };
     (taker.fateCards ??= {}).death ??= s.turn;
   }
+}
+
+export function takeDoomCard(s, id) {
+  const card = s.items[packPeople[id]?.doomCard];
+  if (card) applyDeathCurse(s, card.holder, id, packPeople[id].doomCard);
 }
 
 export const doomCount = (s, percent) =>

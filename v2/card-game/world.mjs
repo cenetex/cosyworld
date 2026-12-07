@@ -1130,7 +1130,7 @@ export function play(
   if (exact.kind === "accept") {
     if (exact.tarot !== undefined)
       acceptTarot(next, actor, exact.tarot, (text, detail) => addLog(next, "World", text, detail));
-    else if (exact.curse) acceptCurse(s, next, actor, exact.box, transfer, (text, detail) => addLog(next, "World", text, detail));
+    else if (exact.curse) acceptCurse(s, next, actor, exact.box, (text, detail) => addLog(next, "World", text, detail));
     else {
       const asked = exact.box
         ? boxOffer(next, exact.box, actor)

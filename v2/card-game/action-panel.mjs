@@ -506,7 +506,7 @@ export function createActionPanel({
         ? coveredPick
           ? { kind: "arcanum", art: tarotBack(pickedQuest()?.face) }
           : lockShown.curse
-            ? { kind: "item", target: lockShown.curse }
+            ? { kind: "arcanum", art: `./assets/fates/${lockShown.fate || "death"}.webp` }
             : { kind: "place", target: lockShown.id, covered: true }
         : packAsk
           ? // The pack is the carved back, as any unknown card is.

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createWorld, encodeSave, decodeSave, legalActions, questOffers, validateWorld } from "../v2/card-game/world.mjs";
-import { cardPlay, playLabel, TOO_MANY_ITEMS } from "../v2/card-game/cards.mjs";
+import { cardPlay, playLabel } from "../v2/card-game/cards.mjs";
+import { fateCardIds } from "../v2/card-game/world/fate-cards.mjs";
+import { tableHolder } from "../v2/card-game/mystery-view.mjs";
 import { conditionMet } from "../v2/card-game/pack-rules.mjs";
 import { hub, packDefinition, packPlaces, packThings } from "../v2/card-game/pack-registry.mjs";
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
@@ -71,14 +73,16 @@ describe("the Underworld door opens once for the whole world", () => {
     expect(questOffers(s)).toEqual([]);
     expect(lockCaption(s, beyond, () => false)).toBe("Accept the Death Curse");
     const closed = inspectClosedCards(s, [beyond], null, () => false, () => false);
-    expect(closed).toMatchObject({ id: beyond, curse, text: "Accept the Death Curse", status: "Curse" });
+    expect(closed).toMatchObject({ id: beyond, curse, fate: "death", text: "Accept the Death Curse", status: "Curse" });
+    expect(tableHolder(s, beyond)).toBeNull();
     expect(playLabel(closed.accept)).toBe("Accept the Death Curse");
     const door = cardPlay(s, [beyond]);
     expect(playLabel(door.action)).toBe("Accept the Death Curse");
     const next = reload(act(s, { key: door.action.key }));
-    expect(next.items[curse].holder).toBe("vale");
+    expect(next.items[curse].holder).toBe(prophet);
     expect(next.actors.vale.doom).toMatchObject({ by: prophet, card: curse });
     expect(next.actors.vale.fateCards.death).toBe(next.turn);
+    expect(fateCardIds(next, "vale")).toEqual(["fate:vale:death"]);
     expect(next.opened[beyond]).toEqual(["vale"]);
     for (const id of ["vale", "mara"]) expect(canEnter(next, id)).toBe(true);
     expect(cardPlay(next, [beyond]).action).toMatchObject({ kind: "move", target: beyond });
@@ -91,19 +95,25 @@ describe("the Underworld door opens once for the whole world", () => {
     const door = cardPlay(s, [beyond]);
     expect(playLabel(door.action)).toBe("Accept the Death Curse");
     const next = reload(act(s, { key: door.action.key }));
-    expect(next.items[curse].holder).toBe("vale");
+    expect(next.items[curse].holder).toBe(prophet);
     expect(next.actors.vale.doom).toMatchObject({ by: prophet, card: curse });
     expect(next.actors.vale.fateCards.death).toBe(next.turn);
+    expect(fateCardIds(next, "vale")).toEqual(["fate:vale:death"]);
     expect(next.opened[beyond]).toEqual(["vale"]);
     for (const id of ["vale", "mara"]) expect(canEnter(next, id)).toBe(true);
     expect(cardPlay(next, [beyond]).action).toMatchObject({ kind: "move", target: beyond });
   });
 
-  it("names full hands on the door instead of the curse", () => {
+  it("still lets a traveler accept the Death lacquer card at the door when hands are full", () => {
     const s = world();
     for (const id of Object.keys(s.items).filter((id) => id !== curse && s.items[id].holder !== "vale").slice(0, 3))
       s.items[id].holder = "vale";
-    expect(cardPlay(s, [beyond])).toMatchObject({ action: undefined, hint: TOO_MANY_ITEMS });
+    const door = cardPlay(s, [beyond]);
+    expect(playLabel(door.action)).toBe("Accept the Death Curse");
+    const next = reload(act(s, { key: door.action.key }));
+    expect(next.items[curse].holder).toBe(prophet);
+    expect(next.actors.vale.fateCards.death).toBe(next.turn);
+    expect(next.opened[beyond]).toEqual(["vale"]);
   });
 
   it("stays open after dropping, another traveler taking, returning, and reloading", () => {
