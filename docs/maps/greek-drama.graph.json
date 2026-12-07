@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 105,
+  "revision": 106,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -10125,17 +10125,17 @@
               "of": [
                 {
                   "op": "atom",
-                  "atom": "fate(actor=greek-story-sophocles-oedipus-tyrannus-first,state=alive)"
+                  "atom": "fate(actor=greek-story-euripides-phoenician-women-first,state=alive)"
                 }
               ]
             }
           ]
         },
         "words": "not (Jocasta is alive)",
-        "ids": "not (greek-story-sophocles-oedipus-tyrannus-first is alive)",
+        "ids": "not (greek-story-euripides-phoenician-women-first is alive)",
         "latch": [],
         "live": [
-          "fate(actor=greek-story-sophocles-oedipus-tyrannus-first,state=alive)"
+          "fate(actor=greek-story-euripides-phoenician-women-first,state=alive)"
         ],
         "prerequisites": {},
         "at": "greek-colonus",
@@ -11872,7 +11872,7 @@
         "live": [],
         "prerequisites": {},
         "at": "greek-oedipus-court",
-        "subject": "greek-story-sophocles-oedipus-tyrannus-first",
+        "subject": "greek-story-euripides-phoenician-women-first",
         "on": "talk",
         "sets": [
           "greek-story-sophocles-oedipus-tyrannus-heard"
@@ -17155,7 +17155,7 @@
           "of": [
             {
               "op": "atom",
-              "atom": "talked(person=greek-story-sophocles-oedipus-tyrannus-first)"
+              "atom": "talked(person=greek-story-euripides-phoenician-women-first)"
             },
             {
               "op": "atom",
@@ -17164,10 +17164,10 @@
           ]
         },
         "words": "the traveler has talked to Jocasta and greek-story-sophocles-oedipus-tyrannus-outcome chosen as first",
-        "ids": "the traveler has talked to greek-story-sophocles-oedipus-tyrannus-first and greek-story-sophocles-oedipus-tyrannus-outcome chosen as first",
+        "ids": "the traveler has talked to greek-story-euripides-phoenician-women-first and greek-story-sophocles-oedipus-tyrannus-outcome chosen as first",
         "latch": [
           "choice(key=greek-story-sophocles-oedipus-tyrannus-outcome,value=first)",
-          "talked(person=greek-story-sophocles-oedipus-tyrannus-first)"
+          "talked(person=greek-story-euripides-phoenician-women-first)"
         ],
         "live": [],
         "prerequisites": {
@@ -17183,7 +17183,7 @@
           ]
         },
         "at": "greek-oedipus-court",
-        "subject": "greek-story-sophocles-oedipus-tyrannus-first",
+        "subject": "greek-story-euripides-phoenician-women-first",
         "on": "talk",
         "sets": [],
         "clears": [],
@@ -19547,7 +19547,7 @@
           ]
         },
         "at": "greek-oedipus-court",
-        "subject": "greek-story-sophocles-oedipus-tyrannus-first",
+        "subject": "greek-story-euripides-phoenician-women-first",
         "on": "talk",
         "sets": [],
         "clears": [],
@@ -25262,7 +25262,7 @@
       "act:greek-oedipus-keep-summons-private": [
         "choice:greek-story-sophocles-oedipus-tyrannus-outcome=first",
         "place:greek-oedipus-court",
-        "resident:greek-story-sophocles-oedipus-tyrannus-first"
+        "resident:greek-story-euripides-phoenician-women-first"
       ],
       "act:greek-open-door-colonus-custom": [
         "flag:greek-open-door-colonus-farewell-heard",
@@ -25970,11 +25970,11 @@
       "act:greek-story-sophocles-oedipus-tyrannus-first-answer": [
         "flag:greek-story-sophocles-oedipus-tyrannus-heard",
         "place:greek-oedipus-court",
-        "resident:greek-story-sophocles-oedipus-tyrannus-first"
+        "resident:greek-story-euripides-phoenician-women-first"
       ],
       "act:greek-story-sophocles-oedipus-tyrannus-hear": [
         "place:greek-oedipus-court",
-        "resident:greek-story-sophocles-oedipus-tyrannus-first"
+        "resident:greek-story-euripides-phoenician-women-first"
       ],
       "act:greek-story-sophocles-oedipus-tyrannus-second-answer": [
         "flag:greek-story-sophocles-oedipus-tyrannus-heard",
@@ -27949,15 +27949,15 @@
       "class": "live",
       "words": "greek-ajax is a shade"
     },
+    "fate(actor=greek-story-euripides-phoenician-women-first,state=alive)": {
+      "kind": "fate",
+      "class": "live",
+      "words": "greek-story-euripides-phoenician-women-first is alive"
+    },
     "fate(actor=greek-story-euripides-phoenician-women-first,state=shade)": {
       "kind": "fate",
       "class": "live",
       "words": "greek-story-euripides-phoenician-women-first is a shade"
-    },
-    "fate(actor=greek-story-sophocles-oedipus-tyrannus-first,state=alive)": {
-      "kind": "fate",
-      "class": "live",
-      "words": "greek-story-sophocles-oedipus-tyrannus-first is alive"
     },
     "flag(key=greek-ajax-account-ready,value=false)": {
       "kind": "flag",
@@ -29013,11 +29013,6 @@
       "kind": "talked",
       "class": "latch",
       "words": "the traveler has talked to greek-story-euripides-tauris-first"
-    },
-    "talked(person=greek-story-sophocles-oedipus-tyrannus-first)": {
-      "kind": "talked",
-      "class": "latch",
-      "words": "the traveler has talked to greek-story-sophocles-oedipus-tyrannus-first"
     },
     "traveler_is(actors=fate-blind|fate-death|fate-mute|fate-exile|fate-raving|fate-mad|greek-tiresias)": {
       "kind": "traveler_is",

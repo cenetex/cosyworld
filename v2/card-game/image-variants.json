@@ -5084,6 +5084,33 @@
       "phone": "assets/optimized/phone/webp/greek-drama/isthmian-grove-night.webp",
       "phoneHash": "e4b331e5858c5c53353fb402dfdf073dada39fb1f6298b1028e28a72d5e134be"
     },
+    "assets/greek-drama/jocasta-rooms-buried.webp": {
+      "sourceHash": "3345dbd3c445458340c9f3ac2d5e0d43a5c9a08eddc4ce35d49d48d6795211f7",
+      "stage": "assets/greek-drama/jocasta-rooms-buried.webp",
+      "stageHash": "3345dbd3c445458340c9f3ac2d5e0d43a5c9a08eddc4ce35d49d48d6795211f7",
+      "card": "assets/optimized/card/webp/greek-drama/jocasta-rooms-buried.webp",
+      "cardHash": "d38b99b31549f1708d95f76a8dc7383cff2136bc7eaf9a643feda37e3b80a39e",
+      "phone": "assets/optimized/phone/webp/greek-drama/jocasta-rooms-buried.webp",
+      "phoneHash": "34a021233c42146b110ffb9c205e8cd3a75beb8ea24f1f438181c9998b8ad70e"
+    },
+    "assets/greek-drama/jocasta-rooms-hanging.webp": {
+      "sourceHash": "4304a20688f3ed15b49ae7d270e8e0c006fb30afb518f4cf4bdb8843583b4beb",
+      "stage": "assets/greek-drama/jocasta-rooms-hanging.webp",
+      "stageHash": "4304a20688f3ed15b49ae7d270e8e0c006fb30afb518f4cf4bdb8843583b4beb",
+      "card": "assets/optimized/card/webp/greek-drama/jocasta-rooms-hanging.webp",
+      "cardHash": "0e4451f4c9af21a522bcb14f2682f5d61b34eb0e4c2a806244191d36b2c27352",
+      "phone": "assets/optimized/phone/webp/greek-drama/jocasta-rooms-hanging.webp",
+      "phoneHash": "e971d84ad659f4982ed3ea109dad612628395bd7bde08e8768c2fc8c8093908f"
+    },
+    "assets/greek-drama/jocasta-rooms-shrouded.webp": {
+      "sourceHash": "d5c9f376e0daf66817fd02745b23c0deb32106e1c6d6ff1d42c44c736ad6fe60",
+      "stage": "assets/greek-drama/jocasta-rooms-shrouded.webp",
+      "stageHash": "d5c9f376e0daf66817fd02745b23c0deb32106e1c6d6ff1d42c44c736ad6fe60",
+      "card": "assets/optimized/card/webp/greek-drama/jocasta-rooms-shrouded.webp",
+      "cardHash": "8f92d1fe1b1b0b509b61e8bedc890ea24cabd6b9412d4c21360cb9758aa52889",
+      "phone": "assets/optimized/phone/webp/greek-drama/jocasta-rooms-shrouded.webp",
+      "phoneHash": "3a430674e4bffae44177d3cfe41c5d50a0d4be210f09a1cb49fd4b6d9f070b75"
+    },
     "assets/greek-drama/lemnian-cave-day.webp": {
       "sourceHash": "166478d015bea27d93a25177e86bb7a3d28498baf8acefaa3e98bf1f455185d1",
       "stage": "assets/greek-drama/lemnian-cave-day.webp",
@@ -7571,11 +7598,11 @@
     "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-first.png": {
       "sourceHash": "871f1497004ab189c0ed3ac24e9c92910604525cf838043ce12643451301fa12",
       "stage": "assets/optimized/stage/png/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-first.webp",
-      "stageHash": "681f76013848cef8b37117229874cf6442c0bd922e435c0a5a496396f34a8815",
+      "stageHash": "2eb9e80db351a467317ede04a7a4f381f2c53cccc4a25a2321b4c1c7a084d0a9",
       "card": "assets/optimized/stage/png/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-first.webp",
-      "cardHash": "681f76013848cef8b37117229874cf6442c0bd922e435c0a5a496396f34a8815",
+      "cardHash": "2eb9e80db351a467317ede04a7a4f381f2c53cccc4a25a2321b4c1c7a084d0a9",
       "phone": "assets/optimized/stage/png/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-first.webp",
-      "phoneHash": "681f76013848cef8b37117229874cf6442c0bd922e435c0a5a496396f34a8815"
+      "phoneHash": "2eb9e80db351a467317ede04a7a4f381f2c53cccc4a25a2321b4c1c7a084d0a9"
     },
     "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-object.webp": {
       "sourceHash": "dcfd911a599af9174965d817671bb03fce262b2aab25ff78b4383431a5f1079e",

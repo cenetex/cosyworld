@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 105,
+  "revision": 106,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -1487,6 +1487,43 @@
       "name": "Theban Palace Court",
       "exits": ["greek-oedipus-court"],
       "backdrop": "assets/greek-drama/repertoire-greek-jocasta-rooms.webp",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/jocasta-rooms-buried.webp",
+          "requires": [
+            {
+              "kind": "fate",
+              "actor": "greek-story-euripides-phoenician-women-first",
+              "state": "grave"
+            }
+          ]
+        },
+        {
+          "backdrop": "assets/greek-drama/jocasta-rooms-shrouded.webp",
+          "requires": [
+            {
+              "kind": "fate",
+              "actor": "greek-story-euripides-phoenician-women-first",
+              "state": "shade"
+            },
+            {
+              "kind": "flag",
+              "key": "greek-jocasta-anointed",
+              "value": true
+            }
+          ]
+        },
+        {
+          "backdrop": "assets/greek-drama/jocasta-rooms-hanging.webp",
+          "requires": [
+            {
+              "kind": "fate",
+              "actor": "greek-story-euripides-phoenician-women-first",
+              "state": "shade"
+            }
+          ]
+        }
+      ],
       "seed": "The brothers are alive and Jocasta is looking for terms before battle."
     },
     "greek-heracles-altar": {
@@ -2259,8 +2296,8 @@
         }
       ],
       "homeWhen": {
-        "place": "greek-oedipus-court",
-        "withActor": "greek-story-sophocles-oedipus-tyrannus-first",
+        "place": "greek-jocasta-rooms",
+        "withActor": "greek-story-euripides-phoenician-women-first",
         "requires": [
           {
             "kind": "holding",
@@ -2274,7 +2311,7 @@
         "greek-guards-spear": 3
       },
       "bonds": {
-        "greek-story-sophocles-oedipus-tyrannus-first": 2
+        "greek-story-euripides-phoenician-women-first": 2
       },
       "wants": [
         {
@@ -2306,7 +2343,7 @@
             "target": "greek-wine-skin",
             "step": {
               "verb": "eat",
-              "with": "greek-story-sophocles-oedipus-tyrannus-first"
+              "with": "greek-story-euripides-phoenician-women-first"
             }
           },
           "when": [
@@ -3136,7 +3173,7 @@
       "poses": [
         {
           "portrait": "assets/greek-drama/oedipus-blind.webp",
-          "requires": [{"kind": "not", "condition": {"kind": "fate", "actor": "greek-story-sophocles-oedipus-tyrannus-first", "state": "alive"}}],
+          "requires": [{"kind": "not", "condition": {"kind": "fate", "actor": "greek-story-euripides-phoenician-women-first", "state": "alive"}}],
           "next": true,
           "home": "greek-colonus",
           "seed": "Oedipus, once king of Thebes, exiled from the city; Antigone's father.",
@@ -3157,7 +3194,7 @@
         {
           "portrait": "assets/greek-drama/oedipus-exile.webp",
           "at": "greek-colonus",
-          "requires": [{"kind": "not", "condition": {"kind": "fate", "actor": "greek-story-sophocles-oedipus-tyrannus-first", "state": "alive"}}]
+          "requires": [{"kind": "not", "condition": {"kind": "fate", "actor": "greek-story-euripides-phoenician-women-first", "state": "alive"}}]
         }
       ]
     },
@@ -3171,7 +3208,7 @@
       "tastes": {"likes": "a guiding hand and a question asked plainly", "sore": "kings who pay for a hearing and then refuse it"},
       "prophesies": [2, 2, 2, 3],
       "doomCard": "greek-doom-card",
-      "poses": [{"portrait": "assets/greek-drama/tiresias-mythic-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "mythic"}], "senses": ["blind"], "expression": "emoji", "unbelieved": true, "exile": true, "curses": ["mad"], "lastWalk": true}, {"portrait": "assets/greek-drama/tiresias-uncommon-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}], "senses": ["blind"], "lays": "death", "laysOn": "greek-story-sophocles-oedipus-tyrannus-first"}],
+      "poses": [{"portrait": "assets/greek-drama/tiresias-mythic-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "mythic"}], "senses": ["blind"], "expression": "emoji", "unbelieved": true, "exile": true, "curses": ["mad"], "lastWalk": true}, {"portrait": "assets/greek-drama/tiresias-uncommon-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}], "senses": ["blind"], "lays": "death", "laysOn": "greek-story-euripides-phoenician-women-first"}],
       "wants": [
         {"want": {"kind": "person", "target": "greek-creon"}},
         {"want": {"kind": "person", "target": "greek-colonus-keeper"}},
@@ -3865,30 +3902,6 @@
         }
       ]
     },
-    "greek-story-sophocles-oedipus-tyrannus-first": {
-      "name": "Jocasta",
-      "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-first.png",
-      "place": "greek-oedipus-court",
-      "home": "greek-oedipus-court",
-      "anchored": {
-        "while": [
-          {
-            "kind": "choice_unset",
-            "key": "greek-story-sophocles-oedipus-tyrannus-outcome"
-          }
-        ]
-      },
-      "standoffs": false,
-      "seed": "Jocasta asks for help with the dispute in Oedipus’s forecourt.",
-      "text": "Oedipus is looking for the man who killed Laius, and the Corinthian messenger says the old shepherd from Cithaeron knows where our king comes from. The shepherd has come down and waits at the gate. Let me hear him before the herald calls him out.",
-      "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
-      },
-      "bonds": {
-        "greek-oedipus-guard": 2
-      }
-    },
     "greek-story-sophocles-philoctetes-first": {
       "name": "Philoctetes",
       "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-first.png",
@@ -4435,9 +4448,12 @@
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
       },
+      "bonds": {
+        "greek-oedipus-guard": 2
+      },
       "poses": [
         {
-          "portrait": "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-first.png",
+          "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-first.png",
           "requires": [
             {
               "kind": "level",
@@ -4447,6 +4463,16 @@
           ],
           "home": "greek-jocasta-rooms",
           "fate": "shade"
+        },
+        {
+          "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-first.png",
+          "requires": [
+            {
+              "kind": "level",
+              "actor": "greek-story-euripides-phoenician-women-first",
+              "tier": "uncommon"
+            }
+          ]
         }
       ]
     },
@@ -8357,7 +8383,7 @@
           "kind": "not",
           "condition": {
             "kind": "fate",
-            "actor": "greek-story-sophocles-oedipus-tyrannus-first",
+            "actor": "greek-story-euripides-phoenician-women-first",
             "state": "alive"
           }
         }
@@ -10128,7 +10154,6 @@
       "greek-story-aeschylus-eumenides-second",
       "greek-story-sophocles-women-of-trachis-first",
       "greek-story-sophocles-women-of-trachis-second",
-      "greek-story-sophocles-oedipus-tyrannus-first",
       "greek-story-sophocles-philoctetes-first",
       "greek-story-euripides-alcestis-first",
       "greek-story-euripides-alcestis-second",
@@ -10906,7 +10931,6 @@
       "leader": "greek-antigone",
       "members": [
         "greek-colonus-keeper",
-        "greek-story-sophocles-oedipus-tyrannus-first",
         "greek-antigone",
         "greek-ismene",
         "greek-oedipus-guard",

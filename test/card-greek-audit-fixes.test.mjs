@@ -23,7 +23,7 @@ import { seaRoad, traveler } from "./helpers/open-door.mjs";
 
 const blindOedipus = (t) => {
   t.s.items["greek-household-token"].holder = "greek-colonus-keeper";
-  t.s.actors["greek-story-sophocles-oedipus-tyrannus-first"].fate = { state: "shade", place: "greek-oedipus-court", turn: t.s.turn };
+  t.s.actors["greek-story-euripides-phoenician-women-first"].fate = { state: "shade", place: "greek-jocasta-rooms", turn: t.s.turn };
   Object.assign(t.s.actors["greek-colonus-keeper"], { level: 30, place: "greek-colonus", primed: { 0: 0 } });
   Object.assign(t.s.actors["greek-ismene"], { level: 30 });
   settleForms(t.s, () => {});

@@ -65,7 +65,9 @@ it.each(scenes)(
     expect(world.items[prop]).toBeUndefined();
     expect(recap(world)).toEqual([]);
 
-    const heard = traveler(world).talk(`${stem}-first`);
+    const first = subjectOf("first");
+    if (packDefinition(PACK).avatars[first].home !== place) world.actors[first].place = place;
+    const heard = traveler(world).talk(first);
     expect(answers(heard.s)).toEqual([
       `${stem}-first-answer`,
       `${stem}-second-answer`,

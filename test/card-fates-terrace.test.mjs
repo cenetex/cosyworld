@@ -162,7 +162,7 @@ describe("Fates fetch their curses from Tiresias", () => {
       expect(levelTier(levelOf(s, tiresias)).id).toBe(expected[i]);
       if (i === 0) {
         const death = fateAvatars.find((f) => f.fate === "death").id;
-        const jocasta = "greek-story-sophocles-oedipus-tyrannus-first";
+        const jocasta = "greek-story-euripides-phoenician-women-first";
         expect(s.actors[jocasta].curses?.death).toBeUndefined();
         expect(s.actors[jocasta].doom).toBeUndefined();
         expect(s.actors[death].fateStack.map((card) => ({ fate: card.fate, for: card.for }))).toEqual([

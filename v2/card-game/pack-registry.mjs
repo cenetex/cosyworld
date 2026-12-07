@@ -661,7 +661,11 @@ function choiceFeasible(
   )
     return false;
   const subject = choice.subject;
-  if (world.actors[subject] && world.actors[subject].place !== choice.at)
+  const atCorpse =
+    mode === "give" &&
+    world.actors[subject]?.fate?.state === "shade" &&
+    burialPlace(world, subject) === choice.at;
+  if (world.actors[subject] && world.actors[subject].place !== choice.at && !atCorpse)
     return false;
   if (
     world.items[subject] &&
@@ -1044,9 +1048,14 @@ export function applyPackChoice(
     }
     if (e.kind === "choose") state.choices[e.key] = e.value;
     if (e.kind === "set_flag") state.flags[e.key] = e.value;
-    if (e.kind === "bury" && world.actors[e.actor] && world.actors[e.actor].fate?.state !== "grave")
-      world.actors[e.actor].fate = { place: world.actors[e.actor].place, turn: world.turn,
-        ...world.actors[e.actor].fate, state: "grave", buriedAt: world.turn };
+    if (e.kind === "bury" && world.actors[e.actor] && world.actors[e.actor].fate?.state !== "grave") {
+      for (const item of Object.values(world.items || {}))
+        if (item.holder === e.actor) item.holder = choice.at;
+      if (world.actors[e.actor].heldItem !== undefined) world.actors[e.actor].heldItem = null;
+      world.actors[e.actor].fate = { turn: world.turn,
+        ...world.actors[e.actor].fate, state: "grave", place: choice.at, buriedAt: world.turn };
+      world.actors[e.actor].place = choice.at;
+    }
     if (e.kind === "make_peace") makePeace(world, pack.id, e.factions);
     if (e.kind === "fetch_item") {
       world.items[e.item].holder = choice.at;
