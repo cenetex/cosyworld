@@ -34,7 +34,7 @@ const strArg = (flag, fallback) => {
 const baseGens = numArg("--base-gens", 8);
 const coevRounds = numArg("--coev-rounds", 3);
 const pop = numArg("--pop", 10);
-const coevPop = numArg("--coev-pop", 8);
+const coevPop = numArg("--coev-pop", 10);
 const turns = numArg("--turns", 96);
 const sigma = numArg("--sigma", 0.25);
 const lr = numArg("--lr", 0.14);
@@ -106,7 +106,7 @@ function fmtVerbs(verbs) {
 function buildBundle(paramMap) {
   const map = {};
   for (const id of FACTION_BRAIN_IDS) {
-    if (id !== "default") map[id] = snapFloatParams(paramMap[id]);
+    if (id !== "natural" && id !== "default") map[id] = snapFloatParams(paramMap[id]);
   }
   return {
     format: FACTION_BUNDLE_FORMAT,
@@ -114,7 +114,7 @@ function buildBundle(paramMap) {
     hidden: RANKER_H,
     shift: 9,
     schemaHash: SCHEMA_HASH,
-    default: snapFloatParams(paramMap.default),
+    default: snapFloatParams(paramMap.natural),
     factions: map,
   };
 }
@@ -218,7 +218,7 @@ async function main() {
           { spec: { kind: "params", params: baseTheta }, seeds: valSeeds, turns, mode: "full", targetBrain: "all" },
         ]);
         console.log(
-          `  [val-base] fit=${val.fitness.toFixed(1)} lv=${val.chalLevels.toFixed(2)} items=${val.itemLifts.toFixed(2)} places=${val.placeLifts.toFixed(2)} treas=${val.treasures.toFixed(2)} voy=${val.voyages.toFixed(2)} kos=${val.knockouts.toFixed(1)}`,
+          `  [val-base] fit=${val.fitness.toFixed(1)} lv=${val.chalLevels.toFixed(2)} items=${val.itemLifts.toFixed(2)} places=${val.placeLifts.toFixed(2)} treas=${val.treasures.toFixed(2)} voy=${val.voyages.toFixed(2)} kos=${val.knockouts.toFixed(1)}${val.failedCheck ? ` FAILED=${val.failedCheck}` : ""}`,
         );
         if (!val.failedCheck && val.fitness > bestBaseFit) {
           bestBaseFit = val.fitness;
@@ -234,7 +234,7 @@ async function main() {
       adamMap[id] = makeAdam();
     }
 
-    console.log("[stage-2] Co-evolving 7 faction brains in the shared world...");
+    console.log(`[stage-2] Co-evolving ${FACTION_BRAIN_IDS.length} role brains (${FACTION_BRAIN_IDS.join(", ")}) in the shared world...`);
     const coevSigma = sigma * 0.7;
     const coevLr = lr * 0.65;
     for (let round = 1; round <= coevRounds; round++) {
@@ -349,7 +349,7 @@ async function main() {
       },
     });
     writeFileSync(outPath, `${JSON.stringify(artifact, null, 2)}\n`);
-    console.log(`\n[done] saved 7-faction bundle to ${outPath} (checksum=${bundleChecksum(finalBundle)}) in ${elapsedSec}s`);
+    console.log(`\n[done] saved ${FACTION_BRAIN_IDS.length}-brain bundle (${FACTION_BRAIN_IDS.join(", ")}) to ${outPath} (checksum=${bundleChecksum(finalBundle)}) in ${elapsedSec}s`);
     console.log(
       `[full-val]  fit=${fullVal.fitness.toFixed(1)} (rule ${ruleVal.fitness.toFixed(1)}) lv=${fullVal.chalLevels.toFixed(2)} (rule ${ruleVal.chalLevels.toFixed(2)}) items=${fullVal.itemLifts.toFixed(2)} places=${fullVal.placeLifts.toFixed(2)} treas=${fullVal.treasures.toFixed(2)} voy=${fullVal.voyages.toFixed(2)} kos=${fullVal.knockouts.toFixed(1)} gateKO=${fullVal.gateKos.toFixed(1)} warKO=${fullVal.warKos.toFixed(1)}`,
     );

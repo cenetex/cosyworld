@@ -15,6 +15,7 @@ import {
   membersOf,
 } from "../faction.mjs";
 import { gateGuardIds, gatePost, kingTrusts } from "../gate-presence.mjs";
+import { guardAuthority } from "../guard-shields.mjs";
 import { guardOf, guardPost } from "../resident-guard.mjs";
 import {
   DREAM_FROM,
@@ -46,13 +47,9 @@ export const RANKER_H = 24;
 export const RANKER_SHIFT = 9;
 
 export const FACTION_BRAIN_IDS = [
-  "default",
-  "greek-thebans",
-  "greek-argives",
-  "greek-athenians",
-  "greek-spartans",
-  "greek-creons-thebes",
-  "greek-house-of-oedipus",
+  "natural",
+  "crowned",
+  "uncrowned",
 ];
 
 export const FEATURE_NAMES = [
@@ -196,13 +193,14 @@ export function serializeWeights(weights, meta = null) {
 
 export function actorBrainKey(s, actor) {
   const f = factions().find((fac) => membersOf(s, fac).includes(actor));
-  return f ? f.id : "default";
+  if (!f) return "natural";
+  return guardAuthority(s, f.guard) ? "crowned" : "uncrowned";
 }
 
 export function createZeroFactionBundle(ids = FACTION_BRAIN_IDS) {
   const map = {};
   for (const id of ids) {
-    if (id !== "default") map[id] = createZeroWeights();
+    if (id !== "natural" && id !== "default") map[id] = createZeroWeights();
   }
   return {
     format: FACTION_BUNDLE_FORMAT,
