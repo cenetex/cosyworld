@@ -61,13 +61,14 @@ export const tarotLevels = (s, id) => {
 
 export const tarotCardLevel = (s, id, card) => tarotLevels(s, id)[card] ?? 0;
 
-export function earnTarot(actor, id, { prove = true } = {}) {
+export function earnTarot(actor, id, { prove = true, upgrade = true } = {}) {
   const record = (actor.arcana ??= { proved: [], did: [] });
   if (!record.cards) record.cards = seedCards(actor, record);
   record.cards[id] = Math.min(LEVEL_CAP, (record.cards[id] ?? 0) + 1);
   if (prove)
     record.proved = [...new Set([...(record.proved || []), id])].sort();
-  actor.upgrades = [...new Set([...(actor.upgrades || []), id])].sort();
+  if (upgrade)
+    actor.upgrades = [...new Set([...(actor.upgrades || []), id])].sort();
   const total = Object.values(record.cards).reduce((sum, n) => sum + n, 0);
   record.level = Math.min(LEVEL_CAP, total);
   return record.cards[id];
@@ -172,7 +173,7 @@ export function residentDreamTake(s, id, rank, hash) {
   const spread = residentDreamSpread(s, id, rank, hash);
   if (!spread.length) return null;
   const picked = spread[hash(s, `resident-pick:${id}:${rank}`) % spread.length];
-  earnTarot(a, picked);
+  earnTarot(a, picked, { upgrade: false });
   a.glimpse = {
     level: Math.min(LEVEL_CAP, trackLevel(rank)),
     kind: "arcanum",
