@@ -12,6 +12,7 @@ import {
 import { resentment, valueOf } from "../motives.mjs";
 import { walkingWatch, watchDrink, watchExchange } from "./watch.mjs";
 import { shieldlessGuardId, unclaimedShields } from "../guard-shields.mjs";
+import { factions, membersOf } from "../faction.mjs";
 import { chooseHeldItem } from "../held-item.mjs";
 import {
   DREAM_FROM,
@@ -89,6 +90,11 @@ const hasSpace = (s, actor, id) => hasItemSpace(s, actor, id, ids);
 const ACQUIRE_VERBS = new Set(["take", "steal", "ask", "threaten"]);
 const isProtectedItem = (s, item) =>
   isElysiumModelToken(item) || reservedItem(s, item);
+const sameFaction = (s, a, b) =>
+  Boolean(a && b) && factions().some((f) => {
+    const members = membersOf(s, f);
+    return members.includes(a) && members.includes(b);
+  });
 
 // Arrivals always record a stay (so a browser and the shared engine agree);
 // story suites hold world life off, and are not held by one.
@@ -163,6 +169,18 @@ function readPlan(s, actor) {
       if (actor !== currentActor(s) && a.kind === "accept") return false;
       if (a.item && (!entityActive(s, a.item) || isProtectedItem(s, a.item))) return false;
       if (a.receive && (!entityActive(s, a.receive) || isProtectedItem(s, a.receive))) return false;
+      if (a.kind === "threaten" && sameFaction(s, actor, a.target)) return false;
+      if (a.kind === "intercept") {
+        const conflict = standoffFor(s, actor);
+        if (!conflict || fightersOf(conflict).length <= 2) return false;
+        if (!sameFaction(s, actor, a.target) && (s.actors[actor]?.trust?.[a.target] ?? 0) <= 0)
+          return false;
+      }
+      if (a.kind === "attack" && sameFaction(s, actor, a.target)) {
+        const conflict = standoffFor(s, actor);
+        if (conflict && fightersOf(conflict).some((id) => id !== actor && !sameFaction(s, actor, id)))
+          return false;
+      }
       if (a.kind === "accompany") {
         const dest = a.destination;
         if (!canRoam) return false;
