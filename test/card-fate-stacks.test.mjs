@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
+import { createWorld, decodeSave, encodeSave, exits, legalActions, play } from "../v2/card-game/world.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
 import { fateAvatars } from "../v2/card-game/human-cast.mjs";
 import { CURSES } from "../v2/card-game/world/fates.mjs";
 import {
   fateCardIds, fateCardOf, holdsFate, installFates, layCurse, layFate, passFateCards, settleCurses, settleShearsWool,
 } from "../v2/card-game/world/fate-cards.mjs";
-import { cardObservation } from "../v2/card-game/cards.mjs";
+import { cardObservation, cardPlay, playLabel } from "../v2/card-game/cards.mjs";
+import { gone } from "../v2/card-game/item-use.mjs";
 import { fateAvatarFor } from "./fixtures/fate-stacks.mjs";
 
 const keeper = "greek-tiresias";
@@ -80,36 +81,48 @@ describe("Fate stacks", () => {
     expect(layCurse(s, "test-a", "test-c")).toBe(false);
   });
 
-  it("arms the Shears with one world-seeded curse, passes it where it lies or is held, and redraws at dawn", () => {
-    const s = synthetic();
-    passFateCards(s, level);
-    const [first] = s.items.shears.fateStack;
-    expect(s.actors.ada.fateStack).toBeUndefined();
-    expect(s.items.shears.fateStack).toHaveLength(1);
-    expect(first.by).toBe("shears");
-    expect(first.for).not.toBe("ada");
-    expect(CURSES).toContain(first.fate);
-    expect(holdsFate(s, first.for, first.fate)).toBe(true);
-    const cardIds = fateCardIds(s, "ada");
-    expect(cardIds).toEqual([`fate:shears:${first.fate}:0`]);
-    expect(fateCardOf(s, cardIds[0])).toEqual({ holder: "ada", source: "shears", fate: first.fate, carried: true });
-    s.items.shears.holder = "test-here";
-    expect(fateCardIds(s, "test-here")).toEqual([`fate:shears:${first.fate}:0`]);
-    s.actors[first.for].place = "test-here";
-    s.turn++;
-    passFateCards(s, level);
-    expect(s.actors[first.for].curses[first.fate]).toEqual({ by: "shears", turn: 5 });
-    expect(s.items.shears.fateStack).toEqual([]);
-    s.turn = DAYLIGHT_TURNS + 1;
-    passFateCards(s, level);
-    expect(s.items.shears.fateStack).toEqual([]);
-    s.turn = 2 * DAYLIGHT_TURNS;
-    passFateCards(s, level);
-    expect(s.items.shears.fateStack).toHaveLength(1);
-    expect(s.items.shears.fateStack[0]).not.toEqual(first);
-    const again = synthetic();
-    passFateCards(again, level);
-    expect(again.items.shears.fateStack).toEqual([first]);
+  it("cuts any landed or carried fate card with Sage's Shears, consumes them for good, and closes the Sail Loft door permanently", () => {
+    let s = createWorld({ seed: 11 });
+    s.sharedVersion = 1;
+    s.controlledActors = s.presentActors = ["vale", "ada"];
+    const door = s.doors.loft;
+    s.actors.vale.place = door;
+    s.items.shears.holder = "vale";
+    expect(exits(s, door, "vale")).toContain("loft");
+    // Cut a landed death curse/doom off Moth.
+    s.actors.moth.place = door;
+    s.actors.moth.curses = { death: { by: "fates", turn: 0 } };
+    s.actors.moth.fateCards = { death: 0 };
+    s.actors.moth.doom = { by: "fates", turn: 0, remaining: 3 };
+    const cardId = "fate:moth:death";
+    const chosen = cardPlay(s, [cardId]).action;
+    expect(chosen?.kind).toBe("cut");
+    expect(playLabel(chosen, s)).toBe("Cut");
+    expect(cardPlay(s, ["shears", cardId]).action?.key).toBe(chosen.key);
+    s = play(s, chosen).state;
+    expect(s.actors.moth.curses).toBeUndefined();
+    expect(s.actors.moth.fateCards).toBeUndefined();
+    expect(s.actors.moth.doom).toBeUndefined();
+    expect(gone(s, "shears")).toBe(true);
+    expect(exits(s, door, "vale")).not.toContain("loft");
+
+    // Also cuts a carried fate card off a Fate avatar, and allows exiting loft if used inside.
+    let s2 = createWorld({ seed: 11 });
+    s2.sharedVersion = 1;
+    s2.controlledActors = s2.presentActors = ["vale", "ada"];
+    s2.actors.vale.place = "loft";
+    s2.items.shears.holder = "vale";
+    const bearer = fateAvatarFor("blind");
+    s2.actors[bearer].place = "loft";
+    s2.actors[bearer].fateStack = [{ fate: "blind", for: "moth", by: "fates", turn: 0 }];
+    const carriedId = `fate:${bearer}:blind:0`;
+    const cutCarried = legalActions(s2, "vale").find((a) => a.kind === "cut" && a.fateCard === carriedId);
+    expect(cutCarried).toBeTruthy();
+    s2 = play(s2, cutCarried).state;
+    expect(s2.actors[bearer].fateStack).toEqual([]);
+    expect(gone(s2, "shears")).toBe(true);
+    expect(exits(s2, "loft", "vale")).toContain(s2.doors.loft);
+    expect(exits(s2, s2.doors.loft, "vale")).not.toContain("loft");
   });
 
   it("moves unique Wool onto a road when Shears are held there, at most once a day per holder", () => {
@@ -162,10 +175,12 @@ describe("Fate stacks", () => {
     expect(s.actors["test-c"].curses).toBeUndefined();
   });
 
-  it("queues an old save's laid curse with Tiresias, clears Sage's stack, and arms the Shears", () => {
+  it("queues an old save's laid curse with Tiresias and clears legacy Sage and Shears stacks", () => {
     const s = synthetic();
     for (const id of Object.keys(s.actors)) delete s.actors[id].fateStack;
     s.actors.ada.fateStack = [{ fate: "blind", for: "test-b", by: "ada", turn: 1 }];
+    s.items.shears.fateStack = [{ fate: "mute", for: "test-b", by: "shears", turn: 1 }];
+    s.items.shears.fateDay = 0;
     s.actors["test-a"].curse = { fate: "unbelieved", by: "test-b", turn: 2 };
     s.actors["test-c"].curse = { fate: "blind", by: "test-b", turn: 1, landed: 3 };
     installFates(s);
@@ -173,7 +188,8 @@ describe("Fate stacks", () => {
     expect(queued(s, "raving")).toEqual([{ fate: "raving", for: "test-a", by: "test-b", turn: 2 }]);
     expect(s.actors["test-c"].curses).toEqual({ blind: { by: "test-b", turn: 3 } });
     expect(s.actors.ada.fateStack).toBeUndefined();
-    expect(s.items.shears.fateStack).toHaveLength(1);
+    expect(s.items.shears.fateStack).toBeUndefined();
+    expect(s.items.shears.fateDay).toBeUndefined();
   });
 
   it("loads an old save with a laid curse", () => {

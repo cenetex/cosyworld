@@ -14,7 +14,7 @@ import { ACCOMPANY_TRUST } from "./world/company.mjs";
 import { BOARDY } from "./boardyai.mjs";
 import { knowsFact, grievanceActive } from "./knowledge.mjs";
 import { locationWeather } from "./weather.mjs";
-import { usedUp } from "./item-use.mjs";
+import { gone, usedUp } from "./item-use.mjs";
 import { calledTravelers, selling } from "./world/arcana-record.mjs";
 import { restForGood } from "./world/for-good.mjs";
 import { gateGuard, isGate } from "./gate-presence.mjs";
@@ -384,6 +384,7 @@ export function canGuideCrossing(s, c, traveler, guide) {
 }
 export const crossingOpen = (s, c, senses, actor = senses?.player ?? null, voyage = false, withGuide = true) => {
   const shadeOpen = !c.transport && (homeUnlockedByShade(s, c.to) || homeUnlockedByShade(s, c.from));
+  const escapeGone = c.travel === "back outside" && c.requires.some((r) => r.kind === "item_near" && gone(s, r.item));
   return (!c.retired || Boolean(crossingState(s, c.id)?.discovered)) &&
     entityActive(s, c.from) &&
     entityActive(s, c.to) &&
@@ -394,7 +395,7 @@ export const crossingOpen = (s, c, senses, actor = senses?.player ?? null, voyag
       : shadeOpen || (windowOpen(s, c) && signalReady(s, c, senses))) &&
     c.requires.every(
       (r) =>
-        (shadeOpen && !["home_door", "shared_world"].includes(r.kind)) ||
+        ((shadeOpen || escapeGone) && !["home_door", "shared_world"].includes(r.kind)) ||
         (voyage && VOYAGE_WAITS.has(r.kind)) ||
         conditionMet(s, r, senses, c.packId, actor),
     );
