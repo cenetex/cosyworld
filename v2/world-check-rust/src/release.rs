@@ -17,6 +17,7 @@ struct Situation {
 struct Encounter {
     stem: Option<String>,
     at: String,
+    first: Option<String>,
     second: Option<String>,
 }
 
@@ -49,8 +50,9 @@ pub(super) fn add_situation_choices(pack: &mut Pack, directory: &Path) -> Result
                     ("at".into(), Value::String(encounter.at.clone())),
                     (
                         "subject".into(),
-                        Value::String(match (subject, &encounter.second) {
-                            ("second", Some(second)) => second.clone(),
+                        Value::String(match (subject, &encounter.first, &encounter.second) {
+                            ("first", Some(first), _) => first.clone(),
+                            ("second", _, Some(second)) => second.clone(),
                             _ => format!("{stem}-{subject}"),
                         }),
                     ),

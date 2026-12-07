@@ -38,6 +38,15 @@ export function oedipusBlindArt(world, id) {
   return families[1].reference;
 }
 
+const JOCASTA = "greek-story-euripides-phoenician-women-first";
+const JOCASTA_TIRED = "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-first.png";
+export function jocastaWearyArt(world, id) {
+  const person = world?.actors?.[id];
+  return id === JOCASTA && Boolean(person?.curses?.death || person?.doom || person?.fate)
+    ? JOCASTA_TIRED
+    : null;
+}
+
 export function oedipusSleepArt(world, id) {
   const person = world?.actors?.[id];
   if (id !== actor || !person?.sleeping) return null;

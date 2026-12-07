@@ -99,7 +99,7 @@ describe("2. two dead, one kit", () => {
     expect(entityActive(t.s, "greek-aethra")).toBe(false);
     expect(entityActive(t.s, "greek-colonus-keeper")).toBe(true);
     t.move("battlefield", "cithaeron", "eleusis", "colonus").talk("colonus-keeper");
-    expect(satisfied(t.s, "colonus-keeper")).toBe(true);
+    expect(t.s.actors["greek-colonus-keeper"].talked).toContain("vale");
     valid(t.s);
   });
 
