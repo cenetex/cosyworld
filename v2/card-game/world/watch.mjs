@@ -4,7 +4,8 @@ import {
   entityActive,
 } from "../pack-registry.mjs";
 import { stagedChoices, stagedWants } from "../want-talk.mjs";
-import { sameQuest, setWant, stagedNext } from "../want.mjs";
+import { sameQuest, setWant, shieldlessWant, stagedNext } from "../want.mjs";
+import { shieldRecord, shieldlessGuardId, unclaimedShields } from "../guard-shields.mjs";
 import { hops } from "../resident-home.mjs";
 import { itemPlace } from "./items.mjs";
 
@@ -59,6 +60,13 @@ export function watchDrink(s, actor) {
 }
 
 export function watchExchange(s, actor, actions, willing, conflict) {
+  if (actor === shieldlessGuardId) {
+    const claim = unclaimedShields(s);
+    const lift = claim.length && actions.find((a) =>
+      a.kind === "take" && claim.some((f) => f.shield === a.item),
+    );
+    if (lift) return lift;
+  }
   const id = packPeople[actor]?.watchItem;
   if (!id) return null;
   const delivery = watchDelivery(s, actor);
@@ -116,7 +124,9 @@ export function localWatchExchanges(s) {
       return (
         a &&
         item &&
-        ((watchDelivery(s, id)?.step.to &&
+        ((id === shieldlessGuardId &&
+          unclaimedShields(s).some((f) => s.items[f.shield]?.holder === a.place)) ||
+          (watchDelivery(s, id)?.step.to &&
             s.actors[watchDelivery(s, id).step.to]?.place === a.place) ||
           (item.holder === a.place && item.yieldedBy !== id) ||
           (item.holder === id &&
@@ -133,6 +143,17 @@ export function settleWatchWants(s, hands) {
   for (const [id, guard] of watchRoster()) {
     const a = s.actors[id];
     if (!a || a.fate) continue;
+    if (id === shieldlessGuardId) {
+      const seek = shieldlessWant(s, id);
+      if (seek) {
+        if (!a.want || !sameQuest(a.want, seek)) setWant(a, seek);
+        continue;
+      }
+      if (a.want?.kind === "item" && shieldRecord(a.want.target)) {
+        setWant(a, stagedNext(s, id));
+        continue;
+      }
+    }
     const stages = guard.wants ?? [];
     const targets = stages.flatMap((entry) => itemCopies(entry.want.target));
     const drink = stages.find((entry) => entry.want.step?.verb === "eat")?.want
@@ -172,6 +193,7 @@ export function walkingWatch(s, actor) {
   const guard = packPeople[actor],
     a = s.actors[actor];
   if (!guard?.watchItem) return false;
+  if (actor === shieldlessGuardId && unclaimedShields(s).length) return true;
   if (a.homeward) return true;
   if (watchDelivery(s, actor)) return true;
   if (s.items[guard.watchItem]?.watchClaim === actor) return true;

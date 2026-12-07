@@ -232,7 +232,7 @@ import { settleEcosystem } from "./world/ecosystem.mjs";
 import { giveUpForGood, goneSince } from "./world/for-good.mjs";
 import { buryShade, burialWithheld, hearShades } from "./world/burial.mjs";
 import { guestHarmed, officesFall } from "./world/office.mjs";
-import { settleGuardShields } from "./guard-shields.mjs";
+import { settleGuardShields, shieldlessGuardId } from "./guard-shields.mjs";
 import { weaponProfile } from "./world/bow.mjs";
 import { settleStops, unmetAt } from "./world/stops.mjs";
 export { boxOffer, lockedOffer, placeOffer, questOffers, residentOffer, residentOffers };
@@ -535,9 +535,9 @@ const settleStandoffs = (s) => settleStandoffsIn(s, addLog);
 function settleGuardService(s, before, actor) {
   settleGuardShields(s, before, {
     actor, exits, closeStandoff,
-    announce: (shield, ruler, home) => addLog(s, "World",
-      `${theName(shield)} scatters as ${nameOf(ruler)} takes office. Return it to ${nameOf(home)} to restore the guard.`,
-      { kind: "narration", actorId: ruler, itemId: shield, locationId: home, witnesses: [actor] }),
+    announce: (shield, guard, place) => addLog(s, "World",
+      `${nameOf(shieldlessGuardId)} takes up ${theName(shield)} at ${nameOf(place)} and stands as ${nameOf(guard)}.`,
+      { kind: "narration", actorId: guard, itemId: shield, locationId: place, witnesses: witnessesAt(s, place) }),
   });
   settleGuards(s);
 }

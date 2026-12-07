@@ -1,7 +1,8 @@
 import forest from "../forest.json" with { type: "json" };
 import { controlledByHuman, humanPresent } from "../human-cast.mjs";
 import { levelTier } from "../level-tiers.mjs";
-import { entityTierOf, grantTieredLevels } from "./ecosystem.mjs";
+import { entityTierOf, grantTieredLevels, raiseItemLevel } from "./ecosystem.mjs";
+import { guardShields, ownsGuardShield, shieldOfGuard, wearsShield } from "../guard-shields.mjs";
 import { avoidsStandoffs, entityActive, packActorIds, packPeople } from "../pack-registry.mjs";
 import { markCrossed, runHash } from "../pack-rules.mjs";
 import { isCourse, moveTransport } from "../pack-transport.mjs";
@@ -102,6 +103,10 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
         gateClash ? entityTierOf(s, here) : 0,
       );
       grantTieredLevels(s, winner, targetTier);
+      if (wearsShield(s, winner)) {
+        const sh = shieldOfGuard(winner);
+        if (sh) raiseItemLevel(s, sh, 1, winner);
+      }
       if (wf && (warEnemy || contraband || gateClash)) {
         for (const ally of fightersOf(c)) {
           if (ally !== winner && ally !== loser && factionOfActor(s, ally)?.id === wf.id)
@@ -114,9 +119,41 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
     ids.filter((id) => rootHolder(s, id) === loser && entityActive(s, id)),
   );
   s.actors[loser].beatenAt = s.turn;
-  const lossCount = (defeats[loser] || 0) + 1;
   const watchItem = packPeople[loser]?.watchItem;
   finishWatchDefeat(s, loser);
+  const fallenShield = wearsShield(s, loser)
+    ? guardShields().find((g) => g.guard === loser)
+    : null;
+  if (fallenShield) {
+    const dropped = [];
+    if (watchItem && s.items[watchItem]?.holder === loser) {
+      transfer(s, watchItem, here, `${nameOf(loser)} yields ${theName(watchItem)}.`, true);
+      dropped.push(watchItem);
+    }
+    transfer(
+      s,
+      fallenShield.shield,
+      fallenShield.home,
+      `${nameOf(loser)} falls and ${theName(fallenShield.shield)} returns to ${nameOf(fallenShield.home)}.`,
+      true,
+    );
+    delete defeats[loser];
+    delete s.actors[loser].guarding;
+    delete s.actors[loser].sleeping;
+    leaveBattle(s, c, loser);
+    const over = fightersOf(c).length < 2 || dropped.includes(c.item) || c.item === fallenShield.shield;
+    if (over) closeStandoff(s, c);
+    const ends = over ? " The battle ends." : "";
+    const dropText = dropped.length ? ` ${nameOf(loser)} drops ${dropped.map(theName).join(", ")}.` : "";
+    return {
+      text: `${dropText} ${nameOf(loser)} falls and ${theName(fallenShield.shield)} returns to ${nameOf(fallenShield.home)}.${ends}`,
+      outcome: "yield",
+      lossCount: 1,
+      droppedItemIds: [...dropped, fallenShield.shield],
+      to: null,
+    };
+  }
+  const lossCount = (defeats[loser] || 0) + 1;
   const home = homeOf(loser, s);
   // A guard beaten at its post is knocked through the way it guards, even
   // a third time: its home is the post (rules 100).
@@ -132,7 +169,7 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
     ? ids.filter((id) => s.items[id].holder === loser && activeItem.has(id))
     : [c.item && activeItem.has(c.item) && rootHolder(s, c.item) === loser
         ? c.item
-        : ids.find((id) => s.items[id].holder === loser && activeItem.has(id) && needed(s, winner, id))].filter(Boolean);
+        : ids.find((id) => s.items[id].holder === loser && activeItem.has(id) && !ownsGuardShield(loser, id) && needed(s, winner, id))].filter(Boolean);
   if (watchItem && s.items[watchItem]?.holder === loser && !dropped.includes(watchItem))
     dropped.push(watchItem);
   let text = "";

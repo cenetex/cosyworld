@@ -35,7 +35,8 @@ import { crownWant, learnHeirs, rivalCurse, rivalries } from "./world/office.mjs
 import { rootHolder } from "./world/items.mjs";
 import { heirloomTable, heirloomWant } from "./world/heirloom.mjs";
 import { settleLastWalk } from "./world/last-walk.mjs";
-import { homeOf } from "./resident-home.mjs";
+import { homeOf, hops } from "./resident-home.mjs";
+import { shieldRecord, shieldlessGuardId, unclaimedShields } from "./guard-shields.mjs";
 import {
   arcanaLevel,
   countResidentQuest,
@@ -351,7 +352,18 @@ const mixed = (h) => {
   return (h ^ (h >>> 16)) >>> 0;
 };
 export const stagedOrder = (a, b) => a.rank - b.rank || a.index - b.index;
+export function shieldlessWant(s, id) {
+  if (id !== shieldlessGuardId || !s.actors[id]) return null;
+  const here = s.actors[id].place;
+  const open = unclaimedShields(s)
+    .map((f) => ({ f, at: placeOfItem(s, f.shield) }))
+    .filter(({ at }) => entityActive(s, at))
+    .sort((a, b) => hops(here, a.at) - hops(here, b.at) || a.f.shield.localeCompare(b.f.shield));
+  return open.length ? newWant("item", open[0].f.shield, s.turn) : null;
+}
 export function stagedNext(s, id, previous = null) {
+  const shield = shieldlessWant(s, id);
+  if (shield) return shield;
   const crown = crownWant(s, id) ?? heirloomWant(s, id);
   const fallback = crown && !(previous && questTerms(crown) === questTerms(previous)) &&
     !questMet(s, id, crown, null, null) ? crown : null;
@@ -463,6 +475,7 @@ export function wantCandidates(
       !sought.has(id) &&
       entityActive(s, id) &&
       entityActive(s, owner) &&
+      !shieldRecord(id) &&
       !matchesWantedItem(s.actors[owner].want, id) &&
       api.valueOf(actor, id) > floor &&
       (wide || !api.obtainable || api.obtainable(actor, id))

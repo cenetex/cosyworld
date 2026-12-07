@@ -4,6 +4,7 @@ import { wantWords } from "./want-words.mjs";
 import { stepGoal } from "./lock-goals.mjs";
 import { controlledByHuman, currentActor } from "../human-cast.mjs";
 import { keptByOffice } from "./watch.mjs";
+import { canLiftGuardShield, ownsGuardShield } from "../guard-shields.mjs";
 import { activeWeapon } from "../held-item.mjs";
 import { fixedBook, readableBook } from "../claims.mjs";
 import { knownActors as readKnownActors, questsOf } from "../want.mjs";
@@ -296,6 +297,7 @@ export function legalActions(s, actor = currentActor(s)) {
     if (
       !lockedByFight &&
       !fixedBook(id) &&
+      canLiftGuardShield(s, actor, id) &&
       canReach(s, actor, id) &&
       item.holder !== actor &&
       hasSpace(s, actor, id)
@@ -351,7 +353,7 @@ export function legalActions(s, actor = currentActor(s)) {
             ),
           );
       }
-      if (!lockedByFight)
+      if (!lockedByFight && !ownsGuardShield(actor, id))
         out.push(
           offer(
             "drop",
@@ -362,7 +364,9 @@ export function legalActions(s, actor = currentActor(s)) {
             [id],
           ),
         );
-      const giveTargets = lockedByFight
+      const giveTargets = ownsGuardShield(actor, id)
+        ? []
+        : lockedByFight
         ? conflict?.item === id && fightOpponent && company.includes(fightOpponent)
           ? [fightOpponent]
           : []
@@ -390,6 +394,8 @@ export function legalActions(s, actor = currentActor(s)) {
       item.holder !== actor &&
       !keepsElysiumToken(item.holder, id) &&
       !keptByOffice(s, item.holder, id) &&
+      !ownsGuardShield(item.holder, id) &&
+      canLiftGuardShield(s, actor, id) &&
       hasSpace(s, actor, id)
     ) {
       const owner = item.holder;
@@ -415,8 +421,15 @@ export function legalActions(s, actor = currentActor(s)) {
     const tradePartners = new Set(
       payments.length ? company.filter((other) => !humanHeld(s, other)) : [],
     );
-    const tradeGoods = ids.filter((id) => tradePartners.has(s.items[id].holder) && entityActive(s, id));
-    for (const give of payments)
+    const tradeGoods = ids.filter(
+      (id) =>
+        tradePartners.has(s.items[id].holder) &&
+        entityActive(s, id) &&
+        !ownsGuardShield(s.items[id].holder, id) &&
+        canLiftGuardShield(s, actor, id),
+    );
+    for (const give of payments) {
+      if (ownsGuardShield(actor, give)) continue;
       for (const receive of tradeGoods) {
         if (!tradePossible(s, actor, give, receive)) continue;
         const other = s.items[receive].holder;
@@ -432,6 +445,7 @@ export function legalActions(s, actor = currentActor(s)) {
         action.key += ":" + receive;
         out.push(action);
       }
+    }
   }
   out.push(...fixtureOffers(s, actor, sensesFor(s)));
   if (!lockedByFight) {

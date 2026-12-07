@@ -153,10 +153,8 @@ describe("the guard's watch", () => {
       yieldedBy: royal,
     });
     expect(s.items[spear].watchClaim).toBeUndefined();
-    expect(homeOf(royal, s)).toBe("greek-gate");
-    s.actors[royal].place = "greek-gate";
-    s.peaceUntil[royal] = s.turn;
-    expect(plan(s, royal).action).not.toMatchObject({ kind: "take", item: spear });
+    expect(s.items["greek-royal-shield"].holder).toBe("greek-palace");
+    expect(plan(s, royal).action).toBeNull();
     const other = "greek-theban-guard";
     s.actors[other].place = "greek-gate";
     expect(plan(s, other).action).toMatchObject({ kind: "take", item: spear });

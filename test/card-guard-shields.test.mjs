@@ -1,11 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createWorld, decodeSave, encodeSave, exits } from "../v2/card-game/world.mjs";
+import { createWorld, decodeSave, encodeSave, legalActions } from "../v2/card-game/world.mjs";
 import { lockWords } from "../v2/card-game/cards.mjs";
-import { entityActive, packPlaces } from "../v2/card-game/pack-registry.mjs";
-import { worldLife, hops } from "../v2/card-game/resident-home.mjs";
+import { entityActive } from "../v2/card-game/pack-registry.mjs";
+import { worldLife } from "../v2/card-game/resident-home.mjs";
 import { gateGuard } from "../v2/card-game/gate-presence.mjs";
-import { rivalData, rivalries } from "../v2/card-game/world/office.mjs";
-import { guardAuthority, guardReady, guardShieldData, guardShields, settleGuardShields, shieldEmbeddedProp } from "../v2/card-game/guard-shields.mjs";
+import { rivalData } from "../v2/card-game/world/office.mjs";
+import {
+  canLiftGuardShield,
+  guardAuthority,
+  guardReady,
+  guardShieldData,
+  guardShields,
+  settleGuardShields,
+  shieldEmbeddedProp,
+  unclaimedShields,
+} from "../v2/card-game/guard-shields.mjs";
+import { shieldlessWant } from "../v2/card-game/want.mjs";
 import { act } from "./helpers/play.mjs";
 
 const royal = "greek-guard", house = "greek-oedipus-guard", generic = "greek-shieldless-guard";
@@ -17,6 +27,7 @@ function crownedWorld() {
   const s = createWorld({ seed: 7, packScopes: { "greek-drama": "full" } });
   s.items[token].holder = keeper;
   s.crossings["pond-greek-harbor"].discovered = true;
+  for (const f of guardShields()) s.items[f.shield].holder = f.guard;
   settleGuardShields(s);
   s.packs["greek-drama"].met["greek-creon"] = 0;
   return s;
@@ -40,28 +51,80 @@ describe("physical faction shields", () => {
     expect(next.items["greek-wine-skin"].holder).toBe(royal);
   });
 
-  it("seals a guard without its shield and reclaims only a shield laid at its own home", () => {
+  it("locks a faction shield at its sanctuary until a king is crowned, then lets only the shieldless guard raise the crown guard", () => {
     let s = crownedWorld(); const f = shieldOf(royal);
-    s.items[f.shield].holder = "vale";
+    s.items[writ].holder = "vale";
     s = wait(s);
     expect(entityActive(s, royal)).toBe(false);
     expect(entityActive(s, generic)).toBe(true);
+    expect(s.items[f.shield].holder).toBe(f.home);
+    expect(canLiftGuardShield(s, "vale", f.shield)).toBe(false);
+    expect(canLiftGuardShield(s, generic, f.shield)).toBe(false);
     s.actors.vale.place = f.home;
-    expect(lockWords(s, royal, () => true)).toBe("Lay Royal Shield in Theban Palace Forecourt");
-    s.actors[royal].place = "greek-gate";
-    expect(gateGuard(s, "greek-gate", "greek-battlefield")).not.toBe(royal);
-    s.actors.vale.place = "greek-courtyard";
-    s = act(s, { kind: "drop", item: f.shield });
-    expect(s.items[f.shield].holder).toBe("greek-courtyard");
+    expect(legalActions(s, "vale").some((a) => a.kind === "take" && a.item === f.shield)).toBe(false);
+    expect(lockWords(s, royal, () => true)).toBe("Give Creon's Writ to Creon");
+    s.actors.vale.place = s.actors["greek-creon"].place;
+    s = act(s, { kind: "give", item: writ, target: "greek-creon" });
+    expect(guardAuthority(s, royal)).toBe("greek-creon");
+    expect(s.items[f.shield].holder).toBe(f.home);
     expect(entityActive(s, royal)).toBe(false);
-    s.items[f.shield].holder = "vale";
+    expect(canLiftGuardShield(s, "vale", f.shield)).toBe(false);
+    expect(canLiftGuardShield(s, generic, f.shield)).toBe(true);
+    expect(unclaimedShields(s).map((r) => r.shield)).toContain(f.shield);
+    expect(shieldlessWant(s, generic)).toMatchObject({ kind: "item", target: f.shield });
     s.actors.vale.place = f.home;
-    s = act(s, { kind: "drop", item: f.shield });
+    expect(lockWords(s, royal, () => true)).toBe("Bring Shieldless Guard to Theban Palace Forecourt");
+    s.actors[generic].place = f.home;
+    s.items["greek-guards-spear"].holder = generic;
+    expect(legalActions(s, generic).some((a) => a.kind === "take" && a.item === f.shield)).toBe(true);
+    s = wait(s);
     expect(s.items[f.shield].holder).toBe(royal);
+    expect(s.items["greek-guards-spear"].holder).toBe(royal);
     expect(entityActive(s, royal)).toBe(true);
+    expect(s.actors[royal].place).toBe(f.home);
     expect(entityActive(s, generic)).toBe(false);
     expect(s.actors[generic].place).toBe("greek-eleusis-lower-precinct");
     expect(decodeSave(encodeSave(s)).items[f.shield].holder).toBe(royal);
+  });
+
+  it("enforces with your shield or on it: never drops or trades the shield, and one defeat eliminates the guard and returns the shield to its sanctuary", () => {
+    let s = crownedWorld(); const f = shieldOf(royal);
+    s.actors.vale.place = s.actors[royal].place;
+    const guardPlays = legalActions(s, royal);
+    expect(guardPlays.some((a) => ["drop", "give", "trade"].includes(a.kind) && a.item === f.shield)).toBe(false);
+    const valePlays = legalActions(s, "vale");
+    expect(valePlays.some((a) => a.kind === "ask" && a.item === f.shield)).toBe(false);
+    expect(valePlays.some((a) => a.kind === "trade" && a.receive === f.shield)).toBe(false);
+    s = act(s, { kind: "threaten", target: royal });
+    s.standoffs[0].resolve[royal] = 1;
+    s = act(s, { kind: "attack", target: royal });
+    expect(entityActive(s, royal)).toBe(false);
+    expect(s.items[f.shield].holder).toBe(f.home);
+    expect(s.items["greek-guards-spear"].holder).toBe("greek-gate");
+    expect(gateGuard(s, "greek-gate", "greek-battlefield")).not.toBe(royal);
+    expect(entityActive(s, generic)).toBe(true);
+    expect(shieldlessWant(s, generic)).toMatchObject({ kind: "item", target: f.shield });
+    s.actors.vale.place = f.home;
+    s.actors[generic].place = f.home;
+    expect(legalActions(s, generic).some((a) => a.kind === "take" && a.item === f.shield)).toBe(true);
+    s = wait(s);
+    expect(entityActive(s, royal)).toBe(true);
+    expect(s.items[f.shield].holder).toBe(royal);
+    expect(entityActive(s, generic)).toBe(false);
+  });
+
+  it("marches the shieldless guard off-stage to the sanctuary to raise a fallen guard", () => {
+    worldLife.on = true;
+    let s = crownedWorld(); const f = shieldOf(royal);
+    s.actors.vale.place = "pond";
+    s.items[f.shield].holder = f.home;
+    settleGuardShields(s);
+    expect(entityActive(s, royal)).toBe(false);
+    expect(entityActive(s, generic)).toBe(true);
+    for (let i = 0; i < 40 && !entityActive(s, royal); i++) s = wait(s);
+    expect(entityActive(s, royal)).toBe(true);
+    expect(s.items[f.shield].holder).toBe(royal);
+    expect(entityActive(s, generic)).toBe(false);
   });
 
   it("deposits a missing ruler's carried shield without repossessing third-party custody", () => {
@@ -79,7 +142,7 @@ describe("physical faction shields", () => {
     expect(decodeSave(encodeSave(s)).items[f.shield].holder).toBe("vale");
   });
 
-  it("collapses two missing offices to one roaming generic and seals it after both shields return", () => {
+  it("collapses two missing offices to one roaming generic and seals it after both shields are reclaimed", () => {
     let s = crownedWorld();
     s.items[writ].holder = "vale"; s.items[token].holder = "vale";
     s = wait(s);
@@ -89,48 +152,15 @@ describe("physical faction shields", () => {
     s = decodeSave(encodeSave(s));
     expect(s.actors[generic].place).toBe("greek-courtyard");
     s.items[writ].holder = "greek-creon"; s.items[token].holder = keeper;
+    s.items[shieldOf(royal).shield].holder = generic;
     settleGuardShields(s);
+    expect(entityActive(s, royal)).toBe(true);
+    expect(entityActive(s, generic)).toBe(true);
+    s.items[shieldOf(house).shield].holder = generic;
+    settleGuardShields(s);
+    expect(entityActive(s, house)).toBe(true);
     expect(entityActive(s, generic)).toBe(false);
     expect(s.actors[generic].place).toBe("greek-eleusis-lower-precinct");
-  });
-
-  it("scatters on a legal first crowning before a home-deposited shield can restore the guard", () => {
-    let s = crownedWorld(); const f = shieldOf(royal);
-    s.items[writ].holder = "vale"; settleGuardShields(s);
-    expect(s.items[f.shield].holder).toBe(f.home);
-    s.actors.vale.place = s.actors["greek-creon"].place;
-    s = act(s, { kind: "give", item: writ, target: "greek-creon" });
-    expect(guardAuthority(s, royal)).toBe("greek-creon");
-    const landing = s.items[f.shield].holder;
-    expect([f.home, royal]).not.toContain(landing);
-    expect(packPlaces[landing]).toBeTruthy(); expect(Number.isFinite(hops(f.home, landing))).toBe(true);
-    expect(exits(s, f.home, "vale")).toContain(landing);
-    expect(exits(s, landing, "vale", f.home)).toContain(f.home);
-    expect(s.guardCrowns[f.shield]).toEqual({ ruler: "greek-creon", turn: s.turn });
-    expect(entityActive(s, royal)).toBe(false);
-    const loaded = decodeSave(encodeSave(s));
-    expect(loaded.items[f.shield].holder).toBe(landing);
-    expect(wait(loaded).items[f.shield].holder).toBe(landing);
-    loaded.items[f.shield].holder = "vale"; loaded.actors.vale.place = f.home;
-    const restored = act(loaded, { kind: "drop", item: f.shield });
-    expect(entityActive(restored, royal)).toBe(true);
-  });
-
-  it("scatters for a replacement claimant even from third-party shield custody, once per coronation", () => {
-    const r = rivalries().find((r) => r.guard === royal);
-    rivalData.override = [...rivalries().filter((r) => r.guard !== royal), { ...r, rivals: [["vale"], ["greek-creon"]] }];
-    let s = crownedWorld(); const f = shieldOf(royal);
-    s.items[writ].holder = "vale"; s.items[f.shield].holder = "mara";
-    expect(guardAuthority(s, royal)).toBe("vale");
-    s.actors.vale.place = s.actors["greek-creon"].place;
-    const before = structuredClone(s);
-    s = act(s, { kind: "give", item: writ, target: "greek-creon" });
-    const landing = s.items[f.shield].holder, history = [...s.items[f.shield].history];
-    expect(landing).not.toBe("mara");
-    settleGuardShields(s, before, { actor: "vale", exits });
-    expect(s.items[f.shield].holder).toBe(landing);
-    expect(s.items[f.shield].history).toEqual(history);
-    expect(decodeSave(encodeSave(s)).items[f.shield].holder).toBe(landing);
   });
 
   it("uses the effective non-office leader without requiring co-location", () => {

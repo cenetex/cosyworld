@@ -566,6 +566,8 @@ describe("a lock in a real world shows only what the traveler knows", () => {
       const s = world();
       s.packs["greek-drama"].met["greek-adrastus"] = 0;
       s.items["greek-household-token"].holder = "greek-colonus-keeper";
+      s.items["greek-argive-shield"].holder = "greek-argive-guard";
+      s.items["greek-oedipus-shield"].holder = "greek-oedipus-guard";
       settleGuardShields(s);
       for (const id of guards) s.actors[id].place = "greek-courtyard";
       s.actors.vale.place = s.actors[guard].place = "greek-gate";
