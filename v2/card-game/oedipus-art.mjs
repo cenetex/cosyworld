@@ -32,15 +32,21 @@ export const oedipusCombatIdentities = families.map((family) => ({
   files: Object.fromEntries(["attack", "guard", "hit"].map((pose) => [pose, family.files[pose]])),
 }));
 
+export function oedipusBlindArt(world, id) {
+  const person = world?.actors?.[id];
+  if (id !== actor || !person?.curses?.blind || residentForm(world, id)) return null;
+  return families[1].reference;
+}
+
 export function oedipusSleepArt(world, id) {
   const person = world?.actors?.[id];
   if (id !== actor || !person?.sleeping) return null;
   const resident = packPeople[id];
   const form = residentForm(world, id);
-  const placed = resident.poses.find((pose) =>
+  const placed = form && resident.poses.find((pose) =>
     pose.at === person.place && conditionsMet(world, resident.packId, pose.requires, id),
   );
-  const family = sources.get(placed?.portrait ?? form?.portrait ?? resident.portrait);
+  const family = sources.get(placed?.portrait ?? form?.portrait ?? oedipusBlindArt(world, id) ?? resident.portrait);
   return family ? available(family, "sleep") : null;
 }
 

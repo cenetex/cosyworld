@@ -40,6 +40,7 @@ import {
   fixturesAt,
   isPackPlace,
   validatePackStates,
+  dormant,
   entityActive,
   packRouteOpen,
 } from "./pack-registry.mjs";
@@ -238,8 +239,12 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
       );
     case "actor_at":
       return c.actors
-        ? c.actors.every((id) => s.actors[s.became?.[id] ?? id]?.place === c.place)
-        : s.actors[actor ?? currentActor(s)]?.place === c.place;
+        ? c.actors.every((id) => {
+            const who = s.became?.[id] ?? id;
+            return !dormant(s, who) && s.actors[who]?.place === c.place;
+          })
+        : !dormant(s, actor ?? currentActor(s)) &&
+            s.actors[actor ?? currentActor(s)]?.place === c.place;
     case "held":
       return (
         s.items[c.item]?.holder === (c.actor ?? currentActor(s)) &&

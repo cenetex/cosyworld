@@ -67,7 +67,9 @@ export function officesFall(s) {
   for (const item of OFFICES()) {
     if (!inPlay(s, item)) continue;
     const id = rootHolder(s, item), a = s.actors[id];
-    if (!a || !(a.fate?.turn === s.turn || Object.values(a.curses ?? {}).some((c) => c.turn === s.turn))) continue;
+    const formFate = officesOf(s, id).includes(item) &&
+      Object.values(a?.fateCards ?? {}).includes(s.turn);
+    if (!a || !(a.fate?.turn === s.turn || Object.values(a.curses ?? {}).some((c) => c.turn === s.turn) || formFate)) continue;
     const rest = packThings[item].home ?? packThings[item].holder;
     sendHome(s, item, rest === id || s.actors[rest]?.fate ? officePlace(item) : rest);
   }

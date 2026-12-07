@@ -118,6 +118,13 @@ describe("Attica is simply there", () => {
     expect(t.s.actors.vale.place).toBe("greek-piraeus");
   });
 
+  it("does not start the Colonus refuge tale before Tiresias exists", () => {
+    const t = seaRoad();
+    t.s.actors["greek-colonus-keeper"].place = "greek-colonus";
+    t.move("athens", "eleusis", "colonus").talk("colonus-keeper");
+    expect(t.s.packs["greek-drama"].receipts["greek-open-door-colonus-enter"]).toBeUndefined();
+  });
+
   it("helps Oedipus’s family find refuge at Colonus", () => {
     let t = blindOedipus(seaRoad());
     const story = "greek-open-door-colonus";

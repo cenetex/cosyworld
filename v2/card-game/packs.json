@@ -402,7 +402,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 103,
+      "revision": 104,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -9803,7 +9803,13 @@
           "id": "greek-open-door-colonus-enter",
           "subject": "greek-colonus-keeper",
           "at": "greek-colonus",
-          "requires": [],
+          "requires": [
+            {
+              "kind": "level",
+              "actor": "greek-tiresias",
+              "tier": "uncommon"
+            }
+          ],
           "effects": [
             {
               "kind": "set_flag",

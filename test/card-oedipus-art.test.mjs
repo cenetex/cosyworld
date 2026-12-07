@@ -88,6 +88,32 @@ describe("Oedipus pose identity", () => {
     expect(oedipusCombatArt(actor, "hit", identity.reference)).toBe(identity.reference);
   });
 
+  it("keeps King Oedipus in his king family at Colonus before his blind form activates", () => {
+    publish();
+    const world = createWorld({ seed: 17, packScopes: { "greek-drama": "full" } });
+    const at = (id, level) => {
+      world.actors[id].level = rankOf(level);
+      settleForms(world, () => {});
+    };
+    at(actor, 7);
+    world.items["greek-household-token"].holder = "greek-ismene";
+    at("greek-ismene", 4);
+    at("greek-ismene", 6);
+    world.actors[actor].place = world.actors.vale.place = "greek-colonus";
+    expect(portrait(actor, null, world)).toBe(`./${oedipusCombatIdentities[0].reference}`);
+    world.actors[actor].sleeping = { since: world.turn, place: "greek-colonus", until: world.turn + 12 };
+    expect(oedipusSleepArt(world, actor)).toBe(path("king", "sleep"));
+  });
+
+  it("shows the blind family when the Blind Fate strikes before Oedipus changes form", () => {
+    publish();
+    const world = fixture("king");
+    world.actors[actor].curses = { blind: { by: "greek-tiresias", turn: world.turn } };
+    expect(portrait(actor, null, world)).toBe(`./${oedipusCombatIdentities[1].reference}`);
+    world.actors[actor].sleeping = { since: world.turn, place: world.actors[actor].place, until: world.turn + 12 };
+    expect(oedipusSleepArt(world, actor)).toBe(path("blind", "sleep"));
+  });
+
   it("leaves unrelated actors and unsupported states to their own selectors", () => {
     expect(oedipusSleepArt(null, actor)).toBeNull();
     expect(oedipusSleepArt(fixture("king"), "greek-elder")).toBeNull();

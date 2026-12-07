@@ -200,3 +200,18 @@ fn one_who_became_tiresias_is_named_and_gendered_as_him() {
     assert!(heard.contains("Tiresias by he/him"), "{heard}");
     assert!(!heard.contains("Ismene"), "{heard}");
 }
+
+#[test]
+fn oedipus_is_gendered_as_he_him() {
+    let mut c = scene(false);
+    if let Some(outcome) = c.outcome.as_mut() {
+        outcome.avatars.push(
+            serde_json::from_value(
+                json!({"id":"greek-colonus-keeper","location":"station","holding":[],"travel":null}),
+            )
+            .unwrap(),
+        );
+    }
+    let heard = prompt(&c);
+    assert!(heard.contains("Oedipus by he/him"), "{heard}");
+}

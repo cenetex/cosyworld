@@ -10,6 +10,7 @@ import { bowPortrait } from "./bow-art.mjs";
 import { moodPortrait } from "./mood-art.mjs";
 import { moodOf } from "./mood.mjs";
 import { hasTierArt, tiresiasArt, tiresiasRoadPortrait, tiresiasTravels } from "./tiresias-art.mjs";
+import { oedipusBlindArt } from "./oedipus-art.mjs";
 import { residentPortrait } from "./resident-portrait.mjs";
 import { rarityForm } from "./rarity-portraits.mjs";
 import { flipStagePortrait, nativePortraitFacing } from "./portrait-facing.mjs";
@@ -105,6 +106,8 @@ export function portrait(id, facing = null, world = null, listenerOffering = tru
   );
   if (tierArt) return `./${tierArt}`;
   const pose = residentPose(world, id, listenerOffering);
+  const blindOedipus = !pose && oedipusBlindArt(world, id);
+  if (blindOedipus) return `./${blindOedipus}`;
   // A face made for the mood (mood.mjs) sits below sleep, a fight and an
   // authored pose, and above the ordinary portrait. No art, no change.
   const face = world && !pose && moodPortrait(world, id);
@@ -140,8 +143,9 @@ export function residentPose(world, id, listenerOffering = true) {
       : requires.every((c) => id === "listener" && c.kind === "arcana_selling"
         ? listenerOffering && Boolean(listenerOffer(world, currentActor(world)))
         : conditionMet(world, c, null));
+  const hasForm = resident.poses.some(isForm);
   const match = resident.poses.find(
-    (pose) => (!pose.at || pose.at === place) && (!pose.fate || world.actors[id].fate) &&
+    (pose) => (!pose.at || (pose.at === place && !hasForm)) && (!pose.fate || world.actors[id].fate) &&
       (pose.next ? residentForm(world, id) === pose : holds(pose.requires)),
   );
   if (!isForm(match) || match.fate) return match ?? null;

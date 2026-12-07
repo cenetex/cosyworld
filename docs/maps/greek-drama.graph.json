@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 103,
+  "revision": 104,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -10119,12 +10119,19 @@
         "kind": "act",
         "cond": {
           "op": "and",
-          "of": []
+          "of": [
+            {
+              "op": "atom",
+              "atom": "level(actor=greek-tiresias,tier=uncommon)"
+            }
+          ]
         },
-        "words": "",
-        "ids": "",
+        "words": "Tiresias has reached uncommon",
+        "ids": "greek-tiresias has reached uncommon",
         "latch": [],
-        "live": [],
+        "live": [
+          "level(actor=greek-tiresias,tier=uncommon)"
+        ],
         "prerequisites": {},
         "at": "greek-colonus",
         "subject": "greek-colonus-keeper",
@@ -25264,7 +25271,8 @@
       ],
       "act:greek-open-door-colonus-enter": [
         "place:greek-colonus",
-        "resident:greek-colonus-keeper"
+        "resident:greek-colonus-keeper",
+        "resident:greek-tiresias"
       ],
       "act:greek-open-door-colonus-farewell": [
         "flag:greek-open-door-colonus-daughters-heard",
