@@ -46,6 +46,7 @@ import { reservedItem } from "../pack-items.mjs";
 import forest from "../forest.json" with { type: "json" };
 import { connectedHumans } from "../boardyai.mjs";
 import {
+  escortBlocksMove,
   inRange,
   keepsHome,
   rangeOf,
@@ -217,7 +218,7 @@ function readPlan(s, actor) {
       }
       if (a.kind === "accompany") {
         const dest = a.destination;
-        if (!canRoam) return false;
+        if (!canRoam || escortBlocksMove(s, actor, dest)) return false;
         if (roams && !inRange(s, actor, dest)) return false;
         const target = a.target;
         if (target && !controlledByHuman(s, target) && !awayAvatar(s, target)) {
@@ -227,6 +228,7 @@ function readPlan(s, actor) {
         }
       }
       if (a.kind === "move") {
+        if (escortBlocksMove(s, actor, a.target)) return false;
         if (a.target !== actorHome) {
           if (!canRoam) return false;
           if (roams && !inRange(s, actor, a.target)) return false;
@@ -468,6 +470,8 @@ function wantPlan(s, actor, acts = plannedActions(s, actor)) {
     if ((!travels(actor, s) && !wanders(s, actor)) || keepsHome(s, actor))
       return drift();
     const step = stepToward(s, actor, place);
+    if (step.action?.kind === "move" && escortBlocksMove(s, actor, step.action.target))
+      return idle();
     if (wanders(s, actor) && s.actors[actor].exile !== null && step.action?.kind === "move" && transportPlace(step.action.target))
       return drift();
     const open = exits(s, here, actor).length;

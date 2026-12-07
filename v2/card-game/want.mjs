@@ -956,7 +956,9 @@ export function reviseStalledWants(s, actors, api, before = s) {
   }
   for (const id of Object.keys(s.actors).sort()) {
     const a = s.actors[id], want = a.want;
+    if (!want) continue;
     const doomed = Boolean(a.doom && !a.fate);
+    const doomSince = doomed ? Math.max(stallStart(s, id, want, api), a.doom.turn ?? 0) : stallStart(s, id, want, api);
     const roams = doomed && (travels(id, s) || Boolean(api.wanders?.(id)));
     const unreachableDoom =
       roams &&
@@ -976,7 +978,7 @@ export function reviseStalledWants(s, actors, api, before = s) {
       !humanAvatarIds.includes(id) &&
       ((doomed && want.step?.verb === "lay") ||
         unreachableDoom ||
-        s.turn - stallStart(s, id, want, api) >= (doomed ? 24 : STALL_TURNS)) &&
+        s.turn - doomSince >= (doomed && !asleep(s, id, want, api) ? 24 : STALL_TURNS)) &&
       entityActive(s, id) &&
       !accepted(s, id) &&
       (doomed || !asleep(s, id, want, api))

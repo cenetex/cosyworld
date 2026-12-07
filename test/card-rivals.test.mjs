@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
+import { escortBlocksMove, needsEscort } from "../v2/card-game/resident-home.mjs";
 import { settleCrowns } from "../v2/card-game/want.mjs";
+import { accompanyDecision, createWorld } from "../v2/card-game/world.mjs";
 import {
   claimant, crownWant, heirOf, hiddenHeirs, kingOf, learnHeirs, officeOpen, rivalData, rivalries,
 } from "../v2/card-game/world/office.mjs";
@@ -88,15 +90,14 @@ describe("members are kingmakers", () => {
     expect(s.actors["test-giver"].want).toBeNull();
   });
 
-  it("gives Ismene a seeded starting kin tie to Oedipus on some worlds without locking out Creon on others", () => {
-    const picks = new Set();
-    for (let seed = 1; seed <= 20; seed++) {
+  it("keeps Ismene loyal to Oedipus's line even if she trusts Creon, and puts her in escort mode outside Thebes", () => {
+    for (const seed of [1, 2, 7, 3001, 3002]) {
       const s = {
         turn: 1,
         run: { seed },
         packs: {},
         actors: {
-          "greek-ismene": { place: "greek-sanctuary", trust: {}, talked: [], want: null },
+          "greek-ismene": { place: "greek-sanctuary", trust: { "greek-creon": 5 }, talked: ["greek-creon"], want: null },
           "greek-colonus-keeper": { place: "greek-oedipus-court", trust: {}, talked: [], want: null },
           "greek-polynices-shade": { place: "greek-polynices-hollow", trust: {}, talked: [], want: null },
           "greek-creon": { place: "greek-palace", trust: {}, talked: [], want: null },
@@ -104,9 +105,19 @@ describe("members are kingmakers", () => {
         },
         items: { "greek-household-token": { holder: "greek-baker", history: [] } },
       };
-      picks.add(crown(s, "greek-ismene"));
+      expect(crown(s, "greek-ismene")).toBe("greek-colonus-keeper");
     }
-    expect(picks).toEqual(new Set(["greek-colonus-keeper", null]));
+    const live = createWorld({ seed: 11, packScopes: { "greek-drama": "full" } });
+    expect(needsEscort("greek-ismene")).toBe(true);
+    expect(escortBlocksMove(live, "greek-ismene", "greek-palace")).toBe(false);
+    live.actors["greek-ismene"].place = "greek-gate";
+    expect(escortBlocksMove(live, "greek-ismene", "greek-battlefield")).toBe(true);
+    live.actors["greek-ismene"].place = "greek-battlefield";
+    expect(escortBlocksMove(live, "greek-ismene", "greek-gate")).toBe(true);
+    expect(escortBlocksMove(live, "greek-ismene", "greek-cithaeron")).toBe(true);
+    live.actors.vale.place = "greek-battlefield";
+    live.actors["greek-ismene"].talked = ["vale"];
+    expect(accompanyDecision(live, "vale", "greek-ismene", "greek-cithaeron").accepted).toBe(true);
   });
 });
 
