@@ -41,16 +41,16 @@ describe("boxes the Greek and RatiRadio content credits", () => {
     const before = xp(world);
     const xpBefore = paid(world);
     world = act(world, { kind: "talk", target: "greek-shipmaster" });
-    expect(world.packs["greek-drama"].choices["greek-helen-account"]).toBe(
-      "egypt",
+    expect(world.packs["greek-drama"].choices["greek-ajax-frame"]).toBe(
+      "trojan-after-ajax",
     );
-    // The Scylla passage, Helen and Menelaus: three boxes opened by one choice.
     expect(Object.keys(world.opened).sort()).toEqual([
-      "greek-helen-egypt",
-      "greek-menelaus-egypt",
+      "greek-ajax",
+      "greek-ajax-tecmessa",
+      "greek-ajax-teucer",
       "greek-scylla",
     ]);
-    expect(xp(world) - before).toBe(3);
+    expect(xp(world) - before).toBe(4);
     expect(paid(world)).toBe(xpBefore);
   });
 

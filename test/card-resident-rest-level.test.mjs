@@ -14,7 +14,8 @@ vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
 const { createWorld, legalActions, play } = await import("../v2/card-game/world.mjs");
 const { DAY_TURNS } = await import("../v2/card-game/resident-home.mjs");
 const { packPeople } = await import("../v2/card-game/pack-registry.mjs");
-const { levelOf, levelReturnHome, newWant } = await import("../v2/card-game/want.mjs");
+const { levelOf, levelReturnHome, newWant, rankXp } = await import("../v2/card-game/want.mjs");
+const { rankOf } = await import("../v2/card-game/level-tiers.mjs");
 
 const PACK = "co-home", R = "co-ann", home = "co-a", far = "co-c";
 const saved = packPeople[R].wants;
@@ -61,9 +62,11 @@ describe("a resident with no flag of its own", () => {
   });
 
   it("goes on after a want that brings no level, without a walk home", () => {
-    const s = until(world(3, 3), (w) => w.actors[R].xp > 3);
+    const rank = rankOf(6);
+    const start = world(rankXp(rank), rank);
+    const s = until(start, (w) => w.actors[R].metTurn !== undefined);
     expect(s.actors[R].place).not.toBe(home);
-    expect(levelOf(s, R)).toBe(3);
+    expect(levelOf(s, R)).toBe(6);
     expect(levelReturnHome(s, R)).toBeNull();
     expect(s.actors[R].want).not.toBeNull();
   });

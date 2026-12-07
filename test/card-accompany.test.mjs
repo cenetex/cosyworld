@@ -156,7 +156,11 @@ describe("accompany card requests", () => {
     });
     expect(
       world.log.filter(
-        (e) => e.turn === 1 && e.kind === "action" && e.actorId === "moth",
+        (e) =>
+          e.turn === 1 &&
+          e.kind === "action" &&
+          e.actorId === "moth" &&
+          !e.dream,
       ),
     ).toHaveLength(0);
     expect(encodeSave(start)).toBe(before);

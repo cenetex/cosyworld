@@ -390,7 +390,7 @@ describe("calling the empty ship", () => {
     expect(playLabel(nextWait())).toBe("Wait");
     expect(placeText(view().world, tauris)).toContain("The Scylla is at the berth");
     expect(targets(s, "vale", "move")).not.toContain(scylla);
-    expect(transportScenery(s, "greek-egypt-tomb", nameOf)).toEqual([]);
+    expect(transportScenery(s, "greek-egypt-tomb", nameOf)[0]).toContain("4 sea legs away");
     expect(transportScenery(s, "greek-ajax-landing", nameOf)).toEqual([]);
   });
 

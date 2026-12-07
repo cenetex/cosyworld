@@ -447,11 +447,19 @@ describe("ports reachable on foot or by a free leg home", () => {
     }
   });
 
-  it("opens the Scylla's three story berths only for their own commitments", () => {
+  it("opens the Scylla's far berths and gates Ajax's landing on its commitment", () => {
     const s = stages.opening();
     expect(lanePath(s, SCYLLA, PAGASAE, AJAX_LANDING)).toBeNull();
-    expect(lanePath(s, SCYLLA, PAGASAE, EGYPT_TOMB)).toBeNull();
-    expect(lanePath(s, SCYLLA, PAGASAE, HOMECOMING_BEACH)).toBeNull();
+    expect(lanePath(s, SCYLLA, PAGASAE, EGYPT_TOMB)).toEqual([
+      PAGASAE,
+      EGYPT_TOMB,
+    ]);
+    expect(lanePath(s, SCYLLA, PAGASAE, HOMECOMING_BEACH)).toEqual([
+      PAGASAE,
+      "greek-lemnos",
+      "greek-thrace",
+      HOMECOMING_BEACH,
+    ]);
     expect(exits(s, "greek-harbor", "vale")).not.toContain(EGYPT_TOMB);
 
     s.packs["greek-drama"].flags["greek-ajax-open"] = true;
@@ -472,24 +480,13 @@ describe("ports reachable on foot or by a free leg home", () => {
     expect(exits(s, AJAX_LANDING, "vale")).toContain("greek-greek-camp");
 
     delete s.packs["greek-drama"].flags["greek-ajax-open"];
-    s.packs["greek-drama"].choices["greek-helen-account"] = "troy";
-    expect(lanePath(s, SCYLLA, PAGASAE, EGYPT_TOMB)).toBeNull();
     expect(lanePath(s, SCYLLA, PAGASAE, AJAX_LANDING)).toBeNull();
-    expect(lanePath(s, SCYLLA, PAGASAE, HOMECOMING_BEACH)).toEqual([
-      PAGASAE, "greek-lemnos", "greek-thrace", HOMECOMING_BEACH,
-    ]);
     expect(lanePath(s, SCYLLA, HOMECOMING_BEACH, PAGASAE)).toEqual([
       HOMECOMING_BEACH, "greek-thrace", "greek-lemnos", PAGASAE,
     ]);
     expect(exits(s, "greek-harbor", "vale")).not.toContain(HOMECOMING_BEACH);
     expect(exits(s, HOMECOMING_BEACH, "vale")).not.toContain("greek-harbor");
     expect(exits(s, HOMECOMING_BEACH, "vale")).not.toContain(AJAX_LANDING);
-    s.packs["greek-drama"].choices["greek-helen-account"] = "egypt";
-    expect(lanePath(s, SCYLLA, PAGASAE, HOMECOMING_BEACH)).toBeNull();
-    expect(lanePath(s, SCYLLA, PAGASAE, EGYPT_TOMB)).toEqual([
-      PAGASAE,
-      EGYPT_TOMB,
-    ]);
     expect(exits(s, "greek-harbor", "vale")).not.toContain(EGYPT_TOMB);
     expect(exits(s, EGYPT_TOMB, "vale")).not.toContain("greek-harbor");
   });

@@ -332,6 +332,14 @@ function wantPlan(s, actor, acts = plannedActions(s, actor)) {
   }
   const exchange = watchExchange(s, actor, acts, expects, standoffFor);
   if (exchange) return { action: exchange };
+  const drink = watchDrink(s, actor);
+  const watchMeal = drink && acts.find((a) =>
+    a.kind === "eat" &&
+    matchesWantedItem(drink, a.item) &&
+    (drink.step.with ?? null) === (a.target ?? null) &&
+    (!drink.step.at || drink.step.at === here),
+  );
+  if (watchMeal) return { action: watchMeal };
   const met = (want?.kind === "person" && want.step?.verb !== "attack" && s.actors[want.target]?.place === here && !s.actors[want.target].sleeping && s.turn - s.actors[actor].lastTalk >= 1 && find("talk", (a) => a.target === want.target)) ||
     (want?.kind === "item" && want.step?.verb === "give" && rootHolder(s, nearbyWantedItem(s, actor, want)) === actor && s.actors[want.step.to]?.place === here && find("give", (a) => matchesWantedItem(want, a.item) && a.target === want.step.to && expects(s, a)));
   if (met) return { action: met };

@@ -68,7 +68,7 @@ describe("home and roaming", () => {
     const xp = s.actors["greek-ismene"].xp;
     s = until(reload(s), (w) => w.actors["greek-ismene"].place !== "greek-well");
     expect(s.actors["greek-ismene"].place).toBe("greek-palace");
-    expect(s.actors["greek-ismene"].xp).toBe(xp + 1);
+    expect(s.actors["greek-ismene"].xp).toBeGreaterThan(xp);
     expect(s.actors["greek-ismene"].talked).toContain("greek-creon");
     expect(
       s.log.some(

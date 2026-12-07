@@ -75,6 +75,11 @@ describe("want data", () => {
         target: "greek-courtyard",
         step: { verb: "lay", items: ["greek-water-jar"] },
       },
+      "greek-menelaus-egypt": {
+        kind: "place",
+        target: "greek-egypt-tomb",
+        step: { verb: "lay", items: ["greek-provisions"] },
+      },
       "greek-electra-aeschylus": {
         kind: "place",
         target: "greek-argive-farm",

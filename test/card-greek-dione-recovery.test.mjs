@@ -110,9 +110,11 @@ describe("Dione's wheat recovery", () => {
     t.take(PROVISIONS).act("move", { target: PIRAEUS }).move(...inland);
     t.s = ajaxTalk(t.s, `lane:${PAGASAE}>${LEMNOS}`, { target: "greek-pagasae-pilot" });
     learnLane(t.s, "vale", LEMNOS, "greek-thrace");
-    t.move(SCYLLA, BEACH).waitFor("helen-troy").talk("helen-troy");
-    t.waitFor("menelaus-troy");
-    t.give(PROVISIONS, "menelaus-troy");
+    learnLane(t.s, "vale", "greek-thrace", BEACH);
+    t.s.actors["solar-flit"].place = BEACH;
+    t.s.actors["greek-menelaus-egypt"].place = BEACH;
+    t.move(SCYLLA, BEACH).act("talk", { target: "solar-flit" });
+    t.give(PROVISIONS, "menelaus-egypt");
     t.s = decodeSave(encodeSave(t.s));
 
     expect(t.s.packs[PACK].choices["greek-helen-response"]).toBe("passage");

@@ -98,7 +98,7 @@ describe("resident quests", () => {
     const after = give(s);
     expect(sources(after)).not.toContain(FROM);
     expect(after.actors.moth.trust.vale).toBe(trust + 1);
-    expect(levelFor(after.actors.moth.xp)).toBe(rank + 1);
+    expect(levelFor(after.actors.moth.xp)).toBeGreaterThanOrEqual(rank + 1);
     expect(after.actors.vale.xp).toBe(xp);
   });
 

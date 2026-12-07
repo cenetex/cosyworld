@@ -96,12 +96,15 @@ describe("harbor scenery follows the ship", () => {
   });
   it("checks the crossing backdrop path against the pack media rules", () => {
     const pack = structuredClone(packDefinition("greek-drama"));
+    const avatars = packDefinitions.flatMap((p) => Object.keys(p.avatars || {}));
     expect(
       packProblems(
         pack,
         hub,
         packDefinitions.flatMap((p) => Object.keys(p.places)),
         Object.keys(packThings),
+        [],
+        avatars,
       ),
     ).toEqual([]);
     pack.crossings.find((c) => c.from === harbor).scenery.backdrop =
@@ -112,6 +115,8 @@ describe("harbor scenery follows the ship", () => {
         hub,
         packDefinitions.flatMap((p) => Object.keys(p.places)),
         Object.keys(packThings),
+        [],
+        avatars,
       ).some((p) => p.includes("scenery")),
     ).toBe(true);
   });

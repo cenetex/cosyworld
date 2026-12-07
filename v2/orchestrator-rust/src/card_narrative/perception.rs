@@ -361,10 +361,8 @@ mod tests {
         assert!(!with(nowhere, &mut c));
     }
 
-    const HARBOR: &str = "import { committed, greek, wait, witnessed } from './test/fixtures/card-branch-ways.mjs'; \
-        console.log(JSON.stringify({ open: wait(wait(greek())), egypt: committed('egypt'), \
-          troy: committed('troy'), egypt_witness: witnessed('egypt'), \
-          troy_witness: witnessed('troy') }));";
+    const HARBOR: &str = "import { greek, wait } from './test/fixtures/card-branch-ways.mjs'; \
+        console.log(JSON.stringify({ open: wait(wait(greek())) }));";
 
     #[test]
     fn shared_prompts_name_a_way_on_one_branch_only_to_who_settled_it() {
@@ -395,11 +393,7 @@ mod tests {
                     .concat();
                 let id = &entity.id;
                 assert!(!prompt.contains(&tomb_walk), "{case} {id}: {prompt}");
-                if case == "troy_witness" && id == "vale" {
-                    assert!(prompt.contains("Homecoming Beach"), "{case} {id}: {prompt}");
-                } else {
-                    assert!(!prompt.contains(beach), "{case} {id}: {prompt}");
-                }
+                assert!(!prompt.contains(beach), "{case} {id}: {prompt}");
             }
         }
     }

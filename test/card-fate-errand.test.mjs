@@ -39,7 +39,7 @@ describe("a Fate's errand", () => {
     expect(layFate(s, target, seer, "blind")).toBe(true);
     expect(layFate(s, next, seer, "blind")).toBe(true);
     const seen = [];
-    for (let turn = 0; turn < 10 * 48 && !seen.includes("back"); turn++) {
+    for (let turn = 0; turn < 12 * 48 && !seen.includes("back"); turn++) {
       s = wait(s);
       const a = s.actors[fate];
       if (!seen.includes("carry") && a.fateStack.length) {

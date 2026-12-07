@@ -41,7 +41,8 @@ const problems = (change = () => {}) => {
   const p = pack();
   change(p);
   const places = packDefinitions.flatMap((d) => Object.keys(d.places));
-  return packProblems(p, hub, places, packDefinitions.flatMap((p) => Object.keys(p.items || {}))).join(" ");
+  const avatars = packDefinitions.flatMap((d) => Object.keys(d.avatars || {}));
+  return packProblems(p, hub, places, packDefinitions.flatMap((p) => Object.keys(p.items || {})), [], avatars).join(" ");
 };
 function atCourtyard() {
   const s = createWorld();
