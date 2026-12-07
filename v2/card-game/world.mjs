@@ -179,7 +179,7 @@ export const ids = Object.keys(things);
 const actorIds = [...Object.keys(forest.people), ...packActorIds];
 const placeIds = Object.keys(places);
 const entityIds = new Set([...actorIds, ...ids, ...placeIds]);
-import { madStrikes, settleFateCards } from "./world/fate-cards.mjs";
+import { cutFate, madStrikes, settleFateCards } from "./world/fate-cards.mjs";
 import { createWorld, seedRun } from "./world/create.mjs";
 import { settleAcademy } from "./world/academy.mjs";
 import {
@@ -202,11 +202,7 @@ export { rootHolder, itemPlace, shining };
 export const carried = (s, actor) => carriedItems(s, actor, ids);
 import { reflectionOpen, senses, sensesFor } from "./world/senses.mjs";
 export { reflectionOpen, senses, sensesFor };
-import {
-  placeText,
-  exits,
-  sealedWays,
-} from "./world/geography.mjs";
+import { placeText, exits, sealedWays } from "./world/geography.mjs";
 export { placeText, exits, sealedWays };
 import {
   atticInterior,
@@ -867,6 +863,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       break;
     }
     case "bury": buryShade(s, a.target); break;
+    case "cut": cutFate(s, a.actor, a.fateCard); break;
     case "ring":
       // Any sound made here disturbs the residents resting here.
       for (const line of disturb(s, here)) text += ` ${line}`;

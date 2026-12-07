@@ -41,6 +41,7 @@ import { boxAccepts, offer, placeOffer, residentOffers } from "./offers.mjs";
 import { canSacrifice } from "./for-good.mjs";
 import { shadeOnly } from "./prophecy.mjs";
 import { buryOffers } from "./burial.mjs";
+import { cutOffers } from "./fate-cards.mjs";
 import { strikeWords } from "./bow.mjs";
 import { baseExits } from "./station.mjs";
 import {
@@ -447,6 +448,7 @@ export function legalActions(s, actor = currentActor(s)) {
   if (actor === currentActor(s) || controlledByHuman(s, actor))
     out.push(...tarotActions(s, actor, offer));
   out.push(...buryOffers(s, actor, offer, nameOf));
+  out.push(...cutOffers(s, actor, offer, nameOf));
   // A sleeping resident is asked, traded with and invited only once awake;
   // a Give it keeps for waking (rules 100).
   const open = roomLocked(s, here, actor, out).filter(
@@ -475,6 +477,7 @@ const ROOM_LOCKED = new Set([
   "trade",
   "ask",
   "read",
+  "cut",
 ]);
 function roomLocked(s, here, actor, actions) {
   if (!s.standoffs.some((c) => c.location === here)) return actions;

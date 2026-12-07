@@ -229,15 +229,20 @@ export const fateReason = (world, id) => {
   const card = fateCardOf(world, id);
   if (!card) return null;
   const curse = { blind: "blindness", mute: "muteness", mad: "madness" }[card.fate] ?? fateName(card.fate).toLowerCase();
-  return card.source === "shears"
-    ? `The ${nameOf(card.source)} carry the ${fateName(card.fate)} Curse.`
-    : card.carried
-      ? `${nameOf(card.holder)} holds the ${fateName(card.fate)} Curse.`
-      : `${nameOf(card.holder)} is cursed with ${curse}.`;
+  return card.carried
+    ? `${nameOf(card.holder)} holds the ${fateName(card.fate)} Curse.`
+    : `${nameOf(card.holder)} is cursed with ${curse}.`;
 };
 function playFromHand(world, cards, available) {
   const fated = cards.find((id) => fateCardOf(world, id));
-  if (fated) return { action: null, hint: fateReason(world, fated) };
+  if (fated) {
+    const cut = legalActions(world).find(
+      (a) => a.kind === "cut" && a.fateCard === fated && (cards.length === 1 || cards.includes(a.item)),
+    );
+    if (cut && cards.every((id) => id === fated || id === cut.item))
+      return { action: cut, hint: cut.text };
+    return { action: null, hint: fateReason(world, fated) };
+  }
   const own = selectionPlay(world, cards, available);
   if (
     own.action ||
@@ -547,6 +552,7 @@ export function playLabel(action, world = null) {
     snuff: "Put out",
     ring: "Ring",
     bury: "Bury",
+    cut: "Cut",
     cover: "Cover",
     move: "Travel",
     talk: "Talk",
