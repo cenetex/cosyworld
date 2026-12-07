@@ -377,6 +377,18 @@ fn expire_due(c: &Connection, id: &str, w: &World, now: i64) -> Result<bool> {
         .map_err(sql_error)
 }
 
+// Runs `f` in a savepoint: a failure rolls back what it wrote.
+pub(super) fn guard<T>(c: &Connection, f: impl FnOnce() -> Result<T>) -> Result<T> {
+    c.execute_batch("SAVEPOINT guard").map_err(sql_error)?;
+    let out = f();
+    let end = if out.is_ok() {
+        "RELEASE guard"
+    } else {
+        "ROLLBACK TO guard; RELEASE guard"
+    };
+    c.execute_batch(end).map_err(sql_error)?;
+    out
+}
 pub(super) fn expire(c: &Connection, id: &str, w: &mut World, now: i64) -> Result<()> {
     let mut q = c
         .prepare("SELECT actor FROM card_members WHERE world=? AND seen<?")
@@ -391,7 +403,15 @@ pub(super) fn expire(c: &Connection, id: &str, w: &mut World, now: i64) -> Resul
             return Err("This world's avatar claims need attention.".into());
         }
         if w.present[a] == 1 {
-            commit(c, id, w, json!({"op":"leave","actor":actor_id(a)}), now)?;
+            let mut left = w.clone();
+            let out = guard(c, || {
+                commit(c, id, &mut left, json!({"op":"leave","actor":actor_id(a)}), now)
+            });
+            match out {
+                Ok(_) => *w = left,
+                Err(e) if super::full::is_infrastructure_error(&e) => return Err(e),
+                Err(_) => continue,
+            }
         }
         c.execute("UPDATE card_full_plays SET status='cancelled',narrative=CASE WHEN json_extract(narrative,'$.opening')=1 THEN narrative ELSE '{}' END WHERE world=? AND actor=? AND status IN ('waiting','retry')",params![id,a]).map_err(sql_error)?;
     }
