@@ -402,7 +402,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 104,
+      "revision": 105,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2512,10 +2512,9 @@
                 {
                   "kind": "holding",
                   "item": "greek-household-token",
-                  "actor": "greek-ismene"
+                  "actor": "greek-colonus-keeper"
                 }
               ],
-              "next": true,
               "becomes": "greek-tiresias",
               "lays": "blind"
             },
@@ -3936,9 +3935,12 @@
               "portrait": "assets/greek-drama/oedipus-blind.webp",
               "requires": [
                 {
-                  "kind": "level",
-                  "actor": "greek-tiresias",
-                  "tier": "uncommon"
+                  "kind": "not",
+                  "condition": {
+                    "kind": "fate",
+                    "actor": "greek-story-sophocles-oedipus-tyrannus-first",
+                    "state": "alive"
+                  }
                 }
               ],
               "next": true,
@@ -3963,9 +3965,12 @@
               "at": "greek-colonus",
               "requires": [
                 {
-                  "kind": "level",
-                  "actor": "greek-tiresias",
-                  "tier": "uncommon"
+                  "kind": "not",
+                  "condition": {
+                    "kind": "fate",
+                    "actor": "greek-story-sophocles-oedipus-tyrannus-first",
+                    "state": "alive"
+                  }
                 }
               ]
             }
@@ -3985,6 +3990,7 @@
           "prophesies": [
             2,
             2,
+            2,
             3
           ],
           "doomCard": "greek-doom-card",
@@ -3995,7 +4001,7 @@
                 {
                   "kind": "level",
                   "actor": "greek-tiresias",
-                  "min": 9
+                  "tier": "mythic"
                 }
               ],
               "senses": [
@@ -4020,7 +4026,9 @@
               ],
               "senses": [
                 "blind"
-              ]
+              ],
+              "lays": "death",
+              "laysOn": "greek-story-sophocles-oedipus-tyrannus-first"
             }
           ],
           "wants": [
@@ -9805,9 +9813,12 @@
           "at": "greek-colonus",
           "requires": [
             {
-              "kind": "level",
-              "actor": "greek-tiresias",
-              "tier": "uncommon"
+              "kind": "not",
+              "condition": {
+                "kind": "fate",
+                "actor": "greek-story-sophocles-oedipus-tyrannus-first",
+                "state": "alive"
+              }
             }
           ],
           "effects": [
@@ -17892,7 +17903,6 @@
             "greek-story-aristophanes-peace-first",
             "greek-theseus",
             "greek-colonus-theseus",
-            "greek-colonus-keeper",
             "greek-attic-guard"
           ],
           "guard": "greek-attic-guard",
@@ -17974,6 +17984,8 @@
           "name": "the House of Oedipus",
           "leader": "greek-antigone",
           "members": [
+            "greek-colonus-keeper",
+            "greek-story-sophocles-oedipus-tyrannus-first",
             "greek-antigone",
             "greek-ismene",
             "greek-oedipus-guard",

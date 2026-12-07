@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { createWorld, decodeSave, encodeSave, wantAPI } from "../v2/card-game/world.mjs";
+import { createWorld, decodeSave, encodeSave, legalActions, play, wantAPI } from "../v2/card-game/world.mjs";
 import { entityActive, packPeople } from "../v2/card-game/pack-registry.mjs";
 import { safeAtHome } from "../v2/card-game/world/social.mjs";
 import { fateAvatars } from "../v2/card-game/human-cast.mjs";
-import { rankOf } from "../v2/card-game/level-tiers.mjs";
+import { levelTier, rankOf, tiers } from "../v2/card-game/level-tiers.mjs";
+import { levelOf } from "../v2/card-game/want.mjs";
 import { exits } from "../v2/card-game/world/geography.mjs";
 import { settleForms } from "../v2/card-game/world/forms.mjs";
 import { armFates, fateKeeper, layFate, passFateCards } from "../v2/card-game/world/fate-cards.mjs";
@@ -19,11 +20,8 @@ const world = (turn = 0) => {
   return s;
 };
 const withTiresias = (s, clearFates = true) => {
-  s.items["greek-household-token"].holder = ismene;
-  for (const level of [7, 10, 11]) {
-    s.actors[ismene].level = rankOf(level);
-    settleForms(s, () => {});
-  }
+  s.items["greek-household-token"].holder = "greek-colonus-keeper";
+  settleForms(s, () => {});
   if (clearFates) s.actors[tiresias].fateQueue = [];
   return s;
 };
@@ -139,5 +137,40 @@ describe("Fates fetch their curses from Tiresias", () => {
     expect(Object.keys(s.actors["greek-creon"].fateCards ?? {})).toContain("death");
     s.packs["shared-homes"].met[death.id] = s.turn;
     expect(decodeSave(encodeSave(s)).actors["greek-creon"].fateCards?.death).toBeDefined();
+  });
+
+  it("advances Tiresias one tier per Fate delivery at home all the way from Common to Mythic", () => {
+    let s = withTiresias(world());
+    s.actors[tiresias].place = terrace;
+    expect(levelTier(levelOf(s, tiresias)).id).toBe("common");
+    const targets = ["greek-creon", "greek-elder", "greek-baker", "greek-antigone", "greek-rhapsode"];
+    const expected = ["uncommon", "rare", "epic", "legendary", "mythic"];
+    for (let i = 0; i < expected.length; i++) {
+      const target = targets[i];
+      layFate(s, target, "vale", blind.fate);
+      s.actors[blind.id].place = s.actors[tiresias].place;
+      armFates(s, wantAPI(s).reachable);
+      s.actors[blind.id].place = s.actors[target].place;
+      passFateCards(s, levelOf);
+      expect(levelTier(levelOf(s, tiresias)).id).toBe(tiers[i].id);
+      s.actors[tiresias].place = terrace;
+      for (let step = 0; step < 20 && levelTier(levelOf(s, tiresias)).id !== expected[i]; step++) {
+        const next = play(s, legalActions(s).find((a) => a.kind === "wait"));
+        expect(next.ok, next.error).toBe(true);
+        s = next.state;
+      }
+      expect(levelTier(levelOf(s, tiresias)).id).toBe(expected[i]);
+      if (i === 0) {
+        const death = fateAvatars.find((f) => f.fate === "death").id;
+        const jocasta = "greek-story-sophocles-oedipus-tyrannus-first";
+        expect(s.actors[jocasta].curses?.death).toBeUndefined();
+        expect(s.actors[jocasta].doom).toBeUndefined();
+        expect(s.actors[death].fateStack.map((card) => ({ fate: card.fate, for: card.for }))).toEqual([
+          { fate: "death", for: jocasta },
+        ]);
+        expect(s.actors[death].want).toMatchObject({ kind: "person", target: jocasta });
+      }
+    }
+    expect(s.actors[tiresias].lastWalk).toBeDefined();
   });
 });

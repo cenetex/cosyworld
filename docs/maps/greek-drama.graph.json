@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 104,
+  "revision": 105,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -10121,16 +10121,21 @@
           "op": "and",
           "of": [
             {
-              "op": "atom",
-              "atom": "level(actor=greek-tiresias,tier=uncommon)"
+              "op": "not",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "fate(actor=greek-story-sophocles-oedipus-tyrannus-first,state=alive)"
+                }
+              ]
             }
           ]
         },
-        "words": "Tiresias has reached uncommon",
-        "ids": "greek-tiresias has reached uncommon",
+        "words": "not (Jocasta is alive)",
+        "ids": "not (greek-story-sophocles-oedipus-tyrannus-first is alive)",
         "latch": [],
         "live": [
-          "level(actor=greek-tiresias,tier=uncommon)"
+          "fate(actor=greek-story-sophocles-oedipus-tyrannus-first,state=alive)"
         ],
         "prerequisites": {},
         "at": "greek-colonus",
@@ -25271,8 +25276,7 @@
       ],
       "act:greek-open-door-colonus-enter": [
         "place:greek-colonus",
-        "resident:greek-colonus-keeper",
-        "resident:greek-tiresias"
+        "resident:greek-colonus-keeper"
       ],
       "act:greek-open-door-colonus-farewell": [
         "flag:greek-open-door-colonus-daughters-heard",
@@ -27949,6 +27953,11 @@
       "kind": "fate",
       "class": "live",
       "words": "greek-story-euripides-phoenician-women-first is a shade"
+    },
+    "fate(actor=greek-story-sophocles-oedipus-tyrannus-first,state=alive)": {
+      "kind": "fate",
+      "class": "live",
+      "words": "greek-story-sophocles-oedipus-tyrannus-first is alive"
     },
     "flag(key=greek-ajax-account-ready,value=false)": {
       "kind": "flag",

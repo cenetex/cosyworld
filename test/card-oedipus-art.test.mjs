@@ -31,9 +31,10 @@ function fixture(family) {
   };
   at(actor, 7);
   if (family !== "king") {
-    world.items["greek-household-token"].holder = "greek-ismene";
-    at("greek-ismene", 4);
-    at("greek-ismene", 6);
+    world.items["greek-household-token"].holder = actor;
+    settleForms(world, () => {});
+    at("greek-tiresias", 6);
+    world.actors["greek-story-sophocles-oedipus-tyrannus-first"].fate = { state: "shade", place: "greek-oedipus-court", turn: world.turn };
     at(actor, 10);
     at(actor, 11);
   }
@@ -96,9 +97,10 @@ describe("Oedipus pose identity", () => {
       settleForms(world, () => {});
     };
     at(actor, 7);
-    world.items["greek-household-token"].holder = "greek-ismene";
-    at("greek-ismene", 4);
-    at("greek-ismene", 6);
+    world.items["greek-household-token"].holder = actor;
+    settleForms(world, () => {});
+    at("greek-tiresias", 6);
+    world.actors["greek-story-sophocles-oedipus-tyrannus-first"].fate = { state: "shade", place: "greek-oedipus-court", turn: world.turn };
     world.actors[actor].place = world.actors.vale.place = "greek-colonus";
     expect(portrait(actor, null, world)).toBe(`./${oedipusCombatIdentities[0].reference}`);
     world.actors[actor].sleeping = { since: world.turn, place: "greek-colonus", until: world.turn + 12 };

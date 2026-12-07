@@ -115,6 +115,6 @@ describe("the Greek prophet's dooms", () => {
   it("lay a handful of curses per tier in a world of about 170", () => {
     const population = { actors: Object.fromEntries([...Array(170).keys()].map((i) => [`a${i}`, {}])) };
     const prophet = Object.keys(packPeople).find((id) => id.startsWith("greek-") && packPeople[id].prophesies);
-    expect(packPeople[prophet].prophesies.map((p) => doomCount(population, p))).toEqual([3, 3, 5]);
+    expect(packPeople[prophet].prophesies.map((p) => doomCount(population, p))).toEqual([3, 3, 3, 5]);
   });
 });

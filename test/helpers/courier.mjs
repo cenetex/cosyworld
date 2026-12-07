@@ -54,15 +54,15 @@ function walk(s, player, plays, goal, memo) {
   return move ?? plays.find((a) => a.kind === "wait");
 }
 
-export async function courier(world, { player = world.playerActorId || "vale", turns, until = () => false, patience = 240 }) {
+export async function courier(world, { player = world.playerActorId || "vale", turns, until = () => false, patience = 240, errands = null }) {
   let s = world;
-  const end = s.turn + turns, memo = {}, errands = storyErrands(s);
+  const end = s.turn + turns, memo = {}, queue = errands ? [...errands] : storyErrands(s);
   let errand = null, since = 0;
   for (let n = 1; s.turn < end && !until(s); n++) {
     if (n % 200 === 0) await new Promise((resolve) => setImmediate(resolve));
     s = endStandoff(s);
     if (errand && (s.items[errand.item].holder === errand.to || s.turn - since > patience)) errand = null;
-    if (!errand && errands.length) (errand = errands.shift()), (since = s.turn);
+    if (!errand && queue.length) (errand = queue.shift()), (since = s.turn);
     const action = errand ? step(s, player, errand, memo) : legalActions(s, player).find((a) => a.kind === "wait" && !a.sleep);
     const result = play(s, action, s.revision);
     if (!result.ok) throw new Error(result.error);

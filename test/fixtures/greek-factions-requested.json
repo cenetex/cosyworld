@@ -33,6 +33,7 @@
     "id": "greek-house-of-oedipus",
     "name": "the House of Oedipus",
     "members": [
+      "greek-colonus-keeper",
       "greek-antigone",
       "greek-ismene"
     ],
@@ -49,8 +50,7 @@
       "greek-story-aristophanes-lysistrata-first",
       "greek-story-aristophanes-peace-first",
       "greek-theseus",
-      "greek-colonus-theseus",
-      "greek-colonus-keeper"
+      "greek-colonus-theseus"
     ],
     "guard": "greek-colonus-theseus",
     "posts": [

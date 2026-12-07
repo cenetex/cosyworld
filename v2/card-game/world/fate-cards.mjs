@@ -1,6 +1,6 @@
 import { dormant, entityActive, packPeople, packPlaces, wasOf } from "../pack-registry.mjs";
 import { controlledByHuman, fateAvatars, humanAvatarIds } from "../human-cast.mjs";
-import { cappedRank, levelTier, maddened } from "../level-tiers.mjs";
+import { cappedRank, levelTier, maddened, tiers } from "../level-tiers.mjs";
 import { aimMad, canonicalFate, CURSE_FORMS, CURSES, madWant, seeded, turnForm } from "./fates.mjs";
 import { releaseQuest } from "../want.mjs";
 import { residentForm } from "./forms.mjs";
@@ -161,6 +161,19 @@ function drawShearsFate(s) {
   shears.fateStack = [{ fate, for: id, by: SHEARS, turn: s.turn }];
 }
 
+const tierXp = (rank) => (rank * (rank - 1)) / 2;
+
+function advanceKeeperTier(s, level) {
+  const keeper = fateKeeper(s);
+  if (!keeper || !keeperHere(s, keeper)) return;
+  const k = s.actors[keeper];
+  if (maddened(k) || Object.hasOwn(k, "exile")) return;
+  const next = tiers[levelTier(level(s, keeper)).rank + 1];
+  if (!next) return;
+  k.level ??= cappedRank(k.xp);
+  k.xp = Math.max(k.xp || 0, tierXp(next.minRank));
+}
+
 export function passFateCards(s, level) {
   for (const bearer of bearers(s)) {
     const b = s.actors[bearer];
@@ -170,6 +183,7 @@ export function passFateCards(s, level) {
         if (!a || a.fate || heldFate(s, card.for, card.fate)) return false;
         if (a.place !== b.place || dormant(s, card.for) || !entityActive(s, card.for)) return true;
         handOver(s, card, level);
+        advanceKeeperTier(s, level);
         return false;
       });
     }

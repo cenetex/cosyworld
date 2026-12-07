@@ -216,7 +216,7 @@ describe("at ease or aroused, read from where things are", () => {
     expect(factionMood(s, athens).atEase).toBe(true);
     hold(s, OIL, "greek-piraeus");
     expect(factionMood(s, athens).atEase).toBe(true);
-    hold(s, OIL, "greek-colonus-keeper");
+    hold(s, OIL, "greek-theseus");
     expect(factionMood(s, athens).atEase).toBe(true);
     hold(s, OIL, "vale");
     s.usedUp = [...s.usedUp, OIL];
@@ -249,7 +249,7 @@ describe("at ease or aroused, read from where things are", () => {
       ["greek-athenians", true, "greek-road-athens-piraeus", "greek-piraeus", null],
       ["greek-spartans", true, "greek-road-cithaeron-eleusis", null, null],
       ["greek-creons-thebes", false, GATE, FIELD, FIELD],
-      ["greek-house-of-oedipus", false, "greek-cadmea-street", null, null],
+      ["greek-house-of-oedipus", true, "greek-cadmea-street", null, null],
     ]);
     expect(row(s, "greek-creons-thebes").forbiddenAt).toBe(GATE);
     expect(placeText(s, ALTAR)).not.toMatch(/guards the way/u);

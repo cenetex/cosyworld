@@ -8,9 +8,10 @@ import { crownFor, rivalries } from "./office.mjs";
 
 const tierOf = (world, id) => levelTier(actorLevel(world.actors[id])).rank;
 const holds = (world, id, person, pose, index) =>
-  pose.next
+  world.actors?.[id]?.primed?.[index] === -1 ||
+  (pose.next
     ? world.actors?.[id]?.primed?.[index] < tierOf(world, id)
-    : conditionsMet(world, person.packId, pose.requires, id);
+    : conditionsMet(world, person.packId, pose.requires, id));
 
 export function residentForm(world, id) {
   const person = packPeople[id];
@@ -116,7 +117,7 @@ export function settleForms(s, nextWant) {
     prime(s, id, a);
     const form = residentForm(s, id);
     if (form?.becomes) {
-      if (dormant(s, form.becomes)) changes.push([id, form.becomes, form.lays]);
+      if (dormant(s, form.becomes)) changes.push([id, form.becomes, form.lays, form.laysOn]);
       continue;
     }
     const index = form ? packPeople[id].poses.indexOf(form) : -1;
@@ -125,7 +126,7 @@ export function settleForms(s, nextWant) {
       else a.form = index;
       if (form?.want) nextWant(a, id);
       if (form) turnForm(s, id, a, form);
-      if (form?.lays && a.gift) layFate(s, a.gift, id, form.lays);
+      if (form?.lays && (form.laysOn || a.gift)) layFate(s, form.laysOn ?? a.gift, id, form.lays);
       for (const fate of form?.curses ?? [])
         if (!heldFate(s, id, fate)) handOver(s, { fate, for: id, by: id }, (w, x) => actorLevel(w.actors[x]));
     }
@@ -135,10 +136,10 @@ export function settleForms(s, nextWant) {
       delete a.homeward;
     }
   }
-  for (const [from, to, lays] of changes) {
+  for (const [from, to, lays, laysOn] of changes) {
     become(s, from, to);
-    const house = lays && !s.actors[to].gift && rivalries().find((r) => r.members.some((m) => m === from || m === to));
-    const target = lays && (s.actors[to].gift || (house && crownFor(s, to, house)?.to));
+    const house = lays && !laysOn && !s.actors[to].gift && rivalries().find((r) => r.members.some((m) => m === from || m === to));
+    const target = lays && (laysOn || s.actors[to].gift || (house && crownFor(s, to, house)?.to));
     if (target) layFate(s, target, to, lays);
   }
 }

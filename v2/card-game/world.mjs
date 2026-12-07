@@ -944,8 +944,10 @@ function residentRound(s, acted) {
     if (z?.until !== undefined) {
       if (s.turn >= z.until || a.place !== z.place || standoffFor(s, id)) {
         const rested = s.turn >= z.until && a.place === z.place && !standoffFor(s, id);
+        const before = a.level;
         wakeResident(s, id);
         const dream = rested ? finishResidentDream(s, id, (e) => logResidentDream(s, seen, e)) : null;
+        if (a.level !== before) acted = [...acted, id];
         if (!dream && seen(a.place)) addLog(s, "World", `${nameOf(id)} wakes.`, { kind: "narration", actorId: id, locationId: a.place });
       }
       continue;

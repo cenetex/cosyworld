@@ -23,11 +23,9 @@ function world() {
   const s = createWorld({ opening: false, seed: 17, packScopes: { "greek-drama": "full" } });
   s.sharedVersion = 1;
   s.controlledActors = s.presentActors = s.heldActors = ["vale", "mara"];
-  s.items["greek-household-token"].holder = ismene;
-  for (const level of [4, 6]) {
-    s.actors[ismene].level = rankOf(level);
-    settleForms(s, () => {});
-  }
+  s.items["greek-household-token"].holder = "greek-colonus-keeper";
+  settleForms(s, () => {});
+  s.actors[prophet].level = rankOf(6);
   for (const id of ["vale", "mara", prophet]) {
     s.actors[id].place = precinct;
     s.actors[id].visited = [...new Set([...s.actors[id].visited, precinct])];

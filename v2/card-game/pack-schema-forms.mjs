@@ -3,7 +3,7 @@ import { fateAvatars, humanAvatarIds } from "./human-cast.mjs";
 const castIds = [...humanAvatarIds, ...fateAvatars.map((a) => a.id)];
 export const castListOk = (ids, known) => Array.isArray(ids) && ids.length >= 1 && ids.length <= 8 &&
   new Set(ids).size === ids.length && ids.every((id) => known(id) || castIds.includes(id));
-export const FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "curses", "next", "becomes", "lastWalk", "lays"];
+export const FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "curses", "next", "becomes", "lastWalk", "lays", "laysOn"];
 const LAID = ["blind", "death", "mute", "exile", "raving", "mad"];
 export const FATES = ["alive", "shade", "grave"];
 export const FORM_SENSES = ["blind"];
@@ -44,6 +44,7 @@ export function poseFormOk(p, { place, seed, want, avatar }) {
     (p.next === undefined || p.next === true) &&
     (p.becomes === undefined || avatar(p.becomes)) &&
     (p.lays === undefined || LAID.includes(p.lays)) &&
+    (p.laysOn === undefined || (p.lays !== undefined && avatar(p.laysOn))) &&
     (p.curses === undefined || (Array.isArray(p.curses) && p.curses.length > 0 &&
       new Set(p.curses).size === p.curses.length && p.curses.every((fate) => LAID.includes(fate)))) &&
     ["exile", "unbelieved"].every((key) => p[key] === undefined || p[key] === true) &&
