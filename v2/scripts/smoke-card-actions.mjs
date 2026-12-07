@@ -725,10 +725,14 @@ try {
         (key) =>
           JSON.parse(localStorage.getItem(key)).actors.vale.place === "pond" &&
           document.querySelector(".play-dock").dataset.covered === "false" &&
-          document.querySelector("#speech-hint").textContent === "Tap to continue",
+          (document.querySelector("#speech-hint").textContent === "Tap to continue" ||
+            document.querySelector("#hand").dataset.cooling === "false"),
         key,
       );
-      await page.locator("#dialogue-advance").dispatchEvent("click");
+      if (
+        (await page.locator("#speech-hint").textContent()) === "Tap to continue"
+      )
+        await page.locator("#dialogue-advance").dispatchEvent("click");
       await page.waitForFunction(() =>
         document.querySelector("#hand").dataset.cooling === "false" &&
         document.activeElement.matches("#hand .card-frame:not([hidden]) .card"),

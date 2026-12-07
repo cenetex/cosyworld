@@ -177,6 +177,7 @@ export {
   talkWantReveal,
 } from "./speech-occasions.mjs";
 export { questFor, toldWant } from "./talk-quest.mjs";
+export { priorRefusal } from "./world/social.mjs";
 export { refusalWhy, revealed, wantFact, wantHeard } from "./want-talk.mjs";
 export {
   CONNECT_TARGET,

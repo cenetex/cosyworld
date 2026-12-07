@@ -46,6 +46,7 @@ import {
   nameOf,
   people,
   places,
+  priorRefusal,
   talkRewardPreview,
   talkRewardTier,
   returnsPondLamp,
@@ -341,7 +342,8 @@ export function createActionPanel({
 
   const refusedPlay = (action) => {
     const sharedRefusal = getSharedRefusal();
-    return sharedRefusal?.key === action.key ? sharedRefusal.reason : "";
+    if (sharedRefusal?.key === action.key) return sharedRefusal.reason;
+    return priorRefusal(getWorld(), currentActor(getWorld()), action);
   };
 
   function cancelAbandon() {
@@ -478,6 +480,9 @@ export function createActionPanel({
             ? offerWords(questShown, known)
             : shownQuestCaption(questShown, false)
           : (
+              (actions.length === 1 &&
+                priorRefusal(world, actor, actions[0]) &&
+                `${nameOf(actions[0].target)} already declined. ${priorRefusal(world, actor, actions[0])}`) ||
               (actions[0] && playText(actions[0])) ||
               clientText ||
               // A blocked play's reason is the card's own words.

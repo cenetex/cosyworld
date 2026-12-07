@@ -301,11 +301,11 @@ function meetCast(s) {
 export const wantText = (want) => wantWords(want);
 import {
   REFUSAL_REASONS, REFUSED_VERBS, accompanyDecision as accompanyDecisionIn,
-  expects, nearbyWantedItem, needed,
+  expects, nearbyWantedItem, needed, priorRefusal,
   refusalReason, saidWant, shareDecision,
   tradeWilling, willingToGive,
 } from "./world/social.mjs";
-export { REFUSAL_REASONS, REFUSED_VERBS, expects, willingToGive };
+export { REFUSAL_REASONS, REFUSED_VERBS, expects, priorRefusal, willingToGive };
 export const accompanyDecision = (s, actor, companion, destination, routeApproved = false) =>
   accompanyDecisionIn(s, actor, companion, destination, routeApproved, routeBetween);
 export { homeOf };
@@ -830,9 +830,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       if (a.target) {
         requestAccepted = shareDecision(s, a.actor, a.target);
         if (!requestAccepted) {
-          refusal = resentment(s, a.target, a.actor)
-            ? "grudge"
-            : "wants-something-else";
+          refusal = refusalReason(s, a);
           text = `${text.replace(/\.$/u, "")}? ${nameOf(a.target)} declines.`;
           break;
         }
