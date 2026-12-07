@@ -38,7 +38,7 @@ describe("quest lifecycle contract", () => {
     s.items[TOKEN].holder = ISMENE;
     s.actors[ISMENE].want = crownWant(s, ISMENE);
     s.actors[ISMENE].place = "greek-cadmea-street";
-    expect(plan(s, ISMENE).action).toMatchObject({ kind: "move", target: "greek-oedipus-court" });
+    expect(plan(s, ISMENE).action).toMatchObject({ kind: "wait" });
     s.actors.vale.place = "greek-cadmea-street";
     s.actors[ISMENE].trust.vale = 1;
     const acc = legalActions(s).find((a) => a.kind === "accompany" && a.target === ISMENE && a.destination === "greek-oedipus-court");
@@ -49,6 +49,13 @@ describe("quest lifecycle contract", () => {
     const give = { kind: "give", actor: ISMENE, item: TOKEN, target: OEDIPUS };
     expect(expects(s, give)).toBe(true);
     expect(plan(s, ISMENE).action).toMatchObject({ kind: "give", item: TOKEN, target: OEDIPUS });
+
+    const baker = greekStart();
+    baker.items[TOKEN].holder = "greek-baker";
+    baker.actors["greek-baker"].trust[OEDIPUS] = 2;
+    baker.actors["greek-baker"].want = crownWant(baker, "greek-baker");
+    baker.actors["greek-baker"].place = "greek-cadmea-street";
+    expect(plan(baker, "greek-baker").action).toMatchObject({ kind: "move", target: "greek-oedipus-court" });
   });
 
   it("resolves Samael's talk immediately when accompanied to the Keeper, even with banked XP", () => {

@@ -9,6 +9,7 @@ import {
   validateWorld,
 } from "../v2/card-game/world.mjs";
 import { entityActive } from "../v2/card-game/pack-registry.mjs";
+import { enableMotives } from "../v2/card-game/motives.mjs";
 
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 
@@ -64,6 +65,53 @@ describe("save validation on the play path", () => {
     s.items["greek-olive-branch"].holder = "greek-jocasta-rooms";
     expect(entityActive(s, "greek-adrastus")).toBe(false);
     expect(() => validateWorld(s)).not.toThrow();
+  });
+  it("validates learning trials when a shield-bearing guard carries four items", () => {
+    const s = enableMotives(
+      createWorld({ seed: 42, packScopes: { "greek-drama": "full" } }),
+    );
+    s.crossings["pond-greek-harbor"].discovered = true;
+    s.actors.vale.place = "greek-gate";
+    s.actors["greek-guard"].place = "greek-gate";
+    s.actors["greek-baker"].place = "greek-gate";
+    s.actors["greek-baker"].trust["greek-guard"] = 3;
+    s.items["greek-household-token"].holder = "greek-guard";
+    s.items["greek-guards-spear"].holder = "greek-guard";
+    s.items["greek-shovel"].holder = "greek-baker";
+    s.actors["greek-guard"].want = {
+      kind: "item",
+      target: "greek-shovel",
+      since: 0,
+      refusals: 0,
+    };
+    const wait = legalActions(s, "vale").find((a) => a.kind === "wait");
+    const next = play(s, wait).state;
+    expect(next.memories["greek-guard"].learning.at(-1).after.held).toBe(4);
+    expect(() => validateWorld(next)).not.toThrow();
+  });
+  it("records learning trials against the action event when talk logs knowledge", () => {
+    const s = createWorld({ seed: 42, packScopes: { "greek-drama": "full" } });
+    s.crossings["pond-greek-harbor"].discovered = true;
+    s.actors.vale.place = "greek-cadmea-street";
+    s.actors["greek-ismene"].place = "greek-cadmea-street";
+    s.actors["greek-ismene"].trust.vale = 0;
+    s.items["greek-household-token"].holder = "greek-ismene";
+    const ask = legalActions(s, "vale").find(
+      (a) =>
+        a.kind === "ask" &&
+        a.target === "greek-ismene" &&
+        a.item === "greek-household-token",
+    );
+    const afterAsk = play(s, ask).state;
+    const talk = legalActions(afterAsk, "vale").find(
+      (a) => a.kind === "talk" && a.target === "greek-ismene",
+    );
+    const next = play(afterAsk, talk).state;
+    const trial = next.memories.vale.learning.at(-1);
+    expect(trial.action.kind).toBe("talk");
+    expect(next.log.at(-1).kind).toBe("narration");
+    expect(next.log.find((e) => e.seq === trial.seq)?.kind).toBe("action");
+    expect(() => validateWorld(next)).not.toThrow();
   });
 });
 

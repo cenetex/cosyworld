@@ -1002,7 +1002,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       locationId: here,
       witnesses: [a.actor, a.target],
     });
-  recordLearning(s, a, learningStart, s.log.at(-1));
+  recordLearning(s, a, learningStart, event);
   narrateCall();
   for (const visit of recitals)
     addLog(
