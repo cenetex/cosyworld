@@ -60,6 +60,36 @@ describe("pack save safety check", () => {
     expect(checkPackSaveSafety(base, head, LEGACY)).toEqual([]);
   });
 
+  it("fails when a removed flag is still set outside choices", () => {
+    const flagChoice = {
+      id: "willows-hook-paddle",
+      effects: [{ kind: "set_flag", key: "willows-paddle-hooked", value: true }],
+    };
+    const base = packFixture({ choices: [flagChoice] });
+    const head = packFixture({
+      revision: 8,
+      choices: [],
+      wants: [{ effects: [{ kind: "set_flag", key: "willows-paddle-hooked", value: true }] }],
+    });
+    expect(checkPackSaveSafety(base, head, LEGACY)).toEqual([
+      "pack 'willows' removed flag 'willows-paddle-hooked' from choices but still sets it elsewhere; the reconciler in v2/card-game/legacy-saves.mjs would delete it",
+    ]);
+  });
+
+  it("fails when the flag reconciler is missing", () => {
+    const flagChoice = {
+      id: "willows-hook-paddle",
+      effects: [{ kind: "set_flag", key: "willows-paddle-hooked", value: true }],
+    };
+    const base = packFixture({ choices: [flagChoice] });
+    const head = packFixture({ revision: 8, choices: [] });
+    expect(
+      checkPackSaveSafety(base, head, "Object.keys(state.flags)"),
+    ).toEqual([
+      "pack 'willows' removed flag 'willows-paddle-hooked' with no reconciler path in v2/card-game/legacy-saves.mjs",
+    ]);
+  });
+
   it("fails when a choice key is removed with no reconciler path even if revision bumps", () => {
     const base = packFixture();
     const head = packFixture({ revision: 8, choices: [] });

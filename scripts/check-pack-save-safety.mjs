@@ -49,7 +49,24 @@ function hasGenericChoiceReconciler(source) {
 }
 
 function hasGenericFlagReconciler(source) {
-  return /Object\.keys\(state\.flags\)/.test(source);
+  return (
+    /e\.kind === "set_flag"\)\s*\.map\(\(e\) => e\.key\)/.test(source) &&
+    /for \(const key of Object\.keys\(state\.flags\)\)\s*if \(!written\.has\(key\)\) delete state\.flags\[key\]/.test(
+      source,
+    )
+  );
+}
+
+function setsFlagOutsideChoices(pack, key) {
+  const walk = (node, inChoices) => {
+    if (!node || typeof node !== "object") return false;
+    if (Array.isArray(node)) return node.some((n) => walk(n, inChoices));
+    if (!inChoices && node.kind === "set_flag" && node.key === key) return true;
+    return Object.entries(node).some(([k, v]) => walk(v, false));
+  };
+  return Object.entries(pack).some(
+    ([k, v]) => k !== "choices" && walk(v, false),
+  );
 }
 
 export function checkPackSaveSafety(baseDoc, headDoc, legacySource = "") {
@@ -83,6 +100,10 @@ export function checkPackSaveSafety(baseDoc, headDoc, legacySource = "") {
         if (!bumped) {
           errors.push(
             `pack '${base.id}' removed flag '${flag}' without bumping revision (still ${head.revision})`,
+          );
+        } else if (setsFlagOutsideChoices(rawHead, flag)) {
+          errors.push(
+            `pack '${base.id}' removed flag '${flag}' from choices but still sets it elsewhere; the reconciler in ${LEGACY_PATH} would delete it`,
           );
         } else if (!genericFlagClean && !mentionsId(legacySource, flag)) {
           errors.push(
