@@ -509,6 +509,7 @@ export function validateWorld(s) {
     "snuff",
     "ring",
     "bury",
+    "cut",
     "refuel",
     "eat",
     "cover",
