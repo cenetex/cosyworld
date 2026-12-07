@@ -673,6 +673,7 @@ pub(super) fn run(
             "play" => {
                 if b.key.len() < 16
                     || b.key.len() > 80
+                    || b.key.starts_with("opening-")
                     || !b
                         .key
                         .bytes()
