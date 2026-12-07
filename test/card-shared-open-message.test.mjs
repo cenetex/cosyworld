@@ -27,6 +27,10 @@ describe("a shared world that cannot load", () => {
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining("validateWorld:7217"),
     );
+    const withCheck =
+      "This save needs a fresh start. Your previous save is kept until you choose New game. (validateWorld:2 < decodeSave:2 < load2:2 < dispatchShared:2; opening)";
+    expect(playerText(withCheck)).toBe(text);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("; opening)"));
     warn.mockRestore();
     expect(playerText("Use a fresh play request.")).toBe(
       "Use a fresh play request.",

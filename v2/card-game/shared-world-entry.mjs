@@ -21,13 +21,21 @@ globalThis.cardShared = (json) => {
       .slice(0, 4)
       .map(([, name, line]) => `${name}:${line}`)
       .join(" < ");
+    const check =
+      typeof error.check === "string"
+        ? error.check
+            .replace(/^(actor|item|log):[^:]+:([\w-]+)$/u, "$1:$2")
+            .replace(/^pack:[^:]+:([\w-]+)(?::.+)?$/u, "pack:$1")
+        : "";
+    const safeCheck = /^[\w:-]+$/u.test(check) ? check : "";
+    const detail = [where, safeCheck].filter(Boolean).join("; ");
     const message =
       error.message || "The world could not resolve this request.";
     return JSON.stringify({
       ok: false,
       error:
-        where && /fresh start/u.test(message)
-          ? `${message} (${where})`
+        detail && /fresh start/u.test(message)
+          ? `${message} (${detail})`
           : message,
     });
   }
