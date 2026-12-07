@@ -1,7 +1,7 @@
-import { authorityActive, becameOf, dormant, packDefinition, packDefinitions, packOn, packPeople, packPlaces } from "./pack-registry.mjs";
+import { authorityActive, becameOf, dormant, entityActive, packDefinition, packDefinitions, packOn, packPeople } from "./pack-registry.mjs";
 import { usedUp } from "./item-use.mjs";
-import { kingOf, rivalries, seeded } from "./world/office-authority.mjs";
-import { rootHolder } from "./world/items.mjs";
+import { kingOf, rivalries } from "./world/office-authority.mjs";
+import { itemCapacity, rootHolder } from "./world/items.mjs";
 
 export const shieldlessGuardId = "greek-shieldless-guard";
 export const guardShieldData = { override: null };
@@ -59,6 +59,25 @@ export function guardAuthority(s, guard) {
 }
 const equipped = (s, f) => Boolean(s.items[f.shield]) && !usedUp(s, f.shield) && s.items[f.shield].holder === f.guard;
 export const wearsShield = (s, id) => guardShields().some((f) => f.guard === id && equipped(s, f));
+export const ownsGuardShield = (actor, item) => guardShields().some((f) => f.guard === actor && f.shield === item);
+export const shieldOfGuard = (guard) => guardShields().find((f) => f.guard === guard)?.shield ?? null;
+export const shieldRecord = (item) => guardShields().find((f) => f.shield === item) ?? null;
+export const factionShieldUnlocked = (s, f) =>
+  Boolean(s.actors[f.guard] && !s.actors[f.guard].fate && !dormant(s, f.guard) && guardAuthority(s, f.guard));
+export function canLiftGuardShield(s, actor, item) {
+  const f = shieldRecord(item);
+  if (!f) return true;
+  return actor === shieldlessGuardId && factionShieldUnlocked(s, f);
+}
+export function unclaimedShields(s) {
+  return guardShields().filter((f) =>
+    packOn(s, f.packId) &&
+    s.items[f.shield] &&
+    !usedUp(s, f.shield) &&
+    factionShieldUnlocked(s, f) &&
+    !equipped(s, f),
+  );
+}
 const ready = (s, f) => Boolean(s.actors[f.guard]) && !s.actors[f.guard].fate && !dormant(s, f.guard) && Boolean(guardAuthority(s, f.guard)) && equipped(s, f);
 export function guardReady(s, id) {
   const records = guardShields();
@@ -67,32 +86,6 @@ export function guardReady(s, id) {
   return Boolean(f && ready(s, f));
 }
 
-function scatterShield(s, before, f, ruler, { actor, exits, closeStandoff, announce }) {
-  const previous = guardAuthority(before, f.guard);
-  if (!ruler || previous === ruler || !exits || !packOn(before, f.packId) ||
-      !rivalries().some((office) => office.guard === f.guard && kingOf(s, office) === ruler)) return;
-  const last = s.guardCrowns?.[f.shield];
-  if (last?.ruler === ruler && last.turn === s.turn) return;
-  const item = s.items[f.shield], oldHolder = item.holder;
-  item.holder = f.home; // Check paths with the shieldbearer already out of service.
-  const nearby = exits(s, f.home, actor).filter((id) =>
-    packPlaces[id]?.packId === f.packId && exits(s, id, actor, f.home).includes(f.home));
-  const fresh = nearby.filter((id) => id !== before.actors[f.guard]?.place && id !== s.actors[ruler]?.place);
-  const here = s.actors[actor]?.place;
-  const fallback = here !== f.home && packPlaces[here]?.packId === f.packId ? [here] : [];
-  const candidates = fresh.length ? fresh : nearby.length ? nearby : fallback;
-  const to = seeded(s, `guard-crown:${f.shield}:${previous ?? "none"}:${ruler}:${s.turn}`, candidates.sort());
-  if (!to) {
-    item.holder = oldHolder;
-    return;
-  }
-  item.holder = to;
-  for (const fight of s.standoffs || [])
-    if (fight.item === f.shield) closeStandoff?.(s, fight);
-  (s.guardCrowns ??= {})[f.shield] = { ruler, turn: s.turn };
-  item.history = [...(item.history ?? []), `Turn ${s.turn}: Scattered at the coronation.`].slice(-12);
-  announce?.(f.shield, ruler, f.home);
-}
 function seal(s, id, home, closeStandoff) {
   const a = s.actors[id];
   if (!a || !home) return;
@@ -108,15 +101,57 @@ function seal(s, id, home, closeStandoff) {
 }
 export function settleGuardShields(s, before = null, options = {}) {
   const records = guardShields();
+  const genericActor = s.actors[shieldlessGuardId];
   for (const f of records) {
     const item = s.items[f.shield], actor = s.actors[f.guard];
     if (!item || !actor || !packOn(s, f.packId)) continue;
     settleOfficeDelivery(s, before, f);
     const ruler = guardAuthority(s, f.guard);
     if (!ruler && rootHolder(s, f.shield) === f.guard) item.holder = f.home;
-    if (before) scatterShield(s, before, f, ruler, options);
-    if (ruler && !actor.fate && !dormant(s, f.guard) && !usedUp(s, f.shield) && item.holder === f.home)
+    if (
+      ruler &&
+      !actor.fate &&
+      !dormant(s, f.guard) &&
+      !usedUp(s, f.shield) &&
+      rootHolder(s, f.shield) === shieldlessGuardId
+    ) {
+      const at = genericActor?.place && entityActive(s, genericActor.place) ? genericActor.place : f.home;
+      for (const fight of s.standoffs || [])
+        if (Object.hasOwn(fight.resolve, shieldlessGuardId) || fight.challenger === shieldlessGuardId || fight.defender === shieldlessGuardId)
+          options.closeStandoff?.(s, fight);
       item.holder = f.guard;
+      actor.place = at;
+      delete actor.cameFrom;
+      delete actor.guarding;
+      delete actor.sleeping;
+      if (actor.place !== packPeople[f.guard]?.home) actor.homeward = true;
+      else delete actor.homeward;
+      if (genericActor) {
+        const watchItem = packPeople[f.guard]?.watchItem;
+        const carried = Object.keys(s.items).filter((id) => s.items[id].holder === shieldlessGuardId);
+        carried.sort((a, b) => Number(b === watchItem) - Number(a === watchItem) || a.localeCompare(b));
+        const cap = itemCapacity(s, f.guard);
+        let heldCount = Object.values(s.items).filter((it) => it.holder === f.guard).length;
+        for (const cid of carried) {
+          delete s.items[cid].watchClaim;
+          delete s.items[cid].yieldedBy;
+          if (heldCount < cap) {
+            s.items[cid].holder = f.guard;
+            heldCount += 1;
+          } else {
+            s.items[cid].holder = at;
+          }
+        }
+        const resetAt = packPeople[shieldlessGuardId]?.sealed?.at;
+        if (resetAt) genericActor.place = resetAt;
+        if (genericActor.heldItem !== undefined) genericActor.heldItem = null;
+        delete genericActor.cameFrom;
+        delete genericActor.guarding;
+        delete genericActor.sleeping;
+        delete genericActor.homeward;
+      }
+      options.announce?.(f.shield, f.guard, at);
+    }
     if (!ready(s, f)) seal(s, f.guard, f.home, options.closeStandoff);
   }
   const generic = packPeople[shieldlessGuardId];

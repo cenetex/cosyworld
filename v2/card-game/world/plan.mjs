@@ -11,6 +11,7 @@ import {
 } from "../human-cast.mjs";
 import { resentment, valueOf } from "../motives.mjs";
 import { walkingWatch, watchDrink, watchExchange } from "./watch.mjs";
+import { shieldlessGuardId, unclaimedShields } from "../guard-shields.mjs";
 import { chooseHeldItem } from "../held-item.mjs";
 import {
   DREAM_FROM,
@@ -137,6 +138,7 @@ export function plan(s, actor = currentActor(s)) {
   return withPlanningReads(() => readPlan(s, actor));
 }
 function readPlan(s, actor) {
+  if (!s.actors[actor] || !entityActive(s, actor)) return { action: null };
   const arrival = transportArrival(s, actor);
   const landing =
     arrival &&
@@ -144,6 +146,11 @@ function readPlan(s, actor) {
       (a) => a.kind === "move" && a.target === arrival,
     );
   if (landing) return { action: landing };
+  if (actor === shieldlessGuardId) {
+    const claim = unclaimedShields(s);
+    const lift = claim.length && legalActions(s, actor).find((a) => a.kind === "take" && claim.some((f) => f.shield === a.item));
+    if (lift) return { action: lift };
+  }
   const weights = rankerFor(s, actor);
   if (weights) {
     const canRoam =
@@ -156,6 +163,17 @@ function readPlan(s, actor) {
       if (actor !== currentActor(s) && a.kind === "accept") return false;
       if (a.item && (!entityActive(s, a.item) || isProtectedItem(s, a.item))) return false;
       if (a.receive && (!entityActive(s, a.receive) || isProtectedItem(s, a.receive))) return false;
+      if (a.kind === "accompany") {
+        const dest = a.destination;
+        if (!canRoam) return false;
+        if (roams && !inRange(s, actor, dest)) return false;
+        const target = a.target;
+        if (target && !controlledByHuman(s, target) && !awayAvatar(s, target)) {
+          const tCanRoam = (travels(target, s) || wanders(s, target)) && !keepsHome(s, target);
+          if (!tCanRoam) return false;
+          if (wanders(s, target) && !inRange(s, target, dest)) return false;
+        }
+      }
       if (a.kind === "move") {
         if (a.target !== actorHome) {
           if (!canRoam) return false;

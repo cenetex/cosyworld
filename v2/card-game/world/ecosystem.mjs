@@ -3,6 +3,7 @@ import { LEVEL_CAP, cappedRank, levelTier, maddened, rankOf, trackLevel } from "
 import { fateAvatars, humanAvatarIds } from "../human-cast.mjs";
 import { entityActive, packOf, packPeople, packPlaces, packThings } from "../pack-registry.mjs";
 import { usedUp } from "../item-use.mjs";
+import { shieldRecord } from "../guard-shields.mjs";
 import { itemPlace, rootHolder } from "./items.mjs";
 
 const DONE_LIMIT = 12;
@@ -217,6 +218,28 @@ function pickWeightedCandidate(s, candidates, actorTier, seedKey) {
   return pool[0];
 }
 
+export function raiseItemLevel(s, iid, gain, actor = null) {
+  if (!iid || gain <= 0 || !s?.items?.[iid]) return 0;
+  ensureIndex();
+  const curLv = itemLevelOf(s, iid);
+  const curTier = levelTier(curLv).rank;
+  const nextLv = Math.min(LEVEL_CAP, curLv + gain);
+  if (nextLv <= curLv) return 0;
+  const eco = ensureEco(s);
+  (eco.itemLevel ??= {})[iid] = nextLv;
+  const item = s.items[iid];
+  if (item && Array.isArray(item.history)) {
+    item.history = [
+      ...item.history,
+      `Turn ${s.turn}: Reached level ${nextLv} (${levelTier(nextLv).label}).`,
+    ].slice(-DONE_LIMIT);
+  }
+  if (levelTier(nextLv).rank >= 2 && curTier < 2) {
+    recordTreasure(s, `raised:item:${iid}`, actor);
+  }
+  return nextLv - curLv;
+}
+
 export function isPortableActiveItem(s, id) {
   ensureIndex();
   const def = things[id];
@@ -228,6 +251,7 @@ export function isPortableActiveItem(s, id) {
 
 export function itemDesireOf(s, id) {
   if (!isPortableActiveItem(s, id)) return null;
+  if (shieldRecord(id)) return null;
   ensureIndex();
   const cache = getCache(s);
   if (cache.item.has(id)) return cache.item.get(id);
@@ -328,6 +352,7 @@ export function placeDesireOf(s, id) {
   const addItem = (iid, local = false) => {
     if (seenTargets.has(`i:${iid}`) || done.includes(iid)) return;
     if (!isPortableActiveItem(s, iid)) return;
+    if (shieldRecord(iid)) return;
     if (done.length === 0 && things[iid]?.holder === id) return;
     seenTargets.add(`i:${iid}`);
     const ilv = itemLevelOf(s, iid);

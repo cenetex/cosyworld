@@ -60,6 +60,7 @@ describe("land access around the faction posts", () => {
     (open) => {
       const world = createWorld();
       world.packs["greek-drama"].met["greek-adrastus"] = 0;
+      world.items["greek-argive-shield"].holder = "greek-argive-guard";
       settleGuardShields(world);
       if (open) openGreekGate(world);
       const graph = land(world);

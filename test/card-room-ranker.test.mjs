@@ -19,6 +19,7 @@ import {
   placeLevelOf,
   tierLevelGain,
 } from "../v2/card-game/world/ecosystem.mjs";
+import { guardShields, ownsGuardShield } from "../v2/card-game/guard-shields.mjs";
 import {
   actorBrainKey,
   bundleChecksum,
@@ -98,6 +99,22 @@ describe("deterministic room-card neural ranker and v2 ecosystem", () => {
     const p2 = placeDesireOf(s, "pond");
     expect(p1).toEqual(p2);
     expect(p1).toBeTruthy();
+  });
+
+  it("enforces with-your-shield-or-on-it so guards never voluntarily surrender their shield", () => {
+    const s = createWorld({ seed: 7, packScopes: { "greek-drama": "full" } });
+    const rec = guardShields().find((f) => f.guard === "greek-attic-guard");
+    expect(rec).toBeTruthy();
+    s.items[rec.shield].holder = rec.guard;
+    expect(ownsGuardShield(rec.guard, rec.shield)).toBe(true);
+    expect(itemDesireOf(s, rec.shield)).toBeNull();
+    const acts = legalActions(s, rec.guard);
+    expect(acts.some((a) => (a.kind === "drop" || a.kind === "give" || a.kind === "trade") && a.item === rec.shield)).toBe(false);
+    const bystander = Object.keys(s.actors).find((id) => id !== rec.guard && s.actors[id].place === s.actors[rec.guard].place);
+    if (bystander) {
+      const otherActs = legalActions(s, bystander);
+      expect(otherActs.some((a) => (a.kind === "ask" || a.kind === "trade") && (a.item === rec.shield || a.receive === rec.shield))).toBe(false);
+    }
   });
 
   it("preserves exact integer serialization for single brains and 7-faction bundles", () => {

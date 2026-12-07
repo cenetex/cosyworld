@@ -14,7 +14,7 @@ import {
   packOf,
   packPeople,
 } from "../pack-registry.mjs";
-import { guardAuthority, guardShields } from "../guard-shields.mjs";
+import { guardAuthority, guardShields, shieldlessGuardId } from "../guard-shields.mjs";
 import { conditionMet } from "../pack-rules.mjs";
 import { sameWar } from "../pack-wars.mjs";
 import { claimants, king, rivalries } from "./office-authority.mjs";
@@ -182,6 +182,14 @@ export function goalsFrom(world, conditions, depth = 0, seen = []) {
               break;
             }
           }
+        }
+        if (s?.items?.[f.shield]?.holder === f.home) {
+          push({
+            kind: "person",
+            target: shieldlessGuardId,
+            step: { verb: "bring", at: f.home },
+          });
+          break;
         }
         push({
           kind: "place",

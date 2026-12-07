@@ -18,6 +18,8 @@ import {
 } from "../pack-registry.mjs";
 import { DAYLIGHT_TURNS } from "../pack-rules.mjs";
 import { transportPlace } from "../pack-transport.mjs";
+import { factions, membersOf } from "../faction.mjs";
+import { shieldlessGuardId, unclaimedShields } from "../guard-shields.mjs";
 import { openGateOnTalk } from "../resident-guard.mjs";
 import {
   OFFSTAGE_STEPS,
@@ -220,10 +222,19 @@ export function lightPlays(s, round, acted, { perform, trimLog }) {
   const aboard = getPlanRanker()
     ? actorIds.filter((id) => eligible(id) && transportPlace(s.actors[id].place))
     : [];
+  const factionPulse = [];
+  if (getPlanRanker()) {
+    for (const f of factions()) {
+      const pool = membersOf(s, f).filter(eligible).sort();
+      if (pool.length) factionPulse.push(pool[s.turn % pool.length]);
+    }
+  }
   const due = new Set([
     ...dueOffstageResidents(s, () => actorIds.filter((id) => !watch.has(id) && eligible(id)).sort()),
     ...fighting,
     ...aboard,
+    ...factionPulse,
+    ...(eligible(shieldlessGuardId) && unclaimedShields(s).length ? [shieldlessGuardId] : []),
   ]);
   const played = [];
   for (const id of [...new Set([...due, ...watch])].sort()) {
@@ -342,10 +353,32 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
       (rangeOf(s, id) !== null || s.actors[id].homeward || onDuty(s, id)),
   );
   const start = walkers.length ? s.turn % walkers.length : 0;
+  const rotated = [...walkers.slice(start), ...walkers.slice(0, start)];
+  const ordered = [];
+  const picked = new Set();
+  const walkerSet = new Set(walkers);
+  if (walkerSet.has(shieldlessGuardId) && unclaimedShields(s).length) {
+    picked.add(shieldlessGuardId);
+    ordered.push(shieldlessGuardId);
+  }
+  if (getPlanRanker()) {
+    for (const f of factions()) {
+      const pool = membersOf(s, f).filter((id) => walkerSet.has(id)).sort();
+      if (pool.length) {
+        const pick = pool[s.turn % pool.length];
+        if (!picked.has(pick)) {
+          picked.add(pick);
+          ordered.push(pick);
+        }
+      }
+    }
+  }
+  for (const id of rotated) if (!picked.has(id)) ordered.push(id);
+  const stepLimit = getPlanRanker() ? OFFSTAGE_STEPS + factions().length : OFFSTAGE_STEPS;
   const moved = [];
   let steps = 0;
-  for (const id of [...walkers.slice(start), ...walkers.slice(0, start)]) {
-    if (steps >= OFFSTAGE_STEPS) break;
+  for (const id of ordered) {
+    if (steps >= stepLimit) break;
     const a = s.actors[id],
       here = a.place,
       home = homeOf(id, s),
@@ -391,7 +424,7 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
     let target = ashore || stop;
     if (!target && open && (!settled || bedtime(s, id)) && here !== home && walksHome(s, id))
       target = home;
-    if (!target && !settled && !held(s, id) && daytime && seeks(s, id))
+    if (!target && !settled && !held(s, id) && (daytime || (id === shieldlessGuardId && unclaimedShields(s).length)) && seeks(s, id))
       target = goal;
     if (!target || target === here) continue;
     steps += 1;
