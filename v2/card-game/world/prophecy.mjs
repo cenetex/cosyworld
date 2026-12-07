@@ -56,6 +56,23 @@ export function takeDoomCard(s, id) {
 export const doomCount = (s, percent) =>
   Math.max(1, Math.round((Object.keys(s.actors).filter((id) => !dormant(s, id)).length * percent) / 100));
 
+const OTHER_FATES = ["blind", "mute", "exile", "raving", "mad"];
+
+function prophecyFates(id, made, count, totalTiers, rank) {
+  const mixedTiers = Math.max(1, totalTiers - 2);
+  if (made >= mixedTiers) return Array(count).fill("death");
+  const order = [...OTHER_FATES].sort(
+    (a, b) => rank(`fate:${id}:${a}`) - rank(`fate:${id}:${b}`) || a.localeCompare(b),
+  );
+  const start = made === 0 ? 0 : Math.max(1, count - 1) * made;
+  const includeDeath = made === 0 || count > 3;
+  return Array.from({ length: count }, (_, idx) =>
+    includeDeath && idx === 0
+      ? "death"
+      : order[(start + (includeDeath ? idx - 1 : idx)) % order.length],
+  );
+}
+
 export function settleProphecy(s, { level, rank, home }) {
   for (const [id, a] of Object.entries(s.actors)) {
     const shares = packPeople[id]?.prophesies;
@@ -67,14 +84,19 @@ export function settleProphecy(s, { level, rank, home }) {
     seen.level = now;
     if (s.items[packPeople[id].doomCard]) s.items[packPeople[id].doomCard].holder = id;
     if (shares[seen.made] === undefined) continue;
-    const count = doomCount(s, shares[seen.made]);
-    const doomed = Object.keys(s.actors)
-      .filter((other) => doomable(s, other, id))
-      .map((other) => [rank(`doom:${id}:${seen.made}:${other}`), other])
-      .sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1]))
-      .slice(0, count);
-    seen.made++;
-    for (const [, other] of doomed) layFate(s, other, id, "death");
+    const made = seen.made++;
+    const count = doomCount(s, shares[made]);
+    const fates = prophecyFates(id, made, count, shares.length, rank);
+    const picked = new Set();
+    for (const [slot, fate] of fates.entries()) {
+      const target = Object.keys(s.actors)
+        .filter((other) => !picked.has(other) && fateFits(s, other, id, fate))
+        .map((other) => [rank(`doom:${id}:${made}:${slot}:${other}`), other])
+        .sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1]))[0]?.[1];
+      if (!target) continue;
+      picked.add(target);
+      layFate(s, target, id, fate);
+    }
   }
   for (const [id, a] of Object.entries(s.actors)) {
     if (!doomDue(s, id)) continue;

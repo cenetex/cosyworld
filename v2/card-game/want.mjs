@@ -516,19 +516,22 @@ export function wantCandidates(
 }
 export function nextWant(s, actor, api, previous = null) {
   if (wantless(actor) || elysiumResidentAnchored(s, actor)) return null;
-  const staged = stagedNext(s, actor, previous);
-  if (staged || packPeople[actor]?.watchItem) return staged;
-  const thick = previous?.from === HEARD_FROM && authoredWant(actor);
+  const a = s.actors[actor];
+  const doomed = Boolean(a?.doom && !a.fate && !api.player(actor) && !humanAvatarIds.includes(actor));
+  const staged = doomed ? null : stagedNext(s, actor, previous);
+  if (staged || (!doomed && packPeople[actor]?.watchItem)) return staged;
+  const thick = !doomed && previous?.from === HEARD_FROM && authoredWant(actor);
   if (thick && validTarget(s, thick.kind, thick.target) && !lostOf(s, thick))
     return heldWant(s, thick);
-  const a = s.actors[actor];
-  const heard = heardWant(
-    s,
-    actor,
-    api,
-    [previous?.target, s.turn - (a.gaveUp?.turn ?? -CONTENT_TURNS) < CONTENT_TURNS && a.gaveUp.target],
-    travels(actor, s) || Boolean(api.wanders?.(actor)),
-  );
+  const heard = doomed
+    ? null
+    : heardWant(
+        s,
+        actor,
+        api,
+        [previous?.target, s.turn - (a.gaveUp?.turn ?? -CONTENT_TURNS) < CONTENT_TURNS && a.gaveUp.target],
+        travels(actor, s) || Boolean(api.wanders?.(actor)),
+      );
   if (heard) return heard;
   const roll = runHash(s, `want:${actor}:${s.turn}`);
   let pool = wantCandidates(s, actor, api, previous);
@@ -536,6 +539,12 @@ export function nextWant(s, actor, api, previous = null) {
     a.visited = [a.place];
     a.talked = a.talked.filter((id) => s.actors[id]?.place === a.place);
     pool = wantCandidates(s, actor, api, previous);
+  }
+  if (!pool.length && doomed && (travels(actor, s) || Boolean(api.wanders?.(actor)))) {
+    const reach = api.reachable(actor).filter((p) => p !== a.place && p !== previous?.target);
+    pool = (reach.length ? reach : api.reachable(actor).filter((p) => p !== a.place))
+      .map((p) => `place:${p}`)
+      .sort();
   }
   if (!pool.length) pool = wantCandidates(s, actor, api, previous, true);
   if (!pool.length) pool = wantCandidates(s, actor, api, null, true, true);
@@ -765,7 +774,7 @@ export function settleWants(s, actors, api, action = null, stale = []) {
         commitMet(s, id, api, met, held);
         if (stale.includes(id)) continue;
         helped(s, id, api, action, met, held, beforeXp);
-        if (a.content) setWant(a, stagedNext(s, id, held));
+        if (a.content && !a.doom) setWant(a, stagedNext(s, id, held));
       }
   }
   return met;
@@ -872,7 +881,7 @@ function commitMet(s, id, api, met, held = null) {
   if (api.player(id) || a.under) releaseQuest(a, want);
   else a.want = null;
   if (!api.player(id) && !a.want) {
-    const staged = stagedNext(s, id, want);
+    const staged = a.doom && !a.fate ? null : stagedNext(s, id, want);
     if (staged) setWant(a, staged);
     else a.content = true;
   }
@@ -946,18 +955,31 @@ export function reviseStalledWants(s, actors, api, before = s) {
       giveUp(s, id, api);
   }
   for (const id of Object.keys(s.actors).sort()) {
-    const want = s.actors[id].want;
+    const a = s.actors[id], want = a.want;
+    const doomed = Boolean(a.doom && !a.fate);
+    const roams = doomed && (travels(id, s) || Boolean(api.wanders?.(id)));
+    const unreachableDoom =
+      roams &&
+      want &&
+      ((want.kind === "place" && want.target !== a.place && !api.reachable(id).includes(want.target)) ||
+        (want.kind === "person" &&
+          (!entityActive(s, want.target) ||
+            (s.actors[want.target]?.place !== a.place &&
+              !api.reachable(id).includes(s.actors[want.target]?.place)))));
     if (
       want &&
       want.step?.verb !== "call" &&
+      !(want.step?.verb === "give" && rootHolder(s, want.target) === id && !doomed) &&
       !elysiumResidentAnchored(s, id) &&
-      !packPeople[id]?.watchItem &&
+      (doomed || !packPeople[id]?.watchItem) &&
       !api.player(id) &&
       !humanAvatarIds.includes(id) &&
-      s.turn - stallStart(s, id, want, api) >= STALL_TURNS &&
+      ((doomed && want.step?.verb === "lay") ||
+        unreachableDoom ||
+        s.turn - stallStart(s, id, want, api) >= (doomed ? 24 : STALL_TURNS)) &&
       entityActive(s, id) &&
       !accepted(s, id) &&
-      !asleep(s, id, want, api)
+      (doomed || !asleep(s, id, want, api))
     )
       giveUp(s, id, api);
   }
