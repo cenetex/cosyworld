@@ -6,14 +6,14 @@ import { itemStateArt } from "./item-art.mjs";
 import { resolveEscape, transitionFoldHand, transitionHandTap } from "./hand-state.mjs";
 import { createHandDock, setStyle } from "./hand-dock.mjs";
 import { createPackTable } from "./pack-table.mjs";
-import { createStageScenery } from "./stage-scenery.mjs";
+import { createStageView } from "./stage-view.mjs";
+import { createDialogueStack } from "./dialogue-stack.mjs";
+import { createSharedTable } from "./shared-table.mjs";
 import { createCombatTravel } from "./combat-travel.mjs";
 import { createHandCards } from "./hand-cards.mjs";
 import { createActionPanel } from "./action-panel.mjs";
-import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, seatActors, retiredSave, SAVE_SCHEMA, packMedia, currentActor, places, placeText, people, things, nameOf, rootHolder, fateCardOf, fateName, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
+import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, retiredSave, SAVE_SCHEMA, packMedia, currentActor, places, people, things, nameOf, rootHolder, fateCardOf, fateName, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
-import { firstFoolBeat } from "./first-fool-view.mjs";
-import { pondSignalBeat } from "./pond-signal-view.mjs";
 import { createFigureFramer } from "./figure-frame.mjs";
 import { createElysiumPortrait, UNNAMED_ELYSIUM_RESIDENT } from "./elysium-portrait.mjs";
 import {
@@ -25,27 +25,10 @@ import {
 } from "./title-intro.mjs";
 import { count, lineCounter, metWants, playCounter, startMetrics } from "./metrics.mjs";
 import { imageUrl } from "./images.mjs";
-import coreLocations from "./assets/staging/core.json" with { type: "json" };
-import greekLocations from "./assets/staging/greek.json" with { type: "json" };
-import worldLocations from "./assets/staging/worlds.json" with { type: "json" };
-import { createPreferredLocationsView } from "./preferred-locations-view.mjs";
 import { cardLevel, levelTier } from "./rarity.mjs";
 import { finishCardReveal, revealCard } from "./card-reveal.mjs";
 import { turnPlan } from "./pack-opening.mjs";
-import {
-  fadeGhost,
-  fixedGhost,
-  pinGhost,
-  releaseGhosts,
-} from "./card-ghost.mjs";
-import {
-  STACK_CLEAR_MS,
-  STACK_FADE_MS,
-  STACK_LEAVE_MS,
-  STACK_MS,
-  STACK_NEARER,
-  createBeatMotion,
-} from "./beat-motion.mjs";
+import { releaseGhosts } from "./card-ghost.mjs";
 import {
   EXIT_MAX,
   EXIT_MS,
@@ -82,20 +65,11 @@ import {
   createLockedBoxes,
   isLockedBox,
 } from "./locked-box.mjs";
-import { fadeInRevealed, revealedStage } from "./stage-reveal.mjs";
 import {
-  phase,
-  isStaleRefusal, isUncertainRefusal,
-  revealedBeat,
-  tapPrompt,
+  isStaleRefusal,
   handFocusId,
-  holdDialogueChoice,
   roomCardOrder,
-  showPendingSpeech,
-  THINKING_GRACE_MS,
 } from "./presentation.mjs";
-import { transformPortrait } from "./card-level-up.mjs";
-import { crossedPortraitTier } from "./rarity-portraits.mjs";
 import {
   isQuestId,
   isTarotKey,
@@ -108,32 +82,13 @@ import {
   tarotArtSeen,
   tarotArtKey,
 } from "./quest-card.mjs";
-import { actionScene, questScreen } from "./quest-screen.mjs";
 import { besideOwners, notBehindOwners, questStack, tableOwner, tableQuests } from "./quest-hand.mjs";
 import { createLandingWorld, newRunSeed } from "./pack-landing.mjs";
 import { beginPipJourney, createPipWorld, pipHeard } from "./pip-landing.mjs";
-import { flipStagePortrait, portraitFraming } from "./portrait-facing.mjs";
-import { isNight, locationDaylight } from "./daylight.mjs";
-import { renderWeather } from "./weather-view.mjs";
-import { renderStageLight } from "./stage-light-view.mjs";
-import { renderCoordinateReadout } from "./coordinate-view.mjs";
-import {
-  UNPAINTED_NIGHT_TINT,
-  gradeStrength,
-  placeLight,
-} from "./stage-light.mjs";
+import { locationDaylight } from "./daylight.mjs";
 import { asleepView, createSleepView } from "./sleep-view.mjs";
 import { createReadView } from "./read-view.mjs";
-import { DREAMING_LABEL, DREAM_TIER, withDream } from "./dream-card.mjs";
-import { paintGlimpse } from "./glimpse-card.mjs";
-import {
-  CHANGE_FADE_MS,
-  CROSSFADE_MS,
-  crossfadeImage,
-  fadeLayer,
-  hauntScene,
-  installScaresToggle,
-} from "./transitions.mjs";
+import { installScaresToggle } from "./transitions.mjs";
 import { installSettingsCards } from "./settings-screen.mjs";
 import { newGameCard, settingsBeat } from "./settings-cards.mjs";
 import { leavePage } from "./page-fade.mjs";
@@ -142,33 +97,13 @@ import { showWorldTier } from "./world-level.mjs";
 import { worldLogoKey } from "./title-logo.mjs";
 import { createMemoryProse, memoriesSection, innerLifeChain, innerLifeSection, personaSection } from "./inner-life.mjs";
 import { characterSheet, characterSheetSection } from "./character-sheet.mjs";
-import { combatBeats, lastSeq } from "./combat-beats.mjs";
-import {
-  beatSummary,
-  plainWaitEntry,
-  sceneBeats,
-  withPending,
-} from "./beats.mjs";
-import {
-  installCombatSpeed,
-  renderStandingResolve,
-} from "./combat-view.mjs";
-import {
-  installSharedControls,
-  renderRoomStatus,
-  sharedReadingLine,
-  sharedDealUnread,
-  sharedReadingState,
-  sharedNextLine,
-  sharedSilentLines,
-  sharedSpeechState,
-  sharedVoiceReference,
-  hasSharedPlace,
-  humanAvatars,
-} from "./shared.mjs";
+import { combatBeats } from "./combat-beats.mjs";
+import { plainWaitEntry } from "./beats.mjs";
+import { installCombatSpeed } from "./combat-view.mjs";
+import { installSharedControls } from "./shared.mjs";
 import { PLAYING_KEY } from "./avatar-world.mjs";
 import { openTableSession } from "./table-session.mjs";
-import { createNarrator, requestNarrative, silentLines, silentSpeakers, SILENT_TEXT } from "./narrative.mjs";
+import { createNarrator, requestNarrative, silentLines, silentSpeakers } from "./narrative.mjs";
 import { signedRequest } from "./signed-words.mjs";
 import { rememberLocalUpgrades, wearLocalUpgrades } from "./scarves.mjs";
 import { carryUpgrades } from "./local-carry.mjs";
@@ -190,9 +125,6 @@ import {
   writeSave,
 } from "./save-guard.mjs";
 import {
-  createTextReveal,
-  createRevealPainter,
-  letterSpans,
   createSpeechSounds,
   createExchange,
   createPlayQueue,
@@ -200,27 +132,21 @@ import {
   afterDeadline,
   waitForScene,
 } from "./dialogue.mjs";
-import { nameLetters, namedText } from "./card-names.mjs";
+import { namedText } from "./card-names.mjs";
 import { createPagedReveal } from "./speech-pages.mjs";
 import { createSpeechText } from "./speech-text.mjs";
-import { hiddenFor, unlockedSince } from "./unlock-view.mjs";
+import { hiddenFor } from "./unlock-view.mjs";
 import {
   currentScene,
   isSceneText,
-  sceneCast,
   nextSpeaker,
-  sceneStaging,
   selectedHandItem,
-  portrait,
   placeCardArt,
-  locationVariant,
-  stageOf,
   lampLitHere,
 } from "./scene.mjs";
 import {
   availableCards,
   cardPlay,
-  playLabel,
   restPlays,
   gateBoxLabel,
   settledChoice,
@@ -305,6 +231,9 @@ function node(tag, text, className) {
 }
 // The action beat's state is declared before boot, which can block the save.
 let actionPanel = null;
+let stageView = null;
+let dialogueStack = null;
+let sharedTable = null;
 let freshStart = null;
 function blockSave(words) {
   unblockSave();
@@ -346,11 +275,7 @@ function freshStartBeat() {
 let restedChoice = null,
   restedRevision = null;
 // What the dialogue box shows now (presentation.mjs).
-let shownPhase = null;
 let reviewing = false;
-// Since when only committed plays' words have kept the Thinking card.
-let thinkingSince = null;
-let thinkingGrace = null;
 // Nothing floats over the stage. A failure the player must see (a refused
 // play, an unsaved world, a lost connection, a nudge) reads on the action
 // beat's status line; a pending play reads on its own button.
@@ -485,7 +410,6 @@ const stageReveals = new Set();
 const fresh = new Set();
 // The level each card last showed, so a rise plays on the card itself.
 const shownLevels = new Map();
-const shownStageLevels = new Map();
 const tarotLocks = createLockedBoxes({ retainAbsent: false });
 const coveredCards = new Set();
 let openingHeld = false;
@@ -587,7 +511,6 @@ const shownHeld = () =>
   [heldItem(world, currentActor(world))].filter(
     (id) => id && availableCards(world).includes(id) && !cardIsCovered(id),
   );
-const readerState = () => sharedReadingState(sharedSession.state, selfKnown());
 function rememberCards() {
   try {
     localStorage.setItem(SEEN_KEY, JSON.stringify([...encountered]));
@@ -636,7 +559,7 @@ function loadSeen(reset = false) {
   }
   fresh.clear();
   shownLevels.clear();
-  shownStageLevels.clear();
+  stageView?.clearShownStageLevels();
   tarotLocks.clear();
   shownQuests = [];
   seenEventSeq = null;
@@ -671,16 +594,8 @@ if (localBackups) {
     void localBackups.flush();
   });
 }
-// Effect captions being written onto a card (inscribe()), with their pens.
-const inscribing = new Map();
 const seenCaptions = new Set();
-let shownCaptions = { key: null, count: 0 };
-// Each shared reader keeps their own place in the room’s dialogue.
-let sharedLineSeq = null;
-let sharedAdvanceRequested = false;
-let sharedLineStart = null;
 let storyStatus = "ready",
-  renderedCast = "",
   renderedHand = "",
   renderedHandRevision = null,
   renderedHandPlace = null,
@@ -689,8 +604,6 @@ let storyStatus = "ready",
   cardsCooling = false,
   // The beat stepped back to while reviewing, by beat key.
   reviewBeat = null,
-  announcedBeat = null,
-  frontCaptions = [],
   pendingSpeaker = null,
   sceneSpeakers = [];
 // Release the hand if words are still on the way after this. A new play
@@ -726,12 +639,7 @@ function asleepWorld(w) {
 }
 function shownWorld() {
   const lines = sharedSession
-    ? sharedSilentLines(
-        sharedSession.state,
-        world.actors[currentActor(world)].place,
-      )
-        .filter((line) => world.log.some((entry) => entry.seq < line.seq))
-        .map((line) => ({ ...line, speaker: nameOf(line.actorId) }))
+    ? sharedTable.silentLines(world)
     : silence.turn === world.turn
       ? silence.lines
       : [];
@@ -742,62 +650,37 @@ function shownWorld() {
     log.splice(log.findLastIndex((entry) => entry.seq < line.seq) + 1, 0, line);
   return { ...world, log };
 }
-async function prepareStage() {
-  await getTravelShown();
-  await waitForScene(
-    [
-      ...[
-        $("backdrop"),
-        ...$("stage").querySelectorAll(".stage-figure, #cast img"),
-      ].map((image) => image.decode()),
-      ...entrances.values(),
-      ...exits.values(),
-    ],
-    10000,
-  );
-}
 async function prepareScene() {
-  await prepareStage();
+  await stageView.prepareStage();
   await discoveryDone;
 }
 function selectionBlocked() {
   return (
     saveBlocked || pipLeaving || holdingChoice ||
     covering ||
-    Boolean(sharedSession && !hasSharedPlace(sharedSession.state))
+    Boolean(sharedSession && !sharedTable.hasPlace())
   );
 }
-// The player's latest shared play, from sending until the table settles it.
-let sharedPlay = null;
-let sharedSending = false;
 let holdingChoice = false;
-let sharedRefusal = null;
-let sharedNoticeSeen;
-function ownSharedEntry() {
-  return sharedSession?.state.queue?.find(
-    (entry) => entry.actor === currentActor(world),
-  );
-}
-const ownSharedQueued = () => ["waiting", "retry"].includes(ownSharedEntry()?.status);
 const localWordsPending = () => !sharedSession && storyStatus === "pending";
 const onlyWordsPending = () => onlyWordsOwed(exchange, localWordsPending());
 const playQueue = createPlayQueue({
   ready: () =>
     (!cardsCooling || onlyWordsPending()) &&
     performance.now() >= swapEnd &&
-    ((!exchange.current && !queuedChoice) || onlyWordsPending()) &&
+    ((!exchange.current && !dialogueStack.getQueuedChoice()) || onlyWordsPending()) &&
     reveal.complete &&
     (!sharedSession ||
-      (!sharedSending && !ownSharedQueued())) &&
+      (!sharedTable.isSharedSending() && !sharedTable.ownSharedQueued())) &&
     !selectionBlocked() &&
     !document.hidden &&
     !document.querySelector("dialog[open], .world-menu:popover-open"),
   play: (action, revision) => {
     if (action.sleep) selectCards([]);
-    restedChoice = action.sleep ? null : choiceKey();
+    restedChoice = action.sleep ? null : dialogueStack.choiceKey();
     restedRevision = world.revision;
     count(playCounter(action));
-    if (sharedSession) void submitSharedPlay(action);
+    if (sharedSession) void sharedTable.submitSharedPlay(action);
     else performAction(action, revision);
   },
   changed: () => {
@@ -844,7 +727,7 @@ function updateCardCooldown() {
   if (handFocusOwed && !covering) restoreHandFocus();
 }
 const exchange = createExchange({
-  holdLast: () => queuedChoice || restedChoice !== null,
+  holdLast: () => dialogueStack.getQueuedChoice() || restedChoice !== null,
   prepare: prepareScene,
   show: (line) => {
     pendingSpeaker = null;
@@ -865,7 +748,7 @@ const exchange = createExchange({
     if (value && storyStatus === "pending")
       handTimer = setTimeout(releaseHand, HAND_WAIT);
     if (!value) {
-      queuedChoice = false;
+      dialogueStack.setQueuedChoice(false);
       pendingSpeaker = null;
       renderScene();
       queueMicrotask(() => {
@@ -875,21 +758,6 @@ const exchange = createExchange({
   },
 });
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const {
-  animate: animateStack,
-  foldGhost,
-  frontGhost,
-  placePreviousBeat,
-  playMotion,
-  stackGhost,
-} = createBeatMotion({
-  front: $("speech-row"),
-  behind: $("beat-behind"),
-  panel: $("action-beat"),
-  dialogue: document.querySelector(".dialogue"),
-  reduced: () => reducedMotion.matches,
-  setStyle,
-});
 // Wide screens rest the hand as a small deck beside the dialogue; raising it
 // slides both into the phone layering. Keep in step with style.css.
 const wideLayout = matchMedia(
@@ -929,8 +797,9 @@ function listenerCardPending() {
   const deal = listenerDeal(world, currentActor(world));
   if (!deal) return false;
   return sharedSession
-    ? sharedDealUnread(sharedSession.state, deal, sharedLineSeq ?? -Infinity,
-        (line) => completedSpeech.has(lineKey(line, deal.locationId))) ||
+    ? sharedTable.dealUnread(deal, (line) =>
+        completedSpeech.has(lineKey(line, deal.locationId)),
+      ) ||
       (characterSpeech.busy && shownSceneLine?.turn === deal.turn)
     : exchange.active;
 }
@@ -998,38 +867,6 @@ const speechText = createSpeechText({
   repage: () => reveal.repage(),
   stopSounds: () => speechSounds.stop(),
 });
-function replyPending() {
-  return sharedSession
-    ? Boolean(shownSceneLine && storyStatus === "pending" &&
-        !sharedNextLine(readerState(), shownSceneLine.locationId, shownSceneLine.seq))
-    : exchange.waiting;
-}
-function updateSpeechControls(complete) {
-  complete &&= inscribing.size === 0;
-  const waiting = !reviewing && replyPending() && !reveal.morePages;
-  const { frontIndex, liveIndex, pending } = stackView;
-  const own = frontIndex === liveIndex && pending?.own;
-  const cancel = own?.cancel && (thinkingArmed ? "Confirm" : own.committed ? "Stop waiting" : "Cancel");
-  const sharedForward = sharedSession && shownSceneLine && !sharedAdvanceRequested &&
-    (ownPlayInFlight() || sharedNextLine(readerState(), shownSceneLine.locationId, shownSceneLine.seq));
-  const forward = reveal.morePages || (reviewing && (frontIndex < liveIndex || choiceInStack())) ||
-    exchange.hasNext || sharedForward || queuedChoice || (restedChoice !== null && Boolean(exchange.current));
-  const label = reviewing ? "Step forward to a later beat" : "Continue to the next beat";
-  const dreamTap = sleepView.dreamTap;
-  const cue = dreamTap !== null
-    ? tapPrompt(dreamTap, dreamTap !== "Finish", dreamTap === "Continue" ? "Continue the dream" : dreamTap || "Dream")
-    : cancel
-      ? tapPrompt(cancel, true, cancel === "Cancel" ? "Cancel play" : cancel)
-      : tapPrompt(forward && !waiting ? "Continue" : "", complete, forward ? label : "The latest beat");
-  const button = $("dialogue-advance"), hint = $("speech-hint");
-  button.dataset.revealing = String(dreamTap === null ? !complete && !cancel : dreamTap === "Finish");
-  const waitingLine = dreamTap === null && complete && waiting && !cancel && $("story-status").hidden;
-  if (dreamTap === "") button.setAttribute("aria-disabled", "true");
-  else button.removeAttribute("aria-disabled");
-  button.setAttribute("aria-label", waitingLine ? "Thinking about the next reply" : cue.label);
-  hint.textContent = waitingLine ? "Thinking…" : cue.hint;
-  hint.hidden = button.hidden || !hint.textContent;
-}
 const readView = createReadView({ opened: () => pauseSpeech(), closed: (book) => { lastHandFocus = book; document.activeElement?.blur(); restoreHandFocus(); } });
 const sleepView = createSleepView({
   stage: $("stage"),
@@ -1070,7 +907,7 @@ const reveal = createPagedReveal({
     if (speechKey !== value.key) {
       speechKey = value.key;
       completedSpokenLine = null;
-      const reference = sharedVoiceReference(sharedSession?.state, shownSceneLine);
+      const reference = sharedTable.voiceReference(shownSceneLine);
       voicedLine =
         voicedSceneLine(shownWorld(), shownSceneLine) &&
         (!sharedSession || Boolean(reference));
@@ -1085,23 +922,29 @@ const reveal = createPagedReveal({
       $("speech-announcement").textContent = "";
     }
     if (speechText.paint(value)) {
-      updateSpeechControls(value.pageComplete);
+      dialogueStack.updateSpeechControls(value.pageComplete);
       // A read line lets a play in flight show its Thinking card.
       queueMicrotask(() =>
-        value.complete && ownPlayInFlight() ? renderScene() : syncPhase(),
+        value.complete && ownPlayInFlight()
+          ? renderScene()
+          : dialogueStack.syncPhase(),
       );
     }
     // Only the newest beat is announced, never one stepped back to.
-    if (value.complete && !reviewing && announcedBeat !== value.key) {
-      announcedBeat = value.key;
+    if (
+      value.complete &&
+      !reviewing &&
+      dialogueStack.getAnnouncedBeat() !== value.key
+    ) {
+      dialogueStack.setAnnouncedBeat(value.key);
       $("speech-announcement").textContent = [
         expressionLabel(
           { ...voiced(shownWorld(), value.speaker, people[value.speaker]), name: voidSpeaker(value.speaker) || visibleText(nameOf(value.speaker)) }, value.text),
-        ...frontCaptions,
+        ...dialogueStack.getFrontCaptions(),
       ].join(" ");
     }
     if (value.complete) {
-      updateSpeechControls(true);
+      dialogueStack.updateSpeechControls(true);
       completedSpeech.add(value.key);
       elysiumPortrait.observe(world, currentActor(world), shownSceneLine);
       sleepView.revealed(value.key);
@@ -1119,7 +962,7 @@ reducedMotion.addEventListener("change", () => {
   if (reducedMotion.matches) {
     actionPanel?.finishReveal();
     reveal.finish();
-    finishInscribing();
+    dialogueStack.finishInscribing();
     speechSounds.stop();
     for (const motion of handMotions.values()) motion.finish();
   }
@@ -1372,7 +1215,7 @@ function keepHeldSelection(before, action = null) {
   // The avatar's open stacks stay open after a deed, including a last gift.
   for (const id of expandedHolders) if (!hand.includes(id)) expandedHolders.delete(id);
   // The completed play's beat rests until its reply is tapped away.
-  if (restedChoice !== null) restedChoice = choiceKey();
+  if (restedChoice !== null) restedChoice = dialogueStack.choiceKey();
 }
 const placeHere = () => world.actors[currentActor(world)].place;
 const stackedPlace = (id) =>
@@ -1537,7 +1380,7 @@ function uncover(
       ? art ? `New card: ${displayName(art)}.` : "New card."
       : `New card: ${displayName(id)}.`;
   if (openingHeld && openingWordsDue() && avatarKnown()) resumeScene();
-  if (sharedSession) syncSharedLine();
+  if (sharedSession) sharedTable.syncSharedLine();
 }
 // Every card turn plays its reveal, chime and flip at its tier
 // (pack-opening.mjs turnPlan). A card turned from a pack, by a tap, by its
@@ -1575,8 +1418,8 @@ const {
 });
 function choose(id) {
   if (finishCardReveal(id) || selectionBlocked()) return;
-  if (reviewing) returnToLive();
-  queueChoice();
+  if (reviewing) dialogueStack.returnToLive();
+  dialogueStack.queueChoice();
   const fated = fateCardOf(world, id);
   if (fated) {
     dropQueuedPlay();
@@ -1598,7 +1441,7 @@ function choose(id) {
     {
       id, actor, placeHere: placeHere(), room, roomLocks,
       packState: pack.state, packHas: pack.has(id), packTop: Boolean(pack.frameFor(id)?.top),
-      packRunning: pack.running, meeting, isThing: Boolean(things[id]), choiceKey: choiceKey(),
+      packRunning: pack.running, meeting, isThing: Boolean(things[id]), choiceKey: dialogueStack.choiceKey(),
       isClosed: cardIsClosed(id), closedOf: cardIsClosed, isPlace: (card) => Boolean(places[card]),
       holder: tableHolder(world, id), isSharedMeal: sharedMeal(world, [...selected, id]),
       part: expandedHolders.has(actor) ? avatarStack(id) : null, cameFrom: cameFrom(), atHere,
@@ -1662,17 +1505,17 @@ function commit(cards, revision) {
 }
 function commitAction(action, revision, renderedAt = -Infinity) {
   if (selectionBlocked()) return;
-  queueChoice();
+  dialogueStack.queueChoice();
   if (renderedAt >= lastPlayAt && performance.now() - lastPlayAt < SETTLE_MS)
     return;
   // The same play chosen again keeps it; its Thinking card cancels it.
   if (playQueue.pending?.action.key === action.key) return;
   // A play leaves the hand where it is: raised stays raised. Its beat rests
   // at once; the Thinking card stands for it until its scene.
-  restedChoice = choiceKey();
+  restedChoice = dialogueStack.choiceKey();
   restedRevision = world.revision;
   // A new play earns its own grace before the hand returns.
-  thinkingSince = null;
+  dialogueStack.clearThinkingSince();
   tappedTurn.set(action, world.turn);
   playQueue.submit(action, revision);
 }
@@ -1855,7 +1698,7 @@ const {
     return face;
   },
   departHand: () => departHand(),
-  dropFigure: (figure) => dropFigure(figure),
+  dropFigure: (figure) => stageView.dropFigure(figure),
   syncHandDrop,
   updateCardCooldown,
   renderLog: () => renderLog(),
@@ -1864,7 +1707,7 @@ const {
   bumpTrip: () => ++trip,
   getTrip: () => trip,
   clearSwapFrom: () => { swapFrom = null; },
-  clearRenderedCast: () => { renderedCast = ""; },
+  clearRenderedCast: () => stageView.clearRenderedCast(),
 });
 function queueDiscoveries() {
   const version = trip;
@@ -1896,69 +1739,15 @@ export function clearActionBeat(beat) {
 function renderActions() {
   actionPanel.renderActions();
 }
+function syncActionBeat() {
+  if (dialogueStack) return dialogueStack.syncActionBeat();
+  const panel = document.querySelector(".action-panel");
+  const show = !$("play-status").hidden;
+  panel.hidden = !show;
+  panel.parentElement.dataset.action = String(show);
+  panel.parentElement.hidden &&= !show;
+}
 
-const choiceKey = () => `${selected.join("+")}:${questOpen}:${rowCollapsed}`;
-let queuedChoice = false;
-function queueChoice() {
-  const live = shownSceneLine && !reviewing && (sharedSession
-    ? !sharedAdvanceRequested && shownSceneLine.seq === sharedLineSeq
-    : exchange.current?.seq === shownSceneLine.seq);
-  queuedChoice = holdDialogueChoice({
-    queued: queuedChoice && !onlyWordsPending(), live, complete: reveal.complete,
-    speaking: characterSpeech.busy || (!sharedSession && !exchange.read),
-    next: live && !onlyWordsPending() && (exchange.hasNext || replyPending() ||
-      (sharedSession && sharedNextLine(readerState(), shownSceneLine.locationId, shownSceneLine.seq))),
-  });
-}
-function lingeringWords(inFlight, fresh) {
-  // A play still queued, sending or waiting at the table can be withdrawn;
-  // its Thinking card stands until the rules take it.
-  const committed =
-    inFlight &&
-    !playQueue.pending &&
-    !sharedSending &&
-    !["sending", "accepted"].includes(sharedPlay?.state) &&
-    ownSharedEntry()?.status !== "waiting";
-  if (!committed) {
-    thinkingSince = null;
-    clearTimeout(thinkingGrace);
-    return false;
-  }
-  if (thinkingSince === null) {
-    thinkingSince = performance.now();
-    clearTimeout(thinkingGrace);
-    thinkingGrace = setTimeout(syncPhase, THINKING_GRACE_MS);
-  }
-  return fresh || performance.now() - thinkingSince >= THINKING_GRACE_MS;
-}
-function presentPhase() {
-  if (restedChoice !== choiceKey()) restedChoice = null;
-  const packAsk = Boolean(packPrompt()), chosen = selected.length > 0 || questOpen || packAsk;
-  if ((!rowCollapsed || packAsk) && chosen && restedChoice === null) queueChoice();
-  if (!queuedChoice && restedChoice === null && exchange.read)
-    queueMicrotask(() => exchange.settleLast());
-  const inFlight = Boolean(stackView.pending) || Boolean(ownPlayInFlight());
-  if (restedChoice !== null && restedRevision !== world.revision && !inFlight && !exchange.active)
-    restedChoice = null;
-  return phase({
-    reviewing: reviewing && stackView.frontIndex < stackView.liveIndex,
-    revealing: queuedChoice || !reveal.complete || exchange.hasNext || inscribing.size > 0,
-    inFlight,
-    lingering: lingeringWords(inFlight, chosen && restedChoice === null),
-    raised: !rowCollapsed || packAsk,
-    chosen,
-    rested: restedChoice !== null,
-  });
-}
-function syncPhase() {
-  if (reviewing && actionPanel.hasAbandonQuest()) {
-    actionPanel.clearAbandonQuest();
-    renderActions();
-  }
-  actionPanel.syncActionReveal();
-  if (presentPhase() !== shownPhase) renderActions();
-  else syncActionBeat();
-}
 const handMotions = createHandMotions();
 const handEntries = createCardEntries();
 const entryKey = (frame) =>
@@ -2008,7 +1797,7 @@ const {
   tarotLocks,
   pack,
   sharedSession,
-  readerState,
+  readerState: () => sharedTable.readerState(),
   reveal,
   characterSpeech,
   getWorld: () => world,
@@ -2026,12 +1815,12 @@ const {
   getRoomFan: () => roomFan,
   setRoomFan: (value) => { roomFan = value; },
   setAvatarFan: (value) => { avatarFan = value; },
-  getShownPhase: () => shownPhase,
+  getShownPhase: () => dialogueStack.getShownPhase(),
   getReviewing: () => reviewing,
-  getQueuedChoice: () => queuedChoice,
+  getQueuedChoice: () => dialogueStack.getQueuedChoice(),
   getFeaturedRoomItem: () => featuredRoomItem,
   getListenerCardHeld: () => listenerCardHeld,
-  getSharedLineSeq: () => sharedLineSeq,
+  getSharedLineSeq: () => sharedTable.getSharedLineSeq(),
   setSwapFrom: (value) => { swapFrom = value; },
   cardIsCovered,
   cardIsClosed,
@@ -2065,9 +1854,9 @@ const {
   dragPlay,
   selectCards,
   dropQueuedPlay,
-  queueChoice,
-  returnToLive: () => returnToLive(),
-  advanceFront: () => advanceFront(),
+  queueChoice: () => dialogueStack.queueChoice(),
+  returnToLive: () => dialogueStack.returnToLive(),
+  advanceFront: () => dialogueStack.advanceFront(),
   commitAction,
   render: () => render(),
   renderActions: () => renderActions(),
@@ -2093,12 +1882,12 @@ actionPanel = createActionPanel({
   getReviewing: () => reviewing,
   getFreshStart: () => freshStart,
   freshStartBeat,
-  getSharedRefusal: () => sharedRefusal,
-  setSharedRefusal: (value) => { sharedRefusal = value; },
+  getSharedRefusal: () => sharedTable.getSharedRefusal(),
+  setSharedRefusal: (value) => sharedTable.setSharedRefusal(value),
   getLastWait: () => lastWait,
-  setShownPhase: (value) => { shownPhase = value; },
+  setShownPhase: (value) => dialogueStack.setShownPhase(value),
   setLastPlayAt: (value) => { lastPlayAt = value; },
-  presentPhase,
+  presentPhase: () => dialogueStack.presentPhase(),
   syncLayering,
   syncActionBeat: () => syncActionBeat(),
   packPrompt,
@@ -2118,74 +1907,195 @@ actionPanel = createActionPanel({
   visibleText,
   displayName,
   placeArt,
-  beatPortraitKey: (id) => beatPortraitKey(id),
-  releaseImages: (root) => releaseImages(root),
+  beatPortraitKey: (id) => dialogueStack.beatPortraitKey(id),
+  releaseImages: (root) => dialogueStack.releaseImages(root),
   pipPrelude,
   selectionBlocked,
   commitAction,
   showItemView,
   uncover,
   notice,
-  choiceKey,
+  choiceKey: () => dialogueStack.choiceKey(),
 });
-const showPreferredLocations = createPreferredLocationsView(
-  $("stage"),
-  $("stage-figures"),
-  $("cast"),
-);
-const { renderStage, renderHeldItem, renderFloorItems } = createStageScenery({
-  stage: $("stage"), backdrop: $("backdrop"), figures: $("stage-figures"),
-  floor: $("floor-items"), reducedMotion, startingPip, coveredCards,
-  stageReveals, elysiumPortrait, getWorld: () => world, node,
-  cardIsCovered, cardIsClosed, drawnPortrait, displayName, knownName, cardArt,
+// A line's reveal key, so a line read once stays whole.
+const lineKey = (line, place) =>
+  JSON.stringify([line.seq, line.entityId || line.actorId || place, line.text]);
+stageView = createStageView({
+  stage: $("stage"),
+  backdrop: $("backdrop"),
+  figures: $("stage-figures"),
+  floor: $("floor-items"),
+  cast: $("cast"),
+  keystoneCoordinates: $("keystone-coordinates"),
+  travelVeil: $("travel"),
+  reducedMotion,
+  startingPip,
+  coveredCards,
+  stageReveals,
+  entrances,
+  exits,
+  elysiumPortrait,
+  sleepView,
+  sharedSession,
+  node,
+  frameFigure,
+  releaseImages: (root) => dialogueStack.releaseImages(root),
+  getWorld: () => world,
+  getTrip: () => trip,
+  getTravelShown,
+  getFeaturedRoomItem: () => featuredRoomItem,
+  getListenerCardHeld: () => listenerCardHeld,
+  cardIsCovered,
+  cardIsClosed,
+  drawnPortrait,
+  displayName,
+  knownName,
+  cardArt,
+  placeHere,
 });
-function dropFigure(figure) {
-  // An image let go after it left the page is never freed (card-ghost.mjs).
-  releaseImages(figure);
-  figure.remove();
-}
-function leaveFigure(figure, remove = false) {
-  if (exits.has(figure) || figure.dataset.settling) return;
-  if (remove) figure.dataset.removing = "true";
-  figure.setAttribute("aria-hidden", "true");
-  if (reducedMotion.matches || $("travel").classList.contains("travelling")) {
-    if (remove) dropFigure(figure);
-    return;
-  }
-  const animation = figure.animate(
-    [
-      { opacity: 1, translate: "0 0" },
-      {
-        opacity: 0,
-        translate: `${figure.style.getPropertyValue("--exit-x")} 0`,
-      },
-    ],
-    { duration: 850, easing: "ease-in-out", fill: "forwards" },
-  );
-  const task = animation.finished
-    .catch(() => {})
-    .then(() => {
-      if (exits.get(figure) !== task) return;
-      if (remove) dropFigure(figure);
-      animation.cancel();
-      exits.delete(figure);
-    });
-  exits.set(figure, task);
-}
-function returnToLive() {
-  reviewing = false;
-  reviewBeat = null;
-  lineSeq = sharedSession ? sharedLineSeq : (exchange.current?.seq ?? null);
-  syncSpeechPlayback();
-  syncSharedLine();
-  renderScene();
-  if (!$("dialogue-advance").hidden) $("dialogue-advance").focus();
-}
+dialogueStack = createDialogueStack({
+  dialogue: document.querySelector(".dialogue"),
+  speechRow: $("speech-row"),
+  beatBehind: $("beat-behind"),
+  actionBeat: $("action-beat"),
+  actionPanelEl: document.querySelector(".action-panel"),
+  cardActions: $("card-actions"),
+  actionBeatHeading: document.querySelector(".action-beat-heading"),
+  playStatus: $("play-status"),
+  speaker: $("speaker"),
+  storyStatusEl: $("story-status"),
+  speakerPortrait: $("speaker-portrait"),
+  beatCaptions: $("beat-captions"),
+  dialogueText: $("dialogue-text"),
+  dialogueAdvance: $("dialogue-advance"),
+  speechHint: $("speech-hint"),
+  speechAnnouncement: $("speech-announcement"),
+  liveLine: $("live-line"),
+  reducedMotion,
+  node,
+  beatIcon,
+  namedSpan,
+  frameFigure,
+  elysiumPortrait,
+  sleepView,
+  reveal,
+  speechText,
+  speechSounds,
+  characterSpeech,
+  exchange,
+  playQueue,
+  sharedSession,
+  seenCaptions,
+  completedSpeech,
+  getActionPanel: () => actionPanel,
+  getWorld: () => world,
+  getSelected: () => selected,
+  getRowCollapsed: () => rowCollapsed,
+  getQuestOpen: () => questOpen,
+  getReviewing: () => reviewing,
+  setReviewing: (value) => { reviewing = value; },
+  getReviewBeat: () => reviewBeat,
+  setReviewBeat: (value) => { reviewBeat = value; },
+  getRestedChoice: () => restedChoice,
+  setRestedChoice: (value) => { restedChoice = value; },
+  getRestedRevision: () => restedRevision,
+  getLineSeq: () => lineSeq,
+  setLineSeq: (value) => { lineSeq = value; },
+  getShownSceneLine: () => shownSceneLine,
+  setShownSceneLine: (value) => { shownSceneLine = value; },
+  setSpeechKey: (value) => { speechKey = value; },
+  setCompletedSpokenLine: (value) => { completedSpokenLine = value; },
+  getStoryStatus: () => storyStatus,
+  setStoryStatus: (value) => { storyStatus = value; },
+  getPendingSpeaker: () => pendingSpeaker,
+  getCombatHeld: () => combatHeld,
+  getSharedLineSeq: () => sharedTable.getSharedLineSeq(),
+  getSharedLineStart: () => sharedTable.getSharedLineStart(),
+  isSharedAdvanceRequested: () => sharedTable.isSharedAdvanceRequested(),
+  setSharedAdvanceRequested: (value) => sharedTable.setSharedAdvanceRequested(value),
+  isSharedSending: () => sharedTable.isSharedSending(),
+  getSharedPlay: () => sharedTable.getSharedPlay(),
+  ownSharedEntry: () => sharedTable.ownSharedEntry(),
+  readerState: () => sharedTable.readerState(),
+  onlyWordsPending,
+  ownPlayInFlight,
+  syncLayering,
+  syncSpeechPlayback,
+  syncSharedLine: () => sharedTable.syncSharedLine(),
+  finishSpokenLine,
+  render: () => render(),
+  renderScene: () => renderScene(),
+  renderActions: () => renderActions(),
+  packPrompt,
+  cardIsCovered,
+  known,
+  displayName,
+  voidSpeaker,
+  tablePortrait,
+  drawnPortrait,
+  placeArt,
+  cardArt,
+  questArt,
+  pipPrelude,
+  lineKey,
+  sceneCards,
+});
+sharedTable = createSharedTable({
+  sharedSession,
+  playStatus: $("play-status"),
+  elysiumPortrait,
+  playQueue,
+  completedSpeech,
+  getWorld: () => world,
+  setWorld: (value) => { world = value; },
+  getSelected: () => selected,
+  setSelected: (value) => { selected = value; },
+  getEncountered: () => encountered,
+  getReviewing: () => reviewing,
+  setReviewing: (value) => { reviewing = value; },
+  setReviewBeat: (value) => { reviewBeat = value; },
+  setRestedChoice: (value) => { restedChoice = value; },
+  setLineSeq: (value) => { lineSeq = value; },
+  setSelectionRevision: (value) => { selectionRevision = value; },
+  setRenderedHand: (value) => { renderedHand = value; },
+  setPendingSpeaker: (value) => { pendingSpeaker = value; },
+  setCardsCooling: (value) => { cardsCooling = value; },
+  setStoryStatus: (value) => { storyStatus = value; },
+  setQueuedChoice: (value) => dialogueStack.setQueuedChoice(value),
+  setLastPlayAt: (value) => { lastPlayAt = value; },
+  isCovering: () => covering,
+  hasCombatRelease,
+  avatarKnown,
+  selfKnown,
+  cardIsCovered,
+  shownWorld,
+  readingPosition,
+  rememberReading,
+  rememberWait,
+  heldSelection,
+  keepHeldSelection,
+  selectCards,
+  lineKey,
+  notice,
+  render: () => render(),
+  renderActions: () => renderActions(),
+  renderScene: () => renderScene(),
+  restoreHandFocus,
+  cancelTravel,
+  travel,
+  presentCombat,
+  queueDiscoveries,
+  showActionBeat,
+  clearActionBeat,
+});
 function renderScene() {
   elysiumPortrait.sync(world);
   if (covering) return;
   releaseListenerCard();
-  const visibleText = elysiumPortrait.reader(coveredTextReader(world, cardIsCovered), cardIsCovered);
+  const visibleText = elysiumPortrait.reader(
+    coveredTextReader(world, cardIsCovered),
+    cardIsCovered,
+  );
   sleepView.observe(world, currentActor(world));
   const view = asleepWorld(shownWorld());
   const scene = currentScene(view, null, {
@@ -2194,940 +2104,16 @@ function renderScene() {
     review: reviewing || Boolean(sharedSession),
     covered: cardIsCovered,
   });
-  renderStage(scene.locationId);
-  renderCoordinateReadout($("keystone-coordinates"), world, currentActor(world), !reviewing && scene.locationId === placeHere() && !cardIsCovered(scene.locationId));
   const resolvedBeat = exchange.preparing || scene.line?.turn !== world.turn;
-  scene.slots = revealedStage({ cast: sceneCast(world) }, cardIsCovered).cast;
-  $("stage").dataset.placeCovered = String(cardIsCovered(scene.locationId));
-  $("stage").dataset.presentedRevision = String(world.revision);
   shownSceneLine = scene.line;
-  const img = $("backdrop");
-  const background = imageUrl(scene.background);
-  const stayed = img.dataset.place === scene.locationId;
-  const phase = scene.daylight?.phase || "day";
-  const nightfall = stayed && img.dataset.phase !== phase;
-  img.dataset.place = scene.locationId;
-  img.dataset.phase = phase;
-  img.dataset.source = scene.background;
-  $("stage").dataset.settled = String(stayed);
-  const sleepLight = sleepView.light(view.turn);
-  if (!sleepLight.hold)
-    crossfadeImage(img, background, {
-      duration:
-        !stayed || sleepLight.cut || reducedMotion.matches
-          ? 0
-          : nightfall
-            ? CROSSFADE_MS
-            : CHANGE_FADE_MS,
-    });
-  img.alt = coveredCards.has(scene.locationId)
-    ? ""
-    : stageOf(world, scene.locationId).alt ||
-      placeText(world, scene.locationId) ||
-      nameOf(scene.locationId);
-  if (scene.weather) img.alt += ` Weather: ${scene.weather.condition}.`;
-  if (scene.daylight) img.alt += ` ${scene.daylight.description}`;
-  img.dataset.locationVariant = scene.variant;
-  $("stage").dataset.timeOfDay = scene.daylight?.phase || "day";
-  // A painted night already carries its own dark; stage-light.json gives a
-  // place its own share and lights, such as the attic's lamp. A place with
-  // no night painting takes the full night grade, cooled.
-  const authored = placeLight(scene.locationId);
-  renderWeather($("stage"), scene.weather, { ease: stayed, ambience: sleepLight.hold ? null : authored.ambience });
-  let overlay = $("location-overlay");
-  if (scene.overlay && !overlay) {
-    overlay = node("img", undefined, "backdrop location-overlay");
-    overlay.id = "location-overlay";
-    overlay.hidden = true;
-    overlay.style.pointerEvents = "none";
-    img.after(overlay);
-  }
-  if (overlay) {
-    const overlaySource = imageUrl(scene.overlay);
-    if (scene.overlay && overlay.getAttribute("src") !== overlaySource)
-      overlay.src = overlaySource;
-    fadeLayer(overlay, Boolean(scene.overlay), {
-      duration: !stayed || reducedMotion.matches ? 0 : CHANGE_FADE_MS,
-    });
-    overlay.alt = scene.overlay
-      ? placeText(world, scene.locationId) || nameOf(scene.locationId)
-      : "";
-  }
-  const staging = sceneStaging(view, {
-    through: view.log.length - 1,
-    cast: scene.slots,
-    line: resolvedBeat ? null : scene.line,
-    activeSpeaker: resolvedBeat ? null : scene.activeSpeaker,
-    review: true,
-    currentState: true, floorCovered: cardIsClosed, floorLead: featuredRoomItem,
-    listenerOffering: !listenerCardHeld,
-    sharedPlays: sharedSession?.state.history,
-    preferredCatalog: {
-      ...coreLocations.places,
-      ...greekLocations.places,
-      ...worldLocations.places,
-    },
-  });
-  renderFloorItems(staging.floorItems);
-  $("cast").dataset.layout = staging.layout;
-  $("cast").dataset.count = String(staging.actors.length);
-  $("cast").dataset.shared = String(Boolean(sharedSession));
-  $("cast").style.setProperty("--cast-count", String(staging.actors.length));
-  const castKey = JSON.stringify(staging.actors.map(({ id }) => id));
-  if (castKey !== renderedCast) {
-    renderedCast = castKey;
-    const existing = new Map(
-      [...$("cast").children].map((el) => [el.dataset.avatar, el]),
-    );
-    const removed = [...existing.values()].filter(
-      (figure) =>
-        !staging.actors.some(({ id }) => id === figure.dataset.avatar),
-    );
-    $("cast").replaceChildren(
-      ...staging.actors.map(({ id }) => {
-        if (existing.has(id)) return existing.get(id);
-        const figure = node("div", undefined, "portrait");
-        figure.dataset.avatar = id;
-        if (stageReveals.delete(id))
-          fadeInRevealed(figure, { reduced: reducedMotion.matches });
-        const body = node("div", undefined, "portrait-body");
-        const image = node("img");
-        image.alt = "";
-        image.draggable = false;
-        body.append(image);
-        figure.append(body);
-        return figure;
-      }),
-      ...removed,
-    );
-    for (const figure of removed) leaveFigure(figure, true);
-  }
-  staging.actors.forEach((actor, index) => {
-    const { id } = actor;
-    const sleeping = actor.pose === "sleep";
-    const figure = $("cast").children[index];
-    figure.setAttribute("aria-label", displayName(id));
-    if (
-      figure.dataset.removing ||
-      (exits.has(figure) && actor.presence !== "departed")
-    ) {
-      // A returning actor keeps this figure after its earlier farewell.
-      exits.delete(figure);
-      delete figure.dataset.removing;
-      delete figure.dataset.settling;
-      for (const animation of figure.getAnimations()) animation.cancel();
-    }
-    figure.dataset.depth = actor.depth;
-    figure.dataset.framing = portraitFraming(actor.cutout);
-    figure.dataset.facing = actor.facing;
-    figure.dataset.gaze = actor.gazeTargetId || "";
-    figure.dataset.pose = actor.pose;
-    figure.style.setProperty("--stage-x", `${actor.x}%`);
-    figure.style.setProperty("--stage-size", `${actor.scale * 100}%`);
-    figure.style.setProperty("--stage-floor", `${actor.floor}%`);
-    figure.style.setProperty("--exit-x", actor.x < 50 ? "-28px" : "28px");
-    figure.style.setProperty(
-      "--lean",
-      actor.facing === "right" ? ".35deg" : "-.35deg",
-    );
-    const image = figure.querySelector("img"), drawn = drawnPortrait(id, sleeping),
-      source = drawn || imageUrl(actor.cutout), previous = image.getAttribute("src"),
-      from = shownStageLevels.get(id);
-    const level = cardLevel(view, id);
-    shownStageLevels.set(id, level);
-    image.decoding = "async";
-    image.fetchPriority = "high";
-    if (sleeping) frameFigure(image);
-    if (previous !== source) image.src = source;
-    if (previous !== source && !reviewing && (drawn || crossedPortraitTier(id, from, level)))
-      void transformPortrait(image, previous, {
-        reduced: reducedMotion.matches,
-      });
-    const threshold = solarForm(view, id)?.threshold;
-    if (threshold && !figure.dataset.solarThreshold && !sleeping && !reviewing)
-      void transformPortrait(image, imageUrl(`./${threshold}`), {
-        reduced: reducedMotion.matches,
-      });
-    if (threshold) figure.dataset.solarThreshold = "true";
-    else delete figure.dataset.solarThreshold;
-    image.dataset.source = actor.cutout;
-    image.dataset.flip = String(flipStagePortrait(actor.cutout, actor.facing));
-    figure.dataset.flip = image.dataset.flip;
-    // Everyone sees the same saved prop; target selection is presentation.
-    const held = heldItem(world, id);
-    renderHeldItem(
-      figure,
-      actor,
-      sleeping || cardIsCovered(held) ? null : held,
-    );
-    figure.classList.toggle(
-      "active",
-      !sleeping && scene.activeSpeaker === id && !resolvedBeat,
-    );
-    const left = actor.presence === "departed";
-    const wasLeft = figure.classList.contains("departed");
-    figure.classList.toggle("departed", left);
-    if (left && !wasLeft && !reviewing) leaveFigure(figure);
-    figure.setAttribute("aria-hidden", String(left));
-    const arrivalKey =
-      actor.movement?.kind === "arrive"
-        ? `${trip}:${world.turn}:${scene.locationId}`
-        : "";
-    const entering =
-      arrivalKey && figure.dataset.arrival !== arrivalKey && !reviewing;
-    figure.dataset.arrival = arrivalKey;
-    if (!arrivalKey) figure.classList.remove("entering");
-    if (entering) {
-      figure.classList.add("entering");
-      const version = trip;
-      const task = waitForScene([getTravelShown(), image.decode()]).then(
-        async () => {
-          if (
-            version !== trip ||
-            !figure.isConnected ||
-            figure.dataset.arrival !== arrivalKey
-          )
-            return;
-          figure.classList.remove("entering");
-          if (!reducedMotion.matches) {
-            await figure
-              .querySelector(".portrait-body")
-              .animate(
-                [
-                  {
-                    opacity: 0,
-                    translate: actor.x < 50 ? "-24px 0" : "24px 0",
-                  },
-                  { opacity: 1, translate: "0 0" },
-                ],
-                {
-                  duration: 850,
-                  delay:
-                    id !== currentActor(world) &&
-                    !actor.movement.companions.includes(currentActor(world))
-                      ? index * 420
-                      : 0,
-                  fill: "backwards",
-                  easing: "ease-out",
-                },
-              )
-              .finished.catch(() => {});
-          }
-        },
-      );
-      entrances.set(figure, task);
-      void task.finally(() => {
-        if (entrances.get(figure) === task) entrances.delete(figure);
-      });
-    }
-  });
-  showPreferredLocations(staging.actors, stageOf(world, placeHere()).focus, staging.paintedResident);
-  renderStageLight($("stage"), {
-    turn: sleepLight.turn,
-    strength: gradeStrength({
-      grade: authored.grade,
-      painted: Boolean(scene.daylight),
-      night: isNight({ turn: sleepLight.turn }),
-    }),
-    tint: scene.daylight ? null : UNPAINTED_NIGHT_TINT,
-    lamp: lampLitHere(view, scene.locationId),
-    pools: (authored.lights || []).filter((pool) => pool.item !== "lamp").map((pool) => ({
-      ...pool,
-      on: !pool.item || lampLitHere(view, scene.locationId),
-    })),
-    sky: authored,
-    ease: stayed && !sleepLight.cut,
-  });
-
-  // A reveal off stage (a place card, someone elsewhere) fades nothing later.
-  stageReveals.clear();
-  hauntScene($("stage"), scene.locationId, {
-    reduced: reducedMotion.matches,
-    url: (source) => imageUrl(source),
-  });
-  renderStandingResolve($("cast"), world, scene.locationId);
-  const sharedSpeech = sharedSession
-    ? sharedSpeechState(sharedSession.state, scene.locationId)
-    : null;
-  if (sharedSpeech) storyStatus = sharedSpeech.status;
-  const waitingSpeaker =
-    sharedSpeech?.status === "pending"
-      ? nextSpeaker(world, {
-          actor: sharedSession.state.queue.find(
-            (entry) => entry.status === "working",
-          )?.actor,
-        })
-      : pendingSpeaker;
-  const shared = Boolean(sharedSession);
-  const viewer = currentActor(world);
-  const liveThrough = sharedSession
-    ? (sharedLineSeq ?? sharedLineStart ?? -Infinity)
-    : exchange.active
-      ? (exchange.current?.seq ?? -Infinity)
-      : Infinity;
-  const hiddenSpeech = (line) =>
-    sleepView.hidesLine(line) ||
-    (line.seq > liveThrough && (shared || line.turn === world.turn));
-  // Queued shared plays commit before their words. While the room clock still
-  // has lines to read, later turns' actions wait for their own scene.
-  const shownTurn = sharedSession
-    ? view.log.find((entry) => entry.seq === liveThrough)?.turn
-    : undefined;
-  const moreToRead =
-    shownTurn !== undefined &&
-    Boolean(sharedNextLine(readerState(), scene.locationId, liveThrough));
-  const hiddenAction = (entry) =>
-    (moreToRead && entry.turn > shownTurn) ||
-    // A zero-turn change joins the stack after the reply being read.
-    // Its caption must leave that reply's Continue control in front.
-    ((sharedSession ? queuedChoice && !sharedAdvanceRequested : exchange.current) && entry.seq > liveThrough);
-  const scened = sceneBeats(view, {
-    viewer,
-    shared,
-    held: combatHeld,
-    hiddenSpeech,
-    hiddenAction,
-  });
-  const last = scened.findLast((beat) => beat.line)?.line;
-  const lineFirst = sharedSession
-    ? moreToRead || (last?.seq === sharedLineSeq && !sharedAdvanceRequested)
-    : Boolean(exchange.current) && (queuedChoice || !exchange.read || exchange.hasNext);
-  const own = ownPlayInFlight();
-  const pending = showPendingSpeech({
-    shared,
-    generating: (shared ? sharedSpeech.status : storyStatus) === "pending",
-    hasLine: shared ? sharedLineSeq !== null : Boolean(exchange.current),
-    preparing: exchange.preparing,
-    lineFirst,
-    ownPlay: Boolean(own),
-    committed: own?.committed,
-  });
-  const stack = withPending(scened, {
-    speakerId: pending ? waitingSpeaker || viewer : null,
-    turn: world.turn,
-  });
-  const dreaming = sleepView.dream();
-  const dreamt = withDream(stack.beats, dreaming?.beat, {
-    front: dreaming?.front,
-  });
-  const beats = dreamt.beats.map((beat) => revealedBeat(beat, visibleText));
-  const pendingCard = !dreaming?.front &&
-    stack.pending && {
-      ...revealedBeat(stack.pending, visibleText),
-      // Its two taps cancel the player's own play.
-      own: stack.pending.speakerId === viewer || !sharedSession ? own : null,
-    };
-  const liveIndex = pendingCard ? beats.length : beats.length - 1;
-  let frontIndex = -1;
-  if (reviewing) {
-    frontIndex = beats.findIndex((beat) => beat.key === reviewBeat);
-    if (frontIndex < 0 && lineSeq !== null)
-      frontIndex = beats.findIndex((beat) => beat.line?.seq === lineSeq);
-  }
-  if (frontIndex < 0) frontIndex = dreamt.front >= 0 ? dreamt.front : liveIndex;
-  let front =
-    frontIndex === beats.length ? pendingCard : beats[frontIndex] || null;
-  if (!reviewing && !pipPrelude())
-    front = pondSignalBeat(world, firstFoolBeat(world, front, known), known);
-  const behind = frontIndex > 0 ? beats[frontIndex - 1] : null;
-  const behindLive = reviewing && (frontIndex < liveIndex || choiceInStack());
-  stackView = { beats, frontIndex, liveIndex, pending: pendingCard };
-  // A new front beat moves the stack: forward when it is later, back when
-  // earlier. Measured before the cards change.
-  const frontKey = front?.key ?? null;
-  let direction = null;
-  if (frontKey !== stackRendered.key) {
-    const was = beats.findIndex((beat) => beat.key === stackRendered.key);
-    const settled =
-      stackRendered.key?.startsWith("p:") &&
-      front?.speakerId === stackRendered.speaker;
-    direction =
-      stackRendered.place !== scene.locationId || !stackRendered.key
-        ? "arrive"
-        : settled
-          ? "settle"
-          : was < 0 || was < frontIndex
-            ? "forward"
-            : "back";
-  }
-  // The leaving cards are copies, so the real cards can change at once.
-  releaseGhosts($("speech-row").parentElement);
-  const stepping = direction === "forward" || direction === "back";
-  const ghost = {
-    behind:
-      (direction === "forward" || (stepping && reducedMotion.matches)) &&
-      !$("beat-behind").hidden
-        ? stackGhost($("beat-behind"))
-        : null,
-    front: stepping && !$("speech-row").hidden ? frontGhost(direction) : null,
-  };
-  // The stack clearing fades out over 200 ms: the whole panel when nothing
-  // else stays in it, else the front card.
-  if (!front && !$("speech-row").hidden)
-    fadeGhost(
-      fixedGhost(
-        document.querySelector(".action-panel").hidden
-          ? document.querySelector(".dialogue")
-          : $("speech-row"),
-      ),
-      {},
-      STACK_CLEAR_MS,
-    );
-  stackRendered = {
-    key: frontKey,
-    speaker: front?.speakerId ?? null,
-    place: scene.locationId,
-  };
-  const line = front?.line || null;
-  shownSceneLine = line;
-  elysiumPortrait.observe(world, viewer, line && completedSpeech.has(lineKey(line, scene.locationId)) ? line : null);
-  const text = front?.silent && !reviewing ? SILENT_TEXT : line?.text || "";
-  $("speaker").textContent = voidSpeaker(front?.speakerId) || visibleText(
-    front ? line?.speaker || front.label ||
-        (front.speakerId ? nameOf(front.speakerId) : "")
-      : "",
-  );
-  const ownFront = behindLive ? null : front?.own || null;
-  if (!ownFront?.cancel) disarmThinking(false);
-  // The Thinking chip belongs to the Thinking card, never to a line.
-  $("story-status").hidden = !front?.pending || behindLive;
-  // A dream being written is the same card, "Dreaming…" (dream-card.mjs).
-  $("story-status").lastElementChild.textContent = front?.dream
-    ? DREAMING_LABEL
-    : "Thinking…";
-  $("story-status").dataset.armed = String(
-    front?.dream ? front.armed : thinkingArmed,
-  );
-  $("story-status").setAttribute(
-    "aria-label",
-    front?.dream ? "Dreaming" : "Thinking about this scene",
-  );
-  $("speech-row").setAttribute("aria-busy", String(!$("story-status").hidden));
-  const ownAction =
-    front &&
-    !front.line &&
-    !front.pending &&
-    !front.dream &&
-    front.actions.some((action) => action.seq === front.anchor) &&
-    view.log.find(
-      (entry) =>
-        entry.seq === front.anchor &&
-        entry.kind === "action" &&
-        entry.actorId === front.speakerId,
-    );
-  const hiddenActor = ownAction && hiddenFor(world, viewer)?.id;
-  const actionView =
-    ownAction &&
-    actionScene(
-      ownAction,
-      (id) =>
-        id !== hiddenActor &&
-        !cardIsCovered(id),
-    );
-  const portraitId = (ownAction ? actionView?.actor : front?.speakerId) || null;
-  const portraitBox = $("speaker-portrait");
-  const portraitSource = beatPortrait(portraitId);
-  const portraitKey = JSON.stringify([
-    beatPortraitKey(portraitId),
-    actionView,
-    actionView?.here && placeArt(actionView.here),
-    actionView && beatPortraitKey(actionView.to || actionView.target),
-  ]);
-  if (
-    portraitBox.dataset.entity !== (portraitId || "") ||
-    portraitBox.dataset.source !== portraitKey
-  ) {
-    portraitBox.dataset.entity = portraitId || "";
-    portraitBox.dataset.source = portraitKey;
-    releaseImages(portraitBox);
-    portraitBox.replaceChildren();
-    if (actionView) {
-      portraitBox.dataset.kind = "action";
-      portraitBox.append(questScreen(actionView, questArt));
-    } else if (portraitId) {
-      const image = node("img");
-      image.alt = "";
-      image.decoding = "async";
-      image.src = portraitSource;
-      portraitBox.dataset.kind = people[portraitId] ? "avatar" : "scene";
-      if (people[portraitId]) frameFigure(image);
-      portraitBox.append(image);
-    }
-  }
-  frontCaptions = (front?.actions || []).map((action) => action.text);
-  const captions = $("beat-captions");
-  const captionKey = JSON.stringify([front?.key, front?.actions || []]);
-  // Effects added to the same card are inscribed onto it, even when a
-  // Thinking card stood in front for a moment.
-  const kept =
-    shownCaptions.key === front?.key ? shownCaptions.count : Infinity;
-  if (front && !front.pending)
-    shownCaptions = { key: front.key, count: front.actions.length };
-  if (captions.dataset.key !== captionKey) {
-    captions.dataset.key = captionKey;
-    for (const item of captions.children) finishInscribing(item);
-    captions.replaceChildren(
-      ...(front?.actions || []).map((action, index) => {
-        const item = node("span", undefined, "beat-caption");
-        item.dataset.kind = action.kind;
-        item.toggleAttribute(
-          "data-primary",
-          !front.line &&
-            !front.pending &&
-            !front.dream &&
-            action.seq === front.anchor,
-        );
-        item.toggleAttribute(
-          "data-named",
-          action.text.startsWith(`${displayName(front.speakerId)} `),
-        );
-        item.append(beatIcon(action.icon), namedSpan(action.text));
-        const key = JSON.stringify([action.seq, action.text]);
-        if (
-          index >= kept ||
-          (!text && !front.pending && !reviewing && !seenCaptions.has(key))
-        )
-          inscribe(item, action.text);
-        seenCaptions.add(key);
-        return item;
-      }),
-    );
-    while (seenCaptions.size > 200)
-      seenCaptions.delete(seenCaptions.values().next().value);
-  }
-  captions.hidden = !front?.actions.length;
-  const showFront = Boolean(front);
-  document.querySelector(".dialogue").dataset.behind = String(Boolean(behind));
-  $("speech-row").hidden = !showFront;
-  syncDialogueShown();
-  if (front?.dream)
-    $("speech-row").style.setProperty("--tier-color", DREAM_TIER.color);
-  else $("speech-row").style.removeProperty("--tier-color");
-  paintGlimpse($("speech-row").parentElement, front?.companion ?? null, {
-    artOf: beatPortrait,
-    nameOf: (id) => visibleText(nameOf(id)),
-  });
-  $("speech-row").dataset.beat = front?.dream
-    ? "dream"
-    : front?.line
-      ? front.silent
-        ? "silent"
-        : "speech"
-      : front?.pending
-        ? "pending"
-        : "action";
-  $("dialogue-text").hidden = !text;
-  $("dialogue-advance").hidden =
-    !text && !front?.actions.length && !ownFront?.cancel && !sleepView.dreamTap;
-  $("speech-hint").hidden = true;
-  if (text) {
-    const speaker = line.entityId || line.actorId || scene.locationId;
-    const key = lineKey(line, scene.locationId);
-    // A local line from an earlier turn that is still the latest beat was
-    // already read; it stays whole instead of being written again.
-    reveal.show(key, text, speaker, {
-      instant:
-        front.silent || completedSpeech.has(key) ||
-        (!sharedSession && !reviewing && line.turn !== world.turn),
-    });
-  } else {
-    reveal.cancel();
-    completedSpokenLine = null;
-    speechSounds.stop();
-    characterSpeech.clear({
-      keepPrefetch: Boolean(localRuntime() && exchange.preparing),
-    });
-    speechKey = null;
-    speechText.forget();
-    $("dialogue-text").replaceChildren();
-    // An action beat is announced when it arrives live.
-    const announce =
-      !reviewing && front && !front.pending && front.actions.length
-        ? `${visibleText(nameOf(front.speakerId))}: ${frontCaptions.join(" ")}`
-        : "";
-    if (announce && announcedBeat !== front.key) {
-      announcedBeat = front.key;
-      $("speech-announcement").textContent = announce;
-    } else if (!announce) $("speech-announcement").textContent = "";
-  }
-  updateSpeechControls(reveal.pageComplete);
-  const behindButton = $("beat-behind");
-  behindButton.hidden = !behind;
-  // A hidden card runs no animation, so its motion would never end.
-  if (!behind) delete behindButton.dataset.motion;
-  if (behind) {
-    const summary = beatSummary(behind);
-    summary.speaker = voidSpeaker(behind.speakerId) || visibleText(summary.speaker);
-    const behindKey = JSON.stringify([
-      behind.key,
-      summary.text,
-      summary.speaker,
-      behind.speakerId,
-      beatPortraitKey(behind.speakerId),
-    ]);
-    if (behindButton.dataset.key !== behindKey) {
-      behindButton.dataset.key = behindKey;
-      fillPortrait(
-        behindButton.querySelector(".beat-behind-portrait"),
-        behind.speakerId,
-      );
-      const words = behindButton.querySelector(".beat-behind-text");
-      const first = behind.actions.at(-1);
-      const caption = node("span", undefined, "beat-behind-caption");
-      if (first) caption.append(beatIcon(first.icon), namedSpan(first.text));
-      if (first && behindButton.dataset.beatKey === behind.key)
-        inscribe(caption, first.text);
-      behindButton.dataset.beatKey = behind.key;
-      words.replaceChildren(
-        node("strong", summary.speaker),
-        ...(summary.speech
-          ? [
-              Object.assign(namedSpan(summary.speech), {
-                className: "beat-behind-speech",
-              }),
-            ]
-          : []),
-        ...(first ? [caption] : []),
-      );
-      behindButton.dataset.beat = behind.line ? "speech" : "action";
-    }
-    behindButton.setAttribute(
-      "aria-label",
-      `Step back to ${summary.speaker}: ${summary.speech || behind.actions.at(-1)?.text || ""}`,
-    );
-  }
-  if (sharedSession) renderRoomStatus(sharedSession);
-  animateStack(direction, ghost);
-  syncPhase();
-}
-// The main action uses the dialogue's pace. Added effects write in 300 to
-// 900 ms. A tap finishes the card; reduced motion shows it at once.
-function inscribe(item, text) {
-  if (reducedMotion.matches) return;
-  const words = node("span"),
-    glyphs = letterSpans(text);
-  words.append(...glyphs);
-  nameLetters(glyphs, text, sceneCards());
-  item.lastChild.replaceWith(words);
-  const beat = Math.min(900, Math.max(300, text.length * 20)) / glyphs.length;
-  const painter = createRevealPainter(words, { caret: false });
-  const pen = createTextReveal({
-    delay: item.hasAttribute("data-primary") ? undefined : () => beat,
-    frame(value) {
-      painter.paint(value);
-      if (!value.complete || !inscribing.has(item)) return;
-      item.classList.remove("inscribe");
-      inscribing.delete(item);
-      updateSpeechControls(reveal.pageComplete);
-      syncPhase();
-    },
-  });
-  item.classList.add("inscribe");
-  inscribing.set(item, pen);
-  painter.start(glyphs);
-  pen.show(text, text, null);
-  queueMicrotask(syncPhase);
-}
-function finishInscribing(only) {
-  for (const item of only ? [only] : [...inscribing.keys()])
-    inscribing.get(item)?.finish();
-}
-// A line's reveal key, so a line read once stays whole.
-const lineKey = (line, place) =>
-  JSON.stringify([line.seq, line.entityId || line.actorId || place, line.text]);
-// The art for a beat's speaker: a person, a place, or an item.
-// Dropping the address lets the browser free the decoded picture now rather
-// than whenever the node is collected.
-function releaseImages(root) {
-  if (!root) return;
-  for (const image of root.querySelectorAll("img"))
-    image.removeAttribute("src");
-}
-function fillPortrait(face, id) {
-  releaseImages(face);
-  face.replaceChildren();
-  const source = beatPortrait(id);
-  if (!source) return;
-  const image = node("img");
-  image.alt = "";
-  image.decoding = "async";
-  image.src = source;
-  face.dataset.kind = people[id] && !playerGraveArt(world, id) ? "avatar" : "scene";
-  if (face.dataset.kind === "avatar") frameFigure(image);
-  face.append(image);
-}
-function beatPortrait(id) {
-  if (!id || cardIsCovered(id)) return "";
-  return imageUrl(
-    people[id] && !playerGraveArt(world, id)
-      ? tablePortrait(id)
-      : places[id]
-        ? placeArt(id)
-        : cardArt(id),
-    "card",
-  );
-}
-const beatPortraitKey = (id) => id && drawnPortrait(id) ? [id, elysiumPortrait.key] : beatPortrait(id);
-let stackView = { beats: [], frontIndex: -1, liveIndex: -1, pending: null };
-let stackRendered = { key: null, speaker: null, place: null };
-// A ready or pending play, or words the player must see, are a beat in
-// front of the dialogue. The spoken beat settles behind it and comes back
-// forward when it leaves; reduced motion crossfades. The hand never moves.
-function syncDialogueShown() {
-  document.querySelector(".dialogue").hidden =
-    $("speech-row").hidden && document.querySelector(".action-panel").hidden;
-  syncLayering();
-}
-function choiceInStack() {
-  return (
-    !actionPanel?.getBorrowedBeat() &&
-    shownPhase === "choosing" &&
-    ($("card-actions").childElementCount > 0 ||
-      !document.querySelector(".action-beat-heading").hidden)
-  );
-}
-function choiceInFront() {
-  return choiceInStack() && !reviewing && !$("action-beat").hidden;
-}
-function syncLiveBeat() {
-  const { liveIndex, frontIndex } = stackView;
-  // One live control, only while behind live, counting the newer beats.
-  const newer = Math.max(0, liveIndex + Number(choiceInStack()) - frontIndex);
-  const liveButton = $("live-line");
-  liveButton.hidden = !reviewing || !newer;
-  liveButton.dataset.live = String(liveButton.hidden);
-  liveButton.querySelector(".beat-live-count").textContent = newer
-    ? ` · ${newer}`
-    : "";
-  liveButton.title = newer
-    ? `Return to live dialogue · ${newer} newer`
-    : "Return to live dialogue";
-  liveButton.setAttribute("aria-label", liveButton.title);
-}
-function showLiveChoice() {
-  returnToLive();
-  renderActions();
-  if (choiceInStack())
-    $("card-actions").querySelector("button:enabled")?.focus();
-}
-$("live-line").onclick = showLiveChoice;
-document.querySelector(".dialogue").addEventListener(
-  "click",
-  (event) => {
-    if (!event.target.closest("#speech-row")) return;
-    if (sleepView.dreamTap !== null) {
-      event.stopPropagation();
-      if (sleepView.dreamTap) sleepView.tap();
-      return;
-    }
-    if (!choiceInFront()) return;
-    event.stopPropagation();
-    stepBack();
-  },
-  true,
-);
-function syncActionBeat() {
-  const panel = document.querySelector(".action-panel"),
-    front = $("speech-row"),
-    show =
-      Boolean(actionPanel?.getBorrowedBeat()) ||
-      (shownPhase !== "revealing" && !reviewing &&
-        (choiceInStack() || !$("play-status").hidden));
-  // A notice before the first render (storage refused) only shows the beat.
-  const drawn = Boolean(document.body.dataset.handExpanded);
-  if (drawn) {
-    syncLiveBeat();
-    if (show && choiceInStack())
-      $("dialogue-advance").setAttribute("aria-label", "Step back in dialogue");
-    else updateSpeechControls(reveal.pageComplete);
-  }
-  if (panel.hidden !== show) return;
-  if (!drawn) {
-    panel.hidden = !show;
-    panel.parentElement.dataset.action = String(show);
-    panel.parentElement.hidden &&= !show;
-    return;
-  }
-  const still = reducedMotion.matches,
-    moves = panel.parentElement.dataset.dropped !== "true";
-  const ghost =
-    moves && (show ? still && !front.hidden && front : panel)
-      ? pinGhost(show ? front : panel, "4")
-      : null;
-  if (ghost && !show) {
-    // The stack keeps its foot as it shrinks, and the leaving copy must
-    // not hold the spoken beat behind it.
-    ghost.style.top = "auto";
-    ghost.style.bottom = `${panel.parentElement.clientHeight - panel.offsetTop - panel.offsetHeight}px`;
-    ghost.classList.remove("action-panel");
-  }
-  panel.hidden = !show;
-  panel.parentElement.dataset.action = String(show);
-  syncDialogueShown();
-  placePreviousBeat();
-  if (!moves) return;
-  if (still) return fadeGhost(ghost, {}, STACK_FADE_MS);
-  playMotion(panel, show ? "arrive" : null);
-  if (!front.hidden) playMotion(front, show ? "settle" : "return");
-  // A play folds into the stream: once this render has drawn the beat it
-  // became, the box eases down onto that front card as it fades. A cancelled
-  // play just leaves.
-  if (!show && restedChoice !== null) queueMicrotask(() => foldGhost(ghost));
-  else fadeGhost(ghost, { transform: STACK_NEARER }, STACK_LEAVE_MS);
-}
-function stepBack() {
-  finishInscribing();
-  const { beats, frontIndex } = stackView;
-  const beat =
-    beats[Math.min(beats.length - 1, frontIndex - Number(!choiceInFront()))];
-  if (!beat) return false;
-  count("scrollback.open");
-  reviewing = true;
-  syncSpeechPlayback();
-  reviewBeat = beat.key;
-  if (beat.line) lineSeq = beat.line.seq;
-  renderScene();
-  return true;
-}
-function stepForward() {
-  if (!reviewing) return false;
-  const next = stackView.frontIndex + 1;
-  if (
-    next > stackView.liveIndex ||
-    (next === stackView.liveIndex &&
-      (!choiceInStack() || !stackView.beats[next]))
-  ) {
-    showLiveChoice();
-    return true;
-  }
-  const beat = stackView.beats[next];
-  reviewBeat = beat.key;
-  if (beat.line) lineSeq = beat.line.seq;
-  renderScene();
-  return true;
-}
-// Tap the front card: finish the line, step toward live, or move the
-// exchange on to its next speaker.
-function advanceFront() {
-  if (!$("dialogue-text").hidden && !reveal.pageComplete) {
-    count("line.finish_early");
-    reveal.finish();
-    speechSounds.stop();
-    return;
-  }
-  if (!$("dialogue-text").hidden && reveal.nextPage()) {
-    updateSpeechControls(false);
-    return;
-  }
-  if (stepForward()) return;
-  if (exchange.current || (sharedSession && shownSceneLine)) {
-    if (replyPending() || sharedAdvanceRequested) return;
-    count("line.skip");
-    characterSpeech.clear();
-    syncSpeechPlayback();
-    finishSpokenLine();
-    if (sharedSession) {
-      if (!sharedNextLine(readerState(), shownSceneLine.locationId, shownSceneLine.seq))
-        queuedChoice = false;
-      sharedAdvanceRequested = true;
-      syncSharedLine();
-      renderScene();
-      queueMicrotask(() => playQueue.flush());
-    } else exchange.advance();
-    updateSpeechControls(reveal.pageComplete);
-  }
-}
-$("speech-row").addEventListener(
-  "click",
-  (event) => {
-    const { pending, frontIndex, liveIndex } = stackView;
-    if (!pending?.own || frontIndex !== liveIndex) return;
-    event.stopPropagation();
-    tapThinking();
-  },
-  true,
-);
-document.addEventListener(
-  "pointerdown",
-  (event) => {
-    if (thinkingArmed && !event.target.closest?.("#speech-row"))
-      disarmThinking();
-  },
-  true,
-);
-$("beat-behind").onclick = stepBack;
-// The portrait, name and words share the same advance control.
-$("speech-row").addEventListener(
-  "click",
-  (event) => {
-    if (inscribing.size) {
-      event.stopPropagation();
-      return finishInscribing();
-    }
-    if (event.target.closest("#voice-retry")) return;
-    advanceFront();
-  },
-  true,
-);
-// ↑ steps back in time and ↓ toward live, from the stack or the open scene.
-document.addEventListener("keydown", (event) => {
-  if (
-    !["ArrowUp", "ArrowDown"].includes(event.key) ||
-    event.altKey ||
-    event.ctrlKey ||
-    event.metaKey ||
-    document.querySelector("dialog[open], .world-menu:popover-open")
-  )
-    return;
-  const target = event.target;
-  // A chosen hand card or the action beat's buttons step the stack too.
-  if (target !== document.body && !target.closest?.(".dialogue, #hand")) return;
-  const moved = event.key === "ArrowUp" ? stepBack() : stepForward();
-  if (moved) event.preventDefault();
-});
-{
-  const stackBox = document.querySelector(".dialogue");
-  let wheelAt = 0;
-  stackBox.addEventListener(
-    "wheel",
-    (event) => {
-      // A sideways scroll of the hand never steps the stack.
-      if (Math.abs(event.deltaY) < 4) return;
-      if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-      event.preventDefault();
-      if (performance.now() - wheelAt < STACK_MS + 100) return;
-      wheelAt = performance.now();
-      if (event.deltaY < 0) stepBack();
-      else stepForward();
-    },
-    { passive: false },
-  );
-  // Swipe down brings the earlier card forward; swipe up steps toward live.
-  let touch = null;
-  stackBox.addEventListener(
-    "touchstart",
-    (event) => {
-      const point = event.touches[0];
-      touch = point ? { x: point.clientX, y: point.clientY } : null;
-    },
-    { passive: true },
-  );
-  stackBox.addEventListener("touchend", (event) => {
-    const point = event.changedTouches[0];
-    if (!touch || !point) return;
-    const dx = point.clientX - touch.x,
-      dy = point.clientY - touch.y;
-    touch = null;
-    if (Math.abs(dy) < 32 || Math.abs(dy) < Math.abs(dx)) return;
-    const moved = dy > 0 ? stepBack() : stepForward();
-    if (moved && event.cancelable) event.preventDefault();
-  });
+  stageView.renderStageScene({ view, scene, resolvedBeat, reviewing });
+  dialogueStack.renderBeatStack({ view, scene, visibleText });
 }
 const memoryProse = createMemoryProse(renderLog);
 function renderLog(open = $("history-dialog").open) {
   const box = $("messages"), actor = currentActor(world);
   if (!open) {
-    releaseImages(box);
+    dialogueStack.releaseImages(box);
     box.replaceChildren();
     memoryProse.close();
     return;
@@ -3578,11 +2564,11 @@ document.addEventListener("keydown", (e) => {
     hasModal: Boolean(document.querySelector("dialog[open], .world-menu:popover-open")),
     abandonQuest: actionPanel.hasAbandonQuest(),
     actionBeatHidden: $("action-beat").hidden,
-    thinkingArmed,
+    thinkingArmed: dialogueStack.getThinkingArmed(),
     hasOpenHand: Boolean(selected.length || expandedHolders.size || !rowCollapsed || questOpen || avatarFan || roomFan),
   });
   if (action === "cancel_abandon") return actionPanel.cancelAbandon();
-  if (action === "disarm_thinking") return disarmThinking();
+  if (action === "disarm_thinking") return dialogueStack.disarmThinking();
   if (action === "fold_hand") {
     dropQueuedPlay();
     foldHand();
@@ -3805,7 +2791,7 @@ function showOpeningSilence() {
 function resumeScene({ otherTab = false } = {}) {
   if (sharedSession) {
     render();
-    syncSharedLine();
+    sharedTable.syncSharedLine();
     return;
   }
   openingHeld = openingWordsDue() && !avatarKnown();
@@ -3860,59 +2846,6 @@ function resumeScene({ otherTab = false } = {}) {
     exchange.load(remaining.length ? remaining : line ? [line] : []);
   } else render();
 }
-// Until it resolves, the player's own play reads on its button as what their
-// avatar is doing. Only a refusal or an unconfirmed send needs words. A
-// refusal is its play's button label (refusalLabel) until the selection or
-// the world changes.
-function showSharedPlay(state, reason = "", code = null) {
-  if (!sharedPlay) return;
-  const play = sharedPlay,
-    was = play.state;
-  sharedPlay.state = state;
-  if (state === "played" || state === "rejected") sharedPlay = null;
-  if (state === "sending") sharedRefusal = null;
-  // A play the server did not take wakes its rested beat: a refused one
-  // says why there, and choosing its cards again offers it again.
-  if (["rejected", "uncertain"].includes(state)) restedChoice = null;
-  if (
-    ["playing", "played"].includes(state) &&
-    !["playing", "played"].includes(was)
-  )
-    rememberWait(play.action, play.choice);
-  const shown = $("play-status").dataset.playStatus;
-  if (state === "rejected" && !isStaleRefusal({ reason, code }))
-    sharedRefusal = {
-      reason,
-      key: play.action.key,
-      label: play.label,
-      choice: selected.join("+"),
-      revision: world.revision,
-    };
-  if (state === "uncertain") notice(reason, state);
-  else if (["uncertain", "queued"].includes(shown)) notice("");
-  renderActions();
-}
-// Follow the play's key through the room queue into the committed history.
-// The server reports a refusal as a new notice for this player.
-function trackSharedPlay(value) {
-  if (!sharedPlay || sharedPlay.state === "sending") return false;
-  const { key, state } = sharedPlay;
-  const entry = value.queue?.find((item) => item.id === key);
-  const refusal = value.notice || "";
-  if (entry) {
-    const next = ["waiting", "retry"].includes(entry.status)
-      ? "sent"
-      : "playing";
-    if (next !== state) showSharedPlay(next);
-  } else if (value.history?.some((scene) => scene.play === key))
-    showSharedPlay("played");
-  else if (state === "uncertain") return false;
-  else if (refusal && refusal !== sharedPlay.notice) {
-    showSharedPlay("rejected", refusal);
-    return true;
-  } else showSharedPlay("played");
-  return false;
-}
 // The player's own play before its scene: queued here, or waiting or
 // resuming at the shared table. Only a queued or waiting play can be
 // withdrawn; a resuming one is committed, so cancelling only stops waiting
@@ -3931,21 +2864,24 @@ function ownPlayInFlight() {
     return storyStatus === "pending"
       ? { committed: true, cancel: stopWaiting }
       : null;
-  const entry = ownSharedEntry();
+  const entry = sharedTable.ownSharedEntry();
   if (entry?.status === "waiting")
     return {
       cancel: () => {
         restedChoice = null;
-        void withdrawSharedPlay(entry.id);
+        void sharedTable.withdrawSharedPlay(entry.id);
       },
     };
   if (entry?.status === "retry")
     return {
       committed: true,
-      cancel: () => void withdrawSharedPlay(entry.id),
+      cancel: () => void sharedTable.withdrawSharedPlay(entry.id),
     };
   // Sent but not yet at the table: nothing to withdraw yet.
-  if (sharedSending || ["sending", "accepted"].includes(sharedPlay?.state))
+  if (
+    sharedTable.isSharedSending() ||
+    ["sending", "accepted"].includes(sharedTable.getSharedPlay()?.state)
+  )
     return { cancel: null };
   return null;
 }
@@ -3954,264 +2890,6 @@ function stopWaiting() {
   exchange.cancel();
   storyStatus = "ready";
   rememberWords(null);
-}
-// The Thinking card cancels in two taps: the first asks, the second
-// cancels. A pause, Escape or a tap elsewhere puts it back.
-const THINKING_CONFIRM_MS = 3000;
-let thinkingArmed = false,
-  thinkingTimer = null;
-function disarmThinking(rerender = true) {
-  clearTimeout(thinkingTimer);
-  if (!thinkingArmed) return;
-  thinkingArmed = false;
-  if (rerender) renderScene();
-}
-function tapThinking() {
-  const own = stackView.pending?.own;
-  if (!own?.cancel) return;
-  if (!thinkingArmed) {
-    thinkingArmed = true;
-    thinkingTimer = setTimeout(disarmThinking, THINKING_CONFIRM_MS);
-    renderScene();
-    return;
-  }
-  disarmThinking(false);
-  own.cancel();
-  render();
-}
-function withdrawSharedPlay(key) {
-  if (sharedPlay?.key === key) sharedPlay = null;
-  return sharedSession
-    .command({ op: "cancel", key })
-    .catch((error) => notice(error.message));
-}
-let sharedWorldKey = "";
-let sharedNudgeKey = "";
-function sharedWorld(value) {
-  const seated = (flags) =>
-    humanAvatars.filter((_, index) => flags?.[index]).map((a) => a.id);
-  return seatActors(
-    { ...value.world, playerActorId: value.actor },
-    seated(value.claimed),
-    seated(value.present),
-  );
-}
-// A stale action yields to the play already running, without pretending
-// that action happened or advancing past its unread dialogue.
-function resumeCurrentSharedPlay() {
-  sharedPlay = null;
-  sharedRefusal = null;
-  restedChoice = null;
-  reviewing = false;
-  reviewBeat = null;
-  selectCards(selected.filter((id) => availableCards(world).includes(id)), { keepOpen: true });
-  notice("");
-  lineSeq = sharedLineSeq;
-  syncSharedLine();
-}
-async function submitSharedPlay(action) {
-  if (sharedSending || ownSharedQueued()) {
-    const who = nameOf(currentActor(world));
-    return notice(`${who}'s last play is still waiting its turn.`, "queued");
-  }
-  const current = legalActions(world).find((entry) => entry.key === action.key);
-  if (!current) {
-    render();
-    return;
-  }
-  const selection = JSON.stringify(selected);
-  const heldBefore = heldSelection();
-  if (
-    !sharedNextLine(
-      sharedSession.state,
-      world.actors[currentActor(world)].place,
-      sharedLineSeq,
-    )
-  )
-    sharedAdvanceRequested = true;
-  sharedSending = true;
-  sharedPlay = {
-    key: crypto.randomUUID(),
-    action: current,
-    choice: selected.join("+"),
-    label: playLabel(action, world),
-    notice: sharedSession.state.notice || "",
-  };
-  showSharedPlay("sending");
-  try {
-    const hidden = hiddenFor(world, currentActor(world))?.id;
-    const result = await sharedSession.play(
-      current,
-      sharedPlay.key,
-      [...encountered].filter(
-        (id) => !cardIsCovered(id) && id !== hidden,
-      ),
-    );
-    if (result.resumedPlay) {
-      resumeCurrentSharedPlay();
-      return;
-    }
-    lastPlayAt = performance.now();
-    if (!playQueue.pending && JSON.stringify(selected) === selection) {
-      keepHeldSelection(heldBefore, current);
-      reviewing = false;
-      reviewBeat = null;
-      lineSeq = sharedLineSeq;
-    }
-    if (sharedPlay) {
-      sharedPlay.state = "accepted";
-      trackSharedPlay(sharedSession.state);
-    }
-  } catch (error) {
-    const uncertain = isUncertainRefusal(error);
-    count(uncertain ? "error.network" : "error.rules_reject");
-    showSharedPlay(uncertain ? "uncertain" : "rejected", error.message, error.code);
-  } finally {
-    sharedSending = false;
-    renderedHand = "";
-    render();
-    restoreHandFocus();
-  }
-}
-function syncSharedLine() {
-  if (document.hidden) return;
-  renderPlayers();
-  if (!sharedSession || reviewing || covering) return;
-  if (!avatarKnown()) return;
-  const room = world.actors[currentActor(world)].place;
-  // The avatar's waking scene can speak while its surroundings stay covered.
-  // Other room scenes wait for that viewer's place reveal.
-  const state = readerState();
-  if (document.querySelector("dialog[open], .world-menu:popover-open")) return;
-  if (sharedLineSeq !== null && !sharedAdvanceRequested) return;
-  const after = sharedLineSeq ?? sharedLineStart;
-  const live =
-    after === null
-      ? sharedReadingLine(state, room, readingPosition())
-      : sharedNextLine(state, room, after);
-  if (!live && !selfKnown()) return;
-  sharedLineStart ??= -Infinity;
-  if (!live && after !== null) return;
-  const entry = shownWorld().log.findLast(
-    (entry) =>
-      isSceneText(entry, true, currentActor(world)) &&
-      entry.locationId === room &&
-      (live?.seq
-        ? entry.seq === live.seq
-        : live
-          ? entry.text === live.text && entry.speaker === live.speaker
-          : entry.kind === "dialogue"),
-  );
-  if (!entry) return;
-  // A line that was already in the room on open shows whole.
-  if (after === null) completedSpeech.add(lineKey(entry, room));
-  sharedLineSeq = entry.seq;
-  sharedAdvanceRequested = false;
-  rememberReading(entry);
-  lineSeq = entry.seq;
-  storyStatus = "ready";
-  renderScene();
-}
-function adoptShared(value, { clockOnly = false } = {}) {
-  if (!value.actor || !value.world?.actors?.[value.actor]) {
-    leavePage(() => location.reload());
-    return;
-  }
-  const key = clockOnly ? sharedWorldKey : JSON.stringify([value.actor, value.world, value.present, value.claimed]);
-  if (key !== sharedWorldKey) {
-    const previousActor = currentActor(world);
-    const from = world.actors[previousActor].place;
-    const before = lastSeq(world);
-    const next = sharedWorld(value);
-    const alreadyOpen = Boolean(sharedWorldKey);
-    // A table that is already open shows the standoff beats it receives.
-    const beats =
-      alreadyOpen && !hasCombatRelease() && next.turn > world.turn
-        ? combatBeats(world, next, {
-            viewer: currentActor(world),
-            place: from,
-            sinceSeq: lastSeq(world),
-          })
-        : [];
-    // The Talk that met the hidden avatar unlocks it: a beat says so.
-    const found =
-      alreadyOpen && unlockedSince(next, value.actor, lastSeq(world));
-    const previousHeld = heldItem(world, previousActor);
-    world = next;
-    const nextHeld = heldItem(world, currentActor(world));
-    if (previousHeld !== nextHeld || previousActor !== currentActor(world)) {
-      selected = selected.filter((id) => id !== previousHeld && id !== nextHeld);
-      if (nextHeld) selected.push(nextHeld);
-    }
-    sharedWorldKey = key;
-    if (found)
-      showActionBeat({
-        cards: [{ src: `./${found.image}` }],
-        name: `${found.name} remembers you`,
-        note: `${found.name}'s own world is in ☰ now.`,
-        buttons: [
-          { label: "Continue", id: "unlock-ok", run: () => clearActionBeat() },
-        ],
-      });
-    selectCards(selected.filter((id) => availableCards(world).includes(id)));
-    selectionRevision = world.revision;
-    renderedHand = "";
-    pendingSpeaker = null;
-    cardsCooling = false;
-    storyStatus = value.queue?.some((entry) => entry.status === "working")
-      ? "pending"
-      : "ready";
-    const moved = world.actors[currentActor(world)].place !== from;
-    if (moved || value.actor !== previousActor) queuedChoice = false;
-    if (moved) {
-      cancelTravel();
-      reviewing = false;
-      sharedLineSeq = null;
-      sharedLineStart = before;
-      sharedAdvanceRequested = false;
-      lineSeq = null;
-    }
-    const land = (done = () => {}) => {
-      if (moved)
-        travel(
-          world.actors[currentActor(world)].place,
-          render,
-          () => {
-            render();
-            syncSharedLine();
-            done();
-          },
-          beats.some((beat) => beat.kind === "defeat" && beat.viewerLost),
-        );
-      else {
-        render();
-        done();
-      }
-    };
-    if (beats.length) presentCombat(beats, land);
-    else if (!hasCombatRelease()) land();
-    if (alreadyOpen) {
-      queueDiscoveries();
-    }
-  } else if (!clockOnly) {
-    renderActions();
-    renderScene();
-  }
-  // A refusal shows once. A reload retires the one already on the table.
-  const refused = trackSharedPlay(value);
-  const serverNotice = value.notice || "";
-  if (sharedNoticeSeen !== undefined && serverNotice !== sharedNoticeSeen) {
-    if (serverNotice && !refused && !isStaleRefusal({ reason: serverNotice, code: value.notice_code })) notice(serverNotice);
-  }
-  sharedNoticeSeen = serverNotice;
-  const nudge = value.nudge
-    ? `${value.nudge}:${Math.floor(value.now / 10000)}`
-    : "";
-  if (nudge && nudge !== sharedNudgeKey)
-    notice(`${nameOf(value.nudge)} would like your attention.`);
-  sharedNudgeKey = nudge;
-  syncSharedLine();
-  queueMicrotask(() => playQueue.flush());
 }
 installSharedControls({
   session: sharedSession,
@@ -4278,18 +2956,7 @@ if (localRuntime()) {
     if (button) button.hidden = true;
   }
 }
-if (sharedSession) {
-  world = sharedWorld(sharedSession.state);
-  sharedSession.subscribe(adoptShared, (message, recoveredFrom, authLost) => {
-    if (authLost) elysiumPortrait.revoke();
-    if (!recoveredFrom || $("play-status").textContent === recoveredFrom) {
-      notice(message === sharedRefusal?.reason || isStaleRefusal(message) ? "" : message);
-      if (message && message === sharedRefusal?.reason) renderActions();
-    }
-  });
-  adoptShared(sharedSession.state);
-  setInterval(syncSharedLine, 200);
-}
+sharedTable.start();
 // The title's Wake button names the avatar this world opens with.
 nameTitleWaker(pipPrelude() ? "Pip" : nameOf(currentActor(world)), pipPrelude() ? "moth" : currentActor(world));
 // Persist a legacy run's assigned identity before speech can be heard.

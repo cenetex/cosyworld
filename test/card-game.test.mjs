@@ -429,10 +429,14 @@ describe("the reflected shore card game", () => {
     expect(accepted).toBeGreaterThan(0);
     expect(commit.indexOf("reviewing = false;")).toBeGreaterThan(accepted);
     // Read again and Previous line stage the cast present now.
+    const stageView = readFileSync(
+      new URL("../v2/card-game/stage-view.mjs", import.meta.url),
+      "utf8",
+    );
     expect(app).toContain("review: reviewing || Boolean(sharedSession),");
-    expect(app).toContain(
+    expect(stageView).toContain(
       "scene.slots = revealedStage({ cast: sceneCast(world) }, cardIsCovered).cast;",
     );
-    expect(app).toContain("currentState: true,");
+    expect(stageView).toContain("currentState: true,");
   });
 });
