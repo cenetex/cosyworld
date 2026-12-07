@@ -51,7 +51,7 @@ export const WORLD_UPDATE =
 // ..."). That trace is for the console; the player reads one sentence.
 export function playerText(message) {
   if (typeof message !== "string" || !message) return message;
-  const trace = /\s*\((?:[\w$.]+:\d+)(?: < [\w$.]+:\d+)*\)$/u;
+  const trace = /\s*\((?:[\w$.]+:\d+)(?: < [\w$.]+:\d+)*(?:; [\w.:-]+)?\)$/u;
   if (trace.test(message)) console.warn(`Shared rules refusal: ${message}`);
   const text = message.replace(trace, "");
   return /fresh start|New game/u.test(text) ? WORLD_UPDATE : text;
