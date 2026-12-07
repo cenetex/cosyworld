@@ -622,6 +622,7 @@ import {
   LONG_SLEEP_TURNS,
   bodiesAt,
   lightPlays,
+  residentDreamLogger,
   residentRound,
   rest,
   wakeResident,
@@ -1296,7 +1297,7 @@ export function play(
     next.actors[exact.target]?.place === next.actors[actor].place
   )
     talkQuest(next, actor, exact.target, wantAPI(next));
-  settleHomeLevels(next, exits, wantAPI(next).reachable);
+  settleHomeLevels(next, exits, wantAPI(next).reachable, residentDreamLogger(next, addLog));
   settleFateCards(next, s);
   officesFall(next);
   burialWithheld(next);

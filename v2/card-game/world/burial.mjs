@@ -1,4 +1,4 @@
-import { itemCopies, packThings } from "../pack-registry.mjs";
+import { itemCopies, packOn, packThings } from "../pack-registry.mjs";
 import { usedUp, useUpForGood } from "../item-use.mjs";
 import { consume } from "../pack-items.mjs";
 import { restForGood } from "./for-good.mjs";
@@ -11,6 +11,7 @@ const RITE = {
   spent: [["greek-oil-flask"], ["greek-shelter-blanket"]],
   kept: [["greek-shovel"]],
 };
+const FALLBACK_KEPT = [["oil"], ["cloth"]];
 
 const RITE_ITEMS = new Set([...RITE.spent, ...RITE.kept].flat().flatMap(itemCopies));
 
@@ -19,7 +20,19 @@ const presentAt = (s, place, kinds) =>
     .flatMap(itemCopies)
     .find((id) => s.items[id] && !usedUp(s, id) && itemPlace(s, id) === place) ?? null;
 
+const hasGreekRite = (s) =>
+  [...RITE_ITEMS].some(
+    (id) =>
+      Boolean(s.items?.[id]) &&
+      (!packThings[id] || (Boolean(s.packs?.[packThings[id].packId]) && packOn(s, packThings[id].packId))),
+  );
+
 export function riteAt(s, place) {
+  if (!hasGreekRite(s)) {
+    const needed = FALLBACK_KEPT.filter((kinds) => kinds.some((id) => Boolean(s.items?.[id])));
+    const kept = needed.map((kinds) => presentAt(s, place, kinds));
+    return kept.every(Boolean) ? { spent: [], kept } : null;
+  }
   const spent = RITE.spent.map((kinds) => presentAt(s, place, kinds));
   const kept = RITE.kept.map((kinds) => presentAt(s, place, kinds));
   return [...spent, ...kept].every(Boolean) ? { spent, kept } : null;

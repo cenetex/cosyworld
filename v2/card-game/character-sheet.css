@@ -43,9 +43,29 @@
 .sheet-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .sheet-count { color: var(--muted); white-space: nowrap; font: 12px system-ui, sans-serif; }
 .sheet-deck { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
-.sheet-tarot { display: block; min-width: 0; padding: 0; border: 0; border-radius: 4px; background: transparent; }
+.sheet-tarot { position: relative; display: block; min-width: 0; padding: 0; border: 0; border-radius: 4px; background: transparent; }
 .sheet-tarot img { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: contain; border: 1px solid #b6a27766; border-radius: 4px; background: #10141b; box-sizing: border-box; }
 .sheet-tarot[data-tarot-state="unknown"] { display: grid; place-items: center; aspect-ratio: 2 / 3; box-sizing: border-box; border: 1px dashed #a8997644; color: #b9b6bc88; font: 20px Georgia, serif; }
+.sheet-tarot[data-tier] img { border-color: var(--tier-color); }
+.sheet-tarot[data-tier]:not([data-level="1"]) img {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--tier-color) 65%, transparent),
+    0 0 8px color-mix(in srgb, var(--tier-color) 35%, transparent);
+}
+.sheet-tarot[data-level-roman]::after {
+  content: attr(data-level-roman);
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #10141bd9;
+  color: var(--tier-color, var(--gold));
+  font: 600 10px/1.1 Georgia, serif;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+  text-shadow: 0 0 4px var(--tier-color, transparent);
+}
 .sheet-tarot[data-tarot-state="active"] img { border-color: #b6a277; }
 .sheet-tarot[data-tarot-state="reward"] img { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
 button.sheet-tarot:hover { background: transparent; }

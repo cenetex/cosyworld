@@ -109,4 +109,26 @@ describe("character sheet", () => {
     expect(sheet.cards[1]).toMatchObject({ id: "arcanum-1", level: 2, tier: expect.objectContaining({ id: "common" }) });
     expect(sheet.slots[0]).toMatchObject({ state: "collected", id: "arcanum-0", level: 6 });
   });
+
+  it("frames a 1-of-3 tarot spread choice clearly on the character sheet", () => {
+    const s = createWorld();
+    s.actors.vale.upgrades = ["arcanum-0"];
+    s.actors.vale.arcana = {
+      proved: ["arcanum-0"],
+      did: [],
+      cards: { "arcanum-0": 1 },
+      spread: [
+        { card: "arcanum-0", face: "up", choice: true },
+        { card: "arcanum-1", face: "up", choice: true },
+        { card: "arcanum-2", face: "locked", choice: true },
+      ],
+    };
+    const sheet = characterSheet(s, { known: () => true });
+    expect(sheet.progress).toBe("Choose 1 of 3 tarot cards — the others return to the deck");
+    expect(sheet.quests.slice(0, 3).map((q) => q.heading)).toEqual([
+      "Choose 1 of 3",
+      "Choose 1 of 3",
+      "Choose 1 of 3",
+    ]);
+  });
 });

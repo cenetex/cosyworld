@@ -97,6 +97,7 @@ describe("Fate stacks", () => {
     const cardId = "fate:moth:death";
     const chosen = cardPlay(s, [cardId]).action;
     expect(chosen?.kind).toBe("cut");
+    expect(chosen?.text).toContain("spending the shears for good");
     expect(playLabel(chosen, s)).toBe("Cut");
     expect(cardPlay(s, ["shears", cardId]).action?.key).toBe(chosen.key);
     s = play(s, chosen).state;
@@ -150,6 +151,13 @@ describe("Fate stacks", () => {
     s.items.shears.holder = "vale";
     settleShearsWool(s);
     expect(s.items[wool].holder).toBe(roadA);
+    // Even after Sage's Shears are spent cutting a fate card, road Wool keeps appearing once a day.
+    s.usedUp = [...(s.usedUp || []), "shears"];
+    s.items.shears.holder = "loft";
+    s.turn = 4 * DAYLIGHT_TURNS;
+    s.actors.vale.place = roadB;
+    settleShearsWool(s);
+    expect(s.items[wool].holder).toBe(roadB);
   });
 
   it("shows carried cards by their fate only, never their target", () => {

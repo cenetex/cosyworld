@@ -757,10 +757,12 @@ function pathChoices(s, actor) {
 }
 
 export function tarotActions(s, actor, offer) {
-  const actions = spreadOf(s, actor).map(({ card, face, index, turnable, choice }) => {
+  const spread = spreadOf(s, actor);
+  const choiceCount = spread.filter((slot) => slot.choice).length;
+  const actions = spread.map(({ card, face, index, turnable, choice }) => {
     if (choice) {
       const hidden = face === "locked";
-      const text = `${nameOf(actor)} takes ${hidden ? "a locked card" : nameOf(card)}.`;
+      const text = `${nameOf(actor)} chooses ${hidden ? "a locked card" : nameOf(card)} from the spread of ${choiceCount}; the rest return to the deck.`;
       const action = offer("accept", actor, null, null, text, []);
       return { ...action, tarot: index, take: true, label: hidden ? "Take locked card" : `Take ${nameOf(card)}`, key: `${action.key}:tarot:${index}:take` };
     }
@@ -1062,8 +1064,10 @@ export function validArcana(s) {
     if (record === undefined) return true;
     if (!plainObject(record)) return false;
     const keys = Object.keys(record);
+    const human = Boolean(humanAvatar(id));
+    if (!human && (!Array.isArray(record.proved) || !record.proved.length || keys.some((k) => !["proved", "did", "cards", "level"].includes(k))))
+      return false;
     return (
-      Boolean(humanAvatar(id)) &&
       keys.includes("did") &&
       keys.includes("proved") &&
       keys.every((key) =>

@@ -135,7 +135,7 @@ export function levelCards(world, actor = currentActor(world)) {
     ...(first?.card === card ? { reading: true } : {}),
     ...(turnable ? { turnable: true } : {}),
     ...(bonus ? { bonus: true } : {}),
-    ...(choice ? { choice: true } : {}),
+    ...(choice ? { choice: true, choices: all.filter((slot) => slot.choice).length } : {}),
     target: face === "down" ? null : card,
     level: Math.min(21, tarotCardLevel(world, actor, card) + 1),
     left: 1,
@@ -217,10 +217,15 @@ export function questCaption(
 }
 
 export const questHeading = (quest) =>
-  quest.face === "offered" ? quest.heading : quest.face === "reward" ? "Collect" : quest.bonus ? "Bonus quest" : quest.level ? "Level Up" : null;
+  quest.face === "offered" ? quest.heading
+    : quest.choice ? `Choose 1 of ${quest.choices ?? 3}`
+    : quest.face === "reward" ? "Collect"
+    : quest.bonus ? "Bonus quest"
+    : quest.level ? "Level Up" : null;
 
 export function questLabel(quest, near, caption, known = () => true) {
   if (quest.face === "offered") return quest.ready ? `${quest.heading} from the Listener` : "View the Listener's card offer";
+  if (quest.choice) return `Choose 1 of ${quest.choices ?? 3}: ${caption}`;
   if (quest.turnable) return "Turn over the face-down card";
   if (quest.face === "down") return "A face-down card";
   if (quest.face === "reward") return `Collect ${nameOf(quest.target)}`;

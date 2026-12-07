@@ -223,7 +223,7 @@
         "id": "shears",
         "name": "Sewing shears",
         "verb": "Unpick",
-        "effect": "examines a loose seam and works a thread free",
+        "effect": "cuts one fate card for good, closing its seam behind it",
         "image": "assets/shared/items/shears.png"
       },
       "home": {

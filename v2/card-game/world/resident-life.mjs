@@ -9,6 +9,7 @@ import {
   unplayedAvatar,
 } from "../human-cast.mjs";
 import { storeDream } from "../memory.mjs";
+import { residentDreamEntry } from "./arcana-record.mjs";
 import {
   entityActive,
   isPackActor,
@@ -163,6 +164,17 @@ export function wakeSleepers(s, before, voyages, deps) {
 }
 // --- Rules 100: world life (resident-home, -sleep, -guard) ---------------
 // Talk, threats, a bell in the room, and movement wake a resident until its next bedtime.
+export function logResidentDream(s, seen, event, addLog) {
+  if (event.kind === "dream" && s.memories?.[event.id])
+    storeDream(s, event.id, s.turn, { card: event.taken.picked, text: null });
+  if (!seen(event.place)) return;
+  const { text, detail } = residentDreamEntry(event, nameOf, witnessesAt(s, event.place));
+  addLog(s, "World", text, detail);
+}
+export function residentDreamLogger(s, addLog) {
+  const seen = new Set(humanAvatarIds.filter((id) => humanPresent(s, id)).map((id) => s.actors[id].place));
+  return (event) => logResidentDream(s, (place) => seen.has(place), event, addLog);
+}
 export function wakeResident(s, id) {
   if (!residentAsleep(s, id)) return false;
   delete s.actors[id].sleeping;
