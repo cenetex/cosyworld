@@ -174,8 +174,8 @@ describe("permanent pack sections", () => {
     expect(exits(world, "greek-road-athens-harbor", "vale")).toContain(
       "greek-athens",
     );
-    expect(entityActive(world, "greek-egypt-tomb")).toBe(false);
-    expect(entityActive(world, "greek-helen-egypt")).toBe(false);
+    expect(entityActive(world, "greek-ajax-landing")).toBe(false);
+    expect(entityActive(world, "greek-ajax")).toBe(false);
   });
 
   it("ties cast, objects, and fixtures to their authored section", () => {
@@ -200,6 +200,8 @@ describe("permanent pack sections", () => {
         hub,
         packDefinitions.flatMap((p) => Object.keys(p.places)),
         packDefinitions.flatMap((p) => Object.keys(p.items || {})),
+        [],
+        packDefinitions.flatMap((p) => Object.keys(p.avatars || {})),
       );
     expect(validate(pack)).toEqual([]);
     const cases = [

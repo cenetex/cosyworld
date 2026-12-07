@@ -748,9 +748,10 @@ export function settleWants(s, actors, api, action = null, stale = []) {
         : [];
     for (const held of api.player(id) ? [...heldOf(a), ...known] : a.want ? [a.want] : [])
       if (questMet(s, id, held, talk, action)) {
+        const beforeXp = a.xp ?? 0;
         commitMet(s, id, api, met, held);
         if (stale.includes(id)) continue;
-        helped(s, id, api, action, met, held);
+        helped(s, id, api, action, met, held, beforeXp);
         if (a.content) setWant(a, stagedNext(s, id, held));
       }
   }
@@ -785,8 +786,9 @@ export function completeCall(s, owner, by, api) {
     (id === by || knowsFact(s, id, questFactId(owner, want))));
   a.completedQuest = { want: structuredClone(want), by, turn: s.turn };
   const met = [], quiet = { ...api, log: () => {} };
+  const beforeXp = a.xp ?? 0;
   commitMet(s, owner, quiet, met, want);
-  helped(s, owner, quiet, { kind: "call", actor: by }, met, want);
+  helped(s, owner, quiet, { kind: "call", actor: by }, met, want, beforeXp);
   api.log(by, want, owner);
   for (const id of helpers) {
     if (id !== by) gainTrust(s, owner, id);
@@ -797,7 +799,7 @@ export function completeCall(s, owner, by, api) {
 }
 // A refused gift or trade meets nothing, and a handover under pressure is no
 // help. A plain Give earns trust in `trustGiver`.
-function helped(s, owner, api, action, met, card) {
+function helped(s, owner, api, action, met, card, beforeXp = s.actors[owner]?.xp ?? 0) {
   const own = action?.actor === owner,
     helper = own ? action.target : action?.actor,
     h = s.actors[helper];
@@ -812,8 +814,8 @@ function helped(s, owner, api, action, met, card) {
   }
   const o = s.actors[owner];
   if (!own && api.player(helper) && humanAvatarIds.includes(helper) && !humanAvatarIds.includes(owner) && !o.fate) {
-    const rank = levelFor(Math.max(0, o.xp - 1));
-    o.level ??= cappedRank(o.xp);
+    const rank = levelFor(beforeXp);
+    o.level ??= cappedRank(beforeXp);
     if (rank < rankOf(LEVEL_CAP)) o.xp = Math.max(o.xp, rankXp(rank + 1));
   }
   if (action.kind !== "give" || action.chosen) gainTrust(s, owner, helper);
@@ -838,7 +840,7 @@ function commitMet(s, id, api, met, held = null) {
     owner = ownerOf(id, want),
     traveler = humanAvatarIds.includes(id);
   if (!traveler && !a.fate && !want.from?.startsWith("quest:box:")) {
-    grantTieredLevels(s, id, questTierOf(s, want, owner));
+    grantTieredLevels(s, id, questTierOf(s, want, owner === id ? null : owner));
   }
   a.metTurn = s.turn;
   tickDoom(s, id);

@@ -218,7 +218,9 @@ mod tests {
                 .unwrap();
             assert_eq!(choice["subject"], subject);
             choice.insert("at".into(), json!("unknown-place"));
-            assert!(check(&pack, &["solar-flit".to_string()]).unwrap_err().contains(&id));
+            assert!(check(&pack, &["solar-flit".to_string()])
+                .unwrap_err()
+                .contains(&id));
         }
     }
 }

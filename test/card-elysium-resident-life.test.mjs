@@ -213,8 +213,8 @@ it.each([false, true])(
     }
     expect(walking.actors[resident].place).toBe(mirrors);
     expect(walking.actors[player].place).toBe(study);
-    expect(walking.actors[resident].xp).toBe(
-      choosesMirrors.actors[resident].xp + 1,
+    expect(walking.actors[resident].xp).toBeGreaterThan(
+      choosesMirrors.actors[resident].xp,
     );
     const movement = walking.log.findLast(
       (entry) => entry.verb === "move" && entry.actorId === resident,

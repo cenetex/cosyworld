@@ -280,6 +280,8 @@ describe("ordinary hospitality across Attica", () => {
     const t = acropolis.fork().move("acharnae").talk(signer);
     t.s = handOver(endWar(t.s, ATHENS_SPARTA), WINE);
     t.give(WINE, signer).meetAt(signer, "acharnae").talk(signer);
+    if (!t.s.usedUp.includes(BREAD) && t.s.items[BREAD].holder === "greek-acharnae")
+      t.take(BREAD).act("eat", { item: BREAD, target: null });
     t.s.usedUp = t.s.usedUp.filter((id) => id !== OIL);
     t.s.items[OIL].holder = "vale";
     t.move(QUAY);

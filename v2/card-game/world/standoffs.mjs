@@ -110,6 +110,9 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
       }
     }
   }
+  const activeItem = new Set(
+    ids.filter((id) => rootHolder(s, id) === loser && entityActive(s, id)),
+  );
   s.actors[loser].beatenAt = s.turn;
   const lossCount = (defeats[loser] || 0) + 1;
   const watchItem = packPeople[loser]?.watchItem;
@@ -126,10 +129,10 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
     !knocked && lossCount >= DEFEATS_TO_SEND_HOME && Boolean(home) && entityActive(s, home) &&
     (humanHeld(s, loser) || Boolean(routeBetween(s, here, home, loser)));
   const dropped = sentHome
-    ? ids.filter((id) => s.items[id].holder === loser && entityActive(s, id))
-    : [c.item && entityActive(s, c.item) && rootHolder(s, c.item) === loser
+    ? ids.filter((id) => s.items[id].holder === loser && activeItem.has(id))
+    : [c.item && activeItem.has(c.item) && rootHolder(s, c.item) === loser
         ? c.item
-        : ids.find((id) => s.items[id].holder === loser && entityActive(s, id) && needed(s, winner, id))].filter(Boolean);
+        : ids.find((id) => s.items[id].holder === loser && activeItem.has(id) && needed(s, winner, id))].filter(Boolean);
   if (watchItem && s.items[watchItem]?.holder === loser && !dropped.includes(watchItem))
     dropped.push(watchItem);
   let text = "";
@@ -166,7 +169,7 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
   if (!humanHeld(s, loser) && rangeOf(s, loser) !== null && to !== homeOf(loser, s))
     s.actors[loser].homeward = true;
   for (const id of carriedItems(s, loser, ids))
-    if (entityActive(s, id))
+    if (activeItem.has(id))
       remember(s, id, `${nameOf(loser)} retreated to ${nameOf(to)} with it.`);
   text += sentHome
     ? ` ${nameOf(loser)} is beaten a third time and sent home to ${nameOf(to)}.${ends}`

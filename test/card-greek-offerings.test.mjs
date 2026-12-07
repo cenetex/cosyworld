@@ -165,9 +165,9 @@ describe("Greek Olive Oil", () => {
   it("uses Iphis’s quay oil locally after laying the crafted urn, leaving portable Oil spent", () => {
     const t = landRoad().move("battlefield", "cithaeron", "eleusis");
     t.give(OIL, "aethra").s = endWar(t.s, THEBES_ARGOS);
-    t.take("war-thebes-argos-bough")
+    t.take("olive-branch")
       .atHome("aethra")
-      .give("war-thebes-argos-bough", "aethra")
+      .give("olive-branch", "aethra")
       .take(URN)
       .move("athens", QUAY);
     expect(talkChoice(t, PILOT)).not.toBe("greek-piraeus-tend-iphis-lamp");

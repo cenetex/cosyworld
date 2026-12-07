@@ -53,6 +53,8 @@ const problems = (change) =>
     hub,
     packDefinitions.flatMap((d) => Object.keys(d.places)),
     packDefinitions.flatMap((p) => Object.keys(p.items || {})),
+    [],
+    packDefinitions.flatMap((p) => Object.keys(p.avatars || {})),
   ).join(" ");
 const effect = (p, id) => p.choices.find((c) => c.id === id).effects;
 function atCourtyard() {

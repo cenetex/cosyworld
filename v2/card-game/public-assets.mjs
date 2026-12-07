@@ -420,6 +420,8 @@ const files = [
   "world/validate.mjs",
   "world/legal-actions.mjs",
   "world/plan.mjs",
+  "world/ranker.mjs",
+  "world/ecosystem.mjs",
   "world/home.mjs",
   "world/offers.mjs",
   "world/rumours.mjs",

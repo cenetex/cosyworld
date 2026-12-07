@@ -155,14 +155,16 @@ describe("knowing a lane is personal", () => {
     expect(knowsFact(s, "mara", clue.disclosedFactId)).toBe(false);
     const chart = act(s, "vale", "talk", pilot);
     expect(knowsLane(chart, "vale", pagasae, "greek-sicily")).toBe(true);
-    const outOfDirections = act(chart, "vale", "talk", pilot);
+    const egyptChart = act(chart, "vale", "talk", pilot);
+    expect(knowsLane(egyptChart, "vale", pagasae, "greek-egypt-tomb")).toBe(true);
+    const outOfDirections = act(egyptChart, "vale", "talk", pilot);
     expect(outOfDirections.log.filter((line) => line.actorId === pilot && line.disclosedFactId)
       .map((line) => line.disclosedFactId)).toEqual([
       `lane:${pagasae}>${lemnos}`,
       `lane:${pagasae}>greek-sicily`,
+      `lane:${pagasae}>greek-egypt-tomb`,
     ]);
     expect(knowsLane(outOfDirections, "vale", pagasae, "greek-aulis")).toBe(false);
-    expect(knowsLane(outOfDirections, "vale", pagasae, "greek-egypt-tomb")).toBe(false);
     expect(knowsLane(outOfDirections, "vale", "greek-harbor", "greek-piraeus")).toBe(false);
     learnLane(s, "mara", pagasae, "greek-sicily");
     expect(knowsLane(s, "mara", pagasae, lemnos)).toBe(false);

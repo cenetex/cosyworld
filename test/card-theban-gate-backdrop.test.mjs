@@ -45,10 +45,11 @@ describe("the Theban City Gate backdrop", () => {
 
   it("validates state backdrops like poses", () => {
     const mounted = packDefinitions.flatMap((p) => Object.keys(p.places));
+    const avatars = packDefinitions.flatMap((p) => Object.keys(p.avatars || {}));
     const pack = structuredClone(
       packDefinitions.find((p) => p.id === "greek-drama"),
     );
-    expect(packProblems(pack, hub, mounted, Object.keys(packThings))).toEqual([]);
+    expect(packProblems(pack, hub, mounted, Object.keys(packThings), [], avatars)).toEqual([]);
     pack.places["greek-gate"].backdrops[0].requires = [
       {
         kind: "any",
@@ -58,9 +59,9 @@ describe("the Theban City Gate backdrop", () => {
         ],
       },
     ];
-    expect(packProblems(pack, hub, mounted, Object.keys(packThings))).toEqual([]);
+    expect(packProblems(pack, hub, mounted, Object.keys(packThings), [], avatars)).toEqual([]);
     pack.places["greek-gate"].backdrops = [{ backdrop: "elsewhere.webp" }];
-    expect(packProblems(pack, hub, mounted, Object.keys(packThings)).join(" ")).toMatch(
+    expect(packProblems(pack, hub, mounted, Object.keys(packThings), [], avatars).join(" ")).toMatch(
       /greek-gate backdrops need/,
     );
   });

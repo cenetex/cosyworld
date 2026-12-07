@@ -159,11 +159,11 @@ it.each(["solo", "shared"])(
     move("pond");
     Object.assign(table.world.items.lamp, { holder: "pond", lit: true, fuel: 12, fuelRooms: 3, fuelPlace: "pond" });
     move("attic");
-    for (let i = 0; i < 40 && !table.world.log.some((e) => e.rest === "long"); i++) {
+    for (let i = 0; i < 40 && !table.world.log.some((e) => e.actorId === VALE && e.rest === "long"); i++) {
       const rest = actions().find((a) => a.sleep) ?? actions().find((a) => a.kind === "wait");
       act(rest.kind, { key: rest.key });
     }
-    expect(table.world.log.findLast((e) => e.rest === "long")).toMatchObject({ locationId: "attic", dream: "glimpse" });
+    expect(table.world.log.findLast((e) => e.actorId === VALE && e.rest === "long")).toMatchObject({ locationId: "attic", dream: "glimpse" });
     expect(mayCollect()).toBe(false);
     expect(listenerOffer(table.world, VALE)).toBeFalsy();
     talk("listener");

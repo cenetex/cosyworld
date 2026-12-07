@@ -98,6 +98,8 @@ const RULES = [
   "world/validate.mjs",
   "world/legal-actions.mjs",
   "world/plan.mjs",
+  "world/ranker.mjs",
+  "world/ecosystem.mjs",
   "world/history.mjs",
   "migrations/moved-homes.mjs",
   "migrations/merged-items.mjs",

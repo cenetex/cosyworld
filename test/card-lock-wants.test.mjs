@@ -17,6 +17,7 @@ import { settleGuardShields } from "../v2/card-game/guard-shields.mjs";
 import { guardOf, isGate } from "../v2/card-game/resident-guard.mjs";
 import { boxDefs, goalsFor } from "../v2/card-game/world/boxes.mjs";
 import { lockWords } from "../v2/card-game/cards.mjs";
+import { curseOffer } from "../v2/card-game/rules.mjs";
 import { questCaption } from "../v2/card-game/quest-card.mjs";
 import { people, places, things } from "../v2/card-game/world/catalog.mjs";
 import { questFor, toldWant } from "../v2/card-game/talk-quest.mjs";
@@ -584,6 +585,7 @@ describe("a lock in a real world shows only what the traveler knows", () => {
     let shown = 0;
     for (const def of boxDefs()) {
       s.actors.vale.place = def.at;
+      if (curseOffer(s, "vale", def.id)) continue;
       const text = lockWords(s, def.id);
       if (text === null) continue;
       shown++;

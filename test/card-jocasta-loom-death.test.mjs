@@ -29,6 +29,7 @@ const doomJocasta = (s) => {
   s.items[TOKEN].holder = OEDIPUS;
   settleForms(s, () => {});
   s.actors[TIRESIAS].level = rankOf(6);
+  s.actors[TIRESIAS].visited = [...new Set([...(s.actors[TIRESIAS].visited || []), "greek-fates-terrace"])];
   settleForms(s, () => {});
   s.actors[DEATH].place = s.actors[TIRESIAS].place;
   armFates(s, wantAPI(s).reachable);

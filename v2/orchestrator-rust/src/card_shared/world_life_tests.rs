@@ -119,7 +119,7 @@ fn resident_passage_checks_each_traveller_in_the_c_host() {
     }
     assert!(company_trip(&world.project(0).unwrap(), &beyond));
 
-    // An ordinary frontier still reads passWhen for each traveller.
+    // Non-gate roads stay open even when a guard stands on them.
     let guard = "greek-argive-guard";
     let beyond = json!("greek-delphi");
     for actor in ["vale", "mara", "greek-ismene", guard] {
@@ -133,9 +133,9 @@ fn resident_passage_checks_each_traveller_in_the_c_host() {
     world.game["actors"]["greek-story-euripides-medea-first"]["place"] = beyond.clone();
     world.game["items"]["greek-shovel"]["holder"] = json!("greek-story-euripides-medea-first");
     let permitted = world.project(0).unwrap();
-    let blocked = world.project(1).unwrap();
+    let other = world.project(1).unwrap();
     assert!(has_exit(&permitted, &beyond));
-    assert!(!has_exit(&blocked, &beyond));
+    assert!(has_exit(&other, &beyond));
     // A way is the party's: an admitted traveller may ask a resident along.
     assert!(company_trip(&permitted, &beyond));
     world.game["actors"][GUARD]["trust"]["greek-ismene"] = json!(1);

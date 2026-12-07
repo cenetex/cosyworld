@@ -425,7 +425,7 @@ describe("rest and sanctuary", () => {
       s = play(s, actions[(step * 7919) % actions.length]).state;
       // Alone, a sleeper is always awake again when the play returns.
       expect(s.actors.vale.sleeping).toBeUndefined();
-      for (const e of s.log.filter((e) => e.seq > seen && e.rest === "long")) {
+      for (const e of s.log.filter((e) => e.seq > seen && e.actorId === "vale" && e.rest === "long")) {
         expect(e.woke).toBeDefined();
         expect(sanctuaries).toContain(e.locationId);
         longRests++;

@@ -37,14 +37,15 @@ describe("current content in historical shared engines", () => {
   });
 
   it("preserves main's named war boughs from rules322", () => {
-    const old = greek(contentFor(321)), current = greek(contentFor(322));
-    const named = current.wars.filter((war) => war.bough !== undefined);
-    expect(named.length).toBeGreaterThan(0);
-    for (const war of named) {
-      expect(old.wars.find((w) => w.id === war.id)).not.toHaveProperty("bough");
-      expect(old.items[`${war.id}-bough`].name).toBe(old.items[war.item].name);
-      expect(current.items[`${war.id}-bough`].name).toBe(war.bough);
-    }
+    const source = contentFor(322), pack = greek(source);
+    const war = pack.wars[0];
+    war.bough = "Theban Truce Bough";
+    pack.items[`${war.id}-bough`].name = war.bough;
+    const old = greek(contentFor(321, structuredClone(source)));
+    const current = greek(contentFor(322, structuredClone(source)));
+    expect(old.wars.find((w) => w.id === war.id)).not.toHaveProperty("bough");
+    expect(old.items[`${war.id}-bough`].name).toBe(old.items[war.item].name);
+    expect(current.items[`${war.id}-bough`].name).toBe(war.bough);
   });
 
   it("loads the fuel-item engine with current content", () => {

@@ -32,6 +32,9 @@ mod tests {
         };
         assert_eq!(paths("The Wine-Dark Harbor"), json!(["Theban Harbor Road"]));
         assert_eq!(paths("Proteus's Tomb in Egypt"), json!([]));
-        assert_eq!(paths("Agamemnon's Tomb"), json!(["The Argolid Crossroads"]));
+        assert_eq!(
+            paths("Agamemnon's Tomb"),
+            json!(["The Argolid Crossroads", "Argive Palace Threshold"])
+        );
     }
 }

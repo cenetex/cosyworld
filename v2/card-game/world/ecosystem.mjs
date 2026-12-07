@@ -1,6 +1,6 @@
 import forest from "../forest.json" with { type: "json" };
 import { LEVEL_CAP, cappedRank, levelTier, maddened, rankOf, trackLevel } from "../level-tiers.mjs";
-import { humanAvatarIds } from "../human-cast.mjs";
+import { fateAvatars, humanAvatarIds } from "../human-cast.mjs";
 import { entityActive, packOf, packPeople, packPlaces, packThings } from "../pack-registry.mjs";
 import { usedUp } from "../item-use.mjs";
 import { itemPlace, rootHolder } from "./items.mjs";
@@ -135,8 +135,10 @@ export function tierLevelGain(actorTier, targetTier) {
   return 2;
 }
 
+const FATE_IDS = new Set(fateAvatars.map((f) => f.id));
+
 export function grantTieredLevels(s, id, targetTier, bonus = 0) {
-  if (!id || humanAvatarIds.includes(id)) return 0;
+  if (!id || humanAvatarIds.includes(id) || FATE_IDS.has(id)) return 0;
   const a = s?.actors?.[id];
   if (!a || a.fate || maddened(a)) return 0;
   const curLevel = actorEffectiveLevel(s, id);

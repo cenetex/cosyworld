@@ -9,6 +9,7 @@ import {
   decodeSave,
 } from "../../v2/card-game/world.mjs";
 import { enableMotives } from "../../v2/card-game/motives.mjs";
+import { learnLane } from "../../v2/card-game/pack-transport.mjs";
 import { sailTo } from "../helpers/voyage.mjs";
 import { act } from "./card-branch-ways.mjs";
 import {
@@ -93,6 +94,7 @@ export function narrativeContractCases() {
   const egypt = act(songs, "talk", (a) => a.target === "greek-shipmaster");
   const atPagasae = structuredClone(egypt);
   atPagasae.actors.vale.place = "greek-pagasae";
+  learnLane(atPagasae, "vale", "greek-pagasae", "greek-egypt-tomb");
   const helen = sailTo(
     playCard(atPagasae, "move", null, "greek-scylla"),
     "greek-egypt-tomb",
