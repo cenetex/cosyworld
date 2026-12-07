@@ -4,9 +4,11 @@ use super::{
 };
 use std::collections::{BTreeMap, VecDeque};
 use std::sync::{Mutex, OnceLock};
+use std::time::Duration;
 use tokio::time::{timeout, Instant};
 
 const CACHE_LIMIT: usize = 256;
+const HOSTED_TIMEOUT: Duration = Duration::from_millis(2_500);
 
 #[derive(Clone, Eq, PartialEq)]
 struct CacheKey {
@@ -48,6 +50,18 @@ fn is_talk(context: &Context) -> bool {
         .is_some_and(|outcome| outcome.card.kind == "talk")
 }
 
+fn call_budget(config: &AiConfig, settings: &VoiceSettings, deadline: Instant) -> Duration {
+    let remaining = deadline.saturating_duration_since(Instant::now()) / 3;
+    let local = config.base_url == "embedded://llama"
+        || settings.call_timeout > VoiceSettings::hosted().call_timeout;
+    let cap = if local {
+        settings.call_timeout
+    } else {
+        settings.call_timeout.min(HOSTED_TIMEOUT)
+    };
+    remaining.min(cap)
+}
+
 pub(super) async fn prepare(
     config: &AiConfig,
     models: &BTreeMap<String, String>,
@@ -81,8 +95,10 @@ pub(super) async fn prepare(
     if witnessed.is_empty() {
         return None;
     }
-    let budget =
-        (deadline.saturating_duration_since(Instant::now()) / 3).min(settings.call_timeout);
+    let budget = call_budget(config, settings, deadline);
+    if budget.is_zero() {
+        return None;
+    }
     let model = settings
         .reflection_model
         .as_deref()
@@ -358,5 +374,26 @@ mod tests {
         assert_eq!(requests.len(), 1);
         assert!(!turn_of(&requests[0], "user").contains("Olive Oil"));
         server.abort();
+    }
+
+    #[test]
+    fn hosted_dialogue_memory_budget_is_capped_while_local_keeps_its_room() {
+        let hosted = VoiceSettings::hosted();
+        let local = VoiceSettings::local();
+        let config = test_config("127.0.0.1:9".parse().unwrap());
+        let deadline = Instant::now() + Duration::from_secs(22);
+
+        let hosted_budget = call_budget(&config, &hosted, deadline);
+        assert!(hosted_budget <= HOSTED_TIMEOUT);
+        assert!(hosted_budget > Duration::from_secs(2));
+
+        let local_deadline = Instant::now() + Duration::from_secs(240);
+        let local_budget = call_budget(&config, &local, local_deadline);
+        assert!(local_budget > Duration::from_secs(60));
+
+        let mut embedded = config;
+        embedded.base_url = "embedded://llama".into();
+        let embedded_budget = call_budget(&embedded, &hosted, deadline);
+        assert!(embedded_budget > Duration::from_secs(6));
     }
 }
