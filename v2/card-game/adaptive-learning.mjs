@@ -301,7 +301,7 @@ const validObservation = (o) =>
   typeof o.met === "boolean" &&
   Number.isInteger(o.held) &&
   o.held >= 0 &&
-  o.held <= 3 &&
+  o.held <= 8 &&
   [o.trust, o.strain].every((n) => Number.isInteger(n) && n >= 0 && n <= 3);
 function validAction(action, goal) {
   if (!related(action, goal)) return false;

@@ -1,6 +1,6 @@
 [package]
 name = "cosyworld-desktop"
-version = "1.2.198"
+version = "1.2.199"
 edition = "2021"
 publish = false
 
