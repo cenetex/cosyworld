@@ -10,10 +10,6 @@ function readJson(relative) {
   return JSON.parse(readFileSync(path.join(repoRoot, relative), 'utf8'));
 }
 
-function writeJson(relative, value) {
-  writeFileSync(path.join(repoRoot, relative), `${JSON.stringify(value, null, 2)}\n`);
-}
-
 function currentVersion() {
   const pkg = readJson('package.json');
   if (typeof pkg.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(pkg.version)) {
@@ -37,7 +33,8 @@ function nextVersion(from, requested) {
   return `${major}.${minor}.${patch + 1}`;
 }
 
-function bumpPackageFiles(version) {
+function planPackageFiles(version) {
+  const writes = [];
   for (const file of ['package.json', 'package-lock.json']) {
     const json = readJson(file);
     let touched = false;
@@ -51,51 +48,35 @@ function bumpPackageFiles(version) {
     }
     if (!touched) {
       console.error(`[version:bump] No version fields found in ${file}.`);
-      process.exitCode = 1;
-      return false;
+      return null;
     }
-    writeJson(file, json);
+    writes.push([file, `${JSON.stringify(json, null, 2)}\n`]);
   }
-  return true;
+  return writes;
 }
 
-function bumpRustFiles(version) {
-  const manifest = path.join(repoRoot, 'v2/orchestrator-rust/Cargo.toml');
-  const source = readFileSync(manifest, 'utf8');
-  const updated = source.replace(
-    /^(\[package\][^[]*?^version = )"[^"]+"/ms,
-    `$1"${version}"`
-  );
-  if (updated === source) {
-    console.error('[version:bump] Could not find the [package] version in v2/orchestrator-rust/Cargo.toml.');
-    process.exitCode = 1;
-    return false;
-  }
-  writeFileSync(manifest, updated);
+const MANIFEST_PATTERN = /^(\[package\][^[]*?^version = )"[^"]+"/ms;
 
-  const lock = path.join(repoRoot, 'v2/orchestrator-rust/Cargo.lock');
-  const lockSource = readFileSync(lock, 'utf8');
-  const lockUpdated = lockSource.replace(
-    /(name = "cosyworld-orchestrator"\nversion = )"[^"]+"/,
-    `$1"${version}"`
-  );
-  if (lockUpdated === lockSource) {
-    console.error('[version:bump] Could not find cosyworld-orchestrator in v2/orchestrator-rust/Cargo.lock.');
-    process.exitCode = 1;
-    return false;
+function rustTargets(version) {
+  return [
+    ['v2/orchestrator-rust/Cargo.toml', MANIFEST_PATTERN, '[package] version'],
+    ['v2/orchestrator-rust/Cargo.lock', /(name = "cosyworld-orchestrator"\nversion = )"[^"]+"/, 'cosyworld-orchestrator'],
+    ['v2/desktop/src-tauri/Cargo.toml', MANIFEST_PATTERN, '[package] version'],
+    ['v2/desktop/src-tauri/Cargo.lock', /(name = "cosyworld-desktop"\nversion = )"[^"]+"/, 'cosyworld-desktop'],
+  ].map(([file, pattern, label]) => [file, pattern, label, `$1"${version}"`]);
+}
+
+function planRustFiles(version) {
+  const writes = [];
+  for (const [file, pattern, label, replacement] of rustTargets(version)) {
+    const source = readFileSync(path.join(repoRoot, file), 'utf8');
+    if (!pattern.test(source)) {
+      console.error(`[version:bump] Could not find the ${label} in ${file}.`);
+      return null;
+    }
+    writes.push([file, source.replace(pattern, replacement)]);
   }
-  writeFileSync(lock, lockUpdated);
-  const desktopManifest = path.join(repoRoot, 'v2/desktop/src-tauri/Cargo.toml');
-  const desktopLock = path.join(repoRoot, 'v2/desktop/src-tauri/Cargo.lock');
-  writeFileSync(desktopManifest, readFileSync(desktopManifest, 'utf8').replace(
-    /^(\[package\][^[]*?^version = )"[^"]+"/ms,
-    `$1"${version}"`
-  ));
-  writeFileSync(desktopLock, readFileSync(desktopLock, 'utf8').replace(
-    /(name = "cosyworld-desktop"\nversion = )"[^"]+"/,
-    `$1"${version}"`
-  ));
-  return true;
+  return writes;
 }
 
 const requested = process.argv[2] || process.env.npm_config_version || '';
@@ -113,8 +94,13 @@ if (version === from) {
   process.exit(1);
 }
 
-if (!bumpPackageFiles(version) || !bumpRustFiles(version)) {
-  process.exit(process.exitCode || 1);
+const packageWrites = planPackageFiles(version);
+const rustWrites = packageWrites && planRustFiles(version);
+if (!packageWrites || !rustWrites) {
+  process.exit(1);
+}
+for (const [file, content] of [...packageWrites, ...rustWrites]) {
+  writeFileSync(path.join(repoRoot, file), content);
 }
 
 console.log(`[version:bump] ${from} -> ${version}`);
