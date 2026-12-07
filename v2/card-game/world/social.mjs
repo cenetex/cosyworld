@@ -352,7 +352,7 @@ function priorTalk(world, actor, target) {
       e.targetId === target,
   );
   if (!entry || entry.locationId !== here) return "";
-  if (Math.floor(world.turn / DAY_TURNS) > Math.floor(entry.turn / DAY_TURNS))
+  if (Math.floor((world.turn + 1) / DAY_TURNS) > Math.floor(entry.turn / DAY_TURNS))
     return "";
   if (talkOpen(world, actor, target, here, entry)) return "";
   const want =
