@@ -626,7 +626,6 @@ import {
   LONG_SLEEP_TURNS,
   bodiesAt,
   lightPlays,
-  logResidentDream,
   residentRound,
   rest,
   wakeResident,
@@ -1305,14 +1304,7 @@ export function play(
     next.actors[exact.target]?.place === next.actors[actor].place
   )
     talkQuest(next, actor, exact.target, wantAPI(next));
-  const seenPlaces = new Set(
-    humanAvatarIds
-      .filter((id) => humanPresent(next, id))
-      .map((id) => next.actors[id].place),
-  );
-  settleHomeLevels(next, exits, wantAPI(next).reachable, (e) =>
-    logResidentDream(next, (p) => seenPlaces.has(p), e, addLog),
-  );
+  settleHomeLevels(next, exits, wantAPI(next).reachable);
   settleFateCards(next, s);
   officesFall(next);
   burialWithheld(next);

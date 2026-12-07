@@ -9,7 +9,6 @@ import {
   unplayedAvatar,
 } from "../human-cast.mjs";
 import { storeDream } from "../memory.mjs";
-import { residentDreamEntry } from "./arcana-record.mjs";
 import {
   entityActive,
   isPackActor,
@@ -31,7 +30,6 @@ import {
 } from "../resident-home.mjs";
 import { bedtime, residentAsleep } from "../resident-sleep.mjs";
 import {
-  finishResidentDream,
   levelReturnHome,
   renewWant,
   resting,
@@ -165,17 +163,6 @@ export function wakeSleepers(s, before, voyages, deps) {
 }
 // --- Rules 100: world life (resident-home, -sleep, -guard) ---------------
 // Talk, threats, a bell in the room, and movement wake a resident until its next bedtime.
-export function logResidentDream(s, seen, event, addLog) {
-  if (event.kind === "dream" && s.memories?.[event.id])
-    storeDream(s, event.id, s.turn, { card: event.taken.picked, text: null });
-  if (!seen(event.place)) return;
-  const { text, detail } = residentDreamEntry(
-    event,
-    nameOf,
-    witnessesAt(s, event.place),
-  );
-  addLog(s, "World", text, detail);
-}
 export function wakeResident(s, id) {
   if (!residentAsleep(s, id)) return false;
   delete s.actors[id].sleeping;
@@ -262,17 +249,8 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
     if (a.homeward && a.place === homeOf(id, s)) delete a.homeward;
     if (z?.until !== undefined) {
       if (s.turn >= z.until || a.place !== z.place || standoffFor(s, id)) {
-        const rested =
-          s.turn >= z.until && a.place === z.place && !standoffFor(s, id);
-        const before = a.level;
         wakeResident(s, id);
-        const dream = rested
-          ? finishResidentDream(s, id, (e) =>
-              logResidentDream(s, seen, e, addLog),
-            )
-          : null;
-        if (a.level !== before) acted = [...acted, id];
-        if (!dream && seen(a.place))
+        if (seen(a.place))
           addLog(s, "World", `${nameOf(id)} wakes.`, {
             kind: "narration",
             actorId: id,
