@@ -541,23 +541,28 @@ try {
       assert.equal(dealSpread(later, "vale"), true);
       const spread = levelCards(later, "vale");
       assert.equal(spread.length, 3);
-      assert.equal(spread.filter((card) => card.bonus).length, 1);
+      assert.equal(spread.every((card) => card.choice), true);
       const next = await open("quest-offers-known", later);
       await next.page.goto(`${origin}/?table=quest-offers-known-${width}`);
       await next.ready();
       await selectCard(next.page, "vale");
-      for (const quest of spread.filter((card) => card.face === "up")) {
+      const up = spread.filter((card) => card.face === "up");
+      assert(up.length >= 1, "at least one face-up tarot choice");
+      for (const quest of up) {
         const card = next.page.locator(`#hand [data-quest-id="${quest.key}"] > .want-card`);
         await tapCard(card);
         await next.ready();
-        assert.equal(await card.locator(".quest-verb").textContent(), quest.bonus ? "Bonus quest" : "Level Up");
-        assert.equal((await card.locator(".quest-level").textContent()).length > 0, !quest.bonus);
-        assert.equal(await next.page.locator("[data-drop-quest]").count(), 1);
-        assert.equal(await next.page.locator('#card-actions [data-action="accept"]').count(), 0);
+        assert.equal(await card.locator(".quest-verb").textContent(), "Level Up");
+        assert.equal((await card.locator(".quest-level").textContent()).length > 0, true);
+        assert.equal(await next.page.locator("[data-drop-quest]").count(), 0);
+        assert.equal(await next.page.locator('#card-actions [data-action="accept"]').count(), 1);
         const words = await next.page.locator(".action-beat-heading:not([hidden])").textContent();
         assert.doesNotMatch(words, /Collect|Help (?:three|two|one).*complete their goal/u);
-        await next.shot(quest.bonus ? "tarot-bonus-quest" : "tarot-required-quest");
+        await next.shot(later.actors.vale.upgrades.includes(quest.target) ? "tarot-known-choice" : "tarot-random-choice");
       }
+      await next.page.locator('#card-actions [data-action="accept"]').click();
+      await next.ready();
+      assert.equal(await next.page.locator('#hand .want-frame[data-quest-id^="tarot:"]').count(), 1);
       assert.deepEqual(next.errors, []);
       await next.page.close();
     }
