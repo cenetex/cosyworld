@@ -467,7 +467,7 @@ export function entityEnabled(world, id, saved = false, lockView = false, ignore
     return false;
   if (!saved && !coordinateEntityActive(world, id)) return false;
   // A pack switched off sleeps where it stands (rules 98, pack-toggle.mjs).
-  if (!saved && world.disabledPacks && (!packOn(world, packIdOf(id)) || (packPeople[id]?.home && packIdOf(id) === "shared-homes" && !packOn(world, packIdOf(packPeople[id].home)))))
+  if (!saved && world.disabledPacks && (!packOn(world, packIdOf(id)) || (packPeople[id]?.home && packIdOf(id) === humanHomePack.id && !packOn(world, packIdOf(packPeople[id].home)))))
     return false;
   const e = packEntity(id);
   if (!e)
