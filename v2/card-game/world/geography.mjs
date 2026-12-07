@@ -84,7 +84,7 @@ export function exits(s, place, actor = null, previous = null, withGuide = false
     entityActive(s, to) &&
     humanRoomAvailable(s, actor, to) &&
     personalRouteOpen(s, place, to, actor || currentActor(s)) &&
-    (carriesCurse(s, actor) || homeUnlockedByShade(s, to) || homeUnlockedByShade(s, place) || (!guardOf(s, place, to, actor) && !gateHeld(s, place, to, actor)));
+    (carriesCurse(s, actor) || (!guardOf(s, place, to, actor) && !gateHeld(s, place, to, actor)) || homeUnlockedByShade(s, to) || homeUnlockedByShade(s, place));
   const admitted = limitedExits(s, place, ways.filter(usable));
   const portal = wayfinderExit(s, place, actor);
   if (portal && usable(portal) && !admitted.includes(portal)) admitted.push(portal);

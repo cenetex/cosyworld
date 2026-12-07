@@ -479,6 +479,25 @@ export function returnPlace(world, id) {
 // The card may lie shut on the table: it exists and is not retired, used up,
 // off or unmounted, but its own conditions may not hold yet.
 export const entityShown = (world, id) => entityLive(world, id, true);
+const releaseSets = new WeakMap();
+function inRelease(release, id) {
+  let cached = releaseSets.get(release);
+  if (
+    !cached ||
+    cached.p !== release.places || cached.pl !== release.places.length ||
+    cached.a !== release.avatars || cached.al !== release.avatars.length ||
+    cached.i !== release.items || cached.il !== release.items.length
+  ) {
+    cached = {
+      p: release.places, pl: release.places.length,
+      a: release.avatars, al: release.avatars.length,
+      i: release.items, il: release.items.length,
+      set: new Set([...release.places, ...release.avatars, ...release.items]),
+    };
+    releaseSets.set(release, cached);
+  }
+  return cached.set.has(id);
+}
 export function entityEnabled(world, id, saved = false, lockView = false, ignoreGuardReadiness = false) {
   if (localRoads.has(id) || retiredPlaces.has(id) || usedUp(world, id) || dormant(world, id) ||
     (world.actors?.[id]?.fate?.state === "grave" && !humanAvatarIds.includes(id)))
@@ -520,11 +539,7 @@ export function entityEnabled(world, id, saved = false, lockView = false, ignore
   if (!pack.release || state.scope === "full") return true;
   if (pack.recital?.actor === id)
     return entityEnabled(world, world.actors[id].place, saved, lockView);
-  return (
-    pack.release.places.includes(id) ||
-    pack.release.avatars.includes(id) ||
-    pack.release.items.includes(id)
-  );
+  return inRelease(pack.release, id);
 }
 const routeOpen = (world, packId, r) =>
   coordinateRouteState(world, r.from, r.to) ?? conditionsMet(world, packId, r.requires);
@@ -572,54 +587,81 @@ export const burialPlace = (world, id) => {
   if (a.exile === null) return a.fate.place ?? a.place;
   return packPeople[id]?.home ?? forest.people[id]?.home ?? humanAvatar(id)?.home?.id ?? a.fate.place ?? a.place;
 };
-export const homeUnlockedByShade = (world, place) =>
-  Boolean(place && world?.actors) &&
-  Object.entries(world.actors).some(([id, a]) => a.fate?.heard && burialPlace(world, id) === place);
+export function homeUnlockedByShade(world, place) {
+  if (!place || !world?.actors) return false;
+  for (const id in world.actors) {
+    if (world.actors[id]?.fate?.heard && burialPlace(world, id) === place) return true;
+  }
+  return false;
+}
+
+let routeIdx = null;
+function routeIndex() {
+  if (
+    routeIdx &&
+    routeIdx.refs.length === packDefinitions.length &&
+    packDefinitions.every(
+      (p, i) => p.routes === routeIdx.refs[i] && (p.routes?.length ?? 0) === routeIdx.lens[i],
+    )
+  )
+    return routeIdx;
+  const byFrom = new Map(), byEdge = new Map();
+  for (const pack of packDefinitions) {
+    for (const route of pack.routes || []) {
+      const entry = { pack: pack.id, route };
+      let fromList = byFrom.get(route.from);
+      if (!fromList) byFrom.set(route.from, (fromList = []));
+      fromList.push(entry);
+      const edge = `${route.from}\0${route.to}`;
+      let edgeList = byEdge.get(edge);
+      if (!edgeList) byEdge.set(edge, (edgeList = []));
+      edgeList.push(entry);
+    }
+  }
+  routeIdx = {
+    refs: packDefinitions.map((p) => p.routes),
+    lens: packDefinitions.map((p) => p.routes?.length ?? 0),
+    byFrom,
+    byEdge,
+  };
+  return routeIdx;
+}
 
 export const packRouteOpen = (world, from, to) =>
-  packDefinitions.some((pack) =>
-    (pack.routes || []).some(
-      (r) => r.from === from && r.to === to && routeOpen(world, pack.id, r),
-    ),
+  (routeIndex().byEdge.get(`${from}\0${to}`) || []).some(({ pack, route }) =>
+    routeOpen(world, pack, route),
   );
 export function personalRouteOpen(world, from, to, actor) {
-  const routes = packDefinitions.flatMap((pack) =>
-    (pack.routes || [])
-      .filter((r) => r.from === from && r.to === to)
-      .map((route) => ({ pack: pack.id, route })),
-  );
+  const routes = routeIndex().byEdge.get(`${from}\0${to}`);
+  if (!routes?.some(({ route }) => route.travelerRequires?.length)) return true;
   return (
     carriesCurse(world, actor) ||
-    homeUnlockedByShade(world, to) ||
-    homeUnlockedByShade(world, from) ||
-    !routes.some(({ route }) => route.travelerRequires?.length) ||
     routes.some(
       ({ pack, route }) =>
         routeOpen(world, pack, route) &&
         conditionsMet(world, pack, route.travelerRequires, actor),
-    )
+    ) ||
+    homeUnlockedByShade(world, to) ||
+    homeUnlockedByShade(world, from)
   );
 }
 export function packExits(world, place, actor = null) {
-  const routes = packDefinitions.flatMap((pack) =>
-    (pack.routes || [])
-      .filter(
-        (r) =>
-          r.from === place &&
-          (carriesCurse(world, actor) ||
-            homeUnlockedByShade(world, r.to) ||
-            homeUnlockedByShade(world, r.from) ||
-            (routeOpen(world, pack.id, r) &&
-              conditionsMet(
-                world,
-                pack.id,
-                r.travelerRequires,
-                actor || currentActor(world),
-              ))),
-      )
-      .map((r) => r.to),
-  );
-  return routes.filter((to) => entityActive(world, to));
+  const entries = routeIndex().byFrom.get(place);
+  if (!entries?.length) return [];
+  const who = actor || currentActor(world);
+  const cursed = carriesCurse(world, actor);
+  let fromShade;
+  const out = [];
+  for (const { pack, route } of entries) {
+    const open =
+      cursed ||
+      (routeOpen(world, pack, route) &&
+        conditionsMet(world, pack, route.travelerRequires, who)) ||
+      (fromShade ??= homeUnlockedByShade(world, place)) ||
+      homeUnlockedByShade(world, route.to);
+    if (open && entityActive(world, route.to)) out.push(route.to);
+  }
+  return out;
 }
 // Place and retire effects act on input stock. Prefer the gift that triggered
 // the choice over any other portion the traveler happens to carry.

@@ -10,6 +10,7 @@ use sha2::{Digest, Sha256};
 use std::{
     collections::{HashMap, VecDeque},
     sync::{Arc, Mutex, OnceLock},
+    time::Duration,
 };
 
 /// The current rules' source, whose words an imported save may use.
@@ -187,6 +188,9 @@ pub(super) fn source(version: &str) -> Option<&'static str> {
     sources.insert(version.to_string(), source);
     Some(source)
 }
+fn op_timeout(op: Option<&str>) -> Option<Duration> {
+    matches!(op, Some("upgrade" | "migrate")).then_some(Duration::from_secs(10))
+}
 fn reduce_source(
     version: &str,
     source: &'static str,
@@ -215,7 +219,8 @@ fn reduce_source(
                 .map_err(|_| "The shared-world rules need attention.".to_string());
         }
     }
-    let output = call_rules(version, source, content, &input)?;
+    let timeout = op_timeout(request["op"].as_str());
+    let output = call_rules_timed(version, source, content, &input, timeout)?;
     if output.len() > MAX_BYTES {
         return Err("This saved world is too large to share.".into());
     }
@@ -234,11 +239,21 @@ fn reduce_source(
     }
     Ok(value)
 }
+#[cfg(test)]
 pub(super) fn call_rules(
     version: &str,
     source: &'static str,
     content: &str,
     input: &str,
+) -> Result<String> {
+    call_rules_timed(version, source, content, input, None)
+}
+fn call_rules_timed(
+    version: &str,
+    source: &'static str,
+    content: &str,
+    input: &str,
+    timeout: Option<Duration>,
 ) -> Result<String> {
     let cur = content::current();
     let pack = if content == content::current_text() {
@@ -246,7 +261,7 @@ pub(super) fn call_rules(
     } else {
         (content::hash(content), Arc::from(content))
     };
-    sandbox::call(source, Some(pack), "cardShared", input.into(), None).map_err(|err| match err {
+    sandbox::call(source, Some(pack), "cardShared", input.into(), timeout).map_err(|err| match err {
         CallError::Deadline => deadline_error(version),
         CallError::Js(load, d) => {
             tracing::error!(cause = if load { "quickjs_load" } else { "quickjs_fault" }, version, %d, "rules error");
@@ -469,5 +484,14 @@ mod tests {
         assert!(!cached.contains("\"profiles\""));
         assert_eq!(reduce(req)?, first);
         Ok(())
+    }
+
+    #[test]
+    fn upgrade_and_migrate_use_a_longer_deadline_than_interactive_plays() {
+        assert_eq!(op_timeout(Some("upgrade")), Some(Duration::from_secs(10)));
+        assert_eq!(op_timeout(Some("migrate")), Some(Duration::from_secs(10)));
+        assert_eq!(op_timeout(Some("play")), None);
+        assert_eq!(op_timeout(Some("view")), None);
+        assert_eq!(op_timeout(None), None);
     }
 }

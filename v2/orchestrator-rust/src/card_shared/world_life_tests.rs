@@ -193,7 +193,7 @@ fn rules_100_world_life_commits_and_replays_in_the_c_host() {
     // Asleep, Creon is no one to ask: the guard at the gate never sleeps.
     assert!(world.game["actors"][GUARD].get("sleeping").is_none());
 
-    // Beat the guard at his post: he is knocked onto the battlefield.
+    // Beat the guard at his post: his shield returns to the palace and seals him.
     let threat = pick(&world, |a| a["kind"] == "threaten" && a["target"] == GUARD).unwrap();
     commit(&mut world, play(threat));
     for _ in 0..24 {
@@ -204,8 +204,12 @@ fn rules_100_world_life_commits_and_replays_in_the_c_host() {
             .unwrap_or_else(|| pick(&world, plain_wait).unwrap());
         commit(&mut world, play(next));
     }
-    assert_eq!(world.game["actors"][GUARD]["place"], "greek-battlefield");
-    assert_eq!(world.game["actors"][GUARD]["homeward"], true);
+    assert_eq!(world.game["actors"][GUARD]["place"], "greek-palace");
+    assert_eq!(
+        world.game["items"]["greek-royal-shield"]["holder"],
+        "greek-palace"
+    );
+    assert!(world.game["actors"][GUARD].get("guarding").is_none());
     for _ in 0..6 {
         if world.game["standoffs"].as_array().unwrap().is_empty() {
             break;
@@ -237,8 +241,8 @@ fn rules_100_world_life_commits_and_replays_in_the_c_host() {
         .unwrap()
         .clone();
     assert!(waited.get("guards").is_none());
-    // He walks home after the peace and bars the way again.
-    for _ in 0..8 {
+    // The shieldless guard reclaims the shield and the guard bars the way again.
+    for _ in 0..32 {
         if world.game["actors"][GUARD]["place"] == "greek-gate" {
             break;
         }
