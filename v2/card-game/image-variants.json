@@ -9710,6 +9710,15 @@
       "phone": "assets/optimized/stage/png/oil-card.webp",
       "phoneHash": "f07a021363aab88955baf3a1ce654edf999fe4a680a775a1a121c2eed7a3d0a1"
     },
+    "assets/pond-depth.png": {
+      "sourceHash": "df6bf471e5b60143b36b84e8eb113e31a9319f86d08f6a815fe481d2156382a3",
+      "stage": "assets/optimized/stage/png/pond-depth.webp",
+      "stageHash": "8ef9663d11be7f217d8bf8b83b20c679ef5a8e3998443f0b11a8ad0caf5c3cc5",
+      "card": "assets/optimized/card/png/pond-depth.webp",
+      "cardHash": "5fb5f449e2833116e3f5a0d1a40540e1e39afacea63cf56ae35931113eb56ec2",
+      "phone": "assets/optimized/stage/png/pond-depth.webp",
+      "phoneHash": "8ef9663d11be7f217d8bf8b83b20c679ef5a8e3998443f0b11a8ad0caf5c3cc5"
+    },
     "assets/pond.png": {
       "sourceHash": "aa4b9600d32dc3cd043aa91eed47aa2a6f16fd422849a0563f05cb3b42478e75",
       "stage": "assets/optimized/stage/png/pond.webp",

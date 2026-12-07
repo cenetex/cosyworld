@@ -29,6 +29,7 @@ import {
   fadeLayer,
   hauntScene,
 } from "./transitions.mjs";
+import { renderDepth } from "./depth-parallax-view.mjs";
 import { renderWeather } from "./weather-view.mjs";
 
 export function createStageView({
@@ -186,6 +187,7 @@ export function createStageView({
     // place its own share and lights, such as the attic's lamp. A place with
     // no night painting takes the full night grade, cooled.
     const authored = placeLight(scene.locationId);
+    renderDepth(stage, img, authored.depth, scene.background);
     renderWeather(stage, scene.weather, {
       ease: stayed,
       ambience: sleepLight.hold ? null : authored.ambience,

@@ -138,6 +138,9 @@ export const placeLight = (id) => authored.places[id] || {};
 export const stageAmbienceAssets = Object.values(authored.places)
   .map(({ ambience }) => ambience?.impact)
   .filter(Boolean);
+export const stageDepthAssets = Object.values(authored.places)
+  .map(({ depth }) => depth?.map)
+  .filter(Boolean);
 export const LIGHT_TINTS = {
   lamp: [1.3, 1.02, 0.66],
   fire: [1.35, 0.95, 0.58],

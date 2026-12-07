@@ -10,7 +10,7 @@ import imageVariants from "./image-variants.json" with { type: "json" };
 import voiceCast from "./voices.json" with { type: "json" };
 import discordFaces from "./assets/discord-faces.json" with { type: "json" };
 import { daylightAssets } from "./daylight.mjs";
-import { stageAmbienceAssets } from "./stage-light.mjs";
+import { stageAmbienceAssets, stageDepthAssets } from "./stage-light.mjs";
 import { rarityPortraitAssets } from "./rarity-portraits.mjs";
 import { tiresiasPortraitAssets, tiresiasRoadPortrait } from "./tiresias-art.mjs";
 import { oedipusPoseAssets } from "./oedipus-art.mjs";
@@ -475,6 +475,8 @@ const files = [
   "coordinate-view.css",
   "transitions.mjs",
   "weather-shader.mjs",
+  "depth-parallax.mjs",
+  "depth-parallax-view.mjs",
   "weather.css",
   "portrait-facing.mjs",
   "presentation.mjs",
@@ -607,7 +609,7 @@ const files = [
     "water-jar",
   ].map((id) => `assets/greek-drama/${id}.svg`),
 ];
-for (const file of [...packMediaFiles, ...stageAmbienceAssets, ...tiresiasPortraitAssets, ...oedipusPoseAssets])
+for (const file of [...packMediaFiles, ...stageAmbienceAssets, ...stageDepthAssets, ...tiresiasPortraitAssets, ...oedipusPoseAssets])
   if (!files.includes(file)) files.push(file);
 for (const { art } of arcana.cards)
   if (art && !files.includes(art)) files.push(art);
