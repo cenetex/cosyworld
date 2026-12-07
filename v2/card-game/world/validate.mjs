@@ -53,6 +53,7 @@ import { validOpened } from "./boxes.mjs";
 import { validArcana, validListenerEvent } from "./arcana.mjs";
 import { validPlaceMet } from "./offers.mjs";
 import { validPlaceCard } from "../quest-deck.mjs";
+import { validEcosystem } from "./ecosystem.mjs";
 import { validGuardShields } from "../guard-shields.mjs";
 import { stationTargets } from "./station.mjs";
 import { REFUSAL_REASONS, REFUSED_VERBS } from "./social.mjs";
@@ -247,6 +248,7 @@ export function validateWorld(s) {
     "held-items": () => validHeldItems(s),
     opened: () => validOpened(s),
     "place-met": () => validPlaceMet(s) && validPlaceCard(s),
+    ecosystem: () => validEcosystem(s),
     arcana: () => validArcana(s),
     hidden: () =>
       validHidden(s) && !(s.hidden && !Object.hasOwn(places, s.hidden.place)),

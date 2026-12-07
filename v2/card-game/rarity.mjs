@@ -1,8 +1,9 @@
-import { levelOf, things, levelTier, humanAvatarIds } from "./rules.mjs";
+import { itemLevelOf, levelOf, things, levelTier, humanAvatarIds } from "./rules.mjs";
 
-export const itemLevel = (id) => things[id]?.startLevel || 1;
+export const itemLevel = (id, world = null) =>
+  world ? itemLevelOf(world, id) : things[id]?.startLevel || 1;
 export const cardLevel = (world, id) =>
-  Object.hasOwn(things, id) ? itemLevel(id) : levelOf(world, id);
+  Object.hasOwn(things, id) ? itemLevel(id, world) : levelOf(world, id);
 
 export { levelTier };
 export const rarityColor = (level) => levelTier(level).color;

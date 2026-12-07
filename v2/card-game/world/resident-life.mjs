@@ -22,6 +22,7 @@ import { openGateOnTalk } from "../resident-guard.mjs";
 import {
   OFFSTAGE_STEPS,
   inRange,
+  keepsHome,
   onDuty,
   rangeOf,
   scheduledVisit,
@@ -53,6 +54,7 @@ import {
   stepToward,
 } from "./plan.mjs";
 import { getPlanRanker, rankerFor } from "./ranker.mjs";
+import { settleEcosystem } from "./ecosystem.mjs";
 import { homeRoute } from "./routing.mjs";
 import { expects } from "./social.mjs";
 import { standoffFor } from "./standoffs.mjs";
@@ -199,7 +201,7 @@ function seeks(s, id) {
   return Boolean(goal) && wanders(s, id) && inRange(s, id, goal);
 }
 const OFFSTAGE_PLAYS = ["talk", "ask", "trade", "give", "take", "drop", "eat"];
-const OFFSTAGE_COMBAT_PLAYS = [...OFFSTAGE_PLAYS, "threaten", "attack", "guard", "intercept"];
+const OFFSTAGE_COMBAT_PLAYS = [...OFFSTAGE_PLAYS, "threaten", "attack", "guard", "intercept", "course", "accompany"];
 export function lightPlays(s, round, acted, { perform, trimLog }) {
   if (!worldLife.on) {
     delete s.offstageSchedule;
@@ -215,9 +217,13 @@ export function lightPlays(s, round, acted, { perform, trimLog }) {
   const boundary = s.turn % DAYLIGHT_TURNS === 0;
   const watch = new Set(localWatchExchanges(s));
   const fighting = actorIds.filter((id) => eligible(id) && Boolean(standoffFor(s, id)));
+  const aboard = getPlanRanker()
+    ? actorIds.filter((id) => eligible(id) && transportPlace(s.actors[id].place))
+    : [];
   const due = new Set([
     ...dueOffstageResidents(s, () => actorIds.filter((id) => !watch.has(id) && eligible(id)).sort()),
     ...fighting,
+    ...aboard,
   ]);
   const played = [];
   for (const id of [...new Set([...due, ...watch])].sort()) {
@@ -230,7 +236,20 @@ export function lightPlays(s, round, acted, { perform, trimLog }) {
         ? watchExchange(s, id, plannedActions(s, id), expects, standoffFor) : null;
       const action = exchange ?? (boundary || due.has(id) ? plan(s, id).action : null);
       const allowed = getPlanRanker() ? OFFSTAGE_COMBAT_PLAYS : OFFSTAGE_PLAYS;
-      if (!allowed.includes(action?.kind)) continue;
+      const freeTraveler = !Number.isFinite(rangeOf(s, id)) && !keepsHome(s, id);
+      const shipMove =
+        Boolean(getPlanRanker()) &&
+        freeTraveler &&
+        action?.kind === "move" &&
+        (transportPlace(s.actors[id].place) || transportPlace(action.target));
+      if (
+        action?.kind === "accompany" &&
+        action.destination &&
+        transportPlace(action.destination) &&
+        (!freeTraveler || Number.isFinite(rangeOf(s, action.target)) || keepsHome(s, action.target))
+      )
+        continue;
+      if (!allowed.includes(action?.kind) && !shipMove) continue;
       prepareResidentLamp(s, id);
       perform(s, action, round, [id, action.target].filter(Boolean));
       played.push(id);
@@ -343,9 +362,11 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
       steps += 1;
       const chosen = plan(s, id).action;
       const to = chosen?.kind === "move" ? chosen.target : null;
-      if (!to || (transportPlace(to) && to !== home)) continue;
+      const canBoard = !Number.isFinite(rangeOf(s, id)) && !keepsHome(s, id);
+      if (!to || (transportPlace(to) && to !== home && !canBoard)) continue;
       if (to !== home && (!roams || !inRange(s, id, to))) continue;
       travel(s, id, to);
+      settleEcosystem(s, { kind: "move", actor: id, target: to }, here);
       if (to === home) delete a.homeward;
       if (roams && (to === goal || to === home)) startStay(s, id, to === home);
       moved.push(id);
@@ -379,6 +400,7 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
     const to = step?.kind === "move" ? step.target : null;
     if (!to || (transportPlace(to) && target !== home)) { if (!to && roams) delete a.homeward; continue; }
     travel(s, id, to);
+    settleEcosystem(s, { kind: "move", actor: id, target: to }, here);
     if (to === home) delete a.homeward;
     if (roams && (to === goal || to === home)) startStay(s, id, to === home);
     moved.push(id);

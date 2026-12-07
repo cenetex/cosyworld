@@ -228,6 +228,7 @@ import {
 } from "./world/offers.mjs";
 import { lapseOffer } from "./offer-chance.mjs";
 import { settlePlaceCards } from "./quest-deck.mjs";
+import { settleEcosystem } from "./world/ecosystem.mjs";
 import { giveUpForGood, goneSince } from "./world/for-good.mjs";
 import { buryShade, burialWithheld, hearShades } from "./world/burial.mjs";
 import { guestHarmed, officesFall } from "./world/office.mjs";
@@ -643,6 +644,7 @@ function perform(s, a, round = null, settle = []) {
   const conflict = standoffFor(s, a.actor);
   const result = performPlay(s, a, round, settle, hands, stale);
   settlePlaceCards(s, a.actor, wantAPI(s), from);
+  settleEcosystem(s, a, from);
   settleLost(s, wantAPI(s), a);
   settleInvitedPlaces(s);
   settleWatchWants(s, hands);
