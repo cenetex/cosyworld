@@ -15,8 +15,22 @@
   --weather-light: brightness(0.86) saturate(0.7);
 }
 .stage[data-weather] > .backdrop,
+.stage[data-weather] > canvas[data-depth],
 .art[data-weather] > img {
   filter: var(--weather-light);
+}
+/* depth-parallax-view.mjs redraws one painting over its still. */
+.stage > canvas[data-depth] {
+  position: absolute;
+  z-index: -2;
+  pointer-events: none;
+  left: var(--art-left);
+  top: var(--art-top);
+  width: var(--art-w);
+  height: var(--art-h);
+}
+img[data-depth-hidden] {
+  visibility: hidden;
 }
 .weather-layer {
   position: absolute;
@@ -267,7 +281,8 @@
 
 /* Where the player stays, the light eases with night and weather; travel and
    reduced motion cut. transitions.mjs fades the painting itself. */
-.stage[data-settled="true"] > .backdrop {
+.stage[data-settled="true"] > .backdrop,
+.stage[data-settled="true"] > canvas[data-depth] {
   transition:
     filter 4s ease-in-out,
     opacity var(--recede-ms, 0ms) ease-in-out;
