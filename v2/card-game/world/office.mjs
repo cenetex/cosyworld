@@ -47,6 +47,15 @@ export function crownWant(s, id) {
   }
   return null;
 }
+export const crownCarried = (s, id, item) =>
+  Boolean(id) &&
+  OFFICES().includes(item) &&
+  rootHolder(s, item) === id &&
+  (Boolean(KIN_LOYAL[id]) ||
+    (s.actors[id]?.want?.kind === "item" &&
+      s.actors[id].want.target === item &&
+      s.actors[id].want.step?.verb === "give")) &&
+  crownWant(s, id)?.target === item;
 
 const kings = (s) => [...new Set(OFFICES().filter((item) => inPlay(s, item)).map((item) => rootHolder(s, item)))]
   .filter((id) => king(s, id) && officesOf(s, id).length);
