@@ -279,13 +279,10 @@ fn both_deployments_boot_with_their_registry_and_capability_models() {
     }
     let dev = include_str!("../../../fly.toml");
     let models = parse_capability_models(Some(field(dev, AI_CAPABILITY_MODELS_ENV))).unwrap();
-    for capability in [
-        ModelCapability::Voice,
-        ModelCapability::IntentJson,
-        ModelCapability::WorldContent,
-    ] {
+    for capability in [ModelCapability::Voice, ModelCapability::WorldContent] {
         assert_eq!(models[&capability], OPENROUTER_FREE_MODEL);
     }
+    assert_eq!(models[&ModelCapability::IntentJson], "openai/gpt-6-luna");
 }
 
 #[test]
