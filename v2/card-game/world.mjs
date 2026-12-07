@@ -1124,8 +1124,6 @@ export function play(
       state: s,
       error: "That play has changed. Check the cards and choose again.",
     };
-  const refused = priorRefusal(s, actor, exact);
-  if (refused) return { ok: false, state: s, error: refused };
   const next = withElysiumPortraits(structuredClone(s), portraitReceipts);
   if (exact.kind === "accept") {
     if (exact.tarot !== undefined)
