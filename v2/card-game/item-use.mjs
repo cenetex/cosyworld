@@ -3,7 +3,7 @@
 // `world.usedUp`. Its return home, its maker or a choice's drop brings it back, as the same
 // thing with the same id, so a world never holds two of anything.
 export const usedUp = (world, id) =>
-  Array.isArray(world.usedUp) && world.usedUp.includes(id);
+  Boolean(world.usedUp?.length && world.items?.[id]) && world.usedUp.includes(id);
 
 // Use a thing up. Whatever it held is left where it was, and every record
 // that named it as a keepsake, a stake or a taken thing lets it go, so a

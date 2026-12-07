@@ -383,22 +383,32 @@ export function canGuideCrossing(s, c, traveler, guide) {
       { kind: "trusted", actor: guide, min: ACCOMPANY_TRUST }, null, c.packId, traveler);
 }
 export const crossingOpen = (s, c, senses, actor = senses?.player ?? null, voyage = false, withGuide = true) => {
-  const shadeOpen = !c.transport && (homeUnlockedByShade(s, c.to) || homeUnlockedByShade(s, c.from));
-  const escapeGone = c.travel === "back outside" && c.requires.some((r) => r.kind === "item_near" && gone(s, r.item));
-  return (!c.retired || Boolean(crossingState(s, c.id)?.discovered)) &&
-    entityActive(s, c.from) &&
-    entityActive(s, c.to) &&
-    (shadeOpen || !c.guides || c.guides.includes(actor) ||
-      (withGuide && c.guides.some((guide) => canGuideCrossing(s, c, actor, guide)))) &&
+  if (
+    (c.retired && !crossingState(s, c.id)?.discovered) ||
+    !entityActive(s, c.from) ||
+    !entityActive(s, c.to)
+  )
+    return false;
+  let shade;
+  const shadeOpen = () =>
+    (shade ??= !c.transport && (homeUnlockedByShade(s, c.to) || homeUnlockedByShade(s, c.from)));
+  const escapeGone =
+    c.travel === "back outside" &&
+    c.requires.some((r) => r.kind === "item_near" && gone(s, r.item));
+  return (
+    (!c.guides || c.guides.includes(actor) ||
+      (withGuide && c.guides.some((guide) => canGuideCrossing(s, c, actor, guide))) ||
+      shadeOpen()) &&
     (c.transport
       ? transportUnlocked(s, c.transport) && shipDock(s, c.transport) === c.from
-      : shadeOpen || (windowOpen(s, c) && signalReady(s, c, senses))) &&
+      : (windowOpen(s, c) && signalReady(s, c, senses)) || shadeOpen()) &&
     c.requires.every(
       (r) =>
-        ((shadeOpen || escapeGone) && !["home_door", "shared_world"].includes(r.kind)) ||
         (voyage && VOYAGE_WAITS.has(r.kind)) ||
-        conditionMet(s, r, senses, c.packId, actor),
-    );
+        conditionMet(s, r, senses, c.packId, actor) ||
+        ((escapeGone || shadeOpen()) && !["home_door", "shared_world"].includes(r.kind)),
+    )
+  );
 };
 export const crossingBetween = (from, to, s = null) =>
   (s && transportCrossing(s, from, to)) ||
