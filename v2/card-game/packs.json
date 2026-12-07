@@ -402,7 +402,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 108,
+      "revision": 109,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -17637,14 +17637,6 @@
           "guard": "greek-argive-guard",
           "posts": [
             {
-              "from": "greek-argolid-road",
-              "to": "greek-argos-sanctuary"
-            },
-            {
-              "from": "greek-road-sacred-way",
-              "to": "greek-delphi"
-            },
-            {
               "from": "greek-argos-sanctuary",
               "to": "greek-corinth"
             }
@@ -17670,10 +17662,6 @@
             {
               "from": "greek-attic-farm",
               "to": "greek-colonus"
-            },
-            {
-              "from": "greek-road-sacred-way",
-              "to": "greek-delphi"
             },
             {
               "from": "greek-argos-sanctuary",
@@ -17726,10 +17714,6 @@
             {
               "from": "greek-attic-farm",
               "to": "greek-colonus"
-            },
-            {
-              "from": "greek-road-sacred-way",
-              "to": "greek-delphi"
             },
             {
               "from": "greek-road-athens-piraeus",

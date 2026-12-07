@@ -31,9 +31,7 @@ export function factionProblems(pack, hub = null, guardable = life.guardable || 
     owns(pack.items, id) || Boolean(hub?.items?.includes(id));
   const ways = waysOf(pack);
   const way = (a, b) => ways.some(([from, to]) => from === a && to === b);
-  const ordered = (a, b) =>
-    ways.some(([from, to, order]) => order && from === a && to === b) &&
-    !guardable.some((w) => w.from === a && w.to === b);
+  const isGateWay = (a, b) => guardable.some((w) => w.from === a && w.to === b);
   for (const [id, f] of guarded) {
     const bad = (message) => problems.push(`${pack.id}: faction ${id} ${message}`);
     if (f.shield !== undefined && (!owns(pack.items, f.shield) || !owns(pack.places, f.shieldHome)))
@@ -65,8 +63,8 @@ export function factionProblems(pack, hub = null, guardable = life.guardable || 
     )
       bad(`posts must be at most ${MAX_FACTION_POSTS} distinct ways {from, to} of the pack, open both ways`);
     else
-      for (const p of posts.filter((p) => ordered(p.from, p.to)))
-        bad(`post ${p.from}>${p.to} has its own order; only a guardable way may carry one`);
+      for (const p of posts.filter((p) => !isGateWay(p.from, p.to)))
+        bad(`post ${p.from}>${p.to} is not a guardable gate; only gates may be guarded`);
   }
   return problems;
 }

@@ -10,6 +10,10 @@ import { usedUp } from "./item-use.mjs";
 import { hops } from "./resident-home.mjs";
 import { itemPlace, rootHolder } from "./world/items.mjs";
 import { warOpponents } from "./world/factions.mjs";
+import life from "./world-life.json" with { type: "json" };
+
+const isGateWay = (p) =>
+  (life.guardable || []).some((g) => g.from === p.from && g.to === p.to);
 
 export const factionData = { override: null };
 let source,
@@ -38,11 +42,15 @@ function load() {
   if (source === from) return;
   source = from;
   const orders = orderedWays();
-  table = (factionData.override ?? authored()).map((f) => ({
-    ...f,
-    gateOrders: f.posts.filter((p) => orders.has(`${p.from}>${p.to}`)),
-    ordered: f.posts.filter((p) => !orders.has(`${p.from}>${p.to}`)),
-  }));
+  table = (factionData.override ?? authored()).map((f) => {
+    const posts = (f.posts || []).filter(isGateWay);
+    return {
+      ...f,
+      posts,
+      gateOrders: posts.filter((p) => orders.has(`${p.from}>${p.to}`)),
+      ordered: posts.filter((p) => !orders.has(`${p.from}>${p.to}`)),
+    };
+  });
   guards = new Map(table.map((f) => [f.guard, f]));
   guardIds = [...guards.keys()].sort();
 }

@@ -123,11 +123,11 @@ describe("unified Helen, Menelaus, and Olive Branch", () => {
     expect(s.items[BOUGH].holder).toBe("greek-colonus");
   });
 
-  it("folds retired Helen/Menelaus clones and war boughs when upgrading a pre-rev-108 save", () => {
+  it("folds retired Helen/Menelaus clones and war boughs when upgrading a pre-rev-109 save", () => {
     const saved = fresh(), stub = (place, trust, xp = 0, level) => ({
       place, trust, talked: ["vale"], visited: [place], heldItem: null, lastTalk: 1, crossed: 0, ...(xp ? { xp, level } : {}),
     });
-    saved.packs[PACK].revision = 107;
+    saved.packs[PACK].revision = 108;
     saved.packs[PACK].choices["greek-helen-account"] = "troy";
     saved.actors["greek-helen-troy"] = stub("greek-troy-beach", { vale: 3 }, 15, 6);
     saved.actors["greek-menelaus-troy"] = stub("greek-troy-beach", { vale: 2 });

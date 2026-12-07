@@ -81,15 +81,15 @@ beforeEach(() => {
 afterEach(() => {
   factionData.override = null;
 });
-function guardingDelphi() {
-  const s = lifeWorld({ place: ROAD });
-  s.actors[NURSE].place = DELPHI;
+function guardingAltar() {
+  const s = lifeWorld({ place: ALTAR });
+  s.actors[NURSE].place = CORINTH;
   s.actors[NURSE].want = null;
   hold(s, SHOVEL, NURSE);
-  s.actors[ARGIVE].place = ROAD;
+  s.actors[ARGIVE].place = ALTAR;
   settleGuards(s);
-  expect(isGate(ROAD, DELPHI)).toBe(false);
-  expect(s.actors[ARGIVE].guarding).toBe(DELPHI);
+  expect(isGate(ALTAR, CORINTH)).toBe(true);
+  expect(s.actors[ARGIVE].guarding).toBe(CORINTH);
   return s;
 }
 
@@ -116,10 +116,10 @@ describe("a faction's guard in the pack data", () => {
     want: "w",
     forbids: "x",
   };
-  const problems = (patch, guardable = []) =>
+  const problems = (patch, guardable = [{ from: "a", to: "b" }]) =>
     factionProblems(pack({ watch: { ...good, ...patch } }), null, guardable);
 
-  it("accepts a guard among the members, posts, a want and a forbidden thing", () => {
+  it("accepts a guard among the members, gate posts, a want and a forbidden thing", () => {
     expect(problems({})).toEqual([]);
     expect(problems({ posts: [] })).toEqual([]);
     const { guard: _g, posts: _p, want: _w, forbids: _f, ...plain } = good;
@@ -145,7 +145,10 @@ describe("a faction's guard in the pack data", () => {
     expect(factionProblems(pack(many))).toHaveLength(1);
   });
 
-  it("keeps a guard off a way with its own order unless the world makes it guardable", () => {
+  it("rejects any faction post that is not a guardable physical gate", () => {
+    expect(problems({}, [])).toEqual([
+      "p: faction watch post a>b is not a guardable gate; only gates may be guarded",
+    ]);
     const ordered = pack({}).routes[0];
     const withWay = (patch) => {
       const p = pack({ watch: { ...good, ...patch } });
@@ -153,8 +156,8 @@ describe("a faction's guard in the pack data", () => {
       return p;
     };
     const post = { posts: [{ from: "c", to: "e" }] };
-    expect(factionProblems(withWay(post))).toEqual([
-      "p: faction watch post c>e has its own order; only a guardable way may carry one",
+    expect(factionProblems(withWay(post), null, [])).toEqual([
+      "p: faction watch post c>e is not a guardable gate; only gates may be guarded",
     ]);
     expect(factionProblems(withWay(post), null, [{ from: ordered.from, to: ordered.to }])).toEqual([]);
   });
@@ -229,11 +232,12 @@ describe("at ease or aroused, read from where things are", () => {
     expect(factionMood(s, argos)).toMatchObject({ atEase: true, forbiddenAt: null });
     hold(s, WRIT, "greek-eleusis");
     expect(factionMood(s, argos).forbiddenAt).toBe("greek-eleusis");
-    expect(factionPost(s, ARGIVE)).toEqual({ from: "greek-road-sacred-way", to: "greek-delphi" });
+    expect(factionPost(s, ARGIVE)).toEqual({ from: ALTAR, to: CORINTH });
     hold(s, WRIT, CROSSROADS);
     expect(factionMood(s, argos).forbiddenAt).toBe(CROSSROADS);
     factionData.override = REQUESTED;
-    expect(factionMood(s, faction("greek-argives")).forbiddenAt).toBe(CROSSROADS);
+    hold(s, WRIT, ALTAR);
+    expect(factionMood(s, faction("greek-argives")).forbiddenAt).toBe(ALTAR);
     hold(s, WRIT, "greek-athens");
     expect(factionMood(s, faction("greek-argives"))).toMatchObject({ atEase: true, forbiddenAt: null });
   });
@@ -276,18 +280,22 @@ describe("at ease or aroused, read from where things are", () => {
     }
   });
 
-  it("deploys on a frontier incursion during war and stands down after peace", () => {
+  it("deploys on a gate incursion during war and stands down after peace", () => {
     const s = lifeWorld({ place: TROEZEN });
     const enemy = "greek-story-aristophanes-lysistrata-second";
     expect(factionPost(s, ATTIC)).toBeNull();
-    s.actors[enemy].place = DELPHI;
-    s.actors[ATTIC].place = ROAD;
-    expect(factionPost(s, ATTIC)).toEqual({ from: ROAD, to: DELPHI });
+    s.actors[enemy].place = "greek-colonus";
+    s.actors[ATTIC].place = "greek-attic-farm";
+    expect(factionPost(s, ATTIC)).toEqual({ from: "greek-attic-farm", to: "greek-colonus" });
     settleGuards(s);
-    expect(s.actors[ATTIC].guarding).toBe(DELPHI);
+    expect(s.actors[ATTIC].guarding).toBe("greek-colonus");
     makePeace(s, "greek-drama", ["greek-athenians", "greek-spartans"]);
     settleGuards(s);
     expect(guardPost(ATTIC, s)).toBeNull();
+    // Presence at the physical gate still guards it until the guard walks away.
+    expect(s.actors[ATTIC].guarding).toBe("greek-colonus");
+    s.actors[ATTIC].place = ROAD;
+    settleGuards(s);
     expect(s.actors[ATTIC].guarding).toBeUndefined();
   });
 
@@ -301,59 +309,32 @@ describe("at ease or aroused, read from where things are", () => {
   });
 });
 
-describe("the guard's order at a faction post", () => {
-  const mayEnter = (s, who = "vale") => exits(s, ROAD, who).includes(DELPHI);
-
-  it("meets a stranger with the sealed card, whose lock is the guard and the want", () => {
-    const s = guardingDelphi();
-    expect(mayEnter(s)).toBe(false);
-    expect(sealedWays(s, "vale")).toContainEqual({ from: ROAD, to: DELPHI, sealed: {}, guardedBy: ARGIVE });
-    expect(lockText(s, DELPHI)).toBe("Give Burial Shovel to Argive Guard");
-    expect(exits(s, "greek-oeta", "vale")).toContain(DELPHI);
+describe("only gates can be guarded", () => {
+  it("never guards non-gate roads even when a faction guard stands on one", () => {
+    const s = lifeWorld({ place: ROAD });
+    s.actors[ARGIVE].place = ROAD;
+    s.actors[ARGIVE].guarding = DELPHI;
+    settleGuards(s);
+    expect(isGate(ROAD, DELPHI)).toBe(false);
+    expect(s.actors[ARGIVE].guarding).toBeUndefined();
+    expect(guardOf(s, ROAD, DELPHI, "vale")).toBeNull();
+    expect(exits(s, ROAD, "vale")).toContain(DELPHI);
   });
 
-  it("lets a member by, whatever the member carries", () => {
-    const s = guardingDelphi();
-    s.actors[PELASGUS].place = ROAD;
-    hold(s, WRIT, PELASGUS);
-    expect(mayEnter(s, PELASGUS)).toBe(true);
+  it("blocks onward passage at a staffed gate and lets travellers return", () => {
+    const s = guardingAltar();
+    expect(guardOf(s, ALTAR, CORINTH, "vale")).toBe(ARGIVE);
+    expect(exits(s, ALTAR, "vale")).not.toContain(CORINTH);
+    expect(exits(s, CORINTH, "vale")).toContain(ALTAR);
   });
 
-  it("lets the want by, but not beside the forbidden thing", () => {
-    const s = guardingDelphi();
-    hold(s, SHOVEL, "vale");
-    expect(mayEnter(s)).toBe(true);
-    hold(s, WRIT, "vale");
-    expect(mayEnter(s)).toBe(false);
-  });
-
-  it("lets standing by, but not with the forbidden thing or under a grievance", () => {
-    const s = guardingDelphi();
-    s.actors[PELASGUS].trust.vale = 1;
-    expect(mayEnter(s)).toBe(true);
-    expect(lockText(s, DELPHI)).toBe(null);
-    hold(s, WRIT, "vale");
-    expect(mayEnter(s)).toBe(false);
-    hold(s, WRIT, "greek-creon");
-    s.motives.grievances[ARGIVE].push({ other: "vale", kind: "threat", weight: 1, turn: s.turn });
-    expect(mayEnter(s)).toBe(false);
-  });
-
-  it("says so when the guard lets a traveller through", () => {
-    let s = guardingDelphi();
-    s.actors[ARGIVE].trust.vale = 1;
-    s = act(reload(s), "move", { target: DELPHI });
-    expect(s.actors.vale.place).toBe(DELPHI);
-    expect(s.log.some((e) => /Argive Guard lets .* through\./u.test(e.text))).toBe(true);
-  });
-
-  it("is one pure rule the table and the tools read", () => {
-    const s = guardingDelphi();
+  it("keeps faction standing and pass predicates pure", () => {
+    const s = guardingAltar();
     const argos = faction("greek-argives");
     expect(factionPass(s, argos, "vale")).toBe(false);
     expect(factionPass(s, argos, "greek-iphis")).toBe(true);
-    expect(factionLets(s, ARGIVE, ROAD, DELPHI, ROAD, "vale")).toBe(false);
-    expect(factionLets(s, ARGIVE, ROAD, DELPHI, DELPHI, "vale")).toBe(true);
+    expect(factionLets(s, ARGIVE, ALTAR, CORINTH, ALTAR, "vale")).toBe(false);
+    expect(factionLets(s, ARGIVE, ALTAR, CORINTH, CORINTH, "vale")).toBe(true);
     expect(factionLets(s, GUARD, GATE, FIELD, GATE, GUARD)).toBe(true);
   });
 });
@@ -389,32 +370,17 @@ const posted = (s, guard, post) => {
 };
 
 describe("nobody is trapped", () => {
-  it("never bars the way back out of an ordinary frontier past a faction guard", () => {
+  it("never bars entry into a gate from outside", () => {
     const s = lifeWorld({ place: "greek-harbor" });
-    for (const map of [null, REQUESTED]) {
-      factionData.override = map;
-      for (const f of factions())
-        for (const post of f.ordered.filter((p) => !isGate(p.from, p.to))) {
-          const w = posted(s, f.guard, post);
-          expect(guardOf(w, post.from, post.to, "vale"), `${f.id} into ${post.to}`).toBe(f.guard);
-          expect(guardOf(w, post.to, post.from, "vale"), `${f.id} out of ${post.to}`).toBe(null);
-          w.actors.vale.place = post.to;
-          expect(exits(w, post.to, "vale")).toContain(post.from);
-        }
-    }
-  });
-
-  it("lets a traveller who walked in past a posted guard walk back out", () => {
-    let s = guardingDelphi();
-    s.actors[ARGIVE].trust.vale = 1;
-    s = act(reload(s), "move", { target: DELPHI });
-    s.actors[ARGIVE].trust.vale = 0;
-    s = reload(s);
-    for (let i = 0; i < 5 && !s.actors[ARGIVE].guarding; i++) s = wait(s);
-    expect(s.actors[ARGIVE].guarding).toBe(DELPHI);
-    s = act(s, "move", { target: ROAD });
-    expect(s.actors.vale.place).toBe(ROAD);
-    expect(exits(s, ROAD, "vale")).not.toContain(DELPHI);
+    for (const f of factions())
+      for (const post of f.posts) {
+        expect(isGate(post.from, post.to)).toBe(true);
+        const w = posted(s, f.guard, post);
+        expect(guardOf(w, post.from, post.to, "vale"), `${f.id} into ${post.to}`).toBeTruthy();
+        expect(guardOf(w, post.to, post.from, "vale"), `${f.id} out of ${post.to}`).toBe(null);
+        w.actors.vale.place = post.to;
+        expect(exits(w, post.to, "vale")).toContain(post.from);
+      }
   });
 
   it("gives no authored faction's one guard a way that seals any place off the map", () => {
@@ -434,36 +400,35 @@ describe("dispatch is the guard's own motive", () => {
     return s;
   };
   function patrol() {
-    let s = lifeWorld({ place: ROAD });
+    let s = lifeWorld({ place: ALTAR });
     expect(factionPost(s, ARGIVE)).toBeNull();
-    s.actors[NURSE].place = DELPHI;
+    s.actors[NURSE].place = CORINTH;
     s.actors[NURSE].want = null;
     s = reload(hold(s, SHOVEL, NURSE));
     expect(row(s, "greek-argives")).toMatchObject({
       atEase: false,
-      wantAt: DELPHI,
-      post: { from: ROAD, to: DELPHI },
+      wantAt: CORINTH,
+      post: { from: ALTAR, to: CORINTH },
     });
-    const away = until(s, (w) => w.actors[ARGIVE].guarding === DELPHI);
+    const away = until(s, (w) => w.actors[ARGIVE].guarding === CORINTH);
     const released = reload(hold(structuredClone(away), SHOVEL, GATE));
     expect(row(released, "greek-argives")).toMatchObject({
-      atEase: true, post: null, guarding: null,
+      atEase: true, post: null,
     });
     const home = until(released, (w) => w.actors[ARGIVE].place === CROSSROADS);
     return { away, home };
   }
 
-  it("marches to the missing shovel, releases the claim and returns home when it is restored", () => {
+  it("marches to the gate for the missing shovel, then returns home when it is restored", () => {
     const { away, home } = patrol();
-    expect(away.actors[ARGIVE]).toMatchObject({ place: ROAD, guarding: DELPHI });
-    expect(exits(away, ROAD, "greek-iphis")).toContain(DELPHI);
-    expect(exits(away, ROAD, "vale")).not.toContain(DELPHI);
-    expect(placeText(away, ROAD)).toMatch(
-      /Argive Guard guards the way to Delphic Temple for the Argives, waiting for Burial Shovel\.$/u,
+    expect(away.actors[ARGIVE]).toMatchObject({ place: ALTAR, guarding: CORINTH });
+    expect(exits(away, ALTAR, "vale")).not.toContain(CORINTH);
+    expect(placeText(away, ALTAR)).toMatch(
+      /Argive Guard guards the way to Medea’s House in Corinth for the Argives, waiting for Burial Shovel\.$/u,
     );
     expect(home.actors[ARGIVE].place).toBe(CROSSROADS);
     expect(home.actors[ARGIVE].guarding).toBeUndefined();
-    expect(exits(home, ROAD, "vale")).toContain(DELPHI);
+    expect(exits(home, ALTAR, "vale")).toContain(CORINTH);
   });
 
   it("replays the same patrol and return", () => {
@@ -473,18 +438,15 @@ describe("dispatch is the guard's own motive", () => {
     expect(encodeSave(second.home)).toBe(encodeSave(first.home));
   });
 
-  it("leaves the post open while the guard is away or asleep", () => {
-    let s = guardingDelphi();
-    s.actors[ARGIVE].place = DELPHI;
+  it("leaves the gate open once the guard physically leaves", () => {
+    let s = guardingAltar();
+    s.actors[ARGIVE].place = CORINTH;
     settleGuards(s);
     expect(s.actors[ARGIVE].guarding).toBeUndefined();
-    expect(exits(s, ROAD, "vale")).toContain(DELPHI);
+    expect(exits(s, ALTAR, "vale")).toContain(CORINTH);
     expect(onDuty(s, ARGIVE)).toBe(true);
-    s = until(s, (w) => w.actors[ARGIVE].guarding === DELPHI);
-    expect(s.actors[ARGIVE]).toMatchObject({ place: ROAD, guarding: DELPHI });
-    s = until(s, (w) => Boolean(w.actors[ARGIVE].sleeping), 60);
-    expect(s.actors[ARGIVE].guarding).toBeUndefined();
-    expect(exits(s, ROAD, "vale")).toContain(DELPHI);
+    s = until(s, (w) => w.actors[ARGIVE].guarding === CORINTH);
+    expect(s.actors[ARGIVE]).toMatchObject({ place: ALTAR, guarding: CORINTH });
   });
 
   it("follows the Theban guard's own lure before his post", () => {
@@ -498,24 +460,25 @@ describe("dispatch is the guard's own motive", () => {
 });
 
 describe("contested sites", () => {
-  it("respects an incumbent, then lets the rival occupy the claim after it is released", () => {
-    const s = guardingDelphi();
+  it("respects an incumbent at a gate, then lets the rival occupy the gate after the incumbent leaves", () => {
+    const s = guardingAltar();
     hold(s, OIL, NURSE);
-    s.actors[ATTIC].place = ROAD;
+    s.actors[ATTIC].place = "greek-attic-farm";
     settleGuards(s);
-    expect(siteHolder(s, DELPHI)).toBe(ARGIVE);
-    expect(factionPost(s, ATTIC)?.to).not.toBe(DELPHI);
-    expect(s.actors[ATTIC].guarding).toBeUndefined();
+    expect(siteHolder(s, CORINTH)).toBe(ARGIVE);
+    expect(factionPost(s, ATTIC)?.to).not.toBe(CORINTH);
 
     hold(s, SHOVEL, GATE);
+    s.actors[ARGIVE].place = CROSSROADS;
     settleGuards(s);
     expect(guardPost(ARGIVE, s)).toBeNull();
     expect(s.actors[ARGIVE].guarding).toBeUndefined();
-    expect(factionPost(s, ATTIC)).toEqual({ from: ROAD, to: DELPHI });
+    expect(factionPost(s, ATTIC)).toEqual({ from: ALTAR, to: CORINTH });
+    s.actors[ATTIC].place = ALTAR;
     settleGuards(s);
-    expect(siteHolder(s, DELPHI)).toBe(ATTIC);
-    expect(exits(s, ROAD, "vale")).not.toContain(DELPHI);
-    expect(exits(s, DELPHI, "vale")).toContain(ROAD);
+    expect(siteHolder(s, CORINTH)).toBe(ATTIC);
+    expect(exits(s, ALTAR, "vale")).not.toContain(CORINTH);
+    expect(exits(s, CORINTH, "vale")).toContain(ALTAR);
   });
 });
 
@@ -607,8 +570,8 @@ describe("a save written before the guard moves", () => {
     expect(exits(s, ALTAR, "vale")).toContain(CORINTH);
     expect(decodeSave(encodeSave(s)).actors[ARGIVE].guarding).toBeUndefined();
 
-    const alert = decodeSave(encodeSave(guardingDelphi()));
-    expect(alert.actors[ARGIVE].guarding).toBe(DELPHI);
-    expect(exits(alert, ROAD, "vale")).not.toContain(DELPHI);
+    const alert = decodeSave(encodeSave(guardingAltar()));
+    expect(alert.actors[ARGIVE].guarding).toBe(CORINTH);
+    expect(exits(alert, ALTAR, "vale")).not.toContain(CORINTH);
   });
 });

@@ -158,7 +158,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     }
     if (greekRevision < 42) reconcileSingletonStock(s, "greek-figs");
     if (greekRevision < 56) settleGreekPaperwork(s);
-    if (greekRevision < 108) {
+    if (greekRevision < 109) {
       const bough = s.items?.["greek-olive-branch"];
       if (bough?.holder === "greek-theseus" && !bough.history?.length)
         bough.holder = "greek-jocasta-rooms";
@@ -220,7 +220,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     if (greekRevision < 93) settleWatchWants(s);
     if (greekRevision < 85) reconcileScyllaLanes(s);
     if (greekRevision < 107) delete s.packs["greek-drama"].choices?.["greek-atreid-account"];
-    if (greekRevision < 108) delete s.packs["greek-drama"].choices?.["greek-helen-account"];
+    if (greekRevision < 109) delete s.packs["greek-drama"].choices?.["greek-helen-account"];
   }
   forgetPlaceCards(s, leftHome);
   if (reworked.has("elysium")) settleStrandedWayfinder(s);

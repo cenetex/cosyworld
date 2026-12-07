@@ -1,24 +1,18 @@
 import {
   packPeople,
   entityActive,
-  conditionsMet,
   anchored,
 } from "./pack-registry.mjs";
-import {
-  humanAvatar,
-  humanAvatarIds,
-} from "./human-cast.mjs";
+import { humanAvatar } from "./human-cast.mjs";
 import { life, lifeField, homeOf } from "./resident-home.mjs";
 import { arriveAt, gateGuardIds, gateHeld, gatePost, isGate, openGateOnTalk, settleGateOpen } from "./gate-presence.mjs";
 export { arriveAt, isGate, openGateOnTalk };
 import {
-  factionLets,
   factionPost,
   factionPosts,
   factionOfGuard,
   factions,
   wayLifted,
-  siteHolder,
 } from "./faction.mjs";
 export { wayLifted };
 
@@ -28,17 +22,9 @@ export { wayLifted };
 let guardable = null,
   returns = null,
   residentGuards = null,
-  guardians = null,
   built;
-export const guardableList = () => [
-  ...(life.guardable || []),
-  ...factions()
-    .flatMap((f) => f.posts)
-    .filter(
-      (p) =>
-        !(life.guardable || []).some((w) => w.from === p.from && w.to === p.to),
-    ),
-];
+// Only physical gates declared in world-life.json can be guarded.
+export const guardableList = () => [...(life.guardable || [])];
 function guardData() {
   if (guardable && built === factions()) return;
   built = factions();
@@ -57,7 +43,6 @@ function guardData() {
         (lifeField(id, "guards") || factionOfGuard(id)) &&
         !humanAvatar(id),
     )])].sort();
-  guardians = residentGuards;
 }
 export const guardableWays = (place) => {
   guardData();
@@ -78,99 +63,50 @@ export function guardPost(id, s) {
   if (s && posts.length) return factionPost(s, id);
   return ownPost(id) ?? posts[0] ?? null;
 }
-const guardPosts = (id) =>
-  factionPosts(id).length ? factionPosts(id) : [ownPost(id)].filter(Boolean);
-// The ways a guard adds to a place: a guardable way is one way, both
-// directions, open but for its guard. The rest is the pack's own routes.
+// The ways a guard adds to a place: a guardable gate way, both directions,
+// open unless a guard stands at the gate. The rest is the pack's own routes.
 export function guardedExits(_s, place) {
   guardData();
   return [...(guardable.get(place) || []), ...(returns.get(place) || [])];
 }
-// The guarded way between `from` and `to`, either way round, as the guard's
-// own [post, beyond], or null.
-const guardedWay = (from, to) =>
-  isGuardable(from, to)
-    ? [from, to]
-    : isGuardable(to, from)
-      ? [to, from]
-      : null;
-// A gate guard lets a traveller at his gate only go back the way they came. Frontiers admit outbound travellers
-// and those with standing or the wanted item.
+// Only physical gates can be guarded. A guard at a gate lets a traveller go
+// back the way they came and bars every other exit until opened or beaten.
 export function guardOf(s, from, to, traveller = null) {
-  guardData();
-  const way = guardedWay(from, to);
-  if (!way) return null;
-  const [post, beyond] = way;
-  if (isGate(post, beyond)) return from === post ? gateHeld(s, from, to, traveller) : null;
-  for (const id of guardians) {
-    const a = s.actors[id];
-    if (
-      id === traveller ||
-      a?.guarding !== beyond ||
-      a.place !== post ||
-      !entityActive(s, id)
-    )
-      continue;
-    {
-      const person = packPeople[id];
-      if (
-        traveller &&
-        person?.passWhen &&
-        conditionsMet(s, person.packId, person.passWhen, traveller)
-      )
-        continue;
-      if (factionLets(s, id, post, beyond, from, traveller)) continue;
-      return id;
-    }
-  }
-  return null;
+  if (!gatePost(from)) return null;
+  return gateHeld(s, from, to, traveller);
 }
-// Locked cards show both directions of every guardable way at the traveller's place.
+// Locked cards show both directions of every guardable gate at the traveller's place.
 export const guardedFrom = (place) => guardedExits(null, place);
-const rival = (s, id, post) =>
-  s.actors[id].guarding !== post.to && Boolean(siteHolder(s, post.to, id));
-const inStandoff = (s, id) =>
-  (s.standoffs || []).some((c) => Object.hasOwn(c.resolve || {}, id));
-// Physical gates follow presence; ordinary frontier posts follow faction orders.
+// Physical gates follow guard presence; non-gate places are never guarded.
 export function settleGuards(s) {
   guardData();
-  for (const id of residentGuards) {
-    const a = s.actors[id],
-      gate = (life.guardable || []).find((p) => p.from === s.actors[id]?.place),
-      post = gate || guardPost(id, s);
+  for (const [id, a] of Object.entries(s.actors)) {
     if (!a) continue;
+    if (a.cameFrom !== undefined && !gatePost(a.place)) delete a.cameFrom;
+    const gate = residentGuards.includes(id) && !humanAvatar(id)
+      ? gatePost(a.place)
+      : null;
     if (
-      post &&
-      a.place === post.from &&
+      gate &&
       entityActive(s, id) &&
-      !["shade", "grave"].includes(a.fate?.state) &&
-      (gate || (!wayLifted(s, post.from, post.to) &&
-        !inStandoff(s, id) && !a.sleeping && !rival(s, id, post)))
+      !["shade", "grave"].includes(a.fate?.state)
     )
-      a.guarding = post.to;
+      a.guarding = gate.to;
     else delete a.guarding;
   }
-  for (const id of humanAvatarIds) delete s.actors[id]?.guarding;
   settleGateOpen(s);
   return s;
 }
 
-// A guard marker names the place beyond its actual gate or faction post.
+// A guard marker names the place beyond an actual physical gate.
 export function validGuard(s, places) {
   guardData();
   for (const [id, a] of Object.entries(s.actors)) {
     if (a.cameFrom !== undefined && !Object.hasOwn(places, a.cameFrom)) return false;
     if (a.guarding === undefined) continue;
-    const posts = humanAvatar(id) ? [] : guardPosts(id);
-    const gate = residentGuards.includes(id) &&
-      (life.guardable || []).some((p) => p.from === a.place && p.to === a.guarding);
-    if (
-      !Object.hasOwn(places, a.guarding) ||
-      (!gate && (posts.length
-        ? !posts.some((post) => post.to === a.guarding)
-        : true))
-    )
-      return false;
+    const gate = residentGuards.includes(id) && !humanAvatar(id) &&
+      (life.guardable || []).some((p) => p.to === a.guarding);
+    if (!Object.hasOwn(places, a.guarding) || !gate) return false;
   }
   if (s.gateOpen !== undefined && (!s.gateOpen || typeof s.gateOpen !== "object" || Array.isArray(s.gateOpen) ||
       Object.entries(s.gateOpen).some(([place, openers]) => !gatePost(place) || !Array.isArray(openers) ||

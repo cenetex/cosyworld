@@ -551,41 +551,12 @@ describe("a lock in a real world shows only what the traveler knows", () => {
     expect(empty.length, empty.join(", ")).toBeLessThanOrEqual(2);
   });
 
-  it("words the four ordinary frontier posts for the guard holding each approach", () => {
-    const posts = factions().flatMap((faction) =>
-      faction.ordered.filter((post) => !isGate(post.from, post.to))
+  it("keeps all faction guard posts strictly on physical gates", () => {
+    const nonGatePosts = factions().flatMap((faction) =>
+      faction.posts.filter((post) => !isGate(post.from, post.to))
         .map((post) => ({ ...post, faction })),
     );
-    expect(posts).toHaveLength(4);
-    for (const { from, to, faction } of posts) {
-      const s = world(), { guard, want, forbids } = faction;
-      s.packs["greek-drama"].met["greek-adrastus"] = 0;
-      s.items["greek-household-token"].holder = "greek-colonus-keeper";
-      settleGuardShields(s);
-      s.actors.vale.place = from;
-      expect(lockWords(s, to, all), `${from}>${to} vacant`).toBeNull();
-
-      Object.assign(s.actors[guard], { place: from, guarding: to });
-      expect(lockWords(s, to, all), `${guard} at ${from}>${to}`).toBe(
-        `Give ${inSentence(want)} to ${inSentence(guard)}`,
-      );
-      expect(lockWords(s, to, none)).toBe(`Give ${UNKNOWN.item} to ${UNKNOWN.person}`);
-
-      s.actors.vale.place = to;
-      expect(lockWords(s, from, all), `${to}>${from} leaving`).toBeNull();
-      s.actors.vale.place = from;
-      if (want === "greek-creon-writ") {
-        s.packs["greek-drama"].receipts["greek-creon-grants-writ"] = 1;
-        s.guardLoans = { [want]: "vale" };
-      }
-      s.items[want].holder = "vale";
-      expect(lockWords(s, to, all)).toBeNull();
-
-      s.items[forbids].holder = "vale";
-      expect(lockWords(s, to, all)).toBe(`Lay ${inSentence(forbids)} in ${inSentence(from)}`);
-      s.items[forbids].holder = from;
-      expect(lockWords(s, to, all)).toBeNull();
-    }
+    expect(nonGatePosts).toEqual([]);
   });
 
   it("words each physical guard's authored Wine lure, with the approach kept open", () => {
