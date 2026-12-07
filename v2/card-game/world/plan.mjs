@@ -191,8 +191,16 @@ function readPlan(s, actor) {
       ((travels(actor, s) || wanders(s, actor)) && !keepsHome(s, actor));
     const actorHome = homeOf(actor, s);
     const roams = !controlledByHuman(s, actor) && !awayAvatar(s, actor) && wanders(s, actor);
+    const holdFor = s.actors[actor]?.want;
     let acts = plannedActions(s, actor).filter((a) => {
       if (actor !== currentActor(s) && a.kind === "accept") return false;
+      if (
+        holdFor?.kind === "item" &&
+        holdFor.step?.verb === "give" &&
+        ((["drop", "give"].includes(a.kind) && a.item === holdFor.target && a.target !== holdFor.step.to) ||
+          (a.kind === "trade" && a.give === holdFor.target))
+      )
+        return false;
       if (a.item && (!entityActive(s, a.item) || isProtectedItem(s, a.item))) return false;
       if (a.receive && (!entityActive(s, a.receive) || isProtectedItem(s, a.receive))) return false;
       if (a.kind === "threaten" && (avoidsStandoffs(actor) || sameFaction(s, actor, a.target) || (wearsShield(s, actor) && s.actors[actor].homeward))) return false;

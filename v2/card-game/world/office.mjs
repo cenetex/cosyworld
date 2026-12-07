@@ -1,4 +1,5 @@
 import { becameOf, packThings } from "../pack-registry.mjs";
+import { runHash } from "../pack-rules.mjs";
 import { sendHome } from "../item-use.mjs";
 import { homeOf } from "../resident-home.mjs";
 import { seeded } from "./fates.mjs";
@@ -20,15 +21,18 @@ const metRank = (a, id) => {
   const met = [...Object.keys(a.trust ?? {}).filter((other) => a.trust[other] > 0), ...(a.talked ?? [])].indexOf(id);
   return met < 0 ? Infinity : met;
 };
+const KIN_TIE = { "greek-ismene": "greek-colonus-keeper" };
 export function crownFor(s, id, r) {
   const a = s.actors[id];
+  const kin = KIN_TIE[id] && runHash(s, `kin:${id}`) % 2 === 0 ? KIN_TIE[id] : null;
   return r.rivals.map((line) => {
     const c = claimant(s, line), knows = !c.hidden || Boolean(a.foreseen?.includes(line.at(-1)));
     const ids = knows && c.id ? [...line, c.id] : line;
+    const bound = Boolean(kin && ids.includes(kin));
     return {
       to: knows ? c.id : null,
-      trust: Math.max(...ids.map((other) => a.trust?.[other] ?? 0)),
-      met: Math.min(...ids.map((other) => metRank(a, other))),
+      trust: Math.max(...ids.map((other) => a.trust?.[other] ?? 0), bound ? 3 : 0),
+      met: Math.min(...ids.map((other) => metRank(a, other)), bound ? -1 : Infinity),
     };
   }).filter((line) => line.met < Infinity).sort((x, y) => y.trust - x.trust || x.met - y.met)[0] ?? null;
 }

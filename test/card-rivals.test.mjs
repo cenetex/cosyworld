@@ -87,6 +87,27 @@ describe("members are kingmakers", () => {
     settleCrowns(s);
     expect(s.actors["test-giver"].want).toBeNull();
   });
+
+  it("gives Ismene a seeded starting kin tie to Oedipus on some worlds without locking out Creon on others", () => {
+    const picks = new Set();
+    for (let seed = 1; seed <= 20; seed++) {
+      const s = {
+        turn: 1,
+        run: { seed },
+        packs: {},
+        actors: {
+          "greek-ismene": { place: "greek-sanctuary", trust: {}, talked: [], want: null },
+          "greek-colonus-keeper": { place: "greek-oedipus-court", trust: {}, talked: [], want: null },
+          "greek-polynices-shade": { place: "greek-polynices-hollow", trust: {}, talked: [], want: null },
+          "greek-creon": { place: "greek-palace", trust: {}, talked: [], want: null },
+          "greek-baker": { place: "greek-courtyard", trust: {}, talked: [], want: null },
+        },
+        items: { "greek-household-token": { holder: "greek-baker", history: [] } },
+      };
+      picks.add(crown(s, "greek-ismene"));
+    }
+    expect(picks).toEqual(new Set(["greek-colonus-keeper", null]));
+  });
 });
 
 describe("hidden heir", () => {

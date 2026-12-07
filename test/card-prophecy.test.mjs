@@ -5,7 +5,7 @@ import { packProblems } from "../v2/card-game/pack-schema.mjs";
 import { levelFor, levelOf } from "../v2/card-game/want.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { doomCount, foresight } from "../v2/card-game/world/prophecy.mjs";
-import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
+import { fateAvatars, humanAvatarIds } from "../v2/card-game/human-cast.mjs";
 import { publicAssets } from "../v2/card-game/public-assets.mjs";
 import { imageUrl } from "../v2/card-game/images.mjs";
 import { fateAvatarFor, laid } from "./fixtures/fate-stacks.mjs";
@@ -36,8 +36,15 @@ const wait = (s) => {
   expect(result.ok, result.error).toBe(true);
   return result.state;
 };
+const ALL_FATES = fateAvatars.map((f) => f.fate);
 const doomed = (s) => Object.keys(s.actors).filter((id) => s.actors[id].doom?.by === prophet ||
   laid(s, "death").some((card) => card.for === id && card.by === prophet)).sort();
+const prophecyCards = (s) => ALL_FATES.flatMap((fate) => laid(s, fate).filter((card) => card.by === prophet));
+const prophesied = (s) => [...new Set([
+  ...doomed(s),
+  ...prophecyCards(s).map((card) => card.for),
+])].sort();
+const laidFatesBy = (s) => ALL_FATES.filter((fate) => laid(s, fate).some((card) => card.by === prophet)).sort();
 const settleDream = (s) => wait(s);
 const rise = (s) => {
   s.actors[prophet].xp = xpFor(s.actors[prophet].level + 5);
@@ -65,26 +72,66 @@ describe("prophecy", () => {
     expect([10, 20, 40].map((p) => doomCount(population(4), p))).toEqual([1, 1, 2]);
   });
 
-  it("dooms 10%, then 20%, then 40% of the avatars, fixed by the world seed, never the prophet", () => {
+  it("prophesies 10%, then 20%, then 40% across mixed early Fates and pure Death higher tiers, fixed by seed", () => {
     let s = settleDream(world());
     expect(s.actors[prophet].level).toBe(3);
-    expect(doomed(s)).toEqual([]);
+    expect(prophesied(s)).toEqual([]);
     const [one, two, four] = [10, 20, 40].map((p) => doomCount(s, p));
     s = rise(s);
-    expect(doomed(s)).toHaveLength(one);
-    expect(doomed(s)).not.toContain(prophet);
-    const first = doomed(s);
+    expect(prophecyCards(s)).toHaveLength(one);
+    expect(prophesied(s)).toHaveLength(one);
+    expect(prophesied(s)).not.toContain(prophet);
+    expect(laidFatesBy(s).length).toBeGreaterThan(2);
+    expect(laidFatesBy(s)).toContain("death");
+    const first = prophesied(s);
+    const firstDeath = doomed(s).length;
     s = rise(s);
-    expect(doomed(s)).toHaveLength(one + two);
-    expect(doomed(s)).toEqual(expect.arrayContaining(first));
+    expect(prophecyCards(s)).toHaveLength(one + two);
+    expect(prophesied(s)).toEqual(expect.arrayContaining(first));
+    expect(doomed(s)).toHaveLength(firstDeath + two);
     s = rise(s);
-    expect(doomed(s)).toHaveLength(one + two + four);
+    expect(prophecyCards(s)).toHaveLength(one + two + four);
+    expect(doomed(s)).toHaveLength(firstDeath + two + four);
     s = rise(s);
-    expect(doomed(s)).toHaveLength(one + two + four);
+    expect(prophecyCards(s)).toHaveLength(one + two + four);
     let again = settleDream(world());
     again = rise(again);
-    expect(doomed(again)).toEqual(first);
-    expect(doomed(decodeSave(encodeSave(s)))).toEqual(doomed(s));
+    expect(prophesied(again)).toEqual(first);
+    expect(prophesied(decodeSave(encodeSave(s)))).toEqual(prophesied(s));
+  });
+
+  it("spreads Tiresias's early tiers across all 6 Fates and keeps higher tiers pure Death", () => {
+    let s = world();
+    packPeople[prophet].prophesies = [2, 2, 2, 3];
+    s = settleDream(s);
+    s = rise(s);
+    const tier0 = laidFatesBy(s);
+    expect(tier0).toContain("death");
+    expect(tier0.length).toBeGreaterThan(1);
+    s = rise(s);
+    expect(laidFatesBy(s)).toEqual([...ALL_FATES].sort());
+    const deathAfter1 = doomed(s).length;
+    const tier2Count = doomCount(s, 2);
+    s = rise(s);
+    expect(doomed(s)).toHaveLength(deathAfter1 + tier2Count);
+    const tier3Count = doomCount(s, 3);
+    s = rise(s);
+    expect(doomed(s)).toHaveLength(deathAfter1 + tier2Count + tier3Count);
+  });
+
+  it("swaps a doomed mortal off an unfinishable lay want so their countdown ticks down", () => {
+    let s = world();
+    const id = "greek-baker";
+    s.actors[id].doom = { by: prophet, turn: s.turn, remaining: 3 };
+    s.actors[id].want = {
+      kind: "place",
+      target: "greek-courtyard",
+      since: s.turn,
+      refusals: 0,
+      step: { verb: "lay", items: ["greek-wheat", "greek-oil-flask"] },
+    };
+    s = wait(s);
+    expect(s.actors[id].want?.step?.verb).not.toBe("lay");
   });
 
   it("dooms any avatar, fixed by the seed", () => {

@@ -57,6 +57,14 @@ describe("save validation on the play path", () => {
     expect(() => decodeSave(JSON.stringify(bad))).toThrow(/fresh start/);
     expect(validateWorld(decodeSave(text))).toBeTruthy();
   });
+  it("accepts saves where a transiently item_near resident talked before the item left", () => {
+    const s = createWorld({ seed: 11, packScopes: { "greek-drama": "full" } });
+    s.turn = s.revision = 124;
+    s.actors["greek-adrastus"].lastTalk = 123;
+    s.items["greek-olive-branch"].holder = "greek-jocasta-rooms";
+    expect(entityActive(s, "greek-adrastus")).toBe(false);
+    expect(() => validateWorld(s)).not.toThrow();
+  });
 });
 
 describe("holder chains", () => {

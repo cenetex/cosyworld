@@ -246,6 +246,7 @@ export const released = (world, id) =>
 export function anchored(id, world = null) {
   const a = anchor(id);
   if (a === true) return true;
+  if (world?.actors?.[id]?.doom && !world.actors[id].fate) return false;
   if (a?.until) return !released(world, id);
   return Boolean(a?.while) && !!world &&
     conditionsMet(world, packPeople[id].packId, a.while, id);
@@ -470,7 +471,27 @@ function entityLive(world, id, lockView, ignoreGuardReadiness = false) {
 }
 export const entityActive = (world, id) => entityLive(world, id, false);
 export const authorityActive = (world, id) => entityLive(world, id, false, true);
-const persistentCondition = (c) => !["connected_humans", "humans_at", "guard_ready"].includes(c.kind);
+const TRANSIENT_KINDS = new Set([
+  "connected_humans",
+  "humans_at",
+  "guard_ready",
+  "item_near",
+  "item_present",
+  "item_at",
+  "holding",
+  "held",
+  "in_hand",
+  "grounded",
+  "actor_at",
+  "tag_held",
+  "at_peace",
+]);
+const persistentCondition = (c) =>
+  c.kind === "any"
+    ? c.conditions.every(persistentCondition)
+    : c.kind === "not"
+      ? persistentCondition(c.condition)
+      : !TRANSIENT_KINDS.has(c.kind);
 export function returnPlace(world, id) {
   const places = (packThings[id]?.returnsTo || []).filter((p) => entityActive(world, p));
   return places.length
