@@ -63,6 +63,7 @@ import {
 } from "./rarity.mjs";
 import {
   currentActor,
+  curseOffer,
   corpseAt,
   fateCardOf,
   itemCopies,
@@ -356,6 +357,7 @@ export function createHandCards({
       name = crossingFace?.name ?? displayName(id),
       clue = lockCaption(world, id, known),
       locked = clue !== null,
+      curse = locked ? curseOffer(world, currentActor(world), id) : null,
       gateLabel = locked && gateBoxLabel(world, id),
       hidden = cardIsCovered(id) || locked;
     const raised =
@@ -394,13 +396,15 @@ export function createHandCards({
     img.decoding = "async";
     img.fetchPriority = "low";
     img.src = imageUrl(
-      locked
-        ? LOCKED_BACK
-        : type === "item" || type === "grave"
-          ? cardArt(id)
-          : type === "avatar"
-            ? tablePortrait(id)
-            : placeArt(id),
+      curse
+        ? cardArt(curse.card)
+        : locked
+          ? LOCKED_BACK
+          : type === "item" || type === "grave"
+            ? cardArt(id)
+            : type === "avatar"
+              ? tablePortrait(id)
+              : placeArt(id),
       "card",
     );
     img.alt = "";

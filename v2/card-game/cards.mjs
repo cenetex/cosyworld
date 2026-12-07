@@ -185,6 +185,8 @@ export function lockWords(world, id, known = () => false, limit = Infinity) {
   const academy = academyQuestText(world, id);
   if (academy) return academy;
   const actor = currentActor(world);
+  const curse = curseOffer(world, actor, id);
+  if (curse) return `Accept ${theName(curse.card)}`;
   const text = joinWants(
     (box.goals.length ? box.goals : box.want ? [box.want] : [])
       // The locked card itself cannot explain how to open it.

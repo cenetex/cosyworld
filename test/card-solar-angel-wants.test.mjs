@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { createWorld, nameOf, plan, wantAPI } from "../v2/card-game/world.mjs";
-import { homeOf, wanders } from "../v2/card-game/resident-home.mjs";
+import { homeOf, scheduledVisit, solarTempleVisited, wanders } from "../v2/card-game/resident-home.mjs";
 import { questFor } from "../v2/card-game/talk-quest.mjs";
 import { wantFact } from "../v2/card-game/want-talk.mjs";
 import { newWant, settleWants, wantCandidates, wantMet } from "../v2/card-game/want.mjs";
@@ -13,18 +13,27 @@ const cast = [
   ["solar-samael", "keeper", "solar-bell-court"],
 ];
 
-it("starts four free-roaming angels with a named conversation and an ordinary introduction quest", () => {
+it("keeps the four angels from wandering until the Solar Temple is visited, then lets them roam", () => {
   const world = reload(createWorld());
+  expect(solarTempleVisited(world)).toBe(false);
   for (const [id, target, home] of cast) {
     const angel = world.actors[id];
     expect(homeOf(id, world)).toBe(home);
     expect(angel.place).toBe(home);
-    expect(wanders(world, id)).toBe(true);
+    expect(wanders(world, id)).toBe(false);
     expect(angel.want).toMatchObject({ kind: "person", target, step: { verb: "talk" } });
     expect(questFor(world, id, angel.want)).toMatchObject({
       kind: "person", target: id, step: { verb: "bring", to: target },
     });
   }
+  world.turn = 2;
+  expect(scheduledVisit(world, "solar-flit")).toBe("greek-divine-heights");
+  world.turn = 0;
+  expect(plan(world, "solar-flit").action).toMatchObject({ kind: "wait" });
+
+  world.actors.vale.visited.push("solar-cloud-landing");
+  expect(solarTempleVisited(world)).toBe(true);
+  for (const [id] of cast) expect(wanders(world, id)).toBe(true);
   expect(plan(world, "solar-flit").action).toMatchObject({ kind: "move", target: "solar-practice-court" });
 });
 

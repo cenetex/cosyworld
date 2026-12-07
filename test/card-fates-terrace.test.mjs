@@ -7,7 +7,8 @@ import { levelTier, rankOf, tiers } from "../v2/card-game/level-tiers.mjs";
 import { levelOf } from "../v2/card-game/want.mjs";
 import { exits } from "../v2/card-game/world/geography.mjs";
 import { settleForms } from "../v2/card-game/world/forms.mjs";
-import { armFates, fateKeeper, layFate, passFateCards } from "../v2/card-game/world/fate-cards.mjs";
+import { armFates, fateKeeper, fatesAwake, layFate, passFateCards } from "../v2/card-game/world/fate-cards.mjs";
+import { wanders } from "../v2/card-game/resident-home.mjs";
 
 const terrace = "greek-fates-terrace", sanctuary = "greek-sanctuary", tiresias = "greek-tiresias";
 const fates = fateAvatars.map((a) => a.id);
@@ -19,9 +20,11 @@ const world = (turn = 0) => {
   s.actors.vale.place = sanctuary;
   return s;
 };
-const withTiresias = (s, clearFates = true) => {
+const withTiresias = (s, clearFates = true, visitedTerrace = true) => {
   s.items["greek-household-token"].holder = "greek-colonus-keeper";
   settleForms(s, () => {});
+  if (visitedTerrace && !s.actors[tiresias].visited.includes(terrace))
+    s.actors[tiresias].visited.push(terrace);
   if (clearFates) s.actors[tiresias].fateQueue = [];
   return s;
 };
@@ -38,6 +41,26 @@ describe("the Fates' Terrace", () => {
     const s = world(0);
     expect(open(s)).toBe(false);
     expect(open(s, fates[0])).toBe(true);
+  });
+
+  it("keeps the six Fates from wandering until Tiresias visits the Fates' Terrace for the first time", () => {
+    const s = world(0);
+    expect(fatesAwake(s)).toBe(false);
+    for (const id of fates) expect(wanders(s, id)).toBe(false);
+
+    withTiresias(s, false, false);
+    expect(s.actors[tiresias].place).toBe(sanctuary);
+    expect(fatesAwake(s)).toBe(false);
+    for (const id of fates) expect(wanders(s, id)).toBe(false);
+    armFates(s, wantAPI(s).reachable);
+    for (const id of fates) {
+      expect(s.actors[id].fateStack).toEqual([]);
+      expect(s.actors[id].want?.target).not.toBe(tiresias);
+    }
+
+    s.actors[tiresias].visited.push(terrace);
+    expect(fatesAwake(s)).toBe(true);
+    for (const id of fates) expect(wanders(s, id)).toBe(true);
   });
 
   it("opens to a visitor from 06:00 to 10:00 while Tiresias is home", () => {

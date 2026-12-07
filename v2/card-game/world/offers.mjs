@@ -1,4 +1,4 @@
-import { entityActive, neverBack, packOf, packPeople, transports } from "../pack-registry.mjs";
+import { dormant, entityActive, neverBack, packOf, packPeople, transports } from "../pack-registry.mjs";
 import { packDiscovered, runHash } from "../pack-rules.mjs";
 import { usedUp } from "../item-use.mjs";
 import { arcanaLevel, LISTENER, owesGiving, recordOf, selling } from "./arcana-record.mjs";
@@ -184,7 +184,7 @@ const doomGoal = (s, goal) =>
     : null;
 const curseOf = (s, goal) => {
   const card = doomGoal(s, goal);
-  return card && entityActive(s, card) ? card : null;
+  return card && !usedUp(s, card) ? card : null;
 };
 export function curseOffer(s, actor, source) {
   const a = s.actors[actor];
@@ -211,7 +211,9 @@ export function boxAccepts(s, actor, offer) {
 export function acceptCurse(before, s, actor, box, transfer, say) {
   const card = curseOffer(before, actor, box)?.card,
     prophet = s.items[card]?.holder;
-  const text = `${nameOf(actor)} accepts ${theName(card)} from ${nameOf(prophet)}.`;
+  const text = dormant(s, prophet)
+    ? `${nameOf(actor)} accepts ${theName(card)} at the gate.`
+    : `${nameOf(actor)} accepts ${theName(card)} from ${nameOf(prophet)}.`;
   transfer(s, card, actor, text);
   takeDoomCard(s, prophet, levelOf);
   creditOpened(before, s, actor);
