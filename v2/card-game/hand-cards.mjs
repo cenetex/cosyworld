@@ -66,6 +66,7 @@ import {
   curseOffer,
   corpseAt,
   fateCardOf,
+  heldItem,
   itemCopies,
   legalActions,
   locationWeather,
@@ -559,11 +560,14 @@ export function createHandCards({
           named.push(`${held.length - named.length} covered`);
         if (held.length)
           observation.textContent += ` ${places[id] ? "Contains" : "Carries"} ${named.join(", ")}. Select to show these cards.`;
+        const chosen = people[id] ? heldItem(world, id) : null;
         const item =
           id === placeHere()
             ? (getFeaturedRoomItem() ??
               held.find((itemId) => !isStackedLock(itemId) && !packTucked(itemId)))
-            : held[0];
+            : (chosen && held.includes(chosen) && !packTucked(chosen)
+                ? chosen
+                : (held.find((itemId) => !packTucked(itemId)) ?? held[0]));
         if (item) {
           const preview = node("img", undefined, "held-preview");
           preview.decoding = "async";

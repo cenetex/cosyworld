@@ -7,7 +7,7 @@ import {
 } from "./image-retry.mjs";
 import { imageUrl } from "./images.mjs";
 import { embeddedProp } from "./embedded-props.mjs";
-import { packOf, places, variantOf } from "./rules.mjs";
+import { heldItem, packOf, places, variantOf } from "./rules.mjs";
 import { lampLitHere, portrait, stageOf } from "./scene.mjs";
 import { fadeInRevealed, revealedCover } from "./stage-reveal.mjs";
 
@@ -60,8 +60,10 @@ export function createStageScenery({
       if (sprite) view.style.setProperty(name, fraction(value, 0));
       else view.style.removeProperty(name);
     let figure = figures.querySelector(".stage-figure");
+    let figureHeld = figures.querySelector(".portrait-held-item");
     if (!stage.resident || cardIsCovered(stage.resident)) {
       figure?.remove();
+      figureHeld?.remove();
       return;
     }
     if (figure?.dataset.resident !== stage.resident) {
@@ -84,26 +86,25 @@ export function createStageScenery({
     figure.alt = coveredCards.has(stage.resident)
       ? "Someone"
       : elysiumPortrait.text(mood?.alt) || displayName(stage.resident);
+    const residentItem = heldItem(world, stage.resident);
+    const shownItem = residentItem && !cardIsCovered(residentItem) && !embeddedProp(world, stage.resident, residentItem, portrait(stage.resident, null, world))
+      ? residentItem
+      : null;
+    if (!shownItem) {
+      figureHeld?.remove();
+    } else {
+      if (!figureHeld) {
+        figureHeld = node("span", undefined, "portrait-held-item");
+        figureHeld.setAttribute("aria-hidden", "true");
+        figures.append(figureHeld);
+      }
+      figureHeld.style.setProperty("--sprite-left", `${sprite.left}%`);
+      figureHeld.style.setProperty("--sprite-top", `${sprite.top}%`);
+      figureHeld.style.setProperty("--sprite-width", `${sprite.width}%`);
+      paintHeldPreview(world, figureHeld, shownItem);
+    }
   }
-  function renderHeldItem(figure, actor, itemId) {
-    let preview = figure.querySelector(".portrait-held-item");
-    const world = getWorld();
-    const source = figure.querySelector(".portrait-body > img")?.dataset.source;
-    figure.setAttribute(
-      "aria-label",
-      itemId
-        ? `${knownName(actor.id, "Someone")} holds ${knownName(itemId, "a covered card")}`
-        : knownName(actor.id, "Someone"),
-    );
-    if (!itemId || embeddedProp(world, actor.id, itemId, source)) {
-      preview?.remove();
-      return;
-    }
-    if (!preview) {
-      preview = node("span", undefined, "portrait-held-item");
-      preview.setAttribute("aria-hidden", "true");
-      figure.querySelector(".portrait-body").append(preview);
-    }
+  function paintHeldPreview(world, preview, itemId) {
     const item = world.items[itemId];
     const covering = Object.keys(world.items).find(
       (id) => world.items[id].holder === itemId,
@@ -125,6 +126,27 @@ export function createStageScenery({
     preview.dataset.lit = String(item.lit ?? "");
     preview.dataset.covered = String(Boolean(covering));
     preview.dataset.ringing = String(item.ringing > 0 && !covering);
+  }
+  function renderHeldItem(figure, actor, itemId) {
+    let preview = figure.querySelector(".portrait-held-item");
+    const world = getWorld();
+    const source = figure.querySelector(".portrait-body > img")?.dataset.source;
+    figure.setAttribute(
+      "aria-label",
+      itemId
+        ? `${knownName(actor.id, "Someone")} holds ${knownName(itemId, "a covered card")}`
+        : knownName(actor.id, "Someone"),
+    );
+    if (!itemId || embeddedProp(world, actor.id, itemId, source)) {
+      preview?.remove();
+      return;
+    }
+    if (!preview) {
+      preview = node("span", undefined, "portrait-held-item");
+      preview.setAttribute("aria-hidden", "true");
+      figure.querySelector(".portrait-body").append(preview);
+    }
+    paintHeldPreview(world, preview, itemId);
   }
   // Floor cutouts are scenery. The hand cards own their plays.
   function renderFloorItems(items) {

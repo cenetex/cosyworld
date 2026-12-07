@@ -221,8 +221,15 @@ main {
   transform: translate(-50%, -92%);
   filter: drop-shadow(0 5px 4px #17201570) var(--tod-figure,);
 }
+.stage-figures > .portrait-held-item {
+  left: calc(var(--sprite-left) + var(--sprite-width) * 0.24);
+  top: var(--sprite-top);
+  width: calc(var(--sprite-width) * 0.34);
+  transform: translate(-50%, -155%);
+}
 @media (orientation: portrait) {
-  .stage-figure {
+  .stage-figure,
+  .stage-figures > .portrait-held-item {
     translate: 0 calc(var(--figure-lift) * -1);
   }
 }
@@ -312,43 +319,15 @@ main {
 }
 /* Hand positions follow the original 2:3 character artwork. The prop shares
    the body's movement and scales with it at every viewport size. */
-.portrait {
-  --hand-x: 83%;
-  --hand-y: 32.5%;
-  --held-offset: -100%;
-}
-.portrait[data-avatar="mara"] {
-  --hand-x: 91%;
-  --hand-y: 28%;
-}
-.portrait[data-avatar="ash"] {
-  --hand-x: 90%;
-  --hand-y: 38%;
-}
-.portrait[data-avatar="nell"] {
-  --hand-x: 88%;
-  --hand-y: 41%;
-}
-.portrait[data-avatar="tavi"] {
-  --hand-x: 92%;
-  --hand-y: 20%;
-  --held-offset: -20%;
-}
-.portrait[data-avatar="rue"] {
-  --hand-x: 83%;
-  --hand-y: 24%;
-  --held-offset: -50%;
-}
-.portrait[data-avatar="orin"] {
-  --hand-x: 51%;
-  --hand-y: 24%;
-  --held-offset: -50%;
-}
-.portrait[data-avatar="ada"] {
-  --hand-x: 88%;
-  --hand-y: 22%;
-  --held-offset: -15%;
-}
+.portrait { --hand-x: 68%; --hand-y: 52%; --held-offset: -50%; }
+.portrait[data-avatar="vale"] { --hand-x: 83%; --hand-y: 32.5%; --held-offset: -100%; }
+.portrait[data-avatar="mara"] { --hand-x: 91%; --hand-y: 28%; }
+.portrait[data-avatar="ash"] { --hand-x: 90%; --hand-y: 38%; }
+.portrait[data-avatar="nell"] { --hand-x: 88%; --hand-y: 41%; }
+.portrait[data-avatar="tavi"] { --hand-x: 92%; --hand-y: 20%; --held-offset: -20%; }
+.portrait[data-avatar="rue"] { --hand-x: 83%; --hand-y: 24%; --held-offset: -50%; }
+.portrait[data-avatar="orin"] { --hand-x: 51%; --hand-y: 24%; --held-offset: -50%; }
+.portrait[data-avatar="ada"] { --hand-x: 88%; --hand-y: 22%; --held-offset: -15%; }
 .portrait-held-item {
   position: absolute;
   left: var(--hand-x);
