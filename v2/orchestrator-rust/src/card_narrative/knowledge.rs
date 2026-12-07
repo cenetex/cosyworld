@@ -203,7 +203,9 @@ fn sentences(text: &str) -> impl Iterator<Item = &str> {
 }
 
 pub(super) fn valid_concealed(ids: &[String]) -> bool {
-    ids.len() <= 512 && ids.iter().all(|id| super::profiles().get(id).is_some())
+    super::profiles()
+        .as_object()
+        .is_some_and(|map| ids.len() <= map.len() && ids.iter().all(|id| map.contains_key(id)))
 }
 
 pub(super) fn valid(context: &Context) -> bool {
@@ -526,5 +528,19 @@ mod tests {
             }
             server.abort();
         }
+    }
+
+    #[test]
+    fn concealed_accepts_every_mounted_profile_and_rejects_overflow() {
+        let mut all: Vec<String> = super::super::profiles()
+            .as_object()
+            .unwrap()
+            .keys()
+            .cloned()
+            .collect();
+        assert!(all.len() > 512);
+        assert!(valid_concealed(&all));
+        all.push(all[0].clone());
+        assert!(!valid_concealed(&all));
     }
 }
