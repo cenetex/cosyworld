@@ -11,6 +11,18 @@ struct Situation {
     encounters: BTreeMap<String, Encounter>,
     #[serde(default)]
     choices: Vec<BTreeMap<String, Value>>,
+    #[serde(default)]
+    items: BTreeMap<String, BTreeMap<String, Value>>,
+    #[serde(default, rename = "outcomeItems")]
+    outcome_items: BTreeMap<String, BTreeMap<String, Value>>,
+    #[serde(default)]
+    supplies: BTreeMap<String, Supply>,
+}
+
+#[derive(Deserialize)]
+struct Supply {
+    at: String,
+    item: String,
 }
 
 #[derive(Deserialize)]
@@ -27,17 +39,50 @@ pub(super) fn add_situation_choices(pack: &mut Pack, directory: &Path) -> Result
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
         Err(error) => return Err(format!("{}: {error}", directory.display())),
     };
+    let mut paths = Vec::new();
     for entry in entries {
         let entry = entry.map_err(|error| format!("{}: {error}", directory.display()))?;
         let path = entry.path();
-        if path.extension().is_none_or(|ext| ext != "json") || !path.is_file() {
-            continue;
+        if path.extension().is_some_and(|ext| ext == "json") && path.is_file() {
+            paths.push(path);
         }
+    }
+    paths.sort();
+    let mut added_choices = Vec::new();
+    let mut added_items = Vec::new();
+    for path in paths {
         let Situation {
             encounters,
             choices,
+            items,
+            outcome_items,
+            supplies,
         } = load(&path)?;
+        for choice in &choices {
+            added_choices.extend(choice.get("id").and_then(Value::as_str).map(String::from));
+        }
         pack.choices.extend(choices);
+        for (id, item) in items {
+            added_items.push(id.clone());
+            pack.items.insert(id, item);
+        }
+        for mut item in outcome_items.into_values() {
+            if let Some(id) = item.remove("id").and_then(|id| id.as_str().map(String::from)) {
+                added_items.push(id.clone());
+                pack.items.insert(id, item);
+            }
+        }
+        for (id, Supply { at, item }) in supplies {
+            if !pack.items.contains_key(&item) || !pack.places.contains_key(&at) {
+                return Err(format!("{}: supply {id} needs a local item and place", pack.id));
+            }
+            added_choices.push(id.clone());
+            pack.choices.push(BTreeMap::from([
+                ("id".into(), Value::String(id)),
+                ("at".into(), Value::String(at.clone())),
+                ("subject".into(), Value::String(at)),
+            ]));
+        }
         for (work, encounter) in encounters {
             let stem = format!("greek-story-{}", encounter.stem.as_deref().unwrap_or(&work));
             for (suffix, subject) in [
@@ -45,8 +90,10 @@ pub(super) fn add_situation_choices(pack: &mut Pack, directory: &Path) -> Result
                 ("first-answer", "first"),
                 ("second-answer", "second"),
             ] {
+                let id = format!("{stem}-{suffix}");
+                added_choices.push(id.clone());
                 pack.choices.push(BTreeMap::from([
-                    ("id".into(), Value::String(format!("{stem}-{suffix}"))),
+                    ("id".into(), Value::String(id)),
                     ("at".into(), Value::String(encounter.at.clone())),
                     (
                         "subject".into(),
@@ -57,6 +104,19 @@ pub(super) fn add_situation_choices(pack: &mut Pack, directory: &Path) -> Result
                         }),
                     ),
                 ]));
+            }
+        }
+    }
+    // Like the JS compiler, release what the situations add.
+    if let Some(release) = &mut pack.release {
+        for (ids, added) in [
+            (&mut release.choices, added_choices),
+            (&mut release.items, added_items),
+        ] {
+            for id in added {
+                if !ids.contains(&id) {
+                    ids.push(id);
+                }
             }
         }
     }
