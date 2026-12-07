@@ -100,16 +100,14 @@ describe("the revealed tarot pack", () => {
     expect(leveled.actors.vale.upgrades).toEqual([FOOL]);
   });
 
-  it("draws a revealed Fool again with at most one unfamiliar card", () => {
+  it("draws three choices with the revealed Fool as the known option", () => {
     const s = collect(reveal());
     expect(arcanaLevel(s, "vale")).toBe(1);
     const spread = nextSpread(s, "vale");
-    expect(spread).toContainEqual(
-      expect.objectContaining({ card: FOOL, face: "up" }),
-    );
-    expect(
-      spread.filter((slot) => !s.actors.vale.upgrades.includes(slot.card)),
-    ).toHaveLength(1);
+    expect(spread).toHaveLength(3);
+    expect(spread.every((slot) => slot.choice)).toBe(true);
+    expect(spread[0]).toMatchObject({ card: FOOL, face: "up", choice: true });
+    expect(spread.map((slot) => slot.face)).toEqual(["up", "up", "locked"]);
     expect(nextSpread(reload(s), "vale")).toEqual(spread);
     expect(new Set(spread.map((slot) => slot.card)).size).toBe(spread.length);
   });

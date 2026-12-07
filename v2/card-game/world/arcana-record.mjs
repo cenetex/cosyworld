@@ -26,6 +26,7 @@ export function recordOf(s, traveler) {
   return {
     proved: record?.proved || [],
     did: record?.did || [],
+    ...(record?.cards ? { cards: record.cards } : {}),
     level: record?.level ?? null,
     calls: record?.calls ?? 0,
     callers: record?.callers || [],
@@ -39,8 +40,45 @@ export function recordOf(s, traveler) {
   };
 }
 
+const seedCards = (actor, record) => {
+  const earned = [...(record?.proved || []).filter(isArcanum)];
+  const target = record?.level ?? earned.length;
+  for (const card of (actor?.upgrades || []).filter(isArcanum)) {
+    if (earned.length >= target) break;
+    if (!earned.includes(card)) earned.push(card);
+  }
+  const cards = Object.fromEntries(earned.map((card) => [card, 1]));
+  if (target > earned.length && earned.length)
+    cards[earned[0]] += target - earned.length;
+  return cards;
+};
+
+export const tarotLevels = (s, id) => {
+  const actor = s?.actors?.[id],
+    record = actor?.arcana;
+  return record?.cards ? { ...record.cards } : seedCards(actor, record);
+};
+
+export const tarotCardLevel = (s, id, card) => tarotLevels(s, id)[card] ?? 0;
+
+export function earnTarot(actor, id, { prove = true } = {}) {
+  const record = (actor.arcana ??= { proved: [], did: [] });
+  if (!record.cards) record.cards = seedCards(actor, record);
+  record.cards[id] = Math.min(LEVEL_CAP, (record.cards[id] ?? 0) + 1);
+  if (prove)
+    record.proved = [...new Set([...(record.proved || []), id])].sort();
+  actor.upgrades = [...new Set([...(actor.upgrades || []), id])].sort();
+  const total = Object.values(record.cards).reduce((sum, n) => sum + n, 0);
+  record.level = Math.min(LEVEL_CAP, total);
+  return record.cards[id];
+}
+
 export const arcanaLevel = (s, id) => {
   const record = recordOf(s, id);
+  if (record.cards) {
+    const total = Object.values(record.cards).reduce((sum, n) => sum + n, 0);
+    return Math.min(LEVEL_CAP, total);
+  }
   return Math.min(LEVEL_CAP, record.level ?? record.proved.length);
 };
 

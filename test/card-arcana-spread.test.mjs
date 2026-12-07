@@ -56,6 +56,7 @@ const give = (s, item) =>
 const pay = (s, item) => acceptOffer(give(s, item));
 const discard = (s, tarot) =>
   act(s, (a) => a.kind === "drop" && !a.item && a.tarot === tarot);
+const choose = (s, tarot = 0) => act(s, (a) => a.take && a.tarot === tarot);
 const turnover = (s) => act(s, (a) => a.label === "Turn over");
 const collect = (s, tarot = 0) =>
   act(s, (a) => a.label === "Collect" && a.tarot === tarot);
@@ -366,31 +367,34 @@ describe("a spread bought for a thing", () => {
     return pay(s, "bell");
   };
 
-  it("deals a required and a bonus known quest with one unfamiliar locked card", () => {
+  it("deals three choices (known, random, locked) and taking one keeps a single active tarot card", () => {
     const known = [FOOL, ...middle.slice(0, 4)];
-    const s = bought(known);
+    let s = bought(known);
     expect(faces(s)).toEqual(["up", "up", "locked"]);
-    const [up, bonus, locked] = s.actors.vale.arcana.spread;
-    expect(known).toContain(up.card);
-    expect(known).toContain(bonus.card);
-    expect(bonus.bonus).toBe(true);
-    expect(middle.filter((id) => !known.includes(id))).toContain(locked.card);
-    expect(recordOf(s, "vale").need).toEqual([up.card, locked.card].sort());
-    expect(recordOf(s, "vale").need).not.toContain(bonus.card);
-    expect(
-      s.actors.vale.arcana.spread.filter((slot) => !known.includes(slot.card)),
-    ).toHaveLength(1);
+    const [knownSlot, randomSlot, lockedSlot] = s.actors.vale.arcana.spread;
+    expect(s.actors.vale.arcana.spread.every((slot) => slot.choice)).toBe(true);
+    expect(known).toContain(knownSlot.card);
+    expect(middle.filter((id) => !known.includes(id))).toContain(randomSlot.card);
+    expect(middle.filter((id) => !known.includes(id))).toContain(lockedSlot.card);
+    expect(new Set([knownSlot.card, randomSlot.card, lockedSlot.card]).size).toBe(3);
+    expect(recordOf(s, "vale").need).toEqual([]);
     expect(recordOf(s, "vale").sale).toBe(false);
     expect(heldOf(s.actors.vale)).toEqual([]);
     expect(s.actors.moth.want).toMatchObject({ kind: "item", target: "lamp" });
     expect(s.actors.vale.closed?.["quest:from:moth"]).toBeUndefined();
     expect(neverBack(s, "bell")).toBe(true);
+    s = choose(s, 0);
+    expect(cards(s)).toEqual([knownSlot.card]);
+    expect(s.actors.vale.arcana.spread[0].choice).toBeUndefined();
+    expect(recordOf(s, "vale").need).toEqual([knownSlot.card]);
   });
 
-  it("lets a done card leave its slot, and a resident's quest takes the slot", () => {
+  it("lets a chosen card complete and leave its slot, leveling up a duplicate card", () => {
     let s = bought(["arcanum-12"]);
     expect(cards(s)[0]).toBe("arcanum-12");
-    expect(faces(s)).toEqual(["up", "locked"]);
+    expect(faces(s)).toEqual(["up", "up", "locked"]);
+    s = choose(s, 0);
+    expect(cards(s)).toEqual(["arcanum-12"]);
     s = wait(s);
     expect(heldOf(s.actors.vale)).toEqual([]);
     s.actors.moth.place = s.actors.vale.place;
@@ -407,18 +411,19 @@ describe("a spread bought for a thing", () => {
       done: true,
     });
     s = collect(s);
-    expect(cards(s)).not.toContain("arcanum-12");
-    expect(recordOf(s, "vale").done).toEqual(["arcanum-12"]);
+    expect(cards(s)).toEqual([]);
+    expect(recordOf(s, "vale").cards["arcanum-12"]).toBe(2);
+    expect(arcanaLevel(s, "vale")).toBe(2);
     expect(slotsUsed(s.actors.vale)).toBe(1);
   });
 
   it("gives no level for a discarded locked card, and sells a redraw at the next visit", () => {
     let s = bought(["arcanum-12"]);
-    const [, locked] = cards(s);
-    s = discard(s, 1);
-    s = collect(s);
+    const lockedIdx = faces(s).indexOf("locked");
+    const locked = cards(s)[lockedIdx];
+    s = choose(s, lockedIdx);
+    s = discard(s, 0);
     expect(cards(s)).toEqual([]);
-    expect(recordOf(s, "vale").done).toEqual(["arcanum-12"]);
     s = talk(errands(s, 3));
     expect(arcanaLevel(s, "vale")).toBe(1);
     expect(recordOf(s, "vale").need).toContain(locked);
@@ -432,11 +437,9 @@ describe("a redraw and a card given up", () => {
     level(s, 1, ["arcanum-12"], { sale: true });
     s.items.bell.holder = "vale";
     s = pay(s, "bell");
-    const first = s.actors.vale.arcana.spread.find(
-      (slot) => slot.face === "locked",
-    );
-    s = discard(s, cards(s).indexOf(first.card));
-    s = collect(s);
+    const firstIdx = faces(s).indexOf("locked");
+    const first = s.actors.vale.arcana.spread[firstIdx];
+    s = discard(choose(s, firstIdx), 0);
     s = talk(errands(s, 3));
     expect(recordOf(s, "vale").sale).toBe(true);
     s.items.lamp.holder = "vale";
@@ -534,14 +537,14 @@ describe("what the Listener deals", () => {
     const s = level(createPipWorld(5), 5, middle);
     const spread = nextSpread(s, "vale");
     expect(spread.map((slot) => slot.face)).toEqual(["up", "up", "locked"]);
-    expect(spread[1].bonus).toBe(true);
+    expect(spread.every((slot) => slot.choice)).toBe(true);
     expect(middle).toContain(spread[2].card);
     expect(spread[2].scale).toBe(2);
     expect(spread[0].scale).toBeUndefined();
     expect(new Set(spread.map((slot) => slot.card)).size).toBe(3);
     const hard = nextSpread(level(createPipWorld(5), 12, middle), "vale");
     expect(hard[0].scale).toBe(2);
-    expect(hard[1].scale).toBeUndefined();
+    expect(hard[1].scale).toBe(2);
     expect(hard[2].scale).toBe(3);
   });
 
@@ -570,22 +573,21 @@ describe("what the Listener deals", () => {
     for (let i = 0; i < 30 && arcanaLevel(s, "vale") < 21; i++) {
       expect(dealSpread(s, "vale")).toBe(true);
       const spread = s.actors.vale.arcana.spread;
-      expect(spread.length).toBeGreaterThan(0);
-      const need = spread
-        .filter((slot) => !slot.bonus)
-        .map((slot) => slot.card)
-        .sort();
-      for (const id of need) dealt.add(id);
-      s.actors.vale.arcana.spread = spread.map((slot) =>
-        slot.bonus ? slot : { ...slot, face: "reward", done: true },
-      );
-      for (const id of need) s = collect(s, cards(s).indexOf(id));
+      if (spread.some((slot) => slot.choice)) {
+        const idx = spread.findIndex((slot) => !s.actors.vale.upgrades.includes(slot.card));
+        s = choose(s, idx >= 0 ? idx : 0);
+      }
+      const chosen = s.actors.vale.arcana.spread[0];
+      expect(s.actors.vale.arcana.spread).toHaveLength(1);
+      dealt.add(chosen.card);
+      s.actors.vale.arcana.spread = [{ ...chosen, face: "reward", done: true }];
+      s = collect(s, 0);
     }
     expect(dealt.has(WORLD)).toBe(true);
     expect(arcanaLevel(s, "vale")).toBe(21);
     expect(
       s.actors.vale.upgrades.filter((id) => id.startsWith("arcanum-")),
-    ).toHaveLength(22);
+    ).toHaveLength(21);
   });
 
   it("pins the Devil's thing at the deal and moves it only when it is gone for good", () => {
