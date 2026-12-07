@@ -19,7 +19,6 @@
 .art[data-weather] > img {
   filter: var(--weather-light);
 }
-/* depth-parallax-view.mjs redraws one painting over its still. */
 .stage > canvas[data-depth] {
   position: absolute;
   z-index: -2;
