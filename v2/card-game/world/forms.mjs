@@ -75,13 +75,23 @@ function swapActors(s, from, to) {
       p.factId = swapQuestId(p.factId, from, to);
   }
   for (const a of Object.values(s.actors || {})) {
+    a.told?.sort();
+    a.foreseen?.sort();
+    a.sleeping?.present?.sort();
     for (const w of [a.want, ...(a.under || [])])
       if (w?.from) w.from = swapQuestId(w.from, from, to);
     renameKeys(a.closed, (k) => swapQuestId(k, from, to));
     for (const entry of Object.values(a.closed || {}))
       if (Array.isArray(entry) && typeof entry[1] === "string")
-        entry[1] = entry[1].split(":").map((part) => swapped(part, from, to)).join(":");
+        entry[1] = entry[1].startsWith("[")
+          ? swapJson(entry[1], from, to)
+          : entry[1].split(":").map((part) => swapped(part, from, to)).join(":");
   }
+  for (const who of Object.values(s.opened || {}))
+    if (Array.isArray(who)) who.sort();
+  for (const openers of Object.values(s.gateOpen || {}))
+    if (Array.isArray(openers)) openers.sort();
+  s.absent?.sort();
   for (const e of s.log || []) {
     if (typeof e.wantKey !== "string") continue;
     const [actor, kind, target, ...rest] = e.wantKey.split(":");
