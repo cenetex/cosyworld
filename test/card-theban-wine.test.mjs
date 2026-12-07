@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { exits } from "../v2/card-game/world.mjs";
 import { worldLife, homeOf } from "../v2/card-game/resident-home.mjs";
-import { settleThebanWine } from "../v2/card-game/world/theban-wine.mjs";
+import { settleThebanWine } from "../v2/card-game/migrations/theban-wine.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import { askCreonWithIsmene } from "./helpers/b-thebes.mjs";
 

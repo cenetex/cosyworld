@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { createWorld, validateWorld } from "../v2/card-game/world.mjs";
 import { packDefinitions, packThings } from "../v2/card-game/pack-registry.mjs";
-import { homesMoved, moveHomes } from "../v2/card-game/world/moved-homes.mjs";
+import { homesMoved, moveHomes } from "../v2/card-game/migrations/moved-homes.mjs";
 import { useUp } from "../v2/card-game/item-use.mjs";
 import moved from "../v2/card-game/moved-homes.json" with { type: "json" };
 import merged from "../v2/card-game/merged-items.json" with { type: "json" };

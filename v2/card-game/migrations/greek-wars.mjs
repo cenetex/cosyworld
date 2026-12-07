@@ -1,6 +1,6 @@
 import { usedUp } from "../item-use.mjs";
 import { freeTurn } from "./greek-paperwork.mjs";
-import { rootHolder } from "./items.mjs";
+import { rootHolder } from "../world/items.mjs";
 import { mergeItems } from "./merged-items.mjs";
 
 const made = (s, id) =>

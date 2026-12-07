@@ -13,11 +13,10 @@ import { settleGuards } from "../resident-guard.mjs";
 import { seedCallLead } from "../quest-call.mjs";
 import { installFates, settleFateCards } from "./fate-cards.mjs";
 import { scatterWayfinder } from "./elysium-travel.mjs";
-import { homesMoved } from "./moved-homes.mjs";
+import { homesMoved } from "../migrations/moved-homes.mjs";
 import { settleGuardShields } from "../guard-shields.mjs";
+import { installPacks, installRouteKnowledge } from "./install.mjs";
 import {
-  installPacks,
-  installRouteKnowledge,
   wantAPI,
   settleStationExits,
   addLog,

@@ -1,0 +1,390 @@
+import forest from "../forest.json" with { type: "json" };
+import {
+  controlledByHuman,
+  currentActor,
+  humanAvatar,
+  humanAvatarIds,
+  humanPresent,
+  residentAvatar,
+  unplayedAvatar,
+} from "../human-cast.mjs";
+import { storeDream } from "../memory.mjs";
+import { residentDreamEntry } from "./arcana-record.mjs";
+import {
+  entityActive,
+  isPackActor,
+  packActorIds,
+  transports,
+} from "../pack-registry.mjs";
+import { DAYLIGHT_TURNS } from "../pack-rules.mjs";
+import { transportPlace } from "../pack-transport.mjs";
+import { openGateOnTalk } from "../resident-guard.mjs";
+import {
+  OFFSTAGE_STEPS,
+  inRange,
+  onDuty,
+  rangeOf,
+  scheduledVisit,
+  walksHome,
+  wanders,
+  worldLife,
+} from "../resident-home.mjs";
+import { bedtime, residentAsleep } from "../resident-sleep.mjs";
+import {
+  finishResidentDream,
+  levelReturnHome,
+  renewWant,
+  resting,
+  settleWants,
+  wake,
+  wantOf,
+} from "../want.mjs";
+import { nameOf } from "./catalog.mjs";
+import { held, settleStay, startStay } from "./dwell.mjs";
+import { exits, sailingHome } from "./geography.mjs";
+import { homeOf, restsAt } from "./home.mjs";
+import { itemPlace, rootHolder } from "./items.mjs";
+import { knownActors, setOffstage } from "./legal-actions.mjs";
+import { dueOffstageResidents } from "./offstage.mjs";
+import {
+  dwelling,
+  plan,
+  plannedActions,
+  prepareResidentLamp,
+  stepToward,
+} from "./plan.mjs";
+import { homeRoute } from "./routing.mjs";
+import { expects } from "./social.mjs";
+import { standoffFor } from "./standoffs.mjs";
+import { SLEEP_TURNS } from "./validate.mjs";
+import {
+  keptByOffice,
+  localWatchExchanges,
+  watchExchange,
+} from "./watch.mjs";
+
+const actorIds = [...Object.keys(forest.people), ...packActorIds];
+
+// Wait clears losses at a sanctuary. Sleep lasts until something changes.
+export function rest(s, actor, here, sleep = false) {
+  if (standoffFor(s, actor)) return;
+  if (restsAt(actor, here) && s.defeats?.[actor]) delete s.defeats[actor];
+  if (sleep && !s.actors[actor].sleeping)
+    s.actors[actor].sleeping = {
+      since: s.turn,
+      place: here,
+      present: bodiesAt(s, here),
+    };
+}
+// Who is physically in the world here: being met is not arriving; appearing is.
+export const bodiesAt = (s, place) =>
+  actorIds
+    .filter(
+      (id) =>
+        s.actors[id].place === place &&
+        (controlledByHuman(s, id) ? humanPresent(s, id) : entityActive(s, id)),
+    )
+    .sort();
+export const witnessesAt = (s, place) =>
+  knownActors(s, place)
+    .filter((id) => !controlledByHuman(s, id) || humanPresent(s, id))
+    .sort();
+// Sleep always ends by the next light change, so no sleep is longer than one
+// light period. A long rest needs half of one: two cannot both begin and end
+// within one light period, so a sanctuary dreams at most once per period.
+export const LONG_SLEEP_TURNS = DAYLIGHT_TURNS / 2;
+// A sleeper wakes in the place it now stands. A sleep of LONG_SLEEP_TURNS or
+// more in the sanctuary where it fell asleep is a long rest; a shorter one
+// there is a short rest that only clears losses.
+export function wakeUp(s, id, woke, text, { addLog, wantAPI }) {
+  const actor = s.actors[id], z = actor.sleeping, here = actor.place;
+  delete actor.sleeping;
+  const sanctuary = here === z.place && restsAt(id, here),
+    long = sanctuary && s.turn - z.since >= LONG_SLEEP_TURNS;
+  if (sanctuary && s.defeats?.[id]) delete s.defeats[id];
+  renewWant(s, id, wantAPI(s));
+  const dream = long ? wake(s, id, wantAPI(s)) : null;
+  if (dream === "glimpse") storeDream(s, id, s.turn, { card: actor.glimpse.id, text: null });
+  addLog(s, "World", text, {
+    kind: "action",
+    actorId: id,
+    verb: "wait",
+    locationId: here,
+    witnesses: witnessesAt(s, here),
+    woke,
+    ...(long ? { rest: "long" } : {}),
+    ...(dream ? { dream } : {}),
+  });
+}
+// After the lamp burns, compare with the prior round to wake sleepers whose scene changed.
+export function wakeSleepers(s, before, voyages, deps) {
+  for (const id of actorIds) {
+    const z = s.actors[id].sleeping;
+    // A resident's sleep keeps its schedule (residentRound).
+    if (!z || z.until !== undefined) continue;
+    // A traveller arriving or leaving is named before a resident.
+    const first = (list) =>
+      list.find((x) => controlledByHuman(s, x)) ?? list[0];
+    const who = nameOf(id),
+      here = s.actors[id].place,
+      now = bodiesAt(s, z.place).filter((x) => x !== id),
+      came = first(now.filter((x) => !z.present.includes(x))),
+      left = first(z.present.filter((x) => x !== id && !now.includes(x))),
+      dock = voyages.find((v) => v.kind === "arrive" && v.dock === z.place),
+      was = exits(before, z.place, id),
+      ways = exits(s, z.place, id);
+    const light = s.turn > z.since && s.turn % DAYLIGHT_TURNS === 0,
+      dusk = Math.floor(s.turn / DAYLIGHT_TURNS) % 2;
+    const [, woke, text] =
+      [
+        [here !== z.place, "moved", `wakes in ${nameOf(here)}`],
+        [came, "arrival", `wakes as ${came && nameOf(came)} arrives`],
+        [left, "departure", `wakes as ${left && nameOf(left)} leaves`],
+        [
+          ways.some((to) => !was.includes(to)),
+          "crossing",
+          "wakes as a way opens here",
+        ],
+        [
+          was.some((to) => !ways.includes(to)),
+          "crossing",
+          "wakes as a way here closes",
+        ],
+        [standoffFor(s, id), "threat", "wakes to a threat"],
+        [
+          dock,
+          "dock",
+          `wakes as ${dock && nameOf(transports[dock.id].place)} docks`,
+        ],
+        [light && dusk, "dusk", "wakes at dusk"],
+        [light, "dawn", "wakes at dawn"],
+        [s.turn - z.since >= SLEEP_TURNS, "rested", "wakes, rested"],
+      ].find(([hit]) => hit) ?? [];
+    if (woke) wakeUp(s, id, woke, `${who} ${text}.`, deps);
+  }
+}
+// --- Rules 100: world life (resident-home, -sleep, -guard) ---------------
+// Talk, threats, a bell in the room, and movement wake a resident until its next bedtime.
+export function logResidentDream(s, seen, event, addLog) {
+  if (event.kind === "dream" && s.memories?.[event.id])
+    storeDream(s, event.id, s.turn, { card: event.taken.picked, text: null });
+  if (!seen(event.place)) return;
+  const { text, detail } = residentDreamEntry(
+    event,
+    nameOf,
+    witnessesAt(s, event.place),
+  );
+  addLog(s, "World", text, detail);
+}
+export function wakeResident(s, id) {
+  if (!residentAsleep(s, id)) return false;
+  delete s.actors[id].sleeping;
+  return true;
+}
+// Where a resident's want would take it, or null.
+export function wantPlace(s, id) {
+  const home = levelReturnHome(s, id);
+  if (home) return home;
+  const want = wantOf(s, id);
+  if (!want || resting(s, id)) return null;
+  if (want.kind === "place") return want.target;
+  if (!entityActive(s, want.target)) return null;
+  if (want.kind === "person") return s.actors[want.target]?.place ?? null;
+  if (want.kind === "item" && rootHolder(s, want.target) !== id)
+    return keptByOffice(s, rootHolder(s, want.target), want.target) ? null : itemPlace(s, want.target);
+  return null;
+}
+function seeks(s, id) {
+  const goal = wantPlace(s, id);
+  return Boolean(goal) && wanders(s, id) && inRange(s, id, goal);
+}
+const OFFSTAGE_PLAYS = ["talk", "ask", "trade", "give", "take", "drop", "eat"];
+export function lightPlays(s, round, acted, { perform, trimLog }) {
+  if (!worldLife.on) {
+    delete s.offstageSchedule;
+    return [];
+  }
+  const seen = new Set(humanAvatarIds
+    .filter((id) => humanPresent(s, id)).map((id) => s.actors[id].place));
+  const eligible = (id) =>
+    !acted.includes(id) && !controlledByHuman(s, id) &&
+    (isPackActor(id) || unplayedAvatar(s, id)) && entityActive(s, id) &&
+    !seen.has(s.actors[id].place) && !residentAsleep(s, id) && !standoffFor(s, id);
+  const boundary = s.turn % DAYLIGHT_TURNS === 0;
+  const watch = new Set(localWatchExchanges(s));
+  const due = new Set(dueOffstageResidents(s, () => actorIds.filter((id) => !watch.has(id) && eligible(id)).sort()));
+  const played = [];
+  for (const id of [...new Set([...due, ...watch])].sort()) {
+    if (!eligible(id)) continue;
+    const seq = s.eventSeq ?? s.log.length;
+    setOffstage(true);
+    try {
+      const exchange = !boundary && watch.has(id)
+        ? watchExchange(s, id, plannedActions(s, id), expects, standoffFor) : null;
+      const action = exchange ?? (boundary || due.has(id) ? plan(s, id).action : null);
+      if (!OFFSTAGE_PLAYS.includes(action?.kind)) continue;
+      prepareResidentLamp(s, id);
+      perform(s, action, round, [id, action.target].filter(Boolean));
+      played.push(id);
+    } finally {
+      setOffstage(false);
+      s.log = s.log.filter(
+        (e) =>
+          e.seq <= seq || seen.has(e.locationId) || seen.has(e.fromLocationId),
+      );
+      trimLog(s);
+    }
+  }
+  return played;
+}
+// After the cast has acted: who falls asleep or rises, then the walk home
+// and, by day, one step toward a want for each resident where no player is.
+// Sorted ids, at most OFFSTAGE_STEPS steps, starting further on each turn.
+export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
+  if (!worldLife.on) return;
+  const occupied = new Set(
+    actorIds
+      .filter((id) => controlledByHuman(s, id) && humanPresent(s, id))
+      .map((id) => s.actors[id].place),
+  );
+  const seen = (place) => occupied.has(place);
+  const life = actorIds
+    .filter(
+      (id) =>
+        !controlledByHuman(s, id) &&
+        (!humanAvatar(id) || residentAvatar(s, id)) &&
+        entityActive(s, id),
+    )
+    .sort();
+  for (const id of life) {
+    const a = s.actors[id],
+      z = a.sleeping;
+    if (a.homeward && a.place === homeOf(id, s)) delete a.homeward;
+    if (z?.until !== undefined) {
+      if (s.turn >= z.until || a.place !== z.place || standoffFor(s, id)) {
+        const rested =
+          s.turn >= z.until && a.place === z.place && !standoffFor(s, id);
+        const before = a.level;
+        wakeResident(s, id);
+        const dream = rested
+          ? finishResidentDream(s, id, (e) =>
+              logResidentDream(s, seen, e, addLog),
+            )
+          : null;
+        if (a.level !== before) acted = [...acted, id];
+        if (!dream && seen(a.place))
+          addLog(s, "World", `${nameOf(id)} wakes.`, {
+            kind: "narration",
+            actorId: id,
+            locationId: a.place,
+          });
+      }
+      continue;
+    }
+    const w = bedtime(s, id);
+    if (
+      z ||
+      !w ||
+      a.slept === w.start ||
+      standoffFor(s, id) ||
+      transportPlace(a.place)
+    )
+      continue;
+    // A resident with a home sleeps there only (rules 133), and a roamer where
+    // it stays: away, it walks home at its own pace (dwell holds each step), then sleeps
+    // if the window is still open. An avatar with no range sleeps where it
+    // stands, as before.
+    const home = homeOf(id, s);
+    prepareResidentLamp(s, id, home);
+    if (rangeOf(s, id) !== null && !wanders(s, id) && home && a.place !== home) {
+      if (
+        entityActive(s, home) &&
+        stepToward(s, id, home).action?.kind === "move"
+      )
+        a.homeward = true;
+      continue;
+    }
+    a.slept = w.start;
+    a.sleeping = { since: s.turn, place: a.place, until: w.end };
+    if (seen(a.place))
+      addLog(s, "World", `${nameOf(id)} falls asleep.`, {
+        kind: "narration",
+        actorId: id,
+        locationId: a.place,
+      });
+  }
+  const daytime = Math.floor(s.turn / DAYLIGHT_TURNS) % 2 === 0;
+  const walkers = life.filter(
+    (id) =>
+      !acted.includes(id) &&
+      !s.actors[id].sleeping &&
+      !seen(s.actors[id].place) &&
+      !standoffFor(s, id) &&
+      s.peaceUntil[id] <= s.turn &&
+      (rangeOf(s, id) !== null || s.actors[id].homeward || onDuty(s, id)),
+  );
+  const start = walkers.length ? s.turn % walkers.length : 0;
+  const moved = [];
+  let steps = 0;
+  for (const id of [...walkers.slice(start), ...walkers.slice(0, start)]) {
+    if (steps >= OFFSTAGE_STEPS) break;
+    const a = s.actors[id],
+      here = a.place,
+      home = homeOf(id, s),
+      open = Boolean(home) && entityActive(s, home);
+    const sailsHome = transportPlace(here) && open && walksHome(s, id) && Boolean(homeRoute(s, here, home, id));
+    const ashore = transportPlace(here) && !sailsHome && exits(s, here, id).find((p) => !transportPlace(p));
+    if (transportPlace(here) && !ashore && !sailsHome) continue;
+    if (!open) delete a.homeward;
+    const goal = wantPlace(s, id), settled = dwelling(s, id), roams = wanders(s, id);
+    if (roams && open) settleStay(s, id, home, goal);
+    const visit = !a.homeward && scheduledVisit(s, id);
+    const stop = visit && (levelReturnHome(s, id) || visit);
+    let target = ashore || stop;
+    if (!target && open && (!settled || bedtime(s, id)) && here !== home && walksHome(s, id))
+      target = home;
+    if (!target && !settled && !held(s, id) && daytime && seeks(s, id))
+      target = goal;
+    if (!target || target === here) continue;
+    steps += 1;
+    prepareResidentLamp(s, id, target);
+    const step = (target === home ? sailingHome(() => stepToward(s, id, target, null)) : stepToward(s, id, target)).action;
+    const to = step?.kind === "move" ? step.target : null;
+    if (!to || (transportPlace(to) && target !== home)) { if (!to && roams) delete a.homeward; continue; }
+    travel(s, id, to);
+    if (to === home) delete a.homeward;
+    if (roams && (to === goal || to === home)) startStay(s, id, to === home);
+    moved.push(id);
+    if (seen(to) || seen(here))
+      addLog(
+        s,
+        "World",
+        seen(to)
+          ? `${nameOf(id)} arrives.`
+          : `${nameOf(id)} leaves for ${nameOf(to)}.`,
+        {
+          kind: "narration",
+          actorId: id,
+          locationId: seen(to) ? to : here,
+          fromLocationId: here,
+        },
+      );
+  }
+  if (!moved.length) return;
+  // Walking in where the player is, a resident is met there and then, as a
+  // player's own arrival meets who is there (rules 101, #2248).
+  const by = s.actors[currentActor(s)].place;
+  if (moved.some((id) => s.actors[id].place === by)) meetCast(s);
+  // Arriving meets a want for a place; two who meet off-stage meet a want
+  // to talk, as a rules fact without speech.
+  const api = wantAPI(s);
+  settleWants(s, moved, api);
+  for (const id of moved.sort()) {
+    const want = wantOf(s, id),
+      other = want?.kind === "person" ? want.target : null;
+    if (other && s.actors[other]?.place === s.actors[id].place && !s.actors[other].sleeping && entityActive(s, other)) {
+      openGateOnTalk(s, id, other);
+      settleWants(s, [id, other], api, { kind: "talk", actor: id, target: other });
+    }
+  }
+}
