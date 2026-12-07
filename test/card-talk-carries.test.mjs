@@ -13,6 +13,7 @@ import { priorRefusal } from "../v2/card-game/rules.mjs";
 import { questFor, toldWant } from "../v2/card-game/talk-quest.mjs";
 import { revealed, wantFact } from "../v2/card-game/want-talk.mjs";
 import { CONTENT_TURNS, newWant } from "../v2/card-game/want.mjs";
+import { DAY_TURNS } from "../v2/card-game/resident-home.mjs";
 import { entityActive, packPeople } from "../v2/card-game/pack-registry.mjs";
 import { nameOf } from "../v2/card-game/world/catalog.mjs";
 import { act as actOn } from "./helpers/play.mjs";
@@ -204,5 +205,25 @@ describe("a refusal says why", () => {
     );
     const learned = act(offered, "talk", { target: "moth" });
     expect(priorRefusal(learned, "vale", giveBell)).toBe("Pip wants the Lamp.");
+  });
+
+  it("blocks repeating an unchanged talk until something changes", () => {
+    const start = bellTable();
+    const talk = legalActions(start).find(
+      (a) => a.kind === "talk" && a.target === "moth",
+    );
+    expect(priorRefusal(start, "vale", talk)).toBe("");
+    const spoken = play(start, talk).state;
+    expect(priorRefusal(spoken, "vale", talk)).toBe(
+      "You've already spoken to Pip, try again when something has changed.",
+    );
+    const nextDay = structuredClone(spoken);
+    nextDay.turn += DAY_TURNS;
+    expect(priorRefusal(nextDay, "vale", talk)).toBe("");
+    const met = act(spoken, "give", { item: "lamp", target: "moth" });
+    const talkAfter = legalActions(met).find(
+      (a) => a.kind === "talk" && a.target === "moth",
+    );
+    expect(priorRefusal(met, "vale", talkAfter)).toBe("");
   });
 });

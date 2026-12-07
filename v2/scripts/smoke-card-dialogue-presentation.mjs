@@ -191,6 +191,7 @@ async function local(width, questAfterWait = false) {
   mode = "hold";
   await t.choose("keeper");
   await readyActionButton(t.page, "talk").click();
+  await t.page.keyboard.press("Escape");
   await t.choose("pond");
   await t.page.waitForTimeout(300);
   const thinking = await until(t.page, (s) => s.thinking, "Thinking card");

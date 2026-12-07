@@ -1,14 +1,19 @@
 import forest from "../forest.json" with { type: "json" };
-import { elysiumModelTalked, isElysiumModelToken, keepsElysiumToken } from "../elysium-models.mjs";
+import { elysiumModelTalked, isElysiumModel, isElysiumModelToken, keepsElysiumToken } from "../elysium-models.mjs";
+import { gateGuardIds, gatePost, kingTrusts } from "../gate-presence.mjs";
 import { controlledByHuman, heldByHuman, humanAvatar, residentAvatar } from "../human-cast.mjs";
+import { knowsFact } from "../knowledge.mjs";
 import { keepReason } from "../life.mjs";
 import { giftDecision, resentment, socialTravel, tradeDecision, valueOf } from "../motives.mjs";
 import { wantsWeavingSupply } from "../pack-items.mjs";
-import { entityActive, packActorIds, packGiveChoice } from "../pack-registry.mjs";
+import { recitalContext } from "../pack-recital.mjs";
+import { entityActive, packActorIds, packDefinitions, packGiveChoice, packTalkChoice } from "../pack-registry.mjs";
+import { hasTemperament } from "../pack-rules.mjs";
+import { DAY_TURNS } from "../resident-home.mjs";
 import { residentAsleep } from "../resident-sleep.mjs";
-import { toldWant } from "../talk-quest.mjs";
-import { refusalWhy } from "../want-talk.mjs";
-import { knownActors as readKnownActors, matchesWantedItem, wantOf, wantedItems } from "../want.mjs";
+import { questFor, toldWant } from "../talk-quest.mjs";
+import { refusalWhy, revealed } from "../want-talk.mjs";
+import { heldOf, knownActors as readKnownActors, matchesWantedItem, wantOf, wantedItems } from "../want.mjs";
 import { takes } from "./arcana.mjs";
 import { nameOf, things } from "./catalog.mjs";
 import { ACCOMPANY_TRUST } from "./company.mjs";
@@ -16,6 +21,7 @@ import { hostile } from "./factions.mjs";
 import { canSacrifice } from "./for-good.mjs";
 import { homeOf } from "./home.mjs";
 import { carried as carriedItems, itemPlace, loadOf, rootHolder } from "./items.mjs";
+import { laneToTell, scyllaDirections, scyllaGuide } from "./lanes.mjs";
 import { routeBetween as routeBetweenDefault } from "./routing.mjs";
 import { keptByOffice, officePrice } from "./watch.mjs";
 import { claimsOffice } from "./office.mjs";
@@ -241,15 +247,114 @@ function currentRefusal(world, actor, action) {
   return { reason, ...saidWant(world, play, reason) };
 }
 
-export function priorRefusal(world, actor, action) {
+function talkOpen(world, actor, target, here) {
   if (
-    !world ||
-    !actor ||
-    !action ||
-    !REFUSED_VERBS.includes(action.kind) ||
-    !action.target
+    humanAvatar(target) ||
+    target === "listener" ||
+    residentAsleep(world, target) ||
+    (hasTemperament(target) && !world.actors[target]?.awake) ||
+    (world.actors[target]?.fate?.state === "shade" && !world.actors[target].fate.heard) ||
+    (isElysiumModel(target) && !elysiumModelTalked(world, target)) ||
+    (gatePost(here) &&
+      gateGuardIds().includes(target) &&
+      !(world.gateOpen?.[here] || []).includes(actor) &&
+      kingTrusts(world, target, actor)) ||
+    Boolean(packTalkChoice(world, { actor, target }, { turn: world.turn })) ||
+    Boolean(recitalContext(world, packDefinitions, target)) ||
+    Boolean(
+      scyllaGuide(target)
+        ? scyllaDirections(world, target, actor)
+        : laneToTell(world, target, actor),
+    )
   )
+    return true;
+  const want =
+    world.actors[target]?.want ?? world.actors[target]?.completedQuest?.want;
+  if (
+    want &&
+    !toldWant(world, actor, target) &&
+    revealed(world, target, want, actor) &&
+    questFor(world, target, want)
+  )
+    return true;
+  if (want?.kind === "person" && want.target === actor) return true;
+  if (
+    heldOf(world.actors[actor]).some(
+      (w) => w.kind === "person" && w.target === target,
+    )
+  )
+    return true;
+  return packDefinitions.some(
+    (pack) =>
+      pack.id === "greek-drama" &&
+      (pack.topics || []).some(
+        (t) =>
+          t.speaker === target &&
+          t.choiceId?.startsWith("greek-ajax-") &&
+          Object.hasOwn(world.packs?.[pack.id]?.receipts || {}, t.choiceId) &&
+          !knowsFact(world, actor, t.id),
+      ),
+  );
+}
+
+function priorTalk(world, actor, target) {
+  const here = world.actors[actor]?.place;
+  if (!here || world.actors[target]?.place !== here) return "";
+  const entry = (world.log || []).findLast(
+    (e) =>
+      !e.generated &&
+      e.kind === "action" &&
+      e.verb === "talk" &&
+      e.actorId === actor &&
+      e.targetId === target,
+  );
+  if (!entry || entry.locationId !== here) return "";
+  if (Math.floor(world.turn / DAY_TURNS) > Math.floor(entry.turn / DAY_TURNS))
     return "";
+  if (talkOpen(world, actor, target, here)) return "";
+  const want =
+    world.actors[target]?.want ?? world.actors[target]?.completedQuest?.want;
+  if (want?.since > entry.turn) return "";
+  const freshFact = [actor, target].some((who) =>
+    Object.values(world.knowledge?.known?.[who] || {}).some(
+      (m) => m.learnedTurn > entry.turn,
+    ),
+  );
+  if (freshFact) return "";
+  const changed = (world.log || []).some(
+    (e) =>
+      !e.generated &&
+      e.seq > entry.seq &&
+      ((e.fromLocationId &&
+        e.fromLocationId !== e.locationId &&
+        (e.actorId === actor || e.actorId === target)) ||
+        (e.verb === "want_met" &&
+          [e.actorId, e.ownerId].some((id) => id === actor || id === target)) ||
+        (e.accepted !== false &&
+          [
+            "give",
+            "trade",
+            "ask",
+            "accompany",
+            "eat",
+            "choose",
+            "attack",
+            "threaten",
+            "bury",
+            "craft",
+          ].includes(e.verb) &&
+          ([e.actorId, e.targetId].includes(target) ||
+            (e.verb === "craft" && e.locationId === here)))),
+  );
+  if (changed) return "";
+  const who = nameOf(target).replace(/^The /u, "the ");
+  return `You've already spoken to ${who}, try again when something has changed.`;
+}
+
+export function priorRefusal(world, actor, action) {
+  if (!world || !actor || !action || !action.target) return "";
+  if (action.kind === "talk") return priorTalk(world, actor, action.target);
+  if (!REFUSED_VERBS.includes(action.kind)) return "";
   const entry = (world.log || []).findLast((e) =>
     matchesRefusedAction(e, actor, action),
   );
