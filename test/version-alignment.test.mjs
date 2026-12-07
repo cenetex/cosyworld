@@ -103,6 +103,19 @@ describe("one release version for web and Mac", () => {
       readFileSync(join(folder, "v2/desktop/src-tauri/Cargo.lock"), "utf8"),
     ).toContain('name = "cosyworld-desktop"\nversion = "2.3.4"');
   });
+  it("changes nothing when a Rust file cannot be bumped", () => {
+    const folder = fixture();
+    const lock = join(folder, "v2/desktop/src-tauri/Cargo.lock");
+    writeFileSync(lock, "# no package here\n");
+    const before = readFileSync(join(folder, "package.json"), "utf8");
+    const result = spawnSync(
+      process.execPath,
+      ["scripts/bump-version.mjs", "2.3.4"],
+      { cwd: folder },
+    );
+    expect(result.status).toBe(1);
+    expect(readFileSync(join(folder, "package.json"), "utf8")).toBe(before);
+  });
   for (const file of files.slice(0, 7)) {
     it(`catches a stale version in ${file}`, () => {
       const folder = fixture();
