@@ -225,5 +225,41 @@ describe("a refusal says why", () => {
       (a) => a.kind === "talk" && a.target === "moth",
     );
     expect(priorRefusal(met, "vale", talkAfter)).toBe("");
+    const greek = beside("greek-academy-socrates", 3);
+    const talkSocrates = legalActions(greek).find(
+      (a) => a.kind === "talk" && a.target === "greek-academy-socrates",
+    );
+    const spokenSocrates = play(greek, talkSocrates, greek.revision).state;
+    expect(
+      priorRefusal(
+        spokenSocrates,
+        "vale",
+        legalActions(spokenSocrates).find(
+          (a) => a.kind === "talk" && a.target === "greek-academy-socrates",
+        ),
+      ),
+    ).toBe(
+      "You've already spoken to Socrates, try again when something has changed.",
+    );
+    const escort = bellTable();
+    escort.actors.moth.want = newWant("place", "clearing", 0);
+    const spokenEscort = act(escort, "talk", { target: "moth" });
+    const acceptEscort = legalActions(spokenEscort).find(
+      (a) => a.kind === "accept",
+    );
+    const holdingBring = acceptEscort
+      ? play(spokenEscort, acceptEscort, spokenEscort.revision).state
+      : spokenEscort;
+    expect(
+      priorRefusal(
+        holdingBring,
+        "vale",
+        legalActions(holdingBring).find(
+          (a) => a.kind === "talk" && a.target === "moth",
+        ),
+      ),
+    ).toBe(
+      "You've already spoken to Pip, try again when something has changed.",
+    );
   });
 });

@@ -3,23 +3,31 @@ import { mkdir } from "node:fs/promises";
 import { holdItem } from "./card-browser-helpers.mjs";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
-import {
-  createWorld,
-  encodeSave,
-  legalActions,
-  play,
-} from "../card-game/world.mjs";
+import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { enableMotives } from "../card-game/motives.mjs";
 
-let fixture = enableMotives(createWorld({ opening: true }));
-// The opening starts lit: put the lamp out to open the mirror, then hold it
-// again at the pond (#1653, #2580).
-fixture = holdItem(fixture, null);
-fixture = play(
-  fixture,
-  legalActions(fixture).find((a) => a.kind === "move" && a.target === "pond"),
-).state;
+let fixture = enableMotives(createWorld());
+fixture.actors.vale.place = "pond";
+fixture.items.lamp.holder = "vale";
 fixture = holdItem(fixture, "lamp");
+const cast = [
+  "moth",
+  "keeper",
+  "greek-antigone",
+  "greek-creon",
+  "greek-elder",
+];
+for (const id of cast) {
+  fixture.actors[id].place = "pond";
+  if (id.startsWith("greek-")) fixture.packs["greek-drama"].met[id] = 0;
+  fixture.actors[id].level = 2;
+  fixture.actors[id].want = {
+    kind: "item",
+    target: "lamp",
+    since: 0,
+    refusals: 0,
+  };
+}
 const save = encodeSave(fixture),
   key = "cosyworld.reflected-shore.v1.dialogue-recovery";
 const server = createServer();
@@ -51,6 +59,9 @@ try {
             "vale",
             "moth",
             "keeper",
+            "greek-antigone",
+            "greek-creon",
+            "greek-elder",
             "badger",
             "lamp",
             "oil",
@@ -132,8 +143,16 @@ try {
       `http://127.0.0.1:${server.address().port}/?table=dialogue-recovery`,
     );
     // Loading a quiet scene is silent. Explicit conversation requests words.
-    const person = page.locator('#hand [data-card="moth"]');
-    await person.click();
+    const choose = async (id) => {
+      await page.locator(`#hand [data-card="${id}"]`).waitFor({ state: "attached" });
+      await page.keyboard.press("Escape");
+      await page.evaluate(
+        (cardId) =>
+          document.querySelector(`#hand [data-card="${cardId}"]`)?.click(),
+        id,
+      );
+    };
+    await choose(cast[0]);
     await page.locator("#card-actions .card-primary").click();
     await silentBeat();
     await page.waitForFunction(
@@ -160,11 +179,7 @@ try {
     // The next play is available at once. Invalid content also shows a status, and
     // nothing is saved for it.
     mode = "invalid";
-    const choose = async () => {
-      if ((await person.getAttribute("aria-pressed")) !== "true")
-        await person.click();
-    };
-    await choose();
+    await choose(cast[1]);
     await page.locator("#card-actions .card-primary").click();
     assert.equal((await state()).turn, before.turn + 1, "the next play runs");
     await silentBeat();
@@ -205,7 +220,7 @@ try {
     await noFailureUi();
     // Slow words release the hand rather than holding it.
     mode = "hang";
-    await choose();
+    await choose(cast[2]);
     await page.locator("#card-actions .card-primary").click();
     await page.waitForFunction(
       () => document.querySelector("#hand").dataset.cooling === "false",
@@ -229,7 +244,7 @@ try {
       (await state()).log.some((e) => e.turn === hung && e.generated),
       false,
     );
-    await choose();
+    await choose(cast[3]);
     await page.locator("#card-actions .card-primary").click();
     await ready();
     assert.equal((await state()).turn, hung + 1);
@@ -246,7 +261,7 @@ try {
     // Slow words keep the Thinking card but not the hand: after a short
     // grace the next choice is offered, and the late line still types in.
     mode = "slow";
-    await choose();
+    await choose(cast[4]);
     await page.locator("#card-actions .card-primary").click();
     const slow = await state();
     const started = Date.now();
@@ -254,8 +269,7 @@ try {
       () => document.querySelector("#hand").dataset.cooling === "false",
     );
     if (!(await page.locator("#card-actions .card-primary").isVisible())) {
-      await page.keyboard.press("Escape");
-      await choose();
+      await choose(cast[4]);
     }
     await page
       .locator("#card-actions .card-primary")
@@ -267,8 +281,7 @@ try {
     );
     // A play made while the line is late lands at once (#3829): the move
     // comes first, and the late line gives way to the new scene's words.
-    await page.keyboard.press("Escape");
-    await page.locator('#hand [data-card="pond"]').click();
+    await choose("pond");
     await page.locator("#card-actions .card-primary").click();
     await page.waitForFunction(
       ({ key, turn }) => JSON.parse(localStorage.getItem(key)).turn > turn,

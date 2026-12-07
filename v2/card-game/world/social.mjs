@@ -21,7 +21,7 @@ import { hostile } from "./factions.mjs";
 import { canSacrifice } from "./for-good.mjs";
 import { homeOf } from "./home.mjs";
 import { carried as carriedItems, itemPlace, loadOf, rootHolder } from "./items.mjs";
-import { laneToTell, scyllaDirections, scyllaGuide } from "./lanes.mjs";
+import { scyllaDirections, scyllaGuide } from "./lanes.mjs";
 import { routeBetween as routeBetweenDefault } from "./routing.mjs";
 import { keptByOffice, officePrice } from "./watch.mjs";
 import { claimsOffice } from "./office.mjs";
@@ -247,7 +247,35 @@ function currentRefusal(world, actor, action) {
   return { reason, ...saidWant(world, play, reason) };
 }
 
-function talkOpen(world, actor, target, here) {
+function freshPackTalk(world, actor, target, entry) {
+  const told = packTalkChoice(world, { actor, target }, { turn: world.turn });
+  if (!told) return false;
+  if (told.replyText)
+    return !(world.log || []).some(
+      (e) =>
+        !e.generated &&
+        e.verb === "talk" &&
+        e.actorId === actor &&
+        e.targetId === target &&
+        e.text === told.replyText,
+    );
+  if (told.topicId)
+    return (
+      !knowsFact(world, actor, told.topicId) &&
+      !(world.knowledge?.pending || []).some(
+        (p) =>
+          p.factId === told.topicId &&
+          p.speaker === target &&
+          p.listener === actor &&
+          p.eventSeq === entry.seq,
+      )
+    );
+  const pack = packDefinitions.find((p) => p.id === told.packId);
+  const choice = pack?.choices?.find((c) => c.id === told.choiceId);
+  return Boolean(choice?.effects?.length);
+}
+
+function talkOpen(world, actor, target, here, entry) {
   if (
     humanAvatar(target) ||
     target === "listener" ||
@@ -259,13 +287,13 @@ function talkOpen(world, actor, target, here) {
       gateGuardIds().includes(target) &&
       !(world.gateOpen?.[here] || []).includes(actor) &&
       kingTrusts(world, target, actor)) ||
-    Boolean(packTalkChoice(world, { actor, target }, { turn: world.turn })) ||
-    Boolean(recitalContext(world, packDefinitions, target)) ||
+    freshPackTalk(world, actor, target, entry) ||
     Boolean(
-      scyllaGuide(target)
-        ? scyllaDirections(world, target, actor)
-        : laneToTell(world, target, actor),
-    )
+      recitalContext(world, packDefinitions, target)?.stanzas?.some(
+        (s) => s.turn > entry.turn,
+      ),
+    ) ||
+    Boolean(scyllaGuide(target) && scyllaDirections(world, target, actor))
   )
     return true;
   const want =
@@ -277,10 +305,18 @@ function talkOpen(world, actor, target, here) {
     questFor(world, target, want)
   )
     return true;
-  if (want?.kind === "person" && want.target === actor) return true;
+  if (
+    want?.kind === "person" &&
+    want.target === actor &&
+    (!want.step || want.step.verb === "talk")
+  )
+    return true;
   if (
     heldOf(world.actors[actor]).some(
-      (w) => w.kind === "person" && w.target === target,
+      (w) =>
+        w.kind === "person" &&
+        w.target === target &&
+        (!w.step || w.step.verb === "talk"),
     )
   )
     return true;
@@ -311,7 +347,7 @@ function priorTalk(world, actor, target) {
   if (!entry || entry.locationId !== here) return "";
   if (Math.floor(world.turn / DAY_TURNS) > Math.floor(entry.turn / DAY_TURNS))
     return "";
-  if (talkOpen(world, actor, target, here)) return "";
+  if (talkOpen(world, actor, target, here, entry)) return "";
   const want =
     world.actors[target]?.want ?? world.actors[target]?.completedQuest?.want;
   if (want?.since > entry.turn) return "";
