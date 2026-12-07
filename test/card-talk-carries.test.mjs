@@ -9,6 +9,7 @@ import {
 } from "../v2/card-game/world.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { actionCaption } from "../v2/card-game/beats.mjs";
+import { priorRefusal } from "../v2/card-game/rules.mjs";
 import { questFor, toldWant } from "../v2/card-game/talk-quest.mjs";
 import { revealed, wantFact } from "../v2/card-game/want-talk.mjs";
 import { CONTENT_TURNS, newWant } from "../v2/card-game/want.mjs";
@@ -165,8 +166,43 @@ describe("a refusal says why", () => {
     expect(refused({ verb: "ask", itemId: "bell", reason: "needs-it" })).toBe(
       "Vale asked the keeper for the Bell, but was refused. The keeper needs it.",
     );
+    expect(refused({ verb: "ask", itemId: "cloth", reason: "low-trust" })).toBe(
+      "Vale asked the keeper for the Black cloth, but was refused. The keeper doesn't trust Vale enough yet.",
+    );
     expect(refused({ verb: "give", itemId: "cloth" })).toBe(
       "Vale offered the Black cloth to the keeper, but the keeper refused.",
     );
+  });
+
+  it("blocks repeating an unchanged refused action until trust or state changes", () => {
+    const start = bellTable();
+    start.items.cloth.holder = "moth";
+    const ask = legalActions(start).find(
+      (a) => a.kind === "ask" && a.target === "moth" && a.item === "cloth",
+    );
+    expect(priorRefusal(start, "vale", ask)).toBe("");
+    const refused = play(start, ask).state;
+    expect(played(refused)).toMatchObject({
+      accepted: false,
+      reason: "low-trust",
+    });
+    expect(caption(refused)).toBe(
+      "Vale asked Pip for the Black cloth, but was refused. Pip doesn't trust Vale enough yet.",
+    );
+    expect(priorRefusal(refused, "vale", ask)).toBe(
+      "Pip doesn't trust Vale enough yet.",
+    );
+    const trusted = structuredClone(refused);
+    trusted.actors.moth.trust.vale = 2;
+    expect(priorRefusal(trusted, "vale", ask)).toBe("");
+    const offered = act(bellTable(), "give", { item: "bell", target: "moth" });
+    const giveBell = legalActions(offered).find(
+      (a) => a.kind === "give" && a.target === "moth" && a.item === "bell",
+    );
+    expect(priorRefusal(offered, "vale", giveBell)).toBe(
+      "Pip wants something else.",
+    );
+    const learned = act(offered, "talk", { target: "moth" });
+    expect(priorRefusal(learned, "vale", giveBell)).toBe("Pip wants the Lamp.");
   });
 });

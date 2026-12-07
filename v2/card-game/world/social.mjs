@@ -4,12 +4,13 @@ import { controlledByHuman, heldByHuman, humanAvatar, residentAvatar } from "../
 import { keepReason } from "../life.mjs";
 import { giftDecision, resentment, socialTravel, tradeDecision, valueOf } from "../motives.mjs";
 import { wantsWeavingSupply } from "../pack-items.mjs";
-import { entityActive, packActorIds } from "../pack-registry.mjs";
+import { entityActive, packActorIds, packGiveChoice } from "../pack-registry.mjs";
 import { residentAsleep } from "../resident-sleep.mjs";
 import { toldWant } from "../talk-quest.mjs";
+import { refusalWhy } from "../want-talk.mjs";
 import { knownActors as readKnownActors, matchesWantedItem, wantOf, wantedItems } from "../want.mjs";
 import { takes } from "./arcana.mjs";
-import { things } from "./catalog.mjs";
+import { nameOf, things } from "./catalog.mjs";
 import { ACCOMPANY_TRUST } from "./company.mjs";
 import { hostile } from "./factions.mjs";
 import { canSacrifice } from "./for-good.mjs";
@@ -101,7 +102,7 @@ function giftWilling(s, item, recipient) {
   );
 }
 // Refusals commit a code on the play; the refuser's own line voices it.
-export const REFUSAL_REASONS = ["grudge", "needs-it", "wants-something-else"];
+export const REFUSAL_REASONS = ["grudge", "needs-it", "low-trust", "wants-something-else"];
 export const REFUSED_VERBS = ["give", "trade", "ask", "accompany", "eat"];
 // A companion shares a meal or a drink (rules 102) as it consents to other
 // social plays: awake, out of any fight, at peace, with no grudge, and
@@ -129,6 +130,8 @@ export function refusalReason(s, a) {
     (needed(s, other, a.item) || keepReason(s, other, a.item) || keptByOffice(s, other, a.item))
   )
     return "needs-it";
+  if ((a.kind === "ask" || a.kind === "eat") && (s.actors[other]?.trust?.[a.actor] || 0) <= 0)
+    return "low-trust";
   return "wants-something-else";
 }
 export function saidWant(s, a, reason) {
@@ -186,4 +189,85 @@ export function accompanyDecision(s, actor, companion, destination, _routeApprov
   // Trust two: they will travel with you (the ladder, wants-and-arcs.md).
   if (s.actors[companion].trust[actor] >= ACCOMPANY_TRUST) return { accepted: true };
   return socialTravel(s, actor, companion, destination);
+}
+
+function matchesRefusedAction(entry, actor, action) {
+  if (
+    entry.generated ||
+    entry.kind !== "action" ||
+    entry.accepted !== false ||
+    entry.actorId !== actor ||
+    entry.verb !== action.kind ||
+    entry.targetId !== action.target
+  )
+    return false;
+  if (action.kind === "trade")
+    return entry.itemId === action.item && entry.receiveId === action.receive;
+  if (action.kind === "accompany")
+    return entry.destinationId === action.destination;
+  return entry.itemId === action.item;
+}
+
+function actionAcceptedNow(world, actor, action) {
+  const play = { ...action, actor };
+  if (action.kind === "ask")
+    return willingToGive(world, action.target, action.item, actor);
+  if (action.kind === "give")
+    return (
+      Boolean(packGiveChoice(world, play, { turn: world.turn })) ||
+      expects(world, play)
+    );
+  if (action.kind === "trade") return expects(world, play);
+  if (action.kind === "accompany")
+    return accompanyDecision(world, actor, action.target, action.destination)
+      .accepted;
+  if (action.kind === "eat") return shareDecision(world, actor, action.target);
+  return false;
+}
+
+function currentRefusal(world, actor, action) {
+  const play = { ...action, actor };
+  if (action.kind === "accompany") {
+    const decision = accompanyDecision(
+      world,
+      actor,
+      action.target,
+      action.destination,
+    );
+    const reason = decision.reason || "wants-something-else";
+    return { reason, ...saidWant(world, play, reason) };
+  }
+  const reason = refusalReason(world, play);
+  return { reason, ...saidWant(world, play, reason) };
+}
+
+export function priorRefusal(world, actor, action) {
+  if (
+    !world ||
+    !actor ||
+    !action ||
+    !REFUSED_VERBS.includes(action.kind) ||
+    !action.target
+  )
+    return "";
+  const entry = (world.log || []).findLast((e) =>
+    matchesRefusedAction(e, actor, action),
+  );
+  if (!entry) return "";
+  if (entry.locationId !== world.actors[actor]?.place) return "";
+  if (actionAcceptedNow(world, actor, action)) return "";
+  const changed = (world.log || []).some(
+    (e) =>
+      !e.generated &&
+      e.seq > entry.seq &&
+      ((e.verb === "want_met" &&
+        (e.actorId === action.target || e.ownerId === action.target)) ||
+        ((e.verb === "give" || e.verb === "trade") &&
+          e.accepted === true &&
+          [e.actorId, e.targetId].includes(actor) &&
+          [e.actorId, e.targetId].includes(action.target))),
+  );
+  if (changed) return "";
+  const now = currentRefusal(world, actor, action);
+  return refusalWhy({ ...entry, ...now }, nameOf);
 }

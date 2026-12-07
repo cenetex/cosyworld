@@ -6,7 +6,7 @@ import {
   packThings,
 } from "./pack-registry.mjs";
 import { grievanceActive } from "./knowledge.mjs";
-import { matchesWantedItem } from "./want.mjs";
+import { matchesWantedItem, wantOf } from "./want.mjs";
 import forest from "./forest.json" with { type: "json" };
 // Personal interests are derived from the shared world. Grievances retain the
 // witnessed incident, so a reload and a later visit preserve the same opinion.
@@ -118,7 +118,9 @@ export function socialTravel(s, requester, companion) {
     accepted: false,
     reason: resentment(s, companion, requester)
       ? "grudge"
-      : "wants-something-else",
+      : !wantOf(s, companion) && (s.actors[companion].trust?.[requester] || 0) < 2
+        ? "low-trust"
+        : "wants-something-else",
   };
 }
 // The hub cast's grievances are authored in forest.json; a pack resident's

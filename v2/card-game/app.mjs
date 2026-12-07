@@ -12,7 +12,7 @@ import { createSharedTable } from "./shared-table.mjs";
 import { createCombatTravel } from "./combat-travel.mjs";
 import { createHandCards } from "./hand-cards.mjs";
 import { createActionPanel } from "./action-panel.mjs";
-import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, retiredSave, SAVE_SCHEMA, packMedia, currentActor, curseOffer, places, people, things, nameOf, rootHolder, fateCardOf, fateName, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
+import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, retiredSave, SAVE_SCHEMA, packMedia, currentActor, curseOffer, places, people, things, nameOf, priorRefusal, rootHolder, fateCardOf, fateName, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
 import { createFigureFramer } from "./figure-frame.mjs";
 import { createElysiumPortrait, UNNAMED_ELYSIUM_RESIDENT } from "./elysium-portrait.mjs";
@@ -1486,7 +1486,7 @@ function choose(id) {
 function dragPlay(cards) {
   if (cards.some(cardIsClosed)) return null;
   const { action } = cardPlay(world, cards);
-  if (!action) return null;
+  if (!action || priorRefusal(world, currentActor(world), action)) return null;
   return restPlays(
     world,
     [action],

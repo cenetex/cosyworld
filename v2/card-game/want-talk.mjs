@@ -160,6 +160,8 @@ export function refusalWhy(entry, nameOf) {
     id = entry.wantId;
   if (entry.reason === "grudge") return `${who} holds a grudge.`;
   if (entry.reason === "needs-it") return `${who} needs it.`;
+  if (entry.reason === "low-trust")
+    return `${who} doesn't trust ${entry.actorId ? nameOf(entry.actorId) : "you"} enough yet.`;
   if (!id) return `${who} wants something else.`;
   const name = nameOf(id);
   return forest.people[id] || packPeople[id]

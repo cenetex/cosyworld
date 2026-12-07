@@ -479,4 +479,26 @@ describe("combat beats from the rules", () => {
       /^Vale was beaten and (sent home|fell back to )/u,
     );
   });
+
+  it("shows a concrete caption for a silent Talk and hides it when pending or spoken", () => {
+    const start = createWorld();
+    start.actors.moth.place = "station";
+    start.actors.keeper.want = null;
+    start.items.lamp.holder = "keeper";
+    const talked = act(start, { kind: "talk", target: "moth" });
+    const beats = sceneBeats(talked);
+    const quietTalk = beats.at(-1);
+    expect(quietTalk.actions[0].text).toMatch(
+      /^Vale talked with Pip\. Pip wants/u,
+    );
+    expect(
+      withPending(beats, { speakerId: "vale", turn: talked.turn }).beats.some(
+        (b) => b.actions.some((a) => a.kind === "talk"),
+      ),
+    ).toBe(false);
+    const again = act(talked, { kind: "talk", target: "moth" });
+    expect(sceneBeats(again).at(-1).actions[0].text).toBe(
+      "Vale talked with Pip; nothing new came up.",
+    );
+  });
 });

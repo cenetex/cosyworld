@@ -12,7 +12,7 @@ import { inSentence, theName } from "./combat-beats.mjs";
 import { pendingEffect } from "./presentation.mjs";
 
 // Taking a quest from a card (verb "quest") is silent too: no turn, no beat.
-const QUIET_VERBS = new Set(["talk", "quest"]);
+const QUIET_VERBS = new Set(["quest"]);
 const DAMAGE = /loses (\d+) resolve/u;
 const YIELDED = /after yielding to/u;
 const STANDOFF_ENDS = /(standoff|battle) ends/u;
@@ -79,9 +79,22 @@ function sentence(text) {
 
 // The caption for one committed event, from the place `here` and the
 // `viewer`'s point of view, or null when it is not shown as an action.
+function talkRevealedText(world, entry) {
+  const known = world?.knowledge?.known?.[entry.actorId];
+  if (!known || !entry.targetId) return "";
+  const prefix = `quest:${entry.targetId}:`;
+  const id = Object.keys(known).find(
+    (key) =>
+      key.startsWith(prefix) &&
+      known[key].teller === entry.targetId &&
+      known[key].learnedTurn === entry.turn,
+  );
+  return (id && world.knowledge.facts?.[id]?.text) || "";
+}
+
 export function actionCaption(
   entry,
-  { viewer, here, arrival = null, sailed = false },
+  { viewer, here, arrival = null, sailed = false, world = null },
 ) {
   if (isSignalEcho(entry))
     return { seq: entry.seq, icon: "♪", text: sentence(entry.text), kind: "signal_echo", actorId: null };
@@ -249,6 +262,17 @@ export function actionCaption(
             `${a} asked ${t} for ${the(entry.itemId)}, but was refused.${why}`,
           )
         : caption("⇄", `${a} got ${the(entry.itemId)} from ${t}.`);
+    case "talk": {
+      if (!entry.targetId) return null;
+      if (entry.actorId !== viewer && entry.targetId !== viewer) return null;
+      const revealed = talkRevealedText(world, entry);
+      return caption(
+        "💬",
+        revealed
+          ? `${a} talked with ${t}. ${revealed}`
+          : `${a} talked with ${t}; nothing new came up.`,
+      );
+    }
     case "take":
       return caption("✋", `${a} took ${the(entry.itemId)}.`);
     case "eat":
@@ -346,6 +370,7 @@ export function groupBeats(
   {
     viewer,
     here,
+    world: state = null,
     players = [viewer],
     shared = false,
     held = new Set(),
@@ -355,6 +380,7 @@ export function groupBeats(
 ) {
   const beats = [];
   const firstBeat = new Map();
+  const spokenTurns = new Set();
   const voyages = voyageTurns(entries);
   const arrival = entries.find(
     (entry) => arrivalOf(entry, viewer) && entry.locationId === here,
@@ -372,6 +398,7 @@ export function groupBeats(
       anchor: entry.seq,
     };
     const owner = `${entry.turn}|${speakerId}`;
+    spokenTurns.add(owner);
     if (!firstBeat.has(owner)) firstBeat.set(owner, beat);
     beats.push(beat);
   }
@@ -401,12 +428,16 @@ export function groupBeats(
     if (
       held.has(entry.seq) ||
       hiddenAction(entry) ||
-      !witnessedHere(entry, { viewer, here })
+      !witnessedHere(entry, { viewer, here }) ||
+      (entry.verb === "talk" &&
+        (spokenTurns.has(`${entry.turn}|${entry.actorId}`) ||
+          spokenTurns.has(`${entry.turn}|${entry.targetId}`)))
     )
       continue;
     const caption = actionCaption(entry, {
       viewer,
       here,
+      world: state,
       arrival,
       sailed: voyages.get(`${entry.turn}|${entry.locationId}`) > entry.seq,
     });
@@ -480,6 +511,7 @@ export function sceneBeats(world, options = {}) {
   return groupBeats(world.log.slice(start), {
     players: [viewer, ...(world.controlledActors || [])],
     ...options,
+    world,
     viewer,
     here,
   });
@@ -489,9 +521,21 @@ export function sceneBeats(world, options = {}) {
 // on their own cards while the reply is being written.
 export function withPending(beats, { speakerId, turn }) {
   if (!speakerId) return { beats, pending: null };
-  const folded = pendingEffect(beats, speakerId, turn);
+  const visible = beats
+    .map((beat) =>
+      beat.turn === turn &&
+      !beat.line &&
+      beat.actions.some((action) => action.kind === "talk")
+        ? {
+            ...beat,
+            actions: beat.actions.filter((action) => action.kind !== "talk"),
+          }
+        : beat,
+    )
+    .filter((beat) => beat.line || beat.actions.length > 0);
+  const folded = pendingEffect(visible, speakerId, turn);
   return {
-    beats: folded ? beats.filter((beat) => beat !== folded) : beats,
+    beats: folded ? visible.filter((beat) => beat !== folded) : visible,
     pending: {
       key: `p:${turn}:${speakerId}`,
       turn,
@@ -542,6 +586,7 @@ export function memoryVisits(world, options = {}) {
     const beats = groupBeats(log.slice(start, end + 1), {
       players: [viewer, ...(world.controlledActors || [])],
       ...options,
+      world,
       viewer,
       here,
     });
