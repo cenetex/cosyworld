@@ -200,10 +200,6 @@ describe("Fly commit image preparation", () => {
     expect(run).toContain(toolchain);
     expect(run).toContain("linux/amd64");
     expect(run).toContain("CARGO_BUILD_JOBS=4");
-    for (const path of ["v2/ai-model-rust"])
-      expect(run).toContain(
-        `type=bind,src=${resolve(path)},dst=/app/${path},readonly`,
-      );
     expect(run.join(" ")).not.toContain("v2/card-game");
     expect(run).toContain(
       `type=bind,src=${resolve("v2/orchestrator-rust")},dst=/src,readonly`,

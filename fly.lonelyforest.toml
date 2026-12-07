@@ -35,7 +35,6 @@ primary_region = "sjc"
   RUST_LOG = "cosyworld_orchestrator=info,tower_http=warn"
 
 # Required production secrets are provisioned independently for this app.
-# See docs/deployment/lonelyforest-fly.md.
 
 [processes]
   app = "/app/cosyworld-orchestrator"

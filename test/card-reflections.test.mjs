@@ -22,8 +22,7 @@ import {
 
 // reflections.mjs is the rules half of narrative.mjs: the checks a shared
 // speech commit makes before saving a thought, persona or dream. Until the
-// shared engine switches to it, it must agree with the original exactly
-// (docs/design/pack-content-outside-the-engine.md).
+// shared engine switches to it, it must agree with the original exactly.
 const shared = { claimed: ["vale"], present: ["vale"] };
 function* scenes() {
   let world = dispatchShared({ op: "create" }).world;

@@ -88,7 +88,6 @@ export function assetInputs(text) {
 
 // Repo paths each source file names, resolved from the file, the crate, or
 // the repository root, keeping data files and directories outside the crate.
-// Every user of the AI model crate reads it too.
 export function rustInputs(modules) {
   const inputs = new Map();
   const use = (key, file) =>
@@ -97,7 +96,6 @@ export function rustInputs(modules) {
   const sibling = /include_(?:str|bytes)!\("([\w@.-]+)"\)/g;
   for (const file of modules.keys()) {
     const text = read(file);
-    if (/\bcosyworld_ai_model\b/.test(text)) use("v2/ai-model-rust/", file);
     for (const path of assetInputs(text)) use(path, file);
     for (const [, name] of text.matchAll(sibling))
       if (exists(posix.join(posix.dirname(file), name)))

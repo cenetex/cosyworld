@@ -2177,8 +2177,7 @@ body[data-dim="true"] .card {
 }
 
 /* Dialogue beats are cards in depth, not a scrolling log: the current beat in
-   front, one earlier beat peeking behind it. See
-   v2/docs/card-table/dialogue-beats.md. */
+   front, one earlier beat peeking behind it. */
 body .dialogue.beat-stack {
   padding: 0;
   border: 0;

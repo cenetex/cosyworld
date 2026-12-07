@@ -1,7 +1,6 @@
 // Reflections are rules: the shared speech reducer commits a character's
 // thought, persona and dream only when they are due and grounded in the saved
 // scene. Dialogue wording lives in narrative.mjs, outside the shared engine.
-// See docs/design/pack-content-outside-the-engine.md.
 import { dreamAt, profiles, storeDream, validInnerLife, witnessedBy } from "./memory.mjs";
 import { dialogueCast, restingWake, speechMemories } from "./scene-cast.mjs";
 

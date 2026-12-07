@@ -1,7 +1,7 @@
 // Save reconcile checks that still hold on the current rules. The rules-67
 // shared-world upgrade (the Theban refusal's Open Door steps, a reworded
 // topic, a told sea lane) was retired with every earlier save by the rules
-// 133 bump (docs/current-game.md), so its recorded world is gone.
+// 133 bump, so its recorded world is gone.
 import { describe, expect, it } from "vitest";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { createWorld, decodeSave, encodeSave } from "../v2/card-game/world.mjs";

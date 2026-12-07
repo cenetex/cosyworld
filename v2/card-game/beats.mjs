@@ -5,7 +5,7 @@
 // turn, shown as short captions. An action with no speech is a beat of its
 // own. Beats are read from committed events and published speech only, so
 // local and shared play group the same events the same way, and nothing here
-// is ever saved. See v2/docs/card-table/dialogue-beats.md.
+// is ever saved.
 import { currentActor, nameOf as fullName, consumable, transports, refusalWhy } from "./rules.mjs";
 import { isSceneText, isSignalEcho } from "./scene.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";

@@ -329,7 +329,6 @@ jobs:
           sparse-checkout: |
             Dockerfile
             scripts
-            v2/ai-model-rust
             v2/orchestrator-rust
           sparse-checkout-cone-mode: false
 

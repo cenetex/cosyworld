@@ -1,7 +1,7 @@
 import list from "./world-names.json" with { type: "json" };
 
 // A world's name comes from its run seed, so it is the same for every player
-// and survives sharing (v2/docs/card-table/avatar-menu.md). The list is frozen.
+// and survives sharing. The list is frozen.
 export function fnv1a32(text) {
   let hash = 0x811c9dc5;
   for (const byte of new TextEncoder().encode(text))

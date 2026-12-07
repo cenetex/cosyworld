@@ -16,12 +16,6 @@ for file in "$PROJECT_ROOT/.env" "$PROJECT_ROOT/.env.local"; do
 done
 
 if [ "${1:-start}" = "check" ]; then
-  (
-    cd "$ROOT/ai-model-rust"
-    cargo fmt --check
-    cargo test
-    cargo build --target wasm32-unknown-unknown --release
-  )
   bash "$ROOT/scripts/check-rust.sh" all
   bash "$ROOT/scripts/check-main-size.sh"
   bash "$ROOT/scripts/check-rust-lint.sh"

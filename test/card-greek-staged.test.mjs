@@ -5,7 +5,7 @@ import { stagedNext } from "../v2/card-game/want.mjs";
 import { stagedWants } from "../v2/card-game/want-talk.mjs";
 
 // Rules 133 package 3: the burial and RatiRadio's keepsakes as unordered
-// staged wants, at most three to a resident (docs/design/wants-and-arcs.md).
+// staged wants, at most three to a resident.
 const greek = packDefinition("greek-drama");
 const radio = packDefinition("ratiradio");
 const world = () =>

@@ -1,7 +1,6 @@
 // Dialogue context for committed shared plays. Rust sends its output to the
 // story service; it is never a journal input, so this bundle is rebuilt from
-// current sources and never versioned. See
-// docs/design/pack-content-outside-the-engine.md.
+// current sources and never versioned.
 import { sharedScene } from "./shared-narrator.mjs";
 if (typeof globalThis.structuredClone !== "function")
   globalThis.structuredClone = (value) => JSON.parse(JSON.stringify(value));

@@ -1,6 +1,6 @@
 // Dialogue context, and on request the drawn scene, for a committed shared
 // play. Both read the saved world and never change it, so they live outside
-// the shared rules bundle. See docs/design/pack-content-outside-the-engine.md.
+// the shared rules bundle.
 import { humanAvatar, seatActors } from "./human-cast.mjs";
 import { validateWorld } from "./world.mjs";
 import {

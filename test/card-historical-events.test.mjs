@@ -7,8 +7,8 @@ import {
   play,
 } from "../v2/card-game/world.mjs";
 
-// The saved log is validated on load. Rules 133 retired every earlier save
-// (docs/current-game.md), so there is no rules-128 record to lift: the log is
+// The saved log is validated on load. Rules 133 retired every earlier save,
+// so there is no rules-128 record to lift: the log is
 // built here by play on the current rules, then edited the way a forged or
 // corrupt save would be.
 function played() {

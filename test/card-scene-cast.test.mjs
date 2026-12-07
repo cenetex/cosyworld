@@ -12,7 +12,7 @@ import {
 
 // scene-cast.mjs is the rules half of narrative.mjs and scene.mjs: who is in
 // a scene and who speaks. Until the shared engine switches to it, it must
-// agree with the originals exactly (docs/design/pack-content-outside-the-engine.md).
+// agree with the originals exactly.
 const shared = { claimed: ["vale"], present: ["vale"] };
 
 it("keeps saved Void identity proof separate from remembered and quoted speech", () => {

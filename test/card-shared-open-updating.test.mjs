@@ -1,4 +1,4 @@
-// A world on rules newer than the server's (the release swap, docs/release.md)
+// A world on rules newer than the server's (the release swap)
 // waits calmly and opens itself; no Try again (v1.2.122 tag deploy).
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {

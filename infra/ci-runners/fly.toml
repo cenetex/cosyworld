@@ -1,5 +1,5 @@
 # Runner machines for CI. Create with --network so jobs cannot reach the
-# production apps' private network: see docs/deployment/ci-runners.md.
+# production apps' private network.
 app = "cosyworld-ci-runners"
 primary_region = "iad"
 
