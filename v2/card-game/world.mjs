@@ -806,7 +806,10 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       break;
     }
     case "move": {
-      const guard = guardOf(s, here, a.target);
+      const guard =
+        a.target === s.actors[a.actor]?.cameFrom
+          ? null
+          : guardOf(s, here, a.target);
       if (guard && guard !== a.actor) {
         text += ` ${nameOf(guard)} lets ${who} through.`;
         affected = guard;

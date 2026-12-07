@@ -18,10 +18,6 @@
         "to": "greek-colonus"
       },
       {
-        "from": "greek-road-sacred-way",
-        "to": "greek-delphi"
-      },
-      {
         "from": "greek-road-athens-piraeus",
         "to": "greek-piraeus"
       }
@@ -59,10 +55,6 @@
         "to": "greek-colonus"
       },
       {
-        "from": "greek-road-sacred-way",
-        "to": "greek-delphi"
-      },
-      {
         "from": "greek-argos-sanctuary",
         "to": "greek-corinth"
       },
@@ -86,14 +78,6 @@
     ],
     "guard": "greek-story-aeschylus-suppliant-women-second",
     "posts": [
-      {
-        "from": "greek-argolid-road",
-        "to": "greek-argos-sanctuary"
-      },
-      {
-        "from": "greek-road-sacred-way",
-        "to": "greek-delphi"
-      },
       {
         "from": "greek-argos-sanctuary",
         "to": "greek-corinth"

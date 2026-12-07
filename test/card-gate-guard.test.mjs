@@ -281,6 +281,7 @@ describe("players at an open gate", () => {
   it("offers Move without a guard action in a shared world", () => {
     const s = lifeWorld({ place: GATE });
     s.actors[GUARD].place = YARD;
+    settleGate(s);
     const seats = { claimed: ["vale", "mara"], present: ["vale", "mara"] };
     let world = dispatchShared({ op: "create", seed: 7, save: encodeSave(s) }).world;
     world = dispatchShared({ op: "join", world, actor: "mara", ...seats }).world;
@@ -309,6 +310,7 @@ describe("the Exposed Battlefield", () => {
     expect(sealedReason(s, ROAD)).toBe(null);
     // The guard leaves the City Gate; the road stays open.
     s.actors[GUARD].place = YARD;
+    settleGate(s);
     s = settleGate(reload(s));
     expect(exits(s, FIELD, "vale").sort()).toEqual([
       ROAD,

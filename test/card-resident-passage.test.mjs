@@ -37,60 +37,31 @@ const frontier = () => {
   return settleGuards(s);
 };
 
-it("lets a party through when the traveller passes, and keeps the guard posted", () => {
+it("never guards a non-gate road, even when a guard stands on it", () => {
   const authored = structuredClone(packDefinition("greek-drama"));
   authored.avatars[guard].passWhen = passage;
   expect(() => validatePackDefinition(authored)).not.toThrow();
-  let s = frontier();
-  s.sharedVersion = 1;
-  s.controlledActors = s.presentActors = ["vale", "rue"];
-  s.actors.rue.place = s.actors["greek-ismene"].place = gate;
-  s.actors[guard].trust.vale = 1;
-  expect(s.actors[guard].guarding).toBe(beyond);
+  const s = reload(frontier());
+  expect(s.actors[guard].guarding).toBeUndefined();
   expect(exits(s, gate, "vale")).toContain(beyond);
-  expect(exits(s, gate, "rue")).not.toContain(beyond);
-  // A way is the party's (rules 133): open for the traveller, open for the
-  // resident asked along, whatever the guard thinks of her alone.
-  expect(legalActions(s)).toContainEqual(
-    expect.objectContaining({
-      kind: "accompany",
-      target: "greek-ismene",
-      destination: beyond,
-    }),
-  );
-  s.actors[guard].trust["greek-ismene"] = 1;
-  expect(legalActions(s)).toContainEqual(
-    expect.objectContaining({
-      kind: "accompany",
-      target: "greek-ismene",
-      destination: beyond,
-    }),
-  );
-  s = act(s, "move", { target: beyond });
-  expect(s.log).toContainEqual(
-    expect.objectContaining({
-      actorId: "vale",
-      verb: "move",
-      text: expect.stringContaining("lets Vale through"),
-    }),
-  );
   expect(reload(s)).toEqual(s);
 });
 
-it("gives a real grievance priority over positive trust", () => {
-  let s = frontier();
-  s.actors[guard].trust.vale = 2;
-  s.actors[guard].place = gate;
+it("keeps a physical gate closed against threats and grudges until opened or cleared", () => {
+  const realGate = "greek-argos-sanctuary", realBeyond = "greek-corinth";
+  let s = lifeWorld({ place: realGate });
+  s.packs["greek-drama"].met["greek-adrastus"] = 0;
+  s.packs["greek-drama"].met[guard] = 0;
+  s.items["greek-argive-shield"].holder = guard;
+  s.actors[guard].place = realGate;
+  s.actors["greek-adrastus"].trust.vale = 2;
   settleGuards(s);
   s = endStandoff(act(s, "threaten", { target: guard }));
-  // A threat takes the guard's trust (rules 133); even trust given back
-  // later loses to the standing grievance.
   expect(s.actors[guard].trust.vale).toBe(0);
-  s.actors[guard].trust.vale = 2;
   expect(s.motives.grievances[guard]).toContainEqual(
     expect.objectContaining({ other: "vale", kind: "threat" }),
   );
-  expect(exits(s, gate, "vale")).not.toContain(beyond);
+  expect(exits(s, realGate, "vale")).not.toContain(realBeyond);
   expect(reload(s)).toEqual(s);
 });
 

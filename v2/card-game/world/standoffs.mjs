@@ -4,7 +4,7 @@ import { levelTier } from "../level-tiers.mjs";
 import { avoidsStandoffs, entityActive, packActorIds, packPeople } from "../pack-registry.mjs";
 import { markCrossed, runHash } from "../pack-rules.mjs";
 import { isCourse, moveTransport } from "../pack-transport.mjs";
-import { guardPost, wayLifted } from "../resident-guard.mjs";
+import { arriveAt, guardPost, wayLifted } from "../resident-guard.mjs";
 import { gateGuardIds, gatePost } from "../gate-presence.mjs";
 import { rangeOf } from "../resident-home.mjs";
 import { levelOf } from "../want.mjs";
@@ -118,8 +118,13 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
     return { text, outcome, lossCount, droppedItemIds: dropped, to: null };
   }
   // A retreat walks an open path; being sent home crosses nothing.
-  if (!sentHome) markCrossed(s, here, to);
-  s.actors[loser].place = to;
+  if (!sentHome) {
+    markCrossed(s, here, to);
+    arriveAt(s.actors[loser], here, to);
+  } else {
+    s.actors[loser].place = to;
+    delete s.actors[loser].cameFrom;
+  }
   moveTransport(s, here, to);
   // A resident pushed from home walks back to it (rules 100).
   if (!humanHeld(s, loser) && rangeOf(s, loser) !== null && to !== homeOf(loser, s))
