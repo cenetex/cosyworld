@@ -72,7 +72,8 @@ pub(super) async fn run() -> Result<(), Box<dyn std::error::Error>> {
 
 fn check_assets() -> io::Result<()> {
     cosyworld_orchestrator::card_assets::load().map_err(deployment_config_error)?;
-    crate::card_shared::check_rules().map_err(deployment_config_error)
+    crate::card_shared::check_rules().map_err(deployment_config_error)?;
+    crate::routes::card_game::narrative::check_profiles().map_err(deployment_config_error)
 }
 
 fn initialize_tracing() {
