@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { becameOf } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { addLog, createWorld } from "../v2/card-game/world.mjs";
 import { forgetWitness, PLACE_MEMORY_LIMIT } from "../v2/card-game/memory.mjs";
@@ -9,7 +10,7 @@ import { act, reload } from "./helpers/play.mjs";
 
 it("remembers the drops at the Hollow independently for Vale and Ismene", () => {
   let world = structuredClone(funeralJourney().beforeAnoint);
-  const room = "greek-polynices-hollow", ismene = "greek-ismene", oil = "greek-oil-flask";
+  const room = "greek-polynices-hollow", ismene = becameOf(world, "greek-ismene"), oil = "greek-oil-flask";
   world.actors[ismene].place = room;
   world.actors[ismene].dwellUntil = world.turn + 24;
   for (const item of ["greek-shovel", oil, "cloth"]) world = act(world, { kind: "drop", item });

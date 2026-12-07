@@ -12,7 +12,6 @@ import {
 import { storeDream } from "../memory.mjs";
 import { residentDreamEntry } from "./arcana-record.mjs";
 import {
-  becameOf,
   entityActive,
   isPackActor,
   packActorIds,
@@ -29,7 +28,6 @@ import {
   escortBlocksMove,
   inRange,
   keepsHome,
-  needsEscort,
   onDuty,
   rangeOf,
   scheduledVisit,
@@ -63,8 +61,9 @@ import {
 } from "./plan.mjs";
 import { getPlanRanker, rankerFor } from "./ranker.mjs";
 import { settleEcosystem } from "./ecosystem.mjs";
+import { bringLeg } from "./escort.mjs";
 import { fatesAwake } from "./fate-cards.mjs";
-import { OFFICES, heldCrown, rivalries } from "./office-authority.mjs";
+import { OFFICES, heldCrown } from "./office-authority.mjs";
 import { homeRoute } from "./routing.mjs";
 import { expects } from "./social.mjs";
 import { standoffFor } from "./standoffs.mjs";
@@ -197,28 +196,6 @@ const fateWakeHome = (s, id) =>
   getPlanRanker() && id === "greek-tiresias" && !fatesAwake(s) && s.actors[id]?.fateQueue?.length
     ? homeOf(id, s)
     : null;
-function escortSeekPlace(s, id) {
-  if (!getPlanRanker() || needsEscort(id) || keepsHome(s, id) || !wanders(s, id) || gateGuardIds().includes(id)) return null;
-  const here = s.actors[id]?.place;
-  if (!here) return null;
-  if (humanAvatarIds.some((h) => humanPresent(s, h) && s.actors[h]?.place === here)) return null;
-  const ownWant = wantOf(s, id);
-  if (ownWant?.step?.verb === "lay" && ownWant.target === here) return null;
-  for (const r of rivalries()) {
-    if (!r.members.some((m) => becameOf(s, m) === id)) continue;
-    for (const m of r.members) {
-      const courier = becameOf(s, m);
-      if (courier === id || !needsEscort(courier) || !entityActive(s, courier)) continue;
-      const w = wantOf(s, courier);
-      if (w?.kind !== "item" || w.step?.verb !== "give" || w.target !== r.office || rootHolder(s, r.office) !== courier) continue;
-      const dest = s.actors[w.step.to]?.place;
-      if (!entityActive(s, w.step.to) || !dest || !entityActive(s, dest)) continue;
-      const at = s.actors[courier]?.place;
-      if (at && at !== here && routeBetween(s, here, at, id)) return at;
-    }
-  }
-  return null;
-}
 function openableGate(s, id, here) {
   const guards = gateGuardIds();
   const posts = [...new Set(guards.map((gid) => s.actors[gid]?.place).filter(Boolean))].sort();
@@ -312,36 +289,13 @@ export function lightPlays(s, round, acted, { perform, trimLog }) {
         s.actors[w.step.to]?.place === s.actors[id].place,
     );
   });
-  const escortedPlaces = getPlanRanker()
-    ? new Set(
-        actorIds
-          .filter((id) => {
-            if (!needsEscort(id) || !entityActive(s, id)) return false;
-            const w = wantOf(s, id);
-            const dest = w?.step?.to ? s.actors[w.step.to]?.place : null;
-            return Boolean(
-              w?.kind === "item" &&
-                w.step?.verb === "give" &&
-                OFFICES().includes(w.target) &&
-                rootHolder(s, w.target) === id &&
-                entityActive(s, w.step.to) &&
-                dest &&
-                entityActive(s, dest) &&
-                dest !== s.actors[id].place,
-            );
-          })
-          .map((id) => s.actors[id].place),
-      )
-    : new Set();
-  const crownEscorts = escortedPlaces.size
-    ? actorIds.filter((id) => eligible(id) && !needsEscort(id) && escortedPlaces.has(s.actors[id].place))
-    : [];
+  const escorting = actorIds.filter((id) => eligible(id) && bringLeg(s, id)?.courier);
   const due = new Set([
     ...dueOffstageResidents(s, () => actorIds.filter((id) => !watch.has(id) && eligible(id)).sort()),
     ...fighting,
     ...aboard,
     ...crownDeliveries,
-    ...crownEscorts,
+    ...escorting,
     ...factionPulse,
   ]);
   const played = [];
@@ -354,7 +308,7 @@ export function lightPlays(s, round, acted, { perform, trimLog }) {
       const exchange = !boundary && watch.has(id) && !ranked
         ? watchExchange(s, id, plannedActions(s, id), expects, standoffFor) : null;
       const action = exchange ?? (boundary || due.has(id) ? plan(s, id).action : null);
-      const allowed = getPlanRanker() ? OFFSTAGE_COMBAT_PLAYS : OFFSTAGE_PLAYS;
+      const allowed = getPlanRanker() || (action?.kind === "accompany" && bringLeg(s, id)?.courier) ? OFFSTAGE_COMBAT_PLAYS : OFFSTAGE_PLAYS;
       const freeTraveler = id !== shieldlessGuardId && !Number.isFinite(rangeOf(s, id)) && !keepsHome(s, id);
       const shipMove =
         Boolean(getPlanRanker()) &&
@@ -508,12 +462,11 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
         entityActive(s, want.step.to) &&
         entityActive(s, s.actors[want.step.to]?.place),
     );
-    const escortGoal = crownErrand ? null : escortSeekPlace(s, id);
     const curseErrand = carriesCurse(s, id);
     const homeDream = Boolean(levelReturnHome(s, id) || fateWakeHome(s, id));
     const guardReturn = Boolean(wearsShield(s, id) && a.homeward);
     if (roams && open) settleStay(s, id, home, shieldGoal ?? goal);
-    if (rankerFor(s, id) && !shieldGoal && !curseErrand && !crownErrand && !escortGoal && !homeDream && !guardReturn) {
+    if (rankerFor(s, id) && !shieldGoal && !curseErrand && !crownErrand && !homeDream && !guardReturn) {
       if (settled || (held(s, id) && (!goal || goal === here))) continue;
       if (!roams && !walksHome(s, id)) continue;
       steps += 1;
@@ -550,8 +503,6 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
       target = home;
     if (!target && !settled && !held(s, id) && shieldGoal)
       target = shieldGoal;
-    if (!target && !held(s, id) && escortGoal)
-      target = escortGoal;
     if (!target && (!settled || curseErrand || crownErrand || Boolean(fateWakeHome(s, id))) && !held(s, id) && (daytime || curseErrand || crownErrand || homeDream || (id === shieldlessGuardId && unclaimedShields(s).length)) && seeks(s, id))
       target = goal;
     if (!target || target === here) continue;

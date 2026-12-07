@@ -130,6 +130,7 @@
 "v2/card-game/world/elysium-coordinates.mjs",
 "v2/card-game/world/elysium-frontier.mjs",
 "v2/card-game/world/elysium-travel.mjs",
+"v2/card-game/world/escort.mjs",
 "v2/card-game/world/factions.mjs",
 "v2/card-game/world/fate-cards.mjs",
 "v2/card-game/world/fates.mjs",

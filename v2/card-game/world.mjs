@@ -53,6 +53,7 @@ import {
 } from "./motives.mjs";
 import { rememberEvent } from "./memory.mjs";
 import { changeWatchHolder, settleWatchWants } from "./world/watch.mjs";
+import { settleHouses } from "./world/escort.mjs";
 import { activeWeapon, applyHeldChoice, handSnapshot, settleHeldItems } from "./held-item.mjs";
 import {
   witnessKnowledge,
@@ -75,7 +76,6 @@ import {
   refuseWant,
   reviseStalledWants,
   fillWants,
-  settleCrowns,
 } from "./want.mjs";
 import { pruneTalkQuests, questFor, talkQuest } from "./talk-quest.mjs";
 import {
@@ -1305,7 +1305,7 @@ export function play(
   settleFateCards(next, s);
   officesFall(next, worldLine, nameOf, theName);
   burialWithheld(next);
-  settleCrowns(next);
+  settleHouses(next);
   // A round of waits still ends a standoff nobody would carry on.
   settleStandoffs(next);
   settleArcana(next, actor, s.eventSeq ?? s.log.length, (text, detail) => addLog(next, "World", text, detail), s);

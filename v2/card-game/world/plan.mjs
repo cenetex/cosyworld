@@ -49,7 +49,6 @@ import {
   escortBlocksMove,
   inRange,
   keepsHome,
-  needsEscort,
   rangeOf,
   scheduledVisit,
   walksHome,
@@ -76,6 +75,7 @@ import { homeOf } from "./home.mjs";
 import { isDoomCard } from "./prophecy.mjs";
 import { OFFICES, heldCrown } from "./office-authority.mjs";
 import { claimsOffice, crownCarried, crownWant } from "./office.mjs";
+import { bringLeg } from "./escort.mjs";
 import { expects, nearbyWantedItem, needed, priorRefusal } from "./social.mjs";
 import { fightersOf, outranks, standoffFor } from "./standoffs.mjs";
 import {
@@ -187,24 +187,13 @@ function readPlan(s, actor) {
           : null;
     if (crownPlay) return { action: crownPlay };
   }
-  if (rankerFor(s, actor) && !controlledByHuman(s, actor) && !standoffFor(s, actor) && !keepsHome(s, actor) && (travels(actor, s) || wanders(s, actor))) {
-    const here = s.actors[actor]?.place;
-    const ownWant = wantOf(s, actor);
-    const busyLay = ownWant?.step?.verb === "lay" && ownWant.target === here;
-    if (!busyLay) {
-      const acts = plannedActions(s, actor);
-      for (const a of acts) {
-        if (a.kind !== "accompany" || !a.target || !needsEscort(a.target)) continue;
-        const w = wantOf(s, a.target);
-        if (w?.kind !== "item" || w.step?.verb !== "give" || !OFFICES().includes(w.target) || rootHolder(s, w.target) !== a.target) continue;
-        if (!sameFaction(s, actor, a.target) && (s.actors[actor]?.trust?.[a.target] ?? 0) <= 0) continue;
-        const dest = s.actors[w.step.to]?.place;
-        if (!entityActive(s, w.step.to) || !dest || !entityActive(s, dest)) continue;
-        const route = dest !== here ? routeBetween(s, here, dest, actor) : null;
-        if (route?.[1] === a.destination && escortBlocksMove(s, a.target, a.destination) && expects(s, a))
-          return { action: a };
-      }
-    }
+  const leg = !controlledByHuman(s, actor) && !standoffFor(s, actor) ? bringLeg(s, actor) : null;
+  if (leg) {
+    const acts = plannedActions(s, actor);
+    const step = leg.courier
+      ? acts.find((a) => a.kind === "accompany" && a.target === leg.courier && a.destination === leg.place && expects(s, a))
+      : stepToward(s, actor, leg.place).action;
+    if (step && (step.kind !== "move" || !escortBlocksMove(s, actor, step.target))) return { action: step };
   }
   const weights = rankerFor(s, actor);
   if (weights) {
