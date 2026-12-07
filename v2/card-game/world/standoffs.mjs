@@ -179,7 +179,8 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
   if (lossCount >= DEFEATS_TO_SEND_HOME) delete defeats[loser];
   else defeats[loser] = lossCount;
   const outcome = sentHome ? "sent-home" : "yield";
-  const to = knocked ? post.to : sentHome ? home
+  const sealedHere = Boolean(packPeople[loser]?.sealed?.at === here && !s.packs?.[packPeople[loser].packId]?.met?.[loser]);
+  const to = sealedHere ? null : knocked ? post.to : sentHome ? home
     : exits(s, here, loser).find((next) => !isCourse(s, here, next, loser));
   // The loser leaves the battle; it ends with one combatant left or the
   // disputed item let go.

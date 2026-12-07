@@ -1,5 +1,6 @@
 import forest from "../forest.json" with { type: "json" };
 import {
+  carriesCurse,
   controlledByHuman,
   currentActor,
   humanAvatar,
@@ -58,6 +59,7 @@ import {
 } from "./plan.mjs";
 import { getPlanRanker, rankerFor } from "./ranker.mjs";
 import { settleEcosystem } from "./ecosystem.mjs";
+import { OFFICES } from "./office-authority.mjs";
 import { homeRoute } from "./routing.mjs";
 import { expects } from "./social.mjs";
 import { standoffFor } from "./standoffs.mjs";
@@ -195,8 +197,11 @@ export function wantPlace(s, id) {
   if (want.kind === "place") return want.target;
   if (!entityActive(s, want.target)) return null;
   if (want.kind === "person") return s.actors[want.target]?.place ?? null;
-  if (want.kind === "item" && rootHolder(s, want.target) !== id)
+  if (want.kind === "item") {
+    if (rootHolder(s, want.target) === id)
+      return want.step?.verb === "give" ? (s.actors[want.step.to]?.place ?? null) : null;
     return keptByOffice(s, rootHolder(s, want.target), want.target) ? null : itemPlace(s, want.target);
+  }
   return null;
 }
 function reachableShieldTarget(s, id) {
@@ -372,9 +377,11 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
   const ordered = [];
   const picked = new Set();
   const walkerSet = new Set(walkers);
-  if (walkerSet.has(shieldlessGuardId) && unclaimedShields(s).length) {
-    picked.add(shieldlessGuardId);
-    ordered.push(shieldlessGuardId);
+  for (const id of walkers) {
+    if (id === shieldlessGuardId ? unclaimedShields(s).length : carriesCurse(s, id)) {
+      picked.add(id);
+      ordered.push(id);
+    }
   }
   if (getPlanRanker()) {
     for (const f of factions()) {
@@ -404,8 +411,12 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
     if (!open) delete a.homeward;
     const goal = wantPlace(s, id), settled = dwelling(s, id), roams = wanders(s, id);
     const shieldGoal = reachableShieldTarget(s, id);
+    const want = wantOf(s, id);
+    const crownErrand = Boolean(want?.kind === "item" && OFFICES().includes(want.target) && want.step?.verb === "give" && rootHolder(s, want.target) === id);
+    const curseErrand = carriesCurse(s, id);
+    const homeDream = Boolean(levelReturnHome(s, id));
     if (roams && open) settleStay(s, id, home, shieldGoal ?? goal);
-    if (rankerFor(s, id) && !shieldGoal) {
+    if (rankerFor(s, id) && !shieldGoal && !curseErrand && !crownErrand && !homeDream) {
       if (settled || (held(s, id) && (!goal || goal === here))) continue;
       if (!roams && !walksHome(s, id)) continue;
       steps += 1;
@@ -442,7 +453,7 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
       target = home;
     if (!target && !settled && !held(s, id) && shieldGoal)
       target = shieldGoal;
-    if (!target && !settled && !held(s, id) && (daytime || (id === shieldlessGuardId && unclaimedShields(s).length)) && seeks(s, id))
+    if (!target && !settled && !held(s, id) && (daytime || curseErrand || crownErrand || homeDream || (id === shieldlessGuardId && unclaimedShields(s).length)) && seeks(s, id))
       target = goal;
     if (!target || target === here) continue;
     steps += 1;
