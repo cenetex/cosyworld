@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { sharedContentInput } from "../v2/scripts/shared-content-input.mjs";
 
-// Rules replay forever; new imports change the engine (docs/design/pack-content-outside-the-engine.md).
+// Rules replay forever; new imports change the engine.
 // The narrator owns presentation. The host supplies content.json per request.
 const RULES = [
   "avatar-reset.mjs",

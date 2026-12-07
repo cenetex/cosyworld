@@ -9,7 +9,7 @@ import { wantFact } from "../v2/card-game/want-talk.mjs";
 import { decodeSave, nameOf } from "../v2/card-game/world.mjs";
 
 // Rust asks the narrator bundle for a committed play's dialogue context; the
-// rules engine no longer builds it (docs/design/pack-content-outside-the-engine.md).
+// rules engine no longer builds it.
 // The bundle must describe the scene exactly as the browser narrative does.
 const source = readFileSync(
   new URL(

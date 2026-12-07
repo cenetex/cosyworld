@@ -2,7 +2,6 @@
 // not presentation: the shared speech reducer checks committed reflections
 // against this cast, so it belongs to the shared engine while scene staging
 // and dialogue wording stay outside it.
-// See docs/design/pack-content-outside-the-engine.md.
 import { currentActor, itemPlace } from "./world.mjs";
 import { entityActive } from "./pack-registry.mjs";
 import { knownActors } from "./want.mjs";

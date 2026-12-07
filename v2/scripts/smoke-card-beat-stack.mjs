@@ -1,7 +1,7 @@
 // The dialogue is a depth stack of beats: the current beat in front, one
 // earlier beat behind. Checks arrival in front, stepping back and forward in
 // time, finishing a line with a tap, the live count, keys, and reduced motion
-// at desktop and phone widths. See v2/docs/card-table/dialogue-beats.md.
+// at desktop and phone widths.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";

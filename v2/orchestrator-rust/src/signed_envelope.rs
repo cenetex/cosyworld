@@ -3,7 +3,7 @@
 //! A client that holds server-written content (a dialogue line, a reflection)
 //! sends it back with its envelope, and the server accepts the content only
 //! when the envelope verifies. Anyone with the published public keys can check
-//! the same bytes (docs/design/signed-envelopes.md).
+//! the same bytes.
 //!
 //! The signed bytes are `DOMAIN` followed by the claims as canonical JSON:
 //! keys in ascending order, no whitespace, integers only, and string values

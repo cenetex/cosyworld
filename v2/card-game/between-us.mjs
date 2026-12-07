@@ -1,7 +1,7 @@
 // "Between us" (#2078): what a speaker shares with each other voice in the
 // scene, built only from committed facts. It decides nothing; the story
 // service shows the entry for the person the speaker faces and uses it only
-// to shape what is said (docs/design/talk-conversation.md).
+// to shape what is said.
 import { ageText, lifeFacts, nameIn, isLegacyElysiumLine } from "./rules.mjs";
 
 const seqOf = (g) => Number(g.incident.slice("event:".length));

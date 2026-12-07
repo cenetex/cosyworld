@@ -10,11 +10,6 @@ deploy/*
 !v2/scripts/build-card-assets.mjs
 !v2/card-game/
 !v2/card-game/**
-!v2/ai-model-rust/
-!v2/ai-model-rust/Cargo.toml
-!v2/ai-model-rust/Cargo.lock
-!v2/ai-model-rust/src/
-!v2/ai-model-rust/src/**
 !v2/content/
 !v2/content/**
 !v2/orchestrator-rust/
@@ -25,4 +20,3 @@ deploy/*
 
 v2/orchestrator-rust/target/
 v2/orchestrator-rust/.runtime/
-v2/ai-model-rust/target/

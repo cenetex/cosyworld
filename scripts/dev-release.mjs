@@ -26,7 +26,6 @@ const IMAGE = [
   "Dockerfile",
   ".dockerignore",
   "deploy/",
-  "v2/ai-model-rust/",
   "v2/orchestrator-rust/",
   "scripts/build-release-image.sh",
   "scripts/compile-release-server.sh",
@@ -43,7 +42,7 @@ export function imageInput(file) {
   return IMAGE.some((path) => (path.endsWith("/") ? file.startsWith(path) : file === path));
 }
 
-const SERVER = ["v2/ai-model-rust/", "v2/orchestrator-rust/"];
+const SERVER = ["v2/orchestrator-rust/"];
 export const serverInput = (file) => imageInput(file) && SERVER.some((dir) => file.startsWith(dir));
 
 const isMedia = (type) =>

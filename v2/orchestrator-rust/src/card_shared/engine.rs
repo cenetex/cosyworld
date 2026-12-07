@@ -17,7 +17,7 @@ use std::{
 pub(super) fn current_source() -> &'static str {
     source(version()).expect("the current rules bundle")
 }
-// An older server pauses a newer world during a release swap (docs/release.md).
+// An older server pauses a newer world during a release swap.
 pub(super) const UPDATING: &str = "This world is updating. Back in a moment.";
 pub(super) fn newer(version: &str) -> bool {
     let number = |v: &str| v.strip_prefix("full-card-world/")?.parse::<u32>().ok();

@@ -12,8 +12,7 @@ import { cachedWorldTier, tintByTier, worldLevel } from "./world-level.mjs";
 
 // ☰ lists the passkey's worlds, each with the avatars that have entered it
 // and "+" for an open seat, then + New world. A chosen avatar and its
-// action are a beat in front of the dialogue
-// (v2/docs/card-table/avatar-menu.md, #1877).
+// action are a beat in front of the dialogue (#1877).
 const $ = (id) => document.getElementById(id);
 function el(tag, className, text) {
   const node = document.createElement(tag);

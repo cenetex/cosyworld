@@ -97,7 +97,7 @@ describe("a shared world saved on main loads on this branch", () => {
     );
   });
 
-  // The authoring rule in v2/docs/card-packs.md: a new resident goes in a
+  // The authoring rule: a new resident goes in a
   // new pack, or ships with its pack's save upgrade.
   it("refuses a resident added to a mounted pack", () => {
     const content = JSON.parse(here("content.json"));
