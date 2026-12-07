@@ -38,6 +38,7 @@ it("keeps saved Void identity proof separate from remembered and quoted speech",
     kind: "action", verb: "talk", actorId: "vale", targetId: resident,
     locationId: room, fromLocationId: room, cast: ["vale", resident],
   });
+  world.elysiumEncounters = { [resident]: { talkedAt: world.log.at(-1).seq } };
   const context = narrativeContext(world, { kind: "talk", target: resident });
   const speaker = context.entities.find((entity) => entity.id === resident);
   expect(context.conversation.map((line) => line.text)).toEqual([natural, introduction]);

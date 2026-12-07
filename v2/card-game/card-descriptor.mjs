@@ -17,31 +17,47 @@ export const playButtonLabel = (button) =>
   nativeActions.get(button)?.label ?? button.textContent;
 
 export function renderPlayButtons(row, actions, sentence, commit) {
-  const buttons = actions.map(({ action, label, title, disabled, refused }, index) => {
-    const key = JSON.stringify([action, label, title, disabled, refused, sentence]);
-    const previous = row.children[index];
-    const retained = nativeActions.get(previous)?.key === key;
-    const button = retained
-      ? previous
-      : actionButton(label, index);
-    if (!retained) {
-      nativeActions.set(button, { key, label, shownAt: performance.now() });
-      button.type = "button";
-      button.dataset.action = action.kind;
-      if (action.kind === "drop" && !action.item) button.dataset.destructive = "";
-      button.title = title;
-      button.disabled = disabled;
-      if (refused) {
-        button.dataset.blocked = "refused";
-        button.setAttribute("aria-disabled", "true");
+  const buttons = actions.map(
+    ({ action, label, title, disabled, refused, talkReward, tier }, index) => {
+      const key = JSON.stringify([
+        action,
+        label,
+        title,
+        disabled,
+        refused,
+        talkReward ?? null,
+        tier?.id ?? null,
+        sentence,
+      ]);
+      const previous = row.children[index];
+      const retained = nativeActions.get(previous)?.key === key;
+      const button = retained
+        ? previous
+        : actionButton(label, index);
+      if (!retained) {
+        nativeActions.set(button, { key, label, shownAt: performance.now() });
+        button.type = "button";
+        button.dataset.action = action.kind;
+        if (action.kind === "drop" && !action.item) button.dataset.destructive = "";
+        if (talkReward && tier) {
+          button.dataset.talkReward = talkReward;
+          button.dataset.tier = tier.id;
+          button.style.setProperty("--tier-color", tier.color);
+        }
+        button.title = title;
+        button.disabled = disabled;
+        if (refused) {
+          button.dataset.blocked = "refused";
+          button.setAttribute("aria-disabled", "true");
+        }
       }
-    }
-    const { shownAt } = nativeActions.get(button);
-    button.onclick = () => {
-      if (button.parentElement === row) commit(action, shownAt);
-    };
-    return button;
-  });
+      const { shownAt } = nativeActions.get(button);
+      button.onclick = () => {
+        if (button.parentElement === row) commit(action, shownAt);
+      };
+      return button;
+    },
+  );
   updateButtons(row, buttons);
 }
 

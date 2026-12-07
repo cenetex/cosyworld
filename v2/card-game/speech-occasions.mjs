@@ -7,10 +7,55 @@ import {
   fightersOf,
   REFUSED_VERBS,
 } from "./world.mjs";
+import { humanAvatarIds } from "./human-cast.mjs";
+import { levelOf } from "./want.mjs";
+import { levelTier, tiers } from "./level-tiers.mjs";
+import { ownerWant } from "./quest-call.mjs";
+import { questFactId } from "./knowledge.mjs";
+import { questFor, toldWant } from "./talk-quest.mjs";
+import { revealed } from "./want-talk.mjs";
+import { listenerDeal } from "./world/arcana.mjs";
 import { hasTemperament, signalEcho } from "./pack-rules.mjs";
+import { recitalContext } from "./pack-recital.mjs";
+import { packDefinitions } from "./pack-registry.mjs";
 import { visitSpeech } from "./visit-speech.mjs";
 import { profiles } from "./memory.mjs";
 import speech from "./speech.json" with { type: "json" };
+
+export function talkRewardLevel(world, actor, target) {
+  if (!actor || !target || actor === target) return null;
+  const delta = levelOf(world, target) - levelOf(world, actor);
+  return delta >= 2 ? "voice" : delta === 1 ? "text" : null;
+}
+
+export function talkWantReveal(world, actor, target, turn = world.turn) {
+  const want = ownerWant(world, target);
+  if (!want || !actor || !target || actor === target) return null;
+  const memory = world.knowledge?.known?.[actor]?.[questFactId(target, want)];
+  if (!memory || memory.teller !== target || memory.learnedTurn !== turn)
+    return null;
+  return talkRewardLevel(world, actor, target);
+}
+
+export function talkRewardPreview(world, actor, target) {
+  const want = ownerWant(world, target);
+  if (!want || !actor || !target || actor === target) return null;
+  if (
+    toldWant(world, actor, target) ||
+    !revealed(world, target, want, actor) ||
+    !questFor(world, target, want)
+  )
+    return null;
+  return talkRewardLevel(world, actor, target);
+}
+
+export function talkRewardTier(world, actor, target) {
+  const reward = talkRewardPreview(world, actor, target);
+  if (!reward) return null;
+  const targetTier = levelTier(levelOf(world, target));
+  const floorRank = reward === "voice" ? 2 : 1;
+  return targetTier.rank >= floorRank ? targetTier : tiers[floorRank];
+}
 
 // The player's play this turn. A topic's story choice commits at the Talk
 // that reserves it and logs just after it (#1581); the Talk is still the
@@ -53,7 +98,6 @@ export const SPEECH_OCCASIONS = [
   "first_wait",
   "signal_echo",
   "new_place",
-  "action",
 ];
 
 function firstArrival(world, location) {
@@ -86,14 +130,31 @@ export function speechOccasions(world, cast) {
   const thisTurn = world.log.filter(
     (entry) => entry.turn === world.turn && !entry.generated,
   );
-  const talked = verb === "talk" || verb === "ask";
+  const playerTalk = verb === "talk" || verb === "ask";
   // The first resident who sought the player out with Talk is answered too.
-  const hailed = talked
+  const hailed = playerTalk
     ? null
     : thisTurn.find(
         (e) => e.verb === "talk" && e.targetId === actor && near(e.actorId),
       )?.actorId;
   const target = near(played?.targetId) ? played.targetId : hailed || null;
+  const talkDisclosure = (world.knowledge?.pending || []).some(
+    (p) =>
+      p.turn === world.turn &&
+      p.eventSeq === played?.seq &&
+      ((p.speaker === target && p.listener === actor) ||
+        (p.speaker === actor && p.listener === target)),
+  );
+  const talked =
+    verb === "talk" &&
+    Boolean(target) &&
+    (talkWantReveal(world, actor, target) !== null ||
+      talkDisclosure ||
+      humanAvatarIds.includes(target) ||
+      Boolean(listenerDeal(world, actor)) ||
+      Boolean(recitalContext(world, packDefinitions, target)) ||
+      (Boolean(played?.seq) &&
+        world.elysiumEncounters?.[target]?.talkedAt === played.seq));
   const waited = cast.resting === actor;
   // A battle open now, or one this play closed: closing sets three turns
   // of peace for each fighter.
@@ -149,23 +210,6 @@ export function speechOccasions(world, cast) {
       visitSpeech(world, actor).turn === world.turn,
     signal_echo: Boolean(echo),
     new_place: firstArrival(world, cast.location),
-    action:
-      !echo &&
-      played?.accepted !== false &&
-      [
-        "light",
-        "snuff",
-        "take",
-        "drop",
-        "eat",
-        "use",
-        "ring",
-        "give",
-        "trade",
-        "choose",
-        "course",
-        "move",
-      ].includes(verb),
   };
   // A defeat has exactly one voice.
   const occasions = meets.defeat

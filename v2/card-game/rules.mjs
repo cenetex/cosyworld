@@ -172,6 +172,9 @@ export {
   SPEECH_OCCASIONS,
   playedEntry,
   speechOccasions,
+  talkRewardPreview,
+  talkRewardTier,
+  talkWantReveal,
 } from "./speech-occasions.mjs";
 export { questFor, toldWant } from "./talk-quest.mjs";
 export { refusalWhy, revealed, wantFact, wantHeard } from "./want-talk.mjs";

@@ -276,8 +276,8 @@ function quietAlone(world, cast, state) {
     state.scenery ||
     state.speakers.length !== 1 ||
     state.speakers[0] !== actor ||
-    !["action", "first_wait"].includes(state.occasion) ||
-    !["move", "wait"].includes(played?.verb)
+    state.occasion !== "first_wait" ||
+    played?.verb !== "wait"
   )
     return false;
   const last = world.log.findLast(

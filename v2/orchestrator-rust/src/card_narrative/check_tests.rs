@@ -566,28 +566,31 @@ fn reflections_follow_witnessed_experience_and_keep_a_bounded_cadence() {
         dreams: vec![],
     });
     assert_eq!(reflection_due(&c, &c.entities[0]), (false, false));
-    c.turn = 7;
-    c.revision = 7;
+    c.turn = 18;
+    c.revision = 18;
     c.entities[0].memories.push(Memory {
         signed: None,
         seq: None,
-        turn: 6,
+        turn: 17,
         kind: "event".into(),
         text: "Vale shared the lamp.".into(),
     });
+    assert_eq!(reflection_due(&c, &c.entities[0]), (false, false));
+    c.turn = 19;
+    c.revision = 19;
     assert_eq!(reflection_due(&c, &c.entities[0]), (true, false));
     let life = c.entities[0].inner_life.as_mut().unwrap();
     life.thoughts.push(InnerMoment {
         signed: None,
-        turn: 7,
+        turn: 19,
         text: "Sharing felt easy.".into(),
     });
-    c.turn = 13;
-    c.revision = 13;
+    c.turn = 37;
+    c.revision = 37;
     c.entities[0].memories.push(Memory {
         signed: None,
         seq: None,
-        turn: 12,
+        turn: 36,
         kind: "event".into(),
         text: "Vale crossed the pond.".into(),
     });
@@ -596,17 +599,17 @@ fn reflections_follow_witnessed_experience_and_keep_a_bounded_cadence() {
     let life = c.entities[0].inner_life.as_mut().unwrap();
     life.dreams.push(InnerMoment {
         signed: None,
-        turn: 13,
+        turn: 37,
         text: "A lamp became a small sun.".into(),
     });
     life.thoughts.push(InnerMoment {
         signed: None,
-        turn: 13,
+        turn: 37,
         text: "The water held still.".into(),
     });
-    c.turn = 19;
-    c.revision = 19;
-    c.entities[0].memories.last_mut().unwrap().turn = 18;
+    c.turn = 55;
+    c.revision = 55;
+    c.entities[0].memories.last_mut().unwrap().turn = 54;
     assert_eq!(reflection_due(&c, &c.entities[0]), (true, false));
     c.entities[0]
         .inner_life
@@ -615,12 +618,12 @@ fn reflections_follow_witnessed_experience_and_keep_a_bounded_cadence() {
         .thoughts
         .push(InnerMoment {
             signed: None,
-            turn: 19,
+            turn: 55,
             text: "Again the pond.".into(),
         });
-    c.turn = 25;
-    c.revision = 25;
-    c.entities[0].memories.last_mut().unwrap().turn = 24;
+    c.turn = 73;
+    c.revision = 73;
+    c.entities[0].memories.last_mut().unwrap().turn = 72;
     assert_eq!(reflection_due(&c, &c.entities[0]), (true, false));
     c.entities[0]
         .inner_life
@@ -629,7 +632,7 @@ fn reflections_follow_witnessed_experience_and_keep_a_bounded_cadence() {
         .thoughts
         .push(InnerMoment {
             signed: None,
-            turn: 25,
+            turn: 73,
             text: "The lamp again.".into(),
         });
     // Saves keep the four newest thoughts.
@@ -639,9 +642,9 @@ fn reflections_follow_witnessed_experience_and_keep_a_bounded_cadence() {
         .unwrap()
         .thoughts
         .remove(0);
-    c.turn = 37;
-    c.revision = 37;
-    c.entities[0].memories.last_mut().unwrap().turn = 36;
+    c.turn = 91;
+    c.revision = 91;
+    c.entities[0].memories.last_mut().unwrap().turn = 90;
     assert_eq!(reflection_due(&c, &c.entities[0]), (true, false));
     // Another avatar's Wait does not make Vale think.
     c.resting = Some("moth".into());

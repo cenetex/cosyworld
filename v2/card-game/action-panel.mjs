@@ -46,6 +46,8 @@ import {
   nameOf,
   people,
   places,
+  talkRewardPreview,
+  talkRewardTier,
   returnsPondLamp,
   things,
 } from "./rules.mjs";
@@ -545,9 +547,18 @@ export function createActionPanel({
       row,
       actions.map((action) => {
         const refused = refusedPlay(action);
+        const talkReward =
+          !refused && action.kind === "talk"
+            ? talkRewardPreview(world, actor, action.target)
+            : null;
+        const tier = talkReward
+          ? talkRewardTier(world, actor, action.target)
+          : null;
         return {
           action,
           refused,
+          talkReward,
+          tier,
           disabled: !refused && selectionBlocked(),
           label: elysiumPortrait.text(
             refused ? refusalLabel(refused) : playLabel(action, world),

@@ -24,6 +24,7 @@ export async function checkOpeningPoem(browser, origin) {
       const world = openDoorStart();
       // The Bard's quest is to hear Vale's account; the Talk meets it.
       world.actors["greek-rhapsode"].place = world.actors.vale.place;
+      world.packs["greek-drama"].met["greek-rhapsode"] ??= world.turn;
       world.actors["greek-rhapsode"].want = {
         kind: "person",
         target: "vale",

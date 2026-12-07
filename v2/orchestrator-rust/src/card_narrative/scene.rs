@@ -5,7 +5,7 @@ use super::{
 };
 use std::collections::BTreeSet;
 
-pub(super) const THOUGHT_GAP: u64 = 6;
+pub(super) const THOUGHT_GAP: u64 = 18;
 /// The dream a long rest may bring by the rules: the halfway glimpse, once a
 /// level (rules 133; the level quest no longer dreams).
 pub(super) const DREAMS: [&str; 1] = ["glimpse"];
