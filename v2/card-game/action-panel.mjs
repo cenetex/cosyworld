@@ -826,7 +826,10 @@ export function createActionPanel({
     "click",
     (event) => {
       const button = event.target.closest("button");
-      if (button?.dataset.blocked) return event.stopPropagation();
+      if (button?.dataset.blocked) {
+        if (button.title) notice(button.title);
+        return event.stopPropagation();
+      }
       if (
         !actionMessage ||
         event.target.closest("a[href]") ||

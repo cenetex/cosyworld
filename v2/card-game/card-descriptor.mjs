@@ -28,6 +28,7 @@ export function renderPlayButtons(row, actions, sentence, commit) {
         talkReward ?? null,
         tier?.id ?? null,
         sentence,
+        actions.length === 1,
       ]);
       const previous = row.children[index];
       const retained = nativeActions.get(previous)?.key === key;

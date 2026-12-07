@@ -2553,12 +2553,11 @@ body .beat-live {
   }
   .beat-stack .beat-caption {
     overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    white-space: normal;
     font-size: 12px;
     line-height: 1.3;
   }
-  .beat-stack .beat-caption:not(:last-child) {
+  .beat-stack .beat-caption:not(:nth-last-child(-n + 2)) {
     display: none;
   }
   .dialogue:has(#live-line:not([hidden])) .beat-behind {
@@ -3037,7 +3036,7 @@ body .beat-live {
    dialogue. Wide screens keep the dialogue beside the resting hand, and
    short ones above it, since their cards are too short to show above it. */
 main > .dialogue {
-  z-index: 4;
+  z-index: 6;
 }
 @media (min-height: 641px) {
   body[data-dialogue-over="true"] {
@@ -3268,6 +3267,10 @@ body .beat-stack > .action-panel[data-card-tap]:not([hidden]) {
 }
 .beat-action[data-card-tap="hint"] #card-actions button[data-destructive] {
   color: var(--danger);
+}
+.beat-action[data-card-tap="hint"] .action-beat-note a {
+  position: relative;
+  z-index: 1;
 }
 @media (max-width: 700px) {
   body .beat-stack > .action-panel[data-card-tap=""]:has(:is(#play-status, .action-beat-note:not([contenteditable])):not([hidden])) {

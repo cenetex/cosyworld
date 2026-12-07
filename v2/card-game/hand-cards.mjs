@@ -503,10 +503,13 @@ export function createHandCards({
         el.classList.add("drag-over");
       }
     });
-    el.addEventListener("dragleave", () => el.classList.remove("drag-over"));
+    el.addEventListener("dragleave", (e) => {
+      if (!el.contains(e.relatedTarget)) el.classList.remove("drag-over");
+    });
     el.addEventListener("drop", (e) => {
       e.preventDefault();
       e.stopPropagation();
+      el.classList.remove("drag-over");
       const dragging = getDragging();
       const currentWorld = getWorld();
       if (
