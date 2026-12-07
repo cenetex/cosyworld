@@ -60,7 +60,7 @@ import {
 } from "./plan.mjs";
 import { getPlanRanker, rankerFor } from "./ranker.mjs";
 import { settleEcosystem } from "./ecosystem.mjs";
-import { OFFICES } from "./office-authority.mjs";
+import { OFFICES, heldCrown } from "./office-authority.mjs";
 import { homeRoute } from "./routing.mjs";
 import { expects } from "./social.mjs";
 import { standoffFor } from "./standoffs.mjs";
@@ -201,7 +201,8 @@ export function wantPlace(s, id) {
   if (want.kind === "item") {
     if (rootHolder(s, want.target) === id)
       return want.step?.verb === "give" ? (s.actors[want.step.to]?.place ?? null) : null;
-    return keptByOffice(s, rootHolder(s, want.target), want.target) ? null : itemPlace(s, want.target);
+    const holder = rootHolder(s, want.target);
+    return keptByOffice(s, holder, want.target) || heldCrown(s, holder, want.target) ? null : itemPlace(s, want.target);
   }
   return null;
 }

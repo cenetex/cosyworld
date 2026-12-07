@@ -4,8 +4,8 @@ import { homeOf } from "../resident-home.mjs";
 import { seeded } from "./fates.mjs";
 import { layCurse } from "./fate-cards.mjs";
 import { rootHolder } from "./items.mjs";
-import { OFFICES, inPlay, king, alive, rivalries, claimant, claimants, officesOf, officeOpen, hiddenHeirs, officePlace } from "./office-authority.mjs";
-export { officePlace, king, rivalData, rivalries, heirOf, claimant, officesOf, kingOf, officeOpen, hiddenHeirs } from "./office-authority.mjs";
+import { OFFICES, inPlay, king, alive, rivalries, claimant, claimants, officesOf, heldCrown, officeOpen, hiddenHeirs, officePlace } from "./office-authority.mjs";
+export { officePlace, king, rivalData, rivalries, heirOf, claimant, officesOf, heldCrown, kingOf, officeOpen, hiddenHeirs } from "./office-authority.mjs";
 export const claimsOffice = (s, id, item) => {
   const r = rivalries().find((entry) => entry.office === item);
   return Boolean(r) && claimants(s, r).includes(id);
@@ -67,7 +67,7 @@ export function guestHarmed(s, id, victim, here) {
   if (here === homeOf(id, s) || offices.some((item) => officePlace(item) === here)) layCurse(s, id, victim);
 }
 
-export function officesFall(s) {
+export function officesFall(s, log = null, nameOf = null, theName = null) {
   for (const item of OFFICES()) {
     if (!inPlay(s, item)) continue;
     const id = rootHolder(s, item), a = s.actors[id];
@@ -75,6 +75,10 @@ export function officesFall(s) {
       Object.values(a?.fateCards ?? {}).includes(s.turn);
     if (!a || !(a.fate?.turn === s.turn || Object.values(a.curses ?? {}).some((c) => c.turn === s.turn) || formFate)) continue;
     const rest = packThings[item].home ?? packThings[item].holder;
-    sendHome(s, item, rest === id || s.actors[rest]?.fate ? officePlace(item) : rest);
+    const dest = rest === id || s.actors[rest]?.fate ? officePlace(item) : rest;
+    const where = a.place;
+    sendHome(s, item, dest);
+    if (log && nameOf && theName)
+      log(`${nameOf(id)} loses ${theName(item)}; it ${s.actors[dest] ? `returns to ${nameOf(dest)}` : `lies unclaimed at ${nameOf(dest)}`}.`, where);
   }
 }

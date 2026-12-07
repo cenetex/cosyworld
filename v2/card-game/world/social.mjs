@@ -24,7 +24,7 @@ import { carried as carriedItems, itemPlace, loadOf, rootHolder } from "./items.
 import { scyllaDirections, scyllaGuide } from "./lanes.mjs";
 import { routeBetween as routeBetweenDefault } from "./routing.mjs";
 import { keptByOffice, officePrice } from "./watch.mjs";
-import { claimsOffice } from "./office.mjs";
+import { claimsOffice, heldCrown } from "./office.mjs";
 import { claimsHeirloom } from "./heirloom.mjs";
 
 const ids = Object.keys(things);
@@ -53,6 +53,7 @@ export function willingToGive(s, owner, item, recipient = null) {
     recipient !== null &&
     !keepsElysiumToken(owner, item) &&
     !keptByOffice(s, owner, item) &&
+    !heldCrown(s, owner, item) &&
     !resentment(s, owner, recipient) && !hostile(s, owner, recipient) &&
     !needed(s, owner, item) &&
     giftDecision(s, owner, item, recipient).accepted
@@ -85,6 +86,7 @@ export function tradePossible(s, actor, give, receive, known = readKnownActors) 
 // worth any grudge.
 export function tradeWilling(s, actor, give, receive) {
   const other = s.items[receive].holder;
+  if (heldCrown(s, other, receive)) return false;
   if (keptByOffice(s, other, receive))
     return !hostile(s, other, actor) && officePrice(other, give);
   return (
@@ -129,11 +131,11 @@ export function shareDecision(s, actor, companion) {
 export function refusalReason(s, a) {
   const other = a.kind === "trade" ? s.items[a.receive].holder : a.target;
   if (resentment(s, other, a.actor) || hostile(s, other, a.actor)) return "grudge";
-  if (a.kind === "trade" && (needed(s, other, a.receive) || keptByOffice(s, other, a.receive)))
+  if (a.kind === "trade" && (needed(s, other, a.receive) || keptByOffice(s, other, a.receive) || heldCrown(s, other, a.receive)))
     return "needs-it";
   if (
     a.kind === "ask" &&
-    (needed(s, other, a.item) || keepReason(s, other, a.item) || keptByOffice(s, other, a.item))
+    (needed(s, other, a.item) || keepReason(s, other, a.item) || keptByOffice(s, other, a.item) || heldCrown(s, other, a.item))
   )
     return "needs-it";
   if ((a.kind === "ask" || a.kind === "eat") && (s.actors[other]?.trust?.[a.actor] || 0) <= 0)
