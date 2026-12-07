@@ -43,14 +43,17 @@
 /* The painting recedes behind a fight (combat-backdrop.mjs sets the
    attribute and --recede-ms). weather.css keeps the opacity in its eased
    light. Reduced motion cuts to the same dim. */
-.stage > .backdrop {
+.stage > .backdrop,
+.stage > canvas[data-depth] {
   transition: opacity var(--recede-ms, 0ms) ease-in-out;
 }
-.stage[data-recede] > .backdrop {
+.stage[data-recede] > .backdrop,
+.stage[data-recede] > canvas[data-depth] {
   opacity: 0.45;
 }
 @media (prefers-reduced-motion: reduce) {
-  .stage > .backdrop {
+  .stage > .backdrop,
+  .stage > canvas[data-depth] {
     transition: none;
   }
 }

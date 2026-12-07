@@ -43,22 +43,26 @@ const live = new Set();
 const meter = frameMeter();
 const aim = { target: [0, 0] };
 let listening = false;
+let mouseActive = false;
 
 globalThis.cosyDepthFrames = () => ({ mean: meter.mean(), worst: meter.worst() });
 
 function listen() {
   if (listening) return;
   listening = true;
-  addEventListener("pointermove", ({ clientX, clientY }) => {
+  addEventListener("pointermove", ({ clientX, clientY, pointerType }) => {
+    if (pointerType && pointerType !== "mouse") return;
+    mouseActive = true;
     aim.target = [(clientX / innerWidth) * 2 - 1, 1 - (clientY / innerHeight) * 2];
   });
   document.addEventListener("pointerleave", () => (aim.target = [0, 0]));
   if (typeof DeviceOrientationEvent?.requestPermission !== "function")
     addEventListener("deviceorientation", (event) => {
+      if (mouseActive) return;
       aim.target = tiltAim(event);
     });
   document.addEventListener("visibilitychange", () => {
-    for (const state of live) state.run();
+    for (const state of live) state.wake?.();
   });
   reducedMotion.addEventListener("change", () => {
     if (reducedMotion.matches) for (const state of [...live]) state.stop();
@@ -131,7 +135,11 @@ export function renderDepth(stage, backdrop, depth, source) {
   const mode = parallaxMode({
     webgl: Boolean(globalThis.WebGLRenderingContext),
     reduced: reducedMotion.matches,
-    weak: weakDevice({ ...navigator, saveData: navigator.connection?.saveData }),
+    weak: weakDevice({
+      deviceMemory: navigator.deviceMemory,
+      hardwareConcurrency: navigator.hardwareConcurrency,
+      saveData: navigator.connection?.saveData,
+    }),
   });
   const kept = stage.depthView;
   const wanted = map && mode === "live";
@@ -144,6 +152,8 @@ export function renderDepth(stage, backdrop, depth, source) {
   state.stop = () => {
     state.gone = true;
     cancelAnimationFrame(state.frame);
+    state.resize?.disconnect();
+    state.watch?.disconnect();
     live.delete(state);
     state.canvas?.remove();
     delete backdrop.dataset.depthHidden;
@@ -166,31 +176,43 @@ export function renderDepth(stage, backdrop, depth, source) {
         canvas.width = Math.max(1, Math.round(canvas.clientWidth * scale));
         canvas.height = Math.max(1, Math.round(canvas.clientHeight * scale));
       };
-      new ResizeObserver(size).observe(canvas);
+      state.resize = new ResizeObserver(size);
+      state.resize.observe(canvas);
       size();
       let eased = [0, 0];
       let last = performance.now();
       const start = last;
-      state.run = () => {
-        if (state.gone || state.frame || document.hidden) return;
-        state.frame = requestAnimationFrame(frame);
-      };
-      const frame = (now) => {
-        state.frame = 0;
-        if (state.gone || document.hidden) return;
+      const syncVisibility = () => {
         const shown = !stage.dataset.combat && stage.dataset.placeCovered !== "true";
         canvas.style.visibility = shown ? "" : "hidden";
         if (shown) backdrop.dataset.depthHidden = "true";
         else delete backdrop.dataset.depthHidden;
-        if (shown) {
-          eased = easeToward(eased, aim.target, (now - last) / 1000);
-          const { weather, exposure, timeOfDay } = stage.dataset;
-          state.gl.draw(
-            parallaxOffset({ aim: eased, time: now - start }),
-            weatherUniforms({ condition: weather, exposure }, Number(timeOfDay === "night")),
-          );
-          meter.add(now - last);
-        }
+        return shown;
+      };
+      state.run = () => {
+        if (state.gone || state.frame || document.hidden || !syncVisibility()) return;
+        state.frame = requestAnimationFrame(frame);
+      };
+      state.wake = () => {
+        if (state.gone || document.hidden) return;
+        last = performance.now();
+        state.run();
+      };
+      state.watch = new MutationObserver(() => state.wake());
+      state.watch.observe(stage, {
+        attributes: true,
+        attributeFilter: ["data-combat", "data-place-covered"],
+      });
+      const frame = (now) => {
+        state.frame = 0;
+        if (state.gone || document.hidden || !syncVisibility()) return;
+        eased = easeToward(eased, aim.target, (now - last) / 1000);
+        const { weather, exposure, timeOfDay } = stage.dataset;
+        state.gl.draw(
+          parallaxOffset({ aim: eased, time: now - start }),
+          weatherUniforms({ condition: weather, exposure }, Number(timeOfDay === "night")),
+        );
+        meter.add(now - last);
         last = now;
         state.run();
       };

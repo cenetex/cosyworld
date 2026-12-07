@@ -296,7 +296,8 @@ img[data-depth-hidden] {
   visibility: visible;
 }
 @media (prefers-reduced-motion: reduce) {
-  .stage[data-settled="true"] > .backdrop {
+  .stage[data-settled="true"] > .backdrop,
+  .stage[data-settled="true"] > canvas[data-depth] {
     transition: none;
   }
   .apparition {

@@ -1065,13 +1065,24 @@ export function createDialogueStack({
     if (moved) event.preventDefault();
   });
   {
+    const scrollableInDirection = (target, dy) => {
+      for (let el = target instanceof Element ? target : target?.parentElement; el && el !== dialogue; el = el.parentElement) {
+        if (el.scrollHeight <= el.clientHeight + 1) continue;
+        const overflow = getComputedStyle(el).overflowY;
+        if (overflow !== "auto" && overflow !== "scroll") continue;
+        if (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 1) return true;
+      }
+      return false;
+    };
     let wheelAt = 0;
     dialogue.addEventListener(
       "wheel",
       (event) => {
         // A sideways scroll of the hand never steps the stack.
+        if (event.ctrlKey || document.querySelector("dialog[open], .world-menu:popover-open")) return;
         if (Math.abs(event.deltaY) < 4) return;
         if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+        if (scrollableInDirection(event.target, event.deltaY)) return;
         event.preventDefault();
         if (performance.now() - wheelAt < STACK_MS + 100) return;
         wheelAt = performance.now();
@@ -1086,7 +1097,7 @@ export function createDialogueStack({
       "touchstart",
       (event) => {
         const point = event.touches[0];
-        touch = point ? { x: point.clientX, y: point.clientY } : null;
+        touch = point ? { x: point.clientX, y: point.clientY, target: event.target } : null;
       },
       { passive: true },
     );
@@ -1094,9 +1105,12 @@ export function createDialogueStack({
       const point = event.changedTouches[0];
       if (!touch || !point) return;
       const dx = point.clientX - touch.x,
-        dy = point.clientY - touch.y;
+        dy = point.clientY - touch.y,
+        origin = touch.target;
       touch = null;
+      if (document.querySelector("dialog[open], .world-menu:popover-open")) return;
       if (Math.abs(dy) < 32 || Math.abs(dy) < Math.abs(dx)) return;
+      if (scrollableInDirection(origin, -dy)) return;
       const moved = dy > 0 ? stepBack() : stepForward();
       if (moved && event.cancelable) event.preventDefault();
     });
