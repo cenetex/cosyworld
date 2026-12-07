@@ -211,3 +211,11 @@ describe("switching a pack off and on (rules 98)", () => {
     expect(switched).toBeGreaterThan(8);
   }, 60_000);
 });
+
+describe("a pack play needs a boolean enable", () => {
+  it("refuses a missing enable and leaves the list alone", () => {
+    const after = ok(play(world(), off(SEA)));
+    expect(play(after, { kind: "pack", pack: SEA }).error).toBeTruthy();
+    expect(after.disabledPacks).toEqual([SEA]);
+  });
+});

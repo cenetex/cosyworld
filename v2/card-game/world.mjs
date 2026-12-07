@@ -1215,7 +1215,8 @@ export function play(
     wakeResident(next, id);
     prepareResidentLamp(next, id);
     const read = residentRead(next, id, controlledByHuman, () => legalActions(next, id));
-    perform(next, read ?? plan(next, id).action, round, residents);
+    const move = read ?? plan(next, id).action;
+    if (move) perform(next, move, round, residents);
   }
   const rings = next.log.filter(
     (entry) =>
