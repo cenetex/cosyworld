@@ -2,7 +2,7 @@ import { burialPlace, dormant, entityActive, homeUnlockedByShade, packGiveChoice
 import { humanAvatarIds } from "../human-cast.mjs";
 import { isForm } from "../pack-schema-forms.mjs";
 import { DAYLIGHT_TURNS } from "../pack-rules.mjs";
-import { fateComing, fateFits, layFate } from "./fate-cards.mjs";
+import { fateComing, fateFits, isFateAvatar, layFate } from "./fate-cards.mjs";
 import { hiddenHeirs } from "./office.mjs";
 
 export { burialPlace, homeUnlockedByShade };
@@ -41,7 +41,7 @@ export function doomDue(s, id) {
 
 export function applyDeathCurse(s, actor, prophet, card = packPeople[prophet]?.doomCard) {
   const taker = s.actors[actor];
-  if (taker && actor !== prophet && !taker.fate && !taker.doom) {
+  if (taker && actor !== prophet && !isFateAvatar(actor) && !taker.fate && !taker.doom) {
     taker.doom = { by: prophet, turn: s.turn, remaining: DOOM_WANTS, ...(card ? { card } : {}) };
     (taker.curses ??= {}).death ??= { by: prophet, turn: s.turn };
     (taker.fateCards ??= {}).death ??= s.turn;

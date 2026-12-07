@@ -12,6 +12,7 @@ import { dayOf } from "./rumours.mjs";
 const SHEARS = "shears", WOOL = "greek-wool-fillets";
 const FATE_AVATAR = Object.fromEntries(fateAvatars.map((a) => [a.fate, a.id]));
 const FATE_IDS = new Set(Object.values(FATE_AVATAR));
+export const isFateAvatar = (id) => FATE_IDS.has(id);
 const shearsRoot = (s) => {
   let h = s.items?.[SHEARS]?.holder;
   while (s.items?.[h]) h = s.items[h].holder;
@@ -121,7 +122,7 @@ export const fateAvatarOf = (s, fate) =>
 
 export const fateFits = (s, id, by, fate) => {
   const a = s.actors[id], bearer = fateAvatarOf(s, fate);
-  return Boolean(a && bearer && fateKeeper(s)) && id !== by && id !== bearer && !a.fate && !dormant(s, id) && !holdsFate(s, id, fate);
+  return Boolean(a && bearer && fateKeeper(s)) && id !== by && !FATE_IDS.has(id) && !a.fate && !dormant(s, id) && !holdsFate(s, id, fate);
 };
 
 export function layFate(s, id, by, fate) {
@@ -140,7 +141,7 @@ export function layCurse(s, id, by) {
 function bereave(s, dead) {
   const mourners = Object.keys(s.actors).filter(
     (id) =>
-      id !== dead && !s.actors[id].fate && CURSES.some((fate) => !holdsFate(s, id, fate)) &&
+      id !== dead && !FATE_IDS.has(id) && !s.actors[id].fate && CURSES.some((fate) => !holdsFate(s, id, fate)) &&
       (s.actors[id].trust?.[dead] ?? 0) > 0 && entityActive(s, id),
   );
   const most = Math.max(0, ...mourners.map((id) => s.actors[id].trust[dead]));
@@ -308,7 +309,7 @@ export function installFates(s) {
     delete a.curse;
     const fate = canonicalFate(curse.fate);
     if (Object.hasOwn(curse, "landed")) (a.curses ??= {})[fate] ??= { by: curse.by, turn: curse.landed };
-    else if (!a.fate && !heldFate(s, id, fate) && !fateComing(s, id, fate) && fateAvatarOf(s, fate) && id !== fateAvatarOf(s, fate) && fateKeeper(s))
+    else if (!a.fate && !FATE_IDS.has(id) && !heldFate(s, id, fate) && !fateComing(s, id, fate) && fateAvatarOf(s, fate) && fateKeeper(s))
       (s.actors[fateKeeper(s)].fateQueue ??= []).push({ fate, for: id, by: curse.by, turn: Math.min(curse.turn, s.turn) });
   }
   if (s.items?.[SHEARS]) {
