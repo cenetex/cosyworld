@@ -5,7 +5,7 @@ const idOk = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
 const textOk = (v, max) => typeof v === "string" && v.trim().length > 0 && v.length <= max;
 const only = (o, keys) => record(o) && Object.keys(o).every((k) => keys.includes(k));
 
-export const warBough = (war) => `${war.id}-bough`;
+export const warBough = (war) => war.item;
 export const warOffer = (war) => `${war.id}-offer`;
 export const warPeace = (war) => `${war.id}-peace`;
 export const sameWar = (war, factions) =>
@@ -33,7 +33,16 @@ function warChoices(pack, war) {
     humanOnly: true,
     text: `${offerer.name} puts ${article(name)} in your hands. “Carry it to ${receiver.name}. If ${b.name} take it, ${a.name} and ${b.name} are at peace.”`,
     fullHandsText: `${offerer.name} holds out ${article(name)}, but your hands are full.`,
-    requires: [atWar, { kind: "holding", item: bough, actor: a.leader }],
+    requires: [
+      atWar,
+      {
+        kind: "any",
+        conditions: [
+          { kind: "holding", item: bough, actor: a.leader },
+          { kind: "item_at", item: bough, place: offerer.place },
+        ],
+      },
+    ],
     effects: [{ kind: "give_item", item: bough }],
   };
   const peace = {
@@ -50,30 +59,19 @@ function warChoices(pack, war) {
       { kind: "trust", level: 2 },
     ],
   };
-  const item = {
-    type: war.item,
-    ...(war.bough && { name: war.bough }),
-    holder: a.leader,
-    home: offerer.home ?? offerer.place,
-    absentReturn: true,
-    reservedUntil: [{ kind: "at_peace", factions: war.factions }],
-  };
-  return { item, choices: [offer, peace] };
+  return { choices: [offer, peace] };
 }
 
 export function expandWars(pack) {
   if (!Array.isArray(pack.wars) || !record(pack.factions)) return pack;
-  const items = { ...pack.items },
-    choices = [...(pack.choices || [])];
-  const release = pack.release && { ...pack.release, items: [...pack.release.items], choices: [...pack.release.choices] };
+  const choices = [...(pack.choices || [])];
+  const release = pack.release && { ...pack.release, choices: [...pack.release.choices] };
   for (const war of pack.wars) {
     const made = warChoices(pack, war);
-    items[warBough(war)] = made.item;
     choices.push(...made.choices);
-    release?.items.push(warBough(war));
     release?.choices.push(...made.choices.map((c) => c.id));
   }
-  return { ...pack, items, choices, ...(release && { release }) };
+  return { ...pack, choices, ...(release && { release }) };
 }
 
 export function warConditionOk(pack, c) {
@@ -115,8 +113,7 @@ export function warProblems(pack) {
         owns(pack.items, war.item) && pack.items[war.item].type === undefined &&
         textOk(pack.items[war.item].name, 80) &&
         (war.text === undefined || textOk(war.text, 400)) &&
-        pack.items[warBough(war)]?.type === war.item &&
-        (war.bough === undefined || (textOk(war.bough, 40) && pack.items[warBough(war)].name === war.bough)) &&
+        (war.bough === undefined || textOk(war.bough, 40)) &&
         [warOffer(war), warPeace(war)].every((id) => (pack.choices || []).some((c) => c.id === id))),
     "wars need an id, two factions, a truce item, and their compiled bough and choices",
   );

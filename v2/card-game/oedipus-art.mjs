@@ -50,6 +50,8 @@ export function jocastaWearyArt(world, id) {
 const CHTHONIC = {
   "greek-electra-aeschylus": "assets/greek-drama/chthonic-electra.png",
   "greek-orestes-aeschylus": "assets/greek-drama/chthonic-orestes.png",
+  "solar-flit": "assets/greek-drama/chthonic-helen.png",
+  "greek-menelaus-egypt": "assets/greek-drama/chthonic-menelaus.png",
 };
 export function cursedAtreidArt(world, id) {
   const person = world?.actors?.[id];

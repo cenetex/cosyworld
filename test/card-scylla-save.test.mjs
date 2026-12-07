@@ -194,20 +194,12 @@ describe("the Scylla takes the Charybdis's far ports", () => {
   });
 
   it("keeps a saved traveler in Egypt and lets them sail back to Pagasae", () => {
-    const fresh = createWorld();
+    const previous = createWorld();
     const harbor = "greek-harbor";
     const pilot = "greek-pagasae-pilot";
-    fresh.actors.vale.place = harbor;
-    fresh.actors.vale.visited.push(harbor);
-    fresh.crossings["pond-greek-harbor"].discovered = true;
-    fresh.actors.vale.place = "greek-argos-sanctuary";
-    const told = act(fresh, { kind: "talk", target: "greek-story-aeschylus-suppliant-women-second" });
-    told.actors.vale.place = harbor;
-    const previous = act(told, { kind: "talk", target: "greek-shipmaster" });
-    expect(previous.packs["greek-drama"].choices["greek-helen-account"]).toBe(
-      "egypt",
-    );
     previous.actors.vale.place = egypt;
+    previous.actors.vale.visited.push(harbor, egypt);
+    previous.crossings["pond-greek-harbor"].discovered = true;
     previous.packs["greek-drama"].revision = 36;
     delete previous.transports[scylla];
     delete previous.actors[pilot];
@@ -224,7 +216,7 @@ describe("the Scylla takes the Charybdis's far ports", () => {
     let world = load(previous);
     expect(world.actors.vale.place).toBe(egypt);
     expect(world.actors[pilot].place).toBe(pagasae);
-    expect(world.actors["greek-helen-egypt"].place).toBe(egypt);
+    expect(world.actors["greek-menelaus-egypt"].place).toBe(egypt);
     expect(world.routeKnowledge.vale).not.toContainEqual([egypt, harbor]);
     expect(world.routeKnowledge.vale).not.toContainEqual([harbor, egypt]);
     world = act(world, "wait");

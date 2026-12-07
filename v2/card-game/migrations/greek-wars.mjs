@@ -7,8 +7,8 @@ const made = (s, id) =>
   Boolean(s.items?.[id]) && (!usedUp(s, id) || s.items[id].history?.length > 0);
 const OLD_BOUGH = "greek-story-euripides-phoenician-women-object";
 const OLD_KEEPER = "greek-ismene";
-const NEW_BOUGH = "greek-war-thebes-argos-bough";
-const JOCASTA = "greek-story-euripides-phoenician-women-first";
+const NEW_BOUGH = "greek-olive-branch";
+const BOUGH_HOME = "greek-jocasta-rooms";
 const ENDED = [
   {
     peace: "greek-war-thebes-argos-peace",
@@ -25,9 +25,9 @@ const ENDED = [
 function carryOldBough(s) {
   const old = s.items?.[OLD_BOUGH];
   const holder = old && !usedUp(s, OLD_BOUGH) && rootHolder(s, OLD_BOUGH);
-  if (!s.actors?.[holder] || holder === OLD_KEEPER || s.items[NEW_BOUGH]) return;
-  s.items[NEW_BOUGH] = { holder: JOCASTA, history: [] };
-  if (s.memories?.[OLD_BOUGH]) s.memories[NEW_BOUGH] = structuredClone(s.memories[OLD_BOUGH]);
+  if (!s.actors?.[holder] || holder === OLD_KEEPER) return;
+  if (!s.items[NEW_BOUGH]) s.items[NEW_BOUGH] = { holder: BOUGH_HOME, history: [] };
+  if (s.memories?.[OLD_BOUGH]) s.memories[NEW_BOUGH] ??= structuredClone(s.memories[OLD_BOUGH]);
   mergeItems(s, { [OLD_BOUGH]: NEW_BOUGH });
 }
 

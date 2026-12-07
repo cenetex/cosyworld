@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "solar-temple",
   "packId": "cosyworld.solar-temple",
-  "revision": 2,
+  "revision": 3,
   "name": "Solar Temple",
   "description": "Four angels share five sunlit terraces above the clouds. A smaller bronze bell is missing from the Bell Court.",
   "entry": "solar-cloud-landing",
@@ -350,10 +350,145 @@
       "seed": "Flit, a bright-winged lookout who lands feet first and rarely quietly.",
       "text": "Flit wants to tell Jophiel which current lifts a flyer clear of the landing wall. She has tried it twice today.",
       "portrait": "assets/solar-temple/flit.webp",
+      "canonicalPerson": "helen",
       "tastes": {
         "likes": "a clear view and a fresh wind",
         "sore": "a warning waved aside"
       },
+      "poses": [
+        {
+          "requires": [
+            {
+              "kind": "level",
+              "actor": "solar-flit",
+              "tier": "mythic"
+            }
+          ],
+          "portrait": "assets/greek-drama/chthonic-helen.png",
+          "home": "greek-troy-beach",
+          "seed": "Helen of Troy and Egypt, seen clear at last beyond every phantom blamed for the war."
+        },
+        {
+          "requires": [
+            {
+              "kind": "level",
+              "actor": "solar-flit",
+              "tier": "rare"
+            },
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "item_at",
+                "item": "greek-shelter-blanket",
+                "place": "greek-troy-beach"
+              }
+            },
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "item_at",
+                "item": "greek-shelter-blanket",
+                "place": "greek-egypt-tomb"
+              }
+            },
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "item_at",
+                "item": "greek-olive-branch",
+                "place": "greek-troy-beach"
+              }
+            }
+          ],
+          "portrait": "assets/greek-drama/repertoire-greek-helen-troy.png",
+          "home": "greek-troy-beach",
+          "seed": "Helen on Homecoming Beach, asking for an olive bough while rumors still send Menelaus adrift.",
+          "want": {
+            "kind": "place",
+            "target": "greek-troy-beach",
+            "step": {
+              "verb": "lay",
+              "items": [
+                "greek-olive-branch"
+              ]
+            }
+          },
+          "lays": [
+            {
+              "fate": "exile",
+              "on": "greek-menelaus-egypt"
+            }
+          ]
+        },
+        {
+          "requires": [
+            {
+              "kind": "level",
+              "actor": "solar-flit",
+              "tier": "rare"
+            }
+          ],
+          "portrait": "assets/greek-drama/repertoire-greek-helen-troy.png",
+          "home": "greek-troy-beach",
+          "seed": "Helen on Homecoming Beach, heard in her own words.",
+          "want": {
+            "kind": "place",
+            "target": "greek-troy-beach",
+            "step": {
+              "verb": "lay",
+              "items": [
+                "greek-olive-branch"
+              ]
+            }
+          }
+        },
+        {
+          "requires": [
+            {
+              "kind": "level",
+              "actor": "solar-flit",
+              "tier": "uncommon"
+            }
+          ],
+          "portrait": "assets/greek-drama/repertoire-greek-helen-egypt.png",
+          "home": "greek-egypt-tomb",
+          "seed": "Helen beside Proteus’s tomb in Egypt, waiting for shelter and an honest witness.",
+          "want": {
+            "kind": "place",
+            "target": "greek-egypt-tomb",
+            "step": {
+              "verb": "lay",
+              "items": [
+                "greek-shelter-blanket"
+              ]
+            }
+          }
+        },
+        {
+          "requires": [
+            {
+              "kind": "actor_at",
+              "place": "greek-troy-beach",
+              "actors": [
+                "solar-flit"
+              ]
+            }
+          ],
+          "portrait": "assets/greek-drama/repertoire-greek-helen-troy.png"
+        },
+        {
+          "requires": [
+            {
+              "kind": "actor_at",
+              "place": "greek-egypt-tomb",
+              "actors": [
+                "solar-flit"
+              ]
+            }
+          ],
+          "portrait": "assets/greek-drama/repertoire-greek-helen-egypt.png"
+        }
+      ],
       "wants": [
         {
           "id": "conversation",

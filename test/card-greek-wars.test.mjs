@@ -88,15 +88,16 @@ describe("Thebes and Argos", () => {
       (a) => a.kind === "wait" && !a.sleep,
     );
     expect(entityActive(s, "greek-theseus")).toBe(false);
-    s = wait(hold(s, OIL, `${ATHENS_SPARTA}-bough`));
+    s = wait(hold(s, OIL, "greek-olive-branch"));
     s = give(
       give(s, OIL, "greek-aethra"),
-      `${ATHENS_SPARTA}-bough`,
+      "greek-olive-branch",
       "greek-aethra",
     );
     expect(s.usedUp).toContain(URN);
+    s.items["greek-olive-branch"].holder = "greek-jocasta-rooms";
     s = endWar(s, THEBES_ARGOS);
-    const bough = `${THEBES_ARGOS}-bough`;
+    const bough = "greek-olive-branch";
     expect(s.actors[s.items[bough].holder]).toBeUndefined();
     s = standAt(s, s.items[bough].holder);
     s = playWhere(s, (a) => a.kind === "take" && a.item === bough);
@@ -124,10 +125,11 @@ describe("Athens and Sparta", () => {
     );
     s = hold(s, "greek-wine-skin");
     expect(offered(s, `${ACHARNIANS}-second-answer`)).toBe(false);
+    s.items["greek-olive-branch"].holder = "greek-acharnae";
     s = takeBough(s, ATHENS_SPARTA);
-    expect(said(s)).toContain("Dicaeopolis puts an Athenian Olive Bough in your hands.");
+    expect(said(s)).toContain("Dicaeopolis puts an Olive Bough in your hands.");
     s = standAt(givePeace(s, ATHENS_SPARTA), "greek-acharnae");
-    expect(s.items[`${ATHENS_SPARTA}-bough`].holder).toBe("greek-acropolis");
+    expect(s.items["greek-olive-branch"].holder).toBe("greek-acropolis");
     expect(packRouteOpen(s, "greek-acharnae", "greek-acharnae-stall")).toBe(
       true,
     );
@@ -169,15 +171,14 @@ describe("a revision 56 save", () => {
     delete state.peace;
     const old = "greek-story-euripides-phoenician-women-object";
     s.items[old] = { holder: "vale", history: ["Turn 1: taken."] };
-    s.memories[old] = structuredClone(s.memories[`${THEBES_ARGOS}-bough`]);
-    delete s.items[`${THEBES_ARGOS}-bough`];
-    delete s.memories[`${THEBES_ARGOS}-bough`];
+    s.memories[old] = structuredClone(s.memories["greek-olive-branch"]);
+    s.items["greek-olive-branch"].holder = "greek-theseus";
     s = decodeSave(JSON.stringify(s));
     expect(s.packs[PACK].revision).toBe(packDefinition(PACK).revision);
     expect(s.packs[PACK].peace).toEqual([ATHENS_SPARTA]);
     expect(s.packs[PACK].receipts[`${ATHENS_SPARTA}-peace`]).toBeGreaterThan(2);
     expect(s.items[old]).toBeUndefined();
-    expect(s.items[`${THEBES_ARGOS}-bough`]).toMatchObject({
+    expect(s.items["greek-olive-branch"]).toMatchObject({
       holder: "vale",
       history: ["Turn 1: taken."],
     });

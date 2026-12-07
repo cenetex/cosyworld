@@ -174,11 +174,14 @@ function reachHelen(world, destination, evidence) {
     world = act(world, "ask", { item: evidence });
     expect(world.items[evidence].holder).toBe("vale");
   }
-  if (destination !== EGYPT && !knowsLane(world, "vale", PAGASAE, LEMNOS)) {
+  if (destination === EGYPT) {
+    learnLane(world, "vale", PAGASAE, EGYPT);
+  } else if (!knowsLane(world, "vale", PAGASAE, LEMNOS)) {
     if (!legalActions(world).some((a) => a.kind === "talk" && a.target === "greek-pagasae-pilot"))
       world = act(world, "wait");
     world = ajaxTalk(world, `lane:${PAGASAE}>${LEMNOS}`, { target: "greek-pagasae-pilot" });
     learnLane(world, "vale", LEMNOS, "greek-thrace");
+    learnLane(world, "vale", "greek-thrace", destination);
   }
   return sailTo(move(world, SCYLLA), destination);
 }
@@ -562,22 +565,16 @@ describe("incompatible histories become playable branches", () => {
       commit(arrived, "move", { target });
     };
 
-    world.actors[chooser].place = "greek-argos-sanctuary";
-    commit(chooser, "talk", { target: "greek-story-aeschylus-suppliant-women-second" });
-    world.actors[chooser].place = HARBOR;
-    const chosen = commit(chooser, "talk", { target: "greek-shipmaster" });
-    expect(stateOf(world).receipts["greek-helen-egypt"]).toBe(world.turn);
-    const account = `Established account: ${chosen.text}`;
+    world.actors[chooser].place = world.actors[witness].place = "greek-argos-sanctuary";
+    const chosen = commit(chooser, "talk", { target: "greek-story-aeschylus-suppliant-women-second" });
+    expect(stateOf(world).receipts["greek-helen-hear-two-songs"]).toBe(world.turn);
     expect(chosen.witnesses).toContain(witness);
     commit(arrived, "move", { target: HARBOR });
-    expect(stateOf(world).choices["greek-helen-account"]).toBe("egypt");
     expect(exits(load(scene(arrived)), HARBOR, arrived)).not.toContain(EGYPT);
-    expect(facts(arrived, HARBOR)).toContain(account);
-    expect(facts(chooser)).toContain(account);
-    expect(facts(witness)).toContain(account);
     expect(facts(arrived).join(" ")).not.toContain(chosen.text);
 
     world.actors[arrived].place = PAGASAE;
+    learnLane(world, arrived, PAGASAE, EGYPT);
     voyage(EGYPT);
     expect(facts(arrived).join(" ")).toContain("Proteus's Tomb in Egypt");
     expect(facts(arrived).join(" ")).not.toContain(chosen.text);
@@ -585,17 +582,10 @@ describe("incompatible histories become playable branches", () => {
     world.actors[arrived].place = HARBOR;
 
     world = reload(world);
-    expect(facts(arrived, HARBOR)).toContain(account);
     expect(facts(arrived).join(" ")).not.toContain(chosen.text);
   });
 
   it.each([
-    [
-      "a player in an unchosen branch",
-      (world) => {
-        world.actors.vale.place = "greek-egypt-tomb";
-      },
-    ],
     [
       "evidence stolen from an inactive account",
       (world) => {
@@ -603,7 +593,7 @@ describe("incompatible histories become playable branches", () => {
       },
     ],
     [
-      "a meeting with an inactive Helen",
+      "a meeting with a retired Helen",
       (world) => {
         stateOf(world).met["greek-helen-egypt"] = world.turn;
       },
@@ -625,41 +615,30 @@ describe("incompatible histories become playable branches", () => {
   });
 
   it.each([
-    ["egypt", "greek-egypt-tomb", "troy", "greek-troy-beach"],
-    ["troy", "greek-troy-beach", "egypt", "greek-egypt-tomb"],
+    ["egypt", "greek-egypt-tomb", "greek-troy-beach"],
+    ["troy", "greek-troy-beach", "greek-egypt-tomb"],
   ])(
-    "retains the %s Helen branch and what was given there",
-    (branch, destination, other, otherDestination) => {
+    "retains the %s Helen encounter and what was given there",
+    (branch, destination, otherDestination) => {
       const linen = "greek-shelter-blanket";
       let world = hearHelenSongs(harbor("opening"));
-      const choice = packDefinition(PACK).choices.find(
-        (c) => c.id === `greek-helen-${branch}`,
-      );
-      world = move(world, choice.at);
-      world = choose(world, choice.id);
-      if (choice.at !== HARBOR) world = move(world, HARBOR);
+      world.actors["solar-flit"].place = destination;
+      world.actors["greek-menelaus-egypt"].place = destination;
       expect(exits(world, HARBOR, "vale")).not.toContain(destination);
       expect(exits(world, HARBOR, "vale")).not.toContain(otherDestination);
       world = reachHelen(world, destination);
-      expect(knownActors(world)).toContain(`greek-helen-${branch}`);
-      expect(knownActors(world)).not.toContain(`greek-helen-${other}`);
-      expect(narrativeContext(world).speakers).not.toContain(
-        `greek-helen-${other}`,
-      );
+      expect(knownActors(world)).toContain("solar-flit");
+      expect(knownActors(world)).toContain("greek-menelaus-egypt");
       world = choose(world, `greek-hear-helen-${branch}`);
       world = walk(returnFromHelen(reload(world)), "pond", HARBOR);
-      expect(stateOf(world).choices["greek-helen-account"]).toBe(branch);
-      expect(exits(world, HARBOR, "vale")).not.toContain(otherDestination);
-
-      const forged = structuredClone(world);
-      stateOf(forged).choices["greek-helen-account"] = other;
-      expect(() => decodeSave(JSON.stringify(forged))).toThrow();
+      expect(stateOf(world).flags[`greek-helen-heard-${branch}`]).toBe(true);
 
       const response = branch === "egypt" ? "passage" : "shelter";
-      // Myrto has packed a load; the passage uses it up (rules 95).
       if (response === "passage")
         world = take(stowProvisions(world, HARBOR), "greek-provisions");
       else world.items[linen].holder = "vale";
+      world.actors["solar-flit"].place = destination;
+      world.actors["greek-menelaus-egypt"].place = destination;
       world = reachHelen(world, destination);
       world = choose(world, `greek-helen-${branch}-${response}`);
       expect(stateOf(world).choices["greek-helen-response"]).toBe(response);

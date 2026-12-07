@@ -26,7 +26,7 @@ import {
 const PACK = "greek-drama";
 const JOCASTA = "greek-story-euripides-phoenician-women-first";
 const ADRASTUS = "greek-adrastus";
-const BOUGH = `${THEBES_ARGOS}-bough`;
+const BOUGH = "greek-olive-branch";
 const THEBES_AND_ARGOS = ["greek-thebans", "greek-argives"];
 const world = () => createWorld({ seed: 1, packScopes: { [PACK]: "full" } });
 
@@ -64,7 +64,7 @@ describe("factions at war", () => {
 
   it("makes peace when one leader's bough is carried to the other", () => {
     let s = takeBough(world(), THEBES_ARGOS);
-    expect(s.log.some((e) => e.text?.startsWith("Jocasta puts a Theban Olive Bough in your hands."))).toBe(true);
+    expect(s.log.some((e) => e.text?.startsWith("Jocasta puts an Olive Bough in your hands."))).toBe(true);
     expect(s.items[BOUGH].holder).toBe("vale");
     s = givePeace(s, THEBES_ARGOS);
     expect(s.packs[PACK].peace).toEqual([THEBES_ARGOS]);
@@ -88,13 +88,12 @@ describe("factions at war", () => {
 
   it("checks factions and wars as pack data", () => {
     const greek = compiled.packs.find((p) => p.id === PACK);
-    const problems = (pack) => packProblems(pack, compiled.hub, compiled.packs.flatMap((p) => Object.keys(p.places)), compiled.packs.flatMap((p) => Object.keys(p.items || {})));
+    const problems = (pack) => packProblems(pack, compiled.hub, compiled.packs.flatMap((p) => Object.keys(p.places)), compiled.packs.flatMap((p) => Object.keys(p.items || {})), [], compiled.packs.flatMap((p) => Object.keys(p.avatars || {})));
     expect(problems(greek)).toEqual([]);
     expect(problems({ ...greek, wars: [{ ...greek.wars[0], factions: ["greek-thebans", "greek-thebans"] }] })).toContainEqual(expect.stringContaining("wars need"));
     const twice = { ...greek.factions, "greek-spartans": { ...greek.factions["greek-spartans"], members: [...greek.factions["greek-spartans"].members, ADRASTUS] } };
     expect(problems({ ...greek, factions: twice })).toContainEqual(expect.stringContaining("one faction each"));
     const source = { ...greek, items: { ...greek.items }, choices: greek.choices.filter((c) => !c.id.startsWith("greek-war-")) };
-    delete source.items[BOUGH];
     expect(expandWars(source).choices.filter((c) => c.id.startsWith(THEBES_ARGOS)).map((c) => c.on)).toEqual(["talk", "give"]);
   });
 });

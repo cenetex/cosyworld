@@ -112,7 +112,7 @@ describe("each resident opens on its own present thing", () => {
       consumes: ["greek-oil-flask", "greek-olive-branch"],
     });
     expect(packThings["greek-ash-urn"].home).toBe("greek-eleusis");
-    expect(packThings["greek-olive-branch"].home).toBe("greek-courtyard");
+    expect(packThings["greek-olive-branch"].home).toBe("greek-colonus");
     const ready = (at) => {
       const s = endWar(createWorld(), THEBES_ARGOS);
       s.packs["greek-drama"].met["greek-aethra"] = 0;

@@ -42,6 +42,8 @@ export function validatePackDefinition(pack) {
     compiled.hub,
     compiled.packs.flatMap((p) => Object.keys(p.places)),
     compiled.packs.flatMap((p) => Object.keys(p.items || {})),
+    [],
+    compiled.packs.flatMap((p) => Object.keys(p.avatars || {})),
   );
   if (problems.length)
     throw new Error(

@@ -123,11 +123,12 @@ describe("rules 95 item cycle", () => {
   it("accepts the loop and rejects data that could strand it", () => {
     const pack = packDefinition("greek-drama");
     const places = packDefinitions.flatMap((p) => Object.keys(p.places));
-    expect(packProblems(pack, hub, places, Object.keys(packThings))).toEqual([]);
+    const avatars = packDefinitions.flatMap((p) => Object.keys(p.avatars || {}));
+    expect(packProblems(pack, hub, places, Object.keys(packThings), [], avatars)).toEqual([]);
     const broken = (edit) => {
       const copy = structuredClone(pack);
       edit(copy);
-      return packProblems(copy, hub, places, Object.keys(packThings)).join("; ");
+      return packProblems(copy, hub, places, Object.keys(packThings), [], avatars).join("; ");
     };
     for (const edit of [
       (p) => delete p.items["greek-oil-flask"].home,

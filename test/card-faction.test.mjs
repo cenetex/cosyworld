@@ -244,7 +244,7 @@ describe("at ease or aroused, read from where things are", () => {
     expect(
       factionTable(s).map((f) => [f.id, f.atEase, f.guardAt, f.guarding, f.post?.to ?? null]),
     ).toEqual([
-      ["greek-thebans", false, "greek-north-gate", "greek-city-road-fork", null],
+      ["greek-thebans", true, "greek-north-gate", "greek-city-road-fork", null],
       ["greek-argives", true, CROSSROADS, null, null],
       ["greek-athenians", true, "greek-road-athens-piraeus", "greek-piraeus", null],
       ["greek-spartans", true, "greek-road-cithaeron-eleusis", null, null],

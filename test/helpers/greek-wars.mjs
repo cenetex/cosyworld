@@ -33,21 +33,37 @@ export function waitUntil(world, ready, actor = "vale", limit = 12) {
   return world;
 }
 
+export const warBoughId = (id) =>
+  pack().wars.find((war) => war.id === id).item;
+
 export function takeBough(world, id, actor = "vale") {
   const [offerer] = leaders(id);
-  const bough = `${id}-bough`;
-  let s = standAt(world, world.actors[offerer].place, actor);
-  for (let i = 0; i < 4 && s.items[bough].holder !== actor; i++) {
-    s = waitUntil(s, (w) => legalActions(w, actor).some((a) => a.kind === "talk" && a.target === offerer), actor);
-    s = playWhere(s, (a) => a.kind === "talk" && a.target === offerer, actor);
+  const bough = warBoughId(id);
+  const at = world.actors[offerer].place;
+  let s = world;
+  if (s.items[bough].holder === actor) return s;
+  if (s.items[bough].holder === offerer || s.items[bough].holder === at) {
+    s = standAt(s, at, actor);
+    for (let i = 0; i < 4 && s.items[bough].holder !== actor; i++) {
+      s = waitUntil(s, (w) => legalActions(w, actor).some((a) => a.kind === "talk" && a.target === offerer), actor);
+      s = playWhere(s, (a) => a.kind === "talk" && a.target === offerer, actor);
+    }
+    if (s.items[bough].holder !== actor) throw new Error(`${offerer} never offered ${bough}`);
+    return s;
   }
-  if (s.items[bough].holder !== actor) throw new Error(`${offerer} never offered ${bough}`);
-  return s;
+  const holder = s.items[bough].holder;
+  if (s.actors[holder]) {
+    s = standAt(s, s.actors[holder].place, actor);
+    s = waitUntil(s, (w) => legalActions(w, actor).some((a) => a.kind === "ask" && a.target === holder && a.item === bough), actor);
+    return playWhere(s, (a) => a.kind === "ask" && a.target === holder && a.item === bough, actor);
+  }
+  s = standAt(s, holder, actor);
+  return playWhere(s, (a) => a.kind === "take" && a.item === bough, actor);
 }
 
 export function givePeace(world, id, actor = "vale") {
   const [, receiver] = leaders(id);
-  const bough = `${id}-bough`;
+  const bough = warBoughId(id);
   const gives = (a) => a.kind === "give" && a.target === receiver && a.item === bough;
   let s = standAt(world, world.actors[receiver].place, actor);
   s = waitUntil(s, (w) => legalActions(w, actor).some(gives), actor);
@@ -58,6 +74,7 @@ export function endWar(world, id, actor = "vale") {
   if (world.packs["greek-drama"].peace.includes(id)) return world;
   const back = world.actors[actor].place;
   let s = world;
-  if (s.items[`${id}-bough`].holder !== actor) s = takeBough(s, id, actor);
+  const bough = warBoughId(id);
+  if (s.items[bough].holder !== actor) s = takeBough(s, id, actor);
   return standAt(givePeace(s, id, actor), back, actor);
 }

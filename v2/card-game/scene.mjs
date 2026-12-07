@@ -92,7 +92,10 @@ export function portrait(id, facing = null, world = null, listenerOffering = tru
   const shade = !corpse && playerShadeArt(world, id);
   if (shade) return shade;
   const solar = solarForm(world, id);
-  if (solar) {
+  const cursedAtreid = cursedAtreidArt(world, id);
+  const pose = residentPose(world, id, listenerOffering);
+  const greekHelen = Boolean(solar?.name && (pose || cursedAtreid));
+  if (solar && !greekHelen) {
     const mood = moodOf(world, id);
     const role = corpse || world.actors[id].sleeping ? "sleep" : mood === "happy" || mood === "sad" ? mood : null;
     return `./${solar.art}${role ? `-${role}` : ""}.webp`;
@@ -106,9 +109,7 @@ export function portrait(id, facing = null, world = null, listenerOffering = tru
     id, world ? levelOf(world, id) : 0, moodOf(world, id) || "neutral",
   );
   if (tierArt) return `./${tierArt}`;
-  const cursedAtreid = cursedAtreidArt(world, id);
   if (cursedAtreid) return `./${cursedAtreid}`;
-  const pose = residentPose(world, id, listenerOffering);
   const blindOedipus = !pose && oedipusBlindArt(world, id);
   if (blindOedipus) return `./${blindOedipus}`;
   const wearyJocasta = !pose && jocastaWearyArt(world, id);

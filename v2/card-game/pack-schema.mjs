@@ -222,9 +222,9 @@ export function observationProblems(definitions, catalog) {
 }
 
 // Media lives in the pack's own folder under the card table's assets.
-export const mediaPathOk = (pack, path) =>
+export const mediaPathOk = (pack, path, crossPack = false) =>
   typeof path === "string" &&
-  (new RegExp(`^assets/${pack}/[a-z0-9-]+\\.(?:png|svg|webp)$`).test(path) ||
+  (new RegExp(`^assets/${crossPack ? "[a-z0-9-]+" : pack}/[a-z0-9-]+\\.(?:png|svg|webp)$`).test(path) ||
     /^assets\/(?:shared\/(?:characters|places|items)|fates\/avatars)\/[a-z0-9-]+\.(png|webp)$/.test(
       path,
     ));
@@ -238,7 +238,7 @@ export function packProblems(
   hub,
   mountedPlaces = [],
   mountedItems = [],
-  warnings = [],
+  warnings = [], mountedAvatars = [],
 ) {
   const problems = [];
   const check = (ok, message) => {
@@ -633,7 +633,7 @@ export function packProblems(
         intOk(w.step.items.length, 1, 3) &&
         new Set(w.step.items).size === w.step.items.length &&
         w.step.items.every(
-          (item) => owns(items, item) || hub.items.includes(item),
+          (item) => owns(items, item) || hub.items.includes(item) || mountedItems.includes(item),
         ) &&
         (w.step.finish === undefined || idOk(w.step.finish))) ||
       (w.kind === "item" && avatars[id]?.watchItem &&
@@ -649,14 +649,14 @@ export function packProblems(
               hub.avatars.includes(w.step.with)))) &&
         (w.step.at === undefined || owns(places, w.step.at)))) &&
     (w.kind === "item"
-      ? owns(items, w.target) || hub.items.includes(w.target)
+      ? owns(items, w.target) || hub.items.includes(w.target) || mountedItems.includes(w.target)
       : w.kind === "place"
-        ? owns(places, w.target) || hub.places.includes(w.target)
+        ? owns(places, w.target) || hub.places.includes(w.target) || mountedPlaces.includes(w.target)
         : w.kind === "connect"
           ? w.target === "humans"
           : w.kind === "person" &&
             w.target !== id &&
-            (owns(avatars, w.target) || hub.avatars.includes(w.target)));
+            (owns(avatars, w.target) || hub.avatars.includes(w.target) || mountedAvatars.includes(w.target)));
   for (const [id, a] of Object.entries(avatars)) {
     check(
       keysOk(a, [
@@ -774,10 +774,10 @@ export function packProblems(
             a.poses.every(
               (p) =>
                 keysOk(p, ["portrait", "at", "requires", "scale", ...FORM_KEYS]) &&
-                poseFormOk(p, { place: (h) => owns(places, h), seed: (t) => textOk(t, 120), want: (w) => wantOk(w, id), avatar: (x) => x !== id && owns(avatars, x) }) &&
-                mediaPathOk(pack.id, p.portrait) &&
+                poseFormOk(p, { place: (h) => owns(places, h) || mountedPlaces.includes(h), seed: (t) => textOk(t, 120), want: (w) => wantOk(w, id), avatar: (x) => x !== id && (owns(avatars, x) || mountedAvatars.includes(x)) }) &&
+                mediaPathOk(pack.id, p.portrait, mountedAvatars.length > 0) &&
                 (p.at !== undefined || p.requires !== undefined) &&
-                (p.at === undefined || owns(places, p.at)) &&
+                (p.at === undefined || owns(places, p.at) || mountedPlaces.includes(p.at)) &&
                 (p.scale === undefined ||
                   (typeof p.scale === "number" &&
                     p.scale >= 0.3 &&
@@ -1050,7 +1050,7 @@ export function packProblems(
         case "item_at":
           ok =
             keysOk(c, ["kind", "item", "place"]) &&
-            owns(items, c.item) &&
+            (owns(items, c.item) || mountedItems.includes(c.item)) &&
             anyPlace(c.place);
           break;
         case "met":
@@ -1412,7 +1412,7 @@ export function packProblems(
           c.on === "meet" ||
           c.on === "wait" ||
           (c.on === "depart" && Boolean(avatars[c.subject])) ||
-          (c.on === "talk" && Boolean(avatars[c.subject])) ||
+          (c.on === "talk" && (Boolean(avatars[c.subject]) || mountedAvatars.includes(c.subject))) ||
           // A hold choice is for the one traveler its item belongs to.
           (c.on === "hold" &&
             Boolean(items[c.subject]) &&
@@ -1427,12 +1427,12 @@ export function packProblems(
             (c.requires || []).some(
               (r) => r.kind === "holding" && r.role === "actor",
             ) &&
-            Boolean(avatars[c.subject]))) &&
+            (Boolean(avatars[c.subject]) || mountedAvatars.includes(c.subject)))) &&
         (c.for === undefined || humanAvatarIds.includes(c.for)) &&
         (c.archived === undefined || c.archived === true) &&
         (c.humanOnly === undefined || c.humanOnly === true) &&
         !choiceIds.has(c.id) &&
-        own.includes(c.subject) &&
+        (own.includes(c.subject) || mountedAvatars.includes(c.subject)) &&
         owns(places, c.at) &&
         proseOk(c.label, 120) &&
         proseOk(c.text, 600) &&
@@ -1472,7 +1472,7 @@ export function packProblems(
           keysOk(e, ["kind", "level"]) &&
           intOk(e.level, 1, 3) &&
           (c.on === "meet" || c.on === "talk" || (c.on === "give" && c.humanOnly)) &&
-          Boolean(avatars[c.subject]);
+          (Boolean(avatars[c.subject]) || mountedAvatars.includes(c.subject));
       if (e.kind === "give_item")
         valid =
           keysOk(e, ["kind", "item"]) && owns(items, e.item) && c.on !== "meet";
@@ -1713,7 +1713,7 @@ export function packProblems(
     for (const c of choices.filter((c) => r.choices.includes(c.id)))
       check(
         r.places.includes(c.at) &&
-          [...r.places, ...r.avatars, ...r.items].includes(c.subject),
+          [...r.places, ...r.avatars, ...r.items, ...mountedAvatars].includes(c.subject),
         "release choice is unavailable",
       );
     const reachable = new Set([pack.entry]);
@@ -2037,9 +2037,9 @@ export function packProblems(
 // raises the giver's trust by a plain Give; a pack `on: "give"` choice for the
 // same resident and item takes the Give first, so no trust is raised. Author
 // a `trust` effect on that choice, or drop the choice.
-export function packWarnings(pack, hub, mountedPlaces, mountedItems) {
+export function packWarnings(pack, hub, mountedPlaces, mountedItems, mountedAvatars) {
   const warnings = [];
-  if (hub) packProblems(pack, hub, mountedPlaces, mountedItems, warnings);
+  if (hub) packProblems(pack, hub, mountedPlaces, mountedItems, warnings, mountedAvatars);
   for (const [id, a] of Object.entries(pack?.avatars || {})) {
     const wanted = new Set(
       (Array.isArray(a?.wants) ? a.wants : [])

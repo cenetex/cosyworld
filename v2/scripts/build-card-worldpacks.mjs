@@ -66,27 +66,18 @@ const packs = sources.map(([id, source, bridge]) => {
 const seen = new Map();
 problems.push(...packCompositionProblems(packs));
 const observationIds = new Set((table.hub.observations || []).map((d) => d.id));
+const mountedPlaces = packs.flatMap((p) => Object.keys(p.places));
+const mountedItems = packs.flatMap((p) => Object.keys(p.items || {}));
+const mountedAvatars = packs.flatMap((p) => Object.keys(p.avatars || {}));
 for (const pack of packs) {
-  for (const note of packWarnings(
-    pack,
-    table.hub,
-    packs.flatMap((p) => Object.keys(p.places)),
-    packs.flatMap((p) => Object.keys(p.items || {})),
-  ))
+  for (const note of packWarnings(pack, table.hub, mountedPlaces, mountedItems, mountedAvatars))
     console.warn(`warning: ${note}`);
   for (const d of pack.observations || []) {
     if (observationIds.has(d.id))
       problems.push(`duplicate observation ${d.id}`);
     observationIds.add(d.id);
   }
-  problems.push(
-    ...packProblems(
-      pack,
-      table.hub,
-      packs.flatMap((p) => Object.keys(p.places)),
-      packs.flatMap((p) => Object.keys(p.items || {})),
-    ),
-  );
+  problems.push(...packProblems(pack, table.hub, mountedPlaces, mountedItems, [], mountedAvatars));
   for (const id of [
     ...Object.keys(pack.places || {}),
     ...Object.keys(pack.avatars || {}),

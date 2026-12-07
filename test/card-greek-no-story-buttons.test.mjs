@@ -44,8 +44,8 @@ describe("Greek story choices are plain plays", () => {
       flat(a).some((r) => flat(b).some((q) => clash(r, q) || clash(q, r))) ||
       flat(b).some((q) => q.kind === "receipt" && q.choiceId === a.id);
     const settling = live.filter((c) => c.on === "talk" && picks(c).length &&
-      /-answer$|^greek-helen-(?:egypt|troy)$/u.test(c.id));
-    expect(settling.length).toBeGreaterThanOrEqual(26);
+      /-answer$/u.test(c.id));
+    expect(settling.length).toBeGreaterThanOrEqual(24);
     for (const d of settling)
       for (const o of live.slice(live.indexOf(d) + 1))
         if (o.on === "talk" && o.subject === d.subject && o.at === d.at &&

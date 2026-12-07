@@ -402,24 +402,15 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 107,
+      "revision": 108,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
       "entry": "greek-harbor",
       "continuity": {
         "startingEra": "theban-aftermath",
-        "policy": "The shores and districts preserve their plays’ own generations and rival accounts. Older Theban districts precede the burial, and the Sea reaches mythic and historical shores. A saved Helen account opens its own people and places. Local outcomes are saved where they happen.",
-        "groups": [
-          {
-            "key": "greek-helen-account",
-            "options": [
-              "egypt",
-              "troy"
-            ],
-            "initial": "uncommitted"
-          }
-        ]
+        "policy": "The shores and districts preserve their plays’ own generations and rival accounts. Older Theban districts precede the burial, and the Sea reaches mythic and historical shores. Local outcomes are saved where they happen.",
+        "groups": []
       },
       "coverage": {
         "works": 44,
@@ -1447,14 +1438,7 @@
           "name": "The Homecoming Beach",
           "seed": "The Scylla calls here from Thrace. The same course leads back to the Thracian shore.",
           "exits": [],
-          "backdrop": "assets/greek-drama/homecoming-beach-day.webp",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-helen-account",
-              "value": "troy"
-            }
-          ]
+          "backdrop": "assets/greek-drama/homecoming-beach-day.webp"
         },
         "greek-lemnos": {
           "name": "The Lemnian Cave",
@@ -1471,14 +1455,7 @@
         "greek-egypt-tomb": {
           "name": "Proteus's Tomb in Egypt",
           "exits": [],
-          "backdrop": "assets/greek-drama/helen-egypt-tomb-day.webp",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-helen-account",
-              "value": "egypt"
-            }
-          ]
+          "backdrop": "assets/greek-drama/helen-egypt-tomb-day.webp"
         },
         "greek-tauris": {
           "name": "Temple of Artemis in Tauris",
@@ -3423,98 +3400,133 @@
             "sore": "travelers who expect death to erase consequences"
           }
         },
-        "greek-helen-egypt": {
-          "name": "Helen",
-          "place": "greek-egypt-tomb",
-          "home": "greek-egypt-tomb",
-          "values": {},
-          "seed": "Helen, wife of Menelaus, in Egypt.",
-          "portrait": "assets/greek-drama/repertoire-greek-helen-egypt.png",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-helen-account",
-              "value": "egypt"
-            }
-          ],
-          "canonicalPerson": "helen",
-          "tastes": {
-            "likes": "being heard in her own words",
-            "sore": "others deciding her identity from a rumor"
-          },
-          "sealed": {
-            "at": "greek-egypt-tomb"
-          }
-        },
         "greek-menelaus-egypt": {
           "name": "Menelaus",
           "place": "greek-egypt-tomb",
           "home": "greek-egypt-tomb",
-          "values": {},
-          "seed": "Menelaus, King of Sparta, in Egypt.",
+          "values": {
+            "greek-provisions": 5,
+            "greek-olive-branch": 5
+          },
+          "want": {
+            "kind": "place",
+            "target": "greek-egypt-tomb",
+            "step": {
+              "verb": "lay",
+              "items": [
+                "greek-provisions"
+              ]
+            }
+          },
+          "seed": "Menelaus, King of Sparta, shipwrecked beside Proteus’s tomb in Egypt.",
           "portrait": "assets/greek-drama/repertoire-greek-menelaus-egypt.png",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-helen-account",
-              "value": "egypt"
-            }
-          ],
           "canonicalPerson": "menelaus",
           "tastes": {
             "likes": "a reliable witness, provisions for the crew",
             "sore": "confident claims without a source"
           },
-          "sealed": {
-            "at": "greek-egypt-tomb"
-          }
-        },
-        "greek-helen-troy": {
-          "name": "Helen",
-          "startLevel": 6,
-          "place": "greek-troy-beach",
-          "home": "greek-troy-beach",
-          "values": {},
-          "seed": "Helen, wife of Menelaus, home from Troy.",
-          "portrait": "assets/greek-drama/repertoire-greek-helen-troy.png",
-          "requires": [
+          "poses": [
             {
-              "kind": "choice",
-              "key": "greek-helen-account",
-              "value": "troy"
-            }
-          ],
-          "canonicalPerson": "helen",
-          "tastes": {
-            "likes": "being heard in her own words",
-            "sore": "others deciding her identity from a rumor"
-          },
-          "sealed": {
-            "at": "greek-troy-beach"
-          }
-        },
-        "greek-menelaus-troy": {
-          "name": "Menelaus",
-          "place": "greek-troy-beach",
-          "home": "greek-troy-beach",
-          "values": {},
-          "seed": "Menelaus, King of Sparta, home from Troy.",
-          "portrait": "assets/greek-drama/repertoire-greek-menelaus-troy.png",
-          "requires": [
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-menelaus-egypt",
+                  "tier": "epic"
+                }
+              ],
+              "portrait": "assets/greek-drama/chthonic-menelaus.png",
+              "home": "greek-troy-beach",
+              "seed": "Menelaus, King of Sparta, returned across the sea with his house and Helen at peace."
+            },
             {
-              "kind": "choice",
-              "key": "greek-helen-account",
-              "value": "troy"
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-menelaus-egypt",
+                  "tier": "rare"
+                },
+                {
+                  "kind": "choice_unset",
+                  "key": "greek-helen-response"
+                }
+              ],
+              "portrait": "assets/greek-drama/repertoire-greek-menelaus-troy.png",
+              "home": "greek-troy-beach",
+              "seed": "Menelaus on Homecoming Beach, haunted by two stories of Helen while rumor turns her name to raving.",
+              "want": {
+                "kind": "place",
+                "target": "greek-troy-beach",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "greek-olive-branch"
+                  ]
+                }
+              },
+              "lays": [
+                {
+                  "fate": "raving",
+                  "on": "solar-flit"
+                }
+              ]
+            },
+            {
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-menelaus-egypt",
+                  "tier": "rare"
+                }
+              ],
+              "portrait": "assets/greek-drama/repertoire-greek-menelaus-troy.png",
+              "home": "greek-troy-beach",
+              "seed": "Menelaus on Homecoming Beach, waiting for a bough of peace before sailing for Sparta.",
+              "want": {
+                "kind": "place",
+                "target": "greek-troy-beach",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "greek-olive-branch"
+                  ]
+                }
+              }
+            },
+            {
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-menelaus-egypt",
+                  "tier": "uncommon"
+                }
+              ],
+              "portrait": "assets/greek-drama/repertoire-greek-menelaus-troy.png",
+              "home": "greek-troy-beach",
+              "seed": "Menelaus, King of Sparta, home from Troy.",
+              "want": {
+                "kind": "place",
+                "target": "greek-troy-beach",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "greek-provisions"
+                  ]
+                }
+              }
+            },
+            {
+              "requires": [
+                {
+                  "kind": "actor_at",
+                  "place": "greek-troy-beach",
+                  "actors": [
+                    "greek-menelaus-egypt"
+                  ]
+                }
+              ],
+              "portrait": "assets/greek-drama/repertoire-greek-menelaus-troy.png"
             }
-          ],
-          "canonicalPerson": "menelaus",
-          "tastes": {
-            "likes": "a reliable witness, provisions for the crew",
-            "sore": "confident claims without a source"
-          },
-          "sealed": {
-            "at": "greek-troy-beach"
-          }
+          ]
         },
         "greek-electra-aeschylus": {
           "name": "Electra",
@@ -6783,26 +6795,17 @@
         "greek-olive-branch": {
           "name": "Olive Bough",
           "startLevel": 15,
-          "holder": "greek-theseus",
+          "holder": "greek-jocasta-rooms",
           "art": "assets/greek-drama/olive-branch.webp",
           "seed": "An olive bough bound with wool, carried between enemies to ask for peace.",
-          "requires": [
-            {
-              "kind": "any",
-              "conditions": [
-                {
-                  "kind": "met",
-                  "actor": "greek-theseus"
-                },
-                {
-                  "kind": "item_at",
-                  "item": "greek-olive-branch",
-                  "place": "greek-athens"
-                }
-              ]
-            }
-          ],
-          "home": "greek-courtyard",
+          "home": "greek-colonus",
+          "locked": {
+            "by": "greek-colonus",
+            "consumes": [
+              "greek-olive-sprig",
+              "greek-wool-fillets"
+            ]
+          },
           "absentReturn": true
         },
         "greek-ash-urn": {
@@ -7471,42 +7474,6 @@
           "home": "greek-sanctuary",
           "startsUsed": true,
           "absentReturn": true
-        },
-        "greek-war-thebes-argos-bough": {
-          "type": "greek-olive-branch",
-          "name": "Theban Olive Bough",
-          "holder": "greek-story-euripides-phoenician-women-first",
-          "home": "greek-jocasta-rooms",
-          "absentReturn": true,
-          "reservedUntil": [
-            {
-              "kind": "at_peace",
-              "factions": [
-                "greek-thebans",
-                "greek-argives"
-              ]
-            }
-          ],
-          "art": "assets/greek-drama/olive-branch.webp",
-          "startLevel": 15
-        },
-        "greek-war-athens-sparta-bough": {
-          "type": "greek-olive-branch",
-          "name": "Athenian Olive Bough",
-          "holder": "greek-story-aristophanes-acharnians-first",
-          "home": "greek-acharnae",
-          "absentReturn": true,
-          "reservedUntil": [
-            {
-              "kind": "at_peace",
-              "factions": [
-                "greek-athenians",
-                "greek-spartans"
-              ]
-            }
-          ],
-          "art": "assets/greek-drama/olive-branch.webp",
-          "startLevel": 15
         }
       },
       "routes": [
@@ -7900,68 +7867,10 @@
           "on": "talk"
         },
         {
-          "id": "greek-helen-egypt",
-          "subject": "greek-shipmaster",
-          "at": "greek-harbor",
-          "humanOnly": true,
-          "on": "talk",
-          "text": "Myrto tells the Egyptian story: Helen sat out the war beside Proteus’s tomb while a phantom went to Troy. She sends you to Pagasae, where the Scylla can take you to the tomb.",
-          "requires": [
-            {
-              "kind": "choice_unset",
-              "key": "greek-helen-account"
-            },
-            {
-              "kind": "flag",
-              "key": "greek-helen-songs-heard",
-              "value": true
-            }
-          ],
-          "effects": [
-            {
-              "kind": "choose",
-              "key": "greek-helen-account",
-              "value": "egypt"
-            }
-          ]
-        },
-        {
-          "id": "greek-helen-troy",
-          "subject": "greek-elder",
-          "at": "greek-well",
-          "humanOnly": true,
-          "on": "talk",
-          "text": "The Elder sings Helen home from Troy, with no phantom in her place. He sends you to the Scylla at Pagasae to ask Philon for the Lemnos course, then to sail on by Thrace to Homecoming Beach.",
-          "requires": [
-            {
-              "kind": "choice_unset",
-              "key": "greek-helen-account"
-            },
-            {
-              "kind": "flag",
-              "key": "greek-helen-songs-heard",
-              "value": true
-            }
-          ],
-          "effects": [
-            {
-              "kind": "choose",
-              "key": "greek-helen-account",
-              "value": "troy"
-            }
-          ]
-        },
-        {
           "id": "greek-hear-helen-egypt",
-          "subject": "greek-helen-egypt",
+          "subject": "solar-flit",
           "at": "greek-egypt-tomb",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-helen-account",
-              "value": "egypt"
-            }
-          ],
+          "requires": [],
           "effects": [
             {
               "kind": "set_flag",
@@ -7977,9 +7886,11 @@
           "at": "greek-egypt-tomb",
           "requires": [
             {
-              "kind": "choice",
-              "key": "greek-helen-account",
-              "value": "egypt"
+              "kind": "actor_at",
+              "place": "greek-egypt-tomb",
+              "actors": [
+                "greek-menelaus-egypt"
+              ]
             },
             {
               "kind": "flag",
@@ -8016,14 +7927,9 @@
         },
         {
           "id": "greek-helen-egypt-shelter",
-          "subject": "greek-helen-egypt",
+          "subject": "solar-flit",
           "at": "greek-egypt-tomb",
           "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-helen-account",
-              "value": "egypt"
-            },
             {
               "kind": "flag",
               "key": "greek-helen-heard-egypt",
@@ -8060,15 +7966,9 @@
         },
         {
           "id": "greek-hear-helen-troy",
-          "subject": "greek-helen-troy",
+          "subject": "solar-flit",
           "at": "greek-troy-beach",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-helen-account",
-              "value": "troy"
-            }
-          ],
+          "requires": [],
           "effects": [
             {
               "kind": "set_flag",
@@ -8080,14 +7980,9 @@
         },
         {
           "id": "greek-helen-troy-passage",
-          "subject": "greek-menelaus-troy",
+          "subject": "greek-menelaus-egypt",
           "at": "greek-troy-beach",
           "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-helen-account",
-              "value": "troy"
-            },
             {
               "kind": "flag",
               "key": "greek-helen-heard-troy",
@@ -8123,16 +8018,11 @@
         },
         {
           "id": "greek-helen-troy-shelter",
-          "subject": "greek-helen-troy",
+          "subject": "solar-flit",
           "at": "greek-troy-beach",
           "humanOnly": true,
           "text": "Helen spreads the linen under her awning and makes room there for its bearer. She shares a cup of her own wine.",
           "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-helen-account",
-              "value": "troy"
-            },
             {
               "kind": "flag",
               "key": "greek-helen-heard-troy",
@@ -13747,13 +13637,8 @@
           "workId": "euripides-helen",
           "subject": "greek-pagasae-pilot",
           "at": "greek-pagasae",
-          "text": "Philon hears that Menelaus has agreed to sail from Proteus’s shore. He clears a berth at the mooring stones for the Spartan ship.",
+          "text": "Philon hears that Menelaus has agreed to sail. He clears a berth at the mooring stones for the Spartan ship.",
           "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-helen-account",
-              "value": "egypt"
-            },
             {
               "kind": "choice",
               "key": "greek-helen-response",
@@ -13786,13 +13671,8 @@
           "at": "greek-argos-sanctuary",
           "on": "talk",
           "humanOnly": true,
-          "text": "The Danaid leader remembers the Egyptian shore her sisters fled. Sailors there say Helen waited out the war beside Proteus’s tomb while a phantom went to Troy, but the Theban song keeps her at Troy. Myrto the shipmaster tells the Egyptian story, and the Chorus Elder at the well sings the Trojan one.",
-          "requires": [
-            {
-              "kind": "choice_unset",
-              "key": "greek-helen-account"
-            }
-          ],
+          "text": "The Danaid leader remembers the Egyptian shore her sisters fled. Sailors there say Helen waited out the war beside Proteus’s tomb while a phantom went to Troy, while other songs keep her at Homecoming Beach. Both shores lie open to the Scylla’s sail.",
+          "requires": [],
           "effects": [
             {
               "kind": "set_flag",
@@ -14713,8 +14593,8 @@
           "at": "greek-jocasta-rooms",
           "on": "talk",
           "humanOnly": true,
-          "text": "Jocasta puts a Theban Olive Bough in your hands. “Carry it to Adrastus. If the Argives take it, the Thebans and the Argives are at peace.”",
-          "fullHandsText": "Jocasta holds out a Theban Olive Bough, but your hands are full.",
+          "text": "Jocasta puts an Olive Bough in your hands. “Carry it to Adrastus. If the Argives take it, the Thebans and the Argives are at peace.”",
+          "fullHandsText": "Jocasta holds out an Olive Bough, but your hands are full.",
           "requires": [
             {
               "kind": "at_war",
@@ -14724,15 +14604,25 @@
               ]
             },
             {
-              "kind": "holding",
-              "item": "greek-war-thebes-argos-bough",
-              "actor": "greek-story-euripides-phoenician-women-first"
+              "kind": "any",
+              "conditions": [
+                {
+                  "kind": "holding",
+                  "item": "greek-olive-branch",
+                  "actor": "greek-story-euripides-phoenician-women-first"
+                },
+                {
+                  "kind": "item_at",
+                  "item": "greek-olive-branch",
+                  "place": "greek-jocasta-rooms"
+                }
+              ]
             }
           ],
           "effects": [
             {
               "kind": "give_item",
-              "item": "greek-war-thebes-argos-bough"
+              "item": "greek-olive-branch"
             }
           ]
         },
@@ -14742,7 +14632,7 @@
           "at": "greek-eleusis",
           "on": "give",
           "humanOnly": true,
-          "text": "Adrastus takes the Theban Olive Bough and lays it on the altar. The Thebans and the Argives are at peace, and Thebes gives up the Argive dead to their mothers at Eleusis.",
+          "text": "Adrastus takes the Olive Bough and lays it on the altar. The Thebans and the Argives are at peace, and Thebes gives up the Argive dead to their mothers at Eleusis.",
           "requires": [
             {
               "kind": "at_war",
@@ -14753,7 +14643,7 @@
             },
             {
               "kind": "holding",
-              "item": "greek-war-thebes-argos-bough",
+              "item": "greek-olive-branch",
               "role": "actor"
             }
           ],
@@ -14767,7 +14657,7 @@
             },
             {
               "kind": "place_item",
-              "item": "greek-war-thebes-argos-bough",
+              "item": "greek-olive-branch",
               "place": "greek-eleusis"
             },
             {
@@ -14782,8 +14672,8 @@
           "at": "greek-acharnae",
           "on": "talk",
           "humanOnly": true,
-          "text": "Dicaeopolis puts an Athenian Olive Bough in your hands. “Carry it to Lampito. If the Spartans take it, the Athenians and the Spartans are at peace.”",
-          "fullHandsText": "Dicaeopolis holds out an Athenian Olive Bough, but your hands are full.",
+          "text": "Dicaeopolis puts an Olive Bough in your hands. “Carry it to Lampito. If the Spartans take it, the Athenians and the Spartans are at peace.”",
+          "fullHandsText": "Dicaeopolis holds out an Olive Bough, but your hands are full.",
           "requires": [
             {
               "kind": "at_war",
@@ -14793,15 +14683,25 @@
               ]
             },
             {
-              "kind": "holding",
-              "item": "greek-war-athens-sparta-bough",
-              "actor": "greek-story-aristophanes-acharnians-first"
+              "kind": "any",
+              "conditions": [
+                {
+                  "kind": "holding",
+                  "item": "greek-olive-branch",
+                  "actor": "greek-story-aristophanes-acharnians-first"
+                },
+                {
+                  "kind": "item_at",
+                  "item": "greek-olive-branch",
+                  "place": "greek-acharnae"
+                }
+              ]
             }
           ],
           "effects": [
             {
               "kind": "give_item",
-              "item": "greek-war-athens-sparta-bough"
+              "item": "greek-olive-branch"
             }
           ]
         },
@@ -14811,7 +14711,7 @@
           "at": "greek-acropolis",
           "on": "give",
           "humanOnly": true,
-          "text": "Lampito takes the Athenian Olive Bough and lays it on the treasury steps. The Athenians and the Spartans are at peace, and the Megarian may sell at Acharnae again.",
+          "text": "Lampito takes the Olive Bough and lays it on the treasury steps. The Athenians and the Spartans are at peace, and the Megarian may sell at Acharnae again.",
           "requires": [
             {
               "kind": "at_war",
@@ -14822,7 +14722,7 @@
             },
             {
               "kind": "holding",
-              "item": "greek-war-athens-sparta-bough",
+              "item": "greek-olive-branch",
               "role": "actor"
             }
           ],
@@ -14836,7 +14736,7 @@
             },
             {
               "kind": "place_item",
-              "item": "greek-war-athens-sparta-bough",
+              "item": "greek-olive-branch",
               "place": "greek-acropolis"
             },
             {
@@ -16360,8 +16260,6 @@
           "premise": "Helen's testimony distinguishes her own life from the phantom blamed for the war.",
           "status": "branching-episode",
           "hookChoiceIds": [
-            "greek-helen-egypt",
-            "greek-helen-troy",
             "greek-hear-helen-egypt",
             "greek-helen-egypt-passage",
             "greek-helen-egypt-shelter",
@@ -16374,10 +16272,6 @@
             "author": "Euripides",
             "work": "Helen",
             "adaptation": "Original CosyWorld situation text; no translation passages are bundled."
-          },
-          "branch": {
-            "key": "greek-helen-account",
-            "value": "egypt"
           }
         },
         {
@@ -16918,10 +16812,7 @@
           "greek-household-witness",
           "greek-polynices-shade",
           "greek-patroclus",
-          "greek-helen-egypt",
           "greek-menelaus-egypt",
-          "greek-helen-troy",
-          "greek-menelaus-troy",
           "greek-electra-aeschylus",
           "greek-orestes-aeschylus",
           "greek-cilissa",
@@ -17064,9 +16955,7 @@
           "greek-grapes",
           "greek-loom",
           "greek-delphi-wreath",
-          "greek-antigone-grave-honey",
-          "greek-war-thebes-argos-bough",
-          "greek-war-athens-sparta-bough"
+          "greek-antigone-grave-honey"
         ],
         "choices": [
           "greek-return-water-jar",
@@ -17105,8 +16994,6 @@
           "greek-homecoming-report-colonus-custom",
           "greek-homecoming-agree-journey",
           "greek-homecoming-receive-family",
-          "greek-helen-egypt",
-          "greek-helen-troy",
           "greek-hear-helen-egypt",
           "greek-helen-egypt-passage",
           "greek-helen-egypt-shelter",
@@ -17808,6 +17695,7 @@
           "members": [
             "greek-story-aristophanes-lysistrata-second",
             "greek-story-aristophanes-acharnians-second",
+            "greek-menelaus-egypt",
             "greek-spartan-guard"
           ],
           "guard": "greek-spartan-guard",
@@ -17886,8 +17774,7 @@
             "greek-argives"
           ],
           "item": "greek-olive-branch",
-          "bough": "Theban Olive Bough",
-          "text": "Adrastus takes the Theban Olive Bough and lays it on the altar. The Thebans and the Argives are at peace, and Thebes gives up the Argive dead to their mothers at Eleusis."
+          "text": "Adrastus takes the Olive Bough and lays it on the altar. The Thebans and the Argives are at peace, and Thebes gives up the Argive dead to their mothers at Eleusis."
         },
         {
           "id": "greek-war-athens-sparta",
@@ -17896,8 +17783,7 @@
             "greek-spartans"
           ],
           "item": "greek-olive-branch",
-          "bough": "Athenian Olive Bough",
-          "text": "Lampito takes the Athenian Olive Bough and lays it on the treasury steps. The Athenians and the Spartans are at peace, and the Megarian may sell at Acharnae again."
+          "text": "Lampito takes the Olive Bough and lays it on the treasury steps. The Athenians and the Spartans are at peace, and the Megarian may sell at Acharnae again."
         }
       ],
       "bridge": {
@@ -26470,7 +26356,7 @@
       "schemaVersion": 1,
       "id": "solar-temple",
       "packId": "cosyworld.solar-temple",
-      "revision": 2,
+      "revision": 3,
       "name": "Solar Temple",
       "description": "Four angels share five sunlit terraces above the clouds. A smaller bronze bell is missing from the Bell Court.",
       "entry": "solar-cloud-landing",
@@ -26826,10 +26712,145 @@
           "seed": "Flit, a bright-winged lookout who lands feet first and rarely quietly.",
           "text": "Flit wants to tell Jophiel which current lifts a flyer clear of the landing wall. She has tried it twice today.",
           "portrait": "assets/solar-temple/flit.webp",
+          "canonicalPerson": "helen",
           "tastes": {
             "likes": "a clear view and a fresh wind",
             "sore": "a warning waved aside"
           },
+          "poses": [
+            {
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "solar-flit",
+                  "tier": "mythic"
+                }
+              ],
+              "portrait": "assets/greek-drama/chthonic-helen.png",
+              "home": "greek-troy-beach",
+              "seed": "Helen of Troy and Egypt, seen clear at last beyond every phantom blamed for the war."
+            },
+            {
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "solar-flit",
+                  "tier": "rare"
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "item_at",
+                    "item": "greek-shelter-blanket",
+                    "place": "greek-troy-beach"
+                  }
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "item_at",
+                    "item": "greek-shelter-blanket",
+                    "place": "greek-egypt-tomb"
+                  }
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "item_at",
+                    "item": "greek-olive-branch",
+                    "place": "greek-troy-beach"
+                  }
+                }
+              ],
+              "portrait": "assets/greek-drama/repertoire-greek-helen-troy.png",
+              "home": "greek-troy-beach",
+              "seed": "Helen on Homecoming Beach, asking for an olive bough while rumors still send Menelaus adrift.",
+              "want": {
+                "kind": "place",
+                "target": "greek-troy-beach",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "greek-olive-branch"
+                  ]
+                }
+              },
+              "lays": [
+                {
+                  "fate": "exile",
+                  "on": "greek-menelaus-egypt"
+                }
+              ]
+            },
+            {
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "solar-flit",
+                  "tier": "rare"
+                }
+              ],
+              "portrait": "assets/greek-drama/repertoire-greek-helen-troy.png",
+              "home": "greek-troy-beach",
+              "seed": "Helen on Homecoming Beach, heard in her own words.",
+              "want": {
+                "kind": "place",
+                "target": "greek-troy-beach",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "greek-olive-branch"
+                  ]
+                }
+              }
+            },
+            {
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "solar-flit",
+                  "tier": "uncommon"
+                }
+              ],
+              "portrait": "assets/greek-drama/repertoire-greek-helen-egypt.png",
+              "home": "greek-egypt-tomb",
+              "seed": "Helen beside Proteus’s tomb in Egypt, waiting for shelter and an honest witness.",
+              "want": {
+                "kind": "place",
+                "target": "greek-egypt-tomb",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "greek-shelter-blanket"
+                  ]
+                }
+              }
+            },
+            {
+              "requires": [
+                {
+                  "kind": "actor_at",
+                  "place": "greek-troy-beach",
+                  "actors": [
+                    "solar-flit"
+                  ]
+                }
+              ],
+              "portrait": "assets/greek-drama/repertoire-greek-helen-troy.png"
+            },
+            {
+              "requires": [
+                {
+                  "kind": "actor_at",
+                  "place": "greek-egypt-tomb",
+                  "actors": [
+                    "solar-flit"
+                  ]
+                }
+              ],
+              "portrait": "assets/greek-drama/repertoire-greek-helen-egypt.png"
+            }
+          ],
           "wants": [
             {
               "id": "conversation",

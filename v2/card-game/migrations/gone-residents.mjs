@@ -9,6 +9,9 @@ const gone = [
   "greek-story-euripides-orestes-first",
   "greek-orestes-sophocles",
   "greek-orestes-euripides",
+  "greek-helen-egypt",
+  "greek-helen-troy",
+  "greek-menelaus-troy",
 ];
 
 const foldInto = {
@@ -18,6 +21,9 @@ const foldInto = {
   "greek-story-euripides-orestes-first": "greek-electra-aeschylus",
   "greek-orestes-sophocles": "greek-orestes-aeschylus",
   "greek-orestes-euripides": "greek-orestes-aeschylus",
+  "greek-helen-egypt": "solar-flit",
+  "greek-helen-troy": "solar-flit",
+  "greek-menelaus-troy": "greek-menelaus-egypt",
 };
 
 function retargetList(cards, from, to, dead) {

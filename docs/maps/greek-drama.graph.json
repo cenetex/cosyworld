@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 107,
+  "revision": 108,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -440,8 +440,7 @@
         "id": "greek-egypt-tomb",
         "name": "Proteus's Tomb in Egypt",
         "kind": "place",
-        "district": "d-greek-egypt-tomb",
-        "gate": "place:greek-egypt-tomb"
+        "district": "d-greek-egypt-tomb"
       },
       {
         "id": "greek-eleusis",
@@ -739,8 +738,7 @@
         "id": "greek-troy-beach",
         "name": "The Homecoming Beach",
         "kind": "place",
-        "district": "d-greek-troy-beach",
-        "gate": "place:greek-troy-beach"
+        "district": "d-greek-troy-beach"
       },
       {
         "id": "greek-underworld",
@@ -2031,70 +2029,6 @@
         }
       },
       {
-        "id": "place:greek-troy-beach",
-        "kind": "place",
-        "title": "The Homecoming Beach appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-helen-account,value=troy)"
-            }
-          ]
-        },
-        "words": "greek-helen-account chosen as troy",
-        "ids": "greek-helen-account chosen as troy",
-        "latch": [
-          "choice(key=greek-helen-account,value=troy)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-helen-hear-two-songs",
-            "greek-helen-troy"
-          ],
-          "choice": [
-            "greek-helen-account=troy"
-          ],
-          "flag": [
-            "greek-helen-songs-heard"
-          ]
-        }
-      },
-      {
-        "id": "place:greek-egypt-tomb",
-        "kind": "place",
-        "title": "Proteus's Tomb in Egypt appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-helen-account,value=egypt)"
-            }
-          ]
-        },
-        "words": "greek-helen-account chosen as egypt",
-        "ids": "greek-helen-account chosen as egypt",
-        "latch": [
-          "choice(key=greek-helen-account,value=egypt)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-helen-egypt",
-            "greek-helen-hear-two-songs"
-          ],
-          "choice": [
-            "greek-helen-account=egypt"
-          ],
-          "flag": [
-            "greek-helen-songs-heard"
-          ]
-        }
-      },
-      {
         "id": "place:greek-ajax-landing",
         "kind": "place",
         "title": "The Trojan Camp Landing appears",
@@ -2391,11 +2325,14 @@
           "to": "greek-story-aristophanes-lysistrata-second"
         },
         "prerequisites": {
-          "item": [
-            "greek-olive-branch"
+          "act": [
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
-          "resident": [
-            "greek-theseus"
+          "item": [
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ]
         }
       },
@@ -2744,134 +2681,6 @@
         "prerequisites": {}
       },
       {
-        "id": "resident:greek-helen-egypt",
-        "kind": "resident",
-        "title": "Helen appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-helen-account,value=egypt)"
-            }
-          ]
-        },
-        "words": "greek-helen-account chosen as egypt",
-        "ids": "greek-helen-account chosen as egypt",
-        "latch": [
-          "choice(key=greek-helen-account,value=egypt)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-helen-egypt",
-            "greek-helen-hear-two-songs"
-          ],
-          "choice": [
-            "greek-helen-account=egypt"
-          ],
-          "flag": [
-            "greek-helen-songs-heard"
-          ]
-        }
-      },
-      {
-        "id": "resident:greek-menelaus-egypt",
-        "kind": "resident",
-        "title": "Menelaus appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-helen-account,value=egypt)"
-            }
-          ]
-        },
-        "words": "greek-helen-account chosen as egypt",
-        "ids": "greek-helen-account chosen as egypt",
-        "latch": [
-          "choice(key=greek-helen-account,value=egypt)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-helen-egypt",
-            "greek-helen-hear-two-songs"
-          ],
-          "choice": [
-            "greek-helen-account=egypt"
-          ],
-          "flag": [
-            "greek-helen-songs-heard"
-          ]
-        }
-      },
-      {
-        "id": "resident:greek-helen-troy",
-        "kind": "resident",
-        "title": "Helen appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-helen-account,value=troy)"
-            }
-          ]
-        },
-        "words": "greek-helen-account chosen as troy",
-        "ids": "greek-helen-account chosen as troy",
-        "latch": [
-          "choice(key=greek-helen-account,value=troy)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-helen-hear-two-songs",
-            "greek-helen-troy"
-          ],
-          "choice": [
-            "greek-helen-account=troy"
-          ],
-          "flag": [
-            "greek-helen-songs-heard"
-          ]
-        }
-      },
-      {
-        "id": "resident:greek-menelaus-troy",
-        "kind": "resident",
-        "title": "Menelaus appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-helen-account,value=troy)"
-            }
-          ]
-        },
-        "words": "greek-helen-account chosen as troy",
-        "ids": "greek-helen-account chosen as troy",
-        "latch": [
-          "choice(key=greek-helen-account,value=troy)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-helen-hear-two-songs",
-            "greek-helen-troy"
-          ],
-          "choice": [
-            "greek-helen-account=troy"
-          ],
-          "flag": [
-            "greek-helen-songs-heard"
-          ]
-        }
-      },
-      {
         "id": "resident:greek-cilissa",
         "kind": "resident",
         "title": "Cilissa appears",
@@ -2910,7 +2719,9 @@
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
             "greek-story-aeschylus-eumenides-hear",
-            "greek-story-aeschylus-eumenides-second-answer"
+            "greek-story-aeschylus-eumenides-second-answer",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-atreid-response=hearing",
@@ -2938,6 +2749,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-olive-sprig",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
@@ -2947,8 +2759,7 @@
           "resident": [
             "greek-aethra",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-second",
-            "greek-theseus"
+            "greek-story-aeschylus-agamemnon-second"
           ],
           "want": [
             "greek-antigone",
@@ -3024,11 +2835,14 @@
           "item_near(item=greek-olive-branch,place=greek-eleusis)"
         ],
         "prerequisites": {
-          "item": [
-            "greek-olive-branch"
+          "act": [
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
-          "resident": [
-            "greek-theseus"
+          "item": [
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ]
         }
       },
@@ -3063,15 +2877,20 @@
           "item_near(item=greek-ash-urn,place=greek-eleusis)"
         ],
         "prerequisites": {
+          "act": [
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
+          ],
           "item": [
             "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
-            "greek-aethra",
-            "greek-theseus"
+            "greek-aethra"
           ]
         }
       },
@@ -3106,15 +2925,20 @@
           "item_near(item=greek-ash-urn,place=greek-eleusis)"
         ],
         "prerequisites": {
+          "act": [
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
+          ],
           "item": [
             "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
-            "greek-aethra",
-            "greek-theseus"
+            "greek-aethra"
           ]
         }
       },
@@ -3180,15 +3004,20 @@
           "item_near(item=greek-ash-urn,place=greek-eleusis)"
         ],
         "prerequisites": {
+          "act": [
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
+          ],
           "item": [
             "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
-            "greek-aethra",
-            "greek-theseus"
+            "greek-aethra"
           ]
         }
       },
@@ -4350,37 +4179,31 @@
       },
       {
         "id": "item:greek-olive-branch",
-        "kind": "item",
-        "title": "Olive Bough appears",
+        "kind": "recipe",
+        "title": "Olive Bough is made",
         "cond": {
           "op": "and",
-          "of": [
-            {
-              "op": "or",
-              "of": [
-                {
-                  "op": "atom",
-                  "atom": "met(actor=greek-theseus)"
-                },
-                {
-                  "op": "atom",
-                  "atom": "item_at(item=greek-olive-branch,place=greek-athens)"
-                }
-              ]
-            }
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-colonus",
+          "consumes": [
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ]
         },
-        "words": "(Theseus has been met or Olive Bough lies at Athenian Agora)",
-        "ids": "(greek-theseus has been met or greek-olive-branch lies at greek-athens)",
-        "latch": [
-          "met(actor=greek-theseus)"
-        ],
-        "live": [
-          "item_at(item=greek-olive-branch,place=greek-athens)"
-        ],
         "prerequisites": {
-          "resident": [
-            "greek-theseus"
+          "act": [
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
+          ],
+          "item": [
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ]
         }
       },
@@ -4411,14 +4234,19 @@
           ]
         },
         "prerequisites": {
+          "act": [
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
+          ],
           "item": [
             "greek-agora-olives",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
-            "greek-aethra",
-            "greek-theseus"
+            "greek-aethra"
           ]
         }
       },
@@ -4547,7 +4375,9 @@
             "greek-shroud-polynices",
             "greek-shroud-polynices-woven",
             "greek-story-aeschylus-eumenides-hear",
-            "greek-story-aeschylus-eumenides-second-answer"
+            "greek-story-aeschylus-eumenides-second-answer",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-atreid-response=hearing",
@@ -4571,6 +4401,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-olive-sprig",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object",
@@ -4578,8 +4409,7 @@
           ],
           "resident": [
             "greek-aethra",
-            "greek-polynices-shade",
-            "greek-theseus"
+            "greek-polynices-shade"
           ],
           "want": [
             "greek-antigone",
@@ -5566,127 +5396,19 @@
         "retires": []
       },
       {
-        "id": "act:greek-helen-egypt",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-helen-account)"
-            },
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-helen-songs-heard,value=true)"
-            }
-          ]
-        },
-        "words": "greek-helen-account not chosen yet and greek-helen-songs-heard is set",
-        "ids": "greek-helen-account not chosen yet and greek-helen-songs-heard is set",
-        "latch": [
-          "choice_unset(key=greek-helen-account)",
-          "flag(key=greek-helen-songs-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-helen-hear-two-songs"
-          ],
-          "flag": [
-            "greek-helen-songs-heard"
-          ]
-        },
-        "at": "greek-harbor",
-        "subject": "greek-shipmaster",
-        "on": "talk",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-helen-account=egypt"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:greek-helen-troy",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-helen-account)"
-            },
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-helen-songs-heard,value=true)"
-            }
-          ]
-        },
-        "words": "greek-helen-account not chosen yet and greek-helen-songs-heard is set",
-        "ids": "greek-helen-account not chosen yet and greek-helen-songs-heard is set",
-        "latch": [
-          "choice_unset(key=greek-helen-account)",
-          "flag(key=greek-helen-songs-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-helen-hear-two-songs"
-          ],
-          "flag": [
-            "greek-helen-songs-heard"
-          ]
-        },
-        "at": "greek-well",
-        "subject": "greek-elder",
-        "on": "talk",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-helen-account=troy"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
         "id": "act:greek-hear-helen-egypt",
         "kind": "act",
         "cond": {
           "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-helen-account,value=egypt)"
-            }
-          ]
+          "of": []
         },
-        "words": "greek-helen-account chosen as egypt",
-        "ids": "greek-helen-account chosen as egypt",
-        "latch": [
-          "choice(key=greek-helen-account,value=egypt)"
-        ],
+        "words": "",
+        "ids": "",
+        "latch": [],
         "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-helen-egypt",
-            "greek-helen-hear-two-songs"
-          ],
-          "choice": [
-            "greek-helen-account=egypt"
-          ],
-          "flag": [
-            "greek-helen-songs-heard"
-          ],
-          "place": [
-            "greek-egypt-tomb"
-          ],
-          "resident": [
-            "greek-helen-egypt"
-          ]
-        },
+        "prerequisites": {},
         "at": "greek-egypt-tomb",
-        "subject": "greek-helen-egypt",
+        "subject": "solar-flit",
         "on": "talk",
         "sets": [
           "greek-helen-heard-egypt"
@@ -5704,7 +5426,7 @@
           "of": [
             {
               "op": "atom",
-              "atom": "choice(key=greek-helen-account,value=egypt)"
+              "atom": "actor_at(actors=greek-menelaus-egypt,place=greek-egypt-tomb)"
             },
             {
               "op": "atom",
@@ -5720,28 +5442,22 @@
             }
           ]
         },
-        "words": "greek-helen-account chosen as egypt and greek-helen-heard-egypt is set and the traveler holds Travel Provisions and greek-helen-response not chosen yet",
-        "ids": "greek-helen-account chosen as egypt and greek-helen-heard-egypt is set and the traveler holds greek-provisions and greek-helen-response not chosen yet",
+        "words": "the traveler is at Proteus's Tomb in Egypt and greek-helen-heard-egypt is set and the traveler holds Travel Provisions and greek-helen-response not chosen yet",
+        "ids": "the traveler is at greek-egypt-tomb and greek-helen-heard-egypt is set and the traveler holds greek-provisions and greek-helen-response not chosen yet",
         "latch": [
-          "choice(key=greek-helen-account,value=egypt)",
           "choice_unset(key=greek-helen-response)",
           "flag(key=greek-helen-heard-egypt,value=true)"
         ],
         "live": [
+          "actor_at(actors=greek-menelaus-egypt,place=greek-egypt-tomb)",
           "holding(item=greek-provisions,role=actor)"
         ],
         "prerequisites": {
           "act": [
-            "greek-hear-helen-egypt",
-            "greek-helen-egypt",
-            "greek-helen-hear-two-songs"
-          ],
-          "choice": [
-            "greek-helen-account=egypt"
+            "greek-hear-helen-egypt"
           ],
           "flag": [
-            "greek-helen-heard-egypt",
-            "greek-helen-songs-heard"
+            "greek-helen-heard-egypt"
           ],
           "item": [
             "greek-bread",
@@ -5751,13 +5467,6 @@
             "greek-water-jar",
             "greek-wheat",
             "greek-wine-skin"
-          ],
-          "place": [
-            "greek-egypt-tomb"
-          ],
-          "resident": [
-            "greek-helen-egypt",
-            "greek-menelaus-egypt"
           ]
         },
         "at": "greek-egypt-tomb",
@@ -5783,10 +5492,6 @@
           "of": [
             {
               "op": "atom",
-              "atom": "choice(key=greek-helen-account,value=egypt)"
-            },
-            {
-              "op": "atom",
               "atom": "flag(key=greek-helen-heard-egypt,value=true)"
             },
             {
@@ -5799,10 +5504,9 @@
             }
           ]
         },
-        "words": "greek-helen-account chosen as egypt and greek-helen-heard-egypt is set and the traveler holds Linen and greek-helen-response not chosen yet",
-        "ids": "greek-helen-account chosen as egypt and greek-helen-heard-egypt is set and the traveler holds greek-shelter-blanket and greek-helen-response not chosen yet",
+        "words": "greek-helen-heard-egypt is set and the traveler holds Linen and greek-helen-response not chosen yet",
+        "ids": "greek-helen-heard-egypt is set and the traveler holds greek-shelter-blanket and greek-helen-response not chosen yet",
         "latch": [
-          "choice(key=greek-helen-account,value=egypt)",
           "choice_unset(key=greek-helen-response)",
           "flag(key=greek-helen-heard-egypt,value=true)"
         ],
@@ -5811,30 +5515,18 @@
         ],
         "prerequisites": {
           "act": [
-            "greek-hear-helen-egypt",
-            "greek-helen-egypt",
-            "greek-helen-hear-two-songs"
-          ],
-          "choice": [
-            "greek-helen-account=egypt"
+            "greek-hear-helen-egypt"
           ],
           "flag": [
-            "greek-helen-heard-egypt",
-            "greek-helen-songs-heard"
+            "greek-helen-heard-egypt"
           ],
           "item": [
             "greek-shelter-blanket",
             "greek-wool-fillets"
-          ],
-          "place": [
-            "greek-egypt-tomb"
-          ],
-          "resident": [
-            "greek-helen-egypt"
           ]
         },
         "at": "greek-egypt-tomb",
-        "subject": "greek-helen-egypt",
+        "subject": "solar-flit",
         "on": "give",
         "sets": [
           "greek-helen-shelter-requested"
@@ -5851,39 +5543,15 @@
         "kind": "act",
         "cond": {
           "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-helen-account,value=troy)"
-            }
-          ]
+          "of": []
         },
-        "words": "greek-helen-account chosen as troy",
-        "ids": "greek-helen-account chosen as troy",
-        "latch": [
-          "choice(key=greek-helen-account,value=troy)"
-        ],
+        "words": "",
+        "ids": "",
+        "latch": [],
         "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-helen-hear-two-songs",
-            "greek-helen-troy"
-          ],
-          "choice": [
-            "greek-helen-account=troy"
-          ],
-          "flag": [
-            "greek-helen-songs-heard"
-          ],
-          "place": [
-            "greek-troy-beach"
-          ],
-          "resident": [
-            "greek-helen-troy"
-          ]
-        },
+        "prerequisites": {},
         "at": "greek-troy-beach",
-        "subject": "greek-helen-troy",
+        "subject": "solar-flit",
         "on": "talk",
         "sets": [
           "greek-helen-heard-troy"
@@ -5901,10 +5569,6 @@
           "of": [
             {
               "op": "atom",
-              "atom": "choice(key=greek-helen-account,value=troy)"
-            },
-            {
-              "op": "atom",
               "atom": "flag(key=greek-helen-heard-troy,value=true)"
             },
             {
@@ -5917,10 +5581,9 @@
             }
           ]
         },
-        "words": "greek-helen-account chosen as troy and greek-helen-heard-troy is set and the traveler holds Travel Provisions and greek-helen-response not chosen yet",
-        "ids": "greek-helen-account chosen as troy and greek-helen-heard-troy is set and the traveler holds greek-provisions and greek-helen-response not chosen yet",
+        "words": "greek-helen-heard-troy is set and the traveler holds Travel Provisions and greek-helen-response not chosen yet",
+        "ids": "greek-helen-heard-troy is set and the traveler holds greek-provisions and greek-helen-response not chosen yet",
         "latch": [
-          "choice(key=greek-helen-account,value=troy)",
           "choice_unset(key=greek-helen-response)",
           "flag(key=greek-helen-heard-troy,value=true)"
         ],
@@ -5929,16 +5592,10 @@
         ],
         "prerequisites": {
           "act": [
-            "greek-hear-helen-troy",
-            "greek-helen-hear-two-songs",
-            "greek-helen-troy"
-          ],
-          "choice": [
-            "greek-helen-account=troy"
+            "greek-hear-helen-troy"
           ],
           "flag": [
-            "greek-helen-heard-troy",
-            "greek-helen-songs-heard"
+            "greek-helen-heard-troy"
           ],
           "item": [
             "greek-bread",
@@ -5948,17 +5605,10 @@
             "greek-water-jar",
             "greek-wheat",
             "greek-wine-skin"
-          ],
-          "place": [
-            "greek-troy-beach"
-          ],
-          "resident": [
-            "greek-helen-troy",
-            "greek-menelaus-troy"
           ]
         },
         "at": "greek-troy-beach",
-        "subject": "greek-menelaus-troy",
+        "subject": "greek-menelaus-egypt",
         "on": "give",
         "sets": [
           "greek-helen-passage-agreed"
@@ -5980,10 +5630,6 @@
           "of": [
             {
               "op": "atom",
-              "atom": "choice(key=greek-helen-account,value=troy)"
-            },
-            {
-              "op": "atom",
               "atom": "flag(key=greek-helen-heard-troy,value=true)"
             },
             {
@@ -5996,10 +5642,9 @@
             }
           ]
         },
-        "words": "greek-helen-account chosen as troy and greek-helen-heard-troy is set and the traveler holds Linen and greek-helen-response not chosen yet",
-        "ids": "greek-helen-account chosen as troy and greek-helen-heard-troy is set and the traveler holds greek-shelter-blanket and greek-helen-response not chosen yet",
+        "words": "greek-helen-heard-troy is set and the traveler holds Linen and greek-helen-response not chosen yet",
+        "ids": "greek-helen-heard-troy is set and the traveler holds greek-shelter-blanket and greek-helen-response not chosen yet",
         "latch": [
-          "choice(key=greek-helen-account,value=troy)",
           "choice_unset(key=greek-helen-response)",
           "flag(key=greek-helen-heard-troy,value=true)"
         ],
@@ -6008,30 +5653,18 @@
         ],
         "prerequisites": {
           "act": [
-            "greek-hear-helen-troy",
-            "greek-helen-hear-two-songs",
-            "greek-helen-troy"
-          ],
-          "choice": [
-            "greek-helen-account=troy"
+            "greek-hear-helen-troy"
           ],
           "flag": [
-            "greek-helen-heard-troy",
-            "greek-helen-songs-heard"
+            "greek-helen-heard-troy"
           ],
           "item": [
             "greek-shelter-blanket",
             "greek-wool-fillets"
-          ],
-          "place": [
-            "greek-troy-beach"
-          ],
-          "resident": [
-            "greek-helen-troy"
           ]
         },
         "at": "greek-troy-beach",
-        "subject": "greek-helen-troy",
+        "subject": "solar-flit",
         "on": "give",
         "sets": [
           "greek-helen-shelter-requested"
@@ -6425,7 +6058,9 @@
         ],
         "prerequisites": {
           "act": [
-            "greek-hear-electra-sophocles"
+            "greek-hear-electra-sophocles",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "flag": [
             "greek-atreid-heard-sophocles"
@@ -6434,11 +6069,12 @@
             "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
-            "greek-aethra",
-            "greek-theseus"
+            "greek-aethra"
           ]
         },
         "at": "greek-mycenae-palace",
@@ -6487,7 +6123,9 @@
         ],
         "prerequisites": {
           "act": [
-            "greek-hear-electra-sophocles"
+            "greek-hear-electra-sophocles",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "flag": [
             "greek-atreid-heard-sophocles"
@@ -6496,11 +6134,12 @@
             "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
-            "greek-aethra",
-            "greek-theseus"
+            "greek-aethra"
           ]
         },
         "at": "greek-mycenae-palace",
@@ -8825,7 +8464,9 @@
         "live": [],
         "prerequisites": {
           "act": [
-            "greek-open-door-hear-mothers"
+            "greek-open-door-hear-mothers",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "flag": [
             "greek-open-door-mothers-heard"
@@ -8833,12 +8474,13 @@
           "item": [
             "greek-agora-olives",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-adrastus",
-            "greek-aethra",
-            "greek-theseus"
+            "greek-aethra"
           ]
         },
         "at": "greek-eleusis",
@@ -8872,7 +8514,9 @@
         "prerequisites": {
           "act": [
             "greek-open-door-hear-adrastus",
-            "greek-open-door-hear-mothers"
+            "greek-open-door-hear-mothers",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "flag": [
             "greek-open-door-adrastus-heard",
@@ -8881,7 +8525,9 @@
           "item": [
             "greek-agora-olives",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-adrastus",
@@ -8923,7 +8569,9 @@
           "act": [
             "greek-open-door-hear-adrastus",
             "greek-open-door-hear-mothers",
-            "greek-open-door-register-plea"
+            "greek-open-door-register-plea",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-open-door-recovery=truce"
@@ -8935,7 +8583,9 @@
           "item": [
             "greek-agora-olives",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-adrastus",
@@ -9034,7 +8684,9 @@
             "greek-open-door-hear-adrastus",
             "greek-open-door-hear-mothers",
             "greek-open-door-hear-truce-report",
-            "greek-open-door-register-plea"
+            "greek-open-door-register-plea",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-open-door-recovery=truce"
@@ -9047,7 +8699,9 @@
           "item": [
             "greek-agora-olives",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-adrastus",
@@ -9089,7 +8743,9 @@
             "greek-open-door-hear-mothers",
             "greek-open-door-hear-truce-report",
             "greek-open-door-lay-cloths",
-            "greek-open-door-register-plea"
+            "greek-open-door-register-plea",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-open-door-recovery=truce"
@@ -9104,7 +8760,9 @@
             "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-adrastus",
@@ -9149,7 +8807,9 @@
             "greek-open-door-hear-truce-report",
             "greek-open-door-lay-ashes",
             "greek-open-door-lay-cloths",
-            "greek-open-door-register-plea"
+            "greek-open-door-register-plea",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-open-door-recovery=truce"
@@ -9165,7 +8825,9 @@
             "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-adrastus",
@@ -9221,7 +8883,9 @@
             "greek-open-door-lay-ashes",
             "greek-open-door-lay-cloths",
             "greek-open-door-register-plea",
-            "greek-open-door-set-provisions"
+            "greek-open-door-set-provisions",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-open-door-recovery=truce"
@@ -9239,7 +8903,9 @@
             "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-adrastus",
@@ -9731,7 +9397,9 @@
             "greek-open-door-lay-ashes",
             "greek-open-door-lay-cloths",
             "greek-open-door-register-plea",
-            "greek-open-door-set-provisions"
+            "greek-open-door-set-provisions",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-open-door-recovery=truce"
@@ -9755,7 +9423,9 @@
             "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-adrastus",
@@ -9803,7 +9473,9 @@
             "greek-open-door-hear-adrastus",
             "greek-open-door-hear-mothers",
             "greek-open-door-hear-truce-report",
-            "greek-open-door-register-plea"
+            "greek-open-door-register-plea",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-open-door-recovery=truce"
@@ -9816,7 +9488,9 @@
           "item": [
             "greek-agora-olives",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-adrastus",
@@ -9864,7 +9538,9 @@
             "greek-open-door-hear-truce-report",
             "greek-open-door-lay-ashes",
             "greek-open-door-lay-cloths",
-            "greek-open-door-register-plea"
+            "greek-open-door-register-plea",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-open-door-recovery=truce"
@@ -9880,7 +9556,9 @@
             "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-adrastus",
@@ -9939,7 +9617,9 @@
             "greek-open-door-lay-ashes",
             "greek-open-door-lay-cloths",
             "greek-open-door-register-plea",
-            "greek-open-door-set-provisions"
+            "greek-open-door-set-provisions",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-homecoming-care=family",
@@ -9962,7 +9642,9 @@
             "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-adrastus",
@@ -10121,7 +9803,9 @@
             "greek-open-door-lay-ashes",
             "greek-open-door-lay-cloths",
             "greek-open-door-register-plea",
-            "greek-open-door-set-provisions"
+            "greek-open-door-set-provisions",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-open-door-recovery=truce"
@@ -10140,7 +9824,9 @@
             "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-adrastus",
@@ -10199,7 +9885,9 @@
             "greek-open-door-lay-ashes",
             "greek-open-door-lay-cloths",
             "greek-open-door-register-plea",
-            "greek-open-door-set-provisions"
+            "greek-open-door-set-provisions",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-open-door-berth=family",
@@ -10220,7 +9908,9 @@
             "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-adrastus",
@@ -10299,7 +9989,9 @@
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
             "greek-story-aeschylus-eumenides-hear",
-            "greek-story-aeschylus-eumenides-second-answer"
+            "greek-story-aeschylus-eumenides-second-answer",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-atreid-response=hearing",
@@ -10326,6 +10018,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-olive-sprig",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
@@ -10335,8 +10028,7 @@
           "resident": [
             "greek-aethra",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-second",
-            "greek-theseus"
+            "greek-story-aeschylus-agamemnon-second"
           ],
           "want": [
             "greek-antigone",
@@ -10492,7 +10184,9 @@
             "greek-shroud-polynices-woven",
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-eumenides-hear",
-            "greek-story-aeschylus-eumenides-second-answer"
+            "greek-story-aeschylus-eumenides-second-answer",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-atreid-response=hearing",
@@ -10517,6 +10211,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-olive-sprig",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
@@ -10525,8 +10220,7 @@
           ],
           "resident": [
             "greek-aethra",
-            "greek-polynices-shade",
-            "greek-theseus"
+            "greek-polynices-shade"
           ],
           "want": [
             "greek-antigone",
@@ -10590,7 +10284,9 @@
             "greek-shroud-polynices-woven",
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-eumenides-hear",
-            "greek-story-aeschylus-eumenides-second-answer"
+            "greek-story-aeschylus-eumenides-second-answer",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-atreid-response=hearing",
@@ -10615,6 +10311,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-olive-sprig",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
@@ -10624,8 +10321,7 @@
           "resident": [
             "greek-aethra",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-second",
-            "greek-theseus"
+            "greek-story-aeschylus-agamemnon-second"
           ],
           "want": [
             "greek-antigone",
@@ -14291,7 +13987,9 @@
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
             "greek-story-aeschylus-eumenides-hear",
-            "greek-story-aeschylus-eumenides-second-answer"
+            "greek-story-aeschylus-eumenides-second-answer",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-atreid-response=hearing",
@@ -14319,6 +14017,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-olive-sprig",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
@@ -14329,8 +14028,7 @@
             "greek-aethra",
             "greek-cilissa",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-second",
-            "greek-theseus"
+            "greek-story-aeschylus-agamemnon-second"
           ],
           "want": [
             "greek-antigone",
@@ -14387,7 +14085,9 @@
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
             "greek-story-aeschylus-eumenides-hear",
-            "greek-story-aeschylus-eumenides-second-answer"
+            "greek-story-aeschylus-eumenides-second-answer",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-atreid-response=hearing",
@@ -14416,6 +14116,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-olive-sprig",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
@@ -14426,8 +14127,7 @@
             "greek-aethra",
             "greek-cilissa",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-second",
-            "greek-theseus"
+            "greek-story-aeschylus-agamemnon-second"
           ],
           "want": [
             "greek-antigone",
@@ -14485,7 +14185,9 @@
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
             "greek-story-aeschylus-eumenides-hear",
-            "greek-story-aeschylus-eumenides-second-answer"
+            "greek-story-aeschylus-eumenides-second-answer",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-atreid-response=hearing",
@@ -14514,6 +14216,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-olive-sprig",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
@@ -14524,8 +14227,7 @@
             "greek-aethra",
             "greek-cilissa",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-second",
-            "greek-theseus"
+            "greek-story-aeschylus-agamemnon-second"
           ],
           "want": [
             "greek-antigone",
@@ -14582,7 +14284,9 @@
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
             "greek-story-aeschylus-eumenides-hear",
-            "greek-story-aeschylus-eumenides-second-answer"
+            "greek-story-aeschylus-eumenides-second-answer",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-atreid-response=hearing",
@@ -14611,6 +14315,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-olive-sprig",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
@@ -14621,8 +14326,7 @@
             "greek-aethra",
             "greek-cilissa",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-second",
-            "greek-theseus"
+            "greek-story-aeschylus-agamemnon-second"
           ],
           "want": [
             "greek-antigone",
@@ -15374,7 +15078,9 @@
         "live": [],
         "prerequisites": {
           "act": [
-            "greek-eleusis-urn-at-quay"
+            "greek-eleusis-urn-at-quay",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-eleusis-urn-disposition=quay"
@@ -15383,11 +15089,12 @@
             "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
-            "greek-aethra",
-            "greek-theseus"
+            "greek-aethra"
           ]
         },
         "at": "greek-piraeus",
@@ -15464,16 +15171,21 @@
           "holding(actor=greek-argive-mother,item=greek-ash-urn)"
         ],
         "prerequisites": {
+          "act": [
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
+          ],
           "item": [
             "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-aethra",
-            "greek-argive-mother",
-            "greek-theseus"
+            "greek-argive-mother"
           ]
         },
         "at": "greek-eleusis",
@@ -15512,15 +15224,20 @@
           "item_at(item=greek-ash-urn,place=greek-piraeus)"
         ],
         "prerequisites": {
+          "act": [
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
+          ],
           "item": [
             "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
-            "greek-aethra",
-            "greek-theseus"
+            "greek-aethra"
           ]
         },
         "at": "greek-piraeus",
@@ -15847,10 +15564,6 @@
           "of": [
             {
               "op": "atom",
-              "atom": "choice(key=greek-helen-account,value=egypt)"
-            },
-            {
-              "op": "atom",
               "atom": "choice(key=greek-helen-response,value=passage)"
             },
             {
@@ -15859,10 +15572,9 @@
             }
           ]
         },
-        "words": "greek-helen-account chosen as egypt and greek-helen-response chosen as passage and greek-helen-egypt-pagasae-reported is not set",
-        "ids": "greek-helen-account chosen as egypt and greek-helen-response chosen as passage and greek-helen-egypt-pagasae-reported is not set",
+        "words": "greek-helen-response chosen as passage and greek-helen-egypt-pagasae-reported is not set",
+        "ids": "greek-helen-response chosen as passage and greek-helen-egypt-pagasae-reported is not set",
         "latch": [
-          "choice(key=greek-helen-account,value=egypt)",
           "choice(key=greek-helen-response,value=passage)",
           "flag(key=greek-helen-egypt-pagasae-reported,value=false)"
         ],
@@ -15871,21 +15583,15 @@
           "act": [
             "greek-hear-helen-egypt",
             "greek-hear-helen-troy",
-            "greek-helen-egypt",
             "greek-helen-egypt-passage",
-            "greek-helen-hear-two-songs",
-            "greek-helen-troy",
             "greek-helen-troy-passage"
           ],
           "choice": [
-            "greek-helen-account=egypt",
-            "greek-helen-account=troy",
             "greek-helen-response=passage"
           ],
           "flag": [
             "greek-helen-heard-egypt",
-            "greek-helen-heard-troy",
-            "greek-helen-songs-heard"
+            "greek-helen-heard-troy"
           ],
           "item": [
             "greek-bread",
@@ -15895,16 +15601,6 @@
             "greek-water-jar",
             "greek-wheat",
             "greek-wine-skin"
-          ],
-          "place": [
-            "greek-egypt-tomb",
-            "greek-troy-beach"
-          ],
-          "resident": [
-            "greek-helen-egypt",
-            "greek-helen-troy",
-            "greek-menelaus-egypt",
-            "greek-menelaus-troy"
           ]
         },
         "at": "greek-pagasae",
@@ -15923,18 +15619,11 @@
         "kind": "act",
         "cond": {
           "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-helen-account)"
-            }
-          ]
+          "of": []
         },
-        "words": "greek-helen-account not chosen yet",
-        "ids": "greek-helen-account not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-helen-account)"
-        ],
+        "words": "",
+        "ids": "",
+        "latch": [],
         "live": [],
         "prerequisites": {},
         "at": "greek-argos-sanctuary",
@@ -16358,7 +16047,9 @@
             "greek-shroud-polynices",
             "greek-shroud-polynices-woven",
             "greek-story-aeschylus-eumenides-hear",
-            "greek-story-aeschylus-eumenides-second-answer"
+            "greek-story-aeschylus-eumenides-second-answer",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-atreid-response=hearing",
@@ -16381,6 +16072,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-olive-sprig",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object",
@@ -16388,8 +16080,7 @@
           ],
           "resident": [
             "greek-aethra",
-            "greek-polynices-shade",
-            "greek-theseus"
+            "greek-polynices-shade"
           ],
           "want": [
             "greek-antigone",
@@ -16446,7 +16137,9 @@
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
             "greek-story-aeschylus-eumenides-hear",
-            "greek-story-aeschylus-eumenides-second-answer"
+            "greek-story-aeschylus-eumenides-second-answer",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-atreid-response=hearing",
@@ -16472,6 +16165,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-olive-sprig",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
@@ -16481,8 +16175,7 @@
           "resident": [
             "greek-aethra",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-second",
-            "greek-theseus"
+            "greek-story-aeschylus-agamemnon-second"
           ],
           "want": [
             "greek-antigone",
@@ -17390,7 +17083,9 @@
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
             "greek-story-aeschylus-eumenides-hear",
-            "greek-story-aeschylus-eumenides-second-answer"
+            "greek-story-aeschylus-eumenides-second-answer",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-atreid-response=hearing",
@@ -17418,6 +17113,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-olive-sprig",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
@@ -17427,8 +17123,7 @@
           "resident": [
             "greek-aethra",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-second",
-            "greek-theseus"
+            "greek-story-aeschylus-agamemnon-second"
           ],
           "want": [
             "greek-antigone",
@@ -17522,7 +17217,9 @@
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
             "greek-story-aeschylus-eumenides-hear",
-            "greek-story-aeschylus-eumenides-second-answer"
+            "greek-story-aeschylus-eumenides-second-answer",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-atreid-response=hearing",
@@ -17550,6 +17247,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-olive-sprig",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
@@ -17559,8 +17257,7 @@
           "resident": [
             "greek-aethra",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-second",
-            "greek-theseus"
+            "greek-story-aeschylus-agamemnon-second"
           ],
           "want": [
             "greek-antigone",
@@ -17639,7 +17336,9 @@
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
             "greek-story-aeschylus-eumenides-hear",
-            "greek-story-aeschylus-eumenides-second-answer"
+            "greek-story-aeschylus-eumenides-second-answer",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-atreid-response=hearing",
@@ -17667,6 +17366,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-olive-sprig",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
@@ -17676,8 +17376,7 @@
           "resident": [
             "greek-aethra",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-second",
-            "greek-theseus"
+            "greek-story-aeschylus-agamemnon-second"
           ],
           "want": [
             "greek-antigone",
@@ -17845,22 +17544,37 @@
               "atom": "at_war(factions=greek-thebans|greek-argives)"
             },
             {
-              "op": "atom",
-              "atom": "holding(actor=greek-story-euripides-phoenician-women-first,item=greek-war-thebes-argos-bough)"
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "holding(actor=greek-story-euripides-phoenician-women-first,item=greek-olive-branch)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "item_at(item=greek-olive-branch,place=greek-jocasta-rooms)"
+                }
+              ]
             }
           ]
         },
-        "words": "greek-thebans and greek-argives are at war and Jocasta holds Theban Olive Bough",
-        "ids": "greek-thebans and greek-argives are at war and greek-story-euripides-phoenician-women-first holds greek-war-thebes-argos-bough",
+        "words": "greek-thebans and greek-argives are at war and (Jocasta holds Olive Bough or Olive Bough lies at Theban Palace Court)",
+        "ids": "greek-thebans and greek-argives are at war and (greek-story-euripides-phoenician-women-first holds greek-olive-branch or greek-olive-branch lies at greek-jocasta-rooms)",
         "latch": [
           "at_war(factions=greek-thebans|greek-argives)"
         ],
         "live": [
-          "holding(actor=greek-story-euripides-phoenician-women-first,item=greek-war-thebes-argos-bough)"
+          "holding(actor=greek-story-euripides-phoenician-women-first,item=greek-olive-branch)",
+          "item_at(item=greek-olive-branch,place=greek-jocasta-rooms)"
         ],
         "prerequisites": {
+          "act": [
+            "greek-war-athens-sparta-offer"
+          ],
           "item": [
-            "greek-war-thebes-argos-bough"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-jocasta-rooms",
@@ -17870,7 +17584,7 @@
         "clears": [],
         "chooses": [],
         "gives": [
-          "greek-war-thebes-argos-bough"
+          "greek-olive-branch"
         ],
         "retires": []
       },
@@ -17886,29 +17600,30 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-war-thebes-argos-bough,role=actor)"
+              "atom": "holding(item=greek-olive-branch,role=actor)"
             }
           ]
         },
-        "words": "greek-thebans and greek-argives are at war and the traveler holds Theban Olive Bough",
-        "ids": "greek-thebans and greek-argives are at war and the traveler holds greek-war-thebes-argos-bough",
+        "words": "greek-thebans and greek-argives are at war and the traveler holds Olive Bough",
+        "ids": "greek-thebans and greek-argives are at war and the traveler holds greek-olive-branch",
         "latch": [
           "at_war(factions=greek-thebans|greek-argives)"
         ],
         "live": [
-          "holding(item=greek-war-thebes-argos-bough,role=actor)"
+          "holding(item=greek-olive-branch,role=actor)"
         ],
         "prerequisites": {
           "act": [
+            "greek-war-athens-sparta-offer",
             "greek-war-thebes-argos-offer"
           ],
           "item": [
             "greek-olive-branch",
-            "greek-war-thebes-argos-bough"
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ],
           "resident": [
-            "greek-adrastus",
-            "greek-theseus"
+            "greek-adrastus"
           ]
         },
         "at": "greek-eleusis",
@@ -17931,22 +17646,37 @@
               "atom": "at_war(factions=greek-athenians|greek-spartans)"
             },
             {
-              "op": "atom",
-              "atom": "holding(actor=greek-story-aristophanes-acharnians-first,item=greek-war-athens-sparta-bough)"
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "holding(actor=greek-story-aristophanes-acharnians-first,item=greek-olive-branch)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "item_at(item=greek-olive-branch,place=greek-acharnae)"
+                }
+              ]
             }
           ]
         },
-        "words": "greek-athenians and greek-spartans are at war and Dicaeopolis holds Athenian Olive Bough",
-        "ids": "greek-athenians and greek-spartans are at war and greek-story-aristophanes-acharnians-first holds greek-war-athens-sparta-bough",
+        "words": "greek-athenians and greek-spartans are at war and (Dicaeopolis holds Olive Bough or Olive Bough lies at Acharnae Market)",
+        "ids": "greek-athenians and greek-spartans are at war and (greek-story-aristophanes-acharnians-first holds greek-olive-branch or greek-olive-branch lies at greek-acharnae)",
         "latch": [
           "at_war(factions=greek-athenians|greek-spartans)"
         ],
         "live": [
-          "holding(actor=greek-story-aristophanes-acharnians-first,item=greek-war-athens-sparta-bough)"
+          "holding(actor=greek-story-aristophanes-acharnians-first,item=greek-olive-branch)",
+          "item_at(item=greek-olive-branch,place=greek-acharnae)"
         ],
         "prerequisites": {
+          "act": [
+            "greek-war-thebes-argos-offer"
+          ],
           "item": [
-            "greek-war-athens-sparta-bough"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-acharnae",
@@ -17956,7 +17686,7 @@
         "clears": [],
         "chooses": [],
         "gives": [
-          "greek-war-athens-sparta-bough"
+          "greek-olive-branch"
         ],
         "retires": []
       },
@@ -17972,24 +17702,27 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-war-athens-sparta-bough,role=actor)"
+              "atom": "holding(item=greek-olive-branch,role=actor)"
             }
           ]
         },
-        "words": "greek-athenians and greek-spartans are at war and the traveler holds Athenian Olive Bough",
-        "ids": "greek-athenians and greek-spartans are at war and the traveler holds greek-war-athens-sparta-bough",
+        "words": "greek-athenians and greek-spartans are at war and the traveler holds Olive Bough",
+        "ids": "greek-athenians and greek-spartans are at war and the traveler holds greek-olive-branch",
         "latch": [
           "at_war(factions=greek-athenians|greek-spartans)"
         ],
         "live": [
-          "holding(item=greek-war-athens-sparta-bough,role=actor)"
+          "holding(item=greek-olive-branch,role=actor)"
         ],
         "prerequisites": {
           "act": [
-            "greek-war-athens-sparta-offer"
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "item": [
-            "greek-war-athens-sparta-bough"
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-acropolis",
@@ -19181,7 +18914,9 @@
             "greek-shroud-polynices",
             "greek-shroud-polynices-woven",
             "greek-story-aeschylus-eumenides-hear",
-            "greek-story-aeschylus-eumenides-second-answer"
+            "greek-story-aeschylus-eumenides-second-answer",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-atreid-response=refusal",
@@ -19204,6 +18939,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-olive-sprig",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object",
@@ -19211,8 +18947,7 @@
           ],
           "resident": [
             "greek-aethra",
-            "greek-polynices-shade",
-            "greek-theseus"
+            "greek-polynices-shade"
           ],
           "want": [
             "greek-antigone",
@@ -19466,7 +19201,9 @@
             "greek-shroud-polynices",
             "greek-shroud-polynices-woven",
             "greek-story-aeschylus-eumenides-hear",
-            "greek-story-aeschylus-eumenides-second-answer"
+            "greek-story-aeschylus-eumenides-second-answer",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
           ],
           "choice": [
             "greek-atreid-response=refusal",
@@ -19489,6 +19226,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-olive-sprig",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object",
@@ -19496,8 +19234,7 @@
           ],
           "resident": [
             "greek-aethra",
-            "greek-polynices-shade",
-            "greek-theseus"
+            "greek-polynices-shade"
           ],
           "want": [
             "greek-antigone",
@@ -19963,6 +19700,14 @@
         "kind": "item",
         "target": "greek-bread",
         "items": []
+      },
+      {
+        "avatar": "greek-menelaus-egypt",
+        "kind": "place",
+        "target": "greek-egypt-tomb",
+        "items": [
+          "greek-provisions"
+        ]
       },
       {
         "avatar": "greek-electra-aeschylus",
@@ -20945,29 +20690,9 @@
           "act:greek-helen-hear-two-songs"
         ],
         "clearedBy": [],
-        "readBy": [
-          "act:greek-helen-egypt",
-          "act:greek-helen-troy"
-        ],
-        "gates": [
-          "place:greek-troy-beach",
-          "place:greek-egypt-tomb",
-          "resident:greek-helen-egypt",
-          "resident:greek-menelaus-egypt",
-          "resident:greek-helen-troy",
-          "resident:greek-menelaus-troy"
-        ],
-        "acts": [
-          "act:greek-helen-egypt",
-          "act:greek-helen-troy",
-          "act:greek-hear-helen-egypt",
-          "act:greek-helen-egypt-passage",
-          "act:greek-helen-egypt-shelter",
-          "act:greek-hear-helen-troy",
-          "act:greek-helen-troy-passage",
-          "act:greek-helen-troy-shelter",
-          "act:greek-helen-egypt-report-pagasae"
-        ]
+        "readBy": [],
+        "gates": [],
+        "acts": []
       },
       "greek-homecoming-agora-reported": {
         "kind": "latch",
@@ -22616,11 +22341,14 @@
       {
         "id": "greek-olive-branch",
         "name": "Olive Bough",
-        "holder": "greek-theseus",
-        "home": "greek-courtyard",
+        "holder": "greek-jocasta-rooms",
+        "home": "greek-colonus",
         "consumedBy": [],
         "readBy": [
-          "item:greek-olive-branch",
+          "act:greek-war-athens-sparta-offer",
+          "act:greek-war-athens-sparta-peace",
+          "act:greek-war-thebes-argos-offer",
+          "act:greek-war-thebes-argos-peace",
           "resident:greek-adrastus"
         ]
       },
@@ -23136,28 +22864,6 @@
           "act:greek-atreid-aeschylus-hearing",
           "act:greek-atreid-aeschylus-refusal",
           "act:greek-polynices-grave-offering"
-        ]
-      },
-      {
-        "id": "greek-war-thebes-argos-bough",
-        "name": "Theban Olive Bough",
-        "holder": "greek-story-euripides-phoenician-women-first",
-        "home": "greek-jocasta-rooms",
-        "consumedBy": [],
-        "readBy": [
-          "act:greek-war-thebes-argos-offer",
-          "act:greek-war-thebes-argos-peace"
-        ]
-      },
-      {
-        "id": "greek-war-athens-sparta-bough",
-        "name": "Athenian Olive Bough",
-        "holder": "greek-story-aristophanes-acharnians-first",
-        "home": "greek-acharnae",
-        "consumedBy": [],
-        "readBy": [
-          "act:greek-war-athens-sparta-offer",
-          "act:greek-war-athens-sparta-peace"
         ]
       }
     ],
@@ -23678,66 +23384,49 @@
         "resident:greek-electra-aeschylus"
       ],
       "act:greek-hear-helen-egypt": [
-        "choice:greek-helen-account=egypt",
         "place:greek-egypt-tomb",
-        "resident:greek-helen-egypt"
+        "resident:solar-flit"
       ],
       "act:greek-hear-helen-troy": [
-        "choice:greek-helen-account=troy",
         "place:greek-troy-beach",
-        "resident:greek-helen-troy"
+        "resident:solar-flit"
       ],
       "act:greek-hear-polynices": [
         "place:greek-battlefield",
         "resident:greek-polynices-shade"
       ],
-      "act:greek-helen-egypt": [
-        "flag:greek-helen-songs-heard",
-        "place:greek-harbor",
-        "resident:greek-shipmaster"
-      ],
       "act:greek-helen-egypt-passage": [
-        "choice:greek-helen-account=egypt",
         "flag:greek-helen-heard-egypt",
         "item:greek-provisions",
         "place:greek-egypt-tomb",
         "resident:greek-menelaus-egypt"
       ],
       "act:greek-helen-egypt-report-pagasae": [
-        "choice:greek-helen-account=egypt",
         "choice:greek-helen-response=passage",
         "place:greek-pagasae",
         "resident:greek-pagasae-pilot"
       ],
       "act:greek-helen-egypt-shelter": [
-        "choice:greek-helen-account=egypt",
         "flag:greek-helen-heard-egypt",
         "item:greek-shelter-blanket",
         "place:greek-egypt-tomb",
-        "resident:greek-helen-egypt"
+        "resident:solar-flit"
       ],
       "act:greek-helen-hear-two-songs": [
         "place:greek-argos-sanctuary",
         "resident:greek-story-aeschylus-suppliant-women-second"
       ],
-      "act:greek-helen-troy": [
-        "flag:greek-helen-songs-heard",
-        "place:greek-well",
-        "resident:greek-elder"
-      ],
       "act:greek-helen-troy-passage": [
-        "choice:greek-helen-account=troy",
         "flag:greek-helen-heard-troy",
         "item:greek-provisions",
         "place:greek-troy-beach",
-        "resident:greek-menelaus-troy"
+        "resident:greek-menelaus-egypt"
       ],
       "act:greek-helen-troy-shelter": [
-        "choice:greek-helen-account=troy",
         "flag:greek-helen-heard-troy",
         "item:greek-shelter-blanket",
         "place:greek-troy-beach",
-        "resident:greek-helen-troy"
+        "resident:solar-flit"
       ],
       "act:greek-heracles-keep-altar-watch": [
         "choice:greek-story-euripides-heracles-outcome=first",
@@ -24632,22 +24321,22 @@
         "resident:greek-story-euripides-hippolytus-second"
       ],
       "act:greek-war-athens-sparta-offer": [
-        "item:greek-war-athens-sparta-bough",
+        "item:greek-olive-branch",
         "place:greek-acharnae",
         "resident:greek-story-aristophanes-acharnians-first"
       ],
       "act:greek-war-athens-sparta-peace": [
-        "item:greek-war-athens-sparta-bough",
+        "item:greek-olive-branch",
         "place:greek-acropolis",
         "resident:greek-story-aristophanes-lysistrata-second"
       ],
       "act:greek-war-thebes-argos-offer": [
-        "item:greek-war-thebes-argos-bough",
+        "item:greek-olive-branch",
         "place:greek-jocasta-rooms",
         "resident:greek-story-euripides-phoenician-women-first"
       ],
       "act:greek-war-thebes-argos-peace": [
-        "item:greek-war-thebes-argos-bough",
+        "item:greek-olive-branch",
         "place:greek-eleusis",
         "resident:greek-adrastus"
       ],
@@ -24702,12 +24391,6 @@
       ],
       "choice:greek-eleusis-urn-disposition=quay": [
         "act:greek-eleusis-urn-at-quay"
-      ],
-      "choice:greek-helen-account=egypt": [
-        "act:greek-helen-egypt"
-      ],
-      "choice:greek-helen-account=troy": [
-        "act:greek-helen-troy"
       ],
       "choice:greek-helen-response=passage": [
         "act:greek-helen-egypt-passage",
@@ -25326,9 +25009,11 @@
         "resident:greek-olive-press"
       ],
       "item:greek-olive-branch": [
-        "item:greek-olive-branch",
-        "place:greek-athens",
-        "resident:greek-theseus"
+        "act:greek-war-athens-sparta-offer",
+        "act:greek-war-thebes-argos-offer",
+        "item:greek-olive-sprig",
+        "item:greek-wool-fillets",
+        "resident:greek-colonus"
       ],
       "item:greek-painting-tiresias": [
         "resident:greek-tiresias"
@@ -25396,12 +25081,6 @@
         "item:greek-story-sophocles-philoctetes-object",
         "resident:greek-odysseus"
       ],
-      "item:greek-war-athens-sparta-bough": [
-        "act:greek-war-athens-sparta-offer"
-      ],
-      "item:greek-war-thebes-argos-bough": [
-        "act:greek-war-thebes-argos-offer"
-      ],
       "item:greek-wine-skin": [
         "item:greek-grapes",
         "resident:greek-wine-press"
@@ -25419,14 +25098,8 @@
       "place:greek-ajax-landing": [
         "flag:greek-ajax-open"
       ],
-      "place:greek-egypt-tomb": [
-        "choice:greek-helen-account=egypt"
-      ],
       "place:greek-trojan-camp-lane": [
         "flag:greek-ajax-open"
-      ],
-      "place:greek-troy-beach": [
-        "choice:greek-helen-account=troy"
       ],
       "resident:greek-adrastus": [
         "item:greek-olive-branch",
@@ -25458,12 +25131,6 @@
       "resident:greek-colonus-theseus": [
         "flag:greek-open-door-colonus-daughters-heard"
       ],
-      "resident:greek-helen-egypt": [
-        "choice:greek-helen-account=egypt"
-      ],
-      "resident:greek-helen-troy": [
-        "choice:greek-helen-account=troy"
-      ],
       "resident:greek-household-witness": [
         "item:greek-ash-urn",
         "place:greek-eleusis",
@@ -25473,12 +25140,6 @@
         "item:greek-ash-urn",
         "place:greek-eleusis",
         "resident:greek-iphis"
-      ],
-      "resident:greek-menelaus-egypt": [
-        "choice:greek-helen-account=egypt"
-      ],
-      "resident:greek-menelaus-troy": [
-        "choice:greek-helen-account=troy"
       ],
       "resident:greek-patroclus": [
         "flag:greek-burial-performed",
@@ -25712,6 +25373,11 @@
       "want:greek-market-neighbor": [
         "resident:greek-market-neighbor"
       ],
+      "want:greek-menelaus-egypt": [
+        "item:greek-provisions",
+        "place:greek-egypt-tomb",
+        "resident:greek-menelaus-egypt"
+      ],
       "want:greek-oedipus-guard": [
         "resident:greek-oedipus-guard"
       ],
@@ -25885,6 +25551,11 @@
       "class": "live",
       "words": "the traveler is at greek-argive-farm"
     },
+    "actor_at(actors=greek-menelaus-egypt,place=greek-egypt-tomb)": {
+      "kind": "actor_at",
+      "class": "live",
+      "words": "the traveler is at greek-egypt-tomb"
+    },
     "actor_at(actors=greek-tiresias,place=greek-fates-terrace)": {
       "kind": "actor_at",
       "class": "live",
@@ -25949,11 +25620,6 @@
       "kind": "choice_unset",
       "class": "latch",
       "words": "greek-eleusis-urn-disposition not chosen yet"
-    },
-    "choice_unset(key=greek-helen-account)": {
-      "kind": "choice_unset",
-      "class": "latch",
-      "words": "greek-helen-account not chosen yet"
     },
     "choice_unset(key=greek-helen-response)": {
       "kind": "choice_unset",
@@ -26199,16 +25865,6 @@
       "kind": "choice",
       "class": "latch",
       "words": "greek-eleusis-urn-disposition chosen as quay"
-    },
-    "choice(key=greek-helen-account,value=egypt)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-helen-account chosen as egypt"
-    },
-    "choice(key=greek-helen-account,value=troy)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-helen-account chosen as troy"
     },
     "choice(key=greek-helen-response,value=passage)": {
       "kind": "choice",
@@ -26609,11 +26265,6 @@
       "kind": "flag",
       "class": "latch",
       "words": "greek-helen-heard-troy is set"
-    },
-    "flag(key=greek-helen-songs-heard,value=true)": {
-      "kind": "flag",
-      "class": "latch",
-      "words": "greek-helen-songs-heard is set"
     },
     "flag(key=greek-homecoming-agora-reported,value=false)": {
       "kind": "flag",
@@ -27055,20 +26706,20 @@
       "class": "live",
       "words": "greek-ismene holds greek-household-token"
     },
-    "holding(actor=greek-story-aristophanes-acharnians-first,item=greek-war-athens-sparta-bough)": {
+    "holding(actor=greek-story-aristophanes-acharnians-first,item=greek-olive-branch)": {
       "kind": "holding",
       "class": "live",
-      "words": "greek-story-aristophanes-acharnians-first holds greek-war-athens-sparta-bough"
+      "words": "greek-story-aristophanes-acharnians-first holds greek-olive-branch"
     },
     "holding(actor=greek-story-aristophanes-lysistrata-first,item=greek-story-aristophanes-lysistrata-object)": {
       "kind": "holding",
       "class": "live",
       "words": "greek-story-aristophanes-lysistrata-first holds greek-story-aristophanes-lysistrata-object"
     },
-    "holding(actor=greek-story-euripides-phoenician-women-first,item=greek-war-thebes-argos-bough)": {
+    "holding(actor=greek-story-euripides-phoenician-women-first,item=greek-olive-branch)": {
       "kind": "holding",
       "class": "live",
-      "words": "greek-story-euripides-phoenician-women-first holds greek-war-thebes-argos-bough"
+      "words": "greek-story-euripides-phoenician-women-first holds greek-olive-branch"
     },
     "holding(item=cloth,role=actor)": {
       "kind": "holding",
@@ -27114,6 +26765,11 @@
       "kind": "holding",
       "class": "live",
       "words": "the traveler holds greek-oil-flask"
+    },
+    "holding(item=greek-olive-branch,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds greek-olive-branch"
     },
     "holding(item=greek-provisions,role=actor)": {
       "kind": "holding",
@@ -27200,16 +26856,6 @@
       "class": "live",
       "words": "the traveler holds greek-story-sophocles-women-of-trachis-object"
     },
-    "holding(item=greek-war-athens-sparta-bough,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds greek-war-athens-sparta-bough"
-    },
-    "holding(item=greek-war-thebes-argos-bough,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds greek-war-thebes-argos-bough"
-    },
     "holding(item=greek-water-jar,role=actor)": {
       "kind": "holding",
       "class": "live",
@@ -27250,10 +26896,15 @@
       "class": "live",
       "words": "greek-oil-flask lies at greek-colonus"
     },
-    "item_at(item=greek-olive-branch,place=greek-athens)": {
+    "item_at(item=greek-olive-branch,place=greek-acharnae)": {
       "kind": "item_at",
       "class": "live",
-      "words": "greek-olive-branch lies at greek-athens"
+      "words": "greek-olive-branch lies at greek-acharnae"
+    },
+    "item_at(item=greek-olive-branch,place=greek-jocasta-rooms)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "greek-olive-branch lies at greek-jocasta-rooms"
     },
     "item_at(item=greek-provisions,place=greek-ship)": {
       "kind": "item_at",
