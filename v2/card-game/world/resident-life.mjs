@@ -20,7 +20,7 @@ import {
 import { DAYLIGHT_TURNS } from "../pack-rules.mjs";
 import { transportPlace } from "../pack-transport.mjs";
 import { factions, membersOf } from "../faction.mjs";
-import { shieldlessGuardId, unclaimedShields } from "../guard-shields.mjs";
+import { shieldlessGuardId, unclaimedShields, wearsShield } from "../guard-shields.mjs";
 import { openGateOnTalk } from "../resident-guard.mjs";
 import {
   OFFSTAGE_STEPS,
@@ -415,8 +415,9 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
     const crownErrand = Boolean(want?.kind === "item" && OFFICES().includes(want.target) && want.step?.verb === "give" && rootHolder(s, want.target) === id);
     const curseErrand = carriesCurse(s, id);
     const homeDream = Boolean(levelReturnHome(s, id));
+    const guardReturn = Boolean(wearsShield(s, id) && a.homeward);
     if (roams && open) settleStay(s, id, home, shieldGoal ?? goal);
-    if (rankerFor(s, id) && !shieldGoal && !curseErrand && !crownErrand && !homeDream) {
+    if (rankerFor(s, id) && !shieldGoal && !curseErrand && !crownErrand && !homeDream && !guardReturn) {
       if (settled || (held(s, id) && (!goal || goal === here))) continue;
       if (!roams && !walksHome(s, id)) continue;
       steps += 1;

@@ -122,6 +122,7 @@ export function renderCardDescriptor(
   if (beat.avatar) panel.dataset.avatar = beat.avatar;
   else delete panel.dataset.avatar;
   panel.dataset.tier = "common";
+  delete panel.dataset.talkReward;
   panel.style.removeProperty("--tier-color");
   $("selection-name").textContent = beat.name || "Card actions";
   drawArt(cards, beat, placeArt);

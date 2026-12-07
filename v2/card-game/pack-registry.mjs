@@ -251,7 +251,8 @@ export function anchored(id, world = null) {
     conditionsMet(world, packPeople[id].packId, a.while, id);
 }
 export const avoidsStandoffs = (id) =>
-  (packPeople[id] ?? forest.people[id])?.standoffs === false;
+  (packPeople[id] ?? forest.people[id])?.standoffs === false ||
+  fateAvatars.some((f) => f.id === id);
 export const fixturesAt = (place) =>
   Object.entries(packFixtures)
     .filter(([, f]) => f.at === place)
