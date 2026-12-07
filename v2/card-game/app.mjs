@@ -1179,6 +1179,7 @@ async function persistHeldChoice(item) {
     );
     selected.push(...[heldItem(world, currentActor(world))].filter(Boolean));
     console.warn("[hold]", error.message);
+    notice(error.message || "Could not switch held item.");
   } finally {
     holdingChoice = false;
     selectionRevision = world.revision;
@@ -1496,10 +1497,8 @@ function dragPlay(cards) {
 function commit(cards, revision) {
   if (selectionBlocked()) return;
   const action = dragPlay(cards);
-  if (!action) {
-    $("play-readout").textContent = "That cannot be used here.";
-    return;
-  }
+  if (!action)
+    return notice(($("play-readout").textContent = "That cannot be used here."));
   commitAction(action, revision);
 }
 function commitAction(action, revision, renderedAt = -Infinity) {
