@@ -9,16 +9,16 @@ export function handSnapshot(world) {
       .map(([id, item]) => [id, item.holder]),
   );
 }
-const choicesFor = (hands, actor) =>
-  Object.keys(hands)
-    .filter((id) => hands[id] === actor)
-    .sort();
 export function heldItem(world, actor) {
-  if (world.actors[actor]?.heldItem === null) return null;
-  const choices = choicesFor(handSnapshot(world), actor);
-  return choices.includes(world.actors[actor]?.heldItem)
-    ? world.actors[actor].heldItem
-    : (choices[0] ?? null);
+  const saved = world.actors[actor]?.heldItem;
+  if (saved === null) return null;
+  let first = null;
+  for (const [id, item] of Object.entries(world.items)) {
+    if (item.holder !== actor || !entityEnabled(world, id)) continue;
+    if (id === saved) return saved;
+    if (first === null || id < first) first = id;
+  }
+  return first;
 }
 export function activeWeapon(world, actor) {
   const item = packThings[heldItem(world, actor)];
@@ -36,9 +36,19 @@ export const validHeldItems = (world) =>
 // A receipt takes the hand. Otherwise retain a valid choice, including null, or use the legacy fallback.
 export function settleHeldItems(world, before = null) {
   if (!validHeldItems(world)) throw new Error("The held item is invalid.");
-  const hands = handSnapshot(world);
+  const byActor = new Map();
+  for (const [id, item] of Object.entries(world.items)) {
+    if (!world.actors[item.holder] || !entityEnabled(world, id)) continue;
+    let list = byActor.get(item.holder);
+    if (!list) {
+      list = [];
+      byActor.set(item.holder, list);
+    }
+    list.push(id);
+  }
+  for (const list of byActor.values()) list.sort();
   for (const [id, actor] of Object.entries(world.actors)) {
-    const choices = choicesFor(hands, id),
+    const choices = byActor.get(id) ?? [],
       arrived = before ? choices.filter((item) => before[item] !== id) : [],
       saved = actor.heldItem;
     actor.heldItem = arrived.includes(saved)
