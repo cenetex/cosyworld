@@ -154,8 +154,22 @@ function readPlan(s, actor) {
   if (landing) return { action: landing };
   if (actor === shieldlessGuardId) {
     const claim = unclaimedShields(s);
-    const lift = claim.length && legalActions(s, actor).find((a) => a.kind === "take" && claim.some((f) => f.shield === a.item));
+    const acts = claim.length ? legalActions(s, actor) : [];
+    const lift = acts.find((a) => a.kind === "take" && claim.some((f) => f.shield === a.item));
     if (lift) return { action: lift };
+    if (claim.length && !standoffFor(s, actor)) {
+      const here = s.actors[actor]?.place;
+      let best = null;
+      for (const f of claim) {
+        const at = itemPlace(s, f.shield);
+        if (!at || at === here || !entityActive(s, at)) continue;
+        const path = routeBetween(s, here, at, actor);
+        if (path && (!best || path.length < best.len || (path.length === best.len && f.shield < best.shield)))
+          best = { to: path[1], len: path.length, shield: f.shield };
+      }
+      const step = best && acts.find((a) => a.kind === "move" && a.target === best.to);
+      if (step) return { action: step };
+    }
   }
   const weights = rankerFor(s, actor);
   if (weights) {
