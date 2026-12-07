@@ -6,10 +6,10 @@ import { isLockedBox } from "./locked-box.mjs";
 import { cardType, gateBoxLabel } from "./cards.mjs";
 import { playerGraveArt } from "./player-fate-art.mjs";
 import { lockedStackProjection } from "./presentation.mjs";
-import { currentActor, fateCardOf, rootHolder, things } from "./rules.mjs";
+import { currentActor, curseOffer, fateCardOf, rootHolder, things } from "./rules.mjs";
 
 export function tableHolder(world, id) {
-  if (gateBoxLabel(world, id)) return null;
+  if (gateBoxLabel(world, id) || curseOffer(world, currentActor(world), id)) return null;
   if (isLockedBox(world, id)) return world.actors[currentActor(world)].place;
   return things[id] ? rootHolder(world, id) : fateCardOf(world, id)?.holder ?? null;
 }

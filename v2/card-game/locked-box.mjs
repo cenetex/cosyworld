@@ -25,9 +25,10 @@ export function inspectClosedCards(world, selected, coveredPick, covered, known)
           ...quest,
           id,
           curse: curse.card,
+          fate: curse.fate,
           accept,
-          text: curse.full ? `Put an item down to ${quest.text.toLowerCase()}.` : quest.text,
-          status: curse.full ? "Hands full" : "Curse",
+          text: quest.text,
+          status: "Curse",
         };
       }
       const offer = boxOffer(world, id, actor);

@@ -359,14 +359,14 @@ export function createHandCards({
       locked = clue !== null,
       curse = locked ? curseOffer(world, currentActor(world), id) : null,
       gateLabel = locked && gateBoxLabel(world, id),
-      hidden = cardIsCovered(id) || locked;
+      hidden = cardIsCovered(id) || (locked && !curse);
     const raised =
       selected.includes(id) || Boolean(places[id] && expandedHolders.has(id));
     const chosen = raised ? cardPlay(world, selected) : null;
     const el = node(
       "button",
       undefined,
-      `card ${type}${fateCardOf(world, id) ? " fate-card" : ""}`,
+      `card ${type}${fateCardOf(world, id) || curse ? " fate-card" : ""}`,
     );
     const level = hidden ? 1 : cardLevel(world, id),
       tier = levelTier(level),
@@ -397,7 +397,7 @@ export function createHandCards({
     img.fetchPriority = "low";
     img.src = imageUrl(
       curse
-        ? cardArt(curse.card)
+        ? `./assets/fates/${curse.fate || "death"}.webp`
         : locked
           ? LOCKED_BACK
           : type === "item" || type === "grave"
@@ -584,7 +584,7 @@ export function createHandCards({
       tableQuest(world, currentActor(world), id)
     )
       frame.prepend(questFold(id));
-    el.dataset.locked = String(locked);
+    el.dataset.locked = String(locked && !curse);
     if (gateLabel) el.dataset.gateLock = "true";
     el.dataset.unrevealed = String(cardIsCovered(id) && !locked);
     const back = node("img", undefined, "card-back");
@@ -592,7 +592,10 @@ export function createHandCards({
     back.alt = "";
     back.draggable = false;
     el.append(back);
-    if (hidden) {
+    if (curse) {
+      el.setAttribute("aria-label", clue);
+      el.removeAttribute("aria-describedby");
+    } else if (hidden) {
       el.setAttribute(
         "aria-label",
         gateLabel ||
