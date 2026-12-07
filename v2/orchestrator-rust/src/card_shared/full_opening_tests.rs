@@ -51,7 +51,7 @@ fn new_shared_avatars_open_once_and_keep_their_words_through_replay() {
             1
         );
         let mut play = command("play");
-        play.key = "opening-first-play-0001".into();
+        play.key = "client-first-play-0001".into();
         play.action = before.project(a).unwrap()["actions"][0].clone();
         assert!(full::command_as(&app, &id, "owner", &play, None)
             .unwrap_err()
