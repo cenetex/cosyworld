@@ -251,13 +251,13 @@ function compile(gl, type, source) {
   return shader;
 }
 
-export function createWeatherRenderer(canvas) {
+export function createWeatherRenderer(canvas, { preserveDrawingBuffer = false } = {}) {
   const gl = canvas.getContext("webgl", {
     alpha: true,
     antialias: false,
     depth: false,
     premultipliedAlpha: true,
-    preserveDrawingBuffer: true,
+    preserveDrawingBuffer,
   });
   if (!gl) return null;
   try {
@@ -355,7 +355,7 @@ export function weatherStill(weather, night) {
     const canvas = document.createElement("canvas");
     canvas.width = 240;
     canvas.height = 320;
-    stillRenderer = createWeatherRenderer(canvas);
+    stillRenderer = createWeatherRenderer(canvas, { preserveDrawingBuffer: true });
   }
   const url =
     stillRenderer?.draw(weatherUniforms(weather, night), 17.3) &&

@@ -637,11 +637,22 @@ export function createCombatView({
       if (mine !== portraitRun) return false;
       speed = combatSpeed();
       stage.style.setProperty("--combat-speed", String(speed));
+      const onKey = (event) => {
+        if (
+          (event.key === " " || event.key === "Enter") &&
+          !document.querySelector("dialog[open], .world-menu:popover-open")
+        ) {
+          event.preventDefault();
+          finishBeat();
+        }
+      };
       stage.addEventListener("pointerdown", finishBeat);
+      document.addEventListener("keydown", onKey);
       try {
         return await runner.run(beats, { speed });
       } finally {
         stage.removeEventListener("pointerdown", finishBeat);
+        document.removeEventListener("keydown", onKey);
       }
     },
     finishBeat,

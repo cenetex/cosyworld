@@ -453,12 +453,12 @@ export function installCardWorkspace({
     else close();
   });
   hand.addEventListener("keydown", (event) => {
-    if (activeWorkspace !== workspace || !layout) return;
+    if (activeWorkspace !== workspace) return;
     const id = event.target.closest("[data-setting]")?.dataset.setting;
     const card = cards.find((c) => c.id === id);
     if (!card) return;
     const siblings = cards.filter(
-      (c) => c.holder === card.holder && frames.has(c.id),
+      (c) => (layout ? c.holder === card.holder : !c.holder) && frames.has(c.id),
     );
     const index = siblings.indexOf(card);
     const next =
@@ -466,9 +466,9 @@ export function installCardWorkspace({
         ? siblings[index - 1]?.id
         : event.key === "ArrowRight"
           ? siblings[index + 1]?.id
-          : event.key === "ArrowUp"
+          : layout && event.key === "ArrowUp"
             ? card.holder
-            : event.key === "ArrowDown"
+            : layout && event.key === "ArrowDown"
               ? cards.find((c) => c.holder === id && frames.has(c.id))?.id
               : null;
     if (next) {

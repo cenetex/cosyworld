@@ -212,15 +212,15 @@ body.local-app #shared-worlds-button {
 .slot-seats {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .world-menu .seat-face {
   display: block;
-  width: 32px;
-  min-height: 0;
+  width: 36px;
+  min-height: 44px;
   padding: 0;
 }
 .seat-face img,
@@ -228,8 +228,8 @@ body.local-app #shared-worlds-button {
 .world-menu .seat-open {
   display: block;
   box-sizing: border-box;
-  width: 32px;
-  height: 43px;
+  width: 36px;
+  height: 44px;
   border: 1px solid #44444c;
   border-radius: 6px;
   object-fit: cover;

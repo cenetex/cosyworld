@@ -80,20 +80,11 @@ export function createHandDock({
       natural > room && gaps ? `${overlap + (natural - room) / gaps}px` : null,
     );
   }
-  // Fade only the hand's edges that hide more cards.
-  function updateHandEdges() {
-    fanHand();
-    fitRestingHand();
-    const overflow = hand.scrollWidth > hand.clientWidth + 2,
-      first = hand.querySelector(".card-frame:not([hidden])");
-    // Scroll snapping rests the first card at its padded start, not at zero.
-    const start = first
-      ? first.offsetLeft -
-        hand.offsetLeft -
-        (parseFloat(getComputedStyle(hand).scrollPaddingLeft) || 0)
-      : 0;
+  let cachedStart = 0;
+  function syncHandFade() {
+    const overflow = hand.scrollWidth > hand.clientWidth + 2;
     const fade = [
-      overflow && hand.scrollLeft > Math.max(0, start) + 1 && "start",
+      overflow && hand.scrollLeft > Math.max(0, cachedStart) + 1 && "start",
       overflow &&
         hand.scrollLeft + hand.clientWidth < hand.scrollWidth - 2 &&
         "end",
@@ -102,7 +93,20 @@ export function createHandDock({
     else if (hand.dataset.fade !== fade.join(" "))
       hand.dataset.fade = fade.join(" ");
   }
-  hand.addEventListener("scroll", updateHandEdges, { passive: true });
+  // Fade only the hand's edges that hide more cards.
+  function updateHandEdges() {
+    fanHand();
+    fitRestingHand();
+    const first = hand.querySelector(".card-frame:not([hidden])");
+    // Scroll snapping rests the first card at its padded start, not at zero.
+    cachedStart = first
+      ? first.offsetLeft -
+        hand.offsetLeft -
+        (parseFloat(getComputedStyle(hand).scrollPaddingLeft) || 0)
+      : 0;
+    syncHandFade();
+  }
+  hand.addEventListener("scroll", syncHandFade, { passive: true });
   let handResizeFrame = 0;
   new ResizeObserver(() => {
     if (handResizeFrame) return;

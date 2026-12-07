@@ -216,6 +216,9 @@ function animate(layer, weather, ease) {
     const lost = () => {
       cancelAnimationFrame(state.frame);
       state.frame = 0;
+      state.resize?.disconnect();
+      live.delete(layer);
+      canvas.remove();
       delete layer.dataset.shader;
       delete stage.dataset.stageShader;
     };

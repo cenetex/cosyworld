@@ -2131,25 +2131,23 @@ function renderLog(open = $("history-dialog").open) {
   box.scrollTop = scroll;
   if (focused) box.querySelector(`[data-tarot="${focused}"]`)?.focus({ preventScroll: true });
 }
+let hoveredCard = null;
+const clearHover = () => { if (hoveredCard) { delete hoveredCard.dataset.hovered; hoveredCard = null; } };
 const hoverCard = (event) => {
   if (event.pointerType !== "mouse") return;
-  for (const card of document.querySelectorAll('.card[data-hovered="true"]'))
-    delete card.dataset.hovered;
   const card = event.target.closest(".card");
-  if (card) card.dataset.hovered = "true";
+  if (card === hoveredCard) return;
+  clearHover();
+  if (card) (hoveredCard = card).dataset.hovered = "true";
 };
 for (const id of ["hand", "settings-hand"]) {
   $(id)?.addEventListener("pointermove", hoverCard);
-  $(id)?.addEventListener("pointerleave", () => {
-    for (const card of $(id).querySelectorAll('.card[data-hovered="true"]'))
-      delete card.dataset.hovered;
-  });
+  $(id)?.addEventListener("pointerleave", clearHover);
 }
 function render() {
   elysiumPortrait.sync(world);
   if (questOpen && !questEntry(questOpen)) questOpen = false;
-  for (const card of document.querySelectorAll('.card[data-hovered="true"]'))
-    delete card.dataset.hovered;
+  clearHover();
   showWorldTier(world, worldLogoKey(location.href));
   renderPlayers();
   music.setStarted(musicHasStarted());
