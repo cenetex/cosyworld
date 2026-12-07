@@ -10,7 +10,7 @@ import {
 import { humanAvatarIds } from "../card-game/human-cast.mjs";
 import { grievanceActive } from "../card-game/knowledge.mjs";
 import { factions, factionMood, membersOf } from "../card-game/faction.mjs";
-import { guardReady, guardShields } from "../card-game/guard-shields.mjs";
+import { guardAuthority, guardReady, guardShields } from "../card-game/guard-shields.mjs";
 import { gatePost } from "../card-game/gate-presence.mjs";
 import { transportPlace } from "../card-game/pack-transport.mjs";
 import { hostile } from "../card-game/world/factions.mjs";
@@ -75,7 +75,7 @@ function resolveWeights(spec) {
     const bundle = deserializeWeights(spec.bundle);
     if (spec.overrideBrain && spec.overrideParams) {
       const snapped = snapFloatParams(spec.overrideParams);
-      if (spec.overrideBrain === "default") bundle.default = snapped;
+      if (spec.overrideBrain === "natural" || spec.overrideBrain === "default") bundle.default = snapped;
       else bundle.factions[spec.overrideBrain] = snapped;
     }
     return bundle;
@@ -136,13 +136,20 @@ function evalRollout({
   const initReadyGuards = new Set(
     guardShields().filter((f) => guardReady(s, f.guard)).map((f) => f.guard),
   );
+  const initCrowned = new Set(
+    factions().filter((f) => Boolean(guardAuthority(s, f.guard))).map((f) => f.id),
+  );
   const verbs = {};
   const targetVerbs = {};
   const movedActors = new Set();
   const isChallenger =
     mode === "split" ? (actor) => splitCastIncludes(actor, salt) : () => true;
+  const inTargetAt = (state, id) =>
+    targetBrain === "all" ? isChallenger(id) : actorBrainKey(state, id) === targetBrain;
   const inTarget = (id) =>
-    targetBrain === "all" ? isChallenger(id) : brainOf[id] === targetBrain;
+    targetBrain === "all"
+      ? isChallenger(id)
+      : brainOf[id] === targetBrain || actorBrainKey(s, id) === targetBrain;
 
   let targetNonWait = 0;
   let targetTotalActs = 0;
@@ -155,7 +162,7 @@ function evalRollout({
         onChoice: ({ actor, action }) => {
           verbs[action.kind] = (verbs[action.kind] || 0) + 1;
           if (action.kind !== "wait" && action.kind !== "sleep") allNonWait++;
-          if (inTarget(actor)) {
+          if (inTargetAt(s, actor)) {
             targetTotalActs++;
             targetVerbs[action.kind] = (targetVerbs[action.kind] || 0) + 1;
             if (action.kind !== "wait" && action.kind !== "sleep") targetNonWait++;
@@ -199,7 +206,7 @@ function evalRollout({
           if (!before.gateOpen?.[place]?.includes(opener) && !seenGateOpen.has(k)) {
             seenGateOpen.add(k);
             gateOpens++;
-            if (inTarget(opener)) targetGateOpens++;
+            if (inTargetAt(s, opener)) targetGateOpens++;
           }
         }
       }
@@ -223,7 +230,7 @@ function evalRollout({
             const lf = factions().find((f) => membersOf(before, f).includes(id));
             const sameFac = Boolean(hf && lf && hf.id === lf.id);
             if (sameFac) friendlyKos++;
-            else if (inTarget(hitter) && (isWar || gatePost(prevPlace))) targetCombatWins++;
+            else if (inTargetAt(before, hitter) && (isWar || gatePost(prevPlace))) targetCombatWins++;
           }
           prevBeaten[id] = b;
         }
@@ -303,14 +310,23 @@ function evalRollout({
   }
 
   let factionObjective = 0;
-  if (targetBrain !== "all" && targetBrain !== "default") {
-    const f = factions().find((fac) => fac.id === targetBrain);
-    if (f) {
+  if (targetBrain === "crowned") {
+    for (const f of factions()) {
+      if (!guardAuthority(s, f.guard)) continue;
       const mood = factionMood(s, f);
       if (mood.wantHeld) factionObjective += 1;
       if (!mood.troubleAt) factionObjective += 1;
-      factionObjective += targetCombatWins * 2 + targetGateOpens;
+      if (guardReady(s, f.guard)) factionObjective += 1;
     }
+    factionObjective += targetCombatWins * 2 + targetGateOpens;
+  } else if (targetBrain === "uncrowned") {
+    for (const f of factions()) {
+      if (initCrowned.has(f.id) && guardAuthority(s, f.guard)) continue;
+      const mood = factionMood(s, f);
+      if (mood.wantHeld) factionObjective += 1.5;
+      if (guardAuthority(s, f.guard)) factionObjective += 2;
+    }
+    factionObjective += targetCombatWins * 2 + targetGateOpens;
   } else if (targetBrain === "all") {
     for (const f of factions()) {
       const mood = factionMood(s, f);
@@ -336,7 +352,10 @@ function evalRollout({
   const collapsePenalty =
     targetTotalActs >= 12 && maxTargetVerb / targetTotalActs > 0.72 ? 250 : 0;
   const friendlyPenalty = 400 * friendlyKos;
-  const warBonus = 250 * warKos + 120 * targetCombatWins + 250 * crownedDelta;
+  const warBonus =
+    250 * warKos +
+    120 * targetCombatWins +
+    (targetBrain === "uncrowned" ? 400 : 250) * crownedDelta;
   const wantBonus = targetBrain !== "all" ? 40 * targetWantsMet : 0;
 
   const fitness =

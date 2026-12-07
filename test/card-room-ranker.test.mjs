@@ -119,7 +119,7 @@ describe("deterministic room-card neural ranker and v2 ecosystem", () => {
     }
   });
 
-  it("preserves exact integer serialization for single brains and 7-faction bundles", () => {
+  it("preserves exact integer serialization for single brains and 3-role bundles", () => {
     expect(FEATURE_NAMES).toHaveLength(RANKER_IN);
     const weights = createRandomWeights(99);
     const json = serializeWeights(weights, { note: "test" });
@@ -138,15 +138,19 @@ describe("deterministic room-card neural ranker and v2 ecosystem", () => {
 
     const bundle = createZeroFactionBundle(FACTION_BRAIN_IDS);
     bundle.default = createRandomWeights(1);
-    bundle.factions["greek-thebans"] = createRandomWeights(2);
-    const bJson = serializeFactionBundle(bundle, { note: "factions" });
+    bundle.factions.crowned = createRandomWeights(2);
+    bundle.factions.uncrowned = createRandomWeights(3);
+    const bJson = serializeFactionBundle(bundle, { note: "roles" });
     expect(bJson.format).toBe(FACTION_BUNDLE_FORMAT);
     const bRestored = deserializeWeights(bJson);
     expect(bundleChecksum(bRestored)).toBe(bundleChecksum(bundle));
 
     const s = createWorld({ seed: 1, packScopes: { "greek-drama": "full" } });
-    expect(actorBrainKey(s, "moth")).toBe("default");
-    expect(actorBrainKey(s, "greek-theban-guard")).toBe("greek-thebans");
+    expect(actorBrainKey(s, "moth")).toBe("natural");
+    expect(actorBrainKey(s, "greek-theban-guard")).toBe("crowned");
+    expect(actorBrainKey(s, "greek-ismene")).toBe("uncrowned");
+    s.items["greek-household-token"].holder = "greek-colonus-keeper";
+    expect(actorBrainKey(s, "greek-ismene")).toBe("crowned");
 
     const tampered = { ...json, w2: [...json.w2] };
     tampered.w2[0] = tampered.w2[0] === 0 ? 1 : 0;
@@ -208,7 +212,7 @@ describe("deterministic room-card neural ranker and v2 ecosystem", () => {
     expect(encodeSave(splitA)).toBe(encodeSave(splitB));
   });
 
-  it("loads the trained 7-faction integer bundle and replays deterministically", () => {
+  it("loads the trained 3-role integer bundle and replays deterministically", () => {
     const raw = JSON.parse(readFileSync(WEIGHTS_URL, "utf8"));
     const weights = deserializeWeights(raw);
     expect(weights.format).toBe(FACTION_BUNDLE_FORMAT);
