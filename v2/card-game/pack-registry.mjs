@@ -469,10 +469,7 @@ function entityLive(world, id, lockView, ignoreGuardReadiness = false) {
 }
 export const entityActive = (world, id) => entityLive(world, id, false);
 export const authorityActive = (world, id) => entityLive(world, id, false, true);
-const transientCondition = (c) =>
-  ["connected_humans", "humans_at", "guard_ready", "item_near", "at_peace"].includes(c.kind) ||
-  (c.kind === "any" && (c.conditions || []).some(transientCondition));
-const persistentCondition = (c) => !transientCondition(c);
+const persistentCondition = (c) => !["connected_humans", "humans_at", "guard_ready"].includes(c.kind);
 export function returnPlace(world, id) {
   const places = (packThings[id]?.returnsTo || []).filter((p) => entityActive(world, p));
   return places.length
