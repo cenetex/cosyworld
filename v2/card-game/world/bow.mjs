@@ -1,7 +1,7 @@
 import { packThings } from "../pack-registry.mjs";
 import { bringBack, useUp } from "../item-use.mjs";
 import { heldItem } from "../held-item.mjs";
-import { holdsFate } from "./fate-cards.mjs";
+import { holdsFate, isFateAvatar } from "./fate-cards.mjs";
 import { DOOM_WANTS } from "./prophecy.mjs";
 import { leaveStandoff } from "./standoffs.mjs";
 
@@ -43,7 +43,7 @@ export function unstring(s, id, to) {
 
 export function arrowDeath(s, c, actor, hit, nameOf) {
   const a = s.actors[hit], strung = heldItem(s, actor);
-  if (!a || a.fate || holdsFate(s, hit, "death")) return null;
+  if (!a || a.fate || isFateAvatar(hit) || holdsFate(s, hit, "death")) return null;
   (a.curses ??= {}).death = { by: actor, turn: s.turn };
   (a.fateCards ??= {}).death = s.turn;
   a.doom = { by: actor, turn: s.turn, remaining: DOOM_WANTS, card: strung };
