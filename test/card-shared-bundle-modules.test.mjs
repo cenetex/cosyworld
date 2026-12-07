@@ -82,6 +82,7 @@ const RULES = [
   "world/arcana.mjs",
   "world/boxes.mjs",
   "world/company.mjs",
+  "world/escort.mjs",
   "world/dwell.mjs",
   "world/elysium-coordinates.mjs",
   "world/elysium-frontier.mjs",

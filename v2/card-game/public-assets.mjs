@@ -412,6 +412,7 @@ const files = [
   "world/lock-goals.mjs",
   "world/want-words.mjs",
   "world/company.mjs",
+  "world/escort.mjs",
   "world/dwell.mjs",
   "world/geography.mjs",
   "world/routing.mjs",

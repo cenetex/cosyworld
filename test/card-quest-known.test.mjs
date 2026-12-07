@@ -6,6 +6,7 @@ import { newWant } from "../v2/card-game/want.mjs";
 import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
 import { settleGuards } from "../v2/card-game/resident-guard.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
+import { becameOf } from "../v2/card-game/pack-registry.mjs";
 import { recordOf } from "../v2/card-game/world/arcana-record.mjs";
 import { openDoorStart, traveler } from "./helpers/open-door.mjs";
 
@@ -15,8 +16,10 @@ beforeAll(() => {
 });
 const met = (s) => s.log.filter((e) => e.verb === "want_met" && e.turn === s.turn);
 const byVale = (s) => met(s).filter((e) => e.actorId === "vale").map((e) => e.ownerId);
-function knowing(owner, { at, with: other, want, pass }, to) {
+function knowing(owner, { at, with: asked, want, pass }, to) {
   const s = structuredClone(start);
+  const other = asked && becameOf(s, asked);
+  if (want) want = { ...want, target: becameOf(s, want.target) };
   for (const id of [owner, other].filter(Boolean)) s.packs["greek-drama"].met[id] ??= s.turn;
   if (want) s.actors[owner].want = newWant(want.kind, want.target, s.turn);
   s.actors[owner].place = homeOf(owner, s);
@@ -45,7 +48,7 @@ describe("a known card that asks for someone else completes without a taken copy
   ])("%s's, when the one it asks for is brought", (owner, setup, to) => {
     const t = knowing(owner, setup, to);
     const before = recordOf(t.s, "vale").calls ?? 0;
-    t.walkWith(setup.with, to);
+    t.walkWith(becameOf(t.s, setup.with), to);
     expect(byVale(t.s)).toEqual([owner]);
     expect(recordOf(t.s, "vale")).toMatchObject({ calls: before + 1 });
     t.act("wait");
