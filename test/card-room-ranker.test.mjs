@@ -3,15 +3,31 @@ import { describe, expect, it } from "vitest";
 import {
   createWorld,
   currentActor,
+  decodeSave,
   encodeSave,
   legalActions,
   plan,
   play,
+  validateWorld,
 } from "../v2/card-game/world.mjs";
 import {
+  actorEffectiveLevel,
+  grantTieredLevels,
+  itemDesireOf,
+  itemLevelOf,
+  placeDesireOf,
+  placeLevelOf,
+  tierLevelGain,
+} from "../v2/card-game/world/ecosystem.mjs";
+import {
+  actorBrainKey,
+  bundleChecksum,
   createRandomWeights,
+  createZeroFactionBundle,
   createZeroWeights,
   deserializeWeights,
+  FACTION_BRAIN_IDS,
+  FACTION_BUNDLE_FORMAT,
   FEATURE_NAMES,
   PARAM_COUNT,
   RANKER_FORMAT,
@@ -19,6 +35,7 @@ import {
   RANKER_IN,
   SCHEMA_HASH,
   scoreFeatures,
+  serializeFactionBundle,
   serializeWeights,
   snapFloatParams,
   splitCastIncludes,
@@ -48,8 +65,42 @@ function runSim(seed, turns, hook = null) {
   return s;
 }
 
-describe("deterministic room-card neural ranker", () => {
-  it("preserves exact integer serialization, schema hash, and checksum checks", () => {
+describe("deterministic room-card neural ranker and v2 ecosystem", () => {
+  it("enforces universal tier-gated leveling (0 below, +1 at-tier, +2 above)", () => {
+    expect(tierLevelGain(2, 0)).toBe(0);
+    expect(tierLevelGain(2, 1)).toBe(0);
+    expect(tierLevelGain(2, 2)).toBe(1);
+    expect(tierLevelGain(2, 3)).toBe(2);
+    expect(tierLevelGain(0, 3)).toBe(2);
+
+    const s = createWorld({ seed: 7, packScopes: { "greek-drama": "full" } });
+    const ody = "greek-odysseus";
+    expect(actorEffectiveLevel(s, ody)).toBe(15);
+    expect(grantTieredLevels(s, ody, 0)).toBe(0);
+    expect(grantTieredLevels(s, ody, 2)).toBe(0);
+    expect(actorEffectiveLevel(s, ody)).toBe(15);
+    expect(grantTieredLevels(s, ody, 3)).toBe(1);
+    expect(actorEffectiveLevel(s, ody)).toBe(16);
+    expect(grantTieredLevels(s, ody, 4)).toBe(2);
+    expect(actorEffectiveLevel(s, ody)).toBe(18);
+    expect(validateWorld(decodeSave(encodeSave(s)))).toBeTruthy();
+  });
+
+  it("gives active items and places deterministic desires and levels", () => {
+    const s = createWorld({ seed: 11, packScopes: { "greek-drama": "full" } });
+    expect(itemLevelOf(s, "lamp")).toBe(19);
+    expect(placeLevelOf(s, "pond")).toBe(1);
+    const d1 = itemDesireOf(s, "oil");
+    const d2 = itemDesireOf(s, "oil");
+    expect(d1).toEqual(d2);
+    expect(d1).toBeTruthy();
+    const p1 = placeDesireOf(s, "pond");
+    const p2 = placeDesireOf(s, "pond");
+    expect(p1).toEqual(p2);
+    expect(p1).toBeTruthy();
+  });
+
+  it("preserves exact integer serialization for single brains and 7-faction bundles", () => {
     expect(FEATURE_NAMES).toHaveLength(RANKER_IN);
     const weights = createRandomWeights(99);
     const json = serializeWeights(weights, { note: "test" });
@@ -65,6 +116,18 @@ describe("deterministic room-card neural ranker", () => {
     for (let i = 0; i < RANKER_IN; i++) input[i] = ((i * 19) % 127) - 63;
     expect(scoreFeatures(restored, input)).toBe(scoreFeatures(weights, input));
     expect(Number.isInteger(scoreFeatures(restored, input))).toBe(true);
+
+    const bundle = createZeroFactionBundle(FACTION_BRAIN_IDS);
+    bundle.default = createRandomWeights(1);
+    bundle.factions["greek-thebans"] = createRandomWeights(2);
+    const bJson = serializeFactionBundle(bundle, { note: "factions" });
+    expect(bJson.format).toBe(FACTION_BUNDLE_FORMAT);
+    const bRestored = deserializeWeights(bJson);
+    expect(bundleChecksum(bRestored)).toBe(bundleChecksum(bundle));
+
+    const s = createWorld({ seed: 1, packScopes: { "greek-drama": "full" } });
+    expect(actorBrainKey(s, "moth")).toBe("default");
+    expect(actorBrainKey(s, "greek-theban-guard")).toBe("greek-thebans");
 
     const tampered = { ...json, w2: [...json.w2] };
     tampered.w2[0] = tampered.w2[0] === 0 ? 1 : 0;
@@ -126,13 +189,15 @@ describe("deterministic room-card neural ranker", () => {
     expect(encodeSave(splitA)).toBe(encodeSave(splitB));
   });
 
-  it("loads the trained integer weights artifact and replays deterministically", () => {
+  it("loads the trained 7-faction integer bundle and replays deterministically", () => {
     const raw = JSON.parse(readFileSync(WEIGHTS_URL, "utf8"));
     const weights = deserializeWeights(raw);
+    expect(weights.format).toBe(FACTION_BUNDLE_FORMAT);
     const a = runSim(123, 30, { weights });
     const b = runSim(123, 30, { weights });
     expect(a.revision).toBeGreaterThanOrEqual(30);
     expect(a.turn).toBeGreaterThanOrEqual(25);
     expect(encodeSave(a)).toBe(encodeSave(b));
+    expect(validateWorld(decodeSave(encodeSave(a)))).toBeTruthy();
   });
 });

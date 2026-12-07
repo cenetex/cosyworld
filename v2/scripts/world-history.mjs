@@ -25,7 +25,7 @@ const protectedIds = new Set([...openingCast, ...openingItems, ...fateAvatars.ma
   ...[thebes.avatars, thebes.items || {}, thebes.places].flatMap(Object.keys)]);
 const thebesCast = Object.keys(thebes.avatars).filter((id) => !openingCast.has(id)).sort();
 const FATED = ["xp", "level", "form", "primed", "doom", "curses", "fateCards", "foretold", "exile"];
-const KEPT = new Set(["actors", "items", "memories", "placeMemory", "conversations", "knowledge", "placeCard", "turn", "revision", "eventSeq", "log"]);
+const KEPT = new Set(["actors", "items", "memories", "placeMemory", "conversations", "knowledge", "placeCard", "ecosystem", "turn", "revision", "eventSeq", "log"]);
 const RESTING = new Set(["sanctuary", "waitSpeech", "slept", "sleeping"]);
 let plain;
 const plainWorld = () => (plain ??= createWorld());
@@ -158,6 +158,7 @@ export function changes(start, end, scene) {
   }
   diff(start.knowledge, keptKnowledge(start, end), ["knowledge"], out);
   diff(start.placeCard, end.placeCard, ["placeCard"], out);
+  diff(start.ecosystem, end.ecosystem, ["ecosystem"], out);
   if (!same(start.conversations || [], keptTalks(end))) out.push([["conversations"], keptTalks(end)]);
   out.push([["turn"], end.turn], [["revision"], end.revision], [["eventSeq"], end.eventSeq]);
   return out;

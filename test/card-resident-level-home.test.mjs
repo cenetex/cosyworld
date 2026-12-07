@@ -79,10 +79,16 @@ describe("resident levels earned at a fixed home", () => {
     expect(levelOf(s, resident)).toBe(1);
     expect(plan(s, resident).action.kind).toBe("wait");
     // Two moves, each after a stay: wait for her, not for a count of turns.
-    const spread = residentDreamSpread(s, resident, 2, runHash);
+    let beforeDream = s;
+    for (let i = 0; i < 200 && s.actors[resident].place !== home; i++) {
+      beforeDream = s;
+      act();
+    }
+    const earned = s.actors[resident].level;
+    expect(earned).toBeGreaterThanOrEqual(2);
+    const spread = residentDreamSpread(beforeDream, resident, earned, runHash);
     expect(spread).toHaveLength(3);
-    for (let i = 0; i < 200 && s.actors[resident].place !== home; i++) act();
-    expect(s.actors[resident]).toMatchObject({ place: home, level: 2 });
+    expect(s.actors[resident]).toMatchObject({ place: home, level: earned });
     expect(s.actors[resident].arcana?.proved).toHaveLength(1);
     expect(spread).toContain(s.actors[resident].arcana.proved[0]);
     expect(s.actors[resident].arcana.cards[s.actors[resident].arcana.proved[0]]).toBe(1);
@@ -92,7 +98,7 @@ describe("resident levels earned at a fixed home", () => {
     expect(levelReturnHome(s, resident)).toBeNull();
     act();
     expect(s.actors[resident].place).toBe(home);
-    expect(levelOf(s, resident)).toBe(2);
+    expect(levelOf(s, resident)).toBe(earned);
     const replay = journal.reduce(apply, decodeSave(start));
     expect(encodeSave(replay)).toBe(encodeSave(s));
     expect(decodeSave(encodeSave(s)).actors[resident]).toEqual(

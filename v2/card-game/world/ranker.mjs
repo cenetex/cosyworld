@@ -5,7 +5,8 @@ import {
 import { levelReady, levelTier } from "../level-tiers.mjs";
 import { keepReason } from "../life.mjs";
 import { resentment, valueOf } from "../motives.mjs";
-import { transportPlace } from "../pack-transport.mjs";
+import { lanesFrom, transportPlace } from "../pack-transport.mjs";
+import { entityActive, transports } from "../pack-registry.mjs";
 import { knownRoute } from "../roaming-routes.mjs";
 import {
   factions,
@@ -23,7 +24,13 @@ import {
   matchesWantedItem,
   wantOf,
 } from "../want.mjs";
-import { things } from "./catalog.mjs";
+import { things, places } from "./catalog.mjs";
+import {
+  entityLevelOf,
+  entityTierOf,
+  itemDesireOf,
+  placeDesireOf,
+} from "./ecosystem.mjs";
 import { hostile } from "./factions.mjs";
 import { homeOf } from "./home.mjs";
 import { carried, itemPlace, rootHolder } from "./items.mjs";
@@ -32,10 +39,21 @@ import { routeBetween } from "./routing.mjs";
 import { expects, nearbyWantedItem, needed } from "./social.mjs";
 import { standoffFor } from "./standoffs.mjs";
 
-export const RANKER_FORMAT = "cw-room-ranker-v3";
-export const RANKER_IN = 40;
+export const RANKER_FORMAT = "cw-room-ranker-v4";
+export const FACTION_BUNDLE_FORMAT = "cw-faction-brains-v4";
+export const RANKER_IN = 48;
 export const RANKER_H = 24;
-export const RANKER_SHIFT = 9; // 1/512 pre-shift scale, matching crownless2
+export const RANKER_SHIFT = 9;
+
+export const FACTION_BRAIN_IDS = [
+  "default",
+  "greek-thebans",
+  "greek-argives",
+  "greek-athenians",
+  "greek-spartans",
+  "greek-creons-thebes",
+  "greek-house-of-oedipus",
+];
 
 export const FEATURE_NAMES = [
   "is_wait",
@@ -78,6 +96,14 @@ export const FEATURE_NAMES = [
   "target_faction_stakes",
   "guard_post_signal",
   "gate_tactic_signal",
+  "tier_delta",
+  "meets_place_desire",
+  "meets_item_desire",
+  "card_novelty",
+  "card_is_treasure",
+  "card_is_voyage",
+  "near_tier_up",
+  "world_tier_pressure",
 ];
 
 function fnv1a32(text, seed = 2166136261) {
@@ -168,8 +194,75 @@ export function serializeWeights(weights, meta = null) {
   };
 }
 
+export function actorBrainKey(s, actor) {
+  const f = factions().find((fac) => membersOf(s, fac).includes(actor));
+  return f ? f.id : "default";
+}
+
+export function createZeroFactionBundle(ids = FACTION_BRAIN_IDS) {
+  const map = {};
+  for (const id of ids) {
+    if (id !== "default") map[id] = createZeroWeights();
+  }
+  return {
+    format: FACTION_BUNDLE_FORMAT,
+    inDim: RANKER_IN,
+    hidden: RANKER_H,
+    shift: RANKER_SHIFT,
+    schemaHash: SCHEMA_HASH,
+    default: createZeroWeights(),
+    factions: map,
+  };
+}
+
+export function bundleChecksum(bundle) {
+  const keys = Object.keys(bundle.factions || {}).sort();
+  let h = fnv1a32(weightsChecksum(bundle.default));
+  for (const k of keys) {
+    h = fnv1a32(`${k}:${weightsChecksum(bundle.factions[k])}`, h);
+  }
+  return h.toString(16).padStart(8, "0");
+}
+
+export function serializeFactionBundle(bundle, meta = null) {
+  const map = {};
+  for (const k of Object.keys(bundle.factions || {}).sort()) {
+    map[k] = serializeWeights(bundle.factions[k]);
+  }
+  return {
+    format: FACTION_BUNDLE_FORMAT,
+    inDim: RANKER_IN,
+    hidden: RANKER_H,
+    shift: RANKER_SHIFT,
+    schemaHash: SCHEMA_HASH,
+    checksum: bundleChecksum(bundle),
+    default: serializeWeights(bundle.default),
+    factions: map,
+    ...(meta ? { meta } : {}),
+  };
+}
+
 export function deserializeWeights(raw) {
-  if (!raw || raw.format !== RANKER_FORMAT)
+  if (!raw) throw new Error("Unsupported ranker format: empty");
+  if (raw.format === FACTION_BUNDLE_FORMAT) {
+    const map = {};
+    for (const [k, v] of Object.entries(raw.factions || {})) {
+      map[k] = deserializeWeights(v);
+    }
+    const bundle = {
+      format: FACTION_BUNDLE_FORMAT,
+      inDim: RANKER_IN,
+      hidden: RANKER_H,
+      shift: RANKER_SHIFT,
+      schemaHash: SCHEMA_HASH,
+      default: deserializeWeights(raw.default),
+      factions: map,
+    };
+    if (raw.checksum && bundleChecksum(bundle) !== raw.checksum)
+      throw new Error("Faction bundle checksum mismatch.");
+    return bundle;
+  }
+  if (raw.format !== RANKER_FORMAT)
     throw new Error(`Unsupported ranker format: ${raw?.format}`);
   if (
     raw.inDim !== RANKER_IN ||
@@ -289,6 +382,44 @@ function nextHop(s, actor, here, dest, reads) {
   return route && route.length >= 2 ? route[1] : null;
 }
 
+function portBestTier(s, portId, excludeActor = null) {
+  let best = entityTierOf(s, portId);
+  for (const [id, a] of Object.entries(s.actors)) {
+    if (id !== excludeActor && a.place === portId && !a.fate && entityActive(s, id)) {
+      const t = entityTierOf(s, id);
+      if (t > best) best = t;
+    }
+  }
+  for (const [iid, item] of Object.entries(s.items)) {
+    if (item.holder === portId && entityActive(s, iid)) {
+      const t = entityTierOf(s, iid);
+      if (t > best) best = t;
+    }
+  }
+  return best;
+}
+
+function shipHorizon(s, shipPlace, actor, visited) {
+  const entry = Object.entries(transports).find(([, t]) => t.place === shipPlace);
+  if (!entry) return { bestTier: 0, hasUnvisited: false, hasIsland: false };
+  const [tid, t] = entry;
+  const dock = s.transports?.[tid]?.dock;
+  if (!dock) return { bestTier: 0, hasUnvisited: false, hasIsland: false };
+  let bestTier = 0;
+  let hasUnvisited = false;
+  let hasIsland = false;
+  for (const dest of lanesFrom(t, dock)) {
+    if (!entityActive(s, dest)) continue;
+    const pt = portBestTier(s, dest, actor);
+    if (pt > bestTier) bestTier = pt;
+    if (!visited.has(dest)) {
+      hasUnvisited = true;
+      if (Array.isArray(places[dest]?.exits) && places[dest].exits.length === 0) hasIsland = true;
+    }
+  }
+  return { bestTier, hasUnvisited, hasIsland };
+}
+
 function buildActorContext(s, actor) {
   const a = s.actors[actor];
   const here = a.place;
@@ -355,6 +486,39 @@ function buildActorContext(s, actor) {
     }
   }
 
+  const hereDesire = placeDesireOf(s, here);
+  const talked = new Set(a.talked || []);
+  const treasures = new Set(s.ecosystem?.treasures || []);
+  const carriedDesires = new Map();
+  const itemDesireHops = new Set();
+  for (const iid of held) {
+    const d = itemDesireOf(s, iid);
+    if (d) {
+      carriedDesires.set(iid, d);
+      const dest = d.kind === "visit" ? d.target : s.actors[d.target]?.place ?? null;
+      const hop = dest && dest !== here ? nextHop(s, actor, here, dest, reads) : null;
+      if (hop) itemDesireHops.add(hop);
+    }
+  }
+  let roomHasAtTier = false;
+  if (entityTierOf(s, here) >= myTier && hereDesire) roomHasAtTier = true;
+  if (!roomHasAtTier) {
+    for (const id of knownActors(s, here)) {
+      if (id !== actor && entityTierOf(s, id) >= myTier) {
+        roomHasAtTier = true;
+        break;
+      }
+    }
+  }
+  if (!roomHasAtTier) {
+    for (const iid of itemIds) {
+      if (s.items[iid]?.holder === here && entityTierOf(s, iid) >= myTier) {
+        roomHasAtTier = true;
+        break;
+      }
+    }
+  }
+
   return {
     a,
     here,
@@ -365,6 +529,13 @@ function buildActorContext(s, actor) {
     hopWant: nextHop(s, actor, here, wantDest, reads),
     hopHome: nextHop(s, actor, here, home, reads),
     carryCount: held.length,
+    held,
+    hereDesire,
+    carriedDesires,
+    itemDesireHops,
+    roomHasAtTier,
+    talked,
+    treasures,
     hasSpare,
     conflict,
     resolve: conflict ? (conflict.resolve[actor] ?? 0) : 0,
@@ -459,7 +630,7 @@ export function extractActionFeatures(s, actor, action, ctx, out = new Int8Array
     if (ctx.hopWant) out[24] = moveDest === ctx.hopWant ? 96 : -32;
     if (ctx.hopHome) out[25] = moveDest === ctx.hopHome ? 96 : -32;
     if (!ctx.visited.has(moveDest)) out[26] = 64;
-    if (transportPlace(moveDest)) out[27] = 64;
+    if (kind === "course" || transportPlace(moveDest) || transportPlace(ctx.here)) out[27] = 64;
   }
 
   if (gainItem) {
@@ -523,12 +694,12 @@ export function extractActionFeatures(s, actor, action, ctx, out = new Int8Array
     if (isWarEnemy || targetHoldsForbids) combat += 96;
     else if (targetAtGateClash) combat += 72;
     else if (ctx.wantHolder === targetActor) combat += 48;
-    else combat -= 64; // no XP for starting unprovoked fights with peaceful neighbors
+    else combat -= 64;
     if (isAlly) combat -= 96;
     if (ctx.guardHere) combat -= 32;
   } else if (kind === "attack" && targetActor && ctx.conflict) {
     const tRes = ctx.conflict.resolve[targetActor] ?? 4;
-    combat += (5 - tRes) * 24; // focus wounded opponents
+    combat += (5 - tRes) * 24;
     if (ctx.conflict.hitBy?.[actor] === targetActor) combat += 32;
     if (isWarEnemy || targetHoldsForbids || targetAtGateClash) combat += 32;
     if (isAlly) combat -= 96;
@@ -590,6 +761,114 @@ export function extractActionFeatures(s, actor, action, ctx, out = new Int8Array
   }
   out[39] = clamp8(gateSig);
 
+  const primaryEntity =
+    gainItem ||
+    (kind === "drop" ? action.item : null) ||
+    targetActor ||
+    moveDest ||
+    null;
+  let cardTier = ctx.myTier;
+  let cardLv = ctx.myLevel;
+  let shipInfo = null;
+  if (kind === "course" && moveDest) {
+    cardLv = entityLevelOf(s, moveDest);
+    cardTier = portBestTier(s, moveDest, actor);
+    out[40] = clamp8((cardTier - ctx.myTier) * 40);
+  } else if (kind === "move" && moveDest && transportPlace(moveDest)) {
+    shipInfo = shipHorizon(s, moveDest, actor, ctx.visited);
+    cardTier = shipInfo.bestTier;
+    out[40] = clamp8((cardTier - ctx.myTier) * 40);
+  } else if (primaryEntity) {
+    cardLv = entityLevelOf(s, primaryEntity);
+    cardTier = levelTier(cardLv).rank;
+    out[40] = clamp8((cardTier - ctx.myTier) * 40);
+  } else if (kind === "wait" || kind === "sleep") {
+    out[40] = -32;
+  }
+
+  let meetsPlace = 0;
+  if (kind === "drop" && action.item && ctx.hereDesire?.kind === "item" && ctx.hereDesire.target === action.item) {
+    meetsPlace = 127;
+  } else if (moveDest) {
+    const destDesire = placeDesireOf(s, moveDest);
+    if (destDesire?.kind === "visitor" && destDesire.target === actor) {
+      meetsPlace = 127;
+    } else if (destDesire?.kind === "item" && ctx.held.includes(destDesire.target)) {
+      meetsPlace = 96;
+    }
+  } else if (gainItem && ctx.hereDesire?.kind === "item" && ctx.hereDesire.target === gainItem) {
+    meetsPlace = 64;
+  }
+  out[41] = meetsPlace;
+
+  let meetsItem = 0;
+  if (moveDest) {
+    for (const d of ctx.carriedDesires.values()) {
+      if (d.kind === "visit" && d.target === moveDest) {
+        meetsItem = 127;
+        break;
+      }
+    }
+    if (meetsItem === 0 && ctx.itemDesireHops.has(moveDest)) meetsItem = 80;
+  } else if ((kind === "give" || kind === "trade") && giveItem && targetActor) {
+    const d = ctx.carriedDesires.get(giveItem) ?? itemDesireOf(s, giveItem);
+    if (d?.kind === "holder" && d.target === targetActor) meetsItem = 127;
+  } else if (gainItem) {
+    const d = itemDesireOf(s, gainItem);
+    if (d?.kind === "holder" && d.target === actor) meetsItem = 127;
+    else if (d) meetsItem = 64;
+  }
+  out[42] = meetsItem;
+
+  let novelty = 0;
+  if (moveDest && !ctx.visited.has(moveDest)) {
+    novelty = ctx.treasures.has(`place:${moveDest}`) ? 80 : 127;
+  } else if (targetActor && !ctx.talked.has(targetActor)) {
+    novelty = ctx.treasures.has(`actor:${targetActor}`) ? 80 : 127;
+  } else if (gainItem && rootHolder(s, gainItem) !== actor) {
+    novelty = ctx.treasures.has(`item:${gainItem}`) ? 64 : 112;
+  }
+  out[43] = novelty;
+
+  let treasure = 0;
+  if (cardTier >= 2) treasure = 127;
+  else if (cardTier === 1) treasure = 64;
+  if (kind === "accept" && (action.box || action.place)) treasure = Math.max(treasure, 96);
+  out[44] = treasure;
+
+  let voyage = 0;
+  if (kind === "course" && moveDest) {
+    const isIsland = Array.isArray(places[moveDest]?.exits) && places[moveDest].exits.length === 0;
+    if (!ctx.visited.has(moveDest) && isIsland) voyage = 127;
+    else if (!ctx.visited.has(moveDest)) voyage = 112;
+    else voyage = 48;
+  } else if (moveDest) {
+    const onShip = transportPlace(ctx.here);
+    const toShip = transportPlace(moveDest);
+    if (toShip && shipInfo) {
+      if (shipInfo.hasIsland) voyage = 127;
+      else if (shipInfo.hasUnvisited) voyage = 96;
+      else voyage = 0;
+    } else if (onShip && !ctx.visited.has(moveDest)) {
+      voyage = 112;
+    } else if (onShip) {
+      voyage = 64;
+    }
+  }
+  out[45] = voyage;
+
+  out[46] =
+    primaryEntity && (cardLv === 5 || cardLv === 10 || cardLv === 14 || cardLv === 18)
+      ? 127
+      : 0;
+
+  let pressure = 0;
+  if (ctx.myTier >= 1 && !ctx.roomHasAtTier) {
+    if (moveDest || meetsPlace > 0 || meetsItem > 0 || voyage > 0) pressure = 96;
+    else if (kind === "wait" || kind === "sleep") pressure = -64;
+  }
+  out[47] = pressure;
+
   return out;
 }
 
@@ -642,7 +921,13 @@ export function rankerFor(s, actor) {
   if (!activeHook) return null;
   if (typeof activeHook === "function") return activeHook(s, actor);
   if (activeHook.filter && !activeHook.filter(s, actor)) return null;
-  return activeHook.weights || null;
+  const w = activeHook.weights || null;
+  if (!w) return null;
+  if (w.format === FACTION_BUNDLE_FORMAT) {
+    const key = actorBrainKey(s, actor);
+    return w.factions?.[key] ?? w.default ?? null;
+  }
+  return w;
 }
 
 export function recordRankerTelemetry(entry) {

@@ -43,6 +43,15 @@ import {
   residentDreamTake,
   tarotsHeld,
 } from "./world/arcana-record.mjs";
+import {
+  grantTieredLevels,
+  isKnownPlace,
+  isKnownThing,
+  itemLevelOf,
+  pickWeightedWant,
+  placeLevelOf,
+  questTierOf,
+} from "./world/ecosystem.mjs";
 
 export const WANT_KINDS = ["item", "place", "person", "connect"];
 // A want may name a verb beyond the kind's own (hold, be at, talk). State
@@ -98,7 +107,11 @@ const placeRank = (s, id) =>
 export const levelOf = (s, id) =>
   humanAvatarIds.includes(id)
     ? arcanaLevel(s, id)
-    : trackLevel(placeRank(s, id) ?? rankAt(s, id));
+    : isKnownThing(id)
+      ? itemLevelOf(s, id)
+      : isKnownPlace(id)
+        ? placeLevelOf(s, id)
+        : trackLevel(placeRank(s, id) ?? rankAt(s, id));
 // Residents bank experience while away. Their authored home stays
 // fixed even when a journey or a visit changes their latest sanctuary.
 export const levelHome = (s, id) =>
@@ -514,7 +527,10 @@ export function nextWant(s, actor, api, previous = null) {
   if (!pool.length) pool = wantCandidates(s, actor, api, previous, true);
   if (!pool.length) pool = wantCandidates(s, actor, api, null, true, true);
   if (!pool.length) return null;
-  const [kind, target] = pool[roll % pool.length].split(":");
+  const picked = pickWeightedWant(s, actor, pool, roll);
+  const idx = picked.indexOf(":");
+  const kind = picked.slice(0, idx);
+  const target = picked.slice(idx + 1);
   return newWant(kind, target, s.turn);
 }
 
@@ -792,8 +808,7 @@ function helped(s, owner, api, action, met, card) {
     return;
   if (api.player(helper)) credit(s, owner, helper, api, met, card);
   if (!own && api.player(helper) && !humanAvatarIds.includes(helper) && !h.fate) {
-    h.level ??= cappedRank(h.xp);
-    h.xp += 1;
+    grantTieredLevels(s, helper, questTierOf(s, card, owner));
   }
   const o = s.actors[owner];
   if (!own && api.player(helper) && humanAvatarIds.includes(helper) && !humanAvatarIds.includes(owner) && !o.fate) {
@@ -822,9 +837,9 @@ function commitMet(s, id, api, met, held = null) {
     want = held ?? a.want,
     owner = ownerOf(id, want),
     traveler = humanAvatarIds.includes(id);
-  const xp = traveler || a.fate || want.from?.startsWith("quest:box:") ? 0 : 1;
-  if (!traveler) a.level ??= cappedRank(a.xp);
-  a.xp += xp;
+  if (!traveler && !a.fate && !want.from?.startsWith("quest:box:")) {
+    grantTieredLevels(s, id, questTierOf(s, want, owner));
+  }
   a.metTurn = s.turn;
   tickDoom(s, id);
   if (want.step?.verb === "give" && s.actors[want.step.to]) a.gift = want.step.to;

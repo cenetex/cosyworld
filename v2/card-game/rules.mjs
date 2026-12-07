@@ -31,6 +31,14 @@ export { burialPlace, corpseAt, foresight, shadeUnseen } from "./world/prophecy.
 export { fateCardIds, fateCardOf, fateName } from "./world/fate-cards.mjs";
 export { stepGoal } from "./world/lock-goals.mjs";
 export { curseOffer, placeWant } from "./world/offers.mjs";
+export {
+  entityLevelOf,
+  entityTierOf,
+  itemDesireOf,
+  itemLevelOf,
+  placeDesireOf,
+  placeLevelOf,
+} from "./world/ecosystem.mjs";
 export { placeCraftOutput } from "./pack-items.mjs";
 export { rumourWords } from "./world/rumours.mjs";
 export {

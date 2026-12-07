@@ -160,7 +160,7 @@ function readPlan(s, actor) {
         if (a.target !== actorHome) {
           if (!canRoam) return false;
           if (roams && !inRange(s, actor, a.target)) return false;
-          if (roams && transportPlace(a.target)) return false;
+          if (roams && Number.isFinite(rangeOf(s, actor)) && transportPlace(a.target)) return false;
         }
       }
       return true;

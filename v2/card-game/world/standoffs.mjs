@@ -1,6 +1,7 @@
 import forest from "../forest.json" with { type: "json" };
-import { controlledByHuman, humanAvatarIds, humanPresent } from "../human-cast.mjs";
-import { cappedRank, levelTier } from "../level-tiers.mjs";
+import { controlledByHuman, humanPresent } from "../human-cast.mjs";
+import { levelTier } from "../level-tiers.mjs";
+import { entityTierOf, grantTieredLevels } from "./ecosystem.mjs";
 import { avoidsStandoffs, entityActive, packActorIds, packPeople } from "../pack-registry.mjs";
 import { markCrossed, runHash } from "../pack-rules.mjs";
 import { isCourse, moveTransport } from "../pack-transport.mjs";
@@ -76,14 +77,6 @@ export const DEFEATS_TO_SEND_HOME = 3;
 const factionOfActor = (s, id) =>
   factions().find((f) => membersOf(s, f).includes(id)) ?? null;
 
-function grantCombatXp(s, id, amount) {
-  if (!amount || humanAvatarIds.includes(id)) return;
-  const a = s.actors[id];
-  if (!a || a.fate) return;
-  a.level ??= cappedRank(a.xp);
-  a.xp = (a.xp || 0) + amount;
-}
-
 export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember, routeBetween = routeBetweenDefault }) {
   const defeats = (s.defeats ??= {});
   delete defeats[winner];
@@ -101,18 +94,18 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
     );
     const contested = Boolean(c.item && needed(s, winner, c.item));
     const friend = !warEnemy && !contraband && (s.actors[winner].trust?.[loser] || 0) > 0;
-    let award = 0;
-    if (!allies && !friend) {
-      if (warEnemy || contraband) award = 3;
-      else if (gateClash) award = 2;
-      else if (contested) award = 1;
-    }
-    if (award > 0) {
-      grantCombatXp(s, winner, award);
+    const realStakes = !allies && !friend && (warEnemy || contraband || gateClash || contested);
+    if (realStakes) {
+      const targetTier = Math.max(
+        entityTierOf(s, loser),
+        contested && c.item ? entityTierOf(s, c.item) : 0,
+        gateClash ? entityTierOf(s, here) : 0,
+      );
+      grantTieredLevels(s, winner, targetTier);
       if (wf && (warEnemy || contraband || gateClash)) {
         for (const ally of fightersOf(c)) {
           if (ally !== winner && ally !== loser && factionOfActor(s, ally)?.id === wf.id)
-            grantCombatXp(s, ally, 1);
+            grantTieredLevels(s, ally, targetTier);
         }
       }
     }
