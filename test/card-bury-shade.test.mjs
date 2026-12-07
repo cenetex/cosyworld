@@ -5,7 +5,7 @@ import { availableCards, cardPlay, playLabel } from "../v2/card-game/cards.mjs";
 import { exits } from "../v2/card-game/world/geography.mjs";
 import { portrait, sceneStaging } from "../v2/card-game/scene.mjs";
 import { gone, usedUp } from "../v2/card-game/item-use.mjs";
-import { entityActive } from "../v2/card-game/pack-registry.mjs";
+import { entityActive, packGroup } from "../v2/card-game/pack-registry.mjs";
 
 const RITE = ["greek-oil-flask", "greek-shelter-blanket", "greek-shovel"];
 const NIGHT = 30,
@@ -133,5 +133,29 @@ describe("on-site shade, home door unlock, and home burial", () => {
     expect(s.actors.ada.place).toBe("loft");
     // Door stays open permanently even after burial.
     expect(exits(s, door, "vale")).toContain("loft");
+  });
+
+  it("falls back to base oil and cloth when the Greek pack is disabled", () => {
+    let s = createWorld({ seed: 5 });
+    const toggle = play(s, { kind: "pack", actor: "vale", pack: packGroup("greek-drama"), enable: false });
+    expect(toggle.ok, toggle.error).toBe(true);
+    s = toggle.state;
+    s.turn = s.revision = NIGHT;
+    const place = homeOf("moth", s);
+    s.actors.moth.place = place;
+    s.actors.moth.fate = { state: "shade", place, turn: 0 };
+    s.actors.moth.want = null;
+    s.actors.vale.place = place;
+    s.items.oil.holder = "attic";
+    s.items.cloth.holder = "attic";
+    expect(bury(s)).toBeUndefined();
+    s.items.oil.holder = place;
+    s.items.cloth.holder = place;
+    const action = bury(s);
+    expect(action).toBeTruthy();
+    const next = play(s, action).state;
+    expect(next.actors.moth.fate).toMatchObject({ state: "grave", place });
+    expect(usedUp(next, "oil")).toBe(false);
+    expect(usedUp(next, "cloth")).toBe(false);
   });
 });

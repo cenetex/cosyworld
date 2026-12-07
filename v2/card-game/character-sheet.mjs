@@ -46,6 +46,7 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
     ...notBehindOwners(questCards(world, actor), () => tables), ...tables.map(({ quest }) => quest)];
   const visible = (id) => known(id) && !isLockedBox(world, id);
   const scene = (quest) => questSceneView(world, quest, visible);
+  const choiceCount = record.spread.filter((slot, index) => index !== withheldTarot && slot.choice).length;
   return {
     actor, name: nameOf(actor), title: humanAvatar(actor)?.title || "",
     portrait: grave || shade || avatarImage(world, actor), level, tier: levelTier(level),
@@ -58,15 +59,18 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
     items: carried(world, actor).map((id) => label(id, "An unrevealed item")),
     total: slots.length,
     cards, slots,
-    progress: withheldTarot === undefined && record.need.length
-      ? `${record.done.filter((id) => record.need.includes(id)).length} of ${record.need.length} required cards collected`
-      : "",
+    progress: withheldTarot === undefined && choiceCount > 1
+      ? `Choose 1 of ${choiceCount} tarot cards — the others return to the deck`
+      : withheldTarot === undefined && record.need.length
+        ? `${record.done.filter((id) => record.need.includes(id)).length} of ${record.need.length} required cards collected`
+        : "",
     quests: quests.map((quest) => ({
       key: quest.key,
       picture: quest.kind === "arcanum" && !known(quest.key) && !owned.has(quest.target)
         ? { kind: "arcanum", art: tarotBack(quest.face) }
         : questCardView(quest, scene, visible),
       heading: quest.offer ? label(quest.offer, "A request")
+        : quest.choice ? questHeading(quest)
         : quest.turnable ? "Turn over a tarot card"
         : quest.face === "down" ? "Unlock a tarot card"
         : quest.face === "locked" ? "New tarot quest"
@@ -122,14 +126,19 @@ export function characterSheetSection(sheet, { viewCard, questArt, persona }) {
       tile.dataset.tarot = card.id;
       if (card.level) {
         tile.dataset.level = String(card.level);
+        tile.dataset.levelRoman = romanLevel(card.level);
         tile.dataset.tier = card.tier.id;
+        tile.style.setProperty("--tier-color", card.tier.color);
       }
       const rank = card.level ? ` · Level ${romanLevel(card.level)}` : "";
       const status = card.state === "reward" ? "Ready to collect" : card.state === "active" ? "In spread" : "Collected";
+      const modalNote = card.inscription
+        ? (card.level > 1 ? `${card.inscription} · Level ${romanLevel(card.level)}` : card.inscription)
+        : (card.level ? `${card.name} · Level ${romanLevel(card.level)} (${card.tier.label})` : "");
       tile.title = card.inscription || `${card.name}${rank} · ${status}`;
       tile.setAttribute("aria-label", `View ${card.name}`);
       tile.setAttribute("aria-description", card.inscription || `${status}${rank}`);
-      tile.onclick = () => viewCard(card.id, card.art, card.inscription);
+      tile.onclick = () => viewCard(card.id, card.art, modalNote);
     } else if (card.art) {
       tile.setAttribute("role", "img");
       tile.setAttribute("aria-label", card.state === "locked" ? "Locked tarot card" : "Unlocked tarot card");

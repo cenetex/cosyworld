@@ -40,6 +40,7 @@ import {
   arcanaLevel,
   countResidentQuest,
   levelDue,
+  residentDreamTake,
   tarotsHeld,
 } from "./world/arcana-record.mjs";
 
@@ -107,16 +108,28 @@ export const levelHome = (s, id) =>
 const banked = (s, id) => levelReady(s.actors[id]);
 export const levelReturnHome = (s, id) =>
   banked(s, id) && levelHome(s, id) ? levelHome(s, id) : null;
-export function settleHomeLevels(s, exits, reach) {
+export function finishResidentDream(s, id, log = null) {
+  const a = s.actors?.[id], home = levelHome(s, id);
+  if (
+    !a || !home || !banked(s, id) || a.place !== home || a.fate ||
+    !entityActive(s, id) || !entityActive(s, home)
+  )
+    return null;
+  const rank = cappedRank(a.xp);
+  const taken = residentDreamTake(s, id, rank, runHash);
+  a.level = rank;
+  if (taken) log?.({ kind: "dream", id, place: home, taken });
+  return taken;
+}
+export function settleHomeLevels(s, exits, reach, log = null) {
   for (const id of Object.keys(s.actors)) {
-    const home = levelHome(s, id);
+    const a = s.actors[id], home = levelHome(s, id);
     if (
-      home && banked(s, id) &&
-      s.actors[id].place === home &&
-      entityActive(s, id) &&
-      entityActive(s, home)
+      !home || !banked(s, id) || a.place !== home || a.fate ||
+      !entityActive(s, id) || !entityActive(s, home)
     )
-      s.actors[id].level = cappedRank(s.actors[id].xp);
+      continue;
+    finishResidentDream(s, id, log);
   }
   settleForms(s, (a, id) => setWant(a, stagedNext(s, id)));
   settleProphecy(s, { level: levelOf, rank: (key) => mixed(runHash(s, key)), home: (w, id) => homeOf(id, w) });

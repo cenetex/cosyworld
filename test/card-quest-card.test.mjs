@@ -627,4 +627,23 @@ describe("the quest card", () => {
     expect(levelCards(s, "vale")[0]).toMatchObject({ target: "arcanum-21", art: "./assets/arcana/full-size/arcanum-21.png", level: 1 });
     expect(questCaption({ ...levelCards(s, "vale")[0], level: null })).toBe("Rest at home");
   });
+
+  it("frames choice cards as Choose 1 of N in heading and accessible label", () => {
+    const s = createWorld({ seed: 7 });
+    s.actors.vale.arcana = {
+      proved: ["arcanum-0"],
+      did: [],
+      cards: { "arcanum-0": 1 },
+      spread: [
+        { card: "arcanum-0", face: "up", choice: true },
+        { card: "arcanum-1", face: "up", choice: true },
+        { card: "arcanum-2", face: "locked", choice: true },
+      ],
+    };
+    const cards = levelCards(s, "vale");
+    expect(cards.every((c) => c.choices === 3)).toBe(true);
+    expect(questHeading(cards[0])).toBe("Choose 1 of 3");
+    expect(questHeading(cards[2])).toBe("Choose 1 of 3");
+    expect(questLabel(cards[0], false, "Enter a place")).toBe("Choose 1 of 3: Enter a place");
+  });
 });

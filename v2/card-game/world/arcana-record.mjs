@@ -1,6 +1,6 @@
 import data from "../arcana.json" with { type: "json" };
-import { LEVEL_CAP } from "../level-tiers.mjs";
-import { humanPresent } from "../human-cast.mjs";
+import { LEVEL_CAP, trackLevel } from "../level-tiers.mjs";
+import { humanAvatar, humanPresent } from "../human-cast.mjs";
 
 const cardIds = new Set(data.cards.map((card) => card.id));
 export const STARTER = data.starterId;
@@ -61,13 +61,14 @@ export const tarotLevels = (s, id) => {
 
 export const tarotCardLevel = (s, id, card) => tarotLevels(s, id)[card] ?? 0;
 
-export function earnTarot(actor, id, { prove = true } = {}) {
+export function earnTarot(actor, id, { prove = true, upgrade = true } = {}) {
   const record = (actor.arcana ??= { proved: [], did: [] });
   if (!record.cards) record.cards = seedCards(actor, record);
   record.cards[id] = Math.min(LEVEL_CAP, (record.cards[id] ?? 0) + 1);
   if (prove)
     record.proved = [...new Set([...(record.proved || []), id])].sort();
-  actor.upgrades = [...new Set([...(actor.upgrades || []), id])].sort();
+  if (upgrade)
+    actor.upgrades = [...new Set([...(actor.upgrades || []), id])].sort();
   const total = Object.values(record.cards).reduce((sum, n) => sum + n, 0);
   record.level = Math.min(LEVEL_CAP, total);
   return record.cards[id];
@@ -152,3 +153,48 @@ export const owesGiving = (s, traveler) =>
   recordOf(s, traveler).spread.some(
     (slot) => ["up", "locked"].includes(slot.face) && !slot.choice && givingUp.has(slot.card),
   );
+
+export function residentDreamSpread(s, id, rank, hash) {
+  const proved = recordOf(s, id).proved;
+  const all = data.cards.map((card) => card.id);
+  const unseen = all.filter((card) => !proved.includes(card));
+  const pool = unseen.length ? unseen : all;
+  return [...pool]
+    .sort((x, y) =>
+      hash(s, `resident-spread:${id}:${rank}:${x}`) -
+      hash(s, `resident-spread:${id}:${rank}:${y}`) || x.localeCompare(y),
+    )
+    .slice(0, Math.min(3, pool.length));
+}
+
+export function residentDreamTake(s, id, rank, hash) {
+  const a = s.actors?.[id];
+  if (!a || humanAvatar(id)) return null;
+  const spread = residentDreamSpread(s, id, rank, hash);
+  if (!spread.length) return null;
+  const picked = spread[hash(s, `resident-pick:${id}:${rank}`) % spread.length];
+  earnTarot(a, picked, { upgrade: false });
+  a.glimpse = {
+    level: Math.min(LEVEL_CAP, trackLevel(rank)),
+    kind: "arcanum",
+    id: picked,
+    at: a.place,
+  };
+  const name = data.cards.find((card) => card.id === picked)?.name ?? picked;
+  return { spread, picked, name };
+}
+
+export function residentDreamEntry(event, nameOf, witnesses) {
+  return {
+    text: `${nameOf(event.id)} dreams of ${nameOf(LISTENER)} and takes ${event.taken.name}.`,
+    detail: {
+      kind: "action",
+      actorId: event.id,
+      verb: "wait",
+      locationId: event.place,
+      witnesses,
+      rest: "long",
+      dream: "glimpse",
+    },
+  };
+}

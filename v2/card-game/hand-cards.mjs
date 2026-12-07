@@ -654,7 +654,7 @@ export function createHandCards({
       ),
       node(
         "span",
-        questHeading(quest) === "Level Up" ? romanLevel(quest.level) : "",
+        questHeading(quest) === "Level Up" || quest.choice ? romanLevel(quest.level) : "",
         "quest-level",
       ),
     );

@@ -190,7 +190,7 @@ export function cutOffers(s, actor, offer, nameOf) {
         actor,
         SHEARS,
         card.holder,
-        `${nameOf(actor)} cuts the ${fateName(card.fate)} Curse from ${nameOf(card.holder)}.`,
+        `${nameOf(actor)} cuts the ${fateName(card.fate)} Curse from ${nameOf(card.holder)}, spending the shears for good.`,
         [SHEARS, cardId],
       );
       action.fateCard = cardId;
@@ -229,19 +229,29 @@ export function cutFate(s, actor, cardId) {
 }
 
 export function settleShearsWool(s) {
-  if (!shearsActive(s)) return;
-  const shears = s.items[SHEARS], wool = s.items?.[WOOL];
+  const shears = s.items?.[SHEARS], wool = s.items?.[WOOL];
   if (!wool || !entityActive(s, WOOL)) return;
-  const holder = shearsRoot(s), actor = s.actors?.[holder];
-  if (!actor || actor.fate || dormant(s, holder) || !entityActive(s, holder)) return;
-  const place = actor.place, road = packPlaces[place];
-  if (!road?.road || wool.holder === place || wool.holder === holder) return;
+  const active = shearsActive(s);
+  if (!active && !s.usedUp?.includes(SHEARS)) return;
   const day = dayOf(s);
-  if (shears.woolDay?.[holder] === day) return;
-  if (s.actors[wool.holder]?.heldItem === WOOL) delete s.actors[wool.holder].heldItem;
-  wool.holder = place;
-  wool.history = [...(wool.history ?? []), `The shears drew Wool to ${road.name}.`].slice(-12);
-  (shears.woolDay ??= {})[holder] = day;
+  const candidates = active
+    ? [shearsRoot(s)]
+    : humanAvatarIds.filter((id) => s.actors?.[id] && controlledByHuman(s, id));
+  for (const holder of candidates) {
+    const actor = s.actors?.[holder];
+    if (!actor || actor.fate || dormant(s, holder) || !entityActive(s, holder)) continue;
+    const place = actor.place, road = packPlaces[place];
+    if (!road?.road || wool.holder === place || wool.holder === holder) continue;
+    if (shears?.woolDay?.[holder] === day) continue;
+    if (s.actors[wool.holder]?.heldItem === WOOL) delete s.actors[wool.holder].heldItem;
+    wool.holder = place;
+    wool.history = [
+      ...(wool.history ?? []),
+      active ? `The shears drew Wool to ${road.name}.` : `Wool caught on the brambles along ${road.name}.`,
+    ].slice(-12);
+    if (shears) (shears.woolDay ??= {})[holder] = day;
+    return;
+  }
 }
 
 export function settleMadness(s) {

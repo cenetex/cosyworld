@@ -211,6 +211,8 @@ describe("experience", () => {
     s.actors.keeper.place = levelHome(s, "keeper");
     settleHomeLevels(s, () => []);
     expect(levelOf(s, "keeper")).toBeGreaterThan(level);
+    expect(s.actors.keeper.arcana?.proved).toHaveLength(1);
+    expect(Object.values(s.actors.keeper.arcana?.cards || {})).toEqual([1]);
   });
 });
 
