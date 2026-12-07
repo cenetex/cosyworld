@@ -58,6 +58,7 @@ import {
   closeRepaired,
 } from "./motives.mjs";
 import { newMemories, rememberEvent, storeDream } from "./memory.mjs";
+import { residentDreamEntry } from "./world/arcana-record.mjs";
 import { dueOffstageResidents } from "./world/offstage.mjs";
 import { changeWatchHolder, keptByOffice, localWatchExchanges, settleWatchWants, watchExchange } from "./world/watch.mjs";
 import { activeWeapon, applyHeldChoice, handSnapshot, settleHeldItems } from "./held-item.mjs";
@@ -75,6 +76,7 @@ import {
   releaseQuest,
   sameQuest,
   levelReturnHome,
+  finishResidentDream,
   settleHomeLevels,
   wantOf,
   wantKey,
@@ -848,6 +850,12 @@ function wakeSleepers(s, before, voyages) {
   }
 }
 // --- Rules 100: world life (resident-home, -sleep, -guard) ---------------
+function logResidentDream(s, seen, event) {
+  if (event.kind === "dream" && s.memories?.[event.id]) storeDream(s, event.id, s.turn, { card: event.taken.picked, text: null });
+  if (!seen(event.place)) return;
+  const { text, detail } = residentDreamEntry(event, nameOf, witnessesAt(s, event.place));
+  addLog(s, "World", text, detail);
+}
 // Talk, threats, a bell in the room, and movement wake a resident until its next bedtime.
 function wakeResident(s, id) {
   if (!residentAsleep(s, id)) return false;
@@ -935,13 +943,10 @@ function residentRound(s, acted) {
     if (a.homeward && a.place === homeOf(id, s)) delete a.homeward;
     if (z?.until !== undefined) {
       if (s.turn >= z.until || a.place !== z.place || standoffFor(s, id)) {
+        const rested = s.turn >= z.until && a.place === z.place && !standoffFor(s, id);
         wakeResident(s, id);
-        if (seen(a.place))
-          addLog(s, "World", `${nameOf(id)} wakes.`, {
-            kind: "narration",
-            actorId: id,
-            locationId: a.place,
-          });
+        const dream = rested ? finishResidentDream(s, id, (e) => logResidentDream(s, seen, e)) : null;
+        if (!dream && seen(a.place)) addLog(s, "World", `${nameOf(id)} wakes.`, { kind: "narration", actorId: id, locationId: a.place });
       }
       continue;
     }
@@ -1717,7 +1722,8 @@ export function play(
     next.actors[exact.target]?.place === next.actors[actor].place
   )
     talkQuest(next, actor, exact.target, wantAPI(next));
-  settleHomeLevels(next, exits, wantAPI(next).reachable);
+  const seenPlaces = new Set(humanAvatarIds.filter((id) => humanPresent(next, id)).map((id) => next.actors[id].place));
+  settleHomeLevels(next, exits, wantAPI(next).reachable, (e) => logResidentDream(next, (p) => seenPlaces.has(p), e));
   officesFall(next);
   burialWithheld(next);
   settleCrowns(next);
