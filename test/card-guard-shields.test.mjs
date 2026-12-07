@@ -16,6 +16,7 @@ import {
   unclaimedShields,
 } from "../v2/card-game/guard-shields.mjs";
 import { shieldlessWant } from "../v2/card-game/want.mjs";
+import { fateAvatarFor } from "./fixtures/fate-stacks.mjs";
 import { act } from "./helpers/play.mjs";
 
 const royal = "greek-guard", house = "greek-oedipus-guard", generic = "greek-shieldless-guard";
@@ -192,7 +193,11 @@ describe("physical faction shields", () => {
     const met = s.packs["greek-drama"].met[royal];
     expect(met).toBeTypeOf("number");
     expect(s.standoffs.some((c) => Object.hasOwn(c.resolve, royal))).toBe(true);
-    s = act(s, { kind: "ask", target: "greek-creon", item: writ }, "mara");
+    const blind = fateAvatarFor("blind");
+    s.actors[blind].place = s.actors["greek-creon"].place;
+    s.actors[blind].fateStack = [{ fate: "blind", for: "greek-creon", by: "vale", turn: s.turn }];
+    s = act(s, (a) => a.kind === "wait" && !a.sleep && !a.guards, "mara");
+    expect(s.items[writ].holder).not.toBe("greek-creon");
     expect(s.packs["greek-drama"].met[royal]).toBe(met);
     expect(entityActive(s, royal)).toBe(false);
     expect(s.standoffs.some((c) => Object.hasOwn(c.resolve, royal))).toBe(false);

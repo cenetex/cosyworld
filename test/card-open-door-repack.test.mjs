@@ -181,7 +181,7 @@ it.each([
   expect(loaded.actors.vale.heldItem).toBeNull();
 });
 
-it("reconciles new locks after unmet residents have wandered", () => {
+it("leaves unmet residents where they wandered when their lock has a transient arm", () => {
   const t = source("attic", true);
   for (let turn = 0; turn < 60; turn++) t.act("wait");
   const pack = packDefinition("greek-drama");
@@ -194,7 +194,7 @@ it("reconciles new locks after unmet residents have wandered", () => {
   expect(moved.length).toBeGreaterThan(0);
   const loaded = t.check();
   for (const id of moved) {
-    expect(loaded.actors[id].place).toBe(pack.avatars[id].place);
+    expect(loaded.actors[id].place).toBe(t.world.actors[id].place);
     expect(loaded.packs[pack.id].met[id]).toBeUndefined();
   }
 });
