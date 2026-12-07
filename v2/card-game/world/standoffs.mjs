@@ -1,11 +1,13 @@
 import forest from "../forest.json" with { type: "json" };
-import { controlledByHuman, humanPresent } from "../human-cast.mjs";
-import { levelTier } from "../level-tiers.mjs";
+import { controlledByHuman, humanAvatarIds, humanPresent } from "../human-cast.mjs";
+import { cappedRank, levelTier } from "../level-tiers.mjs";
 import { avoidsStandoffs, entityActive, packActorIds, packPeople } from "../pack-registry.mjs";
 import { markCrossed, runHash } from "../pack-rules.mjs";
 import { isCourse, moveTransport } from "../pack-transport.mjs";
 import { arriveAt, guardPost, wayLifted } from "../resident-guard.mjs";
 import { gateGuardIds, gatePost } from "../gate-presence.mjs";
+import { factions, membersOf } from "../faction.mjs";
+import { hostile } from "./factions.mjs";
 import { rangeOf } from "../resident-home.mjs";
 import { levelOf } from "../want.mjs";
 import { nameOf, theName, things } from "./catalog.mjs";
@@ -71,9 +73,50 @@ export const DEFEATS_TO_SEND_HOME = 3;
 // A loss at zero resolve. The first two drop the disputed item and fall back
 // along an open path. The third drops everything the loser carries where they
 // fell and puts them at home. Being sent home is not a crossing.
+const factionOfActor = (s, id) =>
+  factions().find((f) => membersOf(s, f).includes(id)) ?? null;
+
+function grantCombatXp(s, id, amount) {
+  if (!amount || humanAvatarIds.includes(id)) return;
+  const a = s.actors[id];
+  if (!a || a.fate) return;
+  a.level ??= cappedRank(a.xp);
+  a.xp = (a.xp || 0) + amount;
+}
+
 export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember, routeBetween = routeBetweenDefault }) {
   const defeats = (s.defeats ??= {});
   delete defeats[winner];
+  if (winner !== loser && s.actors[winner] && s.actors[loser]) {
+    const wf = factionOfActor(s, winner);
+    const lf = factionOfActor(s, loser);
+    const allies = Boolean(wf && lf && wf.id === lf.id);
+    const warEnemy = hostile(s, winner, loser);
+    const contraband = Boolean(
+      wf?.forbids && s.items[wf.forbids] && rootHolder(s, wf.forbids) === loser,
+    );
+    const guards = gateGuardIds();
+    const gateClash = Boolean(
+      gatePost(here) && (guards.includes(winner) || guards.includes(loser)),
+    );
+    const contested = Boolean(c.item && needed(s, winner, c.item));
+    const friend = !warEnemy && !contraband && (s.actors[winner].trust?.[loser] || 0) > 0;
+    let award = 0;
+    if (!allies && !friend) {
+      if (warEnemy || contraband) award = 3;
+      else if (gateClash) award = 2;
+      else if (contested) award = 1;
+    }
+    if (award > 0) {
+      grantCombatXp(s, winner, award);
+      if (wf && (warEnemy || contraband || gateClash)) {
+        for (const ally of fightersOf(c)) {
+          if (ally !== winner && ally !== loser && factionOfActor(s, ally)?.id === wf.id)
+            grantCombatXp(s, ally, 1);
+        }
+      }
+    }
+  }
   s.actors[loser].beatenAt = s.turn;
   const lossCount = (defeats[loser] || 0) + 1;
   const watchItem = packPeople[loser]?.watchItem;
@@ -90,10 +133,10 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
     !knocked && lossCount >= DEFEATS_TO_SEND_HOME && Boolean(home) && entityActive(s, home) &&
     (humanHeld(s, loser) || Boolean(routeBetween(s, here, home, loser)));
   const dropped = sentHome
-    ? ids.filter((id) => s.items[id].holder === loser)
-    : [c.item && rootHolder(s, c.item) === loser
+    ? ids.filter((id) => s.items[id].holder === loser && entityActive(s, id))
+    : [c.item && entityActive(s, c.item) && rootHolder(s, c.item) === loser
         ? c.item
-        : ids.find((id) => s.items[id].holder === loser && needed(s, winner, id))].filter(Boolean);
+        : ids.find((id) => s.items[id].holder === loser && entityActive(s, id) && needed(s, winner, id))].filter(Boolean);
   if (watchItem && s.items[watchItem]?.holder === loser && !dropped.includes(watchItem))
     dropped.push(watchItem);
   let text = "";
@@ -130,7 +173,8 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
   if (!humanHeld(s, loser) && rangeOf(s, loser) !== null && to !== homeOf(loser, s))
     s.actors[loser].homeward = true;
   for (const id of carriedItems(s, loser, ids))
-    remember(s, id, `${nameOf(loser)} retreated to ${nameOf(to)} with it.`);
+    if (entityActive(s, id))
+      remember(s, id, `${nameOf(loser)} retreated to ${nameOf(to)} with it.`);
   text += sentHome
     ? ` ${nameOf(loser)} is beaten a third time and sent home to ${nameOf(to)}.${ends}`
     : knocked
