@@ -60,8 +60,8 @@ function playLife() {
   expect(view.actions.some((a) => a.guards)).toBe(false);
   const open = structuredClone(world);
   wait();
-  // He walks home and locks the way again.
-  for (let i = 0; i < 8 && world.actors[GUARD].place !== "greek-gate"; i++)
+  // The shieldless guard reclaims the shield and he walks home to lock the way again.
+  for (let i = 0; i < 32 && world.actors[GUARD].place !== "greek-gate"; i++)
     wait();
   return { night, knocked, open, world, seen };
 }
@@ -76,8 +76,9 @@ describe("rules 100 world life on the server", () => {
     );
     expect(sleepers.length).toBeGreaterThan(5);
     for (const [id, a] of sleepers) expect(a.sleeping.place, id).toBe(a.place);
-    // The guard was knocked through and walked home to bar the way again.
-    expect(life.knocked.actors[GUARD].place).toBe("greek-battlefield");
+    // The beaten guard fell to the palace, returned his shield, and reclaimed his post.
+    expect(life.knocked.actors[GUARD].place).toBe("greek-palace");
+    expect(life.knocked.items["greek-royal-shield"].holder).toBe("greek-palace");
     expect(life.knocked.actors[GUARD].guarding).toBeUndefined();
     expect(life.seen.homeward.has(GUARD)).toBe(true);
     expect(life.open.actors.vale.guarding).toBeUndefined();

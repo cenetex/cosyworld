@@ -71,7 +71,7 @@ const ASSET_DIRS = {
 };
 export function assetInputs(text) {
   const key =
-    /card_assets::(?:text|read)\(\s*&?(?:format!\(\s*)?"([\w-]+)\/([^"]+)"/g;
+    /(?:card_assets::(?:text|read)|read_json)\(\s*&?(?:format!\(\s*)?"([\w-]+)\/([^"]+)"/g;
   return [...text.matchAll(key)].flatMap(([, dir, name]) => {
     if (!ASSET_DIRS[dir]) return [];
     const path = posix.join(ASSET_DIRS[dir], name);

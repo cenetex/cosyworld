@@ -108,7 +108,8 @@ describe("last walk", () => {
     expect(levelHome(s, walker)).toBe(home);
     for (let i = 0; i < 200 && s.actors[walker].place !== home; i++) s = wait(s);
     expect(s.actors[walker].place).toBe(home);
-    expect(s.actors[walker].level).toBe(level + 1);
+    expect(s.actors[walker].level).toBe(levelFor(s.actors[walker].xp));
+    expect(s.actors[walker].level).toBeGreaterThan(level);
     expect(s.actors[walker].fate).toBeUndefined();
     const { s: end } = walk(s);
     expect(end.actors[walker].place).toBe(goal);

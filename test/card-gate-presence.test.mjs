@@ -22,6 +22,7 @@ function fixture(place = GATE) {
     : createWorld({ seed: 13, packScopes: { "greek-drama": "full" } });
   s.packs["greek-drama"].met["greek-adrastus"] = 0;
   s.items["greek-household-token"].holder = "greek-colonus-keeper";
+  for (const f of guardShields()) s.items[f.shield].holder = f.guard;
   settleGuardShields(s);
   for (const id of gateGuardIds()) {
     s.actors[id].place = "greek-courtyard";
@@ -128,7 +129,8 @@ describe("physical gate presence", () => {
       expect(done.ok, done.error).toBe(true);
       s = done.state;
     }
-    expect(s.actors[ROYAL].place).toBe("greek-courtyard");
+    expect(s.actors[ROYAL].place).toBe("greek-palace");
+    expect(s.items["greek-royal-shield"].holder).toBe("greek-palace");
     expect(s.motives.grievances[ROYAL].some((g) => g.other === "vale")).toBe(true);
     expect(exits(s, GATE, "vale")).toContain("greek-courtyard");
   });
@@ -337,7 +339,7 @@ describe("physical gate presence", () => {
       expect(done.ok, done.error).toBe(true);
       s = done.state;
     }
-    expect(s.actors[ROYAL].place).toBe(COURTYARD);
+    expect(s.actors[ROYAL].place).toBe("greek-palace");
     expect(s.actors[ROYAL].cameFrom).toBeUndefined();
     expect(s.actors[ROYAL].guarding).toBeUndefined();
   });
