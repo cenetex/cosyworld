@@ -11,15 +11,15 @@ import forest from "./forest.json" with { type: "json" };
 // Personal interests are derived from the shared world. Grievances retain the
 // witnessed incident, so a reload and a later visit preserve the same opinion.
 // The hub cast's tastes are authored in forest.json beside the pack residents'.
-export const tastes = {
-  ...Object.fromEntries(
+export const tastes = Object.defineProperties(
+  Object.fromEntries(
     Object.entries(forest.people).map(([id, p]) => [
       id,
       { ...p.tastes, home: p.home, values: p.values },
     ]),
   ),
-  ...packTastes,
-};
+  Object.getOwnPropertyDescriptors(packTastes),
+);
 const actors = Object.keys(tastes);
 const items = ["lamp", "oil", "bell", "cloth", ...Object.keys(packThings)];
 export const names = {

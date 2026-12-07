@@ -1371,11 +1371,10 @@ export function decodeSave(text) {
       throw new Error("Invalid saved lamp room fuel.");
     upgradeLoaded(s, installPacks);
     settleGuardService(s, null, currentActor(s));
-    validateWorld(s);
+    return validateWorld(s);
   } catch (error) {
     // A save that cannot be read starts fresh; it never surfaces a crash.
     if (error instanceof TypeError) return validateWorld(null);
     throw error;
   }
-  return validateWorld(s);
 }
