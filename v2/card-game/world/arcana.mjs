@@ -1063,6 +1063,7 @@ export function validArcana(s) {
     if (!plainObject(record)) return false;
     const keys = Object.keys(record);
     return (
+      Boolean(humanAvatar(id)) &&
       keys.includes("did") &&
       keys.includes("proved") &&
       keys.every((key) =>
