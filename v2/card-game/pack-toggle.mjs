@@ -76,6 +76,8 @@ export function packToggleBlock(s, id, actor) {
 // The play: { kind: "pack", pack: group, enable }. `api` lends the world's
 // rules: closeStandoff, want (the want rules' api) and hash.
 export function togglePack(s, action, actor, api) {
+  if (typeof action?.enable !== "boolean")
+    return { error: "Say whether to switch it on or off." };
   const id = action?.pack,
     block = packToggleBlock(s, id, actor);
   if (block) return { error: `${block}.` };
