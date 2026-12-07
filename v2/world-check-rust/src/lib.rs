@@ -72,7 +72,6 @@ fn pack_sources(v2: &Path, id: &str) -> Result<(Pack, Bridge), String> {
         }
     }
     release::add_situation_choices(&mut pack, &directory.join("situations"))?;
-    release::check(&pack)?;
     Ok((pack, bridge))
 }
 
@@ -94,6 +93,13 @@ fn check_worlds(v2: &Path) -> Result<usize, String> {
         .iter()
         .map(|id| pack_sources(v2, id).map(|sources| (id.as_str(), sources)))
         .collect::<Result<BTreeMap<_, _>, _>>()?;
+    let mounted_avatars: Vec<String> = packs
+        .values()
+        .flat_map(|(pack, _)| pack.avatars.keys().cloned())
+        .collect();
+    for (pack, _) in packs.values() {
+        release::check(pack, &mounted_avatars)?;
+    }
     let known_place = |pack_id: &str, place: &str| {
         if pack_id == "hub" {
             table.hub.places.iter().any(|id| id == place)

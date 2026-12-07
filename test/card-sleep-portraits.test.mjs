@@ -39,7 +39,7 @@ describe("sleeping art", () => {
       "hoppycat-nix-fermata",
       "assets/sleep/residents/hoppycat-nix-fermata-sleeping.webp",
     ],
-    ["greek-helen-troy", "assets/sleep/residents/greek-helen-egypt-sleeping.webp"],
+    ["greek-menelaus-egypt", "assets/sleep/residents/greek-menelaus-egypt-sleeping.webp"],
   ])("stages %s with the published portrait during committed sleep", (id, file) => {
     const world = createWorld();
     world.turn = world.revision = 80;

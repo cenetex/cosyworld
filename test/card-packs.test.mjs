@@ -165,7 +165,8 @@ describe("world packs on the card table", () => {
   });
 
   it("validates transport docks, routes, and signal conditions", () => {
-    expect(packProblems(greek(), hub, Object.keys(packPlaces), Object.keys(packThings))).toEqual([]);
+    const avatars = packDefinitions.flatMap((p) => Object.keys(p.avatars || {}));
+    expect(packProblems(greek(), hub, Object.keys(packPlaces), Object.keys(packThings), [], avatars)).toEqual([]);
     for (const mutate of [
       (p) => {
         p.transports["greek-ship"].docks = ["pond", "station"];
@@ -192,7 +193,7 @@ describe("world packs on the card table", () => {
       const p = greek();
       mutate(p);
       expect(
-        packProblems(p, hub, Object.keys(packPlaces), Object.keys(packThings)).length,
+        packProblems(p, hub, Object.keys(packPlaces), Object.keys(packThings), [], avatars).length,
         String(mutate),
       ).toBeGreaterThan(0);
     }
@@ -207,10 +208,11 @@ describe("world packs on the card table", () => {
       from: "greek-pagasae",
       to: "greek-lemnos",
     });
-    expect(packProblems(pack, hub, mounted, Object.keys(packThings))).toEqual([]);
+    const avatars = packDefinitions.flatMap((p) => Object.keys(p.avatars || {}));
+    expect(packProblems(pack, hub, mounted, Object.keys(packThings), [], avatars)).toEqual([]);
 
     delete boarding.transport;
-    expect(packProblems(pack, hub, mounted, Object.keys(packThings))).toContain(
+    expect(packProblems(pack, hub, mounted, Object.keys(packThings), [], avatars)).toContain(
       "greek-drama: crossing greek-pagasae-ship must join a hub or mounted place to this pack or board a transport from two of its docks",
     );
   });

@@ -19,7 +19,8 @@ const beach = "greek-troy-beach";
 const egypt = "greek-egypt-tomb";
 const linen = "greek-shelter-blanket";
 const report = "greek-helen-egypt-report-pagasae";
-const troyHelen = "greek-helen-troy";
+const helen = "solar-flit";
+const menelaus = "greek-menelaus-egypt";
 const wine = "greek-wine-skin";
 const oldShelterWine = "greek-helen-troy-shelter-wine";
 
@@ -41,22 +42,22 @@ function reachBeach(t) {
   t.move(pagasae);
   t.s = ajaxTalk(t.s, `lane:${pagasae}>${lemnos}`, { target: "greek-pagasae-pilot" });
   learnLane(t.s, "vale", lemnos, thrace);
+  learnLane(t.s, "vale", thrace, beach);
   return sail(t, lemnos, thrace, beach);
 }
 
 describe("Helen’s passage records", () => {
   it("tells Philon of the Egyptian passage when the traveler sails back to Pagasae", () => {
     const t = hearHelenSongs(passageStart()).move(harbor);
-    t.act("talk", { target: "greek-shipmaster" });
-    expect(t.s.packs[pack].receipts["greek-helen-egypt"]).toBe(t.s.turn);
-    expect(t.s.packs[pack].choices["greek-helen-account"]).toBe("egypt");
     expect(exits(t.s, harbor, "vale")).not.toContain(egypt);
 
     stowProvisions(t.s, harbor);
     t.move(harbor).take("provisions").move(pagasae);
+    learnLane(t.s, "vale", pagasae, egypt);
+    t.s.actors[helen].place = egypt;
     const voyageTurn = t.s.turn;
     sail(t, egypt);
-    t.act("talk", { target: "greek-helen-egypt" });
+    t.act("talk", { target: helen });
     t.give("provisions", "menelaus-egypt");
     expect(t.s.packs[pack].choices["greek-helen-response"]).toBe("passage");
     expect(t.s.usedUp).toContain("greek-provisions");
@@ -75,32 +76,32 @@ describe("Helen’s passage records", () => {
 
   it("keeps the Trojan beach and its shelter apart from the Egyptian voyage", () => {
     const t = hearHelenSongs(passageStart());
-    t.move("well").act("talk", { target: "greek-elder" }).move(harbor);
-    expect(t.s.packs[pack].choices["greek-helen-account"]).toBe("troy");
-    expect(lanePath(t.s, scylla, pagasae, egypt)).toBeNull();
-    reachBeach(t).act("talk", { target: troyHelen });
+    t.move(harbor);
+    expect(lanePath(t.s, scylla, pagasae, egypt)).toEqual([pagasae, egypt]);
+    t.s.actors[helen].place = beach;
+    reachBeach(t).act("talk", { target: helen });
     expect(exits(t.s, beach, "vale")).not.toContain("greek-troy");
     expect(exits(t.s, beach, "vale")).not.toContain("greek-ajax-landing");
     const gateWine = structuredClone(t.s.items[wine]);
-    const oldTrust = t.s.actors[troyHelen].trust.vale ?? 0;
+    const oldTrust = t.s.actors[helen].trust.vale ?? 0;
     expect(oldTrust).toBeLessThan(2);
     t.s.items[linen].holder = "vale";
-    t.give(linen, troyHelen);
+    t.act("give", { item: linen, target: helen });
     expect(t.s.packs[pack].choices["greek-helen-response"]).toBe("shelter");
     expect(t.s.items[linen].holder).toBe(beach);
     const saved = reload(t.s);
-    expect(saved.actors[troyHelen].trust.vale).toBe(2);
+    expect(saved.actors[helen].trust.vale).toBe(2);
     expect(saved.items[wine]).toEqual(gateWine);
     expect(saved.items[oldShelterWine]).toBeUndefined();
 
     const old = structuredClone(t.s);
     old.packs[pack].revision = 42;
-    old.actors[troyHelen].trust.vale = oldTrust;
+    old.actors[helen].trust.vale = oldTrust;
     old.items[oldShelterWine] = { holder: "greek-troy-beach", history: [] };
     old.log.findLast((e) => e.verb === "give" && e.itemId === linen).itemId = "greek-troy-testimony";
     old.items["greek-troy-testimony"] = { holder: beach, history: [] };
     const migrated = decodeSave(JSON.stringify(old));
-    expect(migrated.actors[troyHelen].trust.vale).toBe(2);
+    expect(migrated.actors[helen].trust.vale).toBe(2);
     expect(migrated.items[oldShelterWine]).toBeUndefined();
 
     expect(t.s.packs[pack].receipts[report]).toBeUndefined();
@@ -110,10 +111,12 @@ describe("Helen’s passage records", () => {
 
   it("spends the provisions on the Trojan passage", () => {
     const t = hearHelenSongs(passageStart());
-    t.move("well").act("talk", { target: "greek-elder" }).move(harbor);
+    t.move(harbor);
     stowProvisions(t.s, harbor);
-    reachBeach(t.take("provisions")).talk("helen-troy");
-    t.give("provisions", "menelaus-troy");
+    t.s.actors[helen].place = beach;
+    t.s.actors[menelaus].place = beach;
+    reachBeach(t.take("provisions")).act("talk", { target: helen });
+    t.give("provisions", "menelaus-egypt");
     expect(t.s.usedUp).toContain("greek-provisions");
     expect(t.s.packs[pack].choices["greek-helen-response"]).toBe("passage");
     expect(t.s.items["greek-helen-troy-return-tally"]).toBeUndefined();

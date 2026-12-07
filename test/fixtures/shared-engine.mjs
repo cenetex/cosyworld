@@ -44,12 +44,70 @@ const GUARD_SHIELDS_SINCE = 351;
 const PRIME_FRONTIER_SINCE = 353;
 const BOW_SINCE = 348;
 const LAYS_ON_SINCE = 365;
+const UNIFIED_HELEN_OLIVES_SINCE = 377;
 const PRESS_MAKERS = {
   "greek-wine-press": "greek-story-aristophanes-acharnians-first",
   "greek-olive-press": "greek-story-aristophanes-acharnians-first",
+  "greek-colonus": "greek-colonus-keeper",
 };
 const listed = (node) => Array.isArray(node?.actors) ||
   (node && typeof node === "object" && Object.values(node).some(listed));
+const restoreWarBoughs = (content, pack) => {
+  for (const war of pack.wars || []) {
+    const bough = `${war.id}-bough`;
+    if (pack.items?.[bough]) continue;
+    const [a] = war.factions.map((id) => pack.factions[id]);
+    const truce = pack.items[war.item];
+    pack.items[bough] = {
+      name: war.bough ?? truce.name,
+      holder: a.leader,
+      art: truce.art,
+      type: war.item,
+      ...(truce.startLevel !== undefined && { startLevel: truce.startLevel }),
+    };
+    pack.release?.items.push(bough);
+    const offer = pack.choices?.find((c) => c.id === `${war.id}-offer`);
+    if (offer) {
+      offer.requires = [
+        { kind: "at_war", factions: war.factions },
+        { kind: "holding", item: bough, actor: a.leader },
+      ];
+      offer.effects = [{ kind: "give_item", item: bough }];
+    }
+    const peace = pack.choices?.find((c) => c.id === `${war.id}-peace`);
+    if (peace) {
+      for (const part of [...(peace.requires || []), ...(peace.effects || [])])
+        if (part.item === war.item) part.item = bough;
+    }
+    delete content.files["v2/card-game/merged-items.json"]?.[bough];
+  }
+};
+const stripCrossPackHelen = (pack) => {
+  if (pack.id === "solar-temple" && pack.avatars?.["solar-flit"]) {
+    delete pack.avatars["solar-flit"].poses;
+  }
+  if (pack.id !== "greek-drama") return;
+  for (const a of Object.values(pack.avatars || {}))
+    if (a.poses) {
+      a.poses = a.poses.filter((pose) => !(pose.requires || []).some((r) => r.key === "greek-helen-response"));
+      for (const pose of a.poses)
+        if (Array.isArray(pose.lays) && pose.lays.some((l) => l?.on === "solar-flit"))
+          delete pose.lays;
+    }
+  const dropped = new Set(
+    (pack.choices || [])
+      .filter((c) => c.subject === "solar-flit" || c.id.startsWith("greek-helen-egypt-") || c.id.startsWith("greek-helen-troy-"))
+      .map((c) => c.id),
+  );
+  if (dropped.size) {
+    pack.choices = pack.choices.filter((c) => !dropped.has(c.id));
+    if (pack.release?.choices)
+      pack.release.choices = pack.release.choices.filter((id) => !dropped.has(id));
+    for (const w of pack.works || [])
+      if (Array.isArray(w.hookChoiceIds))
+        w.hookChoiceIds = w.hookChoiceIds.filter((id) => !dropped.has(id));
+  }
+};
 const WAR_BOUGH_NAME_SINCE = 322;
 const unnameBoughs = (pack) => {
   for (const war of pack.wars || []) {
@@ -222,6 +280,10 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
   if (version < BOX_OPENED_SINCE) unopened(packs);
   if (version < ANCHORED_SINCE) unanchor(content.files["v2/card-game/forest.json"].people);
   for (const pack of packs.packs) {
+    if (version < UNIFIED_HELEN_OLIVES_SINCE) {
+      stripCrossPackHelen(pack);
+      restoreWarBoughs(content, pack);
+    }
     if (version < GUARD_SHIELDS_SINCE) withoutGuardShields(pack);
     for (const item of Object.values(pack.items || {})) {
       if (version < WEAVERS_SINCE && item.locked?.tool) {

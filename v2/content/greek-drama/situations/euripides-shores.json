@@ -168,13 +168,8 @@
       "workId": "euripides-helen",
       "subject": "greek-pagasae-pilot",
       "at": "greek-pagasae",
-      "text": "Philon hears that Menelaus has agreed to sail from Proteus’s shore. He clears a berth at the mooring stones for the Spartan ship.",
+      "text": "Philon hears that Menelaus has agreed to sail. He clears a berth at the mooring stones for the Spartan ship.",
       "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-helen-account",
-          "value": "egypt"
-        },
         {
           "kind": "choice",
           "key": "greek-helen-response",
@@ -207,13 +202,8 @@
       "at": "greek-argos-sanctuary",
       "on": "talk",
       "humanOnly": true,
-      "text": "The Danaid leader remembers the Egyptian shore her sisters fled. Sailors there say Helen waited out the war beside Proteus’s tomb while a phantom went to Troy, but the Theban song keeps her at Troy. Myrto the shipmaster tells the Egyptian story, and the Chorus Elder at the well sings the Trojan one.",
-      "requires": [
-        {
-          "kind": "choice_unset",
-          "key": "greek-helen-account"
-        }
-      ],
+      "text": "The Danaid leader remembers the Egyptian shore her sisters fled. Sailors there say Helen waited out the war beside Proteus’s tomb while a phantom went to Troy, while other songs keep her at Homecoming Beach. Both shores lie open to the Scylla’s sail.",
+      "requires": [],
       "effects": [
         {
           "kind": "set_flag",

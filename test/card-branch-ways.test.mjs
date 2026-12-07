@@ -32,56 +32,33 @@ const pull = (w, to) =>
     location: w.actors.vale.place,
   }).pull;
 
-describe("a way on one branch of the story is said only to who has settled it", () => {
-  it("names neither branch's way while the world has not committed", () => {
+describe("Helen's far shores open through learned Scylla lanes, not harbor exits", () => {
+  it("keeps neither shore as a harbor exit or unlearned pull", () => {
     const w = wait(wait(greek()));
     expect(w.actors[SHIPMASTER].place).toBe(HARBOR);
-    expect([named(w, TOMB), named(w, BEACH)]).toEqual([false, false]);
-  });
-
-  it("keeps the Homecoming Beach out of the context of travelers who did not hear the commitment", () => {
-    const w = committed("troy");
+    expect(exits(w, HARBOR, "vale")).not.toContain(TOMB);
     expect(exits(w, HARBOR, "vale")).not.toContain(BEACH);
     expect([named(w, TOMB), named(w, BEACH)]).toEqual([false, false]);
+    expect(pull(w, TOMB)).toBeUndefined();
     expect(pull(w, BEACH)).toBeUndefined();
   });
 
-  it("gives a witness of the Trojan account the Elder’s directions", () => {
-    const later = witnessed("troy");
-    expect(said(later, "vale")).toMatch(/Scylla at Pagasae.*Lemnos.*Homecoming Beach/);
-    expect(pull(later, BEACH)).toBeUndefined();
-    for (const id of ["vale", SHIPMASTER, HARBOR])
-      expect(said(later, id)).not.toContain(nameOf(TOMB));
-    expect(said(later, HARBOR)).not.toContain(openWay(BEACH));
-  });
-
-  it("preserves the directions for a traveler who heard the Elder before revision 47", () => {
-    const pack = packDefinition("greek-drama");
-    const choice = pack.choices.find((c) => c.id === "greek-helen-troy");
-    const old = witnessed("troy");
-    const turn = old.packs[pack.id].receipts[choice.id];
-    const { seq } = old.log.findLast((entry) => entry.turn === turn && entry.actorId === "vale");
-    // The old Give used the ordinary action line, with the tablet that is gone now.
-    const oldFact = {
-      id: `event:${seq}`,
-      text: "Vale gives Helen’s Account Tablet to The Chorus Elder at Theban Market Well.",
-      source: { kind: "event", eventSeq: seq, turn, actorId: "vale", locationId: choice.at, witnesses: ["vale"], topic: null },
-    };
-    old.knowledge.facts[oldFact.id] = oldFact;
-    old.knowledge.known.vale[oldFact.id] = { kind: "witnessed", teller: null, eventSeq: seq, learnedTurn: turn };
-    old.packs[pack.id].revision = 46;
+  it("retires the old Trojan account cleanly for a pre-revision-47 save", () => {
+    const old = greek();
+    old.packs["greek-drama"].revision = 46;
+    old.packs["greek-drama"].choices["greek-helen-account"] = "troy";
     const loaded = decodeSave(JSON.stringify(old));
-    expect(loaded.knowledge.facts[oldFact.id]).toEqual(oldFact);
-    expect(sawBranch(loaded, "vale", pack.id, "greek-helen-account")).toBe(true);
-    expect(knowsPackChoice(loaded, "vale", pack, choice)).toBe(true);
-    expect(said(loaded, "vale")).toMatch(/Scylla at Pagasae.*Lemnos.*Homecoming Beach/);
+    expect(loaded.packs["greek-drama"].choices["greek-helen-account"]).toBeUndefined();
+    expect(sawBranch(loaded, "vale", "greek-drama", "greek-helen-account")).toBe(false);
   });
 
-  it("offers the Homecoming Beach course at Thrace only after the Trojan account", () => {
-    for (const [w, canSetCourse] of [[greek(), false], [witnessed("egypt"), false], [witnessed("troy"), true]]) {
+  it("offers the Homecoming Beach course at Thrace only after its lane is learned", () => {
+    for (const taught of [false, true]) {
+      const w = greek();
       w.actors.vale.place = PAGASAE;
       const informed = ajaxTalk(w, `lane:${PAGASAE}>${LEMNOS}`, { target: PILOT });
       learnLane(informed, "vale", LEMNOS, "greek-thrace");
+      if (taught) learnLane(informed, "vale", "greek-thrace", BEACH);
       const aboard = act(informed, "move", (a) => a.target === SCYLLA);
       const courses = (world) => legalActions(world, "vale")
         .filter((a) => a.kind === "course").map((a) => a.target);
@@ -90,28 +67,23 @@ describe("a way on one branch of the story is said only to who has settled it", 
       expect(courses(atLemnos)).not.toContain(BEACH);
       expect(courses(atLemnos)).not.toContain(AJAX);
       const atThrace = wait(act(atLemnos, "course", (a) => a.target === "greek-thrace"));
-      expect(courses(atThrace).includes(BEACH)).toBe(canSetCourse);
+      expect(courses(atThrace).includes(BEACH)).toBe(taught);
     }
   });
 
-  it("directs travelers to the Scylla when the Egypt account is settled", () => {
-    const heard = witnessed("egypt");
-    for (const w of [committed("egypt"), heard]) {
-      expect(exits(w, HARBOR, "vale")).not.toContain(TOMB);
-      expect(pull(w, TOMB)).toBeUndefined();
-      expect(JSON.stringify(narrativeContext(w))).not.toContain(openWay(TOMB));
-    }
-    expect(said(heard, "vale")).toMatch(/Pagasae, where the Scylla can take you/);
-    for (const [w, canSetCourse] of [[greek(), false], [heard, true]]) {
+  it("offers the Egypt Tomb course at Pagasae only after its lane is learned", () => {
+    for (const taught of [false, true]) {
+      const w = greek();
       w.actors.vale.place = PAGASAE;
       const briefed = ajaxTalk(w, `lane:${PAGASAE}>greek-lemnos`, {
         target: PILOT,
       });
+      if (taught) learnLane(briefed, "vale", PAGASAE, TOMB);
       const aboard = act(briefed, "move", (a) => a.target === SCYLLA);
       expect(aboard.actors.vale.place).toBe(SCYLLA);
       expect(
         legalActions(aboard, "vale").some((a) => a.kind === "course" && a.target === TOMB),
-      ).toBe(canSetCourse);
+      ).toBe(taught);
     }
   });
 });

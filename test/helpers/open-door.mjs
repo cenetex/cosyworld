@@ -353,9 +353,10 @@ export function openDoorStart({ rumours = false } = {}) {
 export function theseusBough(t) {
   t.s = endWar(t.s, THEBES_ARGOS);
   return t
+    .move("eleusis")
+    .take("olive-branch")
     .move("athens")
-    .waitFor("theseus")
-    .act("ask", { target: "greek-theseus", item: "greek-olive-branch" });
+    .waitFor("theseus");
 }
 
 let plea;

@@ -28,7 +28,7 @@ beforeAll(() => {
 });
 const fromEleusis = () => traveler(structuredClone(atEleusis));
 const atPeace = (s) => s.packs["greek-drama"].peace.includes(THEBES_ARGOS);
-const BOUGH = "war-thebes-argos-bough";
+const BOUGH = "olive-branch";
 const peace = (t) => {
   t.s = endWar(t.s, THEBES_ARGOS);
   return t;
@@ -113,7 +113,8 @@ describe("2. two dead, one kit", () => {
     expect(t.s.usedUp).not.toContain("greek-oil-flask");
     expect(whereIs(t.s, "greek-oil-flask")).toBe("greek-olive-press");
     t.take("oil-flask");
-    t.act("ask", { target: "greek-theseus", item: "greek-olive-branch" });
+    t.s.items["greek-wool-fillets"].holder = "vale";
+    t.move("athens", "colonus").drop("wool-fillets").take("olive-branch");
     openGreekGate(t.s);
     t.move("gate").give("olive-branch", "guard").take("shovel");
     t.s = handOver(t.s, "greek-wine-skin");
@@ -141,12 +142,12 @@ describe("3. one bough, three hands", () => {
     valid(t.s);
   });
 
-  it("(b) urn first: Aethra burns Jocasta's bough; Theseus's bough does not draw the guard away", () => {
+  it("(b) urn first: Aethra burns the bough; a fresh Colonus bough does not draw the guard away", () => {
     const t = withBough().atHome("aethra").give(BOUGH, "aethra");
     expect(urnMade(t.s)).toBe(true);
-    t.move("road-athens-eleusis", "athens").waitFor("theseus");
-    t.act("ask", { target: "greek-theseus", item: "greek-olive-branch" });
-    t.move("piraeus", "harbor", "courtyard", "gate").waitFor("guard").give("olive-branch", "guard");
+    t.s.items["greek-wool-fillets"].holder = "vale";
+    t.move("colonus").drop("wool-fillets").take("olive-branch");
+    t.move("athens", "piraeus", "harbor", "courtyard", "gate").waitFor("guard").give("olive-branch", "guard");
     expect(gateOpen(t.s)).toBe(false);
     valid(t.s);
   });

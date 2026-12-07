@@ -65,8 +65,6 @@ const ajaxPlaces = pack.sections.find(
 const retired = (id) => pack.places[id]?.retired === true;
 const gatedPlaces = [
   ...ajaxPlaces,
-  "greek-egypt-tomb",
-  "greek-troy-beach",
   "greek-acharnae-stall",
 ];
 const beyondAjax = [
@@ -82,6 +80,8 @@ const scyllaPlaces = [
   "greek-aulis",
   "greek-lemnos",
   "greek-thrace",
+  "greek-egypt-tomb",
+  "greek-troy-beach",
   "greek-tauris",
   "greek-sicily",
   "greek-road-scythia",

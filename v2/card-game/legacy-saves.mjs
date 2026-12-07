@@ -158,6 +158,11 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     }
     if (greekRevision < 42) reconcileSingletonStock(s, "greek-figs");
     if (greekRevision < 56) settleGreekPaperwork(s);
+    if (greekRevision < 109) {
+      const bough = s.items?.["greek-olive-branch"];
+      if (bough?.holder === "greek-theseus" && !bough.history?.length)
+        bough.holder = "greek-jocasta-rooms";
+    }
     if (greekRevision < 58) settleGreekWars(s);
     if (greekRevision <= 62) retireFactionPosts(s);
     if (greekRevision < 43) {
@@ -215,6 +220,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     if (greekRevision < 93) settleWatchWants(s);
     if (greekRevision < 85) reconcileScyllaLanes(s);
     if (greekRevision < 107) delete s.packs["greek-drama"].choices?.["greek-atreid-account"];
+    if (greekRevision < 109) delete s.packs["greek-drama"].choices?.["greek-helen-account"];
   }
   forgetPlaceCards(s, leftHome);
   if (reworked.has("elysium")) settleStrandedWayfinder(s);
@@ -495,8 +501,11 @@ function reconcileScyllaLanes(s) {
     forgetRouteEdges(s, old);
     for (const actor of knew) learnLane(s, actor, c, d);
   }
-  for (const [id, actor] of Object.entries(s.actors))
+  for (const [id, actor] of Object.entries(s.actors)) {
     if (actor.place === "greek-aulis") learnLane(s, id, "greek-aulis", "greek-tauris");
+    if (actor.place === "greek-troy-beach") learnLane(s, id, "greek-troy-beach", "greek-thrace");
+    if (actor.place === "greek-egypt-tomb") learnLane(s, id, "greek-egypt-tomb", "greek-pagasae");
+  }
   const ship = s.transports?.["greek-scylla"];
   if (
     !scylla ||
@@ -547,6 +556,8 @@ function reconcileHomecomingBeach(s) {
     "greek-harbor>greek-troy-beach",
     "greek-troy-beach>greek-harbor",
   ]));
+  for (const [id, actor] of Object.entries(s.actors))
+    if (actor.place === "greek-troy-beach") learnLane(s, id, "greek-troy-beach", "greek-thrace");
 }
 
 function reconcileRhesusReports(state) {

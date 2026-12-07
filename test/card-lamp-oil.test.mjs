@@ -285,7 +285,8 @@ describe("a pack item that refuels the lamp", () => {
       const pack = structuredClone(packDefinition("greek-drama"));
       change(pack.items["greek-test-oil"]);
       const places = packDefinitions.flatMap((d) => Object.keys(d.places));
-      return packProblems(pack, hub, places, packDefinitions.flatMap((p) => Object.keys(p.items || {}))).join(" ");
+      const avatars = packDefinitions.flatMap((p) => Object.keys(p.avatars || {}));
+      return packProblems(pack, hub, places, packDefinitions.flatMap((p) => Object.keys(p.items || {})), [], avatars).join(" ");
     };
     expect(problems(() => {})).toBe("");
     expect(problems((i) => (i.refuels = "bell"))).toMatch(/greek-test-oil refuels/);

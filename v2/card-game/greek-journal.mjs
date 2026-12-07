@@ -5,9 +5,7 @@ const pack = packDefinition(PACK);
 const choices = (pack?.choices || []).filter((choice) => !choice.archived);
 const byId = new Map(choices.map((choice) => [choice.id, choice]));
 const recapsBySpeaker = Map.groupBy(choices.filter((choice) => choice.recap), ({ subject }) => subject);
-const accounts = {
-  "greek-helen-account": { egypt: "Egyptian account", troy: "Trojan account" },
-};
+const accounts = {};
 const eras = {
   "civic-athens": "Civic Athens",
   "divine-frontier": "Divine frontier",

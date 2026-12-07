@@ -78,8 +78,6 @@ const NO_INVITE = {
   "greek-oedipus-guard": "The house guard receives visitors on Cadmea Street.",
   "greek-guard": "The Gate Guard is a lock: if he leaves his post the way opens for everyone.",
   "greek-polynices-shade": "The Shade is a night apparition at the Hollow.",
-  "greek-helen-troy": "Troy Beach has no road out; Helen leaves it only by the ship to Lemnos.",
-  "greek-menelaus-troy": "Troy Beach has no road out; Menelaus leaves it only by the ship to Lemnos.",
   "greek-odysseus": "Lemnos has no road out; Odysseus leaves it only by ship.",
   "greek-colonus-keeper":
     "Oedipus awaits the daughters and Theseus at Colonus.",

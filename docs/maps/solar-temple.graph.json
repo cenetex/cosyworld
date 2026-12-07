@@ -1,7 +1,7 @@
 {
   "pack": "solar-temple",
   "name": "Solar Temple",
-  "revision": 2,
+  "revision": 3,
   "entry": "solar-cloud-landing",
   "entries": [
     {

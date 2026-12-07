@@ -157,12 +157,14 @@ it("gives travelers saved at Aulis a way home on the Scylla", () => {
   expect(boards(world)).toBe(true);
 });
 
-it("keeps the Trojan account and gives travelers saved at Homecoming Beach a way back to Pagasae", () => {
+it("gives travelers saved at Homecoming Beach a way back to Pagasae and retires greek-helen-account", () => {
   const beach = "greek-troy-beach", harbor = "greek-harbor", lemnos = "greek-lemnos", thrace = "greek-thrace";
   const scylla = "greek-scylla", pagasae = "greek-pagasae";
   const oldEdges = [[harbor, beach], [beach, harbor]];
-  const old = witnessed("troy");
+  const old = createWorld({ packScopes: { [greek]: "full" } });
+  old.crossings["pond-greek-harbor"].discovered = true;
   old.packs[greek].revision = 46;
+  old.packs[greek].choices["greek-helen-account"] = "troy";
   old.actors.vale.place = beach;
   old.items.bell.holder = "vale";
   old.routeKnowledge.vale = [...(old.routeKnowledge.vale || []), ...oldEdges];
@@ -173,9 +175,7 @@ it("keeps the Trojan account and gives travelers saved at Homecoming Beach a way
   for (const loaded of [decodeSave(save), shared.world]) {
     expect(loaded.actors.vale.place).toBe(beach);
     expect(loaded.items.bell.holder).toBe("vale");
-    expect(loaded.packs[greek].receipts["greek-helen-troy"]).toBe(
-      old.packs[greek].receipts["greek-helen-troy"],
-    );
+    expect(loaded.packs[greek].choices["greek-helen-account"]).toBeUndefined();
     for (const edge of oldEdges) expect(loaded.routeKnowledge.vale).not.toContainEqual(edge);
     expect(legalActions(loaded).some((a) => a.kind === "move" && a.target === harbor)).toBe(false);
     expect(knowsLane(loaded, "vale", beach, thrace)).toBe(true);

@@ -51,11 +51,13 @@ it("keeps the world result separate from each traveler's own evidence", () => {
   expect(encodeSave(result.state)).toBe(before);
 });
 
-it("names a Helen account only after personal evidence, without listing its undiscovered destination", () => {
-  expect(greekJournal(committed("egypt"), "vale", known).some(({ title }) => title === "Helen")).toBe(false);
-  const rows = greekJournal(witnessed("troy"), "vale", known);
-  expect(rows.find(({ title }) => title === "Helen")).toMatchObject({ account: "Trojan account" });
-  expect(JSON.stringify(rows)).not.toMatch(/Proteus|Homecoming Beach|Egyptian account/);
+it("names Helen in the journal only after personal evidence, without listing undiscovered shores", () => {
+  const fresh = visit(greekStart(), "vale", "greek-argos-sanctuary");
+  expect(greekJournal(fresh, "vale", known).some(({ title }) => title === "Helen")).toBe(false);
+  const t = traveler(fresh).act("wait").talk("greek-story-aeschylus-suppliant-women-second");
+  const rows = greekJournal(t.s, "vale", (id) => id !== "greek-egypt-tomb" && id !== "greek-troy-beach");
+  expect(rows.find(({ title }) => title === "Helen")).toMatchObject({ title: "Helen", settled: false });
+  expect(JSON.stringify(rows)).not.toMatch(/Proteus|Homecoming Beach/);
 });
 
 it("offers a letter handoff only at a personally known destination and character", () => {

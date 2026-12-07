@@ -41,7 +41,7 @@ import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 // Lock view: the Argos tomb is a place with its own `requires`; its route
 // carries a seal in the Greek pack (rules 133), so it is drawn shut. What it
 // waits on is read from its gate: the choice that opens it is asked of Ismene.
-const STALL_GOALS = [{ kind: "item", target: "greek-war-athens-sparta-bough" }];
+const STALL_GOALS = [{ kind: "item", target: "greek-olive-branch" }];
 
 const walk = (s, place) =>
   greekTravelTargets(s.actors.vale.place, `greek-${place}`).reduce(

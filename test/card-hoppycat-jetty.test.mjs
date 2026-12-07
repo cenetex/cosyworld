@@ -234,8 +234,9 @@ describe("gate data", () => {
     const greek = structuredClone(packDefinition("greek-drama"));
     const hoppy = structuredClone(pack);
     edit(greek, hoppy);
+    const avatars = packDefinitions.flatMap((p) => Object.keys(p.avatars || {}));
     return [
-      ...packProblems(greek, hub, mounted, Object.keys(packThings)),
+      ...packProblems(greek, hub, mounted, Object.keys(packThings), [], avatars),
       ...packProblems(hoppy, hub, mounted),
     ].join(" ");
   };

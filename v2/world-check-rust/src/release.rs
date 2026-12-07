@@ -63,7 +63,7 @@ pub(super) fn add_situation_choices(pack: &mut Pack, directory: &Path) -> Result
     Ok(())
 }
 
-pub(super) fn check(pack: &Pack) -> Result<(), String> {
+pub(super) fn check(pack: &Pack, mounted_avatars: &[String]) -> Result<(), String> {
     let problem = |message: &str| format!("{}: {message}", pack.id);
     let mut choices = BTreeMap::new();
     for choice in &pack.choices {
@@ -143,9 +143,10 @@ pub(super) fn check(pack: &Pack) -> Result<(), String> {
     for id in &release.choices {
         let choice = choices[id.as_str()];
         if !includes(&release.places, choice.get("at"))
-            || ![&release.places, &release.avatars, &release.items]
+            || (![&release.places, &release.avatars, &release.items]
                 .into_iter()
                 .any(|ids| includes(ids, choice.get("subject")))
+                && !includes(mounted_avatars, choice.get("subject")))
         {
             return Err(problem(&format!("released choice {id} is unavailable")));
         }
@@ -176,7 +177,7 @@ mod tests {
     }
 
     fn validate(value: Value) -> Result<(), String> {
-        check(&serde_json::from_value(value).unwrap())
+        check(&serde_json::from_value(value).unwrap(), &[])
     }
 
     #[test]
@@ -217,7 +218,7 @@ mod tests {
                 .unwrap();
             assert_eq!(choice["subject"], subject);
             choice.insert("at".into(), json!("unknown-place"));
-            assert!(check(&pack).unwrap_err().contains(&id));
+            assert!(check(&pack, &["solar-flit".to_string()]).unwrap_err().contains(&id));
         }
     }
 }

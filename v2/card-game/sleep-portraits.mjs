@@ -136,6 +136,13 @@ export function sleepingPortrait(world, id, force = false) {
     if (a?.place === "greek-argive-jury" || levelOf(world, id) >= 15)
       return residentSleepPortraits["greek-story-euripides-orestes-first"];
   }
+  if (id === "solar-flit") {
+    const a = world?.actors?.[id];
+    const place = a?.place;
+    const cursed = Object.keys(a?.curses ?? {}).length > 0 || Boolean(a?.doom || a?.fate);
+    if (place && !place.startsWith("solar-") && (cursed || levelOf(world, id) >= 6 || place === "greek-egypt-tomb" || place === "greek-troy-beach"))
+      return residentSleepPortraits["greek-helen-egypt"];
+  }
   const resident = residentSleepPortraits[residentSleepAliases[id] ?? id];
   if (resident) return resident;
   return ["moth", "keeper"].includes(id)
