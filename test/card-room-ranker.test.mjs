@@ -20,6 +20,8 @@ import {
   tierLevelGain,
 } from "../v2/card-game/world/ecosystem.mjs";
 import { guardShields, ownsGuardShield } from "../v2/card-game/guard-shields.mjs";
+import { settleForms } from "../v2/card-game/world/forms.mjs";
+import { layFate } from "../v2/card-game/world/fate-cards.mjs";
 import {
   actorBrainKey,
   bundleChecksum,
@@ -216,5 +218,59 @@ describe("deterministic room-card neural ranker and v2 ecosystem", () => {
     expect(a.turn).toBeGreaterThanOrEqual(25);
     expect(encodeSave(a)).toBe(encodeSave(b));
     expect(validateWorld(decodeSave(encodeSave(a)))).toBeTruthy();
+  });
+
+  it("routes curse-bearing Fates deterministically even with the neural ranker active", () => {
+    const raw = JSON.parse(readFileSync(WEIGHTS_URL, "utf8"));
+    const weights = deserializeWeights(raw);
+    let s = createWorld({ seed: 7, packScopes: { "greek-drama": "full" } });
+    s.sharedVersion = 1;
+    s.items["greek-household-token"].holder = "greek-colonus-keeper";
+    settleForms(s, () => {});
+    if (!s.actors["greek-tiresias"].visited.includes("greek-fates-terrace"))
+      s.actors["greek-tiresias"].visited.push("greek-fates-terrace");
+    s.actors["greek-tiresias"].place = "greek-fates-terrace";
+    layFate(s, "greek-creon", "greek-tiresias", "death");
+    withPlanRanker({ weights }, () => {
+      for (let t = 0; t < 160 && !s.actors["greek-creon"].curses?.death; t++) {
+        const wait = legalActions(s).find((a) => a.kind === "wait" && !a.sleep && !a.guards);
+        s = play(s, wait, s.revision).state;
+      }
+    });
+    expect(s.actors["greek-creon"].curses?.death).toBeDefined();
+    expect(validateWorld(decodeSave(encodeSave(s)))).toBeTruthy();
+  });
+
+  it("keeps unmet sealed residents at their seal room on defeat and stays valid", () => {
+    const raw = JSON.parse(readFileSync(WEIGHTS_URL, "utf8"));
+    const weights = deserializeWeights(raw);
+    let s = createWorld({ seed: 11, packScopes: { "greek-drama": "full" } });
+    s.sharedVersion = 1;
+    s.actors["greek-temple-attendant"].place = "greek-eleusis";
+    s.items["greek-olive-branch"].holder = "greek-adrastus";
+    delete s.packs["greek-drama"].met["greek-adrastus"];
+    s.standoffs.push({
+      challenger: "greek-temple-attendant",
+      defender: "greek-adrastus",
+      location: "greek-eleusis",
+      item: null,
+      opened: s.turn,
+      answered: true,
+      resolve: { "greek-temple-attendant": 4, "greek-adrastus": 1 },
+      guarding: { "greek-temple-attendant": false, "greek-adrastus": false },
+      struck: { "greek-temple-attendant": true, "greek-adrastus": true },
+      steppedBack: { "greek-temple-attendant": false, "greek-adrastus": false },
+      covering: {},
+      hitBy: { "greek-adrastus": "greek-temple-attendant" },
+    });
+    withPlanRanker({ weights }, () => {
+      for (let t = 0; t < 4 && s.standoffs.length; t++) {
+        const wait = legalActions(s).find((a) => a.kind === "wait" && !a.sleep && !a.guards);
+        s = play(s, wait, s.revision).state;
+      }
+    });
+    expect(s.standoffs).toEqual([]);
+    expect(s.actors["greek-adrastus"].place).toBe("greek-eleusis");
+    expect(validateWorld(decodeSave(encodeSave(s)))).toBeTruthy();
   });
 });

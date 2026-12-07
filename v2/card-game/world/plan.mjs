@@ -71,6 +71,7 @@ import {
   voyageAction,
 } from "./routing.mjs";
 import { homeOf } from "./home.mjs";
+import { OFFICES } from "./office-authority.mjs";
 import { expects, nearbyWantedItem, needed } from "./social.mjs";
 import { fightersOf, outranks, standoffFor } from "./standoffs.mjs";
 import {
@@ -170,6 +171,17 @@ function readPlan(s, actor) {
       const step = best && acts.find((a) => a.kind === "move" && a.target === best.to);
       if (step) return { action: step };
     }
+  }
+  const officeWant = !controlledByHuman(s, actor) && !standoffFor(s, actor) ? wantOf(s, actor) : null;
+  if (officeWant?.kind === "item" && OFFICES().includes(officeWant.target)) {
+    const acts = plannedActions(s, actor);
+    const crownPlay =
+      rootHolder(s, officeWant.target) === actor && officeWant.step?.verb === "give"
+        ? acts.find((a) => a.kind === "give" && a.item === officeWant.target && a.target === officeWant.step.to && expects(s, a))
+        : rootHolder(s, officeWant.target) !== actor && itemPlace(s, officeWant.target) === s.actors[actor].place
+          ? acts.find((a) => a.kind === "take" && a.item === officeWant.target)
+          : null;
+    if (crownPlay) return { action: crownPlay };
   }
   const weights = rankerFor(s, actor);
   if (weights) {

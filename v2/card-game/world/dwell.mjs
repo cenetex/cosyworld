@@ -1,6 +1,9 @@
+import { carriesCurse } from "../human-cast.mjs";
+import { levelReady } from "../level-tiers.mjs";
 import { stagedWants } from "../want-talk.mjs";
 import { rangeOf } from "../resident-home.mjs";
 import { shieldlessGuardId, unclaimedShields } from "../guard-shields.mjs";
+import { OFFICES } from "./office-authority.mjs";
 
 // Dwell (rules 133): a resident that arrives at a place stays there a while
 // before it makes another move of its own. `dwellUntil` is the first turn it
@@ -55,7 +58,10 @@ const carried = (s, w) =>
   w.kind === "item" && s.actors[s.items[w.target]?.holder] &&
   rangeOf(s, s.items[w.target].holder) === null;
 const pulled = (s, id, w = s.actors[id].want) =>
+  carriesCurse(s, id) ||
+  levelReady(s.actors[id]) ||
   (id === shieldlessGuardId && unclaimedShields(s).length > 0) ||
+  (w?.kind === "item" && OFFICES().includes(w.target)) ||
   (Boolean(w) && !carried(s, w) &&
     stagedWants(s, id).some(
       (e) => e.want.kind === w.kind && e.want.target === w.target,

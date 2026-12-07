@@ -73,7 +73,7 @@ export const CONNECT_TARGET = "humans";
 export const REFUSAL_LIMIT = 3;
 export const STALL_TURNS = 48;
 export const REST_TURNS = 3;
-export const CONTENT_TURNS = 24;
+export const CONTENT_TURNS = 48;
 
 export function knownActors(s, place) {
   const discovered = new Map();
