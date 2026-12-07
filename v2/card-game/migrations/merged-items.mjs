@@ -2,7 +2,7 @@ import merged from "../merged-items.json" with { type: "json" };
 import { bringBack, gone, useUp, usedUp } from "../item-use.mjs";
 import { humanAvatarIds } from "../human-cast.mjs";
 import { entityEnabled, packThings } from "../pack-registry.mjs";
-import { rootHolder } from "./items.mjs";
+import { rootHolder } from "../world/items.mjs";
 
 const HANDS = 3;
 const authoredHolder = (id) => packThings[id]?.holder;

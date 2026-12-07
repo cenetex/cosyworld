@@ -1,5 +1,4 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { describe, expect, it } from "vitest";
 import {
@@ -67,10 +66,6 @@ const priorContent = JSON.parse(
   execFileSync("git", ["show", `${base}:${contentPath}`], { encoding: "utf8" }),
 );
 const engine = (version) => {
-  const dir = new URL(
-    "../v2/orchestrator-rust/src/card_shared/",
-    import.meta.url,
-  );
   const cardContent = structuredClone(priorContent);
   if ([189, 194].includes(version))
     cardContent.files["v2/card-game/forest.json"].people.keeper.want = {
@@ -83,7 +78,14 @@ const engine = (version) => {
       if (!item.claims) delete item.author;
     }
   const runtime = vm.createContext({ structuredClone, cardContent });
-  const source = readFileSync(new URL(`engine-v${version}.js`, dir), "utf8");
+  const source = execFileSync(
+    "git",
+    [
+      "show",
+      `${base}:v2/orchestrator-rust/src/card_shared/engine-v${version}.js`,
+    ],
+    { encoding: "utf8", maxBuffer: 16 << 20 },
+  );
   vm.runInContext(
     source.replace(
       "globalThis.cardShared =",

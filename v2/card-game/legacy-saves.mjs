@@ -17,28 +17,28 @@ import { humanAvatarIds } from "./human-cast.mjs";
 import forest from "./forest.json" with { type: "json" };
 import { installItemCycle, returnRawHome } from "./pack-items.mjs";
 import { carried } from "./world/items.mjs";
-import { mergeItems, upgradeWillowsBank } from "./world/merged-items.mjs";
+import { mergeItems, upgradeWillowsBank } from "./migrations/merged-items.mjs";
 import { bringBack, gone, sendHome, usedUp, useUp } from "./item-use.mjs";
 import { savedClaim } from "./claims.mjs";
 import { installQuestFacts } from "./quest-learn.mjs";
 import { compactTrust } from "./world/company.mjs";
 import { settleStrandedWayfinder, spreadVoidTokens } from "./world/elysium-travel.mjs";
 import { migrateElysiumFrontier } from "./world/elysium-frontier.mjs";
-import { leftHome, moveHomes } from "./world/moved-homes.mjs";
-import { reconcileThebanRoads } from "./world/greek-roads.mjs";
+import { leftHome, moveHomes } from "./migrations/moved-homes.mjs";
+import { reconcileThebanRoads } from "./migrations/greek-roads.mjs";
 import {
   refreshAcademyQuest,
   relocateAcademyResidents,
 } from "./world/academy.mjs";
-import { forgetUntaughtQuests } from "./world/read-quests.mjs";
+import { forgetUntaughtQuests } from "./migrations/read-quests.mjs";
 import { settleWatchWants } from "./world/watch.mjs";
-import { settleThebanWine } from "./world/theban-wine.mjs";
-import { extendPackRecords } from "./world/pack-records.mjs";
-import { forgetGoneResidents } from "./world/gone-residents.mjs";
-import { mergeAvatars } from "./world/merged-avatars.mjs";
-import { settleGreekPaperwork } from "./world/greek-paperwork.mjs";
-import { settleGreekWars } from "./world/greek-wars.mjs";
-import { migratePressGoals } from "./world/press-goals.mjs";
+import { settleThebanWine } from "./migrations/theban-wine.mjs";
+import { extendPackRecords } from "./migrations/pack-records.mjs";
+import { forgetGoneResidents } from "./migrations/gone-residents.mjs";
+import { mergeAvatars } from "./migrations/merged-avatars.mjs";
+import { settleGreekPaperwork } from "./migrations/greek-paperwork.mjs";
+import { settleGreekWars } from "./migrations/greek-wars.mjs";
+import { migratePressGoals } from "./migrations/press-goals.mjs";
 import { settlePeace } from "./world/factions.mjs";
 import { ELYSIUM_PACK } from "./elysium-models.mjs";
 import {

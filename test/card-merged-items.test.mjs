@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import merged from "../v2/card-game/merged-items.json" with { type: "json" };
 import { createWorld, decodeSave } from "../v2/card-game/world.mjs";
 import { packThings } from "../v2/card-game/pack-registry.mjs";
-import { mergeItems } from "../v2/card-game/world/merged-items.mjs";
+import { mergeItems } from "../v2/card-game/migrations/merged-items.mjs";
 
 const OLD = "greek-pitch-jar",
   NEW = "greek-healing-earth",

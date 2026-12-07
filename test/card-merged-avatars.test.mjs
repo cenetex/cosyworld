@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import merged from "../v2/card-game/merged-avatars.json" with { type: "json" };
 import { createWorld } from "../v2/card-game/world.mjs";
 import { packPeople } from "../v2/card-game/pack-registry.mjs";
-import { mergeAvatars } from "../v2/card-game/world/merged-avatars.mjs";
+import { mergeAvatars } from "../v2/card-game/migrations/merged-avatars.mjs";
 
 const A = "greek-academy-plato",
   B = "greek-academy-aristotle",

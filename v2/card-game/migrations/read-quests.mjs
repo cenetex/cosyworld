@@ -1,5 +1,5 @@
 import { bookQuestId } from "../claims.mjs";
-import { things } from "./catalog.mjs";
+import { things } from "../world/catalog.mjs";
 
 const teaches = (book, id) =>
   Boolean(things[book]) && [bookQuestId(book), bookQuestId(book, true)].includes(id);
