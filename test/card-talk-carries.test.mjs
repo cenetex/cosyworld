@@ -207,23 +207,6 @@ describe("a refusal says why", () => {
     expect(priorRefusal(learned, "vale", giveBell)).toBe("Pip wants the Lamp.");
   });
 
-  it("refuses a repeated talk in play itself", () => {
-    const start = bellTable();
-    const talk = legalActions(start).find(
-      (a) => a.kind === "talk" && a.target === "moth",
-    );
-    const spoken = play(start, talk).state;
-    const again = legalActions(spoken).find(
-      (a) => a.kind === "talk" && a.target === "moth",
-    );
-    const repeat = play(spoken, again, spoken.revision);
-    expect(repeat.ok).toBe(false);
-    expect(repeat.error).toBe(
-      "You've already spoken to Pip, try again when something has changed.",
-    );
-    expect(repeat.state).toBe(spoken);
-  });
-
   it("blocks repeating an unchanged talk until something changes", () => {
     const start = bellTable();
     const talk = legalActions(start).find(
