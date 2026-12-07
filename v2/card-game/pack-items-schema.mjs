@@ -2,6 +2,7 @@
 // field shapes, this proves the loops cannot strand a world: a thing that is
 // used up and still needed elsewhere renews, a spending lane has a free way
 // back, and a repeating give is fed only by things that renew.
+import { lootTableItems } from "./pack-loot-schema.mjs";
 const ITEM_EVENTS = ["dawn", "dusk", "rest"];
 const CUSTODY = ["holding", "item_near", "item_at", "item_present"];
 const record = (v) => v && typeof v === "object" && !Array.isArray(v);
@@ -91,6 +92,8 @@ export function custodyItems(conditions = []) {
 
 function custodyNeeds(pack) {
   const choices = Array.isArray(pack.choices) ? pack.choices : [];
+  const looted = lootTableItems(pack);
+  const inLoot = (id) => looted.has(id) || (items[id]?.type && looted.has(items[id].type));
   return [
     ...choices.map((c) => ({ by: c.id, items: custodyItems(c.requires) })),
     ...(pack.routes || []).map((r) => ({
@@ -159,6 +162,8 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], moun
   const places = record(pack.places) ? pack.places : {};
   const known = new Set([...Object.keys(places), ...mountedPlaces, ...hubPlaces]);
   const choices = Array.isArray(pack.choices) ? pack.choices : [];
+  const looted = lootTableItems(pack);
+  const inLoot = (id) => looted.has(id) || (items[id]?.type && looted.has(items[id].type));
   const drops = (id) =>
     choices.filter((c) =>
       (c.effects || []).some((e) => e.kind === "drop_item" && e.item === id),
@@ -260,7 +265,8 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], moun
     check(
       !i.startsUsed ||
         i.locked !== undefined ||
-        drops(id).length > 0,
+        drops(id).length > 0 ||
+        inLoot(id),
       `item ${id} starts used up but nothing brings it into play`,
     );
   }

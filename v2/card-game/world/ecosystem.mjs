@@ -96,7 +96,8 @@ export function itemLevelOf(s, id) {
   ensureIndex();
   const base = things[id]?.startLevel || 1;
   const raised = s?.ecosystem?.itemLevel?.[id] || 0;
-  return Math.min(LEVEL_CAP, Math.max(base, raised));
+  const gemLv = s?.items?.[id]?.level || 0;
+  return Math.min(LEVEL_CAP, Math.max(base, raised, gemLv));
 }
 
 export function placeLevelOf(s, id) {

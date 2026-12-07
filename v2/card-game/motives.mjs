@@ -7,6 +7,7 @@ import {
 } from "./pack-registry.mjs";
 import { grievanceActive } from "./knowledge.mjs";
 import { matchesWantedItem, wantOf } from "./want.mjs";
+import { intrinsicItemValue } from "./world/gems.mjs";
 import forest from "./forest.json" with { type: "json" };
 // Personal interests are derived from the shared world. Grievances retain the
 // witnessed incident, so a reload and a later visit preserve the same opinion.
@@ -73,7 +74,7 @@ const valueRules = (actor, item) => [
   ...(forest.people[actor]?.valueRules?.[item] || []),
 ];
 export function valueOf(s, actor, item) {
-  let value = tastes[actor]?.values[item] ?? 1;
+  let value = Math.max(tastes[actor]?.values[item] ?? 1, intrinsicItemValue(s, item) ?? 1);
   for (const rule of valueRules(actor, item)) {
     if (!rule.when.every((f) => factHolds(s, actor, f))) continue;
     if (rule.set !== undefined) return rule.set;

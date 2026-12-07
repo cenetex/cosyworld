@@ -4,33 +4,317 @@
     "attic": {
       "sky": 0,
       "grade": 0.6,
-      "lights": [{ "x": 65, "y": 60, "r": 0.4, "tint": "lamp", "item": "lamp" }]
+      "lights": [
+        {
+          "x": 65,
+          "y": 60,
+          "r": 0.4,
+          "tint": "lamp",
+          "item": "lamp"
+        }
+      ]
     },
-    "station": { "sky": 1, "grade": 0.6 },
+    "station": {
+      "sky": 1,
+      "grade": 0.6
+    },
     "pond": {
       "sky": 1,
       "grade": 0.4,
-      "depth": { "painting": "assets/pond.png", "map": "assets/pond-depth.png" }
+      "depth": {
+        "painting": "assets/pond.png",
+        "map": "assets/pond-depth.png"
+      }
     },
     "forest-cottage": {
       "sky": 0,
-      "lights": [{ "x": 68, "y": 54, "r": 0.32, "tint": "fire" }]
+      "lights": [
+        {
+          "x": 68,
+          "y": 54,
+          "r": 0.32,
+          "tint": "fire"
+        }
+      ]
     },
     "forest-garden": {
       "sky": 1,
-      "stars": [74, 0, 100, 22],
-      "moon": [86, 14, 2.4]
+      "stars": [
+        74,
+        0,
+        100,
+        22
+      ],
+      "moon": [
+        86,
+        14,
+        2.4
+      ]
     },
-    "forest-trail": { "sky": 1, "grade": 0.25 },
-    "forest-oak": { "sky": 1 },
-    "elysium-void-001": { "ambience": { "kind": "gold" } },
-    "elysium-void-002": { "ambience": { "kind": "amber" } },
-    "elysium-void-003": { "ambience": { "kind": "mirror" } },
-    "elysium-void-004": { "ambience": { "kind": "loom" } },
+    "forest-trail": {
+      "sky": 1,
+      "grade": 0.25
+    },
+    "forest-oak": {
+      "sky": 1
+    },
+    "elysium-void-001": {
+      "ambience": {
+        "kind": "gold"
+      }
+    },
+    "elysium-void-002": {
+      "ambience": {
+        "kind": "amber"
+      }
+    },
+    "elysium-void-003": {
+      "ambience": {
+        "kind": "mirror"
+      }
+    },
+    "elysium-void-004": {
+      "ambience": {
+        "kind": "loom"
+      }
+    },
     "elysium-void-005": {
-      "ambience": { "kind": "copper", "impact": "assets/elysium/void-005.png" }
+      "ambience": {
+        "kind": "copper",
+        "impact": "assets/elysium/void-005.png"
+      }
     },
-    "elysium-void-006": { "ambience": { "kind": "well" } },
-    "elysium-void-007": { "ambience": { "kind": "jade" } }
+    "elysium-void-006": {
+      "ambience": {
+        "kind": "well"
+      }
+    },
+    "elysium-void-007": {
+      "ambience": {
+        "kind": "jade"
+      }
+    },
+    "wilderness-mossy-crossroads": {
+      "sky": 1,
+      "stars": [
+        14,
+        0,
+        86,
+        28
+      ],
+      "moon": [
+        52,
+        14,
+        2.2
+      ],
+      "lights": [
+        {
+          "x": 76,
+          "y": 68,
+          "r": 0.34,
+          "tint": "lamp"
+        }
+      ]
+    },
+    "wilderness-ferns-hollow": {
+      "sky": 1,
+      "stars": [
+        14,
+        0,
+        86,
+        28
+      ],
+      "moon": [
+        52,
+        14,
+        2.2
+      ]
+    },
+    "wilderness-sunken-archway": {
+      "sky": 1,
+      "stars": [
+        20,
+        0,
+        80,
+        26
+      ],
+      "moon": [
+        56,
+        14,
+        2.2
+      ]
+    },
+    "wilderness-willowbrook-bridge": {
+      "sky": 1,
+      "stars": [
+        8,
+        0,
+        92,
+        30
+      ],
+      "moon": [
+        32,
+        13,
+        2.3
+      ]
+    },
+    "wilderness-blossom-meadow": {
+      "sky": 1,
+      "stars": [
+        8,
+        0,
+        92,
+        30
+      ],
+      "moon": [
+        32,
+        13,
+        2.3
+      ]
+    },
+    "wilderness-whispering-glade": {
+      "sky": 1,
+      "stars": [
+        14,
+        0,
+        86,
+        28
+      ],
+      "moon": [
+        52,
+        14,
+        2.2
+      ],
+      "lights": [
+        {
+          "x": 24,
+          "y": 68,
+          "r": 0.34,
+          "tint": "lamp"
+        },
+        {
+          "x": 69,
+          "y": 88,
+          "r": 0.3,
+          "tint": "fire"
+        }
+      ]
+    },
+    "wilderness-mirror-tarn": {
+      "sky": 1,
+      "stars": [
+        10,
+        0,
+        90,
+        28
+      ],
+      "moon": [
+        42,
+        13,
+        2.4
+      ],
+      "lights": [
+        {
+          "x": 29,
+          "y": 88,
+          "r": 0.3,
+          "tint": "fire"
+        }
+      ]
+    },
+    "wilderness-heather-rise": {
+      "sky": 1,
+      "stars": [
+        6,
+        0,
+        94,
+        30
+      ],
+      "moon": [
+        68,
+        13,
+        2.3
+      ]
+    },
+    "wilderness-cairn-pass": {
+      "sky": 1,
+      "stars": [
+        6,
+        0,
+        94,
+        30
+      ],
+      "moon": [
+        68,
+        13,
+        2.3
+      ],
+      "lights": [
+        {
+          "x": 76,
+          "y": 68,
+          "r": 0.34,
+          "tint": "lamp"
+        }
+      ]
+    },
+    "wilderness-highland-monolith": {
+      "sky": 1,
+      "stars": [
+        6,
+        0,
+        94,
+        30
+      ],
+      "moon": [
+        68,
+        13,
+        2.3
+      ],
+      "lights": [
+        {
+          "x": 65,
+          "y": 87,
+          "r": 0.3,
+          "tint": "fire"
+        }
+      ]
+    },
+    "wilderness-frostpine-ridge": {
+      "sky": 1,
+      "stars": [
+        6,
+        0,
+        94,
+        32
+      ],
+      "moon": [
+        74,
+        13,
+        2.4
+      ],
+      "lights": [
+        {
+          "x": 24,
+          "y": 69,
+          "r": 0.34,
+          "tint": "lamp"
+        }
+      ]
+    },
+    "wilderness-snow-brook": {
+      "sky": 1,
+      "stars": [
+        6,
+        0,
+        94,
+        32
+      ],
+      "moon": [
+        74,
+        13,
+        2.4
+      ]
+    }
   }
 }

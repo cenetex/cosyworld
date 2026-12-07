@@ -1,0 +1,289 @@
+{
+  "schemaVersion": 1,
+  "seed": 20261207,
+  "generator": "v2/scripts/build-wilderness.mjs",
+  "rooms": [
+    {
+      "id": "wilderness-mossy-crossroads",
+      "biome": "woodland",
+      "backdrop": "assets/wilderness/mossy-crossroads.webp",
+      "light": {
+        "sky": 1,
+        "stars": [
+          14,
+          0,
+          86,
+          28
+        ],
+        "moon": [
+          52,
+          14,
+          2.2
+        ],
+        "lights": [
+          {
+            "x": 76,
+            "y": 68,
+            "r": 0.34,
+            "tint": "lamp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wilderness-ferns-hollow",
+      "biome": "woodland",
+      "backdrop": "assets/wilderness/ferns-hollow.webp",
+      "light": {
+        "sky": 1,
+        "stars": [
+          14,
+          0,
+          86,
+          28
+        ],
+        "moon": [
+          52,
+          14,
+          2.2
+        ]
+      }
+    },
+    {
+      "id": "wilderness-sunken-archway",
+      "biome": "ruin",
+      "backdrop": "assets/wilderness/sunken-archway.webp",
+      "light": {
+        "sky": 1,
+        "stars": [
+          20,
+          0,
+          80,
+          26
+        ],
+        "moon": [
+          56,
+          14,
+          2.2
+        ]
+      }
+    },
+    {
+      "id": "wilderness-willowbrook-bridge",
+      "biome": "meadow",
+      "backdrop": "assets/wilderness/willowbrook-bridge.webp",
+      "light": {
+        "sky": 1,
+        "stars": [
+          8,
+          0,
+          92,
+          30
+        ],
+        "moon": [
+          32,
+          13,
+          2.3
+        ]
+      }
+    },
+    {
+      "id": "wilderness-blossom-meadow",
+      "biome": "meadow",
+      "backdrop": "assets/wilderness/blossom-meadow.webp",
+      "light": {
+        "sky": 1,
+        "stars": [
+          8,
+          0,
+          92,
+          30
+        ],
+        "moon": [
+          32,
+          13,
+          2.3
+        ]
+      }
+    },
+    {
+      "id": "wilderness-whispering-glade",
+      "biome": "woodland",
+      "backdrop": "assets/wilderness/whispering-glade.webp",
+      "light": {
+        "sky": 1,
+        "stars": [
+          14,
+          0,
+          86,
+          28
+        ],
+        "moon": [
+          52,
+          14,
+          2.2
+        ],
+        "lights": [
+          {
+            "x": 24,
+            "y": 68,
+            "r": 0.34,
+            "tint": "lamp"
+          },
+          {
+            "x": 69,
+            "y": 88,
+            "r": 0.3,
+            "tint": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wilderness-mirror-tarn",
+      "biome": "tarn",
+      "backdrop": "assets/wilderness/mirror-tarn.webp",
+      "light": {
+        "sky": 1,
+        "stars": [
+          10,
+          0,
+          90,
+          28
+        ],
+        "moon": [
+          42,
+          13,
+          2.4
+        ],
+        "lights": [
+          {
+            "x": 29,
+            "y": 88,
+            "r": 0.3,
+            "tint": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wilderness-heather-rise",
+      "biome": "tundra",
+      "backdrop": "assets/wilderness/heather-rise.webp",
+      "light": {
+        "sky": 1,
+        "stars": [
+          6,
+          0,
+          94,
+          30
+        ],
+        "moon": [
+          68,
+          13,
+          2.3
+        ]
+      }
+    },
+    {
+      "id": "wilderness-cairn-pass",
+      "biome": "tundra",
+      "backdrop": "assets/wilderness/cairn-pass.webp",
+      "light": {
+        "sky": 1,
+        "stars": [
+          6,
+          0,
+          94,
+          30
+        ],
+        "moon": [
+          68,
+          13,
+          2.3
+        ],
+        "lights": [
+          {
+            "x": 76,
+            "y": 68,
+            "r": 0.34,
+            "tint": "lamp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wilderness-highland-monolith",
+      "biome": "tundra",
+      "backdrop": "assets/wilderness/highland-monolith.webp",
+      "light": {
+        "sky": 1,
+        "stars": [
+          6,
+          0,
+          94,
+          30
+        ],
+        "moon": [
+          68,
+          13,
+          2.3
+        ],
+        "lights": [
+          {
+            "x": 65,
+            "y": 87,
+            "r": 0.3,
+            "tint": "fire"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wilderness-frostpine-ridge",
+      "biome": "alpine",
+      "backdrop": "assets/wilderness/frostpine-ridge.webp",
+      "light": {
+        "sky": 1,
+        "stars": [
+          6,
+          0,
+          94,
+          32
+        ],
+        "moon": [
+          74,
+          13,
+          2.4
+        ],
+        "lights": [
+          {
+            "x": 24,
+            "y": 69,
+            "r": 0.34,
+            "tint": "lamp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wilderness-snow-brook",
+      "biome": "alpine",
+      "backdrop": "assets/wilderness/snow-brook.webp",
+      "light": {
+        "sky": 1,
+        "stars": [
+          6,
+          0,
+          94,
+          32
+        ],
+        "moon": [
+          74,
+          13,
+          2.4
+        ]
+      }
+    }
+  ]
+}

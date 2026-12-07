@@ -182,22 +182,13 @@ const entityIds = new Set([...actorIds, ...ids, ...placeIds]);
 import { cutFate, madStrikes, settleFateCards } from "./world/fate-cards.mjs";
 import { createWorld, seedRun } from "./world/create.mjs";
 import { settleAcademy } from "./world/academy.mjs";
-import {
-  elysiumRefusalText,
-  elysiumTalkTarget,
-  elysiumTokenPortraitTarget,
-  scatterElysiumToken as scatterElysiumTokenIn,
-  settleStrandedWayfinder,
-} from "./world/elysium-travel.mjs";
+import { applyWildernessAction, recordListenerOffering, shareWildernessGossip } from "./world/wilderness.mjs";
+import { applyFuse, applyShrineExchange } from "./world/gems.mjs";
+import { elysiumRefusalText, elysiumTalkTarget, elysiumTokenPortraitTarget, scatterElysiumToken as scatterElysiumTokenIn, settleStrandedWayfinder } from "./world/elysium-travel.mjs";
 export { createWorld, seedRun };
 import { installPacks, installRouteKnowledge } from "./world/install.mjs";
 export { installPacks, installRouteKnowledge };
-import {
-  rootHolder,
-  itemPlace,
-  carried as carriedItems,
-  shining,
-} from "./world/items.mjs";
+import { rootHolder, itemPlace, carried as carriedItems, shining } from "./world/items.mjs";
 export { rootHolder, itemPlace, shining };
 export const carried = (s, actor) => carriedItems(s, actor, ids);
 import { reflectionOpen, senses, sensesFor } from "./world/senses.mjs";
@@ -835,7 +826,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
           break;
         }
       }
-      consume(s, a.item);
+      consume(s, a.item, { scatter: false });
       break;
     case "give":
     case "trade": {
@@ -861,12 +852,14 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
         trustGiver(s, a.target, a.item, a.actor);
       transfer(s, a.item, a.target, a.text);
       if (a.kind === "trade") transfer(s, a.receive, a.actor, a.text);
-      else if (keepsForGood(a.target)) giveUpForGood(s, a.item);
+      else if (keepsForGood(a.target)) { if (giveUpForGood(s, a.item) && a.target === "listener") recordListenerOffering(s, a.item); }
       else portraitModel = elysiumTokenPortraitTarget(s, a.actor, a.target, a.item, here, pressure);
       break;
     }
     case "bury": buryShade(s, a.target); break;
     case "cut": cutFate(s, a.actor, a.fateCard); break;
+    case "expedition": text = applyWildernessAction(s, a, { consumeItem: consume }); break;
+    case "fuse": case "shrine": text = a.kind === "fuse" ? applyFuse(s, a) : applyShrineExchange(s, a); break;
     case "ring":
       // Any sound made here disturbs the residents resting here.
       for (const line of disturb(s, here)) text += ` ${line}`;
@@ -893,6 +886,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       if (woken) text += ` ${woken}`;
       else if (roused) text += ` ${nameOf(a.target)} wakes.`;
       hearShades(s, a.actor, a.target);
+      shareWildernessGossip(s, a.target, a.actor); shareWildernessGossip(s, a.actor, a.target);
       s.actors[a.actor].lastTalk = s.turn;
       break;
     }

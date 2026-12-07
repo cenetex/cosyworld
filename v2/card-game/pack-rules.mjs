@@ -174,6 +174,10 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
       return !!state && !Object.hasOwn(state.choices || {}, c.key);
     case "level":
       return actorLevel(s.actors[c.actor]) >= (c.min ?? tiers.find((t) => t.id === c.tier)?.minLevel ?? Infinity);
+    case "item_level": {
+      const lv = s.items[c.item]?.level ?? packThings[c.item]?.startLevel ?? 1;
+      return !usedUp(s, c.item) && lv >= (c.min ?? tiers.find((t) => t.id === c.tier)?.minLevel ?? Infinity);
+    }
     case "fate":
       return (s.actors[c.actor]?.fate?.state ?? "alive") === c.state;
     case "clock": {

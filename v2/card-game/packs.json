@@ -48,6 +48,13 @@
           "ratiradio"
         ],
         "reachedBy": "shore"
+      },
+      "wilderness": {
+        "name": "The Deep Wilderness",
+        "packs": [
+          "wilderness"
+        ],
+        "reachedBy": "cottage"
       }
     },
     "places": [
@@ -186,6 +193,14 @@
           "at": "greek-divine-heights",
           "arrive": "solar-cloud-landing",
           "via": "divine-heights-cloud-landing"
+        }
+      ],
+      "wilderness": [
+        {
+          "joins": "lonely-forest",
+          "at": "forest-trail",
+          "arrive": "wilderness-mossy-crossroads",
+          "via": "forest-trail-wilderness-crossroads"
         }
       ]
     }
@@ -27186,6 +27201,797 @@
           "requires": [],
           "scenery": {
             "open": "A stair winds down from the landing to the Divine Heights."
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "wilderness",
+      "packId": "cosyworld.wilderness",
+      "revision": 1,
+      "name": "The Deep Wilderness",
+      "description": "Twelve interconnected woodland trails, wildflower meadows, mountain lakes and snowy ridges beyond the Moonlit Trail, procedurally assembled from hand-inked storybook spritesheets.",
+      "tone": "Quiet mountain air, weathered wood and moss, wide horizons and unhurried travel along old footpaths.",
+      "entry": "wilderness-mossy-crossroads",
+      "places": {
+        "wilderness-mossy-crossroads": {
+          "name": "Mossy Crossroads",
+          "text": "A weathered signpost splits the mossy dirt trail under ancient oaks. A wayside lantern hangs beside the eastern turn.",
+          "persona": "A cool woodland crossroads where a dirt footpath forks beneath tall oaks, birches and misty pine ridges. A blank timber signpost and mossy fence mark the western rise into Fern's Hollow, while an iron wayside lantern watches the path down to Willowbrook Footbridge and back toward Moonlit Trail.",
+          "exits": [
+            "wilderness-ferns-hollow",
+            "wilderness-willowbrook-bridge"
+          ],
+          "backdrop": "assets/wilderness/mossy-crossroads.webp",
+          "stage": {
+            "focus": {
+              "x": 50,
+              "y": 58
+            }
+          }
+        },
+        "wilderness-ferns-hollow": {
+          "name": "Fern's Hollow",
+          "text": "A carved hollow in an ancient root trunk shelters a small wooden shelf among ferns. Damp leaf-litter softens the trail.",
+          "persona": "A sheltered dip in the deep woods ringed by towering oaks, spruce and banks of fern. A mossy hollow-tree wayfarer shrine sits beside a mushroom-grown fallen log, with paths leading back to Mossy Crossroads and deeper toward the Sunken Archway.",
+          "exits": [
+            "wilderness-mossy-crossroads",
+            "wilderness-sunken-archway"
+          ],
+          "backdrop": "assets/wilderness/ferns-hollow.webp",
+          "stage": {
+            "focus": {
+              "x": 50,
+              "y": 58
+            }
+          },
+          "shrine": true
+        },
+        "wilderness-sunken-archway": {
+          "name": "Sunken Archway",
+          "text": "An ivy-draped stone archway spans the mossy stepping stones beside a tumbling woodland waterfall.",
+          "persona": "A quiet mossy ruin tucked below rocky cliffs where a clear waterfall pours past ferns and a stone spring trough. An ancient stone archway and tree shrine mark the meeting of paths from Fern's Hollow, Whispering Glade and the climb to Heather Rise.",
+          "exits": [
+            "wilderness-ferns-hollow",
+            "wilderness-whispering-glade",
+            "wilderness-heather-rise"
+          ],
+          "backdrop": "assets/wilderness/sunken-archway.webp",
+          "stage": {
+            "focus": {
+              "x": 50,
+              "y": 58
+            }
+          }
+        },
+        "wilderness-willowbrook-bridge": {
+          "name": "Willowbrook Footbridge",
+          "text": "An arched timber footbridge crosses a clear rocky brook beneath a weeping willow. Stepping stones wind into sunlit meadow.",
+          "persona": "A bright valley crossing beneath distant snowy peaks and rolling golden-green hills. A weeping willow shades a rustic timber bridge over a rushing creek, joining Mossy Crossroads, Blossom Meadow and the shore road to Mirror Tarn.",
+          "exits": [
+            "wilderness-mossy-crossroads",
+            "wilderness-blossom-meadow",
+            "wilderness-mirror-tarn"
+          ],
+          "backdrop": "assets/wilderness/willowbrook-bridge.webp",
+          "stage": {
+            "focus": {
+              "x": 50,
+              "y": 58
+            }
+          }
+        },
+        "wilderness-blossom-meadow": {
+          "name": "Blossom Meadow",
+          "text": "Lupines and white daisies spill across sunlit pasture hills beside a low dry-stone wall. Pink blossoms hang overhead.",
+          "persona": "A wide golden-green meadow ringed by silver birches, hawthorn and dry-stone walls under distant blue hills. Stepping stones wind through wildflowers between Willowbrook Footbridge and Whispering Glade.",
+          "exits": [
+            "wilderness-willowbrook-bridge",
+            "wilderness-whispering-glade"
+          ],
+          "backdrop": "assets/wilderness/blossom-meadow.webp",
+          "stage": {
+            "focus": {
+              "x": 50,
+              "y": 58
+            }
+          }
+        },
+        "wilderness-whispering-glade": {
+          "name": "Whispering Glade",
+          "text": "Silver birches ring a quiet glade where a mossy wayside lantern leans above a stone campfire ring.",
+          "persona": "A peaceful forest clearing where birches and oaks open onto distant wooded valleys. An unlit campfire ring and a wayside lantern post offer rest between Blossom Meadow, Sunken Archway and Mirror Tarn.",
+          "exits": [
+            "wilderness-blossom-meadow",
+            "wilderness-sunken-archway",
+            "wilderness-mirror-tarn"
+          ],
+          "backdrop": "assets/wilderness/whispering-glade.webp",
+          "stage": {
+            "focus": {
+              "x": 50,
+              "y": 58
+            }
+          }
+        },
+        "wilderness-mirror-tarn": {
+          "name": "Mirror Tarn",
+          "text": "An old timber rowboat lies moored among cattails along a still highland lake. A stone campfire ring rests near the willow shore.",
+          "persona": "A broad calm mountain lake reflecting distant snow peaks and golden hills. A moored rowboat rests beside lilypads and a weeping willow, while shoreline paths lead to Willowbrook Footbridge, Whispering Glade and up into Cairn Pass.",
+          "exits": [
+            "wilderness-willowbrook-bridge",
+            "wilderness-whispering-glade",
+            "wilderness-cairn-pass"
+          ],
+          "backdrop": "assets/wilderness/mirror-tarn.webp",
+          "stage": {
+            "focus": {
+              "x": 50,
+              "y": 58
+            }
+          }
+        },
+        "wilderness-heather-rise": {
+          "name": "Heather Rise",
+          "text": "Mossy granite crags and russet heather climb out of the trees along an old cobblestone track.",
+          "persona": "A wind-scoured upland ridge where evergreens thin into mossy granite slopes and autumn bramble. A stacked trail cairn and mossy stone wall mark the ascent from Sunken Archway toward Cairn Pass and Highland Monolith.",
+          "exits": [
+            "wilderness-sunken-archway",
+            "wilderness-highland-monolith",
+            "wilderness-cairn-pass"
+          ],
+          "backdrop": "assets/wilderness/heather-rise.webp",
+          "stage": {
+            "focus": {
+              "x": 50,
+              "y": 58
+            }
+          }
+        },
+        "wilderness-cairn-pass": {
+          "name": "Cairn Pass",
+          "text": "Two mossy cliff walls frame a rocky mountain saddle. A wayside lantern and stone cairn guard the climb into the snow.",
+          "persona": "A dramatic stone saddle between mossy highland cliffs looking toward distant peaks. A wayside lantern post and stacked cairn stand along the cobbled pass linking Mirror Tarn, Heather Rise and Frostpine Ridge.",
+          "exits": [
+            "wilderness-mirror-tarn",
+            "wilderness-heather-rise",
+            "wilderness-frostpine-ridge"
+          ],
+          "backdrop": "assets/wilderness/cairn-pass.webp",
+          "stage": {
+            "focus": {
+              "x": 50,
+              "y": 58
+            }
+          }
+        },
+        "wilderness-highland-monolith": {
+          "name": "Highland Monolith",
+          "text": "A spiral-carved standing stone rises beside the russet tundra track. A stone campfire ring waits by the trail cairn.",
+          "persona": "A high, quiet tundra plateau under jagged snowy peaks. An ancient spiral-carved monolith, a stacked cairn and an unlit campfire ring overlook the cobbled road between Heather Rise and Snow Brook.",
+          "exits": [
+            "wilderness-heather-rise",
+            "wilderness-snow-brook"
+          ],
+          "backdrop": "assets/wilderness/highland-monolith.webp",
+          "stage": {
+            "focus": {
+              "x": 50,
+              "y": 58
+            }
+          },
+          "shrine": true
+        },
+        "wilderness-frostpine-ridge": {
+          "name": "Frostpine Ridge",
+          "text": "Snow-laden pines frame a crisp alpine ridge beneath twin white peaks. A wayside lantern hangs beside the drifted cobbles.",
+          "persona": "A high snowy mountain ridge flanked by frost-heavy evergreens and ice-blue snowdrifts. A wayside lantern post and cairn mark the alpine track between Cairn Pass and Snow Brook.",
+          "exits": [
+            "wilderness-cairn-pass",
+            "wilderness-snow-brook"
+          ],
+          "backdrop": "assets/wilderness/frostpine-ridge.webp",
+          "stage": {
+            "focus": {
+              "x": 50,
+              "y": 58
+            }
+          }
+        },
+        "wilderness-snow-brook": {
+          "name": "Snow Brook",
+          "text": "Meltwater tumbles between snow-dusted boulders beneath a rustic timber bridge and silent alpine pines.",
+          "persona": "A clear meltwater stream cutting through snowdrifts and granite slopes below a towering white summit. An arched timber footbridge and ancient standing stone watch the crossing between Highland Monolith and Frostpine Ridge.",
+          "exits": [
+            "wilderness-highland-monolith",
+            "wilderness-frostpine-ridge"
+          ],
+          "backdrop": "assets/wilderness/snow-brook.webp",
+          "stage": {
+            "focus": {
+              "x": 50,
+              "y": 58
+            }
+          }
+        }
+      },
+      "avatars": {
+        "wilderness-briar-boar": {
+          "name": "Briar Boar",
+          "startLevel": 6,
+          "text": "A massive russet boar tangled in woodland thorns blocks the mossy clearing.",
+          "place": "wilderness-mossy-crossroads",
+          "home": "wilderness-mossy-crossroads",
+          "anchored": true,
+          "seed": "Briar Boar, a thorn-wrapped woodland tusker.",
+          "expression": "movement",
+          "portrait": "assets/wilderness/monster-briar-boar.webp",
+          "tastes": {
+            "likes": "Fallen acorns and undisturbed thickets",
+            "sore": "Travelers pushing past its briars"
+          }
+        },
+        "wilderness-brook-serpent": {
+          "name": "Brook Serpent",
+          "startLevel": 9,
+          "text": "A coiled river-green serpent rears among wet reeds and dripping moss.",
+          "place": "wilderness-willowbrook-bridge",
+          "home": "wilderness-willowbrook-bridge",
+          "anchored": true,
+          "seed": "Brook Serpent, a moss-scaled water guardian.",
+          "expression": "movement",
+          "portrait": "assets/wilderness/monster-brook-serpent.webp",
+          "tastes": {
+            "likes": "Cold running currents and quiet pools",
+            "sore": "Heavy boots splashing across its ford"
+          }
+        },
+        "wilderness-scree-harpy": {
+          "name": "Scree Harpy",
+          "startLevel": 12,
+          "text": "An owl-masked highland raptor spreads bronze wings above the rocky pass.",
+          "place": "wilderness-cairn-pass",
+          "home": "wilderness-cairn-pass",
+          "anchored": true,
+          "seed": "Scree Harpy, a fierce owl-masked crag hunter.",
+          "expression": "movement",
+          "portrait": "assets/wilderness/monster-scree-harpy.webp",
+          "tastes": {
+            "likes": "Bright trinkets dropped on mountain trails",
+            "sore": "Travelers climbing its cliffs uninvited"
+          }
+        },
+        "wilderness-frost-stalker": {
+          "name": "Frost Stalker",
+          "startLevel": 15,
+          "text": "A gaunt ice-maned alpine wolf watches the snowy ridge with pale glacier eyes.",
+          "place": "wilderness-frostpine-ridge",
+          "home": "wilderness-frostpine-ridge",
+          "anchored": true,
+          "seed": "Frost Stalker, a silver-white boreal wolf.",
+          "expression": "movement",
+          "portrait": "assets/wilderness/monster-frost-stalker.webp",
+          "tastes": {
+            "likes": "Silent snowfall and high cold ridges",
+            "sore": "Lantern fire intruding on its pass"
+          }
+        },
+        "wilderness-moss-guardian": {
+          "name": "Moss Guardian",
+          "startLevel": 18,
+          "text": "A towering granite sentinel laced with oak roots and spiral carvings guards the archway.",
+          "place": "wilderness-sunken-archway",
+          "home": "wilderness-sunken-archway",
+          "anchored": true,
+          "seed": "Moss Guardian, an ancient root-bound stone sentinel.",
+          "expression": "movement",
+          "portrait": "assets/wilderness/monster-moss-guardian.webp",
+          "tastes": {
+            "likes": "Quiet ruins and forgotten offerings",
+            "sore": "Intruders reaching for the clearing hoard"
+          }
+        }
+      },
+      "items": {
+        "wilderness-emerald": {
+          "name": "Moss Emerald",
+          "startLevel": 1,
+          "gem": {
+            "maxLevel": 21
+          },
+          "lootDepth": 1,
+          "tags": [
+            "gem"
+          ],
+          "holder": "wilderness-mossy-crossroads",
+          "startsUsed": true,
+          "art": "assets/wilderness/gem-emerald.webp",
+          "text": "A deep forest-green emerald veined with fine threads of gold.",
+          "persona": "A deep forest-green emerald veined with moss-gold. Kept at home or carried, it draws matching emerald fragments out of the wilderness to fuse and rise toward Level XXI.",
+          "seed": "A forest-green emerald veined with gold."
+        },
+        "wilderness-amber": {
+          "name": "River Amber",
+          "startLevel": 1,
+          "gem": {
+            "maxLevel": 21
+          },
+          "lootDepth": 1,
+          "tags": [
+            "gem"
+          ],
+          "holder": "wilderness-willowbrook-bridge",
+          "startsUsed": true,
+          "art": "assets/wilderness/gem-amber.webp",
+          "text": "Warm honey-gold amber holding a single silver-veined fern leaf.",
+          "persona": "A smooth oval of honey-gold river amber holding an ancient fern frond. Kept at home or carried, it draws river amber fragments out of the wilderness to fuse and rise toward Level XXI.",
+          "seed": "Honey-gold river amber holding an ancient fern leaf."
+        },
+        "wilderness-sapphire": {
+          "name": "Tarn Sapphire",
+          "startLevel": 1,
+          "gem": {
+            "maxLevel": 21
+          },
+          "lootDepth": 2,
+          "tags": [
+            "gem"
+          ],
+          "holder": "wilderness-mirror-tarn",
+          "startsUsed": true,
+          "art": "assets/wilderness/gem-sapphire.webp",
+          "text": "A lake-deep midnight sapphire cut with pale starlight facets.",
+          "persona": "A star-cut mountain tarn sapphire of deep midnight blue. Kept at home or carried, it draws tarn sapphire fragments out of the wilderness to fuse and rise toward Level XXI.",
+          "seed": "A star-cut sapphire the color of a midnight mountain lake."
+        },
+        "wilderness-opal": {
+          "name": "Frost Opal",
+          "startLevel": 1,
+          "gem": {
+            "maxLevel": 21
+          },
+          "lootDepth": 2,
+          "tags": [
+            "gem"
+          ],
+          "holder": "wilderness-heather-rise",
+          "startsUsed": true,
+          "art": "assets/wilderness/gem-opal.webp",
+          "text": "A pale glacial opal shifting softly between ice-cyan, lilac and rose.",
+          "persona": "A luminous highland frost opal full of shifting cyan and violet fire. Kept at home or carried, it draws frost opal fragments out of the wilderness to fuse and rise toward Level XXI.",
+          "seed": "A pale glacial opal shimmering with cyan and rose fire."
+        },
+        "wilderness-ruby": {
+          "name": "Crag Ruby",
+          "startLevel": 1,
+          "gem": {
+            "maxLevel": 21
+          },
+          "lootDepth": 3,
+          "tags": [
+            "gem"
+          ],
+          "holder": "wilderness-frostpine-ridge",
+          "startsUsed": true,
+          "art": "assets/wilderness/gem-ruby.webp",
+          "text": "A crimson alpine ruby warming the palm like a banked hearth coal.",
+          "persona": "A deep crimson ruby cut from the highest alpine crags, glowing with an inner ember. Kept at home or carried, it draws crag ruby fragments out of the wilderness to fuse and rise toward Level XXI.",
+          "seed": "A crimson alpine ruby warm with hearth-like fire."
+        },
+        "wilderness-emerald-fragment": {
+          "name": "Moss Emerald Fragment",
+          "startLevel": 1,
+          "fragmentOf": "wilderness-emerald",
+          "treasureValue": 2,
+          "lootDepth": 1,
+          "tags": [
+            "gem-fragment"
+          ],
+          "holder": "wilderness-mossy-crossroads",
+          "startsUsed": true,
+          "art": "assets/wilderness/fragment-emerald.webp",
+          "text": "A jagged shard of mossy emerald crystal.",
+          "persona": "A raw forest-green emerald splinter. Fuse it into the Moss Emerald to raise the gem's level.",
+          "seed": "A jagged shard of mossy emerald crystal."
+        },
+        "wilderness-emerald-fragment-2": {
+          "type": "wilderness-emerald-fragment",
+          "name": "Moss Emerald Fragment",
+          "startLevel": 1,
+          "tags": [
+            "gem-fragment"
+          ],
+          "holder": "wilderness-ferns-hollow",
+          "startsUsed": true,
+          "art": "assets/wilderness/fragment-emerald.webp"
+        },
+        "wilderness-amber-fragment": {
+          "name": "River Amber Fragment",
+          "startLevel": 1,
+          "fragmentOf": "wilderness-amber",
+          "treasureValue": 2,
+          "lootDepth": 1,
+          "tags": [
+            "gem-fragment"
+          ],
+          "holder": "wilderness-willowbrook-bridge",
+          "startsUsed": true,
+          "art": "assets/wilderness/fragment-amber.webp",
+          "text": "A chipped sliver of translucent honey amber.",
+          "persona": "A raw golden river amber splinter. Fuse it into the River Amber to raise the gem's level.",
+          "seed": "A chipped sliver of translucent honey amber."
+        },
+        "wilderness-amber-fragment-2": {
+          "type": "wilderness-amber-fragment",
+          "name": "River Amber Fragment",
+          "startLevel": 1,
+          "tags": [
+            "gem-fragment"
+          ],
+          "holder": "wilderness-blossom-meadow",
+          "startsUsed": true,
+          "art": "assets/wilderness/fragment-amber.webp"
+        },
+        "wilderness-sapphire-fragment": {
+          "name": "Tarn Sapphire Fragment",
+          "startLevel": 1,
+          "fragmentOf": "wilderness-sapphire",
+          "treasureValue": 2,
+          "lootDepth": 2,
+          "tags": [
+            "gem-fragment"
+          ],
+          "holder": "wilderness-mirror-tarn",
+          "startsUsed": true,
+          "art": "assets/wilderness/fragment-sapphire.webp",
+          "text": "A sharp midnight-blue sapphire splinter.",
+          "persona": "A raw deep-blue sapphire splinter. Fuse it into the Tarn Sapphire to raise the gem's level.",
+          "seed": "A sharp midnight-blue sapphire splinter."
+        },
+        "wilderness-sapphire-fragment-2": {
+          "type": "wilderness-sapphire-fragment",
+          "name": "Tarn Sapphire Fragment",
+          "startLevel": 1,
+          "tags": [
+            "gem-fragment"
+          ],
+          "holder": "wilderness-whispering-glade",
+          "startsUsed": true,
+          "art": "assets/wilderness/fragment-sapphire.webp"
+        },
+        "wilderness-opal-fragment": {
+          "name": "Frost Opal Fragment",
+          "startLevel": 1,
+          "fragmentOf": "wilderness-opal",
+          "treasureValue": 2,
+          "lootDepth": 2,
+          "tags": [
+            "gem-fragment"
+          ],
+          "holder": "wilderness-heather-rise",
+          "startsUsed": true,
+          "art": "assets/wilderness/fragment-opal.webp",
+          "text": "A frosted white opal chip catching pale cyan light.",
+          "persona": "A raw highland opal chip. Fuse it into the Frost Opal to raise the gem's level.",
+          "seed": "A frosted white opal chip catching pale cyan light."
+        },
+        "wilderness-opal-fragment-2": {
+          "type": "wilderness-opal-fragment",
+          "name": "Frost Opal Fragment",
+          "startLevel": 1,
+          "tags": [
+            "gem-fragment"
+          ],
+          "holder": "wilderness-cairn-pass",
+          "startsUsed": true,
+          "art": "assets/wilderness/fragment-opal.webp"
+        },
+        "wilderness-ruby-fragment": {
+          "name": "Crag Ruby Fragment",
+          "startLevel": 1,
+          "fragmentOf": "wilderness-ruby",
+          "treasureValue": 2,
+          "lootDepth": 3,
+          "tags": [
+            "gem-fragment"
+          ],
+          "holder": "wilderness-frostpine-ridge",
+          "startsUsed": true,
+          "art": "assets/wilderness/fragment-ruby.webp",
+          "text": "A crimson ruby shard still clasped in dark mountain stone.",
+          "persona": "A raw crimson ruby shard in dark crag rock. Fuse it into the Crag Ruby to raise the gem's level.",
+          "seed": "A crimson ruby shard still clasped in dark stone."
+        },
+        "wilderness-ruby-fragment-2": {
+          "type": "wilderness-ruby-fragment",
+          "name": "Crag Ruby Fragment",
+          "startLevel": 1,
+          "tags": [
+            "gem-fragment"
+          ],
+          "holder": "wilderness-snow-brook",
+          "startsUsed": true,
+          "art": "assets/wilderness/fragment-ruby.webp"
+        },
+        "wilderness-moss-locket": {
+          "name": "Moss-Set Locket",
+          "startLevel": 6,
+          "treasureValue": 4,
+          "lootDepth": 1,
+          "tags": [
+            "treasure"
+          ],
+          "holder": "wilderness-ferns-hollow",
+          "startsUsed": true,
+          "art": "assets/wilderness/treasure-moss-locket.webp",
+          "text": "A tarnished brass oval locket twined with silver ivy around a green stone.",
+          "persona": "An heirloom brass locket chased with silver ivy leaves. Prized by residents in trade or as a gift, and accepted as an offering at wilderness shrines.",
+          "seed": "A brass locket twined with silver ivy and a green stone."
+        },
+        "wilderness-tarn-compass": {
+          "name": "Tarn Silver Compass",
+          "startLevel": 11,
+          "treasureValue": 5,
+          "lootDepth": 2,
+          "tags": [
+            "treasure"
+          ],
+          "holder": "wilderness-mirror-tarn",
+          "startsUsed": true,
+          "art": "assets/wilderness/treasure-tarn-compass.webp",
+          "text": "An engraved silver pocket compass whose brass star dial still settles true.",
+          "persona": "A weathered silver wayfarer's compass recovered from the high tarn. Prized across every world in trade and accepted at wilderness shrines.",
+          "seed": "An engraved silver pocket compass with a brass star dial."
+        },
+        "wilderness-cairn-idol": {
+          "name": "Runed Cairn Idol",
+          "startLevel": 11,
+          "treasureValue": 6,
+          "lootDepth": 2,
+          "tags": [
+            "treasure"
+          ],
+          "holder": "wilderness-cairn-pass",
+          "startsUsed": true,
+          "art": "assets/wilderness/treasure-cairn-idol.webp",
+          "text": "A palm-sized mossy granite spirit figure carved with ancient spiral runes.",
+          "persona": "An old trail-cairn spirit carved in mossy granite. Prized as a rare curiosity in trade and accepted at wilderness shrines.",
+          "seed": "A small mossy granite spirit figure etched with spiral runes."
+        },
+        "wilderness-sunken-astrolabe": {
+          "name": "Sunken Astrolabe",
+          "startLevel": 15,
+          "treasureValue": 8,
+          "lootDepth": 3,
+          "tags": [
+            "treasure"
+          ],
+          "holder": "wilderness-sunken-archway",
+          "startsUsed": true,
+          "art": "assets/wilderness/treasure-sunken-astrolabe.webp",
+          "text": "A verdigris-patinated bronze astrolabe of nested engraved star rings.",
+          "persona": "A masterwork bronze celestial astrolabe recovered from deep ruins. Highly prized in trade and accepted at wilderness shrines.",
+          "seed": "A verdigris-patinated bronze astrolabe with nested star rings."
+        },
+        "wilderness-frostpine-crown": {
+          "name": "Frostpine Crown",
+          "startLevel": 19,
+          "treasureValue": 10,
+          "lootDepth": 3,
+          "tags": [
+            "treasure"
+          ],
+          "holder": "wilderness-snow-brook",
+          "startsUsed": true,
+          "art": "assets/wilderness/treasure-frostpine-crown.webp",
+          "text": "A slender silver circlet woven like frosted pine boughs tipped with ice-star crystals.",
+          "persona": "A legendary alpine circlet wrought like frosted pine needles and pale stars. Treasured above ordinary goods in trade and at wilderness shrines.",
+          "seed": "A slender silver circlet woven like frosted pine boughs."
+        }
+      },
+      "lootTables": {
+        "wilderness-treasures": {
+          "scatter": {
+            "road": 1,
+            "wilderness": true
+          },
+          "entries": [
+            {
+              "item": "wilderness-moss-locket",
+              "depth": 1,
+              "weight": 8,
+              "when": "unfound"
+            },
+            {
+              "item": "wilderness-tarn-compass",
+              "depth": 2,
+              "weight": 6,
+              "when": "unfound"
+            },
+            {
+              "item": "wilderness-cairn-idol",
+              "depth": 2,
+              "weight": 5,
+              "when": "unfound"
+            },
+            {
+              "item": "wilderness-sunken-astrolabe",
+              "depth": 3,
+              "weight": 4,
+              "when": "unfound"
+            },
+            {
+              "item": "wilderness-frostpine-crown",
+              "depth": 3,
+              "weight": 2,
+              "when": "unfound"
+            }
+          ]
+        },
+        "wilderness-depth-1": {
+          "depth": 1,
+          "rolls": 1,
+          "entries": [
+            {
+              "item": "wilderness-emerald-fragment",
+              "weight": 14,
+              "when": "gem-found"
+            },
+            {
+              "item": "wilderness-amber-fragment",
+              "weight": 14,
+              "when": "gem-found"
+            },
+            {
+              "item": "wilderness-moss-locket",
+              "weight": 6,
+              "when": "unfound"
+            },
+            {
+              "item": "wilderness-emerald",
+              "weight": 2,
+              "when": "unfound"
+            },
+            {
+              "item": "wilderness-amber",
+              "weight": 2,
+              "when": "unfound"
+            },
+            {
+              "nothing": true,
+              "weight": 8
+            }
+          ]
+        },
+        "wilderness-depth-2": {
+          "depth": 2,
+          "rolls": 1,
+          "entries": [
+            {
+              "item": "wilderness-sapphire-fragment",
+              "weight": 14,
+              "when": "gem-found"
+            },
+            {
+              "item": "wilderness-opal-fragment",
+              "weight": 14,
+              "when": "gem-found"
+            },
+            {
+              "item": "wilderness-emerald-fragment",
+              "weight": 6,
+              "when": "gem-found"
+            },
+            {
+              "item": "wilderness-amber-fragment",
+              "weight": 6,
+              "when": "gem-found"
+            },
+            {
+              "item": "wilderness-tarn-compass",
+              "weight": 5,
+              "when": "unfound"
+            },
+            {
+              "item": "wilderness-cairn-idol",
+              "weight": 5,
+              "when": "unfound"
+            },
+            {
+              "item": "wilderness-sapphire",
+              "weight": 2,
+              "when": "unfound"
+            },
+            {
+              "item": "wilderness-opal",
+              "weight": 2,
+              "when": "unfound"
+            },
+            {
+              "nothing": true,
+              "weight": 6
+            }
+          ]
+        },
+        "wilderness-depth-3": {
+          "depth": 3,
+          "rolls": 1,
+          "entries": [
+            {
+              "item": "wilderness-ruby-fragment",
+              "weight": 16,
+              "when": "gem-found"
+            },
+            {
+              "item": "wilderness-sapphire-fragment",
+              "weight": 8,
+              "when": "gem-found"
+            },
+            {
+              "item": "wilderness-opal-fragment",
+              "weight": 8,
+              "when": "gem-found"
+            },
+            {
+              "item": "wilderness-sunken-astrolabe",
+              "weight": 5,
+              "when": "unfound"
+            },
+            {
+              "item": "wilderness-frostpine-crown",
+              "weight": 4,
+              "when": "unfound"
+            },
+            {
+              "item": "wilderness-ruby",
+              "weight": 2,
+              "when": "unfound"
+            },
+            {
+              "item": "wilderness-sapphire",
+              "weight": 1,
+              "when": "unfound"
+            },
+            {
+              "item": "wilderness-opal",
+              "weight": 1,
+              "when": "unfound"
+            },
+            {
+              "nothing": true,
+              "weight": 4
+            }
+          ]
+        }
+      },
+      "bridge": {
+        "id": "lonely-forest-wilderness",
+        "description": "Beyond the Moonlit Trail, an old mossy footpath opens onto the Mossy Crossroads of the Deep Wilderness. The crossroads keep a free path back to the Moonlit Trail."
+      },
+      "crossings": [
+        {
+          "id": "forest-trail-wilderness-crossroads",
+          "from": "forest-trail",
+          "to": "wilderness-mossy-crossroads",
+          "travelers": "player",
+          "travel": "out onto the mossy wilderness trail",
+          "requires": [],
+          "scenery": {
+            "open": "A weathered footpath winds beyond the trees toward the Mossy Crossroads.",
+            "cardArt": "assets/wilderness/mossy-crossroads.webp",
+            "cardName": "Mossy Crossroads"
+          }
+        },
+        {
+          "id": "wilderness-crossroads-forest-trail",
+          "from": "wilderness-mossy-crossroads",
+          "to": "forest-trail",
+          "travelers": "player",
+          "travel": "back along the moonlit woodland path",
+          "requires": [],
+          "scenery": {
+            "open": "A worn woodland footpath winds back toward the Moonlit Trail."
           }
         }
       ]

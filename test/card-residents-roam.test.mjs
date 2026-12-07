@@ -69,6 +69,11 @@ const academyResidents = Object.fromEntries(
 );
 const NO_INVITE = {
   ...dramaResidents,
+  "wilderness-briar-boar": "Wilderness guardian anchored to its clearing.",
+  "wilderness-brook-serpent": "Wilderness guardian anchored to its clearing.",
+  "wilderness-scree-harpy": "Wilderness guardian anchored to its clearing.",
+  "wilderness-frost-stalker": "Wilderness guardian anchored to its clearing.",
+  "wilderness-moss-guardian": "Wilderness guardian anchored to its clearing.",
   oak: "Oak stays in one place by design (a backdrop tree).",
   badger: "The Badger stays on his moss by design; his clearing has no way out.",
   "greek-attic-guard": "The Attic Guard stands watch at the Long Walls.",

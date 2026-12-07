@@ -15,7 +15,7 @@ const read = (path) =>
 export function currentSharedEngine(transform = (source) => source) {
   return sharedEngine(newest(read("rules.json")), transform);
 }
-export const PACK_ITEM_FIELD_SINCE = { refuels: 251, combatProfile: 286, office: 310, returnsTo: 321, scattersAboard: 333, wielders: 343 };
+export const PACK_ITEM_FIELD_SINCE = { refuels: 251, combatProfile: 286, office: 310, returnsTo: 321, scattersAboard: 333, wielders: 343, gem: 408, fragmentOf: 408, treasureValue: 408, lootDepth: 408 };
 const HEIRLOOM_SINCE = { heirloom: 333, heirloomKin: 343 };
 const GUARD_FIELDS_SINCE = 251;
 const HOLDER_ANYWHERE_SINCE = 257;
@@ -45,6 +45,7 @@ const PRIME_FRONTIER_SINCE = 353;
 const BOW_SINCE = 348;
 const LAYS_ON_SINCE = 365;
 const UNIFIED_HELEN_OLIVES_SINCE = 377;
+const WILDERNESS_SINCE = 408;
 const PRESS_MAKERS = {
   "greek-wine-press": "greek-story-aristophanes-acharnians-first",
   "greek-olive-press": "greek-story-aristophanes-acharnians-first",
@@ -254,6 +255,19 @@ function restoreHistoricalElysium(packs) {
 
 export function contentFor(version, content = JSON.parse(read("content.json"))) {
   const packs = content.files["v2/card-game/packs.json"];
+  if (version < WILDERNESS_SINCE) {
+    packs.packs = packs.packs.filter((pack) => pack.id !== "wilderness");
+    delete packs.hub.switchable?.wilderness;
+    for (const w of content.files["v2/card-game/world-history.json"]?.worlds || []) {
+      w.changes = (w.changes || []).filter(
+        ([path]) =>
+          path[0] !== "wilderness" &&
+          !(path[0] === "packs" && path[1] === "wilderness") &&
+          !(path[0] === "crossings" && path[1]?.includes("wilderness")) &&
+          !(typeof path[1] === "string" && path[1].startsWith("wilderness-")),
+      );
+    }
+  }
   if (version < PRIME_FRONTIER_SINCE) restoreHistoricalElysium(packs.packs);
   if (version < 341) separateRopes(content, packs.packs);
   if (version < SOLAR_TEMPLE_SINCE) {
@@ -280,6 +294,10 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
   if (version < BOX_OPENED_SINCE) unopened(packs);
   if (version < ANCHORED_SINCE) unanchor(content.files["v2/card-game/forest.json"].people);
   for (const pack of packs.packs) {
+    if (version < WILDERNESS_SINCE) {
+      delete pack.lootTables;
+      for (const p of Object.values(pack.places || {})) delete p.shrine;
+    }
     if (version < UNIFIED_HELEN_OLIVES_SINCE) {
       stripCrossPackHelen(pack);
       restoreWarBoughs(content, pack);

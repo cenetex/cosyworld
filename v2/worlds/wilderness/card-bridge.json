@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "lonely-forest-wilderness",
+  "pack": "wilderness",
+  "description": "Beyond the Moonlit Trail, an old mossy footpath opens onto the Mossy Crossroads of the Deep Wilderness. The crossroads keep a free path back to the Moonlit Trail.",
+  "entries": [
+    {
+      "joins": "lonely-forest",
+      "at": "forest-trail",
+      "arrive": "wilderness-mossy-crossroads",
+      "via": "forest-trail-wilderness-crossroads"
+    }
+  ],
+  "crossings": [
+    {
+      "id": "forest-trail-wilderness-crossroads",
+      "from": "forest-trail",
+      "to": "wilderness-mossy-crossroads",
+      "travelers": "player",
+      "travel": "out onto the mossy wilderness trail",
+      "requires": [],
+      "scenery": {
+        "open": "A weathered footpath winds beyond the trees toward the Mossy Crossroads.",
+        "cardArt": "assets/wilderness/mossy-crossroads.webp",
+        "cardName": "Mossy Crossroads"
+      }
+    },
+    {
+      "id": "wilderness-crossroads-forest-trail",
+      "from": "wilderness-mossy-crossroads",
+      "to": "forest-trail",
+      "travelers": "player",
+      "travel": "back along the moonlit woodland path",
+      "requires": [],
+      "scenery": {
+        "open": "A worn woodland footpath winds back toward the Moonlit Trail."
+      }
+    }
+  ]
+}

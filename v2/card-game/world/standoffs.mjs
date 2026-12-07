@@ -21,6 +21,7 @@ import { guestHarmed } from "./office.mjs";
 import { routeBetween as routeBetweenDefault } from "./routing.mjs";
 import { humanHeld, needed, safeAtHome } from "./social.mjs";
 import { finishWatchDefeat } from "./watch.mjs";
+import { settleWildernessCombat } from "./wilderness.mjs";
 
 const ids = Object.keys(things);
 const actorIds = [...Object.keys(forest.people), ...packActorIds];
@@ -80,6 +81,25 @@ const factionOfActor = (s, id) =>
   factions().find((f) => membersOf(s, f).includes(id)) ?? null;
 
 export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember, routeBetween = routeBetweenDefault }) {
+  const wild = settleWildernessCombat(s, winner, loser);
+  if (wild) {
+    leaveBattle(s, c, loser);
+    const over = fightersOf(c).length < 2;
+    if (over) closeStandoff(s, c);
+    const ends = over ? " The battle ends." : "";
+    if (wild.kind === "monster-defeated") {
+      grantTieredLevels(s, winner, entityTierOf(s, loser));
+      return { text: `${wild.text}${ends}`, outcome: "yield", lossCount: 0, droppedItemIds: [], to: null };
+    }
+    return {
+      text: `${wild.text}${ends}`,
+      outcome: "sent-home",
+      lossCount: 1,
+      droppedItemIds: wild.dropped ? [wild.dropped] : [],
+      to: wild.roadId,
+      arrivalText: `${nameOf(loser)} is knocked back to ${nameOf(wild.roadId)} by ${nameOf(winner)}.`,
+    };
+  }
   const defeats = (s.defeats ??= {});
   delete defeats[winner];
   if (winner !== loser && s.actors[winner] && s.actors[loser]) {

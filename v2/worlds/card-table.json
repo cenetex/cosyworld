@@ -47,6 +47,13 @@
           "ratiradio"
         ],
         "reachedBy": "shore"
+      },
+      "wilderness": {
+        "name": "The Deep Wilderness",
+        "packs": [
+          "wilderness"
+        ],
+        "reachedBy": "cottage"
       }
     },
     "places": [
@@ -125,6 +132,7 @@
     "lonely-forest",
     "ratiradio",
     "elysium",
-    "solar-temple"
+    "solar-temple",
+    "wilderness"
   ]
 }
