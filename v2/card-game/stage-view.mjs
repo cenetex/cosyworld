@@ -294,14 +294,21 @@ export function createStageView({
         drawn = drawnPortrait(id, sleeping),
         source = drawn || imageUrl(actor.cutout),
         previous = image.getAttribute("src"),
-        from = shownStageLevels.get(id);
+        from = shownStageLevels.get(id),
+        guardingHere =
+          !sleeping &&
+          (world.standoffs || []).some(
+            (c) => c.location === scene.locationId && c.guarding?.[id],
+          ),
+        keepGuardArt = guardingHere && figure.dataset.combatArt === "guard";
       const level = cardLevel(view, id);
       shownStageLevels.set(id, level);
       image.decoding = "async";
       image.fetchPriority = "high";
       if (sleeping) frameFigure(image);
-      if (previous !== source) image.src = source;
+      if (!keepGuardArt && previous !== source) image.src = source;
       if (
+        !keepGuardArt &&
         previous !== source &&
         !reviewing &&
         (drawn || crossedPortraitTier(id, from, level))
@@ -316,9 +323,11 @@ export function createStageView({
         });
       if (threshold) figure.dataset.solarThreshold = "true";
       else delete figure.dataset.solarThreshold;
-      image.dataset.source = actor.cutout;
-      image.dataset.flip = String(flipStagePortrait(actor.cutout, actor.facing));
-      figure.dataset.flip = image.dataset.flip;
+      if (!keepGuardArt) {
+        image.dataset.source = actor.cutout;
+        image.dataset.flip = String(flipStagePortrait(actor.cutout, actor.facing));
+        figure.dataset.flip = image.dataset.flip;
+      }
       // Everyone sees the same saved prop; target selection is presentation.
       const held = heldItem(world, id);
       renderHeldItem(

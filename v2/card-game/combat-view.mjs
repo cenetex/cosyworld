@@ -9,6 +9,7 @@ import { playLoss } from "./defeat-view.mjs";
 import { combatSound, combatSoundSeed } from "./combat-sfx.mjs";
 import { recedeBackdrop } from "./combat-backdrop.mjs";
 import {
+  clearCombatPortrait,
   combatPortrait,
   createCombatPortraits,
   showCombatPortrait,
@@ -60,7 +61,6 @@ export function renderStandingResolve(cast, world, locationId) {
         if (c.guarding?.[id]) guarding.add(id);
       }
   for (const figure of cast.children) {
-    delete figure.dataset.combatArt;
     if (guarding.has(figure.dataset.avatar)) {
       const source = figure.querySelector(".portrait-body > img")?.dataset
         .source;
@@ -74,6 +74,8 @@ export function renderStandingResolve(cast, world, locationId) {
         ),
         "guard",
       );
+    } else if (figure.dataset.combatArt) {
+      clearCombatPortrait(figure);
     }
     const value = standing.get(figure.dataset.avatar);
     const bar = figure.querySelector(":scope > .combat-pips");

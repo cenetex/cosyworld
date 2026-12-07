@@ -933,7 +933,6 @@ const reveal = createPagedReveal({
     // Only the newest beat is announced, never one stepped back to.
     if (
       value.complete &&
-      !reviewing &&
       dialogueStack.getAnnouncedBeat() !== value.key
     ) {
       dialogueStack.setAnnouncedBeat(value.key);

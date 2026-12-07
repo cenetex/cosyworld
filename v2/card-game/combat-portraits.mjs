@@ -67,13 +67,21 @@ function fitPose(image, source) {
 export function showCombatPortrait(figure, source, pose) {
   const image = figure.querySelector(".portrait-body > img");
   if (!image || !source) return;
-  image.src = imageUrl(source);
+  const nextSrc = imageUrl(source);
+  if (image.getAttribute("src") !== nextSrc) image.src = nextSrc;
   image.dataset.source = source;
   fitPose(image, source);
   image.dataset.flip = String(flipStagePortrait(source, figure.dataset.facing));
   figure.dataset.flip = image.dataset.flip;
   figure.dataset.framing = portraitFraming(source);
   figure.dataset.combatArt = pose;
+}
+export function clearCombatPortrait(figure) {
+  delete figure.dataset.combatArt;
+  const image = figure.querySelector(".portrait-body > img");
+  if (!image) return;
+  image.style.removeProperty("--pose-drop");
+  image.style.removeProperty("--pose-scale");
 }
 
 export function createCombatPortraits(fighter) {

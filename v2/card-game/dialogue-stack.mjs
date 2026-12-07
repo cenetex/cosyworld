@@ -678,7 +678,7 @@ export function createDialogueStack({
       dialogueText.replaceChildren();
       // An action beat is announced when it arrives live.
       const announce =
-        !reviewing && front && !front.pending && front.actions.length
+        front && !front.pending && front.actions.length
           ? `${visibleText(nameOf(front.speakerId))}: ${frontCaptions.join(" ")}`
           : "";
       if (announce && announcedBeat !== front.key) {

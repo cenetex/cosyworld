@@ -40,6 +40,15 @@ function guard(run) {
     } catch (error) {
       const status = $("avatar-status");
       if (status) status.textContent = error.message;
+      const menuEl = $("world-menu");
+      if (menuEl && !menuEl.matches(":popover-open")) {
+        try {
+          menuEl.showPopover();
+        } catch {
+          const playStatus = $("play-status");
+          if (playStatus) playStatus.textContent = error.message;
+        }
+      }
     } finally {
       button.disabled = false;
     }
@@ -654,9 +663,9 @@ export function installAvatarMenu({
       status.textContent = "Tap + there to bring an avatar in.";
     } catch (error) {
       // A link to a world nobody is in any more says it has closed.
-      if (current() && inviteId && /closed/.test(error?.message)) {
-        stored(INVITE_KEY, null);
-        status.textContent = error.message;
+      if (current()) {
+        if (inviteId && /closed/.test(error?.message)) stored(INVITE_KEY, null);
+        status.textContent = error?.message || "Could not load worlds right now.";
       }
     } finally {
       if (current()) redraw();
