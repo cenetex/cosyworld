@@ -3,7 +3,7 @@ import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
 import { academyQuestText } from "./rules.mjs";
-import { fateCardIds, fateCardOf, fateName, shadeUnseen } from "./rules.mjs";
+import { corpseAt, fateCardIds, fateCardOf, fateName, shadeUnseen } from "./rules.mjs";
 import { curseOffer, placeCraftOutput } from "./rules.mjs";
 
 // The boxes shut at the player's place: the one list the rules keep (rules
@@ -55,8 +55,9 @@ export function availableCards(world) {
   const cast = Object.keys(people).filter(
     (id) =>
       entityActive(world, id) &&
-      world.actors[id].place === here &&
-      (id === player || !shadeUnseen(world, id)) &&
+      ((world.actors[id].place === here &&
+        (id === player || !shadeUnseen(world, id))) ||
+        corpseAt(world, id, here)) &&
       (!world.controlledActors?.includes(id) ||
         world.presentActors?.includes(id)),
   );

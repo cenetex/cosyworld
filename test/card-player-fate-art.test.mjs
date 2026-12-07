@@ -42,7 +42,7 @@ describe("player fate artwork", () => {
     const home = homeOf("vale", world);
     Object.assign(world.actors.vale, {
       place: home,
-      doom: { by: "greek-rhapsode", turn: 0, tier: 0 },
+      doom: { by: "greek-rhapsode", turn: 0, remaining: 0 },
       arcana: { ...world.actors.vale.arcana, did: [], proved: [], level: 6 },
     });
     const result = play(world, legalActions(world, "vale").find(({ kind }) => kind === "wait"));

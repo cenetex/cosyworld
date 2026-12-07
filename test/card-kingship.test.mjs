@@ -125,7 +125,7 @@ describe("K1 rival want", () => {
     const s = give(rivals(), king, prize);
     setFate(s, king, "death");
     expect(foresight(s, prophet, (id) => id)).toContain(
-      `I know ${king} will go home to die at the next dawn, or sooner if they get what they want.`,
+      `I know ${king} will die after 3 wants.`,
     );
   });
 });

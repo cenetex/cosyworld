@@ -1,9 +1,8 @@
 import { packThings } from "../pack-registry.mjs";
 import { bringBack, useUp } from "../item-use.mjs";
 import { heldItem } from "../held-item.mjs";
-import { levelTier } from "../level-tiers.mjs";
-import { levelOf } from "../want.mjs";
 import { holdsFate } from "./fate-cards.mjs";
+import { DOOM_WANTS } from "./prophecy.mjs";
 import { leaveStandoff } from "./standoffs.mjs";
 
 const the = (name) => (/^(the|a|an) /iu.test(name) ? name : `the ${name}`);
@@ -45,10 +44,9 @@ export function unstring(s, id, to) {
 export function arrowDeath(s, c, actor, hit, nameOf) {
   const a = s.actors[hit], strung = heldItem(s, actor);
   if (!a || a.fate || holdsFate(s, hit, "death")) return null;
-  const level = levelOf(s, hit);
   (a.curses ??= {}).death = { by: actor, turn: s.turn };
   (a.fateCards ??= {}).death = s.turn;
-  a.doom = { by: actor, turn: s.turn, tier: levelTier(level).rank, level, card: strung };
+  a.doom = { by: actor, turn: s.turn, remaining: DOOM_WANTS, card: strung };
   const snapped = unstring(s, strung, actor).map((id) => ` ${capital(the(nameOf(id)))} snaps.`).join("");
   const ends = leaveStandoff(s, c, hit) ? " The battle ends." : "";
   return {
