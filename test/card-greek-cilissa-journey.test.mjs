@@ -67,11 +67,10 @@ function fileEvidence(t) {
 }
 
 function aeschyleanAccount() {
-  return traveler(greekStart())
-    .move("harbor", "argolid-road")
-    .move("sanctuary")
-    .waitFor(ISMENE)
-    .act("talk", { target: ISMENE });
+  const t = traveler(greekStart()).move("harbor", "sanctuary").waitFor(ISMENE);
+  for (const id of [ELECTRA, "greek-orestes-aeschylus"])
+    Object.assign(t.s.actors[id], { place: TOMB, level: 10, xp: 45 });
+  return t;
 }
 
 it("hears Electra, escorts Cilissa, and lets a late arrival open the witness bench independently of the ballot", () => {

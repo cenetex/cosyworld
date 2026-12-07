@@ -11,7 +11,7 @@ const PACK = "greek-drama";
 const LINEN = "greek-shelter-blanket";
 const ENTRUST = "greek-tauris-entrust-letter";
 const ARGOS = "greek-argive-jury";
-const ELECTRA = "greek-story-euripides-orestes-first";
+const ELECTRA = "greek-electra-aeschylus";
 const DELIVERY = "greek-tauris-deliver-letter";
 const receipts = (t) => t.s.packs[PACK].receipts;
 
@@ -65,6 +65,7 @@ it("carries Iphigenia’s word from Tauris to Electra", () => {
   t.move("scylla", "pagasae");
   openGreekGate(t.s);
   t.move("harbor", "argos-sanctuary", ARGOS);
+  Object.assign(t.s.actors[ELECTRA], { place: ARGOS, level: 30, xp: 435 });
   const talk = { actor: "vale", target: ELECTRA };
   if (packTalkChoice(t.s, talk)?.choiceId !== DELIVERY) t.talk(ELECTRA);
   expect(packTalkChoice(t.s, talk)?.choiceId).toBe(DELIVERY);

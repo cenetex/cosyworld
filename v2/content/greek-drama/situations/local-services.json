@@ -198,11 +198,6 @@
       "requires": [
         {
           "kind": "choice",
-          "key": "greek-atreid-account",
-          "value": "aeschylus"
-        },
-        {
-          "kind": "choice",
           "key": "greek-atreid-response",
           "value": "hearing"
         },

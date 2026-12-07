@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { exits } from "../v2/card-game/world.mjs";
 import {
+  anchored,
   choiceAt,
   crossings,
   entityActive,
@@ -58,6 +59,7 @@ describe("a choice about a person plays where that person is", () => {
       ({ c }) =>
         c.on === "talk" &&
         packPeople[c.subject]?.anchored?.while &&
+        anchored(c.subject, s) &&
         packPeople[c.subject].home === c.at,
     ).c;
     s.actors[staged.subject].place = "greek-harbor";

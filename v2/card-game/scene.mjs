@@ -10,7 +10,7 @@ import { bowPortrait } from "./bow-art.mjs";
 import { moodPortrait } from "./mood-art.mjs";
 import { moodOf } from "./mood.mjs";
 import { hasTierArt, tiresiasArt, tiresiasRoadPortrait, tiresiasTravels } from "./tiresias-art.mjs";
-import { jocastaWearyArt, oedipusBlindArt } from "./oedipus-art.mjs";
+import { cursedAtreidArt, jocastaWearyArt, oedipusBlindArt } from "./oedipus-art.mjs";
 import { residentPortrait } from "./resident-portrait.mjs";
 import { rarityForm } from "./rarity-portraits.mjs";
 import { flipStagePortrait, nativePortraitFacing } from "./portrait-facing.mjs";
@@ -106,6 +106,8 @@ export function portrait(id, facing = null, world = null, listenerOffering = tru
     id, world ? levelOf(world, id) : 0, moodOf(world, id) || "neutral",
   );
   if (tierArt) return `./${tierArt}`;
+  const cursedAtreid = cursedAtreidArt(world, id);
+  if (cursedAtreid) return `./${cursedAtreid}`;
   const pose = residentPose(world, id, listenerOffering);
   const blindOedipus = !pose && oedipusBlindArt(world, id);
   if (blindOedipus) return `./${blindOedipus}`;

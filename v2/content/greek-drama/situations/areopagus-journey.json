@@ -10,7 +10,6 @@
       "humanOnly": true,
       "text": "Ismene says, “Meet Electra at Agamemnon’s tomb in Argos and hear who met there. Cassandra, at the palace door, tells a different story. Athena can hear either at the Areopagus beyond the Acropolis.”",
       "requires": [
-        { "kind": "choice", "key": "greek-atreid-account", "value": "aeschylus" },
         { "kind": "flag", "key": "greek-areopagus-household-evidence-filed", "value": false }
       ],
       "effects": []
@@ -24,7 +23,6 @@
       "humanOnly": true,
       "text": "Electra says, “Tell Athena what I told you. Take the Saronic Road to Piraeus, then cross Athens to the Acropolis. Ask for Athena at the Areopagus.”",
       "requires": [
-        { "kind": "choice", "key": "greek-atreid-account", "value": "aeschylus" },
         { "kind": "flag", "key": "greek-areopagus-household-evidence-filed", "value": false }
       ],
       "effects": []
@@ -84,11 +82,6 @@
       "on": "talk",
       "text": "The Furies’ leader heard Cilissa speak of the women at the door. She opens the witness bench so they can be heard in their own names.",
       "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-atreid-account",
-          "value": "aeschylus"
-        },
         {
           "kind": "receipt",
           "choiceId": "greek-areopagus-hear-cilissa"

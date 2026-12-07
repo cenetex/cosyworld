@@ -112,11 +112,6 @@
       "requires": [
         {
           "kind": "choice",
-          "key": "greek-atreid-account",
-          "value": "euripides"
-        },
-        {
-          "kind": "choice",
           "key": "greek-atreid-response",
           "value": "refusal"
         }
@@ -170,11 +165,6 @@
       "item": "greek-bread",
       "at": "greek-mycenae-palace",
       "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-atreid-account",
-          "value": "sophocles"
-        },
         {
           "kind": "choice",
           "key": "greek-atreid-response",

@@ -112,6 +112,11 @@ export const voiced = (world, id, profile) => {
 export const unbelieved = (world, id) => fateTraits(world, id).unbelieved === true;
 export const formSenses = (world, id) => fateTraits(world, id).senses ?? [];
 
+const laidOf = (form, gift) =>
+  Array.isArray(form?.lays)
+    ? form.lays.map(({ fate, on }) => [fate, on ?? gift]).filter(([, to]) => to)
+    : form?.lays && (form.laysOn || gift) ? [[form.lays, form.laysOn ?? gift]] : [];
+
 export function settleForms(s, nextWant) {
   const changes = [];
   for (const [id, a] of Object.entries(s.actors)) {
@@ -128,7 +133,7 @@ export function settleForms(s, nextWant) {
       else a.form = index;
       if (form?.want) nextWant(a, id);
       if (form) turnForm(s, id, a, form);
-      if (form?.lays && (form.laysOn || a.gift)) layFate(s, form.laysOn ?? a.gift, id, form.lays);
+      for (const [fate, to] of laidOf(form, a.gift)) layFate(s, to, id, fate);
       for (const fate of form?.curses ?? [])
         if (!heldFate(s, id, fate)) handOver(s, { fate, for: id, by: id }, (w, x) => actorLevel(w.actors[x]));
     }
@@ -140,8 +145,11 @@ export function settleForms(s, nextWant) {
   }
   for (const [from, to, lays, laysOn] of changes) {
     become(s, from, to);
-    const house = lays && !laysOn && !s.actors[to].gift && rivalries().find((r) => r.members.some((m) => m === from || m === to));
-    const target = lays && (laysOn || s.actors[to].gift || (house && crownFor(s, to, house)?.to));
-    if (target) layFate(s, target, to, lays);
+    const entries = Array.isArray(lays) ? lays : lays ? [{ fate: lays, on: laysOn }] : [];
+    for (const { fate, on } of entries) {
+      const house = !on && !s.actors[to].gift && rivalries().find((r) => r.members.some((m) => m === from || m === to));
+      const target = on || s.actors[to].gift || (house && crownFor(s, to, house)?.to);
+      if (target) layFate(s, target, to, fate);
+    }
   }
 }

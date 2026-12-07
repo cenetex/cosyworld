@@ -221,13 +221,9 @@ function cragAfterEatingFigs() {
 }
 
 function reachArgivePalace() {
-  const t = traveler(greekStart()).move("harbor", "piraeus", "argolid-road");
-  expect(entityActive(t.s, "greek-argos-palace")).toBe(false);
-  t.move("piraeus", "harbor", "sanctuary").waitFor("ismene");
-  t.act("talk", { target: "greek-ismene" });
-  expect(t.s.packs[PACK].choices["greek-atreid-account"]).toBe("aeschylus");
-  t.move("harbor").s = playOpenDoor(t.s, "move", { target: "greek-ship" });
-  return t.move("piraeus", "argolid-road", "argos-tomb", "argos-palace").s;
+  const t = traveler(greekStart()).move("harbor", "piraeus", "argolid-road", "argos-tomb", "argos-palace");
+  expect(entityActive(t.s, "greek-argos-palace")).toBe(true);
+  return t.s;
 }
 
 describe("the world of the Greek plays", () => {
@@ -315,7 +311,11 @@ describe("the world of the Greek plays", () => {
             : fixtureAt(place);
     expect(start.packs[PACK].scope).toBe("opening");
     expect(entityActive(start, place)).toBe(true);
-    if (PACK_DEF.avatars[first].home !== place) start.actors[first].place = place;
+    if (PACK_DEF.avatars[first].home !== place) {
+      start.actors[first].place = place;
+      if (first === "greek-electra-aeschylus" && place === "greek-argive-jury")
+        Object.assign(start.actors[first], { level: 30, xp: 435 });
+    }
     if (PACK_DEF.avatars[second].home !== place) start.actors[second].place = place;
     expect(start.actors[first].place).toBe(place);
     expect(start.actors[second].place).toBe(place);

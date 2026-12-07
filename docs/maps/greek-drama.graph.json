@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 106,
+  "revision": 107,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -303,8 +303,7 @@
         "id": "greek-argive-farm",
         "name": "The Argive Farmhouse",
         "kind": "place",
-        "district": "d-greek-argive-jury",
-        "gate": "place:greek-argive-farm"
+        "district": "d-greek-argive-jury"
       },
       {
         "id": "greek-argive-jury",
@@ -322,8 +321,7 @@
         "id": "greek-argos-palace",
         "name": "Argive Palace Threshold",
         "kind": "place",
-        "district": "d-greek-argive-jury",
-        "gate": "place:greek-argos-palace"
+        "district": "d-greek-argive-jury"
       },
       {
         "id": "greek-argos-sanctuary",
@@ -335,8 +333,7 @@
         "id": "greek-argos-tomb",
         "name": "Agamemnon's Tomb",
         "kind": "place",
-        "district": "d-greek-argive-jury",
-        "gate": "place:greek-argos-tomb"
+        "district": "d-greek-argive-jury"
       },
       {
         "id": "greek-assembly",
@@ -528,8 +525,7 @@
         "id": "greek-mycenae-palace",
         "name": "Mycenaean Palace",
         "kind": "place",
-        "district": "d-greek-argive-jury",
-        "gate": "place:greek-mycenae-palace"
+        "district": "d-greek-argive-jury"
       },
       {
         "id": "greek-north-gate",
@@ -931,7 +927,7 @@
         "from": "greek-argive-jury",
         "to": "greek-argive-farm",
         "kind": "route",
-        "gate": "route:greek-argive-jury>greek-argive-farm"
+        "gate": null
       },
       {
         "from": "greek-argive-jury",
@@ -943,7 +939,7 @@
         "from": "greek-argive-jury",
         "to": "greek-mycenae-palace",
         "kind": "route",
-        "gate": "route:greek-argive-jury>greek-mycenae-palace"
+        "gate": null
       },
       {
         "from": "greek-argolid-road",
@@ -955,7 +951,7 @@
         "from": "greek-argolid-road",
         "to": "greek-argos-tomb",
         "kind": "route",
-        "gate": "route:greek-argolid-road>greek-argos-tomb"
+        "gate": null
       },
       {
         "from": "greek-argolid-road",
@@ -997,7 +993,7 @@
         "from": "greek-argos-tomb",
         "to": "greek-argos-palace",
         "kind": "route",
-        "gate": "route:greek-argos-tomb>greek-argos-palace"
+        "gate": null
       },
       {
         "from": "greek-assembly",
@@ -2007,134 +2003,6 @@
   "mission": {
     "gates": [
       {
-        "id": "place:greek-argos-palace",
-        "kind": "place",
-        "title": "Argive Palace Threshold appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as aeschylus",
-        "ids": "greek-atreid-account chosen as aeschylus",
-        "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-aeschylus",
-            "greek-atreid-hear-three-roads"
-          ],
-          "choice": [
-            "greek-atreid-account=aeschylus"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ]
-        }
-      },
-      {
-        "id": "place:greek-argos-tomb",
-        "kind": "place",
-        "title": "Agamemnon's Tomb appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as aeschylus",
-        "ids": "greek-atreid-account chosen as aeschylus",
-        "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-aeschylus",
-            "greek-atreid-hear-three-roads"
-          ],
-          "choice": [
-            "greek-atreid-account=aeschylus"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ]
-        }
-      },
-      {
-        "id": "place:greek-mycenae-palace",
-        "kind": "place",
-        "title": "Mycenaean Palace appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=sophocles)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as sophocles",
-        "ids": "greek-atreid-account chosen as sophocles",
-        "latch": [
-          "choice(key=greek-atreid-account,value=sophocles)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles"
-          ],
-          "choice": [
-            "greek-atreid-account=sophocles"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ]
-        }
-      },
-      {
-        "id": "place:greek-argive-farm",
-        "kind": "place",
-        "title": "The Argive Farmhouse appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=euripides)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as euripides",
-        "ids": "greek-atreid-account chosen as euripides",
-        "latch": [
-          "choice(key=greek-atreid-account,value=euripides)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-euripides",
-            "greek-atreid-hear-three-roads"
-          ],
-          "choice": [
-            "greek-atreid-account=euripides"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ]
-        }
-      },
-      {
         "id": "place:greek-trojan-camp-lane",
         "kind": "place",
         "title": "Camp Lane appears",
@@ -2494,157 +2362,6 @@
           ],
           "resident": [
             "greek-polynices-shade"
-          ]
-        }
-      },
-      {
-        "id": "route:greek-argolid-road>greek-argos-tomb",
-        "kind": "route",
-        "title": "The Argolid Crossroads to Agamemnon's Tomb",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as aeschylus",
-        "ids": "greek-atreid-account chosen as aeschylus",
-        "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)"
-        ],
-        "live": [],
-        "follows": "live",
-        "seal": {
-          "kind": "person",
-          "target": "greek-ismene"
-        },
-        "prerequisites": {
-          "act": [
-            "greek-atreid-aeschylus",
-            "greek-atreid-hear-three-roads"
-          ],
-          "choice": [
-            "greek-atreid-account=aeschylus"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ]
-        }
-      },
-      {
-        "id": "route:greek-argive-jury>greek-mycenae-palace",
-        "kind": "route",
-        "title": "The Jury Yard of Argos to Mycenaean Palace",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=sophocles)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as sophocles",
-        "ids": "greek-atreid-account chosen as sophocles",
-        "latch": [
-          "choice(key=greek-atreid-account,value=sophocles)"
-        ],
-        "live": [],
-        "follows": "live",
-        "seal": {
-          "kind": "person",
-          "target": "greek-creon"
-        },
-        "prerequisites": {
-          "act": [
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles"
-          ],
-          "choice": [
-            "greek-atreid-account=sophocles"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ]
-        }
-      },
-      {
-        "id": "route:greek-argive-jury>greek-argive-farm",
-        "kind": "route",
-        "title": "The Jury Yard of Argos to The Argive Farmhouse",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=euripides)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as euripides",
-        "ids": "greek-atreid-account chosen as euripides",
-        "latch": [
-          "choice(key=greek-atreid-account,value=euripides)"
-        ],
-        "live": [],
-        "follows": "live",
-        "seal": {
-          "kind": "person",
-          "target": "greek-baker"
-        },
-        "prerequisites": {
-          "act": [
-            "greek-atreid-euripides",
-            "greek-atreid-hear-three-roads"
-          ],
-          "choice": [
-            "greek-atreid-account=euripides"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ]
-        }
-      },
-      {
-        "id": "route:greek-argos-tomb>greek-argos-palace",
-        "kind": "route",
-        "title": "Agamemnon's Tomb to Argive Palace Threshold",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as aeschylus",
-        "ids": "greek-atreid-account chosen as aeschylus",
-        "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)"
-        ],
-        "live": [],
-        "follows": "live",
-        "seal": {
-          "kind": "place",
-          "target": "greek-argos-palace"
-        },
-        "prerequisites": {
-          "act": [
-            "greek-atreid-aeschylus",
-            "greek-atreid-hear-three-roads"
-          ],
-          "choice": [
-            "greek-atreid-account=aeschylus"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ],
-          "place": [
-            "greek-argos-palace"
           ]
         }
       },
@@ -3155,70 +2872,6 @@
         }
       },
       {
-        "id": "resident:greek-electra-aeschylus",
-        "kind": "resident",
-        "title": "Electra appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as aeschylus",
-        "ids": "greek-atreid-account chosen as aeschylus",
-        "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-aeschylus",
-            "greek-atreid-hear-three-roads"
-          ],
-          "choice": [
-            "greek-atreid-account=aeschylus"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ]
-        }
-      },
-      {
-        "id": "resident:greek-orestes-aeschylus",
-        "kind": "resident",
-        "title": "Orestes appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as aeschylus",
-        "ids": "greek-atreid-account chosen as aeschylus",
-        "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-aeschylus",
-            "greek-atreid-hear-three-roads"
-          ],
-          "choice": [
-            "greek-atreid-account=aeschylus"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ]
-        }
-      },
-      {
         "id": "resident:greek-cilissa",
         "kind": "resident",
         "title": "Cilissa appears",
@@ -3227,18 +2880,13 @@
           "of": [
             {
               "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            },
-            {
-              "op": "atom",
               "atom": "flag(key=greek-areopagus-household-evidence-filed,value=true)"
             }
           ]
         },
-        "words": "greek-atreid-account chosen as aeschylus and greek-areopagus-household-evidence-filed is set",
-        "ids": "greek-atreid-account chosen as aeschylus and greek-areopagus-household-evidence-filed is set",
+        "words": "greek-areopagus-household-evidence-filed is set",
+        "ids": "greek-areopagus-household-evidence-filed is set",
         "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)",
           "flag(key=greek-areopagus-household-evidence-filed,value=true)"
         ],
         "live": [],
@@ -3246,14 +2894,10 @@
           "act": [
             "greek-anoint-polynices",
             "greek-areopagus-file-atreid-evidence",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-hearing",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-euripides",
             "greek-atreid-euripides-hearing",
             "greek-atreid-euripides-refusal",
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
             "greek-atreid-sophocles-hearing",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
@@ -3269,9 +2913,6 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
-            "greek-atreid-account=euripides",
-            "greek-atreid-account=sophocles",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-agamemnon-outcome=first",
@@ -3283,7 +2924,6 @@
             "greek-atreid-heard-aeschylus",
             "greek-atreid-heard-euripides",
             "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -3304,156 +2944,15 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argive-farm",
-            "greek-argos-palace",
-            "greek-argos-tomb",
-            "greek-mycenae-palace"
-          ],
           "resident": [
             "greek-aethra",
-            "greek-electra-aeschylus",
-            "greek-electra-euripides",
-            "greek-electra-sophocles",
-            "greek-orestes-aeschylus",
-            "greek-orestes-euripides",
-            "greek-orestes-sophocles",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-first",
             "greek-story-aeschylus-agamemnon-second",
             "greek-theseus"
           ],
           "want": [
             "greek-antigone",
             "greek-polynices-shade"
-          ]
-        }
-      },
-      {
-        "id": "resident:greek-electra-sophocles",
-        "kind": "resident",
-        "title": "Electra appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=sophocles)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as sophocles",
-        "ids": "greek-atreid-account chosen as sophocles",
-        "latch": [
-          "choice(key=greek-atreid-account,value=sophocles)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles"
-          ],
-          "choice": [
-            "greek-atreid-account=sophocles"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ]
-        }
-      },
-      {
-        "id": "resident:greek-orestes-sophocles",
-        "kind": "resident",
-        "title": "Orestes appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=sophocles)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as sophocles",
-        "ids": "greek-atreid-account chosen as sophocles",
-        "latch": [
-          "choice(key=greek-atreid-account,value=sophocles)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles"
-          ],
-          "choice": [
-            "greek-atreid-account=sophocles"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ]
-        }
-      },
-      {
-        "id": "resident:greek-electra-euripides",
-        "kind": "resident",
-        "title": "Electra appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=euripides)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as euripides",
-        "ids": "greek-atreid-account chosen as euripides",
-        "latch": [
-          "choice(key=greek-atreid-account,value=euripides)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-euripides",
-            "greek-atreid-hear-three-roads"
-          ],
-          "choice": [
-            "greek-atreid-account=euripides"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ]
-        }
-      },
-      {
-        "id": "resident:greek-orestes-euripides",
-        "kind": "resident",
-        "title": "Orestes appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=euripides)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as euripides",
-        "ids": "greek-atreid-account chosen as euripides",
-        "latch": [
-          "choice(key=greek-atreid-account,value=euripides)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-euripides",
-            "greek-atreid-hear-three-roads"
-          ],
-          "choice": [
-            "greek-atreid-account=euripides"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
           ]
         }
       },
@@ -3976,38 +3475,6 @@
         }
       },
       {
-        "id": "resident:greek-story-aeschylus-agamemnon-first",
-        "kind": "resident",
-        "title": "Clytemnestra appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as aeschylus",
-        "ids": "greek-atreid-account chosen as aeschylus",
-        "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-aeschylus",
-            "greek-atreid-hear-three-roads"
-          ],
-          "choice": [
-            "greek-atreid-account=aeschylus"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ]
-        }
-      },
-      {
         "id": "resident:greek-story-aeschylus-agamemnon-second",
         "kind": "resident",
         "title": "Cassandra appears",
@@ -4016,39 +3483,22 @@
           "of": [
             {
               "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            },
-            {
-              "op": "atom",
               "atom": "flag(key=greek-story-aeschylus-agamemnon-heard,value=true)"
             }
           ]
         },
-        "words": "greek-atreid-account chosen as aeschylus and greek-story-aeschylus-agamemnon-heard is set",
-        "ids": "greek-atreid-account chosen as aeschylus and greek-story-aeschylus-agamemnon-heard is set",
+        "words": "greek-story-aeschylus-agamemnon-heard is set",
+        "ids": "greek-story-aeschylus-agamemnon-heard is set",
         "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)",
           "flag(key=greek-story-aeschylus-agamemnon-heard,value=true)"
         ],
         "live": [],
         "prerequisites": {
           "act": [
-            "greek-atreid-aeschylus",
-            "greek-atreid-hear-three-roads",
             "greek-story-aeschylus-agamemnon-hear"
           ],
-          "choice": [
-            "greek-atreid-account=aeschylus"
-          ],
           "flag": [
-            "greek-atreid-roads-heard",
             "greek-story-aeschylus-agamemnon-heard"
-          ],
-          "place": [
-            "greek-argos-palace"
-          ],
-          "resident": [
-            "greek-story-aeschylus-agamemnon-first"
           ]
         }
       },
@@ -5060,10 +4510,6 @@
           "op": "and",
           "of": [
             {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            },
-            {
               "op": "or",
               "of": [
                 {
@@ -5078,10 +4524,9 @@
             }
           ]
         },
-        "words": "greek-atreid-account chosen as aeschylus and (greek-atreid-response chosen as hearing or greek-atreid-response chosen as refusal)",
-        "ids": "greek-atreid-account chosen as aeschylus and (greek-atreid-response chosen as hearing or greek-atreid-response chosen as refusal)",
+        "words": "(greek-atreid-response chosen as hearing or greek-atreid-response chosen as refusal)",
+        "ids": "(greek-atreid-response chosen as hearing or greek-atreid-response chosen as refusal)",
         "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)",
           "choice(key=greek-atreid-response,value=hearing)",
           "choice(key=greek-atreid-response,value=refusal)"
         ],
@@ -5089,14 +4534,10 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-hearing",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-euripides",
             "greek-atreid-euripides-hearing",
             "greek-atreid-euripides-refusal",
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
             "greek-atreid-sophocles-hearing",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
@@ -5109,9 +4550,6 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
-            "greek-atreid-account=euripides",
-            "greek-atreid-account=sophocles",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-eumenides-outcome=second"
@@ -5120,7 +4558,6 @@
             "greek-atreid-heard-aeschylus",
             "greek-atreid-heard-euripides",
             "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -5139,19 +4576,8 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argive-farm",
-            "greek-argos-tomb",
-            "greek-mycenae-palace"
-          ],
           "resident": [
             "greek-aethra",
-            "greek-electra-aeschylus",
-            "greek-electra-euripides",
-            "greek-electra-sophocles",
-            "greek-orestes-aeschylus",
-            "greek-orestes-euripides",
-            "greek-orestes-sophocles",
             "greek-polynices-shade",
             "greek-theseus"
           ],
@@ -5855,9 +5281,7 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-hear-three-roads",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
             "greek-shroud-polynices",
@@ -5866,12 +5290,10 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
             "greek-story-aeschylus-eumenides-outcome=second"
           ],
           "flag": [
             "greek-atreid-heard-aeschylus",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -5886,11 +5308,7 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argos-tomb"
-          ],
           "resident": [
-            "greek-electra-aeschylus",
             "greek-polynices-shade"
           ],
           "want": [
@@ -6626,29 +6044,29 @@
         "retires": []
       },
       {
-        "id": "act:greek-atreid-hear-three-roads",
+        "id": "act:greek-hear-electra-euripides",
         "kind": "act",
         "cond": {
           "op": "and",
           "of": [
             {
               "op": "atom",
-              "atom": "choice_unset(key=greek-atreid-account)"
+              "atom": "actor_at(actors=greek-electra-aeschylus,place=greek-argive-farm)"
             }
           ]
         },
-        "words": "greek-atreid-account not chosen yet",
-        "ids": "greek-atreid-account not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-atreid-account)"
+        "words": "the traveler is at The Argive Farmhouse",
+        "ids": "the traveler is at greek-argive-farm",
+        "latch": [],
+        "live": [
+          "actor_at(actors=greek-electra-aeschylus,place=greek-argive-farm)"
         ],
-        "live": [],
         "prerequisites": {},
-        "at": "greek-argolid-road",
-        "subject": "greek-argolid-road",
-        "on": "meet",
+        "at": "greek-argive-farm",
+        "subject": "greek-electra-aeschylus",
+        "on": "talk",
         "sets": [
-          "greek-atreid-roads-heard"
+          "greek-atreid-heard-euripides"
         ],
         "clears": [],
         "chooses": [],
@@ -6656,83 +6074,127 @@
         "retires": []
       },
       {
-        "id": "act:greek-atreid-aeschylus",
+        "id": "act:greek-atreid-euripides-hearing",
         "kind": "act",
         "cond": {
           "op": "and",
           "of": [
             {
               "op": "atom",
-              "atom": "choice_unset(key=greek-atreid-account)"
+              "atom": "flag(key=greek-atreid-heard-euripides,value=true)"
             },
             {
               "op": "atom",
-              "atom": "flag(key=greek-atreid-roads-heard,value=true)"
+              "atom": "holding(item=greek-agora-cheese,role=actor)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-response)"
             }
           ]
         },
-        "words": "greek-atreid-account not chosen yet and greek-atreid-roads-heard is set",
-        "ids": "greek-atreid-account not chosen yet and greek-atreid-roads-heard is set",
+        "words": "greek-atreid-heard-euripides is set and the traveler holds Cheese and greek-atreid-response not chosen yet",
+        "ids": "greek-atreid-heard-euripides is set and the traveler holds greek-agora-cheese and greek-atreid-response not chosen yet",
         "latch": [
-          "choice_unset(key=greek-atreid-account)",
-          "flag(key=greek-atreid-roads-heard,value=true)"
+          "choice_unset(key=greek-atreid-response)",
+          "flag(key=greek-atreid-heard-euripides,value=true)"
         ],
-        "live": [],
+        "live": [
+          "holding(item=greek-agora-cheese,role=actor)"
+        ],
         "prerequisites": {
           "act": [
-            "greek-atreid-hear-three-roads"
+            "greek-hear-electra-euripides"
           ],
           "flag": [
-            "greek-atreid-roads-heard"
+            "greek-atreid-heard-euripides"
+          ],
+          "item": [
+            "greek-agora-cheese"
           ]
         },
-        "at": "greek-sanctuary",
-        "subject": "greek-ismene",
-        "on": "talk",
-        "sets": [],
+        "at": "greek-argive-farm",
+        "subject": "greek-orestes-aeschylus",
+        "on": "give",
+        "sets": [
+          "greek-atreid-hearing-promised"
+        ],
         "clears": [],
         "chooses": [
-          "greek-atreid-account=aeschylus"
+          "greek-atreid-response=hearing"
         ],
         "gives": [],
-        "retires": []
+        "retires": [
+          "greek-agora-cheese"
+        ]
+      },
+      {
+        "id": "act:greek-atreid-euripides-refusal",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-atreid-heard-euripides,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-agora-cheese,role=actor)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-response)"
+            }
+          ]
+        },
+        "words": "greek-atreid-heard-euripides is set and the traveler holds Cheese and greek-atreid-response not chosen yet",
+        "ids": "greek-atreid-heard-euripides is set and the traveler holds greek-agora-cheese and greek-atreid-response not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-atreid-response)",
+          "flag(key=greek-atreid-heard-euripides,value=true)"
+        ],
+        "live": [
+          "holding(item=greek-agora-cheese,role=actor)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-hear-electra-euripides"
+          ],
+          "flag": [
+            "greek-atreid-heard-euripides"
+          ],
+          "item": [
+            "greek-agora-cheese"
+          ]
+        },
+        "at": "greek-argive-farm",
+        "subject": "greek-electra-aeschylus",
+        "on": "give",
+        "sets": [
+          "greek-atreid-refusal-recorded"
+        ],
+        "clears": [],
+        "chooses": [
+          "greek-atreid-response=refusal"
+        ],
+        "gives": [],
+        "retires": [
+          "greek-agora-cheese"
+        ]
       },
       {
         "id": "act:greek-hear-electra-aeschylus",
         "kind": "act",
         "cond": {
           "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            }
-          ]
+          "of": []
         },
-        "words": "greek-atreid-account chosen as aeschylus",
-        "ids": "greek-atreid-account chosen as aeschylus",
-        "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)"
-        ],
+        "words": "",
+        "ids": "",
+        "latch": [],
         "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-aeschylus",
-            "greek-atreid-hear-three-roads"
-          ],
-          "choice": [
-            "greek-atreid-account=aeschylus"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ],
-          "place": [
-            "greek-argos-tomb"
-          ],
-          "resident": [
-            "greek-electra-aeschylus"
-          ]
-        },
+        "prerequisites": {},
         "at": "greek-argos-tomb",
         "subject": "greek-electra-aeschylus",
         "on": "talk",
@@ -6752,10 +6214,6 @@
           "of": [
             {
               "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            },
-            {
-              "op": "atom",
               "atom": "flag(key=greek-atreid-heard-aeschylus,value=true)"
             },
             {
@@ -6768,10 +6226,9 @@
             }
           ]
         },
-        "words": "greek-atreid-account chosen as aeschylus and greek-atreid-heard-aeschylus is set and the traveler holds Honey and greek-atreid-response not chosen yet",
-        "ids": "greek-atreid-account chosen as aeschylus and greek-atreid-heard-aeschylus is set and the traveler holds greek-antigone-grave-honey and greek-atreid-response not chosen yet",
+        "words": "greek-atreid-heard-aeschylus is set and the traveler holds Honey and greek-atreid-response not chosen yet",
+        "ids": "greek-atreid-heard-aeschylus is set and the traveler holds greek-antigone-grave-honey and greek-atreid-response not chosen yet",
         "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)",
           "choice_unset(key=greek-atreid-response)",
           "flag(key=greek-atreid-heard-aeschylus,value=true)"
         ],
@@ -6781,9 +6238,7 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-hear-three-roads",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
             "greek-shroud-polynices",
@@ -6792,12 +6247,10 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
             "greek-story-aeschylus-eumenides-outcome=second"
           ],
           "flag": [
             "greek-atreid-heard-aeschylus",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -6813,12 +6266,7 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argos-tomb"
-          ],
           "resident": [
-            "greek-electra-aeschylus",
-            "greek-orestes-aeschylus",
             "greek-polynices-shade"
           ],
           "want": [
@@ -6849,10 +6297,6 @@
           "of": [
             {
               "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            },
-            {
-              "op": "atom",
               "atom": "flag(key=greek-atreid-heard-aeschylus,value=true)"
             },
             {
@@ -6865,10 +6309,9 @@
             }
           ]
         },
-        "words": "greek-atreid-account chosen as aeschylus and greek-atreid-heard-aeschylus is set and the traveler holds Honey and greek-atreid-response not chosen yet",
-        "ids": "greek-atreid-account chosen as aeschylus and greek-atreid-heard-aeschylus is set and the traveler holds greek-antigone-grave-honey and greek-atreid-response not chosen yet",
+        "words": "greek-atreid-heard-aeschylus is set and the traveler holds Honey and greek-atreid-response not chosen yet",
+        "ids": "greek-atreid-heard-aeschylus is set and the traveler holds greek-antigone-grave-honey and greek-atreid-response not chosen yet",
         "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)",
           "choice_unset(key=greek-atreid-response)",
           "flag(key=greek-atreid-heard-aeschylus,value=true)"
         ],
@@ -6878,8 +6321,6 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
-            "greek-atreid-aeschylus",
-            "greek-atreid-hear-three-roads",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
             "greek-shroud-polynices",
@@ -6888,12 +6329,10 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
             "greek-story-aeschylus-eumenides-outcome=second"
           ],
           "flag": [
             "greek-atreid-heard-aeschylus",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -6909,11 +6348,7 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argos-tomb"
-          ],
           "resident": [
-            "greek-electra-aeschylus",
             "greek-polynices-shade"
           ],
           "want": [
@@ -6937,85 +6372,19 @@
         ]
       },
       {
-        "id": "act:greek-atreid-sophocles",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-atreid-account)"
-            },
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-atreid-roads-heard,value=true)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account not chosen yet and greek-atreid-roads-heard is set",
-        "ids": "greek-atreid-account not chosen yet and greek-atreid-roads-heard is set",
-        "latch": [
-          "choice_unset(key=greek-atreid-account)",
-          "flag(key=greek-atreid-roads-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-hear-three-roads"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ]
-        },
-        "at": "greek-palace",
-        "subject": "greek-creon",
-        "on": "talk",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-atreid-account=sophocles"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
         "id": "act:greek-hear-electra-sophocles",
         "kind": "act",
         "cond": {
           "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=sophocles)"
-            }
-          ]
+          "of": []
         },
-        "words": "greek-atreid-account chosen as sophocles",
-        "ids": "greek-atreid-account chosen as sophocles",
-        "latch": [
-          "choice(key=greek-atreid-account,value=sophocles)"
-        ],
+        "words": "",
+        "ids": "",
+        "latch": [],
         "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles"
-          ],
-          "choice": [
-            "greek-atreid-account=sophocles"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ],
-          "place": [
-            "greek-mycenae-palace"
-          ],
-          "resident": [
-            "greek-electra-sophocles"
-          ]
-        },
+        "prerequisites": {},
         "at": "greek-mycenae-palace",
-        "subject": "greek-electra-sophocles",
+        "subject": "greek-electra-aeschylus",
         "on": "talk",
         "sets": [
           "greek-atreid-heard-sophocles"
@@ -7033,10 +6402,6 @@
           "of": [
             {
               "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=sophocles)"
-            },
-            {
-              "op": "atom",
               "atom": "flag(key=greek-atreid-heard-sophocles,value=true)"
             },
             {
@@ -7049,10 +6414,9 @@
             }
           ]
         },
-        "words": "greek-atreid-account chosen as sophocles and greek-atreid-heard-sophocles is set and the traveler holds The Funeral Urn and greek-atreid-response not chosen yet",
-        "ids": "greek-atreid-account chosen as sophocles and greek-atreid-heard-sophocles is set and the traveler holds greek-ash-urn and greek-atreid-response not chosen yet",
+        "words": "greek-atreid-heard-sophocles is set and the traveler holds The Funeral Urn and greek-atreid-response not chosen yet",
+        "ids": "greek-atreid-heard-sophocles is set and the traveler holds greek-ash-urn and greek-atreid-response not chosen yet",
         "latch": [
-          "choice(key=greek-atreid-account,value=sophocles)",
           "choice_unset(key=greek-atreid-response)",
           "flag(key=greek-atreid-heard-sophocles,value=true)"
         ],
@@ -7061,16 +6425,10 @@
         ],
         "prerequisites": {
           "act": [
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
             "greek-hear-electra-sophocles"
           ],
-          "choice": [
-            "greek-atreid-account=sophocles"
-          ],
           "flag": [
-            "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard"
+            "greek-atreid-heard-sophocles"
           ],
           "item": [
             "greek-agora-olives",
@@ -7078,18 +6436,13 @@
             "greek-oil-flask",
             "greek-olive-branch"
           ],
-          "place": [
-            "greek-mycenae-palace"
-          ],
           "resident": [
             "greek-aethra",
-            "greek-electra-sophocles",
-            "greek-orestes-sophocles",
             "greek-theseus"
           ]
         },
         "at": "greek-mycenae-palace",
-        "subject": "greek-orestes-sophocles",
+        "subject": "greek-orestes-aeschylus",
         "on": "give",
         "sets": [
           "greek-atreid-hearing-promised"
@@ -7111,10 +6464,6 @@
           "of": [
             {
               "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=sophocles)"
-            },
-            {
-              "op": "atom",
               "atom": "flag(key=greek-atreid-heard-sophocles,value=true)"
             },
             {
@@ -7127,10 +6476,9 @@
             }
           ]
         },
-        "words": "greek-atreid-account chosen as sophocles and greek-atreid-heard-sophocles is set and the traveler holds The Funeral Urn and greek-atreid-response not chosen yet",
-        "ids": "greek-atreid-account chosen as sophocles and greek-atreid-heard-sophocles is set and the traveler holds greek-ash-urn and greek-atreid-response not chosen yet",
+        "words": "greek-atreid-heard-sophocles is set and the traveler holds The Funeral Urn and greek-atreid-response not chosen yet",
+        "ids": "greek-atreid-heard-sophocles is set and the traveler holds greek-ash-urn and greek-atreid-response not chosen yet",
         "latch": [
-          "choice(key=greek-atreid-account,value=sophocles)",
           "choice_unset(key=greek-atreid-response)",
           "flag(key=greek-atreid-heard-sophocles,value=true)"
         ],
@@ -7139,16 +6487,10 @@
         ],
         "prerequisites": {
           "act": [
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
             "greek-hear-electra-sophocles"
           ],
-          "choice": [
-            "greek-atreid-account=sophocles"
-          ],
           "flag": [
-            "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard"
+            "greek-atreid-heard-sophocles"
           ],
           "item": [
             "greek-agora-olives",
@@ -7156,17 +6498,13 @@
             "greek-oil-flask",
             "greek-olive-branch"
           ],
-          "place": [
-            "greek-mycenae-palace"
-          ],
           "resident": [
             "greek-aethra",
-            "greek-electra-sophocles",
             "greek-theseus"
           ]
         },
         "at": "greek-mycenae-palace",
-        "subject": "greek-electra-sophocles",
+        "subject": "greek-electra-aeschylus",
         "on": "give",
         "sets": [
           "greek-atreid-refusal-recorded"
@@ -7178,198 +6516,6 @@
         "gives": [],
         "retires": [
           "greek-ash-urn"
-        ]
-      },
-      {
-        "id": "act:greek-hear-electra-euripides",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=euripides)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as euripides",
-        "ids": "greek-atreid-account chosen as euripides",
-        "latch": [
-          "choice(key=greek-atreid-account,value=euripides)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-euripides",
-            "greek-atreid-hear-three-roads"
-          ],
-          "choice": [
-            "greek-atreid-account=euripides"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ],
-          "place": [
-            "greek-argive-farm"
-          ],
-          "resident": [
-            "greek-electra-euripides"
-          ]
-        },
-        "at": "greek-argive-farm",
-        "subject": "greek-electra-euripides",
-        "on": "talk",
-        "sets": [
-          "greek-atreid-heard-euripides"
-        ],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:greek-atreid-euripides-hearing",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=euripides)"
-            },
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-atreid-heard-euripides,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "holding(item=greek-agora-cheese,role=actor)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-atreid-response)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as euripides and greek-atreid-heard-euripides is set and the traveler holds Cheese and greek-atreid-response not chosen yet",
-        "ids": "greek-atreid-account chosen as euripides and greek-atreid-heard-euripides is set and the traveler holds greek-agora-cheese and greek-atreid-response not chosen yet",
-        "latch": [
-          "choice(key=greek-atreid-account,value=euripides)",
-          "choice_unset(key=greek-atreid-response)",
-          "flag(key=greek-atreid-heard-euripides,value=true)"
-        ],
-        "live": [
-          "holding(item=greek-agora-cheese,role=actor)"
-        ],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-euripides",
-            "greek-atreid-hear-three-roads",
-            "greek-hear-electra-euripides"
-          ],
-          "choice": [
-            "greek-atreid-account=euripides"
-          ],
-          "flag": [
-            "greek-atreid-heard-euripides",
-            "greek-atreid-roads-heard"
-          ],
-          "item": [
-            "greek-agora-cheese"
-          ],
-          "place": [
-            "greek-argive-farm"
-          ],
-          "resident": [
-            "greek-electra-euripides",
-            "greek-orestes-euripides"
-          ]
-        },
-        "at": "greek-argive-farm",
-        "subject": "greek-orestes-euripides",
-        "on": "give",
-        "sets": [
-          "greek-atreid-hearing-promised"
-        ],
-        "clears": [],
-        "chooses": [
-          "greek-atreid-response=hearing"
-        ],
-        "gives": [],
-        "retires": [
-          "greek-agora-cheese"
-        ]
-      },
-      {
-        "id": "act:greek-atreid-euripides-refusal",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=euripides)"
-            },
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-atreid-heard-euripides,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "holding(item=greek-agora-cheese,role=actor)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-atreid-response)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as euripides and greek-atreid-heard-euripides is set and the traveler holds Cheese and greek-atreid-response not chosen yet",
-        "ids": "greek-atreid-account chosen as euripides and greek-atreid-heard-euripides is set and the traveler holds greek-agora-cheese and greek-atreid-response not chosen yet",
-        "latch": [
-          "choice(key=greek-atreid-account,value=euripides)",
-          "choice_unset(key=greek-atreid-response)",
-          "flag(key=greek-atreid-heard-euripides,value=true)"
-        ],
-        "live": [
-          "holding(item=greek-agora-cheese,role=actor)"
-        ],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-euripides",
-            "greek-atreid-hear-three-roads",
-            "greek-hear-electra-euripides"
-          ],
-          "choice": [
-            "greek-atreid-account=euripides"
-          ],
-          "flag": [
-            "greek-atreid-heard-euripides",
-            "greek-atreid-roads-heard"
-          ],
-          "item": [
-            "greek-agora-cheese"
-          ],
-          "place": [
-            "greek-argive-farm"
-          ],
-          "resident": [
-            "greek-electra-euripides"
-          ]
-        },
-        "at": "greek-argive-farm",
-        "subject": "greek-electra-euripides",
-        "on": "give",
-        "sets": [
-          "greek-atreid-refusal-recorded"
-        ],
-        "clears": [],
-        "chooses": [
-          "greek-atreid-response=refusal"
-        ],
-        "gives": [],
-        "retires": [
-          "greek-agora-cheese"
         ]
       },
       {
@@ -11103,15 +10249,11 @@
           "op": "and",
           "of": [
             {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            },
-            {
               "op": "or",
               "of": [
                 {
                   "op": "atom",
-                  "atom": "talked(person=greek-electra-aeschylus)"
+                  "atom": "flag(key=greek-atreid-heard-aeschylus,value=true)"
                 },
                 {
                   "op": "atom",
@@ -11129,27 +10271,22 @@
             }
           ]
         },
-        "words": "greek-atreid-account chosen as aeschylus and (the traveler has talked to Electra or the traveler has talked to Cassandra or greek-story-aeschylus-agamemnon-outcome chosen as first or greek-story-aeschylus-agamemnon-outcome chosen as second)",
-        "ids": "greek-atreid-account chosen as aeschylus and (the traveler has talked to greek-electra-aeschylus or the traveler has talked to greek-story-aeschylus-agamemnon-second or greek-story-aeschylus-agamemnon-outcome chosen as first or greek-story-aeschylus-agamemnon-outcome chosen as second)",
+        "words": "(greek-atreid-heard-aeschylus is set or the traveler has talked to Cassandra or greek-story-aeschylus-agamemnon-outcome chosen as first or greek-story-aeschylus-agamemnon-outcome chosen as second)",
+        "ids": "(greek-atreid-heard-aeschylus is set or the traveler has talked to greek-story-aeschylus-agamemnon-second or greek-story-aeschylus-agamemnon-outcome chosen as first or greek-story-aeschylus-agamemnon-outcome chosen as second)",
         "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)",
           "choice(key=greek-story-aeschylus-agamemnon-outcome,value=first)",
           "choice(key=greek-story-aeschylus-agamemnon-outcome,value=second)",
-          "talked(person=greek-electra-aeschylus)",
+          "flag(key=greek-atreid-heard-aeschylus,value=true)",
           "talked(person=greek-story-aeschylus-agamemnon-second)"
         ],
         "live": [],
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-hearing",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-euripides",
             "greek-atreid-euripides-hearing",
             "greek-atreid-euripides-refusal",
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
             "greek-atreid-sophocles-hearing",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
@@ -11165,9 +10302,6 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
-            "greek-atreid-account=euripides",
-            "greek-atreid-account=sophocles",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-agamemnon-outcome=first",
@@ -11178,7 +10312,6 @@
             "greek-atreid-heard-aeschylus",
             "greek-atreid-heard-euripides",
             "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -11199,22 +10332,9 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argive-farm",
-            "greek-argos-palace",
-            "greek-argos-tomb",
-            "greek-mycenae-palace"
-          ],
           "resident": [
             "greek-aethra",
-            "greek-electra-aeschylus",
-            "greek-electra-euripides",
-            "greek-electra-sophocles",
-            "greek-orestes-aeschylus",
-            "greek-orestes-euripides",
-            "greek-orestes-sophocles",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-first",
             "greek-story-aeschylus-agamemnon-second",
             "greek-theseus"
           ],
@@ -11314,24 +10434,7 @@
         "ids": "",
         "latch": [],
         "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-aeschylus",
-            "greek-atreid-hear-three-roads"
-          ],
-          "choice": [
-            "greek-atreid-account=aeschylus"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ],
-          "place": [
-            "greek-argos-palace"
-          ],
-          "resident": [
-            "greek-story-aeschylus-agamemnon-first"
-          ]
-        },
+        "prerequisites": {},
         "at": "greek-argos-palace",
         "subject": "greek-story-aeschylus-agamemnon-first",
         "on": "talk",
@@ -11375,14 +10478,10 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-hearing",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-euripides",
             "greek-atreid-euripides-hearing",
             "greek-atreid-euripides-refusal",
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
             "greek-atreid-sophocles-hearing",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
@@ -11396,9 +10495,6 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
-            "greek-atreid-account=euripides",
-            "greek-atreid-account=sophocles",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-eumenides-outcome=second"
@@ -11407,7 +10503,6 @@
             "greek-atreid-heard-aeschylus",
             "greek-atreid-heard-euripides",
             "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -11428,22 +10523,9 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argive-farm",
-            "greek-argos-palace",
-            "greek-argos-tomb",
-            "greek-mycenae-palace"
-          ],
           "resident": [
             "greek-aethra",
-            "greek-electra-aeschylus",
-            "greek-electra-euripides",
-            "greek-electra-sophocles",
-            "greek-orestes-aeschylus",
-            "greek-orestes-euripides",
-            "greek-orestes-sophocles",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-first",
             "greek-theseus"
           ],
           "want": [
@@ -11494,14 +10576,10 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-hearing",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-euripides",
             "greek-atreid-euripides-hearing",
             "greek-atreid-euripides-refusal",
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
             "greek-atreid-sophocles-hearing",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
@@ -11515,9 +10593,6 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
-            "greek-atreid-account=euripides",
-            "greek-atreid-account=sophocles",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-eumenides-outcome=second"
@@ -11526,7 +10601,6 @@
             "greek-atreid-heard-aeschylus",
             "greek-atreid-heard-euripides",
             "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -11547,22 +10621,9 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argive-farm",
-            "greek-argos-palace",
-            "greek-argos-tomb",
-            "greek-mycenae-palace"
-          ],
           "resident": [
             "greek-aethra",
-            "greek-electra-aeschylus",
-            "greek-electra-euripides",
-            "greek-electra-sophocles",
-            "greek-orestes-aeschylus",
-            "greek-orestes-euripides",
-            "greek-orestes-sophocles",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-first",
             "greek-story-aeschylus-agamemnon-second",
             "greek-theseus"
           ],
@@ -12890,7 +11951,7 @@
         "live": [],
         "prerequisites": {},
         "at": "greek-argive-jury",
-        "subject": "greek-story-euripides-orestes-first",
+        "subject": "greek-electra-aeschylus",
         "on": "talk",
         "sets": [
           "greek-story-euripides-orestes-heard"
@@ -15144,33 +14205,17 @@
           "of": [
             {
               "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            },
-            {
-              "op": "atom",
               "atom": "flag(key=greek-areopagus-household-evidence-filed,value=false)"
             }
           ]
         },
-        "words": "greek-atreid-account chosen as aeschylus and greek-areopagus-household-evidence-filed is not set",
-        "ids": "greek-atreid-account chosen as aeschylus and greek-areopagus-household-evidence-filed is not set",
+        "words": "greek-areopagus-household-evidence-filed is not set",
+        "ids": "greek-areopagus-household-evidence-filed is not set",
         "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)",
           "flag(key=greek-areopagus-household-evidence-filed,value=false)"
         ],
         "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-aeschylus",
-            "greek-atreid-hear-three-roads"
-          ],
-          "choice": [
-            "greek-atreid-account=aeschylus"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ]
-        },
+        "prerequisites": {},
         "at": "greek-sanctuary",
         "subject": "greek-ismene",
         "on": "talk",
@@ -15188,39 +14233,17 @@
           "of": [
             {
               "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            },
-            {
-              "op": "atom",
               "atom": "flag(key=greek-areopagus-household-evidence-filed,value=false)"
             }
           ]
         },
-        "words": "greek-atreid-account chosen as aeschylus and greek-areopagus-household-evidence-filed is not set",
-        "ids": "greek-atreid-account chosen as aeschylus and greek-areopagus-household-evidence-filed is not set",
+        "words": "greek-areopagus-household-evidence-filed is not set",
+        "ids": "greek-areopagus-household-evidence-filed is not set",
         "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)",
           "flag(key=greek-areopagus-household-evidence-filed,value=false)"
         ],
         "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-aeschylus",
-            "greek-atreid-hear-three-roads"
-          ],
-          "choice": [
-            "greek-atreid-account=aeschylus"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ],
-          "place": [
-            "greek-argos-tomb"
-          ],
-          "resident": [
-            "greek-electra-aeschylus"
-          ]
-        },
+        "prerequisites": {},
         "at": "greek-argos-tomb",
         "subject": "greek-electra-aeschylus",
         "on": "talk",
@@ -15252,14 +14275,10 @@
           "act": [
             "greek-anoint-polynices",
             "greek-areopagus-file-atreid-evidence",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-hearing",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-euripides",
             "greek-atreid-euripides-hearing",
             "greek-atreid-euripides-refusal",
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
             "greek-atreid-sophocles-hearing",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
@@ -15275,9 +14294,6 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
-            "greek-atreid-account=euripides",
-            "greek-atreid-account=sophocles",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-agamemnon-outcome=first",
@@ -15289,7 +14305,6 @@
             "greek-atreid-heard-aeschylus",
             "greek-atreid-heard-euripides",
             "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -15310,23 +14325,10 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argive-farm",
-            "greek-argos-palace",
-            "greek-argos-tomb",
-            "greek-mycenae-palace"
-          ],
           "resident": [
             "greek-aethra",
             "greek-cilissa",
-            "greek-electra-aeschylus",
-            "greek-electra-euripides",
-            "greek-electra-sophocles",
-            "greek-orestes-aeschylus",
-            "greek-orestes-euripides",
-            "greek-orestes-sophocles",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-first",
             "greek-story-aeschylus-agamemnon-second",
             "greek-theseus"
           ],
@@ -15368,14 +14370,10 @@
           "act": [
             "greek-anoint-polynices",
             "greek-areopagus-file-atreid-evidence",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-hearing",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-euripides",
             "greek-atreid-euripides-hearing",
             "greek-atreid-euripides-refusal",
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
             "greek-atreid-sophocles-hearing",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
@@ -15392,9 +14390,6 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
-            "greek-atreid-account=euripides",
-            "greek-atreid-account=sophocles",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-agamemnon-outcome=first",
@@ -15407,7 +14402,6 @@
             "greek-atreid-heard-aeschylus",
             "greek-atreid-heard-euripides",
             "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -15428,23 +14422,10 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argive-farm",
-            "greek-argos-palace",
-            "greek-argos-tomb",
-            "greek-mycenae-palace"
-          ],
           "resident": [
             "greek-aethra",
             "greek-cilissa",
-            "greek-electra-aeschylus",
-            "greek-electra-euripides",
-            "greek-electra-sophocles",
-            "greek-orestes-aeschylus",
-            "greek-orestes-euripides",
-            "greek-orestes-sophocles",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-first",
             "greek-story-aeschylus-agamemnon-second",
             "greek-theseus"
           ],
@@ -15472,18 +14453,13 @@
           "of": [
             {
               "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            },
-            {
-              "op": "atom",
               "atom": "receipt(choiceId=greek-areopagus-hear-cilissa)"
             }
           ]
         },
-        "words": "greek-atreid-account chosen as aeschylus and greek-areopagus-hear-cilissa has happened",
-        "ids": "greek-atreid-account chosen as aeschylus and greek-areopagus-hear-cilissa has happened",
+        "words": "greek-areopagus-hear-cilissa has happened",
+        "ids": "greek-areopagus-hear-cilissa has happened",
         "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)",
           "receipt(choiceId=greek-areopagus-hear-cilissa)"
         ],
         "live": [],
@@ -15492,14 +14468,10 @@
             "greek-anoint-polynices",
             "greek-areopagus-file-atreid-evidence",
             "greek-areopagus-hear-cilissa",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-hearing",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-euripides",
             "greek-atreid-euripides-hearing",
             "greek-atreid-euripides-refusal",
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
             "greek-atreid-sophocles-hearing",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
@@ -15516,9 +14488,6 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
-            "greek-atreid-account=euripides",
-            "greek-atreid-account=sophocles",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-agamemnon-outcome=first",
@@ -15531,7 +14500,6 @@
             "greek-atreid-heard-aeschylus",
             "greek-atreid-heard-euripides",
             "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -15552,23 +14520,10 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argive-farm",
-            "greek-argos-palace",
-            "greek-argos-tomb",
-            "greek-mycenae-palace"
-          ],
           "resident": [
             "greek-aethra",
             "greek-cilissa",
-            "greek-electra-aeschylus",
-            "greek-electra-euripides",
-            "greek-electra-sophocles",
-            "greek-orestes-aeschylus",
-            "greek-orestes-euripides",
-            "greek-orestes-sophocles",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-first",
             "greek-story-aeschylus-agamemnon-second",
             "greek-theseus"
           ],
@@ -15610,14 +14565,10 @@
             "greek-areopagus-file-atreid-evidence",
             "greek-areopagus-hear-cilissa",
             "greek-areopagus-open-witness-bench",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-hearing",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-euripides",
             "greek-atreid-euripides-hearing",
             "greek-atreid-euripides-refusal",
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
             "greek-atreid-sophocles-hearing",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
@@ -15634,9 +14585,6 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
-            "greek-atreid-account=euripides",
-            "greek-atreid-account=sophocles",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-agamemnon-outcome=first",
@@ -15649,7 +14597,6 @@
             "greek-atreid-heard-aeschylus",
             "greek-atreid-heard-euripides",
             "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -15670,23 +14617,10 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argive-farm",
-            "greek-argos-palace",
-            "greek-argos-tomb",
-            "greek-mycenae-palace"
-          ],
           "resident": [
             "greek-aethra",
             "greek-cilissa",
-            "greek-electra-aeschylus",
-            "greek-electra-euripides",
-            "greek-electra-sophocles",
-            "greek-orestes-aeschylus",
-            "greek-orestes-euripides",
-            "greek-orestes-sophocles",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-first",
             "greek-story-aeschylus-agamemnon-second",
             "greek-theseus"
           ],
@@ -16247,48 +15181,6 @@
             "to": "greek-courtyard"
           }
         ]
-      },
-      {
-        "id": "act:greek-atreid-euripides",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-atreid-account)"
-            },
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-atreid-roads-heard,value=true)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account not chosen yet and greek-atreid-roads-heard is set",
-        "ids": "greek-atreid-account not chosen yet and greek-atreid-roads-heard is set",
-        "latch": [
-          "choice_unset(key=greek-atreid-account)",
-          "flag(key=greek-atreid-roads-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-hear-three-roads"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ]
-        },
-        "at": "greek-courtyard",
-        "subject": "greek-baker",
-        "on": "talk",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-atreid-account=euripides"
-        ],
-        "gives": [],
-        "retires": []
       },
       {
         "id": "act:greek-story-euripides-hippolytus-hear",
@@ -16939,7 +15831,7 @@
           ]
         },
         "at": "greek-argive-jury",
-        "subject": "greek-story-euripides-orestes-first",
+        "subject": "greek-electra-aeschylus",
         "on": "talk",
         "sets": [],
         "clears": [],
@@ -17437,10 +16329,6 @@
           "of": [
             {
               "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            },
-            {
-              "op": "atom",
               "atom": "choice(key=greek-atreid-response,value=hearing)"
             },
             {
@@ -17449,10 +16337,9 @@
             }
           ]
         },
-        "words": "greek-atreid-account chosen as aeschylus and greek-atreid-response chosen as hearing and the traveler has talked to Electra",
-        "ids": "greek-atreid-account chosen as aeschylus and greek-atreid-response chosen as hearing and the traveler has talked to greek-electra-aeschylus",
+        "words": "greek-atreid-response chosen as hearing and the traveler has talked to Electra",
+        "ids": "greek-atreid-response chosen as hearing and the traveler has talked to greek-electra-aeschylus",
         "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)",
           "choice(key=greek-atreid-response,value=hearing)",
           "talked(person=greek-electra-aeschylus)"
         ],
@@ -17460,13 +16347,9 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-hearing",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-euripides",
             "greek-atreid-euripides-hearing",
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
             "greek-atreid-sophocles-hearing",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
@@ -17478,9 +16361,6 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
-            "greek-atreid-account=euripides",
-            "greek-atreid-account=sophocles",
             "greek-atreid-response=hearing",
             "greek-story-aeschylus-eumenides-outcome=second"
           ],
@@ -17488,7 +16368,6 @@
             "greek-atreid-heard-aeschylus",
             "greek-atreid-heard-euripides",
             "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -17507,19 +16386,8 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argive-farm",
-            "greek-argos-tomb",
-            "greek-mycenae-palace"
-          ],
           "resident": [
             "greek-aethra",
-            "greek-electra-aeschylus",
-            "greek-electra-euripides",
-            "greek-electra-sophocles",
-            "greek-orestes-aeschylus",
-            "greek-orestes-euripides",
-            "greek-orestes-sophocles",
             "greek-polynices-shade",
             "greek-theseus"
           ],
@@ -17563,14 +16431,10 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-hearing",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-euripides",
             "greek-atreid-euripides-hearing",
             "greek-atreid-euripides-refusal",
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
             "greek-atreid-sophocles-hearing",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
@@ -17585,9 +16449,6 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
-            "greek-atreid-account=euripides",
-            "greek-atreid-account=sophocles",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-agamemnon-outcome=second",
@@ -17597,7 +16458,6 @@
             "greek-atreid-heard-aeschylus",
             "greek-atreid-heard-euripides",
             "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -17618,22 +16478,9 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argive-farm",
-            "greek-argos-palace",
-            "greek-argos-tomb",
-            "greek-mycenae-palace"
-          ],
           "resident": [
             "greek-aethra",
-            "greek-electra-aeschylus",
-            "greek-electra-euripides",
-            "greek-electra-sophocles",
-            "greek-orestes-aeschylus",
-            "greek-orestes-euripides",
-            "greek-orestes-sophocles",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-first",
             "greek-story-aeschylus-agamemnon-second",
             "greek-theseus"
           ],
@@ -18350,9 +17197,7 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-hear-three-roads",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
             "greek-shroud-polynices",
@@ -18361,12 +17206,10 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
             "greek-story-aeschylus-eumenides-outcome=second"
           ],
           "flag": [
             "greek-atreid-heard-aeschylus",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -18382,11 +17225,7 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argos-tomb"
-          ],
           "resident": [
-            "greek-electra-aeschylus",
             "greek-polynices-shade"
           ],
           "want": [
@@ -18426,9 +17265,7 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-hear-three-roads",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
             "greek-shroud-polynices",
@@ -18437,12 +17274,10 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
             "greek-story-aeschylus-eumenides-outcome=second"
           ],
           "flag": [
             "greek-atreid-heard-aeschylus",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -18458,11 +17293,7 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argos-tomb"
-          ],
           "resident": [
-            "greek-electra-aeschylus",
             "greek-polynices-shade"
           ],
           "want": [
@@ -18529,18 +17360,13 @@
           "of": [
             {
               "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            },
-            {
-              "op": "atom",
               "atom": "flag(key=greek-areopagus-household-evidence-filed,value=true)"
             }
           ]
         },
-        "words": "greek-atreid-account chosen as aeschylus and greek-areopagus-household-evidence-filed is set",
-        "ids": "greek-atreid-account chosen as aeschylus and greek-areopagus-household-evidence-filed is set",
+        "words": "greek-areopagus-household-evidence-filed is set",
+        "ids": "greek-areopagus-household-evidence-filed is set",
         "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)",
           "flag(key=greek-areopagus-household-evidence-filed,value=true)"
         ],
         "live": [],
@@ -18548,14 +17374,10 @@
           "act": [
             "greek-anoint-polynices",
             "greek-areopagus-file-atreid-evidence",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-hearing",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-euripides",
             "greek-atreid-euripides-hearing",
             "greek-atreid-euripides-refusal",
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
             "greek-atreid-sophocles-hearing",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
@@ -18571,9 +17393,6 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
-            "greek-atreid-account=euripides",
-            "greek-atreid-account=sophocles",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-agamemnon-outcome=first",
@@ -18585,7 +17404,6 @@
             "greek-atreid-heard-aeschylus",
             "greek-atreid-heard-euripides",
             "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -18606,22 +17424,9 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argive-farm",
-            "greek-argos-palace",
-            "greek-argos-tomb",
-            "greek-mycenae-palace"
-          ],
           "resident": [
             "greek-aethra",
-            "greek-electra-aeschylus",
-            "greek-electra-euripides",
-            "greek-electra-sophocles",
-            "greek-orestes-aeschylus",
-            "greek-orestes-euripides",
-            "greek-orestes-sophocles",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-first",
             "greek-story-aeschylus-agamemnon-second",
             "greek-theseus"
           ],
@@ -18649,33 +17454,17 @@
           "of": [
             {
               "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            },
-            {
-              "op": "atom",
               "atom": "flag(key=greek-areopagus-household-evidence-filed,value=false)"
             }
           ]
         },
-        "words": "greek-atreid-account chosen as aeschylus and greek-areopagus-household-evidence-filed is not set",
-        "ids": "greek-atreid-account chosen as aeschylus and greek-areopagus-household-evidence-filed is not set",
+        "words": "greek-areopagus-household-evidence-filed is not set",
+        "ids": "greek-areopagus-household-evidence-filed is not set",
         "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)",
           "flag(key=greek-areopagus-household-evidence-filed,value=false)"
         ],
         "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-aeschylus",
-            "greek-atreid-hear-three-roads"
-          ],
-          "choice": [
-            "greek-atreid-account=aeschylus"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ]
-        },
+        "prerequisites": {},
         "at": "greek-areopagus",
         "subject": "greek-story-aeschylus-eumenides-first",
         "on": "talk",
@@ -18717,14 +17506,10 @@
           "act": [
             "greek-anoint-polynices",
             "greek-areopagus-file-atreid-evidence",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-hearing",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-euripides",
             "greek-atreid-euripides-hearing",
             "greek-atreid-euripides-refusal",
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
             "greek-atreid-sophocles-hearing",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
@@ -18740,9 +17525,6 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
-            "greek-atreid-account=euripides",
-            "greek-atreid-account=sophocles",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-agamemnon-outcome=first",
@@ -18754,7 +17536,6 @@
             "greek-atreid-heard-aeschylus",
             "greek-atreid-heard-euripides",
             "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -18775,22 +17556,9 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argive-farm",
-            "greek-argos-palace",
-            "greek-argos-tomb",
-            "greek-mycenae-palace"
-          ],
           "resident": [
             "greek-aethra",
-            "greek-electra-aeschylus",
-            "greek-electra-euripides",
-            "greek-electra-sophocles",
-            "greek-orestes-aeschylus",
-            "greek-orestes-euripides",
-            "greek-orestes-sophocles",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-first",
             "greek-story-aeschylus-agamemnon-second",
             "greek-theseus"
           ],
@@ -18855,14 +17623,10 @@
           "act": [
             "greek-anoint-polynices",
             "greek-areopagus-file-atreid-evidence",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-hearing",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-euripides",
             "greek-atreid-euripides-hearing",
             "greek-atreid-euripides-refusal",
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
             "greek-atreid-sophocles-hearing",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
@@ -18878,9 +17642,6 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
-            "greek-atreid-account=euripides",
-            "greek-atreid-account=sophocles",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-agamemnon-outcome=first",
@@ -18892,7 +17653,6 @@
             "greek-atreid-heard-aeschylus",
             "greek-atreid-heard-euripides",
             "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -18913,22 +17673,9 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argive-farm",
-            "greek-argos-palace",
-            "greek-argos-tomb",
-            "greek-mycenae-palace"
-          ],
           "resident": [
             "greek-aethra",
-            "greek-electra-aeschylus",
-            "greek-electra-euripides",
-            "greek-electra-sophocles",
-            "greek-orestes-aeschylus",
-            "greek-orestes-euripides",
-            "greek-orestes-sophocles",
             "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-first",
             "greek-story-aeschylus-agamemnon-second",
             "greek-theseus"
           ],
@@ -19004,7 +17751,7 @@
           "of": [
             {
               "op": "atom",
-              "atom": "talked(person=greek-story-euripides-orestes-first)"
+              "atom": "talked(person=greek-electra-aeschylus)"
             },
             {
               "op": "atom",
@@ -19013,10 +17760,10 @@
           ]
         },
         "words": "the traveler has talked to Electra and greek-story-euripides-orestes-outcome chosen as first",
-        "ids": "the traveler has talked to greek-story-euripides-orestes-first and greek-story-euripides-orestes-outcome chosen as first",
+        "ids": "the traveler has talked to greek-electra-aeschylus and greek-story-euripides-orestes-outcome chosen as first",
         "latch": [
           "choice(key=greek-story-euripides-orestes-outcome,value=first)",
-          "talked(person=greek-story-euripides-orestes-first)"
+          "talked(person=greek-electra-aeschylus)"
         ],
         "live": [],
         "prerequisites": {
@@ -19032,7 +17779,7 @@
           ]
         },
         "at": "greek-argive-jury",
-        "subject": "greek-story-euripides-orestes-first",
+        "subject": "greek-electra-aeschylus",
         "on": "talk",
         "sets": [],
         "clears": [],
@@ -19048,7 +17795,7 @@
           "of": [
             {
               "op": "atom",
-              "atom": "talked(person=greek-story-euripides-orestes-first)"
+              "atom": "talked(person=greek-electra-aeschylus)"
             },
             {
               "op": "atom",
@@ -19057,10 +17804,10 @@
           ]
         },
         "words": "the traveler has talked to Electra and greek-story-euripides-orestes-outcome chosen as second",
-        "ids": "the traveler has talked to greek-story-euripides-orestes-first and greek-story-euripides-orestes-outcome chosen as second",
+        "ids": "the traveler has talked to greek-electra-aeschylus and greek-story-euripides-orestes-outcome chosen as second",
         "latch": [
           "choice(key=greek-story-euripides-orestes-outcome,value=second)",
-          "talked(person=greek-story-euripides-orestes-first)"
+          "talked(person=greek-electra-aeschylus)"
         ],
         "live": [],
         "prerequisites": {
@@ -19812,7 +18559,7 @@
           ]
         },
         "at": "greek-argive-jury",
-        "subject": "greek-story-euripides-orestes-first",
+        "subject": "greek-electra-aeschylus",
         "on": "talk",
         "sets": [],
         "clears": [],
@@ -20411,30 +19158,21 @@
           "of": [
             {
               "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=euripides)"
-            },
-            {
-              "op": "atom",
               "atom": "choice(key=greek-atreid-response,value=refusal)"
             }
           ]
         },
-        "words": "greek-atreid-account chosen as euripides and greek-atreid-response chosen as refusal",
-        "ids": "greek-atreid-account chosen as euripides and greek-atreid-response chosen as refusal",
+        "words": "greek-atreid-response chosen as refusal",
+        "ids": "greek-atreid-response chosen as refusal",
         "latch": [
-          "choice(key=greek-atreid-account,value=euripides)",
           "choice(key=greek-atreid-response,value=refusal)"
         ],
         "live": [],
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-euripides",
             "greek-atreid-euripides-refusal",
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
@@ -20446,9 +19184,6 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
-            "greek-atreid-account=euripides",
-            "greek-atreid-account=sophocles",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-eumenides-outcome=second"
           ],
@@ -20456,7 +19191,6 @@
             "greek-atreid-heard-aeschylus",
             "greek-atreid-heard-euripides",
             "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -20475,16 +19209,8 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argive-farm",
-            "greek-argos-tomb",
-            "greek-mycenae-palace"
-          ],
           "resident": [
             "greek-aethra",
-            "greek-electra-aeschylus",
-            "greek-electra-euripides",
-            "greek-electra-sophocles",
             "greek-polynices-shade",
             "greek-theseus"
           ],
@@ -20717,30 +19443,21 @@
           "of": [
             {
               "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=sophocles)"
-            },
-            {
-              "op": "atom",
               "atom": "choice(key=greek-atreid-response,value=refusal)"
             }
           ]
         },
-        "words": "greek-atreid-account chosen as sophocles and greek-atreid-response chosen as refusal",
-        "ids": "greek-atreid-account chosen as sophocles and greek-atreid-response chosen as refusal",
+        "words": "greek-atreid-response chosen as refusal",
+        "ids": "greek-atreid-response chosen as refusal",
         "latch": [
-          "choice(key=greek-atreid-account,value=sophocles)",
           "choice(key=greek-atreid-response,value=refusal)"
         ],
         "live": [],
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-euripides",
             "greek-atreid-euripides-refusal",
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
@@ -20752,9 +19469,6 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
-            "greek-atreid-account=euripides",
-            "greek-atreid-account=sophocles",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-eumenides-outcome=second"
           ],
@@ -20762,7 +19476,6 @@
             "greek-atreid-heard-aeschylus",
             "greek-atreid-heard-euripides",
             "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -20781,16 +19494,8 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argive-farm",
-            "greek-argos-tomb",
-            "greek-mycenae-palace"
-          ],
           "resident": [
             "greek-aethra",
-            "greek-electra-aeschylus",
-            "greek-electra-euripides",
-            "greek-electra-sophocles",
             "greek-polynices-shade",
             "greek-theseus"
           ],
@@ -20829,9 +19534,7 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-hear-three-roads",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
             "greek-polynices-grave-offering",
@@ -20841,12 +19544,10 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
             "greek-story-aeschylus-eumenides-outcome=second"
           ],
           "flag": [
             "greek-atreid-heard-aeschylus",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-honey-offered",
@@ -20863,11 +19564,7 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argos-tomb"
-          ],
           "resident": [
-            "greek-electra-aeschylus",
             "greek-polynices-shade"
           ],
           "want": [
@@ -20905,9 +19602,7 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
-            "greek-atreid-aeschylus",
             "greek-atreid-aeschylus-refusal",
-            "greek-atreid-hear-three-roads",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
             "greek-shroud-polynices",
@@ -20916,12 +19611,10 @@
             "greek-story-aeschylus-eumenides-second-answer"
           ],
           "choice": [
-            "greek-atreid-account=aeschylus",
             "greek-story-aeschylus-eumenides-outcome=second"
           ],
           "flag": [
             "greek-atreid-heard-aeschylus",
-            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-veiled",
@@ -20937,11 +19630,7 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-wool-fillets"
           ],
-          "place": [
-            "greek-argos-tomb"
-          ],
           "resident": [
-            "greek-electra-aeschylus",
             "greek-polynices-shade"
           ],
           "want": [
@@ -20966,40 +19655,22 @@
           "of": [
             {
               "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            },
-            {
-              "op": "atom",
               "atom": "flag(key=greek-atreid-heard-aeschylus,value=true)"
             }
           ]
         },
-        "words": "greek-atreid-account chosen as aeschylus and greek-atreid-heard-aeschylus is set",
-        "ids": "greek-atreid-account chosen as aeschylus and greek-atreid-heard-aeschylus is set",
+        "words": "greek-atreid-heard-aeschylus is set",
+        "ids": "greek-atreid-heard-aeschylus is set",
         "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)",
           "flag(key=greek-atreid-heard-aeschylus,value=true)"
         ],
         "live": [],
         "prerequisites": {
           "act": [
-            "greek-atreid-aeschylus",
-            "greek-atreid-hear-three-roads",
             "greek-hear-electra-aeschylus"
           ],
-          "choice": [
-            "greek-atreid-account=aeschylus"
-          ],
           "flag": [
-            "greek-atreid-heard-aeschylus",
-            "greek-atreid-roads-heard"
-          ],
-          "place": [
-            "greek-argos-palace",
-            "greek-argos-tomb"
-          ],
-          "resident": [
-            "greek-electra-aeschylus"
+            "greek-atreid-heard-aeschylus"
           ]
         },
         "at": "greek-argos-palace",
@@ -21292,6 +19963,22 @@
         "kind": "item",
         "target": "greek-bread",
         "items": []
+      },
+      {
+        "avatar": "greek-electra-aeschylus",
+        "kind": "place",
+        "target": "greek-argive-farm",
+        "items": [
+          "greek-agora-cheese"
+        ]
+      },
+      {
+        "avatar": "greek-orestes-aeschylus",
+        "kind": "place",
+        "target": "greek-argive-farm",
+        "items": [
+          "greek-agora-cheese"
+        ]
       },
       {
         "avatar": "greek-cilissa",
@@ -21983,6 +20670,7 @@
         ],
         "clearedBy": [],
         "readBy": [
+          "act:greek-areopagus-file-atreid-evidence",
           "act:greek-argos-palace-honey-supply",
           "act:greek-atreid-aeschylus-hearing",
           "act:greek-atreid-aeschylus-refusal",
@@ -22106,76 +20794,6 @@
         "readBy": [],
         "gates": [],
         "acts": []
-      },
-      "greek-atreid-roads-heard": {
-        "kind": "latch",
-        "setBy": [
-          "act:greek-atreid-hear-three-roads"
-        ],
-        "clearedBy": [],
-        "readBy": [
-          "act:greek-atreid-aeschylus",
-          "act:greek-atreid-euripides",
-          "act:greek-atreid-sophocles"
-        ],
-        "gates": [
-          "place:greek-argos-palace",
-          "place:greek-argos-tomb",
-          "place:greek-mycenae-palace",
-          "place:greek-argive-farm",
-          "route:greek-argolid-road>greek-argos-tomb",
-          "route:greek-argive-jury>greek-mycenae-palace",
-          "route:greek-argive-jury>greek-argive-farm",
-          "route:greek-argos-tomb>greek-argos-palace",
-          "resident:greek-electra-aeschylus",
-          "resident:greek-orestes-aeschylus",
-          "resident:greek-cilissa",
-          "resident:greek-electra-sophocles",
-          "resident:greek-orestes-sophocles",
-          "resident:greek-electra-euripides",
-          "resident:greek-orestes-euripides",
-          "resident:greek-story-aeschylus-agamemnon-first",
-          "resident:greek-story-aeschylus-agamemnon-second",
-          "item:greek-story-aeschylus-agamemnon-object",
-          "item:greek-antigone-grave-honey"
-        ],
-        "acts": [
-          "act:greek-atreid-aeschylus",
-          "act:greek-hear-electra-aeschylus",
-          "act:greek-atreid-aeschylus-hearing",
-          "act:greek-atreid-aeschylus-refusal",
-          "act:greek-atreid-sophocles",
-          "act:greek-hear-electra-sophocles",
-          "act:greek-atreid-sophocles-hearing",
-          "act:greek-atreid-sophocles-refusal",
-          "act:greek-hear-electra-euripides",
-          "act:greek-atreid-euripides-hearing",
-          "act:greek-atreid-euripides-refusal",
-          "act:greek-areopagus-file-atreid-evidence",
-          "act:greek-story-aeschylus-agamemnon-hear",
-          "act:greek-story-aeschylus-agamemnon-first-answer",
-          "act:greek-story-aeschylus-agamemnon-second-answer",
-          "act:greek-ismene-point-to-argos-evidence",
-          "act:greek-electra-point-to-athenas-court",
-          "act:greek-cilissa-agrees-to-testify",
-          "act:greek-areopagus-hear-cilissa",
-          "act:greek-areopagus-open-witness-bench",
-          "act:greek-areopagus-show-witness-bench",
-          "act:greek-atreid-euripides",
-          "act:greek-argos-hear-tomb-witness",
-          "act:greek-argos-sit-with-cassandra",
-          "act:greek-polynices-grave-offering",
-          "act:greek-electra-tomb-offering",
-          "act:greek-areopagus-admit-atreid-witnesses",
-          "act:greek-areopagus-explain-household-proof",
-          "act:greek-areopagus-question-from-tomb",
-          "act:greek-areopagus-question-from-palace",
-          "act:greek-farmhouse-departure-loaf-supply",
-          "act:greek-mycenae-electra-watch-bread-supply",
-          "act:greek-antigone-grave-honey-supply",
-          "act:greek-aeschylean-electra-offering-supply",
-          "act:greek-argos-palace-honey-supply"
-        ]
       },
       "greek-burial-performed": {
         "kind": "latch",
@@ -24805,22 +23423,19 @@
         "resident:greek-polynices-hollow"
       ],
       "act:greek-areopagus-admit-atreid-witnesses": [
-        "choice:greek-atreid-account=aeschylus",
         "flag:greek-areopagus-household-evidence-filed",
         "place:greek-areopagus",
         "resident:greek-story-aeschylus-eumenides-second"
       ],
       "act:greek-areopagus-explain-household-proof": [
-        "choice:greek-atreid-account=aeschylus",
         "place:greek-areopagus",
         "resident:greek-story-aeschylus-eumenides-first"
       ],
       "act:greek-areopagus-file-atreid-evidence": [
-        "choice:greek-atreid-account=aeschylus",
         "choice:greek-story-aeschylus-agamemnon-outcome=first",
         "choice:greek-story-aeschylus-agamemnon-outcome=second",
+        "flag:greek-atreid-heard-aeschylus",
         "place:greek-areopagus",
-        "resident:greek-electra-aeschylus",
         "resident:greek-story-aeschylus-agamemnon-second",
         "resident:greek-story-aeschylus-eumenides-first"
       ],
@@ -24836,7 +23451,6 @@
       ],
       "act:greek-areopagus-open-witness-bench": [
         "act:greek-areopagus-hear-cilissa",
-        "choice:greek-atreid-account=aeschylus",
         "place:greek-areopagus",
         "resident:greek-story-aeschylus-eumenides-second"
       ],
@@ -24862,23 +23476,21 @@
       "act:greek-argos-admit-appeal": [
         "choice:greek-story-euripides-orestes-outcome=first",
         "place:greek-argive-jury",
-        "resident:greek-story-euripides-orestes-first"
+        "resident:greek-electra-aeschylus"
       ],
       "act:greek-argos-hear-family-plea": [
         "choice:greek-story-euripides-orestes-outcome=second",
         "place:greek-argive-jury",
-        "resident:greek-story-euripides-orestes-first",
+        "resident:greek-electra-aeschylus",
         "resident:greek-story-euripides-orestes-second"
       ],
       "act:greek-argos-hear-tomb-witness": [
-        "choice:greek-atreid-account=aeschylus",
         "choice:greek-atreid-response=hearing",
         "place:greek-argos-tomb",
         "resident:greek-electra-aeschylus",
         "resident:greek-orestes-aeschylus"
       ],
       "act:greek-argos-palace-honey-supply": [
-        "choice:greek-atreid-account=aeschylus",
         "flag:greek-atreid-heard-aeschylus",
         "place:greek-argos-palace",
         "resident:greek-argos-palace"
@@ -24894,66 +23506,41 @@
         "place:greek-assembly",
         "resident:greek-story-aristophanes-assemblywomen-first"
       ],
-      "act:greek-atreid-aeschylus": [
-        "flag:greek-atreid-roads-heard",
-        "place:greek-sanctuary",
-        "resident:greek-ismene"
-      ],
       "act:greek-atreid-aeschylus-hearing": [
-        "choice:greek-atreid-account=aeschylus",
         "flag:greek-atreid-heard-aeschylus",
         "item:greek-antigone-grave-honey",
         "place:greek-argos-tomb",
         "resident:greek-orestes-aeschylus"
       ],
       "act:greek-atreid-aeschylus-refusal": [
-        "choice:greek-atreid-account=aeschylus",
         "flag:greek-atreid-heard-aeschylus",
         "item:greek-antigone-grave-honey",
         "place:greek-argos-tomb",
         "resident:greek-electra-aeschylus"
       ],
-      "act:greek-atreid-euripides": [
-        "flag:greek-atreid-roads-heard",
-        "place:greek-courtyard",
-        "resident:greek-baker"
-      ],
       "act:greek-atreid-euripides-hearing": [
-        "choice:greek-atreid-account=euripides",
         "flag:greek-atreid-heard-euripides",
         "item:greek-agora-cheese",
         "place:greek-argive-farm",
-        "resident:greek-orestes-euripides"
+        "resident:greek-orestes-aeschylus"
       ],
       "act:greek-atreid-euripides-refusal": [
-        "choice:greek-atreid-account=euripides",
         "flag:greek-atreid-heard-euripides",
         "item:greek-agora-cheese",
         "place:greek-argive-farm",
-        "resident:greek-electra-euripides"
-      ],
-      "act:greek-atreid-hear-three-roads": [
-        "place:greek-argolid-road",
-        "resident:greek-argolid-road"
-      ],
-      "act:greek-atreid-sophocles": [
-        "flag:greek-atreid-roads-heard",
-        "place:greek-palace",
-        "resident:greek-creon"
+        "resident:greek-electra-aeschylus"
       ],
       "act:greek-atreid-sophocles-hearing": [
-        "choice:greek-atreid-account=sophocles",
         "flag:greek-atreid-heard-sophocles",
         "item:greek-ash-urn",
         "place:greek-mycenae-palace",
-        "resident:greek-orestes-sophocles"
+        "resident:greek-orestes-aeschylus"
       ],
       "act:greek-atreid-sophocles-refusal": [
-        "choice:greek-atreid-account=sophocles",
         "flag:greek-atreid-heard-sophocles",
         "item:greek-ash-urn",
         "place:greek-mycenae-palace",
-        "resident:greek-electra-sophocles"
+        "resident:greek-electra-aeschylus"
       ],
       "act:greek-bury-jocasta": [
         "flag:greek-jocasta-veiled",
@@ -25034,7 +23621,6 @@
         "resident:greek-baker"
       ],
       "act:greek-electra-point-to-athenas-court": [
-        "choice:greek-atreid-account=aeschylus",
         "place:greek-argos-tomb",
         "resident:greek-electra-aeschylus"
       ],
@@ -25054,7 +23640,6 @@
         "resident:greek-piraeus"
       ],
       "act:greek-farmhouse-departure-loaf-supply": [
-        "choice:greek-atreid-account=euripides",
         "choice:greek-atreid-response=refusal",
         "place:greek-argive-farm",
         "resident:greek-argive-farm"
@@ -25081,19 +23666,16 @@
         "resident:greek-guard"
       ],
       "act:greek-hear-electra-aeschylus": [
-        "choice:greek-atreid-account=aeschylus",
         "place:greek-argos-tomb",
         "resident:greek-electra-aeschylus"
       ],
       "act:greek-hear-electra-euripides": [
-        "choice:greek-atreid-account=euripides",
         "place:greek-argive-farm",
-        "resident:greek-electra-euripides"
+        "resident:greek-electra-aeschylus"
       ],
       "act:greek-hear-electra-sophocles": [
-        "choice:greek-atreid-account=sophocles",
         "place:greek-mycenae-palace",
-        "resident:greek-electra-sophocles"
+        "resident:greek-electra-aeschylus"
       ],
       "act:greek-hear-helen-egypt": [
         "choice:greek-helen-account=egypt",
@@ -25211,7 +23793,6 @@
         "resident:greek-scythian-crag"
       ],
       "act:greek-ismene-point-to-argos-evidence": [
-        "choice:greek-atreid-account=aeschylus",
         "place:greek-sanctuary",
         "resident:greek-ismene"
       ],
@@ -25248,7 +23829,6 @@
         "resident:greek-patroclus"
       ],
       "act:greek-mycenae-electra-watch-bread-supply": [
-        "choice:greek-atreid-account=sophocles",
         "choice:greek-atreid-response=refusal",
         "place:greek-mycenae-palace",
         "resident:greek-mycenae-palace"
@@ -25897,11 +24477,11 @@
       "act:greek-story-euripides-orestes-first-answer": [
         "flag:greek-story-euripides-orestes-heard",
         "place:greek-argive-jury",
-        "resident:greek-story-euripides-orestes-first"
+        "resident:greek-electra-aeschylus"
       ],
       "act:greek-story-euripides-orestes-hear": [
         "place:greek-argive-jury",
-        "resident:greek-story-euripides-orestes-first"
+        "resident:greek-electra-aeschylus"
       ],
       "act:greek-story-euripides-orestes-second-answer": [
         "flag:greek-story-euripides-orestes-heard",
@@ -26022,7 +24602,7 @@
       "act:greek-tauris-deliver-letter": [
         "act:greek-tauris-entrust-letter",
         "place:greek-argive-jury",
-        "resident:greek-story-euripides-orestes-first"
+        "resident:greek-electra-aeschylus"
       ],
       "act:greek-tauris-entrust-letter": [
         "choice:greek-story-euripides-tauris-outcome=first",
@@ -26106,15 +24686,6 @@
       ],
       "choice:greek-ajax-route=public": [
         "act:greek-ajax-choose-public"
-      ],
-      "choice:greek-atreid-account=aeschylus": [
-        "act:greek-atreid-aeschylus"
-      ],
-      "choice:greek-atreid-account=euripides": [
-        "act:greek-atreid-euripides"
-      ],
-      "choice:greek-atreid-account=sophocles": [
-        "act:greek-atreid-sophocles"
       ],
       "choice:greek-atreid-response=hearing": [
         "act:greek-atreid-aeschylus-hearing",
@@ -26445,9 +25016,6 @@
         "act:greek-atreid-euripides-refusal",
         "act:greek-atreid-sophocles-refusal"
       ],
-      "flag:greek-atreid-roads-heard": [
-        "act:greek-atreid-hear-three-roads"
-      ],
       "flag:greek-burial-performed": [
         "act:greek-bury-polynices",
         "want:greek-antigone",
@@ -26776,7 +25344,6 @@
         "resident:greek-story-sophocles-women-of-trachis-first"
       ],
       "item:greek-story-aeschylus-agamemnon-object": [
-        "choice:greek-atreid-account=aeschylus",
         "choice:greek-atreid-response=hearing",
         "choice:greek-atreid-response=refusal"
       ],
@@ -26852,20 +25419,8 @@
       "place:greek-ajax-landing": [
         "flag:greek-ajax-open"
       ],
-      "place:greek-argive-farm": [
-        "choice:greek-atreid-account=euripides"
-      ],
-      "place:greek-argos-palace": [
-        "choice:greek-atreid-account=aeschylus"
-      ],
-      "place:greek-argos-tomb": [
-        "choice:greek-atreid-account=aeschylus"
-      ],
       "place:greek-egypt-tomb": [
         "choice:greek-helen-account=egypt"
-      ],
-      "place:greek-mycenae-palace": [
-        "choice:greek-atreid-account=sophocles"
       ],
       "place:greek-trojan-camp-lane": [
         "flag:greek-ajax-open"
@@ -26898,20 +25453,10 @@
         "resident:greek-argive-mother"
       ],
       "resident:greek-cilissa": [
-        "choice:greek-atreid-account=aeschylus",
         "flag:greek-areopagus-household-evidence-filed"
       ],
       "resident:greek-colonus-theseus": [
         "flag:greek-open-door-colonus-daughters-heard"
-      ],
-      "resident:greek-electra-aeschylus": [
-        "choice:greek-atreid-account=aeschylus"
-      ],
-      "resident:greek-electra-euripides": [
-        "choice:greek-atreid-account=euripides"
-      ],
-      "resident:greek-electra-sophocles": [
-        "choice:greek-atreid-account=sophocles"
       ],
       "resident:greek-helen-egypt": [
         "choice:greek-helen-account=egypt"
@@ -26935,26 +25480,13 @@
       "resident:greek-menelaus-troy": [
         "choice:greek-helen-account=troy"
       ],
-      "resident:greek-orestes-aeschylus": [
-        "choice:greek-atreid-account=aeschylus"
-      ],
-      "resident:greek-orestes-euripides": [
-        "choice:greek-atreid-account=euripides"
-      ],
-      "resident:greek-orestes-sophocles": [
-        "choice:greek-atreid-account=sophocles"
-      ],
       "resident:greek-patroclus": [
         "flag:greek-burial-performed",
         "flag:greek-patroclus-met",
         "item:greek-provisions",
         "place:greek-ship"
       ],
-      "resident:greek-story-aeschylus-agamemnon-first": [
-        "choice:greek-atreid-account=aeschylus"
-      ],
       "resident:greek-story-aeschylus-agamemnon-second": [
-        "choice:greek-atreid-account=aeschylus",
         "flag:greek-story-aeschylus-agamemnon-heard"
       ],
       "resident:greek-story-aeschylus-persians-second": [
@@ -27059,22 +25591,6 @@
         "item:greek-olive-branch",
         "resident:greek-story-aristophanes-lysistrata-second"
       ],
-      "route:greek-argive-jury>greek-argive-farm": [
-        "choice:greek-atreid-account=euripides",
-        "resident:greek-baker"
-      ],
-      "route:greek-argive-jury>greek-mycenae-palace": [
-        "choice:greek-atreid-account=sophocles",
-        "resident:greek-creon"
-      ],
-      "route:greek-argolid-road>greek-argos-tomb": [
-        "choice:greek-atreid-account=aeschylus",
-        "resident:greek-ismene"
-      ],
-      "route:greek-argos-tomb>greek-argos-palace": [
-        "choice:greek-atreid-account=aeschylus",
-        "place:greek-argos-palace"
-      ],
       "route:greek-battlefield>greek-polynices-hollow": [
         "flag:greek-polynices-heard",
         "resident:greek-polynices-shade"
@@ -27172,6 +25688,11 @@
         "place:greek-well",
         "resident:greek-elder"
       ],
+      "want:greek-electra-aeschylus": [
+        "item:greek-agora-cheese",
+        "place:greek-argive-farm",
+        "resident:greek-electra-aeschylus"
+      ],
       "want:greek-guard": [
         "resident:greek-guard"
       ],
@@ -27193,6 +25714,11 @@
       ],
       "want:greek-oedipus-guard": [
         "resident:greek-oedipus-guard"
+      ],
+      "want:greek-orestes-aeschylus": [
+        "item:greek-agora-cheese",
+        "place:greek-argive-farm",
+        "resident:greek-orestes-aeschylus"
       ],
       "want:greek-pagasae-pilot": [
         "resident:greek-pagasae-pilot"
@@ -27354,6 +25880,11 @@
       "class": "latch",
       "words": "the drawn quest for greek-academy-workshop is complete"
     },
+    "actor_at(actors=greek-electra-aeschylus,place=greek-argive-farm)": {
+      "kind": "actor_at",
+      "class": "live",
+      "words": "the traveler is at greek-argive-farm"
+    },
     "actor_at(actors=greek-tiresias,place=greek-fates-terrace)": {
       "kind": "actor_at",
       "class": "live",
@@ -27408,11 +25939,6 @@
       "kind": "choice_unset",
       "class": "latch",
       "words": "greek-ajax-route not chosen yet"
-    },
-    "choice_unset(key=greek-atreid-account)": {
-      "kind": "choice_unset",
-      "class": "latch",
-      "words": "greek-atreid-account not chosen yet"
     },
     "choice_unset(key=greek-atreid-response)": {
       "kind": "choice_unset",
@@ -27658,21 +26184,6 @@
       "kind": "choice",
       "class": "latch",
       "words": "greek-ajax-route chosen as public"
-    },
-    "choice(key=greek-atreid-account,value=aeschylus)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-atreid-account chosen as aeschylus"
-    },
-    "choice(key=greek-atreid-account,value=euripides)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-atreid-account chosen as euripides"
-    },
-    "choice(key=greek-atreid-account,value=sophocles)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-atreid-account chosen as sophocles"
     },
     "choice(key=greek-atreid-response,value=hearing)": {
       "kind": "choice",
@@ -28058,11 +26569,6 @@
       "kind": "flag",
       "class": "latch",
       "words": "greek-atreid-heard-sophocles is set"
-    },
-    "flag(key=greek-atreid-roads-heard,value=true)": {
-      "kind": "flag",
-      "class": "latch",
-      "words": "greek-atreid-roads-heard is set"
     },
     "flag(key=greek-burial-performed,value=false)": {
       "kind": "flag",
@@ -28998,11 +27504,6 @@
       "kind": "talked",
       "class": "latch",
       "words": "the traveler has talked to greek-story-euripides-medea-first"
-    },
-    "talked(person=greek-story-euripides-orestes-first)": {
-      "kind": "talked",
-      "class": "latch",
-      "words": "the traveler has talked to greek-story-euripides-orestes-first"
     },
     "talked(person=greek-story-euripides-phoenician-women-first)": {
       "kind": "talked",

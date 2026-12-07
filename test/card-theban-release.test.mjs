@@ -67,10 +67,6 @@ const gatedPlaces = [
   ...ajaxPlaces,
   "greek-egypt-tomb",
   "greek-troy-beach",
-  "greek-argos-palace",
-  "greek-argos-tomb",
-  "greek-mycenae-palace",
-  "greek-argive-farm",
   "greek-acharnae-stall",
 ];
 const beyondAjax = [

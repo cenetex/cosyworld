@@ -25,6 +25,11 @@ export function formConditionOk(c, keysOk, actorOk) {
   );
 }
 
+const laidEntryOk = (item, avatar) =>
+  item && typeof item === "object" && !Array.isArray(item) &&
+  Object.keys(item).every((k) => k === "fate" || k === "on") &&
+  LAID.includes(item.fate) && (item.on === undefined || avatar(item.on));
+
 export function poseFormOk(p, { place, seed, want, avatar }) {
   if (!isForm(p)) return true;
   return (
@@ -43,8 +48,9 @@ export function poseFormOk(p, { place, seed, want, avatar }) {
     (p.expression === undefined || ["emoji", "movement"].includes(p.expression)) &&
     (p.next === undefined || p.next === true) &&
     (p.becomes === undefined || avatar(p.becomes)) &&
-    (p.lays === undefined || LAID.includes(p.lays)) &&
-    (p.laysOn === undefined || (p.lays !== undefined && avatar(p.laysOn))) &&
+    (p.lays === undefined || LAID.includes(p.lays) ||
+      (Array.isArray(p.lays) && p.lays.length > 0 && p.lays.length <= 4 && p.lays.every((item) => laidEntryOk(item, avatar)))) &&
+    (p.laysOn === undefined || (typeof p.lays === "string" && avatar(p.laysOn))) &&
     (p.curses === undefined || (Array.isArray(p.curses) && p.curses.length > 0 &&
       new Set(p.curses).size === p.curses.length && p.curses.every((fate) => LAID.includes(fate)))) &&
     ["exile", "unbelieved"].every((key) => p[key] === undefined || p[key] === true) &&

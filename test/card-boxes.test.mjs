@@ -41,7 +41,7 @@ import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 // Lock view: the Argos tomb is a place with its own `requires`; its route
 // carries a seal in the Greek pack (rules 133), so it is drawn shut. What it
 // waits on is read from its gate: the choice that opens it is asked of Ismene.
-const TOMB_GOALS = [{ kind: "person", target: "greek-ismene" }];
+const STALL_GOALS = [{ kind: "item", target: "greek-war-athens-sparta-bough" }];
 
 const walk = (s, place) =>
   greekTravelTargets(s.actors.vale.place, `greek-${place}`).reduce(
@@ -129,58 +129,57 @@ describe("the hub's boxes", () => {
 });
 
 describe("the lock view", () => {
-  const atRoad = () => {
+  const atMarket = () => {
     const world = createWorld();
     world.packs["greek-drama"].scope = "full";
-    world.actors.vale.place = "greek-argolid-road";
-    world.packs["greek-drama"].flags["greek-atreid-roads-heard"] = true;
+    world.actors.vale.place = "greek-acharnae";
     return world;
   };
   it("draws a box whose card has its own conditions, and keeps it shut", () => {
-    const world = atRoad();
-    expect(entityActive(world, "greek-argos-tomb")).toBe(false);
-    expect(entityShown(world, "greek-argos-tomb")).toBe(true);
+    const world = atMarket();
+    expect(entityActive(world, "greek-acharnae-stall")).toBe(false);
+    expect(entityShown(world, "greek-acharnae-stall")).toBe(true);
     expect(
-      boxesAt(world, "greek-argolid-road").find(
-        (box) => box.id === "greek-argos-tomb",
+      boxesAt(world, "greek-acharnae").find(
+        (box) => box.id === "greek-acharnae-stall",
       ),
     ).toMatchObject({
       kind: "way",
       open: false,
-      goals: TOMB_GOALS,
+      goals: STALL_GOALS,
     });
-    expect(availableCards(world)).toContain("greek-argos-tomb");
-    expect(isLockedBox(world, "greek-argos-tomb")).toBe(true);
-    expect(exits(world, "greek-argolid-road", "vale")).not.toContain(
-      "greek-argos-tomb",
+    expect(availableCards(world)).toContain("greek-acharnae-stall");
+    expect(isLockedBox(world, "greek-acharnae-stall")).toBe(true);
+    expect(exits(world, "greek-acharnae", "vale")).not.toContain(
+      "greek-acharnae-stall",
     );
     expect(
       legalActions(world).filter(
-        (a) => a.target === "greek-argos-tomb" || a.item === "greek-argos-tomb",
+        (a) => a.target === "greek-acharnae-stall" || a.item === "greek-acharnae-stall",
       ),
     ).toEqual([]);
     expect(
-      play(world, { key: "move:vale::greek-argos-tomb" }, world.revision).ok,
+      play(world, { key: "move:vale::greek-acharnae-stall" }, world.revision).ok,
     ).toBe(false);
-    expect(cardPlay(world, ["greek-argos-tomb"]).action).toBeFalsy();
-    expect(entityActive(world, "greek-argos-tomb")).toBe(false);
+    expect(cardPlay(world, ["greek-acharnae-stall"]).action).toBeFalsy();
+    expect(entityActive(world, "greek-acharnae-stall")).toBe(false);
   });
   it("opens on its old condition", () => {
-    const world = atRoad();
-    world.packs["greek-drama"].choices["greek-atreid-account"] = "aeschylus";
-    expect(entityActive(world, "greek-argos-tomb")).toBe(true);
-    expect(exits(world, "greek-argolid-road", "vale")).toContain(
-      "greek-argos-tomb",
+    const world = atMarket();
+    world.packs["greek-drama"].peace.push("greek-war-athens-sparta");
+    expect(entityActive(world, "greek-acharnae-stall")).toBe(true);
+    expect(exits(world, "greek-acharnae", "vale")).toContain(
+      "greek-acharnae-stall",
     );
     expect(
-      boxesAt(world, "greek-argolid-road").find(
-        (box) => box.id === "greek-argos-tomb",
+      boxesAt(world, "greek-acharnae").find(
+        (box) => box.id === "greek-acharnae-stall",
       ),
     ).toMatchObject({ open: true });
-    expect(isLockedBox(world, "greek-argos-tomb")).toBe(false);
+    expect(isLockedBox(world, "greek-acharnae-stall")).toBe(false);
   });
   it("keeps the old sealed-ways list and the box list in step", () => {
-    for (const world of [atRoad(), greekErrands().decree]) {
+    for (const world of [atMarket(), greekErrands().decree]) {
       const here = world.actors.vale.place;
       expect(
         sealedWays(world, "vale")

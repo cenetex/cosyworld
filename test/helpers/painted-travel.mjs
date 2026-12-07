@@ -27,16 +27,8 @@ function atNight(world, night) {
 }
 
 export function argosPaintingWorld(place, account, night) {
-  let world = createWorld({ packScopes: { "greek-drama": "full" } });
-  const choice = packDefinition("greek-drama").choices.find(
-    (c) => c.id === `greek-atreid-${account}`,
-  );
+  const world = createWorld({ packScopes: { "greek-drama": "full" } });
   world.crossings["pond-greek-harbor"].discovered = true;
-  world.actors.vale.place = "greek-argolid-road";
-  world = paintedStep(world, "wait");
-  world.actors.vale.place = choice.at;
-  world = paintedStep(world, "talk", { target: choice.subject });
-  // The art fixture visits the selected account's place without releasing Argos.
   world.actors.vale.place = place;
   return atNight(world, night);
 }

@@ -131,6 +131,11 @@ export function sleepingPortrait(world, id, force = false) {
     if (a?.curses?.death || a?.doom || a?.fate || levelOf(world, id) >= 6)
       return residentSleepPortraits["greek-story-sophocles-oedipus-tyrannus-first"];
   }
+  if (id === "greek-electra-aeschylus") {
+    const a = world?.actors?.[id];
+    if (a?.place === "greek-argive-jury" || levelOf(world, id) >= 15)
+      return residentSleepPortraits["greek-story-euripides-orestes-first"];
+  }
   const resident = residentSleepPortraits[residentSleepAliases[id] ?? id];
   if (resident) return resident;
   return ["moth", "keeper"].includes(id)

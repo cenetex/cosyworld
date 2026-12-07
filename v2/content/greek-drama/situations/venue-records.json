@@ -21,13 +21,13 @@
     {
       "id": "greek-argos-admit-appeal",
       "workId": "euripides-orestes",
-      "subject": "greek-story-euripides-orestes-first",
+      "subject": "greek-electra-aeschylus",
       "at": "greek-argive-jury",
       "on": "talk",
       "humanOnly": true,
       "text": "Electra brings the traveler before the herald. He seats them beside her for the appeal and lets them speak in her support.",
       "requires": [
-        { "kind": "talked", "person": "greek-story-euripides-orestes-first" },
+        { "kind": "talked", "person": "greek-electra-aeschylus" },
         {
           "kind": "choice",
           "key": "greek-story-euripides-orestes-outcome",
@@ -47,7 +47,7 @@
       "requires": [
         {
           "kind": "talked",
-          "person": "greek-story-euripides-orestes-first"
+          "person": "greek-electra-aeschylus"
         },
         {
           "kind": "choice",

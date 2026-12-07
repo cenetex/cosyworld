@@ -4,10 +4,20 @@ const gone = [
   "greek-story-euripides-phoenician-women-second",
   "greek-story-sophocles-oedipus-tyrannus-second",
   "greek-story-sophocles-oedipus-tyrannus-first",
+  "greek-electra-sophocles",
+  "greek-electra-euripides",
+  "greek-story-euripides-orestes-first",
+  "greek-orestes-sophocles",
+  "greek-orestes-euripides",
 ];
 
 const foldInto = {
   "greek-story-sophocles-oedipus-tyrannus-first": "greek-story-euripides-phoenician-women-first",
+  "greek-electra-sophocles": "greek-electra-aeschylus",
+  "greek-electra-euripides": "greek-electra-aeschylus",
+  "greek-story-euripides-orestes-first": "greek-electra-aeschylus",
+  "greek-orestes-sophocles": "greek-orestes-aeschylus",
+  "greek-orestes-euripides": "greek-orestes-aeschylus",
 };
 
 function retargetList(cards, from, to, dead) {
@@ -59,6 +69,11 @@ function foldResident(s, from, to) {
     for (const [other, level] of Object.entries(old.trust || {}))
       if (other !== to && s.actors?.[other])
         kept.trust[other] = Math.max(kept.trust?.[other] ?? 0, level);
+    if (Array.isArray(old.talked) && old.talked.length) {
+      kept.talked = [...new Set([...(kept.talked || []), ...old.talked])].filter((x) => x !== to && x !== from).sort();
+      if ((old.xp ?? 0) > (kept.xp ?? 0)) kept.xp = old.xp;
+      if ((old.level ?? 0) > (kept.level ?? 0)) kept.level = old.level;
+    }
   }
   const dead = Boolean(kept?.fate);
   for (const [id, a] of Object.entries(s.actors || {})) {

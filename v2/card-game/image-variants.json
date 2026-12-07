@@ -4472,6 +4472,15 @@
       "phone": "assets/optimized/phone/png/greek-drama/chthonic-elder.webp",
       "phoneHash": "e564edab7a907e77514765779798882f46cda4216b7bb68e6c3a519ddf2736e0"
     },
+    "assets/greek-drama/chthonic-electra.png": {
+      "sourceHash": "5239e39dbc53bfdca3ccbecbd3ac7fdf1eddc1b9a513ddc2310a44336d2ee66e",
+      "stage": "assets/optimized/stage/png/greek-drama/chthonic-electra.webp",
+      "stageHash": "5d53098804cdab34c7c0e6cd72da09dce55276f874067dc74bf832b7b4fa5c65",
+      "card": "assets/optimized/card/png/greek-drama/chthonic-electra.webp",
+      "cardHash": "bc470e06a77c2efcf08e5ceebe6723a5e6787a370b872bdca5600da3a2303bab",
+      "phone": "assets/optimized/phone/png/greek-drama/chthonic-electra.webp",
+      "phoneHash": "68f12ebc8ba3035271113dac63b95bd69e32e60c845847dec194f1e7fbc330c0"
+    },
     "assets/greek-drama/chthonic-ferryman.png": {
       "sourceHash": "af8fdc32806113c750aa048e4f3eefb429013a24c457a75ad7dd1d89dce5d3a0",
       "stage": "assets/optimized/stage/png/greek-drama/chthonic-ferryman.webp",
@@ -4498,6 +4507,15 @@
       "cardHash": "d47e269e5b28a7c3828402eacc8c07a5d9ce395d41508e96eb2d6af665cf3b8d",
       "phone": "assets/optimized/phone/png/greek-drama/chthonic-neighbor.webp",
       "phoneHash": "90b91c27116a91c88a269f80bba829c457df0e48876c96361e5a0c4d7c44c493"
+    },
+    "assets/greek-drama/chthonic-orestes.png": {
+      "sourceHash": "612b5608fadf8f3c9e2e84dacda395eb05b057dfd0c562781f3c748a96b8da23",
+      "stage": "assets/optimized/stage/png/greek-drama/chthonic-orestes.webp",
+      "stageHash": "f72670184a63b1fa9991d38296dc6abe97455b1cbf172e8f941b16e49cc6a744",
+      "card": "assets/optimized/card/png/greek-drama/chthonic-orestes.webp",
+      "cardHash": "2624f2ac857413a9be2fa7f4fb40555a02b703c2f2607e5e30be2ac09acb6105",
+      "phone": "assets/optimized/phone/png/greek-drama/chthonic-orestes.webp",
+      "phoneHash": "853abd029940e4ed5f95d8beb4e8f78230f2b44a59210c1269ac923c1aa740b4"
     },
     "assets/greek-drama/chthonic-shipmaster.png": {
       "sourceHash": "cc8a78bca8bd303988a38c693304556b52df632ed7f99f69111466028a894ed8",

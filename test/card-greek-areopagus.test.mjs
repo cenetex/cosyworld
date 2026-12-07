@@ -35,13 +35,13 @@ function goToCourt(t = traveler(greekStart())) {
     .move("battlefield", "cithaeron", "eleusis", "athens", "acropolis", place);
 }
 
-function openAccount(keeper, spot, choice) {
-  return traveler(greekStart())
-    .move("harbor", "argolid-road")
-    .move(spot)
-    .waitFor(keeper)
-    .act("talk", { target: `greek-${keeper}` })
-    .move("argolid-road");
+function atArgos(place) {
+  const t = traveler(greekStart());
+  const rank = { "greek-argos-tomb": 10, "greek-mycenae-palace": 20 }[place] ?? 0;
+  if (rank)
+    for (const id of ["greek-electra-aeschylus", "greek-orestes-aeschylus"])
+      Object.assign(t.s.actors[id], { place, level: rank, xp: (rank * (rank - 1)) / 2 });
+  return t.move("harbor", "argolid-road");
 }
 
 describe("Aeschylean household evidence at the Areopagus", () => {
@@ -62,11 +62,10 @@ describe("Aeschylean household evidence at the Areopagus", () => {
   });
 
   it("files what Electra told and secures witness space before the ballot", () => {
-    const source = openAccount("ismene", "sanctuary", "aeschylus")
+    const source = atArgos("greek-argos-tomb")
       .move("argos-tomb")
       .talk("electra-aeschylus");
     const court = goToCourt(source);
-    expect(choices(court)[account]).toBe("aeschylus");
     expect(hasFileAction(court)).toBe(true);
     expect(packTalkChoice(court.s, { actor: "vale", target: fury })).toBeNull();
 
@@ -91,7 +90,7 @@ describe("Aeschylean household evidence at the Areopagus", () => {
 
   it("admits a traveler who saw Cassandra's palace outcome", () => {
     const stem = "greek-story-aeschylus-agamemnon";
-    const source = openAccount("ismene", "sanctuary", "aeschylus")
+    const source = atArgos("greek-argive-farm")
       .move("argos-tomb", "argos-palace")
       .talk(`${stem}-first`)
       .take(`${stem}-object`)
@@ -107,7 +106,7 @@ describe("Aeschylean household evidence at the Areopagus", () => {
   });
 
   it("files from Electra's account before either local scene opens", () => {
-    const source = openAccount("ismene", "sanctuary", "aeschylus")
+    const source = atArgos("greek-argos-tomb")
       .move("argos-tomb")
       .talk("electra-aeschylus");
     const court = goToCourt(source).act("talk", { target: athena });
@@ -121,12 +120,11 @@ describe("Aeschylean household evidence at the Areopagus", () => {
     expect(choices(court)[outcome]).toBeUndefined();
   });
 
-  it("keeps the rival palace Electra's account outside this filing", () => {
-    const source = openAccount("creon", "palace", "sophocles")
+  it("keeps the Mycenae palace hearing outside this tomb filing", () => {
+    const source = atArgos("greek-mycenae-palace")
       .move("mycenae-palace")
-      .talk("electra-sophocles");
+      .talk("electra-aeschylus");
     const court = goToCourt(source).talk(athena);
-    expect(choices(court)[account]).toBe("sophocles");
     expect(hasFileAction(court)).toBe(false);
   });
 });
