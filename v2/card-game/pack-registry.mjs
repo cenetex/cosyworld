@@ -478,27 +478,34 @@ function entityLive(world, id, lockView, ignoreGuardReadiness = false) {
 }
 export const entityActive = (world, id) => entityLive(world, id, false);
 export const authorityActive = (world, id) => entityLive(world, id, false, true);
-const TRANSIENT_KINDS = new Set([
-  "connected_humans",
-  "humans_at",
-  "guard_ready",
-  "item_near",
-  "item_present",
-  "item_at",
-  "holding",
-  "held",
-  "in_hand",
-  "grounded",
-  "actor_at",
-  "tag_held",
-  "at_peace",
+const PERSISTENT_KINDS = new Set([
+  "academy_open",
+  "at_war",
+  "box_opened",
+  "choice",
+  "choice_unset",
+  "drawn",
+  "fate",
+  "flag",
+  "item_used_up",
+  "knows",
+  "level",
+  "met",
+  "receipt",
+  "shared_world",
+  "talked",
+  "token_returned",
+  "traveler_is",
+  "upgraded",
+  "watch_claim",
 ]);
 const persistentCondition = (c) =>
   c.kind === "any"
     ? c.conditions.every(persistentCondition)
     : c.kind === "not"
       ? persistentCondition(c.condition)
-      : !TRANSIENT_KINDS.has(c.kind);
+      : PERSISTENT_KINDS.has(c.kind) &&
+        !(c.kind === "receipt" && c.within !== undefined);
 export function returnPlace(world, id) {
   const places = (packThings[id]?.returnsTo || []).filter((p) => entityActive(world, p));
   return places.length
