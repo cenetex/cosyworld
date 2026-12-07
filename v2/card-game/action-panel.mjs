@@ -473,6 +473,8 @@ export function createActionPanel({
       // The chosen quest card names itself, as a play does.
       questShown =
         !selected.length && !rested && !coveredPick ? pickedQuest() : null,
+      blockedPrior =
+        actions.length === 1 ? priorRefusal(world, actor, actions[0]) : "",
       sentence = lockShown
         ? lockShown.text
         : questShown
@@ -480,9 +482,10 @@ export function createActionPanel({
             ? offerWords(questShown, known)
             : shownQuestCaption(questShown, false)
           : (
-              (actions.length === 1 &&
-                priorRefusal(world, actor, actions[0]) &&
-                `${nameOf(actions[0].target)} already declined. ${priorRefusal(world, actor, actions[0])}`) ||
+              (blockedPrior &&
+                (actions[0].kind === "talk"
+                  ? blockedPrior
+                  : `${nameOf(actions[0].target)} already declined. ${blockedPrior}`)) ||
               (actions[0] && playText(actions[0])) ||
               clientText ||
               // A blocked play's reason is the card's own words.
@@ -538,7 +541,10 @@ export function createActionPanel({
     );
     // A quest keeps its own tier; other plays take the rarest selected card.
     const renderedActions = actions.map((action) => {
-      const refused = refusedPlay(action);
+      const shared =
+        sharedRefusal?.key === action.key ? sharedRefusal.reason : "";
+      const local = shared ? "" : priorRefusal(world, actor, action);
+      const refused = shared || local;
       const talkReward =
         !refused && action.kind === "talk"
           ? talkRewardPreview(world, actor, action.target)
@@ -546,6 +552,12 @@ export function createActionPanel({
       const tier = talkReward
         ? talkRewardTier(world, actor, action.target)
         : null;
+      const blockedLabel =
+        local && action.kind === "talk"
+          ? "Already spoken"
+          : local && actions.length === 1
+            ? "Already declined"
+            : refusalLabel(refused);
       return {
         action,
         refused,
@@ -553,7 +565,7 @@ export function createActionPanel({
         tier,
         disabled: !refused && selectionBlocked(),
         label: elysiumPortrait.text(
-          refused ? refusalLabel(refused) : playLabel(action, world),
+          refused ? blockedLabel : playLabel(action, world),
         ),
         title: elysiumPortrait.text(
           refused || lockShown?.acceptText || playText(action),
