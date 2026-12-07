@@ -98,4 +98,15 @@ describe("character sheet", () => {
     expect(request(() => true).picture).toMatchObject({ target: "lamp", covered: false });
     expect(characterSheet(s).quests.some((quest) => quest.heading === "Pip")).toBe(false);
   });
+
+  it("shows duplicate tarot card levels and sums them into avatar level", () => {
+    const s = createWorld();
+    s.actors.vale.upgrades = ["arcanum-0", "arcanum-1"];
+    s.actors.vale.arcana = { proved: ["arcanum-0"], did: [], cards: { "arcanum-0": 6, "arcanum-1": 2 } };
+    const sheet = characterSheet(s);
+    expect(sheet.level).toBe(8);
+    expect(sheet.cards[0]).toMatchObject({ id: "arcanum-0", level: 6, tier: expect.objectContaining({ id: "uncommon" }) });
+    expect(sheet.cards[1]).toMatchObject({ id: "arcanum-1", level: 2, tier: expect.objectContaining({ id: "common" }) });
+    expect(sheet.slots[0]).toMatchObject({ state: "collected", id: "arcanum-0", level: 6 });
+  });
 });

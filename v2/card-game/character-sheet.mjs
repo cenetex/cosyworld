@@ -1,4 +1,4 @@
-import { STARTER, currentActor, carried, nameOf, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, unlockedOf, homeOf } from "./rules.mjs";
+import { STARTER, currentActor, carried, nameOf, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, tarotCardLevel, unlockedOf, homeOf } from "./rules.mjs";
 import { foolInscription } from "./rules.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
@@ -18,11 +18,15 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
   const owned = new Set(unlockedOf(world, actor));
   const spread = new Map(record.spread.filter((_, index) => index !== withheldTarot).map((slot) => [slot.card, slot]));
   const ids = Object.keys(arcanaCards).sort((a, b) => arcanaCards[a].number - arcanaCards[b].number);
-  const face = (id) => ({
-    id, name: nameOf(id), art: arcanumArt(id),
-    ...(id === STARTER && person.arcana?.foolAt !== undefined
-      ? { inscription: foolInscription(actor, person.arcana.foolAt) } : {}),
-  });
+  const face = (id) => {
+    const cardLevel = tarotCardLevel(world, actor, id);
+    return {
+      id, name: nameOf(id), art: arcanumArt(id),
+      ...(cardLevel > 0 ? { level: cardLevel, tier: levelTier(cardLevel) } : {}),
+      ...(id === STARTER && person.arcana?.foolAt !== undefined
+        ? { inscription: foolInscription(actor, person.arcana.foolAt) } : {}),
+    };
+  };
   const cards = ids.filter((id) => owned.has(id)).map(face);
   const slots = ids.map((id) => {
     const slot = spread.get(id);
@@ -116,10 +120,15 @@ export function characterSheetSection(sheet, { viewCard, questArt, persona }) {
     if (card.id) {
       tile.type = "button";
       tile.dataset.tarot = card.id;
+      if (card.level) {
+        tile.dataset.level = String(card.level);
+        tile.dataset.tier = card.tier.id;
+      }
+      const rank = card.level ? ` · Level ${romanLevel(card.level)}` : "";
       const status = card.state === "reward" ? "Ready to collect" : card.state === "active" ? "In spread" : "Collected";
-      tile.title = card.inscription || `${card.name} · ${status}`;
+      tile.title = card.inscription || `${card.name}${rank} · ${status}`;
       tile.setAttribute("aria-label", `View ${card.name}`);
-      tile.setAttribute("aria-description", card.inscription || status);
+      tile.setAttribute("aria-description", card.inscription || `${status}${rank}`);
       tile.onclick = () => viewCard(card.id, card.art, card.inscription);
     } else if (card.art) {
       tile.setAttribute("role", "img");

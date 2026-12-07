@@ -3,6 +3,7 @@
 // The first five tiers use Signal's palette: cenetex/signal@815ad69/shared/mining.h.
 // Fixed level bands keep a card's colour independent of population or discovery.
 export const LEVEL_CAP = 21;
+export const DAYLIGHT_TURNS = 24;
 export const tiers = [
   [0, 0, 1, "Common", "#c8dce6"],
   [6, 10, 2, "Uncommon", "#8cdcff"],

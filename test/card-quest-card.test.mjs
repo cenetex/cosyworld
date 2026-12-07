@@ -447,16 +447,16 @@ describe("the quest card", () => {
       kind: "arcanum",
       face: "up",
       target: "arcanum-0",
-      level: 2,
+      level: 1,
       left: 1,
       step: null,
       art: "./assets/arcana/full-size/arcanum-0.png",
       home: homeOf("vale"),
     });
     expect(questCaption(card)).toBe(
-      "Level II: Enter a place new to you with empty hands",
+      "Level I: Enter a place new to you with empty hands",
     );
-    expect(questTier(card, s)).toEqual(levelTier(2));
+    expect(questTier(card, s)).toEqual(levelTier(1));
     expect(questNear(s, card)).toBe(false);
     expect(down).toMatchObject({
       key: "tarot:vale:down:0",
@@ -467,7 +467,7 @@ describe("the quest card", () => {
     });
     expect(JSON.stringify(down)).not.toContain("arcanum-2");
     expect(down.art).toBe("./assets/arcana/tarot-back-locked.png");
-    expect(questCaption(down)).toBe("Level II: Help three people complete their goals");
+    expect(questCaption(down)).toBe("Level I: Help three people complete their goals");
   });
 
   const dealtFool = () => {

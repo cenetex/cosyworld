@@ -1,5 +1,5 @@
 import { heldItem } from "./held-item.mjs";
-import { tiers, trackLevel } from "./level-tiers.mjs";
+import { DAYLIGHT_TURNS, tiers, trackLevel } from "./level-tiers.mjs";
 import { ELYSIUM_ENTRY, ELYSIUM_PACK } from "./elysium-models.mjs";
 import { talkedDirectly } from "./conversation.mjs";
 import {
@@ -56,7 +56,7 @@ import {
   shipAtSea,
 } from "./pack-transport.mjs";
 
-export const DAYLIGHT_TURNS = 24;
+export { DAYLIGHT_TURNS };
 
 const fill = (template, values) =>
   template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "");
