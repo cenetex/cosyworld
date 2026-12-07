@@ -1,7 +1,8 @@
 use super::{
     full, full_store,
     full_tests::{body, claim, fixture, home_action},
-    *,
+    full_world::World,
+    store, *,
 };
 use serde_json::json;
 
@@ -103,4 +104,40 @@ fn storage_fault_while_committing_leaves_the_play_waiting() {
     c.execute_batch("DROP TRIGGER fault_log").unwrap();
     let work = full::take_work(&app, &id).unwrap().unwrap();
     assert_eq!(work.id, "fault-play-vale-0000001");
+}
+#[test]
+fn a_client_cannot_take_an_opening_key() {
+    let (_path, mut c, id) = fixture();
+    claim(&mut c, &id, 0);
+    let mut b = body("play", None);
+    b.key = format!("opening-{id}-mara");
+    let w = full_store::world(&c, &id, now()).unwrap();
+    b.action = home_action(&w, 0, "wait");
+    let err = full::run(&c, &id, "user0", &b, now()).unwrap_err();
+    assert_eq!(err, "Use a fresh play request.");
+}
+#[test]
+fn a_broken_other_world_does_not_block_a_claim() {
+    let (_path, mut c, first) = fixture();
+    let second = "c".repeat(48);
+    store::create(&c, &second, "owner", now()).unwrap();
+    full_store::seed(
+        &c,
+        &second,
+        &World::create(None).unwrap(),
+        "test-create",
+        now(),
+    )
+    .unwrap();
+    claim(&mut c, &first, 0);
+    let seed = json!({"op":"seed","state":World::create(None).unwrap()}).to_string();
+    c.execute(
+        "INSERT INTO card_full_log(world,command,at) VALUES(?,?,?)",
+        rusqlite::params![first, seed, now()],
+    )
+    .unwrap();
+    assert!(full_store::world(&c, &first, now()).is_err());
+    let tx = c.transaction().unwrap();
+    full::run(&tx, &second, "user0", &body("claim", Some("mara")), now()).unwrap();
+    tx.commit().unwrap();
 }

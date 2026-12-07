@@ -42,6 +42,7 @@ mod opening;
 pub(super) mod reflect;
 #[path = "full_retire.rs"]
 pub(super) mod retire;
+use retire::leave_elsewhere;
 #[cfg(test)]
 #[path = "revision_tests.rs"]
 mod revision_tests;
@@ -545,31 +546,6 @@ fn hand_over(
     let progress = bindings::progress_of(&w.game, actor_id(old));
     bindings::save_progress(c, u, old, &progress)?;
     bindings::free(c, id, old)
-}
-// An avatar is in one world at a time (#1846): a claim empties its seats in
-// every other world, in the same transaction.
-// Loading upgrades earlier rules first. A busy seat keeps its claim and
-// progress until the move can reset it in this same transaction.
-fn leave_elsewhere(c: &rusqlite::Connection, id: &str, u: &str, a: usize, time: i64) -> Result<()> {
-    for other in bindings::seats_elsewhere(c, id, u, a)? {
-        // A world on rules older than the floor retires instead of opening.
-        if floor::retire(c, &other, time)? {
-            continue;
-        }
-        let loaded = store::guard(c, || {
-            let mut w = store::world(c, &other, time)?;
-            store::expire(c, &other, &mut w, time)?;
-            Ok(w)
-        });
-        let mut w = match loaded {
-            Ok(w) => w,
-            Err(e) if is_infrastructure_error(&e) => return Err(e),
-            Err(_) => continue,
-        };
-        vacate(c, &other, &mut w, a, time)?;
-        retire::if_empty(c, &other, u, time)?;
-    }
-    Ok(())
 }
 // The claim command, with the passkey's cosmetic upgrades (#2713).
 pub(super) fn claim_command(
