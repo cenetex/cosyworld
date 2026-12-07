@@ -1,5 +1,5 @@
 import life from "./world-life.json" with { type: "json" };
-import { packDefinitions, entityActive } from "./pack-registry.mjs";
+import { packDefinitions, packPeople, entityActive } from "./pack-registry.mjs";
 import { guardAuthority, shieldlessGuardId } from "./guard-shields.mjs";
 
 export const gateGuardIds = () => [...new Set([
@@ -65,7 +65,8 @@ export function settleGateOpen(s) {
   if (!Object.keys(s.gateOpen).length) delete s.gateOpen;
 }
 export function gateHeld(s, place, to, traveller = null) {
-  const gate = gatePost(place), back = s.actors[traveller]?.cameFrom;
+  const gate = gatePost(place), a = s.actors[traveller];
+  const back = a?.place === place ? a.cameFrom : undefined;
   if (!gate || (back === undefined ? to !== gate.to : to === back)) return null;
   return gateGuard(s, gate.from, gate.to, traveller);
 }
@@ -74,7 +75,7 @@ export function gateGuard(s, from, to, traveller = null) {
     (g.from === from && g.to === to) || (g.from === to && g.to === from));
   if (!gate) return null;
   const guards = gateGuardIds();
-  if (guards.includes(traveller)) return null;
+  if (guards.includes(traveller) || packPeople[traveller]?.prophesies) return null;
   if (gateOpenBy(s, gate.from)) return null;
   return guards.find((id) => guardAt(s, id, gate.from)) ?? null;
 }

@@ -43,6 +43,7 @@ const HEIRLOOMS_SINCE = 333;
 const GUARD_SHIELDS_SINCE = 351;
 const PRIME_FRONTIER_SINCE = 353;
 const BOW_SINCE = 348;
+const LAYS_ON_SINCE = 365;
 const PRESS_MAKERS = {
   "greek-wine-press": "greek-story-aristophanes-acharnians-first",
   "greek-olive-press": "greek-story-aristophanes-acharnians-first",
@@ -78,8 +79,7 @@ const unform = (pack) => {
   }
   if (!pack.choices) return;
   for (const c of pack.choices) {
-    if (c.requires?.some((r) => r.kind !== "fate")) c.requires = c.requires.filter((r) => r.kind !== "fate");
-    if (c.requires?.some((r) => r.kind === "level")) c.requires = c.requires.filter((r) => r.kind !== "level");
+    if (c.requires?.some((r) => r.kind !== "fate")) c.requires = c.requires.filter((r) => !formed(r));
     const kept = c.effects.filter((e) => e.kind !== "bury");
     if (kept.length && !formed({ ...c, effects: kept })) c.effects = kept;
   }
@@ -243,6 +243,8 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
       }
     if (version < ANCHORED_SINCE) unanchor(pack.avatars);
     if (version < BECOMES_SINCE) unbecome(pack);
+    if (version < LAYS_ON_SINCE)
+      for (const a of Object.values(pack.avatars || {})) for (const pose of a.poses || []) delete pose.laysOn;
     if (version < LAST_WALK_SINCE)
       for (const a of Object.values(pack.avatars || {})) for (const pose of a.poses || []) delete pose.lastWalk;
     if (version < FORMS_SINCE) unform(pack);

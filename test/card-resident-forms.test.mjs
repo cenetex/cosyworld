@@ -151,8 +151,10 @@ it("shows blind Oedipus only once his form holds, and in exile at Colonus", () =
   s.actors.vale.place = "pond";
   expect(scenePortrait(oedipus, null, s)).toBe(`./${packPeople[oedipus].portrait}`);
 
-  s.items["greek-household-token"].holder = "greek-ismene";
-  at(at(s, "greek-ismene", 4), "greek-ismene", 6);
+  s.items["greek-household-token"].holder = oedipus;
+  settleForms(s, () => {});
+  at(s, "greek-tiresias", 6);
+  s.actors["greek-story-sophocles-oedipus-tyrannus-first"].fate = { state: "shade", place: "greek-oedipus-court", turn: s.turn };
   at(s, oedipus, 10);
   expect(residentForm(s, oedipus)).toBeNull();
   expect(scenePortrait(oedipus, null, s)).toBe(`./${packPeople[oedipus].portrait}`);

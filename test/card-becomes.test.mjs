@@ -15,6 +15,7 @@ import senses from "../v2/card-game/senses.json" with { type: "json" };
 const ismene = "greek-ismene",
   tiresias = "greek-tiresias",
   oedipus = "greek-colonus-keeper",
+  jocasta = "greek-story-sophocles-oedipus-tyrannus-first",
   token = "greek-household-token";
 const world = () => {
   const s = createWorld({ seed: 17, packScopes: { "greek-drama": "full" } });
@@ -26,18 +27,23 @@ const at = (s, id, level) => {
   settleForms(s, () => {});
   return s;
 };
+const crown = (s, level = null) => {
+  s.items[token].holder = oedipus;
+  settleForms(s, () => {});
+  if (level !== null) at(s, tiresias, level);
+  return s;
+};
 const figures = (s) => [ismene, tiresias].filter((id) => entityActive(s, id));
 
 describe("a form that becomes another person", () => {
-  it("turns Ismene into Tiresias at her next tier after she takes the token", () => {
+  it("turns Ismene into Common Tiresias immediately when Oedipus holds the token", () => {
     const s = world();
     expect(figures(s)).toEqual([ismene]);
     s.items[token].holder = ismene;
     at(s, ismene, 7);
     expect(figures(s)).toEqual([ismene]);
-    at(s, ismene, 10);
-    expect(figures(s)).toEqual([ismene]);
-    at(s, ismene, 11);
+    s.items[token].holder = oedipus;
+    settleForms(s, () => {});
     expect(figures(s)).toEqual([tiresias]);
     expect(s.became).toEqual({ [ismene]: tiresias });
   });
@@ -46,8 +52,7 @@ describe("a form that becomes another person", () => {
     const s = world();
     s.eventSeq = Math.max(s.eventSeq, 1);
     s.conversations = [{ actors: [ismene, "greek-shipmaster"], seq: 1, turn: 0 }];
-    s.items[token].holder = ismene;
-    at(at(s, ismene, 4), ismene, 6);
+    crown(s);
     expect(s.conversations[0].actors).toEqual(["greek-shipmaster", tiresias]);
     expect(() => validateWorld(s)).not.toThrow();
     expect(unbecome(s).conversations[0].actors).toEqual([ismene, "greek-shipmaster"]);
@@ -57,14 +62,13 @@ describe("a form that becomes another person", () => {
     const s = world();
     Object.assign(s.actors[ismene], { place: "greek-well", trust: { ...s.actors[ismene].trust, vale: 2 } });
     s.actors.vale.trust[ismene] = 3;
-    s.items[token].holder = ismene;
     const memory = structuredClone(s.memories[ismene]);
-    at(at(s, ismene, 4), ismene, 6);
+    crown(s);
     expect(s.actors[tiresias].place).toBe("greek-well");
     expect(s.actors[tiresias].trust.vale).toBe(2);
     expect(s.actors.vale.trust[tiresias]).toBe(3);
     expect(s.memories[tiresias]).toEqual(memory);
-    expect(s.items[token].holder).toBe(tiresias);
+    expect(s.items[token].holder).toBe(oedipus);
     expect(s.items["greek-doom-card"].holder).toBe(tiresias);
     expect([nameOf(tiresias), senses.pronouns[tiresias]]).toEqual(["Tiresias", "he/him"]);
     const next = play(s, legalActions(s).find((a) => a.kind === "wait"));
@@ -73,11 +77,14 @@ describe("a form that becomes another person", () => {
     expect(decodeSave(encodeSave(next.state))).toEqual(next.state);
   });
 
-  it("blinds Oedipus at his next tier after Tiresias exists", () => {
+  it("sends the Death Fate to Jocasta when Tiresias reaches Uncommon, and blinds Oedipus at his next tier after she dies", () => {
     const s = at(world(), oedipus, 7);
-    s.items[token].holder = ismene;
-    at(at(s, ismene, 4), ismene, 6);
+    crown(s, 6);
     expect(figures(s)).toEqual([tiresias]);
+    expect(cardsFor(s, jocasta)).toEqual([{ fate: "death", for: jocasta, by: tiresias, turn: s.turn }]);
+    at(s, oedipus, 10);
+    expect(residentForm(s, oedipus)).toBeNull();
+    s.actors[jocasta].fate = { state: "shade", place: "greek-oedipus-court", turn: s.turn };
     at(s, oedipus, 10);
     expect(residentForm(s, oedipus)).toBeNull();
     at(s, oedipus, 11);
@@ -86,29 +93,32 @@ describe("a form that becomes another person", () => {
 
   it("costs Oedipus the Household Token when his blind form lands at home", () => {
     const s = at(world(), oedipus, 7);
-    s.items[token].holder = ismene;
-    at(at(s, ismene, 4), ismene, 6);
+    crown(s, 6);
+    s.actors[jocasta].fate = { state: "shade", place: "greek-oedipus-court", turn: s.turn };
     at(s, oedipus, 10);
     s.actors[tiresias].fateQueue = [];
     s.items[token].holder = oedipus;
     s.actors[oedipus].place = "greek-oedipus-court";
     s.actors[oedipus].xp = rankXp(rankOf(11));
-    const next = play(s, legalActions(s).find((a) => a.kind === "wait"));
-    expect(next.ok, next.error).toBe(true);
-    expect(residentForm(next.state, oedipus).senses).toEqual(["blind"]);
-    expect(next.state.actors[oedipus].fateCards?.blind).toBe(next.state.turn);
-    expect(next.state.items[token].holder).not.toBe(oedipus);
+    let cur = s;
+    for (let i = 0; i < 20 && !residentForm(cur, oedipus); i++) {
+      const next = play(cur, legalActions(cur).find((a) => a.kind === "wait"));
+      expect(next.ok, next.error).toBe(true);
+      cur = next.state;
+    }
+    expect(residentForm(cur, oedipus).senses).toEqual(["blind"]);
+    expect(cur.actors[oedipus].fateCards?.blind).toBe(cur.turn);
+    expect(cur.items[token].holder).not.toBe(oedipus);
   });
 
-  it("puts the painting of Tiresias in the Bard's hands once Ismene has changed", () => {
+  it("puts the painting of Tiresias in the Bard's hands once Tiresias reaches Uncommon", () => {
     const s = world(),
       painting = "greek-painting-tiresias";
-    s.items[token].holder = ismene;
-    at(s, ismene, 4);
+    crown(s);
+    expect(figures(s)).toEqual([tiresias]);
     expect(s.items[painting].holder).toBe("greek-rhapsode");
     expect(entityActive(s, painting)).toBe(false);
-    at(s, ismene, 6);
-    expect(figures(s)).toEqual([tiresias]);
+    at(s, tiresias, 6);
     expect(s.items[painting].holder).toBe("greek-rhapsode");
     expect(entityActive(s, painting)).toBe(true);
     delete s.items[painting];
@@ -117,9 +127,8 @@ describe("a form that becomes another person", () => {
 
   it("turns wants for Ismene into wants for Tiresias once she has changed", () => {
     const s = world();
-    s.items[token].holder = ismene;
     s.items["greek-creon-writ"].holder = "greek-creon";
-    at(at(s, ismene, 4), ismene, 6);
+    crown(s);
     expect(stagedWants(s, "greek-creon")[0].want.target).toBe(tiresias);
     expect(stagedNext(s, "greek-creon")).toMatchObject({ kind: "person", target: tiresias });
   });
@@ -128,8 +137,8 @@ describe("a form that becomes another person", () => {
     const s = world();
     const house = factions().find((f) => f.members.includes(ismene));
     expect(membersOf(s, house)).toContain(ismene);
-    s.items[token].holder = ismene;
-    at(at(s, ismene, 4), ismene, 6);
+    expect(membersOf(s, house)).toContain(oedipus);
+    crown(s);
     expect(membersOf(s, house)).toContain(tiresias);
     expect(membersOf(s, house)).not.toContain(ismene);
     expect(factionPass(s, house, tiresias)).toBe(true);
@@ -139,8 +148,7 @@ describe("a form that becomes another person", () => {
   it("replays a history in which Ismene became Tiresias", () => {
     const start = world(),
       end = structuredClone(start);
-    end.items[token].holder = ismene;
-    at(at(end, ismene, 4), ismene, 6);
+    crown(end, 6);
     const replay = beginHistory(structuredClone(start), changes(start, unbecome(end), new Set()));
     expect(figures(replay)).toEqual([ismene]);
     settleForms(replay, () => {});
@@ -170,32 +178,27 @@ describe("a form that lays a fate on the one given to", () => {
     expect(s.actors[ismene].gift).toBe(oedipus);
   });
 
-  it("sends blindness to the blind Fate for the one Ismene crowned when she becomes Tiresias", () => {
+  it("sends blindness to the blind Fate for Oedipus when crowning him turns Ismene into Tiresias", () => {
     const s = world();
-    s.items[token].holder = ismene;
-    at(s, ismene, 4);
     s.actors[ismene].gift = oedipus;
-    at(s, ismene, 6);
+    crown(s);
     expect(s.became).toEqual({ [ismene]: tiresias });
     expect(cardsFor(s, oedipus)).toEqual([{ fate: "blind", for: oedipus, by: tiresias, turn: s.turn }]);
     expect(s.actors[oedipus].curses).toBeUndefined();
     expect(() => validateWorld(s)).not.toThrow();
   });
 
-  it("still sends blindness to Oedipus when Ismene transforms with the token before crowning anyone", () => {
+  it("still sends blindness to Oedipus when someone else hands him the token", () => {
     const s = world();
-    s.items[token].holder = ismene;
-    at(at(s, ismene, 4), ismene, 6);
+    crown(s);
     expect(s.became).toEqual({ [ismene]: tiresias });
     expect(cardsFor(s, oedipus)).toEqual([{ fate: "blind", for: oedipus, by: tiresias, turn: s.turn }]);
   });
 
-  it("sends blindness to whoever she crowned when she gave the token to another rival", () => {
+  it("sends blindness to whoever she crowned if her gift named another rival", () => {
     const s = world();
-    s.items[token].holder = ismene;
-    at(s, ismene, 4);
     s.actors[ismene].gift = "greek-creon";
-    at(s, ismene, 6);
+    crown(s);
     expect(cardsFor(s, "greek-creon")).toEqual([{ fate: "blind", for: "greek-creon", by: tiresias, turn: s.turn }]);
     expect(cardsFor(s, oedipus)).toEqual([]);
   });

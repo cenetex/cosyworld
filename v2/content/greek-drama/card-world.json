@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 104,
+  "revision": 105,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -1728,7 +1728,7 @@
         "greek-colonus-keeper": 1
       },
       "poses": [
-        {"portrait": "assets/greek-drama/tiresias-common-neutral.png", "requires": [{"kind": "holding", "item": "greek-household-token", "actor": "greek-ismene"}], "next": true, "becomes": "greek-tiresias", "lays": "blind"},
+        {"portrait": "assets/greek-drama/tiresias-common-neutral.png", "requires": [{"kind": "holding", "item": "greek-household-token", "actor": "greek-colonus-keeper"}], "becomes": "greek-tiresias", "lays": "blind"},
         {
           "portrait": "assets/greek-drama/chthonic-ismene.png",
           "requires": [
@@ -3136,7 +3136,7 @@
       "poses": [
         {
           "portrait": "assets/greek-drama/oedipus-blind.webp",
-          "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}],
+          "requires": [{"kind": "not", "condition": {"kind": "fate", "actor": "greek-story-sophocles-oedipus-tyrannus-first", "state": "alive"}}],
           "next": true,
           "home": "greek-colonus",
           "seed": "Oedipus, once king of Thebes, exiled from the city; Antigone's father.",
@@ -3157,7 +3157,7 @@
         {
           "portrait": "assets/greek-drama/oedipus-exile.webp",
           "at": "greek-colonus",
-          "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}]
+          "requires": [{"kind": "not", "condition": {"kind": "fate", "actor": "greek-story-sophocles-oedipus-tyrannus-first", "state": "alive"}}]
         }
       ]
     },
@@ -3169,9 +3169,9 @@
       "seed": "Tiresias of Thebes, who has lived seven lives and hears what the gods intend.",
       "portrait": "assets/greek-drama/tiresias-common-neutral.png",
       "tastes": {"likes": "a guiding hand and a question asked plainly", "sore": "kings who pay for a hearing and then refuse it"},
-      "prophesies": [2, 2, 3],
+      "prophesies": [2, 2, 2, 3],
       "doomCard": "greek-doom-card",
-      "poses": [{"portrait": "assets/greek-drama/tiresias-mythic-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "min": 9}], "senses": ["blind"], "expression": "emoji", "unbelieved": true, "exile": true, "curses": ["mad"], "lastWalk": true}, {"portrait": "assets/greek-drama/tiresias-uncommon-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}], "senses": ["blind"]}],
+      "poses": [{"portrait": "assets/greek-drama/tiresias-mythic-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "mythic"}], "senses": ["blind"], "expression": "emoji", "unbelieved": true, "exile": true, "curses": ["mad"], "lastWalk": true}, {"portrait": "assets/greek-drama/tiresias-uncommon-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}], "senses": ["blind"], "lays": "death", "laysOn": "greek-story-sophocles-oedipus-tyrannus-first"}],
       "wants": [
         {"want": {"kind": "person", "target": "greek-creon"}},
         {"want": {"kind": "person", "target": "greek-colonus-keeper"}},
@@ -8354,9 +8354,12 @@
       "at": "greek-colonus",
       "requires": [
         {
-          "kind": "level",
-          "actor": "greek-tiresias",
-          "tier": "uncommon"
+          "kind": "not",
+          "condition": {
+            "kind": "fate",
+            "actor": "greek-story-sophocles-oedipus-tyrannus-first",
+            "state": "alive"
+          }
         }
       ],
       "effects": [
@@ -10821,7 +10824,6 @@
         "greek-story-aristophanes-peace-first",
         "greek-theseus",
         "greek-colonus-theseus",
-        "greek-colonus-keeper",
         "greek-attic-guard"
       ],
       "guard": "greek-attic-guard",
@@ -10903,6 +10905,8 @@
       "name": "the House of Oedipus",
       "leader": "greek-antigone",
       "members": [
+        "greek-colonus-keeper",
+        "greek-story-sophocles-oedipus-tyrannus-first",
         "greek-antigone",
         "greek-ismene",
         "greek-oedipus-guard",
