@@ -48,11 +48,40 @@ const swapJson = (text, from, to) => {
   return JSON.stringify(value);
 };
 
+const swapQuestId = (id, from, to) =>
+  typeof id === "string" && id.startsWith("quest:")
+    ? id.split(":").map((part) => swapped(part, from, to)).join(":")
+    : id;
+
+const renameKeys = (obj, fn) => {
+  if (!obj || typeof obj !== "object") return;
+  const entries = Object.entries(obj);
+  for (const [k] of entries) delete obj[k];
+  for (const [k, v] of entries) obj[fn(k)] = v;
+};
+
 function swapActors(s, from, to) {
   swapIds(s, from, to);
   for (const row of s.conversations || []) row.actors.sort();
-  for (const fact of Object.values(s.knowledge?.facts || {}))
-    fact.source?.witnesses?.sort();
+  if (s.knowledge) {
+    renameKeys(s.knowledge.facts, (id) => swapQuestId(id, from, to));
+    for (const fact of Object.values(s.knowledge.facts || {})) {
+      fact.id = swapQuestId(fact.id, from, to);
+      fact.source?.witnesses?.sort();
+    }
+    for (const known of Object.values(s.knowledge.known || {}))
+      renameKeys(known, (id) => swapQuestId(id, from, to));
+    for (const p of s.knowledge.pending || [])
+      p.factId = swapQuestId(p.factId, from, to);
+  }
+  for (const a of Object.values(s.actors || {})) {
+    for (const w of [a.want, ...(a.under || [])])
+      if (w?.from) w.from = swapQuestId(w.from, from, to);
+    renameKeys(a.closed, (k) => swapQuestId(k, from, to));
+    for (const entry of Object.values(a.closed || {}))
+      if (Array.isArray(entry) && typeof entry[1] === "string")
+        entry[1] = entry[1].split(":").map((part) => swapped(part, from, to)).join(":");
+  }
   for (const e of s.log || []) {
     if (typeof e.wantKey !== "string") continue;
     const [actor, kind, target, ...rest] = e.wantKey.split(":");
