@@ -25,7 +25,20 @@ const carriable = (s, card) => {
   const a = s.actors[card.for];
   return Boolean(a) && !a.fate && !heldFate(s, card.for, card.fate);
 };
-const keeperHere = (s, keeper) => !dormant(s, keeper) && entityActive(s, keeper) && !s.actors[keeper].fate;
+const FATE_TERRACE = "greek-fates-terrace";
+export const fatesAwake = (s) => {
+  const t = s?.actors?.["greek-tiresias"];
+  return Boolean(
+    t &&
+      !dormant(s, "greek-tiresias") &&
+      (t.place === FATE_TERRACE || t.visited?.includes(FATE_TERRACE)),
+  );
+};
+const keeperHere = (s, keeper) =>
+  !dormant(s, keeper) &&
+  entityActive(s, keeper) &&
+  !s.actors[keeper].fate &&
+  (keeper !== "greek-tiresias" || fatesAwake(s));
 
 export function armFates(s, reach) {
   const keeper = fateKeeper(s);

@@ -2,7 +2,7 @@
 import { LOCKED_BOX, lockWords, sealedReason } from "./cards.mjs";
 import { PACK_TEXT } from "./pack-opening.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
-import { boxOffer, currentActor, legalActions, questsOf } from "./rules.mjs";
+import { boxOffer, currentActor, curseOffer, legalActions, questsOf } from "./rules.mjs";
 
 export { LOCKED_BOX };
 // What opens a locked box (cards.mjs `lockWords`), or null for any other card.
@@ -16,9 +16,20 @@ export function inspectClosedCards(world, selected, coveredPick, covered, known)
     const quest = lockedQuest(world, id, known);
     if (quest) {
       const accept = legalActions(world).find(
-        (action) => action.kind === "accept" && action.box === id && !action.curse,
+        (action) => action.kind === "accept" && action.box === id,
       );
       const actor = currentActor(world);
+      const curse = curseOffer(world, actor, id);
+      if (curse) {
+        return {
+          ...quest,
+          id,
+          curse: curse.card,
+          accept,
+          text: curse.full ? `Put an item down to ${quest.text.toLowerCase()}.` : quest.text,
+          status: curse.full ? "Hands full" : "Curse",
+        };
+      }
       const offer = boxOffer(world, id, actor);
       const goal = offer && { ...offer.want, actor };
       const tracked = questsOf(world, actor).some((q) => q.from === `quest:box:${id}`);

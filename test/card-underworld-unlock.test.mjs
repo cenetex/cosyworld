@@ -8,7 +8,7 @@ import { settleForms } from "../v2/card-game/world/forms.mjs";
 import { rankOf } from "../v2/card-game/level-tiers.mjs";
 import { levelOf } from "../v2/card-game/want.mjs";
 import { goalsOf } from "../v2/card-game/world/lock-goals.mjs";
-import { isLockedBox } from "../v2/card-game/locked-box.mjs";
+import { inspectClosedCards, isLockedBox, lockCaption } from "../v2/card-game/locked-box.mjs";
 import { buildPackGraph, LATCH_KINDS } from "../scripts/lib/level-graph.mjs";
 import { act, lifeIn } from "./helpers/play.mjs";
 
@@ -60,12 +60,28 @@ describe("the Underworld door opens once for the whole world", () => {
     for (const id of ["vale", "mara"]) expect(canEnter(s, id)).toBe(true);
   });
 
-  it("does not offer the Death Curse or a door quest before Ismene becomes Tiresias", () => {
+  it("offers the Death Curse on the Lower Precinct door even before Ismene becomes Tiresias and opens the gate for the world", () => {
     const s = createWorld({ opening: false, seed: 17, packScopes: { "greek-drama": "full" } });
-    s.actors.vale.place = precinct;
+    s.sharedVersion = 1;
+    s.controlledActors = s.presentActors = s.heldActors = ["vale", "mara"];
+    for (const id of ["vale", "mara"]) {
+      s.actors[id].place = precinct;
+      s.actors[id].visited = [...new Set([...s.actors[id].visited, precinct])];
+    }
     expect(questOffers(s)).toEqual([]);
-    expect(legalActions(s).filter((a) => a.kind === "accept" && a.box === beyond)).toEqual([]);
-    expect(cardPlay(s, [beyond]).action).toBeUndefined();
+    expect(lockCaption(s, beyond, () => false)).toBe("Accept the Death Curse");
+    const closed = inspectClosedCards(s, [beyond], null, () => false, () => false);
+    expect(closed).toMatchObject({ id: beyond, curse, text: "Accept the Death Curse", status: "Curse" });
+    expect(playLabel(closed.accept)).toBe("Accept the Death Curse");
+    const door = cardPlay(s, [beyond]);
+    expect(playLabel(door.action)).toBe("Accept the Death Curse");
+    const next = reload(act(s, { key: door.action.key }));
+    expect(next.items[curse].holder).toBe("vale");
+    expect(next.actors.vale.doom).toMatchObject({ by: prophet, card: curse });
+    expect(next.actors.vale.fateCards.death).toBe(next.turn);
+    expect(next.opened[beyond]).toEqual(["vale"]);
+    for (const id of ["vale", "mara"]) expect(canEnter(next, id)).toBe(true);
+    expect(cardPlay(next, [beyond]).action).toMatchObject({ kind: "move", target: beyond });
   });
 
   it("offers the Death Curse on the door itself, with Tiresias far away", () => {

@@ -505,7 +505,9 @@ export function createActionPanel({
       lockShown
         ? coveredPick
           ? { kind: "arcanum", art: tarotBack(pickedQuest()?.face) }
-          : { kind: "place", target: lockShown.id, covered: true }
+          : lockShown.curse
+            ? { kind: "item", target: lockShown.curse }
+            : { kind: "place", target: lockShown.id, covered: true }
         : packAsk
           ? // The pack is the carved back, as any unknown card is.
             { kind: "place", target: pack.ids[0], covered: true }
@@ -525,7 +527,7 @@ export function createActionPanel({
                   known,
                 )
               : null,
-      !packAsk && (!lockShown || Boolean(coveredPick)),
+      !packAsk && (!lockShown || Boolean(coveredPick) || Boolean(lockShown.curse)),
     );
     // A quest keeps its own tier; other plays take the rarest selected card.
     const rarest = questShown

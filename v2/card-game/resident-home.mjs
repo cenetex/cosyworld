@@ -11,7 +11,8 @@ import {
   entityActive,
   anchored,
 } from "./pack-registry.mjs";
-import { humanAvatar, unplayedAvatar } from "./human-cast.mjs";
+import { fateAvatars, humanAvatar, unplayedAvatar } from "./human-cast.mjs";
+import { fatesAwake } from "./world/fate-cards.mjs";
 import { authoredRouteEdges } from "./roaming-routes.mjs";
 import { BOARDY } from "./boardyai.mjs";
 import { watchDestination, watchDelivery, watchDrink } from "./world/watch.mjs";
@@ -76,12 +77,25 @@ export function wayHome(s, id, action, route) {
   if (action?.kind !== "move" || !home || to === home || !entityActive(s, home)) return action || null;
   return !route(s, here, home, id) || route(s, to, home, id) ? action : null;
 }
+const FATE_IDS = new Set(fateAvatars.map((a) => a.id));
+export const solarTempleVisited = (s) =>
+  Boolean(s?.actors) &&
+  Object.entries(s.actors).some(
+    ([id, a]) =>
+      packPeople[id]?.packId !== "solar-temple" &&
+      (a?.place?.startsWith("solar-") ||
+        a?.visited?.some((place) => place.startsWith("solar-"))),
+  );
+const fateWaiting = (s, id) =>
+  Boolean(s) && FATE_IDS.has(id) && packPeople[id]?.home === "greek-fates-terrace" && !fatesAwake(s);
+const solarWaiting = (s, id) =>
+  Boolean(s) && packPeople[id]?.packId === "solar-temple" && !solarTempleVisited(s);
 export function scheduledVisit(s, id) {
   const visit = packPeople[id]?.visits;
   if (!visit || !worldLife.visits) return null;
   const resident = s.actors[id];
   if (!worldLife.on || resident.fate || Object.hasOwn(resident, "exile") ||
-      resident.lastWalk || !wanders(s, id)) return null;
+      resident.lastWalk || (!wanders(s, id) && !solarWaiting(s, id))) return null;
   const hour = s.turn % DAY_TURNS;
   const open = visit.from < visit.to ? hour >= visit.from && hour < visit.to : hour >= visit.from || hour < visit.to;
   return open && entityActive(s, visit.at) ? visit.at : null;
@@ -120,6 +134,7 @@ export function rangeOf(s, id) {
     return id === "vale" || forest.people[id].stops ? null : Infinity;
   if (!packPeople[id] || humanAvatar(id) || id === BOARDY) return null;
   if (s?.actors?.[id]?.fate) return 0;
+  if (fateWaiting(s, id) || solarWaiting(s, id)) return 0;
   const p = packPeople[id], unmet = p.requires?.some((c) => !["shared_world", "guard_ready"].includes(c.kind)) && !s?.packs?.[p.packId]?.met?.[id];
   return unmet || anchored(id, s) ? 0 : Infinity;
 }
@@ -178,6 +193,7 @@ export function onDuty(s, id) {
 export const walksHome = (s, id) =>
   worldLife.on &&
   s.actors[id].place !== homeOf(id, s) &&
+  (Boolean(s.actors[id].homeward) || !scheduledVisit(s, id)) &&
   (onDuty(s, id) ||
     (rangeOf(s, id) !== null &&
       (Boolean(s.actors[id].homeward) || displaced(s, id))));
