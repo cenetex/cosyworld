@@ -14,10 +14,7 @@ import { weatherUniforms } from "./weather-shader.mjs";
 const vertex = `
 attribute vec2 a_position;
 varying vec2 v_uv;
-void main() {
-  v_uv = a_position * 0.5 + 0.5;
-  gl_Position = vec4(a_position, 0.0, 1.0);
-}
+void main() { v_uv = a_position * 0.5 + 0.5; gl_Position = vec4(a_position, 0.0, 1.0); }
 `;
 
 // Near ground moves with the aim, far ground stays; mist gathers with
@@ -50,20 +47,13 @@ const aim = { target: [0, 0] };
 let listening = false;
 
 // The last frames' timing, for judging a phone: globalThis.cosyDepthFrames().
-globalThis.cosyDepthFrames = () => ({
-  mean: meter.mean(),
-  worst: meter.worst(),
-  live: live.size,
-});
+globalThis.cosyDepthFrames = () => ({ mean: meter.mean(), worst: meter.worst() });
 
 function listen() {
   if (listening) return;
   listening = true;
   addEventListener("pointermove", ({ clientX, clientY }) => {
-    aim.target = [
-      (clientX / innerWidth) * 2 - 1,
-      1 - (clientY / innerHeight) * 2,
-    ];
+    aim.target = [(clientX / innerWidth) * 2 - 1, 1 - (clientY / innerHeight) * 2];
   });
   document.addEventListener("pointerleave", () => (aim.target = [0, 0]));
   // iOS asks for permission to read tilt; there is no prompt to hold for it.
@@ -85,13 +75,10 @@ function texture(gl, unit, image) {
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-  for (const [name, value] of [
-    [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
-    [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
-    [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
-    [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
-  ])
-    gl.texParameteri(gl.TEXTURE_2D, name, value);
+  for (const name of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+    gl.texParameteri(gl.TEXTURE_2D, name, gl.LINEAR);
+  for (const name of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+    gl.texParameteri(gl.TEXTURE_2D, name, gl.CLAMP_TO_EDGE);
 }
 
 function renderer(canvas, paint, depth) {
@@ -154,9 +141,10 @@ export function renderDepth(stage, backdrop, depth, source) {
     weak: weakDevice({ ...navigator, saveData: navigator.connection?.saveData }),
   });
   const kept = stage.depthView;
-  if (kept && kept.source === source && map && mode === "live") return;
+  const wanted = map && mode === "live";
+  if (kept?.source === source && wanted) return;
   kept?.stop();
-  if (!map || mode !== "live") return;
+  if (!wanted) return;
   listen();
   const state = { source, canvas: null, frame: 0, gone: false };
   stage.depthView = state;
@@ -204,13 +192,10 @@ export function renderDepth(stage, backdrop, depth, source) {
         else delete backdrop.dataset.depthHidden;
         if (shown) {
           eased = easeToward(eased, aim.target, (now - last) / 1000);
-          const weather = weatherUniforms(
-            { condition: stage.dataset.weather, exposure: stage.dataset.exposure },
-            Number(stage.dataset.timeOfDay === "night"),
-          );
+          const { weather, exposure, timeOfDay } = stage.dataset;
           state.gl.draw(
             parallaxOffset({ aim: eased, time: now - start }),
-            weather,
+            weatherUniforms({ condition: weather, exposure }, Number(timeOfDay === "night")),
           );
           meter.add(now - last);
         }
