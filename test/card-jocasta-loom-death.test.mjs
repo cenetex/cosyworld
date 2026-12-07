@@ -44,9 +44,7 @@ const triggerDeath = (s) => {
 const giveItem = (s, id) => {
   s.items[id].holder = "vale";
   s.usedUp = s.usedUp.filter((other) => other !== id);
-  const act = legalActions(s, "vale").find((a) => a.kind === "give" && a.item === id && a.target === JOCASTA);
-  expect(act, `give ${id}`).toBeTruthy();
-  return play(s, act).state;
+  return play(s, legalActions(s, "vale").find((a) => a.kind === "give" && a.item === id && a.target === JOCASTA)).state;
 };
 
 describe("Jocasta consolidated at the loom", () => {
@@ -66,15 +64,12 @@ describe("Jocasta consolidated at the loom", () => {
   it("changes the loom across hanging, shrouded, and buried scenes through Tiresias's Death Fate and the 3-step rite", () => {
     let s = freshWorld(30);
     expect(backdrop(LOOM, s)).toContain("repertoire-greek-jocasta-rooms");
-    doomJocasta(s);
-    expect(backdrop(LOOM, s)).toContain("repertoire-greek-jocasta-rooms");
+    expect(backdrop(LOOM, doomJocasta(s))).toContain("repertoire-greek-jocasta-rooms");
     triggerDeath(s);
-    expect(s.actors[JOCASTA].fate).toMatchObject({ state: "shade", home: LOOM });
-    expect(backdrop(LOOM, s)).toBe("./assets/greek-drama/jocasta-rooms-hanging.webp");
+    expect([s.actors[JOCASTA].fate.state, s.actors[JOCASTA].fate.home, backdrop(LOOM, s)]).toEqual(["shade", LOOM, "./assets/greek-drama/jocasta-rooms-hanging.webp"]);
     s = play(s, legalActions(s, "vale").find((a) => a.kind === "talk" && a.target === JOCASTA)).state;
-    expect(s.actors[JOCASTA].fate.heard).toBe(true);
     s.turn = s.revision = 54;
-    expect([availableCards(s).includes(JOCASTA), sceneStaging(s).paintedResident, sceneStaging(s).actors.some((a) => a.id === JOCASTA)]).toEqual([true, JOCASTA, false]);
+    expect([s.actors[JOCASTA].fate.heard, availableCards(s).includes(JOCASTA), sceneStaging(s).paintedResident, sceneStaging(s).actors.some((a) => a.id === JOCASTA)]).toEqual([true, true, JOCASTA, false]);
     s = giveItem(s, OIL);
     expect(backdrop(LOOM, s)).toBe("./assets/greek-drama/jocasta-rooms-shrouded.webp");
     s = giveItem(s, LINEN);
@@ -103,18 +98,15 @@ describe("Jocasta consolidated at the loom", () => {
     s.packs["greek-drama"].revision = 105;
     s.actors[OLD_JOCASTA] = { ...structuredClone(s.actors[JOCASTA]), place: "greek-oedipus-court", fate: { state: "shade", place: "greek-oedipus-court", turn: 5 }, trust: { vale: 2 } };
     s.memories[OLD_JOCASTA] = structuredClone(s.memories[JOCASTA]);
-    s.peaceUntil[OLD_JOCASTA] = 0;
-    s.motives.grievances[OLD_JOCASTA] = [];
+    Object.assign(s.peaceUntil, { [OLD_JOCASTA]: 0 });
+    Object.assign(s.motives.grievances, { [OLD_JOCASTA]: [] });
     s.actors.vale.trust[OLD_JOCASTA] = 2;
     s.actors[TIRESIAS].fateQueue = [{ fate: "death", for: OLD_JOCASTA, by: TIRESIAS, turn: 1 }];
     s.conversations = [{ actors: [OLD_JOCASTA, "vale"].sort(), seq: 1, turn: 1 }];
     s.eventSeq = Math.max(s.eventSeq, 1);
     const migrated = decodeSave(JSON.stringify(s));
     expect(() => validateWorld(migrated)).not.toThrow();
-    expect(migrated.actors[OLD_JOCASTA]).toBeUndefined();
-    expect(migrated.actors[JOCASTA].fate).toMatchObject({ state: "shade", home: LOOM });
-    expect([migrated.actors[JOCASTA].trust.vale, migrated.actors.vale.trust[JOCASTA]]).toEqual([2, 2]);
-    expect(migrated.actors[TIRESIAS].fateQueue).toEqual([]);
-    expect(backdrop(LOOM, migrated)).toBe("./assets/greek-drama/jocasta-rooms-hanging.webp");
+    expect([migrated.actors[OLD_JOCASTA], migrated.actors[JOCASTA].fate.state, migrated.actors[JOCASTA].fate.home]).toEqual([undefined, "shade", LOOM]);
+    expect([migrated.actors[JOCASTA].trust.vale, migrated.actors.vale.trust[JOCASTA], migrated.actors[TIRESIAS].fateQueue, backdrop(LOOM, migrated)]).toEqual([2, 2, [], "./assets/greek-drama/jocasta-rooms-hanging.webp"]);
   });
 });
