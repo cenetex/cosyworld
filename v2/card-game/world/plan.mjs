@@ -11,7 +11,7 @@ import {
 } from "../human-cast.mjs";
 import { resentment, valueOf } from "../motives.mjs";
 import { walkingWatch, watchDrink, watchExchange } from "./watch.mjs";
-import { shieldlessGuardId, unclaimedShields } from "../guard-shields.mjs";
+import { shieldlessGuardId, unclaimedShields, wearsShield } from "../guard-shields.mjs";
 import { factions, membersOf } from "../faction.mjs";
 import { chooseHeldItem } from "../held-item.mjs";
 import {
@@ -195,7 +195,7 @@ function readPlan(s, actor) {
       if (actor !== currentActor(s) && a.kind === "accept") return false;
       if (a.item && (!entityActive(s, a.item) || isProtectedItem(s, a.item))) return false;
       if (a.receive && (!entityActive(s, a.receive) || isProtectedItem(s, a.receive))) return false;
-      if (a.kind === "threaten" && sameFaction(s, actor, a.target)) return false;
+      if (a.kind === "threaten" && (avoidsStandoffs(actor) || sameFaction(s, actor, a.target) || (wearsShield(s, actor) && s.actors[actor].homeward))) return false;
       if (a.kind === "intercept") {
         const conflict = standoffFor(s, actor);
         if (!conflict || fightersOf(conflict).length <= 2) return false;

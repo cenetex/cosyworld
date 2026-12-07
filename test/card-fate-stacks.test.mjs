@@ -6,6 +6,7 @@ import { CURSES } from "../v2/card-game/world/fates.mjs";
 import {
   fateCardIds, fateCardOf, holdsFate, installFates, layCurse, layFate, passFateCards, settleCurses, settleShearsWool,
 } from "../v2/card-game/world/fate-cards.mjs";
+import { avoidsStandoffs } from "../v2/card-game/pack-registry.mjs";
 import { applyDeathCurse } from "../v2/card-game/world/prophecy.mjs";
 import { arrowDeath } from "../v2/card-game/world/bow.mjs";
 import { cardObservation, cardPlay, playLabel } from "../v2/card-game/cards.mjs";
@@ -213,9 +214,10 @@ describe("Fate stacks", () => {
     expect(decodeSave(encodeSave(loaded)).actors[target]).toEqual(loaded.actors[target]);
   });
 
-  it("keeps all six Fates immune to curses, prophecy doom, and arrow death", () => {
+  it("keeps all six Fates immune to curses, prophecy doom, arrow death, and standoffs", () => {
     const s = synthetic();
     for (const { id } of fateAvatars) {
+      expect(avoidsStandoffs(id)).toBe(true);
       for (const fate of CURSES) expect(layFate(s, id, keeper, fate)).toBe(false);
       expect(layCurse(s, id, keeper)).toBe(false);
       applyDeathCurse(s, id, keeper, "greek-doom-card");

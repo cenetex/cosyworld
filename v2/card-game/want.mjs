@@ -1002,10 +1002,11 @@ export function fillWants(s, api, now = false) {
   for (const [id, a] of Object.entries(s.actors)) {
     if (a.want) delete a.content;
     if (api.player(id) || wantless(id) || a.completedQuest || a.fate) continue;
+    const waitTurns = a.doom ? REST_TURNS : CONTENT_TURNS;
     if (
       !a.want &&
       entityActive(s, id) &&
-      (now || s.turn - (a.metTurn ?? 0) >= CONTENT_TURNS)
+      (now || s.turn - (a.metTurn ?? 0) >= waitTurns)
     )
       setWant(a, nextWant(s, id, api));
   }

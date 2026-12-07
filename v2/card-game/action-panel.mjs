@@ -537,42 +537,51 @@ export function createActionPanel({
       !packAsk && (!lockShown || Boolean(coveredPick) || Boolean(lockShown.curse)),
     );
     // A quest keeps its own tier; other plays take the rarest selected card.
+    const renderedActions = actions.map((action) => {
+      const refused = refusedPlay(action);
+      const talkReward =
+        !refused && action.kind === "talk"
+          ? talkRewardPreview(world, actor, action.target)
+          : null;
+      const tier = talkReward
+        ? talkRewardTier(world, actor, action.target)
+        : null;
+      return {
+        action,
+        refused,
+        talkReward,
+        tier,
+        disabled: !refused && selectionBlocked(),
+        label: elysiumPortrait.text(
+          refused ? refusalLabel(refused) : playLabel(action, world),
+        ),
+        title: elysiumPortrait.text(
+          refused || lockShown?.acceptText || playText(action),
+        ),
+      };
+    });
+    const talkBoost = renderedActions.reduce(
+      (top, item) =>
+        item.tier && (!top || item.tier.rank > top.tier.rank) ? item : top,
+      null,
+    );
     const rarest = questShown
       ? questTier(questShown, world, known)
-      : involved
-          .map((id) => levelTier(cardLevel(world, id)))
-          .reduce(
-            (top, tier) => (tier.rank > top.rank ? tier : top),
-            levelTier(0),
-          );
+      : [
+          ...involved.map((id) => levelTier(cardLevel(world, id))),
+          ...(talkBoost ? [talkBoost.tier] : []),
+        ].reduce(
+          (top, tier) => (tier.rank > top.rank ? tier : top),
+          levelTier(0),
+        );
     actionBeat.dataset.tier = rarest.id;
+    if (talkBoost) actionBeat.dataset.talkReward = talkBoost.talkReward;
+    else delete actionBeat.dataset.talkReward;
     actionBeat.style.setProperty("--tier-color", rarest.color);
     const revision = world.revision;
     renderPlayButtons(
       row,
-      actions.map((action) => {
-        const refused = refusedPlay(action);
-        const talkReward =
-          !refused && action.kind === "talk"
-            ? talkRewardPreview(world, actor, action.target)
-            : null;
-        const tier = talkReward
-          ? talkRewardTier(world, actor, action.target)
-          : null;
-        return {
-          action,
-          refused,
-          talkReward,
-          tier,
-          disabled: !refused && selectionBlocked(),
-          label: elysiumPortrait.text(
-            refused ? refusalLabel(refused) : playLabel(action, world),
-          ),
-          title: elysiumPortrait.text(
-            refused || lockShown?.acceptText || playText(action),
-          ),
-        };
-      }),
+      renderedActions,
       elysiumPortrait.text(sentence),
       (action, renderedAt) => commitAction(action, revision, renderedAt),
     );
