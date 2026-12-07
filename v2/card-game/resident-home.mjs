@@ -13,12 +13,11 @@ import {
 } from "./pack-registry.mjs";
 import { humanAvatar, unplayedAvatar } from "./human-cast.mjs";
 import { authoredRouteEdges } from "./roaming-routes.mjs";
-import { DAYLIGHT_TURNS } from "./pack-rules.mjs";
 import { BOARDY } from "./boardyai.mjs";
 import { watchDestination, watchDelivery, watchDrink } from "./world/watch.mjs";
 import { factionPost } from "./faction.mjs";
 import { formHome, homeless } from "./world/forms.mjs";
-import { levelReady } from "./level-tiers.mjs";
+import { DAYLIGHT_TURNS, levelReady } from "./level-tiers.mjs";
 import { kingOf, rivalries } from "./world/office.mjs";
 
 export { life };

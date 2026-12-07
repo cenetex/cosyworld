@@ -279,27 +279,43 @@ export const packProfiles = Object.fromEntries([
 
 // Interests use the same shape as motives.mjs tastes. How a pack resident
 // values the hub's objects is composition data from its bridge.
-export const packTastes = Object.fromEntries(
-  Object.entries(packPeople).map(([id, a]) => [
-    id,
-    {
-      likes: a.tastes.likes,
-      sore: a.tastes.sore,
-      home: a.place,
-      quests: !!humanAvatar(id),
-      values: Object.fromEntries(
-        [...hub.items, ...Object.keys(packThings)].map((item) => [
-          item,
-          packDefinition(a.packId).values?.[id]?.[item] ??
-            a.values?.[item] ??
-            packDefinition(a.packId).values?.[id]?.[packThings[item]?.type] ??
-            a.values?.[packThings[item]?.type] ??
-            1,
-        ]),
-      ),
+const tasteItems = [...hub.items, ...Object.keys(packThings)];
+export const packTastes = {};
+for (const [id, a] of Object.entries(packPeople)) {
+  let cached;
+  Object.defineProperty(packTastes, id, {
+    enumerable: true,
+    configurable: true,
+    get() {
+      if (!cached) {
+        const packValues = packDefinition(a.packId).values?.[id];
+        cached = {
+          likes: a.tastes.likes,
+          sore: a.tastes.sore,
+          home: a.place,
+          quests: !!humanAvatar(id),
+          values: Object.fromEntries(
+            tasteItems.map((item) => [
+              item,
+              packValues?.[item] ??
+                a.values?.[item] ??
+                packValues?.[packThings[item]?.type] ??
+                a.values?.[packThings[item]?.type] ??
+                1,
+            ]),
+          ),
+        };
+      }
+      Object.defineProperty(this, id, {
+        value: cached,
+        enumerable: true,
+        configurable: true,
+        writable: true,
+      });
+      return cached;
     },
-  ]),
-);
+  });
+}
 export const packNames = Object.fromEntries(
   [
     ...Object.entries(packPlaces),

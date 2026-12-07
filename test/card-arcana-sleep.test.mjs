@@ -7,7 +7,6 @@ import {
   levelHome,
   levelOf,
   newWant,
-  RESIDENT_DREAM_TURNS,
   settleHomeLevels,
   settleWants,
   sleepQuest,
@@ -211,12 +210,7 @@ describe("experience", () => {
     expect(levelOf(s, "keeper")).toBe(level);
     s.actors.keeper.place = levelHome(s, "keeper");
     settleHomeLevels(s, () => []);
-    expect(s.actors.keeper.sleeping).toMatchObject({ place: levelHome(s, "keeper") });
-    s.turn += RESIDENT_DREAM_TURNS;
-    s.revision += RESIDENT_DREAM_TURNS;
-    settleHomeLevels(s, () => []);
     expect(levelOf(s, "keeper")).toBeGreaterThan(level);
-    expect(s.actors.keeper.arcana?.proved).toHaveLength(1);
   });
 });
 

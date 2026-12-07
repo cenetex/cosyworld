@@ -57,36 +57,39 @@ describe("earned tarot rewards", () => {
     expect(validateWorld(reload(s))).toBeTruthy();
   });
 
-  it("redeems an older paid reading and proves its face-up Fool with a new crossing", () => {
+  it("redeems an older paid reading, chooses the face-up Fool, and levels it up on duplicate proof", () => {
     let s = claim(turnFool(initial()));
     s.actors.vale.arcana = { level: 1, proved: [], did: [], paid: true, offer: "pond" };
     s = reload(s);
-    expect(nextSpread(s, "vale")).toContainEqual(expect.objectContaining({ card: FOOL, face: "up" }));
+    expect(nextSpread(s, "vale")).toContainEqual(expect.objectContaining({ card: FOOL, face: "up", choice: true }));
     s = act(s, { kind: "accept", tarot: "offer" });
+    const foolIdx = s.actors.vale.arcana.spread.findIndex((slot) => slot.card === FOOL);
+    s = act(s, (a) => a.take && a.tarot === foolIdx);
     expect(reward(s)).toBeUndefined();
     s = finishFool(s);
     expect(s.actors.vale.arcana.spread.find((slot) => slot.card === FOOL)).toMatchObject({ face: "reward", done: true });
     expect(recordOf(s, "vale").proved).not.toContain(FOOL);
     s = claim(s);
     expect(recordOf(s, "vale").proved).toContain(FOOL);
-    expect(recordOf(s, "vale").level).toBe(1);
+    expect(recordOf(s, "vale").cards[FOOL]).toBe(2);
+    expect(recordOf(s, "vale").level).toBe(2);
   });
 
-  it("makes the second known card a canonical bonus without another helper gate", () => {
-    const s = createPipWorld(5);
+  it("levels up a duplicate known tarot card and sets avatar level to the sum of card levels", () => {
+    let s = createPipWorld(5);
     s.actors.vale.upgrades = [FOOL, MAGICIAN, PRIESTESS];
-    s.actors.vale.arcana = { proved: [], did: [], level: 2 };
+    s.actors.vale.arcana = { proved: [FOOL, MAGICIAN], did: [], cards: { [FOOL]: 1, [MAGICIAN]: 1 }, level: 2 };
     expect(dealSpread(s, "vale")).toBe(true);
-    const bonus = s.actors.vale.arcana.spread.find((slot) => slot.bonus);
-    expect(bonus).toMatchObject({ card: MAGICIAN, face: "up", bonus: true });
-    expect(recordOf(s, "vale").need).not.toContain(bonus.card);
-    expect(s.actors.vale.arcana.spread.filter((slot) => !s.actors.vale.upgrades.includes(slot.card))).toHaveLength(1);
-    s.opened = { [boxDefs()[0].id]: ["vale"] };
-    quiet(s);
-    expect(bonus.face).toBe("reward");
+    expect(s.actors.vale.arcana.spread).toHaveLength(3);
+    expect(s.actors.vale.arcana.spread.every((slot) => slot.choice)).toBe(true);
+    const knownIdx = s.actors.vale.arcana.spread.findIndex((slot) => s.actors.vale.upgrades.includes(slot.card));
+    const picked = s.actors.vale.arcana.spread[knownIdx].card;
+    s = act(s, (a) => a.take && a.tarot === knownIdx);
+    expect(s.actors.vale.arcana.spread).toHaveLength(1);
+    s.actors.vale.arcana.spread[0] = { ...s.actors.vale.arcana.spread[0], face: "reward", done: true };
     const after = claim(s);
-    expect(recordOf(after, "vale")).toMatchObject({ level: 2, calls: 0, proved: [MAGICIAN] });
-    expect(recordOf(after, "vale").need).not.toContain(MAGICIAN);
+    expect(recordOf(after, "vale").cards[picked]).toBe((s.actors.vale.arcana.cards[picked] ?? 0) + 1);
+    expect(recordOf(after, "vale").level).toBe(3);
   });
 
   it("pins legacy progression before collecting a new canonical proof", () => {
@@ -158,7 +161,7 @@ describe("earned tarot rewards", () => {
     s = accepted.state;
     expect(s.turn).toBe(turn);
     expect(play(s, accept, s.revision, "vale").ok).toBe(false);
-    expect(recordOf(s, "vale")).toMatchObject({ paid: false, sale: false, level: 2, proved: ["arcanum-13"] });
+    expect(recordOf(s, "vale")).toMatchObject({ paid: false, sale: false, level: 3, proved: ["arcanum-13"] });
     expect(recordOf(s, "vale").spread.length).toBeGreaterThan(0);
     expect(recordOf(s, "vale").spread.every((slot) => slot.face !== "reward")).toBe(true);
     const dealt = structuredClone(recordOf(s, "vale").spread);
@@ -189,7 +192,7 @@ describe("earned tarot rewards", () => {
     const s = reload(old), record = recordOf(s, "vale");
     expect(record).toMatchObject({ level: 2, calls: 2, proved: [FOOL], need: [PRIESTESS] });
     expect(record.spread[0]).toMatchObject({ face: done ? "reward" : "up", bonus: true });
-    if (done) expect(recordOf(claim(s), "vale")).toMatchObject({ level: 2, proved: [FOOL, MAGICIAN] });
+    if (done) expect(recordOf(claim(s), "vale")).toMatchObject({ level: 3, proved: [FOOL, MAGICIAN] });
     else expect(reward(s)).toBeUndefined();
     old.actors.vale.arcana.spread[0] = { card: MAGICIAN, face: "up", base: { opened: 0 } };
     old.actors.vale.arcana.need = [PRIESTESS];

@@ -83,27 +83,27 @@ export function routeBetween(s, from, target, actor = null, reads = null) {
   return destinations.get(target)?.slice();
 }
 function readRouteBetween(s, from, target, actor = null) {
-  const queue = [[from]],
-    visited = new Set([from]);
-  while (queue.length) {
-    const route = queue.shift();
-    if (route.at(-1) === target) return route;
-    const here = route.at(-1);
-    const projected =
-      s.actors[actor] && s.actors[actor].place !== here
-        ? {
-            ...s,
-            actors: {
-              ...s.actors,
-              [actor]: { ...s.actors[actor], place: here },
-            },
-          }
-        : s;
-    const previous = route.at(-2) ?? (transportPlace(here) ? VOYAGE : null);
-    for (const next of exits(projected, here, actor, previous))
-      if (!visited.has(next)) {
-        visited.add(next);
-        queue.push([...route, next]);
+  const queue = [from],
+    parent = new Map([[from, null]]);
+  const hasActor = Boolean(actor && s.actors[actor]);
+  const projectedActor = hasActor ? { ...s.actors[actor] } : null;
+  const projected = hasActor ? { ...s, actors: { ...s.actors, [actor]: projectedActor } } : s;
+  for (let head = 0; head < queue.length; head++) {
+    const here = queue[head];
+    if (here === target) {
+      const route = [];
+      for (let node = here; node !== null; node = parent.get(node)) route.push(node);
+      return route.reverse();
+    }
+    const world = hasActor && s.actors[actor].place !== here
+      ? ((projectedActor.place = here), projected)
+      : s;
+    const prev = parent.get(here);
+    const previous = prev ?? (transportPlace(here) ? VOYAGE : null);
+    for (const next of exits(world, here, actor, previous))
+      if (!parent.has(next)) {
+        parent.set(next, here);
+        queue.push(next);
       }
   }
 }

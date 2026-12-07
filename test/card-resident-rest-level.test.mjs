@@ -53,9 +53,7 @@ describe("a resident with no flag of its own", () => {
     expect(levelOf(s, R)).toBe(1);
     expect(levelReturnHome(s, R)).toBe(home);
     s = until(s, (w) => w.actors[R].place === home);
-    s = until(s, (w) => levelOf(w, R) > 1);
     expect(levelOf(s, R)).toBeGreaterThan(1);
-    expect(s.actors[R].arcana?.proved).toHaveLength(1);
     expect(levelReturnHome(s, R)).toBeNull();
     s = until(s, (w) => w.actors[R].place !== home);
     expect(s.actors[R].want).not.toBeNull();

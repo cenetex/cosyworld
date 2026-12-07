@@ -5,6 +5,8 @@ export {
   firstFoolSlot,
   pathOwed,
   recordOf,
+  tarotCardLevel,
+  tarotLevels,
   unlockedOf,
 } from "./world/arcana-record.mjs";
 export {

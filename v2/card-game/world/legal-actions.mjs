@@ -124,6 +124,7 @@ export function legalActions(s, actor = currentActor(s)) {
     transportWait(s, offer("wait", actor, null, null, `${nameOf(actor)} waits one turn.`, [])),
   ];
   const conflict = standoffFor(s, actor);
+  const lockedByFight = s.standoffs.some((c) => c.location === here);
   if (conflict)
     out.push(offer("guard", actor, null, null, `${nameOf(actor)} braces.`, [actor]));
   // A player's Wait after a Wait may become Sleep, never aboard or mid-fight.
@@ -139,7 +140,7 @@ export function legalActions(s, actor = currentActor(s)) {
     )?.verb === "wait"
   )
     out.push(sleep);
-  for (const to of exits(s, here, actor, null, true)) {
+  if (!lockedByFight) for (const to of exits(s, here, actor, null, true)) {
     if (departureWaits(s, actor, to)) continue;
     // A course card aboard a docked ship sets the voyage for everyone aboard.
     if (isCourse(s, here, to, actor)) {
@@ -220,7 +221,7 @@ export function legalActions(s, actor = currentActor(s)) {
   for (const other of company) {
     // A resident with a temperament is greeted (or woken) rather than asked
     // what it wants, and one that avoids standoffs cannot be threatened.
-    if (hasTemperament(other)) {
+    if (!lockedByFight && hasTemperament(other)) {
       const greet = greeting(s, other, actor, senses);
       out.push(offer("talk", actor, null, other, greet.text, [other]));
     }
@@ -244,6 +245,7 @@ export function legalActions(s, actor = currentActor(s)) {
         out.push(attack);
       }
     } else if (
+      !lockedByFight &&
       !safeAtHome(s, other) &&
       !avoidsStandoffs(other) &&
       !conflict &&
@@ -268,7 +270,7 @@ export function legalActions(s, actor = currentActor(s)) {
         ),
       );
     }
-    if (!hasTemperament(other))
+    if (!lockedByFight && !hasTemperament(other))
       out.push(
         offer(
           "talk",
@@ -281,6 +283,7 @@ export function legalActions(s, actor = currentActor(s)) {
       );
   }
   const visibleHolders = new Set(known);
+  const fightOpponent = conflict ? opponentOf(conflict, actor) : null;
   for (const id of ids) {
     const item = s.items[id];
     const root = rootHolder(s, id);
@@ -291,6 +294,7 @@ export function legalActions(s, actor = currentActor(s)) {
     )
       continue;
     if (
+      !lockedByFight &&
       !fixedBook(id) &&
       canReach(s, actor, id) &&
       item.holder !== actor &&
@@ -317,12 +321,12 @@ export function legalActions(s, actor = currentActor(s)) {
         label: `Turn ${on ? "on" : "off"}`,
       });
     }
-    if (readableBook(s, id, actor))
+    if (!lockedByFight && readableBook(s, id, actor))
       out.push({ ...offer("read", actor, id, null, `${nameOf(actor)} reads ${theName(id)}.`, [id]), label: "Read" });
     if (item.holder === actor) {
       // Food and drink are eaten or drunk by whoever holds them, alone or
       // with someone here (rules 102).
-      const meal = consumable(id);
+      const meal = !lockedByFight && consumable(id);
       if (meal) {
         const verb = meal === "drink" ? "drinks" : "eats";
         out.push(
@@ -347,22 +351,27 @@ export function legalActions(s, actor = currentActor(s)) {
             ),
           );
       }
-      out.push(
-        offer(
-          "drop",
-          actor,
-          id,
-          here,
-          `${nameOf(actor)} puts ${theName(id)} in ${nameOf(here)}.`,
-          [id],
-        ),
-      );
-      const giveTargets = [
-        ...new Set([
-          ...company,
-          ...actorIds.filter((other) => other !== actor && entityActive(s, other) && corpseAt(s, other, here)),
-        ]),
-      ];
+      if (!lockedByFight)
+        out.push(
+          offer(
+            "drop",
+            actor,
+            id,
+            here,
+            `${nameOf(actor)} puts ${theName(id)} in ${nameOf(here)}.`,
+            [id],
+          ),
+        );
+      const giveTargets = lockedByFight
+        ? conflict?.item === id && fightOpponent && company.includes(fightOpponent)
+          ? [fightOpponent]
+          : []
+        : [
+            ...new Set([
+              ...company,
+              ...actorIds.filter((other) => other !== actor && entityActive(s, other) && corpseAt(s, other, here)),
+            ]),
+          ];
       for (const other of giveTargets) {
         const rite = !company.includes(other) || !hasSpace(s, other, id)
           ? Boolean(packGiveChoice(s, { actor, item: id, target: other }))
@@ -376,6 +385,7 @@ export function legalActions(s, actor = currentActor(s)) {
           `${nameOf(actor)} ${words} ${theName(id)} to ${nameOf(other)}.`, [id, other]));
       }
     } else if (
+      !lockedByFight &&
       actorIds.includes(item.holder) &&
       item.holder !== actor &&
       !keepsElysiumToken(item.holder, id) &&
@@ -401,44 +411,48 @@ export function legalActions(s, actor = currentActor(s)) {
         ),
       );
   }
-  const tradePartners = new Set(
-    payments.length ? company.filter((other) => !humanHeld(s, other)) : [],
-  );
-  const tradeGoods = ids.filter((id) => tradePartners.has(s.items[id].holder) && entityActive(s, id));
-  for (const give of payments)
-    for (const receive of tradeGoods) {
-      if (!tradePossible(s, actor, give, receive)) continue;
-      const other = s.items[receive].holder;
-      const action = offer(
-        "trade",
-        actor,
-        give,
-        other,
-        `${nameOf(actor)} trades ${theName(give)} for ${ownName(other, receive)}.`,
-        [give, receive],
-      );
-      action.receive = receive;
-      action.key += ":" + receive;
-      out.push(action);
-    }
-  out.push(...fixtureOffers(s, actor, sensesFor(s)));
-  for (const asked of residentOffers(s, actor))
-    if (!asked.full)
-      out.push(
-        offer(
-          "accept",
+  if (!lockedByFight) {
+    const tradePartners = new Set(
+      payments.length ? company.filter((other) => !humanHeld(s, other)) : [],
+    );
+    const tradeGoods = ids.filter((id) => tradePartners.has(s.items[id].holder) && entityActive(s, id));
+    for (const give of payments)
+      for (const receive of tradeGoods) {
+        if (!tradePossible(s, actor, give, receive)) continue;
+        const other = s.items[receive].holder;
+        const action = offer(
+          "trade",
           actor,
-          null,
-          asked.source,
-          `${nameOf(actor)} accepts ${nameOf(asked.source)}'s quest.`,
-          [],
-        ),
-      );
-  out.push(...boxAccepts(s, actor, offer));
-  const called = placeOffer(s, actor);
-  if (called && !called.full) {
-    const take = offer("accept", actor, null, null, `${nameOf(actor)} accepts ${nameOf(called.source)}'s quest.`, []);
-    out.push({ ...take, place: called.source, key: `${take.key}place:${called.source}` });
+          give,
+          other,
+          `${nameOf(actor)} trades ${theName(give)} for ${ownName(other, receive)}.`,
+          [give, receive],
+        );
+        action.receive = receive;
+        action.key += ":" + receive;
+        out.push(action);
+      }
+  }
+  out.push(...fixtureOffers(s, actor, sensesFor(s)));
+  if (!lockedByFight) {
+    for (const asked of residentOffers(s, actor))
+      if (!asked.full)
+        out.push(
+          offer(
+            "accept",
+            actor,
+            null,
+            asked.source,
+            `${nameOf(actor)} accepts ${nameOf(asked.source)}'s quest.`,
+            [],
+          ),
+        );
+    out.push(...boxAccepts(s, actor, offer));
+    const called = placeOffer(s, actor);
+    if (called && !called.full) {
+      const take = offer("accept", actor, null, null, `${nameOf(actor)} accepts ${nameOf(called.source)}'s quest.`, []);
+      out.push({ ...take, place: called.source, key: `${take.key}place:${called.source}` });
+    }
   }
   if (actor === currentActor(s) || controlledByHuman(s, actor))
     questsOf(s, actor).forEach((w, quest) => {
