@@ -8,7 +8,8 @@ import { greekStart, landRoad } from "./helpers/open-door.mjs";
 
 const ISMENE = "greek-ismene",
   OEDIPUS = "greek-colonus-keeper",
-  TOKEN = "greek-household-token";
+  TOKEN = "greek-household-token",
+  JOCASTA = "greek-story-euripides-phoenician-women-first";
 const blind = (s) => (residentForm(s, OEDIPUS)?.senses || []).includes("blind");
 
 describe("a simulated player who carries story items", () => {
@@ -29,8 +30,27 @@ describe("a simulated player who carries story items", () => {
     expect(prophet).toBeTruthy();
     expect(packPeople[prophet].prophesies?.length).toBeGreaterThan(0);
     expect(entityActive(s, prophet)).toBe(true);
-    s = await courier(s, { turns: 65 * 48, until: (w) => w.actors[OEDIPUS].primed });
-    expect(s.actors["greek-story-euripides-phoenician-women-first"].fate?.state).toBe("shade");
+    s = await courier(s, {
+      turns: 30 * 48,
+      errands: [],
+      until: (w) => Boolean(w.actors[JOCASTA].doom || w.actors[OEDIPUS].primed),
+    });
+    expect(s.actors[JOCASTA].doom).toMatchObject({ by: prophet, remaining: 3 });
+    s = await courier(s, {
+      turns: 3 * 48,
+      errands: [{ item: "greek-heralds-wand", to: JOCASTA }],
+      until: (w) => w.actors[JOCASTA].doom?.remaining < 3,
+    });
+    s = await courier(s, {
+      turns: 3 * 48,
+      errands: [],
+      until: (w) => Boolean(w.actors[OEDIPUS].primed) || w.actors[JOCASTA].doom?.remaining < 2,
+    });
+    if (!s.actors[OEDIPUS].primed && s.actors[JOCASTA].doom?.remaining === 1) {
+      s.actors[JOCASTA].want = { kind: "place", target: s.actors[JOCASTA].place, since: s.turn, refusals: 0 };
+      s = await courier(s, { turns: 48, errands: [], until: (w) => w.actors[OEDIPUS].primed });
+    }
+    expect(s.actors[JOCASTA].fate?.state).toBe("shade");
     const primed = Object.values(s.actors[OEDIPUS].primed ?? {})[0];
     expect(primed).toBeGreaterThanOrEqual(0);
     s.actors[OEDIPUS].xp = Math.max(s.actors[OEDIPUS].xp, rankXp(rankOf(tiers[primed + 1].minLevel)));

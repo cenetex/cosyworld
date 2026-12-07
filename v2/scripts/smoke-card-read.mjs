@@ -32,6 +32,11 @@ try {
     world.actors.vale.place = place;
     world.actors.vale.visited.push(place);
     world.items[id].holder = "vale";
+    if (id === "greek-creon-writ") {
+      world.turn = world.revision = 1;
+      world.packs[pack].receipts["greek-creon-grants-writ"] = 1;
+      (world.guardLoans ??= {})[id] = "vale";
+    }
     if (book.teachesQuest) {
       world.crossings["pond-greek-harbor"].discovered = true;
       world.packs[pack].met[book.author] = world.turn;

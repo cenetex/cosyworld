@@ -200,9 +200,19 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
   if (version < 341) separateRopes(content, packs.packs);
   if (version < SOLAR_TEMPLE_SINCE) {
     packs.packs = packs.packs.filter((pack) => pack.id !== "solar-temple");
-    content.files["v2/card-game/world-history.json"] = JSON.parse(readFileSync(
+    const knownActors = new Set([
+      ...Object.keys(content.files["v2/card-game/forest.json"].people),
+      ...content.files["v2/card-game/shared-cast.json"].avatars.map((a) => a.id),
+      ...content.files["v2/card-game/shared-cast.json"].fates.map((a) => a.id),
+      ...packs.packs.flatMap((pack) => Object.keys(pack.avatars || {})),
+    ]);
+    const history = JSON.parse(readFileSync(
       new URL("./card-world-history-rules-321.json", import.meta.url), "utf8",
     ));
+    for (const w of history.worlds || []) {
+      w.changes = (w.changes || []).filter(([path]) => path[0] !== "actors" || knownActors.has(path[1]));
+    }
+    content.files["v2/card-game/world-history.json"] = history;
   }
   if (version < BEATEN_SINCE) unbeaten(packs);
   if (version < BOX_OPENED_SINCE) unopened(packs);
