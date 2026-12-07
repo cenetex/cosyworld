@@ -113,6 +113,43 @@ describe("save validation on the play path", () => {
     expect(next.log.find((e) => e.seq === trial.seq)?.kind).toBe("action");
     expect(() => validateWorld(next)).not.toThrow();
   });
+  it("keeps sorted actor lists valid when Ismene becomes Tiresias", () => {
+    const s = createWorld({ seed: 42, packScopes: { "greek-drama": "full" } });
+    s.crossings["pond-greek-harbor"].discovered = true;
+    s.actors.vale.place = "greek-cadmea-street";
+    s.actors["greek-ismene"].place = "greek-cadmea-street";
+    s.actors["greek-creon"].place = "greek-oedipus-court";
+    s.items["greek-household-token"].holder = "greek-ismene";
+    s.actors["greek-ismene"].trust.vale = 2;
+    s.actors["greek-ismene"].lastTalk = 0;
+    s.actors.vale.told = ["greek-ismene", "greek-shipmaster"];
+    s.actors.vale.closed = {
+      "quest:from:greek-ismene": [
+        0,
+        '["person","greek-ismene",[["to","greek-creon"],["verb","bring"]],null]',
+      ],
+    };
+    const talk = legalActions(s, "vale").find(
+      (a) => a.kind === "talk" && a.target === "greek-ismene",
+    );
+    const afterTalk = play(s, talk).state;
+    const escort = legalActions(afterTalk, "vale").find(
+      (a) =>
+        a.kind === "accompany" &&
+        a.target === "greek-ismene" &&
+        a.destination === "greek-oedipus-court",
+    );
+    const next = play(afterTalk, escort).state;
+    expect(next.became).toEqual({ "greek-ismene": "greek-tiresias" });
+    expect(next.actors.vale.told).toEqual([
+      "greek-shipmaster",
+      "greek-tiresias",
+    ]);
+    expect(next.actors.vale.closed["quest:from:greek-tiresias"][1]).toContain(
+      "greek-tiresias",
+    );
+    expect(() => validateWorld(next)).not.toThrow();
+  });
 });
 
 describe("holder chains", () => {
