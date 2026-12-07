@@ -42,6 +42,7 @@ describe("Baudrillard at the Academy", () => {
   it("answers a legal Talk card with his own identity in the speech context", () => {
     const start = createWorld({ seed: 5 });
     start.actors.vale.place = HOME;
+    start.actors[ID].want = { kind: "item", target: "lamp", since: 0, refusals: 0 };
     const world = act(start, { kind: "talk", target: ID });
     const context = narrativeContext(world);
     expect(context.speakers).toContain(ID);

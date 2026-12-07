@@ -11,6 +11,5 @@
   "long_rest": ["actor"],
   "first_wait": ["actor"],
   "signal_echo": [],
-  "new_place": ["place"],
-  "action": ["actor"]
+  "new_place": ["place"]
 }

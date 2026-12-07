@@ -32,11 +32,11 @@ describe("occasional location atmosphere", () => {
     world = travel();
     const first = narrativeContext(world);
     expect(first).toMatchObject({ occasion: "new_place", scenery: true });
-    expect(first.speakers).toEqual(["vale"]);
+    expect(first.speakers).toEqual([]);
     world = travel(from);
-    // A return gives the avatar a line about the familiar place.
+    // A return to a familiar place stays silent; the caption carries it.
     expect(narrativeContext(world).scenery).toBe(false);
-    expect(voicesNobody(narrativeContext(world))).toBe(false);
+    expect(voicesNobody(narrativeContext(world))).toBe(true);
   });
 
   it("keeps the same choice through repeat requests, saved copies and shared clients", () => {

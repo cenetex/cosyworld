@@ -272,7 +272,7 @@ describe("JRPG scenes", () => {
 
   it("shows the recorded cast when reading an earlier line", () => {
     let s = gathered();
-    s.actors.moth.want = s.actors.keeper.want = null;
+    s.actors.keeper.want = null;
     s = act(s, { kind: "talk", target: "moth" });
     const context = narrativeContext(s, { target: "moth" });
     s = applyGeneratedText(s, context, {

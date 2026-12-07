@@ -37,10 +37,13 @@ function fixture(actor) {
     actorId: actor,
     locationId: place,
   });
-  return play(
+  const settled = play(
     world,
     legalActions(world).find((action) => action.kind === "wait"),
   ).state;
+  settled.actors.moth.want = { kind: "item", target: "oil", since: settled.turn, refusals: 0 };
+  settled.items.oil.holder = "station";
+  return settled;
 }
 async function seed(page, key, world) {
   await page.addInitScript(
@@ -315,7 +318,7 @@ try {
   for (const width of [1440, 390]) {
     for (const [actor, kind] of [
       ["vale", "talk"],
-      ["rue", "ask"],
+      ["rue", "talk"],
     ]) {
       for (const mode of ["hosted", "streamed"])
         await localCheck(width, actor, kind, mode);

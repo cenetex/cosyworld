@@ -275,4 +275,20 @@ describe("memory prose", () => {
     prose.show("world", "vale", places);
     expect(request.mock.calls[1][1].map(({ id }) => id)).toEqual(["place-8", "place-9"]);
   });
+
+  it("caps automatic sheet recollections to sixteen places per open", async () => {
+    const update = vi.fn();
+    const request = vi.fn().mockResolvedValue([]);
+    const prose = createMemoryProse(update, request);
+    const places = Array.from({ length: 20 }, (_, i) => place(`room-${i}`, `Vale saw Pip at ${i}.`));
+    prose.show("world", "vale", places);
+    expect(request.mock.calls[0][1]).toHaveLength(8);
+    await vi.waitFor(() => expect(update).toHaveBeenCalledTimes(1));
+    prose.show("world", "vale", places);
+    expect(request.mock.calls[1][1]).toHaveLength(8);
+    await vi.waitFor(() => expect(update).toHaveBeenCalledTimes(2));
+    const shown = prose.show("world", "vale", places);
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(shown.slice(16).every((entry) => entry.state === "unavailable")).toBe(true);
+  });
 });

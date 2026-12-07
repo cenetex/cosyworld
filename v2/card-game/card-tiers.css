@@ -113,3 +113,13 @@ body .card.item.fate-card .art img {
 body .card.fate-card :is(.name, .card-level) {
   display: none;
 }
+body #card-actions button[data-talk-reward][data-tier] {
+  border-color: var(--tier-color);
+  color: var(--tier-color);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier-color) 45%, transparent);
+}
+body #card-actions button[data-talk-reward="voice"][data-tier] {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--tier-color) 70%, transparent),
+    0 0 12px color-mix(in srgb, var(--tier-color) 40%, transparent);
+}

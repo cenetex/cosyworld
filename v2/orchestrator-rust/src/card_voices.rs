@@ -373,6 +373,33 @@ mod tests {
     }
 
     #[test]
+    fn high_level_want_reveal_is_voiced_once_on_talk() {
+        let lines = json!([{"actorId":"vale"},{"actorId":"mara"}]);
+        let world = |mara_level: u64, learned_turn: u64| {
+            json!({
+                "actors": {
+                    "vale": { "arcana": { "level": 1, "cards": { "arcanum-0": 1 } } },
+                    "mara": { "xp": 0, "level": mara_level }
+                },
+                "log": [{"verb":"talk","actorId":"vale","targetId":"mara","turn":7}],
+                "knowledge": {
+                    "known": {
+                        "vale": {
+                            "quest:mara:item:lamp": { "teller": "mara", "learnedTurn": learned_turn }
+                        }
+                    }
+                }
+            })
+        };
+        assert_eq!(
+            authority::quest_residents(&world(3, 7), "vale", &json!(7), &lines),
+            vec!["mara".to_string()]
+        );
+        assert!(authority::quest_residents(&world(2, 7), "vale", &json!(7), &lines).is_empty());
+        assert!(authority::quest_residents(&world(3, 6), "vale", &json!(7), &lines).is_empty());
+    }
+
+    #[test]
     fn a_line_is_voiced_by_chance_the_same_way_the_client_decides() {
         let fixture: Value =
             serde_json::from_str(include_str!("../../../test/fixtures/voice-chance.json")).unwrap();

@@ -225,7 +225,7 @@ function markedLine(line) {
 }
 
 const MEMORY_BATCH = 8;
-const MEMORIES_PER_OPEN = 64;
+const MEMORIES_PER_OPEN = 16;
 const MEMORY_TIMEOUT = 610_000;
 const BODY_BYTES = 64 * 1024;
 

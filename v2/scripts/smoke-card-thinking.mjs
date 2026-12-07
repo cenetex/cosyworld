@@ -18,9 +18,11 @@ try {
     const world = createWorld();
     world.actors.vale.place = "pond";
     world.actors.moth.place = "pond";
-    // Pip stays at the pond to be talked with.
-    world.actors.moth.want = null;
-    world.items.lamp.holder = "station";
+    world.actors.keeper.place = "pond";
+    world.items.lamp.holder = "vale";
+    world.items.oil.holder = "vale";
+    world.actors.moth.want = { kind: "item", target: "lamp", since: 0, refusals: 0 };
+    world.actors.keeper.want = { kind: "item", target: "oil", since: 0, refusals: 0 };
     const table = `thinking-${width}`;
     const key = `cosyworld.reflected-shore.v1.${table}`;
     const page = await browser.newPage({
@@ -154,7 +156,7 @@ try {
     // The replaced Talk stays out of the new room.
     const talkRequest = page.waitForRequest("**/card-game/text");
     await page.keyboard.press("Escape");
-    await selectCard(page, "moth");
+    await selectCard(page, "keeper");
     await readyActionButton(page, "talk").click();
     await talkRequest;
     const replaced = requests.at(-1);

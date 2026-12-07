@@ -99,10 +99,15 @@ async function open(width, path, route) {
 
 async function local(width, questAfterWait = false) {
   const world = W.createWorld();
-  world.actors.vale.place = world.actors.moth.place = "pond";
-  world.actors.moth.want = null;
-  if (questAfterWait) world.actors.vale.want = newWant("item", "oil", world.turn);
+  world.actors.vale.place = world.actors.moth.place = world.actors.keeper.place = "pond";
+  world.items.oil.holder = "moth";
   world.items.lamp.holder = "vale";
+  world.actors.moth.want = { kind: "item", target: "lamp", since: 0, refusals: 0 };
+  world.actors.keeper.want = { kind: "item", target: "oil", since: 0, refusals: 0 };
+  if (questAfterWait) {
+    world.actors.moth.want = world.actors.keeper.want = null;
+    world.actors.vale.want = newWant("item", "oil", world.turn);
+  }
   const key = "cosyworld.reflected-shore.v1.present";
   let mode = "reply";
   const held = [];
@@ -184,7 +189,7 @@ async function local(width, questAfterWait = false) {
   await t.shot("local-stowed-lamp");
   // D3: a choice made after a play shows its action beside the Thinking card.
   mode = "hold";
-  await t.choose("moth");
+  await t.choose("keeper");
   await readyActionButton(t.page, "talk").click();
   await t.choose("pond");
   await t.page.waitForTimeout(300);
@@ -329,8 +334,11 @@ async function shared(width) {
 // words it interrupted (#2951). A reply over 400 characters is unavailable.
 async function reloads(width) {
   const world = W.createWorld();
-  world.actors.vale.place = world.actors.moth.place = "pond";
-  world.actors.moth.want = null;
+  world.actors.vale.place = world.actors.moth.place = world.actors.keeper.place = "pond";
+  world.items.lamp.holder = "vale";
+  world.items.oil.holder = "vale";
+  world.actors.moth.want = { kind: "item", target: "lamp", since: 0, refusals: 0 };
+  world.actors.keeper.want = { kind: "item", target: "oil", since: 0, refusals: 0 };
   const key = "cosyworld.reflected-shore.v1.reload";
   let length = 280,
     asked = 0;
@@ -358,12 +366,12 @@ async function reloads(width) {
       }),
     ]),
   );
-  const play = async () => {
-    await t.choose("moth");
-    await readyActionButton(t.page, "talk").click();
+  const play = async (target, kind = "talk") => {
+    await t.choose(target);
+    await readyActionButton(t.page, kind).click();
     await until(t.page, () => held.length, "a reply was requested");
   };
-  await play();
+  await play("moth");
   const before = asked;
   await t.page.reload();
   await until(t.page, (s) => !s.thinking && !s.cooling, "the caption alone after reload");
@@ -371,7 +379,7 @@ async function reloads(width) {
   await noFailureUi(t.page);
   await t.shot("reload-caption");
   held.length = 0;
-  await play();
+  await play("keeper");
   await held.shift()();
   await t.waits(`reload ${width} typing`);
   await t.page.reload();
@@ -383,7 +391,7 @@ async function reloads(width) {
   await t.readAll(false);
   await t.page.keyboard.press("Escape");
   held.length = 0;
-  await play();
+  await play("vale", "wait");
   await held.shift()();
   await until(t.page, (s) => s.front === "silent", "silent reply over the character limit");
   await noFailureUi(t.page);

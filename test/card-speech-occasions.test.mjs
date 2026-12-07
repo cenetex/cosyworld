@@ -13,6 +13,8 @@ import {
   applyGeneratedText,
   voicesNobody,
 } from "../v2/card-game/narrative.mjs";
+import { talkRewardPreview, talkRewardTier } from "../v2/card-game/rules.mjs";
+import { wantRevealVoice } from "../v2/card-game/character-speech.mjs";
 import { dialogueCast } from "../v2/card-game/scene-cast.mjs";
 import speech from "../v2/card-game/speech.json" with { type: "json" };
 import { act as actOn, reload } from "./helpers/play.mjs";
@@ -26,8 +28,8 @@ const meeting = () => {
   s.actors.keeper.place = "pond";
   Object.assign(s.actors.wittgenstein, { place: "pond", want: null, metTurn: 0 });
   s.actors.baudrillard.want = null;
-  s.items.lamp.holder = "moth";
-  s.actors.moth.want = s.actors.keeper.want = null;
+  s.items.lamp.holder = "keeper";
+  s.actors.keeper.want = null;
   s.actors.moth.metTurn = s.actors.keeper.metTurn = 0;
   s.turn = s.revision = 3;
   return s;
@@ -40,11 +42,44 @@ describe("speech occasions", () => {
 
   it("voices Talk, a threat's target and a Wait in battle, and nothing else", () => {
     const s = meeting();
-    expect(occasions(act(s, "talk", "moth"))).toMatchObject({
+    expect(talkRewardPreview(s, "vale", "moth")).toBe("text");
+    expect(talkRewardTier(s, "vale", "moth").id).toBe("uncommon");
+    const talked = act(s, "talk", "moth");
+    expect(occasions(talked)).toMatchObject({
       occasion: "talk",
       speakers: ["vale", "moth"],
       scenery: false,
     });
+    expect(talkRewardPreview(talked, "vale", "moth")).toBeNull();
+    expect(occasions(act(talked, "talk", "moth"))).toMatchObject({
+      occasion: null,
+      speakers: [],
+    });
+    const sameLevel = meeting();
+    sameLevel.actors.vale.upgrades = ["arcanum-0"];
+    sameLevel.actors.vale.arcana = { proved: ["arcanum-0"], did: [], level: 1, cards: { "arcanum-0": 1 } };
+    expect(talkRewardPreview(sameLevel, "vale", "moth")).toBeNull();
+    expect(occasions(act(sameLevel, "talk", "moth"))).toMatchObject({
+      occasion: null,
+      speakers: [],
+    });
+    const higher = meeting();
+    higher.actors.moth.xp = 15;
+    higher.actors.moth.level = 5;
+    expect(talkRewardPreview(higher, "vale", "moth")).toBe("voice");
+    expect(talkRewardTier(higher, "vale", "moth").id).toBe("rare");
+    const voicedTalk = act(higher, "talk", "moth");
+    expect(occasions(voicedTalk)).toMatchObject({
+      occasion: "talk",
+      speakers: ["vale", "moth"],
+    });
+    expect(
+      wantRevealVoice(voicedTalk, {
+        actorId: "moth",
+        turn: voicedTalk.turn,
+        text: "Bring the lamp.",
+      }),
+    ).toBe(true);
     const threatened = act(s, "threaten", "moth");
     expect(occasions(threatened)).toMatchObject({
       occasion: "threatened",
@@ -66,12 +101,12 @@ describe("speech occasions", () => {
     s = act(s, "move", "pond");
     expect(occasions(s)).toMatchObject({
       occasion: "new_place",
-      speakers: ["vale"],
+      speakers: [],
       scenery: true,
     });
     expect(occasions(act(s, "move", "station"))).toMatchObject({
-      occasion: "action",
-      speakers: ["vale"],
+      occasion: null,
+      speakers: [],
       scenery: false,
     });
   });
@@ -96,9 +131,9 @@ describe("speech occasions", () => {
     let world = dispatchShared({ op: "create" }).world;
     for (const [kind, speakers] of [
       ["wait", ["vale"]],
-      ["drop", ["vale"]],
+      ["drop", []],
       ["wait", []],
-      ["take", ["vale"]],
+      ["take", []],
     ]) {
       const action = legalActions(world).find(
         (a) => a.kind === kind && !a.sleep && (kind === "wait" || a.item === "lamp"),
@@ -118,7 +153,7 @@ describe("speech occasions", () => {
     }
   });
 
-  it("keeps the avatar quiet on a move or Wait when it spoke last", () => {
+  it("keeps the avatar quiet on a solo Wait when it spoke last", () => {
     const speak = (s) => {
       const context = narrativeContext(s);
       return applyGeneratedText(s, context, {
@@ -133,13 +168,13 @@ describe("speech occasions", () => {
     expect(narrativeContext(act(met, "wait")).speakers).toEqual(["vale"]);
     const lone = meeting();
     lone.actors.moth.place = "pond";
+    lone.actors.moth.want = null;
     const spoke = speak(act(lone, "wait"));
     expect(lastVoice(spoke)).toBe("vale");
     const home = spoke.actors.vale.place;
-    const first = act(spoke, "move");
-    const away = first.actors.vale.place;
-    expect(narrativeContext(first).speakers).toContain("vale");
-    const again = act(speak(act(speak(first), "move", home)), "move", away);
+    const away = act(spoke, "move");
+    const back = act(away, "move", home);
+    const again = act(back, "wait");
     expect(occasions(again)).toMatchObject({ speakers: ["vale"], scenery: false });
     expect(narrativeContext(again).speakers).toEqual([]);
   });

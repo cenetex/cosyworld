@@ -2,8 +2,51 @@ use super::{
     conversation, kind, memory_summaries, named_spans, senses, AiConfig, Context, Entity, Part,
     VoiceSettings,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
+use std::sync::{Mutex, OnceLock};
 use tokio::time::{timeout, Instant};
+
+const CACHE_LIMIT: usize = 256;
+
+#[derive(Clone, Eq, PartialEq)]
+struct CacheKey {
+    base_url: String,
+    model: Option<String>,
+    actor: String,
+    place: String,
+    witnessed: Vec<String>,
+}
+
+fn cache() -> &'static Mutex<VecDeque<(CacheKey, String)>> {
+    static CACHE: OnceLock<Mutex<VecDeque<(CacheKey, String)>>> = OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(VecDeque::new()))
+}
+
+fn cached(key: &CacheKey) -> Option<String> {
+    cache()
+        .lock()
+        .ok()?
+        .iter()
+        .find(|(k, _)| k == key)
+        .map(|(_, text)| text.clone())
+}
+
+fn remember(key: CacheKey, text: String) {
+    if let Ok(mut entries) = cache().lock() {
+        entries.retain(|(k, _)| k != &key);
+        if entries.len() >= CACHE_LIMIT {
+            entries.pop_front();
+        }
+        entries.push_back((key, text));
+    }
+}
+
+fn is_talk(context: &Context) -> bool {
+    context
+        .outcome
+        .as_ref()
+        .is_some_and(|outcome| outcome.card.kind == "talk")
+}
 
 pub(super) async fn prepare(
     config: &AiConfig,
@@ -16,6 +59,7 @@ pub(super) async fn prepare(
 ) -> Option<Entity> {
     let deeds = entity.place_evidence.as_ref()?;
     if deeds.is_empty()
+        || !is_talk(context)
         || !kind(&entity.id, "avatar")
         || !conversation::applies(context, entity, part)
     {
@@ -43,19 +87,33 @@ pub(super) async fn prepare(
         .reflection_model
         .as_deref()
         .or_else(|| models.get(&entity.id).map(String::as_str));
-    let text = timeout(
-        budget,
-        memory_summaries::for_dialogue(
-            config,
-            model,
-            budget,
-            &entity.id,
-            &context.location,
-            &witnessed,
-        ),
-    )
-    .await
-    .ok()??;
+    let key = CacheKey {
+        base_url: config.base_url.clone(),
+        model: model.map(String::from),
+        actor: entity.id.clone(),
+        place: context.location.clone(),
+        witnessed: witnessed.clone(),
+    };
+    let text = match cached(&key) {
+        Some(text) => text,
+        None => {
+            let text = timeout(
+                budget,
+                memory_summaries::for_dialogue(
+                    config,
+                    model,
+                    budget,
+                    &entity.id,
+                    &context.location,
+                    &witnessed,
+                ),
+            )
+            .await
+            .ok()??;
+            remember(key, text.clone());
+            text
+        }
+    };
     let mut speaker = entity.clone();
     speaker.place_memory = Some(text);
     Some(speaker)
@@ -212,10 +270,11 @@ mod tests {
             .await
             .unwrap();
         let requests = requests.lock().unwrap();
-        assert_eq!(requests.len(), 8);
-        for calls in requests.chunks_exact(4) {
-            let vale = turn_of(&calls[1], "assistant");
-            let ismene = turn_of(&calls[3], "assistant");
+        assert_eq!(requests.len(), 6);
+        for (vale_call, ismene_call) in [(&requests[1], &requests[3]), (&requests[4], &requests[5])]
+        {
+            let vale = turn_of(vale_call, "assistant");
+            let ismene = turn_of(ismene_call, "assistant");
             assert!(vale.find(MEMORY).unwrap() < vale.find("I'm carrying nothing.").unwrap());
             assert!(vale.contains("on the ground here."));
             assert!(ismene.contains("I watched Vale put down the Black cloth."));
@@ -225,8 +284,30 @@ mod tests {
             assert!(!ismene.contains("Oedipus"));
             assert!(ismene.contains("Vale has empty hands."));
             assert!(!ismene.contains("Olive Oil"));
-            assert!(turn_of(&calls[3], "user").contains(OPENER));
+            assert!(turn_of(ismene_call, "user").contains(OPENER));
         }
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn non_talk_scenes_skip_dialogue_memory_summary_calls() {
+        let requests = Arc::new(Mutex::new(Vec::new()));
+        let (address, server) = serve(plain_provider(requests.clone(), |_, _| "{}".into())).await;
+        let mut c = hollow();
+        c.outcome.as_mut().unwrap().card.kind = "wait".into();
+        let speaker = super::super::entity(&c, "vale");
+        let remembered = prepare(
+            &test_config(address),
+            &BTreeMap::new(),
+            &VoiceSettings::hosted(),
+            Instant::now() + std::time::Duration::from_secs(4),
+            &c,
+            speaker,
+            Part::Line,
+        )
+        .await;
+        assert!(remembered.is_none());
+        assert_eq!(requests.lock().unwrap().len(), 0);
         server.abort();
     }
 

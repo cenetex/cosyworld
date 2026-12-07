@@ -73,6 +73,13 @@ function step(world, kind, target, turnIndex) {
 }
 
 /** A station conversation: Vale talks with Pip turn after turn. */
+function freshWantTalk(world, target) {
+  const known = world.knowledge?.known?.vale;
+  if (!known) return;
+  for (const id of Object.keys(known))
+    if (id.startsWith(`quest:${target}:`)) delete known[id];
+}
+
 export function stationConversation(turns = 6) {
   let world = enableMotives(createWorld());
   world.actors.moth.place = "station";
@@ -82,6 +89,7 @@ export function stationConversation(turns = 6) {
   const cases = [];
   for (let i = 0; i < turns; i++) {
     const kind = i % 3 === 2 ? "wait" : "talk";
+    if (kind === "talk") freshWantTalk(world, "moth");
     const next = step(world, kind, kind === "talk" ? "moth" : null, i);
     cases.push({
       name: `station talk ${i + 1}`,
@@ -97,6 +105,7 @@ export function stationConversation(turns = 6) {
  * Black cloth, and after the fight and a quiet spell talks with Pip again. */
 export function returnVisit() {
   const { before, world } = beforeReturn();
+  freshWantTalk(world, "moth");
   const after = step(world, "talk", "moth", 3);
   return [
     {
@@ -118,6 +127,7 @@ function pondVisit(world) {
   world = playCard(world, "move", null, "pond");
   if (world.actors.moth.place !== "pond")
     throw new Error("Pip is not at the pond");
+  freshWantTalk(world, "moth");
   const talk = step(world, "talk", "moth", 5);
   return [
     { name: "return visit pond", context: talk.context, lines: talk.lines },
@@ -127,6 +137,7 @@ function pondVisit(world) {
 // The world just after the return Talk is played.
 export function returnVisitWorld() {
   const { world } = beforeReturn();
+  freshWantTalk(world, "moth");
   const action = legalActions(world).find(
     (a) => a.kind === "talk" && a.target === "moth",
   );

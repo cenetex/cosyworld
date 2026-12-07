@@ -68,7 +68,9 @@ try {
     [320, 568, "reduce"],
     [390, 844, "no-preference"],
   ]) {
-    for (const kind of ["ask", "talk", "take", "wait"]) {
+    for (const kind of SPEECH_OCCASIONS.includes("action")
+      ? ["ask", "talk", "take", "wait"]
+      : ["ask", "talk", "wait"]) {
       const page = await browser.newPage({
         viewport: { width, height },
         reducedMotion: motion,
@@ -131,15 +133,17 @@ try {
             document.querySelector("#hand").getAttribute("aria-busy") ===
             "false",
         );
+        const expectedId = kind === "ask" ? "moth" : "vale";
+        const expectedName = nameOf(expectedId);
         report.pendingSpeaker = await page.locator("#speaker").innerText();
         report.pendingMs = Math.round(performance.now() - start);
-        assert.equal(report.pendingSpeaker, "Vale");
+        assert.equal(report.pendingSpeaker, expectedName);
         assert.equal(
           await page.locator("#speaker-portrait").getAttribute("data-entity"),
-          "vale",
+          expectedId,
         );
         assert.equal(await page.locator("#dialogue-text").textContent(), "");
-        assert.equal(request.input.speakers[0], "vale");
+        assert.equal(request.input.speakers[0], expectedId);
         assert.equal(await card("vale").isDisabled(), false);
         await page.screenshot({
           path: new URL(`${kind}-pending-${width}.png`, output).pathname,
@@ -148,7 +152,7 @@ try {
         await page.waitForFunction(
           () => document.querySelector("#hand").dataset.cooling === "false",
         );
-        assert.equal(await page.locator("#speaker").innerText(), "Vale");
+        assert.equal(await page.locator("#speaker").innerText(), expectedName);
         await request.route.fulfill({
           status: 200,
           contentType: "application/json",
@@ -161,17 +165,19 @@ try {
             })),
           }),
         });
-        await page.waitForFunction(() =>
-          document
-            .querySelector("#dialogue-text")
-            .textContent.startsWith("Vale has a full reply."),
+        await page.waitForFunction(
+          (prefix) =>
+            document
+              .querySelector("#dialogue-text")
+              .textContent.startsWith(prefix),
+          `${expectedName} has a full reply.`,
         );
         assert.deepEqual(
           await page.$eval("#dialogue-text .card-name", (run) => [
             run.textContent,
             run.style.getPropertyValue("--tier-color"),
           ]),
-          ["Vale", "#c8dce6"],
+          [expectedName, "#c8dce6"],
         );
         assert.equal(await card("vale").isDisabled(), false);
         await page.waitForTimeout(2800);
@@ -253,7 +259,7 @@ try {
         const speakers = request.input.speakers.filter(
           (id) => committed.actors[id]?.place === request.input.location,
         );
-        assert.equal(speakers[0], "vale");
+        assert.equal(speakers[0], expectedId);
         const spoken = [];
         let queuedTurn = null;
         for (const [i, speaker] of speakers.entries()) {

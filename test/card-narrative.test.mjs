@@ -212,6 +212,7 @@ describe("entity memories and model text", () => {
   it("gives Vale a line alone and starts a direct exchange with the chosen avatar", () => {
     expect(narrativeContext(createWorld()).speakers).toEqual(["vale"]);
     let world = act(createWorld(), { kind: "take", item: "lamp" });
+    world.actors.keeper.want = { kind: "item", target: "lamp", since: world.turn, refusals: 0 };
     world = act(world, { kind: "talk", target: "keeper" });
     const context = narrativeContext(world, { target: "keeper" });
     expect(context.speakers).toEqual(["vale", "keeper"]);
@@ -371,7 +372,7 @@ describe("entity memories and model text", () => {
     narrator.changed();
     world = act(world, { kind: "move", target: "pond" });
     narrator.changed();
-    world = act(world, { kind: "move", target: "station" });
+    world = act(world, "wait");
     narrator.changed();
     expect(requests).toHaveLength(1);
     expect(started).toHaveBeenCalledTimes(1);
@@ -479,9 +480,9 @@ describe("entity memories and model text", () => {
   });
 
   it("recovers a screened Talk from the same committed scene", async () => {
-    const firstTalk = act(act(createWorld(), { kind: "take", item: "lamp" }), { kind: "talk", target: "keeper" });
-    const firstScene = narrativeContext(firstTalk);
-    const earlier = applyGeneratedText(firstTalk, firstScene, response(firstScene));
+    const firstWait = act(createWorld(), "wait");
+    const firstScene = narrativeContext(firstWait);
+    const earlier = applyGeneratedText(firstWait, firstScene, response(firstScene));
     let world = act(earlier, { kind: "talk", target: "keeper" });
     const before = structuredClone(world);
     const status = vi.fn();
@@ -812,8 +813,7 @@ describe("witnessed departures and conversation continuity", () => {
         const context = narrativeContext(result.state, action);
         // The player's avatar still leads any exchange it is part of.
         expect(dialogueCast(result.state, action).speakers[0]).toBe("vale");
-        if (["talk", "ask"].includes(action.kind)) {
-          expect(context.occasion, action.kind).toBe("talk");
+        if (action.kind === "talk" && context.occasion === "talk") {
           expect(context.speakers[0]).toBe("vale");
         } else if (context.occasion)
           expect(SPEECH_OCCASIONS, action.kind).toContain(context.occasion);
@@ -978,6 +978,7 @@ describe("witnessed departures and conversation continuity", () => {
       ["moth", "pond"],
       ["keeper", "pond"],
     ]);
+    world.actors.keeper.want = { kind: "item", target: "lamp", since: world.turn, refusals: 0 };
     world = act(world, { kind: "talk", target: "keeper" });
     context = narrativeContext(world);
     expect(context.conversation.map((e) => e.actorId)).toEqual([
