@@ -194,13 +194,16 @@ export function wakeResident(s, id) {
   return true;
 }
 const fateWakeHome = (s, id) =>
-  id === "greek-tiresias" && !fatesAwake(s) && s.actors[id]?.fateQueue?.length
+  getPlanRanker() && id === "greek-tiresias" && !fatesAwake(s) && s.actors[id]?.fateQueue?.length
     ? homeOf(id, s)
     : null;
 function escortSeekPlace(s, id) {
-  if (needsEscort(id) || keepsHome(s, id) || !wanders(s, id) || gateGuardIds().includes(id)) return null;
+  if (!getPlanRanker() || needsEscort(id) || keepsHome(s, id) || !wanders(s, id) || gateGuardIds().includes(id)) return null;
   const here = s.actors[id]?.place;
   if (!here) return null;
+  if (humanAvatarIds.some((h) => humanPresent(s, h) && s.actors[h]?.place === here)) return null;
+  const ownWant = wantOf(s, id);
+  if (ownWant?.step?.verb === "lay" && ownWant.target === here) return null;
   for (const r of rivalries()) {
     if (!r.members.some((m) => becameOf(s, m) === id)) continue;
     for (const m of r.members) {
@@ -208,6 +211,8 @@ function escortSeekPlace(s, id) {
       if (courier === id || !needsEscort(courier) || !entityActive(s, courier)) continue;
       const w = wantOf(s, courier);
       if (w?.kind !== "item" || w.step?.verb !== "give" || w.target !== r.office || rootHolder(s, r.office) !== courier) continue;
+      const dest = s.actors[w.step.to]?.place;
+      if (!entityActive(s, w.step.to) || !dest || !entityActive(s, dest)) continue;
       const at = s.actors[courier]?.place;
       if (at && at !== here && routeBetween(s, here, at, id)) return at;
     }
@@ -303,24 +308,31 @@ export function lightPlays(s, round, acted, { perform, trimLog }) {
         w.step?.verb === "give" &&
         OFFICES().includes(w.target) &&
         rootHolder(s, w.target) === id &&
+        entityActive(s, w.step.to) &&
         s.actors[w.step.to]?.place === s.actors[id].place,
     );
   });
-  const escortedPlaces = new Set(
-    actorIds
-      .filter((id) => {
-        if (!needsEscort(id) || !entityActive(s, id)) return false;
-        const w = wantOf(s, id);
-        return Boolean(
-          w?.kind === "item" &&
-            w.step?.verb === "give" &&
-            OFFICES().includes(w.target) &&
-            rootHolder(s, w.target) === id &&
-            s.actors[w.step.to]?.place !== s.actors[id].place,
-        );
-      })
-      .map((id) => s.actors[id].place),
-  );
+  const escortedPlaces = getPlanRanker()
+    ? new Set(
+        actorIds
+          .filter((id) => {
+            if (!needsEscort(id) || !entityActive(s, id)) return false;
+            const w = wantOf(s, id);
+            const dest = w?.step?.to ? s.actors[w.step.to]?.place : null;
+            return Boolean(
+              w?.kind === "item" &&
+                w.step?.verb === "give" &&
+                OFFICES().includes(w.target) &&
+                rootHolder(s, w.target) === id &&
+                entityActive(s, w.step.to) &&
+                dest &&
+                entityActive(s, dest) &&
+                dest !== s.actors[id].place,
+            );
+          })
+          .map((id) => s.actors[id].place),
+      )
+    : new Set();
   const crownEscorts = escortedPlaces.size
     ? actorIds.filter((id) => eligible(id) && !needsEscort(id) && escortedPlaces.has(s.actors[id].place))
     : [];
@@ -488,7 +500,14 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
     const goal = wantPlace(s, id), settled = dwelling(s, id), roams = wanders(s, id);
     const shieldGoal = reachableShieldTarget(s, id);
     const want = wantOf(s, id);
-    const crownErrand = Boolean(want?.kind === "item" && OFFICES().includes(want.target) && want.step?.verb === "give" && rootHolder(s, want.target) === id);
+    const crownErrand = Boolean(
+      want?.kind === "item" &&
+        OFFICES().includes(want.target) &&
+        want.step?.verb === "give" &&
+        rootHolder(s, want.target) === id &&
+        entityActive(s, want.step.to) &&
+        entityActive(s, s.actors[want.step.to]?.place),
+    );
     const escortGoal = crownErrand ? null : escortSeekPlace(s, id);
     const curseErrand = carriesCurse(s, id);
     const homeDream = Boolean(levelReturnHome(s, id) || fateWakeHome(s, id));
@@ -539,7 +558,7 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
     steps += 1;
     prepareResidentLamp(s, id, target);
     let step = (target === home ? sailingHome(() => stepToward(s, id, target, null)) : stepToward(s, id, target)).action;
-    if ((!step || step.kind !== "move") && crownErrand) {
+    if ((!step || step.kind !== "move") && crownErrand && getPlanRanker()) {
       const gate = openableGate(s, id, here);
       if (gate) {
         if (gate.place === here && openGateOnTalk(s, id, gate.guards[0]))
