@@ -37,23 +37,25 @@ function world() {
   validateWorld(s);
   return s;
 }
-const accept = (s) => act(s, { kind: "ask", item: curse, target: prophet });
+const acceptAtDoor = (s) => act(s, { key: cardPlay(s, [beyond]).action.key });
 
 describe("the Underworld door opens once for the whole world", () => {
   lifeIn(false);
 
-  it("starts locked for both travelers and traces the lock to accepting the card", () => {
+  it("starts locked for both travelers and keeps the doom card off Tiresias's ordinary item actions", () => {
     const s = reload(world());
     expect(conditionMet(s, opened, null)).toBe(false);
     expect(goalsOf(s, pack.id, route.travelerRequires, "vale"))
       .toEqual([{ kind: "item", target: curse }]);
     for (const id of ["vale", "mara"]) expect(canEnter(s, id)).toBe(false);
     expect(isLockedBox(s, beyond)).toBe(true);
+    expect(legalActions(s, "vale").some((a) => a.item === curse || a.receive === curse)).toBe(false);
+    expect(legalActions(s, prophet).some((a) => a.item === curse || a.receive === curse)).toBe(false);
   });
 
-  it("records a real accepted Ask, applies Death, and opens access to the other traveler", () => {
-    const s = accept(world());
-    expect(s.items[curse].holder).toBe("vale");
+  it("applies Death and opens access to the other traveler only when accepted at the Underworld door", () => {
+    const s = acceptAtDoor(world());
+    expect(s.items[curse].holder).toBe(prophet);
     expect(s.actors.vale.doom).toMatchObject({ by: prophet, card: curse, turn: s.turn });
     expect(s.actors.vale.fateCards.death).toBe(s.turn);
     expect(s.opened[beyond]).toEqual(["vale"]);
@@ -116,15 +118,8 @@ describe("the Underworld door opens once for the whole world", () => {
     expect(next.opened[beyond]).toEqual(["vale"]);
   });
 
-  it("stays open after dropping, another traveler taking, returning, and reloading", () => {
-    let s = act(accept(world()), { kind: "drop", item: curse });
-    for (const id of ["vale", "mara"]) expect(canEnter(s, id)).toBe(true);
-    s = act(s, { kind: "take", item: curse }, "mara");
-    expect(s.actors.mara.doom.card).toBe(curse);
-    expect(s.opened[beyond]).toEqual(["vale"]);
-    s = act(s, { kind: "give", item: curse, target: "vale" }, "mara");
-    expect(s.items[curse].holder).toBe("vale");
-    s = reload(s);
+  it("stays open across both travelers entering and reloading", () => {
+    let s = reload(acceptAtDoor(world()));
     expect(s.opened[beyond]).toEqual(["vale"]);
     expect(goalsOf(s, pack.id, route.travelerRequires, "mara")).toEqual([]);
     for (const id of ["vale", "mara"]) {
@@ -135,8 +130,8 @@ describe("the Underworld door opens once for the whole world", () => {
     expect(reload(s).opened[beyond]).toEqual(["vale"]);
   });
 
-  it("keeps the latch when Tiresias reclaims the card at his next level", () => {
-    let s = accept(world());
+  it("keeps the latch when Tiresias rises to his next level", () => {
+    let s = acceptAtDoor(world());
     s.actors[prophet].level = rankOf(levelOf(s, prophet) + 1);
     s = act(s, { kind: "wait" });
     expect(s.items[curse].holder).toBe(prophet);

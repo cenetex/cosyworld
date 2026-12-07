@@ -29,7 +29,7 @@ import { gainTrust } from "./world/company.mjs";
 import { HEARD_FROM, heardWant, validRumours } from "./world/rumours.mjs";
 import { DAYLIGHT_TURNS, LEVEL_CAP, cappedRank, levelFor, levelReady, maddened, rankOf, trackLevel } from "./level-tiers.mjs";
 import { formHome, residentForm, settleForms } from "./world/forms.mjs";
-import { settleProphecy, tickDoom } from "./world/prophecy.mjs";
+import { isDoomCard, settleProphecy, tickDoom } from "./world/prophecy.mjs";
 import { settleCurses } from "./world/fate-cards.mjs";
 import { crownWant, heldCrown, learnHeirs, rivalCurse, rivalries } from "./world/office.mjs";
 import { rootHolder } from "./world/items.mjs";
@@ -476,6 +476,7 @@ export function wantCandidates(
       entityActive(s, id) &&
       entityActive(s, owner) &&
       !shieldRecord(id) &&
+      !isDoomCard(id) &&
       !heldCrown(s, owner, id) &&
       !matchesWantedItem(s.actors[owner].want, id) &&
       api.valueOf(actor, id) > floor &&

@@ -1,4 +1,5 @@
-import { entityEnabled, packThings } from "./pack-registry.mjs";
+import { entityEnabled, packPeople, packThings } from "./pack-registry.mjs";
+const hiddenDoomCard = (item, id) => packPeople[item.holder]?.doomCard === id;
 
 export function handSnapshot(world) {
   return Object.fromEntries(
@@ -14,7 +15,7 @@ export function heldItem(world, actor) {
   if (saved === null) return null;
   let first = null;
   for (const [id, item] of Object.entries(world.items)) {
-    if (item.holder !== actor || !entityEnabled(world, id)) continue;
+    if (item.holder !== actor || !entityEnabled(world, id) || hiddenDoomCard(item, id)) continue;
     if (id === saved) return saved;
     if (first === null || id < first) first = id;
   }

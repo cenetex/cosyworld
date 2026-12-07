@@ -25,6 +25,8 @@ export const shadeOnly = (s, actor, a) =>
   (!["attack", "threaten", "intercept"].includes(a.kind) || fateOf(s, a.target) !== "shade");
 
 export const doomable = (s, id, prophet) => fateFits(s, id, prophet, "death");
+export const isDoomCard = (id) =>
+  Boolean(id) && Object.values(packPeople).some((p) => p.doomCard === id);
 
 export function tickDoom(s, id) {
   const a = s.actors?.[id];

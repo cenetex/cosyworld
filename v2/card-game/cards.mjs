@@ -50,7 +50,10 @@ export function availableCards(world) {
   const player = currentActor(world),
     here = world.actors[player].place;
   const items = Object.keys(things).filter(
-    (id) => entityActive(world, id) && itemPlace(world, id) === here,
+    (id) =>
+      entityActive(world, id) &&
+      itemPlace(world, id) === here &&
+      people[world.items[id].holder]?.doomCard !== id,
   );
   const cast = Object.keys(people).filter(
     (id) =>

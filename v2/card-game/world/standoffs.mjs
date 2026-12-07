@@ -2,6 +2,7 @@ import forest from "../forest.json" with { type: "json" };
 import { controlledByHuman, humanPresent } from "../human-cast.mjs";
 import { levelTier } from "../level-tiers.mjs";
 import { entityTierOf, grantTieredLevels, raiseItemLevel } from "./ecosystem.mjs";
+import { isDoomCard } from "./prophecy.mjs";
 import { guardShields, ownsGuardShield, shieldOfGuard, wearsShield } from "../guard-shields.mjs";
 import { avoidsStandoffs, entityActive, packActorIds, packPeople } from "../pack-registry.mjs";
 import { markCrossed, runHash } from "../pack-rules.mjs";
@@ -169,7 +170,7 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
     ? ids.filter((id) => s.items[id].holder === loser && activeItem.has(id))
     : [c.item && activeItem.has(c.item) && rootHolder(s, c.item) === loser
         ? c.item
-        : ids.find((id) => s.items[id].holder === loser && activeItem.has(id) && !ownsGuardShield(loser, id) && needed(s, winner, id))].filter(Boolean);
+        : ids.find((id) => s.items[id].holder === loser && activeItem.has(id) && !ownsGuardShield(loser, id) && !isDoomCard(id) && needed(s, winner, id))].filter(Boolean);
   if (watchItem && s.items[watchItem]?.holder === loser && !dropped.includes(watchItem))
     dropped.push(watchItem);
   let text = "";
