@@ -72,8 +72,9 @@ import {
   voyageAction,
 } from "./routing.mjs";
 import { homeOf } from "./home.mjs";
+import { isDoomCard } from "./prophecy.mjs";
 import { OFFICES, heldCrown } from "./office-authority.mjs";
-import { expects, nearbyWantedItem, needed } from "./social.mjs";
+import { expects, nearbyWantedItem, needed, priorRefusal } from "./social.mjs";
 import { fightersOf, outranks, standoffFor } from "./standoffs.mjs";
 import {
   legalActions,
@@ -91,7 +92,7 @@ const actorIds = [...Object.keys(forest.people), ...packActorIds];
 const hasSpace = (s, actor, id) => hasItemSpace(s, actor, id, ids);
 const ACQUIRE_VERBS = new Set(["take", "steal", "ask", "threaten"]);
 const isProtectedItem = (s, item) =>
-  isElysiumModelToken(item) || reservedItem(s, item);
+  isElysiumModelToken(item) || reservedItem(s, item) || isDoomCard(item);
 const sameFaction = (s, a, b) =>
   Boolean(a && b) && factions().some((f) => {
     const members = membersOf(s, f);
@@ -194,6 +195,7 @@ function readPlan(s, actor) {
     const roams = !controlledByHuman(s, actor) && !awayAvatar(s, actor) && wanders(s, actor);
     const holdFor = s.actors[actor]?.want;
     let acts = plannedActions(s, actor).filter((a) => {
+      if (priorRefusal(s, actor, a)) return false;
       if (actor !== currentActor(s) && a.kind === "accept") return false;
       if (
         holdFor?.kind === "item" &&

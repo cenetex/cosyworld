@@ -41,7 +41,7 @@ import { exits } from "./geography.mjs";
 import { tarotActions } from "./arcana.mjs";
 import { boxAccepts, offer, placeOffer, residentOffers } from "./offers.mjs";
 import { canSacrifice } from "./for-good.mjs";
-import { corpseAt, shadeOnly } from "./prophecy.mjs";
+import { corpseAt, isDoomCard, shadeOnly } from "./prophecy.mjs";
 import { buryOffers } from "./burial.mjs";
 import { cutOffers } from "./fate-cards.mjs";
 import { strikeWords } from "./bow.mjs";
@@ -111,7 +111,7 @@ export function legalActions(s, actor = currentActor(s)) {
   const here = s.actors[actor].place;
   const known = knownActors(s, here);
   const company = known.filter((id) => id !== actor);
-  const payments = ids.filter((id) => s.items[id].holder === actor);
+  const payments = ids.filter((id) => s.items[id].holder === actor && !isDoomCard(id));
   // Sleep lasts until something changes. Any different play wakes the sleeper.
   const asleep = Boolean(s.actors[actor].sleeping),
     sleep = {
@@ -258,7 +258,7 @@ export function legalActions(s, actor = currentActor(s)) {
         ids.find(
           (id) => s.items[id].holder === other && needed(s, actor, id),
         ) ||
-        ids.find((id) => s.items[id].holder === other) ||
+        ids.find((id) => s.items[id].holder === other && !isDoomCard(id)) ||
         null;
       out.push(
         offer(
@@ -297,6 +297,7 @@ export function legalActions(s, actor = currentActor(s)) {
     if (
       !lockedByFight &&
       !fixedBook(id) &&
+      !isDoomCard(id) &&
       canLiftGuardShield(s, actor, id) &&
       canReach(s, actor, id) &&
       item.holder !== actor &&
@@ -353,7 +354,7 @@ export function legalActions(s, actor = currentActor(s)) {
             ),
           );
       }
-      if (!lockedByFight && !ownsGuardShield(actor, id))
+      if (!lockedByFight && !ownsGuardShield(actor, id) && !isDoomCard(id))
         out.push(
           offer(
             "drop",
@@ -364,7 +365,7 @@ export function legalActions(s, actor = currentActor(s)) {
             [id],
           ),
         );
-      const giveTargets = ownsGuardShield(actor, id)
+      const giveTargets = ownsGuardShield(actor, id) || isDoomCard(id)
         ? []
         : lockedByFight
         ? conflict?.item === id && fightOpponent && company.includes(fightOpponent)
@@ -395,6 +396,7 @@ export function legalActions(s, actor = currentActor(s)) {
       !keepsElysiumToken(item.holder, id) &&
       !keptByOffice(s, item.holder, id) &&
       !ownsGuardShield(item.holder, id) &&
+      !isDoomCard(id) &&
       canLiftGuardShield(s, actor, id) &&
       hasSpace(s, actor, id)
     ) {
@@ -426,10 +428,11 @@ export function legalActions(s, actor = currentActor(s)) {
         tradePartners.has(s.items[id].holder) &&
         entityActive(s, id) &&
         !ownsGuardShield(s.items[id].holder, id) &&
+        !isDoomCard(id) &&
         canLiftGuardShield(s, actor, id),
     );
     for (const give of payments) {
-      if (ownsGuardShield(actor, give)) continue;
+      if (ownsGuardShield(actor, give) || isDoomCard(give)) continue;
       for (const receive of tradeGoods) {
         if (!tradePossible(s, actor, give, receive)) continue;
         const other = s.items[receive].holder;
