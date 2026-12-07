@@ -1,0 +1,654 @@
+import {
+  currentActor,
+  humanAvatar,
+} from "../human-cast.mjs";
+import { levelReady, levelTier } from "../level-tiers.mjs";
+import { keepReason } from "../life.mjs";
+import { resentment, valueOf } from "../motives.mjs";
+import { transportPlace } from "../pack-transport.mjs";
+import { knownRoute } from "../roaming-routes.mjs";
+import {
+  factions,
+  factionMood,
+  factionPost,
+  membersOf,
+} from "../faction.mjs";
+import { gateGuardIds, gatePost, kingTrusts } from "../gate-presence.mjs";
+import { guardOf, guardPost } from "../resident-guard.mjs";
+import {
+  DREAM_FROM,
+  heldOf,
+  levelHome,
+  levelOf,
+  matchesWantedItem,
+  wantOf,
+} from "../want.mjs";
+import { things } from "./catalog.mjs";
+import { hostile } from "./factions.mjs";
+import { homeOf } from "./home.mjs";
+import { carried, itemPlace, rootHolder } from "./items.mjs";
+import { knownActors, planningReadsFor } from "./legal-actions.mjs";
+import { routeBetween } from "./routing.mjs";
+import { expects, nearbyWantedItem, needed } from "./social.mjs";
+import { standoffFor } from "./standoffs.mjs";
+
+export const RANKER_FORMAT = "cw-room-ranker-v3";
+export const RANKER_IN = 40;
+export const RANKER_H = 24;
+export const RANKER_SHIFT = 9; // 1/512 pre-shift scale, matching crownless2
+
+export const FEATURE_NAMES = [
+  "is_wait",
+  "is_sleep",
+  "is_move",
+  "is_move_carry",
+  "is_talk",
+  "is_take",
+  "is_drop",
+  "is_give",
+  "is_ask",
+  "is_trade",
+  "is_threaten",
+  "is_attack",
+  "is_guard",
+  "is_intercept",
+  "is_other",
+  "level_ready",
+  "at_home",
+  "has_want",
+  "carry_load",
+  "in_standoff",
+  "actor_level",
+  "matches_want_item",
+  "matches_want_person",
+  "matches_want_place",
+  "step_toward_want",
+  "step_toward_home",
+  "step_toward_unvisited",
+  "is_transport",
+  "item_value_me",
+  "trade_net_value",
+  "is_kept_item",
+  "target_trust",
+  "target_grievance",
+  "level_diff",
+  "social_signal",
+  "combat_signal",
+  "target_faction_relation",
+  "target_faction_stakes",
+  "guard_post_signal",
+  "gate_tactic_signal",
+];
+
+function fnv1a32(text, seed = 2166136261) {
+  let h = seed | 0;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+export const SCHEMA_HASH = fnv1a32(`${RANKER_FORMAT}:${FEATURE_NAMES.join(",")}`);
+
+const clamp8 = (v) => (v < -127 ? -127 : v > 127 ? 127 : v | 0);
+
+export function splitCastIncludes(actor, salt = 0) {
+  return (fnv1a32(`lineage:${salt}:${actor}`) & 1) === 1;
+}
+
+export function createZeroWeights() {
+  return {
+    format: RANKER_FORMAT,
+    inDim: RANKER_IN,
+    hidden: RANKER_H,
+    shift: RANKER_SHIFT,
+    schemaHash: SCHEMA_HASH,
+    w1: new Int8Array(RANKER_IN * RANKER_H),
+    b1: new Int32Array(RANKER_H),
+    w2: new Int8Array(RANKER_H),
+    b2: new Int32Array(1),
+  };
+}
+
+export function createRandomWeights(seed = 1, scale = 48) {
+  const weights = createZeroWeights();
+  let state = (seed | 0) ^ 0x9e3779b9;
+  const nextInt = () => {
+    state = (Math.imul(state, 1664525) + 1013904223) | 0;
+    return state;
+  };
+  const randRange = (limit) => {
+    const span = limit * 2 + 1;
+    return (((nextInt() >>> 0) % span) - limit) | 0;
+  };
+  for (let i = 0; i < weights.w1.length; i++) weights.w1[i] = clamp8(randRange(scale));
+  for (let j = 0; j < weights.b1.length; j++) weights.b1[j] = Math.imul(randRange(scale), 64);
+  for (let j = 0; j < weights.w2.length; j++) weights.w2[j] = clamp8(randRange(scale));
+  weights.b2[0] = Math.imul(randRange(scale), 16);
+  return weights;
+}
+
+export function weightsChecksum(weights) {
+  let h = 2166136261 | 0;
+  const mix = (v) => {
+    h ^= v & 0xff;
+    h = Math.imul(h, 16777619);
+    h ^= (v >>> 8) & 0xff;
+    h = Math.imul(h, 16777619);
+    h ^= (v >>> 16) & 0xff;
+    h = Math.imul(h, 16777619);
+    h ^= (v >>> 24) & 0xff;
+    h = Math.imul(h, 16777619);
+  };
+  mix(weights.inDim ?? RANKER_IN);
+  mix(weights.hidden ?? RANKER_H);
+  mix(weights.shift ?? RANKER_SHIFT);
+  mix(weights.schemaHash ?? SCHEMA_HASH);
+  for (let i = 0; i < weights.w1.length; i++) mix(weights.w1[i]);
+  for (let i = 0; i < weights.b1.length; i++) mix(weights.b1[i]);
+  for (let i = 0; i < weights.w2.length; i++) mix(weights.w2[i]);
+  mix(weights.b2[0]);
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+export function serializeWeights(weights, meta = null) {
+  return {
+    format: RANKER_FORMAT,
+    inDim: RANKER_IN,
+    hidden: RANKER_H,
+    shift: RANKER_SHIFT,
+    schemaHash: SCHEMA_HASH,
+    checksum: weightsChecksum(weights),
+    w1: Array.from(weights.w1),
+    b1: Array.from(weights.b1),
+    w2: Array.from(weights.w2),
+    b2: Array.from(weights.b2),
+    ...(meta ? { meta } : {}),
+  };
+}
+
+export function deserializeWeights(raw) {
+  if (!raw || raw.format !== RANKER_FORMAT)
+    throw new Error(`Unsupported ranker format: ${raw?.format}`);
+  if (
+    raw.inDim !== RANKER_IN ||
+    raw.hidden !== RANKER_H ||
+    raw.shift !== RANKER_SHIFT ||
+    raw.schemaHash !== SCHEMA_HASH
+  )
+    throw new Error("Ranker weight schema mismatch.");
+  const weights = {
+    format: RANKER_FORMAT,
+    inDim: RANKER_IN,
+    hidden: RANKER_H,
+    shift: RANKER_SHIFT,
+    schemaHash: SCHEMA_HASH,
+    w1: Int8Array.from(raw.w1),
+    b1: Int32Array.from(raw.b1),
+    w2: Int8Array.from(raw.w2),
+    b2: Int32Array.from(raw.b2),
+  };
+  if (raw.checksum && weightsChecksum(weights) !== raw.checksum)
+    throw new Error("Ranker weight checksum mismatch.");
+  return weights;
+}
+
+export const PARAM_COUNT = RANKER_IN * RANKER_H + RANKER_H + RANKER_H + 1;
+
+export function snapFloatParams(params) {
+  const weights = createZeroWeights();
+  let k = 0;
+  for (let i = 0; i < weights.w1.length; i++, k++) {
+    const q = Math.round(params[k] * 64);
+    weights.w1[i] = clamp8(q);
+  }
+  for (let j = 0; j < weights.b1.length; j++, k++) {
+    const q = Math.round(params[k] * 512);
+    weights.b1[j] = q < -32768 ? -32768 : q > 32767 ? 32767 : q | 0;
+  }
+  for (let j = 0; j < weights.w2.length; j++, k++) {
+    const q = Math.round(params[k] * 64);
+    weights.w2[j] = clamp8(q);
+  }
+  const qOut = Math.round(params[k] * 512);
+  weights.b2[0] = qOut < -32768 ? -32768 : qOut > 32767 ? 32767 : qOut | 0;
+  return weights;
+}
+
+const hiddenScratch = new Int16Array(RANKER_H);
+const featureScratch = new Int8Array(RANKER_IN);
+
+export function scoreFeatures(weights, x) {
+  const w1 = weights.w1;
+  const b1 = weights.b1;
+  const w2 = weights.w2;
+  const H = RANKER_H;
+  for (let j = 0; j < H; j++) {
+    let acc = b1[j] | 0;
+    for (let i = 0; i < RANKER_IN; i++) {
+      const xi = x[i];
+      if (xi !== 0) acc = (acc + Math.imul(w1[i * H + j], xi)) | 0;
+    }
+    if (acc <= 0) {
+      hiddenScratch[j] = 0;
+    } else {
+      const shifted = acc >> RANKER_SHIFT;
+      hiddenScratch[j] = shifted > 127 ? 127 : shifted;
+    }
+  }
+  let score = weights.b2[0] | 0;
+  for (let j = 0; j < H; j++) {
+    const hj = hiddenScratch[j];
+    if (hj !== 0) score = (score + Math.imul(w2[j], hj)) | 0;
+  }
+  return score | 0;
+}
+
+const itemIds = Object.keys(things);
+
+function activeWantOf(s, actor) {
+  if (!humanAvatar(actor)) return wantOf(s, actor);
+  const quests = heldOf(s.actors[actor]).filter((w) => w.from !== DREAM_FROM);
+  return quests.length ? quests[quests.length - 1] : wantOf(s, actor);
+}
+
+function wantItemHolder(s, actor, want) {
+  if (!want || want.kind !== "item") return null;
+  const item = nearbyWantedItem(s, actor, want);
+  if (!item || !s.items[item]) return null;
+  const holder = rootHolder(s, item);
+  return holder !== actor && s.actors[holder] ? holder : null;
+}
+
+function wantDestination(s, actor, want) {
+  if (!want) return null;
+  if (want.kind === "place") return want.target;
+  if (want.kind === "person") return s.actors[want.target]?.place ?? null;
+  if (want.kind === "item") {
+    const item = nearbyWantedItem(s, actor, want);
+    if (!item || !s.items[item]) return null;
+    if (rootHolder(s, item) === actor) {
+      if (want.step?.verb === "give") return s.actors[want.step.to]?.place ?? null;
+      if (want.step?.at) return want.step.at;
+      return null;
+    }
+    return itemPlace(s, item);
+  }
+  return null;
+}
+
+function nextHop(s, actor, here, dest, reads) {
+  if (!dest || dest === here) return null;
+  const known = s.routeKnowledge?.[actor];
+  if (known) {
+    const path = knownRoute(s, actor, here, dest);
+    if (path && path.length >= 2) return path[1];
+  }
+  const route = routeBetween(s, here, dest, actor, reads);
+  return route && route.length >= 2 ? route[1] : null;
+}
+
+function buildActorContext(s, actor) {
+  const a = s.actors[actor];
+  const here = a.place;
+  const reads = planningReadsFor(s);
+  const want = activeWantOf(s, actor);
+  const home = levelHome(s, actor) ?? homeOf(actor, s) ?? null;
+  const wantDest = wantDestination(s, actor, want);
+  const wantHolder = wantItemHolder(s, actor, want);
+  const held = carried(s, actor, itemIds);
+  const conflict = standoffFor(s, actor);
+  const myLevel = levelOf(s, actor);
+  const myTier = levelTier(myLevel).rank;
+  const ready = !humanAvatar(actor) && levelReady(a);
+  const visited = new Set(a.visited || []);
+
+  let roomPeers = 0;
+  let guardHere = false;
+  for (const id of knownActors(s, here)) {
+    if (id !== actor && !s.actors[id]?.sleeping) {
+      roomPeers++;
+      if (s.actors[id]?.guarding) guardHere = true;
+    }
+  }
+
+  let hasSpare = false;
+  for (const item of held) {
+    if (!needed(s, actor, item) && !keepReason(s, actor, item)) {
+      hasSpare = true;
+      break;
+    }
+  }
+
+  const recentSet = new Set();
+  const log = s.log || [];
+  for (let i = log.length - 1; i >= 0; i--) {
+    const e = log[i];
+    if (s.turn - e.turn > 4) break;
+    if (e.kind === "action" && e.actorId === actor) {
+      recentSet.add(`${e.verb}:${e.targetId ?? ""}:${e.itemId ?? ""}`);
+    }
+  }
+
+  const allGuards = gateGuardIds();
+  const guardSet = new Set(allGuards);
+  const isGuard = guardSet.has(actor);
+  const myFaction = factions().find((f) => membersOf(s, f).includes(actor)) ?? null;
+  const myMembers = myFaction ? new Set(membersOf(s, myFaction)) : null;
+  const myPost = isGuard ? (guardPost(actor, s) ?? factionPost(s, actor)) : null;
+  const atGate = gatePost(here);
+  const atMyPost = Boolean(isGuard && atGate && (!myPost || myPost.from === here));
+  const postHop = myPost && myPost.from !== here ? nextHop(s, actor, here, myPost.from, reads) : null;
+  const myMood = myFaction ? factionMood(s, myFaction) : null;
+  const troubleHop = myMood?.troubleAt && myMood.troubleAt !== here
+    ? nextHop(s, actor, here, myMood.troubleAt, reads)
+    : null;
+  const blockingGuards = new Set();
+  if (atGate && !isGuard) {
+    const g = guardOf(s, here, atGate.to, actor);
+    if (g) blockingGuards.add(g);
+    const hopWantTmp = nextHop(s, actor, here, wantDest, reads);
+    if (hopWantTmp) {
+      const gw = guardOf(s, here, hopWantTmp, actor);
+      if (gw) blockingGuards.add(gw);
+    }
+  }
+
+  return {
+    a,
+    here,
+    want,
+    home,
+    wantDest,
+    wantHolder,
+    hopWant: nextHop(s, actor, here, wantDest, reads),
+    hopHome: nextHop(s, actor, here, home, reads),
+    carryCount: held.length,
+    hasSpare,
+    conflict,
+    resolve: conflict ? (conflict.resolve[actor] ?? 0) : 0,
+    myLevel,
+    myTier,
+    levelReady: ready,
+    atHome: Boolean(home && here === home),
+    visited,
+    roomPeers,
+    guardHere,
+    recentSet,
+    guardSet,
+    isGuard,
+    myFaction,
+    myMembers,
+    atGate,
+    atMyPost,
+    postHop,
+    troubleHop,
+    blockingGuards,
+  };
+}
+
+export function extractActionFeatures(s, actor, action, ctx, out = new Int8Array(RANKER_IN)) {
+  out.fill(0);
+  const kind = action.kind;
+
+  if (kind === "wait") {
+    if (action.sleep) out[1] = 64;
+    else out[0] = 64;
+  } else if (kind === "move" || kind === "course") {
+    if (action.item) out[3] = 64;
+    else out[2] = 64;
+  } else if (kind === "talk") out[4] = 64;
+  else if (kind === "take") out[5] = 64;
+  else if (kind === "drop") out[6] = 64;
+  else if (kind === "give") out[7] = 64;
+  else if (kind === "ask") out[8] = 64;
+  else if (kind === "trade") out[9] = 64;
+  else if (kind === "threaten") out[10] = 64;
+  else if (kind === "attack") out[11] = 64;
+  else if (kind === "guard") out[12] = 64;
+  else if (kind === "intercept") out[13] = 64;
+  else out[14] = 64;
+
+  out[15] = ctx.levelReady ? 96 : 0;
+  out[16] = ctx.atHome ? 64 : 0;
+  out[17] = ctx.want ? 64 : 0;
+  out[18] = clamp8(ctx.carryCount * 32);
+  out[19] = ctx.conflict ? (ctx.resolve <= 1 ? 127 : 64) : 0;
+  out[20] = clamp8(ctx.myLevel * 6);
+
+  const want = ctx.want;
+  const gainItem = kind === "trade" ? action.receive : (kind === "take" || kind === "ask" || kind === "eat" ? action.item : null);
+  const giveItem = kind === "drop" || kind === "give" || kind === "trade" ? action.item : null;
+
+  if (want) {
+    if (gainItem && matchesWantedItem(want, gainItem)) {
+      out[21] = 96;
+    } else if (
+      kind === "give" &&
+      want.step?.verb === "give" &&
+      matchesWantedItem(want, action.item) &&
+      action.target === want.step.to
+    ) {
+      out[21] = 96;
+    } else if (giveItem && needed(s, actor, giveItem)) {
+      out[21] = -64;
+    }
+
+    if (
+      action.target &&
+      ((want.kind === "person" && action.target === want.target) ||
+        (want.step?.to && action.target === want.step.to))
+    ) {
+      out[22] = 96;
+    } else if (action.target && ctx.wantHolder && action.target === ctx.wantHolder) {
+      out[22] = 64;
+    }
+
+    const dest = kind === "accompany" ? action.destination : (kind === "move" || kind === "course" ? action.target : null);
+    if (dest && want.kind === "place" && dest === want.target) {
+      out[23] = 96;
+    } else if (dest && ctx.wantDest && dest === ctx.wantDest) {
+      out[23] = 64;
+    }
+  }
+  if (kind === "accept") out[23] = 96;
+
+  const moveDest = kind === "accompany" ? action.destination : (kind === "move" || kind === "course" ? action.target : null);
+  if (moveDest) {
+    if (ctx.hopWant) out[24] = moveDest === ctx.hopWant ? 96 : -32;
+    if (ctx.hopHome) out[25] = moveDest === ctx.hopHome ? 96 : -32;
+    if (!ctx.visited.has(moveDest)) out[26] = 64;
+    if (transportPlace(moveDest)) out[27] = 64;
+  }
+
+  if (gainItem) {
+    const val = valueOf(s, actor, gainItem);
+    out[28] = clamp8(val * 12);
+    if (kind === "take" && !ctx.hasSpare && ctx.carryCount < 3) out[29] = 32;
+  } else if (giveItem) {
+    const val = valueOf(s, actor, giveItem);
+    out[28] = clamp8(-val * 12);
+  }
+  if (kind === "trade" && action.item && action.receive) {
+    const net = valueOf(s, actor, action.receive) - valueOf(s, actor, action.item);
+    out[29] = clamp8(net * 16);
+  }
+  if (giveItem && (needed(s, actor, giveItem) || keepReason(s, actor, giveItem))) {
+    out[30] = 96;
+  } else if (kind === "drop" && (action.quest !== undefined || action.tarot !== undefined)) {
+    out[30] = 96;
+  }
+
+  const targetActor = action.target && s.actors[action.target] ? action.target : null;
+  let targetLevel = ctx.myLevel;
+  let targetTier = ctx.myTier;
+  if (targetActor) {
+    const trust = s.actors[targetActor].trust?.[actor] || 0;
+    const grudge = resentment(s, targetActor, actor) || 0;
+    targetLevel = levelOf(s, targetActor);
+    targetTier = levelTier(targetLevel).rank;
+    out[31] = clamp8(trust * 24);
+    out[32] = clamp8(grudge * 40);
+    out[33] = clamp8((ctx.myLevel - targetLevel) * 16);
+  }
+
+  let social = 0;
+  if (kind === "ask" || kind === "accompany") {
+    social += expects(s, action) ? 48 : -32;
+  } else if (kind === "trade" || kind === "give") {
+    social += 48;
+  }
+  if (
+    targetActor &&
+    (ctx.recentSet.has(`${kind}:${targetActor}:${action.item ?? ""}`) ||
+      ctx.recentSet.has(`${kind}:${targetActor}:`))
+  ) {
+    social -= 64;
+  }
+  out[34] = clamp8(social);
+
+  const isAlly = Boolean(targetActor && ctx.myMembers?.has(targetActor));
+  const isWarEnemy = Boolean(targetActor && hostile(s, actor, targetActor));
+  const targetHoldsForbids = Boolean(
+    targetActor && ctx.myFaction?.forbids && s.items[ctx.myFaction.forbids] &&
+    rootHolder(s, ctx.myFaction.forbids) === targetActor,
+  );
+  const targetAtGateClash = Boolean(
+    targetActor && ctx.atGate && !isAlly &&
+    (ctx.blockingGuards.has(targetActor) || ctx.atMyPost),
+  );
+  let combat = 0;
+  if (kind === "threaten" && targetActor) {
+    if (isWarEnemy || targetHoldsForbids) combat += 96;
+    else if (targetAtGateClash) combat += 72;
+    else if (ctx.wantHolder === targetActor) combat += 48;
+    else combat -= 64; // no XP for starting unprovoked fights with peaceful neighbors
+    if (isAlly) combat -= 96;
+    if (ctx.guardHere) combat -= 32;
+  } else if (kind === "attack" && targetActor && ctx.conflict) {
+    const tRes = ctx.conflict.resolve[targetActor] ?? 4;
+    combat += (5 - tRes) * 24; // focus wounded opponents
+    if (ctx.conflict.hitBy?.[actor] === targetActor) combat += 32;
+    if (isWarEnemy || targetHoldsForbids || targetAtGateClash) combat += 32;
+    if (isAlly) combat -= 96;
+  } else if (kind === "guard" && ctx.conflict) {
+    combat += ctx.resolve <= 1 ? 96 : -32;
+  } else if (kind === "intercept" && targetActor && ctx.conflict) {
+    const myTrust = s.actors[actor].trust?.[targetActor] || 0;
+    combat += ctx.conflict.hitBy?.[targetActor] ? 48 + myTrust * 16 : -32;
+  }
+  out[35] = clamp8(combat);
+
+  out[36] = isAlly ? 96 : isWarEnemy ? -96 : 0;
+
+  let stakes = 0;
+  if (ctx.myFaction) {
+    const fWant = ctx.myFaction.want;
+    const fForbids = ctx.myFaction.forbids;
+    if (targetActor && fForbids && s.items[fForbids] && rootHolder(s, fForbids) === targetActor)
+      stakes += 96;
+    if (targetActor && fWant && s.items[fWant] && rootHolder(s, fWant) === targetActor)
+      stakes += 64;
+    if (gainItem && fWant && gainItem === fWant) stakes += 64;
+    if (giveItem && fForbids && giveItem === fForbids) stakes += 48;
+  }
+  out[37] = clamp8(stakes);
+
+  let postSig = 0;
+  if (ctx.isGuard) {
+    if (moveDest) {
+      if (ctx.postHop && moveDest === ctx.postHop) postSig += 96;
+      else if (ctx.troubleHop && moveDest === ctx.troubleHop) postSig += 80;
+      else if (ctx.atMyPost) postSig -= 64;
+    } else if (ctx.atMyPost) {
+      postSig += 64;
+    }
+  } else if (moveDest && ctx.troubleHop && moveDest === ctx.troubleHop) {
+    postSig += 48;
+  }
+  out[38] = clamp8(postSig);
+
+  let gateSig = 0;
+  if (kind === "talk" && targetActor && ctx.atGate && ctx.guardSet.has(targetActor) && !ctx.isGuard) {
+    if (kingTrusts(s, targetActor, actor)) gateSig += 96;
+  } else if (
+    targetActor &&
+    ctx.blockingGuards.has(targetActor) &&
+    (kind === "threaten" || kind === "attack")
+  ) {
+    gateSig += 80;
+  } else if (
+    ctx.atMyPost &&
+    targetActor &&
+    !isAlly &&
+    (kind === "threaten" || kind === "attack")
+  ) {
+    gateSig += 80;
+  } else if (kind === "intercept" && isAlly && ctx.conflict) {
+    gateSig += 96;
+  }
+  out[39] = clamp8(gateSig);
+
+  return out;
+}
+
+export function rankAction(s, actor, actions, weights, onChoice = null) {
+  if (!actions || !actions.length) return null;
+  if (actions.length === 1) return actions[0];
+  const ctx = buildActorContext(s, actor);
+  const seed = s.run?.seed ?? 1;
+  const turn = s.turn ?? 0;
+  let bestAction = actions[0];
+  let bestScore = -2147483648;
+  let bestTie = 0xffffffff;
+
+  for (let i = 0; i < actions.length; i++) {
+    const action = actions[i];
+    extractActionFeatures(s, actor, action, ctx, featureScratch);
+    const score = scoreFeatures(weights, featureScratch);
+    const tie = fnv1a32(`${seed}:${turn}:${actor}:${action.key}`);
+    if (score > bestScore || (score === bestScore && tie < bestTie)) {
+      bestScore = score;
+      bestTie = tie;
+      bestAction = action;
+    }
+  }
+  if (onChoice) onChoice({ actor, turn, action: bestAction, score: bestScore, candidates: actions.length });
+  return bestAction;
+}
+
+let activeHook = null;
+
+export function setPlanRanker(hook) {
+  activeHook = hook || null;
+}
+
+export function getPlanRanker() {
+  return activeHook;
+}
+
+export function withPlanRanker(hook, fn) {
+  const prev = activeHook;
+  activeHook = hook || null;
+  try {
+    return fn();
+  } finally {
+    activeHook = prev;
+  }
+}
+
+export function rankerFor(s, actor) {
+  if (!activeHook) return null;
+  if (typeof activeHook === "function") return activeHook(s, actor);
+  if (activeHook.filter && !activeHook.filter(s, actor)) return null;
+  return activeHook.weights || null;
+}
+
+export function recordRankerTelemetry(entry) {
+  if (activeHook?.onChoice) activeHook.onChoice(entry);
+}
+
+export function canAcceptNow(s, actor) {
+  return actor === currentActor(s);
+}

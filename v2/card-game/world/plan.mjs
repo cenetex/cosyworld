@@ -44,6 +44,7 @@ import { reservedItem } from "../pack-items.mjs";
 import forest from "../forest.json" with { type: "json" };
 import { connectedHumans } from "../boardyai.mjs";
 import {
+  inRange,
   keepsHome,
   rangeOf,
   scheduledVisit,
@@ -75,6 +76,11 @@ import {
   planningReadsFor,
   withPlanningReads,
 } from "./legal-actions.mjs";
+import {
+  rankAction,
+  rankerFor,
+  recordRankerTelemetry,
+} from "./ranker.mjs";
 
 const ids = Object.keys(things);
 const actorIds = [...Object.keys(forest.people), ...packActorIds];
@@ -138,6 +144,35 @@ function readPlan(s, actor) {
       (a) => a.kind === "move" && a.target === arrival,
     );
   if (landing) return { action: landing };
+  const weights = rankerFor(s, actor);
+  if (weights) {
+    const canRoam =
+      controlledByHuman(s, actor) ||
+      awayAvatar(s, actor) ||
+      ((travels(actor, s) || wanders(s, actor)) && !keepsHome(s, actor));
+    const actorHome = homeOf(actor, s);
+    const roams = !controlledByHuman(s, actor) && !awayAvatar(s, actor) && wanders(s, actor);
+    let acts = plannedActions(s, actor).filter((a) => {
+      if (actor !== currentActor(s) && a.kind === "accept") return false;
+      if (a.item && (!entityActive(s, a.item) || isProtectedItem(s, a.item))) return false;
+      if (a.receive && (!entityActive(s, a.receive) || isProtectedItem(s, a.receive))) return false;
+      if (a.kind === "move") {
+        if (a.target !== actorHome) {
+          if (!canRoam) return false;
+          if (roams && !inRange(s, actor, a.target)) return false;
+          if (roams && transportPlace(a.target)) return false;
+        }
+      }
+      return true;
+    });
+    if (awayAvatar(s, actor) && !standoffFor(s, actor))
+      acts = acts.filter((a) => unspent(actor, a));
+    return {
+      action: acts.length
+        ? rankAction(s, actor, acts, weights, recordRankerTelemetry)
+        : null,
+    };
+  }
   if (awayAvatar(s, actor) && !standoffFor(s, actor)) return awayPlan(s, actor);
   const actions = plannedActions(s, actor);
   const selected = wantPlan(s, actor, actions);
