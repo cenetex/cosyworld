@@ -63,6 +63,7 @@
 "v2/card-game/migrations/press-goals.mjs",
 "v2/card-game/migrations/read-quests.mjs",
 "v2/card-game/migrations/theban-wine.mjs",
+"v2/card-game/migrations/wilderness-journeys.mjs",
 "v2/card-game/mood.mjs",
 "v2/card-game/motives.mjs",
 "v2/card-game/moved-homes.json",

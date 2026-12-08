@@ -26,6 +26,7 @@ import { settleStrandedWayfinder, spreadVoidTokens } from "./world/elysium-trave
 import { migrateElysiumFrontier } from "./world/elysium-frontier.mjs";
 import { leftHome, moveHomes } from "./migrations/moved-homes.mjs";
 import { reconcileThebanRoads } from "./migrations/greek-roads.mjs";
+import { settleRoadWilderness } from "./migrations/wilderness-journeys.mjs";
 import {
   refreshAcademyQuest,
   relocateAcademyResidents,
@@ -143,6 +144,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     delete a?.actedAt;
   }
   mergeAvatars(s);
+  settleRoadWilderness(s);
   installPacks(s);
   forgetGoneResidents(s);
   extendPackRecords(s);
