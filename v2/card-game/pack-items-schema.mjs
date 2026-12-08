@@ -92,8 +92,6 @@ export function custodyItems(conditions = []) {
 
 function custodyNeeds(pack) {
   const choices = Array.isArray(pack.choices) ? pack.choices : [];
-  const looted = lootTableItems(pack);
-  const inLoot = (id) => looted.has(id) || (items[id]?.type && looted.has(items[id].type));
   return [
     ...choices.map((c) => ({ by: c.id, items: custodyItems(c.requires) })),
     ...(pack.routes || []).map((r) => ({

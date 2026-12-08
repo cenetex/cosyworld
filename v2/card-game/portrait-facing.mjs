@@ -66,6 +66,9 @@ const groups = {
   ],
   left: [
     ...bowPortraitAssets,
+    ...["briar-boar", "brook-serpent", "scree-harpy", "frost-stalker", "moss-guardian"].map(
+      (name) => `assets/wilderness/monster-${name}.webp`,
+    ),
     "assets/elysium/coordinate-013.webp",
     ...auditedFacing("left"),
     ...antigoneEpicAssets,

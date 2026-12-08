@@ -357,7 +357,7 @@
       },
       {
         "id": "wilderness-emerald-fragment-2",
-        "name": "Moss Emerald Fragment",
+        "name": "Moss Emerald Shard",
         "holder": "wilderness-ferns-hollow",
         "consumedBy": [],
         "readBy": []
@@ -371,7 +371,7 @@
       },
       {
         "id": "wilderness-amber-fragment-2",
-        "name": "River Amber Fragment",
+        "name": "River Amber Shard",
         "holder": "wilderness-blossom-meadow",
         "consumedBy": [],
         "readBy": []
@@ -385,7 +385,7 @@
       },
       {
         "id": "wilderness-sapphire-fragment-2",
-        "name": "Tarn Sapphire Fragment",
+        "name": "Tarn Sapphire Shard",
         "holder": "wilderness-whispering-glade",
         "consumedBy": [],
         "readBy": []
@@ -399,7 +399,7 @@
       },
       {
         "id": "wilderness-opal-fragment-2",
-        "name": "Frost Opal Fragment",
+        "name": "Frost Opal Shard",
         "holder": "wilderness-cairn-pass",
         "consumedBy": [],
         "readBy": []
@@ -413,7 +413,7 @@
       },
       {
         "id": "wilderness-ruby-fragment-2",
-        "name": "Crag Ruby Fragment",
+        "name": "Crag Ruby Shard",
         "holder": "wilderness-snow-brook",
         "consumedBy": [],
         "readBy": []

@@ -150,6 +150,7 @@ describe("procedural wilderness pack and expedition rules", () => {
 
   it("scatters Grain/Grapes/Figs onto Roads (Depth 0) and Olives/Wool into Depth 1 wildernesses", () => {
     const s = createWorld();
+    s.crossings["forest-trail-wilderness-crossroads"].discovered = true;
     // Depth 0 staple: Grapes regrow on a reachable Road so Travel Provisions never deadlocks.
     consume(s, "greek-grapes");
     expect(s.usedUp.includes("greek-grapes")).toBe(false);

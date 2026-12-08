@@ -746,7 +746,7 @@ export const WILDERNESS_ITEMS = {
   },
   "wilderness-emerald-fragment-2": {
     type: "wilderness-emerald-fragment",
-    name: "Moss Emerald Fragment",
+    name: "Moss Emerald Shard",
     startLevel: 1,
     tags: ["gem-fragment"],
     holder: "wilderness-ferns-hollow",
@@ -769,7 +769,7 @@ export const WILDERNESS_ITEMS = {
   },
   "wilderness-amber-fragment-2": {
     type: "wilderness-amber-fragment",
-    name: "River Amber Fragment",
+    name: "River Amber Shard",
     startLevel: 1,
     tags: ["gem-fragment"],
     holder: "wilderness-blossom-meadow",
@@ -792,7 +792,7 @@ export const WILDERNESS_ITEMS = {
   },
   "wilderness-sapphire-fragment-2": {
     type: "wilderness-sapphire-fragment",
-    name: "Tarn Sapphire Fragment",
+    name: "Tarn Sapphire Shard",
     startLevel: 1,
     tags: ["gem-fragment"],
     holder: "wilderness-whispering-glade",
@@ -815,7 +815,7 @@ export const WILDERNESS_ITEMS = {
   },
   "wilderness-opal-fragment-2": {
     type: "wilderness-opal-fragment",
-    name: "Frost Opal Fragment",
+    name: "Frost Opal Shard",
     startLevel: 1,
     tags: ["gem-fragment"],
     holder: "wilderness-cairn-pass",
@@ -838,7 +838,7 @@ export const WILDERNESS_ITEMS = {
   },
   "wilderness-ruby-fragment-2": {
     type: "wilderness-ruby-fragment",
-    name: "Crag Ruby Fragment",
+    name: "Crag Ruby Shard",
     startLevel: 1,
     tags: ["gem-fragment"],
     holder: "wilderness-snow-brook",

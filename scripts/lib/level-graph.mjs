@@ -57,6 +57,7 @@ export const LIVE_KINDS = [
   "trusted",
   "beaten",
   "level",
+  "item_level",
   "fate",
   "chance",
 ];

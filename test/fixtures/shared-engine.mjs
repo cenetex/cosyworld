@@ -268,9 +268,15 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
           delete item[k];
     }
     for (const w of content.files["v2/card-game/world-history.json"]?.worlds || []) {
-      w.changes = (w.changes || []).filter(([path]) =>
-        !path.some((seg) => typeof seg === "string" && seg.startsWith("wilderness")),
-      );
+      w.changes = (w.changes || []).filter((entry) => {
+        const [path, value] = entry;
+        if (path.some((seg) => typeof seg === "string" && seg.startsWith("wilderness"))) return false;
+        if (path[2] === "rumours" && Array.isArray(value)) {
+          entry[1] = value.filter((r) => !String(r?.subject || "").startsWith("wilderness"));
+          return entry[1].length > 0;
+        }
+        return !JSON.stringify(entry).includes("wilderness");
+      });
     }
   }
   if (version < SOLAR_TEMPLE_SINCE) {

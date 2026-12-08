@@ -182,16 +182,13 @@ function spreadWildernessRumour(s, { subject, kind, at, holder = null }) {
 // Called from pack-items.mjs:consume when raw harvest stock is pressed or woven.
 // Returns true if the wilderness engine claimed the consumed item's return placement.
 export function scatterConsumedToWilderness(s, itemId) {
-  if (!packOn(s, "wilderness")) return false;
+  if (!packOn(s, "wilderness") || !packDiscovered(s, "wilderness")) return false;
   const depth = itemWildernessDepth(itemId);
   if (depth === null || !s.items?.[itemId]) return false;
   const roadId = pickRoad(s, `scatter:${itemId}`);
   if (!roadId) return false;
 
   if (depth === 0) {
-    // Grain and Figs keep their authored Greek homes until the Wilderness has been discovered.
-    if ((itemId === "greek-wheat" || itemId === "greek-figs") && !packDiscovered(s, "wilderness"))
-      return false;
     // Depth 0 staples (Grain, Grapes, Figs) regrow directly on a reachable road.
     bringBack(s, itemId, roadId);
     spreadWildernessRumour(s, { subject: itemId, kind: "item", at: roadId });
