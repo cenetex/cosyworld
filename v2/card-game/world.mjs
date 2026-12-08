@@ -434,7 +434,7 @@ export function addLog(s, speaker, text, detail = {}) {
     entry.actorId === currentActor(s) &&
     entry.fromLocationId &&
     entry.fromLocationId !== entry.locationId &&
-    (["move", "retreat", "sent-home"].includes(entry.verb) ||
+    (["move", "retreat", "sent-home", "expedition"].includes(entry.verb) ||
       (entry.verb === "accompany" && entry.accepted))
   )
     s.arrival = {

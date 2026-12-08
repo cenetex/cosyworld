@@ -27,7 +27,10 @@ import {
   isRoadPlace,
   recordListenerOffering,
   roadHasWilderness,
+  settleWildernessCombat,
+  validWilderness,
 } from "../v2/card-game/world/wilderness.mjs";
+import { arrowDeath } from "../v2/card-game/world/bow.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
 import stageLight from "../v2/card-game/stage-light.json" with { type: "json" };
 import worldStaging from "../v2/card-game/assets/staging/worlds.json" with { type: "json" };
@@ -276,5 +279,48 @@ describe("procedural wilderness pack and expedition rules", () => {
     expect(activeExpedition(s, "vale")).toBeNull();
     expect(s.wilderness.roads[road].layers[1].loot).toContain("greek-agora-cheese");
     expect(s.usedUp.includes("greek-agora-cheese")).toBe(true);
+  });
+
+  it("locks normal exits during an expedition, survives peaceUntil on engage, unlocks on companion kill, and cleans up on pack toggle", () => {
+    let s = createWorld({ seed: 77 });
+    const road = "greek-road-thebes";
+    s.actors.vale.place = road;
+    giveItem(s, PROVISIONS_ID, "vale");
+    s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "enter");
+
+    const layer = currentExpeditionLayer(s, "vale");
+    // Cannot bypass the doorway/monster via normal wilderness graph exits.
+    expect(exits(s, layer.room, "vale")).toEqual([]);
+    expect(legalActions(s, "vale").some((a) => a.kind === "move")).toBe(false);
+
+    // Engaging a monster while peaceUntil is still active clears cooldown and validates cleanly.
+    s.wilderness.roads[road].layers[1].doorOpen = true;
+    s.peaceUntil.vale = s.turn + 3;
+    s.actors.moth.place = layer.room;
+    s.peaceUntil.moth = s.turn + 2;
+    s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "engage-monster");
+    const conflict = s.standoffs.find((c) => c.location === layer.room);
+    expect(conflict).toBeTruthy();
+
+    // Strung bow arrowDeath returns null for wilderness monsters so combat settles normally.
+    expect(arrowDeath(s, conflict, "greek-odysseus", layer.monster, (id) => id)).toBeNull();
+
+    // If a companion (Pip) lands the killing blow, the clearing still unlocks cleanly!
+    const settled = settleWildernessCombat(s, "moth", layer.monster, conflict);
+    expect(settled?.kind).toBe("monster-defeated");
+    expect(s.wilderness.roads[road].layers[1].monsterCleared).toBe(true);
+
+    // Disabling cottage/wilderness mid-expedition clears active expedition state.
+    s.standoffs = [];
+    const off = play(s, { kind: "pack", pack: "cottage", enable: false }, s.revision, "vale");
+    expect(off.ok).toBe(true);
+    expect(activeExpedition(off.state, "vale")).toBeNull();
+
+    // validWilderness rejects null/array structural corruption.
+    expect(
+      validWilderness({
+        wilderness: { roads: null, active: null, gates: [], knownGates: null, listenerItems: [] },
+      }),
+    ).toBe(false);
   });
 });

@@ -6,13 +6,27 @@
 // - Bringing 1 Travel Provisions to a cleared Depth 3 blazes a persistent Wilderness Gate to another
 //   distant location, creating a web of trails shared via CosyWorld's gossip/rumour system.
 
-import { bringBack, gone, useUp } from "../item-use.mjs";
+import { bringBack, gone, usedUp, useUp } from "../item-use.mjs";
 import { levelTier } from "../level-tiers.mjs";
-import { entityActive, packOn, packPeople, packPlaces, packThings } from "../pack-registry.mjs";
+import { controlledByHuman, humanPresent } from "../human-cast.mjs";
+import { isElysiumModelToken } from "../elysium-models.mjs";
+import { ownsGuardShield } from "../guard-shields.mjs";
+import {
+  avoidsStandoffs,
+  conditionsMet,
+  entityActive,
+  packIdOf,
+  packOn,
+  packPeople,
+  packPlaces,
+  packThings,
+} from "../pack-registry.mjs";
 import { packDiscovered, runHash } from "../pack-rules.mjs";
 import { levelOf } from "../want.mjs";
 import { nameOf, places, theName } from "./catalog.mjs";
+import { heldInClearingLoot } from "./gems.mjs";
 import { carried as carriedItems, rootHolder, shining } from "./items.mjs";
+import { isDoomCard } from "./prophecy.mjs";
 import { dayOf, hear } from "./rumours.mjs";
 import { rollDepthLoot, scatterPackLootTables } from "./loot.mjs";
 
@@ -260,15 +274,41 @@ export function roadHasWilderness(s, roadId) {
   return [1, 2, 3].some((d) => site.layers[d]?.loot?.length > 0);
 }
 
-export function heldInWilderness(s, itemId) {
-  const roads = s.wilderness?.roads;
-  if (!roads) return false;
-  for (const site of Object.values(roads)) {
-    for (const d of [1, 2, 3]) {
-      if (site.layers?.[d]?.loot?.includes(itemId)) return true;
+export const heldInWilderness = heldInClearingLoot;
+
+export function expeditionLocksExits(s, place, actor) {
+  if (!actor) return false;
+  const layer = currentExpeditionLayer(s, actor);
+  return Boolean(layer && layer.room === place);
+}
+
+export function clearPackExpeditions(s, packId) {
+  const active = s?.wilderness?.active;
+  if (!active || typeof active !== "object") return;
+  for (const [actorId, exp] of Object.entries(active)) {
+    const room = s.wilderness?.roads?.[exp?.roadId]?.layers?.[exp?.depth]?.room;
+    if (packIdOf(room) === packId || packIdOf(exp?.roadId) === packId) {
+      delete active[actorId];
     }
   }
-  return false;
+}
+
+const inStandoff = (s, id) =>
+  Boolean((s.standoffs || []).some((c) => Object.hasOwn(c.resolve || {}, id)));
+
+function otherActiveOnLayer(s, actor, roadId, depth) {
+  return Object.entries(s.wilderness?.active || {}).some(
+    ([id, exp]) => id !== actor && exp?.roadId === roadId && exp?.depth === depth,
+  );
+}
+
+function isProtectedDrop(s, actor, id) {
+  const thing = packThings[id];
+  if (!thing || PROTECTED_DROP_ITEMS.has(id) || thing.locked || thing.sealed) return true;
+  if (ownsGuardShield(actor, id) || isDoomCard(id) || isElysiumModelToken(id)) return true;
+  return Boolean(
+    thing.reservedUntil?.length && !conditionsMet(s, thing.packId, thing.reservedUntil),
+  );
 }
 
 function actorCarries(s, actor, itemId) {
@@ -297,11 +337,7 @@ function doorwayCompanion(s, actor, here) {
 }
 
 function dropCarriedItemToWilderness(s, actor, layer) {
-  const loose = carriedItems(s, actor).filter(
-    (id) => Boolean(packThings[id]) && !PROTECTED_DROP_ITEMS.has(id) && !packThings[id]?.locked,
-  );
-  const fallback = carriedItems(s, actor).filter((id) => Boolean(packThings[id]) && id !== PROVISIONS_ID);
-  const pool = loose.length ? loose : fallback;
+  const pool = carriedItems(s, actor).filter((id) => !isProtectedDrop(s, actor, id));
   if (!pool.length) return null;
   const chosen = pool[runHash(s, `wilderness:drop:${actor}:${s.turn}:${layer.depth}`) % pool.length];
   if (!layer.loot.includes(chosen)) layer.loot.push(chosen);
@@ -314,6 +350,8 @@ function revealClearingLoot(s, layer, winner = null) {
   const revealed = [];
   for (const itemId of layer.loot) {
     if (!s.items?.[itemId]) continue;
+    // Never yank an item that is already active elsewhere in the world.
+    if (!usedUp(s, itemId) && !gone(s, itemId)) continue;
     // Revive Listener offerings out of s.gone as well as s.usedUp!
     if (gone(s, itemId)) {
       s.gone = s.gone.filter((id) => id !== itemId);
@@ -354,10 +392,16 @@ function moveActor(s, actorId, dest) {
 function summonLayerMonster(s, layer) {
   const m = s.actors?.[layer.monster];
   if (!m) return null;
+  // Never yank a monster out of an active standoff in another clearing.
+  if (inStandoff(s, layer.monster) && m.place !== layer.room) return null;
   // Ensure strictly 1 wilderness monster occupies this clearing at a time.
   const spare = DEPTH_ROOMS[1].find((r) => r !== layer.room) || "wilderness-blossom-meadow";
   for (const otherId of WILDERNESS_MONSTER_IDS) {
-    if (otherId !== layer.monster && s.actors?.[otherId]?.place === layer.room) {
+    if (
+      otherId !== layer.monster &&
+      s.actors?.[otherId]?.place === layer.room &&
+      !inStandoff(s, otherId)
+    ) {
       const home = packPeople[otherId]?.home;
       moveActor(s, otherId, home && home !== layer.room ? home : spare);
     }
@@ -473,9 +517,11 @@ export function wildernessActions(s, actor, offer) {
   const out = [];
   const hasProvisions = actorCarries(s, actor, PROVISIONS_ID);
   const exp = activeExpedition(s, actor);
+  const currentLayer = currentExpeditionLayer(s, actor);
+  const inExpeditionRoom = Boolean(exp && currentLayer && currentLayer.room === here);
 
   // 1. On any Road: spend Myrto's Travel Provisions to enter Depth 1.
-  if (!exp && isRoadPlace(here) && hasProvisions) {
+  if (!inExpeditionRoom && isRoadPlace(here) && hasProvisions) {
     const a = offer(
       "expedition",
       actor,
@@ -492,9 +538,8 @@ export function wildernessActions(s, actor, offer) {
     out.push(a);
   }
 
-  if (!exp) return out;
-  const layer = currentExpeditionLayer(s, actor);
-  if (!layer || layer.room !== here) return out;
+  if (!inExpeditionRoom) return out;
+  const layer = currentLayer;
 
   // 2. Beat 1 — Doorway puzzle (Key item / Companion / Force / Retreat)
   if (!layer.doorOpen) {
@@ -542,18 +587,22 @@ export function wildernessActions(s, actor, offer) {
     out.push(force);
   } else if (!layer.monsterCleared) {
     // 3. Beat 2 — Monster encounter (launch Standoff!)
-    const fight = offer(
-      "expedition",
-      actor,
-      null,
-      layer.monster,
-      `${nameOf(actor)} confronts ${nameOf(layer.monster)} guarding the clearing.`,
-      [layer.monster],
-    );
-    fight.phase = "engage-monster";
-    fight.label = `Fight ${nameOf(layer.monster)}`;
-    fight.key = `expedition:engage:${actor}:${layer.monster}`;
-    out.push(fight);
+    const busyElsewhere =
+      inStandoff(s, layer.monster) && s.actors?.[layer.monster]?.place !== here;
+    if (!busyElsewhere) {
+      const fight = offer(
+        "expedition",
+        actor,
+        null,
+        layer.monster,
+        `${nameOf(actor)} confronts ${nameOf(layer.monster)} guarding the clearing.`,
+        [layer.monster],
+      );
+      fight.phase = "engage-monster";
+      fight.label = `Fight ${nameOf(layer.monster)}`;
+      fight.key = `expedition:engage:${actor}:${layer.monster}`;
+      out.push(fight);
+    }
   } else {
     // 4. Beat 3 — Clearing cleared: push deeper or blaze a Depth-3 Gate!
     if (layer.depth < MAX_WILDERNESS_DEPTH && hasProvisions) {
@@ -615,8 +664,8 @@ export function applyWildernessAction(s, a, { consumeItem, startStandoff }) {
     consumeItem(s, PROVISIONS_ID);
     const site = ensureRoadSite(s, roadId);
     const layer = site.layers[1];
-    // Reset doorway/monster for a fresh expedition if previously cleared.
-    if (layer.monsterCleared) {
+    // Reset doorway/monster for a fresh expedition if previously cleared and unoccupied.
+    if (layer.monsterCleared && !otherActiveOnLayer(s, actor, roadId, 1)) {
       layer.doorOpen = false;
       layer.monsterCleared = false;
     }
@@ -654,13 +703,28 @@ export function applyWildernessAction(s, a, { consumeItem, startStandoff }) {
 
   if (a.phase === "engage-monster") {
     const monster = summonLayerMonster(s, layer);
-    if (monster && !s.standoffs.some((c) => c.location === layer.room)) {
+    if (!monster) {
+      return `${nameOf(layer.monster)} is already fighting in another clearing.`;
+    }
+    if (!s.standoffs.some((c) => c.location === layer.room)) {
       const fighters = [actor, monster];
       for (const [id, other] of Object.entries(s.actors || {})) {
-        if (!fighters.includes(id) && !isWildernessMonster(id) && other.place === layer.room) {
+        if (
+          !fighters.includes(id) &&
+          !isWildernessMonster(id) &&
+          other.place === layer.room &&
+          entityActive(s, id) &&
+          !inStandoff(s, id) &&
+          !avoidsStandoffs(id) &&
+          (!controlledByHuman(s, id) || humanPresent(s, id))
+        ) {
           delete other.sleeping;
           fighters.push(id);
         }
+      }
+      // Clear any residual peace cooldown so wilderness ambushes satisfy validateWorld.
+      for (const id of fighters) {
+        s.peaceUntil[id] = Math.min(s.peaceUntil[id] ?? 0, s.turn);
       }
       const mapOf = (val) => Object.fromEntries(fighters.map((id) => [id, val]));
       s.standoffs.push({
@@ -686,7 +750,7 @@ export function applyWildernessAction(s, a, { consumeItem, startStandoff }) {
     const nextDepth = layer.depth + 1;
     const site = ensureRoadSite(s, exp.roadId);
     const nextLayer = site.layers[nextDepth];
-    if (nextLayer.monsterCleared) {
+    if (nextLayer.monsterCleared && !otherActiveOnLayer(s, actor, exp.roadId, nextDepth)) {
       nextLayer.doorOpen = false;
       nextLayer.monsterCleared = false;
     }
@@ -696,13 +760,13 @@ export function applyWildernessAction(s, a, { consumeItem, startStandoff }) {
   }
 
   if (a.phase === "blaze-gate") {
-    consumeItem(s, PROVISIONS_ID);
     const dest = pickGateDestination(s, exp.roadId);
     if (!dest) {
-      s.actors[actor].place = exp.roadId;
+      moveActor(s, actor, exp.roadId);
       delete w.active[actor];
       return `${who} charts the ridge, though every far trail is already open, and returns to ${nameOf(exp.roadId)}.`;
     }
+    consumeItem(s, PROVISIONS_ID);
     const gateId = `gate:${exp.roadId}:${dest}:${w.gates.length + 1}`;
     const gate = {
       id: gateId,
@@ -734,18 +798,36 @@ export function applyWildernessAction(s, a, { consumeItem, startStandoff }) {
 }
 
 // Standoff hooks: winning unlocks the clearing & drops loot; losing knocks back to Road & loses 1 item!
-export function settleWildernessCombat(s, winner, loser) {
+export function settleWildernessCombat(s, winner, loser, conflict = null) {
   const w = s.wilderness;
   if (!w) return null;
 
-  // Case 1: Traveler defeated a wilderness monster!
+  // Case 1: Traveler (or their companion) defeated a wilderness monster!
   if (isWildernessMonster(loser)) {
-    const exp = activeExpedition(s, winner);
-    const layer = currentExpeditionLayer(s, winner);
-    if (!exp || !layer || layer.monster !== loser) return null;
+    const candidates = [
+      winner,
+      ...Object.keys(conflict?.resolve || {}).filter((id) => id !== winner && !isWildernessMonster(id)),
+      ...Object.keys(w.active || {}).sort(),
+    ];
+    let leader = null;
+    let layer = null;
+    const monsterPlace = conflict?.location ?? s.actors?.[loser]?.place;
+    for (const id of candidates) {
+      const candidateLayer = currentExpeditionLayer(s, id);
+      if (
+        candidateLayer &&
+        candidateLayer.monster === loser &&
+        (!monsterPlace || candidateLayer.room === monsterPlace)
+      ) {
+        leader = id;
+        layer = candidateLayer;
+        break;
+      }
+    }
+    if (!leader || !layer) return null;
     layer.monsterCleared = true;
     dismissLayerMonster(s, loser);
-    const revealed = revealClearingLoot(s, layer, winner);
+    const revealed = revealClearingLoot(s, layer, leader);
     return {
       kind: "monster-defeated",
       revealed,
@@ -777,19 +859,76 @@ export function settleWildernessCombat(s, winner, loser) {
   return null;
 }
 
+const plainObject = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+
 export function validWilderness(s) {
   if (s.wilderness === undefined) return true;
   const w = s.wilderness;
-  return (
-    Boolean(w) &&
-    typeof w === "object" &&
-    typeof w.roads === "object" &&
-    typeof w.active === "object" &&
-    Array.isArray(w.gates) &&
-    typeof w.knownGates === "object" &&
-    Array.isArray(w.listenerItems) &&
-    (w.scatteredTables === undefined ||
-      (Array.isArray(w.scatteredTables) &&
-        w.scatteredTables.every((id) => typeof id === "string")))
-  );
+  if (
+    !plainObject(w) ||
+    !plainObject(w.roads) ||
+    !plainObject(w.active) ||
+    !Array.isArray(w.gates) ||
+    !plainObject(w.knownGates) ||
+    !Array.isArray(w.listenerItems)
+  )
+    return false;
+  if (
+    w.scatteredTables !== undefined &&
+    (!Array.isArray(w.scatteredTables) || w.scatteredTables.some((id) => typeof id !== "string"))
+  )
+    return false;
+  if (w.listenerItems.some((id) => typeof id !== "string" || !Object.hasOwn(s.items || {}, id)))
+    return false;
+  for (const [roadId, site] of Object.entries(w.roads)) {
+    if (!Object.hasOwn(places, roadId) || !plainObject(site) || !plainObject(site.layers))
+      return false;
+    for (const d of [1, 2, 3]) {
+      const layer = site.layers[d];
+      if (
+        !plainObject(layer) ||
+        layer.depth !== d ||
+        !Object.hasOwn(places, layer.room) ||
+        !WILDERNESS_MONSTER_IDS.has(layer.monster) ||
+        typeof layer.doorOpen !== "boolean" ||
+        typeof layer.monsterCleared !== "boolean" ||
+        !Array.isArray(layer.loot) ||
+        layer.loot.some((id) => typeof id !== "string" || !Object.hasOwn(s.items || {}, id))
+      )
+        return false;
+    }
+  }
+  for (const [actorId, exp] of Object.entries(w.active)) {
+    if (
+      !Object.hasOwn(s.actors || {}, actorId) ||
+      !plainObject(exp) ||
+      !Object.hasOwn(places, exp.roadId) ||
+      !Number.isInteger(exp.depth) ||
+      exp.depth < 1 ||
+      exp.depth > MAX_WILDERNESS_DEPTH
+    )
+      return false;
+  }
+  for (const gate of w.gates) {
+    if (
+      !plainObject(gate) ||
+      typeof gate.id !== "string" ||
+      !Object.hasOwn(places, gate.fromRoad) ||
+      !Object.hasOwn(places, gate.toPlace) ||
+      !Object.hasOwn(s.actors || {}, gate.pioneeredBy) ||
+      !Number.isSafeInteger(gate.turn) ||
+      gate.turn < 0 ||
+      gate.turn > s.turn
+    )
+      return false;
+  }
+  for (const [actorId, known] of Object.entries(w.knownGates)) {
+    if (
+      !Object.hasOwn(s.actors || {}, actorId) ||
+      !Array.isArray(known) ||
+      known.some((id) => typeof id !== "string")
+    )
+      return false;
+  }
+  return true;
 }

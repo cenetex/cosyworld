@@ -8,18 +8,24 @@ import {
   expects,
   legalActions,
   play,
+  seedRun,
   validateWorld,
 } from "../v2/card-game/world.mjs";
+import { availableCards, cardActions } from "../v2/card-game/cards.mjs";
 import {
   conditionMet,
+  entityLevelOf,
   fragmentTarget,
   gemFoundBy,
   isCoreGem,
   isGemFragment,
   isTreasure,
+  itemDesireOf,
+  itemLevelOf,
   liveItemLevel,
   packDefinition,
   rollDepthLoot,
+  scatterWildernessLoot,
 } from "../v2/card-game/rules.mjs";
 import { valueOf } from "../v2/card-game/motives.mjs";
 import { cardLevel, levelTier } from "../v2/card-game/rarity.mjs";
@@ -28,8 +34,10 @@ import {
   MYRTO_ID,
   PROVISIONS_ID,
   currentExpeditionLayer,
+  heldInWilderness,
   isRoadPlace,
 } from "../v2/card-game/world/wilderness.mjs";
+import { applyShrineExchange } from "../v2/card-game/world/gems.mjs";
 
 const CARD_GAME_DIR = path.resolve("v2/card-game");
 
@@ -299,5 +307,131 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
 
     // At least one gem/fragment/treasure or clearing drop can land cleanly and validate!
     expect(decodeSave(encodeSave(s))).toEqual(s);
+  });
+
+  it("wires fuse, shrine, and expedition actions cleanly into UI cardActions and availableCards", () => {
+    let s = createWorld({ seed: 21 });
+    s.actors.vale.place = "wilderness-ferns-hollow";
+    giveItem(s, "wilderness-emerald", "vale");
+    giveItem(s, "wilderness-emerald-fragment", "vale");
+    giveItem(s, "wilderness-moss-locket", "vale");
+
+    // Fragment + Core Gem -> Fuse
+    const uiFuse = cardActions(s, ["wilderness-emerald", "wilderness-emerald-fragment"]);
+    expect(uiFuse.actions[0]?.kind).toBe("fuse");
+
+    // Treasure + Shrine -> Offer at shrine (primary) + Put down (secondary)
+    const uiShrine = cardActions(s, ["wilderness-moss-locket", "wilderness-ferns-hollow"]);
+    expect(uiShrine.actions.map((a) => a.kind)).toEqual(["shrine", "drop"]);
+
+    // Road + Provisions -> Enter wilderness (primary) + Put down (secondary)
+    const road = "greek-road-thebes";
+    s.actors.vale.place = road;
+    s.items["wilderness-emerald"].holder = "attic";
+    s.items["wilderness-emerald-fragment"].holder = "attic";
+    s.items["wilderness-moss-locket"].holder = "attic";
+    giveItem(s, PROVISIONS_ID, "vale");
+    const uiEnter = cardActions(s, [PROVISIONS_ID, road]);
+    expect(uiEnter.actions[0]?.kind).toBe("expedition");
+    expect(uiEnter.actions[0]?.phase).toBe("enter");
+    expect(uiEnter.actions[1]?.kind).toBe("drop");
+
+    // Enter Depth 1 and check doorway, companion, retreat, and monster UI plays
+    s = play(s, uiEnter.actions[0], s.revision, "vale").state;
+    const layer = currentExpeditionLayer(s, "vale");
+    expect(availableCards(s)).toContain(road);
+    expect(cardActions(s, [road]).actions[0]?.phase).toBe("retreat");
+    expect(cardActions(s, [layer.room]).actions.map((a) => a.kind)).toEqual(["expedition", "wait"]);
+
+    s.actors.moth.place = layer.room;
+    expect(cardActions(s, ["moth"]).actions[0]?.kind).toBe("talk");
+    const openAlly = cardActions(s, ["moth", layer.room]);
+    expect(openAlly.actions[0]?.kind).toBe("expedition");
+    expect(openAlly.actions[0]?.phase).toBe("open-door");
+
+    s = play(s, openAlly.actions[0], s.revision, "vale").state;
+    const uiFight = cardActions(s, [layer.monster]);
+    expect(uiFight.actions[0]?.kind).toBe("expedition");
+    expect(uiFight.actions[0]?.phase).toBe("engage-monster");
+  });
+
+  it("defers treasure scattering until seedRun() and retries when roads become active", () => {
+    const unseeded = createWorld();
+    expect(unseeded.wilderness?.scatteredTables).toBeUndefined();
+
+    const s1 = seedRun(createWorld(), 11111);
+    const s2 = seedRun(createWorld(), 99999);
+    const sig = (w) =>
+      JSON.stringify(
+        TREASURES.map((id) => [
+          id,
+          w.items[id].holder,
+          Object.entries(w.wilderness.roads)
+            .filter(([, site]) => [1, 2, 3].some((d) => site.layers[d].loot.includes(id)))
+            .map(([r]) => r),
+        ]),
+      );
+    expect(sig(s1)).not.toBe(sig(s2));
+
+    // If sea (roads) is disabled during scatter, scatteredTables stays unmarked until enabled.
+    let s3 = createWorld({ seed: 55 });
+    delete s3.wilderness;
+    for (const id of TREASURES) {
+      s3.items[id].holder = pack.items[id].holder;
+      s3.items[id].history = [];
+      if (!s3.usedUp.includes(id)) s3.usedUp.push(id);
+    }
+    s3.usedUp.sort();
+    s3.disabledPacks = ["sea"];
+    expect(scatterWildernessLoot(s3)).toEqual([]);
+    expect(s3.wilderness?.scatteredTables || []).not.toContain("wilderness:wilderness-treasures");
+
+    const on = play(s3, { kind: "pack", pack: "sea", enable: true }, s3.revision, "vale");
+    expect(on.ok).toBe(true);
+    expect(on.state.wilderness?.scatteredTables).toContain("wilderness:wilderness-treasures");
+    expect(TREASURES.filter((id) => !on.state.usedUp.includes(id))).toHaveLength(1);
+  });
+
+  it("never lets rollDepthLoot or shrines steal items already stored in a clearing layer.loot", () => {
+    const s = createWorld({ seed: 303 });
+    const hiddenTreasures = TREASURES.filter((id) => heldInWilderness(s, id));
+    expect(hiddenTreasures.length).toBe(4);
+    for (let i = 0; i < 150; i++) {
+      for (const depth of [1, 2, 3]) {
+        for (const rolled of rollDepthLoot(s, depth, "vale", `no-steal:${i}`)) {
+          expect(hiddenTreasures).not.toContain(rolled);
+        }
+      }
+    }
+
+    // Put Crag Ruby into a clearing layer.loot and take the other 4 core gems out of usedUp.
+    const roadId = Object.keys(s.wilderness.roads)[0];
+    s.wilderness.roads[roadId].layers[1].loot.push("wilderness-ruby");
+    for (const g of CORE_GEMS.filter((id) => id !== "wilderness-ruby")) {
+      giveItem(s, g, "pond");
+    }
+    giveItem(s, "wilderness-moss-locket", "vale");
+    s.actors.vale.place = "wilderness-ferns-hollow";
+    applyShrineExchange(s, {
+      actor: "vale",
+      item: "wilderness-moss-locket",
+      target: "wilderness-ferns-hollow",
+    });
+    expect(s.items["wilderness-ruby"].holder).not.toBe("vale");
+  });
+
+  it("keeps core gem levels unified with ecosystem itemLevelOf and immune to passive ecosystem travel", () => {
+    let s = createWorld({ seed: 404 });
+    s.actors.vale.place = "attic";
+    giveItem(s, "wilderness-emerald", "attic");
+    giveItem(s, "wilderness-emerald-fragment", "vale");
+
+    expect(itemDesireOf(s, "wilderness-emerald")).toBeNull();
+    s = stepAction(
+      s,
+      (a) => a.kind === "fuse" && a.item === "wilderness-emerald-fragment",
+    );
+    expect(itemLevelOf(s, "wilderness-emerald")).toBe(2);
+    expect(entityLevelOf(s, "wilderness-emerald")).toBe(2);
   });
 });

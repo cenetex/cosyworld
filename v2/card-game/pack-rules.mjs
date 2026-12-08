@@ -176,7 +176,11 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
     case "level":
       return actorLevel(s.actors[c.actor]) >= (c.min ?? tiers.find((t) => t.id === c.tier)?.minLevel ?? Infinity);
     case "item_level": {
-      const lv = s.items[c.item]?.level ?? packThings[c.item]?.startLevel ?? 1;
+      const lv = Math.max(
+        s.items[c.item]?.level ?? 0,
+        s.ecosystem?.itemLevel?.[c.item] ?? 0,
+        packThings[c.item]?.startLevel ?? 1,
+      );
       return !usedUp(s, c.item) && lv >= (c.min ?? tiers.find((t) => t.id === c.tier)?.minLevel ?? Infinity);
     }
     case "fate":

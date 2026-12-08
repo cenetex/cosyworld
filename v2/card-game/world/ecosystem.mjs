@@ -96,7 +96,8 @@ export function itemLevelOf(s, id) {
   ensureIndex();
   const base = things[id]?.startLevel || 1;
   const raised = s?.ecosystem?.itemLevel?.[id] || 0;
-  return Math.min(LEVEL_CAP, Math.max(base, raised));
+  const gemLevel = Number.isInteger(s?.items?.[id]?.level) ? s.items[id].level : 0;
+  return Math.min(LEVEL_CAP, Math.max(base, raised, gemLevel));
 }
 
 export function placeLevelOf(s, id) {
@@ -253,6 +254,8 @@ export function itemDesireOf(s, id) {
   if (!isPortableActiveItem(s, id)) return null;
   if (shieldRecord(id)) return null;
   ensureIndex();
+  // Levelable gems rise only by fusing fragments, never via passive ecosystem travel.
+  if (things[id]?.gem) return null;
   const cache = getCache(s);
   if (cache.item.has(id)) return cache.item.get(id);
   const lv = itemLevelOf(s, id);

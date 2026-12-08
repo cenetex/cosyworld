@@ -81,7 +81,7 @@ const factionOfActor = (s, id) =>
   factions().find((f) => membersOf(s, f).includes(id)) ?? null;
 
 export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember, routeBetween = routeBetweenDefault }) {
-  const wild = settleWildernessCombat(s, winner, loser);
+  const wild = settleWildernessCombat(s, winner, loser, c);
   if (wild) {
     leaveBattle(s, c, loser);
     const over = fightersOf(c).length < 2;

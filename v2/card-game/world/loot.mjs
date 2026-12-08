@@ -3,12 +3,13 @@
 import { gone, usedUp } from "../item-use.mjs";
 import { itemCopies, packDefinitions, packOn } from "../pack-registry.mjs";
 import { runHash } from "../pack-rules.mjs";
-import { fragmentTarget, gemFoundBy, gemMaxLevel, liveItemLevel } from "./gems.mjs";
+import { fragmentTarget, gemFoundBy, gemMaxLevel, heldInClearingLoot, liveItemLevel } from "./gems.mjs";
 
 function firstAvailableCopy(s, itemId, excluded) {
   for (const copy of itemCopies(itemId)) {
     if (excluded.has(copy)) continue;
-    if (s.items?.[copy] && usedUp(s, copy) && !gone(s, copy)) return copy;
+    if (s.items?.[copy] && usedUp(s, copy) && !gone(s, copy) && !heldInClearingLoot(s, copy))
+      return copy;
   }
   return null;
 }
@@ -59,6 +60,8 @@ export function rollDepthLoot(s, depth, actor, salt = "") {
 // Scatter pack scatter-sets: 1 (or configured count) onto a reachable road,
 // and the rest into wilderness clearings at each entry's depth.
 export function scatterPackLootTables(s, { ensureState, placeOnRoad, placeInWilderness }) {
+  // Wait for a run seed before scattering, matching scatterOutside (seedRun runs afterward).
+  if (!s.run) return [];
   const scattered = [];
   for (const pack of packDefinitions) {
     if (!pack.lootTables || !packOn(s, pack.id)) continue;
@@ -77,6 +80,7 @@ export function scatterPackLootTables(s, { ensureState, placeOnRoad, placeInWild
           s.items?.[e.item] &&
           usedUp(s, e.item) &&
           !gone(s, e.item) &&
+          !heldInClearingLoot(s, e.item) &&
           !s.items[e.item].history?.length,
       );
       if (!entries.length) {
@@ -86,11 +90,13 @@ export function scatterPackLootTables(s, { ensureState, placeOnRoad, placeInWild
 
       const remaining = entries.slice();
       const roadCount = Math.min(table.scatter.road ?? 1, remaining.length);
+      let placed = 0;
       for (let i = 0; i < roadCount; i++) {
         const idx = runHash(s, `scatter:road-pick:${key}:${i}`) % remaining.length;
         const [chosen] = remaining.splice(idx, 1);
         if (placeOnRoad(s, chosen.item)) {
           scattered.push({ item: chosen.item, where: "road" });
+          placed += 1;
         }
       }
       if (table.scatter.wilderness !== false) {
@@ -98,10 +104,11 @@ export function scatterPackLootTables(s, { ensureState, placeOnRoad, placeInWild
           const depth = entry.depth ?? 1;
           if (placeInWilderness(s, entry.item, depth)) {
             scattered.push({ item: entry.item, where: `depth-${depth}` });
+            placed += 1;
           }
         }
       }
-      w.scatteredTables.push(key);
+      if (placed > 0) w.scatteredTables.push(key);
     }
   }
   return scattered;
