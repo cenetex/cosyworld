@@ -49,6 +49,10 @@ const CORE_GEMS = [
   "wilderness-ruby",
 ];
 
+const DOOR = "wilderness-mossy-crossroads";
+const DOOR_AT = "forest-trail";
+const ORB = "wilderness-earth-orb";
+
 const TREASURES = [
   "wilderness-moss-locket",
   "wilderness-tarn-compass",
@@ -79,8 +83,9 @@ function stepAction(world, predicate) {
 describe("gems, treasures, and unified wilderness loot tables", () => {
   const pack = packDefinition("wilderness");
 
-  it("mounts 5 core gems, 10 fragment copies, 5 treasures, and 4 loot tables with valid card art", () => {
+  it("mounts 5 core gems, 10 fragment copies, 5 treasures, and 5 loot tables with valid card art", () => {
     expect(Object.keys(pack.lootTables)).toEqual([
+      ORB,
       "wilderness-treasures",
       "wilderness-depth-1",
       "wilderness-depth-2",
@@ -127,19 +132,34 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
     const onRoads = TREASURES.filter(
       (id) => !s.usedUp.includes(id) && isRoadPlace(s.items[id].holder),
     );
-    expect(onRoads).toHaveLength(1);
+    expect(onRoads).toEqual(["wilderness-moss-locket"]);
 
     const inClearings = TREASURES.filter((id) => {
       if (!s.usedUp.includes(id)) return false;
-      return Object.values(s.wilderness.roads).some((site) =>
-        [1, 2, 3].some((d) => site.layers[d].loot.includes(id)),
-      );
+      return heldInWilderness(s, id);
     });
     expect(inClearings).toHaveLength(TREASURES.length - 1);
 
-    // Myrto hears rumours about scattered treasures (up to rumour capacity).
+    // Depth 2 & Depth 3 treasures never scatter onto a road across any seed.
+    const deep = [
+      ["wilderness-tarn-compass", 2],
+      ["wilderness-cairn-idol", 2],
+      ["wilderness-sunken-astrolabe", 3],
+      ["wilderness-frostpine-crown", 3],
+    ];
+    for (const seed of [1, 7, 13, 42, 99, 1234, 9999]) {
+      const w = createWorld({ seed });
+      expect(w.usedUp).not.toContain("wilderness-moss-locket");
+      expect(isRoadPlace(w.items["wilderness-moss-locket"].holder)).toBe(true);
+      for (const [id, expectedDepth] of deep) {
+        expect(w.usedUp).toContain(id);
+        expect(w.wilderness.finds[expectedDepth]).toContain(id);
+      }
+    }
+
+    // Myrto hears rumours about what was scattered (up to rumour capacity).
     const rumoured = new Set((s.actors[MYRTO_ID].rumours || []).map((r) => r.subject));
-    expect(TREASURES.filter((id) => rumoured.has(id)).length).toBeGreaterThanOrEqual(3);
+    expect([ORB, ...TREASURES].filter((id) => rumoured.has(id)).length).toBeGreaterThanOrEqual(3);
 
     // Deterministic for the same seed and stable across save/reload.
     const same = createWorld({ seed: 42 });
@@ -281,8 +301,8 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
 
   it("rolls unified depth loot when defeating a wilderness monster", () => {
     let s = createWorld({ seed: 13 });
-    const road = "greek-road-thebes";
-    s.actors.vale.place = road;
+    s.actors.vale.place = DOOR_AT;
+    giveItem(s, ORB, DOOR_AT);
     giveItem(s, "wilderness-emerald", "attic");
     giveItem(s, PROVISIONS_ID, "vale");
     giveItem(s, "lamp", "vale");
@@ -324,23 +344,21 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
     const uiShrine = cardActions(s, ["wilderness-moss-locket", "wilderness-ferns-hollow"]);
     expect(uiShrine.actions.map((a) => a.kind)).toEqual(["shrine", "drop"]);
 
-    // Road + Provisions -> Enter wilderness (primary) + Put down (secondary)
-    const road = "greek-road-thebes";
-    s.actors.vale.place = road;
+    // Open door card + carried Provisions -> Enter wilderness, the one play
+    s.actors.vale.place = DOOR_AT;
     s.items["wilderness-emerald"].holder = "attic";
     s.items["wilderness-emerald-fragment"].holder = "attic";
     s.items["wilderness-moss-locket"].holder = "attic";
+    giveItem(s, ORB, DOOR_AT);
     giveItem(s, PROVISIONS_ID, "vale");
-    const uiEnter = cardActions(s, [PROVISIONS_ID, road]);
-    expect(uiEnter.actions[0]?.kind).toBe("expedition");
-    expect(uiEnter.actions[0]?.phase).toBe("enter");
-    expect(uiEnter.actions[1]?.kind).toBe("drop");
+    const uiEnter = cardActions(s, [DOOR]);
+    expect(uiEnter.actions.map((a) => [a.kind, a.phase])).toEqual([["expedition", "enter"]]);
 
     // Enter Depth 1 and check doorway, companion, retreat, and monster UI plays
     s = play(s, uiEnter.actions[0], s.revision, "vale").state;
     const layer = currentExpeditionLayer(s, "vale");
-    expect(availableCards(s)).toContain(road);
-    expect(cardActions(s, [road]).actions[0]?.phase).toBe("retreat");
+    expect(availableCards(s)).toContain(DOOR_AT);
+    expect(cardActions(s, [DOOR_AT]).actions[0]?.phase).toBe("retreat");
     expect(cardActions(s, [layer.room]).actions.map((a) => a.kind)).toEqual(["expedition", "wait"]);
 
     s.actors.moth.place = layer.room;
@@ -363,20 +381,14 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
     const s2 = seedRun(createWorld(), 99999);
     const sig = (w) =>
       JSON.stringify(
-        TREASURES.map((id) => [
-          id,
-          w.items[id].holder,
-          Object.entries(w.wilderness.roads)
-            .filter(([, site]) => [1, 2, 3].some((d) => site.layers[d].loot.includes(id)))
-            .map(([r]) => r),
-        ]),
+        [ORB, ...TREASURES].map((id) => [id, w.items[id].holder, heldInWilderness(w, id)]),
       );
     expect(sig(s1)).not.toBe(sig(s2));
 
     // If sea (roads) is disabled during scatter, scatteredTables stays unmarked until enabled.
     let s3 = createWorld({ seed: 55 });
     delete s3.wilderness;
-    for (const id of TREASURES) {
+    for (const id of [ORB, ...TREASURES]) {
       s3.items[id].holder = pack.items[id].holder;
       s3.items[id].history = [];
       if (!s3.usedUp.includes(id)) s3.usedUp.push(id);
@@ -384,12 +396,14 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
     s3.usedUp.sort();
     s3.disabledPacks = ["sea"];
     expect(scatterWildernessLoot(s3)).toEqual([]);
-    expect(s3.wilderness?.scatteredTables || []).not.toContain("wilderness:wilderness-treasures");
+    expect(s3.wilderness?.scatteredTables || []).toEqual([]);
 
     const on = play(s3, { kind: "pack", pack: "sea", enable: true }, s3.revision, "vale");
     expect(on.ok).toBe(true);
     expect(on.state.wilderness?.scatteredTables).toContain("wilderness:wilderness-treasures");
+    expect(on.state.wilderness?.scatteredTables).toContain(`wilderness:${ORB}`);
     expect(TREASURES.filter((id) => !on.state.usedUp.includes(id))).toHaveLength(1);
+    expect(isRoadPlace(on.state.items[ORB].holder)).toBe(true);
   });
 
   it("never lets rollDepthLoot or shrines steal items already stored in a clearing layer.loot", () => {
@@ -405,8 +419,7 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
     }
 
     // Put Crag Ruby into a clearing layer.loot and take the other 4 core gems out of usedUp.
-    const roadId = Object.keys(s.wilderness.roads)[0];
-    s.wilderness.roads[roadId].layers[1].loot.push("wilderness-ruby");
+    s.wilderness.finds[1].push("wilderness-ruby");
     for (const g of CORE_GEMS.filter((id) => id !== "wilderness-ruby")) {
       giveItem(s, g, "pond");
     }

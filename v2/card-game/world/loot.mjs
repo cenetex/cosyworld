@@ -89,16 +89,24 @@ export function scatterPackLootTables(s, { ensureState, placeOnRoad, placeInWild
       }
 
       const remaining = entries.slice();
-      const roadCount = Math.min(table.scatter.road ?? 1, remaining.length);
+      // Only shallow (Depth 1) entries are eligible for the Road breadcrumb;
+      // Depth 2 and Depth 3 treasures always stay deep in the wilderness.
+      const roadPool = remaining.filter((e) => (e.depth ?? 1) <= 1);
+      const roadCount = Math.min(table.scatter.road ?? 1, roadPool.length);
       let placed = 0;
       for (let i = 0; i < roadCount; i++) {
-        const idx = runHash(s, `scatter:road-pick:${key}:${i}`) % remaining.length;
-        const [chosen] = remaining.splice(idx, 1);
+        const total = roadPool.reduce((sum, e) => sum + (e.weight ?? 1), 0);
+        let pick = runHash(s, `scatter:road-pick:${key}:${i}`) % total;
+        const idx = roadPool.findIndex((e) => (pick -= e.weight ?? 1) < 0);
+        const [chosen] = roadPool.splice(idx >= 0 ? idx : roadPool.length - 1, 1);
+        const remIdx = remaining.indexOf(chosen);
+        if (remIdx >= 0) remaining.splice(remIdx, 1);
         if (placeOnRoad(s, chosen.item)) {
           scattered.push({ item: chosen.item, where: "road" });
           placed += 1;
         }
       }
+      if (roadCount && !placed) continue;
       if (table.scatter.wilderness !== false) {
         for (const entry of remaining) {
           const depth = entry.depth ?? 1;

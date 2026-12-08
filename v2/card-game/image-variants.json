@@ -13058,6 +13058,24 @@
       "phone": "assets/optimized/phone/webp/wilderness/cairn-pass.webp",
       "phoneHash": "114588a940ddbe14de064980cab823c4482fa556fec33e6f70e6be60b6fe05ad"
     },
+    "assets/wilderness/door-earth-locked.webp": {
+      "sourceHash": "1b9362360f2c8274ff207df513c21784882e8f522205023869356dbd0a80ea24",
+      "stage": "assets/wilderness/door-earth-locked.webp",
+      "stageHash": "1b9362360f2c8274ff207df513c21784882e8f522205023869356dbd0a80ea24",
+      "card": "assets/optimized/card/webp/wilderness/door-earth-locked.webp",
+      "cardHash": "36fe00876b88999c3923720266c34070cd6340fef632275fc9912d7f5e0c66dd",
+      "phone": "assets/optimized/phone/webp/wilderness/door-earth-locked.webp",
+      "phoneHash": "22c88c743873d5d215b646d201ff4251b91503aff27fc84f0d4787a1762c6138"
+    },
+    "assets/wilderness/door-earth-open.webp": {
+      "sourceHash": "5d37ec0c764500b09274390bef7822fec696fc78a2a968a0a4d30dddc387169b",
+      "stage": "assets/wilderness/door-earth-open.webp",
+      "stageHash": "5d37ec0c764500b09274390bef7822fec696fc78a2a968a0a4d30dddc387169b",
+      "card": "assets/optimized/card/webp/wilderness/door-earth-open.webp",
+      "cardHash": "9011fb91e061624bf63c81274026209a3ae2a33228cfe434767606946bdd3f20",
+      "phone": "assets/optimized/phone/webp/wilderness/door-earth-open.webp",
+      "phoneHash": "b31e04d32a24521f07080faf08529a5f283cf5da089952ffe7ec4261402dcc2f"
+    },
     "assets/wilderness/ferns-hollow.webp": {
       "sourceHash": "a73572bb72fdd7df1f7fefa3362eeb50e8b752c6c45b4142101c0317e45c37de",
       "stage": "assets/wilderness/ferns-hollow.webp",
@@ -13246,6 +13264,15 @@
       "cardHash": "fb563b66e6b20a3df5d4b7255e20396b2b8a1ae9e3d71589655baf6667fe79d7",
       "phone": "assets/optimized/phone/webp/wilderness/mossy-crossroads.webp",
       "phoneHash": "2bed31d5cec00039ab1a5f9bf0645a1190df2c6fcb09d20718d5b32b6cd7dc96"
+    },
+    "assets/wilderness/orb-earth.webp": {
+      "sourceHash": "1d7f72da73fb5a928c47be737d26fc4fea67b31f490865a6d18d5e39dfaa211c",
+      "stage": "assets/wilderness/orb-earth.webp",
+      "stageHash": "1d7f72da73fb5a928c47be737d26fc4fea67b31f490865a6d18d5e39dfaa211c",
+      "card": "assets/wilderness/orb-earth.webp",
+      "cardHash": "1d7f72da73fb5a928c47be737d26fc4fea67b31f490865a6d18d5e39dfaa211c",
+      "phone": "assets/wilderness/orb-earth.webp",
+      "phoneHash": "1d7f72da73fb5a928c47be737d26fc4fea67b31f490865a6d18d5e39dfaa211c"
     },
     "assets/wilderness/snow-brook.webp": {
       "sourceHash": "2413c8d0c14ad9e688390322953dece03b98cb7fa9dbee903d1056a089d9dde0",

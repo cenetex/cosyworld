@@ -1897,8 +1897,15 @@ export function packProblems(
           "backdrop",
           "cardArt",
           "cardName",
+          "carving",
           "focus",
         ]) &&
+          (c.scenery.carving === undefined ||
+            (Boolean(c.sealed) &&
+              keysOk(c.scenery.carving, ["shut", "open"]) &&
+              [c.scenery.carving.shut, c.scenery.carving.open].every((p) =>
+                mediaPathOk(pack.id, p),
+              ))) &&
           (c.scenery.focus === undefined || pointOk(c.scenery.focus)) &&
           [c.scenery.open, c.scenery.closed, c.scenery.cardName].every(
             (t) => t === undefined || textOk(t, 400),

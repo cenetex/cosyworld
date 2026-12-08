@@ -1,4 +1,4 @@
-import { activeExpedition, currentExpeditionLayer, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
+import { activeExpedition, currentExpeditionLayer, expeditionWant, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
@@ -72,8 +72,8 @@ export function availableCards(world) {
   const exp = activeExpedition(world, player);
   const expLayer = currentExpeditionLayer(world, player);
   const returnRoad =
-    exp && expLayer?.room === here && entityActive(world, exp.roadId)
-      ? [exp.roadId]
+    exp && expLayer?.room === here && entityActive(world, exp.from)
+      ? [exp.from]
       : [];
   const destinations = [...new Set([...exits(world, here, player, null, true), ...returnRoad])].filter(
     (place) =>
@@ -208,6 +208,13 @@ export function lockWords(world, id, known = () => false, limit = Infinity) {
   return text || gateBoxLabel(world, id) || LOCKED_BOX;
 }
 export const sealedReason = lockWords;
+function doorNeed(world, id) {
+  const actor = currentActor(world);
+  const want = expeditionWant(world, actor, id);
+  if (!want) return null;
+  const quest = { actor, ...want };
+  return questCaption(quest, false, questVerb(world, quest));
+}
 function invitationTarget(world, selected) {
   if (selected.length !== 2) return null;
   const player = currentActor(world);
@@ -329,7 +336,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
               find("expedition", null, id) ||
               actions.find((a) => a.kind === "accept" && a.curse && a.box === id),
         (curseOffer(world, player, id)?.full && TOO_MANY_ITEMS) ||
-          sealedReason(world, id) || `Travel to ${nameOf(id)}.`,
+          sealedReason(world, id) || doorNeed(world, id) || `Travel to ${nameOf(id)}.`,
       );
     if (id === currentActor(world))
       return result(actions.find((a) => a.kind === "accept" && a.label === "Collect" && a.tarot !== undefined) || find("guard") || wait);

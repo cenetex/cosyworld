@@ -210,6 +210,13 @@ export const locationOverlay = (world, id) => {
   const f = visibleCrossing(world, id)?.scenery.overlay;
   return f ? `./${f}` : null;
 };
+export function wayCarving(world, id) {
+  const from = world?.actors?.[currentActor(world)]?.place;
+  const c = from && crossings.find((c) => c.from === from && c.to === id && c.scenery?.carving);
+  if (!c) return null;
+  const { open, shut } = c.scenery.carving;
+  return `./${crossingOpen(world, c, senses) ? open : shut}`;
+}
 export function travelCard(world, id, covered) {
   const from = world.actors[currentActor(world)].place;
   const road = packPlaces[id];
