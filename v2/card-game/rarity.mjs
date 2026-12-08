@@ -1,7 +1,9 @@
 import { itemLevelOf, levelOf, things, levelTier, humanAvatarIds } from "./rules.mjs";
 
 export const itemLevel = (id, world = null) =>
-  world ? itemLevelOf(world, id) : things[id]?.startLevel || 1;
+  world
+    ? Math.max(itemLevelOf(world, id), world.items?.[id]?.level ?? 0)
+    : things[id]?.startLevel || 1;
 export const cardLevel = (world, id) =>
   Object.hasOwn(things, id) ? itemLevel(id, world) : levelOf(world, id);
 

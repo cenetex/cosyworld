@@ -83,6 +83,7 @@ export function looseThings(s) {
       loose(s.items[id].holder) &&
       !things[id].locked &&
       !things[id].sealed &&
+      !things[id].startsUsed &&
       !wanted.has(id) &&
       !placeMet(s, place).includes(id) &&
       entityActive(s, id) &&

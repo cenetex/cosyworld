@@ -34,6 +34,7 @@ import forest from "../forest.json" with { type: "json" };
 import { residentAsleep } from "../resident-sleep.mjs";
 import { staysByRole } from "../resident-guard.mjs";
 import { nameOf, ownName, sanctuaries, theName, things } from "./catalog.mjs";
+import { wildernessActions } from "./wilderness.mjs";
 import { wayfinderPassage } from "./elysium-travel.mjs";
 import { hasSpace as hasItemSpace, itemPlace, rootHolder } from "./items.mjs";
 import { reflectionsFrom, senses, sensesFor } from "./senses.mjs";
@@ -44,6 +45,7 @@ import { canSacrifice } from "./for-good.mjs";
 import { corpseAt, isDoomCard, shadeOnly } from "./prophecy.mjs";
 import { buryOffers } from "./burial.mjs";
 import { cutOffers } from "./fate-cards.mjs";
+import { fuseOffers, shrineOffers } from "./gems.mjs";
 import { strikeWords } from "./bow.mjs";
 import { baseExits } from "./station.mjs";
 import {
@@ -109,8 +111,14 @@ export function legalActions(s, actor = currentActor(s)) {
   )
     return [];
   const here = s.actors[actor].place;
+  const conflict = standoffFor(s, actor);
   const known = knownActors(s, here);
-  const company = known.filter((id) => id !== actor);
+  const company = [
+    ...new Set([
+      ...known,
+      ...(conflict ? Object.keys(conflict.resolve) : []),
+    ]),
+  ].filter((id) => id !== actor);
   const payments = ids.filter((id) => s.items[id].holder === actor && !isDoomCard(id));
   // Sleep lasts until something changes. Any different play wakes the sleeper.
   const asleep = Boolean(s.actors[actor].sleeping),
@@ -124,7 +132,6 @@ export function legalActions(s, actor = currentActor(s)) {
     ...(asleep ? [sleep] : []),
     transportWait(s, offer("wait", actor, null, null, `${nameOf(actor)} waits one turn.`, [])),
   ];
-  const conflict = standoffFor(s, actor);
   const lockedByFight = s.standoffs.some((c) => c.location === here);
   if (conflict)
     out.push(offer("guard", actor, null, null, `${nameOf(actor)} braces.`, [actor]));
@@ -488,7 +495,12 @@ export function legalActions(s, actor = currentActor(s)) {
       out.push({ ...drop, quest, key: `${drop.key}:${quest}` });
     });
   if (actor === currentActor(s) || controlledByHuman(s, actor))
-    out.push(...tarotActions(s, actor, offer));
+    out.push(
+      ...tarotActions(s, actor, offer),
+      ...wildernessActions(s, actor, offer),
+      ...fuseOffers(s, actor, offer, canReach),
+      ...shrineOffers(s, actor, offer),
+    );
   out.push(...buryOffers(s, actor, offer, nameOf));
   out.push(...cutOffers(s, actor, offer, nameOf));
   // A sleeping resident is asked, traded with and invited only once awake;
@@ -520,6 +532,9 @@ const ROOM_LOCKED = new Set([
   "ask",
   "read",
   "cut",
+  "expedition",
+  "fuse",
+  "shrine",
 ]);
 function roomLocked(s, here, actor, actions) {
   if (!s.standoffs.some((c) => c.location === here)) return actions;

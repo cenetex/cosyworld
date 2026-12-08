@@ -1,0 +1,461 @@
+{
+  "pack": "wilderness",
+  "name": "The Deep Wilderness",
+  "revision": 1,
+  "entry": "wilderness-mossy-crossroads",
+  "entries": [
+    {
+      "joins": "lonely-forest",
+      "at": "forest-trail",
+      "arrive": "wilderness-mossy-crossroads",
+      "via": "forest-trail-wilderness-crossroads"
+    }
+  ],
+  "space": {
+    "districts": [
+      {
+        "id": "d-wilderness-cairn-pass",
+        "name": "Cairn Pass",
+        "places": [
+          "wilderness-blossom-meadow",
+          "wilderness-cairn-pass",
+          "wilderness-ferns-hollow",
+          "wilderness-frostpine-ridge",
+          "wilderness-heather-rise",
+          "wilderness-highland-monolith",
+          "wilderness-mirror-tarn",
+          "wilderness-mossy-crossroads",
+          "wilderness-snow-brook",
+          "wilderness-sunken-archway",
+          "wilderness-whispering-glade",
+          "wilderness-willowbrook-bridge"
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "forest-trail",
+        "name": "Moonlit Trail",
+        "kind": "external"
+      },
+      {
+        "id": "wilderness-blossom-meadow",
+        "name": "Blossom Meadow",
+        "kind": "place",
+        "district": "d-wilderness-cairn-pass"
+      },
+      {
+        "id": "wilderness-cairn-pass",
+        "name": "Cairn Pass",
+        "kind": "place",
+        "district": "d-wilderness-cairn-pass"
+      },
+      {
+        "id": "wilderness-ferns-hollow",
+        "name": "Fern's Hollow",
+        "kind": "place",
+        "district": "d-wilderness-cairn-pass"
+      },
+      {
+        "id": "wilderness-frostpine-ridge",
+        "name": "Frostpine Ridge",
+        "kind": "place",
+        "district": "d-wilderness-cairn-pass"
+      },
+      {
+        "id": "wilderness-heather-rise",
+        "name": "Heather Rise",
+        "kind": "place",
+        "district": "d-wilderness-cairn-pass"
+      },
+      {
+        "id": "wilderness-highland-monolith",
+        "name": "Highland Monolith",
+        "kind": "place",
+        "district": "d-wilderness-cairn-pass"
+      },
+      {
+        "id": "wilderness-mirror-tarn",
+        "name": "Mirror Tarn",
+        "kind": "place",
+        "district": "d-wilderness-cairn-pass"
+      },
+      {
+        "id": "wilderness-mossy-crossroads",
+        "name": "Mossy Crossroads",
+        "kind": "place",
+        "district": "d-wilderness-cairn-pass"
+      },
+      {
+        "id": "wilderness-snow-brook",
+        "name": "Snow Brook",
+        "kind": "place",
+        "district": "d-wilderness-cairn-pass"
+      },
+      {
+        "id": "wilderness-sunken-archway",
+        "name": "Sunken Archway",
+        "kind": "place",
+        "district": "d-wilderness-cairn-pass"
+      },
+      {
+        "id": "wilderness-whispering-glade",
+        "name": "Whispering Glade",
+        "kind": "place",
+        "district": "d-wilderness-cairn-pass"
+      },
+      {
+        "id": "wilderness-willowbrook-bridge",
+        "name": "Willowbrook Footbridge",
+        "kind": "place",
+        "district": "d-wilderness-cairn-pass"
+      }
+    ],
+    "edges": [
+      {
+        "from": "forest-trail",
+        "to": "wilderness-mossy-crossroads",
+        "kind": "crossing",
+        "gate": null
+      },
+      {
+        "from": "wilderness-blossom-meadow",
+        "to": "wilderness-whispering-glade",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-blossom-meadow",
+        "to": "wilderness-willowbrook-bridge",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-cairn-pass",
+        "to": "wilderness-frostpine-ridge",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-cairn-pass",
+        "to": "wilderness-heather-rise",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-cairn-pass",
+        "to": "wilderness-mirror-tarn",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-ferns-hollow",
+        "to": "wilderness-mossy-crossroads",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-ferns-hollow",
+        "to": "wilderness-sunken-archway",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-frostpine-ridge",
+        "to": "wilderness-cairn-pass",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-frostpine-ridge",
+        "to": "wilderness-snow-brook",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-heather-rise",
+        "to": "wilderness-cairn-pass",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-heather-rise",
+        "to": "wilderness-highland-monolith",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-heather-rise",
+        "to": "wilderness-sunken-archway",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-highland-monolith",
+        "to": "wilderness-heather-rise",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-highland-monolith",
+        "to": "wilderness-snow-brook",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-mirror-tarn",
+        "to": "wilderness-cairn-pass",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-mirror-tarn",
+        "to": "wilderness-whispering-glade",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-mirror-tarn",
+        "to": "wilderness-willowbrook-bridge",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-mossy-crossroads",
+        "to": "forest-trail",
+        "kind": "crossing",
+        "gate": null
+      },
+      {
+        "from": "wilderness-mossy-crossroads",
+        "to": "wilderness-ferns-hollow",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-mossy-crossroads",
+        "to": "wilderness-willowbrook-bridge",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-snow-brook",
+        "to": "wilderness-frostpine-ridge",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-snow-brook",
+        "to": "wilderness-highland-monolith",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-sunken-archway",
+        "to": "wilderness-ferns-hollow",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-sunken-archway",
+        "to": "wilderness-heather-rise",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-sunken-archway",
+        "to": "wilderness-whispering-glade",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-whispering-glade",
+        "to": "wilderness-blossom-meadow",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-whispering-glade",
+        "to": "wilderness-mirror-tarn",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-whispering-glade",
+        "to": "wilderness-sunken-archway",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-willowbrook-bridge",
+        "to": "wilderness-blossom-meadow",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-willowbrook-bridge",
+        "to": "wilderness-mirror-tarn",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "wilderness-willowbrook-bridge",
+        "to": "wilderness-mossy-crossroads",
+        "kind": "exit",
+        "gate": null
+      }
+    ],
+    "retired": []
+  },
+  "mission": {
+    "gates": [],
+    "acts": [],
+    "wants": [],
+    "flags": {},
+    "items": [
+      {
+        "id": "wilderness-emerald",
+        "name": "Moss Emerald",
+        "holder": "wilderness-mossy-crossroads",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "wilderness-amber",
+        "name": "River Amber",
+        "holder": "wilderness-willowbrook-bridge",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "wilderness-sapphire",
+        "name": "Tarn Sapphire",
+        "holder": "wilderness-mirror-tarn",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "wilderness-opal",
+        "name": "Frost Opal",
+        "holder": "wilderness-heather-rise",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "wilderness-ruby",
+        "name": "Crag Ruby",
+        "holder": "wilderness-frostpine-ridge",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "wilderness-emerald-fragment",
+        "name": "Moss Emerald Fragment",
+        "holder": "wilderness-mossy-crossroads",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "wilderness-emerald-fragment-2",
+        "name": "Moss Emerald Fragment",
+        "holder": "wilderness-ferns-hollow",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "wilderness-amber-fragment",
+        "name": "River Amber Fragment",
+        "holder": "wilderness-willowbrook-bridge",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "wilderness-amber-fragment-2",
+        "name": "River Amber Fragment",
+        "holder": "wilderness-blossom-meadow",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "wilderness-sapphire-fragment",
+        "name": "Tarn Sapphire Fragment",
+        "holder": "wilderness-mirror-tarn",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "wilderness-sapphire-fragment-2",
+        "name": "Tarn Sapphire Fragment",
+        "holder": "wilderness-whispering-glade",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "wilderness-opal-fragment",
+        "name": "Frost Opal Fragment",
+        "holder": "wilderness-heather-rise",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "wilderness-opal-fragment-2",
+        "name": "Frost Opal Fragment",
+        "holder": "wilderness-cairn-pass",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "wilderness-ruby-fragment",
+        "name": "Crag Ruby Fragment",
+        "holder": "wilderness-frostpine-ridge",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "wilderness-ruby-fragment-2",
+        "name": "Crag Ruby Fragment",
+        "holder": "wilderness-snow-brook",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "wilderness-moss-locket",
+        "name": "Moss-Set Locket",
+        "holder": "wilderness-ferns-hollow",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "wilderness-tarn-compass",
+        "name": "Tarn Silver Compass",
+        "holder": "wilderness-mirror-tarn",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "wilderness-cairn-idol",
+        "name": "Runed Cairn Idol",
+        "holder": "wilderness-cairn-pass",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "wilderness-sunken-astrolabe",
+        "name": "Sunken Astrolabe",
+        "holder": "wilderness-sunken-archway",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "wilderness-frostpine-crown",
+        "name": "Frostpine Crown",
+        "holder": "wilderness-snow-brook",
+        "consumedBy": [],
+        "readBy": []
+      }
+    ],
+    "needs": {}
+  },
+  "atoms": {},
+  "conditionKinds": []
+}

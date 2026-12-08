@@ -67,8 +67,14 @@ const academyResidents = Object.fromEntries(
     "The philosopher receives visitors in their own Academy room.",
   ]),
 );
+const wildernessMonsters = Object.fromEntries(
+  Object.keys(packPeople)
+    .filter((id) => packPeople[id].packId === "wilderness")
+    .map((id) => [id, "Wilderness monster guards its clearing (anchored)."]),
+);
 const NO_INVITE = {
   ...dramaResidents,
+  ...wildernessMonsters,
   oak: "Oak stays in one place by design (a backdrop tree).",
   badger: "The Badger stays on his moss by design; his clearing has no way out.",
   "greek-attic-guard": "The Attic Guard stands watch at the Long Walls.",

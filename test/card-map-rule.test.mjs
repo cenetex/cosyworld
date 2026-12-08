@@ -126,6 +126,7 @@ const TOWNS = {
     "forest-trail",
   ],
   elysium: Object.keys(packPlaces).filter((id) => packPlaces[id].packId === "elysium"),
+  wilderness: Object.keys(packPlaces).filter((id) => packPlaces[id].packId === "wilderness"),
 };
 
 // Every place has at most three links (owner decision, 2026-11-01): exits,

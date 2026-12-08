@@ -84,6 +84,8 @@ pub(crate) struct Pack {
     pub situations: Option<Record>,
     pub specials: Option<Record>,
     pub hiding: Option<Record>,
+    #[serde(default)]
+    pub loot_tables: Records,
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -109,6 +111,7 @@ pub(crate) struct Place {
     #[serde(default)]
     pub music: Vec<Record>,
     pub music_mode: Option<MusicMode>,
+    pub shrine: Option<bool>,
 }
 
 #[derive(Deserialize, JsonSchema)]

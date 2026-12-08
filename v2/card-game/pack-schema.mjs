@@ -9,6 +9,7 @@ import { laneProblems } from "./pack-transport-schema.mjs";
 import { academyRoom } from "./world/academy-layout.mjs";
 import { makePeaceOk, warConditionOk, warProblems } from "./pack-wars.mjs";
 import { FORM_KEYS, castListOk, formConditionOk, heirloomOk, idListOk, poseFormOk, prophesiesOk } from "./pack-schema-forms.mjs";
+import { LOOT_ITEM_FIELDS, itemLevelConditionOk, lootProblems } from "./pack-loot-schema.mjs";
 
 export { laneProblems, MAX_LANES } from "./pack-transport-schema.mjs";
 
@@ -87,7 +88,7 @@ export const CONDITION_KINDS = [
   "held",
   "in_hand",
   "actor_at",
-  "home_door", "at_war", "at_peace", "token_returned", "beaten", "level", "fate",
+  "home_door", "at_war", "at_peace", "token_returned", "beaten", "level", "fate", "item_level",
 ];
 // The `ship_at` dock for a ship sailing between ports.
 export const AT_SEA = "@sea";
@@ -262,38 +263,11 @@ export function packProblems(
     return problems;
   check(
     keysOk(pack, [
-      "schemaVersion",
-      "id",
-      "packId",
-      "revision",
-      "name",
-      "description",
-      "entry",
-      "places",
-      "fixtures",
-      "avatars",
-      "bridge",
-      "values",
-      "crossings",
-      "items",
-      "routes",
-      "sections",
-      "choices",
-      "works",
-      "tone",
-      "continuity",
-      "coverage",
-      "release",
-      "sources",
-      "observations",
-      "transports",
-      "recital",
-      "storyQuests",
-      "topics",
-      "situations",
-      "specials",
-      "hiding",
-      "kits", "factions", "wars",
+      "schemaVersion", "id", "packId", "revision", "name", "description", "entry",
+      "places", "fixtures", "avatars", "bridge", "values", "crossings", "items",
+      "routes", "sections", "choices", "works", "tone", "continuity", "coverage",
+      "release", "sources", "observations", "transports", "recital", "storyQuests",
+      "topics", "situations", "specials", "hiding", "kits", "factions", "wars", "lootTables",
     ]),
     "has an unknown top-level field",
   );
@@ -464,13 +438,13 @@ export function packProblems(
         "requires",
         "road",
         "retired",
-        "sanctuary",
+        "sanctuary", "shrine",
       ]),
       `place ${id} has an unknown field`,
     );
     check(
-      p.sanctuary === undefined || p.sanctuary === true,
-      `place ${id} sanctuary must be true when set`,
+      (p.sanctuary === undefined || p.sanctuary === true) && (p.shrine === undefined || p.shrine === true),
+      `place ${id} sanctuary/shrine must be true when set`,
     );
     check(
       textOk(p.name, 120) &&
@@ -973,6 +947,9 @@ export function packProblems(
         case "fate":
           ok = formConditionOk(c, keysOk, (actor) => owns(avatars, actor));
           break;
+        case "item_level":
+          ok = itemLevelConditionOk(c, (item) => owns(items, item) || mountedItems.includes(item));
+          break;
         case "trusted":
           ok =
             keysOk(c, ["kind", "actor", "min"]) &&
@@ -1147,7 +1124,7 @@ export function packProblems(
             "upgraded",
             "gate_open", "box_opened",
             "home_door",
-            "academy_open", "at_war", "at_peace", "token_returned", "beaten", "level", "fate",
+            "academy_open", "at_war", "at_peace", "token_returned", "beaten", "level", "fate", "item_level",
           ].includes(c?.kind);
   // The first condition kind in a list that reads one traveler's own facts
   // (trust, talks, what they know or carry), or null.
@@ -1288,7 +1265,7 @@ export function packProblems(
         "reservedUntil",
         "recoverTo", "returnsTo",
         "scatterOutside",
-        "legend", "refuels", "combatProfile", "wielders", "office", "scattersAboard",
+        "legend", "refuels", "combatProfile", "wielders", "office", "scattersAboard", ...LOOT_ITEM_FIELDS,
       ]) &&
         [undefined, "spear", "bow"].includes(i.combatProfile) && (i.wielders === undefined || (i.combatProfile && idListOk(i.wielders, 12, (a) => owns(avatars, a)))) &&
         (i.legend === undefined || textOk(i.legend, 120)) &&
@@ -1678,6 +1655,7 @@ export function packProblems(
   }
   if (pack.specials !== undefined) problems.push(...specialsProblems(pack));
   if (pack.hiding !== undefined) problems.push(...hidingProblems(pack));
+  problems.push(...lootProblems(pack, mountedItems));
   if (pack.release !== undefined) {
     const r = pack.release;
     check(

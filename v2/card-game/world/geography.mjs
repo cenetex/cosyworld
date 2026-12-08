@@ -29,6 +29,7 @@ import { nameOf, places } from "./catalog.mjs";
 import { baseExits, stationCandidates, limitedExits } from "./station.mjs";
 import { wayfinderExit } from "./elysium-travel.mjs";
 import { coordinateScenery } from "./elysium-coordinates.mjs";
+import { wildernessGateExits, wildernessScenery } from "./wilderness.mjs";
 
 export const placeText = (s, place) =>
   [
@@ -41,6 +42,7 @@ export const placeText = (s, place) =>
         !stationExits(s, stationCandidates(s)).includes(id)) : []),
     ...transportScenery(s, place, nameOf),
     ...factionLines(s, place, nameOf),
+    ...wildernessScenery(s, place, currentActor(s)),
   ]
     .filter(Boolean)
     .join(" ");
@@ -88,6 +90,8 @@ export function exits(s, place, actor = null, previous = null, withGuide = false
   const admitted = limitedExits(s, place, ways.filter(usable));
   const portal = wayfinderExit(s, place, actor);
   if (portal && usable(portal) && !admitted.includes(portal)) admitted.push(portal);
+  for (const gateTo of wildernessGateExits(s, place, actor || currentActor(s)))
+    if (usable(gateTo) && !admitted.includes(gateTo)) admitted.push(gateTo);
   return admitted;
 }
 

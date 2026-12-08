@@ -42,6 +42,14 @@ export {
 export { placeCraftOutput } from "./pack-items.mjs";
 export { rumourWords } from "./world/rumours.mjs";
 export {
+  DEPTH_ITEMS,
+  MAX_WILDERNESS_DEPTH,
+  activeExpedition,
+  currentExpeditionLayer,
+  roadHasWilderness,
+  wildernessGateExits,
+} from "./world/wilderness.mjs";
+export {
   UNKNOWN,
   conditionWords,
   joinWants,
@@ -241,3 +249,16 @@ export {
   willingToGive,
   knownActors as worldKnownActors,
 } from "./world.mjs";
+export {
+  fragmentTarget,
+  gemFoundBy,
+  gemMaxLevel,
+  gemValueForLevel,
+  intrinsicItemValue,
+  isCoreGem,
+  isGemFragment,
+  isTreasure,
+  liveItemLevel,
+} from "./world/gems.mjs";
+export { rollDepthLoot } from "./world/loot.mjs";
+export { scatterWildernessLoot } from "./world/wilderness.mjs";

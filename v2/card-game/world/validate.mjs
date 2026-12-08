@@ -59,6 +59,8 @@ import { stationTargets } from "./station.mjs";
 import { REFUSAL_REASONS, REFUSED_VERBS } from "./social.mjs";
 import { laneFactText } from "./lanes.mjs";
 import { DEFEATS_TO_SEND_HOME, fightersOf } from "./standoffs.mjs";
+import { validWilderness } from "./wilderness.mjs";
+import { validGems } from "./gems.mjs";
 
 const homeGates = forest.homeGates;
 const ids = Object.keys(things);
@@ -425,8 +427,8 @@ export function validateWorld(s) {
     const count = itemCounts[actor] ?? 0;
     if (count > (allowance || itemCapacity(s, actor)) || (allowance && allowance !== count)) fail(`actor:${actor}:carried`);
   }
-  if (!validRadioItem(s) || !validShears(s))
-    fail(!validRadioItem(s) ? "radio" : "shears");
+  if (!validRadioItem(s) || !validShears(s) || !validGems(s))
+    fail(!validRadioItem(s) ? "radio" : !validShears(s) ? "shears" : "gems");
   const lamp = s.items.lamp,
     oil = s.items.oil,
     bell = s.items.bell;
@@ -522,6 +524,9 @@ export function validateWorld(s) {
     "choose",
     "use",
     "read",
+    "expedition",
+    "fuse",
+    "shrine",
   ];
   const cast = castIds,
     entities = entityIds;
@@ -677,5 +682,6 @@ export function validateWorld(s) {
     )
       fail(`log:${e.seq}:items`);
   }
+  if (!validWilderness(s)) fail("wilderness");
   return s;
 }

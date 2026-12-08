@@ -24,6 +24,7 @@ import {
 import { installWants, travels } from "../want.mjs";
 import { installArcana } from "./arcana.mjs";
 import { addTrustLinks, startingTrust } from "./company.mjs";
+import { scatterWildernessLoot } from "./wilderness.mjs";
 
 const actorIds = [...Object.keys(forest.people), ...packActorIds];
 
@@ -113,6 +114,7 @@ export function installPacks(s) {
         if (id !== other && Object.hasOwn(s.actors, other)) s.actors[id].trust[other] = n;
   installArcana(s);
   installItemCycle(s, added);
+  scatterWildernessLoot(s);
   installLife(s, travels);
   installRouteKnowledge(s);
   installWants(s);

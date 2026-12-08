@@ -32,6 +32,7 @@ import { guardReady } from "./guard-shields.mjs";
 import {
   packDefinitions,
   packPeople,
+  packPlaces,
   packFixtures,
   homeUnlockedByShade,
   packThings,
@@ -174,6 +175,10 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
       return !!state && !Object.hasOwn(state.choices || {}, c.key);
     case "level":
       return actorLevel(s.actors[c.actor]) >= (c.min ?? tiers.find((t) => t.id === c.tier)?.minLevel ?? Infinity);
+    case "item_level": {
+      const lv = s.items[c.item]?.level ?? packThings[c.item]?.startLevel ?? 1;
+      return !usedUp(s, c.item) && lv >= (c.min ?? tiers.find((t) => t.id === c.tier)?.minLevel ?? Infinity);
+    }
     case "fate":
       return (s.actors[c.actor]?.fate?.state ?? "alive") === c.state;
     case "clock": {
@@ -437,6 +442,8 @@ export const crossingExits = (s, place, actor, senses, voyage = false, withGuide
 export const packDiscovered = (s, packId) =>
   (packId === ELYSIUM_PACK && humanAvatarIds.some((id) =>
     s.actors[id]?.visited?.includes(ELYSIUM_ENTRY))) ||
+  Object.values(s.wilderness?.active || {}).some((e) =>
+    packPlaces[s.wilderness?.roads?.[e.roadId]?.layers?.[e.depth]?.room]?.packId === packId) ||
   crossings.some(
     (c) =>
       c.packId === packId &&

@@ -33,6 +33,8 @@ import {
 import { laneBetween } from "./pack-transport.mjs";
 import { restForGood } from "./world/for-good.mjs";
 import { scatterAboard } from "./world/heirloom.mjs";
+import { heldInWilderness, scatterConsumedToWilderness } from "./world/wilderness.mjs";
+import { worldLife } from "./resident-home.mjs";
 import { isWineStock, wineProductionReady } from "./wine-production.mjs";
 
 const homed = Object.keys(packThings)
@@ -85,6 +87,7 @@ export const rawThing = (id) =>
   Boolean(packThings[id]?.home && !packThings[id].locked && !isWineStock(id));
 export function consume(s, id) {
   useUp(s, id, packThings[id].holder);
+  if (worldLife.visits && scatterConsumedToWilderness(s, id)) return;
   if (rawThing(id)) tryBack(s, id, returnPlace(s, id));
 }
 const lockedThings = Object.keys(packThings)
@@ -386,7 +389,7 @@ export function returnRawHome(s) {
   for (const id of homed) {
     const { home } = packThings[id];
     if (!rawThing(id) || !usedUp(s, id) || gone(s, id) ||
-        !entityActive(s, home) || !appeared(s, id))
+        heldInWilderness(s, id) || !entityActive(s, home) || !appeared(s, id))
       continue;
     if (tryBack(s, id, home)) back.push(id);
   }

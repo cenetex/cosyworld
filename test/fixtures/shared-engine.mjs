@@ -45,6 +45,7 @@ const PRIME_FRONTIER_SINCE = 353;
 const BOW_SINCE = 348;
 const LAYS_ON_SINCE = 365;
 const UNIFIED_HELEN_OLIVES_SINCE = 377;
+const WILDERNESS_SINCE = 408;
 const PRESS_MAKERS = {
   "greek-wine-press": "greek-story-aristophanes-acharnians-first",
   "greek-olive-press": "greek-story-aristophanes-acharnians-first",
@@ -256,6 +257,22 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
   const packs = content.files["v2/card-game/packs.json"];
   if (version < PRIME_FRONTIER_SINCE) restoreHistoricalElysium(packs.packs);
   if (version < 341) separateRopes(content, packs.packs);
+  if (version < WILDERNESS_SINCE) {
+    packs.packs = packs.packs.filter((pack) => pack.id !== "wilderness");
+    if (packs.hub?.switchable) delete packs.hub.switchable.wilderness;
+    for (const pack of packs.packs) {
+      delete pack.lootTables;
+      for (const p of Object.values(pack.places || {})) delete p.shrine;
+      for (const item of Object.values(pack.items || {}))
+        for (const k of ["gem", "lootDepth", "intrinsicValue", "fragmentOf", "maxLevel", "shrineExchange"])
+          delete item[k];
+    }
+    for (const w of content.files["v2/card-game/world-history.json"]?.worlds || []) {
+      w.changes = (w.changes || []).filter(([path]) =>
+        !path.some((seg) => typeof seg === "string" && seg.startsWith("wilderness")),
+      );
+    }
+  }
   if (version < SOLAR_TEMPLE_SINCE) {
     packs.packs = packs.packs.filter((pack) => pack.id !== "solar-temple");
     const knownActors = new Set([
