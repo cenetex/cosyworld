@@ -64,6 +64,13 @@ export const SAVE_MIGRATIONS = Object.freeze([
     retireWhen: "saves from before rules 275 are retired",
   }),
   Object.freeze({
+    module: "wilderness-journeys.mjs",
+    exports: ["settleRoadWilderness"],
+    introducedRules: 412,
+    pack: "wilderness",
+    retireWhen: "saves from before rules 412 are retired",
+  }),
+  Object.freeze({
     module: "press-goals.mjs",
     exports: ["migratePressGoals"],
     introducedRules: 326,
