@@ -64,7 +64,7 @@ export function packToggleBlock(s, id, actor) {
     return "Not during a fight";
   const off = s.disabledPacks || [],
     via = GROUPS[id].reachedBy;
-  if (off.includes(via)) return `Reached by ${GROUPS[via].name}`;
+  if (via && !groupAwake(off, via)) return `Reached by ${GROUPS[via].name}`;
   if (off.includes(id)) return null;
   if (!ORDER.some((g) => groupAwake([...off, id], g)))
     return "One world pack stays on";
