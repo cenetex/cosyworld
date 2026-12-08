@@ -76,7 +76,7 @@ describe("playing the world through cards", () => {
     s = selectLamp(s, "lamp");
     expect(reflectionOpen(s)).toBe(true);
     expect(s.items.lamp.fuelRooms).toBe(3);
-    expect(s.gone).toContain("oil");
+    expect(s.items.oil.holder).toBe("station");
     expect(cardPlay(s, ["cloth", "lamp"]).action).toBeFalsy();
     s = selectLamp(s);
     expect(s.items.lamp.lit).toBe(false);

@@ -182,7 +182,7 @@ describe("three-room lamp authority", () => {
       fuel: 12,
       fuelPlace: "station",
     });
-    expect(world.gone).toContain("oil");
+    expect(world.items.oil.holder).toBe("station");
     expect(world.log.findLast((e) => e.verb === "refuel")).toMatchObject({
       actorId: "vale",
       itemId: "oil",

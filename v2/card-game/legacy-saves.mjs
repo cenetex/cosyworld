@@ -145,6 +145,12 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
   }
   mergeAvatars(s);
   settleRoadWilderness(s);
+  for (const [id, thing] of Object.entries(forest.things))
+    if (thing.refuels && thing.home && gone(s, id)) {
+      s.gone = s.gone.filter((other) => other !== id);
+      if (!s.gone.length) delete s.gone;
+      bringBack(s, id, thing.home);
+    }
   installPacks(s);
   forgetGoneResidents(s);
   extendPackRecords(s);
