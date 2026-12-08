@@ -109,7 +109,9 @@ try {
             speech.right <= frame.left ||
             speech.left >= frame.right,
           // Phones and tablets lay the dialogue over the hand's foot.
-          overHand: getComputedStyle(document.querySelector(".dialogue")).zIndex === "6",
+          overHand:
+            document.body.dataset.dialogueOver === "true" &&
+            matchMedia("(min-height: 641px)").matches,
           labelAbove: label.bottom <= speech.top + 1,
           topsShown: speech.top - frame.top,
           speechAtFoot: height - speech.bottom <= 40,

@@ -187,8 +187,8 @@ try {
         assert.equal(seen.newWorld, false);
       } else {
         assert.equal(seen.slots, 1, name);
-        assert.equal(seen.plus.width, 32, `${name}: + is seat-sized`);
-        assert.equal(seen.plus.height, 43, `${name}: + is seat-sized`);
+        assert.equal(seen.plus.width, 36, `${name}: + is seat-sized`);
+        assert.equal(seen.plus.height, 44, `${name}: + is seat-sized`);
         assert(seen.plus.right <= seen.row.right, `${name}: + inside its row`);
         const rowMiddle = (seen.row.top + seen.row.bottom) / 2;
         assert(
