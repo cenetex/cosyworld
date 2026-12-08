@@ -212,10 +212,10 @@
       ],
       "ruby-high": [
         {
-          "joins": "hub",
-          "at": "pond",
+          "joins": "ratiradio",
+          "at": "ratiradio-dispatch-window",
           "arrive": "ruby-high-courtyard",
-          "via": "pond-ruby-high-courtyard"
+          "via": "dispatch-ruby-high-courtyard"
         }
       ]
     }
@@ -28049,7 +28049,7 @@
       "packId": "cosyworld.ruby-high",
       "revision": 1,
       "name": "Ruby High: First Bell",
-      "description": "A modern high school reflected in the Black Pond. Six students, three teachers. Each wants one ordinary school thing.",
+      "description": "A modern high school behind a door at RATiRadio's Dispatch Window. The Hall Pass opens it. Six students, three teachers. Each wants one ordinary school thing.",
       "tone": "A warm, sharp school day. Evidence comes first, praise is earned, nobody is made small. The school is modern; the world outside it is not.",
       "entry": "ruby-high-courtyard",
       "sources": [
@@ -28279,9 +28279,16 @@
       "items": {
         "ruby-high-hall-pass": {
           "name": "Hall Pass",
-          "text": "A red Ruby High hall pass. Stepping out and coming back ready is an ordinary part of learning.",
+          "text": "A red Ruby High hall pass, lost beyond the school. It opens the school door beside the Dispatch Window.",
           "holder": "ruby-high-homeroom",
-          "art": "assets/ruby-high/hall-pass.webp"
+          "art": "assets/ruby-high/hall-pass.webp",
+          "persona": "A red Ruby High hall pass on a lanyard. Its carrier can open the school door beside RATiRadio's Dispatch Window. Leaving the pass inside the school opens that door to everyone.",
+          "scatterOutside": [
+            "clearing",
+            "forest-cottage",
+            "greek-harbor",
+            "willows-landing"
+          ]
         },
         "ruby-high-flashcards": {
           "name": "Flashcards",
@@ -28315,32 +28322,88 @@
         }
       },
       "bridge": {
-        "id": "shore-ruby-high",
-        "description": "The Black Pond reflects a red-brick clock tower. The reflection opens onto the Courtyard of Ruby High. The courtyard fountain keeps the way back."
+        "id": "ratiradio-ruby-high",
+        "description": "A door beside the Dispatch Window at RATiRadio opens onto the Courtyard of Ruby High for whoever carries the Hall Pass. Leaving the pass inside the school, or with Mika, opens the door for everyone. The way back out is always open."
       },
       "crossings": [
         {
-          "id": "pond-ruby-high-courtyard",
-          "from": "pond",
+          "id": "dispatch-ruby-high-courtyard",
+          "from": "ratiradio-dispatch-window",
           "to": "ruby-high-courtyard",
           "travelers": "player",
-          "travel": "through the clock tower in the water",
-          "requires": [],
+          "travel": "through the door marked Ruby High",
+          "requires": [
+            {
+              "kind": "any",
+              "conditions": [
+                {
+                  "kind": "holding",
+                  "item": "ruby-high-hall-pass",
+                  "role": "actor"
+                },
+                {
+                  "kind": "holding",
+                  "item": "ruby-high-hall-pass",
+                  "actor": "ruby-high-mika"
+                },
+                {
+                  "kind": "any",
+                  "conditions": [
+                    {
+                      "kind": "item_present",
+                      "item": "ruby-high-hall-pass",
+                      "place": "ruby-high-courtyard"
+                    },
+                    {
+                      "kind": "item_present",
+                      "item": "ruby-high-hall-pass",
+                      "place": "ruby-high-homeroom"
+                    },
+                    {
+                      "kind": "item_present",
+                      "item": "ruby-high-hall-pass",
+                      "place": "ruby-high-science-lab"
+                    },
+                    {
+                      "kind": "item_present",
+                      "item": "ruby-high-hall-pass",
+                      "place": "ruby-high-library"
+                    }
+                  ]
+                },
+                {
+                  "kind": "any",
+                  "conditions": [
+                    {
+                      "kind": "item_present",
+                      "item": "ruby-high-hall-pass",
+                      "place": "ruby-high-cafeteria"
+                    },
+                    {
+                      "kind": "item_present",
+                      "item": "ruby-high-hall-pass",
+                      "place": "ruby-high-greenhouse"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
           "scenery": {
-            "open": "In the black water, a red-brick clock tower stands under a morning sky.",
+            "open": "Beside the wired glass, a school door stands open on a brick courtyard in morning light.",
             "cardArt": "assets/ruby-high/courtyard.webp",
             "cardName": "Courtyard"
           }
         },
         {
-          "id": "ruby-high-courtyard-pond",
+          "id": "ruby-high-courtyard-dispatch",
           "from": "ruby-high-courtyard",
-          "to": "pond",
+          "to": "ratiradio-dispatch-window",
           "travelers": "player",
-          "travel": "down through the dark fountain water",
+          "travel": "back through the side door",
           "requires": [],
           "scenery": {
-            "open": "The courtyard fountain holds dark water. It reflects a pond, not the sky above it."
+            "open": "A side door in the courtyard wall opens onto a late-night dispatch counter."
           }
         }
       ]
