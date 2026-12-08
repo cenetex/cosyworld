@@ -127,7 +127,7 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
     const onRoads = TREASURES.filter(
       (id) => !s.usedUp.includes(id) && isRoadPlace(s.items[id].holder),
     );
-    expect(onRoads).toHaveLength(1);
+    expect(onRoads).toEqual(["wilderness-moss-locket"]);
 
     const inClearings = TREASURES.filter((id) => {
       if (!s.usedUp.includes(id)) return false;
@@ -136,6 +136,26 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
       );
     });
     expect(inClearings).toHaveLength(TREASURES.length - 1);
+
+    // Depth 2 & Depth 3 treasures never scatter onto a road across any seed.
+    const deep = [
+      ["wilderness-tarn-compass", 2],
+      ["wilderness-cairn-idol", 2],
+      ["wilderness-sunken-astrolabe", 3],
+      ["wilderness-frostpine-crown", 3],
+    ];
+    for (const seed of [1, 7, 13, 42, 99, 1234, 9999]) {
+      const w = createWorld({ seed });
+      expect(w.usedUp).not.toContain("wilderness-moss-locket");
+      expect(isRoadPlace(w.items["wilderness-moss-locket"].holder)).toBe(true);
+      for (const [id, expectedDepth] of deep) {
+        expect(w.usedUp).toContain(id);
+        const atExpectedDepth = Object.values(w.wilderness.roads).some((site) =>
+          site.layers[expectedDepth].loot.includes(id),
+        );
+        expect(atExpectedDepth).toBe(true);
+      }
+    }
 
     // Myrto hears rumours about scattered treasures (up to rumour capacity).
     const rumoured = new Set((s.actors[MYRTO_ID].rumours || []).map((r) => r.subject));
