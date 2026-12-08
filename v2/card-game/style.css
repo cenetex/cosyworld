@@ -2551,7 +2551,7 @@ body .beat-live {
   .beat-stack .beat-captions {
     margin: 0;
   }
-  .beat-stack .beat-caption {
+  .beat-stack:not([data-action="true"]) .beat-caption {
     overflow: hidden;
     white-space: normal;
     font-size: 12px;
