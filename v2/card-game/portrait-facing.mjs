@@ -230,6 +230,9 @@ const groups = {
     "assets/fates/avatars/mad.webp",
     "assets/ratiradio/rati.webp",
     "assets/ratiradio/raven.webp",
+    ...["lyra", "sami", "ravi", "indra", "mika", "noor", "ruby", "sally-science", "professor-edward"].map(
+      (name) => `assets/ruby-high/${name}.webp`,
+    ),
     "assets/elysium/resident.png",
     "assets/elysium/resident-002.webp",
     "assets/elysium/resident-003.webp",

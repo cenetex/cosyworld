@@ -38,7 +38,9 @@
       },
       "solar": {
         "name": "Solar Temple",
-        "packs": ["solar-temple"],
+        "packs": [
+          "solar-temple"
+        ],
         "reachedBy": "sea"
       },
       "radio": {
@@ -54,6 +56,13 @@
           "wilderness"
         ],
         "reachedBy": "cottage"
+      },
+      "school": {
+        "name": "Ruby High: First Bell",
+        "packs": [
+          "ruby-high"
+        ],
+        "reachedBy": "shore"
       }
     },
     "places": [
@@ -133,6 +142,7 @@
     "ratiradio",
     "elysium",
     "solar-temple",
-    "wilderness"
+    "wilderness",
+    "ruby-high"
   ]
 }

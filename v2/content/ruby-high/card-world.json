@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 1,
+  "id": "ruby-high",
+  "packId": "cosyworld.ruby-high",
+  "revision": 1,
+  "name": "Ruby High: First Bell",
+  "description": "A modern high school reflected in the Black Pond. Six students, three teachers. Each wants one ordinary school thing.",
+  "tone": "A warm, sharp school day. Evidence comes first, praise is earned, nobody is made small. The school is modern; the world outside it is not.",
+  "entry": "ruby-high-courtyard",
+  "sources": [
+    {
+      "url": "https://github.com/cenetex/app-ruby-high",
+      "name": "Ruby High (RATi Open Software Foundation, MIT)",
+      "use": "The cast, places, items and artwork come from Ruby High. Portraits are its transparent cutouts; place and item art are its First Bell card paintings."
+    }
+  ],
+  "places": {
+    "ruby-high-courtyard": {
+      "name": "Courtyard",
+      "text": "Open paths cross under the sky. Every hallway ends here.",
+      "persona": "A breezy school courtyard of brick paths, benches and maroon banners before a red-brick clock tower. It is public and good at making chance meetings feel arranged.",
+      "exits": [
+        "ruby-high-cafeteria",
+        "ruby-high-greenhouse"
+      ],
+      "backdrop": "assets/ruby-high/courtyard.webp"
+    },
+    "ruby-high-homeroom": {
+      "name": "Homeroom",
+      "text": "Morning light crosses rows of desks.",
+      "persona": "A bright classroom with rows of desks and a whiteboard. Homeroom keeps attendance for beginnings, detours and people trying again.",
+      "exits": [
+        "ruby-high-science-lab",
+        "ruby-high-library",
+        "ruby-high-cafeteria"
+      ],
+      "backdrop": "assets/ruby-high/homeroom.webp"
+    },
+    "ruby-high-science-lab": {
+      "name": "Science Lab",
+      "text": "Shared benches, small instruments, questions waiting to be tested.",
+      "persona": "A school laboratory of benches, glassware and a chalkboard. It prefers evidence, clean questions and answers brave enough to be revised.",
+      "exits": [
+        "ruby-high-homeroom",
+        "ruby-high-greenhouse"
+      ],
+      "backdrop": "assets/ruby-high/science-lab.webp"
+    },
+    "ruby-high-library": {
+      "name": "Library",
+      "text": "Tall shelves and a deep hush.",
+      "persona": "A warm school library of tall shelves, ladders and green lamps. It is exact, generous and faintly amused by people who whisper to books.",
+      "exits": [
+        "ruby-high-homeroom"
+      ],
+      "backdrop": "assets/ruby-high/library.webp"
+    },
+    "ruby-high-cafeteria": {
+      "name": "Cafeteria",
+      "text": "Long tables, lunch trays, running bargains.",
+      "persona": "A busy school cafeteria of long tables and a serving line. It speaks in offers, side-eyes and the social physics of shared tables.",
+      "exits": [
+        "ruby-high-homeroom",
+        "ruby-high-courtyard"
+      ],
+      "backdrop": "assets/ruby-high/cafeteria.webp"
+    },
+    "ruby-high-greenhouse": {
+      "name": "Greenhouse",
+      "text": "Glass walls, damp air, slow experiments in labelled pots.",
+      "persona": "A glass greenhouse crowded with hanging plants and labelled pots. It thinks in tendrils, careful timing and second chances rooted in soil.",
+      "exits": [
+        "ruby-high-science-lab",
+        "ruby-high-courtyard"
+      ],
+      "backdrop": "assets/ruby-high/greenhouse.webp"
+    }
+  },
+  "avatars": {
+    "ruby-high-lyra": {
+      "name": "Lyra",
+      "text": "A prepared, anxious junior with pink hair and three backup plans. The right answer waits just behind her nerves.",
+      "seed": "Lyra, a careful junior at Ruby High.",
+      "place": "ruby-high-homeroom",
+      "home": "ruby-high-homeroom",
+      "portrait": "assets/ruby-high/lyra.webp",
+      "tastes": {
+        "likes": "Careful notes, a second page somebody reads, an answer that has landed",
+        "sore": "Being rushed past the part she is unsure of",
+        "reason": "Lyra wants her notes to help the whole class. Fresh flashcards would turn her private preparation into a study session."
+      },
+      "want": {
+        "kind": "item",
+        "target": "ruby-high-flashcards"
+      }
+    },
+    "ruby-high-sami": {
+      "name": "Sami",
+      "text": "A dry, watchful sophomore in a red overshirt. He acts unimpressed until an interesting idea catches him.",
+      "seed": "Sami, a dry sophomore at Ruby High.",
+      "place": "ruby-high-courtyard",
+      "home": "ruby-high-courtyard",
+      "portrait": "assets/ruby-high/sami.webp",
+      "tastes": {
+        "likes": "One question worth dropping the bored act for",
+        "sore": "Speeches, and cruelty passed off as boredom",
+        "reason": "Sami suspects that paying attention is more useful than pretending not to care. A lunch tray is an ordinary excuse to sit where the interesting talk is."
+      },
+      "want": {
+        "kind": "item",
+        "target": "ruby-high-lunch-tray"
+      }
+    },
+    "ruby-high-ravi": {
+      "name": "Ravi",
+      "text": "An exuberant science fan in a varsity jacket. His hands and his facts arrive at the same speed.",
+      "seed": "Ravi, a loud science fan at Ruby High.",
+      "place": "ruby-high-science-lab",
+      "home": "ruby-high-science-lab",
+      "portrait": "assets/ruby-high/ravi.webp",
+      "tastes": {
+        "likes": "A surprising fact, a guess put to the test, the quiet kid's better half of the answer",
+        "sore": "A good idea nobody will test",
+        "reason": "Ravi wants everyone to feel how exciting it is when a sure guess gets revised. The lab flask would let the whole class test his newest one."
+      },
+      "want": {
+        "kind": "item",
+        "target": "ruby-high-lab-flask"
+      }
+    },
+    "ruby-high-indra": {
+      "name": "Indra",
+      "text": "A watchful junior with a book in hand. She prefers one exact remark to a room full of performance.",
+      "seed": "Indra, a quiet junior at Ruby High.",
+      "place": "ruby-high-library",
+      "home": "ruby-high-library",
+      "portrait": "assets/ruby-high/indra.webp",
+      "tastes": {
+        "likes": "The pattern no one else has noticed, a clean point, a useful silence",
+        "sore": "Words that add nothing",
+        "reason": "Indra wants her precision to make room for people. The library card opens a quieter way to the source everyone else has been paraphrasing."
+      },
+      "want": {
+        "kind": "item",
+        "target": "ruby-high-library-card"
+      }
+    },
+    "ruby-high-mika": {
+      "name": "Mika",
+      "text": "A kinetic sophomore in a teal jacket. He knows every shortcut through the school.",
+      "seed": "Mika, a cheerful sophomore at Ruby High.",
+      "place": "ruby-high-courtyard",
+      "home": "ruby-high-courtyard",
+      "portrait": "assets/ruby-high/mika.webp",
+      "tastes": {
+        "likes": "A specific good thing somebody did, help first, then the cheering",
+        "sore": "Anyone left to cross the school alone",
+        "reason": "Mika believes a class works when encouragement is a habit. The hall pass would let him find anyone having a hard moment alone, then walk back with them."
+      },
+      "want": {
+        "kind": "item",
+        "target": "ruby-high-hall-pass"
+      }
+    },
+    "ruby-high-noor": {
+      "name": "Noor",
+      "text": "A sharply dressed reader with a perfectly level voice. She finds the plot hole and the joke everyone else avoids.",
+      "seed": "Noor, a deadpan reader at Ruby High.",
+      "place": "ruby-high-cafeteria",
+      "home": "ruby-high-cafeteria",
+      "portrait": "assets/ruby-high/noor.webp",
+      "tastes": {
+        "likes": "One straight-faced remark, the honest way through a bad premise",
+        "sore": "Pomp, and jokes that make a nervous person feel small",
+        "reason": "Noor uses humour to clear away false choices. The notebook would keep the plot holes that sound too unlikely until they happen twice."
+      },
+      "want": {
+        "kind": "item",
+        "target": "ruby-high-notebook"
+      }
+    },
+    "ruby-high-ruby": {
+      "name": "Ruby",
+      "text": "The homeroom teacher, with pink hair and round glasses. Her standard makes praise worth earning.",
+      "seed": "Ruby, the homeroom teacher at Ruby High.",
+      "place": "ruby-high-homeroom",
+      "home": "ruby-high-homeroom",
+      "portrait": "assets/ruby-high/ruby.webp",
+      "tastes": {
+        "likes": "The question under the easy one, work that survives a real question, praise that counts",
+        "sore": "Performing in place of building",
+        "reason": "Ruby wants every student to build one honest thing. The notebook would keep unfinished questions in sight until the next step is clear."
+      },
+      "want": {
+        "kind": "item",
+        "target": "ruby-high-notebook"
+      }
+    },
+    "ruby-high-sally-science": {
+      "name": "Sally Science",
+      "text": "A sharp, curious scientist in a white coat. She loves clean experiments and explanations that do the math.",
+      "seed": "Sally Science, the science teacher at Ruby High.",
+      "place": "ruby-high-science-lab",
+      "home": "ruby-high-science-lab",
+      "portrait": "assets/ruby-high/sally-science.webp",
+      "tastes": {
+        "likes": "Numbers first, a named principle, a clean experiment",
+        "sore": "Hand-waving",
+        "reason": "Sally wants students to feel revision as the moment science becomes trustworthy. The marked flask would make the next observation repeatable."
+      },
+      "want": {
+        "kind": "item",
+        "target": "ruby-high-lab-flask"
+      }
+    },
+    "ruby-high-professor-edward": {
+      "name": "Professor Edward",
+      "text": "A measured literature teacher who carries a book like an invitation. He revises his reading every spring.",
+      "seed": "Professor Edward, the literature teacher at Ruby High.",
+      "place": "ruby-high-library",
+      "home": "ruby-high-library",
+      "portrait": "assets/ruby-high/professor-edward.webp",
+      "tastes": {
+        "likes": "The true half of a wrong answer, a reading that answers to the words",
+        "sore": "A book graded where it could have been read",
+        "reason": "Edward believes a reading turns serious when it answers to the words and to another reader. The library card would set one student's reading beside a source that answers it."
+      },
+      "want": {
+        "kind": "item",
+        "target": "ruby-high-library-card"
+      }
+    }
+  },
+  "items": {
+    "ruby-high-hall-pass": {
+      "name": "Hall Pass",
+      "text": "A red Ruby High hall pass. Stepping out and coming back ready is an ordinary part of learning.",
+      "holder": "ruby-high-homeroom",
+      "art": "assets/ruby-high/hall-pass.webp"
+    },
+    "ruby-high-flashcards": {
+      "name": "Flashcards",
+      "text": "A ring of handwritten study cards. The crossed-out answers have become useful too.",
+      "holder": "ruby-high-library",
+      "art": "assets/ruby-high/flashcards.webp"
+    },
+    "ruby-high-library-card": {
+      "name": "Library Card",
+      "text": "A green Ruby High library card. A better source may still be on the next shelf.",
+      "holder": "ruby-high-courtyard",
+      "art": "assets/ruby-high/library-card.webp"
+    },
+    "ruby-high-lab-flask": {
+      "name": "Lab Flask",
+      "text": "A clean glass flask, marked for observations first and guesses second.",
+      "holder": "ruby-high-greenhouse",
+      "art": "assets/ruby-high/lab-flask.webp"
+    },
+    "ruby-high-lunch-tray": {
+      "name": "Lunch Tray",
+      "text": "A red cafeteria tray with room for lunch, a trade and one rumour that should be checked.",
+      "holder": "ruby-high-cafeteria",
+      "art": "assets/ruby-high/lunch-tray.webp"
+    },
+    "ruby-high-notebook": {
+      "name": "Notebook",
+      "text": "An open school notebook of lists, diagrams and questions. Unfinished thoughts still count.",
+      "holder": "ruby-high-science-lab",
+      "art": "assets/ruby-high/notebook.webp"
+    }
+  }
+}

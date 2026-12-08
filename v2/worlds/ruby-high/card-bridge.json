@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "shore-ruby-high",
+  "pack": "ruby-high",
+  "description": "The Black Pond reflects a red-brick clock tower. The reflection opens onto the Courtyard of Ruby High. The courtyard fountain keeps the way back.",
+  "entries": [
+    {
+      "joins": "hub",
+      "at": "pond",
+      "arrive": "ruby-high-courtyard",
+      "via": "pond-ruby-high-courtyard"
+    }
+  ],
+  "crossings": [
+    {
+      "id": "pond-ruby-high-courtyard",
+      "from": "pond",
+      "to": "ruby-high-courtyard",
+      "travelers": "player",
+      "travel": "through the clock tower in the water",
+      "requires": [],
+      "scenery": {
+        "open": "In the black water, a red-brick clock tower stands under a morning sky.",
+        "cardArt": "assets/ruby-high/courtyard.webp",
+        "cardName": "Courtyard"
+      }
+    },
+    {
+      "id": "ruby-high-courtyard-pond",
+      "from": "ruby-high-courtyard",
+      "to": "pond",
+      "travelers": "player",
+      "travel": "down through the dark fountain water",
+      "requires": [],
+      "scenery": {
+        "open": "The courtyard fountain holds dark water. It reflects a pond, not the sky above it."
+      }
+    }
+  ]
+}

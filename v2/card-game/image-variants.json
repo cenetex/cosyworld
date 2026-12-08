@@ -9881,6 +9881,195 @@
       "phone": "assets/optimized/phone/webp/rest/short-rest.webp",
       "phoneHash": "0d2b50defdcb3098af2b821292be9bf6ee38e340470a2c304f06c922abe6c5fb"
     },
+    "assets/ruby-high/cafeteria.webp": {
+      "sourceHash": "cd765e75562c45402fc70992c1488bdb9eeef4b75a15106308196ec12d23fed5",
+      "stage": "assets/ruby-high/cafeteria.webp",
+      "stageHash": "cd765e75562c45402fc70992c1488bdb9eeef4b75a15106308196ec12d23fed5",
+      "card": "assets/optimized/card/webp/ruby-high/cafeteria.webp",
+      "cardHash": "530c332b75cf99e72a6dda76870d5519a4cf23a9ebd78e5f9b8a17b9e7b931ed",
+      "phone": "assets/optimized/phone/webp/ruby-high/cafeteria.webp",
+      "phoneHash": "0a65da97c4c4a5c3f7d5aa7bbd67e36bde02fe549445cd4a27a1c82b0d12f119"
+    },
+    "assets/ruby-high/courtyard.webp": {
+      "sourceHash": "8a5a0803cbaaa5fe2c1dc347df5ba618a1b54311daee256044bf7f1f9581a4d9",
+      "stage": "assets/ruby-high/courtyard.webp",
+      "stageHash": "8a5a0803cbaaa5fe2c1dc347df5ba618a1b54311daee256044bf7f1f9581a4d9",
+      "card": "assets/optimized/card/webp/ruby-high/courtyard.webp",
+      "cardHash": "2256c0ca4f235bfd01bbc670b41d2d111b683bcc30b4da4c92c4dc5ef4ee8cef",
+      "phone": "assets/optimized/phone/webp/ruby-high/courtyard.webp",
+      "phoneHash": "5f69f4dbfbac882a3b5eaf6a991d6b08e3aeb66791e1ed65192b2fe72384f14d"
+    },
+    "assets/ruby-high/flashcards.webp": {
+      "sourceHash": "09be2a7e03e95da3013c5407ea07284108b86fc0358b049f1fb016a611299405",
+      "stage": "assets/ruby-high/flashcards.webp",
+      "stageHash": "09be2a7e03e95da3013c5407ea07284108b86fc0358b049f1fb016a611299405",
+      "card": "assets/ruby-high/flashcards.webp",
+      "cardHash": "09be2a7e03e95da3013c5407ea07284108b86fc0358b049f1fb016a611299405",
+      "phone": "assets/ruby-high/flashcards.webp",
+      "phoneHash": "09be2a7e03e95da3013c5407ea07284108b86fc0358b049f1fb016a611299405"
+    },
+    "assets/ruby-high/greenhouse.webp": {
+      "sourceHash": "81bc6d6c8232738609636d6279aa3ea0554ffa196a22519b9e6ac17817032ca5",
+      "stage": "assets/ruby-high/greenhouse.webp",
+      "stageHash": "81bc6d6c8232738609636d6279aa3ea0554ffa196a22519b9e6ac17817032ca5",
+      "card": "assets/optimized/card/webp/ruby-high/greenhouse.webp",
+      "cardHash": "82a3fb8df78a6bd860c470ed4cfdd002e97e524431b8b17488b113eaa929edc1",
+      "phone": "assets/optimized/phone/webp/ruby-high/greenhouse.webp",
+      "phoneHash": "9a108eb526fbd1e7620cb3713fc5c576cde090ed1fa80ba90270a7efdac4a2e1"
+    },
+    "assets/ruby-high/hall-pass.webp": {
+      "sourceHash": "86dbea4674790564d4618fff9dbf8ce649c832ad68da857fce8b61a3f4c6efbb",
+      "stage": "assets/ruby-high/hall-pass.webp",
+      "stageHash": "86dbea4674790564d4618fff9dbf8ce649c832ad68da857fce8b61a3f4c6efbb",
+      "card": "assets/ruby-high/hall-pass.webp",
+      "cardHash": "86dbea4674790564d4618fff9dbf8ce649c832ad68da857fce8b61a3f4c6efbb",
+      "phone": "assets/ruby-high/hall-pass.webp",
+      "phoneHash": "86dbea4674790564d4618fff9dbf8ce649c832ad68da857fce8b61a3f4c6efbb"
+    },
+    "assets/ruby-high/homeroom.webp": {
+      "sourceHash": "0b1ac837f3e2963ff057dc795d1b0e6308f866d018b34721b0854b1c7e47e8b8",
+      "stage": "assets/ruby-high/homeroom.webp",
+      "stageHash": "0b1ac837f3e2963ff057dc795d1b0e6308f866d018b34721b0854b1c7e47e8b8",
+      "card": "assets/optimized/card/webp/ruby-high/homeroom.webp",
+      "cardHash": "07b6ca904c8ec83e68e13640ac626f7354a0bbbd043c3250e0728504c3e13fb7",
+      "phone": "assets/optimized/phone/webp/ruby-high/homeroom.webp",
+      "phoneHash": "fddc2977828020c0478c61111ab5e154be3b48af72d217defda30d3109e3506d"
+    },
+    "assets/ruby-high/indra.webp": {
+      "sourceHash": "044885f04ce937b9d43b556e6c8493bb44479bd688679d8faef2dd970448e607",
+      "stage": "assets/ruby-high/indra.webp",
+      "stageHash": "044885f04ce937b9d43b556e6c8493bb44479bd688679d8faef2dd970448e607",
+      "card": "assets/optimized/card/webp/ruby-high/indra.webp",
+      "cardHash": "f9779058198d1abe007768f3b7748bbf5299c426c01401119194d5cc6fa06968",
+      "phone": "assets/optimized/phone/webp/ruby-high/indra.webp",
+      "phoneHash": "737b69a78eb44131cdf33f06c9068a11e9083798e1bca2566e7c3b1356bf56a4"
+    },
+    "assets/ruby-high/lab-flask.webp": {
+      "sourceHash": "78876340e0b351805eefe57f12d96b1ce6faf55972a58a77753a88bf0f59a0da",
+      "stage": "assets/ruby-high/lab-flask.webp",
+      "stageHash": "78876340e0b351805eefe57f12d96b1ce6faf55972a58a77753a88bf0f59a0da",
+      "card": "assets/ruby-high/lab-flask.webp",
+      "cardHash": "78876340e0b351805eefe57f12d96b1ce6faf55972a58a77753a88bf0f59a0da",
+      "phone": "assets/ruby-high/lab-flask.webp",
+      "phoneHash": "78876340e0b351805eefe57f12d96b1ce6faf55972a58a77753a88bf0f59a0da"
+    },
+    "assets/ruby-high/library-card.webp": {
+      "sourceHash": "764a56c934d188942b4089149588862f9a2279257ed306a47218133c4af021e4",
+      "stage": "assets/ruby-high/library-card.webp",
+      "stageHash": "764a56c934d188942b4089149588862f9a2279257ed306a47218133c4af021e4",
+      "card": "assets/ruby-high/library-card.webp",
+      "cardHash": "764a56c934d188942b4089149588862f9a2279257ed306a47218133c4af021e4",
+      "phone": "assets/ruby-high/library-card.webp",
+      "phoneHash": "764a56c934d188942b4089149588862f9a2279257ed306a47218133c4af021e4"
+    },
+    "assets/ruby-high/library.webp": {
+      "sourceHash": "2dac1dd319b17118e8652fef6a62dc22921b125138d35a51fea15f57e8300480",
+      "stage": "assets/ruby-high/library.webp",
+      "stageHash": "2dac1dd319b17118e8652fef6a62dc22921b125138d35a51fea15f57e8300480",
+      "card": "assets/optimized/card/webp/ruby-high/library.webp",
+      "cardHash": "5c3d904216a66514e0449a1025786bbfeed7a0c3abd530d169702079c1d9c95d",
+      "phone": "assets/optimized/phone/webp/ruby-high/library.webp",
+      "phoneHash": "6128b03681433c6f8564d1fbfed132fc7ab27a2e42adb7233a53ef2e3b2497e2"
+    },
+    "assets/ruby-high/lunch-tray.webp": {
+      "sourceHash": "7cf0a036d833a96d69d9b3bbc9d9f6b3609028e58ac42394b7ebff701be811be",
+      "stage": "assets/ruby-high/lunch-tray.webp",
+      "stageHash": "7cf0a036d833a96d69d9b3bbc9d9f6b3609028e58ac42394b7ebff701be811be",
+      "card": "assets/ruby-high/lunch-tray.webp",
+      "cardHash": "7cf0a036d833a96d69d9b3bbc9d9f6b3609028e58ac42394b7ebff701be811be",
+      "phone": "assets/ruby-high/lunch-tray.webp",
+      "phoneHash": "7cf0a036d833a96d69d9b3bbc9d9f6b3609028e58ac42394b7ebff701be811be"
+    },
+    "assets/ruby-high/lyra.webp": {
+      "sourceHash": "e383f2c896bc15c47d757dd46b6b69e28c50d0030318e125a66189dc0d83c641",
+      "stage": "assets/ruby-high/lyra.webp",
+      "stageHash": "e383f2c896bc15c47d757dd46b6b69e28c50d0030318e125a66189dc0d83c641",
+      "card": "assets/optimized/card/webp/ruby-high/lyra.webp",
+      "cardHash": "d2edcc5fa1b0eb75a883897a692e437fbb4a420881a1d34cd7a988b2196092a3",
+      "phone": "assets/optimized/phone/webp/ruby-high/lyra.webp",
+      "phoneHash": "efd10060e72b54f862bfe825d135832fc991e0de3a2a3b1a9dc39dd87cd07b39"
+    },
+    "assets/ruby-high/mika.webp": {
+      "sourceHash": "72cab01a00eb1e1183da4d81f73074eeeae09db0db50c581d429e46148dc2619",
+      "stage": "assets/ruby-high/mika.webp",
+      "stageHash": "72cab01a00eb1e1183da4d81f73074eeeae09db0db50c581d429e46148dc2619",
+      "card": "assets/optimized/card/webp/ruby-high/mika.webp",
+      "cardHash": "fb8e1d47433eb639a1d51c54ef1787c88414e15b6e86b6ac203a1ccf683a4cb0",
+      "phone": "assets/optimized/phone/webp/ruby-high/mika.webp",
+      "phoneHash": "74b51dd238d0d346d1c777402fb4dabcb1d1f08297a44cb0922fd56253052eca"
+    },
+    "assets/ruby-high/noor.webp": {
+      "sourceHash": "2e70d0ebad178d499f9f9bda55a3bb4a029b2aadbe3f5b41a0941cb6c8416099",
+      "stage": "assets/ruby-high/noor.webp",
+      "stageHash": "2e70d0ebad178d499f9f9bda55a3bb4a029b2aadbe3f5b41a0941cb6c8416099",
+      "card": "assets/optimized/card/webp/ruby-high/noor.webp",
+      "cardHash": "5f00476c13673feb4a7c4b2e6f5ab4c04a1557b94359e86e7380c7103b1d16be",
+      "phone": "assets/optimized/phone/webp/ruby-high/noor.webp",
+      "phoneHash": "df5fc5ee10975a5c15e3f8514e09fc24dd98412e9754361b7fd9169b2e87ae36"
+    },
+    "assets/ruby-high/notebook.webp": {
+      "sourceHash": "25aa1d210092fdd2c440adfb272adb289ae4550dfc1e68115048f1c1cc14287b",
+      "stage": "assets/ruby-high/notebook.webp",
+      "stageHash": "25aa1d210092fdd2c440adfb272adb289ae4550dfc1e68115048f1c1cc14287b",
+      "card": "assets/ruby-high/notebook.webp",
+      "cardHash": "25aa1d210092fdd2c440adfb272adb289ae4550dfc1e68115048f1c1cc14287b",
+      "phone": "assets/ruby-high/notebook.webp",
+      "phoneHash": "25aa1d210092fdd2c440adfb272adb289ae4550dfc1e68115048f1c1cc14287b"
+    },
+    "assets/ruby-high/professor-edward.webp": {
+      "sourceHash": "cdf225f005b02ec0db1deda20fccf6ae5a1307f1f9599f2a5205f687446b57c0",
+      "stage": "assets/ruby-high/professor-edward.webp",
+      "stageHash": "cdf225f005b02ec0db1deda20fccf6ae5a1307f1f9599f2a5205f687446b57c0",
+      "card": "assets/optimized/card/webp/ruby-high/professor-edward.webp",
+      "cardHash": "e29b6771f13724a6c8d042c752040cbb6fd9eee73460766373667746af6ecf49",
+      "phone": "assets/optimized/phone/webp/ruby-high/professor-edward.webp",
+      "phoneHash": "65b4dbfdd6b37afdca5e10c60fee7d6d7ad8b50986cac53a52411692548cf21e"
+    },
+    "assets/ruby-high/ravi.webp": {
+      "sourceHash": "0e0dd136d98fc4ac910bb048eb08c97ceb3d8c4d21338c43f55568e9bb1f6fd4",
+      "stage": "assets/ruby-high/ravi.webp",
+      "stageHash": "0e0dd136d98fc4ac910bb048eb08c97ceb3d8c4d21338c43f55568e9bb1f6fd4",
+      "card": "assets/optimized/card/webp/ruby-high/ravi.webp",
+      "cardHash": "c8c31d99e92f466e94ea4f987e1f6f4097cdb512c2031723ac18e13240c19016",
+      "phone": "assets/optimized/phone/webp/ruby-high/ravi.webp",
+      "phoneHash": "9c81398c95ad881b8bec244403a307ce2713d1269d70464b9449650ec5e483e2"
+    },
+    "assets/ruby-high/ruby.webp": {
+      "sourceHash": "e09798dd383436b4cbf467a94729334b5273b6ec82476171497909140c31a9ba",
+      "stage": "assets/ruby-high/ruby.webp",
+      "stageHash": "e09798dd383436b4cbf467a94729334b5273b6ec82476171497909140c31a9ba",
+      "card": "assets/optimized/card/webp/ruby-high/ruby.webp",
+      "cardHash": "2087f6b2a702c4802a3084576a37b4802338640cea57157e05df63b629ddc2f9",
+      "phone": "assets/optimized/phone/webp/ruby-high/ruby.webp",
+      "phoneHash": "4e9f98d5da881bfb0e5385924b24c6bb58fc86a5a9c5f3b025cc4c9d99777652"
+    },
+    "assets/ruby-high/sally-science.webp": {
+      "sourceHash": "56a7fddd2e2f469315028f9c770f095c25f1f09a3f7ab57b9874256facd58dc0",
+      "stage": "assets/ruby-high/sally-science.webp",
+      "stageHash": "56a7fddd2e2f469315028f9c770f095c25f1f09a3f7ab57b9874256facd58dc0",
+      "card": "assets/optimized/card/webp/ruby-high/sally-science.webp",
+      "cardHash": "a0278871ea464ddf45df683f0644217d9dfb5f1e89e5b70442d65693e21f8068",
+      "phone": "assets/optimized/phone/webp/ruby-high/sally-science.webp",
+      "phoneHash": "591817e115397bc5bd160c3a8de93167132f0ea7d1cd0c0261b879fb93399bff"
+    },
+    "assets/ruby-high/sami.webp": {
+      "sourceHash": "d85e11deffe9c023c8f1742d530eb92412e29645c8d14a00c989d771d19eeb54",
+      "stage": "assets/ruby-high/sami.webp",
+      "stageHash": "d85e11deffe9c023c8f1742d530eb92412e29645c8d14a00c989d771d19eeb54",
+      "card": "assets/optimized/card/webp/ruby-high/sami.webp",
+      "cardHash": "5781ee42b4ae088c72d6be9138ed201f807d422bb78f38762a153ad9e2b279e3",
+      "phone": "assets/optimized/phone/webp/ruby-high/sami.webp",
+      "phoneHash": "5d8184c9f98e4da866568f79910ee96f1745b685c4a10293635c155d8b853b3b"
+    },
+    "assets/ruby-high/science-lab.webp": {
+      "sourceHash": "4dbf5eb8c2e3ddaa601a4dfd2ce9875dc0120ca7a0099fbfc84d7446180d9709",
+      "stage": "assets/ruby-high/science-lab.webp",
+      "stageHash": "4dbf5eb8c2e3ddaa601a4dfd2ce9875dc0120ca7a0099fbfc84d7446180d9709",
+      "card": "assets/optimized/card/webp/ruby-high/science-lab.webp",
+      "cardHash": "ee596d761267f0432a6fa6a1249b11411e338551e00461ef34f7811ed4c852d4",
+      "phone": "assets/optimized/phone/webp/ruby-high/science-lab.webp",
+      "phoneHash": "48f77b82f822eb9e7268b11b64ec6484ed5b3493b9523e73f8317bcfdf587021"
+    },
     "assets/settings/source/moonlit-cozy-fantasy-workbench.png": {
       "sourceHash": "54bdc8d09db7a5954bdaedda0705114fa4613cf3c166ee93258fc12de29ccbd3",
       "stage": "assets/optimized/stage/png/settings/source/moonlit-cozy-fantasy-workbench.webp",
