@@ -18,6 +18,7 @@ import {
 import { sendShipHome } from "./pack-transport.mjs";
 import { restStep } from "./want.mjs";
 import { relocateActor } from "./world/stops.mjs";
+import { clearPackExpeditions, scatterWildernessLoot } from "./world/wilderness.mjs";
 
 const ORDER = Object.keys(GROUPS);
 const rank = (id) => (ORDER.indexOf(packGroup(id)) + 1 || 99) - 1;
@@ -89,7 +90,10 @@ export function togglePack(s, action, actor, api) {
     : [...off, id].sort();
   if (next.length) s.disabledPacks = next;
   else delete s.disabledPacks;
-  if (action.enable) return { text: `${name} returns as it was.` };
+  if (action.enable) {
+    scatterWildernessLoot(s);
+    return { text: `${name} returns as it was.` };
+  }
   // It, and any group reached only by it, goes quiet.
   for (const g of ORDER)
     if (groupAwake(off, g) && !groupAwake(next, g))
@@ -159,6 +163,7 @@ function scatter(s, pack, api) {
           : spot();
   }
   // Fights there, or with its people, end; everyone keeps the peace a while.
+  clearPackExpeditions(s, pack);
   for (const c of [...(s.standoffs || [])])
     if (mine(c.location) || mine(c.challenger) || mine(c.defender))
       api.closeStandoff(s, c);

@@ -1,4 +1,4 @@
-import { lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
+import { activeExpedition, currentExpeditionLayer, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
@@ -69,7 +69,13 @@ export function availableCards(world) {
     items
       .filter((id) => world.items[id].holder === holder)
       .flatMap((id) => [id, ...after(id)]);
-  const destinations = exits(world, here, player, null, true).filter(
+  const exp = activeExpedition(world, player);
+  const expLayer = currentExpeditionLayer(world, player);
+  const returnRoad =
+    exp && expLayer?.room === here && entityActive(world, exp.roadId)
+      ? [exp.roadId]
+      : [];
+  const destinations = [...new Set([...exits(world, here, player, null, true), ...returnRoad])].filter(
     (place) =>
       !world.presentActors ||
       world.presentActors.filter((id) => world.actors[id]?.place === place)
@@ -315,9 +321,12 @@ function selectionPlay(world, selected, available = availableCards(world)) {
     if (places[id])
       return result(
         id === here
-          ? fixturesOn(id, actions)[0] || wait
+          ? fixturesOn(id, actions)[0] ||
+              actions.find((a) => a.kind === "expedition" && a.phase === "force-door" && a.target === id) ||
+              wait
           : find("move", null, id) ||
               find("course", null, id) ||
+              find("expedition", null, id) ||
               actions.find((a) => a.kind === "accept" && a.curse && a.box === id),
         (curseOffer(world, player, id)?.full && TOO_MANY_ITEMS) ||
           sealedReason(world, id) || `Travel to ${nameOf(id)}.`,
@@ -326,7 +335,10 @@ function selectionPlay(world, selected, available = availableCards(world)) {
       return result(actions.find((a) => a.kind === "accept" && a.label === "Collect" && a.tarot !== undefined) || find("guard") || wait);
     if (people[id])
       return result(
-        find("bury", null, id) || find("talk", null, id) || find("attack", null, id),
+        actions.find((a) => a.kind === "expedition" && a.phase === "engage-monster" && a.target === id) ||
+          find("bury", null, id) ||
+          find("talk", null, id) ||
+          find("attack", null, id),
         sealedReason(world, id) || `Meet ${nameOf(id)} here.`,
       );
     if (sealedReason(world, id)) return result(null, sealedReason(world, id));
@@ -383,12 +395,14 @@ function selectionPlay(world, selected, available = availableCards(world)) {
           ? (world.actors[player].sleeping && actions.find((a) => a.sleep)) ||
             wait
           : find("move", null, location)
-        : actions.find(
-            (a) =>
-              a.kind === "accompany" &&
-              a.target === avatar &&
-              a.destination === location,
-          ),
+        : location === here
+          ? find("expedition", null, avatar)
+          : actions.find(
+              (a) =>
+                a.kind === "accompany" &&
+                a.target === avatar &&
+                a.destination === location,
+            ),
       asleepReason(world, cards) ||
         sealedReason(world, location) ||
         "Choose an open path to invite this resident along.",
@@ -397,7 +411,9 @@ function selectionPlay(world, selected, available = availableCards(world)) {
   if (item && location)
     return result(
       location === here
-        ? find("drop", item, here) ||
+        ? find("shrine", item, here) ||
+            find("expedition", item, here) ||
+            find("drop", item, here) ||
             (rootHolder(world, item) !== currentActor(world)
               ? use(item)
               : undefined)
@@ -413,6 +429,8 @@ function selectionPlay(world, selected, available = availableCards(world)) {
           ? `${nameOf(avatar)} needs carrying space for that.`
           : `Take ${theName(item)} first.`,
     );
+  const fuse = matchingPairAction(actions, "fuse", cards);
+  if (fuse) return result(fuse);
   const trade = matchingPairAction(actions, "trade", cards);
   if (trade) return result(trade);
   const heldByOther = cards.find(
@@ -460,6 +478,25 @@ export function cardActions(world, selected) {
   )
     return { actions: [], hint: primary.hint };
   const actions = primary.action ? [primary.action] : [];
+  const allLegal = legalActions(world);
+  const player = currentActor(world);
+  const here = world.actors[player].place;
+  // Offer Wait alongside Force-door on the current room, and Put down alongside
+  // shrine/expedition plays that pair a carried item with the current place.
+  if (primary.action?.kind === "expedition" && primary.action.phase === "force-door") {
+    const wait = allLegal.find((a) => a.kind === "wait" && !a.sleep && !a.guards);
+    if (wait) actions.push(wait);
+  } else if (
+    cards.length === 2 &&
+    ["shrine", "expedition"].includes(primary.action?.kind) &&
+    primary.action.item &&
+    cards.includes(here)
+  ) {
+    const drop = allLegal.find(
+      (a) => a.kind === "drop" && a.item === primary.action.item && a.target === here,
+    );
+    if (drop) actions.push(drop);
+  }
   let hint = actions.length ? "" : primary.hint;
   if (cards.length === 1) {
     const id = cards[0];

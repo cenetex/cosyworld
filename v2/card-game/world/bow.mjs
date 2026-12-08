@@ -4,6 +4,7 @@ import { heldItem } from "../held-item.mjs";
 import { holdsFate, isFateAvatar } from "./fate-cards.mjs";
 import { DOOM_WANTS } from "./prophecy.mjs";
 import { leaveStandoff } from "./standoffs.mjs";
+import { isWildernessMonster } from "./wilderness.mjs";
 
 const the = (name) => (/^(the|a|an) /iu.test(name) ? name : `the ${name}`);
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
@@ -43,7 +44,8 @@ export function unstring(s, id, to) {
 
 export function arrowDeath(s, c, actor, hit, nameOf) {
   const a = s.actors[hit], strung = heldItem(s, actor);
-  if (!a || a.fate || isFateAvatar(hit) || holdsFate(s, hit, "death")) return null;
+  if (!a || a.fate || isFateAvatar(hit) || isWildernessMonster(hit) || holdsFate(s, hit, "death"))
+    return null;
   (a.curses ??= {}).death = { by: actor, turn: s.turn };
   (a.fateCards ??= {}).death = s.turn;
   a.doom = { by: actor, turn: s.turn, remaining: DOOM_WANTS, card: strung };

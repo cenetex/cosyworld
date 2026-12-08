@@ -55,7 +55,18 @@ export function gemFoundBy(s, actor, gemId) {
   if (usedUp(s, gemId) || gone(s, gemId)) return false;
   if (rootHolder(s, gemId) === actor) return true;
   const home = homeOf(actor, s);
-  return Boolean(home) && s.items[gemId].holder === home;
+  return Boolean(home) && rootHolder(s, gemId) === home;
+}
+
+export function heldInClearingLoot(s, itemId) {
+  const roads = s?.wilderness?.roads;
+  if (!roads || typeof roads !== "object") return false;
+  for (const site of Object.values(roads)) {
+    for (const d of [1, 2, 3]) {
+      if (site?.layers?.[d]?.loot?.includes(itemId)) return true;
+    }
+  }
+  return false;
 }
 
 export function availableFragmentCopy(s, gemId) {
@@ -64,7 +75,8 @@ export function availableFragmentCopy(s, gemId) {
     .sort();
   for (const base of candidates) {
     for (const copy of itemCopies(base)) {
-      if (s.items?.[copy] && usedUp(s, copy) && !gone(s, copy)) return copy;
+      if (s.items?.[copy] && usedUp(s, copy) && !gone(s, copy) && !heldInClearingLoot(s, copy))
+        return copy;
     }
   }
   return null;
@@ -77,6 +89,7 @@ export function fuseOffers(s, actor, offer, canReach) {
   for (const fragId of Object.keys(packThings).sort()) {
     const gemId = fragmentTarget(fragId);
     if (!gemId || !s.items[fragId] || !s.items[gemId]) continue;
+    if (usedUp(s, fragId) || gone(s, fragId) || usedUp(s, gemId) || gone(s, gemId)) continue;
     if (!entityActive(s, fragId) || !entityActive(s, gemId)) continue;
     if (liveItemLevel(s, gemId) >= gemMaxLevel(gemId)) continue;
     if (!canReach(s, actor, fragId) || !canReach(s, actor, gemId)) continue;
@@ -124,7 +137,15 @@ export function shrineOffers(s, actor, offer) {
   if (s.standoffs?.some((c) => c.location === here)) return [];
   const out = [];
   for (const id of Object.keys(packThings).sort()) {
-    if (!isTreasure(id) || s.items?.[id]?.holder !== actor || !entityActive(s, id)) continue;
+    if (
+      !isTreasure(id) ||
+      !s.items?.[id] ||
+      usedUp(s, id) ||
+      gone(s, id) ||
+      rootHolder(s, id) !== actor ||
+      !entityActive(s, id)
+    )
+      continue;
     const action = offer(
       "shrine",
       actor,
@@ -180,7 +201,8 @@ export function applyShrineExchange(s, a) {
         (!shrinePack || packThings[id].packId === shrinePack) &&
         s.items?.[id] &&
         usedUp(s, id) &&
-        !gone(s, id),
+        !gone(s, id) &&
+        !heldInClearingLoot(s, id),
     )
     .sort();
   if (unfoundGems.length) {

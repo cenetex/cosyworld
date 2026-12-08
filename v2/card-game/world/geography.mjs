@@ -29,7 +29,7 @@ import { nameOf, places } from "./catalog.mjs";
 import { baseExits, stationCandidates, limitedExits } from "./station.mjs";
 import { wayfinderExit } from "./elysium-travel.mjs";
 import { coordinateScenery } from "./elysium-coordinates.mjs";
-import { wildernessGateExits, wildernessScenery } from "./wilderness.mjs";
+import { expeditionLocksExits, wildernessGateExits, wildernessScenery } from "./wilderness.mjs";
 
 export const placeText = (s, place) =>
   [
@@ -78,6 +78,7 @@ function ordinaryExits(s, place, actor, previous, withGuide) {
   return limitedExits(s, place, rawOrdinaryExits(s, place, actor, previous, withGuide));
 }
 export function exits(s, place, actor = null, previous = null, withGuide = false) {
+  if (expeditionLocksExits(s, place, actor)) return [];
   const ways = [...ordinaryExits(s, place, actor, previous, withGuide)];
   // A guardable way, and the way back through it (rules 100).
   for (const to of guardedExits(s, place))
