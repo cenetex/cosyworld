@@ -447,7 +447,7 @@ export const packDiscovered = (s, packId) =>
   (packId === ELYSIUM_PACK && humanAvatarIds.some((id) =>
     s.actors[id]?.visited?.includes(ELYSIUM_ENTRY))) ||
   Object.values(s.wilderness?.active || {}).some((e) =>
-    packPlaces[s.wilderness?.roads?.[e.roadId]?.layers?.[e.depth]?.room]?.packId === packId) ||
+    packPlaces[e.stops?.[e.depth - 1]?.room]?.packId === packId) ||
   crossings.some(
     (c) =>
       c.packId === packId &&

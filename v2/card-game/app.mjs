@@ -141,7 +141,7 @@ import {
   isSceneText,
   nextSpeaker,
   selectedHandItem,
-  placeCardArt,
+  placeCardArt, wayCarving,
   lampLitHere,
 } from "./scene.mjs";
 import {
@@ -457,7 +457,7 @@ const cardArt = (id) => (fateCardOf(world, id) ? `./assets/fates/${fateCardOf(wo
 // A place card shows that place as you would find it there: the same
 // painting the action beat shows, so a destination card shows where you are
 // going (the ship's deck from its berth), lit for the hour and weather.
-const placeArt = (id) => placeCardArt(world, id, cardIsCovered);
+const placeArt = (id) => wayCarving(world, id) ?? placeCardArt(world, id, cardIsCovered);
 const pipPrelude = () => startingPip && !world.opening;
 // The printed card says "Wants Lamp": a visitor with it in hand already knows
 // Pip and the Lamp, so both are known cards from the first look.
@@ -477,7 +477,7 @@ const handCard = (id) =>
   $("hand").querySelector(`.card[data-card="${id}"], .card[data-quest-id="${id}"]`);
 const CARD_BACK = "./assets/card-back.webp";
 const cardBackImage = (src = CARD_BACK) => `url("${imageUrl(src, "card")}")`;
-const cardBack = (id) => isLockedBox(world, id) ? LOCKED_BACK : CARD_BACK;
+const cardBack = (id) => isLockedBox(world, id) ? (wayCarving(world, id) ?? LOCKED_BACK) : CARD_BACK;
 const visibleText = (text, line) => elysiumPortrait.text(coveredText(world, text, cardIsClosed, line));
 const displayName = (id) => fateName(fateCardOf(world, id)?.fate) ?? elysiumPortrait.name(id) ?? solarForm(world, id)?.name ?? nameOf(id);
 const voidSpeaker = (id) => id && !cardIsCovered(id) && elysiumPortrait.name(id);

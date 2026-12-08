@@ -1,10 +1,10 @@
-// Procedural 3-depth Wilderness Expedition engine (QuickJS deterministic).
+// Procedural Wilderness Expedition engine (QuickJS deterministic).
 // - Depth 0 (Roads): Grain, Grapes, Figs regrow on roads so Myrto's Travel Provisions never deadlock.
-// - Depth 1..3: Each layer costs 1 Travel Provisions (greek-provisions, consumed) and has
-//   1 Doorway (key item or companion), 1 Monster (Standoff; defeat knocks back to Road & drops 1 item),
-//   and 1 Clearing holding scattered goods, Listener offerings (Depth 3), and lost gear.
-// - Bringing 1 Travel Provisions to a cleared Depth 3 blazes a persistent Wilderness Gate to another
-//   distant location, creating a web of trails shared via CosyWorld's gossip/rumour system.
+// - The way in is a door: a sealed crossing into a wilderness room. While it stands open,
+//   1 Travel Provisions (greek-provisions, consumed) feeds one journey of 3 stops, made for
+//   that traveler on entry. A stop has 1 Doorway (key item or companion), 1 Monster (Standoff;
+//   defeat knocks back to the door & drops 1 item), and 1 Clearing holding scattered goods,
+//   Listener offerings (Depth 3), and lost gear. A cleared Depth 3 can blaze a Wilderness Gate.
 
 import { bringBack, gone, usedUp, useUp } from "../item-use.mjs";
 import { levelTier } from "../level-tiers.mjs";
@@ -14,6 +14,7 @@ import { ownsGuardShield } from "../guard-shields.mjs";
 import {
   avoidsStandoffs,
   conditionsMet,
+  crossings,
   entityActive,
   packIdOf,
   packOn,
@@ -21,7 +22,7 @@ import {
   packPlaces,
   packThings,
 } from "../pack-registry.mjs";
-import { packDiscovered, runHash } from "../pack-rules.mjs";
+import { markCrossed, packDiscovered, runHash } from "../pack-rules.mjs";
 import { levelOf } from "../want.mjs";
 import { nameOf, places, theName } from "./catalog.mjs";
 import { heldInClearingLoot } from "./gems.mjs";
@@ -124,9 +125,23 @@ export function itemWildernessDepth(itemId) {
   return null;
 }
 
+const CUSTODY = ["item_at", "item_near", "item_present"];
+const DEPTHS = [1, 2, 3];
+
+const doors = () =>
+  crossings.filter((c) => c.sealed && !c.transport && !c.retired && isWildernessRoom(c.to));
+export const wildernessDoor = (from, to) =>
+  doors().find((c) => c.from === from && c.to === to) ?? null;
+const doorStands = (s, door) => entityActive(s, door.from) && entityActive(s, door.to);
+const standingDoor = (s) => doors().find((door) => doorStands(s, door)) ?? null;
+const isDoorKey = (id) =>
+  doors().some((door) => door.requires.some((c) => CUSTODY.includes(c.kind) && c.item === id));
+const doorOpen = (s, door, actor) =>
+  doorStands(s, door) && conditionsMet(s, door.packId, door.requires, actor);
+
 export function ensureWilderness(s) {
   return (s.wilderness ??= {
-    roads: {},
+    finds: { 1: [], 2: [], 3: [] },
     active: {},
     gates: [],
     knownGates: {},
@@ -151,34 +166,32 @@ function pickRoad(s, salt) {
   return roads[runHash(s, `wilderness:road:${salt}:${s.turn}`) % roads.length];
 }
 
-function makeLayer(s, roadId, depth) {
-  const rooms = DEPTH_ROOMS[depth];
-  const monsters = DEPTH_MONSTERS[depth];
-  const h = runHash(s, `wilderness:layer:${roadId}:${depth}`);
-  return {
-    depth,
-    room: rooms[h % rooms.length],
-    doorway: DOORWAYS[(h >>> 4) % DOORWAYS.length].id,
-    monster: monsters[(h >>> 8) % monsters.length],
-    doorOpen: false,
-    monsterCleared: false,
-    loot: [],
-  };
+function makeJourney(s, actor, from) {
+  const taken = new Set(
+    Object.entries(s.wilderness?.active || {})
+      .filter(([id]) => id !== actor)
+      .flatMap(([, journey]) => journey.stops.map((stop) => stop.room)),
+  );
+  const stops = DEPTHS.map((depth) => {
+    const free = DEPTH_ROOMS[depth].filter((room) => !taken.has(room));
+    const rooms = free.length ? free : DEPTH_ROOMS[depth];
+    const monsters = DEPTH_MONSTERS[depth];
+    const h = runHash(s, `wilderness:journey:${actor}:${s.turn}:${depth}`);
+    return {
+      depth,
+      room: rooms[h % rooms.length],
+      doorway: DOORWAYS[(h >>> 4) % DOORWAYS.length].id,
+      monster: monsters[(h >>> 8) % monsters.length],
+      doorOpen: false,
+      monsterCleared: false,
+    };
+  });
+  return { from, depth: 1, stops };
 }
 
-export function ensureRoadSite(s, roadId) {
-  const w = ensureWilderness(s);
-  if (!w.roads[roadId]) {
-    w.roads[roadId] = {
-      roadId,
-      layers: {
-        1: makeLayer(s, roadId, 1),
-        2: makeLayer(s, roadId, 2),
-        3: makeLayer(s, roadId, 3),
-      },
-    };
-  }
-  return w.roads[roadId];
+function keepInWilderness(s, itemId, depth) {
+  const finds = ensureWilderness(s).finds[depth];
+  if (!finds.includes(itemId)) finds.push(itemId);
 }
 
 function spreadWildernessRumour(s, { subject, kind, at, holder = null }) {
@@ -199,22 +212,22 @@ export function scatterConsumedToWilderness(s, itemId) {
   if (!packOn(s, "wilderness") || !packDiscovered(s, "wilderness")) return false;
   const depth = itemWildernessDepth(itemId);
   if (depth === null || !s.items?.[itemId]) return false;
-  const roadId = pickRoad(s, `scatter:${itemId}`);
-  if (!roadId) return false;
 
   if (depth === 0) {
     // Depth 0 staples (Grain, Grapes, Figs) regrow directly on a reachable road.
+    const roadId = pickRoad(s, `scatter:${itemId}`);
+    if (!roadId) return false;
     bringBack(s, itemId, roadId);
     spreadWildernessRumour(s, { subject: itemId, kind: "item", at: roadId });
     return true;
   }
 
-  const site = ensureRoadSite(s, roadId);
-  const layer = site.layers[depth];
-  if (!layer.loot.includes(itemId)) layer.loot.push(itemId);
-  // Keep item out of play until the clearing is reached (stored in layer.loot).
-  useUp(s, itemId, packThings[itemId]?.holder ?? roadId);
-  spreadWildernessRumour(s, { subject: itemId, kind: "item", at: roadId });
+  const door = standingDoor(s);
+  if (!door) return false;
+  // Keep item out of play until a clearing at its depth is reached.
+  keepInWilderness(s, itemId, depth);
+  useUp(s, itemId, packThings[itemId]?.holder ?? door.from);
+  spreadWildernessRumour(s, { subject: itemId, kind: "item", at: door.from });
   return true;
 }
 
@@ -231,29 +244,39 @@ export function scatterWildernessLoot(s) {
       return true;
     },
     placeInWilderness(state, itemId, depth) {
-      const roadId = pickRoad(state, `loot-depth:${depth}:${itemId}`);
-      if (!roadId) return false;
-      const site = ensureRoadSite(state, roadId);
-      const layer = site.layers[depth] ?? site.layers[1];
-      if (!layer.loot.includes(itemId)) layer.loot.push(itemId);
-      useUp(state, itemId, packThings[itemId]?.holder ?? roadId);
-      spreadWildernessRumour(state, { subject: itemId, kind: "item", at: roadId });
+      const door = standingDoor(state);
+      if (!door) return false;
+      keepInWilderness(state, itemId, DEPTHS.includes(depth) ? depth : 1);
+      useUp(state, itemId, packThings[itemId]?.holder ?? door.from);
+      spreadWildernessRumour(state, { subject: itemId, kind: "item", at: door.from });
       return true;
     },
   });
 }
 
-// Items given to the Listener resurface on Depth 3 of a wilderness.
+function reviveGone(s, itemId) {
+  if (!gone(s, itemId)) return;
+  s.gone = s.gone.filter((id) => id !== itemId);
+  if (!s.gone.length) delete s.gone;
+}
+
+// Items given to the Listener resurface at Depth 3; what opens a door, on a road.
 export function recordListenerOffering(s, itemId) {
   if (!packOn(s, "wilderness") || !s.items?.[itemId]) return false;
+  if (isDoorKey(itemId)) {
+    const roadId = pickRoad(s, `listener:${itemId}`);
+    if (!roadId) return false;
+    reviveGone(s, itemId);
+    bringBack(s, itemId, roadId);
+    spreadWildernessRumour(s, { subject: itemId, kind: "item", at: roadId });
+    return true;
+  }
+  const door = standingDoor(s);
+  if (!door) return false;
   const w = ensureWilderness(s);
   if (!w.listenerItems.includes(itemId)) w.listenerItems.push(itemId);
-  const roadId = pickRoad(s, `listener:${itemId}`);
-  if (!roadId) return false;
-  const site = ensureRoadSite(s, roadId);
-  const layer = site.layers[MAX_WILDERNESS_DEPTH];
-  if (!layer.loot.includes(itemId)) layer.loot.push(itemId);
-  spreadWildernessRumour(s, { subject: itemId, kind: "item", at: roadId });
+  keepInWilderness(s, itemId, MAX_WILDERNESS_DEPTH);
+  spreadWildernessRumour(s, { subject: itemId, kind: "item", at: door.from });
   return true;
 }
 
@@ -263,15 +286,14 @@ export function activeExpedition(s, actor) {
 
 export function currentExpeditionLayer(s, actor) {
   const exp = activeExpedition(s, actor);
-  if (!exp) return null;
-  const site = s.wilderness?.roads?.[exp.roadId];
-  return site?.layers?.[exp.depth] ?? null;
+  return exp?.stops?.[exp.depth - 1] ?? null;
 }
 
-export function roadHasWilderness(s, roadId) {
-  const site = s.wilderness?.roads?.[roadId];
-  if (!site) return false;
-  return [1, 2, 3].some((d) => site.layers[d]?.loot?.length > 0);
+// What a traveler at an open door still lacks to go through it, as a want.
+export function expeditionWant(s, actor, to) {
+  const door = wildernessDoor(s.actors?.[actor]?.place, to);
+  if (!door || !packOn(s, "wilderness") || !doorOpen(s, door, actor)) return null;
+  return actorCarries(s, actor, PROVISIONS_ID) ? null : { kind: "item", target: PROVISIONS_ID };
 }
 
 export const heldInWilderness = heldInClearingLoot;
@@ -286,8 +308,8 @@ export function clearPackExpeditions(s, packId) {
   const active = s?.wilderness?.active;
   if (!active || typeof active !== "object") return;
   for (const [actorId, exp] of Object.entries(active)) {
-    const room = s.wilderness?.roads?.[exp?.roadId]?.layers?.[exp?.depth]?.room;
-    if (packIdOf(room) === packId || packIdOf(exp?.roadId) === packId) {
+    const room = exp?.stops?.[exp.depth - 1]?.room;
+    if (packIdOf(room) === packId || packIdOf(exp?.from) === packId) {
       delete active[actorId];
     }
   }
@@ -296,15 +318,10 @@ export function clearPackExpeditions(s, packId) {
 const inStandoff = (s, id) =>
   Boolean((s.standoffs || []).some((c) => Object.hasOwn(c.resolve || {}, id)));
 
-function otherActiveOnLayer(s, actor, roadId, depth) {
-  return Object.entries(s.wilderness?.active || {}).some(
-    ([id, exp]) => id !== actor && exp?.roadId === roadId && exp?.depth === depth,
-  );
-}
-
 function isProtectedDrop(s, actor, id) {
   const thing = packThings[id];
   if (!thing || PROTECTED_DROP_ITEMS.has(id) || thing.locked || thing.sealed) return true;
+  if (isDoorKey(id)) return true;
   if (ownsGuardShield(actor, id) || isDoomCard(id) || isElysiumModelToken(id)) return true;
   return Boolean(
     thing.reservedUntil?.length && !conditionsMet(s, thing.packId, thing.reservedUntil),
@@ -340,27 +357,25 @@ function dropCarriedItemToWilderness(s, actor, layer) {
   const pool = carriedItems(s, actor).filter((id) => !isProtectedDrop(s, actor, id));
   if (!pool.length) return null;
   const chosen = pool[runHash(s, `wilderness:drop:${actor}:${s.turn}:${layer.depth}`) % pool.length];
-  if (!layer.loot.includes(chosen)) layer.loot.push(chosen);
+  keepInWilderness(s, chosen, layer.depth);
   useUp(s, chosen, packThings[chosen].holder);
-  spreadWildernessRumour(s, { subject: chosen, kind: "item", at: activeExpedition(s, actor)?.roadId });
+  spreadWildernessRumour(s, { subject: chosen, kind: "item", at: activeExpedition(s, actor)?.from });
   return chosen;
 }
 
 function revealClearingLoot(s, layer, winner = null) {
   const revealed = [];
-  for (const itemId of layer.loot) {
+  const finds = ensureWilderness(s).finds;
+  for (const itemId of finds[layer.depth]) {
     if (!s.items?.[itemId]) continue;
     // Never yank an item that is already active elsewhere in the world.
     if (!usedUp(s, itemId) && !gone(s, itemId)) continue;
     // Revive Listener offerings out of s.gone as well as s.usedUp!
-    if (gone(s, itemId)) {
-      s.gone = s.gone.filter((id) => id !== itemId);
-      if (!s.gone.length) delete s.gone;
-    }
+    reviveGone(s, itemId);
     bringBack(s, itemId, layer.room);
     revealed.push(itemId);
   }
-  layer.loot = [];
+  finds[layer.depth] = [];
   if (s.wilderness?.listenerItems?.length) {
     s.wilderness.listenerItems = s.wilderness.listenerItems.filter(
       (id) => !revealed.includes(id),
@@ -486,9 +501,6 @@ export function wildernessGateExits(s, place, actor) {
 
 export function wildernessScenery(s, place, actor) {
   const lines = [];
-  if (isRoadPlace(place) && roadHasWilderness(s, place)) {
-    lines.push("A wild trail branches off the road into deep country; bring Travel Provisions to enter.");
-  }
   const exp = activeExpedition(s, actor);
   if (exp) {
     const layer = currentExpeditionLayer(s, actor);
@@ -509,7 +521,7 @@ export function wildernessScenery(s, place, actor) {
   return lines;
 }
 
-// Actions offered on roads and inside active wilderness expeditions.
+// Actions offered at an open door and inside active wilderness expeditions.
 export function wildernessActions(s, actor, offer) {
   if (!packOn(s, "wilderness")) return [];
   const here = s.actors?.[actor]?.place;
@@ -520,25 +532,26 @@ export function wildernessActions(s, actor, offer) {
   const currentLayer = currentExpeditionLayer(s, actor);
   const inExpeditionRoom = Boolean(exp && currentLayer && currentLayer.room === here);
 
-  // 1. On any Road: spend Myrto's Travel Provisions to enter Depth 1.
-  if (!inExpeditionRoom && isRoadPlace(here) && hasProvisions) {
-    const a = offer(
-      "expedition",
-      actor,
-      PROVISIONS_ID,
-      here,
-      `${nameOf(actor)} packs Travel Provisions and strikes off ${nameOf(here)} into the wilderness.`,
-      [PROVISIONS_ID, here],
-    );
-    a.phase = "enter";
-    a.label = roadHasWilderness(s, here)
-      ? "Enter wilderness (spend Provisions)"
-      : "Explore wilderness (spend Provisions)";
-    a.key = `expedition:enter:${actor}:${here}`;
-    out.push(a);
+  // 1. At an open door: spend Myrto's Travel Provisions to begin a journey.
+  if (!inExpeditionRoom) {
+    if (!hasProvisions) return out;
+    for (const door of doors()) {
+      if (door.from !== here || !doorOpen(s, door, actor)) continue;
+      const a = offer(
+        "expedition",
+        actor,
+        null,
+        door.to,
+        `${nameOf(actor)} packs Travel Provisions and strikes off ${nameOf(here)} into the wilderness.`,
+        [door.to],
+      );
+      a.phase = "enter";
+      a.label = "Enter wilderness (spend Provisions)";
+      a.key = `expedition:enter:${actor}:${door.to}`;
+      out.push(a);
+    }
+    return out;
   }
-
-  if (!inExpeditionRoom) return out;
   const layer = currentLayer;
 
   // 2. Beat 1 — Doorway puzzle (Key item / Companion / Force / Retreat)
@@ -605,18 +618,18 @@ export function wildernessActions(s, actor, offer) {
     }
   } else {
     // 4. Beat 3 — Clearing cleared: push deeper or blaze a Depth-3 Gate!
-    if (layer.depth < MAX_WILDERNESS_DEPTH && hasProvisions) {
+    if (layer.depth < MAX_WILDERNESS_DEPTH) {
       const nextDepth = layer.depth + 1;
       const push = offer(
         "expedition",
         actor,
-        PROVISIONS_ID,
+        null,
         here,
-        `${nameOf(actor)} spends Travel Provisions and pushes deeper into Depth ${nextDepth}.`,
-        [PROVISIONS_ID, here],
+        `${nameOf(actor)} pushes deeper into Depth ${nextDepth}.`,
+        [here],
       );
       push.phase = "descend";
-      push.label = `Push to Depth ${nextDepth} (spend Provisions)`;
+      push.label = `Push to Depth ${nextDepth}`;
       push.key = `expedition:descend:${actor}:${nextDepth}`;
       out.push(push);
     }
@@ -636,18 +649,18 @@ export function wildernessActions(s, actor, offer) {
     }
   }
 
-  // Safe return to the starting road (available whenever not locked in a fight).
+  // Safe return to the door (available whenever not locked in a fight).
   const back = offer(
     "expedition",
     actor,
     null,
-    exp.roadId,
-    `${nameOf(actor)} returns along the trail to ${nameOf(exp.roadId)}.`,
-    [exp.roadId],
+    exp.from,
+    `${nameOf(actor)} returns along the trail to ${nameOf(exp.from)}.`,
+    [exp.from],
   );
   back.phase = "retreat";
-  back.label = `Return to ${nameOf(exp.roadId)}`;
-  back.key = `expedition:retreat:${actor}:${exp.roadId}`;
+  back.label = `Return to ${nameOf(exp.from)}`;
+  back.key = `expedition:retreat:${actor}:${exp.from}`;
   out.push(back);
 
   return out;
@@ -660,17 +673,13 @@ export function applyWildernessAction(s, a, { consumeItem, startStandoff }) {
   const who = nameOf(actor);
 
   if (a.phase === "enter") {
-    const roadId = s.actors[actor].place;
+    const from = s.actors[actor].place;
     consumeItem(s, PROVISIONS_ID);
-    const site = ensureRoadSite(s, roadId);
-    const layer = site.layers[1];
-    // Reset doorway/monster for a fresh expedition if previously cleared and unoccupied.
-    if (layer.monsterCleared && !otherActiveOnLayer(s, actor, roadId, 1)) {
-      layer.doorOpen = false;
-      layer.monsterCleared = false;
-    }
+    const journey = makeJourney(s, actor, from);
+    w.active[actor] = journey;
+    markCrossed(s, from, a.target);
+    const layer = journey.stops[0];
     moveActor(s, actor, layer.room);
-    w.active[actor] = { roadId, depth: 1 };
     return `${who} spends Travel Provisions and enters ${nameOf(layer.room)} (Depth 1).`;
   }
 
@@ -694,11 +703,11 @@ export function applyWildernessAction(s, a, { consumeItem, startStandoff }) {
       return `${who} forces the passage open! Beyond it, ${nameOf(layer.monster)} blocks the clearing!`;
     }
     const dropped = dropCarriedItemToWilderness(s, actor, layer);
-    moveActor(s, actor, exp.roadId);
+    moveActor(s, actor, exp.from);
     delete w.active[actor];
     return dropped
-      ? `${who} slips forcing the passage and falls back to ${nameOf(exp.roadId)}, losing ${theName(dropped)} to the wilderness.`
-      : `${who} slips forcing the passage and falls back to ${nameOf(exp.roadId)}.`;
+      ? `${who} slips forcing the passage and falls back to ${nameOf(exp.from)}, losing ${theName(dropped)} to the wilderness.`
+      : `${who} slips forcing the passage and falls back to ${nameOf(exp.from)}.`;
   }
 
   if (a.phase === "engage-monster") {
@@ -746,31 +755,25 @@ export function applyWildernessAction(s, a, { consumeItem, startStandoff }) {
   }
 
   if (a.phase === "descend") {
-    consumeItem(s, PROVISIONS_ID);
     const nextDepth = layer.depth + 1;
-    const site = ensureRoadSite(s, exp.roadId);
-    const nextLayer = site.layers[nextDepth];
-    if (nextLayer.monsterCleared && !otherActiveOnLayer(s, actor, exp.roadId, nextDepth)) {
-      nextLayer.doorOpen = false;
-      nextLayer.monsterCleared = false;
-    }
+    const nextLayer = exp.stops[nextDepth - 1];
     exp.depth = nextDepth;
     moveActor(s, actor, nextLayer.room);
-    return `${who} spends Travel Provisions and pushes into ${nameOf(nextLayer.room)} (Depth ${nextDepth}).`;
+    return `${who} pushes into ${nameOf(nextLayer.room)} (Depth ${nextDepth}).`;
   }
 
   if (a.phase === "blaze-gate") {
-    const dest = pickGateDestination(s, exp.roadId);
+    const dest = pickGateDestination(s, exp.from);
     if (!dest) {
-      moveActor(s, actor, exp.roadId);
+      moveActor(s, actor, exp.from);
       delete w.active[actor];
-      return `${who} charts the ridge, though every far trail is already open, and returns to ${nameOf(exp.roadId)}.`;
+      return `${who} charts the ridge, though every far trail is already open, and returns to ${nameOf(exp.from)}.`;
     }
     consumeItem(s, PROVISIONS_ID);
-    const gateId = `gate:${exp.roadId}:${dest}:${w.gates.length + 1}`;
+    const gateId = `gate:${exp.from}:${dest}:${w.gates.length + 1}`;
     const gate = {
       id: gateId,
-      fromRoad: exp.roadId,
+      fromRoad: exp.from,
       toPlace: dest,
       pioneeredBy: actor,
       turn: s.turn,
@@ -782,22 +785,22 @@ export function applyWildernessAction(s, a, { consumeItem, startStandoff }) {
       if (id !== actor && !isWildernessMonster(id) && other.place === layer.room)
         learnWildernessGate(s, id, gateId);
     }
-    spreadWildernessRumour(s, { subject: dest, kind: "place", at: exp.roadId, holder: actor });
+    spreadWildernessRumour(s, { subject: dest, kind: "place", at: exp.from, holder: actor });
     moveActor(s, actor, dest);
     delete w.active[actor];
-    return `${who} blazes a wilderness gate from ${nameOf(exp.roadId)} straight through to ${nameOf(dest)}!`;
+    return `${who} blazes a wilderness gate from ${nameOf(exp.from)} straight through to ${nameOf(dest)}!`;
   }
 
   if (a.phase === "retreat") {
-    moveActor(s, actor, exp.roadId);
+    moveActor(s, actor, exp.from);
     delete w.active[actor];
-    return `${who} returns safely to ${nameOf(exp.roadId)}.`;
+    return `${who} returns safely to ${nameOf(exp.from)}.`;
   }
 
   return a.text;
 }
 
-// Standoff hooks: winning unlocks the clearing & drops loot; losing knocks back to Road & loses 1 item!
+// Standoff hooks: winning unlocks the clearing & drops loot; losing knocks back to the door & loses 1 item!
 export function settleWildernessCombat(s, winner, loser, conflict = null) {
   const w = s.wilderness;
   if (!w) return null;
@@ -843,16 +846,16 @@ export function settleWildernessCombat(s, winner, loser, conflict = null) {
     const layer = currentExpeditionLayer(s, loser);
     if (!exp || !layer) return null;
     const dropped = dropCarriedItemToWilderness(s, loser, layer);
-    moveActor(s, loser, exp.roadId);
+    moveActor(s, loser, exp.from);
     delete w.active[loser];
     dismissLayerMonster(s, winner);
     return {
       kind: "traveler-knockback",
-      roadId: exp.roadId,
+      from: exp.from,
       dropped,
       text: dropped
-        ? ` ${nameOf(winner)} knocks ${nameOf(loser)} back to ${nameOf(exp.roadId)}; ${theName(dropped)} is lost to the wilderness.`
-        : ` ${nameOf(winner)} knocks ${nameOf(loser)} back to ${nameOf(exp.roadId)}.`,
+        ? ` ${nameOf(winner)} knocks ${nameOf(loser)} back to ${nameOf(exp.from)}; ${theName(dropped)} is lost to the wilderness.`
+        : ` ${nameOf(winner)} knocks ${nameOf(loser)} back to ${nameOf(exp.from)}.`,
     };
   }
 
@@ -861,16 +864,32 @@ export function settleWildernessCombat(s, winner, loser, conflict = null) {
 
 const plainObject = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
 
+const itemList = (s, list) =>
+  Array.isArray(list) &&
+  list.every((id) => typeof id === "string" && Object.hasOwn(s.items || {}, id));
+
+function validStop(stop, i) {
+  return (
+    plainObject(stop) &&
+    stop.depth === i + 1 &&
+    Object.hasOwn(places, stop.room) &&
+    DOORWAYS.some((d) => d.id === stop.doorway) &&
+    WILDERNESS_MONSTER_IDS.has(stop.monster) &&
+    typeof stop.doorOpen === "boolean" &&
+    typeof stop.monsterCleared === "boolean"
+  );
+}
+
 export function validWilderness(s) {
   if (s.wilderness === undefined) return true;
   const w = s.wilderness;
   if (
     !plainObject(w) ||
-    !plainObject(w.roads) ||
+    !plainObject(w.finds) ||
     !plainObject(w.active) ||
     !Array.isArray(w.gates) ||
     !plainObject(w.knownGates) ||
-    !Array.isArray(w.listenerItems)
+    !itemList(s, w.listenerItems)
   )
     return false;
   if (
@@ -878,34 +897,20 @@ export function validWilderness(s) {
     (!Array.isArray(w.scatteredTables) || w.scatteredTables.some((id) => typeof id !== "string"))
   )
     return false;
-  if (w.listenerItems.some((id) => typeof id !== "string" || !Object.hasOwn(s.items || {}, id)))
+  if (
+    Object.keys(w.finds).length !== DEPTHS.length ||
+    DEPTHS.some((depth) => !itemList(s, w.finds[depth]))
+  )
     return false;
-  for (const [roadId, site] of Object.entries(w.roads)) {
-    if (!Object.hasOwn(places, roadId) || !plainObject(site) || !plainObject(site.layers))
-      return false;
-    for (const d of [1, 2, 3]) {
-      const layer = site.layers[d];
-      if (
-        !plainObject(layer) ||
-        layer.depth !== d ||
-        !Object.hasOwn(places, layer.room) ||
-        !WILDERNESS_MONSTER_IDS.has(layer.monster) ||
-        typeof layer.doorOpen !== "boolean" ||
-        typeof layer.monsterCleared !== "boolean" ||
-        !Array.isArray(layer.loot) ||
-        layer.loot.some((id) => typeof id !== "string" || !Object.hasOwn(s.items || {}, id))
-      )
-        return false;
-    }
-  }
   for (const [actorId, exp] of Object.entries(w.active)) {
     if (
       !Object.hasOwn(s.actors || {}, actorId) ||
       !plainObject(exp) ||
-      !Object.hasOwn(places, exp.roadId) ||
-      !Number.isInteger(exp.depth) ||
-      exp.depth < 1 ||
-      exp.depth > MAX_WILDERNESS_DEPTH
+      !Object.hasOwn(places, exp.from) ||
+      !DEPTHS.includes(exp.depth) ||
+      !Array.isArray(exp.stops) ||
+      exp.stops.length !== DEPTHS.length ||
+      !exp.stops.every(validStop)
     )
       return false;
   }

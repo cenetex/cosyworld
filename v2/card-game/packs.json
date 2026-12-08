@@ -27788,9 +27788,30 @@
           "text": "A slender silver circlet woven like frosted pine boughs tipped with ice-star crystals.",
           "persona": "A legendary alpine circlet wrought like frosted pine needles and pale stars. Treasured above ordinary goods in trade and at wilderness shrines.",
           "seed": "A slender silver circlet woven like frosted pine boughs."
+        },
+        "wilderness-earth-orb": {
+          "name": "Earth Orb",
+          "holder": "wilderness-mossy-crossroads",
+          "startsUsed": true,
+          "art": "assets/wilderness/orb-earth.webp",
+          "text": "A glass orb holding roots, moss and one green shoot, warm as sunlit soil.",
+          "persona": "A clear glass orb with a small living hillside inside: twisted roots, mossy stone and a green shoot. It fits the round socket of a carved oak box.",
+          "seed": "A glass orb holding roots, moss and a green shoot."
         }
       },
       "lootTables": {
+        "wilderness-earth-orb": {
+          "scatter": {
+            "road": 1,
+            "wilderness": false
+          },
+          "entries": [
+            {
+              "item": "wilderness-earth-orb",
+              "weight": 1
+            }
+          ]
+        },
         "wilderness-treasures": {
           "scatter": {
             "road": 1,
@@ -27967,7 +27988,7 @@
       },
       "bridge": {
         "id": "lonely-forest-wilderness",
-        "description": "Beyond the Moonlit Trail, an old mossy footpath opens onto the Mossy Crossroads of the Deep Wilderness. The crossroads keep a free path back to the Moonlit Trail."
+        "description": "Among the oak roots of the Moonlit Trail stands the earth door, a carved oak box with a round socket. While the Earth Orb lies on the trail beside it, Travel Provisions carry one traveler through into the Deep Wilderness. The way back to the Moonlit Trail is always open."
       },
       "crossings": [
         {
@@ -27975,13 +27996,24 @@
           "from": "forest-trail",
           "to": "wilderness-mossy-crossroads",
           "travelers": "player",
-          "travel": "out onto the mossy wilderness trail",
-          "requires": [],
+          "travel": "through the carved oak door",
+          "requires": [
+            {
+              "kind": "item_at",
+              "item": "wilderness-earth-orb",
+              "place": "forest-trail"
+            }
+          ],
           "scenery": {
-            "open": "A weathered footpath winds beyond the trees toward the Mossy Crossroads.",
-            "cardArt": "assets/wilderness/mossy-crossroads.webp",
-            "cardName": "Mossy Crossroads"
-          }
+            "open": "A carved oak box stands among the roots. A star burns in its round socket.",
+            "closed": "A carved oak box stands among the roots. Its round socket is empty.",
+            "cardName": "Earth Door",
+            "carving": {
+              "shut": "assets/wilderness/door-earth-locked.webp",
+              "open": "assets/wilderness/door-earth-open.webp"
+            }
+          },
+          "sealed": {}
         },
         {
           "id": "wilderness-crossroads-forest-trail",

@@ -13,29 +13,185 @@ import {
   activeExpedition,
   currentExpeditionLayer,
   exits,
+  expeditionWant,
   packDefinition,
   packPlaces,
   wildernessGateExits,
 } from "../v2/card-game/rules.mjs";
+import { availableCards, cardActions, lockWords, shutBoxes } from "../v2/card-game/cards.mjs";
+import { LOCKED_BOX } from "../v2/card-game/locked-box.mjs";
+import { wayCarving } from "../v2/card-game/scene.mjs";
 import { consume } from "../v2/card-game/pack-items.mjs";
+import { validatePackDefinition } from "../v2/card-game/pack-registry.mjs";
 import {
+  DEPTH_MONSTERS,
+  DEPTH_ROOMS,
   DOORWAYS,
   MYRTO_ID,
   PROVISIONS_ID,
   WILDERNESS_MONSTER_IDS,
-  ensureRoadSite,
+  applyWildernessAction,
+  heldInWilderness,
   isRoadPlace,
   recordListenerOffering,
-  roadHasWilderness,
   settleWildernessCombat,
   validWilderness,
 } from "../v2/card-game/world/wilderness.mjs";
 import { arrowDeath } from "../v2/card-game/world/bow.mjs";
-import { backdrop } from "../v2/card-game/scene.mjs";
 import stageLight from "../v2/card-game/stage-light.json" with { type: "json" };
 import worldStaging from "../v2/card-game/assets/staging/worlds.json" with { type: "json" };
 
 const CARD_GAME_DIR = path.resolve("v2/card-game");
+
+// Journey rules on a made-up state: two travelers standing where a door is.
+const DOOR_PLACE = "test-door-place";
+function synthetic() {
+  const actors = {
+    "test-ann": { place: DOOR_PLACE },
+    "test-bo": { place: DOOR_PLACE },
+  };
+  for (const id of WILDERNESS_MONSTER_IDS) actors[id] = { place: "test-den" };
+  return {
+    turn: 5,
+    run: { seed: 31 },
+    actors,
+    items: { "test-find": { holder: "test-shelf", history: [] } },
+    usedUp: ["test-find"],
+    standoffs: [],
+    peaceUntil: {},
+  };
+}
+function enter(s, actor, eaten = []) {
+  applyWildernessAction(
+    s,
+    { actor, phase: "enter", target: "test-beyond", text: "" },
+    { consumeItem: (_, id) => eaten.push(id) },
+  );
+  return eaten;
+}
+const act = (s, actor, phase, eaten = []) =>
+  applyWildernessAction(s, { actor, phase, text: "" }, { consumeItem: (_, id) => eaten.push(id) });
+
+describe("a wilderness journey", () => {
+  it("spends one Provisions and saves three stops on the traveler who enters", () => {
+    const s = synthetic();
+    expect(enter(s, "test-ann")).toEqual([PROVISIONS_ID]);
+    const journey = activeExpedition(s, "test-ann");
+    expect(journey.from).toBe(DOOR_PLACE);
+    expect(journey.depth).toBe(1);
+    expect(journey.stops.map((stop) => stop.depth)).toEqual([1, 2, 3]);
+    for (const stop of journey.stops) {
+      expect(DEPTH_ROOMS[stop.depth]).toContain(stop.room);
+      expect(DEPTH_MONSTERS[stop.depth]).toContain(stop.monster);
+      expect(DOORWAYS.map((d) => d.id)).toContain(stop.doorway);
+      expect(stop).toMatchObject({ doorOpen: false, monsterCleared: false });
+    }
+    expect(s.actors["test-ann"].place).toBe(journey.stops[0].room);
+    expect(activeExpedition(s, "test-bo")).toBeNull();
+    expect(s.actors["test-bo"].place).toBe(DOOR_PLACE);
+  });
+
+  it("gives travelers who enter apart their own journeys in rooms of their own", () => {
+    const s = synthetic();
+    enter(s, "test-ann");
+    enter(s, "test-bo");
+    const ann = activeExpedition(s, "test-ann");
+    const bo = activeExpedition(s, "test-bo");
+    expect(bo).not.toBe(ann);
+    const annRooms = ann.stops.map((stop) => stop.room);
+    for (const stop of bo.stops) expect(annRooms).not.toContain(stop.room);
+    ann.stops[0].doorOpen = true;
+    expect(bo.stops[0].doorOpen).toBe(false);
+  });
+
+  it("goes deeper without more Provisions, and leaving ends it", () => {
+    const s = synthetic();
+    const eaten = enter(s, "test-ann");
+    const before = structuredClone(activeExpedition(s, "test-ann").stops);
+    currentExpeditionLayer(s, "test-ann").doorOpen = true;
+    currentExpeditionLayer(s, "test-ann").monsterCleared = true;
+    act(s, "test-ann", "descend", eaten);
+    expect(eaten).toHaveLength(1);
+    expect(activeExpedition(s, "test-ann").depth).toBe(2);
+    expect(s.actors["test-ann"].place).toBe(before[1].room);
+    expect(currentExpeditionLayer(s, "test-ann")).toEqual(before[1]);
+
+    act(s, "test-ann", "retreat", eaten);
+    expect(activeExpedition(s, "test-ann")).toBeNull();
+    expect(s.actors["test-ann"].place).toBe(DOOR_PLACE);
+    expect(eaten).toHaveLength(1);
+  });
+
+  it("needs Provisions again for each new journey", () => {
+    const s = synthetic();
+    const eaten = enter(s, "test-ann");
+    act(s, "test-ann", "retreat", eaten);
+    s.turn += 4;
+    enter(s, "test-ann", eaten);
+    expect(eaten).toEqual([PROVISIONS_ID, PROVISIONS_ID]);
+    expect(activeExpedition(s, "test-ann").depth).toBe(1);
+    expect(currentExpeditionLayer(s, "test-ann")).toMatchObject({
+      doorOpen: false,
+      monsterCleared: false,
+    });
+  });
+
+  it("opens the clearing to whoever beats its monster and lays out what the depth holds", () => {
+    const s = synthetic();
+    enter(s, "test-ann");
+    const stop = currentExpeditionLayer(s, "test-ann");
+    stop.doorOpen = true;
+    s.wilderness.finds[1].push("test-find");
+    expect(heldInWilderness(s, "test-find")).toBe(true);
+    const settled = settleWildernessCombat(s, "test-ann", stop.monster, {
+      location: stop.room,
+      resolve: { "test-ann": 4, [stop.monster]: 0 },
+    });
+    expect(settled.kind).toBe("monster-defeated");
+    expect(settled.revealed).toContain("test-find");
+    expect(stop.monsterCleared).toBe(true);
+    expect(s.items["test-find"].holder).toBe(stop.room);
+    expect(s.usedUp).not.toContain("test-find");
+    expect(s.wilderness.finds[1]).toEqual([]);
+    expect(heldInWilderness(s, "test-find")).toBe(false);
+  });
+
+  it("sends a beaten traveler back to the door and ends the journey", () => {
+    const s = synthetic();
+    enter(s, "test-ann");
+    const stop = currentExpeditionLayer(s, "test-ann");
+    const settled = settleWildernessCombat(s, stop.monster, "test-ann");
+    expect(settled).toMatchObject({ kind: "traveler-knockback", from: DOOR_PLACE });
+    expect(s.actors["test-ann"].place).toBe(DOOR_PLACE);
+    expect(activeExpedition(s, "test-ann")).toBeNull();
+  });
+
+  it("rejects a saved wilderness of the wrong shape", () => {
+    const s = synthetic();
+    const fresh = { finds: { 1: [], 2: [], 3: [] }, active: {}, gates: [], knownGates: {}, listenerItems: [] };
+    expect(validWilderness({ ...s, wilderness: fresh })).toBe(true);
+    expect(validWilderness({ ...s, wilderness: { ...fresh, finds: { 1: [], 2: [] } } })).toBe(false);
+    expect(validWilderness({ ...s, wilderness: { ...fresh, finds: { 1: ["test-none"], 2: [], 3: [] } } })).toBe(false);
+    expect(validWilderness({ ...s, wilderness: { ...fresh, finds: undefined, roads: {} } })).toBe(false);
+    enter(s, "test-ann");
+    const journey = activeExpedition(s, "test-ann");
+    expect(
+      validWilderness({
+        ...s,
+        wilderness: { ...fresh, active: { "test-ann": { ...journey, stops: journey.stops.slice(0, 2) } } },
+      }),
+    ).toBe(false);
+    expect(
+      validWilderness({
+        wilderness: { finds: null, active: null, gates: [], knownGates: null, listenerItems: [] },
+      }),
+    ).toBe(false);
+  });
+});
+
+const DOOR = "wilderness-mossy-crossroads";
+const DOOR_AT = "forest-trail";
+const ORB = "wilderness-earth-orb";
 
 function giveItem(world, itemId, holder) {
   world.usedUp = (world.usedUp || []).filter((id) => id !== itemId);
@@ -54,6 +210,15 @@ function stepAction(world, predicate) {
   validateWorld(res.state);
   return res.state;
 }
+
+function atOpenDoor(options) {
+  const s = createWorld(options);
+  s.actors.vale.place = DOOR_AT;
+  giveItem(s, ORB, DOOR_AT);
+  giveItem(s, PROVISIONS_ID, "vale");
+  return s;
+}
+const enterDoor = (s) => stepAction(s, (a) => a.kind === "expedition" && a.phase === "enter");
 
 function clearCurrentLayer(world) {
   let s = world;
@@ -87,18 +252,17 @@ function clearCurrentLayer(world) {
   return s;
 }
 
-describe("procedural wilderness pack and expedition rules", () => {
+describe("the Deep Wilderness pack and its earth door", () => {
   const pack = packDefinition("wilderness");
   const roomIds = Object.keys(pack.places);
   const monsterIds = Object.keys(pack.avatars);
 
-  it("mounts 12 procedural rooms and 5 inked monster portraits with valid assets, light, and staging", () => {
-    expect(pack).toBeTruthy();
+  it("mounts 12 rooms, 5 monsters, the orb and the door carvings with their art", () => {
     expect(pack.id).toBe("wilderness");
-    expect(pack.entry).toBe("wilderness-mossy-crossroads");
     expect(roomIds).toHaveLength(12);
     expect(monsterIds).toHaveLength(5);
-    expect(DOORWAYS).toHaveLength(5);
+    expect(Object.values(DEPTH_ROOMS).flat().sort()).toEqual([...roomIds].sort());
+    expect([...new Set(Object.values(DEPTH_MONSTERS).flat())].sort()).toEqual([...monsterIds].sort());
 
     for (const id of roomIds) {
       const place = packPlaces[id];
@@ -106,52 +270,102 @@ describe("procedural wilderness pack and expedition rules", () => {
       expect(existsSync(path.join(CARD_GAME_DIR, place.backdrop))).toBe(true);
       expect(stageLight.places[id]?.sky).toBe(1);
       expect(worldStaging.places[id]?.spots?.length).toBeGreaterThanOrEqual(6);
-      expect(place.exits.length).toBeGreaterThanOrEqual(2);
-      expect(place.exits.length).toBeLessThanOrEqual(3);
-      for (const next of place.exits) expect(packPlaces[next].exits).toContain(id);
     }
-
     for (const id of monsterIds) {
       expect(WILDERNESS_MONSTER_IDS.has(id)).toBe(true);
-      const portrait = pack.avatars[id].portrait;
-      expect(portrait).toMatch(/^assets\/wilderness\/monster-[a-z0-9-]+\.webp$/u);
-      expect(existsSync(path.join(CARD_GAME_DIR, portrait))).toBe(true);
+      expect(existsSync(path.join(CARD_GAME_DIR, pack.avatars[id].portrait))).toBe(true);
+    }
+    const door = pack.crossings.find((c) => c.from === DOOR_AT && c.to === DOOR);
+    expect(door.sealed).toEqual({});
+    expect(door.requires).toEqual([{ kind: "item_at", item: ORB, place: DOOR_AT }]);
+    for (const file of [pack.items[ORB].art, door.scenery.carving.shut, door.scenery.carving.open])
+      expect(existsSync(path.join(CARD_GAME_DIR, file))).toBe(true);
+  });
+
+  it("allows a carving only on a sealed crossing, with both images in the pack's folder", () => {
+    const unsealed = structuredClone(pack);
+    delete unsealed.crossings[0].sealed;
+    expect(() => validatePackDefinition(unsealed)).toThrow(/scenery/u);
+    const stray = structuredClone(pack);
+    stray.crossings[0].scenery.carving.shut = "assets/card-back-locked.webp";
+    expect(() => validatePackDefinition(stray)).toThrow(/scenery/u);
+    const half = structuredClone(pack);
+    delete half.crossings[0].scenery.carving.open;
+    expect(() => validatePackDefinition(half)).toThrow(/scenery/u);
+  });
+
+  it("starts the orb on a road, away from the door", () => {
+    for (const seed of [1, 7, 42, 1234]) {
+      const s = createWorld({ seed });
+      expect(s.usedUp).not.toContain(ORB);
+      expect(isRoadPlace(s.items[ORB].holder)).toBe(true);
+      expect(s.items[ORB].holder).not.toBe(DOOR_AT);
     }
   });
 
-  it("reaches every wilderness room from Moonlit Trail and returns cleanly", () => {
-    const start = createWorld();
-    start.actors.vale.place = "forest-trail";
-    const entered = stepAction(
-      start,
-      (a) => a.kind === "move" && a.target === "wilderness-mossy-crossroads",
-    );
-    expect(entered.actors.vale.place).toBe("wilderness-mossy-crossroads");
-    expect(backdrop("wilderness-mossy-crossroads", entered)).toBe(
-      "./assets/wilderness/mossy-crossroads.webp",
-    );
+  it("keeps the door shut until the orb lies beside it, and then asks only for Provisions", () => {
+    let s = createWorld({ seed: 42 });
+    s.actors.vale.place = DOOR_AT;
+    giveItem(s, PROVISIONS_ID, "vale");
+    const known = () => true;
 
-    const seen = new Set(["wilderness-mossy-crossroads"]);
-    const queue = ["wilderness-mossy-crossroads"];
-    while (queue.length) {
-      const here = queue.shift();
-      for (const next of packPlaces[here].exits) {
-        if (!seen.has(next)) {
-          seen.add(next);
-          queue.push(next);
-        }
-      }
-    }
-    expect(seen.size).toBe(12);
+    // Shut: an ordinary locked box, with its own carving and its lock read from the want.
+    expect(shutBoxes(s).map((box) => [box.id, box.kind])).toContainEqual([DOOR, "crossing"]);
+    expect(shutBoxes(s).find((box) => box.id === DOOR).want).toEqual({
+      kind: "place",
+      target: DOOR_AT,
+      step: { verb: "lay", items: [ORB] },
+    });
+    expect(lockWords(s, DOOR, known)).not.toBe(LOCKED_BOX);
+    expect(wayCarving(s, DOOR)).toBe(`./${pack.crossings[0].scenery.carving.shut}`);
+    expect(legalActions(s, "vale").filter((a) => a.target === DOOR)).toEqual([]);
+    expect(legalActions(s, "vale").some((a) => a.kind === "accept" && a.box === DOOR)).toBe(true);
 
-    const returned = stepAction(
-      entered,
-      (a) => a.kind === "move" && a.target === "forest-trail",
-    );
-    expect(returned.actors.vale.place).toBe("forest-trail");
+    // Carrying the orb is not enough: it has to lie at the door.
+    giveItem(s, ORB, "vale");
+    expect(shutBoxes(s).some((box) => box.id === DOOR)).toBe(true);
+    s = stepAction(s, (a) => a.kind === "drop" && a.item === ORB);
+    expect(shutBoxes(s).some((box) => box.id === DOOR)).toBe(false);
+    expect(wayCarving(s, DOOR)).toBe(`./${pack.crossings[0].scenery.carving.open}`);
+    expect(availableCards(s)).toContain(DOOR);
+    expect(legalActions(s, "vale").some((a) => a.kind === "take" && a.item === ORB)).toBe(true);
+
+    // Open: one play, and never a plain walk through.
+    const offered = legalActions(s, "vale").filter((a) => a.target === DOOR);
+    expect(offered.map((a) => [a.kind, a.phase])).toEqual([["expedition", "enter"]]);
+    expect(cardActions(s, [DOOR]).actions).toHaveLength(1);
+
+    // Without Provisions there is no play, and the reason is a want for them.
+    const hungry = structuredClone(s);
+    hungry.items[PROVISIONS_ID].holder = DOOR_AT;
+    expect(legalActions(hungry, "vale").filter((a) => a.target === DOOR)).toEqual([]);
+    expect(expeditionWant(hungry, "vale", DOOR)).toEqual({ kind: "item", target: PROVISIONS_ID });
+    const blocked = cardActions(hungry, [DOOR]);
+    expect(blocked.actions).toEqual([]);
+    expect(blocked.hint).toBeTruthy();
+    expect(expeditionWant(s, "vale", DOOR)).toBeNull();
+
+    // Entering eats the Provisions; taking the orb away later changes nothing begun.
+    s = enterDoor(s);
+    expect(s.usedUp).toContain(PROVISIONS_ID);
+    const journey = structuredClone(activeExpedition(s, "vale"));
+    expect(journey.from).toBe(DOOR_AT);
+    expect(s.actors.vale.place).toBe(journey.stops[0].room);
+    s.items[ORB].holder = "pond";
+    validateWorld(s);
+    expect(activeExpedition(s, "vale")).toEqual(journey);
+    expect(decodeSave(encodeSave(s))).toEqual(s);
+
+    // The way out is open; with the orb gone the door is shut again, Provisions or not.
+    s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "retreat");
+    expect(s.actors.vale.place).toBe(DOOR_AT);
+    expect(activeExpedition(s, "vale")).toBeNull();
+    giveItem(s, PROVISIONS_ID, "vale");
+    expect(shutBoxes(s).some((box) => box.id === DOOR)).toBe(true);
+    expect(legalActions(s, "vale").filter((a) => a.target === DOOR)).toEqual([]);
   });
 
-  it("scatters Grain/Grapes/Figs onto Roads (Depth 0) and Olives/Wool into Depth 1 wildernesses", () => {
+  it("scatters Grain/Grapes/Figs onto Roads (Depth 0) and Olives into the wilderness at Depth 1", () => {
     const s = createWorld();
     s.crossings["forest-trail-wilderness-crossroads"].discovered = true;
     // Depth 0 staple: Grapes regrow on a reachable Road so Travel Provisions never deadlocks.
@@ -159,61 +373,44 @@ describe("procedural wilderness pack and expedition rules", () => {
     expect(s.usedUp.includes("greek-grapes")).toBe(false);
     expect(isRoadPlace(s.items["greek-grapes"].holder)).toBe(true);
 
-    // Depth 1 commodity: Olives scatter into Depth 1 of a reachable Road wilderness.
     consume(s, "greek-agora-olives");
     expect(s.usedUp.includes("greek-agora-olives")).toBe(true);
-    const oliveRoad = Object.keys(s.wilderness.roads).find((r) =>
-      s.wilderness.roads[r].layers[1].loot.includes("greek-agora-olives"),
-    );
-    expect(oliveRoad).toBeTruthy();
-    expect(roadHasWilderness(s, oliveRoad)).toBe(true);
+    expect(s.wilderness.finds[1]).toContain("greek-agora-olives");
+    expect(heldInWilderness(s, "greek-agora-olives")).toBe(true);
     // Myrto learns the rumour!
     expect((s.actors[MYRTO_ID].rumours || []).some((r) => r.subject === "greek-agora-olives")).toBe(
       true,
     );
   });
 
-  it("runs a full 3-depth expedition: consumes Myrto's provisions per layer, recovers Olives + Listener offering, blazes a Gate, and shares it via gossip", () => {
-    let s = createWorld();
-    // Scatter Olives into Depth 1 via real consume() or clean useUp, and Listener offering into Depth 3.
-    const road = "greek-road-thebes";
-    const site = ensureRoadSite(s, road);
-    site.layers[1].loot.push("greek-agora-olives");
+  it("runs a full journey on one Provisions: recovers Olives and a Listener offering, blazes a Gate, and shares it via gossip", () => {
+    let s = atOpenDoor({ seed: 5 });
+    // Olives wait at Depth 1 and a Listener offering at Depth 3.
     s.items["greek-agora-olives"].holder = "greek-athens";
     s.items["greek-agora-olives"].history = [];
     s.usedUp = [...new Set([...s.usedUp, "greek-agora-olives"])].sort();
+    s.wilderness.finds[1].push("greek-agora-olives");
 
-    // Give an item to the Listener so it resurfaces on Depth 3.
     const relic = "greek-household-token";
     s.items[relic].holder = "greek-courtyard";
     s.items[relic].history = [];
     s.usedUp = [...new Set([...s.usedUp, relic])].sort();
     s.gone = [...new Set([...(s.gone || []), relic])].sort();
-    recordListenerOffering(s, relic);
-    if (!site.layers[3].loot.includes(relic)) site.layers[3].loot.push(relic);
+    expect(recordListenerOffering(s, relic)).toBe(true);
+    expect(s.wilderness.finds[3]).toContain(relic);
 
-    // Stand on the Road with Myrto's Travel Provisions.
-    s.actors.vale.place = road;
-    giveItem(s, PROVISIONS_ID, "vale");
+    s = enterDoor(s);
+    const stops = structuredClone(activeExpedition(s, "vale").stops);
 
-    // Enter Depth 1 (consumes Travel Provisions)
-    s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "enter");
-    expect(s.usedUp.includes(PROVISIONS_ID)).toBe(true);
-    expect(activeExpedition(s, "vale")).toEqual({ roadId: road, depth: 1 });
-
-    // Clear Depth 1 (Doorway -> Monster -> Clearing drops Olives!)
     s = clearCurrentLayer(s);
     expect(s.usedUp.includes("greek-agora-olives")).toBe(false);
-    expect(s.items["greek-agora-olives"].holder).toBe(site.layers[1].room);
+    expect(s.items["greek-agora-olives"].holder).toBe(stops[0].room);
 
-    // Descend to Depth 2 (costs another Travel Provisions)
-    giveItem(s, PROVISIONS_ID, "vale");
+    // Going deeper asks for nothing more.
+    expect(s.usedUp).toContain(PROVISIONS_ID);
     s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "descend");
-    expect(activeExpedition(s, "vale").depth).toBe(2);
+    expect(s.actors.vale.place).toBe(stops[1].room);
     s = clearCurrentLayer(s);
-
-    // Descend to Depth 3 (costs a 3rd Travel Provisions)
-    giveItem(s, PROVISIONS_ID, "vale");
     s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "descend");
     expect(activeExpedition(s, "vale").depth).toBe(3);
     s = clearCurrentLayer(s);
@@ -221,37 +418,33 @@ describe("procedural wilderness pack and expedition rules", () => {
     // Listener offering revives cleanly onto the Depth 3 clearing floor!
     expect((s.gone || []).includes(relic)).toBe(false);
     expect(s.usedUp.includes(relic)).toBe(false);
-    expect(s.items[relic].holder).toBe(site.layers[3].room);
+    expect(s.items[relic].holder).toBe(stops[2].room);
 
-    // Spend a 4th Travel Provisions at cleared Depth 3 to blaze a persistent Wilderness Gate!
+    // Spend another Travel Provisions at cleared Depth 3 to blaze a persistent Wilderness Gate!
     giveItem(s, PROVISIONS_ID, "vale");
     s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "blaze-gate");
     expect(s.wilderness.gates).toHaveLength(1);
     const gate = s.wilderness.gates[0];
-    expect(gate.fromRoad).toBe(road);
+    expect(gate.fromRoad).toBe(DOOR_AT);
     expect(s.actors.vale.place).toBe(gate.toPlace);
-    expect(wildernessGateExits(s, gate.toPlace, "vale")).toContain(road);
-    expect(exits(s, gate.toPlace, "vale")).toContain(road);
+    expect(wildernessGateExits(s, gate.toPlace, "vale")).toContain(DOOR_AT);
+    expect(exits(s, gate.toPlace, "vale")).toContain(DOOR_AT);
 
     // Gossip: another traveler doesn't know the gate until talking with Vale!
     const friend = "moth";
     expect(wildernessGateExits(s, gate.toPlace, friend)).toEqual([]);
     s.actors[friend].place = gate.toPlace;
     s = stepAction(s, (a) => a.kind === "talk" && a.target === friend);
-    expect(wildernessGateExits(s, gate.toPlace, friend)).toContain(road);
+    expect(wildernessGateExits(s, gate.toPlace, friend)).toContain(DOOR_AT);
 
-    // Full save/reload roundtrip passes validation.
     expect(decodeSave(encodeSave(s))).toEqual(s);
   });
 
-  it("knocks traveler back to the Road and loses 1 carried item when defeated by a wilderness monster", () => {
-    let s = createWorld();
-    const road = "greek-road-thebes";
-    s.actors.vale.place = road;
-    giveItem(s, PROVISIONS_ID, "vale");
+  it("knocks a beaten traveler back to the door and loses 1 carried item to that depth, never the orb", () => {
+    let s = atOpenDoor();
     giveItem(s, "greek-agora-cheese", "vale");
-
-    s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "enter");
+    s = enterDoor(s);
+    giveItem(s, ORB, "vale");
     const layer = currentExpeditionLayer(s, "vale");
     // Open doorway with a companion (avatar key!)
     s.actors.moth.place = layer.room;
@@ -271,22 +464,19 @@ describe("procedural wilderness pack and expedition rules", () => {
     conflict.covering = {};
     conflict.guarding.vale = false;
     conflict.resolve.vale = 1;
-    // Vale waits a beat; the monster's real AI turn strikes and knocks Vale back to the Road!
+    expect(monster).toBeTruthy();
+    // Vale waits a beat; the monster's real AI turn strikes and knocks Vale back to the door!
     s = stepAction(s, (a) => a.kind === "wait");
 
-    // Vale is knocked straight back to the Road, expedition closed, and Cheese lost to that clearing!
-    expect(s.actors.vale.place).toBe(road);
+    expect(s.actors.vale.place).toBe(DOOR_AT);
     expect(activeExpedition(s, "vale")).toBeNull();
-    expect(s.wilderness.roads[road].layers[1].loot).toContain("greek-agora-cheese");
+    expect(s.wilderness.finds[1]).toEqual(["greek-agora-cheese"]);
     expect(s.usedUp.includes("greek-agora-cheese")).toBe(true);
+    expect(s.items[ORB].holder).toBe("vale");
   });
 
-  it("locks normal exits during an expedition, survives peaceUntil on engage, unlocks on companion kill, and cleans up on pack toggle", () => {
-    let s = createWorld({ seed: 77 });
-    const road = "greek-road-thebes";
-    s.actors.vale.place = road;
-    giveItem(s, PROVISIONS_ID, "vale");
-    s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "enter");
+  it("locks normal exits during a journey, survives peaceUntil on engage, unlocks on companion kill, and cleans up on pack toggle", () => {
+    let s = enterDoor(atOpenDoor({ seed: 77 }));
 
     const layer = currentExpeditionLayer(s, "vale");
     // Cannot bypass the doorway/monster via normal wilderness graph exits.
@@ -294,7 +484,7 @@ describe("procedural wilderness pack and expedition rules", () => {
     expect(legalActions(s, "vale").some((a) => a.kind === "move")).toBe(false);
 
     // Engaging a monster while peaceUntil is still active clears cooldown and validates cleanly.
-    s.wilderness.roads[road].layers[1].doorOpen = true;
+    layer.doorOpen = true;
     s.peaceUntil.vale = s.turn + 3;
     s.actors.moth.place = layer.room;
     s.peaceUntil.moth = s.turn + 2;
@@ -308,19 +498,12 @@ describe("procedural wilderness pack and expedition rules", () => {
     // If a companion (Pip) lands the killing blow, the clearing still unlocks cleanly!
     const settled = settleWildernessCombat(s, "moth", layer.monster, conflict);
     expect(settled?.kind).toBe("monster-defeated");
-    expect(s.wilderness.roads[road].layers[1].monsterCleared).toBe(true);
+    expect(currentExpeditionLayer(s, "vale").monsterCleared).toBe(true);
 
-    // Disabling cottage/wilderness mid-expedition clears active expedition state.
+    // Disabling cottage/wilderness mid-journey clears active expedition state.
     s.standoffs = [];
     const off = play(s, { kind: "pack", pack: "cottage", enable: false }, s.revision, "vale");
     expect(off.ok).toBe(true);
     expect(activeExpedition(off.state, "vale")).toBeNull();
-
-    // validWilderness rejects null/array structural corruption.
-    expect(
-      validWilderness({
-        wilderness: { roads: null, active: null, gates: [], knownGates: null, listenerItems: [] },
-      }),
-    ).toBe(false);
   });
 });

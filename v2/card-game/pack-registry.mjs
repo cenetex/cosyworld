@@ -353,6 +353,8 @@ export const packMediaFiles = [
         c.scenery?.overlay,
         c.scenery?.backdrop,
         c.scenery?.cardArt,
+        c.scenery?.carving?.shut,
+        c.scenery?.carving?.open,
       ]),
       ...Object.values(pack.avatars).flatMap((a) => [
         a.portrait,

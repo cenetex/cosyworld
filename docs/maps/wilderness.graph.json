@@ -116,7 +116,7 @@
         "from": "forest-trail",
         "to": "wilderness-mossy-crossroads",
         "kind": "crossing",
-        "gate": null
+        "gate": "crossing:forest-trail-wilderness-crossroads"
       },
       {
         "from": "wilderness-blossom-meadow",
@@ -308,7 +308,33 @@
     "retired": []
   },
   "mission": {
-    "gates": [],
+    "gates": [
+      {
+        "id": "crossing:forest-trail-wilderness-crossroads",
+        "kind": "crossing",
+        "title": "Moonlit Trail to Mossy Crossroads",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "item_at(item=wilderness-earth-orb,place=forest-trail)"
+            }
+          ]
+        },
+        "words": "Earth Orb lies at Moonlit Trail",
+        "ids": "wilderness-earth-orb lies at forest-trail",
+        "latch": [],
+        "live": [
+          "item_at(item=wilderness-earth-orb,place=forest-trail)"
+        ],
+        "prerequisites": {
+          "item": [
+            "wilderness-earth-orb"
+          ]
+        }
+      }
+    ],
     "acts": [],
     "wants": [],
     "flags": {},
@@ -452,10 +478,32 @@
         "holder": "wilderness-snow-brook",
         "consumedBy": [],
         "readBy": []
+      },
+      {
+        "id": "wilderness-earth-orb",
+        "name": "Earth Orb",
+        "holder": "wilderness-mossy-crossroads",
+        "consumedBy": [],
+        "readBy": [
+          "crossing:forest-trail-wilderness-crossroads"
+        ]
       }
     ],
-    "needs": {}
+    "needs": {
+      "crossing:forest-trail-wilderness-crossroads": [
+        "item:wilderness-earth-orb",
+        "place:forest-trail"
+      ]
+    }
   },
-  "atoms": {},
-  "conditionKinds": []
+  "atoms": {
+    "item_at(item=wilderness-earth-orb,place=forest-trail)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "wilderness-earth-orb lies at forest-trail"
+    }
+  },
+  "conditionKinds": [
+    "item_at"
+  ]
 }

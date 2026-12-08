@@ -1075,7 +1075,7 @@ describe("deploy workflow", () => {
 
     expect(lonelyForestFlyConfig).toContain(capabilities);
     expect(primaryFlyConfig).toContain(
-      'COSYWORLD_AI_CAPABILITY_MODELS_JSON = \'{"voice":"openrouter/free","intent_json":"openrouter/free","world_content":"openrouter/free"}\'',
+      'COSYWORLD_AI_CAPABILITY_MODELS_JSON = \'{"voice":"openrouter/free","intent_json":"openai/gpt-6-luna","world_content":"openrouter/free"}\'',
     );
     for (const config of [primaryFlyConfig, lonelyForestFlyConfig]) {
       expect(config).toContain(voiceDeclaration);
