@@ -135,6 +135,7 @@ const RULES = [
   "world/heirloom.mjs",
   "world/prophecy.mjs",
   "migrations/gone-residents.mjs",
+  "migrations/wilderness-journeys.mjs",
   "world/senses.mjs",
   "world/station.mjs",
   "world/stops.mjs",
