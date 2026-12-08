@@ -320,7 +320,6 @@ async function checkPlayRecovery(width, scenario) {
       failAfterRetry = true;
       await settle(page, () => pollFailed);
       assert(pollFailed);
-      // A successful new play retires its earlier retry cue.
       await page.waitForFunction(
         validation
           ? shows
