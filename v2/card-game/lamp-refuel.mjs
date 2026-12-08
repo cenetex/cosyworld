@@ -1,5 +1,5 @@
 // A thing whose data says `refuels` fills its dry target when one avatar holds
-// both, and is used up: a pack thing by its own cycle, a hub thing for good.
+// both. A pack thing is used up by its own cycle; a hub thing goes home full.
 import forest from "./forest.json" with { type: "json" };
 import { usedUp } from "./item-use.mjs";
 import { fillLampFuel, lampDry, settleLamp } from "./lamp-state.mjs";
@@ -32,13 +32,15 @@ export function refuelCarried(s, addLog) {
     const target = fuelOf(id),
       actor = s.items[id] && rootHolder(s, id);
     if (!canPour(s, actor, id)) continue;
-    const text = `${nameOf(actor)} empties ${the(nameOf(id))} into the dry ${nameOf(target)}. The ${nameOf(target)} is full.`;
+    const home = !packThings[id] && forest.things[id].home;
+    const text = `${nameOf(actor)} empties ${the(nameOf(id))} into the dry ${nameOf(target)}. The ${nameOf(target)} is full.${home ? ` Back at ${nameOf(home)}, ${the(nameOf(id))} stands full again.` : ""}`;
     fillLampFuel(s);
     s.items[target].history = [
       ...s.items[target].history,
       `Turn ${s.turn}: ${text}`,
     ].slice(-12);
     if (packThings[id]) consume(s, id);
+    else if (home) s.items[id].holder = home;
     else giveUpForGood(s, id);
     addLog(s, "World", text, {
       kind: "narration",
@@ -48,6 +50,7 @@ export function refuelCarried(s, addLog) {
       targetId: target,
       itemIds: [id, target],
       locationId: s.actors[actor].place,
+      ...(home && { returnLocationId: home }),
     });
   }
 }

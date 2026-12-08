@@ -57,9 +57,12 @@ function dryLamp(place = "station") {
 const refuels = (s) => s.log.filter((e) => e.verb === "refuel");
 const noRefuelPlay = (s, actor = "vale") =>
   expect(legalActions(s, actor).filter((a) => a.kind === "refuel")).toEqual([]);
-const hubPour = "Vale empties the Oil flask into the dry Lamp. The Lamp is full.";
+const hubPour =
+  "Vale empties the Oil flask into the dry Lamp. The Lamp is full. Back at Empty station, the Oil flask stands full again.";
+const backFull = (s) =>
+  expect([usedUp(s, "oil"), neverBack(s, "oil"), s.items.oil.holder]).toEqual([false, false, "station"]);
 
-describe("lamp oil pours by itself and is spent", () => {
+describe("lamp oil pours by itself and goes home", () => {
   it("names every fuel from data", () => {
     expect(fuelItems).toEqual([
       "oil",
@@ -68,15 +71,14 @@ describe("lamp oil pours by itself and is spent", () => {
     ]);
   });
 
-  it("pours the hub flask taken beside a dry lamp, once and never again", () => {
+  it("pours the hub flask taken beside a dry lamp, and again each time the lamp runs dry", () => {
     let s = dryLamp();
     s.items.oil.holder = "station";
     s = act(s, { kind: "take", item: "oil" });
     expect(lampDry(s)).toBe(false);
     expect(s.items.lamp).toMatchObject({ fuel: 12, fuelRooms: 3 });
-    expect(usedUp(s, "oil")).toBe(true);
-    expect(neverBack(s, "oil")).toBe(true);
-    expect(s.gone).toContain("oil");
+    backFull(s);
+    expect(s.gone ?? []).not.toContain("oil");
     const [entry] = refuels(s);
     expect(entry).toMatchObject({
       kind: "narration",
@@ -85,9 +87,9 @@ describe("lamp oil pours by itself and is spent", () => {
       targetId: "lamp",
       itemIds: ["oil", "lamp"],
       locationId: "station",
+      returnLocationId: "station",
       text: hubPour,
     });
-    expect(entry).not.toHaveProperty("returnLocationId");
     expect(s.items.lamp.history.at(-1)).toBe(`Turn ${entry.turn}: ${hubPour}`);
     expect(reload(s)).toEqual(s);
 
@@ -97,17 +99,18 @@ describe("lamp oil pours by itself and is spent", () => {
     expect(lampDry(s)).toBe(true);
     expect(shining(s)).toBe(false);
     expect(refuels(s)).toHaveLength(1);
-    expect(
-      legalActions(s).some((a) => [a.item, a.receive].includes("oil")),
-    ).toBe(false);
+    s = act(s, { kind: "take", item: "oil" });
+    expect(s.items.lamp).toMatchObject({ fuel: 12, fuelRooms: 3 });
+    expect(refuels(s)).toHaveLength(2);
+    backFull(s);
   });
 
-  it("spends the flask chosen as the held item", () => {
+  it("pours the flask chosen as the held item", () => {
     const s = dryLamp();
     s.items.oil.holder = "vale";
     s.actors.vale.heldItem = "oil";
     const next = act(s, "wait");
-    expect(usedUp(next, "oil")).toBe(true);
+    backFull(next);
     expect(next.items.lamp.fuelRooms).toBe(3);
     expect(next.actors.vale.heldItem).not.toBe("oil");
     expect(reload(next)).toEqual(next);
@@ -118,7 +121,7 @@ describe("lamp oil pours by itself and is spent", () => {
     s.items.oil.holder = "vale";
     holdChoice(s, "vale", { item: "oil", revision: s.revision });
     expect(s.items.lamp.fuelRooms).toBe(3);
-    expect(usedUp(s, "oil")).toBe(true);
+    backFull(s);
     expect(refuels(s)).toHaveLength(1);
   });
 
@@ -149,7 +152,7 @@ describe("lamp oil pours by itself and is spent", () => {
     noRefuelPlay(s, "keeper");
     s = act(s, "wait");
     expect(s.items.lamp.fuelRooms).toBe(3);
-    expect(usedUp(s, "oil")).toBe(true);
+    backFull(s);
     expect(refuels(s)).toMatchObject([{ actorId: "keeper", locationId: "station" }]);
   });
 
@@ -164,11 +167,11 @@ describe("lamp oil pours by itself and is spent", () => {
     const next = request(world, "play", { action: actions.find((a) => a.kind === "wait") });
     expect(next.ok, next.error).toBe(true);
     expect(next.world.items.lamp).toMatchObject({ fuel: 12, fuelRooms: 3 });
-    expect(next.world.gone).toContain("oil");
+    backFull(next.world);
     expect(refuels(next.world).map((e) => e.text)).toEqual([hubPour]);
   });
 
-  it("keeps the one refill of a save whose flask stood full at the station", () => {
+  it("keeps refilling a save whose flask stood full at the station", () => {
     const old = dryLamp("pond");
     Object.assign(old.items.lamp, { fuel: 12, fuelRooms: 3 });
     old.items.oil.holder = "station";
@@ -197,9 +200,20 @@ describe("lamp oil pours by itself and is spent", () => {
     expect(lampDry(s)).toBe(true);
     s = act(s, { kind: "take", item: "oil" });
     expect(s.items.lamp.fuelRooms).toBe(3);
-    expect(usedUp(s, "oil")).toBe(true);
+    backFull(s);
     expect(refuels(s)).toHaveLength(2);
     expect(reload(s)).toEqual(s);
+  });
+
+  it("brings back a flask that an older save gave up for good", () => {
+    const old = dryLamp();
+    old.items.oil.holder = "pond";
+    old.usedUp = [...(old.usedUp || []), "oil"].sort();
+    old.gone = ["oil"];
+    const s = reload(old);
+    backFull(s);
+    expect(s.gone ?? []).not.toContain("oil");
+    validateWorld(s);
   });
 
   it("stays a valid world through long play after the flask is poured", () => {
@@ -217,8 +231,8 @@ describe("lamp oil pours by itself and is spent", () => {
       for (const e of refuels(s)) poured.set(e.seq, e.itemId);
     }
     validateWorld(s);
-    expect([...poured.values()]).toEqual(["oil"]);
-    expect(usedUp(s, "oil")).toBe(true);
+    expect(new Set(poured.values())).toEqual(new Set(["oil"]));
+    expect(usedUp(s, "oil")).toBe(false);
     expect(reload(s)).toEqual(s);
   });
 });
@@ -266,7 +280,7 @@ describe("a pack item that refuels the lamp", () => {
     s.items.oil.holder = "vale";
     const next = act(s, "wait");
     expect(refuels(next).map((e) => e.itemId)).toEqual(["oil"]);
-    expect(usedUp(next, "oil")).toBe(true);
+    backFull(next);
     expect(next.items["greek-test-oil"].holder).toBe("vale");
     expect(usedUp(next, "greek-test-oil")).toBe(false);
   });

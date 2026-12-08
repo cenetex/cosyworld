@@ -658,7 +658,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
           );
         if (things[id]?.refuels)
           facts.push(
-            `Full. Held with an empty ${nameOf(things[id].refuels)}, it fills it and is used up.`,
+            `Full. Held with an empty ${nameOf(things[id].refuels)}, it fills it and ${!packThings[id] && things[id].home ? `goes back to ${nameOf(things[id].home)}` : "is used up"}.`,
           );
         if (id === "bell")
           facts.push(
