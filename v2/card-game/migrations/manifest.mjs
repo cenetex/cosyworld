@@ -84,11 +84,4 @@ export const SAVE_MIGRATIONS = Object.freeze([
     pack: null,
     retireWhen: "merged-avatars.json is emptied after floor raise",
   }),
-  Object.freeze({
-    module: "wilderness-journeys.mjs",
-    exports: ["settleRoadWilderness"],
-    introducedRules: 412,
-    pack: "wilderness",
-    retireWhen: "saves from before rules 412 are retired",
-  }),
 ]);
