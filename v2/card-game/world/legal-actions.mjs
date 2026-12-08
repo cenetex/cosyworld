@@ -34,7 +34,7 @@ import forest from "../forest.json" with { type: "json" };
 import { residentAsleep } from "../resident-sleep.mjs";
 import { staysByRole } from "../resident-guard.mjs";
 import { nameOf, ownName, sanctuaries, theName, things } from "./catalog.mjs";
-import { wildernessActions } from "./wilderness.mjs";
+import { wildernessActions, wildernessDoor } from "./wilderness.mjs";
 import { wayfinderPassage } from "./elysium-travel.mjs";
 import { hasSpace as hasItemSpace, itemPlace, rootHolder } from "./items.mjs";
 import { reflectionsFrom, senses, sensesFor } from "./senses.mjs";
@@ -150,6 +150,7 @@ export function legalActions(s, actor = currentActor(s)) {
     out.push(sleep);
   if (!lockedByFight) for (const to of exits(s, here, actor, null, true)) {
     if (departureWaits(s, actor, to)) continue;
+    if (wildernessDoor(here, to)) continue;
     // A course card aboard a docked ship sets the voyage for everyone aboard.
     if (isCourse(s, here, to, actor)) {
       const course = offer(

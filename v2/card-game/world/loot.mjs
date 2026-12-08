@@ -106,6 +106,7 @@ export function scatterPackLootTables(s, { ensureState, placeOnRoad, placeInWild
           placed += 1;
         }
       }
+      if (roadCount && !placed) continue;
       if (table.scatter.wilderness !== false) {
         for (const entry of remaining) {
           const depth = entry.depth ?? 1;

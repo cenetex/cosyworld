@@ -59,14 +59,9 @@ export function gemFoundBy(s, actor, gemId) {
 }
 
 export function heldInClearingLoot(s, itemId) {
-  const roads = s?.wilderness?.roads;
-  if (!roads || typeof roads !== "object") return false;
-  for (const site of Object.values(roads)) {
-    for (const d of [1, 2, 3]) {
-      if (site?.layers?.[d]?.loot?.includes(itemId)) return true;
-    }
-  }
-  return false;
+  const finds = s?.wilderness?.finds;
+  if (!finds || typeof finds !== "object") return false;
+  return [1, 2, 3].some((d) => Array.isArray(finds[d]) && finds[d].includes(itemId));
 }
 
 export function availableFragmentCopy(s, gemId) {

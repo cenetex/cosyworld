@@ -96,8 +96,8 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
       outcome: "sent-home",
       lossCount: 1,
       droppedItemIds: wild.dropped ? [wild.dropped] : [],
-      to: wild.roadId,
-      arrivalText: `${nameOf(loser)} is knocked back to ${nameOf(wild.roadId)} by ${nameOf(winner)}.`,
+      to: wild.from,
+      arrivalText: `${nameOf(loser)} is knocked back to ${nameOf(wild.from)} by ${nameOf(winner)}.`,
     };
   }
   const defeats = (s.defeats ??= {});

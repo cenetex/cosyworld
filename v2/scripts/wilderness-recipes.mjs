@@ -912,9 +912,22 @@ export const WILDERNESS_ITEMS = {
     persona: "A legendary alpine circlet wrought like frosted pine needles and pale stars. Treasured above ordinary goods in trade and at wilderness shrines.",
     seed: "A slender silver circlet woven like frosted pine boughs.",
   },
+  "wilderness-earth-orb": {
+    name: "Earth Orb",
+    holder: "wilderness-mossy-crossroads",
+    startsUsed: true,
+    art: "assets/wilderness/orb-earth.webp",
+    text: "A glass orb holding roots, moss and one green shoot, warm as sunlit soil.",
+    persona: "A clear glass orb with a small living hillside inside: twisted roots, mossy stone and a green shoot. It fits the round socket of a carved oak box.",
+    seed: "A glass orb holding roots, moss and a green shoot.",
+  },
 };
 
 export const WILDERNESS_LOOT_TABLES = {
+  "wilderness-earth-orb": {
+    scatter: { road: 1, wilderness: false },
+    entries: [{ item: "wilderness-earth-orb", weight: 1 }],
+  },
   "wilderness-treasures": {
     scatter: { road: 1, wilderness: true },
     entries: [
