@@ -908,5 +908,30 @@
   "x": 0.29,
   "y": 0.04,
   "size": 0.3
+ },
+ "assets/wilderness/monster-briar-boar.webp": {
+  "x": 0.06,
+  "y": 0.08,
+  "size": 0.56
+ },
+ "assets/wilderness/monster-brook-serpent.webp": {
+  "x": 0.06,
+  "y": 0.06,
+  "size": 0.58
+ },
+ "assets/wilderness/monster-scree-harpy.webp": {
+  "x": 0.14,
+  "y": 0.06,
+  "size": 0.56
+ },
+ "assets/wilderness/monster-frost-stalker.webp": {
+  "x": 0.06,
+  "y": 0.06,
+  "size": 0.56
+ },
+ "assets/wilderness/monster-moss-guardian.webp": {
+  "x": 0.16,
+  "y": 0.04,
+  "size": 0.54
  }
 }
