@@ -165,6 +165,12 @@ const shows = (text) =>
     ? document.querySelector("#card-actions [data-blocked=refused]")
         ?.textContent
     : document.querySelector("#play-status").textContent) === text;
+async function settle(page, failed) {
+  const deadline = Date.now() + 15000;
+  while (failed && !failed() && Date.now() < deadline)
+    await page.waitForTimeout(50);
+  await page.waitForTimeout(2200);
+}
 async function checkPlayRecovery(width, scenario) {
   let world = dispatchShared({
     op: "create",
@@ -286,7 +292,7 @@ async function checkPlayRecovery(width, scenario) {
         (text) => document.querySelector("#play-status").textContent === text,
         otherNotice,
       );
-    await page.waitForTimeout(2200);
+    await settle(page, scenario.endsWith("poll-error") && (() => pollFailed));
     if (scenario.endsWith("poll-error")) assert(pollFailed);
     assert.equal(
       keys.length,
@@ -294,7 +300,7 @@ async function checkPlayRecovery(width, scenario) {
       "Polling preserves the single submitted play.",
     );
     assert.equal(world.turn, scenario === "validation" ? 0 : 1);
-    if (unaccepted || validation) assert(await page.evaluate(shows, expected));
+    if (unaccepted || validation) await page.waitForFunction(shows, expected);
     if (scenario === "new-notice")
       assert.equal(
         await page.locator("#play-status").textContent(),
@@ -312,17 +318,15 @@ async function checkPlayRecovery(width, scenario) {
         "Choose a current play",
       );
       failAfterRetry = true;
-      await page.waitForTimeout(2200);
+      await settle(page, () => pollFailed);
       assert(pollFailed);
-      if (validation)
-        assert(await page.evaluate(shows, "Choose a current play"));
-      else
-        assert(
-          await page
-            .locator("#play-status")
-            .evaluate((element) => element.hidden),
-          "A successful new play retires its earlier retry cue.",
-        );
+      // A successful new play retires its earlier retry cue.
+      await page.waitForFunction(
+        validation
+          ? shows
+          : () => document.querySelector("#play-status").hidden,
+        "Choose a current play",
+      );
       assert.equal(keys.length, 2);
       assert.equal(world.turn, validation ? 1 : 2);
     }
