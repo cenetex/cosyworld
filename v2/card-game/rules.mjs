@@ -128,6 +128,7 @@ export {
   itemTypeMatches,
   matchesChoiceWitness,
   observableStates,
+  packCardBack,
   packDefinition,
   packDefinitions,
   packEntity,

@@ -23,6 +23,7 @@ import {
   itemDesireOf,
   itemLevelOf,
   liveItemLevel,
+  packCardBack,
   packDefinition,
   rollDepthLoot,
   scatterWildernessLoot,
@@ -80,6 +81,12 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
   const pack = packDefinition("wilderness");
 
   it("mounts 5 core gems, 10 fragment copies, 5 treasures, and 4 loot tables with valid card art", () => {
+    expect(pack.cardBack).toBe("assets/wilderness/card-back.webp");
+    expect(existsSync(path.join(CARD_GAME_DIR, pack.cardBack))).toBe(true);
+    expect(packCardBack("wilderness-mossy-crossroads")).toBe("./assets/wilderness/card-back.webp");
+    expect(packCardBack("wilderness-emerald")).toBe("./assets/wilderness/card-back.webp");
+    expect(packCardBack("wilderness-briar-boar")).toBe("./assets/wilderness/card-back.webp");
+    expect(packCardBack("lamp")).toBeNull();
     expect(Object.keys(pack.lootTables)).toEqual([
       "wilderness-treasures",
       "wilderness-depth-1",

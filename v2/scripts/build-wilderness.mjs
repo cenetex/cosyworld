@@ -307,6 +307,7 @@ function buildPackDoc() {
       "Twelve interconnected woodland trails, wildflower meadows, mountain lakes and snowy ridges beyond the Moonlit Trail, procedurally assembled from hand-inked storybook spritesheets.",
     tone: "Quiet mountain air, weathered wood and moss, wide horizons and unhurried travel along old footpaths.",
     entry: WILDERNESS_ROOMS[0].id,
+    cardBack: "assets/wilderness/card-back.webp",
     places,
     avatars: WILDERNESS_MONSTERS,
     items: WILDERNESS_ITEMS,

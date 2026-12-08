@@ -86,6 +86,7 @@ pub(crate) struct Pack {
     pub hiding: Option<Record>,
     #[serde(default)]
     pub loot_tables: Records,
+    pub card_back: Option<String>,
 }
 
 #[derive(Deserialize, JsonSchema)]

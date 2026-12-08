@@ -267,7 +267,7 @@ export function packProblems(
       "places", "fixtures", "avatars", "bridge", "values", "crossings", "items",
       "routes", "sections", "choices", "works", "tone", "continuity", "coverage",
       "release", "sources", "observations", "transports", "recital", "storyQuests",
-      "topics", "situations", "specials", "hiding", "kits", "factions", "wars", "lootTables",
+      "topics", "situations", "specials", "hiding", "kits", "factions", "wars", "lootTables", "cardBack",
     ]),
     "has an unknown top-level field",
   );
@@ -418,6 +418,7 @@ export function packProblems(
       mediaPathOk(pack.id, path),
       `${what} must be assets/${pack.id}/<file>.png`,
     );
+  if (pack.cardBack !== undefined) media(pack.cardBack, "cardBack");
 
   for (const [id, p] of Object.entries(places)) {
     check(

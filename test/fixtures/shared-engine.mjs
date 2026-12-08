@@ -257,6 +257,9 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
   const packs = content.files["v2/card-game/packs.json"];
   if (version < PRIME_FRONTIER_SINCE) restoreHistoricalElysium(packs.packs);
   if (version < 341) separateRopes(content, packs.packs);
+  if (version < 412) {
+    for (const pack of packs.packs) delete pack.cardBack;
+  }
   if (version < WILDERNESS_SINCE) {
     packs.packs = packs.packs.filter((pack) => pack.id !== "wilderness");
     if (packs.hub?.switchable) delete packs.hub.switchable.wilderness;

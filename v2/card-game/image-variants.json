@@ -12869,6 +12869,15 @@
       "phone": "assets/optimized/phone/webp/wilderness/cairn-pass.webp",
       "phoneHash": "114588a940ddbe14de064980cab823c4482fa556fec33e6f70e6be60b6fe05ad"
     },
+    "assets/wilderness/card-back.webp": {
+      "sourceHash": "b8c6b050dea1e9da8c06f338fed00772e53dca853b2c41af7e5f5fc379ebfd82",
+      "stage": "assets/wilderness/card-back.webp",
+      "stageHash": "b8c6b050dea1e9da8c06f338fed00772e53dca853b2c41af7e5f5fc379ebfd82",
+      "card": "assets/optimized/card/webp/wilderness/card-back.webp",
+      "cardHash": "ebe886b4722806baf9e24a3cd875d3f98851ac1536eeeaa16a11e6b61ad36a7e",
+      "phone": "assets/optimized/phone/webp/wilderness/card-back.webp",
+      "phoneHash": "e9a9632c843a9c68f28ebc273a257fedd1e6f1224186248597a0c0e5476050e2"
+    },
     "assets/wilderness/ferns-hollow.webp": {
       "sourceHash": "a73572bb72fdd7df1f7fefa3362eeb50e8b752c6c45b4142101c0317e45c37de",
       "stage": "assets/wilderness/ferns-hollow.webp",

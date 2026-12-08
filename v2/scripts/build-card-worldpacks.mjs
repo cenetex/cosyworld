@@ -93,6 +93,7 @@ for (const pack of packs) {
   }
   // Media must exist and match its extension, since the table serves it verbatim.
   const media = [
+    pack.cardBack,
     ...Object.values(pack.places || {}).flatMap((p) => [
       p.backdrop,
       p.homeScene?.backdrop,

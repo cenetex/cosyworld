@@ -237,6 +237,10 @@ export const isPackActor = (id) =>
 export const isPackPlace = (id) => Object.hasOwn(packPlaces, id);
 export const entranceGuides = new Set(crossings.flatMap((c) => c.guides || []));
 export const packOf = (id) => packDefinition(entities[id]?.packId);
+export const packCardBack = (id) => {
+  const file = packOf(id)?.cardBack;
+  return file ? `./${file}` : null;
+};
 export const resident = (id) => packPeople[id] || null;
 const anchor = (id) => (packPeople[id] ?? forest.people[id])?.anchored;
 export const released = (world, id) =>
@@ -339,6 +343,7 @@ export const packNames = Object.fromEntries(
 export const packMediaFiles = [
   ...new Set(
     packDefinitions.flatMap((pack) => [
+      pack.cardBack,
       ...Object.values(pack.places).flatMap((p) => [
         p.backdrop,
         p.homeScene?.backdrop,

@@ -12,7 +12,7 @@ import { createSharedTable } from "./shared-table.mjs";
 import { createCombatTravel } from "./combat-travel.mjs";
 import { createHandCards } from "./hand-cards.mjs";
 import { createActionPanel } from "./action-panel.mjs";
-import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, retiredSave, SAVE_SCHEMA, packMedia, currentActor, curseOffer, places, people, things, nameOf, priorRefusal, rootHolder, fateCardOf, fateName, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
+import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, retiredSave, SAVE_SCHEMA, packCardBack, packMedia, currentActor, curseOffer, places, people, things, nameOf, priorRefusal, rootHolder, fateCardOf, fateName, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
 import { createFigureFramer } from "./figure-frame.mjs";
 import { createElysiumPortrait, UNNAMED_ELYSIUM_RESIDENT } from "./elysium-portrait.mjs";
@@ -477,7 +477,7 @@ const handCard = (id) =>
   $("hand").querySelector(`.card[data-card="${id}"], .card[data-quest-id="${id}"]`);
 const CARD_BACK = "./assets/card-back.webp";
 const cardBackImage = (src = CARD_BACK) => `url("${imageUrl(src, "card")}")`;
-const cardBack = (id) => isLockedBox(world, id) ? LOCKED_BACK : CARD_BACK;
+const cardBack = (id) => (isLockedBox(world, id) ? LOCKED_BACK : packCardBack(id) || CARD_BACK);
 const visibleText = (text, line) => elysiumPortrait.text(coveredText(world, text, cardIsClosed, line));
 const displayName = (id) => fateName(fateCardOf(world, id)?.fate) ?? elysiumPortrait.name(id) ?? solarForm(world, id)?.name ?? nameOf(id);
 const voidSpeaker = (id) => id && !cardIsCovered(id) && elysiumPortrait.name(id);
@@ -1305,7 +1305,7 @@ function syncHandStack(frame, id) {
   const part = roomStack(id) ?? avatarStack(id);
   if (!part) return;
   syncStackFrame(frame, part);
-  stackEdges(frame, part.under, part.kind === "locks" ? LOCKED_BACK : CARD_BACK);
+  stackEdges(frame, part.under, part.kind === "locks" ? LOCKED_BACK : cardBack(id));
 }
 function stackEdges(frame, count, back = CARD_BACK) {
   for (let i = Math.min(count, 3); i > 0; i--) {
