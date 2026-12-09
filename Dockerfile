@@ -39,6 +39,17 @@ RUN --mount=type=cache,id=cosyworld-release-target-v1,target=/app/v2/orchestrato
 
 FROM ${ORCHESTRATOR_BINARY} AS orchestrator-binary
 
+# The rules bundle the server runs. It is built here and never committed; the
+# esbuild version matches package-lock.json (test/infrastructure/dev-release.test.mjs).
+FROM node:24.11.0-bookworm-slim AS rules
+
+WORKDIR /app
+RUN npm install --no-save --no-package-lock --no-audit --no-fund esbuild@0.25.11
+RUN --mount=type=bind,source=v2/card-game,target=/app/v2/card-game \
+  --mount=type=bind,source=v2/scripts,target=/app/v2/scripts \
+  mkdir -p v2/orchestrator-rust/src/card_shared \
+  && node v2/scripts/build-card-shared-engine.mjs
+
 # The public card-game files and their manifest, read by the server at startup.
 # Images and audio form their own layer, which only art changes rebuild.
 FROM node:24.11.0-bookworm-slim AS assets
@@ -48,6 +59,8 @@ COPY v2/card-game /app/v2/card-game
 COPY v2/scripts/build-card-assets.mjs /app/v2/scripts/build-card-assets.mjs
 COPY v2/orchestrator-rust/src/card_shared/*.json v2/orchestrator-rust/src/card_shared/*.js \
   /app/v2/orchestrator-rust/src/card_shared/
+COPY --from=rules /app/v2/orchestrator-rust/src/card_shared/engine.js \
+  /app/v2/orchestrator-rust/src/card_shared/engine.js
 COPY v2/orchestrator-rust/src/card_narrative/authored-text.json \
   /app/v2/orchestrator-rust/src/card_narrative/
 RUN node v2/scripts/build-card-assets.mjs --release /out

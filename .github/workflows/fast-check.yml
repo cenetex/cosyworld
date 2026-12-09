@@ -63,8 +63,6 @@ jobs:
         run: npm run check:version
       - name: Check pack save safety
         run: npm run check:save-safety -- --base "$GITHUB_SHA~1" --head "$GITHUB_SHA"
-      - name: Check rules bundle immutability
-        run: npm run check:rules-immutability -- --base "$GITHUB_SHA~1" --head "$GITHUB_SHA"
       - name: Check pack revision collisions
         run: npm run check:pack-revisions -- --base "$GITHUB_SHA~1" --head "$GITHUB_SHA"
       # New card-table UI needs the owner's approval in ui-inventory.json.
@@ -253,6 +251,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
+      # The server builds its rules bundle from source, which needs esbuild.
+      - run: npm ci --prefer-offline --no-audit --no-fund
       - &restore-cargo
         name: Restore Cargo dependency cache
         uses: actions/cache/restore@v6

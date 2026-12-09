@@ -25,6 +25,13 @@ pub(crate) fn rules_version() -> &'static str {
     engine::version()
 }
 pub(crate) use engine::check_rules;
+/// Record this server's rules as the newest in the store, so a server it
+/// replaces pauses worlds it can no longer read.
+pub(crate) fn arrive(path: &std::path::Path) -> std::result::Result<(), String> {
+    let c = store::open(path)?;
+    full_store::schema(&c)?;
+    full_store::arrive(&c)
+}
 pub(crate) fn log_rules_in_use(path: &std::path::Path) {
     let found = store::open(path).and_then(|c| {
         full_store::schema(&c)?;

@@ -61,23 +61,22 @@ describe("shared rules engine gate", () => {
 
   it("warns on unlabelled engine changes and passes deliberate ones", () => {
     const modules = ["v2/card-game/world.mjs"];
-    const bundle = "v2/orchestrator-rust/src/card_shared/engine-v58.js";
+    const wiring = "v2/orchestrator-rust/src/card_shared/engine.rs";
     const quiet = engineGate({ changed: ["README.md"], labels: [], modules });
     expect(quiet).toMatchObject({ engine: [], warn: false });
     const bare = engineGate({
       changed: [
-        bundle,
+        wiring,
         "v2/card-game/world.mjs",
-        "test/card-released-rules.test.mjs",
       ],
       labels: [],
       modules,
     });
-    expect(bare.engine).toHaveLength(3);
+    expect(bare.engine).toHaveLength(2);
     expect(bare.warn).toBe(true);
     expect(summary(bare, modules)).toContain("without the `engine` label");
     const deliberate = engineGate({
-      changed: [bundle],
+      changed: [wiring],
       labels: ["engine"],
       modules,
     });

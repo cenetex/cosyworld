@@ -49,8 +49,6 @@ jobs:
         run: npm run check:version
       - name: Check pack save safety
         run: npm run check:save-safety -- --base "$BASE" --head HEAD
-      - name: Check rules bundle immutability
-        run: npm run check:rules-immutability -- --base "$BASE" --head HEAD
       - name: Check pack revision collisions
         run: npm run check:pack-revisions -- --base "$BASE" --head HEAD
       - name: Check UI inventory
@@ -98,7 +96,6 @@ jobs:
             npx vitest run \
               test/card-lamp-oil.test.mjs \
               test/card-map-rule.test.mjs \
-              test/card-released-rules.test.mjs \
               test/infrastructure/rules-facade.test.mjs \
               test/card-ui-inventory.test.mjs
           fi

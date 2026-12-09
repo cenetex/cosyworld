@@ -1,4 +1,4 @@
-use super::{content, engine, full_floor::FLOOR, js_bridge_tests::played_save, narrator, sandbox};
+use super::{content, engine, js_bridge_tests::played_save, narrator, sandbox};
 use serde_json::{json, Value};
 use std::time::Duration;
 
@@ -26,11 +26,7 @@ fn cached_bytecode_answers_byte_for_byte_like_a_fresh_parse_across_interleaved_w
     let busy: Value =
         serde_json::from_str(&played_save("test/helpers/long-play.mjs", "busyDusk()")).unwrap();
     let pack = content::text(content::current()).unwrap();
-    let versions = [
-        engine::version().to_string(),
-        format!("full-card-world/{FLOOR}"),
-        format!("full-card-world/{}", FLOOR + 1),
-    ];
+    let versions = [engine::version().to_string()];
     let cases: Vec<(&str, &'static str, String)> = versions
         .iter()
         .flat_map(|v| {

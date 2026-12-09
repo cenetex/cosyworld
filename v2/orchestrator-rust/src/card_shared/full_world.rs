@@ -78,7 +78,7 @@ impl World {
         let mut request = json!({"op":op,"world":self.game,"actor":actor_id(a),
           "claimed":(0..8).filter(|i|self.claimed[*i]==1).map(actor_id).collect::<Vec<_>>(),
           "present":(0..8).filter(|i|self.present[*i]==1).map(actor_id).collect::<Vec<_>>()});
-        if CHECKPOINTED.contains(&op) && engine::trusts_checkpoints(&self.version) {
+        if CHECKPOINTED.contains(&op) {
             request["trusted"] = json!(true);
         }
         request
@@ -112,9 +112,6 @@ impl World {
         command: &Value,
         reduce: &mut impl FnMut(&str, Option<&str>, Value) -> Result<Value>,
     ) -> Result<Value> {
-        if engine::newer(&self.version) {
-            return Err(engine::UPDATING.into());
-        }
         if command["op"] == "repack" {
             return self.repack(command, reduce);
         }
@@ -122,16 +119,10 @@ impl World {
             let target = command["to"]
                 .as_str()
                 .ok_or("Choose a saved rules upgrade.")?;
-            let versions: Vec<_> = engine::versions().collect();
-            let allowed = versions
-                .iter()
-                .position(|v| *v == self.version)
-                .zip(versions.iter().position(|v| *v == target))
-                .is_some_and(|(from, to)| from < to);
-            if engine::newer(target) {
+            if target != engine::version() {
                 return Err(engine::UPDATING.into());
             }
-            if command["from"] != self.version || !allowed {
+            if command["from"] != self.version || self.version == target {
                 return Err("This world's rules upgrade needs its original version.".into());
             }
             let mut request = self.request("upgrade", 0);
@@ -151,8 +142,8 @@ impl World {
             self.pack = pack.map(String::from);
             return Ok(result);
         }
-        if !engine::versions().any(|version| version == self.version) {
-            return Err("This world's rules need a saved migration.".into());
+        if self.version != engine::version() {
+            return Err(engine::UPDATING.into());
         }
         let a = actor_index(command["actor"].as_str().ok_or("Choose an avatar.")?)?;
         let op = command["op"].as_str().ok_or("Choose an action.")?;
@@ -327,9 +318,6 @@ mod tests {
         assert_eq!(sent[0]["trusted"], true);
         assert_eq!(world.request("context", 0)["trusted"], true);
         assert!(world.request("upgrade", 0).get("trusted").is_none());
-        let mut older = world.clone();
-        older.version = "full-card-world/235".into();
-        assert!(older.request("play", 0).get("trusted").is_none());
         let mut broken = world.request("view", 0);
         broken["world"]["turn"] = json!(-1);
         assert!(engine::reduce(broken.clone()).is_ok());

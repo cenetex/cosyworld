@@ -16,7 +16,7 @@ describe("lint", () => {
     expect(generated).toEqual(
       expect.arrayContaining(GENERATED_FILES.filter((f) => /\.m?js$/.test(f))),
     );
-    expect(generated.length).toBeGreaterThan(1);
+    expect(generated.length).toBeGreaterThan(0);
     const eslint = new ESLint({ cwd: root });
     for (const file of generated)
       expect(await eslint.isPathIgnored(file), file).toBe(true);

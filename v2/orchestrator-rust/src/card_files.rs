@@ -135,14 +135,20 @@ fn inside(key: &str) -> Result<&str, String> {
 
 fn source_tree() -> Result<Store, String> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let output = Command::new("node")
-        .arg(root.join("scripts/build-card-assets.mjs"))
-        .args(["--manifest", "-"])
-        .output()
-        .map_err(|e| format!("Reading card assets from the source tree needs Node.js: {e}"))?;
-    if !output.status.success() {
-        return Err(String::from_utf8_lossy(&output.stderr).into_owned());
-    }
+    let node = |script: &str, args: &[&str]| {
+        let output = Command::new("node")
+            .arg(root.join("scripts").join(script))
+            .args(args)
+            .output()
+            .map_err(|e| format!("Reading card assets from the source tree needs Node.js: {e}"))?;
+        match output.status.success() {
+            true => Ok(output),
+            false => Err(String::from_utf8_lossy(&output.stderr).into_owned()),
+        }
+    };
+    // The rules bundle is built from this checkout, never committed.
+    node("build-card-shared-engine.mjs", &[])?;
+    let output = node("build-card-assets.mjs", &["--manifest", "-"])?;
     Store::parse(&root, &String::from_utf8_lossy(&output.stdout), false)
 }
 
@@ -164,7 +170,7 @@ fn store() -> &'static Store {
     load().unwrap_or_else(|error| panic!("Card assets: {error}"))
 }
 
-const SERVER: [&str; 9] = [
+const SERVER: [&str; 10] = [
     "card-game/senses.json",
     "card-game/generic-nouns.json",
     "card-game/unfound-blurs.json",
@@ -174,6 +180,7 @@ const SERVER: [&str; 9] = [
     "card_narrative/authored-text.json",
     "card_shared/content.json",
     "card_shared/narrator.js",
+    "card_shared/engine.js",
 ];
 
 fn checked(store: Store) -> Result<Store, String> {

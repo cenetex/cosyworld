@@ -39,8 +39,7 @@ describe("a .dev release without an image", () => {
     ])
       expect(imageInput(file), file).toBe(true);
     for (const file of [
-      "v2/orchestrator-rust/src/card_shared/engine-v205.js",
-      "v2/orchestrator-rust/src/card_shared/rules.json",
+      "v2/orchestrator-rust/src/card_shared/narrator.js",
       "v2/orchestrator-rust/src/card_narrative/authored-text.json",
       "v2/card-game/app.mjs",
       "v2/card-game/assets/pond.webp",
@@ -50,6 +49,12 @@ describe("a .dev release without an image", () => {
       "scripts/plan-dev-deploy.sh",
     ])
       expect(imageInput(file), file).toBe(false);
+  });
+
+  it("builds the rules bundle in the image with the esbuild the repo locks", () => {
+    const read = (file) => readFileSync(join(repo, file), "utf8");
+    const locked = JSON.parse(read("package-lock.json")).packages["node_modules/esbuild"].version;
+    expect(read("Dockerfile")).toContain(`esbuild@${locked}\n`);
   });
 
   it("compares the image's commit with the new one, and needs an image when it cannot", () => {
@@ -208,9 +213,11 @@ describe("a .dev release without an image", () => {
       "v2/card-game/b.webp": "b",
       ...Object.fromEntries(
         ["v2/card-game/senses.json", "v2/card-game/generic-nouns.json", "v2/card-game/unfound-blurs.json", "v2/card-game/elysium-encounters.json", "v2/card-game/assets/discord-faces.json", "v2/card-game/assets/music/radio-catalog.json",
-          "v2/orchestrator-rust/src/card_narrative/authored-text.json", `${shared}/content.json`, `${shared}/narrator.js`, `${shared}/rules.json`]
+          "v2/orchestrator-rust/src/card_narrative/authored-text.json", `${shared}/content.json`, `${shared}/narrator.js`, `${shared}/engine.js`]
           .map((file) => [file, "{}"]),
       ),
+      // The real one bundles the rules; this tree has none to bundle.
+      "v2/scripts/build-card-shared-engine.mjs": "",
       "fly.toml": "app = 'cosyworld'\n",
     });
     run(origin, "node", "v2/scripts/build-card-assets.mjs", "--release", join(root, "out"));

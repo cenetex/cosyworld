@@ -5,7 +5,6 @@ import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { publicAssets } from "../card-game/public-assets.mjs";
-import { newest } from "../scripts/rules-pins.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const source = (file) => new URL(`../card-game/${file}`, import.meta.url);
@@ -13,9 +12,9 @@ const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const pkg = JSON.parse(
   await readFile(new URL("../../package.json", import.meta.url)),
 );
+// Built by v2/scripts/build-card-shared-engine.mjs, as the package build does.
 const rules = await readFile(
-  new URL("../orchestrator-rust/src/card_shared/rules.json", import.meta.url),
-  "utf8",
+  new URL("../orchestrator-rust/src/card_shared/engine.js", import.meta.url),
 );
 const assets = [];
 for (const asset of publicAssets) {
@@ -26,7 +25,7 @@ for (const asset of publicAssets) {
 }
 const manifest = {
   version: pkg.version,
-  sharedRulesVersion: `full-card-world/${newest(rules)}`,
+  sharedRulesVersion: `full-card-world/${hash(rules).slice(0, 16)}`,
   assetsSha256: hash(JSON.stringify(assets)),
   sourceCommit: execFileSync("git", ["rev-parse", "HEAD"], {
     cwd: root,

@@ -13,11 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   GENERATED_FILES,
-  RULES_DIR as rulesDir,
-  RULES_WIRING,
   isLevelMap,
-  isRulesBundle,
-  realWiringChanges,
 } from './lib/generated-files.mjs';
 import { steps } from './regen.mjs';
 
@@ -99,15 +95,9 @@ function land({ base, branch, name }) {
   const mergeBase = git(['merge-base', base, tip]).trim();
   const changed = git(['diff', '--name-only', mergeBase, tip]).split('\n').filter(Boolean);
 
-  // Wiring files carry real work only when they change more than wiring.
-  const realWiring = RULES_WIRING.filter(
-    (file) => changed.includes(file) && realWiringChanges(git(['diff', '-U0', mergeBase, tip, '--', file])).length,
-  );
   const skipped = new Set([
     ...VERSION_FILES,
     ...GENERATED_FILES,
-    ...RULES_WIRING.filter((file) => !realWiring.includes(file)),
-    ...changed.filter(isRulesBundle),
     ...changed.filter(isLevelMap),
   ]);
   const work = changed.filter((file) => !skipped.has(file));
@@ -158,14 +148,11 @@ function land({ base, branch, name }) {
     rmSync(scratch, { recursive: true, force: true });
   }
 
-  for (const step of steps(base).filter((s) => !s.optional)) run(process.execPath, [step.build.script, ...step.build.args]);
+  for (const step of steps().filter((s) => !s.optional)) run(process.execPath, [step.build.script, ...step.build.args]);
   if (existsSync(path.join(repoRoot, 'v2/card-game/packs.json'))) {
     for (const check of ['scripts/check-pack-save-safety.mjs', 'scripts/check-pack-revisions.mjs']) {
       if (existsSync(path.join(repoRoot, check))) run(process.execPath, [check, '--base', base]);
     }
-  }
-  if (existsSync(path.join(repoRoot, rulesDir)) && existsSync(path.join(repoRoot, 'scripts/check-rules-immutability.mjs'))) {
-    run(process.execPath, ['scripts/check-rules-immutability.mjs', '--base', base]);
   }
 
   const subjects = git(['log', '--reverse', '--format=%s', `${mergeBase}..${tip}`])
@@ -181,7 +168,6 @@ function land({ base, branch, name }) {
   const coAuthors = [...new Set(git(['log', '--format=%b', `${mergeBase}..${tip}`]).match(/^Co-Authored-By:.*$/gimu) || [])];
   const message = [subjects.at(-1) || `Land ${branch}`, '', bodies, '', ...coAuthors].join('\n').replace(/\n{3,}/gu, '\n\n').trim();
   git(['add', '--update']);
-  git(['add', '--', rulesDir]);
   const messageDir = mkdtempSync(path.join(tmpdir(), 'cosyworld-land-'));
   try {
     writeFileSync(path.join(messageDir, 'message'), `${message}\n`);
@@ -190,12 +176,7 @@ function land({ base, branch, name }) {
     rmSync(messageDir, { recursive: true, force: true });
   }
 
-  const rules = git(['diff', '--name-only', base, 'HEAD', '--', rulesDir]).split('\n').some(isRulesBundle);
   console.log(`[land] ${name} = ${branch} on ${base} at ${versionOf('HEAD')}.`);
-  if (rules) {
-    console.log('[land] Claimed new shared rules. Run: npx vitest run test/card-released-rules.test.mjs');
-    console.log('[land]   and (cd v2/orchestrator-rust && cargo test --locked -- card_shared::)');
-  }
 }
 
 const invoked = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

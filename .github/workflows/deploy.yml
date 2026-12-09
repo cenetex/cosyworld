@@ -355,7 +355,11 @@ jobs:
           IMAGE_COMMIT: ${{ steps.serving.outputs.image_commit }}
           MACHINE: ${{ steps.serving.outputs.machine }}
           SERVER: ${{ steps.server.outcome == 'success' && format('{0}/server/cosyworld-orchestrator', runner.temp) || needs.dev-plan.outputs.server == 'carry' && 'carry' || '' }}
-        run: bash scripts/stage-dev-release.sh >> "$GITHUB_OUTPUT"
+        # The release builds the rules bundle, whose one dependency is esbuild.
+        run: |
+          npm install --prefix v2/scripts --no-save --no-package-lock --no-audit --no-fund \
+            "esbuild@$(node -p "require('./package-lock.json').packages['node_modules/esbuild'].version")"
+          bash scripts/stage-dev-release.sh >> "$GITHUB_OUTPUT"
 
       # Another Fly release can restore the old image after flyctl reports
       # success (scripts/fly-machines-serve-commit.mjs); roll out again.
@@ -572,6 +576,10 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: "24"
+
+      # The server builds its rules bundle from source, which needs esbuild.
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
 
       # Restore only: main saves its Rust dependencies daily (rust-cache.yml).
       - name: Restore Cargo build cache

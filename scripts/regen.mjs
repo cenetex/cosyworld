@@ -14,13 +14,13 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { classify, realWiringChanges } from "./lib/generated-files.mjs";
+import { classify } from "./lib/generated-files.mjs";
 
 // Build order follows the data: packs, then the images and music they name,
 // then the asset hashes, then the rules and dialogue bundles, then the
 // catalogs and journeys that read the finished sources. `check` is what the
 // drift check runs for the same output.
-export function steps(base = "origin/main") {
+export function steps() {
   const node = (script, ...args) => ({ script, args });
   return [
     {
@@ -46,6 +46,12 @@ export function steps(base = "origin/main") {
       build: node("v2/scripts/build-card-radio.mjs"),
       check: node("v2/scripts/build-card-radio.mjs", "--check"),
     },
+    // Not committed, so the check builds it too: the asset manifest lists it.
+    {
+      name: "rules",
+      build: node("v2/scripts/build-card-shared-engine.mjs"),
+      check: node("v2/scripts/build-card-shared-engine.mjs", "--check"),
+    },
     {
       name: "assets",
       build: node("v2/scripts/build-card-assets.mjs"),
@@ -55,11 +61,6 @@ export function steps(base = "origin/main") {
       name: "history",
       build: node("v2/scripts/build-card-world-history.mjs"),
       check: node("v2/scripts/build-card-world-history.mjs", "--check"),
-    },
-    {
-      name: "rules",
-      build: node("v2/scripts/next-shared-rules.mjs", base),
-      check: node("v2/scripts/build-card-shared-engine.mjs", "--check"),
     },
     {
       name: "content",
@@ -131,27 +132,12 @@ function settleConflicts(base) {
       `Resolve these by hand first (not generated files):\n  ${other.join("\n  ")}`,
     );
   }
-  const mergeBase = git(["merge-base", "HEAD", base]).trim();
   for (const file of unmerged) {
-    if (classify(file) === "wiring") {
-      // The rules builder rewrites wiring from main. Refuse only when main's
-      // side changed more than version bookkeeping, because that is real work
-      // this would drop.
-      const real = realWiringChanges(
-        git(["diff", "-U0", mergeBase, base, "--", file]),
-      );
-      if (real.length)
-        throw new Error(
-          `${file} changed on ${base} beyond rules version wiring; merge it by hand:\n${real.join("\n")}`,
-        );
+    try {
+      git(["checkout", branchSide(), "--", file]);
+    } catch {
+      // Deleted on one side: main's copy is the right start for a rebuild.
       git(["checkout", base, "--", file]);
-    } else {
-      try {
-        git(["checkout", branchSide(), "--", file]);
-      } catch {
-        // Deleted on one side: main's copy is the right start for a rebuild.
-        git(["checkout", base, "--", file]);
-      }
     }
     console.log(`[regen] settled ${file}`);
   }
@@ -162,7 +148,7 @@ function main(argv) {
   const baseAt = argv.indexOf("--base");
   const base = baseAt >= 0 ? argv[baseAt + 1] : "origin/main";
   if (check) {
-    for (const step of steps(base)) {
+    for (const step of steps()) {
       console.log(`[regen] check ${step.name}`);
       run(step.check);
     }
@@ -170,7 +156,7 @@ function main(argv) {
     return;
   }
   settleConflicts(base);
-  for (const step of steps(base).filter(
+  for (const step of steps().filter(
     (s) => !s.optional || argv.includes(`--${s.name}`),
   )) {
     console.log(`[regen] ${step.name}`);

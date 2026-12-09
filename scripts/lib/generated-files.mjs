@@ -16,35 +16,9 @@ export const GENERATED_FILES = [
   "v2/card-game/assets/music/radio-catalog.json",
 ];
 
-// Shared rules version wiring, which v2/scripts/next-shared-rules.mjs
-// restores from the base.
-export const RULES_WIRING = [
-  "test/card-released-rules.test.mjs",
-  `${RULES_DIR}/rules.json`,
-];
-
 export const isLevelMap = (file) =>
   /^docs\/maps\/[^/]+\.graph\.json$/u.test(file);
-export const isRulesBundle = (file) =>
-  /^v2\/orchestrator-rust\/src\/card_shared\/engine-v\d+\.js$/u.test(file);
-
-// Version lines, bundle paths and pinned hashes are wiring; the rest is work.
-export const isWiringLine = (line) =>
-  /VERSION|SOURCE|engine-v\d+\.js|^\s*"?\d+"?: "[0-9a-f]{64}",?$|^[{}]$|^\/\/ Rules /u.test(
-    line,
-  );
-
-export function realWiringChanges(diff) {
-  return diff
-    .split("\n")
-    .filter((line) => /^[+-](?![+-])/u.test(line))
-    .map((line) => line.slice(1).trim())
-    .filter((line) => line && !isWiringLine(line));
-}
-
 export function classify(file) {
-  if (GENERATED_FILES.includes(file) || isRulesBundle(file) || isLevelMap(file))
-    return "generated";
-  if (RULES_WIRING.includes(file)) return "wiring";
+  if (GENERATED_FILES.includes(file) || isLevelMap(file)) return "generated";
   return "other";
 }

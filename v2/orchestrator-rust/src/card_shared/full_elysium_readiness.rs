@@ -18,12 +18,7 @@ pub(in super::super) fn attach_ready_portraits(
         return Ok(());
     };
     command.remove("elysiumPortraits");
-    if saved
-        .version
-        .strip_prefix("full-card-world/")
-        .and_then(|version| version.parse::<u32>().ok())
-        .is_none_or(|version| version < 230)
-    {
+    if !crate::card_shared::engine::since(&saved.version, 230) {
         return Ok(());
     }
     let mut portraits = Vec::new();

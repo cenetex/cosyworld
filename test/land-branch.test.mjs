@@ -4,7 +4,6 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { VERSION_FILES, parseArgs, setVersion } from '../scripts/land-branch.mjs';
-import { RULES_DIR, RULES_WIRING, isRulesBundle, realWiringChanges } from '../scripts/lib/generated-files.mjs';
 import { steps } from '../scripts/regen.mjs';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
@@ -26,21 +25,6 @@ describe('land-branch', () => {
     expect(withDependency).not.toBe(lock);
     const version = JSON.parse(read('package.json')).version;
     expect(setVersion('package-lock.json', withDependency, version)).toBe(withDependency);
-  });
-
-  it('separates rules version wiring from real edits', () => {
-    expect(
-      realWiringChanges(
-        ['-pub const VERSION: u32 = 41;', '+pub const VERSION: u32 = 42;', '+    42: "' + 'a'.repeat(64) + '",'].join('\n'),
-      ),
-    ).toEqual([]);
-    expect(realWiringChanges('+fn replay_the_new_lane() {}')).toEqual(['fn replay_the_new_lane() {}']);
-  });
-
-  it('regenerates bundles, assets and wiring instead of merging them', () => {
-    expect(isRulesBundle('v2/orchestrator-rust/src/card_shared/engine-v42.js')).toBe(true);
-    expect(isRulesBundle('v2/orchestrator-rust/src/card_shared/engine.rs')).toBe(false);
-    expect(RULES_WIRING).toEqual(['test/card-released-rules.test.mjs', 'v2/orchestrator-rust/src/card_shared/rules.json']);
   });
 
   it('names the landing branch after the prepared one', () => {
@@ -89,7 +73,6 @@ writeFileSync('v2/card-game/packs.json', \`\${JSON.stringify([text('a'), text('b
         'v2/content/a.txt': 'a1',
         'v2/content/b.txt': 'b1',
         'v2/card-game/packs.json': packs('a1', 'b1'),
-        [`${RULES_DIR}/engine-v1.js`]: '',
       });
       git('checkout', '-q', '-b', 'claude/prep-thing');
       commit('A changes [READY]', {

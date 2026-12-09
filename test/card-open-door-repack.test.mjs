@@ -9,7 +9,6 @@ import {
 } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
-import { newest } from "../v2/scripts/rules-pins.mjs";
 
 const base = "521c76cb39df10c2e552a9e2d88dc4a8d02d6fe9";
 const dir = "v2/orchestrator-rust/src/card_shared/";
@@ -22,12 +21,12 @@ const oldBundle = prior("engine-v137.js");
 const oldContent = JSON.parse(prior("content.json"));
 const now = (name) =>
   readFileSync(new URL(`../${dir}${name}`, import.meta.url), "utf8");
-const version = newest(now("rules.json"));
+const version = "current";
 const target = vm.createContext({
   structuredClone,
   cardContent: JSON.parse(now("content.json")),
 });
-vm.runInContext(now(`engine-v${version}.js`), target);
+vm.runInContext(now("engine.js"), target);
 const hosted = (request) =>
   JSON.parse(target.cardShared(JSON.stringify(request)));
 

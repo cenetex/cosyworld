@@ -8,21 +8,14 @@ const read = (file) =>
 const scripts = JSON.parse(read("package.json")).scripts;
 
 describe("regen", () => {
-  it("sorts files into rebuilt outputs, rules wiring and real work", () => {
+  it("sorts files into rebuilt outputs and real work", () => {
     expect(classify("v2/orchestrator-rust/src/card_shared/narrator.js")).toBe(
       "generated",
     );
-    expect(
-      classify("v2/orchestrator-rust/src/card_shared/engine-v133.js"),
-    ).toBe("generated");
     expect(classify("test/journeys/checkpoints.json")).toBe("generated");
-    expect(classify("v2/orchestrator-rust/src/card_shared/rules.json")).toBe(
-      "wiring",
-    );
     expect(classify("v2/orchestrator-rust/src/card_shared/engine.rs")).toBe(
       "other",
     );
-    expect(classify("test/card-released-rules.test.mjs")).toBe("wiring");
     expect(classify("v2/card-game/world.mjs")).toBe("other");
     expect(classify("v2/card-game/public-assets.mjs")).toBe("other");
   });
@@ -60,7 +53,7 @@ describe("regen", () => {
         expect(used, file).toContain(file);
     }
     const order = list.map((s) => s.name);
-    expect(order.indexOf("rules")).toBeLessThan(order.indexOf("content"));
+    expect(order.indexOf("rules")).toBeLessThan(order.indexOf("assets"));
     expect(order.indexOf("content")).toBeLessThan(order.indexOf("narrator"));
     expect(order.indexOf("packs")).toBeLessThan(order.indexOf("authored-text"));
     expect(order.indexOf("packs")).toBeLessThan(order.indexOf("journeys"));
