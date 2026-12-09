@@ -1,5 +1,4 @@
 import {
-  endStandoff,
   clearSelection,
   putOutOpening,
   selectCard,
@@ -117,34 +116,11 @@ try {
   await play("bell", "take");
   assert.equal((await state()).items.bell.holder, "vale");
   await play("pond");
-  await play("bell");
-  assert.equal((await state()).crossings["pond-clearing"].phase, 1);
-  assert.equal((await state()).actors.vale.place, "pond");
-  const echoTurn = (await state()).turn;
-  const echoRequests = requests.length;
-  const assertEchoCaption = async () => {
-    assert.match(await page.locator("#beat-captions").textContent(), /\bBong\./u);
-    assert.notEqual(await page.locator("#speaker").textContent(), "echo");
-    assert.notEqual(await page.locator("#dialogue-text").textContent(), "bong");
-    const echoes = (await state()).log.filter(
-      (entry) => entry.speaker === "echo" && entry.turn === echoTurn,
-    );
-    assert.equal(echoes.length, 1);
-    assert.equal(echoes[0].kind, "narration");
-    assert.notEqual(echoes[0].generated, true);
-  };
-  await assertEchoCaption();
+  // Holding the Bell at the pond opens the clearing; there is no ring.
   assert.equal(await page.locator('[data-card="bell"] .state').count(), 0);
-  assert.doesNotMatch(await page.locator("#hand").innerText(), /Ring again/);
   await page.reload();
   await page.locator('[data-card="bell"]').waitFor({ state: "attached" });
   await ready();
-  assert.equal(requests.length, echoRequests);
-  await assertEchoCaption();
-  await play("bell");
-  // The second ring reveals the clearing; its card takes Vale there.
-  assert.equal((await state()).actors.vale.place, "pond");
-  assert.equal((await state()).crossings["pond-clearing"].discovered, true);
   await play("clearing");
   assert.equal((await state()).actors.vale.place, "clearing");
   assert.equal((await state()).items.bell.holder, "vale");
@@ -213,19 +189,6 @@ try {
   await page.reload();
   await page.locator('[data-card="bell"]').waitFor({ state: "attached" });
   await play("pond");
-  assert.equal((await state()).actors.vale.place, "pond");
-  await play("bell");
-  await ready();
-  const threatened = await state();
-  assert.ok(threatened.standoffs.some(({ challenger, defender }) =>
-    challenger === "moth" && defender === "vale"), "Pip threatens Vale");
-  assert.ok(await endStandoff(page, threatened), "Vale can wait out the standoff");
-  await ready();
-  assert.equal((await state()).standoffs.length, 0);
-  assert.equal((await state()).crossings["pond-clearing"].phase, 0);
-  await play("bell");
-  assert.equal((await state()).actors.vale.place, "pond");
-  await play("bell");
   assert.equal((await state()).actors.vale.place, "pond");
   await play("clearing");
   assert.equal((await state()).actors.vale.place, "clearing");
@@ -316,7 +279,7 @@ try {
   assert.equal(await page.evaluate(() => document.body.scrollWidth), 320);
   assert.deepEqual(errors, []);
   console.log(
-    "Steam Clock browser check passed: attic start, revealed paths, bell pickup, two rings, reload, wake, keyboard, return, revisit, shared inventory, speech, and phone layouts.",
+    "Steam Clock browser check passed: attic start, revealed paths, bell pickup, reload, wake, keyboard, return, revisit, shared inventory, speech, and phone layouts.",
   );
 } finally {
   await browser?.close();

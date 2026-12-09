@@ -738,6 +738,11 @@ export function reconcileContent(s) {
   const defined = new Set(crossings.map((c) => c.id));
   for (const id of Object.keys(s.crossings || {}))
     if (!defined.has(id)) delete s.crossings[id];
+  for (const c of crossings)
+    if (!c.signal && s.crossings?.[c.id]) {
+      delete s.crossings[c.id].phase;
+      delete s.crossings[c.id].until;
+    }
   for (const pack of packDefinitions)
     for (const c of pack.crossings)
       if (c.retired && s.crossings?.[c.id])

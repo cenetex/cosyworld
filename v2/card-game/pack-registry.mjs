@@ -503,7 +503,7 @@ const PERSISTENT_KINDS = new Set([
   "talked",
   "token_returned",
   "traveler_is",
-  "upgraded",
+  "upgraded", "visited",
   "watch_claim",
 ]);
 const persistentCondition = (c) =>

@@ -46,6 +46,7 @@ import { act, reload } from "./helpers/play.mjs";
 function clearing() {
   const s = enableMotives(createWorld());
   s.actors.vale.place = "clearing";
+  s.actors.vale.visited = ["clearing"];
   s.crossings["pond-clearing"].discovered = true;
   return s;
 }
@@ -105,7 +106,6 @@ describe("world packs on the card table", () => {
         (p) => (p.crossings[1].from = "station"),
         /join a hub or mounted place to this pack/,
       ],
-      [(p) => (p.crossings[0].signal.steps[0].verb = "sing"), /known verb/],
       [(p) => (p.avatars.bell = p.avatars.badger), /reuse hub ids/],
       [(p) => delete p.avatars.badger.anchored, /stage needs/],
       [
@@ -347,7 +347,6 @@ describe("planning across crossings", () => {
     s.actors.vale.place = "clearing";
     s.crossings["pond-clearing"].discovered = true;
     s.items.bell.holder = "vale";
-    s.items.bell.ringing = 2;
     expect(plan(s, "vale").action.key).toBe("move:vale::pond");
     expect(plan(s, "badger").action.kind).toBe("wait");
   });
@@ -361,17 +360,19 @@ describe("the Steam Clock's own bell", () => {
     expect(placeText(s, "clearing")).toMatch(/Moss lies between the roots/);
   });
 
-  it("opens the way back while the hand bell sounds at either end", () => {
-    for (const holder of ["vale", "clearing", "pond"]) {
+  it("opens the way back to a traveler who holds the Bell or came by the pond", () => {
+    for (const change of [
+      (s) => (s.items.bell.holder = "vale"),
+      (s) => s.actors.vale.visited.push("pond"),
+    ]) {
       const s = clearing();
-      s.items.bell.holder = holder;
-      s.items.bell.ringing = 2;
-      expect(availableCards(s), holder).toContain("pond");
+      change(s);
+      expect(availableCards(s)).toContain("pond");
       expect(placeText(s, "clearing")).toMatch(/opens onto Black pond/);
     }
-    const distant = clearing();
-    distant.items.bell.ringing = 2;
-    expect(availableCards(distant)).not.toContain("pond");
+    const lying = clearing();
+    lying.items.bell.holder = "clearing";
+    expect(availableCards(lying)).not.toContain("pond");
   });
 
   it("is a play on the clearing card that reopens the way and wakes Badger", () => {
@@ -383,7 +384,6 @@ describe("the Steam Clock's own bell", () => {
     s = ringClock(s);
     expect(fixtureSounding(s, "steam-clock")).toBe(true);
     expect(availableCards(s)).toContain("pond");
-    expect(s.items.bell.ringing).toBe(0);
     expect(s.actors.badger).toMatchObject({
       awake: true,
       wakeCause: "sound",
@@ -410,7 +410,7 @@ describe("the Steam Clock's own bell", () => {
     expect(fixtureSounding(s, "steam-clock")).toBe(false);
     expect(availableCards(s)).not.toContain("pond");
     expect(
-      s.log.some((e) => e.turn === s.turn && /bells fall silent/.test(e.text)),
+      s.log.some((e) => e.turn === s.turn && /reflection between the roots fades/.test(e.text)),
     ).toBe(true);
     const before = encodeSave(s);
     expect(play(s, stale).ok).toBe(false);
@@ -419,24 +419,12 @@ describe("the Steam Clock's own bell", () => {
     expect(s.packs["badger-forest"].sounds["steam-clock"]).toBe(s.turn + 3);
   });
 
-  it("keeps its own time apart from the hand bell", () => {
-    let s = clearing();
-    s.items.bell.holder = "clearing";
-    s.items.bell.ringing = 2;
-    s = ringClock(s);
-    expect(s.items.bell.ringing).toBe(1);
-  });
-
   it("rejects saves whose clock or crossing state is out of bounds", () => {
     const s = ringClock(clearing());
     for (const mutate of [
       (x) => (x.packs["badger-forest"].sounds["steam-clock"] = x.turn + 4),
       (x) => (x.packs["badger-forest"].revision = 2),
-      (x) => (x.crossings["clearing-pond"].phase = 0),
-      (x) => {
-        x.crossings["pond-clearing"].until = x.turn;
-        x.crossings["pond-clearing"].discovered = false;
-      },
+      (x) => (x.crossings["clearing-pond"].discovered = 1),
       (x) => (x.actors.badger.wakeCause = "bell"),
       (x) => (x.actors.badger.irritation = 4),
     ]) {
@@ -456,7 +444,6 @@ describe("the Steam Clock's own bell", () => {
 describe("a resident's temperament", () => {
   it("chooses its portrait, greeting, want and voice note from its mood", () => {
     let s = clearing();
-    s.items.bell.holder = "vale";
     expect(variantOf(s, "badger").name).toBe("asleep");
     expect(portrait("badger", null, s)).toBe(
       "./assets/badger-forest/badger-sleeping.png",
@@ -478,7 +465,7 @@ describe("a resident's temperament", () => {
     );
     // The mood's want is pack data, worded for Talk; the rules keep the mood.
     expect(variantOf(s, "badger").want).toBe("The warm patch of moss");
-    s = act(s, { kind: "ring", target: null, item: "bell" });
+    s = ringClock(s);
     expect(variantOf(s, "badger").name).toBe("irritated");
     expect(variantOf(s, "badger").want).toBe("Some quiet after all that noise");
     s = act(s, "wait");
