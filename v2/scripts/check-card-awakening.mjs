@@ -62,7 +62,10 @@ try {
       )
         return;
       if (await page.locator("#dialogue-advance").isVisible())
-        await page.locator("#dialogue-advance").click();
+        await page
+          .locator("#dialogue-advance")
+          .click({ timeout: 1000 })
+          .catch(() => {});
       await page.waitForTimeout(40);
     }
     throw new Error("The hand stayed busy after the scene response.");
