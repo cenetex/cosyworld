@@ -128,7 +128,6 @@ import {
   createSpeechSounds,
   createExchange,
   createPlayQueue,
-  onlyWordsOwed,
   afterDeadline,
   waitForScene,
 } from "./dialogue.mjs";
@@ -592,26 +591,6 @@ let storyStatus = "ready",
   reviewBeat = null,
   pendingSpeaker = null,
   sceneSpeakers = [];
-// Release the hand if words are still on the way after this. A new play
-// replaces the request, and words that arrive still play.
-const HAND_WAIT = 2500;
-let handTimer = null;
-async function releaseHand() {
-  // A slow request can be replaced by a new play. Ready dialogue owns the
-  // hand through scene preparation and the last speaker's reading pause.
-  const version = trip;
-  await prepareScene();
-  if (
-    version !== trip ||
-    !cardsCooling ||
-    storyStatus !== "pending" ||
-    !exchange.preparing
-  )
-    return;
-  cardsCooling = false;
-  updateCardCooldown();
-  renderScene();
-}
 const completedSpeech = new Set();
 const entrances = new Map();
 const exits = new Map();
@@ -649,13 +628,9 @@ function selectionBlocked() {
 }
 let holdingChoice = false;
 const localWordsPending = () => !sharedSession && storyStatus === "pending";
-const onlyWordsPending = () => onlyWordsOwed(exchange, localWordsPending());
 const playQueue = createPlayQueue({
   ready: () =>
-    (!cardsCooling || onlyWordsPending()) &&
     performance.now() >= swapEnd &&
-    (!exchange.current || onlyWordsPending()) &&
-    reveal.complete &&
     (!sharedSession ||
       (!sharedTable.isSharedSending() && !sharedTable.ownSharedQueued())) &&
     !selectionBlocked() &&
@@ -722,11 +697,8 @@ const exchange = createExchange({
   transition: () =>
     reducedMotion.matches ? undefined : waitForScene([...exits.values()]),
   busy: (value) => {
-    clearTimeout(handTimer);
     cardsCooling = value;
     updateCardCooldown();
-    if (value && storyStatus === "pending")
-      handTimer = setTimeout(releaseHand, HAND_WAIT);
     if (!value) {
       pendingSpeaker = null;
       renderScene();

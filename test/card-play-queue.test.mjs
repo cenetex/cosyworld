@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createExchange, createPlayQueue, onlyWordsOwed } from "../v2/card-game/dialogue.mjs";
+import { createExchange, createPlayQueue } from "../v2/card-game/dialogue.mjs";
 import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
 
 describe("plays queued during dialogue", () => {
@@ -66,28 +66,5 @@ describe("plays queued during dialogue", () => {
     queue.flush();
     expect(results[0].ok).toBe(false);
     expect(results[0].state.turn).toBe(1);
-  });
-
-  it("runs a next play at once while only the last play's words are owed", async () => {
-    const log = [];
-    const exchange = createExchange({ show: (line) => log.push(`show ${line.seq}`) });
-    const queue = createPlayQueue({
-      ready: () => !exchange.current || onlyWordsOwed(exchange, true),
-      play: (action) => log.push(`play ${action.key}`),
-    });
-    exchange.begin();
-    expect(onlyWordsOwed(exchange, true)).toBe(true);
-    queue.submit({ key: "Q", kind: "move" }, 1);
-    expect(log).toEqual(["play Q"]);
-    exchange.begin();
-    exchange.load([{ seq: 1, text: "Vale speaks." }], { pending: true });
-    await Promise.resolve();
-    expect(log).toEqual(["play Q", "show 1"]);
-    queue.submit({ key: "R", kind: "move" }, 2);
-    expect(queue.pending.action.key).toBe("R");
-    exchange.revealed(1);
-    expect(queue.flush()).toBe(true);
-    expect(log.at(-1)).toBe("play R");
-    expect(onlyWordsOwed(exchange, false)).toBe(false);
   });
 });

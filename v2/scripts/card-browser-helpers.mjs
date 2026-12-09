@@ -171,7 +171,14 @@ export async function revealCard(page, id, { keepSelected = false } = {}) {
       // A pack settled back leaves more cards face up in the fan, so aim at
       // a spot where the holder is topmost.
       const owner = await revealCard(page, holder);
-      await owner.click({ position: await visibleSpot(owner) });
+      for (let tries = 0; ; tries++) {
+        try {
+          await owner.click({ position: await visibleSpot(owner), timeout: 3000 });
+          break;
+        } catch (error) {
+          if (tries === 2) throw error;
+        }
+      }
       await fanAvatarStack(page, holder);
     }
   } else if (

@@ -178,7 +178,8 @@ async function local(width, questAfterWait = false) {
   const off = await until(t.page, (s) => !s.panel && !s.strip, "click off");
   assert.deepEqual([off.selected, off.front], [[], "speech"]);
   await t.shot("local-clicked-off");
-  await t.readAll(false);
+  if ((await state(t.page)).typing)
+    await t.tap(t.page.locator("#speaker-portrait"));
   // Holding lights the lamp; stowing puts it out without a turn or beat.
   const speaker = await t.page.locator("#speaker").innerText();
   const saved = () =>
@@ -227,14 +228,14 @@ async function local(width, questAfterWait = false) {
   );
   const unread = await t.page.locator("#dialogue-text").textContent();
   await t.page.locator("#beat-behind").click({ position: { x: 80, y: 6 } });
-  const back = await t.page.locator("#speech-row").innerText();
+  const back = await t.page.locator("#dialogue-text").textContent();
   // Unread dialogue stays ahead; only returning Live can advance it.
   await t.page.waitForFunction(
     () => /·\s*[1-9]/.test(document.querySelector("#live-line").textContent),
     null,
     { timeout: 15000 },
   );
-  assert.equal(await t.page.locator("#speech-row").innerText(), back);
+  assert.equal(await t.page.locator("#dialogue-text").textContent(), back);
   await t.page.locator("#live-line").click();
   await t.page.waitForFunction(
     (unread) => {

@@ -144,10 +144,6 @@ try {
         await page.screenshot({
           path: new URL(`${kind}-pending-${width}.png`, output).pathname,
         });
-        // A slow request releases play execution; pairing stays available.
-        await page.waitForFunction(
-          () => document.querySelector("#hand").dataset.cooling === "false",
-        );
         await request.route.fulfill({
           status: 200,
           contentType: "application/json",
