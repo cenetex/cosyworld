@@ -15,7 +15,7 @@ import {
 
 const builtinHooks = [
   {
-    id: "ratiradio",
+    id: "radio",
     verbs: ["radio"],
     itemActions(s, actor, id, item, { offer, canReach }) {
       if (id !== RADIO_ITEM || !canReach(s, actor, id)) return [];
@@ -41,13 +41,13 @@ const builtinHooks = [
     },
   },
   {
-    id: "elysium",
+    id: "stranded-wayfinder",
     settleBeforeHeld(s) {
       settleStrandedWayfinder(s);
     },
   },
   {
-    id: "greek-drama",
+    id: "houses-and-academy",
     settleBeforeGuards(s) {
       settleHouses(s);
     },
@@ -57,7 +57,7 @@ const builtinHooks = [
     },
   },
   {
-    id: "wilderness",
+    id: "expedition",
     verbs: ["expedition", "fuse", "shrine"],
     roomLockedVerbs: ["expedition", "fuse", "shrine"],
     blocksMove(_s, from, to) {
@@ -87,7 +87,7 @@ const builtinHooks = [
       if (target === "listener") recordListenerOffering(s, item);
     },
     validate(s, fail) {
-      if (!validWilderness(s)) fail("wilderness");
+      if (!validWilderness(s)) fail("expedition");
     },
   },
 ];
