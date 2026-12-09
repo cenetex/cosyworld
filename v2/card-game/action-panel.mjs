@@ -21,10 +21,8 @@ import {
   letterSpans,
   splitLetters,
 } from "./dialogue.mjs";
-import { firstFoolNote } from "./first-fool-view.mjs";
 import { inspectClosedCards } from "./locked-box.mjs";
 import { PACK_REVEAL_ONE } from "./pack-opening.mjs";
-import { pondSignalNote } from "./pond-signal-view.mjs";
 import {
   actionTapVerb,
   refusalLabel,
@@ -48,7 +46,6 @@ import {
   priorRefusal,
   talkRewardPreview,
   talkRewardTier,
-  returnsPondLamp,
   things,
 } from "./rules.mjs";
 
@@ -99,7 +96,6 @@ export function createActionPanel({
   placeArt,
   beatPortraitKey,
   releaseImages,
-  pipPrelude,
   selectionBlocked,
   commitAction,
   showItemView,
@@ -758,13 +754,7 @@ export function createActionPanel({
       cardTapHint(button, draw.label);
     }
     const note = document.querySelector(".action-beat-note");
-    let noteText =
-      !rested && !packAsk && !lockShown && !picked && !pipPrelude()
-        ? (only?.kind === "give" && returnsPondLamp(world, only)
-            ? ""
-            : pondSignalNote(world, known, selected)) ||
-          firstFoolNote(world, known)
-        : "";
+    let noteText = "";
     if (abandonQuest) {
       panel.dataset.tier = "danger";
       panel.style.setProperty("--tier-color", "var(--danger)");

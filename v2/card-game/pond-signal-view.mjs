@@ -16,12 +16,6 @@ function pondSignalWords(world, known) {
   return holder === PIP ? "Pip has the Lamp back." : "";
 }
 
-export function pondSignalNote(world, known, chosen) {
-  if (!chosen.some((id) => id === PIP || id === LAMP || id === POND)) return "";
-  const words = pondSignalWords(world, known);
-  return words === waiting ? words : "";
-}
-
 export function pondSignalBeat(world, beat, known) {
   if (!beat || beat.pending || beat.dream || world.arrival?.locationId !== POND) return beat;
   const arrival = world.log.find((entry) => entry.seq === world.arrival.seq);

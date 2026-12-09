@@ -1887,7 +1887,6 @@ actionPanel = createActionPanel({
   placeArt,
   beatPortraitKey: (id) => dialogueStack.beatPortraitKey(id),
   releaseImages: (root) => dialogueStack.releaseImages(root),
-  pipPrelude,
   selectionBlocked,
   commitAction,
   showItemView,
