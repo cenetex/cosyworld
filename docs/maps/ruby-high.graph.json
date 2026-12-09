@@ -1,0 +1,428 @@
+{
+  "pack": "ruby-high",
+  "name": "Ruby High: First Bell",
+  "revision": 1,
+  "entry": "ruby-high-courtyard",
+  "entries": [
+    {
+      "joins": "ratiradio",
+      "at": "ratiradio-dispatch-window",
+      "arrive": "ruby-high-courtyard",
+      "via": "dispatch-ruby-high-courtyard"
+    }
+  ],
+  "space": {
+    "districts": [
+      {
+        "id": "d-ruby-high-homeroom",
+        "name": "Homeroom",
+        "places": [
+          "ruby-high-cafeteria",
+          "ruby-high-courtyard",
+          "ruby-high-greenhouse",
+          "ruby-high-homeroom",
+          "ruby-high-library",
+          "ruby-high-science-lab"
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "ratiradio-dispatch-window",
+        "name": "Dispatch Window",
+        "kind": "external"
+      },
+      {
+        "id": "ruby-high-cafeteria",
+        "name": "Cafeteria",
+        "kind": "place",
+        "district": "d-ruby-high-homeroom"
+      },
+      {
+        "id": "ruby-high-courtyard",
+        "name": "Courtyard",
+        "kind": "place",
+        "district": "d-ruby-high-homeroom"
+      },
+      {
+        "id": "ruby-high-greenhouse",
+        "name": "Greenhouse",
+        "kind": "place",
+        "district": "d-ruby-high-homeroom"
+      },
+      {
+        "id": "ruby-high-homeroom",
+        "name": "Homeroom",
+        "kind": "place",
+        "district": "d-ruby-high-homeroom"
+      },
+      {
+        "id": "ruby-high-library",
+        "name": "Library",
+        "kind": "place",
+        "district": "d-ruby-high-homeroom"
+      },
+      {
+        "id": "ruby-high-science-lab",
+        "name": "Science Lab",
+        "kind": "place",
+        "district": "d-ruby-high-homeroom"
+      }
+    ],
+    "edges": [
+      {
+        "from": "ratiradio-dispatch-window",
+        "to": "ruby-high-courtyard",
+        "kind": "crossing",
+        "gate": "crossing:dispatch-ruby-high-courtyard"
+      },
+      {
+        "from": "ruby-high-cafeteria",
+        "to": "ruby-high-courtyard",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "ruby-high-cafeteria",
+        "to": "ruby-high-homeroom",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "ruby-high-courtyard",
+        "to": "ratiradio-dispatch-window",
+        "kind": "crossing",
+        "gate": null
+      },
+      {
+        "from": "ruby-high-courtyard",
+        "to": "ruby-high-cafeteria",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "ruby-high-courtyard",
+        "to": "ruby-high-greenhouse",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "ruby-high-greenhouse",
+        "to": "ruby-high-courtyard",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "ruby-high-greenhouse",
+        "to": "ruby-high-science-lab",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "ruby-high-homeroom",
+        "to": "ruby-high-cafeteria",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "ruby-high-homeroom",
+        "to": "ruby-high-library",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "ruby-high-homeroom",
+        "to": "ruby-high-science-lab",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "ruby-high-library",
+        "to": "ruby-high-homeroom",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "ruby-high-science-lab",
+        "to": "ruby-high-greenhouse",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "ruby-high-science-lab",
+        "to": "ruby-high-homeroom",
+        "kind": "exit",
+        "gate": null
+      }
+    ],
+    "retired": []
+  },
+  "mission": {
+    "gates": [
+      {
+        "id": "crossing:dispatch-ruby-high-courtyard",
+        "kind": "crossing",
+        "title": "Dispatch Window to Courtyard",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "holding(item=ruby-high-hall-pass,role=actor)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "holding(actor=ruby-high-mika,item=ruby-high-hall-pass)"
+                },
+                {
+                  "op": "or",
+                  "of": [
+                    {
+                      "op": "atom",
+                      "atom": "item_present(item=ruby-high-hall-pass,place=ruby-high-courtyard)"
+                    },
+                    {
+                      "op": "atom",
+                      "atom": "item_present(item=ruby-high-hall-pass,place=ruby-high-homeroom)"
+                    },
+                    {
+                      "op": "atom",
+                      "atom": "item_present(item=ruby-high-hall-pass,place=ruby-high-science-lab)"
+                    },
+                    {
+                      "op": "atom",
+                      "atom": "item_present(item=ruby-high-hall-pass,place=ruby-high-library)"
+                    }
+                  ]
+                },
+                {
+                  "op": "or",
+                  "of": [
+                    {
+                      "op": "atom",
+                      "atom": "item_present(item=ruby-high-hall-pass,place=ruby-high-cafeteria)"
+                    },
+                    {
+                      "op": "atom",
+                      "atom": "item_present(item=ruby-high-hall-pass,place=ruby-high-greenhouse)"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "words": "(the traveler holds Hall Pass or Mika holds Hall Pass or (Hall Pass is in Courtyard or Hall Pass is in Homeroom or Hall Pass is in Science Lab or Hall Pass is in Library) or (Hall Pass is in Cafeteria or Hall Pass is in Greenhouse))",
+        "ids": "(the traveler holds ruby-high-hall-pass or ruby-high-mika holds ruby-high-hall-pass or (ruby-high-hall-pass is in ruby-high-courtyard or ruby-high-hall-pass is in ruby-high-homeroom or ruby-high-hall-pass is in ruby-high-science-lab or ruby-high-hall-pass is in ruby-high-library) or (ruby-high-hall-pass is in ruby-high-cafeteria or ruby-high-hall-pass is in ruby-high-greenhouse))",
+        "latch": [],
+        "live": [
+          "holding(actor=ruby-high-mika,item=ruby-high-hall-pass)",
+          "holding(item=ruby-high-hall-pass,role=actor)",
+          "item_present(item=ruby-high-hall-pass,place=ruby-high-cafeteria)",
+          "item_present(item=ruby-high-hall-pass,place=ruby-high-courtyard)",
+          "item_present(item=ruby-high-hall-pass,place=ruby-high-greenhouse)",
+          "item_present(item=ruby-high-hall-pass,place=ruby-high-homeroom)",
+          "item_present(item=ruby-high-hall-pass,place=ruby-high-library)",
+          "item_present(item=ruby-high-hall-pass,place=ruby-high-science-lab)"
+        ],
+        "prerequisites": {
+          "item": [
+            "ruby-high-hall-pass"
+          ]
+        }
+      }
+    ],
+    "acts": [],
+    "wants": [
+      {
+        "avatar": "ruby-high-lyra",
+        "kind": "item",
+        "target": "ruby-high-flashcards",
+        "items": []
+      },
+      {
+        "avatar": "ruby-high-sami",
+        "kind": "item",
+        "target": "ruby-high-lunch-tray",
+        "items": []
+      },
+      {
+        "avatar": "ruby-high-ravi",
+        "kind": "item",
+        "target": "ruby-high-lab-flask",
+        "items": []
+      },
+      {
+        "avatar": "ruby-high-indra",
+        "kind": "item",
+        "target": "ruby-high-library-card",
+        "items": []
+      },
+      {
+        "avatar": "ruby-high-mika",
+        "kind": "item",
+        "target": "ruby-high-hall-pass",
+        "items": []
+      },
+      {
+        "avatar": "ruby-high-noor",
+        "kind": "item",
+        "target": "ruby-high-notebook",
+        "items": []
+      },
+      {
+        "avatar": "ruby-high-ruby",
+        "kind": "item",
+        "target": "ruby-high-notebook",
+        "items": []
+      },
+      {
+        "avatar": "ruby-high-sally-science",
+        "kind": "item",
+        "target": "ruby-high-lab-flask",
+        "items": []
+      },
+      {
+        "avatar": "ruby-high-professor-edward",
+        "kind": "item",
+        "target": "ruby-high-library-card",
+        "items": []
+      }
+    ],
+    "flags": {},
+    "items": [
+      {
+        "id": "ruby-high-hall-pass",
+        "name": "Hall Pass",
+        "holder": "ruby-high-homeroom",
+        "consumedBy": [],
+        "readBy": [
+          "crossing:dispatch-ruby-high-courtyard"
+        ]
+      },
+      {
+        "id": "ruby-high-flashcards",
+        "name": "Flashcards",
+        "holder": "ruby-high-library",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "ruby-high-library-card",
+        "name": "Library Card",
+        "holder": "ruby-high-courtyard",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "ruby-high-lab-flask",
+        "name": "Lab Flask",
+        "holder": "ruby-high-greenhouse",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "ruby-high-lunch-tray",
+        "name": "Lunch Tray",
+        "holder": "ruby-high-cafeteria",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "ruby-high-notebook",
+        "name": "Notebook",
+        "holder": "ruby-high-science-lab",
+        "consumedBy": [],
+        "readBy": []
+      }
+    ],
+    "needs": {
+      "crossing:dispatch-ruby-high-courtyard": [
+        "item:ruby-high-hall-pass",
+        "place:ruby-high-cafeteria",
+        "place:ruby-high-courtyard",
+        "place:ruby-high-greenhouse",
+        "place:ruby-high-homeroom",
+        "place:ruby-high-library",
+        "place:ruby-high-science-lab",
+        "resident:ruby-high-mika"
+      ],
+      "want:ruby-high-indra": [
+        "resident:ruby-high-indra"
+      ],
+      "want:ruby-high-lyra": [
+        "resident:ruby-high-lyra"
+      ],
+      "want:ruby-high-mika": [
+        "resident:ruby-high-mika"
+      ],
+      "want:ruby-high-noor": [
+        "resident:ruby-high-noor"
+      ],
+      "want:ruby-high-professor-edward": [
+        "resident:ruby-high-professor-edward"
+      ],
+      "want:ruby-high-ravi": [
+        "resident:ruby-high-ravi"
+      ],
+      "want:ruby-high-ruby": [
+        "resident:ruby-high-ruby"
+      ],
+      "want:ruby-high-sally-science": [
+        "resident:ruby-high-sally-science"
+      ],
+      "want:ruby-high-sami": [
+        "resident:ruby-high-sami"
+      ]
+    }
+  },
+  "atoms": {
+    "holding(actor=ruby-high-mika,item=ruby-high-hall-pass)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "ruby-high-mika holds ruby-high-hall-pass"
+    },
+    "holding(item=ruby-high-hall-pass,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds ruby-high-hall-pass"
+    },
+    "item_present(item=ruby-high-hall-pass,place=ruby-high-cafeteria)": {
+      "kind": "item_present",
+      "class": "live",
+      "words": "ruby-high-hall-pass is in ruby-high-cafeteria"
+    },
+    "item_present(item=ruby-high-hall-pass,place=ruby-high-courtyard)": {
+      "kind": "item_present",
+      "class": "live",
+      "words": "ruby-high-hall-pass is in ruby-high-courtyard"
+    },
+    "item_present(item=ruby-high-hall-pass,place=ruby-high-greenhouse)": {
+      "kind": "item_present",
+      "class": "live",
+      "words": "ruby-high-hall-pass is in ruby-high-greenhouse"
+    },
+    "item_present(item=ruby-high-hall-pass,place=ruby-high-homeroom)": {
+      "kind": "item_present",
+      "class": "live",
+      "words": "ruby-high-hall-pass is in ruby-high-homeroom"
+    },
+    "item_present(item=ruby-high-hall-pass,place=ruby-high-library)": {
+      "kind": "item_present",
+      "class": "live",
+      "words": "ruby-high-hall-pass is in ruby-high-library"
+    },
+    "item_present(item=ruby-high-hall-pass,place=ruby-high-science-lab)": {
+      "kind": "item_present",
+      "class": "live",
+      "words": "ruby-high-hall-pass is in ruby-high-science-lab"
+    }
+  },
+  "conditionKinds": [
+    "holding",
+    "item_present"
+  ]
+}
