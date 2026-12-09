@@ -77,6 +77,7 @@ import {
   locationOverlay,
   locationVariant,
   portrait,
+  packShape,
   stageOf,
   travelCard,
 } from "./scene.mjs";
@@ -453,6 +454,8 @@ export function createHandCards({
     }
     el.addEventListener("click", () => choose(id));
     const frame = node("div", undefined, "card-frame");
+    const shape = packShape(id);
+    if (shape) Object.assign(frame.dataset, { shape }), frame.style.setProperty("--card-shape", shape);
     frame.dataset.raised = String(raised);
     frame.append(el);
     const holder = tableHolder(world, id);

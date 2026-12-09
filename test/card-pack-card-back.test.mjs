@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { artBack, artProblems } from "../v2/card-game/pack-art-schema.mjs";
-import { packBack } from "../v2/card-game/scene.mjs";
+import { artBack, artProblems, artShape } from "../v2/card-game/pack-art-schema.mjs";
+import { packBack, packShape } from "../v2/card-game/scene.mjs";
 import { packDefinitions } from "../v2/card-game/pack-registry.mjs";
 
 const DEFAULT = "./assets/card-back.webp";
@@ -40,5 +40,21 @@ describe("a pack declares its card back", () => {
     expect(others.filter(({ art }) => art?.back)).toEqual([]);
     expect(packBack("pond", DEFAULT)).toBe(DEFAULT);
     expect(packBack("not-a-card", DEFAULT)).toBe(DEFAULT);
+  });
+
+  it("gives a pack its card shape and every other pack the default", () => {
+    expect(artShape({ ...synthetic, art: { shape: [5, 7] } })).toBe("5 / 7");
+    expect(artShape(synthetic)).toBeNull();
+    const shape = (v) => artProblems({ ...synthetic, art: { shape: v } });
+    expect(shape([5, 7])).toEqual([]);
+    for (const bad of [[5], [0, 7], [7, 5], [1.5, 2], "5/7", [5, 7, 1]])
+      expect(shape(bad)).toHaveLength(1);
+    expect(packShape("ruby-high-courtyard")).toBe("5 / 7");
+    expect(packShape("ruby-high-hall-pass")).toBe("5 / 7");
+    expect(packShape("pond")).toBeNull();
+    expect(packShape("not-a-card")).toBeNull();
+    expect(
+      packDefinitions.filter(({ id, art }) => id !== "ruby-high" && art?.shape),
+    ).toEqual([]);
   });
 });
