@@ -198,7 +198,7 @@ export function createStageView({
       overlay.id = "location-overlay";
       overlay.hidden = true;
       overlay.style.pointerEvents = "none";
-      img.after(overlay);
+      (stage.depthView?.canvas || img).after(overlay);
     }
     if (overlay) {
       const overlaySource = imageUrl(scene.overlay);

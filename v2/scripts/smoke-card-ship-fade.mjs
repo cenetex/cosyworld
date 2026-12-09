@@ -223,6 +223,17 @@ try {
     assert.deepEqual(fade.card, [], "the folded ship card stays out of sight");
     if (place === "pond") assert.ok(mid(fade.overlay), "the ship fades in");
     else assert.ok(mid(fade.ghost), "the berth crossfades to the ship");
+    assert.ok(
+      await page.evaluate(() =>
+        [...document.querySelectorAll("#stage > canvas[data-depth]")].every(
+          (canvas) =>
+            canvas.compareDocumentPosition(
+              document.querySelector("#location-overlay"),
+            ) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      ),
+      "the ship is drawn above the moving backdrop",
+    );
     await page.screenshot({
       path: new URL(`${place}-docked.png`, output).pathname,
     });
