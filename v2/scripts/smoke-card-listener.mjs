@@ -59,7 +59,12 @@ async function turnAndCollect(page, touch = false) {
   await tapCard(offer, { touch });
   await offer.waitFor({ state: "detached" });
   const held = tarotCard(page, "down");
+  await held.waitFor({ state: "attached" });
+  assert.equal(await held.getAttribute("aria-pressed"), "false", "the dealt card waits for a tap");
+  await selectCard(page, "vale", { touch });
+  if (await questFold(page).isVisible()) await tapCard(questFold(page), { touch });
   await held.waitFor();
+  if ((await held.getAttribute("aria-pressed")) !== "true") await tapCard(held, { touch });
   assert.equal(await held.locator("..").getAttribute("data-holder"), "vale");
   const preview = page.locator('#action-beat [data-kind="arcanum"] > img');
   await preview.waitFor();

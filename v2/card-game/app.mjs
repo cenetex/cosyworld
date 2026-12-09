@@ -2190,14 +2190,11 @@ function render() {
     $("hand").querySelector(`[data-card="${heldSource.id}"]`).parentElement.dataset.gone = "true";
   const transferred = previousOffer && dealtQuest?.turnable;
   const handed = heldSource?.handed || transferred || (awaitingReading && dealtQuest?.turnable);
-  if (turned || handed) {
+  if (turned) {
     selected = [];
-    questOpen = entryIdOf(turned || dealtQuest);
-    if (transferred) restedChoice = null;
-    if (turned) {
-      uncover(questOpen, { batch: true });
-      restedChoice = null;
-    }
+    questOpen = entryIdOf(turned);
+    uncover(questOpen, { batch: true });
+    restedChoice = null;
     questFresh = false;
     rowCollapsed = false;
     expandedHolders.add(currentActor(world));
@@ -2418,12 +2415,7 @@ function render() {
       { reduced: reducedMotion.matches, after: swap ? entering : closing.enter },
     );
     showQuests(opening || Boolean(handed));
-    // A new quest rises where the player can see its slot in the hand.
-    if (dealtQuest && !opening) revealHandCard(entryIdOf(dealtQuest), { instant: true });
-    if (newOffer) {
-      revealHandCard(LISTENER, { instant: true, nextFrame: handCard(LISTENER_CARD)?.parentElement });
-      $("discovery-announcement").textContent = `${newOffer.quest.caption}.`;
-    }
+    if (newOffer) $("discovery-announcement").textContent = `${newOffer.quest.caption}.`;
     if (turned) void turnCard(handCard(entryIdOf(turned)), { lid: imageUrl(TAROT_LOCKED_BACK, "card"), tier: "rare" });
     // Every new place is measured before any card starts moving, so the
     // row is laid out once rather than once per card.
@@ -2484,7 +2476,7 @@ function render() {
   renderScene();
   renderLog();
   updateCardCooldown();
-  if (turned || handed)
+  if (turned)
     handCard(questOpen)?.focus({ preventScroll: true });
   else if (focused) {
     const frame = $("hand")
