@@ -42,6 +42,24 @@ fn card<'a>(packs: &'a Value, allowed: &str, id: &str) -> Option<(bool, &'a Valu
     })
 }
 
+fn revision(packs: &Value, id: &str) -> i64 {
+    let owner = packs.as_array().into_iter().flatten().find(|pack| {
+        ["avatars", "items", "places"]
+            .iter()
+            .any(|kind| pack[*kind].get(id).is_some())
+    });
+    owner.map_or(0, |pack| {
+        pack["art"]["cards"][id]
+            .as_i64()
+            .or_else(|| pack["art"]["revision"].as_i64())
+            .unwrap_or(0)
+    })
+}
+
+pub(super) fn current_revision(id: &str) -> i64 {
+    revision(packs(), id)
+}
+
 fn held_state(item: &Value) -> Vec<String> {
     let mut state: Vec<String> = item
         .as_object()
@@ -134,7 +152,7 @@ pub(super) struct Draw {
     skip: Vec<String>,
 }
 
-type Job = (bool, Value, String, String, i64);
+type Job = (bool, Value, String, String, i64, i64);
 
 fn prepare(state: &AppState, user: &str, input: &Draw, now: i64) -> Result<Job> {
     super::valid_id(&input.world)?;
@@ -153,18 +171,19 @@ fn prepare(state: &AppState, user: &str, input: &Draw, now: i64) -> Result<Job> 
         .and_then(|text| serde_json::from_str(&text).ok())
         .ok_or("Open a world you are in first.")?;
     let made = drawn(&c)?;
+    let current = revision(packs(), &input.card);
     let authored = |path: &str| cosyworld_orchestrator::card_assets::get(path).is_some();
     let (slot, words) = slots(packs(), &input.card, avatar, data, &game, &authored)
         .into_iter()
         .find(|(slot, _)| {
             !input.skip.contains(slot)
-                && !made
-                    .iter()
-                    .any(|(card, done, _)| *card == input.card && done == slot)
+                && !made.iter().any(|(card, done, _, at)| {
+                    *card == input.card && done == slot && *at >= current
+                })
         })
         .ok_or("Nothing is left to draw on this card.")?;
-    let day = begin(&c, user, &input.card, &slot, seed(), now)?;
-    Ok((avatar, data.clone(), slot, words, day))
+    let day = begin(&c, user, &input.card, &slot, current, seed(), now)?;
+    Ok((avatar, data.clone(), slot, words, day, current))
 }
 
 async fn paint(
@@ -173,7 +192,7 @@ async fn paint(
     card: &str,
     job: &Job,
 ) -> std::result::Result<String, String> {
-    let (avatar, data, slot, words, _) = job;
+    let (avatar, data, slot, words, ..) = job;
     let path = data[if *avatar { "portrait" } else { "art" }]
         .as_str()
         .unwrap_or("");
@@ -235,6 +254,7 @@ pub(super) async fn draw(
             &user,
             &input.card,
             &job.2,
+            job.5,
             job.4,
             painted.as_deref().ok(),
         );

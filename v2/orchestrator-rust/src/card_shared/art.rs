@@ -22,7 +22,21 @@ pub(super) fn schema(c: &Connection) -> rusqlite::Result<()> {
     c.execute_batch(
         "CREATE TABLE IF NOT EXISTS card_art_pool(day INTEGER PRIMARY KEY, banked INTEGER NOT NULL, share INTEGER NOT NULL);
          CREATE TABLE IF NOT EXISTS card_art_claims(user TEXT NOT NULL, day INTEGER NOT NULL, claimed INTEGER NOT NULL, spent INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(user,day));
-         CREATE TABLE IF NOT EXISTS card_art_drawings(card TEXT NOT NULL, slot TEXT NOT NULL, sha TEXT, user TEXT NOT NULL, day INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(card,slot));",
+         CREATE TABLE IF NOT EXISTS card_art_drawings(card TEXT NOT NULL, slot TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 0, sha TEXT, user TEXT NOT NULL, day INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(card,slot,revision));",
+    )?;
+    let dated: i64 = c.query_row(
+        "SELECT count(*) FROM pragma_table_info('card_art_drawings') WHERE name='revision'",
+        [],
+        |r| r.get(0),
+    )?;
+    if dated > 0 {
+        return Ok(());
+    }
+    c.execute_batch(
+        "ALTER TABLE card_art_drawings RENAME TO card_art_drawings_old;
+         CREATE TABLE card_art_drawings(card TEXT NOT NULL, slot TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 0, sha TEXT, user TEXT NOT NULL, day INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(card,slot,revision));
+         INSERT INTO card_art_drawings(card,slot,sha,user,day,at) SELECT card,slot,sha,user,day,at FROM card_art_drawings_old;
+         DROP TABLE card_art_drawings_old;",
     )
 }
 
@@ -117,6 +131,7 @@ pub(super) fn begin(
     user: &str,
     card: &str,
     slot: &str,
+    revision: i64,
     seed: i64,
     now: i64,
 ) -> Result<i64> {
@@ -134,8 +149,8 @@ pub(super) fn begin(
     }
     let leased = tx
         .execute(
-            "INSERT OR IGNORE INTO card_art_drawings(card,slot,user,day,at) VALUES(?,?,?,?,?)",
-            params![card, slot, user, day, now],
+            "INSERT OR IGNORE INTO card_art_drawings(card,slot,revision,user,day,at) VALUES(?,?,?,?,?,?)",
+            params![card, slot, revision, user, day, now],
         )
         .map_err(sql_error)?;
     if leased == 0 {
@@ -173,30 +188,41 @@ pub(super) fn finish(
     user: &str,
     card: &str,
     slot: &str,
+    revision: i64,
     day: i64,
     sha: Option<&str>,
 ) {
-    let done = match sha {
-        Some(sha) => c.execute(
-            "UPDATE card_art_drawings SET sha=? WHERE card=? AND slot=? AND sha IS NULL",
-            params![sha, card, slot],
-        ),
-        None => c.execute(
-            "DELETE FROM card_art_drawings WHERE card=? AND slot=? AND sha IS NULL",
-            params![card, slot],
-        ),
+    let key = params![card, slot, revision];
+    let Some(sha) = sha else {
+        let gone = c.execute(
+            "DELETE FROM card_art_drawings WHERE card=? AND slot=? AND revision=? AND sha IS NULL",
+            key,
+        );
+        if gone.is_ok_and(|rows| rows > 0) {
+            let _ = refund(c, user, day);
+        }
+        return;
     };
-    if sha.is_none() && done.is_ok_and(|rows| rows > 0) {
-        let _ = refund(c, user, day);
+    let kept = c.execute(
+        "UPDATE card_art_drawings SET sha=?4 WHERE card=?1 AND slot=?2 AND revision=?3 AND sha IS NULL",
+        params![card, slot, revision, sha],
+    );
+    if kept.is_ok_and(|rows| rows > 0) {
+        let _ = c.execute(
+            "DELETE FROM card_art_drawings WHERE card=? AND slot=? AND revision<?",
+            key,
+        );
     }
 }
 
-pub(super) fn drawn(c: &Connection) -> Result<Vec<(String, String, String)>> {
+pub(super) type Drawn = (String, String, String, i64);
+
+pub(super) fn drawn(c: &Connection) -> Result<Vec<Drawn>> {
     c.prepare(
-        "SELECT card,slot,sha FROM card_art_drawings WHERE sha IS NOT NULL ORDER BY card,slot",
+        "SELECT card,slot,sha,max(revision) FROM card_art_drawings WHERE sha IS NOT NULL GROUP BY card,slot ORDER BY card,slot",
     )
     .and_then(|mut q| {
-        q.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+        q.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?
             .collect()
     })
     .map_err(sql_error)
@@ -207,7 +233,10 @@ pub(super) async fn index(State(state): State<AppState>) -> Response {
         let made = drawn(&super::db(&state)?)?;
         let list: Vec<Value> = made
             .iter()
-            .map(|(card, slot, sha)| json!({"card":card,"slot":slot,"sha":sha}))
+            .map(|(card, slot, sha, revision)| {
+                let stale = *revision < super::art_draw::current_revision(card);
+                json!({"card":card,"slot":slot,"sha":sha,"revision":revision,"stale":stale})
+            })
             .collect();
         Ok(json!({"on": seed() > 0, "price": PRICE, "drawings": list}))
     })())

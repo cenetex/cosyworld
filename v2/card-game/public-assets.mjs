@@ -530,6 +530,7 @@ const files = [
   ...Object.values(voiceCast.voices).map(({ file }) => file),
   "pack-schema.mjs",
   "pack-schema-forms.mjs",
+  "pack-art-schema.mjs",
   "pack-choice-schema.mjs",
   "pack-transport-schema.mjs",
   "pack-registry.mjs",

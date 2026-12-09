@@ -43,6 +43,7 @@ const RULES = [
   "pack-recital.mjs",
   "pack-registry.mjs",
   "pack-rules.mjs",
+  "pack-art-schema.mjs",
   "pack-schema.mjs",
   "pack-schema-forms.mjs",
   "pack-sections.mjs",
