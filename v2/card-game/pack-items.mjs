@@ -33,6 +33,7 @@ import {
 import { laneBetween } from "./pack-transport.mjs";
 import { restForGood } from "./world/for-good.mjs";
 import { scatterAboard } from "./world/heirloom.mjs";
+import { heirOf } from "./world/office-authority.mjs";
 import { heldInWilderness, scatterConsumedToWilderness } from "./world/wilderness.mjs";
 import { worldLife } from "./resident-home.mjs";
 import { isWineStock, wineProductionReady } from "./wine-production.mjs";
@@ -93,9 +94,13 @@ export function consume(s, id) {
 const lockedThings = Object.keys(packThings)
   .filter((id) => packThings[id].locked)
   .sort();
+export const makerOf = (s, id) => {
+  const by = packThings[id].locked.by;
+  return s.actors[by]?.fate?.state === "grave" ? heirOf(s, by) ?? by : by;
+};
 export const craftPlace = (s, id) => {
   const thing = packThings[id];
-  return thing.locked?.tool ? s.actors[thing.locked.by]?.place : thing.home;
+  return thing.locked?.tool ? s.actors[makerOf(s, id)]?.place : thing.home;
 };
 const placeOf = (s, id) => s.actors[rootOf(s, id)]?.place ?? rootOf(s, id);
 export const toolReady = (s, id) => {
@@ -108,7 +113,7 @@ export const lockedAt = (s, place) =>
     (id) =>
       usedUp(s, id) &&
       craftPlace(s, id) === place &&
-      entityActive(s, packThings[id].locked.by),
+      entityActive(s, makerOf(s, id)),
   );
 
 export function craftSupplies(s, id, offered) {
@@ -121,7 +126,7 @@ export function craftSupplies(s, id, offered) {
         entityActive(s, copy),
     );
     const ready = copies.filter((copy) =>
-      [locked.by, home].includes(rootOf(s, copy)),
+      [makerOf(s, id), home].includes(rootOf(s, copy)),
     );
     return { expected, copies, ready };
   });
@@ -164,16 +169,16 @@ export function placeCraftOutput(world, action) {
 export function settleCrafting(s, a, nameOf, log) {
   const weavers = readyWeavers(s);
   for (const id of lockedThings) {
-    const { locked } = packThings[id], home = craftPlace(s, id),
-      placeMaker = Boolean(packPlaces[locked.by] && locked.by === home),
-      maker = s.actors[locked.by];
+    const { locked } = packThings[id], home = craftPlace(s, id), by = makerOf(s, id),
+      placeMaker = Boolean(packPlaces[by] && by === home),
+      maker = s.actors[by];
     if (!usedUp(s, id) || (!placeMaker && (!maker || maker.place !== home))) continue;
     if (isWineStock(id) && !wineProductionReady(s)) continue;
     const handed =
-      ((!placeMaker && ["give", "trade"].includes(a.kind) && a.target === locked.by) ||
+      ((!placeMaker && ["give", "trade"].includes(a.kind) && a.target === by) ||
         (a.kind === "drop" && a.target === home)) &&
       locked.consumes.some((expected) => itemTypeMatches(expected, a.item));
-    if (!handed || !entityActive(s, locked.by) || !toolReady(s, id)) continue;
+    if (!handed || !entityActive(s, by) || !toolReady(s, id)) continue;
     if (locked.tool && a.kind === "drop" && ambiguousWeave(s, id, weavers)) continue;
     const consumedIds = craftSupplies(s, id, a.item).map(
       (slot) => slot.selected,
@@ -186,7 +191,7 @@ export function settleCrafting(s, a, nameOf, log) {
       continue;
     for (const copy of consumedIds) consume(s, copy);
     const used = consumedIds.map((copy) => the(nameOf(copy)));
-    const performer = placeMaker ? a.actor : locked.by;
+    const performer = placeMaker ? a.actor : by;
     const words = locked.tool
       ? `${nameOf(performer)} weaves ${the(nameOf(id))} on ${the(nameOf(locked.tool))}.`
       : id === "willows-paddle"
@@ -207,9 +212,9 @@ export function settleCrafting(s, a, nameOf, log) {
 
 const weaving = lockedThings.filter((id) => packThings[id].locked.tool);
 const readyWeavers = (s) => weaving.filter((id) =>
-  usedUp(s, id) && !gone(s, id) && entityActive(s, packThings[id].locked.by) && toolReady(s, id));
+  usedUp(s, id) && !gone(s, id) && entityActive(s, makerOf(s, id)) && toolReady(s, id));
 export function wantsWeavingSupply(s, recipient, item) {
-  return weaving.some((id) => packThings[id].locked.by === recipient && usedUp(s, id) &&
+  return weaving.some((id) => makerOf(s, id) === recipient && usedUp(s, id) &&
     !gone(s, id) && toolReady(s, id) &&
     packThings[id].locked.consumes.some((expected) => itemTypeMatches(expected, item)));
 }
@@ -222,13 +227,13 @@ function ambiguousWeave(s, id, weavers) {
 export function settleReadyCrafts(s, nameOf, log) {
   const weavers = readyWeavers(s);
   for (const id of lockedThings) {
-    const { locked } = packThings[id], home = craftPlace(s, id);
-    if (!home || !usedUp(s, id) || s.actors[locked.by]?.place !== home ||
-        !entityActive(s, locked.by)) continue;
+    const { locked } = packThings[id], home = craftPlace(s, id), by = makerOf(s, id);
+    if (!home || !usedUp(s, id) || s.actors[by]?.place !== home ||
+        !entityActive(s, by)) continue;
     if (isWineStock(id) && !wineProductionReady(s)) continue;
     const consumedIds = craftSupplies(s, id).map((slot) => slot.selected);
     if (locked.tool && (!weavers.includes(id) || (ambiguousWeave(s, id, weavers) &&
-      !consumedIds.every((copy) => copy && rootOf(s, copy) === locked.by)))) continue;
+      !consumedIds.every((copy) => copy && rootOf(s, copy) === by)))) continue;
     const untouchedSupply = (copy) => !s.items[copy].history.length &&
       packThings[copy].returnsTo?.includes(s.items[copy].holder);
     if (consumedIds.some((copy) => !copy || rootOf(s, copy) === packThings[copy].home ||
@@ -236,8 +241,8 @@ export function settleReadyCrafts(s, nameOf, log) {
     for (const copy of consumedIds) consume(s, copy);
     const used = consumedIds.map((copy) => the(nameOf(copy)));
     log(
-      locked.tool ? `${nameOf(locked.by)} weaves ${the(nameOf(id))} on ${the(nameOf(locked.tool))}.` :
-        `${nameOf(locked.by)} uses ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}. ${capital(the(nameOf(id)))} is ready.`,
+      locked.tool ? `${nameOf(by)} weaves ${the(nameOf(id))} on ${the(nameOf(locked.tool))}.` :
+        `${nameOf(by)} uses ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}. ${capital(the(nameOf(id)))} is ready.`,
       home,
     );
   }
@@ -398,7 +403,7 @@ export function returnRawHome(s) {
 
 export function settleItemMakers(s, nameOf, log) {
   for (const id of lockedThings) {
-    const { by, consumes } = packThings[id].locked;
+    const { consumes } = packThings[id].locked, by = makerOf(s, id);
     const tool = Boolean(packThings[by]), where = tool ? placeOf : rootOf;
     if (!(tool || (s.actors[by] && !packThings[id].home && !packThings[id].locked.tool)) || !usedUp(s, id) || !entityActive(s, by)) continue;
     const at = tool ? placeOf(s, by) : by;
