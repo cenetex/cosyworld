@@ -620,8 +620,6 @@ export function installAvatarMenu({
       const closedBeat = beat;
       beat = null;
       setTimeout(() => closedBeat && actionBeat.clear(closedBeat), 0);
-      // A friend's world shows once, until ☰ closes or an avatar goes there.
-      if (invite) stored(INVITE_KEY, null);
       invite = null;
       return;
     }
@@ -654,6 +652,8 @@ export function installAvatarMenu({
       rows = list.worlds;
       unlocked = Array.isArray(list.unlocked) ? list.unlocked : null;
       if (!inviteId) return;
+      if (rows.some((row) => row.id === inviteId && row.actor))
+        return stored(INVITE_KEY, null);
       const view = await request(`/card-game/shared/worlds/${inviteId}`);
       if (!current()) return;
       invite = { ...view, id: inviteId };
