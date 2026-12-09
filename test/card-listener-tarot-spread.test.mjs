@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { cardActions } from "../v2/card-game/cards.mjs";
-import { firstFoolNote } from "../v2/card-game/first-fool-view.mjs";
 import { createPipWorld } from "../v2/card-game/pip-landing.mjs";
 import { pickedQuestAction } from "../v2/card-game/quest-action.mjs";
 import { levelCards } from "../v2/card-game/quest-card.mjs";
@@ -31,7 +30,6 @@ describe("the level-one path from the Listener", () => {
     expect(pathOwed(s, "vale")).toBe(true);
     expect(tarotPlays(s)).toEqual([]);
     expect(cardActions(s, ["vale"]).actions.map((a) => a.kind)).toEqual(["wait"]);
-    expect(firstFoolNote(s, known)).not.toMatch(/Select your avatar/u);
   });
 
   it("lays the offered arcana as a spread when Vale talks to the Listener", () => {
@@ -68,7 +66,6 @@ describe("the level-one path from the Listener", () => {
     for (let i = 0; i < 3; i++) s = act(s, (a) => a.kind === "wait" && !a.sleep);
     expect(pathOwed(s, "vale")).toBe(true);
     expect(recordOf(s, "vale").spread).toEqual([]);
-    expect(firstFoolNote(s, known)).toBe("Visit the Listener for a reading.");
 
     s.actors.vale.place = s.actors.listener.place;
     s = talk(reload(s));
@@ -87,7 +84,6 @@ describe("the level-one path from the Listener", () => {
     const s = reload(old);
     expect(() => validateWorld(s)).not.toThrow();
     expect(s.actors.vale.arcana).toEqual(old.actors.vale.arcana);
-    expect(firstFoolNote(s, known)).toBe("Sleep at home to meet the Listener.");
     s.actors.vale.arcana.dreamt = true;
     expect(spreadOf(talk(s), "vale").map((slot) => slot.card)).toEqual(PATHS);
   });

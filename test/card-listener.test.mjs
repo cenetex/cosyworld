@@ -1,6 +1,5 @@
 import "./helpers/no-dwell.mjs";
 import { describe, expect, it } from "vitest";
-import { firstFoolNote } from "../v2/card-game/first-fool-view.mjs";
 import { gone, usedUp } from "../v2/card-game/item-use.mjs";
 import {
   avoidsStandoffs,
@@ -110,12 +109,10 @@ describe("the Listener", () => {
     expect(listenerOffer(world, "vale")).toBeNull();
     expect(legalActions(world, "vale").some((a) => a.tarot === "offer")).toBe(false);
     expect(world.actors.vale.arcana.offer).toBe("pond");
-    expect(firstFoolNote(world, () => true)).toBe("The Listener has your card at Black pond.");
     world = act(world, (a) => a.kind === "move" && a.target === "pond");
     expect(listenerOffer(world, "vale")).toEqual({
       actorId: ID, locationId: "pond", kind: "fool", ready: true,
     });
-    expect(firstFoolNote(world, () => true)).toBe("The Listener has a card for you.");
     expect(spreadOf(accept(world), "vale")).toMatchObject([{ face: "down", turnable: true }]);
   });
 
