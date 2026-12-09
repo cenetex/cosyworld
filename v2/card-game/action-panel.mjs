@@ -25,7 +25,6 @@ import { inspectClosedCards } from "./locked-box.mjs";
 import { PACK_REVEAL_ONE } from "./pack-opening.mjs";
 import {
   actionTapVerb,
-  refusalLabel,
   tapPrompt,
 } from "./presentation.mjs";
 import { pickedQuestAction } from "./quest-action.mjs";
@@ -469,11 +468,11 @@ export function createActionPanel({
             ? offerWords(questShown, known)
             : shownQuestCaption(questShown, false)
           : (
-              (actions[0] && playText(actions[0])) ||
-              clientText ||
               // A blocked play's reason is the card's own words.
-              asleep ||
-              crowded ||
+              (actions[0] &&
+                (refusedPlay(actions[0]) || playText(actions[0]))) ||
+              (!packAsk && (asleep || crowded)) ||
+              clientText ||
               noPlay ||
               ""
             ).replace(/\b(the|an?) (?:the|an?) /giu, "$1 ");
@@ -535,21 +534,13 @@ export function createActionPanel({
       const tier = talkReward
         ? talkRewardTier(world, actor, action.target)
         : null;
-      const blockedLabel =
-        local && action.kind === "talk"
-          ? "Already spoken"
-          : local && actions.length === 1
-            ? "Already declined"
-            : refusalLabel(refused);
       return {
         action,
         refused,
         talkReward,
         tier,
         disabled: !refused && selectionBlocked(),
-        label: elysiumPortrait.text(
-          refused ? blockedLabel : playLabel(action, world),
-        ),
+        label: elysiumPortrait.text(playLabel(action, world)),
         title: elysiumPortrait.text(
           refused || lockShown?.acceptText || playText(action),
         ),
@@ -660,7 +651,7 @@ export function createActionPanel({
     if (sealed && !lockShown.accept) {
       const why = node(
         "button",
-        openingBox ? PACK_REVEAL_ONE : lockShown.status,
+        openingBox ? PACK_REVEAL_ONE : "",
         "card-action",
       );
       why.type = "button";
@@ -733,14 +724,12 @@ export function createActionPanel({
       row.childElementCount === 1 &&
       row.firstElementChild.dataset.blocked
     ) {
-      // A blocked play is the same card. Its reason is the card's words;
-      // beside a play or quest named above, the reason is the corner cue.
+      // A blocked play is the same card. Its reason is the card's words,
+      // and it has no corner cue.
       blockedCard = true;
       panel.setAttribute("data-card-tap", "");
-      if (!lockShown && !questShown && !actions[0] && !clientText) {
-        row.firstElementChild.setAttribute("aria-label", sentence);
-        row.firstElementChild.textContent = "";
-      }
+      row.firstElementChild.setAttribute("aria-label", sentence);
+      row.firstElementChild.textContent = "";
     }
     const idle = !row.querySelector("button:not([data-blocked])");
     const draw =

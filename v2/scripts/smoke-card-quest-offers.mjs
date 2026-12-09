@@ -611,7 +611,7 @@ try {
       const locked = async () => {
         await selectCard(page, "greek-battlefield");
         assert.equal(await t.oneButton(), 1);
-        assert.equal(await page.locator("#card-actions button").first().textContent(), "Locked");
+        assert.equal(await page.locator("#card-actions button").first().textContent(), "");
       };
       await locked();
       assert.equal(await boxOffer.count(), 0, "a shut box lays out no quest card");
