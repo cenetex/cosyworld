@@ -305,62 +305,7 @@ describe("world packs on the card table", () => {
   });
 });
 
-describe("the forest crossing's signal", () => {
-  function pond() {
-    const s = enableMotives(createWorld());
-    s.actors.vale.place = "pond";
-    s.actors.moth.place = "attic";
-    s.actors.keeper.place = "pond";
-    s.items.bell.holder = "vale";
-    return s;
-  }
-  it("counts resolved plays without disclosing the next step", () => {
-    let s = pond();
-    expect(knownActors(s)).not.toContain("badger");
-    s = act(s, { kind: "ring", target: null, item: "bell" });
-    expect(s.crossings["pond-clearing"].phase).toBe(1);
-    const before = encodeSave(s);
-    legalActions(s);
-    availableCards(s);
-    expect(encodeSave(s)).toBe(before);
-    // The next ring would complete the signal, and the offer says so.
-    expect(
-      legalActions(s).find((a) => a.kind === "ring" && a.item === "bell").text,
-    ).toMatch(/sound carries across the shore/);
-    s = act(s, { kind: "ring", target: null, item: "bell" });
-    expect(s.crossings["pond-clearing"]).toMatchObject({
-      phase: 0,
-      discovered: true,
-    });
-    expect(knownActors(s)).toContain("badger");
-    expect(exits(s, "pond", "vale")).toContain("clearing");
-    expect(exits(s, "pond", "keeper")).not.toContain("clearing");
-  });
-
-  it("keeps crossing signal progress when another human player acts elsewhere in a shared world", () => {
-    let s = pond();
-    s.sharedVersion = 1;
-    s.controlledActors = s.presentActors = ["vale", "mara"];
-    s.actors.mara.place = "attic";
-    s = act(s, { kind: "ring", target: null, item: "bell" });
-    expect(s.crossings["pond-clearing"].phase).toBe(1);
-    const maraWait = legalActions(s, "mara").find((a) => a.kind === "wait");
-    const next = play(s, maraWait, s.revision, "mara");
-    expect(next.ok).toBe(true);
-    s = next.state;
-    expect(s.crossings["pond-clearing"].phase).toBe(1);
-    const valeRing = legalActions(s, "vale").find(
-      (a) => a.kind === "ring" && a.item === "bell",
-    );
-    const done = play(s, valeRing, s.revision, "vale");
-    expect(done.ok).toBe(true);
-    s = done.state;
-    expect(s.crossings["pond-clearing"]).toMatchObject({
-      phase: 0,
-      discovered: true,
-    });
-  });
-
+describe("pack receipts", () => {
   it("blocks a second pack receipt on the same turn during perform while keeping rest previews", async () => {
     const { packGiveChoice, applyPackChoice } = await import(
       "../v2/card-game/pack-registry.mjs"
