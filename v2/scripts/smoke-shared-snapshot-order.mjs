@@ -158,13 +158,12 @@ async function checkClockFocus(width) {
     await page.close();
   }
 }
-// The words a play's outcome shows: the status line, or once that is clear,
-// a refused play's own disabled button.
+// A refused play says why on its own disabled button. A paused connection
+// says nothing.
 const shows = (text) =>
-  (document.querySelector("#play-status").hidden
-    ? document.querySelector("#card-actions [data-blocked=refused]")
-        ?.textContent
-    : document.querySelector("#play-status").textContent) === text;
+  document.querySelector("#card-actions [data-blocked=refused]")
+    ?.textContent === text;
+const silent = (text) => !document.body.innerText.includes(text);
 async function settle(page, failed) {
   const deadline = Date.now() + 15000;
   while (failed && !failed() && Date.now() < deadline)
@@ -274,24 +273,13 @@ async function checkPlayRecovery(width, scenario) {
     await selectCard(page, "vale");
     await page.locator('#card-actions [data-action="wait"]').click();
     // A refused play says why on its own button while its cards stay
-    // chosen; an unconfirmed send reads on the status line.
+    // chosen; an unconfirmed send says nothing.
     const validation = scenario === "validation";
-    const expected = validation
-      ? "Choose a current play"
-      : "The connection paused. Check the table, then try again.";
-    await page.waitForFunction(shows, expected);
+    const paused = "The connection paused. Check the table, then try again.";
+    const expected = validation ? "Choose a current play" : paused;
+    while (!keys.length) await page.waitForTimeout(50);
+    await page.waitForFunction(validation ? shows : silent, expected);
     releasePolls = true;
-    // A recovered play that is queued or played retires the cue; its button
-    // shows the pending play.
-    if (["accepted", "accepted-poll-error", "queued"].includes(scenario))
-      await page.waitForFunction(
-        () => document.querySelector("#play-status").hidden,
-      );
-    else if (scenario === "new-notice")
-      await page.waitForFunction(
-        (text) => document.querySelector("#play-status").textContent === text,
-        otherNotice,
-      );
     await settle(page, scenario.endsWith("poll-error") && (() => pollFailed));
     if (scenario.endsWith("poll-error")) assert(pollFailed);
     assert.equal(
@@ -300,31 +288,25 @@ async function checkPlayRecovery(width, scenario) {
       "Polling preserves the single submitted play.",
     );
     assert.equal(world.turn, scenario === "validation" ? 0 : 1);
-    if (unaccepted || validation) await page.waitForFunction(shows, expected);
+    if (unaccepted || validation)
+      await page.waitForFunction(validation ? shows : silent, expected);
     if (scenario === "new-notice")
-      assert.equal(
-        await page.locator("#play-status").textContent(),
-        otherNotice,
-      );
+      assert.equal(await page.evaluate(silent, otherNotice), true);
     if (scenario.startsWith("unaccepted-retry")) {
       const validation = scenario.endsWith("validation");
       await page.locator('#card-actions [data-action="wait"]').click();
       // Its cards are still chosen, so the refused play's own button says
-      // why, disabled, and the status line stays clear.
+      // why, disabled.
       await page.waitForFunction(
-        validation
-          ? shows
-          : () => document.querySelector("#play-status").hidden,
-        "Choose a current play",
+        validation ? shows : silent,
+        validation ? "Choose a current play" : paused,
       );
       failAfterRetry = true;
       await settle(page, () => pollFailed);
       assert(pollFailed);
       await page.waitForFunction(
-        validation
-          ? shows
-          : () => document.querySelector("#play-status").hidden,
-        "Choose a current play",
+        validation ? shows : silent,
+        validation ? "Choose a current play" : paused,
       );
       assert.equal(keys.length, 2);
       assert.equal(world.turn, validation ? 1 : 2);

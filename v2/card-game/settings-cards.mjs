@@ -237,3 +237,11 @@ export function settingsBeat(cards, chosen, armed) {
   );
   return { name: shown.name, info: shown.info, actions };
 }
+
+export const unsavedBeat = (words, url) => ({
+  cards: [{ src: url(newGameCard("").art, "card"), lit: true }],
+  name: "Not saved",
+  info: words,
+  buttons: [],
+  passing: true,
+});

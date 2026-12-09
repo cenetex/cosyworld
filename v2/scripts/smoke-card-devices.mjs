@@ -138,12 +138,13 @@ try {
     }
   }
 
-  // Storage blocked: the opening still plays, with the unsaved-tab status line.
+  // Storage blocked: the opening still plays, after the unsaved-tab card.
   const { context, page, errors } = await open("no-storage", profiles["low-end-360x740"], {
     blockStorage: true,
   });
   try {
-    assert.match(await page.locator("#play-status").textContent(), /could not save the world/);
+    await page.locator("#action-beat").getByText(/could not save the world/).waitFor();
+    await page.keyboard.press("Escape");
     assert.equal(await page.locator("#place-title").textContent(), "…");
     await revealCard(page, "vale");
     await revealCard(page, "attic");

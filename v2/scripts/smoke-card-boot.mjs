@@ -182,9 +182,10 @@ try {
         assert.equal(await page.locator("#setting-new-game").count(), 0);
         report.freshStart = true;
       } else if (spec.notice) {
-        await status.waitFor({ state: "visible" });
-        report.notice = await status.textContent();
-        assert.match(report.notice, spec.notice, `${name} notice`);
+        const beat = page.locator("#action-beat");
+        await beat.getByText(spec.notice).waitFor({ state: "visible" });
+        report.notice = await beat.textContent();
+        assert.equal(await status.isVisible(), false, `${name}: no status line`);
       } else {
         await page.locator("#hand .card").first().waitFor();
         await page.waitForTimeout(500);

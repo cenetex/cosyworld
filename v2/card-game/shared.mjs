@@ -8,13 +8,12 @@ import { worldNameOf } from "./world-name.mjs";
 import { signedEnvelopes } from "./signed-words.mjs";
 import { INVITE_KEY, PLAYING_KEY } from "./avatar-world.mjs";
 import { profiles, isLegacyElysiumLine, nativeDisclosure } from "./rules.mjs";
-import { isDuplicateRefusal, isStaleRefusal } from "./presentation.mjs";
+import { isDuplicateRefusal } from "./presentation.mjs";
 
 export const humanAvatars = roster.avatars;
 const $ = (id) => document.getElementById(id);
 let modal;
 // The table's status line, for errors outside the shared-world dialog.
-let tableNotice = () => {};
 function ensureSharedStyle() {
   if (document.getElementById("shared-table-style")) return;
   const style = document.createElement("link");
@@ -49,8 +48,12 @@ function errorText(error) {
     ? "The passkey step was closed. You can try again."
     : error.message;
 }
+function menuStatus(text) {
+  const status = $("avatar-status");
+  if (status) status.textContent = text;
+}
 function showError(error) {
-  if (!modal?.open) return tableNotice(errorText(error));
+  if (!modal?.open) return menuStatus(errorText(error));
   $("shared-error").hidden = false;
   $("shared-error").textContent = errorText(error);
 }
@@ -235,8 +238,7 @@ export async function connectSharedWorld(id) {
     report = () => {},
     inFlight = false,
     stopped = false,
-    connectionError = null,
-    playError = null;
+    connectionError = null;
   let lastSynced = Date.now();
   let offset = initial.now - Date.now(),
     heartbeat = Date.now();
@@ -258,14 +260,6 @@ export async function connectSharedWorld(id) {
     state = next;
     offset = next.now - Date.now();
     listener(next, { clockOnly });
-    if (
-      playError?.key &&
-      (next.queue?.some((entry) => entry.id === playError.key) ||
-        next.history?.some((entry) => entry.play === playError.key))
-    ) {
-      report("", playError.message);
-      playError = null;
-    }
     return next;
   };
   const command = async (body) => adopt(await worldRequest(body));
@@ -277,16 +271,11 @@ export async function connectSharedWorld(id) {
         await command({ op: "heartbeat" });
         heartbeat = Date.now();
       } else adopt(await worldRequest());
-      if (connectionError) {
-        report(
-          isStaleRefusal(playError) ? "" : playError?.message || "",
-          connectionError,
-        );
-        connectionError = null;
-      }
+      connectionError = null;
     } catch (error) {
       connectionError = error.message;
-      report(connectionError, undefined, error.code === "account_reset" || [401, 403].includes(error.status));
+      if (error.code === "account_reset" || [401, 403].includes(error.status))
+        report();
     } finally {
       inFlight = false;
     }
@@ -316,15 +305,14 @@ export async function connectSharedWorld(id) {
       return lastSynced;
     },
     now: () => Date.now() + offset,
-    subscribe(fn, onError) {
+    subscribe(fn, onAuthLost) {
       listener = fn;
-      report = onError;
+      report = onAuthLost;
     },
     command,
     sync,
     showLink: () => showLink(id),
     async play(action, key = crypto.randomUUID(), revealed = undefined) {
-      playError = null;
       try {
         return await command({
           op: "play", key, action,
@@ -338,12 +326,10 @@ export async function connectSharedWorld(id) {
         if (["TypeError", "TimeoutError", "AbortError"].includes(error.name)) {
           const message =
             "The connection paused. Check the table, then try again.";
-          playError = { key, message, code: "uncertain" };
           throw Object.assign(new Error(message, { cause: error }), {
             code: "uncertain",
           });
         }
-        playError = { key: null, message: error.message, code: error?.code ?? null };
         throw error;
       }
     },
@@ -354,9 +340,7 @@ export function installSharedControls({
   saveSlot,
   getSave,
   getWorld = () => null,
-  notice,
 }) {
-  tableNotice = notice;
   ensureSharedStyle();
   const share = button("Share", async () => {
     if (session) return showLink(session.id, worldNameOf(session.state.world));
@@ -398,7 +382,7 @@ export function installSharedControls({
   $("menu-dialog").append(
     button("Add a passkey", async () => {
       await passkey(true);
-      notice("Your extra passkey is ready.");
+      menuStatus("Your extra passkey is ready.");
     }),
     button("Sign out", async () => {
       try {

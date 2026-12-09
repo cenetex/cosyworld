@@ -227,7 +227,7 @@ export function createActionPanel({
   // have none. It replaces the play's beat until cleared.
   function showActionBeat(beat) {
     borrowedBeat = beat;
-    if (keptBorrowedBeat) keptBorrowedBeat = beat;
+    if (keptBorrowedBeat || beat.passing) keptBorrowedBeat = beat;
     renderActions();
   }
   function clearActionBeat(beat) {

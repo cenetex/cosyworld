@@ -44,10 +44,7 @@ function guard(run) {
       if (menuEl && !menuEl.matches(":popover-open")) {
         try {
           menuEl.showPopover();
-        } catch {
-          const playStatus = $("play-status");
-          if (playStatus) playStatus.textContent = error.message;
-        }
+        } catch {}
       }
     } finally {
       button.disabled = false;
