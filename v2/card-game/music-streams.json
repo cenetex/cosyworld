@@ -179,6 +179,16 @@
     "offset": 22476,
     "sourceHash": "a91cded7fae8c5923de25fffa2147ecdfc05e2fb8509845b919baa7b854266a8"
   },
+  "assets/music/ruby-high-courtyard-1.mp3": {
+    "file": "assets/music-stream/ruby-high-courtyard-1.mp3",
+    "offset": 1798,
+    "sourceHash": "5c78e8d64e72dbdb42f361a3c5e4ab237b5fe8705825dbb5faf4db003ca921d0"
+  },
+  "assets/music/ruby-high-courtyard-2.mp3": {
+    "file": "assets/music-stream/ruby-high-courtyard-2.mp3",
+    "offset": 1801,
+    "sourceHash": "1506ee8e4a37b300671974d8e0dfb00e2d999537ff48e2d88717342d369abc98"
+  },
   "assets/music/ship-1.mp3": {
     "file": "assets/music-stream/ship-1.mp3",
     "offset": 71,

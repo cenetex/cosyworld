@@ -1,5 +1,17 @@
 # Room music
 
+## Ruby High courtyard — December 9, 2026
+
+Supplied by the project owner as M4A files containing Opus audio, made with
+Suno. FFmpeg made Safari-compatible MP3 files with `libmp3lame -q:a 2`,
+retaining the full audio and a display title. Both play at the Ruby High
+courtyard.
+
+| File | Title | Source SHA-256 | SHA-256 |
+| --- | --- | --- | --- |
+| `ruby-high-courtyard-1.mp3` | Ruby High | `ac64c29d985e832390ce7f0eb92f9def9ae31aeb0d3294e9bf560c559a33c0a7` | `5c78e8d64e72dbdb42f361a3c5e4ab237b5fe8705825dbb5faf4db003ca921d0` |
+| `ruby-high-courtyard-2.mp3` | Ruby High II | `7c64d124a47bcc32df54d7a6c62ace5c044ac7e358746e8e2b67075d8aaf21cc` | `1506ee8e4a37b300671974d8e0dfb00e2d999537ff48e2d88717342d369abc98` |
+
 ## Oak quest rewards — December 4, 2026
 
 Downloaded through Safari from the owner's Suno account at their request.

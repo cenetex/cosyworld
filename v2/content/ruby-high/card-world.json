@@ -20,6 +20,10 @@
   ],
   "places": {
     "ruby-high-courtyard": {
+      "music": [
+        {"file": "ruby-high-courtyard-1.mp3", "title": "Ruby High"},
+        {"file": "ruby-high-courtyard-2.mp3", "title": "Ruby High II"}
+      ],
       "name": "School Courtyard",
       "text": "Open paths cross under the sky. Every hallway ends here.",
       "persona": "A breezy school courtyard of brick paths, benches and maroon banners before a red-brick clock tower. It is public and good at making chance meetings feel arranged.",
