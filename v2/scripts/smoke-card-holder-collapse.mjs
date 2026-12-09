@@ -601,6 +601,8 @@ try {
           layout,
           `${table}: another tab moves nothing`,
         );
+        const scrolled = () => page.locator("#hand").evaluate((hand) => hand.scrollLeft);
+        const scrollBefore = await scrolled();
         await other.evaluate((key) => {
           const save = JSON.parse(localStorage.getItem(key));
           save.actors.vale.arcana = {
@@ -615,8 +617,8 @@ try {
         const newQuest = page.locator('#hand [data-quest-key="tarot:vale:arcanum-1"]');
         await newQuest.waitFor();
         await settleHand();
-        const questBox = await newQuest.boundingBox();
-        assert(questBox.x >= 0 && questBox.x + questBox.width <= width, "a new quest is brought into view");
+        assert.equal(await scrolled(), scrollBefore, "a new quest does not scroll the hand");
+        assert.deepEqual(await selected(), choice, "a new quest keeps the selection");
         await other.close();
         assert.deepEqual(errors, []);
         console.log(

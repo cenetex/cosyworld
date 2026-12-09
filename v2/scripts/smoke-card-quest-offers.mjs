@@ -420,7 +420,10 @@ try {
         if (await fold.isVisible()) await fold.click();
         await tarot.waitFor();
       };
-      await tarot.waitFor();
+      await tarot.waitFor({ state: "attached" });
+      assert.equal(await tarot.getAttribute("aria-pressed"), "false", "the dealt card waits for a tap");
+      await showTarot();
+      if ((await tarot.getAttribute("aria-pressed")) !== "true") await tapCard(tarot);
       assert.equal(await tarot.locator("..").getAttribute("data-holder"), "vale");
       assert.equal(await tarot.getAttribute("aria-pressed"), "true");
       await t.ready();
