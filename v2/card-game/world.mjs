@@ -1,4 +1,3 @@
-import { RADIO_ITEM } from "./radio-item.mjs";
 import {
   recordElysiumEncounter,
   withElysiumPortraits,
@@ -53,7 +52,6 @@ import {
 } from "./motives.mjs";
 import { rememberEvent } from "./memory.mjs";
 import { changeWatchHolder, settleWatchWants } from "./world/watch.mjs";
-import { settleHouses } from "./world/escort.mjs";
 import { activeWeapon, applyHeldChoice, handSnapshot, settleHeldItems } from "./held-item.mjs";
 import {
   witnessKnowledge,
@@ -179,10 +177,8 @@ const placeIds = Object.keys(places);
 const entityIds = new Set([...actorIds, ...ids, ...placeIds]);
 import { cutFate, madStrikes, settleFateCards } from "./world/fate-cards.mjs";
 import { createWorld, seedRun } from "./world/create.mjs";
-import { settleAcademy } from "./world/academy.mjs";
-import { applyWildernessAction, recordListenerOffering, shareWildernessGossip } from "./world/wilderness.mjs";
-import { applyFuse, applyShrineExchange } from "./world/gems.mjs";
-import { elysiumRefusalText, elysiumTalkTarget, elysiumTokenPortraitTarget, scatterElysiumToken as scatterElysiumTokenIn, settleStrandedWayfinder } from "./world/elysium-travel.mjs";
+import { applyPackHookAction, runPackKeptGiveHooks, runPackTalkHooks, settlePackAfterExits, settlePackBeforeGuards, settlePackBeforeHeld } from "./world/pack-hooks.mjs";
+import { elysiumRefusalText, elysiumTalkTarget, elysiumTokenPortraitTarget, scatterElysiumToken as scatterElysiumTokenIn } from "./world/elysium-travel.mjs";
 export { createWorld, seedRun };
 import { installPacks, installRouteKnowledge } from "./world/install.mjs";
 export { installPacks, installRouteKnowledge };
@@ -733,9 +729,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   let affected = null, arrival = null, combat = null, invitation = null, led = [];
   let elysiumModel, portraitModel;
   switch (a.kind) {
-    case "radio":
-      s.items[RADIO_ITEM].radioOn = a.radioOn;
-      break;
     case "course":
       setCourse(s, here, a.target);
       break;
@@ -854,14 +847,12 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
         trustGiver(s, a.target, a.item, a.actor);
       transfer(s, a.item, a.target, a.text);
       if (a.kind === "trade") transfer(s, a.receive, a.actor, a.text);
-      else if (keepsForGood(a.target)) { if (giveUpForGood(s, a.item) && a.target === "listener") recordListenerOffering(s, a.item); }
+      else if (keepsForGood(a.target)) { if (giveUpForGood(s, a.item)) runPackKeptGiveHooks(s, a.actor, a.target, a.item); }
       else portraitModel = elysiumTokenPortraitTarget(s, a.actor, a.target, a.item, here, pressure);
       break;
     }
     case "bury": buryShade(s, a.target); break;
     case "cut": cutFate(s, a.actor, a.fateCard); break;
-    case "expedition": text = applyWildernessAction(s, a, { consumeItem: consume }); break;
-    case "fuse": case "shrine": text = a.kind === "fuse" ? applyFuse(s, a) : applyShrineExchange(s, a); break;
     case "ring":
       // Any sound made here disturbs the residents resting here.
       for (const line of disturb(s, here)) text += ` ${line}`;
@@ -880,7 +871,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       if (woken) text += ` ${woken}`;
       else if (roused) text += ` ${nameOf(a.target)} wakes.`;
       hearShades(s, a.actor, a.target);
-      shareWildernessGossip(s, a.target, a.actor); shareWildernessGossip(s, a.actor, a.target);
+      runPackTalkHooks(s, a.actor, a.target);
       s.actors[a.actor].lastTalk = s.turn;
       break;
     }
@@ -901,8 +892,12 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       s.actors[a.actor].lastTalk = s.turn;
       break;
     }
-    default:
-      throw new Error("Unknown act.");
+    default: {
+      const outcome = applyPackHookAction(s, a, { consumeItem: consume });
+      if (!outcome) throw new Error("Unknown act.");
+      if (outcome.text !== undefined) text = outcome.text;
+      break;
+    }
   }
   settleHeldItems(s, hands);
   settleLamp(s);
@@ -1088,12 +1083,12 @@ export function play(
     settleGuards(next);
     settleCompany(next, entityActive);
     settleVisitSpeech(s, next, { ...action, actor });
-    settleStrandedWayfinder(next);
+    settlePackBeforeHeld(next);
     settleHeldItems(next, handSnapshot(s));
     settleLamp(next);
     settleCrossingUnlocks(next, sensesFor(next));
     settleStationExits(next);
-    settleAcademy(s, next);
+    settlePackAfterExits(s, next);
     settleQuests(next);
     settleFateCards(next, s);
     settleGuardService(next, s, actor);
@@ -1278,7 +1273,7 @@ export function play(
   settleFateCards(next, s);
   officesFall(next, worldLine, nameOf, theName);
   burialWithheld(next);
-  settleHouses(next);
+  settlePackBeforeGuards(next);
   // A round of waits still ends a standoff nobody would carry on.
   settleStandoffs(next);
   settleArcana(next, actor, s.eventSeq ?? s.log.length, (text, detail) => addLog(next, "World", text, detail), s);
@@ -1291,17 +1286,16 @@ export function play(
     if (count <= 3) delete next.sharedMigration.inventoryAllowances[id];
     else next.sharedMigration.inventoryAllowances[id] = count;
   }
-  settleStrandedWayfinder(next);
+  settlePackBeforeHeld(next);
   settleHeldItems(next, handSnapshot(s));
   settleLamp(next);
   settleStationExits(next);
-  settleAcademy(s, next, exact, (place) =>
-    addLog(next, "World", `The Academy opens the door to ${nameOf(place)}.`, {
-      actorId: actor,
-      locationId: next.actors[actor].place,
-      witnesses: [actor],
+  settlePackAfterExits(s, next, {
+    exact,
+    onAcademyOpen: (place) => addLog(next, "World", `The Academy opens the door to ${nameOf(place)}.`, {
+      actorId: actor, locationId: next.actors[actor].place, witnesses: [actor],
     }),
-  );
+  });
   settleQuests(next);
   noteRumours(s, next, wantAPI(next), wantAPI(s));
   if (dayOf(next) !== dayOf(s)) dailyRumours(next, wantAPI(next));
