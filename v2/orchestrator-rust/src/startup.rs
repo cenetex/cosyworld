@@ -47,6 +47,7 @@ pub(super) async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let drain_budget = configured_shutdown_drain_budget()?;
     let state = AppState::bootstrap_card().await?;
     if let Some(path) = state.event_store_path.as_deref().cloned() {
+        crate::card_shared::arrive(&path).map_err(io::Error::other)?;
         tokio::task::spawn_blocking(move || crate::card_shared::log_rules_in_use(&path));
         crate::card_shared::resume_pending_worlds(state.clone());
     }

@@ -6,7 +6,6 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { describe, expect, it } from "vitest";
-import { newest } from "../v2/scripts/rules-pins.mjs";
 
 const dir = "v2/orchestrator-rust/src/card_shared";
 const here = (path) =>
@@ -17,13 +16,6 @@ const git = (...args) =>
     maxBuffer: 64 << 20,
     stdio: ["ignore", "pipe", "ignore"],
   });
-const versionOf = (read) => {
-  try {
-    return String(newest(read("rules.json")));
-  } catch {
-    return read("engine.rs").match(/const VERSION: &str = "full-card-world\/(\d+)"/)[1];
-  }
-};
 
 // Main as this branch left it: the fork point, or main itself in a PR's
 // merge checkout. CI fetches full history, so it always has one.
@@ -58,17 +50,14 @@ const retiredByBump = (() => {
 const at = (path) =>
   base ? git("show", `${base}:${dir}/${path}`) : here(path);
 
-// A released bundle hosted as Rust hosts it, with the given pack content.
+// The bundle hosted as Rust hosts it, with the given pack content.
 function engine(bundle, files) {
   const runtime = vm.createContext({ structuredClone, cardContent: files });
   vm.runInContext(bundle, runtime);
   return (request) => JSON.parse(runtime.cardShared(JSON.stringify(request)));
 }
-const version = versionOf(here);
-const current = engine(
-  here(`engine-v${version}.js`),
-  JSON.parse(here("content.json")),
-);
+const version = "current";
+const current = engine(here("engine.js"), JSON.parse(here("content.json")));
 // The upgrade a world journals when it loads: new rules, or the same rules
 // onto new content (a repack).
 const load = (world, from, rules = current) =>
@@ -84,11 +73,10 @@ describe("a shared world saved on main loads on this branch", () => {
   // fails. Also skipped while main still holds the schema this branch retired.
   it.skipIf((!base && !process.env.CI) || retiredByBump)("repacks onto this content", () => {
     expect(base, "fetch origin/main").toBeTruthy();
-    const from = versionOf(at);
-    const saved = engine(
-      at(`engine-v${from}.js`),
-      JSON.parse(at("content.json")),
-    );
+    // Main's rules bundle is not committed, so main's world is made by
+    // these rules on main's content: this checks content changes only.
+    const from = "main";
+    const saved = engine(here("engine.js"), JSON.parse(at("content.json")));
     const { world } = saved({ op: "create", seed: 7 });
     const result = load(world, from);
     expect(result.error).toBeUndefined();
@@ -109,7 +97,7 @@ describe("a shared world saved on main loads on this branch", () => {
       ...structuredClone(greek.avatars["greek-baker"]),
       name: "Test Baker",
     };
-    const grown = engine(here(`engine-v${version}.js`), content);
+    const grown = engine(here("engine.js"), content);
     expect(load(world, version, grown).error).toMatch(/fresh start/);
   });
 });

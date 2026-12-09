@@ -75,3 +75,4 @@ infra/aws-lonely-forest/*.tfstate.*
 tmp/
 temp/
 *.tmp
+v2/orchestrator-rust/src/card_shared/engine.js*

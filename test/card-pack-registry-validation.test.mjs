@@ -9,7 +9,6 @@ import {
   observationProblems,
   packCompositionProblems,
 } from "../v2/card-game/pack-schema.mjs";
-import { newest } from "../v2/scripts/rules-pins.mjs";
 
 const sharedDir = new URL(
   "../v2/orchestrator-rust/src/card_shared/",
@@ -30,14 +29,10 @@ it("validates every mounted pack, synthetic pack, observation, and composition r
 });
 
 it("keeps pack-schema validation out of the shared engine and narrator bundles", () => {
-  const version = newest(readFileSync(new URL("rules.json", sharedDir), "utf8"));
-  const engine = readFileSync(
-    new URL(`engine-v${version}.js`, sharedDir),
-    "utf8",
-  );
+  const engine = readFileSync(new URL("engine.js", sharedDir), "utf8");
   const narrator = readFileSync(new URL("narrator.js", sharedDir), "utf8");
   for (const [name, bundle] of [
-    [`engine-v${version}.js`, engine],
+    ["engine.js", engine],
     ["narrator.js", narrator],
   ]) {
     expect(bundle, name).not.toContain("packCompositionProblems");

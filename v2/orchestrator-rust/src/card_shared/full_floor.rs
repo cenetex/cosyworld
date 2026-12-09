@@ -15,17 +15,13 @@ use super::{
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::Value;
 
-/// The oldest rules a world may run on. Raise it only as
-/// docs/design/rules-version-retention.md says.
-pub(super) const FLOOR: u32 = 210;
+/// The oldest numbered rules whose checkpoint the current rules can upgrade.
+pub(super) const FLOOR: u32 = 236;
 pub(super) const CLOSED: &str = "This world has closed.";
 
 /// Rules older than the floor. A version this server cannot read counts as old.
 pub(super) fn old(version: &str) -> bool {
-    version
-        .strip_prefix("full-card-world/")
-        .and_then(|n| n.parse::<u32>().ok())
-        .is_none_or(|n| n < FLOOR)
+    !super::engine::since(version, FLOOR)
 }
 // The saved world: its last checkpoint, else its seed record.
 fn saved(c: &Connection, id: &str) -> Result<Option<World>> {
@@ -153,7 +149,7 @@ pub(super) struct InUse {
     pub began: Option<u32>,
 }
 pub(super) fn in_use(c: &Connection) -> Result<InUse> {
-    let number = |v: &str| v.strip_prefix("full-card-world/")?.parse::<u32>().ok();
+    let number = super::engine::number;
     let low = |a: Option<u32>, b: Option<u32>| a.into_iter().chain(b).min();
     let mut q = c
         .prepare(

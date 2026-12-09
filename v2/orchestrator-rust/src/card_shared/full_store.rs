@@ -43,6 +43,7 @@ pub(super) fn schema_sqlite(c: &Connection) -> rusqlite::Result<()> {
       CREATE TABLE IF NOT EXISTS card_full_scenes(seq INTEGER PRIMARY KEY AUTOINCREMENT,world TEXT NOT NULL,room TEXT NOT NULL,play TEXT NOT NULL UNIQUE,content TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS card_full_scenes_room ON card_full_scenes(world,room,seq);
       CREATE TABLE IF NOT EXISTS card_full_packs(hash TEXT PRIMARY KEY,revision TEXT NOT NULL,content TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS card_full_rules(seq INTEGER PRIMARY KEY AUTOINCREMENT,version TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS card_full_elysium_receipts(world TEXT NOT NULL,resident TEXT NOT NULL,scattered INTEGER NOT NULL,returned INTEGER,PRIMARY KEY(world,resident));
     ")?;
     if let Some(path) = file_path {
@@ -54,6 +55,32 @@ pub(super) fn schema_sqlite(c: &Connection) -> rusqlite::Result<()> {
         store::remember_schema(&FULL_SCHEMA_READY, key);
     }
     Ok(())
+}
+// A version names its bundle's hash, so it carries no order. The store keeps
+// the order the servers started in: the last one to start holds the newest rules.
+fn newest_rules(c: &Connection) -> Result<Option<String>> {
+    c.query_row(
+        "SELECT version FROM card_full_rules ORDER BY seq DESC LIMIT 1",
+        [],
+        |r| r.get(0),
+    )
+    .optional()
+    .map_err(sql_error)
+}
+/// Record this server's rules as the newest. Run once as the server starts.
+pub(super) fn arrive(c: &Connection) -> Result<()> {
+    if newest_rules(c)?.as_deref() != Some(engine::version()) {
+        c.execute(
+            "INSERT INTO card_full_rules(version) VALUES(?)",
+            [engine::version()],
+        )
+        .map_err(sql_error)?;
+    }
+    Ok(())
+}
+// A world on other rules is older unless a later server has started.
+fn older(c: &Connection) -> Result<bool> {
+    Ok(newest_rules(c)?.is_none_or(|newest| newest == engine::version()))
 }
 fn checkpoint(c: &Connection, id: &str, w: &World, seq: i64) -> Result<()> {
     c.execute("INSERT INTO card_full_checkpoints(world,seq,state) VALUES(?,?,?) ON CONFLICT(world) DO UPDATE SET seq=excluded.seq,state=excluded.state",params![id,seq,serde_json::to_string(w).map_err(sql_error)?]).map_err(sql_error)?;
@@ -198,11 +225,24 @@ pub(super) fn world(c: &Connection, id: &str, now: i64) -> Result<World> {
         None => (0, None),
     };
     let checkpoint_seq = seq;
+    // Rows written under other rules cannot be replayed: the world opens as
+    // its checkpoint holds it and upgrades from there.
+    let mut skipped = 0;
     let (seq, state) = replay(c, id, seq, state, |_, world, command| {
-        world.apply(command).map(|_| ())
+        if world.version == engine::version() {
+            return world.apply(command).map(|_| ());
+        }
+        skipped += 1;
+        Ok(())
     })?;
     if let Some(mut w) = state {
-        if engine::historical(&w.version) {
+        if w.version != engine::version() {
+            if !older(c)? {
+                return Err(engine::UPDATING.into());
+            }
+            if skipped > 0 {
+                tracing::warn!(world = id, skipped, from = %w.version, "skipped journal rows written under other rules");
+            }
             let from = w.version.clone();
             let mut upgrade =
                 json!({"op":"upgrade", "from":from, "to":engine::version(), "seed":run_seed(id)});
@@ -210,12 +250,6 @@ pub(super) fn world(c: &Connection, id: &str, now: i64) -> Result<World> {
             upgrade["pack"] = json!(content::current());
             commit(c, id, &mut w, upgrade, now)?;
             return Ok(w);
-        }
-        if engine::newer(&w.version) {
-            return Err(engine::UPDATING.into());
-        }
-        if w.version != engine::version() {
-            return Err("This world's rules need a saved migration.".into());
         }
         if w.pack.as_deref() != Some(content::current()) {
             content::save(c)?;
@@ -699,10 +733,18 @@ mod tests {
     use super::*;
     const T: i64 = 1_000_000;
     fn opened(version: &str, then: Option<Value>) -> Result<World> {
+        opened_after(version, then, None)
+    }
+    fn opened_after(version: &str, then: Option<Value>, later: Option<&str>) -> Result<World> {
         let path =
             std::env::temp_dir().join(format!("card-newer-{}.sqlite", crate::random_hex(12)));
         let c = store::open(&path).unwrap();
         schema(&c).unwrap();
+        arrive(&c).unwrap();
+        if let Some(later) = later {
+            c.execute("INSERT INTO card_full_rules(version) VALUES(?)", [later])
+                .unwrap();
+        }
         let id = "a".repeat(48);
         store::create(&c, &id, "ann", T).unwrap();
         let mut w = World::create(None).unwrap();
@@ -720,22 +762,27 @@ mod tests {
         opened
     }
     #[test]
-    fn newer_rules_wait_for_the_swap_and_older_ones_are_closed() {
-        let next = format!(
-            "full-card-world/{}",
-            engine::version()[16..].parse::<u32>().unwrap() + 1
-        );
+    fn other_rules_upgrade_unless_a_later_server_started_and_old_ones_are_closed() {
+        let other = "full-card-world/0123456789abcdef";
         let closed = floor::CLOSED;
-        assert_eq!(opened(&next, None).unwrap_err(), engine::UPDATING);
         let play = json!({"op":"release","actor":"mara"});
-        assert_eq!(opened(&next, Some(play)).unwrap_err(), engine::UPDATING);
-        let upgrade = json!({"op":"upgrade","from":engine::version(),"to":next,"seed":1});
+        for version in [other, "full-card-world/236"] {
+            // A row written under the other rules is skipped, not replayed.
+            for then in [None, Some(play.clone())] {
+                assert_eq!(opened(version, then).unwrap().version, engine::version());
+            }
+            assert_eq!(
+                opened_after(version, None, Some(other)).unwrap_err(),
+                engine::UPDATING
+            );
+        }
+        let upgrade = json!({"op":"upgrade","from":engine::version(),"to":other,"seed":1});
         assert_eq!(
             opened(engine::version(), Some(upgrade)).unwrap_err(),
             engine::UPDATING
         );
         assert_eq!(opened("full-card-world/1", None).unwrap_err(), closed);
-        assert_eq!(opened("full-card-world/132", None).unwrap_err(), closed);
+        assert_eq!(opened("full-card-world/235", None).unwrap_err(), closed);
         assert_eq!(opened("full-card-world/x", None).unwrap_err(), closed);
         assert_eq!(opened("other-world/999", None).unwrap_err(), closed);
         assert!(opened(engine::version(), None).is_ok());

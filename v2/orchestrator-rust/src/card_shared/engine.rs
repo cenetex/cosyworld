@@ -8,7 +8,7 @@ use cosyworld_orchestrator::card_assets;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{
-    collections::{HashMap, VecDeque},
+    collections::VecDeque,
     sync::{Arc, Mutex, OnceLock},
     time::Duration,
 };
@@ -17,22 +17,23 @@ use std::{
 pub(super) fn current_source() -> &'static str {
     source(version()).expect("the current rules bundle")
 }
-// An older server pauses a newer world during a release swap.
+// A server that is no longer the newest pauses other worlds during a release swap.
 pub(super) const UPDATING: &str = "This world is updating. Back in a moment.";
-pub(super) fn newer(version: &str) -> bool {
-    let number = |v: &str| v.strip_prefix("full-card-world/")?.parse::<u32>().ok();
-    number(version)
-        .zip(number(self::version()))
-        .is_some_and(|(v, ours)| v > ours)
+const PREFIX: &str = "full-card-world/";
+const BUNDLE: &str = "card_shared/engine.js";
+/// A numbered version, from before a version was named by its bundle's hash.
+pub(super) fn number(version: &str) -> Option<u32> {
+    let n = version.strip_prefix(PREFIX)?;
+    (n.len() < 10).then(|| n.parse().ok())?
 }
-pub(super) fn trusts_checkpoints(version: &str) -> bool {
-    let number = version
-        .strip_prefix("full-card-world/")
-        .and_then(|v| v.parse::<u32>().ok());
-    number.is_some_and(|v| v >= 236)
+fn hashed(version: &str) -> bool {
+    version.strip_prefix(PREFIX).is_some_and(|hash| {
+        hash.len() == 16 && hash.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+    })
 }
-pub(super) fn historical(version: &str) -> bool {
-    version != self::version() && versions().any(|v| v == version)
+/// Whether these rules are numbered `n` or later. Every hashed version is later.
+pub(super) fn since(version: &str, n: u32) -> bool {
+    number(version).map_or(hashed(version), |v| v >= n)
 }
 const MAX_BYTES: usize = 4 * 1024 * 1024;
 const CACHE_ENTRIES: usize = 32;
@@ -131,62 +132,35 @@ fn refusal(value: &Value) -> Option<&str> {
         .as_str()
         .or_else(|| (value["ok"] == false).then_some("Choose from the current cards."))
 }
-struct Pins(Vec<(String, String)>);
-
-fn pinned(store: &card_assets::Store) -> Result<Pins> {
-    let text = store
-        .read("card_shared/rules.json")
-        .ok_or("rules.json is missing")?;
-    let pins: std::collections::BTreeMap<u32, String> =
-        serde_json::from_slice(&text).map_err(|e| format!("rules.json: {e}"))?;
-    let newest = pins.keys().last().copied().unwrap_or_default();
-    if let Some(gap) = (super::full_floor::FLOOR..=newest).find(|n| !pins.contains_key(n)) {
-        return Err(format!("rules.json does not pin rules {gap}"));
-    }
-    let mut versions = Vec::new();
-    for (number, sha256) in pins {
-        if store.sha256(&format!("card_shared/engine-v{number}.js")) != Some(&sha256) {
-            return Err(format!("engine-v{number}.js does not match rules.json"));
-        }
-        versions.push((format!("full-card-world/{number}"), sha256));
-    }
-    if versions.is_empty() {
-        return Err("rules.json lists no versions".into());
-    }
-    Ok(Pins(versions))
+fn name() -> Result<&'static str> {
+    static NAME: OnceLock<Result<String>> = OnceLock::new();
+    let name = NAME.get_or_init(|| {
+        let sha256 = card_assets::load()?
+            .sha256(BUNDLE)
+            .and_then(|sha256| sha256.get(..16))
+            .ok_or("manifest.json does not list card_shared/engine.js")?;
+        Ok(format!("{PREFIX}{sha256}"))
+    });
+    name.as_deref().map_err(Clone::clone)
 }
-fn pins() -> Result<&'static Pins> {
-    static PINS: OnceLock<Result<Pins>> = OnceLock::new();
-    let pins = PINS.get_or_init(|| pinned(card_assets::load()?));
-    pins.as_ref().map_err(Clone::clone)
-}
-fn table() -> &'static [(String, String)] {
-    &pins()
-        .unwrap_or_else(|error| panic!("Shared rules: {error}"))
-        .0
-}
+/// The one rules bundle this server runs, named by its hash.
 pub(super) fn version() -> &'static str {
-    &table().last().expect("rules.json names a version").0
-}
-pub(super) fn versions() -> impl Iterator<Item = &'static str> {
-    table().iter().map(|(version, _)| version.as_str())
+    name().unwrap_or_else(|error| panic!("Shared rules: {error}"))
 }
 pub(crate) fn check_rules() -> Result<()> {
-    pins().map(|_| ())
+    source(name()?)
+        .map(|_| ())
+        .ok_or("card_shared/engine.js is missing".into())
 }
 pub(super) fn source(version: &str) -> Option<&'static str> {
-    static SOURCES: OnceLock<Mutex<HashMap<String, &'static str>>> = OnceLock::new();
-    let mut sources = SOURCES.get_or_init(Default::default).lock().ok()?;
-    if let Some(source) = sources.get(version) {
-        return Some(source);
+    static SOURCE: OnceLock<Option<&'static str>> = OnceLock::new();
+    if version != name().ok()? {
+        return None;
     }
-    let pins = pins().ok()?;
-    pins.0.iter().find(|(v, _)| v == version)?;
-    let number = version.strip_prefix("full-card-world/")?;
-    let bytes = card_assets::read(&format!("card_shared/engine-v{number}.js"))?;
-    let source: &'static str = String::from_utf8(bytes.to_vec()).ok()?.leak();
-    sources.insert(version.to_string(), source);
-    Some(source)
+    *SOURCE.get_or_init(|| {
+        let bytes = card_assets::read(BUNDLE)?;
+        Some(String::from_utf8(bytes.to_vec()).ok()?.leak())
+    })
 }
 fn op_timeout(op: Option<&str>) -> Option<Duration> {
     matches!(op, Some("upgrade" | "migrate")).then_some(Duration::from_secs(10))
@@ -310,81 +284,16 @@ mod tests {
     }
 
     #[test]
-    fn every_pinned_version_runs_exactly_its_pinned_bytes() {
-        for (version, sha256) in &pins().unwrap().0 {
-            let source = source(version).unwrap();
-            assert_eq!(
-                &format!("{:x}", Sha256::digest(source)),
-                sha256,
-                "{version}"
-            );
-        }
-        let floor = super::super::full_floor::FLOOR;
-        assert_ne!(
-            source(&format!("full-card-world/{floor}")),
-            source(version())
-        );
-        assert!(source(&format!("full-card-world/{}", floor - 1)).is_none());
-    }
-
-    #[test]
-    fn a_bundle_that_differs_from_its_pin_is_refused() {
-        let root = std::env::temp_dir().join(format!("rules-pins-{}", std::process::id()));
-        let dir = root.join("card_shared");
-        std::fs::create_dir_all(&dir).unwrap();
-        let hex = |bytes: &[u8]| format!("{:x}", Sha256::digest(bytes));
-        let bundle = b"globalThis.cardShared = () => '{}';";
-        let number = "1";
-        for (pinned_to, accepted) in [(&bundle[..], true), (b"older bytes", false)] {
-            let rules = serde_json::json!({ number: hex(pinned_to) }).to_string();
-            let mut files = serde_json::Map::new();
-            for (name, bytes) in [("rules.json", rules.as_bytes()), ("engine-v0.js", bundle)] {
-                let name = name.replace("v0", &format!("v{number}"));
-                std::fs::write(dir.join(&name), bytes).unwrap();
-                let entry = serde_json::json!({"sha256": hex(bytes), "size": bytes.len()});
-                files.insert(format!("card_shared/{name}"), entry);
-            }
-            let dirs = serde_json::json!({"card_shared": "card_shared"});
-            let manifest = serde_json::json!({"sha256": "", "dirs": dirs, "files": files});
-            std::fs::write(root.join("manifest.json"), manifest.to_string()).unwrap();
-            let store = card_assets::Store::open(&root).unwrap();
-            assert_eq!(pinned(&store).is_ok(), accepted);
-        }
-        std::fs::remove_dir_all(root).unwrap();
-    }
-    #[test]
-    fn a_version_missing_between_the_floor_and_the_newest_is_refused() {
-        let root = std::env::temp_dir().join(format!("rules-gap-{}", std::process::id()));
-        let dir = root.join("card_shared");
-        std::fs::create_dir_all(&dir).unwrap();
-        let entry = |bytes: &[u8]| serde_json::json!({"sha256": format!("{:x}", Sha256::digest(bytes)), "size": bytes.len()});
-        let floor = super::super::full_floor::FLOOR;
-        let (mut pins, mut files) = (serde_json::Map::new(), serde_json::Map::new());
-        for number in [floor, floor + 2] {
-            let bundle = format!("globalThis.cardShared = () => '{number}';");
-            std::fs::write(dir.join(format!("engine-v{number}.js")), &bundle).unwrap();
-            pins.insert(
-                number.to_string(),
-                entry(bundle.as_bytes())["sha256"].clone(),
-            );
-            files.insert(
-                format!("card_shared/engine-v{number}.js"),
-                entry(bundle.as_bytes()),
-            );
-        }
-        let rules = serde_json::Value::Object(pins).to_string();
-        std::fs::write(dir.join("rules.json"), &rules).unwrap();
-        files.insert("card_shared/rules.json".into(), entry(rules.as_bytes()));
-        let dirs = serde_json::json!({"card_shared": "card_shared"});
-        let manifest = serde_json::json!({"sha256": "", "dirs": dirs, "files": files});
-        std::fs::write(root.join("manifest.json"), manifest.to_string()).unwrap();
-        let store = card_assets::Store::open(&root).unwrap();
-        let refused = pinned(&store).err();
-        assert_eq!(
-            refused,
-            Some(format!("rules.json does not pin rules {}", floor + 1))
-        );
-        std::fs::remove_dir_all(root).unwrap();
+    fn the_version_names_the_bytes_the_server_runs() {
+        let source = source(version()).unwrap();
+        let sha256 = format!("{:x}", Sha256::digest(source));
+        assert_eq!(version(), format!("full-card-world/{}", &sha256[..16]));
+        assert!(hashed(version()) && number(version()).is_none());
+        assert!(self::source("full-card-world/415").is_none());
+        assert_eq!(number("full-card-world/415"), Some(415));
+        assert!(since("full-card-world/415", 276) && !since("full-card-world/275", 276));
+        assert!(since(version(), 276) && !since("full-card-world/x", 276));
+        assert_eq!(number("full-card-world/0000000000000415"), None);
     }
     #[test]
     fn view_cache_keys_cover_the_exact_world_and_viewer() {

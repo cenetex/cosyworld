@@ -7,10 +7,8 @@ export const ENTRY = "v2/card-game/shared-world-entry.mjs";
 export const WIRING = [
   "v2/orchestrator-rust/src/card_shared/engine.rs",
   "v2/orchestrator-rust/src/card_shared/full_world.rs",
-  "test/card-released-rules.test.mjs",
   "v2/scripts/build-card-shared-engine.mjs",
 ];
-const BUNDLE = /^v2\/orchestrator-rust\/src\/card_shared\/engine-v\d+\.js$/;
 const SPECIFIER =
   /(?:\bimport\s*(?:[\w*{}\s,$]+?\s*from\s*)?|\bexport\s*[\w*{}\s,$]*?\s*from\s*|\bimport\s*\(\s*)["']([^"']+)["']/g;
 
@@ -45,7 +43,7 @@ export function bundleModules(entry = ENTRY, base = root) {
 export function engineGate({ changed, labels, modules }) {
   const members = new Set(modules);
   const engine = changed.filter(
-    (file) => BUNDLE.test(file) || WIRING.includes(file) || members.has(file),
+    (file) => WIRING.includes(file) || members.has(file),
   );
   const labelled = labels.includes("engine");
   return { engine, labelled, warn: engine.length > 0 && !labelled };

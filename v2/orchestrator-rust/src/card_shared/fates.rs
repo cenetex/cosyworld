@@ -97,10 +97,6 @@ pub(super) fn earned(c: &Connection, user: &str) -> Result<Value> {
 }
 
 pub(super) fn carries_doom(version: &str) -> bool {
-    version
-        .rsplit('/')
-        .next()
-        .and_then(|n| n.parse::<u32>().ok())
-        .is_some_and(|n| n >= DOOM_RULES)
+    super::engine::since(version, DOOM_RULES)
 }
 pub(super) const DOOM_RULES: u32 = 276;

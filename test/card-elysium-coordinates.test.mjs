@@ -9,7 +9,6 @@ import { coordinateNarrative } from "../v2/card-game/world/elysium-coordinates.m
 import { candidates } from "../v2/card-game/world/arcana.mjs";
 import { act, reload } from "./helpers/play.mjs";
 import { stepToward } from "./helpers/c-find.mjs";
-import { contentFor } from "./fixtures/shared-engine.mjs";
 
 const room = (n) => `elysium-void-${String(n).padStart(3, "0")}`;
 const [outer, middle, inner] = ["outer", "middle", "inner"].map((ring) => `elysium-ring-${ring}`);
@@ -118,42 +117,4 @@ it("commits the first chamber pair for both shared travelers", () => {
   const played = request(world, "vale", "play", action.key);
   expect(played.ok, played.error).toBe(true);
   expect(canEnter(request(played.world, "mara", "validate").world)).toBe(true);
-});
-
-it("keeps all authored discoveries and their resident identities from rules 351", () => {
-  const engine = new URL("../v2/orchestrator-rust/src/card_shared/engine-v351.js", import.meta.url);
-  const sandbox = { cardContent: contentFor(351) };
-  runInNewContext(readFileSync(engine, "utf8").replace(
-    "globalThis.cardShared =", "globalThis.rules = {createWorld, legalActions, play}; globalThis.cardShared =",
-  ), sandbox);
-  const prior = sandbox.rules;
-  let world = readyAtStation(prior.createWorld({ seed: 17 }));
-  const playPrior = (kind, key, id) => {
-    const action = prior.legalActions(world).find((a) => a.kind === kind && a[key] === id);
-    expect(action, `${kind} ${id}`).toBeTruthy();
-    const played = prior.play(world, action);
-    expect(played.ok, played.error).toBe(true);
-    world = played.state;
-  };
-  playPrior("take", "item", wayfinder);
-  playPrior("move", "target", room(1));
-  world.items[outer].holder = room(5);
-  world.items[middle].holder = room(3);
-  world.items[inner].holder = "vale";
-  playPrior("drop", "item", inner);
-  for (const [number, stone] of [[8, inner], [13, middle], [1, inner], [8, middle]]) {
-    world.actors.vale.place = room(number);
-    world.items[stone].holder = "vale";
-    playPrior("drop", "item", stone);
-  }
-  const old = world.elysiumCoordinates;
-  expect(Object.keys(old)).toHaveLength(4);
-  const restored = decodeSave(JSON.stringify(world));
-  expect(opens(restored, [4, 5, 6, 7, 8, 13, 19, 21]).every(Boolean)).toBe(true);
-  expect(restored.elysiumCoordinates).toEqual(old);
-  for (const [number, address] of [[8, [5, 3, 1]], [13, [5, 3, 8]], [19, [5, 8, 1]], [21, [5, 13, 8]]])
-    expect(coordinateNarrative(restored, room(number))).toMatchObject({
-      address, model: old[room(number)].model,
-    });
-  expect(visit(restored, room(21)).actors.vale.place).toBe(room(21));
 });

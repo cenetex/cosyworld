@@ -8,6 +8,8 @@ deploy/*
 !v2/
 !v2/scripts/
 !v2/scripts/build-card-assets.mjs
+!v2/scripts/build-card-shared-engine.mjs
+!v2/scripts/shared-content-input.mjs
 !v2/card-game/
 !v2/card-game/**
 !v2/content/

@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { publicAssets } from "../card-game/public-assets.mjs";
-import { newest } from "./rules-pins.mjs";
 
 const ASSET_CHECK_CONCURRENCY = 8;
 const targets = process.argv.slice(2);
@@ -35,13 +34,13 @@ for (const target of targets) {
   assert.equal(meta.card_game.source_root, "v2/card-game/");
   assert.equal(meta.card_game.entry_url, "/");
   assert.deepEqual(meta.card_game.play_modes, ["local", "shared"]);
-  const rules = await readFile(
-    new URL("../orchestrator-rust/src/card_shared/rules.json", import.meta.url),
-    "utf8",
-  );
-  assert.equal(
+  // The version names the hash of the rules bundle the server runs.
+  const bundle = known?.["card_shared/engine.js"]?.sha256;
+  assert.match(
     meta.card_game.shared_rules_version,
-    `full-card-world/${newest(rules)}`,
+    bundle
+      ? new RegExp(`^full-card-world/${bundle.slice(0, 16)}$`)
+      : /^full-card-world\/[0-9a-f]{16}$/,
   );
   assert.deepEqual(meta.card_game.catalogs, {
     forest: "/card-game/forest.json",

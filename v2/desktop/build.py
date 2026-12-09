@@ -49,6 +49,7 @@ def main():
     release = ROOT / ".runtime/desktop-assets"
     shutil.rmtree(release, ignore_errors=True)
     shutil.rmtree(bundle / "game/assets", ignore_errors=True)
+    run(["node", "v2/scripts/build-card-shared-engine.mjs"])
     run(["node", "v2/scripts/build-card-assets.mjs", "--release", str(release)])
     for layer in ("media", "text"):
         shutil.copytree(release / layer, bundle / "game/assets", dirs_exist_ok=True)

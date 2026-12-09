@@ -194,6 +194,12 @@ if (
   } else {
     const list = readFileSync(process.argv[2], "utf8");
     const changed = list.split("\n").filter(Boolean);
+    // The rules bundle is built, not committed: a changed rules module
+    // counts as a change to the module that runs the bundle.
+    const { bundleModules } = await import("../v2/scripts/engine-gate.mjs");
+    const bundle = new Set(bundleModules());
+    if (changed.some((file) => bundle.has(file)))
+      changed.push(`${SRC}/card_shared/engine.rs`);
     const config = JSON.parse(read("scripts/fast-smokes.json"));
     console.log(selectRustTests(changed, config).join(" "));
   }

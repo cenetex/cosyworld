@@ -42,7 +42,6 @@ import {
 } from "../v2/card-game/pack-registry.mjs";
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
 import { shining } from "../v2/card-game/world/items.mjs";
-import { contentFor, PACK_ITEM_FIELD_SINCE } from "./fixtures/shared-engine.mjs";
 import { questing } from "./helpers/first-quest.mjs";
 import { act, reload, seeded } from "./helpers/play.mjs";
 
@@ -306,26 +305,5 @@ describe("a pack item that refuels the lamp", () => {
     expect(problems((i) => (i.refuels = "bell"))).toMatch(/greek-test-oil refuels/);
     expect(problems((i) => (i.type = "greek-oil-flask"))).toMatch(/greek-test-oil refuels/);
     expect(problems((i) => delete i.home)).toMatch(/greek-test-oil refuels/);
-  });
-});
-
-describe("engine bundles from before fuel items", () => {
-  const dir = new URL("../v2/orchestrator-rust/src/card_shared/", import.meta.url);
-  const current = () => JSON.parse(readFileSync(new URL("content.json", dir), "utf8"));
-  const flask = (content) =>
-    content.files["v2/card-game/packs.json"].packs.find((p) => p.id === "greek-drama")
-      .items["greek-oil-flask"];
-
-  it("get content without the field they never knew", () => {
-    const since = PACK_ITEM_FIELD_SINCE.refuels;
-    expect(flask(current()).refuels).toBe("lamp");
-    expect(flask(contentFor(since - 1, current()))).not.toHaveProperty("refuels");
-    expect(flask(contentFor(since, current())).refuels).toBe("lamp");
-    const context = vm.createContext({
-      structuredClone,
-      cardContent: contentFor(since, current()),
-    });
-    vm.runInContext(readFileSync(new URL(`engine-v${since}.js`, dir), "utf8"), context);
-    expect(typeof context.cardShared).toBe("function");
   });
 });

@@ -50,6 +50,7 @@ export default defineConfig({
     maxWorkers: '75%',
     minWorkers: 1,
     sequence: { sequencer: DurationSequencer },
+    globalSetup: ['./test/global-setup.mjs'],
     setupFiles: ['./test/setup.mjs'],
   },
 

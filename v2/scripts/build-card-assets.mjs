@@ -95,9 +95,6 @@ const dirs = {
     import.meta.url,
   ),
 };
-const rules = Object.keys(
-  JSON.parse(readFileSync(new URL("rules.json", dirs.card_shared), "utf8")),
-);
 const server = [
   "card-game/senses.json",
   "card-game/generic-nouns.json",
@@ -108,8 +105,8 @@ const server = [
   "card_narrative/authored-text.json",
   "card_shared/content.json",
   "card_shared/narrator.js",
-  "card_shared/rules.json",
-  ...rules.map((version) => `card_shared/engine-v${version}.js`),
+  // Built, not committed: run v2/scripts/build-card-shared-engine.mjs first.
+  "card_shared/engine.js",
 ];
 const split = (key) => [key.split("/")[0], key.slice(key.indexOf("/") + 1)];
 for (const key of server) {
