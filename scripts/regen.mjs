@@ -136,7 +136,6 @@ function settleConflicts(base) {
     try {
       git(["checkout", branchSide(), "--", file]);
     } catch {
-      // Deleted on one side: main's copy is the right start for a rebuild.
       git(["checkout", base, "--", file]);
     }
     console.log(`[regen] settled ${file}`);
