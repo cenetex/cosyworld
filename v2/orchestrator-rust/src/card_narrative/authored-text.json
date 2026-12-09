@@ -1765,7 +1765,7 @@
 ["Empty; lit.",4],
 ["Empty; unlit.",4],
 ["Enter a place new to you with empty hands.",31],
-["Enter wilderness (spend Provisions)",31],
+["Enter wilderness",31],
 ["Epic",31],
 ["Eteocles",31],
 ["Eumenides",31],
@@ -5794,6 +5794,7 @@
 [[""," empties "," into the dry ",". The "," is full. Back at ",", "," stands full again."],31,"nannna"],
 [[""," empties "," into the dry ",". The "," is full."],31,"nann"],
 [[""," entered "," empty-handed."],31,"nn"],
+[[""," enters "," (Depth 1)."],31,"nn"],
 [[""," falls and "," returns to ","."],31,"nnn"],
 [[""," falls and the "," returns to ","."],31,"nnn"],
 [[""," falls asleep."],31,"n"],
@@ -5929,7 +5930,6 @@
 [[""," offers the "," for ","."],31,"nnn"],
 [[""," offers the "," for ","’s ","."],31,"nnnn"],
 [[""," offers the "," to ","."],31,"nnn"],
-[[""," packs Travel Provisions and strikes off "," into the wilderness."],31,"nn"],
 [[""," picked a fight with me, ","."],31,"na"],
 [[""," picked a fight."],31,"a"],
 [[""," pierces "," with the spear."],31,"aa"],
@@ -6018,13 +6018,13 @@
 [[""," slips forcing the passage and falls back to ",", losing the "," to the wilderness."],31,"nnn"],
 [[""," slips forcing the passage and falls back to ","."],31,"nn"],
 [[""," speaks with ","","."],31,"nna"],
-[[""," spends Travel Provisions and enters "," (Depth 1)."],31,"nn"],
 [[""," spends Travel Provisions to blaze a wilderness gate beyond the clearing."],31,"n"],
 [[""," spoiled Pip's light."],31,"n"],
 [[""," stayed for the shared evening."],31,"n"],
 [[""," stepped forward to protect ","."],4,"na"],
 [[""," stepped forward to protect me."],4,"n"],
 [[""," steps forward to fight ","!"],31,"nn"],
+[[""," strikes off "," into the wilderness."],31,"nn"],
 [[""," struck ","."],4,"na"],
 [[""," struck me."],4,"n"],
 [[""," takes ","."],31,"nn"],
@@ -6596,6 +6596,7 @@
 [["wilderness:force:",":",":",""],31,"aaa"],
 [["wilderness:gate:",":",""],31,"aa"],
 [["wilderness:journey:",":",":",""],31,"aaa"],
-[["wilderness:road:",":",""],31,"aa"]
+[["wilderness:road:",":",""],31,"aa"],
+[["wilderness:road:used:",":",""],31,"aa"]
 ]
 }
