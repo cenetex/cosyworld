@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "ruby-high",
   "packId": "cosyworld.ruby-high",
-  "revision": 1,
+  "revision": 2,
   "name": "Ruby High: First Bell",
-  "description": "A modern high school behind a door at RATiRadio's Dispatch Window. The Hall Pass opens it. Six students, three teachers. Each wants one ordinary school thing.",
+  "description": "A modern high school behind a door Behind the Station. The Hall Pass opens it. Six students, three teachers. Each wants one ordinary school thing.",
   "tone": "A warm, sharp school day. Evidence comes first, praise is earned, nobody is made small. The school is modern; the world outside it is not.",
   "entry": "ruby-high-courtyard",
   "sources": [
@@ -234,10 +234,10 @@
   "items": {
     "ruby-high-hall-pass": {
       "name": "Hall Pass",
-      "text": "A red Ruby High hall pass, lost beyond the school. It opens the school door beside the Dispatch Window.",
+      "text": "A red Ruby High hall pass, lost beyond the school. It opens the school door Behind the Station.",
       "holder": "ruby-high-homeroom",
       "art": "assets/ruby-high/hall-pass.webp",
-      "persona": "A red Ruby High hall pass on a lanyard. Its carrier can open the school door beside RATiRadio's Dispatch Window. Leaving the pass inside the school opens that door to everyone.",
+      "persona": "A red Ruby High hall pass on a lanyard. Its carrier can open the school door Behind the Station. Leaving the pass at the station or inside the school opens that door to everyone.",
       "scatterOutside": [
         "clearing",
         "forest-cottage",

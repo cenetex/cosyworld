@@ -1,14 +1,14 @@
 {
   "pack": "ruby-high",
   "name": "Ruby High: First Bell",
-  "revision": 1,
+  "revision": 2,
   "entry": "ruby-high-courtyard",
   "entries": [
     {
-      "joins": "ratiradio",
-      "at": "ratiradio-dispatch-window",
+      "joins": "hub",
+      "at": "behind-station",
       "arrive": "ruby-high-courtyard",
-      "via": "dispatch-ruby-high-courtyard"
+      "via": "station-ruby-high-courtyard"
     }
   ],
   "space": {
@@ -28,9 +28,9 @@
     ],
     "nodes": [
       {
-        "id": "ratiradio-dispatch-window",
-        "name": "Dispatch Window",
-        "kind": "external"
+        "id": "behind-station",
+        "name": "Behind the Station",
+        "kind": "hub"
       },
       {
         "id": "ruby-high-cafeteria",
@@ -71,10 +71,10 @@
     ],
     "edges": [
       {
-        "from": "ratiradio-dispatch-window",
+        "from": "behind-station",
         "to": "ruby-high-courtyard",
         "kind": "crossing",
-        "gate": "crossing:dispatch-ruby-high-courtyard"
+        "gate": "crossing:station-ruby-high-courtyard"
       },
       {
         "from": "ruby-high-cafeteria",
@@ -90,7 +90,7 @@
       },
       {
         "from": "ruby-high-courtyard",
-        "to": "ratiradio-dispatch-window",
+        "to": "behind-station",
         "kind": "crossing",
         "gate": null
       },
@@ -160,9 +160,9 @@
   "mission": {
     "gates": [
       {
-        "id": "crossing:dispatch-ruby-high-courtyard",
+        "id": "crossing:station-ruby-high-courtyard",
         "kind": "crossing",
-        "title": "Dispatch Window to School Courtyard",
+        "title": "Behind the Station to School Courtyard",
         "cond": {
           "op": "and",
           "of": [
@@ -208,6 +208,10 @@
                     {
                       "op": "atom",
                       "atom": "item_present(item=ruby-high-hall-pass,place=ruby-high-greenhouse)"
+                    },
+                    {
+                      "op": "atom",
+                      "atom": "item_present(item=ruby-high-hall-pass,place=station)"
                     }
                   ]
                 }
@@ -215,8 +219,8 @@
             }
           ]
         },
-        "words": "(the traveler holds Hall Pass or Mika holds Hall Pass or (Hall Pass is in School Courtyard or Hall Pass is in Homeroom or Hall Pass is in Science Lab or Hall Pass is in Library) or (Hall Pass is in Cafeteria or Hall Pass is in Greenhouse))",
-        "ids": "(the traveler holds ruby-high-hall-pass or ruby-high-mika holds ruby-high-hall-pass or (ruby-high-hall-pass is in ruby-high-courtyard or ruby-high-hall-pass is in ruby-high-homeroom or ruby-high-hall-pass is in ruby-high-science-lab or ruby-high-hall-pass is in ruby-high-library) or (ruby-high-hall-pass is in ruby-high-cafeteria or ruby-high-hall-pass is in ruby-high-greenhouse))",
+        "words": "(the traveler holds Hall Pass or Mika holds Hall Pass or (Hall Pass is in School Courtyard or Hall Pass is in Homeroom or Hall Pass is in Science Lab or Hall Pass is in Library) or (Hall Pass is in Cafeteria or Hall Pass is in Greenhouse or Hall Pass is in Empty station))",
+        "ids": "(the traveler holds ruby-high-hall-pass or ruby-high-mika holds ruby-high-hall-pass or (ruby-high-hall-pass is in ruby-high-courtyard or ruby-high-hall-pass is in ruby-high-homeroom or ruby-high-hall-pass is in ruby-high-science-lab or ruby-high-hall-pass is in ruby-high-library) or (ruby-high-hall-pass is in ruby-high-cafeteria or ruby-high-hall-pass is in ruby-high-greenhouse or ruby-high-hall-pass is in station))",
         "latch": [],
         "live": [
           "holding(actor=ruby-high-mika,item=ruby-high-hall-pass)",
@@ -226,7 +230,8 @@
           "item_present(item=ruby-high-hall-pass,place=ruby-high-greenhouse)",
           "item_present(item=ruby-high-hall-pass,place=ruby-high-homeroom)",
           "item_present(item=ruby-high-hall-pass,place=ruby-high-library)",
-          "item_present(item=ruby-high-hall-pass,place=ruby-high-science-lab)"
+          "item_present(item=ruby-high-hall-pass,place=ruby-high-science-lab)",
+          "item_present(item=ruby-high-hall-pass,place=station)"
         ],
         "prerequisites": {
           "item": [
@@ -300,7 +305,7 @@
         "holder": "ruby-high-homeroom",
         "consumedBy": [],
         "readBy": [
-          "crossing:dispatch-ruby-high-courtyard"
+          "crossing:station-ruby-high-courtyard"
         ]
       },
       {
@@ -340,7 +345,7 @@
       }
     ],
     "needs": {
-      "crossing:dispatch-ruby-high-courtyard": [
+      "crossing:station-ruby-high-courtyard": [
         "item:ruby-high-hall-pass",
         "place:ruby-high-cafeteria",
         "place:ruby-high-courtyard",
@@ -348,6 +353,7 @@
         "place:ruby-high-homeroom",
         "place:ruby-high-library",
         "place:ruby-high-science-lab",
+        "place:station",
         "resident:ruby-high-mika"
       ],
       "want:ruby-high-indra": [
@@ -419,6 +425,11 @@
       "kind": "item_present",
       "class": "live",
       "words": "ruby-high-hall-pass is in ruby-high-science-lab"
+    },
+    "item_present(item=ruby-high-hall-pass,place=station)": {
+      "kind": "item_present",
+      "class": "live",
+      "words": "ruby-high-hall-pass is in station"
     }
   },
   "conditionKinds": [
