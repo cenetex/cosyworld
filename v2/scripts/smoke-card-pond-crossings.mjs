@@ -24,9 +24,10 @@ function fixture(place, lit = false) {
   s.actors.keeper.want = null;
   s.items.lamp.holder = lit ? place : "vale";
   setLampFuel(s, 12, place);
-  s.items.bell.holder = "vale";
+  s.items.bell.holder = place === "clearing" ? "station" : "vale";
   s.items.cloth.holder = place === "clearing" ? "station" : "vale";
   if (place === "clearing") {
+    s.actors.vale.visited = ["clearing"];
     s.crossings["pond-clearing"].discovered = true;
     s.opening.met.badger = 0;
   }
@@ -201,10 +202,6 @@ try {
     );
     assert.equal(await page.locator("#location-overlay").isVisible(), true);
     await shot("pond-ship");
-    await use("bell");
-    assert.equal(await card("greek-ship").count(), 1);
-    assert.equal(await page.locator("#location-overlay").isVisible(), true);
-    await shot("pond-ringing");
     for (let i = 0; i < 3; i++) await use("pond");
     assert.equal(await card("greek-ship").count(), 1);
     await load(fixture("pond", true));

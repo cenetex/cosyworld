@@ -82,7 +82,7 @@ export const CONDITION_KINDS = [
   "ship_at",
   "drawn",
   "chance",
-  "upgraded",
+  "upgraded", "visited",
   "gate_open", "box_opened",
   "grounded",
   "held",
@@ -971,10 +971,10 @@ export function packProblems(
               : c.role === "actor" && c.actor === undefined);
           break;
         case "upgraded":
-          ok =
-            keysOk(c, ["kind", "upgrade", "role"]) &&
-            idOk(c.upgrade) &&
-            c.role === "actor";
+          ok = keysOk(c, ["kind", "upgrade", "role"]) && idOk(c.upgrade) && c.role === "actor";
+          break;
+        case "visited":
+          ok = keysOk(c, ["kind", "place"]) && anyPlace(c.place);
           break;
         case "shared_world":
         case "token_returned":
@@ -1121,7 +1121,7 @@ export function packProblems(
             "daylight",
             "drawn",
             "chance",
-            "upgraded",
+            "upgraded", "visited",
             "gate_open", "box_opened",
             "home_door",
             "academy_open", "at_war", "at_peace", "token_returned", "beaten", "level", "fate", "item_level",
@@ -1134,7 +1134,7 @@ export function packProblems(
         [
           "trusted", "traveler_is",
           "knows",
-          "upgraded",
+          "upgraded", "visited",
           "in_hand",
           "held",
           "actor_at",

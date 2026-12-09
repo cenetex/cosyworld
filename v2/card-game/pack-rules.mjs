@@ -232,6 +232,8 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
     // A one-way cosmetic upgrade the traveler carries between worlds (#1873).
     case "upgraded":
       return Boolean(s.actors[actor]?.upgrades?.includes(c.upgrade));
+    case "visited":
+      return Boolean(s.actors[actor]?.visited?.includes(c.place));
     case "shared_world":
       return sharedEnabled(s);
     case "token_returned":

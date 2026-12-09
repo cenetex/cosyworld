@@ -61,17 +61,21 @@
           "of": [
             {
               "op": "atom",
-              "atom": "sound(at=pond)"
+              "atom": "holding(item=bell,role=actor)"
             }
           ]
         },
-        "words": "a sound at Black pond",
-        "ids": "a sound at pond",
+        "words": "the traveler holds Bell",
+        "ids": "the traveler holds bell",
         "latch": [],
         "live": [
-          "sound(at=pond)"
+          "holding(item=bell,role=actor)"
         ],
-        "prerequisites": {}
+        "prerequisites": {
+          "item": [
+            "bell"
+          ]
+        }
       },
       {
         "id": "crossing:clearing-pond",
@@ -81,39 +85,73 @@
           "op": "and",
           "of": [
             {
-              "op": "atom",
-              "atom": "sound(at=pond|clearing)"
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "holding(item=bell,role=actor)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "visited(place=pond)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "sound(at=clearing)"
+                }
+              ]
             }
           ]
         },
-        "words": "a sound at Black pond or Forest Clearing",
-        "ids": "a sound at pond or clearing",
-        "latch": [],
-        "live": [
-          "sound(at=pond|clearing)"
+        "words": "(the traveler holds Bell or the traveler has been to Black pond or a sound at Forest Clearing)",
+        "ids": "(the traveler holds bell or the traveler has been to pond or a sound at clearing)",
+        "latch": [
+          "visited(place=pond)"
         ],
-        "prerequisites": {}
+        "live": [
+          "holding(item=bell,role=actor)",
+          "sound(at=clearing)"
+        ],
+        "prerequisites": {
+          "item": [
+            "bell"
+          ]
+        }
       }
     ],
     "acts": [],
     "wants": [],
     "flags": {},
     "items": [],
-    "needs": {}
+    "needs": {
+      "crossing:clearing-pond": [
+        "item:bell"
+      ],
+      "crossing:pond-clearing": [
+        "item:bell"
+      ]
+    }
   },
   "atoms": {
-    "sound(at=pond)": {
-      "kind": "sound",
+    "holding(item=bell,role=actor)": {
+      "kind": "holding",
       "class": "live",
-      "words": "a sound at pond"
+      "words": "the traveler holds bell"
     },
-    "sound(at=pond|clearing)": {
+    "sound(at=clearing)": {
       "kind": "sound",
       "class": "live",
-      "words": "a sound at pond or clearing"
+      "words": "a sound at clearing"
+    },
+    "visited(place=pond)": {
+      "kind": "visited",
+      "class": "latch",
+      "words": "the traveler has been to pond"
     }
   },
   "conditionKinds": [
-    "sound"
+    "holding",
+    "sound",
+    "visited"
   ]
 }

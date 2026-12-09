@@ -39,15 +39,31 @@ const act = (s, kind, item, target) =>
       (!item || a.item === item) &&
       (!target || a.target === target),
   );
-const ring = (s) => act(s, "ring", "bell");
-// The bridge's signal state for the pond's crossing into the clearing.
-const signal = (s) => s.crossings["pond-clearing"];
-// The second ring reveals the clearing; playing its card takes Vale there.
+const ring = (s) => act(s, "ring", null, "clearing");
 const reach = (s) => act(s, "move", null, "clearing");
 
 describe("the bell crossing to the Steam Clock", () => {
+  it("crosses with carried items while holding the Bell", () => {
+    const start = pond();
+    expect(knownActors(start)).not.toContain("badger");
+    expect(exits(start, "pond", "vale")).toContain("clearing");
+    expect(exits(start, "pond")).not.toContain("clearing");
+    expect(availableCards(start)).toContain("clearing");
+    const next = reach(start);
+    expect(next.crossings["pond-clearing"]).toEqual({ discovered: true });
+    expect(rootHolder(next, "bell")).toBe("vale");
+    expect(rootHolder(next, "lamp")).toBe("vale");
+    expect(next.actors.badger.awake).toBe(false);
+    expect(availableCards(next)).toContain("badger");
+    expect(exits(next, "clearing", "vale")).toEqual(["pond"]);
+    expect(exits(next, "clearing")).toEqual([]);
+    expect(
+      turnOutcome(next).avatars.find((a) => a.id === "vale").travel,
+    ).toEqual({ from: "pond", to: "clearing", companions: [] });
+  });
+
   it("keeps Badger asleep on arrival, then remembers waking him across return trips", () => {
-    let s = reach(ring(ring(pond())));
+    let s = reach(pond());
     expect(narrativeContext(s).speakers).not.toContain("badger");
     expect(
       narrativeContext(s)
@@ -58,13 +74,7 @@ describe("the bell crossing to the Steam Clock", () => {
     expect(s.actors.badger.awake).toBe(true);
     expect(s.actors.badger.wakeCause).toBe("voice");
     expect(narrativeContext(s).speakers).toContain("badger");
-    s = act(s, "move", null, "pond");
-    expect(availableCards(s)).not.toContain("clearing");
-    s = reload(s);
-    // The pond's regulars keep away again, so the two rings stay unbroken.
-    s.actors.moth.place = "attic";
-    s.actors.keeper.place = "station";
-    s = reach(ring(ring(s)));
+    s = reach(reload(act(s, "move", null, "pond")));
     expect(s.actors.badger.awake).toBe(true);
     // Badger keeps to the clearing, so he never sets out on a want.
     expect(s.actors.badger.place).toBe("clearing");
@@ -75,7 +85,7 @@ describe("the bell crossing to the Steam Clock", () => {
   });
 
   it("allows a return after leaving the bell behind and reacts to local ringing", () => {
-    let s = reach(ring(ring(pond())));
+    let s = reach(pond());
     s = ring(s);
     expect(s.actors.badger).toMatchObject({
       awake: true,
@@ -91,7 +101,7 @@ describe("the bell crossing to the Steam Clock", () => {
   });
 
   it("keeps Badger grumpy after quiet and sharpens his voice with recorded irritation", () => {
-    let s = reach(ring(ring(pond())));
+    let s = reach(pond());
     s = act(s, "talk", null, "badger");
     const facts = (world) =>
       narrativeContext(world)
@@ -126,8 +136,8 @@ describe("the bell crossing to the Steam Clock", () => {
     expect(restored.log).toEqual(old.log);
     expect(restored.actors.vale.place).toBe("pond");
     expect(restored.actors.badger.awake).toBe(false);
-    expect(reach(ring(ring(restored))).actors.vale.place).toBe("clearing");
-    restored.crossings["pond-clearing"].phase = 2;
+    expect(reach(restored).actors.vale.place).toBe("clearing");
+    restored.crossings["pond-clearing"].discovered = 1;
     expect(() => decodeSave(JSON.stringify(restored))).toThrow();
   });
 });
