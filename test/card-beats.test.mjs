@@ -471,7 +471,7 @@ describe("combat beats from the rules", () => {
     );
     const again = act(talked, { kind: "talk", target: "moth" });
     expect(sceneBeats(again).at(-1).actions[0].text).toBe(
-      "Vale talked with Pip; nothing new came up.",
+      "Vale chats with Pip.",
     );
   });
 });

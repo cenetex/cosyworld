@@ -267,7 +267,7 @@ export function actionCaption(
         "💬",
         revealed
           ? `${a} talked with ${t}. ${revealed}`
-          : `${a} talked with ${t}; nothing new came up.`,
+          : `${a} chats with ${t}.`,
       );
     }
     case "take":
