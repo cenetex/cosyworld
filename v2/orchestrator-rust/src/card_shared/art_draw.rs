@@ -30,15 +30,22 @@ fn packs() -> &'static Value {
     })
 }
 
-fn card<'a>(packs: &'a Value, allowed: &str, id: &str) -> Option<(bool, &'a Value, bool)> {
+const KINDS: [(&str, &str, &str); 3] = [
+    ("avatar", "avatars", "portrait"),
+    ("item", "items", "art"),
+    ("location", "places", "backdrop"),
+];
+
+fn card<'a>(packs: &'a Value, allowed: &str, id: &str) -> Option<(&'static str, &'a Value, bool)> {
     packs.as_array()?.iter().find_map(|pack| {
         let open = allowed.is_empty()
             || allowed
                 .split(',')
                 .any(|p| Some(p.trim()) == pack["id"].as_str());
-        let avatar = pack["avatars"].get(id);
-        let found = avatar.or_else(|| pack["items"].get(id))?;
-        open.then_some((avatar.is_some(), found, pack["art"]["reference"] == true))
+        let (kind, found) = KINDS
+            .iter()
+            .find_map(|(kind, group, _)| Some((*kind, pack[*group].get(id)?)))?;
+        open.then_some((kind, found, pack["art"]["reference"] == true))
     })
 }
 
@@ -82,32 +89,46 @@ fn held_state(item: &Value) -> Vec<String> {
 fn slots(
     packs: &Value,
     id: &str,
-    (avatar, reference): (bool, bool),
+    (kind, reference): (&str, bool),
     data: &Value,
     game: &Value,
     authored: &dyn Fn(&str) -> bool,
 ) -> Vec<(String, String)> {
-    if !avatar {
-        let missing = reference || data["art"].as_str().is_none_or(str::is_empty);
-        return missing
-            .then(|| ("art".to_string(), String::new()))
-            .into_iter()
-            .collect();
-    }
     let mut out = vec![];
+    let form = |level: i64, out: &mut Vec<(String, String)>| {
+        if let Some((_, tier)) = TIERS.iter().find(|(floor, _)| level >= *floor) {
+            out.push((
+                format!("form-{tier}"),
+                format!("The same subject, grown and changed by time into their {tier} form."),
+            ));
+        }
+    };
+    if kind != "avatar" {
+        let painted = if kind == "item" { "art" } else { "backdrop" };
+        if reference || data[painted].as_str().is_none_or(str::is_empty) {
+            out.push(("art".to_string(), String::new()));
+        }
+        let raised = if kind == "item" {
+            game["ecosystem"]["itemLevel"][id]
+                .as_i64()
+                .max(game["items"][id]["level"].as_i64())
+        } else {
+            let met = game["placeMet"][id]
+                .as_array()
+                .map(|met| 1 + met.len() as i64);
+            game["ecosystem"]["placeLevel"][id].as_i64().max(met)
+        };
+        let start = data["startLevel"].as_i64().unwrap_or(1);
+        form(start.max(raised.unwrap_or(0)), &mut out);
+        return out;
+    }
     if reference {
         out.push((
             "portrait".into(),
             "The same subject, standing at ease.".into(),
         ));
     }
-    let level = game["actors"][id]["level"].as_i64().unwrap_or(0);
-    if let Some((_, tier)) = TIERS.iter().find(|(floor, _)| level >= *floor) {
-        out.push((
-            format!("form-{tier}"),
-            format!("The same subject, grown and changed by time into their {tier} form."),
-        ));
-    }
+    form(game["actors"][id]["level"].as_i64().unwrap_or(0), &mut out);
     out.push(("sleep".into(), "Asleep, lying down, eyes closed.".into()));
     let mut held: Vec<(&String, &Value)> = game["items"]
         .as_object()
@@ -124,7 +145,7 @@ fn slots(
                 .flatten()
                 .any(|need| need["kind"] == "holding" && need["item"] == **item)
         });
-        let Some((false, known, _)) = card(packs, "", item).filter(|_| !posed) else {
+        let Some(("item", known, _)) = card(packs, "", item).filter(|_| !posed) else {
             continue;
         };
         let state = held_state(live);
@@ -158,16 +179,17 @@ pub(super) struct Draw {
     skip: Vec<String>,
 }
 
-type Job = (bool, Value, String, String, i64, i64);
+type Job = (&'static str, Value, String, String, i64, i64);
 
 fn prepare(state: &AppState, user: &str, input: &Draw, now: i64) -> Result<Job> {
     super::valid_id(&input.world)?;
-    let (avatar, data, reference) = card(packs(), &setting("COSYWORLD_ART_PACKS"), &input.card)
+    let (kind, data, reference) = card(packs(), &setting("COSYWORLD_ART_PACKS"), &input.card)
         .ok_or("That card cannot be drawn here.")?;
     let c = super::db(state)?;
     let game: Value = c
         .query_row(
-            "SELECT json_object('actors',json_extract(c.state,'$.game.actors'),'items',json_extract(c.state,'$.game.items'))
+            "SELECT json_object('actors',json_extract(c.state,'$.game.actors'),'items',json_extract(c.state,'$.game.items'),
+                    'ecosystem',json_extract(c.state,'$.game.ecosystem'),'placeMet',json_extract(c.state,'$.game.placeMet'))
              FROM card_full_checkpoints c JOIN card_members m ON m.world=c.world WHERE c.world=? AND m.user=?",
             params![input.world, user],
             |r| r.get::<_, String>(0),
@@ -182,7 +204,7 @@ fn prepare(state: &AppState, user: &str, input: &Draw, now: i64) -> Result<Job> 
     let (slot, words) = slots(
         packs(),
         &input.card,
-        (avatar, reference),
+        (kind, reference),
         data,
         &game,
         &authored,
@@ -196,7 +218,7 @@ fn prepare(state: &AppState, user: &str, input: &Draw, now: i64) -> Result<Job> 
     })
     .ok_or("Nothing is left to draw on this card.")?;
     let day = begin(&c, user, &input.card, &slot, current, seed(), now)?;
-    Ok((avatar, data.clone(), slot, words, day, current))
+    Ok((kind, data.clone(), slot, words, day, current))
 }
 
 async fn paint(
@@ -205,10 +227,9 @@ async fn paint(
     card: &str,
     job: &Job,
 ) -> std::result::Result<String, String> {
-    let (avatar, data, slot, words, ..) = job;
-    let path = data[if *avatar { "portrait" } else { "art" }]
-        .as_str()
-        .unwrap_or("");
+    let (kind, data, slot, words, ..) = job;
+    let painted = KINDS.iter().find(|known| known.0 == *kind).map(|k| k.2);
+    let path = data[painted.unwrap_or("art")].as_str().unwrap_or("");
     let reference = cosyworld_orchestrator::card_assets::get(path)
         .map(|(mime, bytes)| (bytes.to_vec(), mime.to_string()));
     let description = format!(
@@ -226,7 +247,7 @@ async fn paint(
     let bytes = crate::routes::draw_card_art(
         state,
         user,
-        *avatar,
+        kind,
         description,
         words.clone(),
         reference,

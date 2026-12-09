@@ -80,7 +80,7 @@ pub(crate) async fn draw_model_void_portrait(
 pub(crate) async fn draw_card_art(
     state: &AppState,
     owner: &str,
-    avatar: bool,
+    kind: &str,
     description: String,
     instruction: String,
     reference: Option<(Vec<u8>, String)>,
@@ -96,7 +96,7 @@ pub(crate) async fn draw_card_art(
     .map_err(|error| error.code)?;
     let (bytes, mime) = reference.unzip();
     let input = Input {
-        kind: if avatar { "avatar" } else { "item" }.into(),
+        kind: kind.into(),
         role: "portrait".into(),
         description,
         instruction: bytes.is_some().then_some(instruction),
