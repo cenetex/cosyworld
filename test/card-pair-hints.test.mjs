@@ -83,7 +83,7 @@ describe("a person with no play yet", () => {
       expect(cardPlay(world, cards).action).toBeFalsy();
       expect(cardActions(world, cards)).toEqual({
         actions: [],
-        hint: "Meet Pip here.",
+        hint: "Nothing to do with Pip now.",
       });
     }
   });

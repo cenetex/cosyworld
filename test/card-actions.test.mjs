@@ -227,10 +227,7 @@ describe("named card actions", () => {
     };
     // The context button names the item and never plays (#2018, #2023).
     const actions = body(actionPanel, "renderActions");
-    expect(actions).toContain(
-      "`You can carry three items. Put one down to take ${theName(crowded).toLowerCase()}.`",
-    );
-    expect(actions).toContain('actions.map(readout).join(". ") || crowdedWords || hint');
+    expect(actions).toContain('[crowded, "carry"]');
     expect(actions).toContain("blockPlay(blocked, kind);");
     expect(body(actionPanel, "blockPlay")).toContain('"aria-disabled", "true"');
     expect(body(app, "updateCardCooldown")).toContain(

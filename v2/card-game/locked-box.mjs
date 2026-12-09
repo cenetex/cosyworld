@@ -27,7 +27,6 @@ export function inspectClosedCards(world, selected, coveredPick, covered, known)
           curse: curse.card,
           fate: curse.fate,
           accept,
-          text: quest.text,
           status: "Curse",
         };
       }
