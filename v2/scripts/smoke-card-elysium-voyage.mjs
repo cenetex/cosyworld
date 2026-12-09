@@ -557,6 +557,7 @@ try {
     false,
     "the token cannot stand in for the Wayfinder",
   );
+  await settleHand(vale);
   await withCommand("hold", () => selectCard(vale, wayfinder, { touch: true }));
   await play("move", entry);
   await play("move", encounterRoom);
