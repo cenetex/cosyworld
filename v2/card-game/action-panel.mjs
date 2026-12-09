@@ -439,11 +439,9 @@ export function createActionPanel({
     const crowded =
       !rested &&
       !closed &&
+      selected.some((id) => things[id]) &&
       hint === TOO_MANY_ITEMS &&
-      selected.find((id) => things[id]);
-    const crowdedWords =
-      crowded &&
-      `You can carry three items. Put one down to take ${theName(crowded).toLowerCase()}.`;
+      hint;
     const noPlay =
       !rested &&
       !closed &&
@@ -479,7 +477,7 @@ export function createActionPanel({
               clientText ||
               // A blocked play's reason is the card's own words.
               asleep ||
-              crowdedWords ||
+              crowded ||
               noPlay ||
               ""
             ).replace(/\b(the|an?) (?:the|an?) /giu, "$1 ");
@@ -695,7 +693,7 @@ export function createActionPanel({
     }
     for (const [reason, kind] of [
       [asleep, "asleep"],
-      [crowdedWords, "carry"],
+      [crowded, "carry"],
       [!row.childElementCount && noPlay, "hint"],
     ]) {
       if (!reason) continue;
@@ -725,10 +723,11 @@ export function createActionPanel({
         only?.label === "Wake" ? sentence : label,
       );
     } else if (lockShown?.accept) {
+      const label = lockShown.curse ? lockShown.accept.label : "Accept quest";
       cardTapHint(
         row.firstElementChild,
-        "Accept quest",
-        `Accept quest. ${lockShown.acceptText}`,
+        label,
+        lockShown.curse ? label : `${label}. ${lockShown.acceptText}`,
       );
     } else if (questShown && row.childElementCount === 1) {
       cardTapHint(row.firstElementChild, questAction?.tap);
@@ -796,7 +795,7 @@ export function createActionPanel({
     playReadoutEl.textContent = chosen.length
       ? [
           selectionName,
-          lockShown?.text || actions.map(readout).join(". ") || crowdedWords || hint,
+          lockShown?.text || actions.map(readout).join(". ") || hint,
         ]
           .filter(Boolean)
           .map(elysiumPortrait.text)

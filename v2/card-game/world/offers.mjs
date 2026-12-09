@@ -191,7 +191,7 @@ export function curseOffer(s, actor, source) {
   if (!a || !isPlayer(s, actor)) return null;
   const box = shutBoxesAt(s, a.place, actor).find((shut) => shut.id === source);
   const card = box && curseOf(s, boxWant(s, box, actor));
-  return card ? { card, fate: "death", full: false } : null;
+  return card ? { card, fate: "death" } : null;
 }
 export function boxAccepts(s, actor, offer) {
   const take = (box, text, extra = {}) => {
@@ -203,7 +203,7 @@ export function boxAccepts(s, actor, offer) {
     .map((o) => take(o.source, `${nameOf(actor)} accepts the closed box's quest.`));
   const cursed = shutBoxesAt(s, s.actors[actor]?.place, actor)
     .map((box) => [box.id, curseOffer(s, actor, box.id)])
-    .filter(([, c]) => c && !c.full)
+    .filter(([, c]) => c)
     .map(([box, { card }]) =>
       take(box, `${nameOf(actor)} accepts ${theName(card)}.`, { curse: card, label: `Accept ${theName(card)}` }));
   return [...shut, ...cursed];

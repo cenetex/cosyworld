@@ -155,7 +155,7 @@ export function placePlays(world, id) {
 // Why a Take is missing when the actor's hands are full (#2018). The rules
 // own the carry limit: an item within reach, in a room no battle locks, is
 // refused only for space, so its missing Take says so.
-export const TOO_MANY_ITEMS = "You have too many items, give one away.";
+export const TOO_MANY_ITEMS = "Your hands are full. Put an item down first.";
 function carryFull(world, id) {
   const actor = currentActor(world),
     here = world.actors[actor].place;
@@ -324,8 +324,8 @@ function selectionPlay(world, selected, available = availableCards(world)) {
               find("course", null, id) ||
               find("expedition", null, id) ||
               actions.find((a) => a.kind === "accept" && a.curse && a.box === id),
-        (curseOffer(world, player, id)?.full && TOO_MANY_ITEMS) ||
-          sealedReason(world, id) || `Travel to ${nameOf(id)}.`,
+        sealedReason(world, id) ||
+          (id === here ? "Nothing to do here now." : `No way to ${nameOf(id)} from here.`),
       );
     if (id === currentActor(world))
       return result(actions.find((a) => a.kind === "accept" && a.label === "Collect" && a.tarot !== undefined) || find("guard") || wait);
@@ -335,7 +335,8 @@ function selectionPlay(world, selected, available = availableCards(world)) {
           find("bury", null, id) ||
           find("talk", null, id) ||
           find("attack", null, id),
-        sealedReason(world, id) || `Meet ${nameOf(id)} here.`,
+        sealedReason(world, id) ||
+          (world.actors[id]?.place === here ? `Nothing to do with ${nameOf(id)} now.` : `${nameOf(id)} is not here.`),
       );
     if (sealedReason(world, id)) return result(null, sealedReason(world, id));
     const holder = world.items[id].holder;
@@ -558,15 +559,11 @@ export function playLabel(action, world = null) {
     return `Carry to ${inSentence(action.target)}`;
   return {
     accept: "Accept",
-    accompany: "Accompany",
-    threaten: "Threaten",
     guard: "Brace",
     intercept: "Cover",
     attack: "Strike",
     take: "Take",
     drop: "Put down",
-    give: "Give",
-    ask: "Ask for it",
     light: "Light",
     snuff: "Put out",
     ring: "Ring",
