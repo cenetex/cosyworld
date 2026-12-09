@@ -53,21 +53,6 @@ async function personalIntroduction(browser, origin) {
       model: boundModel,
       name,
     },
-    {
-      question: "What do the mirrors show you?",
-      answer: "Sometimes they show the same star twice.",
-      model: boundModel,
-    },
-    {
-      question: "What do you see here?",
-      answer: "Something of mine slipped through a mirror before you saw me.",
-      model: boundModel,
-    },
-    {
-      question: "Did you paint that silver coat?",
-      answer: "I drew it with the light between the mirrors.",
-      model: boundModel,
-    },
   ];
   const key = "cosyworld.reflected-shore.v1.elysium-personal-smoke";
   const initial = createWorld({ seed: 17 });
@@ -86,8 +71,6 @@ async function personalIntroduction(browser, origin) {
   }
   playFixture("take", wayfinder);
   for (const place of [entry, encounterRoom, room]) playFixture("move", place);
-  playFixture("talk", resident);
-  assert.ok(world.elysiumEncounters[resident].talkedAt);
   holdChoice(world, "vale", { item: null, revision: world.revision });
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce",
@@ -167,7 +150,7 @@ async function personalIntroduction(browser, origin) {
     await settleHand(page);
     await clearSelection(page);
     await selectCard(page, resident, { touch: true });
-    await readyActionButton(page, "talk").tap();
+    await readyActionButton(page, "talk").click();
     await speech.filter({ hasText: question }).waitFor();
     assert.equal(await speaker.textContent(), "Vale");
     if (first) assert.equal(await title.textContent(), "???");
@@ -176,7 +159,7 @@ async function personalIntroduction(browser, origin) {
   };
   await title.filter({ hasText: /^\?\?\?$/u }).waitFor();
   await settleHand(page);
-  const quiet = await page.evaluateHandle(() => {
+  const watchQuiet = () => page.evaluateHandle(() => {
     const seen = new Set();
     const front = document.querySelector("#speech-row");
     const behind = document.querySelector("#beat-behind");
@@ -191,24 +174,27 @@ async function personalIntroduction(browser, origin) {
     });
     return seen;
   });
+  const quiet = await watchQuiet();
+
   await talk(exchanges[0], true);
   await title.filter({ hasText: name }).waitFor();
   assert.equal(await speaker.textContent(), name);
   assert.equal(await speech.textContent(), exchanges[0].answer);
-  await talk(exchanges[1]);
-  assert.equal(await speaker.textContent(), name);
   await settleHand(page);
   assert.deepEqual(await quiet.evaluate((seen) => [...seen]), []);
   await page.reload();
   await title.filter({ hasText: name }).waitFor();
-  await talk(exchanges[2]);
-  assert.equal(await speaker.textContent(), name);
-  assert.deepEqual(attempts.map(({ elysiumIntroduced }) => elysiumIntroduced), [undefined, resident, resident]);
+  await settleHand(page);
+  await clearSelection(page);
+  await selectCard(page, resident, { touch: true });
+  await page
+    .locator('#card-actions [data-action="talk"][data-blocked="refused"]')
+    .waitFor({ state: "attached" });
+  assert.deepEqual(attempts.map(({ elysiumIntroduced }) => elysiumIntroduced), [undefined]);
   assert(attempts.every(({ elysiumTokenScattered }) => elysiumTokenScattered));
-  assert.equal(attempts[1].conversation.find((line) => line.actorId === resident)?.elysiumName, name);
   const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
   assert(saved.log.some((line) => line.actorId === resident && line.elysiumName === name));
-  assert(!attempts[2].conversation.some((line) => line.text.includes("Lens")));
+  assert(!attempts[0].conversation.some((line) => line.text.includes("Lens")));
   world = decodeSave(JSON.stringify(saved));
   for (const place of [encounterRoom, "station"]) playFixture("move", place);
   world.items[lens].holder = "station";
@@ -256,9 +242,6 @@ async function personalIntroduction(browser, origin) {
   await awaitPortrait();
   assert.deepEqual(portraitRequests.slice(requestCount), [receipt]);
   await title.filter({ hasText: name }).waitFor();
-  await talk(exchanges[3]);
-  assert.equal(await speaker.textContent(), name);
-  await page.locator('#speaker-portrait img[src^="data:image/png;base64,"]').waitFor();
   assert.deepEqual(errors, []);
   await page.close();
 }
@@ -549,7 +532,12 @@ try {
   );
   const firstTalk = world.elysiumEncounters[resident].talkedAt;
   assert.ok(firstTalk > scatteredAt);
-  await play("talk", resident);
+  await settleHand(vale);
+  if ((await card(vale, resident).getAttribute("aria-pressed")) !== "true")
+    await selectCard(vale, resident, { touch: true });
+  await vale
+    .locator('#card-actions [data-action="talk"][data-blocked="refused"]')
+    .waitFor({ state: "attached" });
   assert.deepEqual(world.elysiumEncounters[resident], {
     scatteredAt,
     talkedAt: firstTalk,
