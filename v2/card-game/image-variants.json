@@ -12797,15 +12797,6 @@
       "phone": "assets/optimized/phone/webp/solar-temple/practice-court.webp",
       "phoneHash": "2ab97f962421cb8980d0ccd7202e9d9c7b400a6783aa6bbbc937e9e92028af64"
     },
-    "assets/solar-temple/return-bell-cutout.webp": {
-      "sourceHash": "98a9d8005f34ed4a9f3dd7678a629e35a5841c3ca14705fae5d7fd0850fd1afe",
-      "stage": "assets/solar-temple/return-bell-cutout.webp",
-      "stageHash": "98a9d8005f34ed4a9f3dd7678a629e35a5841c3ca14705fae5d7fd0850fd1afe",
-      "card": "assets/optimized/card/webp/solar-temple/return-bell-cutout.webp",
-      "cardHash": "639fab0fa09429f92a8c0620858dc970b16618b87f2bfa88b625b4437c643b2c",
-      "phone": "assets/optimized/phone/webp/solar-temple/return-bell-cutout.webp",
-      "phoneHash": "42b0e8520fa56699785b7242665df7799c4cc99f68313bb86e6cee041076a421"
-    },
     "assets/solar-temple/return-bell.webp": {
       "sourceHash": "e1e23613f2ff503d2011a224e1b810f49cf4e01ee8e252036d1916ff4ac77e2f",
       "stage": "assets/solar-temple/return-bell.webp",

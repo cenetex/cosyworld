@@ -1027,7 +1027,7 @@ export function packProblems(
         case "item_at":
           ok =
             keysOk(c, ["kind", "item", "place"]) &&
-            (owns(items, c.item) || mountedItems.includes(c.item)) &&
+            (owns(items, c.item) || hub.items.includes(c.item) || mountedItems.includes(c.item)) &&
             anyPlace(c.place);
           break;
         case "met":

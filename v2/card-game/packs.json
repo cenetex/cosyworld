@@ -26360,7 +26360,7 @@
       "schemaVersion": 1,
       "id": "solar-temple",
       "packId": "cosyworld.solar-temple",
-      "revision": 3,
+      "revision": 4,
       "name": "Solar Temple",
       "description": "Four angels share five sunlit terraces above the clouds. A smaller bronze bell is missing from the Bell Court.",
       "entry": "solar-cloud-landing",
@@ -26456,7 +26456,7 @@
               "requires": [
                 {
                   "kind": "item_at",
-                  "item": "solar-return-bell",
+                  "item": "bell",
                   "place": "solar-bell-court"
                 }
               ],
@@ -26509,7 +26509,7 @@
                     },
                     {
                       "kind": "item_at",
-                      "item": "solar-return-bell",
+                      "item": "bell",
                       "place": "solar-bell-court"
                     }
                   ]
@@ -26524,7 +26524,7 @@
                 "step": {
                   "verb": "lay",
                   "items": [
-                    "solar-return-bell"
+                    "bell"
                   ]
                 }
               },
@@ -26538,16 +26538,13 @@
                   "kind": "not",
                   "condition": {
                     "kind": "item_at",
-                    "item": "solar-return-bell",
+                    "item": "bell",
                     "place": "solar-bell-court"
                   }
                 }
               ]
             }
-          ],
-          "values": {
-            "solar-return-bell": 3
-          }
+          ]
         },
         "solar-chamuel": {
           "name": "Chamuel",
@@ -26584,7 +26581,7 @@
                     },
                     {
                       "kind": "item_at",
-                      "item": "solar-return-bell",
+                      "item": "bell",
                       "place": "solar-bell-court"
                     }
                   ]
@@ -26599,7 +26596,7 @@
                 "step": {
                   "verb": "lay",
                   "items": [
-                    "solar-return-bell"
+                    "bell"
                   ]
                 }
               },
@@ -26613,16 +26610,13 @@
                   "kind": "not",
                   "condition": {
                     "kind": "item_at",
-                    "item": "solar-return-bell",
+                    "item": "bell",
                     "place": "solar-bell-court"
                   }
                 }
               ]
             }
-          ],
-          "values": {
-            "solar-return-bell": 3
-          }
+          ]
         },
         "solar-jophiel": {
           "name": "Jophiel",
@@ -26664,7 +26658,7 @@
                     },
                     {
                       "kind": "item_at",
-                      "item": "solar-return-bell",
+                      "item": "bell",
                       "place": "solar-bell-court"
                     }
                   ]
@@ -26679,7 +26673,7 @@
                 "step": {
                   "verb": "lay",
                   "items": [
-                    "solar-return-bell"
+                    "bell"
                   ]
                 }
               },
@@ -26693,16 +26687,13 @@
                   "kind": "not",
                   "condition": {
                     "kind": "item_at",
-                    "item": "solar-return-bell",
+                    "item": "bell",
                     "place": "solar-bell-court"
                   }
                 }
               ]
             }
-          ],
-          "values": {
-            "solar-return-bell": 3
-          }
+          ]
         },
         "solar-flit": {
           "name": "Flit",
@@ -26879,7 +26870,7 @@
                     },
                     {
                       "kind": "item_at",
-                      "item": "solar-return-bell",
+                      "item": "bell",
                       "place": "solar-bell-court"
                     }
                   ]
@@ -26894,7 +26885,7 @@
                 "step": {
                   "verb": "lay",
                   "items": [
-                    "solar-return-bell"
+                    "bell"
                   ]
                 }
               },
@@ -26908,33 +26899,16 @@
                   "kind": "not",
                   "condition": {
                     "kind": "item_at",
-                    "item": "solar-return-bell",
+                    "item": "bell",
                     "place": "solar-bell-court"
                   }
                 }
               ]
             }
-          ],
-          "values": {
-            "solar-return-bell": 3
-          }
+          ]
         }
       },
-      "items": {
-        "solar-return-bell": {
-          "name": "Temple Bell",
-          "seed": "An indigo cord is knotted through its bronze crown. The loop fits the eastern bracket in the Solar Temple’s Bell Court.",
-          "holder": "clearing",
-          "art": "assets/solar-temple/return-bell-cutout.webp",
-          "scatterOutside": [
-            "clearing",
-            "forest-cottage",
-            "greek-harbor",
-            "willows-landing"
-          ],
-          "recoverTo": "clearing"
-        }
-      },
+      "items": {},
       "routes": [],
       "choices": [
         {
@@ -27177,6 +27151,20 @@
       "bridge": {
         "id": "divine-heights-solar-temple",
         "description": "A trusted angel can carry a companion from the Divine Heights to Cloud Landing. Steps under the landing lead back down."
+      },
+      "values": {
+        "solar-samael": {
+          "bell": 3
+        },
+        "solar-chamuel": {
+          "bell": 3
+        },
+        "solar-jophiel": {
+          "bell": 3
+        },
+        "solar-flit": {
+          "bell": 3
+        }
       },
       "crossings": [
         {
