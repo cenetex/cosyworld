@@ -201,6 +201,10 @@ fn play_label(context: &Context) -> &'static str {
 struct Tally {
     calls: u64,
     spoken: u64,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    rejections: BTreeMap<&'static str, u64>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    flagged: BTreeMap<&'static str, u64>,
 }
 
 /// Calls by outcome under one registry model or provider.
@@ -214,6 +218,8 @@ struct Mix {
     /// Calls that reached this model after an earlier one in the chain failed.
     fallbacks: u64,
     rejections: BTreeMap<&'static str, u64>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    flagged: BTreeMap<&'static str, u64>,
 }
 
 #[derive(Clone, Copy, serde::Serialize)]
@@ -356,6 +362,9 @@ impl Totals {
                 Outcome::Silent => &mut tally.silent,
                 Outcome::Cancelled => &mut tally.cancelled,
             } += 1;
+            for reason in flags {
+                *tally.flagged.entry(reason).or_default() += 1;
+            }
         }
         for failure in failures {
             *self.provider_failures.entry(failure.code).or_default() += 1;
@@ -368,11 +377,13 @@ impl Totals {
         }
     }
 
-    fn record_rejection(&mut self, model: &str, reason: &'static str) {
-        *mix(&mut self.models, model)
-            .rejections
-            .entry(reason)
-            .or_default() += 1;
+    fn record_rejection(&mut self, model: &str, provider: &str, reason: &'static str) {
+        for tally in [
+            mix(&mut self.models, model),
+            mix(&mut self.providers, provider),
+        ] {
+            *tally.rejections.entry(reason).or_default() += 1;
+        }
     }
 
     pub(super) fn record(
@@ -382,6 +393,7 @@ impl Totals {
         attempts: u8,
         outcome: Outcome,
         reasons: &[&'static str],
+        flags: &[&'static str],
     ) {
         let spoken = u64::from(outcome == Outcome::Spoken);
         for tally in [
@@ -390,6 +402,12 @@ impl Totals {
         ] {
             tally.calls += 1;
             tally.spoken += spoken;
+            for reason in reasons {
+                *tally.rejections.entry(reason).or_default() += 1;
+            }
+            for reason in flags {
+                *tally.flagged.entry(reason).or_default() += 1;
+            }
         }
         self.calls += 1;
         self.attempts += u64::from(attempts);
@@ -451,7 +469,7 @@ pub(crate) fn snapshot() -> Value {
 struct State {
     attempts: u8,
     reasons: Vec<&'static str>,
-    rejected_on: Vec<String>,
+    rejected_on: Vec<(String, String)>,
     failures: Vec<ProviderFailure>,
     flags: Vec<&'static str>,
     outcome: Option<Outcome>,
@@ -466,7 +484,8 @@ impl State {
     fn reject(&mut self, reason: &'static str) {
         if self.reasons.len() < MAX_ATTEMPTS {
             self.reasons.push(reason);
-            self.rejected_on.push(self.model.clone());
+            self.rejected_on
+                .push((self.model.clone(), self.provider.clone()));
         }
     }
 }
@@ -745,7 +764,14 @@ impl Drop for Call<'_> {
             "card voice call"
         );
         if let Ok(mut totals) = TOTALS.lock() {
-            totals.record(self.labels, &self.budget, state.attempts, outcome, &reasons);
+            totals.record(
+                self.labels,
+                &self.budget,
+                state.attempts,
+                outcome,
+                &reasons,
+                &state.flags,
+            );
             totals.record_route(
                 (&state.model, &state.provider),
                 state.attempts,
@@ -755,8 +781,13 @@ impl Drop for Call<'_> {
                 state.fell_back,
             );
             for (n, reason) in reasons.iter().enumerate() {
-                let model = state.rejected_on.get(n).unwrap_or(&state.model);
-                totals.record_rejection(model, reason);
+                let (model, provider) = state
+                    .rejected_on
+                    .get(n)
+                    .map_or((state.model.as_str(), state.provider.as_str()), |(m, p)| {
+                        (m.as_str(), p.as_str())
+                    });
+                totals.record_rejection(model, provider, reason);
             }
             totals.record_recent(CallTrace {
                 call_id: self.call_id,
@@ -873,6 +904,7 @@ mod tests {
                 1,
                 Outcome::Silent,
                 &[],
+                &[],
             );
             totals.record_recent(CallTrace {
                 call_id,
@@ -917,13 +949,14 @@ mod tests {
             play: "wait",
             occasion: "thought_due",
         };
-        totals.record(wait, &budget, 2, Outcome::Spoken, &["repeat"]);
+        totals.record(wait, &budget, 2, Outcome::Spoken, &["repeat"], &["custody"]);
         totals.record(
             Labels::default(),
             &budget,
             3,
             Outcome::Silent,
             &["repeat", "custody", "shape"],
+            &[],
         );
         let value = totals.snapshot();
         assert_eq!(value["calls"], 2);
@@ -932,10 +965,31 @@ mod tests {
         assert_eq!(value["rejections"]["repeat"], 2);
         assert_eq!(value["prompt_tokens"]["mean_by_section"]["earlier"], 6);
         assert_eq!(value["prompt_tokens"]["max"], 24);
-        assert_eq!(value["by_play"]["wait"], json!({"calls": 1, "spoken": 1}));
+        assert_eq!(
+            value["by_play"]["wait"],
+            json!({
+                "calls": 1,
+                "spoken": 1,
+                "rejections": {"repeat": 1},
+                "flagged": {"custody": 1}
+            })
+        );
+        assert_eq!(
+            value["by_occasion"]["thought_due"],
+            json!({
+                "calls": 1,
+                "spoken": 1,
+                "rejections": {"repeat": 1},
+                "flagged": {"custody": 1}
+            })
+        );
         assert_eq!(
             value["by_occasion"]["none"],
-            json!({"calls": 1, "spoken": 0})
+            json!({
+                "calls": 1,
+                "spoken": 0,
+                "rejections": {"custody": 1, "repeat": 1, "shape": 1}
+            })
         );
         assert!(!value.to_string().contains("Vale"));
     }
@@ -986,8 +1040,17 @@ mod tests {
         assert_eq!(value["by_model"]["openai/gpt-6-luna"]["fallbacks"], 1);
         // A flagged line is spoken, and its flag is counted apart.
         assert_eq!(value["by_model"]["openai/gpt-6-luna"]["spoken"], 1);
+        assert_eq!(value["by_model"]["openai/gpt-6-luna"]["flagged"]["echoed brief"], 1);
+        assert_eq!(value["by_provider"]["openrouter"]["flagged"]["echoed brief"], 1);
         assert_eq!(value["flagged"]["echoed brief"], 1);
         assert!(value["rejections"].as_object().unwrap().is_empty());
+        totals.record_rejection("gemma3:4b", "local", "instruction");
+        totals.record_rejection("openai/gpt-6-luna", "openrouter", "empty");
+        let after = totals.snapshot();
+        assert_eq!(after["by_model"]["gemma3:4b"]["rejections"]["instruction"], 1);
+        assert_eq!(after["by_provider"]["local"]["rejections"]["instruction"], 1);
+        assert_eq!(after["by_model"]["openai/gpt-6-luna"]["rejections"]["empty"], 1);
+        assert_eq!(after["by_provider"]["openrouter"]["rejections"]["empty"], 1);
         let mut many = BTreeMap::new();
         for n in 0..30 {
             mix(&mut many, &format!("model-{n}")).calls += 1;
