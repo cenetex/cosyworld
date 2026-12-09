@@ -344,13 +344,12 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
     const uiShrine = cardActions(s, ["wilderness-moss-locket", "wilderness-ferns-hollow"]);
     expect(uiShrine.actions.map((a) => a.kind)).toEqual(["shrine", "drop"]);
 
-    // Open door card + carried Provisions -> Enter wilderness, the one play
+    // Open door card -> Enter wilderness, the one play
     s.actors.vale.place = DOOR_AT;
     s.items["wilderness-emerald"].holder = "attic";
     s.items["wilderness-emerald-fragment"].holder = "attic";
     s.items["wilderness-moss-locket"].holder = "attic";
     giveItem(s, ORB, DOOR_AT);
-    giveItem(s, PROVISIONS_ID, "vale");
     const uiEnter = cardActions(s, [DOOR]);
     expect(uiEnter.actions.map((a) => [a.kind, a.phase])).toEqual([["expedition", "enter"]]);
 
