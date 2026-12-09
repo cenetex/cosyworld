@@ -8,7 +8,7 @@ const idOk = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
 const intOk = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 const keysOk = (o, allowed) => record(o) && Object.keys(o).every((k) => allowed.includes(k));
 
-export const LOOT_ITEM_FIELDS = ["gem", "fragmentOf", "treasureValue", "lootDepth"];
+export const LOOT_ITEM_FIELDS = ["gem", "fragmentOf", "treasureValue", "lootDepth", "biomes"];
 export const LOOT_WHEN = ["always", "unfound", "gem-found"];
 
 export function itemLevelConditionOk(c, hasItem) {
@@ -60,6 +60,16 @@ export function lootProblems(pack, mountedItems = []) {
     if (i.lootDepth !== undefined) {
       check(intOk(i.lootDepth, 0, 3), `item ${id} lootDepth must be 0..3`);
     }
+    if (i.biomes !== undefined) {
+      check(
+        Array.isArray(i.biomes) && i.biomes.length >= 1 && i.biomes.length <= 6 &&
+          new Set(i.biomes).size === i.biomes.length && i.biomes.every(idOk),
+        `item ${id} biomes must list 1..6 distinct biome ids`,
+      );
+    }
+  }
+  for (const [id, p] of Object.entries(record(pack.places) ? pack.places : {})) {
+    check(p.biome === undefined || idOk(p.biome), `place ${id} biome must be a biome id`);
   }
 
   if (pack.lootTables === undefined) return problems;
