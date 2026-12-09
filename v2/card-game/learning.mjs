@@ -142,19 +142,30 @@ export function validLearning(world, actor, lessons, profiles) {
 
 // Cards retain public character text. Private inner life stays with its player or the simulation.
 export function privateView(world, actor) {
-  const view = structuredClone(world);
+  const view = { ...world };
   delete view.offstageSchedule;
-  for (const [id, memory] of Object.entries(view.memories)) {
-    if (id === actor) continue;
-    delete memory.innerLife;
-    delete memory.reflections;
-    delete memory.learning;
-  }
-  for (const places of [view.placeMemory, view.placeDialogue]) {
-    for (const [place, records] of Object.entries(places || {})) {
-      places[place] = records.filter((r) => r.witnesses.includes(actor));
-      if (!places[place].length) delete places[place];
+  const memories = {};
+  for (const [id, memory] of Object.entries(world.memories)) {
+    if (!memory || id === actor) {
+      memories[id] = memory;
+      continue;
     }
+    const pub = { ...memory };
+    delete pub.innerLife;
+    delete pub.reflections;
+    delete pub.learning;
+    memories[id] = pub;
+  }
+  view.memories = memories;
+  for (const key of ["placeMemory", "placeDialogue"]) {
+    const source = world[key];
+    if (!source) continue;
+    const filtered = {};
+    for (const [place, records] of Object.entries(source)) {
+      const kept = records.filter((r) => r.witnesses.includes(actor));
+      if (kept.length) filtered[place] = kept;
+    }
+    view[key] = filtered;
   }
   return view;
 }

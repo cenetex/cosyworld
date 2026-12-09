@@ -2,6 +2,7 @@ import {
   chmodSync,
   existsSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -1128,20 +1129,56 @@ describe("deploy workflow", () => {
     expect(JSON.parse(models)).toEqual(cast);
   });
 
-  it("copies every out-of-crate compile-time input into the release image build", () => {
+  it("copies every Rust source directory and no JS/JSON runtime bundles into the release image build", () => {
     const dependencyBuild =
       "RUN cargo chef cook --release --recipe-path /app/recipe.json";
     // Matched without the RUN prefix so the ordering contract survives
     // env prefixes on the build command, such as CARGO_BUILD_JOBS.
     const releaseBuild = "cargo build --release";
+    const rustSource = dockerfile.slice(
+      dockerfile.indexOf("FROM scratch AS rust-source"),
+      dockerfile.indexOf("FROM chef AS planner"),
+    );
     const build = dockerfile.slice(
       dockerfile.indexOf(dependencyBuild),
       dockerfile.indexOf(releaseBuild),
     );
 
-    expect(build).toContain("COPY v2/orchestrator-rust /app/v2/orchestrator-rust");
+    expect(build).toContain(
+      "COPY --from=rust-source /app/v2/orchestrator-rust /app/v2/orchestrator-rust",
+    );
+    expect(build).not.toContain("COPY v2/orchestrator-rust /app/v2/orchestrator-rust");
+    expect(dockerfile).not.toContain("COPY v2/orchestrator-rust /app/v2/orchestrator-rust");
     for (const dir of ["v2/card-game", "v2/content", "v2/media"])
       expect(build).not.toContain(`COPY ${dir} `);
+
+    const rustRoot = fileURLToPath(
+      new URL("../../v2/orchestrator-rust/src", import.meta.url),
+    );
+    const rustDirs = [];
+    const walk = (dir, rel) => {
+      const entries = readdirSync(dir, { withFileTypes: true });
+      if (entries.some((entry) => entry.isFile() && entry.name.endsWith(".rs")))
+        rustDirs.push(rel);
+      for (const entry of entries)
+        if (entry.isDirectory())
+          walk(join(dir, entry.name), rel ? `${rel}/${entry.name}` : entry.name);
+    };
+    walk(rustRoot, "");
+    for (const rel of rustDirs) {
+      const sub = rel ? `src/${rel}` : "src";
+      expect(rustSource).toContain(
+        `COPY v2/orchestrator-rust/${sub}/*.rs /app/v2/orchestrator-rust/${sub}/`,
+      );
+    }
+    expect(rustSource).not.toMatch(/\*\.js\b|\*\.json\b/);
+
+    const compileScript = readFileSync(
+      new URL("../../scripts/compile-release-binary.sh", import.meta.url),
+      "utf8",
+    );
+    expect(compileScript).toContain("--exclude='*.js'");
+    expect(compileScript).toContain("--exclude='*.json'");
   });
 
   it("points the server at the assets directory the image ships", () => {

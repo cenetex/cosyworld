@@ -97,8 +97,7 @@ export function load(request) {
     throw new Error("Load a saved world first.");
   if (checkpointed(request)) return loadCheckpoint(request);
   const world = contextual(structuredClone(request.world), request);
-  const loaded = decodeSave(JSON.stringify(world));
-  return loaded;
+  return decodeSave(world);
 }
 function loadCheckpoint(request) {
   const world = contextual(request.world, request);
@@ -184,7 +183,7 @@ function importClientSave(save) {
     delete raw[key];
   // Upgrades are per passkey, and a local save is its own passkey (#1873).
   for (const actor of Object.values(raw.actors || {})) delete actor?.upgrades;
-  const world = decodeSave(JSON.stringify(raw));
+  const world = decodeSave(raw);
   resetImportedElysiumEncounters(world, people);
   for (const actor of Object.values(world.actors || {}))
     if (actor?.upgrades) {

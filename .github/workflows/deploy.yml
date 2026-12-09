@@ -330,6 +330,9 @@ jobs:
             Dockerfile
             scripts
             v2/orchestrator-rust
+            !v2/orchestrator-rust/src/card_shared/*.js
+            !v2/orchestrator-rust/src/card_shared/*.json
+            !v2/orchestrator-rust/src/card_narrative/authored-text.json
           sparse-checkout-cone-mode: false
 
       - name: Restore release build cache

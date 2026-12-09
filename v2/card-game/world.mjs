@@ -1329,7 +1329,7 @@ export function encodeSave(s) {
   return JSON.stringify(s);
 }
 export function decodeSave(text) {
-  const s = JSON.parse(text);
+  const s = typeof text === "string" ? JSON.parse(text) : text;
   try {
     // Existing room metadata is evidence, not a migration hint. Reject it before
     // settlement can replace an unknown location or repair a forged projection.
