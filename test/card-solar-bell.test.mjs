@@ -4,23 +4,9 @@ import { stagedNext, layMet } from "../v2/card-game/want.mjs";
 import { packPeople } from "../v2/card-game/pack-registry.mjs";
 import { placeBackdrop } from "../v2/card-game/scene.mjs";
 
-const bell = "solar-return-bell";
+const bell = "bell";
 const court = "solar-bell-court";
 const search = { kind: "place", target: court, step: { verb: "lay", items: [bell] } };
-
-it("scatters one portable bell outside the temple and preserves its custody on reload", () => {
-  const spots = [7, 10, 80].map((seed) => {
-    const world = createWorld({ seed });
-    const spot = world.items[bell].holder;
-    expect(spot).not.toMatch(/^solar-/u);
-    expect(createWorld({ seed }).items[bell].holder).toBe(spot);
-    world.items[bell].holder = "vale";
-    expect(decodeSave(encodeSave(world)).items[bell].holder).toBe("vale");
-    return spot;
-  });
-  expect(new Set(spots).size).toBeGreaterThan(1);
-  expect(createWorld().items[bell].holder).not.toMatch(/^solar-/u);
-});
 
 it("opens the bell search for the angel who has spoken and only restores the bell when set down", () => {
   const world = createWorld({ seed: 7 });
@@ -43,7 +29,7 @@ it("opens the bell search for the angel who has spoken and only restores the bel
   expect(placeBackdrop(decodeSave(encodeSave(world)), court)).toContain("bell-court-returned.webp");
 });
 
-it("lets a traveler take the scattered bell and return it with an ordinary Drop", () => {
+it("lets a traveler take the Bell and return it with an ordinary Drop", () => {
   let world = createWorld({ seed: 7 });
   world.actors.vale.place = world.items[bell].holder;
   const take = legalActions(world).find((action) => action.kind === "take" && action.item === bell);

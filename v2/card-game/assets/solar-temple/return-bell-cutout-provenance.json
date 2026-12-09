@@ -1,8 +1,0 @@
-{
-  "tool": "built-in image_gen.imagegen",
-  "prompt": "Use case: background-extraction. Image 1 is the edit target: the CosyWorld Temple Bell item. Remove only the cream paper background, leaving a genuinely transparent alpha background. Preserve the same brass bell silhouette, purple braided rope and knot, hammered watercolor texture, warm gold tones, clapper, centered framing, scale and 640 by 640 square canvas. No added objects, shadows, labels, borders or background color. Keep natural clean antialiased edges and all parts of the rope and bell inside the canvas. This is a reusable isolated item sprite, not a card image.",
-  "references": [
-    "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/item-pose-art/v2/card-game/assets/solar-temple/return-bell.webp"
-  ],
-  "native": "/Users/ratimics/.codex/generated_images/01a24319-a1e1-76d0-b39e-f5535de67713/exec-7511d71d-a9bb-4bea-8fca-dcc53ced2517.png"
-}

@@ -1,7 +1,7 @@
 {
   "pack": "solar-temple",
   "name": "Solar Temple",
-  "revision": 3,
+  "revision": 4,
   "entry": "solar-cloud-landing",
   "entries": [
     {
@@ -462,7 +462,7 @@
         "kind": "place",
         "target": "solar-bell-court",
         "items": [
-          "solar-return-bell"
+          "bell"
         ]
       },
       {
@@ -476,7 +476,7 @@
         "kind": "place",
         "target": "solar-bell-court",
         "items": [
-          "solar-return-bell"
+          "bell"
         ]
       },
       {
@@ -490,7 +490,7 @@
         "kind": "place",
         "target": "solar-bell-court",
         "items": [
-          "solar-return-bell"
+          "bell"
         ]
       },
       {
@@ -504,20 +504,12 @@
         "kind": "place",
         "target": "solar-bell-court",
         "items": [
-          "solar-return-bell"
+          "bell"
         ]
       }
     ],
     "flags": {},
-    "items": [
-      {
-        "id": "solar-return-bell",
-        "name": "Temple Bell",
-        "holder": "clearing",
-        "consumedBy": [],
-        "readBy": []
-      }
-    ],
+    "items": [],
     "needs": {
       "act:solar-chamuel-acquaintance": [
         "place:solar-ledger-arcade",
@@ -556,22 +548,22 @@
         "resident:solar-samael"
       ],
       "want:solar-chamuel": [
-        "item:solar-return-bell",
+        "item:bell",
         "place:solar-bell-court",
         "resident:solar-chamuel"
       ],
       "want:solar-flit": [
-        "item:solar-return-bell",
+        "item:bell",
         "place:solar-bell-court",
         "resident:solar-flit"
       ],
       "want:solar-jophiel": [
-        "item:solar-return-bell",
+        "item:bell",
         "place:solar-bell-court",
         "resident:solar-jophiel"
       ],
       "want:solar-samael": [
-        "item:solar-return-bell",
+        "item:bell",
         "place:solar-bell-court",
         "resident:solar-samael"
       ]

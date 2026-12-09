@@ -11,6 +11,12 @@
       "via": "divine-heights-cloud-landing"
     }
   ],
+  "values": {
+    "solar-samael": { "bell": 3 },
+    "solar-chamuel": { "bell": 3 },
+    "solar-jophiel": { "bell": 3 },
+    "solar-flit": { "bell": 3 }
+  },
   "crossings": [
     {
       "id": "divine-heights-cloud-landing",
