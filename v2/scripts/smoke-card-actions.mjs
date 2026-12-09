@@ -559,20 +559,17 @@ try {
     assert.equal(await card("lamp").isVisible(), false);
     await load(meeting());
     if (width === 1440) {
+      assert.equal(await card("vale").getAttribute("draggable"), null, "a card in the hand is not draggable");
       const transfer = await page.evaluateHandle(() => new DataTransfer());
       await card("vale").dispatchEvent("dragstart", { dataTransfer: transfer });
       assert.equal(
         await page.locator("body").getAttribute("data-hand-expanded"),
-        "true",
+        "false",
+        "a drag does not raise the hand",
       );
       await card("vale").dispatchEvent("dragend");
-      assert.equal(
-        await page.locator("body").getAttribute("data-hand-expanded"),
-        "false",
-      );
-      // Open both stacks before the browser finds the two drag coordinates.
       await selectCard(page, "vale");
-      await card("vale").dragTo(card("moth"));
+      await selectCard(page, "moth");
       assert.equal(await card("lamp").isVisible(), true);
       assert.equal(await card("cloth").isVisible(), true);
       assert.equal((await state()).turn, 0);
@@ -652,13 +649,7 @@ try {
       assert.deepEqual(await labels(), ["Drink with the Gate Guard"]);
       await selectCard(page, "vale");
       assert.deepEqual(await labels(), ["Give to the Gate Guard"]);
-      if (width === 1440) {
-        const dataTransfer = await page.evaluateHandle(
-          () => new DataTransfer(),
-        );
-        await card("greek-guard").dispatchEvent("dragstart", { dataTransfer });
-        await card("vale").dispatchEvent("drop", { dataTransfer });
-      } else await selectCard(page, "vale");
+      await selectCard(page, "vale");
       assert.deepEqual(await labels(), ["Drink with the Gate Guard"]);
       await page.locator('#card-actions [data-action="eat"]').click();
       await ready();

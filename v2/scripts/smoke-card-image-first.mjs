@@ -513,12 +513,13 @@ try {
       await selectCard(page, "lamp");
       const beforeDrag = await state();
 
-      await revealCard(page, "cloth");
-      await card("cloth").dragTo(card("lamp"));
+      await clearSelection(page);
+      await selectCard(page, "cloth");
+      await selectCard(page, "lamp");
       assert.equal(
         (await state()).turn,
         beforeDrag.turn,
-        "pairing by drag is selection only",
+        "pairing by tap is selection only",
       );
       assert.equal(await card("lamp").getAttribute("aria-pressed"), "true");
       await assertHeldItem("lamp");

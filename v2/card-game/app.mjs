@@ -181,7 +181,6 @@ let world = sharedSession
   pipTimer = null,
   lineSeq = null,
   selectionRevision = 0,
-  dragging = [],
   // The hand rests folded until a card is touched. Only a click outside
   // the card area or Escape folds it again, preserving the held item; a play,
   // changing the selection and deselecting never do.
@@ -706,9 +705,6 @@ function updateCardCooldown() {
   )) {
     if (freshStart && button.dataset.keepMenu) continue;
     button.disabled = selectionBlocked() && !button.dataset.blocked;
-    if (button.dataset.card)
-      button.draggable =
-        !button.disabled && !cardIsCovered(button.dataset.card);
   }
   if (playQueue.pending) queueMicrotask(() => playQueue.flush());
   if (handFocusOwed && !covering) restoreHandFocus();
@@ -1549,7 +1545,6 @@ function performAction(action, revision) {
   humRoom();
   hum.unlock();
   reviewing = false;
-  dragging = [];
   exchange.begin();
   lastPlayAt = performance.now();
   keepHeldSelection(heldBefore, action);
@@ -1751,14 +1746,11 @@ const {
   getWorld: () => world,
   getSelected: () => selected,
   setSelected: (value) => { selected = value; },
-  getDragging: () => dragging,
-  setDragging: (value) => { dragging = value; },
   getQuestOpen: () => questOpen,
   setQuestOpen: (value) => { questOpen = value; },
   getQuestFresh: () => questFresh,
   setQuestFresh: (value) => { questFresh = value; },
   setRestedChoice: (value) => { restedChoice = value; },
-  setSelectionRevision: (value) => { selectionRevision = value; },
   setRowCollapsed: (value) => { rowCollapsed = value; },
   getRoomFan: () => roomFan,
   setRoomFan: (value) => { roomFan = value; },
@@ -1799,14 +1791,12 @@ const {
   skipPack,
   turnCard,
   choose,
-  selectCards,
   dropQueuedPlay,
   queueChoice: () => dialogueStack.queueChoice(),
   returnToLive: () => dialogueStack.returnToLive(),
   advanceFront: () => dialogueStack.advanceFront(),
   commitAction,
   render: () => render(),
-  renderActions: () => renderActions(),
 });
 actionPanel = createActionPanel({
   actionBeat: $("action-beat"),
@@ -1821,7 +1811,7 @@ actionPanel = createActionPanel({
   pack,
   getWorld: () => world,
   getSelected: () => selected,
-  getDragging: () => dragging,
+  getDragging: () => [],
   getRowCollapsed: () => rowCollapsed,
   getQuestOpen: () => questOpen,
   setQuestOpen: (value) => { questOpen = value; },
