@@ -779,7 +779,7 @@ try {
             '#cast [data-avatar="mara"]:not([data-removing="true"])',
           ),
       );
-      assert.match(await page.locator("#story-status").innerText(), /Thinking/);
+      assert.equal(await page.locator("#story-status").isVisible(), false);
       assert.equal(
         await page.locator("#stage").getAttribute("data-presented-revision"),
         await page.locator("#hand").getAttribute("data-presented-revision"),

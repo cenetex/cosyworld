@@ -154,16 +154,11 @@ async function shared(width) {
     assert.equal(await page.locator("#action-beat .quest-ground").count(), 1);
     await page.screenshot({ path: resolve(output, `asleep-${width}.png`) });
     await page.keyboard.press("Escape");
-    // Its play in flight is a Thinking card with the sleeping art.
     queue = [{ id: "sleep-on", actor: "vale", status: "waiting" }];
-    await page.waitForFunction(
-      () =>
-        !document.querySelector("#story-status").hidden &&
-        /vale-sleeping/.test(
-          document.querySelector("#speaker-portrait img")?.src || "",
-        ),
-    );
-    await page.screenshot({ path: resolve(output, `thinking-${width}.png`) });
+    await page.waitForTimeout(2500);
+    assert.equal(await page.locator("#story-status").isVisible(), false);
+    assert.doesNotMatch(await page.locator("body").innerText(), /Thinking/);
+    await page.screenshot({ path: resolve(output, `waiting-${width}.png`) });
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

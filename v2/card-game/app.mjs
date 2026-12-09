@@ -1811,7 +1811,6 @@ actionPanel = createActionPanel({
   pack,
   getWorld: () => world,
   getSelected: () => selected,
-  getDragging: () => [],
   getRowCollapsed: () => rowCollapsed,
   getQuestOpen: () => questOpen,
   setQuestOpen: (value) => { questOpen = value; },

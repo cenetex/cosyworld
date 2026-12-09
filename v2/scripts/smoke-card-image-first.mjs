@@ -118,8 +118,9 @@ try {
     async function ready() {
       const deadline = Date.now() + 20000;
       while (Date.now() < deadline) {
-        if (await page.locator("#dialogue-advance").isVisible())
-          await page.locator("#dialogue-advance").click();
+        const advance = page.locator("#dialogue-advance:not([aria-disabled])");
+        if (await advance.isVisible())
+          await advance.click({ timeout: 1000 }).catch(() => {});
         if (
           (await page.locator("#hand").getAttribute("data-cooling")) === "false"
         )
