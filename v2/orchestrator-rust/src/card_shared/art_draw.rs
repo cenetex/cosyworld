@@ -282,6 +282,9 @@ fn own_job(
     (limit, seed, now): (i64, i64, i64),
     authored: &dyn Fn(&str) -> bool,
 ) -> Result<Option<(String, Job)>> {
+    if allowed.trim().is_empty() {
+        return Ok(None);
+    }
     let made: Vec<Drawn> = drawn(c)?;
     let mut wanted = vec![];
     for pack in packs.as_array().into_iter().flatten() {
@@ -328,7 +331,9 @@ async fn draw_own(state: &AppState, limit: i64, skip: &mut Vec<(String, String)>
     let painted = paint(state, FOREST, &card, &job).await;
     if let Err(code) = &painted {
         tracing::warn!(%code, %card, slot = %job.2, "the forest's drawing failed");
-        skip.push((card.clone(), job.2.clone()));
+        if !code.starts_with("generation_") {
+            skip.push((card.clone(), job.2.clone()));
+        }
     }
     if let Ok(c) = super::db(state) {
         let sha = painted.as_deref().ok();

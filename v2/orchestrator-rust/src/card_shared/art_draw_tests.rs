@@ -124,5 +124,8 @@ fn the_forest_draws_each_missing_picture_once_from_the_pool() {
     assert_eq!(banked(&c), 50);
     assert!(next(&skip, 9).unwrap().is_none());
     assert!(next(&[], 2).is_err());
+    assert!(own_job(&c, &packs, ("", &[]), (9, 100, 5), &|_| true)
+        .unwrap()
+        .is_none());
     assert_eq!(banked(&c), 50);
 }
