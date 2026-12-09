@@ -3,7 +3,7 @@ import { addLog } from "../v2/card-game/world.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { profiles } from "../v2/card-game/memory.mjs";
 import {
-  hearFirstEcho,
+  pondWithBell,
   narrativeContractCases,
 } from "./fixtures/card-narrative-contexts.mjs";
 
@@ -48,7 +48,7 @@ describe("browser dialogue history contract", () => {
   });
 
   it("selects the last six actual avatar lines before applying the history limit", () => {
-    const world = hearFirstEcho();
+    const world = pondWithBell();
     for (let i = 0; i < 7; i++) {
       addLog(world, "Vale", `Avatar line ${i}`, {
         kind: "dialogue",

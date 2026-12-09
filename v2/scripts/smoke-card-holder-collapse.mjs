@@ -565,6 +565,7 @@ try {
         });
         // Another tab's save is not this player's action: a raised hand
         // stays raised with its choice, its cards and its scroll (#1883).
+        await tap("bell");
         await tap("vale");
         assert.equal(await handExpanded(), "true");
         const choice = await selected();
@@ -573,9 +574,9 @@ try {
         // which leaves the hand be.
         if (width === 390) await page.locator("#dialogue-advance").tap();
         else await page.mouse.move(1, 1);
-        for (let beats = 0; beats < 6 && !(await action("ring").isVisible()); beats++)
+        for (let beats = 0; beats < 6 && !(await action("wait").isVisible()); beats++)
           await page.locator("#dialogue-advance").click();
-        await readyActionButton(page, "ring").waitFor();
+        await readyActionButton(page, "wait").waitFor();
         await settleHand();
         const layout = await handLayout(true);
         await page.evaluate(() => {
@@ -593,7 +594,7 @@ try {
         assert.equal(await page.locator("#play-status").isHidden(), true);
         assert.equal(await handExpanded(), "true", "another tab keeps it up");
         assert.deepEqual(await selected(), choice);
-        await readyActionButton(page, "ring").waitFor();
+        await readyActionButton(page, "wait").waitFor();
         await settleHand();
         assert.deepEqual(
           await handLayout(true),

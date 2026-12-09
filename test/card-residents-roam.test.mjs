@@ -380,14 +380,11 @@ describe("residents stand their ground", () => {
       const action = legalActions(s).find(
         (a) =>
           a.kind === kind &&
-          (!target || a.target === target) &&
-          (kind !== "ring" || a.item === "bell"),
+          (!target || a.target === target),
       );
       expect(action, kind + " " + target).toBeTruthy();
       s = play(s, action).state;
     };
-    act("ring");
-    act("ring");
     act("move", "clearing");
     expect(s.actors.vale.place).toBe("clearing");
     expect(legalActions(s).some((a) => a.kind === "accompany")).toBe(false);

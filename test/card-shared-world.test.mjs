@@ -7,11 +7,9 @@ import {
   encodeSave,
   validateWorld,
   reflectionOpen,
-  sensesFor,
 } from "../v2/card-game/world.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
-import { soundAt } from "../v2/card-game/pack-rules.mjs";
 import { humanAvatarIds, humanAvatars } from "../v2/card-game/human-cast.mjs";
 import { availableCards } from "../v2/card-game/cards.mjs";
 
@@ -249,25 +247,21 @@ describe("the full world shared by human avatars", () => {
     }
     expect(ask(reorder(world), "validate").ok).toBe(true);
   });
-  it("lights and rings from an away resident's hands as from anyone's", () => {
+  it("lights from an away resident's hands as from anyone's", () => {
     const world = shared();
     world.actors.vale.place = "pond";
     world.items.lamp.holder = "vale";
     world.actors.vale.heldItem = "lamp";
     world.items.lamp.lit = true;
-    world.items.bell.holder = "vale";
-    world.items.bell.ringing = 3;
     world.items.oil.holder = "station";
     world.actors.mara.place = "pond";
     for (const present of [["mara"], ["mara", "vale"]]) {
       const visible = ask(world, "view", "mara", { present }).world;
       expect(reflectionOpen(visible, "pond")).toBe(true);
-      expect(soundAt(visible, "pond", sensesFor(visible))).toBe(true);
     }
     world.actors.vale.place = "station";
     const visible = ask(world, "view", "mara", { present: ["mara"] }).world;
     expect(reflectionOpen(visible, "pond")).toBe(false);
-    expect(soundAt(visible, "pond", sensesFor(visible))).toBe(false);
   });
   it("lets an away human live on as a resident who keeps their belongings", () => {
     const world = shared();

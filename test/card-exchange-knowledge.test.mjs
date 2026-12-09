@@ -2,7 +2,7 @@ import "./helpers/still-cast.mjs";
 import { expect, it } from "vitest";
 import { createWorld, legalActions, nameOf } from "../v2/card-game/world.mjs";
 import { act } from "./helpers/play.mjs";
-import { enableMotives } from "../v2/card-game/motives.mjs";
+import { enableMotives, recordReaction } from "../v2/card-game/motives.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { seatActors } from "../v2/card-game/human-cast.mjs";
 
@@ -125,7 +125,8 @@ it("recomputes the price after real grievances instead of retaining an earlier o
   world.actors.vale.heldItem = "bell";
   expect(knowledge(world, "keeper")).toContain(
     "I would accept Bell from Vale in trade for my Oil flask now.");
-  world = act(act(world, {kind: "ring", item: "bell"}), {kind: "ring", item: "bell"});
+  for (const _ of [1, 2])
+    recordReaction(world, {kind: "ring", actor: "vale"}, ["keeper"], false, {seq: world.eventSeq});
   expect(knowledge(world, "keeper")).toContain(
     "No item Vale is showing me would make me trade Oil flask now.");
   world = act(world, {kind: "trade", item: "bell", receive: "oil"});
