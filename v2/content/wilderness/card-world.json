@@ -2,13 +2,14 @@
   "schemaVersion": 1,
   "id": "wilderness",
   "packId": "cosyworld.wilderness",
-  "revision": 1,
+  "revision": 2,
   "name": "The Deep Wilderness",
   "description": "Twelve interconnected woodland trails, wildflower meadows, mountain lakes and snowy ridges beyond the Moonlit Trail, procedurally assembled from hand-inked storybook spritesheets.",
   "tone": "Quiet mountain air, weathered wood and moss, wide horizons and unhurried travel along old footpaths.",
   "entry": "wilderness-mossy-crossroads",
   "places": {
     "wilderness-mossy-crossroads": {
+      "biome": "woodland",
       "name": "Mossy Crossroads",
       "text": "A weathered signpost splits the mossy dirt trail under ancient oaks. A wayside lantern hangs beside the eastern turn.",
       "persona": "A cool woodland crossroads where a dirt footpath forks beneath tall oaks, birches and misty pine ridges. A blank timber signpost and mossy fence mark the western rise into Fern's Hollow, while an iron wayside lantern watches the path down to Willowbrook Footbridge and back toward Moonlit Trail.",
@@ -25,6 +26,7 @@
       }
     },
     "wilderness-ferns-hollow": {
+      "biome": "woodland",
       "name": "Fern's Hollow",
       "text": "A carved hollow in an ancient root trunk shelters a small wooden shelf among ferns. Damp leaf-litter softens the trail.",
       "persona": "A sheltered dip in the deep woods ringed by towering oaks, spruce and banks of fern. A mossy hollow-tree wayfarer shrine sits beside a mushroom-grown fallen log, with paths leading back to Mossy Crossroads and deeper toward the Sunken Archway.",
@@ -42,6 +44,7 @@
       "shrine": true
     },
     "wilderness-sunken-archway": {
+      "biome": "ruin",
       "name": "Sunken Archway",
       "text": "An ivy-draped stone archway spans the mossy stepping stones beside a tumbling woodland waterfall.",
       "persona": "A quiet mossy ruin tucked below rocky cliffs where a clear waterfall pours past ferns and a stone spring trough. An ancient stone archway and tree shrine mark the meeting of paths from Fern's Hollow, Whispering Glade and the climb to Heather Rise.",
@@ -59,6 +62,7 @@
       }
     },
     "wilderness-willowbrook-bridge": {
+      "biome": "meadow",
       "name": "Willowbrook Footbridge",
       "text": "An arched timber footbridge crosses a clear rocky brook beneath a weeping willow. Stepping stones wind into sunlit meadow.",
       "persona": "A bright valley crossing beneath distant snowy peaks and rolling golden-green hills. A weeping willow shades a rustic timber bridge over a rushing creek, joining Mossy Crossroads, Blossom Meadow and the shore road to Mirror Tarn.",
@@ -76,6 +80,7 @@
       }
     },
     "wilderness-blossom-meadow": {
+      "biome": "meadow",
       "name": "Blossom Meadow",
       "text": "Lupines and white daisies spill across sunlit pasture hills beside a low dry-stone wall. Pink blossoms hang overhead.",
       "persona": "A wide golden-green meadow ringed by silver birches, hawthorn and dry-stone walls under distant blue hills. Stepping stones wind through wildflowers between Willowbrook Footbridge and Whispering Glade.",
@@ -92,6 +97,7 @@
       }
     },
     "wilderness-whispering-glade": {
+      "biome": "woodland",
       "name": "Whispering Glade",
       "text": "Silver birches ring a quiet glade where a mossy wayside lantern leans above a stone campfire ring.",
       "persona": "A peaceful forest clearing where birches and oaks open onto distant wooded valleys. An unlit campfire ring and a wayside lantern post offer rest between Blossom Meadow, Sunken Archway and Mirror Tarn.",
@@ -109,6 +115,7 @@
       }
     },
     "wilderness-mirror-tarn": {
+      "biome": "tarn",
       "name": "Mirror Tarn",
       "text": "An old timber rowboat lies moored among cattails along a still highland lake. A stone campfire ring rests near the willow shore.",
       "persona": "A broad calm mountain lake reflecting distant snow peaks and golden hills. A moored rowboat rests beside lilypads and a weeping willow, while shoreline paths lead to Willowbrook Footbridge, Whispering Glade and up into Cairn Pass.",
@@ -126,6 +133,7 @@
       }
     },
     "wilderness-heather-rise": {
+      "biome": "tundra",
       "name": "Heather Rise",
       "text": "Mossy granite crags and russet heather climb out of the trees along an old cobblestone track.",
       "persona": "A wind-scoured upland ridge where evergreens thin into mossy granite slopes and autumn bramble. A stacked trail cairn and mossy stone wall mark the ascent from Sunken Archway toward Cairn Pass and Highland Monolith.",
@@ -143,6 +151,7 @@
       }
     },
     "wilderness-cairn-pass": {
+      "biome": "tundra",
       "name": "Cairn Pass",
       "text": "Two mossy cliff walls frame a rocky mountain saddle. A wayside lantern and stone cairn guard the climb into the snow.",
       "persona": "A dramatic stone saddle between mossy highland cliffs looking toward distant peaks. A wayside lantern post and stacked cairn stand along the cobbled pass linking Mirror Tarn, Heather Rise and Frostpine Ridge.",
@@ -160,6 +169,7 @@
       }
     },
     "wilderness-highland-monolith": {
+      "biome": "tundra",
       "name": "Highland Monolith",
       "text": "A spiral-carved standing stone rises beside the russet tundra track. A stone campfire ring waits by the trail cairn.",
       "persona": "A high, quiet tundra plateau under jagged snowy peaks. An ancient spiral-carved monolith, a stacked cairn and an unlit campfire ring overlook the cobbled road between Heather Rise and Snow Brook.",
@@ -177,6 +187,7 @@
       "shrine": true
     },
     "wilderness-frostpine-ridge": {
+      "biome": "alpine",
       "name": "Frostpine Ridge",
       "text": "Snow-laden pines frame a crisp alpine ridge beneath twin white peaks. A wayside lantern hangs beside the drifted cobbles.",
       "persona": "A high snowy mountain ridge flanked by frost-heavy evergreens and ice-blue snowdrifts. A wayside lantern post and cairn mark the alpine track between Cairn Pass and Snow Brook.",
@@ -193,6 +204,7 @@
       }
     },
     "wilderness-snow-brook": {
+      "biome": "alpine",
       "name": "Snow Brook",
       "text": "Meltwater tumbles between snow-dusted boulders beneath a rustic timber bridge and silent alpine pines.",
       "persona": "A clear meltwater stream cutting through snowdrifts and granite slopes below a towering white summit. An arched timber footbridge and ancient standing stone watch the crossing between Highland Monolith and Frostpine Ridge.",
@@ -586,6 +598,11 @@
       "name": "Earth Orb",
       "holder": "wilderness-mossy-crossroads",
       "startsUsed": true,
+      "biomes": [
+        "woodland",
+        "meadow",
+        "ruin"
+      ],
       "art": "assets/wilderness/orb-earth.webp",
       "text": "A glass orb holding roots, moss and one green shoot, warm as sunlit soil.",
       "persona": "A clear glass orb with a small living hillside inside: twisted roots, mossy stone and a green shoot. It fits the round socket of a carved oak box.",

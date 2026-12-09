@@ -434,7 +434,7 @@ export function packProblems(
         "requires",
         "road",
         "retired",
-        "sanctuary", "shrine",
+        "sanctuary", "shrine", "biome",
       ]),
       `place ${id} has an unknown field`,
     );
