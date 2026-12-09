@@ -59,4 +59,8 @@
 # toolchain. CI reports `result_large_err` twice in card_narrative.rs
 # (`Result<Value, Response>`), counted once per target. Existing card code,
 # not new; left for a card-side fix.
-4
+#
+# 4 -> 0: card_narrative.rs now boxes Response (`Result<Value, Box<Response>>`)
+# and concurrency_tests.rs uses `assert!(!published.unwrap())`, leaving
+# `cargo clippy --all-targets` warning-free.
+0
