@@ -56,6 +56,7 @@ const files = [
   "music-streams.json",
   "shared.mjs",
   "shared-auth.mjs",
+  "card-art.mjs",
   "elysium-portrait.mjs",
   "elysium-models.mjs",
   "elysium-coordinate-models.json",
