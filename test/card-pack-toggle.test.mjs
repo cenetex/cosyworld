@@ -8,7 +8,8 @@ import {
   play,
   validateWorld,
 } from "../v2/card-game/world.mjs";
-import { entityActive } from "../v2/card-game/pack-registry.mjs";
+import { entityActive, GROUPS, groupAwake } from "../v2/card-game/pack-registry.mjs";
+import { packToggleBlock } from "../v2/card-game/pack-toggle.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { questsOf } from "../v2/card-game/want.mjs";
 import { reload } from "./helpers/play.mjs";
@@ -217,5 +218,19 @@ describe("a pack play needs a boolean enable", () => {
     const after = ok(play(world(), off(SEA)));
     expect(play(after, { kind: "pack", pack: SEA }).error).toBeTruthy();
     expect(after.disabledPacks).toEqual([SEA]);
+  });
+
+  it("puts a group to sleep when any group on its way in is off", () => {
+    const chains = Object.keys(GROUPS)
+      .map((g) => [g, GROUPS[g].reachedBy, GROUPS[GROUPS[g].reachedBy]?.reachedBy])
+      .filter(([, , root]) => root);
+    expect(chains.length).toBeGreaterThan(0);
+    for (const [g, via, root] of chains) {
+      expect(groupAwake([], g)).toBe(true);
+      expect(groupAwake([via], g)).toBe(false);
+      expect(groupAwake([root], g)).toBe(false);
+      const w = { ...world(), disabledPacks: [root] };
+      expect(packToggleBlock(w, g, "vale")).toBe(`Reached by ${GROUPS[via].name}`);
+    }
   });
 });

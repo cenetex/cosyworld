@@ -127,6 +127,7 @@ const TOWNS = {
   ],
   elysium: Object.keys(packPlaces).filter((id) => packPlaces[id].packId === "elysium"),
   wilderness: Object.keys(packPlaces).filter((id) => packPlaces[id].packId === "wilderness"),
+  "ruby-high": Object.keys(packPlaces).filter((id) => packPlaces[id].packId === "ruby-high"),
 };
 
 // Every place has at most three links (owner decision, 2026-11-01): exits,

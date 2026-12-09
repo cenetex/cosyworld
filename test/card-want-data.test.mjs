@@ -187,6 +187,15 @@ describe("want data", () => {
         kind: "item",
         target: "hoppycat-red-thread-spool",
       },
+      "ruby-high-lyra": { kind: "item", target: "ruby-high-flashcards" },
+      "ruby-high-sami": { kind: "item", target: "ruby-high-lunch-tray" },
+      "ruby-high-ravi": { kind: "item", target: "ruby-high-lab-flask" },
+      "ruby-high-indra": { kind: "item", target: "ruby-high-library-card" },
+      "ruby-high-mika": { kind: "item", target: "ruby-high-hall-pass" },
+      "ruby-high-noor": { kind: "item", target: "ruby-high-notebook" },
+      "ruby-high-ruby": { kind: "item", target: "ruby-high-notebook" },
+      "ruby-high-sally-science": { kind: "item", target: "ruby-high-lab-flask" },
+      "ruby-high-professor-edward": { kind: "item", target: "ruby-high-library-card" },
       boardyai: { kind: "connect", target: "humans" },
       ...(packPeople["ratiradio-rati"]
         ? {

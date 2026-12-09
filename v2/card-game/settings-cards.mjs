@@ -80,6 +80,7 @@ export const PACKS = [
   ["elysium", "Elysium", "elysium/void-001.png"],
   ["solar", "Solar Temple", "solar-temple/sun-gate.webp"],
   ["wilderness", "The Deep Wilderness", "wilderness/mossy-crossroads.webp"],
+  ["school", "Ruby High: First Bell", "ruby-high/courtyard.webp"],
 ];
 // The groups in hand order, [card, name, painting, the settings it holds].
 // Privacy is the first thing You holds, and You opens fanned.
