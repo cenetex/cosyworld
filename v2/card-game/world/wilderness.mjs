@@ -1,8 +1,8 @@
 // Procedural Wilderness Expedition engine (QuickJS deterministic).
 // - Depth 0 (Roads): Grain, Grapes, Figs regrow on roads so Myrto's Travel Provisions never deadlock.
-// - The way in is a door: a sealed crossing into a wilderness room. While it stands open,
-//   1 Travel Provisions (greek-provisions, consumed) feeds one journey of 3 stops, made for
-//   that traveler on entry. A stop has 1 Doorway (key item or companion), 1 Monster (Standoff;
+// - The way in is a door: a sealed crossing into a wilderness room. The orb laid beside it
+//   opens it; entering makes one journey of 3 stops for that traveler and scatters the orb
+//   to a road. A stop has 1 Doorway (key item or companion), 1 Monster (Standoff;
 //   defeat knocks back to the door & drops 1 item), and 1 Clearing holding scattered goods,
 //   Listener offerings (Depth 3), and lost gear. A cleared Depth 3 can blaze a Wilderness Gate.
 
@@ -289,11 +289,15 @@ export function currentExpeditionLayer(s, actor) {
   return exp?.stops?.[exp.depth - 1] ?? null;
 }
 
-// What a traveler at an open door still lacks to go through it, as a want.
-export function expeditionWant(s, actor, to) {
-  const door = wildernessDoor(s.actors?.[actor]?.place, to);
-  if (!door || !packOn(s, "wilderness") || !doorOpen(s, door, actor)) return null;
-  return actorCarries(s, actor, PROVISIONS_ID) ? null : { kind: "item", target: PROVISIONS_ID };
+function scatterDoorKeys(s, door) {
+  for (const { kind, item } of door?.requires ?? []) {
+    if (!CUSTODY.includes(kind) || !s.items?.[item]) continue;
+    const roads = activeRoads(s).filter((id) => id !== door.from);
+    if (!roads.length) continue;
+    const roadId = roads[runHash(s, `wilderness:road:used:${item}:${s.turn}`) % roads.length];
+    s.items[item].holder = roadId;
+    spreadWildernessRumour(s, { subject: item, kind: "item", at: roadId });
+  }
 }
 
 export const heldInWilderness = heldInClearingLoot;
@@ -532,9 +536,8 @@ export function wildernessActions(s, actor, offer) {
   const currentLayer = currentExpeditionLayer(s, actor);
   const inExpeditionRoom = Boolean(exp && currentLayer && currentLayer.room === here);
 
-  // 1. At an open door: spend Myrto's Travel Provisions to begin a journey.
+  // 1. At an open door: begin a journey.
   if (!inExpeditionRoom) {
-    if (!hasProvisions) return out;
     for (const door of doors()) {
       if (door.from !== here || !doorOpen(s, door, actor)) continue;
       const a = offer(
@@ -542,11 +545,11 @@ export function wildernessActions(s, actor, offer) {
         actor,
         null,
         door.to,
-        `${nameOf(actor)} packs Travel Provisions and strikes off ${nameOf(here)} into the wilderness.`,
+        `${nameOf(actor)} strikes off ${nameOf(here)} into the wilderness.`,
         [door.to],
       );
       a.phase = "enter";
-      a.label = "Enter wilderness (spend Provisions)";
+      a.label = "Enter wilderness";
       a.key = `expedition:enter:${actor}:${door.to}`;
       out.push(a);
     }
@@ -674,13 +677,13 @@ export function applyWildernessAction(s, a, { consumeItem, startStandoff }) {
 
   if (a.phase === "enter") {
     const from = s.actors[actor].place;
-    consumeItem(s, PROVISIONS_ID);
+    scatterDoorKeys(s, wildernessDoor(from, a.target));
     const journey = makeJourney(s, actor, from);
     w.active[actor] = journey;
     markCrossed(s, from, a.target);
     const layer = journey.stops[0];
     moveActor(s, actor, layer.room);
-    return `${who} spends Travel Provisions and enters ${nameOf(layer.room)} (Depth 1).`;
+    return `${who} enters ${nameOf(layer.room)} (Depth 1).`;
   }
 
   const exp = activeExpedition(s, actor);
