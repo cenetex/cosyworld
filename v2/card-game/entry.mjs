@@ -1,5 +1,5 @@
 import { accountStorage as storage } from "./account-reset-storage.mjs";
-import { PLAYING_KEY } from "./avatar-world.mjs";
+import { INVITE_KEY, PLAYING_KEY } from "./avatar-world.mjs";
 import { setupLocalService } from "./local-service.mjs";
 import { showBuildInfo } from "./build-info.mjs";
 import { arrivePage } from "./page-fade.mjs";
@@ -46,6 +46,13 @@ try {
     if (!authoring && !local && !params.size && !pipEntry(location.href))
       resume = JSON.parse(storage.getItem(PLAYING_KEY) || "null");
   } catch {}
+  const invited = (() => {
+    try {
+      return Boolean(sessionStorage.getItem(INVITE_KEY));
+    } catch {
+      return false;
+    }
+  })();
   if (locked) {
     // The lock stays until a known passkey signs in and the page reloads.
     arrivePage();
@@ -54,11 +61,13 @@ try {
     redirecting = true;
   } else {
     if (hasSiteLogo) {
-      const intro = titleIntroWanted({
-        ...page,
-        storage,
-        webdriver: navigator.webdriver,
-      });
+      const intro =
+        !invited &&
+        titleIntroWanted({
+          ...page,
+          storage,
+          webdriver: navigator.webdriver,
+        });
       const logo = worldLogo({ href: page.href, storage, fresh: intro });
       showToolbarLogo(logo);
       if (intro) playTitleIntro({ storage, logo, signal: startup.signal });

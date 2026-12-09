@@ -89,6 +89,7 @@
   "needsRust": [
     "smoke-card-local",
     "smoke-shared-cards",
+    "smoke-card-invite-link",
     "smoke-card-greek-capacity",
     "smoke-card-narrative-contract"
   ],
@@ -281,6 +282,10 @@
     {
       "paths": "^v2/card-game/toolbar",
       "smokes": ["smoke-card-toolbar", "smoke-card-world-menu"]
+    },
+    {
+      "paths": "^v2/card-game/(avatar-menu|avatar-world|entry|shared|title-intro)\\.mjs$",
+      "smokes": ["smoke-card-invite-link"]
     },
     {
       "paths": "^v2/card-game/(avatar-menu|avatar-world|unlock-view)",
