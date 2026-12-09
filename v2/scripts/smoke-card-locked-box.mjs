@@ -1,5 +1,5 @@
 // Face-down cards use a plain back; real locks use the keyhole. At
-// the shut City Gate the battlefield is a nameless lid with a red edge.
+// the shut City Gate the battlefield is a nameless lid with no words on it.
 // Talk gives the guard's quest. Giving Creon's Writ sends the guard to
 // Creon. His departure opens the way; redraws preserve the open box.
 //
@@ -108,13 +108,10 @@ try {
       const boxed = async () => {
         await revealCard(page, FIELD);
         assert.equal(await field.locator("..").getAttribute("data-holder"), null);
-        assert.equal(await attr("data-gate-lock"), "true");
         assert.ok(await field.evaluate((el) => el.classList.contains("item")));
         assert.equal(await attr("data-locked"), "true");
-        const clue = await field.locator(".name").textContent();
-        assert.ok(clue);
-        assert.doesNotMatch(clue, /battlefield/iu);
-        assert.equal(
+        assert.equal(await field.locator(".name").textContent(), "");
+        assert.notEqual(
           await field.evaluate((el) => getComputedStyle(el).borderTopColor),
           "rgb(226, 72, 58)",
         );
@@ -165,7 +162,7 @@ try {
       assert.match(plainLid.src, /card-back(?:[.-])/u);
       assert.doesNotMatch(plainLid.src, /locked/u);
       assert.notEqual(plainLid.src, closedLid.src);
-      assert.notEqual(plainLid.border, closedLid.border);
+      assert.equal(plainLid.border, closedLid.border);
       assert.equal(plainLid.name, "");
       assert.equal(plainLid.label, "Closed box. Select to inspect.");
       assert.doesNotMatch(await page.locator('[data-card="vale"] .sr-only').textContent(), /Creon|Writ/u);

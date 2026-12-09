@@ -456,7 +456,7 @@ export function createHandCards({
       graphic,
       setCardLabel(
         node("span", undefined, "name"),
-        locked ? clue : hidden ? "" : name,
+        curse ? clue : hidden ? "" : name,
       ),
       observation,
     );
@@ -590,7 +590,6 @@ export function createHandCards({
     )
       frame.prepend(questFold(id));
     el.dataset.locked = String(locked && !curse);
-    if (gateLabel) el.dataset.gateLock = "true";
     el.dataset.unrevealed = String(cardIsCovered(id) && !locked);
     const back = node("img", undefined, "card-back");
     back.src = imageUrl(cardBack(id), "card");
