@@ -12,8 +12,9 @@ const isText = (value) => typeof value === "string" && value.trim().length > 0;
 
 function encounterChoices(catalog, file) {
   if (
-    !hasOnly(catalog, ["insertBefore", "encounters"]) ||
+    !hasOnly(catalog, ["insertBefore", "stemPrefix", "encounters"]) ||
     !isId(catalog.insertBefore) ||
+    !/^[a-z][a-z0-9-]{0,40}-$/.test(catalog.stemPrefix ?? "") ||
     !isRecord(catalog.encounters) ||
     !Object.keys(catalog.encounters).length
   )
@@ -50,7 +51,7 @@ function encounterChoices(catalog, file) {
     )
       throw new Error(`${file}: invalid encounter ${workId}`);
 
-    const stem = `greek-story-${scene.stem ?? workId}`;
+    const stem = `${catalog.stemPrefix}${scene.stem ?? workId}`;
     const at = scene.at;
     const item = scene.item ?? `${stem}-object`;
     const heard = { kind: "flag", key: `${stem}-heard`, value: true };

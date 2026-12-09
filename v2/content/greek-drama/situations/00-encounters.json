@@ -1,5 +1,6 @@
 {
   "insertBefore": "greek-colonus-household-shelter",
+  "stemPrefix": "greek-story-",
   "encounters": {
     "aeschylus-persians": {
       "at": "greek-susa",
