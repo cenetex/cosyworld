@@ -18,6 +18,7 @@ const owns = (o, key) => Object.hasOwn(o || {}, key);
 const read = (file) => JSON.parse(fs.readFileSync(path.join(v2, file), "utf8"));
 const check = process.argv.includes("--check");
 
+const generators = { frontier: frontierPackContent };
 const table = read("worlds/card-table.json");
 const problems = [];
 problems.push(...observationProblems(table.hub?.observations, table.hub));
@@ -38,6 +39,10 @@ const sources = (table.packs || []).map((id) => [
   read(`worlds/${id}/card-bridge.json`),
 ]);
 sources.push(...admitStore(v2, table, { check }));
+const unknownGenerator = (id, name, source) => {
+  problems.push(`${id}: bridge names unknown generator ${name}`);
+  return source;
+};
 const packs = sources.map(([id, source, bridge]) => {
   if (source.id !== id) problems.push(`${id}: source id must match its folder`);
   if (bridge.schemaVersion !== 1 || bridge.pack !== id)
@@ -48,6 +53,7 @@ const packs = sources.map(([id, source, bridge]) => {
     id: bridgeId,
     description,
     entries,
+    generate,
     ...joins
   } = bridge;
   bridgeEntries[id] = entries;
@@ -57,7 +63,7 @@ const packs = sources.map(([id, source, bridge]) => {
   if (unknown.length)
     problems.push(`${id}: bridge has unknown fields ${unknown.join(", ")}`);
   return {
-    ...(id === "elysium" ? frontierPackContent(source) : source),
+    ...(generate ? generators[generate]?.(source) ?? unknownGenerator(id, generate, source) : source),
     bridge: { id: bridgeId, description },
     ...joins,
   };
