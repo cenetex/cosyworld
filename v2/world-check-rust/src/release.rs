@@ -93,7 +93,10 @@ pub(super) fn add_situation_choices(pack: &mut Pack, directory: &Path) -> Result
             ]));
         }
         for (work, encounter) in encounters {
-            let stem = format!("{stem_prefix}{}", encounter.stem.as_deref().unwrap_or(&work));
+            let stem = format!(
+                "{stem_prefix}{}",
+                encounter.stem.as_deref().unwrap_or(&work)
+            );
             for (suffix, subject) in [
                 ("hear", "first"),
                 ("first-answer", "first"),
