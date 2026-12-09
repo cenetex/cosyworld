@@ -33,3 +33,9 @@ it("gives a card its own revision, else the pack's, else zero", () => {
   expect(artRevision(school, "book")).toBe(2);
   expect(artRevision(pack(), "kid")).toBe(0);
 });
+
+it("lets a pack call its paintings references, and nothing else", () => {
+  expect(artProblems(pack({ reference: true }))).toEqual([]);
+  expect(artProblems(pack({ reference: false }))).toHaveLength(1);
+  expect(artProblems(pack({ reference: "yes" }))).toHaveLength(1);
+});
