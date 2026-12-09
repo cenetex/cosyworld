@@ -126,17 +126,6 @@ try {
     await page.waitForFunction((text) => document.querySelector("#dialogue-text").textContent === text, final.text);
     assert.equal(await page.locator("#dialogue-advance").getAttribute("data-revealing"), "true");
     await selectCard(page, "station");
-    const assertHeld = async () => {
-      assert.equal(await front(page), final.text);
-      assert.equal(await page.locator("#speech-row").isVisible(), true);
-      assert.equal(await page.locator("#action-beat").isVisible(), false);
-      assert.equal(await page.locator("#card-actions button").count(), 0);
-    };
-    await assertHeld();
-    await page.waitForFunction(() => document.querySelector("#dialogue-advance").dataset.revealing === "false");
-    await page.locator('#speech-hint:not([hidden])').filter({ hasText: "Tap to continue" }).waitFor();
-    await assertHeld();
-    await page.locator("#dialogue-advance").click();
     await page.locator('#card-actions [data-action="wait"]').waitFor();
     assert.equal(await page.locator("#action-beat").getAttribute("data-card-tap"), "");
     assert.equal(await page.locator(".action-beat-heading").isVisible(), true);
@@ -161,10 +150,10 @@ try {
     });
     await open(intro, url);
     assert.equal(await front(intro), first.text, "The covered room starts at this avatar's opening.");
-    await selectCard(intro, "moth");
     await read(intro);
     await intro.waitForFunction((text) => document.querySelector("#dialogue-text").textContent === text, second.text);
     await read(intro);
+    await selectCard(intro, "moth");
     await intro.locator('#card-actions [data-action="talk"]').waitFor({ state: "visible" });
     assert.notEqual(await front(intro), late.text, "Unrevealed room speech does not leak into the intro.");
     assert.deepEqual(introErrors, []);
@@ -203,10 +192,8 @@ try {
       if (stream) await local.evaluate(() => window.finishReply());
       await local.waitForTimeout(500);
       await selectCard(local, "forest-trail");
-      assert.equal(await local.locator("#action-beat").isVisible(), false, "Selection leaves the reply in front");
-      assert.equal(await local.locator("#card-actions button").count(), 0);
+      await local.locator("#action-beat").waitFor();
       assert(text.vale.startsWith(await front(local)), "The movement reply waits for a tap.");
-      assert.equal(await local.locator("#dialogue-advance").getAttribute("data-revealing"), "true");
       await open(local, `${origin}/?table=local-queue`);
       assert.equal(await front(local), text.vale, "Local reload keeps the partly read line.");
       assert.equal(await local.locator("#dialogue-advance").getAttribute("data-revealing"), "false");

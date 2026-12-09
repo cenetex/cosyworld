@@ -10,11 +10,7 @@ export async function loadClientViewModel(
     const { instance } = await WebAssembly.instantiate(
       await response.arrayBuffer(),
     );
-    if (
-      typeof instance.exports.dialogue_phase !== "function" ||
-      typeof instance.exports.dialogue_choice !== "function"
-    )
-      return false;
+    if (typeof instance.exports.dialogue_phase !== "function") return false;
     viewModel = instance.exports;
     return true;
   } catch {
@@ -218,19 +214,6 @@ export function matchingPairAction(actions, kind, selected, exact = false) {
       ofKind(action) && selected.every((id) => action.cards.includes(id)),
   );
 }
-export function holdDialogueChoice({ queued, live, complete, speaking, next }) {
-  if (viewModel)
-    return Boolean(
-      viewModel.dialogue_choice(
-        Boolean(queued),
-        Boolean(live),
-        Boolean(complete),
-        Boolean(speaking),
-        Boolean(next),
-      ),
-    );
-  return Boolean(queued || (live && (!complete || speaking || next)));
-}
 
 export function phase({
   reviewing = false,
@@ -249,8 +232,8 @@ export function phase({
         Boolean(rested),
       )
     ];
-  if (revealing) return "revealing";
   if (raised && chosen && !rested) return "choosing";
+  if (revealing) return "revealing";
   // Stepping back never hides a choice: the earlier beat steps behind it.
   if (reviewing) return "reviewing";
   return "idle";

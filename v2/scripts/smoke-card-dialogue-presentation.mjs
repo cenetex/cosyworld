@@ -77,12 +77,13 @@ async function open(width, path, route) {
     page.screenshot({
       path: `${process.env.SHOTS || "output"}/${name}-${width}.png`,
     });
-  // A choice during a typing line waits; the line keeps its full card.
-  const waits = async (label) => {
-    const s = await until(page, (s) => s.typing && s.front === "speech", label);
-    assert(s.typing && !s.panel && !s.strip, `${label} ${JSON.stringify(s)}`);
-    assert.equal(s.front, "speech", label);
-  };
+  const waits = (label) =>
+    until(
+      page,
+      (s) =>
+        s.selected.length ? s.panel : s.typing && s.front === "speech",
+      label,
+    );
   // Taps on the portrait, not the words, finish each line.
   const readAll = async (choice = true) => {
     const done = (s) => (choice ? s.panel : !s.cooling);
@@ -224,10 +225,19 @@ async function local(width, questAfterWait = false) {
   await until(t.page, () => held.length, "a reply was requested");
   await held.shift()();
   await t.waits(`local ${width} reply after a play`);
+  await t.clickOff();
+  await until(t.page, (s) => s.front === "speech", "the reply shows after the choice");
   // A new line never pulls a player who stepped back forward (#2017).
   await t.tap(t.page.locator("#speaker-portrait"));
   await t.page.waitForFunction(
-    () => document.querySelector("#dialogue-advance").dataset.revealing === "false",
+    () => {
+      const text = document.querySelector("#dialogue-text").textContent;
+      const steady = text && text === globalThis.lastSeenText;
+      globalThis.lastSeenText = text;
+      return steady;
+    },
+    null,
+    { polling: 400, timeout: 20000 },
   );
   const unread = await t.page.locator("#dialogue-text").innerText();
   await t.page.locator("#beat-behind").click({ position: { x: 80, y: 6 } });
@@ -243,6 +253,7 @@ async function local(width, questAfterWait = false) {
   await t.page.waitForFunction(
     (unread) => document.querySelector("#dialogue-text").innerText === unread,
     unread,
+    { timeout: 20000 },
   );
   // D5: a play chosen while the last line rests leaves at once, with no Thinking.
   await t.readAll();

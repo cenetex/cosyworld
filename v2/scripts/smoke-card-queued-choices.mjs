@@ -148,8 +148,6 @@ try {
       if (choice === "take") await selectCard(page, "cloth");
       else {
         await selectCard(page, "vale");
-        // Choosing the quest card passes no turn; like any choice made while
-        // speech plays, it waits behind the words.
         const fold = page.locator("#hand .quest-fold:not([data-owner])");
         if (await fold.isVisible()) await fold.click();
         else
@@ -157,10 +155,10 @@ try {
             page.locator('#hand [data-quest-id="quest:0"].want-card'),
           );
       }
-      assert.equal(
-        await page.locator("#action-beat").isVisible(),
-        false,
-        "Speech keeps the front while a choice waits",
+      await page.locator("#action-beat").waitFor();
+      const before = await page.evaluate(
+        (key) => JSON.parse(localStorage.getItem(key)),
+        key,
       );
       await page.evaluate((words) => {
         window.story.line("greek-guard", words["greek-guard"]);
@@ -168,46 +166,6 @@ try {
           Object.entries(words).map(([id, text]) => ({ id, text })),
         );
       }, words);
-      await page.waitForFunction(
-        () =>
-          document.querySelector("#dialogue-advance").dataset.revealing ===
-          "false",
-      );
-      assert.equal(
-        await page.locator("#speaker-portrait").getAttribute("data-entity"),
-        "vale",
-      );
-      await page.locator("#speech-row").click();
-      await page.waitForFunction(
-        () =>
-          document.querySelector("#speaker-portrait").dataset.entity ===
-          "greek-guard",
-      );
-      assert.equal(await page.locator("#action-beat").isVisible(), false);
-      await page.waitForFunction(
-        () =>
-          document.querySelector("#dialogue-advance").dataset.revealing ===
-          "false",
-      );
-      assert.equal(
-        await page.locator("#action-beat").isVisible(),
-        false,
-        "The last reply waits for Continue",
-      );
-      await page.locator("#beat-behind").click({ position: { x: 80, y: 6 } });
-      await page
-        .getByRole("button", { name: /^Return to live dialogue/ })
-        .click();
-      assert.equal(
-        await page.locator("#speaker-portrait").getAttribute("data-entity"),
-        "greek-guard",
-      );
-      assert.equal(await page.locator("#action-beat").isVisible(), false);
-      const before = await page.evaluate(
-        (key) => JSON.parse(localStorage.getItem(key)),
-        key,
-      );
-      await page.locator("#speech-row").click();
       if (choice === "take") {
         await readyActionButton(page, "take").click();
         await page.waitForFunction(
@@ -216,7 +174,6 @@ try {
           key,
         );
       } else {
-        // One quest card and no button.
         await page.locator(".action-beat-heading:not([hidden])").waitFor();
         assert.equal(await page.locator("#card-actions button").count(), 0);
       }

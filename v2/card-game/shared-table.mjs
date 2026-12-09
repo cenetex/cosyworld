@@ -44,7 +44,6 @@ export function createSharedTable({
   setPendingSpeaker,
   setCardsCooling,
   setStoryStatus,
-  setQueuedChoice,
   setLastPlayAt,
   isCovering,
   hasCombatRelease,
@@ -348,7 +347,6 @@ export function createSharedTable({
           : "ready",
       );
       const moved = next.actors[currentActor(next)].place !== from;
-      if (moved || value.actor !== previousActor) setQueuedChoice(false);
       if (moved) {
         cancelTravel();
         setReviewing(false);

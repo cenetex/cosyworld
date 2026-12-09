@@ -30,7 +30,6 @@ import { SILENT_TEXT } from "./narrative.mjs";
 import { playerGraveArt } from "./player-fate-art.mjs";
 import { pondSignalBeat } from "./pond-signal-view.mjs";
 import {
-  holdDialogueChoice,
   phase,
   revealedBeat,
   tapPrompt,
@@ -103,7 +102,6 @@ export function createDialogueStack({
   isSharedAdvanceRequested,
   setSharedAdvanceRequested,
   readerState,
-  onlyWordsPending,
   ownPlayInFlight,
   syncLayering,
   syncSpeechPlayback,
@@ -148,7 +146,6 @@ export function createDialogueStack({
   let shownPhase = null;
   let announcedBeat = null;
   let frontCaptions = [];
-  let queuedChoice = false;
   let stackView = { beats: [], frontIndex: -1, liveIndex: -1 };
   let stackRendered = { key: null, speaker: null, place: null };
 
@@ -191,7 +188,6 @@ export function createDialogueStack({
       (reviewing && (frontIndex < liveIndex || choiceInStack())) ||
       exchange.hasNext ||
       sharedForward ||
-      queuedChoice ||
       (getRestedChoice() !== null && Boolean(exchange.current));
     const label = reviewing
       ? "Step forward to a later beat"
@@ -224,42 +220,13 @@ export function createDialogueStack({
     hint.hidden = button.hidden || !hint.textContent;
   }
 
-  function queueChoice() {
-    const shownSceneLine = getShownSceneLine();
-    const live =
-      shownSceneLine &&
-      !getReviewing() &&
-      (sharedSession
-        ? !isSharedAdvanceRequested() && shownSceneLine.seq === getSharedLineSeq()
-        : exchange.current?.seq === shownSceneLine.seq);
-    queuedChoice = holdDialogueChoice({
-      queued: queuedChoice && !onlyWordsPending(),
-      live,
-      complete: reveal.complete,
-      speaking: characterSpeech.busy || (!sharedSession && !exchange.read),
-      next:
-        live &&
-        !onlyWordsPending() &&
-        (exchange.hasNext ||
-          replyPending() ||
-          (sharedSession &&
-            sharedNextLine(
-              readerState(),
-              shownSceneLine.locationId,
-              shownSceneLine.seq,
-            ))),
-    });
-  }
-
   function presentPhase() {
     const world = getWorld();
     if (getRestedChoice() !== choiceKey()) setRestedChoice(null);
     const packAsk = Boolean(packPrompt()),
       chosen = getSelected().length > 0 || getQuestOpen() || packAsk;
     const rowCollapsed = getRowCollapsed();
-    if ((!rowCollapsed || packAsk) && chosen && getRestedChoice() === null)
-      queueChoice();
-    if (!queuedChoice && getRestedChoice() === null && exchange.read)
+    if (getRestedChoice() === null && exchange.read)
       queueMicrotask(() => exchange.settleLast());
     if (
       getRestedChoice() !== null &&
@@ -271,7 +238,6 @@ export function createDialogueStack({
     return phase({
       reviewing: getReviewing() && stackView.frontIndex < stackView.liveIndex,
       revealing:
-        queuedChoice ||
         !reveal.complete ||
         exchange.hasNext ||
         inscribing.size > 0,
@@ -334,10 +300,7 @@ export function createDialogueStack({
       (moreToRead && entry.turn > shownTurn) ||
       // A zero-turn change joins the stack after the reply being read.
       // Its caption must leave that reply's Continue control in front.
-      ((sharedSession
-        ? queuedChoice && !isSharedAdvanceRequested()
-        : exchange.current) &&
-        entry.seq > liveThrough);
+      (!sharedSession && exchange.current && entry.seq > liveThrough);
     const scened = sceneBeats(view, {
       viewer,
       shared,
@@ -847,14 +810,6 @@ export function createDialogueStack({
       syncSpeechPlayback();
       finishSpokenLine();
       if (sharedSession) {
-        if (
-          !sharedNextLine(
-            readerState(),
-            shownSceneLine.locationId,
-            shownSceneLine.seq,
-          )
-        )
-          queuedChoice = false;
         setSharedAdvanceRequested(true);
         syncSharedLine();
         renderScene();
@@ -966,7 +921,6 @@ export function createDialogueStack({
   return {
     choiceKey,
     updateSpeechControls,
-    queueChoice,
     presentPhase,
     syncPhase,
     returnToLive,
@@ -979,10 +933,6 @@ export function createDialogueStack({
     getShownPhase: () => shownPhase,
     setShownPhase: (value) => {
       shownPhase = value;
-    },
-    getQueuedChoice: () => queuedChoice,
-    setQueuedChoice: (value) => {
-      queuedChoice = value;
     },
     getAnnouncedBeat: () => announcedBeat,
     setAnnouncedBeat: (value) => {

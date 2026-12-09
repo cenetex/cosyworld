@@ -654,7 +654,7 @@ const playQueue = createPlayQueue({
   ready: () =>
     (!cardsCooling || onlyWordsPending()) &&
     performance.now() >= swapEnd &&
-    ((!exchange.current && !dialogueStack.getQueuedChoice()) || onlyWordsPending()) &&
+    (!exchange.current || onlyWordsPending()) &&
     reveal.complete &&
     (!sharedSession ||
       (!sharedTable.isSharedSending() && !sharedTable.ownSharedQueued())) &&
@@ -710,7 +710,7 @@ function updateCardCooldown() {
   if (handFocusOwed && !covering) restoreHandFocus();
 }
 const exchange = createExchange({
-  holdLast: () => dialogueStack.getQueuedChoice() || restedChoice !== null,
+  holdLast: () => restedChoice !== null,
   prepare: prepareScene,
   show: (line) => {
     pendingSpeaker = null;
@@ -728,7 +728,6 @@ const exchange = createExchange({
     if (value && storyStatus === "pending")
       handTimer = setTimeout(releaseHand, HAND_WAIT);
     if (!value) {
-      dialogueStack.setQueuedChoice(false);
       pendingSpeaker = null;
       renderScene();
       queueMicrotask(() => {
@@ -1397,7 +1396,6 @@ const {
 function choose(id) {
   if (finishCardReveal(id) || selectionBlocked()) return;
   if (reviewing) dialogueStack.returnToLive();
-  dialogueStack.queueChoice();
   const fated = fateCardOf(world, id);
   if (fated) {
     dropQueuedPlay();
@@ -1463,7 +1461,6 @@ function choose(id) {
 }
 function commitAction(action, revision, renderedAt = -Infinity) {
   if (selectionBlocked()) return;
-  dialogueStack.queueChoice();
   if (renderedAt >= lastPlayAt && performance.now() - lastPlayAt < SETTLE_MS)
     return;
   if (playQueue.pending?.action.key === action.key) return;
@@ -1739,10 +1736,7 @@ const {
   shownLevels,
   tarotLocks,
   pack,
-  sharedSession,
-  readerState: () => sharedTable.readerState(),
   reveal,
-  characterSpeech,
   getWorld: () => world,
   getSelected: () => selected,
   setSelected: (value) => { selected = value; },
@@ -1757,10 +1751,8 @@ const {
   setAvatarFan: (value) => { avatarFan = value; },
   getShownPhase: () => dialogueStack.getShownPhase(),
   getReviewing: () => reviewing,
-  getQueuedChoice: () => dialogueStack.getQueuedChoice(),
   getFeaturedRoomItem: () => featuredRoomItem,
   getListenerCardHeld: () => listenerCardHeld,
-  getSharedLineSeq: () => sharedTable.getSharedLineSeq(),
   setSwapFrom: (value) => { swapFrom = value; },
   cardIsCovered,
   cardIsClosed,
@@ -1792,9 +1784,7 @@ const {
   turnCard,
   choose,
   dropQueuedPlay,
-  queueChoice: () => dialogueStack.queueChoice(),
   returnToLive: () => dialogueStack.returnToLive(),
-  advanceFront: () => dialogueStack.advanceFront(),
   commitAction,
   render: () => render(),
 });
@@ -1945,7 +1935,6 @@ dialogueStack = createDialogueStack({
   isSharedAdvanceRequested: () => sharedTable.isSharedAdvanceRequested(),
   setSharedAdvanceRequested: (value) => sharedTable.setSharedAdvanceRequested(value),
   readerState: () => sharedTable.readerState(),
-  onlyWordsPending,
   ownPlayInFlight,
   syncLayering,
   syncSpeechPlayback,
@@ -1988,7 +1977,6 @@ sharedTable = createSharedTable({
   setPendingSpeaker: (value) => { pendingSpeaker = value; },
   setCardsCooling: (value) => { cardsCooling = value; },
   setStoryStatus: (value) => { storyStatus = value; },
-  setQueuedChoice: (value) => dialogueStack.setQueuedChoice(value),
   setLastPlayAt: (value) => { lastPlayAt = value; },
   isCovering: () => covering,
   hasCombatRelease,

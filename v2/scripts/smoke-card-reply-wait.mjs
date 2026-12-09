@@ -11,7 +11,7 @@ import {
   nameOf,
 } from "../card-game/world.mjs";
 import { availableCards } from "../card-game/cards.mjs";
-import { selectCard, readyActionButton } from "./card-browser-helpers.mjs";
+import { clearSelection, selectCard, readyActionButton } from "./card-browser-helpers.mjs";
 
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -397,7 +397,8 @@ try {
         .click();
       await keepsReply(shared, words(actor), false);
       await selectCard(shared, actor);
-      assert.equal(await shared.locator("#action-beat").isVisible(), false);
+      await shared.locator("#action-beat").waitFor();
+      await clearSelection(shared);
       snapshot = structuredClone(snapshot);
       snapshot.queue = [];
       snapshot.now++;
@@ -456,6 +457,7 @@ try {
       assert.equal(await shared.locator("#story-status").isVisible(), false);
       assert.equal(await shared.locator("#action-beat").isVisible(), false);
       await shared.locator("#speech-row").click();
+      await selectCard(shared, actor);
       await readyActionButton(shared, "wait").waitFor();
       assert.deepEqual(sharedErrors, []);
       reports.push({ width, actor, kind, shared: "passed" });
