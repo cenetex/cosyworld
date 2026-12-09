@@ -473,6 +473,7 @@ for (const width of [390, 1440])
     await selectCard(page, arrival.to);
     await readyActionButton(page, "move").click();
     await page.waitForFunction(() => document.querySelectorAll('#hand [data-pack="closed"]').length > 1);
+    assert.equal(await page.locator("#play-status").isHidden(), true, `${label}: no status line repeats the pack`);
     assert.deepEqual(
       (await chosen()).sort(),
       [arrival.to, ...(held ? [arrival.item] : [])].sort(),

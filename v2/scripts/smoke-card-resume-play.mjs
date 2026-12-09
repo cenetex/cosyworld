@@ -84,8 +84,8 @@ try {
         contentType: "text/javascript",
         body:
           app +
-          `\nglobalThis.tryStalePlay = () => submitSharedPlay(legalActions(world).find(a => a.kind === "wait"));
-      globalThis.resumeStatus = () => ({ sharedPlay, sharedRefusal, reviewing,
+          `\nglobalThis.tryStalePlay = () => sharedTable.submitSharedPlay(legalActions(world).find(a => a.kind === "wait"));
+      globalThis.resumeStatus = () => ({ sharedPlay: sharedTable.getSharedPlay(), sharedRefusal: sharedTable.getSharedRefusal(), reviewing,
         queue: sharedSession.state.queue, revision: world.revision, selected, lamp: world.items.lamp, held: world.actors.vale.heldItem });\n`,
       }),
     );
