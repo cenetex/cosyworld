@@ -343,7 +343,7 @@ fn speech_deadline_settles_play_cleanly_instead_of_sticking_working() {
     let published = full::publish(&app, &id, work.clone(), Ok(lines));
     sandbox::TEST_TIMEOUT.set(None);
 
-    assert_eq!(published.unwrap(), false);
+    assert!(!published.unwrap());
     assert!(
         shared_metrics()["speech_settled_on_transient"]
             .as_u64()
