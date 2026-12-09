@@ -1,7 +1,7 @@
 import { solarForm } from "./solar-forms.mjs";
 import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, nativeDisclosure, sceneChanges, corpseAt, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine, isForm, packOf } from "./rules.mjs";
 
-import { artBack } from "./pack-art-schema.mjs";
+import { artBack, artShape } from "./pack-art-schema.mjs";
 import { daylightBackdrop, locationDaylight } from "./daylight.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
@@ -219,6 +219,7 @@ export function wayCarving(world, id) {
   return `./${crossingOpen(world, c, senses) ? open : shut}`;
 }
 export const packBack = (id, fallback) => artBack(packOf(id), fallback);
+export const packShape = (id) => artShape(packOf(id));
 export function travelCard(world, id, covered) {
   const from = world.actors[currentActor(world)].place;
   const road = packPlaces[id];
