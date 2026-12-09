@@ -1,4 +1,3 @@
-import { RADIO_ITEM } from "../radio-item.mjs";
 import { keepsElysiumToken } from "../elysium-models.mjs";
 import { wantWords } from "./want-words.mjs";
 import { stepGoal } from "./lock-goals.mjs";
@@ -34,7 +33,12 @@ import forest from "../forest.json" with { type: "json" };
 import { residentAsleep } from "../resident-sleep.mjs";
 import { staysByRole } from "../resident-guard.mjs";
 import { nameOf, ownName, sanctuaries, theName, things } from "./catalog.mjs";
-import { wildernessActions, wildernessDoor } from "./wilderness.mjs";
+import {
+  isPackRoomLocked,
+  packBlocksMove,
+  packHumanActions,
+  packItemActions,
+} from "./pack-hooks.mjs";
 import { wayfinderPassage } from "./elysium-travel.mjs";
 import { hasSpace as hasItemSpace, itemPlace, rootHolder } from "./items.mjs";
 import { reflectionsFrom, senses, sensesFor } from "./senses.mjs";
@@ -45,7 +49,6 @@ import { canSacrifice } from "./for-good.mjs";
 import { corpseAt, isDoomCard, shadeOnly } from "./prophecy.mjs";
 import { buryOffers } from "./burial.mjs";
 import { cutOffers } from "./fate-cards.mjs";
-import { fuseOffers, shrineOffers } from "./gems.mjs";
 import { strikeWords } from "./bow.mjs";
 import { baseExits } from "./station.mjs";
 import {
@@ -150,7 +153,7 @@ export function legalActions(s, actor = currentActor(s)) {
     out.push(sleep);
   if (!lockedByFight) for (const to of exits(s, here, actor, null, true)) {
     if (departureWaits(s, actor, to)) continue;
-    if (wildernessDoor(here, to)) continue;
+    if (packBlocksMove(s, here, to, actor)) continue;
     // A course card aboard a docked ship sets the voyage for everyone aboard.
     if (isCourse(s, here, to, actor)) {
       const course = offer(
@@ -322,16 +325,7 @@ export function legalActions(s, actor = currentActor(s)) {
         ),
       );
     }
-    if (id === RADIO_ITEM && canReach(s, actor, id)) {
-      const on = item.radioOn !== true;
-      out.push({
-        ...offer("radio", actor, id, null,
-          `${nameOf(actor)} turns the Portable Radio ${on ? "on" : "off"}.`, [id]),
-        key: `radio:${actor}:${id}:${on ? "on" : "off"}`,
-        radioOn: on,
-        label: `Turn ${on ? "on" : "off"}`,
-      });
-    }
+    out.push(...packItemActions(s, actor, id, item, { offer, canReach }));
     if (!lockedByFight && readableBook(s, id, actor))
       out.push({ ...offer("read", actor, id, null, `${nameOf(actor)} reads ${theName(id)}.`, [id]), label: "Read" });
     if (item.holder === actor) {
@@ -486,9 +480,7 @@ export function legalActions(s, actor = currentActor(s)) {
   if (actor === currentActor(s) || controlledByHuman(s, actor))
     out.push(
       ...tarotActions(s, actor, offer),
-      ...wildernessActions(s, actor, offer),
-      ...fuseOffers(s, actor, offer, canReach),
-      ...shrineOffers(s, actor, offer),
+      ...packHumanActions(s, actor, { offer, canReach }),
     );
   out.push(...buryOffers(s, actor, offer, nameOf));
   out.push(...cutOffers(s, actor, offer, nameOf));
@@ -521,16 +513,13 @@ const ROOM_LOCKED = new Set([
   "ask",
   "read",
   "cut",
-  "expedition",
-  "fuse",
-  "shrine",
 ]);
 function roomLocked(s, here, actor, actions) {
   if (!s.standoffs.some((c) => c.location === here)) return actions;
   const conflict = standoffFor(s, actor);
   return actions.filter(
     (a) =>
-      !ROOM_LOCKED.has(a.kind) ||
+      !(ROOM_LOCKED.has(a.kind) || isPackRoomLocked(a.kind)) ||
       (a.kind === "drop" && !a.item) ||
       (a.kind === "give" &&
         conflict?.item === a.item &&

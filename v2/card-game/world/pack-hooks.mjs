@@ -1,0 +1,170 @@
+import { RADIO_ITEM } from "../radio-item.mjs";
+import { settleAcademy } from "./academy.mjs";
+import { nameOf } from "./catalog.mjs";
+import { settleStrandedWayfinder } from "./elysium-travel.mjs";
+import { settleHouses } from "./escort.mjs";
+import { applyFuse, applyShrineExchange, fuseOffers, shrineOffers } from "./gems.mjs";
+import {
+  applyWildernessAction,
+  recordListenerOffering,
+  shareWildernessGossip,
+  validWilderness,
+  wildernessActions,
+  wildernessDoor,
+} from "./wilderness.mjs";
+
+const builtinHooks = [
+  {
+    id: "ratiradio",
+    verbs: ["radio"],
+    itemActions(s, actor, id, item, { offer, canReach }) {
+      if (id !== RADIO_ITEM || !canReach(s, actor, id)) return [];
+      const on = item.radioOn !== true;
+      return [{
+        ...offer(
+          "radio",
+          actor,
+          id,
+          null,
+          `${nameOf(actor)} turns the Portable Radio ${on ? "on" : "off"}.`,
+          [id],
+        ),
+        key: `radio:${actor}:${id}:${on ? "on" : "off"}`,
+        radioOn: on,
+        label: `Turn ${on ? "on" : "off"}`,
+      }];
+    },
+    applyAction(s, action) {
+      if (action.kind !== "radio") return null;
+      s.items[RADIO_ITEM].radioOn = action.radioOn;
+      return { text: action.text };
+    },
+  },
+  {
+    id: "elysium",
+    settleBeforeHeld(s) {
+      settleStrandedWayfinder(s);
+    },
+  },
+  {
+    id: "greek-drama",
+    settleBeforeGuards(s) {
+      settleHouses(s);
+    },
+    settleAfterExits(before, next, ctx) {
+      if (ctx) settleAcademy(before, next, ctx.exact, ctx.onAcademyOpen);
+      else settleAcademy(before, next);
+    },
+  },
+  {
+    id: "wilderness",
+    verbs: ["expedition", "fuse", "shrine"],
+    roomLockedVerbs: ["expedition", "fuse", "shrine"],
+    blocksMove(_s, from, to) {
+      return wildernessDoor(from, to);
+    },
+    humanActions(s, actor, { offer, canReach }) {
+      return [
+        ...wildernessActions(s, actor, offer),
+        ...fuseOffers(s, actor, offer, canReach),
+        ...shrineOffers(s, actor, offer),
+      ];
+    },
+    applyAction(s, action, { consumeItem }) {
+      if (action.kind === "expedition")
+        return { text: applyWildernessAction(s, action, { consumeItem }) };
+      if (action.kind === "fuse")
+        return { text: applyFuse(s, action) };
+      if (action.kind === "shrine")
+        return { text: applyShrineExchange(s, action) };
+      return null;
+    },
+    onTalk(s, actor, target) {
+      shareWildernessGossip(s, target, actor);
+      shareWildernessGossip(s, actor, target);
+    },
+    onKeptGive(s, _actor, target, item) {
+      if (target === "listener") recordListenerOffering(s, item);
+    },
+    validate(s, fail) {
+      if (!validWilderness(s)) fail("wilderness");
+    },
+  },
+];
+
+const hooks = [...builtinHooks];
+
+export const packHooks = () => [...hooks];
+
+export function registerPackHook(hook) {
+  if (!hook || typeof hook.id !== "string" || !hook.id)
+    throw new Error("A pack hook needs a non-empty id.");
+  const index = hooks.findIndex((entry) => entry.id === hook.id);
+  if (index >= 0) hooks[index] = hook;
+  else hooks.push(hook);
+  return hook;
+}
+
+export function unregisterPackHook(id) {
+  const index = hooks.findIndex((entry) => entry.id === id);
+  if (index >= 0) hooks.splice(index, 1);
+}
+
+export function isPackHookVerb(verb) {
+  return hooks.some((hook) => hook.verbs?.includes(verb));
+}
+
+export function isPackRoomLocked(kind) {
+  return hooks.some((hook) => hook.roomLockedVerbs?.includes(kind));
+}
+
+export function validatePackHooks(s, fail) {
+  for (const hook of hooks) hook.validate?.(s, fail);
+}
+
+export function packBlocksMove(s, from, to, actor) {
+  return hooks.some((hook) => Boolean(hook.blocksMove?.(s, from, to, actor)));
+}
+
+export function packItemActions(s, actor, id, item, ctx) {
+  const out = [];
+  for (const hook of hooks)
+    if (hook.itemActions) out.push(...hook.itemActions(s, actor, id, item, ctx));
+  return out;
+}
+
+export function packHumanActions(s, actor, ctx) {
+  const out = [];
+  for (const hook of hooks)
+    if (hook.humanActions) out.push(...hook.humanActions(s, actor, ctx));
+  return out;
+}
+
+export function applyPackHookAction(s, action, ctx) {
+  for (const hook of hooks) {
+    if (!hook.applyAction) continue;
+    const result = hook.applyAction(s, action, ctx);
+    if (result) return result;
+  }
+  return null;
+}
+
+export function runPackTalkHooks(s, actor, target) {
+  for (const hook of hooks) hook.onTalk?.(s, actor, target);
+}
+
+export function runPackKeptGiveHooks(s, actor, target, item) {
+  for (const hook of hooks) hook.onKeptGive?.(s, actor, target, item);
+}
+
+export function settlePackBeforeGuards(s) {
+  for (const hook of hooks) hook.settleBeforeGuards?.(s);
+}
+
+export function settlePackBeforeHeld(s) {
+  for (const hook of hooks) hook.settleBeforeHeld?.(s);
+}
+
+export function settlePackAfterExits(before, next, ctx) {
+  for (const hook of hooks) hook.settleAfterExits?.(before, next, ctx);
+}

@@ -59,7 +59,7 @@ import { stationTargets } from "./station.mjs";
 import { REFUSAL_REASONS, REFUSED_VERBS } from "./social.mjs";
 import { laneFactText } from "./lanes.mjs";
 import { DEFEATS_TO_SEND_HOME, fightersOf } from "./standoffs.mjs";
-import { validWilderness } from "./wilderness.mjs";
+import { isPackHookVerb, validatePackHooks } from "./pack-hooks.mjs";
 import { validGems } from "./gems.mjs";
 
 const homeGates = forest.homeGates;
@@ -484,7 +484,6 @@ export function validateWorld(s) {
   if (!validDisabledPacks(s.disabledPacks)) fail("disabled-packs");
   let seq = 0;
   const verbs = [
-    "radio",
     "want_met",
     "accompany",
     "threaten",
@@ -517,9 +516,6 @@ export function validateWorld(s) {
     "choose",
     "use",
     "read",
-    "expedition",
-    "fuse",
-    "shrine",
   ];
   const cast = castIds,
     entities = entityIds;
@@ -556,7 +552,8 @@ export function validateWorld(s) {
     if (e.departureTo && e.arrivalFrom) fail(`log:${e.seq}:speech-move`);
     if (e.actorId != null && !actorIds.includes(e.actorId)) fail(`log:${e.seq}:actor`);
     if (e.locationId != null && !Object.hasOwn(places, e.locationId)) fail(`log:${e.seq}:location`);
-    if (e.verb != null && !verbs.includes(e.verb)) fail(`log:${e.seq}:verb`);
+    if (e.verb != null && !verbs.includes(e.verb) && !isPackHookVerb(e.verb))
+      fail(`log:${e.seq}:verb`);
     if (!validCraftEvent(s, e)) fail(`log:${e.seq}:craft`);
     if (!validListenerEvent(s, e)) fail(`log:${e.seq}:listener-event`);
     if (
@@ -675,6 +672,6 @@ export function validateWorld(s) {
     )
       fail(`log:${e.seq}:items`);
   }
-  if (!validWilderness(s)) fail("wilderness");
+  validatePackHooks(s, fail);
   return s;
 }
