@@ -69,6 +69,7 @@
 "v2/card-game/moved-homes.json",
 "v2/card-game/narrative.mjs",
 "v2/card-game/offer-chance.mjs",
+"v2/card-game/pack-art-schema.mjs",
 "v2/card-game/pack-choice-schema.mjs",
 "v2/card-game/pack-items-schema.mjs",
 "v2/card-game/pack-items.mjs",

@@ -35,3 +35,16 @@ fn a_card_lists_its_missing_drawings_in_order() {
     let (_, book) = card(&packs, "", "book").unwrap();
     assert!(slots(&packs, "book", false, book, &game, &|_| false).is_empty());
 }
+
+#[test]
+fn a_card_takes_its_own_art_revision_or_its_packs() {
+    let packs = json!([
+        {"id":"school","art":{"revision":3,"cards":{"yard":5}},
+         "avatars":{"kid":{}},"items":{"book":{}},"places":{"yard":{}}},
+        {"id":"forest","avatars":{"owl":{}}}]);
+    assert_eq!(revision(&packs, "kid"), 3);
+    assert_eq!(revision(&packs, "book"), 3);
+    assert_eq!(revision(&packs, "yard"), 5);
+    assert_eq!(revision(&packs, "owl"), 0);
+    assert_eq!(revision(&packs, "nobody"), 0);
+}

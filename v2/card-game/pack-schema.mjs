@@ -10,7 +10,7 @@ import { academyRoom } from "./world/academy-layout.mjs";
 import { makePeaceOk, warConditionOk, warProblems } from "./pack-wars.mjs";
 import { FORM_KEYS, castListOk, formConditionOk, heirloomOk, idListOk, poseFormOk, prophesiesOk } from "./pack-schema-forms.mjs";
 import { LOOT_ITEM_FIELDS, itemLevelConditionOk, lootProblems } from "./pack-loot-schema.mjs";
-
+import { artProblems } from "./pack-art-schema.mjs";
 export { laneProblems, MAX_LANES } from "./pack-transport-schema.mjs";
 
 export const PACK_SCHEMA_VERSION = 1;
@@ -263,11 +263,11 @@ export function packProblems(
       "places", "fixtures", "avatars", "bridge", "values", "crossings", "items",
       "routes", "sections", "choices", "works", "tone", "continuity", "coverage",
       "release", "sources", "observations", "transports", "recital", "storyQuests",
-      "topics", "situations", "specials", "hiding", "kits", "factions", "wars", "lootTables",
+      "topics", "situations", "specials", "hiding", "kits", "factions", "wars", "lootTables", "art",
     ]),
     "has an unknown top-level field",
   );
-  problems.push(...warProblems(pack));
+  problems.push(...warProblems(pack), ...artProblems(pack));
   problems.push(
     ...observationProblems(pack.observations, {
       items: Object.keys(pack.items || {}),
