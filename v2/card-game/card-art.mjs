@@ -1,4 +1,5 @@
 import { accountRevision } from "./account-revision.mjs";
+import { createElysiumPortrait, UNNAMED_ELYSIUM_RESIDENT } from "./elysium-portrait.mjs";
 import { levelTier } from "./level-tiers.mjs";
 import { packPeople, packThings } from "./pack-registry.mjs";
 import { standoffFor } from "./rules.mjs";
@@ -130,7 +131,7 @@ export function createCardArt(worldId, redraw, send = (...a) => fetch(...a)) {
     if (index.failed !== undefined) return;
     ({ on, price } = index);
     drawings.clear();
-    for (const { card, slot, sha } of index.drawings)
+    for (const { card, slot, sha } of index.drawings ?? [])
       drawings.set(card, drawn(card).set(slot, sha));
     changed();
   }
@@ -188,4 +189,20 @@ export function createCardArt(worldId, redraw, send = (...a) => fetch(...a)) {
       return { ...shown, press };
     },
   };
+}
+
+export { UNNAMED_ELYSIUM_RESIDENT };
+export function createDrawnPortraits(worldId, redraw, saveKey) {
+  const portraits = createElysiumPortrait(worldId, redraw, saveKey);
+  const drawings = createCardArt(worldId, redraw);
+  return Object.create(portraits, {
+    drawings: { value: drawings },
+    key: { get: () => `${portraits.key}.${drawings.key}` },
+    sync: {
+      value(world) {
+        drawings.observe(world);
+        portraits.sync(world);
+      },
+    },
+  });
 }

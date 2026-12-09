@@ -64,7 +64,6 @@ export function createActionPanel({
   reducedMotion,
   node,
   elysiumPortrait,
-  cardDrawings,
   pack,
   getWorld,
   getSelected,
@@ -766,7 +765,7 @@ export function createActionPanel({
       } else panel.dataset.cardTap = "hint";
     }
     const draw =
-      !rested && viewed && !cardIsCovered(viewed) && cardDrawings.button(world, viewed);
+      !rested && viewed && !cardIsCovered(viewed) && elysiumPortrait.drawings.button(world, viewed);
     if (draw) {
       const button = node("button", draw.label, "card-action");
       button.type = "button";
