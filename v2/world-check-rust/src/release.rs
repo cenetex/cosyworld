@@ -7,6 +7,8 @@ use std::path::Path;
 
 #[derive(Deserialize)]
 struct Situation {
+    #[serde(default, rename = "stemPrefix")]
+    stem_prefix: String,
     #[serde(default)]
     encounters: BTreeMap<String, Encounter>,
     #[serde(default)]
@@ -52,6 +54,7 @@ pub(super) fn add_situation_choices(pack: &mut Pack, directory: &Path) -> Result
     let mut added_items = Vec::new();
     for path in paths {
         let Situation {
+            stem_prefix,
             encounters,
             choices,
             items,
@@ -90,7 +93,7 @@ pub(super) fn add_situation_choices(pack: &mut Pack, directory: &Path) -> Result
             ]));
         }
         for (work, encounter) in encounters {
-            let stem = format!("greek-story-{}", encounter.stem.as_deref().unwrap_or(&work));
+            let stem = format!("{stem_prefix}{}", encounter.stem.as_deref().unwrap_or(&work));
             for (suffix, subject) in [
                 ("hear", "first"),
                 ("first-answer", "first"),
