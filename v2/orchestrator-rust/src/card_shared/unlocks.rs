@@ -3,7 +3,7 @@
 //! the pick is passed on `create`, so the seeded world records it and replay
 //! never reads this table. A committed Talk's `unlock` line adds the avatar
 //! for the talker's passkey here and opens that avatar's own world.
-use super::full_world::{actor_id, actor_index};
+use super::full_world::{actor_id, actor_index, World};
 use super::store::{sql_error, Result};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
@@ -70,6 +70,40 @@ pub(super) fn ids(c: &Connection, user: &str) -> Result<Value> {
         .filter(|a| open[*a])
         .map(actor_id)
         .collect::<Vec<_>>()))
+}
+pub(super) fn gift(c: &Connection, id: &str, w: &World, user: &str) -> Result<Option<usize>> {
+    if super::bindings::owner(c, id, user)?
+        || super::bindings::mine(c, id, user)?.is_some()
+        || super::store::member(c, id, user)?.is_some()
+    {
+        return Ok(None);
+    }
+    let gone = |a: usize| -> bool {
+        let named = |v: &Value| v.as_str() == Some(actor_id(a));
+        w.game["hidden"].as_str() == Some(actor_id(a))
+            || w.game["absent"]
+                .as_array()
+                .is_some_and(|l| l.iter().any(named))
+    };
+    let mut empty = vec![];
+    for a in 0..8 {
+        if w.claimed[a] == 0 && !gone(a) && super::bindings::holder(c, id, a)?.is_none() {
+            empty.push(a);
+        }
+    }
+    let open = unlocked(c, user)?;
+    if empty.iter().any(|a| open[*a]) {
+        return Ok(None);
+    }
+    Ok(empty.first().copied())
+}
+pub(super) fn grant(c: &Connection, user: &str, a: usize, world: &str) -> Result<()> {
+    c.execute(
+        "INSERT OR IGNORE INTO card_unlocks(user,actor,world) VALUES(?,?,?)",
+        params![user, a, world],
+    )
+    .map_err(sql_error)?;
+    Ok(())
 }
 // A claim or a new world needs the avatar unlocked.
 pub(super) fn require(c: &Connection, user: &str, a: usize) -> Result<()> {

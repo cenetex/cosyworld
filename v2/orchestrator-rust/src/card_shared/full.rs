@@ -600,6 +600,9 @@ pub(super) fn run(
     }
     if b.op == "claim" {
         let a = actor_index(b.avatar.as_deref().ok_or("Choose an avatar.")?)?;
+        if unlocks::gift(c, id, &w, u)? == Some(a) {
+            unlocks::grant(c, u, a, id)?;
+        }
         unlocks::require(c, u, a)?;
         let seated = member.and_then(|m| usize::try_from(m).ok());
         match seated.or(bindings::mine(c, id, u)?) {

@@ -549,8 +549,9 @@ pub(super) fn snapshot_world(
         let mine = super::bindings::mine(c, id, user)?.map(actor_id);
         // The seed names the world on a friend's link (#1877).
         let seed = name_seed(c, id)?;
+        let gift = super::unlocks::gift(c, id, w, user)?.map(actor_id);
         return Ok(
-            json!({"id":id,"actor":null,"claimed":w.claimed,"bound":bound,"holders":holders,"mine":mine,"owner":owner,"seed":seed,"now":now,"version":w.version}),
+            json!({"id":id,"actor":null,"claimed":w.claimed,"bound":bound,"holders":holders,"mine":mine,"owner":owner,"seed":seed,"gift":gift,"now":now,"version":w.version}),
         );
     };
     let a = usize::try_from(a)
