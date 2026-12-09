@@ -19,7 +19,6 @@ await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({ headless: true });
 const words = {
-  vale: "May I read the writ? I want to understand what the city has allowed.",
   "greek-guard":
     "Creon lets the household bury the brother beyond the gate. Read it before you go.",
 };
@@ -135,14 +134,16 @@ try {
       await selectCard(page, "greek-creon-writ");
       await readyActionButton(page, "ask").click();
       await page.waitForFunction(() => window.story?.input);
+      const speaker = await page.evaluate(() => window.story.input.speakers[0]);
+      assert.equal(speaker, "greek-guard");
       await page.evaluate(
-        (text) => window.story.line("vale", text),
-        words.vale,
+        (text) => window.story.line("greek-guard", text),
+        words["greek-guard"],
       );
       await page.waitForFunction(
         () =>
           document.querySelector("#speaker-portrait").dataset.entity ===
-            "vale" &&
+            "greek-guard" &&
           document.querySelector("#dialogue-text").textContent.length > 0,
       );
       if (choice === "take") await selectCard(page, "cloth");
@@ -160,13 +161,14 @@ try {
         (key) => JSON.parse(localStorage.getItem(key)),
         key,
       );
-      await page.evaluate((words) => {
-        window.story.line("greek-guard", words["greek-guard"]);
-        window.story.finish(
-          Object.entries(words).map(([id, text]) => ({ id, text })),
-        );
-      }, words);
+      await page.evaluate(
+        (text) => window.story.finish([{ id: "greek-guard", text }]),
+        words["greek-guard"],
+      );
       if (choice === "take") {
+        await page.waitForFunction(
+          () => document.querySelector("#hand").dataset.cooling === "false",
+        );
         await readyActionButton(page, "take").click();
         await page.waitForFunction(
           (key) =>
