@@ -1040,16 +1040,31 @@ mod tests {
         assert_eq!(value["by_model"]["openai/gpt-6-luna"]["fallbacks"], 1);
         // A flagged line is spoken, and its flag is counted apart.
         assert_eq!(value["by_model"]["openai/gpt-6-luna"]["spoken"], 1);
-        assert_eq!(value["by_model"]["openai/gpt-6-luna"]["flagged"]["echoed brief"], 1);
-        assert_eq!(value["by_provider"]["openrouter"]["flagged"]["echoed brief"], 1);
+        assert_eq!(
+            value["by_model"]["openai/gpt-6-luna"]["flagged"]["echoed brief"],
+            1
+        );
+        assert_eq!(
+            value["by_provider"]["openrouter"]["flagged"]["echoed brief"],
+            1
+        );
         assert_eq!(value["flagged"]["echoed brief"], 1);
         assert!(value["rejections"].as_object().unwrap().is_empty());
         totals.record_rejection("gemma3:4b", "local", "instruction");
         totals.record_rejection("openai/gpt-6-luna", "openrouter", "empty");
         let after = totals.snapshot();
-        assert_eq!(after["by_model"]["gemma3:4b"]["rejections"]["instruction"], 1);
-        assert_eq!(after["by_provider"]["local"]["rejections"]["instruction"], 1);
-        assert_eq!(after["by_model"]["openai/gpt-6-luna"]["rejections"]["empty"], 1);
+        assert_eq!(
+            after["by_model"]["gemma3:4b"]["rejections"]["instruction"],
+            1
+        );
+        assert_eq!(
+            after["by_provider"]["local"]["rejections"]["instruction"],
+            1
+        );
+        assert_eq!(
+            after["by_model"]["openai/gpt-6-luna"]["rejections"]["empty"],
+            1
+        );
         assert_eq!(after["by_provider"]["openrouter"]["rejections"]["empty"], 1);
         let mut many = BTreeMap::new();
         for n in 0..30 {

@@ -86,8 +86,8 @@ pub(super) fn gift(c: &Connection, id: &str, w: &World, user: &str) -> Result<Op
                 .is_some_and(|l| l.iter().any(named))
     };
     let mut empty = vec![];
-    for a in 0..8 {
-        if w.claimed[a] == 0 && !gone(a) && super::bindings::holder(c, id, a)?.is_none() {
+    for (a, claimed) in w.claimed.iter().enumerate() {
+        if *claimed == 0 && !gone(a) && super::bindings::holder(c, id, a)?.is_none() {
             empty.push(a);
         }
     }
