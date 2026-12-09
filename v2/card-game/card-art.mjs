@@ -1,8 +1,6 @@
 import { accountRevision } from "./account-revision.mjs";
 import { createElysiumPortrait, UNNAMED_ELYSIUM_RESIDENT } from "./elysium-portrait.mjs";
-import { levelTier } from "./level-tiers.mjs";
-import { packPeople, packThings } from "./pack-registry.mjs";
-import { standoffFor } from "./rules.mjs";
+import { levelTier, packPeople, packThings, standoffFor } from "./rules.mjs";
 import { portrait } from "./scene.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
 
