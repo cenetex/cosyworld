@@ -8,9 +8,23 @@ FROM lukemathwalker/cargo-chef:0.1.77-rust-1-bookworm AS chef
 
 WORKDIR /app/v2/orchestrator-rust
 
+# Only Cargo manifests and Rust sources enter the Rust compile stages; runtime
+# JS/JSON bundles (content.json, narrator.js, authored-text.json) are packaged
+# in the assets stage below so content/narrator edits never invalidate Rust builds.
+FROM scratch AS rust-source
+
+COPY v2/orchestrator-rust/Cargo.toml v2/orchestrator-rust/Cargo.lock /app/v2/orchestrator-rust/
+COPY v2/orchestrator-rust/src/*.rs /app/v2/orchestrator-rust/src/
+COPY v2/orchestrator-rust/src/account_auth/*.rs /app/v2/orchestrator-rust/src/account_auth/
+COPY v2/orchestrator-rust/src/card_boot/*.rs /app/v2/orchestrator-rust/src/card_boot/
+COPY v2/orchestrator-rust/src/card_narrative/*.rs /app/v2/orchestrator-rust/src/card_narrative/
+COPY v2/orchestrator-rust/src/card_shared/*.rs /app/v2/orchestrator-rust/src/card_shared/
+COPY v2/orchestrator-rust/src/card_shared/sync/*.rs /app/v2/orchestrator-rust/src/card_shared/sync/
+COPY v2/orchestrator-rust/src/card_voices/*.rs /app/v2/orchestrator-rust/src/card_voices/
+
 FROM chef AS planner
 
-COPY v2/orchestrator-rust /app/v2/orchestrator-rust
+COPY --from=rust-source /app/v2/orchestrator-rust /app/v2/orchestrator-rust
 
 RUN cargo chef prepare --recipe-path /app/recipe.json
 
@@ -25,7 +39,7 @@ FROM dependencies AS build
 
 ARG CARGO_BUILD_JOBS=1
 
-COPY v2/orchestrator-rust /app/v2/orchestrator-rust
+COPY --from=rust-source /app/v2/orchestrator-rust /app/v2/orchestrator-rust
 
 # Keep the complete Cargo target between builds, including fingerprints and
 # local crate outputs. Seed a fresh cache from the dependency layer. Refresh

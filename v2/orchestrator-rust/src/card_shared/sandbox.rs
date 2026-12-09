@@ -11,7 +11,177 @@ use std::{
     time::{Duration, Instant},
 };
 
-const PRELUDE: &str = "globalThis.structuredClone = value => JSON.parse(JSON.stringify(value)); globalThis.Date = undefined; Math.random = () => { throw new Error('Randomness must come from the saved world.'); };";
+const PRELUDE: &str = "globalThis.Date = undefined; Math.random = () => { throw new Error('Randomness must come from the saved world.'); };";
+const CLONE_MAX_DEPTH: usize = 128;
+
+unsafe fn clone_js(
+    ctx: *mut qjs::JSContext,
+    val: qjs::JSValue,
+    depth: usize,
+) -> qjs::JSValue {
+    let tag = qjs::JS_VALUE_GET_NORM_TAG(val);
+    match tag {
+        qjs::JS_TAG_NULL | qjs::JS_TAG_BOOL | qjs::JS_TAG_INT | qjs::JS_TAG_STRING => {
+            qjs::JS_DupValue(ctx, val)
+        }
+        qjs::JS_TAG_FLOAT64 => {
+            let mut f = 0.0_f64;
+            if qjs::JS_ToFloat64(ctx, &mut f, val) < 0 {
+                return qjs::JS_EXCEPTION;
+            }
+            if !f.is_finite() {
+                qjs::JS_NULL
+            } else if f == 0.0 {
+                qjs::JS_MKVAL(qjs::JS_TAG_INT, 0)
+            } else {
+                qjs::JS_DupValue(ctx, val)
+            }
+        }
+        qjs::JS_TAG_OBJECT => {
+            if depth > CLONE_MAX_DEPTH {
+                return qjs::JS_ThrowRangeError(ctx, c"Maximum clone depth exceeded".as_ptr());
+            }
+            if qjs::JS_IsArray(val) {
+                let len_val = qjs::JS_GetPropertyStr(ctx, val, c"length".as_ptr());
+                if qjs::JS_IsException(len_val) {
+                    return qjs::JS_EXCEPTION;
+                }
+                let mut len = 0_u64;
+                let rc = qjs::JS_ToIndex(ctx, &mut len, len_val);
+                qjs::JS_FreeValue(ctx, len_val);
+                if rc < 0 {
+                    return qjs::JS_EXCEPTION;
+                }
+                if len > u32::MAX as u64 {
+                    return qjs::JS_ThrowRangeError(ctx, c"Array too large to clone".as_ptr());
+                }
+                let out = qjs::JS_NewArray(ctx);
+                if qjs::JS_IsException(out) {
+                    return qjs::JS_EXCEPTION;
+                }
+                for i in 0..len as u32 {
+                    let elem = qjs::JS_GetPropertyUint32(ctx, val, i);
+                    if qjs::JS_IsException(elem) {
+                        qjs::JS_FreeValue(ctx, out);
+                        return qjs::JS_EXCEPTION;
+                    }
+                    let elem_tag = qjs::JS_VALUE_GET_NORM_TAG(elem);
+                    let cloned = if elem_tag == qjs::JS_TAG_UNDEFINED
+                        || elem_tag == qjs::JS_TAG_SYMBOL
+                        || qjs::JS_IsFunction(ctx, elem)
+                    {
+                        qjs::JS_NULL
+                    } else {
+                        clone_js(ctx, elem, depth + 1)
+                    };
+                    qjs::JS_FreeValue(ctx, elem);
+                    if qjs::JS_IsException(cloned) {
+                        qjs::JS_FreeValue(ctx, out);
+                        return qjs::JS_EXCEPTION;
+                    }
+                    if qjs::JS_DefinePropertyValueUint32(
+                        ctx,
+                        out,
+                        i,
+                        cloned,
+                        qjs::JS_PROP_C_W_E as i32,
+                    ) < 0
+                    {
+                        qjs::JS_FreeValue(ctx, out);
+                        return qjs::JS_EXCEPTION;
+                    }
+                }
+                return out;
+            }
+            let out = qjs::JS_NewObject(ctx);
+            if qjs::JS_IsException(out) {
+                return qjs::JS_EXCEPTION;
+            }
+            let mut tab: *mut qjs::JSPropertyEnum = std::ptr::null_mut();
+            let mut len = 0_u32;
+            let flags = (qjs::JS_GPN_STRING_MASK | qjs::JS_GPN_ENUM_ONLY) as i32;
+            if qjs::JS_GetOwnPropertyNames(ctx, &mut tab, &mut len, val, flags) < 0 {
+                qjs::JS_FreeValue(ctx, out);
+                return qjs::JS_EXCEPTION;
+            }
+            let free_tab = |tab: *mut qjs::JSPropertyEnum, len: u32| {
+                if !tab.is_null() {
+                    for j in 0..len {
+                        qjs::JS_FreeAtom(ctx, (*tab.add(j as usize)).atom);
+                    }
+                    qjs::js_free(ctx, tab.cast());
+                }
+            };
+            for i in 0..len {
+                let atom = (*tab.add(i as usize)).atom;
+                let prop = qjs::JS_GetProperty(ctx, val, atom);
+                if qjs::JS_IsException(prop) {
+                    free_tab(tab, len);
+                    qjs::JS_FreeValue(ctx, out);
+                    return qjs::JS_EXCEPTION;
+                }
+                let prop_tag = qjs::JS_VALUE_GET_NORM_TAG(prop);
+                if prop_tag == qjs::JS_TAG_UNDEFINED
+                    || prop_tag == qjs::JS_TAG_SYMBOL
+                    || qjs::JS_IsFunction(ctx, prop)
+                {
+                    qjs::JS_FreeValue(ctx, prop);
+                    continue;
+                }
+                let cloned = clone_js(ctx, prop, depth + 1);
+                qjs::JS_FreeValue(ctx, prop);
+                if qjs::JS_IsException(cloned) {
+                    free_tab(tab, len);
+                    qjs::JS_FreeValue(ctx, out);
+                    return qjs::JS_EXCEPTION;
+                }
+                if qjs::JS_DefinePropertyValue(ctx, out, atom, cloned, qjs::JS_PROP_C_W_E as i32)
+                    < 0
+                {
+                    free_tab(tab, len);
+                    qjs::JS_FreeValue(ctx, out);
+                    return qjs::JS_EXCEPTION;
+                }
+            }
+            free_tab(tab, len);
+            out
+        }
+        _ => qjs::JS_UNDEFINED,
+    }
+}
+
+unsafe extern "C" fn native_structured_clone(
+    ctx: *mut qjs::JSContext,
+    _this: qjs::JSValue,
+    argc: std::ffi::c_int,
+    argv: *mut qjs::JSValue,
+) -> qjs::JSValue {
+    if argc < 1 {
+        return qjs::JS_UNDEFINED;
+    }
+    clone_js(ctx, *argv, 0)
+}
+
+fn install_structured_clone(ctx: &Ctx) -> rquickjs::Result<()> {
+    let raw = ctx.as_raw().as_ptr();
+    unsafe {
+        let global = qjs::JS_GetGlobalObject(raw);
+        let func = qjs::JS_NewCFunction2(
+            raw,
+            Some(native_structured_clone),
+            c"structuredClone".as_ptr(),
+            1,
+            qjs::JSCFunctionEnum_JS_CFUNC_generic,
+            0,
+        );
+        let rc = qjs::JS_SetPropertyStr(raw, global, c"structuredClone".as_ptr(), func);
+        qjs::JS_FreeValue(raw, global);
+        if rc < 0 {
+            return Err(Error::Exception);
+        }
+    }
+    Ok(())
+}
 const KEPT: usize = 8;
 const FLAGS: i32 = (qjs::JS_EVAL_TYPE_GLOBAL | qjs::JS_EVAL_FLAG_STRICT) as i32;
 const TIMEOUT: Duration = Duration::from_secs(if cfg!(test) { 10 } else { 2 });
@@ -61,7 +231,10 @@ impl Sandbox {
             expired
         })));
         let context = Context::full(&runtime)?;
-        context.with(|ctx| ctx.eval::<(), _>(PRELUDE))?;
+        context.with(|ctx| {
+            install_structured_clone(&ctx)?;
+            ctx.eval::<(), _>(PRELUDE)
+        })?;
         Ok(Self {
             context,
             runtime,

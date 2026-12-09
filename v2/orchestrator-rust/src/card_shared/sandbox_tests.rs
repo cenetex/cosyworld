@@ -120,3 +120,58 @@ fn warm_pool_reuses_runtimes_evicts_on_fault_and_matches_cold() {
     let _ = engine::call_rules(v, src, &pack, &input).unwrap();
     assert_eq!(engine::call_rules(v, src, &pack, &input).unwrap(), cold);
 }
+
+#[test]
+fn native_structured_clone_matches_json_roundtrip_and_detaches_mutation() {
+    let busy: Value =
+        serde_json::from_str(&played_save("test/helpers/long-play.mjs", "busyDusk()")).unwrap();
+    let busy_json = busy.to_string();
+    let sb = sandbox::Sandbox::new().unwrap();
+    sb.context.with(|ctx| {
+        let parsed = ctx.json_parse(busy_json.as_str()).unwrap();
+        ctx.globals().set("busy", parsed).unwrap();
+        let script = r#"
+            const nativeClone = structuredClone(busy);
+            const jsonClone = JSON.parse(JSON.stringify(busy));
+            if (JSON.stringify(nativeClone) !== JSON.stringify(jsonClone))
+                throw new Error("busy world mismatch");
+            nativeClone.turn = -999;
+            nativeClone.log.push({ seq: -1 });
+            if (busy.turn === -999 || busy.log.length === nativeClone.log.length)
+                throw new Error("clone mutated source");
+
+            const edge = {
+                a: 1,
+                b: -0,
+                c: NaN,
+                d: Infinity,
+                e: -Infinity,
+                f: undefined,
+                g: null,
+                h: [1, undefined, () => {}, Symbol("x"), { nested: undefined, ok: "hi" }],
+                fn: () => 42,
+                sym: Symbol("s"),
+                emptyObj: {},
+                emptyArr: [],
+            };
+            const ec = structuredClone(edge);
+            const ej = JSON.parse(JSON.stringify(edge));
+            if (JSON.stringify(ec) !== JSON.stringify(ej))
+                throw new Error("edge mismatch: " + JSON.stringify(ec) + " vs " + JSON.stringify(ej));
+            if ("f" in ec || "fn" in ec || "sym" in ec || "nested" in ec.h[4])
+                throw new Error("undefined/function/symbol key survived");
+            if (Object.is(ec.b, -0))
+                throw new Error("-0 not normalized");
+
+            const cyc = {};
+            cyc.self = cyc;
+            let threw = false;
+            try { structuredClone(cyc); } catch (e) { threw = e instanceof RangeError; }
+            if (!threw) throw new Error("cyclic object did not throw RangeError");
+
+            "ok";
+        "#;
+        let out: String = ctx.eval(script).unwrap();
+        assert_eq!(out, "ok");
+    });
+}
