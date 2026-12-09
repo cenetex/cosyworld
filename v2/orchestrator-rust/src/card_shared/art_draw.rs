@@ -1,4 +1,4 @@
-use super::art::{begin, drawn, finish, seed, setting, OFF};
+use super::art::{begin, begin_own, drawn, finish, seed, setting, Drawn, FOREST, OFF};
 use super::store::{sql_error, Result};
 use crate::{generated_asset_budget::GeneratedAssetWriteGuard, AppState};
 use axum::{extract::State, http::HeaderMap, response::Response, Json};
@@ -6,7 +6,7 @@ use rusqlite::{params, OptionalExtension};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
-use std::{fs, sync::OnceLock};
+use std::{fs, sync::OnceLock, time::Duration};
 
 const TIERS: [(i64, &str); 5] = [
     (21, "mythic"),
@@ -36,16 +36,19 @@ const KINDS: [(&str, &str, &str); 3] = [
     ("location", "places", "backdrop"),
 ];
 
+fn open(allowed: &str, pack: &Value) -> bool {
+    allowed.is_empty()
+        || allowed
+            .split(',')
+            .any(|p| Some(p.trim()) == pack["id"].as_str())
+}
+
 fn card<'a>(packs: &'a Value, allowed: &str, id: &str) -> Option<(&'static str, &'a Value, bool)> {
     packs.as_array()?.iter().find_map(|pack| {
-        let open = allowed.is_empty()
-            || allowed
-                .split(',')
-                .any(|p| Some(p.trim()) == pack["id"].as_str());
         let (kind, found) = KINDS
             .iter()
             .find_map(|(kind, group, _)| Some((*kind, pack[*group].get(id)?)))?;
-        open.then_some((kind, found, pack["art"]["reference"] == true))
+        open(allowed, pack).then_some((kind, found, pack["art"]["reference"] == true))
     })
 }
 
@@ -270,6 +273,82 @@ async fn paint(
     .await
     .map_err(|e| e.to_string())??;
     Ok(sha)
+}
+
+fn own_job(
+    c: &rusqlite::Connection,
+    packs: &Value,
+    (allowed, skip): (&str, &[(String, String)]),
+    (limit, seed, now): (i64, i64, i64),
+    authored: &dyn Fn(&str) -> bool,
+) -> Result<Option<(String, Job)>> {
+    let made: Vec<Drawn> = drawn(c)?;
+    let mut wanted = vec![];
+    for pack in packs.as_array().into_iter().flatten() {
+        let reference = pack["art"]["reference"] == true;
+        for (kind, group, _) in KINDS.iter().filter(|_| open(allowed, pack)) {
+            for (id, data) in pack[*group].as_object().into_iter().flatten() {
+                let current = revision(packs, id);
+                let missing = slots(packs, id, (kind, reference), data, &Value::Null, authored)
+                    .into_iter()
+                    .enumerate()
+                    .find(|(_, (slot, _))| {
+                        !skip.iter().any(|(card, tried)| card == id && tried == slot)
+                            && !made.iter().any(|(card, done, _, at)| {
+                                card == id && done == slot && *at >= current
+                            })
+                    });
+                if let Some((order, (slot, words))) = missing {
+                    wanted.push((order, id, *kind, data, slot, words, current));
+                }
+            }
+        }
+    }
+    let Some((_, id, kind, data, slot, words, current)) = wanted.into_iter().min_by_key(|w| w.0)
+    else {
+        return Ok(None);
+    };
+    let day = begin_own(c, limit, (id, &slot, current), seed, now)?;
+    Ok(Some((
+        id.clone(),
+        (kind, data.clone(), slot, words, day, current),
+    )))
+}
+
+async fn draw_own(state: &AppState, limit: i64, skip: &mut Vec<(String, String)>) {
+    let authored = |path: &str| cosyworld_orchestrator::card_assets::get(path).is_some();
+    let job = super::db(state).and_then(|c| {
+        let allowed = setting("COSYWORLD_ART_PACKS");
+        let when = (limit, seed(), super::now());
+        own_job(&c, packs(), (&allowed, skip), when, &authored)
+    });
+    let Ok(Some((card, job))) = job else {
+        return;
+    };
+    let painted = paint(state, FOREST, &card, &job).await;
+    if let Err(code) = &painted {
+        tracing::warn!(%code, %card, slot = %job.2, "the forest's drawing failed");
+        skip.push((card.clone(), job.2.clone()));
+    }
+    if let Ok(c) = super::db(state) {
+        let sha = painted.as_deref().ok();
+        finish(&c, FOREST, &card, &job.2, job.5, job.4, sha);
+    }
+}
+
+pub(super) fn start_own(state: &AppState) {
+    let state = state.clone();
+    tokio::spawn(async move {
+        let mut tick = tokio::time::interval(Duration::from_secs(600));
+        let mut skip = vec![];
+        loop {
+            tick.tick().await;
+            let limit = setting("COSYWORLD_ART_AUTO_PER_DAY").parse().unwrap_or(0);
+            if limit > 0 && seed() > 0 {
+                draw_own(&state, limit, &mut skip).await;
+            }
+        }
+    });
 }
 
 pub(super) async fn draw(
