@@ -370,7 +370,6 @@
     "body .card-frame[data-raised=\"true\"] { transform: translateY(-10px); z-index: 3 }",
     "body .card-frame[hidden] { display: none }",
     "body .card.avatar[data-sleeping=\"true\"] .art img { height: min(calc(76% / var(--figure-height,1)),calc(90cqi / var(--silhouette-width,1) / var(--figure-ratio,1))); left: 50%; top: 50%; translate: calc(-100% * var(--figure-center-x,0.5)) calc(-100% * var(--figure-center-y,0.5)) }",
-    "body .card.drag-over { outline: 2px solid var(--gold) }",
     "body .card.fate-card .art { background: none }",
     "body .card.fate-card :is(.name,.card-level) { display: none }",
     "body .card.fate-card { background: transparent; border-radius: calc(var(--card-height) * 0.025); border: 0 }",

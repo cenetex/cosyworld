@@ -24,7 +24,7 @@ export function sameFace(a, b) {
     const copy = frame.cloneNode(true);
     copy.removeAttribute("style");
     for (const part of [copy, ...copy.querySelectorAll("*")]) {
-      for (const name of ["disabled", "draggable"]) part.removeAttribute(name);
+      part.removeAttribute("disabled");
       if (part.nodeName === "IMG") {
         const src = part.getAttribute?.("src");
         if (src) part.setAttribute("src", stripRetryParam(src));

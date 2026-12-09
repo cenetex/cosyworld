@@ -18,7 +18,6 @@ import {
   cardPlay,
   gateBoxLabel,
   playLabel,
-  sharedMeal,
 } from "./cards.mjs";
 import { locationDaylight } from "./daylight.mjs";
 import { packTapKind } from "./hand-state.mjs";
@@ -106,14 +105,11 @@ export function createHandCards({
   getWorld,
   getSelected,
   setSelected,
-  getDragging,
-  setDragging,
   getQuestOpen,
   setQuestOpen,
   getQuestFresh,
   setQuestFresh,
   setRestedChoice,
-  setSelectionRevision,
   setRowCollapsed,
   getRoomFan,
   setRoomFan,
@@ -154,14 +150,12 @@ export function createHandCards({
   skipPack,
   turnCard,
   choose,
-  selectCards,
   dropQueuedPlay,
   queueChoice,
   returnToLive,
   advanceFront,
   commitAction,
   render,
-  renderActions,
 }) {
   const questsInView = createQuestEntries();
   // Quests turned face up at least once: only these show their parts' tier
@@ -466,66 +460,6 @@ export function createHandCards({
       el.append(numeral);
     }
     el.addEventListener("click", () => choose(id));
-    el.draggable = !el.disabled && !hidden;
-    el.addEventListener("dragstart", (e) => {
-      const currentSelected = getSelected();
-      if (
-        selectionBlocked() ||
-        cardIsClosed(id) ||
-        (currentSelected.includes(id) && currentSelected.some(cardIsClosed))
-      ) {
-        e.preventDefault();
-        return;
-      }
-      const nextDragging = currentSelected.includes(id)
-        ? [...currentSelected]
-        : [id];
-      setDragging(nextDragging);
-      renderActions();
-      setSelectionRevision(getWorld().revision);
-      e.dataTransfer.setData("text/plain", JSON.stringify(nextDragging));
-      e.dataTransfer.effectAllowed = "move";
-    });
-    el.addEventListener("dragend", () => {
-      setDragging([]);
-      renderActions();
-    });
-    el.addEventListener("dragover", (e) => {
-      if (getDragging().length) {
-        e.preventDefault();
-        el.classList.add("drag-over");
-      }
-    });
-    el.addEventListener("dragleave", (e) => {
-      if (!el.contains(e.relatedTarget)) el.classList.remove("drag-over");
-    });
-    el.addEventListener("drop", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      el.classList.remove("drag-over");
-      const dragging = getDragging();
-      const currentWorld = getWorld();
-      if (
-        !selectionBlocked() &&
-        !cardIsClosed(id) &&
-        dragging.length &&
-        !dragging.includes(id)
-      ) {
-        dropQueuedPlay();
-        setRowCollapsed(false);
-        const withCard = [...dragging, id];
-        selectCards(
-          sharedMeal(currentWorld, withCard)
-            ? withCard
-            : places[dragging[0]] && places[id]
-              ? [id]
-              : [dragging[0], id],
-        );
-        setSelectionRevision(currentWorld.revision);
-        render();
-      }
-      setDragging([]);
-    });
     const frame = node("div", undefined, "card-frame");
     frame.dataset.raised = String(raised);
     frame.append(el);

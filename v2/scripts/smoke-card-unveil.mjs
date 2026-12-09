@@ -276,7 +276,7 @@ try {
       );
       assert.equal(await pond.getAttribute("data-unrevealed"), "true");
       assert.equal((await state()).turn, 0);
-      // Raise a real known partner before testing closed-pair drag suppression.
+      // Raise a real known partner before opening the closed pair.
       await selectCard(page, "vale");
       const held = await pressed();
       assert(held.includes("vale"));
@@ -309,10 +309,7 @@ try {
       assert.equal(await pond.getAttribute("data-unrevealed"), "true");
       assert.equal(await pond.getAttribute("aria-pressed"), "true");
       assert.deepEqual(await state(), before);
-      assert.equal(await page.locator('#hand [data-card="vale"]').evaluate((el) =>
-        el.dispatchEvent(new DragEvent("dragstart", {
-          bubbles: true, cancelable: true, dataTransfer: new DataTransfer(),
-        }))), false, "A known partner cannot drag a closed card into a play");
+      assert.equal(await page.locator('#hand [data-card="vale"]').getAttribute("draggable"), null, "A card cannot be dragged into a play");
       await page.evaluate(() => {
         document.querySelector("#card-actions [data-open-box]").click();
         // A rapid second tap must not execute the action replacing Open,
