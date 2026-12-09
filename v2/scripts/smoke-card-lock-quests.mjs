@@ -146,7 +146,7 @@ try {
         assert.match(await button.getAttribute("aria-label"), /^Accept quest\. /u);
       } else {
         assert.equal(await button.count(), 1);
-        assert.equal(await button.textContent(), "Locked");
+        assert.equal(await button.textContent(), "");
         assert(await button.isDisabled());
         assert.equal(
           await button.getAttribute("aria-label"),
@@ -157,35 +157,17 @@ try {
           await page.locator("#action-beat").getAttribute("data-card-tap"),
           "",
         );
-        const status = await button.evaluate((n) => {
-          const range = document.createRange();
-          range.selectNodeContents(n);
-          const text = range.getBoundingClientRect();
-          const panel = n.closest("#action-beat").getBoundingClientRect();
-          const style = getComputedStyle(n);
-          return {
-            font: style.fontSize,
-            right: panel.right - text.right,
-            bottom: panel.bottom - text.bottom,
-            divider: getComputedStyle(n.parentElement).display,
-          };
-        });
-        assert.equal(status.font, "10px");
-        assert(
-          Math.abs(status.right - 13) <= 2,
-          "same right inset as Continue",
+        assert.equal(
+          await button.evaluate((n) => getComputedStyle(n.parentElement).display),
+          "contents",
+          "no separate button row",
         );
-        assert(
-          status.bottom >= 5 && status.bottom <= 10,
-          "small bottom corner status",
-        );
-        assert.equal(status.divider, "contents", "no separate button row");
         await button.click({ force: true });
         await button.dispatchEvent("click");
         await page.locator(`#hand [data-card="${id}"]`).focus();
         await page.keyboard.press("Enter");
         await page.keyboard.press("Enter");
-        assert.equal(await button.textContent(), "Locked");
+        assert.equal(await button.textContent(), "");
         assert.equal(
           await page.locator('#card-actions [data-action="gate"]').count(),
           0,
@@ -221,7 +203,7 @@ try {
         await selectCard(page, "greek-antigone");
         await selectCard(page, id);
         assert.equal(await page.locator("#card-actions button").count(), 1);
-        assert.equal(await button.textContent(), "Locked");
+        assert.equal(await button.textContent(), "");
         assert.equal(
           await page.locator('#card-actions [data-blocked="asleep"]').count(),
           0,

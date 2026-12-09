@@ -215,7 +215,7 @@ describe("a refusal says why", () => {
     expect(priorRefusal(start, "vale", talk)).toBe("");
     const spoken = play(start, talk).state;
     expect(priorRefusal(spoken, "vale", talk)).toBe(
-      "You've already spoken to Pip, try again when something has changed.",
+      "Vale has already spoken to Pip.",
     );
     const nextDay = structuredClone(spoken);
     nextDay.turn += DAY_TURNS;
@@ -239,7 +239,7 @@ describe("a refusal says why", () => {
         ),
       ),
     ).toBe(
-      "You've already spoken to Socrates, try again when something has changed.",
+      "Vale has already spoken to Socrates.",
     );
     const escort = bellTable();
     escort.actors.moth.want = newWant("place", "clearing", 0);
@@ -259,7 +259,7 @@ describe("a refusal says why", () => {
         ),
       ),
     ).toBe(
-      "You've already spoken to Pip, try again when something has changed.",
+      "Vale has already spoken to Pip.",
     );
   });
 });
