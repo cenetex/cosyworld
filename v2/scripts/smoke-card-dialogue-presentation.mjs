@@ -25,7 +25,6 @@ const state = (page) =>
     return {
       panel: !q("#action-beat").hidden,
       buttons: q("#card-actions").children.length,
-      status: q("#play-status").hidden ? null : q("#play-status").textContent,
       strip: q(".beat-stack").dataset.action === "true",
       front: q("#speech-row").hidden ? null : q("#speech-row").dataset.beat,
       typing: q("#dialogue-advance").dataset.revealing === "true",
@@ -318,14 +317,13 @@ async function shared(width) {
   assert(back.selected.includes("lamp") && back.buttons > 0);
   await t.clickOff();
   await until(t.page, (s) => !s.panel && !s.selected.length, "click off");
-  // A refusal while a line types waits for the line.
+  // A refusal after its cards were let go says nothing.
   await playWait();
   await t.clickOff();
   commit("another-play");
   await t.waits(`shared ${width} refusal while typing`);
   await t.tap(t.page.locator("#speaker-portrait"));
-  const refused = await until(t.page, (s) => s.status, "refusal after line");
-  assert.match(refused.status, /^Not played: /);
+  await until(t.page, (s) => !s.panel && !s.typing && !s.thinking, "refusal after line");
   await t.shot("shared-refusal-after-line");
   assert.deepEqual(t.page.errors, []);
   await t.page.close();

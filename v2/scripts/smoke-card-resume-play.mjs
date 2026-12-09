@@ -120,7 +120,6 @@ try {
     assert.deepEqual(result.selected, held ? [held] : []);
     assert.equal(result.held, held);
     assert.deepEqual(result.lamp, world.items.lamp);
-    assert.equal(await page.locator("#play-status").isVisible(), false);
     await page.waitForFunction(() =>
       document
         .querySelector("#dialogue-text")

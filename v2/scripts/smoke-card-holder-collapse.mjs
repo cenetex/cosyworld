@@ -572,8 +572,9 @@ try {
         // The redraw drops a pointer's hover lift; measure without one. A
         // touch keeps its hover until the next tap, here on the dialogue,
         // which leaves the hand be.
-        if (width === 390) await page.locator("#dialogue-advance").tap();
-        else await page.mouse.move(1, 1);
+        if (width !== 390) await page.mouse.move(1, 1);
+        else if (await page.locator("#dialogue-advance").isVisible())
+          await page.locator("#dialogue-advance").tap();
         for (let beats = 0; beats < 6 && !(await action("wait").isVisible()); beats++)
           await page.locator("#dialogue-advance").click();
         await readyActionButton(page, "wait").waitFor();
@@ -591,7 +592,6 @@ try {
           localStorage.setItem(key, JSON.stringify(save));
         }, key);
         await page.waitForFunction(() => window.otherTabSaves > 0);
-        assert.equal(await page.locator("#play-status").isHidden(), true);
         assert.equal(await handExpanded(), "true", "another tab keeps it up");
         assert.deepEqual(await selected(), choice);
         await readyActionButton(page, "wait").waitFor();

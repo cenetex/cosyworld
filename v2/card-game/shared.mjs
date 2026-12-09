@@ -13,7 +13,6 @@ import { isDuplicateRefusal } from "./presentation.mjs";
 export const humanAvatars = roster.avatars;
 const $ = (id) => document.getElementById(id);
 let modal;
-// The table's status line, for errors outside the shared-world dialog.
 function ensureSharedStyle() {
   if (document.getElementById("shared-table-style")) return;
   const style = document.createElement("link");

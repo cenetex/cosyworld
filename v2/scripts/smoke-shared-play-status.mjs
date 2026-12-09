@@ -1,8 +1,7 @@
 // The player's own shared play is one Thinking card while it waits, which
 // cancels in two taps. Once it commits the reply types into the full-size
 // front card. A refused play says why on its own button while its cards stay
-// chosen (#2026), or briefly on the status line once they are not, and the
-// action beat fits a phone at 390x844, 320x568 and 200% text.
+// chosen (#2026) and nothing once they are not, and the action beat fits a phone at 390x844, 320x568 and 200% text.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -119,21 +118,6 @@ async function check(width) {
       });
     },
   );
-  // Nothing floats over the stage: only a refusal takes the action bar's
-  // status line.
-  const status = () =>
-    page.locator("#play-status").evaluate((element) => ({
-      text: element.hidden ? "" : element.textContent,
-      state: element.dataset.playStatus,
-    }));
-  const waitFor = (text) =>
-    page.waitForFunction(
-      (text) =>
-        text === ""
-          ? document.querySelector("#play-status").hidden
-          : document.querySelector("#play-status").textContent === text,
-      text,
-    );
   const wait = page.locator('#card-actions [data-action="wait"]');
   const thinkingIs = (text) =>
     page.waitForFunction((text) => {
@@ -199,7 +183,6 @@ async function check(width) {
     await thinkingIs("Thinking…");
     assert.equal(await page.locator("#speaker").innerText(), "Vale");
     assert(await page.locator(".action-panel").isHidden());
-    assert.equal((await status()).text, "");
     await page.screenshot({ path: resolve(output, `thinking-${width}.png`) });
     // The first tap asks; a pause, Escape or a tap elsewhere puts it back.
     await tapCard();
@@ -221,7 +204,6 @@ async function check(width) {
     await page.waitForFunction(
       () => document.querySelector(".action-panel").hidden,
     );
-    assert.equal((await status()).text, "");
     // The reply types into the full-size front card while the scene plays,
     // and nothing steps back in time without input.
     const key = queue[0].id;
@@ -285,7 +267,6 @@ async function check(width) {
     await page.keyboard.press("Escape");
     queue = [];
     history = [{ play: key, room: "station", lines: [] }];
-    assert.equal((await status()).text, "");
     assert.equal(world.turn, 1);
 
     await chooseWait();
@@ -297,7 +278,6 @@ async function check(width) {
     notice = stale;
     await seenByPage();
     await thinkingIs("");
-    assert.equal((await status()).text, "");
 
     // A play refused at the table after its cards were let go says nothing.
     await chooseWait();
@@ -309,10 +289,8 @@ async function check(width) {
     queue = [];
     notice = refusal;
     await page.waitForTimeout(2200);
-    assert.equal((await status()).text, "");
     await chooseWait();
     await wait.click();
-    await waitFor("");
 
     // Two taps withdraw a waiting play.
     await until(() => queue.length === 1);
@@ -359,7 +337,6 @@ async function check(width) {
     await page.reload();
     await page.waitForFunction(() => document.body.inert === false);
     await page.waitForTimeout(2200);
-    assert.equal((await status()).text, "");
     assert.deepEqual(errors, []);
     console.log(`Shared play status passed at ${width}px.`);
   } finally {
@@ -457,7 +434,6 @@ async function checkRefusalFits(width, height, zoom = 1) {
       return {
         label: button.textContent,
         disabled: button.ariaDisabled === "true",
-        status: document.querySelector("#play-status").hidden,
         spills: spills.map((el) => el.className || el.id),
         inView: panel.left >= 0 && panel.right <= innerWidth,
         repeats: ["Carry to Cosy Cottage", "Waiting for an update"].filter(
@@ -472,7 +448,6 @@ async function checkRefusalFits(width, height, zoom = 1) {
     assert.deepEqual(beat, {
       label: "Waiting for an update",
       disabled: true,
-      status: true,
       spills: [],
       inView: true,
       repeats: [],

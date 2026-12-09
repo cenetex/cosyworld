@@ -172,7 +172,6 @@ try {
                 animations: overlay?.getAnimations().map((a) => a.playState),
                 ghosts: document.querySelectorAll(".backdrop-fading").length,
                 action: document.querySelector("#card-actions")?.textContent,
-                status: document.querySelector("#play-status")?.textContent,
               };
             }, key)
             .catch(() => null);

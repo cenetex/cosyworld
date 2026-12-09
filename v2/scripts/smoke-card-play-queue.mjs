@@ -220,10 +220,7 @@ try {
         assert.equal(plays.length, 0);
         await play.click();
         assert.equal(await page.locator("#card-actions button").count(), 0);
-        const status = () => page.locator("#play-status").textContent();
-        assert.equal(await status(), "");
         await clearSelection(page);
-        assert.equal(await status(), "");
         await page.screenshot({
           path: new URL(`dropped-${width}-${stale}.png`, output).pathname,
         });
