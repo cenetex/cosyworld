@@ -2,11 +2,9 @@ export function resolveEscape({
   hasModal = false,
   abandonQuest = false,
   actionBeatHidden = true,
-  thinkingArmed = false,
   hasOpenHand = false,
 } = {}) {
   if (abandonQuest && !actionBeatHidden && !hasModal) return "cancel_abandon";
-  if (thinkingArmed) return "disarm_thinking";
   if (!hasModal && hasOpenHand) return "fold_hand";
   return "none";
 }

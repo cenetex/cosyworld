@@ -4,7 +4,11 @@ import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave, nameOf } from "../card-game/world.mjs";
 import { availableCards } from "../card-game/cards.mjs";
-import { readyActionButton, selectCard, settleHand } from "./card-browser-helpers.mjs";
+import {
+  readyActionButton,
+  selectCard,
+  settleHand,
+} from "./card-browser-helpers.mjs";
 import { SPEECH_OCCASIONS } from "../card-game/speech-occasions.mjs";
 
 const output = new URL("../../output/card-thinking/", import.meta.url);
@@ -21,8 +25,18 @@ try {
     world.actors.keeper.place = "pond";
     world.items.lamp.holder = "vale";
     world.items.oil.holder = "vale";
-    world.actors.moth.want = { kind: "item", target: "lamp", since: 0, refusals: 0 };
-    world.actors.keeper.want = { kind: "item", target: "oil", since: 0, refusals: 0 };
+    world.actors.moth.want = {
+      kind: "item",
+      target: "lamp",
+      since: 0,
+      refusals: 0,
+    };
+    world.actors.keeper.want = {
+      kind: "item",
+      target: "oil",
+      since: 0,
+      refusals: 0,
+    };
     const table = `thinking-${width}`;
     const key = `cosyworld.reflected-shore.v1.${table}`;
     const page = await browser.newPage({
@@ -59,7 +73,8 @@ try {
         hand: [...document.querySelectorAll("#hand .card.avatar")]
           .map((e) => e.dataset.card)
           .sort(),
-        status: document.querySelector("#story-status").textContent,
+        status: document.querySelector("#story-status").hidden,
+        words: document.querySelector(".dialogue").innerText,
         stageRevision:
           document.querySelector("#stage").dataset.presentedRevision,
         handRevision: document.querySelector("#hand").dataset.presentedRevision,
@@ -84,7 +99,8 @@ try {
         "thinking cast and hand share the committed snapshot",
       );
       assert.equal(pending.stageRevision, pending.handRevision);
-      assert.match(pending.status, /Thinking/);
+      assert.equal(pending.status, true);
+      assert.doesNotMatch(pending.words, /Thinking/);
     }
     assert(requests.length);
     await requests
@@ -117,15 +133,8 @@ try {
     const retrying = await snapshot();
     {
       assert.deepEqual(retrying.cast, retrying.hand);
-      assert.match(retrying.status, /Thinking/);
-      const animation = await page
-        .locator(".thinking-orbit")
-        .evaluate((el) => ({
-          name: getComputedStyle(el).animationName,
-          count: getComputedStyle(el).animationIterationCount,
-        }));
-      if (width === 390) assert.equal(animation.name, "none");
-      else assert.equal(animation.count, "12");
+      assert.equal(retrying.status, true);
+      assert.doesNotMatch(retrying.words, /Thinking|Stop waiting/);
     }
     const attempt = requests.at(-1);
     await attempt.route.fulfill({
@@ -150,10 +159,6 @@ try {
     assert(recovered.turn > saved.turn, "the next play ran at once");
     assert.deepEqual((await snapshot()).cast, (await snapshot()).hand);
     await settleHand(page);
-    // A Talk asks for words. A fresh choice shows its action beside its
-    // Thinking card; two taps on the card stop waiting, and the next move
-    // keeps its own speech policy.
-    // The replaced Talk stays out of the new room.
     const talkRequest = page.waitForRequest("**/card-game/text");
     await page.keyboard.press("Escape");
     await selectCard(page, "keeper");
@@ -163,11 +168,8 @@ try {
     const asked = requests.length;
     await page.keyboard.press("Escape");
     await selectCard(page, "station");
+    await readyActionButton(page, "move").waitFor();
     assert.equal(await page.locator("#card-actions button").count(), 1);
-    await page.keyboard.press("Escape");
-    await page.locator("#speech-row").click();
-    await page.locator("#speech-row").click();
-    await selectCard(page, "station");
     const returnSpeaks = SPEECH_OCCASIONS.includes("action");
     const movedRequest = returnSpeaks
       ? page.waitForRequest("**/card-game/text")

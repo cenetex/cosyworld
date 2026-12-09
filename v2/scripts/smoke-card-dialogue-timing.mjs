@@ -137,11 +137,7 @@ try {
         const expectedName = nameOf(expectedId);
         report.pendingSpeaker = await page.locator("#speaker").innerText();
         report.pendingMs = Math.round(performance.now() - start);
-        assert.equal(report.pendingSpeaker, expectedName);
-        assert.equal(
-          await page.locator("#speaker-portrait").getAttribute("data-entity"),
-          expectedId,
-        );
+        assert.equal(await page.locator("#story-status").isVisible(), false);
         assert.equal(await page.locator("#dialogue-text").textContent(), "");
         assert.equal(request.input.speakers[0], expectedId);
         assert.equal(await card("vale").isDisabled(), false);
@@ -152,7 +148,6 @@ try {
         await page.waitForFunction(
           () => document.querySelector("#hand").dataset.cooling === "false",
         );
-        assert.equal(await page.locator("#speaker").innerText(), expectedName);
         await request.route.fulfill({
           status: 200,
           contentType: "application/json",

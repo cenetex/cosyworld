@@ -9,7 +9,6 @@
 import { currentActor, nameOf as fullName, consumable, transports, refusalWhy } from "./rules.mjs";
 import { isSceneText } from "./scene.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
-import { pendingEffect } from "./presentation.mjs";
 
 // Taking a quest from a card (verb "quest") is silent too: no turn, no beat.
 const QUIET_VERBS = new Set(["quest"]);
@@ -510,37 +509,6 @@ export function sceneBeats(world, options = {}) {
     viewer,
     here,
   });
-}
-
-// Effects can fold into the waiting speaker's card. Player actions stay
-// on their own cards while the reply is being written.
-export function withPending(beats, { speakerId, turn }) {
-  if (!speakerId) return { beats, pending: null };
-  const visible = beats
-    .map((beat) =>
-      beat.turn === turn &&
-      !beat.line &&
-      beat.actions.some((action) => action.kind === "talk")
-        ? {
-            ...beat,
-            actions: beat.actions.filter((action) => action.kind !== "talk"),
-          }
-        : beat,
-    )
-    .filter((beat) => beat.line || beat.actions.length > 0);
-  const folded = pendingEffect(visible, speakerId, turn);
-  return {
-    beats: folded ? visible.filter((beat) => beat !== folded) : visible,
-    pending: {
-      key: `p:${turn}:${speakerId}`,
-      turn,
-      speakerId,
-      line: null,
-      silent: false,
-      pending: true,
-      actions: folded?.actions || [],
-    },
-  };
 }
 
 // One line for a beat seen behind the front card: speech, then its latest

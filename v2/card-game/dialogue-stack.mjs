@@ -6,7 +6,7 @@ import {
   STACK_NEARER,
   createBeatMotion,
 } from "./beat-motion.mjs";
-import { beatSummary, sceneBeats, withPending } from "./beats.mjs";
+import { beatSummary, sceneBeats } from "./beats.mjs";
 import {
   fadeGhost,
   fixedGhost,
@@ -19,7 +19,7 @@ import {
   createTextReveal,
   letterSpans,
 } from "./dialogue.mjs";
-import { DREAMING_LABEL, DREAM_TIER, withDream } from "./dream-card.mjs";
+import { DREAM_TIER, withDream } from "./dream-card.mjs";
 import { firstFoolBeat } from "./first-fool-view.mjs";
 import { paintGlimpse } from "./glimpse-card.mjs";
 import { setStyle } from "./hand-dock.mjs";
@@ -30,11 +30,9 @@ import { SILENT_TEXT } from "./narrative.mjs";
 import { playerGraveArt } from "./player-fate-art.mjs";
 import { pondSignalBeat } from "./pond-signal-view.mjs";
 import {
-  THINKING_GRACE_MS,
   holdDialogueChoice,
   phase,
   revealedBeat,
-  showPendingSpeech,
   tapPrompt,
 } from "./presentation.mjs";
 import { actionScene, questScreen } from "./quest-screen.mjs";
@@ -45,9 +43,6 @@ import {
   sharedSpeechState,
 } from "./shared.mjs";
 import { hiddenFor } from "./unlock-view.mjs";
-import { nextSpeaker } from "./scene.mjs";
-
-const THINKING_CONFIRM_MS = 3000;
 
 export function createDialogueStack({
   dialogue,
@@ -102,15 +97,11 @@ export function createDialogueStack({
   setCompletedSpokenLine,
   getStoryStatus,
   setStoryStatus,
-  getPendingSpeaker,
   getCombatHeld,
   getSharedLineSeq,
   getSharedLineStart,
   isSharedAdvanceRequested,
   setSharedAdvanceRequested,
-  isSharedSending,
-  getSharedPlay,
-  ownSharedEntry,
   readerState,
   onlyWordsPending,
   ownPlayInFlight,
@@ -155,18 +146,11 @@ export function createDialogueStack({
   const inscribing = new Map();
   let shownCaptions = { key: null, count: 0 };
   let shownPhase = null;
-  // Since when only committed plays' words have kept the Thinking card.
-  let thinkingSince = null;
-  let thinkingGrace = null;
   let announcedBeat = null;
   let frontCaptions = [];
   let queuedChoice = false;
-  let stackView = { beats: [], frontIndex: -1, liveIndex: -1, pending: null };
+  let stackView = { beats: [], frontIndex: -1, liveIndex: -1 };
   let stackRendered = { key: null, speaker: null, place: null };
-  // The Thinking card cancels in two taps: the first asks, the second
-  // cancels. A pause, Escape or a tap elsewhere puts it back.
-  let thinkingArmed = false,
-    thinkingTimer = null;
 
   const choiceKey = () =>
     `${getSelected().join("+")}:${getQuestOpen()}:${getRowCollapsed()}`;
@@ -191,11 +175,7 @@ export function createDialogueStack({
     const reviewing = getReviewing();
     const shownSceneLine = getShownSceneLine();
     const waiting = !reviewing && replyPending() && !reveal.morePages;
-    const { frontIndex, liveIndex, pending } = stackView;
-    const own = frontIndex === liveIndex && pending?.own;
-    const cancel =
-      own?.cancel &&
-      (thinkingArmed ? "Confirm" : own.committed ? "Stop waiting" : "Cancel");
+    const { frontIndex, liveIndex } = stackView;
     const sharedForward =
       sharedSession &&
       shownSceneLine &&
@@ -217,6 +197,7 @@ export function createDialogueStack({
       ? "Step forward to a later beat"
       : "Continue to the next beat";
     const dreamTap = sleepView.dreamTap;
+    const ready = forward && !waiting;
     const cue =
       dreamTap !== null
         ? tapPrompt(
@@ -224,31 +205,22 @@ export function createDialogueStack({
             dreamTap !== "Finish",
             dreamTap === "Continue" ? "Continue the dream" : dreamTap || "Dream",
           )
-        : cancel
-          ? tapPrompt(cancel, true, cancel === "Cancel" ? "Cancel play" : cancel)
-          : tapPrompt(
-              forward && !waiting ? "Continue" : "",
-              complete,
-              forward ? label : "The latest beat",
-            );
+        : tapPrompt(
+            ready ? "Continue" : "",
+            complete,
+            ready ? label : "The latest beat",
+          );
     const button = dialogueAdvance,
       hint = speechHint;
     button.dataset.revealing = String(
-      dreamTap === null ? !complete && !cancel : dreamTap === "Finish",
+      dreamTap === null ? !complete : dreamTap === "Finish",
     );
-    const waitingLine =
-      dreamTap === null &&
-      complete &&
-      waiting &&
-      !cancel &&
-      storyStatusEl.hidden;
-    if (dreamTap === "") button.setAttribute("aria-disabled", "true");
-    else button.removeAttribute("aria-disabled");
-    button.setAttribute(
-      "aria-label",
-      waitingLine ? "Thinking about the next reply" : cue.label,
+    button.toggleAttribute(
+      "aria-disabled",
+      dreamTap === "" || (dreamTap === null && complete && !ready),
     );
-    hint.textContent = waitingLine ? "Thinking…" : cue.hint;
+    button.setAttribute("aria-label", cue.label);
+    hint.textContent = cue.hint;
     hint.hidden = button.hidden || !hint.textContent;
   }
 
@@ -279,28 +251,6 @@ export function createDialogueStack({
     });
   }
 
-  function lingeringWords(inFlight, fresh) {
-    // A play still queued, sending or waiting at the table can be withdrawn;
-    // its Thinking card stands until the rules take it.
-    const committed =
-      inFlight &&
-      !playQueue.pending &&
-      !isSharedSending() &&
-      !["sending", "accepted"].includes(getSharedPlay()?.state) &&
-      ownSharedEntry()?.status !== "waiting";
-    if (!committed) {
-      thinkingSince = null;
-      clearTimeout(thinkingGrace);
-      return false;
-    }
-    if (thinkingSince === null) {
-      thinkingSince = performance.now();
-      clearTimeout(thinkingGrace);
-      thinkingGrace = setTimeout(syncPhase, THINKING_GRACE_MS);
-    }
-    return fresh || performance.now() - thinkingSince >= THINKING_GRACE_MS;
-  }
-
   function presentPhase() {
     const world = getWorld();
     if (getRestedChoice() !== choiceKey()) setRestedChoice(null);
@@ -311,11 +261,10 @@ export function createDialogueStack({
       queueChoice();
     if (!queuedChoice && getRestedChoice() === null && exchange.read)
       queueMicrotask(() => exchange.settleLast());
-    const inFlight = Boolean(stackView.pending) || Boolean(ownPlayInFlight());
     if (
       getRestedChoice() !== null &&
       getRestedRevision() !== world.revision &&
-      !inFlight &&
+      !ownPlayInFlight() &&
       !exchange.active
     )
       setRestedChoice(null);
@@ -326,8 +275,6 @@ export function createDialogueStack({
         !reveal.complete ||
         exchange.hasNext ||
         inscribing.size > 0,
-      inFlight,
-      lingering: lingeringWords(inFlight, chosen && getRestedChoice() === null),
       raised: !rowCollapsed || packAsk,
       chosen,
       rested: getRestedChoice() !== null,
@@ -364,14 +311,6 @@ export function createDialogueStack({
       ? sharedSpeechState(sharedSession.state, scene.locationId)
       : null;
     if (sharedSpeech) setStoryStatus(sharedSpeech.status);
-    const waitingSpeaker =
-      sharedSpeech?.status === "pending"
-        ? nextSpeaker(world, {
-            actor: sharedSession.state.queue.find(
-              (entry) => entry.status === "working",
-            )?.actor,
-          })
-        : getPendingSpeaker();
     const shared = Boolean(sharedSession);
     const viewer = currentActor(world);
     const sharedLineSeq = getSharedLineSeq();
@@ -406,41 +345,12 @@ export function createDialogueStack({
       hiddenSpeech,
       hiddenAction,
     });
-    const last = scened.findLast((beat) => beat.line)?.line;
-    const lineFirst = sharedSession
-      ? moreToRead ||
-        (last?.seq === sharedLineSeq && !isSharedAdvanceRequested())
-      : Boolean(exchange.current) &&
-        (queuedChoice || !exchange.read || exchange.hasNext);
-    const own = ownPlayInFlight();
-    const pending = showPendingSpeech({
-      shared,
-      generating:
-        (shared ? sharedSpeech.status : getStoryStatus()) === "pending",
-      hasLine: shared ? sharedLineSeq !== null : Boolean(exchange.current),
-      preparing: exchange.preparing,
-      lineFirst,
-      ownPlay: Boolean(own),
-      committed: own?.committed,
-    });
-    const stack = withPending(scened, {
-      speakerId: pending ? waitingSpeaker || viewer : null,
-      turn: world.turn,
-    });
     const dreaming = sleepView.dream();
-    const dreamt = withDream(stack.beats, dreaming?.beat, {
+    const dreamt = withDream(scened, dreaming?.beat, {
       front: dreaming?.front,
     });
     const beats = dreamt.beats.map((beat) => revealedBeat(beat, visibleText));
-    const pendingCard =
-      !dreaming?.front &&
-      stack.pending && {
-        ...revealedBeat(stack.pending, visibleText),
-        // Its two taps cancel the player's own play.
-        own:
-          stack.pending.speakerId === viewer || !sharedSession ? own : null,
-      };
-    const liveIndex = pendingCard ? beats.length : beats.length - 1;
+    const liveIndex = beats.length - 1;
     let frontIndex = -1;
     if (reviewing) {
       const reviewBeat = getReviewBeat();
@@ -451,30 +361,24 @@ export function createDialogueStack({
     }
     if (frontIndex < 0)
       frontIndex = dreamt.front >= 0 ? dreamt.front : liveIndex;
-    let front =
-      frontIndex === beats.length ? pendingCard : beats[frontIndex] || null;
+    let front = beats[frontIndex] || null;
     if (!reviewing && !pipPrelude())
       front = pondSignalBeat(world, firstFoolBeat(world, front, known), known);
     const behind = frontIndex > 0 ? beats[frontIndex - 1] : null;
     const behindLive = reviewing && (frontIndex < liveIndex || choiceInStack());
-    stackView = { beats, frontIndex, liveIndex, pending: pendingCard };
+    stackView = { beats, frontIndex, liveIndex };
     // A new front beat moves the stack: forward when it is later, back when
     // earlier. Measured before the cards change.
     const frontKey = front?.key ?? null;
     let direction = null;
     if (frontKey !== stackRendered.key) {
       const was = beats.findIndex((beat) => beat.key === stackRendered.key);
-      const settled =
-        stackRendered.key?.startsWith("p:") &&
-        front?.speakerId === stackRendered.speaker;
       direction =
         stackRendered.place !== scene.locationId || !stackRendered.key
           ? "arrive"
-          : settled
-            ? "settle"
-            : was < 0 || was < frontIndex
-              ? "forward"
-              : "back";
+          : was < 0 || was < frontIndex
+            ? "forward"
+            : "back";
     }
     // The leaving cards are copies, so the real cards can change at once.
     releaseGhosts(speechRow.parentElement);
@@ -519,21 +423,8 @@ export function createDialogueStack({
               (front.speakerId ? nameOf(front.speakerId) : "")
           : "",
       );
-    const ownFront = behindLive ? null : front?.own || null;
-    if (!ownFront?.cancel) disarmThinking(false);
-    // The Thinking chip belongs to the Thinking card, never to a line.
     storyStatusEl.hidden = !front?.pending || behindLive;
-    // A dream being written is the same card, "Dreaming…" (dream-card.mjs).
-    storyStatusEl.lastElementChild.textContent = front?.dream
-      ? DREAMING_LABEL
-      : "Thinking…";
-    storyStatusEl.dataset.armed = String(
-      front?.dream ? front.armed : thinkingArmed,
-    );
-    storyStatusEl.setAttribute(
-      "aria-label",
-      front?.dream ? "Dreaming" : "Thinking about this scene",
-    );
+    storyStatusEl.dataset.armed = String(Boolean(front?.armed));
     speechRow.setAttribute("aria-busy", String(!storyStatusEl.hidden));
     const ownAction =
       front &&
@@ -588,8 +479,6 @@ export function createDialogueStack({
     frontCaptions = (front?.actions || []).map((action) => action.text);
     const captions = beatCaptions;
     const captionKey = JSON.stringify([front?.key, front?.actions || []]);
-    // Effects added to the same card are inscribed onto it, even when a
-    // Thinking card stood in front for a moment.
     const kept =
       shownCaptions.key === front?.key ? shownCaptions.count : Infinity;
     if (front && !front.pending)
@@ -651,7 +540,6 @@ export function createDialogueStack({
     dialogueAdvance.hidden =
       !text &&
       !front?.actions.length &&
-      !ownFront?.cancel &&
       !sleepView.dreamTap;
     speechHint.hidden = true;
     if (text) {
@@ -976,27 +864,6 @@ export function createDialogueStack({
     }
   }
 
-  function disarmThinking(rerender = true) {
-    clearTimeout(thinkingTimer);
-    if (!thinkingArmed) return;
-    thinkingArmed = false;
-    if (rerender) renderScene();
-  }
-
-  function tapThinking() {
-    const own = stackView.pending?.own;
-    if (!own?.cancel) return;
-    if (!thinkingArmed) {
-      thinkingArmed = true;
-      thinkingTimer = setTimeout(disarmThinking, THINKING_CONFIRM_MS);
-      renderScene();
-      return;
-    }
-    disarmThinking(false);
-    own.cancel();
-    render();
-  }
-
   liveLine.onclick = showLiveChoice;
   dialogue.addEventListener(
     "click",
@@ -1010,24 +877,6 @@ export function createDialogueStack({
       if (!choiceInFront()) return;
       event.stopPropagation();
       stepBack();
-    },
-    true,
-  );
-  speechRow.addEventListener(
-    "click",
-    (event) => {
-      const { pending, frontIndex, liveIndex } = stackView;
-      if (!pending?.own || frontIndex !== liveIndex) return;
-      event.stopPropagation();
-      tapThinking();
-    },
-    true,
-  );
-  document.addEventListener(
-    "pointerdown",
-    (event) => {
-      if (thinkingArmed && !event.target.closest?.("#speech-row"))
-        disarmThinking();
     },
     true,
   );
@@ -1127,7 +976,6 @@ export function createDialogueStack({
     beatPortraitKey,
     syncActionBeat,
     advanceFront,
-    disarmThinking,
     getShownPhase: () => shownPhase,
     setShownPhase: (value) => {
       shownPhase = value;
@@ -1135,10 +983,6 @@ export function createDialogueStack({
     getQueuedChoice: () => queuedChoice,
     setQueuedChoice: (value) => {
       queuedChoice = value;
-    },
-    getThinkingArmed: () => thinkingArmed,
-    clearThinkingSince: () => {
-      thinkingSince = null;
     },
     getAnnouncedBeat: () => announcedBeat,
     setAnnouncedBeat: (value) => {

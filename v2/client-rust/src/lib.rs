@@ -16,7 +16,6 @@ pub enum DialoguePhase {
     Idle,
     Revealing,
     Choosing,
-    Thinking,
     Reviewing,
 }
 
@@ -24,8 +23,6 @@ pub enum DialoguePhase {
 pub struct DialoguePresentation {
     pub reviewing: bool,
     pub revealing: bool,
-    pub in_flight: bool,
-    pub lingering: bool,
     pub raised: bool,
     pub chosen: bool,
     pub rested: bool,
@@ -35,11 +32,8 @@ impl DialoguePresentation {
     pub fn phase(&self) -> DialoguePhase {
         if self.revealing {
             DialoguePhase::Revealing
-        } else if self.raised && self.chosen && !self.rested && (!self.in_flight || self.lingering)
-        {
+        } else if self.raised && self.chosen && !self.rested {
             DialoguePhase::Choosing
-        } else if self.in_flight && !self.lingering {
-            DialoguePhase::Thinking
         } else if self.reviewing {
             DialoguePhase::Reviewing
         } else {
@@ -58,31 +52,9 @@ pub fn hold_dialogue_choice(
     queued || (live && (!complete || speaking || next))
 }
 
-#[derive(Debug, Default)]
-pub struct PendingSpeech {
-    pub shared: bool,
-    pub generating: bool,
-    pub has_line: bool,
-    pub preparing: bool,
-    pub line_first: bool,
-    pub own_play: bool,
-    pub committed: bool,
-}
-
-impl PendingSpeech {
-    pub fn visible(&self) -> bool {
-        let waiting = (self.generating && !self.has_line) || (!self.shared && self.preparing);
-        waiting || (self.own_play && !self.line_first && (self.shared || !self.committed))
-    }
-}
-
-pub fn pending_effect(beats: &[i32]) -> Option<usize> {
-    beats.iter().position(|&beat| beat == 0b111)
-}
-
 #[cfg(target_arch = "wasm32")]
 mod wasm {
-    use super::{DialoguePresentation, LockedStack, PendingSpeech, hold_dialogue_choice};
+    use super::{DialoguePresentation, LockedStack, hold_dialogue_choice};
     use std::cell::RefCell;
 
     thread_local! {
@@ -163,35 +135,6 @@ mod wasm {
         })
     }
 
-    #[expect(unsafe_code, reason = "Browser ABI export name is unique")]
-    #[unsafe(no_mangle)]
-    extern "C" fn pending_speech(
-        shared: bool,
-        generating: bool,
-        has_line: bool,
-        preparing: bool,
-        line_first: bool,
-        own_play: bool,
-        committed: bool,
-    ) -> bool {
-        PendingSpeech {
-            shared,
-            generating,
-            has_line,
-            preparing,
-            line_first,
-            own_play,
-            committed,
-        }
-        .visible()
-    }
-
-    #[expect(unsafe_code, reason = "Browser ABI export name is unique")]
-    #[unsafe(no_mangle)]
-    extern "C" fn pending_effect() -> i32 {
-        HAND.with_borrow(|beats| super::pending_effect(beats).map_or(-1, |index| index as i32))
-    }
-
     #[expect(
         unsafe_code,
         reason = "Browser ABI export name is unique in this module"
@@ -200,8 +143,6 @@ mod wasm {
     extern "C" fn dialogue_phase(
         reviewing: bool,
         revealing: bool,
-        in_flight: bool,
-        lingering: bool,
         raised: bool,
         chosen: bool,
         rested: bool,
@@ -209,8 +150,6 @@ mod wasm {
         DialoguePresentation {
             reviewing,
             revealing,
-            in_flight,
-            lingering,
             raised,
             chosen,
             rested,

@@ -160,7 +160,12 @@ fixture = play(
   legalActions(fixture).find((a) => a.kind === "move" && a.target === "pond"),
 ).state;
 fixture.items.bell.holder = "vale";
-holdQuest(fixture, "vale", questFor(fixture, "moth", fixture.actors.moth.want), "quest:from:moth");
+holdQuest(
+  fixture,
+  "vale",
+  questFor(fixture, "moth", fixture.actors.moth.want),
+  "quest:from:moth",
+);
 const save = encodeSave(fixture);
 const npcFixture = structuredClone(fixture);
 addLog(npcFixture, "Vale", "The lantern swings.", {
@@ -238,11 +243,16 @@ try {
       await page.route("**/card-game/memory-summaries", async (route) => {
         const { actor, places } = route.request().postDataJSON();
         assert.equal(actor, "vale");
-        await route.fulfill({ json: {
-          summaries: places
-            .filter((place) => /Pip|"moth"/u.test(JSON.stringify(place)))
-            .map(({ id }) => ({ id, text: "I asked Pip to wait for me by the water." })),
-        } });
+        await route.fulfill({
+          json: {
+            summaries: places
+              .filter((place) => /Pip|"moth"/u.test(JSON.stringify(place)))
+              .map(({ id }) => ({
+                id,
+                text: "I asked Pip to wait for me by the water.",
+              })),
+          },
+        });
       });
       await page.route("**/card-game/text", async (route) => {
         const input = route.request().postDataJSON();
@@ -609,11 +619,23 @@ try {
       await page.evaluate(() =>
         document.querySelector("#history-button").click(),
       );
-      await page.waitForFunction(() =>
-        !document.querySelector("#messages").innerText.includes("Remembering…"));
-      assert.match(await page.locator("#messages").innerText(), /Memories[\s\S]+Pip/u);
-      const memory = await page.evaluate((key) =>
-        JSON.parse(localStorage.getItem(key)).log.map(({ text }) => text).join("\n"), key);
+      await page.waitForFunction(
+        () =>
+          !document
+            .querySelector("#messages")
+            .innerText.includes("Remembering…"),
+      );
+      assert.match(
+        await page.locator("#messages").innerText(),
+        /Memories[\s\S]+Pip/u,
+      );
+      const memory = await page.evaluate(
+        (key) =>
+          JSON.parse(localStorage.getItem(key))
+            .log.map(({ text }) => text)
+            .join("\n"),
+        key,
+      );
       assert.match(memory, /Pip, wait\./u);
       assert.match(memory, /getting out of here/u);
       await page.screenshot({
@@ -635,13 +657,16 @@ try {
         () => document.querySelector("#speaker")?.textContent === "Vale",
       );
       // An NPC action uses the same main type and keeps face-down items unnamed.
-      await page.evaluate(({ key, save }) => {
-        localStorage.setItem(key, save);
-        localStorage.setItem(`${key}.seen.covered`, JSON.stringify(["lamp"]));
-      }, {
-        key,
-        save: npcSave,
-      });
+      await page.evaluate(
+        ({ key, save }) => {
+          localStorage.setItem(key, save);
+          localStorage.setItem(`${key}.seen.covered`, JSON.stringify(["lamp"]));
+        },
+        {
+          key,
+          save: npcSave,
+        },
+      );
       await page.reload();
       const npcCaption = page.locator("#beat-captions [data-primary]");
       await npcCaption.waitFor();
@@ -672,6 +697,10 @@ try {
         assert.ok(pen.letters > 3, JSON.stringify(pen));
         await page.locator("#speech-row").evaluate((card) => card.click());
       }
+      await page.waitForFunction(
+        () => document.querySelector("#hand").dataset.cooling === "false",
+      );
+      await page.locator("#speech-row").evaluate((card) => card.click());
       assert.equal(await page.locator("#beat-captions .inscribe").count(), 0);
       assert.equal(await page.locator("#card-actions [data-pack]").count(), 0);
       assert.equal(await front(), "Pip");

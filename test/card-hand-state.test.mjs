@@ -19,12 +19,11 @@ const baseState = (overrides = {}) => ({
 });
 
 describe("hand transition state machine", () => {
-  it("prioritizes abandon cancel, then thinking disarm, then folding an open hand on Escape", () => {
+  it("prioritizes abandon cancel, then folding an open hand on Escape", () => {
     expect(
       resolveEscape({
         abandonQuest: true,
         actionBeatHidden: false,
-        thinkingArmed: true,
         hasOpenHand: true,
       }),
     ).toBe("cancel_abandon");
@@ -32,10 +31,9 @@ describe("hand transition state machine", () => {
       resolveEscape({
         abandonQuest: true,
         actionBeatHidden: true,
-        thinkingArmed: true,
         hasOpenHand: true,
       }),
-    ).toBe("disarm_thinking");
+    ).toBe("fold_hand");
     expect(resolveEscape({ hasOpenHand: true })).toBe("fold_hand");
     expect(resolveEscape({ hasModal: true, hasOpenHand: true })).toBe("none");
   });

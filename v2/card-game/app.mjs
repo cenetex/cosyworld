@@ -907,7 +907,6 @@ const reveal = createPagedReveal({
     }
     if (speechText.paint(value)) {
       dialogueStack.updateSpeechControls(value.pageComplete);
-      // A read line lets a play in flight show its Thinking card.
       queueMicrotask(() =>
         value.complete && ownPlayInFlight()
           ? renderScene()
@@ -1471,14 +1470,9 @@ function commitAction(action, revision, renderedAt = -Infinity) {
   dialogueStack.queueChoice();
   if (renderedAt >= lastPlayAt && performance.now() - lastPlayAt < SETTLE_MS)
     return;
-  // The same play chosen again keeps it; its Thinking card cancels it.
   if (playQueue.pending?.action.key === action.key) return;
-  // A play leaves the hand where it is: raised stays raised. Its beat rests
-  // at once; the Thinking card stands for it until its scene.
   restedChoice = dialogueStack.choiceKey();
   restedRevision = world.revision;
-  // A new play earns its own grace before the hand returns.
-  dialogueStack.clearThinkingSince();
   tappedTurn.set(action, world.turn);
   playQueue.submit(action, revision);
 }
@@ -1956,15 +1950,11 @@ dialogueStack = createDialogueStack({
   setCompletedSpokenLine: (value) => { completedSpokenLine = value; },
   getStoryStatus: () => storyStatus,
   setStoryStatus: (value) => { storyStatus = value; },
-  getPendingSpeaker: () => pendingSpeaker,
   getCombatHeld: () => combatHeld,
   getSharedLineSeq: () => sharedTable.getSharedLineSeq(),
   getSharedLineStart: () => sharedTable.getSharedLineStart(),
   isSharedAdvanceRequested: () => sharedTable.isSharedAdvanceRequested(),
   setSharedAdvanceRequested: (value) => sharedTable.setSharedAdvanceRequested(value),
-  isSharedSending: () => sharedTable.isSharedSending(),
-  getSharedPlay: () => sharedTable.getSharedPlay(),
-  ownSharedEntry: () => sharedTable.ownSharedEntry(),
   readerState: () => sharedTable.readerState(),
   onlyWordsPending,
   ownPlayInFlight,
@@ -2481,11 +2471,9 @@ document.addEventListener("keydown", (e) => {
     hasModal: Boolean(document.querySelector("dialog[open], .world-menu:popover-open")),
     abandonQuest: actionPanel.hasAbandonQuest(),
     actionBeatHidden: $("action-beat").hidden,
-    thinkingArmed: dialogueStack.getThinkingArmed(),
     hasOpenHand: Boolean(selected.length || expandedHolders.size || !rowCollapsed || questOpen || avatarFan || roomFan),
   });
   if (action === "cancel_abandon") return actionPanel.cancelAbandon();
-  if (action === "disarm_thinking") return dialogueStack.disarmThinking();
   if (action === "fold_hand") {
     dropQueuedPlay();
     foldHand();
@@ -2760,50 +2748,14 @@ function resumeScene({ otherTab = false } = {}) {
     exchange.load(remaining.length ? remaining : line ? [line] : []);
   } else render();
 }
-// The player's own play before its scene: queued here, or waiting or
-// resuming at the shared table. Only a queued or waiting play can be
-// withdrawn; a resuming one is committed, so cancelling only stops waiting
-// for its line.
 function ownPlayInFlight() {
-  const queued = playQueue.pending;
-  if (queued)
-    return {
-      cancel: () => {
-        playQueue.clear();
-        restedChoice = null;
-      },
-    };
-  // A committed local play stays saved: cancel only stops waiting for words.
-  if (!sharedSession)
-    return storyStatus === "pending"
-      ? { committed: true, cancel: stopWaiting }
-      : null;
-  const entry = sharedTable.ownSharedEntry();
-  if (entry?.status === "waiting")
-    return {
-      cancel: () => {
-        restedChoice = null;
-        void sharedTable.withdrawSharedPlay(entry.id);
-      },
-    };
-  if (entry?.status === "retry")
-    return {
-      committed: true,
-      cancel: () => void sharedTable.withdrawSharedPlay(entry.id),
-    };
-  // Sent but not yet at the table: nothing to withdraw yet.
-  if (
+  if (playQueue.pending) return true;
+  if (!sharedSession) return storyStatus === "pending";
+  return (
+    ["waiting", "retry"].includes(sharedTable.ownSharedEntry()?.status) ||
     sharedTable.isSharedSending() ||
     ["sending", "accepted"].includes(sharedTable.getSharedPlay()?.state)
-  )
-    return { cancel: null };
-  return null;
-}
-function stopWaiting() {
-  narrator.invalidate();
-  exchange.cancel();
-  storyStatus = "ready";
-  rememberWords(null);
+  );
 }
 installSharedControls({
   session: sharedSession,
