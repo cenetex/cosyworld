@@ -37,6 +37,7 @@ import { act as playAct } from "./helpers/play.mjs";
 function clearing() {
   const s = createWorld();
   s.actors.vale.place = "clearing";
+  s.actors.vale.visited = ["clearing"];
   s.crossings["pond-clearing"].discovered = true;
   s.items.bell.holder = "clearing";
   return s;
@@ -101,17 +102,8 @@ test("the arrived ship stays at its dock when the lamp changes hands", () => {
   s.actors.moth.place = "station";
   assert(greekShipPresent(s));
 });
-test("the arrived ship stays through nearby and distant bells", () => {
-  for (const holder of ["pond", "clearing"]) {
-    const s = pond();
-    s.items.bell.holder = holder;
-    s.items.bell.ringing = 2;
-    assert(greekShipPresent(s));
-  }
+test("the arrived ship stays through the Steam Clock's sound", () => {
   const s = pond();
-  s.items.bell.holder = "station";
-  s.items.bell.ringing = 2;
-  assert(greekShipPresent(s));
   s.crossings["pond-clearing"].discovered = true;
   s.packs["badger-forest"].sounds["steam-clock"] = s.turn + 2;
   assert(greekShipPresent(s));
@@ -120,30 +112,27 @@ test("ship scene variant, overlay and travel card always agree", () => {
   for (const lit of [true, false])
     for (const fuel of [0, 8])
       for (const lampHere of [true, false])
-        for (const ringing of [0, 2])
-          for (const covered of [true, false]) {
-            const s = pond();
-            s.items.lamp.lit = lit;
-            s.items.lamp.fuelRooms = fuel / 4;
-            s.items.lamp.holder = lampHere ? "vale" : "station";
-            s.items.bell.holder = "pond";
-            s.items.bell.ringing = ringing;
-            if (covered) s.items.cloth.holder = "lamp";
-            s.actors.vale.heldItem = lit ? "lamp" : null;
-            settleLamp(s);
-            const visible = greekShipPresent(s);
-            assert.equal(availableCards(s).includes("greek-ship"), visible);
-            assert.equal(
-              locationVariant(s, "pond") === "pond-greek-harbor",
-              visible,
-            );
-            assert.equal(Boolean(locationOverlay(s, "pond")), visible);
-            assert.equal(
-              currentScene(s).variant === "pond-greek-harbor",
-              visible,
-            );
-            assert.equal(currentScene(s).background, backdrop("pond"));
-          }
+        for (const covered of [true, false]) {
+          const s = pond();
+          s.items.lamp.lit = lit;
+          s.items.lamp.fuelRooms = fuel / 4;
+          s.items.lamp.holder = lampHere ? "vale" : "station";
+          if (covered) s.items.cloth.holder = "lamp";
+          s.actors.vale.heldItem = lit ? "lamp" : null;
+          settleLamp(s);
+          const visible = greekShipPresent(s);
+          assert.equal(availableCards(s).includes("greek-ship"), visible);
+          assert.equal(
+            locationVariant(s, "pond") === "pond-greek-harbor",
+            visible,
+          );
+          assert.equal(Boolean(locationOverlay(s, "pond")), visible);
+          assert.equal(
+            currentScene(s).variant === "pond-greek-harbor",
+            visible,
+          );
+          assert.equal(currentScene(s).background, backdrop("pond"));
+        }
 });
 test("ship variant never leaks into another location", () => {
   const s = pond();
@@ -179,7 +168,7 @@ test("return from Greece remains available without the entry lamp", () => {
   assert.equal(s.actors.vale.place, "pond");
   assert(greekShipPresent(s));
 });
-test("inspection cannot advance a bell window or reroll the ship", () => {
+test("inspection cannot advance a clock sound or reroll the ship", () => {
   const s = ringClock(clearing());
   const before = encodeSave(s);
   for (let i = 0; i < 12; i++) {

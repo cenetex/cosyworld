@@ -44,8 +44,8 @@ function act(s, kind, fields = {}) {
   expect(result.ok).toBe(true);
   return result.state;
 }
-function together(s) {
-  for (const id of ["vale", "moth", "keeper"]) s.actors[id].place = "station";
+function together(s, place = "station") {
+  for (const id of ["vale", "moth", "keeper"]) s.actors[id].place = place;
   return s;
 }
 
@@ -62,13 +62,13 @@ describe("shore wants and grievances", () => {
   });
 
   it("lets different tastes support the same trade, while a slight raises the price", () => {
-    let s = together(fresh());
+    let s = together(fresh(), "clearing");
     // Tastes alone decide here: the keeper's quest is elsewhere.
     s.actors.keeper.want = null;
     s.items.bell.holder = "vale";
     expect(canTrade(s, "vale", "bell", "oil")).toBe(true);
     expect(cardPlay(s, ["bell", "oil"]).action.kind).toBe("trade");
-    s = act(s, "ring", { item: "bell" });
+    s = act(s, "ring", { target: "clearing" });
     expect(resentment(s, "keeper", "vale")).toBe(1);
     s.actors.keeper.place = s.actors.vale.place;
     // One slight leaves the bell just enough; a second raises the price.
@@ -92,12 +92,11 @@ describe("shore wants and grievances", () => {
 
   it("records only witnessed noise", () => {
     let far = fresh();
-    far.items.bell.holder = "vale";
-    far = act(far, "ring", { item: "bell" });
+    far.actors.vale.place = "clearing";
+    far = act(far, "ring", { target: "clearing" });
     expect(far.motives.grievances.keeper).toEqual([]);
-    let near = together(fresh());
-    near.items.bell.holder = "vale";
-    near = act(near, "ring", { item: "bell" });
+    let near = together(fresh(), "clearing");
+    near = act(near, "ring", { target: "clearing" });
     expect(near.motives.grievances.keeper[0].reason).toContain("quiet moment");
   });
 
@@ -156,7 +155,7 @@ describe("shore wants and grievances", () => {
     Object.values(s.knowledge.facts).filter((f) => f.source.kind === "repair");
 
   it("records what an incident took or damaged on the grievance", () => {
-    let s = together(fresh());
+    let s = together(fresh(), "clearing");
     s.items.lamp.holder = "vale";
     s.items.lamp.lit = true;
     s.items.cloth.holder = "vale";
@@ -167,9 +166,8 @@ describe("shore wants and grievances", () => {
       item: "lamp",
     });
     expect(threatened(s)).toMatchObject({ kind: "threat", item: "cloth" });
-    s.items.lamp.holder = "station";
-    s.items.bell.holder = "vale";
-    s = act(s, "ring", { item: "bell" });
+    s.items.lamp.holder = "clearing";
+    s = act(s, "ring", { target: "clearing" });
     expect(s.motives.grievances.keeper.at(-1).item).toBeUndefined();
     expect(validateWorld(s)).toBe(s);
   });
@@ -201,10 +199,10 @@ describe("shore wants and grievances", () => {
 
   for (const how of ["witnessed", "heard"])
     it(`repairs with the recipient's current want; one who ${how} it keeps theirs`, () => {
-      let s = together(fresh());
+      let s = together(fresh(), "clearing");
       s.actors.keeper.want = newWant("item", "bell", s.turn);
       s.items.bell.holder = "vale";
-      s = act(s, "ring", { item: "bell" });
+      s = act(s, "ring", { target: "clearing" });
       const [g] = s.motives.grievances.keeper;
       expect(g.incident).toBe(
         `event:${s.log.findLast((e) => e.verb === "ring").seq}`,

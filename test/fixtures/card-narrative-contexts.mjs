@@ -32,7 +32,7 @@ export function playCard(world, kind, item, target) {
   return result.state;
 }
 
-export function hearFirstEcho() {
+export function pondWithBell() {
   let world = enableMotives(createWorld());
   world.actors.vale.place = "pond";
   world.actors.moth.place = "attic";
@@ -41,7 +41,7 @@ export function hearFirstEcho() {
   world.items.cloth.holder = "vale";
   world.turn = 7;
   world.revision = 7;
-  world = playCard(world, "ring", "bell");
+  world = playCard(world, "wait");
   const context = narrativeContext(world);
   return applyGeneratedText(world, context, {
     revision: context.revision,
@@ -56,9 +56,8 @@ export function hearFirstEcho() {
 // These use the real rules, save codec and browser request builder. They are
 // also sent through the Rust HTTP route by the contract smoke.
 export function narrativeContractCases() {
-  const echoed = hearFirstEcho();
-  const secondRing = playCard(echoed, "ring", "bell");
-  const clearing = playCard(secondRing, "move", null, "clearing");
+  const held = pondWithBell();
+  const clearing = playCard(held, "move", null, "clearing");
   const opening = enableMotives(atticOpening());
   // The opening starts lit; dousing opens the mirror, relit on the shore.
   const doused = selectLamp(opening);
@@ -103,11 +102,9 @@ export function narrativeContractCases() {
     ["opening", opening],
     ["first dousing", doused],
     ["arrival at pond", pond],
-    ["first ring", echoed],
-    ["wait after echo", playCard(echoed, "wait")],
-    ["second ring after echo", secondRing],
+    ["holding the bell at the pond", held],
     ["enter clearing", clearing],
-    ["return to echo's location", playCard(clearing, "move", null, "pond")],
+    ["return to the pond", playCard(clearing, "move", null, "pond")],
     ["lamp placed on shore", placedLamp],
     ["ship summoned", ship],
     ["reload summoned ship", decodeSave(encodeSave(ship))],

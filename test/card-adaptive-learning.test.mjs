@@ -12,7 +12,7 @@ import {
 import { act, reload } from "./helpers/play.mjs";
 // Play here starts past the pond, where the first quest begins.
 const createWorld = (...args) => questing(baseCreateWorld(...args));
-import { enableMotives } from "../v2/card-game/motives.mjs";
+import { enableMotives, recordReaction } from "../v2/card-game/motives.mjs";
 import { newWant } from "../v2/card-game/want.mjs";
 import {
   reconsiderPlan,
@@ -43,9 +43,11 @@ function spareWorld() {
   w.items.oil.holder = "station";
   return w;
 }
-// Ringing leaves a grudge. The keeper refuses the lamp gift and can still trade for the bell.
+// A ring leaves a grudge. The keeper refuses the lamp gift and can still trade for the bell.
 function grudgeWorld() {
-  return act(spareWorld(), { kind: "ring", item: "bell" });
+  const w = spareWorld();
+  recordReaction(w, { kind: "ring", actor: "vale" }, ["keeper"], false, { seq: w.eventSeq });
+  return w;
 }
 const history = (w) => w.memories.vale.learning || [];
 function choice(w, item = "oil", kind = "ask") {

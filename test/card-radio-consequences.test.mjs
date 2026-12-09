@@ -178,10 +178,10 @@ const thermos = "ratiradio-thermos",
   beanie = "ratiradio-red-beanie",
   stationKey = "ratiradio-station-key",
   glass = "ratiradio-glass";
-// Recorded plays the live doors make unnecessary or impossible: leaving the
-// key in the kitchen, and setting the beanie and Thermos down in the
-// Listening Room.
-const skipped = new Set([37, 44, 45]);
+// Recorded plays the live doors make unnecessary or impossible: two rings of
+// the Bell, leaving the key in the kitchen, and setting the beanie and Thermos
+// down in the Listening Room.
+const skipped = new Set([4, 5, 37, 44, 45]);
 // Meet the keeper at the station, then return to Pip's pond.
 const localRoutePlays = (index) =>
   ({

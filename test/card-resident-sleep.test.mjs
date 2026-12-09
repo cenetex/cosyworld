@@ -111,8 +111,9 @@ describe("resident sleep", () => {
     expect(talked.actors.keeper.sleeping).toBeUndefined();
     // A ring where it sleeps wakes it too.
     const s2 = structuredClone(s);
-    s2.items.bell.holder = "vale";
-    const rung = act(reload(s2), "ring", { item: "bell" });
+    s2.actors.vale.place = s2.actors.keeper.place = "clearing";
+    s2.actors.keeper.sleeping.place = "clearing";
+    const rung = act(reload(s2), "ring", { target: "clearing" });
     expect(rung.actors.keeper.sleeping).toBeUndefined();
   });
 

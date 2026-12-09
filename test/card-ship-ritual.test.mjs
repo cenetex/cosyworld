@@ -224,10 +224,8 @@ test("leaving the pond before placing the lamp cannot complete the arrangement",
   s = act(s, { kind: "move", target: "pond" });
   visible(s, false);
 });
-test("a summoned ship waits through bells and changes to the lamp", () => {
+test("a summoned ship waits through changes to the lamp", () => {
   let s = summon(pond());
-  s = act(s, { kind: "ring", item: "bell" });
-  visible(s, true);
   s = selectLamp(s);
   visible(s, true);
   for (let i = 0; i < 3; i++) s = act(s, "wait");

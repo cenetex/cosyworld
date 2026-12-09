@@ -131,11 +131,8 @@ it.each(["solo", "shared"])(
     move("station");
     take("bell");
     move("pond");
-    act("ring", { item: "bell" });
-    act("ring", { item: "bell" });
     move("clearing");
     take("ratiradio-thermos");
-    act("ring", { item: "bell" });
     move("pond");
     move("station");
     move("behind-station");

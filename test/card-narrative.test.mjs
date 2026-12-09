@@ -803,10 +803,10 @@ describe("witnessed departures and conversation continuity", () => {
     const oil = structuredClone(held);
     oil.items.cloth.holder = "moth";
     oil.items.oil.holder = "vale";
-    const bell = structuredClone(ground);
-    bell.items.bell.holder = "vale";
+    const clock = structuredClone(ground);
+    clock.actors.vale.place = "clearing";
     const seen = new Set();
-    for (const world of [held, lit, ground, oil, bell, createWorld()]) {
+    for (const world of [held, lit, ground, oil, clock, createWorld()]) {
       for (const action of legalActions(world)) {
         const result = play(world, action);
         expect(result.ok).toBe(true);
