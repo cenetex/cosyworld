@@ -62,7 +62,7 @@ async function local(width) {
     await page.waitForFunction(() => document.body.inert === false);
     await selectCard(page, "vale", { touch });
     assert.deepEqual(await labels(page), ["Wait"]);
-    if (touch) await page.locator(".action-beat-cards").tap();
+    if (touch) await page.locator("#action-beat").tap();
     else await play.press("Enter");
     await settled();
     // The same card chosen again offers Sleep in place of Wait.
@@ -152,7 +152,7 @@ async function shared(width) {
     await selectCard(page, "vale", { touch });
     assert.deepEqual(await labels(page), ["Wake Vale"]);
     assert.equal(
-      await page.locator("#card-actions button").textContent(),
+      await page.locator(".action-beat-text").textContent(),
       "Wake Vale",
     );
     assert.equal(await page.locator("#action-beat .quest-ground").count(), 0);

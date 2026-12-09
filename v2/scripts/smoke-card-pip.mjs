@@ -103,7 +103,7 @@ function helpers(page) {
     }
     throw new Error(`card ${id} never became the chosen card`);
   };
-  const buttonReads = (pattern) => page.waitForFunction(([source, flags]) => new RegExp(source, flags).test(document.querySelector("#card-actions button")?.textContent ?? ""), [pattern.source, pattern.flags]);
+  const buttonReads = (pattern) => page.waitForFunction(([source, flags]) => new RegExp(source, flags).test(document.querySelector(".action-beat-text")?.textContent ?? ""), [pattern.source, pattern.flags]);
   const press = async (settled) => {
     for (let tries = 0; tries < 4; tries++) {
       await button.first().click();

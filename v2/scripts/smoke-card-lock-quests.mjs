@@ -155,7 +155,7 @@ try {
         assert.equal(await button.getAttribute("data-tap-verb"), null);
         assert.equal(
           await page.locator("#action-beat").getAttribute("data-card-tap"),
-          "hint",
+          "",
         );
         const status = await button.evaluate((n) => {
           const range = document.createRange();

@@ -237,7 +237,7 @@ try {
         await page.emulateMedia({ reducedMotion: "no-preference" });
         const seat = menu.locator('.world-slot [data-avatar="rue"] button');
         const leave = page.locator("#avatar-leave");
-        const panel = page.locator('#action-beat[data-card-tap="hint"]');
+        const panel = page.locator('#action-beat[data-card-tap]');
         const message = panel.locator(".action-beat-text");
         await seat.click();
         assert.equal(await leave.textContent(), "Tap to finish");
@@ -253,7 +253,7 @@ try {
         );
         assert.equal(releases, 0, "reading the message takes no action");
         await page.keyboard.press("Escape");
-        await panel.waitFor({ state: "hidden" });
+        await leave.waitFor({ state: "hidden" });
         const showLeave = async () => {
           await page.locator("#toolbar-menu-button").click();
           await seat.click();

@@ -189,7 +189,7 @@ try {
       await card.locator(".action-beat-heading").innerText(),
       `Vale leaves ${worldName(1)}`,
     );
-    assert.equal(await card.getAttribute("data-card-tap"), "hint");
+    assert.equal(await card.getAttribute("data-card-tap"), "");
     assert.equal(await card.locator(".beat-face.quest-screen").count(), 1);
     assert.equal(await actions.innerText(), "Tap to leave");
     assert.equal(await actions.getAttribute("aria-label"), "Leave");

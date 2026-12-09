@@ -76,7 +76,10 @@ async function check(width, name, world, cards, label, sentence) {
     const action = page.getByRole("button", { name: label, exact: true });
     await action.waitFor();
     assert.equal(await page.locator("#card-actions button").count(), 1);
-    assert.equal((await action.textContent()).trim(), sentence);
+    assert.equal(
+      (await page.locator(".action-beat-text").textContent()).trim(),
+      sentence,
+    );
     await page.waitForFunction(
       () =>
         getComputedStyle(document.querySelector("#action-beat")).opacity ===
