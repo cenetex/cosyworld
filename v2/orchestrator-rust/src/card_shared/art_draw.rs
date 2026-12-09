@@ -30,7 +30,7 @@ fn packs() -> &'static Value {
     })
 }
 
-fn card<'a>(packs: &'a Value, allowed: &str, id: &str) -> Option<(bool, &'a Value)> {
+fn card<'a>(packs: &'a Value, allowed: &str, id: &str) -> Option<(bool, &'a Value, bool)> {
     packs.as_array()?.iter().find_map(|pack| {
         let open = allowed.is_empty()
             || allowed
@@ -38,7 +38,7 @@ fn card<'a>(packs: &'a Value, allowed: &str, id: &str) -> Option<(bool, &'a Valu
                 .any(|p| Some(p.trim()) == pack["id"].as_str());
         let avatar = pack["avatars"].get(id);
         let found = avatar.or_else(|| pack["items"].get(id))?;
-        open.then_some((avatar.is_some(), found))
+        open.then_some((avatar.is_some(), found, pack["art"]["reference"] == true))
     })
 }
 
@@ -82,19 +82,25 @@ fn held_state(item: &Value) -> Vec<String> {
 fn slots(
     packs: &Value,
     id: &str,
-    avatar: bool,
+    (avatar, reference): (bool, bool),
     data: &Value,
     game: &Value,
     authored: &dyn Fn(&str) -> bool,
 ) -> Vec<(String, String)> {
     if !avatar {
-        let missing = data["art"].as_str().is_none_or(str::is_empty);
+        let missing = reference || data["art"].as_str().is_none_or(str::is_empty);
         return missing
             .then(|| ("art".to_string(), String::new()))
             .into_iter()
             .collect();
     }
     let mut out = vec![];
+    if reference {
+        out.push((
+            "portrait".into(),
+            "The same subject, standing at ease.".into(),
+        ));
+    }
     let level = game["actors"][id]["level"].as_i64().unwrap_or(0);
     if let Some((_, tier)) = TIERS.iter().find(|(floor, _)| level >= *floor) {
         out.push((
@@ -118,7 +124,7 @@ fn slots(
                 .flatten()
                 .any(|need| need["kind"] == "holding" && need["item"] == **item)
         });
-        let Some((false, known)) = card(packs, "", item).filter(|_| !posed) else {
+        let Some((false, known, _)) = card(packs, "", item).filter(|_| !posed) else {
             continue;
         };
         let state = held_state(live);
@@ -156,7 +162,7 @@ type Job = (bool, Value, String, String, i64, i64);
 
 fn prepare(state: &AppState, user: &str, input: &Draw, now: i64) -> Result<Job> {
     super::valid_id(&input.world)?;
-    let (avatar, data) = card(packs(), &setting("COSYWORLD_ART_PACKS"), &input.card)
+    let (avatar, data, reference) = card(packs(), &setting("COSYWORLD_ART_PACKS"), &input.card)
         .ok_or("That card cannot be drawn here.")?;
     let c = super::db(state)?;
     let game: Value = c
@@ -173,15 +179,22 @@ fn prepare(state: &AppState, user: &str, input: &Draw, now: i64) -> Result<Job> 
     let made = drawn(&c)?;
     let current = revision(packs(), &input.card);
     let authored = |path: &str| cosyworld_orchestrator::card_assets::get(path).is_some();
-    let (slot, words) = slots(packs(), &input.card, avatar, data, &game, &authored)
-        .into_iter()
-        .find(|(slot, _)| {
-            !input.skip.contains(slot)
-                && !made.iter().any(|(card, done, _, at)| {
-                    *card == input.card && done == slot && *at >= current
-                })
-        })
-        .ok_or("Nothing is left to draw on this card.")?;
+    let (slot, words) = slots(
+        packs(),
+        &input.card,
+        (avatar, reference),
+        data,
+        &game,
+        &authored,
+    )
+    .into_iter()
+    .find(|(slot, _)| {
+        !input.skip.contains(slot)
+            && !made
+                .iter()
+                .any(|(card, done, _, at)| *card == input.card && done == slot && *at >= current)
+    })
+    .ok_or("Nothing is left to draw on this card.")?;
     let day = begin(&c, user, &input.card, &slot, current, seed(), now)?;
     Ok((avatar, data.clone(), slot, words, day, current))
 }

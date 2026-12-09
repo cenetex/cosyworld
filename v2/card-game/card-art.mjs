@@ -1,6 +1,6 @@
 import { accountRevision } from "./account-revision.mjs";
 import { createElysiumPortrait, UNNAMED_ELYSIUM_RESIDENT } from "./elysium-portrait.mjs";
-import { levelTier, packPeople, packThings, standoffFor } from "./rules.mjs";
+import { levelTier, packDefinitions, packPeople, packThings, standoffFor } from "./rules.mjs";
 import { portrait } from "./scene.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
 
@@ -26,9 +26,14 @@ const withSleep = (world, id, sleeping) => ({
   actors: { ...world.actors, [id]: { ...world.actors[id], sleeping } },
 });
 
+const referencePacks = new Set(
+  packDefinitions.filter((pack) => pack.art?.reference).map((pack) => pack.id),
+);
+
 export const liveArt = {
   people: packPeople,
   items: packThings,
+  reference: (id) => referencePacks.has(packPeople[id]?.packId),
   plain: (world, id) =>
     !standoffFor(world, id) &&
     portrait(id, null, withSleep(world, id, false)) ===
@@ -54,26 +59,27 @@ function slotsOf(world, id, art) {
     )
     .sort()
     .map((item) => holdKey(item, world.items[item]));
-  return { form: tier.rank ? [`form-${tier.id}`] : [], holds };
+  const base = art.reference?.(id) ? ["portrait"] : [];
+  return { base, form: tier.rank ? [`form-${tier.id}`] : [], holds };
 }
 
 export function shownSlots(world, id, sleeping, art = liveArt) {
   const slots = slotsOf(world, id, art);
   if (!slots) return [];
   if (sleeping) return art.sleepArt(world, id) ? [] : ["sleep"];
-  return art.plain(world, id) ? [...slots.holds, ...slots.form] : [];
+  return art.plain(world, id) ? [...slots.holds, ...slots.form, ...slots.base] : [];
 }
 
 export function drawPlan(world, id, drawn, art = liveArt) {
   const slots = slotsOf(world, id, art);
   if (!slots) return null;
-  const awake = art.plain(world, id) ? [...slots.form, ...slots.holds] : [];
+  const awake = art.plain(world, id) ? [...slots.base, ...slots.form, ...slots.holds] : [];
   const open = [
-    ...slots.form.filter((slot) => awake.includes(slot)),
+    ...[...slots.base, ...slots.form].filter((slot) => awake.includes(slot)),
     ...(art.sleepArt(world, id) ? [] : ["sleep"]),
     ...slots.holds.filter((slot) => awake.includes(slot)),
   ];
-  const all = [...slots.form, "sleep", ...slots.holds, ...POSES];
+  const all = [...slots.base, ...slots.form, "sleep", ...slots.holds, ...POSES];
   return {
     missing: open.filter((slot) => !drawn.has(slot)),
     skip: all.filter((slot) => !open.includes(slot)),

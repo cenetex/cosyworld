@@ -7,6 +7,9 @@
   "description": "A modern high school behind a door Behind the Station. The Hall Pass opens it. Six students, three teachers. Each wants one ordinary school thing.",
   "tone": "A warm, sharp school day. Evidence comes first, praise is earned, nobody is made small. The school is modern; the world outside it is not.",
   "entry": "ruby-high-courtyard",
+  "art": {
+    "reference": true
+  },
   "sources": [
     {
       "url": "https://github.com/cenetex/app-ruby-high",

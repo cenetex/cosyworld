@@ -113,3 +113,12 @@ it("loads the index, shows a drawing, then claims and draws through one button",
   expect(shared.button(world(), "kid", art())).toBe(null);
   expect(redraw).toHaveBeenCalled();
 });
+
+it("opens the plain portrait slot where a pack's paintings are references", () => {
+  const school = { ...art(), reference: (id) => id === "kid" };
+  expect(drawPlan(world(11), "kid", new Map(), school).missing)
+    .toEqual(["portrait", "form-rare", "sleep", "hold-torch-lit-not-wet"]);
+  expect(shownSlots(world(11), "kid", false, school))
+    .toEqual(["hold-torch-lit-not-wet", "form-rare", "portrait"]);
+  expect(drawPlan(world(), "posed", new Map(), school).missing).toEqual(["sleep"]);
+});
