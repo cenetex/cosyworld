@@ -276,16 +276,6 @@ let restedChoice = null,
   restedRevision = null;
 // What the dialogue box shows now (presentation.mjs).
 let reviewing = false;
-// Nothing floats over the stage. A failure the player must see (a refused
-// play, an unsaved world, a lost connection, a nudge) reads on the action
-// beat's status line; a pending play reads on its own button.
-function notice(text, playStatus = "") {
-  const line = $("play-status");
-  line.textContent = elysiumPortrait.text(text);
-  line.hidden = !text;
-  line.dataset.playStatus = text ? playStatus : "";
-  syncActionBeat();
-}
 // A save from before the current schema is retired, not lifted: it reads as
 // a fresh start that keeps the traveler's level and upgrades (legacy-saves.mjs).
 const openLocalSave = (text) =>
@@ -1555,7 +1545,6 @@ function performAction(action, revision) {
     if (tarot) {
       lastPlayAt = performance.now();
       restedChoice = null;
-      notice("");
     }
     save();
     render();
@@ -1595,7 +1584,6 @@ function performAction(action, revision) {
   lastPlayAt = performance.now();
   keepHeldSelection(heldBefore, action);
   lineSeq = null;
-  notice("");
   save();
   const land = (done = () => {}) => {
     const place = world.actors[currentActor(world)].place;
@@ -1736,12 +1724,7 @@ function renderActions() {
   actionPanel.renderActions();
 }
 function syncActionBeat() {
-  if (dialogueStack) return dialogueStack.syncActionBeat();
-  const panel = document.querySelector(".action-panel");
-  const show = !$("play-status").hidden;
-  panel.hidden = !show;
-  panel.parentElement.dataset.action = String(show);
-  panel.parentElement.hidden &&= !show;
+  dialogueStack?.syncActionBeat();
 }
 
 const handMotions = createHandMotions();
@@ -1955,7 +1938,6 @@ dialogueStack = createDialogueStack({
   actionPanelEl: document.querySelector(".action-panel"),
   cardActions: $("card-actions"),
   actionBeatHeading: document.querySelector(".action-beat-heading"),
-  playStatus: $("play-status"),
   speaker: $("speaker"),
   storyStatusEl: $("story-status"),
   speakerPortrait: $("speaker-portrait"),
@@ -2698,7 +2680,6 @@ function resetTable(next = freshWorld()) {
   rowCollapsed = true;
   unblockSave();
   if (startingPip) loadSeen(true);
-  notice("");
   save();
   $("reset-dialog").close();
   playNewWorldIntro({ arrival: startingPip && Boolean(world.opening) });
@@ -2738,11 +2719,9 @@ window.addEventListener("storage", (event) => {
     // less any card that has left the table.
     selectCards(selected.filter((id) => availableCards(world).includes(id)));
     unblockSave();
-    notice("");
     resumeScene({ otherTab: true });
   } catch {
     blockSave("The save changed in another tab.");
-    notice("");
     render();
   }
 });

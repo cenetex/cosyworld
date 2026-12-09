@@ -57,7 +57,6 @@ export function createDialogueStack({
   actionPanelEl,
   cardActions,
   actionBeatHeading,
-  playStatus,
   speaker,
   storyStatusEl,
   speakerPortrait,
@@ -861,8 +860,7 @@ export function createDialogueStack({
         Boolean(getActionPanel()?.getBorrowedBeat()) ||
         (shownPhase !== "revealing" &&
           !getReviewing() &&
-          (choiceInStack() || !playStatus.hidden));
-    // A notice before the first render (storage refused) only shows the beat.
+          choiceInStack());
     const drawn = Boolean(document.body.dataset.handExpanded);
     if (drawn) {
       syncLiveBeat();

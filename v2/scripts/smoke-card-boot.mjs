@@ -134,7 +134,6 @@ try {
         await page.close();
         continue;
       }
-      const status = page.locator("#play-status");
       if (spec.freshStart) {
         const button = page.locator("#card-actions #setting-new-game");
         const beat = page.locator("#action-beat");
@@ -145,7 +144,6 @@ try {
           await page.locator(".action-beat-text").textContent(),
           /^New game · This save cannot be opened by this version of the game\. It is kept until you start a new game\.$/u,
         );
-        assert.equal(await status.isVisible(), false, "no dead-end notice");
         assert.equal(await actionLabel(button), "Start a new game");
         assert.equal(await button.textContent(), "Tap to start a new game");
         assert.equal(await button.getAttribute("data-destructive"), null);
@@ -185,11 +183,10 @@ try {
         const beat = page.locator("#action-beat");
         await beat.getByText(spec.notice).waitFor({ state: "visible" });
         report.notice = await beat.textContent();
-        assert.equal(await status.isVisible(), false, `${name}: no status line`);
       } else {
         await page.locator("#hand .card").first().waitFor();
         await page.waitForTimeout(500);
-        assert.equal(await status.isVisible(), false, "fresh boot: no notice");
+        assert.equal(await page.locator("#action-beat").isVisible(), false, "fresh boot: no notice");
         assert.deepEqual(report.console, [], "fresh boot: no console error");
       }
       // A retired save is replaced by the fresh table's first save; a corrupt

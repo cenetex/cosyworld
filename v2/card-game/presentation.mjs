@@ -329,8 +329,6 @@ export function refusalLabel(reason = "") {
     .replace(/^This world is waiting/u, "Waiting")
     .replace(/[.!]$/u, "");
 }
-// The label as a sentence for the status line: a question or a trailing
-// ellipsis keeps its own mark.
 export const STALE_REFUSALS = new Set([
   "The world changed. Choose a current play.",
   "That play has changed. Check the cards and choose again.",
@@ -346,7 +344,3 @@ export const isStaleRefusal = (refusal) =>
   refusal?.code === "stale" || STALE_REFUSALS.has(refusalText(refusal));
 export const isUncertainRefusal = (refusal) =>
   refusal?.code === "uncertain" || Boolean(refusal?.cause);
-export const refusalSentence = (reason) => {
-  const label = refusalLabel(reason);
-  return /[?…]$/u.test(label) ? label : `${label}.`;
-};

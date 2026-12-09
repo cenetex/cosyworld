@@ -67,7 +67,6 @@ try {
     );
     await page.waitForFunction(() => document.querySelector('#hand .card-frame[data-pack="closed"]'));
     await settleHand(page);
-    assert.equal(await page.locator("#play-status").isHidden(), true, "no status line repeats the pack");
     if (shots) await page.screenshot({ path: `${shots}/unlock-kept-choice-${width}.png` });
     await page.keyboard.press("Escape");
     await page.waitForTimeout(1500);

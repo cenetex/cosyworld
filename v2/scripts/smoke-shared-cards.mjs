@@ -1148,12 +1148,10 @@ try {
           .evaluate((img) => img.complete && img.naturalWidth > 0),
       "reconnected room art loads",
     );
-    await until(
-      async () =>
-        !(await page.locator("#play-status").textContent()).includes(
-          "Failed to fetch",
-        ),
-      "connection notice clears after recovery",
+    assert.equal(
+      (await page.locator("body").innerText()).includes("Failed to fetch"),
+      false,
+      "a lost connection shows no error text",
     );
     await until(
       async () =>

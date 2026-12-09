@@ -253,7 +253,7 @@ async function run(width, fault) {
       `${fault.name}: reload changed the save`,
     );
     assert.deepEqual(await tableNow(), fault.advances ? before : shown);
-    assert.equal(await page.locator("#play-status").isVisible(), false);
+    assert.equal(await page.locator("#action-beat").innerText().then((text) => text.includes(fault.reason)), false);
     await noReset();
     await wait(null);
     await page.waitForFunction(

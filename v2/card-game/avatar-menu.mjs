@@ -28,7 +28,7 @@ function act(label, run, id) {
   button.onclick = guard(run);
   return button;
 }
-// A seat's action runs once at a time; a failure reads on ☰'s status line.
+// A seat's action runs once at a time; a failure reads on ☰'s status text.
 function guard(run) {
   return async (event) => {
     // A target sits in a slot's summary; tapping it must not fold the slot.
