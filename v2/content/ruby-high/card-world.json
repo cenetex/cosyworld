@@ -9,7 +9,8 @@
   "entry": "ruby-high-courtyard",
   "art": {
     "reference": true,
-    "back": "assets/card-back-ruby-high.webp"
+    "back": "assets/card-back-ruby-high.webp",
+    "shape": [5, 7]
   },
   "sources": [
     {

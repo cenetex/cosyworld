@@ -1215,7 +1215,7 @@ body:has(#settings-screen[open]) .dialogue .beat-card {
    uncovered place keeps the wider, landscape-leaning card; on phones it
    leans the same way at 4:5. */
 body .card-frame {
-  --frame-width: calc(var(--card-height) * 2 / 3);
+  --frame-width: calc(var(--card-height) * var(--card-shape, 2 / 3));
   position: relative;
   flex: 0 0 var(--frame-width);
   width: var(--frame-width);
@@ -1226,7 +1226,7 @@ body .card-frame {
     filter 0.22s ease-out;
 }
 body
-  .card-frame:has(
+  .card-frame:not([data-shape]):has(
     > .card.location:not([data-unrevealed="true"], [data-locked="true"])
   ) {
   --frame-width: max(var(--card-width), calc(var(--card-height) * 0.8));
