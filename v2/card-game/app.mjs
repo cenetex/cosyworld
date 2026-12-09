@@ -16,6 +16,7 @@ import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBl
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
 import { createFigureFramer } from "./figure-frame.mjs";
 import { createElysiumPortrait, UNNAMED_ELYSIUM_RESIDENT } from "./elysium-portrait.mjs";
+import { createCardArt } from "./card-art.mjs";
 import {
   nameTitleWaker,
   onTitleWake,
@@ -167,6 +168,7 @@ const {
   saveKey: SAVE_KEY,
 } = await openTableSession(window.location.href);
 const elysiumPortrait = createElysiumPortrait(sharedSession && sharedWorldId, render, SAVE_KEY);
+const cardDrawings = createCardArt(sharedSession && sharedWorldId, render);
 // Local travelers wear the local passkey's cosmetic upgrades (#1873).
 const freshWorld = () =>
   wearLocalUpgrades(
@@ -1788,6 +1790,7 @@ const {
   node,
   frameFigure,
   elysiumPortrait,
+  cardDrawings,
   sleepView,
   expandedHolders,
   fresh,
@@ -1870,6 +1873,7 @@ actionPanel = createActionPanel({
   reducedMotion,
   node,
   elysiumPortrait,
+  cardDrawings,
   pack,
   getWorld: () => world,
   getSelected: () => selected,
@@ -2146,6 +2150,7 @@ for (const id of ["hand", "settings-hand"]) {
 }
 function render() {
   elysiumPortrait.sync(world);
+  cardDrawings.observe(world);
   if (questOpen && !questEntry(questOpen)) questOpen = false;
   clearHover();
   showWorldTier(world, worldLogoKey(location.href));
@@ -2270,6 +2275,7 @@ function render() {
     handCards,
     roomLocks,
     elysiumPortrait.key,
+    cardDrawings.key,
     [...encountered],
     [...coveredCards],
     plays.map((action) => action.key),

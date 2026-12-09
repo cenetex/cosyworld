@@ -94,6 +94,7 @@ export function createHandCards({
   node,
   frameFigure,
   elysiumPortrait,
+  cardDrawings,
   sleepView,
   expandedHolders,
   fresh,
@@ -642,7 +643,8 @@ export function createHandCards({
     (!["shade", "grave"].includes(getWorld().actors[id]?.fate?.state) ||
       corpseAt(getWorld(), id, placeHere())) &&
     !cardIsClosed(id) &&
-    elysiumPortrait.source(id, sleeping);
+    (elysiumPortrait.source(id, sleeping) ||
+      cardDrawings.source(getWorld(), id, Boolean(sleeping)));
   const tablePortrait = (id) =>
     drawnPortrait(id) ||
     portrait(id, null, asleepWorld(getWorld()), !getListenerCardHeld());
