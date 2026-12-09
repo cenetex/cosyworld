@@ -107,6 +107,7 @@ const RULES = [
   "world/ranker.mjs",
   "world/ecosystem.mjs",
   "world/history.mjs",
+  "world/pack-hooks.mjs",
   "migrations/moved-homes.mjs",
   "migrations/merged-items.mjs",
   "migrations/merged-avatars.mjs",

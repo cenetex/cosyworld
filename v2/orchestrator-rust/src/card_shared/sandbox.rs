@@ -14,11 +14,7 @@ use std::{
 const PRELUDE: &str = "globalThis.Date = undefined; Math.random = () => { throw new Error('Randomness must come from the saved world.'); };";
 const CLONE_MAX_DEPTH: usize = 128;
 
-unsafe fn clone_js(
-    ctx: *mut qjs::JSContext,
-    val: qjs::JSValue,
-    depth: usize,
-) -> qjs::JSValue {
+unsafe fn clone_js(ctx: *mut qjs::JSContext, val: qjs::JSValue, depth: usize) -> qjs::JSValue {
     let tag = qjs::JS_VALUE_GET_NORM_TAG(val);
     match tag {
         qjs::JS_TAG_NULL | qjs::JS_TAG_BOOL | qjs::JS_TAG_INT | qjs::JS_TAG_STRING => {

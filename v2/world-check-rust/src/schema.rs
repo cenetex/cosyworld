@@ -113,6 +113,7 @@ pub(crate) struct Place {
     pub music: Vec<Record>,
     pub music_mode: Option<MusicMode>,
     pub shrine: Option<bool>,
+    pub biome: Option<String>,
 }
 
 #[derive(Deserialize, JsonSchema)]

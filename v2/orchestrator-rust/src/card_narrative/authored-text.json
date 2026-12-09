@@ -157,6 +157,7 @@
 "v2/card-game/world/office-authority.mjs",
 "v2/card-game/world/office.mjs",
 "v2/card-game/world/offstage.mjs",
+"v2/card-game/world/pack-hooks.mjs",
 "v2/card-game/world/plan.mjs",
 "v2/card-game/world/prophecy.mjs",
 "v2/card-game/world/ranker.mjs",
