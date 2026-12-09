@@ -12,7 +12,7 @@ import { createSharedTable } from "./shared-table.mjs";
 import { createCombatTravel } from "./combat-travel.mjs";
 import { createHandCards } from "./hand-cards.mjs";
 import { createActionPanel } from "./action-panel.mjs";
-import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, retiredSave, SAVE_SCHEMA, packMedia, currentActor, curseOffer, places, people, things, nameOf, priorRefusal, rootHolder, fateCardOf, fateName, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
+import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, retiredSave, SAVE_SCHEMA, packMedia, currentActor, curseOffer, places, people, things, nameOf, rootHolder, fateCardOf, fateName, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
 import { createFigureFramer } from "./figure-frame.mjs";
 import { createDrawnPortraits, UNNAMED_ELYSIUM_RESIDENT } from "./card-art.mjs";
@@ -146,8 +146,6 @@ import {
 } from "./scene.mjs";
 import {
   availableCards,
-  cardPlay,
-  restPlays,
   gateBoxLabel,
   settledChoice,
   invitationPartner,
@@ -1468,24 +1466,6 @@ function choose(id) {
         : null;
   revealHandCard(id, { nextFrame });
 }
-function dragPlay(cards) {
-  if (cards.some(cardIsClosed)) return null;
-  const { action } = cardPlay(world, cards);
-  if (!action || priorRefusal(world, currentActor(world), action)) return null;
-  return restPlays(
-    world,
-    [action],
-    lastWait?.key === cards.join("+") && lastWait.revision === world.revision,
-    cards,
-  )[0];
-}
-function commit(cards, revision) {
-  if (selectionBlocked()) return;
-  const action = dragPlay(cards);
-  if (!action)
-    return void ($("play-readout").textContent = "That cannot be used here.");
-  commitAction(action, revision);
-}
 function commitAction(action, revision, renderedAt = -Infinity) {
   if (selectionBlocked()) return;
   dialogueStack.queueChoice();
@@ -1576,7 +1556,6 @@ function performAction(action, revision) {
   hum.unlock();
   reviewing = false;
   dragging = [];
-  $("stage").classList.remove("ready", "drag-over");
   exchange.begin();
   lastPlayAt = performance.now();
   keepHeldSelection(heldBefore, action);
@@ -1761,7 +1740,6 @@ const {
   playLevelUps,
 } = createHandCards({
   hand: $("hand"),
-  stage: $("stage"),
   reducedMotion,
   node,
   frameFigure,
@@ -1827,7 +1805,6 @@ const {
   skipPack,
   turnCard,
   choose,
-  dragPlay,
   selectCards,
   dropQueuedPlay,
   queueChoice: () => dialogueStack.queueChoice(),
@@ -2498,26 +2475,6 @@ const { revealHandCard, fanHand, updateHandEdges } = createHandDock({
   hasSelection: () => selected.length > 0,
   restoreHandFocus,
 });
-// The dialogue lies over the stage's foot, outside it, so it takes drops too.
-for (const zone of [$("stage"), document.querySelector(".dialogue")]) {
-  zone.addEventListener("dragover", (e) => {
-    if (dragging.length) {
-      e.preventDefault();
-      $("stage").classList.add("drag-over");
-    }
-  });
-  zone.addEventListener("dragleave", (e) => {
-    if (!zone.contains(e.relatedTarget))
-      $("stage").classList.remove("drag-over");
-  });
-  zone.addEventListener("drop", (e) => {
-    e.preventDefault();
-    const cards = [...dragging];
-    dragging = [];
-    $("stage").classList.remove("ready", "drag-over");
-    if (cards.length) commit(cards, selectionRevision);
-  });
-}
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   const action = resolveEscape({

@@ -522,8 +522,6 @@ try {
       );
       assert.equal(await card("lamp").getAttribute("aria-pressed"), "true");
       await assertHeldItem("lamp");
-      // The dialogue lies over the stage as its sibling and takes drops too,
-      // so the drop may land on it.
       await card("lamp").dragTo(page.locator("#stage"), {
         targetPosition: { x: width / 2, y: 110 },
         force: true,
@@ -534,7 +532,7 @@ try {
       assert.equal(
         (await state()).items.cloth.holder,
         "vale",
-        "a dragged pair with no play changes nothing",
+        "a card dropped on the stage plays nothing",
       );
       assert.equal((await state()).turn, beforeDrag.turn);
       assert.deepEqual(errors, []);

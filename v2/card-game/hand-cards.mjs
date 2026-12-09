@@ -89,7 +89,6 @@ const CARD_BACK = "./assets/card-back.webp";
 
 export function createHandCards({
   hand,
-  stage,
   reducedMotion,
   node,
   frameFigure,
@@ -155,7 +154,6 @@ export function createHandCards({
   skipPack,
   turnCard,
   choose,
-  dragPlay,
   selectCards,
   dropQueuedPlay,
   queueChoice,
@@ -487,13 +485,10 @@ export function createHandCards({
       setSelectionRevision(getWorld().revision);
       e.dataTransfer.setData("text/plain", JSON.stringify(nextDragging));
       e.dataTransfer.effectAllowed = "move";
-      stage.dataset.play = playLabel(dragPlay(nextDragging)) || "";
-      stage.classList.add("ready");
     });
     el.addEventListener("dragend", () => {
       setDragging([]);
       renderActions();
-      stage.classList.remove("ready", "drag-over");
     });
     el.addEventListener("dragover", (e) => {
       if (getDragging().length) {
@@ -530,7 +525,6 @@ export function createHandCards({
         render();
       }
       setDragging([]);
-      stage.classList.remove("ready", "drag-over");
     });
     const frame = node("div", undefined, "card-frame");
     frame.dataset.raised = String(raised);
