@@ -29,7 +29,7 @@ import {
   sealedRouteCanOpen,
   transports,
 } from "../pack-registry.mjs";
-import { craftPlace, craftSupplies, toolReady } from "../pack-items.mjs";
+import { craftPlace, craftSupplies, makerOf, toolReady } from "../pack-items.mjs";
 import { conditionMet } from "../pack-rules.mjs";
 import {
   knowsLane,
@@ -179,7 +179,7 @@ const hubDefs = () =>
 /** Every box the content can lock, with the facts that lock it. */
 export const boxDefs = (s) => [
   ...wayDefs().values(),
-  ...itemDefs().map((d) => s && packThings[d.id].locked?.tool ? { ...d, at: craftPlace(s, d.id) } : d),
+  ...itemDefs().map((d) => s && packThings[d.id].locked ? { ...d, by: makerOf(s, d.id), at: craftPlace(s, d.id) } : d),
   ...residentDefs(),
   ...laneDefs(),
   ...crossingDefs(),
@@ -345,7 +345,7 @@ function conditionGoal(s, packId, conditions, actor) {
   return null;
 }
 function craftedGoal(s, id, actor) {
-  const { by, tool } = packThings[id].locked,
+  const { tool } = packThings[id].locked, by = makerOf(s, id),
     home = craftPlace(s, id);
   if (tool && !toolReady(s, id)) return { kind: "item", target: tool, step: { verb: "bring", at: home } };
   const supplies = craftSupplies(s, id);
