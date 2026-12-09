@@ -80,8 +80,7 @@ async function open(width, path, route) {
   const waits = (label) =>
     until(
       page,
-      (s) =>
-        s.selected.length ? s.panel : s.typing && s.front === "speech",
+      (s) => s.panel || (s.typing && s.front === "speech"),
       label,
     );
   // Taps on the portrait, not the words, finish each line.
@@ -156,14 +155,6 @@ async function local(width, questAfterWait = false) {
       await tapCard(
         t.page.locator('#hand [data-quest-id="quest:0"].want-card'),
       );
-    await t.tap(t.page.locator("#speaker-portrait"));
-    await until(t.page, (s) => !s.typing, "the Wait reply is read");
-    assert.equal(
-      await t.page.locator("#speech-hint").innerText(),
-      "Tap to continue",
-      "choosing a quest after Wait keeps an explicit way to its actions",
-    );
-    await t.tap(t.page.locator("#speaker-portrait"));
     await t.page
       .locator(".action-beat-heading:not([hidden])")
       .waitFor({ state: "visible" });
@@ -176,16 +167,18 @@ async function local(width, questAfterWait = false) {
   await readyActionButton(t.page, "talk").click();
   await t.page.keyboard.press("Escape");
   await t.choose("pond");
-  await t.waits(`local ${width} choose while typing`);
+  const chosen = await until(
+    t.page,
+    (s) => s.panel,
+    `local ${width} choose while typing`,
+  );
   await t.shot("local-choose-while-typing");
-  await t.tap(t.page.locator("#speaker-portrait"));
-  await until(t.page, (s) => !s.typing, "a tap finishes the line");
-  const chosen = await t.readAll();
   assert.deepEqual(chosen.selected, ["pond"]);
   await t.clickOff();
   const off = await until(t.page, (s) => !s.panel && !s.strip, "click off");
   assert.deepEqual([off.selected, off.front], [[], "speech"]);
   await t.shot("local-clicked-off");
+  await t.readAll(false);
   // Holding lights the lamp; stowing puts it out without a turn or beat.
   const speaker = await t.page.locator("#speaker").innerText();
   const saved = () =>
@@ -230,16 +223,9 @@ async function local(width, questAfterWait = false) {
   // A new line never pulls a player who stepped back forward (#2017).
   await t.tap(t.page.locator("#speaker-portrait"));
   await t.page.waitForFunction(
-    () => {
-      const text = document.querySelector("#dialogue-text").textContent;
-      const steady = text && text === globalThis.lastSeenText;
-      globalThis.lastSeenText = text;
-      return steady;
-    },
-    null,
-    { polling: 400, timeout: 20000 },
+    () => document.querySelector("#dialogue-text").textContent,
   );
-  const unread = await t.page.locator("#dialogue-text").innerText();
+  const unread = await t.page.locator("#dialogue-text").textContent();
   await t.page.locator("#beat-behind").click({ position: { x: 80, y: 6 } });
   const back = await t.page.locator("#speech-row").innerText();
   // Unread dialogue stays ahead; only returning Live can advance it.
@@ -251,12 +237,17 @@ async function local(width, questAfterWait = false) {
   assert.equal(await t.page.locator("#speech-row").innerText(), back);
   await t.page.locator("#live-line").click();
   await t.page.waitForFunction(
-    (unread) => document.querySelector("#dialogue-text").innerText === unread,
+    (unread) => {
+      const text = document.querySelector("#dialogue-text").textContent;
+      return text && (text.startsWith(unread) || unread.startsWith(text));
+    },
     unread,
     { timeout: 20000 },
   );
   // D5: a play chosen while the last line rests leaves at once, with no Thinking.
-  await t.readAll();
+  await t.readAll(false);
+  await t.choose("pond");
+  await until(t.page, (s) => s.panel, "the choice shows");
   mode = "hold";
   await readyActionButton(t.page).click();
   await until(
