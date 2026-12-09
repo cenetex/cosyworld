@@ -3,7 +3,6 @@ import { expect, it } from "vitest";
 import { cardActions } from "../v2/card-game/cards.mjs";
 import {
   handFocusId,
-  holdDialogueChoice,
   loadClientViewModel,
   matchingPairAction,
   phase,
@@ -29,14 +28,6 @@ it("keeps dialogue, hand, and action presentation identical with the Rust module
     "chosen",
     "rested",
   ]);
-  const choices = combinations([
-    "queued",
-    "live",
-    "complete",
-    "speaking",
-    "next",
-  ]);
-  choices.push({ live: true, complete: true, next: { seq: 3 } });
   const ids = ["a", "b", "c", "d"];
   const holders = [undefined, "missing", ...ids];
   const hands = Array.from({ length: 7 ** ids.length }, (_, pattern) =>
@@ -85,7 +76,6 @@ it("keeps dialogue, hand, and action presentation identical with the Rust module
   }));
   const project = () => [
     phases.map(phase),
-    choices.map(holdDialogueChoice),
     hands.map((frames) => preferred.map((picks) => handFocusId(frames, picks))),
     Array.from({ length: ids.length + 1 }, (_, count) =>
       [...ids, "missing"].map((id) =>

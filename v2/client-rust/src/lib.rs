@@ -30,10 +30,10 @@ pub struct DialoguePresentation {
 
 impl DialoguePresentation {
     pub fn phase(&self) -> DialoguePhase {
-        if self.revealing {
-            DialoguePhase::Revealing
-        } else if self.raised && self.chosen && !self.rested {
+        if self.raised && self.chosen && !self.rested {
             DialoguePhase::Choosing
+        } else if self.revealing {
+            DialoguePhase::Revealing
         } else if self.reviewing {
             DialoguePhase::Reviewing
         } else {
@@ -42,19 +42,9 @@ impl DialoguePresentation {
     }
 }
 
-pub fn hold_dialogue_choice(
-    queued: bool,
-    live: bool,
-    complete: bool,
-    speaking: bool,
-    next: bool,
-) -> bool {
-    queued || (live && (!complete || speaking || next))
-}
-
 #[cfg(target_arch = "wasm32")]
 mod wasm {
-    use super::{DialoguePresentation, LockedStack, hold_dialogue_choice};
+    use super::{DialoguePresentation, LockedStack};
     use std::cell::RefCell;
 
     thread_local! {
@@ -155,20 +145,5 @@ mod wasm {
             rested,
         }
         .phase() as u32
-    }
-
-    #[expect(
-        unsafe_code,
-        reason = "Browser ABI export name is unique in this module"
-    )]
-    #[unsafe(no_mangle)]
-    extern "C" fn dialogue_choice(
-        queued: bool,
-        live: bool,
-        complete: bool,
-        speaking: bool,
-        next: bool,
-    ) -> bool {
-        hold_dialogue_choice(queued, live, complete, speaking, next)
     }
 }

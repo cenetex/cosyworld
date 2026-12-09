@@ -149,11 +149,10 @@ try {
               viewport: innerWidth,
             };
           });
-        const thinkingIs = (text) =>
-          page.waitForFunction((text) => {
-            const label = document.querySelector("#story-status");
-            return (label.hidden ? "" : label.textContent.trim()) === text;
-          }, text);
+        const noThinking = async () => {
+          assert.equal(await page.locator("#story-status").isVisible(), false);
+          assert.doesNotMatch(await page.locator("body").innerText(), /Thinking/);
+        };
         const resting = await layout();
         if (width === 1512) {
           assert(resting.dialogue.right < resting.hand.x);
@@ -193,48 +192,25 @@ try {
           );
         // Waiting plays have no chips (owner, 2026-11-01).
         assert.equal(await page.locator(".shared-play-avatar").count(), 0);
-        // A chosen play leaves the beat; it has no button while it waits.
         await play.click();
         assert.equal(await page.locator("#card-actions button").count(), 0);
-        assert.equal(plays.length, 0);
-        // Once the earlier scene is read, the play in flight is one Thinking
-        // card, which cancels in two taps: the queued play goes and its
-        // button comes back.
+        await noThinking();
         const continueLine = page
           .locator("#speech-hint")
           .filter({ hasText: "Tap to continue" });
         if (await continueLine.isVisible())
           await page.locator("#speech-row").click();
-        await thinkingIs("Thinking…");
-        assert.equal(
-          await page.locator("#speech-hint").innerText(),
-          "Tap to cancel",
-        );
-        await page.locator("#speech-row").click();
-        await page
-          .locator("#speech-hint:not([hidden])")
-          .filter({ hasText: "Tap to confirm" })
-          .waitFor();
-        await page.locator("#speech-row").click();
-        await play.waitFor();
-        assert.equal(plays.length, 0);
-        await play.click();
-        assert.equal(await page.locator("#card-actions button").count(), 0);
-        const status = () => page.locator("#play-status").textContent();
-        assert.equal(await status(), "");
-        await clearSelection(page);
-        assert.equal(await status(), "");
+        for (let attempt = 0; attempt < 100 && plays.length === 0; attempt++)
+          await page.waitForTimeout(100);
+        assert.equal(plays.length, 1);
+        await noThinking();
         await page.screenshot({
-          path: new URL(`dropped-${width}-${stale}.png`, output).pathname,
+          path: new URL(`sent-${width}-${stale}.png`, output).pathname,
         });
-        assert.equal(plays.length, 0);
-        const move = legalActions(world, "vale").find((action) => action.kind === "move");
-        assert(move);
-        await selectCard(page, move.target);
-        await readyActionButton(page, "move").click();
-        assert.equal(await status(), "");
-        await thinkingIs("Thinking…");
         if (stale) {
+          const move = legalActions(world, "vale").find(
+            (action) => action.kind === "move",
+          );
           const moved = dispatchShared({
             op: "play", world, actor: "vale", claimed: ["vale"],
             present: ["vale"], action: move,
@@ -242,34 +218,16 @@ try {
           assert(moved.ok);
           world = moved.world;
           queue = [];
-          await thinkingIs("");
-          assert.equal(await status(), "");
-          assert.equal(plays.length, 0);
-        } else {
-          await selectCard(page, "vale");
-          await thinkingIs("");
-          assert.equal(await status(), "");
-          await clearSelection(page);
-          await selectCard(page, "vale");
-          await readyActionButton(page, "wait").click();
-          assert.equal(await status(), "");
-          await thinkingIs("Thinking…");
-          await page.screenshot({
-            path: new URL(`queued-${width}.png`, output).pathname,
-          });
+          await heldReply();
           await page.waitForTimeout(1100);
-          assert.equal(plays.length, 0);
-          queue = [];
-          for (let attempt = 0; attempt < 100 && plays.length === 0; attempt++)
-            await page.waitForTimeout(100);
+          await noThinking();
           assert.equal(plays.length, 1);
-          // A new choice made while the first play is in flight waits
-          // behind its Thinking card and is offered once the reply comes.
+        } else {
           await selectCard(page, world.actors.vale.place);
-          assert.equal(await page.locator("#card-actions button").count(), 0);
+          await page.locator("#card-actions .card-primary").waitFor();
+          await noThinking();
           await heldReply();
           queue = [];
-          await page.locator("#card-actions .card-primary").waitFor();
           await page.waitForTimeout(600);
           await page.locator("#card-actions .card-primary").click();
           for (let attempt = 0; attempt < 50 && plays.length < 2; attempt++)

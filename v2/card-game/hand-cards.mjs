@@ -80,7 +80,6 @@ import {
   stageOf,
   travelCard,
 } from "./scene.mjs";
-import { sharedNextLine } from "./shared.mjs";
 import { revealedCover } from "./stage-reveal.mjs";
 import { renderWeather } from "./weather-view.mjs";
 
@@ -98,10 +97,7 @@ export function createHandCards({
   shownLevels,
   tarotLocks,
   pack,
-  sharedSession,
-  readerState,
   reveal,
-  characterSpeech,
   getWorld,
   getSelected,
   setSelected,
@@ -116,10 +112,8 @@ export function createHandCards({
   setAvatarFan,
   getShownPhase,
   getReviewing,
-  getQueuedChoice,
   getFeaturedRoomItem,
   getListenerCardHeld,
-  getSharedLineSeq,
   setSwapFrom,
   cardIsCovered,
   cardIsClosed,
@@ -151,9 +145,7 @@ export function createHandCards({
   turnCard,
   choose,
   dropQueuedPlay,
-  queueChoice,
   returnToLive,
-  advanceFront,
   commitAction,
   render,
 }) {
@@ -675,15 +667,6 @@ export function createHandCards({
             (offer) => offer.tarot === "offer",
           );
           if (!action) return;
-          // Taking the offered card can also close the completed shared reply.
-          if (
-            sharedSession &&
-            getQueuedChoice() &&
-            reveal.complete &&
-            !characterSpeech.busy &&
-            !sharedNextLine(readerState(), placeHere(), getSharedLineSeq())
-          )
-            advanceFront();
           commitAction(action, currentWorld.revision);
           return;
         }
@@ -712,7 +695,6 @@ export function createHandCards({
   function openQuest(id = entryIdOf(foldQuest()), focus = false) {
     if (selectionBlocked()) return;
     if (getReviewing()) returnToLive();
-    queueChoice();
     dropQueuedPlay();
     setQuestFresh(false);
     setQuestOpen(id);
