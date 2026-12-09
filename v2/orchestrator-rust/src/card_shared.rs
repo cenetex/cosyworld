@@ -23,6 +23,9 @@ mod js_bridge_tests;
 mod live_rules_tests;
 #[cfg(test)]
 mod move_tests;
+pub(crate) fn start_art(state: &AppState) {
+    art_draw::start_own(state);
+}
 pub(crate) fn rules_version() -> &'static str {
     engine::version()
 }

@@ -87,3 +87,45 @@ fn items_and_places_take_a_slot_for_the_tier_they_reached() {
     let (kind, data, _) = card(&packs, "", "book").unwrap();
     assert!(slots(&packs, "book", (kind, false), data, &plain, &|_| true).is_empty());
 }
+
+#[test]
+fn the_forest_draws_each_missing_picture_once_from_the_pool() {
+    let c = rusqlite::Connection::open_in_memory().unwrap();
+    c.execute_batch(
+        "CREATE TABLE card_members(world TEXT, actor INTEGER, user TEXT, seen INTEGER)",
+    )
+    .unwrap();
+    super::super::art::schema(&c).unwrap();
+    let packs = json!([
+        {"id":"school","art":{"reference":true},
+         "avatars":{"kid":{"name":"Kid","portrait":"a.webp"}},
+         "items":{"book":{"name":"Book","art":"c.webp"}}},
+        {"id":"forest","avatars":{"owl":{"name":"Owl","portrait":"o.webp"}}}]);
+    let banked = |c: &rusqlite::Connection| -> i64 {
+        c.query_row("SELECT banked FROM card_art_pool", [], |r| r.get(0))
+            .unwrap()
+    };
+    let mut skip = vec![];
+    let next = |skip: &[(String, String)], limit: i64| {
+        own_job(&c, &packs, ("school", skip), (limit, 100, 5), &|_| true)
+    };
+    let (card, job) = next(&skip, 2).unwrap().unwrap();
+    assert_eq!((card.as_str(), job.2.as_str()), ("kid", "portrait"));
+    assert_eq!(banked(&c), 75);
+    finish(&c, FOREST, &card, &job.2, job.5, job.4, None);
+    assert_eq!(banked(&c), 100);
+    skip.push((card, job.2));
+    let mut seen = vec![];
+    while let Ok(Some((card, job))) = next(&skip, 3) {
+        finish(&c, FOREST, &card, &job.2, job.5, job.4, Some("abc"));
+        seen.push(format!("{card} {}", job.2));
+    }
+    assert_eq!(seen, ["book art", "kid sleep"]);
+    assert_eq!(banked(&c), 50);
+    assert!(next(&skip, 9).unwrap().is_none());
+    assert!(next(&[], 2).is_err());
+    assert!(own_job(&c, &packs, ("", &[]), (9, 100, 5), &|_| true)
+        .unwrap()
+        .is_none());
+    assert_eq!(banked(&c), 50);
+}

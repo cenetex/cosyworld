@@ -71,6 +71,7 @@ impl RequestLogContext {
 /// Stop generation jobs a restart interrupted and begin retention.
 pub(super) fn start_authoring_jobs(state: &AppState) {
     card_authoring_generation::start_jobs(state);
+    crate::card_shared::start_art(state);
 }
 
 /// The hosted server (#1652): the card table, accounts, shared worlds,

@@ -17,6 +17,7 @@ const SHARE_CAP: i64 = 100;
 const DAY_MS: i64 = 86_400_000;
 const LEASE_MS: i64 = 300_000;
 pub(super) const OFF: &str = "Drawing is not open on this server.";
+pub(super) const FOREST: &str = "";
 
 pub(super) fn schema(c: &Connection) -> rusqlite::Result<()> {
     c.execute_batch(
@@ -135,6 +136,26 @@ pub(super) fn begin(
     seed: i64,
     now: i64,
 ) -> Result<i64> {
+    lease(c, (user, None), (card, slot, revision), seed, now)
+}
+
+pub(super) fn begin_own(
+    c: &Connection,
+    limit: i64,
+    card: (&str, &str, i64),
+    seed: i64,
+    now: i64,
+) -> Result<i64> {
+    lease(c, (FOREST, Some(limit)), card, seed, now)
+}
+
+fn lease(
+    c: &Connection,
+    (user, limit): (&str, Option<i64>),
+    (card, slot, revision): (&str, &str, i64),
+    seed: i64,
+    now: i64,
+) -> Result<i64> {
     let tx = write(c)?;
     let (day, _) = open_day(&tx, seed, now)?;
     let stale: Vec<(String, i64)> = tx
@@ -156,12 +177,28 @@ pub(super) fn begin(
     if leased == 0 {
         return Err("That drawing is already made or being made.".into());
     }
-    let paid = tx
-        .execute(
+    let paid = if let Some(limit) = limit {
+        let made: i64 = tx
+            .query_row(
+                "SELECT count(*) FROM card_art_drawings WHERE user=? AND day=?",
+                params![user, day],
+                |r| r.get(0),
+            )
+            .map_err(sql_error)?;
+        if made > limit {
+            return Err("The forest has drawn enough today.".into());
+        }
+        tx.execute(
+            "UPDATE card_art_pool SET banked=banked-?1 WHERE day=?2 AND banked>=?1",
+            params![PRICE, day],
+        )
+    } else {
+        tx.execute(
             "UPDATE card_art_claims SET spent=spent+?1 WHERE user=?2 AND day=?3 AND claimed-spent>=?1",
             params![PRICE, user, day],
         )
-        .map_err(sql_error)?;
+    }
+    .map_err(sql_error)?;
     if paid == 0 {
         return Err(format!("A drawing costs {PRICE} points."));
     }
@@ -170,6 +207,14 @@ pub(super) fn begin(
 }
 
 fn refund(c: &Connection, user: &str, day: i64) -> Result<()> {
+    if user == FOREST {
+        c.execute(
+            "UPDATE card_art_pool SET banked=banked+? WHERE day=(SELECT max(day) FROM card_art_pool)",
+            [PRICE],
+        )
+        .map_err(sql_error)?;
+        return Ok(());
+    }
     c.execute(
         "UPDATE card_art_claims SET spent=spent-?1 WHERE user=?2 AND day=?3 AND spent>=?1",
         params![PRICE, user, day],
