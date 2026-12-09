@@ -160,6 +160,8 @@ pub(crate) struct Bridge {
     pub values: Records,
     #[serde(default)]
     pub transports: BTreeMap<String, Transport>,
+    #[serde(default)]
+    pub generate: Option<String>,
 }
 
 #[derive(Deserialize, JsonSchema)]

@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "elysium-station",
   "pack": "elysium",
+  "generate": "frontier",
   "description": "The Wayfinder draws a night path to Void 001. A silver filament leaves Void 002 for Empty station.",
   "entries": [
     {
