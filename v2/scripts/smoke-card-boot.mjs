@@ -138,7 +138,7 @@ try {
         const button = page.locator("#card-actions #setting-new-game");
         const beat = page.locator("#action-beat");
         await button.waitFor({ state: "visible" });
-        assert.equal(await beat.getAttribute("data-card-tap"), "hint");
+        assert.equal(await beat.getAttribute("data-card-tap"), "");
         assert.equal(await page.locator("#card-actions button").count(), 1);
         assert.match(
           await page.locator(".action-beat-text").textContent(),

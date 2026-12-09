@@ -201,7 +201,7 @@ try {
       "In battle the avatar card's Talk is Strike",
     );
     assert.equal(
-      await strikeButton.getAttribute("data-tap-hint"),
+      await strikeButton.textContent(),
       "Tap to strike",
     );
     await clearSelection(page);
@@ -277,7 +277,7 @@ try {
     const brace = readyActionButton(page, "guard");
     await brace.waitFor();
     assert.equal(await brace.getAttribute("aria-label"), "Brace");
-    assert.equal(await brace.getAttribute("data-tap-hint"), "Tap to brace");
+    assert.equal(await brace.textContent(), "Tap to brace");
     await brace.click();
     // The hand locks, untappable, as soon as the play commits, and the
     // dialogue steps aside; only the player lowers the hand.

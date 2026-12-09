@@ -293,9 +293,9 @@ export function createActionPanel({
     const button = single && cardActionsEl.firstElementChild;
     if (button?.disabled) {
       // A reason is the corner cue in its own words, as Locked is.
-      actionBeat.dataset.cardTap = "hint";
+      actionBeat.setAttribute("data-card-tap", "");
       button.removeAttribute("aria-label");
-      for (const key of ["tapVerb", "tapName", "tapHint", "revealing"])
+      for (const key of ["tapVerb", "tapName", "revealing"])
         delete button.dataset[key];
     } else if (button) cardTapHint(button);
     syncActionReveal();
@@ -314,11 +314,9 @@ export function createActionPanel({
     const revealing = String(!complete);
     if (button.dataset.revealing !== revealing)
       button.dataset.revealing = revealing;
-    if (button.dataset.tapHint !== cue.hint) button.dataset.tapHint = cue.hint;
     if (button.getAttribute("aria-label") !== cue.label)
       button.setAttribute("aria-label", cue.label);
-    if (actionBeat.dataset.cardTap === "hint" && button.textContent !== cue.hint)
-      button.textContent = cue.hint;
+    if (button.textContent !== cue.hint) button.textContent = cue.hint;
   }
 
   function nameActionTap(button, verb, label = button.textContent) {
@@ -333,7 +331,7 @@ export function createActionPanel({
     verb = actionTapVerb(null, button.textContent),
     label,
   ) {
-    actionBeat.dataset.cardTap = "hint";
+    actionBeat.setAttribute("data-card-tap", "");
     nameActionTap(button, verb, label);
   }
 
@@ -706,8 +704,7 @@ export function createActionPanel({
       blockPlay(blocked, kind);
       row.append(blocked);
     }
-    let message = heading.lastElementChild,
-      blockedCard = false;
+    let blockedCard = false;
     const only = actions.length === 1 ? actions[0] : null;
     if (
       sentence &&
@@ -718,10 +715,7 @@ export function createActionPanel({
     ) {
       const button = row.firstElementChild,
         label = playButtonLabel(button);
-      panel.setAttribute("data-card-tap", "");
-      if (only?.kind === "wait" && !only.label && !only.guards)
-        button.dataset.waitSentence = "";
-      nameActionTap(
+      cardTapHint(
         button,
         openingBox
           ? PACK_REVEAL_ONE
@@ -730,8 +724,6 @@ export function createActionPanel({
             : actionTapVerb(only, label),
         only?.label === "Wake" ? sentence : label,
       );
-      message = button;
-      heading.hidden = true;
     } else if (lockShown?.accept) {
       cardTapHint(
         row.firstElementChild,
@@ -746,14 +738,14 @@ export function createActionPanel({
       row.childElementCount === 1 &&
       row.firstElementChild.dataset.blocked
     ) {
-      // A blocked play is the same full card. Its reason is the card's words;
+      // A blocked play is the same card. Its reason is the card's words;
       // beside a play or quest named above, the reason is the corner cue.
       blockedCard = true;
+      panel.setAttribute("data-card-tap", "");
       if (!lockShown && !questShown && !actions[0] && !clientText) {
-        panel.setAttribute("data-card-tap", "");
-        message = row.firstElementChild;
-        heading.hidden = true;
-      } else panel.dataset.cardTap = "hint";
+        row.firstElementChild.setAttribute("aria-label", sentence);
+        row.firstElementChild.textContent = "";
+      }
     }
     const draw =
       !rested && viewed && !cardIsCovered(viewed) && elysiumPortrait.drawings.button(world, viewed);
@@ -786,7 +778,7 @@ export function createActionPanel({
       ? "Discard this quest?"
       : elysiumPortrait.text(sentence);
     writeActionMessage(
-      message,
+      heading.lastElementChild,
       text,
       JSON.stringify([choiceKey(), picked?.key, text]),
       name,
@@ -829,10 +821,6 @@ export function createActionPanel({
         actionReveal.finish();
         return;
       }
-      if (!button && event.currentTarget.hasAttribute("data-card-tap"))
-        cardActionsEl
-          .querySelector("button:enabled:not([data-blocked]):not([data-draw])")
-          ?.click();
     },
     true,
   );

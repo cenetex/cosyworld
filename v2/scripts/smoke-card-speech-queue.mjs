@@ -139,7 +139,7 @@ try {
     await page.locator("#dialogue-advance").click();
     await page.locator('#card-actions [data-action="wait"]').waitFor();
     assert.equal(await page.locator("#action-beat").getAttribute("data-card-tap"), "");
-    assert.equal(await page.locator(".action-beat-heading").isVisible(), false);
+    assert.equal(await page.locator(".action-beat-heading").isVisible(), true);
     assert.deepEqual(errors, []);
     reports.push({ width, mode: "shared", first: first.seq, second: second.seq, late: late.seq, errors });
     await page.screenshot({ path: new URL(`shared-${width}.png`, output).pathname });

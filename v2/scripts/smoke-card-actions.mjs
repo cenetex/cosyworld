@@ -328,13 +328,13 @@ try {
       );
     }
     assert.equal(
-      await page.locator("#card-actions [data-wait-sentence]").textContent(),
+      await page.locator(".action-beat-text").textContent(),
       "Vale waits one turn.",
     );
-    const message = page.locator("#card-actions [data-wait-sentence]");
+    const message = page.locator('#card-actions [data-action="wait"]');
     if ((await message.getAttribute("data-revealing")) === "true") {
       assert.equal(
-        await message.getAttribute("data-tap-hint"),
+        await message.textContent(),
         "Tap to finish",
       );
       assert.equal(await message.getAttribute("aria-label"), "Finish reading");
@@ -342,9 +342,9 @@ try {
       assert.equal((await state()).turn, before.turn);
       assert.equal(await message.getAttribute("data-revealing"), "false");
     }
-    assert.equal(await message.getAttribute("data-tap-hint"), "Tap to wait");
+    assert.equal(await message.textContent(), "Tap to wait");
     assert.equal(await message.getAttribute("aria-label"), "Wait");
-    const played = await measureHand(page, ".action-beat-cards");
+    const played = await measureHand(page, "#card-actions button");
     assert.equal(
       played.same,
       true,
@@ -685,12 +685,12 @@ try {
       );
       await page.keyboard.press("Escape");
       for (const id of ["vale", "lamp"]) await selectCard(page, id);
-      await page.locator('#action-beat[data-card-tap=""]').waitFor();
+      await page.locator('#action-beat[data-card-tap]').waitFor();
       assert.equal(await reason.count(), 1);
       assert.equal(await actionLabel(reason), LAMP_ALONE);
       assert.equal(await reason.getAttribute("aria-disabled"), "true");
       assert.equal(await reason.evaluate((b) => b.disabled), false);
-      assert.equal(await page.locator(".action-beat-heading").isVisible(), false);
+      assert.equal(await page.locator(".action-beat-heading").isVisible(), true);
       await shot("no-play");
       await page.keyboard.press("Tab");
       assert.equal(

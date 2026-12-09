@@ -441,7 +441,7 @@ try {
       if ((await tarot.getAttribute("aria-pressed")) !== "true") await tapCard(tarot);
       const beforeTurn = await t.state();
       const turn = readyActionButton(page, "accept");
-      assert.equal(await turn.getAttribute("data-tap-hint"), "Tap to turn over");
+      assert.equal(await turn.textContent(), "Tap to turn over");
       await Promise.all([
         page.waitForFunction(() =>
           /tarot-back-locked/u.test(document.querySelector("#hand .want-card > .reveal-lid")?.src ?? ""),
@@ -475,7 +475,7 @@ try {
       assert.equal(await heading(), invitation, "the saved reward retains the crossing invitation");
       assert.equal(await page.locator("[data-drop-quest]").count(), 0);
       const collect = readyActionButton(page, "accept");
-      await page.waitForFunction(() => document.querySelector('#card-actions [data-action="accept"]')?.dataset.tapHint === "Tap to collect");
+      await page.waitForFunction(() => document.querySelector('#card-actions [data-action="accept"]')?.textContent === "Tap to collect");
       const beforeCollect = await t.state();
       await collect.click();
       await page.waitForFunction(() => !document.querySelector('#hand [data-quest-id="tarot:vale:arcanum-0"]'));

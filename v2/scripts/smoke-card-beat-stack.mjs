@@ -530,8 +530,8 @@ try {
       await selectCard(page, "bell");
       await selectCard(page, "pond");
       const actionFont = await page
-        .locator('#card-actions [data-action="drop"]')
-        .evaluate((button) => getComputedStyle(button).font);
+        .locator("#action-beat .action-beat-text")
+        .evaluate((text) => getComputedStyle(text).font);
       const dropReply = "I set the bell down beside the pond.";
       itemReply = dropReply;
       await page
