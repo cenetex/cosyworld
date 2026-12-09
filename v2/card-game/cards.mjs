@@ -474,25 +474,6 @@ export function cardActions(world, selected) {
   )
     return { actions: [], hint: primary.hint };
   const actions = primary.action ? [primary.action] : [];
-  const allLegal = legalActions(world);
-  const player = currentActor(world);
-  const here = world.actors[player].place;
-  // Offer Wait alongside Force-door on the current room, and Put down alongside
-  // shrine/expedition plays that pair a carried item with the current place.
-  if (primary.action?.kind === "expedition" && primary.action.phase === "force-door") {
-    const wait = allLegal.find((a) => a.kind === "wait" && !a.sleep && !a.guards);
-    if (wait) actions.push(wait);
-  } else if (
-    cards.length === 2 &&
-    ["shrine", "expedition"].includes(primary.action?.kind) &&
-    primary.action.item &&
-    cards.includes(here)
-  ) {
-    const drop = allLegal.find(
-      (a) => a.kind === "drop" && a.item === primary.action.item && a.target === here,
-    );
-    if (drop) actions.push(drop);
-  }
   let hint = actions.length ? "" : primary.hint;
   if (cards.length === 1) {
     const id = cards[0];
@@ -611,10 +592,8 @@ export function restPlays(world, actions, again, cards = []) {
     actions.some(plainWait) &&
     legalActions(world).find((a) => a.sleep);
   return actions.flatMap((a) => {
-    const shown = shownPlay(world, a);
-    if (!sleep || !plainWait(a)) return [shown];
-    const rest = shownPlay(world, sleep);
-    return a.label && !asleep ? [shown, rest] : [rest];
+    if (!sleep || !plainWait(a)) return [shownPlay(world, a)];
+    return [shownPlay(world, sleep)];
   });
 }
 

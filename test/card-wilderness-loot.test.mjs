@@ -342,7 +342,7 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
 
     // Treasure + Shrine -> Offer at shrine (primary) + Put down (secondary)
     const uiShrine = cardActions(s, ["wilderness-moss-locket", "wilderness-ferns-hollow"]);
-    expect(uiShrine.actions.map((a) => a.kind)).toEqual(["shrine", "drop"]);
+    expect(uiShrine.actions.map((a) => a.kind)).toEqual(["shrine"]);
 
     // Open door card -> Enter wilderness, the one play
     s.actors.vale.place = DOOR_AT;
@@ -358,7 +358,7 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
     const layer = currentExpeditionLayer(s, "vale");
     expect(availableCards(s)).toContain(DOOR_AT);
     expect(cardActions(s, [DOOR_AT]).actions[0]?.phase).toBe("retreat");
-    expect(cardActions(s, [layer.room]).actions.map((a) => a.kind)).toEqual(["expedition", "wait"]);
+    expect(cardActions(s, [layer.room]).actions.map((a) => a.kind)).toEqual(["expedition"]);
 
     s.actors.moth.place = layer.room;
     expect(cardActions(s, ["moth"]).actions[0]?.kind).toBe("talk");

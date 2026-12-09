@@ -747,15 +747,16 @@ export function createActionPanel({
         row.firstElementChild.textContent = "";
       }
     }
+    const idle = !row.querySelector("button:not([data-blocked])");
     const draw =
-      !rested && viewed && !cardIsCovered(viewed) && elysiumPortrait.drawings.button(world, viewed);
-    if (draw) {
-      const button = node("button", draw.label, "card-action");
+      !rested && idle && viewed && !cardIsCovered(viewed) && elysiumPortrait.drawings.button(world, viewed);
+    if (draw?.press) {
+      const button = node("button", draw.label, "card-primary");
       button.type = "button";
       button.dataset.draw = viewed;
-      button.disabled = Boolean(draw.blocked);
-      if (draw.press) button.onclick = draw.press;
-      row.append(button);
+      button.onclick = draw.press;
+      row.replaceChildren(button);
+      cardTapHint(button, draw.label);
     }
     const note = document.querySelector(".action-beat-note");
     let noteText =
