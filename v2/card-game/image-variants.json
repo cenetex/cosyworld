@@ -512,6 +512,15 @@
       "phone": "assets/optimized/phone/webp/card-back-locked.webp",
       "phoneHash": "eb1310dff4a7c93ffc3b824a27bd30b05f0f766b7b525249a2a8d1ce1aba30ae"
     },
+    "assets/card-back-ruby-high.webp": {
+      "sourceHash": "311e32b2b0af6a8e9515f22cddf624c915c44c845f8c6dffa649dfc718882a89",
+      "stage": "assets/card-back-ruby-high.webp",
+      "stageHash": "311e32b2b0af6a8e9515f22cddf624c915c44c845f8c6dffa649dfc718882a89",
+      "card": "assets/optimized/card/webp/card-back-ruby-high.webp",
+      "cardHash": "85dd111c79bb570710e88e8a240ab57e800fc57d4cc4be8beebd59fd9b7472b2",
+      "phone": "assets/optimized/phone/webp/card-back-ruby-high.webp",
+      "phoneHash": "d7ce8fdede08b14856e82ed267b0f064b21552ae5eb2ec654a03969d2202c00f"
+    },
     "assets/card-back.webp": {
       "sourceHash": "8acc1349faa332899cf4123c2c308489c3c3ffe9b0c9c528f46d76d81caec29f",
       "stage": "assets/card-back.webp",

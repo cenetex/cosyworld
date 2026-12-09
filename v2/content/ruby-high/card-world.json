@@ -8,7 +8,8 @@
   "tone": "A warm, sharp school day. Evidence comes first, praise is earned, nobody is made small. The school is modern; the world outside it is not.",
   "entry": "ruby-high-courtyard",
   "art": {
-    "reference": true
+    "reference": true,
+    "back": "assets/card-back-ruby-high.webp"
   },
   "sources": [
     {
