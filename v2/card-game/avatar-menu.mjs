@@ -188,7 +188,11 @@ export function worldSlots({
     for (const seat of slots[0].seats)
       if (seat.kind === "you") seat.online = true;
   const placed = new Set(slots.map((slot) => slot.mine));
-  const found = (a) => !unlocked || unlocked.includes(a.id) || placed.has(a.id);
+  const found = (a) =>
+    !unlocked ||
+    unlocked.includes(a.id) ||
+    placed.has(a.id) ||
+    invite?.gift === a.id;
   const cast = byInitial(humanAvatars);
   const deck = cast.filter((a) => !placed.has(a.id) && found(a));
   const locked = cast.filter((a) => !found(a));

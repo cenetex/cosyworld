@@ -3,7 +3,6 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawn } from "node:child_process";
-import { DatabaseSync } from "node:sqlite";
 import { chromium } from "playwright";
 import { orchestratorBinary } from "./cargo-target.mjs";
 
@@ -136,21 +135,26 @@ try {
   assert.equal((await state()).invite, world, "the first tap keeps the invite");
   await page.locator("#toolbar-menu-button").click();
   await inviteShown();
-  console.log(
-    `[invite] new passkey holds only Vale; seat offered: ${JSON.stringify((await state()).plus)}`,
-  );
-
-  const store = new DatabaseSync(join(dir, "events.sqlite"));
-  store.exec("PRAGMA busy_timeout = 5000");
-  store.exec(
-    "INSERT OR IGNORE INTO card_unlocks(user, actor) SELECT u.id, a.n FROM auth_users u, (WITH RECURSIVE r(n) AS (SELECT 0 UNION ALL SELECT n + 1 FROM r WHERE n < 7) SELECT n FROM r) a",
-  );
-  store.close();
-  await page.reload();
   await page.waitForFunction(() =>
     document.querySelector(
       ".world-menu:popover-open .seat-open:not([disabled])",
     ),
+  );
+  const refused = await page.evaluate(async (id) => {
+    const { request } = await import("/card-game/shared-auth.mjs");
+    const send = (avatar) =>
+      request(`/card-game/shared/worlds/${id}/command`, {
+        op: "claim",
+        avatar,
+      }).then(
+        () => "claimed",
+        (error) => error.message,
+      );
+    return [await send("ada"), await send("nell")];
+  }, world);
+  assert(
+    refused.every((m) => /hidden from you/.test(m)),
+    `only the invite's avatar opens: ${refused}`,
   );
   assert.equal((await state()).intros, 0);
   await page.locator(".world-menu .seat-open").click();
@@ -172,6 +176,17 @@ try {
   now = await state();
   assert.equal(now.intros, 1, "the title plays once for the whole join");
   assert.equal(now.invite, null, "joining spends the invite");
+  const kept = await page.evaluate(async () =>
+    (await import("/card-game/shared-auth.mjs")).request(
+      "/card-game/shared/worlds",
+    ),
+  );
+  assert.equal(
+    kept.unlocked.length,
+    2,
+    "the free avatar stays with the passkey",
+  );
+  assert(kept.worlds.some((row) => row.id === world && row.actor !== "vale"));
   assert.deepEqual(guest.errors, []);
   assert.deepEqual(host.errors, []);
   console.log("invite link smoke ok");

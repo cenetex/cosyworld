@@ -284,7 +284,7 @@
       "smokes": ["smoke-card-toolbar", "smoke-card-world-menu"]
     },
     {
-      "paths": "^v2/card-game/(avatar-menu|avatar-world|entry|shared|title-intro)\\.mjs$",
+      "paths": "^v2/card-game/(avatar-menu|avatar-world|entry|shared|title-intro)\\.mjs$|^v2/orchestrator-rust/src/card_shared/(unlocks|full|full_store)\\.rs$",
       "smokes": ["smoke-card-invite-link"]
     },
     {
