@@ -1703,22 +1703,6 @@ body #card-actions button[data-destructive] {
 body .card.drag-over {
   outline: 2px solid var(--gold);
 }
-.stage.ready::after {
-  content: attr(data-play);
-  position: absolute;
-  inset: 60px 15% var(--dock-height);
-  border: 1px solid #dfc38d55;
-  border-radius: 20px;
-  display: grid;
-  place-items: center;
-  background: #13161a44;
-  color: var(--gold);
-  font:
-    24px Georgia,
-    serif;
-  pointer-events: none;
-  z-index: 8;
-}
 body .dialogue {
   bottom: calc(var(--dock-height) + 2px);
   max-width: 860px;
