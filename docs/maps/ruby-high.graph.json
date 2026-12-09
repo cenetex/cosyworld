@@ -40,7 +40,7 @@
       },
       {
         "id": "ruby-high-courtyard",
-        "name": "Courtyard",
+        "name": "School Courtyard",
         "kind": "place",
         "district": "d-ruby-high-homeroom"
       },
@@ -162,7 +162,7 @@
       {
         "id": "crossing:dispatch-ruby-high-courtyard",
         "kind": "crossing",
-        "title": "Dispatch Window to Courtyard",
+        "title": "Dispatch Window to School Courtyard",
         "cond": {
           "op": "and",
           "of": [
@@ -215,7 +215,7 @@
             }
           ]
         },
-        "words": "(the traveler holds Hall Pass or Mika holds Hall Pass or (Hall Pass is in Courtyard or Hall Pass is in Homeroom or Hall Pass is in Science Lab or Hall Pass is in Library) or (Hall Pass is in Cafeteria or Hall Pass is in Greenhouse))",
+        "words": "(the traveler holds Hall Pass or Mika holds Hall Pass or (Hall Pass is in School Courtyard or Hall Pass is in Homeroom or Hall Pass is in Science Lab or Hall Pass is in Library) or (Hall Pass is in Cafeteria or Hall Pass is in Greenhouse))",
         "ids": "(the traveler holds ruby-high-hall-pass or ruby-high-mika holds ruby-high-hall-pass or (ruby-high-hall-pass is in ruby-high-courtyard or ruby-high-hall-pass is in ruby-high-homeroom or ruby-high-hall-pass is in ruby-high-science-lab or ruby-high-hall-pass is in ruby-high-library) or (ruby-high-hall-pass is in ruby-high-cafeteria or ruby-high-hall-pass is in ruby-high-greenhouse))",
         "latch": [],
         "live": [

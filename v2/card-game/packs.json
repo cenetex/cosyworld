@@ -28061,7 +28061,7 @@
       ],
       "places": {
         "ruby-high-courtyard": {
-          "name": "Courtyard",
+          "name": "School Courtyard",
           "text": "Open paths cross under the sky. Every hallway ends here.",
           "persona": "A breezy school courtyard of brick paths, benches and maroon banners before a red-brick clock tower. It is public and good at making chance meetings feel arranged.",
           "exits": [
@@ -28323,7 +28323,7 @@
       },
       "bridge": {
         "id": "ratiradio-ruby-high",
-        "description": "A door beside the Dispatch Window at RATiRadio opens onto the Courtyard of Ruby High for whoever carries the Hall Pass. Leaving the pass inside the school, or with Mika, opens the door for everyone. The way back out is always open."
+        "description": "A door beside the Dispatch Window at RATiRadio opens onto the School Courtyard of Ruby High for whoever carries the Hall Pass. Leaving the pass inside the school, or with Mika, opens the door for everyone. The way back out is always open."
       },
       "crossings": [
         {
@@ -28392,7 +28392,7 @@
           "scenery": {
             "open": "Beside the wired glass, a school door stands open on a brick courtyard in morning light.",
             "cardArt": "assets/ruby-high/courtyard.webp",
-            "cardName": "Courtyard"
+            "cardName": "School Courtyard"
           }
         },
         {

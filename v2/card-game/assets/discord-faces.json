@@ -933,5 +933,50 @@
   "x": 0.16,
   "y": 0.04,
   "size": 0.54
+ },
+ "assets/ruby-high/ruby.webp": {
+  "x": 0.31,
+  "y": 0.007,
+  "size": 0.37
+ },
+ "assets/ruby-high/lyra.webp": {
+  "x": 0.33,
+  "y": 0.033,
+  "size": 0.37
+ },
+ "assets/ruby-high/professor-edward.webp": {
+  "x": 0.31,
+  "y": 0,
+  "size": 0.3
+ },
+ "assets/ruby-high/indra.webp": {
+  "x": 0.33,
+  "y": 0.018,
+  "size": 0.32
+ },
+ "assets/ruby-high/sally-science.webp": {
+  "x": 0.32,
+  "y": 0.007,
+  "size": 0.38
+ },
+ "assets/ruby-high/ravi.webp": {
+  "x": 0.37,
+  "y": 0.022,
+  "size": 0.33
+ },
+ "assets/ruby-high/mika.webp": {
+  "x": 0.4,
+  "y": 0.067,
+  "size": 0.33
+ },
+ "assets/ruby-high/sami.webp": {
+  "x": 0.415,
+  "y": 0.007,
+  "size": 0.32
+ },
+ "assets/ruby-high/noor.webp": {
+  "x": 0.38,
+  "y": 0.011,
+  "size": 0.33
  }
 }
