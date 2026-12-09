@@ -90,7 +90,7 @@ import { asleepView, createSleepView } from "./sleep-view.mjs";
 import { createReadView } from "./read-view.mjs";
 import { installScaresToggle } from "./transitions.mjs";
 import { installSettingsCards } from "./settings-screen.mjs";
-import { newGameCard, settingsBeat } from "./settings-cards.mjs";
+import { newGameCard, settingsBeat, unsavedBeat } from "./settings-cards.mjs";
 import { leavePage } from "./page-fade.mjs";
 import { installToolbar, renderPlayers } from "./toolbar.mjs";
 import { showWorldTier } from "./world-level.mjs";
@@ -304,7 +304,6 @@ const localBackups =
     ? createLocalBackups({
         slot: SAVE_KEY,
         validate: readableSave,
-        onError: notice,
       })
     : null;
 // A table with no saved world, or a new visitor to a shared world, starts with
@@ -343,9 +342,9 @@ try {
   blockSave(`${fault.message} It is kept until you start a new game.`);
 }
 selected = [heldItem(world, currentActor(world))].filter(Boolean);
-const UNSAVED_NOTICE =
-  "This browser could not save the world. Keep this tab open to keep playing.";
-if (storageBlocked) notice(UNSAVED_NOTICE);
+const UNSAVED_NOTICE = "This browser could not save the world. Keep this tab open to keep playing.";
+let unsaved = "";
+const showUnsaved = (words) => actionPanel?.showActionBeat(unsavedBeat(words, imageUrl));
 const SEEN_KEY = `${SAVE_KEY}.seen`;
 // Keep the revision whose words were still on the way, or that fell silent:
 // a reload asks again only for words it interrupted. Words that failed stay
@@ -579,7 +578,7 @@ function save() {
   } catch (error) {
     const fault = faultOf(error, "storage", "write");
     reportSaveFault(fault);
-    notice(fault.kind === "storage" ? UNSAVED_NOTICE : fault.message);
+    if (unsaved !== (unsaved = fault.kind === "storage" ? UNSAVED_NOTICE : fault.message)) showUnsaved(unsaved);
     return false;
   }
 }
@@ -1179,7 +1178,6 @@ async function persistHeldChoice(item) {
     );
     selected.push(...[heldItem(world, currentActor(world))].filter(Boolean));
     console.warn("[hold]", error.message);
-    notice(error.message || "Could not switch held item.");
   } finally {
     holdingChoice = false;
     selectionRevision = world.revision;
@@ -1498,7 +1496,7 @@ function commit(cards, revision) {
   if (selectionBlocked()) return;
   const action = dragPlay(cards);
   if (!action)
-    return notice(($("play-readout").textContent = "That cannot be used here."));
+    return void ($("play-readout").textContent = "That cannot be used here.");
   commitAction(action, revision);
 }
 function commitAction(action, revision, renderedAt = -Infinity) {
@@ -1547,7 +1545,7 @@ function performAction(action, revision) {
       return;
     }
     restedChoice = null;
-    if (!isStaleRefusal(result)) notice(result.error);
+    if (result.fault) showUnsaved(result.error);
     render();
     return;
   }
@@ -2038,7 +2036,6 @@ dialogueStack = createDialogueStack({
 });
 sharedTable = createSharedTable({
   sharedSession,
-  playStatus: $("play-status"),
   elysiumPortrait,
   playQueue,
   completedSpeech,
@@ -2072,7 +2069,6 @@ sharedTable = createSharedTable({
   keepHeldSelection,
   selectCards,
   lineKey,
-  notice,
   render: () => render(),
   renderActions: () => renderActions(),
   renderScene: () => renderScene(),
@@ -2893,7 +2889,6 @@ installSharedControls({
     return sealSave(world, saveCodec);
   },
   getWorld: () => world,
-  notice,
 });
 installToolbar({
   session: sharedSession,
@@ -2951,6 +2946,7 @@ if (localRuntime()) {
   }
 }
 sharedTable.start();
+if (storageBlocked) showUnsaved((unsaved = UNSAVED_NOTICE));
 // The title's Wake button names the avatar this world opens with.
 nameTitleWaker(pipPrelude() ? "Pip" : nameOf(currentActor(world)), pipPrelude() ? "moth" : currentActor(world));
 // Persist a legacy run's assigned identity before speech can be heard.

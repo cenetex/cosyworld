@@ -26,7 +26,6 @@ import { hiddenFor, unlockedSince } from "./unlock-view.mjs";
 
 export function createSharedTable({
   sharedSession,
-  playStatus,
   elysiumPortrait,
   playQueue,
   completedSpeech,
@@ -60,7 +59,6 @@ export function createSharedTable({
   keepHeldSelection,
   selectCards,
   lineKey,
-  notice,
   render,
   renderActions,
   renderScene,
@@ -80,9 +78,7 @@ export function createSharedTable({
   let sharedPlay = null;
   let sharedSending = false;
   let sharedRefusal = null;
-  let sharedNoticeSeen;
   let sharedWorldKey = "";
-  let sharedNudgeKey = "";
 
   const readerState = () =>
     sharedReadingState(sharedSession.state, selfKnown());
@@ -116,7 +112,6 @@ export function createSharedTable({
       !["playing", "played"].includes(was)
     )
       rememberWait(play.action, play.choice);
-    const shown = playStatus.dataset.playStatus;
     if (state === "rejected" && !isStaleRefusal({ reason, code }))
       sharedRefusal = {
         reason,
@@ -125,8 +120,6 @@ export function createSharedTable({
         choice: getSelected().join("+"),
         revision: world.revision,
       };
-    if (state === "uncertain") notice(reason, state);
-    else if (["uncertain", "queued"].includes(shown)) notice("");
     renderActions();
   }
 
@@ -156,7 +149,7 @@ export function createSharedTable({
     if (sharedPlay?.key === key) sharedPlay = null;
     return sharedSession
       .command({ op: "cancel", key })
-      .catch((error) => notice(error.message));
+      .catch(() => {});
   }
 
   function sharedWorld(value) {
@@ -182,17 +175,13 @@ export function createSharedTable({
       getSelected().filter((id) => availableCards(world).includes(id)),
       { keepOpen: true },
     );
-    notice("");
     setLineSeq(sharedLineSeq);
     syncSharedLine();
   }
 
   async function submitSharedPlay(action) {
     const world = getWorld();
-    if (sharedSending || ownSharedQueued()) {
-      const who = nameOf(currentActor(world));
-      return notice(`${who}'s last play is still waiting its turn.`, "queued");
-    }
+    if (sharedSending || ownSharedQueued()) return;
     const current = legalActions(world).find((entry) => entry.key === action.key);
     if (!current) {
       render();
@@ -395,24 +384,7 @@ export function createSharedTable({
       renderActions();
       renderScene();
     }
-    // A refusal shows once. A reload retires the one already on the table.
-    const refused = trackSharedPlay(value);
-    const serverNotice = value.notice || "";
-    if (sharedNoticeSeen !== undefined && serverNotice !== sharedNoticeSeen) {
-      if (
-        serverNotice &&
-        !refused &&
-        !isStaleRefusal({ reason: serverNotice, code: value.notice_code })
-      )
-        notice(serverNotice);
-    }
-    sharedNoticeSeen = serverNotice;
-    const nudge = value.nudge
-      ? `${value.nudge}:${Math.floor(value.now / 10000)}`
-      : "";
-    if (nudge && nudge !== sharedNudgeKey)
-      notice(`${nameOf(value.nudge)} would like your attention.`);
-    sharedNudgeKey = nudge;
+    trackSharedPlay(value);
     syncSharedLine();
     queueMicrotask(() => playQueue.flush());
   }
@@ -420,17 +392,7 @@ export function createSharedTable({
   function start() {
     if (!sharedSession) return;
     setWorld(sharedWorld(sharedSession.state));
-    sharedSession.subscribe(adoptShared, (message, recoveredFrom, authLost) => {
-      if (authLost) elysiumPortrait.revoke();
-      if (!recoveredFrom || playStatus.textContent === recoveredFrom) {
-        notice(
-          message === sharedRefusal?.reason || isStaleRefusal(message)
-            ? ""
-            : message,
-        );
-        if (message && message === sharedRefusal?.reason) renderActions();
-      }
-    });
+    sharedSession.subscribe(adoptShared, () => elysiumPortrait.revoke());
     adoptShared(sharedSession.state);
     setInterval(syncSharedLine, 200);
   }

@@ -147,7 +147,21 @@ async function run(width, fault) {
         .map((card) => card.dataset.card)
         .sort(),
     }));
-  const status = page.locator("#play-status");
+  const cardSays = (reason) =>
+    page.waitForFunction(
+      (reason) =>
+        document.querySelector("#action-beat").innerText.includes(reason),
+      reason,
+    );
+  const faultCard = async (reason) => {
+    await cardSays(reason);
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(
+      (reason) =>
+        !document.querySelector("#action-beat").innerText.includes(reason),
+      reason,
+    );
+  };
   const settle = async () => {
     await page.waitForFunction(() => document.body.inert === false);
     await page.waitForFunction(
@@ -197,12 +211,7 @@ async function run(width, fault) {
     let revision = first.revision;
     for (let attempt = 1; attempt <= 3; attempt++) {
       await wait(fault.name);
-      await page.waitForFunction(
-        (reason) =>
-          document.querySelector("#play-status").textContent === reason,
-        fault.reason,
-      );
-      assert.equal(await status.isVisible(), true);
+      if (attempt === 1 || !fault.advances) await faultCard(fault.reason);
       assert.equal(await page.evaluate(() => window.__fault), null);
       assert.equal(await stored(), kept, `${fault.name}: stored bytes changed`);
       assert.equal(logged.length, attempt);
@@ -232,11 +241,7 @@ async function run(width, fault) {
       assert.equal(JSON.parse(kept).turn, first.turn + 1);
       assert.equal(logged.length, 3);
       await wait(fault.name);
-      await page.waitForFunction(
-        (reason) =>
-          document.querySelector("#play-status").textContent === reason,
-        fault.reason,
-      );
+      await faultCard(fault.reason);
       assert.equal(await stored(), kept);
     }
     const shown = await tableNow();
@@ -248,7 +253,7 @@ async function run(width, fault) {
       `${fault.name}: reload changed the save`,
     );
     assert.deepEqual(await tableNow(), fault.advances ? before : shown);
-    assert.equal(await status.isVisible(), false);
+    assert.equal(await page.locator("#play-status").isVisible(), false);
     await noReset();
     await wait(null);
     await page.waitForFunction(
