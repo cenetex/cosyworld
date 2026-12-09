@@ -206,11 +206,12 @@ async fn paint(
         format!("{:x}", Sha256::digest(&bytes)),
     );
     let (dir, name) = (root.join("card-art"), format!("{sha}.png"));
+    let incoming = dir.join(format!(".{sha}.incoming"));
     tokio::task::spawn_blocking(move || {
         let _budget = GeneratedAssetWriteGuard::acquire(&root, bytes.len() as u64)?;
         fs::create_dir_all(&dir)
-            .and_then(|()| fs::write(dir.join(".incoming"), &bytes))
-            .and_then(|()| fs::rename(dir.join(".incoming"), dir.join(name)))
+            .and_then(|()| fs::write(&incoming, &bytes))
+            .and_then(|()| fs::rename(&incoming, dir.join(name)))
             .map_err(|e| e.to_string())
     })
     .await
