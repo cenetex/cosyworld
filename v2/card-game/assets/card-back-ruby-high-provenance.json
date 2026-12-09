@@ -1,0 +1,60 @@
+{
+  "asset": "assets/card-back-ruby-high.webp",
+  "created": "2026-12-09",
+  "source": {
+    "repository": "https://github.com/cenetex/app-ruby-high",
+    "path": "assets/nft/ruby-high-card-back.png",
+    "owner": "RATi Open Software Foundation (the owner's own Ruby High art)",
+    "sha256": "fb9176746022ced4cd93caf88110bd902d62c08c55b913949b0063b6d34ea4b1",
+    "bytes": 2777652,
+    "width": 1060,
+    "height": 1484,
+    "has_alpha": false
+  },
+  "runtime": {
+    "file": "assets/card-back-ruby-high.webp",
+    "sha256": "311e32b2b0af6a8e9515f22cddf624c915c44c845f8c6dffa649dfc718882a89",
+    "bytes": 141884,
+    "width": 1060,
+    "height": 1484,
+    "has_alpha": false,
+    "encoding": {
+      "format": "webp",
+      "quality": 57,
+      "alphaQuality": 100,
+      "effort": 6,
+      "smartSubsample": true
+    }
+  },
+  "card": {
+    "file": "assets/optimized/card/webp/card-back-ruby-high.webp",
+    "sha256": "85dd111c79bb570710e88e8a240ab57e800fc57d4cc4be8beebd59fd9b7472b2",
+    "bytes": 76558,
+    "width": 512,
+    "height": 717,
+    "has_alpha": false,
+    "encoding": {
+      "quality": 88,
+      "alphaQuality": 100,
+      "cardWidth": 512,
+      "effort": 6,
+      "phoneSize": 960
+    }
+  },
+  "phone": {
+    "file": "assets/optimized/phone/webp/card-back-ruby-high.webp",
+    "sha256": "d7ce8fdede08b14856e82ed267b0f064b21552ae5eb2ec654a03969d2202c00f",
+    "bytes": 128238,
+    "width": 686,
+    "height": 960,
+    "has_alpha": false,
+    "encoding": {
+      "quality": 88,
+      "alphaQuality": 100,
+      "cardWidth": 512,
+      "effort": 6,
+      "phoneSize": 960
+    }
+  },
+  "derivation": "The red and gold R crest with the RUBY HIGH banner, encoded to WebP at its native size with the same settings as card-back.webp. No cropping, resizing or other change to the image. The card and phone copies come from the project image builder. The Ruby High pack declares it as art.back in v2/content/ruby-high/card-world.json."
+}
