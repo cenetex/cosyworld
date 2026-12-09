@@ -61,7 +61,12 @@ pub(super) fn router() -> Router<AppState> {
             super::art::POINTS_ROUTE,
             get(super::art::account).post(super::art::account),
         )
-        .route(super::art::INDEX_ROUTE, get(super::art::index))
+        .route(
+            super::art::INDEX_ROUTE,
+            get(super::art::index)
+                .post(super::art_draw::draw)
+                .layer(DefaultBodyLimit::max(4096)),
+        )
         .route(super::art::IMAGE_ROUTE, get(super::art::image))
         .route(elysium_models::NAME_ROUTE, get(elysium_models::identity))
         .route(elysium_models::FACE_ROUTE, get(elysium_models::face))
