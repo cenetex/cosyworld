@@ -77,6 +77,42 @@ pub(crate) async fn draw_model_void_portrait(
         .map_err(|error| error.code)
 }
 
+pub(crate) async fn draw_card_art(
+    state: &AppState,
+    owner: &str,
+    avatar: bool,
+    description: String,
+    instruction: String,
+    reference: Option<(Vec<u8>, String)>,
+    basis: String,
+) -> Result<Vec<u8>, String> {
+    let config = config(state).ok_or("generation_unconfigured")?;
+    let _permit = super::admission::admit(
+        super::scope(state),
+        super::admission::Pool::Image,
+        owner,
+        Instant::now(),
+    )
+    .map_err(|error| error.code)?;
+    let (bytes, mime) = reference.unzip();
+    let input = Input {
+        kind: if avatar { "avatar" } else { "item" }.into(),
+        role: "portrait".into(),
+        description,
+        instruction: bytes.is_some().then_some(instruction),
+        reference: mime.map(|mime| Reference {
+            base64: String::new(),
+            mime,
+            sha256: String::new(),
+        }),
+        basis,
+    };
+    run(config, input, bytes, false)
+        .await
+        .map(|drawn| drawn.bytes)
+        .map_err(|error| error.code.to_string())
+}
+
 fn void_portrait_png(bytes: &[u8], mime: &str) -> Result<Vec<u8>, &'static str> {
     let source = raster(bytes, mime, false)
         .inspect_err(|_| {

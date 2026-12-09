@@ -112,7 +112,6 @@ fn points(c: &Connection, user: &str, seed: i64, now: i64, claim: bool) -> Resul
     )
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 pub(super) fn begin(
     c: &Connection,
     user: &str,
@@ -155,7 +154,6 @@ pub(super) fn begin(
     Ok(day)
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 fn refund(c: &Connection, user: &str, day: i64) -> Result<()> {
     c.execute(
         "UPDATE card_art_claims SET spent=spent-?1 WHERE user=?2 AND day=?3 AND spent>=?1",
@@ -170,7 +168,6 @@ fn refund(c: &Connection, user: &str, day: i64) -> Result<()> {
     Ok(())
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 pub(super) fn finish(
     c: &Connection,
     user: &str,

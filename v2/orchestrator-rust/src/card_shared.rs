@@ -1,6 +1,7 @@
 #[cfg(test)]
 mod ajax_tests;
 mod art;
+mod art_draw;
 mod bindings;
 #[cfg(test)]
 mod bindings_tests;
