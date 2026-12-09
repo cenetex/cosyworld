@@ -414,18 +414,6 @@ export function legalActions(s, actor = currentActor(s)) {
         : `${nameOf(actor)} asks ${nameOf(owner)} for ${theName(id)}.`;
       out.push(offer("ask", actor, id, owner, text, [id, owner]));
     }
-    if (!canUse(s, actor, id)) continue;
-    if (id === "bell")
-      out.push(
-        offer(
-          "ring",
-          actor,
-          id,
-          null,
-          `${nameOf(actor)} rings the Bell. The sound carries across the shore.`,
-          [id],
-        ),
-      );
   }
   if (!lockedByFight) {
     const tradePartners = new Set(

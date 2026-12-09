@@ -743,6 +743,7 @@ export function reconcileContent(s) {
       delete s.crossings[c.id].phase;
       delete s.crossings[c.id].until;
     }
+  delete s.items.bell?.ringing;
   for (const pack of packDefinitions)
     for (const c of pack.crossings)
       if (c.retired && s.crossings?.[c.id])

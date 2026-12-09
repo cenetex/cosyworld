@@ -358,10 +358,6 @@ main {
 .portrait-held-item .object-cover {
   filter: brightness(0.65);
 }
-.portrait-held-item[data-ringing="true"] > img:first-child {
-  animation: sounding 0.5s ease-in-out infinite alternate;
-  transform-origin: 50% 20%;
-}
 /* Things lying in this place stand on the painted floor as cutouts, behind the
    cast and clear of the dialogue. Wide stages set them beside the dialogue;
    narrower ones stand fewer, smaller props on the floor above it, and short
@@ -436,10 +432,6 @@ main {
 }
 .floor-item .object-cover {
   filter: brightness(0.65);
-}
-.floor-item[data-ringing="true"] > img:first-child {
-  animation: sounding 0.5s ease-in-out infinite alternate;
-  transform-origin: 50% 20%;
 }
 .dialogue {
   position: absolute;
@@ -1485,18 +1477,6 @@ body .card.item .art .object-cover {
   inset: 10% 3% 12%;
   height: 80%;
   filter: brightness(0.65);
-}
-body .card[data-ringing="true"] .art > img:first-child {
-  animation: sounding 0.5s ease-in-out infinite alternate;
-  transform-origin: 50% 20%;
-}
-@keyframes sounding {
-  from {
-    rotate: -2deg;
-  }
-  to {
-    rotate: 2deg;
-  }
 }
 body .card-frame[hidden] {
   display: none;

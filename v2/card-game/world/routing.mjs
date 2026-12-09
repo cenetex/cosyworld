@@ -159,19 +159,4 @@ export function toward(s, actor, target, legalActions, reads = null) {
         (a) => a.kind === "move" && a.target === approach[1],
       );
   }
-  // Sound can reopen an outward crossing while the traveler stays on its shore.
-  if (
-    crossings.some(
-      (c) =>
-        c.from === here &&
-        !c.transport &&
-        c.requires.some((r) => r.kind === "sound" && r.at.includes(here)) &&
-        routeBetween(s, c.to, target, actor, reads),
-    )
-  ) {
-    const sound = getActions().find(
-      (a) => a.kind === "ring" && a.item === "bell",
-    );
-    if (sound) return sound;
-  }
 }

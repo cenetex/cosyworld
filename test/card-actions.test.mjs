@@ -89,7 +89,7 @@ describe("named card actions", () => {
     expect(kinds(world, ["lamp", "station"])).toEqual(["take"]);
     world.items.lamp.lit = true;
     expect(kinds(world, ["lamp", "station"])).toEqual(["take"]);
-    expect(primary(world, ["bell", "station"]).kind).toBe("ring");
+    expect(kinds(world, ["bell", "station"])).toEqual(["take"]);
   });
   it("shows the wait verb as Wait", () => {
     const world = createWorld();

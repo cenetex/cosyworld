@@ -618,7 +618,7 @@ export function sceneStaging(
       ),
     ]),
   );
-  const floorItems = lying.map(({ id, lit, ringing }) => {
+  const floorItems = lying.map(({ id, lit }) => {
     const cover = items.find((other) => other.holder === id)?.id || null;
     return {
       id,
@@ -630,9 +630,6 @@ export function sceneStaging(
         ]),
       ),
       ...(typeof lit === "boolean" ? { lit } : {}),
-      ...(typeof ringing === "number"
-        ? { ringing: ringing > 0 && !cover }
-        : {}),
     };
   });
   return {
@@ -747,12 +744,11 @@ export function sceneStaging(
                   : [],
             }
           : null,
-        items: props.map(({ id, lit, fuel, ringing, holder }) => ({
+        items: props.map(({ id, lit, fuel, holder }) => ({
           id,
           holder,
           covered: items.some((item) => item.holder === id),
           ...(lit !== undefined ? { lit, fuel } : {}),
-          ...(ringing !== undefined ? { ringing } : {}),
         })),
       };
     }),

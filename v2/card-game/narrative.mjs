@@ -404,23 +404,6 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
   const deal = listenerDeal(world, currentActor(world));
   const events = eventEntries.map((entry) => entry === deal
     ? `${entry.text} ${LISTENER_READING}` : entry.text);
-  // A persona that minds noise reads a handled bell as a ring unless told
-  // otherwise. Name the silence for those speakers when nothing rang.
-  const bellHandled =
-    localItems.includes("bell") ||
-    [played?.itemId, played?.receiveId].includes("bell");
-  const bellRang = world.log.some(
-    (entry) =>
-      entry.turn === world.turn &&
-      !entry.generated &&
-      entry.verb === "ring" &&
-      entry.itemId === "bell",
-  );
-  const quietFact =
-    bellHandled && !bellRang && !world.items.bell.ringing
-      ? `The Bell made no sound this turn: it is silent. Nobody rang it.`
-      : null;
-  const mindsNoise = (id) => /noise|ringing/i.test(tastes[id]?.sore || "");
   const wayLines = wayFacts(world, location);
   const ways = (id) =>
     wayLines.filter(({ to }) => waySaid(world, id, to)).map(({ line }) => line);
@@ -556,7 +539,6 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
         // A mood is a world fact, said once in the character's own words.
         const mood = moodFact(world, id);
         if (mood) facts.push(mood);
-        if (quietFact && mindsNoise(id)) facts.push(quietFact);
         if (
           played?.verb === "accompany" &&
           [played.actorId, played.targetId].includes(id)
@@ -659,10 +641,6 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
         if (things[id]?.refuels)
           facts.push(
             `Full. Held with an empty ${nameOf(things[id].refuels)}, it fills it and ${!packThings[id] && things[id].home ? `goes back to ${nameOf(things[id].home)}` : "is used up"}.`,
-          );
-        if (id === "bell")
-          facts.push(
-            `${item.ringing ? "Ringing" : "Silent"}.`,
           );
         if (id === "cloth") facts.push(`Touches: ${nameOf(item.holder)}.`);
       } else {

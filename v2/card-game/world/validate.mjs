@@ -430,8 +430,7 @@ export function validateWorld(s) {
   if (!validRadioItem(s) || !validShears(s) || !validGems(s))
     fail(!validRadioItem(s) ? "radio" : !validShears(s) ? "shears" : "gems");
   const lamp = s.items.lamp,
-    oil = s.items.oil,
-    bell = s.items.bell;
+    oil = s.items.oil;
   if (
     !validLampRoomFuel(lamp) ||
     !Object.hasOwn(places, lamp.fuelPlace) ||
@@ -443,13 +442,7 @@ export function validateWorld(s) {
     (lamp.lit && lamp.fuel === 0)
   )
     fail("lamp");
-  if (
-    Object.hasOwn(oil, "doses") ||
-    !Number.isInteger(bell.ringing) ||
-    bell.ringing < 0 ||
-    bell.ringing > 3
-  )
-    fail("oil-bell");
+  if (Object.hasOwn(oil, "doses")) fail("oil");
   const signal = s.locations.pond.shipSignal;
   if (
     signal !== undefined &&

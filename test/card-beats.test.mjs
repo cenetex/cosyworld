@@ -399,9 +399,6 @@ describe("action captions from the rules", () => {
     const caption = actionCaption(entry, { viewer: "vale", here: "clearing" });
     expect(caption.text).toBe(entry.text);
     expect(caption.text).toContain("Steam Clock's bell");
-    expect(
-      actionCaption({ ...entry, itemId: "bell" }, { here: "clearing" }).text,
-    ).toBe("Vale rang the Bell.");
   });
 
   it("gives setting a course its own card while the avatar stays aboard", () => {

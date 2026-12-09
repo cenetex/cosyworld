@@ -106,27 +106,24 @@ describe("playing the world through cards", () => {
     expect(s.items.bell.holder).toBe("station");
     expect(cardPlay(s, ["bell", "pond"])).toEqual(cardPlay(s, ["bell"]));
   });
-  it("rings a grounded bell but offers no manual lamp lighting action", () => {
-    let s = createWorld();
+  it("takes a grounded bell and offers no manual lamp lighting action", () => {
+    const s = createWorld();
     expect(s.items.bell.holder).toBe("station");
     expect(cardPlay(s, ["bell"]).action.kind).toBe("take");
-    s = cards(s, "bell", "station");
-    expect(s.items.bell).toMatchObject({ holder: "station", ringing: 3 });
+    expect(cardPlay(s, ["bell", "station"]).action.kind).toBe("take");
     s.items.lamp.holder = "station";
     expect(cardPlay(s, ["station", "lamp"])).toEqual(cardPlay(s, ["lamp"]));
     s.items.lamp.lit = true;
     expect(cardPlay(s, ["lamp", "station"])).toEqual(cardPlay(s, ["lamp"]));
     expect(cardPlay(s, ["lamp"]).action.kind).toBe("take");
   });
-  it("rings a carried bell and offers no cloth cover", () => {
+  it("has no ring for a carried bell and offers no cloth cover", () => {
     const start = createWorld();
     start.items.cloth.holder = "pond";
     let s = cards(start, "bell");
-    s = cards(s, "bell");
-    expect(s.items.bell.ringing).toBe(3);
-    expect(s.actors.keeper.place).toBe("station");
+    expect(cardPlay(s, ["bell"]).action).toBeUndefined();
     s = cards(s, "pond");
-    expect(cardPlay(s, ["bell", "cloth"])).toEqual(cardPlay(s, ["bell"]));
+    expect(cardPlay(s, ["bell", "cloth"]).action).toBeNull();
   });
   it("honors the owner's answer and carrying space for card handovers", () => {
     let s = createWorld();
