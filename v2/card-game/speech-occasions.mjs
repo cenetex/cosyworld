@@ -15,7 +15,7 @@ import { questFactId } from "./knowledge.mjs";
 import { questFor, toldWant } from "./talk-quest.mjs";
 import { revealed } from "./want-talk.mjs";
 import { listenerDeal } from "./world/arcana.mjs";
-import { hasTemperament, signalEcho } from "./pack-rules.mjs";
+import { hasTemperament } from "./pack-rules.mjs";
 import { recitalContext } from "./pack-recital.mjs";
 import { packDefinitions } from "./pack-registry.mjs";
 import { visitSpeech } from "./visit-speech.mjs";
@@ -96,7 +96,6 @@ export const SPEECH_OCCASIONS = [
   "want_met",
   "long_rest",
   "first_wait",
-  "signal_echo",
   "new_place",
 ];
 
@@ -185,13 +184,6 @@ export function speechOccasions(world, cast) {
     ),
     place: [],
   };
-  const echo =
-    played &&
-    signalEcho(world, cast.location, {
-      kind: verb,
-      item: played.itemId,
-      target: played.targetId,
-    });
   const meets = {
     opening: world.turn === (world.began ?? 0),
     defeat: Boolean(cast.defeat),
@@ -208,7 +200,6 @@ export function speechOccasions(world, cast) {
       !played.sleep &&
       !played.guards &&
       visitSpeech(world, actor).turn === world.turn,
-    signal_echo: Boolean(echo),
     new_place: firstArrival(world, cast.location),
   };
   // A defeat has exactly one voice.

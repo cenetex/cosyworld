@@ -97,7 +97,6 @@ describe("roamers cross pack borders", () => {
       (c) =>
         c.travelers === "any" &&
         !c.transport &&
-        !c.signal &&
         !c.requires?.length &&
         packIdOf(c.from) &&
         packIdOf(c.to) !== packIdOf(c.from) &&

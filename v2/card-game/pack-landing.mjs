@@ -53,7 +53,7 @@ export function createLandingWorld(pack = null, seed = newRunSeed()) {
           history: ["Turn 0: Waiting on the quay."],
         };
     for (const c of crossings)
-      if (c.transport === id && (c.signal || c.unlockWhen))
+      if (c.transport === id && c.unlockWhen)
         world.crossings[c.id].discovered = true;
   }
   // A retired crossing stays closed in a new game.

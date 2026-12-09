@@ -166,7 +166,7 @@ describe("world packs on the card table", () => {
     }
   });
 
-  it("validates transport docks, routes, and signal conditions", () => {
+  it("validates transport docks, routes, and unlock conditions", () => {
     const avatars = packDefinitions.flatMap((p) => Object.keys(p.avatars || {}));
     expect(packProblems(greek(), hub, Object.keys(packPlaces), Object.keys(packThings), [], avatars)).toEqual([]);
     for (const mutate of [

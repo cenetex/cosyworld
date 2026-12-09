@@ -21,7 +21,7 @@ import { gateGuard, isGate } from "./gate-presence.mjs";
 import { academyOpen } from "./world/academy-layout.mjs";
 import { atWar, newPeace, peaceKeys } from "./world/factions.mjs";
 import { guardReady } from "./guard-shields.mjs";
-// General rules over world-pack data: crossings and their signals, fixtures
+// General rules over world-pack data: crossings, fixtures
 // that sound, and residents with a temperament. No rule here names a pack,
 // place, resident or hub object; the compiled packs supply every name.
 //
@@ -63,8 +63,7 @@ const fill = (template, values) =>
 const crossingState = (s, id) => s.crossings?.[id];
 
 
-export const newCrossingState = (c) =>
-  c.signal ? { discovered: false, phase: 0, until: 0 } : { discovered: false };
+export const newCrossingState = () => ({ discovered: false });
 export const newPackRecord = (pack) => ({
   revision: pack.revision,
   ...(pack.recital ? { recitals: {} } : {}),
@@ -377,13 +376,6 @@ export function runHash(s, key) {
     h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
   return h;
 }
-const signalReady = (s, c, senses) =>
-  (c.signal?.while || []).every((r) => conditionMet(s, r, senses, c.packId));
-const windowOpen = (s, c) =>
-  !c.signal ||
-  (c.signal.opens === null
-    ? crossingState(s, c.id)?.phase === c.signal.steps.length
-    : s.turn < (crossingState(s, c.id)?.until ?? 0));
 const VOYAGE_WAITS = new Set(["daylight", "clock", "weather", "ship_at"]);
 export function canGuideCrossing(s, c, traveler, guide) {
   const resident = s.actors[guide];
@@ -408,9 +400,8 @@ export const crossingOpen = (s, c, senses, actor = senses?.player ?? null, voyag
     (!c.guides || c.guides.includes(actor) ||
       (withGuide && c.guides.some((guide) => canGuideCrossing(s, c, actor, guide))) ||
       shadeOpen()) &&
-    (c.transport
-      ? transportUnlocked(s, c.transport) && shipDock(s, c.transport) === c.from
-      : (windowOpen(s, c) && signalReady(s, c, senses)) || shadeOpen()) &&
+    (!c.transport ||
+      (transportUnlocked(s, c.transport) && shipDock(s, c.transport) === c.from)) &&
     c.requires.every(
       (r) =>
         (voyage && VOYAGE_WAITS.has(r.kind)) ||
@@ -459,7 +450,7 @@ export function markCrossed(s, from, to) {
   if (
     c &&
     !c.retired &&
-    !(c.transport && (c.signal || c.unlockWhen)) &&
+    !(c.transport && c.unlockWhen) &&
     crossingState(s, c.id)
   )
     s.crossings[c.id].discovered = true;
@@ -478,87 +469,12 @@ export const crossingScenery = (s, place, senses, waiting = []) =>
     )
     .filter(Boolean);
 
-// --- Signals -----------------------------------------------------------
-// A signal is an ordered list of resolved plays made at a crossing's start.
-// Only plays that resolve count, so inspection, reloads, rejected offers and
-// generated speech never advance it. Completing it opens the crossing for a
-// window of turns; while open, a matching refresh play extends the window.
-
-const matches = (p, a, holder) =>
-  Boolean(p) &&
-  p.verb === a.kind &&
-  (p.item === undefined || p.item === a.item) &&
-  (p.target === undefined || p.target === a.target) &&
-  (p.from === undefined || p.from === holder);
-
 /** Snapshot taken before a round: which crossings were open. */
 export const beginRound = (s, senses) => ({
   open: Object.fromEntries(
     crossings.map((c) => [c.id, crossingOpen(s, c, senses)]),
   ),
-  ready: Object.fromEntries(
-    crossings.map((c) => [c.id, signalReady(s, c, senses)]),
-  ),
-  advanced: new Set(),
 });
-export const holderBefore = (s, a) =>
-  a.item ? (s.items[a.item]?.holder ?? null) : null;
-
-const signalPlayers = (senses) =>
-  senses.humanActors?.length ? senses.humanActors : [senses.player];
-const signalPlayerAt = (s, place, senses) =>
-  signalPlayers(senses).some((id) => s.actors[id]?.place === place);
-
-/**
- * Record one resolved play. `log(text, place)` writes a world line.
- * Returns nothing; signal progress lives in s.crossings.
- */
-export function noteAct(s, a, place, holder, round, senses, log) {
-  for (const c of crossings) {
-    const signal = c.signal,
-      state = s.crossings[c.id];
-    if (!signal) continue;
-    if (
-      !round.ready[c.id] ||
-      !signalReady(s, c, senses) ||
-      !signalPlayerAt(s, c.from, senses)
-    ) {
-      state.phase = 0;
-      if (signal.opens === null) state.until = 0;
-      continue;
-    }
-    if (place !== c.from) continue;
-    if (!signalPlayers(senses).includes(a.actor)) {
-      if (signal.steps.some((p) => matches(p, a, holder))) state.phase = 0;
-      continue;
-    }
-    if (signal.opens !== null && round.open[c.id]) {
-      if (matches(signal.refresh, a, holder))
-        state.until = s.turn + signal.opens;
-      continue;
-    }
-    if (state.phase === signal.steps.length) {
-      if (matches(signal.steps[0], a, holder)) state.phase = 0;
-      else continue;
-    }
-    if (!matches(signal.steps[state.phase], a, holder)) {
-      if (signal.steps.some((p) => matches(p, a, holder))) state.phase = 0;
-      if (!matches(signal.steps[0], a, holder)) continue;
-    }
-    state.phase += 1;
-    round.advanced.add(c.id);
-    if (state.phase === signal.steps.length) {
-      state.discovered = true;
-      if (c.transport) summonTransport(s, c.transport, c.from);
-      if (signal.opens !== null) {
-        state.phase = 0;
-        state.until = s.turn + signal.opens;
-      }
-      if (signal.complete) log(signal.complete, c.from);
-    }
-    // No progress lines: a physical manipulation confirms only that manipulation.
-  }
-}
 // A resident or player's physical arrangement reveals permanent vessel access.
 export function settleCrossingUnlocks(s, senses, called = () => {}) {
   for (const c of crossings) {
@@ -577,37 +493,16 @@ export function settleCrossingUnlocks(s, senses, called = () => {}) {
   }
 }
 
-/** Close the round: break signals and narrate crossings that changed. */
+/** Close the round: narrate crossings that changed. */
 export function endRound(s, round, senses, log) {
   const here = s.actors[senses.player].place;
   for (const c of crossings) {
-    const state = s.crossings[c.id];
-    if (
-      c.signal &&
-      state.phase > 0 &&
-      (!signalPlayerAt(s, c.from, senses) ||
-        !signalReady(s, c, senses) ||
-        (c.signal.consecutive && here === c.from && !round.advanced.has(c.id)))
-    )
-      state.phase = 0;
     const open = crossingOpen(s, c, senses);
     if (open !== round.open[c.id] && here === c.from) {
       const text = open ? c.opened : c.closed;
       if (text) log(text, c.from);
     }
   }
-}
-
-/** A one-line answer after a step that did not yet complete the signal. */
-export function signalEcho(s, location, card) {
-  const c = crossings.find(
-    (c) =>
-      c.signal?.echo &&
-      c.from === location &&
-      s.crossings[c.id].phase > 0 &&
-      matches(c.signal.steps[s.crossings[c.id].phase - 1], card),
-  );
-  return c?.signal.echo || null;
 }
 
 // --- Fixtures ----------------------------------------------------------
@@ -721,33 +616,10 @@ export function validPackState(s, senses) {
     return false;
   for (const c of crossings) {
     const state = s.crossings[c.id];
-    if (!c.signal) {
-      const method = state?.method;
-      if (!exactKeys(state, method === undefined ? ["discovered"] : ["discovered", "method"]) ||
-          typeof state.discovered !== "boolean" ||
-          (method !== undefined && (!state.discovered || method !== c.unlockMethod))) return false;
-      continue;
-    }
-    if (
-      !exactKeys(state, ["discovered", "phase", "until"]) ||
-      typeof state.discovered !== "boolean" ||
-      !whole(
-        state.phase,
-        c.signal.steps.length - (c.signal.opens === null ? 0 : 1),
-      ) ||
-      !whole(
-        state.until,
-        c.signal.opens === null ? 0 : s.turn + c.signal.opens,
-      ) ||
-      ((state.until > 0 ||
-        (c.signal.opens === null && state.phase === c.signal.steps.length)) &&
-        !state.discovered) ||
-      (state.phase > 0 &&
-        !(senses.humanActors || [senses.player]).some(
-          (id) => s.actors[id]?.place === c.from,
-        ))
-    )
-      return false;
+    const method = state?.method;
+    if (!exactKeys(state, method === undefined ? ["discovered"] : ["discovered", "method"]) ||
+        typeof state.discovered !== "boolean" ||
+        (method !== undefined && (!state.discovered || method !== c.unlockMethod))) return false;
   }
   for (const pack of packDefinitions) {
     const record = s.packs[pack.id];

@@ -7,7 +7,7 @@
 // local and shared play group the same events the same way, and nothing here
 // is ever saved.
 import { currentActor, nameOf as fullName, consumable, transports, refusalWhy } from "./rules.mjs";
-import { isSceneText, isSignalEcho } from "./scene.mjs";
+import { isSceneText } from "./scene.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { pendingEffect } from "./presentation.mjs";
 
@@ -96,8 +96,6 @@ export function actionCaption(
   entry,
   { viewer, here, arrival = null, sailed = false, world = null },
 ) {
-  if (isSignalEcho(entry))
-    return { seq: entry.seq, icon: "♪", text: sentence(entry.text), kind: "signal_echo", actorId: null };
   if (!entry || entry.generated || !entry.actorId) return null;
   const verb =
     entry.verb ||

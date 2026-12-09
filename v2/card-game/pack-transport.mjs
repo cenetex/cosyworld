@@ -246,12 +246,10 @@ export function installTransports(s) {
     s.transports[id] ??= freshState(t.at, s.turn || 0);
 }
 
-// A completed signal unlocks the whole vessel, including its return shore.
+// An unlocked crossing unlocks the whole vessel, including its return shore.
 export function transportUnlocked(s, id) {
-  const signals = crossings.filter(
-    (c) => c.transport === id && (c.signal || c.unlockWhen),
-  );
-  return !signals.length || signals.some((c) => s.crossings[c.id].discovered);
+  const locks = crossings.filter((c) => c.transport === id && c.unlockWhen);
+  return !locks.length || locks.some((c) => s.crossings[c.id].discovered);
 }
 
 // The dock where the ship lies now. A ship at sea has none.
@@ -270,7 +268,7 @@ function settleEmpty(state, turn) {
   });
 }
 
-// The lamp signal calls an empty ship at once. A ship with people aboard
+// An unlocked crossing calls an empty ship at once. A ship with people aboard
 // keeps its voyage and answers the call when it is empty.
 export function summonTransport(s, id, dock) {
   const state = own(s, id);

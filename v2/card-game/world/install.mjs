@@ -70,11 +70,9 @@ export function installPacks(s) {
   if (!s.doors) placeDoors(s);
   for (const pack of packDefinitions) {
     for (const c of pack.crossings) {
-      s.crossings[c.id] ??= newCrossingState(c);
-      if (c.unlockWhen) {
-        delete s.crossings[c.id].phase;
-        delete s.crossings[c.id].until;
-      }
+      s.crossings[c.id] ??= newCrossingState();
+      delete s.crossings[c.id].phase;
+      delete s.crossings[c.id].until;
     }
     const previous = s.packs[pack.id];
     // A revised pack can add residents to an existing save.
