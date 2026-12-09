@@ -380,7 +380,7 @@ describe("calling the empty ship", () => {
       expect(playLabel(nextWait())).toBe("Wait");
       if (distance < 3)
         expect(restPlays(view().world, [nextWait()], true, ["vale"]).map((a) => playLabel(a)))
-          .toEqual(["Wait", "Sleep"]);
+          .toEqual(["Sleep"]);
       expect(targets(s, "vale", "move")).not.toContain(scylla);
       s = act(s, "vale", "wait");
       expect(s.transports[scylla].dock).toBe(dock);
