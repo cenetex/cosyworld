@@ -1,6 +1,5 @@
-// The player's own shared play is one Thinking card while it waits, which
-// cancels in two taps. Once it commits the reply types into the full-size
-// front card. A refused play says why on its own button while its cards stay
+// The player's own shared play waits with no Thinking card and no cancel.
+// Once it commits the reply types into the full-size front card. A refused play says why on its own button while its cards stay
 // chosen (#2026) and nothing once they are not, and the action beat fits a phone at 390x844, 320x568 and 200% text.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
@@ -89,7 +88,9 @@ async function check(width) {
   );
   page.on("pageerror", (error) => errors.push(error.message));
   await page.route("**/auth/account", (route) =>
-    route.fulfill({ json: { authenticated: true, user_id: "smoke-user", account_revision: 0 } }),
+    route.fulfill({
+      json: { authenticated: true, user_id: "smoke-user", account_revision: 0 },
+    }),
   );
   await page.route(
     /\/card-game\/shared\/worlds\/status(?:\/command)?$/,
@@ -124,21 +125,6 @@ async function check(width) {
       const label = document.querySelector("#story-status");
       return (label.hidden ? "" : label.textContent.trim()) === text;
     }, text);
-  const tapHintIs = (text) =>
-    page
-      .locator("#speech-hint:not([hidden])")
-      .filter({ hasText: text })
-      .waitFor();
-  const tapCard = () =>
-    width === 390
-      ? page.locator("#speech-row").tap()
-      : page.locator("#speech-row").click();
-  const twoTaps = async () => {
-    await thinkingIs("Thinking…");
-    await tapCard();
-    await tapHintIs("Tap to confirm");
-    await tapCard();
-  };
   const until = async (done) => {
     for (let i = 0; i < 200 && !done(); i++) await page.waitForTimeout(50);
     assert(done());
@@ -175,28 +161,18 @@ async function check(width) {
     await page.waitForFunction(() => document.body.inert === false);
     assert.equal(await page.locator("#notice").count(), 0, "no notice box");
 
-    // Waiting at the table: one Thinking card, the speaker's, no button.
     await chooseWait();
     await wait.click();
     await until(() => queue.length === 1);
     await seenByPage();
-    await thinkingIs("Thinking…");
-    assert.equal(await page.locator("#speaker").innerText(), "Vale");
+    await thinkingIs("");
     assert(await page.locator(".action-panel").isHidden());
-    await page.screenshot({ path: resolve(output, `thinking-${width}.png`) });
-    // The first tap asks; a pause, Escape or a tap elsewhere puts it back.
-    await tapCard();
-    await tapHintIs("Tap to confirm");
-    await page.screenshot({ path: resolve(output, `confirm-${width}.png`) });
-    await tapHintIs("Tap to cancel");
-    await tapCard();
-    await tapHintIs("Tap to confirm");
+    assert.doesNotMatch(
+      await page.locator(".dialogue").innerText(),
+      /Thinking|Stop waiting|Tap to cancel/,
+    );
+    await page.screenshot({ path: resolve(output, `waiting-${width}.png`) });
     await page.keyboard.press("Escape");
-    await tapHintIs("Tap to cancel");
-    await tapCard();
-    await tapHintIs("Tap to confirm");
-    await page.mouse.click(width / 2, 120);
-    await tapHintIs("Tap to cancel");
     assert.deepEqual(cancels, []);
     assert.equal(queue.length, 1);
     // Committed: the beat leaves while the reply is written.
@@ -289,19 +265,7 @@ async function check(width) {
     queue = [];
     notice = refusal;
     await page.waitForTimeout(2200);
-    await chooseWait();
-    await wait.click();
 
-    // Two taps withdraw a waiting play.
-    await until(() => queue.length === 1);
-    await seenByPage();
-    await twoTaps();
-    await until(() => cancels.length === 1);
-    assert.deepEqual(cancels, [keys.at(-1)]);
-    await thinkingIs("");
-
-    // A resuming play is committed: cancelling stops waiting for its line,
-    // keeps the play and shows its caption with no line or error.
     await chooseWait();
     await wait.click();
     await until(() => queue.length === 1);
@@ -321,8 +285,8 @@ async function check(width) {
       },
     ];
     await seenByPage();
-    await twoTaps();
-    await until(() => cancels.length === 2);
+    await thinkingIs("");
+    queue = [];
     history[0].error = "The story service needs a little more time.";
     await thinkingIs("");
     await page.waitForTimeout(600);
@@ -331,6 +295,7 @@ async function check(width) {
     assert.equal(await page.locator("#story-retry, #story-error").count(), 0);
     const text = await page.locator("body").innerText();
     assert.doesNotMatch(text, /undone|withdrawn|cancelled/i);
+    assert.deepEqual(cancels, []);
     assert.equal(world.turn, 2);
 
     // A reload does not bring back the old refusal.
@@ -364,7 +329,9 @@ async function checkRefusalFits(width, height, zoom = 1) {
     hasTouch: true,
   });
   await page.route("**/auth/account", (route) =>
-    route.fulfill({ json: { authenticated: true, user_id: "smoke-user", account_revision: 0 } }),
+    route.fulfill({
+      json: { authenticated: true, user_id: "smoke-user", account_revision: 0 },
+    }),
   );
   await page.route(
     /\/card-game\/shared\/worlds\/fits(?:\/command)?$/,

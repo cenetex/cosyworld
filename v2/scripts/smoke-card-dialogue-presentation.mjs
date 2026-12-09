@@ -79,7 +79,7 @@ async function open(width, path, route) {
     });
   // A choice during a typing line waits; the line keeps its full card.
   const waits = async (label) => {
-    const s = await until(page, (s) => s.typing, label);
+    const s = await until(page, (s) => s.typing && s.front === "speech", label);
     assert(s.typing && !s.panel && !s.strip, `${label} ${JSON.stringify(s)}`);
     assert.equal(s.front, "speech", label);
   };
@@ -98,11 +98,24 @@ async function open(width, path, route) {
 
 async function local(width, questAfterWait = false) {
   const world = W.createWorld();
-  world.actors.vale.place = world.actors.moth.place = world.actors.keeper.place = "pond";
+  world.actors.vale.place =
+    world.actors.moth.place =
+    world.actors.keeper.place =
+      "pond";
   world.items.oil.holder = "moth";
   world.items.lamp.holder = "vale";
-  world.actors.moth.want = { kind: "item", target: "lamp", since: 0, refusals: 0 };
-  world.actors.keeper.want = { kind: "item", target: "oil", since: 0, refusals: 0 };
+  world.actors.moth.want = {
+    kind: "item",
+    target: "lamp",
+    since: 0,
+    refusals: 0,
+  };
+  world.actors.keeper.want = {
+    kind: "item",
+    target: "oil",
+    since: 0,
+    refusals: 0,
+  };
   if (questAfterWait) {
     world.actors.moth.want = world.actors.keeper.want = null;
     world.actors.vale.want = newWant("item", "oil", world.turn);
@@ -138,13 +151,21 @@ async function local(width, questAfterWait = false) {
     await t.waits(`local ${width} Wait reply`);
     const fold = t.page.locator("#hand .quest-fold");
     if (await fold.isVisible()) await t.tap(fold);
-    else await tapCard(t.page.locator('#hand [data-quest-id="quest:0"].want-card'));
+    else
+      await tapCard(
+        t.page.locator('#hand [data-quest-id="quest:0"].want-card'),
+      );
     await t.tap(t.page.locator("#speaker-portrait"));
     await until(t.page, (s) => !s.typing, "the Wait reply is read");
-    assert.equal(await t.page.locator("#speech-hint").innerText(), "Tap to continue",
-      "choosing a quest after Wait keeps an explicit way to its actions");
+    assert.equal(
+      await t.page.locator("#speech-hint").innerText(),
+      "Tap to continue",
+      "choosing a quest after Wait keeps an explicit way to its actions",
+    );
     await t.tap(t.page.locator("#speaker-portrait"));
-    await t.page.locator(".action-beat-heading:not([hidden])").waitFor({ state: "visible" });
+    await t.page
+      .locator(".action-beat-heading:not([hidden])")
+      .waitFor({ state: "visible" });
     assert.equal(await t.page.locator("#card-actions button").count(), 0);
     assert.deepEqual(t.page.errors, []);
     await t.page.close();
@@ -186,15 +207,18 @@ async function local(width, questAfterWait = false) {
   assert.equal(await t.page.locator("#speaker").innerText(), speaker);
   assert.equal(await t.page.locator("#live-line").isHidden(), true);
   await t.shot("local-stowed-lamp");
-  // D3: a choice made after a play shows its action beside the Thinking card.
+  // D3: a choice made after a play shows its action, with no Thinking card.
   mode = "hold";
   await t.choose("keeper");
   await readyActionButton(t.page, "talk").click();
   await t.page.keyboard.press("Escape");
   await t.choose("pond");
   await t.page.waitForTimeout(300);
-  const thinking = await until(t.page, (s) => s.thinking, "Thinking card");
-  assert.equal(thinking.panel, true, "a fresh choice shows its panel");
+  await until(
+    t.page,
+    (s) => s.panel && !s.thinking,
+    "a fresh choice shows its panel",
+  );
   await t.shot("local-thinking-after-play");
   mode = "reply";
   await until(t.page, () => held.length, "a reply was requested");
@@ -214,11 +238,16 @@ async function local(width, questAfterWait = false) {
   assert.equal(await t.page.locator("#speech-row").innerText(), back);
   await t.page.locator("#live-line").click();
   assert.equal(await t.page.locator("#dialogue-text").innerText(), unread);
-  // D5: a play chosen while the last line rests shows Thinking at once.
+  // D5: a play chosen while the last line rests leaves at once, with no Thinking.
   await t.readAll();
   mode = "hold";
   await readyActionButton(t.page).click();
-  await until(t.page, (s) => s.thinking && !s.panel, "Thinking at once", 16);
+  await until(
+    t.page,
+    (s) => !s.thinking && !s.panel,
+    "the play leaves at once",
+    16,
+  );
   // A failed reply shows a status on the speaker's beat before the next choice.
   mode = "fail";
   await until(t.page, () => held.length, "the pending play requested words");
@@ -281,17 +310,36 @@ async function shared(width) {
   };
   const t = await open(width, "?world=present", (page) =>
     Promise.all([
-      page.addInitScript((seen) => {
-        localStorage.setItem(
-          "cosyworld.reflected-shore.v1.shared.present.vale.seen",
-          JSON.stringify(seen),
-        );
-        localStorage.setItem("cosyworld.dialogue.sound", "off");
-      }, [...availableCards(world), ...availableCards(dispatchShared({
-        op: "play", world, ...seat, action: W.legalActions(world, "vale").find((a) => a.kind === "wait"),
-      }).world)]),
+      page.addInitScript(
+        (seen) => {
+          localStorage.setItem(
+            "cosyworld.reflected-shore.v1.shared.present.vale.seen",
+            JSON.stringify(seen),
+          );
+          localStorage.setItem("cosyworld.dialogue.sound", "off");
+        },
+        [
+          ...availableCards(world),
+          ...availableCards(
+            dispatchShared({
+              op: "play",
+              world,
+              ...seat,
+              action: W.legalActions(world, "vale").find(
+                (a) => a.kind === "wait",
+              ),
+            }).world,
+          ),
+        ],
+      ),
       page.route("**/auth/account", (r) =>
-        r.fulfill({ json: { authenticated: true, user_id: "smoke-user", account_revision: 0 } }),
+        r.fulfill({
+          json: {
+            authenticated: true,
+            user_id: "smoke-user",
+            account_revision: 0,
+          },
+        }),
       ),
       page.route(/shared\/worlds\/present(?:\/command)?$/, (route) => {
         const body = route.request().postDataJSON();
@@ -309,7 +357,11 @@ async function shared(width) {
   // A reply under a choice hides the panel until it is read.
   await playWait();
   await t.choose("lamp");
-  await until(t.page, (s) => s.thinking && !s.panel, "shared Thinking alone");
+  await until(
+    t.page,
+    (s) => !s.thinking && s.panel,
+    "a choice shows while the shared play waits",
+  );
   commit();
   await t.waits(`shared ${width} reply under a choice`);
   await t.shot("shared-reply-under-choice");
@@ -323,7 +375,11 @@ async function shared(width) {
   commit("another-play");
   await t.waits(`shared ${width} refusal while typing`);
   await t.tap(t.page.locator("#speaker-portrait"));
-  await until(t.page, (s) => !s.panel && !s.typing && !s.thinking, "refusal after line");
+  await until(
+    t.page,
+    (s) => !s.panel && !s.typing && !s.thinking,
+    "refusal after line",
+  );
   await t.shot("shared-refusal-after-line");
   assert.deepEqual(t.page.errors, []);
   await t.page.close();
@@ -333,11 +389,24 @@ async function shared(width) {
 // words it interrupted (#2951). A reply over 400 characters is unavailable.
 async function reloads(width) {
   const world = W.createWorld();
-  world.actors.vale.place = world.actors.moth.place = world.actors.keeper.place = "pond";
+  world.actors.vale.place =
+    world.actors.moth.place =
+    world.actors.keeper.place =
+      "pond";
   world.items.lamp.holder = "vale";
   world.items.oil.holder = "vale";
-  world.actors.moth.want = { kind: "item", target: "lamp", since: 0, refusals: 0 };
-  world.actors.keeper.want = { kind: "item", target: "oil", since: 0, refusals: 0 };
+  world.actors.moth.want = {
+    kind: "item",
+    target: "lamp",
+    since: 0,
+    refusals: 0,
+  };
+  world.actors.keeper.want = {
+    kind: "item",
+    target: "oil",
+    since: 0,
+    refusals: 0,
+  };
   const key = "cosyworld.reflected-shore.v1.reload";
   let length = 280,
     asked = 0;
@@ -373,7 +442,11 @@ async function reloads(width) {
   await play("moth");
   const before = asked;
   await t.page.reload();
-  await until(t.page, (s) => !s.thinking && !s.cooling, "the caption alone after reload");
+  await until(
+    t.page,
+    (s) => !s.thinking && !s.cooling,
+    "the caption alone after reload",
+  );
   assert.equal(asked, before, "a reload does not ask again");
   await noFailureUi(t.page);
   await t.shot("reload-caption");
@@ -382,8 +455,13 @@ async function reloads(width) {
   await held.shift()();
   await t.waits(`reload ${width} typing`);
   await t.page.reload();
-  const whole = await until(t.page, (s) => s.front === "speech", "line");
-  assert.equal(whole.typing, false, "a line begun before reload shows whole");
+  await until(t.page, (s) => s.front === "speech", "line");
+  await until(
+    t.page,
+    (s) => s.front === "speech" && !s.typing,
+    "a line begun before reload shows whole",
+    30,
+  );
   await t.shot("reload-whole-line");
   length = 504;
   // Reload cleared the choice, so finish reading without expecting a panel.
@@ -392,7 +470,11 @@ async function reloads(width) {
   held.length = 0;
   await play("vale", "wait");
   await held.shift()();
-  await until(t.page, (s) => s.front === "silent", "silent reply over the character limit");
+  await until(
+    t.page,
+    (s) => s.front === "silent",
+    "silent reply over the character limit",
+  );
   await noFailureUi(t.page);
   assert.deepEqual(t.page.errors, []);
   await t.page.close();

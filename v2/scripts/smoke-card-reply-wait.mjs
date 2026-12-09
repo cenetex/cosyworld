@@ -41,7 +41,12 @@ function fixture(actor) {
     world,
     legalActions(world).find((action) => action.kind === "wait"),
   ).state;
-  settled.actors.moth.want = { kind: "item", target: "oil", since: settled.turn, refusals: 0 };
+  settled.actors.moth.want = {
+    kind: "item",
+    target: "oil",
+    since: settled.turn,
+    refusals: 0,
+  };
   settled.items.oil.holder = "station";
   return settled;
 }
@@ -65,14 +70,19 @@ async function seed(page, key, world) {
 }
 async function waitingFor(page, id) {
   await page.waitForFunction(
-    (id) =>
-      document.querySelector("#speaker-portrait").dataset.entity === id &&
-      document.querySelector("#speech-row").getAttribute("aria-busy") ===
+    (name) =>
+      document.querySelector("#speaker").textContent === name &&
+      document.querySelector("#story-status").hidden &&
+      document.querySelector("#speech-hint").textContent === "" &&
+      document.querySelector("#speech-row").getAttribute("aria-busy") !==
         "true",
-    id,
+    nameOf(id),
   );
-  assert.equal(await page.locator("#speaker").innerText(), nameOf(id));
   assert.equal(await page.locator("#dialogue-text").innerText(), "");
+  assert.doesNotMatch(
+    await page.locator(".dialogue").innerText(),
+    /Thinking|Stop waiting/,
+  );
 }
 async function reviewsEarlierLine(page, id) {
   for (
@@ -98,8 +108,13 @@ const output = new URL("../../output/card-reply-wait/", import.meta.url);
 await mkdir(output, { recursive: true });
 async function keepsReply(page, text, tap = true) {
   await page.waitForFunction(
-    () => document.querySelector("#speech-hint").textContent === "Thinking…",
+    (text) =>
+      document.querySelector("#dialogue-text").textContent === text &&
+      document.querySelector("#dialogue-advance").dataset.revealing === "false",
+    text,
   );
+  assert.equal(await page.locator("#speech-hint").textContent(), "");
+  assert.doesNotMatch(await page.locator(".dialogue").innerText(), /Thinking/);
   const before = await page.locator("#speech-row").innerText();
   assert.equal(await page.locator("#dialogue-text").innerText(), text);
   assert.equal(await page.locator("#story-status").isVisible(), false);
@@ -203,20 +218,6 @@ async function localCheck(width, actor, kind, mode) {
       { speakers, from },
     );
   await waitingFor(page, actor);
-  assert.equal(
-    await page.locator("#speech-hint").innerText(),
-    "Tap to stop waiting",
-  );
-  await page.locator("#speech-row").click();
-  assert.equal(
-    await page.locator("#speech-hint").innerText(),
-    "Tap to confirm",
-  );
-  await page.keyboard.press("Escape");
-  assert.equal(
-    await page.locator("#speech-hint").innerText(),
-    "Tap to stop waiting",
-  );
   await reviewsEarlierLine(page, actor);
   if (mode === "streamed") {
     await page.evaluate(
@@ -355,7 +356,13 @@ try {
         }),
       );
       await shared.route("**/auth/account", (route) =>
-        route.fulfill({ json: { authenticated: true, user_id: "smoke-user", account_revision: 0 } }),
+        route.fulfill({
+          json: {
+            authenticated: true,
+            user_id: "smoke-user",
+            account_revision: 0,
+          },
+        }),
       );
       await shared.route("**/card-game/shared/worlds/reply-wait**", (route) =>
         route.fulfill({ json: snapshot }),
@@ -398,9 +405,15 @@ try {
         snapshot.history[0].silent = ["moth"];
         snapshot.history[0].after = first.seq;
       } else {
-        for (const [id, text] of [[scenePlace(actor), "The pond holds the echo."], ["lamp", "The lamp rests in Pip's hand."]]) {
+        for (const [id, text] of [
+          [scenePlace(actor), "The pond holds the echo."],
+          ["lamp", "The lamp rests in Pip's hand."],
+        ]) {
           addLog(snapshot.world, nameOf(id), text, {
-            generated: true, kind: "narration", entityId: id, locationId: scenePlace(actor),
+            generated: true,
+            kind: "narration",
+            entityId: id,
+            locationId: scenePlace(actor),
           });
           snapshot.history[0].lines.push(snapshot.world.log.at(-1));
         }
@@ -423,11 +436,19 @@ try {
         words(actor),
       );
       await shared.locator("#dialogue-advance").click();
-      if (width === 1440) for (const text of ["The pond holds the echo.", "The lamp rests in Pip's hand."]) {
-        await shared.waitForFunction((text) => document.querySelector("#dialogue-text").textContent === text, text);
-        assert.equal(await shared.locator("#action-beat").isVisible(), false);
-        await shared.locator("#speech-row").click();
-      }
+      if (width === 1440)
+        for (const text of [
+          "The pond holds the echo.",
+          "The lamp rests in Pip's hand.",
+        ]) {
+          await shared.waitForFunction(
+            (text) =>
+              document.querySelector("#dialogue-text").textContent === text,
+            text,
+          );
+          assert.equal(await shared.locator("#action-beat").isVisible(), false);
+          await shared.locator("#speech-row").click();
+        }
       await shared.waitForFunction(
         (text) => document.querySelector("#dialogue-text").textContent === text,
         width === 390 ? "…" : words("moth"),

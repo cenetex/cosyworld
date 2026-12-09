@@ -1,14 +1,4 @@
-// A committed play's words that keep the Thinking card past this grace
-// stop holding the hand: the rules already ran, and dialogue never gates
-// play. The card stays and the late line types in when it comes.
-export const THINKING_GRACE_MS = 5000;
-const dialoguePhases = [
-  "idle",
-  "revealing",
-  "choosing",
-  "thinking",
-  "reviewing",
-];
+const dialoguePhases = ["idle", "revealing", "choosing", "reviewing"];
 let viewModel;
 
 export async function loadClientViewModel(
@@ -242,58 +232,9 @@ export function holdDialogueChoice({ queued, live, complete, speaking, next }) {
   return Boolean(queued || (live && (!complete || speaking || next)));
 }
 
-export function showPendingSpeech({
-  shared,
-  generating,
-  hasLine,
-  preparing,
-  lineFirst,
-  ownPlay,
-  committed,
-}) {
-  if (viewModel?.pending_speech)
-    return Boolean(
-      viewModel.pending_speech(
-        Boolean(shared),
-        Boolean(generating),
-        Boolean(hasLine),
-        Boolean(preparing),
-        Boolean(lineFirst),
-        Boolean(ownPlay),
-        Boolean(committed),
-      ),
-    );
-  const waiting = shared
-    ? generating && !hasLine
-    : preparing || (generating && !hasLine);
-  return Boolean(waiting || (ownPlay && !lineFirst && (shared || !committed)));
-}
-
-export function pendingEffect(beats, speakerId, turn) {
-  const input = viewModel?.pending_effect && handInput(beats.length);
-  if (input) {
-    beats.forEach((beat, index) => {
-      input[index] =
-        Number(!beat.committed && !beat.line) |
-        (Number(beat.turn === turn) << 1) |
-        (Number(beat.speakerId === speakerId) << 2);
-    });
-    return beats[viewModel.pending_effect()];
-  }
-  return beats.find(
-    (beat) =>
-      !beat.committed &&
-      !beat.line &&
-      beat.turn === turn &&
-      beat.speakerId === speakerId,
-  );
-}
-
 export function phase({
   reviewing = false,
   revealing = false,
-  inFlight = false,
-  lingering = false,
   raised = false,
   chosen = false,
   rested = false,
@@ -303,17 +244,13 @@ export function phase({
       viewModel.dialogue_phase(
         Boolean(reviewing),
         Boolean(revealing),
-        Boolean(inFlight),
-        Boolean(lingering),
         Boolean(raised),
         Boolean(chosen),
         Boolean(rested),
       )
     ];
   if (revealing) return "revealing";
-  if (raised && chosen && !rested && (!inFlight || lingering))
-    return "choosing";
-  if (inFlight && !lingering) return "thinking";
+  if (raised && chosen && !rested) return "choosing";
   // Stepping back never hides a choice: the earlier beat steps behind it.
   if (reviewing) return "reviewing";
   return "idle";

@@ -6,7 +6,6 @@ import {
   isStaleRefusal,
   isUncertainRefusal,
   STALE_REFUSALS,
-  THINKING_GRACE_MS,
 } from "../v2/card-game/presentation.mjs";
 import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
 
@@ -21,18 +20,8 @@ it("decides what the dialogue box shows", () => {
     [{ chosen: true }, "idle"],
     // A play rests its choice until the player touches the hand again.
     [{ ...choosing, rested: true }, "idle"],
-    // A chosen action waits behind the current speech.
     [{ ...choosing, revealing: true }, "revealing"],
-    [{ ...choosing, inFlight: true }, "thinking"],
-    [{ revealing: true, inFlight: true }, "revealing"],
-    // Words past the grace for a committed play stop holding the hand: the
-    // Thinking card stays, and a choice comes forward.
-    [{ ...choosing, inFlight: true, lingering: true }, "choosing"],
-    [{ inFlight: true, lingering: true }, "idle"],
-    [
-      { ...choosing, inFlight: true, lingering: true, revealing: true },
-      "revealing",
-    ],
+    [{ revealing: true }, "revealing"],
     [{ reviewing: true }, "reviewing"],
     [{ ...choosing, reviewing: true }, "choosing"],
   ])
@@ -55,11 +44,6 @@ it("has no failed phase: words that fail are a silent line", () => {
   // An old caller's flag changes nothing; play is never held for words.
   expect(phase({ ...choosing, failed: true })).toBe("choosing");
   expect(phase({ failed: true })).toBe("idle");
-});
-
-it("gives slow words only a short grace", () => {
-  expect(THINKING_GRACE_MS).toBeGreaterThanOrEqual(4000);
-  expect(THINKING_GRACE_MS).toBeLessThanOrEqual(6000);
 });
 
 it("knows the rules' answers to a stale play, which never reach the screen", () => {

@@ -14,7 +14,6 @@ import {
   groupBeats,
   memoryVisits,
   sceneBeats,
-  withPending,
 } from "../v2/card-game/beats.mjs";
 
 // A small hand-written log: Vale arrives at the pond, Pip is there.
@@ -120,9 +119,6 @@ describe("beat grouping", () => {
       ["Vale slept."],
     ]);
     expect(memoryVisits(world)[0].beats).toEqual(stack);
-    expect(withPending(stack, { speakerId: "vale", turn: 4 }).beats).toEqual(
-      stack,
-    );
     expect(sceneBeats(world, { shared: true }).map((beat) => beat.key)).toEqual(
       ["s:1", "a:2", "a:3", "a:4", "a:5"],
     );
@@ -340,21 +336,6 @@ describe("beat grouping", () => {
     );
   });
 
-  it("inscribes the waiting speaker's actions, not the Thinking card", () => {
-    seq = 0;
-    const log = [
-      did("vale", "give", { targetId: "moth", itemId: "lamp", accepted: true }),
-      did("moth", "light", { itemId: "lamp" }),
-    ];
-    const { beats, pending } = withPending(sceneBeats(worldOf(log)), {
-      speakerId: "moth",
-      turn: 1,
-    });
-    expect(beats.map((b) => b.speakerId)).toEqual(["vale"]);
-    expect(beats[0].actions.at(-1).text).toBe("Pip lit the Lamp.");
-    expect(pending.actions).toEqual([]);
-  });
-
   it("hides speech the exchange has not reached", () => {
     seq = 0;
     const log = [said("vale", "One."), said("moth", "Two.")];
@@ -488,11 +469,6 @@ describe("combat beats from the rules", () => {
     expect(quietTalk.actions[0].text).toMatch(
       /^Vale talked with Pip\. Pip wants/u,
     );
-    expect(
-      withPending(beats, { speakerId: "vale", turn: talked.turn }).beats.some(
-        (b) => b.actions.some((a) => a.kind === "talk"),
-      ),
-    ).toBe(false);
     const again = act(talked, { kind: "talk", target: "moth" });
     expect(sceneBeats(again).at(-1).actions[0].text).toBe(
       "Vale talked with Pip; nothing new came up.",
