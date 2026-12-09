@@ -300,7 +300,7 @@ export function createActionPanel({
   function paintActionTap(button, complete) {
     const cue = tapPrompt(
       button.dataset.tapVerb,
-      complete,
+      true,
       button.dataset.tapName,
       (word) =>
         word !== "The" &&
@@ -795,11 +795,7 @@ export function createActionPanel({
         (button && !event.currentTarget.hasAttribute("data-card-tap"))
       )
         return;
-      if (!actionReveal.complete) {
-        event.stopPropagation();
-        actionReveal.finish();
-        return;
-      }
+      if (!actionReveal.complete) actionReveal.finish();
     },
     true,
   );

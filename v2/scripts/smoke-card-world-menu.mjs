@@ -240,8 +240,8 @@ try {
         const panel = page.locator('#action-beat[data-card-tap]');
         const message = panel.locator(".action-beat-text");
         await seat.click();
-        assert.equal(await leave.textContent(), "Tap to finish");
-        assert.equal(await leave.getAttribute("aria-label"), "Finish reading");
+        assert.equal(await leave.textContent(), "Tap to leave");
+        assert.equal(await leave.getAttribute("aria-label"), "Leave");
         await panel
           .locator('.action-beat-text[data-revealing="false"]')
           .waitFor();
@@ -259,22 +259,12 @@ try {
           await seat.click();
         };
         await showLeave();
-        await leave.click();
-        // Rue lies face down in a closed pack on a fresh table, where Enter
-        // would fall through to Leave, so choose the face-up pond.
         const handCard = page.locator('#hand [data-card="pond"]');
         await handCard.waitFor({ state: "visible" });
-        await handCard.focus();
-        await page.waitForFunction(
-          () => document.activeElement?.dataset.card === "pond",
-        );
-        await page.keyboard.press("Enter");
+        await handCard.click();
         await panel.waitFor({ state: "hidden" });
         assert.equal(releases, 0, "choosing another card clears Leave");
         await showLeave();
-        await leave.click();
-        assert.equal(releases, 0, "the first tap finishes the avatar message");
-        assert.equal(await leave.getAttribute("data-revealing"), "false");
         const size = await panel.evaluate((el) => ({
           height: el.getBoundingClientRect().height,
           font: getComputedStyle(el.querySelector(".action-beat-text"))
@@ -290,7 +280,7 @@ try {
         });
         await leave.click();
         await page.waitForURL(origin + "/");
-        assert.equal(releases, 1, "the second tap leaves once");
+        assert.equal(releases, 1, "one tap leaves once");
       }
       if (name === "all-found-left") {
         assert.equal(seen.newWorld, true);
