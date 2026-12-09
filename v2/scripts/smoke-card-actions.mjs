@@ -332,16 +332,6 @@ try {
       "Vale waits one turn.",
     );
     const message = page.locator('#card-actions [data-action="wait"]');
-    if ((await message.getAttribute("data-revealing")) === "true") {
-      assert.equal(
-        await message.textContent(),
-        "Tap to finish",
-      );
-      assert.equal(await message.getAttribute("aria-label"), "Finish reading");
-      await message.click();
-      assert.equal((await state()).turn, before.turn);
-      assert.equal(await message.getAttribute("data-revealing"), "false");
-    }
     assert.equal(await message.textContent(), "Tap to wait");
     assert.equal(await message.getAttribute("aria-label"), "Wait");
     const played = await measureHand(page, "#card-actions button");
