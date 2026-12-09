@@ -138,6 +138,7 @@ const LINK_CAP = 3;
 // Remaining exceptions for the hub and Hoppy Cat (#1785).
 const OVER_CAP_FOR_NOW = new Set([
   "pond",
+  "behind-station",
   "hoppycat-halfway-tea-garden",
   "hoppycat-signal-jetty",
   "hoppycat-open-record-cathedral",

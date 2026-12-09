@@ -61,7 +61,7 @@
         "packs": [
           "ruby-high"
         ],
-        "reachedBy": "radio"
+        "reachedBy": "shore"
       }
     },
     "places": [
@@ -212,10 +212,10 @@
       ],
       "ruby-high": [
         {
-          "joins": "ratiradio",
-          "at": "ratiradio-dispatch-window",
+          "joins": "hub",
+          "at": "behind-station",
           "arrive": "ruby-high-courtyard",
-          "via": "dispatch-ruby-high-courtyard"
+          "via": "station-ruby-high-courtyard"
         }
       ]
     }
@@ -28025,9 +28025,9 @@
       "schemaVersion": 1,
       "id": "ruby-high",
       "packId": "cosyworld.ruby-high",
-      "revision": 1,
+      "revision": 2,
       "name": "Ruby High: First Bell",
-      "description": "A modern high school behind a door at RATiRadio's Dispatch Window. The Hall Pass opens it. Six students, three teachers. Each wants one ordinary school thing.",
+      "description": "A modern high school behind a door Behind the Station. The Hall Pass opens it. Six students, three teachers. Each wants one ordinary school thing.",
       "tone": "A warm, sharp school day. Evidence comes first, praise is earned, nobody is made small. The school is modern; the world outside it is not.",
       "entry": "ruby-high-courtyard",
       "sources": [
@@ -28257,10 +28257,10 @@
       "items": {
         "ruby-high-hall-pass": {
           "name": "Hall Pass",
-          "text": "A red Ruby High hall pass, lost beyond the school. It opens the school door beside the Dispatch Window.",
+          "text": "A red Ruby High hall pass, lost beyond the school. It opens the school door Behind the Station.",
           "holder": "ruby-high-homeroom",
           "art": "assets/ruby-high/hall-pass.webp",
-          "persona": "A red Ruby High hall pass on a lanyard. Its carrier can open the school door beside RATiRadio's Dispatch Window. Leaving the pass inside the school opens that door to everyone.",
+          "persona": "A red Ruby High hall pass on a lanyard. Its carrier can open the school door Behind the Station. Leaving the pass at the station or inside the school opens that door to everyone.",
           "scatterOutside": [
             "clearing",
             "forest-cottage",
@@ -28300,13 +28300,13 @@
         }
       },
       "bridge": {
-        "id": "ratiradio-ruby-high",
-        "description": "A door beside the Dispatch Window at RATiRadio opens onto the School Courtyard of Ruby High for whoever carries the Hall Pass. Leaving the pass inside the school, or with Mika, opens the door for everyone. The way back out is always open."
+        "id": "shore-ruby-high",
+        "description": "A school door Behind the Station opens onto the School Courtyard of Ruby High for whoever carries the Hall Pass. Leaving the pass at the station, inside the school, or with Mika opens the door for everyone. The way back out is always open."
       },
       "crossings": [
         {
-          "id": "dispatch-ruby-high-courtyard",
-          "from": "ratiradio-dispatch-window",
+          "id": "station-ruby-high-courtyard",
+          "from": "behind-station",
           "to": "ruby-high-courtyard",
           "travelers": "player",
           "travel": "through the door marked Ruby High",
@@ -28361,6 +28361,11 @@
                       "kind": "item_present",
                       "item": "ruby-high-hall-pass",
                       "place": "ruby-high-greenhouse"
+                    },
+                    {
+                      "kind": "item_present",
+                      "item": "ruby-high-hall-pass",
+                      "place": "station"
                     }
                   ]
                 }
@@ -28368,20 +28373,20 @@
             }
           ],
           "scenery": {
-            "open": "Beside the wired glass, a school door stands open on a brick courtyard in morning light.",
+            "open": "Along the station's back wall, a school door stands open on a brick courtyard in morning light.",
             "cardArt": "assets/ruby-high/courtyard.webp",
             "cardName": "School Courtyard"
           }
         },
         {
-          "id": "ruby-high-courtyard-dispatch",
+          "id": "ruby-high-courtyard-station",
           "from": "ruby-high-courtyard",
-          "to": "ratiradio-dispatch-window",
+          "to": "behind-station",
           "travelers": "player",
           "travel": "back through the side door",
           "requires": [],
           "scenery": {
-            "open": "A side door in the courtyard wall opens onto a late-night dispatch counter."
+            "open": "A side door in the courtyard wall opens onto rain-dark stones behind the station."
           }
         }
       ]

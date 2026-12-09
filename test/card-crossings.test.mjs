@@ -192,3 +192,26 @@ test("narration is given the same current crossing facts as the cards", () => {
     else assert.match(facts, /Moss lies between the roots/);
   }
 });
+
+test("the school door behind the station opens by the Hall Pass", () => {
+  const door = gate("station-ruby-high-courtyard");
+  const s = createWorld();
+  const pass = s.items["ruby-high-hall-pass"];
+  s.actors.vale.place = "behind-station";
+  const open = (holder) => {
+    pass.holder = holder;
+    return crossingOpen(s, door, senses);
+  };
+  assert.equal(open("clearing"), false);
+  for (const holder of [
+    "vale",
+    "ruby-high-mika",
+    "station",
+    "ruby-high-library",
+  ])
+    assert.equal(open(holder), true, holder);
+  pass.holder = "clearing";
+  const back = gate("ruby-high-courtyard-station");
+  assert.equal(back.to, "behind-station");
+  assert.equal(crossingOpen(s, back, senses), true);
+});
