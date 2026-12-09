@@ -431,8 +431,6 @@ export function createHandCards({
       const item = world.items[id];
       // Observable physical states, never fuel arithmetic or puzzle progress.
       if (typeof item.lit === "boolean") el.dataset.lit = String(item.lit);
-      if (typeof item.ringing === "number")
-        el.dataset.ringing = String(item.ringing > 0);
       const covering = Object.keys(world.items).find(
         (other) => world.items[other].holder === id,
       );

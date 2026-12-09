@@ -96,11 +96,8 @@
       "home": "station",
       "values": { "lamp": 3, "oil": 8, "bell": 10, "cloth": 6 },
       "want": { "kind": "place", "target": "pond", "step": { "verb": "call", "crossing": "pond-greek-harbor" } },
-      "valueRules": {
-        "cloth": [{ "when": [{ "item": "bell", "field": "ringing", "min": 1 }], "add": 9 }]
-      },
       "grievances": [
-        { "kind": "noise", "on": [{ "kind": "ring" }], "reason": "{actor} rang the bell during a perfectly good quiet moment." }
+        { "kind": "noise", "on": [{ "kind": "ring" }], "reason": "{actor} rang a bell during a perfectly good quiet moment." }
       ]
     },
     "wittgenstein": {
@@ -238,7 +235,6 @@
       },
       "bell": {
         "holder": "station",
-        "ringing": 0,
         "history": []
       },
       "cloth": {
@@ -265,8 +261,7 @@
           },
           {
             "id": "bell",
-            "holder": "station",
-            "ringing": 0
+            "holder": "station"
           }
         ],
         "light": true,

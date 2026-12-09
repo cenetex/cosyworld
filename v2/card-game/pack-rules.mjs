@@ -27,7 +27,6 @@ import { guardReady } from "./guard-shields.mjs";
 //
 // The engine passes `senses`, its view of the hub:
 //   senses.player            the player's actor id
-//   senses.baseSoundAt(s, p) whether a hub object is sounding at place p
 //   senses.nameOf(id)        a display name
 import {
   packDefinitions,
@@ -92,8 +91,7 @@ export function newTemperament(id) {
 
 export const fixtureSounding = (s, id) =>
   s.turn < (s.packs?.[packFixtures[id]?.packId]?.sounds?.[id] ?? 0);
-export const soundAt = (s, place, senses) =>
-  senses.baseSoundAt(s, place) ||
+export const soundAt = (s, place) =>
   fixturesAt(place).some((f) => fixtureSounding(s, f.id));
 
 function objectPlace(s, item) {
@@ -153,7 +151,7 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
       return elapsed >= 0 && elapsed < c.within;
     }
     case "sound":
-      return !!senses && c.at.some((place) => soundAt(s, place, senses));
+      return c.at.some((place) => soundAt(s, place));
     case "light":
       return Boolean(
         entityActive(s, c.item) &&

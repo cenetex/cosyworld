@@ -125,13 +125,6 @@ describe("observable card descriptions", () => {
     world.items.lamp.lit = false;
     expect(cardObservation(world, "lamp")).toMatch(/^Unlit\./);
   });
-  it("describes sound without counting down", () => {
-    const world = createWorld();
-    world.items.bell.ringing = 3;
-    expect(cardObservation(world, "bell")).toMatch(/^Ringing\./);
-    world.items.bell.ringing = 1;
-    expect(cardObservation(world, "bell")).not.toMatch(/\d|left|again/);
-  });
   it("does not disclose hidden ritual phases", () => {
     const world = createWorld();
     const before = cardObservation(world, "pond");

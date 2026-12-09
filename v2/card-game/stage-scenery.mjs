@@ -125,7 +125,6 @@ export function createStageScenery({
     preview.dataset.item = itemId;
     preview.dataset.lit = String(item.lit ?? "");
     preview.dataset.covered = String(Boolean(covering));
-    preview.dataset.ringing = String(item.ringing > 0 && !covering);
   }
   function renderHeldItem(figure, actor, itemId) {
     let preview = figure.querySelector(".portrait-held-item");
@@ -155,7 +154,7 @@ export function createStageScenery({
     );
     floor.dataset.count = String(items.length);
     floor.replaceChildren(
-      ...items.map(({ id, cover, lit, ringing, spots }) => {
+      ...items.map(({ id, cover, lit, spots }) => {
         let prop = existing.get(id);
         if (!prop) {
           prop = node("span", undefined, "floor-item");
@@ -185,7 +184,6 @@ export function createStageScenery({
         }
         prop.dataset.lit = lit === undefined ? "" : String(lit);
         prop.dataset.covered = String(Boolean(cover));
-        prop.dataset.ringing = String(Boolean(ringing));
         return prop;
       }),
     );

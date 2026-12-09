@@ -44,8 +44,8 @@
   "bell": {
     "kind": "item",
     "name": "Bell",
-    "persona": "A hand bell whose sound travels across the shore. Its metal retains an impression of each ringing and each silence. Describe its current sound, covering and handling.",
-    "idiolect": "I'm a hand bell. Ring me and the whole shore hears. Wrap me and I go still."
+    "persona": "A hand bell with a worn handle. While a traveler holds it, the reflection in Black pond opens onto the forest clearing. Describe its weight, covering and handling.",
+    "idiolect": "I'm a hand bell. Carry me to the pond and the forest path opens. Wrap me and I go still."
   },
   "cloth": {
     "kind": "item",

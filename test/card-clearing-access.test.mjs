@@ -17,8 +17,9 @@ const visible = (s, actor = "vale") => exits(s, "pond", actor).includes("clearin
 const back = (s, actor = "vale") => exits(s, "clearing", actor).includes("pond");
 
 describe("the Bell opens the path to Forest Clearing", () => {
-  it("opens the path while the traveler holds the Bell", () => {
+  it("has no ring play and opens the path while the traveler holds the Bell", () => {
     let s = pond();
+    expect(legalActions(s).some((a) => a.kind === "ring")).toBe(false);
     expect(visible(s)).toBe(true);
     expect(availableCards(s)).toContain("clearing");
     const stale = cardPlay(s, ["clearing"]).action;

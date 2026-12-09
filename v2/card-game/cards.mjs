@@ -310,11 +310,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
         (target === undefined || a.target === target),
     );
   const use = (id) =>
-    id === RADIO_ITEM
-      ? find("radio", id)
-      : id === "bell"
-        ? find("ring", id)
-        : undefined;
+    id === RADIO_ITEM ? find("radio", id) : undefined;
   if (cards.length === 1) {
     const id = cards[0];
     // A local fixture takes the place of a plain Wait.
@@ -636,10 +632,6 @@ export function cardObservation(world, id) {
           : item.lit
             ? "Lit"
             : "Unlit",
-      );
-    if (typeof item.ringing === "number")
-      observations.push(
-        item.ringing > 0 ? "Ringing" : "Silent",
       );
     const cover = Object.keys(world.items).find(
       (other) => world.items[other].holder === id,

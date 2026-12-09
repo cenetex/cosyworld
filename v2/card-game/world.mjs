@@ -871,15 +871,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       for (const id of actorIds)
         if (s.actors[id].place === here && wakeResident(s, id))
           text += ` ${nameOf(id)} wakes.`;
-      if (a.fixture) {
-        soundFixture(s, a.fixture);
-        break;
-      }
-
-      s.locations.pond.answer =
-        s.locations.pond.answer === "hush" ? null : s.locations.pond.answer;
-      s.items.bell.ringing = 3;
-      remember(s, "bell", a.text);
+      soundFixture(s, a.fixture);
       break;
     case "talk": {
       const turn = s.turn - 1, told = packTalkChoice(s, a, { turn });
@@ -1215,16 +1207,6 @@ export function play(
     const move = read ?? plan(next, id).action;
     if (move) perform(next, move, round, residents);
   }
-  const rings = next.log.filter(
-    (entry) =>
-      entry.turn === next.turn &&
-      entry.verb === "ring" &&
-      entry.itemId === "bell" &&
-      !entry.generated,
-  );
-  // A fresh ring lasts three plays. Other bells keep their own time.
-  if (!rings.length)
-    next.items.bell.ringing = Math.max(0, next.items.bell.ringing - 1);
   const cast = [actor, respondent, ...residents].filter(Boolean);
   residentRound(
     next,

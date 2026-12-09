@@ -293,10 +293,7 @@ export function actionCaption(
     case "bury":
       return caption("✦", `${a} buried ${t}.`);
     case "ring":
-      return caption(
-        "♪",
-        entry.itemId ? `${a} rang ${the(entry.itemId)}.` : entry.text,
-      );
+      return caption("♪", entry.text);
     case "refuel":
       return caption(
         "⛽",

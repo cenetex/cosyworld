@@ -125,7 +125,7 @@ export function socialTravel(s, requester, companion) {
   };
 }
 // The hub cast's grievances are authored in forest.json; a pack resident's
-// noise taste is the same rule for a rung bell.
+// noise taste is the same rule for a sound made beside it.
 const grievanceRules = [
   ...Object.entries(packPeople)
     .filter(([, r]) => r.tastes.noise)
