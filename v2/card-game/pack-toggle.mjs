@@ -135,19 +135,6 @@ function scatter(s, pack, api) {
       relocateActor(s, id, api.want.player(id) || withOffer ? spots[0] : spot());
       delete a.sleeping;
     }
-  // A signal in progress breaks once no player is left where it is made, as
-  // walking away breaks it (rules 99).
-  for (const c of crossings) {
-    const state = s.crossings[c.id];
-    if (
-      c.signal &&
-      state.phase > 0 &&
-      !Object.keys(s.actors).some(
-        (id) => api.want.player(id) && s.actors[id].place === c.from,
-      )
-    )
-      state.phase = 0;
-  }
   // Things from elsewhere held in the pack: to whoever from elsewhere
   // carries the holder, or where its person stands outside it (F10), else
   // spread.

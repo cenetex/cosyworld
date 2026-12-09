@@ -1,5 +1,5 @@
 import { solarForm } from "./solar-forms.mjs";
-import { dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, questFactId, placeFactId, questText, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, revealed, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, signalEcho, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight } from "./rules.mjs";
+import { dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, questFactId, placeFactId, questText, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, revealed, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight } from "./rules.mjs";
 import { locationDaylight } from "./daylight.mjs";
 import { waySaid } from "./branch-ways.mjs";
 import {
@@ -758,38 +758,9 @@ export function applyGeneratedReflections(world, context, response) {
   return validateWorld(next);
 }
 
-// An unfinished crossing signal can get one small reply where it was made.
-function writeEcho(next, context) {
-  const echo =
-    context.outcome?.card &&
-    signalEcho(next, context.location, context.outcome.card);
-  if (!echo) return false;
-  if (
-    !next.log.some(
-      (entry) =>
-        entry.turn === next.turn &&
-        entry.locationId === context.location &&
-        entry.speaker === echo.speaker && entry.text === echo.text,
-    )
-  )
-    addLog(next, echo.speaker, echo.text, {
-      kind: "narration",
-      actorId: null,
-      entityId: context.location,
-      locationId: context.location,
-    });
-  return true;
-}
-
 // A silent play voices nobody, so it sends no request.
 export function voicesNobody(context) {
   return !context.speakers.length && !context.scenery && !context.focus;
-}
-
-// A silent play keeps its caption; only an authored echo is written.
-export function applySilentScene(world, context) {
-  const next = structuredClone(world);
-  return writeEcho(next, context) ? validateWorld(next) : world;
 }
 
 export function applyGeneratedText(
@@ -840,7 +811,6 @@ export function applyGeneratedText(
     if (entry.reflection && validReflection(entry, world, context))
       saveReflection(next, context, entry, entry.model || response.model);
   }
-  if (writeEcho(next, context)) return validateWorld(next);
   const changes = sceneChanges(next);
   // Words are written after the play commits, so a speaker who left this turn
   // already stands at the destination. The line belongs to that scene's cast.
@@ -890,14 +860,9 @@ export function applyGeneratedText(
 }
 
 // A speaker whose words did not come stays visibly quiet with "…". These
-// lines are shown, never voiced or saved. A crossing echo replaces the scene.
+// lines are shown, never voiced or saved.
 export const SILENT_TEXT = "…";
 export function silentSpeakers(context, world) {
-  if (
-    context.outcome?.card &&
-    signalEcho(world, context.location, context.outcome.card)
-  )
-    return [];
   return context.speakers.filter(
     (id) =>
       profiles[id]?.kind === "avatar" &&
@@ -1231,11 +1196,8 @@ export function createNarrator({
         if (voicesNobody(quiet)) {
           started(quiet);
           preview(null);
-          // Only a crossing's authored echo is written and played.
-          const next = applySilentScene(getWorld(), quiet);
-          if (next !== getWorld()) apply(next);
-          else if (getWorld().log.some((entry) => entry.generated &&
-            entry.turn === getWorld().turn && entry.entityId)) apply(next);
+          if (getWorld().log.some((entry) => entry.generated &&
+            entry.turn === getWorld().turn && entry.entityId)) apply(getWorld());
           else silent(quiet);
           status("ready");
           if (quiet.resting) reflectScene(quiet, version);

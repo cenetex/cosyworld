@@ -150,7 +150,6 @@ export {
   conditionMet,
   crossingOpen,
   hasTemperament,
-  signalEcho,
   variantOf,
 } from "./pack-rules.mjs";
 export { laneProblems } from "./pack-schema.mjs";

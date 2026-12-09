@@ -739,7 +739,7 @@ export function reconcileContent(s) {
   for (const id of Object.keys(s.crossings || {}))
     if (!defined.has(id)) delete s.crossings[id];
   for (const c of crossings)
-    if (!c.signal && s.crossings?.[c.id]) {
+    if (s.crossings?.[c.id]) {
       delete s.crossings[c.id].phase;
       delete s.crossings[c.id].until;
     }

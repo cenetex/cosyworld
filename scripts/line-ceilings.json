@@ -3,9 +3,9 @@
   "threshold": 1500,
   "ceilings": {
     "v2/card-game/app.mjs": 2976,
-    "v2/card-game/pack-schema.mjs": 2044,
+    "v2/card-game/pack-schema.mjs": 1979,
     "v2/card-game/style.css": 3621,
-    "v2/card-game/world.mjs": 1364,
+    "v2/card-game/world.mjs": 1356,
     "v2/orchestrator-rust/src/account_auth.rs": 1743,
     "v2/orchestrator-rust/src/ai_gateway.rs": 1288,
     "v2/orchestrator-rust/src/ai_registry.rs": 1891,

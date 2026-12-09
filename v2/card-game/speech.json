@@ -10,6 +10,5 @@
   "want_met": ["met", "giver"],
   "long_rest": ["actor"],
   "first_wait": ["actor"],
-  "signal_echo": [],
   "new_place": ["place"]
 }

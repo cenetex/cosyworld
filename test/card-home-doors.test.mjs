@@ -62,9 +62,7 @@ const playAs = (world, actor, test) => {
 function reachedWithoutLamp(world) {
   const reached = new Set(["pond", "station"]);
   const lampGated = (c) =>
-    JSON.stringify([c.requires, c.unlockWhen, c.signal?.while, c.signal?.steps]).includes(
-      '"lamp"',
-    );
+    JSON.stringify([c.requires, c.unlockWhen]).includes('"lamp"');
   const holds = (r) => {
     if (r.kind === "light") return false;
     if (r.kind === "home_door") return world.doors[r.home] === r.place;
@@ -78,7 +76,7 @@ function reachedWithoutLamp(world) {
     return true;
   };
   const ship = (id) =>
-    !crossings.some((c) => c.transport === id && (c.signal || c.unlockWhen) && lampGated(c));
+    !crossings.some((c) => c.transport === id && c.unlockWhen && lampGated(c));
   for (let grew = true; grew; ) {
     grew = false;
     const add = (to) => !reached.has(to) && (reached.add(to), (grew = true));

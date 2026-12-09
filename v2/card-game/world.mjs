@@ -111,8 +111,6 @@ import { dailyRumours, dayOf, noteRumours, talkRumours } from "./world/rumours.m
 import {
   markCrossed,
   beginRound,
-  holderBefore,
-  noteAct,
   endRound,
   soundFixture,
   wakeByVoice,
@@ -722,7 +720,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     return;
   }
   const learningStart = beginLearning(s, a);
-  const holder = holderBefore(s, a);
   const pressure = pressureBeforeGive(s, a);
   const returningLamp = a.kind === "give" && returnsPondLamp(s, a);
   const usefulGift =
@@ -1035,11 +1032,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   if (a.kind === "talk") talkQuest(s, a.actor, a.target, wantAPI(s));
   if (a.kind === "talk" && s.actors[a.target] && controlledByHuman(s, a.actor))
     talkRumours(s, a.actor, a.target);
-  // Resolved plays, and only those, can advance a crossing's signal.
-  if (round)
-    noteAct(s, a, here, holder, round, sensesFor(s), (line, locationId) =>
-      addLog(s, "World", line, { locationId }),
-    );
   refuelCarried(s, addLog);
   if (requestAccepted || a.kind === "drop") settleCrafting(s, a, nameOf, (text, locationId, outcome) =>
     addLog(s, "World", text, {
@@ -1146,7 +1138,7 @@ export function play(
       place: dozing.place,
       present: bodiesAt(next, dozing.place),
     };
-  // Crossings open before the play decide whether a signal refreshes them.
+  // Crossings open before the play, to tell which ones the play changed.
   const round = beginRound(s, sensesFor(next));
   next.turn += 1;
   next.revision += 1;
@@ -1243,7 +1235,7 @@ export function play(
   settleHeldItems(next, handSnapshot(s));
   settleCarriedFuel(next, addLog);
   settleCrossingUnlocks(next, sensesFor(next));
-  // Break unfinished signals and narrate crossings that opened or closed.
+  // Narrate crossings that opened or closed.
   endRound(next, round, sensesFor(next), (line, locationId) =>
     addLog(next, "World", line, { locationId }),
   );

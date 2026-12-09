@@ -48,10 +48,6 @@ export function packCompositionProblems(packs) {
   return problems;
 }
 export const topicCompositionProblems = packCompositionProblems;
-// Resolved plays a signal step can match. Each is a verb the engine logs.
-export const SIGNAL_VERBS = [
-  "ring", "take", "drop", "give", "light", "snuff", "talk", "move",
-];
 export const CONDITION_KINDS = [
   "academy_open",
   "guard_ready",
@@ -835,17 +831,6 @@ export function packProblems(
     owns(avatars, id) ||
     owns(items, id) ||
     hubIds.includes(id);
-  const pattern = (p, what) =>
-    check(
-      keysOk(p, ["verb", "item", "target", "from"]) &&
-        SIGNAL_VERBS.includes(p?.verb) &&
-        (p.item === undefined ||
-          hub?.items?.includes(p.item) ||
-          owns(items, p.item)) &&
-        (p.target === undefined || entity(p.target)) &&
-        (p.from === undefined || entity(p.from)),
-      `${what} must match a known verb with hub items or entities`,
-    );
   const condition = (c, what, depth = 0) => {
     let ok = record(c) && CONDITION_KINDS.includes(c.kind) && depth <= 2;
     if (ok)
@@ -1826,7 +1811,6 @@ export function packProblems(
         "travelers",
         "guides",
         "travel",
-        "signal",
         "unlockWhen",
         "unlockMethod",
         "requires",
@@ -1839,9 +1823,7 @@ export function packProblems(
       ]) &&
         idOk(c.id) &&
         (c.retired === undefined ||
-          (c.retired === true &&
-            c.transport === undefined &&
-            c.signal === undefined)) &&
+          (c.retired === true && c.transport === undefined)) &&
         !crossingIds.has(c.id),
       `${name} needs a distinct id and only known fields`,
     );
@@ -1917,12 +1899,11 @@ export function packProblems(
       );
     if (c.unlockWhen !== undefined) {
       check(
-        c.signal === undefined &&
-          c.transport !== undefined &&
+        c.transport !== undefined &&
           Array.isArray(c.unlockWhen) &&
           c.unlockWhen.length > 0 &&
           c.unlockWhen.length <= 6,
-        `${name} unlockWhen needs transport conditions, not a signal`,
+        `${name} unlockWhen needs transport conditions`,
       );
       for (const r of c.unlockWhen || [])
         condition(r, `${name} unlock condition`);
@@ -1932,52 +1913,6 @@ export function packProblems(
         Boolean(c.unlockWhen?.length) && idOk(c.unlockMethod),
         `${name} unlockMethod needs an id and unlockWhen conditions`,
       );
-    const s = c?.signal;
-    if (s === undefined) continue;
-    check(
-      keysOk(s, [
-        "steps",
-        "consecutive",
-        "opens",
-        "refresh",
-        "offer",
-        "progress",
-        "hint",
-        "echo",
-        "complete",
-        "while",
-      ]) &&
-        Array.isArray(s.steps) &&
-        s.steps.length >= 1 &&
-        s.steps.length <= 8 &&
-        typeof s.consecutive === "boolean" &&
-        (s.opens === null || intOk(s.opens, 1, 9)) &&
-        (s.complete === undefined || textOk(s.complete, 400)),
-      `${name} signal needs 1–8 steps, consecutive, opens (1–9 turns) and complete text`,
-    );
-    if (c.transport)
-      check(s.opens === null, `${name} transport signal must have opens null`);
-    requirements(s.while, `${name} signal while`, false);
-    for (const [i, step] of (s.steps || []).entries())
-      pattern(step, `${name} step ${i + 1}`);
-    if (s.refresh !== undefined) pattern(s.refresh, `${name} refresh`);
-    check(
-      (s.offer === undefined || templateOk(s.offer, 400, ["actor"])) &&
-        (s.hint === undefined || textOk(s.hint, 120)) &&
-        (s.progress === undefined ||
-          (Array.isArray(s.progress) &&
-            s.progress.length < s.steps.length &&
-            s.progress.every((t) => textOk(t, 400)))) &&
-        (s.echo === undefined ||
-          (keysOk(s.echo, ["speaker", "text"]) &&
-            textOk(s.echo.speaker, 40) &&
-            textOk(s.echo.text, 120))),
-      `${name} signal offer, hint, progress or echo text is invalid`,
-    );
-    check(
-      owns(places, c.to),
-      `${name} signal must lead into the pack; a way back uses conditions`,
-    );
   }
 
   // The base world owns travel between its hub places. A pack may attach
