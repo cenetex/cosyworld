@@ -396,7 +396,7 @@ function priorTalk(world, actor, target) {
   );
   if (changed) return "";
   const who = nameOf(target).replace(/^The /u, "the ");
-  return `You've already spoken to ${who}, try again when something has changed.`;
+  return `${nameOf(actor)} has already spoken to ${who}.`;
 }
 
 export function priorRefusal(world, actor, action) {

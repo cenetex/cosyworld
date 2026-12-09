@@ -6,10 +6,8 @@ import {
   isStaleRefusal,
   isUncertainRefusal,
   STALE_REFUSALS,
-  refusalLabel,
   THINKING_GRACE_MS,
 } from "../v2/card-game/presentation.mjs";
-import { WORLD_UPDATE } from "../v2/card-game/shared-auth.mjs";
 import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
 
 const choosing = { raised: true, chosen: true };
@@ -62,17 +60,6 @@ it("has no failed phase: words that fail are a silent line", () => {
 it("gives slow words only a short grace", () => {
   expect(THINKING_GRACE_MS).toBeGreaterThanOrEqual(4000);
   expect(THINKING_GRACE_MS).toBeLessThanOrEqual(6000);
-});
-
-it("labels a refused play's button with the reason's first sentence", () => {
-  expect(refusalLabel(WORLD_UPDATE)).toBe("Waiting for an update");
-  expect(
-    refusalLabel("That play has changed. Check the cards and choose again."),
-  ).toBe("That play has changed");
-  expect(refusalLabel("The room filled just now. Wait for a place.")).toBe(
-    "The room filled just now",
-  );
-  expect(refusalLabel("")).toBe("Not played");
 });
 
 it("knows the rules' answers to a stale play, which never reach the screen", () => {

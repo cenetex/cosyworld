@@ -427,8 +427,8 @@ async function checkRefusalFits(width, height, zoom = 1) {
         );
       });
       const button = document.querySelector("#card-actions .card-primary");
-      // The beat says each thing once: the play's name is not repeated
-      // beside a button that already names it or its reason.
+      // The beat says each thing once: a refused play's reason is the
+      // sentence, with no corner cue beside it.
       const said = document.querySelector(".action-panel").innerText;
       const once = (text) => said.split(text).length - 1;
       return {
@@ -446,12 +446,12 @@ async function checkRefusalFits(width, height, zoom = 1) {
       path: resolve(output, `refused-fits-${width}x${height}@${zoom}.png`),
     });
     assert.deepEqual(beat, {
-      label: "Waiting for an update",
+      label: "",
       disabled: true,
       spills: [],
       inView: true,
       repeats: [],
-      update: 0,
+      update: 1,
     });
     console.log(`A refused play fits at ${width}x${height}@${zoom}x.`);
   } finally {
