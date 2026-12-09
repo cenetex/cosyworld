@@ -90,6 +90,57 @@ function runSteps(world, steps) {
   return world;
 }
 
+const endings = {
+  "meraki-atelier": [
+    ["talk", "mira-meraki"],
+    ["visit", "signal-jetty"],
+    ["talk", "staticwashere"],
+    ["ask", "meraki-brush", "staticwashere"],
+    ["visit", "meraki-atelier"],
+    ["give", "meraki-brush", "mira-meraki"],
+    ["wait"],
+    ["talk", "mira-meraki"],
+    ["accompany", "mira-meraki", "halfway-tea-garden"],
+    ["talk", "mira-meraki"],
+    ["talk", "hoppy-cat"],
+  ],
+  "prism-foundry": [
+    ["visit", "signal-jetty"],
+    ["talk", "staticwashere"],
+    ["ask", "unfinished-prism", "staticwashere"],
+    ["await", "lumen-facet"],
+    ["give", "unfinished-prism", "lumen-facet"],
+    ["wait"],
+    ["take", "unfinished-prism"],
+    ["give", "unfinished-prism", "hoppy-cat"],
+  ],
+  "goldfish-tank": [
+    ["give", "red-thread-spool", "hoppy-cat"],
+    ["ask", "loop-token", "hoppy-cat"],
+    ["visit", "goldfish-tank"],
+    ["talk", "phase-two"],
+    ["give", "loop-token", "glim-twice"],
+    ["take", "concordance-compass"],
+    ["talk", "rill-current"],
+    ["visit", "signal-jetty"],
+    ["talk", "staticwashere"],
+    ["visit", "halfway-tea-garden"],
+    ["talk", "hoppy-cat"],
+    ["visit", "goldfish-tank"],
+    ["talk", "arc"],
+    ["visit", "halfway-tea-garden"],
+    ["give", "concordance-compass", "hoppy-cat"],
+  ],
+  "settled-light-theatre": [
+    ["talk", "solwashere"],
+    ["wait"],
+    ["talk", "solwashere"],
+    ["accompany", "solwashere", "signal-jetty"],
+    ["accompany", "solwashere", "halfway-tea-garden"],
+    ["talk", "solwashere"],
+  ],
+};
+
 describe("Hoppy Cat refresh", () => {
   it("keeps the refreshed cast size", () => {
     expect(Object.keys(pack.places)).toHaveLength(10);
@@ -258,72 +309,33 @@ describe("Hoppy Cat refresh", () => {
     expect(world.packs[pack.id].flags[id("table-mira-agree")]).toBe(true);
   });
 
-  it("finishes an evening with either room in every small-world pair", () => {
-    const pairs = new Set();
-    const endings = {
-      "meraki-atelier": [
-        ["talk", "mira-meraki"],
-        ["visit", "signal-jetty"],
-        ["talk", "staticwashere"],
-        ["ask", "meraki-brush", "staticwashere"],
-        ["visit", "meraki-atelier"],
-        ["give", "meraki-brush", "mira-meraki"],
-        ["wait"],
-        ["talk", "mira-meraki"],
-        ["accompany", "mira-meraki", "halfway-tea-garden"],
-        ["talk", "mira-meraki"],
-        ["talk", "hoppy-cat"],
-      ],
-      "prism-foundry": [
-        ["visit", "signal-jetty"],
-        ["talk", "staticwashere"],
-        ["ask", "unfinished-prism", "staticwashere"],
-        ["await", "lumen-facet"],
-        ["give", "unfinished-prism", "lumen-facet"],
-        ["wait"],
-        ["take", "unfinished-prism"],
-        ["give", "unfinished-prism", "hoppy-cat"],
-      ],
-      "goldfish-tank": [
-        ["give", "red-thread-spool", "hoppy-cat"],
-        ["ask", "loop-token", "hoppy-cat"],
-        ["visit", "goldfish-tank"],
-        ["talk", "phase-two"],
-        ["give", "loop-token", "glim-twice"],
-        ["take", "concordance-compass"],
-        ["talk", "rill-current"],
-        ["visit", "signal-jetty"],
-        ["talk", "staticwashere"],
-        ["visit", "halfway-tea-garden"],
-        ["talk", "hoppy-cat"],
-        ["visit", "goldfish-tank"],
-        ["talk", "arc"],
-        ["visit", "halfway-tea-garden"],
-        ["give", "concordance-compass", "hoppy-cat"],
-      ],
-      "settled-light-theatre": [
-        ["talk", "solwashere"],
-        ["wait"],
-        ["talk", "solwashere"],
-        ["accompany", "solwashere", "signal-jetty"],
-        ["accompany", "solwashere", "halfway-tea-garden"],
-        ["talk", "solwashere"],
-      ],
-    };
-    for (let seed = 0; seed < 100 && pairs.size < 6; seed++) {
-      const start = createWorld({ seed }),
-        rooms = start.packs[pack.id].specials;
+  const smallWorldStarts = () => {
+    const starts = new Map();
+    for (let seed = 0; seed < 100 && starts.size < 6; seed++) {
+      const rooms = createWorld({ seed }).packs[pack.id].specials;
       const pair = [...rooms].sort().join();
-      if (pairs.has(pair)) continue;
-      pairs.add(pair);
-      start.actors.vale.place = id("halfway-tea-garden");
-      start.items[id("red-thread-spool")].holder = "vale";
-      stayHome(start);
+      if (!starts.has(pair)) starts.set(pair, { seed, rooms });
+    }
+    return [...starts.values()];
+  };
 
-      expect(entityActive(start, id("loop-token"))).toBe(
-        rooms.includes(id("goldfish-tank")),
-      );
-      for (const room of rooms) {
+  it("finds all six small-world pairs", () => {
+    expect(smallWorldStarts()).toHaveLength(6);
+  });
+
+  for (const room of Object.keys(endings).map((name) => id(name))) {
+    it(`finishes an evening in ${room} in every small-world pair that has it`, () => {
+      const mine = smallWorldStarts().filter((s) => s.rooms.includes(room));
+      expect(mine).toHaveLength(3);
+      for (const { seed, rooms } of mine) {
+        const start = createWorld({ seed });
+        start.actors.vale.place = id("halfway-tea-garden");
+        start.items[id("red-thread-spool")].holder = "vale";
+        stayHome(start);
+
+        expect(entityActive(start, id("loop-token"))).toBe(
+          rooms.includes(id("goldfish-tank")),
+        );
         let world = runSteps(start, [["wait"], ["talk", "hoppy-cat"]]);
         world = runSteps(visit(world, room), endings[room.slice(9)]);
         world = act(seek(world, id("hoppy-cat")), "wait");
@@ -340,9 +352,8 @@ describe("Hoppy Cat refresh", () => {
         ]);
         expect(world.packs[pack.id].flags[id("table-signal")]).toBe(true);
       }
-    }
-    expect(pairs.size).toBe(6);
-  }, 90000);
+    }, 90000);
+  }
 
   it("keeps each asked-for thing out of reach until its errand is run", () => {
     const holder = (world, item) => world.items[id(item)].holder;
