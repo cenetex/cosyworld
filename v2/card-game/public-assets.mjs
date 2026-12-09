@@ -66,6 +66,7 @@ const files = [
   "migrations/merged-items.mjs",
   "migrations/merged-avatars.mjs",
   "world/bow.mjs",
+  "world/pack-hooks.mjs",
   "migrations/greek-roads.mjs",
   "migrations/read-quests.mjs",
   "migrations/theban-wine.mjs",
