@@ -58,7 +58,6 @@ const known = {
   "world/academy-layout.mjs": 1,
   "world/academy.mjs": 33,
   "world/wilderness.mjs": 37,
-  "world/pack-hooks.mjs": 5,
   "world/elysium-coordinates.mjs": 7,
   "world/elysium-frontier.mjs": 6,
   "world/elysium-travel.mjs": 1,

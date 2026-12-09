@@ -15,10 +15,10 @@ describe("pack lifecycle hooks", () => {
 
   it("registers the built-in pack hooks in deterministic order", () => {
     expect(packHooks().map((hook) => hook.id)).toEqual([
-      "ratiradio",
-      "elysium",
-      "greek-drama",
-      "wilderness",
+      "radio",
+      "stranded-wayfinder",
+      "houses-and-academy",
+      "expedition",
     ]);
   });
 
