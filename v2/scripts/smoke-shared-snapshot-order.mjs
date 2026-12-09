@@ -161,8 +161,8 @@ async function checkClockFocus(width) {
 // A refused play says why on its own disabled button. A paused connection
 // says nothing.
 const shows = (text) =>
-  document.querySelector("#card-actions [data-blocked=refused]")
-    ?.textContent === text;
+  Boolean(document.querySelector("#card-actions [data-blocked=refused]")) &&
+  document.querySelector(".action-beat-text").textContent === `${text}.`;
 const silent = (text) => !document.body.innerText.includes(text);
 async function settle(page, failed) {
   const deadline = Date.now() + 15000;
@@ -272,7 +272,7 @@ async function checkPlayRecovery(width, scenario) {
     await page.waitForFunction(() => document.body.inert === false);
     await selectCard(page, "vale");
     await page.locator('#card-actions [data-action="wait"]').click();
-    // A refused play says why on its own button while its cards stay
+    // A refused play says why as the bar's sentence while its cards stay
     // chosen; an unconfirmed send says nothing.
     const validation = scenario === "validation";
     const paused = "The connection paused. Check the table, then try again.";
@@ -295,8 +295,8 @@ async function checkPlayRecovery(width, scenario) {
     if (scenario.startsWith("unaccepted-retry")) {
       const validation = scenario.endsWith("validation");
       await page.locator('#card-actions [data-action="wait"]').click();
-      // Its cards are still chosen, so the refused play's own button says
-      // why, disabled.
+      // Its cards are still chosen, so the bar says why and its button is
+      // disabled.
       await page.waitForFunction(
         validation ? shows : silent,
         validation ? "Choose a current play" : paused,
