@@ -1580,8 +1580,8 @@ body .card.want-card[data-unrevealed="true"] {
 }
 /* The quest folds behind the player's avatar as a face-down card leaning
    out to the top left, opposite the carried thing, with a glowing line in
-   its tier colour along its edge. The line pulses while a first quest is new
-   or a met quest waits to be cleared. */
+   its tier colour along its edge. The line is brighter while a first quest
+   is new or a met quest waits to be cleared. */
 .card-frame > .quest-fold {
   z-index: 0;
   min-height: 0;
@@ -1601,17 +1601,6 @@ body .card.want-card[data-unrevealed="true"] {
 }
 .card-frame > .quest-fold[data-glow="invite"] {
   box-shadow: 0 0 14px 3px var(--tier-color);
-  animation: quest-invite 2.4s ease-in-out infinite alternate;
-}
-@keyframes quest-invite {
-  to {
-    box-shadow: 0 0 4px 0 var(--tier-color);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .card-frame > .quest-fold[data-glow="invite"] {
-    animation: none;
-  }
 }
 .quest-screen img {
   position: absolute;

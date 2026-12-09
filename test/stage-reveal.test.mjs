@@ -67,6 +67,8 @@ describe("the revealed stage", () => {
     expect(roomItemLead(world, cards, [{ target: "lamp" }], actions, closed)).toBe("lamp");
     expect(roomItemLead(world, cards, [{ target: "map" }, { target: "bell", face: "down" }], actions, closed)).toBe("log");
     expect(roomItemLead(world, cards, [], [actions[0], actions[2]], closed)).toBe("bell");
+    expect(roomItemLead(world, cards, [{ target: "lamp" }], actions, closed, "log")).toBe("log");
+    expect(roomItemLead(world, cards, [{ target: "lamp" }], actions, closed, "map")).toBe("lamp");
     expect(revealedCover("cloth", closed)).toBeNull();
     expect(revealedCover("cloth", () => false)).toBe("cloth");
   });

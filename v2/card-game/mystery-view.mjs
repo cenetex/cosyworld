@@ -21,10 +21,11 @@ export function tableType(world, id) {
   return playerGraveArt(world, id) ? "grave" : cardType(id);
 }
 
-export function roomItemLead(world, cards, quests, actions, closed) {
+export function roomItemLead(world, cards, quests, actions, closed, kept) {
   const here = world.actors[currentActor(world)].place;
   const floor = cards.filter((id) => world.items[id]?.holder === here && !closed(id));
   if (!floor.length) return null;
+  if (floor.includes(kept)) return kept;
   for (const quest of quests) {
     if (!quest || quest.completed || quest.face === "down") continue;
     const lead = [quest.target, quest.goal?.target, ...(quest.step?.items || [])]

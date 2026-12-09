@@ -720,9 +720,6 @@ const exchange = createExchange({
   prepare: prepareScene,
   show: (line) => {
     pendingSpeaker = null;
-    const speakerId = line.entityId || line.actorId;
-    if (people[speakerId] && cardIsCovered(speakerId))
-      uncover(speakerId, { fade: false, flip: false });
     lineSeq = line.seq;
     rememberReading(line);
     // A player who stepped back stays there (#2017).
@@ -2219,7 +2216,7 @@ function render() {
   packSync([...dealt, ...tarotKeys()], shut);
   if (packPlace !== placeHere() && packPrompt()?.kind === "reveal") restedChoice = null;
   packPlace = placeHere();
-  featuredRoomItem = roomItemLead(world, dealt, [pickedQuest(), ...liveQuests.filter((quest) => questVisible(world, quest))], plays, cardIsClosed);
+  featuredRoomItem = roomItemLead(world, dealt, [pickedQuest(), ...liveQuests.filter((quest) => questVisible(world, quest))], plays, cardIsClosed, featuredRoomItem);
   const handCards = packHand(
     chosenFirst(
       besideOwners(
