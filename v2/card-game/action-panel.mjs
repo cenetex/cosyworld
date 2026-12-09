@@ -61,7 +61,6 @@ export function createActionPanel({
   pack,
   getWorld,
   getSelected,
-  getDragging,
   getRowCollapsed,
   getQuestOpen,
   setQuestOpen,
@@ -381,7 +380,7 @@ export function createActionPanel({
       (selected.length > 0 && !rowCollapsed) || Boolean(prompt),
     );
     document.body.dataset.handExpanded = String(
-      getDragging().length > 0 || !rowCollapsed || settingsScreen.open,
+      !rowCollapsed || settingsScreen.open,
     );
     syncLayering();
     if (borrowedBeat) return showBorrowedBeat();

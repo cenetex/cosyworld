@@ -226,6 +226,9 @@ async function local(width, questAfterWait = false) {
   await t.waits(`local ${width} reply after a play`);
   // A new line never pulls a player who stepped back forward (#2017).
   await t.tap(t.page.locator("#speaker-portrait"));
+  await t.page.waitForFunction(
+    () => document.querySelector("#dialogue-advance").dataset.revealing === "false",
+  );
   const unread = await t.page.locator("#dialogue-text").innerText();
   await t.page.locator("#beat-behind").click({ position: { x: 80, y: 6 } });
   const back = await t.page.locator("#speech-row").innerText();
@@ -237,7 +240,10 @@ async function local(width, questAfterWait = false) {
   );
   assert.equal(await t.page.locator("#speech-row").innerText(), back);
   await t.page.locator("#live-line").click();
-  assert.equal(await t.page.locator("#dialogue-text").innerText(), unread);
+  await t.page.waitForFunction(
+    (unread) => document.querySelector("#dialogue-text").innerText === unread,
+    unread,
+  );
   // D5: a play chosen while the last line rests leaves at once, with no Thinking.
   await t.readAll();
   mode = "hold";
