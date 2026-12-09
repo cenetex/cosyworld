@@ -64,6 +64,7 @@ export function createActionPanel({
   reducedMotion,
   node,
   elysiumPortrait,
+  cardDrawings,
   pack,
   getWorld,
   getSelected,
@@ -764,6 +765,16 @@ export function createActionPanel({
         heading.hidden = true;
       } else panel.dataset.cardTap = "hint";
     }
+    const draw =
+      !rested && viewed && !cardIsCovered(viewed) && cardDrawings.button(world, viewed);
+    if (draw) {
+      const button = node("button", draw.label, "card-action");
+      button.type = "button";
+      button.dataset.draw = viewed;
+      button.disabled = Boolean(draw.blocked);
+      if (draw.press) button.onclick = draw.press;
+      row.append(button);
+    }
     const note = document.querySelector(".action-beat-note");
     let noteText =
       !rested && !packAsk && !lockShown && !picked && !pipPrelude()
@@ -843,7 +854,7 @@ export function createActionPanel({
       }
       if (!button && event.currentTarget.hasAttribute("data-card-tap"))
         cardActionsEl
-          .querySelector("button:enabled:not([data-blocked])")
+          .querySelector("button:enabled:not([data-blocked]):not([data-draw])")
           ?.click();
     },
     true,
