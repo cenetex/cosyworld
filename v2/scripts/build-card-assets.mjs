@@ -105,7 +105,6 @@ const server = [
   "card_narrative/authored-text.json",
   "card_shared/content.json",
   "card_shared/narrator.js",
-  // Built, not committed: run v2/scripts/build-card-shared-engine.mjs first.
   "card_shared/engine.js",
 ];
 const split = (key) => [key.split("/")[0], key.slice(key.indexOf("/") + 1)];

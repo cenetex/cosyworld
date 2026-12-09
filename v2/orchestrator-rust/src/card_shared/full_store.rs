@@ -767,7 +767,6 @@ mod tests {
         let closed = floor::CLOSED;
         let play = json!({"op":"release","actor":"mara"});
         for version in [other, "full-card-world/236"] {
-            // A row written under the other rules is skipped, not replayed.
             for then in [None, Some(play.clone())] {
                 assert_eq!(opened(version, then).unwrap().version, engine::version());
             }

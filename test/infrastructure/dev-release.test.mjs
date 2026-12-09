@@ -216,7 +216,6 @@ describe("a .dev release without an image", () => {
           "v2/orchestrator-rust/src/card_narrative/authored-text.json", `${shared}/content.json`, `${shared}/narrator.js`, `${shared}/engine.js`]
           .map((file) => [file, "{}"]),
       ),
-      // The real one bundles the rules; this tree has none to bundle.
       "v2/scripts/build-card-shared-engine.mjs": "",
       "fly.toml": "app = 'cosyworld'\n",
     });

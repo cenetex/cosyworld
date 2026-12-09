@@ -146,7 +146,6 @@ fn source_tree() -> Result<Store, String> {
             false => Err(String::from_utf8_lossy(&output.stderr).into_owned()),
         }
     };
-    // The rules bundle is built from this checkout, never committed.
     node("build-card-shared-engine.mjs", &[])?;
     let output = node("build-card-assets.mjs", &["--manifest", "-"])?;
     Store::parse(&root, &String::from_utf8_lossy(&output.stdout), false)

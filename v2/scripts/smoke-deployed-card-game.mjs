@@ -34,7 +34,6 @@ for (const target of targets) {
   assert.equal(meta.card_game.source_root, "v2/card-game/");
   assert.equal(meta.card_game.entry_url, "/");
   assert.deepEqual(meta.card_game.play_modes, ["local", "shared"]);
-  // The version names the hash of the rules bundle the server runs.
   const bundle = known?.["card_shared/engine.js"]?.sha256;
   assert.match(
     meta.card_game.shared_rules_version,
