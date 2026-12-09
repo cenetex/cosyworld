@@ -28,7 +28,6 @@ import { pondSignalNote } from "./pond-signal-view.mjs";
 import {
   actionTapVerb,
   refusalLabel,
-  refusalSentence,
   tapPrompt,
 } from "./presentation.mjs";
 import { pickedQuestAction } from "./quest-action.mjs";
@@ -57,7 +56,6 @@ export function createActionPanel({
   actionBeat,
   cardActionsEl,
   selectionNameEl,
-  playStatusEl,
   playReadoutEl,
   playDock,
   settingsScreen,
@@ -106,7 +104,6 @@ export function createActionPanel({
   commitAction,
   showItemView,
   uncover,
-  notice,
   choiceKey,
 }) {
   let actionMessage;
@@ -473,8 +470,6 @@ export function createActionPanel({
       // The chosen quest card names itself, as a play does.
       questShown =
         !selected.length && !rested && !coveredPick ? pickedQuest() : null,
-      blockedPrior =
-        actions.length === 1 ? priorRefusal(world, actor, actions[0]) : "",
       sentence = lockShown
         ? lockShown.text
         : questShown
@@ -482,10 +477,6 @@ export function createActionPanel({
             ? offerWords(questShown, known)
             : shownQuestCaption(questShown, false)
           : (
-              (blockedPrior &&
-                (actions[0].kind === "talk"
-                  ? blockedPrior
-                  : `${nameOf(actions[0].target)} already declined. ${blockedPrior}`)) ||
               (actions[0] && playText(actions[0])) ||
               clientText ||
               // A blocked play's reason is the card's own words.
@@ -803,16 +794,6 @@ export function createActionPanel({
     // A blocked reason ignores the tap that finishes typed words.
     if (sealed || blockedCard) actionReveal.finish();
     delete actionBeat.dataset.avatar;
-    // A refused play whose cards are no longer chosen says so on the status
-    // line, briefly, as its button would.
-    const aside =
-      sharedRefusal && !actions.some((a) => a.key === sharedRefusal.key);
-    if (aside)
-      notice(
-        `Not played: ${sharedRefusal.label}. ${refusalSentence(sharedRefusal.reason)}`,
-        "rejected",
-      );
-    else if (playStatusEl.dataset.playStatus === "rejected") notice("");
     syncActionBeat();
     // A refused play reads its reason to a screen reader, as its button shows.
     const readout = (a) =>
@@ -836,10 +817,7 @@ export function createActionPanel({
     "click",
     (event) => {
       const button = event.target.closest("button");
-      if (button?.dataset.blocked) {
-        if (button.title) notice(button.title);
-        return event.stopPropagation();
-      }
+      if (button?.dataset.blocked) return event.stopPropagation();
       if (
         !actionMessage ||
         event.target.closest("a[href]") ||

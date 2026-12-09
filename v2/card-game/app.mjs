@@ -1863,7 +1863,6 @@ actionPanel = createActionPanel({
   actionBeat: $("action-beat"),
   cardActionsEl: $("card-actions"),
   selectionNameEl: $("selection-name"),
-  playStatusEl: $("play-status"),
   playReadoutEl: $("play-readout"),
   playDock: document.querySelector(".play-dock"),
   settingsScreen: $("settings-screen"),
@@ -1912,7 +1911,6 @@ actionPanel = createActionPanel({
   commitAction,
   showItemView,
   uncover,
-  notice,
   choiceKey: () => dialogueStack.choiceKey(),
 });
 // A line's reveal key, so a line read once stays whole.

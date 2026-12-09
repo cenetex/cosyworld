@@ -299,8 +299,7 @@ async function check(width) {
     await thinkingIs("");
     assert.equal((await status()).text, "");
 
-    // A play refused at the table after its cards were let go says so
-    // briefly, and stays until the next choice.
+    // A play refused at the table after its cards were let go says nothing.
     await chooseWait();
     const sentBefore = keys.length;
     await wait.click();
@@ -309,14 +308,8 @@ async function check(width) {
     await page.keyboard.press("Escape");
     queue = [];
     notice = refusal;
-    const aside = "Not played: Wait. The room filled just now.";
-    await waitFor(aside);
-    assert.equal((await status()).state, "rejected");
     await page.waitForTimeout(2200);
-    assert.equal((await status()).text, aside);
-    await page.screenshot({
-      path: resolve(output, `refused-${width}.png`),
-    });
+    assert.equal((await status()).text, "");
     await chooseWait();
     await wait.click();
     await waitFor("");
