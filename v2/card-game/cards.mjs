@@ -1,3 +1,4 @@
+import { FAR_BANK, FARE, LANDING, aetherShade } from "./world/aether.mjs";
 import { journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
@@ -64,6 +65,8 @@ export function availableCards(world) {
       (!world.controlledActors?.includes(id) ||
         world.presentActors?.includes(id)),
   );
+  const shade = aetherShade(world, player);
+  if (shade && !cast.includes(shade)) cast.push(shade);
   cast.sort((a, b) => Number(b === player) - Number(a === player));
   const after = (holder) =>
     items
@@ -183,11 +186,13 @@ export function asleepReason(world, selected) {
 // only that it is shut.
 export const LOCKED_BOX = "A locked box.";
 export function lockWords(world, id, known = () => false, limit = Infinity) {
+  const actor = currentActor(world);
+  if (id === FAR_BANK && world.actors[actor]?.place === LANDING && rootHolder(world, FARE) !== actor)
+    return "Bring the Obols to the boat.";
   const box = shutBox(world, id);
   if (!box) return null;
   const academy = academyQuestText(world, id);
   if (academy) return academy;
-  const actor = currentActor(world);
   const curse = curseOffer(world, actor, id);
   if (curse) return `Accept ${theName(curse.card)}`;
   const text = joinWants(

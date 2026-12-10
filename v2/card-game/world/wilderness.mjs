@@ -6,7 +6,8 @@
 //   is by chance a monster, an item or the exit. Beating a stop's monster opens its door onward;
 //   defeat knocks back to the door & drops 1 item. The exit can blaze a Wilderness Gate.
 
-import { bringBack, gone, usedUp, useUp } from "../item-use.mjs";
+import { AETHER_DOOR, FAR_BANK, FARE, LANDING, aetherJourney, aetherRoom, aetherShade } from "./aether.mjs";
+import { bringBack, gone, sendHome, usedUp, useUp } from "../item-use.mjs";
 import {
   controlledByHuman,
   heldByHuman,
@@ -215,6 +216,23 @@ function spreadWildernessRumour(s, { subject, kind, at, holder = null }) {
   for (const id of listeners) if (s.actors?.[id]) hear(s, id, { ...rumour });
 }
 
+// Give the same physical offering back to the world. Discovered Wilderness
+// journeys can turn it up as a depth find, just like other lost objects.
+export function scatterOffering(s, id, actor) {
+  const roll = runHash(s, `offering:${actor}:${id}:${s.turn}`);
+  const door = packOn(s, "wilderness") && packDiscovered(s, "wilderness") && standingDoor(s);
+  if (door && roll % 2) {
+    const depth = DEPTHS[(roll >>> 8) % DEPTHS.length];
+    keepInWilderness(s, id, depth);
+    useUp(s, id, packThings[id]?.holder ?? door.from);
+    spreadWildernessRumour(s, { subject: id, kind: "item", at: door.from });
+    return;
+  }
+  const place = pickRoad(s, `offering:${id}:${actor}`) ?? packThings[id]?.home ?? s.actors[actor].place;
+  sendHome(s, id, place);
+  spreadWildernessRumour(s, { subject: id, kind: "item", at: place });
+}
+
 // Called from pack-items.mjs:consume when raw harvest stock is pressed or woven.
 // Returns true if the wilderness engine claimed the consumed item's return placement.
 export function scatterConsumedToWilderness(s, itemId) {
@@ -336,7 +354,7 @@ export function journeyDoors(s) {
       const exp = s.wilderness.active[actor];
       const layer = exp.stops?.[exp.depth - 1];
       const next = exp.stops?.[exp.depth];
-      if (!layer || !next || next.room === layer.room) return [];
+      if (!layer || !next || next.room === layer.room || layer.kind === "shade") return [];
       return [{
         kind: "guarded",
         at: layer.room,
@@ -358,7 +376,7 @@ export function journeyWays(s, actor) {
   if (!layer || s.actors?.[actor]?.place !== layer.room) return [];
   const next = layer.monsterCleared ? exp.stops[exp.depth]?.room : null;
   return [
-    ...(atWayOut(exp, layer) ? [exp.from] : []),
+    ...((exp.from === FAR_BANK || atWayOut(exp, layer)) ? [exp.from] : []),
     ...(next && next !== layer.room ? [next] : []),
   ].filter((id) => entityActive(s, id));
 }
@@ -525,7 +543,7 @@ function pickGateDestination(s, fromRoad) {
   const candidates = Object.keys(places)
     .filter(
       (id) =>
-        !isWildernessRoom(id) &&
+        !isWildernessRoom(id) && id !== FAR_BANK && !aetherRoom(id) &&
         !excluded.has(id) &&
         entityActive(s, id) &&
         !existing.has(id),
@@ -593,7 +611,10 @@ export function wildernessScenery(s, place, actor) {
   if (exp) {
     const layer = currentExpeditionLayer(s, leader);
     if (layer && layer.room === place) {
-      if (layer.kind === "exit") {
+      if (layer.kind === "shade") {
+        const shade = aetherShade(s, leader);
+        lines.push(shade ? `${nameOf(shade)} waits in the mist.` : "Silhouettes pass in the mist.");
+      } else if (layer.kind === "exit") {
         lines.push(`Depth ${layer.depth} — the way out of the wilderness.`);
       } else if (!layer.monsterCleared) {
         lines.push(`Depth ${layer.depth} — ${nameOf(layer.monster)} guards the way on.`);
@@ -653,7 +674,7 @@ function fightOffer(s, actor, here, layer, offer) {
 export function wildernessActions(s, actor, offer, company = []) {
   const plays = journeyPlays(s, actor, offer);
   const party = plays
-    .filter((play) => play.phase === "enter" || play.phase === "descend")
+    .filter((play) => play.phase === "enter" || (play.phase === "descend" && !aetherRoom(play.target)))
     .flatMap((play) =>
       company.map((id) => {
         const ask = offer(
@@ -683,9 +704,29 @@ function arrivalRoom(s, actor, play) {
 }
 
 function journeyPlays(s, actor, offer) {
-  if (!packOn(s, "wilderness")) return [];
   const here = s.actors?.[actor]?.place;
   if (!here || s.standoffs?.some((c) => c.location === here)) return [];
+  if (here === LANDING || here === FAR_BANK || aetherRoom(here)) {
+    const voyage = activeExpedition(s, actor);
+    const options = [];
+    const add = (phase, target, label) => {
+      if (entityActive(s, target) && humanRoomAvailable(s, actor, target))
+        options.push({ ...offer("expedition", actor, null, target, label, [target]), phase, label });
+    };
+    if (here === LANDING && heldMatch(s, actor, FARE) && entityActive(s, FARE))
+      add("pay-ferry", FAR_BANK, "Cross by boat with the Obols");
+    if (here === FAR_BANK) {
+      add("return-ferry", LANDING, "Take the return boat");
+      add("enter-aether", AETHER_DOOR, "Enter Aether");
+    }
+    if (voyage?.from === FAR_BANK && currentExpeditionLayer(s, actor)?.room === here) {
+      const next = voyage.stops[voyage.depth];
+      if (next) add("descend", next.room, `Explore ${nameOf(next.room)}`);
+      add("retreat", FAR_BANK, "Return to the far bank");
+    }
+    return options;
+  }
+  if (!packOn(s, "wilderness")) return [];
   const rescue = rescueAt(s, actor);
   if (rescue) {
     const layer = currentExpeditionLayer(s, rescue.owner);
@@ -775,6 +816,10 @@ function journeyPlays(s, actor, offer) {
 }
 
 function arriveAtStop(s, actor, layer) {
+  if (layer.kind === "shade") {
+    const id = aetherShade(s, actor);
+    return id ? ` ${nameOf(id)} waits in the mist.` : " The mist parts with no shade in sight.";
+  }
   if (layer.kind === "item" || layer.kind === "exit") {
     layer.monsterCleared = true;
     const found = revealClearingLoot(s, layer, actor, activeExpedition(s, actor)?.boost);
@@ -790,6 +835,21 @@ export function applyWildernessAction(s, a, { transfer }) {
   const who = nameOf(actor);
   const rescue = rescueAt(s, actor);
 
+  if (a.phase === "pay-ferry") {
+    scatterOffering(s, FARE, actor);
+    moveActor(s, actor, FAR_BANK);
+    return `${who} takes the boat across the river. The Obols scatter on the crossing.`;
+  }
+  if (a.phase === "return-ferry") {
+    moveActor(s, actor, LANDING);
+    return `${who} takes the empty boat back to the Underworld Landing.`;
+  }
+  if (a.phase === "enter-aether") {
+    const journey = aetherJourney(s, actor, journeyRooms);
+    w.active[actor] = journey;
+    moveActor(s, actor, AETHER_DOOR);
+    return `${who} steps through the Aether door.${arriveAtStop(s, actor, journey.stops[0])}`;
+  }
   if (a.phase === "mark-rescue") {
     activeExpedition(s, actor).rope = true;
     transfer(s, rescueRope(), a.target, a.text);
@@ -1007,7 +1067,8 @@ function validStop(s, stop, i) {
     (stop.tollTag === undefined || (stop.toll !== undefined && typeof stop.tollTag === "string")) &&
     stop.depth === i + 1 &&
     Object.hasOwn(places, stop.room) &&
-    STOP_KINDS.includes(kind) &&
+    (STOP_KINDS.includes(kind) || (kind === "shade" && aetherRoom(stop.room) && stop.monsterCleared &&
+      (stop.shade === undefined || Object.hasOwn(s.actors || {}, stop.shade)))) &&
     (kind !== "monster" || WILDERNESS_MONSTER_IDS.has(stop.monster)) &&
     typeof stop.monsterCleared === "boolean"
   );
@@ -1048,7 +1109,7 @@ export function validWilderness(s) {
       !exp.stops.length ||
       exp.depth < 1 ||
       exp.depth > exp.stops.length ||
-      !exp.stops.every((stop, i) => validStop(s, stop, i))
+      !exp.stops.every((stop, i) => validStop(s, stop, i) && (stop.kind === "shade") === (exp.from === FAR_BANK))
     )
       return false;
   }

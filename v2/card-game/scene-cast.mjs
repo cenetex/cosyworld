@@ -2,6 +2,7 @@
 // not presentation: the shared speech reducer checks committed reflections
 // against this cast, so it belongs to the shared engine while scene staging
 // and dialogue wording stay outside it.
+import { aetherShade } from "./world/aether.mjs";
 import { currentActor, itemPlace } from "./world.mjs";
 import { entityActive } from "./pack-registry.mjs";
 import { knownActors } from "./want.mjs";
@@ -145,6 +146,8 @@ export function dialogueCast(world, action = null) {
       (!world.controlledActors?.includes(id) ||
         world.presentActors?.includes(id)),
   );
+  const shade = aetherShade(world, currentActor(world));
+  if (shade && !present.includes(shade)) present.push(shade);
   const localItems = Object.keys(world.items).filter(
     (id) => entityActive(world, id) && itemPlace(world, id) === location,
   );

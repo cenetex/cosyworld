@@ -1,3 +1,4 @@
+import { aetherShade } from "./world/aether.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, nativeDisclosure, LISTENER, sceneChanges, corpseAt, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine, isForm, packOf, artBack, artShape } from "./rules.mjs";
 
@@ -326,6 +327,7 @@ export function sceneCast(
   const dreamReader = listenerInDream(world);
   const reader = dreamReader || (known &&
     (listenerDeal(world, traveler) ?? listenerOffer(world, traveler))?.actorId);
+  const encountered = aetherShade(world, traveler);
   const present =
     dreamReader ? [traveler, dreamReader] : recordedCast ||
     personIds.filter(
@@ -335,6 +337,7 @@ export function sceneCast(
         (!world.controlledActors?.includes(id) ||
           world.presentActors?.includes(id)),
     );
+  if (encountered && !recordedCast && !dreamReader && !present.includes(encountered)) present.push(encountered);
   const target = world.log
     .slice(0, through + 1)
     .findLast(
@@ -344,7 +347,7 @@ export function sceneCast(
         entry.kind === "action",
     )?.targetId;
   const priority = [...new Set([traveler, target, reader, ...present])]
-    .filter((id) => present.includes(id) && people[id] && showsOnStage(world, id, here))
+    .filter((id) => present.includes(id) && people[id] && (id === encountered || showsOnStage(world, id, here)))
     .slice(0, world.controlledActors ? 6 : 3);
   const slots = personIds.filter((id) => priority.includes(id));
   while (slots.length < 2) slots.push(null);
