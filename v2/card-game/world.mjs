@@ -717,8 +717,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
         ...(a.sleep ? { sleep: true } : {}),
       });
       if (learningStart) recordLearning(s, a, learningStart, s.log.at(-1));
-      if (!asleep && a.sleep && s.actors[a.actor].sleeping)
-        offerDreamReading(s, a.actor, (line, detail) => addLog(s, "World", line, detail));
     }
     return;
   }
@@ -1249,6 +1247,8 @@ export function play(
       { locationId: reflectionSource },
     );
   wakeSleepers(next, s, voyages, { addLog, wantAPI });
+  if (exact.sleep && next.actors[actor].sleeping?.since === next.turn)
+    offerDreamReading(next, actor, (line, detail) => addLog(next, "World", line, detail));
   if (stops() && unmetAt(next, next.actors[currentActor(next)]?.place)) meetCast(next);
   // Regrowth and kits follow the light and long rests.
   settleItemCycle(next, nameOf, worldLine);
