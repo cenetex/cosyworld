@@ -255,6 +255,7 @@ describe("the saved record", () => {
       proved: [],
       did: [],
       level: null,
+      questCount: 0,
       calls: 0,
       callers: [],
       need: [],

@@ -308,6 +308,12 @@ const showsOnStage = (world, id, here) =>
   !playerGraveArt(world, id) &&
   (id === currentActor(world) || !shadeUnseen(world, id) || corpseAt(world, id, here));
 
+export function listenerInDream(world) {
+  const traveler = world.actors[currentActor(world)];
+  return traveler.sleeping && traveler.arcana?.spread?.some((slot) => slot.dream && slot.choice)
+    ? LISTENER : null;
+}
+
 // Seats follow the cast, so a reply never pushes another character off stage.
 export function sceneCast(
   world,
@@ -317,12 +323,11 @@ export function sceneCast(
   const here = world.actors[currentActor(world)].place;
   const known = recordedCast ? null : new Set(knownActors(world));
   const traveler = currentActor(world);
-  const dreamReader = world.actors[traveler].sleeping &&
-    world.actors[traveler].arcana?.spread?.some((slot) => slot.dream && slot.choice);
-  const reader = dreamReader ? LISTENER : known &&
-    (listenerDeal(world, traveler) ?? listenerOffer(world, traveler))?.actorId;
+  const dreamReader = listenerInDream(world);
+  const reader = dreamReader || (known &&
+    (listenerDeal(world, traveler) ?? listenerOffer(world, traveler))?.actorId);
   const present =
-    dreamReader ? [traveler, LISTENER] : recordedCast ||
+    dreamReader ? [traveler, dreamReader] : recordedCast ||
     personIds.filter(
       (id) =>
         (known.has(id) || id === reader || corpseAt(world, id, here)) &&
