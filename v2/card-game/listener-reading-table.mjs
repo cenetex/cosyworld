@@ -10,7 +10,7 @@ function element(tag, className) {
   return node;
 }
 
-export function createListenerReadingTable({ mount, onDeal, onVerse, onChime }) {
+export function createListenerReadingTable({ mount, onDeal, onScore, onChime }) {
   const doc = mount.ownerDocument;
   const body = doc.body;
   const surface = element("img", "listener-reading-surface");
@@ -32,15 +32,21 @@ export function createListenerReadingTable({ mount, onDeal, onVerse, onChime }) 
   let cards = [];
   let index = -1;
   let question = "";
-  let timer, due, remaining, step;
+  let timer, due, remaining, step, audioDelay;
+  let score = null, scoreIndex = 0;
 
-  function schedule(ms, action) {
+  function schedule(delay, action) {
     clearTimeout(timer);
     step = action;
-    remaining = ms;
+    audioDelay = typeof delay === "function" ? delay : null;
+    remaining = Math.max(0, audioDelay ? audioDelay() : delay);
     if (!action || doc.hidden) return;
-    due = performance.now() + ms;
-    timer = setTimeout(() => { step = null; action(); }, ms);
+    due = performance.now() + remaining;
+    timer = setTimeout(() => {
+      if (audioDelay && audioDelay() > 8) return schedule(audioDelay, action);
+      step = null;
+      action();
+    }, remaining);
   }
 
   doc.addEventListener("visibilitychange", () => {
@@ -48,7 +54,7 @@ export function createListenerReadingTable({ mount, onDeal, onVerse, onChime }) 
     if (doc.hidden) {
       clearTimeout(timer);
       remaining = Math.max(0, due - performance.now());
-    } else schedule(remaining, step);
+    } else schedule(audioDelay || remaining, step);
   });
 
   function makeCard(entry) {
@@ -86,7 +92,7 @@ export function createListenerReadingTable({ mount, onDeal, onVerse, onChime }) 
     if (cut) current.figure.setAttribute("data-scarf-cut", "");
     const cutMs = cut ? (reduced.matches ? 100 : 280) : 0;
     const chimeMs = onChime?.(following.entry.tier) || 0;
-    schedule(Math.max(cutMs, chimeMs), () => turn(index + 1));
+    schedule(score ? cutMs : Math.max(cutMs, chimeMs), () => turn(index + 1));
   }
 
   function turn(at) {
@@ -103,9 +109,17 @@ export function createListenerReadingTable({ mount, onDeal, onVerse, onChime }) 
       img.toggleAttribute("data-reversed", entry.reversed);
       figure.setAttribute("data-revealed", "");
       words.textContent = [entry.name + ".", entry.line, at === cards.length - 1 && question].filter(Boolean).join(" ");
+      const waitForBeat = () => {
+        const cue = score.cues[at - scoreIndex + 1] ?? score.end;
+        schedule(() => score.until(cue), advance);
+      };
+      if (score) return waitForBeat();
       schedule(2200, advance);
-      onVerse?.(entry.id, (duration) => {
-        if (dialog.open && cards[index] === card && figure.hasAttribute("data-turning")) schedule(Math.max(1200, duration + 90), advance);
+      onScore?.(cards.slice(at).map(({ entry }) => entry.id), (timing) => {
+        if (!dialog.open || cards[index] !== card || !figure.hasAttribute("data-turning")) return;
+        score = timing;
+        scoreIndex = at;
+        waitForBeat();
       });
     });
   }
@@ -125,6 +139,7 @@ export function createListenerReadingTable({ mount, onDeal, onVerse, onChime }) 
     cards = [];
     index = -1;
     key = null;
+    score = null;
   }
 
   return {

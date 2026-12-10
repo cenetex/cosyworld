@@ -63,7 +63,7 @@ export function watchListenerTable(mount, sound) {
     }
     active = key;
     if (key) {
-      table ??= createListenerReadingTable({ mount, onVerse: sound.verse, onChime: sound.chime, onDeal: sound.end });
+      table ??= createListenerReadingTable({ mount, onScore: sound.spread, onChime: sound.chime, onDeal: sound.end });
       table.show({ key, ...readingFor(world, actor) });
     }
   };
