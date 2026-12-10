@@ -1,5 +1,5 @@
 import { usedUp } from "./item-use.mjs";
-import { knowsFact, learnQuest, placeFactId } from "./knowledge.mjs";
+import { learnQuest, placeFactId } from "./knowledge.mjs";
 import { questText } from "./quest-learn.mjs";
 import { neverBack } from "./pack-registry.mjs";
 import { PLACE_FROM, creditPlayerQuest, heldOf, releaseQuest, sameQuest } from "./want.mjs";
@@ -25,7 +25,7 @@ export function settlePlaceCards(s, actor, api, from) {
       s.placeMet = { ...s.placeMet, [place]: [...placeMet(s, place), item] };
       api.log(actor, want, place);
       const source = `${PLACE_FROM}${place}`;
-      if (knowsFact(s, actor, placeFactId(place, item)) ||
+      if (s.actors[actor].place === place ||
           heldOf(s.actors[actor]).some((held) => held.from === source && sameQuest(held, want)))
         creditPlayerQuest(s, actor, api, { ...want, from: source });
       for (const a of Object.values(s.actors))
