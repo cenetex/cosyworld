@@ -423,9 +423,10 @@ export function createStageView({
       trailDarkness,
       strength: gradeStrength({
         grade: authored.grade,
-        painted, night, interior: source?.interior,
+        painted, night, source,
       }),
-      tint: painted || source?.interior ? null : UNPAINTED_NIGHT_TINT,
+      tint: painted || source ? null : UNPAINTED_NIGHT_TINT,
+      ambient: Boolean(source),
       windows: source?.interior && !upgrade ? authored.windows : undefined,
       lamp: lampLitHere(view, scene.locationId),
       pools: source ? (authored.lights || [])
