@@ -7,7 +7,7 @@ const entrances = [
   ["earth", "forest-trail"],
   ["water", "greek-well"],
   ["wind", "solar-cloud-landing"],
-  ["fire", "willows-camp"],
+  ["fire", "ruby-high-science-lab"],
   ["aether", "elysium-keystone-ledge"],
 ];
 const enter = w => legalActions(w, "vale").find(a => a.phase === "enter");

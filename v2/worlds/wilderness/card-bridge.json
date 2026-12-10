@@ -23,10 +23,10 @@
       "via": "solar-cloud-landing-wilderness-wind"
     },
     {
-      "joins": "willows",
-      "at": "willows-camp",
+      "joins": "ruby-high",
+      "at": "ruby-high-science-lab",
       "arrive": "wilderness-whispering-glade",
-      "via": "willows-camp-wilderness-fire"
+      "via": "ruby-high-science-lab-wilderness-fire"
     },
     {
       "joins": "elysium",
@@ -147,8 +147,8 @@
       "sealed": {}
     },
     {
-      "id": "willows-camp-wilderness-fire",
-      "from": "willows-camp",
+      "id": "ruby-high-science-lab-wilderness-fire",
+      "from": "ruby-high-science-lab",
       "to": "wilderness-whispering-glade",
       "travelers": "player",
       "travel": "through the fire carving",
@@ -156,7 +156,7 @@
         {
           "kind": "item_at",
           "item": "wilderness-fire-orb",
-          "place": "willows-camp"
+          "place": "ruby-high-science-lab"
         }
       ],
       "journey": {
@@ -169,8 +169,8 @@
         "levelPerOrb": 1
       },
       "scenery": {
-        "open": "A star glows in the moth carving beside the campfire. Red light runs along the grain.",
-        "closed": "A blackened moth carving rests beside the campfire. Its round socket holds cold ash.",
+        "open": "A red star glows in the moth carving beside the blue flask on the lab bench.",
+        "closed": "A scorched moth carving sits beside the glowing blue flask. Its round socket is empty.",
         "cardName": "Fire Door",
         "carving": {
           "shut": "assets/wilderness/door-fire-locked.webp",
