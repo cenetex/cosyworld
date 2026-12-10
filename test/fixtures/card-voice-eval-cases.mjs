@@ -197,7 +197,7 @@ export function assistantRoleScenes() {
   const shore = enableMotives(createWorld());
   shore.items.cloth.holder = "vale";
   shore.items.lamp.holder = "vale";
-  shore.items.lamp.lit = false;
+  shore.actors.vale.heldItem = "lamp";
   const pond = step(shore, "move", "pond", 0).world;
   return [
     {
@@ -246,6 +246,8 @@ export function perceptionScenes() {
   // The keeper wants the pond, one path away.
   const pull = enableMotives(createWorld());
   pull.actors.keeper.place = "station";
+  pull.items.lamp.holder = "keeper";
+  pull.actors.keeper.heldItem = "lamp";
   pull.actors.keeper.want = {
     kind: "place",
     target: "pond",
@@ -254,13 +256,17 @@ export function perceptionScenes() {
   };
   // Vale returns to the same pond cast to notice the Bell.
   let back = enableMotives(createWorld());
+  const lampWant = back.actors.moth.want;
+  Object.assign(back.actors.moth, { place: "pond", want: null });
   for (const id of ["wittgenstein", "baudrillard"])
     back.actors[id].place = "station";
   back.items.lamp.holder = "vale";
+  back.actors.vale.heldItem = "lamp";
   back = step(back, "move", "pond", 0).world;
   back = step(back, "move", "station", 0).world;
   back.items.bell.holder = "pond";
   back = playCard(back, "move", null, "pond");
+  back.actors.moth.want = lampWant;
   const alone = structuredClone(back);
   for (const id of ["moth", "keeper", "wittgenstein", "baudrillard"])
     alone.actors[id].place = "greek-courtyard";

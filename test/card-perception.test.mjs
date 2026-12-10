@@ -51,6 +51,8 @@ it("notices a first visit on arrival even if the first conversation comes later"
   const visit = () => perception(world, "vale", {
     speakers: ["vale"], entries: [], actor: "vale", present: ["vale"], desire: null, location: "pond",
   }).arrival;
+  world.items.lamp.holder = "vale";
+  world.actors.vale.heldItem = "lamp";
   act("move", "pond");
   expect(visit()).toEqual({ first: true });
   act("wait");
@@ -68,6 +70,9 @@ it("pulls only toward a wanted place one path away", () => {
       desire: { items: [], location, avatars: [] },
       location: world.actors.vale.place,
     });
+  expect(view("pond").pull).toBeUndefined();
+  world.items.lamp.holder = "vale";
+  world.actors.vale.heldItem = "lamp";
   expect(view("pond").pull).toBe("pond");
   expect(view("greek-harbor").pull).toBeUndefined();
   expect(listenerOf(["vale", "moth"], "moth", "vale")).toBe("vale");
@@ -89,6 +94,8 @@ it("does not count a thing that is out of play as newly come", () => {
   const world = createWorld();
   for (const id of ["moth", "keeper", "wittgenstein", "baudrillard"])
     Object.assign(world.actors[id], { place: "pond", want: null });
+  world.items.lamp.holder = "vale";
+  world.actors.vale.heldItem = "lamp";
   const home = world.actors.vale.place;
   const away = act(act(act(world, "move", "pond"), "move", home), "move", "pond");
   const cloth = "cloth";
