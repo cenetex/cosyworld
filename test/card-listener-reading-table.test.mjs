@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readingFor } from "../v2/card-game/listener-reading.mjs";
 import { createWorld, decodeSave, encodeSave, validateWorld } from "../v2/card-game/world.mjs";
+import { acceptTarot } from "../v2/card-game/world/arcana.mjs";
 import { lastCollectedCards } from "../v2/card-game/rules.mjs";
 
 const fool = "arcanum-0", rope = "arcanum-12", blade = "arcanum-13";
@@ -23,6 +24,15 @@ describe("the Listener remembers a traveler's own Collects", () => {
     const reading = readingFor(saved, "vale");
     expect(reading.history.map(card => card.id)).toEqual([fool, blade, rope]);
     expect(reading.question).toBe("What still holds?");
+  });
+  it("moves a repeat Collect to the newest position and keeps only three distinct cards", () => {
+    const w = createWorld({ seed: 7 });
+    w.actors.vale.arcana = { proved: [], did: [], questCount: 1, readings: 0 };
+    for (const card of [fool, rope, blade, fool, "arcanum-1"]) {
+      w.actors.vale.arcana.spread = [{ card, face: "reward", done: true }];
+      expect(acceptTarot(w, "vale", 0)).toBe(true);
+    }
+    expect(lastCollectedCards(decodeSave(encodeSave(w)), "vale")).toEqual([blade, fool, "arcanum-1"]);
   });
   it("recovers the order from this traveler's retained Collect receipts in an older save", () => {
     const w = traveler();
