@@ -165,5 +165,15 @@ it("moves a pool without cutting an active time-of-day ease", () => {
   renderStageLight(shown, { turn: 36, strength: 0, ease: false });
   expect(shown.dataset.graded).toBe("false");
   expect(style.get("--trail-darkness")).toBe("0");
+  const panes = ["40% 10%, 60% 10%, 60% 55%, 40% 55%"];
+  const interior = { windows: panes, turn: 36, strength: 0, ease: false };
+  renderStageLight(shown, interior);
+  expect(Number(style.get("--outside-night"))).toBeCloseTo(1);
+  expect(style.get("--tod-figure")).toBe("brightness(1) saturate(1)");
+  expect(decodeURIComponent(style.get("--outside-glass"))).toContain('points="40 10, 60 10, 60 55, 40 55"');
+  renderStageLight(shown, { ...interior, turn: 12 });
+  expect(style.get("--outside-night")).toBe("0");
+  renderStageLight(shown, { turn: 12, strength: 0, ease: false });
+  expect(style.get("--outside-glass")).toBe("none");
   vi.restoreAllMocks();
 });
