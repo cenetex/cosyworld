@@ -1,5 +1,6 @@
 // A buried person keeps their surface address. Each traveler meets their own
 // projection of the shade at a saved stop on a Wilderness journey.
+import { shuffleJourney } from "./journey-rooms.mjs";
 import { runHash } from "../pack-rules.mjs";
 
 export const LANDING = "greek-underworld";
@@ -24,8 +25,8 @@ export function aetherShade(s, traveler) {
     ? stop.shade : null;
 }
 
-export function aetherJourney(s, traveler, journeyRooms) {
-  const deal = (ids, deck) => journeyRooms(ids.map((id) => ({ id })), [],
+export function aetherJourney(s, traveler) {
+  const deal = (ids, deck) => shuffleJourney([...ids],
     (key) => runHash(s, `aether:${traveler}:${s.turn}:${deck}:${key}`));
   const rooms = [AETHER_DOOR, ...deal(fields, "rooms")];
   const shades = Object.keys(s.actors).filter((id) => id !== traveler && deceased(s, id)).sort();
