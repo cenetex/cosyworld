@@ -51,6 +51,31 @@ fn the_best_tier_reached_is_the_proof_of_play() {
 }
 
 #[test]
+fn a_travelers_completed_quests_determine_their_best_tier() {
+    let c = open(true);
+    let mara = actor_index("mara").unwrap();
+    for (quests, best) in [
+        (6, 0),
+        (21, 1),
+        (65, 1),
+        (66, 2),
+        (120, 3),
+        (190, 4),
+        (231, 5),
+    ] {
+        let mut state = game(None, 3);
+        state["actors"]["mara"]["arcana"]["questCount"] = json!(quests);
+        fates::record(&c, "u", mara, &state).unwrap();
+        let earned = if best == 0 {
+            json!({})
+        } else {
+            json!({ "mara": best })
+        };
+        assert_eq!(fates::earned(&c, "u").unwrap(), earned);
+    }
+}
+
+#[test]
 fn other_servers_keep_dooms_inside_the_world() {
     let c = open(false);
     let mara = actor_index("mara").unwrap();

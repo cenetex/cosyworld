@@ -47,6 +47,9 @@ fn actor_level(game: &Value, id: &str) -> u64 {
     let Some(a) = game["actors"].get(id) else {
         return 0;
     };
+    if let Some(level) = crate::card_shared::quest_level(&a["arcana"]) {
+        return level;
+    }
     if let Some(cards) = a["arcana"]["cards"].as_object() {
         let total: u64 = cards.values().filter_map(Value::as_u64).sum();
         return total.min(21);
