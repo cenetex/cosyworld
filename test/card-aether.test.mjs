@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { availableCards, cardPlay } from "../v2/card-game/cards.mjs";
 import { sceneCast } from "../v2/card-game/scene.mjs";
-import { legalActions } from "../v2/card-game/world.mjs";
+import { createWorld, legalActions } from "../v2/card-game/world.mjs";
 import { AETHER_DOOR, FAR_BANK, FARE, LANDING, aetherJourney, aetherShade } from "../v2/card-game/world/aether.mjs";
-import { isRoadPlace, journeyRooms } from "../v2/card-game/world/wilderness.mjs";
+import { currentExpeditionLayer, isRoadPlace } from "../v2/card-game/world/wilderness.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
 import { greekStart } from "./helpers/open-door.mjs";
 import { act, lifeIn, reload } from "./helpers/play.mjs";
@@ -34,6 +34,35 @@ describe("the boat and the dead beyond it", () => {
     expect(legalActions(s).some((a) => a.phase === "pay-ferry")).toBe(false);
   });
 
+  it("lets the paid Obols turn up in a discovered Wilderness and be picked up again", () => {
+    const first = createWorld({ seed: 2, packScopes: { "greek-drama": "full" } });
+    first.actors.vale.place = LANDING;
+    first.actors.vale.visited.push(LANDING);
+    first.crossings["forest-trail-wilderness-crossroads"].discovered = true;
+    first.items[FARE].holder = "vale";
+    let s = reload(voyage(first, "pay-ferry"));
+    expect(s.usedUp).toContain(FARE);
+    const at = "forest-trail";
+    s.actors.vale.place = at;
+    s.actors.vale.visited.push(at);
+    s.items["wilderness-earth-orb"].holder = at;
+    s = voyage(s, "enter");
+    for (let depth = 1; depth <= 3; depth++) {
+      const layer = currentExpeditionLayer(s, "vale");
+      if (layer.kind === "monster") {
+        s = voyage(s, "engage-monster");
+        const fight = s.standoffs.find((conflict) => conflict.location === layer.room);
+        fight.resolve[layer.monster] = 1;
+        s = act(s, { kind: "attack", target: layer.monster });
+      }
+      if (!s.usedUp.includes(FARE)) break;
+      s = voyage(s, "descend");
+    }
+    expect(s.items[FARE].holder).toBe(s.actors.vale.place);
+    s = act(s, { kind: "take", item: FARE });
+    expect(reload(s).items[FARE].holder).toBe("vale");
+  });
+
   it("encounters buried Polynices on an actual Wilderness stop and preserves the encounter on reload", () => {
     let s = funeralJourney(greekStart({ full: true })).buried;
     s.actors.vale.place = FAR_BANK;
@@ -54,8 +83,8 @@ describe("the boat and the dead beyond it", () => {
     const s = { turn: 1, run: { seed: 99 }, actors: { vale: {}, ash: { fate: { state: "grave" } } } };
     const rooms = new Set();
     for (s.turn = 1; s.turn <= 20; s.turn++) {
-      const trip = aetherJourney(s, "vale", journeyRooms);
-      expect(aetherJourney(s, "vale", journeyRooms)).toEqual(trip);
+      const trip = aetherJourney(s, "vale");
+      expect(aetherJourney(s, "vale")).toEqual(trip);
       rooms.add(trip.stops.find((stop) => stop.shade === "ash").room);
     }
     expect(rooms.size).toBeGreaterThan(1);

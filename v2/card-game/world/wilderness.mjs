@@ -6,6 +6,8 @@
 //   is by chance a monster, an item or the exit. Beating a stop's monster opens its door onward;
 //   defeat knocks back to the door & drops 1 item. The exit can blaze a Wilderness Gate.
 
+import { journeyRooms } from "./journey-rooms.mjs";
+export { journeyRooms } from "./journey-rooms.mjs";
 import { AETHER_DOOR, FAR_BANK, FARE, LANDING, aetherJourney, aetherRoom, aetherShade } from "./aether.mjs";
 import { bringBack, gone, sendHome, usedUp, useUp } from "../item-use.mjs";
 import {
@@ -134,23 +136,6 @@ function pickRoad(s, salt) {
 }
 
 export const tierOf = (depth) => Math.min(depth, MAX_WILDERNESS_DEPTH);
-
-export function journeyRooms(rooms, orbs, roll) {
-  const mix = new Set(orbs.flatMap((orb) => orb.biomes));
-  const pool = rooms.filter((room) => !orbs.length || mix.has(room.biome));
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = roll(`shuffle:${i}`) % (i + 1);
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  const first = new Set();
-  for (const orb of orbs) {
-    const room = pool.find((r) => orb.biomes.includes(r.biome) && !first.has(r));
-    if (room) first.add(room);
-  }
-  return [...pool.filter((r) => first.has(r)), ...pool.filter((r) => !first.has(r))].map(
-    (room) => room.id,
-  );
-}
 
 export function orbsLaid(s, door) {
   if (!door) return [];
@@ -858,7 +843,7 @@ export function applyWildernessAction(s, a, { transfer }) {
     return `${who} takes the empty boat back to the Underworld Landing.`;
   }
   if (a.phase === "enter-aether") {
-    const journey = aetherJourney(s, actor, journeyRooms);
+    const journey = aetherJourney(s, actor);
     w.active[actor] = journey;
     moveActor(s, actor, AETHER_DOOR);
     return `${who} steps through the Aether door.${arriveAtStop(s, actor, journey.stops[0])}`;
