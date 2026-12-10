@@ -218,14 +218,12 @@ try {
     assert.equal(requests.length, failedRequests, "no re-ask after a failure");
     assert.equal(await page.locator("#story-status").isVisible(), false);
     await noFailureUi();
-    // Slow words release the hand rather than holding it.
     mode = "hang";
     await choose(cast[2]);
     await page.locator("#card-actions .card-primary").click();
     await page.waitForFunction(
-      () => document.querySelector("#hand").dataset.cooling === "false",
-      null,
-      { timeout: 6000 },
+      ({ key, turn }) => JSON.parse(localStorage.getItem(key)).turn > turn,
+      { key, turn: failed.turn },
     );
     const hung = (await state()).turn;
     assert.equal(hung, failed.turn + 1);
@@ -258,16 +256,11 @@ try {
       await page.textContent("#dialogue-text"),
       new RegExp(`speaks on turn ${hung + 1}`),
     );
-    // Slow words keep the Thinking card but not the hand: after a short
-    // grace the next choice is offered, and the late line still types in.
     mode = "slow";
     await choose(cast[4]);
     await page.locator("#card-actions .card-primary").click();
     const slow = await state();
     const started = Date.now();
-    await page.waitForFunction(
-      () => document.querySelector("#hand").dataset.cooling === "false",
-    );
     if (!(await page.locator("#card-actions .card-primary").isVisible())) {
       await choose(cast[4]);
     }

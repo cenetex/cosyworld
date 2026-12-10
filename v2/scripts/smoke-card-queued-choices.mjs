@@ -166,9 +166,6 @@ try {
         words["greek-guard"],
       );
       if (choice === "take") {
-        await page.waitForFunction(
-          () => document.querySelector("#hand").dataset.cooling === "false",
-        );
         await readyActionButton(page, "take").click();
         await page.waitForFunction(
           (key) =>

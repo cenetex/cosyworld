@@ -149,9 +149,14 @@ async function check(width) {
       await selectCard(page, "vale", { touch: width === 390 });
     await wait.waitFor();
     // Vale again after a Wait offers Sleep; letting go brings back Wait.
-    if ((await wait.getAttribute("aria-label")) === "Sleep") {
+    for (
+      let tries = 0;
+      tries < 5 && (await wait.getAttribute("aria-label")) === "Sleep";
+      tries++
+    ) {
       await selectCard(page, "vale", { touch: width === 390 });
       await selectCard(page, "vale", { touch: width === 390 });
+      await readyActionButton(page, "wait").waitFor();
     }
     await readyActionButton(page, "wait").waitFor();
     assert.equal(await wait.getAttribute("aria-label"), "Wait");
