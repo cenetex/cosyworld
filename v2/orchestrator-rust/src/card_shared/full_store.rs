@@ -44,6 +44,7 @@ pub(super) fn schema_sqlite(c: &Connection) -> rusqlite::Result<()> {
       CREATE INDEX IF NOT EXISTS card_full_scenes_room ON card_full_scenes(world,room,seq);
       CREATE TABLE IF NOT EXISTS card_full_packs(hash TEXT PRIMARY KEY,revision TEXT NOT NULL,content TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS card_full_rules(seq INTEGER PRIMARY KEY AUTOINCREMENT,version TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS card_grave_rituals(grave TEXT PRIMARY KEY,offerings TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS card_full_elysium_receipts(world TEXT NOT NULL,resident TEXT NOT NULL,scattered INTEGER NOT NULL,returned INTEGER,PRIMARY KEY(world,resident));
     ")?;
     if let Some(path) = file_path {
