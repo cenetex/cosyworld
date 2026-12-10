@@ -92,13 +92,14 @@ export function exits(s, place, actor = null, previous = null, withGuide = false
 export function visibleExits(s, place, actor, withGuide = false, previous = null) {
   return travelExits(s, place, actor, previous, withGuide, true);
 }
-function stepsToLight(s, from, first, actor) {
+function nearestLight(s, from, first, actor) {
   let frontier = [first];
   const seen = new Set([from, first]);
   for (let steps = 1; frontier.length; steps++) {
+    const lights = frontier.filter(room => pathIsLit(s, room));
+    if (lights.length) return { step: first, steps, lights };
     const next = [];
     for (const room of frontier) {
-      if (pathIsLit(s, room)) return steps;
       for (const to of travelExits(s, room, actor, null, false, true, false)) {
         if (seen.has(to)) continue;
         seen.add(to);
@@ -107,7 +108,7 @@ function stepsToLight(s, from, first, actor) {
     }
     frontier = next;
   }
-  return Infinity;
+  return { step: first, steps: Infinity, lights: [] };
 }
 function unassistedExits(s, here, open, actor) {
   if (!lighting || here === "attic") return open;
@@ -120,9 +121,9 @@ function unassistedExits(s, here, open, actor) {
     return pathIsLit(s, to);
   });
   if (lit.length || !lampNeeded(s, here) || here === "pond") return lit;
-  const distance = open.map(to => stepsToLight(s, here, to, actor));
-  const nearest = Math.min(...distance);
-  return Number.isFinite(nearest) ? open.filter((_, i) => distance[i] === nearest) : [];
+  const paths = open.map(to => nearestLight(s, here, to, actor));
+  const nearest = Math.min(...paths.map(path => path.steps));
+  return paths.filter(path => path.lights.length && path.steps === nearest).map(path => path.step);
 }
 function travelExits(s, place, actor, previous, withGuide, light, allowTrailGate = light || !isNight(s)) {
   if (expeditionLocksExits(s, place, actor)) return [];
