@@ -11,7 +11,7 @@ import { flipStagePortrait, portraitFraming } from "./portrait-facing.mjs";
 import { createPreferredLocationsView } from "./preferred-locations-view.mjs";
 import { crossedPortraitTier } from "./rarity-portraits.mjs";
 import { cardLevel } from "./rarity.mjs";
-import { LISTENER, currentActor, heldItem, nameOf, placeText } from "./rules.mjs";
+import { LISTENER, currentActor, heldItem, nameOf, nightTrailDarkness, placeText } from "./rules.mjs";
 import { lampLitHere, listenerInDream, placeTierPainting, sceneStaging, stageOf, visibleStageCast } from "./scene.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { renderStageLight } from "./stage-light-view.mjs";
@@ -192,6 +192,12 @@ export function createStageView({
     // A painted night already carries its own dark; stage-light.json gives a
     // place its own share and lights, such as the attic's lamp. A place with
     // no night painting takes the full night grade, cooled.
+    const trailDarkness = id === view.actors[currentActor(view)]?.place && !cardIsCovered(id)
+      ? nightTrailDarkness(view) : 0;
+    if (trailDarkness === 1) img.alt += " Darkness covers the path.";
+    else if (trailDarkness > 0) img.alt += trailDarkness >= 0.65
+      ? " Only a small circle of lamplight reaches the path."
+      : " The path grows dark beyond the lamplight.";
     const authored = placeLight(scene.locationId);
     renderDepth(stage, img, upgrade ? null : authored.depth, painting);
     renderWeather(stage, scene.weather, {
@@ -411,6 +417,7 @@ export function createStageView({
     );
     renderStageLight(stage, {
       turn: sleepLight.turn,
+      trailDarkness,
       strength: gradeStrength({
         grade: authored.grade,
         painted: Boolean(scene.daylight) && !upgrade,
