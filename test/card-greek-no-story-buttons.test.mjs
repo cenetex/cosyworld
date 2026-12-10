@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { decodeSave, legalActions, play } from "../v2/card-game/world.mjs";
@@ -21,7 +22,11 @@ describe("Greek story choices are plain plays", () => {
     expect(live.filter((c) => c.on === undefined).map((c) => c.id)).toEqual([]);
     expect(pack.choices.filter((c) => c.archived && c.on === undefined)).toHaveLength(18);
     const supplies = pack.choices.filter((c) => c.id.endsWith("-supply"));
-    expect(supplies).toHaveLength(19);
+    const dir = new URL("../v2/content/greek-drama/situations/", import.meta.url);
+    const authored = readdirSync(dir).filter((file) => file.endsWith(".json")).flatMap((file) =>
+      Object.keys(JSON.parse(readFileSync(new URL(file, dir), "utf8")).supplies ?? {}),
+    );
+    expect(supplies.map((choice) => choice.id).sort()).toEqual(authored.sort());
     for (const c of supplies)
       expect(c).toMatchObject({ on: "wait", subject: c.at, effects: [{ kind: "drop_item" }] });
   });

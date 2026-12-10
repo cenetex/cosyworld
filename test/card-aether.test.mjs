@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { availableCards, cardPlay } from "../v2/card-game/cards.mjs";
+import { availableCards, cardPlay, lockWords } from "../v2/card-game/cards.mjs";
 import { sceneCast } from "../v2/card-game/scene.mjs";
 import { createWorld, legalActions } from "../v2/card-game/world.mjs";
 import { AETHER_DOOR, FAR_BANK, FARE, LANDING, aetherJourney, aetherShade } from "../v2/card-game/world/aether.mjs";
@@ -19,7 +19,8 @@ describe("the boat and the dead beyond it", () => {
     s.actors.vale.place = LANDING;
     s.actors.vale.visited.push(LANDING);
     expect(legalActions(s).some((a) => a.target === FAR_BANK)).toBe(false);
-    expect(cardPlay(s, [FAR_BANK]).hint).toBe("Bring the Obols to the boat.");
+    expect(cardPlay(s, [FAR_BANK]).hint).toBe("Bring the fare to the boat.");
+    expect(lockWords(s, FAR_BANK, (id) => id === FARE)).toBe("Bring the Obols to the boat.");
     s.items[FARE].holder = "vale";
     expect(cardPlay(s, [FAR_BANK]).action).toMatchObject({ phase: "pay-ferry" });
     s = reload(voyage(s, "pay-ferry"));
