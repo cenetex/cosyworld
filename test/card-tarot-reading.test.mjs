@@ -85,6 +85,25 @@ describe("tarot reading player", () => {
     expect(started.slice(4)).toEqual(["c.mp3", "b.mp3", "a.mp3"]);
   });
 
+  it("cues the turn from the decoded verse and ignores a superseded request", async () => {
+    const cues = [], started = [];
+    let deliver;
+    const reading = createTarotReading({
+      data: song,
+      makeContext: () => fakeContext(started),
+      fetchBytes: url => file(url) === "a.mp3" ? new Promise(resolve => { deliver = resolve; }) : file(url),
+    });
+    reading.unlock();
+    reading.verse("card-a", ms => cues.push(["a", ms]));
+    await settle();
+    reading.verse("card-b", ms => cues.push(["b", ms]));
+    await settle();
+    deliver("a.mp3");
+    await settle();
+    expect(started).toEqual(["b.mp3"]);
+    expect(cues).toEqual([["b", 5050]]);
+  });
+
   it("stays silent before a gesture, with music off, or without Web Audio", async () => {
     const started = [];
     const reading = createTarotReading({ data: song, makeContext: () => fakeContext(started), fetchBytes: async (url) => file(url) });

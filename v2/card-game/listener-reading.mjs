@@ -49,12 +49,6 @@ export function readingFor(world, actor) {
   return { history, question: cut ? "What still holds?" : last ? lines[arcanaCards[last].number][1] : "" };
 }
 
-const invitations = {
-  up: "You can see this path already.",
-  down: "Take the hidden card to see its face.",
-  locked: "Carry the lock until you do what it asks.",
-};
-
 export function watchListenerTable(mount, sound) {
   let table;
   let active = null;
@@ -69,8 +63,7 @@ export function watchListenerTable(mount, sound) {
     active = key;
     if (key) {
       table ??= createListenerReadingTable({ mount, onVerse: sound.verse, onDeal: sound.end });
-      table.show({ key, ...readingFor(world, actor),
-        choiceHint: choices.map(({ face }) => invitations[face]).join(" ") });
+      table.show({ key, ...readingFor(world, actor) });
     }
   };
 }

@@ -1,172 +1,142 @@
 import { imageUrl } from "./images.mjs";
+import { mediaUrl } from "./media.mjs";
 
 const TABLE = "assets/listener/reading-table.webp";
-const CABINET = "assets/listener/listener.webp";
-const OFFERING = "assets/listener/listener-offering.webp";
 const BACK = "assets/arcana/tarot-back.png";
-const SCARF_CUT_MS = 180;
 
-function element(tag, className, text) {
+function element(tag, className) {
   const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
+  node.className = className;
   return node;
 }
 
-function painting(className, source, size) {
-  const img = element("img", className);
-  img.src = imageUrl(source, size);
-  img.alt = "";
-  img.draggable = false;
-  return img;
-}
-
 export function createListenerReadingTable({ mount, onDeal, onVerse }) {
-  const body = mount.ownerDocument.body;
-  const scene = element("div", "listener-reading-scene");
-  const cabinet = painting("listener-reading-cabinet", CABINET);
-  const offering = painting("listener-reading-cabinet listener-reading-offering", OFFERING);
-  const surface = painting("listener-reading-surface", TABLE);
-  const fan = element("div", "listener-reading-fan");
-  fan.setAttribute("role", "group");
-  fan.setAttribute("aria-label", "Cards from the last reading");
-  const hint = element("p", "listener-reading-hint");
-  scene.append(cabinet, offering, surface, fan, hint);
-  mount.append(scene);
+  const doc = mount.ownerDocument;
+  const body = doc.body;
+  const surface = element("img", "listener-reading-surface");
+  surface.src = mediaUrl(TABLE);
+  surface.alt = "";
+  mount.insertBefore(surface, mount.querySelector(".dream-backdrop"));
 
   const dialog = element("dialog", "listener-reading-dialog");
-  dialog.setAttribute("aria-label", "The Listener’s last reading");
+  dialog.setAttribute("aria-label", "The Listener reads your last cards");
   const spread = element("div", "listener-reading-spread");
-  const panel = element("footer", "listener-reading-panel");
-  const words = element("div", "listener-reading-words");
-  words.setAttribute("aria-live", "polite");
-  const name = element("h2");
-  const line = element("p");
-  const question = element("p", "listener-reading-question");
-  words.append(name, line, question);
-  const next = element("button", "listener-reading-next");
-  next.type = "button";
-  panel.append(words, next);
-  dialog.append(spread, panel);
+  spread.tabIndex = -1;
+  const words = element("p", "sr-only");
+  words.setAttribute("role", "status");
+  dialog.append(spread, words);
   body.append(dialog);
 
   const reduced = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
   let key = null;
   let cards = [];
   let index = -1;
-  let cut = null;
+  let question = "";
+  let timer, due, remaining, step;
 
-  function clearCut() {
-    clearTimeout(cut);
-    cut = null;
+  function schedule(ms, action) {
+    clearTimeout(timer);
+    step = action;
+    remaining = ms;
+    if (!action || doc.hidden) return;
+    due = performance.now() + ms;
+    timer = setTimeout(() => { step = null; action(); }, ms);
   }
+
+  doc.addEventListener("visibilitychange", () => {
+    if (!step) return;
+    if (doc.hidden) {
+      clearTimeout(timer);
+      remaining = Math.max(0, due - performance.now());
+    } else schedule(remaining, step);
+  });
 
   function makeCard(entry) {
     const figure = element("figure", "listener-reading-card");
-    const img = painting("", BACK, "card");
+    const img = document.createElement("img");
+    img.src = imageUrl(BACK, "card");
     img.alt = "Face-down card";
+    img.draggable = false;
     figure.append(img);
     return { entry, figure, img };
   }
 
-  function reveal(at) {
-    index = at;
-    for (const [position, card] of cards.entries())
-      card.figure.toggleAttribute("data-active", position === at);
-    const { entry, figure, img } = cards[at];
-    figure.setAttribute("data-revealed", "");
-    img.src = imageUrl(entry.art, "card");
-    img.toggleAttribute("data-reversed", entry.reversed === true);
-    img.alt = entry.name;
-    name.textContent = entry.name;
-    line.textContent = entry.line;
-    const last = at === cards.length - 1;
-    question.hidden = !last || !question.textContent;
-    next.textContent = last ? "Deal the next dream" : "Continue";
-    onVerse?.(entry.id);
-  }
-
-  function finish() {
-    clearCut();
-    const start = cards.map(({ img }) => img.getBoundingClientRect());
+  function deal() {
+    schedule(0, null);
     if (dialog.open) dialog.close();
-    fan.replaceChildren(...cards.map(({ img }) => img.cloneNode()));
+    spread.replaceChildren();
     body.dataset.listenerReadingTable = "choice";
-    if (!reduced.matches) {
-      Array.from(fan.children).forEach((img, i) => {
-        const end = img.getBoundingClientRect();
-        const x = start[i].x + start[i].width / 2 - end.x - end.width / 2;
-        const y = start[i].y + start[i].height / 2 - end.y - end.height / 2;
-        if (end.width > 0) img.animate([
-          { translate: `${x}px ${y}px`, scale: String(start[i].width / end.width) },
-          { translate: "0 0", scale: "1" },
-        ], { duration: 420, easing: "cubic-bezier(.25,.7,.25,1)" });
-      });
-    }
     onDeal?.();
-    mount.ownerDocument.querySelector("#hand button.card:not(:disabled)")?.focus({ preventScroll: true });
+    const reading = key;
+    queueMicrotask(() => {
+      if (key === reading) doc.querySelector("#hand button.card:not(:disabled)")?.focus({ preventScroll: true });
+    });
   }
 
-  next.addEventListener("click", () => {
-    if (cut !== null) return;
+  function advance() {
     const current = cards[index];
+    current.figure.removeAttribute("data-turning");
     const following = cards[index + 1];
-    if (!following) return finish();
-    if (current.entry.id === "arcanum-13" && following.entry.id === "arcanum-12") {
+    if (!following) {
+      spread.setAttribute("data-gather", "");
+      schedule(reduced.matches ? 100 : 350, deal);
+    } else if (current.entry.id === "arcanum-13" && following.entry.reversed) {
       current.figure.setAttribute("data-scarf-cut", "");
-      if (!reduced.matches) {
-        cut = setTimeout(() => {
-          cut = null;
-          reveal(index + 1);
-        }, SCARF_CUT_MS);
-        return;
-      }
-    }
-    reveal(index + 1);
-  });
+      schedule(reduced.matches ? 100 : 280, () => turn(index + 1));
+    } else turn(index + 1);
+  }
 
-  spread.addEventListener("click", (event) => {
-    if (cards[index + 1]?.figure.contains(event.target)) next.click();
-  });
-  dialog.addEventListener("keydown", (event) => {
-    if (event.key !== "Tab") return;
-    event.preventDefault();
-    next.focus();
-  });
+  function turn(at) {
+    index = at;
+    const card = cards[at];
+    const { entry, img, figure } = card;
+    for (const other of cards) other.figure.toggleAttribute("data-active", other === card);
+    figure.setAttribute("data-turning", "");
+    const face = new Image();
+    face.src = imageUrl(entry.art, "card");
+    schedule(reduced.matches ? 0 : 155, () => {
+      img.src = face.src;
+      img.alt = entry.name;
+      img.toggleAttribute("data-reversed", entry.reversed);
+      figure.setAttribute("data-revealed", "");
+      words.textContent = [entry.name + ".", entry.line, at === cards.length - 1 && question].filter(Boolean).join(" ");
+      schedule(2200, advance);
+      onVerse?.(entry.id, (duration) => {
+        if (dialog.open && cards[index] === card && figure.hasAttribute("data-turning")) schedule(Math.max(1200, duration + 90), advance);
+      });
+    });
+  }
 
   dialog.addEventListener("cancel", (event) => {
     event.preventDefault();
-    finish();
+    deal();
   });
 
   function clear() {
-    clearCut();
+    schedule(0, null);
     if (dialog.open) dialog.close();
     spread.replaceChildren();
-    fan.replaceChildren();
+    spread.removeAttribute("data-gather");
+    words.textContent = "";
     delete body.dataset.listenerReadingTable;
     cards = [];
+    index = -1;
     key = null;
   }
 
   return {
-    show({ key: reading, history = [], question: prompt = "", choiceHint = "" }) {
-      hint.textContent = choiceHint;
-      hint.hidden = !choiceHint;
+    show({ key: reading, history = [], question: prompt }) {
       if (key === reading) return;
       clear();
       key = reading;
-      cards = history.slice(0, 3).map(makeCard);
-      if (!cards.length) {
-        body.dataset.listenerReadingTable = "choice";
-        return;
-      }
-      question.textContent = prompt;
+      cards = history.slice(-3).map(makeCard);
+      if (!cards.length) return deal();
       spread.replaceChildren(...cards.map(({ figure }) => figure));
       body.dataset.listenerReadingTable = "history";
       dialog.showModal();
-      reveal(0);
-      next.focus();
+      spread.focus({ preventScroll: true });
+      question = prompt;
+      schedule(reduced.matches ? 0 : 380, () => turn(0));
     },
     clear,
   };
