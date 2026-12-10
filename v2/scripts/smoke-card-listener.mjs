@@ -160,8 +160,13 @@ async function checkShared(browser, origin) {
   );
   await page.goto(`${origin}/?world=${id}`);
   await selectCard(page, "listener");
+  const committed = page.waitForResponse((reply) =>
+    reply.url().endsWith("/command") &&
+    reply.request().postDataJSON()?.op === "play"
+  );
   await readyActionButton(page, "talk").click();
-  await page.locator('#speech-row[data-beat="pending"]').waitFor();
+  const reply = await (await committed).json();
+  assert.equal(reply.queue[0]?.status, "working");
   await waitingForReading(page);
   const speech = request("speech", {
     room: "pond",
@@ -273,14 +278,14 @@ try {
       input.events.join(" "),
       /gives a short reading and offers a face-down card/u,
     );
-    await page.locator('#speech-row[data-beat="pending"]').waitFor();
+    await page.locator('#speech-row[data-beat="action"]').waitFor();
     await page.locator('#cast [data-avatar="listener"]').waitFor();
     await waitingForReading(page);
     if (width === 390) {
       const resumed = page.waitForRequest("**/card-game/text");
       await page.reload();
       assert.deepEqual((await resumed).postDataJSON().speakers, input.speakers);
-      await page.locator('#speech-row[data-beat="pending"]').waitFor();
+      await page.locator('#speech-row[data-beat="action"]').waitFor();
       await waitingForReading(page);
     }
     const mobileHandoff =
