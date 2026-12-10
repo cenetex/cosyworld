@@ -2,11 +2,38 @@ import { imageUrl } from "./images.mjs";
 import { moodOf } from "./mood.mjs";
 
 const poses = {
-  happy: { delay: 150, hands: [[21, 33, 0], [21, 33, 0]] },
-  sad: { delay: 220, hands: [[23, 37, 0], [25, 44, 0]] },
-  strike: { hands: [[34, 44, 0], [14, 40, 0]] },
-  hit: { hands: [[24, 36, 0], [28, 40, 0]] },
-  brace: { hands: [[36, 39, 0], [35, 36, 0]] },
+  happy: {
+    delay: 150,
+    hands: [
+      [54.67, 51.61, 0],
+      [55.28, 48.48, -2],
+    ],
+  },
+  sad: {
+    delay: 220,
+    hands: [
+      [56.41, 56.99, 4],
+      [58.33, 61.5, 10],
+    ],
+  },
+  strike: {
+    hands: [
+      [55.26, 40.1, -15],
+      [59.53, 53.82, -10],
+    ],
+  },
+  hit: {
+    hands: [
+      [85.61, 44.1, 24],
+      [55.35, 47.74, 8],
+    ],
+  },
+  brace: {
+    hands: [
+      [53.31, 42.93, 8],
+      [46.19, 42.58, -7],
+    ],
+  },
   sleep: { delay: 300 },
 };
 
@@ -14,9 +41,10 @@ function frameFile(pose, key) {
   return `assets/pip-paperdoll/${pose}-${key}.webp`;
 }
 
-export const pipFrameAssets = Object.keys(poses).flatMap((pose) =>
-  [frameFile(pose, 1), frameFile(pose, 2)],
-);
+export const pipFrameAssets = Object.keys(poses).flatMap((pose) => [
+  frameFile(pose, 1),
+  frameFile(pose, 2),
+]);
 
 const states = new WeakMap();
 const art = new Map();
@@ -64,7 +92,8 @@ function paint(figure, state) {
       state.image.alt = "";
       state.image.draggable = false;
     }
-    state.image.src = asset.url;
+    if (state.image.getAttribute("src") !== asset.url)
+      state.image.src = asset.url;
     state.image.dataset.flip = String(figure.dataset.facing === "right");
     if (!state.image.isConnected) body.append(state.image);
     const hands = poses[request.pose].hands;
@@ -79,49 +108,68 @@ function paint(figure, state) {
   if (asset.ready) draw();
   else {
     hideFrame(figure, state);
-    void asset.loaded.then((ready) => { if (ready) draw(); });
+    void asset.loaded.then((ready) => {
+      if (ready) draw();
+    });
   }
 }
 
 export function pipStagePose(world, actor) {
   if (actor.id !== "moth") return null;
-  if (actor.pose === "sleep" && world.actors.moth?.sleeping &&
-      actor.cutout === "./assets/sleep/moth-sleeping.webp") return "sleep";
+  if (
+    actor.pose === "sleep" &&
+    world.actors.moth?.sleeping &&
+    actor.cutout === "./assets/sleep/moth-sleeping.webp"
+  )
+    return "sleep";
   return actor.cutout === "./assets/moth.png" ? moodOf(world, actor.id) : null;
 }
 
 export function renderPipStagePose(figure, pose, animate) {
   if (figure.dataset.avatar !== "moth") return;
   const state = stateFor(figure);
-  if (state.stage?.pose === pose && (animate || state.stage.key === 2))
+  if (state.stageTarget === pose && (animate || state.stage?.key !== 1))
     return paint(figure, state);
   clearTimeout(state.timer);
-  state.stage = pose ? { pose, key: animate ? 1 : 2 } : undefined;
+  const final = pose ? { pose, key: 2 } : undefined;
+  const recovery =
+    !pose && state.stage?.key === 2 && state.combat === undefined;
+  const transition = animate && (pose || (recovery && state.stage.pose));
+  state.stageTarget = pose;
+  state.stage = transition ? { pose: transition, key: 1 } : final;
   paint(figure, state);
-  if (!pose || !animate) return;
+  if (!transition) return;
   const first = state.stage;
-  const finish = loadFrame(pose, 2);
-  void loadFrame(pose, 1).loaded.then((ready) => {
+  if (final) loadFrame(pose, 2);
+  void loadFrame(transition, 1).loaded.then((ready) => {
     if (state.stage !== first) return;
-    state.timer = setTimeout(() => {
-      state.stage = { pose, key: 2 };
-      paint(figure, state);
-    }, ready ? poses[pose].delay : 0);
+    state.timer = setTimeout(
+      () => {
+        state.stage = final;
+        paint(figure, state);
+      },
+      ready ? (pose ? poses[pose].delay : 140) : 0,
+    );
   });
-  void finish.loaded;
 }
 
 export function preloadPipCombat() {
-  return Promise.all(["strike", "hit", "brace"].flatMap((pose) =>
-    [loadFrame(pose, 1).loaded, loadFrame(pose, 2).loaded],
-  ));
+  return Promise.all(
+    ["strike", "hit", "brace"].flatMap((pose) => [
+      loadFrame(pose, 1).loaded,
+      loadFrame(pose, 2).loaded,
+    ]),
+  );
 }
 
 export function renderPipCombatFrame(figure, pose, key) {
   if (figure?.dataset.avatar !== "moth") return;
   const state = stateFor(figure);
   const source = figure.querySelector(".portrait-body > img")?.dataset.source;
-  const ordinary = /^\.?(?:\/)?assets\/(?:moth\.png|combat\/moth-(?:attack|hit|guard)\.webp)$/u.test(source || "");
+  const ordinary =
+    /^(?:\.\/)?assets\/(?:moth\.png|combat\/moth-(?:attack|hit|guard)\.webp)$/u.test(
+      source || "",
+    );
   state.combat = pose && ordinary ? { pose, key } : null;
   paint(figure, state);
 }

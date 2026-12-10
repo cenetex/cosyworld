@@ -4,11 +4,16 @@
 import { nameOf } from "./rules.mjs";
 import { scaresEnabled } from "./transitions.mjs";
 import { imageUrl } from "./images.mjs";
+import { waitForScene } from "./dialogue.mjs";
 import { flashStage } from "./weather-view.mjs";
 import { playLoss } from "./defeat-view.mjs";
 import { combatSound, combatSoundSeed } from "./combat-sfx.mjs";
 import { recedeBackdrop } from "./combat-backdrop.mjs";
-import { clearPipCombatFrame, preloadPipCombat, renderPipCombatFrame } from "./pip-paperdoll.mjs";
+import {
+  clearPipCombatFrame,
+  preloadPipCombat,
+  renderPipCombatFrame,
+} from "./pip-paperdoll.mjs";
 import {
   clearCombatPortrait,
   combatPortrait,
@@ -558,7 +563,8 @@ export function createCombatView({
       if (beat.kind === "attack")
         fighter(beat.coveredId || beat.targetId)?.classList.add("combat-aim");
       pose(beat.actorId, beat.kind === "attack" ? "threaten" : beat.kind);
-      if (beat.kind === "attack") pip(beat.actorId, reduced() || skipped ? null : "strike", 1);
+      if (beat.kind === "attack")
+        pip(beat.actorId, reduced() || skipped ? null : "strike", 1);
       else if (beat.kind === "guard" || beat.kind === "intercept")
         pip(beat.actorId, "brace", reduced() || skipped ? 2 : 1);
       else pip(beat.actorId, null);
@@ -573,7 +579,11 @@ export function createCombatView({
       impact(beat);
       pip(beat.actorId, "strike", 2);
       const guarded = beat.outcome === "guarded";
-      pip(beat.targetId, guarded ? "brace" : "hit", guarded || reduced() || skipped ? 2 : 1);
+      pip(
+        beat.targetId,
+        guarded ? "brace" : "hit",
+        guarded || reduced() || skipped ? 2 : 1,
+      );
       // Text before effect: the rules line lands as the hit lands.
       setCaption(beat.text);
       revealLine(beat.seq);
@@ -593,7 +603,8 @@ export function createCombatView({
       setCaption(beat.text);
       revealLine(beat.seq);
       pose(beat.actorId, beat.kind);
-      if (beat.kind === "guard" || beat.kind === "intercept") pip(beat.actorId, "brace", 2);
+      if (beat.kind === "guard" || beat.kind === "intercept")
+        pip(beat.actorId, "brace", 2);
       if (beat.kind === "guard")
         effect(beat.actorId, "brace-raise", BEAT_MS.word);
       for (const id of Object.keys(beat.resolve || {}))
@@ -648,9 +659,11 @@ export function createCombatView({
         portraits.face(targetId, actorId);
       }
       const preparation = [portraits.prepare(beats)];
-      if (beats.some(({ actorId, targetId }) => actorId === "moth" || targetId === "moth"))
+      if (
+        beats.some(({ actorId, targetId }) => actorId === "moth" || targetId === "moth")
+      )
         preparation.push(preloadPipCombat());
-      await Promise.all(preparation);
+      await waitForScene(preparation, 1500);
       if (mine !== portraitRun) return false;
       speed = combatSpeed();
       stage.style.setProperty("--combat-speed", String(speed));

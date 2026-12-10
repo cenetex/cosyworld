@@ -23,11 +23,14 @@ import { BENCH, SCENE } from "./settings-cards.mjs";
 import { playerFateArtAssets } from "./player-fate-art.mjs";
 import { itemStateAssets } from "./item-art.mjs";
 import { bowPortraitAssets } from "./bow-art.mjs";
+import { pipFrameAssets } from "./pip-paperdoll.mjs";
 import { CHIME_FILES } from "./card-sfx.mjs";
 
 const files = [
   "bow-art.mjs",
   "pip-paperdoll.mjs",
+  "pip-paperdoll.css",
+  ...pipFrameAssets,
   ...bowPortraitAssets,
   "kite-art.mjs",
   "embedded-props.mjs",
