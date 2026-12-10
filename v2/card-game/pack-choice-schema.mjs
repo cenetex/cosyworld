@@ -11,6 +11,7 @@ export function choiceCountProblem(choices = []) {
 
 export function itemChoiceTrigger(c, avatars, mountedAvatars) {
   return ["give", "drop"].includes(c.on) &&
+    (c.trade === undefined || (c.trade === true && c.humanOnly)) &&
     (Object.hasOwn(avatars, c.subject) || mountedAvatars.includes(c.subject)) &&
     (c.requires || []).some((r) => r.kind === "holding" && r.role === "actor");
 }

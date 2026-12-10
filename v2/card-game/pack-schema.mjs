@@ -1364,7 +1364,7 @@ export function packProblems(
         "archived",
         "humanOnly",
         "recap",
-        "fullHandsText", "trade",
+        "fullHandsText", ...(c?.on === "give" ? ["trade"] : []),
       ]) &&
         idOk(c.id) &&
         ((c.on === undefined && c.archived === true) ||
@@ -1383,7 +1383,6 @@ export function packProblems(
                 r.item === c.subject,
             )) ||
           itemChoiceTrigger(c, avatars, mountedAvatars)) &&
-        (c.trade === undefined || (c.trade === true && c.on === "give" && c.humanOnly)) &&
         (c.for === undefined || humanAvatarIds.includes(c.for)) &&
         (c.archived === undefined || c.archived === true) &&
         (c.humanOnly === undefined || c.humanOnly === true) &&

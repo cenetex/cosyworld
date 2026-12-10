@@ -726,7 +726,7 @@ function questMet(s, actor, want, talk, action) {
     return (
       holdsAsWanted(s, actor, want) ||
       (want.lit === undefined &&
-        action?.kind === "give" &&
+        (action?.kind === "give" || (action?.kind === "trade" && action.chosen)) &&
         action.accepted === true &&
         action.target === actor &&
         matchesWantedItem(want, action.item))

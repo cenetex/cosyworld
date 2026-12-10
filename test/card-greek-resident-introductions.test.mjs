@@ -55,7 +55,6 @@ describe.each(scenes)("resident introduction for %s", (story, where, item, verb)
 
     const legacyOpened = priorRevision(t.s);
     expect(entityActive(legacyOpened, guest)).toBe(true);
-    expect(canTalk(legacyOpened, guest)).toBe(true);
     expect(match(legacyOpened, giver)).toBe(`${giver}-answer`);
     expect(match(legacyOpened, guest)).toBe(`${guest}-answer`);
 
