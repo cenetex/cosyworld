@@ -31,15 +31,15 @@ describe("the burial supplies", () => {
     expect(s.gone).toEqual(["cloth"]);
     expect(s.items["greek-oil-flask"].holder).toBe("greek-courtyard");
     expect(s.usedUp).toContain("greek-oil-flask");
-    // The shovel is a tool: it stays where it was used.
-    expect(s.items["greek-shovel"].holder).toBe("greek-polynices-hollow");
-    // Nothing moves them at dawn.
+    const road = s.items["greek-shovel"].holder;
+    expect(road).not.toBe("greek-polynices-hollow");
     s = until(s, "dawn");
     expect(s.gone).toEqual(["cloth"]);
     expect(s.items.cloth.holder).toBe("pond");
     expect(s.items["greek-oil-flask"].holder).toBe("greek-courtyard");
     expect(s.usedUp).toContain("greek-oil-flask");
-    expect(s.items["greek-shovel"].holder).toBe("greek-polynices-hollow");
+    expect(s.items["greek-shovel"].holder).toBe(road);
+    expect(reload(traveler(s).move(road).take("shovel").s).items["greek-shovel"].holder).toBe("vale");
   });
   it("stay where they are laid, dawn after dawn", () => {
     const t = traveler(funeralJourney().buried);
