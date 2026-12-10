@@ -53,7 +53,7 @@ export function createVoiceClips({
   }
   async function generate(speaker, text, signal, reference) {
     const voice = characterVoices[speaker];
-    if (!voice || !text.trim() || text.length > 1200)
+    if (!voice || !text.trim() || text.length > 400)
       throw new Error("Choose a current character line.");
     const key = await cacheKey(speaker, text, reference);
     if (memory.has(key)) return memory.get(key);

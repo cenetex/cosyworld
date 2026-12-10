@@ -1,5 +1,6 @@
 //! Only completed shared scenes can be voiced in a shared world. Their
 //! normalized lines and speech journal entry commit in one transaction.
+use crate::routes::signed_envelope::{content_hash, keys, Envelope, Verdict};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::Value;
 
@@ -11,6 +12,17 @@ pub(crate) fn chance_line(speaker: &str, text: &str) -> bool {
         hash = (hash ^ u32::from(byte)).wrapping_mul(0x0100_0193);
     }
     f64::from(hash) < VOICE_CHANCE * 4_294_967_296.0
+}
+
+pub(crate) fn produced(speaker: &str, text: &str, proof: Option<&Envelope>) -> bool {
+    proof.is_some_and(|proof| {
+        let claims = &proof.claims;
+        claims.kind == "line"
+            && claims.entity == speaker
+            && claims.world == "local"
+            && claims.content == content_hash(text)
+            && keys().verify(proof) == Verdict::Valid
+    })
 }
 
 fn track_level(rank: u64) -> u64 {
