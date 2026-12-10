@@ -166,7 +166,7 @@ function beforeReturn() {
 
 // Two scenes from .dev where a character answered its own context back as
 // "you" (2026-11-03): Myrto at the harbor beside Vale (who holds the black
-// cloth and the uncovered, burning Lamp) and Pip, and Dione, who wants the
+// cloth and the uncovered Lamp) and Pip, and Dione, who wants the
 // Olive Oil that Vale carries.
 export function assistantRoleScenes() {
   let world = selectLamp(enableMotives(atticOpening()));
@@ -175,7 +175,7 @@ export function assistantRoleScenes() {
   world = selectLamp(playCard(world, "drop", "lamp"), "cloth");
   world = sailTo(playCard(world, "move", null, "greek-ship"), "greek-harbor");
   world.actors.moth.place = "greek-harbor";
-  // This voice scene specifically stages Pip contesting Vale's lit lamp.
+  // Pip sees Vale holding the lamp and asks for it at the harbor.
   world.items.lamp.holder = "vale";
   world = selectLamp(world, "lamp");
   world.actors.moth.want = { kind: "item", target: "lamp", lit: true, since: world.turn, refusals: 2 };
