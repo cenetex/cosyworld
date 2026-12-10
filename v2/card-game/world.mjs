@@ -518,7 +518,7 @@ export function holdChoice(s, actor, choice) {
   validateWorld(s);
 }
 import {
-  DEFEATS_TO_SEND_HOME, closeStandoff,
+  DEFEATS_TO_SEND_HOME, closeStandoff, eatInFight,
   fightersOf, opponentOf, outranks, resolveAttack, settleStandoffs as settleStandoffsIn,
   standoffFor, strikeDamage, strikePower,
 } from "./world/standoffs.mjs";
@@ -829,7 +829,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
           break;
         }
       }
-      consume(s, a.item);
+      consume(s, a.item); eatInFight(s, a.actor);
       break;
     case "give":
     case "trade": {

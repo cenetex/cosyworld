@@ -800,6 +800,27 @@ describe("the Deep Wilderness pack and its earth door", () => {
     expect(s.items[ORB].holder).toBe("vale");
   });
 
+  it("lets a fighter eat Provisions to win back 1 resolve, up to 4, and spends them", () => {
+    let s = enterDoor(atOpenDoor());
+    giveItem(s, PROVISIONS_ID, "vale");
+    const layer = currentExpeditionLayer(s, "vale");
+    s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "engage-monster");
+    const eats = (world) => legalActions(world, "vale").filter((a) => a.kind === "eat");
+    const conflict = s.standoffs.find((c) => c.location === layer.room);
+    conflict.resolve.vale = 4;
+    expect(eats(s)).toEqual([]);
+
+    conflict.covering = {};
+    conflict.resolve.vale = 2;
+    expect(eats(s).map((a) => [a.item, a.target])).toEqual([[PROVISIONS_ID, null]]);
+    expect(cardActions(s, [PROVISIONS_ID]).actions.map((a) => a.kind)).toEqual(["eat"]);
+    const waited = stepAction(structuredClone(s), (a) => a.kind === "wait");
+    s = stepAction(s, (a) => a.kind === "eat");
+
+    expect(s.usedUp).toContain(PROVISIONS_ID);
+    expect(s.standoffs[0].resolve.vale).toBe(waited.standoffs[0].resolve.vale + 1);
+  });
+
   it("locks normal exits during a journey, survives peaceUntil on engage, unlocks on companion kill, and cleans up on pack toggle", () => {
     let s = enterDoor(atOpenDoor({ seed: 77 }));
 
