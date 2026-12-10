@@ -47,6 +47,7 @@ import { validGuard } from "../resident-guard.mjs";
 import { places, sanctuaries, things } from "./catalog.mjs";
 import { validFateCards, validShears } from "./fate-cards.mjs";
 import { validAcademy } from "./academy.mjs";
+import { validPolynicesRitual } from "./polynices-ritual.mjs";
 import { itemCapacity, rootHolder } from "./items.mjs";
 import { sensesFor } from "./senses.mjs";
 import { validOpened } from "./boxes.mjs";
@@ -130,6 +131,7 @@ export function validateWorld(s) {
   if (!validGuardShields(s)) fail("guard-shields");
   if (!validPondLampLoan(s)) fail("pond-lamp-loan");
   if (!validAcademy(s)) fail("academy");
+  if (!validPolynicesRitual(s)) fail("polynices-ritual");
   if (
     !validKnowledge(
       s,

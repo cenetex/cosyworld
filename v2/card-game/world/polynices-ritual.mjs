@@ -1,6 +1,9 @@
 import { levelTier } from "../level-tiers.mjs";
 import { runHash } from "../pack-rules.mjs";
-import { humanAvatar } from "../human-cast.mjs";
+import { humanAvatar, sharedEnabled } from "../human-cast.mjs";
+import { consumable, entityActive, itemCopies, itemTypeMatches, packThings } from "../pack-registry.mjs";
+import { useUp } from "../item-use.mjs";
+import { nameOf } from "./catalog.mjs";
 
 export const POLYNICES = "greek-polynices-shade";
 export const POLYNICES_GRAVE = "greek-polynices-hollow";
@@ -24,8 +27,18 @@ function newRitual(s) {
 }
 
 export function ensurePolynicesRitual(s) {
-  if (burial(s) && s.polynicesRitual === undefined) s.polynicesRitual = newRitual(s);
+  if (sharedEnabled(s) && burial(s) && s.polynicesRitual === undefined)
+    s.polynicesRitual = newRitual(s);
   return s.polynicesRitual;
+}
+
+export const validPolynicesOfferings = (offerings) => Array.isArray(offerings) && offerings.length === 18 &&
+  gifts.every((gift) => offerings.filter((id) => id === gift).length === 3);
+
+export function adoptPolynicesRitual(s, offerings) {
+  if (!burial(s) || s.polynicesRitual !== undefined || !validPolynicesOfferings(offerings)) return false;
+  s.polynicesRitual = { offerings: [...offerings], deliveries: [], acceptedBy: [] };
+  return true;
 }
 
 export function polynicesRitual(s) {
@@ -42,8 +55,7 @@ export function validPolynicesRitual(s) {
   if (ritual === undefined) return true;
   if (!ritual || !burial(s) || Object.keys(ritual).some((k) => !["offerings", "deliveries", "acceptedBy"].includes(k))) return false;
   const { offerings, deliveries, acceptedBy } = ritual;
-  if (!Array.isArray(offerings) || offerings.length !== 18 ||
-      !gifts.every((gift) => offerings.filter((id) => id === gift).length === 3)) return false;
+  if (!validPolynicesOfferings(offerings)) return false;
   if (!Array.isArray(deliveries) || deliveries.length > offerings.length ||
       !Array.isArray(acceptedBy) || new Set(acceptedBy).size !== acceptedBy.length ||
       !acceptedBy.every((id) => humanAvatar(id)) || (deliveries.length === offerings.length && acceptedBy.length)) return false;
@@ -54,5 +66,38 @@ export function validPolynicesRitual(s) {
         receipt.turn <= last || receipt.turn > s.turn) return false;
     last = receipt.turn;
   }
+  return true;
+}
+
+export function polynicesOfferActions(s, actor, shade, offer) {
+  if (!s.polynicesRitual || s.actors[actor].fate) return [];
+  const { level, offering, acceptedBy } = polynicesRitual(s);
+  if (!offering) return [];
+  const name = nameOf(offering);
+  const make = (kind, item, target, cards, label, text) => {
+    const action = offer(kind, actor, item, target, text, cards);
+    return { ...action, label, ritual: "polynices", key: `${action.key}:polynices:${level + 1}:${offering}` };
+  };
+  if (!acceptedBy.includes(actor)) {
+    if (shade !== POLYNICES) return [];
+    return [make("accept", null, POLYNICES, [POLYNICES], `Accept quest for ${name}`,
+      `Polynices asks ${nameOf(actor)} to bring ${name} to his grave at Polynices’s Hollow.`)];
+  }
+  if (s.actors[actor].place !== POLYNICES_GRAVE) return [];
+  return itemCopies(offering)
+    .filter((id) => s.items[id]?.holder === actor && entityActive(s, id))
+    .map((item) => make("drop", item, POLYNICES_GRAVE, [item, POLYNICES_GRAVE],
+      `Offer ${name} at Polynices’s grave`, `${nameOf(actor)} lays ${name} at Polynices’s grave.`));
+}
+
+export function deliverPolynicesOffering(s, actor, item, scatterOffering) {
+  const ritual = s.polynicesRitual;
+  const { offering, tier } = polynicesRitual(s);
+  if (!offering || !ritual?.acceptedBy.includes(actor) || !itemTypeMatches(offering, item) ||
+      s.actors[actor].place !== POLYNICES_GRAVE || s.items[item]?.holder !== actor) return false;
+  if (consumable(item)) useUp(s, item, packThings[item].holder);
+  else scatterOffering(s, item, actor);
+  ritual.deliveries.push({ item: offering, by: actor, turn: s.turn });
+  if (tier !== polynicesRitual(s).tier) ritual.acceptedBy = [];
   return true;
 }
