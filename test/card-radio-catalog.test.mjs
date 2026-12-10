@@ -6,16 +6,20 @@ import {
   radioSources,
   validateRadioCatalog,
 } from "../v2/scripts/build-card-radio.mjs";
+import { TAROT_SONG } from "../v2/card-game/tarot-reading.mjs";
 
 const root = new URL("../v2/card-game/assets/music/", import.meta.url);
 const catalog = JSON.parse(readFileSync(new URL("radio-catalog.json", root)));
+const readingClips = new Set(
+  [TAROT_SONG.intro, TAROT_SONG.outro, ...Object.values(TAROT_SONG.cards)].map(({ file }) => file),
+);
 describe("RatiRadio's measured catalog", () => {
   it("includes every original song once and matches the current authored titles and bytes", () => {
     expect(validateRadioCatalog(catalog)).toBe(catalog);
     const files = catalog.tracks.map(({ file }) => file);
     expect(files).toEqual(
       readdirSync(root)
-        .filter((file) => /\.(mp3|m4a)$/.test(file))
+        .filter((file) => /\.(mp3|m4a)$/.test(file) && !readingClips.has(file))
         .sort(),
     );
     expect(new Set(files).size).toBe(files.length);
