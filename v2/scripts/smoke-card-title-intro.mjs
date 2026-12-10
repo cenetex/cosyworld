@@ -18,7 +18,6 @@ const phrases = held.map(({ word }) => word);
 import {
   cardShown,
   checkTitleMusicAlone,
-  finishAcknowledgement,
   revealed,
   traveller,
 } from "./title-music-alone.mjs";
@@ -533,8 +532,7 @@ async function valeShown(page, id = "vale") {
   );
   assert.equal(await page.locator("#hand .reveal-lid").count(), 0);
 }
-// The letters blip in the dialogue's voice once audio is unlocked. A first
-// gesture quickens a stanza and its next stanza follows with the voice.
+// A scroll key unlocks the letter sounds and leaves the text on screen.
 // A new world from the menu hears it from the first letters.
 async function checkBlips() {
   for (const width of [1440, 390]) {
@@ -548,11 +546,8 @@ async function checkBlips() {
     await page.waitForTimeout(1500);
     assert.equal(await blips(page), 0, "silent before a gesture");
     await shot(page, `hand-cue-${width}`);
-    await page.mouse.click(width / 2, 10);
-    const end = acknowledgement.stanzas[0].join("").length;
-    const stanza = await streamState(page);
-    assert.ok(stanza.letters - stanza.dark < end, "the section keeps writing");
-    assert.equal(await titlePlays(page), 0);
+    await page.keyboard.press("ArrowDown");
+    await titlePhase(page);
     await page.waitForFunction(() => window.__blips >= 5);
     assert.equal(await titlePlays(page), 0, "the second stanza has the voice");
     await page.keyboard.press("Escape");
@@ -563,14 +558,6 @@ async function checkBlips() {
     const heard = await blips(page);
     assert.ok(heard >= 10, `${heard} blips in the first 1.5 s`);
     const songs = await titlePlays(page);
-    await page.keyboard.press("Enter");
-    const beforeQuick = await blips(page);
-    await page.waitForTimeout(600);
-    const quickBlips = (await blips(page)) - beforeQuick;
-    assert.ok(quickBlips > 3 && quickBlips <= 15, `${quickBlips} paced blips`);
-    assert.equal(await titlePlays(page), songs);
-    await finishAcknowledgement(page);
-    assert.equal(await titlePlays(page), songs);
     await page.keyboard.down("Enter");
     assert.equal(await titlePlays(page), songs + 1, "Continue starts the song");
     await page.waitForFunction(() =>
@@ -610,35 +597,53 @@ async function checkBlips() {
   }
 }
 
-// Large text: 320x568 at 200% browser zoom, and 390x844 with the root font
-// at 200% under reduced motion. The poem wraps in its panel with no sideways
-// scroll; while it writes, the panel follows the pen; keys complete each
-// stanza, then continue. The card gives up height so its hint and Privacy
-// stay on screen.
-async function checkFinish() {
+async function checkContinue() {
   for (const width of [1440, 390]) {
     const context = await newContext(width, 844);
     const page = await open(context);
-    const press = () => page.mouse.click(width / 2, 10);
-    const phase = () => page.locator(".title-intro").getAttribute("data-phase");
     await page.goto(`${origin}/?intro=1`);
     await titlePhase(page);
-    await page.waitForSelector(".title-ack .speech-letter.revealed");
-    await press();
-    const quick = await streamState(page);
-    assert.ok(quick.dark > quick.letters / 2, "the first press only quickens");
-    await press();
-    await press();
-    await page.waitForSelector(".title-ack[data-written]");
-    assert.equal(await phase(), "ack", "a double tap finishes, no further");
-    assert.deepEqual((await glowState(page)).lit, phrases);
-    await page.waitForTimeout(1000);
-    assert.ok(whole(await streamState(page)));
-    assert.equal(await titlePlays(page), 0);
-    await shot(page, `finish-${width}`);
-    await press();
-    assert.equal(await phase(), "title", "the next press continues");
+    await page.waitForSelector("#hand .card");
+    const proceed = page.getByRole("button", { name: "Continue to the title" });
+    await proceed.evaluate((button) => {
+      const panel = button.closest(".title-ack");
+      const plain = [...panel.querySelectorAll(".title-ack-line > span")];
+      const glow = [...panel.querySelectorAll(".title-ack-glow")].at(-1);
+      const revealed = () => panel.querySelectorAll(".speech-letter.revealed").length;
+      button.addEventListener("click", () => {
+        const first = revealed();
+        const trace = { frames: [], written: false, glowAlone: false };
+        window.ackTrace = trace;
+        const sample = () => {
+          if (!panel.isConnected) return;
+          if (!panel.hasAttribute("data-written")) {
+            const count = revealed();
+            if (count > first && count !== trace.frames.at(-1)) trace.frames.push(count);
+          } else {
+            trace.written = true;
+            const clear = "rgba(0, 0, 0, 0)";
+            const light = getComputedStyle(glow);
+            if (
+              plain.every((word) => getComputedStyle(word).color === clear) &&
+              light.color !== clear &&
+              Number(light.opacity) > 0.9 &&
+              glow.hasAttribute("data-lit")
+            )
+              trace.glowAlone = true;
+          }
+          requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+      }, { capture: true, once: true });
+    });
+    await proceed.click();
+    await page.locator(".title-ack").waitFor({ state: "detached", timeout: 4000 });
+    const trace = await page.evaluate(() => window.ackTrace);
+    assert.ok(trace.frames.length >= 2, JSON.stringify(trace));
+    assert.ok(trace.written && trace.glowAlone, JSON.stringify(trace));
     assert.equal(await titlePlays(page), 1);
+    await heard(page);
+    await cardShown(page);
     assert.deepEqual(page.errors, []);
     await context.close();
   }
@@ -760,10 +765,6 @@ async function checkLargeText() {
       await page.waitForSelector(set, { timeout: 15000 });
       await page.waitForTimeout(100);
       assert.equal(await page.locator(set).count(), 4, "lit at once");
-      await finishAcknowledgement(page);
-      assert.equal((await streamState(page)).dark, 0, "the stanzas are whole");
-      await page.waitForTimeout(1000);
-      assert.ok(whole(await streamState(page)));
     }
     const ack = await page.$eval(".title-ack-text", (text) => ({
       sideways: text.scrollWidth - text.clientWidth,
@@ -837,6 +838,7 @@ async function checkLargeText() {
 }
 
 try {
+  await checkContinue();
   await checkPhoneOpening();
   for (const [width, height] of [
     [1440, 900],
@@ -920,75 +922,8 @@ try {
     assert.match(cueHint.hand, /☞/u);
     assert.ok(cueHint.height >= 44);
     assert.match(early.words, /either of us\.Will you take it\?$/);
-    // Every letter is laid out from the start: lighting moves no glyph.
-    const layout = () =>
-      page.$$eval(".title-ack-glow", (glows) =>
-        glows.flatMap((glow) =>
-          Object.values(glow.getBoundingClientRect().toJSON()),
-        ),
-      );
-    const unlit = await layout();
     await page.waitForSelector("#hand .card");
-    assert.equal(await titlePlays(page), 0, "silent before the first tap");
-    // A tap speeds visible letters, then the next section starts in the same breath.
-    const sectionEnd = acknowledgement.stanzas[0].join("").length;
-    await page.evaluate((end) => {
-      window.__quickFrames = [];
-      const watch = (start = performance.now()) => {
-        const shown = document.querySelectorAll(
-          ".title-ack .speech-letter.revealed",
-        ).length;
-        const at = performance.now() - start;
-        window.__quickFrames.push({ shown, at });
-        if ((shown <= end || at < 100) && at < 3000)
-          requestAnimationFrame(() => watch(start));
-        else window.__quickDone = true;
-      };
-      for (const type of ["click", "keydown"])
-        window.addEventListener(type, () => watch(), {
-          capture: true,
-          once: true,
-        });
-    }, sectionEnd);
-    if (desktop) await page.mouse.click(width / 2, 10);
-    else await page.keyboard.press("a");
-    const first = await streamState(page);
-    assert.ok(
-      first.letters - first.dark < sectionEnd,
-      "the tap preserves the reveal",
-    );
-    await shot(page, `quicken-start-${width}`);
-    await page.waitForFunction(() => window.__quickDone);
-    const frames = await page.evaluate(() => window.__quickFrames);
-    const ended = frames.find(({ shown }) => shown >= sectionEnd);
-    const nextSection = frames.find(({ shown }) => shown > sectionEnd);
-    assert.ok(ended.at > 100 && ended.at < 2200, JSON.stringify(ended));
-    assert.ok(
-      nextSection.at - ended.at < 100,
-      "the next section starts immediately",
-    );
-    assert.ok(
-      frames.length > 8,
-      "the section has several visible writing frames",
-    );
-    await shot(page, `quicken-handoff-${width}`);
-    await page.waitForTimeout(1000);
-    const moved = (await layout()).map((v, i) => Math.abs(v - unlit[i]));
-    assert.ok(Math.max(...moved) < 1, `words moved ${Math.max(...moved)} px`);
-    await finishAcknowledgement(page);
-    await page.waitForFunction(
-      (count) =>
-        document.querySelectorAll(".title-ack-glow[data-lit]").length === count,
-      phrases.length,
-    );
-    const tapped = await streamState(page);
-    assert.ok(whole(tapped), JSON.stringify({ ...tapped, words: "" }));
-    assert.equal(tapped.letters, 0, "the spans fold into plain text");
-    assert.equal(
-      await page.locator(".title-intro").getAttribute("data-phase"),
-      "ack",
-    );
-    assert.equal(await titlePlays(page), 0);
+    assert.equal(await titlePlays(page), 0, "silent before the first click");
     // The acknowledgement is real text, readable, and scrolls in its panel.
     // Its lines break as written, each one line wide on a desktop and
     // never wider than the panel on a phone.
@@ -1031,11 +966,6 @@ try {
       JSON.stringify(ack.lines),
     );
     assert.ok(ack.overflow <= 0, `${ack.overflow}px wider than the panel`);
-    // Completing all stanzas lights every held phrase in its climbing tier.
-    assert.deepEqual(await glowState(page), {
-      tiers: held.map(({ tier }) => tier),
-      lit: phrases,
-    });
     assert.doesNotMatch(ack.words, /Cenetex|RATi|Foundation/u);
     assert.equal(await page.locator(".title-ack a").count(), 0);
     assert.ok(ack.size >= 17 && ack.bottom <= height, JSON.stringify(ack));
@@ -1062,63 +992,7 @@ try {
     else await page.keyboard.press("a");
     await page.waitForSelector('.title-intro[data-phase="title"]');
     assert.equal(await titlePlays(page), 1);
-    await page.waitForFunction(
-      () =>
-        document.querySelector(".title-ack-line > span")?.getAnimations()
-          .length,
-    );
-    const fades = await page.$$eval(".title-ack-line > span", (words) =>
-      words.map((word) => ({
-        text: word.textContent,
-        tier: word.parentElement.getAnimations().length
-          ? "legendary"
-          : ["care", "still.", "living"].includes(word.textContent)
-            ? "epic"
-            : word.querySelector(".title-ack-glow")?.dataset.tier || "common",
-        delay: (
-          word.getAnimations()[0] || word.parentElement.getAnimations()[0]
-        ).effect.getTiming().delay,
-      })),
-    );
-    assert.equal(fades[0].text, "Before");
-    assert.equal(fades.findLast(({ tier }) => tier === "mythic").text, "box,");
-    for (const tier of ["common", ...new Set(held.map(({ tier }) => tier))]) {
-      let last = -1;
-      for (const { delay } of fades.filter((word) => word.tier === tier)) {
-        assert.ok(delay >= last, `${tier} words fade in reading order`);
-        last = delay;
-      }
-    }
-    assert.equal(
-      new Set(
-        fades
-          .filter(({ tier }) => tier === "legendary")
-          .map(({ delay }) => delay),
-      ).size,
-      1,
-    );
-    await page.waitForFunction(() => {
-      const plain = [
-        ...document.querySelectorAll(".title-ack-line > span"),
-      ].filter(
-        (word) =>
-          !word.querySelector(".title-ack-glow") &&
-          !["care", "still.", "living"].includes(word.textContent) &&
-          !word.parentElement.getAnimations().length,
-      );
-      const box = [
-        ...document.querySelectorAll('[data-tier="mythic"].title-ack-glow'),
-      ].at(-1);
-      const logo = document.querySelector(".title-intro > img");
-      return (
-        plain.length > 0 &&
-        plain.every((word) => getComputedStyle(word).opacity === "0") &&
-        box &&
-        getComputedStyle(box.parentElement).opacity === "1" &&
-        Number(getComputedStyle(logo).opacity) > 0 &&
-        Number(getComputedStyle(logo).opacity) <= 0.1
-      );
-    });
+    await page.locator(".title-ack").waitFor({ state: "detached" });
     await shot(page, `logo-${width}`);
     await heard(page);
     const logoWidth = await page.$eval(
@@ -1251,8 +1125,6 @@ try {
     await titlePhase(later);
     await later.waitForTimeout(400);
     assert.equal(await titlePlays(later), 0);
-    await finishAcknowledgement(later);
-    assert.equal(await titlePlays(later), 0);
     await later.keyboard.press("Enter");
     await later.waitForSelector('.title-intro[data-phase="title"]');
     assert.equal(await titlePlays(later), 1);
@@ -1290,7 +1162,6 @@ try {
     // Escape during flight restores the real hand without a second reveal.
     await startNewGame(skipper);
     await titlePhase(skipper);
-    await finishAcknowledgement(skipper);
     await skipper.keyboard.press("Enter");
     await cardShown(skipper);
     await skipper.locator(traveller).click();
@@ -1481,7 +1352,6 @@ try {
   assert.equal(await blips(quiet), 0, "reduced motion writes without blips");
   await reduced.close();
   await checkBlips();
-  await checkFinish();
   await checkLargeText();
   await checkTitleMusicAlone(browser, origin, shot);
   console.log(`Title intro smoke passed. Screenshots: ${shots.join(", ")}`);

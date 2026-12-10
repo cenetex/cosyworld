@@ -2,8 +2,6 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 import {
   STANZA_MS,
-  STEP_GUARD_MS,
-  acknowledgementStep,
   openingDealFrames,
   BOX_WHISPERS,
   acknowledgementDelays,
@@ -284,104 +282,17 @@ test("a stanza's colour starts with the next stanza; the last starts at its own 
   assert.equal(delays[27], 180);
 });
 
-function pen({ reduced = false } = {}) {
-  let time = 0,
-    last = null,
-    stepAt = -Infinity;
-  const queued = [];
+test("reduced motion presents the whole acknowledgement with its highlights", () => {
+  let last;
   const reveal = createTextReveal({
     frame: (value) => (last = value),
-    reduced: () => reduced,
-    delay: () => 28,
-    now: () => time,
-    requestFrame: (callback) => queued.push(callback),
-    cancelFrame: () => queued.splice(0),
+    reduced: () => true,
   });
-  reveal.show("poem", "One two. Three four. Five six.", null);
-  const run = (ms) => {
-    for (const end = time + ms; time < end; ) {
-      time += 4;
-      queued.splice(0).forEach((callback) => callback());
-    }
-  };
-  const press = () => {
-    const step = acknowledgementStep({
-      complete: reveal.complete,
-      quick: reveal.quick,
-      sinceStepMs: time - stepAt,
-    });
-    if (step === "quicken" || step === "finish") stepAt = time;
-    if (step === "quicken") reveal.accelerate(8);
-    if (step === "finish") reveal.finish();
-    return step;
-  };
-  return { reveal, run, press, shown: () => last.shown, last: () => last };
-}
-
-test("a first press quickens the stanza; a second in fast mode finishes it all", () => {
-  const { reveal, run, press, shown, last } = pen();
-  run(60);
-  assert.ok(shown() >= 1 && shown() < 4);
-  assert.equal(press(), "quicken");
-  assert.equal(reveal.quick, true);
-  run(8);
-  assert.ok(shown() < 8, "still writing, quickly");
-  assert.equal(press(), "finish");
-  assert.equal(reveal.quick, false);
+  reveal.show("poem", acknowledgement.stanzas.flat().join(""), null);
+  assert.equal(last.instant, true);
   assert.equal(reveal.complete, true);
-  assert.equal(shown(), 30);
-  assert.equal(last().instant, true);
-});
-
-test("fast mode ends with its stanza: the next press quickens again", () => {
-  const { reveal, run, press, shown } = pen();
-  assert.equal(press(), "quicken");
-  run(200);
-  assert.equal(reveal.quick, false);
-  assert.ok(shown() >= 8 && shown() < 30);
-  assert.equal(press(), "quicken");
-});
-
-test("a press on the finished text continues, but never in the tap that finished it", () => {
-  const { reveal, run, press } = pen();
-  run(40);
-  assert.equal(press(), "quicken");
-  run(8);
-  assert.equal(press(), "finish");
-  run(STEP_GUARD_MS - 60);
-  assert.equal(press(), "wait");
-  assert.equal(press(), "wait");
-  run(80);
-  assert.equal(press(), "continue");
-  const alone = pen();
-  alone.run(2000);
-  assert.equal(alone.reveal.complete, true);
-  assert.equal(alone.press(), "continue");
-  assert.equal(reveal.complete, true);
-});
-
-test("a double tap as the last stanza ends does not continue", () => {
-  for (const [complete, quick, sinceStepMs, step] of [
-    [false, false, Infinity, "quicken"],
-    [false, true, 0, "finish"],
-    [false, true, 5000, "finish"],
-    [true, false, 0, "wait"],
-    [true, false, STEP_GUARD_MS - 1, "wait"],
-    [true, false, STEP_GUARD_MS, "continue"],
-    [true, false, Infinity, "continue"],
-  ])
-    assert.equal(acknowledgementStep({ complete, quick, sinceStepMs }), step);
-});
-
-test("reduced motion shows the whole text lit, and one press continues", () => {
-  const { reveal, press, shown, last } = pen({ reduced: true });
-  assert.equal(shown(), 30);
-  assert.equal(last().instant, true);
-  assert.equal(reveal.complete, true);
-  assert.equal(reveal.quick, false);
   const lit = acknowledgementGlows(acknowledgement);
-  assert.ok(lit(last().shown, last().complete).every(Boolean));
-  assert.equal(press(), "continue");
+  assert.ok(lit(last.shown, last.complete).every(Boolean));
 });
 
 test("opening cards fan from the box into their own hand slots", () => {

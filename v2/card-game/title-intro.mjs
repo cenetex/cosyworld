@@ -587,14 +587,19 @@ function acknowledgementPanel(quickOpening) {
     reveal.show("acknowledgement", words, null, { instant });
   };
   const streamIn = (reduced) => {
-    if (reduced || reveal.complete) return Promise.resolve();
+    if (reduced) return Promise.resolve();
+    text.style.setProperty("--glow-in", "140ms");
+    if (reveal.complete) return Promise.resolve();
     reveal.pause(true);
     const first = shown;
     const started = performance.now();
     return new Promise((resolve) => {
       const step = (now) => {
         if (reveal.complete) return resolve();
-        const progress = Math.min(1, (now - started) / ACKNOWLEDGEMENT_SWEEP_MS);
+        const progress = Math.max(
+          0,
+          Math.min(1, (now - started) / ACKNOWLEDGEMENT_SWEEP_MS),
+        );
         reveal.finish(first + Math.floor((glyphs.length - first) * progress));
         if (reveal.complete) resolve();
         else requestAnimationFrame(step);
@@ -619,15 +624,15 @@ function acknowledgementPanel(quickOpening) {
     // Fade the ink of the words first. Lit spans carry their own color.
     const plain = fadeGroups.flatMap((group, rank) =>
       group.map((word, index) => {
-        const offset = 90 * index / Math.max(1, group.length - 1);
+        const offset = (70 * index) / Math.max(1, group.length - 1);
         const delay = rank === 4 ? 110 : Math.min(rank, 3) * 15 + offset;
-        return fade(word, { color: "transparent" }, delay, 105);
+        return fade(word, { color: "transparent" }, delay, 95);
       }),
     );
     const lights = glows.map((glow) => {
       clearTimeout(lighting.get(glow));
       glow.dataset.lit = "";
-      return fade(glow, { opacity: 0 }, 260, 95);
+      return fade(glow, { opacity: 0 }, 320, 95);
     });
     lighting.clear();
     return Promise.all([fade(next, { opacity: 0 }, 0, 110), ...plain, ...lights])
