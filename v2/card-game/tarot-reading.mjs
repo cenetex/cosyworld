@@ -112,21 +112,21 @@ export function createTarotReading({
     };
     source.start(start);
   }
-  async function perform(current, previous, clips) {
+  async function perform(current, clips) {
     let at = 0;
     for (const clip of clips) {
       const buffer = await clip;
       if (take !== current) return;
       if (!buffer) continue;
       const start = Math.max(at, context.currentTime + LEAD);
-      if (previous) retire(previous, start);
-      previous = null;
+      if (current.previous) retire(current.previous, start);
+      current.previous = null;
       schedule(current, buffer, start);
       at = start + buffer.duration - fade;
     }
     current.done = true;
     if (current.sources.size) return;
-    if (previous?.sources.size) take = previous;
+    if (current.previous?.sources.size) take = current.previous;
     else finish(current);
   }
   function play(files) {
@@ -134,18 +134,19 @@ export function createTarotReading({
     if (!hidden) void wakeContext(context);
     const out = context.createGain();
     out.connect(master);
-    const previous = take;
-    const current = { out, sources: new Map(), done: false };
+    const previous = take?.sources.size ? take : take?.previous ?? null;
+    const current = { out, previous, sources: new Map(), done: false };
     take = current;
     setLevel(0.15);
-    void perform(current, previous, files.map(load)).catch(() => finish(current));
+    void perform(current, files.map(load)).catch(() => finish(current));
     return true;
   }
   function stop() {
     if (!take) return;
     const old = take;
     take = null;
-    if (context) retire(old, context.currentTime);
+    for (const each of [old, old.previous])
+      if (each && context) retire(each, context.currentTime);
   }
 
   return {
