@@ -422,7 +422,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 114,
+      "revision": 115,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -4488,6 +4488,19 @@
             "greek-story-sophocles-philoctetes-object",
             "greek-bowstring"
           ],
+          "poses": [
+            {
+              "portrait": "assets/greek-drama/ajax-odysseus.png",
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-odysseus",
+                  "tier": "legendary"
+                }
+              ],
+              "seed": "Odysseus of Ithaca, who has seen his enemy brought low and found only pity for him."
+            }
+          ],
           "tastes": {
             "likes": "a clever plan, news of the loom at Ithaca",
             "sore": "being called a liar by men who needed the trick"
@@ -4635,7 +4648,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Atossa asks for help with the dispute at Palace Steps at Susa.",
+          "seed": "Atossa, mother of King Xerxes, keeping the palace at Susa while families wait on her steps for names.",
           "text": "The fleet is lost at Salamis, and families wait at my door for names. The messenger carries every name in his head. He can speak them to the elders in council, or to the families on the steps while there is still light.",
           "tastes": {
             "likes": "news told gently, each family's son named aloud",
@@ -4656,7 +4669,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Persian Messenger has a stake in the dispute at Palace Steps at Susa.",
+          "seed": "Persian Messenger, a runner home from Salamis with the name of every lost ship in his head.",
           "tastes": {
             "likes": "a listener who lets him finish the whole count",
             "sore": "being hushed before the last name is said"
@@ -4683,7 +4696,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Theban Scout asks for help with the dispute at The Seventh Gate of Thebes.",
+          "seed": "Theban Scout, the eyes of Eteocles on the wall, who has seen the seven captains at the gates of Thebes.",
           "text": "I have found a defender for each gate. Eteocles takes the seventh himself, with his brother Polynices outside it. I can call their names from the gatehouse, or tell the chorus leader so she can answer the households at the shrine.",
           "want": {
             "kind": "place",
@@ -4714,7 +4727,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Theban Chorus Leader has a stake in the dispute at The Seventh Gate of Thebes.",
+          "seed": "Theban Chorus Leader, first among the women praying at the shrine while Thebes is under siege.",
           "tastes": {
             "likes": "steady news brought to the women at the shrine",
             "sore": "being told her prayers are noise that weakens the wall"
@@ -4741,7 +4754,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Pelasgus asks for help with the dispute at Argive Shore Altar.",
+          "seed": "Pelasgus, King of Argos, who rules by the citizens’ vote and has suppliants at his shore altar.",
           "text": "The daughters of Danaus have taken this altar and ask me for shelter from the cousins who mean to marry them by force. I will not answer for Argos alone. Walk with me to the Jury Yard and I will put it to the citizens. Or, if their leader trusts you to stand with her, I will give my word here at the altar.",
           "tastes": {
             "likes": "a matter put to the citizens before he answers",
@@ -4779,7 +4792,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "The Danaids’ leader keeps the altar hearth and shares bread with those going on to Corinth.",
+          "seed": "Danaid Chorus Leader, a daughter of Danaus, keeping the hearth at the Argive altar where her sisters shelter.",
           "want": {
             "kind": "place",
             "target": "greek-argos-sanctuary",
@@ -4809,7 +4822,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Io asks for help with the dispute at The Scythian Crag.",
+          "seed": "Io, daughter of Inachus, horned like a heifer and driven from land to land by Hera’s gadfly.",
           "text": "Hera’s gadfly drives me from country to country. Prometheus has told me the crossings from this crag. I can set out with his directions now, or the Oceanid can wait at the fork and tell travelers where to start.",
           "values": {
             "greek-shelter-blanket": 5,
@@ -4838,7 +4851,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Oceanid has a stake in the dispute at The Scythian Crag.",
+          "seed": "Oceanid, a daughter of Ocean, come to the Scythian crag to sit with chained Prometheus.",
           "tastes": {
             "likes": "sitting with someone in pain until they have spoken",
             "sore": "advice to leave a friend because he angered the strong"
@@ -4865,7 +4878,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Clytemnestra asks for help with the dispute at Argive Palace Threshold.",
+          "seed": "Clytemnestra, Queen of Argos, who has kept the house ten years while Agamemnon was at Troy.",
           "text": "I have kept this house through ten years of war. Agamemnon is at the door, and Cassandra is asking the elders to hear her before she goes inside. Bring me the purple cloth for his welcome, or give it to Cassandra so she can make a place to sit with the elders in the open.",
           "tastes": {
             "likes": "a house kept in order, a welcome laid out properly",
@@ -4912,7 +4925,7 @@
               "unbelieved": true
             }
           ],
-          "seed": "Cassandra has a stake in the dispute at Argive Palace Threshold.",
+          "seed": "Cassandra, daughter of Priam, Apollo’s prophetess whom no one believes, brought captive to Argos.",
           "tastes": {
             "likes": "a seat among people who let her finish speaking",
             "sore": "being nodded at kindly and not believed"
@@ -4939,7 +4952,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Athena asks for help with the dispute at The Court on the Areopagus.",
+          "seed": "Athena, goddess of Athens, founder of the citizens’ court on the Areopagus.",
           "text": "I have called citizens to hear the charge against Orestes. The Furies have followed him here from Delphi and want to know what place Athens will offer them. Give me the stone for the court’s ballot, or hand it to their leader so she can set a seal on the place I have offered her people.",
           "values": {
             "greek-ion-gorgon": 5
@@ -4973,7 +4986,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Leader of the Furies has a stake in the dispute at The Court on the Areopagus.",
+          "seed": "Leader of the Furies, an ancient daughter of Night who hunts those who shed a mother’s blood.",
           "tastes": {
             "likes": "old honours paid in honey, a place of her own",
             "sore": "young gods waving away a mother's blood"
@@ -5007,7 +5020,7 @@
               "fate": "shade"
             }
           ],
-          "seed": "Deianeira asks for help with the dispute at House at Trachis.",
+          "seed": "Deianeira, wife of Heracles, waiting at Trachis for a husband long away at his labours.",
           "text": "Lichas brings Iole here as a captive, and Heracles means to bring her into our house. I shut a robe in a chest with the charm Nessus promised would win him back. Lichas wants to take it before Heracles makes his offering.",
           "values": {
             "greek-wool-fillets": 5
@@ -5041,7 +5054,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Lichas has a stake in the dispute at House at Trachis.",
+          "seed": "Lichas, herald of Heracles, sent ahead to Trachis with his master’s captives and his messages.",
           "tastes": {
             "likes": "an errand done quickly, a herald's welcome at the door",
             "sore": "being questioned twice about what his master told him"
@@ -5068,7 +5081,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Philoctetes asks for help with the dispute at The Lemnian Cave.",
+          "seed": "Philoctetes, heir to the bow of Heracles, left on Lemnos by the Greeks with a wound that will not heal.",
           "text": "The Greeks left me on Lemnos with a wound that still keeps me awake, and now they say they need my bow at Troy. Neoptolemus tells me why you are here. Give me the bow and I'll hear what the ships are offering.",
           "values": {
             "greek-provisions": 4
@@ -5092,7 +5105,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "The Servant of Alcestis asks for help with the dispute at The House of Admetus at Pherae.",
+          "seed": "The Servant of Alcestis, keeping vigil by her mistress’s bier in the house of Admetus at Pherae.",
           "text": "I keep watch beside Alcestis, who died in Admetus’s place. Heracles takes supper without knowing whom we mourn, and the children can hear him singing. Her mourning cloth is gone from the bier.",
           "values": {
             "greek-water-jar": 6
@@ -5120,7 +5133,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Heracles has a stake in the dispute at The House of Admetus at Pherae.",
+          "seed": "Heracles, son of Zeus, a guest at Admetus’s table in Pherae on the road to his next labour.",
           "tastes": {
             "likes": "a full cup, a host who tells him the truth",
             "sore": "being let to feast in a house of mourning"
@@ -5147,7 +5160,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Medea’s Nurse asks for help with the dispute at Medea’s House in Corinth.",
+          "seed": "Medea’s Nurse, an old slave of the house in Corinth who has minded Jason’s two boys since birth.",
           "text": "I have one day to get the children out before Creon’s exile order takes effect. Jason goes to his new bride and leaves me here with their mother, who has a promise of refuge if she can reach Athens. The boys need linen against the sea wind.",
           "values": {
             "greek-shelter-blanket": 6
@@ -5175,7 +5188,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Medea has a stake in the dispute at Medea’s House in Corinth.",
+          "seed": "Medea of Colchis, the foreign wife Jason left for a Corinthian princess, now under order of exile.",
           "tastes": {
             "likes": "an oath kept, a city that takes in a foreigner",
             "sore": "being told to be grateful for what Jason left her"
@@ -5202,7 +5215,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Phaedra’s Nurse asks for help with the dispute at The Palace Steps at Troezen.",
+          "seed": "Phaedra’s Nurse, who served the dead queen at Troezen and carried her secret to Hippolytus.",
           "text": "Phaedra is dead, and she left word accusing Hippolytus. I was the one who spoke to him, and I will answer for what I said if Theseus calls me.",
           "tastes": {
             "likes": "being called to speak, a listener who lets her finish",
@@ -5223,7 +5236,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Theseus has a stake in the dispute at The Palace Steps at Troezen.",
+          "seed": "Theseus, King of Athens, home at Troezen from the oracle to find his wife Phaedra dead.",
           "values": {
             "greek-delphi-wreath": 6
           },
@@ -5250,7 +5263,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Andromache asks for help with the dispute at Thetis’s Altar in Phthia.",
+          "seed": "Andromache, Hector’s widow, now the slave of Neoptolemus in Phthia and mother of his son.",
           "text": "I hold Thetis’s altar because Hermione demands my life and Menelaus searches for my son. I will stay at the altar if someone I trust stands with me. Old Peleus has come close enough to hear me, and he could take us under his own roof.",
           "values": {
             "greek-story-sophocles-philoctetes-object": 5
@@ -5284,7 +5297,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Peleus has a stake in the dispute at Thetis’s Altar in Phthia.",
+          "seed": "Peleus, old king of Phthia, father of Achilles and grandfather of Neoptolemus.",
           "tastes": {
             "likes": "a guest under his own roof, a straight answer",
             "sore": "kings from Sparta giving orders in his grandson’s house"
@@ -5311,7 +5324,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Hecuba asks for help with the dispute at Thracian Shore.",
+          "seed": "Hecuba, once queen of Troy, now a captive of the Greeks in Thrace, mourning her son Polydorus.",
           "text": "Polymestor swore to keep my son safe, and now Polydorus lies dead on the shore. The gold Priam sent with him lay beside him, and the woman who found it is afraid to speak alone.",
           "tastes": {
             "likes": "a plain account of her son, a witness who stays",
@@ -5332,7 +5345,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Agamemnon has a stake in the dispute at Thracian Shore.",
+          "seed": "Agamemnon, commander of the Greek fleet, halted on the Thracian shore on the way home from Troy.",
           "values": {
             "greek-shelter-blanket": 5,
             "greek-muster-seal": 6
@@ -5367,7 +5380,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Amphitryon asks for help with the dispute at Zeus’s Altar in the House of Heracles.",
+          "seed": "Amphitryon, the old mortal father of Heracles, guarding his grandsons at Zeus’s altar in Thebes.",
           "text": "I wait at Zeus’s altar with Megara and the children while Lycus claims Thebes and demands their lives. Heracles is still away, and the usurper’s messenger wants an answer at the door. I would keep the children here at the altar. Megara would rather go out and answer him herself.",
           "values": {
             "greek-wool-fillets": 6
@@ -5395,7 +5408,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Megara has a stake in the dispute at Zeus’s Altar in the House of Heracles.",
+          "seed": "Megara, wife of Heracles, keeping their children at Zeus’s altar in Thebes.",
           "tastes": {
             "likes": "answering at the door herself, the children dressed and quiet",
             "sore": "false hope fed to her children"
@@ -5422,7 +5435,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Andromache asks for help with the dispute at Boarding Shore Below Troy.",
+          "seed": "Andromache, widow of Hector, a captive on the shore below burnt Troy, grieving her son Astyanax.",
           "text": "They send me to Neoptolemus, and they will not let me take my son. Astyanax is dead, and I have nothing to wrap him in.",
           "want": {
             "kind": "place",
@@ -5453,7 +5466,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Talthybius has a stake in the dispute at Boarding Shore Below Troy.",
+          "seed": "Talthybius, herald of the Greek army, who carries the captains’ orders to the women of Troy.",
           "tastes": {
             "likes": "an order he can carry without shame, a grave dug properly",
             "sore": "being the voice for what the captains will not say themselves"
@@ -5480,7 +5493,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Iphigenia asks for help with the dispute at Temple of Artemis in Tauris.",
+          "seed": "Iphigenia, daughter of Agamemnon, carried from Aulis to serve as priestess of Artemis in Tauris.",
           "text": "I can send one of these captives home to Argos, and the other must stay for the altar. I do not know either man’s name. As a girl in Argos I wove our family’s story into linen. If I weave it again, a man of that house will know it.",
           "tastes": {
             "likes": "news from Argos, the old pattern on a loom",
@@ -5501,7 +5514,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Pylades has a stake in the dispute at Temple of Artemis in Tauris.",
+          "seed": "Pylades of Phocis, who would not let his friend sail into danger alone, a captive in Tauris.",
           "tastes": {
             "likes": "a friend at his shoulder, a boat left ready",
             "sore": "being sent home safe while his friend stays behind"
@@ -5528,7 +5541,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "The Pythia asks for help with the dispute at Apollo’s Temple at Delphi.",
+          "seed": "The Pythia, Apollo’s priestess at Delphi, who found the baby Ion in a basket and raised him.",
           "text": "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus’s son. Creusa wants to know what was in the basket before Xuthus takes the boy away. Athena keeps the Gorgon of gold, the treasury on the rock keeps the necklace of serpents, and the temple below keeps a girl’s unfinished weaving.",
           "values": {
             "greek-olive-sprig": 2,
@@ -5575,7 +5588,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Creusa has a stake in the dispute at Apollo’s Temple at Delphi.",
+          "seed": "Creusa, queen of Athens and wife of Xuthus, who long ago left her newborn son in a basket.",
           "tastes": {
             "likes": "her own weaving recognized, a word alone with the boy",
             "sore": "a husband handed a son while she is asked nothing"
@@ -5602,7 +5615,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Jocasta asks for help with the dispute at Theban Palace Court.",
+          "seed": "Jocasta, queen mother of Thebes, whose sons Eteocles and Polynices both claim the throne.",
           "text": "Polynices has brought the Argive army to our walls, and Eteocles will not give up the throne. While Thebes and Argos are at war, my sons will not sit at one table. Will you carry an olive bough to King Adrastus for me?",
           "values": {
             "greek-story-euripides-bacchae-object": 5,
@@ -5658,7 +5671,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Tyndareus has a stake in the dispute at The Jury Yard of Argos.",
+          "seed": "Tyndareus, old king of Sparta, father of Clytemnestra and grandfather of Orestes and Electra.",
           "tastes": {
             "likes": "courts and exile under the old law, kin who ask him first",
             "sore": "blood answered with blood in his own daughter’s house"
@@ -5702,7 +5715,7 @@
               "exile": true
             }
           ],
-          "seed": "Cadmus asks for help with the dispute at The Hillside Sanctuary of Cithaeron.",
+          "seed": "Cadmus, founder of Thebes, who gave the throne to his grandson and in old age follows Dionysus.",
           "text": "I wear the ivy because Dionysus has come to claim his mother’s city. My grandson Pentheus demands our staff before he goes looking for the women on the mountain, and our offerings stand uncovered here in the sanctuary.",
           "tastes": {
             "likes": "ivy worn without shame, offerings kept covered",
@@ -5740,7 +5753,7 @@
               "fate": "shade"
             }
           ],
-          "seed": "Pentheus has a stake in the dispute at The Hillside Sanctuary of Cithaeron.",
+          "seed": "Pentheus, young King of Thebes, grandson of Cadmus, who does not believe Dionysus is a god.",
           "tastes": {
             "likes": "barred gates, a full report from the mountain",
             "sore": "women leaving their looms for a stranger’s rites"
@@ -5767,7 +5780,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Clytemnestra asks for help with the dispute at Aulis Anchorage.",
+          "seed": "Clytemnestra, queen of Argos, who has brought her daughter Iphigenia to Aulis for a wedding.",
           "text": "Agamemnon called my daughter here to marry Achilles, and she has no veil yet. Now the men at the quay say Artemis is waiting for a sacrifice.",
           "tastes": {
             "likes": "a proper veil, torches, the groom’s family named",
@@ -5795,7 +5808,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Achilles has a stake in the dispute at Aulis Anchorage.",
+          "seed": "Achilles, son of Peleus and Thetis, captain of the Myrmidons waiting for a wind at Aulis.",
           "tastes": {
             "likes": "his name used with his leave, a fair wind",
             "sore": "his name lent to a wedding he never asked for"
@@ -5828,7 +5841,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Rhesus’s Charioteer asks for help with the dispute at Trojan Night Camp.",
+          "seed": "Rhesus’s Charioteer, a wounded Thracian who drove the king’s white horses to the Trojan camp.",
           "text": "Rhesus lies dead and his horses are gone. Come to my mat at the start of the night watch and I’ll tell you what I saw.",
           "values": {
             "greek-shelter-blanket": 5
@@ -5862,7 +5875,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Hector can inspect the remaining horses at Trojan Night Camp in daylight.",
+          "seed": "Hector, son of Priam, commander of the Trojans and their allies in the night camp before Troy.",
           "tastes": {
             "likes": "a stall-by-stall count in daylight, allies who arrive on time",
             "sore": "night reports nobody saw with his own eyes"
@@ -5882,7 +5895,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Silenus asks for help with the dispute at Sicilian Cave of Polyphemus.",
+          "seed": "Silenus, old father of the satyrs, shipwrecked on Sicily and kept as a slave by the Cyclops.",
           "text": "I’ll trade a cheese for Wine from the press. My master will give the satyrs a rest if you bring him some.",
           "tastes": {
             "likes": "wine from the press, a nap out of the master’s sight",
@@ -5903,7 +5916,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Polyphemus can release the satyrs from their churns at the Sicilian cave.",
+          "seed": "Polyphemus, the one-eyed Cyclops, son of Poseidon, who keeps his flock and his satyrs in a Sicilian cave.",
           "tastes": {
             "likes": "a full bowl, his flock penned and counted",
             "sore": "strangers who quote the law of guests in his cave"
@@ -5936,7 +5949,7 @@
               ]
             }
           },
-          "seed": "Dicaeopolis asks for help with the dispute at Acharnae Market.",
+          "seed": "Dicaeopolis, an Attic farmer whose private peace with Sparta covers only his own house.",
           "text": "Athens is at war with Sparta, so the Megarian may not sell at an Athenian market. My own truce came in a wineskin and covers only my house. Will you carry an olive bough to Lampito on the Acropolis steps for me?",
           "tastes": {
             "likes": "a full wineskin, market eels, quiet at his own table",
@@ -5957,7 +5970,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Megarian Trader has a stake in the dispute at Acharnae Market.",
+          "seed": "Megarian Trader, a salt seller from Megara in a time of war with Athens.",
           "tastes": {
             "likes": "an open stall, salt traded for bread",
             "sore": "ropes across a market and noses in his sacks"
@@ -5984,7 +5997,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Demos asks for help with the dispute at House of Demos.",
+          "seed": "Demos, the old master of a house in Athens whose stewards quarrel over his pantry.",
           "text": "The Paphlagonian brings me cakes when I ask how he spends the flour, and the sausage seller says they're mine to begin with. The basket is gone from my pantry, and whoever keeps the pantry key feeds us tonight.",
           "values": {
             "greek-story-aristophanes-lysistrata-object": 5,
@@ -6013,7 +6026,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Sausage Seller has a stake in the dispute at House of Demos.",
+          "seed": "Sausage Seller, a loud street vendor of Athens who has pushed into the kitchen of Demos.",
           "tastes": {
             "likes": "a hot sausage, a loud voice, a fair shove",
             "sore": "smooth stewards with crumbs on their chins"
@@ -6040,7 +6053,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Strepsiades asks for help with the dispute at The Thinkery.",
+          "seed": "Strepsiades, an old countryman of Athens, sunk in debt by his son’s love of horses.",
           "text": "My son's horses eat better than I do, and their creditor wants his obols. My son says the Thinkery can explain why a horse brought home before the price was agreed was never bought at all.",
           "tastes": {
             "likes": "a quiet night, plain barley, a cheap donkey",
@@ -6061,7 +6074,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Horse Creditor has a stake in the dispute at The Thinkery.",
+          "seed": "Horse Creditor, a horse dealer of Athens who sold good horses to a young man on credit.",
           "tastes": {
             "likes": "obols counted out loud, a tally that agrees",
             "sore": "clever talk about why a ridden horse was never bought"
@@ -6088,7 +6101,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Philocleon asks for help with the dispute at The Juror's House.",
+          "seed": "Philocleon, an old Athenian juror so fond of trials that he holds court in his own kitchen.",
           "text": "I have a court right here in the kitchen, and the dog is charged with stealing cheese. My son says the accused ought to be allowed to eat while I count the votes, which shows how little he knows about juries.",
           "values": {
             "greek-story-aeschylus-eumenides-object": 5,
@@ -6117,7 +6130,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Bdelycleon has a stake in the dispute at The Juror's House.",
+          "seed": "Bdelycleon, son of the juror Philocleon, who would rather have his father home than in court.",
           "tastes": {
             "likes": "a father home for supper, a dog with a clean bowl",
             "sore": "courts that drag old men out before dawn"
@@ -6144,7 +6157,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Trygaeus asks for help with the dispute at The Divine Heights.",
+          "seed": "Trygaeus, an Attic vine grower who flew to heaven on a dung beetle to look for Peace.",
           "text": "War has buried Peace under these stones, and that beetle won't carry a goddess home. Lend me the rope for the farmers, or give it to Hermes and see what an immortal charges to look the other way.",
           "tastes": {
             "likes": "ripe grapes, a strong rope, farmers pulling together",
@@ -6165,7 +6178,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Hermes has a stake in the dispute at The Divine Heights.",
+          "seed": "Hermes, doorkeeper of heaven, left to mind the house of the gods and open to a small gift.",
           "values": {
             "greek-jurors-pay": 5,
             "greek-gold-cup": 6
@@ -6200,7 +6213,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Peisthetaerus asks for help with the dispute at The Hoopoe's Thicket.",
+          "seed": "Peisthetaerus, an Athenian who left the city and now plans a new one for the birds in the sky.",
           "text": "Put a city between earth and heaven and Zeus will have to ask our permission before he smells his supper. Let my builders string the smoke gate now, or let the Hoopoe hear what every sparrow in Greece thinks of the plan before they start.",
           "tastes": {
             "likes": "a wall built fast, good feathers, a toll on the smoke",
@@ -6221,7 +6234,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Hoopoe has a stake in the dispute at The Hoopoe's Thicket.",
+          "seed": "Hoopoe, once King Tereus and now a bird, who speaks for the flock in his thicket.",
           "tastes": {
             "likes": "every sparrow given a turn on the perch",
             "sore": "builders who start hammering before the flock has met"
@@ -6248,7 +6261,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Lysistrata asks for help with the dispute at Acropolis Treasury.",
+          "seed": "Lysistrata, an Athenian wife who leads the women on the Acropolis against the war.",
           "text": "The magistrate sent a wagon for the army’s pay. With the key in my hands I can keep the chest locked. Give it to Lampito if you want her to pledge one chest to hospitality. She can share a loaf now with whoever is at the table.",
           "tastes": {
             "likes": "a locked chest, women who hold the line",
@@ -6290,7 +6303,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Lampito keeps a table on the treasury steps and makes room for travelers.",
+          "seed": "Lampito, a Spartan woman who keeps a table for travelers on the treasury steps.",
           "values": {
             "greek-olive-branch": 6
           },
@@ -6317,7 +6330,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "The First Woman asks for help with the dispute at The Thesmophorion.",
+          "seed": "The First Woman, a wife of Athens and a speaker at the Thesmophoria, the women’s own festival.",
           "text": "Euripides fills the theatre with women who can't be trusted, then sends his kinsman here dressed as one of us to tell us we're the liars. Set Agathon's gown before the assembly, or hand it back and hear who told him to wear it.",
           "tastes": {
             "likes": "her turn to speak, a festival with no men in it",
@@ -6338,7 +6351,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Mnesilochus has a stake in the dispute at The Thesmophorion.",
+          "seed": "Mnesilochus, old kinsman of the poet Euripides, who does the poet’s awkward errands.",
           "tastes": {
             "likes": "his own beard, his own cloak, an easy way out",
             "sore": "errands that begin with a borrowed gown"
@@ -6365,7 +6378,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Aeschylus asks for help with the dispute at The Underworld Landing.",
+          "seed": "Aeschylus, a dead tragic poet of Athens, grand and heavy of phrase.",
           "text": "Dionysus is looking for a poet Athens can use, and Charon has room for one of us at an obol a head. Put the fare in my hand and I'll bring the city a chorus that can stand its ground, or give it to Euripides and listen to him cross-examine the oars.",
           "tastes": {
             "likes": "heavy words, a chorus that marches in step",
@@ -6386,7 +6399,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Euripides has a stake in the dispute at The Underworld Landing.",
+          "seed": "Euripides, a dead tragic poet of Athens, newly come below and fond of a clever argument.",
           "values": {
             "greek-story-aristophanes-thesmophoria-object": 5,
             "greek-oil-flask": 6
@@ -6421,7 +6434,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Praxagora asks for help with the dispute at The Assembly Hill.",
+          "seed": "Praxagora, an Athenian wife who leads the women of the Assembly, where the stores are now shared.",
           "text": "We voted to share the stores. Chremes brings his grain while our neighbor hides his barley and lines up for supper. I can open the pot to everyone now, or Chremes can call for the missing barley and set aside enough for tomorrow’s bakers.",
           "want": {
             "kind": "place",
@@ -6452,7 +6465,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Chremes has a stake in the dispute at The Assembly Hill.",
+          "seed": "Chremes, a careful citizen of Athens who brought his own grain to the common store.",
           "tastes": {
             "likes": "a grain scoop, a careful count, bread for tomorrow",
             "sore": "a pot scraped empty on the first night"
@@ -6479,7 +6492,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Chremylus asks for help with the dispute at The Attic Farm.",
+          "seed": "Chremylus, a poor and honest farmer of Attica who has the god Wealth as his guest.",
           "text": "Wealth can see now, and he means his coin for someone honest. I need seed before a field goes bare, but the informer says I owe him a coin for keeping quiet about my luck.",
           "tastes": {
             "likes": "seed in the furrow, an honest neighbor, a little luck",
@@ -6500,7 +6513,7 @@
             ]
           },
           "standoffs": false,
-          "seed": "Informer has a stake in the dispute at The Attic Farm.",
+          "seed": "Informer, a man of Athens who makes his living from lawsuits and other people’s secrets.",
           "tastes": {
             "likes": "other people's secrets, a quiet coin, a fat lawsuit",
             "sore": "farmers who get rich without telling him"
