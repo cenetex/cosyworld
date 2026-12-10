@@ -77,6 +77,8 @@ it("offers both shortest steps, then walks into the nearest fixed light one room
   const world = onTrail([stop(hollow), stop(arch), stop(bridge, false), stop(tarn, false)], 2);
   expect(action(world, "backtrack", hollow)).toBeDefined();
   const forward = cardActions(world, [bridge]).actions.find((a) => a.phase === "descend");
+  expect(forward.shown).toMatch(/Willowbrook Footbridge.*fire beside Mirror Tarn/i);
+  expect(cardActions(world, [hollow]).actions[0].shown).toMatch(/Fern's Hollow.*Moonlit Trail/i);
   const atBridge = step(world, forward);
   expect(action(atBridge, "backtrack", arch)).toBeUndefined();
   const atTarn = step(atBridge, action(atBridge, "descend", tarn));
@@ -88,6 +90,8 @@ it("offers both shortest steps, then walks into the nearest fixed light one room
 it("can back out through a dark stop when a monster blocks the nearer forward light", () => {
   const guard = { room: bridge, kind: "monster", monster: "wilderness-briar-boar", monsterCleared: false };
   const world = onTrail([stop(hollow), stop(arch), guard, stop(tarn)], 3);
+  expect(cardActions(world, [arch]).actions[0].shown).toMatch(/Sunken Archway.*Moonlit Trail/i);
+  expect(cardActions(world, [arch]).actions[0].shown).not.toMatch(/Mirror Tarn/);
   const back = step(world, action(world, "backtrack", arch));
   expect(action(back, "descend", bridge)).toBeUndefined();
   const farther = step(back, action(back, "backtrack", hollow));

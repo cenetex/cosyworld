@@ -5,7 +5,7 @@ import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
 import { academyQuestText } from "./rules.mjs";
 import { corpseAt, fateCardIds, fateCardOf, fateName, shadeUnseen } from "./rules.mjs";
-import { curseOffer, placeCraftOutput } from "./rules.mjs";
+import { curseOffer, placeCraftOutput, placeLightSource, travelLightRoutes } from "./rules.mjs";
 
 // The boxes shut at the player's place: the one list the rules keep (rules
 // 133, world/boxes.mjs). The hand draws each face down and the context
@@ -245,7 +245,23 @@ export const fateReason = (world, id) => {
     ? `${nameOf(card.holder)} holds the ${fateName(card.fate)} Curse.`
     : `${nameOf(card.holder)} is cursed with ${curse}.`;
 };
-const DARK_TRAIL = "Hold an uncovered lamp with oil, or invite its bearer to come with you. In darkness, follow the path toward light.";
+const LAMP_HELP = "Hold an uncovered lamp with oil, or invite its bearer to come with you.";
+const isWalkingAction = a => a.kind === "move" || (a.kind === "expedition" && ["descend", "backtrack"].includes(a.phase));
+function lightDirections(world, actor, steps) {
+  const routes = travelLightRoutes(world, actor, steps);
+  if (!routes.length) return "";
+  function sourceName(id) {
+    const source = placeLightSource(world, id);
+    if (source) return source.bearing;
+    const lampHere = world.items.lamp.lit && world.items.cloth?.holder !== "lamp" && itemPlace(world, "lamp") === id;
+    return `the ${lampHere ? "lamp" : "light"} at ${inSentence(id)}`;
+  }
+  if (routes.every(({ step, lights }) => lights.includes(step)))
+    return `You can see ${routes.map(({ step }) => sourceName(step)).join(" and ")}.`;
+  return routes.map(({ step, lights }) =>
+    `The path through ${inSentence(step)} leads toward ${lights.map(sourceName).join(" or ")}.`,
+  ).join(" ");
+}
 function playFromHand(world, cards, available) {
   const fated = cards.find((id) => fateCardOf(world, id));
   if (fated) {
@@ -257,17 +273,27 @@ function playFromHand(world, cards, available) {
     return { action: null, hint: fateReason(world, fated) };
   }
   const own = selectionPlay(world, cards, available);
-  if (own.action) return own;
   const actor = currentActor(world);
+  if (own.action) {
+    if (cards.length === 1 && isWalkingAction(own.action)) {
+      const bearing = lightDirections(world, actor, [own.action.target]);
+      if (bearing) return { action: { ...own.action, shown: bearing }, hint: bearing };
+    }
+    return own;
+  }
   const here = world.actors[actor].place;
   const dest = cards.find((id) => places[id] && id !== here);
   if (dest && cards.length <= 2 && cards.every((id) => available.includes(id)) &&
       !carriesTravelLamp(world, actor) && !sealedReason(world, dest) &&
       (wildernessDoorNeedsLamp(world, actor, dest) || (isWildernessRoom(here) && !hasTravelLight(world, actor) && journeyWays(world, actor).includes(dest)) ||
-        (visibleExits(world, here, actor, true).includes(dest) && !exits(world, here, actor, null, true).includes(dest))))
-    return { action: null, hint: here === "station" && dest === "pond" && world.actors.keeper.place === here &&
-      pondLampLoanOpen(world) && itemPlace(world, "lamp") === "pond"
-      ? "Talk to the keeper about the lamp at Black Pond." : DARK_TRAIL };
+        (visibleExits(world, here, actor, true).includes(dest) && !exits(world, here, actor, null, true).includes(dest)))) {
+    if (here === "station" && dest === "pond" && world.actors.keeper.place === here &&
+        pondLampLoanOpen(world) && itemPlace(world, "lamp") === "pond")
+      return { action: null, hint: "Talk to the keeper about the lamp at Black Pond." };
+    const steps = [...new Set(legalActions(world, actor).filter(isWalkingAction).map(a => a.target))];
+    const bearing = lightDirections(world, actor, steps);
+    return { action: null, hint: bearing ? `${bearing} ${LAMP_HELP}` : `${LAMP_HELP} In darkness, follow the path toward light.` };
+  }
   if (
     cards.length < 2 ||
     cards.length > 3 ||

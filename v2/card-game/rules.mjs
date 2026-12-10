@@ -45,7 +45,7 @@ export {
 } from "./world/ecosystem.mjs";
 export { pondLampLoanOpen } from "./pond-lamp-loan.mjs";
 export { alwaysDaylit, nightTrailDarkness, placeLightSource, unlitPath } from "./world/trail-light.mjs";
-export { visibleExits } from "./world/geography.mjs";
+export { travelLightRoutes, visibleExits } from "./world/geography.mjs";
 export { carriesTravelLamp, hasTravelLight } from "./world/items.mjs";
 export { placeCraftOutput } from "./pack-items.mjs";
 export { rumourWords } from "./world/rumours.mjs";

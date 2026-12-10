@@ -36,7 +36,7 @@ import { coordinateScenery } from "./elysium-coordinates.mjs";
 import { isNight } from "../level-tiers.mjs";
 import { carriesTravelLamp } from "./items.mjs";
 import { lampNeeded, pathIsLit } from "./trail-light.mjs";
-import { expeditionLocksExits, wildernessGateExits, wildernessScenery } from "./wilderness.mjs";
+import { expeditionLightRoutes, expeditionLocksExits, isWildernessRoom, wildernessDoor, wildernessGateExits, wildernessScenery } from "./wilderness.mjs";
 
 export const placeText = (s, place) =>
   [
@@ -92,23 +92,42 @@ export function exits(s, place, actor = null, previous = null, withGuide = false
 export function visibleExits(s, place, actor, withGuide = false, previous = null) {
   return travelExits(s, place, actor, previous, withGuide, true);
 }
-function stepsToLight(s, from, first, actor) {
+function nearestLight(s, from, first, actor) {
   let frontier = [first];
   const seen = new Set([from, first]);
   for (let steps = 1; frontier.length; steps++) {
+    const lights = frontier.filter(room => pathIsLit(s, room));
+    if (lights.length) return { step: first, steps, lights };
     const next = [];
     for (const room of frontier) {
-      if (pathIsLit(s, room)) return steps;
+      if (s.standoffs?.some(fight => fight.location === room)) continue;
       for (const to of travelExits(s, room, actor, null, false, true, false)) {
-        if (seen.has(to)) continue;
+        if (seen.has(to) || (isWildernessRoom(to) && wildernessDoor(room, to))) continue;
         seen.add(to);
         next.push(to);
       }
     }
     frontier = next;
   }
-  return Infinity;
+  return { step: first, steps: Infinity, lights: [] };
 }
+function nearestLightRoutes(s, here, paths, actor) {
+  const routes = paths.map(step => nearestLight(s, here, step, actor));
+  const nearest = Math.min(...routes.map(route => route.steps));
+  return routes.filter(route => route.lights.length && route.steps === nearest);
+}
+
+export function travelLightRoutes(s, actor, steps) {
+  const here = s.actors[actor].place;
+  if (!steps.length || here === "attic" || !lampNeeded(s, here) || carriesTravelLamp(s, actor)) return [];
+  if (expeditionLocksExits(s, here, actor))
+    return expeditionLightRoutes(s, actor).filter(route => steps.includes(route.step));
+  const lit = steps.filter(step => pathIsLit(s, step));
+  if (lit.length || here === "pond") return lit.map(step => ({ step, lights: [step] }));
+  // A mirror or enchanted return to the dark shore does not point to a light.
+  return nearestLightRoutes(s, here, steps.filter(step => step !== "attic" && step !== "pond"), actor);
+}
+
 function unassistedExits(s, here, open, actor) {
   if (!lighting || here === "attic") return open;
   if (transportPlace(here)) return open.filter(to => to === "pond" || isCourse(s, here, to, actor) || pathIsLit(s, to));
@@ -120,9 +139,7 @@ function unassistedExits(s, here, open, actor) {
     return pathIsLit(s, to);
   });
   if (lit.length || !lampNeeded(s, here) || here === "pond") return lit;
-  const distance = open.map(to => stepsToLight(s, here, to, actor));
-  const nearest = Math.min(...distance);
-  return Number.isFinite(nearest) ? open.filter((_, i) => distance[i] === nearest) : [];
+  return nearestLightRoutes(s, here, open, actor).map(route => route.step);
 }
 function travelExits(s, place, actor, previous, withGuide, light, allowTrailGate = light || !isNight(s)) {
   if (expeditionLocksExits(s, place, actor)) return [];

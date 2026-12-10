@@ -113,6 +113,36 @@ describe("night travel by lamplight", () => {
     expect(act(outside, { kind: "move", target: gate }).actors.vale.place).toBe(gate);
   });
 
+  it("names the next step and the reachable light on the doused trip home", () => {
+    const hollow = "greek-polynices-hollow", field = "greek-battlefield", gate = "greek-gate";
+    let world = act(at(field, 36), { kind: "talk", target: "greek-polynices-shade" });
+    holdLamp(world);
+    world = act(world, { kind: "move", target: hollow });
+    holdChoice(world, "vale", { item: null, revision: world.revision });
+    expect(cardActions(world, [field]).actions[0].shown).toMatch(/through the Exposed Battlefield.*torches at the Theban gate/i);
+    const blocked = { ...world, standoffs: [{ location: field }] };
+    expect(exits(blocked, hollow, "vale")).not.toContain(field);
+    const returned = reload(act(world, { kind: "move", target: field }));
+    expect(cardActions(returned, [hollow])).toMatchObject({ actions: [], hint: /torches at the Theban gate.*lamp/i });
+    expect(cardActions(returned, [gate]).actions[0].shown).toMatch(/torches at the Theban gate/i);
+    holdLamp(returned, "vale", 2);
+    expect(cardActions(returned, [hollow]).actions[0]).toMatchObject({ kind: "move", target: hollow });
+    expect(cardActions(returned, [hollow]).actions[0].shown).toBeUndefined();
+    expect(cardActions(at("pond"), ["station"]).actions[0].shown).toMatch(/Station lamps/);
+  });
+
+  it("offers both visible lights only once the way to the second light opens", () => {
+    const world = at("greek-battlefield", 36);
+    const grave = "greek-polynices-hollow", blocked = "greek-cithaeron";
+    Object.assign(world.items.lamp, { holder: grave, lit: true, fuelRooms: 2, fuel: 8 });
+    expect(cardActions(world, [blocked]).hint).toMatch(/torches at the Theban gate/i);
+    expect(cardActions(world, [blocked]).hint).not.toMatch(/Polynices/);
+    world.packs["greek-drama"].flags["greek-polynices-heard"] = true;
+    expect(cardActions(world, [blocked]).hint).toMatch(/torches at the Theban gate.*lamp at Polynices/i);
+    world.items.cloth.holder = "lamp";
+    expect(cardActions(world, [blocked]).hint).not.toMatch(/Polynices/);
+  });
+
   it("lets spare oil extend a journey when the lamp would go out", () => {
     let world = at(town);
     world.items.oil.holder = "vale";

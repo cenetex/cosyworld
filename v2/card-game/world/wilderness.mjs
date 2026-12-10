@@ -384,7 +384,7 @@ export function journeyDoors(s) {
     });
 }
 
-function stepsTowardLight(s, actor, exp) {
+export function expeditionLightRoutes(s, actor, exp = activeExpedition(s, actor)) {
   const here = s.actors[actor]?.place;
   if (!exp || exp.stops[exp.depth - 1]?.room !== here || !isWildernessRoom(here) ||
       pathIsLit(s, here) || hasTravelLight(s, actor)) return [];
@@ -401,7 +401,7 @@ function stepsTowardLight(s, actor, exp) {
       const leaving = exp.stops[depth - direction - 1];
       if (s.standoffs?.some((fight) => fight.location === leaving.room)) return false;
       if (direction === 1 && !leaving.monsterCleared && (leaving.kind ?? "monster") === "monster") return false;
-      if (pathIsLit(s, room)) lit.push(roomAt(exp.depth + direction));
+      if (pathIsLit(s, room)) lit.push({ step: roomAt(exp.depth + direction), lights: [room] });
       return true;
     });
     if (lit.length) return lit;
@@ -431,7 +431,7 @@ export function journeyWays(s, actor) {
   return [
     ...((exp.from === FAR_BANK || atWayOut(exp, layer)) ? [exp.from] : []),
     ...(next && next !== layer.room ? [next] : []),
-    ...(canBacktrack || stepsTowardLight(s, actor, exp).includes(previous) ? [previous] : []),
+    ...(canBacktrack || expeditionLightRoutes(s, actor, exp).some(route => route.step === previous) ? [previous] : []),
   ].filter((id) => entityActive(s, id));
 }
 
@@ -732,7 +732,7 @@ function fightOffer(s, actor, here, layer, offer) {
 // Actions offered at an open door and inside active wilderness expeditions.
 export function wildernessActions(s, actor, offer, company = [], stays = () => false) {
   const exp = activeExpedition(s, actor);
-  const towardLight = stepsTowardLight(s, actor, exp);
+  const towardLight = expeditionLightRoutes(s, actor, exp).map(path => path.step);
   const plays = journeyPlays(s, actor, offer, towardLight);
   const dark = !hasTravelLight(s, actor);
   const willing = company.filter(
