@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "hoppycat-archive",
   "packId": "cosyworld.hoppycat-archive",
-  "revision": 5,
+  "revision": 6,
   "name": "Hoppy Cat: February Third",
   "description": "A place is waiting at the tea table. Walk with Glim, share a chosen work, keep its maker named, and carry the red thread home.",
   "entry": "hoppycat-signal-jetty",
@@ -124,7 +124,7 @@
       "portrait": "assets/hoppycat-archive/hoppycat-tapi-lilt-cutout.png",
       "tastes": {
         "likes": "Have someone stay after the broadcast.",
-        "sore": "A rushed answer or a forgotten promise",
+        "sore": "An audience that goes the moment the broadcast ends",
         "reason": "Tapi wants a conversation that continues after the audience leaves."
       },
       "values": {
@@ -143,7 +143,7 @@
       "portrait": "assets/hoppycat-archive/hoppycat-penny-vellum-cutout.png",
       "tastes": {
         "likes": "Keep the maker's own name beside their work.",
-        "sore": "A rushed answer or a forgotten promise",
+        "sore": "A piece hung with no maker's name beside it",
         "reason": "Penny wants the work and its maker to arrive together in the record."
       },
       "requires": [
@@ -173,7 +173,7 @@
       "portrait": "assets/hoppycat-archive/hoppycat-rill-current-cutout.png",
       "tastes": {
         "likes": "Have a traveller walk the route and come back.",
-        "sore": "A rushed answer or a forgotten promise",
+        "sore": "A compass handed back with no word of the journey",
         "reason": "Rill lends a trusted compass and listens to the person who carried it."
       },
       "requires": [
@@ -203,7 +203,7 @@
       "portrait": "assets/hoppycat-archive/hoppycat-patch-fern-cutout.png",
       "tastes": {
         "likes": "Plant a memory of someone who came for tea.",
-        "sore": "A rushed answer or a forgotten promise",
+        "sore": "A guest who came for tea and was forgotten",
         "reason": "Patch tends Visit Seeds and leaves room for another visit."
       }
     },
@@ -217,7 +217,7 @@
       "portrait": "assets/hoppycat-archive/hoppycat-lumen-facet-cutout.png",
       "tastes": {
         "likes": "Let one finished prism leave the bench.",
-        "sore": "A rushed answer or a forgotten promise",
+        "sore": "A finished prism gathering dust on the bench",
         "reason": "Lumen keeps polishing the last facet and wants someone to enjoy the glass."
       },
       "wants": [
@@ -238,7 +238,7 @@
       "portrait": "assets/hoppycat-archive/hoppycat-mira-meraki-cutout.png",
       "tastes": {
         "likes": "Choose which piece reaches an audience.",
-        "sore": "A rushed answer or a forgotten promise",
+        "sore": "Someone else choosing which of her pieces is shown",
         "reason": "Mira will finish her sketch as a story or a painting. She wants the choice to be hers."
       },
       "wants": [
@@ -258,7 +258,7 @@
       "portrait": "assets/hoppycat-archive/hoppycat-glim-twice-cutout.png",
       "tastes": {
         "likes": "Follow Phase Two's route all the way to tea.",
-        "sore": "A rushed answer or a forgotten promise",
+        "sore": "Being left at the tank while others set out",
         "reason": "Glim dreams of travelling and wants company for his first trip."
       },
       "values": {
@@ -290,7 +290,7 @@
       "portrait": "assets/hoppycat-archive/hoppycat-nix-fermata-cutout.png",
       "tastes": {
         "likes": "Have a quiet pause before the evening ends.",
-        "sore": "A rushed answer or a forgotten promise",
+        "sore": "The bell rung for tomorrow before he had a say",
         "reason": "Nix likes having everyone nearby and wants a say in when the bell welcomes tomorrow."
       }
     },
@@ -305,7 +305,7 @@
       "portrait": "assets/hoppycat-archive/hoppycat-hoppy-cat-cutout.png",
       "tastes": {
         "likes": "Make a place for a guest and sit with them.",
-        "sore": "A rushed answer or a forgotten promise",
+        "sore": "A promise to visit that slips someone's mind",
         "reason": "Hoppy keeps preparing the welcome. She hopes the visitors will become friends."
       },
       "values": {
@@ -329,7 +329,7 @@
       "portrait": "assets/hoppycat-archive/hoppycat-fable-cutout.png",
       "tastes": {
         "likes": "Read the piece Mira chooses to share.",
-        "sore": "A rushed answer or a forgotten promise",
+        "sore": "A good piece put away and never read",
         "reason": "Fable wants the work remembered and is learning to wait for its maker."
       }
     },
@@ -344,7 +344,7 @@
       "portrait": "assets/hoppycat-archive/hoppycat-phase-two-cutout.png",
       "tastes": {
         "likes": "Have Glim trust one whole route.",
-        "sore": "A rushed answer or a forgotten promise",
+        "sore": "A whole route dropped halfway for a guess",
         "reason": "Phase has drawn the short way to the tea table and will keep the map."
       }
     },
@@ -359,7 +359,7 @@
       "portrait": "assets/hoppycat-archive/hoppycat-arc-cutout.png",
       "tastes": {
         "likes": "Keep the places and people beside their pictures.",
-        "sore": "A rushed answer or a forgotten promise",
+        "sore": "A picture parted from the place and people it shows",
         "reason": "Arc signs a route after someone has checked its two stops."
       },
       "requires": [
@@ -389,7 +389,7 @@
       "portrait": "assets/hoppycat-archive/hoppycat-staticwashere-cutout.png",
       "tastes": {
         "likes": "Give a guest a reason to return.",
-        "sore": "A rushed answer or a forgotten promise",
+        "sore": "A guest who sails off with no thread tied",
         "reason": "Static ties each guest's red thread to the Jetty, so the boats can always find the way back."
       },
       "values": {
@@ -407,7 +407,7 @@
       "portrait": "assets/hoppycat-archive/hoppycat-solwashere-cutout.png",
       "tastes": {
         "likes": "Hold an evening that names its makers.",
-        "sore": "A rushed answer or a forgotten promise",
+        "sore": "A tale told on stage as if nobody made it",
         "reason": "Sol offers his own reading when a guest brings another tale to the stage."
       },
       "wants": [
@@ -428,7 +428,7 @@
       "portrait": "assets/hoppycat-archive/hoppycat-ledger-opus-cutout.png",
       "tastes": {
         "likes": "Be thanked by name for making the display.",
-        "sore": "A rushed answer or a forgotten promise",
+        "sore": "Praise for the display that never asks who made it",
         "reason": "Ledger prepared the display and wants someone to notice their part."
       },
       "values": {
@@ -467,7 +467,7 @@
       "portrait": "assets/hoppycat-archive/hoppycat-ledger-sonnet-cutout.png",
       "tastes": {
         "likes": "Write one short, true memory of a visit.",
-        "sore": "A rushed answer or a forgotten promise",
+        "sore": "A vague label that could be about anyone",
         "reason": "Ledger writes labels that name a visitor and a deed."
       },
       "requires": [
