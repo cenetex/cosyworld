@@ -1,5 +1,4 @@
-import { levelTier, tiers } from "./level-tiers.mjs";
-import { homeOf } from "./world/home.mjs";
+import { homeOf, levelTier, tiers } from "./rules.mjs";
 
 const actor = "greek-tiresias";
 const roles = ["neutral", "happy", "sad", "strike", "brace", "hit", "sleep"];

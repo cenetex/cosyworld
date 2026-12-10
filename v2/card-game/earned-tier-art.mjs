@@ -1,8 +1,6 @@
 import { humanAvatar } from "./human-cast.mjs";
 import { levelTier } from "./level-tiers.mjs";
 import { levelOf } from "./want.mjs";
-import { hasTierArt } from "./tiresias-art.mjs";
-import { solarForm } from "./solar-forms.mjs";
 import { residentForm } from "./world/forms.mjs";
 import { POLYNICES_GRAVE } from "./world/polynices-ritual.mjs";
 import { people, things, places } from "./world/catalog.mjs";
@@ -18,7 +16,7 @@ export function earnedTierArt(before, after) {
     if (
       kind === "avatar" &&
       (level >= (authoredForms[card]?.level ?? Infinity) ||
-        residentForm(after, card) || hasTierArt(card) || solarForm(after, card))
+        residentForm(after, card))
     ) return;
     const { name, text, packId = "core" } = definition;
     const art = definition[field] || fallback;

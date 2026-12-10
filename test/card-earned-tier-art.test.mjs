@@ -43,7 +43,7 @@ it("measures item and place progress from the same levels that the cards display
 });
 
 it("keeps authored tier portraits out of the paid queue", () => {
-  const id = "greek-tiresias";
+  const id = "hoppycat-arc";
   const world = (level) => ({ actors: { [id]: { level: rankOf(level) } }, packs: {} });
-  expect(cards(world(5), world(6))).toEqual([]);
+  expect(cards(world(14), world(15))).toEqual([]);
 });
