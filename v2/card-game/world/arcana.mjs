@@ -37,7 +37,6 @@ import {
   MAX_QUESTS,
   owesGiving,
   recordOf,
-  lastCollectedCards,
   rewardPending,
   STARTER,
   tarotCardLevel,
@@ -607,6 +606,23 @@ export function offerDreamReading(s, traveler, say) {
     cast: [traveler], witnesses: [traveler], consequence: true,
   });
   return true;
+}
+
+// Older saves kept the receipt for each Collect, but sorted their collection by ID.
+export function lastCollectedCards(world, traveler) {
+  const record = world.actors[traveler]?.arcana;
+  if (record?.lastCards) return [...record.lastCards];
+  const earned = Object.keys(tarotLevels(world, traveler));
+  if (earned.length < 2) return earned;
+  const receipts = new Map(earned.map((id) => [`${nameOf(traveler)} collects ${nameOf(id)}.`, id]));
+  const recent = new Set();
+  for (let i = world.log.length - 1; i >= 0 && recent.size < 3; i--) {
+    const entry = world.log[i];
+    if (entry.kind !== "action" || entry.verb !== "accept" || entry.actorId !== traveler || entry.generated) continue;
+    const id = receipts.get(entry.text);
+    if (id) recent.add(id);
+  }
+  return [...recent].reverse();
 }
 
 export function acceptTarot(s, traveler, index, say = () => {}) {

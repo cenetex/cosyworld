@@ -1,4 +1,3 @@
-import { nameOf } from "./catalog.mjs";
 import data from "../arcana.json" with { type: "json" };
 import { LEVEL_CAP, trackLevel } from "../level-tiers.mjs";
 import { humanAvatar, humanPresent } from "../human-cast.mjs";
@@ -60,23 +59,6 @@ export const tarotLevels = (s, id) => {
     record = actor?.arcana;
   return record?.cards ? { ...record.cards } : seedCards(actor, record);
 };
-
-// Older saves kept the receipt for each Collect, but sorted their collection by ID.
-export function lastCollectedCards(world, traveler) {
-  const record = world.actors[traveler]?.arcana;
-  if (record?.lastCards) return [...record.lastCards];
-  const earned = Object.keys(tarotLevels(world, traveler));
-  if (earned.length < 2) return earned;
-  const receipts = new Map(earned.map((id) => [`${nameOf(traveler)} collects ${nameOf(id)}.`, id]));
-  const recent = new Set();
-  for (let i = world.log.length - 1; i >= 0 && recent.size < 3; i--) {
-    const entry = world.log[i];
-    if (entry.kind !== "action" || entry.verb !== "accept" || entry.actorId !== traveler || entry.generated) continue;
-    const id = receipts.get(entry.text);
-    if (id) recent.add(id);
-  }
-  return [...recent].reverse();
-}
 
 export const tarotCardLevel = (s, id, card) => tarotLevels(s, id)[card] ?? 0;
 

@@ -107,6 +107,20 @@ export function createTableAudio({
     sfx[method](...args);
     reading[method](...args);
   };
+  let tableVerse = false;
+  const listenerSound = {
+    verse(id) {
+      if (!musicEnabled || fighting()) return;
+      tableVerse = reading.verse(id);
+      if (tableVerse) syncMusicCue();
+    },
+    end() {
+      if (!tableVerse) return;
+      tableVerse = false;
+      reading.stop();
+      syncMusicCue();
+    },
+  };
   function playReading(seen) {
     const first = !revealed;
     revealed = seen.filter(isTarotArtKey).map((key) => key.slice("tarot-art:".length));
@@ -180,7 +194,7 @@ export function createTableAudio({
   window.addEventListener("pagehide", () => setAll("setHidden", true));
   window.addEventListener("pageshow", hideAudio);
   return {
-    music, hum, sfx, holdMusicForTitle, musicHasStarted, syncMusicCue, ringHeard, humRoom, playReading,
+    music, hum, sfx, holdMusicForTitle, musicHasStarted, syncMusicCue, ringHeard, humRoom, playReading, listenerSound,
     setCombatCue(active) {
       combatCue = active;
       if (active) reading.stop();

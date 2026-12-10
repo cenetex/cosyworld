@@ -108,6 +108,7 @@ import { rememberLocalUpgrades, wearLocalUpgrades } from "./scarves.mjs";
 import { carryUpgrades } from "./local-carry.mjs";
 import { coveredText, coveredTextReader, markWaking } from "./speech-knowledge.mjs";
 import { battleMusicDue } from "./music-cues.mjs";
+import { watchListenerTable } from "./listener-reading.mjs";
 import { createTableAudio } from "./table-audio.mjs";
 import { recedeBackdrop } from "./combat-backdrop.mjs";
 import { createCharacterSpeech, createVoiceHistory, voicedLine as voicedSceneLine, voiceLineIdentity } from "./character-speech.mjs";
@@ -969,12 +970,13 @@ updateSoundButton();
 $("voice-retry").onclick = () => characterSpeech.retry();
 const {
   music, hum, sfx, holdMusicForTitle, musicHasStarted, syncMusicCue,
-  ringHeard, humRoom, setCombatCue, setLossCue, clearCombatCues, playReading,
+  ringHeard, humRoom, setCombatCue, setLossCue, clearCombatCues, playReading, listenerSound,
 } = createTableAudio({
   audio: $("room-music"), toggle: $("music-toggle"), status: $("music-status"),
   volume: $("music-volume"), settings: $("settings-screen"), speech: $("speech-row"),
   getWorld: () => world, sharedSession, sharedWorldId, saveKey: SAVE_KEY, voicesEnabled: soundEnabled,
 });
+const syncListenerTable = watchListenerTable($("stage"), listenerSound);
 let leavingReading = false;
 const leaveReading = () => { leavingReading = true; };
 const narrator = createNarrator({
@@ -2075,7 +2077,7 @@ function render() {
   listenerCardHeld = listenerCardPending();
   const newOffer = !previousOffer && visibleListenerCard();
   const tarots = levelCards(world);
-  const dreamHand = tarots.filter((card) => card.choice && card.dream).map(entryIdOf);
+  const dreamChoices = tarots.filter((card) => card.choice && card.dream), dreamHand = dreamChoices.map(entryIdOf);
   const dreaming = dreamHand.length > 0;
   const wasDreaming = document.body.dataset.cardSpread === "dream";
   if (dreaming !== wasDreaming) {
@@ -2083,6 +2085,7 @@ function render() {
     if (dreaming) document.body.dataset.cardSpread = "dream";
     else delete document.body.dataset.cardSpread;
   }
+  syncListenerTable(world, currentActor(world), sharedWorldId ?? SAVE_KEY, dreamChoices);
   const withheld = withheldTarot(tarots);
   const liveQuests = [
     ...tarots.filter((card) => card.face !== "down"),

@@ -150,6 +150,10 @@ export function createTarotReading({
   }
 
   return {
+    verse(id) {
+      const clip = data.cards[id];
+      return Boolean(clip) && play([clip.file]);
+    },
     reveal(revealed) {
       try {
         const intro = !introPlayed && !take;
