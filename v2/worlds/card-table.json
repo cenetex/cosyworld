@@ -55,7 +55,7 @@
         "packs": [
           "wilderness"
         ],
-        "reachedBy": ["cottage", "hoppy", "sea", "elysium"]
+        "reachedBy": ["cottage", "sea", "elysium"]
       },
       "school": {
         "name": "Ruby High: First Bell",

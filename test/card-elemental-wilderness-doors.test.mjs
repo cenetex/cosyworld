@@ -5,10 +5,10 @@ import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/c
 
 const entrances = [
   ["earth", "forest-trail"],
-  ["water", "hoppycat-signal-jetty"],
+  ["water", "greek-well"],
   ["wind", "solar-cloud-landing"],
   ["fire", "willows-camp"],
-  ["aether", "elysium-observatory"],
+  ["aether", "elysium-keystone-ledge"],
 ];
 const enter = w => legalActions(w, "vale").find(a => a.phase === "enter");
 const step = (w, a) => {
@@ -52,29 +52,29 @@ it.each(entrances)("opens and returns through the %s carving", (element, host) =
 });
 
 it("each independent host can keep the wilderness open", () => {
-  for (const only of ["hoppy", "cottage", "sea", "shore"]) {
-    const off = ["cottage", "hoppy", "sea", "shore"].filter(host => host !== only);
+  for (const only of ["cottage", "sea", "shore"]) {
+    const off = ["cottage", "sea", "shore"].filter(host => host !== only);
     expect(groupAwake(off, "wilderness"), only).toBe(true);
   }
-  expect(groupAwake(["cottage", "hoppy", "sea", "shore"], "wilderness")).toBe(false);
+  expect(groupAwake(["cottage", "sea", "shore"], "wilderness")).toBe(false);
 });
 
 it("returns the traveler to their own host when the wilderness closes", () => {
-  const { w, orb } = atDoor("water", "hoppycat-signal-jetty", 4);
+  const { w, orb } = atDoor("water", "greek-well", 4);
   w.items[orb].holder = w.actors.vale.place;
   const inside = step(w, enter(w));
   const closed = step(inside, { kind: "pack", pack: "wilderness", enable: false });
-  expect(closed.actors.vale.place).toBe("hoppycat-signal-jetty");
+  expect(closed.actors.vale.place).toBe("greek-well");
   expect(closed.wilderness.active.vale).toBeUndefined();
 });
 
 it("takes the party out of the clearing when its home world closes", () => {
-  const { w, orb } = atDoor("water", "hoppycat-signal-jetty", 4);
+  const { w, orb } = atDoor("water", "greek-well", 4);
   w.items[orb].holder = w.actors.vale.place;
   const inside = step(w, enter(w));
   const { room, monster } = inside.wilderness.active.vale.stops[0];
   inside.actors.keeper.place = room;
-  const closed = step(inside, { kind: "pack", pack: "hoppy", enable: false });
+  const closed = step(inside, { kind: "pack", pack: "sea", enable: false });
   expect(closed.actors.vale.place).not.toBe(room);
   expect(entityActive(closed, closed.actors.vale.place)).toBe(true);
   expect(closed.actors.keeper.place).toBe(closed.actors.vale.place);

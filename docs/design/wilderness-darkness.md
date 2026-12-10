@@ -1,6 +1,6 @@
 # Wilderness doors and darkness
 
-A good night journey gives the traveler a decision on the last charge. Vale can raise the lamp to search one more clearing, stow it and walk toward a known light, or wait for dawn. The six painted fires and lanterns in the Wilderness make those decisions depend on the ground. Preserve the three-charge lamp and put the pressure on distance.
+A good night journey gives the traveler a decision on the last charge. Vale can raise the lamp to search one more clearing, stow it and retrace the steps to the last light, or wait for dawn. The six painted fires and lanterns in the Wilderness make those decisions depend on the ground. Preserve the three-charge lamp and put the pressure on distance.
 
 ## What other games contribute
 
@@ -13,12 +13,12 @@ A good night journey gives the traveler a decision on the last charge. Vale can 
 | Element | Where the carving belongs | Where the orb first becomes available | Terrain in its solo draw |
 | --- | --- | --- | --- |
 | Earth | Oak roots on Moonlit Trail | A seeded road | Woodland, meadow, ruin |
-| Water | The boat rail at Hoppy Cat’s Signal Jetty | A depth-one clearing reward | Tarn, meadow |
+| Water | The stone lip of the Theban Market Well | A depth-one clearing reward | Tarn, meadow |
 | Wind | The streamer at Solar Temple’s Cloud Landing | A depth-two clearing reward | Tundra, alpine |
 | Fire | The embers at the Willows’ River Camp | A depth-three clearing reward | Woodland, tarn |
-| Aether | The sighting rings inside Elysium’s Still Observatory | A rarer depth-three clearing reward | Ruin, tundra, alpine |
+| Aether | The ring-shaped plinth at Keystone Ledge in Elysium | A rarer depth-three clearing reward | Ruin, tundra, alpine |
 
-Each orb has its own item, empty socket and star-filled carving. Lay it at the matching door to open a seeded excursion. Extra orbs mix terrain and raise the level of finds. The trail remembers its entrance. Aether’s carving is inside the observatory, so reaching it uses Elysium’s own routes. Charon’s voyage keeps its separate entrance. Signal Jetty is present across Hoppy Cat’s stories. The Water Garden can be absent.
+Each orb has its own item, empty socket and star-filled carving. Lay it at the matching door to open a seeded excursion. Extra orbs mix terrain and raise the level of finds. The trail remembers its entrance. Aether’s carving stands beside the plinth on Keystone Ledge, so reaching it uses Elysium’s own routes. Charon’s voyage keeps its separate entrance. Both the well and the ledge have room for a door within the three-way map limit.
 
 ## What three charges buy
 
@@ -32,6 +32,6 @@ I dealt the normal entry action for seeds 1–48 at each door, with just its own
 | Fire | 17 of 48 | 1 | 3–4 |
 | Aether | 15 of 48 | 3 | 3–6 |
 
-Earth seed 3 deals Sunken Archway, Blossom Meadow, Fern’s Hollow and Willowbrook Footbridge before the lantern at Whispering Glade. A full lamp supports three free choices into darkness. A fourth dark step needs spare oil, daylight or a legal bearing toward a reachable light. That is a good reason to pack oil for a familiar door. Fire offers several small pools of safety, with the risk of a guardian between them. Orb rarity measures how hard a door is to discover. It can lead to a gentler journey.
+Earth seed 3 deals Sunken Archway, Blossom Meadow, Fern’s Hollow and Willowbrook Footbridge before the lantern at Whispering Glade. A full lamp supports three free choices into darkness. Going farther into that fourth dark clearing requires spare oil or daylight. Running dry sends Vale back along the trail already walked, even when the next clearing has a fire. That is a good reason to pack oil for a familiar door. Fire offers several small pools of safety, with the risk of a guardian between them. Orb rarity measures how hard a door is to discover. It can lead to a gentler journey.
 
 For playtesting, watch the first visit to Moonlit Trail. When the third charge runs out, can a new player name the light they can walk toward? If they can, leave the distance alone. If they cannot, improve that bearing before changing fuel capacity.

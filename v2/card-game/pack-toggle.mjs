@@ -99,6 +99,7 @@ export function togglePack(s, action, actor, api) {
   for (const g of ORDER)
     if (groupAwake(off, g) && !groupAwake(next, g))
       for (const pack of GROUPS[g].packs) scatter(s, pack, api);
+  scatterWildernessLoot(s);
   return {
     text: `${name} goes quiet. Everyone and everything from elsewhere there is scattered.`,
   };
