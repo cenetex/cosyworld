@@ -44,7 +44,6 @@ pub(super) fn schema_sqlite(c: &Connection) -> rusqlite::Result<()> {
       CREATE INDEX IF NOT EXISTS card_full_scenes_room ON card_full_scenes(world,room,seq);
       CREATE TABLE IF NOT EXISTS card_full_packs(hash TEXT PRIMARY KEY,revision TEXT NOT NULL,content TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS card_full_rules(seq INTEGER PRIMARY KEY AUTOINCREMENT,version TEXT NOT NULL);
-      CREATE TABLE IF NOT EXISTS card_grave_rituals(grave TEXT PRIMARY KEY,offerings TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS card_full_elysium_receipts(world TEXT NOT NULL,resident TEXT NOT NULL,scattered INTEGER NOT NULL,returned INTEGER,PRIMARY KEY(world,resident));
     ")?;
     if let Some(path) = file_path {
@@ -198,6 +197,9 @@ pub(super) fn view_readonly(
     if behind || w.version != engine::version() || w.pack.as_deref() != Some(content::current()) {
         return Ok(None);
     }
+    if super::grave_ritual::pending(&tx, &w.game)?.is_some() {
+        return Ok(None);
+    }
     if expire_due(&tx, id, &w, now)? || super::full::guild::idle_due(&tx, id, u, now)? {
         return Ok(None);
     }
@@ -250,16 +252,17 @@ pub(super) fn world(c: &Connection, id: &str, now: i64) -> Result<World> {
             content::save(c)?;
             upgrade["pack"] = json!(content::current());
             commit(c, id, &mut w, upgrade, now)?;
-            return Ok(w);
-        }
-        if w.pack.as_deref() != Some(content::current()) {
+        } else if w.pack.as_deref() != Some(content::current()) {
             content::save(c)?;
             let repack = json!({"op":"repack", "from":w.pack, "to":content::current(), "revision":content::REVISION});
             commit(c, id, &mut w, repack, now)?;
-            return Ok(w);
-        }
-        if seq > checkpoint_seq {
+        } else if seq > checkpoint_seq {
             checkpoint(c, id, &w, seq)?;
+        }
+        if let Some(chain) = super::grave_ritual::pending(c, &w.game)? {
+            let command = json!({"op":"grave_ritual","offerings":chain});
+            w.apply(&command)?;
+            record(c, id, &w, &command, now)?;
         }
         return Ok(w);
     }
@@ -310,7 +313,11 @@ pub(super) fn commit_play(
     now: i64,
 ) -> Result<(Value, Option<Value>)> {
     let surface = take_surface(&mut command);
+    let before = super::grave_ritual::level(&w.game);
     let result = w.apply(&command)?;
+    if command["op"] == "play" {
+        super::grave_ritual::played(c, &mut w.game, before, &mut command)?;
+    }
     if let Some(surface) = surface {
         command["surface"] = surface;
     }

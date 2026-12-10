@@ -104,7 +104,15 @@ impl World {
             .map_err(str::to_owned)
     }
     pub fn apply(&mut self, command: &Value) -> Result<Value> {
-        self.apply_with(command, &mut engine::reduce_journal)
+        if command["op"] == "grave_ritual" {
+            super::grave_ritual::install(&mut self.game, &command["offerings"])?;
+            return Ok(json!({}));
+        }
+        let result = self.apply_with(command, &mut engine::reduce_journal)?;
+        if let Some(chain) = command.get("graveOfferings") {
+            super::grave_ritual::install(&mut self.game, chain)?;
+        }
+        Ok(result)
     }
 
     pub(super) fn apply_with(

@@ -182,7 +182,7 @@ pub(super) struct Draw {
     skip: Vec<String>,
 }
 
-type Job = (&'static str, Value, String, String, i64, i64);
+pub(super) type Job = (&'static str, Value, String, String, i64, i64);
 
 fn prepare(state: &AppState, user: &str, input: &Draw, now: i64) -> Result<Job> {
     super::valid_id(&input.world)?;
@@ -224,7 +224,7 @@ fn prepare(state: &AppState, user: &str, input: &Draw, now: i64) -> Result<Job> 
     Ok((kind, data.clone(), slot, words, day, current))
 }
 
-async fn paint(
+pub(super) async fn paint(
     state: &AppState,
     user: &str,
     card: &str,
