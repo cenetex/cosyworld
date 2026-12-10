@@ -89,6 +89,7 @@ test("the keeper tells the same call at the Station without Pip and the lead wai
   assert.equal(s.crossings[crossing].discovered, false);
   assert.equal(met(s).length, 0);
 
+  choose(s, "lamp");
   s = reload(act(s, { kind: "move", target: "pond" }));
   const ids = availableCards(s), table = tableQuests(s, "vale", ids);
   const lead = table.find((entry) => entry.owner === "keeper");

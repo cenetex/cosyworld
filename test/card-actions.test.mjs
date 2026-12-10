@@ -23,6 +23,7 @@ function meeting() {
   const world = createWorld();
   world.actors.moth.place = "station";
   world.items.lamp.holder = "vale";
+  world.actors.vale.heldItem = "lamp";
   return world;
 }
 const kinds = (world, cards) =>

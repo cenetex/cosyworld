@@ -30,6 +30,7 @@ function together() {
   const world = createWorld();
   world.actors.moth.place = "station";
   world.items.lamp.holder = "vale";
+  holdChoice(world, "vale", { item: "lamp", revision: world.revision });
   world.actors.moth.want = { kind: "place", target: "pond", since: 0, refusals: 0 };
   return world;
 }

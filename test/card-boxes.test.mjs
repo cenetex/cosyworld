@@ -462,7 +462,7 @@ describe("a lock for two", () => {
       expect(next.actors.ash.xp).toBe(world.actors.ash.xp);
       expect(next.actors.mara.xp).toBe(world.actors.mara.xp);
       // Walking out and in again pays nothing more.
-      const out = act(next, { kind: "move", target: "pond" }, "ash");
+      const out = act(next, { kind: "move", target: "behind-station" }, "ash");
       const back = act(out, { kind: "move", target: "station" }, "ash");
       expect(back.actors.ash.xp).toBe(next.actors.ash.xp);
       expect(back.actors.mara.xp).toBe(next.actors.mara.xp);

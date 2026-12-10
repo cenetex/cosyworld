@@ -53,15 +53,20 @@ const castContext = (world, action = null) => ({
 });
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const wantPlace = (target) => ({ kind: "place", target, since: 0, refusals: 0 });
-// Vale, Pip and the keeper at the station. Each named resident wants to be
-// at the pond, so it leaves on the next play; the others stay put.
+// A solo leaver carries the lamp to the pond. Two residents can each take
+// the daylight path behind the station.
 function leavingStation(...leavers) {
   const world = createWorld();
   for (const id of ["wittgenstein", "baudrillard"])
     Object.assign(world.actors[id], { place: "attic", want: null });
+  const destination = leavers.length === 2 ? "behind-station" : "pond";
+  if (leavers.length === 1) {
+    world.items.lamp.holder = leavers[0];
+    world.actors[leavers[0]].heldItem = "lamp";
+  }
   for (const id of ["moth", "keeper"]) {
     world.actors[id].place = "station";
-    world.actors[id].want = leavers.includes(id) ? wantPlace("pond") : null;
+    world.actors[id].want = leavers.includes(id) ? wantPlace(destination) : null;
   }
   return world;
 }
@@ -122,7 +127,7 @@ describe("entity memories and model text", () => {
     });
     world = endStandoff(world);
     Object.assign(world.items.lamp, { fuel: 4, fuelRooms: 1 });
-    world = act(world, { kind: "move", target: "station" });
+    world = act(world, { kind: "move", target: "attic" });
     expect(lamp(world)).toMatchObject({
       "lamp-flame": false,
     });
@@ -345,7 +350,7 @@ describe("entity memories and model text", () => {
         }),
     });
     narrator.changed();
-    world = act(world, { kind: "move", target: "pond" });
+    world = act(world, { kind: "move", target: "behind-station" });
     narrator.changed();
     world = act(world, "wait");
     narrator.changed();
@@ -997,8 +1002,8 @@ describe("witnessed departures and conversation continuity", () => {
     const next = applyGeneratedText(world, context, response(context));
     const departed = next.log.filter((e) => e.generated && e.arrivalFrom);
     expect(departed.map((e) => [e.actorId, e.locationId])).toEqual([
-      ["moth", "pond"],
-      ["keeper", "pond"],
+      ["moth", "behind-station"],
+      ["keeper", "behind-station"],
     ]);
     for (const line of departed)
       expect(line.cast).toEqual(expect.arrayContaining(["moth", "keeper"]));
@@ -1012,6 +1017,7 @@ describe("witnessed departures and conversation continuity", () => {
     let world = createWorld();
     world.actors.moth.place = "station";
     world.items.lamp.holder = "moth";
+    world.actors.moth.heldItem = "lamp";
     // Vale outranks Pip, so Pip braces rather than answering with words,
     // which would end the standoff.
     world.actors.vale.xp = 3;
@@ -1061,6 +1067,7 @@ describe("speech grounding in resolved card plays", () => {
     world.actors.moth.place = "station";
     world.actors.moth.want = wantPlace("pond");
     world.items.lamp.holder = "vale";
+    world.actors.vale.heldItem = "lamp";
     return world;
   };
 
@@ -1078,6 +1085,8 @@ describe("speech grounding in resolved card plays", () => {
       generated,
     );
     world.actors.moth.want = wantPlace("pond");
+    world.items.lamp.holder = "moth";
+    world.actors.moth.heldItem = "lamp";
     world = act(world, "wait");
     const next = narrativeContext(world),
       outcome = next.outcome;
