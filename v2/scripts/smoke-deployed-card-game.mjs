@@ -1,9 +1,35 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { setTimeout } from "node:timers/promises";
 import { publicAssets } from "../card-game/public-assets.mjs";
 
 const ASSET_CHECK_CONCURRENCY = 8;
+const retryable = new Set([
+  "ECONNRESET",
+  "ETIMEDOUT",
+  "UND_ERR_SOCKET",
+  "UND_ERR_CONNECT_TIMEOUT",
+]);
+
+async function download(url, { headers, timeout }) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(url, {
+        headers,
+        signal: AbortSignal.timeout(timeout),
+      });
+      return { response, bytes: Buffer.from(await response.arrayBuffer()) };
+    } catch (error) {
+      const temporary = error.name === "TimeoutError" || retryable.has(error.cause?.code);
+      if (!temporary || attempt === 3)
+        throw new Error(`${url}: failed to download`, { cause: error });
+      console.warn(`${url}: ${error.cause?.code || error.name}; retrying download`);
+      await setTimeout(500 * attempt);
+    }
+  }
+}
+
 const targets = process.argv.slice(2);
 const known =
   process.env.COSYWORLD_SMOKE_MANIFEST &&
@@ -14,11 +40,12 @@ const { version } = JSON.parse(
 );
 for (const target of targets) {
   const base = new URL(target);
-  const metadataResponse = await fetch(new URL("/meta", base), {
-    signal: AbortSignal.timeout(15_000),
-  });
+  const { response: metadataResponse, bytes: metadata } = await download(
+    new URL("/meta", base),
+    { timeout: 15_000 },
+  );
   assert.equal(metadataResponse.status, 200, `${base.origin}: metadata status`);
-  const meta = await metadataResponse.json();
+  const meta = JSON.parse(metadata.toString());
   assert.equal(meta.version, version, `${base.origin}: metadata release`);
   if (meta.commit && process.env.GITHUB_SHA) {
     assert(
@@ -62,9 +89,9 @@ for (const target of targets) {
     );
     const local = new URL(`../card-game/${source || file}`, import.meta.url);
     const etag = known && !existsSync(local) && `"${known[`card-game/${file}`].sha256}"`;
-    const response = await fetch(url, {
+    const { response, bytes } = await download(url, {
       headers: etag ? { "if-none-match": etag } : {},
-      signal: AbortSignal.timeout(30_000),
+      timeout: 30_000,
     });
     assert.equal(response.status, etag ? 304 : 200, `${url}: status`);
     assert.equal(
@@ -78,7 +105,7 @@ for (const target of targets) {
     );
     if (etag) return;
     const expected = (await readFile(local)).subarray(offset);
-    let actual = Buffer.from(await response.arrayBuffer());
+    let actual = bytes;
     if (file === "index.html")
       actual = Buffer.from(
         actual
@@ -87,9 +114,9 @@ for (const target of targets) {
       );
     assert(actual.equals(expected), `${url}: differs from this release`);
     if (file.endsWith(".mp3")) {
-      const range = await fetch(url, {
+      const { response: range, bytes: prefix } = await download(url, {
         headers: { Range: "bytes=0-2" },
-        signal: AbortSignal.timeout(30_000),
+        timeout: 30_000,
       });
       assert.equal(range.status, 206, `${url}: range status`);
       assert.equal(
@@ -97,7 +124,7 @@ for (const target of targets) {
         `bytes 0-2/${expected.length}`,
       );
       assert(
-        Buffer.from(await range.arrayBuffer()).equals(expected.subarray(0, 3)),
+        prefix.equals(expected.subarray(0, 3)),
         `${url}: MP3 source bytes`,
       );
     }
@@ -108,11 +135,12 @@ for (const target of targets) {
       while (queue.length) await checkAsset(queue.shift());
     }),
   );
-  const health = await fetch(new URL("/health", base), {
-    signal: AbortSignal.timeout(15_000),
-  });
+  const { response: health, bytes: healthBody } = await download(
+    new URL("/health", base),
+    { timeout: 15_000 },
+  );
   assert.equal(health.status, 200, `${base.origin}: health status`);
-  assert.equal((await health.json()).ok, true, `${base.origin}: health`);
+  assert.equal(JSON.parse(healthBody.toString()).ok, true, `${base.origin}: health`);
   console.log(
     `${base.origin}: card game ${version}, all ${publicAssets.length} files match, service healthy`,
   );

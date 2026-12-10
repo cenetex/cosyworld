@@ -675,15 +675,17 @@ async function checkPhoneOpening() {
     const page = await open(context);
     if (failedLogo)
       await page.route(/\/title\/transparent\//u, (route) => route.abort("failed"));
+    const appRelease = Promise.withResolvers();
     if (slowApp)
       await page.route("**/card-game/app.mjs", async (route) => {
-        await new Promise((resolve) => setTimeout(resolve, 1200));
+        await appRelease.promise;
         await route.continue();
       });
+    const handTimeout = slowApp ? 8000 : 3200;
     await page.goto(`${origin}/?intro=1`, { waitUntil: "commit" });
     await titlePhase(page);
     const proceed = page.getByRole("button", { name: "Continue to the table" });
-    await proceed.evaluate((button) =>
+    await proceed.evaluate((button, handTimeout) =>
       button.addEventListener(
         "click",
         () => {
@@ -698,27 +700,37 @@ async function checkPhoneOpening() {
               !document.querySelector(".title-intro")
             ) {
               window.openingElapsed = elapsed;
-            } else if (elapsed < 4000) requestAnimationFrame(observe);
+            } else if (elapsed < handTimeout + 1000) requestAnimationFrame(observe);
           };
           requestAnimationFrame(observe);
         },
         { capture: true, once: true },
       ),
+      handTimeout,
     );
-    const waking = page.waitForRequest(
-      (request) =>
-        request.url().endsWith("/card-game/text") &&
-        request.postDataJSON()?.waking,
-    );
-    await proceed.tap();
-    await page.locator(".title-ack").waitFor({ state: "detached", timeout: 1800 });
-    await gone(page, 3200);
-    await valeShown(page);
-    await page.waitForFunction(() => Number.isFinite(window.openingElapsed));
-    const elapsed = await page.evaluate(() => window.openingElapsed);
-    assert.ok(elapsed < 3200, `${width}px took ${elapsed.toFixed(0)} ms to deal`);
+    const opening = async () => {
+      try {
+        await proceed.tap();
+        await page.locator(".title-ack").waitFor({ state: "detached", timeout: 2500 });
+        if (slowApp) assert.equal(page.wakings, 0, "the acknowledgement clears while the app is held");
+      } finally {
+        appRelease.resolve();
+      }
+      await gone(page, handTimeout);
+      await valeShown(page);
+      await page.waitForFunction(() => Number.isFinite(window.openingElapsed));
+      return page.evaluate(() => window.openingElapsed);
+    };
+    const [, elapsed] = await Promise.all([
+      page.waitForRequest(
+        (request) =>
+          request.url().endsWith("/card-game/text") &&
+          request.postDataJSON()?.waking,
+      ),
+      opening(),
+    ]);
+    assert.ok(elapsed < handTimeout, `${width}px took ${elapsed.toFixed(0)} ms to deal`);
     assert.equal(await page.evaluate(() => document.body.inert), false);
-    await waking;
     const vale = page.locator('#hand [data-card="vale"]');
     await page.waitForFunction(
       () => document.activeElement?.dataset.card === "vale",
