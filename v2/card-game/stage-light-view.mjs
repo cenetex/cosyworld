@@ -30,7 +30,7 @@ function paintWindows(stage, windows) {
   const panes = windows
     .map((polygon) => `<polygon points="${polygon.replaceAll("%", "")}" />`)
     .join("");
-  const glass = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none" fill="#10203b">${panes}</svg>`;
+  const glass = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none" fill="#294975">${panes}</svg>`;
   stage.style.setProperty("--outside-glass", `url("data:image/svg+xml,${encodeURIComponent(glass)}")`);
 }
 

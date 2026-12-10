@@ -149,16 +149,33 @@ export const LIGHT_TINTS = {
 };
 
 const css = (n) => Number(n.toFixed(3));
-// The CSS custom properties the stage grade reads.
+// Match the shader's hard-light grade on its reference midtone.
+function hardLightRgb(tint) {
+  return tint.map((v) => {
+    const mid = 0.42;
+    const channel = v <= 1 ? v / 2 : 0.5 + (v - 1) * mid / (2 * (1 - mid));
+    return Math.round(255 * channel);
+  }).join(" ");
+}
+function poolGradient({ x, y, r, tint, on }) {
+  const color = hardLightRgb(LIGHT_TINTS[tint] || LIGHT_TINTS.lamp);
+  const stops = [0, 0.25, 0.5, 0.75, 1].map((distance) => {
+    const opacity = smooth(on * smooth(1 - distance));
+    return `rgb(${color} / ${css(opacity)}) ${distance * 100}%`;
+  });
+  const center = `calc(var(--art-left) + var(--art-w) * ${x / 100}) calc(var(--art-top) + var(--art-h) * ${y / 100})`;
+  return `radial-gradient(circle calc(var(--art-h) * ${r}) at ${center}, ${stops.join(", ")})`;
+}
 export function lightStyle(light) {
   const pool = light.pools?.[0];
-  const [r, g, b] = light.shade.map((v) => Math.round(v * 255));
+  const gradients = (light.pools || []).filter((p) => p.on > 0).map(poolGradient).reverse();
   return {
-    "--tod-shade": `rgb(${r} ${g} ${b})`,
+    "--tod-shade": `rgb(${hardLightRgb(light.shade)})`,
+    "--light-pools": gradients.join(", ") || "none",
     "--tod-desat": String(css(light.desat)),
     "--tod-vignette": String(css(light.vignette)),
     "--tod-figure": `brightness(${css(light.light)}) saturate(${css(light.saturate)})`,
-    // The CSS grade lifts the first pool; the shader draws them all.
+    // The trail vignette follows the first (portable) pool.
     "--light-x": String((pool?.x ?? 50) / 100),
     "--light-y": String((pool?.y ?? 50) / 100),
     "--light-r": String(pool?.r ?? 0.3),

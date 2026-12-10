@@ -84,7 +84,8 @@ describe("stage time of day", () => {
 
   it("writes the CSS grade", () => {
     expect(lightStyle(lightAt(12))).toEqual({
-      "--tod-shade": "rgb(255 255 255)",
+      "--tod-shade": "rgb(128 128 128)",
+      "--light-pools": "none",
       "--tod-desat": "0",
       "--tod-vignette": "0",
       "--tod-figure": "brightness(1) saturate(1)",
@@ -103,6 +104,22 @@ describe("stage light pools", () => {
     expect(nightness(19)).toBeGreaterThan(0);
   });
 
+  it("projects both fixtures and the portable light into the CSS painting in shader order", () => {
+    const pools = [
+      { x: 20, y: 40, r: 0.22, tint: "lamp", on: 1 },
+      { x: 55, y: 10, r: 0.13, tint: "signal", on: 1 },
+      { x: 70, y: 65, r: 0.35, tint: "fire", on: 0.5 },
+      { x: 80, y: 65, r: 0.2, tint: "lamp", on: 0 },
+    ];
+    const style = lightStyle({ ...lightAt(0), pools });
+    const layers = style["--light-pools"].split("radial-gradient(").slice(1);
+    expect(layers).toHaveLength(3);
+    expect(layers[0]).toContain("var(--art-h) * 0.35");
+    expect(layers[0]).toContain("var(--art-w) * 0.7");
+    expect(layers[1]).toContain("rgb(160 83 71 / 1)");
+    expect(layers[2]).toContain("var(--art-top) + var(--art-h) * 0.4");
+    expect(style["--light-x"]).toBe("0.2");
+  });
   it("keeps authored light conservative and in the painting", () => {
     const garden = placeLight("forest-garden");
     expect(garden.stars).toHaveLength(4);
