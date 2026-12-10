@@ -388,7 +388,7 @@ describe("cosmetic upgrades travel with the traveler (#1873)", () => {
     // after a met want, would only wait.
     start.actors.keeper.want = {
       kind: "place",
-      target: "pond",
+      target: "behind-station",
       since: start.turn,
       refusals: 0,
     };

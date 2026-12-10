@@ -173,9 +173,10 @@ describe("the attic opening and saved pond journeys", () => {
     world.sharedVersion = 1;
     world.controlledActors = humanAvatarIds;
     world.presentActors = humanAvatarIds;
-    world.items.lamp.lit = true;
     for (const avatar of humanAvatars)
       world.items[avatar.item.id].holder = "pond";
+    world.items.lamp.holder = "vale";
+    world.actors.vale.heldItem = "lamp";
     world.items["boardyai-calling-card"].holder = "pond";
     expect(doorway).toBe("behind-station");
     const neighbors = [];

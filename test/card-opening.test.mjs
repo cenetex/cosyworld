@@ -356,7 +356,7 @@ describe("dousing the lamp in the attic", () => {
     expect(knownActors(s)).toEqual(["vale"]);
     s = decodeSave(encodeSave(s));
     expect(exits(s, "attic")).toEqual(["pond"]);
-    expect(exits(s, "station")).toEqual(["pond", "behind-station"]);
+    expect(exits(s, "station")).toEqual(["behind-station"]);
     expect(availableCards(s)).toContain("pond");
     expect(availableCards(s)).not.toContain("station");
     expect(cardPlay(s, ["pond"]).action.kind).toBe("move");
@@ -409,11 +409,13 @@ describe("dousing the lamp in the attic", () => {
       expect(s.actors.keeper.want).toMatchObject({ target: "bell" });
       const xp = (id) => s.actors[id].xp ?? 0;
       const before = { moth: xp("moth"), keeper: xp("keeper") };
-      // The lamp is what Pip wants; trading it for the cloth meets the want.
+      // Pip trades at the Station and carries the lamp into the dark.
       s = act(s, "trade", { item: "lamp", target: "moth" });
       expect(s.log.some((e) => e.turn === s.turn && e.verb === "trade")).toBe(
         true,
       );
+      expect(s.actors.moth.place).toBe("pond");
+      expect(s.items.lamp).toMatchObject({ holder: "moth", lit: true });
       expect(xp("moth")).toBeGreaterThan(before.moth);
       // The keeper fetches the bell on its own turn.
       expect(s.items.bell.holder).toBe("keeper");

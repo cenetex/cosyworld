@@ -48,7 +48,8 @@ describe("playing the world through cards", () => {
     const s = createWorld(),
       before = encodeSave(s);
     expect(cardPlay(s, ["lamp"]).action.kind).toBe("take");
-    expect(cardPlay(s, ["pond"]).action.kind).toBe("move");
+    expect(cardPlay(s, ["pond"]).action).toBeFalsy();
+    expect(cardPlay(s, ["behind-station"]).action.kind).toBe("move");
     expect(cardPlay(s, ["attic"]).action).toBeNull();
     expect(cardPlay(s, ["station"]).action.kind).toBe("wait");
     expect(cardPlay(s, ["lamp", "bell"])).toEqual(cardPlay(s, ["lamp"]));
@@ -88,23 +89,25 @@ describe("playing the world through cards", () => {
     expect(s.log.some((e) => e.verb === "talk" && e.targetId === "moth")).toBe(
       true,
     );
+    s = cards(s, "moth", "pond");
+    expect(s.actors.moth.place).toBe("pond");
     const xp = s.actors.moth.xp;
     s = cards(s, "lamp", "moth");
     expect(s.items.lamp.holder).toBe("moth");
     // The lamp is Pip's want: Pip meets it and trusts the giver.
     expect(s.actors.moth.xp).toBeGreaterThan(xp);
     expect(s.actors.moth.trust.vale).toBe(1);
-    s = cards(s, "station");
-    // Pip rests where his want was met instead of heading home.
-    expect(s.actors.moth.place).toBe("station");
-    expect(s.actors.vale.place).toBe("station");
+    s = cards(s, "pond");
+    // Pip rests where his want was met.
+    expect(s.actors.moth.place).toBe("pond");
+    expect(s.actors.vale.place).toBe("pond");
   });
   it("lets a current-place card put down a carried item", () => {
     let s = createWorld();
     s.items.bell.holder = "vale";
     s = cards(s, "bell", "station");
     expect(s.items.bell.holder).toBe("station");
-    expect(cardPlay(s, ["bell", "pond"])).toEqual(cardPlay(s, ["bell"]));
+    expect(cardPlay(s, ["bell", "behind-station"])).toEqual(cardPlay(s, ["bell"]));
   });
   it("takes a grounded bell and offers no manual lamp lighting action", () => {
     const s = createWorld();
@@ -119,10 +122,10 @@ describe("playing the world through cards", () => {
   });
   it("has no ring for a carried bell and offers no cloth cover", () => {
     const start = createWorld();
-    start.items.cloth.holder = "pond";
+    start.items.cloth.holder = "behind-station";
     let s = cards(start, "bell");
     expect(cardPlay(s, ["bell"]).action).toBeUndefined();
-    s = cards(s, "pond");
+    s = cards(s, "behind-station");
     expect(cardPlay(s, ["bell", "cloth"]).action).toBeNull();
   });
   it("honors the owner's answer and carrying space for card handovers", () => {

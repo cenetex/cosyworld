@@ -332,7 +332,8 @@ describe("card standoffs", () => {
     expect(legalActions(s).some((a) => a.kind === "move")).toBe(false);
     s = act(s, "wait");
     expect(s.standoffs).toEqual([]);
-    s = act(s, "move", "pond");
+    s = act(s, "move", "behind-station");
+    expect(s.actors.vale.place).toBe("behind-station");
     expect(s.items.lamp.holder).toBe("moth");
   });
   it("has no bystanders: anyone present joins at the next play", () => {
