@@ -72,6 +72,9 @@ const note = (s, id, text) => {
 // otherwise it stays used up.
 function tryBack(s, id, holder) {
   if (gone(s, id)) return false;
+  // Replenishment can start on the next turn after someone offers this exact portion.
+  const offering = s.polynicesRitual?.deliveries.at(-1);
+  if (offering?.item === id && offering.turn === s.turn) return false;
   bringBack(s, id, holder);
   // A sealed item comes home shut, which is still in play (rules 133).
   if (entityEnabled(s, id) || (packThings[id].sealed && entityShown(s, id)))
