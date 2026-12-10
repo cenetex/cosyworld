@@ -109,7 +109,7 @@ pub(super) fn played(
     if !valid(candidate) {
         return Ok(());
     }
-    if (before, after) == (0, 3) || (before, after) == (3, 4) {
+    if (before, after) == (0, 3) {
         c.execute(
             "INSERT OR IGNORE INTO card_grave_rituals(grave,offerings) VALUES(?,?)",
             params![CARD, candidate.to_string()],
@@ -216,6 +216,10 @@ mod tests {
     fn a_foreign_third_delivery_cannot_buy_an_uncommon_grave() {
         let c = Connection::open_in_memory().unwrap();
         crate::card_shared::art::schema(&c).unwrap();
+        let mut already_buried = buried(true);
+        already_buried["polynicesRitual"]["deliveries"] = json!([{"item":already_buried["polynicesRitual"]["offerings"][0], "by":"vale","turn":10}]);
+        played(&c, &mut already_buried, 3, &mut json!({"op":"play"})).unwrap();
+        assert_eq!(canonical(&c).unwrap(), None);
         let mut first = buried(false);
         let chain = first["polynicesRitual"]["offerings"].clone();
         let mut foreign = first.clone();
@@ -228,7 +232,6 @@ mod tests {
             .collect::<Vec<_>>();
         ritual["deliveries"] = json!(receipts);
         ritual["acceptedBy"] = json!(["vale"]);
-        // An imported advanced world cannot establish the server chain at a milestone.
         played(&c, &mut foreign, 5, &mut json!({"op":"play"})).unwrap();
         assert_eq!(canonical(&c).unwrap(), None);
         played(&c, &mut first, 0, &mut json!({"op":"play"})).unwrap();

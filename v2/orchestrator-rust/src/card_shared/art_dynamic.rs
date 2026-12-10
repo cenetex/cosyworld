@@ -26,7 +26,6 @@ fn lease(
     now: i64,
     limit: i64,
 ) -> Result<Option<(String, String, art_draw::Job)>> {
-    // Fast path for an empty queue. The conditional writes below arbitrate races.
     let pick = "SELECT j.card,j.slot,j.revision,j.kind,j.definition,j.instruction FROM card_dynamic_art j
         WHERE (j.tried=0 OR j.tried<?1) AND NOT EXISTS(SELECT 1 FROM card_art_drawings d
           WHERE d.card=j.card AND d.slot=j.slot AND ((d.sha IS NOT NULL AND d.revision>=j.revision) OR (d.sha IS NULL AND d.at>=?1)))
