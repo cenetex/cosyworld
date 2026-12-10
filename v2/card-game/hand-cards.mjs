@@ -147,6 +147,7 @@ export function createHandCards({
   choose,
   dropQueuedPlay,
   returnToLive,
+  dreamReady,
   commitAction,
   render,
 }) {
@@ -160,7 +161,7 @@ export function createHandCards({
       const button = frame.querySelector(".card");
       const picked = getQuestOpen() === frame.dataset.questId;
       frame.dataset.raised = button.dataset.picked = String(picked);
-      if (button.dataset.ready !== "true")
+      if (button.hasAttribute("aria-pressed"))
         button.setAttribute("aria-pressed", String(picked));
       syncHandStack(frame, frame.dataset.questId);
       applyPackFrame(frame, frame.dataset.questId);
@@ -630,7 +631,8 @@ export function createHandCards({
     if (tell) tellCard(el, tell);
     el.dataset.picked = String(picked);
     if (id === LISTENER_CARD) el.dataset.ready = String(quest.ready);
-    if (!quest.ready) el.setAttribute("aria-pressed", String(picked));
+    const dreamChoice = quest.choice && quest.dream;
+    if (!quest.ready && !dreamChoice) el.setAttribute("aria-pressed", String(picked));
     el.setAttribute(
       "aria-label",
       covered ? "A face-down card" : questLabel(quest, near),
@@ -649,6 +651,20 @@ export function createHandCards({
     );
     el.addEventListener("click", () => {
       if (finishCardReveal(id) || selectionBlocked()) return;
+      if (dreamChoice) {
+        if (!el.isConnected || !dreamReady()) return;
+        const currentWorld = getWorld();
+        const live = questEntry(id)?.quest;
+        if (!live?.dream || !live.choice) return;
+        const action = legalActions(currentWorld).find(
+          (offer) => offer.kind === "accept" && offer.tarot === live.index && offer.take,
+        );
+        if (!action) return;
+        sleepView.readFrom(el, currentWorld, live.actor);
+        if (getReviewing()) returnToLive();
+        commitAction(action, currentWorld.revision);
+        return;
+      }
       const packKind = packTapKind({
         packHas: pack.has(id),
         meeting: meetingCard(id),

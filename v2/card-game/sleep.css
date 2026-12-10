@@ -53,9 +53,6 @@ body[data-card-spread]:not(:has(#settings-screen[open])) main > .dialogue {
   transform: none;
   width: min(860px, calc(100% - 24px));
 }
-#speech-row[data-choose-dream] .speech-line:disabled {
-  opacity: 1;
-}
 body[data-card-spread] #hand {
   --card-height: min(300px, 34dvh, calc((100vw - 48px) / 2));
   --fan-overlap: 0px;

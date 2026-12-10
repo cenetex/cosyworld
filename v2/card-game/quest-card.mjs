@@ -255,6 +255,8 @@ export const questHeading = (quest) =>
 
 export function questLabel(quest, near, caption, known = () => true) {
   if (quest.face === "offered") return quest.ready ? `${quest.heading} from the Listener` : "View the Listener's card offer";
+  if (quest.choice && quest.dream)
+    return quest.face === "up" ? `Dream ${nameOf(quest.target)}` : `Dream the ${quest.face === "locked" ? "locked" : "hidden"} card`;
   if (quest.choice) return `Choose 1 of ${quest.choices ?? 3}: ${caption}`;
   if (quest.turnable) return "Turn over the face-down card";
   if (quest.face === "down") return "A face-down card";
