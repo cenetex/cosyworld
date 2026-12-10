@@ -17,7 +17,7 @@ function atBattlefield() {
   world.crossings["pond-greek-harbor"].discovered = true;
   world.actors.vale.place = FIELD;
   world.actors["greek-antigone"].place = FIELD;
-  world.turn = world.revision = 36;
+  world.turn = world.revision = 12;
   return world;
 }
 const flagMet = (world, key) =>
@@ -25,7 +25,7 @@ const flagMet = (world, key) =>
 
 describe("the Cithaeron road from the Exposed Battlefield", () => {
   it.each(["vale", "greek-antigone"])(
-    "stays open for %s before and after Polynices is buried",
+    "stays open in daylight for %s before and after Polynices is buried",
     (actor) => {
       const world = atBattlefield();
       expect(flagMet(world, "greek-burial-performed")).toBe(false);

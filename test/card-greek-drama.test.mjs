@@ -3,6 +3,8 @@ import "./helpers/still-cast.mjs";
 import { THEBES_ARGOS, endWar } from "./helpers/greek-wars.mjs";
 import { selectLamp } from "./fixtures/card-attic-opening.mjs";
 import { fillLampFuel } from "../v2/card-game/lamp-state.mjs";
+import { isNight } from "../v2/card-game/level-tiers.mjs";
+import { isRoadPlace } from "../v2/card-game/world/wilderness.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import { ajaxTalk } from "./helpers/greek-ajax.mjs";
 import {
@@ -140,6 +142,10 @@ function move(world, target, planned = false) {
       turn < 4 && !exits(world, "greek-ship", "vale").includes(target);
       turn++
     )
+      world = act(world, "wait");
+  }
+  if (isRoadPlace(here) || isRoadPlace(target)) {
+    while (isNight(world) && !exits(world, here, "vale").includes(target))
       world = act(world, "wait");
   }
   standAside(world, "move", { target });

@@ -30,7 +30,8 @@ import { nameOf, places } from "./catalog.mjs";
 import { baseExits, stationCandidates, limitedExits } from "./station.mjs";
 import { wayfinderExit } from "./elysium-travel.mjs";
 import { coordinateScenery } from "./elysium-coordinates.mjs";
-import { expeditionLocksExits, wildernessGateExits, wildernessScenery } from "./wilderness.mjs";
+import { hasTravelLight } from "./items.mjs";
+import { expeditionLocksExits, isRoadPlace, isWildernessRoom, wildernessGateExits, wildernessScenery } from "./wilderness.mjs";
 
 export const placeText = (s, place) =>
   [
@@ -78,7 +79,16 @@ function rawOrdinaryExits(s, place, actor, previous, withGuide) {
 function ordinaryExits(s, place, actor, previous, withGuide) {
   return limitedExits(s, place, rawOrdinaryExits(s, place, actor, previous, withGuide));
 }
+const trail = (place) => isRoadPlace(place) || isWildernessRoom(place);
 export function exits(s, place, actor = null, previous = null, withGuide = false) {
+  return travelExits(s, place, actor, previous, withGuide, hasTravelLight(s, actor ?? currentActor(s)));
+}
+
+// Keep otherwise open paths in the hand so the player can see why travel waits.
+export function visibleExits(s, place, actor, withGuide = false) {
+  return travelExits(s, place, actor, null, withGuide, true);
+}
+function travelExits(s, place, actor, previous, withGuide, light) {
   if (expeditionLocksExits(s, place, actor)) return [];
   const ways = [...ordinaryExits(s, place, actor, previous, withGuide)];
   // A guardable way, and the way back through it (rules 100).
@@ -89,10 +99,11 @@ export function exits(s, place, actor = null, previous = null, withGuide = false
     humanRoomAvailable(s, actor, to) &&
     personalRouteOpen(s, place, to, actor || currentActor(s)) &&
     (carriesCurse(s, actor) || (!guardOf(s, place, to, actor) && !gateHeld(s, place, to, actor)) || homeUnlockedByShade(s, to) || homeUnlockedByShade(s, place));
-  const admitted = limitedExits(s, place, ways.filter(usable));
+  const open = limitedExits(s, place, ways.filter(usable));
+  const admitted = light ? open : trail(place) ? [] : open.filter((to) => !trail(to));
   const portal = wayfinderExit(s, place, actor);
   if (portal && usable(portal) && !admitted.includes(portal)) admitted.push(portal);
-  for (const gateTo of wildernessGateExits(s, place, actor || currentActor(s)))
+  if (light) for (const gateTo of wildernessGateExits(s, place, actor || currentActor(s)))
     if (usable(gateTo) && !admitted.includes(gateTo)) admitted.push(gateTo);
   return admitted;
 }
@@ -117,7 +128,7 @@ export function sealedWays(s, actor = currentActor(s)) {
       // 133); `exits` still uses `entityActive`, so it cannot be entered.
       .filter((r) => entityShown(s, r.to) && entityActive(s, here));
   if (!ways.length) return [];
-  const open = [...exits(s, here, actor), ...riverVoyages(s, here, actor).map(({ target }) => target)],
+  const open = [...visibleExits(s, here, actor), ...riverVoyages(s, here, actor).map(({ target }) => target)],
     seen = new Set();
   return ways
     .filter((r) => !open.includes(r.to))

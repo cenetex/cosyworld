@@ -14,7 +14,7 @@ import { hostile } from "./factions.mjs";
 import { rangeOf } from "../resident-home.mjs";
 import { levelOf } from "../want.mjs";
 import { nameOf, theName, things } from "./catalog.mjs";
-import { exits } from "./geography.mjs";
+import { exits, visibleExits } from "./geography.mjs";
 import { homeOf } from "./home.mjs";
 import { carried as carriedItems, rootHolder } from "./items.mjs";
 import { guestHarmed } from "./office.mjs";
@@ -183,7 +183,7 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
   // A guard beaten at its post is knocked through the way it guards, even
   // a third time: its home is the post (rules 100).
   const gate = gatePost(here) && gateGuardIds().includes(loser) ? gatePost(here) : null;
-  const onward = gate && exits(s, here, loser).filter((next) => next !== s.actors[winner].cameFrom && !isCourse(s, here, next, loser));
+  const onward = gate && visibleExits(s, here, loser).filter((next) => next !== s.actors[winner].cameFrom && !isCourse(s, here, next, loser));
   const post = gate ? { from: here, to: onward.includes(gate.to) ? gate.to : onward[0] } : guardPost(loser, s);
   const knocked = Boolean(post?.to) &&
     post.from === here && (gate || !wayLifted(s, post.from, post.to)) && entityActive(s, post.to);

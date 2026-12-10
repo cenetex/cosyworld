@@ -1,4 +1,6 @@
 import { entityActive, packThings } from "../pack-registry.mjs";
+import { isNight } from "../level-tiers.mjs";
+import { heldItem } from "../held-item.mjs";
 import { wearsShield } from "../guard-shields.mjs";
 
 // Shallow holder walks avoid allocating a cycle-detection set.
@@ -50,3 +52,7 @@ export const shining = (s) =>
   entityActive(s, "lamp") &&
   s.items.lamp.lit &&
   s.items.lamp.fuel > 0;
+
+export const hasTravelLight = (s, actor) =>
+  !isNight(s) || Boolean(actor && s.items?.lamp?.holder === actor && shining(s) &&
+    s.items.cloth?.holder !== "lamp" && heldItem(s, actor) === "lamp");

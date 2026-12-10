@@ -1,5 +1,5 @@
 import { FAR_BANK, FARE, LANDING, aetherShade } from "./rules.mjs";
-import { journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
+import { hasTravelLight, isWildernessRoom, visibleExits, journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
@@ -72,7 +72,7 @@ export function availableCards(world) {
     items
       .filter((id) => world.items[id].holder === holder)
       .flatMap((id) => [id, ...after(id)]);
-  const destinations = [...new Set([...exits(world, here, player, null, true), ...journeyWays(world, player)])].filter(
+  const destinations = [...new Set([...visibleExits(world, here, player, true), ...journeyWays(world, player)])].filter(
     (place) =>
       !world.presentActors ||
       world.presentActors.filter((id) => world.actors[id]?.place === place)
@@ -245,6 +245,7 @@ export const fateReason = (world, id) => {
     ? `${nameOf(card.holder)} holds the ${fateName(card.fate)} Curse.`
     : `${nameOf(card.holder)} is cursed with ${curse}.`;
 };
+const DARK_TRAIL = "Hold a lit, uncovered lamp or wait until dawn.";
 function playFromHand(world, cards, available) {
   const fated = cards.find((id) => fateCardOf(world, id));
   if (fated) {
@@ -256,8 +257,16 @@ function playFromHand(world, cards, available) {
     return { action: null, hint: fateReason(world, fated) };
   }
   const own = selectionPlay(world, cards, available);
+  if (own.action) return own;
+  const actor = currentActor(world);
+  const here = world.actors[actor].place;
+  const dest = cards.find((id) => places[id] && id !== here);
+  if (dest && cards.length <= 2 && cards.every((id) => available.includes(id)) &&
+      !hasTravelLight(world, actor) && !sealedReason(world, dest) &&
+      ((isWildernessRoom(here) && journeyWays(world, actor).includes(dest)) ||
+        (visibleExits(world, here, actor, true).includes(dest) && !exits(world, here, actor, null, true).includes(dest))))
+    return { action: null, hint: DARK_TRAIL };
   if (
-    own.action ||
     cards.length < 2 ||
     cards.length > 3 ||
     invitationTarget(world, cards)

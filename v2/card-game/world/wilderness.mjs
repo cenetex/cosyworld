@@ -35,7 +35,7 @@ import {
 import { markCrossed, packDiscovered, runHash } from "../pack-rules.mjs";
 import { nameOf, places, theName } from "./catalog.mjs";
 import { heldInClearingLoot } from "./gems.mjs";
-import { carried as carriedItems, heldMatch } from "./items.mjs";
+import { carried as carriedItems, hasTravelLight, heldMatch } from "./items.mjs";
 import { isDoomCard } from "./prophecy.mjs";
 import { dayOf, hear } from "./rumours.mjs";
 import { rollDepthLoot, scatterPackLootTables } from "./loot.mjs";
@@ -686,18 +686,25 @@ function fightOffer(s, actor, here, layer, offer) {
   };
 }
 
+const trailSteps = new Set(["descend", "backtrack", "blaze-gate", "retreat", "return-rescue"]);
+
 // Actions offered at an open door and inside active wilderness expeditions.
 
 export function wildernessActions(s, actor, offer, company = [], stays = () => false) {
   const plays = journeyPlays(s, actor, offer);
+  const dark = !hasTravelLight(s, actor);
+  const needsLamp = (play) => dark && (play.phase === "enter" || play.phase === "follow-rescue" ||
+    (isWildernessRoom(s.actors[actor].place) && trailSteps.has(play.phase)));
   const willing = company.filter(
     (id) => !stays(id) || (isWildernessMonster(id) && (s.actors[id].trust?.[actor] ?? 0) > 0),
   );
   const party = plays
     .filter((play) => play.phase === "enter" || (play.phase === "descend" && !aetherRoom(play.target)))
     .flatMap((play) => {
+      const walkers = needsLamp(play) ? willing.filter((id) => hasTravelLight(s, id)) : willing;
+      if (!walkers.length) return [];
       const stop = arrivalStop(s, actor, play);
-      return willing.filter((id) => stop.monsterCleared || stop.monster !== id).map((id) => {
+      return walkers.filter((id) => stop.monsterCleared || stop.monster !== id).map((id) => {
         const ask = offer(
           "accompany",
           actor,
@@ -712,7 +719,7 @@ export function wildernessActions(s, actor, offer, company = [], stays = () => f
         return ask;
       });
     });
-  return [...plays, ...party];
+  return [...plays.filter((play) => !needsLamp(play)), ...party];
 }
 
 function arrivalStop(s, actor, play) {

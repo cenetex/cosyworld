@@ -9,6 +9,7 @@ import { wantsWeavingSupply } from "../pack-items.mjs";
 import { recitalContext } from "../pack-recital.mjs";
 import { anchored, entityActive, packActorIds, packDefinitions, packGiveChoice, packTalkChoice } from "../pack-registry.mjs";
 import { hasTemperament } from "../pack-rules.mjs";
+import { isNight } from "../level-tiers.mjs";
 import { DAY_TURNS, needsEscort } from "../resident-home.mjs";
 import { residentAsleep } from "../resident-sleep.mjs";
 import { questFor, toldWant } from "../talk-quest.mjs";
@@ -199,8 +200,9 @@ export function accompanyDecision(s, actor, companion, destination, _routeApprov
             : item && ["eat", "bring"].includes(want.step?.verb)
               ? want.step.at
               : null;
+  const traveler = s.items.lamp?.holder === companion ? companion : actor;
   const distance = (from, to) => {
-    const path = route(s, from, to);
+    const path = route(s, from, to, isNight(s) ? traveler : null);
     return path ? path.length - 1 : Infinity;
   };
   if (goal && (goal === destination || distance(destination, goal) < distance(here, goal)))
