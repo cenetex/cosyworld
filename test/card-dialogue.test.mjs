@@ -443,9 +443,11 @@ describe("one exchange per card play", () => {
       const next = { seq: 2, text: "Hello, Vale." };
       exchange.begin();
       exchange.load([first], { pending: true });
+      expect(exchange.hasUnreadLines).toBe(true);
       await vi.advanceTimersByTimeAsync(0);
       exchange.revealed(1);
       expect(exchange.waiting).toBe(true);
+      expect(exchange.hasUnreadLines).toBe(false);
       if (earlyTap) {
         exchange.advance();
         exchange.advance();
@@ -454,6 +456,7 @@ describe("one exchange per card play", () => {
       exchange.pause(true);
       exchange.load([first, next], { pending: false });
       expect(exchange.waiting).toBe(false);
+      expect(exchange.hasUnreadLines).toBe(true);
       exchange.pause(false);
       await vi.advanceTimersByTimeAsync(3000);
       expect(show).toHaveBeenCalledExactlyOnceWith(first);

@@ -558,15 +558,15 @@ main {
   color: var(--muted);
   font-size: 14px;
 }
-#story-status[hidden] {
-  display: none;
+#reply-status {
+  position: absolute;
+  inset: auto 9px 3px auto;
+  z-index: 4;
+  font: 12px/1.2 Georgia, serif;
+  pointer-events: none;
 }
-/* The first tap on the Thinking card asks before it cancels. */
-#story-status[data-armed="true"] {
-  color: var(--gold);
-}
-#story-status[data-armed="true"] .thinking-orbit {
-  display: none;
+.beat-stack:has(> #reply-status:not([hidden])) > :is(.beat-front, .action-panel):not([hidden]) {
+  padding-bottom: 20px;
 }
 .thinking-orbit {
   width: 15px;
