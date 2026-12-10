@@ -6,7 +6,7 @@ import {
   dealWoodland, describeWoodland, dropWoodlandKey, isWoodlandCarrier, openWoodland,
   reservedWoodlandPrize, settleWoodland, startWoodland, validWoodland, woodlandDoor, woodlandPlays,
 } from "./wilderness-spread.mjs";
-import { journeyRooms } from "./journey-rooms.mjs";
+import { EARTH_ORB, journeyRooms, wildernessCrossing, wildernessStarterDoor } from "./journey-rooms.mjs";
 export { journeyRooms } from "./journey-rooms.mjs";
 import { FAR_BANK, FARE, LANDING, aetherJourney, aetherRoom, aetherShade, riverVoyages } from "./aether.mjs";
 import { bringBack, gone, sendHome, usedUp, useUp } from "../item-use.mjs";
@@ -109,7 +109,7 @@ const isDoorKey = (id) =>
 const resumesAt = (s, door, actor) => s.wilderness?.active?.[actor]?.from === door.from;
 export const wildernessDoorOpen = (s, door, actor) =>
   doorStands(s, door) &&
-  (resumesAt(s, door, actor) || conditionsMet(s, door.packId, door.requires, actor));
+  (resumesAt(s, door, actor) || conditionsMet(s, door.packId, wildernessCrossing(s, door).requires, actor));
 
 export function ensureWilderness(s) {
   return (s.wilderness ??= {
@@ -262,10 +262,11 @@ export function scatterWildernessLoot(s) {
   return scatterPackLootTables(s, {
     ensureState: ensureWilderness,
     placeOnRoad(state, itemId) {
-      const roadId = pickRoad(state, `loot-road:${itemId}`);
-      if (!roadId) return false;
-      bringBack(state, itemId, roadId);
-      spreadWildernessRumour(state, { subject: itemId, kind: "item", at: roadId });
+      let place = pickRoad(state, `loot-road:${itemId}`);
+      if (!place && itemId === EARTH_ORB) place = wildernessStarterDoor(state)?.from;
+      if (!place) return false;
+      bringBack(state, itemId, place);
+      spreadWildernessRumour(state, { subject: itemId, kind: "item", at: place });
       return true;
     },
     placeInWilderness(state, itemId, depth) {
@@ -434,7 +435,7 @@ const atWayOut = (exp, layer) => layer.monsterCleared && layer.depth === exp.sto
 
 function scatterDoorKeys(s, door, orbs) {
   const keys = (door?.requires ?? [])
-    .filter((c) => CUSTODY.includes(c.kind))
+    .filter((c) => CUSTODY.includes(c.kind) && conditionsMet(s, door.packId, [c]))
     .map((c) => c.item);
   for (const item of new Set([...keys, ...orbs.map((orb) => orb.id)])) {
     if (!s.items?.[item]) continue;

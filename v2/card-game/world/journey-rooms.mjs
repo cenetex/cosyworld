@@ -1,3 +1,26 @@
+import { crossings, entityActive, hub, packGroup, packOn, packPlaces, packThings } from "../pack-registry.mjs";
+
+export const EARTH_ORB = "wilderness-earth-orb";
+
+// If the Forest Trail sleeps, one reachable carving can share its common key.
+export function wildernessStarterDoor(s) {
+  return crossings.find(door => {
+    if (!door.journey || !door.scenery?.carving || door.retired ||
+        !entityActive(s, door.from) || !entityActive(s, door.to)) return false;
+    const host = packPlaces[door.from]?.packId;
+    return packGroup(host) || hub.packEntries[host]?.some(entry => packOn(s, entry.joins));
+  });
+}
+
+export function wildernessCrossing(s, door) {
+  if (!s?.disabledPacks?.length || !door.journey || door.requires.some(c => c.item === EARTH_ORB) ||
+      wildernessStarterDoor(s)?.id !== door.id) return door;
+  const requires = door.requires.map(c =>
+    c.kind === "item_at" && c.place === door.from && Array.isArray(packThings[c.item]?.biomes)
+      ? { kind: "any", conditions: [{ ...c, item: EARTH_ORB }, c] } : c);
+  return { ...door, requires };
+}
+
 export function shuffleJourney(pool, roll) {
   for (let i = pool.length - 1; i > 0; i--) {
     const j = roll(`shuffle:${i}`) % (i + 1);

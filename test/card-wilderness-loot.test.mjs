@@ -395,7 +395,7 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
       );
     expect(sig(s1)).not.toBe(sig(s2));
 
-    // If sea (roads) is disabled during scatter, scatteredTables stays unmarked until enabled.
+    // With no sea roads, the common key can still appear at the carving.
     let s3 = createWorld({ seed: 55 });
     delete s3.wilderness;
     for (const id of [ORB, ...TREASURES]) {
@@ -405,15 +405,17 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
     }
     s3.usedUp.sort();
     s3.disabledPacks = ["sea"];
-    expect(scatterWildernessLoot(s3)).toEqual([]);
-    expect(s3.wilderness?.scatteredTables || []).toEqual([]);
+    scatterWildernessLoot(s3);
+    expect(s3.items[ORB].holder).toBe(DOOR_AT);
+    expect(s3.wilderness.scatteredTables).toContain(`wilderness:${ORB}`);
+    expect(s3.wilderness.scatteredTables).not.toContain("wilderness:wilderness-treasures");
 
     const on = play(s3, { kind: "pack", pack: "sea", enable: true }, s3.revision, "vale");
     expect(on.ok).toBe(true);
     expect(on.state.wilderness?.scatteredTables).toContain("wilderness:wilderness-treasures");
     expect(on.state.wilderness?.scatteredTables).toContain(`wilderness:${ORB}`);
     expect(TREASURES.filter((id) => !on.state.usedUp.includes(id))).toHaveLength(1);
-    expect(isRoadPlace(on.state.items[ORB].holder)).toBe(true);
+    expect(on.state.items[ORB].holder).toBe(DOOR_AT);
   });
 
   it("never lets rollDepthLoot or shrines steal items already stored in a clearing layer.loot", () => {
