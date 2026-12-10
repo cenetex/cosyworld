@@ -736,8 +736,10 @@ export function createActionPanel({
     if (!closed && viewed === POLYNICES_GRAVE) {
       const { level, offering, acceptedBy } = polynicesRitual(world);
       if (level >= 3) {
-        const gift = offering && acceptedBy.includes(actor) ? ` · Bring ${nameOf(offering)}` : "";
-        noteText = `Grave level ${level} · ${levelTier(level).label}${gift}`;
+        let next = "";
+        if (!world.polynicesRitual) next = "Waiting for the server’s ritual";
+        else if (offering) next = acceptedBy.includes(actor) ? `Bring ${nameOf(offering)}` : "Seek his shade beyond the river";
+        noteText = [`Grave level ${level}`, levelTier(level).label, next].filter(Boolean).join(" · ");
       }
     }
     if (abandonQuest) {

@@ -108,7 +108,7 @@ describe("Greek Honey offerings", () => {
     old.packs[PACK].revision = 111;
     old.usedUp = old.usedUp.filter((id) => id !== HONEY);
     old.items[HONEY].holder = GRAVE;
-    expect(reload(old).packs[PACK].flags["greek-polynices-honey-offered"]).toBe(true);
+    expect(decodeSave(JSON.stringify(old)).packs[PACK].flags["greek-polynices-honey-offered"]).toBe(true);
     for (let i = 0; i < 6 && t.s.usedUp.includes(HONEY); i++) t.act("wait");
     expect(t.s.usedUp).not.toContain(HONEY);
   });
