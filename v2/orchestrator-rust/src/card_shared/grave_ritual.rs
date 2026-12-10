@@ -24,8 +24,6 @@ const TIERS: [(usize, &str); 5] = [
     (21, "mythic"),
 ];
 
-// The previous release issued a separate spear. Preserve the order of the
-// original server ritual and the identities of drawings that already exist.
 pub(super) fn migrate_store(c: &Connection) -> rusqlite::Result<()> {
     let tx = c.unchecked_transaction()?;
     tx.execute(
@@ -135,8 +133,7 @@ pub(super) fn install(game: &mut Value, chain: &Value) -> Result<()> {
         let kept = matching_receipts(receipts, chain);
         let trimmed = kept < receipts.len();
         receipts.truncate(kept);
-        // Keep the spelling in the recorded command so historical rules can
-        // replay it. A current command upgrades the same receipts in place.
+        // Historical commands replay with their original item spelling.
         for (index, receipt) in receipts.iter_mut().enumerate() {
             if receipt["item"] == OLD_SPEAR && chain[index] == ASH_SPEAR {
                 receipt["formerly"] = json!(OLD_SPEAR);

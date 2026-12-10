@@ -230,8 +230,7 @@ export function scatterOffering(s, id, actor) {
   spreadWildernessRumour(s, { subject: id, kind: "item", at: place });
 }
 
-// Called from pack-items.mjs:consume when raw harvest stock is pressed or woven.
-// Returns true if the wilderness engine claimed the consumed item's return placement.
+// Claim the return placement of raw harvest stock used in pressing or weaving.
 export function scatterConsumedToWilderness(s, itemId) {
   if (!packOn(s, WILDERNESS) || !packDiscovered(s, WILDERNESS)) return false;
   const depth = itemWildernessDepth(itemId);
