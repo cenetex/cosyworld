@@ -1,3 +1,4 @@
+import { questIdeaId } from "./quest-ideas.mjs";
 import { usedUp } from "./item-use.mjs";
 import { knowsFact, learnQuest, placeFactId } from "./knowledge.mjs";
 import { questText } from "./quest-learn.mjs";
@@ -38,14 +39,16 @@ export function settlePlaceCards(s, actor, api, from) {
     if (!s.placeCard?.[place]) setCard(s, place, loose[place][0]);
   const at = s.actors[actor].place,
     item = s.placeCard?.[at];
-  if (item && at === from && api.player(actor))
+  if (item && at === from && api.player(actor)) {
+    const want = placeWant(s, at);
     learnQuest(
       s,
       at,
       actor,
-      { id: placeFactId(at, item), text: questText(s, at, placeWant(s, at)) },
+      { id: placeFactId(at, item), text: questText(s, at, want), ideaId: questIdeaId(at, want) },
       { seq: s.eventSeq, turn: s.turn, at },
     );
+  }
 }
 
 export function validPlaceCard(s) {

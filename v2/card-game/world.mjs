@@ -7,7 +7,7 @@ import { validLampRoomFuel } from "./lamp-room-fuel.mjs";
 import { settleLamp } from "./lamp-state.mjs";
 import { refuelCarried, settleCarriedFuel } from "./lamp-refuel.mjs";
 import { hearShade, recordConversation, settleCompany } from "./conversation.mjs";
-import { authoredKnowledgeTopics, talkKnowledge } from "./world/talk-knowledge.mjs";
+import { recordPublicKnowledge, talkKnowledge } from "./world/talk-knowledge.mjs";
 export { applyTalkDisclosure } from "./world/talk-knowledge.mjs";
 import { pressureBeforeGive } from "./handover.mjs";
 import { upgradeLoaded } from "./loaded-world.mjs";
@@ -50,10 +50,7 @@ import {
 import { rememberEvent } from "./memory.mjs";
 import { changeWatchHolder, settleWatchWants } from "./world/watch.mjs";
 import { activeWeapon, applyHeldChoice, handSnapshot, settleHeldItems } from "./held-item.mjs";
-import {
-  witnessKnowledge,
-  witnessRepair,
-} from "./knowledge.mjs";
+import { witnessRepair } from "./knowledge.mjs";
 import { readBook, residentRead, settleClaims } from "./claims.mjs";
 import {
   completeBoxQuest, dropQuest,
@@ -441,13 +438,7 @@ export function addLog(s, speaker, text, detail = {}) {
       locationId: entry.locationId,
     };
   rememberEvent(s, entry);
-  witnessKnowledge(
-    s,
-    entry,
-    (id) =>
-      entityActive(s, id) && (!controlledByHuman(s, id) || humanPresent(s, id)),
-    authoredKnowledgeTopics(),
-  );
+  recordPublicKnowledge(s, entry);
   if (!isOffstage()) trimLog(s);
 }
 
@@ -1016,7 +1007,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   settleStandoffs(s);
   settleHeldItems(s);
   settleLamp(s);
-  settleWants(
+  const settled = settleWants(
     s,
     wantActors(s, [
       a.actor,
@@ -1034,6 +1025,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       : { ...a, led },
     stale,
   );
+  recordPublicKnowledge(s, event, settled);
   if (a.kind === "talk") talkQuest(s, a.actor, a.target, wantAPI(s));
   if (a.kind === "talk" && s.actors[a.target] && controlledByHuman(s, a.actor))
     talkRumours(s, a.actor, a.target);
