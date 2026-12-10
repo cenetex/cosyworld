@@ -20,6 +20,12 @@ A good night journey gives the traveler a decision on the last charge. Vale can 
 
 Each orb has its own item, empty socket and star-filled carving. Lay it at the matching door to open a seeded excursion. Extra orbs mix terrain and raise the level of finds. The trail remembers its entrance. Aether’s carving stands beside the plinth on Keystone Ledge, so reaching it uses Elysium’s own routes. Charon’s voyage keeps its separate entrance. Both the well and the ledge have room for a door within the three-way map limit.
 
+## The road back to Thebes
+
+On seed 23, follow Theban City Gate through Exposed Battlefield and Cithaeron Road to Hillside Sanctuary at night. Three charges take Vale to the sanctuary. Seventh Gate is just ahead and has its own light. With an empty lamp, the available step is back to Cithaeron Road. From there Vale can retrace Exposed Battlefield to Theban City Gate. Approaching from Seventh Gate makes that gate the way home instead.
+
+The same rule applies if the player covers a lamp or puts it away. Someone who arrives at Black Pond from Empty Station can douse the lamp and find the station again. Turning outward from the station into Black Pond or the Attic needs a working lamp.
+
 ## What three charges buy
 
 I dealt the normal entry action for seeds 1–48 at each door, with just its own orb laid. For each saved itinerary I checked the actual lighting at midnight. A dark stretch counts consecutive unlit destinations. Entering a fixed light spends no oil. The sample measures geography. Guardians, choices and the passage of time affect an actual trip.
@@ -30,7 +36,7 @@ I dealt the normal entry action for seeds 1–48 at each door, with just its own
 | Water | 32 of 48 | 2 | 3 |
 | Wind | 16 of 48 | 2 | 3–5 |
 | Fire | 17 of 48 | 1 | 3–4 |
-| Aether | 15 of 48 | 3 | 3–6 |
+| Aether | 23 of 48 | 3 | 3–6 |
 
 Earth seed 3 deals Sunken Archway, Blossom Meadow, Fern’s Hollow and Willowbrook Footbridge before the lantern at Whispering Glade. A full lamp supports three free choices into darkness. Going farther into that fourth dark clearing requires spare oil or daylight. Running dry sends Vale back along the trail already walked, even when the next clearing has a fire. That is a good reason to pack oil for a familiar door. Fire offers several small pools of safety, with the risk of a guardian between them. Orb rarity measures how hard a door is to discover. It can lead to a gentler journey.
 
