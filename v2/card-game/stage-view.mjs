@@ -194,7 +194,8 @@ export function createStageView({
     // no night painting takes the full night grade, cooled.
     const trailDarkness = id === view.actors[currentActor(view)]?.place && !cardIsCovered(id)
       ? nightTrailDarkness(view) : 0;
-    if (trailDarkness > 0) img.alt += trailDarkness >= 0.65
+    if (trailDarkness === 1) img.alt += " Darkness covers the path.";
+    else if (trailDarkness > 0) img.alt += trailDarkness >= 0.65
       ? " Only a small circle of lamplight reaches the path."
       : " The path grows dark beyond the lamplight.";
     const authored = placeLight(scene.locationId);
