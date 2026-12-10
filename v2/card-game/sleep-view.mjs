@@ -42,6 +42,7 @@ export function createSleepView({
   showWake = () => {},
 }) {
   let seen = null,
+    origin = null,
     shownTurn = null,
     wake = null,
     // The last dreamed wake: its dreamer's spoken line stays unshown.
@@ -77,7 +78,7 @@ export function createSleepView({
     if (event.key !== " " && event.key !== "Enter") return;
     if (event.target.closest?.("dialog, input, textarea, select")) return;
     event.preventDefault();
-    tap();
+    if (!event.repeat) tap();
   };
   document.addEventListener("keydown", onKey, true);
 
@@ -87,9 +88,7 @@ export function createSleepView({
   function revealPainting(art) {
     if (painting.getAttribute("src") === art) return;
     const readingWake = wake;
-    const from = reducedMotion.matches
-      ? null
-      : root.querySelector('#hand .card[data-picked="true"]')?.getBoundingClientRect();
+    const from = wake.origin;
     let start = "scale(.45)";
     if (from?.width) {
       const frame = stage.getBoundingClientRect();
@@ -176,6 +175,10 @@ export function createSleepView({
   }
   let currentWorld = null;
   return {
+    readFrom(card, world, viewer) {
+      if (!reducedMotion.matches)
+        origin = { bounds: card.getBoundingClientRect(), viewer, turn: world.turn, seq: world.eventSeq };
+    },
     // Called as each world is drawn. The table a page opens on is already
     // awake: only a wake seen arriving plays.
     observe(world, viewer) {
@@ -190,8 +193,11 @@ export function createSleepView({
       }
       if (key && key !== seen.key) {
         seen = { key };
+        const bounds = next.reading && origin?.viewer === viewer &&
+          origin.turn === next.turn && origin.seq < next.seq ? origin.bounds : null;
+        origin = null;
         showWake(next);
-        begin({ ...next, fromTurn: from });
+        begin({ ...next, fromTurn: from, origin: bounds });
         return;
       }
       if (wake?.dream && sequence) {
@@ -306,7 +312,7 @@ export function createSleepView({
     reset(world, viewer) {
       sequence?.stop();
       if (sequence) paint({ beat: "done" });
-      wake = dreamt = shown = null;
+      wake = dreamt = shown = origin = null;
       words = { asked: false, reflecting: false };
       currentWorld = world;
       shownTurn = world.turn;

@@ -46,7 +46,6 @@
     "#speech-row[data-beat=\"dream\"] #speaker { color: var(--tier-color,#c8dce6); font: 600 max(10px,calc(var(--card-height,260px) * 0.042)) system-ui,sans-serif; letter-spacing: 0.14em; line-height: 1.18; text-shadow: 0 1px 2px #000,0 0 8px #000c; text-transform: uppercase }",
     "#speech-row[data-beat=\"dream\"] .speaker-portrait img { filter: brightness(0.62) saturate(0.55) hue-rotate(-12deg) }",
     "#speech-row[data-beat=\"dream\"] { background: radial-gradient(ellipse at 24% 0%,#1a2240f0,#070a14f2 72%); border-color: #3e4c7a88 }",
-    "#speech-row[data-choose-dream] .speech-line:disabled { opacity: 1 }",
     "#speech-row[data-motion=\"settle\"] { animation-name: beat-settle }",
     ".action-beat-body { align-content: start; display: grid; flex: 1000 1 120px; gap: 4px; grid-template-columns: minmax(0,1fr); margin-block: auto; min-width: 0; padding: 8px 12px 8px 10px }",
     ".action-beat-body:not(:has(>:not([hidden]))) { display: none }",
