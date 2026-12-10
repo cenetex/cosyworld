@@ -183,8 +183,8 @@ it("retrieves a naturally scattered Hoppy keepsake via Piraeus, not the retired 
   s.actors.moth.trust.vale = 1;
   expect(s.items["ratiradio-raven-figurine"].holder).toBe("hoppycat-signal-jetty");
   const route = [
-    ["take", "lamp"], ["move", "pond"],
-    ["ask", "cloth"], ["hold", "cloth"], ["drop", "lamp"],
+    ["take", "lamp"], ["ask", "cloth"], ["hold", "lamp"], ["move", "pond"],
+    ["hold", "cloth"], ["drop", "lamp"],
     ["move", "greek-ship"], ["course", "greek-harbor"], ["wait"], ["move", "greek-harbor"],
     // Piraeus needs the provisions on deck; the jetty, a Hoppy Cat thing aboard.
     ["move", "greek-ship"], ["stow"], ["course", "greek-piraeus"], ["wait"], ["move", "greek-piraeus"],

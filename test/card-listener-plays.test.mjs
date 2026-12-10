@@ -50,6 +50,7 @@ function states(seed) {
   );
   out.crossed = world = act(world, (a) => a.kind === "move" && a.target === "station");
   expect(world.actors.listener.place).toBe("pond");
+  world = act(world, (a) => a.kind === "take" && a.item === "lamp");
   world.actors.vale.arcana.dreamt = true;
   out.met = world = act(world, (a) => a.kind === "move" && a.target === "pond");
   out.spread = world = talk(world);

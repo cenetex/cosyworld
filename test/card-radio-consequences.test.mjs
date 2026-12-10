@@ -131,6 +131,13 @@ it("replays the reachable shared Radio entry trace", () => {
       expect(recorded).toBeDefined();
     }
     let action = recorded;
+    if (index === 3) {
+      const leaveLight = dispatchShared({ ...step.request, op: "view", world }).actions.find(
+        (a) => a.kind === "drop" && a.item === "lamp" && a.target === "pond",
+      );
+      expect(leaveLight).toBeDefined();
+      replay({ ...step.request, world, action: leaveLight });
+    }
     // The recorded journey re-entered without the key. The key still lies
     // inside RATiRadio, so the door stays open without a saved flag.
     if ([7, 14].includes(index)) {
@@ -222,6 +229,12 @@ it("reaches a local Raven return using the local NPC route and reloads every pla
       delete action.label;
       command = { ...command, action };
     }
+    // The old trace walked to the pond with the bell in hand. Light the
+    // shore path with the lamp, then bring out the bell for the reflection.
+    if (index === 3 || index === 12 || index === 49 || index === 62) {
+      holdChoice(world, "vale", { item: "lamp", revision: world.revision });
+    }
+    if (index === 6) holdChoice(world, "vale", { item: "bell", revision: world.revision });
     for (const [kind, to] of localRoutePlays(index)) {
       const action = legalActions(world).find(
         (a) => a.kind === kind && (a.item === to || a.target === to),
