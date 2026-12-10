@@ -540,7 +540,6 @@ async function checkBlips() {
   for (const width of [1440, 390]) {
     const context = await newContext(width, 900, {
       sound: true,
-      hasTouch: width === 390,
     });
     const page = await open(context);
     await page.goto(`${origin}/?intro=1`);
@@ -549,8 +548,7 @@ async function checkBlips() {
     await page.waitForTimeout(1500);
     assert.equal(await blips(page), 0, "silent before a gesture");
     await shot(page, `hand-cue-${width}`);
-    if (width === 390) await page.touchscreen.tap(width / 2, 10);
-    else await page.mouse.click(width / 2, 10);
+    await page.mouse.click(width / 2, 10);
     const end = acknowledgement.stanzas[0].join("").length;
     const stanza = await streamState(page);
     assert.ok(stanza.letters - stanza.dark < end, "the section keeps writing");
@@ -619,12 +617,9 @@ async function checkBlips() {
 // stay on screen.
 async function checkFinish() {
   for (const width of [1440, 390]) {
-    const context = await newContext(width, 844, { hasTouch: width === 390 });
+    const context = await newContext(width, 844);
     const page = await open(context);
-    const press = () =>
-      width === 390
-        ? page.touchscreen.tap(width / 2, 10)
-        : page.mouse.click(width / 2, 10);
+    const press = () => page.mouse.click(width / 2, 10);
     const phase = () => page.locator(".title-intro").getAttribute("data-phase");
     await page.goto(`${origin}/?intro=1`);
     await titlePhase(page);
@@ -645,6 +640,67 @@ async function checkFinish() {
     assert.equal(await phase(), "title", "the next press continues");
     assert.equal(await titlePlays(page), 1);
     assert.deepEqual(page.errors, []);
+    await context.close();
+  }
+}
+
+async function checkPhoneOpening() {
+  for (const { width, height, reducedMotion, failedLogo, slowApp } of [
+    { width: 320, height: 568 },
+    { width: 390, height: 844, failedLogo: true },
+    { width: 390, height: 844, reducedMotion: "reduce" },
+    { width: 844, height: 390, slowApp: true },
+  ]) {
+    const context = await newContext(width, height, {
+      hasTouch: true,
+      reducedMotion,
+    });
+    const page = await open(context);
+    if (failedLogo)
+      await page.route(/\/title\/transparent\//u, (route) => route.abort("failed"));
+    if (slowApp)
+      await page.route("**/card-game/app.mjs", async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        await route.continue();
+      });
+    await page.goto(`${origin}/?intro=1`, { waitUntil: "commit" });
+    await titlePhase(page);
+    const proceed = page.getByRole("button", { name: "Continue to the table" });
+    await proceed.evaluate((button) =>
+      button.addEventListener(
+        "click",
+        () => (window.openingTap = performance.now()),
+        { capture: true, once: true },
+      ),
+    );
+    const waking = page.waitForRequest(
+      (request) =>
+        request.url().endsWith("/card-game/text") &&
+        request.postDataJSON()?.waking,
+    );
+    await proceed.tap();
+    await page.locator(".title-ack").waitFor({ state: "detached", timeout: 1800 });
+    await gone(page, 3200);
+    await valeShown(page);
+    const elapsed = await page.evaluate(
+      () => performance.now() - window.openingTap,
+    );
+    assert.ok(elapsed < 3200, `${width}px took ${elapsed.toFixed(0)} ms to deal`);
+    assert.equal(await page.evaluate(() => document.body.inert), false);
+    await waking;
+    const vale = page.locator('#hand [data-card="vale"]');
+    await page.waitForFunction(
+      () => document.activeElement?.dataset.card === "vale",
+    );
+    await vale.tap();
+    assert.equal(await vale.getAttribute("aria-pressed"), "true");
+    assert.equal(page.wakings, 1);
+    await page.reload();
+    await valeShown(page);
+    assert.equal(await page.locator(".title-intro").count(), 0);
+    assert.equal(page.wakings, 1);
+    assert.deepEqual(page.errors, []);
+    console.log(`Phone opening at ${width}×${height}: ${elapsed.toFixed(0)} ms.`);
     await context.close();
   }
 }
@@ -781,6 +837,7 @@ async function checkLargeText() {
 }
 
 try {
+  await checkPhoneOpening();
   for (const [width, height] of [
     [1440, 900],
     [390, 844],

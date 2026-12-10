@@ -52,6 +52,17 @@ describe("crafting at a place", () => {
     expect(schema()).not.toEqual([]);
   });
 
+  it("lets a mounted item be the maker of a recipe, with homed mounted stock", () => {
+    const workshop = definition(), foreign = { id: "pasture", items: { wool: { home: "pasture" }, loom: {} } };
+    workshop.items.made = { holder: "workshop", locked: { by: "loom", consumes: ["wool"] } };
+    const schema = () => itemCycleProblems(workshop, [], [], Object.keys(foreign.items));
+    expect(schema()).toEqual([]);
+    expect(mountedItemCycleProblems([workshop, foreign])).toEqual([]);
+    delete foreign.items.wool.home;
+    expect(mountedItemCycleProblems([workshop, foreign])).toHaveLength(1);
+    expect(itemCycleProblems(workshop)).not.toEqual([]);
+  });
+
   it("allows only renewable mounted Give supplies and movable mounted placements", () => {
     const pack = definition(), mounted = { id: "field", items: { straw: {} } };
     pack.choices = [{ id: "offer", effects: [{ kind: "retire_item", item: "straw" }] }];
