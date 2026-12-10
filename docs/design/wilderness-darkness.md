@@ -20,6 +20,8 @@ A good night journey gives the traveler a decision on the last charge. Vale can 
 
 Each orb has its own item, empty socket and star-filled carving. Lay it at the matching door to open a seeded excursion. Extra orbs mix terrain and raise the level of finds. The trail remembers its entrance. Aether’s carving stands beside the plinth on Keystone Ledge, so reaching it uses Elysium’s own routes. Charon’s voyage keeps its separate entrance. The well, lab and ledge each have room for the carving within the three-way map limit. Putting Fire at River Camp would displace a visitor’s home. The lab keeps those seeded home routes intact.
 
+When the Cottage is switched off, the Earth Orb can open the lowest-rarity entrance still reachable. All other carvings keep their own keys. In a world with Ruby High as its only entrance the orb appears at the lab if it has never been issued. A traveler who already holds it keeps it.
+
 ## The road back to Thebes
 
 On seed 23, follow Theban City Gate through Exposed Battlefield and Cithaeron Road to Hillside Sanctuary at night. Three charges take Vale to the sanctuary. Seventh Gate is just ahead and has its own light. With an empty lamp, the available step is back to Cithaeron Road. From there Vale can retrace Exposed Battlefield to Theban City Gate. Approaching from Seventh Gate makes that gate the way home instead.
