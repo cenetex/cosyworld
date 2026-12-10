@@ -15,6 +15,8 @@ import {
 } from "../v2/card-game/pack-registry.mjs";
 import { lockWords } from "../v2/card-game/cards.mjs";
 import { academyRoom } from "../v2/card-game/world/academy-layout.mjs";
+import { aetherRoom, FARE, LANDING } from "../v2/card-game/world/aether.mjs";
+import { act } from "./helpers/play.mjs";
 import { transportExits } from "../v2/card-game/pack-transport.mjs";
 import {
   OPEN_DOOR_CAST,
@@ -300,6 +302,30 @@ describe("no placement of a key seals a resident or a road", () => {
       lock.consumes.every((ingredient) => canFetch(s, ingredient, reached))
     );
   }
+
+  function retrieveFromAether(s, key, room) {
+    const precinct = "greek-eleusis-lower-precinct";
+    const mainland = reach(s, "greek-harbor", walkingExits(s));
+    const purse = s.items[FARE].holder;
+    expect(mainland.has(purse)).toBe(true);
+    expect(mainland.has(precinct)).toBe(true);
+    s.actors.vale.place = purse;
+    s = act(s, { kind: "take", item: FARE });
+    s.actors.vale.place = precinct;
+    s = act(s, { kind: "accept", box: LANDING });
+    s = act(s, { kind: "move", target: LANDING });
+    const voyage = (state, phase) => act(state, { kind: "expedition", phase });
+    s = voyage(s, "pay-ferry");
+    s = voyage(s, "enter-aether");
+    while (s.actors.vale.place !== room) s = voyage(s, "descend");
+    s = act(s, { kind: "take", item: key });
+    s = voyage(s, "retreat");
+    s = voyage(s, "return-ferry");
+    s = act(s, { kind: "move", target: precinct });
+    expect(s.items[key].holder).toBe("vale");
+    expect(reach(s, precinct, walkingExits(s)).has("greek-harbor")).toBe(true);
+    return s;
+  }
   it.each(OPEN_DOOR_KEYS)("covers %s on the mainland, the Scylla, its reachable shores, and in Theban hands", (key) => {
     const opening = createWorld();
     opening.crossings["pond-greek-harbor"].discovered = true;
@@ -327,6 +353,7 @@ describe("no placement of a key seals a resident or a road", () => {
       s.actors.vale.place = "greek-harbor";
       try {
         s = wait(s);
+        if (aetherRoom(holder)) s = retrieveFromAether(s, key, holder);
       } catch (e) {
         stuck.push(`${key}@${holder}: ${e.message}`);
         continue;
