@@ -1,3 +1,4 @@
+import { questIdeaId } from "./quest-ideas.mjs";
 import { authoredQuestStages, KNOWLEDGE_FACT_LIMIT, learnQuest, legacyQuestFactId, questFactId } from "./knowledge.mjs";
 import { consumable } from "./pack-registry.mjs";
 import { nameOf, people, places, theName, things } from "./world/catalog.mjs";
@@ -31,7 +32,7 @@ export function learnTold(s, owner, learner, want = s.actors[owner].want) {
     s,
     owner,
     learner,
-    { id: questFactId(owner, want), text: questText(s, owner, want) },
+    { id: questFactId(owner, want), text: questText(s, owner, want), ideaId: questIdeaId(owner, want) },
     { seq: s.eventSeq, turn: s.turn },
   );
 }
