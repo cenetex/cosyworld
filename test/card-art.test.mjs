@@ -12,9 +12,9 @@ const art = (authored = {}) => ({
   plain: (_, id) => !authored[id]?.awake,
   sleepArt: (_, id) => Boolean(authored[id]?.sleep),
 });
-const world = (level = 0) => ({
+const world = (rank = 0) => ({
   revision: 1,
-  actors: { kid: { level }, posed: { level } },
+  actors: { kid: { level: rank }, posed: { level: rank } },
   items: {
     torch: { holder: "kid", lit: true, wet: false, weight: 2 },
     cup: { holder: "posed" },
@@ -29,11 +29,11 @@ it("builds the held item key the way the server does", () => {
 
 it("lets authored art win over a drawing", () => {
   const painted = art({ kid: { awake: true, sleep: true } });
-  expect(shownSlots(world(11), "kid", false, painted)).toEqual([]);
-  expect(shownSlots(world(11), "kid", true, painted)).toEqual([]);
-  expect(shownSlots(world(11), "kid", false, art()))
+  expect(shownSlots(world(20), "kid", false, painted)).toEqual([]);
+  expect(shownSlots(world(20), "kid", true, painted)).toEqual([]);
+  expect(shownSlots(world(20), "kid", false, art()))
     .toEqual(["hold-torch-lit-not-wet", "form-rare"]);
-  expect(shownSlots(world(11), "kid", true, art())).toEqual(["sleep"]);
+  expect(shownSlots(world(20), "kid", true, art())).toEqual(["sleep"]);
 });
 
 it("keeps solo play offline and loads shared drawings without spending points", async () => {
@@ -57,6 +57,6 @@ it("keeps solo play offline and loads shared drawings without spending points", 
 
 it("shows reference portraits after the earned form and held items", () => {
   const school = { ...art(), reference: (id) => id === "kid" };
-  expect(shownSlots(world(11), "kid", false, school))
+  expect(shownSlots(world(20), "kid", false, school))
     .toEqual(["hold-torch-lit-not-wet", "form-rare", "portrait"]);
 });

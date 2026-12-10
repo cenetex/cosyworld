@@ -1,11 +1,15 @@
+import { POLYNICES_GRAVE, polynicesRitual } from "./world/polynices-ritual.mjs";
 import { itemLevelOf, levelOf, things, levelTier, humanAvatarIds } from "./rules.mjs";
 
 export const itemLevel = (id, world = null) =>
   world
     ? Math.max(itemLevelOf(world, id), world.items?.[id]?.level ?? 0)
     : things[id]?.startLevel || 1;
-export const cardLevel = (world, id) =>
-  Object.hasOwn(things, id) ? itemLevel(id, world) : levelOf(world, id);
+export const cardLevel = (world, id) => {
+  if (id === POLYNICES_GRAVE && world.packs?.["greek-drama"]?.flags?.["greek-polynices-anointed"])
+    return polynicesRitual(world).level;
+  return Object.hasOwn(things, id) ? itemLevel(id, world) : levelOf(world, id);
+};
 
 export { levelTier };
 export const rarityColor = (level) => levelTier(level).color;

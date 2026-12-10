@@ -1,3 +1,4 @@
+import { POLYNICES_GRAVE, polynicesRitual } from "./world/polynices-ritual.mjs";
 import { showActionBeatNote } from "./action-beat-note.mjs";
 import {
   playButtonLabel,
@@ -732,6 +733,13 @@ export function createActionPanel({
     }
     const note = document.querySelector(".action-beat-note");
     let noteText = "";
+    if (!closed && viewed === POLYNICES_GRAVE) {
+      const { level, offering, acceptedBy } = polynicesRitual(world);
+      if (level >= 3) {
+        const gift = offering && acceptedBy.includes(actor) ? ` · Bring ${nameOf(offering)}` : "";
+        noteText = `Grave level ${level} · ${levelTier(level).label}${gift}`;
+      }
+    }
     if (abandonQuest) {
       panel.dataset.tier = "danger";
       panel.style.setProperty("--tier-color", "var(--danger)");

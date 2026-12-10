@@ -1,6 +1,7 @@
+import { adoptPolynicesRitual, polynicesRitual, POLYNICES, POLYNICES_GRAVE } from "./world/polynices-ritual.mjs";
 import { accountRevision } from "./account-revision.mjs";
 import { createElysiumPortrait, UNNAMED_ELYSIUM_RESIDENT } from "./elysium-portrait.mjs";
-import { levelTier, packDefinitions, packPeople, packThings, standoffFor } from "./rules.mjs";
+import { levelOf, levelTier, tiers, packDefinitions, packPeople, packThings, standoffFor } from "./rules.mjs";
 import { portrait } from "./scene.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
 
@@ -42,7 +43,7 @@ export const liveArt = {
 function slotsOf(world, id, art) {
   const person = art.people[id];
   if (!person || !world?.actors?.[id]) return null;
-  const tier = levelTier(world.actors[id].level ?? 0);
+  const tier = levelTier(levelOf(world, id));
   const posed = (item) =>
     person.poses?.some((pose) =>
       pose.requires?.some((c) => c.kind === "holding" && c.item === item),
@@ -67,8 +68,10 @@ export function shownSlots(world, id, sleeping, art = liveArt) {
 
 export function createCardArt(worldId, redraw, send = (...a) => fetch(...a)) {
   let drawings = new Map(), key = 0, loadedAt = -Infinity, pending = false;
-  async function observe() {
-    if (!worldId || pending || Date.now() - loadedAt < INDEX_EVERY_MS) return;
+  let offerings = null;
+  async function observe(world) {
+    if (!worldId && !world?.packs?.["greek-drama"]?.flags?.["greek-burial-performed"]) return;
+    if (pending || Date.now() - loadedAt < INDEX_EVERY_MS) return;
     pending = true;
     loadedAt = Date.now();
     try {
@@ -76,10 +79,12 @@ export function createCardArt(worldId, redraw, send = (...a) => fetch(...a)) {
         credentials: "same-origin", cache: "no-store", headers: accountRevision.headers(),
       });
       if (!response.ok) return;
-      const { drawings: entries } = await response.json();
+      const { drawings: entries, polynicesOfferings = null } = await response.json();
       const next = new Map();
       for (const { card, slot, sha } of entries) next.set(card + "/" + slot, sha);
-      if (next.size === drawings.size && [...next].every(([id, sha]) => drawings.get(id) === sha)) return;
+      const sameRitual = JSON.stringify(offerings) === JSON.stringify(polynicesOfferings);
+      if (sameRitual && next.size === drawings.size && [...next].every(([id, sha]) => drawings.get(id) === sha)) return;
+      offerings = polynicesOfferings;
       drawings = next;
       key++;
       redraw();
@@ -93,6 +98,16 @@ export function createCardArt(worldId, redraw, send = (...a) => fetch(...a)) {
   return {
     get key() { return key; },
     observe,
+    get offerings() { return offerings; },
+    grave(world, id) {
+      if (id !== POLYNICES_GRAVE || !world?.polynicesRitual) return null;
+      const { level } = polynicesRitual(world);
+      for (let i = levelTier(level).rank; i > 0; i--) {
+        const sha = drawings.get(`grave-${POLYNICES}/form-${tiers[i].id}`);
+        if (sha) return ROUTE + "/" + sha;
+      }
+      return null;
+    },
     source(world, id, sleeping, art = liveArt) {
       if (!drawings.size) return null;
       for (const slot of shownSlots(world, id, sleeping, art)) {
@@ -105,20 +120,21 @@ export function createCardArt(worldId, redraw, send = (...a) => fetch(...a)) {
 }
 
 export { UNNAMED_ELYSIUM_RESIDENT };
-export function createDrawnPortraits(worldId, redraw, saveKey) {
+export function createDrawnPortraits(worldId, redraw, saveKey, save) {
   const portraits = createElysiumPortrait(worldId, redraw, saveKey);
   const drawings = createCardArt(worldId, redraw);
-  if (worldId) {
-    const refresh = () => { if (!document.hidden) void drawings.observe(); };
-    window.setInterval(refresh, INDEX_EVERY_MS);
-    document.addEventListener("visibilitychange", refresh);
-  }
+  let observed;
+  const refresh = () => { if (!document.hidden) void drawings.observe(observed); };
+  window.setInterval(refresh, INDEX_EVERY_MS);
+  document.addEventListener("visibilitychange", refresh);
   return Object.create(portraits, {
     drawings: { value: drawings },
     key: { get: () => `${portraits.key}.${drawings.key}` },
     sync: {
       value(world) {
-        void drawings.observe();
+        observed = world;
+        if (!worldId && drawings.offerings && adoptPolynicesRitual(world, drawings.offerings)) save();
+        void drawings.observe(world);
         portraits.sync(world);
       },
     },
