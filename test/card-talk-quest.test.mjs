@@ -55,7 +55,7 @@ describe("Talk tells a want", () => {
       step: { verb: "give", to: "moth" },
     });
     expect(wantText(s.actors.vale.want)).toBe(
-      `give ${nameOf("lamp")} to ${nameOf("moth")}`,
+      `give the lit ${nameOf("lamp")} to ${nameOf("moth")}`,
     );
     s = reload(s);
     expect(validateWorld(s)).toBeTruthy();

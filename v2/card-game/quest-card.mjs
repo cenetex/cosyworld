@@ -1,5 +1,5 @@
 // Quest cards and earned tarot rewards read their presentation from the rules.
-import { CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, tarotCardLevel } from "./rules.mjs";
+import { CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, lightWords, questFactId, questIdeaId, tarotCardLevel } from "./rules.mjs";
 import { crossings, groupOn, transports, transportScenery } from "./rules.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
@@ -33,25 +33,29 @@ export function questVisible(world, quest) {
     ), quest.actor);
 }
 
-const questShape = (world, actor, want, key, index) => ({
-  key,
-  index,
-  actor,
-  kind: want.kind,
-  target: want.target === CONNECT_TARGET ? null : want.target,
-  xp: world.actors[actor].xp,
-  level: want.quest?.level ?? null,
-  left: want.quest?.left ?? 0,
-  step: want.step ?? null,
-  ...(want.lit === undefined ? {} : { lit: want.lit }),
-  ...(want.from ? { from: want.from } : {}),
-  // A home quest (want.mjs) says "home"; no other bring does.
-  ...(want.story ? { story: true } : {}),
-  ...burial(world, want),
-  ...(stepGoal(world, want, actor) === want
-    ? {}
-    : { goal: stepGoal(world, want, actor) }),
-});
+const questShape = (world, actor, want, key, index) => {
+  const ideaId = questIdeaId(actor, want);
+  return {
+    key,
+    index,
+    actor,
+    kind: want.kind,
+    target: want.target === CONNECT_TARGET ? null : want.target,
+    xp: world.actors[actor].xp,
+    level: want.quest?.level ?? null,
+    left: want.quest?.left ?? 0,
+    step: want.step ?? null,
+    ...(want.lit === undefined ? {} : { lit: want.lit }),
+    ...(want.from ? { from: want.from } : {}),
+    ...(ideaId ? { ideaId } : {}),
+    // A home quest (want.mjs) says "home"; no other bring does.
+    ...(want.story ? { story: true } : {}),
+    ...burial(world, want),
+    ...(stepGoal(world, want, actor) === want
+      ? {}
+      : { goal: stepGoal(world, want, actor) }),
+  };
+};
 export function questCards(world, actor = currentActor(world)) {
   const cards = questsOf(world, actor).map((want, index) =>
     questShape(world, actor, want, wantKey(actor, want), index),
@@ -135,8 +139,11 @@ export function offerWords(quest, known = () => true) {
     said.kind === "item" &&
     said.step?.verb === "give" &&
     (said === quest || said.step.to === quest.offer)
-  )
-    return `${source} asks for ${known(said.target) ? theName(said.target) : UNKNOWN.item}`;
+  ) {
+    const light = lightWords(said);
+    const item = light ? light + nameOf(said.target) : theName(said.target);
+    return `${source} asks for ${known(said.target) ? item : UNKNOWN.item}`;
+  }
   return `${source}: ${questCaption(quest, false, null, known)}`;
 }
 export const isTarotKey = (id) => typeof id === "string" && id.startsWith("tarot:");

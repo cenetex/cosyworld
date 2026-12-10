@@ -208,12 +208,13 @@ export function witnessKnowledge(
   entry,
   eligible = () => true,
   topics = [],
+  ideaIds = [],
 ) {
   if (
     !world.knowledge ||
     entry.generated ||
     (entry.kind !== "action" && !entry.consequence) ||
-    (!newsVerbs.has(entry.verb) && !entry.consequence) ||
+    (!newsVerbs.has(entry.verb) && !entry.consequence && !ideaIds.length) ||
     !validFactText(entry.text) ||
     !entry.seq ||
     !world.actors[entry.actorId] ||
@@ -247,7 +248,8 @@ export function witnessKnowledge(
     },
   });
   if (!fact) return null;
-  for (const actor of witnesses)
+  if (ideaIds.length) fact.ideaIds = ideaIds;
+  for (const actor of fact.source.witnesses)
     remember(world, actor, fact, "witnessed", null, entry.seq, entry.turn);
   return fact;
 }
@@ -716,9 +718,10 @@ export function validKnowledge(
       !safeId(id) ||
       !fields(fact, ["id", "text", "source", ...(owns(fact, "ideaIds") ? ["ideaIds"] : [])]) ||
       (owns(fact, "ideaIds") &&
-        (fact.source?.kind !== "quest" ||
-          !Array.isArray(fact.ideaIds) || fact.ideaIds.length !== 1 ||
-          !validQuestIdeaId(fact.ideaIds[0]))) ||
+        (!Array.isArray(fact.ideaIds) ||
+          fact.ideaIds.length < 1 || fact.ideaIds.length > 64 ||
+          (fact.source?.kind === "quest" ? fact.ideaIds.length !== 1 : fact.source?.kind !== "event") ||
+          fact.ideaIds.some((idea, i) => !validQuestIdeaId(idea) || (i > 0 && fact.ideaIds[i - 1] >= idea)))) ||
       fact.id !== id ||
       !(fact.source?.kind === "quest" ? validQuestText : validFactText)(
         fact.text,

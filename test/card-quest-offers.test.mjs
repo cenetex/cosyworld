@@ -57,7 +57,7 @@ it("lays the offer as its own card after Talk, held only once accepted", () => {
 
 it("words the offer as the resident asking, naming nothing undiscovered", () => {
   const quest = offerCard(worlds.told, "vale", null, "moth");
-  expect(offerWords(quest)).toBe("Pip asks for the Lamp");
+  expect(offerWords(quest)).toBe("Pip asks for the lit Lamp");
   expect(offerWords(quest, (id) => id !== "lamp")).toBe(
     "Pip asks for something you haven't found",
   );
@@ -76,7 +76,7 @@ it("draws the held quest's face from its want, in the rules' own words", () => {
   const [quest] = questCards(world);
   expect(quest).toMatchObject({ kind: "item", target: "lamp", level: null });
   const verb = questVerb(world, quest, false);
-  expect(questCaption(quest, false, verb, () => true)).toBe("Give Lamp to Pip");
+  expect(questCaption(quest, false, verb, () => true)).toBe("Give the lit Lamp to Pip");
 });
 
 it("keeps a name the player has not uncovered hidden on the face", () => {

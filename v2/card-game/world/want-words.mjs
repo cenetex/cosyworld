@@ -36,6 +36,9 @@ export const joinWants = (wants, say) =>
     })
     .join(" and ");
 
+export const lightWords = ({ lit }) =>
+  lit === undefined ? "" : lit ? "the lit " : "the dark ";
+
 export function wantWords(
   want,
   known = () => true,
@@ -67,7 +70,7 @@ export function wantWords(
   if (step?.verb === "call")
     return callWords(want, name);
   if (step?.verb === "give")
-    return `give ${what} to ${name(step.to, "person")}`;
+    return `give ${cold ? "" : lightWords(want)}${what} to ${name(step.to, "person")}`;
   if (step?.verb === "trade")
     return `trade ${what} for ${name(step.for, "item")}`;
   if (step?.verb === "eat")
@@ -91,7 +94,7 @@ export function wantWords(
   if (step) return act;
   if (cold) return SEEK[want.kind] ?? SEEK.person;
   if (want.kind === "item")
-    return `hold ${want.lit === undefined ? "" : want.lit ? "the lit " : "the dark "}${what}`;
+    return `hold ${lightWords(want)}${what}`;
   if (want.kind === "place") return `${approach ?? "go to"} ${what}`;
   return `talk with ${what}`;
 }
