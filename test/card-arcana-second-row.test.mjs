@@ -77,11 +77,11 @@ describe("the second row, played in a created world", () => {
     s = meet(s, "keeper");
     s.actors.keeper.want = {
       kind: "place",
-      target: "pond",
+      target: "behind-station",
       since: 0,
       refusals: 0,
     };
-    s = act(s, { kind: "accompany", target: "keeper", destination: "pond" });
+    s = act(s, { kind: "accompany", target: "keeper", destination: "behind-station" });
     expect(s.log.findLast((e) => e.verb === "accompany").accepted).toBe(true);
     expect(s.actors.vale.companion).toBeUndefined();
     expect(proved(collect(s))).toEqual(["arcanum-6"]);
@@ -117,7 +117,7 @@ describe("the second row, played in a created world", () => {
     expect(reward(s)).toBe(false);
     s = untilNight(s);
     expect(s.items.lamp).toMatchObject({ holder: "vale", lit: true });
-    s = act(s, walk("station"));
+    s = act(s, walk("attic"));
     expect(proved(collect(s))).toEqual(["arcanum-9"]);
   });
 
@@ -190,7 +190,7 @@ describe("the second row, played in a created world", () => {
     let t = only("arcanum-15", 16);
     t.items.cloth.holder = "station";
     t = act(t, { kind: "take", item: "cloth" });
-    t = act(t, walk("pond"));
+    t = act(t, walk("behind-station"));
     expect(proved(t)).toEqual([]);
     expect(reward(t)).toBe(false);
   });
@@ -259,12 +259,12 @@ describe("the second row, played in a created world", () => {
 
   it("XVIII: walks at night with no light, not by day", () => {
     let s = only("arcanum-18");
-    s = act(s, walk("pond"));
+    s = act(s, walk("behind-station"));
     s = act(s, walk("station"));
     expect(proved(s)).toEqual([]);
     expect(reward(s)).toBe(false);
     s = untilNight(s);
-    s = act(s, walk("pond"));
+    s = act(s, walk("behind-station"));
     expect(s.log.findLast((e) => e.actorId === "vale").light).toBe(false);
     expect(proved(collect(s))).toEqual(["arcanum-18"]);
   });

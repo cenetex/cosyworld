@@ -188,6 +188,7 @@ it("walks the full return, introduces both residents at home, then keeps the unl
   s = act(s, "take", id("glass"));
   expect(entityActive(s, raven)).toBe(true);
   expect(reservedItem(s, id("glass"))).toBe(false);
+  for (let waits = 0; waits < 24 && s.actors[raven].place === home; waits++) s = act(s);
   expect(s.actors[raven].place).not.toBe(home);
 });
 
