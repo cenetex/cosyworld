@@ -72,6 +72,7 @@ describe("settling after a play", () => {
     expect(recordOf(s, "vale").proved).toEqual([]);
     s = collect(s);
     expect(s.actors.vale.arcana).toEqual({
+      lastCards: [HERE],
       cards: { [HERE]: 1 },
       proved: [HERE],
       did: [],
@@ -90,6 +91,7 @@ describe("settling after a play", () => {
     s = act(s, "wait");
     s = collect(s);
     expect(s.actors.vale.arcana).toEqual({
+      lastCards: [WAITED],
       cards: { [WAITED]: 1 },
       proved: [WAITED],
       did: ["waited"],
@@ -167,6 +169,7 @@ describe("settling after a play", () => {
     settleArcana(s, null, s.log.at(-1).seq);
     s = collect(s, other);
     expect(s.actors[other].arcana).toEqual({
+      lastCards: [HERE],
       cards: { [HERE]: 1 },
       proved: [HERE],
       did: [],
