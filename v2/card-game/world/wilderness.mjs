@@ -1,11 +1,11 @@
 import { POLYNICES_GRAVE } from "./polynices-ritual.mjs";
-// Procedural Wilderness Expedition engine (QuickJS deterministic).
-// - Depth 0 (Roads): Grain, Grapes, Figs regrow on roads so Myrto's Travel Provisions never deadlock.
-// Orbs open the Wilderness door, shape its biomes and level, and scatter on entry.
-// Defeat drops an item and returns the traveler to the door. Victory opens the next stop.
-// A journey always begins with a monster and can end by opening a Wilderness Gate.
+// Deterministic wilderness journeys, encounters, and loot.
 
 import { changeWatchHolder } from "./watch.mjs";
+import {
+  dealWoodland, describeWoodland, dropWoodlandKey, isWoodlandCarrier, openWoodland,
+  reservedWoodlandPrize, settleWoodland, startWoodland, validWoodland, woodlandDoor, woodlandPlays,
+} from "./wilderness-spread.mjs";
 import { journeyRooms } from "./journey-rooms.mjs";
 export { journeyRooms } from "./journey-rooms.mjs";
 import { AETHER_DOOR, FAR_BANK, FARE, LANDING, aetherJourney, aetherRoom, aetherShade, riverVoyages } from "./aether.mjs";
@@ -179,7 +179,9 @@ function makeJourney(s, actor, from, to, orbs, plan = PLAIN_JOURNEY) {
   const kinds = journeyKinds(rooms.length, plan, roll);
   const stops = kinds.map((kind, i) => {
     const depth = i + 1;
-    const monsters = DEPTH_MONSTERS[tierOf(depth)];
+    const ownTier = DEPTH_MONSTERS[tierOf(depth)].filter((id) => !isWoodlandCarrier(s, id));
+    const monsters = ownTier.length ? ownTier : [...WILDERNESS_MONSTER_IDS].filter((id) => !isWoodlandCarrier(s, id));
+    if (kind === "monster" && !monsters.length) kind = "item";
     const h = roll(depth);
     return {
       depth,
@@ -310,6 +312,21 @@ export function currentExpeditionLayer(s, actor) {
   return exp?.stops?.[exp.depth - 1] ?? null;
 }
 
+export function wildernessSpread(s, actor) {
+  const here = s.actors?.[actor]?.place;
+  const kept = activeExpedition(s, actor);
+  const door = doors().find((d) => d.from === (kept?.from ?? here) && woodlandDoor(d));
+  if (!door) return null;
+  if (kept) {
+    if (here !== kept.from && here !== currentExpeditionLayer(s, actor)?.room) return null;
+    return describeWoodland(kept, door, here === kept.from);
+  }
+  if (!doorOpen(s, door, actor)) return null;
+  const journey = makeJourney(s, actor, here, door.to, orbsLaid(s, door), door.journey);
+  journey.spread = dealWoodland(s, actor, journey, door, WILDERNESS_MONSTER_IDS);
+  return describeWoodland(journey, door, true);
+}
+
 function lostLayer(s, owner) {
   const exp = activeExpedition(s, owner);
   const layer = currentExpeditionLayer(s, owner);
@@ -374,6 +391,7 @@ export function journeyWays(s, actor) {
   return [
     ...((exp.from === FAR_BANK || atWayOut(exp, layer)) ? [exp.from] : []),
     ...(next && next !== layer.room ? [next] : []),
+    ...(exp.spread && exp.depth > 1 && humanRoomAvailable(s, actor, exp.stops[exp.depth - 2].room) ? [exp.stops[exp.depth - 2].room] : []),
   ].filter((id) => entityActive(s, id));
 }
 
@@ -441,7 +459,7 @@ function revealClearingLoot(s, layer, winner = null, boost = 0) {
   const revealed = [];
   const finds = ensureWilderness(s).finds;
   for (const itemId of finds[tierOf(layer.depth)]) {
-    if (!s.items?.[itemId]) continue;
+    if (!s.items?.[itemId] || reservedWoodlandPrize(s, itemId)) continue;
     // Never yank an item that is already active elsewhere in the world.
     if (!usedUp(s, itemId) && !gone(s, itemId)) continue;
     // Revive Listener offerings out of s.gone as well as s.usedUp!
@@ -449,7 +467,7 @@ function revealClearingLoot(s, layer, winner = null, boost = 0) {
     bringBack(s, itemId, layer.room);
     revealed.push(itemId);
   }
-  finds[tierOf(layer.depth)] = [];
+  finds[tierOf(layer.depth)] = finds[tierOf(layer.depth)].filter((id) => reservedWoodlandPrize(s, id));
   if (s.wilderness?.listenerItems?.length) {
     s.wilderness.listenerItems = s.wilderness.listenerItems.filter(
       (id) => !revealed.includes(id),
@@ -484,13 +502,14 @@ function summonLayerMonster(s, layer) {
   if (!m) return null;
   // Never yank a monster out of an active standoff in another clearing.
   if (inStandoff(s, layer.monster) && m.place !== layer.room) return null;
-  // Ensure strictly 1 wilderness monster occupies this clearing at a time.
+  // A roaming carrier can share a clearing with its normal guardian.
   const spare = Object.keys(packPlaces).sort().find((r) => isWildernessRoom(r) && r !== layer.room);
   for (const otherId of WILDERNESS_MONSTER_IDS) {
     if (
       otherId !== layer.monster &&
       s.actors?.[otherId]?.place === layer.room &&
       !companion(s, otherId, layer.room) &&
+      !isWoodlandCarrier(s, otherId) &&
       !inStandoff(s, otherId)
     ) {
       const home = packPeople[otherId]?.home;
@@ -512,6 +531,7 @@ export function settleTolls(s) {
     if (!rescueAt(s, actor)) delete s.wilderness.rescuing[actor];
   for (const actor of Object.keys(s.wilderness?.active || {}).sort()) {
     const exp = activeExpedition(s, actor);
+    settleWoodland(s, exp, moveActor);
     if (exp.lost && !lostLayer(s, actor)) delete exp.lost;
     if (exp.rope && (s.items[rope]?.holder !== exp.from || !exp.lost)) delete exp.rope;
     const layer = currentExpeditionLayer(s, actor);
@@ -746,7 +766,6 @@ function journeyPlays(s, actor, offer) {
   const currentLayer = currentExpeditionLayer(s, actor);
   const inExpeditionRoom = Boolean(exp && currentLayer && currentLayer.room === here);
 
-  // 1. At an open door: begin a journey.
   if (!inExpeditionRoom) {
     out.push(...rescueOffers(s, actor, here, offer));
     for (const door of doors()) {
@@ -767,7 +786,10 @@ function journeyPlays(s, actor, offer) {
     return out;
   }
   const layer = currentLayer;
-
+  if (exp.spread) {
+    const door = doors().find((door) => door.from === exp.from);
+    out.push(...woodlandPlays(s, actor, exp, door, offer));
+  }
   if (!layer.monsterCleared) {
     const fight = fightOffer(s, actor, here, layer, offer);
     if (fight) out.push(fight);
@@ -888,6 +910,7 @@ export function applyWildernessAction(s, a, { transfer }) {
     }
     const orbs = orbsLaid(s, door);
     const journey = makeJourney(s, actor, from, a.target, orbs, door?.journey);
+    startWoodland(s, journey, dealWoodland(s, actor, journey, door, WILDERNESS_MONSTER_IDS), moveActor);
     scatterDoorKeys(s, door, orbs);
     w.active[actor] = journey;
     markCrossed(s, from, a.target);
@@ -901,8 +924,8 @@ export function applyWildernessAction(s, a, { transfer }) {
   const layer = currentExpeditionLayer(s, leader);
   if (!exp || !layer) return a.text;
 
-  if (a.phase === "engage-monster") {
-    const monster = summonLayerMonster(s, layer);
+  if (a.phase === "engage-monster" || a.phase === "engage-carrier") {
+    const monster = a.phase === "engage-carrier" ? a.target : summonLayerMonster(s, layer);
     if (!monster) {
       return `${nameOf(layer.monster)} is already fighting in another clearing.`;
     }
@@ -945,11 +968,24 @@ export function applyWildernessAction(s, a, { transfer }) {
     return `${who} steps forward to fight ${nameOf(layer.monster)}!`;
   }
 
+  if (a.phase === "backtrack") {
+    exp.depth -= 1;
+    const previous = exp.stops[exp.depth - 1].room;
+    moveActor(s, actor, previous);
+    return `${who} returns to ${nameOf(previous)}.`;
+  }
+  if (a.phase === "unlock-carving") {
+    openWoodland(s, exp);
+    return `${who} opens the carving with ${theName(exp.spread.key)}. ${theName(exp.spread.prize)} lies in the clearing.`;
+  }
   if (a.phase === "descend") {
     const nextDepth = layer.depth + 1;
     const nextLayer = exp.stops[nextDepth - 1];
+    const returning = exp.spread && exp.spread.deepest >= nextDepth;
     exp.depth = nextDepth;
+    if (exp.spread) exp.spread.deepest = Math.max(exp.spread.deepest, nextDepth);
     moveActor(s, actor, nextLayer.room);
+    if (returning) return `${who} follows the trail back to ${nameOf(nextLayer.room)}.`;
     return `${who} pushes into ${nameOf(nextLayer.room)} (Depth ${nextDepth}).${arriveAtStop(s, actor, nextLayer)}`;
   }
 
@@ -991,12 +1027,19 @@ export function applyWildernessAction(s, a, { transfer }) {
 }
 
 // Standoff hooks: winning unlocks the clearing & drops loot; losing knocks back to the door & loses 1 item!
-export function settleWildernessCombat(s, winner, loser, conflict = null) {
+export function settleWildernessCombat(s, winner, loser, conflict = null, transfer = null) {
   const w = s.wilderness;
   if (!w) return null;
 
   // Case 1: Traveler (or their companion) defeated a wilderness monster!
   if (isWildernessMonster(loser)) {
+    const monsterPlace = conflict?.location ?? s.actors?.[loser]?.place;
+    const key = dropWoodlandKey(s, loser, monsterPlace, transfer);
+    if (key) {
+      dismissLayerMonster(s, loser);
+      return { kind: "monster-defeated", dropped: key, revealed: [key],
+        text: ` ${nameOf(loser)} drops ${theName(key)} in ${nameOf(monsterPlace)} and flees.` };
+    }
     const candidates = [
       rescueAt(s, winner)?.owner ?? winner,
       winner,
@@ -1005,7 +1048,6 @@ export function settleWildernessCombat(s, winner, loser, conflict = null) {
     ];
     let leader = null;
     let layer = null;
-    const monsterPlace = conflict?.location ?? s.actors?.[loser]?.place;
     for (const id of candidates) {
       const candidateLayer = currentExpeditionLayer(s, id);
       if (
@@ -1115,6 +1157,7 @@ export function validWilderness(s) {
       !exp.stops.length ||
       exp.depth < 1 ||
       exp.depth > exp.stops.length ||
+      !validWoodland(s, exp, doors().find((door) => door.from === exp.from), WILDERNESS_MONSTER_IDS) ||
       !exp.stops.every((stop, i) => validStop(s, stop, i) && (stop.kind === "shade") === (exp.from === FAR_BANK))
     )
       return false;

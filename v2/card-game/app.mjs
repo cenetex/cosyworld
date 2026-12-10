@@ -1,3 +1,4 @@
+import { previewWildernessEntry } from "./wilderness-spread-view.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder } from "./mystery-view.mjs";
@@ -1427,16 +1428,15 @@ function choose(id) {
         : null;
   revealHandCard(id, { nextFrame });
 }
-function commitAction(action, revision, renderedAt = -Infinity) {
+const commitAction = previewWildernessEntry(() => world, (action, revision, renderedAt = -Infinity) => {
   if (selectionBlocked()) return;
-  if (renderedAt >= lastPlayAt && performance.now() - lastPlayAt < SETTLE_MS)
-    return;
+  if (renderedAt >= lastPlayAt && performance.now() - lastPlayAt < SETTLE_MS) return;
   if (playQueue.pending?.action.key === action.key) return;
   restedChoice = dialogueStack.choiceKey();
   restedRevision = world.revision;
   tappedTurn.set(action, world.turn);
   playQueue.submit(action, revision);
-}
+});
 function worldStuck() {
   const rest = legalActions(world, currentActor(world)).find(
     (a) => a.kind === "wait" && !a.sleep,
