@@ -19,7 +19,7 @@ import {
   isGuardable,
 } from "../resident-guard.mjs";
 import { factionLines } from "../faction.mjs";
-import { gateHeld, gatePost } from "../gate-presence.mjs";
+import { arriveAt, gateHeld, gatePost } from "../gate-presence.mjs";
 import { crossingScenery, crossingExits } from "../pack-rules.mjs";
 import {
   isCourse,
@@ -36,6 +36,7 @@ import { coordinateScenery } from "./elysium-coordinates.mjs";
 import { isNight } from "../level-tiers.mjs";
 import { carriesTravelLamp } from "./items.mjs";
 import { lampNeeded, pathIsLit } from "./trail-light.mjs";
+import { advance, approachTrail, returnTrail, sheltered } from "./return-trail.mjs";
 import { expeditionLightRoutes, expeditionLocksExits, isWildernessRoom, wildernessDoor, wildernessGateExits, wildernessScenery } from "./wilderness.mjs";
 
 export const placeText = (s, place) =>
@@ -92,29 +93,41 @@ export function exits(s, place, actor = null, previous = null, withGuide = false
 export function visibleExits(s, place, actor, withGuide = false, previous = null) {
   return travelExits(s, place, actor, previous, withGuide, true);
 }
-function nearestLight(s, from, first, actor) {
-  let frontier = [first];
-  const seen = new Set([from, first]);
-  for (let steps = 1; frontier.length; steps++) {
-    const lights = frontier.filter(room => pathIsLit(s, room));
-    if (lights.length) return { step: first, steps, lights };
-    const next = [];
-    for (const room of frontier) {
-      if (s.standoffs?.some(fight => fight.location === room)) continue;
-      for (const to of travelExits(s, room, actor, null, false, true, false)) {
-        if (seen.has(to) || (isWildernessRoom(to) && wildernessDoor(room, to))) continue;
-        seen.add(to);
-        next.push(to);
-      }
-    }
-    frontier = next;
-  }
-  return { step: first, steps: Infinity, lights: [] };
+function roadTrail(s, actor, here) {
+  return approachTrail(s, actor, here, room => {
+    const ways = travelExits(s, room, actor, null, false, true, false);
+    const portal = wayfinderExit(s, room, actor);
+    return ways.filter(to => to !== portal && !(isWildernessRoom(to) && wildernessDoor(room, to)));
+  });
 }
-function nearestLightRoutes(s, here, paths, actor) {
-  const routes = paths.map(step => nearestLight(s, here, step, actor));
-  const nearest = Math.min(...routes.map(route => route.steps));
-  return routes.filter(route => route.lights.length && route.steps === nearest);
+
+export function arriveByRoad(s, actor, from, to) {
+  if (from === to) return;
+  const traveler = s.actors[actor];
+  if (sheltered(s, to)) delete traveler.returnTrail;
+  else {
+    let trail = sheltered(s, from) ? [from] : returnTrail(s, actor, from);
+    if (!sheltered(s, trail[0]) && lampNeeded(s, from) && !carriesTravelLamp(s, actor)) {
+      const escape = roadTrail(s, actor, from);
+      if (to === escape.at(-2)) trail = escape;
+    }
+    traveler.returnTrail = advance([...trail], to);
+  }
+  arriveAt(traveler, from, to);
+}
+
+function retreatRoute(s, here, open, actor) {
+  // The mirror carries the player out of the Attic. The Station lamps are the
+  // way off its black shore, including in opening saves without an approach.
+  if (here === "pond") {
+    const back = returnTrail(s, actor, here).at(-2);
+    if (!back || back === "attic")
+      return open.includes("station") ? { step: "station", lights: ["station"] } : null;
+  }
+  const trail = roadTrail(s, actor, here);
+  const step = trail.at(-2);
+  if (!open.includes(step) || trail.slice(1, -1).some(room => s.standoffs?.some(f => f.location === room))) return null;
+  return { step, lights: sheltered(s, trail[0]) ? [trail[0]] : [] };
 }
 
 export function travelLightRoutes(s, actor, steps) {
@@ -122,24 +135,26 @@ export function travelLightRoutes(s, actor, steps) {
   if (!steps.length || here === "attic" || !lampNeeded(s, here) || carriesTravelLamp(s, actor)) return [];
   if (expeditionLocksExits(s, here, actor))
     return expeditionLightRoutes(s, actor).filter(route => steps.includes(route.step));
-  const lit = steps.filter(step => pathIsLit(s, step));
-  if (lit.length || here === "pond") return lit.map(step => ({ step, lights: [step] }));
-  // A mirror or enchanted return to the dark shore does not point to a light.
-  return nearestLightRoutes(s, here, steps.filter(step => step !== "attic" && step !== "pond"), actor);
+  if (here === "pond" && !isNight(s))
+    return steps.filter(to => pathIsLit(s, to)).map(step => ({ step, lights: [step] }));
+  const route = retreatRoute(s, here, visibleExits(s, here, actor), actor);
+  return route?.lights.length && steps.includes(route.step) ? [route] : [];
 }
 
 function unassistedExits(s, here, open, actor) {
   if (!lighting || here === "attic") return open;
   if (transportPlace(here)) return open.filter(to => to === "pond" || isCourse(s, here, to, actor) || pathIsLit(s, to));
-  const lit = open.filter(to => {
+  if (lampNeeded(s, here) && (here !== "pond" || isNight(s))) {
+    const route = retreatRoute(s, here, open, actor ?? currentActor(s));
+    return route ? [route.step] : [];
+  }
+  return open.filter(to => {
     if (here !== "station" && to === "attic") return true;
     if (lighting.nightHomes[actor] === to && !controlledByHuman(s, actor)) return true;
     if (to === "pond" && here !== "station" && crossings.some(c => c.from === here && c.to === to)) return true;
     if (here === "station" && (to === "pond" || to === "attic")) return false;
     return pathIsLit(s, to);
   });
-  if (lit.length || !lampNeeded(s, here) || here === "pond") return lit;
-  return nearestLightRoutes(s, here, open, actor).map(route => route.step);
 }
 function travelExits(s, place, actor, previous, withGuide, light, allowTrailGate = light || !isNight(s)) {
   if (expeditionLocksExits(s, place, actor)) return [];
@@ -153,6 +168,10 @@ function travelExits(s, place, actor, previous, withGuide, light, allowTrailGate
     personalRouteOpen(s, place, to, actor || currentActor(s)) &&
     (carriesCurse(s, actor) || (!guardOf(s, place, to, actor) && !gateHeld(s, place, to, actor)) || homeUnlockedByShade(s, to) || homeUnlockedByShade(s, place));
   const open = limitedExits(s, place, ways.filter(usable));
+  if (!light && !allowTrailGate && lampNeeded(s, place)) {
+    const back = returnTrail(s, actor ?? currentActor(s), place).at(-2);
+    if (back && !open.includes(back) && wildernessGateExits(s, place, actor ?? currentActor(s)).includes(back) && usable(back)) open.push(back);
+  }
   const admitted = light ? open : unassistedExits(s, place, open, actor);
   const portal = wayfinderExit(s, place, actor);
   if (portal && usable(portal) && !admitted.includes(portal)) admitted.push(portal);
