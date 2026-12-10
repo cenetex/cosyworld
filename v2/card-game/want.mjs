@@ -158,14 +158,20 @@ export const startXp = (id) =>
 
 export const wantOf = (s, id) => s.actors[id]?.want ?? null;
 // Quest identity keeps the authored target. Fulfillment can use equivalent items outside light-specific wants.
-export const taggedItems = (tag) =>
-  Object.keys(packThings).filter((id) => packThings[id].tags?.includes(tag)).sort();
+const tagged = new Map();
+export const taggedItems = (tag) => {
+  if (!tagged.has(tag))
+    tagged.set(tag, Object.keys(packThings).filter((id) => packThings[id].tags?.includes(tag)).sort());
+  return tagged.get(tag);
+};
 export const wantedItems = (want) =>
   want?.kind !== "item"
     ? []
-    : want.lit === undefined
-      ? [...new Set([...itemCopies(want.target), ...(want.tag ? taggedItems(want.tag) : [])])]
-      : [want.target];
+    : want.lit !== undefined
+      ? [want.target]
+      : want.tag
+        ? [...new Set([...itemCopies(want.target), ...taggedItems(want.tag)])]
+        : itemCopies(want.target);
 export const matchesWantedItem = (want, item) =>
   want?.kind === "item" &&
   (want.lit === undefined
