@@ -1,5 +1,7 @@
 #[cfg(test)]
 mod ajax_tests;
+mod arcana;
+pub(crate) use arcana::quest_level;
 mod art;
 mod art_draw;
 mod art_dynamic;

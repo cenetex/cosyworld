@@ -142,7 +142,7 @@ it("seeds an adopted wake without replaying it, then plays its next wake", () =>
 it("clears an active tarot reading when the table changes worlds", () => {
   const { v, root } = view();
   let world = createWorld();
-  world.actors.vale.arcana = { proved: [], did: [], questCount: 1, readings: 0 };
+  world.actors.vale.arcana = { proved: [], did: [], questCount: 21, readings: 0, level: 1, cards: { "arcanum-0": 1 } };
   for (const sleep of [false, true]) {
     const wait = legalActions(world).find(a => a.kind === "wait" && Boolean(a.sleep) === sleep);
     world = play(world, wait).state;

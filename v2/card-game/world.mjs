@@ -203,7 +203,7 @@ import {
   arcanaLevel,
   discardTarot,
   dreamCard,
-  offerDreamReading,
+  offerDreamReading, tarotFinalReflection, tarotRewardDue,
   settleArcana,
 } from "./world/arcana.mjs";
 import { homeOf, restsAt } from "./world/home.mjs";
@@ -340,7 +340,7 @@ export function wantAPI(s) {
     player: (id) => id === currentActor(s) || heldByHuman(s, id),
     dreamCard: (actor) => dreamCard(s, actor),
     card: (owner, want) => questFor(s, owner, want),
-    levelUp: (id) => addLog(s, "World", `${nameOf(id)} reaches level ${arcanaLevel(s, id)}. Sleep to meet the Listener.`, {
+    levelUp: (id) => addLog(s, "World", `${nameOf(id)} reaches level ${arcanaLevel(s, id)}.${tarotRewardDue(s, id) === arcanaLevel(s, id) ? " Sleep to meet the Listener." : ""}`, {
       kind: "narration", actorId: id, cast: [id], witnesses: [id], consequence: true,
     }),
     log: (actor, want, owner) =>
@@ -717,8 +717,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
         ...(a.sleep ? { sleep: true } : {}),
       });
       if (learningStart) recordLearning(s, a, learningStart, s.log.at(-1));
-      if (!asleep && a.sleep && s.actors[a.actor].sleeping)
-        offerDreamReading(s, a.actor, (line, detail) => addLog(s, "World", line, detail));
     }
     return;
   }
@@ -1249,6 +1247,8 @@ export function play(
       { locationId: reflectionSource },
     );
   wakeSleepers(next, s, voyages, { addLog, wantAPI });
+  if (exact.sleep && next.actors[actor].sleeping?.since === next.turn)
+    offerDreamReading(next, actor, (line, detail) => addLog(next, "World", line, detail));
   if (stops() && unmetAt(next, next.actors[currentActor(next)]?.place)) meetCast(next);
   // Regrowth and kits follow the light and long rests.
   settleItemCycle(next, nameOf, worldLine);
@@ -1306,7 +1306,7 @@ export function play(
   let slept = next;
   if (!s.actors[actor].sleeping && !sharedEnabled(next))
     for (let i = 0; i < SLEEP_TURNS && slept.actors[actor].sleeping &&
-      !slept.actors[actor].arcana?.spread?.some((slot) => slot.choice && slot.dream); i++) {
+      !tarotFinalReflection(slept, actor) && !slept.actors[actor].arcana?.spread?.some((slot) => slot.choice && slot.dream); i++) {
       const on = play(
         slept,
         legalActions(slept, actor).find((a) => a.sleep),

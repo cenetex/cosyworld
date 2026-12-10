@@ -976,7 +976,7 @@ const {
   volume: $("music-volume"), settings: $("settings-screen"), speech: $("speech-row"),
   getWorld: () => world, sharedSession, sharedWorldId, saveKey: SAVE_KEY, voicesEnabled: soundEnabled,
 });
-const syncListenerTable = watchListenerTable($("stage"), listenerSound);
+const syncListenerTable = watchListenerTable($("stage"), listenerSound, renderScene);
 let leavingReading = false;
 const leaveReading = () => { leavingReading = true; };
 const narrator = createNarrator({

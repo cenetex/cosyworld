@@ -376,7 +376,10 @@ async function dreamSpread(width, face = width === 390 ? "locked" : "up", flipHi
   });
   try {
     let world = createWorld();
-    world.actors.vale.arcana = { proved: [], did: [], questCount: 1, readings: 0 };
+    world.actors.vale.arcana = {
+      proved: [], did: [], questCount: flipHistory ? 120 : 21, readings: 0,
+      ...(flipHistory ? {} : { level: 1, cards: { "arcanum-0": 1 } }),
+    };
     if (flipHistory) {
       for (const card of ["arcanum-0", "arcanum-12", "arcanum-13"]) {
         world.actors.vale.arcana.spread = [{ card, face: "reward", done: true }];
@@ -420,22 +423,22 @@ async function dreamSpread(width, face = width === 390 ? "locked" : "up", flipHi
     });
     await page.goto(`${origin}/?table=dream`);
     const prompt = page.locator("#listener-choice-prompt");
-    if (flipHistory) {
-      const spread = page.locator("button.listener-reading-spread");
-      await spread.waitFor();
-      for (const key of ["Enter", "Space", "Enter"]) {
-        if (await spread.locator("[data-next]").count()) await spread.press(key);
-      }
-      const faces = spread.locator("[data-revealed] img");
-      await faces.nth(2).waitFor();
-      assert.deepEqual(await faces.evaluateAll(images => images.map(image => image.alt)),
-        ["The Fool", "The Nameless Card", "The Hanged Man, reversed"]);
-      await page.waitForTimeout(1000);
-      assert.equal(await faces.count(), 3);
-      assert.equal(await prompt.textContent(), "");
-      await page.getByRole("button", { name: "Discard the reading and shuffle the dream cards" }).press("Enter");
-      await page.locator('body[data-listener-reading-table="choice"]').waitFor({ timeout: 3500 });
+    const spread = page.locator("button.listener-reading-spread");
+    await spread.waitFor();
+    for (const key of ["Enter", "Space", "Enter"]) {
+      if (await spread.locator("[data-next]").count()) await spread.press(key);
     }
+    const done = page.getByRole("button", { name: "Discard the reading and shuffle the dream cards" });
+    await done.waitFor();
+    const faces = spread.locator("[data-revealed] img");
+    const names = await faces.evaluateAll(images => images.map(image => image.alt));
+    assert.deepEqual(names, flipHistory
+      ? ["The Fool", "The Hanged Man", "The Nameless Card"] : ["The Fool"]);
+    await page.waitForTimeout(1000);
+    assert.equal(await faces.count(), names.length);
+    assert.equal(await prompt.textContent(), "");
+    await done.press("Enter");
+    await page.locator('body[data-listener-reading-table="choice"]').waitFor({ timeout: 3500 });
     const hand = page.locator("#hand"), cards = hand.getByRole("button", { name: /^Dream /i });
     await cards.last().waitFor();
     assert.equal(await cards.count(), 3);

@@ -34,8 +34,8 @@ pub(super) fn tier(level: u64) -> i64 {
 }
 fn level(actor: &Value) -> u64 {
     let record = &actor["arcana"];
-    record["level"]
-        .as_u64()
+    super::quest_level(record)
+        .or_else(|| record["level"].as_u64())
         .unwrap_or_else(|| record["proved"].as_array().map_or(0, |p| p.len() as u64))
         .min(21)
 }

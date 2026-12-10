@@ -152,7 +152,8 @@ export function createStageView({
       currentActor(world),
       !reviewing && scene.locationId === placeHere() && !cardIsCovered(scene.locationId),
     );
-    const dreamReader = sleepView.reading ? LISTENER : listenerInDream(world);
+    const tableReading = document.body.dataset.listenerReadingTable === "history";
+    const dreamReader = sleepView.reading || tableReading ? LISTENER : listenerInDream(world);
     scene.slots = visibleStageCast(world, dreamReader, cardIsCovered);
     stage.dataset.placeCovered = String(cardIsCovered(scene.locationId));
     stage.dataset.presentedRevision = String(world.revision);

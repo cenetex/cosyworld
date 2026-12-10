@@ -456,6 +456,15 @@ mod tests {
         );
         assert!(authority::quest_residents(&world(2, 7), "vale", &json!(7), &lines).is_empty());
         assert!(authority::quest_residents(&world(3, 6), "vale", &json!(7), &lines).is_empty());
+
+        let mut progressed = world(3, 7);
+        progressed["actors"]["vale"]["arcana"]["questCount"] = json!(3);
+        assert!(authority::quest_residents(&progressed, "vale", &json!(7), &lines).is_empty());
+        progressed["actors"]["mara"]["level"] = json!(4);
+        assert_eq!(
+            authority::quest_residents(&progressed, "vale", &json!(7), &lines),
+            vec!["mara".to_string()]
+        );
     }
 
     #[test]
