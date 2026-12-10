@@ -35,7 +35,7 @@ import {
   packActorIds,
 } from "../pack-registry.mjs";
 import { stagedWants } from "../want-talk.mjs";
-import { pipWaitsForLamp } from "../pond-lamp-loan.mjs";
+import { pipWaitsForLamp, stationLampErrand } from "../pond-lamp-loan.mjs";
 import {
   VOYAGE,
   berthOpen,
@@ -159,6 +159,11 @@ function readPlan(s, actor) {
       (a) => a.kind === "move" && a.target === arrival,
     );
   if (landing) return { action: landing };
+  if (actor === "moth" && !controlledByHuman(s, actor) && !standoffFor(s, actor)) {
+    const errand = stationLampErrand(s);
+    const step = errand && plannedActions(s, actor).find(errand);
+    if (step) return { action: step };
+  }
   if (actor === shieldlessGuardId) {
     const claim = unclaimedShields(s);
     const acts = claim.length ? legalActions(s, actor) : [];
