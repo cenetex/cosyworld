@@ -412,7 +412,7 @@
     "body[data-card-spread]:not(:has(#settings-screen[open])) main { display: grid; grid-template-rows: minmax(0,1fr) auto auto }",
     "body[data-card-spread]:not(:has(#settings-screen[open])) main>.dialogue { grid-area: 3 / 1; inset: auto; justify-self: center; margin-bottom: max(8px,env(safe-area-inset-bottom)); position: relative; transform: none; width: min(860px,calc(100% - 24px)) }",
     "body[data-dim=\"true\"] .card { background-color: #0d131c; border-color: #847961 }",
-    "body[data-dream-reading] #stage>:not(.dream-backdrop,#cast,.sr-only),body[data-dream-reading] .play-dock { visibility: hidden }",
+    "body[data-dream-reading] #stage>:not(.dream-backdrop,.backdrop,.scene-shade,#cast,.sr-only),body[data-dream-reading] .play-dock { visibility: hidden }",
     "body[data-dream-reading] .dialogue { inset: auto auto max(12px,env(safe-area-inset-bottom)) 50%; transform: translateX(-50%); width: min(860px,calc(100% - 24px)) }",
     "body[data-hand-away=\"true\"] .play-dock { translate: 0 100% }",
     "body[data-hand-expanded=\"false\"] .play-dock:not([data-selected=\"true\"]) .hand .card:not(:focus-visible,[data-gate-lock]) .name,.stage[data-combat=\"true\"]~.play-dock .hand .card .name { opacity: 0 }",

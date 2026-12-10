@@ -82,7 +82,7 @@ body[data-card-spread] #hand > .card-frame {
   object-fit: cover;
   object-position: 50% 38%;
 }
-body[data-dream-reading] #stage > :not(.dream-backdrop, #cast, .sr-only),
+body[data-dream-reading] #stage > :not(.dream-backdrop, .backdrop, .scene-shade, #cast, .sr-only),
 body[data-dream-reading] .play-dock {
   visibility: hidden;
 }

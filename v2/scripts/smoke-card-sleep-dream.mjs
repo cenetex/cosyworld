@@ -459,10 +459,37 @@ async function dreamSpread(width) {
     if (touch) await tapCard(cards.nth(index), { touch });
     else { await cards.nth(index).focus(); await page.keyboard.press("Enter"); }
     const confirm = page.locator("#card-actions").getByRole("button", { name: /^Dream /i });
+    const chosen = await cards.nth(index).boundingBox();
     if (touch) await confirm.tap(); else await confirm.press("Enter");
-    await page.waitForSelector('body[data-dream-reading][data-sleep="dream"]');
     const image = page.locator(".dream-backdrop");
-    await image.evaluate((img) => img.decode());
+    await image.waitFor();
+    if (touch) {
+      assert.equal(await image.evaluate((img) => img.getAnimations().length), 0);
+    } else {
+      const steps = await image.evaluate((img) => {
+        const [growth] = img.getAnimations();
+        growth.pause();
+        return [0, 350, 850].map((at) => {
+          growth.currentTime = at;
+          const rect = img.getBoundingClientRect();
+          return {
+            x: rect.x + rect.width / 2,
+            y: rect.y + rect.height / 2,
+            width: rect.width,
+            opacity: Number(getComputedStyle(img).opacity),
+          };
+        });
+      });
+      const [start, middle, end] = steps;
+      assert(chosen);
+      assert(Math.abs(start.x - (chosen.x + chosen.width / 2)) < 20);
+      assert(Math.abs(start.y - (chosen.y + chosen.height / 2)) < 20);
+      assert.equal(start.opacity, 0);
+      assert.equal(end.opacity, 1);
+      assert(middle.opacity > start.opacity && middle.opacity < end.opacity);
+      assert(start.width < middle.width && middle.width < end.width);
+    }
+    await page.waitForSelector('body[data-dream-reading][data-sleep="dream"]');
     assert.equal(await image.evaluate((img) => new URL(img.src).pathname.split("/").pop()), expected);
     assert(await page.locator(".play-dock").isHidden());
     assert.equal(await page.locator("#speech-row[data-choose-dream]").count(), 0);
