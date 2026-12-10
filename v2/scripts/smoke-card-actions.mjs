@@ -475,7 +475,9 @@ try {
     // The current place leads the row (#2272).
     assert.equal(order[0], "station");
     assert(order.indexOf("vale") < order.indexOf("moth"));
-    assert.deepEqual(order.slice(-2), ["pond", "behind-station"]);
+    assert.equal(order.at(-1), "behind-station");
+    assert.equal(await card("pond").getAttribute("data-locked"), "true");
+    assert.equal(await card("pond").locator(".name").innerText(), "carry a lamp");
     assert.equal(order[order.indexOf("moth") + 1], "cloth");
     if (width < 700) {
       await page.waitForTimeout(350);
@@ -728,8 +730,8 @@ try {
       const sleeping = meeting();
       sleeping.actors.moth.sleeping = { since: 0, place: "station", until: 4 };
       await load(sleeping);
-      for (const id of ["moth", "pond"]) await selectCard(page, id);
-      assert.deepEqual(await chosen(), ["moth", "pond"]);
+      for (const id of ["moth", "behind-station"]) await selectCard(page, id);
+      assert.deepEqual(await chosen(), ["behind-station", "moth"]);
       assert.equal(await reason.count(), 1);
       assert.equal(await reason.getAttribute("data-blocked"), "asleep");
       assert.equal(await reason.getAttribute("data-action"), null);
