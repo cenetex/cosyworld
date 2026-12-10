@@ -98,7 +98,6 @@ fn boardy_calling_card_opens_the_authored_parlour_door() {
 fn boardy_follows_a_want_to_meet_a_human_in_the_c_host() {
     let mut world = World::create(None).unwrap();
     world.game.as_object_mut().unwrap().remove("opening");
-    // Boardy passes Vale behind the Station on his way to meet Mara inside.
     world.game["actors"]["vale"]["place"] = json!("behind-station");
     world.game["actors"]["mara"]["place"] = json!("station");
     world.game["actors"]["boardyai"]["want"] =
