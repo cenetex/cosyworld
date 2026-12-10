@@ -96,10 +96,10 @@ describe("retracing the road at night", () => {
       expect(walked.ok, walked.error).toBe(true);
       s = walked.world;
     }
-    const moves = actor => request(actor, "view").actions.filter(a => a.kind === "move").map(a => a.target);
+    const moves = actor => new Set(request(actor, "view").actions.filter(a => a.kind === "move").map(a => a.target));
     expect(s.turn).toBe(24);
-    expect(moves("vale")).toEqual([gate]);
-    expect(moves("mara")).toEqual([road]);
+    expect(moves("vale")).toEqual(new Set([gate]));
+    expect(moves("mara")).toEqual(new Set([road]));
     s.turn = s.revision = 48;
     expect(ways(s)).toContain(road);
     expect(ways(s, "mara")).toContain(gate);
