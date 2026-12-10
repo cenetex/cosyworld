@@ -160,9 +160,10 @@ async function checkShared(browser, origin) {
   );
   await page.goto(`${origin}/?world=${id}`);
   await selectCard(page, "listener");
-  const committed = page.waitForResponse((reply) =>
-    reply.url().endsWith("/command") &&
-    reply.request().postDataJSON()?.op === "play"
+  const committed = page.waitForResponse(
+    (reply) =>
+      reply.url().endsWith("/command") &&
+      reply.request().postDataJSON()?.op === "play",
   );
   await readyActionButton(page, "talk").click();
   const reply = await (await committed).json();
@@ -184,7 +185,9 @@ async function checkShared(browser, origin) {
   ];
   await read(page, words.vale);
   await waitingForReading(page);
-  await page.locator("#dialogue-advance").click();
+  // The shared table keeps the selected action card above the narration.
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Continue to the next beat", exact: true }).click();
   await read(page, words.listener);
   await turnAndCollect(page);
   assert(world.actors.vale.upgrades.includes("arcanum-0"));
