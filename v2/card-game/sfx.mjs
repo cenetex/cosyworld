@@ -171,6 +171,9 @@ export function createSfx({
 
   return {
     bell,
+    prepareChimes() {
+      if (voices && volume > 0 && build()) loadChimes();
+    },
     fight,
     cardTurn,
     chime,

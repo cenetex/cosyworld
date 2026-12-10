@@ -78,6 +78,20 @@ body[data-listener-reading-table="choice"] #hand { --card-height: var(--listener
   backdrop-filter: none;
 }
 
+button.listener-reading-spread, button.listener-reading-spread:hover {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  touch-action: manipulation;
+}
+.listener-reading-spread:focus-visible [data-next] {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+.listener-reading-spread[aria-disabled="true"] { cursor: default; }
+
 .listener-reading-spread {
   position: absolute;
   inset: 43% 0 max(4dvh, env(safe-area-inset-bottom));

@@ -109,6 +109,7 @@ export function createTableAudio({
   };
   let tableVerse = false, pendingVerse = null;
   const listenerSound = {
+    prepare: sfx.prepareChimes,
     chime: (tier) => fighting() ? 0 : sfx.chime(tier),
     spread(ids, onStart) {
       pendingVerse = null;
