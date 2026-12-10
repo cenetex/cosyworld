@@ -11,6 +11,65 @@
   pointer-events: none;
   transition: opacity var(--sleep-ms, 0ms) ease-in-out;
 }
+
+/* The Listener's three dream cards float above the last spoken beat. */
+body[data-dream-hand] #stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  background:
+    radial-gradient(ellipse at 20% 62%, #a8bfd52b, transparent 58%),
+    radial-gradient(ellipse at 85% 48%, #b3a5c32b, transparent 52%),
+    linear-gradient(#0a0c1c87, #171b30a8 65%, #101321c9);
+}
+body[data-dream-hand]:not(:has(#settings-screen[open])) .play-dock {
+  inset: auto 0 calc(var(--dialogue-size, 106px) + max(18px, env(safe-area-inset-bottom)) + clamp(10px, 5dvh, 50px));
+  width: auto;
+  padding: 0;
+  background: none;
+}
+body[data-dream-hand] main > .dialogue {
+  inset: auto auto max(8px, env(safe-area-inset-bottom)) 50%;
+  transform: translateX(-50%);
+  width: min(860px, calc(100% - 24px));
+}
+body[data-dream-hand] #hand {
+  --card-height: min(300px, 34dvh, calc((100vw - 48px) / 2));
+  --fan-overlap: 0px;
+  display: flex;
+  justify-content: center;
+  gap: clamp(6px, 1.5vw, 24px);
+  height: auto;
+  margin: 0;
+  padding: 12px 6px;
+  overflow: visible;
+  mask-image: none;
+  transition: none;
+}
+body[data-dream-hand] #hand > .card-frame {
+  margin: 0;
+  transform: none;
+  translate: none;
+}
+body[data-dream-hand] #hand .quest-head {
+  padding: 8px 6px 18px;
+  justify-content: center;
+  text-align: center;
+  color: #f6e9cb;
+  background: linear-gradient(#101223e8, #101223b0 64%, transparent);
+}
+body[data-dream-hand] #hand .quest-verb {
+  white-space: normal;
+  font-size: clamp(11px, 1.5vw, 14px);
+  letter-spacing: 0.06em;
+}
+body[data-dream-hand] #hand .quest-level:empty {
+  display: none;
+}
 .stage:is(
     [data-sleep="fade"],
     [data-sleep="held"],

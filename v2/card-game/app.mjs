@@ -2079,10 +2079,14 @@ function render() {
   listenerCardHeld = listenerCardPending();
   const newOffer = !previousOffer && visibleListenerCard();
   const tarots = levelCards(world);
+  const dreamHand = tarots.filter((card) => card.choice && card.dream).map(entryIdOf);
+  const dreaming = dreamHand.length > 0;
+  if (document.body.hasAttribute("data-dream-hand") !== dreaming) quietExits = true;
+  document.body.toggleAttribute("data-dream-hand", dreaming);
   const withheld = withheldTarot(tarots);
   const liveQuests = [
     ...tarots.filter((card) => card.face !== "down"),
-    ...tarots.filter((card) => card.face === "down" && card.index !== withheld),
+    ...tarots.filter((card) => card.face === "down" && (card.index !== withheld || (card.dream && card.choice))),
     ...questCards(world),
   ];
   const dealtQuest = liveQuests.find(
@@ -2128,27 +2132,11 @@ function render() {
   if (packPlace !== placeHere() && packPrompt()?.kind === "reveal") restedChoice = null;
   packPlace = placeHere();
   featuredRoomItem = roomItemLead(world, dealt, [pickedQuest(), ...liveQuests.filter((quest) => questVisible(world, quest))], plays, cardIsClosed, featuredRoomItem);
-  const handCards = packHand(
-    chosenFirst(
-      besideOwners(
-        handWithQuest(
-          pipPrelude()
-            ? ["moth"]
-            : roomCardOrder(
-                dealt,
-                cameFrom(),
-                featuredRoomItem,
-                atHere,
-                stackedPlace,
-              ),
-          world,
-          questEntries().map((entry) => entry.id).filter((id) => !isResidentOffer(id)),
-        ),
-        tableHand(),
-        world, pack.has,
-      ),
-    ),
-  );
+  const roomCards = pipPrelude() ? ["moth"] : roomCardOrder(dealt, cameFrom(), featuredRoomItem, atHere, stackedPlace);
+  const quests = questEntries().map((entry) => entry.id).filter((id) => !isResidentOffer(id));
+  const handCards = dreaming ? dreamHand : packHand(chosenFirst(
+    besideOwners(handWithQuest(roomCards, world, quests), tableHand(), world, pack.has),
+  ));
   const handState = JSON.stringify([
     handCards,
     roomLocks,
