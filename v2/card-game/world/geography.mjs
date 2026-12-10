@@ -31,7 +31,8 @@ import { baseExits, stationCandidates, limitedExits } from "./station.mjs";
 import { wayfinderExit } from "./elysium-travel.mjs";
 import { coordinateScenery } from "./elysium-coordinates.mjs";
 import { hasTravelLight } from "./items.mjs";
-import { expeditionLocksExits, isRoadPlace, isWildernessRoom, wildernessGateExits, wildernessScenery } from "./wilderness.mjs";
+import { unlitPath } from "./trail-light.mjs";
+import { expeditionLocksExits, wildernessGateExits, wildernessScenery } from "./wilderness.mjs";
 
 export const placeText = (s, place) =>
   [
@@ -79,7 +80,6 @@ function rawOrdinaryExits(s, place, actor, previous, withGuide) {
 function ordinaryExits(s, place, actor, previous, withGuide) {
   return limitedExits(s, place, rawOrdinaryExits(s, place, actor, previous, withGuide));
 }
-const trail = (place) => isRoadPlace(place) || isWildernessRoom(place);
 export function exits(s, place, actor = null, previous = null, withGuide = false) {
   return travelExits(s, place, actor, previous, withGuide, hasTravelLight(s, actor ?? currentActor(s)));
 }
@@ -100,7 +100,7 @@ function travelExits(s, place, actor, previous, withGuide, light) {
     personalRouteOpen(s, place, to, actor || currentActor(s)) &&
     (carriesCurse(s, actor) || (!guardOf(s, place, to, actor) && !gateHeld(s, place, to, actor)) || homeUnlockedByShade(s, to) || homeUnlockedByShade(s, place));
   const open = limitedExits(s, place, ways.filter(usable));
-  const admitted = light ? open : trail(place) ? [] : open.filter((to) => !trail(to));
+  const admitted = light ? open : open.filter((to) => !unlitPath(s, to) && !unlitPath(s, place));
   const portal = wayfinderExit(s, place, actor);
   if (portal && usable(portal) && !admitted.includes(portal)) admitted.push(portal);
   if (light) for (const gateTo of wildernessGateExits(s, place, actor || currentActor(s)))
