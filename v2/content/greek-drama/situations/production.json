@@ -5,7 +5,7 @@
       "holder": "greek-attic-farm",
       "home": "greek-attic-farm",
       "art": "assets/greek-drama/grapes.webp",
-      "tags": ["staple"],
+      "tags": ["staple", "sweet"],
       "returnsTo": [
         "greek-cithaeron",
         "greek-oeta",
@@ -28,7 +28,7 @@
       "holder": "greek-trachis",
       "home": "greek-trachis",
       "art": "assets/greek-drama/loom.webp",
-      "tags": ["staple"],
+      "tags": ["staple", "wooden"],
       "absentReturn": true,
       "scattersAboard": true
     }

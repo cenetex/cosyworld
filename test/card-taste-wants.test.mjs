@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createWorld } from "../v2/card-game/world.mjs";
 import { packThings } from "../v2/card-game/pack-registry.mjs";
 import { matchesWantedItem, tasteWant, validWant } from "../v2/card-game/want.mjs";
@@ -19,6 +19,12 @@ function tag(ids, tagName) {
   for (const id of ids) {
     if (!saved.has(id)) saved.set(id, packThings[id].tags);
     packThings[id].tags = [...(packThings[id].tags ?? []), tagName];
+  }
+}
+function bare() {
+  for (const id of Object.keys(packThings)) {
+    if (!saved.has(id)) saved.set(id, packThings[id].tags);
+    delete packThings[id].tags;
   }
 }
 afterEach(() => {
@@ -45,6 +51,8 @@ describe("a want for a kind of thing", () => {
 });
 
 describe("new wants from tastes", () => {
+  beforeEach(bare);
+
   it("draws an item of a tag the resident likes, the same from the same seed", () => {
     tag(SHINY, "shiny");
     const s = createWorld({ seed: 9 });

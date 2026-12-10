@@ -5464,7 +5464,7 @@
       "holder": "greek-sanctuary",
       "art": "assets/greek-drama/figs.png",
       "home": "greek-sanctuary",
-      "tags": ["food", "staple"],
+      "tags": ["food", "staple", "sweet"],
       "absentReturn": true
     },
     "greek-wine-skin": {
@@ -5499,6 +5499,7 @@
     },
     "greek-guards-spear": {
       "name": "Ash Spear",
+      "tags": ["sharp", "wooden", "old"],
       "holder": "greek-guard",
       "art": "assets/greek-drama/guards-spear.webp",
       "combatProfile": "spear",
@@ -5551,6 +5552,7 @@
     },
     "greek-olive-branch": {
       "name": "Olive Bough",
+      "tags": ["green", "sacred"],
       "startLevel": 15,
       "holder": "greek-jocasta-rooms",
       "art": "assets/greek-drama/olive-branch.webp",
@@ -5564,6 +5566,7 @@
     },
     "greek-ash-urn": {
       "name": "The Funeral Urn",
+      "tags": ["sacred"],
       "startLevel": 6,
       "holder": "greek-eleusis",
       "art": "assets/greek-drama/ash-urn.png",
@@ -5584,6 +5587,7 @@
     },
     "greek-shelter-blanket": {
       "name": "Linen",
+      "tags": ["soft"],
       "holder": "greek-piraeus",
       "art": "assets/greek-drama/funeral-cloth.png",
       "seed": "A length of plain linen, woven for a blanket, a shroud or a cloak.",
@@ -5595,6 +5599,7 @@
     },
     "greek-ajax-shield": {
       "name": "Achilles’ Shield",
+      "tags": ["shiny", "old"],
       "startLevel": 11,
       "holder": "greek-greek-camp",
       "art": "assets/greek-drama/ajax-shield.png",
@@ -5621,6 +5626,7 @@
     },
     "greek-creon-writ": {
       "name": "Creon's Writ",
+      "tags": ["written"],
       "seed": "Creon’s written leave for the household to bury the brother.",
       "holder": "greek-creon",
       "office": "greek-palace",
@@ -5636,6 +5642,7 @@
     },
     "greek-story-aeschylus-agamemnon-object": {
       "name": "Purple Welcome Cloth",
+      "tags": ["soft"],
       "holder": "greek-argos-tomb",
       "sealed": {},
       "requires": [
@@ -5690,6 +5697,7 @@
     },
     "greek-story-sophocles-philoctetes-object": {
       "name": "Bow of Heracles",
+      "tags": ["wooden", "old"],
       "holder": "greek-story-euripides-andromache-first",
       "art": "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp",
       "seed": "The object Philoctetes asks you to bring to the dispute.",
@@ -5710,6 +5718,7 @@
     },
     "greek-strung-bow": {
       "name": "Strung Bow",
+      "tags": ["wooden", "old"],
       "holder": "greek-lemnos",
       "startsUsed": true,
       "art": "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp",
@@ -5724,6 +5733,7 @@
     },
     "greek-story-euripides-hecuba-object": {
       "name": "Polydorus’s Gold",
+      "tags": ["shiny"],
       "holder": "greek-tauris",
       "sealed": {},
       "requires": [
@@ -5748,6 +5758,7 @@
     },
     "greek-story-euripides-ion-object": {
       "name": "Delphic cradle basket",
+      "tags": ["old"],
       "holder": "greek-ion-court",
       "home": "greek-ion-court",
       "startsUsed": true,
@@ -5761,6 +5772,7 @@
     },
     "greek-story-euripides-bacchae-object": {
       "name": "Ivy-bound fennel staff",
+      "tags": ["green", "sacred"],
       "holder": "greek-story-euripides-phoenician-women-first",
       "art": "assets/greek-drama/repertoire-greek-story-euripides-bacchae-object.webp",
       "seed": "The object Cadmus asks you to bring to the dispute."
@@ -5821,6 +5833,7 @@
     },
     "greek-story-aristophanes-thesmophoria-object": {
       "name": "Agathon's Borrowed Gown",
+      "tags": ["soft"],
       "holder": "greek-story-aristophanes-frogs-second",
       "requires": [
         {
@@ -5834,6 +5847,7 @@
     },
     "greek-story-aristophanes-wealth-object": {
       "name": "Wealth's First Coin",
+      "tags": ["shiny"],
       "holder": "greek-acropolis",
       "sealed": {},
       "requires": [

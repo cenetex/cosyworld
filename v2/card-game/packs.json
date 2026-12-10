@@ -6706,7 +6706,8 @@
           "home": "greek-sanctuary",
           "tags": [
             "food",
-            "staple"
+            "staple",
+            "sweet"
           ],
           "absentReturn": true
         },
@@ -6746,6 +6747,11 @@
         },
         "greek-guards-spear": {
           "name": "Ash Spear",
+          "tags": [
+            "sharp",
+            "wooden",
+            "old"
+          ],
           "holder": "greek-guard",
           "art": "assets/greek-drama/guards-spear.webp",
           "combatProfile": "spear",
@@ -6819,6 +6825,10 @@
         },
         "greek-olive-branch": {
           "name": "Olive Bough",
+          "tags": [
+            "green",
+            "sacred"
+          ],
           "startLevel": 15,
           "holder": "greek-jocasta-rooms",
           "art": "assets/greek-drama/olive-branch.webp",
@@ -6835,6 +6845,9 @@
         },
         "greek-ash-urn": {
           "name": "The Funeral Urn",
+          "tags": [
+            "sacred"
+          ],
           "startLevel": 6,
           "holder": "greek-eleusis",
           "art": "assets/greek-drama/ash-urn.png",
@@ -6861,6 +6874,9 @@
         },
         "greek-shelter-blanket": {
           "name": "Linen",
+          "tags": [
+            "soft"
+          ],
           "holder": "greek-piraeus",
           "art": "assets/greek-drama/funeral-cloth.png",
           "seed": "A length of plain linen, woven for a blanket, a shroud or a cloak.",
@@ -6874,6 +6890,10 @@
         },
         "greek-ajax-shield": {
           "name": "Achilles’ Shield",
+          "tags": [
+            "shiny",
+            "old"
+          ],
           "startLevel": 11,
           "holder": "greek-greek-camp",
           "art": "assets/greek-drama/ajax-shield.png",
@@ -6900,6 +6920,9 @@
         },
         "greek-creon-writ": {
           "name": "Creon's Writ",
+          "tags": [
+            "written"
+          ],
           "seed": "Creon’s written leave for the household to bury the brother.",
           "holder": "greek-creon",
           "office": "greek-palace",
@@ -6915,6 +6938,9 @@
         },
         "greek-story-aeschylus-agamemnon-object": {
           "name": "Purple Welcome Cloth",
+          "tags": [
+            "soft"
+          ],
           "holder": "greek-argos-tomb",
           "sealed": {},
           "requires": [
@@ -6969,6 +6995,10 @@
         },
         "greek-story-sophocles-philoctetes-object": {
           "name": "Bow of Heracles",
+          "tags": [
+            "wooden",
+            "old"
+          ],
           "holder": "greek-story-euripides-andromache-first",
           "art": "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp",
           "seed": "The object Philoctetes asks you to bring to the dispute.",
@@ -6991,6 +7021,10 @@
         },
         "greek-strung-bow": {
           "name": "Strung Bow",
+          "tags": [
+            "wooden",
+            "old"
+          ],
           "holder": "greek-lemnos",
           "startsUsed": true,
           "art": "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp",
@@ -7011,6 +7045,9 @@
         },
         "greek-story-euripides-hecuba-object": {
           "name": "Polydorus’s Gold",
+          "tags": [
+            "shiny"
+          ],
           "holder": "greek-tauris",
           "sealed": {},
           "requires": [
@@ -7035,6 +7072,9 @@
         },
         "greek-story-euripides-ion-object": {
           "name": "Delphic cradle basket",
+          "tags": [
+            "old"
+          ],
           "holder": "greek-ion-court",
           "home": "greek-ion-court",
           "startsUsed": true,
@@ -7052,6 +7092,10 @@
         },
         "greek-story-euripides-bacchae-object": {
           "name": "Ivy-bound fennel staff",
+          "tags": [
+            "green",
+            "sacred"
+          ],
           "holder": "greek-story-euripides-phoenician-women-first",
           "art": "assets/greek-drama/repertoire-greek-story-euripides-bacchae-object.webp",
           "seed": "The object Cadmus asks you to bring to the dispute."
@@ -7112,6 +7156,9 @@
         },
         "greek-story-aristophanes-thesmophoria-object": {
           "name": "Agathon's Borrowed Gown",
+          "tags": [
+            "soft"
+          ],
           "holder": "greek-story-aristophanes-frogs-second",
           "requires": [
             {
@@ -7125,6 +7172,9 @@
         },
         "greek-story-aristophanes-wealth-object": {
           "name": "Wealth's First Coin",
+          "tags": [
+            "shiny"
+          ],
           "holder": "greek-acropolis",
           "sealed": {},
           "requires": [
@@ -7235,6 +7285,9 @@
         },
         "greek-story-aristophanes-peace-rimstone-wedge": {
           "name": "Rimstone Wedge",
+          "tags": [
+            "wooden"
+          ],
           "holder": "greek-divine-heights",
           "art": "assets/greek-drama/story-aristophanes-peace-rimstone-wedge.webp",
           "seed": "An oak wedge the farmers drove under the first stone before pulling on Trygaeus’s line.",
@@ -7248,6 +7301,9 @@
         },
         "greek-story-aristophanes-birds-speaking-sprig": {
           "name": "The Sparrows’ Speaking Sprig",
+          "tags": [
+            "green"
+          ],
           "holder": "greek-story-aristophanes-peace-first",
           "art": "assets/greek-drama/story-aristophanes-birds-speaking-sprig.webp",
           "seed": "The sparrows bring this to mark their turn and ask the Hoopoe to tie it to the council perch.",
@@ -7261,6 +7317,9 @@
         },
         "greek-story-aristophanes-frogs-chorus-staff": {
           "name": "Aeschylus’s Chorus Staff",
+          "tags": [
+            "wooden"
+          ],
           "holder": "greek-underworld",
           "art": "assets/greek-drama/story-aristophanes-frogs-chorus-staff.webp",
           "seed": "A staff Aeschylus tapped against the landing to test the marching beat before departure.",
@@ -7274,6 +7333,9 @@
         },
         "greek-wool-fillets": {
           "name": "Wool",
+          "tags": [
+            "soft"
+          ],
           "holder": "greek-cithaeron-shrine",
           "art": "assets/greek-drama/wool.webp",
           "seed": "A bundle of raw wool ready for the loom.",
@@ -7291,12 +7353,19 @@
         },
         "greek-heralds-wand": {
           "name": "Herald’s Wand",
+          "tags": [
+            "sacred"
+          ],
           "holder": "greek-seven-gates",
           "art": "assets/greek-drama/heralds-wand.webp",
           "seed": "A herald’s wand, respected when it is carried between two armies."
         },
         "greek-ember-pot": {
           "name": "Pot of Embers",
+          "tags": [
+            "warm",
+            "sacred"
+          ],
           "holder": "greek-heracles-altar",
           "art": "assets/greek-drama/ember-pot.webp",
           "seed": "Embers from a sacred fire, banked in a clay pot."
@@ -7314,12 +7383,17 @@
           "art": "assets/greek-drama/repertoire-greek-story-aristophanes-frogs-object.webp",
           "seed": "A few silver obols, a day’s pay for a juror or a crossing for the dead.",
           "tags": [
-            "staple"
+            "staple",
+            "shiny"
           ],
           "absentReturn": true
         },
         "greek-honey-cake": {
           "name": "Honey Cake",
+          "tags": [
+            "sweet",
+            "warm"
+          ],
           "holder": "greek-festival",
           "art": "assets/greek-drama/honey-cake.webp",
           "seed": "A honey cake, still warm."
@@ -7332,12 +7406,20 @@
         },
         "greek-gold-cup": {
           "name": "Libation Cup",
+          "tags": [
+            "shiny",
+            "sacred"
+          ],
           "holder": "greek-acropolis",
           "art": "assets/greek-drama/libation-cup.png",
           "seed": "A cup for pouring out wine to a god."
         },
         "greek-olive-sprig": {
           "name": "Sacred Olive Sprig",
+          "tags": [
+            "green",
+            "sacred"
+          ],
           "holder": "greek-colonus",
           "art": "assets/greek-drama/olive-sprig.webp",
           "seed": "A sprig cut from one of Athena’s sacred olives.",
@@ -7352,6 +7434,9 @@
         },
         "greek-spare-oar": {
           "name": "Spare Oar",
+          "tags": [
+            "wooden"
+          ],
           "holder": "greek-aulis",
           "art": "assets/greek-drama/spare-oar.webp",
           "seed": "A spare oar, planed and oiled."
@@ -7365,6 +7450,10 @@
         },
         "greek-ion-weaving": {
           "name": "Unfinished Weaving",
+          "tags": [
+            "soft",
+            "old"
+          ],
           "holder": "greek-delphi",
           "home": "greek-delphi",
           "art": "assets/greek-drama/ajax-cloth.png",
@@ -7379,6 +7468,9 @@
         },
         "greek-ion-gorgon": {
           "name": "Gold Gorgon",
+          "tags": [
+            "shiny"
+          ],
           "holder": "greek-story-aeschylus-eumenides-first",
           "home": "greek-areopagus",
           "art": "assets/greek-drama/ajax-shield.png",
@@ -7393,6 +7485,10 @@
         },
         "greek-ion-serpents": {
           "name": "Serpent Necklace",
+          "tags": [
+            "shiny",
+            "old"
+          ],
           "holder": "greek-acropolis",
           "home": "greek-acropolis",
           "art": "assets/greek-drama/household-token.png",
@@ -7416,7 +7512,8 @@
           "home": "greek-attic-farm",
           "art": "assets/greek-drama/grapes.webp",
           "tags": [
-            "staple"
+            "staple",
+            "sweet"
           ],
           "returnsTo": [
             "greek-cithaeron",
@@ -7441,13 +7538,18 @@
           "home": "greek-trachis",
           "art": "assets/greek-drama/loom.webp",
           "tags": [
-            "staple"
+            "staple",
+            "wooden"
           ],
           "absentReturn": true,
           "scattersAboard": true
         },
         "greek-delphi-wreath": {
           "name": "Oracle Wreath",
+          "tags": [
+            "green",
+            "sacred"
+          ],
           "holder": "greek-ion-court",
           "home": "greek-ion-court",
           "office": "greek-ion-court",
@@ -7494,7 +7596,8 @@
             }
           ],
           "tags": [
-            "food"
+            "food",
+            "sweet"
           ],
           "home": "greek-sanctuary",
           "startsUsed": true,
@@ -18715,6 +18818,10 @@
       "items": {
         "hoppycat-red-thread-spool": {
           "name": "Red-Thread Spool",
+          "tags": [
+            "warm",
+            "soft"
+          ],
           "startLevel": 19,
           "text": "A warm spool of red thread, its loose end trailing toward company. It catches only on relationships someone has chosen to carry forward.",
           "persona": "A warm spool of red thread, its loose end trailing toward company. It catches only on relationships someone has chosen to carry forward.",
@@ -18728,6 +18835,9 @@
         },
         "hoppycat-name-tag": {
           "name": "Name Tag",
+          "tags": [
+            "soft"
+          ],
           "text": "A blank cloth tag with a pin at the back. Penny stitches a maker's name on it in red thread, and the maker wears it.",
           "persona": "A blank cloth tag with a pin at the back. Penny stitches a maker's name on it in red thread, and the maker wears it.",
           "holder": "hoppycat-tapi-lilt",
@@ -18772,6 +18882,9 @@
         },
         "hoppycat-unfinished-prism": {
           "name": "Crooked Prism",
+          "tags": [
+            "shiny"
+          ],
           "startLevel": 6,
           "text": "Lumen's glass holds one uneven facet. It is ready for someone to enjoy.",
           "persona": "Lumen's glass holds one uneven facet. It is ready for someone to enjoy.",
@@ -18817,6 +18930,9 @@
         },
         "hoppycat-context-seed": {
           "name": "Tea Seed",
+          "tags": [
+            "green"
+          ],
           "startLevel": 6,
           "text": "A tea seed from Hoppy's garden. Patch plants one for each guest who comes to the table, and it grows into a bush of their own.",
           "persona": "A tea seed from Hoppy's garden. Patch plants one for each guest who comes to the table, and it grows into a bush of their own.",
@@ -18846,6 +18962,9 @@
         },
         "hoppycat-concordance-compass": {
           "name": "Rill's Compass",
+          "tags": [
+            "shiny"
+          ],
           "startLevel": 11,
           "text": "A trusted brass compass with a steady needle. Rill lends it for a journey and wants to hear how it went.",
           "persona": "A trusted brass compass with a steady needle. Rill lends it for a journey and wants to hear how it went.",
@@ -18875,6 +18994,9 @@
         },
         "hoppycat-meraki-brush": {
           "name": "Mira's Worn Brush",
+          "tags": [
+            "old"
+          ],
           "startLevel": 11,
           "text": "Five bent tips leave Mira's familiar marks. She can use it to finish a playbill for tonight.",
           "persona": "Five bent tips leave Mira's familiar marks. She can use it to finish a playbill for tonight.",
@@ -18920,6 +19042,9 @@
         },
         "hoppycat-loop-token": {
           "name": "Glim's Place Ring",
+          "tags": [
+            "shiny"
+          ],
           "startLevel": 6,
           "text": "A little brass ring holds Glim's name. Hoppy has kept a place for him at the tea table.",
           "persona": "A little brass ring holds Glim's name. Hoppy has kept a place for him at the tea table.",
@@ -18965,6 +19090,9 @@
         },
         "hoppycat-fermata-clapper": {
           "name": "The Bell's Heart",
+          "tags": [
+            "sounding"
+          ],
           "startLevel": 15,
           "text": "The heart of the February Third bell, wound in red thread. Nix asks for a quiet pause before it is fitted.",
           "persona": "The heart of the February Third bell, wound in red thread. Nix asks for a quiet pause before it is fitted.",
@@ -21017,6 +21145,10 @@
       "items": {
         "willows-paddle": {
           "name": "Worn Paddle",
+          "tags": [
+            "wooden",
+            "old"
+          ],
           "startLevel": 11,
           "text": "One wooden canoe paddle. Its blade has been scraped strangely thin.",
           "persona": "A long wooden canoe paddle with a blade scraped strangely thin. The canoe needs it at the landing.",
@@ -21051,6 +21183,10 @@
         },
         "willows-map": {
           "name": "The Swede's Map",
+          "tags": [
+            "written",
+            "soft"
+          ],
           "startLevel": 11,
           "text": "The Swede's Danube map, soft with river water, his way home traced along the folds.",
           "persona": "The Swede's river map, with his way home traced along its folds. The Vodník recovered it from the flood.",
@@ -21059,6 +21195,10 @@
         },
         "willows-pipe": {
           "name": "The Swede's Pipe",
+          "tags": [
+            "old",
+            "cold"
+          ],
           "startLevel": 19,
           "text": "The Swede's worn briar pipe, cold, with sand in the bowl.",
           "persona": "The Swede's well-used briar pipe. He let it fall somewhere on the island and misses it. Given back at his fire, it wins his trust.",
@@ -21390,6 +21530,9 @@
       "items": {
         "forest-wolfprint-charm": {
           "name": "Wolfprint Charm",
+          "tags": [
+            "cold"
+          ],
           "startLevel": 15,
           "text": "A cool iron charm bears a careful pawprint.",
           "persona": "A cool iron charm bears a careful pawprint. Its presence at Oak opens the way to the Moonlit Trail.",
@@ -21552,7 +21695,9 @@
         "forest-scarf-vale": {
           "name": "Vale's White Scarf",
           "tags": [
-            "scarf"
+            "scarf",
+            "soft",
+            "warm"
           ],
           "startLevel": 19,
           "text": "A soft white knitted scarf fastened with a black button.",
@@ -21575,7 +21720,9 @@
         "forest-scarf-mara": {
           "name": "Mara's Green Scarf",
           "tags": [
-            "scarf"
+            "scarf",
+            "soft",
+            "warm"
           ],
           "startLevel": 11,
           "text": "A soft green knitted scarf fastened with a red button.",
@@ -21598,7 +21745,9 @@
         "forest-scarf-ash": {
           "name": "Ash's Blue Scarf",
           "tags": [
-            "scarf"
+            "scarf",
+            "soft",
+            "warm"
           ],
           "startLevel": 11,
           "text": "A soft blue knitted scarf fastened with an orange button.",
@@ -21621,7 +21770,9 @@
         "forest-scarf-nell": {
           "name": "Iris's Violet Scarf",
           "tags": [
-            "scarf"
+            "scarf",
+            "soft",
+            "warm"
           ],
           "startLevel": 6,
           "text": "A soft violet knitted scarf fastened with a yellow button.",
@@ -21644,7 +21795,9 @@
         "forest-scarf-tavi": {
           "name": "Tavi's Red Scarf",
           "tags": [
-            "scarf"
+            "scarf",
+            "soft",
+            "warm"
           ],
           "startLevel": 6,
           "text": "A soft red knitted scarf fastened with a green button.",
@@ -21667,7 +21820,9 @@
         "forest-scarf-rue": {
           "name": "Rue's Orange Scarf",
           "tags": [
-            "scarf"
+            "scarf",
+            "soft",
+            "warm"
           ],
           "text": "A soft orange knitted scarf fastened with a blue button.",
           "persona": "A soft orange knitted scarf RATi sewed for Rue. Rue's own blue button fastens it.",
@@ -21689,7 +21844,9 @@
         "forest-scarf-orin": {
           "name": "Cass's Amber Scarf",
           "tags": [
-            "scarf"
+            "scarf",
+            "soft",
+            "warm"
           ],
           "text": "A soft amber knitted scarf fastened with an indigo button.",
           "persona": "A soft amber knitted scarf RATi sewed for Cass. Cass's own indigo button fastens it.",
@@ -21711,7 +21868,9 @@
         "forest-scarf-ada": {
           "name": "Sage's Yellow Scarf",
           "tags": [
-            "scarf"
+            "scarf",
+            "soft",
+            "warm"
           ],
           "text": "A soft yellow knitted scarf fastened with a violet button.",
           "persona": "A soft yellow knitted scarf RATi sewed for Sage. Sage's own violet button fastens it.",
@@ -23007,6 +23166,9 @@
       "items": {
         "ratiradio-station-key": {
           "name": "Station Key",
+          "tags": [
+            "shiny"
+          ],
           "text": "A heavy brass key. It turns the lock on the rounded door Behind the Station.",
           "persona": "A heavy brass station key on a loop of red string. Its carrier can open the Staff Kitchen entrance Behind the Station. Leaving the key inside RATiRadio opens that door to everyone.",
           "holder": "ratiradio-staff-kitchen",
@@ -23033,6 +23195,10 @@
         },
         "ratiradio-red-beanie": {
           "name": "Red Beanie",
+          "tags": [
+            "soft",
+            "warm"
+          ],
           "text": "Red wool, lost beyond the station.",
           "persona": "A soft red knitted beanie, left for someone who works late. Carried through the Staff Kitchen, it opens dispatch, then belongs back in the Listening Room.",
           "holder": "ratiradio-staff-kitchen",
@@ -23051,6 +23217,9 @@
         },
         "ratiradio-thermos": {
           "name": "Thermos",
+          "tags": [
+            "warm"
+          ],
           "text": "Still warm at the neck. Lost beyond the station.",
           "persona": "A dented steel thermos with a dark lid. Set down at the Dispatch Window, its warmth opens the Listening Room for as long as it lies there.",
           "holder": "ratiradio-dispatch-window",
@@ -23116,6 +23285,9 @@
         },
         "ratiradio-portable-radio": {
           "name": "Portable Radio",
+          "tags": [
+            "sounding"
+          ],
           "text": "A small portable radio with an on/off dial. Carry it to hear the same RatiRadio broadcast wherever you go.",
           "persona": "A portable receiver for RatiRadio. It starts switched off. Its owner can turn it on or off; anyone in the same place can hear it while it is on.",
           "holder": "ratiradio-broadcast-booth",
@@ -25487,24 +25659,36 @@
       "items": {
         "elysium-wayfinder": {
           "name": "Void Wayfinder",
+          "tags": [
+            "shiny"
+          ],
           "persona": "A dark obsidian compass ringed in silver. Raise it after nightfall and the gold needle picks out a path from the waking world to Void 001.",
           "holder": "behind-station",
           "art": "assets/elysium/wayfinder.png"
         },
         "elysium-keystone": {
           "name": "Obsidian Keystone",
+          "tags": [
+            "shiny"
+          ],
           "persona": "A faceted black stone the size of a hand, split by one vein of gold. It fits the ring-shaped plinth on Keystone Ledge.",
           "holder": "elysium-keystone-ledge",
           "art": "assets/elysium/keystone.png"
         },
         "elysium-star-chart": {
           "name": "Star Chart",
+          "tags": [
+            "written"
+          ],
           "persona": "A folding bronze chart etched with a single star and a path from the ledge to the observatory. A traveler holding it can follow that filament from Keystone Ledge.",
           "holder": "elysium-observatory",
           "art": "assets/elysium/star-chart.png"
         },
         "elysium-ring-outer": {
           "name": "Outer Sighting Stone",
+          "tags": [
+            "green"
+          ],
           "text": "A jade stone cut with the widest of three rings.",
           "persona": "A broad jade stone cut with the widest ring of the Still Observatory. Set it down in Void 001 or a prime-numbered Void. Its room number multiplies the readings of the other two stones.",
           "holder": "elysium-void-002",
@@ -25533,6 +25717,9 @@
         },
         "elysium-gemini-token": {
           "name": "Twin Lens",
+          "tags": [
+            "shiny"
+          ],
           "persona": "Two silver lenses joined at the rim. They fit the empty bracket between the mirrors of Void 003.",
           "holder": "elysium-gemini",
           "home": "elysium-void-003",
@@ -25540,6 +25727,9 @@
         },
         "elysium-chatgpt-token": {
           "name": "Loom Shuttle",
+          "tags": [
+            "wooden"
+          ],
           "persona": "A carved shuttle wound with teal thread. It fits the channel in the unfinished weave of Void 004.",
           "holder": "elysium-chatgpt",
           "home": "elysium-void-004",
@@ -25547,6 +25737,9 @@
         },
         "elysium-grok-token": {
           "name": "Copper Fork",
+          "tags": [
+            "sounding"
+          ],
           "persona": "A copper tuning fork with darkened prongs. Its shape fits the notch beside the sparking wires of Void 005.",
           "holder": "elysium-grok",
           "home": "elysium-void-005",
@@ -25554,6 +25747,9 @@
         },
         "elysium-deepseek-token": {
           "name": "Sounding Ring",
+          "tags": [
+            "sounding"
+          ],
           "persona": "A small indigo ring that answers a tap with one low note. Its note matches the lowest echo in the well of Void 006.",
           "holder": "elysium-deepseek",
           "home": "elysium-void-006",
@@ -25561,6 +25757,9 @@
         },
         "elysium-qwen-token": {
           "name": "Jade Fold",
+          "tags": [
+            "green"
+          ],
           "persona": "A fine jade sheet folded into steps. Its creases follow the ridges of the terraces in Void 007.",
           "holder": "elysium-qwen",
           "home": "elysium-void-007",
@@ -25570,6 +25769,9 @@
           "name": "Jade Fold 010",
           "text": "A thin jade sheet creased into a little stair.",
           "persona": "A thin jade sheet creased into a little stair.",
+          "tags": [
+            "green"
+          ],
           "holder": "elysium-void-010",
           "art": "assets/elysium/void-007-token.png"
         },
@@ -25577,6 +25779,9 @@
           "name": "Loom Shuttle 011",
           "text": "A dark shuttle with a length of green thread wound around it.",
           "persona": "A dark shuttle with a length of green thread wound around it.",
+          "tags": [
+            "wooden"
+          ],
           "holder": "elysium-void-011",
           "art": "assets/elysium/void-004-token.png"
         },
@@ -25584,6 +25789,9 @@
           "name": "Twin Lens 012",
           "text": "Two silver lenses share a rim. Only one of them catches the light.",
           "persona": "Two silver lenses share a rim. Only one of them catches the light.",
+          "tags": [
+            "shiny"
+          ],
           "holder": "elysium-void-012",
           "art": "assets/elysium/void-003-token.png"
         },
@@ -25591,6 +25799,9 @@
           "name": "Loom Shuttle 014",
           "text": "A dark shuttle with a length of green thread wound around it.",
           "persona": "A dark shuttle with a length of green thread wound around it.",
+          "tags": [
+            "wooden"
+          ],
           "holder": "elysium-void-014",
           "art": "assets/elysium/void-004-token.png"
         },
@@ -25598,6 +25809,9 @@
           "name": "Twin Lens 015",
           "text": "Two silver lenses share a rim. Only one of them catches the light.",
           "persona": "Two silver lenses share a rim. Only one of them catches the light.",
+          "tags": [
+            "shiny"
+          ],
           "holder": "elysium-void-015",
           "art": "assets/elysium/void-003-token.png"
         },
@@ -25605,6 +25819,9 @@
           "name": "Jade Fold 017",
           "text": "A thin jade sheet creased into a little stair.",
           "persona": "A thin jade sheet creased into a little stair.",
+          "tags": [
+            "green"
+          ],
           "holder": "elysium-void-017",
           "art": "assets/elysium/void-007-token.png"
         },
@@ -25612,6 +25829,9 @@
           "name": "Loom Shuttle 018",
           "text": "A dark shuttle with a length of green thread wound around it.",
           "persona": "A dark shuttle with a length of green thread wound around it.",
+          "tags": [
+            "wooden"
+          ],
           "holder": "elysium-void-018",
           "art": "assets/elysium/void-004-token.png"
         },
@@ -25619,6 +25839,9 @@
           "name": "Sounding Ring 020",
           "text": "A small indigo ring that answers a tap with a single low note.",
           "persona": "A small indigo ring that answers a tap with a single low note.",
+          "tags": [
+            "sounding"
+          ],
           "holder": "elysium-void-020",
           "art": "assets/elysium/void-006-token.png"
         },
@@ -25626,6 +25849,9 @@
           "name": "Twin Lens 022",
           "text": "Two silver lenses share a rim. Only one of them catches the light.",
           "persona": "Two silver lenses share a rim. Only one of them catches the light.",
+          "tags": [
+            "shiny"
+          ],
           "holder": "elysium-void-022",
           "art": "assets/elysium/void-003-token.png"
         },
@@ -25633,6 +25859,9 @@
           "name": "Sounding Ring 023",
           "text": "A small indigo ring that answers a tap with a single low note.",
           "persona": "A small indigo ring that answers a tap with a single low note.",
+          "tags": [
+            "sounding"
+          ],
           "holder": "elysium-void-023",
           "art": "assets/elysium/void-006-token.png"
         },
@@ -25640,6 +25869,9 @@
           "name": "Loom Shuttle 025",
           "text": "A dark shuttle with a length of green thread wound around it.",
           "persona": "A dark shuttle with a length of green thread wound around it.",
+          "tags": [
+            "wooden"
+          ],
           "holder": "elysium-void-025",
           "art": "assets/elysium/void-004-token.png"
         },
@@ -25647,6 +25879,9 @@
           "name": "Twin Lens 026",
           "text": "Two silver lenses share a rim. Only one of them catches the light.",
           "persona": "Two silver lenses share a rim. Only one of them catches the light.",
+          "tags": [
+            "shiny"
+          ],
           "holder": "elysium-void-026",
           "art": "assets/elysium/void-003-token.png"
         },
@@ -25654,6 +25889,9 @@
           "name": "Sounding Ring 027",
           "text": "A small indigo ring that answers a tap with a single low note.",
           "persona": "A small indigo ring that answers a tap with a single low note.",
+          "tags": [
+            "sounding"
+          ],
           "holder": "elysium-void-027",
           "art": "assets/elysium/void-006-token.png"
         },
@@ -25661,6 +25899,9 @@
           "name": "Loom Shuttle 028",
           "text": "A dark shuttle with a length of green thread wound around it.",
           "persona": "A dark shuttle with a length of green thread wound around it.",
+          "tags": [
+            "wooden"
+          ],
           "holder": "elysium-void-028",
           "art": "assets/elysium/void-004-token.png"
         },
@@ -25668,6 +25909,9 @@
           "name": "Twin Lens 029",
           "text": "Two silver lenses share a rim. Only one of them catches the light.",
           "persona": "Two silver lenses share a rim. Only one of them catches the light.",
+          "tags": [
+            "shiny"
+          ],
           "holder": "elysium-void-029",
           "art": "assets/elysium/void-003-token.png"
         },
@@ -25675,6 +25919,9 @@
           "name": "Sounding Ring 030",
           "text": "A small indigo ring that answers a tap with a single low note.",
           "persona": "A small indigo ring that answers a tap with a single low note.",
+          "tags": [
+            "sounding"
+          ],
           "holder": "elysium-void-030",
           "art": "assets/elysium/void-006-token.png"
         },
@@ -25682,6 +25929,9 @@
           "name": "Jade Fold 031",
           "text": "A thin jade sheet creased into a little stair.",
           "persona": "A thin jade sheet creased into a little stair.",
+          "tags": [
+            "green"
+          ],
           "holder": "elysium-void-031",
           "art": "assets/elysium/void-007-token.png"
         },
@@ -25689,6 +25939,9 @@
           "name": "Twin Lens 033",
           "text": "Two silver lenses share a rim. Only one of them catches the light.",
           "persona": "Two silver lenses share a rim. Only one of them catches the light.",
+          "tags": [
+            "shiny"
+          ],
           "holder": "elysium-void-033",
           "art": "assets/elysium/void-003-token.png"
         },
@@ -25696,6 +25949,9 @@
           "name": "Sounding Ring 034",
           "text": "A small indigo ring that answers a tap with a single low note.",
           "persona": "A small indigo ring that answers a tap with a single low note.",
+          "tags": [
+            "sounding"
+          ],
           "holder": "elysium-void-034",
           "art": "assets/elysium/void-006-token.png"
         },
@@ -25703,6 +25959,9 @@
           "name": "Loom Shuttle 035",
           "text": "A dark shuttle with a length of green thread wound around it.",
           "persona": "A dark shuttle with a length of green thread wound around it.",
+          "tags": [
+            "wooden"
+          ],
           "holder": "elysium-void-035",
           "art": "assets/elysium/void-004-token.png"
         },
@@ -25710,6 +25969,9 @@
           "name": "Sounding Ring 037",
           "text": "A small indigo ring that answers a tap with a single low note.",
           "persona": "A small indigo ring that answers a tap with a single low note.",
+          "tags": [
+            "sounding"
+          ],
           "holder": "elysium-void-037",
           "art": "assets/elysium/void-006-token.png"
         },
@@ -25717,6 +25979,9 @@
           "name": "Jade Fold 038",
           "text": "A thin jade sheet creased into a little stair.",
           "persona": "A thin jade sheet creased into a little stair.",
+          "tags": [
+            "green"
+          ],
           "holder": "elysium-void-038",
           "art": "assets/elysium/void-007-token.png"
         },
@@ -25724,6 +25989,9 @@
           "name": "Loom Shuttle 039",
           "text": "A dark shuttle with a length of green thread wound around it.",
           "persona": "A dark shuttle with a length of green thread wound around it.",
+          "tags": [
+            "wooden"
+          ],
           "holder": "elysium-void-039",
           "art": "assets/elysium/void-004-token.png"
         },
@@ -25731,6 +25999,9 @@
           "name": "Sounding Ring 041",
           "text": "A small indigo ring that answers a tap with a single low note.",
           "persona": "A small indigo ring that answers a tap with a single low note.",
+          "tags": [
+            "sounding"
+          ],
           "holder": "elysium-void-041",
           "art": "assets/elysium/void-006-token.png"
         },
@@ -25738,6 +26009,9 @@
           "name": "Loom Shuttle 042",
           "text": "A dark shuttle with a length of green thread wound around it.",
           "persona": "A dark shuttle with a length of green thread wound around it.",
+          "tags": [
+            "wooden"
+          ],
           "holder": "elysium-void-042",
           "art": "assets/elysium/void-004-token.png"
         },
@@ -25745,6 +26019,9 @@
           "name": "Twin Lens 043",
           "text": "Two silver lenses share a rim. Only one of them catches the light.",
           "persona": "Two silver lenses share a rim. Only one of them catches the light.",
+          "tags": [
+            "shiny"
+          ],
           "holder": "elysium-void-043",
           "art": "assets/elysium/void-003-token.png"
         },
@@ -25752,6 +26029,9 @@
           "name": "Sounding Ring 044",
           "text": "A small indigo ring that answers a tap with a single low note.",
           "persona": "A small indigo ring that answers a tap with a single low note.",
+          "tags": [
+            "sounding"
+          ],
           "holder": "elysium-void-044",
           "art": "assets/elysium/void-006-token.png"
         },
@@ -25759,6 +26039,9 @@
           "name": "Jade Fold 045",
           "text": "A thin jade sheet creased into a little stair.",
           "persona": "A thin jade sheet creased into a little stair.",
+          "tags": [
+            "green"
+          ],
           "holder": "elysium-void-045",
           "art": "assets/elysium/void-007-token.png"
         },
@@ -25766,6 +26049,9 @@
           "name": "Loom Shuttle 046",
           "text": "A dark shuttle with a length of green thread wound around it.",
           "persona": "A dark shuttle with a length of green thread wound around it.",
+          "tags": [
+            "wooden"
+          ],
           "holder": "elysium-void-046",
           "art": "assets/elysium/void-004-token.png"
         },
@@ -25773,6 +26059,9 @@
           "name": "Twin Lens 047",
           "text": "Two silver lenses share a rim. Only one of them catches the light.",
           "persona": "Two silver lenses share a rim. Only one of them catches the light.",
+          "tags": [
+            "shiny"
+          ],
           "holder": "elysium-void-047",
           "art": "assets/elysium/void-003-token.png"
         },
@@ -25780,6 +26069,9 @@
           "name": "Loom Shuttle 049",
           "text": "A dark shuttle with a length of green thread wound around it.",
           "persona": "A dark shuttle with a length of green thread wound around it.",
+          "tags": [
+            "wooden"
+          ],
           "holder": "elysium-void-049",
           "art": "assets/elysium/void-004-token.png"
         },
@@ -25787,6 +26079,9 @@
           "name": "Twin Lens 050",
           "text": "Two silver lenses share a rim. Only one of them catches the light.",
           "persona": "Two silver lenses share a rim. Only one of them catches the light.",
+          "tags": [
+            "shiny"
+          ],
           "holder": "elysium-void-050",
           "art": "assets/elysium/void-003-token.png"
         },
@@ -25794,6 +26089,9 @@
           "name": "Sounding Ring 051",
           "text": "A small indigo ring that answers a tap with a single low note.",
           "persona": "A small indigo ring that answers a tap with a single low note.",
+          "tags": [
+            "sounding"
+          ],
           "holder": "elysium-void-051",
           "art": "assets/elysium/void-006-token.png"
         },
@@ -25801,6 +26099,9 @@
           "name": "Jade Fold 052",
           "text": "A thin jade sheet creased into a little stair.",
           "persona": "A thin jade sheet creased into a little stair.",
+          "tags": [
+            "green"
+          ],
           "holder": "elysium-void-052",
           "art": "assets/elysium/void-007-token.png"
         },
@@ -25808,6 +26109,9 @@
           "name": "Loom Shuttle 053",
           "text": "A dark shuttle with a length of green thread wound around it.",
           "persona": "A dark shuttle with a length of green thread wound around it.",
+          "tags": [
+            "wooden"
+          ],
           "holder": "elysium-void-053",
           "art": "assets/elysium/void-004-token.png"
         },
@@ -25815,6 +26119,9 @@
           "name": "Sounding Ring 055",
           "text": "A small indigo ring that answers a tap with a single low note.",
           "persona": "A small indigo ring that answers a tap with a single low note.",
+          "tags": [
+            "sounding"
+          ],
           "holder": "elysium-void-055",
           "art": "assets/elysium/void-006-token.png"
         },
@@ -25822,6 +26129,9 @@
           "name": "Twin Lens 057",
           "text": "Two silver lenses share a rim. Only one of them catches the light.",
           "persona": "Two silver lenses share a rim. Only one of them catches the light.",
+          "tags": [
+            "shiny"
+          ],
           "holder": "elysium-void-057",
           "art": "assets/elysium/void-003-token.png"
         },
@@ -25829,6 +26139,9 @@
           "name": "Sounding Ring 058",
           "text": "A small indigo ring that answers a tap with a single low note.",
           "persona": "A small indigo ring that answers a tap with a single low note.",
+          "tags": [
+            "sounding"
+          ],
           "holder": "elysium-void-058",
           "art": "assets/elysium/void-006-token.png"
         },
@@ -25836,6 +26149,9 @@
           "name": "Jade Fold 059",
           "text": "A thin jade sheet creased into a little stair.",
           "persona": "A thin jade sheet creased into a little stair.",
+          "tags": [
+            "green"
+          ],
           "holder": "elysium-void-059",
           "art": "assets/elysium/void-007-token.png"
         },
@@ -25843,6 +26159,9 @@
           "name": "Sounding Ring 062",
           "text": "A small indigo ring that answers a tap with a single low note.",
           "persona": "A small indigo ring that answers a tap with a single low note.",
+          "tags": [
+            "sounding"
+          ],
           "holder": "elysium-void-062",
           "art": "assets/elysium/void-006-token.png"
         },
@@ -25850,6 +26169,9 @@
           "name": "Loom Shuttle 063",
           "text": "A dark shuttle with a length of green thread wound around it.",
           "persona": "A dark shuttle with a length of green thread wound around it.",
+          "tags": [
+            "wooden"
+          ],
           "holder": "elysium-void-063",
           "art": "assets/elysium/void-004-token.png"
         },
@@ -25857,6 +26179,9 @@
           "name": "Sounding Ring 065",
           "text": "A small indigo ring that answers a tap with a single low note.",
           "persona": "A small indigo ring that answers a tap with a single low note.",
+          "tags": [
+            "sounding"
+          ],
           "holder": "elysium-void-065",
           "art": "assets/elysium/void-006-token.png"
         },
@@ -25864,6 +26189,9 @@
           "name": "Jade Fold 066",
           "text": "A thin jade sheet creased into a little stair.",
           "persona": "A thin jade sheet creased into a little stair.",
+          "tags": [
+            "green"
+          ],
           "holder": "elysium-void-066",
           "art": "assets/elysium/void-007-token.png"
         },
@@ -25871,6 +26199,9 @@
           "name": "Loom Shuttle 067",
           "text": "A dark shuttle with a length of green thread wound around it.",
           "persona": "A dark shuttle with a length of green thread wound around it.",
+          "tags": [
+            "wooden"
+          ],
           "holder": "elysium-void-067",
           "art": "assets/elysium/void-004-token.png"
         },
@@ -25878,6 +26209,9 @@
           "name": "Twin Lens 068",
           "text": "Two silver lenses share a rim. Only one of them catches the light.",
           "persona": "Two silver lenses share a rim. Only one of them catches the light.",
+          "tags": [
+            "shiny"
+          ],
           "holder": "elysium-void-068",
           "art": "assets/elysium/void-003-token.png"
         },
@@ -25885,6 +26219,9 @@
           "name": "Sounding Ring 069",
           "text": "A small indigo ring that answers a tap with a single low note.",
           "persona": "A small indigo ring that answers a tap with a single low note.",
+          "tags": [
+            "sounding"
+          ],
           "holder": "elysium-void-069",
           "art": "assets/elysium/void-006-token.png"
         },
@@ -25892,6 +26229,9 @@
           "name": "Loom Shuttle 070",
           "text": "A dark shuttle with a length of green thread wound around it.",
           "persona": "A dark shuttle with a length of green thread wound around it.",
+          "tags": [
+            "wooden"
+          ],
           "holder": "elysium-void-070",
           "art": "assets/elysium/void-004-token.png"
         },
@@ -25899,6 +26239,9 @@
           "name": "Twin Lens 071",
           "text": "Two silver lenses share a rim. Only one of them catches the light.",
           "persona": "Two silver lenses share a rim. Only one of them catches the light.",
+          "tags": [
+            "shiny"
+          ],
           "holder": "elysium-void-071",
           "art": "assets/elysium/void-003-token.png"
         },
@@ -25906,6 +26249,9 @@
           "name": "Loom Shuttle 074",
           "text": "A dark shuttle with a length of green thread wound around it.",
           "persona": "A dark shuttle with a length of green thread wound around it.",
+          "tags": [
+            "wooden"
+          ],
           "holder": "elysium-void-074",
           "art": "assets/elysium/void-004-token.png"
         },
@@ -25913,6 +26259,9 @@
           "name": "Twin Lens 075",
           "text": "Two silver lenses share a rim. Only one of them catches the light.",
           "persona": "Two silver lenses share a rim. Only one of them catches the light.",
+          "tags": [
+            "shiny"
+          ],
           "holder": "elysium-void-075",
           "art": "assets/elysium/void-003-token.png"
         },
@@ -25920,6 +26269,9 @@
           "name": "Sounding Ring 076",
           "text": "A small indigo ring that answers a tap with a single low note.",
           "persona": "A small indigo ring that answers a tap with a single low note.",
+          "tags": [
+            "sounding"
+          ],
           "holder": "elysium-void-076",
           "art": "assets/elysium/void-006-token.png"
         },
@@ -25927,6 +26279,9 @@
           "name": "Loom Shuttle 077",
           "text": "A dark shuttle with a length of green thread wound around it.",
           "persona": "A dark shuttle with a length of green thread wound around it.",
+          "tags": [
+            "wooden"
+          ],
           "holder": "elysium-void-077",
           "art": "assets/elysium/void-004-token.png"
         },
@@ -25934,6 +26289,9 @@
           "name": "Twin Lens 078",
           "text": "Two silver lenses share a rim. Only one of them catches the light.",
           "persona": "Two silver lenses share a rim. Only one of them catches the light.",
+          "tags": [
+            "shiny"
+          ],
           "holder": "elysium-void-078",
           "art": "assets/elysium/void-003-token.png"
         },
@@ -25941,6 +26299,9 @@
           "name": "Sounding Ring 079",
           "text": "A small indigo ring that answers a tap with a single low note.",
           "persona": "A small indigo ring that answers a tap with a single low note.",
+          "tags": [
+            "sounding"
+          ],
           "holder": "elysium-void-079",
           "art": "assets/elysium/void-006-token.png"
         },
@@ -25948,6 +26309,9 @@
           "name": "Twin Lens 082",
           "text": "Two silver lenses share a rim. Only one of them catches the light.",
           "persona": "Two silver lenses share a rim. Only one of them catches the light.",
+          "tags": [
+            "shiny"
+          ],
           "holder": "elysium-void-082",
           "art": "assets/elysium/void-003-token.png"
         },
@@ -25955,6 +26319,9 @@
           "name": "Sounding Ring 083",
           "text": "A small indigo ring that answers a tap with a single low note.",
           "persona": "A small indigo ring that answers a tap with a single low note.",
+          "tags": [
+            "sounding"
+          ],
           "holder": "elysium-void-083",
           "art": "assets/elysium/void-006-token.png"
         },
@@ -25962,6 +26329,9 @@
           "name": "Twin Lens 085",
           "text": "Two silver lenses share a rim. Only one of them catches the light.",
           "persona": "Two silver lenses share a rim. Only one of them catches the light.",
+          "tags": [
+            "shiny"
+          ],
           "holder": "elysium-void-085",
           "art": "assets/elysium/void-003-token.png"
         },
@@ -25969,6 +26339,9 @@
           "name": "Sounding Ring 086",
           "text": "A small indigo ring that answers a tap with a single low note.",
           "persona": "A small indigo ring that answers a tap with a single low note.",
+          "tags": [
+            "sounding"
+          ],
           "holder": "elysium-void-086",
           "art": "assets/elysium/void-006-token.png"
         },
@@ -25976,6 +26349,9 @@
           "name": "Jade Fold 087",
           "text": "A thin jade sheet creased into a little stair.",
           "persona": "A thin jade sheet creased into a little stair.",
+          "tags": [
+            "green"
+          ],
           "holder": "elysium-void-087",
           "art": "assets/elysium/void-007-token.png"
         },
@@ -25983,6 +26359,9 @@
           "name": "Twin Lens 089",
           "text": "Two silver lenses share a rim. Only one of them catches the light.",
           "persona": "Two silver lenses share a rim. Only one of them catches the light.",
+          "tags": [
+            "shiny"
+          ],
           "holder": "elysium-void-089",
           "art": "assets/elysium/void-003-token.png"
         },
@@ -25990,6 +26369,9 @@
           "name": "Loom Shuttle 091",
           "text": "A dark shuttle with a length of green thread wound around it.",
           "persona": "A dark shuttle with a length of green thread wound around it.",
+          "tags": [
+            "wooden"
+          ],
           "holder": "elysium-void-091",
           "art": "assets/elysium/void-004-token.png"
         },
@@ -25997,6 +26379,9 @@
           "name": "Twin Lens 092",
           "text": "Two silver lenses share a rim. Only one of them catches the light.",
           "persona": "Two silver lenses share a rim. Only one of them catches the light.",
+          "tags": [
+            "shiny"
+          ],
           "holder": "elysium-void-092",
           "art": "assets/elysium/void-003-token.png"
         },
@@ -26004,6 +26389,9 @@
           "name": "Sounding Ring 093",
           "text": "A small indigo ring that answers a tap with a single low note.",
           "persona": "A small indigo ring that answers a tap with a single low note.",
+          "tags": [
+            "sounding"
+          ],
           "holder": "elysium-void-093",
           "art": "assets/elysium/void-006-token.png"
         },
@@ -26011,6 +26399,9 @@
           "name": "Jade Fold 094",
           "text": "A thin jade sheet creased into a little stair.",
           "persona": "A thin jade sheet creased into a little stair.",
+          "tags": [
+            "green"
+          ],
           "holder": "elysium-void-094",
           "art": "assets/elysium/void-007-token.png"
         },
@@ -26018,6 +26409,9 @@
           "name": "Loom Shuttle 095",
           "text": "A dark shuttle with a length of green thread wound around it.",
           "persona": "A dark shuttle with a length of green thread wound around it.",
+          "tags": [
+            "wooden"
+          ],
           "holder": "elysium-void-095",
           "art": "assets/elysium/void-004-token.png"
         },
@@ -26025,6 +26419,9 @@
           "name": "Sounding Ring 097",
           "text": "A small indigo ring that answers a tap with a single low note.",
           "persona": "A small indigo ring that answers a tap with a single low note.",
+          "tags": [
+            "sounding"
+          ],
           "holder": "elysium-void-097",
           "art": "assets/elysium/void-006-token.png"
         },
@@ -26032,6 +26429,9 @@
           "name": "Loom Shuttle 098",
           "text": "A dark shuttle with a length of green thread wound around it.",
           "persona": "A dark shuttle with a length of green thread wound around it.",
+          "tags": [
+            "wooden"
+          ],
           "holder": "elysium-void-098",
           "art": "assets/elysium/void-004-token.png"
         },
@@ -26039,6 +26439,9 @@
           "name": "Twin Lens 099",
           "text": "Two silver lenses share a rim. Only one of them catches the light.",
           "persona": "Two silver lenses share a rim. Only one of them catches the light.",
+          "tags": [
+            "shiny"
+          ],
           "holder": "elysium-void-099",
           "art": "assets/elysium/void-003-token.png"
         }
@@ -27560,7 +27963,9 @@
           },
           "lootDepth": 1,
           "tags": [
-            "gem"
+            "gem",
+            "shiny",
+            "green"
           ],
           "holder": "wilderness-mossy-crossroads",
           "startsUsed": true,
@@ -27577,7 +27982,9 @@
           },
           "lootDepth": 1,
           "tags": [
-            "gem"
+            "gem",
+            "shiny",
+            "warm"
           ],
           "holder": "wilderness-willowbrook-bridge",
           "startsUsed": true,
@@ -27594,7 +28001,8 @@
           },
           "lootDepth": 2,
           "tags": [
-            "gem"
+            "gem",
+            "shiny"
           ],
           "holder": "wilderness-mirror-tarn",
           "startsUsed": true,
@@ -27611,7 +28019,9 @@
           },
           "lootDepth": 2,
           "tags": [
-            "gem"
+            "gem",
+            "shiny",
+            "cold"
           ],
           "holder": "wilderness-heather-rise",
           "startsUsed": true,
@@ -27628,7 +28038,9 @@
           },
           "lootDepth": 3,
           "tags": [
-            "gem"
+            "gem",
+            "shiny",
+            "warm"
           ],
           "holder": "wilderness-frostpine-ridge",
           "startsUsed": true,
@@ -27644,7 +28056,9 @@
           "treasureValue": 2,
           "lootDepth": 1,
           "tags": [
-            "gem-fragment"
+            "gem-fragment",
+            "sharp",
+            "green"
           ],
           "holder": "wilderness-mossy-crossroads",
           "startsUsed": true,
@@ -27658,7 +28072,9 @@
           "name": "Moss Emerald Shard",
           "startLevel": 1,
           "tags": [
-            "gem-fragment"
+            "gem-fragment",
+            "sharp",
+            "green"
           ],
           "holder": "wilderness-ferns-hollow",
           "startsUsed": true,
@@ -27698,7 +28114,8 @@
           "treasureValue": 2,
           "lootDepth": 2,
           "tags": [
-            "gem-fragment"
+            "gem-fragment",
+            "sharp"
           ],
           "holder": "wilderness-mirror-tarn",
           "startsUsed": true,
@@ -27712,7 +28129,8 @@
           "name": "Tarn Sapphire Shard",
           "startLevel": 1,
           "tags": [
-            "gem-fragment"
+            "gem-fragment",
+            "sharp"
           ],
           "holder": "wilderness-whispering-glade",
           "startsUsed": true,
@@ -27725,7 +28143,8 @@
           "treasureValue": 2,
           "lootDepth": 2,
           "tags": [
-            "gem-fragment"
+            "gem-fragment",
+            "cold"
           ],
           "holder": "wilderness-heather-rise",
           "startsUsed": true,
@@ -27739,7 +28158,8 @@
           "name": "Frost Opal Shard",
           "startLevel": 1,
           "tags": [
-            "gem-fragment"
+            "gem-fragment",
+            "cold"
           ],
           "holder": "wilderness-cairn-pass",
           "startsUsed": true,
@@ -27752,7 +28172,8 @@
           "treasureValue": 2,
           "lootDepth": 3,
           "tags": [
-            "gem-fragment"
+            "gem-fragment",
+            "sharp"
           ],
           "holder": "wilderness-frostpine-ridge",
           "startsUsed": true,
@@ -27766,7 +28187,8 @@
           "name": "Crag Ruby Shard",
           "startLevel": 1,
           "tags": [
-            "gem-fragment"
+            "gem-fragment",
+            "sharp"
           ],
           "holder": "wilderness-snow-brook",
           "startsUsed": true,
@@ -27778,7 +28200,8 @@
           "treasureValue": 4,
           "lootDepth": 1,
           "tags": [
-            "treasure"
+            "treasure",
+            "old"
           ],
           "holder": "wilderness-ferns-hollow",
           "startsUsed": true,
@@ -27793,7 +28216,8 @@
           "treasureValue": 5,
           "lootDepth": 2,
           "tags": [
-            "treasure"
+            "treasure",
+            "shiny"
           ],
           "holder": "wilderness-mirror-tarn",
           "startsUsed": true,
@@ -27808,7 +28232,9 @@
           "treasureValue": 6,
           "lootDepth": 2,
           "tags": [
-            "treasure"
+            "treasure",
+            "old",
+            "sacred"
           ],
           "holder": "wilderness-cairn-pass",
           "startsUsed": true,
@@ -27823,7 +28249,8 @@
           "treasureValue": 8,
           "lootDepth": 3,
           "tags": [
-            "treasure"
+            "treasure",
+            "old"
           ],
           "holder": "wilderness-sunken-archway",
           "startsUsed": true,
@@ -27838,7 +28265,9 @@
           "treasureValue": 10,
           "lootDepth": 3,
           "tags": [
-            "treasure"
+            "treasure",
+            "shiny",
+            "cold"
           ],
           "holder": "wilderness-snow-brook",
           "startsUsed": true,
@@ -27849,6 +28278,10 @@
         },
         "wilderness-earth-orb": {
           "name": "Earth Orb",
+          "tags": [
+            "warm",
+            "green"
+          ],
           "holder": "wilderness-mossy-crossroads",
           "startsUsed": true,
           "biomes": [
@@ -28354,6 +28787,9 @@
       "items": {
         "ruby-high-hall-pass": {
           "name": "Hall Pass",
+          "tags": [
+            "written"
+          ],
           "text": "A red Ruby High hall pass, lost beyond the school. It opens the school door Behind the Station.",
           "holder": "ruby-high-homeroom",
           "art": "assets/ruby-high/hall-pass.webp",
@@ -28367,6 +28803,9 @@
         },
         "ruby-high-flashcards": {
           "name": "Flashcards",
+          "tags": [
+            "written"
+          ],
           "text": "A ring of handwritten study cards. The crossed-out answers have become useful too.",
           "holder": "ruby-high-library",
           "art": "assets/ruby-high/flashcards.webp"
@@ -28391,6 +28830,9 @@
         },
         "ruby-high-notebook": {
           "name": "Notebook",
+          "tags": [
+            "written"
+          ],
           "text": "An open school notebook of lists, diagrams and questions. Unfinished thoughts still count.",
           "holder": "ruby-high-science-lab",
           "art": "assets/ruby-high/notebook.webp"

@@ -2,6 +2,7 @@
   "items": {
     "greek-ion-weaving": {
       "name": "Unfinished Weaving",
+      "tags": ["soft", "old"],
       "holder": "greek-delphi",
       "home": "greek-delphi",
       "art": "assets/greek-drama/ajax-cloth.png",
@@ -11,6 +12,7 @@
     },
     "greek-ion-gorgon": {
       "name": "Gold Gorgon",
+      "tags": ["shiny"],
       "holder": "greek-story-aeschylus-eumenides-first",
       "home": "greek-areopagus",
       "art": "assets/greek-drama/ajax-shield.png",
@@ -20,6 +22,7 @@
     },
     "greek-ion-serpents": {
       "name": "Serpent Necklace",
+      "tags": ["shiny", "old"],
       "holder": "greek-acropolis",
       "home": "greek-acropolis",
       "art": "assets/greek-drama/household-token.png",

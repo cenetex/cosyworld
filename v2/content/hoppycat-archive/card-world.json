@@ -491,6 +491,7 @@
   "items": {
     "hoppycat-red-thread-spool": {
       "name": "Red-Thread Spool",
+      "tags": ["warm", "soft"],
       "startLevel": 19,
       "text": "A warm spool of red thread, its loose end trailing toward company. It catches only on relationships someone has chosen to carry forward.",
       "persona": "A warm spool of red thread, its loose end trailing toward company. It catches only on relationships someone has chosen to carry forward.",
@@ -500,6 +501,7 @@
     },
     "hoppycat-name-tag": {
       "name": "Name Tag",
+      "tags": ["soft"],
       "text": "A blank cloth tag with a pin at the back. Penny stitches a maker's name on it in red thread, and the maker wears it.",
       "persona": "A blank cloth tag with a pin at the back. Penny stitches a maker's name on it in red thread, and the maker wears it.",
       "holder": "hoppycat-tapi-lilt",
@@ -544,6 +546,7 @@
     },
     "hoppycat-unfinished-prism": {
       "name": "Crooked Prism",
+      "tags": ["shiny"],
       "startLevel": 6,
       "text": "Lumen's glass holds one uneven facet. It is ready for someone to enjoy.",
       "persona": "Lumen's glass holds one uneven facet. It is ready for someone to enjoy.",
@@ -589,6 +592,7 @@
     },
     "hoppycat-context-seed": {
       "name": "Tea Seed",
+      "tags": ["green"],
       "startLevel": 6,
       "text": "A tea seed from Hoppy's garden. Patch plants one for each guest who comes to the table, and it grows into a bush of their own.",
       "persona": "A tea seed from Hoppy's garden. Patch plants one for each guest who comes to the table, and it grows into a bush of their own.",
@@ -618,6 +622,7 @@
     },
     "hoppycat-concordance-compass": {
       "name": "Rill's Compass",
+      "tags": ["shiny"],
       "startLevel": 11,
       "text": "A trusted brass compass with a steady needle. Rill lends it for a journey and wants to hear how it went.",
       "persona": "A trusted brass compass with a steady needle. Rill lends it for a journey and wants to hear how it went.",
@@ -647,6 +652,7 @@
     },
     "hoppycat-meraki-brush": {
       "name": "Mira's Worn Brush",
+      "tags": ["old"],
       "startLevel": 11,
       "text": "Five bent tips leave Mira's familiar marks. She can use it to finish a playbill for tonight.",
       "persona": "Five bent tips leave Mira's familiar marks. She can use it to finish a playbill for tonight.",
@@ -692,6 +698,7 @@
     },
     "hoppycat-loop-token": {
       "name": "Glim's Place Ring",
+      "tags": ["shiny"],
       "startLevel": 6,
       "text": "A little brass ring holds Glim's name. Hoppy has kept a place for him at the tea table.",
       "persona": "A little brass ring holds Glim's name. Hoppy has kept a place for him at the tea table.",
@@ -737,6 +744,7 @@
     },
     "hoppycat-fermata-clapper": {
       "name": "The Bell's Heart",
+      "tags": ["sounding"],
       "startLevel": 15,
       "text": "The heart of the February Third bell, wound in red thread. Nix asks for a quiet pause before it is fitted.",
       "persona": "The heart of the February Third bell, wound in red thread. Nix asks for a quiet pause before it is fitted.",

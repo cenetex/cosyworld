@@ -79,7 +79,7 @@
           ]
         }
       ],
-      "tags": ["food"],
+      "tags": ["food", "sweet"],
       "home": "greek-sanctuary",
       "startsUsed": true,
       "absentReturn": true

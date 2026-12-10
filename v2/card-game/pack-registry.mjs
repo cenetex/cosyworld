@@ -955,7 +955,10 @@ const lootSets = new WeakMap();
 const lootItems = (pack) => {
   if (!lootSets.has(pack))
     lootSets.set(pack, new Set(Object.values(pack.lootTables ?? {}).flatMap((table) =>
-      table.entries.flatMap((e) => (typeof e.item === "string" ? itemCopies(e.item) : [])))));
+      table.entries.flatMap((e) =>
+        typeof e.item === "string" ? itemCopies(e.item)
+        : typeof e.tag === "string" ? Object.keys(packThings).filter((id) => packThings[id].tags?.includes(e.tag))
+        : []))));
   return lootSets.get(pack);
 };
 export function neverBack(world, id) {

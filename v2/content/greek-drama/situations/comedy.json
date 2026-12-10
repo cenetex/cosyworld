@@ -17,6 +17,7 @@
     "greek-story-aristophanes-peace-first-answer": {
       "id": "greek-story-aristophanes-peace-rimstone-wedge",
       "name": "Rimstone Wedge",
+      "tags": ["wooden"],
       "holder": "greek-divine-heights",
       "art": "assets/greek-drama/story-aristophanes-peace-rimstone-wedge.webp",
       "seed": "An oak wedge the farmers drove under the first stone before pulling on Trygaeus’s line."
@@ -24,6 +25,7 @@
     "greek-story-aristophanes-birds-second-answer": {
       "id": "greek-story-aristophanes-birds-speaking-sprig",
       "name": "The Sparrows’ Speaking Sprig",
+      "tags": ["green"],
       "holder": "greek-story-aristophanes-peace-first",
       "art": "assets/greek-drama/story-aristophanes-birds-speaking-sprig.webp",
       "seed": "The sparrows bring this to mark their turn and ask the Hoopoe to tie it to the council perch."
@@ -31,6 +33,7 @@
     "greek-story-aristophanes-frogs-first-answer": {
       "id": "greek-story-aristophanes-frogs-chorus-staff",
       "name": "Aeschylus’s Chorus Staff",
+      "tags": ["wooden"],
       "holder": "greek-underworld",
       "art": "assets/greek-drama/story-aristophanes-frogs-chorus-staff.webp",
       "seed": "A staff Aeschylus tapped against the landing to test the marching beat before departure."

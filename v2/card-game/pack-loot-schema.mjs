@@ -106,6 +106,14 @@ export function lootProblems(pack, mountedItems = []) {
       table.entries.every((e) => {
         if (e?.nothing === true)
           return keysOk(e, ["nothing", "weight"]) && intOk(e.weight, 1, 100);
+        if (e?.tag !== undefined)
+          return (
+            keysOk(e, ["tag", "weight", "when", "depth"]) &&
+            idOk(e.tag) &&
+            intOk(e.weight, 1, 100) &&
+            (e.when === undefined || e.when === "unfound") &&
+            (e.depth === undefined || intOk(e.depth, 1, 3))
+          );
         return (
           keysOk(e, ["item", "weight", "when", "depth"]) &&
           typeof e.item === "string" &&
