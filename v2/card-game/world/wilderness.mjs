@@ -32,7 +32,7 @@ import {
 import { markCrossed, packDiscovered, runHash } from "../pack-rules.mjs";
 import { nameOf, places, theName } from "./catalog.mjs";
 import { heldInClearingLoot } from "./gems.mjs";
-import { carried as carriedItems, heldMatch, rootHolder } from "./items.mjs";
+import { carried as carriedItems, heldMatch } from "./items.mjs";
 import { isDoomCard } from "./prophecy.mjs";
 import { dayOf, hear } from "./rumours.mjs";
 import { rollDepthLoot, scatterPackLootTables } from "./loot.mjs";
@@ -304,13 +304,17 @@ function lostLayer(s, owner) {
   return layer && exp.lost && s.items[exp.lost]?.holder === layer.room ? layer : null;
 }
 
+function trailOwners(s, from) {
+  return Object.keys(s.wilderness?.active || {}).sort().filter((owner) => {
+    const exp = activeExpedition(s, owner);
+    return exp.from === from && heldByHuman(s, owner) && lostLayer(s, owner);
+  });
+}
+
 function markedTrail(s, from) {
   const rope = rescueRope();
   if (!rope || s.items[rope]?.holder !== from || !entityActive(s, rope)) return null;
-  return Object.keys(s.wilderness?.active || {}).sort().find((owner) => {
-    const exp = activeExpedition(s, owner);
-    return exp.rope && exp.from === from && heldByHuman(s, owner) && lostLayer(s, owner);
-  }) ?? null;
+  return trailOwners(s, from).find((owner) => activeExpedition(s, owner).rope) ?? null;
 }
 
 function rescueAt(s, actor) {
@@ -408,10 +412,6 @@ function isProtectedDrop(s, actor, id) {
   return Boolean(
     thing.reservedUntil?.length && !conditionsMet(s, thing.packId, thing.reservedUntil),
   );
-}
-
-function actorCarries(s, actor, itemId) {
-  return Boolean(s.items?.[itemId] && rootHolder(s, itemId) === actor);
 }
 
 function dropCarriedItemToWilderness(s, actor, layer) {
@@ -610,20 +610,31 @@ export function wildernessScenery(s, place, actor) {
   return lines;
 }
 
-function rescueOffer(s, actor, here, offer) {
+const canFollow = (s, actor, owner, layer) =>
+  layer && owner !== actor && humanRoomAvailable(s, actor, layer.room) &&
+  !s.standoffs.some((c) => c.location === layer.room);
+
+function rescueOffers(s, actor, here, offer) {
+  if (!sharedEnabled(s) || !humanPresent(s, actor)) return [];
   const rope = rescueRope();
-  if (!rope || !sharedEnabled(s) || !humanPresent(s, actor) || !entityActive(s, rope)) return null;
   const exp = activeExpedition(s, actor);
-  if (exp?.from === here && lostLayer(s, actor) && s.items[rope]?.holder === actor) {
+  if (rope && entityActive(s, rope) && exp?.from === here && lostLayer(s, actor) && s.items[rope]?.holder === actor) {
     const text = `${nameOf(actor)} ties the Rope at ${nameOf(here)}, marking the way to ${theName(exp.lost)}.`;
-    return { ...offer("expedition", actor, rope, here, text, [rope, here]), phase: "mark-rescue", label: "Tie rescue rope" };
+    return [{ ...offer("expedition", actor, rope, here, text, [rope, here]), phase: "mark-rescue", label: "Tie rescue rope" }];
   }
-  const owner = markedTrail(s, here);
-  const layer = owner && lostLayer(s, owner);
-  if (!layer || owner === actor || !humanRoomAvailable(s, actor, layer.room) ||
-      s.standoffs.some((c) => c.location === layer.room)) return null;
-  const text = `${nameOf(actor)} follows ${nameOf(owner)}’s rope into ${nameOf(layer.room)}.`;
-  return { ...offer("expedition", actor, rope, owner, text, [rope, here]), phase: "follow-rescue", label: `Follow ${nameOf(owner)}’s rope` };
+  const out = [];
+  const roped = markedTrail(s, here);
+  if (roped && canFollow(s, actor, roped, lostLayer(s, roped))) {
+    const text = `${nameOf(actor)} follows ${nameOf(roped)}’s rope into ${nameOf(lostLayer(s, roped).room)}.`;
+    out.push({ ...offer("expedition", actor, rope, roped, text, [rope, here]), phase: "follow-rescue", label: `Follow ${nameOf(roped)}’s rope` });
+  }
+  for (const owner of trailOwners(s, here)) {
+    const layer = lostLayer(s, owner);
+    if (s.actors[owner]?.place !== here || !canFollow(s, actor, owner, layer)) continue;
+    const text = `${nameOf(actor)} follows ${nameOf(owner)} back into ${nameOf(layer.room)}.`;
+    out.push({ ...offer("expedition", actor, null, owner, text, [owner, here]), phase: "follow-rescue", label: `Follow ${nameOf(owner)}` });
+  }
+  return out;
 }
 
 function fightOffer(s, actor, here, layer, offer) {
@@ -684,15 +695,13 @@ function journeyPlays(s, actor, offer) {
     return [{ ...back, phase: "return-rescue", label: "Follow rope back" }, ...(fight ? [fight] : [])];
   }
   const out = [];
-  const hasProvisions = actorCarries(s, actor, PROVISIONS_ID);
   const exp = activeExpedition(s, actor);
   const currentLayer = currentExpeditionLayer(s, actor);
   const inExpeditionRoom = Boolean(exp && currentLayer && currentLayer.room === here);
 
   // 1. At an open door: begin a journey.
   if (!inExpeditionRoom) {
-    const trail = rescueOffer(s, actor, here, offer);
-    if (trail) out.push(trail);
+    out.push(...rescueOffers(s, actor, here, offer));
     for (const door of doors()) {
       if (door.from !== here || !doorOpen(s, door, actor)) continue;
       const a = offer(
@@ -732,17 +741,17 @@ function journeyPlays(s, actor, offer) {
       push.key = `expedition:descend:${actor}:${nextDepth}`;
       out.push(push);
     }
-    if (layer.depth === exp.stops.length && hasProvisions) {
+    if (layer.depth === exp.stops.length) {
       const blaze = offer(
         "expedition",
         actor,
-        PROVISIONS_ID,
+        null,
         here,
-        `${nameOf(actor)} spends Travel Provisions to blaze a wilderness gate beyond the clearing.`,
-        [PROVISIONS_ID, here],
+        `${nameOf(actor)} blazes a wilderness gate beyond the clearing.`,
+        [here],
       );
       blaze.phase = "blaze-gate";
-      blaze.label = "Blaze wilderness gate (spend Provisions)";
+      blaze.label = "Blaze wilderness gate";
       blaze.key = `expedition:blaze:${actor}:${here}`;
       out.push(blaze);
     }
@@ -775,7 +784,7 @@ function arriveAtStop(s, actor, layer) {
 }
 
 // Execute a wilderness action inside play(). Returns narrative text update.
-export function applyWildernessAction(s, a, { consumeItem, transfer }) {
+export function applyWildernessAction(s, a, { transfer }) {
   const w = ensureWilderness(s);
   const actor = a.actor;
   const who = nameOf(actor);
@@ -885,7 +894,6 @@ export function applyWildernessAction(s, a, { consumeItem, transfer }) {
       delete w.active[actor];
       return `${who} charts the ridge, though every far trail is already open, and returns to ${nameOf(exp.from)}.`;
     }
-    consumeItem(s, PROVISIONS_ID);
     const gateId = `gate:${exp.from}:${dest}:${w.gates.length + 1}`;
     const gate = {
       id: gateId,
