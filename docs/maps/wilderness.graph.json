@@ -23,10 +23,10 @@
       "via": "solar-cloud-landing-wilderness-wind"
     },
     {
-      "joins": "willows",
-      "at": "willows-camp",
+      "joins": "ruby-high",
+      "at": "ruby-high-science-lab",
       "arrive": "wilderness-whispering-glade",
-      "via": "willows-camp-wilderness-fire"
+      "via": "ruby-high-science-lab-wilderness-fire"
     },
     {
       "joins": "elysium",
@@ -70,6 +70,11 @@
       {
         "id": "greek-well",
         "name": "Theban Market Well",
+        "kind": "external"
+      },
+      {
+        "id": "ruby-high-science-lab",
+        "name": "Science Lab",
         "kind": "external"
       },
       {
@@ -148,11 +153,6 @@
         "name": "Willowbrook Footbridge",
         "kind": "place",
         "district": "d-wilderness-cairn-pass"
-      },
-      {
-        "id": "willows-camp",
-        "name": "River Camp",
-        "kind": "external"
       }
     ],
     "edges": [
@@ -173,6 +173,12 @@
         "to": "wilderness-willowbrook-bridge",
         "kind": "crossing",
         "gate": "crossing:greek-well-wilderness-water"
+      },
+      {
+        "from": "ruby-high-science-lab",
+        "to": "wilderness-whispering-glade",
+        "kind": "crossing",
+        "gate": "crossing:ruby-high-science-lab-wilderness-fire"
       },
       {
         "from": "solar-cloud-landing",
@@ -365,12 +371,6 @@
         "to": "wilderness-mossy-crossroads",
         "kind": "exit",
         "gate": null
-      },
-      {
-        "from": "willows-camp",
-        "to": "wilderness-whispering-glade",
-        "kind": "crossing",
-        "gate": "crossing:willows-camp-wilderness-fire"
       }
     ],
     "retired": []
@@ -453,23 +453,23 @@
         }
       },
       {
-        "id": "crossing:willows-camp-wilderness-fire",
+        "id": "crossing:ruby-high-science-lab-wilderness-fire",
         "kind": "crossing",
-        "title": "River Camp to Whispering Glade",
+        "title": "Science Lab to Whispering Glade",
         "cond": {
           "op": "and",
           "of": [
             {
               "op": "atom",
-              "atom": "item_at(item=wilderness-fire-orb,place=willows-camp)"
+              "atom": "item_at(item=wilderness-fire-orb,place=ruby-high-science-lab)"
             }
           ]
         },
-        "words": "Fire Orb lies at River Camp",
-        "ids": "wilderness-fire-orb lies at willows-camp",
+        "words": "Fire Orb lies at Science Lab",
+        "ids": "wilderness-fire-orb lies at ruby-high-science-lab",
         "latch": [],
         "live": [
-          "item_at(item=wilderness-fire-orb,place=willows-camp)"
+          "item_at(item=wilderness-fire-orb,place=ruby-high-science-lab)"
         ],
         "prerequisites": {
           "item": [
@@ -711,7 +711,7 @@
         "holder": "wilderness-whispering-glade",
         "consumedBy": [],
         "readBy": [
-          "crossing:willows-camp-wilderness-fire"
+          "crossing:ruby-high-science-lab-wilderness-fire"
         ]
       },
       {
@@ -737,13 +737,13 @@
         "item:wilderness-water-orb",
         "place:greek-well"
       ],
+      "crossing:ruby-high-science-lab-wilderness-fire": [
+        "item:wilderness-fire-orb",
+        "place:ruby-high-science-lab"
+      ],
       "crossing:solar-cloud-landing-wilderness-wind": [
         "item:wilderness-wind-orb",
         "place:solar-cloud-landing"
-      ],
-      "crossing:willows-camp-wilderness-fire": [
-        "item:wilderness-fire-orb",
-        "place:willows-camp"
       ],
       "want:wilderness-briar-boar": [
         "resident:wilderness-briar-boar"
@@ -773,10 +773,10 @@
       "class": "live",
       "words": "wilderness-earth-orb lies at forest-trail"
     },
-    "item_at(item=wilderness-fire-orb,place=willows-camp)": {
+    "item_at(item=wilderness-fire-orb,place=ruby-high-science-lab)": {
       "kind": "item_at",
       "class": "live",
-      "words": "wilderness-fire-orb lies at willows-camp"
+      "words": "wilderness-fire-orb lies at ruby-high-science-lab"
     },
     "item_at(item=wilderness-water-orb,place=greek-well)": {
       "kind": "item_at",
