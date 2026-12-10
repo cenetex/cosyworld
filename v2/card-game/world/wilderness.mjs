@@ -24,7 +24,7 @@ import {
 import { markCrossed, packDiscovered, runHash } from "../pack-rules.mjs";
 import { nameOf, places, theName } from "./catalog.mjs";
 import { heldInClearingLoot } from "./gems.mjs";
-import { carried as carriedItems, rootHolder } from "./items.mjs";
+import { carried as carriedItems, heldMatch, rootHolder } from "./items.mjs";
 import { isDoomCard } from "./prophecy.mjs";
 import { dayOf, hear } from "./rumours.mjs";
 import { rollDepthLoot, scatterPackLootTables } from "./loot.mjs";
@@ -303,6 +303,7 @@ export function journeyDoors(s) {
         open: layer.monsterCleared,
         for: actor,
         ...(layer.toll ? { wants: layer.toll } : {}),
+        ...(layer.tollTag ? { wantsTag: layer.tollTag } : {}),
       }];
     });
 }
@@ -441,19 +442,22 @@ function summonLayerMonster(s, layer) {
   }
   moveActor(s, layer.monster, layer.room);
   const want = m.want;
-  if (!layer.monsterCleared && !layer.toll && want?.kind === "item" && !want.step && s.items?.[want.target])
+  if (!layer.monsterCleared && !layer.toll && want?.kind === "item" && !want.step && s.items?.[want.target]) {
     layer.toll = want.target;
+    if (want.tag) layer.tollTag = want.tag;
+  }
   return layer.monster;
 }
 
 export function settleTolls(s) {
   for (const actor of Object.keys(s.wilderness?.active || {}).sort()) {
     const layer = currentExpeditionLayer(s, actor);
-    if (!layer || layer.monsterCleared || !layer.toll || !s.items?.[layer.toll]) continue;
-    if (rootHolder(s, layer.toll) !== layer.monster) continue;
+    if (!layer || layer.monsterCleared || !layer.toll) continue;
+    const gift = heldMatch(s, layer.monster, layer.toll, layer.tollTag);
+    if (!gift) continue;
     layer.monsterCleared = true;
-    keepInWilderness(s, layer.toll, tierOf(layer.depth));
-    useUp(s, layer.toll, packThings[layer.toll]?.holder ?? layer.room);
+    keepInWilderness(s, gift, tierOf(layer.depth));
+    useUp(s, gift, packThings[gift]?.holder ?? layer.room);
     dismissLayerMonster(s, layer.monster);
   }
 }
@@ -847,6 +851,7 @@ function validStop(s, stop, i) {
   return (
     plainObject(stop) &&
     (stop.toll === undefined || (kind === "monster" && Object.hasOwn(s.items || {}, stop.toll))) &&
+    (stop.tollTag === undefined || (stop.toll !== undefined && typeof stop.tollTag === "string")) &&
     stop.depth === i + 1 &&
     Object.hasOwn(places, stop.room) &&
     STOP_KINDS.includes(kind) &&

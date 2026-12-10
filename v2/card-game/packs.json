@@ -27213,7 +27213,7 @@
       "schemaVersion": 1,
       "id": "wilderness",
       "packId": "cosyworld.wilderness",
-      "revision": 4,
+      "revision": 5,
       "name": "The Deep Wilderness",
       "description": "Twelve interconnected woodland trails, wildflower meadows, mountain lakes and snowy ridges beyond the Moonlit Trail, procedurally assembled from hand-inked storybook spritesheets.",
       "tone": "Quiet mountain air, weathered wood and moss, wide horizons and unhurried travel along old footpaths.",
@@ -27454,7 +27454,11 @@
           "portrait": "assets/wilderness/monster-briar-boar.webp",
           "tastes": {
             "likes": "Fallen acorns and undisturbed thickets",
-            "sore": "Travelers pushing past its briars"
+            "sore": "Travelers pushing past its briars",
+            "tags": [
+              "green",
+              "wooden"
+            ]
           }
         },
         "wilderness-brook-serpent": {
@@ -27473,7 +27477,10 @@
           "portrait": "assets/wilderness/monster-brook-serpent.webp",
           "tastes": {
             "likes": "Cold running currents and quiet pools",
-            "sore": "Heavy boots splashing across its ford"
+            "sore": "Heavy boots splashing across its ford",
+            "tags": [
+              "cold"
+            ]
           }
         },
         "wilderness-scree-harpy": {
@@ -27492,7 +27499,10 @@
           "portrait": "assets/wilderness/monster-scree-harpy.webp",
           "tastes": {
             "likes": "Bright trinkets dropped on mountain trails",
-            "sore": "Travelers climbing its cliffs uninvited"
+            "sore": "Travelers climbing its cliffs uninvited",
+            "tags": [
+              "shiny"
+            ]
           }
         },
         "wilderness-frost-stalker": {
@@ -27511,7 +27521,10 @@
           "portrait": "assets/wilderness/monster-frost-stalker.webp",
           "tastes": {
             "likes": "Silent snowfall and high cold ridges",
-            "sore": "Lantern fire intruding on its pass"
+            "sore": "Lantern fire intruding on its pass",
+            "tags": [
+              "cold"
+            ]
           }
         },
         "wilderness-moss-guardian": {
@@ -27530,7 +27543,11 @@
           "portrait": "assets/wilderness/monster-moss-guardian.webp",
           "tastes": {
             "likes": "Quiet ruins and forgotten offerings",
-            "sore": "Intruders reaching for the clearing hoard"
+            "sore": "Intruders reaching for the clearing hoard",
+            "tags": [
+              "old",
+              "sacred"
+            ]
           }
         }
       },

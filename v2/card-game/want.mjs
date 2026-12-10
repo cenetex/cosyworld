@@ -13,7 +13,9 @@ import {
   spentByChoice,
   packDefinition,
   packOf,
+  packOn,
   packPeople,
+  packThings,
   becameOf,
   followBecome,
 } from "./pack-registry.mjs";
@@ -156,16 +158,18 @@ export const startXp = (id) =>
 
 export const wantOf = (s, id) => s.actors[id]?.want ?? null;
 // Quest identity keeps the authored target. Fulfillment can use equivalent items outside light-specific wants.
+export const taggedItems = (tag) =>
+  Object.keys(packThings).filter((id) => packThings[id].tags?.includes(tag)).sort();
 export const wantedItems = (want) =>
   want?.kind !== "item"
     ? []
     : want.lit === undefined
-      ? itemCopies(want.target)
+      ? [...new Set([...itemCopies(want.target), ...(want.tag ? taggedItems(want.tag) : [])])]
       : [want.target];
 export const matchesWantedItem = (want, item) =>
   want?.kind === "item" &&
   (want.lit === undefined
-    ? itemTypeMatches(want.target, item)
+    ? itemTypeMatches(want.target, item) || Boolean(want.tag && packThings[item]?.tags?.includes(want.tag))
     : want.target === item);
 export { questTerms };
 export const sameQuest = (left, right) =>
@@ -516,6 +520,25 @@ export function wantCandidates(
     .map(([kind, target]) => `${kind}:${target}`)
     .sort();
 }
+export function tasteWant(s, actor, previous = null) {
+  const tags = packPeople[actor]?.tastes?.tags;
+  if (!tags?.length) return null;
+  const roll = runHash(s, `want:taste:${actor}:${s.turn}`);
+  const order = tags.map((_, i) => tags[(roll + i) % tags.length]);
+  for (const tag of order) {
+    const pool = taggedItems(tag).filter(
+      (id) =>
+        Object.hasOwn(s.items, id) &&
+        packOn(s, packThings[id].packId) &&
+        !neverBack(s, id) &&
+        rootHolder(s, id) !== actor &&
+        !(previous?.tag === tag && previous.target === id),
+    );
+    if (pool.length)
+      return { ...newWant("item", pool[(roll >>> 4) % pool.length], s.turn), tag };
+  }
+  return null;
+}
 export function nextWant(s, actor, api, previous = null) {
   if (wantless(actor) || elysiumResidentAnchored(s, actor)) return null;
   const a = s.actors[actor];
@@ -525,6 +548,8 @@ export function nextWant(s, actor, api, previous = null) {
   const thick = !doomed && previous?.from === HEARD_FROM && authoredWant(actor);
   if (thick && validTarget(s, thick.kind, thick.target) && !lostOf(s, thick))
     return heldWant(s, thick);
+  const tasted = doomed ? null : tasteWant(s, actor, previous);
+  if (tasted) return tasted;
   const heard = doomed
     ? null
     : heardWant(
@@ -1224,7 +1249,11 @@ function validQuest(s, id, w) {
           (w.step === undefined ? 0 : 1) +
           (w.lit === undefined ? 0 : 1) +
           (w.story === undefined ? 0 : 1) +
+          (w.tag === undefined ? 0 : 1) +
           (w.from === undefined ? 0 : 1) &&
+      (w.tag === undefined ||
+        (w.kind === "item" && w.lit === undefined && w.step === undefined && typeof w.tag === "string" &&
+          Boolean(packThings[w.target]?.tags?.includes(w.tag)))) &&
       (w.from === undefined ||
         (typeof w.from === "string" && OFFER_FROM.test(w.from))) &&
       (w.step === undefined || validStep(s, w, id)) &&
