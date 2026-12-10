@@ -43,6 +43,10 @@ export {
   placeDesireOf,
   placeLevelOf,
 } from "./world/ecosystem.mjs";
+export { pondLampLoanOpen } from "./pond-lamp-loan.mjs";
+export { alwaysDaylit, nightTrailDarkness, unlitPath } from "./world/trail-light.mjs";
+export { visibleExits } from "./world/geography.mjs";
+export { carriesTravelLamp, hasTravelLight } from "./world/items.mjs";
 export { placeCraftOutput } from "./pack-items.mjs";
 export { rumourWords } from "./world/rumours.mjs";
 export {
@@ -50,10 +54,12 @@ export {
   MAX_WILDERNESS_DEPTH,
   activeExpedition,
   currentExpeditionLayer,
+  isWildernessRoom,
   journeyWays,
   wildernessSpread,
   rescueGuard,
   wildernessGateExits,
+  wildernessDoorNeedsLamp,
 } from "./world/wilderness.mjs";
 export {
   UNKNOWN,
@@ -112,7 +118,7 @@ export {
   carryLocalProgress,
   retiredSave,
 } from "./legacy-saves.mjs";
-export { levelTier, tiers, trackLevel } from "./level-tiers.mjs";
+export { isNight, levelTier, tiers, trackLevel } from "./level-tiers.mjs";
 export { lifeFacts, nameIn } from "./life.mjs";
 export { PLACE_MEMORY_LIMIT, RECENT_PLACE_DEEDS, dreamAt, newMemories, profiles, witnessedBy, witnessedDialogue } from "./memory.mjs";
 export {

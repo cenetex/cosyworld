@@ -50,8 +50,10 @@ function states(seed) {
   );
   out.crossed = world = act(world, (a) => a.kind === "move" && a.target === "station");
   expect(world.actors.listener.place).toBe("pond");
+  world.actors.moth.trust.vale = 2;
   world.actors.vale.arcana.dreamt = true;
-  out.met = world = act(world, (a) => a.kind === "move" && a.target === "pond");
+  out.met = world = act(world, (a) => a.kind === "accompany" && a.target === "moth" && a.destination === "pond");
+  expect(world.actors.vale.place).toBe("pond");
   out.spread = world = talk(world);
   out.chosen = world = act(world, (a) => a.take && a.label === "Take The Magician");
   out.selling = world = act(world, (a) => a.kind === "drop" && a.tarot === 0);

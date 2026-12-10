@@ -47,13 +47,13 @@ export function roomFuelFromTurns(fuel, place) {
 // staying, talking, waiting and same-room hand toggles never spend fuel.
 export function settleLampRoomFuel(
   state,
-  { place, held = false, grounded = false },
+  { place, held = false, grounded = false, charge = true },
 ) {
   if (!validLampRoomFuel(state)) throw new Error("Invalid lamp room fuel.");
   checkPlace(place);
   const burns = burning({ held, grounded });
   const counted = state.fuelPlace === place && state.fuelVisit;
-  const spent = burns && !counted && state.fuelRooms > 0;
+  const spent = charge && burns && !counted && state.fuelRooms > 0;
   const fuelRooms = state.fuelRooms - Number(spent);
   return {
     fuelRooms,

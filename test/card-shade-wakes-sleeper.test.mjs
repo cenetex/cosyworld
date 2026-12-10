@@ -6,11 +6,16 @@ import {
   legalActions,
   play,
 } from "../v2/card-game/world.mjs";
+import { equipTrailLamp } from "./helpers/greek-travel.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
 
 const FIELD = "greek-battlefield",
   SHADE = "greek-polynices-shade";
 
+function lightTheField(world) {
+  equipTrailLamp(world);
+  return decodeSave(encodeSave(world));
+}
 function onTheField(turn, opening = false) {
   const world = createWorld({ opening });
   if (opening) {
@@ -21,7 +26,7 @@ function onTheField(turn, opening = false) {
   world.crossings["pond-greek-harbor"].discovered = true;
   world.actors.vale.place = FIELD;
   world.turn = world.revision = turn;
-  return decodeSave(encodeSave(world));
+  return lightTheField(world);
 }
 function step(world, pick) {
   const action = legalActions(world).find(pick);
@@ -72,7 +77,7 @@ describe("sleeping on the Exposed Battlefield", () => {
     );
     world.actors.vale.place = FIELD;
     world.turn = world.revision = 48 * Math.ceil(world.turn / 48) + 30;
-    let { world: after, woke } = sleepThrough(decodeSave(encodeSave(world)));
+    let { world: after, woke } = sleepThrough(lightTheField(world));
     for (let n = 0; n < 8 && after.turn % 48; n++) {
       expect(woke.text).not.toContain("Shade");
       ({ world: after, woke } = sleepThrough(after));

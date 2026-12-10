@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { packGiveChoice, packTalkChoice } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { decodeSave, encodeSave } from "../v2/card-game/world.mjs";
-import { greekTravelTargets } from "./helpers/greek-travel.mjs";
+import { greekTravelTargets, trailNeedsDaylight } from "./helpers/greek-travel.mjs";
 import { needsVoyage, sailTo } from "./helpers/voyage.mjs";
 import { transportPlace } from "../v2/card-game/pack-transport.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
@@ -112,7 +112,7 @@ it("feeds a traveler bound for Corinth before the Danaids' civic decision", () =
         for (
           let turn = 0;
           turn < 40 &&
-          transportPlace(target) &&
+          (transportPlace(target) || trailNeedsDaylight(world, target, actor)) &&
           !actions(actor).some((a) => a.kind === "move" && a.target === target);
           turn++
         )

@@ -53,46 +53,49 @@ describe("three-room lamp authority", () => {
       }),
     ).toThrow();
   });
-  it("records the newly received lamp as held and lit in the transfer event", () => {
-    let world = createWorld();
-    world.actors.moth.place = "station";
-    world = act(world, { kind: "take", item: "lamp" });
+  it.each([["station", false], ["pond", true]])("records a newly held lamp's light at %s", (place, lit) => {
+    let world = lampInHand();
+    if (place === "pond") world = act(world, { kind: "move", target: place });
+    world.actors.moth.place = place;
     hold(world, null);
     expect(world.actors.moth.heldItem).toBe("cloth");
     world = act(world, { kind: "give", item: "lamp", target: "moth" });
     expect(world.actors.moth.heldItem).toBe("lamp");
-    expect(world.items.lamp.lit).toBe(true);
+    expect(world.items.lamp.lit).toBe(lit);
     const event = world.log.findLast(
       (e) => e.verb === "give" && e.itemId === "lamp",
     );
-    expect(event.light).toBe(true);
+    expect(event.light).toBe(lit);
     expect(event.items.find((item) => item.id === "lamp")).toMatchObject({
       holder: "moth",
-      lit: true,
+      lit,
     });
     const receipt = world.log.findLast(
       (e) => e.verb === "want_met" && e.actorId === "moth",
     );
-    expect(receipt.turn).toBe(event.turn);
-    expect(receipt.light).toBe(true);
+    if (lit) expect(receipt).toMatchObject({ turn: event.turn, light: true });
+    else expect(receipt).toBeUndefined();
   });
-  it("lights a placed new lamp and spends fuel on visits, including returns", () => {
+  it("saves oil at the Station and spends one room of fuel on each Pond visit", () => {
     expect(createWorld().items.lamp).toMatchObject({
       holder: "station",
       fuelRooms: 3,
-      lit: true,
+      lit: false,
     });
     let world = lampInHand();
-    for (const [target, fuelRooms] of [
-      ["pond", 2],
-      ["station", 1],
-      ["pond", 0],
+    for (const [target, fuelRooms, lit] of [
+      ["pond", 2, true],
+      ["station", 2, false],
+      ["pond", 1, true],
+      ["station", 1, false],
+      ["pond", 0, false],
     ]) {
+      hold(world, target === "station" ? null : "lamp");
       world = act(world, { kind: "move", target });
       expect(world.items.lamp).toMatchObject({
         fuelRooms,
         fuel: fuelRooms * 4,
-        lit: fuelRooms > 0,
+        lit,
         fuelPlace: target,
       });
     }
@@ -109,23 +112,23 @@ describe("three-room lamp authority", () => {
     ).toBe(false);
   });
   it("keeps fuel during same-room turns and stows without changing custody", () => {
-    let world = lampInHand();
+    let world = act(lampInHand(), { kind: "move", target: "pond" });
     for (let i = 0; i < 3; i++) world = act(world, "wait");
-    expect(world.items.lamp.fuelRooms).toBe(3);
+    expect(world.items.lamp.fuelRooms).toBe(2);
     hold(world, null);
     expect(world.items.lamp).toMatchObject({
       holder: "vale",
-      fuelRooms: 3,
+      fuelRooms: 2,
       lit: false,
     });
     world = reload(world);
     expect(world.actors.vale.heldItem).toBeNull();
     expect(world.items.lamp.lit).toBe(false);
     hold(world, "lamp");
-    expect(world.items.lamp).toMatchObject({ fuelRooms: 3, lit: true });
+    expect(world.items.lamp).toMatchObject({ fuelRooms: 2, lit: true });
   });
-  it("defers dark travel until the quiet local/shared hold lights the destination", () => {
-    let world = hold(lampInHand(), null);
+  it("charges the first light at the Pond after the doused attic-mirror crossing", () => {
+    let world = hold(createWorld({ opening: true }), null);
     world = act(world, { kind: "move", target: "pond" });
     expect(world.items.lamp).toMatchObject({
       fuelRooms: 3,
@@ -153,26 +156,28 @@ describe("three-room lamp authority", () => {
     ).toThrow();
   });
   it("keeps a dropped lamp lit without another room charge", () => {
-    let world = lampInHand();
+    let world = act(lampInHand(), { kind: "move", target: "pond" });
     // Keep collectors away so this test observes placement rather than an NPC take.
     world.actors.moth.place = world.actors.keeper.place = "attic";
     world = act(world, { kind: "drop", item: "lamp" });
     expect(world.items.lamp).toMatchObject({
-      holder: "station",
-      fuelRooms: 3,
+      holder: "pond",
+      fuelRooms: 2,
       lit: true,
     });
     world = act(world, { kind: "take", item: "lamp" });
     expect(world.items.lamp).toMatchObject({
       holder: "vale",
-      fuelRooms: 3,
+      fuelRooms: 2,
       lit: true,
     });
   });
   it("refills an exhausted lamp and spends the oil", () => {
     let world = lampInHand();
-    for (const target of ["pond", "station", "pond", "station"])
+    for (const target of ["pond", "station", "pond", "station", "pond", "station"]) {
+      hold(world, target === "station" ? null : "lamp");
       world = act(world, { kind: "move", target });
+    }
     expect(world.items.lamp).toMatchObject({ fuelRooms: 0, lit: false });
     // Put the authored flask within reach; the actual take must perform refill.
     world.items.oil.holder = "station";
@@ -189,7 +194,7 @@ describe("three-room lamp authority", () => {
       targetId: "lamp",
     });
     hold(world, "lamp");
-    expect(world.items.lamp).toMatchObject({ fuelRooms: 3, lit: true });
+    expect(world.items.lamp).toMatchObject({ fuelRooms: 3, lit: false });
   });
 });
 
@@ -231,7 +236,7 @@ describe("saved lamp lit type", () => {
     },
   );
   it.each([true, false, undefined])(
-    "preserves supported legacy lit %j",
+    "loads legacy lit %j and settles the lamp at the lit Station",
     (lit) => {
       const old = createWorld();
       for (const key of ["fuelRooms", "fuelPlace", "fuelVisit"])
@@ -243,7 +248,7 @@ describe("saved lamp lit type", () => {
         holder: "station",
         fuelRooms: 3,
         fuel: 12,
-        lit: true,
+        lit: false,
       });
       expect(loaded.log).toEqual(old.log);
       expect(decodeSave(save).items.lamp).toEqual(loaded.items.lamp);

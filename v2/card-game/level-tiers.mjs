@@ -4,6 +4,7 @@
 // Fixed level bands keep a card's colour independent of population or discovery.
 export const LEVEL_CAP = 21;
 export const DAYLIGHT_TURNS = 24;
+export const isNight = (world) => Math.floor((world?.turn ?? 0) / DAYLIGHT_TURNS) % 2 === 1;
 export const tiers = [
   [0, 0, 1, "Common", "#c8dce6"],
   [6, 10, 2, "Uncommon", "#8cdcff"],

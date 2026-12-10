@@ -171,6 +171,8 @@ describe("JRPG scenes", () => {
 
   it("explains a quiet departure and clears it on the following turn", () => {
     const s = gathered();
+    s.items.lamp.holder = "moth";
+    s.actors.moth.heldItem = "lamp";
     s.actors.moth.want = wantPlace("pond");
     s.actors.keeper.want = null;
     const left = act(s, "wait");
@@ -198,7 +200,7 @@ describe("JRPG scenes", () => {
     };
     let s = write(createWorld());
     const earlier = currentScene(s).line;
-    s = act(s, { kind: "move", target: "pond" });
+    s = act(s, { kind: "move", target: "behind-station" });
     expect(currentScene(s).line).toBeNull();
     s = write(s);
     s = act(s, { kind: "move", target: "station" });
@@ -604,13 +606,13 @@ describe("JRPG scenes", () => {
       locationId: "station",
       itemId: "lamp",
       cast: ["vale"],
-      light: true,
+      light: false,
     });
     expect(take.items.find((i) => i.id === "lamp")).toMatchObject({
       holder: "vale",
       fuel: 12,
       fuelRooms: 3,
-      lit: true,
+      lit: false,
     });
     expect(
       script.beats.find((e) => e.actorId === "moth" && e.verb === "move"),
@@ -680,7 +682,7 @@ describe("JRPG scenes", () => {
   });
   it("faces Vale from her arrival after the arrival leaves the history", () => {
     let s = act(
-      act(createWorld(), { kind: "move", target: "pond" }),
+      act(act(createWorld(), { kind: "take", item: "lamp" }), { kind: "move", target: "pond" }),
       { kind: "move", target: "station" },
     );
     const arrived = sceneStaging(s);

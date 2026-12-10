@@ -9,6 +9,7 @@ import {
   validateWorld,
 } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
+import { endStandoff } from "./helpers/standoff.mjs";
 import { act, reload } from "./helpers/world-life.mjs";
 
 const key = "ratiradio-station-key",
@@ -40,6 +41,7 @@ for (const opening of [false, true])
     world.items[key].holder = "pond";
     if (opening)
       holdChoice(world, "vale", { item: null, revision: world.revision });
+    if (!opening) world = act(world, "take", { item: "lamp" });
     const initial = structuredClone(world),
       trace = [];
     let firstMet;
@@ -130,6 +132,13 @@ it("replays the reachable shared Radio entry trace", () => {
       expect(recorded).toBeDefined();
     }
     let action = recorded;
+    if (index === 3) {
+      const leaveLight = dispatchShared({ ...step.request, op: "view", world }).actions.find(
+        (a) => a.kind === "drop" && a.item === "lamp" && a.target === "pond",
+      );
+      expect(leaveLight).toBeDefined();
+      replay({ ...step.request, world, action: leaveLight });
+    }
     // The recorded journey re-entered without the key. The key still lies
     // inside RATiRadio, so the door stays open without a saved flag.
     if ([7, 14].includes(index)) {
@@ -153,8 +162,7 @@ it("replays the reachable shared Radio entry trace", () => {
   expect(world.actors.mara.place).toBe(kitchen);
 });
 
-// Fresh seed 92, no opening or injected custody/encounters. Shared successors
-// use serde's key order; the local trace deliberately retains its own NPC order.
+// Replay seed 92 with the original keepsake placements and the local resident order.
 const ravenTrace = JSON.parse(
   readFileSync(
     new URL("./fixtures/raven-return-rules-131.json", import.meta.url),
@@ -164,39 +172,41 @@ const home = "ratiradio-listening-room",
   raven = "ratiradio-raven";
 const figurine = "ratiradio-raven-figurine";
 const receipt = "ratiradio-return-things";
-// The frozen journey was recorded before the Thermos and Booth locks (#2605),
-// and when RATi's first three doors latched open. Current rules replay it with
-// the plays those doors need, since each now follows its item and a traveler
-// carries three things: the entrance opens for a carried Station Key (it is
-// put down inside the kitchen and picked up again to go out and back), the
-// Dispatch Window opens for a held Red Beanie (kept in hand until the last
-// return, then carried out and back in with the glass), and the Thermos is
-// set down at the Dispatch Window and stays there. A Talk with RATi holding
-// the figurine opens the Booth. `added` counts the extra plays, so each turn
-// and revision shifts by that many.
+// The recorded doors used to latch. Today the Station Key stays in the
+// kitchen, the Thermos stays at the Dispatch Window, and Vale shows the
+// figurine to RATi for the Booth. The route also needs a lamp and oil for
+// each visit to the pond. Count added turns while replaying the old commands.
 const thermos = "ratiradio-thermos",
   beanie = "ratiradio-red-beanie",
   stationKey = "ratiradio-station-key",
   glass = "ratiradio-glass";
-// Recorded plays the live doors make unnecessary or impossible: two rings of
-// the Bell, leaving the key in the kitchen, and setting the beanie and Thermos
-// down in the Listening Room.
-const skipped = new Set([4, 5, 37, 44, 45]);
-// Meet the keeper at the station, then return to Pip's pond.
+// These bell rings and inventory plays are replaced by the route below.
+const skipped = new Set([4, 5, 34, 37, 44, 45]);
 const localRoutePlays = (index) =>
   ({
+    3: [["hold", "lamp"]],
+    6: [["hold", "bell"]],
+    8: [["hold", "lamp"]],
     11: [["move", "station"]],
-    12: [["move", "pond"]],
-    38: [["drop", glass]],
-    41: [
-      ["drop", stationKey],
-      ["take", glass],
-    ],
-    42: [["drop", thermos]],
-    48: [["take", stationKey]],
+    13: [["hold", "lamp"], ["move", "pond"]],
+    // Refill after the cottage trip so the signal can light the shore.
+    22: [["hold", "lamp"], ["move", "station"], ["take", "oil"], ["hold", "lamp"],
+      ["move", "pond"], ["hold", "cloth"]],
+    // Carry the Thermos to the station first. That leaves room for the
+    // key and lamp on the last trip from the shore.
+    33: [["take", "lamp"], ["take", thermos], ["move", "station"], ["drop", thermos],
+      ["hold", "lamp"], ["move", "pond"]],
+    // Vale keeps the lamp and stores the Glass in the kitchen until the
+    // Thermos reaches the window, and leave the Station Key inside the door.
+    36: [["move", entrancePlace], ["move", kitchen], ["drop", glass], ["move", entrancePlace],
+      ["move", "station"], ["take", thermos]],
+    38: [["drop", stationKey]],
+    42: [["drop", thermos], ["move", kitchen], ["take", glass], ["move", "ratiradio-dispatch-window"]],
+    49: [["take", "oil"], ["hold", "lamp"]],
     55: [["talk", "ratiradio-rati"]],
     57: [["drop", beanie]],
     59: [["take", beanie]],
+    62: [["hold", "lamp"]],
   })[index] ?? [];
 const recordedPlacement = {
   [stationKey]: "pond",
@@ -212,8 +222,14 @@ it("reaches a local Raven return using the local NPC route and reloads every pla
     added = 0;
   for (const [id, place] of Object.entries(recordedPlacement))
     world.items[id].holder = place;
+  const settleFight = () => {
+    const before = world.turn;
+    world = endStandoff(world);
+    added += world.turn - before;
+  };
   for (const [index, recorded] of ravenTrace.localRoute.commands.entries()) {
     if (skipped.has(index)) continue;
+    settleFight();
     let command = recorded;
     // Recorded stair and ship moves carried a button word; a move has none now.
     if (command.action?.kind === "move" && command.action.label) {
@@ -222,19 +238,26 @@ it("reaches a local Raven return using the local NPC route and reloads every pla
       command = { ...command, action };
     }
     for (const [kind, to] of localRoutePlays(index)) {
+      settleFight();
+      if (kind === "hold") {
+        holdChoice(world, "vale", { item: to, revision: world.revision });
+        continue;
+      }
       const action = legalActions(world).find(
         (a) => a.kind === kind && (a.item === to || a.target === to),
       );
-      expect(action, `${kind} ${to}`).toBeDefined();
+      expect(action, `leg ${index} at ${world.actors.vale.place}: ${kind} ${to}`).toBeDefined();
       const result = play(world, action, world.revision);
       expect(result.ok, result.error).toBe(true);
       world = reload(result.state);
       added++;
     }
+    settleFight();
     if (needsEntranceLeg(world, "vale", recorded.action)) {
       world = reload(act(world, "move", { target: entrancePlace }));
+      settleFight();
       const action = legalActions(world).find((a) => a.key === recorded.action.key);
-      expect(action).toBeDefined();
+      expect(action, `detour for leg ${index}: ${recorded.action.key}`).toBeDefined();
       command = { ...recorded, action };
       added++;
     }
@@ -298,15 +321,32 @@ it("reaches a local Raven return using the local NPC route and reloads every pla
     }
   }
   expect(ravenTrace.localRoute.commands).toHaveLength(67);
-  // Her walk to the pond takes as long as the residents dwell: wait for it.
-  for (
-    let waits = 0;
-    !world.actors[raven].visited.includes("pond") && waits < 160;
-    waits++
-  ) {
-    const rest = legalActions(world).find((a) => a.kind === "wait" && !a.sleep);
-    world = reload(play(world, rest, world.revision).state);
+  // A traveler brings the lamp for Raven's last stretch from the station.
+  // Follow the same corridor back after she reaches the shore.
+  const way = ["ratiradio-dispatch-window", kitchen, entrancePlace, "station", "pond"];
+  const extra = (kind, fields) => {
+    world = reload(act(world, kind, fields));
     added++;
+  };
+  extra("drop", { item: beanie });
+  holdChoice(world, "vale", { item: "lamp", revision: world.revision });
+  for (const destination of way) {
+    settleFight();
+    if (destination === "pond" && world.items.lamp.fuelRooms === 0) {
+      extra("take", { item: "oil" });
+      holdChoice(world, "vale", { item: "lamp", revision: world.revision });
+    }
+    if (world.actors[raven].place === world.actors.vale.place) {
+      if (world.actors[raven].sleeping) extra("talk", { target: raven });
+      extra("accompany", { target: raven, destination });
+      expect(world.actors[raven].place, destination).toBe(destination);
+    } else {
+      extra("move", { target: destination });
+    }
+  }
+  for (const target of [...way.slice(0, -1).reverse(), home]) {
+    settleFight();
+    extra("move", { target });
   }
   expect(world.turn).toBeGreaterThanOrEqual(63 + added - skipped.size);
   expect(world.items[glass].holder).toBe("vale");

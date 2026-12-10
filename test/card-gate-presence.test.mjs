@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, exits, legalActions, play } from "../v2/card-game/world.mjs";
 import { seatActors } from "../v2/card-game/human-cast.mjs";
 import { life, homeOf } from "../v2/card-game/resident-home.mjs";
+import { visibleExits } from "../v2/card-game/world/geography.mjs";
 import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
 import { guardShields, settleGuardShields, shieldlessGuardId } from "../v2/card-game/guard-shields.mjs";
 import { guardOf, settleGuards } from "../v2/card-game/resident-guard.mjs";
@@ -49,9 +50,9 @@ describe("physical gate presence", () => {
         s.actors[id].place = from;
         expect(guardOf(s, from, to)).toBe(id);
         expect(guardOf(s, to, from)).toBeNull();
-        expect(exits(s, from, "vale")).not.toContain(to);
-        expect(exits(s, to, "vale")).toContain(from);
-        expect(exits(s, from, id)).toContain(to);
+        expect(visibleExits(s, from, "vale")).not.toContain(to);
+        expect(visibleExits(s, to, "vale")).toContain(from);
+        expect(visibleExits(s, from, id)).toContain(to);
         expect(backdrop(from, s)).not.toBe(open);
         if (!turn) expect(backdrop(from, s)).toBe(`./${packPlaces[from].backdrop}`);
         else expect(backdrop(from, s)).toContain("night.webp");
@@ -102,6 +103,22 @@ describe("physical gate presence", () => {
       expect(cardPlay(s, [destination]).action).toMatchObject({ kind: "move", target: destination });
     },
   );
+
+  it("knocks a beaten guard off the Long Walls in the dark", () => {
+    lifeFor(false);
+    const walls = "greek-road-athens-piraeus", guard = shieldlessGuardId;
+    let s = fixture(walls);
+    s.turn = s.revision = 24;
+    s.items["greek-royal-shield"].holder = "greek-harbor";
+    s.actors[guard].place = walls;
+    s.actors.vale.cameFrom = "greek-city-road-fork";
+    s = step(s, { kind: "threaten", target: guard });
+    s.standoffs.find(c => c.location === walls).resolve[guard] = 1;
+    s = step(s, { kind: "attack", target: guard });
+    expect(s.actors[guard].place).not.toBe(walls);
+    expect(visibleExits(s, walls, "vale")).toContain("greek-piraeus");
+    expect(exits(s, walls, "vale")).toContain("greek-piraeus");
+  });
 
   it("opens every way at the gate when Wine sends the guard off", () => {
     lifeFor(true);

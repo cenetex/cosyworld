@@ -1,0 +1,55 @@
+{
+  "daylitPacks": [
+    "solar-temple"
+  ],
+  "exposedPacks": [
+    "wilderness"
+  ],
+  "litRoads": [
+    "greek-road-thebes",
+    "greek-road-athens-eleusis"
+  ],
+  "litClearings": [
+    "wilderness-mossy-crossroads",
+    "wilderness-whispering-glade",
+    "wilderness-mirror-tarn",
+    "wilderness-cairn-pass",
+    "wilderness-highland-monolith",
+    "wilderness-frostpine-ridge"
+  ],
+  "exposed": [
+    "greek-battlefield",
+    "greek-polynices-hollow",
+    "greek-ajax-grave",
+    "greek-argos-tomb",
+    "greek-cithaeron-shrine",
+    "greek-colonus",
+    "greek-argolid-road",
+    "greek-bird-wilderness",
+    "greek-troy-beach",
+    "greek-thrace",
+    "greek-lemnos",
+    "greek-scythian-crag",
+    "greek-thetis",
+    "greek-argos-sanctuary",
+    "greek-egypt-tomb",
+    "greek-troy",
+    "willows-thicket",
+    "willows-bank"
+  ],
+  "berthLights": {
+    "greek-ajax-landing": "greek-scylla"
+  },
+  "mistLights": {
+    "willows-landing": {
+      "ship": "greek-ship",
+      "dock": "pond"
+    }
+  },
+  "ritualFlames": [
+    "elysium-gold-spiral"
+  ],
+  "nightHomes": {
+    "willows-vodnik": "willows-thicket"
+  }
+}

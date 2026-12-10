@@ -1,4 +1,4 @@
-import { humanAvatar, humanPresent } from "./human-cast.mjs";
+import { humanAvatar, humanAvatarIds, humanPresent } from "./human-cast.mjs";
 import { knowsFact } from "./knowledge.mjs";
 import { resentment } from "./motives.mjs";
 
@@ -7,18 +7,31 @@ export const owedPondLamp = (world) =>
     ? world.pondLampLoan
     : undefined;
 
+const mayBorrow = (world, actor) => humanPresent(world, actor) &&
+  knowsFact(world, actor, "quest:keeper:pond") && !resentment(world, "moth", actor);
+
+export const pondLampLoanOpen = world => !world.crossings["pond-greek-harbor"]?.discovered && !owedPondLamp(world);
+
+export function stationLampErrand(world) {
+  if (!pondLampLoanOpen(world)) return null;
+  const here = world.actors.moth.place, holder = world.items.lamp.holder;
+  if (!(here === "pond" && (holder === "pond" || holder === "moth")) &&
+      !(here === "station" && holder === "moth")) return null;
+  if (!humanAvatarIds.some(id => world.actors[id]?.place === "station" && mayBorrow(world, id)) ||
+      humanAvatarIds.some(id => world.actors[id]?.place === "pond" && humanPresent(world, id))) return null;
+  if (here === "station") return a => a.kind === "wait" && !a.sleep;
+  if (holder === "pond") return a => a.kind === "take" && a.item === "lamp";
+  return a => a.kind === "move" && a.target === "station";
+}
+
 export function canBorrowPondLamp(world, actor, item, owner) {
   return (
     item === "lamp" &&
     owner === "moth" &&
     world.items.lamp.holder === owner &&
-    world.actors[actor].place === "pond" &&
-    world.actors.moth.place === "pond" &&
-    humanPresent(world, actor) &&
-    knowsFact(world, actor, "quest:keeper:pond") &&
-    !resentment(world, owner, actor) &&
-    !world.crossings["pond-greek-harbor"]?.discovered &&
-    !owedPondLamp(world)
+    ["station", "pond"].includes(world.actors[actor].place) &&
+    world.actors.moth.place === world.actors[actor].place &&
+    mayBorrow(world, actor) && pondLampLoanOpen(world)
   );
 }
 

@@ -63,9 +63,10 @@ describe("Jocasta consolidated at the loom", () => {
   });
 
   it("changes the loom across hanging, shrouded, and buried scenes through Tiresias's Death Fate and the 3-step rite", () => {
-    let s = freshWorld(30);
+    let s = freshWorld();
     expect(backdrop(LOOM, s)).toContain("repertoire-greek-jocasta-rooms");
     expect(backdrop(LOOM, doomJocasta(s))).toContain("repertoire-greek-jocasta-rooms");
+    s.turn = s.revision = 30;
     triggerDeath(s);
     expect([s.actors[JOCASTA].fate.state, s.actors[JOCASTA].fate.home, backdrop(LOOM, s)]).toEqual(["shade", LOOM, "./assets/greek-drama/jocasta-rooms-hanging.webp"]);
     s = play(s, legalActions(s, "vale").find((a) => a.kind === "talk" && a.target === JOCASTA)).state;

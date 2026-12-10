@@ -19,7 +19,7 @@ import {
 } from "../v2/card-game/cards.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { CONTENT_TURNS, questsOf, setWant } from "../v2/card-game/want.mjs";
-import { greekTravelTargets } from "./helpers/greek-travel.mjs";
+import { greekTravelTargets, waitForTrail } from "./helpers/greek-travel.mjs";
 import { greekErrands } from "./helpers/greek-opening.mjs";
 import { sailTo } from "./helpers/voyage.mjs";
 import { courseOptions } from "../v2/card-game/pack-transport.mjs";
@@ -42,7 +42,7 @@ const walk = (s, ...ids) =>
   ids.reduce(
     (w, id) =>
       greekTravelTargets(w.actors.vale.place, `greek-${id}`).reduce(
-        (x, target) => act(x, "move", { target }),
+        (x, target) => act(waitForTrail(x, target), "move", { target }),
         w,
       ),
     s,

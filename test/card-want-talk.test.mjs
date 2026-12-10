@@ -60,7 +60,10 @@ describe("a want in Talk context", () => {
 
   it("stays quiet once the want is met", () => {
     const world = atStation();
+    world.actors.moth.place = "pond";
     world.items.lamp.holder = "moth";
+    world.actors.moth.heldItem = "lamp";
+    world.items.lamp.lit = true;
     expect(wantFact(world, "moth", nameOf)).toBe(null);
   });
 

@@ -54,7 +54,7 @@ describe("cards that say what they check", () => {
     s.actors.keeper.place = s.actors.vale.place;
     s.actors.keeper.want = {
       kind: "place",
-      target: "pond",
+      target: "behind-station",
       since: 0,
       refusals: 0,
     };
@@ -63,7 +63,7 @@ describe("cards that say what they check", () => {
       (a) =>
         a.kind === "accompany" &&
         a.target === "keeper" &&
-        a.destination === "pond",
+        a.destination === "behind-station",
     );
     expect(s.log.findLast((e) => e.verb === "accompany")).toMatchObject({ accepted: true, targetId: "keeper" });
     expect(recordOf(s, "vale").spread[0].face).toBe("reward");
@@ -71,18 +71,17 @@ describe("cards that say what they check", () => {
 
   it("IX: a solo night walk counts, but inviting someone along does not", () => {
     const start = trustedCompany(litNight(only("arcanum-9")), "keeper");
-    const invited = act(start, (a) => a.kind === "accompany" && a.target === "keeper" && a.destination === "station");
-    expect(invited.actors.keeper.place).toBe("station");
+    const invited = act(start, (a) => a.kind === "accompany" && a.target === "keeper" && a.destination === "attic");
+    expect(invited.actors.keeper.place).toBe("attic");
     expect(proved(invited)).toEqual([]);
     expect(recordOf(invited, "vale").spread[0].face).toBe("locked");
-    const solo = act(start, walk("station"));
+    const solo = act(start, walk("attic"));
     expect(recordOf(solo, "vale").spread[0].face).toBe("reward");
   });
 
   it("IX and XVIII: a light counts only lit and carried", () => {
-    const s = createWorld({ seed: 7 });
+    const s = litNight(createWorld({ seed: 7 }));
     const me = { traveler: "vale" };
-    s.items.lamp.holder = "vale";
     expect(holds(s, { kind: "lit", item: "lamp" }, me)).toBe(true);
     expect(holds(s, { kind: "lit" }, me)).toBe(true);
     s.items.lamp.lit = false;
@@ -94,7 +93,7 @@ describe("cards that say what they check", () => {
 
   it("XVIII: a night walk carrying the lit lamp is not dark", () => {
     let s = litNight(only("arcanum-18"));
-    s = act(s, walk("station"));
+    s = act(s, walk("attic"));
     expect(proved(s)).toEqual([]);
     expect(recordOf(s, "vale").spread[0].face).toBe("locked");
   });
@@ -128,7 +127,7 @@ describe("a card stays done once met", () => {
     let s = createWorld({ seed: 7 });
     deck.cards = data.cards.filter((card) => card.number === 9);
     holding(s, { card: "arcanum-9", face: "up", bind: { light: "lamp" } });
-    s = act(litNight(s), walk("station"));
+    s = act(litNight(s), walk("attic"));
     expect(recordOf(s, "vale").spread[0]).toMatchObject({
       face: "reward",
       done: true,

@@ -362,7 +362,8 @@ describe("the quest card", () => {
   it("drops the card when the rules meet the quest, on that play", () => {
     let s = createWorld();
     s.actors.vale.place = "station";
-    s.items.lamp.holder = "attic";
+    s.items.lamp.holder = "vale";
+    s.actors.vale.heldItem = "lamp";
     s.actors.vale.want = {
       kind: "place",
       target: "pond",

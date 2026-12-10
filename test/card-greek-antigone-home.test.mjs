@@ -4,7 +4,7 @@ import { createWorld, exits, legalActions } from "../v2/card-game/world.mjs";
 import { act, lifeIn } from "./helpers/play.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
-import { greekTravelTargets } from "./helpers/greek-travel.mjs";
+import { equipTrailLamp, greekTravelTargets } from "./helpers/greek-travel.mjs";
 import { findPerson } from "./helpers/find-person.mjs";
 import { askCreonWithIsmene } from "./helpers/b-thebes.mjs";
 
@@ -70,6 +70,7 @@ describe("Antigone's home is the Hollow", () => {
       target: "greek-ismene",
     });
     world = askCreonWithIsmene(world);
+    equipTrailLamp(world);
     for (let turn = 0; turn < 24 && world.actors["greek-guard"].place === GATE; turn++)
       world = act(world, "wait");
     expect(exits(world, GATE, "vale")).toContain("greek-battlefield");

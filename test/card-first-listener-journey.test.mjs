@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { publishPipReply } from "./helpers/pip-clue.mjs";
 import { dreamAt } from "../v2/card-game/memory.mjs";
 import { sleepWake } from "../v2/card-game/sleep-presentation.mjs";
 import { heldOf, holdQuest, newWant } from "../v2/card-game/want.mjs";
@@ -59,6 +60,7 @@ function travelTable(shared) {
     },
     actions,
     act,
+    hearPip() { world = publishPipReply(world); },
     move: (target) => act("move", { target, item: null }),
     take: (item) => act("take", { item }),
     talk: (target) => act("talk", { target }),
@@ -87,10 +89,17 @@ it.each(["solo", "shared"])(
     hold(null);
     act("move", { item: "lamp", target: "pond" });
     talk("moth");
+    table.hearPip();
     hold("lamp");
     act("give", { item: "lamp", target: "moth" });
     expect(level()).toBe(1);
     expect(table.world.actors.vale.arcana.readings).toBe(0);
+
+    act("ask", { item: "lamp", target: "moth" });
+    take("ratiradio-station-key");
+    move("station");
+    drop("ratiradio-station-key", "station");
+    drop("lamp", "station");
 
     const wayfinder = "elysium-wayfinder";
     const { holder } = table.world.items[wayfinder];
@@ -113,9 +122,7 @@ it.each(["solo", "shared"])(
     move("elysium-void-002");
     move("station");
     take("ratiradio-red-beanie");
-    move("pond");
     take("ratiradio-station-key");
-    move("station");
     move("behind-station");
     move("ratiradio-staff-kitchen");
     expect(placeText(table.world, "ratiradio-staff-kitchen")).toMatch(/keep the Station Key inside/u);
@@ -123,7 +130,10 @@ it.each(["solo", "shared"])(
     move("behind-station");
     move("station");
     take("bell");
+    take("lamp");
     move("pond");
+    drop("lamp", "pond");
+    hold("bell");
     move("clearing");
     take("ratiradio-thermos");
     move("pond");

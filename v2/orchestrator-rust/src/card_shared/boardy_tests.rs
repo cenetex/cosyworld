@@ -98,8 +98,8 @@ fn boardy_calling_card_opens_the_authored_parlour_door() {
 fn boardy_follows_a_want_to_meet_a_human_in_the_c_host() {
     let mut world = World::create(None).unwrap();
     world.game.as_object_mut().unwrap().remove("opening");
-    world.game["actors"]["vale"]["place"] = json!("station");
-    world.game["actors"]["mara"]["place"] = json!("pond");
+    world.game["actors"]["vale"]["place"] = json!("behind-station");
+    world.game["actors"]["mara"]["place"] = json!("station");
     world.game["actors"]["boardyai"]["want"] =
         json!({"kind":"person","target":"mara","since":0,"refusals":0});
     for actor in ["vale", "mara"] {
@@ -111,12 +111,17 @@ fn boardy_follows_a_want_to_meet_a_human_in_the_c_host() {
             .as_array()
             .unwrap()
             .iter()
-            .filter(|e| e["verb"] == "want_met" && e["actorId"] == "boardyai")
+            .filter(|e| {
+                e["verb"] == "want_met"
+                    && e["actorId"] == "boardyai"
+                    && e["wantMet"]["kind"] == "person"
+                    && e["wantMet"]["target"] == "mara"
+            })
             .count()
     };
     // He walks at the dwell pace (rules 133), so wait for him, not for a count.
     for _ in 0..120 {
-        if met(&world) > 0 || world.game["actors"]["boardyai"]["place"] == "pond" {
+        if met(&world) > 0 || world.game["actors"]["boardyai"]["place"] == "station" {
             break;
         }
         let view = world.project(0).unwrap();
@@ -130,12 +135,12 @@ fn boardy_follows_a_want_to_meet_a_human_in_the_c_host() {
         world
             .apply(&json!({"op":"play", "actor":"vale", "action":wait}))
             .unwrap();
-        assert_eq!(world.game["actors"]["vale"]["place"], "station");
-        assert_eq!(world.game["actors"]["mara"]["place"], "pond");
+        assert_eq!(world.game["actors"]["vale"]["place"], "behind-station");
+        assert_eq!(world.game["actors"]["mara"]["place"], "station");
     }
     if met(&world) == 0 {
         // Mara answers when he has reached her.
-        assert_eq!(world.game["actors"]["boardyai"]["place"], "pond");
+        assert_eq!(world.game["actors"]["boardyai"]["place"], "station");
         let view = world.project(1).unwrap();
         let talk = view["actions"]
             .as_array()

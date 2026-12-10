@@ -116,6 +116,10 @@ fn independent_funerals_share_a_chain_keep_their_deliveries_and_replay_without_c
     for phase in ["retreat", "return-ferry"] {
         play(&tx, &a, &mut first, 1, json!({"phase":phase}));
     }
+    // Mara carries the offering. She waits at the landing for daylight on the walk to the grave.
+    while first.game["turn"].as_u64().unwrap() % 48 >= 24 {
+        play(&tx, &a, &mut first, 1, json!({"kind":"wait","sleep":null}));
+    }
     for place in [
         "greek-eleusis-lower-precinct",
         "greek-eleusis",

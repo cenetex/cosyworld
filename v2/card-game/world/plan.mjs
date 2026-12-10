@@ -35,7 +35,7 @@ import {
   packActorIds,
 } from "../pack-registry.mjs";
 import { stagedWants } from "../want-talk.mjs";
-import { pipWaitsForLamp } from "../pond-lamp-loan.mjs";
+import { pipWaitsForLamp, stationLampErrand } from "../pond-lamp-loan.mjs";
 import {
   VOYAGE,
   berthOpen,
@@ -65,6 +65,7 @@ import {
 import { things } from "./catalog.mjs";
 import { hasSpace as hasItemSpace, itemPlace, rootHolder } from "./items.mjs";
 import { exits } from "./geography.mjs";
+import { lampNeeded } from "./trail-light.mjs";
 import {
   homeRoute,
   routeBetween as routeBetweenIn,
@@ -158,6 +159,11 @@ function readPlan(s, actor) {
       (a) => a.kind === "move" && a.target === arrival,
     );
   if (landing) return { action: landing };
+  if (actor === "moth" && !controlledByHuman(s, actor) && !standoffFor(s, actor)) {
+    const errand = stationLampErrand(s);
+    const step = errand && plannedActions(s, actor).find(errand);
+    if (step) return { action: step };
+  }
   if (actor === shieldlessGuardId) {
     const claim = unclaimedShields(s);
     const acts = claim.length ? legalActions(s, actor) : [];
@@ -545,7 +551,12 @@ function wantPlan(s, actor, acts = plannedActions(s, actor)) {
     if (want.lit === undefined) return idle();
     const cover = ids.find((id) => s.items[id].holder === item);
     const fix = cover ? find("take", (a) => a.item === cover) : null;
-    return fix ? { action: fix } : idle();
+    if (fix) return { action: fix };
+    if (item === "lamp" && want.lit && !s.items.lamp.lit && s.items.lamp.fuelRooms > 0) {
+      const dark = acts.find(a => a.kind === "move" && lampNeeded(s, a.target));
+      if (dark) return go(dark.target);
+    }
+    return idle();
   }
   if (itemPlace(s, item) !== here) return go(itemPlace(s, item));
   let top = item;

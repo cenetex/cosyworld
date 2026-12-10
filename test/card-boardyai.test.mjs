@@ -134,7 +134,7 @@ describe("BoardyAI's presence and home", () => {
     expect(world.actors.vale.place).toBe(doorway);
     expect(view(world).exits).toContain("boardyai-parlour");
     act("move", "target", "station");
-    act("move", "target", "pond");
+    expect(world.actors.vale.place).toBe("station");
     expect(view(world).exits).not.toContain("boardyai-parlour");
   });
 

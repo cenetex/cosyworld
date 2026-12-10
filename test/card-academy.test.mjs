@@ -50,7 +50,8 @@ describe("the Academy's locked quest cards", () => {
   it("opens only on a successful Accompany and lets a second traveler use the door", () => {
     let world = enter(3);
     world.actors.vale.place = world.actors.moth.place = "pond";
-    world.items.lamp.holder = "moth";
+    world.items.lamp.holder = "vale";
+    world.actors.vale.heldItem = "lamp";
     world = walk(world, "station");
     expect(world.academy[0].opened).toBeUndefined();
 
