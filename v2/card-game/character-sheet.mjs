@@ -16,7 +16,7 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
   const actor = currentActor(world), person = world.actors[actor];
   const level = levelOf(world, actor), record = recordOf(world, actor);
   const owned = new Set(unlockedOf(world, actor));
-  const spread = new Map(record.spread.filter((_, index) => index !== withheldTarot).map((slot) => [slot.card, slot]));
+  const spread = new Map(record.spread.filter((slot, index) => index !== withheldTarot && !(slot.dream && (slot.face === "down" || slot.face === "locked"))).map((slot) => [slot.card, slot]));
   const ids = Object.keys(arcanaCards).sort((a, b) => arcanaCards[a].number - arcanaCards[b].number);
   const face = (id) => {
     const cardLevel = tarotCardLevel(world, actor, id);

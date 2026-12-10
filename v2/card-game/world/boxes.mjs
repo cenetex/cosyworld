@@ -638,7 +638,7 @@ const stood = (world, id, def) =>
  * pays nothing more. A lock for two (`humans_at`) pays each traveller who
  * stands at its place. Returns the boxes paid, for tests and logs.
  */
-export function creditOpened(before, next, actor) {
+export function creditOpened(before, next, actor, completeQuest) {
   if (!(heldByHuman(next, actor) || controlledByHuman(next, actor))) return [];
   const asActor = (world) => ({ ...world, playerActorId: actor });
   const was = asActor(before),
@@ -674,6 +674,7 @@ export function creditOpened(before, next, actor) {
     if (!payees.length) continue;
     next.opened ??= {};
     next.opened[def.id] = [...(next.opened[def.id] || []), ...payees].sort();
+    for (const id of payees) completeQuest?.(id, def.id);
     paid.push({ box: def.id, kind: def.kind, avatars: payees });
   }
   return paid;

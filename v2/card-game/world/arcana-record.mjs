@@ -28,6 +28,7 @@ export function recordOf(s, traveler) {
     did: record?.did || [],
     ...(record?.cards ? { cards: record.cards } : {}),
     level: record?.level ?? null,
+    questCount: record?.questCount ?? 0,
     calls: record?.calls ?? 0,
     callers: record?.callers || [],
     need: record?.need || [],
@@ -74,17 +75,44 @@ export function earnTarot(actor, id, { prove = true, upgrade = true } = {}) {
   return record.cards[id];
 }
 
-export const arcanaLevel = (s, id) => {
-  const record = recordOf(s, id);
-  if (record.cards) {
+export const questThreshold = (level) => level * (level + 1) / 2;
+export const MAX_QUESTS = questThreshold(LEVEL_CAP);
+
+const tarotTotal = (s, id) => {
+  const record = s.actors[id]?.arcana;
+  if (record?.cards) {
     const total = Object.values(record.cards).reduce((sum, n) => sum + n, 0);
     return Math.min(LEVEL_CAP, total);
   }
-  return Math.min(LEVEL_CAP, record.level ?? record.proved.length);
+  return Math.min(LEVEL_CAP, record?.level ?? record?.proved?.length ?? 0);
 };
+
+export function arcanaLevel(s, id) {
+  const quests = s.actors[id]?.arcana?.questCount;
+  return quests === undefined ? tarotTotal(s, id) : Math.floor((Math.sqrt(8 * quests + 1) - 1) / 2);
+}
+
+export function recordQuestCompletion(s, id) {
+  const level = arcanaLevel(s, id);
+  const record = (s.actors[id].arcana ??= { proved: [], did: [] });
+  if (record.questCount === undefined) {
+    record.questCount = questThreshold(level) + (record.calls ?? 0);
+    record.readings = level;
+    for (const key of ["offer", "paid", "sale", "dreamt", "calls", "callers"])
+      delete record[key];
+    if (record.spread?.some((slot) => slot.choice)) {
+      const kept = record.spread.filter((slot) => !slot.choice);
+      if (kept.length) record.spread = kept;
+      else delete record.spread;
+    }
+  }
+  record.questCount = Math.min(MAX_QUESTS, record.questCount + 1);
+  return arcanaLevel(s, id) > level;
+}
 
 export const choosing = (actor) => Boolean(actor?.arcana?.spread?.some((slot) => slot.choice));
 export const tarotsHeld = (actor) =>
+  actor?.arcana?.questCount !== undefined ? 0 :
   (actor?.arcana?.spread || []).filter((slot) => !slot.choice).length + (choosing(actor) ? 1 : 0);
 
 export const unlockedOf = (s, traveler) =>
@@ -121,7 +149,7 @@ export function countResidentQuest(actor, resident) {
 
 export function pathOwed(s, traveler) {
   const record = s.actors?.[traveler]?.arcana;
-  return Boolean(record?.foolAt) && !record.foolPath && arcanaLevel(s, traveler) === 1 &&
+  return record?.questCount === undefined && Boolean(record?.foolAt) && !record.foolPath && arcanaLevel(s, traveler) === 1 &&
     !record.need?.length && !record.paid && !record.offer && !choosing(s.actors[traveler]);
 }
 
@@ -133,6 +161,7 @@ export function called(s, traveler) {
 }
 
 export const levelDue = (s, traveler, record = recordOf(s, traveler)) =>
+  s.actors[traveler]?.arcana?.questCount === undefined &&
   !record.paid && !record.offer && !rewardPending(s, traveler) && (
     record.sale || pathOwed(s, traveler) ||
     (record.calls >= CALLS && arcanaLevel(s, traveler) < LEVEL_CAP &&

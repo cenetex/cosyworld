@@ -120,27 +120,28 @@ export function offerWords(quest, known = () => true) {
 export const isTarotKey = (id) => typeof id === "string" && id.startsWith("tarot:");
 export const discardable = (quest) => quest?.kind === "arcanum" && !quest.choice && ["up", "locked"].includes(quest.face);
 export const tarotBack = (face) =>
-  ["down", "locked", "offered"].includes(face) ? TAROT_LOCKED_BACK : TAROT_BACK;
+  ["locked", "offered"].includes(face) ? TAROT_LOCKED_BACK : TAROT_BACK;
 export function levelCards(world, actor = currentActor(world)) {
   const first = firstFoolSlot(world, actor);
-  return spreadOf(world, actor).map(({ index, card, face, bonus, turnable, choice }, _, all) => ({
+  return spreadOf(world, actor).map(({ index, card, face, bonus, turnable, choice, dream }, _, all) => ({
     key:
       face === "down"
         ? `tarot:${actor}:down:${all.slice(0, index).filter((slot) => slot.face === "down").length}`
-        : `tarot:${actor}:${card}`,
+        : dream && face === "locked" ? `tarot:${actor}:locked:${index}` : `tarot:${actor}:${card}`,
     index,
     actor,
     kind: "arcanum",
     face,
     ...(first?.card === card ? { reading: true } : {}),
     ...(turnable ? { turnable: true } : {}),
+    ...(dream ? { dream: true } : {}),
     ...(bonus ? { bonus: true } : {}),
     ...(choice ? { choice: true, choices: all.filter((slot) => slot.choice).length } : {}),
-    target: face === "down" ? null : card,
+    target: face === "down" || (dream && face === "locked") ? null : card,
     level: Math.min(21, tarotCardLevel(world, actor, card) + 1),
     left: 1,
     step: null,
-    art: ["up", "reward"].includes(face) ? arcanumArt(card) : tarotBack(face),
+    art: ["up", "reward"].includes(face) ? arcanumArt(card) : tarotBack(!dream && face === "down" ? "locked" : face),
     conditions: face === "reward" ? [] : arcanumTerms(world, actor, index),
     home: homeOf(actor, world) ?? null,
   }));
@@ -150,6 +151,7 @@ export const isTarotArtKey = (key) =>
   typeof key === "string" && key.startsWith("tarot-art:") && isArcanum(key.slice(10));
 export function tarotArtSeen(world, key, seen) {
   const card = levelCards(world).find((quest) => quest.key === key);
+  if (card?.dream && card.choice) return true;
   if (!card || !["up", "reward"].includes(card.face)) return null;
   return Boolean(card.choice && card.face === "up") ||
     seen.has(tarotArtKey(card.target)) ||
@@ -160,7 +162,8 @@ export function spreadLocks(world, actor = currentActor(world)) {
   const ids = (down) =>
     spreadOf(world, actor)
       .filter(({ card, face }) => card !== reading && (!down || ["down", "locked"].includes(face)))
-      .map(({ card }) => `tarot:${actor}:${card}`);
+      .map(({ card, face, dream, index }) =>
+        dream && face === "locked" ? `tarot:${actor}:locked:${index}` : `tarot:${actor}:${card}`);
   return [ids(false), ids(true)];
 }
 export const questCard = (world, actor = currentActor(world)) =>
@@ -186,6 +189,8 @@ export function questCaption(
   known = () => true,
 ) {
   if (quest.face === "offered") return quest.caption;
+  if (quest.dream && quest.face === "down") return "Hidden card";
+  if (quest.dream && quest.face === "locked") return "Locked card";
   if (quest.turnable) return "The Listener dealt you a card";
   if (quest.reading && quest.face === "reward") return "The Fool · Enter a place new to you with empty hands";
   if (quest.face === "reward") return `Collect ${nameOf(quest.target)}`;
@@ -213,13 +218,14 @@ export function questCaption(
             verb === "Discover" ? "discover" : verb === "Go to" ? "go to" : null,
         });
   const caption = words[0].toUpperCase() + words.slice(1);
-  return quest.level && !quest.bonus ? `Level ${romanLevel(quest.level)}: ${caption}` : caption;
+  return quest.level && !quest.bonus && !quest.dream ? `Level ${romanLevel(quest.level)}: ${caption}` : caption;
 }
 
 export const questHeading = (quest) =>
   quest.face === "offered" ? quest.heading
-    : quest.choice ? `Choose 1 of ${quest.choices ?? 3}`
+    : quest.choice ? (quest.dream ? "Choose a dream" : `Choose 1 of ${quest.choices ?? 3}`)
     : quest.face === "reward" ? "Collect"
+    : quest.dream ? "Tarot"
     : quest.bonus ? "Bonus quest"
     : quest.level ? "Level Up" : null;
 
@@ -231,7 +237,7 @@ export function questLabel(quest, near, caption, known = () => true) {
   if (quest.face === "reward") return `Collect ${nameOf(quest.target)}`;
   if (quest.offer) return offerWords(quest, known);
   if (quest.bonus) return `Bonus quest: ${caption}`;
-  const title = quest.level ? `Level Up ${romanLevel(quest.level)}: ${caption}` : caption;
+  const title = quest.level && !quest.dream ? `Level Up ${romanLevel(quest.level)}: ${caption}` : caption;
   return `Quest: ${title}${near ? ", near" : ""}`;
 }
 

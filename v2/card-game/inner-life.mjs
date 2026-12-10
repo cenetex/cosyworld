@@ -1,4 +1,4 @@
-import { currentActor, nameOf, profiles, humanAvatar, witnessedBy, witnessedDialogue } from "./rules.mjs";
+import { arcanaCards, currentActor, nameOf, profiles, humanAvatar, witnessedBy, witnessedDialogue } from "./rules.mjs";
 import { signedMemoryLine } from "./signed-words.mjs";
 import { placeEvidence } from "./place-evidence.mjs";
 import { groundedInner, unfoundBlur } from "./speech-knowledge.mjs";
@@ -143,9 +143,10 @@ export function innerLifeChain(world, actor = currentActor(world), read = (text)
       0,
       1,
     ),
-    dreams: (inner.dreams ?? []).slice().reverse().map(({ card, text }) => ({
+    dreams: (inner.dreams ?? []).slice().reverse().map(({ card, text, locked }) => ({
       card,
-      text: shown([text])[0] || "",
+      locked,
+      text: text === arcanaCards[card]?.dream ? read(text) : shown([text])[0] || "",
     })).filter(({ card, text }) => card || text).slice(0, 4),
     description: read(avatar?.text || ""),
     persona: shown([inner.persona])[0] || "",
@@ -190,14 +191,14 @@ export function personaSection(chain) {
 export function innerLifeSection(chain) {
   const { section, add } = lifeSection(chain, "dreams");
   add("h3", "Dreams");
-  for (const { card, text } of chain.dreams) {
+  for (const { card, text, locked } of chain.dreams) {
     if (!card) {
       add("p", text);
       continue;
     }
     const row = add("div", "");
     row.dataset.dreamEntry = "";
-    paintGlimpse(row, glimpseCompanion({ kind: "arcanum", id: card }), { nameOf });
+    paintGlimpse(row, glimpseCompanion({ kind: "arcanum", id: card, locked }), { nameOf });
     if (text) add("p", text, "", row);
   }
   if (!chain.dreams.length) add("p", "None yet.", "sheet-note");

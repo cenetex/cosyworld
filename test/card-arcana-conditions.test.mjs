@@ -133,6 +133,7 @@ describe("did conditions", () => {
       proved: [],
       did: [],
       level: null,
+      questCount: 0,
       calls: 0,
       callers: [],
       need: [],

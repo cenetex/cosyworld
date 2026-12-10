@@ -1,17 +1,13 @@
 import { expect, it } from "vitest";
-import { cardActions } from "../v2/card-game/cards.mjs";
-import { characterSheet } from "../v2/card-game/character-sheet.mjs";
-import { narrativeContext } from "../v2/card-game/narrative.mjs";
+import { dreamAt } from "../v2/card-game/memory.mjs";
+import { sleepWake } from "../v2/card-game/sleep-presentation.mjs";
+import { heldOf, holdQuest, newWant } from "../v2/card-game/want.mjs";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
 import {
   arcanaLevel,
-  listenerDeal,
-  listenerOffer,
-  recordOf,
 } from "../v2/card-game/world/arcana.mjs";
-import { called, firstFoolProgress, pathOwed } from "../v2/card-game/world/arcana-record.mjs";
 import {
   decodeSave,
   encodeSave,
@@ -22,7 +18,6 @@ import {
 } from "../v2/card-game/world.mjs";
 
 const VALE = "vale";
-const FOOL = "arcanum-0";
 const context = { actor: VALE, claimed: [VALE], present: [VALE] };
 
 function travelTable(shared) {
@@ -73,6 +68,7 @@ function travelTable(shared) {
       if (shared) world = request("hold", { choice }).world;
       else holdChoice(world, VALE, choice);
     },
+    restore(snapshot) { world = decodeSave(snapshot); },
     reload() {
       world = decodeSave(encodeSave(world));
     },
@@ -84,20 +80,17 @@ it.each(["solo", "shared"])(
   (mode) => {
     const table = travelTable(mode === "shared");
     const { actions, act, move, take, talk, drop, hold, reload } = table;
-    const progress = () => firstFoolProgress(table.world, VALE);
-    const record = () => recordOf(table.world, VALE);
-    const mayCollect = () =>
-      actions().some((action) => action.label === "Collect");
+    const level = () => arcanaLevel(table.world, VALE);
 
     expect(table.world.actors.vale.place).toBe("attic");
-    expect(progress()).toEqual({ count: 0, target: 3, phase: "help" });
+    expect(level()).toBe(0);
     hold(null);
     act("move", { item: "lamp", target: "pond" });
     talk("moth");
     hold("lamp");
     act("give", { item: "lamp", target: "moth" });
-    expect(record().callers).toEqual(["moth"]);
-    expect(progress()).toEqual({ count: 1, target: 3, phase: "help" });
+    expect(level()).toBe(1);
+    expect(table.world.actors.vale.arcana.readings).toBe(0);
 
     const wayfinder = "elysium-wayfinder";
     const { holder } = table.world.items[wayfinder];
@@ -113,8 +106,8 @@ it.each(["solo", "shared"])(
     move("elysium-void-001");
     drop("elysium-keystone", "elysium-void-001");
     reload();
-    expect(record().callers).toEqual(["elysium-resident", "moth"]);
-    expect(progress()).toEqual({ count: 2, target: 3, phase: "help" });
+    expect(level()).toBe(1);
+    expect(table.world.actors.vale.arcana.questCount).toBe(2);
 
     drop(wayfinder, "elysium-void-001");
     move("elysium-void-002");
@@ -142,99 +135,45 @@ it.each(["solo", "shared"])(
     move("ratiradio-listening-room");
     talk("ratiradio-rati");
     drop("ratiradio-red-beanie", "ratiradio-listening-room");
-    expect(record().callers).toEqual([
-      "elysium-resident",
-      "moth",
-      "ratiradio-rati",
-    ]);
-    expect(progress()).toEqual({ count: 3, target: 3, phase: "called" });
-
-    move("ratiradio-dispatch-window");
-    move("ratiradio-staff-kitchen");
-    move("behind-station");
-    move("station");
-    move("pond");
-    Object.assign(table.world.items.lamp, { holder: "pond", lit: true, fuel: 12, fuelRooms: 3, fuelPlace: "pond" });
-    move("attic");
-    for (let i = 0; i < 40 && !table.world.log.some((e) => e.actorId === VALE && e.rest === "long"); i++) {
-      const rest = actions().find((a) => a.sleep) ?? actions().find((a) => a.kind === "wait");
-      act(rest.kind, { key: rest.key });
+    expect(level()).toBe(2);
+    const a = table.world.actors.vale;
+    for (const target of ["pond", "attic", "station"])
+      holdQuest(table.world, VALE, newWant("place", target, table.world.turn), `quest:place:${target}`);
+    const active = structuredClone(heldOf(a));
+    act("wait", { sleep: undefined });
+    act("wait", { sleep: true });
+    reload();
+    expect(heldOf(table.world.actors.vale)).toEqual(active);
+    const record = () => table.world.actors.vale.arcana;
+    expect(record().spread.map((slot) => slot.face)).toEqual(["up", "down", "locked"]);
+    const offered = structuredClone(record().spread);
+    act("wait", { sleep: undefined });
+    expect(actions().some((action) => action.take && action.tarot !== undefined)).toBe(false);
+    act("wait", { sleep: true });
+    expect(record().spread).toEqual(offered);
+    const save = encodeSave(table.world);
+    for (const [tarot, slot] of record().spread.entries()) {
+      table.restore(save);
+      const turn = table.world.turn;
+      const choice = actions().find((a) => a.tarot === tarot && a.take);
+      expect(choice?.label).toMatch(/^Dream /u);
+      act("accept", { tarot, take: true });
+      reload();
+      expect(table.world.turn).toBe(turn);
+      expect(table.world.actors.vale.sleeping).toBeTruthy();
+      expect(level()).toBe(2);
+      expect(record().readings).toBe(1);
+      expect(heldOf(table.world.actors.vale)).toEqual(active);
+      expect(dreamAt(table.world, VALE, turn)).toMatchObject({
+        card: slot.card, text: expect.any(String),
+        ...(slot.face === "locked" ? { locked: true } : {}),
+      });
+      expect(sleepWake(table.world, VALE)).toMatchObject({ reading: true, dream: true });
     }
-    expect(table.world.log.findLast((e) => e.actorId === VALE && e.rest === "long")).toMatchObject({ locationId: "attic", dream: "glimpse" });
-    expect(mayCollect()).toBe(false);
-    expect(listenerOffer(table.world, VALE)).toBeFalsy();
-    talk("listener");
-    expect(listenerDeal(table.world, VALE)).toMatchObject({
-      actorId: "listener",
-      consequence: true,
-      text: expect.stringContaining("Vale gave the Lamp to Pip"),
-    });
-    expect(narrativeContext(table.world).speakers).toEqual([VALE, "listener"]);
-    expect(progress()).toEqual({ count: 3, target: 3, phase: "offered" });
-    expect(record().spread).toEqual([]);
-    expect(table.world.actors.vale.upgrades ?? []).not.toContain(FOOL);
-    expect(actions().some((action) => action.label === "Turn over")).toBe(
-      false,
-    );
-    expect(mayCollect()).toBe(false);
-
-    reload();
-    const readingTurn = table.world.turn;
-    expect(listenerOffer(table.world, VALE)).toMatchObject({
-      actorId: "listener",
-      locationId: "attic",
-      kind: "fool",
-      ready: true,
-    });
-    act("accept", { tarot: "offer", target: "listener", label: "Accept card" });
-    expect(table.world.turn).toBe(readingTurn);
-    expect(listenerOffer(table.world, VALE)).toBeFalsy();
-    expect(progress()).toEqual({ count: 3, target: 3, phase: "dealt" });
-    expect(record().spread).toMatchObject([{ card: FOOL, face: "down" }]);
-    expect(mayCollect()).toBe(false);
-
-    reload();
-    act("accept", { tarot: 0, label: "Turn over" });
-    expect(table.world.turn).toBe(readingTurn);
-    expect(record().spread).toMatchObject([{ card: FOOL, face: "reward" }]);
-    expect(progress()).toEqual({ count: 3, target: 3, phase: "revealed" });
-    expect(arcanaLevel(table.world, VALE)).toBe(0);
-
-    reload();
-    act("accept", { tarot: 0, label: "Collect" });
-    reload();
-    expect(table.world.turn).toBe(readingTurn);
-    expect(arcanaLevel(table.world, VALE)).toBe(1);
-    expect(table.world.actors.vale.upgrades).toContain(FOOL);
-    expect(progress()).toBe(null);
-    expect(mayCollect()).toBe(false);
-    const arcana = () => table.world.actors.vale.arcana;
-    expect(arcana().foolAt).toBeNull();
-    drop("bell", "attic");
-    move("pond");
-    move("station");
-    expect(table.world.items[wayfinder].holder).toBe("behind-station");
-    table.world.items[wayfinder].holder = "station";
-    take(wayfinder);
-    hold(wayfinder);
-    for (let i = 0; i < DAYLIGHT_TURNS * 2 && !actions().some(
-      (a) => a.kind === "move" && a.target === "elysium-void-001",
-    ); i++) act("wait", { label: undefined });
-    move("elysium-void-001");
-    move("elysium-gold-spiral");
-    expect(arcana().foolAt).toBeNull(); // New place, still carrying the Wayfinder.
-    move("elysium-void-001");
-    drop(wayfinder, "elysium-void-001");
-    move("elysium-void-002");
-    expect(arcana().foolAt).toBeNull(); // Empty hands, familiar place.
-    move("elysium-void-003");
-    reload();
-    expect(arcana().proved).toContain(FOOL);
-    expect(characterSheet(table.world).cards[0].inscription).toBe("Vale entered Void 003 empty-handed.");
-    expect(cardActions(table.world, [VALE]).actions.map((a) => a.kind)).toEqual(["wait"]);
-    expect(actions().filter((a) => a.tarot !== undefined)).toEqual([]);
-    expect(pathOwed(table.world, VALE)).toBe(true);
-    expect(called(table.world, VALE)).toBe(false);
+    act("wait", { sleep: undefined });
+    act("wait", { sleep: true });
+    expect(record().spread.filter((slot) => slot.choice)).toHaveLength(3);
+    expect(record().readings).toBe(1);
   },
   90000,
 );

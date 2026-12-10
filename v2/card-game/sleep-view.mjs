@@ -130,8 +130,8 @@ export function createSleepView({
     const text = next.dream
       ? dreamText(currentWorld, next.id, next.turn)
       : null;
-    if (text) sequence.dreamed(text);
     sequence.start();
+    if (text) sequence.dreamed(text);
   }
   let currentWorld = null;
   return {
@@ -188,7 +188,7 @@ export function createSleepView({
     // The dreamer's own spoken line on waking is not shown: the dream is.
     hidesLine(entry) {
       return Boolean(
-        dreamt &&
+        dreamt && !dreamt.reading &&
           entry.generated &&
           entry.turn === dreamt.turn &&
           (entry.entityId || entry.actorId) === dreamt.id,
