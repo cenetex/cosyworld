@@ -1,5 +1,4 @@
-// A buried person keeps their surface address. Each traveler meets their own
-// projection of the shade at a saved stop on a Wilderness journey.
+// Each traveler meets the shade at their own stop while the grave keeps its surface address.
 import { shuffleJourney } from "./journey-rooms.mjs";
 import { runHash } from "../pack-rules.mjs";
 

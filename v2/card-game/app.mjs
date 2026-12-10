@@ -153,7 +153,6 @@ import {
   unmet,
   metSince,
 } from "./cards.mjs";
-// The hand holds people, items and places, and the player's quest cards.
 const $ = (id) => document.getElementById(id);
 const {
   tableName,
@@ -439,9 +438,6 @@ const withheldTarot = (cards = levelCards(world)) =>
   listenerCardHeld ? (cards.find((card) => card.turnable) ?? cards.findLast((card) => card.face === "down"))?.index : undefined;
 const cardArt = (id) => (fateCardOf(world, id) ? `./assets/fates/${fateCardOf(world, id).fate}.webp` : null) || playerGraveArt(world, id) || itemStateArt(world, id) || packMedia(id, "art") ||
   (things[id]?.art ? `./${things[id].art}` : `./assets/${id}-card.png`);
-// A place card shows that place as you would find it there: the same
-// painting the action beat shows, so a destination card shows where you are
-// going (the ship's deck from its berth), lit for the hour and weather.
 const placeArt = (id) => wayCarving(world, id) ?? elysiumPortrait.drawings.grave(world, id) ?? placeCardArt(world, id, cardIsCovered);
 const pipPrelude = () => startingPip && !world.opening;
 // The printed card says "Wants Lamp": a visitor with it in hand already knows

@@ -157,7 +157,6 @@ mod tests {
         let (old, card, job) = lease(&mut c, tomorrow + 1, 4).unwrap().unwrap();
         let (new, _, _) = lease(&mut c, tomorrow + 600_002, 4).unwrap().unwrap();
         assert_ne!(old, new);
-        // 'hero' was leased first and is retried first.
         let (retry, retried, _) = lease(&mut c, tomorrow + 600_003, 4).unwrap().unwrap();
         assert_eq!(retried, card);
         art::finish(&c, &old, &card, &job.2, 1, job.4, None);

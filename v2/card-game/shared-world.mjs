@@ -59,7 +59,6 @@ import { dialogueCast } from "./scene-cast.mjs";
 import { speechOccasions } from "./speech-occasions.mjs";
 import { elysiumTalk, resetImportedElysiumEncounters } from "./elysium-models.mjs";
 
-// Only committed tier crossings can order a drawing from the shared server.
 export function earnedPortraits(before, after) {
   const earned = {};
   for (const [id, actor] of Object.entries(after.actors)) {

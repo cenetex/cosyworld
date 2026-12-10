@@ -209,8 +209,6 @@ function spreadWildernessRumour(s, { subject, kind, at, holder = null }) {
   for (const id of listeners) if (s.actors?.[id]) hear(s, id, { ...rumour });
 }
 
-// Give the same physical offering back to the world. Discovered Wilderness
-// journeys can turn it up as a depth find, just like other lost objects.
 export function scatterOffering(s, id, actor) {
   const roll = runHash(s, `offering:${actor}:${id}:${s.turn}`);
   const door = packOn(s, "wilderness") && packDiscovered(s, "wilderness") && standingDoor(s);

@@ -1,5 +1,3 @@
-// A seeded Wilderness deck, also used to deal the rooms and shade encounters
-// in Aether. The caller supplies the run-specific roll.
 export function shuffleJourney(pool, roll) {
   for (let i = pool.length - 1; i > 0; i--) {
     const j = roll(`shuffle:${i}`) % (i + 1);
