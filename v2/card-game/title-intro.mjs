@@ -627,9 +627,11 @@ function acknowledgementPanel(quickOpening) {
       group.map((word, index) => {
         const duration = rank ? 360 : 300;
         const offset = (70 * index) / Math.max(1, group.length - 1);
-        const delay = quickOpening
-          ? rank === 4 ? 110 : Math.min(rank, 3) * 15 + offset
-          : rank ? 1800 + (rank - 1) * 160 + index * 50 : 200 + index * 20;
+        const phoneDelay = rank === 4 ? 110 : Math.min(rank, 3) * 15 + offset;
+        const desktopDelay = rank
+          ? 1800 + (rank - 1) * 160 + index * 50
+          : 200 + index * 20;
+        const delay = quickOpening ? phoneDelay : desktopDelay;
         inkGoneAt = Math.max(inkGoneAt, delay + duration);
         return fade(word, { color: "transparent" }, delay, duration);
       }),

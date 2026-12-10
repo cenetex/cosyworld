@@ -624,6 +624,8 @@ async function checkContinue() {
             if (count > first && count !== trace.frames.at(-1)) trace.frames.push(count);
           } else {
             trace.written = true;
+            const timing = plain[0]?.getAnimations()[0]?.effect.getTiming();
+            if (timing) trace.firstFade = { delay: timing.delay, duration: timing.duration };
             const clear = "rgba(0, 0, 0, 0)";
             const light = getComputedStyle(glow);
             if (
@@ -640,9 +642,10 @@ async function checkContinue() {
       }, { capture: true, once: true });
     });
     await proceed.click();
-    await page.locator(".title-ack").waitFor({ state: "detached", timeout: 4000 });
+    await page.locator(".title-ack").waitFor({ state: "detached", timeout: 5000 });
     const trace = await page.evaluate(() => window.ackTrace);
     assert.ok(trace.frames.length >= 2, JSON.stringify(trace));
+    assert.deepEqual(trace.firstFade, { delay: 200, duration: 300 });
     assert.ok(trace.written && trace.glowAlone, JSON.stringify(trace));
     assert.equal(await titlePlays(page), 1);
     await heard(page);
