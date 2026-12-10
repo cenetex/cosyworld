@@ -7,7 +7,7 @@ import { keepReason } from "../life.mjs";
 import { giftDecision, resentment, socialTravel, tradeDecision, valueOf } from "../motives.mjs";
 import { wantsWeavingSupply } from "../pack-items.mjs";
 import { recitalContext } from "../pack-recital.mjs";
-import { entityActive, packActorIds, packDefinitions, packGiveChoice, packTalkChoice } from "../pack-registry.mjs";
+import { anchored, entityActive, packActorIds, packDefinitions, packGiveChoice, packTalkChoice } from "../pack-registry.mjs";
 import { hasTemperament } from "../pack-rules.mjs";
 import { DAY_TURNS, needsEscort } from "../resident-home.mjs";
 import { residentAsleep } from "../resident-sleep.mjs";
@@ -206,7 +206,8 @@ export function accompanyDecision(s, actor, companion, destination, _routeApprov
   if (goal && (goal === destination || distance(destination, goal) < distance(here, goal)))
     return { accepted: true };
   // Trust two: they will travel with you (the ladder, wants-and-arcs.md).
-  if (s.actors[companion].trust[actor] >= ACCOMPANY_TRUST) return { accepted: true };
+  const trust = s.actors[companion].trust[actor] ?? 0;
+  if (trust >= ACCOMPANY_TRUST || (anchored(companion, s) && trust > 0)) return { accepted: true };
   return socialTravel(s, actor, companion, destination);
 }
 

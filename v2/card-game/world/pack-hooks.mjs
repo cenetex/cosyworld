@@ -69,9 +69,9 @@ const builtinHooks = [
     settleBeforeHeld(s) {
       settleTolls(s);
     },
-    humanActions(s, actor, { offer, canReach, company }) {
+    humanActions(s, actor, { offer, canReach, company, stays }) {
       return [
-        ...wildernessActions(s, actor, offer, company),
+        ...wildernessActions(s, actor, offer, company, stays),
         ...fuseOffers(s, actor, offer, canReach),
         ...shrineOffers(s, actor, offer),
       ];
