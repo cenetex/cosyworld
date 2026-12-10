@@ -66,15 +66,20 @@ export function backdrop(id, world = null, covered) {
   const { file } = stagePainting(world, id, covered);
   return file ? `./${file}` : `./assets/${id}.png`;
 }
+export function placeTierPainting(world, id, covered, tier) {
+  if (!tier || covered?.(id) || stateBackdrop(world, id) || occupiedHomeScene(world, id, covered) ||
+      visibleCrossing(world, id)?.scenery.backdrop) return null;
+  return tier;
+}
+
 // Preview arrival with carried light, including the lit attic through the Pond mirror.
-export function placeCardArt(world, id, covered) {
+export function placeCardArt(world, id, covered, tier) {
   const who = world?.actors && currentActor(world);
   const actor = who && world.actors[who];
-  if (!actor || actor.place === id) return backdrop(id, world, covered);
-  return backdrop(id, {
-    ...world,
-    actors: { ...world.actors, [who]: { ...actor, place: id } },
-  }, covered);
+  const preview = actor && actor.place !== id
+    ? { ...world, actors: { ...world.actors, [who]: { ...actor, place: id } } }
+    : world;
+  return placeTierPainting(preview, id, covered, tier) ?? backdrop(id, preview, covered);
 }
 // A matching state painting is final, including its authored lighting.
 // Only the ordinary base painting falls through to the legacy night table.

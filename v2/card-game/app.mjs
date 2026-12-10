@@ -1,8 +1,6 @@
 import { solarForm } from "./solar-forms.mjs";
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder } from "./mystery-view.mjs";
-import { playerGraveArt } from "./player-fate-art.mjs";
-import { itemStateArt } from "./item-art.mjs";
 import { resolveEscape, transitionFoldHand, transitionHandTap } from "./hand-state.mjs";
 import { createHandDock, setStyle } from "./hand-dock.mjs";
 import { createPackTable } from "./pack-table.mjs";
@@ -12,10 +10,10 @@ import { createSharedTable } from "./shared-table.mjs";
 import { createCombatTravel } from "./combat-travel.mjs";
 import { createHandCards } from "./hand-cards.mjs";
 import { createActionPanel } from "./action-panel.mjs";
-import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, retiredSave, SAVE_SCHEMA, packMedia, currentActor, curseOffer, places, people, things, nameOf, rootHolder, fateCardOf, fateName, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
+import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, retiredSave, SAVE_SCHEMA, currentActor, curseOffer, places, people, things, nameOf, rootHolder, fateCardOf, fateName, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
 import { createFigureFramer } from "./figure-frame.mjs";
-import { createDrawnPortraits, UNNAMED_ELYSIUM_RESIDENT } from "./card-art.mjs";
+import { createDrawnPortraits, tableItemArt, tablePlaceArt, UNNAMED_ELYSIUM_RESIDENT } from "./card-art.mjs";
 import {
   nameTitleWaker,
   onTitleWake,
@@ -140,7 +138,7 @@ import {
   isSceneText,
   nextSpeaker,
   selectedHandItem,
-  placeCardArt, wayCarving, packBack,
+  wayCarving, packBack,
   lampLitHere,
 } from "./scene.mjs";
 import {
@@ -436,9 +434,8 @@ const tarotKeys = () => questEntries().map((entry) => entry.id).filter(isTarotKe
 const ownQuestIds = () => questEntries().map((entry) => entry.id).filter((id) => !isResidentOffer(id) && !pack.has(id));
 const withheldTarot = (cards = levelCards(world)) =>
   listenerCardHeld ? (cards.find((card) => card.turnable) ?? cards.findLast((card) => card.face === "down"))?.index : undefined;
-const cardArt = (id) => (fateCardOf(world, id) ? `./assets/fates/${fateCardOf(world, id).fate}.webp` : null) || playerGraveArt(world, id) || itemStateArt(world, id) || packMedia(id, "art") ||
-  (things[id]?.art ? `./${things[id].art}` : `./assets/${id}-card.png`);
-const placeArt = (id) => wayCarving(world, id) ?? elysiumPortrait.drawings.grave(world, id) ?? placeCardArt(world, id, cardIsCovered);
+const cardArt = (id) => tableItemArt(world, id, cardIsClosed, elysiumPortrait.drawings);
+const placeArt = (id) => tablePlaceArt(world, id, cardIsCovered, elysiumPortrait.drawings);
 const pipPrelude = () => startingPip && !world.opening;
 // The printed card says "Wants Lamp": a visitor with it in hand already knows
 // Pip and the Lamp, so both are known cards from the first look.
