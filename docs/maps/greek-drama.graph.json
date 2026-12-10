@@ -17103,7 +17103,85 @@
         "clears": [],
         "chooses": [],
         "gives": [],
-        "retires": []
+        "retires": [
+          "greek-antigone-grave-honey"
+        ]
+      },
+      {
+        "id": "act:greek-polynices-returning-offering",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-polynices-honey-offered,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-antigone-grave-honey,role=actor)"
+            }
+          ]
+        },
+        "words": "greek-polynices-honey-offered is set and the traveler holds Honey",
+        "ids": "greek-polynices-honey-offered is set and the traveler holds greek-antigone-grave-honey",
+        "latch": [
+          "flag(key=greek-polynices-honey-offered,value=true)"
+        ],
+        "live": [
+          "holding(item=greek-antigone-grave-honey,role=actor)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-anoint-polynices",
+            "greek-atreid-aeschylus-refusal",
+            "greek-bury-polynices",
+            "greek-hear-electra-aeschylus",
+            "greek-polynices-grave-offering",
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
+            "greek-story-aeschylus-eumenides-hear",
+            "greek-story-aeschylus-eumenides-second-answer"
+          ],
+          "choice": [
+            "greek-story-aeschylus-eumenides-outcome=second"
+          ],
+          "flag": [
+            "greek-atreid-heard-aeschylus",
+            "greek-burial-performed",
+            "greek-polynices-anointed",
+            "greek-polynices-honey-offered",
+            "greek-polynices-veiled",
+            "greek-story-aeschylus-eumenides-heard"
+          ],
+          "item": [
+            "cloth",
+            "greek-agora-olives",
+            "greek-antigone-grave-honey",
+            "greek-oil-flask",
+            "greek-shelter-blanket",
+            "greek-shovel",
+            "greek-story-aeschylus-eumenides-object",
+            "greek-wool-fillets"
+          ],
+          "resident": [
+            "greek-polynices-shade"
+          ],
+          "want": [
+            "greek-antigone",
+            "greek-polynices-shade"
+          ]
+        },
+        "at": "greek-polynices-hollow",
+        "subject": "greek-antigone",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": [
+          "greek-antigone-grave-honey"
+        ]
       },
       {
         "id": "act:greek-electra-tomb-offering",
@@ -20662,6 +20740,7 @@
           "act:greek-argos-hear-tomb-witness",
           "act:greek-argos-sit-with-cassandra",
           "act:greek-polynices-grave-offering",
+          "act:greek-polynices-returning-offering",
           "act:greek-electra-tomb-offering",
           "act:greek-areopagus-admit-atreid-witnesses",
           "act:greek-areopagus-question-from-tomb",
@@ -20802,6 +20881,7 @@
           "act:greek-argos-hear-tomb-witness",
           "act:greek-argos-sit-with-cassandra",
           "act:greek-polynices-grave-offering",
+          "act:greek-polynices-returning-offering",
           "act:greek-electra-tomb-offering",
           "act:greek-areopagus-admit-atreid-witnesses",
           "act:greek-areopagus-question-from-tomb",
@@ -21560,6 +21640,7 @@
           "act:greek-argos-sit-with-cassandra",
           "act:greek-shroud-polynices-woven",
           "act:greek-polynices-grave-offering",
+          "act:greek-polynices-returning-offering",
           "act:greek-electra-tomb-offering",
           "act:greek-areopagus-admit-atreid-witnesses",
           "act:greek-areopagus-question-from-tomb",
@@ -21592,10 +21673,12 @@
         ],
         "clearedBy": [],
         "readBy": [
-          "act:greek-antigone-grave-honey-supply"
+          "act:greek-antigone-grave-honey-supply",
+          "act:greek-polynices-returning-offering"
         ],
         "gates": [],
         "acts": [
+          "act:greek-polynices-returning-offering",
           "act:greek-antigone-grave-honey-supply"
         ]
       },
@@ -21633,6 +21716,7 @@
           "act:greek-argos-hear-tomb-witness",
           "act:greek-argos-sit-with-cassandra",
           "act:greek-polynices-grave-offering",
+          "act:greek-polynices-returning-offering",
           "act:greek-electra-tomb-offering",
           "act:greek-areopagus-admit-atreid-witnesses",
           "act:greek-areopagus-question-from-tomb",
@@ -21729,6 +21813,7 @@
           "act:greek-argos-hear-tomb-witness",
           "act:greek-argos-sit-with-cassandra",
           "act:greek-polynices-grave-offering",
+          "act:greek-polynices-returning-offering",
           "act:greek-electra-tomb-offering",
           "act:greek-furies-welcome-offering",
           "act:greek-areopagus-admit-atreid-witnesses",
@@ -23098,12 +23183,15 @@
         "home": "greek-sanctuary",
         "consumedBy": [
           "greek-atreid-aeschylus-hearing",
-          "greek-atreid-aeschylus-refusal"
+          "greek-atreid-aeschylus-refusal",
+          "greek-polynices-grave-offering",
+          "greek-polynices-returning-offering"
         ],
         "readBy": [
           "act:greek-atreid-aeschylus-hearing",
           "act:greek-atreid-aeschylus-refusal",
-          "act:greek-polynices-grave-offering"
+          "act:greek-polynices-grave-offering",
+          "act:greek-polynices-returning-offering"
         ]
       }
     ],
@@ -23910,6 +23998,12 @@
       ],
       "act:greek-polynices-grave-offering": [
         "flag:greek-burial-performed",
+        "item:greek-antigone-grave-honey",
+        "place:greek-polynices-hollow",
+        "resident:greek-antigone"
+      ],
+      "act:greek-polynices-returning-offering": [
+        "flag:greek-polynices-honey-offered",
         "item:greek-antigone-grave-honey",
         "place:greek-polynices-hollow",
         "resident:greek-antigone"

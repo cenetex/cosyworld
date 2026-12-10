@@ -14554,9 +14554,38 @@
               "value": true
             },
             {
-              "kind": "place_item",
+              "kind": "retire_item",
               "item": "greek-antigone-grave-honey",
-              "place": "greek-polynices-hollow"
+              "consume": true
+            }
+          ]
+        },
+        {
+          "id": "greek-polynices-returning-offering",
+          "subject": "greek-antigone",
+          "at": "greek-polynices-hollow",
+          "on": "give",
+          "humanOnly": true,
+          "repeats": true,
+          "workId": "sophocles-antigone",
+          "text": "Antigone pours the honey into the earth over her brother.",
+          "requires": [
+            {
+              "kind": "flag",
+              "key": "greek-polynices-honey-offered",
+              "value": true
+            },
+            {
+              "kind": "holding",
+              "item": "greek-antigone-grave-honey",
+              "role": "actor"
+            }
+          ],
+          "effects": [
+            {
+              "kind": "retire_item",
+              "item": "greek-antigone-grave-honey",
+              "consume": true
             }
           ]
         },
@@ -17432,6 +17461,7 @@
           "greek-marathon-name-roads",
           "greek-danaids-bake-for-road",
           "greek-polynices-grave-offering",
+          "greek-polynices-returning-offering",
           "greek-electra-tomb-offering",
           "greek-furies-welcome-offering",
           "greek-areopagus-admit-atreid-witnesses",
