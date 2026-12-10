@@ -9,15 +9,17 @@ import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
-import { createWorld, encodeSave } from "../card-game/world.mjs";
+import { createWorld, encodeSave, legalActions, play } from "../card-game/world.mjs";
 import { DREAM_FROM } from "../card-game/want.mjs";
 import { arcanaCards } from "../card-game/world/catalog.mjs";
 import { imageUrl } from "../card-game/images.mjs";
 import { availableCards } from "../card-game/cards.mjs";
+import { levelCards } from "../card-game/quest-card.mjs";
 import {
   readyActionButton,
   selectCard,
   smokeWidths,
+  tapCard,
 } from "./card-browser-helpers.mjs";
 
 const server = createServer();
@@ -364,8 +366,154 @@ async function wake(width, { halfway, reduced = false, replace = null }) {
   }
 }
 
+async function dreamSpread(width) {
+  const touch = width === 390;
+  const page = await browser.newPage({
+    viewport: { width, height: touch ? 844 : 900 }, hasTouch: touch,
+    reducedMotion: touch ? "reduce" : "no-preference",
+  });
+  try {
+    let world = createWorld();
+    world.actors.vale.arcana = { proved: [], did: [], questCount: 1, readings: 0 };
+    for (const sleep of [false, true]) {
+      const wait = legalActions(world).find((a) => a.kind === "wait" && Boolean(a.sleep) === sleep);
+      const result = play(world, wait, world.revision);
+      assert(result.ok, result.error);
+      world = result.state;
+    }
+    const choices = levelCards(world).filter((card) => card.dream && card.choice);
+    assert.equal(choices.length, 3);
+    await page.addInitScript(({ save, seen }) => {
+      if (localStorage.getItem("cosyworld.reflected-shore.v1.dream")) return;
+      localStorage.setItem("cosyworld.reflected-shore.v1.dream", save);
+      localStorage.setItem("cosyworld.reflected-shore.v1.dream.seen", JSON.stringify(seen));
+    }, { save: encodeSave(world), seen: availableCards(world) });
+    await page.addInitScript(() => {
+      window.listenerEntrances = 0;
+      window.coveredDreamFrames = 0;
+      function checkFront() {
+        if (document.body?.hasAttribute("data-dream-reading") &&
+            (document.querySelector(".dialogue")?.dataset.action === "true" ||
+             document.querySelector("#speech-row")?.dataset.beat !== "dream")) window.coveredDreamFrames++;
+        requestAnimationFrame(checkFront);
+      }
+      requestAnimationFrame(checkFront);
+      document.addEventListener("animationstart", (e) => {
+        if (e.animationName !== "listener-dream-arrival") return;
+        window.listenerEntrances++;
+        e.target.getAnimations().find((a) => a.animationName === e.animationName)?.pause();
+      });
+    });
+    await page.goto(`${origin}/?table=dream`);
+    const hand = page.locator("#hand"), cards = hand.getByRole("button", { name: /Choose 1 of 3/i });
+    await cards.last().waitFor();
+    assert.equal(await cards.count(), 3);
+    assert.equal(await hand.locator("button.card").count(), 3);
+    const prompt = page.locator("#speech-row[data-choose-dream]");
+    const headline = prompt.locator("[data-primary]");
+    assert.equal((await headline.innerText()).trim(), "Choose a dream");
+    const hint = prompt.locator("#speech-hint");
+    assert.equal(await hint.innerText(), "(pick a card)");
+    const opacity = await prompt.locator(".speech-line").evaluate((el) => getComputedStyle(el).opacity);
+    assert.equal(opacity, "1");
+    const panel = await prompt.boundingBox();
+    const cue = await hint.boundingBox();
+    assert(panel && cue);
+    const right = panel.x + panel.width - (cue.x + cue.width);
+    const bottom = panel.y + panel.height - (cue.y + cue.height);
+    assert(right >= 0 && right < 24 && bottom >= 0 && bottom < 18,
+      "The cue sits inside the lower-right corner of the prompt");
+    assert.equal(await cards.locator(".quest-head").count(), 0);
+    const cast = page.locator("#cast");
+    const portraits = cast.locator(".portrait:not([data-removing]) img");
+    await portraits.evaluateAll((imgs) => Promise.all(imgs.map((img) => img.decode())));
+    assert.deepEqual(await cast.locator(".portrait:not([data-removing])").evaluateAll(
+      (figures) => figures.map((f) => f.dataset.avatar).sort()), ["listener", "vale"]);
+    const listener = cast.locator("[data-dream-listener] > .portrait-body");
+    if (!touch) {
+      for (const [at, label] of [[180, "anticipation"], [580, "drift"], [980, "settle"]]) {
+        await listener.evaluate((el, time) => {
+          const motion = el.getAnimations().find((a) => a.animationName === "listener-dream-arrival");
+          if (!motion) throw new Error("Missing Listener entrance");
+          motion.currentTime = time;
+        }, at);
+        await page.screenshot({ path: resolve(output, `listener-${label}.png`) });
+      }
+      await listener.evaluate((el) => el.getAnimations().find((a) => a.animationName === "listener-dream-arrival").finish());
+    }
+    await hand.locator(".card img").evaluateAll((imgs) => Promise.all(imgs.map((img) => img.decode())));
+    const geometry = await page.evaluate(() => {
+      const bounds = (e) => e.getBoundingClientRect();
+      const beats = [...document.querySelectorAll(".dialogue .beat-card:not([hidden]),.dialogue .beat-behind:not([hidden])")];
+      const top = Math.min(...beats.map((e) => bounds(e).top), bounds(document.querySelector(".dialogue")).top);
+      return [...document.querySelectorAll("#hand .card")].every((c) => {
+        const r = bounds(c);
+        const img = [...c.querySelectorAll("img")].find((i) => bounds(i).width && getComputedStyle(i).visibility === "visible");
+        return img?.naturalWidth && r.left >= 0 && r.right <= innerWidth && r.bottom + 6 < top;
+      });
+    });
+    assert(geometry, "Every illustrated dream card fits above the entire dialogue stack");
+    await page.screenshot({ path: resolve(output, `dream-spread-${width}.png`) });
+    const index = choices.findIndex((q) => q.face === (touch ? "locked" : "up"));
+    const expected = imageUrl(choices[index].art).split("?")[0].split("/").pop();
+    if (touch) await tapCard(cards.nth(index), { touch });
+    else { await cards.nth(index).focus(); await page.keyboard.press("Enter"); }
+    const confirm = page.locator("#card-actions").getByRole("button", { name: /^Dream /i });
+    const chosen = await cards.nth(index).boundingBox();
+    if (touch) await confirm.tap(); else await confirm.press("Enter");
+    const image = page.locator(".dream-backdrop");
+    await image.waitFor();
+    if (touch) {
+      assert.equal(await image.evaluate((img) => img.getAnimations().length), 0);
+    } else {
+      const steps = await image.evaluate((img) => {
+        const [growth] = img.getAnimations();
+        growth.pause();
+        return [0, 350, 850].map((at) => {
+          growth.currentTime = at;
+          const rect = img.getBoundingClientRect();
+          return {
+            x: rect.x + rect.width / 2,
+            y: rect.y + rect.height / 2,
+            width: rect.width,
+            opacity: Number(getComputedStyle(img).opacity),
+          };
+        });
+      });
+      const [start, middle, end] = steps;
+      assert(chosen);
+      assert(Math.abs(start.x - (chosen.x + chosen.width / 2)) < 20);
+      assert(Math.abs(start.y - (chosen.y + chosen.height / 2)) < 20);
+      assert.equal(start.opacity, 0);
+      assert.equal(end.opacity, 1);
+      assert(middle.opacity > start.opacity && middle.opacity < end.opacity);
+      assert(start.width < middle.width && middle.width < end.width);
+    }
+    await page.waitForSelector('body[data-dream-reading][data-sleep="dream"]');
+    assert.equal(await image.evaluate((img) => new URL(img.src).pathname.split("/").pop()), expected);
+    assert(await page.locator(".play-dock").isHidden());
+    assert.equal(await page.locator("#speech-row[data-choose-dream]").count(), 0);
+    assert.equal(await listener.isVisible(), true);
+    assert.equal(await listener.evaluate((el) => Number(getComputedStyle(el.closest(".portrait")).opacity)), 1);
+    assert.equal(await page.locator("#action-beat").isVisible(), false);
+    assert.equal(await page.evaluate(() => window.coveredDreamFrames), 0);
+    assert.equal(await page.evaluate(() => window.listenerEntrances), touch ? 0 : 1);
+    await page.screenshot({ path: resolve(output, `dream-reading-${width}.png`) });
+    const catcher = page.locator(".sleep-catcher");
+    await catcher.click();
+    if (await catcher.isVisible()) await catcher.click();
+    await page.waitForFunction(() => !document.body.hasAttribute("data-dream-reading"));
+    await page.reload();
+    await hand.locator("[data-card]").first().waitFor();
+    assert.equal(await cards.count(), 0);
+  } finally {
+    await page.close();
+  }
+}
+
 try {
   for (const width of smokeWidths([390, 1440])) {
+    await dreamSpread(width);
     await wake(width, { halfway: true });
     await wake(width, { halfway: false });
     for (const replace of ["reset", "storage"])

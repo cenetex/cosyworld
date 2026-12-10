@@ -23,6 +23,7 @@ import {
 const createWorld = (...args) => questing(baseCreateWorld(...args));
 import { createServer } from "../v2/card-game/serve.mjs";
 import { roomTracks } from "../v2/card-game/music.mjs";
+import { visibleStageCast } from "../v2/card-game/scene.mjs";
 import { endStandoff } from "./helpers/standoff.mjs";
 import { newWant } from "../v2/card-game/want.mjs";
 import { seeded } from "./helpers/play.mjs";
@@ -434,9 +435,13 @@ describe("the reflected shore card game", () => {
       "utf8",
     );
     expect(app).toContain("review: reviewing || Boolean(sharedSession),");
-    expect(stageView).toMatch(
-      /scene\.slots = revealedStage\(\{ cast: sceneCast\(world\) \}, [^\n]+\)\.cast;/u,
-    );
     expect(stageView).toContain("currentState: true,");
+    const world = createWorld();
+    world.actors.moth.place = world.actors.vale.place;
+    expect(visibleStageCast(world, null, () => false)).toContain("moth");
+    expect(visibleStageCast(world, null, id => id === "moth")).not.toContain("moth");
+    expect(visibleStageCast(world, "listener", () => true)).toEqual(["vale", "listener"]);
+    world.actors.moth.place = "attic";
+    expect(visibleStageCast(world, null, () => false)).not.toContain("moth");
   });
 });

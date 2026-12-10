@@ -968,10 +968,10 @@ updateSoundButton();
 $("voice-retry").onclick = () => characterSpeech.retry();
 const {
   music, hum, sfx, holdMusicForTitle, musicHasStarted, syncMusicCue,
-  ringHeard, humRoom, setCombatCue, setLossCue, clearCombatCues,
+  ringHeard, humRoom, setCombatCue, setLossCue, clearCombatCues, playReading,
 } = createTableAudio({
   audio: $("room-music"), toggle: $("music-toggle"), status: $("music-status"),
-  volume: $("music-volume"), settings: $("settings-screen"),
+  volume: $("music-volume"), settings: $("settings-screen"), speech: $("speech-row"),
   getWorld: () => world, sharedSession, sharedWorldId, saveKey: SAVE_KEY, voicesEnabled: soundEnabled,
 });
 let leavingReading = false;
@@ -1311,7 +1311,7 @@ function uncover(
   const tarot = isTarotKey(id) && questEntry(id)?.quest;
   const art = tarot && ["up", "reward"].includes(tarot.face) && tarot.target;
   encountered.add(id);
-  if (art) encountered.add(tarotArtKey(art));
+  if (art) playReading([...encountered.add(tarotArtKey(art))]);
   coveredCards.delete(id);
   rememberCards();
   if (fade && !isTarotKey(id)) stageReveals.add(id);
@@ -1337,7 +1337,7 @@ function turnCard(button, { lid, tier = button.dataset.tier } = {}) {
 }
 let packPlace = null;
 const {
-  pack, packTucked, packSync, packHand, applyPackFrame, packPrompt, packTell,
+  pack, packTucked, packSync, packHand, applyPackFrame, packPrompt: pendingPackPrompt, packTell,
   packSteppedAt, openPack, revealAllPack, skipPack,
   meetingCard, packDismiss,
 } = createPackTable({
@@ -1360,6 +1360,7 @@ const {
     render();
   },
 });
+const packPrompt = () => sleepView.reading || document.body.dataset.cardSpread ? null : pendingPackPrompt();
 function choose(id) {
   if (finishCardReveal(id) || selectionBlocked()) return;
   if (reviewing) dialogueStack.returnToLive();
@@ -1549,15 +1550,13 @@ function restoreHandFocus() {
     !$("card-actions").contains(active)
   )
     return;
-  const frames = [...$("hand").querySelectorAll(".card-frame")].map((frame) => ({
-    id: frame.querySelector(".card")?.dataset.card,
-    holder: frame.dataset.holder,
-    hidden: frame.hidden || !frame.querySelector(".card")?.dataset.card,
-  }));
+  const frames = [...$("hand").querySelectorAll(".card-frame")].map((frame) => {
+    const card = frame.querySelector(".card")?.dataset;
+    const id = card?.card ?? (document.body.dataset.cardSpread && card?.questId);
+    return { id, holder: frame.dataset.holder, hidden: frame.hidden || !id };
+  });
   const id = handFocusId(frames, [currentActor(world), lastHandFocus, ...selected]);
-  $("hand")
-    .querySelector(`.card-frame:not([hidden]) .card[data-card="${id}"]`)
-    ?.focus({ preventScroll: true });
+  if (id) handCard(id)?.focus({ preventScroll: true });
   handFocusOwed = document.activeElement === document.body;
 }
 $("hand").addEventListener("focusin", (event) => {
@@ -2076,10 +2075,18 @@ function render() {
   listenerCardHeld = listenerCardPending();
   const newOffer = !previousOffer && visibleListenerCard();
   const tarots = levelCards(world);
+  const dreamHand = tarots.filter((card) => card.choice && card.dream).map(entryIdOf);
+  const dreaming = dreamHand.length > 0;
+  const wasDreaming = document.body.dataset.cardSpread === "dream";
+  if (dreaming !== wasDreaming) {
+    quietExits = true;
+    if (dreaming) document.body.dataset.cardSpread = "dream";
+    else delete document.body.dataset.cardSpread;
+  }
   const withheld = withheldTarot(tarots);
   const liveQuests = [
     ...tarots.filter((card) => card.face !== "down"),
-    ...tarots.filter((card) => card.face === "down" && card.index !== withheld),
+    ...tarots.filter((card) => card.face === "down" && (card.index !== withheld || (card.dream && card.choice))),
     ...questCards(world),
   ];
   const dealtQuest = liveQuests.find(
@@ -2125,27 +2132,11 @@ function render() {
   if (packPlace !== placeHere() && packPrompt()?.kind === "reveal") restedChoice = null;
   packPlace = placeHere();
   featuredRoomItem = roomItemLead(world, dealt, [pickedQuest(), ...liveQuests.filter((quest) => questVisible(world, quest))], plays, cardIsClosed, featuredRoomItem);
-  const handCards = packHand(
-    chosenFirst(
-      besideOwners(
-        handWithQuest(
-          pipPrelude()
-            ? ["moth"]
-            : roomCardOrder(
-                dealt,
-                cameFrom(),
-                featuredRoomItem,
-                atHere,
-                stackedPlace,
-              ),
-          world,
-          questEntries().map((entry) => entry.id).filter((id) => !isResidentOffer(id)),
-        ),
-        tableHand(),
-        world, pack.has,
-      ),
-    ),
-  );
+  const roomCards = pipPrelude() ? ["moth"] : roomCardOrder(dealt, cameFrom(), featuredRoomItem, atHere, stackedPlace);
+  const quests = questEntries().map((entry) => entry.id).filter((id) => !isResidentOffer(id));
+  const handCards = dreaming ? dreamHand : packHand(chosenFirst(
+    besideOwners(handWithQuest(roomCards, world, quests), tableHand(), world, pack.has),
+  ));
   const handState = JSON.stringify([
     handCards,
     roomLocks,

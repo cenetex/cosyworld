@@ -1,12 +1,12 @@
 // Plays a wake on the table (sleep-presentation.mjs). The stage's black is
 // a veil under the cast, so only the dreamer stays lit; the hand dims; the
-// DREAM card is a beat the dialogue stack draws (dream-card.mjs). Every
-// change is a CSS state on the body and stage, so this adds no layout reads.
+// DREAM card is a beat the dialogue stack draws (dream-card.mjs).
 // Presentation only: it reads the committed world and never touches the
 // rules, saves, the journal or sync.
 import { riseIn } from "./card-entry.mjs";
 import { dreamBeat } from "./dream-card.mjs";
 import { glimpseCompanion } from "./glimpse-card.mjs";
+import { imageUrl } from "./images.mjs";
 import {
   CROSSFADE_MS,
   DARK_BEATS,
@@ -62,6 +62,12 @@ export function createSleepView({
     tap();
   });
   const cast = stage.querySelector("#cast");
+  const painting = document.createElement("img");
+  painting.className = "dream-backdrop";
+  painting.alt = "";
+  painting.hidden = true;
+  painting.fetchPriority = "high";
+  stage.insertBefore(painting, cast);
   stage.insertBefore(veil, cast);
   root.append(catcher);
   const dark = () => DARK_BEATS.has(sequence?.beat);
@@ -78,10 +84,45 @@ export function createSleepView({
   function tap() {
     sequence?.tap();
   }
+  function revealPainting(art) {
+    if (painting.getAttribute("src") === art) return;
+    const readingWake = wake;
+    const from = reducedMotion.matches
+      ? null
+      : root.querySelector('#hand .card[data-picked="true"]')?.getBoundingClientRect();
+    let start = "scale(.45)";
+    if (from?.width) {
+      const frame = stage.getBoundingClientRect();
+      const x = from.x + from.width / 2 - (frame.x + frame.width / 2);
+      const y = from.y + from.height / 2 - (frame.y + frame.height / 2);
+      start = `translate(${x}px, ${y}px) scale(${from.width / frame.width})`;
+    }
+    painting.src = art;
+    const show = () => {
+      if (wake !== readingWake || !dark()) return;
+      painting.hidden = false;
+      if (!reducedMotion.matches)
+        painting.animate?.(
+          [{ opacity: 0, transform: start }, { opacity: 1, transform: "none" }],
+          { duration: 850, easing: "cubic-bezier(.25,.7,.3,1)", fill: "backwards" },
+        );
+    };
+    if (painting.decode) painting.decode().then(show, () => {});
+    else show();
+  }
+
   function paint(state) {
     shown = state;
     const beat = state.beat;
     const active = beat !== "done";
+    const reading = Boolean(wake?.reading && DARK_BEATS.has(beat));
+    if (reading) revealPainting(imageUrl(glimpseCompanion(wake.glimpse).art));
+    else if (painting.getAttribute("src")) {
+      for (const animation of painting.getAnimations?.() ?? []) animation.cancel();
+      painting.hidden = true;
+      painting.removeAttribute("src");
+    }
+    root.toggleAttribute("data-dream-reading", reading);
     for (const el of [root, stage]) {
       if (active) el.dataset.sleep = beat;
       else delete el.dataset.sleep;
@@ -163,6 +204,9 @@ export function createSleepView({
     },
     get sleeper() {
       return dark() && wake ? wake.id : null;
+    },
+    get reading() {
+      return Boolean(wake?.reading && dark());
     },
     // The catcher and the dialogue button take the same next tap.
     get dreamTap() {

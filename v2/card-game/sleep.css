@@ -11,6 +11,133 @@
   pointer-events: none;
   transition: opacity var(--sleep-ms, 0ms) ease-in-out;
 }
+
+body:is([data-card-spread], [data-dream-reading]) #stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  background:
+    radial-gradient(ellipse at 20% 62%, #a8bfd52b, transparent 58%),
+    radial-gradient(ellipse at 85% 48%, #b3a5c32b, transparent 52%),
+    linear-gradient(#0a0c1c87, #171b30a8 65%, #101321c9);
+}
+body:is([data-card-spread], [data-dream-reading]) #cast {
+  z-index: 2;
+}
+body[data-card-spread]:not(:has(#settings-screen[open])) main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+}
+body[data-card-spread] #stage {
+  grid-area: 1 / 1 / -1 / -1;
+}
+body[data-card-spread]:not(:has(#settings-screen[open])) .play-dock {
+  grid-area: 2 / 1;
+  position: relative;
+  inset: auto;
+  margin-bottom: clamp(34px, 5dvh, 48px);
+  width: auto;
+  padding: 0;
+  background: none;
+}
+body[data-card-spread]:not(:has(#settings-screen[open])) main > .dialogue {
+  grid-area: 3 / 1;
+  position: relative;
+  inset: auto;
+  margin-bottom: max(8px, env(safe-area-inset-bottom));
+  justify-self: center;
+  transform: none;
+  width: min(860px, calc(100% - 24px));
+}
+#speech-row[data-choose-dream] .speech-line:disabled {
+  opacity: 1;
+}
+body[data-card-spread] #hand {
+  --card-height: min(300px, 34dvh, calc((100vw - 48px) / 2));
+  --fan-overlap: 0px;
+  display: flex;
+  justify-content: center;
+  gap: clamp(6px, 1.5vw, 24px);
+  height: auto;
+  margin: 0;
+  padding: 12px 6px;
+  overflow: visible;
+  mask-image: none;
+  transition: none;
+}
+body[data-card-spread] #hand > .card-frame {
+  margin: 0;
+  transform: none;
+  translate: none;
+}
+.dream-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 38%;
+}
+body[data-dream-reading] #stage > :not(.dream-backdrop, .backdrop, .scene-shade, #cast, .sr-only),
+body[data-dream-reading] .play-dock {
+  visibility: hidden;
+}
+body:is([data-card-spread="dream"], [data-dream-reading]) #cast {
+  inset: 12% 5% auto;
+  height: 46%;
+}
+body:is([data-card-spread="dream"], [data-dream-reading]) #cast > .portrait {
+  left: 26%;
+  bottom: 0;
+  width: min(46%, 290px);
+  height: 100%;
+}
+body:is([data-card-spread="dream"], [data-dream-reading]) #cast > .portrait[data-dream-listener] {
+  left: 74%;
+}
+body[data-dream-reading] #stage #cast > .portrait[data-dream-listener] {
+  opacity: 1;
+}
+body[data-card-spread="dream"] #hand .card[data-face="locked"] > .card-back {
+  display: block;
+  z-index: 1;
+}
+body[data-dream-reading] .dialogue {
+  inset: auto auto max(12px, env(safe-area-inset-bottom)) 50%;
+  width: min(860px, calc(100% - 24px));
+  transform: translateX(-50%);
+}
+body[data-dream-reading] .glimpse-card {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #cast .portrait[data-dream-listener] > .portrait-body {
+    animation: listener-dream-arrival 1250ms ease-out;
+  }
+}
+@keyframes listener-dream-arrival {
+  0% {
+    opacity: 0;
+    transform: translate(12px, 12px) rotate(3deg) scale(1.04, .94);
+    filter: blur(5px);
+  }
+  18% {
+    opacity: .34;
+    transform: translate(16px, 15px) rotate(4deg) scale(1.05, .92);
+    filter: blur(2px) drop-shadow(-6px 2px 1px #9ccece) drop-shadow(5px -2px 2px #aa8ba4);
+  }
+  54% {
+    opacity: .9;
+    transform: translate(-4px, -7px) rotate(-2deg) scale(.97, 1.035);
+    filter: drop-shadow(-3px 1px 1px #87bcc4a8) drop-shadow(3px -1px 1px #bd92a699);
+  }
+  78% { transform: translate(1px, 2px) rotate(.5deg) scale(1.015, .985); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
 .stage:is(
     [data-sleep="fade"],
     [data-sleep="held"],

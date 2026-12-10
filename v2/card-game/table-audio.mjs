@@ -1,16 +1,18 @@
 import { accountStorage } from "./account-reset-storage.mjs";
 import { DAYLIGHT_TURNS } from "./daylight.mjs";
 import { createHum } from "./hum.mjs";
-import { battleMusicDue, createMusicCues, funeralMusicDue, locationMusicCue } from "./music-cues.mjs";
+import { HUSH, battleMusicDue, createMusicCues, funeralMusicDue, locationMusicCue } from "./music-cues.mjs";
 import { createRoomMusic } from "./music.mjs";
 import { createQuestMusic } from "./quest-music.mjs";
+import { isTarotArtKey } from "./quest-card.mjs";
 import { createRadioPlayer } from "./radio-player.mjs";
 import { currentActor, exits as placeExits } from "./rules.mjs";
 import { createSfx } from "./sfx.mjs";
+import { createTarotReading } from "./tarot-reading.mjs";
 import { titleMusicHold } from "./title-intro.mjs";
 
 export function createTableAudio({
-  audio, toggle, status, volume, settings,
+  audio, toggle, status, volume, settings, speech,
   getWorld, sharedSession, sharedWorldId, saveKey, voicesEnabled,
   storage = accountStorage,
 }) {
@@ -73,17 +75,23 @@ export function createTableAudio({
   // fight's beats play, and from a loss screen until the player's next move,
   // presentCombat sets the cue instead.
   let combatCue = false,
-    lossCue = false;
+    lossCue = false,
+    revealed = null;
+  const reading = createTarotReading({ ended: () => syncMusicCue() });
+  const fighting = () => combatCue || lossCue || battleMusicDue(getWorld(), currentActor(getWorld()));
   function syncMusicCue() {
     const world = getWorld(),
       actor = currentActor(world),
       scope = `${musicWorldId()}:${actor}`;
     questMusic.watch(world, actor, scope);
+    if (fighting()) reading.stop();
     if (!combatCue && !lossCue)
       music.cue(
         battleMusicDue(world, actor)
           ? "battle"
-          : funeralMusicDue(world, actor)
+          : reading.sounding
+            ? HUSH
+            : funeralMusicDue(world, actor)
             ? "funeral"
             : questMusic.current ?? locationMusicCue(world, actor),
         scope,
@@ -97,7 +105,23 @@ export function createTableAudio({
     music[method](...args);
     hum[method](...args);
     sfx[method](...args);
+    reading[method](...args);
   };
+  function playReading(seen) {
+    const first = !revealed;
+    revealed = seen.filter(isTarotArtKey).map((key) => key.slice("tarot-art:".length));
+    if (first)
+      queueMicrotask(() => {
+        const cards = revealed;
+        revealed = null;
+        if (!musicEnabled || fighting()) return;
+        reading.reveal(cards);
+        syncMusicCue();
+      });
+  }
+  if (speech && globalThis.MutationObserver)
+    new MutationObserver(() => reading.setDucked(speech.dataset.voice === "playing"))
+      .observe(speech, { attributes: true, attributeFilter: ["data-voice"] });
   setAll("setEnabled", musicEnabled);
   setAll("setVolume", musicVolume);
   setAll("setHidden", document.hidden);
@@ -149,14 +173,18 @@ export function createTableAudio({
     music.setQuiet(quiet);
     hum.setHidden(document.hidden || quiet);
     sfx.setHidden(document.hidden || quiet);
+    reading.setHidden(document.hidden || quiet);
   }
   document.addEventListener("visibilitychange", hideAudio);
   document.addEventListener("shared-dialog-change", hideAudio);
   window.addEventListener("pagehide", () => setAll("setHidden", true));
   window.addEventListener("pageshow", hideAudio);
   return {
-    music, hum, sfx, holdMusicForTitle, musicHasStarted, syncMusicCue, ringHeard, humRoom,
-    setCombatCue(active) { combatCue = active; },
+    music, hum, sfx, holdMusicForTitle, musicHasStarted, syncMusicCue, ringHeard, humRoom, playReading,
+    setCombatCue(active) {
+      combatCue = active;
+      if (active) reading.stop();
+    },
     setLossCue(active) { lossCue = active; },
     clearCombatCues() {
       combatCue = false;
