@@ -33,15 +33,15 @@ pub(super) fn schema(c: &Connection) -> rusqlite::Result<()> {
         [],
         |r| r.get(0),
     )?;
-    if dated > 0 {
-        return Ok(());
-    }
-    c.execute_batch(
+    if dated == 0 {
+        c.execute_batch(
         "ALTER TABLE card_art_drawings RENAME TO card_art_drawings_old;
          CREATE TABLE card_art_drawings(card TEXT NOT NULL, slot TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 0, sha TEXT, user TEXT NOT NULL, day INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(card,slot,revision));
          INSERT INTO card_art_drawings(card,slot,sha,user,day,at) SELECT card,slot,sha,user,day,at FROM card_art_drawings_old;
          DROP TABLE card_art_drawings_old;",
-    )
+        )?;
+    }
+    super::grave_ritual::migrate_store(c)
 }
 
 pub(super) fn setting(name: &str) -> String {
