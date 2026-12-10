@@ -73,6 +73,8 @@ try {
         hand: [...document.querySelectorAll("#hand .card.avatar")]
           .map((e) => e.dataset.card)
           .sort(),
+        reply: document.querySelector("#reply-status").innerText,
+        waiting: document.querySelector("#reply-status").checkVisibility(),
         status: document.querySelector("#story-status").hidden,
         words: document.querySelector(".dialogue").innerText,
         stageRevision:
@@ -82,6 +84,7 @@ try {
     await page.goto(
       `http://127.0.0.1:${server.address().port}/?table=${table}`,
     );
+    assert.equal(await page.locator("#reply-status").isVisible(), false);
     await selectCard(page, "vale");
     const requested = page.waitForRequest("**/card-game/text");
     await readyActionButton(page, "wait").click();
@@ -100,7 +103,16 @@ try {
       );
       assert.equal(pending.stageRevision, pending.handRevision);
       assert.equal(pending.status, true);
-      assert.doesNotMatch(pending.words, /Thinking/);
+      assert.equal(pending.reply, "Thinking...");
+      assert.equal(pending.waiting, true);
+      const label = await page.locator("#reply-status").boundingBox();
+      const dialogue = await page.locator("#speech-row").boundingBox();
+      const insetRight = dialogue.x + dialogue.width - label.x - label.width;
+      const insetBottom = dialogue.y + dialogue.height - label.y - label.height;
+      assert(insetRight >= 0 && insetRight <= 12);
+      assert(insetBottom >= 0 && insetBottom <= 6);
+      assert.equal(await page.locator("#reply-status").evaluate(el => getComputedStyle(el).pointerEvents), "none");
+      reports.at(-1).bounds = { label, dialogue };
     }
     assert(requests.length);
     await requests
@@ -118,6 +130,7 @@ try {
     assert.equal(await page.locator("#story-retry, #story-error").count(), 0);
     const failed = await snapshot();
     reports.at(-1).failed = failed;
+    assert.equal(failed.waiting, false);
     assert.deepEqual(failed.cast, failed.hand);
     const saved = await page.evaluate(
       (key) => JSON.parse(localStorage.getItem(key)),
@@ -134,7 +147,8 @@ try {
     {
       assert.deepEqual(retrying.cast, retrying.hand);
       assert.equal(retrying.status, true);
-      assert.doesNotMatch(retrying.words, /Thinking|Stop waiting/);
+      assert.equal(retrying.waiting, true);
+      assert.doesNotMatch(retrying.words, /Stop waiting/);
     }
     const attempt = requests.at(-1);
     await attempt.route.fulfill({
@@ -152,6 +166,7 @@ try {
         .querySelector("#dialogue-text")
         .textContent.includes("The path is quiet now."),
     );
+    assert.equal(await page.locator("#reply-status").isVisible(), false);
     const recovered = await page.evaluate(
       (key) => JSON.parse(localStorage.getItem(key)),
       key,
@@ -213,6 +228,7 @@ try {
       .catch(() => {});
     await settleHand(page);
     const superseded = await snapshot();
+    assert.equal(superseded.waiting, false);
     assert.equal(requests.length, asked + Number(returnSpeaks));
     assert.deepEqual(superseded.cast, superseded.hand);
     assert.equal(superseded.stageRevision, superseded.handRevision);
@@ -220,6 +236,24 @@ try {
       await page.locator("#dialogue-text").innerText(),
       /previous room/,
     );
+    if (width === 1440) {
+      const otherTable = `${table}-quiet`;
+      await page.evaluate(({ key, saved }) => localStorage.setItem(key, saved), {
+        key: `cosyworld.reflected-shore.v1.${otherTable}`, saved: encodeSave(recovered),
+      });
+      await page.reload();
+      await selectCard(page, "vale");
+      const lastRequest = page.waitForRequest("**/card-game/text");
+      await readyActionButton(page, "wait").click();
+      await lastRequest;
+      await page.locator("#reply-status").waitFor();
+      const stale = requests.at(-1);
+      await page.goto(`http://127.0.0.1:${server.address().port}/?table=${otherTable}`);
+      await page.locator("#hand .card").first().waitFor();
+      assert.equal(await page.locator("#reply-status").isVisible(), false);
+      await stale.route.fulfill({ status: 503 }).catch(() => {});
+      assert.equal(await page.locator("#reply-status").isVisible(), false);
+    }
     assert.deepEqual(errors, []);
     await page.close();
   }

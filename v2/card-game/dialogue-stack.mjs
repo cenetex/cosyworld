@@ -154,6 +154,17 @@ export function createDialogueStack({
   const choiceKey = () =>
     `${getSelected().join("+")}:${getQuestOpen()}:${getRowCollapsed()}`;
 
+  function syncReplyStatus(room = getWorld().actors[currentActor(getWorld())].place) {
+    const pendingReply = sharedSession
+      ? sharedSession.state.queue?.some(entry => entry.status === "working") &&
+        !sharedNextLine(readerState(), room, getSharedLineSeq() ?? getSharedLineStart() ?? -Infinity)
+      : localReplyPending() && !exchange.hasUnreadLines;
+    const hidden = !pendingReply || getReviewing() || sleepView.reading;
+    if (replyStatus.hidden === hidden) return;
+    replyStatus.hidden = hidden;
+    syncDialogueShown();
+  }
+
   function replyPending() {
     const shownSceneLine = getShownSceneLine();
     return sharedSession
@@ -280,11 +291,7 @@ export function createDialogueStack({
       ? sharedSpeechState(sharedSession.state, scene.locationId)
       : null;
     if (sharedSpeech) setStoryStatus(sharedSpeech.status);
-    const pendingReply = sharedSession
-      ? sharedSession.state.queue?.some(entry => entry.status === "working") &&
-        !sharedNextLine(readerState(), scene.locationId, getSharedLineSeq() ?? getSharedLineStart() ?? -Infinity)
-      : localReplyPending() && !exchange.hasUnreadLines;
-    replyStatus.hidden = !pendingReply || reviewing || sleepView.reading;
+    syncReplyStatus(scene.locationId);
     const shared = Boolean(sharedSession);
     const viewer = currentActor(world);
     const sharedLineSeq = getSharedLineSeq();
@@ -924,6 +931,7 @@ export function createDialogueStack({
   return {
     choiceKey,
     updateSpeechControls,
+    syncReplyStatus,
     presentPhase,
     syncPhase,
     returnToLive,

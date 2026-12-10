@@ -558,15 +558,15 @@ main {
   color: var(--muted);
   font-size: 14px;
 }
-#reply-status:not([hidden]) {
-  display: table;
-  margin-inline-start: auto;
-  padding: 1px 9px 2px;
-  border-radius: 0 0 5px 5px;
-  color: var(--muted);
-  background: #10151ded;
+#reply-status {
+  position: absolute;
+  inset: auto 9px 3px auto;
+  z-index: 4;
   font: 12px/1.2 Georgia, serif;
   pointer-events: none;
+}
+.beat-stack:has(> #reply-status:not([hidden])) > :is(.beat-front, .action-panel):not([hidden]) {
+  padding-bottom: 20px;
 }
 .thinking-orbit {
   width: 15px;

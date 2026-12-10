@@ -620,6 +620,7 @@ describe("entity memories and model text", () => {
     world = act(world, "wait");
     narrator.changed();
     await vi.advanceTimersByTimeAsync(4_000);
+    expect(narrator.awaitingReply).toBe(false);
     expect(request).toHaveBeenCalledTimes(1);
     expect(status).toHaveBeenLastCalledWith("pending");
     await vi.advanceTimersByTimeAsync(1_001);
@@ -641,7 +642,9 @@ describe("entity memories and model text", () => {
     narrator.changed();
     await vi.advanceTimersByTimeAsync(0);
     expect(request).toHaveBeenCalledTimes(1);
+    expect(narrator.awaitingReply).toBe(true);
     narrator.invalidate();
+    expect(narrator.awaitingReply).toBe(false);
   });
 
   it("releases a stalled transport within thirty seconds and accepts the next scene", async () => {

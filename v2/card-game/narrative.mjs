@@ -981,7 +981,7 @@ export async function requestNarrative(
 }
 
 // Bound each transport even when an aborted stream takes time to settle.
-async function boundedRequest(request, context, signal, progress, timeout) {
+async function boundedRequest(request, context, signal, progress, timeout, onAttempt) {
   const timeoutError = new Error("Story request timed out.");
   if (timeout <= 0) throw timeoutError;
   const attempt = new AbortController();
@@ -999,6 +999,7 @@ async function boundedRequest(request, context, signal, progress, timeout) {
   signal.addEventListener("abort", abort, { once: true });
   if (signal.aborted) abort();
   try {
+    onAttempt?.(attempt.signal);
     return await Promise.race([
       stopped,
       request(context, attempt.signal, (entries) => {
@@ -1009,6 +1010,7 @@ async function boundedRequest(request, context, signal, progress, timeout) {
     clearTimeout(timer);
     signal.removeEventListener("abort", abort);
     attempt.abort();
+    onAttempt?.(null);
   }
 }
 // A busy 429 waits its Retry-After plus jitter within the visible thinking grace.
@@ -1053,6 +1055,7 @@ export function createNarrator({
   apply,
   status,
   started = () => {},
+  replyChanged = () => {},
   // A silent play: nothing to show beyond its caption.
   silent = () => {},
   request = requestNarrative,
@@ -1074,6 +1077,7 @@ export function createNarrator({
     // A 429's Retry-After: no request leaves before this time.
     holdUntil = 0,
     asking = null,
+    replyAttempt = null,
     controller,
     reflectionController;
 
@@ -1133,6 +1137,10 @@ export function createNarrator({
             }
           },
           Math.max(0, deadline - Date.now()),
+          attempt => {
+            replyAttempt = attempt;
+            replyChanged();
+          },
         );
         if (version !== ticket) return;
         if (early)
@@ -1245,7 +1253,7 @@ export function createNarrator({
     changed,
     pendingCast: () => asking?.cast || null,
     get awaitingReply() {
-      return Boolean(asking && controller && !controller.signal.aborted);
+      return Boolean(replyAttempt && !replyAttempt.aborted);
     },
     continuePending() {
       if (asking?.turn === getWorld().turn) changed(asking.action, { remaining: asking.cast || true });

@@ -754,13 +754,11 @@ function releaseListenerCard() {
 }
 function finishSpokenLine() {
   const line = completedSpokenLine;
-  if (
-    line &&
-    line.key === speechKey &&
-    line.seq === shownSceneLine?.seq &&
-    !characterSpeech.busy
-  )
+  if (line && line.key === speechKey && line.seq === shownSceneLine?.seq &&
+      !characterSpeech.busy && !exchange.read) {
     exchange.revealed(line.seq);
+    if (exchange.read && exchange.waiting) dialogueStack.syncReplyStatus();
+  }
   if (sharedSession) releaseListenerCard();
 }
 const characterSpeech = createCharacterSpeech({
@@ -1000,6 +998,7 @@ const narrator = createNarrator({
     lineHeard(false);
     exchange.cancel();
   },
+  replyChanged: () => dialogueStack?.syncReplyStatus(),
   started: (context) => {
     if (localRuntime()) characterSpeech.clear();
     sceneSpeakers = context.speakers.filter(
