@@ -1,4 +1,4 @@
-import { aetherShade } from "./rules.mjs";
+import { aetherShade, wildernessDoorOpen } from "./rules.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, nativeDisclosure, LISTENER, sceneChanges, corpseAt, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine, isForm, packOf, artBack, artShape } from "./rules.mjs";
 
@@ -222,7 +222,7 @@ export function wayCarving(world, id) {
   const c = from && crossings.find((c) => c.from === from && c.to === id && c.scenery?.carving);
   if (!c) return null;
   const { open, shut } = c.scenery.carving;
-  return `./${crossingOpen(world, c, senses) ? open : shut}`;
+  return `./${wildernessDoorOpen(world, c, currentActor(world)) ? open : shut}`;
 }
 export const packBack = (id, fallback) => artBack(packOf(id), fallback);
 export const packShape = (id) => artShape(packOf(id));
@@ -237,7 +237,7 @@ export function travelCard(world, id, covered) {
     (c) =>
       c.from === world.actors[currentActor(world)].place &&
       (c.transport ? transports[c.transport].place : c.to) === id &&
-      crossingOpen(world, c, senses),
+      (c.scenery?.carving ? wildernessDoorOpen(world, c, currentActor(world)) : crossingOpen(world, c, senses)),
   );
   // A destination card shows where you are going, never where you stand:
   // the place's own current painting (the ship's deck, lit for the hour and

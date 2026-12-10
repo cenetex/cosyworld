@@ -389,13 +389,12 @@ const hubIds = new Set(
 export const packIdOf = (id) =>
   (packEntity(id) ?? packEntity(academyHomes[id]))?.packId ??
   (hubIds.has(id) ? "hub" : null);
-// A group is awake unless it, or any group on its way in, is off.
-export function groupAwake(off, g) {
-  for (const seen = new Set(); g !== undefined && !seen.has(g); g = GROUPS[g]?.reachedBy) {
-    if (off?.includes(g)) return false;
-    seen.add(g);
-  }
-  return true;
+export function groupAwake(off, group) {
+  if (!off?.length) return true;
+  if (off.includes(group)) return false;
+  const parents = GROUPS[group]?.reachedBy;
+  if (Array.isArray(parents)) return parents.some(parent => groupAwake(off, parent));
+  return !parents || groupAwake(off, parents);
 }
 export const packOn = (world, packId) =>
   groupAwake(world.disabledPacks, packGroup(packId));

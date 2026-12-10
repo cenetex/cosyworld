@@ -187,14 +187,19 @@ for (const pack of packs) {
     );
 }
 const groups = Object.values(hub.switchable || {});
+function validParents(group, path = []) {
+  if (!group || path.includes(group)) return false;
+  const parents = [].concat(group.reachedBy ?? []);
+  return (group.reachedBy === undefined || parents.length > 0) &&
+    parents.every(id => typeof id === "string" && validParents(hub.switchable[id], [...path, group]));
+}
 if (
   !released(sides.hub, hub.start) ||
   !groups.length ||
   !groups.every(
     (g) =>
       typeof g?.name === "string" &&
-      (g.reachedBy === undefined ||
-        (hub.switchable[g.reachedBy] && hub.switchable[g.reachedBy] !== g)) &&
+      validParents(g) &&
       g.packs?.length &&
       g.packs.every((id) => sides[id]),
   ) ||
