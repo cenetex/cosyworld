@@ -100,7 +100,11 @@ fn polynices_rites_match_the_source_model_and_replay_from_the_journal() {
     assert_eq!(world.game["gone"], json!(["cloth"]));
     assert_eq!(
         world.game["items"]["greek-shovel"]["holder"],
-        "greek-polynices-hollow"
+        "greek-road-royal"
     );
+    assert!(!world.game["usedUp"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("greek-shovel")));
     let _ = std::fs::remove_file(path);
 }
