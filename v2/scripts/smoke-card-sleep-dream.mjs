@@ -327,6 +327,7 @@ async function wake(width, { halfway, reduced = false, replace = null }) {
         "dream",
       );
       assert.equal(await page.evaluate(() => window.wakeLineShown), false);
+      assert.equal(await page.locator(".dialogue .glimpse-card").count(), 0);
       // The sleep quest is met, and the dream points to a card not yet dealt.
       const vale = await page.evaluate(
         () =>
@@ -392,7 +393,9 @@ async function dreamSpread(width, face = width === 390 ? "locked" : "up") {
     await page.addInitScript(() => {
       window.listenerEntrances = 0;
       window.coveredDreamFrames = 0;
+      window.floatingDreamCards = 0;
       function checkFront() {
+        if (document.querySelector(".dialogue .glimpse-card")) window.floatingDreamCards++;
         if (document.body?.hasAttribute("data-dream-reading") &&
             (document.querySelector(".dialogue")?.dataset.action === "true" ||
              document.querySelector("#speech-row")?.dataset.beat !== "dream")) window.coveredDreamFrames++;
@@ -503,7 +506,19 @@ async function dreamSpread(width, face = width === 390 ? "locked" : "up") {
     const catcher = page.locator(".sleep-catcher");
     await catcher.click();
     if (await catcher.isVisible()) await catcher.click();
-    await page.waitForFunction(() => !document.body.hasAttribute("data-dream-reading"));
+    await page.locator('body[data-sleep="light"]').waitFor({ state: "attached" });
+    assert.equal(await page.locator(".dialogue .glimpse-card").count(), 0);
+    await page.screenshot({ path: resolve(output, `dream-return-${width}-${face}.png`) });
+    await page.locator("body:not([data-sleep])").waitFor({ state: "attached" });
+    if (face === "locked") {
+      await page.locator('#speech-row[data-beat="dream"]').waitFor();
+      await page.keyboard.press("ArrowUp");
+      await page.locator("#live-line").waitFor();
+      await page.keyboard.press("ArrowDown");
+      await page.locator('#speech-row[data-beat="dream"]').waitFor();
+      assert.equal(await page.locator(".dialogue .glimpse-card").count(), 0);
+    }
+    assert.equal(await page.evaluate(() => window.floatingDreamCards), 0);
     await page.reload();
     await hand.locator("[data-card]").first().waitFor();
     assert.equal(await cards.count(), 0);
@@ -515,7 +530,10 @@ async function dreamSpread(width, face = width === 390 ? "locked" : "up") {
 try {
   for (const width of smokeWidths([390, 1440])) {
     await dreamSpread(width);
-    if (width === 1440) await dreamSpread(width, "down");
+    if (width === 1440) {
+      await dreamSpread(width, "down");
+      await dreamSpread(width, "locked");
+    }
     await wake(width, { halfway: true });
     await wake(width, { halfway: false });
     for (const replace of ["reset", "storage"])

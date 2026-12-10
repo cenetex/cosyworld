@@ -108,9 +108,6 @@ body[data-dream-reading] .dialogue {
   width: min(860px, calc(100% - 24px));
   transform: translateX(-50%);
 }
-body[data-dream-reading] .glimpse-card {
-  display: none;
-}
 @media (prefers-reduced-motion: no-preference) {
   #cast .portrait[data-dream-listener] > .portrait-body {
     animation: listener-dream-arrival 1250ms ease-out;
@@ -238,17 +235,9 @@ body:is([data-sleep="enter"], [data-sleep="dreaming"], [data-sleep="dream"])
   font-style: italic;
   color: #dfe6f4;
 }
-/* The halfway glimpse: one aspect card beside the DREAM card, partly out of
-   the dark (glimpse-card.mjs). It stands above the card's corner so it fits
-   at phone width. */
 .glimpse-card {
-  position: absolute;
-  right: 12px;
-  bottom: calc(100% + 8px);
   width: 76px;
   margin: 0;
-  pointer-events: none;
-  animation: glimpse-in 600ms ease-out both;
 }
 .glimpse-face {
   position: relative;
@@ -284,14 +273,4 @@ body:is([data-sleep="enter"], [data-sleep="dreaming"], [data-sleep="dream"])
   line-height: 1.2;
   text-align: center;
   color: var(--tier-color, #c9c3b4);
-}
-@keyframes glimpse-in {
-  from {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .glimpse-card {
-    animation-duration: 300ms;
-  }
 }

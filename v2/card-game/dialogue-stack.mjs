@@ -21,7 +21,6 @@ import {
 } from "./dialogue.mjs";
 import { DREAM_TIER, withDream } from "./dream-card.mjs";
 import { firstFoolBeat } from "./first-fool-view.mjs";
-import { paintGlimpse } from "./glimpse-card.mjs";
 import { setStyle } from "./hand-dock.mjs";
 import { imageUrl } from "./images.mjs";
 import { localRuntime } from "./local-service.mjs";
@@ -487,10 +486,6 @@ export function createDialogueStack({
     if (front?.dream)
       speechRow.style.setProperty("--tier-color", DREAM_TIER.color);
     else speechRow.style.removeProperty("--tier-color");
-    paintGlimpse(speechRow.parentElement, front?.companion ?? null, {
-      artOf: beatPortrait,
-      nameOf: (id) => visibleText(nameOf(id)),
-    });
     speechRow.dataset.beat = front?.dream
       ? "dream"
       : front?.line
