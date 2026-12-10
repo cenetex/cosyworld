@@ -81,6 +81,12 @@ it("keeps a saved journey when another door opens until the traveler explicitly 
   expect(play(world, close).ok).toBe(false);
   world = step(world, action(world, "enter-aether"));
   expect(world.wilderness.active.vale.from).toBe(FAR_BANK);
+  world = step(world, action(world, "descend"));
+  const savedShade = structuredClone(world.wilderness.active.vale);
+  world.actors.vale.place = FAR_BANK;
+  world = step(decodeSave(encodeSave(world)), action(world, "enter-aether"));
+  expect(world.wilderness.active.vale).toEqual(savedShade);
+  expect(world.actors.vale.place).toBe(savedShade.stops[savedShade.depth - 1].room);
   world.actors.vale.place = entrance;
   world.items["wilderness-earth-orb"].holder = entrance;
   expect(action(world, "enter", earthDoor)).toBeUndefined();
