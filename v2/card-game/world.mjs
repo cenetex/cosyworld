@@ -794,7 +794,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
         profile: weaponProfile(weapon),
         transfer,
         remember,
-        routeBetween,
       });
       text += outcome.text;
       combat = outcome.combat;

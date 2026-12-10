@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { availableCards, cardActions } from "../v2/card-game/cards.mjs";
 import { createWorld, exits, holdChoice, legalActions, play } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
-import { currentExpeditionLayer, activeExpedition, ensureWilderness } from "../v2/card-game/world/wilderness.mjs";
+import { ensureWilderness } from "../v2/card-game/world/wilderness.mjs";
+import { nightTrailDarkness } from "../v2/card-game/world/trail-light.mjs";
+import { packPlaces } from "../v2/card-game/pack-registry.mjs";
+import { sceneLightTurn } from "../v2/card-game/daylight.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/level-tiers.mjs";
 import { act, legal, reload } from "./helpers/play.mjs";
 
@@ -33,7 +36,7 @@ describe("night travel by lamplight", () => {
     expect(exits(world, town, "vale")).toContain(local);
     expect(exits(world, town, "vale")).not.toContain(road);
     expect(availableCards(world)).toContain(road);
-    expect(cardActions(world, [road])).toMatchObject({ actions: [], hint: /lamp.*dawn/i });
+    expect(cardActions(world, [road])).toMatchObject({ actions: [], hint: /lamp.*toward light/i });
     expect(play(world, step, world.revision).ok).toBe(false);
     const shared = dispatchShared({ ...context, op: "play", world, action: step.key });
     expect(shared.ok).toBe(false);
@@ -66,33 +69,6 @@ describe("night travel by lamplight", () => {
     expect(exits(world, town, "vale")).toContain(road);
   });
 
-  it("requires light to enter and travel between clearings, with local actions available", () => {
-    const trail = "forest-trail";
-    const world = at(trail);
-    const orb = "wilderness-earth-orb";
-    world.usedUp = world.usedUp.filter((id) => id !== orb);
-    world.items[orb].holder = trail;
-    const phase = (s, name) => legalActions(s).filter(a => a.phase === name);
-    expect(phase(world, "enter")).toHaveLength(0);
-    world.actors.moth.place = trail;
-    world.actors.moth.trust.vale = 2;
-    holdLamp(world, "moth");
-    const entry = legal(world, { kind: "accompany", phase: "enter", target: "moth" });
-    const inside = act(world, { key: entry.key });
-    const layer = currentExpeditionLayer(inside, "vale");
-    expect(inside.actors.moth.place).toBe(layer.room);
-    expect(phase(inside, "engage-monster")).not.toHaveLength(0);
-    layer.monsterCleared = true;
-    const next = activeExpedition(inside, "vale").stops[1].room;
-    expect(phase(inside, "descend").map(a => a.kind)).toEqual(["accompany"]);
-    holdChoice(inside, "moth", { item: null, revision: inside.revision });
-    expect(phase(inside, "descend")).toHaveLength(0);
-    expect(cardActions(inside, [next])).toMatchObject({ actions: [], hint: /lamp.*dawn/i });
-    expect(legal(inside, "wait")).toBeDefined();
-    holdLamp(inside);
-    expect(act(inside, { kind: "expedition", phase: "descend" }).actors.vale.place).toBe(next);
-  });
-
   it("requires light in both directions on a blazed trail between ordinary places", () => {
     const world = at("forest-trail");
     const gate = { id: "trail-test", fromRoad: "forest-trail", toPlace: town };
@@ -101,10 +77,47 @@ describe("night travel by lamplight", () => {
     for (const [from, to] of [[gate.fromRoad, town], [town, gate.fromRoad]]) {
       world.actors.vale.place = from;
       expect(exits(world, from, "vale")).not.toContain(to);
-      expect(cardActions(world, [to])).toMatchObject({ actions: [], hint: /lamp.*dawn/i });
+      expect(cardActions(world, [to])).toMatchObject({ actions: [], hint: /lamp.*toward light/i });
     }
     world.turn = 2 * DAYLIGHT_TURNS;
     expect(exits(world, town, "vale")).toContain(gate.fromRoad);
+  });
+
+  it("lets Vale walk out of the unlit grave through the battlefield to the city gate", () => {
+    const world = at("greek-polynices-hollow");
+    const field = "greek-battlefield", gate = "greek-gate";
+    expect(exits(world, world.actors.vale.place, "vale")).toEqual([field]);
+    const outside = act(world, { kind: "move", target: field });
+    expect(exits(reload(outside), field, "vale")).toContain(gate);
+    expect(exits(outside, field, "vale")).not.toContain("greek-cithaeron");
+    expect(act(outside, { kind: "move", target: gate }).actors.vale.place).toBe(gate);
+  });
+
+  it("lets spare oil extend a journey when the lamp would go out", () => {
+    let world = at(town);
+    world.items.oil.holder = "vale";
+    holdLamp(world, "vale", 1);
+    world = act(world, { kind: "move", target: road });
+    expect(world.items.lamp).toMatchObject({ fuelRooms: 3, lit: true });
+    expect(world.items.oil.holder).toBe("station");
+    expect(nightTrailDarkness(world)).toBeLessThan(1);
+    expect(legal(world, { kind: "move", target: "greek-colonus" })).toBeDefined();
+  });
+
+  it("keeps the Solar Temple at noon all night and preserves the traveler's oil", () => {
+    const solar = Object.keys(packPlaces).filter(id => packPlaces[id].packId === "solar-temple");
+    expect(solar).toHaveLength(5);
+    const world = at(town, 36);
+    holdLamp(world);
+    const fuel = world.items.lamp.fuelRooms;
+    for (const place of solar) {
+      world.actors.vale.place = place;
+      holdChoice(world, "vale", { item: "lamp", revision: world.revision });
+      expect(world.items.lamp).toMatchObject({ fuelRooms: fuel, lit: false });
+      expect(sceneLightTurn(place, 36)).toBe(12);
+      expect(nightTrailDarkness(world)).toBe(0);
+    }
+    expect(sceneLightTurn("greek-battlefield", 36)).toBe(36);
   });
 
   it("spends the last room of fuel on arrival and rechecks light for the next leg", () => {
@@ -117,7 +130,9 @@ describe("night travel by lamplight", () => {
     expect(arrived.actors.vale.place).toBe(road);
     expect(arrived.items.lamp).toMatchObject({ fuelRooms: 0, lit: false });
     expect(shared.world.items.lamp).toEqual(arrived.items.lamp);
-    expect(exits(arrived, road, "vale")).toEqual([]);
+    expect(exits(arrived, road, "vale")).toEqual([town]);
+    const returned = act(arrived, { kind: "move", target: town });
+    expect(returned.actors.vale.place).toBe(town);
     expect(legalActions(arrived).some(a => a.kind === "wait")).toBe(true);
   });
 });

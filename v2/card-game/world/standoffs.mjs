@@ -14,11 +14,11 @@ import { hostile } from "./factions.mjs";
 import { rangeOf } from "../resident-home.mjs";
 import { levelOf } from "../want.mjs";
 import { nameOf, theName, things } from "./catalog.mjs";
-import { exits, visibleExits } from "./geography.mjs";
+import { visibleExits } from "./geography.mjs";
 import { homeOf } from "./home.mjs";
 import { carried as carriedItems, rootHolder } from "./items.mjs";
 import { guestHarmed } from "./office.mjs";
-import { routeBetween as routeBetweenDefault } from "./routing.mjs";
+import { physicalRoute as routeBetweenDefault } from "./routing.mjs";
 import { humanHeld, needed, safeAtHome } from "./social.mjs";
 import { finishWatchDefeat } from "./watch.mjs";
 import { settleWildernessCombat } from "./wilderness.mjs";
@@ -206,7 +206,7 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
   const outcome = sentHome ? "sent-home" : "yield";
   const sealedHere = Boolean(packPeople[loser]?.sealed?.at === here && !s.packs?.[packPeople[loser].packId]?.met?.[loser]);
   const to = sealedHere ? null : knocked ? post.to : sentHome ? home
-    : exits(s, here, loser).find((next) => !isCourse(s, here, next, loser));
+    : visibleExits(s, here, loser).find((next) => !isCourse(s, here, next, loser));
   // The loser leaves the battle; it ends with one combatant left or the
   // disputed item let go.
   leaveBattle(s, c, loser);

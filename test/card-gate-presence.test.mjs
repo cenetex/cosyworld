@@ -117,7 +117,7 @@ describe("physical gate presence", () => {
     s = step(s, { kind: "attack", target: guard });
     expect(s.actors[guard].place).not.toBe(walls);
     expect(visibleExits(s, walls, "vale")).toContain("greek-piraeus");
-    expect(exits(s, walls, "vale")).not.toContain("greek-piraeus");
+    expect(exits(s, walls, "vale")).toContain("greek-piraeus");
   });
 
   it("opens every way at the gate when Wine sends the guard off", () => {

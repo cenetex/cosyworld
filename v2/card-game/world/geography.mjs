@@ -86,8 +86,8 @@ export function exits(s, place, actor = null, previous = null, withGuide = false
 }
 
 // Keep otherwise open paths in the hand so the player can see why travel waits.
-export function visibleExits(s, place, actor, withGuide = false) {
-  return travelExits(s, place, actor, null, withGuide, true);
+export function visibleExits(s, place, actor, withGuide = false, previous = null) {
+  return travelExits(s, place, actor, previous, withGuide, true);
 }
 function stepsToLight(s, from, first, actor) {
   let frontier = [first];
@@ -109,7 +109,8 @@ function stepsToLight(s, from, first, actor) {
 function unassistedExits(s, here, open, actor) {
   if (here === "attic" || transportPlace(here)) return open;
   const lit = open.filter(to => {
-    if ((here === "station" && to === "pond") || to === "attic") return false;
+    if (here !== "station" && to === "attic") return true;
+    if (here === "station" && (to === "pond" || to === "attic")) return false;
     return pathIsLit(s, to);
   });
   if (lit.length || !lampNeeded(s, here) || here === "pond") return lit;
