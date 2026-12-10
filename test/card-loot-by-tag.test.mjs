@@ -34,6 +34,7 @@ vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
 });
 
 import { createWorld } from "../v2/card-game/world.mjs";
+import { neverBack } from "../v2/card-game/pack-registry.mjs";
 import { rollDepthLoot } from "../v2/card-game/rules.mjs";
 import { drawTagged, scatterPackLootTables } from "../v2/card-game/world/loot.mjs";
 import { lootProblems } from "../v2/card-game/pack-loot-schema.mjs";
@@ -99,6 +100,12 @@ describe("loot by tag", () => {
     });
     expect(road).toHaveLength(1);
     expect(TAGGED).toContain(road[0]);
+  });
+
+  it("counts a used-up item a tag entry can draw as able to come back", () => {
+    const s = world();
+    expect(s.usedUp).toContain("toy-lamp");
+    expect(neverBack(s, "toy-lamp")).toBe(false);
   });
 
   it("checks the shape of a tag entry", () => {
