@@ -30,6 +30,8 @@ function travelTable(shared) {
     ["ratiradio-station-key", "pond"],
     ["ratiradio-red-beanie", "station"],
     ["ratiradio-thermos", "clearing"],
+    ["ratiradio-raven-figurine", "ratiradio-dispatch-window"],
+    ["ratiradio-glass", "ratiradio-dispatch-window"],
   ])
     world.items[item].holder = place;
   const request = (op, fields) =>
@@ -146,6 +148,18 @@ it.each(["solo", "shared"])(
     talk("ratiradio-rati");
     drop("ratiradio-red-beanie", "ratiradio-listening-room");
     expect(level()).toBe(2);
+    act("wait", { sleep: undefined });
+    act("wait", { sleep: true });
+    expect(table.world.actors.vale.arcana.spread).toBeUndefined();
+    move("ratiradio-dispatch-window");
+    take("ratiradio-raven-figurine");
+    take("ratiradio-glass");
+    move("ratiradio-listening-room");
+    drop("ratiradio-raven-figurine", "ratiradio-listening-room");
+    expect(table.world.actors.vale.arcana.questCount).toBe(5);
+    talk("ratiradio-rati");
+    drop("ratiradio-glass", "ratiradio-listening-room");
+    expect(level()).toBe(3);
     const a = table.world.actors.vale;
     for (const target of ["pond", "attic", "station"])
       holdQuest(table.world, VALE, newWant("place", target, table.world.turn), `quest:place:${target}`);
@@ -156,6 +170,7 @@ it.each(["solo", "shared"])(
     expect(heldOf(table.world.actors.vale)).toEqual(active);
     const record = () => table.world.actors.vale.arcana;
     expect(record().spread.map((slot) => slot.face)).toEqual(["up", "down", "locked"]);
+    expect(record().spread[0].card).toBe("arcanum-0");
     const offered = structuredClone(record().spread);
     act("wait", { sleep: undefined });
     expect(actions().some((action) => action.take && action.tarot !== undefined)).toBe(false);
@@ -171,7 +186,7 @@ it.each(["solo", "shared"])(
       reload();
       expect(table.world.turn).toBe(turn);
       expect(table.world.actors.vale.sleeping).toBeTruthy();
-      expect(level()).toBe(2);
+      expect(level()).toBe(3);
       expect(record().readings).toBe(1);
       expect(heldOf(table.world.actors.vale)).toEqual(active);
       expect(dreamAt(table.world, VALE, turn)).toMatchObject({
@@ -182,7 +197,7 @@ it.each(["solo", "shared"])(
     }
     act("wait", { sleep: undefined });
     act("wait", { sleep: true });
-    expect(record().spread.filter((slot) => slot.choice)).toHaveLength(3);
+    expect(record().spread.filter((slot) => slot.choice)).toHaveLength(0);
     expect(record().readings).toBe(1);
   },
   90000,
