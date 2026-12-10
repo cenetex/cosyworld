@@ -5,7 +5,26 @@ import {
   transports,
 } from "../../v2/card-game/pack-registry.mjs";
 import { knowsLaneFrom } from "../../v2/card-game/pack-transport.mjs";
-import { currentActor, exits } from "../../v2/card-game/world.mjs";
+import { isNight } from "../../v2/card-game/level-tiers.mjs";
+import { visibleExits } from "../../v2/card-game/world/geography.mjs";
+import { hasTravelLight } from "../../v2/card-game/world/items.mjs";
+import { currentActor, exits, legalActions, play } from "../../v2/card-game/world.mjs";
+
+export function waitForTrail(world, target, companion = null) {
+  const actor = currentActor(world);
+  const here = world.actors[actor].place;
+  if (!target || !isNight(world) || hasTravelLight(world, actor) ||
+      (companion && hasTravelLight(world, companion)) ||
+      !visibleExits(world, here, actor, true).includes(target) ||
+      exits(world, here, actor, null, true).includes(target)) return world;
+  while (isNight(world)) {
+    const wait = legalActions(world, actor).find(a => a.kind === "wait" && !a.sleep && !a.guards);
+    const next = play(world, wait, world.revision, actor);
+    if (!next.ok) throw new Error(next.error);
+    world = next.state;
+  }
+  return world;
+}
 
 export function greekTravelTargets(from, to, world = null) {
   if (world) {
@@ -46,7 +65,7 @@ const voyageLegs = Object.entries(transports).flatMap(
 );
 const nextSteps = (here, { world, sail }) => [
   ...(world
-    ? exits(world, here, currentActor(world))
+    ? visibleExits(world, here, currentActor(world))
     : packPlaces[here]?.exits || []).map((next) => [next]),
   ...(world ? [] : routes)
     .filter((r) => r.from === here)
