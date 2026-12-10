@@ -118,11 +118,33 @@ img[data-depth-hidden] {
    light as a filter (style.css). The hand and dialogue are never graded. */
 /* The layer itself makes no stacking context, so each blend reaches the
    painting below. */
+@property --trail-shadow {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
 .stage-grade {
+  --trail-shadow: var(--trail-darkness, 0);
+  background: radial-gradient(
+    ellipse farthest-corner at var(--trail-focus, 50% 44%),
+    transparent calc(50% - 38% * var(--trail-shadow)),
+    rgb(3 5 14 / calc(0.82 * var(--trail-shadow))) calc(98% - 45% * var(--trail-shadow)),
+    rgb(1 2 6 / var(--trail-shadow))
+  );
   position: absolute;
   inset: 0;
   display: none;
   pointer-events: none;
+}
+.stage[data-portable-light="true"] > .stage-grade {
+  --trail-focus:
+    clamp(8%, calc(var(--art-left) + var(--art-w) * var(--light-x)), 92%)
+    clamp(12%, calc(var(--art-top) + var(--art-h) * var(--light-y)), 85%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage-grade {
+    transition: --trail-shadow 850ms ease-out;
+  }
 }
 .stage[data-graded="true"] > .stage-grade {
   display: block;
