@@ -1,4 +1,6 @@
 import lighting from "../trail-light.json" with { type: "json" };
+import { gatePost } from "../gate-presence.mjs";
+import { places } from "./catalog.mjs";
 import { unlitPath } from "./trail-light.mjs";
 
 export const sheltered = (s, place) => place !== "pond" && place !== "attic" && !unlitPath(s, place);
@@ -10,10 +12,10 @@ export function advance(path, place) {
 }
 
 export function returnTrail(s, actor, here) {
-  const saved = s.actors[actor]?.returnTrail;
-  if (saved?.at(-1) === here) return saved;
-  const anchorStep = saved?.indexOf(here) ?? -1;
-  if (anchorStep >= 0) return saved.slice(0, anchorStep + 1);
+  const traveler = s.actors[actor];
+  const saved = traveler?.returnTrail;
+  const position = saved?.indexOf(here) ?? -1;
+  if (position > 0) return position === saved.length - 1 ? saved : saved.slice(0, position + 1);
   // Older saves preserve consecutive solo and accompanied arrivals in the log.
   const reverse = [here];
   for (let i = (s.log?.length ?? 0) - 1; i >= 0; --i) {
@@ -27,6 +29,9 @@ export function returnTrail(s, actor, here) {
     reverse.push(e.fromLocationId);
     if (sheltered(s, e.fromLocationId)) break;
   }
+  const from = traveler?.cameFrom;
+  if (reverse.length === 1 && traveler?.place === here && gatePost(here) &&
+      from !== here && Object.hasOwn(places, from)) reverse.push(from);
   return reverse.reverse().reduce(advance, []);
 }
 

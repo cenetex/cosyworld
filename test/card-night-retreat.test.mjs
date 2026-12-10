@@ -4,6 +4,7 @@ import { settleGuards } from "../v2/card-game/resident-guard.mjs";
 import { cardActions } from "../v2/card-game/cards.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { createWorld, exits, holdChoice } from "../v2/card-game/world.mjs";
+import { clearGreekGates } from "./helpers/greek-gate.mjs";
 import { act, legal, reload } from "./helpers/play.mjs";
 
 const gate = "greek-gate", field = "greek-battlefield", road = "greek-cithaeron";
@@ -92,6 +93,20 @@ describe("retracing the road at night", () => {
     expect(cardActions(s, [seventh])).toMatchObject({ actions: [], hint: "carry a lamp" });
     s.turn = s.revision = 48;
     expect(ways(s)).toContain(seventh);
+  });
+
+  it("uses the old gate arrival after receipts disappear and only through a present exit", () => {
+    const walls = "greek-road-athens-piraeus", port = "greek-piraeus", fork = "greek-city-road-fork";
+    let s = walk(clearGreekGates(leave(port)), walls);
+    holdChoice(s, "vale", { item: null, revision: s.revision });
+    delete s.actors.vale.returnTrail;
+    s.actors.vale.cameFrom = fork;
+    expect(ways(reload(s))).toEqual([port]);
+    s.log = [];
+    s.actors.vale.visited = [port, walls];
+    expect(ways(reload(s))).toEqual([fork]);
+    s.actors.vale.cameFrom = gate;
+    expect(ways(reload(s))).toEqual([]);
   });
 
   it("uses each traveler's own approach when dusk finds them on the same battlefield", () => {
