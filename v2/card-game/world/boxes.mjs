@@ -54,6 +54,7 @@ import { goalsOf, MOST_GOALS } from "./lock-goals.mjs";
 import { academyRoom } from "./academy-layout.mjs";
 import { heldMatch, rootHolder } from "./items.mjs";
 import { sendsOf } from "./watch.mjs";
+import { riverVoyages } from "./aether.mjs";
 import { exits } from "./geography.mjs";
 import { sensesFor } from "./senses.mjs";
 import { packBoxes } from "./pack-hooks.mjs";
@@ -297,7 +298,7 @@ export function boxOpen(s, box, actor = currentActor(s)) {
     case "way":
     case "crossing":
     case "hub":
-      return exits(s, def.at, actor).includes(def.id);
+      return exits(s, def.at, actor).includes(def.id) || riverVoyages(s, def.at, actor).some(({ target }) => target === def.id);
     case "resident":
       return entityActive(s, def.id);
     case "item":

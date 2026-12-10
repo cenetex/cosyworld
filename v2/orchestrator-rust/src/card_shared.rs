@@ -2,6 +2,7 @@
 mod ajax_tests;
 mod art;
 mod art_draw;
+mod art_dynamic;
 mod bindings;
 #[cfg(test)]
 mod bindings_tests;
@@ -17,6 +18,7 @@ mod engine;
 mod fates;
 #[cfg(test)]
 mod fates_tests;
+mod grave_ritual;
 #[cfg(test)]
 mod js_bridge_tests;
 #[cfg(test)]
@@ -25,6 +27,7 @@ mod live_rules_tests;
 mod move_tests;
 pub(crate) fn start_art(state: &AppState) {
     art_draw::start_own(state);
+    art_dynamic::start(state);
 }
 pub(crate) fn rules_version() -> &'static str {
     engine::version()
@@ -90,6 +93,8 @@ pub(crate) fn narrator_context(request: &Value) -> Result<Value> {
 }
 #[cfg(test)]
 mod opening_tests;
+#[cfg(test)]
+mod polynices_shared_tests;
 #[cfg(test)]
 mod polynices_tests;
 #[cfg(test)]

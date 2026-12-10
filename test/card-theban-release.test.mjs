@@ -75,6 +75,7 @@ const beyondAjax = [
 ];
 // The road reaches Pagasae on foot. Boarding and sailing the Scylla need a
 // known lane, so the initial land walks stop at the anchorage.
+const ferryPlaces = ["greek-aether-bank", "greek-aether", "greek-aether-asphodel", "greek-aether-reeds"];
 const scyllaPlaces = [
   "greek-scylla",
   "greek-aulis",
@@ -90,7 +91,7 @@ const scyllaPlaces = [
 // The Fates' Terrace opens to visitors only once Ismene becomes Tiresias and he is home.
 const openRoads = pack.release.places.filter(
   (id) =>
-    ![...openingPlaces, ...gatedPlaces, ...beyondAjax, ...scyllaPlaces, ...academyRooms, "greek-fates-terrace"].includes(
+    ![...openingPlaces, ...gatedPlaces, ...beyondAjax, ...scyllaPlaces, ...ferryPlaces, ...academyRooms, "greek-fates-terrace"].includes(
       id,
     ),
 );
@@ -118,6 +119,20 @@ const reachable = (world, doomCard = true) => {
   return [...seen].sort();
 };
 describe("the Theban release and its ship", () => {
+  it("reaches the far bank and Aether only with the fare on the opening route", () => {
+    let s = createWorld();
+    const walkable = (s) => reachable(s).filter((id) => ferryPlaces.includes(id));
+    expect(walkable(s)).toEqual([]);
+    s.items["greek-jurors-pay"].holder = "vale";
+    expect(walkable(s)).toEqual([]);
+    s.actors.vale.place = "greek-underworld";
+    const visited = [];
+    for (const phase of ["pay-ferry", "enter-aether", "descend", "descend"]) {
+      s = act(s, "expedition", { phase });
+      visited.push(s.actors.vale.place);
+    }
+    expect(visited.sort()).toEqual([...ferryPlaces].sort());
+  });
   it("opens the shore roads and ship while the Hollow waits for its shade", () => {
     const s = createWorld();
     expect(s.packs[pack.id].scope).toBe("opening");

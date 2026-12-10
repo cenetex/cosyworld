@@ -14,6 +14,7 @@
 //                   and the turn.
 import { awayAvatar, humanAvatar, humanPresent } from "./human-cast.mjs";
 import { bringBack, gone, sendHome, usedUp, useUp } from "./item-use.mjs";
+import { offeredThisTurn } from "./world/polynices-ritual.mjs";
 import { DAYLIGHT_TURNS, presentStock, runHash } from "./pack-rules.mjs";
 import {
   conditionsMet,
@@ -72,6 +73,8 @@ const note = (s, id, text) => {
 // otherwise it stays used up.
 function tryBack(s, id, holder) {
   if (gone(s, id)) return false;
+  // Replenishment can start on the next turn after someone offers this exact portion.
+  if (offeredThisTurn(s, id)) return false;
   bringBack(s, id, holder);
   // A sealed item comes home shut, which is still in play (rules 133).
   if (entityEnabled(s, id) || (packThings[id].sealed && entityShown(s, id)))

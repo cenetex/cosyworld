@@ -6,10 +6,7 @@ import { wantWords } from "./world/want-words.mjs";
 import { validLampRoomFuel } from "./lamp-room-fuel.mjs";
 import { settleLamp } from "./lamp-state.mjs";
 import { refuelCarried, settleCarriedFuel } from "./lamp-refuel.mjs";
-import {
-  recordConversation,
-  settleCompany,
-} from "./conversation.mjs";
+import { hearShade, recordConversation, settleCompany } from "./conversation.mjs";
 import { authoredKnowledgeTopics, talkKnowledge } from "./world/talk-knowledge.mjs";
 export { applyTalkDisclosure } from "./world/talk-knowledge.mjs";
 import { pressureBeforeGive } from "./handover.mjs";
@@ -211,7 +208,7 @@ import {
 } from "./world/arcana.mjs";
 import { homeOf, restsAt } from "./world/home.mjs";
 import {
-  boxOffer, acceptCurse,
+  boxOffer, acceptCurse, acceptQuestOffer,
   placeOffer,
   lockedOffer,
   questOffers,
@@ -223,6 +220,8 @@ import { settlePlaceCards } from "./quest-deck.mjs";
 import { settleEcosystem } from "./world/ecosystem.mjs";
 import { giveUpForGood, goneSince } from "./world/for-good.mjs";
 import { buryShade, burialWithheld, hearShades } from "./world/burial.mjs";
+import { deliverPolynicesOffering, ensurePolynicesRitual, finishPolynicesGift } from "./world/polynices-ritual.mjs";
+import { scatterOffering } from "./world/wilderness.mjs";
 import { guestHarmed, officesFall } from "./world/office.mjs";
 import { settleGuardShields, shieldlessGuardId } from "./guard-shields.mjs";
 import { weaponProfile } from "./world/bow.mjs";
@@ -695,6 +694,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     });
     return;
   }
+  if (a.kind === "talk" && a.phase === "hear-shade") return hearShade(s, a, here, witnesses, addLog);
   if (a.kind === "read") return readBook(s, a, witnesses, addLog);
   if (a.kind === "wait") {
     const asleep = Boolean(s.actors[a.actor].sleeping);
@@ -818,7 +818,8 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       transfer(s, a.item, a.actor, a.text);
       break;
     case "drop":
-      transfer(s, a.item, here, a.text);
+      if (a.ritual === "polynices") deliverPolynicesOffering(s, a.actor, a.item, scatterOffering);
+      else transfer(s, a.item, here, a.text);
       break;
     case "eat":
       if (a.target) {
@@ -838,6 +839,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       if (gift) {
         requestAccepted = chosen = true;
         text = choiceText(applyPackChoice(s, gift, { mode: "give", turn }), a.actor);
+        finishPolynicesGift(s, gift, scatterOffering);
         break;
       }
       requestAccepted = expects(s, a);
@@ -1115,15 +1117,7 @@ export function play(
     if (exact.tarot !== undefined)
       acceptTarot(next, actor, exact.tarot, (text, detail) => addLog(next, "World", text, detail));
     else if (exact.curse) acceptCurse(s, next, actor, exact.box, (text, detail) => addLog(next, "World", text, detail));
-    else {
-      const asked = exact.box
-        ? boxOffer(next, exact.box, actor)
-        : exact.place
-          ? placeOffer(next, actor)
-          : residentOffer(next, actor, exact.target);
-      holdQuest(next, actor, asked.want, asked.id);
-      if (!exact.box && !exact.place) lapseOffer(next, actor);
-    }
+    else acceptQuestOffer(next, actor, exact, addLog);
     next.revision += 1;
     settleFateCards(next, s);
     settleGuardService(next, s, actor);
@@ -1307,6 +1301,7 @@ export function play(
   noteRumours(s, next, wantAPI(next), wantAPI(s));
   if (dayOf(next) !== dayOf(s)) dailyRumours(next, wantAPI(next));
   settleGuardService(next, s, actor);
+  ensurePolynicesRitual(next, s);
   validateWorld(next);
   // Solo sleep advances until a wake, a refused play, or the sleep cap.
   let slept = next;

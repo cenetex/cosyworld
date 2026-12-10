@@ -87,7 +87,7 @@ describe("Greek Honey offerings", () => {
     expect(t.s.items[ELECTRA_STOCK]).toBeUndefined();
   });
 
-  it("pours Honey brought to the grave through Antigone and leaves it there", () => {
+  it("pours Honey through Antigone, preserves the burial record, and replenishes a later portion", () => {
     const t = traveler(funeralJourney(greekStart()).buried);
     expect(t.s.actors.vale.place).toBe(GRAVE);
     const offering = "greek-polynices-grave-offering";
@@ -102,9 +102,15 @@ describe("Greek Honey offerings", () => {
     t.give(HONEY, ANTIGONE);
     expect(receipts(t)[offering]).toBe(t.s.turn);
     expect(t.s.packs[PACK].flags["greek-polynices-honey-offered"]).toBe(true);
-    expect(t.s.items[HONEY].holder).toBe(GRAVE);
-    expect(available(t, `${HONEY}-supply`)).toBeUndefined();
-    expect(reload(t.s).items[HONEY].holder).toBe(GRAVE);
+    expect(reload(t.s).usedUp).toContain(HONEY);
+    expect(t.s.items[HONEY].holder).not.toBe(GRAVE);
+    const old = structuredClone(t.s);
+    old.packs[PACK].revision = 111;
+    old.usedUp = old.usedUp.filter((id) => id !== HONEY);
+    old.items[HONEY].holder = GRAVE;
+    expect(decodeSave(JSON.stringify(old)).packs[PACK].flags["greek-polynices-honey-offered"]).toBe(true);
+    for (let i = 0; i < 6 && t.s.usedUp.includes(HONEY); i++) t.act("wait");
+    expect(t.s.usedUp).not.toContain(HONEY);
   });
 
   it("replays receipt prerequisites before accepting a saved offering", () => {

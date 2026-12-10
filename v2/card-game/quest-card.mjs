@@ -4,6 +4,7 @@ import { inSentence, theName } from "./combat-beats.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
 import { TAROT_BACK, TAROT_LOCKED_BACK } from "./locked-box.mjs";
 import { cardLevel, levelTier, romanLevel } from "./rarity.mjs";
+import { POLYNICES_GRAVE, polynicesRitual } from "./rules.mjs";
 
 export const QUEST_CARD = "quest";
 const HOLLOW = "greek-polynices-hollow";
@@ -50,10 +51,17 @@ const questShape = (world, actor, want, key, index) => ({
     ? {}
     : { goal: stepGoal(world, want, actor) }),
 });
-export const questCards = (world, actor = currentActor(world)) =>
-  questsOf(world, actor).map((want, index) =>
+export function questCards(world, actor = currentActor(world)) {
+  const cards = questsOf(world, actor).map((want, index) =>
     questShape(world, actor, want, wantKey(actor, want), index),
   );
+  const { level, acceptedBy, offering } = polynicesRitual(world);
+  if (offering && acceptedBy.includes(actor)) cards.push({
+    key: `polynices:${actor}:${level + 1}`, index: -1, actor, kind: "item", target: offering,
+    ritual: "polynices", step: { verb: "bring", at: POLYNICES_GRAVE },
+  });
+  return cards;
+}
 export function ownerCard(world, viewer, owner) {
   const place = places[owner] && placeWant(world, owner),
     want = place || ownerWant(world, owner),
@@ -189,6 +197,7 @@ export function questCaption(
   verb = null,
   known = () => true,
 ) {
+  if (quest.ritual === "polynices") return `Bring ${nameOf(quest.target)} to Polynices’s grave.`;
   if (quest.face === "offered") return quest.caption;
   if (quest.dream && quest.face === "down") return "Hidden card";
   if (quest.dream && quest.face === "locked") return "Locked card";

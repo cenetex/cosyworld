@@ -53,6 +53,8 @@ export function questStep(world, quest, covered, legal = legalActions(world)) {
     },
     arrive = (place) =>
       choose((a) => a.kind === "move" && !a.item && a.target === place);
+  if (quest.ritual === "polynices" && here === step.at)
+    return choose((a) => a.ritual === "polynices" && a.kind === "drop");
   if (step?.verb === "lay") {
     if (here !== target) return null;
     if (quest.remaining)

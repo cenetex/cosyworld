@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 111,
+  "revision": 112,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -879,9 +879,33 @@
     },
     "greek-underworld": {
       "name": "The Underworld Landing",
-      "exits": ["greek-eleusis-lower-precinct"],
+      "exits": ["greek-eleusis-lower-precinct", "greek-aether-bank"],
       "backdrop": "assets/greek-drama/repertoire-greek-underworld.webp",
-      "seed": "The conflict of Frogs is unfolding here."
+      "seed": "A boat waits in the reeds. Bring the fare aboard to cross the river. The empty boat brings travelers back."
+    },
+    "greek-aether-bank": {
+      "name": "The Far Bank",
+      "exits": ["greek-underworld", "greek-aether"],
+      "backdrop": "assets/greek-drama/repertoire-greek-underworld.webp",
+      "seed": "The boat rocks against a pale landing. Beyond the mooring, a door stands open onto the fields of Aether."
+    },
+    "greek-aether": {
+      "name": "The Aether Door",
+      "exits": ["greek-aether-bank", "greek-aether-asphodel", "greek-aether-reeds"],
+      "backdrop": "assets/greek-drama/repertoire-greek-eleusis-lower-precinct-night.webp",
+      "seed": "Mist clings to the open door. Footsteps lead out into the fields of the dead."
+    },
+    "greek-aether-asphodel": {
+      "name": "The Asphodel Meadow",
+      "exits": ["greek-aether-bank"],
+      "backdrop": "assets/greek-drama/isthmian-grove-night.webp",
+      "seed": "Pale flowers nod where the shades have passed."
+    },
+    "greek-aether-reeds": {
+      "name": "The Aether Reed Beds",
+      "exits": ["greek-aether-bank"],
+      "backdrop": "assets/greek-drama/repertoire-greek-underworld.webp",
+      "seed": "Voices drift through the dry reeds. The tracks lead back to the boat."
     },
     "greek-ship": {
       "name": "The Charybdis",
@@ -6084,6 +6108,12 @@
       "sealed": {"quest": {"kind": "item", "target": "greek-doom-card"}}
     },
     {
+      "from": "greek-underworld",
+      "to": "greek-aether-bank",
+      "travelerRequires": [{"kind": "holding", "item": "greek-jurors-pay", "role": "actor"}],
+      "sealed": {"quest": {"kind": "item", "target": "greek-jurors-pay"}}
+    },
+    {
       "from": "greek-sanctuary",
       "to": "greek-fates-terrace",
       "requires": [
@@ -9735,7 +9765,11 @@
       "greek-jury-house",
       "greek-divine-heights",
       "greek-bird-wilderness",
-      "greek-underworld"
+      "greek-underworld",
+      "greek-aether-bank",
+      "greek-aether",
+      "greek-aether-asphodel",
+      "greek-aether-reeds"
     ],
     "avatars": [
       "greek-academy-socrates",

@@ -197,6 +197,9 @@ pub(super) fn view_readonly(
     if behind || w.version != engine::version() || w.pack.as_deref() != Some(content::current()) {
         return Ok(None);
     }
+    if super::grave_ritual::pending(&tx, &w.game)?.is_some() {
+        return Ok(None);
+    }
     if expire_due(&tx, id, &w, now)? || super::full::guild::idle_due(&tx, id, u, now)? {
         return Ok(None);
     }
@@ -249,16 +252,17 @@ pub(super) fn world(c: &Connection, id: &str, now: i64) -> Result<World> {
             content::save(c)?;
             upgrade["pack"] = json!(content::current());
             commit(c, id, &mut w, upgrade, now)?;
-            return Ok(w);
-        }
-        if w.pack.as_deref() != Some(content::current()) {
+        } else if w.pack.as_deref() != Some(content::current()) {
             content::save(c)?;
             let repack = json!({"op":"repack", "from":w.pack, "to":content::current(), "revision":content::REVISION});
             commit(c, id, &mut w, repack, now)?;
-            return Ok(w);
-        }
-        if seq > checkpoint_seq {
+        } else if seq > checkpoint_seq {
             checkpoint(c, id, &w, seq)?;
+        }
+        if let Some(chain) = super::grave_ritual::pending(c, &w.game)? {
+            let command = json!({"op":"grave_ritual","offerings":chain});
+            w.apply(&command)?;
+            record(c, id, &w, &command, now)?;
         }
         return Ok(w);
     }
@@ -309,7 +313,11 @@ pub(super) fn commit_play(
     now: i64,
 ) -> Result<(Value, Option<Value>)> {
     let surface = take_surface(&mut command);
+    let before = super::grave_ritual::level(&w.game);
     let result = w.apply(&command)?;
+    if command["op"] == "play" {
+        super::grave_ritual::played(c, &mut w.game, before, &mut command)?;
+    }
     if let Some(surface) = surface {
         command["surface"] = surface;
     }
@@ -320,6 +328,9 @@ pub(super) fn commit_play(
         let Ok(a) = actor_index(command["actor"].as_str().unwrap_or_default()) else {
             return Ok((result, None));
         };
+        if let Err(error) = super::art_draw::enqueue_earned(c, &result["earnedPortraits"]) {
+            tracing::warn!(%error, "could not queue a tier portrait");
+        }
         // Passkeys retain all upgrades from a play, including gifts or trades to other travelers (#1873).
         for seat in 0..8 {
             let kept = super::bindings::holder(c, id, seat).and_then(|holder| match holder {

@@ -1,5 +1,12 @@
 {
   "supplies": {
+    "greek-sanctuary-burial-honey-supply": {
+      "item": "greek-antigone-grave-honey",
+      "at": "greek-sanctuary",
+      "requires": [
+        { "kind": "flag", "key": "greek-burial-performed", "value": true }
+      ]
+    },
     "greek-antigone-grave-honey-supply": {
       "item": "greek-antigone-grave-honey",
       "at": "greek-polynices-hollow",
@@ -49,6 +56,15 @@
     }
   },
   "items": {
+    "greek-votive-spear": {
+      "name": "Votive Spear",
+      "holder": "greek-battlefield",
+      "home": "greek-battlefield",
+      "tags": ["wooden", "staple"],
+      "requires": [{ "kind": "flag", "key": "greek-burial-performed", "value": true }],
+      "art": "assets/greek-drama/guards-spear.webp",
+      "seed": "A weathered spear left on the battlefield as an offering to the dead."
+    },
     "greek-antigone-grave-honey": {
       "name": "Honey",
       "holder": "greek-sanctuary",
@@ -122,10 +138,27 @@
           "value": true
         },
         {
-          "kind": "place_item",
+          "kind": "retire_item",
           "item": "greek-antigone-grave-honey",
-          "place": "greek-polynices-hollow"
+          "consume": true
         }
+      ]
+    },
+    {
+      "id": "greek-polynices-returning-offering",
+      "subject": "greek-antigone",
+      "at": "greek-polynices-hollow",
+      "on": "give",
+      "humanOnly": true,
+      "repeats": true,
+      "workId": "sophocles-antigone",
+      "text": "Antigone pours the honey into the earth over her brother.",
+      "requires": [
+        { "kind": "flag", "key": "greek-polynices-honey-offered", "value": true },
+        { "kind": "holding", "item": "greek-antigone-grave-honey", "role": "actor" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-antigone-grave-honey", "consume": true }
       ]
     },
     {

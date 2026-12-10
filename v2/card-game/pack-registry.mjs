@@ -1131,7 +1131,7 @@ export function applyPackChoice(
         useUpForGood(world, id, restForGood(id));
       } else {
         useUp(world, id, thing.holder);
-        if (thing.home && !thing.locked && !isWineStock(id)) {
+        if (!e.consume && thing.home && !thing.locked && !isWineStock(id)) {
           bringBack(
             world,
             id,

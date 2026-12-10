@@ -8,6 +8,7 @@ import {
   packIdOf,
   sealedRouteCanOpen,
 } from "../pack-registry.mjs";
+import { riverPassage, riverVoyages } from "./aether.mjs";
 import { carriesCurse, humanRoomAvailable, currentActor } from "../human-cast.mjs";
 import {
   guardedExits,
@@ -84,7 +85,7 @@ export function exits(s, place, actor = null, previous = null, withGuide = false
   for (const to of guardedExits(s, place))
     if (!ways.includes(to)) ways.push(to);
   const usable = (to) =>
-    entityActive(s, to) &&
+    !riverPassage(place, to) && entityActive(s, to) &&
     humanRoomAvailable(s, actor, to) &&
     personalRouteOpen(s, place, to, actor || currentActor(s)) &&
     (carriesCurse(s, actor) || (!guardOf(s, place, to, actor) && !gateHeld(s, place, to, actor)) || homeUnlockedByShade(s, to) || homeUnlockedByShade(s, place));
@@ -116,7 +117,7 @@ export function sealedWays(s, actor = currentActor(s)) {
       // 133); `exits` still uses `entityActive`, so it cannot be entered.
       .filter((r) => entityShown(s, r.to) && entityActive(s, here));
   if (!ways.length) return [];
-  const open = exits(s, here, actor),
+  const open = [...exits(s, here, actor), ...riverVoyages(s, here, actor).map(({ target }) => target)],
     seen = new Set();
   return ways
     .filter((r) => !open.includes(r.to))

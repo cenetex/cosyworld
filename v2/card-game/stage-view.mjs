@@ -157,13 +157,15 @@ export function createStageView({
     stage.dataset.placeCovered = String(cardIsCovered(scene.locationId));
     stage.dataset.presentedRevision = String(world.revision);
     const img = backdrop;
-    const background = imageUrl(scene.background);
+    const grave = !cardIsCovered(scene.locationId) && elysiumPortrait.drawings.grave(view, scene.locationId);
+    const painting = grave || scene.background;
+    const background = imageUrl(painting);
     const stayed = img.dataset.place === scene.locationId;
     const phase = scene.daylight?.phase || "day";
     const nightfall = stayed && img.dataset.phase !== phase;
     img.dataset.place = scene.locationId;
     img.dataset.phase = phase;
-    img.dataset.source = scene.background;
+    img.dataset.source = painting;
     stage.dataset.settled = String(stayed);
     const sleepLight = sleepView.light(view.turn);
     if (!sleepLight.hold)
@@ -188,7 +190,7 @@ export function createStageView({
     // place its own share and lights, such as the attic's lamp. A place with
     // no night painting takes the full night grade, cooled.
     const authored = placeLight(scene.locationId);
-    renderDepth(stage, img, authored.depth, scene.background);
+    renderDepth(stage, img, grave ? null : authored.depth, painting);
     renderWeather(stage, scene.weather, {
       ease: stayed,
       ambience: sleepLight.hold ? null : authored.ambience,
@@ -406,10 +408,10 @@ export function createStageView({
       turn: sleepLight.turn,
       strength: gradeStrength({
         grade: authored.grade,
-        painted: Boolean(scene.daylight),
+        painted: Boolean(scene.daylight) && !grave,
         night: isNight({ turn: sleepLight.turn }),
       }),
-      tint: scene.daylight ? null : UNPAINTED_NIGHT_TINT,
+      tint: scene.daylight && !grave ? null : UNPAINTED_NIGHT_TINT,
       lamp: lampLitHere(view, scene.locationId),
       pools: (authored.lights || [])
         .filter((pool) => pool.item !== "lamp")

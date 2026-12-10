@@ -21,7 +21,10 @@ pub(super) const FOREST: &str = "";
 
 pub(super) fn schema(c: &Connection) -> rusqlite::Result<()> {
     c.execute_batch(
-        "CREATE TABLE IF NOT EXISTS card_art_pool(day INTEGER PRIMARY KEY, banked INTEGER NOT NULL, share INTEGER NOT NULL);
+        "CREATE TABLE IF NOT EXISTS card_grave_rituals(grave TEXT PRIMARY KEY,offerings TEXT NOT NULL);
+         CREATE TABLE IF NOT EXISTS card_dynamic_art(card TEXT NOT NULL,slot TEXT NOT NULL,revision INTEGER NOT NULL,kind TEXT NOT NULL,definition TEXT NOT NULL,instruction TEXT NOT NULL,tried INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(card,slot,revision));
+         CREATE TABLE IF NOT EXISTS card_dynamic_art_attempts(day INTEGER PRIMARY KEY,used INTEGER NOT NULL);
+         CREATE TABLE IF NOT EXISTS card_art_pool(day INTEGER PRIMARY KEY, banked INTEGER NOT NULL, share INTEGER NOT NULL);
          CREATE TABLE IF NOT EXISTS card_art_claims(user TEXT NOT NULL, day INTEGER NOT NULL, claimed INTEGER NOT NULL, spent INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(user,day));
          CREATE TABLE IF NOT EXISTS card_art_drawings(card TEXT NOT NULL, slot TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 0, sha TEXT, user TEXT NOT NULL, day INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(card,slot,revision));",
     )?;
@@ -206,7 +209,10 @@ fn lease(
     Ok(day)
 }
 
-fn refund(c: &Connection, user: &str, day: i64) -> Result<()> {
+pub(super) fn refund(c: &Connection, user: &str, day: i64) -> Result<()> {
+    if user.starts_with("dynamic-art:") {
+        return Ok(());
+    }
     if user == FOREST {
         c.execute(
             "UPDATE card_art_pool SET banked=banked+? WHERE day=(SELECT max(day) FROM card_art_pool)",
@@ -240,8 +246,8 @@ pub(super) fn finish(
     let key = params![card, slot, revision];
     let Some(sha) = sha else {
         let gone = c.execute(
-            "DELETE FROM card_art_drawings WHERE card=? AND slot=? AND revision=? AND sha IS NULL",
-            key,
+            "DELETE FROM card_art_drawings WHERE card=? AND slot=? AND revision=? AND sha IS NULL AND user=?",
+            params![card, slot, revision, user],
         );
         if gone.is_ok_and(|rows| rows > 0) {
             let _ = refund(c, user, day);
@@ -249,8 +255,8 @@ pub(super) fn finish(
         return;
     };
     let kept = c.execute(
-        "UPDATE card_art_drawings SET sha=?4 WHERE card=?1 AND slot=?2 AND revision=?3 AND sha IS NULL",
-        params![card, slot, revision, sha],
+        "UPDATE card_art_drawings SET sha=?4 WHERE card=?1 AND slot=?2 AND revision=?3 AND sha IS NULL AND user=?5",
+        params![card, slot, revision, sha, user],
     );
     if kept.is_ok_and(|rows| rows > 0) {
         let _ = c.execute(
@@ -275,7 +281,9 @@ pub(super) fn drawn(c: &Connection) -> Result<Vec<Drawn>> {
 
 pub(super) async fn index(State(state): State<AppState>) -> Response {
     super::reply((|| {
-        let made = drawn(&super::db(&state)?)?;
+        let c = super::db(&state)?;
+        let made = drawn(&c)?;
+        let offerings = super::grave_ritual::canonical(&c)?;
         let list: Vec<Value> = made
             .iter()
             .map(|(card, slot, sha, revision)| {
@@ -283,7 +291,9 @@ pub(super) async fn index(State(state): State<AppState>) -> Response {
                 json!({"card":card,"slot":slot,"sha":sha,"revision":revision,"stale":stale})
             })
             .collect();
-        Ok(json!({"on": seed() > 0, "price": PRICE, "drawings": list}))
+        Ok(
+            json!({"on": seed() > 0, "price": PRICE, "drawings": list, "polynicesOfferings":offerings}),
+        )
     })())
 }
 

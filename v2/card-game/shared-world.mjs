@@ -10,7 +10,11 @@ import { settleHeldItems } from "./held-item.mjs";
 import { expressionKind, validExpression } from "./expression.mjs";
 import { settleFateCards } from "./world/fate-cards.mjs";
 import { DOOM_WANTS } from "./world/prophecy.mjs";
-import { voiced } from "./world/forms.mjs";
+import { residentForm, voiced } from "./world/forms.mjs";
+import { packPeople } from "./pack-registry.mjs";
+import { actorLevel } from "./pack-rules.mjs";
+import { levelTier } from "./level-tiers.mjs";
+import authoredForms from "./rarity-forms.json" with { type: "json" };
 // This shared adapter receives authenticated claims and presence from the host.
 import {
   createWorld,
@@ -54,6 +58,19 @@ import { settleStrandedWayfinder } from "./world/elysium-travel.mjs";
 import { dialogueCast } from "./scene-cast.mjs";
 import { speechOccasions } from "./speech-occasions.mjs";
 import { elysiumTalk, resetImportedElysiumEncounters } from "./elysium-models.mjs";
+
+export function earnedPortraits(before, after) {
+  const earned = {};
+  for (const [id, actor] of Object.entries(after.actors)) {
+    const prior = before.actors[id];
+    if (!packPeople[id] || !prior || actor.level === prior.level || actor.fate) continue;
+    const level = actorLevel(actor);
+    const tier = levelTier(level);
+    if (tier.rank > levelTier(actorLevel(prior)).rank && !residentForm(after, id) && level < (authoredForms?.[id]?.level ?? Infinity))
+      earned[id] = tier.id;
+  }
+  return earned;
+}
 
 function validateTransition(world) {
   settleStrandedWayfinder(world);
@@ -322,6 +339,7 @@ export function dispatchShared(request) {
         .speakers,
     };
     return response(result.state, {
+      earnedPortraits: earnedPortraits(world, result.state),
       events: result.state.log.filter((entry) => entry.seq > before),
       ...view(result.state, actor),
     });

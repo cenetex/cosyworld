@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 111,
+  "revision": 112,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -20,29 +20,6 @@
   "space": {
     "districts": [
       {
-        "id": "d-greek-acharnae",
-        "name": "Acharnae Market",
-        "places": [
-          "greek-academy",
-          "greek-academy-court",
-          "greek-academy-gallery",
-          "greek-academy-porch",
-          "greek-academy-walk",
-          "greek-academy-workshop",
-          "greek-acharnae",
-          "greek-acharnae-stall",
-          "greek-attic-farm",
-          "greek-bird-wilderness",
-          "greek-colonus",
-          "greek-divine-heights",
-          "greek-eleusis",
-          "greek-eleusis-lower-precinct",
-          "greek-olive-press",
-          "greek-underworld",
-          "greek-wine-press"
-        ]
-      },
-      {
         "id": "d-greek-acropolis",
         "name": "Acropolis Treasury",
         "places": [
@@ -57,6 +34,33 @@
           "greek-jury-house",
           "greek-north-gate",
           "greek-thinkery"
+        ]
+      },
+      {
+        "id": "d-greek-aether-bank",
+        "name": "The Far Bank",
+        "places": [
+          "greek-academy",
+          "greek-academy-court",
+          "greek-academy-gallery",
+          "greek-academy-porch",
+          "greek-academy-walk",
+          "greek-academy-workshop",
+          "greek-acharnae",
+          "greek-acharnae-stall",
+          "greek-aether",
+          "greek-aether-asphodel",
+          "greek-aether-bank",
+          "greek-aether-reeds",
+          "greek-attic-farm",
+          "greek-bird-wilderness",
+          "greek-colonus",
+          "greek-divine-heights",
+          "greek-eleusis",
+          "greek-eleusis-lower-precinct",
+          "greek-olive-press",
+          "greek-underworld",
+          "greek-wine-press"
         ]
       },
       {
@@ -221,49 +225,49 @@
         "id": "greek-academy",
         "name": "The Academy",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-aether-bank"
       },
       {
         "id": "greek-academy-court",
         "name": "Plato’s Court",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-aether-bank"
       },
       {
         "id": "greek-academy-gallery",
         "name": "Baudrillard’s Gallery",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-aether-bank"
       },
       {
         "id": "greek-academy-porch",
         "name": "Socrates’ Porch",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-aether-bank"
       },
       {
         "id": "greek-academy-walk",
         "name": "Aristotle’s Walk",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-aether-bank"
       },
       {
         "id": "greek-academy-workshop",
         "name": "Wittgenstein’s Workshop",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-aether-bank"
       },
       {
         "id": "greek-acharnae",
         "name": "Acharnae Market",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-aether-bank"
       },
       {
         "id": "greek-acharnae-stall",
         "name": "The Megarian's Market Stall",
         "kind": "place",
-        "district": "d-greek-acharnae",
+        "district": "d-greek-aether-bank",
         "gate": "place:greek-acharnae-stall"
       },
       {
@@ -271,6 +275,30 @@
         "name": "Acropolis Treasury",
         "kind": "place",
         "district": "d-greek-acropolis"
+      },
+      {
+        "id": "greek-aether",
+        "name": "The Aether Door",
+        "kind": "place",
+        "district": "d-greek-aether-bank"
+      },
+      {
+        "id": "greek-aether-asphodel",
+        "name": "The Asphodel Meadow",
+        "kind": "place",
+        "district": "d-greek-aether-bank"
+      },
+      {
+        "id": "greek-aether-bank",
+        "name": "The Far Bank",
+        "kind": "place",
+        "district": "d-greek-aether-bank"
+      },
+      {
+        "id": "greek-aether-reeds",
+        "name": "The Aether Reed Beds",
+        "kind": "place",
+        "district": "d-greek-aether-bank"
       },
       {
         "id": "greek-ajax-grave",
@@ -351,7 +379,7 @@
         "id": "greek-attic-farm",
         "name": "The Attic Farm",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-aether-bank"
       },
       {
         "id": "greek-aulis",
@@ -369,7 +397,7 @@
         "id": "greek-bird-wilderness",
         "name": "The Hoopoe's Thicket",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-aether-bank"
       },
       {
         "id": "greek-cadmea-street",
@@ -404,7 +432,7 @@
         "id": "greek-colonus",
         "name": "Colonus Grove",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-aether-bank"
       },
       {
         "id": "greek-corinth",
@@ -434,7 +462,7 @@
         "id": "greek-divine-heights",
         "name": "The Divine Heights",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-aether-bank"
       },
       {
         "id": "greek-egypt-tomb",
@@ -446,13 +474,13 @@
         "id": "greek-eleusis",
         "name": "Eleusinian Sanctuary",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-aether-bank"
       },
       {
         "id": "greek-eleusis-lower-precinct",
         "name": "Lower Precinct",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-aether-bank"
       },
       {
         "id": "greek-fates-terrace",
@@ -547,7 +575,7 @@
         "id": "greek-olive-press",
         "name": "Olive Press",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-aether-bank"
       },
       {
         "id": "greek-pagasae",
@@ -744,7 +772,7 @@
         "id": "greek-underworld",
         "name": "The Underworld Landing",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-aether-bank"
       },
       {
         "id": "greek-well",
@@ -756,7 +784,7 @@
         "id": "greek-wine-press",
         "name": "Wine Press",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-aether-bank"
       },
       {
         "id": "hoppycat-signal-jetty",
@@ -875,6 +903,48 @@
       {
         "from": "greek-acropolis",
         "to": "greek-festival",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-aether-asphodel",
+        "to": "greek-aether-bank",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-aether-bank",
+        "to": "greek-aether",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-aether-bank",
+        "to": "greek-underworld",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-aether-reeds",
+        "to": "greek-aether-bank",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-aether",
+        "to": "greek-aether-asphodel",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-aether",
+        "to": "greek-aether-bank",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-aether",
+        "to": "greek-aether-reeds",
         "kind": "exit",
         "gate": null
       },
@@ -1913,6 +1983,18 @@
       },
       {
         "from": "greek-underworld",
+        "to": "greek-aether-bank",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-underworld",
+        "to": "greek-aether-bank",
+        "kind": "route",
+        "gate": "route:greek-underworld>greek-aether-bank"
+      },
+      {
+        "from": "greek-underworld",
         "to": "greek-eleusis-lower-precinct",
         "kind": "exit",
         "gate": null
@@ -2377,6 +2459,36 @@
           ],
           "item": [
             "greek-doom-card"
+          ]
+        }
+      },
+      {
+        "id": "route:greek-underworld>greek-aether-bank",
+        "kind": "route",
+        "title": "The Underworld Landing to The Far Bank",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-jurors-pay,role=actor)"
+            }
+          ]
+        },
+        "words": "the traveler holds Obols",
+        "ids": "the traveler holds greek-jurors-pay",
+        "latch": [],
+        "live": [
+          "holding(item=greek-jurors-pay,role=actor)"
+        ],
+        "follows": "live",
+        "seal": {
+          "kind": "item",
+          "target": "greek-jurors-pay"
+        },
+        "prerequisites": {
+          "item": [
+            "greek-jurors-pay"
           ]
         }
       },
@@ -5066,6 +5178,54 @@
           "item": [
             "greek-olive-sprig",
             "greek-wool-fillets"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-votive-spear",
+        "kind": "item",
+        "title": "Votive Spear appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-burial-performed,value=true)"
+            }
+          ]
+        },
+        "words": "greek-burial-performed is set",
+        "ids": "greek-burial-performed is set",
+        "latch": [
+          "flag(key=greek-burial-performed,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-anoint-polynices",
+            "greek-bury-polynices",
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven"
+          ],
+          "flag": [
+            "greek-burial-performed",
+            "greek-polynices-anointed",
+            "greek-polynices-veiled"
+          ],
+          "item": [
+            "cloth",
+            "greek-agora-olives",
+            "greek-oil-flask",
+            "greek-shelter-blanket",
+            "greek-shovel",
+            "greek-wool-fillets"
+          ],
+          "resident": [
+            "greek-polynices-shade"
+          ],
+          "want": [
+            "greek-antigone",
+            "greek-polynices-shade"
           ]
         }
       },
@@ -16943,7 +17103,85 @@
         "clears": [],
         "chooses": [],
         "gives": [],
-        "retires": []
+        "retires": [
+          "greek-antigone-grave-honey"
+        ]
+      },
+      {
+        "id": "act:greek-polynices-returning-offering",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-polynices-honey-offered,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-antigone-grave-honey,role=actor)"
+            }
+          ]
+        },
+        "words": "greek-polynices-honey-offered is set and the traveler holds Honey",
+        "ids": "greek-polynices-honey-offered is set and the traveler holds greek-antigone-grave-honey",
+        "latch": [
+          "flag(key=greek-polynices-honey-offered,value=true)"
+        ],
+        "live": [
+          "holding(item=greek-antigone-grave-honey,role=actor)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-anoint-polynices",
+            "greek-atreid-aeschylus-refusal",
+            "greek-bury-polynices",
+            "greek-hear-electra-aeschylus",
+            "greek-polynices-grave-offering",
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
+            "greek-story-aeschylus-eumenides-hear",
+            "greek-story-aeschylus-eumenides-second-answer"
+          ],
+          "choice": [
+            "greek-story-aeschylus-eumenides-outcome=second"
+          ],
+          "flag": [
+            "greek-atreid-heard-aeschylus",
+            "greek-burial-performed",
+            "greek-polynices-anointed",
+            "greek-polynices-honey-offered",
+            "greek-polynices-veiled",
+            "greek-story-aeschylus-eumenides-heard"
+          ],
+          "item": [
+            "cloth",
+            "greek-agora-olives",
+            "greek-antigone-grave-honey",
+            "greek-oil-flask",
+            "greek-shelter-blanket",
+            "greek-shovel",
+            "greek-story-aeschylus-eumenides-object",
+            "greek-wool-fillets"
+          ],
+          "resident": [
+            "greek-polynices-shade"
+          ],
+          "want": [
+            "greek-antigone",
+            "greek-polynices-shade"
+          ]
+        },
+        "at": "greek-polynices-hollow",
+        "subject": "greek-antigone",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": [
+          "greek-antigone-grave-honey"
+        ]
       },
       {
         "id": "act:greek-electra-tomb-offering",
@@ -19259,6 +19497,61 @@
         "retires": []
       },
       {
+        "id": "act:greek-sanctuary-burial-honey-supply",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-burial-performed,value=true)"
+            }
+          ]
+        },
+        "words": "greek-burial-performed is set",
+        "ids": "greek-burial-performed is set",
+        "latch": [
+          "flag(key=greek-burial-performed,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-anoint-polynices",
+            "greek-bury-polynices",
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven"
+          ],
+          "flag": [
+            "greek-burial-performed",
+            "greek-polynices-anointed",
+            "greek-polynices-veiled"
+          ],
+          "item": [
+            "cloth",
+            "greek-agora-olives",
+            "greek-oil-flask",
+            "greek-shelter-blanket",
+            "greek-shovel",
+            "greek-wool-fillets"
+          ],
+          "resident": [
+            "greek-polynices-shade"
+          ],
+          "want": [
+            "greek-antigone",
+            "greek-polynices-shade"
+          ]
+        },
+        "at": "greek-sanctuary",
+        "subject": "greek-sanctuary",
+        "on": "wait",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
         "id": "act:greek-antigone-grave-honey-supply",
         "kind": "act",
         "cond": {
@@ -20447,6 +20740,7 @@
           "act:greek-argos-hear-tomb-witness",
           "act:greek-argos-sit-with-cassandra",
           "act:greek-polynices-grave-offering",
+          "act:greek-polynices-returning-offering",
           "act:greek-electra-tomb-offering",
           "act:greek-areopagus-admit-atreid-witnesses",
           "act:greek-areopagus-question-from-tomb",
@@ -20560,7 +20854,9 @@
           "act:greek-anoint-polynices",
           "act:greek-bury-polynices",
           "act:greek-polynices-grave-offering",
+          "act:greek-sanctuary-burial-honey-supply",
           "item:greek-antigone-grave-honey",
+          "item:greek-votive-spear",
           "resident:greek-patroclus",
           "resident:greek-polynices-shade"
         ],
@@ -20568,6 +20864,7 @@
           "resident:greek-cilissa",
           "resident:greek-patroclus",
           "item:greek-story-aeschylus-agamemnon-object",
+          "item:greek-votive-spear",
           "item:greek-antigone-grave-honey"
         ],
         "acts": [
@@ -20584,12 +20881,14 @@
           "act:greek-argos-hear-tomb-witness",
           "act:greek-argos-sit-with-cassandra",
           "act:greek-polynices-grave-offering",
+          "act:greek-polynices-returning-offering",
           "act:greek-electra-tomb-offering",
           "act:greek-areopagus-admit-atreid-witnesses",
           "act:greek-areopagus-question-from-tomb",
           "act:greek-areopagus-question-from-palace",
           "act:greek-farmhouse-departure-loaf-supply",
           "act:greek-mycenae-electra-watch-bread-supply",
+          "act:greek-sanctuary-burial-honey-supply",
           "act:greek-antigone-grave-honey-supply",
           "act:greek-aeschylean-electra-offering-supply"
         ]
@@ -21321,6 +21620,7 @@
           "resident:greek-cilissa",
           "resident:greek-patroclus",
           "item:greek-story-aeschylus-agamemnon-object",
+          "item:greek-votive-spear",
           "item:greek-antigone-grave-honey"
         ],
         "acts": [
@@ -21340,12 +21640,14 @@
           "act:greek-argos-sit-with-cassandra",
           "act:greek-shroud-polynices-woven",
           "act:greek-polynices-grave-offering",
+          "act:greek-polynices-returning-offering",
           "act:greek-electra-tomb-offering",
           "act:greek-areopagus-admit-atreid-witnesses",
           "act:greek-areopagus-question-from-tomb",
           "act:greek-areopagus-question-from-palace",
           "act:greek-farmhouse-departure-loaf-supply",
           "act:greek-mycenae-electra-watch-bread-supply",
+          "act:greek-sanctuary-burial-honey-supply",
           "act:greek-antigone-grave-honey-supply",
           "act:greek-aeschylean-electra-offering-supply"
         ]
@@ -21371,10 +21673,12 @@
         ],
         "clearedBy": [],
         "readBy": [
-          "act:greek-antigone-grave-honey-supply"
+          "act:greek-antigone-grave-honey-supply",
+          "act:greek-polynices-returning-offering"
         ],
         "gates": [],
         "acts": [
+          "act:greek-polynices-returning-offering",
           "act:greek-antigone-grave-honey-supply"
         ]
       },
@@ -21394,6 +21698,7 @@
           "resident:greek-cilissa",
           "resident:greek-patroclus",
           "item:greek-story-aeschylus-agamemnon-object",
+          "item:greek-votive-spear",
           "item:greek-antigone-grave-honey"
         ],
         "acts": [
@@ -21411,12 +21716,14 @@
           "act:greek-argos-hear-tomb-witness",
           "act:greek-argos-sit-with-cassandra",
           "act:greek-polynices-grave-offering",
+          "act:greek-polynices-returning-offering",
           "act:greek-electra-tomb-offering",
           "act:greek-areopagus-admit-atreid-witnesses",
           "act:greek-areopagus-question-from-tomb",
           "act:greek-areopagus-question-from-palace",
           "act:greek-farmhouse-departure-loaf-supply",
           "act:greek-mycenae-electra-watch-bread-supply",
+          "act:greek-sanctuary-burial-honey-supply",
           "act:greek-antigone-grave-honey-supply",
           "act:greek-aeschylean-electra-offering-supply"
         ]
@@ -21506,6 +21813,7 @@
           "act:greek-argos-hear-tomb-witness",
           "act:greek-argos-sit-with-cassandra",
           "act:greek-polynices-grave-offering",
+          "act:greek-polynices-returning-offering",
           "act:greek-electra-tomb-offering",
           "act:greek-furies-welcome-offering",
           "act:greek-areopagus-admit-atreid-witnesses",
@@ -22758,7 +23066,8 @@
           "act:greek-story-aristophanes-clouds-first-answer",
           "act:greek-story-aristophanes-clouds-second-answer",
           "act:greek-story-aristophanes-frogs-first-answer",
-          "act:greek-story-aristophanes-frogs-second-answer"
+          "act:greek-story-aristophanes-frogs-second-answer",
+          "route:greek-underworld>greek-aether-bank"
         ]
       },
       {
@@ -22860,18 +23169,29 @@
         "readBy": []
       },
       {
+        "id": "greek-votive-spear",
+        "name": "Votive Spear",
+        "holder": "greek-battlefield",
+        "home": "greek-battlefield",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
         "id": "greek-antigone-grave-honey",
         "name": "Honey",
         "holder": "greek-sanctuary",
         "home": "greek-sanctuary",
         "consumedBy": [
           "greek-atreid-aeschylus-hearing",
-          "greek-atreid-aeschylus-refusal"
+          "greek-atreid-aeschylus-refusal",
+          "greek-polynices-grave-offering",
+          "greek-polynices-returning-offering"
         ],
         "readBy": [
           "act:greek-atreid-aeschylus-hearing",
           "act:greek-atreid-aeschylus-refusal",
-          "act:greek-polynices-grave-offering"
+          "act:greek-polynices-grave-offering",
+          "act:greek-polynices-returning-offering"
         ]
       }
     ],
@@ -23682,10 +24002,21 @@
         "place:greek-polynices-hollow",
         "resident:greek-antigone"
       ],
+      "act:greek-polynices-returning-offering": [
+        "flag:greek-polynices-honey-offered",
+        "item:greek-antigone-grave-honey",
+        "place:greek-polynices-hollow",
+        "resident:greek-antigone"
+      ],
       "act:greek-return-water-jar": [
         "item:greek-water-jar",
         "place:greek-courtyard",
         "resident:greek-baker"
+      ],
+      "act:greek-sanctuary-burial-honey-supply": [
+        "flag:greek-burial-performed",
+        "place:greek-sanctuary",
+        "resident:greek-sanctuary"
       ],
       "act:greek-seven-gates-refuge-bread-supply": [
         "choice:greek-story-aeschylus-seven-thebes-outcome=second",
@@ -25090,6 +25421,9 @@
         "item:greek-story-sophocles-philoctetes-object",
         "resident:greek-odysseus"
       ],
+      "item:greek-votive-spear": [
+        "flag:greek-burial-performed"
+      ],
       "item:greek-wine-skin": [
         "item:greek-grapes",
         "resident:greek-wine-press"
@@ -25272,6 +25606,10 @@
       ],
       "route:greek-sanctuary>greek-fates-terrace": [
         "place:greek-fates-terrace",
+        "resident:undefined"
+      ],
+      "route:greek-underworld>greek-aether-bank": [
+        "item:greek-jurors-pay",
         "resident:undefined"
       ],
       "topic:greek-ajax-account-appeal": [

@@ -70,6 +70,25 @@ pub(super) fn current_revision(id: &str) -> i64 {
     revision(packs(), id)
 }
 
+pub(super) fn enqueue_earned(c: &rusqlite::Connection, earned: &Value) -> Result<()> {
+    let allowed = setting("COSYWORLD_ART_PACKS");
+    for (id, tier) in earned.as_object().into_iter().flatten() {
+        let Some(tier) = tier
+            .as_str()
+            .filter(|name| TIERS.iter().any(|(_, t)| t == name))
+        else {
+            continue;
+        };
+        if let Some(("avatar", data, _)) = card(packs(), &allowed, id) {
+            super::art_dynamic::enqueue(
+                c, id, &format!("form-{tier}"), current_revision(id), "avatar", data,
+                &format!("The same person, grown into their {tier} form. Preserve their face and recognizable dress."),
+            )?;
+        }
+    }
+    Ok(())
+}
+
 fn held_state(item: &Value) -> Vec<String> {
     let mut state: Vec<String> = item
         .as_object()
@@ -182,7 +201,7 @@ pub(super) struct Draw {
     skip: Vec<String>,
 }
 
-type Job = (&'static str, Value, String, String, i64, i64);
+pub(super) type Job = (&'static str, Value, String, String, i64, i64);
 
 fn prepare(state: &AppState, user: &str, input: &Draw, now: i64) -> Result<Job> {
     super::valid_id(&input.world)?;
@@ -224,7 +243,7 @@ fn prepare(state: &AppState, user: &str, input: &Draw, now: i64) -> Result<Job> 
     Ok((kind, data.clone(), slot, words, day, current))
 }
 
-async fn paint(
+pub(super) async fn paint(
     state: &AppState,
     user: &str,
     card: &str,

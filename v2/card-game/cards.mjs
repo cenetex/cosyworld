@@ -1,3 +1,4 @@
+import { FAR_BANK, FARE, LANDING, aetherShade } from "./rules.mjs";
 import { journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
@@ -64,6 +65,8 @@ export function availableCards(world) {
       (!world.controlledActors?.includes(id) ||
         world.presentActors?.includes(id)),
   );
+  const shade = aetherShade(world, player);
+  if (shade && !cast.includes(shade)) cast.push(shade);
   cast.sort((a, b) => Number(b === player) - Number(a === player));
   const after = (holder) =>
     items
@@ -185,11 +188,13 @@ export function asleepReason(world, selected) {
 // only that it is shut.
 export const LOCKED_BOX = "A locked box.";
 export function lockWords(world, id, known = () => false, limit = Infinity) {
+  const actor = currentActor(world);
+  if (id === FAR_BANK && world.actors[actor]?.place === LANDING && rootHolder(world, FARE) !== actor)
+    return known(FARE) ? "Bring the Obols to the boat." : "Bring the fare to the boat.";
   const box = shutBox(world, id);
   if (!box) return null;
   const academy = academyQuestText(world, id);
   if (academy) return academy;
-  const actor = currentActor(world);
   const curse = curseOffer(world, actor, id);
   if (curse) return `Accept ${theName(curse.card)}`;
   const text = joinWants(
@@ -325,7 +330,8 @@ function selectionPlay(world, selected, available = availableCards(world)) {
       return result(actions.find((a) => a.kind === "accept" && a.label === "Collect" && a.tarot !== undefined) || find("guard") || wait);
     if (people[id])
       return result(
-        find("bury", null, id) ||
+        actions.find((a) => a.ritual === "polynices" && a.kind === "accept" && a.target === id) ||
+          find("bury", null, id) ||
           find("talk", null, id) ||
           find("attack", null, id),
         sealedReason(world, id) ||
@@ -406,7 +412,8 @@ function selectionPlay(world, selected, available = availableCards(world)) {
   if (item && location)
     return result(
       location === here
-        ? find("shrine", item, here) ||
+        ? actions.find((a) => a.ritual === "polynices" && a.item === item && a.target === here) ||
+            find("shrine", item, here) ||
             actions.find((a) => a.kind === "expedition" && a.item === item && a.cards.includes(here)) ||
             find("drop", item, here) ||
             (rootHolder(world, item) !== currentActor(world)

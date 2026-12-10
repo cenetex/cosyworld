@@ -20,6 +20,14 @@ export function recordConversation(s, event, current = true) {
   }
   if (current) row.company = event.seq;
 }
+export function hearShade(s, a, here, witnesses, addLog) {
+  s.actors[a.actor].lastTalk = s.turn;
+  addLog(s, "World", a.text, {
+    kind: "action", verb: "talk", actorId: a.actor, targetId: a.target,
+    fromLocationId: here, locationId: here, witnesses: [...new Set([...witnesses, a.target])],
+  });
+  recordConversation(s, s.log.at(-1));
+}
 export function installConversations(s) {
   if (s.conversations !== undefined) return;
   s.conversations = [];

@@ -1,3 +1,4 @@
+import { POLYNICES_GRAVE, polynicesRitual } from "./rules.mjs";
 import { showActionBeatNote } from "./action-beat-note.mjs";
 import {
   playButtonLabel,
@@ -730,19 +731,17 @@ export function createActionPanel({
       row.firstElementChild.setAttribute("aria-label", sentence);
       row.firstElementChild.textContent = "";
     }
-    const idle = !row.querySelector("button:not([data-blocked])");
-    const draw =
-      !rested && idle && viewed && !cardIsCovered(viewed) && elysiumPortrait.drawings.button(world, viewed);
-    if (draw?.press) {
-      const button = node("button", draw.label, "card-primary");
-      button.type = "button";
-      button.dataset.draw = viewed;
-      button.onclick = draw.press;
-      row.replaceChildren(button);
-      cardTapHint(button, draw.label);
-    }
     const note = document.querySelector(".action-beat-note");
     let noteText = "";
+    if (!closed && viewed === POLYNICES_GRAVE) {
+      const { level, offering, acceptedBy } = polynicesRitual(world);
+      if (level >= 3) {
+        let next = "";
+        if (!world.polynicesRitual) next = "Waiting for the server’s ritual";
+        else if (offering) next = acceptedBy.includes(actor) ? `Bring ${nameOf(offering)}` : "Seek his shade beyond the river";
+        noteText = [`Grave level ${level}`, levelTier(level).label, next].filter(Boolean).join(" · ");
+      }
+    }
     if (abandonQuest) {
       panel.dataset.tier = "danger";
       panel.style.setProperty("--tier-color", "var(--danger)");
