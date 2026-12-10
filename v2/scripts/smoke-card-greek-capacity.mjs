@@ -10,6 +10,7 @@ import { chromium } from "playwright";
 import { encodeSave } from "../card-game/world.mjs";
 import { humanAvatarIds } from "../card-game/human-cast.mjs";
 import { courseToward, learnLane } from "../card-game/pack-transport.mjs";
+import { DAYLIGHT_TURNS, isNight } from "../card-game/daylight.mjs";
 import { greekTravelTargets } from "../../test/helpers/greek-travel.mjs";
 import { stowProvisions } from "../../test/helpers/provisions.mjs";
 import {
@@ -252,6 +253,15 @@ try {
         if (here.actions.some((a) => a.kind === "course" && a.target === lane))
           await step("course", lane);
         else await step("wait");
+      }
+      for (let n = 0; n < DAYLIGHT_TURNS; n++) {
+        const here = await view(vale);
+        if (
+          !isNight(here.world) ||
+          here.actions.some((a) => a.kind === "move" && a.target === target)
+        )
+          break;
+        await step("wait");
       }
       await step("move", target);
       assert.equal((await view(vale)).world.actors.vale.place, target);

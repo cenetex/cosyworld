@@ -118,7 +118,15 @@ try {
   await play("station");
   await play("bell", "take");
   assert.equal((await state()).items.bell.holder, "vale");
-  await play("pond");
+  await ready();
+  await clearSelection(page);
+  await selectCard(page, "lamp");
+  await ready();
+  await selectCard(page, "pond");
+  await page.locator("#card-actions .card-primary").click();
+  await ready();
+  assert.equal((await state()).actors.vale.place, "pond");
+  assert.equal((await state()).items.lamp.lit, true);
   // Holding the Bell at the pond opens the clearing; there is no ring.
   assert.equal(await page.locator('[data-card="bell"] .state').count(), 0);
   await page.reload();

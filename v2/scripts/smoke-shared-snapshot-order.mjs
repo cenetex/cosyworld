@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import { dispatchShared } from "../card-game/shared-world.mjs";
-import { createWorld, encodeSave } from "../card-game/world.mjs";
+import { createWorld, encodeSave, holdChoice } from "../card-game/world.mjs";
 import { readyActionButton, selectCard } from "./card-browser-helpers.mjs";
 
 const server = createServer();
@@ -320,9 +320,12 @@ async function checkPlayRecovery(width, scenario) {
 try {
   for (const width of [1440, 390]) await checkClockFocus(width);
   for (const width of [1440, 390]) {
+    const start = createWorld();
+    start.items.lamp.holder = "vale";
+    holdChoice(start, "vale", { item: "lamp", revision: start.revision });
     let world = dispatchShared({
       op: "create",
-      save: encodeSave(createWorld()),
+      save: encodeSave(start),
     }).world;
     const view = () =>
       dispatchShared({

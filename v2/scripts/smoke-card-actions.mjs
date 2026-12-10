@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium, webkit } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
-import { createWorld, encodeSave } from "../card-game/world.mjs";
+import { createWorld, encodeSave, holdChoice } from "../card-game/world.mjs";
 import {
   actionLabel,
   focusedHandCard,
@@ -441,9 +441,13 @@ try {
     assert.equal(await page.locator(".card-more").count(), 0);
     await shot("stacks");
     const beforeTrade = await state();
+    const lamplit = meeting();
+    holdChoice(lamplit, "vale", { item: "lamp", revision: lamplit.revision });
+    await load(lamplit);
     // Only one place is chosen: a second replaces the first and keeps Pip.
     await selectCard(page, "moth");
-    await selectCard(page, "station");
+    await selectCard(page, "behind-station");
+    assert.deepEqual(await chosen(), ["behind-station", "moth"]);
     await selectCard(page, "pond");
     assert.deepEqual(await chosen(), ["moth", "pond"]);
     assert.deepEqual(await labels(), ["Invite Pip along"]);
@@ -457,6 +461,7 @@ try {
     assert.deepEqual(await labels(), []);
     assert.equal(await card("pond").isVisible(), true);
     await page.keyboard.press("Escape");
+    await load(meeting());
     const beforePersonScroll = await page
       .locator("#hand")
       .evaluate((hand) => hand.scrollLeft);
@@ -511,7 +516,7 @@ try {
     assert.equal(await page.locator('.card[aria-pressed="true"]').count(), 2);
     const chosenState = await state();
     assert.equal(chosenState.actors.vale.heldItem, "lamp");
-    assert.equal(chosenState.items.lamp.lit, true);
+    assert.equal(chosenState.items.lamp.lit, false);
     assert.equal(
       chosenState.turn,
       before.turn,
@@ -522,10 +527,7 @@ try {
       before.log,
       "holding an item creates no beat",
     );
-    assert.deepEqual(chosenState.items, {
-      ...beforeTrade.items,
-      lamp: { ...beforeTrade.items.lamp, lit: true },
-    });
+    assert.deepEqual(chosenState.items, beforeTrade.items);
     await shot("trade");
     await page.locator("#card-actions button").click();
     assert.equal(await card("vale").isDisabled(), false);
@@ -693,13 +695,17 @@ try {
       assert.equal((await state()).turn, turn, "a reason plays nothing");
       assert.equal(await actionLabel(reason), LAMP_ALONE);
       await page.keyboard.press("Escape");
+      await selectCard(page, "lamp");
+      assert.deepEqual(await chosen(), []);
       await selectCard(page, "moth");
+      assert.deepEqual(await labels(), ["Talk"]);
       await page.locator('#card-actions [data-revealing="false"]').click();
       assert.equal(await focusedHandCard(page), "moth", "a play leaves focus on its card");
       await ready();
       assert.equal((await state()).turn, turn + 1);
       await page.keyboard.press("Escape");
-      await selectCard(page, "pond");
+      for (const id of ["vale", "lamp", "pond"]) await selectCard(page, id);
+      assert.deepEqual(await chosen(), ["lamp", "pond"]);
       await page.locator('#card-actions [data-revealing="false"]').click();
       assert.equal(await focusedHandCard(page), "pond", "a queued play leaves focus on its card");
       await page.waitForFunction(
