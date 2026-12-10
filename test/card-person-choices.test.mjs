@@ -11,6 +11,7 @@ import {
   packTalkChoice,
 } from "../v2/card-game/pack-registry.mjs";
 import { rangeOf } from "../v2/card-game/resident-home.mjs";
+import { equipTrailLamp } from "./helpers/greek-travel.mjs";
 import { lifeWorld } from "./helpers/world-life.mjs";
 
 const choices = packDefinitions.flatMap((pack) =>
@@ -107,6 +108,7 @@ describe("roamers cross pack borders", () => {
     s.crossings[crossing.id].discovered = true;
     const walker = roamerOf(packIdOf(crossing.from));
     s.actors[walker].place = crossing.from;
+    equipTrailLamp(s, walker);
     expect(exits(s, crossing.from, walker)).toContain(crossing.to);
   });
 });

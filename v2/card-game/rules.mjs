@@ -32,6 +32,7 @@ export { homeOf } from "./world/home.mjs";
 export { residentForm, fateTraits, voiced } from "./world/forms.mjs";
 export { burialPlace, corpseAt, foresight, shadeUnseen } from "./world/prophecy.mjs";
 export { fateCardIds, fateCardOf, fateName } from "./world/fate-cards.mjs";
+export { shuffleJourney } from "./world/journey-rooms.mjs";
 export { stepGoal } from "./world/lock-goals.mjs";
 export { curseOffer, placeWant } from "./world/offers.mjs";
 export {
@@ -42,6 +43,10 @@ export {
   placeDesireOf,
   placeLevelOf,
 } from "./world/ecosystem.mjs";
+export { pondLampLoanOpen } from "./pond-lamp-loan.mjs";
+export { alwaysDaylit, nightTrailDarkness, unlitPath } from "./world/trail-light.mjs";
+export { visibleExits } from "./world/geography.mjs";
+export { carriesTravelLamp, hasTravelLight } from "./world/items.mjs";
 export { placeCraftOutput } from "./pack-items.mjs";
 export { rumourWords } from "./world/rumours.mjs";
 export {
@@ -49,10 +54,12 @@ export {
   MAX_WILDERNESS_DEPTH,
   activeExpedition,
   currentExpeditionLayer,
+  isWildernessRoom,
   journeyWays,
   wildernessSpread,
   rescueGuard,
   wildernessGateExits,
+  wildernessDoorNeedsLamp,
 } from "./world/wilderness.mjs";
 export {
   UNKNOWN,
@@ -111,7 +118,7 @@ export {
   carryLocalProgress,
   retiredSave,
 } from "./legacy-saves.mjs";
-export { levelTier, tiers, trackLevel } from "./level-tiers.mjs";
+export { isNight, levelTier, tiers, trackLevel } from "./level-tiers.mjs";
 export { lifeFacts, nameIn } from "./life.mjs";
 export { PLACE_MEMORY_LIMIT, RECENT_PLACE_DEEDS, dreamAt, newMemories, profiles, witnessedBy, witnessedDialogue } from "./memory.mjs";
 export {
@@ -156,6 +163,7 @@ export {
   conditionMet,
   crossingOpen,
   hasTemperament,
+  runHash,
   variantOf,
 } from "./pack-rules.mjs";
 export { laneProblems } from "./pack-schema.mjs";

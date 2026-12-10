@@ -166,6 +166,8 @@ it("rejects duplicate or ambiguous authored quest stages", () => {
 
 it("walks the full return, introduces both residents at home, then keeps the unlock", () => {
   let s = fixture();
+  // Raven will travel with the friend who brought her keepsakes back.
+  s.actors[raven].trust.vale = 2;
   expect(packPeople[rati]).toMatchObject({ home });
   for (const [step, [kind, target]] of route.entries()) {
     s = act(s, kind, target);
@@ -188,7 +190,8 @@ it("walks the full return, introduces both residents at home, then keeps the unl
   s = act(s, "take", id("glass"));
   expect(entityActive(s, raven)).toBe(true);
   expect(reservedItem(s, id("glass"))).toBe(false);
-  expect(s.actors[raven].place).not.toBe(home);
+  s = actOn(s, (a) => a.kind === "accompany" && a.target === raven && a.destination === id("dispatch-window"));
+  expect(s.actors[raven].place).toBe(id("dispatch-window"));
 });
 
 it("keeps opening and pack meetings aligned when arrival wakes RATi", () => {

@@ -576,7 +576,7 @@ fn a_line_ends_on_what_the_speaker_perceives() {
     // L1: talking selects Myrto as a speaker; she hears Pip ask.
     let myrto = view("harbor talk with Myrto", "greek-shipmaster");
     assert!(myrto.ends_with(
-        "Worn stone steps rise under my sandals; water slaps the landing. Vale's Lamp is burning. \
+        "Worn stone steps rise under my sandals; water slaps the landing. Vale's Lamp is unlit. \
          Pip asks Vale for the Lamp. Vale keeps it for now. \
          Vale, the Lamplighter is right here; I'm talking with them. \
          Pip goes by they/them, The Bard by he/him."
@@ -598,7 +598,7 @@ fn a_line_ends_on_what_the_speaker_perceives() {
     );
     assert!(view("P4 alone at the pond", "vale").ends_with(
         "Pip was here last time I came. Wet reeds brush my legs; water laps at cold stones, \
-         and moth wings tick past. My Lamp is unlit. I'm alone here."
+         and moth wings tick past. My Lamp is burning. I'm alone here."
     ));
     // An older tab sends no perception: the earlier view, unchanged.
     let (_, harbor, _) = cases

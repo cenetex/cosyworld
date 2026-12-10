@@ -332,7 +332,8 @@ describe("card standoffs", () => {
     expect(legalActions(s).some((a) => a.kind === "move")).toBe(false);
     s = act(s, "wait");
     expect(s.standoffs).toEqual([]);
-    s = act(s, "move", "pond");
+    s = act(s, "move", "behind-station");
+    expect(s.actors.vale.place).toBe("behind-station");
     expect(s.items.lamp.holder).toBe("moth");
   });
   it("has no bystanders: anyone present joins at the next play", () => {
@@ -467,10 +468,7 @@ describe("card standoffs", () => {
 describe("standoff endings", () => {
   // A player who keeps Striking or Bracing keeps a threat open by choice, so
   // the long run mixes fighting with standing down. Residents follow their
-  // own plans, and every standoff still ends within a few rounds. Each play
-  // clones and validates the whole world (66 actors, ~300 KB by turn 150),
-  // so one seed of 150 plays takes ~0.6 s locally and a few seconds on a
-  // busy runner. Each seed is its own test so none nears the 10 s default.
+  // own plans, and every standoff still ends within a few rounds.
   const seeds = [1, 4];
   it.each(seeds)(
     "never leaves a standoff open in long runs (seed %i)",
@@ -560,8 +558,7 @@ const lastBlow = (s, challenger, defender, item, loserResolve = 1) => {
   s.turn = s.revision = Math.max(1, s.turn);
   return s;
 };
-// Moth strikes Vale's last resolve as Vale strikes at the station. Any
-// other play from Vale would end the standoff first.
+// Vale must strike to keep the standoff open for Pip’s final blow.
 const valeFalls = (s) => {
   s.actors.vale.place = s.actors.moth.place = "station";
   s.items.lamp.holder = "vale";

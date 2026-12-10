@@ -214,8 +214,9 @@ it("sends an abandoned Wayfinder back Behind the Station when the last traveler 
 it("weaves the bridge only while the lamp's uncovered flame is at the Spiral", () => {
   let s = fixture(spiral);
   s.items.lamp.holder = "vale";
-  setLampFuel(s, 8, spiral);
+  setLampFuel(s, 8, ledge);
   holdChoice(s, "vale", { item: "lamp", revision: s.revision });
+  expect(s.items.lamp.fuelRooms).toBe(2);
   expect(moves(s)).toContain(observatory);
   expect(backdrop(spiral, s)).toBe("./assets/elysium/gold-spiral-open.png");
 

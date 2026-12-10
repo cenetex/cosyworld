@@ -1,10 +1,7 @@
-import { locationWeather, DAYLIGHT_TURNS, packPlaces } from "./rules.mjs";
-export { DAYLIGHT_TURNS };
-
-// Painted Greek and Willows places share the saved world clock.
-// Night is every other block of DAYLIGHT_TURNS on the saved world clock.
-export const isNight = (world) =>
-  Math.floor((world?.turn ?? 0) / DAYLIGHT_TURNS) % 2 === 1;
+import { locationWeather, DAYLIGHT_TURNS, isNight, packPlaces, alwaysDaylit } from "./rules.mjs";
+export { DAYLIGHT_TURNS, isNight };
+export const sceneLightTurn = (place, turn) =>
+  alwaysDaylit(place) ? DAYLIGHT_TURNS / 2 : turn;
 // Dark mist: night, and mist on the ship's deck.
 export const darkMist = (world) =>
   isNight(world) && locationWeather(world, "greek-ship")?.condition === "mist";

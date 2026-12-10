@@ -18,7 +18,7 @@ function fixture() {
 }
 const ways = (s, actor = "vale") => exits(s, "station", actor);
 const rear = "behind-station";
-const roads = ["pond", rear];
+const roads = [rear];
 const boardy = "boardyai-parlour";
 const open = (s, item) => {
   s.items[item].holder = "station";
@@ -65,7 +65,7 @@ it("settles a real closing play without displacing another admitted exit", () =>
   expect(taken.ok, taken.error).toBe(true);
   s = taken.state;
   expect(ways(s)).toEqual([...roads, "train"]);
-  const move = legalActions(s).find((a) => a.kind === "move" && a.target === "pond");
+  const move = legalActions(s).find((a) => a.kind === "move" && a.target === rear);
   const moved = play(s, move);
   expect(moved.ok, moved.error).toBe(true);
   expect(ways(moved.state)).toEqual([...roads, "pavilion"]);

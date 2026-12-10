@@ -221,6 +221,8 @@ test("leaving the pond before placing the lamp cannot complete the arrangement",
   let s = selectLamp(pond(), "cloth");
   s = act(s, { kind: "move", target: "station" });
   s = act(s, { kind: "drop", item: "lamp", target: "station" });
+  assert(!exits(s, "station", "vale").includes("pond"));
+  s = selectLamp(act(s, { kind: "take", item: "lamp" }), "lamp");
   s = act(s, { kind: "move", target: "pond" });
   visible(s, false);
 });

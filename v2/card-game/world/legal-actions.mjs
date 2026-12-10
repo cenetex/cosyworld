@@ -40,9 +40,9 @@ import {
   packItemActions,
 } from "./pack-hooks.mjs";
 import { wayfinderPassage } from "./elysium-travel.mjs";
-import { hasSpace as hasItemSpace, itemPlace, rootHolder } from "./items.mjs";
+import { carriesTravelLamp, hasSpace as hasItemSpace, itemPlace, rootHolder } from "./items.mjs";
 import { reflectionsFrom, senses, sensesFor } from "./senses.mjs";
-import { exits } from "./geography.mjs";
+import { exits, visibleExits } from "./geography.mjs";
 import { tarotActions } from "./arcana.mjs";
 import { boxAccepts, offer, placeOffer, residentOffers } from "./offers.mjs";
 import { aetherShade } from "./aether.mjs";
@@ -154,7 +154,11 @@ export function legalActions(s, actor = currentActor(s)) {
     )?.verb === "wait"
   )
     out.push(sleep);
-  if (!lockedByFight) for (const to of exits(s, here, actor, null, true)) {
+  const solo = lockedByFight ? [] : exits(s, here, actor, null, true);
+  const bearer = s.items.lamp.holder;
+  const canInviteBearer = !lockedByFight && company.includes(bearer) && carriesTravelLamp(s, bearer);
+  const paths = canInviteBearer ? visibleExits(s, here, actor, true) : solo;
+  for (const to of paths) {
     if (departureWaits(s, actor, to)) continue;
     if (packBlocksMove(s, here, to, actor)) continue;
     // A course card aboard a docked ship sets the voyage for everyone aboard.
@@ -183,7 +187,7 @@ export function legalActions(s, actor = currentActor(s)) {
     const human = controlledByHuman(s, actor);
     for (const other of company.filter(
       (id) =>
-        !wayfinderPassage(here, to) &&
+        (solo.includes(to) || id === bearer) && !wayfinderPassage(here, to) &&
         (!crossing?.guides || canGuideCrossing(s, crossing, actor, id)) &&
         (crossing?.travelers !== "player" || human) &&
         (!transportPlace(here) ||
@@ -205,7 +209,7 @@ export function legalActions(s, actor = currentActor(s)) {
       request.key += `:${to}`;
       out.push(request);
     }
-    if (crossing?.guides && !crossing.guides.includes(actor)) continue;
+    if (!solo.includes(to) || (crossing?.guides && !crossing.guides.includes(actor))) continue;
     out.push(
       offer(
         "move",

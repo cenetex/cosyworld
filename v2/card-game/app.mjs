@@ -108,7 +108,7 @@ import { rememberLocalUpgrades, wearLocalUpgrades } from "./scarves.mjs";
 import { carryUpgrades } from "./local-carry.mjs";
 import { coveredText, coveredTextReader, markWaking } from "./speech-knowledge.mjs";
 import { battleMusicDue } from "./music-cues.mjs";
-import { watchListenerTable } from "./listener-reading.mjs";
+import { dreamHandChoices, watchListenerTable } from "./listener-reading.mjs";
 import { createTableAudio } from "./table-audio.mjs";
 import { recedeBackdrop } from "./combat-backdrop.mjs";
 import { createCharacterSpeech, createVoiceHistory, voicedLine as voicedSceneLine, voiceLineIdentity } from "./character-speech.mjs";
@@ -1753,6 +1753,7 @@ const {
   choose,
   dropQueuedPlay,
   returnToLive: () => dialogueStack.returnToLive(),
+  dreamReady: () => document.body.dataset.listenerReadingTable === "choice" && !playQueue.pending && (!sharedSession || !ownPlayInFlight()),
   commitAction,
   render: () => render(),
 });
@@ -2077,10 +2078,9 @@ function render() {
   listenerCardHeld = listenerCardPending();
   const newOffer = !previousOffer && visibleListenerCard();
   const tarots = levelCards(world);
-  const dreamChoices = tarots.filter((card) => card.choice && card.dream), dreamHand = dreamChoices.map(entryIdOf);
+  const dreamChoices = dreamHandChoices(world, currentActor(world), tarots), dreamHand = dreamChoices.map(entryIdOf);
   const dreaming = dreamHand.length > 0;
-  const wasDreaming = document.body.dataset.cardSpread === "dream";
-  if (dreaming !== wasDreaming) {
+  if (dreaming !== (document.body.dataset.cardSpread === "dream")) {
     quietExits = true;
     if (dreaming) document.body.dataset.cardSpread = "dream";
     else delete document.body.dataset.cardSpread;

@@ -14,6 +14,7 @@ import {
   personalRouteOpen,
   validatePackDefinition,
 } from "../v2/card-game/pack-registry.mjs";
+import { settleLamp } from "../v2/card-game/lamp-state.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { act, reload } from "./helpers/play.mjs";
 
@@ -29,6 +30,8 @@ afterEach(() => {
 function start() {
   const s = createWorld();
   s.turn = s.revision = 36;
+  s.items.lamp.holder = hollow;
+  settleLamp(s);
   s.actors.vale.place = s.actors[antigone].place = field;
   s.crossings["pond-greek-harbor"].discovered = true;
   s.packs[pack.id].met[shade] = 35;

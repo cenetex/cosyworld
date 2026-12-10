@@ -154,7 +154,7 @@
     "lamp": {
       "name": "Lamp",
       "startLevel": 19,
-      "text": "An oil lamp with soot-darkened glass.",
+      "text": "An oil lamp with soot-darkened glass. Hold it uncovered on dark paths. Its flame rests in the light. Spare oil refills it when it runs dry.",
       "valueRules": [{ "when": [{ "item": "lamp", "field": "fuel", "max": 0 }], "add": -5 }]
     },
     "oil": {

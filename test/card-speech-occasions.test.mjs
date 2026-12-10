@@ -98,7 +98,7 @@ describe("speech occasions", () => {
   it("captions only the opening and a first arrival", () => {
     let s = createWorld();
     expect(occasions(s)).toMatchObject({ occasion: "opening", scenery: true });
-    s = act(s, "move", "pond");
+    s = act(s, "move", "behind-station");
     expect(occasions(s)).toMatchObject({
       occasion: "new_place",
       speakers: [],
@@ -123,7 +123,7 @@ describe("speech occasions", () => {
     s = act(reload(s), "wait");
     expect(occasions(s).speakers).toEqual([]);
     s = act(createWorld(), "wait");
-    s = act(act(s, "move", "pond"), "move", "station");
+    s = act(act(s, "move", "behind-station"), "move", "station");
     expect(occasions(act(s, "wait")).speakers).toEqual(["vale"]);
   });
 

@@ -30,6 +30,7 @@ function together() {
   const world = createWorld();
   world.actors.moth.place = "station";
   world.items.lamp.holder = "vale";
+  holdChoice(world, "vale", { item: "lamp", revision: world.revision });
   world.actors.moth.want = { kind: "place", target: "pond", since: 0, refusals: 0 };
   return world;
 }
@@ -143,7 +144,7 @@ describe("accompany card requests", () => {
       before = encodeSave(start);
     const world = request(start, "moth", "pond");
     expect(world.turn).toBe(1);
-    expect(world.revision).toBe(1);
+    expect(world.revision).toBe(start.revision + 1);
     expect(world.actors.vale.place).toBe("pond");
     expect(world.actors.moth.place).toBe("pond");
     expect(world.actors.keeper.place).toBe("station");
@@ -187,8 +188,9 @@ describe("accompany card requests", () => {
   });
   it("asks to collect a wanted item here before leaving it behind", () => {
     const start = wantsLamp(together());
+    holdChoice(start, "vale", { item: null, revision: start.revision });
     start.items.lamp.holder = "station";
-    const world = request(start, "moth", "pond");
+    const world = request(start, "moth", "behind-station");
     expect(reply(world).accepted).toBe(false);
     expect(world.items.lamp.holder).toBe("station");
     expect(wait(world).items.lamp.holder).toBe("moth");

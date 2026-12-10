@@ -274,14 +274,13 @@ describe("the DREAM card", () => {
       turn: 48,
       anchor: 9.5,
       text: "A box.",
-      companion: { id: "lamp", revealed: 0.4 },
     });
     expect(read.line).toMatchObject({
       speaker: "Dream",
       text: "A box.",
       silent: true,
     });
-    expect(read.companion).toEqual({ id: "lamp", revealed: 0.4 });
+    expect(read).not.toHaveProperty("companion");
   });
 
   it("stays in the beat stack after the wake", () => {

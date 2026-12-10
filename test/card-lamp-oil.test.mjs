@@ -92,9 +92,12 @@ describe("lamp oil pours by itself and goes home", () => {
     expect(s.items.lamp.history.at(-1)).toBe(`Turn ${entry.turn}: ${hubPour}`);
     expect(reload(s)).toEqual(s);
 
-    Object.assign(s.items.lamp, dry);
-    for (const target of ["pond", "station", "pond", "station"])
-      s = act(s, { kind: "move", target });
+    for (let visit = 0; visit < 3; visit++) {
+      holdChoice(s, "vale", { item: "lamp", revision: s.revision });
+      s = act(s, { kind: "move", target: "pond" });
+      holdChoice(s, "vale", { item: null, revision: s.revision });
+      s = act(s, { kind: "move", target: "station" });
+    }
     expect(lampDry(s)).toBe(true);
     expect(shining(s)).toBe(false);
     expect(refuels(s)).toHaveLength(1);

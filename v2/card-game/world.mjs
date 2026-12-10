@@ -189,7 +189,7 @@ export { rootHolder, itemPlace, shining };
 export const carried = (s, actor) => carriedItems(s, actor, ids);
 import { reflectionOpen, senses, sensesFor } from "./world/senses.mjs";
 export { reflectionOpen, senses, sensesFor };
-import { placeText, exits, sealedWays } from "./world/geography.mjs";
+import { placeText, exits, sealedWays, visibleExits } from "./world/geography.mjs";
 export { placeText, exits, sealedWays };
 import {
   atticInterior,
@@ -794,7 +794,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
         profile: weaponProfile(weapon),
         transfer,
         remember,
-        routeBetween,
       });
       text += outcome.text;
       combat = outcome.combat;
@@ -1160,7 +1159,7 @@ export function play(
         (id) =>
           isPackActor(id) &&
           entityActive(next, id) &&
-          next.actors[id].place === next.actors[actor].place,
+          (next.actors[id].place === next.actors[actor].place || standoffFor(next, id)),
       ),
     ]),
   ];
@@ -1270,7 +1269,7 @@ export function play(
     next.actors[exact.target]?.place === next.actors[actor].place
   )
     talkQuest(next, actor, exact.target, wantAPI(next));
-  settleHomeLevels(next, exits, wantAPI(next).reachable, residentDreamLogger(next, addLog));
+  settleHomeLevels(next, visibleExits, wantAPI(next).reachable, residentDreamLogger(next, addLog));
   settleFateCards(next, s);
   officesFall(next, worldLine, nameOf, theName);
   burialWithheld(next);

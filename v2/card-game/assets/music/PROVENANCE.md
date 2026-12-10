@@ -3,35 +3,43 @@
 ## Tarot reading song — December 10, 2026
 
 The owner's song "22 Cards; I'll Read For You", supplied as an M4A and cut
-into an intro, one clip for each of the 22 arcana, and an outro. Each clip
-starts and ends in music. `tarot-reading.json` maps the clips to the deck's
-arcana by id. They play as arcana are revealed (#4354).
+into an intro, one clip for each of the 22 arcana, and an outro. The arcanum clips
+include neighboring instrumental audio where the recording allows it.
+The supplied master has SHA-256
+`451b62a12dfaf54e2a5006fb4fbb58971cc08510a0fe7f6086887d8cf362c2bd`.
+
+`songStart` and `songEnd` mark the original cut on the master. `preRoll` and
+`postRoll` give the extra seconds in the MP3 on either side. `leadMusic` and
+`tailMusic` are conservative amounts of music available to fade at each end,
+capped at 1.2 seconds. The beat markers give a nearby pulse and its local
+period in seconds at each original cut. `tarot-reading.json` maps the clips to the
+deck’s arcana by id. They play as arcana are revealed (#4354).
 
 | File | SHA-256 |
 | --- | --- |
 | `tarot-reading-00-intro.mp3` | `2a0063c03b22e146e6f773ab3a5a5b46913873c5aab342c633c518301bcdd493` |
-| `tarot-reading-01-the-fool.mp3` | `9f3b8ec11b1f111e23be9be21adec54c894ae56764d056afad15af910c86dc05` |
-| `tarot-reading-02-the-magician.mp3` | `f26257a1755cd7224f242b1e1c8f8a554b1d8616a8412b21ecb3af6b816c679a` |
-| `tarot-reading-03-the-high-priestess.mp3` | `f5b0e0bb1c7a24c7d2bd9a5ad94fce797d1d9e8eb41a0862bbae7bf63eb2b4c5` |
-| `tarot-reading-04-the-empress.mp3` | `470c048b73934dcbec336e0a34d12c1f88ae90a3d5ae49dd74e04ba877d79b40` |
-| `tarot-reading-05-the-emperor.mp3` | `46fb9a4a7f968f0f450b79456791b860610fff0ddd2a3327d14c7f6f927403ba` |
-| `tarot-reading-06-the-hierophant.mp3` | `a19d400238c5daac69060a23205a5c3f10dedf6efbf6b7c98a4175504fc05575` |
-| `tarot-reading-07-the-lovers.mp3` | `e0875dfbb7188fc84908349415a90d96368036a58ed1c3723637adc3d2217ebd` |
-| `tarot-reading-08-the-chariot.mp3` | `5ffa92f7d528daa8235fbbd3551d79535c6d5c51210ef974afcbae39efcf47ba` |
-| `tarot-reading-09-strength.mp3` | `106da3911f47b1bfa4efeae6b3bfc25bdc4b0d5edbedc7c9b133498b20505e93` |
-| `tarot-reading-10-the-hermit.mp3` | `005338c2268394fc6bcedb47c7534ef0704f32428c83ba4ef7065966248225d8` |
-| `tarot-reading-11-wheel-of-fortune.mp3` | `493c9b71af9d7aa2f45b57266b3c42943b1695d092d0acb95ede1739ad46943b` |
-| `tarot-reading-12-justice.mp3` | `8587de27c5fa18ca35a429813ee98db1b838384f438e7f07687836d220dd3291` |
-| `tarot-reading-13-the-hanged-man.mp3` | `c7f56ebc17d0ef262c017ee867acd7a4e828c75eee5662c7966dd857a498e7b3` |
-| `tarot-reading-14-death.mp3` | `8303a2b1a945aa0f23c16900e48959adab7a671d31b09a8babca598abbbf37c0` |
-| `tarot-reading-15-temperance.mp3` | `9668bf56f5c14fe9ac2ead711e542d59636b7bd403a1586b217f8768a704c7b4` |
-| `tarot-reading-16-the-devil.mp3` | `0ccea3fbed3b40a8713084291be4ef313b38fe61ac262a4c2fa3146fd0fc9132` |
-| `tarot-reading-17-the-tower.mp3` | `4f09a15d78151c40d9de48e0ae9290e0849fc0d870cce9efd91a2a698d8ea652` |
-| `tarot-reading-18-the-star.mp3` | `87192a46872574c81ff249e05712a6e6928239945754db1596937f35817817ec` |
-| `tarot-reading-19-the-moon.mp3` | `38e3a522a6032e01fe2e0a0f2dc43c18ff69f5e9011d480e87400727b120eebd` |
-| `tarot-reading-20-the-sun.mp3` | `a9aef4580c5cf456d0f34b543e341465a8da56fbd91b180fa9b51b00b5e397ea` |
-| `tarot-reading-21-judgement.mp3` | `13d1b535a6cc6c484cff3741a50df7a22b3fb5f70274faf882d8a1c8644d161b` |
-| `tarot-reading-22-the-world.mp3` | `9d1cf3e8d7a523f10c1fc7dafa2fd59728751837fcdd95c9d73a674703d5a43b` |
+| `tarot-reading-01-the-fool.mp3` | `a1ec8ee9d2d8e4497f2bc22cd54e19327cc28a376b442399c87831598495fb53` |
+| `tarot-reading-02-the-magician.mp3` | `6b4a18496da7b6c4c1f4fd1a0df4473a27e4e0884d1952b5164384a1810c2caf` |
+| `tarot-reading-03-the-high-priestess.mp3` | `d8a47a5397cf9ab034fb22c4d44a6f59ffcb0c7dbc85bac1468f90505b0c8087` |
+| `tarot-reading-04-the-empress.mp3` | `d7540c487886ada655fad05b59eabcde2bc52abcffca81dbd9fb733d45d50abd` |
+| `tarot-reading-05-the-emperor.mp3` | `1f7503aaccd68cead143dfda9d9de2f684e0231d823cf1efab59de9b9b1f8d1a` |
+| `tarot-reading-06-the-hierophant.mp3` | `9cd85cb234f1af6ea44466f7b142e54f6d183ab7750fd61b3e09840a29284dfb` |
+| `tarot-reading-07-the-lovers.mp3` | `3b6b0992b8522cf0c58e466c34fff1697eb935fb26c47a40b12aea214f2b4d7a` |
+| `tarot-reading-08-the-chariot.mp3` | `ee15d03ee25f227731a3d2988e33753a223c062fb8a0a5113782a7b514deb789` |
+| `tarot-reading-09-strength.mp3` | `60a41df71f98c546b15808a2b4d874805b14999c738914841e185f5f9a926d80` |
+| `tarot-reading-10-the-hermit.mp3` | `cb44a95c3005985185ce9ad00cff9caf33b34b3a97619c02176b7e45548ce71e` |
+| `tarot-reading-11-wheel-of-fortune.mp3` | `622f1662bccfacc8338842fb6879fe48cf3561cb74eaf915c9da78598bdbe543` |
+| `tarot-reading-12-justice.mp3` | `4b3f393c92cef2713dea754e344e048b6b3609e76bc1e339b51526bdc27f2933` |
+| `tarot-reading-13-the-hanged-man.mp3` | `e1f5d50ebbaf0f0501492f81fa18a8046243a70291ee913090cb065b2fc07bf5` |
+| `tarot-reading-14-death.mp3` | `50e404aa5aa3f828fd44fa94ad1e2a2bd8c87c238a1d7d6076aa0147a3cf2ede` |
+| `tarot-reading-15-temperance.mp3` | `13844c612dce4a08a53bb64eb6b583a6dd327a11d627e2b4fddd112f934f50d4` |
+| `tarot-reading-16-the-devil.mp3` | `5eddbe93c21bbc2328f6475cc3d44bc95a704d5a9112cf12c1fb9cd10e1742ee` |
+| `tarot-reading-17-the-tower.mp3` | `0f922df5a2d0018acc8a1ebb3f653254e3460d80d5c899426f22ee0686205caf` |
+| `tarot-reading-18-the-star.mp3` | `5e419784d87ea77924b085751062e95480bd0479e099f6500533f6c8ee4f760a` |
+| `tarot-reading-19-the-moon.mp3` | `57ede61d593eadad25fe08bd09738785ff6ed4b089d4b38bf648fab62520ea28` |
+| `tarot-reading-20-the-sun.mp3` | `7adf0ae44d1c264418206b94f72f98bece2793c2d2293364c07513355dfd118c` |
+| `tarot-reading-21-judgement.mp3` | `a804a3fa282feb2fd2a18408466250a4a58bf3ac00fa251ff9289ed14758c46a` |
+| `tarot-reading-22-the-world.mp3` | `533e3cd41451063a0352db68a6f5033d041626a2e912044448b37118b0eda052` |
 | `tarot-reading-23-outro.mp3` | `2e89244c391aa783b7da1f1d7fbe35fd11b87572f306a171294cef4d4d5f3c16` |
 
 ## Ruby High courtyard — December 9, 2026

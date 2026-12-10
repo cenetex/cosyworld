@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
 import { NOT_FOUND, questStep } from "../v2/card-game/quest-step.mjs";
 import { questCards } from "../v2/card-game/quest-card.mjs";
+import { equipTrailLamp } from "./helpers/greek-travel.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
 
 const questCard = (world, step = "lay") =>
@@ -24,6 +25,7 @@ describe("a chosen quest's completion action", () => {
     s.crossings["pond-greek-harbor"].discovered = true;
     expect(questStep(s, quest("place", "pond"), false)).toBe(null);
     s.actors.vale.place = "station";
+    equipTrailLamp(s);
     expect(shown(questStep(s, quest("place", "pond"), false))).toEqual([
       "move",
       "pond",
@@ -156,7 +158,7 @@ describe("a chosen quest's completion action", () => {
     s.items.lamp.holder = "pond";
     s.items.lamp.lit = true;
     expect(questStep(s, questCard(s), false)).toBe(null);
-    s.items.lamp.holder = "station";
+    s.actors.vale.place = "pond";
     const action = questStep(s, questCard(s), false).action;
     expect(action.kind).toBe("take");
     expect(

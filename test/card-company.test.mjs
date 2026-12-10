@@ -173,6 +173,8 @@ describe("explicit invitations", () => {
 
   it("lets a resident take a player-only way with the traveler on that leg", () => {
     let state = world({ at: "pond" });
+    state.items.lamp.holder = "vale";
+    state.actors.vale.heldItem = "lamp";
     expect(
       legalActions(state, ANN).some((action) => action.target === "co-loft"),
     ).toBe(false);

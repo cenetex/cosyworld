@@ -7,6 +7,7 @@ import {
   play,
   questOffers,
 } from "../v2/card-game/world.mjs";
+import { settleLamp } from "../v2/card-game/lamp-state.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { isLockedBox, lockedQuest } from "../v2/card-game/locked-box.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
@@ -26,6 +27,8 @@ function start(shared = false) {
     ? dispatchShared({ op: "create", seed: 9 }).world
     : createWorld();
   world.turn = world.revision = 36;
+  world.items.lamp.holder = hollow;
+  settleLamp(world);
   delete world.opening;
   world.crossings["pond-greek-harbor"].discovered = true;
   world.actors.vale.place = world.actors[antigone].place = field;

@@ -241,6 +241,7 @@ it("removes entry after an autonomous carrier departure in the same completed tu
   s.actors.moth.want = newWant("place", "station", s.turn);
   delete s.actors.moth.metTurn;
   const stale = cardPlay(s, ["attic"]).action;
+  expect(stale?.kind).toBe("move");
   const result = play(
     s,
     legalActions(s).find((a) => a.kind === "wait"),
@@ -248,7 +249,9 @@ it("removes entry after an autonomous carrier departure in the same completed tu
   expect(result.ok).toBe(true);
   const next = result.state;
   expect(next.actors.moth.place).toBe("station");
-  expect(next.items.lamp).toMatchObject({ holder: "moth", lit: true });
+  expect(next.items.lamp).toMatchObject({
+    holder: "moth", lit: false, fuelRooms: s.items.lamp.fuelRooms,
+  });
   expect(entered(next, "attic")).toBe(false);
   expect(play(next, stale, next.revision).ok).toBe(false);
   expect(play(next, stale, s.revision).ok).toBe(false);

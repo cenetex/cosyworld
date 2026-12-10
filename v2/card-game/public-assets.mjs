@@ -434,6 +434,7 @@ const files = [
   "world/escort.mjs",
   "world/dwell.mjs",
   "world/geography.mjs",
+  "world/trail-light.mjs",
   "world/routing.mjs",
   "world/social.mjs",
   "world/standoffs.mjs",
@@ -491,6 +492,7 @@ const files = [
   "weather-view.mjs",
   "stage-light.mjs",
   "stage-light.json",
+  "trail-light.json",
   "stage-light-view.mjs",
   "stage-scenery.mjs",
   "coordinate-view.mjs",
@@ -575,6 +577,7 @@ const files = [
   "music-cues.mjs",
   "quest-music.mjs",
   "tarot-reading.mjs",
+  "tarot-score.mjs",
   "tarot-reading.json",
   ...[TAROT_SONG.intro, ...Object.values(TAROT_SONG.cards), TAROT_SONG.outro].map(
     ({ file }) => `assets/music/${file}`,

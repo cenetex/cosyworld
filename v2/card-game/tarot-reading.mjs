@@ -1,3 +1,4 @@
+import { readingScore } from "./tarot-score.mjs";
 import { wakeContext } from "./audio-wake.mjs";
 import { mediaUrl } from "./media.mjs";
 import streams from "./music-streams.json" with { type: "json" };
@@ -44,7 +45,8 @@ export function createTarotReading({
     volume = 0.3,
     sleepTimer = null;
   const buffers = new Map(),
-    fade = data.crossfade;
+    fade = data.crossfade,
+    original = new Map(Object.values(data.cards).map(card => [card.file, card]));
 
   function build() {
     if (context || failed) return Boolean(context);
@@ -94,14 +96,13 @@ export function createTarotReading({
         else source.stop(at + fade);
       } catch {}
   }
-  function schedule(current, buffer, start) {
+  function schedule(current, buffer, start, offset, duration, fadeIn, fadeOut) {
     const source = context.createBufferSource(),
-      gain = context.createGain(),
-      edge = Math.min(fade, buffer.duration / 3);
+      gain = context.createGain();
     source.buffer = buffer;
     gain.gain.value = 0;
-    gain.gain.setValueCurveAtTime(RISE, start, edge);
-    gain.gain.setValueCurveAtTime(FALL, start + buffer.duration - edge, edge);
+    gain.gain.setValueCurveAtTime(RISE, start, fadeIn);
+    gain.gain.setValueCurveAtTime(FALL, start + duration - fadeOut, fadeOut);
     source.connect(gain);
     gain.connect(current.out);
     current.sources.set(source, start);
@@ -110,26 +111,50 @@ export function createTarotReading({
       gain.disconnect();
       if (current.done && !current.sources.size) finish(current);
     };
-    source.start(start);
+    source.start(start, offset, duration);
   }
-  async function perform(current, clips) {
+  async function perform(current, clips, files) {
     let at = 0;
-    for (const clip of clips) {
+    for (const [i, clip] of clips.entries()) {
       const buffer = await clip;
       if (take !== current) return;
       if (!buffer) continue;
       const start = Math.max(at, context.currentTime + LEAD);
       if (current.previous) retire(current.previous, start);
       current.previous = null;
-      schedule(current, buffer, start);
-      at = start + buffer.duration - fade;
+      const card = original.get(files[i]);
+      const offset = card?.preRoll || 0;
+      const duration = buffer.duration - offset - (card?.postRoll || 0);
+      const edge = Math.min(fade, duration / 3);
+      schedule(current, buffer, start, offset, duration, edge, edge);
+      at = start + duration - edge;
     }
     current.done = true;
     if (current.sources.size) return;
     if (current.previous?.sources.size) take = current.previous;
     else finish(current);
   }
-  function play(files) {
+  async function performSpread(current, cards, ready) {
+    const buffers = await Promise.all(cards.map(card => card && load(card.file)));
+    if (take !== current) return;
+    if (!buffers.some(Boolean) || (!hidden && !await wakeContext(context)) || take !== current) {
+      finish(current);
+      return;
+    }
+    const start = context.currentTime + LEAD;
+    const score = readingScore(cards, buffers.map(buffer => buffer?.duration), data.beats);
+    if (current.previous) retire(current.previous, start);
+    current.previous = null;
+    for (const [i, part] of score.entries()) {
+      if (buffers[i]) schedule(current, buffers[i], start + part.start, part.offset,
+        part.end - part.offset, part.fadeIn, part.fadeOut);
+    }
+    current.done = true;
+    const last = score.at(-1);
+    ready({ cues: score.map(part => part.cue), end: last.start + last.end - last.offset,
+      until: seconds => (start + seconds - context.currentTime) * 1000 });
+  }
+  function play(files, performTake) {
     if (!unlocked || !enabled || !files.length || !build()) return false;
     if (!hidden) void wakeContext(context);
     const out = context.createGain();
@@ -138,7 +163,7 @@ export function createTarotReading({
     const current = { out, previous, sources: new Map(), done: false };
     take = current;
     setLevel(0.15);
-    void perform(current, files.map(load)).catch(() => finish(current));
+    void performTake(current).catch(() => finish(current));
     return true;
   }
   function stop() {
@@ -150,14 +175,14 @@ export function createTarotReading({
   }
 
   return {
-    verse(id) {
-      const clip = data.cards[id];
-      return Boolean(clip) && play([clip.file]);
+    spread(ids, ready) {
+      return play(ids, current => performSpread(current, ids.map(id => data.cards[id]), ready));
     },
     reveal(revealed) {
       try {
         const intro = !introPlayed && !take;
-        if (play(readingClips(revealed, { intro, data })) && intro)
+        const files = readingClips(revealed, { intro, data });
+        if (play(files, current => perform(current, files.map(load), files)) && intro)
           introPlayed = true;
       } catch {
         take = null;

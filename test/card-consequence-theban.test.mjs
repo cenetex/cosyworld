@@ -2,12 +2,16 @@ import { expect, it, vi } from "vitest";
 import {
   encodeSave,
   decodeSave,
+  holdChoice,
   humanAvatarIds,
   legalActions,
   play,
   seedRun,
 } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
+import { fillLampFuel } from "../v2/card-game/lamp-state.mjs";
+import { visibleExits } from "../v2/card-game/world/geography.mjs";
+import { settleHeldItems } from "../v2/card-game/held-item.mjs";
 import { transportPlace } from "../v2/card-game/pack-transport.mjs";
 import { g, greekStart } from "./helpers/open-door.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
@@ -214,7 +218,7 @@ function traveler(engine, world, actor = "vale") {
     },
     passGate() {
       t.walk(gate);
-      if (!t.find("move", { target: field })) {
+      if (!visibleExits(t.world, gate, actor).includes(field)) {
         t.walk(g("courtyard")).act("take", { item: g("wine-skin") });
         t.walk(gate).act("give", { item: g("wine-skin"), target: guard });
       }
@@ -271,7 +275,13 @@ function journey(name) {
   mark("leaving");
   t.act("move", { target: ship }).sail(hub);
   mark("hub");
-  t.act("move", { target: inland }).act("move", { target: hub });
+  t.act("move", { target: inland });
+  t.world.items.lamp.holder = inland;
+  fillLampFuel(t.world);
+  settleHeldItems(t.world);
+  t.act("take", { item: "lamp" });
+  holdChoice(t.world, "vale", { item: "lamp", revision: t.world.revision });
+  t.act("move", { target: hub }).act("drop", { item: "lamp", target: hub });
   t.act("move", { target: ship }).sail(harbor);
   t.passGate().walk(grave);
   mark("returned");
@@ -311,7 +321,9 @@ for (const name of ["local", "shared"])
     expect(at.returned.actors.vale.place).toBe(grave);
     for (const world of [at.leaving, at.hub, at.returned]) {
       expect(sameDeed(world, done)).toEqual(done);
-      expect(own(world, "vale")).toEqual(mine);
+      // Taking the lamp at the Station opens the attic on the return trip.
+      const credits = world === at.returned ? [...mine.credits, "attic"] : mine.credits;
+      expect(own(world, "vale")).toEqual({ ...mine, credits });
       expect(carried(world)).toEqual(carried(at.leaving));
       expect(decodeSave(encodeSave(world))).toEqual(world);
       for (const action of Object.values(riteAction))
@@ -320,7 +332,7 @@ for (const name of ["local", "shared"])
     const away = traveler(engine, structuredClone(at.leaving)).walk(gate);
     expect(away.world.items[writ].holder).toBe(gate);
     expect(away.world.actors[guard].place).not.toBe(gate);
-    expect(away.find("move", { target: field })).toBeTruthy();
+    expect(visibleExits(away.world, gate, "vale")).toContain(field);
   });
 
 it("reaches the same consequences through shared play as through local play", () => {

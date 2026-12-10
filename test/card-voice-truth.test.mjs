@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  REFUSAL_REASONS, carried, createWorld, decodeSave, encodeSave, legalActions, nameOf, play,
+  REFUSAL_REASONS, carried, createWorld, decodeSave, encodeSave, holdChoice, legalActions, nameOf, play,
 } from "../v2/card-game/world.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
 import { applyGeneratedText, narrativeContext } from "../v2/card-game/narrative.mjs";
@@ -48,6 +48,7 @@ function seed() {
   for (const id of Object.values(CAST)) world.actors[id].place = PLACES.home;
   for (const id of ["wittgenstein", "baudrillard"])
     Object.assign(world.actors[id], { place: "behind-station", want: null });
+  world.items.lamp.holder = CAST.player;
   world.items["elysium-wayfinder"].holder = PLACES.away;
   world.items[ITEMS.offered].holder = CAST.player;
   world.items[ITEMS.kept].holder = CAST.near;
@@ -64,6 +65,11 @@ const TABLES = {
     read: (world) => world,
     actions: (world) => legalActions(world),
     play: (world, action) => play(world, action),
+    selectLamp: (world) => {
+      const next = structuredClone(world);
+      holdChoice(next, CAST.player, { item: "lamp", revision: next.revision });
+      return next;
+    },
     context: (world, action) => narrativeContext(world, action),
     speak: (world, context, lines) =>
       applyGeneratedText(world, context, {
@@ -79,6 +85,9 @@ const TABLES = {
     read: (world) => load({ world, ...seat }),
     actions: (world) => dispatchShared({ op: "view", world, ...seat }).actions,
     play: (world, action) => dispatchShared({ op: "play", world, action, ...seat }),
+    selectLamp: (world) => dispatchShared({
+      op: "hold", world, ...seat, choice: { item: "lamp", revision: world.revision },
+    }).world,
     context: (world, action) => sharedContext({ world, action, ...seat }),
     speak: (world, context, lines) =>
       dispatchShared({
@@ -103,6 +112,7 @@ function run(mode) {
   const snaps = { start: { world: table.read(world), context: table.context(world, null) } };
   let before = snaps.start;
   for (const [step, fields] of STEPS) {
+    if (fields.kind === "move" && fields.target === PLACES.home) world = table.selectLamp(world);
     const action = table
       .actions(world)
       .find((a) => Object.entries(fields).every(([k, v]) => a[k] === v));
