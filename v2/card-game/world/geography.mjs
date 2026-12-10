@@ -30,8 +30,9 @@ import { nameOf, places } from "./catalog.mjs";
 import { baseExits, stationCandidates, limitedExits } from "./station.mjs";
 import { wayfinderExit } from "./elysium-travel.mjs";
 import { coordinateScenery } from "./elysium-coordinates.mjs";
-import { hasTravelLight } from "./items.mjs";
-import { unlitPath } from "./trail-light.mjs";
+import { isNight } from "../level-tiers.mjs";
+import { carriesTravelLamp } from "./items.mjs";
+import { lampNeeded, pathIsLit } from "./trail-light.mjs";
 import { expeditionLocksExits, wildernessGateExits, wildernessScenery } from "./wilderness.mjs";
 
 export const placeText = (s, place) =>
@@ -81,12 +82,40 @@ function ordinaryExits(s, place, actor, previous, withGuide) {
   return limitedExits(s, place, rawOrdinaryExits(s, place, actor, previous, withGuide));
 }
 export function exits(s, place, actor = null, previous = null, withGuide = false) {
-  return travelExits(s, place, actor, previous, withGuide, hasTravelLight(s, actor ?? currentActor(s)));
+  return travelExits(s, place, actor, previous, withGuide, carriesTravelLamp(s, actor ?? currentActor(s)));
 }
 
 // Keep otherwise open paths in the hand so the player can see why travel waits.
 export function visibleExits(s, place, actor, withGuide = false) {
   return travelExits(s, place, actor, null, withGuide, true);
+}
+function stepsToLight(s, from, first, actor) {
+  let frontier = [first];
+  const seen = new Set([from, first]);
+  for (let steps = 1; frontier.length; steps++) {
+    const next = [];
+    for (const room of frontier) {
+      if (pathIsLit(s, room)) return steps;
+      for (const to of visibleExits(s, room, actor)) {
+        if (seen.has(to)) continue;
+        seen.add(to);
+        next.push(to);
+      }
+    }
+    frontier = next;
+  }
+  return Infinity;
+}
+function unassistedExits(s, here, open, actor) {
+  if (here === "attic" || transportPlace(here)) return open;
+  const lit = open.filter(to => {
+    if ((here === "station" && to === "pond") || to === "attic") return false;
+    return pathIsLit(s, to);
+  });
+  if (lit.length || !lampNeeded(s, here) || here === "pond") return lit;
+  const distance = open.map(to => stepsToLight(s, here, to, actor));
+  const nearest = Math.min(...distance);
+  return Number.isFinite(nearest) ? open.filter((_, i) => distance[i] === nearest) : [];
 }
 function travelExits(s, place, actor, previous, withGuide, light) {
   if (expeditionLocksExits(s, place, actor)) return [];
@@ -100,10 +129,10 @@ function travelExits(s, place, actor, previous, withGuide, light) {
     personalRouteOpen(s, place, to, actor || currentActor(s)) &&
     (carriesCurse(s, actor) || (!guardOf(s, place, to, actor) && !gateHeld(s, place, to, actor)) || homeUnlockedByShade(s, to) || homeUnlockedByShade(s, place));
   const open = limitedExits(s, place, ways.filter(usable));
-  const admitted = light ? open : open.filter((to) => !unlitPath(s, to) && !unlitPath(s, place));
+  const admitted = light ? open : unassistedExits(s, place, open, actor);
   const portal = wayfinderExit(s, place, actor);
   if (portal && usable(portal) && !admitted.includes(portal)) admitted.push(portal);
-  if (light) for (const gateTo of wildernessGateExits(s, place, actor || currentActor(s)))
+  if (light || !isNight(s)) for (const gateTo of wildernessGateExits(s, place, actor || currentActor(s)))
     if (usable(gateTo) && !admitted.includes(gateTo)) admitted.push(gateTo);
   return admitted;
 }

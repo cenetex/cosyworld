@@ -4,7 +4,7 @@ import worldLocations from "./assets/staging/worlds.json" with { type: "json" };
 import { transformPortrait } from "./card-level-up.mjs";
 import { renderStandingResolve } from "./combat-view.mjs";
 import { renderCoordinateReadout } from "./coordinate-view.mjs";
-import { isNight } from "./daylight.mjs";
+import { isNight, sceneLightTurn } from "./daylight.mjs";
 import { waitForScene } from "./dialogue.mjs";
 import { imageUrl } from "./images.mjs";
 import { flipStagePortrait, portraitFraming } from "./portrait-facing.mjs";
@@ -416,7 +416,7 @@ export function createStageView({
       staging.paintedResident,
     );
     renderStageLight(stage, {
-      turn: sleepLight.turn,
+      turn: sceneLightTurn(scene.locationId, sleepLight.turn),
       trailDarkness,
       strength: gradeStrength({
         grade: authored.grade,

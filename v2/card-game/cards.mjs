@@ -1,5 +1,5 @@
 import { FAR_BANK, FARE, LANDING, aetherShade } from "./rules.mjs";
-import { hasTravelLight, isWildernessRoom, visibleExits, journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
+import { carriesTravelLamp, isWildernessRoom, visibleExits, journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
@@ -245,7 +245,7 @@ export const fateReason = (world, id) => {
     ? `${nameOf(card.holder)} holds the ${fateName(card.fate)} Curse.`
     : `${nameOf(card.holder)} is cursed with ${curse}.`;
 };
-const DARK_TRAIL = "Hold a lit, uncovered lamp or wait until dawn.";
+const DARK_TRAIL = "Hold an uncovered lamp with oil to go farther. In darkness, follow the path toward light.";
 function playFromHand(world, cards, available) {
   const fated = cards.find((id) => fateCardOf(world, id));
   if (fated) {
@@ -262,7 +262,7 @@ function playFromHand(world, cards, available) {
   const here = world.actors[actor].place;
   const dest = cards.find((id) => places[id] && id !== here);
   if (dest && cards.length <= 2 && cards.every((id) => available.includes(id)) &&
-      !hasTravelLight(world, actor) && !sealedReason(world, dest) &&
+      !carriesTravelLamp(world, actor) && !sealedReason(world, dest) &&
       ((isWildernessRoom(here) && journeyWays(world, actor).includes(dest)) ||
         (visibleExits(world, here, actor, true).includes(dest) && !exits(world, here, actor, null, true).includes(dest))))
     return { action: null, hint: DARK_TRAIL };
