@@ -109,12 +109,15 @@ export function createTableAudio({
   };
   let tableVerse = false, pendingVerse = null;
   const listenerSound = {
-    verse(id) {
+    prepare: sfx.prepareChimes,
+    shuffle: () => sfx.card("slide"),
+    chime: (tier) => fighting() ? 0 : sfx.chime(tier),
+    spread(ids, onStart) {
       pendingVerse = null;
       if (!musicEnabled || fighting()) return;
-      tableVerse = reading.verse(id);
+      tableVerse = reading.spread(ids, onStart);
       if (tableVerse) syncMusicCue();
-      else pendingVerse = id;
+      else pendingVerse = [ids, onStart];
     },
     end() {
       pendingVerse = null;
@@ -179,7 +182,7 @@ export function createTableAudio({
     saveMusicSettings();
   };
   const resumeVerse = () => {
-    if (pendingVerse) listenerSound.verse(pendingVerse);
+    if (pendingVerse) listenerSound.spread(...pendingVerse);
   };
   document.addEventListener("click", resumeVerse);
   document.addEventListener("keyup", (event) => {

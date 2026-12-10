@@ -131,8 +131,9 @@ export function createSfx({
   }
   // The card sounds (card-sfx.mjs) follow the Voices switch and the volume,
   // like the fight's. No new setting.
+  const cardAudible = () => unlocked && voices && !hidden && volume > 0;
   function cardOut() {
-    if (!unlocked || !voices || hidden || volume <= 0 || !build()) return null;
+    if (!cardAudible() || !build()) return null;
     void wakeContext(context);
     loadChimes();
     const out = context.createGain();
@@ -140,22 +141,26 @@ export function createSfx({
     out.connect(context.destination);
     return out;
   }
+  function chime(tier) {
+    const buffer = chimes.get(tier);
+    if (!cardAudible() || !buffer) return 0;
+    void wakeContext(context);
+    const source = context.createBufferSource();
+    const level = context.createGain();
+    source.buffer = buffer;
+    level.gain.value = volume;
+    source.connect(level);
+    level.connect(voiceTone(context));
+    source.onended = () => ringing.splice(ringing.indexOf(source) >>> 0, 1);
+    ringing.push(source);
+    if (ringing.length > CHIME_CAP) ringing.shift().stop();
+    source.start();
+    return buffer.duration * 1000;
+  }
   function cardTurn(plan, seed = 1) {
     const out = cardOut();
     if (!out) return false;
-    const buffer = chimes.get(plan.tier);
-    if (buffer) {
-      const source = context.createBufferSource(),
-        level = context.createGain();
-      source.buffer = buffer;
-      level.gain.value = volume;
-      source.connect(level);
-      level.connect(voiceTone(context));
-      source.onended = () => ringing.splice(ringing.indexOf(source) >>> 0, 1);
-      ringing.push(source);
-      if (ringing.length > CHIME_CAP) ringing.shift().stop();
-      source.start();
-    }
+    chime(plan.tier);
     return shapeTurnSound(context, out, plan, seeded(seed));
   }
   // The pack's paper slide as its cards rise, and the settle as they go back.
@@ -166,8 +171,12 @@ export function createSfx({
 
   return {
     bell,
+    prepareChimes() {
+      if (voices && volume > 0 && build()) loadChimes();
+    },
     fight,
     cardTurn,
+    chime,
     card,
     // Ring for a new committed ring event; the first look only sets the mark.
     watch(log, place, nearby) {

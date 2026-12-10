@@ -575,6 +575,7 @@ const files = [
   "music-cues.mjs",
   "quest-music.mjs",
   "tarot-reading.mjs",
+  "tarot-score.mjs",
   "tarot-reading.json",
   ...[TAROT_SONG.intro, ...Object.values(TAROT_SONG.cards), TAROT_SONG.outro].map(
     ({ file }) => `assets/music/${file}`,

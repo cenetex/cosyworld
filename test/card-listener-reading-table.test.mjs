@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readingFor } from "../v2/card-game/listener-reading.mjs";
+import { dreamHandChoices, readingFor } from "../v2/card-game/listener-reading.mjs";
 import { createWorld, decodeSave, encodeSave, validateWorld } from "../v2/card-game/world.mjs";
 import { acceptTarot } from "../v2/card-game/world/arcana.mjs";
 import { lastCollectedCards } from "../v2/card-game/rules.mjs";
@@ -62,4 +62,20 @@ describe("the Listener remembers a traveler's own Collects", () => {
       expect(() => validateWorld(w)).toThrow();
     }
   });
+});
+
+it("shuffles the three legal choices once per reading and keeps each saved slot", () => {
+  const options = [0, 1, 2].map(index => ({ index, choice: true, dream: true }));
+  const w = traveler(), mix = world => dreamHandChoices(world, "vale", options);
+  const positions = mix(w).map(card => card.index);
+  expect([...positions].sort()).toEqual([0, 1, 2]);
+  expect(mix(decodeSave(encodeSave(w))).map(card => card.index)).toEqual(positions);
+  const layouts = new Set();
+  for (let n = 0; n < 12; n++) {
+    w.actors.vale.arcana.readings = n;
+    const hand = mix(w);
+    expect(hand.every(card => options[card.index] === card)).toBe(true);
+    layouts.add(hand.map(card => card.index).join(""));
+  }
+  expect(layouts.size).toBeGreaterThan(1);
 });

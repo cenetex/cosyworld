@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readingScore } from "../v2/card-game/tarot-score.mjs";
 import { createTarotReading, readingClips } from "../v2/card-game/tarot-reading.mjs";
 
 const song = {
@@ -85,6 +86,25 @@ describe("tarot reading player", () => {
     expect(started.slice(4)).toEqual(["c.mp3", "b.mp3", "a.mp3"]);
   });
 
+  it("cues the turn from the decoded verse and ignores a superseded request", async () => {
+    const cues = [], started = [];
+    let deliver;
+    const reading = createTarotReading({
+      data: song,
+      makeContext: () => fakeContext(started),
+      fetchBytes: url => file(url) === "a.mp3" ? new Promise(resolve => { deliver = resolve; }) : file(url),
+    });
+    reading.unlock();
+    reading.spread(["card-a"], score => cues.push(["a", score.until(score.end)]));
+    await settle();
+    reading.spread(["card-b"], score => cues.push(["b", score.until(score.end)]));
+    await settle();
+    deliver("a.mp3");
+    await settle();
+    expect(started).toEqual(["b.mp3"]);
+    expect(cues).toEqual([["b", 5050]]);
+  });
+
   it("stays silent before a gesture, with music off, or without Web Audio", async () => {
     const started = [];
     const reading = createTarotReading({ data: song, makeContext: () => fakeContext(started), fetchBytes: async (url) => file(url) });
@@ -99,4 +119,55 @@ describe("tarot reading player", () => {
     expect(started).toEqual([]);
     expect(broken.sounding).toBe(false);
   });
+});
+
+const verses = [
+  { file: "a.mp3", songStart: 10, songEnd: 15, preRoll: 0.5, postRoll: 0.5, leadMusic: 1, tailMusic: 1.5 },
+  { file: "b.mp3", songStart: 30, songEnd: 35, preRoll: 0.4, postRoll: 0.6, leadMusic: 1.2, tailMusic: 1 },
+];
+const beats = [{ cut: 15, beat: 14.92, period: 0.63 }, { cut: 30, beat: 30.27, period: 0.64 }];
+
+it("matches two locally measured beats during the crossfade, clear of both phrases", () => {
+  const [a, b] = readingScore(verses, [6, 6], beats);
+  const phase = (clip, beat) => {
+    const t = clip.origin + clip.offset + b.cue - clip.start;
+    return (t - beat.beat) / beat.period;
+  };
+  for (const [clip, beat] of [[a, beats[0]], [b, beats[1]]])
+    expect(phase(clip, beat)).toBeCloseTo(Math.round(phase(clip, beat)), 7);
+  expect(b.start).toBeLessThan(b.cue);
+  expect(b.cue).toBeLessThan(a.end);
+  expect(a.fadeOut).toBeCloseTo(a.end - b.start);
+  expect(a.fadeOut).toBeCloseTo(b.fadeIn);
+  expect(b.start).toBeGreaterThanOrEqual(a.duration - a.tailMusic);
+  expect(b.offset + b.fadeIn).toBeLessThanOrEqual(b.leadMusic + 1e-8);
+});
+
+it("holds a missing verse visually and starts the surviving audio in order", () => {
+  const [a, b, c] = readingScore([verses[0], undefined, verses[1]], [6, null, 6], beats);
+  expect(a.end).toBe(6);
+  expect(b.cue).toBe(6);
+  expect(c.cue).toBeCloseTo(8.2);
+  expect(c.offset).toBe(0);
+});
+
+it("plays the original Collect edit and schedules the extended table edit at normal speed", async () => {
+  const starts = [], context = fakeContext([]);
+  context.decodeAudioData = async file => ({ duration: 6, file });
+  context.createBufferSource = () => ({ connect() {}, stop() {}, start(when, offset, length) {
+    starts.push([this.buffer.file, when, offset, length]);
+  } });
+  const reading = createTarotReading({ makeContext: () => context, fetchBytes: async url => file(url),
+    data: { ...song, cards: { a: verses[0], b: verses[1] }, beats } });
+  reading.unlock();
+  reading.reveal(["a"]);
+  await settle();
+  expect(starts.at(-1).slice(2)).toEqual([0.5, 5]);
+  starts.length = 0;
+  let timing;
+  reading.spread(["a", "b"], result => { timing = result; });
+  await settle();
+  expect(starts.map(start => start[0])).toEqual(["a.mp3", "b.mp3"]);
+  expect(starts[1][1]).toBeLessThan(starts[0][1] + starts[0][3]);
+  expect(timing.until(timing.cues[1])).toBeGreaterThan(starts[1][1] * 1000);
 });
