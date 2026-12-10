@@ -78,6 +78,14 @@ export const OPENING_DEAL = {
   flightMs: 1300,
   staggerMs: 55,
   landMs: 520,
+  decodeMs: 400,
+};
+const PHONE_OPENING_DEAL = {
+  logoMs: 140,
+  flightMs: 900,
+  staggerMs: 40,
+  landMs: 300,
+  decodeMs: 200,
 };
 
 // Deal the opening's real cards visually, without moving their DOM nodes or
@@ -105,7 +113,7 @@ export function openingDealFrames(
     { transform: `rotate(${rotation})`, opacity: 1 },
   ];
 }
-async function dealOpeningHand(layer, origin) {
+async function dealOpeningHand(layer, origin, timing) {
   const hand = document.getElementById("hand");
   if (!hand || !origin?.width)
     return { finished: Promise.resolve(), finish() {}, clear() {} };
@@ -145,7 +153,7 @@ async function dealOpeningHand(layer, origin) {
             ),
           ),
         ).then((results) => results.every(Boolean)),
-        wait(400).then(() => false),
+        wait(timing.decodeMs).then(() => false),
       ]);
       if (!ready) {
         releaseGhost(copy);
@@ -180,8 +188,8 @@ async function dealOpeningHand(layer, origin) {
           rotation === "none" ? "0deg" : rotation,
         ),
         {
-          duration: OPENING_DEAL.flightMs,
-          delay: index * OPENING_DEAL.staggerMs,
+          duration: timing.flightMs,
+          delay: index * timing.staggerMs,
           fill: "both",
           easing: "cubic-bezier(.2,.7,.25,1)",
         },
@@ -426,7 +434,7 @@ export function voiceTitle(sounds) {
 // highlighted word takes on its set's rarity tier colour and weight in the
 // pause after its stanza, and keeps them; it stays plain text, announced
 // nowhere.
-function acknowledgementPanel() {
+function acknowledgementPanel(quickOpening) {
   const glyphs = [];
   const streamed = (text) => {
     const letters = letterSpans(text);
@@ -503,14 +511,15 @@ function acknowledgementPanel() {
     text.append(paragraph);
   }
   // A quiet line, still a real button for focus and Enter or Space.
-  const tap = matchMedia("(pointer: coarse)").matches;
+  const gesture = matchMedia("(pointer: coarse)").matches ? "tap" : "click";
+  const continueLabel = quickOpening ? "Continue to the table" : "Continue to the title";
   const next = element(
     "button",
     "title-continue",
-    `${tap ? "tap" : "click"} to read faster`,
+    `${gesture} to ${quickOpening ? "continue" : "read faster"}`,
   );
   next.type = "button";
-  next.setAttribute("aria-label", "Speed up this section");
+  next.setAttribute("aria-label", quickOpening ? continueLabel : "Speed up this section");
   panel.append(text, next);
   // At a large text size the poem outgrows its panel. While it writes, the
   // panel scrolls on as the pen reaches its foot, so the newest words stay
@@ -574,15 +583,15 @@ function acknowledgementPanel() {
           );
       });
       if (!value.complete) return;
-      next.textContent = `${tap ? "tap" : "click"} to continue`;
-      next.setAttribute("aria-label", "Continue to the title");
+      next.textContent = `${gesture} to continue`;
+      next.setAttribute("aria-label", continueLabel);
       delete panel.dataset.stream;
       panel.dataset.written = "";
     },
   });
   // The hand cue stays available as the words write.
   const write = (instant) => {
-    if (!instant) panel.dataset.stream = "";
+    if (!instant && !quickOpening) panel.dataset.stream = "";
     painter.start(glyphs);
     const words = acknowledgement.stanzas.flat().join("");
     reveal.show("acknowledgement", words, null, { instant });
@@ -622,7 +631,7 @@ function acknowledgementPanel() {
             fade(word, start + index * step, rank ? 360 : 300),
           );
         });
-    Promise.all([fade(next, 0, 200), ...fades]).then(
+    return Promise.all([fade(next, 0, 200), ...fades]).then(
       () => panel.remove(),
       () => {},
     );
@@ -661,6 +670,10 @@ export function playTitleIntro({
   } catch {}
   woken = false;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const quickOpening = !cardOnly && matchMedia(
+    "(pointer: coarse) and (max-width: 700px), (pointer: coarse) and (max-height: 500px)",
+  ).matches;
+  const timing = quickOpening ? PHONE_OPENING_DEAL : OPENING_DEAL;
   const layer = element("div", "title-intro");
   layer.dataset.phase = "black";
   layer.tabIndex = -1;
@@ -675,7 +688,7 @@ export function playTitleIntro({
     unfollow,
     fadeOut,
     press,
-  } = acknowledgementPanel();
+  } = acknowledgementPanel(quickOpening);
   const hidden = () => words.pause(document.hidden);
   document.addEventListener("visibilitychange", hidden);
   const image = element("img");
@@ -700,6 +713,23 @@ export function playTitleIntro({
   const left = new Promise((resolve) => (leave = resolve));
   const hurried = new Promise((resolve) => (hurry = resolve));
   const race = (promise) => Promise.race([promise, left]);
+  const openingHandReady = async () => {
+    const hand = document.getElementById("hand");
+    const hasCards = () => hand.querySelector(":scope > .card-frame");
+    if (!hand || hasCards()) return;
+    let observer;
+    const ready = new Promise((resolve) => {
+      observer = new MutationObserver(() => {
+        if (hasCards()) resolve();
+      });
+      observer.observe(hand, { childList: true });
+    });
+    try {
+      await race(ready);
+    } finally {
+      observer.disconnect();
+    }
+  };
   // The song fades as the title goes to black; Escape takes the short way.
   const finish = (way = "turn") => {
     if (leaving) return;
@@ -893,7 +923,7 @@ export function playTitleIntro({
         },
       );
     layer.append(row);
-    if (boxOpened) {
+    if (boxOpened || quickOpening) {
       // The deal still starts from where the box would stand, unseen.
       row.style.opacity = "0";
       finish();
@@ -912,6 +942,14 @@ export function playTitleIntro({
     song.start();
     layer.focus({ preventScroll: true });
     panel.inert = true;
+    if (quickOpening) {
+      words.finish();
+      image.alt = logo.name;
+      fade(image, 250);
+      await race(Promise.all([fadeOut(true), openingHandReady()]));
+      showWake();
+      return;
+    }
     if (!(await race(loaded)) || leaving) return showWake();
     const crossfade = !reduced && phase === "title";
     if (phase === "title") fadeOut(reduced);
@@ -950,10 +988,11 @@ export function playTitleIntro({
   };
   const advance = () => {
     if (phase === "ack") {
+      if (quickOpening) return showTitle();
       if (!words.complete) voice?.unlock();
       return press() ? showTitle() : undefined;
     }
-    return phase === "title" ? quickenTitle() : undefined;
+    return !quickOpening && phase === "title" ? quickenTitle() : undefined;
   };
   next.addEventListener("click", advance);
   layer.addEventListener("click", (event) => {
@@ -1064,19 +1103,19 @@ export function playTitleIntro({
         privacy.hidden = true;
         await image
           .animate([{ opacity: 1 }, { opacity: 0 }], {
-            duration: reduced || skipFlight ? 0 : OPENING_DEAL.logoMs,
+            duration: reduced || skipFlight ? 0 : timing.logoMs,
             fill: "forwards",
           })
           .finished.catch(() => {});
         if (!reduced && !skipFlight) {
-          flight = await dealOpeningHand(layer, dealOrigin);
+          flight = await dealOpeningHand(layer, dealOrigin, timing);
           // Replace the still-visible box only when the covered cards exist.
           row.hidden = true;
           phase = layer.dataset.phase = "dealing";
           layer.animate(
             [{ backgroundColor: "#000" }, { backgroundColor: "transparent" }],
             {
-              duration: OPENING_DEAL.flightMs,
+              duration: timing.flightMs,
               fill: "forwards",
             },
           );
@@ -1110,7 +1149,7 @@ export function playTitleIntro({
                   { translate: "0 -14px", offset: 0.4 },
                   { translate: "0 0" },
                 ],
-            { duration: OPENING_DEAL.landMs, easing: "ease-out" },
+            { duration: timing.landMs, easing: "ease-out" },
           );
           await motion.finished.catch(() => {});
         }
