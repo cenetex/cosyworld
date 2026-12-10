@@ -1311,7 +1311,7 @@ export function play(
   noteRumours(s, next, wantAPI(next), wantAPI(s));
   if (dayOf(next) !== dayOf(s)) dailyRumours(next, wantAPI(next));
   settleGuardService(next, s, actor);
-  ensurePolynicesRitual(next);
+  ensurePolynicesRitual(next, s);
   validateWorld(next);
   // Solo sleep advances until a wake, a refused play, or the sleep cap.
   let slept = next;
@@ -1353,7 +1353,6 @@ export function decodeSave(text) {
          lamp.fuel !== lamp.fuelRooms * 4))
       throw new Error("Invalid saved lamp room fuel.");
     upgradeLoaded(s, installPacks);
-    ensurePolynicesRitual(s);
     settleGuardService(s, null, currentActor(s));
     return validateWorld(s);
   } catch (error) {

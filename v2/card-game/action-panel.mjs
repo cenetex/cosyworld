@@ -1,4 +1,4 @@
-import { POLYNICES_GRAVE, polynicesRitual } from "./world/polynices-ritual.mjs";
+import { POLYNICES_GRAVE, polynicesRitual } from "./rules.mjs";
 import { showActionBeatNote } from "./action-beat-note.mjs";
 import {
   playButtonLabel,

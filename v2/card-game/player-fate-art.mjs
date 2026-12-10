@@ -1,4 +1,4 @@
-import { aetherShade } from "./world/aether.mjs";
+import { aetherShade } from "./rules.mjs";
 import { currentActor, humanAvatarIds } from "./rules.mjs";
 
 const root = "assets/shared/characters";

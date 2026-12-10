@@ -1,19 +1,15 @@
+import config from "../polynices.json" with { type: "json" };
 // Each traveler meets the shade at their own stop while the grave keeps its surface address.
 import { shuffleJourney } from "./journey-rooms.mjs";
 import { runHash } from "../pack-rules.mjs";
 
-export const LANDING = "greek-underworld";
-export const FAR_BANK = "greek-aether-bank";
-export const AETHER_DOOR = "greek-aether";
-export const FARE = "greek-jurors-pay";
-const POLYNICES = "greek-polynices-shade";
-const fields = ["greek-aether-asphodel", "greek-aether-reeds"];
+export const { landing: LANDING, farBank: FAR_BANK, door: AETHER_DOOR, fare: FARE, fields } = config.river;
 export const aetherRoom = (id) => id === AETHER_DOOR || fields.includes(id);
 export const riverPassage = (from, to) =>
   (from === LANDING && to === FAR_BANK) || (from === FAR_BANK && [LANDING, AETHER_DOOR].includes(to));
 
-const deceased = (s, id) => id === POLYNICES
-  ? Boolean(s.packs?.["greek-drama"]?.flags?.["greek-burial-performed"])
+const deceased = (s, id) => id === config.shade
+  ? Boolean(s.packs?.[config.pack]?.flags?.[config.buried])
   : s.actors[id]?.fate?.state === "grave";
 
 export function aetherShade(s, traveler) {

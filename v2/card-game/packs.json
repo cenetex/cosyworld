@@ -15745,48 +15745,6 @@
           ]
         },
         {
-          "id": "greek-well-burial-water-supply",
-          "at": "greek-well",
-          "subject": "greek-well",
-          "on": "wait",
-          "humanOnly": true,
-          "text": "Water is set out at Theban Market Well.",
-          "requires": [
-            {
-              "kind": "flag",
-              "key": "greek-burial-performed",
-              "value": true
-            }
-          ],
-          "effects": [
-            {
-              "kind": "drop_item",
-              "item": "greek-water-jar"
-            }
-          ]
-        },
-        {
-          "id": "greek-sanctuary-burial-figs-supply",
-          "at": "greek-sanctuary",
-          "subject": "greek-sanctuary",
-          "on": "wait",
-          "humanOnly": true,
-          "text": "Dried Figs is set out at The Hillside Sanctuary.",
-          "requires": [
-            {
-              "kind": "flag",
-              "key": "greek-burial-performed",
-              "value": true
-            }
-          ],
-          "effects": [
-            {
-              "kind": "drop_item",
-              "item": "greek-figs"
-            }
-          ]
-        },
-        {
           "id": "greek-sanctuary-burial-honey-supply",
           "at": "greek-sanctuary",
           "subject": "greek-sanctuary",
@@ -17501,8 +17459,6 @@
           "greek-ajax-public-vigil-bread-supply",
           "greek-trachis-iole-bread-supply",
           "greek-mycenae-electra-watch-bread-supply",
-          "greek-well-burial-water-supply",
-          "greek-sanctuary-burial-figs-supply",
           "greek-sanctuary-burial-honey-supply",
           "greek-antigone-grave-honey-supply",
           "greek-aeschylean-electra-offering-supply",

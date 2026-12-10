@@ -1,4 +1,4 @@
-import { adoptPolynicesRitual, polynicesRitual, POLYNICES, POLYNICES_GRAVE } from "./world/polynices-ritual.mjs";
+import { adoptPolynicesRitual, polynicesRitual, POLYNICES, POLYNICES_GRAVE } from "./rules.mjs";
 import { accountRevision } from "./account-revision.mjs";
 import { createElysiumPortrait, UNNAMED_ELYSIUM_RESIDENT } from "./elysium-portrait.mjs";
 import { levelOf, levelTier, tiers, packDefinitions, packPeople, packThings, standoffFor } from "./rules.mjs";

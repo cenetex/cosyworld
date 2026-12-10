@@ -14,7 +14,7 @@ import { residentForm, voiced } from "./world/forms.mjs";
 import { packPeople } from "./pack-registry.mjs";
 import { actorLevel } from "./pack-rules.mjs";
 import { levelTier } from "./level-tiers.mjs";
-import { rarityForm } from "./rarity-portraits.mjs";
+import authoredForms from "./rarity-forms.json" with { type: "json" };
 // This shared adapter receives authenticated claims and presence from the host.
 import {
   createWorld,
@@ -66,7 +66,7 @@ export function earnedPortraits(before, after) {
     if (!packPeople[id] || !prior || actor.level === prior.level || actor.fate) continue;
     const level = actorLevel(actor);
     const tier = levelTier(level);
-    if (tier.rank > levelTier(actorLevel(prior)).rank && !residentForm(after, id) && !rarityForm(id, level))
+    if (tier.rank > levelTier(actorLevel(prior)).rank && !residentForm(after, id) && !(level >= authoredForms[id]?.level))
       earned[id] = tier.id;
   }
   return earned;

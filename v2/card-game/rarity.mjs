@@ -1,4 +1,4 @@
-import { POLYNICES_GRAVE, polynicesRitual } from "./world/polynices-ritual.mjs";
+import { POLYNICES_GRAVE, polynicesRitual } from "./rules.mjs";
 import { itemLevelOf, levelOf, things, levelTier, humanAvatarIds } from "./rules.mjs";
 
 export const itemLevel = (id, world = null) =>

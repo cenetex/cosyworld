@@ -1,3 +1,4 @@
+import { POLYNICES_GRAVE } from "./polynices-ritual.mjs";
 // Procedural Wilderness Expedition engine (QuickJS deterministic).
 // - Depth 0 (Roads): Grain, Grapes, Figs regrow on roads so Myrto's Travel Provisions never deadlock.
 // - The way in is a door: a sealed crossing into a wilderness room. The orb laid beside it
@@ -41,6 +42,7 @@ import { dayOf, hear } from "./rumours.mjs";
 import { rollDepthLoot, scatterPackLootTables } from "./loot.mjs";
 import { raiseItemLevel } from "./ecosystem.mjs";
 
+const WILDERNESS = "wilderness";
 export const EXPEDITION_VERB = "expedition";
 export const MAX_WILDERNESS_DEPTH = 3;
 export const PROVISIONS_ID = "greek-provisions";
@@ -73,7 +75,7 @@ const PLAIN_JOURNEY = { exitFrom: 3, chances: { exit: 1 } };
 const rescueRope = () => taggedItems("rescue-rope")[0];
 const PROTECTED_DROP_ITEMS = new Set([PROVISIONS_ID, "lamp", "oil", "bell", "cloth"]);
 
-export const isWildernessRoom = (id) => Boolean(id && packPlaces[id]?.packId === "wilderness");
+export const isWildernessRoom = (id) => Boolean(id && packPlaces[id]?.packId === WILDERNESS);
 export const isWildernessMonster = (id) => WILDERNESS_MONSTER_IDS.has(id);
 const companion = (s, id, room) => Boolean(s.invitedPlaces?.[id]?.includes(room));
 
@@ -211,7 +213,7 @@ function spreadWildernessRumour(s, { subject, kind, at, holder = null }) {
 
 export function scatterOffering(s, id, actor) {
   const roll = runHash(s, `offering:${actor}:${id}:${s.turn}`);
-  const door = packOn(s, "wilderness") && packDiscovered(s, "wilderness") && standingDoor(s);
+  const door = packOn(s, WILDERNESS) && packDiscovered(s, WILDERNESS) && standingDoor(s);
   if (door && roll % 2) {
     const depth = DEPTHS[(roll >>> 8) % DEPTHS.length];
     keepInWilderness(s, id, depth);
@@ -227,7 +229,7 @@ export function scatterOffering(s, id, actor) {
 // Called from pack-items.mjs:consume when raw harvest stock is pressed or woven.
 // Returns true if the wilderness engine claimed the consumed item's return placement.
 export function scatterConsumedToWilderness(s, itemId) {
-  if (!packOn(s, "wilderness") || !packDiscovered(s, "wilderness")) return false;
+  if (!packOn(s, WILDERNESS) || !packDiscovered(s, WILDERNESS)) return false;
   const depth = itemWildernessDepth(itemId);
   if (depth === null || !s.items?.[itemId]) return false;
 
@@ -251,7 +253,7 @@ export function scatterConsumedToWilderness(s, itemId) {
 
 // Scatter pack loot scatter-sets: 1 item on a reachable Road, the rest into Wilderness clearings.
 export function scatterWildernessLoot(s) {
-  if (!packOn(s, "wilderness")) return [];
+  if (!packOn(s, WILDERNESS)) return [];
   return scatterPackLootTables(s, {
     ensureState: ensureWilderness,
     placeOnRoad(state, itemId) {
@@ -280,7 +282,7 @@ function reviveGone(s, itemId) {
 
 // Items given to the Listener resurface at Depth 3; what opens a door, on a road.
 export function recordListenerOffering(s, itemId) {
-  if (!packOn(s, "wilderness") || !s.items?.[itemId]) return false;
+  if (!packOn(s, WILDERNESS) || !s.items?.[itemId]) return false;
   if (isDoorKey(itemId)) {
     const roadId = pickRoad(s, `listener:${itemId}`);
     if (!roadId) return false;
@@ -718,7 +720,7 @@ function journeyPlays(s, actor, offer) {
     if (voyage?.from === FAR_BANK && currentExpeditionLayer(s, actor)?.room === here) {
       const shade = aetherShade(s, actor);
       if (shade) {
-        const grave = s.actors[shade].fate?.place ?? "greek-polynices-hollow";
+        const grave = s.actors[shade].fate?.place ?? POLYNICES_GRAVE;
         options.push({
           ...offer("talk", actor, null, shade,
             `${nameOf(shade)} remembers the earth of ${nameOf(grave)}.`, [shade]),
@@ -731,7 +733,7 @@ function journeyPlays(s, actor, offer) {
     }
     return options;
   }
-  if (!packOn(s, "wilderness")) return [];
+  if (!packOn(s, WILDERNESS)) return [];
   const rescue = rescueAt(s, actor);
   if (rescue) {
     const layer = currentExpeditionLayer(s, rescue.owner);

@@ -4,7 +4,7 @@ import { inSentence, theName } from "./combat-beats.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
 import { TAROT_BACK, TAROT_LOCKED_BACK } from "./locked-box.mjs";
 import { cardLevel, levelTier, romanLevel } from "./rarity.mjs";
-import { POLYNICES_GRAVE, polynicesRitual } from "./world/polynices-ritual.mjs";
+import { POLYNICES_GRAVE, polynicesRitual } from "./rules.mjs";
 
 export const QUEST_CARD = "quest";
 const HOLLOW = "greek-polynices-hollow";

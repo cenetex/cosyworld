@@ -201,6 +201,8 @@ const files = [
   "loaded-world.mjs",
   "rarity.mjs",
   "rarity-portraits.mjs",
+  "rarity-forms.json",
+  "polynices.json",
   ...rarityPortraitAssets,
   "tiresias-art.mjs",
   "oedipus-art.mjs",

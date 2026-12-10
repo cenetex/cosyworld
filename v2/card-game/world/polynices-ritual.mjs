@@ -1,3 +1,4 @@
+import config from "../polynices.json" with { type: "json" };
 import { levelTier } from "../level-tiers.mjs";
 import { runHash } from "../pack-rules.mjs";
 import { humanAvatar, sharedEnabled } from "../human-cast.mjs";
@@ -5,18 +6,12 @@ import { consumable, entityActive, itemCopies, itemTypeMatches, packThings } fro
 import { useUp } from "../item-use.mjs";
 import { nameOf } from "./catalog.mjs";
 
-export const POLYNICES = "greek-polynices-shade";
-export const POLYNICES_GRAVE = "greek-polynices-hollow";
-const funeral = ["greek-oil-flask", "greek-shelter-blanket", "greek-shovel"];
-const gifts = [
-  "greek-antigone-grave-honey", "greek-water-jar", "greek-figs",
-  "greek-bread", "greek-wine-skin", "greek-votive-spear",
-];
-const GREEK = "greek-drama";
-const burial = (s) => s.packs?.[GREEK]?.flags?.["greek-burial-performed"] === true;
+export const { shade: POLYNICES, grave: POLYNICES_GRAVE } = config;
+const { gifts, funeral, pack: GREEK } = config;
+const burial = (s) => s?.packs?.[GREEK]?.flags?.[config.buried] === true;
 
 function newRitual(s) {
-  const turn = s.actors?.[POLYNICES]?.fate?.buriedAt ?? s.packs[GREEK].receipts?.["greek-bury-polynices"] ?? 0;
+  const turn = s.actors?.[POLYNICES]?.fate?.buriedAt ?? s.packs[GREEK].receipts?.[config.burialChoice] ?? 0;
   const offerings = [];
   for (let round = 0; round < 3; round++) {
     const ordered = gifts.map((id) => [runHash(s, `polynices:${turn}:${round}:${id}`), id]);
@@ -26,8 +21,8 @@ function newRitual(s) {
   return { offerings, deliveries: [], acceptedBy: [] };
 }
 
-export function ensurePolynicesRitual(s) {
-  if (sharedEnabled(s) && burial(s) && s.polynicesRitual === undefined)
+export function ensurePolynicesRitual(s, previous) {
+  if (sharedEnabled(s) && burial(s) && !burial(previous) && s.polynicesRitual === undefined)
     s.polynicesRitual = newRitual(s);
   return s.polynicesRitual;
 }
@@ -45,7 +40,7 @@ export function polynicesRitual(s) {
   const flags = s.packs?.[GREEK]?.flags;
   const ritual = s.polynicesRitual;
   const level = burial(s) ? 3 + (ritual?.deliveries.length ?? 0)
-    : flags?.["greek-polynices-veiled"] ? 2 : flags?.["greek-polynices-anointed"] ? 1 : 0;
+    : flags?.[config.veiled] ? 2 : flags?.[config.anointed] ? 1 : 0;
   const offering = level < 3 ? funeral[level] : ritual?.offerings[level - 3] ?? null;
   return { level, tier: levelTier(level).id, offering, acceptedBy: ritual?.acceptedBy ?? [] };
 }

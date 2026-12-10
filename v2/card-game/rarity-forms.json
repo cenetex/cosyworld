@@ -1,0 +1,16 @@
+{
+  "hoppycat-arc": {
+    "level": 15,
+    "facing": "left",
+    "appearance": "Silver-white tousled hair and blue eyes; ivory open-collar shirt, dark brown knitted cardigan, dark trousers, brown leather shoes, and a brown-strapped wristwatch.",
+    "portrait": "assets/hoppycat-archive/hoppycat-arc-epic-cutout.png",
+    "combat": "assets/combat/hoppycat-arc-epic"
+  },
+  "hoppycat-hoppy-cat": {
+    "level": 21,
+    "facing": "front",
+    "appearance": "Long flowing green hair, green eyes, a blue ribbon and small white flowers; ivory floral blouse, teal skirt embroidered with gold, teal sash, turquoise pendant, and brown ankle boots.",
+    "portrait": "assets/hoppycat-archive/hoppycat-hoppy-cat-mythic-cutout.png",
+    "combat": "assets/combat/hoppycat-hoppy-cat-mythic"
+  }
+}

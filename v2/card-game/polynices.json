@@ -1,0 +1,32 @@
+{
+  "pack": "greek-drama",
+  "shade": "greek-polynices-shade",
+  "grave": "greek-polynices-hollow",
+  "buried": "greek-burial-performed",
+  "burialChoice": "greek-bury-polynices",
+  "veiled": "greek-polynices-veiled",
+  "anointed": "greek-polynices-anointed",
+  "funeral": [
+    "greek-oil-flask",
+    "greek-shelter-blanket",
+    "greek-shovel"
+  ],
+  "gifts": [
+    "greek-antigone-grave-honey",
+    "greek-water-jar",
+    "greek-figs",
+    "greek-bread",
+    "greek-wine-skin",
+    "greek-votive-spear"
+  ],
+  "river": {
+    "landing": "greek-underworld",
+    "farBank": "greek-aether-bank",
+    "door": "greek-aether",
+    "fare": "greek-jurors-pay",
+    "fields": [
+      "greek-aether-asphodel",
+      "greek-aether-reeds"
+    ]
+  }
+}
