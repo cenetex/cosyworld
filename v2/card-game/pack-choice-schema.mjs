@@ -23,9 +23,9 @@ export function validTopicRelay(topic, choices, keysOk, templateOk) {
   const delivery = choices.find((choice) => choice.id === deliveryChoiceId);
   return source?.on === "talk" && source.humanOnly && source.effects?.length > 0 &&
     delivery?.on === "talk" && delivery.humanOnly && delivery.effects?.length > 0 &&
-    source !== delivery && !source.archived && !delivery.archived &&
-    delivery.requires?.some((r) => r?.kind === "receipt" && r.choiceId === source.id) &&
-    delivery.requires?.some((r) => r?.kind === "knows" && r.role === "actor" && r.topic === topic.id) &&
+    source !== delivery && !source.archived && !delivery.archived && Array.isArray(delivery.requires) &&
+    delivery.requires.some((r) => r?.kind === "receipt" && r.choiceId === source.id) &&
+    delivery.requires.some((r) => r?.kind === "knows" && r.role === "actor" && r.topic === topic.id) &&
     templateOk(reply, 400, ["actor", "teller"]) && reply.includes("{teller}");
 }
 
