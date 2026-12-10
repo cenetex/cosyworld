@@ -291,7 +291,11 @@ pub(super) async fn run(
             },
             timeout: Duration::from_secs(150),
             max_attempts: 1,
-            referer: "https://lonelyforest.com/make",
+            referer: if usage == ImageUse::Earned {
+                "https://lonelyforest.com/card-game/"
+            } else {
+                "https://lonelyforest.com/make"
+            },
         },
         &input.basis,
     )

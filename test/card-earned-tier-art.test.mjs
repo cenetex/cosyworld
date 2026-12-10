@@ -41,3 +41,9 @@ it("measures item and place progress from the same levels that the cards display
   ]);
   expect(cards(after, structuredClone(after))).toEqual([]);
 });
+
+it("keeps authored tier portraits out of the paid queue", () => {
+  const id = "greek-tiresias";
+  const world = (level) => ({ actors: { [id]: { level: rankOf(level) } }, packs: {} });
+  expect(cards(world(5), world(6))).toEqual([]);
+});

@@ -53,7 +53,9 @@ pub(super) fn enqueue_earned(c: &Connection, earned: &Value) -> Result<()> {
             art_draw::current_revision(card),
             kind,
             &entry["definition"],
-            &format!("Redraw the same subject as they reach the {tier} tier. {direction} No lettering."),
+            &format!(
+                "Redraw the same subject as they reach the {tier} tier. {direction} No lettering."
+            ),
         )?;
     }
     Ok(())
@@ -173,8 +175,73 @@ pub(super) fn start(state: &AppState) {
 
 #[cfg(test)]
 mod tests {
+    use super::super::{full_store, full_world::World, store};
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn two_hosted_worlds_earn_one_shared_item_painting() {
+        let mut c = store::open(std::path::Path::new(":memory:")).unwrap();
+        full_store::schema(&c).unwrap();
+        let gem = "wilderness-emerald";
+        let fragment = "wilderness-emerald-fragment";
+        let now = 86_400_000;
+        for (index, seed) in [11, 29].into_iter().enumerate() {
+            let id = format!("{seed:032x}");
+            let mut w = World::seeded(None, Some(seed)).unwrap();
+            w.claimed[0] = 1;
+            w.present[0] = 1;
+            w.game.as_object_mut().unwrap().remove("opening");
+            w.game["actors"]["vale"]["place"] = json!("attic");
+            w.game["items"][gem]["holder"] = json!("attic");
+            w.game["items"][gem]["level"] = json!(5);
+            w.game["items"][fragment]["holder"] = json!("vale");
+            w.game["usedUp"]
+                .as_array_mut()
+                .unwrap()
+                .retain(|item| item != gem && item != fragment);
+            store::create(&c, &id, "owner", now).unwrap();
+            full_store::seed(&c, &id, &w, "tier-art-test", now).unwrap();
+
+            let view = w.project(0).unwrap();
+            let fuse = view["actions"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|a| a["kind"] == "fuse" && a["target"] == gem)
+                .expect("the traveler can fuse the fragment into the gem");
+            let command = json!({"op": "play", "actor": "vale", "action": fuse});
+            full_store::commit_play(&c, &id, &mut w, command, None, now).unwrap();
+            assert_eq!(w.game["items"][gem]["level"], 6);
+            if index == 0 {
+                let (owner, card, job) = lease(&mut c, now, 4).unwrap().unwrap();
+                assert_eq!(
+                    (card.as_str(), job.0, job.2.as_str()),
+                    (gem, "item", "form-uncommon")
+                );
+                assert!(job.1["art"].as_str().is_some());
+                art::finish(
+                    &c,
+                    &owner,
+                    &card,
+                    &job.2,
+                    job.5,
+                    job.4,
+                    Some("shared-emerald"),
+                );
+            }
+        }
+        let paintings = art::drawn(&c).unwrap();
+        assert_eq!(paintings.len(), 1);
+        assert_eq!(paintings[0].2, "shared-emerald");
+        assert!(lease(&mut c, now + 600_001, 4).unwrap().is_none());
+        let attempts: i64 = c
+            .query_row("SELECT used FROM card_dynamic_art_attempts", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(attempts, 1);
+    }
 
     #[test]
     fn restarts_share_the_attempt_cap_and_late_workers_cannot_replace_a_retry() {
