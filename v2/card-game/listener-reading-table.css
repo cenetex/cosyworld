@@ -157,6 +157,8 @@ body[data-listener-reading-table="choice"] :is(.listener-reading-offering, .list
   border-radius: inherit;
 }
 
+:is(.listener-reading-card, .listener-reading-fan) img[data-reversed] { transform: rotate(180deg); }
+
 .listener-reading-card[data-active] + .listener-reading-card { cursor: pointer; }
 
 .listener-reading-card[data-active] {

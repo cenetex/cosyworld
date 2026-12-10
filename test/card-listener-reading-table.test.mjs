@@ -23,7 +23,17 @@ describe("the Listener remembers a traveler's own Collects", () => {
     expect(lastCollectedCards(saved, "vale")).toEqual([rope, fool, blade]);
     const reading = readingFor(saved, "vale");
     expect(reading.history.map(card => card.id)).toEqual([fool, blade, rope]);
+    expect(reading.history.map(card => card.reversed)).toEqual([false, false, true]);
+    expect(reading.history[0].name).toBe("The Fool");
+    expect(reading.history[2]).toMatchObject({ name: "The Hanged Man, reversed", line: expect.stringContaining("ankle") });
     expect(reading.question).toBe("What still holds?");
+  });
+  it("reverses the Hanged Man only after the Nameless Card cuts the scarf", () => {
+    const w = traveler();
+    w.actors.vale.arcana.lastCards = [rope, fool];
+    expect(readingFor(w, "vale").history[0]).toMatchObject({ name: "The Hanged Man", reversed: false });
+    w.actors.vale.arcana.lastCards = [rope, blade];
+    expect(readingFor(w, "vale").history.map(card => [card.id, card.reversed])).toEqual([[blade, false], [rope, true]]);
   });
   it("moves a repeat Collect to the newest position and keeps only three distinct cards", () => {
     const w = createWorld({ seed: 7 });

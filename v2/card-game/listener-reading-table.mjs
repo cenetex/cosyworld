@@ -76,6 +76,7 @@ export function createListenerReadingTable({ mount, onDeal, onVerse }) {
     const { entry, figure, img } = cards[at];
     figure.setAttribute("data-revealed", "");
     img.src = imageUrl(entry.art, "card");
+    img.toggleAttribute("data-reversed", entry.reversed === true);
     img.alt = entry.name;
     name.textContent = entry.name;
     line.textContent = entry.line;

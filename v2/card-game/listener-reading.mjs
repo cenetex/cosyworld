@@ -38,11 +38,12 @@ export function readingFor(world, actor) {
   }
   const history = ids.map((id, i) => {
     const { name, number } = arcanaCards[id];
+    const reversed = id === rope && cut;
     let [line] = lines[number];
     if (id === blade && ids[i - 1] === "arcanum-0")
       line = "There’s the Fool’s red scarf again. Watch where the blade meets it.";
-    if (id === rope && cut) line = "The scarf fell. This knot still holds a man’s weight.";
-    return { id, name, art: arcanumArt(id), line };
+    if (reversed) line = "From here, he could almost be standing. Look at his ankle.";
+    return { id, name: reversed ? name + ", reversed" : name, art: arcanumArt(id), line, reversed };
   });
   const last = ids.at(-1);
   return { history, question: cut ? "What still holds?" : last ? lines[arcanaCards[last].number][1] : "" };
