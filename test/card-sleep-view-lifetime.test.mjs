@@ -31,6 +31,7 @@ function rest(eventSeq = 1) {
 }
 const element = () => ({
   dataset: {},
+  attributes: new Map(),
   children: [],
   hidden: false,
   style: {
@@ -39,7 +40,19 @@ const element = () => ({
       return "";
     },
   },
-  setAttribute() {},
+  setAttribute(name, value) {
+    this.attributes.set(name, String(value));
+  },
+  getAttribute(name) {
+    return this.attributes.get(name) ?? null;
+  },
+  removeAttribute(name) {
+    this.attributes.delete(name);
+  },
+  toggleAttribute(name, present) {
+    if (present) this.setAttribute(name, "");
+    else this.removeAttribute(name);
+  },
   addEventListener() {},
   append() {},
   insertBefore() {},
@@ -102,6 +115,7 @@ for (const reduced of [false, true]) {
       expect(root.dataset.sleep).toBeUndefined();
       expect(stage.dataset.sleep).toBeUndefined();
       expect(root.dataset.sleepDream).toBe("false");
+      expect(root.getAttribute("data-dream-reading")).toBeNull();
       expect(
         v.hidesLine({ generated: true, turn: old.turn, actorId: "vale" }),
       ).toBe(false);
@@ -124,6 +138,23 @@ it("seeds an adopted wake without replaying it, then plays its next wake", () =>
   v.observe(rest(100), "vale");
   expect(v.active).toBe(true);
   expect(shown).toHaveBeenCalledTimes(1);
+});
+it("clears an active tarot reading when the table changes worlds", () => {
+  const { v, root } = view();
+  let world = createWorld();
+  world.actors.vale.arcana = { proved: [], did: [], questCount: 1, readings: 0 };
+  for (const sleep of [false, true]) {
+    const wait = legalActions(world).find(a => a.kind === "wait" && Boolean(a.sleep) === sleep);
+    world = play(world, wait).state;
+  }
+  v.observe(world, "vale");
+  const choice = legalActions(world).find(a => a.tarot === 0 && a.take);
+  v.observe(play(world, choice).state, "vale");
+  expect(v.reading).toBe(true);
+  expect(root.getAttribute("data-dream-reading")).toBe("");
+  v.reset(createWorld(), "vale");
+  expect(root.getAttribute("data-dream-reading")).toBeNull();
+  expect(v.reading).toBe(false);
 });
 it("does not let an earlier words check fail a later wake", () => {
   const { v, start, dream } = view();

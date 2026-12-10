@@ -78,6 +78,7 @@ export const dreamText = (world, id, turn) => dreamAt(world, id, turn)?.text ?? 
 // The beats a wake plays, in order.
 export function sleepPlan(wake) {
   if (!wake) return [];
+  if (wake.reading) return ["enter", "dreaming", "dream", "light", "done"];
   if (!wake.dream && !wake.crossed) return ["dim", "lift", "done"];
   return [
     "fade",

@@ -581,7 +581,7 @@ export function createHandCards({
     questCardLabel(quest, near, shownQuestCaption(quest, false), known);
   function questFace(quest, verb) {
     const screen = questScreen(questCardView(quest, questView, known), questArt);
-    if (quest.face === "down") return [screen];
+    if (quest.face === "down" || (quest.choice && quest.dream)) return [screen];
     const head = node("span", undefined, "quest-head");
     head.append(
       setCardLabel(
@@ -641,6 +641,7 @@ export function createHandCards({
           quest.kind === "arcanum" ? tarotBack(quest.face, quest.dream) : CARD_BACK,
           "card",
         ),
+        ...(quest.dream && quest.choice ? { decoding: "sync", fetchPriority: "high" } : {}),
         alt: "",
         draggable: false,
       }),

@@ -208,6 +208,13 @@ export function createDialogueStack({
           );
     const button = dialogueAdvance,
       hint = speechHint;
+    button.disabled = speechRow.hasAttribute("data-choose-dream") && !reviewing;
+    if (button.disabled) {
+      button.setAttribute("aria-label", "Choose a dream (pick a card)");
+      hint.textContent = "(pick a card)";
+      hint.hidden = false;
+      return;
+    }
     button.dataset.revealing = String(
       dreamTap === null ? !complete : dreamTap === "Finish",
     );
@@ -221,6 +228,7 @@ export function createDialogueStack({
   }
 
   function presentPhase() {
+    if (sleepView.reading) return "revealing";
     const world = getWorld();
     if (getRestedChoice() !== choiceKey()) setRestedChoice(null);
     const packAsk = Boolean(packPrompt()),
@@ -327,6 +335,18 @@ export function createDialogueStack({
     let front = beats[frontIndex] || null;
     if (!reviewing && !pipPrelude())
       front = pondSignalBeat(world, firstFoolBeat(world, front, known), known);
+    const choosingDream =
+      !reviewing && document.body.dataset.cardSpread === "dream";
+    speechRow.toggleAttribute("data-choose-dream", choosingDream);
+    if (choosingDream) {
+      const anchor = front?.anchor ?? world.eventSeq;
+      front = {
+        key: `dream-choice:${viewer}:${anchor}`,
+        anchor,
+        speakerId: viewer,
+        actions: [{ seq: anchor, kind: "action", icon: "✧", text: "Choose a dream" }],
+      };
+    }
     const behind = frontIndex > 0 ? beats[frontIndex - 1] : null;
     const behindLive = reviewing && (frontIndex < liveIndex || choiceInStack());
     stackView = { beats, frontIndex, liveIndex };
@@ -467,8 +487,9 @@ export function createDialogueStack({
           item.append(beatIcon(action.icon), namedSpan(action.text));
           const key = JSON.stringify([action.seq, action.text]);
           if (
-            index >= kept ||
-            (!text && !front.pending && !reviewing && !seenCaptions.has(key))
+            !choosingDream &&
+            (index >= kept ||
+              (!text && !front.pending && !reviewing && !seenCaptions.has(key)))
           )
             inscribe(item, action.text);
           seenCaptions.add(key);
@@ -707,11 +728,11 @@ export function createDialogueStack({
   function syncActionBeat() {
     const panel = actionPanelEl,
       front = speechRow,
-      show =
+      show = !sleepView.reading && (
         Boolean(getActionPanel()?.getBorrowedBeat()) ||
         (shownPhase !== "revealing" &&
           !getReviewing() &&
-          choiceInStack());
+          choiceInStack()));
     const drawn = Boolean(document.body.dataset.handExpanded);
     if (drawn) {
       syncLiveBeat();
@@ -720,7 +741,7 @@ export function createDialogueStack({
       else updateSpeechControls(reveal.pageComplete);
     }
     if (panel.hidden !== show) return;
-    if (!drawn) {
+    if (!drawn || sleepView.reading) {
       panel.hidden = !show;
       panel.parentElement.dataset.action = String(show);
       panel.parentElement.hidden &&= !show;
@@ -840,6 +861,7 @@ export function createDialogueStack({
   speechRow.addEventListener(
     "click",
     (event) => {
+      if (speechRow.hasAttribute("data-choose-dream") && !choiceInFront()) return;
       if (inscribing.size) {
         event.stopPropagation();
         return finishInscribing();

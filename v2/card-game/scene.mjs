@@ -7,6 +7,7 @@ import { avatarImage } from "./scarves.mjs";
 import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
 import { fatePortraitScale } from "./fate-art.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
+import { revealedStage } from "./stage-reveal.mjs";
 import { bowPortrait } from "./bow-art.mjs";
 import { moodPortrait } from "./mood-art.mjs";
 import { moodOf } from "./mood.mjs";
@@ -315,6 +316,11 @@ export function listenerInDream(world) {
     ? LISTENER : null;
 }
 
+export function visibleStageCast(world, dreamReader, covered) {
+  if (dreamReader) return [currentActor(world), dreamReader];
+  return revealedStage({ cast: sceneCast(world) }, covered).cast;
+}
+
 // Seats follow the cast, so a reply never pushes another character off stage.
 export function sceneCast(
   world,
@@ -430,6 +436,7 @@ export function sceneStaging(
     floorLead = null,
     preferredCatalog = {},
     listenerOffering = true,
+    dream = false,
   } = {},
 ) {
   // Residents painted into the backdrop, and a player the place leaves off
@@ -449,9 +456,9 @@ export function sceneStaging(
         cast.includes(id) &&
         people[id] &&
         showsOnStage(world, id, locationId) &&
-        packPeople[id]?.presentation !== "backdrop" &&
+        (dream || (packPeople[id]?.presentation !== "backdrop" &&
         id !== stage.resident && id !== painted &&
-        !(stage.player === false && id === currentActor(world)),
+        !(stage.player === false && id === currentActor(world)))),
     )
     .slice(0, world.controlledActors ? 6 : 3);
   const ids = cast.filter(
@@ -486,7 +493,7 @@ export function sceneStaging(
   // In a battle the latest exchange (striker, any guard, the one aimed at)
   // keeps the front between plays; the other combatants stand behind.
   const fight = world.standoffs?.find((c) => c.location === locationId);
-  const preferred = fight
+  const preferred = fight || dream
     ? {}
     : preferredLocations(
         locationId,
