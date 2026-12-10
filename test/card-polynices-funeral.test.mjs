@@ -130,7 +130,7 @@ it.each(["opening", "full"])(
     expect(world.items.lamp).toMatchObject({ holder: hollow, fuel: 0 });
     expect(world.log.some((e) => e.verb === "refuel")).toBe(false);
     expect(world.gone).toEqual([cloth]);
-    expect(world.items[shovel].holder).toBe(hollow);
+    expect(world.items[shovel].holder).not.toBe(hollow);
     const saved = decodeSave(encodeSave(world)).packs[pack].flags;
     expect(saved).toMatchObject({ "greek-burial-performed": true });
     // The burial opens nothing else.

@@ -220,7 +220,7 @@ import { settlePlaceCards } from "./quest-deck.mjs";
 import { settleEcosystem } from "./world/ecosystem.mjs";
 import { giveUpForGood, goneSince } from "./world/for-good.mjs";
 import { buryShade, burialWithheld, hearShades } from "./world/burial.mjs";
-import { creditPolynicesGift, deliverPolynicesOffering, ensurePolynicesRitual } from "./world/polynices-ritual.mjs";
+import { deliverPolynicesOffering, ensurePolynicesRitual, finishPolynicesGift } from "./world/polynices-ritual.mjs";
 import { scatterOffering } from "./world/wilderness.mjs";
 import { guestHarmed, officesFall } from "./world/office.mjs";
 import { settleGuardShields, shieldlessGuardId } from "./guard-shields.mjs";
@@ -839,7 +839,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       if (gift) {
         requestAccepted = chosen = true;
         text = choiceText(applyPackChoice(s, gift, { mode: "give", turn }), a.actor);
-        creditPolynicesGift(s, gift);
+        finishPolynicesGift(s, gift, scatterOffering);
         break;
       }
       requestAccepted = expects(s, a);

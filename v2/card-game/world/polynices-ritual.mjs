@@ -95,7 +95,12 @@ function creditOffering(s, actor, item) {
   return true;
 }
 
-export function creditPolynicesGift(s, gift) {
+export function finishPolynicesGift(s, gift, scatterOffering) {
+  if (gift.choiceId === "greek-bury-polynices") {
+    const history = s.items[gift.item].history;
+    scatterOffering(s, gift.item, gift.actor);
+    if (!s.usedUp.includes(gift.item)) s.items[gift.item].history = history;
+  }
   if (honeyRites.includes(gift.choiceId)) creditOffering(s, gift.actor, gift.item);
 }
 
