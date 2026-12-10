@@ -7,7 +7,14 @@
 //   defeat knocks back to the door & drops 1 item. The exit can blaze a Wilderness Gate.
 
 import { bringBack, gone, usedUp, useUp } from "../item-use.mjs";
-import { controlledByHuman, heldByHuman, humanAvatar, humanPresent, humanRoomAvailable, sharedEnabled } from "../human-cast.mjs";
+import {
+  controlledByHuman,
+  heldByHuman,
+  humanAvatar,
+  humanPresent,
+  humanRoomAvailable,
+  sharedEnabled,
+} from "../human-cast.mjs";
 import { isElysiumModelToken } from "../elysium-models.mjs";
 import { ownsGuardShield } from "../guard-shields.mjs";
 import {
@@ -160,7 +167,7 @@ export function journeyKinds(size, plan, roll) {
   return kinds;
 }
 
-function makeJourney(s, actor, from, orbs, plan = PLAIN_JOURNEY) {
+function makeJourney(s, actor, from, to, orbs, plan = PLAIN_JOURNEY) {
   const taken = new Set(
     Object.entries(s.wilderness?.active || {})
       .filter(([id]) => id !== actor)
@@ -170,7 +177,7 @@ function makeJourney(s, actor, from, orbs, plan = PLAIN_JOURNEY) {
     .filter(isWildernessRoom)
     .sort()
     .map((id) => ({ id, biome: packPlaces[id].biome }));
-  const roll = (key) => runHash(s, `wilderness:journey:${actor}:${s.turn}:${key}`);
+  const roll = (key) => runHash(s, `wilderness:journey:${from}:${to}:${key}`);
   const free = journeyRooms(all.filter((room) => !taken.has(room.id)), orbs, roll);
   const rooms = free.length >= plan.exitFrom ? free : journeyRooms(all, orbs, roll);
   const kinds = journeyKinds(rooms.length, plan, roll);
@@ -293,7 +300,7 @@ export function currentExpeditionLayer(s, actor) {
 function lostLayer(s, owner) {
   const exp = activeExpedition(s, owner);
   const layer = currentExpeditionLayer(s, owner);
-  return exp?.lost && s.items[exp.lost]?.holder === layer?.room ? layer : null;
+  return layer && exp.lost && s.items[exp.lost]?.holder === layer.room ? layer : null;
 }
 
 function markedTrail(s, from) {
@@ -306,7 +313,14 @@ function markedTrail(s, from) {
 
 function rescueAt(s, actor) {
   const visit = s.wilderness?.rescuing?.[actor];
-  return visit?.room === s.actors?.[actor]?.place ? visit : null;
+  return visit && visit.room === s.actors?.[actor]?.place ? visit : null;
+}
+
+export function rescueGuard(s, actor, item) {
+  const rescue = rescueAt(s, actor);
+  const exp = rescue && activeExpedition(s, rescue.owner);
+  const layer = exp?.lost === item && lostLayer(s, rescue.owner);
+  return layer && layer.room === rescue.room && !layer.monsterCleared ? layer.monster : null;
 }
 
 export function journeyDoors(s) {
@@ -480,7 +494,8 @@ export function settleTolls(s) {
     if (!rescueAt(s, actor)) delete s.wilderness.rescuing[actor];
   for (const actor of Object.keys(s.wilderness?.active || {}).sort()) {
     const exp = activeExpedition(s, actor);
-    if (exp.rope && (s.items[ROPE]?.holder !== exp.from || !lostLayer(s, actor))) delete exp.rope;
+    if (exp.lost && !lostLayer(s, actor)) delete exp.lost;
+    if (exp.rope && (s.items[ROPE]?.holder !== exp.from || !exp.lost)) delete exp.rope;
     const layer = currentExpeditionLayer(s, actor);
     if (!layer || layer.monsterCleared || !layer.toll) continue;
     const gift = heldMatch(s, layer.monster, layer.toll, layer.tollTag);
@@ -570,9 +585,10 @@ export function wildernessGateExits(s, place, actor) {
 
 export function wildernessScenery(s, place, actor) {
   const lines = [];
-  const exp = activeExpedition(s, actor);
+  const leader = rescueAt(s, actor)?.owner ?? actor;
+  const exp = activeExpedition(s, leader);
   if (exp) {
-    const layer = currentExpeditionLayer(s, actor);
+    const layer = currentExpeditionLayer(s, leader);
     if (layer && layer.room === place) {
       if (layer.kind === "exit") {
         lines.push(`Depth ${layer.depth} — the way out of the wilderness.`);
@@ -760,7 +776,7 @@ export function applyWildernessAction(s, a, { consumeItem, transfer }) {
       return `${who} goes back into ${nameOf(stop.room)} (Depth ${stop.depth}).${stop.monsterCleared ? "" : arriveAtStop(s, actor, stop)}`;
     }
     const orbs = orbsLaid(s, door);
-    const journey = makeJourney(s, actor, from, orbs, door?.journey);
+    const journey = makeJourney(s, actor, from, a.target, orbs, door?.journey);
     scatterDoorKeys(s, door, orbs);
     w.active[actor] = journey;
     markCrossed(s, from, a.target);
@@ -981,7 +997,7 @@ export function validWilderness(s) {
       !Object.hasOwn(places, exp.from) ||
       !Number.isInteger(exp.depth) ||
       !Array.isArray(exp.stops) ||
-      (exp.lost !== undefined && !Object.hasOwn(s.items || {}, exp.lost)) ||
+      (exp.lost !== undefined && (typeof exp.lost !== "string" || !Object.hasOwn(s.items || {}, exp.lost))) ||
       (exp.rope !== undefined && (exp.rope !== true || exp.lost === undefined)) ||
       (exp.boost !== undefined && !(Number.isInteger(exp.boost) && exp.boost > 0)) ||
       !exp.stops.length ||
@@ -995,7 +1011,7 @@ export function validWilderness(s) {
   for (const [actor, visit] of Object.entries(w.rescuing || {}))
     if (!humanAvatar(actor) || !Object.hasOwn(s.actors, actor) || !plainObject(visit) ||
         actor === visit.owner || !humanAvatar(visit.owner) ||
-        !Object.hasOwn(s.actors, visit.owner) || !Object.hasOwn(places, visit.from) ||
+        !Object.hasOwn(s.actors, visit.owner) || !doors().some((door) => door.from === visit.from) ||
         !isWildernessRoom(visit.room)) return false;
   for (const gate of w.gates) {
     if (

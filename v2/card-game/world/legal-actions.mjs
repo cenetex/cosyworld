@@ -59,6 +59,7 @@ import {
   safeAtHome,
   tradePossible as tradePossibleIn,
 } from "./social.mjs";
+import { rescueGuard } from "./wilderness.mjs";
 import { opponentOf, standoffFor } from "./standoffs.mjs";
 
 const ids = Object.keys(things);
@@ -309,6 +310,7 @@ export function legalActions(s, actor = currentActor(s)) {
       !lockedByFight &&
       !fixedBook(id) &&
       !isDoomCard(id) &&
+      !rescueGuard(s, actor, id) &&
       canLiftGuardShield(s, actor, id) &&
       canReach(s, actor, id) &&
       item.holder !== actor &&
