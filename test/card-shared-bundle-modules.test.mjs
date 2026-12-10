@@ -81,6 +81,7 @@ const RULES = [
   "world/academy-layout.mjs",
   "world/academy.mjs",
   "world/wilderness.mjs",
+  "world/wilderness-spread.mjs",
   "world/aether.mjs",
   "world/journey-rooms.mjs",
   "world/polynices-ritual.mjs",

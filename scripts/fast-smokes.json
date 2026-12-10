@@ -140,6 +140,10 @@
       "smokes": ["smoke-card-combat"]
     },
     {
+      "paths": "^v2/card-game/(world/wilderness(-spread)?\\.mjs|wilderness-spread.*)|^v2/worlds/wilderness/",
+      "smokes": ["smoke-card-wilderness-spread"]
+    },
+    {
       "paths": "^v2/card-game/sleep-(view|presentation)\\.mjs$",
       "smokes": ["smoke-card-sleep-dream"]
     },
