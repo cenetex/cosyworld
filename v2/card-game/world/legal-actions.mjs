@@ -482,7 +482,11 @@ export function legalActions(s, actor = currentActor(s)) {
   if (actor === currentActor(s) || controlledByHuman(s, actor))
     out.push(
       ...tarotActions(s, actor, offer),
-      ...packHumanActions(s, actor, { offer, canReach }),
+      ...packHumanActions(s, actor, {
+        offer,
+        canReach,
+        company: company.filter((id) => !controlledByHuman(s, id) && !staysByRole(s, id)),
+      }),
     );
   out.push(...buryOffers(s, actor, offer, nameOf));
   out.push(...cutOffers(s, actor, offer, nameOf));

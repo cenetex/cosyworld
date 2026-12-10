@@ -635,7 +635,39 @@ function fightOffer(s, actor, here, layer, offer) {
 }
 
 // Actions offered at an open door and inside active wilderness expeditions.
-export function wildernessActions(s, actor, offer) {
+export function wildernessActions(s, actor, offer, company = []) {
+  const plays = journeyPlays(s, actor, offer);
+  const party = plays
+    .filter((play) => play.phase === "enter" || play.phase === "descend")
+    .flatMap((play) =>
+      company.map((id) => {
+        const ask = offer(
+          "accompany",
+          actor,
+          null,
+          id,
+          `${nameOf(actor)} asks ${nameOf(id)} to come into ${nameOf(arrivalRoom(s, actor, play))}.`,
+          [id, play.target],
+        );
+        ask.destination = arrivalRoom(s, actor, play);
+        ask.phase = play.phase;
+        ask.key += `:${play.target}`;
+        return ask;
+      }),
+    );
+  return [...plays, ...party];
+}
+
+function arrivalRoom(s, actor, play) {
+  if (play.phase !== "enter") return play.target;
+  const from = s.actors[actor].place;
+  const kept = activeExpedition(s, actor);
+  if (kept?.from === from) return currentExpeditionLayer(s, actor).room;
+  const door = wildernessDoor(from, play.target);
+  return makeJourney(s, actor, from, play.target, orbsLaid(s, door), door?.journey).stops[0].room;
+}
+
+function journeyPlays(s, actor, offer) {
   if (!packOn(s, "wilderness")) return [];
   const here = s.actors?.[actor]?.place;
   if (!here || s.standoffs?.some((c) => c.location === here)) return [];

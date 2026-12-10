@@ -751,8 +751,9 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       if (invitation.accepted) {
         joinTrip(s, a.target, here, a.destination);
         led = [a.target];
-        const through = travelParty(s, [a.actor, a.target], a.destination);
-        text += ` ${nameOf(a.target)} agrees. They travel together.`;
+        const step = a.phase && applyPackHookAction(s, a, { consumeItem: consume, transfer, travelParty });
+        const through = !step && travelParty(s, [a.actor, a.target], a.destination);
+        text += ` ${nameOf(a.target)} agrees. ${step?.text ?? "They travel together."}`;
         if (through && firstCrossing)
           text += " Something on the far shore turns its head.";
       } else {

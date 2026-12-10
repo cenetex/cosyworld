@@ -636,6 +636,30 @@ describe("the Deep Wilderness pack and its earth door", () => {
     expect(fight.text).toBe(`Vale steps up to fight ${pack.avatars[monster].name}.`);
   });
 
+  it("takes a willing companion in and onward through Accompany, and it joins the fight", () => {
+    let s = atOpenDoor({ seed: 42 });
+    s.actors.moth.place = DOOR_AT;
+    s.actors.moth.trust.vale = 2;
+    const [ask] = cardActions(s, ["moth", DOOR]).actions;
+    expect([ask.kind, ask.phase]).toEqual(["accompany", "enter"]);
+    s = stepAction(s, (a) => a.key === ask.key);
+    const layer = currentExpeditionLayer(s, "vale");
+    expect(s.actors.vale.place).toBe(layer.room);
+    expect(s.actors.moth.place).toBe(layer.room);
+    s = stepAction(s, (a) => a.phase === "engage-monster");
+    expect(Object.keys(s.standoffs[0].resolve)).toContain("moth");
+
+    s.standoffs = [];
+    currentExpeditionLayer(s, "vale").monsterCleared = true;
+    const next = activeExpedition(s, "vale").stops[1].room;
+    const [onward] = cardActions(s, ["moth", next]).actions;
+    expect([onward.kind, onward.phase]).toEqual(["accompany", "descend"]);
+    s = stepAction(s, (a) => a.key === onward.key);
+    expect(s.actors.vale.place).toBe(next);
+    expect(s.actors.moth.place).toBe(next);
+    expect(activeExpedition(s, "vale").depth).toBe(2);
+  });
+
   it("scatters Grain/Grapes/Figs onto Roads (Depth 0) and Olives into the wilderness at Depth 1", () => {
     const s = createWorld();
     s.crossings["forest-trail-wilderness-crossroads"].discovered = true;

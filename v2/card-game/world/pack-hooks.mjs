@@ -69,16 +69,22 @@ const builtinHooks = [
     settleBeforeHeld(s) {
       settleTolls(s);
     },
-    humanActions(s, actor, { offer, canReach }) {
+    humanActions(s, actor, { offer, canReach, company }) {
       return [
-        ...wildernessActions(s, actor, offer),
+        ...wildernessActions(s, actor, offer, company),
         ...fuseOffers(s, actor, offer, canReach),
         ...shrineOffers(s, actor, offer),
       ];
     },
-    applyAction(s, action, { consumeItem, transfer }) {
+    applyAction(s, action, { consumeItem, transfer, travelParty }) {
       if (action.kind === "expedition")
         return { text: applyWildernessAction(s, action, { consumeItem, transfer }) };
+      if (action.kind === "accompany" && action.phase) {
+        const step = { ...action, kind: "expedition", target: action.cards[1] };
+        const text = applyWildernessAction(s, step, { consumeItem, transfer });
+        travelParty(s, [action.target], s.actors[action.actor].place);
+        return { text };
+      }
       if (action.kind === "fuse")
         return { text: applyFuse(s, action) };
       if (action.kind === "shrine")
