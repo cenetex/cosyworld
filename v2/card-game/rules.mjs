@@ -57,6 +57,7 @@ export {
   wildernessSpread,
   rescueGuard,
   wildernessGateExits,
+  wildernessDoorNeedsLamp,
 } from "./world/wilderness.mjs";
 export {
   UNKNOWN,

@@ -220,6 +220,7 @@ describe("the reflected shore card game", () => {
   it("supports card pairs for giving, using, and carrying", () => {
     const s = createWorld();
     s.items.lamp.holder = "vale";
+    s.actors.vale.heldItem = "lamp";
     s.actors.moth.place = "station";
     expect(matchingActions(s, ["lamp", "moth"]).map((a) => a.kind)).toEqual([
       "give",

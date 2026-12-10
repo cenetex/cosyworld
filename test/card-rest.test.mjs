@@ -216,10 +216,10 @@ describe("rest and sanctuary", () => {
 
   it("offers Sleep beside a lit lamp on its last oil", () => {
     let s = seat(["mara", "nell"]);
-    s.actors.mara.place = "clearing";
+    s.actors.mara.place = "attic";
     s.actors.nell.place = "station";
-    Object.assign(s.items.lamp, { holder: "clearing", lit: true, fuel: 4,
-      fuelRooms: 1, fuelPlace: "clearing", fuelVisit: true });
+    Object.assign(s.items.lamp, { holder: "attic", lit: true, fuel: 4,
+      fuelRooms: 1, fuelPlace: "attic", fuelVisit: true });
     s = wait(s, "mara");
     expect(legalActions(s, "mara").some((a) => a.sleep)).toBe(true);
     s = act(s, (a) => a.sleep, "mara");
@@ -251,10 +251,10 @@ describe("rest and sanctuary", () => {
     });
     // A low lamp burns by room, so waiting neither drains it nor wakes Mara.
     s = seat(["mara", "nell"]);
-    s.actors.mara.place = "clearing";
+    s.actors.mara.place = "attic";
     s.actors.nell.place = "station";
     Object.assign(s.items.lamp, { holder: "mara", lit: true, fuel: 4,
-      fuelRooms: 1, fuelPlace: "clearing", fuelVisit: true });
+      fuelRooms: 1, fuelPlace: "attic", fuelVisit: true });
     holdChoice(s, "mara", { item: "lamp", revision: s.revision });
     s = asleep(s);
     for (let turn = 0; turn < 4; turn++) s = wait(s, "nell");

@@ -96,7 +96,7 @@ function stepsToLight(s, from, first, actor) {
     const next = [];
     for (const room of frontier) {
       if (pathIsLit(s, room)) return steps;
-      for (const to of visibleExits(s, room, actor)) {
+      for (const to of travelExits(s, room, actor, null, false, true, false)) {
         if (seen.has(to)) continue;
         seen.add(to);
         next.push(to);
@@ -110,6 +110,8 @@ function unassistedExits(s, here, open, actor) {
   if (here === "attic" || transportPlace(here)) return open;
   const lit = open.filter(to => {
     if (here !== "station" && to === "attic") return true;
+    // The repaired canoe follows the current downriver to Black Pond.
+    if (here === "willows-landing" && to === "pond") return true;
     if (here === "station" && (to === "pond" || to === "attic")) return false;
     return pathIsLit(s, to);
   });
@@ -118,7 +120,7 @@ function unassistedExits(s, here, open, actor) {
   const nearest = Math.min(...distance);
   return Number.isFinite(nearest) ? open.filter((_, i) => distance[i] === nearest) : [];
 }
-function travelExits(s, place, actor, previous, withGuide, light) {
+function travelExits(s, place, actor, previous, withGuide, light, allowTrailGate = light || !isNight(s)) {
   if (expeditionLocksExits(s, place, actor)) return [];
   const ways = [...ordinaryExits(s, place, actor, previous, withGuide)];
   // A guardable way, and the way back through it (rules 100).
@@ -133,7 +135,7 @@ function travelExits(s, place, actor, previous, withGuide, light) {
   const admitted = light ? open : unassistedExits(s, place, open, actor);
   const portal = wayfinderExit(s, place, actor);
   if (portal && usable(portal) && !admitted.includes(portal)) admitted.push(portal);
-  if (light || !isNight(s)) for (const gateTo of wildernessGateExits(s, place, actor || currentActor(s)))
+  if (allowTrailGate) for (const gateTo of wildernessGateExits(s, place, actor || currentActor(s)))
     if (usable(gateTo) && !admitted.includes(gateTo)) admitted.push(gateTo);
   return admitted;
 }

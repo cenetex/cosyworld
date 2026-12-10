@@ -18,11 +18,11 @@ describe("the table stays alive", () => {
   it("keeps a resident pursuing its want when the player waits", () => {
     let s = createWorld();
     s.actors.moth.place = "station";
-    s.items.lamp.holder = "pond";
+    s.items.lamp.holder = "behind-station";
     s.actors.moth.want = newWant("item", "lamp", 0);
     expect(plan(s, "moth").action).toMatchObject({
       kind: "move",
-      target: "pond",
+      target: "behind-station",
     });
     for (let i = 0; i < 6 && s.items.lamp.holder !== "moth"; i++)
       s = play(

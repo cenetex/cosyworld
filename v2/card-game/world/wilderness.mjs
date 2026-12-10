@@ -36,7 +36,7 @@ import { markCrossed, packDiscovered, runHash } from "../pack-rules.mjs";
 import { nameOf, places, theName } from "./catalog.mjs";
 import { heldInClearingLoot } from "./gems.mjs";
 import { carried as carriedItems, hasTravelLight, heldMatch } from "./items.mjs";
-import { unlitPath } from "./trail-light.mjs";
+import { pathIsLit } from "./trail-light.mjs";
 import { isDoomCard } from "./prophecy.mjs";
 import { dayOf, hear } from "./rumours.mjs";
 import { rollDepthLoot, scatterPackLootTables } from "./loot.mjs";
@@ -387,7 +387,7 @@ export function journeyDoors(s) {
 function stepsTowardLight(s, actor, exp) {
   const here = s.actors[actor]?.place;
   if (!exp || exp.stops[exp.depth - 1]?.room !== here || !isWildernessRoom(here) ||
-      !unlitPath(s, here) || hasTravelLight(s, actor)) return [];
+      pathIsLit(s, here) || hasTravelLight(s, actor)) return [];
   const roomAt = (depth) => depth === 0 ? exp.from : exp.stops[depth - 1]?.room;
   // Search the two directions together. The first distance with a light is the
   // nearest, and both directions can lead to equally close clearings.
@@ -401,7 +401,7 @@ function stepsTowardLight(s, actor, exp) {
       const leaving = exp.stops[depth - direction - 1];
       if (s.standoffs?.some((fight) => fight.location === leaving.room)) return false;
       if (direction === 1 && !leaving.monsterCleared && (leaving.kind ?? "monster") === "monster") return false;
-      if (!unlitPath(s, room)) lit.push(roomAt(exp.depth + direction));
+      if (pathIsLit(s, room)) lit.push(roomAt(exp.depth + direction));
       return true;
     });
     if (lit.length) return lit;
@@ -764,14 +764,14 @@ export function wildernessActions(s, actor, offer, company = [], stays = () => f
 }
 
 function expeditionNeedsLamp(s, actor, exp, play, stop, towardLight) {
-  if (play.phase === "enter") return unlitPath(s, stop.room);
-  if (play.phase === "follow-rescue") return unlitPath(s, lostLayer(s, play.target).room);
+  if (play.phase === "enter") return !pathIsLit(s, stop.room);
+  if (play.phase === "follow-rescue") return !pathIsLit(s, lostLayer(s, play.target).room);
   if (!isWildernessRoom(s.actors[actor].place)) return false;
   if (play.phase === "blaze-gate") return true;
-  if (play.phase === "retreat") return unlitPath(s, exp.from) || exp.stops.some(({ room }) => unlitPath(s, room));
-  if (play.phase === "return-rescue") return unlitPath(s, play.target);
+  if (play.phase === "retreat") return !pathIsLit(s, exp.from) || exp.stops.some(({ room }) => !pathIsLit(s, room));
+  if (play.phase === "return-rescue") return !pathIsLit(s, play.target);
   return (play.phase === "descend" || play.phase === "backtrack") &&
-    unlitPath(s, play.target) && !towardLight.includes(play.target);
+    !pathIsLit(s, play.target) && !towardLight.includes(play.target);
 }
 
 function arrivalStop(s, actor, play) {
@@ -789,7 +789,7 @@ export function wildernessDoorNeedsLamp(s, actor, destination) {
   if (!door || hasTravelLight(s, actor) || !doorOpen(s, door, actor) ||
       s.standoffs?.some((fight) => fight.location === here)) return false;
   const stop = arrivalStop(s, actor, { phase: "enter", target: destination });
-  return humanRoomAvailable(s, actor, stop.room) && unlitPath(s, stop.room);
+  return humanRoomAvailable(s, actor, stop.room) && !pathIsLit(s, stop.room);
 }
 
 function journeyPlays(s, actor, offer, towardLight) {

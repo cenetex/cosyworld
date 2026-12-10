@@ -548,7 +548,7 @@ function wantPlan(s, actor, acts = plannedActions(s, actor)) {
     const fix = cover ? find("take", (a) => a.item === cover) : null;
     if (fix) return { action: fix };
     if (item === "lamp" && want.lit && !s.items.lamp.lit && s.items.lamp.fuelRooms > 0) {
-      const dark = acts.find(a => a.kind === "move" && !a.with && lampNeeded(s, a.target));
+      const dark = acts.find(a => a.kind === "move" && lampNeeded(s, a.target));
       if (dark) return go(dark.target);
     }
     return idle();
