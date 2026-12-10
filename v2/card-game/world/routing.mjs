@@ -4,7 +4,7 @@ import { crossings, entityActive, packDefinitions } from "../pack-registry.mjs";
 import { courseToward, transportPlace, VOYAGE } from "../pack-transport.mjs";
 import { places } from "./catalog.mjs";
 import { homeless } from "./forms.mjs";
-import { exits, sailingHome } from "./geography.mjs";
+import { exits, visibleExits, sailingHome } from "./geography.mjs";
 
 // Geography identifies resources beyond the attic; each real trip keeps its gates.
 export const atticInterior = (() => {
@@ -82,7 +82,10 @@ export function routeBetween(s, from, target, actor = null, reads = null) {
     destinations.set(target, readRouteBetween(s, from, target, actor));
   return destinations.get(target)?.slice();
 }
-function readRouteBetween(s, from, target, actor = null) {
+export const physicalRoute = (s, from, target, actor) =>
+  readRouteBetween(s, from, target, actor, (s, at, id, previous) => visibleExits(s, at, id, false, previous));
+
+function readRouteBetween(s, from, target, actor = null, ways = exits) {
   const queue = [from],
     parent = new Map([[from, null]]);
   const hasActor = Boolean(actor && s.actors[actor]);
@@ -100,7 +103,7 @@ function readRouteBetween(s, from, target, actor = null) {
       : s;
     const prev = parent.get(here);
     const previous = prev ?? (transportPlace(here) ? VOYAGE : null);
-    for (const next of exits(world, here, actor, previous))
+    for (const next of ways(world, here, actor, previous))
       if (!parent.has(next)) {
         parent.set(next, here);
         queue.push(next);

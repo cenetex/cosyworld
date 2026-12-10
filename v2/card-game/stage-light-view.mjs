@@ -36,7 +36,8 @@ function apply(stage, light) {
     stage.style.setProperty(name, value);
   stage.dataset.hour = String(Math.floor(light.hour));
   stage.dataset.period = light.period;
-  stage.dataset.graded = String(!isNeutral(light));
+  stage.dataset.portableLight = String(props.length > 0);
+  stage.dataset.graded = String(!isNeutral(light) || state.options.trailDarkness > 0);
   states.get(stage).light = light;
   for (const listener of listeners) listener(stage, light);
 }
@@ -79,6 +80,7 @@ export function renderStageLight(
     ease = true,
     tint = null,
     lamp = false,
+    trailDarkness = 0,
   },
 ) {
   let state = states.get(stage);
@@ -138,10 +140,11 @@ export function renderStageLight(
       attributeFilter: ["style", "class"],
     });
   }
-  state.options = { turn, strength, pools, sky, ease, tint, lamp };
+  state.options = { turn, strength, pools, sky, ease, tint, lamp, trailDarkness };
+  stage.style.setProperty("--trail-darkness", String(trailDarkness));
   state.followLayout();
   const lit = pools.map((pool) => Number(Boolean(pool.on)));
-  const key = JSON.stringify([pools, tint, lamp]);
+  const key = JSON.stringify([pools, tint, lamp, trailDarkness]);
   if (state.turn === turn && state.strength === strength && state.key === key)
     return;
   const shown = state.shown ?? { turn, strength, lit };
