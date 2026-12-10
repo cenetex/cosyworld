@@ -1,21 +1,40 @@
 // Unified pack-driven loot table roller and road+wilderness scatterer.
 // 100% deterministic via runHash (QuickJS journal-replay safe).
 import { gone, usedUp } from "../item-use.mjs";
-import { itemCopies, packDefinitions, packOn } from "../pack-registry.mjs";
+import { itemCopies, packDefinitions, packIdOf, packOn, packThings } from "../pack-registry.mjs";
 import { runHash } from "../pack-rules.mjs";
 import { fragmentTarget, gemFoundBy, gemMaxLevel, heldInClearingLoot, liveItemLevel } from "./gems.mjs";
 
-function firstAvailableCopy(s, itemId, excluded) {
-  for (const copy of itemCopies(itemId)) {
-    if (excluded.has(copy)) continue;
-    if (s.items?.[copy] && usedUp(s, copy) && !gone(s, copy) && !heldInClearingLoot(s, copy))
-      return copy;
-  }
-  return null;
+const findable = (s, id) =>
+  Boolean(s.items?.[id]) && usedUp(s, id) && !gone(s, id) && !heldInClearingLoot(s, id);
+const scatterable = (s, id) => findable(s, id) && !s.items[id].history?.length;
+
+function firstAvailableCopy(s, itemId, excluded, free = findable) {
+  return itemCopies(itemId).find((copy) => !excluded.has(copy) && free(s, copy)) ?? null;
 }
 
-function entryCandidate(s, entry, actor, excluded) {
+const kindsByTag = new Map();
+for (const [id, thing] of Object.entries(packThings))
+  for (const tag of thing.tags ?? []) {
+    if (!kindsByTag.has(tag)) kindsByTag.set(tag, new Set());
+    kindsByTag.get(tag).add(thing.type ?? id);
+  }
+
+export function drawTagged(s, tag, excluded, key, free = findable) {
+  const found = [...(kindsByTag.get(tag) ?? [])]
+    .sort()
+    .filter((kind) => packOn(s, packIdOf(kind)))
+    .map((kind) => firstAvailableCopy(s, kind, excluded, free))
+    .filter(Boolean);
+  return found.length ? found[runHash(s, key) % found.length] : null;
+}
+
+function entryCandidate(s, entry, actor, excluded, key) {
   if (entry.nothing === true) return { item: null, weight: entry.weight };
+  if (typeof entry.tag === "string") {
+    const item = drawTagged(s, entry.tag, excluded, key);
+    return item && { item, weight: entry.weight };
+  }
   const when = entry.when ?? "unfound";
   if (when === "gem-found") {
     const core = fragmentTarget(entry.item);
@@ -39,8 +58,9 @@ export function rollDepthLoot(s, depth, actor, salt = "") {
       const rolls = table.rolls ?? 1;
       for (let r = 0; r < rolls; r++) {
         const eligible = [];
-        for (const entry of table.entries) {
-          const cand = entryCandidate(s, entry, actor, excluded);
+        for (const [i, entry] of table.entries.entries()) {
+          const key = `loot-tag:${pack.id}:${tableId}:${depth}:${salt}:${r}:${i}`;
+          const cand = entryCandidate(s, entry, actor, excluded, key);
           if (cand) eligible.push(cand);
         }
         const total = eligible.reduce((sum, e) => sum + e.weight, 0);
@@ -74,15 +94,15 @@ export function scatterPackLootTables(s, { ensureState, placeOnRoad, placeInWild
       w.scatteredTables ??= [];
       if (w.scatteredTables.includes(key)) continue;
 
-      const entries = table.entries.filter(
-        (e) =>
-          typeof e.item === "string" &&
-          s.items?.[e.item] &&
-          usedUp(s, e.item) &&
-          !gone(s, e.item) &&
-          !heldInClearingLoot(s, e.item) &&
-          !s.items[e.item].history?.length,
-      );
+      const named = new Set(table.entries.map((e) => e.item).filter(Boolean));
+      const entries = table.entries.flatMap((e, i) => {
+        const item = typeof e.tag === "string"
+          ? drawTagged(s, e.tag, named, `scatter:tag:${key}:${i}`, scatterable)
+          : e.item;
+        if (typeof item !== "string" || !scatterable(s, item)) return [];
+        named.add(item);
+        return [{ ...e, item }];
+      });
       if (!entries.length) {
         w.scatteredTables.push(key);
         continue;

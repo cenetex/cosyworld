@@ -312,7 +312,9 @@
       },
       "lootDepth": 1,
       "tags": [
-        "gem"
+        "gem",
+        "shiny",
+        "green"
       ],
       "holder": "wilderness-mossy-crossroads",
       "startsUsed": true,
@@ -329,7 +331,9 @@
       },
       "lootDepth": 1,
       "tags": [
-        "gem"
+        "gem",
+        "shiny",
+        "warm"
       ],
       "holder": "wilderness-willowbrook-bridge",
       "startsUsed": true,
@@ -346,7 +350,8 @@
       },
       "lootDepth": 2,
       "tags": [
-        "gem"
+        "gem",
+        "shiny"
       ],
       "holder": "wilderness-mirror-tarn",
       "startsUsed": true,
@@ -363,7 +368,9 @@
       },
       "lootDepth": 2,
       "tags": [
-        "gem"
+        "gem",
+        "shiny",
+        "cold"
       ],
       "holder": "wilderness-heather-rise",
       "startsUsed": true,
@@ -380,7 +387,9 @@
       },
       "lootDepth": 3,
       "tags": [
-        "gem"
+        "gem",
+        "shiny",
+        "warm"
       ],
       "holder": "wilderness-frostpine-ridge",
       "startsUsed": true,
@@ -396,7 +405,9 @@
       "treasureValue": 2,
       "lootDepth": 1,
       "tags": [
-        "gem-fragment"
+        "gem-fragment",
+        "sharp",
+        "green"
       ],
       "holder": "wilderness-mossy-crossroads",
       "startsUsed": true,
@@ -410,7 +421,9 @@
       "name": "Moss Emerald Shard",
       "startLevel": 1,
       "tags": [
-        "gem-fragment"
+        "gem-fragment",
+        "sharp",
+        "green"
       ],
       "holder": "wilderness-ferns-hollow",
       "startsUsed": true,
@@ -450,7 +463,8 @@
       "treasureValue": 2,
       "lootDepth": 2,
       "tags": [
-        "gem-fragment"
+        "gem-fragment",
+        "sharp"
       ],
       "holder": "wilderness-mirror-tarn",
       "startsUsed": true,
@@ -464,7 +478,8 @@
       "name": "Tarn Sapphire Shard",
       "startLevel": 1,
       "tags": [
-        "gem-fragment"
+        "gem-fragment",
+        "sharp"
       ],
       "holder": "wilderness-whispering-glade",
       "startsUsed": true,
@@ -477,7 +492,8 @@
       "treasureValue": 2,
       "lootDepth": 2,
       "tags": [
-        "gem-fragment"
+        "gem-fragment",
+        "cold"
       ],
       "holder": "wilderness-heather-rise",
       "startsUsed": true,
@@ -491,7 +507,8 @@
       "name": "Frost Opal Shard",
       "startLevel": 1,
       "tags": [
-        "gem-fragment"
+        "gem-fragment",
+        "cold"
       ],
       "holder": "wilderness-cairn-pass",
       "startsUsed": true,
@@ -504,7 +521,8 @@
       "treasureValue": 2,
       "lootDepth": 3,
       "tags": [
-        "gem-fragment"
+        "gem-fragment",
+        "sharp"
       ],
       "holder": "wilderness-frostpine-ridge",
       "startsUsed": true,
@@ -518,7 +536,8 @@
       "name": "Crag Ruby Shard",
       "startLevel": 1,
       "tags": [
-        "gem-fragment"
+        "gem-fragment",
+        "sharp"
       ],
       "holder": "wilderness-snow-brook",
       "startsUsed": true,
@@ -530,7 +549,8 @@
       "treasureValue": 4,
       "lootDepth": 1,
       "tags": [
-        "treasure"
+        "treasure",
+        "old"
       ],
       "holder": "wilderness-ferns-hollow",
       "startsUsed": true,
@@ -545,7 +565,8 @@
       "treasureValue": 5,
       "lootDepth": 2,
       "tags": [
-        "treasure"
+        "treasure",
+        "shiny"
       ],
       "holder": "wilderness-mirror-tarn",
       "startsUsed": true,
@@ -560,7 +581,9 @@
       "treasureValue": 6,
       "lootDepth": 2,
       "tags": [
-        "treasure"
+        "treasure",
+        "old",
+        "sacred"
       ],
       "holder": "wilderness-cairn-pass",
       "startsUsed": true,
@@ -575,7 +598,8 @@
       "treasureValue": 8,
       "lootDepth": 3,
       "tags": [
-        "treasure"
+        "treasure",
+        "old"
       ],
       "holder": "wilderness-sunken-archway",
       "startsUsed": true,
@@ -590,7 +614,9 @@
       "treasureValue": 10,
       "lootDepth": 3,
       "tags": [
-        "treasure"
+        "treasure",
+        "shiny",
+        "cold"
       ],
       "holder": "wilderness-snow-brook",
       "startsUsed": true,
@@ -601,6 +627,10 @@
     },
     "wilderness-earth-orb": {
       "name": "Earth Orb",
+      "tags": [
+        "warm",
+        "green"
+      ],
       "holder": "wilderness-mossy-crossroads",
       "startsUsed": true,
       "biomes": [

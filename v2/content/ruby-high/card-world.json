@@ -243,6 +243,7 @@
   "items": {
     "ruby-high-hall-pass": {
       "name": "Hall Pass",
+      "tags": ["written"],
       "text": "A red Ruby High hall pass, lost beyond the school. It opens the school door Behind the Station.",
       "holder": "ruby-high-homeroom",
       "art": "assets/ruby-high/hall-pass.webp",
@@ -256,6 +257,7 @@
     },
     "ruby-high-flashcards": {
       "name": "Flashcards",
+      "tags": ["written"],
       "text": "A ring of handwritten study cards. The crossed-out answers have become useful too.",
       "holder": "ruby-high-library",
       "art": "assets/ruby-high/flashcards.webp"
@@ -280,6 +282,7 @@
     },
     "ruby-high-notebook": {
       "name": "Notebook",
+      "tags": ["written"],
       "text": "An open school notebook of lists, diagrams and questions. Unfinished thoughts still count.",
       "holder": "ruby-high-science-lab",
       "art": "assets/ruby-high/notebook.webp"

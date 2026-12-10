@@ -327,24 +327,28 @@
   "items": {
     "elysium-wayfinder": {
       "name": "Void Wayfinder",
+      "tags": ["shiny"],
       "persona": "A dark obsidian compass ringed in silver. Raise it after nightfall and the gold needle picks out a path from the waking world to Void 001.",
       "holder": "behind-station",
       "art": "assets/elysium/wayfinder.png"
     },
     "elysium-keystone": {
       "name": "Obsidian Keystone",
+      "tags": ["shiny"],
       "persona": "A faceted black stone the size of a hand, split by one vein of gold. It fits the ring-shaped plinth on Keystone Ledge.",
       "holder": "elysium-keystone-ledge",
       "art": "assets/elysium/keystone.png"
     },
     "elysium-star-chart": {
       "name": "Star Chart",
+      "tags": ["written"],
       "persona": "A folding bronze chart etched with a single star and a path from the ledge to the observatory. A traveler holding it can follow that filament from Keystone Ledge.",
       "holder": "elysium-observatory",
       "art": "assets/elysium/star-chart.png"
     },
     "elysium-ring-outer": {
       "name": "Outer Sighting Stone",
+      "tags": ["green"],
       "text": "A jade stone cut with the widest of three rings.",
       "persona": "A broad jade stone cut with the widest ring of the Still Observatory. Set it down in Void 001 or a prime-numbered Void. Its room number multiplies the readings of the other two stones.",
       "holder": "elysium-void-002",
@@ -373,6 +377,7 @@
     },
     "elysium-gemini-token": {
       "name": "Twin Lens",
+      "tags": ["shiny"],
       "persona": "Two silver lenses joined at the rim. They fit the empty bracket between the mirrors of Void 003.",
       "holder": "elysium-gemini",
       "home": "elysium-void-003",
@@ -380,6 +385,7 @@
     },
     "elysium-chatgpt-token": {
       "name": "Loom Shuttle",
+      "tags": ["wooden"],
       "persona": "A carved shuttle wound with teal thread. It fits the channel in the unfinished weave of Void 004.",
       "holder": "elysium-chatgpt",
       "home": "elysium-void-004",
@@ -387,6 +393,7 @@
     },
     "elysium-grok-token": {
       "name": "Copper Fork",
+      "tags": ["sounding"],
       "persona": "A copper tuning fork with darkened prongs. Its shape fits the notch beside the sparking wires of Void 005.",
       "holder": "elysium-grok",
       "home": "elysium-void-005",
@@ -394,6 +401,7 @@
     },
     "elysium-deepseek-token": {
       "name": "Sounding Ring",
+      "tags": ["sounding"],
       "persona": "A small indigo ring that answers a tap with one low note. Its note matches the lowest echo in the well of Void 006.",
       "holder": "elysium-deepseek",
       "home": "elysium-void-006",
@@ -401,6 +409,7 @@
     },
     "elysium-qwen-token": {
       "name": "Jade Fold",
+      "tags": ["green"],
       "persona": "A fine jade sheet folded into steps. Its creases follow the ridges of the terraces in Void 007.",
       "holder": "elysium-qwen",
       "home": "elysium-void-007",

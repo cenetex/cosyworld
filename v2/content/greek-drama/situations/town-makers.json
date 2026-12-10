@@ -2,6 +2,7 @@
   "items": {
     "greek-delphi-wreath": {
       "name": "Oracle Wreath",
+      "tags": ["green", "sacred"],
       "holder": "greek-ion-court",
       "home": "greek-ion-court",
       "office": "greek-ion-court",

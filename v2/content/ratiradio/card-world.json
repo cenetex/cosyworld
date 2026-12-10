@@ -148,6 +148,7 @@
   "items": {
     "ratiradio-station-key": {
       "name": "Station Key",
+      "tags": ["shiny"],
       "text": "A heavy brass key. It turns the lock on the rounded door Behind the Station.",
       "persona": "A heavy brass station key on a loop of red string. Its carrier can open the Staff Kitchen entrance Behind the Station. Leaving the key inside RATiRadio opens that door to everyone.",
       "holder": "ratiradio-staff-kitchen",
@@ -164,6 +165,7 @@
     },
     "ratiradio-red-beanie": {
       "name": "Red Beanie",
+      "tags": ["soft", "warm"],
       "text": "Red wool, lost beyond the station.",
       "persona": "A soft red knitted beanie, left for someone who works late. Carried through the Staff Kitchen, it opens dispatch, then belongs back in the Listening Room.",
       "holder": "ratiradio-staff-kitchen",
@@ -180,6 +182,7 @@
     },
     "ratiradio-thermos": {
       "name": "Thermos",
+      "tags": ["warm"],
       "text": "Still warm at the neck. Lost beyond the station.",
       "persona": "A dented steel thermos with a dark lid. Set down at the Dispatch Window, its warmth opens the Listening Room for as long as it lies there.",
       "holder": "ratiradio-dispatch-window",
@@ -228,6 +231,7 @@
     },
     "ratiradio-portable-radio": {
       "name": "Portable Radio",
+      "tags": ["sounding"],
       "text": "A small portable radio with an on/off dial. Carry it to hear the same RatiRadio broadcast wherever you go.",
       "persona": "A portable receiver for RatiRadio. It starts switched off. Its owner can turn it on or off; anyone in the same place can hear it while it is on.",
       "holder": "ratiradio-broadcast-booth",

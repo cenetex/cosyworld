@@ -117,6 +117,7 @@
   "items": {
     "forest-wolfprint-charm": {
       "name": "Wolfprint Charm",
+      "tags": ["cold"],
       "startLevel": 15,
       "text": "A cool iron charm bears a careful pawprint.",
       "persona": "A cool iron charm bears a careful pawprint. Its presence at Oak opens the way to the Moonlit Trail.",
@@ -278,7 +279,7 @@
     },
     "forest-scarf-vale": {
       "name": "Vale's White Scarf",
-      "tags": ["scarf"],
+      "tags": ["scarf", "soft", "warm"],
       "startLevel": 19,
       "text": "A soft white knitted scarf fastened with a black button.",
       "persona": "A soft white knitted scarf RATi sewed for Vale. Vale's own black button fastens it.",
@@ -299,7 +300,7 @@
     },
     "forest-scarf-mara": {
       "name": "Mara's Green Scarf",
-      "tags": ["scarf"],
+      "tags": ["scarf", "soft", "warm"],
       "startLevel": 11,
       "text": "A soft green knitted scarf fastened with a red button.",
       "persona": "A soft green knitted scarf RATi sewed for Mara. Mara's own red button fastens it.",
@@ -320,7 +321,7 @@
     },
     "forest-scarf-ash": {
       "name": "Ash's Blue Scarf",
-      "tags": ["scarf"],
+      "tags": ["scarf", "soft", "warm"],
       "startLevel": 11,
       "text": "A soft blue knitted scarf fastened with an orange button.",
       "persona": "A soft blue knitted scarf RATi sewed for Ash. Ash's own orange button fastens it.",
@@ -341,7 +342,7 @@
     },
     "forest-scarf-nell": {
       "name": "Iris's Violet Scarf",
-      "tags": ["scarf"],
+      "tags": ["scarf", "soft", "warm"],
       "startLevel": 6,
       "text": "A soft violet knitted scarf fastened with a yellow button.",
       "persona": "A soft violet knitted scarf RATi sewed for Iris. Iris's own yellow button fastens it.",
@@ -362,7 +363,7 @@
     },
     "forest-scarf-tavi": {
       "name": "Tavi's Red Scarf",
-      "tags": ["scarf"],
+      "tags": ["scarf", "soft", "warm"],
       "startLevel": 6,
       "text": "A soft red knitted scarf fastened with a green button.",
       "persona": "A soft red knitted scarf RATi sewed for Tavi. Tavi's own green button fastens it.",
@@ -383,7 +384,7 @@
     },
     "forest-scarf-rue": {
       "name": "Rue's Orange Scarf",
-      "tags": ["scarf"],
+      "tags": ["scarf", "soft", "warm"],
       "text": "A soft orange knitted scarf fastened with a blue button.",
       "persona": "A soft orange knitted scarf RATi sewed for Rue. Rue's own blue button fastens it.",
       "holder": "forest-cottage",
@@ -403,7 +404,7 @@
     },
     "forest-scarf-orin": {
       "name": "Cass's Amber Scarf",
-      "tags": ["scarf"],
+      "tags": ["scarf", "soft", "warm"],
       "text": "A soft amber knitted scarf fastened with an indigo button.",
       "persona": "A soft amber knitted scarf RATi sewed for Cass. Cass's own indigo button fastens it.",
       "holder": "forest-cottage",
@@ -423,7 +424,7 @@
     },
     "forest-scarf-ada": {
       "name": "Sage's Yellow Scarf",
-      "tags": ["scarf"],
+      "tags": ["scarf", "soft", "warm"],
       "text": "A soft yellow knitted scarf fastened with a violet button.",
       "persona": "A soft yellow knitted scarf RATi sewed for Sage. Sage's own violet button fastens it.",
       "holder": "forest-cottage",

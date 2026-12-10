@@ -286,6 +286,7 @@
   "items": {
     "willows-paddle": {
       "name": "Worn Paddle",
+      "tags": ["wooden", "old"],
       "startLevel": 11,
       "text": "One wooden canoe paddle. Its blade has been scraped strangely thin.",
       "persona": "A long wooden canoe paddle with a blade scraped strangely thin. The canoe needs it at the landing.",
@@ -307,6 +308,7 @@
     },
     "willows-map": {
       "name": "The Swede's Map",
+      "tags": ["written", "soft"],
       "startLevel": 11,
       "text": "The Swede's Danube map, soft with river water, his way home traced along the folds.",
       "persona": "The Swede's river map, with his way home traced along its folds. The Vodník recovered it from the flood.",
@@ -315,6 +317,7 @@
     },
     "willows-pipe": {
       "name": "The Swede's Pipe",
+      "tags": ["old", "cold"],
       "startLevel": 19,
       "text": "The Swede's worn briar pipe, cold, with sand in the bowl.",
       "persona": "The Swede's well-used briar pipe. He let it fall somewhere on the island and misses it. Given back at his fire, it wins his trust.",
