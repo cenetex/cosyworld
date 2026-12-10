@@ -891,7 +891,7 @@
     },
     "greek-aether": {
       "name": "The Aether Door",
-      "exits": ["greek-aether-bank"],
+      "exits": ["greek-aether-bank", "greek-aether-asphodel", "greek-aether-reeds"],
       "backdrop": "assets/greek-drama/repertoire-greek-eleusis-lower-precinct-night.webp",
       "seed": "Mist clings to the open door. Footsteps lead out into the fields of the dead."
     },

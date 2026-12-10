@@ -1,3 +1,4 @@
+import { riverPassage } from "./aether.mjs";
 import { RADIO_ITEM } from "../radio-item.mjs";
 import { settleAcademy } from "./academy.mjs";
 import { nameOf } from "./catalog.mjs";
@@ -63,7 +64,7 @@ const builtinHooks = [
     verbs: ["expedition", "fuse", "shrine"],
     roomLockedVerbs: ["expedition", "fuse", "shrine"],
     blocksMove(_s, from, to) {
-      return wildernessDoor(from, to);
+      return riverPassage(from, to) || wildernessDoor(from, to);
     },
     boxes: journeyDoors,
     settleBeforeHeld(s) {
