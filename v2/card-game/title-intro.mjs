@@ -82,10 +82,11 @@ export const OPENING_DEAL = {
 };
 const PHONE_OPENING_DEAL = {
   logoMs: 140,
-  flightMs: 900,
-  staggerMs: 40,
+  flightMs: 820,
+  staggerMs: 35,
   landMs: 300,
   decodeMs: 200,
+  handGraceMs: 650,
 };
 
 // Deal the opening's real cards visually, without moving their DOM nodes or
@@ -512,14 +513,19 @@ function acknowledgementPanel(quickOpening) {
   }
   // A quiet line, still a real button for focus and Enter or Space.
   const gesture = matchMedia("(pointer: coarse)").matches ? "tap" : "click";
-  const continueLabel = quickOpening ? "Continue to the table" : "Continue to the title";
+  const continueLabel = quickOpening
+    ? "Continue to the table"
+    : "Continue to the title";
   const next = element(
     "button",
     "title-continue",
     `${gesture} to ${quickOpening ? "continue" : "read faster"}`,
   );
   next.type = "button";
-  next.setAttribute("aria-label", quickOpening ? continueLabel : "Speed up this section");
+  next.setAttribute(
+    "aria-label",
+    quickOpening ? continueLabel : "Speed up this section",
+  );
   panel.append(text, next);
   // At a large text size the poem outgrows its panel. While it writes, the
   // panel scrolls on as the pen reaches its foot, so the newest words stay
@@ -670,9 +676,11 @@ export function playTitleIntro({
   } catch {}
   woken = false;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const quickOpening = !cardOnly && matchMedia(
-    "(pointer: coarse) and (max-width: 700px), (pointer: coarse) and (max-height: 500px)",
-  ).matches;
+  const quickOpening =
+    !cardOnly &&
+    matchMedia(
+      "(pointer: coarse) and (max-width: 700px), (pointer: coarse) and (max-height: 500px)",
+    ).matches;
   const timing = quickOpening ? PHONE_OPENING_DEAL : OPENING_DEAL;
   const layer = element("div", "title-intro");
   layer.dataset.phase = "black";
@@ -943,10 +951,12 @@ export function playTitleIntro({
     layer.focus({ preventScroll: true });
     panel.inert = true;
     if (quickOpening) {
+      const started = performance.now();
       words.finish();
       image.alt = logo.name;
       fade(image, 250);
       await race(Promise.all([fadeOut(true), openingHandReady()]));
+      if (performance.now() - started > timing.handGraceMs) skipFlight = true;
       showWake();
       return;
     }
