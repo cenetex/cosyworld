@@ -83,8 +83,10 @@ const doorStands = (s, door) => entityActive(s, door.from) && entityActive(s, do
 const standingDoor = (s) => doors().find((door) => doorStands(s, door)) ?? null;
 const isDoorKey = (id) =>
   doors().some((door) => door.requires.some((c) => CUSTODY.includes(c.kind) && c.item === id));
+const resumesAt = (s, door, actor) => s.wilderness?.active?.[actor]?.from === door.from;
 const doorOpen = (s, door, actor) =>
-  doorStands(s, door) && conditionsMet(s, door.packId, door.requires, actor);
+  doorStands(s, door) &&
+  (resumesAt(s, door, actor) || conditionsMet(s, door.packId, door.requires, actor));
 
 export function ensureWilderness(s) {
   return (s.wilderness ??= {
@@ -375,8 +377,7 @@ function dropCarriedItemToWilderness(s, actor, layer) {
   const pool = carriedItems(s, actor).filter((id) => !isProtectedDrop(s, actor, id));
   if (!pool.length) return null;
   const chosen = pool[runHash(s, `wilderness:drop:${actor}:${s.turn}:${layer.depth}`) % pool.length];
-  keepInWilderness(s, chosen, tierOf(layer.depth));
-  useUp(s, chosen, packThings[chosen].holder);
+  s.items[chosen].holder = layer.room;
   spreadWildernessRumour(s, { subject: chosen, kind: "item", at: activeExpedition(s, actor)?.from });
   return chosen;
 }
@@ -525,9 +526,11 @@ export function shareWildernessGossip(s, speaker, listener) {
 // Exits exposed by blazed Wilderness Gates the actor knows about.
 export function wildernessGateExits(s, place, actor) {
   const w = s.wilderness;
-  if (!w?.gates?.length || !actor) return [];
+  if (!w || !actor) return [];
   const known = new Set(w.knownGates?.[actor] || []);
   const out = [];
+  for (const door of doors())
+    if (door.from === place && resumesAt(s, door, actor) && doorStands(s, door)) out.push(door.to);
   for (const gate of w.gates) {
     if (!known.has(gate.id)) continue;
     if (gate.fromRoad === place && entityActive(s, gate.toPlace)) out.push(gate.toPlace);
@@ -674,6 +677,13 @@ export function applyWildernessAction(s, a, { consumeItem, startStandoff }) {
   if (a.phase === "enter") {
     const from = s.actors[actor].place;
     const door = wildernessDoor(from, a.target);
+    const kept = activeExpedition(s, actor);
+    if (kept?.from === from) {
+      const stop = currentExpeditionLayer(s, actor);
+      markCrossed(s, from, a.target);
+      moveActor(s, actor, stop.room);
+      return `${who} goes back into ${nameOf(stop.room)} (Depth ${stop.depth}).${stop.monsterCleared ? "" : arriveAtStop(s, actor, stop)}`;
+    }
     const orbs = orbsLaid(s, door);
     const journey = makeJourney(s, actor, from, orbs, door?.journey);
     scatterDoorKeys(s, door, orbs);
@@ -825,14 +835,12 @@ export function settleWildernessCombat(s, winner, loser, conflict = null) {
     if (!exp || !layer) return null;
     const dropped = dropCarriedItemToWilderness(s, loser, layer);
     moveActor(s, loser, exp.from);
-    delete w.active[loser];
-    dismissLayerMonster(s, winner);
     return {
       kind: "traveler-knockback",
       from: exp.from,
       dropped,
       text: dropped
-        ? ` ${nameOf(winner)} knocks ${nameOf(loser)} back to ${nameOf(exp.from)}; ${theName(dropped)} is lost to the wilderness.`
+        ? ` ${nameOf(winner)} knocks ${nameOf(loser)} back to ${nameOf(exp.from)}; ${theName(dropped)} is left in ${nameOf(layer.room)}.`
         : ` ${nameOf(winner)} knocks ${nameOf(loser)} back to ${nameOf(exp.from)}.`,
     };
   }

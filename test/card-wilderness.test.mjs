@@ -308,14 +308,24 @@ describe("a wilderness journey", () => {
     expect(heldInWilderness(s, "test-find")).toBe(false);
   });
 
-  it("sends a beaten traveler back to the door and ends the journey", () => {
+  it("sends a beaten traveler back to the door and resumes the same journey on entry", () => {
     const s = synthetic();
     enter(s, "test-ann");
+    currentExpeditionLayer(s, "test-ann").monsterCleared = true;
+    act(s, "test-ann", "descend");
+    const journey = structuredClone(activeExpedition(s, "test-ann"));
     const stop = currentExpeditionLayer(s, "test-ann");
     const settled = settleWildernessCombat(s, stop.monster, "test-ann");
     expect(settled).toMatchObject({ kind: "traveler-knockback", from: DOOR_PLACE });
     expect(s.actors["test-ann"].place).toBe(DOOR_PLACE);
-    expect(activeExpedition(s, "test-ann")).toBeNull();
+    expect(activeExpedition(s, "test-ann")).toEqual(journey);
+    expect(s.actors[stop.monster].place).toBe(stop.room);
+    s.turn += 7;
+    enter(s, "test-ann");
+    expect(activeExpedition(s, "test-ann")).toEqual(journey);
+    expect(activeExpedition(s, "test-ann").stops[0].monsterCleared).toBe(true);
+    expect(s.actors["test-ann"].place).toBe(stop.room);
+    expect(s.actors[stop.monster].place).toBe(stop.room);
   });
 
   const tolled = () => {
@@ -557,11 +567,19 @@ describe("the Deep Wilderness pack and its earth door", () => {
     // No way back from here: only the exit or a lost fight leads out.
     expect(availableCards(s)).not.toContain(DOOR_AT);
     expect(legalActions(s, "vale").some((a) => a.phase === "retreat")).toBe(false);
+    const orbAt = s.items[ORB].holder;
     settleWildernessCombat(s, journey.stops[0].monster, "vale");
     expect(s.actors.vale.place).toBe(DOOR_AT);
-    expect(activeExpedition(s, "vale")).toBeNull();
-    expect(shutBoxes(s).some((box) => box.id === DOOR)).toBe(true);
-    expect(legalActions(s, "vale").filter((a) => a.target === DOOR)).toEqual([]);
+    expect(activeExpedition(s, "vale")).toEqual(journey);
+
+    // The door stays open for the beaten traveler, who goes back to the same room.
+    expect(shutBoxes(s).some((box) => box.id === DOOR)).toBe(false);
+    expect(cardActions(s, [DOOR]).actions.map((a) => a.phase)).toEqual(["enter"]);
+    expect(legalActions(s, "moth").some((a) => a.phase === "enter")).toBe(false);
+    s = enterDoor(s);
+    expect(activeExpedition(s, "vale")).toEqual(journey);
+    expect(s.actors.vale.place).toBe(journey.stops[0].room);
+    expect(s.items[ORB].holder).toBe(orbAt);
   });
 
   it("gives each monster a starting want for an item that can come back, and keeps it at home", () => {
@@ -706,9 +724,9 @@ describe("the Deep Wilderness pack and its earth door", () => {
     s = stepAction(s, (a) => a.kind === "wait");
 
     expect(s.actors.vale.place).toBe(DOOR_AT);
-    expect(activeExpedition(s, "vale")).toBeNull();
-    expect(s.wilderness.finds[1]).toEqual(["greek-agora-cheese"]);
-    expect(s.usedUp.includes("greek-agora-cheese")).toBe(true);
+    expect(currentExpeditionLayer(s, "vale")).toMatchObject({ room: layer.room, monsterCleared: false });
+    expect(s.items["greek-agora-cheese"].holder).toBe(layer.room);
+    expect(s.usedUp.includes("greek-agora-cheese")).toBe(false);
     expect(s.items[ORB].holder).toBe("vale");
   });
 
