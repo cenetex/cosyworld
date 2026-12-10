@@ -122,11 +122,15 @@ export function returnVisit() {
 // empty, so the last words between them show under "Between us".
 function pondVisit(world) {
   world = step(world, "accompany", "moth", 4).world;
-  if (world.actors.moth.place !== world.actors.vale.place)
-    throw new Error("Pip did not come along");
-  world = playCard(world, "move", null, "pond");
-  if (world.actors.moth.place !== "pond")
-    throw new Error("Pip is not at the pond");
+  // Returning the cloth repairs Pip's grudge. Vale can then lead with the lamp.
+  world = selectLamp(playCard(world, "give", "cloth", "moth"), "lamp");
+  const trip = legalActions(world).find(
+    (a) => a.kind === "accompany" && a.target === "moth" && a.destination === "pond",
+  );
+  if (!trip) throw new Error("Missing lamplit trip with Pip");
+  world = play(world, trip).state;
+  if (world.actors.vale.place !== "pond" || world.actors.moth.place !== "pond")
+    throw new Error("Vale and Pip did not reach the pond together");
   freshWantTalk(world, "moth");
   const talk = step(world, "talk", "moth", 5);
   return [
