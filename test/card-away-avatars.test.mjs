@@ -33,7 +33,7 @@ describe("an away avatar pursues its person's held quests", () => {
   it("fetches the item, gives it and closes the quest as met for its seat", () => {
     let world = fresh();
     world.actors.mara.place = "station";
-    world.items.cloth.holder = "pond";
+    world.items.cloth.holder = "behind-station";
     world.actors.mara.want = { ...giveQuest("keeper", "quest:box:x"), story: true };
     for (let i = 0; i < 8 && heldOf(world.actors.mara).length; i++)
       world = waitFor(world);
@@ -44,7 +44,7 @@ describe("an away avatar pursues its person's held quests", () => {
   });
   it("earns a quest level for the away traveler's seat", () => {
     let world = fresh();
-    world.actors.mara.place = "pond";
+    world.actors.mara.place = world.actors.keeper.place;
     world.items.cloth.holder = "mara";
     world.actors.keeper.want = { kind: "item", target: "cloth", since: 0, refusals: 0 };
     world.actors.mara.want = giveQuest("keeper", "quest:from:keeper");
@@ -77,13 +77,13 @@ describe("an away avatar pursues its person's held quests", () => {
   it("stops acting the round its person returns", () => {
     const world = fresh();
     world.actors.mara.place = "station";
-    world.items.cloth.holder = "pond";
+    world.items.cloth.holder = "behind-station";
     world.actors.mara.want = { ...giveQuest("keeper", "quest:box:x"), story: true };
     const back = waitFor(world, ["vale", "mara"]);
     expect(back.actors.mara.place).toBe("station");
     expect(plays(back, "mara")).toEqual([]);
     expect(heldOf(back.actors.mara)).toHaveLength(1);
-    expect(waitFor(world).actors.mara.place).toBe("pond");
+    expect(waitFor(world).actors.mara.place).toBe("behind-station");
   });
   it("is still no one's to ask or trade with", () => {
     const world = fresh();

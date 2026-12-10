@@ -294,7 +294,7 @@ describe("world packs on the card table", () => {
 
   it("mounts a pack missing from a save without disturbing the shore", () => {
     let s = enableMotives(createWorld());
-    s = act(act(s, "wait"), { kind: "move", target: "pond" });
+    s = act(act(s, { kind: "take", item: "lamp" }), { kind: "move", target: "pond" });
     const old = structuredClone(s);
     delete old.crossings["pond-clearing"];
     delete old.crossings["clearing-pond"];

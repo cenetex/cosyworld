@@ -30,9 +30,9 @@ const talk = (s, target) =>
 const wait = (s) => act(s, (a) => a.kind === "wait" && !a.sleep);
 // Vale, Pip and the keeper at the station; Pip wants the lit lamp, which
 // Vale holds. Vale holds no quest.
-function station() {
+function gathered(place = "station") {
   const s = enableMotives(questing(createWorld()));
-  for (const id of ["vale", "moth", "keeper"]) s.actors[id].place = "station";
+  for (const id of ["vale", "moth", "keeper"]) s.actors[id].place = place;
   s.items.lamp.holder = "vale";
   s.actors.vale.want = null;
   return s;
@@ -40,11 +40,11 @@ function station() {
 
 describe("Talk tells a want", () => {
   it("records what was told, and holds the quest it gives", () => {
-    let s = talk(station(), "moth");
+    let s = talk(gathered(), "moth");
     expect(heldFrom(s, "moth").actors.vale.want.from).toBe("quest:from:moth");
     expect(questOwners(s, "vale")).toEqual(["moth"]);
     expect(toldWant(s, "vale", "moth")).toBe(true);
-    expect(talk(talk(station(), "moth"), "moth").knowledge.known.vale).toEqual(
+    expect(talk(talk(gathered(), "moth"), "moth").knowledge.known.vale).toEqual(
       s.knowledge.known.vale,
     );
     expect(validateWorld(reload(s))).toBeTruthy();
@@ -62,14 +62,14 @@ describe("Talk tells a want", () => {
   });
 
   it("stops being offered once their want changes", () => {
-    let s = talk(station(), "moth");
+    let s = talk(gathered(), "moth");
     expect(toldWant(s, "vale", "moth")).toBe(true);
     s.actors.moth.want = newWant("place", "pond", s.turn);
     expect(toldWant(s, "vale", "moth")).toBe(false);
   });
 
   it("reads the quest that meets a place or a person they want", () => {
-    const s = station();
+    const s = gathered();
     const bring = questFor(s, "moth", newWant("place", "pond", 0));
     expect(bring).toMatchObject({
       kind: "person",
@@ -90,7 +90,7 @@ describe("Talk tells a want", () => {
   });
 
   it("meets the taken quest for both: the helper's trust, and Pip's own XP", () => {
-    let s = talk(station(), "moth");
+    let s = talk(gathered("pond"), "moth");
     s = heldFrom(s, "moth");
     const [vale, pip] = [s.actors.vale.xp, s.actors.moth.xp];
     s = act(
@@ -106,7 +106,7 @@ describe("Talk tells a want", () => {
   });
 
   it("meets a give quest by a Trade that hands the item over, as a Give does", () => {
-    let s = talk(station(), "moth");
+    let s = talk(gathered("pond"), "moth");
     s = heldFrom(s, "moth");
     s.items.cloth.holder = "moth";
     s = act(
@@ -121,7 +121,7 @@ describe("Talk tells a want", () => {
   });
 
   it("leaves a held Talk quest when their want changes first, without a refusal", () => {
-    let s = talk(station(), "moth");
+    let s = talk(gathered(), "moth");
     s = heldFrom(s, "moth");
     const xp = s.actors.vale.xp;
     s.actors.moth.want = newWant("place", "pond", s.turn);
@@ -133,7 +133,7 @@ describe("Talk tells a want", () => {
   });
 
   it("prunes only a player's Talk quest", () => {
-    const s = station();
+    const s = gathered();
     s.actors.vale.want = {
       ...newWant("item", "lamp", 0),
       step: { verb: "give", to: "moth" },
@@ -144,7 +144,7 @@ describe("Talk tells a want", () => {
   });
 
   it("is for players only", () => {
-    const s = station();
+    const s = gathered();
     s.actors.keeper.want = newWant("item", "bell", 0);
     expect(talkQuest(s, "keeper", "moth", wantAPI(s))).toBeNull();
     expect(questOwners(s, "keeper")).toEqual([]);
@@ -155,7 +155,7 @@ describe("Talk tells a want", () => {
   });
 
   it("refuses a malformed saved record", () => {
-    const s = talk(station(), "moth");
+    const s = talk(gathered(), "moth");
     // A Talk quest with both a place and a person is no quest.
     const bad = JSON.parse(encodeSave(s));
     bad.actors.vale.want = {

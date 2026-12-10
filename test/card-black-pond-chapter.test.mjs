@@ -173,7 +173,8 @@ function hearKeeper(t, actor) {
 
 function checkReturn(t, method, consequence) {
   const receipt = t.world.actors.keeper.completedQuest;
-  move(t, vale, "station");
+  // Pip holds the burning lamp on shore, so Vale can return through the mirror.
+  move(t, vale, "attic");
   t.reload();
   move(t, vale, "pond");
   expect(t.signal).toMatchObject({ discovered: true, method });
@@ -213,7 +214,7 @@ it("hears the keeper at Empty Station without making it a ship signal", () => {
   t.world.items.cloth.holder = vale;
   t.hold("cloth");
   drop(t, vale, "lamp", "station");
-  expect(t.world.items.lamp).toMatchObject({ holder: "station", lit: true });
+  expect(t.world.items.lamp).toMatchObject({ holder: "station", lit: false });
   expect(t.signal).toEqual({ discovered: false });
   expect(t.world.actors.keeper.completedQuest).toBeUndefined();
 });
