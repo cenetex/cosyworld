@@ -22,7 +22,7 @@ import {
   letterSpans,
   splitLetters,
 } from "./dialogue.mjs";
-import { inspectClosedCards } from "./locked-box.mjs";
+import { inspectClosedCards, lampInvitation } from "./locked-box.mjs";
 import { PACK_REVEAL_ONE } from "./pack-opening.mjs";
 import {
   actionTapVerb,
@@ -404,7 +404,8 @@ export function createActionPanel({
       cardIsCovered(questOpen)
         ? questOpen
         : null;
-    const closed = chosen.some(cardIsClosed) || Boolean(coveredPick);
+    const closed = Boolean(coveredPick) ||
+      (chosen.some(cardIsClosed) && !lampInvitation(world, ready, cardIsCovered));
     const sealed = !rested && closed;
     const lockShown = sealed
       ? inspectClosedCards(world, chosen, coveredPick, cardIsCovered, known)

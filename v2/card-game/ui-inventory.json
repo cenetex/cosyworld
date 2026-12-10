@@ -285,7 +285,7 @@
   ],
   "elements": {
     "v2/card-game/action-beat-note.mjs": 1,
-    "v2/card-game/app.mjs": 6,
+    "v2/card-game/app.mjs": 5,
     "v2/card-game/avatar-menu.mjs": 19,
     "v2/card-game/build-info.mjs": 2,
     "v2/card-game/card-label.mjs": 1,
@@ -295,6 +295,7 @@
     "v2/card-game/defeat-view.mjs": 8,
     "v2/card-game/dialogue.mjs": 1,
     "v2/card-game/glimpse-card.mjs": 4,
+    "v2/card-game/hand-cards.mjs": 1,
     "v2/card-game/index.html": 118,
     "v2/card-game/inner-life.mjs": 17,
     "v2/card-game/listener-reading-table.mjs": 7,

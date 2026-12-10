@@ -87,7 +87,8 @@ export const gradedNight = (light) => light.stars > 0.5 && light.light < 0.8;
 // takes the full night grade, stronger than its daytime share, and a cool
 // tint over it; its lamps and windows still glow as pools.
 export const UNPAINTED_NIGHT_TINT = [0.8, 0.88, 1];
-export function gradeStrength({ grade, painted = false, night = false }) {
+export function gradeStrength({ grade, painted = false, night = false, interior = false }) {
+  if (interior) return grade ?? 0.16;
   if (night && painted) return grade ?? GENTLE;
   if (night) return Math.max(grade ?? 1, 1);
   return grade ?? 1;
@@ -144,19 +145,37 @@ export const stageDepthAssets = Object.values(authored.places)
 export const LIGHT_TINTS = {
   lamp: [1.3, 1.02, 0.66],
   fire: [1.35, 0.95, 0.58],
+  signal: [1.35, 0.65, 0.56],
 };
 
 const css = (n) => Number(n.toFixed(3));
-// The CSS custom properties the stage grade reads.
+// Match the shader's hard-light grade on its reference midtone.
+function hardLightRgb(tint) {
+  return tint.map((v) => {
+    const mid = 0.42;
+    const channel = v <= 1 ? v / 2 : 0.5 + (v - 1) * mid / (2 * (1 - mid));
+    return Math.round(255 * channel);
+  }).join(" ");
+}
+function poolGradient({ x, y, r, tint, on }) {
+  const color = hardLightRgb(LIGHT_TINTS[tint] || LIGHT_TINTS.lamp);
+  const stops = [0, 0.25, 0.5, 0.75, 1].map((distance) => {
+    const opacity = smooth(on * smooth(1 - distance));
+    return `rgb(${color} / ${css(opacity)}) ${distance * 100}%`;
+  });
+  const center = `calc(var(--art-left) + var(--art-w) * ${x / 100}) calc(var(--art-top) + var(--art-h) * ${y / 100})`;
+  return `radial-gradient(circle calc(var(--art-h) * ${r}) at ${center}, ${stops.join(", ")})`;
+}
 export function lightStyle(light) {
   const pool = light.pools?.[0];
-  const [r, g, b] = light.shade.map((v) => Math.round(v * 255));
+  const gradients = (light.pools || []).filter((p) => p.on > 0).map(poolGradient).reverse();
   return {
-    "--tod-shade": `rgb(${r} ${g} ${b})`,
+    "--tod-shade": `rgb(${hardLightRgb(light.shade)})`,
+    "--light-pools": gradients.join(", ") || "none",
     "--tod-desat": String(css(light.desat)),
     "--tod-vignette": String(css(light.vignette)),
     "--tod-figure": `brightness(${css(light.light)}) saturate(${css(light.saturate)})`,
-    // The CSS grade lifts the first pool; the shader draws them all.
+    // The trail vignette follows the first (portable) pool.
     "--light-x": String((pool?.x ?? 50) / 100),
     "--light-y": String((pool?.y ?? 50) / 100),
     "--light-r": String(pool?.r ?? 0.3),

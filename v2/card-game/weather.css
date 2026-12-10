@@ -123,6 +123,16 @@ img[data-depth-hidden] {
   inherits: false;
   initial-value: 0;
 }
+body:not([data-dream-reading]) .stage:not([data-place-covered="true"]) > .stage-figures::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--outside-glass, none) center / 100% 100% no-repeat;
+  mix-blend-mode: multiply;
+  opacity: calc(var(--outside-night, 0) * 0.75);
+  pointer-events: none;
+}
 .stage-grade {
   --trail-shadow: var(--trail-darkness, 0);
   background: radial-gradient(
@@ -156,8 +166,7 @@ img[data-depth-hidden] {
   inset: 0;
   z-index: -1;
 }
-/* With WebGL the stage shader draws the shade and vignette (hard-light), and
-   this CSS multiply is its fallback. */
+/* The shader and its CSS fallback use the same midtone and pool order. */
 .stage[data-stage-shader] > .stage-grade::after {
   display: none;
 }
@@ -170,19 +179,14 @@ img[data-depth-hidden] {
 }
 .stage-grade::after {
   background:
-    radial-gradient(
-      circle at calc(var(--art-left) + var(--art-w) * var(--light-x, 0.5))
-        calc(var(--art-top) + var(--art-h) * var(--light-y, 0.5)),
-      rgb(255 226 178 / var(--light-on, 0)),
-      transparent calc(var(--art-h) * var(--light-r, 0.3))
-    ),
+    var(--light-pools, none),
     radial-gradient(
       ellipse 80% 75% at 50% 45%,
       transparent 45%,
       rgb(10 12 34 / var(--tod-vignette, 0))
     ),
-    var(--tod-shade, #fff);
-  mix-blend-mode: multiply;
+    var(--tod-shade, #808080);
+  mix-blend-mode: hard-light;
 }
 @keyframes scene-rain {
   to {

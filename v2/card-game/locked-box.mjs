@@ -1,5 +1,5 @@
 // A carved lid shows its next requirement. Its reward enters discovery when the rules open it.
-import { LOCKED_BOX, lockWords, sealedReason } from "./cards.mjs";
+import { LAMP_LOCK, LOCKED_BOX, lockWords, sealedReason } from "./cards.mjs";
 import { PACK_TEXT } from "./pack-opening.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { boxOffer, currentActor, curseOffer, legalActions, questsOf } from "./rules.mjs";
@@ -11,10 +11,17 @@ export function lockedQuest(world, id, known = () => false) {
   return text === null ? null : { text, cards: [] };
 }
 
+// A known bearer can accompany the player through a way that is locked for a solo walk.
+export function lampInvitation(world, actions, covered) {
+  return actions.find(action => action.kind === "accompany" && !covered(action.target) &&
+    sealedReason(world, action.cards[1]) === LAMP_LOCK);
+}
+
 export function inspectClosedCards(world, selected, coveredPick, covered, known) {
   for (const id of selected) {
     const quest = lockedQuest(world, id, known);
     if (quest) {
+      if (quest.text === LAMP_LOCK) return { ...quest, id, status: "Locked" };
       const accept = legalActions(world).find(
         (action) => action.kind === "accept" && action.box === id,
       );

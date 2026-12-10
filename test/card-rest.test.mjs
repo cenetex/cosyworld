@@ -10,6 +10,7 @@ import { DAYLIGHT_TURNS } from "../v2/card-game/daylight.mjs";
 import { reflectionDue } from "../v2/card-game/reflections.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { act } from "./helpers/play.mjs";
+import { SLEEP_TURNS } from "../v2/card-game/world/validate.mjs";
 
 const wait = (s, actor = "vale") => act(s, (a) => a.kind === "wait", actor);
 // Sleep is a Wait offered after a Wait.
@@ -423,7 +424,12 @@ describe("rest and sanctuary", () => {
       if (standoffFor(s, "vale") && !sanctuaries.includes(here))
         expect(actions.some((a) => a.kind === "attack")).toBe(true);
       s = play(s, actions[(step * 7919) % actions.length]).state;
-      // Alone, a sleeper is always awake again when the play returns.
+      if (s.actors.vale.sleeping) {
+        const spread = s.actors.vale.arcana?.spread;
+        s = act(s, (a) => a.kind === "accept" && spread?.[a.tarot]?.choice && spread[a.tarot].dream);
+        for (let i = 0; s.actors.vale.sleeping && i < SLEEP_TURNS; i++)
+          s = act(s, (a) => a.sleep);
+      }
       expect(s.actors.vale.sleeping).toBeUndefined();
       for (const e of s.log.filter((e) => e.seq > seen && e.actorId === "vale" && e.rest === "long")) {
         expect(e.woke).toBeDefined();

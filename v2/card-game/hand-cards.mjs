@@ -13,13 +13,15 @@ import { finishCardReveal, tellCard } from "./card-reveal.mjs";
 import { SWAP_REDUCED_MS, nearestFirst, swapTiming } from "./card-swap.mjs";
 import { TRAVEL_EASE, TRAVEL_MS, tuckFrames } from "./card-travel.mjs";
 import {
+  LAMP_LOCK,
   availableCards,
   cardObservation,
   cardPlay,
   gateBoxLabel,
+  sealedReason,
   playLabel,
 } from "./cards.mjs";
-import { locationDaylight } from "./daylight.mjs";
+import { sceneLightPhase } from "./daylight.mjs";
 import { packTapKind } from "./hand-state.mjs";
 import { imageUrl } from "./images.mjs";
 import { LISTENER_CARD } from "./listener-offer-view.mjs";
@@ -77,14 +79,31 @@ import {
   locationOverlay,
   locationVariant,
   portrait,
-  packShape,
+  packBack, packShape, wayCarving,
   stageOf,
   travelCard,
 } from "./scene.mjs";
 import { revealedCover } from "./stage-reveal.mjs";
 import { renderWeather } from "./weather-view.mjs";
 
-const CARD_BACK = "./assets/card-back.webp";
+export const CARD_BACK = "./assets/card-back.webp";
+const cardBackImage = (src = CARD_BACK) => `url("${imageUrl(src, "card")}")`;
+
+export function handCardBack(world, id) {
+  const lock = sealedReason(world, id);
+  if (lock === LAMP_LOCK) return LOCKED_BACK;
+  return lock ? (wayCarving(world, id) ?? LOCKED_BACK) : packBack(id, CARD_BACK);
+}
+
+export function stackEdges(frame, count, back = CARD_BACK) {
+  for (let i = Math.min(count, 3); i > 0; i--) {
+    const edge = document.createElement("span");
+    edge.className = "place-edge";
+    edge.style.setProperty("--i", String(i));
+    edge.style.setProperty("--card-back", cardBackImage(back));
+    frame.prepend(edge);
+  }
+}
 
 export function createHandCards({
   hand,
@@ -402,7 +421,7 @@ export function createHandCards({
       const focus = stageOf(world, id).focus;
       if (!locked && focus)
         img.style.objectPosition = `${focus.x ?? 50}% ${focus.y ?? 50}%`;
-      graphic.dataset.timeOfDay = locationDaylight(world, id)?.phase || "day";
+      graphic.dataset.timeOfDay = sceneLightPhase(id, world.turn);
       renderWeather(graphic, locationWeather(world, id));
       el.dataset.locationVariant = locationVariant(world, id);
       const src = locationOverlay(world, id);
@@ -442,7 +461,7 @@ export function createHandCards({
       graphic,
       setCardLabel(
         node("span", undefined, "name"),
-        curse ? clue : locked ? "Locked" : hidden ? "" : name,
+        curse || clue === LAMP_LOCK ? clue : locked ? "Locked" : hidden ? "" : name,
       ),
       observation,
     );
@@ -515,6 +534,7 @@ export function createHandCards({
       frame.prepend(questFold(id));
     el.dataset.locked = String(locked && !curse);
     if (gateLabel) el.dataset.gateLock = "true";
+    if (clue === LAMP_LOCK) el.dataset.lampLock = "true";
     el.dataset.unrevealed = String(cardIsCovered(id) && !locked);
     const back = node("img", undefined, "card-back");
     back.src = imageUrl(cardBack(id), "card");
@@ -528,7 +548,7 @@ export function createHandCards({
       el.setAttribute(
         "aria-label",
         gateLabel ||
-          (locked ? "Locked box" : "Closed box. Select to inspect."),
+          (clue === LAMP_LOCK ? clue : locked ? "Locked box" : "Closed box. Select to inspect."),
       );
       el.removeAttribute("aria-describedby");
     }
@@ -537,8 +557,6 @@ export function createHandCards({
     return frame;
   }
 
-  const cardBackImage = (src = CARD_BACK) =>
-    `url("${imageUrl(src, "card")}")`;
   // The quest card: a small screen showing the player doing the quest's verb
   // with its target, with only the verb, the level and the tier colour as
   // words. It glows while the target is near, and plays nothing.

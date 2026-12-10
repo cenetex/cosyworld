@@ -61,7 +61,7 @@ import {
   safeAtHome,
   tradePossible as tradePossibleIn,
 } from "./social.mjs";
-import { rescueGuard } from "./wilderness.mjs";
+import { isWildernessRoom, rescueGuard, wildernessDoor, wildernessLampWays } from "./wilderness.mjs";
 import { opponentOf, standoffFor } from "./standoffs.mjs";
 
 const ids = Object.keys(things);
@@ -109,6 +109,27 @@ export const canUse = canReach;
 const hasSpace = (s, actor, id) => hasItemSpace(s, actor, id, ids);
 export const tradePossible = (s, actor, give, receive) => tradePossibleIn(s, actor, give, receive, knownActors);
 export const canTrade = (s, actor, give, receive) => canTradeIn(s, actor, give, receive, knownActors);
+
+const departureOpen = (s, actor, here, to) =>
+  !departureWaits(s, actor, to) && !packBlocksMove(s, here, to, actor);
+const canWalkAlone = (crossing, actor) => !crossing?.guides || crossing.guides.includes(actor);
+
+// A lamp lock is a visible destination that this traveler could enter by raising a lamp.
+export function lampLockedWays(s, actor = currentActor(s), destination = null) {
+  const here = s.actors[actor]?.place;
+  if (!here || carriesTravelLamp(s, actor) || !entityActive(s, actor) ||
+      s.standoffs.some(fight => fight.location === here) || !shadeOnly(s, actor, { kind: "move" })) return [];
+  const visible = visibleExits(s, here, actor, true);
+  const paths = destination ? visible.filter(to => to === destination) : visible;
+  const open = paths.length ? exits(s, here, actor, null, true) : [];
+  const blocked = paths.filter(to => !open.includes(to) && departureOpen(s, actor, here, to) &&
+    canWalkAlone(crossingBetween(here, to, s), actor));
+  if (!destination || isWildernessRoom(here) || wildernessDoor(here, destination)) {
+    for (const to of wildernessLampWays(s, actor, offer))
+      if ((!destination || to === destination) && !blocked.includes(to)) blocked.push(to);
+  }
+  return blocked;
+}
 
 export function legalActions(s, actor = currentActor(s)) {
   if (
@@ -159,8 +180,7 @@ export function legalActions(s, actor = currentActor(s)) {
   const canInviteBearer = !lockedByFight && company.includes(bearer) && carriesTravelLamp(s, bearer);
   const paths = canInviteBearer ? visibleExits(s, here, actor, true) : solo;
   for (const to of paths) {
-    if (departureWaits(s, actor, to)) continue;
-    if (packBlocksMove(s, here, to, actor)) continue;
+    if (!departureOpen(s, actor, here, to)) continue;
     // A course card aboard a docked ship sets the voyage for everyone aboard.
     if (isCourse(s, here, to, actor)) {
       const course = offer(
@@ -209,7 +229,7 @@ export function legalActions(s, actor = currentActor(s)) {
       request.key += `:${to}`;
       out.push(request);
     }
-    if (!solo.includes(to) || (crossing?.guides && !crossing.guides.includes(actor))) continue;
+    if (!solo.includes(to) || !canWalkAlone(crossing, actor)) continue;
     out.push(
       offer(
         "move",

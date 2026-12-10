@@ -1,6 +1,6 @@
 import { solarForm } from "./solar-forms.mjs";
 import { dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, questFactId, placeFactId, questText, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, revealed, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight } from "./rules.mjs";
-import { locationDaylight } from "./daylight.mjs";
+import { locationDaylight, nightLightDescription } from "./daylight.mjs";
 import { waySaid } from "./branch-ways.mjs";
 import {
   forgetCovered,
@@ -650,6 +650,8 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
         if (weather) facts.push(`Weather: ${weather.condition}.`);
         const daylight = locationDaylight(world, id);
         if (daylight) facts.push(daylight.description);
+        const lighting = nightLightDescription(world, id);
+        if (lighting) facts.push(lighting);
 
         const paths = exits(world, id, currentActor(world)).filter((to) => waySaid(world, id, to));
         facts.push(`Paths visible now: ${paths.map(nameOf).join(", ") || "none"}.`);

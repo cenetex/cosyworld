@@ -5,18 +5,33 @@
   "exposedPacks": [
     "wilderness"
   ],
-  "litRoads": [
-    "greek-road-thebes",
-    "greek-road-athens-eleusis"
-  ],
-  "litClearings": [
-    "wilderness-mossy-crossroads",
-    "wilderness-whispering-glade",
-    "wilderness-mirror-tarn",
-    "wilderness-cairn-pass",
-    "wilderness-highland-monolith",
-    "wilderness-frostpine-ridge"
-  ],
+  "sources": {
+    "station": {"bearing": "the Station lamps"},
+    "ruby-high-homeroom": {"bearing": "the classroom lights in Homeroom", "interior": true},
+    "ruby-high-science-lab": {"bearing": "the lit benches in the Science Lab", "interior": true},
+    "ruby-high-library": {"bearing": "the green desk lamps in the Library", "interior": true},
+    "ruby-high-cafeteria": {"bearing": "the pendant lamps in the Cafeteria", "interior": true},
+    "ruby-high-greenhouse": {"bearing": "the grow lights in the Greenhouse", "interior": true},
+    "ruby-high-courtyard": {"bearing": "the lit school doors in the Courtyard"},
+    "forest-cottage": {"bearing": "the hearth at Cosy Cottage", "interior": true},
+    "ratiradio-staff-kitchen": {"bearing": "the overhead light in the Staff Kitchen", "interior": true},
+    "ratiradio-dispatch-window": {"bearing": "the lamplight at the Dispatch Window", "interior": true},
+    "ratiradio-listening-room": {"bearing": "the amber lamp in the Listening Room", "interior": true},
+    "ratiradio-broadcast-booth": {"bearing": "the red on-air light in the Broadcast Booth", "interior": true},
+    "greek-academy-workshop": {"bearing": "the bench flame in Wittgenstein’s Workshop", "interior": true},
+    "greek-gate": {"bearing": "the torches at the Theban gate"},
+    "greek-road-thebes": {"bearing": "the lights along the Theban Harbor Road"},
+    "greek-road-athens-eleusis": {"bearing": "the lights along the Sacred Way"},
+    "willows-camp": {"bearing": "the River Camp fire"},
+    "greek-ajax-landing": {"bearing": "the Scylla’s lights at the Trojan Camp Landing", "berth": "greek-scylla"},
+    "willows-landing": {"bearing": "the Charybdis’s lights in the mist at the River Landing", "mist": {"ship": "greek-ship", "dock": "pond"}},
+    "wilderness-mossy-crossroads": {"bearing": "the wayside lantern at Mossy Crossroads"},
+    "wilderness-whispering-glade": {"bearing": "the lantern in Whispering Glade"},
+    "wilderness-mirror-tarn": {"bearing": "the fire beside Mirror Tarn"},
+    "wilderness-cairn-pass": {"bearing": "the lantern at Cairn Pass"},
+    "wilderness-highland-monolith": {"bearing": "the fire beside the Highland Monolith"},
+    "wilderness-frostpine-ridge": {"bearing": "the lantern at Frostpine Ridge"}
+  },
   "exposed": [
     "greek-battlefield",
     "greek-polynices-hollow",
@@ -37,15 +52,6 @@
     "willows-thicket",
     "willows-bank"
   ],
-  "berthLights": {
-    "greek-ajax-landing": "greek-scylla"
-  },
-  "mistLights": {
-    "willows-landing": {
-      "ship": "greek-ship",
-      "dock": "pond"
-    }
-  },
   "ritualFlames": [
     "elysium-gold-spiral"
   ],

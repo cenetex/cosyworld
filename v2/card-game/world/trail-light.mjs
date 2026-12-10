@@ -7,25 +7,37 @@ import { locationWeather } from "../weather.mjs";
 import { packPlaces } from "../pack-registry.mjs";
 import { itemPlace, shining } from "./items.mjs";
 
-const litRoads = new Set(lighting?.litRoads);
-const litClearings = new Set(lighting?.litClearings);
+// Older shared worlds can resolve a turn against their original lighting catalog.
+const legacyLit = new Set([...(lighting?.litRoads ?? []), ...(lighting?.litClearings ?? [])]);
 const exposed = new Set(lighting?.exposed);
-
 export const alwaysDaylit = place => lighting?.daylitPacks.includes(packPlaces[place]?.packId) ?? false;
+
+export function mistLightVisible(world, place, fallback) {
+  const mist = lighting?.sources?.[place]?.mist ?? lighting?.mistLights?.[place] ?? fallback;
+  const ship = world?.transports?.[mist?.ship];
+  return Boolean(ship && locationWeather(world, mist.ship)?.condition === "mist" &&
+    (ship.phase === "sea" || ship.dock === mist.dock));
+}
+
+function sourceBurns(world, place, source) {
+  const berth = source?.berth ?? lighting?.berthLights?.[place];
+  if (berth) return shipDock(world, berth) === place;
+  if (source?.mist || lighting?.mistLights?.[place]) return mistLightVisible(world, place);
+  return true;
+}
+
+export function placeLightSource(world, place) {
+  const source = lighting?.sources?.[place];
+  return source && sourceBurns(world, place, source) ? source : null;
+}
+
 export function unlitPath(world, place) {
-  if (!lighting) return false;
+  if (!lighting || alwaysDaylit(place)) return false;
+  const source = lighting.sources?.[place];
+  if (source || lighting.berthLights?.[place] || lighting.mistLights?.[place])
+    return !sourceBurns(world, place, source);
   const pack = packPlaces[place];
-  if (alwaysDaylit(place)) return false;
-  if (pack?.road) return !litRoads.has(place);
-  if (lighting.exposedPacks.includes(pack?.packId)) return !litClearings.has(place);
-  const berth = lighting.berthLights[place];
-  if (berth) return shipDock(world, berth) !== place;
-  const mist = lighting.mistLights[place];
-  if (mist) {
-    const ship = world.transports?.[mist.ship];
-    return !(locationWeather(world, mist.ship)?.condition === "mist" &&
-      (ship?.phase === "sea" || ship?.dock === mist.dock));
-  }
+  if (pack?.road || lighting.exposedPacks.includes(pack?.packId)) return !legacyLit.has(place);
   return exposed.has(place);
 }
 

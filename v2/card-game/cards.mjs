@@ -1,11 +1,11 @@
 import { FAR_BANK, FARE, LANDING, aetherShade } from "./rules.mjs";
-import { carriesTravelLamp, hasTravelLight, pondLampLoanOpen, wildernessDoorNeedsLamp, isWildernessRoom, visibleExits, journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
+import { lampLockedWays, visibleExits, journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
 import { academyQuestText } from "./rules.mjs";
 import { corpseAt, fateCardIds, fateCardOf, fateName, shadeUnseen } from "./rules.mjs";
-import { curseOffer, placeCraftOutput } from "./rules.mjs";
+import { curseOffer, placeCraftOutput, placeLightSource, travelLightRoutes } from "./rules.mjs";
 
 // The boxes shut at the player's place: the one list the rules keep (rules
 // 133, world/boxes.mjs). The hand draws each face down and the context
@@ -27,7 +27,7 @@ export function gateBoxLabel(world, id) {
     : null;
 }
 
-export const shutBoxes = (world) => {
+const authoredBoxes = (world) => {
   const player = currentActor(world);
   const at = world.actors[player]?.place;
   const boxes = shutBoxesAt(world, at, player);
@@ -39,7 +39,39 @@ export const shutBoxes = (world) => {
       .map((id) => ({ id, kind: "way", at, open: false, want: null, goals: [] })),
   ];
 };
-const shutBox = (world, id) => shutBoxes(world).find((box) => box.id === id);
+// Share one lock projection across a redraw. World objects can change in place between redraws.
+let lockView;
+export function withCardLocks(world, draw) {
+  const previous = lockView;
+  lockView = { world };
+  try {
+    return draw();
+  } finally {
+    lockView = previous;
+  }
+}
+
+const lampBox = (id, at) => ({ id, kind: "lamp", at, open: false, want: null, goals: [] });
+
+export function shutBoxes(world) {
+  if (lockView?.world === world && lockView.boxes) return lockView.boxes;
+  const boxes = authoredBoxes(world);
+  const present = new Set(boxes.map(box => box.id));
+  const at = world.actors[currentActor(world)].place;
+  for (const id of lampLockedWays(world)) {
+    if (!present.has(id)) boxes.push(lampBox(id, at));
+  }
+  if (lockView?.world === world) lockView.boxes = boxes;
+  return boxes;
+}
+
+function shutBox(world, id) {
+  if (lockView?.world === world) return shutBoxes(world).find(box => box.id === id);
+  const authored = authoredBoxes(world).find(box => box.id === id);
+  if (authored || !places[id]) return authored;
+  const actor = currentActor(world), here = world.actors[actor].place;
+  if (id !== here && lampLockedWays(world, actor, id).length) return lampBox(id, here);
+}
 // An undiscovered resident can wait as an existing locked card, without
 // becoming an active actor or receiving plays before its requirements hold.
 export const sealedAvatar = (world, id) => {
@@ -186,6 +218,7 @@ export function asleepReason(world, selected) {
 // discovered (`known`; the default knows nothing, so it names nothing). The
 // rules own the goals (`box.goals`, world/boxes.mjs); a box with none shows
 // only that it is shut.
+export const LAMP_LOCK = "carry a lamp";
 export const LOCKED_BOX = "A locked box.";
 export function lockWords(world, id, known = () => false, limit = Infinity) {
   const actor = currentActor(world);
@@ -193,6 +226,7 @@ export function lockWords(world, id, known = () => false, limit = Infinity) {
     return known(FARE) ? "Bring the Obols to the boat." : "Bring the fare to the boat.";
   const box = shutBox(world, id);
   if (!box) return null;
+  if (box.kind === "lamp") return LAMP_LOCK;
   const academy = academyQuestText(world, id);
   if (academy) return academy;
   const curse = curseOffer(world, actor, id);
@@ -245,7 +279,22 @@ export const fateReason = (world, id) => {
     ? `${nameOf(card.holder)} holds the ${fateName(card.fate)} Curse.`
     : `${nameOf(card.holder)} is cursed with ${curse}.`;
 };
-const DARK_TRAIL = "Hold an uncovered lamp with oil, or invite its bearer to come with you. In darkness, follow the path toward light.";
+const isWalkingAction = a => a.kind === "move" || (a.kind === "expedition" && ["descend", "backtrack"].includes(a.phase));
+function lightDirections(world, actor, steps) {
+  const routes = travelLightRoutes(world, actor, steps);
+  if (!routes.length) return "";
+  function sourceName(id) {
+    const source = placeLightSource(world, id);
+    if (source) return source.bearing;
+    const lampHere = world.items.lamp.lit && world.items.cloth?.holder !== "lamp" && itemPlace(world, "lamp") === id;
+    return `the ${lampHere ? "lamp" : "light"} at ${inSentence(id)}`;
+  }
+  if (routes.every(({ step, lights }) => lights.includes(step)))
+    return `You can see ${routes.map(({ step }) => sourceName(step)).join(" and ")}.`;
+  return routes.map(({ step, lights }) =>
+    `The path through ${inSentence(step)} leads toward ${lights.map(sourceName).join(" or ")}.`,
+  ).join(" ");
+}
 function playFromHand(world, cards, available) {
   const fated = cards.find((id) => fateCardOf(world, id));
   if (fated) {
@@ -257,17 +306,14 @@ function playFromHand(world, cards, available) {
     return { action: null, hint: fateReason(world, fated) };
   }
   const own = selectionPlay(world, cards, available);
-  if (own.action) return own;
   const actor = currentActor(world);
-  const here = world.actors[actor].place;
-  const dest = cards.find((id) => places[id] && id !== here);
-  if (dest && cards.length <= 2 && cards.every((id) => available.includes(id)) &&
-      !carriesTravelLamp(world, actor) && !sealedReason(world, dest) &&
-      (wildernessDoorNeedsLamp(world, actor, dest) || (isWildernessRoom(here) && !hasTravelLight(world, actor) && journeyWays(world, actor).includes(dest)) ||
-        (visibleExits(world, here, actor, true).includes(dest) && !exits(world, here, actor, null, true).includes(dest))))
-    return { action: null, hint: here === "station" && dest === "pond" && world.actors.keeper.place === here &&
-      pondLampLoanOpen(world) && itemPlace(world, "lamp") === "pond"
-      ? "Talk to the keeper about the lamp at Black Pond." : DARK_TRAIL };
+  if (own.action) {
+    if (cards.length === 1 && isWalkingAction(own.action)) {
+      const bearing = lightDirections(world, actor, [own.action.target]);
+      if (bearing) return { action: { ...own.action, shown: bearing }, hint: bearing };
+    }
+    return own;
+  }
   if (
     cards.length < 2 ||
     cards.length > 3 ||

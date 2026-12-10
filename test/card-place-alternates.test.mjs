@@ -50,6 +50,8 @@ describe("alternate place paintings", () => {
     });
     expect(paintings(night(createWorld()))).toEqual({
       ...mounted(before.night),
+      "ruby-high-greenhouse": "./assets/ruby-high/greenhouse-night.webp",
+      "ruby-high-library": "./assets/ruby-high/library-night.webp",
       "greek-tauris": "./assets/greek-drama/tauris-shore-night.webp",
       "greek-sicily": "./assets/greek-drama/repertoire-greek-sicily-night.webp",
       "behind-station": "./assets/ratiradio/behind-station-staff-open.webp",
