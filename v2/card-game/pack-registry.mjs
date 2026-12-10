@@ -98,6 +98,14 @@ export const packDefinitions = [
 const packById = new Map();
 for (const p of packDefinitions) if (!packById.has(p.id)) packById.set(p.id, p);
 export const packDefinition = (id) => packById.get(id) || null;
+export const relayedTopics = packDefinitions.flatMap((pack) =>
+  (pack.topics || []).flatMap((topic) => {
+    if (!topic.relay) return [];
+    const source = pack.choices.find((c) => c.id === topic.choiceId);
+    const delivery = pack.choices.find((c) => c.id === topic.relay.deliveryChoiceId);
+    return source && delivery ? [{ ...topic, packId: pack.id, source, delivery }] : [];
+  }),
+);
 
 const merge = (field) =>
   Object.fromEntries(
@@ -1016,7 +1024,7 @@ function encounterRecap(world, pack, choice, actor) {
 // Other Talk choices are the action itself. Neither is offered as a card.
 export function packTalkChoice(world, action, { turn = world.turn, topicId } = {}) {
   if (!controlledByHuman(world, action.actor)) return null;
-  const delivered = topicId === undefined && letterDeliveryReply(world, action);
+  const delivered = topicId === undefined && relayDeliveryReply(world, action);
   if (delivered) return delivered;
   const atTurn = turn === world.turn ? world : { ...world, turn };
   let response = null,
@@ -1066,21 +1074,21 @@ export function packTalkChoice(world, action, { turn = world.turn, topicId } = {
   if (text && !fullHands && !(response && heard())) return { replyText: text };
   return response ?? fullHands;
 }
-export const TAURIS_LETTER = "greek-tauris-orestes-lived";
-export const TAURIS_DELIVERY = "greek-tauris-deliver-letter";
-export const TAURIS_RECIPIENT = "greek-electra-aeschylus";
-function letterDeliveryReply(world, { actor, target }) {
-  if (target !== TAURIS_RECIPIENT || world.actors[actor]?.place !== "greek-argive-jury" ||
-    world.actors[target]?.place !== world.actors[actor].place) return null;
-  const turn = world.packs["greek-drama"]?.receipts?.[TAURIS_DELIVERY];
-  const letter = TAURIS_LETTER;
-  const delivery = world.knowledge?.known?.[target]?.[letter];
-  if (!delivery?.teller || delivery.learnedTurn !== turn || delivery.teller === actor ||
-    !world.knowledge.known[actor]?.[letter]) return null;
-  const text = `Electra tells ${nameOf(actor)} that ${nameOf(delivery.teller)} brought her Iphigenia’s word.`;
-  if ((world.log || []).some((e) => e.verb === "talk" && e.actorId === actor &&
-    e.targetId === target && e.text === text)) return null;
-  return { replyText: text };
+function relayDeliveryReply(world, { actor, target }) {
+  const here = world.actors[actor]?.place;
+  if (world.actors[target]?.place !== here) return null;
+  for (const { id, packId, relay, delivery } of relayedTopics) {
+    if (delivery.subject !== target || delivery.at !== here) continue;
+    const turn = world.packs[packId]?.receipts?.[delivery.id];
+    const heard = world.knowledge?.known?.[target]?.[id];
+    if (!heard?.teller || heard.learnedTurn !== turn || heard.teller === actor ||
+      !world.knowledge.known[actor]?.[id]) continue;
+    const names = { actor: nameOf(actor), teller: nameOf(heard.teller) };
+    const text = relay.reply.replace(/\{(actor|teller)\}/gu, (_, key) => names[key]);
+    if (!(world.log || []).some((e) => e.verb === "talk" && e.actorId === actor &&
+      e.targetId === target && e.text === text)) return { replyText: text };
+  }
+  return null;
 }
 export function applyPackChoice(
   world,

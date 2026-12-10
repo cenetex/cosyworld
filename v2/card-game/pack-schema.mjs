@@ -4,7 +4,7 @@ import { EXPRESSION_TYPES } from "./expression.mjs";
 import { humanAvatarIds } from "./human-cast.mjs";
 import { RARITY_WEIGHTS } from "./pack-specials.mjs";
 import { ITEM_IDENTITY_FIELDS, forGoodWarnings, itemCycleProblems, itemPlacementEffect, mountedItemCycleProblems, tagListOk } from "./pack-items-schema.mjs";
-import { PACK_CHOICE_LIMIT, choiceCountProblem, choicePresentationProblems, validChoiceReceipt } from "./pack-choice-schema.mjs";
+import { PACK_CHOICE_LIMIT, choiceCountProblem, choicePresentationProblems, validChoiceReceipt, validTopicRelay } from "./pack-choice-schema.mjs";
 import { laneProblems } from "./pack-transport-schema.mjs";
 import { academyRoom } from "./world/academy-layout.mjs";
 import { makePeaceOk, warConditionOk, warProblems } from "./pack-wars.mjs";
@@ -1485,12 +1485,12 @@ export function packProblems(
   const topicIds = new Set();
   for (const topic of pack.topics || []) {
     check(
-      keysOk(topic, ["id", "speaker", "at", "text", "requires", "choiceId"]) &&
+      keysOk(topic, ["id", "speaker", "at", "text", "requires", "choiceId", "relay"]) &&
         idOk(topic.id) &&
         !topicIds.has(topic.id) &&
         owns(avatars, topic.speaker) &&
         owns(places, topic.at) &&
-        validFactText(topic.text) &&
+        validFactText(topic.text) && validTopicRelay(topic, choices, keysOk, templateOk) &&
         (topic.choiceId === undefined || choiceIds.has(topic.choiceId)),
       `topic ${topic.id} needs a unique id, speaker, place, sentence and valid choice`,
     );

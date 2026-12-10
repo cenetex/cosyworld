@@ -11,12 +11,9 @@ import {
 import {
   applyPackChoice,
   conditionsMet,
-  packDefinition,
   packDefinitions,
   packTalkChoice,
-  TAURIS_DELIVERY,
-  TAURIS_LETTER,
-  TAURIS_RECIPIENT,
+  relayedTopics,
 } from "../pack-registry.mjs";
 import { learnLane } from "../pack-transport.mjs";
 import { people } from "./catalog.mjs";
@@ -30,35 +27,33 @@ export const authoredKnowledgeTopics = () =>
 
 const ajaxEvidence = (topic) =>
   topic.packId === "greek-drama" && topic.choiceId?.startsWith("greek-ajax-");
-const taurisLetter = () => packDefinition("greek-drama")?.topics?.find((t) => t.id === TAURIS_LETTER);
-const receipts = (world) => world.packs?.["greek-drama"]?.receipts ?? {};
+const receipts = (world, topic) => world.packs?.[topic.packId]?.receipts ?? {};
 const canSpeak = (world, who) =>
   expressionOf(voiced(world, who, people[who])) === "speech" && !unbelieved(world, who);
 const canRetell = (world, speaker, listener, topic) =>
   knowsFact(world, speaker, topic.id) && !knowsFact(world, listener, topic.id) &&
-  (listener !== TAURIS_RECIPIENT || Object.hasOwn(receipts(world), TAURIS_DELIVERY));
+  (listener !== topic.delivery.subject || Object.hasOwn(receipts(world, topic), topic.delivery.id));
 const canHearSource = (world, speaker, listener, topic) =>
   speaker === topic.speaker && world.actors[speaker].place === topic.at &&
-  Object.hasOwn(receipts(world), topic.choiceId) && !knowsFact(world, listener, topic.id);
-export function restoreTaurisLetter(world) {
-  if (world.knowledge?.facts?.[TAURIS_LETTER]) return;
-  const pack = packDefinition("greek-drama");
-  const topic = taurisLetter();
-  const turn = topic && receipts(world)[topic.choiceId];
-  if (turn === undefined) return;
-  const oldText = pack.choices.find((c) => c.id === topic.choiceId)?.text;
-  const hearing = (world.log || []).find((e) => e.turn === turn && e.kind === "action" &&
-    e.verb === "talk" && !e.generated && e.targetId === topic.speaker &&
-    e.locationId === topic.at && e.text === oldText && talkedDirectly(world, e.actorId, topic.speaker));
-  if (hearing) restoreTopic(world, { ...topic, packId: pack.id }, hearing.actorId, hearing);
+  Object.hasOwn(receipts(world, topic), topic.choiceId) && !knowsFact(world, listener, topic.id);
+
+export function restoreRelayedTopics(world) {
+  for (const topic of relayedTopics) {
+    if (world.knowledge?.facts?.[topic.id]) continue;
+    const turn = receipts(world, topic)[topic.choiceId];
+    if (turn === undefined) continue;
+    const hearing = (world.log || []).find((e) => e.turn === turn && e.kind === "action" &&
+      e.verb === "talk" && !e.generated && e.targetId === topic.speaker &&
+      e.locationId === topic.at && e.text === topic.source.text &&
+      talkedDirectly(world, e.actorId, topic.speaker));
+    if (hearing) restoreTopic(world, topic, hearing.actorId, hearing);
+  }
 }
-export function letterTalkOpen(world, actor, target) {
-  const topic = taurisLetter();
-  return topic && controlledByHuman(world, actor) && (
-    (canSpeak(world, target) && (canHearSource(world, target, actor, topic) ||
-      canRetell(world, target, actor, topic))) ||
-    (canSpeak(world, actor) && canRetell(world, actor, target, topic))
-  );
+export function relayTalkOpen(world, actor, target) {
+  return controlledByHuman(world, actor) && relayedTopics.some((topic) =>
+    ((canHearSource(world, target, actor, topic) || canRetell(world, target, actor, topic)) &&
+      canSpeak(world, target)) ||
+    (canRetell(world, actor, target, topic) && canSpeak(world, actor)));
 }
 
 function tellAuthored(world, event, marker, addLog) {
@@ -79,20 +74,17 @@ function tellAuthored(world, event, marker, addLog) {
   return true;
 }
 
-function relayLetter(world, action, event, choice, pairs, addLog) {
-  const authored = taurisLetter();
-  if (!authored || !controlledByHuman(world, action.actor)) return false;
-  const topic = { ...authored, packId: "greek-drama" };
+function relayTopic(world, action, event, choice, pairs, topic, addLog) {
   if (choice?.topicId === topic.id && canSpeak(world, action.target)) {
     return tellAuthored(world, event, reserveKnowledge(world, action.target, action.actor, event,
       [{ ...topic, said: true, commitChoice: true }]), addLog);
   }
   for (const [speaker, listener] of pairs) {
-    if (!canSpeak(world, speaker)) continue;
     const said = canHearSource(world, speaker, listener, topic);
     const memory = world.knowledge?.known?.[speaker]?.[topic.id];
-    if (!said && !(canRetell(world, speaker, listener, topic) &&
-      (memory.kind === "witnessed" || memory.learnedTurn < world.turn))) continue;
+    if ((!said && !(canRetell(world, speaker, listener, topic) &&
+      (memory.kind === "witnessed" || memory.learnedTurn < world.turn))) ||
+      !canSpeak(world, speaker)) continue;
     const marker = reserveKnowledge(world, speaker, listener, event, [{ ...topic, said }]);
     if (marker?.factId === topic.id && tellAuthored(world, event, marker, addLog)) return true;
   }
@@ -106,8 +98,10 @@ export function talkKnowledge(world, action, event, choice, addLog) {
   ];
   const traveler = controlledByHuman(world, action.actor);
   if (traveler) pairs.reverse();
-  if ((!choice?.topicId || choice.topicId === TAURIS_LETTER) &&
-    relayLetter(world, action, event, choice, pairs, addLog)) return;
+  if (traveler)
+    for (const topic of relayedTopics)
+      if ((!choice?.topicId || choice.topicId === topic.id) &&
+        relayTopic(world, action, event, choice, pairs, topic, addLog)) return;
   for (const [speaker, listener] of pairs) {
     if (!canSpeak(world, speaker)) continue;
     const topics = authoredKnowledgeTopics().flatMap((topic) => {
@@ -116,7 +110,7 @@ export function talkKnowledge(world, action, event, choice, addLog) {
         speaker === action.target &&
         listener === action.actor;
       if (selected) return [{ ...topic, said: true, commitChoice: true }];
-      return topic.id !== TAURIS_LETTER && conditionsMet(world, topic.packId, topic.requires, listener)
+      return !topic.relay && conditionsMet(world, topic.packId, topic.requires, listener)
         ? [topic]
         : [];
     });
