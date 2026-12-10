@@ -49,7 +49,13 @@ pub(super) fn pending(c: &Connection, game: &Value) -> Result<Option<Value>> {
     if level(game) == 0 {
         return Ok(None);
     }
-    Ok(canonical(c)?.filter(|chain| &game["polynicesRitual"]["offerings"] != chain))
+    let ritual = &game["polynicesRitual"];
+    Ok(canonical(c)?.filter(|chain| {
+        &ritual["offerings"] != chain
+            || ritual["deliveries"]
+                .as_array()
+                .is_some_and(|receipts| matching_receipts(receipts, chain) != receipts.len())
+    }))
 }
 
 fn valid(chain: &Value) -> bool {
@@ -61,6 +67,14 @@ fn valid(chain: &Value) -> bool {
     })
 }
 
+fn matching_receipts(receipts: &[Value], chain: &Value) -> usize {
+    receipts
+        .iter()
+        .enumerate()
+        .take_while(|(i, r)| r["item"].is_string() && r["item"] == chain[*i])
+        .count()
+}
+
 pub(super) fn install(game: &mut Value, chain: &Value) -> Result<()> {
     if !valid(chain) {
         return Err("The shared grave is missing its offerings.".into());
@@ -68,7 +82,16 @@ pub(super) fn install(game: &mut Value, chain: &Value) -> Result<()> {
     if !game["polynicesRitual"].is_object() {
         game["polynicesRitual"] = json!({"acceptedBy":[],"deliveries":[]});
     }
-    game["polynicesRitual"]["offerings"] = chain.clone();
+    let ritual = &mut game["polynicesRitual"];
+    if let Some(receipts) = ritual["deliveries"].as_array_mut() {
+        let kept = matching_receipts(receipts, chain);
+        let trimmed = kept < receipts.len();
+        receipts.truncate(kept);
+        if trimmed || ritual["offerings"][kept] != chain[kept] {
+            ritual["acceptedBy"] = json!([]);
+        }
+    }
+    ritual["offerings"] = chain.clone();
     Ok(())
 }
 
@@ -86,11 +109,13 @@ pub(super) fn played(
     if !valid(candidate) {
         return Ok(());
     }
-    c.execute(
-        "INSERT OR IGNORE INTO card_grave_rituals(grave,offerings) VALUES(?,?)",
-        params![CARD, candidate.to_string()],
-    )
-    .map_err(sql_error)?;
+    if (before, after) == (0, 3) || (before, after) == (3, 4) {
+        c.execute(
+            "INSERT OR IGNORE INTO card_grave_rituals(grave,offerings) VALUES(?,?)",
+            params![CARD, candidate.to_string()],
+        )
+        .map_err(sql_error)?;
+    }
     let Some(chain) = canonical(c)? else {
         return Ok(());
     };
@@ -98,7 +123,7 @@ pub(super) fn played(
         install(game, &chain)?;
         command["graveOfferings"] = chain.clone();
     }
-    earned(c, &chain, before, after)
+    earned(c, &chain, before, level(game))
 }
 
 fn earned(c: &Connection, chain: &Value, before: usize, after: usize) -> Result<()> {
@@ -185,5 +210,41 @@ mod tests {
         assert!(scene.contains("polynices-hollow-buried-day.webp"));
         assert!(words.contains("honey, water jar, figs"));
         assert!(!words.contains("wineskin"));
+    }
+
+    #[test]
+    fn a_foreign_third_delivery_cannot_buy_an_uncommon_grave() {
+        let c = Connection::open_in_memory().unwrap();
+        crate::card_shared::art::schema(&c).unwrap();
+        let mut first = buried(false);
+        let chain = first["polynicesRitual"]["offerings"].clone();
+        let mut foreign = first.clone();
+        let ritual = &mut foreign["polynicesRitual"];
+        ritual["offerings"].as_array_mut().unwrap().swap(2, 3);
+        let receipts = ritual["offerings"].as_array().unwrap()[..3]
+            .iter()
+            .enumerate()
+            .map(|(i, id)| json!({"item":id,"by":"vale","turn":10+i}))
+            .collect::<Vec<_>>();
+        ritual["deliveries"] = json!(receipts);
+        ritual["acceptedBy"] = json!(["vale"]);
+        // An imported advanced world cannot establish the server chain at a milestone.
+        played(&c, &mut foreign, 5, &mut json!({"op":"play"})).unwrap();
+        assert_eq!(canonical(&c).unwrap(), None);
+        played(&c, &mut first, 0, &mut json!({"op":"play"})).unwrap();
+        let mut command = json!({"op":"play"});
+        played(&c, &mut foreign, 5, &mut command).unwrap();
+        assert_eq!(command["graveOfferings"], chain);
+        assert_eq!(
+            foreign["polynicesRitual"]["deliveries"],
+            json!(&receipts[..2])
+        );
+        assert_eq!(foreign["polynicesRitual"]["acceptedBy"], json!([]));
+        assert_eq!(
+            c.query_row("SELECT count(*) FROM card_dynamic_art", [], |r| r
+                .get::<_, i64>(0))
+                .unwrap(),
+            0
+        );
     }
 }
