@@ -42,8 +42,9 @@ export {
   placeDesireOf,
   placeLevelOf,
 } from "./world/ecosystem.mjs";
+export { nightTrailDarkness, unlitPath } from "./world/trail-light.mjs";
 export { visibleExits } from "./world/geography.mjs";
-export { hasTravelLight } from "./world/items.mjs";
+export { carriesTravelLamp, hasTravelLight } from "./world/items.mjs";
 export { placeCraftOutput } from "./pack-items.mjs";
 export { rumourWords } from "./world/rumours.mjs";
 export {

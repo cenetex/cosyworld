@@ -100,7 +100,8 @@ it("moves a pool without cutting an active time-of-day ease", () => {
   let x = 200;
   lamp.getBoundingClientRect = () => rect(x, 110, 20, 20);
   shown.querySelectorAll = () => [lamp];
-  shown.style = { setProperty() {} };
+  const style = new Map();
+  shown.style = { setProperty: (name, value) => style.set(name, value) };
   shown.dataset = {};
   renderStageLight(shown, { turn: 20, lamp: true, ease: false });
   renderStageLight(shown, { turn: 24, lamp: true, ease: true });
@@ -142,6 +143,7 @@ it("moves a pool without cutting an active time-of-day ease", () => {
   });
   expect(stageLight(shown).pools).toHaveLength(4);
   expect(stageLight(shown).pools[0].portable).toBe(true);
+  expect(shown.dataset.portableLight).toBe("true");
   lamp.dataset.lit = "false";
   changed();
   tick();
@@ -156,5 +158,12 @@ it("moves a pool without cutting an active time-of-day ease", () => {
   changed();
   tick();
   expect(stageLight(shown).pools).toHaveLength(0);
+  renderStageLight(shown, { turn: 36, strength: 0, trailDarkness: 0.75, ease: false });
+  expect(shown.dataset.portableLight).toBe("false");
+  expect(shown.dataset.graded).toBe("true");
+  expect(style.get("--trail-darkness")).toBe("0.75");
+  renderStageLight(shown, { turn: 36, strength: 0, ease: false });
+  expect(shown.dataset.graded).toBe("false");
+  expect(style.get("--trail-darkness")).toBe("0");
   vi.restoreAllMocks();
 });

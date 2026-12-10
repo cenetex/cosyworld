@@ -40,7 +40,7 @@ import {
   packItemActions,
 } from "./pack-hooks.mjs";
 import { wayfinderPassage } from "./elysium-travel.mjs";
-import { hasTravelLight, hasSpace as hasItemSpace, itemPlace, rootHolder } from "./items.mjs";
+import { carriesTravelLamp, hasSpace as hasItemSpace, itemPlace, rootHolder } from "./items.mjs";
 import { reflectionsFrom, senses, sensesFor } from "./senses.mjs";
 import { exits, visibleExits } from "./geography.mjs";
 import { tarotActions } from "./arcana.mjs";
@@ -156,7 +156,7 @@ export function legalActions(s, actor = currentActor(s)) {
     out.push(sleep);
   const solo = lockedByFight ? [] : exits(s, here, actor, null, true);
   const bearer = s.items.lamp.holder;
-  const canInviteBearer = !lockedByFight && company.includes(bearer) && hasTravelLight(s, bearer) && !hasTravelLight(s, actor);
+  const canInviteBearer = !lockedByFight && company.includes(bearer) && carriesTravelLamp(s, bearer);
   const paths = canInviteBearer ? visibleExits(s, here, actor, true) : solo;
   for (const to of paths) {
     if (departureWaits(s, actor, to)) continue;

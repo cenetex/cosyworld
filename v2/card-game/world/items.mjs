@@ -53,6 +53,6 @@ export const shining = (s) =>
   s.items.lamp.lit &&
   s.items.lamp.fuel > 0;
 
-export const hasTravelLight = (s, actor) =>
-  !isNight(s) || Boolean(actor && s.items?.lamp?.holder === actor && shining(s) &&
+export const carriesTravelLamp = (s, actor) => Boolean(actor && s.items?.lamp?.holder === actor && s.items.lamp.fuelRooms > 0 && entityActive(s, "lamp") &&
     s.items.cloth?.holder !== "lamp" && heldItem(s, actor) === "lamp");
+export const hasTravelLight = (s, actor) => !isNight(s) || carriesTravelLamp(s, actor);
