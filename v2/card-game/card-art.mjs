@@ -1,7 +1,10 @@
-import { adoptPolynicesRitual, polynicesRitual, POLYNICES, POLYNICES_GRAVE } from "./rules.mjs";
 import { accountRevision } from "./account-revision.mjs";
 import { createElysiumPortrait, UNNAMED_ELYSIUM_RESIDENT } from "./elysium-portrait.mjs";
-import { entityActive, fateCardOf, levelOf, levelTier, tiers, packDefinitions, packMedia, packPeople, packPlaces, packThings, standoffFor, things } from "./rules.mjs";
+import {
+  adoptPolynicesRitual, entityActive, fateCardOf, humanAvatar, levelOf, levelTier,
+  packDefinitions, packMedia, packPeople, packThings, people, places,
+  POLYNICES, POLYNICES_GRAVE, polynicesRitual, standoffFor, things, tiers,
+} from "./rules.mjs";
 import { itemStateArt } from "./item-art.mjs";
 import { playerGraveArt } from "./player-fate-art.mjs";
 import { placeCardArt, portrait, wayCarving } from "./scene.mjs";
@@ -15,12 +18,13 @@ const formSlots = (level) =>
 function canFollowArt(world) {
   if (!world) return false;
   if (world.packs?.["greek-drama"]?.flags?.["greek-burial-performed"]) return true;
-  const canReveal = (id) => levelTier(levelOf(world, id)).rank > 0 && entityActive(world, id);
-  return Object.keys(world.actors ?? {}).some((id) => Object.hasOwn(packPeople, id) && canReveal(id))
-    || Object.keys(world.items ?? {}).some((id) => Object.hasOwn(packThings, id) && canReveal(id))
-    || Object.keys(world.ecosystem?.placeLevel ?? {}).some(canReveal)
-    || Object.keys(world.placeMet ?? {}).some(canReveal)
-    || Object.values(world.actors ?? {}).some(({ place }) => Object.hasOwn(packPlaces, place) && canReveal(place));
+  const earned = (id, definition) =>
+    definition && levelTier(levelOf(world, id)).rank > levelTier(definition.startLevel ?? 0).rank &&
+    entityActive(world, id);
+  return Object.keys(world.actors ?? {}).some((id) => earned(id, humanAvatar(id) ?? people[id]))
+    || Object.keys(world.items ?? {}).some((id) => earned(id, things[id]))
+    || Object.keys(world.ecosystem?.placeLevel ?? {}).some((id) => earned(id, places[id]))
+    || Object.keys(world.placeMet ?? {}).some((id) => earned(id, places[id]));
 }
 
 export const holdKey = (id, item) =>
@@ -42,13 +46,13 @@ const referencePacks = new Set(
 );
 
 export const liveArt = {
-  people: packPeople,
+  people,
   items: packThings,
   reference: (id) => referencePacks.has(packPeople[id]?.packId),
   plain: (world, id) =>
     !standoffFor(world, id) &&
     portrait(id, null, withSleep(world, id, false)) ===
-    `./${packPeople[id].portrait}`,
+    `./${humanAvatar(id)?.image ?? people[id]?.portrait ?? `assets/${id}.png`}`,
   sleepArt: (world, id) =>
     Boolean(sleepingPortrait(world, id, true)) ||
     portrait(id, null, withSleep(world, id, true)) !==
@@ -129,7 +133,7 @@ export function createCardArt(worldId, redraw, send = (...a) => fetch(...a)) {
     },
     tier(world, id) {
       if (!drawings.size || id === POLYNICES_GRAVE ||
-          !(Object.hasOwn(packThings, id) || Object.hasOwn(packPlaces, id))) return null;
+          !(Object.hasOwn(things, id) || Object.hasOwn(places, id))) return null;
       return firstDrawing(id, formSlots(levelOf(world, id)));
     },
     source(world, id, sleeping, art = liveArt) {
