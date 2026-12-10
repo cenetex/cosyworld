@@ -5,7 +5,7 @@ import { sleepWake } from "../v2/card-game/sleep-presentation.mjs";
 import { heldOf, holdQuest, newWant } from "../v2/card-game/want.mjs";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
-import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
+import { DAYLIGHT_TURNS, isNight } from "../v2/card-game/level-tiers.mjs";
 import {
   arcanaLevel,
 } from "../v2/card-game/world/arcana.mjs";
@@ -133,6 +133,7 @@ it.each(["solo", "shared"])(
     move("station");
     take("bell");
     take("lamp");
+    while (isNight(table.world)) act("wait", { sleep: undefined });
     move("pond");
     drop("lamp", "pond");
     hold("bell");
