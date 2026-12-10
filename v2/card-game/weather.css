@@ -123,6 +123,17 @@ img[data-depth-hidden] {
   inherits: false;
   initial-value: 0;
 }
+.stage:not([data-place-covered="true"]) > .scene-shade::after {
+  content: "";
+  position: absolute;
+  left: var(--art-left);
+  top: var(--art-top);
+  width: var(--art-w);
+  height: var(--art-h);
+  background: var(--outside-glass, none) center / 100% 100% no-repeat;
+  opacity: calc(var(--outside-night, 0) * 0.78);
+  pointer-events: none;
+}
 .stage-grade {
   --trail-shadow: var(--trail-darkness, 0);
   background: radial-gradient(
