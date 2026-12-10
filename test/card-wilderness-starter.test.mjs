@@ -9,7 +9,6 @@ import { scatterWildernessLoot, wildernessDoorOpen } from "../v2/card-game/world
 const doorFor = element => crossings.find(door => door.journey &&
   door.requires.some(c => c.item === `wilderness-${element}-orb`));
 const water = doorFor("water");
-const aether = doorFor("aether");
 
 function toggle(s, pack, enable) {
   const result = play(s, { kind: "pack", pack, enable }, s.revision, "vale");
@@ -52,18 +51,15 @@ describe("wilderness carvings when travel packs sleep", () => {
     expect(result.state.usedUp).not.toContain(native);
   });
 
-  it("seeds one Earth Orb at the reachable carving without sea roads or the Cottage", () => {
+  it.each([["school", "aether"], ["elysium", "fire"]])("seeds Earth at the remaining carving when %s, Sea and Cottage are off", (off, element) => {
     let s = toggle(toggle(createWorld({ seed: 19 }), "cottage", false), "sea", false);
-    expect(wildernessStarterDoor(s)).toBe(aether);
+    s = toggle(s, off, false);
+    expect(wildernessStarterDoor(s)).toBe(doorFor(element));
     const marker = `wilderness:${EARTH_ORB}`;
     s.wilderness.scatteredTables = s.wilderness.scatteredTables.filter(id => id !== marker);
     s.usedUp.push(EARTH_ORB);
     s.items[EARTH_ORB] = { ...s.items[EARTH_ORB], holder: packThings[EARTH_ORB].holder, history: [] };
     scatterWildernessLoot(s);
-    if (!aether) {
-      expect(s.usedUp).toContain(EARTH_ORB);
-      s = toggle(s, "cottage", true);
-    }
     const entrance = wildernessStarterDoor(s);
     expect(entityActive(s, entrance.from)).toBe(true);
     expect(s.items[EARTH_ORB].holder).toBe(entrance.from);
