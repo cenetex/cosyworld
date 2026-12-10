@@ -15,6 +15,7 @@ export {
   arcanaLevel,
   arcanumTerms,
   isArcanum,
+  lastCollectedCards,
   listenerDeal,
   listenerOffer,
   spreadOf,

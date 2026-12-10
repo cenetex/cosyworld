@@ -608,6 +608,22 @@ export function offerDreamReading(s, traveler, say) {
   return true;
 }
 
+export function lastCollectedCards(world, traveler) {
+  const record = world.actors[traveler]?.arcana;
+  if (record?.lastCards) return [...record.lastCards];
+  const earned = Object.keys(tarotLevels(world, traveler));
+  if (earned.length < 2) return earned;
+  const receipts = new Map(earned.map((id) => [`${nameOf(traveler)} collects ${nameOf(id)}.`, id]));
+  const recent = new Set();
+  for (let i = world.log.length - 1; i >= 0 && recent.size < 3; i--) {
+    const entry = world.log[i];
+    if (entry.kind !== "action" || entry.verb !== "accept" || entry.actorId !== traveler || entry.generated) continue;
+    const id = receipts.get(entry.text);
+    if (id) recent.add(id);
+  }
+  return [...recent].reverse();
+}
+
 export function acceptTarot(s, traveler, index, say = () => {}) {
   const a = s.actors[traveler];
   const record = a.arcana;
@@ -669,7 +685,9 @@ export function acceptTarot(s, traveler, index, say = () => {}) {
   if (slot === firstFoolSlot(s, traveler) && !slot.done) record.foolAt = null;
   if (!slot.bonus && record.need?.includes(id))
     record.done = sorted([...(record.done || []), id]);
+  const previous = lastCollectedCards(s, traveler);
   earnTarot(a, id, { prove: Boolean(slot.done) });
+  record.lastCards = [...previous.filter((card) => card !== id), id].slice(-3);
   leave(record, slot);
   tickDoom(s, traveler);
   act(`${nameOf(traveler)} collects ${nameOf(id)}.`);
@@ -1140,7 +1158,7 @@ export function validArcana(s) {
       keys.includes("proved") &&
       keys.every((key) =>
         [
-          "firstFavor", "foolAt", "foolPath",
+          "firstFavor", "foolAt", "foolPath", "lastCards",
           "callers",
           "calls",
           "cards",
@@ -1175,6 +1193,9 @@ export function validArcana(s) {
           Object.entries(record.cards).every(
             ([card, n]) => isArcanum(card) && Number.isSafeInteger(n) && n >= 1 && n <= LEVEL_CAP,
           ))) &&
+      (record.lastCards === undefined || (Array.isArray(record.lastCards) &&
+        record.lastCards.length <= 3 && new Set(record.lastCards).size === record.lastCards.length &&
+        record.lastCards.every((card) => isArcanum(card) && record.cards?.[card] >= 1))) &&
       (record.spread === undefined || validSpread(record.spread, record)) &&
       (record.need === undefined || validNeed(record.need)) &&
       (record.done === undefined || validDone(record.done)) &&

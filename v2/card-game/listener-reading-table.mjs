@@ -76,6 +76,7 @@ export function createListenerReadingTable({ mount, onDeal, onVerse }) {
     const { entry, figure, img } = cards[at];
     figure.setAttribute("data-revealed", "");
     img.src = imageUrl(entry.art, "card");
+    img.toggleAttribute("data-reversed", entry.reversed === true);
     img.alt = entry.name;
     name.textContent = entry.name;
     line.textContent = entry.line;
@@ -87,10 +88,23 @@ export function createListenerReadingTable({ mount, onDeal, onVerse }) {
 
   function finish() {
     clearCut();
+    const start = cards.map(({ img }) => img.getBoundingClientRect());
     if (dialog.open) dialog.close();
     fan.replaceChildren(...cards.map(({ img }) => img.cloneNode()));
     body.dataset.listenerReadingTable = "choice";
+    if (!reduced.matches) {
+      Array.from(fan.children).forEach((img, i) => {
+        const end = img.getBoundingClientRect();
+        const x = start[i].x + start[i].width / 2 - end.x - end.width / 2;
+        const y = start[i].y + start[i].height / 2 - end.y - end.height / 2;
+        if (end.width > 0) img.animate([
+          { translate: `${x}px ${y}px`, scale: String(start[i].width / end.width) },
+          { translate: "0 0", scale: "1" },
+        ], { duration: 420, easing: "cubic-bezier(.25,.7,.25,1)" });
+      });
+    }
     onDeal?.();
+    mount.ownerDocument.querySelector("#hand button.card:not(:disabled)")?.focus({ preventScroll: true });
   }
 
   next.addEventListener("click", () => {
@@ -111,6 +125,9 @@ export function createListenerReadingTable({ mount, onDeal, onVerse }) {
     reveal(index + 1);
   });
 
+  spread.addEventListener("click", (event) => {
+    if (cards[index + 1]?.figure.contains(event.target)) next.click();
+  });
   dialog.addEventListener("keydown", (event) => {
     if (event.key !== "Tab") return;
     event.preventDefault();

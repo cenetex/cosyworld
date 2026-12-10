@@ -417,7 +417,7 @@
     "body[data-dream-reading] .dialogue { inset: auto auto max(12px,env(safe-area-inset-bottom)) 50%; transform: translateX(-50%); width: min(860px,calc(100% - 24px)) }",
     "body[data-hand-away=\"true\"] .play-dock { translate: 0 100% }",
     "body[data-hand-expanded=\"false\"] .play-dock:not([data-selected=\"true\"]) .hand .card:not(:focus-visible,[data-gate-lock]) .name,.stage[data-combat=\"true\"]~.play-dock .hand .card .name { opacity: 0 }",
-    "body[data-listener-reading-table=\"history\"] main>:is(.play-dock,.dialogue) { visibility: hidden }",
+    "body[data-listener-reading-table]>header,body[data-listener-reading-table=\"history\"] main>:is(.play-dock,.dialogue) { visibility: hidden }",
     "body[data-sleep] #hand>* { transition: filter var(--sleep-ms,0ms) ease-in-out }",
     "main>.dialogue { z-index: 6 }"
   ]
