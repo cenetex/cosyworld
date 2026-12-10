@@ -607,7 +607,9 @@ async function checkContinue() {
     const proceed = page.getByRole("button", { name: "Continue to the title" });
     await proceed.evaluate((button) => {
       const panel = button.closest(".title-ack");
-      const plain = [...panel.querySelectorAll(".title-ack-line > span")];
+      const plain = [
+        ...panel.querySelectorAll(".title-ack-line > span:not(.speech-letter)"),
+      ];
       const glow = [...panel.querySelectorAll(".title-ack-glow")].at(-1);
       const revealed = () => panel.querySelectorAll(".speech-letter.revealed").length;
       button.addEventListener("click", () => {
