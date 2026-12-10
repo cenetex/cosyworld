@@ -1753,6 +1753,7 @@ const {
   choose,
   dropQueuedPlay,
   returnToLive: () => dialogueStack.returnToLive(),
+  dreamReady: () => document.body.dataset.listenerReadingTable === "choice" && !playQueue.pending && (!sharedSession || !ownPlayInFlight()),
   commitAction,
   render: () => render(),
 });
@@ -2079,8 +2080,7 @@ function render() {
   const tarots = levelCards(world);
   const dreamChoices = tarots.filter((card) => card.choice && card.dream), dreamHand = dreamChoices.map(entryIdOf);
   const dreaming = dreamHand.length > 0;
-  const wasDreaming = document.body.dataset.cardSpread === "dream";
-  if (dreaming !== wasDreaming) {
+  if (dreaming !== (document.body.dataset.cardSpread === "dream")) {
     quietExits = true;
     if (dreaming) document.body.dataset.cardSpread = "dream";
     else delete document.body.dataset.cardSpread;

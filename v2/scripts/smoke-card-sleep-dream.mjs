@@ -9,12 +9,13 @@ import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
-import { createWorld, encodeSave, legalActions, play } from "../card-game/world.mjs";
+import { createWorld, decodeSave, encodeSave, legalActions, play } from "../card-game/world.mjs";
 import { DREAM_FROM } from "../card-game/want.mjs";
 import { arcanaCards } from "../card-game/world/catalog.mjs";
 import { imageUrl } from "../card-game/images.mjs";
 import { availableCards } from "../card-game/cards.mjs";
 import { levelCards } from "../card-game/quest-card.mjs";
+import { arcanumArt } from "../card-game/glimpse-card.mjs";
 import {
   readyActionButton,
   selectCard,
@@ -326,6 +327,7 @@ async function wake(width, { halfway, reduced = false, replace = null }) {
         "dream",
       );
       assert.equal(await page.evaluate(() => window.wakeLineShown), false);
+      assert.equal(await page.locator(".dialogue .glimpse-card").count(), 0);
       // The sleep quest is met, and the dream points to a card not yet dealt.
       const vale = await page.evaluate(
         () =>
@@ -366,7 +368,7 @@ async function wake(width, { halfway, reduced = false, replace = null }) {
   }
 }
 
-async function dreamSpread(width) {
+async function dreamSpread(width, face = width === 390 ? "locked" : "up") {
   const touch = width === 390;
   const page = await browser.newPage({
     viewport: { width, height: touch ? 844 : 900 }, hasTouch: touch,
@@ -391,7 +393,9 @@ async function dreamSpread(width) {
     await page.addInitScript(() => {
       window.listenerEntrances = 0;
       window.coveredDreamFrames = 0;
+      window.floatingDreamCards = 0;
       function checkFront() {
+        if (document.querySelector(".dialogue .glimpse-card")) window.floatingDreamCards++;
         if (document.body?.hasAttribute("data-dream-reading") &&
             (document.querySelector(".dialogue")?.dataset.action === "true" ||
              document.querySelector("#speech-row")?.dataset.beat !== "dream")) window.coveredDreamFrames++;
@@ -405,25 +409,20 @@ async function dreamSpread(width) {
       });
     });
     await page.goto(`${origin}/?table=dream`);
-    const hand = page.locator("#hand"), cards = hand.getByRole("button", { name: /Choose 1 of 3/i });
+    const hand = page.locator("#hand"), cards = hand.getByRole("button", { name: /^Dream /i });
     await cards.last().waitFor();
     assert.equal(await cards.count(), 3);
     assert.equal(await hand.locator("button.card").count(), 3);
-    const prompt = page.locator("#speech-row[data-choose-dream]");
-    const headline = prompt.locator("[data-primary]");
-    assert.equal((await headline.innerText()).trim(), "Choose a dream");
-    const hint = prompt.locator("#speech-hint");
-    assert.equal(await hint.innerText(), "(pick a card)");
-    const opacity = await prompt.locator(".speech-line").evaluate((el) => getComputedStyle(el).opacity);
-    assert.equal(opacity, "1");
-    const panel = await prompt.boundingBox();
-    const cue = await hint.boundingBox();
-    assert(panel && cue);
-    const right = panel.x + panel.width - (cue.x + cue.width);
-    const bottom = panel.y + panel.height - (cue.y + cue.height);
-    assert(right >= 0 && right < 24 && bottom >= 0 && bottom < 18,
-      "The cue sits inside the lower-right corner of the prompt");
+    await page.locator('body[data-listener-reading-table="choice"]').waitFor();
+    assert.equal(await page.locator("#speech-row[data-choose-dream]").count(), 0);
+    assert.equal(await page.locator("#card-actions").getByRole("button", { name: /^Dream /i }).count(), 0);
     assert.equal(await cards.locator(".quest-head").count(), 0);
+    for (const hidden of ["down", "locked"]) {
+      const card = choices.find((choice) => choice.face === hidden);
+      const identity = world.actors.vale.arcana.spread[card.index].card;
+      const html = await hand.locator(`[data-face="${hidden}"].card`).evaluate((el) => el.outerHTML);
+      assert(!html.includes(identity), "The unplayed card keeps its identity hidden");
+    }
     const cast = page.locator("#cast");
     const portraits = cast.locator(".portrait:not([data-removing]) img");
     await portraits.evaluateAll((imgs) => Promise.all(imgs.map((img) => img.decode())));
@@ -453,14 +452,18 @@ async function dreamSpread(width) {
       });
     });
     assert(geometry, "Every illustrated dream card fits above the entire dialogue stack");
-    await page.screenshot({ path: resolve(output, `dream-spread-${width}.png`) });
-    const index = choices.findIndex((q) => q.face === (touch ? "locked" : "up"));
-    const expected = imageUrl(choices[index].art).split("?")[0].split("/").pop();
-    if (touch) await tapCard(cards.nth(index), { touch });
-    else { await cards.nth(index).focus(); await page.keyboard.press("Enter"); }
-    const confirm = page.locator("#card-actions").getByRole("button", { name: /^Dream /i });
-    const chosen = await cards.nth(index).boundingBox();
-    if (touch) await confirm.tap(); else await confirm.press("Enter");
+    await page.screenshot({ path: resolve(output, `dream-spread-${width}-${face}.png`) });
+    const choice = choices.find((quest) => quest.face === face);
+    const expectedArt = face === "locked" ? choice.art
+      : arcanumArt(world.actors.vale.arcana.spread[choice.index].card);
+    const expected = imageUrl(expectedArt).split("?")[0].split("/").pop();
+    const card = hand.locator(`.card[data-face="${face}"]`);
+    const chosen = await card.boundingBox();
+    if (touch) await tapCard(card, { touch });
+    else {
+      await card.focus();
+      await page.keyboard.press(face === "down" ? "Space" : "Enter");
+    }
     const image = page.locator(".dream-backdrop");
     await image.waitFor();
     if (touch) {
@@ -492,17 +495,30 @@ async function dreamSpread(width) {
     await page.waitForSelector('body[data-dream-reading][data-sleep="dream"]');
     assert.equal(await image.evaluate((img) => new URL(img.src).pathname.split("/").pop()), expected);
     assert(await page.locator(".play-dock").isHidden());
-    assert.equal(await page.locator("#speech-row[data-choose-dream]").count(), 0);
+    const saved = decodeSave(await page.evaluate(() => localStorage.getItem("cosyworld.reflected-shore.v1.dream")));
+    assert.equal(saved.log.filter((entry) => entry.dream === "reading").length, 1);
     assert.equal(await listener.isVisible(), true);
     assert.equal(await listener.evaluate((el) => Number(getComputedStyle(el.closest(".portrait")).opacity)), 1);
     assert.equal(await page.locator("#action-beat").isVisible(), false);
     assert.equal(await page.evaluate(() => window.coveredDreamFrames), 0);
     assert.equal(await page.evaluate(() => window.listenerEntrances), touch ? 0 : 1);
-    await page.screenshot({ path: resolve(output, `dream-reading-${width}.png`) });
+    await page.screenshot({ path: resolve(output, `dream-reading-${width}-${face}.png`) });
     const catcher = page.locator(".sleep-catcher");
     await catcher.click();
     if (await catcher.isVisible()) await catcher.click();
-    await page.waitForFunction(() => !document.body.hasAttribute("data-dream-reading"));
+    await page.locator('body[data-sleep="light"]').waitFor({ state: "attached" });
+    assert.equal(await page.locator(".dialogue .glimpse-card").count(), 0);
+    await page.screenshot({ path: resolve(output, `dream-return-${width}-${face}.png`) });
+    await page.locator("body:not([data-sleep])").waitFor({ state: "attached" });
+    if (face === "locked") {
+      await page.locator('#speech-row[data-beat="dream"]').waitFor();
+      await page.keyboard.press("ArrowUp");
+      await page.locator("#live-line").waitFor();
+      await page.keyboard.press("ArrowDown");
+      await page.locator('#speech-row[data-beat="dream"]').waitFor();
+      assert.equal(await page.locator(".dialogue .glimpse-card").count(), 0);
+    }
+    assert.equal(await page.evaluate(() => window.floatingDreamCards), 0);
     await page.reload();
     await hand.locator("[data-card]").first().waitFor();
     assert.equal(await cards.count(), 0);
@@ -514,6 +530,10 @@ async function dreamSpread(width) {
 try {
   for (const width of smokeWidths([390, 1440])) {
     await dreamSpread(width);
+    if (width === 1440) {
+      await dreamSpread(width, "down");
+      await dreamSpread(width, "locked");
+    }
     await wake(width, { halfway: true });
     await wake(width, { halfway: false });
     for (const replace of ["reset", "storage"])

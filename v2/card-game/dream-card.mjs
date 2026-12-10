@@ -1,7 +1,4 @@
-// The DREAM card: one beat in the dialogue stack, read in the dark. It is
-// built from props so another dream can reuse it, such as the coming
-// halfway glimpse, which pairs it with one partly revealed aspect card
-// (`companion`). Presentation only; nothing here is saved.
+// The DREAM card: one beat in the dialogue stack, read in the dark.
 //
 // The label is the card's name at the top, in the Common tier colour
 // (card-label-spec.md). While its words are written it is the Thinking
@@ -18,8 +15,6 @@ export const DREAMING_LABEL = "Dreaming…";
 // - dreamerId: whose dream; their portrait stands on the card.
 // - turn and anchor: where it sits among the visit's beats (after the wake).
 // - text: its words, "…" when none came, or null while they are written.
-// - companion: an optional card shown beside it, { id, art, revealed } with
-//   revealed a share from 0 (face down) to 1.
 export function dreamBeat({
   key,
   dreamerId,
@@ -27,7 +22,6 @@ export function dreamBeat({
   anchor,
   text = null,
   armed = false,
-  companion = null,
 }) {
   const pending = text === null;
   return {
@@ -40,7 +34,6 @@ export function dreamBeat({
     dream: true,
     pending,
     armed,
-    companion,
     silent: text === "…",
     actions: [],
     line: pending

@@ -1,6 +1,4 @@
-// The dream's glimpse card: the arcanum the dream points to, beside the
-// DREAM card, half out of the dark. Its only text is its name label.
-// Presentation only: it reads the saved `actor.glimpse`.
+// An inline tarot preview for a dream in the journal.
 import { arcanaCards } from "./rules.mjs";
 import { imageUrl } from "./images.mjs";
 import { TAROT_LOCKED_BACK } from "./locked-box.mjs";
@@ -20,7 +18,7 @@ export const glimpseCompanion = (glimpse) =>
       }
     : null;
 
-export function paintGlimpse(row, companion, { artOf, nameOf }) {
+export function paintGlimpse(row, companion, { nameOf }) {
   let card = row.querySelector(":scope > .glimpse-card");
   if (!companion) return card?.remove();
   const key = `${companion.kind}:${companion.id}`;
@@ -35,9 +33,7 @@ export function paintGlimpse(row, companion, { artOf, nameOf }) {
   const image = document.createElement("img");
   image.alt = "";
   image.decoding = "async";
-  image.src = companion.art
-    ? imageUrl(companion.art, "card")
-    : artOf(companion.id);
+  image.src = imageUrl(companion.art, "card");
   face.append(image);
   const name = document.createElement("figcaption");
   name.className = "glimpse-name";
