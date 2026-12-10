@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 113,
+  "revision": 114,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2940,8 +2940,8 @@
       "seed": "Aethra, mother of Theseus.",
       "portrait": "assets/greek-drama/open-door-aethra.webp",
       "tastes": {
-        "likes": "careful listening and help that reaches its owner",
-        "sore": "promises treated as finished deeds"
+        "likes": "oil and suppliant boughs brought to the altar with respect",
+        "sore": "hearing that other women's unburied sons are no concern of hers"
       },
       "requires": [
         {
@@ -2977,8 +2977,8 @@
       "seed": "Adrastus, King of Argos.",
       "portrait": "assets/greek-drama/open-door-adrastus.webp",
       "tastes": {
-        "likes": "careful listening and help that reaches its owner",
-        "sore": "promises treated as finished deeds"
+        "likes": "a king who lets him speak of his dead captains",
+        "sore": "being lectured on his lost war while the bodies lie out"
       },
       "requires": [
         {
@@ -3030,8 +3030,8 @@
         }
       ],
       "tastes": {
-        "likes": "careful listening and help that reaches its owner",
-        "sore": "promises treated as finished deeds"
+        "likes": "clean linen, her son's ashes in her own hands",
+        "sore": "being told there are too many dead to name"
       },
       "sealed": {
         "at": "greek-eleusis"
@@ -3065,8 +3065,8 @@
         }
       ],
       "tastes": {
-        "likes": "careful listening and help that reaches its owner",
-        "sore": "promises treated as finished deeds"
+        "likes": "a quiet ship home, the urn carried with care",
+        "sore": "brave words about a death that emptied his house"
       },
       "sealed": {
         "at": "greek-eleusis"
@@ -3091,8 +3091,8 @@
       "seed": "Theseus, King of Athens.",
       "portrait": "assets/greek-drama/open-door-theseus.webp",
       "tastes": {
-        "likes": "careful listening and help that reaches its owner",
-        "sore": "promises treated as finished deeds"
+        "likes": "his mother's counsel, a quarrel talked out before spears",
+        "sore": "heralds asking who is master in a free city"
       },
       "requires": [
         {
@@ -3128,8 +3128,8 @@
       "seed": "Thaleia the Quay Host.",
       "portrait": "assets/greek-drama/open-door-quay-host.webp",
       "tastes": {
-        "likes": "careful listening and help that reaches its owner",
-        "sore": "promises treated as finished deeds"
+        "likes": "bread on the bench, a debt paid at the quay",
+        "sore": "strangers ordering baskets on someone else's good name"
       },
       "want": {
         "kind": "person",
@@ -3147,8 +3147,8 @@
       "seed": "Oedipus, King of Thebes, seeks the man who killed Laius.",
       "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-second.png",
       "tastes": {
-        "likes": "careful listening and help that reaches its owner",
-        "sore": "promises treated as finished deeds"
+        "likes": "a plain answer from someone who was there",
+        "sore": "being told to stop asking for the city's sake"
       },
       "anchored": {
         "while": [
@@ -3211,8 +3211,8 @@
       "seed": "Demophon, king of Athens and son of Theseus, defends Heracles’s children at the altar before the Argive army arrives.",
       "portrait": "assets/greek-drama/open-door-altar-keeper.webp",
       "tastes": {
-        "likes": "careful listening and help that reaches its owner",
-        "sore": "promises treated as finished deeds"
+        "likes": "a dry seat under the altar roof for whoever asks",
+        "sore": "a herald naming children as his king's property"
       }
     },
     "greek-household-witness": {
@@ -3310,8 +3310,8 @@
         }
       ],
       "tastes": {
-        "likes": "a deed carried through with its witnesses",
-        "sore": "a promise called a finished burial"
+        "likes": "the boy kept close, his father's shield hung safe",
+        "sore": "being spoken of as spoils by the men of the camp"
       },
       "sealed": {
         "at": "greek-ajax-household"
@@ -3336,8 +3336,8 @@
         }
       ],
       "tastes": {
-        "likes": "a deed carried through with its witnesses",
-        "sore": "a promise called a finished burial"
+        "likes": "a brother's body guarded, his name spoken with honour",
+        "sore": "generals who sneer at an archer's birth"
       },
       "sealed": {
         "at": "greek-greek-camp"
@@ -3358,8 +3358,8 @@
       "exile": true,
       "heirloom": ["greek-loom", "greek-story-sophocles-philoctetes-object", "greek-bowstring"],
       "tastes": {
-        "likes": "a deed carried through with its witnesses",
-        "sore": "a promise called a finished burial"
+        "likes": "a clever plan, news of the loom at Ithaca",
+        "sore": "being called a liar by men who needed the trick"
       }
     },
     "greek-eteocles": {
@@ -3503,8 +3503,8 @@
       "seed": "Atossa asks for help with the dispute at Palace Steps at Susa.",
       "text": "The fleet is lost at Salamis, and families wait at my door for names. The messenger carries every name in his head. He can speak them to the elders in council, or to the families on the steps while there is still light.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "news told gently, each family's son named aloud",
+        "sore": "flattery of the king while mothers wait on the steps"
       }
     },
     "greek-story-aeschylus-persians-second": {
@@ -3523,8 +3523,8 @@
       "standoffs": false,
       "seed": "Persian Messenger has a stake in the dispute at Palace Steps at Susa.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a listener who lets him finish the whole count",
+        "sore": "being hushed before the last name is said"
       },
       "appearsWhen": [
         {
@@ -3559,8 +3559,8 @@
         }
       },
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "seeing a gate with his own eyes before he speaks",
+        "sore": "guesses about the enemy passed off as scouting"
       }
     },
     "greek-story-aeschylus-seven-thebes-second": {
@@ -3579,8 +3579,8 @@
       "standoffs": false,
       "seed": "Theban Chorus Leader has a stake in the dispute at The Seventh Gate of Thebes.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "steady news brought to the women at the shrine",
+        "sore": "being told her prayers are noise that weakens the wall"
       },
       "appearsWhen": [
         {
@@ -3607,8 +3607,8 @@
       "seed": "Pelasgus asks for help with the dispute at Argive Shore Altar.",
       "text": "The daughters of Danaus have taken this altar and ask me for shelter from the cousins who mean to marry them by force. I will not answer for Argos alone. Walk with me to the Jury Yard and I will put it to the citizens. Or, if their leader trusts you to stand with her, I will give my word here at the altar.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a matter put to the citizens before he answers",
+        "sore": "being pressed to bind Argos on his word alone"
       },
       "bonds": {
         "greek-argive-guard": 1
@@ -3649,8 +3649,8 @@
         }
       },
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a hearth kept at the altar, bread for the road",
+        "sore": "kinsmen who call a forced marriage their right"
       }
     },
     "greek-story-aeschylus-prometheus-bound-first": {
@@ -3678,8 +3678,8 @@
         "target": "greek-healing-earth"
       },
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a blanket, a salve, the next crossing named plainly",
+        "sore": "being stared at as a marvel while the gadfly stings"
       }
     },
     "greek-story-aeschylus-prometheus-bound-second": {
@@ -3698,8 +3698,8 @@
       "standoffs": false,
       "seed": "Oceanid has a stake in the dispute at The Scythian Crag.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "sitting with someone in pain until they have spoken",
+        "sore": "advice to leave a friend because he angered the strong"
       },
       "appearsWhen": [
         {
@@ -3726,8 +3726,8 @@
       "seed": "Clytemnestra asks for help with the dispute at Argive Palace Threshold.",
       "text": "I have kept this house through ten years of war. Agamemnon is at the door, and Cassandra is asking the elders to hear her before she goes inside. Bring me the purple cloth for his welcome, or give it to Cassandra so she can make a place to sit with the elders in the open.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a house kept in order, a welcome laid out properly",
+        "sore": "men who think ten years of keeping the house was only waiting"
       }
     },
     "greek-story-aeschylus-agamemnon-second": {
@@ -3747,8 +3747,8 @@
       "poses": [{"portrait": "assets/greek-drama/repertoire-greek-story-aeschylus-agamemnon-second.png", "requires": [{"kind": "choice", "key": "greek-story-aeschylus-agamemnon-outcome", "value": "first"}], "home": "greek-argos-palace", "fate": "shade", "unbelieved": true}, {"portrait": "assets/greek-drama/repertoire-greek-story-aeschylus-agamemnon-second.png", "requires": [{"kind": "level", "actor": "greek-story-aeschylus-agamemnon-second", "tier": "common"}], "unbelieved": true}],
       "seed": "Cassandra has a stake in the dispute at Argive Palace Threshold.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a seat among people who let her finish speaking",
+        "sore": "being nodded at kindly and not believed"
       },
       "appearsWhen": [
         {
@@ -3786,8 +3786,8 @@
         }
       },
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a full bench of citizens, each side heard in turn",
+        "sore": "a quarrel settled by whoever is angrier"
       }
     },
     "greek-story-aeschylus-eumenides-second": {
@@ -3806,8 +3806,8 @@
       "standoffs": false,
       "seed": "Leader of the Furies has a stake in the dispute at The Court on the Areopagus.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "old honours paid in honey, a place of her own",
+        "sore": "young gods waving away a mother's blood"
       }
     },
     "greek-story-sophocles-women-of-trachis-first": {
@@ -3839,8 +3839,8 @@
         }
       },
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "wool spun at home, her husband's news brought straight",
+        "sore": "a half-truth told to spare her feelings"
       }
     },
     "greek-story-sophocles-women-of-trachis-second": {
@@ -3859,8 +3859,8 @@
       "standoffs": false,
       "seed": "Lichas has a stake in the dispute at House at Trachis.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "an errand done quickly, a herald's welcome at the door",
+        "sore": "being questioned twice about what his master told him"
       },
       "appearsWhen": [
         {
@@ -3890,8 +3890,8 @@
         "greek-provisions": 4
       },
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a straight word, a hand on the cliff path",
+        "sore": "friendliness from men who want his bow"
       }
     },
     "greek-story-euripides-alcestis-first": {
@@ -3918,8 +3918,8 @@
         "target": "greek-water-jar"
       },
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a quiet house, a lamp kept lit by the bier",
+        "sore": "a guest singing at supper while the children listen"
       }
     },
     "greek-story-euripides-alcestis-second": {
@@ -3938,8 +3938,8 @@
       "standoffs": false,
       "seed": "Heracles has a stake in the dispute at The House of Admetus at Pherae.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a full cup, a host who tells him the truth",
+        "sore": "being let to feast in a house of mourning"
       },
       "appearsWhen": [
         {
@@ -3973,8 +3973,8 @@
         "target": "greek-shelter-blanket"
       },
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "the boys warm and wrapped, a boat with room",
+        "sore": "masters who quarrel over the children’s heads"
       }
     },
     "greek-story-euripides-medea-second": {
@@ -3993,8 +3993,8 @@
       "standoffs": false,
       "seed": "Medea has a stake in the dispute at Medea’s House in Corinth.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "an oath kept, a city that takes in a foreigner",
+        "sore": "being told to be grateful for what Jason left her"
       },
       "appearsWhen": [
         {
@@ -4021,8 +4021,8 @@
       "seed": "Phaedra’s Nurse asks for help with the dispute at The Palace Steps at Troezen.",
       "text": "Phaedra is dead, and she left word accusing Hippolytus. I was the one who spoke to him, and I will answer for what I said if Theseus calls me.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "being called to speak, a listener who lets her finish",
+        "sore": "a sealed tablet believed over a living witness"
       }
     },
     "greek-story-euripides-hippolytus-second": {
@@ -4048,8 +4048,8 @@
         "target": "greek-delphi-wreath"
       },
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a clear oracle, a son who answers to his face",
+        "sore": "being asked to doubt his dead wife’s last words"
       }
     },
     "greek-story-euripides-andromache-first": {
@@ -4080,8 +4080,8 @@
         }
       },
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "someone standing beside her at the altar, her son in sight",
+        "sore": "a Spartan bride who blames her for an empty cradle"
       }
     },
     "greek-story-euripides-andromache-second": {
@@ -4100,8 +4100,8 @@
       "standoffs": false,
       "seed": "Peleus has a stake in the dispute at Thetis’s Altar in Phthia.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a guest under his own roof, a straight answer",
+        "sore": "kings from Sparta giving orders in his grandson’s house"
       },
       "appearsWhen": [
         {
@@ -4128,8 +4128,8 @@
       "seed": "Hecuba asks for help with the dispute at Thracian Shore.",
       "text": "Polymestor swore to keep my son safe, and now Polydorus lies dead on the shore. The gold Priam sent with him lay beside him, and the woman who found it is afraid to speak alone.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a plain account of her son, a witness who stays",
+        "sore": "a host who counts his guest’s gold"
       }
     },
     "greek-story-euripides-hecuba-second": {
@@ -4156,8 +4156,8 @@
         "target": "greek-muster-seal"
       },
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "evidence laid before the captains, a fleet in order",
+        "sore": "being asked to judge an ally while the army watches"
       },
       "appearsWhen": [
         {
@@ -4191,8 +4191,8 @@
         "target": "greek-wool-fillets"
       },
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "children gathered at the altar, fresh wool on the stone",
+        "sore": "an armed messenger hurrying old men and children"
       }
     },
     "greek-story-euripides-heracles-second": {
@@ -4211,8 +4211,8 @@
       "standoffs": false,
       "seed": "Megara has a stake in the dispute at Zeus’s Altar in the House of Heracles.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "answering at the door herself, the children dressed and quiet",
+        "sore": "false hope fed to her children"
       },
       "appearsWhen": [
         {
@@ -4247,8 +4247,8 @@
         }
       },
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "her own hands on her son’s linen, Hector’s shield",
+        "sore": "kind words from the men who took her child"
       }
     },
     "greek-story-euripides-trojan-women-second": {
@@ -4267,8 +4267,8 @@
       "standoffs": false,
       "seed": "Talthybius has a stake in the dispute at Boarding Shore Below Troy.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "an order he can carry without shame, a grave dug properly",
+        "sore": "being the voice for what the captains will not say themselves"
       },
       "appearsWhen": [
         {
@@ -4295,8 +4295,8 @@
       "seed": "Iphigenia asks for help with the dispute at Temple of Artemis in Tauris.",
       "text": "I can send one of these captives home to Argos, and the other must stay for the altar. I do not know either man’s name. As a girl in Argos I wove our family’s story into linen. If I weave it again, a man of that house will know it.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "news from Argos, the old pattern on a loom",
+        "sore": "holy water poured on strangers whose names she never learns"
       }
     },
     "greek-story-euripides-tauris-second": {
@@ -4315,8 +4315,8 @@
       "standoffs": false,
       "seed": "Pylades has a stake in the dispute at Temple of Artemis in Tauris.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a friend at his shoulder, a boat left ready",
+        "sore": "being sent home safe while his friend stays behind"
       },
       "appearsWhen": [
         {
@@ -4357,8 +4357,8 @@
         }
       ],
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "the basket opened before witnesses, a swept temple step",
+        "sore": "a foundling’s tokens carried off to a private room"
       }
     },
     "greek-story-euripides-ion-second": {
@@ -4377,8 +4377,8 @@
       "standoffs": false,
       "seed": "Creusa has a stake in the dispute at Apollo’s Temple at Delphi.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "her own weaving recognized, a word alone with the boy",
+        "sore": "a husband handed a son while she is asked nothing"
       },
       "appearsWhen": [
         {
@@ -4413,8 +4413,8 @@
         "target": "greek-heralds-wand"
       },
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "both sons at one table, an olive bough carried",
+        "sore": "brothers who send armies in place of answers"
       },
       "bonds": {
         "greek-oedipus-guard": 2
@@ -4460,8 +4460,8 @@
       "standoffs": false,
       "seed": "Tyndareus has a stake in the dispute at The Jury Yard of Argos.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "courts and exile under the old law, kin who ask him first",
+        "sore": "blood answered with blood in his own daughter’s house"
       },
       "appearsWhen": [
         {
@@ -4493,8 +4493,8 @@
       "seed": "Cadmus asks for help with the dispute at The Hillside Sanctuary of Cithaeron.",
       "text": "I wear the ivy because Dionysus has come to claim his mother’s city. My grandson Pentheus demands our staff before he goes looking for the women on the mountain, and our offerings stand uncovered here in the sanctuary.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "ivy worn without shame, offerings kept covered",
+        "sore": "a grandson who mocks an old man’s dancing"
       },
       "bonds": {
         "greek-spartan-guard": 2
@@ -4517,8 +4517,8 @@
       "poses": [{"portrait": "assets/greek-drama/repertoire-greek-story-euripides-bacchae-second.png", "requires": [{"kind": "choice", "key": "greek-story-euripides-bacchae-outcome", "value": "second"}], "home": "greek-cithaeron-shrine", "fate": "shade"}],
       "seed": "Pentheus has a stake in the dispute at The Hillside Sanctuary of Cithaeron.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "barred gates, a full report from the mountain",
+        "sore": "women leaving their looms for a stranger’s rites"
       },
       "appearsWhen": [
         {
@@ -4545,8 +4545,8 @@
       "seed": "Clytemnestra asks for help with the dispute at Aulis Anchorage.",
       "text": "Agamemnon called my daughter here to marry Achilles, and she has no veil yet. Now the men at the quay say Artemis is waiting for a sacrifice.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a proper veil, torches, the groom’s family named",
+        "sore": "a husband’s letter that says one thing and means another"
       }
     },
     "greek-story-euripides-iphigenia-at-aulis-second": {
@@ -4567,8 +4567,8 @@
       "standoffs": false,
       "seed": "Achilles has a stake in the dispute at Aulis Anchorage.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "his name used with his leave, a fair wind",
+        "sore": "his name lent to a wedding he never asked for"
       },
       "appearsWhen": [
         {
@@ -4608,8 +4608,8 @@
         "target": "greek-water-jar"
       },
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "water for a wound, horses counted in their stalls",
+        "sore": "sentries who let strangers walk through the lines"
       }
     },
     "greek-story-euripides-rhesus-second": {
@@ -4634,8 +4634,8 @@
       "standoffs": false,
       "seed": "Hector can inspect the remaining horses at Trojan Night Camp in daylight.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a stall-by-stall count in daylight, allies who arrive on time",
+        "sore": "night reports nobody saw with his own eyes"
       }
     },
     "greek-story-euripides-cyclops-first": {
@@ -4655,8 +4655,8 @@
       "seed": "Silenus asks for help with the dispute at Sicilian Cave of Polyphemus.",
       "text": "I’ll trade a cheese for Wine from the press. My master will give the satyrs a rest if you bring him some.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "wine from the press, a nap out of the master’s sight",
+        "sore": "churning milk for a master who counts every cheese"
       }
     },
     "greek-story-euripides-cyclops-second": {
@@ -4675,8 +4675,8 @@
       "standoffs": false,
       "seed": "Polyphemus can release the satyrs from their churns at the Sicilian cave.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a full bowl, his flock penned and counted",
+        "sore": "strangers who quote the law of guests in his cave"
       }
     },
     "greek-story-aristophanes-acharnians-first": {
@@ -4709,8 +4709,8 @@
       "seed": "Dicaeopolis asks for help with the dispute at Acharnae Market.",
       "text": "Athens is at war with Sparta, so the Megarian may not sell at an Athenian market. My own truce came in a wineskin and covers only my house. Will you carry an olive bough to Lampito on the Acropolis steps for me?",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a full wineskin, market eels, quiet at his own table",
+        "sore": "envoys on full pay with no peace to show"
       }
     },
     "greek-story-aristophanes-acharnians-second": {
@@ -4729,8 +4729,8 @@
       "standoffs": false,
       "seed": "Megarian Trader has a stake in the dispute at Acharnae Market.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "an open stall, salt traded for bread",
+        "sore": "ropes across a market and noses in his sacks"
       },
       "appearsWhen": [
         {
@@ -4765,8 +4765,8 @@
         "target": "greek-honey-cake"
       },
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "honey cakes, a soft cushion, being asked first",
+        "sore": "stewards who serve him cakes from his own flour"
       }
     },
     "greek-story-aristophanes-knights-second": {
@@ -4785,8 +4785,8 @@
       "standoffs": false,
       "seed": "Sausage Seller has a stake in the dispute at House of Demos.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a hot sausage, a loud voice, a fair shove",
+        "sore": "smooth stewards with crumbs on their chins"
       },
       "appearsWhen": [
         {
@@ -4813,8 +4813,8 @@
       "seed": "Strepsiades asks for help with the dispute at The Thinkery.",
       "text": "My son's horses eat better than I do, and their creditor wants his obols. My son says the Thinkery can explain why a horse brought home before the price was agreed was never bought at all.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a quiet night, plain barley, a cheap donkey",
+        "sore": "horses that eat better than he does"
       }
     },
     "greek-story-aristophanes-clouds-second": {
@@ -4833,8 +4833,8 @@
       "standoffs": false,
       "seed": "Horse Creditor has a stake in the dispute at The Thinkery.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "obols counted out loud, a tally that agrees",
+        "sore": "clever talk about why a ridden horse was never bought"
       },
       "appearsWhen": [
         {
@@ -4869,8 +4869,8 @@
         "target": "greek-jurors-pay"
       },
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "voting pebbles, a stern verdict, three obols at sundown",
+        "sore": "defendants who eat cheese during the trial"
       }
     },
     "greek-story-aristophanes-wasps-second": {
@@ -4889,8 +4889,8 @@
       "standoffs": false,
       "seed": "Bdelycleon has a stake in the dispute at The Juror's House.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a father home for supper, a dog with a clean bowl",
+        "sore": "courts that drag old men out before dawn"
       },
       "appearsWhen": [
         {
@@ -4917,8 +4917,8 @@
       "seed": "Trygaeus asks for help with the dispute at The Divine Heights.",
       "text": "War has buried Peace under these stones, and that beetle won't carry a goddess home. Lend me the rope for the farmers, or give it to Hermes and see what an immortal charges to look the other way.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "ripe grapes, a strong rope, farmers pulling together",
+        "sore": "a dung beetle that eats more than it carries"
       }
     },
     "greek-story-aristophanes-peace-second": {
@@ -4945,8 +4945,8 @@
         "target": "greek-gold-cup"
       },
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a gold cup, a small gift pressed into his palm",
+        "sore": "mortals who climb to heaven empty-handed"
       },
       "appearsWhen": [
         {
@@ -4973,8 +4973,8 @@
       "seed": "Peisthetaerus asks for help with the dispute at The Hoopoe's Thicket.",
       "text": "Put a city between earth and heaven and Zeus will have to ask our permission before he smells his supper. Let my builders string the smoke gate now, or let the Hoopoe hear what every sparrow in Greece thinks of the plan before they start.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a wall built fast, good feathers, a toll on the smoke",
+        "sore": "councils that sit while the mortar dries"
       }
     },
     "greek-story-aristophanes-birds-second": {
@@ -4993,8 +4993,8 @@
       "standoffs": false,
       "seed": "Hoopoe has a stake in the dispute at The Hoopoe's Thicket.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "every sparrow given a turn on the perch",
+        "sore": "builders who start hammering before the flock has met"
       },
       "appearsWhen": [
         {
@@ -5021,8 +5021,8 @@
       "seed": "Lysistrata asks for help with the dispute at Acropolis Treasury.",
       "text": "The magistrate sent a wagon for the army’s pay. With the key in my hands I can keep the chest locked. Give it to Lampito if you want her to pledge one chest to hospitality. She can share a loaf now with whoever is at the table.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a locked chest, women who hold the line",
+        "sore": "silver wagons rolling off to the war"
       },
       "appearsWhen": [
         {
@@ -5063,7 +5063,7 @@
       },
       "tastes": {
         "likes": "a traveler who shares a loaf",
-        "sore": "a promise without a deed"
+        "sore": "long Athenian speeches while the bread goes stale"
       }
     },
     "greek-story-aristophanes-thesmophoria-first": {
@@ -5083,8 +5083,8 @@
       "seed": "The First Woman asks for help with the dispute at The Thesmophorion.",
       "text": "Euripides fills the theatre with women who can't be trusted, then sends his kinsman here dressed as one of us to tell us we're the liars. Set Agathon's gown before the assembly, or hand it back and hear who told him to wear it.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "her turn to speak, a festival with no men in it",
+        "sore": "poets who put lying wives on the stage"
       }
     },
     "greek-story-aristophanes-thesmophoria-second": {
@@ -5103,8 +5103,8 @@
       "standoffs": false,
       "seed": "Mnesilochus has a stake in the dispute at The Thesmophorion.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "his own beard, his own cloak, an easy way out",
+        "sore": "errands that begin with a borrowed gown"
       },
       "appearsWhen": [
         {
@@ -5131,8 +5131,8 @@
       "seed": "Aeschylus asks for help with the dispute at The Underworld Landing.",
       "text": "Dionysus is looking for a poet Athens can use, and Charon has room for one of us at an obol a head. Put the fare in my hand and I'll bring the city a chorus that can stand its ground, or give it to Euripides and listen to him cross-examine the oars.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "heavy words, a chorus that marches in step",
+        "sore": "kings in rags and clever chatter about oars"
       }
     },
     "greek-story-aristophanes-frogs-second": {
@@ -5159,8 +5159,8 @@
         "target": "greek-oil-flask"
       },
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a neat prologue, a hard question, a small oil flask",
+        "sore": "thunder that weighs much and means little"
       },
       "appearsWhen": [
         {
@@ -5195,8 +5195,8 @@
         }
       },
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "one pot for all, a full store, an early vote",
+        "sore": "neighbors who hide barley and line up for supper"
       }
     },
     "greek-story-aristophanes-assemblywomen-second": {
@@ -5215,8 +5215,8 @@
       "standoffs": false,
       "seed": "Chremes has a stake in the dispute at The Assembly Hill.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "a grain scoop, a careful count, bread for tomorrow",
+        "sore": "a pot scraped empty on the first night"
       },
       "appearsWhen": [
         {
@@ -5243,8 +5243,8 @@
       "seed": "Chremylus asks for help with the dispute at The Attic Farm.",
       "text": "Wealth can see now, and he means his coin for someone honest. I need seed before a field goes bare, but the informer says I owe him a coin for keeping quiet about my luck.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "seed in the furrow, an honest neighbor, a little luck",
+        "sore": "men who charge a coin for keeping quiet"
       }
     },
     "greek-story-aristophanes-wealth-second": {
@@ -5263,8 +5263,8 @@
       "standoffs": false,
       "seed": "Informer has a stake in the dispute at The Attic Farm.",
       "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
+        "likes": "other people's secrets, a quiet coin, a fat lawsuit",
+        "sore": "farmers who get rich without telling him"
       },
       "appearsWhen": [
         {
