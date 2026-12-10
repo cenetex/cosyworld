@@ -1,4 +1,4 @@
-import { arcanaCards, lastCollectedCards, levelTier, runHash, shuffleJourney, tarotCardLevel } from "./rules.mjs";
+import { arcanaCards, lastCollectedCards, levelTier, runHash, shuffleJourney, tarotCardLevel, tarotFinalReflection, tarotTierHistory } from "./rules.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
 import { createListenerReadingTable } from "./listener-reading-table.mjs";
 
@@ -55,7 +55,7 @@ function legacyCards(world, actor) {
   return ids.map(id => ({ id, reversed: id === rope && cut }));
 }
 
-export function readingFor(world, actor, milestones = null) {
+export function readingFor(world, actor, milestones = tarotTierHistory(world, actor)) {
   if (milestones === null) return readCards(world, actor, legacyCards(world, actor));
   const reflect = milestones.some(({ level }) => level >= 15);
   const cards = milestones
@@ -70,12 +70,14 @@ export function dreamHandChoices(world, actor, tarots) {
   return shuffleJourney(choices, key => runHash(world, `dream-hand:${actor}:${reading}:${key}`));
 }
 
-export function watchListenerTable(mount, sound) {
+export function watchListenerTable(mount, sound, renderScene) {
   let table;
   let active = null;
   return (world, actor, scope, choices) => {
-    const key = choices.length ? JSON.stringify([scope, world.run?.seed, actor,
-      world.actors[actor].arcana?.readings, choices.map((q) => [q.index, q.face, q.target])]) : null;
+    const record = world.actors[actor].arcana;
+    const final = !choices.length && tarotFinalReflection(world, actor);
+    const key = choices.length || final ? JSON.stringify([scope, world.run?.seed, actor,
+      final ? ["reflection", record.tarotReflected] : [record?.readings, choices.map(q => [q.index, q.face, q.target])]]) : null;
     if (key === active) return;
     if (active !== null) {
       table.clear();
@@ -83,8 +85,15 @@ export function watchListenerTable(mount, sound) {
     }
     active = key;
     if (key) {
-      table ??= createListenerReadingTable({ mount, onPrepare: sound.prepare, onScore: sound.spread, onChime: sound.chime, onShuffle: sound.shuffle, onSkip: sound.end });
-      table.show({ key, ...readingFor(world, actor) });
+      table ??= createListenerReadingTable({
+        mount, onPrepare: sound.prepare, onScore: sound.spread, onChime: sound.chime,
+        onShuffle: sound.shuffle, onSkip: sound.end,
+        onDismiss() {
+          sound.end();
+          queueMicrotask(renderScene);
+        },
+      });
+      table.show({ key, choices: !final, ...readingFor(world, actor) });
     }
   };
 }

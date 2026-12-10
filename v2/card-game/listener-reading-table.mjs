@@ -10,7 +10,7 @@ function element(tag, className) {
   return node;
 }
 
-export function createListenerReadingTable({ mount, onSkip, onShuffle, onScore, onChime, onPrepare }) {
+export function createListenerReadingTable({ mount, onSkip, onShuffle, onScore, onChime, onPrepare, onDismiss }) {
   const doc = mount.ownerDocument;
   const body = doc.body;
   const choicePrompt = doc.getElementById("listener-choice-prompt");
@@ -32,6 +32,7 @@ export function createListenerReadingTable({ mount, onSkip, onShuffle, onScore, 
   const reduced = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
   let key = null;
   let cards = [];
+  let choices = true;
   let index = -1;
   let question = "";
   let timer, due, remaining, step, audioDelay;
@@ -73,6 +74,11 @@ export function createListenerReadingTable({ mount, onSkip, onShuffle, onScore, 
   }
 
   function deal() {
+    if (!choices) {
+      clear();
+      onDismiss?.();
+      return;
+    }
     schedule(0, null);
     if (dialog.open) dialog.close();
     spread.replaceChildren();
@@ -97,6 +103,7 @@ export function createListenerReadingTable({ mount, onSkip, onShuffle, onScore, 
     spread.setAttribute("aria-disabled", "true");
     onShuffle?.();
     schedule(reduced.matches ? 80 : 410, () => {
+      if (!choices) return deal();
       dialog.close();
       const hand = doc.querySelector("#hand");
       if (hand) hand.inert = true;
@@ -107,7 +114,7 @@ export function createListenerReadingTable({ mount, onSkip, onShuffle, onScore, 
 
   function waitForNext() {
     if (index === cards.length - 1) {
-      spread.setAttribute("aria-label", "Discard the reading and shuffle the dream cards");
+      spread.setAttribute("aria-label", choices ? "Discard the reading and shuffle the dream cards" : "Close the reflection");
       spread.setAttribute("data-complete", "");
       return discardQueued ? schedule(reduced.matches ? 0 : 250, discard) : schedule(0, null);
     }
@@ -149,7 +156,7 @@ export function createListenerReadingTable({ mount, onSkip, onShuffle, onScore, 
       previous.figure.removeAttribute("data-turning");
       previous.figure.removeAttribute("data-active");
     }
-    const cut = previous?.entry.id === "arcanum-13" && next.entry.reversed;
+    const cut = previous?.entry.id === "arcanum-13" && next.entry.id === "arcanum-12" && next.entry.reversed;
     if (cut) previous.figure.setAttribute("data-scarf-cut", "");
     index++;
     next.figure.removeAttribute("data-next");
@@ -178,7 +185,7 @@ export function createListenerReadingTable({ mount, onSkip, onShuffle, onScore, 
   dialog.addEventListener("cancel", event => {
     event.preventDefault();
     clearTimeout(musicTimer);
-    onSkip?.();
+    if (choices) onSkip?.();
     deal();
   });
 
@@ -203,10 +210,11 @@ export function createListenerReadingTable({ mount, onSkip, onShuffle, onScore, 
   }
 
   return {
-    show({ key: reading, history = [], question: prompt }) {
+    show({ key: reading, history = [], question: prompt, choices: dealChoices = true }) {
       if (key === reading) return;
       clear();
       key = reading;
+      choices = dealChoices;
       cards = history.slice(-3).map(makeCard);
       if (!cards.length) return deal();
       onPrepare?.();
