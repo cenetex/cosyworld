@@ -27,27 +27,41 @@ const lines = [
   ["There is a house just beyond the ring of branches.", "Where would you go when the dance is over?"],
 ];
 
-export function readingFor(world, actor) {
+const blade = "arcanum-13", rope = "arcanum-12";
+
+function readCards(world, actor, cards) {
+  const cut = cards.some(({ id, reversed }, i) => id === rope && reversed && cards[i - 1]?.id === blade);
+  const history = cards.map(({ id, reversed }, i) => {
+    const { name, number } = arcanaCards[id];
+    let [line] = lines[number];
+    if (id === blade && cards[i - 1]?.id === "arcanum-0")
+      line = "There’s the Fool’s red scarf again. Watch where the blade meets it.";
+    if (id === rope && reversed) line = "From here, he could almost be standing. Look at his ankle.";
+    const tier = levelTier(tarotCardLevel(world, actor, id)).id;
+    return { id, tier, name: reversed ? name + ", reversed" : name, art: arcanumArt(id), line, reversed };
+  });
+  const last = cards.at(-1);
+  return { history, question: cut ? "What still holds?" : last ? lines[arcanaCards[last.id].number][1] : "" };
+}
+
+function legacyCards(world, actor) {
   let ids = lastCollectedCards(world, actor);
-  const blade = "arcanum-13", rope = "arcanum-12";
   const cut = ids.includes(blade) && ids.includes(rope);
   if (cut) ids = [...ids.filter((id) => id !== blade && id !== rope), blade, rope];
   else if (ids.length === 3 && ids.includes(blade)) {
     const [left, right] = ids.filter((id) => id !== blade);
     ids = [left, blade, right];
   }
-  const history = ids.map((id, i) => {
-    const { name, number } = arcanaCards[id];
-    const reversed = id === rope && cut;
-    let [line] = lines[number];
-    if (id === blade && ids[i - 1] === "arcanum-0")
-      line = "There’s the Fool’s red scarf again. Watch where the blade meets it.";
-    if (reversed) line = "From here, he could almost be standing. Look at his ankle.";
-    const tier = levelTier(tarotCardLevel(world, actor, id)).id;
-    return { id, tier, name: reversed ? name + ", reversed" : name, art: arcanumArt(id), line, reversed };
-  });
-  const last = ids.at(-1);
-  return { history, question: cut ? "What still holds?" : last ? lines[arcanaCards[last].number][1] : "" };
+  return ids.map(id => ({ id, reversed: id === rope && cut }));
+}
+
+export function readingFor(world, actor, milestones = null) {
+  if (milestones === null) return readCards(world, actor, legacyCards(world, actor));
+  const reflect = milestones.some(({ level }) => level >= 15);
+  const cards = milestones
+    .filter(({ level }) => (level >= 15) === reflect)
+    .map(({ card }) => ({ id: card, reversed: reflect }));
+  return readCards(world, actor, cards);
 }
 
 export function dreamHandChoices(world, actor, tarots) {

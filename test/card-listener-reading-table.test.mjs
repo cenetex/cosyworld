@@ -64,6 +64,39 @@ describe("the Listener remembers a traveler's own Collects", () => {
   });
 });
 
+describe("the Listener reads each tier group together", () => {
+  const mirror = ["arcanum-4", "arcanum-7", "arcanum-8"];
+  const milestones = [fool, blade, rope, ...mirror].map((card, i) => ({
+    card, level: [3, 6, 11, 15, 19, 21][i],
+  }));
+
+  it("keeps every card in the first group upright, including the Hanged Man", () => {
+    const history = readingFor(traveler(), "vale", milestones.slice(0, 3)).history;
+    expect(history.map(({ id, reversed }) => [id, reversed])).toEqual([
+      [fool, false], [blade, false], [rope, false],
+    ]);
+    expect(readingFor(traveler(), "vale", milestones.slice(0, 1)).history).toHaveLength(1);
+  });
+
+  it("reads only reflected rewards once the second group begins", () => {
+    const w = traveler();
+    expect(readingFor(w, "vale", milestones.slice(0, 4)).history).toMatchObject([
+      { id: mirror[0], reversed: true },
+    ]);
+    const history = readingFor(w, "vale", milestones).history;
+    expect(history.map(({ id, reversed }) => [id, reversed])).toEqual(mirror.map(id => [id, true]));
+    expect(history[2]).toMatchObject({ name: "Justice, reversed", line: expect.stringContaining("pan") });
+  });
+
+  it("keeps the scarf reading when the Nameless leads into a reflected Hanged Man", () => {
+    const reading = readingFor(traveler(), "vale", [
+      { card: blade, level: 15 }, { card: rope, level: 19 },
+    ]);
+    expect(reading.history[1]).toMatchObject({ name: "The Hanged Man, reversed", line: expect.stringContaining("ankle") });
+    expect(reading.question).toBe("What still holds?");
+  });
+});
+
 it("shuffles the three legal choices once per reading and keeps each saved slot", () => {
   const options = [0, 1, 2].map(index => ({ index, choice: true, dream: true }));
   const w = traveler(), mix = world => dreamHandChoices(world, "vale", options);
