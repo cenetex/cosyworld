@@ -138,9 +138,7 @@ pub(super) fn install(game: &mut Value, chain: &Value) -> Result<()> {
             if receipt["item"] == OLD_SPEAR && chain[index] == ASH_SPEAR {
                 receipt["formerly"] = json!(OLD_SPEAR);
             }
-            if receipt["item"] != chain[index] {
-                receipt["item"] = chain[index].clone();
-            }
+            receipt["item"] = chain[index].clone();
         }
         if trimmed || item_id(&ritual["offerings"][kept]) != item_id(&chain[kept]) {
             ritual["acceptedBy"] = json!([]);
