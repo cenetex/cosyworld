@@ -2,6 +2,12 @@
   position: absolute;
   inset: 0;
 }
+.portrait[data-pip-blending] .portrait-body {
+  isolation: isolate;
+}
+.portrait[data-pip-blending] .pip-keyframe {
+  mix-blend-mode: plus-lighter;
+}
 .portrait[data-pip-frame] .portrait-body > img:not(.pip-keyframe) {
   visibility: hidden;
 }

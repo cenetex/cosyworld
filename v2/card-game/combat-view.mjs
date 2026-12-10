@@ -32,6 +32,7 @@ import {
 } from "./combat-beats.mjs";
 
 const SPEED_KEY = "cosyworld.combat-speed";
+const PIP_STRIKE_BLEND_MS = 56;
 
 export function combatSpeed() {
   try {
@@ -156,7 +157,8 @@ export function createCombatView({
     added = [],
     speed = 1,
     cut = null,
-    portraitRun = 0;
+    portraitRun = 0,
+    pipStrikeTimer;
   const reduced = () => reducedMotion.matches;
   // Phones draw the battle on their own marks (combat.css).
   const phone = () => globalThis.matchMedia?.("(max-width: 700px)").matches;
@@ -551,8 +553,9 @@ export function createCombatView({
       } catch {}
     }
   };
-  const pip = (id, role, key) => renderPipCombatFrame(fighter(id), role, key);
-  const apply = (beat, phase, { skipped = false } = {}) => {
+  const pip = (id, role, key, duration) => renderPipCombatFrame(fighter(id), role, key, duration);
+  const apply = (beat, phase, { skipped = false, scale = 1 } = {}) => {
+    const blend = !skipped && !reduced() ? scale : 0;
     // A tapped-through beat lands silently.
     if (!skipped) sound(combatSound(beat, phase), combatSoundSeed(beat, phase));
     if (phase === "telegraph") {
@@ -573,11 +576,18 @@ export function createCombatView({
     }
     if (phase === "strike") {
       strike(beat);
+      if (blend && beat.actorId === "moth") {
+        pipStrikeTimer = setTimeout(
+          () => pip(beat.actorId, "strike", 2, PIP_STRIKE_BLEND_MS * blend),
+          (BEAT_MS.recoil - PIP_STRIKE_BLEND_MS) * scale,
+        );
+      }
       return;
     }
     if (phase === "impact") {
+      clearTimeout(pipStrikeTimer);
+      pip(beat.actorId, "strike", 2, 0);
       impact(beat);
-      pip(beat.actorId, "strike", 2);
       const guarded = beat.outcome === "guarded";
       pip(
         beat.targetId,
@@ -594,7 +604,7 @@ export function createCombatView({
     if (phase === "resolve") {
       for (const el of stage.querySelectorAll(".combat-telegraph")) el.remove();
       if (beat.kind === "attack") {
-        if (beat.outcome !== "guarded") pip(beat.targetId, "hit", 2);
+        if (beat.outcome !== "guarded") pip(beat.targetId, "hit", 2, 96 * blend);
         fighter(beat.coveredId || beat.targetId)?.classList.remove(
           "combat-aim",
         );
@@ -604,7 +614,7 @@ export function createCombatView({
       revealLine(beat.seq);
       pose(beat.actorId, beat.kind);
       if (beat.kind === "guard" || beat.kind === "intercept")
-        pip(beat.actorId, "brace", 2);
+        pip(beat.actorId, "brace", 2, 106 * blend);
       if (beat.kind === "guard")
         effect(beat.actorId, "brace-raise", BEAT_MS.word);
       for (const id of Object.keys(beat.resolve || {}))
@@ -614,7 +624,7 @@ export function createCombatView({
     }
     if (phase === "beaten") {
       pose(beat.loserId, "beaten");
-      pip(beat.loserId, "hit", 2);
+      pip(beat.loserId, "hit", 2, 0);
       fighter(beat.loserId)?.classList.add("combat-beaten");
       revealLine(beat.seq);
       floatWord(beat.loserId, beat.sentHome ? "Sent home" : "Beaten", "beaten");
@@ -714,6 +724,7 @@ export function createCombatView({
     cleanup() {
       portraitRun++;
       runner.cancel();
+      clearTimeout(pipStrikeTimer);
       portraits.restore();
       clearPipCombatFrame(fighter("moth"));
       loss?.cancel();
