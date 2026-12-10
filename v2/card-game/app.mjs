@@ -722,8 +722,7 @@ function syncLayering() {
 wideLayout.addEventListener("change", syncLayering);
 const speechSounds = createSpeechSounds();
 voiceTitle(speechSounds);
-// Since when this play's Thinking card has waited for words (#2016): its
-// outcome is counted once, as a latency bucket, silence or a failure.
+// Count one latency, silence or failure outcome per play.
 let thinkingStartedAt = null;
 function lineHeard(spoken) {
   if (thinkingStartedAt === null) return;
@@ -1889,6 +1888,7 @@ dialogueStack = createDialogueStack({
   setShownSceneLine: (value) => { shownSceneLine = value; },
   setSpeechKey: (value) => { speechKey = value; },
   setCompletedSpokenLine: (value) => { completedSpokenLine = value; },
+  localReplyPending: () => localWordsPending() && narrator.awaitingReply,
   getStoryStatus: () => storyStatus,
   setStoryStatus: (value) => { storyStatus = value; },
   getCombatHeld: () => combatHeld,

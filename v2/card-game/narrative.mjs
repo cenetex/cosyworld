@@ -1244,6 +1244,9 @@ export function createNarrator({
   return {
     changed,
     pendingCast: () => asking?.cast || null,
+    get awaitingReply() {
+      return Boolean(asking && controller && !controller.signal.aborted);
+    },
     continuePending() {
       if (asking?.turn === getWorld().turn) changed(asking.action, { remaining: asking.cast || true });
     },

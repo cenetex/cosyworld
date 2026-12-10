@@ -93,6 +93,7 @@ export function createDialogueStack({
   setShownSceneLine,
   setSpeechKey,
   setCompletedSpokenLine,
+  localReplyPending,
   getStoryStatus,
   setStoryStatus,
   getCombatHeld,
@@ -147,6 +148,8 @@ export function createDialogueStack({
   let frontCaptions = [];
   let stackView = { beats: [], frontIndex: -1, liveIndex: -1 };
   let stackRendered = { key: null, speaker: null, place: null };
+
+  const replyStatus = dialogue.querySelector("#reply-status");
 
   const choiceKey = () =>
     `${getSelected().join("+")}:${getQuestOpen()}:${getRowCollapsed()}`;
@@ -277,6 +280,11 @@ export function createDialogueStack({
       ? sharedSpeechState(sharedSession.state, scene.locationId)
       : null;
     if (sharedSpeech) setStoryStatus(sharedSpeech.status);
+    const pendingReply = sharedSession
+      ? sharedSession.state.queue?.some(entry => entry.status === "working") &&
+        !sharedNextLine(readerState(), scene.locationId, getSharedLineSeq() ?? getSharedLineStart() ?? -Infinity)
+      : localReplyPending() && !exchange.hasUnreadLines;
+    replyStatus.hidden = !pendingReply || reviewing || sleepView.reading;
     const shared = Boolean(sharedSession);
     const viewer = currentActor(world);
     const sharedLineSeq = getSharedLineSeq();
@@ -387,7 +395,6 @@ export function createDialogueStack({
           : "",
       );
     storyStatusEl.hidden = !front?.pending || behindLive;
-    storyStatusEl.dataset.armed = String(Boolean(front?.armed));
     speechRow.setAttribute("aria-busy", String(!storyStatusEl.hidden));
     const ownAction =
       front &&
@@ -662,7 +669,7 @@ export function createDialogueStack({
   // front of the dialogue. The spoken beat settles behind it and comes back
   // forward when it leaves; reduced motion crossfades. The hand never moves.
   function syncDialogueShown() {
-    dialogue.hidden = speechRow.hidden && actionPanelEl.hidden;
+    dialogue.hidden = speechRow.hidden && actionPanelEl.hidden && replyStatus.hidden;
     syncLayering();
   }
 
