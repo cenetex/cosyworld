@@ -122,7 +122,7 @@ async function check(width) {
   const wait = page.locator('#card-actions [data-action="wait"]');
   const thinkingIs = (text) =>
     page.waitForFunction((text) => {
-      const label = document.querySelector("#story-status");
+      const label = document.querySelector("#reply-status");
       return (label.hidden ? "" : label.textContent.trim()) === text;
     }, text);
   const until = async (done) => {
@@ -168,7 +168,7 @@ async function check(width) {
     assert(await page.locator(".action-panel").isHidden());
     assert.doesNotMatch(
       await page.locator(".dialogue").innerText(),
-      /Thinking|Stop waiting|Tap to cancel/,
+      /Stop waiting|Tap to cancel/,
     );
     await page.screenshot({ path: resolve(output, `waiting-${width}.png`) });
     await page.keyboard.press("Escape");
@@ -176,6 +176,7 @@ async function check(width) {
     assert.equal(queue.length, 1);
     // Committed: the beat leaves while the reply is written.
     queue[0].status = "working";
+    await thinkingIs("Thinking...");
     await page.waitForFunction(
       () => document.querySelector(".action-panel").hidden,
     );
