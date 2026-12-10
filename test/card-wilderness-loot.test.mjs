@@ -354,9 +354,9 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
     expect(availableCards(s)).not.toContain(DOOR_AT);
     expect(s.actors[layer.monster].place).toBe(layer.room);
     expect(availableCards(s)).toContain(layer.monster);
-    const uiFight = cardActions(s, [layer.monster]);
-    expect(uiFight.actions[0]?.kind).toBe("expedition");
-    expect(uiFight.actions[0]?.phase).toBe("engage-monster");
+    expect(cardActions(s, [layer.monster]).actions.map((a) => a.kind)).toEqual(["talk"]);
+    const uiFight = cardActions(s, ["vale", layer.monster]);
+    expect(uiFight.actions.map((a) => [a.kind, a.phase])).toEqual([["expedition", "engage-monster"]]);
   });
 
   it("defers treasure scattering until seedRun() and retries when roads become active", () => {

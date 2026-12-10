@@ -323,8 +323,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
       return result(actions.find((a) => a.kind === "accept" && a.label === "Collect" && a.tarot !== undefined) || find("guard") || wait);
     if (people[id])
       return result(
-        actions.find((a) => a.kind === "expedition" && a.phase === "engage-monster" && a.target === id) ||
-          find("bury", null, id) ||
+        find("bury", null, id) ||
           find("talk", null, id) ||
           find("attack", null, id),
         sealedReason(world, id) ||
@@ -367,7 +366,9 @@ function selectionPlay(world, selected, available = availableCards(world)) {
   ) {
     const other = cards.find((id) => people[id] && id !== currentActor(world));
     return result(
-      find("threaten", undefined, other) || find("intercept", undefined, other),
+      actions.find((a) => a.kind === "expedition" && a.phase === "engage-monster" && a.target === other) ||
+        find("threaten", undefined, other) ||
+        find("intercept", undefined, other),
       selectionPlay(world, [other], available).hint,
     );
   }
