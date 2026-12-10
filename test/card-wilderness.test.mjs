@@ -572,7 +572,6 @@ describe("the Deep Wilderness pack and its earth door", () => {
     expect(s.actors.vale.place).toBe(DOOR_AT);
     expect(activeExpedition(s, "vale")).toEqual(journey);
 
-    // The door stays open for the beaten traveler, who goes back to the same room.
     expect(shutBoxes(s).some((box) => box.id === DOOR)).toBe(false);
     expect(cardActions(s, [DOOR]).actions.map((a) => a.phase)).toEqual(["enter"]);
     expect(legalActions(s, "moth").some((a) => a.phase === "enter")).toBe(false);
