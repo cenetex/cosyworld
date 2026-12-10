@@ -31,6 +31,7 @@ function travelTable(shared) {
     ["ratiradio-red-beanie", "station"],
     ["ratiradio-thermos", "clearing"],
     ["ratiradio-raven-figurine", "ratiradio-dispatch-window"],
+    ["ratiradio-glass", "ratiradio-dispatch-window"],
   ])
     world.items[item].holder = place;
   const request = (op, fields) =>
@@ -152,8 +153,12 @@ it.each(["solo", "shared"])(
     expect(table.world.actors.vale.arcana.spread).toBeUndefined();
     move("ratiradio-dispatch-window");
     take("ratiradio-raven-figurine");
+    take("ratiradio-glass");
     move("ratiradio-listening-room");
     drop("ratiradio-raven-figurine", "ratiradio-listening-room");
+    expect(table.world.actors.vale.arcana.questCount).toBe(5);
+    talk("ratiradio-rati");
+    drop("ratiradio-glass", "ratiradio-listening-room");
     expect(level()).toBe(3);
     const a = table.world.actors.vale;
     for (const target of ["pond", "attic", "station"])
