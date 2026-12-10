@@ -1,10 +1,10 @@
 // Procedural Wilderness Expedition engine (QuickJS deterministic).
 // - Depth 0 (Roads): Grain, Grapes, Figs regrow on roads so Myrto's Travel Provisions never deadlock.
 // - The way in is a door: a sealed crossing into a wilderness room. The orb laid beside it
-//   opens it; entering makes one journey of 3 stops, plus 1 per extra orb laid, from the laid
-//   orbs' biomes, and scatters the orbs to roads. A stop has 1 Monster standing in it (Standoff;
-//   defeat knocks back to the door & drops 1 item), and 1 Clearing holding scattered goods,
-//   Listener offerings (Depth 3), and lost gear. The cleared last stop can blaze a Wilderness Gate.
+//   opens it; entering makes one journey through the laid orbs' biomes, raises what it finds by
+//   each extra orb, and scatters the orbs to roads. The first stop holds a monster; each later stop
+//   is by chance a monster, an item or the exit. Beating a stop's monster opens its door onward;
+//   defeat knocks back to the door & drops 1 item. The exit can blaze a Wilderness Gate.
 
 import { bringBack, gone, usedUp, useUp } from "../item-use.mjs";
 import { controlledByHuman, humanPresent } from "../human-cast.mjs";
@@ -28,6 +28,7 @@ import { carried as carriedItems, rootHolder } from "./items.mjs";
 import { isDoomCard } from "./prophecy.mjs";
 import { dayOf, hear } from "./rumours.mjs";
 import { rollDepthLoot, scatterPackLootTables } from "./loot.mjs";
+import { raiseItemLevel } from "./ecosystem.mjs";
 
 export const EXPEDITION_VERB = "expedition";
 export const MAX_WILDERNESS_DEPTH = 3;
@@ -54,6 +55,9 @@ export const WILDERNESS_MONSTER_IDS = new Set([
   "wilderness-frost-stalker",
   "wilderness-moss-guardian",
 ]);
+
+export const STOP_KINDS = ["monster", "item", "exit"];
+const PLAIN_JOURNEY = { exitFrom: 3, chances: { exit: 1 } };
 
 const PROTECTED_DROP_ITEMS = new Set([PROVISIONS_ID, "lamp", "oil", "bell", "cloth"]);
 
@@ -118,15 +122,14 @@ export function journeyRooms(rooms, orbs, roll) {
     const j = roll(`shuffle:${i}`) % (i + 1);
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
-  const size = DEPTHS.length + Math.max(orbs.length - 1, 0);
-  const picked = new Set();
+  const first = new Set();
   for (const orb of orbs) {
-    const room = pool.find((r) => orb.biomes.includes(r.biome) && !picked.has(r));
-    if (room) picked.add(room);
+    const room = pool.find((r) => orb.biomes.includes(r.biome) && !first.has(r));
+    if (room) first.add(room);
   }
-  for (const room of pool) if (picked.size < size) picked.add(room);
-  const ids = pool.filter((room) => picked.has(room)).map((room) => room.id);
-  return ids.length ? Array.from({ length: size }, (_, i) => ids[i % ids.length]) : [];
+  return [...pool.filter((r) => first.has(r)), ...pool.filter((r) => !first.has(r))].map(
+    (room) => room.id,
+  );
 }
 
 export function orbsLaid(s, door) {
@@ -138,7 +141,23 @@ export function orbsLaid(s, door) {
     .map((id) => ({ id, biomes: packThings[id].biomes }));
 }
 
-function makeJourney(s, actor, from, orbs) {
+export function journeyKinds(size, plan, roll) {
+  const chances = plan.chances ?? {};
+  const exitFrom = plan.exitFrom ?? 1;
+  const kinds = ["monster"];
+  for (let depth = 2; depth <= size && kinds.at(-1) !== "exit"; depth++) {
+    const pool = STOP_KINDS.filter(
+      (kind) => chances[kind] > 0 && (kind !== "exit" || depth >= exitFrom),
+    );
+    const total = pool.reduce((sum, kind) => sum + chances[kind], 0);
+    let pick = total ? roll(`kind:${depth}`) % total : 0;
+    const drawn = pool.find((kind) => (pick -= chances[kind]) < 0) ?? "monster";
+    kinds.push(depth === size ? "exit" : drawn);
+  }
+  return kinds;
+}
+
+function makeJourney(s, actor, from, orbs, plan = PLAIN_JOURNEY) {
   const taken = new Set(
     Object.entries(s.wilderness?.active || {})
       .filter(([id]) => id !== actor)
@@ -150,20 +169,22 @@ function makeJourney(s, actor, from, orbs) {
     .map((id) => ({ id, biome: packPlaces[id].biome }));
   const roll = (key) => runHash(s, `wilderness:journey:${actor}:${s.turn}:${key}`);
   const free = journeyRooms(all.filter((room) => !taken.has(room.id)), orbs, roll);
-  const rooms =
-    free.length && new Set(free).size === free.length ? free : journeyRooms(all, orbs, roll);
-  const stops = rooms.map((room, i) => {
+  const rooms = free.length >= plan.exitFrom ? free : journeyRooms(all, orbs, roll);
+  const kinds = journeyKinds(rooms.length, plan, roll);
+  const stops = kinds.map((kind, i) => {
     const depth = i + 1;
     const monsters = DEPTH_MONSTERS[tierOf(depth)];
     const h = roll(depth);
     return {
       depth,
-      room,
-      monster: monsters[(h >>> 8) % monsters.length],
+      room: rooms[i],
+      kind,
+      ...(kind === "monster" ? { monster: monsters[(h >>> 8) % monsters.length] } : {}),
       monsterCleared: false,
     };
   });
-  return { from, depth: 1, stops };
+  const boost = Math.max(orbs.length - 1, 0) * (plan.levelPerOrb ?? 1);
+  return { from, depth: 1, stops, ...(boost ? { boost } : {}) };
 }
 
 function keepInWilderness(s, itemId, depth) {
@@ -266,6 +287,35 @@ export function currentExpeditionLayer(s, actor) {
   return exp?.stops?.[exp.depth - 1] ?? null;
 }
 
+export function journeyDoors(s) {
+  return Object.keys(s?.wilderness?.active || {})
+    .sort()
+    .flatMap((actor) => {
+      const exp = s.wilderness.active[actor];
+      const layer = exp.stops?.[exp.depth - 1];
+      const next = exp.stops?.[exp.depth];
+      if (!layer || !next || next.room === layer.room) return [];
+      return [{
+        kind: "guarded",
+        at: layer.room,
+        id: next.room,
+        guard: layer.monster,
+        open: layer.monsterCleared,
+        for: actor,
+      }];
+    });
+}
+
+export function journeyWays(s, actor) {
+  const exp = activeExpedition(s, actor);
+  const layer = currentExpeditionLayer(s, actor);
+  if (!layer || s.actors?.[actor]?.place !== layer.room) return [];
+  const next = layer.monsterCleared ? exp.stops[exp.depth]?.room : null;
+  return [exp.from, ...(next && next !== layer.room ? [next] : [])].filter((id) =>
+    entityActive(s, id),
+  );
+}
+
 function scatterDoorKeys(s, door, orbs) {
   const keys = (door?.requires ?? [])
     .filter((c) => CUSTODY.includes(c.kind))
@@ -326,7 +376,7 @@ function dropCarriedItemToWilderness(s, actor, layer) {
   return chosen;
 }
 
-function revealClearingLoot(s, layer, winner = null) {
+function revealClearingLoot(s, layer, winner = null, boost = 0) {
   const revealed = [];
   const finds = ensureWilderness(s).finds;
   for (const itemId of finds[tierOf(layer.depth)]) {
@@ -355,6 +405,7 @@ function revealClearingLoot(s, layer, winner = null) {
     bringBack(s, itemId, layer.room);
     revealed.push(itemId);
   }
+  for (const itemId of revealed) raiseItemLevel(s, itemId, boost, winner);
   return revealed;
 }
 
@@ -468,8 +519,10 @@ export function wildernessScenery(s, place, actor) {
   if (exp) {
     const layer = currentExpeditionLayer(s, actor);
     if (layer && layer.room === place) {
-      if (!layer.monsterCleared) {
-        lines.push(`Depth ${layer.depth} — ${nameOf(layer.monster)} guards the clearing.`);
+      if (layer.kind === "exit") {
+        lines.push(`Depth ${layer.depth} — the way out of the wilderness.`);
+      } else if (!layer.monsterCleared) {
+        lines.push(`Depth ${layer.depth} — ${nameOf(layer.monster)} guards the way on.`);
       } else {
         lines.push(`Depth ${layer.depth} clearing — the way is clear.`);
       }
@@ -533,13 +586,14 @@ export function wildernessActions(s, actor, offer) {
   } else {
     if (layer.depth < exp.stops.length) {
       const nextDepth = layer.depth + 1;
+      const next = exp.stops[nextDepth - 1].room;
       const push = offer(
         "expedition",
         actor,
         null,
-        here,
-        `${nameOf(actor)} pushes deeper into Depth ${nextDepth}.`,
-        [here],
+        next,
+        `${nameOf(actor)} opens the way into ${nameOf(next)}.`,
+        [next],
       );
       push.phase = "descend";
       push.label = `Push to Depth ${nextDepth}`;
@@ -579,8 +633,14 @@ export function wildernessActions(s, actor, offer) {
   return out;
 }
 
-const arriveAtStop = (s, layer) =>
-  summonLayerMonster(s, layer) ? ` ${nameOf(layer.monster)} stands in the way.` : "";
+function arriveAtStop(s, actor, layer) {
+  if (layer.kind === "item" || layer.kind === "exit") {
+    layer.monsterCleared = true;
+    const found = revealClearingLoot(s, layer, actor, activeExpedition(s, actor)?.boost);
+    return found.length ? ` ${found.map((id) => theName(id)).join(", ")} lies here.` : "";
+  }
+  return summonLayerMonster(s, layer) ? ` ${nameOf(layer.monster)} stands in the way.` : "";
+}
 
 // Execute a wilderness action inside play(). Returns narrative text update.
 export function applyWildernessAction(s, a, { consumeItem, startStandoff }) {
@@ -592,13 +652,13 @@ export function applyWildernessAction(s, a, { consumeItem, startStandoff }) {
     const from = s.actors[actor].place;
     const door = wildernessDoor(from, a.target);
     const orbs = orbsLaid(s, door);
-    const journey = makeJourney(s, actor, from, orbs);
+    const journey = makeJourney(s, actor, from, orbs, door?.journey);
     scatterDoorKeys(s, door, orbs);
     w.active[actor] = journey;
     markCrossed(s, from, a.target);
     const layer = journey.stops[0];
     moveActor(s, actor, layer.room);
-    return `${who} enters ${nameOf(layer.room)} (Depth 1).${arriveAtStop(s, layer)}`;
+    return `${who} enters ${nameOf(layer.room)} (Depth 1).${arriveAtStop(s, actor, layer)}`;
   }
 
   const exp = activeExpedition(s, actor);
@@ -654,7 +714,7 @@ export function applyWildernessAction(s, a, { consumeItem, startStandoff }) {
     const nextLayer = exp.stops[nextDepth - 1];
     exp.depth = nextDepth;
     moveActor(s, actor, nextLayer.room);
-    return `${who} pushes into ${nameOf(nextLayer.room)} (Depth ${nextDepth}).${arriveAtStop(s, nextLayer)}`;
+    return `${who} pushes into ${nameOf(nextLayer.room)} (Depth ${nextDepth}).${arriveAtStop(s, actor, nextLayer)}`;
   }
 
   if (a.phase === "blaze-gate") {
@@ -725,7 +785,7 @@ export function settleWildernessCombat(s, winner, loser, conflict = null) {
     if (!leader || !layer) return null;
     layer.monsterCleared = true;
     dismissLayerMonster(s, loser);
-    const revealed = revealClearingLoot(s, layer, leader);
+    const revealed = revealClearingLoot(s, layer, leader, activeExpedition(s, leader)?.boost);
     return {
       kind: "monster-defeated",
       revealed,
@@ -764,11 +824,13 @@ const itemList = (s, list) =>
   list.every((id) => typeof id === "string" && Object.hasOwn(s.items || {}, id));
 
 function validStop(stop, i) {
+  const kind = stop?.kind ?? "monster";
   return (
     plainObject(stop) &&
     stop.depth === i + 1 &&
     Object.hasOwn(places, stop.room) &&
-    WILDERNESS_MONSTER_IDS.has(stop.monster) &&
+    STOP_KINDS.includes(kind) &&
+    (kind !== "monster" || WILDERNESS_MONSTER_IDS.has(stop.monster)) &&
     typeof stop.monsterCleared === "boolean"
   );
 }
@@ -802,7 +864,8 @@ export function validWilderness(s) {
       !Object.hasOwn(places, exp.from) ||
       !Number.isInteger(exp.depth) ||
       !Array.isArray(exp.stops) ||
-      exp.stops.length < DEPTHS.length ||
+      (exp.boost !== undefined && !(Number.isInteger(exp.boost) && exp.boost > 0)) ||
+      !exp.stops.length ||
       exp.depth < 1 ||
       exp.depth > exp.stops.length ||
       !exp.stops.every(validStop)

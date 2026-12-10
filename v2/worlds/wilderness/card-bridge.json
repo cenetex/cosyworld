@@ -25,6 +25,15 @@
           "place": "forest-trail"
         }
       ],
+      "journey": {
+        "exitFrom": 3,
+        "chances": {
+          "monster": 2,
+          "item": 1,
+          "exit": 1
+        },
+        "levelPerOrb": 1
+      },
       "scenery": {
         "open": "A carved oak box stands among the roots. A star burns in its round socket.",
         "closed": "A carved oak box stands among the roots. Its round socket is empty.",

@@ -1,4 +1,4 @@
-import { activeExpedition, currentExpeditionLayer, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
+import { journeyWays, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
@@ -69,13 +69,7 @@ export function availableCards(world) {
     items
       .filter((id) => world.items[id].holder === holder)
       .flatMap((id) => [id, ...after(id)]);
-  const exp = activeExpedition(world, player);
-  const expLayer = currentExpeditionLayer(world, player);
-  const returnRoad =
-    exp && expLayer?.room === here && entityActive(world, exp.from)
-      ? [exp.from]
-      : [];
-  const destinations = [...new Set([...exits(world, here, player, null, true), ...returnRoad])].filter(
+  const destinations = [...new Set([...exits(world, here, player, null, true), ...journeyWays(world, player)])].filter(
     (place) =>
       !world.presentActors ||
       world.presentActors.filter((id) => world.actors[id]?.place === place)
