@@ -74,6 +74,7 @@ const files = [
   "migrations/greek-paperwork.mjs",
   "migrations/greek-wars.mjs",
   "migrations/press-goals.mjs",
+  "migrations/polynices-spear.mjs",
   "world/factions.mjs",
   "pack-wars.mjs",
   "world/fool-journey.mjs",

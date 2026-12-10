@@ -4,6 +4,7 @@ import { runHash } from "../pack-rules.mjs";
 import { humanAvatar, sharedEnabled } from "../human-cast.mjs";
 import { consumable, entityActive, itemCopies, itemTypeMatches, packThings } from "../pack-registry.mjs";
 import { useUp } from "../item-use.mjs";
+import { historicalSpearReceipt } from "../migrations/polynices-spear.mjs";
 import { nameOf } from "./catalog.mjs";
 
 const config = ritualContent ?? { gifts: [], funeral: [], honeyRites: [] };
@@ -57,7 +58,8 @@ export function validPolynicesRitual(s) {
       !acceptedBy.every((id) => humanAvatar(id)) || (deliveries.length === offerings.length && acceptedBy.length)) return false;
   let last = s.actors?.[POLYNICES]?.fate?.buriedAt ?? -1;
   for (const [i, receipt] of deliveries.entries()) {
-    if (!receipt || Object.keys(receipt).length !== 3 || !itemTypeMatches(offerings[i], receipt.item) ||
+    if (!receipt || Object.keys(receipt).length !== (historicalSpearReceipt(receipt) ? 4 : 3) ||
+        !itemTypeMatches(offerings[i], receipt.item) ||
         !humanAvatar(receipt.by) || !Number.isSafeInteger(receipt.turn) ||
         receipt.turn <= last || receipt.turn > s.turn) return false;
     last = receipt.turn;

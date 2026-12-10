@@ -1,9 +1,10 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { availableCards, cardPlay } from "../v2/card-game/cards.mjs";
 import { questCards, questCaption } from "../v2/card-game/quest-card.mjs";
-import { legalActions, play, seedRun, validateWorld } from "../v2/card-game/world.mjs";
+import { decodeSave, legalActions, play, seedRun, validateWorld } from "../v2/card-game/world.mjs";
+import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { FAR_BANK, aetherShade } from "../v2/card-game/world/aether.mjs";
-import { currentExpeditionLayer, isRoadPlace } from "../v2/card-game/world/wilderness.mjs";
+import { currentExpeditionLayer, ensureWilderness, isRoadPlace } from "../v2/card-game/world/wilderness.mjs";
 import {
   POLYNICES, POLYNICES_GRAVE, adoptPolynicesRitual, ensurePolynicesRitual,
   polynicesRitual, validPolynicesOfferings,
@@ -142,4 +143,57 @@ describe("Polynices’s offerings", () => {
     }
     expect(outcomes).toEqual(new Set(["road", "Wilderness"]));
   });
+
+  it("keeps earlier spear deliveries and quest acceptance while retiring only their old physical card", () => {
+    const retired = "greek-votive-spear";
+    const old = structuredClone(stages.buried);
+    const heldBy = old.items[spear].holder;
+    const first = [spear, ...gifts.filter((id) => id !== spear)];
+    const chain = [...first, ...gifts, ...gifts];
+    old.polynicesRitual = {
+      offerings: chain.map((id) => id === spear ? retired : id),
+      deliveries: [{ item: retired, by: "vale", turn: ++old.turn }], acceptedBy: ["vale"],
+    };
+    old.packs["greek-drama"].revision = 112;
+    old.items[retired] = { holder: "vale", history: [] };
+    old.memories[retired] = structuredClone(old.memories[spear]);
+    old.actors.vale.heldItem = retired;
+    old.actors.vale.rumours = [{ subject: retired, kind: "item", holder: heldBy, at: POLYNICES_GRAVE,
+      teller: null, hops: 0, day: 0 }];
+    const later = structuredClone(old);
+    later.packs["greek-drama"].revision = 114;
+    expect(() => decodeSave(JSON.stringify(later))).toThrow();
+    const w = ensureWilderness(old);
+    w.listenerItems.push(retired);
+    const loaded = decodeSave(JSON.stringify(old));
+    const hosted = dispatchShared({ op: "upgrade", world: old }).world;
+    for (const s of [loaded, hosted]) {
+      expect(s.items[spear]).toEqual(old.items[spear]);
+      expect(s.items[retired]).toBeUndefined();
+      expect(s.memories[retired]).toBeUndefined();
+      expect(s.actors.vale.heldItem).not.toBe(spear);
+      expect(s.actors.vale.rumours).toBeUndefined();
+      expect(s.wilderness.listenerItems).not.toContain(retired);
+      expect(s.polynicesRitual).toEqual({
+        offerings: chain, deliveries: [{ item: spear, formerly: retired, by: "vale", turn: old.turn }], acceptedBy: ["vale"],
+      });
+      expect(polynicesRitual(reload(s))).toMatchObject({ level: 4, offering: honey });
+    }
+    const invalid = structuredClone(loaded);
+    invalid.polynicesRitual.deliveries[0].formerly = honey;
+    expect(() => validateWorld(invalid)).toThrow();
+
+    old.items[retired].holder = "greek-polynices-hollow";
+    delete old.actors.vale.heldItem;
+    old.usedUp.push(retired, spear);
+    old.items[spear] = { holder: "greek-guard", history: [] };
+    w.finds[1].push(retired);
+    w.finds[2].push(spear);
+    const recovered = reload(decodeSave(JSON.stringify(old)));
+    expect(recovered.usedUp).toContain(spear);
+    expect(recovered.usedUp).not.toContain(retired);
+    expect(recovered.wilderness.finds[1]).not.toContain(retired);
+    expect(recovered.wilderness.finds[2]).toContain(spear);
+    expect(Object.values(recovered.wilderness.finds).flat().filter((id) => id === spear)).toEqual([spear]);
+  }, 60000);
 });
