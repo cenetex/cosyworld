@@ -1,8 +1,10 @@
 import { accountRevision } from "./account-revision.mjs";
 import { chanceLine } from "./voice-chance.mjs";
+import { signedLine } from "./signed-words.mjs";
 export function createHostedVoices({
   fetcher = globalThis.fetch,
   world = "",
+  proof = signedLine,
 } = {}) {
   let state = { signed_in: false };
   const listeners = new Set();
@@ -46,7 +48,12 @@ export function createHostedVoices({
           body: JSON.stringify(
             world
               ? { world, play: reference.play, line: reference.line }
-              : { speaker, text, occasion: chanceLine(speaker, text) ? "chance" : "quest" },
+              : {
+                  speaker,
+                  text,
+                  occasion: chanceLine(speaker, text) ? "chance" : "quest",
+                  signed: proof(speaker, text),
+                },
           ),
           signal,
         });
