@@ -60,7 +60,7 @@ export function gemFoundBy(s, actor, gemId) {
 }
 
 export function heldInClearingLoot(s, itemId) {
-  if (reservedWoodlandPrize(s,itemId)) return true;
+  if (reservedWoodlandPrize(s, itemId)) return true;
   const finds = s?.wilderness?.finds;
   if (!finds || typeof finds !== "object") return false;
   return [1, 2, 3].some((d) => Array.isArray(finds[d]) && finds[d].includes(itemId));
