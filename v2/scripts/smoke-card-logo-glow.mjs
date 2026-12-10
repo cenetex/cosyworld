@@ -4,7 +4,6 @@ import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import { LOGOS, transparentLogo } from "../card-game/title-logo.mjs";
 import { openSettings, closeSettings } from "./card-browser-helpers.mjs";
-import { finishAcknowledgement } from "./title-music-alone.mjs";
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
@@ -70,8 +69,7 @@ try {
         void playTitleIntro({ logo: LOGOS[index] });
       }, index);
       await page.locator(".title-ack").waitFor();
-      await finishAcknowledgement(page);
-      await page.keyboard.press("Enter");
+      await page.getByRole("button", { name: "Continue to the title" }).click();
       await page.locator('.title-intro[data-phase="card"] > img').waitFor();
       await checkImage(
         page,

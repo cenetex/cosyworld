@@ -1,32 +1,8 @@
 import assert from "node:assert/strict";
 import { dispatchShared } from "../card-game/shared-world.mjs";
 import { humanAvatarIds } from "../card-game/human-cast.mjs";
-import { STEP_GUARD_MS } from "../card-game/title-intro.mjs";
 
 export const traveller = ".title-card .card";
-export async function finishAcknowledgement(page) {
-  for (
-    let i = 0;
-    i < 6 && (await page.locator(".title-ack[data-stream]").count());
-    i++
-  ) {
-    const section = await page.$$eval(".title-ack-text > p", (paragraphs) =>
-      paragraphs.findIndex((p) =>
-        p.querySelector(".speech-letter:not(.revealed)"),
-      ),
-    );
-    await page.keyboard.press("Enter");
-    await page.waitForFunction(
-      (section) =>
-        !document
-          .querySelectorAll(".title-ack-text > p")
-          [section]?.querySelector(".speech-letter:not(.revealed)"),
-      section,
-    );
-  }
-  await page.waitForSelector(".title-ack[data-written]");
-  await page.waitForTimeout(STEP_GUARD_MS);
-}
 export const cardShown = async (page) => {
   await page.waitForSelector(traveller);
   assert.equal(await page.getAttribute(".title-privacy", "href"), "/privacy");
@@ -127,8 +103,7 @@ export async function checkTitleMusicAlone(browser, origin, shot) {
     await page.goto(`${origin}/?world=alone&intro=1`);
     await page.waitForSelector('.title-intro[data-phase="ack"] .title-ack');
     await page.waitForSelector("#hand .card", { state: "attached" });
-    await finishAcknowledgement(page);
-    await page.mouse.click(width / 2, 10);
+    await page.getByRole("button", { name: "Continue to the title" }).click();
     await cardShown(page);
     await page.waitForTimeout(1000);
     assert.ok(await page.evaluate(() => !window.__titleSong.paused), actor);

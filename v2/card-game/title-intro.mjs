@@ -81,8 +81,8 @@ export const OPENING_DEAL = {
   decodeMs: 400,
 };
 const PHONE_OPENING_DEAL = {
-  logoMs: 140,
-  flightMs: 780,
+  logoMs: 100,
+  flightMs: 660,
   staggerMs: 35,
   landMs: 300,
   decodeMs: 200,
@@ -319,11 +319,7 @@ const link = (text, href) => {
 // before "Before you sits"). Each line is set as written, wrapping under a
 // hanging indent on a narrow screen.
 export const STANZA_MS = 650;
-export const STEP_GUARD_MS = 250;
-export function acknowledgementStep({ complete, quick, sinceStepMs }) {
-  if (complete) return sinceStepMs < STEP_GUARD_MS ? "wait" : "continue";
-  return quick ? "finish" : "quicken";
-}
+const ACKNOWLEDGEMENT_SWEEP_MS = 240;
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // Where each pause falls: its line, the span that lights (a held word's
 // phrase on its line, from `phrases`, else the word), the offset its breath
@@ -460,12 +456,7 @@ function acknowledgementPanel(quickOpening) {
     lighting = new Map();
   const fadeGroups = tiers.map(() => []);
   let shown = 0,
-    total = 0,
-    stepAt = -Infinity,
     lastSound = -Infinity;
-  const stanzaEnds = acknowledgement.stanzas.map(
-    (stanza) => (total += splitLetters(stanza.join("")).length),
-  );
   text.style.setProperty("--glow-in", `${acknowledgement.glowInMs}ms`);
   let at = 0;
   for (const stanza of acknowledgement.stanzas) {
@@ -518,16 +509,9 @@ function acknowledgementPanel(quickOpening) {
   const continueLabel = quickOpening
     ? "Continue to the table"
     : "Continue to the title";
-  const next = element(
-    "button",
-    "title-continue",
-    `${gesture} to ${quickOpening ? "continue" : "read faster"}`,
-  );
+  const next = element("button", "title-continue", `${gesture} to continue`);
   next.type = "button";
-  next.setAttribute(
-    "aria-label",
-    quickOpening ? continueLabel : "Speed up this section",
-  );
+  next.setAttribute("aria-label", continueLabel);
   panel.append(text, next);
   // At a large text size the poem outgrows its panel. While it writes, the
   // panel scrolls on as the pen reaches its foot, so the newest words stay
@@ -591,8 +575,6 @@ function acknowledgementPanel(quickOpening) {
           );
       });
       if (!value.complete) return;
-      next.textContent = `${gesture} to continue`;
-      next.setAttribute("aria-label", continueLabel);
       delete panel.dataset.stream;
       panel.dataset.written = "";
     },
@@ -604,47 +586,59 @@ function acknowledgementPanel(quickOpening) {
     const words = acknowledgement.stanzas.flat().join("");
     reveal.show("acknowledgement", words, null, { instant });
   };
-  const quickenStanza = () => {
-    following = true;
-    target = text.scrollTop;
-    reveal.accelerate(stanzaEnds.find((end) => end >= shown));
-  };
-  const press = () => {
-    const step = acknowledgementStep({
-      complete: reveal.complete,
-      quick: reveal.quick,
-      sinceStepMs: performance.now() - stepAt,
+  const streamIn = (reduced) => {
+    if (reduced) return Promise.resolve();
+    text.style.setProperty("--glow-in", "140ms");
+    if (reveal.complete) return Promise.resolve();
+    reveal.pause(true);
+    const first = shown;
+    const started = performance.now();
+    return new Promise((resolve) => {
+      const step = (now) => {
+        if (reveal.complete) return resolve();
+        const progress = Math.max(
+          0,
+          Math.min(1, (now - started) / ACKNOWLEDGEMENT_SWEEP_MS),
+        );
+        reveal.finish(first + Math.floor((glyphs.length - first) * progress));
+        if (reveal.complete) resolve();
+        else requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
     });
-    if (step === "wait" || step === "continue") return step === "continue";
-    stepAt = performance.now();
-    if (step === "finish") reveal.finish();
-    else quickenStanza();
-    return false;
+  };
+  const stopWriting = () => {
+    reveal.cancel();
+    lighting.forEach(clearTimeout);
+    lighting.clear();
   };
   const fadeOut = (reduced) => {
-    const fade = (node, delay, duration) =>
-      node.animate([{ opacity: 0 }], {
+    if (reduced) return panel.remove();
+    const fade = (node, keyframe, delay, duration) =>
+      node.animate([keyframe], {
         duration,
         delay,
         easing: "ease-in-out",
         fill: "forwards",
       }).finished;
-    // Sweep the plain words in reading order, then leave more time for each tier.
-    const fades = reduced
-      ? [fade(panel, 0, 250)]
-      : fadeGroups.flatMap((words, rank) => {
-          const start = rank ? 1800 + (rank - 1) * 160 : 200;
-          const step = rank ? 50 : 20;
-          return words.map((word, index) =>
-            fade(word, start + index * step, rank ? 360 : 300),
-          );
-        });
-    return Promise.all([fade(next, 0, 200), ...fades]).then(
-      () => panel.remove(),
-      () => {},
+    // Fade the ink of the words first. Lit spans carry their own color.
+    const plain = fadeGroups.flatMap((group, rank) =>
+      group.map((word, index) => {
+        const offset = (70 * index) / Math.max(1, group.length - 1);
+        const delay = rank === 4 ? 110 : Math.min(rank, 3) * 15 + offset;
+        return fade(word, { color: "transparent" }, delay, 95);
+      }),
     );
+    const lights = glows.map((glow) => {
+      clearTimeout(lighting.get(glow));
+      glow.dataset.lit = "";
+      return fade(glow, { opacity: 0 }, 320, 95);
+    });
+    lighting.clear();
+    return Promise.all([fade(next, { opacity: 0 }, 0, 110), ...plain, ...lights])
+      .then(() => panel.remove(), () => {});
   };
-  return { panel, next, reveal, write, unfollow, fadeOut, press };
+  return { panel, next, reveal, write, unfollow, streamIn, stopWriting, fadeOut };
 }
 
 const SCROLL_KEYS = [
@@ -696,10 +690,13 @@ export function playTitleIntro({
     reveal: words,
     write,
     unfollow,
+    streamIn,
+    stopWriting,
     fadeOut,
-    press,
   } = acknowledgementPanel(quickOpening);
-  const hidden = () => words.pause(document.hidden);
+  const hidden = () => {
+    if (phase === "ack") words.pause(document.hidden);
+  };
   document.addEventListener("visibilitychange", hidden);
   const image = element("img");
   if (reduced) image.style.transform = "translateY(-14dvh) scale(0.8)";
@@ -734,7 +731,7 @@ export function playTitleIntro({
     leaving = true;
     if (way === "turn" && !cardOnly) dealOrigin = card.getBoundingClientRect();
     idle(false);
-    words.cancel();
+    stopWriting();
     voice?.stop();
     document.removeEventListener("visibilitychange", hidden);
     fades = { ...WAKE_FADE[way], ...(reduced && WAKE_FADE.reduced) };
@@ -940,20 +937,25 @@ export function playTitleIntro({
     song.start();
     layer.focus({ preventScroll: true });
     panel.inert = true;
+    const acknowledgementGone = streamIn(reduced).then(() => {
+      if (!leaving) return fadeOut(reduced);
+    });
     if (quickOpening) {
       const started = performance.now();
-      words.finish();
+      const handReady = openingHandReady().then(() => {
+        if (performance.now() - started > timing.handGraceMs) skipFlight = true;
+      });
       image.alt = logo.name;
-      if (!reduced) fade(image, 250);
-      const acknowledgementGone = reduced ? panel.remove() : fadeOut(true);
-      await race(Promise.all([acknowledgementGone, openingHandReady()]));
-      if (performance.now() - started > timing.handGraceMs) skipFlight = true;
+      if (!reduced) fade(image, 220, ACKNOWLEDGEMENT_SWEEP_MS);
+      await race(Promise.all([acknowledgementGone, handReady]));
       showWake();
       return;
     }
-    if (!(await race(loaded)) || leaving) return showWake();
-    const crossfade = !reduced && phase === "title";
-    if (phase === "title") fadeOut(reduced);
+    if (!(await race(loaded)) || leaving) {
+      await race(acknowledgementGone);
+      return showWake();
+    }
+    const crossfade = !reduced;
     image.alt = logo.name;
     const appearance = image.animate(
       crossfade
@@ -975,7 +977,7 @@ export function playTitleIntro({
       },
     );
     if (hurriedTitle) quickenTitle();
-    await race(appearance.finished.catch(() => {}));
+    await race(Promise.all([appearance.finished.catch(() => {}), acknowledgementGone]));
     await race(
       Promise.race([wait(reduced ? 600 : 750), hurried.then(() => wait(150))]),
     );
@@ -988,12 +990,8 @@ export function playTitleIntro({
       animation.updatePlaybackRate(reduced ? 1 : 3);
   };
   const advance = () => {
-    if (phase === "ack") {
-      if (quickOpening) return showTitle();
-      if (!words.complete) voice?.unlock();
-      return press() ? showTitle() : undefined;
-    }
-    return !quickOpening && phase === "title" ? quickenTitle() : undefined;
+    if (phase === "ack") return showTitle();
+    if (!quickOpening && phase === "title" && !panel.isConnected) quickenTitle();
   };
   next.addEventListener("click", advance);
   layer.addEventListener("click", (event) => {
@@ -1060,7 +1058,7 @@ export function playTitleIntro({
     leaving = true;
     skipFlight = true;
     idle(false);
-    words.cancel();
+    stopWriting();
     voice?.stop();
     songDone = song.stop(0);
     flight?.finish();
