@@ -409,6 +409,21 @@ async function dreamSpread(width) {
     await cards.last().waitFor();
     assert.equal(await cards.count(), 3);
     assert.equal(await hand.locator("button.card").count(), 3);
+    const prompt = page.locator("#speech-row[data-choose-dream]");
+    const headline = prompt.locator("[data-primary]");
+    assert.equal((await headline.innerText()).trim(), "Choose a dream");
+    const hint = prompt.locator("#speech-hint");
+    assert.equal(await hint.innerText(), "(pick a card)");
+    const opacity = await prompt.locator(".speech-line").evaluate((el) => getComputedStyle(el).opacity);
+    assert.equal(opacity, "1");
+    const panel = await prompt.boundingBox();
+    const cue = await hint.boundingBox();
+    assert(panel && cue);
+    const right = panel.x + panel.width - (cue.x + cue.width);
+    const bottom = panel.y + panel.height - (cue.y + cue.height);
+    assert(right >= 0 && right < 24 && bottom >= 0 && bottom < 18,
+      "The cue sits inside the lower-right corner of the prompt");
+    assert.equal(await cards.locator(".quest-head").count(), 0);
     const cast = page.locator("#cast");
     const portraits = cast.locator(".portrait:not([data-removing]) img");
     await portraits.evaluateAll((imgs) => Promise.all(imgs.map((img) => img.decode())));
@@ -450,6 +465,7 @@ async function dreamSpread(width) {
     await image.evaluate((img) => img.decode());
     assert.equal(await image.evaluate((img) => new URL(img.src).pathname.split("/").pop()), expected);
     assert(await page.locator(".play-dock").isHidden());
+    assert.equal(await page.locator("#speech-row[data-choose-dream]").count(), 0);
     assert.equal(await listener.isVisible(), true);
     assert.equal(await listener.evaluate((el) => Number(getComputedStyle(el.closest(".portrait")).opacity)), 1);
     assert.equal(await page.locator("#action-beat").isVisible(), false);

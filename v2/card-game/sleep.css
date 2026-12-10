@@ -12,7 +12,6 @@
   transition: opacity var(--sleep-ms, 0ms) ease-in-out;
 }
 
-/* A spread sits above the dialogue, with mist confined to the scene. */
 body:is([data-card-spread], [data-dream-reading]) #stage::before {
   content: "";
   position: absolute;
@@ -54,6 +53,9 @@ body[data-card-spread]:not(:has(#settings-screen[open])) main > .dialogue {
   transform: none;
   width: min(860px, calc(100% - 24px));
 }
+#speech-row[data-choose-dream] .speech-line:disabled {
+  opacity: 1;
+}
 body[data-card-spread] #hand {
   --card-height: min(300px, 34dvh, calc((100vw - 48px) / 2));
   --fan-overlap: 0px;
@@ -71,21 +73,6 @@ body[data-card-spread] #hand > .card-frame {
   margin: 0;
   transform: none;
   translate: none;
-}
-body[data-card-spread="dream"] #hand .quest-head {
-  padding: 8px 6px 18px;
-  justify-content: center;
-  text-align: center;
-  color: #f6e9cb;
-  background: linear-gradient(#101223e8, #101223b0 64%, transparent);
-}
-body[data-card-spread="dream"] #hand .quest-verb {
-  white-space: normal;
-  font-size: clamp(11px, 1.5vw, 14px);
-  letter-spacing: 0.06em;
-}
-body[data-card-spread="dream"] #hand .quest-level:empty {
-  display: none;
 }
 .dream-backdrop {
   position: absolute;
