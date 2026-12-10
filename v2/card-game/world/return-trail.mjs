@@ -30,7 +30,6 @@ export function returnTrail(s, actor, here) {
   return reverse.reverse().reduce(advance, []);
 }
 
-// Complete a partial old trail from its oldest surviving step.
 export function approachTrail(s, actor, here, ways) {
   const trail = returnTrail(s, actor, here);
   const start = trail[0];
@@ -56,7 +55,6 @@ export function approachTrail(s, actor, here, ways) {
 
 function previousLight(s, actor, start, lights) {
   if (!lights.size) return null;
-  // A surviving receipt can identify the last light across a gap in the log.
   for (let i = (s.log?.length ?? 0) - 1; i >= 0; --i) {
     const e = s.log[i], together = e.verb === "accompany" && e.accepted && e.targetId === actor;
     if (e.generated || (!together && e.actorId !== actor)) continue;
