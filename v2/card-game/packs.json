@@ -422,7 +422,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 112,
+      "revision": 113,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -7600,24 +7600,6 @@
             ]
           },
           "absentReturn": true
-        },
-        "greek-votive-spear": {
-          "name": "Votive Spear",
-          "holder": "greek-battlefield",
-          "home": "greek-battlefield",
-          "tags": [
-            "wooden",
-            "staple"
-          ],
-          "requires": [
-            {
-              "kind": "flag",
-              "key": "greek-burial-performed",
-              "value": true
-            }
-          ],
-          "art": "assets/greek-drama/guards-spear.webp",
-          "seed": "A weathered spear left on the battlefield as an offering to the dead."
         },
         "greek-antigone-grave-honey": {
           "name": "Honey",
@@ -17214,7 +17196,6 @@
           "greek-grapes",
           "greek-loom",
           "greek-delphi-wreath",
-          "greek-votive-spear",
           "greek-antigone-grave-honey"
         ],
         "choices": [
