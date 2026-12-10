@@ -41,6 +41,7 @@ import {
   settleWildernessCombat,
   validWilderness,
 } from "../v2/card-game/world/wilderness.mjs";
+import { dispatchShared, load } from "../v2/card-game/shared-world.mjs";
 import { arrowDeath } from "../v2/card-game/world/bow.mjs";
 import stageLight from "../v2/card-game/stage-light.json" with { type: "json" };
 import worldStaging from "../v2/card-game/assets/staging/worlds.json" with { type: "json" };
@@ -766,4 +767,72 @@ describe("the Deep Wilderness pack and its earth door", () => {
     expect(off.ok).toBe(true);
     expect(activeExpedition(off.state, "vale")).toBeNull();
   });
+});
+
+
+it("lets a friend follow a tied Rope into the saved clearing, pay its toll, and bring back the lost item", () => {
+  const rope = "willows-rope";
+  const cheese = "greek-agora-cheese";
+  const toll = "greek-agora-olives";
+  const players = ["vale", "mara"];
+  let world = dispatchShared({ op: "create", save: encodeSave(atOpenDoor()) }).world;
+  world.actors.mara.place = DOOR_AT;
+  giveItem(world, cheese, "vale");
+  const ask = (actor, op = "view", fields = {}) =>
+    dispatchShared({ world, actor, op, claimed: players, present: players, ...fields });
+  const withCards = (actor, cards) =>
+    cardActions(load({ world, actor, claimed: players, present: players }), cards).actions[0];
+  const step = (actor, kind, key, cards) => {
+    const action = cards ? withCards(actor, cards) :
+      ask(actor).actions.find((a) => a.kind === kind && (!key || [a.phase, a.item].includes(key)));
+    expect(action, `${actor}: ${kind} ${key ?? ""}`).toMatchObject({ kind });
+    if (kind === "expedition") expect(action.phase).toBe(key);
+    const result = ask(actor, "play", { action });
+    expect(result.ok, result.error).toBe(true);
+    world = JSON.parse(JSON.stringify(result.world));
+  };
+  step("mara", "expedition", "enter");
+  const herRoom = currentExpeditionLayer(world, "mara").room;
+  step("mara", "expedition", "engage-monster");
+  world.standoffs[0].resolve.mara = 1;
+  step("mara", "wait");
+  expect(world.actors.mara.place).toBe(DOOR_AT);
+  const herJourney = structuredClone(activeExpedition(world, "mara"));
+
+  giveItem(world, ORB, DOOR_AT);
+  step("vale", "expedition", "enter");
+  const layer = currentExpeditionLayer(world, "vale");
+  step("vale", "expedition", "engage-monster");
+  world.standoffs[0].resolve.vale = 1;
+  step("vale", "wait");
+  expect(world.actors.vale.place).toBe(DOOR_AT);
+  expect(world.items[cheese].holder).toBe(layer.room);
+  expect(ask("mara").actions.some((a) => a.phase === "follow-rescue")).toBe(false);
+
+  giveItem(world, rope, DOOR_AT);
+  step("vale", "take", rope);
+  step("vale", "expedition", "mark-rescue", [rope, DOOR_AT]);
+  expect(world.items[rope].holder).toBe(DOOR_AT);
+  giveItem(world, toll, "mara");
+  currentExpeditionLayer(world, "vale").toll = toll;
+  delete currentExpeditionLayer(world, "vale").tollTag;
+  world.actors[layer.monster].want = { kind: "item", target: toll, since: world.turn, refusals: 0 };
+  step("mara", "expedition", "follow-rescue", [rope, DOOR_AT]);
+  expect(world.actors.mara.place).toBe(layer.room);
+  expect(activeExpedition(world, "mara")).toEqual(herJourney);
+  expect(ask("mara").actions.some((a) => a.kind === "take" && a.item === cheese)).toBe(false);
+  step("vale", "take", rope);
+
+  step("mara", "give", toll);
+  expect(currentExpeditionLayer(world, "vale").monsterCleared).toBe(true);
+  step("mara", "take", cheese);
+  step("mara", "expedition", "return-rescue", [DOOR_AT]);
+  expect(world.actors.mara.place).toBe(DOOR_AT);
+  expect(world.items[cheese].holder).toBe("mara");
+  expect(ask("mara").actions.some((a) => a.phase === "follow-rescue")).toBe(false);
+  expect(activeExpedition(world, "mara")).toEqual(herJourney);
+  step("mara", "expedition", "enter");
+  expect(world.actors.mara.place).toBe(herRoom);
+  step("vale", "expedition", "enter");
+  expect(world.actors.vale.place).toBe(layer.room);
 });

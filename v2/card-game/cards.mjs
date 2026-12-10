@@ -1,3 +1,4 @@
+import { rescueGuard } from "./world/wilderness.mjs";
 import { journeyWays, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
@@ -341,13 +342,16 @@ function selectionPlay(world, selected, available = availableCards(world)) {
           ? `Play ${nameOf(holder)} to ask for the covered pair.`
           : `Make room to ask for ${theName(id)}.`,
       );
-    if (holder !== currentActor(world))
+    if (holder !== currentActor(world)) {
+      const guard = rescueGuard(world, player, id);
+      if (guard) return result(null, `${nameOf(guard)} guards ${theName(id)}.`);
       return result(
         find("take", id) || find("read", id),
         carryFull(world, id)
           ? TOO_MANY_ITEMS
           : "Pair a carried item with this place to make room.",
       );
+    }
     const meal = actions.find(
       (a) => a.kind === "eat" && a.item === id && !a.target,
     );
@@ -402,6 +406,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
     return result(
       location === here
         ? find("shrine", item, here) ||
+            actions.find((a) => a.kind === "expedition" && a.item === item && a.cards.includes(here)) ||
             find("drop", item, here) ||
             (rootHolder(world, item) !== currentActor(world)
               ? use(item)
