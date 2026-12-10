@@ -49,9 +49,9 @@ export function readingFor(world, actor) {
 }
 
 const invitations = {
-  up: "This face you know.",
-  down: "This one turns when you take it.",
-  locked: "This one opens when you do what it asks.",
+  up: "You can see this path already.",
+  down: "Take the hidden card to see its face.",
+  locked: "Carry the lock until you do what it asks.",
 };
 
 export function watchListenerTable(mount, sound) {

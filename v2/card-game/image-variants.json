@@ -9404,6 +9404,15 @@
       "phone": "assets/optimized/phone/webp/listener/listener.webp",
       "phoneHash": "f637ba089f654433474e855004714c77046c0c064f9357688d4d4c2abcb4c638"
     },
+    "assets/listener/reading-table.webp": {
+      "sourceHash": "d1a34de6124a87dc529f28b75c9fc12cf93c136e117a529aa2302de456b2ea71",
+      "stage": "assets/listener/reading-table.webp",
+      "stageHash": "d1a34de6124a87dc529f28b75c9fc12cf93c136e117a529aa2302de456b2ea71",
+      "card": "assets/optimized/card/webp/listener/reading-table.webp",
+      "cardHash": "558a2451b49b0542036680320b0198ed5c45ccb9dae383b4842072d741b5a3a9",
+      "phone": "assets/optimized/phone/webp/listener/reading-table.webp",
+      "phoneHash": "467ffc13c1e4c184a8cec919c7fc6f960f2b5ccef30e975ad74a87dd4c9f186c"
+    },
     "assets/lonely-forest/arcanum-0.png": {
       "sourceHash": "4d437b2f496f71b0448031eddc4f5e5a705d5f08f993438bab7e188290955853",
       "stage": "assets/optimized/stage/png/lonely-forest/arcanum-0.webp",
