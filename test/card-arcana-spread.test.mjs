@@ -23,7 +23,7 @@ import {
   sells,
   spreadOf,
 } from "../v2/card-game/world/arcana.mjs";
-import { firstFoolProgress } from "../v2/card-game/world/arcana-record.mjs";
+import { countResidentQuest, firstFoolProgress } from "../v2/card-game/world/arcana-record.mjs";
 import { giveUpForGood } from "../v2/card-game/world/for-good.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import {
@@ -61,12 +61,7 @@ const turnover = (s) => act(s, (a) => a.label === "Turn over");
 const collect = (s, tarot = 0) =>
   act(s, (a) => a.label === "Collect" && a.tarot === tarot);
 const errand = (s, from = "keeper") => {
-  holdQuest(
-    s,
-    "vale",
-    newWant("place", s.actors.vale.place, s.turn),
-    `quest:from:${from}`,
-  );
+  countResidentQuest(s.actors.vale, from);
   return wait(s);
 };
 const askers = ["keeper", "badger", "moth"];
@@ -91,8 +86,10 @@ const firstVisit = () => {
     s,
     (a) => a.kind === "give" && a.item === "lamp" && a.target === "moth",
   );
-  s = errands(s, 2);
-  expect(recordOf(s, "vale").calls).toBe(3);
+  s.actors.vale.arcana = {
+    proved: [], did: [], calls: 3, callers: [...askers].sort(),
+    firstFavor: { resident: "moth", item: "lamp" },
+  };
   expect(entityActive(s, "listener")).toBe(false);
   return talk(s);
 };

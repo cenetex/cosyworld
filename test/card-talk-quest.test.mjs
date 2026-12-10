@@ -116,7 +116,7 @@ describe("Talk tells a want", () => {
     expect(s.items.lamp.holder).toBe("moth");
     expect(s.actors.vale.want).toBeNull();
     expect(s.actors.vale.closed["quest:from:moth"][1]).toContain("lamp");
-    expect(s.actors.vale.arcana).toMatchObject({ calls: 1, callers: ["moth"] });
+    expect(s.actors.vale.arcana).toMatchObject({ questCount: 1 });
     expect(s.actors.moth.trust.vale).toBe(1);
   });
 

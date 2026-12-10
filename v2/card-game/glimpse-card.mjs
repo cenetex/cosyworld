@@ -3,6 +3,7 @@
 // Presentation only: it reads the saved `actor.glimpse`.
 import { arcanaCards } from "./rules.mjs";
 import { imageUrl } from "./images.mjs";
+import { TAROT_LOCKED_BACK } from "./locked-box.mjs";
 
 const CARD_BACK = "./assets/card-back.webp";
 export const GLIMPSE_REVEALED = 0.5;
@@ -13,8 +14,8 @@ export const glimpseCompanion = (glimpse) =>
   glimpse
     ? {
         kind: glimpse.kind,
-        id: glimpse.id,
-        art: arcanumArt(glimpse.id) ?? CARD_BACK,
+        id: glimpse.locked ? "locked" : glimpse.id,
+        art: glimpse.locked ? TAROT_LOCKED_BACK : (arcanumArt(glimpse.id) ?? CARD_BACK),
         revealed: GLIMPSE_REVEALED,
       }
     : null;
@@ -40,6 +41,6 @@ export function paintGlimpse(row, companion, { artOf, nameOf }) {
   face.append(image);
   const name = document.createElement("figcaption");
   name.className = "glimpse-name";
-  name.textContent = nameOf(companion.id);
+  name.textContent = companion.id === "locked" ? "Locked card" : nameOf(companion.id);
   card.replaceChildren(face, name);
 }

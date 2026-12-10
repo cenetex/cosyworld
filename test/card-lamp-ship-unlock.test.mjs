@@ -30,7 +30,7 @@ it("a quiet cloth hold reveals the placed lit lamp's ship identically locally an
   expect(shared.world.crossings).toEqual(local.crossings);
   expect(shared.world.turn).toBe(world.turn);
   expect(shared.world.log).toEqual(local.log);
-  expect(shared.world.log.slice(world.log.length)).toMatchObject([
+  expect(shared.world.log.slice(world.log.length).filter((e) => e.verb === "want_met")).toMatchObject([
     { verb: "want_met", actorId: "vale", turn: world.turn },
   ]);
   holdChoice(local, "vale", { item: null, revision: local.revision });

@@ -28,6 +28,7 @@ export function recordOf(s, traveler) {
     did: record?.did || [],
     ...(record?.cards ? { cards: record.cards } : {}),
     level: record?.level ?? null,
+    questCount: record?.questCount ?? 0,
     calls: record?.calls ?? 0,
     callers: record?.callers || [],
     need: record?.need || [],
@@ -78,12 +79,12 @@ export const questThreshold = (level) => level * (level + 1) / 2;
 export const MAX_QUESTS = questThreshold(LEVEL_CAP);
 
 const tarotTotal = (s, id) => {
-  const record = recordOf(s, id);
-  if (record.cards) {
+  const record = s.actors[id]?.arcana;
+  if (record?.cards) {
     const total = Object.values(record.cards).reduce((sum, n) => sum + n, 0);
     return Math.min(LEVEL_CAP, total);
   }
-  return Math.min(LEVEL_CAP, record.level ?? record.proved.length);
+  return Math.min(LEVEL_CAP, record?.level ?? record?.proved?.length ?? 0);
 };
 
 export function arcanaLevel(s, id) {
@@ -95,7 +96,7 @@ export function recordQuestCompletion(s, id) {
   const level = arcanaLevel(s, id);
   const record = (s.actors[id].arcana ??= { proved: [], did: [] });
   if (record.questCount === undefined) {
-    record.questCount = questThreshold(level);
+    record.questCount = questThreshold(level) + (record.calls ?? 0);
     record.readings = level;
     for (const key of ["offer", "paid", "sale", "dreamt", "calls", "callers"])
       delete record[key];

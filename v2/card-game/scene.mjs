@@ -1,5 +1,5 @@
 import { solarForm } from "./solar-forms.mjs";
-import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, nativeDisclosure, sceneChanges, corpseAt, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine, isForm, packOf, artBack, artShape } from "./rules.mjs";
+import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, nativeDisclosure, LISTENER, sceneChanges, corpseAt, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine, isForm, packOf, artBack, artShape } from "./rules.mjs";
 
 import { daylightBackdrop, locationDaylight } from "./daylight.mjs";
 import { avatarImage } from "./scarves.mjs";
@@ -317,9 +317,12 @@ export function sceneCast(
   const here = world.actors[currentActor(world)].place;
   const known = recordedCast ? null : new Set(knownActors(world));
   const traveler = currentActor(world);
-  const reader = known && (listenerDeal(world, traveler) ?? listenerOffer(world, traveler))?.actorId;
+  const dreamReader = world.actors[traveler].sleeping &&
+    world.actors[traveler].arcana?.spread?.some((slot) => slot.dream && slot.choice);
+  const reader = dreamReader ? LISTENER : known &&
+    (listenerDeal(world, traveler) ?? listenerOffer(world, traveler))?.actorId;
   const present =
-    recordedCast ||
+    dreamReader ? [traveler, LISTENER] : recordedCast ||
     personIds.filter(
       (id) =>
         (known.has(id) || id === reader || corpseAt(world, id, here)) &&

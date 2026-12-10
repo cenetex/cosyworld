@@ -834,6 +834,17 @@ export function settleHeirlooms(s) {
         if (!want || !sameQuest(held, want)) releaseQuest(a, held);
     }
 }
+export function completeBoxQuest(s, actor, box, api) {
+  const quest = heldOf(s.actors[actor]).find((held) => held.from === `quest:box:${box}`);
+  if (quest) commitMet(s, actor, api, [], quest, { openedBox: true });
+}
+
+export function creditPlayerQuest(s, id, api, want) {
+  if (humanAvatarIds.includes(id) && api.player(id) && want.from &&
+      want.from !== DREAM_FROM && !fetching(want) && !closedBy(s.actors[id], want.from, want) &&
+      recordQuestCompletion(s, id)) api.levelUp?.(id);
+}
+
 export function completeCall(s, owner, by, api) {
   const a = s.actors[owner], want = a.want;
   if (!want || (a.completedQuest && sameQuest(a.completedQuest.want, want))) return;
@@ -849,7 +860,7 @@ export function completeCall(s, owner, by, api) {
     if (id !== by) gainTrust(s, owner, id);
     const card = { ...api.card(owner, want), from: `quest:from:${owner}` };
     if (api.player(id) && !closedBy(s.actors[id], card.from, card))
-      commitMet(s, id, quiet, met, card, id === by);
+      commitMet(s, id, quiet, met, card);
   }
 }
 // A refused gift or trade meets nothing, and a handover under pressure is no
@@ -889,7 +900,7 @@ function credit(s, owner, helper, api, met, want) {
   if (held || (card && knew && h.closed?.[from]?.[0] !== s.turn))
     commitMet(s, helper, api, met, held ?? { ...card, from });
 }
-function commitMet(s, id, api, met, held = null, creditLevel = true) {
+function commitMet(s, id, api, met, held = null, { openedBox = false } = {}) {
   const a = s.actors[id],
     want = held ?? a.want,
     owner = ownerOf(id, want),
@@ -903,10 +914,8 @@ function commitMet(s, id, api, met, held = null, creditLevel = true) {
   rivalCurse(s, id, want);
   met.push({ actorId: id, want });
   api.log(id, want, owner);
-  if (traveler && creditLevel && api.player(id) && want.from &&
-      want.from !== DREAM_FROM && !fetching(want) && !closedBy(a, want.from, want)) {
-    if (recordQuestCompletion(s, id)) api.levelUp?.(id);
-  }
+  if (openedBox || !want.from?.startsWith("quest:box:"))
+    creditPlayerQuest(s, id, api, want);
   if (owner !== id && api.kindOf(owner) === "place") {
     const done = s.placeMet?.[owner] ?? [],
       laid = want.step.items.filter((item) => !done.includes(item));

@@ -33,6 +33,7 @@
       "id": "arcanum-0",
       "number": 0,
       "name": "The Fool",
+      "dream": "You cross a threshold empty-handed. Beyond it, the floor is still warm from the sun.",
       "text": "A woodcut card. A walker steps off a root with a lamp in one hand and a red scarf flying.",
       "art": "assets/arcana/full-size/arcanum-0.png",
       "proof": [
@@ -60,6 +61,7 @@
       "id": "arcanum-1",
       "number": 1,
       "name": "The Magician",
+      "dream": "You lift the lid of a box. A little daylight spills across the floor.",
       "text": "A woodcut card. A needle draws thread through a button on a red scarf.",
       "art": "assets/arcana/full-size/arcanum-1.png",
       "proof": [
@@ -74,6 +76,7 @@
       "id": "arcanum-2",
       "number": 2,
       "name": "The High Priestess",
+      "dream": "You listen at three doors. Each voice tells a different piece of the same story.",
       "text": "A woodcut card. A veiled face looks out of a tall mirror under the rafters.",
       "art": "assets/arcana/full-size/arcanum-2.png",
       "proof": [
@@ -88,6 +91,7 @@
       "id": "arcanum-3",
       "number": 3,
       "name": "The Empress",
+      "dream": "You break the food in two. Somebody you barely know pulls up a chair.",
       "text": "A woodcut card. A woman lays a red scarf on her table beside a bowl of fruit and a warm oven.",
       "art": "assets/arcana/full-size/arcanum-3.png",
       "roles": [
@@ -129,6 +133,7 @@
       "id": "arcanum-4",
       "number": 4,
       "name": "The Emperor",
+      "dream": "The room is quiet. You rest long enough to hear the birds begin again.",
       "text": "A woodcut card. An old bearded face of bark holds a small lit house in its roots.",
       "art": "assets/arcana/full-size/arcanum-4.png",
       "roles": [
@@ -164,6 +169,7 @@
       "id": "arcanum-5",
       "number": 5,
       "name": "The Hierophant",
+      "dream": "Two people come to your door. Both trust you to open it.",
       "text": "A woodcut card. An elder shows an open hand to two listeners under an arch of branches.",
       "art": "assets/arcana/full-size/arcanum-5.png",
       "proof": [
@@ -179,6 +185,7 @@
       "id": "arcanum-6",
       "number": 6,
       "name": "The Lover",
+      "dream": "A hand beckons from the road. The two of you take the bend together.",
       "text": "A woodcut card. Two people pull a young man two ways while Cupid aims from above.",
       "art": "assets/arcana/full-size/arcanum-6.png",
       "proof": [
@@ -215,6 +222,7 @@
       "id": "arcanum-7",
       "number": 7,
       "name": "The Chariot",
+      "dream": "A rope falls into the water. You call the course, and the ship swings out.",
       "text": "A woodcut card. A driver leans from the cab of a steam train at full speed.",
       "art": "assets/arcana/full-size/arcanum-7.png",
       "roles": [
@@ -248,6 +256,7 @@
       "id": "arcanum-8",
       "number": 8,
       "name": "Justice",
+      "dream": "You lay a thing on the table. Someone lays down something in return. Both of you nod.",
       "text": "A woodcut card. A pair of scales holds a key in one pan and a letter in the other.",
       "art": "assets/arcana/full-size/arcanum-8.png",
       "proof": [
@@ -274,6 +283,7 @@
       "id": "arcanum-9",
       "number": 9,
       "name": "The Hermit",
+      "dream": "You walk alone beneath bare trees. One pool of lamplight moves with you. There are no other footsteps.",
       "text": "A woodcut card. A hooded walker carries a lantern through bare trees with a moth above.",
       "art": "assets/arcana/full-size/arcanum-9.png",
       "roles": [
@@ -327,6 +337,7 @@
       "id": "arcanum-10",
       "number": 10,
       "name": "The Wheel of Fortune",
+      "dream": "You take the last bite. Much later, your hand finds the same thing waiting somewhere new.",
       "text": "A woodcut card. A steam clock turns its gears beneath a bell.",
       "art": "assets/arcana/full-size/arcanum-10.png",
       "roles": [
@@ -387,6 +398,7 @@
       "id": "arcanum-11",
       "number": 11,
       "name": "Strength",
+      "dream": "You stand between the room and the road. For a while, nobody raises a hand.",
       "text": "A woodcut card. A woman kneels to tend the hurt paw of a wolf.",
       "art": "assets/arcana/full-size/arcanum-11.png",
       "proof": [
@@ -420,6 +432,7 @@
       "id": "arcanum-12",
       "number": 12,
       "name": "The Hanged Man",
+      "dream": "You open your empty hand and let a promise fall from it.",
       "text": "A woodcut card. A figure hangs over still water, and its reflection is a small dark figure.",
       "art": "assets/arcana/full-size/arcanum-12.png",
       "proof": [
@@ -446,6 +459,7 @@
       "id": "arcanum-13",
       "number": 13,
       "name": "The Nameless Card",
+      "dream": "You give something up. When you reach for it again, your hand closes on air.",
       "text": "A woodcut card. A hooded skeleton cuts a red scarf with a scythe while a steamer waits on dark water.",
       "art": "assets/arcana/arcanum-13.png",
       "proof": [
@@ -471,6 +485,7 @@
       "id": "arcanum-14",
       "number": 14,
       "name": "Temperance",
+      "dream": "You tip a vessel. What it held flows into another, and the room grows still.",
       "text": "A woodcut card. A hand pours from a thermos into two mugs.",
       "art": "assets/arcana/full-size/arcanum-14.png",
       "roles": [
@@ -507,6 +522,7 @@
       "id": "arcanum-15",
       "number": 15,
       "name": "The Devil",
+      "dream": "You walk from room to room. Through every doorway, your hand closes around the same thing.",
       "text": "A woodcut card. A horned figure stands on a box with two people tied to it.",
       "art": "assets/arcana/full-size/arcanum-15.png",
       "roles": [
@@ -547,6 +563,7 @@
       "id": "arcanum-16",
       "number": 16,
       "name": "The Tower",
+      "dream": "A box sits by somebody’s door. You listen before lifting its lid.",
       "text": "A woodcut card. Lightning strikes a tower as people fall from it and climb out.",
       "art": "assets/arcana/full-size/arcanum-16.png",
       "proof": [
@@ -562,6 +579,7 @@
       "id": "arcanum-17",
       "number": 17,
       "name": "The Star",
+      "dream": "You give something to a stranger. In the silence afterward, you hear them accept it.",
       "text": "A woodcut card. A kneeling woman pours water from two jars under a star.",
       "art": "assets/arcana/full-size/arcanum-17.png",
       "proof": [
@@ -588,6 +606,7 @@
       "id": "arcanum-18",
       "number": 18,
       "name": "The Moon",
+      "dream": "There is no lamplight. You feel the path under your feet and take another step.",
       "text": "A woodcut card. A moon shines on water where a doorway stands, and a lantern waits on the bank.",
       "art": "assets/arcana/full-size/arcanum-18.png",
       "proof": [
@@ -624,6 +643,7 @@
       "id": "arcanum-19",
       "number": 19,
       "name": "The Sun",
+      "dream": "You come home beside someone. For a moment the doorway holds both your shadows.",
       "text": "A woodcut card. Two people stand on a jetty under the sun, one in a red scarf.",
       "art": "assets/arcana/full-size/arcanum-19.png",
       "proof": [
@@ -656,6 +676,7 @@
       "id": "arcanum-20",
       "number": 20,
       "name": "Judgement",
+      "dream": "Five voices speak your name. You know each of them by the sound.",
       "text": "A woodcut card. A raven circles a radio tower while a crowd gathers below.",
       "art": "assets/arcana/full-size/arcanum-20.png",
       "proof": [
@@ -670,6 +691,7 @@
       "id": "arcanum-21",
       "number": 21,
       "name": "The World",
+      "dream": "You put your head down at home. The whole road goes quiet.",
       "text": "A woodcut card. A dancer turns with a red scarf inside a ring of branches beside a small house.",
       "art": "assets/arcana/full-size/arcanum-21.png",
       "proof": [

@@ -274,12 +274,12 @@ describe("worlds from rules 195 keep a taken quest and complete it by owner", ()
     return w;
   };
   const gave = (s) => {
-    expect(recordOf(s, "vale")).toMatchObject({ calls: 2, callers: ["keeper", "moth"] });
+    expect(recordOf(s, "vale")).toMatchObject({ calls: 0, questCount: 2 });
     expect(s.log.findLast((e) => e.verb === "want_met" && e.actorId === "vale")).toMatchObject({ ownerId: "moth" });
   };
   const lamp = (s) => actions(s).find((a) => a.kind === "give" && a.item === "lamp" && a.target === "moth");
 
-  it("loads a saved one and counts the Listener's call from its owner", () => {
+  it("loads the quest and carries the earlier favor into quest progress", () => {
     const s = decodeSave(JSON.stringify(taken(engine(195))));
     expect(heldOf(s.actors.vale).map((w) => w.from)).toEqual(["quest:from:moth"]);
     expect(recordOf(s, "vale")).toMatchObject({ calls: 1, callers: ["keeper"] });
