@@ -57,6 +57,8 @@ const files = [
   "shared.mjs",
   "shared-auth.mjs",
   "card-art.mjs",
+  "wilderness-spread-view.mjs",
+  "wilderness-spread.css",
   "elysium-portrait.mjs",
   "elysium-models.mjs",
   "elysium-coordinate-models.json",

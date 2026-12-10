@@ -1,7 +1,7 @@
 import { imageUrl } from "./images.mjs";
-import { crossings, nameOf, packMedia } from "./rules.mjs";
+import { crossings, currentActor, nameOf, packMedia, wildernessSpread } from "./rules.mjs";
 
-export function showWildernessSpread(deal, enter, cancel = () => {}) {
+export function showWildernessSpread(deal, enter, enterLabel = "Enter wilderness") {
   const crossing = crossings.find(({ id }) => id === deal.lock);
   const carving = crossing?.scenery?.carving;
   if (!carving) return false;
@@ -37,7 +37,7 @@ export function showWildernessSpread(deal, enter, cancel = () => {}) {
     : `The ${key} opens the door. Search ${nameOf(deal.otherRoom)}.`;
   const actions = document.createElement("form");
   actions.method = "dialog";
-  for (const [value, label] of [["back", "Back"], ["enter", "Enter wilderness"]]) {
+  for (const [value, label] of [["back", "Back"], ["enter", enterLabel]]) {
     const button = document.createElement("button");
     button.value = value;
     button.textContent = label;
@@ -48,10 +48,26 @@ export function showWildernessSpread(deal, enter, cancel = () => {}) {
     const confirmed = dialog.returnValue === "enter";
     dialog.remove();
     if (confirmed) enter();
-    else cancel();
   }, { once: true });
   document.body.append(dialog);
   dialog.showModal();
   actions.lastElementChild.focus();
   return true;
+}
+
+export function previewWildernessEntry(getWorld, commit) {
+  return (action, revision, renderedAt) => {
+    const world = getWorld();
+    if (action.phase === "enter" && world.revision === revision) {
+      const spread = wildernessSpread(world, currentActor(world));
+      if (spread?.atDoor) {
+        const label = action.kind === "accompany" ? `Enter with ${nameOf(action.target)}` : "Enter wilderness";
+        const enter = () => {
+          if (currentActor(getWorld()) === action.actor && getWorld().revision === revision) commit(action, revision, renderedAt);
+        };
+        if (showWildernessSpread(spread, enter, label)) return;
+      }
+    }
+    commit(action, revision, renderedAt);
+  };
 }
