@@ -73,7 +73,7 @@ function chooseScenario() {
     }
     const boxes = here.filter((id) => isLockedBox(world, id)).length,
       rare = here.filter(
-        (id) => !id.startsWith("quest:") && levelTier(cardLevel(world, id)).rank >= 2,
+        (id) => !id.startsWith("quest:") && !isLockedBox(world, id) && levelTier(cardLevel(world, id)).rank >= 2,
       ).length;
     if (boxes > 1) continue;
     const score = here.length + (boxes ? 3 : 0) + (rare ? 3 : 0);
@@ -150,19 +150,18 @@ async function openTable(
   return { page, key, errors };
 }
 
-// The pack's one button is the whole descriptor: its sentence, and the tap
-// cue in its corner.
+// The pack's one button is the whole descriptor: its words are the tap cue.
 const buttons = (page) =>
   page.evaluate(() =>
     [...document.querySelectorAll("#card-actions button")]
       .filter((b) => b.checkVisibility())
-      .map((b) => `${b.textContent.trim()} / ${b.dataset.tapHint}`),
+      .map((b) => b.textContent.trim()),
   );
 const ASKS = {
-  Reveal: "New card unlocked / Tap to reveal",
-  "Reveal all": "New cards unlocked / Tap to reveal all",
-  "Tap to finish": "Turning the cards / Tap to finish",
-  Done: "All cards revealed / Tap to continue",
+  Reveal: "Tap to reveal",
+  "Reveal all": "Tap to reveal all",
+  "Tap to finish": "Tap to finish",
+  Done: "Tap to continue",
 };
 const oneButton = async (page, ask, step) => {
   const text = ASKS[ask];
@@ -175,7 +174,7 @@ const oneButton = async (page, ask, step) => {
         shown.length === 1 &&
         document.querySelector("#action-beat").getAttribute("data-card-tap") === "" &&
         shown[0].dataset.revealing === "false" &&
-        `${shown[0].textContent.trim()} / ${shown[0].dataset.tapHint}` === text
+        shown[0].textContent.trim() === text
       );
     },
     text,
@@ -278,8 +277,10 @@ for (const [width, motion] of [
   const shownOpen = await page.evaluate(
     () => [...document.querySelectorAll('#hand [data-pack="open"]')].filter((f) => !f.hidden).length,
   );
-  // The pack also holds the place's offered quests, closed boxes too.
-  assert.ok(shownOpen >= members.length, `${label}: every card of the pack is in the row`);
+  // The pack also holds the place's offered quests; locked boxes stay stacked
+  // under the place and are not dealt.
+  const packed = members.filter((id) => !isLockedBox(scenario.world, id));
+  assert.ok(shownOpen >= packed.length, `${label}: every card of the pack is in the row`);
   const open = await page.evaluate(() =>
     [...document.querySelectorAll('#hand [data-pack="open"] > .card')].map((c) => ({
       id: c.dataset.card,
@@ -348,7 +349,7 @@ for (const [width, motion] of [
   // Cross the quarter-second tap guard before the next card can turn.
   await page.clock.runFor(250);
   await shot("4-mid-run");
-  const faceDownCards = async () => (await unturned(page, key)).filter((id) => members.includes(id));
+  const faceDownCards = async () => (await unturned(page, key)).filter((id) => packed.includes(id));
   assert.ok((await faceDownCards()).length >= 1, `${label}: some cards are still face down to skip`);
   await tapFinish();
   assert.deepEqual(await faceDownCards(), [], `${label}: Finish turns the remaining cards immediately`);
@@ -373,10 +374,8 @@ for (const [width, motion] of [
     assert.equal(card.glow, "", `${label}: ${card.id} keeps no glow once turned`);
   }
   for (const id of members.filter((id) => isLockedBox(scenario.world, id))) {
-    const box = turned.find((card) => card.id === id);
-    assert.ok(box, `${label}: the locked box ${id} was in the pack`);
-    assert.equal(box.locked, "true", `${label}: ${id} is still locked`);
-    assert.ok(!(await unturned(page, key)).includes(id), `${label}: ${id} was turned`);
+    assert.ok(!turned.some((card) => card.id === id), `${label}: the locked box ${id} is not dealt`);
+    assert.ok((await unturned(page, key)).includes(id), `${label}: ${id} stays unturned`);
   }
   assert.match(
     await page.locator("#discovery-announcement").textContent(),
@@ -481,9 +480,12 @@ for (const width of [390, 1440])
     );
     await page.keyboard.press("Escape");
     await settleHand(page);
-    await oneButton(page, "Reveal all", `${label}: folding the hand asks Reveal all`);
+    if (held) {
+      assert.equal(await page.locator('#hand [data-pack="closed"]:not([hidden])').count(), 1, `${label}: the closed stack stays to tap`);
+      assert.deepEqual(await buttons(page), [], `${label}: the held thing keeps the bar, so no Reveal all`);
+    } else await oneButton(page, "Reveal all", `${label}: folding the hand asks Reveal all`);
     assert.deepEqual(await chosen(), held ? [arrival.item] : [], `${label}: only the held thing is chosen`);
-    assert.equal(await page.locator("#play-readout").textContent(), "", `${label}: the readout names no other play`);
+    if (!held) assert.equal(await page.locator("#play-readout").textContent(), "", `${label}: the readout names no other play`);
     if (shots) await page.screenshot({ path: new URL(`pack-arrival-${width}-${held}.png`, shots).pathname });
     await tapCard(page.locator('#hand [data-card="vale"]'));
     assert.ok((await chosen()).includes("vale"), `${label}: Vale is chosen`);
