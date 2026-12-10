@@ -54,7 +54,13 @@ describe("the Listener's six tarot milestones", () => {
     s = reload(s);
     expect(tarotTierHistory(s, "vale")).toEqual([{ level: 3, card: STARTER }]);
     expect(choose(sleep(s))).toEqual([]);
-    expect(tarotRewardDue(s, "cass")).toBeNull();
+    expect(tarotRewardDue(s, "mara")).toBeNull();
+    const mara = s.actors.mara;
+    mara.arcana = { proved: [], did: [], questCount: 6, readings: 0 };
+    mara.sleeping = { since: s.turn };
+    expect(offerDreamReading(s, "mara", () => {})).toBe(true);
+    expect(choose(s, "mara").map(slot => slot.card)).toEqual([STARTER]);
+    expect(tarotTierHistory(s, "vale")).toEqual([{ level: 3, card: STARTER }]);
   });
 
   it("deals one distinct tarot per later tier and stops after a final reflection", () => {

@@ -433,7 +433,7 @@ async function dreamSpread(width, face = width === 390 ? "locked" : "up", flipHi
     const faces = spread.locator("[data-revealed] img");
     const names = await faces.evaluateAll(images => images.map(image => image.alt));
     assert.deepEqual(names, flipHistory
-      ? ["The Fool", "The Nameless Card", "The Hanged Man"] : ["The Fool"]);
+      ? ["The Fool", "The Hanged Man", "The Nameless Card"] : ["The Fool"]);
     await page.waitForTimeout(1000);
     assert.equal(await faces.count(), names.length);
     assert.equal(await prompt.textContent(), "");
