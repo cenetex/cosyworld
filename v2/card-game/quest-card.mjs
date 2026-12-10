@@ -119,8 +119,9 @@ export function offerWords(quest, known = () => true) {
 }
 export const isTarotKey = (id) => typeof id === "string" && id.startsWith("tarot:");
 export const discardable = (quest) => quest?.kind === "arcanum" && !quest.choice && ["up", "locked"].includes(quest.face);
-export const tarotBack = (face) =>
-  ["locked", "offered"].includes(face) ? TAROT_LOCKED_BACK : TAROT_BACK;
+export const tarotBack = (face, dream = false) =>
+  ((face === "down" && !dream) || ["locked", "offered"].includes(face))
+    ? TAROT_LOCKED_BACK : TAROT_BACK;
 export function levelCards(world, actor = currentActor(world)) {
   const first = firstFoolSlot(world, actor);
   return spreadOf(world, actor).map(({ index, card, face, bonus, turnable, choice, dream }, _, all) => ({
@@ -141,7 +142,7 @@ export function levelCards(world, actor = currentActor(world)) {
     level: Math.min(21, tarotCardLevel(world, actor, card) + 1),
     left: 1,
     step: null,
-    art: ["up", "reward"].includes(face) ? arcanumArt(card) : tarotBack(!dream && face === "down" ? "locked" : face),
+    art: ["up", "reward"].includes(face) ? arcanumArt(card) : tarotBack(face, dream),
     conditions: face === "reward" ? [] : arcanumTerms(world, actor, index),
     home: homeOf(actor, world) ?? null,
   }));

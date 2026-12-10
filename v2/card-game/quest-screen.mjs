@@ -38,7 +38,7 @@ export function actionScene(event, visible) {
 
 export function questSceneView(world, quest, known, covered = !quest.target || !known(quest.target)) {
   if (quest.kind === "arcanum")
-    return { kind: quest.kind, art: quest.art ?? tarotBack(quest.face) };
+    return { kind: quest.kind, art: quest.art ?? tarotBack(quest.face, quest.dream) };
   return {
     verb: questVerb(world, quest, covered),
     actor: quest.actor,

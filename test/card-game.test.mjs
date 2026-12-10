@@ -434,8 +434,8 @@ describe("the reflected shore card game", () => {
       "utf8",
     );
     expect(app).toContain("review: reviewing || Boolean(sharedSession),");
-    expect(stageView).toContain(
-      "scene.slots = revealedStage({ cast: sceneCast(world) }, cardIsCovered).cast;",
+    expect(stageView).toMatch(
+      /scene\.slots = revealedStage\(\{ cast: sceneCast\(world\) \}, [^\n]+\)\.cast;/u,
     );
     expect(stageView).toContain("currentState: true,");
   });

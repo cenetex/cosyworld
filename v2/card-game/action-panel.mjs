@@ -495,7 +495,7 @@ export function createActionPanel({
       lockShown?.recipe,
       lockShown
         ? coveredPick
-          ? { kind: "arcanum", art: tarotBack(pickedQuest()?.face) }
+          ? { kind: "arcanum", art: tarotBack(pickedQuest()?.face, pickedQuest()?.dream) }
           : lockShown.curse
             ? { kind: "arcanum", art: `./assets/fates/${lockShown.fate || "death"}.webp` }
             : { kind: "place", target: lockShown.id, covered: true }
