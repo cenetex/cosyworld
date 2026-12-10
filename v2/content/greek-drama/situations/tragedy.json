@@ -1,19 +1,5 @@
 {
   "supplies": {
-    "greek-well-burial-water-supply": {
-      "item": "greek-water-jar",
-      "at": "greek-well",
-      "requires": [
-        { "kind": "flag", "key": "greek-burial-performed", "value": true }
-      ]
-    },
-    "greek-sanctuary-burial-figs-supply": {
-      "item": "greek-figs",
-      "at": "greek-sanctuary",
-      "requires": [
-        { "kind": "flag", "key": "greek-burial-performed", "value": true }
-      ]
-    },
     "greek-sanctuary-burial-honey-supply": {
       "item": "greek-antigone-grave-honey",
       "at": "greek-sanctuary",

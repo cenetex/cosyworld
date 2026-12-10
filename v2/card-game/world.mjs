@@ -211,7 +211,7 @@ import {
 } from "./world/arcana.mjs";
 import { homeOf, restsAt } from "./world/home.mjs";
 import {
-  boxOffer, acceptCurse,
+  boxOffer, acceptCurse, acceptQuestOffer,
   placeOffer,
   lockedOffer,
   questOffers,
@@ -1115,23 +1115,10 @@ export function play(
     };
   const next = withElysiumPortraits(structuredClone(s), portraitReceipts);
   if (exact.kind === "accept") {
-    if (exact.ritual === "polynices") {
-      next.polynicesRitual.acceptedBy.push(actor);
-      addLog(next, "World", exact.text, {
-        kind: "action", verb: "accept", actorId: actor, targetId: exact.target, witnesses: [actor],
-      });
-    } else if (exact.tarot !== undefined)
+    if (exact.tarot !== undefined)
       acceptTarot(next, actor, exact.tarot, (text, detail) => addLog(next, "World", text, detail));
     else if (exact.curse) acceptCurse(s, next, actor, exact.box, (text, detail) => addLog(next, "World", text, detail));
-    else {
-      const asked = exact.box
-        ? boxOffer(next, exact.box, actor)
-        : exact.place
-          ? placeOffer(next, actor)
-          : residentOffer(next, actor, exact.target);
-      holdQuest(next, actor, asked.want, asked.id);
-      if (!exact.box && !exact.place) lapseOffer(next, actor);
-    }
+    else acceptQuestOffer(next, actor, exact, addLog);
     next.revision += 1;
     settleFateCards(next, s);
     settleGuardService(next, s, actor);

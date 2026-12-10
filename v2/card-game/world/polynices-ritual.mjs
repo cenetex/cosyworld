@@ -61,7 +61,7 @@ export function validPolynicesRitual(s) {
       !acceptedBy.every((id) => humanAvatar(id)) || (deliveries.length === offerings.length && acceptedBy.length)) return false;
   let last = s.actors?.[POLYNICES]?.fate?.buriedAt ?? -1;
   for (const [i, receipt] of deliveries.entries()) {
-    if (!receipt || Object.keys(receipt).length !== 3 || receipt.item !== offerings[i] ||
+    if (!receipt || Object.keys(receipt).length !== 3 || !itemTypeMatches(offerings[i], receipt.item) ||
         !humanAvatar(receipt.by) || !Number.isSafeInteger(receipt.turn) ||
         receipt.turn <= last || receipt.turn > s.turn) return false;
     last = receipt.turn;
@@ -97,7 +97,7 @@ export function deliverPolynicesOffering(s, actor, item, scatterOffering) {
       s.actors[actor].place !== POLYNICES_GRAVE || s.items[item]?.holder !== actor) return false;
   if (consumable(item)) useUp(s, item, packThings[item].holder);
   else scatterOffering(s, item, actor);
-  ritual.deliveries.push({ item: offering, by: actor, turn: s.turn });
+  ritual.deliveries.push({ item, by: actor, turn: s.turn });
   if (tier !== polynicesRitual(s).tier) ritual.acceptedBy = [];
   return true;
 }

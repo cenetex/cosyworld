@@ -11,12 +11,14 @@ import {
   closedAny,
   closedBy,
   heldOf,
+  holdQuest,
   lostOf,
   slotsUsed,
   newWant,
   sameQuest,
 } from "../want.mjs";
 import { questFor, toldWant } from "../talk-quest.mjs";
+import { lapseOffer } from "../offer-chance.mjs";
 import { revealed } from "../want-talk.mjs";
 import { boxWant, creditOpened, shutBoxesAt } from "./boxes.mjs";
 import { coordinateEntityActive } from "./elysium-coordinates.mjs";
@@ -238,6 +240,18 @@ export function residentOffer(s, actor, them) {
     want = questFor(s, them, s.actors[them].want);
   if (!stands(s, actor, "resident", them, want)) return null;
   return { id, kind: "resident", source: them, want, full: slotsUsed(a) >= MAX_HELD };
+}
+
+export function acceptQuestOffer(s, actor, action, log) {
+  if (action.ritual === "polynices") {
+    s.polynicesRitual.acceptedBy.push(actor);
+    log(s, "World", action.text, { kind: "action", verb: "accept", actorId: actor, targetId: action.target, witnesses: [actor] });
+    return;
+  }
+  const asked = action.box ? boxOffer(s, action.box, actor)
+    : action.place ? placeOffer(s, actor) : residentOffer(s, actor, action.target);
+  holdQuest(s, actor, asked.want, asked.id);
+  if (!action.box && !action.place) lapseOffer(s, actor);
 }
 export function lockedOffer(s, actor, them) {
   const a = s.actors[actor],
