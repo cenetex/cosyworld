@@ -28,6 +28,7 @@ export function createListenerReadingTable({ mount, onDeal, onVerse }) {
   const offering = painting("listener-reading-cabinet listener-reading-offering", OFFERING);
   const surface = painting("listener-reading-surface", TABLE);
   const fan = element("div", "listener-reading-fan");
+  fan.setAttribute("role", "group");
   fan.setAttribute("aria-label", "Cards from the last reading");
   const hint = element("p", "listener-reading-hint");
   scene.append(cabinet, offering, surface, fan, hint);
@@ -108,6 +109,12 @@ export function createListenerReadingTable({ mount, onDeal, onVerse }) {
       }
     }
     reveal(index + 1);
+  });
+
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab") return;
+    event.preventDefault();
+    next.focus();
   });
 
   dialog.addEventListener("cancel", (event) => {
