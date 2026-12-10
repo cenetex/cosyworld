@@ -17,7 +17,8 @@ export const corpseAt = (s, id, place) => {
   return a.place !== place || Boolean(a.fate.heard && shadeUnseen(s, id));
 };
 export const shadeOnly = (s, actor, a) =>
-  fateOf(s, actor) !== "grave" && fateOf(s, a.target) !== "grave" &&
+  fateOf(s, actor) !== "grave" &&
+  (fateOf(s, a.target) !== "grave" || (a.kind === "talk" && a.phase === "hear-shade")) &&
   (!shadeUnseen(s, a.target) ||
     (corpseAt(s, a.target, s.actors[actor]?.place) &&
       (a.kind === "bury" || (a.kind === "give" && Boolean(packGiveChoice(s, a)))))) &&

@@ -716,6 +716,15 @@ function journeyPlays(s, actor, offer) {
       add("enter-aether", AETHER_DOOR, "Enter Aether");
     }
     if (voyage?.from === FAR_BANK && currentExpeditionLayer(s, actor)?.room === here) {
+      const shade = aetherShade(s, actor);
+      if (shade) {
+        const grave = s.actors[shade].fate?.place ?? "greek-polynices-hollow";
+        options.push({
+          ...offer("talk", actor, null, shade,
+            `${nameOf(shade)} remembers the earth of ${nameOf(grave)}.`, [shade]),
+          phase: "hear-shade", label: `Talk with ${nameOf(shade)}`,
+        });
+      }
       const next = voyage.stops[voyage.depth];
       if (next) add("descend", next.room, `Explore ${nameOf(next.room)}`);
       add("retreat", FAR_BANK, "Return to the far bank");
