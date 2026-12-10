@@ -156,7 +156,8 @@ export function mountedItemCycleProblems(packs) {
   for (const pack of packs) {
     for (const [id, thing] of Object.entries(pack?.items ?? {})) {
       const inputs = thing.locked?.consumes;
-      if (!thing.locked?.tool || !Array.isArray(inputs)) continue;
+      if (!(thing.locked?.tool || (items[thing.locked?.by] && !owns(pack.items, thing.locked.by))) ||
+        !Array.isArray(inputs)) continue;
       for (const input of inputs)
         if (!owns(pack.items, input) && !items[input]?.home)
           problems.push(`${pack.id}: item ${id} needs a renewable mounted supply ${input} with a home`);
@@ -165,7 +166,7 @@ export function mountedItemCycleProblems(packs) {
       for (const effect of choice?.effects ?? []) {
         const item = items[effect.item];
         if (!item || owns(pack.items, effect.item)) continue;
-        if (effect.kind === "retire_item" && !item.home && !item.locked?.tool)
+        if (effect.kind === "retire_item" && !item.home && !item.locked?.tool && !items[item.locked?.by])
           problems.push(`${pack.id}: choice ${choice.id} can only use a renewable mounted item`);
         if (effect.kind === "place_item" && item.lifecycle === "fixed")
           problems.push(`${pack.id}: choice ${choice.id} cannot move a fixed mounted item`);
@@ -197,7 +198,7 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], moun
     const thing = items[id];
     if (!thing || seen.has(id)) return false;
     if (thing.home) return true;
-    if (thing.locked?.tool || owns(items, thing.locked?.by))
+    if (thing.locked?.tool || owns(items, thing.locked?.by) || mountedItems.includes(thing.locked?.by))
       return Array.isArray(thing.locked.consumes) && thing.locked.consumes.every((c) =>
         owns(items, c) ? renews(c, new Set([...seen, id])) : mountedItems.includes(c));
     return drops(id).some(
@@ -251,6 +252,8 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], moun
               Array.isArray(lock.consumes) && !lock.consumes.includes(lock.tool)
             : owns(items, lock.by) && lock.by !== id && !items[lock.by].locked
             ? i.home === undefined && owns(places, i.holder)
+            : mountedItems.includes(lock.by) && lock.by !== id
+            ? i.home === undefined && owns(places, i.holder)
             : inHand ? owns(places, i.holder) : (owns(pack.avatars, lock.by) ||
                 (owns(places, lock.by) && lock.by === i.home)) &&
               owns(places, i.home)) &&
@@ -259,8 +262,8 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], moun
           lock.consumes.length <= 3 &&
           new Set(lock.consumes).size === lock.consumes.length &&
           lock.consumes.every((c) => c !== id && (owns(places, items[c]?.home) ||
-            (items[c]?.locked?.tool && renews(c)) ||
-            (lock.tool && !owns(items, c) && mountedItems.includes(c)) ||
+            ((items[c]?.locked?.tool || mountedItems.includes(items[c]?.locked?.by)) && renews(c)) ||
+            ((lock.tool || mountedItems.includes(lock.by)) && !owns(items, c) && mountedItems.includes(c)) ||
             (inHand && !lock.tool && owns(items, c)))),
         `item ${id} locked needs a maker or its home place, and homed things it consumes`,
       );
