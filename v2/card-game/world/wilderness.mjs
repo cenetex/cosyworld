@@ -6,7 +6,7 @@ import {
   dealWoodland, describeWoodland, dropWoodlandKey, isWoodlandCarrier, openWoodland,
   reservedWoodlandPrize, settleWoodland, startWoodland, validWoodland, woodlandDoor, woodlandPlays,
 } from "./wilderness-spread.mjs";
-import { EARTH_ORB, journeyRooms, wildernessCrossing, wildernessStarterDoor } from "./journey-rooms.mjs";
+import { journeyRooms, wildernessCrossing, wildernessStarterDoor, wildernessStarterOrb } from "./journey-rooms.mjs";
 export { journeyRooms } from "./journey-rooms.mjs";
 import { FAR_BANK, FARE, LANDING, aetherJourney, aetherRoom, aetherShade, riverVoyages } from "./aether.mjs";
 import { bringBack, gone, sendHome, usedUp, useUp } from "../item-use.mjs";
@@ -263,7 +263,7 @@ export function scatterWildernessLoot(s) {
     ensureState: ensureWilderness,
     placeOnRoad(state, itemId) {
       let place = pickRoad(state, `loot-road:${itemId}`);
-      if (!place && itemId === EARTH_ORB) place = wildernessStarterDoor(state)?.from;
+      if (!place && itemId === wildernessStarterOrb()) place = wildernessStarterDoor(state)?.from;
       if (!place) return false;
       bringBack(state, itemId, place);
       spreadWildernessRumour(state, { subject: itemId, kind: "item", at: place });

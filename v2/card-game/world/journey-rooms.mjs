@@ -1,6 +1,9 @@
 import { crossings, entityActive, hub, packGroup, packOn, packPlaces, packThings } from "../pack-registry.mjs";
 
-export const EARTH_ORB = "wilderness-earth-orb";
+export function wildernessStarterOrb() {
+  const door = crossings.find(c => c.journey && c.scenery?.carving && !c.retired);
+  return door?.requires.find(c => c.kind === "item_at" && packThings[c.item]?.biomes)?.item;
+}
 
 export function wildernessStarterDoor(s) {
   return crossings.find(door => {
@@ -12,11 +15,12 @@ export function wildernessStarterDoor(s) {
 }
 
 export function wildernessCrossing(s, door) {
-  if (!s?.disabledPacks?.length || !door.journey || door.requires.some(c => c.item === EARTH_ORB) ||
-      wildernessStarterDoor(s)?.id !== door.id) return door;
+  if (!s?.disabledPacks?.length || !door.journey || wildernessStarterDoor(s)?.id !== door.id) return door;
+  const starter = wildernessStarterOrb();
+  if (!starter || door.requires.some(c => c.item === starter)) return door;
   const requires = door.requires.map(c =>
     c.kind === "item_at" && c.place === door.from && Array.isArray(packThings[c.item]?.biomes)
-      ? { kind: "any", conditions: [{ ...c, item: EARTH_ORB }, c] } : c);
+      ? { kind: "any", conditions: [{ ...c, item: starter }, c] } : c);
   return { ...door, requires };
 }
 

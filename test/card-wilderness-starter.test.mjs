@@ -3,9 +3,10 @@ import { cardActions, lockWords } from "../v2/card-game/cards.mjs";
 import { bringBack } from "../v2/card-game/item-use.mjs";
 import { crossings, entityActive, packThings } from "../v2/card-game/pack-registry.mjs";
 import { createWorld, decodeSave, encodeSave, play } from "../v2/card-game/world.mjs";
-import { EARTH_ORB, wildernessStarterDoor } from "../v2/card-game/world/journey-rooms.mjs";
+import { wildernessStarterDoor } from "../v2/card-game/world/journey-rooms.mjs";
 import { scatterWildernessLoot, wildernessDoorOpen } from "../v2/card-game/world/wilderness.mjs";
 
+const EARTH_ORB = "wilderness-earth-orb";
 const doorFor = element => crossings.find(door => door.journey &&
   door.requires.some(c => c.item === `wilderness-${element}-orb`));
 const water = doorFor("water");
