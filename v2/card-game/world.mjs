@@ -695,6 +695,15 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     });
     return;
   }
+  if (a.kind === "talk" && a.phase === "hear-shade") {
+    s.actors[a.actor].lastTalk = s.turn;
+    addLog(s, "World", a.text, {
+      kind: "action", verb: "talk", actorId: a.actor, targetId: a.target,
+      fromLocationId: here, locationId: here, witnesses: [...new Set([...witnesses, a.target])],
+    });
+    recordConversation(s, s.log.at(-1));
+    return;
+  }
   if (a.kind === "read") return readBook(s, a, witnesses, addLog);
   if (a.kind === "wait") {
     const asleep = Boolean(s.actors[a.actor].sleeping);

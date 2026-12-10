@@ -79,6 +79,27 @@ describe("the boat and the dead beyond it", () => {
     expect(aetherShade(voyage(s, "retreat"), "vale")).toBeNull();
   });
 
+  it("speaks with a buried resident in Aether and keeps the grave on the surface", () => {
+    let s = greekStart({ full: true });
+    const who = "greek-ajax", grave = "greek-ajax-grave";
+    s.actors[who].place = grave;
+    s.actors[who].fate = { state: "grave", place: grave, home: grave, turn: 0, buriedAt: 0 };
+    s.actors.vale.place = FAR_BANK;
+    s.actors.vale.visited.push(FAR_BANK);
+    s = voyage(s, "enter-aether");
+    while (aetherShade(s, "vale") !== who) s = voyage(s, "descend");
+    const talk = cardPlay(s, [who]).action;
+    expect(talk).toMatchObject({ kind: "talk", phase: "hear-shade", target: who });
+    const at = s.actors.vale.place;
+    s = reload(act(s, { key: talk.key }));
+    expect(s.log.findLast((event) => event.verb === "talk" && event.actorId === "vale")).toMatchObject({
+      targetId: who, locationId: at, witnesses: expect.arrayContaining([who, "vale"]),
+    });
+    expect(s.actors[who]).toMatchObject({ place: grave, fate: { state: "grave" } });
+    s = voyage(s, "retreat");
+    expect(legalActions(s).some((action) => action.phase === "hear-shade")).toBe(false);
+  });
+
   it("varies the stops between visits and reproduces the same draw on replay", () => {
     const s = { turn: 1, run: { seed: 99 }, actors: { vale: {}, ash: { fate: { state: "grave" } } } };
     const rooms = new Set();
