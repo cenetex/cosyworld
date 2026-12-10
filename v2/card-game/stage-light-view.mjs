@@ -95,6 +95,7 @@ export function renderStageLight(
     windows = noWindows,
     ease = true,
     tint = null,
+    ambient = false,
     lamp = false,
     trailDarkness = 0,
   },
@@ -158,11 +159,11 @@ export function renderStageLight(
   }
   if (windows !== (state.options?.windows ?? noWindows))
     paintWindows(stage, windows);
-  state.options = { turn, strength, pools, sky, windows, ease, tint, lamp, trailDarkness };
+  state.options = { turn, strength, pools, sky, windows, ease, tint, ambient, lamp, trailDarkness };
   stage.style.setProperty("--trail-darkness", String(trailDarkness));
   state.followLayout();
   const lit = pools.map((pool) => Number(Boolean(pool.on)));
-  const key = JSON.stringify([pools, sky, windows, tint, lamp, trailDarkness]);
+  const key = JSON.stringify([pools, sky, windows, tint, ambient, lamp, trailDarkness]);
   if (state.turn === turn && state.strength === strength && state.key === key)
     return;
   const shown = state.shown ?? { turn, strength, lit };
@@ -198,7 +199,7 @@ export function renderStageLight(
     };
     state.shown = now;
     const hour = hourOf(now.turn);
-    const light = tintShade(lightAt(hour, now.strength), tint, hour);
+    const light = tintShade(lightAt(hour, now.strength, ambient), tint, hour);
     light.sky = sky;
     state.ambientPools = pools.map((pool, i) => ({
       ...pool,

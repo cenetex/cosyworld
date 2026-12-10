@@ -25,9 +25,9 @@ describe("maintained light at night", () => {
       expect(w.items.lamp).toMatchObject({ lit: false, fuelRooms: 3 });
       expect(sceneLightTurn(place, w.turn)).toBe(w.turn);
       expect(placeLight(place).lights.length).toBeGreaterThan(0);
-      const brightness = lightAt(0, gradeStrength({ night: true, interior: source.interior })).light;
-      if (room === "courtyard") expect(brightness).toBeLessThan(0.7);
-      else expect(brightness).toBeGreaterThan(0.9);
+      const light = lightAt(0, gradeStrength({ night: true, source }), true);
+      expect(light.vignette).toBe(0);
+      expect(light.light).toBeGreaterThan(room === "courtyard" ? 0.8 : 0.9);
     }
   });
 

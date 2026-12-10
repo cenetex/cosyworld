@@ -10,7 +10,7 @@ import {
   things,
 } from "../card-game/world.mjs";
 import { locationWeather } from "../card-game/weather.mjs";
-import { locationDaylight } from "../card-game/daylight.mjs";
+import { locationDaylight, sceneLightPhase } from "../card-game/daylight.mjs";
 import { hourOf } from "../card-game/stage-light.mjs";
 import { selectCard, readyActionButton } from "./card-browser-helpers.mjs";
 import { enableMotives } from "../card-game/motives.mjs";
@@ -103,10 +103,11 @@ try {
     async function check(place, turn, name) {
       const weather = locationWeather({ turn }, place);
       const daylight = locationDaylight({ turn }, place);
+      const phase = sceneLightPhase(place, turn);
       const stage = page.locator("#stage");
       assert.equal(
         await stage.getAttribute("data-time-of-day"),
-        daylight?.phase || "day",
+        phase,
       );
       // The stage's time of day eases to the committed turn's game hour.
       await page.waitForFunction(
@@ -137,7 +138,7 @@ try {
         );
         assert.equal(
           await currentArt.getAttribute("data-time-of-day"),
-          daylight?.phase || "day",
+          phase,
         );
         if (weather.condition === "rain")
           assert(
@@ -147,7 +148,7 @@ try {
                 .first()
                 .evaluate((img) => getComputedStyle(img).filter)
             ).includes(
-              `brightness(${daylight?.phase === "night" ? "0.9" : weather.exposure === "shelter" ? "0.92" : "0.68"})`,
+              `brightness(${phase === "night" ? "0.9" : weather.exposure === "shelter" ? "0.92" : "0.68"})`,
             ),
           );
       }
@@ -437,6 +438,22 @@ try {
       });
 
     }
+    async function checkStation() {
+      await load("station", 36);
+      const light = await page.locator("#stage").evaluate(async (stage) => {
+        const { stageLight } = await import("/card-game/stage-light-view.mjs");
+        const { light, pools, vignette } = stageLight(stage);
+        return { brightness: light, fixtures: pools.filter(p => p.on > 0).length,
+          vignette, cssVignette: stage.style.getPropertyValue("--tod-vignette"),
+          trail: stage.style.getPropertyValue("--trail-darkness") };
+      });
+      assert(light.brightness > 0.8 && light.brightness < 1);
+      assert.equal(light.fixtures, 2);
+      assert.equal(light.vignette, 0);
+      assert.equal(light.cssVignette, "0");
+      assert.equal(light.trail, "0");
+    }
+    await checkStation();
     await checkLamp("held", "shader");
     await checkLamp("placed", "shader");
     {
@@ -460,6 +477,7 @@ try {
       );
 
       assert(await page.locator("#stage").evaluate(stage => Number(/brightness\(([\d.]+)\)/.exec(stage.style.getPropertyValue("--tod-figure"))[1]) < 0.7));
+      await checkStation();
       await checkLamp("held", "fallback");
       await checkLamp("placed", "fallback");
     }

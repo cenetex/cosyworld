@@ -54,7 +54,7 @@ export const GENTLE = 0.25;
 
 // The grade at a game hour. strength 1 is the full grade, GENTLE the
 // share kept over a night painting, 0 none.
-export function lightAt(hour, strength = 1) {
+export function lightAt(hour, strength = 1, ambient = false) {
   const h = ((hour % 24) + 24) % 24;
   let at = KEYS.length - 1;
   while (at > 0 && KEYS[at].hour > h) at -= 1;
@@ -73,22 +73,21 @@ export function lightAt(hour, strength = 1) {
     period: (t < 0.5 ? from : to).period,
     shade: [0, 1, 2].map((i) => value("shade", i)),
     desat: value("desat"),
-    vignette: value("vignette"),
+    vignette: ambient ? 0 : value("vignette"),
     light: value("light"),
     saturate: value("saturate"),
-    stars: value("stars"),
+    stars: ambient ? mix(from.stars, to.stars, t) : value("stars"),
   };
 }
 
 // Whether a grade reads as night: the stars are out and the figures dim.
 export const gradedNight = (light) => light.stars > 0.5 && light.light < 0.8;
 
-// A place with no night painting (the hub, Lonely Forest, Badger, Hoppy Cat)
-// takes the full night grade, stronger than its daytime share, and a cool
-// tint over it; its lamps and windows still glow as pools.
+// An unlit place without night art takes the full cool grade.
 export const UNPAINTED_NIGHT_TINT = [0.8, 0.88, 1];
-export function gradeStrength({ grade, painted = false, night = false, interior = false }) {
-  if (interior) return grade ?? 0.16;
+export function gradeStrength({ grade, painted = false, night = false, source }) {
+  if (source?.interior) return grade ?? 0.16;
+  if (source) return Math.min(grade ?? 1, painted ? GENTLE : 0.35);
   if (night && painted) return grade ?? GENTLE;
   if (night) return Math.max(grade ?? 1, 1);
   return grade ?? 1;
