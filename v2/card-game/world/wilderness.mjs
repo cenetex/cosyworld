@@ -1,9 +1,5 @@
 import { POLYNICES_GRAVE } from "./polynices-ritual.mjs";
-// Procedural Wilderness Expedition engine (QuickJS deterministic).
-// - Depth 0 (Roads): Grain, Grapes, Figs regrow on roads so Myrto's Travel Provisions never deadlock.
-// Orbs open the Wilderness door, shape its biomes and level, and scatter on entry.
-// Defeat drops an item and returns the traveler to the door. Victory opens the next stop.
-// A journey always begins with a monster and can end by opening a Wilderness Gate.
+// Deterministic wilderness journeys, encounters, and loot.
 
 import { changeWatchHolder } from "./watch.mjs";
 import {
@@ -183,7 +179,9 @@ function makeJourney(s, actor, from, to, orbs, plan = PLAIN_JOURNEY) {
   const kinds = journeyKinds(rooms.length, plan, roll);
   const stops = kinds.map((kind, i) => {
     const depth = i + 1;
-    const monsters = DEPTH_MONSTERS[tierOf(depth)];
+    const ownTier = DEPTH_MONSTERS[tierOf(depth)].filter((id) => !isWoodlandCarrier(s, id));
+    const monsters = ownTier.length ? ownTier : [...WILDERNESS_MONSTER_IDS].filter((id) => !isWoodlandCarrier(s, id));
+    if (kind === "monster" && !monsters.length) kind = "item";
     const h = roll(depth);
     return {
       depth,
@@ -314,7 +312,6 @@ export function currentExpeditionLayer(s, actor) {
   return exp?.stops?.[exp.depth - 1] ?? null;
 }
 
-// The preview deals from the same custody and journey as the actual entrance.
 export function wildernessSpread(s, actor) {
   const here = s.actors?.[actor]?.place;
   const kept = activeExpedition(s, actor);
@@ -505,7 +502,7 @@ function summonLayerMonster(s, layer) {
   if (!m) return null;
   // Never yank a monster out of an active standoff in another clearing.
   if (inStandoff(s, layer.monster) && m.place !== layer.room) return null;
-  // Ensure strictly 1 wilderness monster occupies this clearing at a time.
+  // A roaming carrier can share a clearing with its normal guardian.
   const spare = Object.keys(packPlaces).sort().find((r) => isWildernessRoom(r) && r !== layer.room);
   for (const otherId of WILDERNESS_MONSTER_IDS) {
     if (
@@ -769,7 +766,6 @@ function journeyPlays(s, actor, offer) {
   const currentLayer = currentExpeditionLayer(s, actor);
   const inExpeditionRoom = Boolean(exp && currentLayer && currentLayer.room === here);
 
-  // 1. At an open door: begin a journey.
   if (!inExpeditionRoom) {
     out.push(...rescueOffers(s, actor, here, offer));
     for (const door of doors()) {

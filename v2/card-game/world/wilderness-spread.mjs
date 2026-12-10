@@ -3,11 +3,11 @@ import { packThings } from "../pack-registry.mjs";
 import { runHash } from "../pack-rules.mjs";
 import { nameOf, theName } from "./catalog.mjs";
 import { rootHolder } from "./items.mjs";
-import { humanRoomAvailable } from "../human-cast.mjs";
+import { humanAvatar, humanRoomAvailable } from "../human-cast.mjs";
 
 export const woodlandDoor = (door) => Boolean(door?.journey && door.scenery?.carving?.shut && door.scenery?.carving?.open);
 
-const journeys = (s) => Object.values(s.wilderness?.active ?? {});
+const journeys = (s) => Object.values(s?.wilderness?.active ?? {});
 
 export function reservedWoodlandPrize(s, id) {
   return journeys(s).some(({ spread }) => spread?.prize === id && !spread.unlocked);
@@ -33,21 +33,24 @@ export function dealWoodland(s, actor, journey, door, monsters) {
     const roll = runHash(s, `woodland:${actor}:${first.room}:${other.room}:${salt}`);
     return cards.length ? cards[roll % cards.length] : null;
   };
+  const stakes = new Set((s.standoffs ?? []).map((fight) => fight.item));
   const available = Object.keys(packThings).filter((id) =>
     packThings[id]?.packId === door.packId && usedUp(s, id) && !gone(s, id) &&
-    !reservedItem(s, id) && !s.wilderness?.listenerItems?.includes(id)
+    !stakes.has(id) && !reservedItem(s, id) && !s.wilderness?.listenerItems?.includes(id)
   ).sort();
   const treasures = available.filter((id) => packThings[id].tags?.includes("treasure"));
   const prize = draw(treasures, "prize");
   if (!prize) return null;
 
-  // A patrol has its own creature. Never remove another expedition's guard,
-  // an invited companion, or a participant in an existing battle.
+  // Keep each patrol separate from existing guards, companions, and battles.
   const busy = new Set([...journeys(s), journey].flatMap((trip) =>
     [trip.spread?.monster, ...trip.stops.map((stop) => stop.monster)]
   ));
+  const occupied = new Set(Object.entries(s.actors)
+    .filter(([id]) => id !== actor && humanAvatar(id))
+    .map(([, person]) => person.place));
   const foes = [...monsters].filter((id) =>
-    s.actors?.[id] && !busy.has(id) && !s.invitedPlaces?.[id]?.length &&
+    s.actors?.[id] && !busy.has(id) && !occupied.has(s.actors[id].place) && !s.invitedPlaces?.[id]?.length &&
     !s.standoffs?.some((fight) => Object.hasOwn(fight.resolve, id))
   );
   const monster = draw([false, true], "lock") ? draw(foes, "monster") : null;
@@ -55,7 +58,7 @@ export function dealWoodland(s, actor, journey, door, monsters) {
   if (monster) {
     const carried = Object.keys(s.items).sort().filter((id) =>
       packThings[id]?.packId === door.packId && s.items[id].holder === monster &&
-      !gone(s, id) && !usedUp(s, id) && !reservedItem(s, id)
+      !gone(s, id) && !usedUp(s, id) && !stakes.has(id) && !reservedItem(s, id)
     );
     key = draw(carried, "carried") ?? draw(treasures.filter((id) => id !== prize), "trophy");
   }
@@ -67,12 +70,22 @@ export function dealWoodland(s, actor, journey, door, monsters) {
   return { key, prize, monster, unlocked: false, claimed: false, deepest: 1 };
 }
 
+// Materializing the physical item spends its old draw from the clearing pool.
+function reveal(s, id, holder) {
+  if (!usedUp(s, id) || gone(s, id)) return;
+  for (const heap of Object.values(s.wilderness?.finds ?? {})) {
+    const index = heap.indexOf(id);
+    if (index !== -1) heap.splice(index, 1);
+  }
+  bringBack(s, id, holder);
+}
+
 export function startWoodland(s, journey, spread, move) {
   if (!spread) return;
   journey.spread = spread;
   const second = journey.stops[1].room;
   if (spread.monster) move(s, spread.monster, second);
-  if (usedUp(s, spread.key)) bringBack(s, spread.key, spread.monster ?? second);
+  reveal(s, spread.key, spread.monster ?? second);
 }
 
 export function settleWoodland(s, journey, move) {
@@ -82,11 +95,10 @@ export function settleWoodland(s, journey, move) {
   if (spread.unlocked && s.items[spread.prize]?.holder !== room) spread.claimed = true;
   if (spread.deepest < 2 || !carrierAtWork(s, journey)) return;
 
-  // The same watch always chooses the same clearing. Re-projecting a room or
-  // settling several systems in one turn cannot move the creature again.
+  // A watch always sends the patrol to the same room.
   const from = s.actors[spread.monster].place;
   const to = journey.stops[Math.floor(s.turn / 4) % 2].room;
-  if (from === to || s.standoffs?.some((fight) =>
+  if (from === to || s.invitedPlaces?.[spread.monster]?.includes(from) || s.standoffs?.some((fight) =>
     fight.location === from || fight.location === to || Object.hasOwn(fight.resolve, spread.monster)
   )) return;
   move(s, spread.monster, to);
@@ -137,7 +149,7 @@ export function dropWoodlandKey(s, loser, room, transfer) {
 export function openWoodland(s, journey) {
   const { prize } = journey.spread;
   journey.spread.unlocked = true;
-  if (usedUp(s, prize) && !gone(s, prize)) bringBack(s, prize, journey.stops[0].room);
+  reveal(s, prize, journey.stops[0].room);
 }
 
 export function validWoodland(s, journey, door, monsters) {
