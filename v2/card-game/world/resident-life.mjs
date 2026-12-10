@@ -46,7 +46,7 @@ import {
 } from "../want.mjs";
 import { nameOf } from "./catalog.mjs";
 import { held, settleStay, startStay } from "./dwell.mjs";
-import { exits, sailingHome } from "./geography.mjs";
+import { exits, visibleExits, sailingHome } from "./geography.mjs";
 import { homeOf, restsAt } from "./home.mjs";
 import { itemPlace, rootHolder } from "./items.mjs";
 import { knownActors, setOffstage } from "./legal-actions.mjs";
@@ -142,8 +142,8 @@ export function wakeSleepers(s, before, voyages, deps) {
       came = first(now.filter((x) => !z.present.includes(x))),
       left = first(z.present.filter((x) => x !== id && !now.includes(x))),
       dock = voyages.find((v) => v.kind === "arrive" && v.dock === z.place),
-      was = exits(before, z.place, id),
-      ways = exits(s, z.place, id);
+      was = visibleExits(before, z.place, id),
+      ways = visibleExits(s, z.place, id);
     const light = s.turn > z.since && s.turn % DAYLIGHT_TURNS === 0,
       dusk = Math.floor(s.turn / DAYLIGHT_TURNS) % 2;
     const [, woke, text] =
