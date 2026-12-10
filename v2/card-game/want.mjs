@@ -41,7 +41,7 @@ import { homeOf, hops } from "./resident-home.mjs";
 import { shieldRecord, shieldlessGuardId, unclaimedShields } from "./guard-shields.mjs";
 import {
   arcanaLevel,
-  countResidentQuest,
+  recordQuestCompletion,
   levelDue,
   residentDreamTake,
   tarotsHeld,
@@ -849,7 +849,7 @@ export function completeCall(s, owner, by, api) {
     if (id !== by) gainTrust(s, owner, id);
     const card = { ...api.card(owner, want), from: `quest:from:${owner}` };
     if (api.player(id) && !closedBy(s.actors[id], card.from, card))
-      commitMet(s, id, quiet, met, card);
+      commitMet(s, id, quiet, met, card, id === by);
   }
 }
 // A refused gift or trade meets nothing, and a handover under pressure is no
@@ -889,7 +889,7 @@ function credit(s, owner, helper, api, met, want) {
   if (held || (card && knew && h.closed?.[from]?.[0] !== s.turn))
     commitMet(s, helper, api, met, held ?? { ...card, from });
 }
-function commitMet(s, id, api, met, held = null) {
+function commitMet(s, id, api, met, held = null, creditLevel = true) {
   const a = s.actors[id],
     want = held ?? a.want,
     owner = ownerOf(id, want),
@@ -903,8 +903,10 @@ function commitMet(s, id, api, met, held = null) {
   rivalCurse(s, id, want);
   met.push({ actorId: id, want });
   api.log(id, want, owner);
-  if (traveler && owner !== id && api.kindOf(owner) === "person")
-    countResidentQuest(a, owner);
+  if (traveler && creditLevel && api.player(id) && want.from &&
+      want.from !== DREAM_FROM && !fetching(want) && !closedBy(a, want.from, want)) {
+    if (recordQuestCompletion(s, id)) api.levelUp?.(id);
+  }
   if (owner !== id && api.kindOf(owner) === "place") {
     const done = s.placeMet?.[owner] ?? [],
       laid = want.step.items.filter((item) => !done.includes(item));

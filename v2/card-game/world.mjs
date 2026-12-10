@@ -203,6 +203,7 @@ export { atticInterior, movesTo };
 import { boxIdOpen, creditOpened } from "./world/boxes.mjs";
 import {
   acceptTarot,
+  arcanaLevel,
   discardTarot,
   dreamCard,
   settleArcana,
@@ -339,6 +340,9 @@ export function wantAPI(s) {
     player: (id) => id === currentActor(s) || heldByHuman(s, id),
     dreamCard: (actor) => dreamCard(s, actor),
     card: (owner, want) => questFor(s, owner, want),
+    levelUp: (id) => addLog(s, "World", `${nameOf(id)} reaches level ${arcanaLevel(s, id)}. Sleep to meet the Listener.`, {
+      kind: "narration", actorId: id, witnesses: [id], consequence: true,
+    }),
     log: (actor, want, owner) =>
       addLog(
         s,

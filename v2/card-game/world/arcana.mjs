@@ -34,6 +34,7 @@ import {
   firstFoolSlot,
   isArcanum,
   LISTENER,
+  MAX_QUESTS,
   owesGiving,
   recordOf,
   rewardPending,
@@ -1084,6 +1085,8 @@ export function validArcana(s) {
           "offer",
           "paid",
           "proved",
+          "questCount",
+          "readings",
           "sale",
           "spread",
         ].includes(key),
@@ -1108,6 +1111,11 @@ export function validArcana(s) {
       (record.spread === undefined || validSpread(record.spread)) &&
       (record.need === undefined || validNeed(record.need)) &&
       (record.done === undefined || validDone(record.done)) &&
+      (record.questCount === undefined
+        ? record.readings === undefined
+        : Number.isSafeInteger(record.questCount) && record.questCount >= 1 &&
+          record.questCount <= MAX_QUESTS && validLevel(record.readings) &&
+          record.readings <= arcanaLevel(s, id)) &&
       validJourney(s, record) && validOffer(record) &&
       validList(record.did) &&
       validList(record.proved)
