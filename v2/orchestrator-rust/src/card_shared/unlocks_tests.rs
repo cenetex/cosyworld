@@ -116,9 +116,11 @@ fn a_new_passkey_has_only_vale_and_its_first_world_hides_one_of_the_others() {
 fn a_locked_avatar_cannot_be_claimed_or_given_a_world() {
     let (_path, mut c) = open();
     let id = found(&mut c, "ann", "vale").unwrap();
-    let refused = run(&mut c, &id, "bob", &body("claim", Some("mara"))).unwrap_err();
-    assert!(refused.contains("Mara is still hidden"), "{refused}");
-    assert!(found(&mut c, "bob", "mara")
+    let w = full_store::world(&c, &id, now()).unwrap();
+    let hidden = w.game["hidden"]["actor"].as_str().unwrap().to_string();
+    let refused = run(&mut c, &id, "bob", &body("claim", Some(&hidden))).unwrap_err();
+    assert!(refused.contains("still hidden"), "{refused}");
+    assert!(found(&mut c, "bob", &hidden)
         .unwrap_err()
         .contains("still hidden"));
     run(&mut c, &id, "bob", &body("claim", Some("vale"))).unwrap_err();
