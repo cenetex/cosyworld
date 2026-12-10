@@ -19,13 +19,12 @@ fn a_card_lists_its_missing_drawings_in_order() {
     };
     assert_eq!(
         keys(&game),
-        ["form-rare", "sleep", "hold-torch-not-lit", "strike", "hit"]
+        ["sleep", "hold-torch-not-lit", "strike", "hit"]
     );
     let mut lit = game.clone();
     lit["items"]["torch"]["lit"] = json!(true);
-    lit["actors"]["kid"]["level"] = json!(2);
     assert_eq!(keys(&lit), ["sleep", "hold-torch-lit", "strike", "hit"]);
-    let words = &slots(&packs, "kid", ("avatar", false), kid, &game, &|_| true)[2].1;
+    let words = &slots(&packs, "kid", ("avatar", false), kid, &game, &|_| true)[1].1;
     assert!(words.contains("Torch (not lit). A torch."));
     let (is_avatar, rock, _) = card(&packs, "", "rock").unwrap();
     assert_eq!(
@@ -65,7 +64,7 @@ fn a_pack_of_reference_paintings_opens_the_base_slots() {
 }
 
 #[test]
-fn items_and_places_take_a_slot_for_the_tier_they_reached() {
+fn manual_drawing_only_offers_base_item_and_location_art() {
     let packs = json!([{"id":"school","avatars":{},
         "items":{"book":{"name":"Book","art":"c.webp"},"gem":{"name":"Gem","art":"g.webp","startLevel":11}},
         "places":{"yard":{"name":"Yard","backdrop":"y.webp"},"shed":{"name":"Shed"}}}]);
@@ -79,10 +78,10 @@ fn items_and_places_take_a_slot_for_the_tier_they_reached() {
             .collect()
     };
     assert_eq!(card(&packs, "", "yard").unwrap().0, "location");
-    assert_eq!(keys("book"), ["form-epic"]);
-    assert_eq!(keys("gem"), ["form-rare"]);
-    assert_eq!(keys("yard"), ["form-rare"]);
-    assert_eq!(keys("shed"), ["art", "form-uncommon"]);
+    assert!(keys("book").is_empty());
+    assert!(keys("gem").is_empty());
+    assert!(keys("yard").is_empty());
+    assert_eq!(keys("shed"), ["art"]);
     let plain = json!({});
     let (kind, data, _) = card(&packs, "", "book").unwrap();
     assert!(slots(&packs, "book", (kind, false), data, &plain, &|_| true).is_empty());

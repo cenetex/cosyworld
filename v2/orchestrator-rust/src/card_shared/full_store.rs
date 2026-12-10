@@ -317,6 +317,7 @@ pub(super) fn commit_play(
     let result = w.apply(&command)?;
     if command["op"] == "play" {
         super::grave_ritual::played(c, &mut w.game, before, &mut command)?;
+        super::art_dynamic::enqueue_earned(c, &result["earnedTierArt"])?;
     }
     if let Some(surface) = surface {
         command["surface"] = surface;
@@ -328,9 +329,6 @@ pub(super) fn commit_play(
         let Ok(a) = actor_index(command["actor"].as_str().unwrap_or_default()) else {
             return Ok((result, None));
         };
-        if let Err(error) = super::art_draw::enqueue_earned(c, &result["earnedPortraits"]) {
-            tracing::warn!(%error, "could not queue a tier portrait");
-        }
         // Passkeys retain all upgrades from a play, including gifts or trades to other travelers (#1873).
         for seat in 0..8 {
             let kept = super::bindings::holder(c, id, seat).and_then(|holder| match holder {

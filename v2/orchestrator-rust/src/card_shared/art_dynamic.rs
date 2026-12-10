@@ -21,6 +21,46 @@ pub(super) fn enqueue(
     Ok(())
 }
 
+pub(super) fn enqueue_earned(c: &Connection, earned: &Value) -> Result<()> {
+    let allowed = art::setting("COSYWORLD_ART_PACKS");
+    for entry in earned.as_array().into_iter().flatten() {
+        let Some(card) = entry["card"].as_str() else {
+            continue;
+        };
+        let Some(tier @ ("uncommon" | "rare" | "epic" | "legendary" | "mythic")) =
+            entry["tier"].as_str()
+        else {
+            continue;
+        };
+        let Some(kind) = entry["kind"].as_str() else {
+            continue;
+        };
+        if card == super::grave_ritual::CARD
+            || (!allowed.is_empty() && !allowed.split(',').any(|pack| entry["pack"] == pack.trim()))
+        {
+            continue;
+        }
+        let direction = match kind {
+            "avatar" => "Keep the same face, recognizable clothing, and full-body pose. Reflect their growth in the details of their clothing and equipment.",
+            "item" => "Keep the same silhouette, material, and function. Show how it has been used and refined through play.",
+            "location" => "Keep the same composition, landmarks, and setting. Show a lived-in place with new traces of activity and care.",
+            _ => continue,
+        };
+        enqueue(
+            c,
+            card,
+            &format!("form-{tier}"),
+            art_draw::current_revision(card),
+            kind,
+            &entry["definition"],
+            &format!(
+                "Redraw the same subject as they reach the {tier} tier. {direction} No lettering."
+            ),
+        )?;
+    }
+    Ok(())
+}
+
 fn lease(
     c: &mut Connection,
     now: i64,
@@ -113,11 +153,7 @@ pub(super) fn start(state: &AppState) {
                     continue;
                 }
             };
-            let subject = if card == super::grave_ritual::CARD && job.0 == "location" {
-                crate::routes::SharedArtKind::GraveLandscape
-            } else {
-                crate::routes::SharedArtKind::Card(job.0)
-            };
+            let subject = crate::routes::SharedArtKind::Earned(job.0);
             let painted = art_draw::paint(&state, "dynamic-art", &card, &job, subject).await;
             if let Err(error) = &painted {
                 tracing::warn!(%error, %card, slot=%job.2, "dynamic card drawing deferred");
@@ -139,8 +175,73 @@ pub(super) fn start(state: &AppState) {
 
 #[cfg(test)]
 mod tests {
+    use super::super::{full_store, full_world::World, store};
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn two_hosted_worlds_earn_one_shared_item_painting() {
+        let mut c = store::open(std::path::Path::new(":memory:")).unwrap();
+        full_store::schema(&c).unwrap();
+        let gem = "wilderness-emerald";
+        let fragment = "wilderness-emerald-fragment";
+        let now = 86_400_000;
+        for (index, seed) in [11, 29].into_iter().enumerate() {
+            let id = format!("{seed:032x}");
+            let mut w = World::seeded(None, Some(seed)).unwrap();
+            w.claimed[0] = 1;
+            w.present[0] = 1;
+            w.game.as_object_mut().unwrap().remove("opening");
+            w.game["actors"]["vale"]["place"] = json!("attic");
+            w.game["items"][gem]["holder"] = json!("attic");
+            w.game["items"][gem]["level"] = json!(5);
+            w.game["items"][fragment]["holder"] = json!("vale");
+            w.game["usedUp"]
+                .as_array_mut()
+                .unwrap()
+                .retain(|item| item != gem && item != fragment);
+            store::create(&c, &id, "owner", now).unwrap();
+            full_store::seed(&c, &id, &w, "tier-art-test", now).unwrap();
+
+            let view = w.project(0).unwrap();
+            let fuse = view["actions"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|a| a["kind"] == "fuse" && a["target"] == gem)
+                .expect("the traveler can fuse the fragment into the gem");
+            let command = json!({"op": "play", "actor": "vale", "action": fuse});
+            full_store::commit_play(&c, &id, &mut w, command, None, now).unwrap();
+            assert_eq!(w.game["items"][gem]["level"], 6);
+            if index == 0 {
+                let (owner, card, job) = lease(&mut c, now, 4).unwrap().unwrap();
+                assert_eq!(
+                    (card.as_str(), job.0, job.2.as_str()),
+                    (gem, "item", "form-uncommon")
+                );
+                assert!(job.1["art"].as_str().is_some());
+                art::finish(
+                    &c,
+                    &owner,
+                    &card,
+                    &job.2,
+                    job.5,
+                    job.4,
+                    Some("shared-emerald"),
+                );
+            }
+        }
+        let paintings = art::drawn(&c).unwrap();
+        assert_eq!(paintings.len(), 1);
+        assert_eq!(paintings[0].2, "shared-emerald");
+        assert!(lease(&mut c, now + 600_001, 4).unwrap().is_none());
+        let attempts: i64 = c
+            .query_row("SELECT used FROM card_dynamic_art_attempts", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(attempts, 1);
+    }
 
     #[test]
     fn restarts_share_the_attempt_cap_and_late_workers_cannot_replace_a_retry() {

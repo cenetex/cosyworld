@@ -11,6 +11,7 @@ const RULES = [
   "adaptive-learning.mjs",
   "boardyai.mjs",
   "conversation.mjs",
+  "earned-tier-art.mjs",
   "elysium-models.mjs",
   "held-item.mjs",
   "lamp-refuel.mjs",
