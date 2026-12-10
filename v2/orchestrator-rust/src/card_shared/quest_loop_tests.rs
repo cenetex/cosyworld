@@ -306,12 +306,19 @@ fn three_room_lamp_replays_dark_travel_and_exhaustion() {
     assert_eq!(world.game["items"]["lamp"]["lit"], false);
     choose(&mut world, json!("lamp"));
     assert_eq!(world.game["items"]["lamp"]["fuelRooms"], 2);
-    for (place, remaining) in [("station", 1), ("pond", 0)] {
+    for (place, remaining, lit) in [
+        ("station", 2, false),
+        ("pond", 1, true),
+        ("station", 1, false),
+        ("pond", 0, false),
+        ("station", 0, false),
+    ] {
         let step = play(&world, |a| a["kind"] == "move" && a["target"] == place);
         commit(&mut world, step);
         assert_eq!(world.game["items"]["lamp"]["fuelRooms"], remaining);
-        assert_eq!(world.game["items"]["lamp"]["lit"], remaining > 0);
+        assert_eq!(world.game["items"]["lamp"]["lit"], lit);
     }
+    assert!(play_missing(&world, |a| a["kind"] == "move" && a["target"] == "pond"));
     c.execute("DELETE FROM card_full_checkpoints WHERE world=?", [&id])
         .unwrap();
     drop(c);
