@@ -52,6 +52,10 @@ try {
     const table = `weather-${width}`;
     const key = `cosyworld.reflected-shore.v1.${table}`;
     await page.addInitScript(() => {
+      const context = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, options) {
+        return context.call(this, type, type === "webgl" ? { ...options, preserveDrawingBuffer: true } : options);
+      };
       localStorage.setItem("cosyworld.dialogue.sound", "off");
       localStorage.setItem(
         "cosyworld.room-music",
@@ -443,9 +447,13 @@ try {
       const light = await page.locator("#stage").evaluate(async (stage) => {
         const { stageLight } = await import("/card-game/stage-light-view.mjs");
         const { light, pools, vignette } = stageLight(stage);
-        return { brightness: light, fixtures: pools.filter(p => p.on > 0).length,
-          vignette, cssVignette: stage.style.getPropertyValue("--tod-vignette"),
-          trail: stage.style.getPropertyValue("--trail-darkness") };
+        return {
+          brightness: light,
+          fixtures: pools.filter(pool => pool.on > 0).length,
+          vignette,
+          cssVignette: stage.style.getPropertyValue("--tod-vignette"),
+          trail: stage.style.getPropertyValue("--trail-darkness"),
+        };
       });
       assert(light.brightness > 0.8 && light.brightness < 1);
       assert.equal(light.fixtures, 2);
