@@ -103,7 +103,8 @@ describe("the Listener", () => {
   });
 
   it("keeps an offer for a traveler who walks away and returns", () => {
-    let world = beside(call(createWorld({ seed: 5 })));
+    let world = act(createWorld({ seed: 5 }), { kind: "take", item: "lamp" });
+    world = call(act(world, { kind: "move", target: "pond" }));
     world = act(world, (a) => a.kind === "talk" && a.target === ID);
     world = reload(act(world, (a) => a.kind === "move" && a.target === "station"));
     expect(listenerOffer(world, "vale")).toBeNull();
