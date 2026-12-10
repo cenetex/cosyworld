@@ -55,6 +55,7 @@ const RULES = [
   "pond-lamp-loan.mjs",
   "quest-call.mjs", // rules 207: crossing completion and sourced call facts
   "quest-deck.mjs",
+  "quest-ideas.mjs",
   "quest-learn.mjs",
   "radio-item.mjs",
   "reflections.mjs",
