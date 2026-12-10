@@ -311,7 +311,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
     if (places[id])
       return result(
         id === here
-          ? fixturesOn(id, actions)[0] || wait
+          ? fixturesOn(id, actions)[0] || find("expedition", null, id) || wait
           : find("move", null, id) ||
               find("course", null, id) ||
               find("expedition", null, id) ||
