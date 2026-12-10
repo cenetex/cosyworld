@@ -288,20 +288,42 @@ async fn authoring_auth_grounding_and_gateway_use_transient_source() {
     picture["basis"] = json!("[\"vale\",2,null,2]");
     assert_eq!(image_request(picture.clone()).await.0, 200);
     let changes = "Carve the guard’s Ash Spear into the grave marker.";
-    crate::routes::draw_card_art(
-        &state,
-        "dynamic-art",
-        crate::routes::SharedArtKind::GraveLandscape,
-        "The grave at the Hollow.".into(),
-        changes.into(),
-        None,
-        "grave-test".into(),
-    )
-    .await
-    .unwrap();
+    let draw_grave = |reference| {
+        crate::routes::draw_card_art(
+            &state,
+            "dynamic-art",
+            crate::routes::SharedArtKind::GraveLandscape,
+            "The grave at the Hollow.".into(),
+            changes.into(),
+            reference,
+            "grave-test".into(),
+        )
+    };
+    assert_eq!(draw_grave(None).await.unwrap(), clean);
     let landscape = seen.lock().unwrap().last().unwrap().clone();
     assert!(landscape["prompt"].as_str().unwrap().contains(changes));
     assert!(landscape["input_references"].is_null());
+
+    let mut dated = output.clone();
+    dated["model"] = json!("openai/gpt-image-2.6-flare-20261104");
+    *outcome.lock().unwrap() = (StatusCode::OK, dated.clone(), "stop");
+    let source = || Some((clean.clone(), "image/png".to_string()));
+    assert_eq!(draw_grave(source()).await.unwrap(), clean);
+    let landscape = seen.lock().unwrap().last().unwrap().clone();
+    assert_eq!(landscape["model"], model);
+    assert_eq!(landscape["aspect_ratio"], "3:2");
+    assert_eq!(landscape["background"], "opaque");
+    assert_eq!(landscape["output_format"], "png");
+    assert_eq!(
+        landscape["input_references"][0]["image_url"]["url"],
+        format!("data:image/png;base64,{}", BASE64.encode(&clean))
+    );
+    dated["model"] = json!("openai/gpt-image-2.6-flare-20261105");
+    *outcome.lock().unwrap() = (StatusCode::OK, dated, "stop");
+    assert_eq!(
+        draw_grave(source()).await.unwrap_err(),
+        "image_model_unexpected"
+    );
     for (status, output, expected) in [
         (
             StatusCode::OK,
@@ -317,7 +339,7 @@ async fn authoring_auth_grounding_and_gateway_use_transient_source() {
         *outcome.lock().unwrap() = (status, output, "stop");
         assert_eq!(image_request(picture.clone()).await.0, expected);
     }
-    assert_eq!(seen.lock().unwrap().len(), before_images + 5); // Each image attempts once.
+    assert_eq!(seen.lock().unwrap().len(), before_images + 7); // Each image attempts once.
     for suffix in ["", "-wal"] {
         let bytes = std::fs::read(format!("{}{suffix}", path.display())).unwrap_or_default();
         assert!(!String::from_utf8_lossy(&bytes).contains("blue lantern"));
