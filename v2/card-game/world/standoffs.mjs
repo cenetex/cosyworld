@@ -1,20 +1,21 @@
 import forest from "../forest.json" with { type: "json" };
 import { controlledByHuman, humanPresent } from "../human-cast.mjs";
-import { levelTier } from "../level-tiers.mjs";
+import { isNight, levelTier } from "../level-tiers.mjs";
 import { entityTierOf, grantTieredLevels, raiseItemLevel } from "./ecosystem.mjs";
 import { isDoomCard } from "./prophecy.mjs";
 import { guardShields, ownsGuardShield, shieldOfGuard, wearsShield } from "../guard-shields.mjs";
 import { avoidsStandoffs, entityActive, packActorIds, packPeople } from "../pack-registry.mjs";
 import { markCrossed, runHash } from "../pack-rules.mjs";
 import { isCourse, moveTransport } from "../pack-transport.mjs";
-import { arriveAt, guardPost, wayLifted } from "../resident-guard.mjs";
+import { guardPost, wayLifted } from "../resident-guard.mjs";
 import { gateGuardIds, gatePost } from "../gate-presence.mjs";
 import { factions, membersOf } from "../faction.mjs";
 import { hostile } from "./factions.mjs";
 import { rangeOf } from "../resident-home.mjs";
 import { levelOf } from "../want.mjs";
 import { nameOf, theName, things } from "./catalog.mjs";
-import { visibleExits } from "./geography.mjs";
+import { arriveByRoad, exits, visibleExits } from "./geography.mjs";
+import { lampNeeded } from "./trail-light.mjs";
 import { homeOf } from "./home.mjs";
 import { carried as carriedItems, rootHolder } from "./items.mjs";
 import { guestHarmed } from "./office.mjs";
@@ -205,8 +206,9 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
   else defeats[loser] = lossCount;
   const outcome = sentHome ? "sent-home" : "yield";
   const sealedHere = Boolean(packPeople[loser]?.sealed?.at === here && !s.packs?.[packPeople[loser].packId]?.met?.[loser]);
+  const retreatExits = isNight(s) && lampNeeded(s, here) ? exits : visibleExits;
   const to = sealedHere ? null : knocked ? post.to : sentHome ? home
-    : visibleExits(s, here, loser).find((next) => !isCourse(s, here, next, loser));
+    : retreatExits(s, here, loser).find((next) => !isCourse(s, here, next, loser));
   // The loser leaves the battle; it ends with one combatant left or the
   // disputed item let go.
   leaveBattle(s, c, loser);
@@ -222,10 +224,11 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
   // A retreat walks an open path; being sent home crosses nothing.
   if (!sentHome) {
     markCrossed(s, here, to);
-    arriveAt(s.actors[loser], here, to);
+    arriveByRoad(s, loser, here, to);
   } else {
     s.actors[loser].place = to;
     delete s.actors[loser].cameFrom;
+    delete s.actors[loser].returnTrail;
   }
   moveTransport(s, here, to);
   // A resident pushed from home walks back to it (rules 100).

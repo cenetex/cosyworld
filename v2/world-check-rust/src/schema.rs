@@ -34,7 +34,23 @@ pub(crate) struct Hub {
 pub(crate) struct Group {
     pub name: String,
     pub packs: Vec<String>,
-    pub reached_by: Option<String>,
+    pub reached_by: Option<EntryGroups>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(untagged)]
+pub(crate) enum EntryGroups {
+    One(String),
+    Any(Vec<String>),
+}
+
+impl EntryGroups {
+    pub(crate) fn names(&self) -> &[String] {
+        match self {
+            Self::One(group) => std::slice::from_ref(group),
+            Self::Any(groups) => groups,
+        }
+    }
 }
 
 #[derive(Deserialize, JsonSchema)]

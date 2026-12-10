@@ -79,10 +79,8 @@ async function waitingFor(page, id) {
     nameOf(id),
   );
   assert.equal(await page.locator("#dialogue-text").innerText(), "");
-  assert.doesNotMatch(
-    await page.locator(".dialogue").innerText(),
-    /Thinking|Stop waiting/,
-  );
+  await page.locator("#reply-status").waitFor();
+  assert.doesNotMatch(await page.locator("#speech-row").innerText(), /Thinking|Stop waiting/);
 }
 async function reviewsEarlierLine(page, id) {
   for (
@@ -100,6 +98,7 @@ async function reviewsEarlierLine(page, id) {
     await page.locator("#dialogue-text").innerText(),
     "An earlier line.",
   );
+  assert.equal(await page.locator("#reply-status").isVisible(), false);
   await page.getByRole("button", { name: /^Return to live dialogue/ }).click();
   await waitingFor(page, id);
 }
@@ -114,7 +113,8 @@ async function keepsReply(page, text, tap = true) {
     text,
   );
   assert.equal(await page.locator("#speech-hint").textContent(), "");
-  assert.doesNotMatch(await page.locator(".dialogue").innerText(), /Thinking/);
+  await page.locator("#reply-status").waitFor();
+  assert.doesNotMatch(await page.locator("#speech-row").innerText(), /Thinking/);
   const before = await page.locator("#speech-row").innerText();
   assert.equal(await page.locator("#dialogue-text").innerText(), text);
   assert.equal(await page.locator("#story-status").isVisible(), false);
@@ -254,6 +254,7 @@ async function localCheck(width, actor, kind, mode) {
     () =>
       document.querySelector("#speech-hint").textContent === "Tap to continue",
   );
+  assert.equal(await page.locator("#reply-status").isVisible(), false);
   assert.equal(await page.locator("#dialogue-text").innerText(), words(actor));
   await page.waitForTimeout(200);
   assert.equal(await page.locator("#dialogue-text").innerText(), words(actor));

@@ -194,7 +194,7 @@ const localRoutePlays = (index) =>
       ["move", "pond"], ["hold", "cloth"]],
     // Carry the Thermos to the station first. That leaves room for the
     // key and lamp on the last trip from the shore.
-    33: [["take", "lamp"], ["take", thermos], ["move", "station"], ["drop", thermos],
+    33: [["take", "lamp"], ["take", thermos], ["hold", "lamp"], ["move", "station"], ["drop", thermos],
       ["hold", "lamp"], ["move", "pond"]],
     // Vale keeps the lamp and stores the Glass in the kitchen until the
     // Thermos reaches the window, and leave the Station Key inside the door.

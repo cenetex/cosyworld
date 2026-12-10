@@ -62,9 +62,10 @@ export function packToggleBlock(s, id, actor) {
   // Anyone in a fight's `resolve` is in it, joiners too (as standoffFor).
   if ((s.standoffs || []).some((c) => Object.hasOwn(c.resolve || {}, actor)))
     return "Not during a fight";
-  const off = s.disabledPacks || [],
-    via = GROUPS[id].reachedBy;
-  if (via && !groupAwake(off, via)) return `Reached by ${GROUPS[via].name}`;
+  const off = s.disabledPacks || [];
+  const parents = [].concat(GROUPS[id].reachedBy ?? []);
+  if (parents.length && !parents.some(parent => groupAwake(off, parent)))
+    return `Reached by ${parents.map(parent => GROUPS[parent].name).join(" or ")}`;
   if (off.includes(id)) return null;
   if (!ORDER.some((g) => groupAwake([...off, id], g)))
     return "One world pack stays on";
@@ -98,6 +99,7 @@ export function togglePack(s, action, actor, api) {
   for (const g of ORDER)
     if (groupAwake(off, g) && !groupAwake(next, g))
       for (const pack of GROUPS[g].packs) scatter(s, pack, api);
+  scatterWildernessLoot(s);
   return {
     text: `${name} goes quiet. Everyone and everything from elsewhere there is scattered.`,
   };
@@ -126,15 +128,29 @@ function scatter(s, pack, api) {
     if (mine(id) && s.actors[top] && !mine(top))
       item.holder = s.actors[top].place;
   }
-  // People from elsewhere: players to the first way out, the rest spread.
-  for (const [id, a] of byId(s.actors))
-    if (!mine(id) && mine(a.place) && entityEnabled(s, id, true)) {
-      const withOffer = id === "listener" && Object.values(s.actors).some(
-        (traveler) => traveler.arcana?.offer === a.place,
-      );
-      relocateActor(s, id, api.want.player(id) || withOffer ? spots[0] : spot());
-      delete a.sleeping;
-    }
+  const trailExits = new Map();
+  const recordTrailExit = (id, room, origin) => {
+    if (!room || s.actors[id]?.place !== room) return;
+    let exit = null;
+    if (mine(origin)) exit = spots[0];
+    else if (mine(room) && spots.includes(origin)) exit = origin;
+    trailExits.set(id, exit);
+    if (exit) trailExits.set(room, exit);
+  };
+  for (const [id, trip] of Object.entries(s.wilderness?.active ?? {}))
+    recordTrailExit(id, trip.stops[trip.depth - 1]?.room, trip.from);
+  for (const [id, visit] of Object.entries(s.wilderness?.rescuing ?? {}))
+    recordTrailExit(id, visit.room, visit.from);
+  for (const [id, a] of byId(s.actors)) {
+    const exit = trailExits.get(trailExits.has(id) ? id : a.place);
+    if (mine(id) || !entityEnabled(s, id, true) || !(mine(a.place) || exit)) continue;
+    if (!mine(a.place) && packIdOf(id) === packIdOf(a.place) && !s.invitedPlaces?.[id]?.includes(a.place)) continue;
+    const withOffer = id === "listener" && Object.values(s.actors).some(
+      (traveler) => traveler.arcana?.offer === a.place,
+    );
+    relocateActor(s, id, exit ?? (api.want.player(id) || withOffer ? spots[0] : spot()));
+    delete a.sleeping;
+  }
   // Things from elsewhere held in the pack: to whoever from elsewhere
   // carries the holder, or where its person stands outside it (F10), else
   // spread.

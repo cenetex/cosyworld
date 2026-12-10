@@ -147,7 +147,6 @@ import {
 const startDwell = (s, id) => dwellRule.on && startDwellNow(s, id);
 import {
   guardOf,
-  arriveAt,
   openGateOnTalk,
   settleGuards,
 } from "./resident-guard.mjs";
@@ -188,6 +187,7 @@ export { rootHolder, itemPlace, shining };
 export const carried = (s, actor) => carriedItems(s, actor, ids);
 import { reflectionOpen, senses, sensesFor } from "./world/senses.mjs";
 export { reflectionOpen, senses, sensesFor };
+import { arriveByRoad } from "./world/geography.mjs";
 import { placeText, exits, sealedWays, visibleExits } from "./world/geography.mjs";
 export { placeText, exits, sealedWays };
 import {
@@ -547,7 +547,7 @@ function travelParty(s, actors, destination) {
     if (own && own.home.id === from && s.items[own.item.id]?.holder === actor)
       s.items[own.item.id].holder = from;
     if (through) s.actors[actor].crossed += 1;
-    arriveAt(s.actors[actor], from, destination);
+    arriveByRoad(s, actor, from, destination);
     // A resident that arrives stays a while (rules 133).
     if (!controlledByHuman(s, actor) && !transportPlace(destination) &&
       (joined || [wantPlace(s, actor) ?? destination, homeOf(actor, s)].includes(destination)))

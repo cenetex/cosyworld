@@ -36,10 +36,10 @@ export function argosPaintingWorld(place, account, night) {
 export function shipPaintingWorld(phase, night) {
   let world = createWorld();
   world.actors.vale.place = "pond";
-  world = atNight(world, night);
   summonTransport(world, "greek-ship", "pond");
   world.crossings["pond-greek-harbor"].discovered = true;
   world = paintedStep(world, "move", { target: "greek-ship" });
+  world = atNight(world, night);
   if (phase !== "docked")
     world = paintedStep(world, "course", { target: "greek-harbor" });
   if (phase === "arrived") world = paintedStep(world, "wait");

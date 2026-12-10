@@ -66,7 +66,9 @@ export function readingFor(world, actor, milestones = tarotTierHistory(world, ac
 
 export function dreamHandChoices(world, actor, tarots) {
   const choices = tarots.filter(card => card.choice && card.dream);
-  const reading = world.actors[actor].arcana?.readings || 0;
+  const record = world.actors[actor].arcana;
+  if (choices.length && record?.spread?.[choices[0].index]?.tierLevel) return choices;
+  const reading = record?.readings || 0;
   return shuffleJourney(choices, key => runHash(world, `dream-hand:${actor}:${reading}:${key}`));
 }
 

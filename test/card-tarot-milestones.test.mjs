@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, legalActions, play, validateWorld } from "../v2/card-game/world.mjs";
+import { dreamHandChoices } from "../v2/card-game/listener-reading.mjs";
+import { levelCards } from "../v2/card-game/quest-card.mjs";
 import { acceptTarot, discardTarot, offerDreamReading, tarotFinalReflection, tarotRewardDue, tarotTierHistory } from "../v2/card-game/world/arcana.mjs";
 import { questThreshold, recordQuestCompletion, STARTER } from "../v2/card-game/world/arcana-record.mjs";
 
@@ -37,7 +39,7 @@ const choose = (s, id = "vale") => s.actors[id].arcana.spread?.filter(card => ca
 const reload = s => decodeSave(encodeSave(s));
 
 describe("the Listener's six tarot milestones", () => {
-  it("counts qualifying quests, then guarantees the Fool on level three's Sleep", () => {
+  it("counts qualifying quests, then deals the Fool face up on level three's Sleep", () => {
     let s = traveler();
     for (let i = 0; i < 5; i++) recordQuestCompletion(s, "vale");
     expect(tarotRewardDue(s, "vale")).toBeNull();
@@ -45,7 +47,8 @@ describe("the Listener's six tarot milestones", () => {
     expect(choose(before)).toEqual([]);
     expect(recordQuestCompletion(s, "vale")).toBe(true);
     s = sleep(s);
-    expect(choose(s)).toEqual([{ card: STARTER, choice: true, dream: true, face: "up", tierLevel: 3 }]);
+    expect(choose(s).map(slot => slot.face)).toEqual(["up", "down", "locked"]);
+    expect(choose(s)[0]).toMatchObject({ card: STARTER, tierLevel: 3 });
     const pick = legalActions(s, "vale").find(action => action.label === "Dream The Fool");
     s = play(s, pick, s.revision, "vale").state;
     const collect = legalActions(s, "vale").find(action => action.label === "Collect");
@@ -59,8 +62,50 @@ describe("the Listener's six tarot milestones", () => {
     mara.arcana = { proved: [], did: [], questCount: 6, readings: 0 };
     mara.sleeping = { since: s.turn };
     expect(offerDreamReading(s, "mara", () => {})).toBe(true);
-    expect(choose(s, "mara").map(slot => slot.card)).toEqual([STARTER]);
+    expect(choose(s, "mara").map(slot => slot.face)).toEqual(["up", "down", "locked"]);
+    expect(choose(s, "mara")[0].card).toBe(STARTER);
     expect(tarotTierHistory(s, "vale")).toEqual([{ level: 3, card: STARTER }]);
+  });
+
+  it("upgrades only an unchosen single-Fool save and keeps the same cards on reload", () => {
+    let s = traveler();
+    atLevel(s, 3);
+    s = sleep(s);
+    const offered = structuredClone(choose(s));
+    s.actors.vale.arcana.spread = [offered[0]];
+    s = reload(s);
+    expect(choose(s)).toEqual(offered);
+    expect(choose(reload(s))).toEqual(offered);
+    expect(s.actors.vale.arcana.readings).toBe(0);
+    acceptTarot(s, "vale", 0);
+    expect(reload(s).actors.vale.arcana.spread).toEqual([
+      { card: STARTER, face: "reward", dream: true, tierLevel: 3 },
+    ]);
+  });
+
+  it.each(["down", "locked"])("keeps the first %s choice as its own quest and credits it only once", face => {
+    let s = traveler();
+    atLevel(s, 3);
+    s = sleep(s);
+    const index = choose(s).findIndex(slot => slot.face === face);
+    const { card } = choose(s)[index];
+    expect(acceptTarot(s, "vale", index)).toBe(true);
+    s = reload(s);
+    expect(s.actors.vale.arcana.spread).toMatchObject([{ card, face: face === "down" ? "up" : "locked", tierLevel: 3 }]);
+    expect(s.actors.vale.arcana.tierTarots).toEqual({});
+    expect(acceptTarot(s, "vale", 0)).toBe(false);
+    expect(tarotRewardDue(s, "vale")).toBeNull();
+    // Settlement marks a dream quest as a reward when its proof is met.
+    Object.assign(s.actors.vale.arcana.spread[0], { face: "reward", done: true });
+    expect(acceptTarot(s, "vale", 0)).toBe(true);
+    s = reload(s);
+    expect(tarotTierHistory(s, "vale")).toEqual([{ level: 3, card }]);
+    expect(s.actors.vale.arcana.foolAt).toBeUndefined();
+    expect(choose(sleep(s))).toEqual([]);
+    atLevel(s, 6);
+    s = sleep(s);
+    expect(choose(s).map(slot => slot.face)).toEqual(["up", "down", "locked"]);
+    expect(choose(s).every(slot => slot.card !== card)).toBe(true);
   });
 
   it("deals one distinct tarot per later tier and stops after a final reflection", () => {
@@ -69,7 +114,10 @@ describe("the Listener's six tarot milestones", () => {
     for (const level of [3, 6, 11, 15, 19, 21]) {
       atLevel(s, level);
       s = sleep(s);
-      expect(choose(s)).toHaveLength(level === 3 ? 1 : 3);
+      expect(choose(s).map(slot => slot.face)).toEqual(["up", "down", "locked"]);
+      const shown = dreamHandChoices(s, "vale", levelCards(s));
+      expect(shown.map(slot => slot.face)).toEqual(["up", "down", "locked"]);
+      expect(shown.map(slot => slot.target)).toEqual([choose(s)[0].card, null, null]);
       expect(choose(s).every(slot => !ids.has(slot.card) && slot.tierLevel === level)).toBe(true);
       const picked = choose(s)[0].card;
       const record = s.actors.vale.arcana;

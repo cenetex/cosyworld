@@ -63,6 +63,7 @@ export {
   rescueGuard,
   wildernessGateExits,
   wildernessDoorNeedsLamp,
+  wildernessDoorOpen,
 } from "./world/wilderness.mjs";
 export {
   UNKNOWN,

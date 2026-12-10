@@ -288,6 +288,7 @@ function buildPackDoc() {
   const places = {};
   for (const room of WILDERNESS_ROOMS) {
     places[room.id] = {
+      biome: room.biome,
       name: room.name,
       text: room.text,
       persona: room.persona,
@@ -301,10 +302,10 @@ function buildPackDoc() {
     schemaVersion: 1,
     id: "wilderness",
     packId: "cosyworld.wilderness",
-    revision: 1,
+    revision: 6,
     name: "The Deep Wilderness",
     description:
-      "Twelve interconnected woodland trails, wildflower meadows, mountain lakes and snowy ridges beyond the Moonlit Trail, procedurally assembled from hand-inked storybook spritesheets.",
+      "Twelve interconnected woodland trails, wildflower meadows, mountain lakes and snowy ridges beyond the elemental doors. The orbs laid at a carving shape the trails behind it.",
     tone: "Quiet mountain air, weathered wood and moss, wide horizons and unhurried travel along old footpaths.",
     entry: WILDERNESS_ROOMS[0].id,
     itemTags: ["gem", "gem-fragment", "treasure"],
