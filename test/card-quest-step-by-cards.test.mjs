@@ -42,6 +42,8 @@ describe("a quest's step, by choosing its cards", () => {
   it("move, give, take and Hollow rites", () => {
     const s = createWorld();
     s.actors.vale.place = "station";
+    s.items.lamp.holder = "vale";
+    s.actors.vale.heldItem = "lamp";
     s.actors.vale.visited.push("pond");
     s.crossings["pond-greek-harbor"].discovered = true;
     const move = questStep(s, quest("place", "pond"), false).action;

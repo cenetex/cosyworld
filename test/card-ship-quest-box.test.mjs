@@ -65,7 +65,9 @@ it("shows an uncalled ship as a shut box at the near end of its crossing", () =>
 });
 
 it("words only what is still unmet", () => {
-  expect(lockWords(atDock({ lamp: call.from }), SHIP, all)).toBe(
+  const placed = act(atDock(), { kind: "drop", item: "lamp" });
+  expect(placed.items.lamp.lit).toBe(true);
+  expect(lockWords(placed, SHIP, all)).toBe(
     "Hold Black cloth",
   );
   const dark = atDock({ lamp: call.from });
