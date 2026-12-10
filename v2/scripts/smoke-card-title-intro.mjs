@@ -576,6 +576,7 @@ async function checkBlips() {
       "holding Enter keeps the current pace",
     );
     await page.keyboard.up("Enter");
+    await page.locator(".title-ack").waitFor({ state: "detached" });
     if (width === 390)
       await page.$eval(".title-intro > img", async (image) => {
         await Promise.all(
