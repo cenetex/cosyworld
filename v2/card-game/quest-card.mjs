@@ -1,5 +1,5 @@
 // Quest cards and earned tarot rewards read their presentation from the rules.
-import { CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, lightWords, questFactId, questIdeaId, tarotCardLevel } from "./rules.mjs";
+import { CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, questIdeaId, tarotCardLevel } from "./rules.mjs";
 import { crossings, groupOn, transports, transportScenery } from "./rules.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
@@ -140,9 +140,10 @@ export function offerWords(quest, known = () => true) {
     said.step?.verb === "give" &&
     (said === quest || said.step.to === quest.offer)
   ) {
-    const light = lightWords(said);
-    const item = light ? light + nameOf(said.target) : theName(said.target);
-    return `${source} asks for ${known(said.target) ? item : UNKNOWN.item}`;
+    if (!known(said.target)) return `${source} asks for ${UNKNOWN.item}`;
+    if (said.lit !== undefined)
+      return `${source} asks for ${said.lit ? "the lit " : "the dark "}${nameOf(said.target)}`;
+    return `${source} asks for ${theName(said.target)}`;
   }
   return `${source}: ${questCaption(quest, false, null, known)}`;
 }

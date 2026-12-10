@@ -3,7 +3,7 @@ import { authoredQuestStages, KNOWLEDGE_FACT_LIMIT, learnQuest, legacyQuestFactI
 import { consumable } from "./pack-registry.mjs";
 import { nameOf, people, places, theName, things } from "./world/catalog.mjs";
 import { stepGoal } from "./world/lock-goals.mjs";
-import { lightWords, wantWords } from "./world/want-words.mjs";
+import { wantWords } from "./world/want-words.mjs";
 
 export function questText(s, owner, want) {
   const who = nameOf(owner);
@@ -23,8 +23,9 @@ export function questText(s, owner, want) {
     return `${who} wants ${what} brought to ${nameOf(step.at)}.`;
   if (step?.verb === "give" && step.to !== owner)
     return `${who} wants ${what} given to ${nameOf(step.to)}.`;
-  const light = said.kind === "item" ? lightWords(said) : "";
-  return `${who} wants ${light ? light + nameOf(said.target) : what}.`;
+  if (said.kind === "item" && said.lit !== undefined)
+    return `${who} wants ${said.lit ? "the lit " : "the dark "}${nameOf(said.target)}.`;
+  return `${who} wants ${what}.`;
 }
 
 export function learnTold(s, owner, learner, want = s.actors[owner].want) {

@@ -5,7 +5,7 @@
     "v2/card-game/app.mjs": 2784,
     "v2/card-game/pack-schema.mjs": 1976,
     "v2/card-game/style.css": 3549,
-    "v2/card-game/world.mjs": 1353,
+    "v2/card-game/world.mjs": 1345,
     "v2/orchestrator-rust/src/account_auth.rs": 1743,
     "v2/orchestrator-rust/src/ai_gateway.rs": 1284,
     "v2/orchestrator-rust/src/ai_registry.rs": 1891,

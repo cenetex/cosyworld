@@ -119,4 +119,3 @@ it("restores Pip's light condition on reload and only records fulfillment for th
   expect(fact.ideaIds).toEqual([ideaId]);
   expect(deliveredLit.knowledge.known.vale[fact.id]).toMatchObject({ kind: "witnessed", eventSeq: give.seq });
 });
-

@@ -58,7 +58,6 @@ export {
   UNKNOWN,
   conditionWords,
   joinWants,
-  lightWords,
   kindOf,
   wantWords,
 } from "./world/want-words.mjs";
