@@ -221,6 +221,7 @@ export function createDialogueStack({
   }
 
   function presentPhase() {
+    if (sleepView.reading) return "revealing";
     const world = getWorld();
     if (getRestedChoice() !== choiceKey()) setRestedChoice(null);
     const packAsk = Boolean(packPrompt()),
@@ -707,11 +708,11 @@ export function createDialogueStack({
   function syncActionBeat() {
     const panel = actionPanelEl,
       front = speechRow,
-      show =
+      show = !sleepView.reading && (
         Boolean(getActionPanel()?.getBorrowedBeat()) ||
         (shownPhase !== "revealing" &&
           !getReviewing() &&
-          choiceInStack());
+          choiceInStack()));
     const drawn = Boolean(document.body.dataset.handExpanded);
     if (drawn) {
       syncLiveBeat();
@@ -720,7 +721,7 @@ export function createDialogueStack({
       else updateSpeechControls(reveal.pageComplete);
     }
     if (panel.hidden !== show) return;
-    if (!drawn) {
+    if (!drawn || sleepView.reading) {
       panel.hidden = !show;
       panel.parentElement.dataset.action = String(show);
       panel.parentElement.hidden &&= !show;

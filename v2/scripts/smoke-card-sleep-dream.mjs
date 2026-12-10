@@ -390,6 +390,14 @@ async function dreamSpread(width) {
     }, { save: encodeSave(world), seen: availableCards(world) });
     await page.addInitScript(() => {
       window.listenerEntrances = 0;
+      window.coveredDreamFrames = 0;
+      function checkFront() {
+        if (document.body?.hasAttribute("data-dream-reading") &&
+            (document.querySelector(".dialogue")?.dataset.action === "true" ||
+             document.querySelector("#speech-row")?.dataset.beat !== "dream")) window.coveredDreamFrames++;
+        requestAnimationFrame(checkFront);
+      }
+      requestAnimationFrame(checkFront);
       document.addEventListener("animationstart", (e) => {
         if (e.animationName !== "listener-dream-arrival") return;
         window.listenerEntrances++;
@@ -444,7 +452,8 @@ async function dreamSpread(width) {
     assert(await page.locator(".play-dock").isHidden());
     assert.equal(await listener.isVisible(), true);
     assert.equal(await listener.evaluate((el) => Number(getComputedStyle(el.closest(".portrait")).opacity)), 1);
-    assert.equal(await page.locator("#action-panel").isVisible(), false);
+    assert.equal(await page.locator("#action-beat").isVisible(), false);
+    assert.equal(await page.evaluate(() => window.coveredDreamFrames), 0);
     assert.equal(await page.evaluate(() => window.listenerEntrances), touch ? 0 : 1);
     await page.screenshot({ path: resolve(output, `dream-reading-${width}.png`) });
     const catcher = page.locator(".sleep-catcher");
