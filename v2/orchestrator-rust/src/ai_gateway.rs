@@ -11,7 +11,7 @@ mod error;
 mod image;
 
 #[path = "ai_gateway_spend.rs"]
-mod spend;
+pub(crate) mod spend;
 
 #[path = "ai_registry.rs"]
 mod registry;
