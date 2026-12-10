@@ -21,6 +21,14 @@ export const stageLight = (stage) => states.get(stage)?.light;
 const propPools = (stage, { lamp }) =>
   lamp ? [portableLampPool(stage)].filter(Boolean) : [];
 
+function paintWindows(stage, windows) {
+  const panes = windows.map((polygon) =>
+    `<polygon points="${polygon.replaceAll("%", "")}" />`
+  ).join("");
+  const glass = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none" fill="#10203b">${panes}</svg>`;
+  stage.style.setProperty("--outside-glass", panes ? `url("data:image/svg+xml,${encodeURIComponent(glass)}")` : "none");
+}
+
 function apply(stage, light) {
   const state = states.get(stage);
   const props = propPools(stage, state.options);
@@ -34,6 +42,8 @@ function apply(stage, light) {
   ].slice(0, 4);
   for (const [name, value] of Object.entries(lightStyle(light)))
     stage.style.setProperty(name, value);
+  if (state.options.windows.length)
+    stage.style.setProperty("--outside-night", String(nightness(light.hour)));
   stage.dataset.hour = String(Math.floor(light.hour));
   stage.dataset.period = light.period;
   stage.dataset.portableLight = String(props.length > 0);
@@ -77,6 +87,7 @@ export function renderStageLight(
     strength = 1,
     pools = [],
     sky = {},
+    windows = [],
     ease = true,
     tint = null,
     lamp = false,
@@ -140,11 +151,14 @@ export function renderStageLight(
       attributeFilter: ["style", "class"],
     });
   }
-  state.options = { turn, strength, pools, sky, ease, tint, lamp, trailDarkness };
+  if (windows.length || state.options?.windows.length) {
+    if (state.options?.windows !== windows) paintWindows(stage, windows);
+  }
+  state.options = { turn, strength, pools, sky, windows, ease, tint, lamp, trailDarkness };
   stage.style.setProperty("--trail-darkness", String(trailDarkness));
   state.followLayout();
   const lit = pools.map((pool) => Number(Boolean(pool.on)));
-  const key = JSON.stringify([pools, tint, lamp, trailDarkness]);
+  const key = JSON.stringify([pools, sky, windows, tint, lamp, trailDarkness]);
   if (state.turn === turn && state.strength === strength && state.key === key)
     return;
   const shown = state.shown ?? { turn, strength, lit };
