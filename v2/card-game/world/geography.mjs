@@ -110,7 +110,7 @@ function stepsToLight(s, from, first, actor) {
   return Infinity;
 }
 function unassistedExits(s, here, open, actor) {
-  if (here === "attic") return open;
+  if (!lighting || here === "attic") return open;
   if (transportPlace(here)) return open.filter(to => to === "pond" || isCourse(s, here, to, actor) || pathIsLit(s, to));
   const lit = open.filter(to => {
     if (here !== "station" && to === "attic") return true;

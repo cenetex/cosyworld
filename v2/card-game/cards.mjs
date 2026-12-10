@@ -1,5 +1,5 @@
 import { FAR_BANK, FARE, LANDING, aetherShade } from "./rules.mjs";
-import { carriesTravelLamp, hasTravelLight, wildernessDoorNeedsLamp, isWildernessRoom, visibleExits, journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
+import { carriesTravelLamp, hasTravelLight, pondLampLoanOpen, wildernessDoorNeedsLamp, isWildernessRoom, visibleExits, journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
@@ -266,7 +266,7 @@ function playFromHand(world, cards, available) {
       (wildernessDoorNeedsLamp(world, actor, dest) || (isWildernessRoom(here) && !hasTravelLight(world, actor) && journeyWays(world, actor).includes(dest)) ||
         (visibleExits(world, here, actor, true).includes(dest) && !exits(world, here, actor, null, true).includes(dest))))
     return { action: null, hint: here === "station" && dest === "pond" && world.actors.keeper.place === here &&
-      !world.crossings["pond-greek-harbor"]?.discovered && itemPlace(world, "lamp") === "pond"
+      pondLampLoanOpen(world) && itemPlace(world, "lamp") === "pond"
       ? "Talk to the keeper about the lamp at Black Pond." : DARK_TRAIL };
   if (
     cards.length < 2 ||

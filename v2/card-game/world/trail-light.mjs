@@ -7,12 +7,13 @@ import { locationWeather } from "../weather.mjs";
 import { packPlaces } from "../pack-registry.mjs";
 import { itemPlace, shining } from "./items.mjs";
 
-const litRoads = new Set(lighting.litRoads);
-const litClearings = new Set(lighting.litClearings);
-const exposed = new Set(lighting.exposed);
+const litRoads = new Set(lighting?.litRoads);
+const litClearings = new Set(lighting?.litClearings);
+const exposed = new Set(lighting?.exposed);
 
-export const alwaysDaylit = place => lighting.daylitPacks.includes(packPlaces[place]?.packId);
+export const alwaysDaylit = place => lighting?.daylitPacks.includes(packPlaces[place]?.packId) ?? false;
 export function unlitPath(world, place) {
+  if (!lighting) return false;
   const pack = packPlaces[place];
   if (alwaysDaylit(place)) return false;
   if (pack?.road) return !litRoads.has(place);

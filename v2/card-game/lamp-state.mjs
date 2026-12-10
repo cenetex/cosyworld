@@ -31,7 +31,7 @@ export function settleLamp(world) {
   const lamp = world.items.lamp,
     owner = rootHolder(world, "lamp"),
     place = itemPlace(world, "lamp"),
-    needsFlame = lampNeeded(world, place),
+    needsFlame = !lighting || lampNeeded(world, place),
     mayBurn = needsFlame || lighting.ritualFlames.includes(place);
   Object.assign(
     lamp,

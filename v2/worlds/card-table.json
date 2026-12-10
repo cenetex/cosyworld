@@ -96,7 +96,7 @@
           "kind": "item_flag",
           "field": "lit"
         },
-        "note": "Pouring oil adds fuel. Lighting is a separate action. The flame can run dry during the turn; the final state includes that change.",
+        "note": "Oil refills a dry lamp. Holding the lamp on a dark path lights it, and a new dark room costs oil. In a lit refuge the flame rests. Use the final flame state.",
         "values": {
           "true": {
             "fact": "The Lamp is burning now.",

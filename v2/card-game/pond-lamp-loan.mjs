@@ -10,10 +10,10 @@ export const owedPondLamp = (world) =>
 const mayBorrow = (world, actor) => humanPresent(world, actor) &&
   knowsFact(world, actor, "quest:keeper:pond") && !resentment(world, "moth", actor);
 
-const loanOpen = world => !world.crossings["pond-greek-harbor"]?.discovered && !owedPondLamp(world);
+export const pondLampLoanOpen = world => !world.crossings["pond-greek-harbor"]?.discovered && !owedPondLamp(world);
 
 export function stationLampErrand(world) {
-  if (!loanOpen(world)) return null;
+  if (!pondLampLoanOpen(world)) return null;
   const here = world.actors.moth.place, holder = world.items.lamp.holder;
   if (!(here === "pond" && (holder === "pond" || holder === "moth")) &&
       !(here === "station" && holder === "moth")) return null;
@@ -31,7 +31,7 @@ export function canBorrowPondLamp(world, actor, item, owner) {
     world.items.lamp.holder === owner &&
     ["station", "pond"].includes(world.actors[actor].place) &&
     world.actors.moth.place === world.actors[actor].place &&
-    mayBorrow(world, actor) && loanOpen(world)
+    mayBorrow(world, actor) && pondLampLoanOpen(world)
   );
 }
 
