@@ -6,10 +6,7 @@ import { wantWords } from "./world/want-words.mjs";
 import { validLampRoomFuel } from "./lamp-room-fuel.mjs";
 import { settleLamp } from "./lamp-state.mjs";
 import { refuelCarried, settleCarriedFuel } from "./lamp-refuel.mjs";
-import {
-  recordConversation,
-  settleCompany,
-} from "./conversation.mjs";
+import { hearShade, recordConversation, settleCompany } from "./conversation.mjs";
 import { authoredKnowledgeTopics, talkKnowledge } from "./world/talk-knowledge.mjs";
 export { applyTalkDisclosure } from "./world/talk-knowledge.mjs";
 import { pressureBeforeGive } from "./handover.mjs";
@@ -697,15 +694,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     });
     return;
   }
-  if (a.kind === "talk" && a.phase === "hear-shade") {
-    s.actors[a.actor].lastTalk = s.turn;
-    addLog(s, "World", a.text, {
-      kind: "action", verb: "talk", actorId: a.actor, targetId: a.target,
-      fromLocationId: here, locationId: here, witnesses: [...new Set([...witnesses, a.target])],
-    });
-    recordConversation(s, s.log.at(-1));
-    return;
-  }
+  if (a.kind === "talk" && a.phase === "hear-shade") return hearShade(s, a, here, witnesses, addLog);
   if (a.kind === "read") return readBook(s, a, witnesses, addLog);
   if (a.kind === "wait") {
     const asleep = Boolean(s.actors[a.actor].sleeping);

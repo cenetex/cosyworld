@@ -19419,116 +19419,6 @@
         "retires": []
       },
       {
-        "id": "act:greek-well-burial-water-supply",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-burial-performed,value=true)"
-            }
-          ]
-        },
-        "words": "greek-burial-performed is set",
-        "ids": "greek-burial-performed is set",
-        "latch": [
-          "flag(key=greek-burial-performed,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-anoint-polynices",
-            "greek-bury-polynices",
-            "greek-shroud-polynices",
-            "greek-shroud-polynices-woven"
-          ],
-          "flag": [
-            "greek-burial-performed",
-            "greek-polynices-anointed",
-            "greek-polynices-veiled"
-          ],
-          "item": [
-            "cloth",
-            "greek-agora-olives",
-            "greek-oil-flask",
-            "greek-shelter-blanket",
-            "greek-shovel",
-            "greek-wool-fillets"
-          ],
-          "resident": [
-            "greek-polynices-shade"
-          ],
-          "want": [
-            "greek-antigone",
-            "greek-polynices-shade"
-          ]
-        },
-        "at": "greek-well",
-        "subject": "greek-well",
-        "on": "wait",
-        "sets": [],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:greek-sanctuary-burial-figs-supply",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-burial-performed,value=true)"
-            }
-          ]
-        },
-        "words": "greek-burial-performed is set",
-        "ids": "greek-burial-performed is set",
-        "latch": [
-          "flag(key=greek-burial-performed,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-anoint-polynices",
-            "greek-bury-polynices",
-            "greek-shroud-polynices",
-            "greek-shroud-polynices-woven"
-          ],
-          "flag": [
-            "greek-burial-performed",
-            "greek-polynices-anointed",
-            "greek-polynices-veiled"
-          ],
-          "item": [
-            "cloth",
-            "greek-agora-olives",
-            "greek-oil-flask",
-            "greek-shelter-blanket",
-            "greek-shovel",
-            "greek-wool-fillets"
-          ],
-          "resident": [
-            "greek-polynices-shade"
-          ],
-          "want": [
-            "greek-antigone",
-            "greek-polynices-shade"
-          ]
-        },
-        "at": "greek-sanctuary",
-        "subject": "greek-sanctuary",
-        "on": "wait",
-        "sets": [],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": []
-      },
-      {
         "id": "act:greek-sanctuary-burial-honey-supply",
         "kind": "act",
         "cond": {
@@ -20885,9 +20775,7 @@
           "act:greek-anoint-polynices",
           "act:greek-bury-polynices",
           "act:greek-polynices-grave-offering",
-          "act:greek-sanctuary-burial-figs-supply",
           "act:greek-sanctuary-burial-honey-supply",
-          "act:greek-well-burial-water-supply",
           "item:greek-antigone-grave-honey",
           "item:greek-votive-spear",
           "resident:greek-patroclus",
@@ -20920,8 +20808,6 @@
           "act:greek-areopagus-question-from-palace",
           "act:greek-farmhouse-departure-loaf-supply",
           "act:greek-mycenae-electra-watch-bread-supply",
-          "act:greek-well-burial-water-supply",
-          "act:greek-sanctuary-burial-figs-supply",
           "act:greek-sanctuary-burial-honey-supply",
           "act:greek-antigone-grave-honey-supply",
           "act:greek-aeschylean-electra-offering-supply"
@@ -21680,8 +21566,6 @@
           "act:greek-areopagus-question-from-palace",
           "act:greek-farmhouse-departure-loaf-supply",
           "act:greek-mycenae-electra-watch-bread-supply",
-          "act:greek-well-burial-water-supply",
-          "act:greek-sanctuary-burial-figs-supply",
           "act:greek-sanctuary-burial-honey-supply",
           "act:greek-antigone-grave-honey-supply",
           "act:greek-aeschylean-electra-offering-supply"
@@ -21755,8 +21639,6 @@
           "act:greek-areopagus-question-from-palace",
           "act:greek-farmhouse-departure-loaf-supply",
           "act:greek-mycenae-electra-watch-bread-supply",
-          "act:greek-well-burial-water-supply",
-          "act:greek-sanctuary-burial-figs-supply",
           "act:greek-sanctuary-burial-honey-supply",
           "act:greek-antigone-grave-honey-supply",
           "act:greek-aeschylean-electra-offering-supply"
@@ -24037,11 +23919,6 @@
         "place:greek-courtyard",
         "resident:greek-baker"
       ],
-      "act:greek-sanctuary-burial-figs-supply": [
-        "flag:greek-burial-performed",
-        "place:greek-sanctuary",
-        "resident:greek-sanctuary"
-      ],
       "act:greek-sanctuary-burial-honey-supply": [
         "flag:greek-burial-performed",
         "place:greek-sanctuary",
@@ -24708,11 +24585,6 @@
         "item:greek-olive-branch",
         "place:greek-eleusis",
         "resident:greek-adrastus"
-      ],
-      "act:greek-well-burial-water-supply": [
-        "flag:greek-burial-performed",
-        "place:greek-well",
-        "resident:greek-well"
       ],
       "choice:greek-acharnae-quay-order=private": [
         "act:greek-acharnae-accept-private-order"
