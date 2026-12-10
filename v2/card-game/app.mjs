@@ -9,7 +9,7 @@ import { createStageView } from "./stage-view.mjs";
 import { createDialogueStack } from "./dialogue-stack.mjs";
 import { createSharedTable } from "./shared-table.mjs";
 import { createCombatTravel } from "./combat-travel.mjs";
-import { createHandCards } from "./hand-cards.mjs";
+import { CARD_BACK, createHandCards, handCardBack, stackEdges } from "./hand-cards.mjs";
 import { createActionPanel } from "./action-panel.mjs";
 import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, retiredSave, SAVE_SCHEMA, currentActor, curseOffer, places, people, things, nameOf, rootHolder, fateCardOf, fateName, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
@@ -140,7 +140,7 @@ import {
   isSceneText,
   nextSpeaker,
   selectedHandItem,
-  wayCarving, packBack,
+  packBack,
   lampLitHere,
 } from "./scene.mjs";
 import {
@@ -457,13 +457,7 @@ const unseenCards = () =>
 const cardIsClosed = (id) => cardIsCovered(id) || isLockedBox(world, id);
 const handCard = (id) =>
   $("hand").querySelector(`.card[data-card="${id}"], .card[data-quest-id="${id}"]`);
-const CARD_BACK = "./assets/card-back.webp";
-const cardBackImage = (src = CARD_BACK) => `url("${imageUrl(src, "card")}")`;
-const cardBack = (id) => {
-  const lock = sealedReason(world, id);
-  if (lock === LAMP_LOCK) return LOCKED_BACK;
-  return lock ? (wayCarving(world, id) ?? LOCKED_BACK) : packBack(id, CARD_BACK);
-};
+const cardBack = (id) => handCardBack(world, id);
 const visibleText = (text, line) => elysiumPortrait.text(coveredText(world, text, cardIsClosed, line));
 const displayName = (id) => fateName(fateCardOf(world, id)?.fate) ?? elysiumPortrait.name(id) ?? solarForm(world, id)?.name ?? nameOf(id);
 const voidSpeaker = (id) => id && !cardIsCovered(id) && elysiumPortrait.name(id);
@@ -1259,14 +1253,6 @@ function syncHandStack(frame, id) {
   if (!part) return;
   syncStackFrame(frame, part);
   stackEdges(frame, part.under, part.kind === "locks" ? LOCKED_BACK : packBack(id, CARD_BACK));
-}
-function stackEdges(frame, count, back = CARD_BACK) {
-  for (let i = Math.min(count, 3); i > 0; i--) {
-    const edge = node("span", undefined, "place-edge");
-    edge.style.setProperty("--i", String(i));
-    edge.style.setProperty("--card-back", cardBackImage(back));
-    frame.prepend(edge);
-  }
 }
 // A chosen thing moves left, to the front of the avatar's items. The
 // avatar's group is always avatar, items, then its quest.

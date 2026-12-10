@@ -61,7 +61,7 @@ import {
   safeAtHome,
   tradePossible as tradePossibleIn,
 } from "./social.mjs";
-import { rescueGuard, wildernessLampWays } from "./wilderness.mjs";
+import { isWildernessRoom, rescueGuard, wildernessDoor, wildernessLampWays } from "./wilderness.mjs";
 import { opponentOf, standoffFor } from "./standoffs.mjs";
 
 const ids = Object.keys(things);
@@ -115,15 +115,20 @@ const departureOpen = (s, actor, here, to) =>
 const canWalkAlone = (crossing, actor) => !crossing?.guides || crossing.guides.includes(actor);
 
 // A lamp lock is a visible destination that this traveler could enter by raising a lamp.
-export function lampLockedWays(s, actor = currentActor(s)) {
+export function lampLockedWays(s, actor = currentActor(s), destination = null) {
   const here = s.actors[actor]?.place;
   if (!here || carriesTravelLamp(s, actor) || !entityActive(s, actor) ||
       s.standoffs.some(fight => fight.location === here) || !shadeOnly(s, actor, { kind: "move" })) return [];
   const visible = visibleExits(s, here, actor, true);
-  const open = new Set(exits(s, here, actor, null, true));
-  const blocked = visible.filter(to => !open.has(to) && departureOpen(s, actor, here, to) &&
+  const paths = destination ? visible.filter(to => to === destination) : visible;
+  const open = paths.length ? exits(s, here, actor, null, true) : [];
+  const blocked = paths.filter(to => !open.includes(to) && departureOpen(s, actor, here, to) &&
     canWalkAlone(crossingBetween(here, to, s), actor));
-  return [...new Set([...blocked, ...wildernessLampWays(s, actor, offer)])];
+  if (!destination || isWildernessRoom(here) || wildernessDoor(here, destination)) {
+    for (const to of wildernessLampWays(s, actor, offer))
+      if ((!destination || to === destination) && !blocked.includes(to)) blocked.push(to);
+  }
+  return blocked;
 }
 
 export function legalActions(s, actor = currentActor(s)) {

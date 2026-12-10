@@ -51,21 +51,26 @@ export function withCardLocks(world, draw) {
   }
 }
 
+const lampBox = (id, at) => ({ id, kind: "lamp", at, open: false, want: null, goals: [] });
+
 export function shutBoxes(world) {
   if (lockView?.world === world && lockView.boxes) return lockView.boxes;
   const boxes = authoredBoxes(world);
   const present = new Set(boxes.map(box => box.id));
   const at = world.actors[currentActor(world)].place;
   for (const id of lampLockedWays(world)) {
-    if (!present.has(id)) boxes.push({ id, kind: "lamp", at, open: false, want: null, goals: [] });
+    if (!present.has(id)) boxes.push(lampBox(id, at));
   }
   if (lockView?.world === world) lockView.boxes = boxes;
   return boxes;
 }
 
 function shutBox(world, id) {
-  const boxes = places[id] || lockView?.world === world ? shutBoxes(world) : authoredBoxes(world);
-  return boxes.find(box => box.id === id);
+  if (lockView?.world === world) return shutBoxes(world).find(box => box.id === id);
+  const authored = authoredBoxes(world).find(box => box.id === id);
+  if (authored || !places[id]) return authored;
+  const actor = currentActor(world), here = world.actors[actor].place;
+  if (id !== here && lampLockedWays(world, actor, id).length) return lampBox(id, here);
 }
 // An undiscovered resident can wait as an existing locked card, without
 // becoming an active actor or receiving plays before its requirements hold.

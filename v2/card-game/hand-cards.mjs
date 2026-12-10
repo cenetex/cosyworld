@@ -18,6 +18,7 @@ import {
   cardObservation,
   cardPlay,
   gateBoxLabel,
+  sealedReason,
   playLabel,
 } from "./cards.mjs";
 import { sceneLightPhase } from "./daylight.mjs";
@@ -78,14 +79,31 @@ import {
   locationOverlay,
   locationVariant,
   portrait,
-  packShape,
+  packBack, packShape, wayCarving,
   stageOf,
   travelCard,
 } from "./scene.mjs";
 import { revealedCover } from "./stage-reveal.mjs";
 import { renderWeather } from "./weather-view.mjs";
 
-const CARD_BACK = "./assets/card-back.webp";
+export const CARD_BACK = "./assets/card-back.webp";
+const cardBackImage = (src = CARD_BACK) => `url("${imageUrl(src, "card")}")`;
+
+export function handCardBack(world, id) {
+  const lock = sealedReason(world, id);
+  if (lock === LAMP_LOCK) return LOCKED_BACK;
+  return lock ? (wayCarving(world, id) ?? LOCKED_BACK) : packBack(id, CARD_BACK);
+}
+
+export function stackEdges(frame, count, back = CARD_BACK) {
+  for (let i = Math.min(count, 3); i > 0; i--) {
+    const edge = document.createElement("span");
+    edge.className = "place-edge";
+    edge.style.setProperty("--i", String(i));
+    edge.style.setProperty("--card-back", cardBackImage(back));
+    frame.prepend(edge);
+  }
+}
 
 export function createHandCards({
   hand,
@@ -539,8 +557,6 @@ export function createHandCards({
     return frame;
   }
 
-  const cardBackImage = (src = CARD_BACK) =>
-    `url("${imageUrl(src, "card")}")`;
   // The quest card: a small screen showing the player doing the quest's verb
   // with its target, with only the verb, the level and the tier colour as
   // words. It glows while the target is near, and plays nothing.

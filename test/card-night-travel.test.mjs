@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { availableCards, cardActions } from "../v2/card-game/cards.mjs";
+import { availableCards, cardActions, shutBoxes, withCardLocks } from "../v2/card-game/cards.mjs";
+import { inspectClosedCards, isLockedBox, lampInvitation, lockCaption } from "../v2/card-game/locked-box.mjs";
 import { createWorld, exits, holdChoice, legalActions, play } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { ajaxCamp } from "./helpers/greek-ajax.mjs";
@@ -37,13 +38,14 @@ describe("night travel by lamplight", () => {
     expect(exits(world, town, "vale")).toContain(local);
     expect(exits(world, town, "vale")).not.toContain(road);
     expect(availableCards(world)).toContain(road);
-    expect(cardActions(world, [road])).toMatchObject({ actions: [], hint: /lamp.*toward light/i });
+    expect(cardActions(world, [road])).toMatchObject({ actions: [], hint: "carry a lamp" });
     expect(play(world, step, world.revision).ok).toBe(false);
     const shared = dispatchShared({ ...context, op: "play", world, action: step.key });
     expect(shared.ok).toBe(false);
     expect(shared.world.turn).toBe(world.turn);
     world = act(at(town, 2 * DAYLIGHT_TURNS - 1), "wait");
     expect(legal(world, { kind: "move", target: road })).toBeDefined();
+    expect(isLockedBox(world, road)).toBe(false);
   });
 
   it("requires the light to travel with the party, with the flame uncovered", () => {
@@ -55,6 +57,9 @@ describe("night travel by lamplight", () => {
     holdLamp(world, "moth");
     expect(exits(world, town, "vale")).not.toContain(road);
     const ask = cardActions(world, ["moth", road]).actions[0];
+    expect(isLockedBox(world, road)).toBe(true);
+    expect(lampInvitation(world, [ask], () => false)).toEqual(ask);
+    expect(lampInvitation(world, [ask], id => id === "moth")).toBeUndefined();
     expect(ask).toMatchObject({ kind: "accompany", target: "moth", destination: road });
     expect(legalActions(world).filter(a => a.kind === "accompany" && a.destination === road)
       .every(a => a.target === "moth")).toBe(true);
@@ -78,7 +83,7 @@ describe("night travel by lamplight", () => {
     for (const [from, to] of [[gate.fromRoad, town], [town, gate.fromRoad]]) {
       world.actors.vale.place = from;
       expect(exits(world, from, "vale")).not.toContain(to);
-      expect(cardActions(world, [to])).toMatchObject({ actions: [], hint: /lamp.*toward light/i });
+      expect(cardActions(world, [to])).toMatchObject({ actions: [], hint: "carry a lamp" });
     }
     world.turn = 2 * DAYLIGHT_TURNS;
     expect(exits(world, town, "vale")).toContain(gate.fromRoad);
@@ -92,7 +97,10 @@ describe("night travel by lamplight", () => {
     world = act(world, { kind: "give", item: "lamp", target: "moth" });
     world = act(world, { kind: "move", target: "station" });
     expect(exits(world, "station", "vale")).not.toContain("pond");
-    expect(cardActions(world, ["pond"]).hint).toMatch(/talk to the keeper/i);
+    expect(cardActions(world, ["pond"]).hint).toBe("carry a lamp");
+    expect(inspectClosedCards(world, ["pond"], null, () => true, () => false)).toEqual({
+      id: "pond", text: "carry a lamp", cards: [], status: "Locked",
+    });
     world = act(world, { kind: "talk", target: "keeper" });
     expect(world.actors.moth.place).toBe("station");
     expect(world.items.lamp).toMatchObject({ holder: "moth", lit: false });
@@ -123,7 +131,7 @@ describe("night travel by lamplight", () => {
     const blocked = { ...world, standoffs: [{ location: field }] };
     expect(exits(blocked, hollow, "vale")).not.toContain(field);
     const returned = reload(act(world, { kind: "move", target: field }));
-    expect(cardActions(returned, [hollow])).toMatchObject({ actions: [], hint: /torches at the Theban gate.*lamp/i });
+    expect(cardActions(returned, [hollow])).toMatchObject({ actions: [], hint: "carry a lamp" });
     expect(cardActions(returned, [gate]).actions[0].shown).toMatch(/torches at the Theban gate/i);
     holdLamp(returned, "vale", 2);
     expect(cardActions(returned, [hollow]).actions[0]).toMatchObject({ kind: "move", target: hollow });
@@ -133,14 +141,30 @@ describe("night travel by lamplight", () => {
 
   it("offers both visible lights only once the way to the second light opens", () => {
     const world = at("greek-battlefield", 36);
-    const grave = "greek-polynices-hollow", blocked = "greek-cithaeron";
+    const grave = "greek-polynices-hollow", gate = "greek-gate";
     Object.assign(world.items.lamp, { holder: grave, lit: true, fuelRooms: 2, fuel: 8 });
-    expect(cardActions(world, [blocked]).hint).toMatch(/torches at the Theban gate/i);
-    expect(cardActions(world, [blocked]).hint).not.toMatch(/Polynices/);
+    expect(cardActions(world, [gate]).actions[0].shown).toMatch(/torches at the Theban gate/i);
+    expect(lockCaption(world, grave)).not.toBe("carry a lamp");
+    expect(cardActions(world, [grave]).actions).toEqual([]);
     world.packs["greek-drama"].flags["greek-polynices-heard"] = true;
-    expect(cardActions(world, [blocked]).hint).toMatch(/torches at the Theban gate.*lamp at Polynices/i);
+    expect(cardActions(world, [gate]).actions[0].shown).toMatch(/torches at the Theban gate/i);
+    expect(cardActions(world, [grave]).actions[0].shown).toMatch(/lamp at Polynices/i);
     world.items.cloth.holder = "lamp";
-    expect(cardActions(world, [blocked]).hint).not.toMatch(/Polynices/);
+    expect(cardActions(world, [grave])).toEqual({ actions: [], hint: "carry a lamp" });
+  });
+
+  it("redraws the lock when the lamp is raised, stowed, or dawn arrives in the same room", () => {
+    const world = at(town);
+    const redraw = () => withCardLocks(world, () => [
+      lockCaption(world, road), shutBoxes(world).some(box => box.kind === "lamp" && box.id === road),
+    ]);
+    expect(redraw()).toEqual(["carry a lamp", true]);
+    holdLamp(world);
+    expect(redraw()).toEqual([null, false]);
+    holdChoice(world, "vale", { item: null, revision: world.revision });
+    expect(redraw()).toEqual(["carry a lamp", true]);
+    world.turn = 2 * DAYLIGHT_TURNS;
+    expect(redraw()).toEqual([null, false]);
   });
 
   it("lets spare oil extend a journey when the lamp would go out", () => {

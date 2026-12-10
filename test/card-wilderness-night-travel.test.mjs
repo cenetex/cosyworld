@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { inspectClosedCards, lampInvitation, lockCaption } from "../v2/card-game/locked-box.mjs";
 import { cardActions } from "../v2/card-game/cards.mjs";
 import { createWorld, decodeSave, encodeSave, holdChoice, legalActions, play } from "../v2/card-game/world.mjs";
 import { ensureWilderness, wildernessDoorNeedsLamp } from "../v2/card-game/world/wilderness.mjs";
@@ -39,6 +40,10 @@ it("checks the first clearing dealt behind the Earth Door before entering at nig
   const dark = night(atDoor(1));
   expect(wildernessSpread(dark, "vale").room).toBe("wilderness-ferns-hollow");
   expect(action(dark, "enter", earthDoor)).toBeUndefined();
+  expect(lockCaption(lit, earthDoor)).toBeNull();
+  expect(inspectClosedCards(dark, [earthDoor], null, () => true, () => false)).toEqual({
+    id: earthDoor, text: "carry a lamp", cards: [], status: "Locked",
+  });
   expect(wildernessDoorNeedsLamp(dark, "vale", earthDoor)).toBe(true);
   expect(wildernessDoorNeedsLamp(lit, "vale", earthDoor)).toBe(false);
   Object.assign(dark.items.lamp, { holder: "wilderness-ferns-hollow", lit: true });
@@ -84,6 +89,8 @@ it("offers both shortest steps, then walks into the nearest fixed light one room
   const atTarn = step(atBridge, action(atBridge, "descend", tarn));
   expect(atTarn.actors.vale.place).toBe(tarn);
   expect(action(atTarn, "retreat")).toBeUndefined();
+  expect(lockCaption(atTarn, entrance)).toBe("carry a lamp");
+  expect(lockCaption(atTarn, tarn)).toBeNull();
   expect(action(atTarn, "blaze-gate")).toBeUndefined();
 });
 
@@ -92,6 +99,7 @@ it("can back out through a dark stop when a monster blocks the nearer forward li
   const world = onTrail([stop(hollow), stop(arch), guard, stop(tarn)], 3);
   expect(cardActions(world, [arch]).actions[0].shown).toMatch(/Sunken Archway.*Moonlit Trail/i);
   expect(cardActions(world, [arch]).actions[0].shown).not.toMatch(/Mirror Tarn/);
+  expect(lockCaption(world, tarn)).not.toBe("carry a lamp");
   const back = step(world, action(world, "backtrack", arch));
   expect(action(back, "descend", bridge)).toBeUndefined();
   const farther = step(back, action(back, "backtrack", hollow));
@@ -120,6 +128,7 @@ it("allows an invited companion to carry the lamp into a dark first clearing", (
   holdChoice(world, "moth", { item: "lamp", revision: world.revision });
   const invite = cardActions(world, ["moth", earthDoor]).actions.find((a) => a.phase === "enter");
   expect(invite).toMatchObject({ kind: "accompany", target: "moth", destination: hollow });
+  expect(lampInvitation(world, [invite], () => false)).toEqual(invite);
   const together = step(world, invite);
   expect([together.actors.vale.place, together.actors.moth.place]).toEqual([hollow, hollow]);
   expect(together.items.lamp.fuelRooms).toBe(2);

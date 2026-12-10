@@ -96,6 +96,15 @@ describe("hand transition state machine", () => {
     expect(packTapKind({ packHas: false, packState: "closed", packTop: true })).toBe(null);
   });
 
+  it("keeps a chosen dark way when its bearer is selected outside the lock fan", () => {
+    const next = transitionHandTap(
+      baseState({ selected: ["pond"], roomFan: "locks" }),
+      { id: "moth", actor: "vale", roomLocks: ["pond", "attic"],
+        keepLampWay: (way, partner) => way === "pond" && partner === "moth" },
+    );
+    expect(next.selection).toEqual(["pond", "moth"]);
+  });
+
   it("clears locked box selections when leaving a room locks fan for a way fan", () => {
     const fanned = transitionHandTap(
       baseState({ selected: ["lamp"], avatarFan: "items" }),
