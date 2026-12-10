@@ -278,15 +278,22 @@ describe("a wilderness journey", () => {
     expect(validWilderness(saved(s))).toBe(true);
   });
 
-  it("makes a new journey each time, for no Provisions", () => {
+  it("lays out the same rooms behind a door every time in one world, for no Provisions", () => {
     const s = synthetic();
     const eaten = enter(s, "test-ann");
+    const rooms = activeExpedition(s, "test-ann").stops.map((stop) => [stop.room, stop.kind, stop.monster]);
+    currentExpeditionLayer(s, "test-ann").monsterCleared = true;
     act(s, "test-ann", "retreat", eaten);
     s.turn += 4;
     enter(s, "test-ann", eaten);
     expect(eaten).toEqual([]);
     expect(activeExpedition(s, "test-ann").depth).toBe(1);
     expect(currentExpeditionLayer(s, "test-ann")).toMatchObject({ monsterCleared: false });
+    expect(activeExpedition(s, "test-ann").stops.map((stop) => [stop.room, stop.kind, stop.monster])).toEqual(rooms);
+    const other = synthetic();
+    other.run.seed = 32;
+    enter(other, "test-ann");
+    expect(activeExpedition(other, "test-ann").stops.map((stop) => stop.room)).not.toEqual(rooms.map(([room]) => room));
   });
 
   it("opens the clearing to whoever beats its monster and lays out what the depth holds", () => {
