@@ -6,7 +6,7 @@
   translate: 0 var(--pose-drop, 0);
   scale: var(--pose-scale, 1);
 }
-.portrait[data-combat-art] .portrait-held-item {
+.portrait[data-combat-art]:not([data-pip-frame]) .portrait-held-item {
   visibility: hidden;
 }
 .stage[data-combat="true"] .portrait,
