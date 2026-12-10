@@ -9728,6 +9728,114 @@
       "phone": "assets/optimized/stage/png/oil-card.webp",
       "phoneHash": "f07a021363aab88955baf3a1ce654edf999fe4a680a775a1a121c2eed7a3d0a1"
     },
+    "assets/pip-paperdoll/brace-1.webp": {
+      "sourceHash": "6ef0714fb51fcdd310cf283e0831f8462134ff2de30d1bb157145a92e70a1625",
+      "stage": "assets/pip-paperdoll/brace-1.webp",
+      "stageHash": "6ef0714fb51fcdd310cf283e0831f8462134ff2de30d1bb157145a92e70a1625",
+      "card": "assets/pip-paperdoll/brace-1.webp",
+      "cardHash": "6ef0714fb51fcdd310cf283e0831f8462134ff2de30d1bb157145a92e70a1625",
+      "phone": "assets/pip-paperdoll/brace-1.webp",
+      "phoneHash": "6ef0714fb51fcdd310cf283e0831f8462134ff2de30d1bb157145a92e70a1625"
+    },
+    "assets/pip-paperdoll/brace-2.webp": {
+      "sourceHash": "f7d3fa26cc15d8c771bf9d5f71551247af1ee187929c3c04f57d0bad7a696283",
+      "stage": "assets/pip-paperdoll/brace-2.webp",
+      "stageHash": "f7d3fa26cc15d8c771bf9d5f71551247af1ee187929c3c04f57d0bad7a696283",
+      "card": "assets/pip-paperdoll/brace-2.webp",
+      "cardHash": "f7d3fa26cc15d8c771bf9d5f71551247af1ee187929c3c04f57d0bad7a696283",
+      "phone": "assets/pip-paperdoll/brace-2.webp",
+      "phoneHash": "f7d3fa26cc15d8c771bf9d5f71551247af1ee187929c3c04f57d0bad7a696283"
+    },
+    "assets/pip-paperdoll/happy-1.webp": {
+      "sourceHash": "dffa8eb4bbfe81921cafede9839af2d0379a75be0a867ed6faeababe3b3bffd1",
+      "stage": "assets/pip-paperdoll/happy-1.webp",
+      "stageHash": "dffa8eb4bbfe81921cafede9839af2d0379a75be0a867ed6faeababe3b3bffd1",
+      "card": "assets/pip-paperdoll/happy-1.webp",
+      "cardHash": "dffa8eb4bbfe81921cafede9839af2d0379a75be0a867ed6faeababe3b3bffd1",
+      "phone": "assets/pip-paperdoll/happy-1.webp",
+      "phoneHash": "dffa8eb4bbfe81921cafede9839af2d0379a75be0a867ed6faeababe3b3bffd1"
+    },
+    "assets/pip-paperdoll/happy-2.webp": {
+      "sourceHash": "a57bd5672f217167641fc5053117eaf558b933ed9620193211940c1cd2ecbb99",
+      "stage": "assets/pip-paperdoll/happy-2.webp",
+      "stageHash": "a57bd5672f217167641fc5053117eaf558b933ed9620193211940c1cd2ecbb99",
+      "card": "assets/pip-paperdoll/happy-2.webp",
+      "cardHash": "a57bd5672f217167641fc5053117eaf558b933ed9620193211940c1cd2ecbb99",
+      "phone": "assets/pip-paperdoll/happy-2.webp",
+      "phoneHash": "a57bd5672f217167641fc5053117eaf558b933ed9620193211940c1cd2ecbb99"
+    },
+    "assets/pip-paperdoll/hit-1.webp": {
+      "sourceHash": "a11e799dd61cb8a8fcac3acbe0cde6a10294325a6b8060b313c309fd32edc2f2",
+      "stage": "assets/pip-paperdoll/hit-1.webp",
+      "stageHash": "a11e799dd61cb8a8fcac3acbe0cde6a10294325a6b8060b313c309fd32edc2f2",
+      "card": "assets/pip-paperdoll/hit-1.webp",
+      "cardHash": "a11e799dd61cb8a8fcac3acbe0cde6a10294325a6b8060b313c309fd32edc2f2",
+      "phone": "assets/pip-paperdoll/hit-1.webp",
+      "phoneHash": "a11e799dd61cb8a8fcac3acbe0cde6a10294325a6b8060b313c309fd32edc2f2"
+    },
+    "assets/pip-paperdoll/hit-2.webp": {
+      "sourceHash": "a5c41a505ee0d4461320dc5422162e215fe6996cd6d9240e08141d50d64b0d18",
+      "stage": "assets/pip-paperdoll/hit-2.webp",
+      "stageHash": "a5c41a505ee0d4461320dc5422162e215fe6996cd6d9240e08141d50d64b0d18",
+      "card": "assets/pip-paperdoll/hit-2.webp",
+      "cardHash": "a5c41a505ee0d4461320dc5422162e215fe6996cd6d9240e08141d50d64b0d18",
+      "phone": "assets/pip-paperdoll/hit-2.webp",
+      "phoneHash": "a5c41a505ee0d4461320dc5422162e215fe6996cd6d9240e08141d50d64b0d18"
+    },
+    "assets/pip-paperdoll/sad-1.webp": {
+      "sourceHash": "b773806c37a52c37d7d9c34534cc5ddc755c8bb00542d3ff2cc60a85cdf9ceb7",
+      "stage": "assets/pip-paperdoll/sad-1.webp",
+      "stageHash": "b773806c37a52c37d7d9c34534cc5ddc755c8bb00542d3ff2cc60a85cdf9ceb7",
+      "card": "assets/pip-paperdoll/sad-1.webp",
+      "cardHash": "b773806c37a52c37d7d9c34534cc5ddc755c8bb00542d3ff2cc60a85cdf9ceb7",
+      "phone": "assets/pip-paperdoll/sad-1.webp",
+      "phoneHash": "b773806c37a52c37d7d9c34534cc5ddc755c8bb00542d3ff2cc60a85cdf9ceb7"
+    },
+    "assets/pip-paperdoll/sad-2.webp": {
+      "sourceHash": "051211cce11e146b351c08e5c13c6e9b5843a5c1cdcb51c1f5ed2c8dca049573",
+      "stage": "assets/pip-paperdoll/sad-2.webp",
+      "stageHash": "051211cce11e146b351c08e5c13c6e9b5843a5c1cdcb51c1f5ed2c8dca049573",
+      "card": "assets/pip-paperdoll/sad-2.webp",
+      "cardHash": "051211cce11e146b351c08e5c13c6e9b5843a5c1cdcb51c1f5ed2c8dca049573",
+      "phone": "assets/pip-paperdoll/sad-2.webp",
+      "phoneHash": "051211cce11e146b351c08e5c13c6e9b5843a5c1cdcb51c1f5ed2c8dca049573"
+    },
+    "assets/pip-paperdoll/sleep-1.webp": {
+      "sourceHash": "51838a364ea162e8da60ed1991e2e2e91a6158320148cf4a3732c64efdcda4bf",
+      "stage": "assets/pip-paperdoll/sleep-1.webp",
+      "stageHash": "51838a364ea162e8da60ed1991e2e2e91a6158320148cf4a3732c64efdcda4bf",
+      "card": "assets/pip-paperdoll/sleep-1.webp",
+      "cardHash": "51838a364ea162e8da60ed1991e2e2e91a6158320148cf4a3732c64efdcda4bf",
+      "phone": "assets/pip-paperdoll/sleep-1.webp",
+      "phoneHash": "51838a364ea162e8da60ed1991e2e2e91a6158320148cf4a3732c64efdcda4bf"
+    },
+    "assets/pip-paperdoll/sleep-2.webp": {
+      "sourceHash": "73e44d3d1987c2bbdd35bd013a1772e2ad444a91c542fdadb546877a51fe13dc",
+      "stage": "assets/pip-paperdoll/sleep-2.webp",
+      "stageHash": "73e44d3d1987c2bbdd35bd013a1772e2ad444a91c542fdadb546877a51fe13dc",
+      "card": "assets/pip-paperdoll/sleep-2.webp",
+      "cardHash": "73e44d3d1987c2bbdd35bd013a1772e2ad444a91c542fdadb546877a51fe13dc",
+      "phone": "assets/pip-paperdoll/sleep-2.webp",
+      "phoneHash": "73e44d3d1987c2bbdd35bd013a1772e2ad444a91c542fdadb546877a51fe13dc"
+    },
+    "assets/pip-paperdoll/strike-1.webp": {
+      "sourceHash": "9395242dcab67edad777708662a6c460ac322963c9dbc80e18aa6007a1cc49a0",
+      "stage": "assets/pip-paperdoll/strike-1.webp",
+      "stageHash": "9395242dcab67edad777708662a6c460ac322963c9dbc80e18aa6007a1cc49a0",
+      "card": "assets/pip-paperdoll/strike-1.webp",
+      "cardHash": "9395242dcab67edad777708662a6c460ac322963c9dbc80e18aa6007a1cc49a0",
+      "phone": "assets/pip-paperdoll/strike-1.webp",
+      "phoneHash": "9395242dcab67edad777708662a6c460ac322963c9dbc80e18aa6007a1cc49a0"
+    },
+    "assets/pip-paperdoll/strike-2.webp": {
+      "sourceHash": "f4bf0b746e8faf25802a0a0e5a7909aeb5fbd4a106b8af27697ece315624157b",
+      "stage": "assets/pip-paperdoll/strike-2.webp",
+      "stageHash": "f4bf0b746e8faf25802a0a0e5a7909aeb5fbd4a106b8af27697ece315624157b",
+      "card": "assets/pip-paperdoll/strike-2.webp",
+      "cardHash": "f4bf0b746e8faf25802a0a0e5a7909aeb5fbd4a106b8af27697ece315624157b",
+      "phone": "assets/pip-paperdoll/strike-2.webp",
+      "phoneHash": "f4bf0b746e8faf25802a0a0e5a7909aeb5fbd4a106b8af27697ece315624157b"
+    },
     "assets/pond-depth.png": {
       "sourceHash": "df6bf471e5b60143b36b84e8eb113e31a9319f86d08f6a815fe481d2156382a3",
       "stage": "assets/optimized/stage/png/pond-depth.webp",

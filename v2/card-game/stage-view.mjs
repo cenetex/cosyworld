@@ -8,6 +8,7 @@ import { nightLightDescription, sceneLightPhase, sceneLightTurn } from "./daylig
 import { waitForScene } from "./dialogue.mjs";
 import { imageUrl } from "./images.mjs";
 import { flipStagePortrait, portraitFraming } from "./portrait-facing.mjs";
+import { pipStagePose, renderPipStagePose } from "./pip-paperdoll.mjs";
 import { createPreferredLocationsView } from "./preferred-locations-view.mjs";
 import { crossedPortraitTier } from "./rarity-portraits.mjs";
 import { cardLevel } from "./rarity.mjs";
@@ -350,6 +351,11 @@ export function createStageView({
         figure,
         actor,
         sleeping || cardIsCovered(held) ? null : held,
+      );
+      renderPipStagePose(
+        figure,
+        drawn ? null : pipStagePose(view, actor),
+        from !== undefined && !reviewing && !reducedMotion.matches,
       );
       figure.classList.toggle(
         "active",

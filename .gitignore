@@ -36,6 +36,8 @@ images/*
 !v2/card-game/assets/title/*.webp
 !v2/card-game/assets/title/toolbar/*.webp
 !v2/card-game/assets/optimized/**/*.webp
+!v2/card-game/assets/pip-paperdoll/*.webp
+!docs/design/assets/pip-paperdoll/*.webp
 attached_assets/*
 
 # Generated files
