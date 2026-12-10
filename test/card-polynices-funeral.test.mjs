@@ -82,6 +82,8 @@ it.each(["opening", "full"])(
   (scope) => {
     // Escort Antigone through the gate while the guard carries the writ away.
     let world = structuredClone(gateOpen[scope].opened);
+    // The battlefield and the Hollow use up the last two rooms of oil.
+    Object.assign(world.items.lamp, { fuel: 8, fuelRooms: 2 });
     world.actors[antigone].trust.vale = 2;
     const actions = () => legalActions(world);
     const act = (match) => {

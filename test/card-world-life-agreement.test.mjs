@@ -11,6 +11,7 @@ import { questFor } from "../v2/card-game/talk-quest.mjs";
 import { DAY_TURNS, homeOf } from "../v2/card-game/resident-home.mjs";
 import { packPeople } from "../v2/card-game/pack-registry.mjs";
 import { currentSharedEngine } from "./fixtures/shared-engine.mjs";
+import { equipTrailLamp } from "./helpers/greek-travel.mjs";
 import { lifeWorld } from "./helpers/world-life.mjs";
 
 const seats = { claimed: ["vale"], present: ["vale"] };
@@ -24,6 +25,7 @@ function playLife() {
     return local;
   };
   const start = lifeWorld({ seed: 9, turn: 2 * DAY_TURNS + 20, place: "greek-gate" });
+  equipTrailLamp(start);
   const creon = start.actors["greek-creon"];
   holdQuest(start, "vale", questFor(start, "greek-creon", creon.want), "quest:from:greek-creon");
   const save = encodeSave(start);
