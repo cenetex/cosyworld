@@ -224,6 +224,126 @@
     "offset": 25032,
     "sourceHash": "67648d54c0ceefd1911079f5f842663f6c0cd4f5dc7da309807e4e63a4b1213d"
   },
+  "assets/music/tarot-reading-00-intro.mp3": {
+    "file": "assets/music-stream/tarot-reading-00-intro.mp3",
+    "offset": 2973,
+    "sourceHash": "2a0063c03b22e146e6f773ab3a5a5b46913873c5aab342c633c518301bcdd493"
+  },
+  "assets/music/tarot-reading-01-the-fool.mp3": {
+    "file": "assets/music-stream/tarot-reading-01-the-fool.mp3",
+    "offset": 2973,
+    "sourceHash": "9f3b8ec11b1f111e23be9be21adec54c894ae56764d056afad15af910c86dc05"
+  },
+  "assets/music/tarot-reading-02-the-magician.mp3": {
+    "file": "assets/music-stream/tarot-reading-02-the-magician.mp3",
+    "offset": 2973,
+    "sourceHash": "f26257a1755cd7224f242b1e1c8f8a554b1d8616a8412b21ecb3af6b816c679a"
+  },
+  "assets/music/tarot-reading-03-the-high-priestess.mp3": {
+    "file": "assets/music-stream/tarot-reading-03-the-high-priestess.mp3",
+    "offset": 2973,
+    "sourceHash": "f5b0e0bb1c7a24c7d2bd9a5ad94fce797d1d9e8eb41a0862bbae7bf63eb2b4c5"
+  },
+  "assets/music/tarot-reading-04-the-empress.mp3": {
+    "file": "assets/music-stream/tarot-reading-04-the-empress.mp3",
+    "offset": 2973,
+    "sourceHash": "470c048b73934dcbec336e0a34d12c1f88ae90a3d5ae49dd74e04ba877d79b40"
+  },
+  "assets/music/tarot-reading-05-the-emperor.mp3": {
+    "file": "assets/music-stream/tarot-reading-05-the-emperor.mp3",
+    "offset": 2973,
+    "sourceHash": "46fb9a4a7f968f0f450b79456791b860610fff0ddd2a3327d14c7f6f927403ba"
+  },
+  "assets/music/tarot-reading-06-the-hierophant.mp3": {
+    "file": "assets/music-stream/tarot-reading-06-the-hierophant.mp3",
+    "offset": 2973,
+    "sourceHash": "a19d400238c5daac69060a23205a5c3f10dedf6efbf6b7c98a4175504fc05575"
+  },
+  "assets/music/tarot-reading-07-the-lovers.mp3": {
+    "file": "assets/music-stream/tarot-reading-07-the-lovers.mp3",
+    "offset": 2973,
+    "sourceHash": "e0875dfbb7188fc84908349415a90d96368036a58ed1c3723637adc3d2217ebd"
+  },
+  "assets/music/tarot-reading-08-the-chariot.mp3": {
+    "file": "assets/music-stream/tarot-reading-08-the-chariot.mp3",
+    "offset": 2973,
+    "sourceHash": "5ffa92f7d528daa8235fbbd3551d79535c6d5c51210ef974afcbae39efcf47ba"
+  },
+  "assets/music/tarot-reading-09-strength.mp3": {
+    "file": "assets/music-stream/tarot-reading-09-strength.mp3",
+    "offset": 2973,
+    "sourceHash": "106da3911f47b1bfa4efeae6b3bfc25bdc4b0d5edbedc7c9b133498b20505e93"
+  },
+  "assets/music/tarot-reading-10-the-hermit.mp3": {
+    "file": "assets/music-stream/tarot-reading-10-the-hermit.mp3",
+    "offset": 2973,
+    "sourceHash": "005338c2268394fc6bcedb47c7534ef0704f32428c83ba4ef7065966248225d8"
+  },
+  "assets/music/tarot-reading-11-wheel-of-fortune.mp3": {
+    "file": "assets/music-stream/tarot-reading-11-wheel-of-fortune.mp3",
+    "offset": 2973,
+    "sourceHash": "493c9b71af9d7aa2f45b57266b3c42943b1695d092d0acb95ede1739ad46943b"
+  },
+  "assets/music/tarot-reading-12-justice.mp3": {
+    "file": "assets/music-stream/tarot-reading-12-justice.mp3",
+    "offset": 2973,
+    "sourceHash": "8587de27c5fa18ca35a429813ee98db1b838384f438e7f07687836d220dd3291"
+  },
+  "assets/music/tarot-reading-13-the-hanged-man.mp3": {
+    "file": "assets/music-stream/tarot-reading-13-the-hanged-man.mp3",
+    "offset": 2973,
+    "sourceHash": "c7f56ebc17d0ef262c017ee867acd7a4e828c75eee5662c7966dd857a498e7b3"
+  },
+  "assets/music/tarot-reading-14-death.mp3": {
+    "file": "assets/music-stream/tarot-reading-14-death.mp3",
+    "offset": 2973,
+    "sourceHash": "8303a2b1a945aa0f23c16900e48959adab7a671d31b09a8babca598abbbf37c0"
+  },
+  "assets/music/tarot-reading-15-temperance.mp3": {
+    "file": "assets/music-stream/tarot-reading-15-temperance.mp3",
+    "offset": 2973,
+    "sourceHash": "9668bf56f5c14fe9ac2ead711e542d59636b7bd403a1586b217f8768a704c7b4"
+  },
+  "assets/music/tarot-reading-16-the-devil.mp3": {
+    "file": "assets/music-stream/tarot-reading-16-the-devil.mp3",
+    "offset": 2973,
+    "sourceHash": "0ccea3fbed3b40a8713084291be4ef313b38fe61ac262a4c2fa3146fd0fc9132"
+  },
+  "assets/music/tarot-reading-17-the-tower.mp3": {
+    "file": "assets/music-stream/tarot-reading-17-the-tower.mp3",
+    "offset": 2973,
+    "sourceHash": "4f09a15d78151c40d9de48e0ae9290e0849fc0d870cce9efd91a2a698d8ea652"
+  },
+  "assets/music/tarot-reading-18-the-star.mp3": {
+    "file": "assets/music-stream/tarot-reading-18-the-star.mp3",
+    "offset": 2973,
+    "sourceHash": "87192a46872574c81ff249e05712a6e6928239945754db1596937f35817817ec"
+  },
+  "assets/music/tarot-reading-19-the-moon.mp3": {
+    "file": "assets/music-stream/tarot-reading-19-the-moon.mp3",
+    "offset": 2973,
+    "sourceHash": "38e3a522a6032e01fe2e0a0f2dc43c18ff69f5e9011d480e87400727b120eebd"
+  },
+  "assets/music/tarot-reading-20-the-sun.mp3": {
+    "file": "assets/music-stream/tarot-reading-20-the-sun.mp3",
+    "offset": 2973,
+    "sourceHash": "a9aef4580c5cf456d0f34b543e341465a8da56fbd91b180fa9b51b00b5e397ea"
+  },
+  "assets/music/tarot-reading-21-judgement.mp3": {
+    "file": "assets/music-stream/tarot-reading-21-judgement.mp3",
+    "offset": 2973,
+    "sourceHash": "13d1b535a6cc6c484cff3741a50df7a22b3fb5f70274faf882d8a1c8644d161b"
+  },
+  "assets/music/tarot-reading-22-the-world.mp3": {
+    "file": "assets/music-stream/tarot-reading-22-the-world.mp3",
+    "offset": 2973,
+    "sourceHash": "9d1cf3e8d7a523f10c1fc7dafa2fd59728751837fcdd95c9d73a674703d5a43b"
+  },
+  "assets/music/tarot-reading-23-outro.mp3": {
+    "file": "assets/music-stream/tarot-reading-23-outro.mp3",
+    "offset": 2973,
+    "sourceHash": "2e89244c391aa783b7da1f1d7fbe35fd11b87572f306a171294cef4d4d5f3c16"
+  },
   "assets/music/title-attic-lamp.mp3": {
     "file": "assets/music-stream/title-attic-lamp.mp3",
     "offset": 147,
