@@ -375,7 +375,9 @@ export function transportWait(s, action) {
   const berth = berthsAt(s, place).find(([id]) =>
     callPath(s, id, place, s.turn + 1),
   );
-  return berth ? { ...action, label: "Wait" } : action;
+  return berth
+    ? { ...action, label: "Wait for ship", waitingForShip: berth[0] }
+    : action;
 }
 
 // An empty docked ship comes one lane closer to a human waiting at a port.

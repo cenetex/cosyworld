@@ -484,11 +484,11 @@ export function settleCrossingUnlocks(s, senses, called = () => {}) {
       c.unlockWhen.every((r) => conditionMet(s, r, senses, c.packId, id)),
     );
     if (!actor) continue;
-    called(c, actor);
+    const completed = called(c, actor);
     const state = s.crossings[c.id];
-    if (state.discovered) continue;
+    if (state.discovered && !completed) continue;
+    if (!state.discovered && c.unlockMethod) state.method = c.unlockMethod;
     state.discovered = true;
-    if (c.unlockMethod) state.method = c.unlockMethod;
     summonTransport(s, c.transport, c.from);
   }
 }

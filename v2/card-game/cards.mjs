@@ -588,7 +588,7 @@ export function playLabel(action, world = null) {
 // rest shortcut continues to offer Sleep on while its owner is asleep.
 export function restPlays(world, actions, again, cards = []) {
   const asleep = Boolean(world.actors[currentActor(world)].sleeping);
-  const plainWait = (a) => a.kind === "wait" && !a.sleep && !a.guards;
+  const plainWait = (a) => a.kind === "wait" && !a.sleep && !a.guards && !a.waitingForShip;
   const sleep =
     (asleep ? !cards.length : again) &&
     actions.some(plainWait) &&
