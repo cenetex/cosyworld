@@ -47,10 +47,10 @@ describe("a known card that asks for someone else completes without a taken copy
     ],
   ])("%s's, when the one it asks for is brought", (owner, setup, to) => {
     const t = knowing(owner, setup, to);
-    const before = recordOf(t.s, "vale").calls ?? 0;
+    const before = recordOf(t.s, "vale").questCount;
     t.walkWith(becameOf(t.s, setup.with), to);
     expect(byVale(t.s)).toEqual([owner]);
-    expect(recordOf(t.s, "vale")).toMatchObject({ calls: before + 1 });
+    expect(recordOf(t.s, "vale")).toMatchObject({ questCount: before + 1 });
     t.act("wait");
     expect(byVale(t.s)).toEqual([]);
   });

@@ -36,10 +36,11 @@ export const CONFIRM_MS = 3000;
 // is the turn on screen before it, so a crossed light is the one seen.
 export function sleepWake(world, viewer, fromTurn = null) {
   const entry = world?.log?.findLast(
-    (e) => e.actorId === viewer && e.verb === "wait" && e.woke !== undefined,
+    (e) => e.actorId === viewer && (e.dream === "reading" || (e.verb === "wait" && e.woke !== undefined)),
   );
   if (!entry || entry.turn !== world.turn) return null;
   if (entry.woke === "moved" || entry.woke === "threat") return null;
+  const reading = entry.dream === "reading";
   const long = entry.rest === "long";
   const crossed =
     fromTurn !== null && fromTurn !== undefined && fromTurn < entry.turn
@@ -48,8 +49,11 @@ export function sleepWake(world, viewer, fromTurn = null) {
   // Only the halfway glimpse brings a dream (rules 99): the DREAM card with
   // the one aspect it locked beside it, partly shown. An ordinary rest's
   // reflection is not shown as one.
-  const card = dreamAt(world, viewer, entry.turn)?.card;
-  const glimpse = long && entry.dream === "glimpse"
+  const saved = dreamAt(world, viewer, entry.turn);
+  const card = saved?.card;
+  const glimpse = reading
+    ? card && { kind: "arcanum", id: card, locked: saved.locked }
+    : long && entry.dream === "glimpse"
     ? card ? { kind: "arcanum", id: card } : (world.actors[viewer]?.glimpse ?? null)
     : null;
   return {
@@ -60,6 +64,7 @@ export function sleepWake(world, viewer, fromTurn = null) {
     place: entry.locationId,
     woke: entry.woke,
     long,
+    reading,
     crossed,
     night: isNight(world),
     glimpse,

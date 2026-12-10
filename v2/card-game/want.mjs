@@ -41,7 +41,7 @@ import { homeOf, hops } from "./resident-home.mjs";
 import { shieldRecord, shieldlessGuardId, unclaimedShields } from "./guard-shields.mjs";
 import {
   arcanaLevel,
-  countResidentQuest,
+  recordQuestCompletion,
   levelDue,
   residentDreamTake,
   tarotsHeld,
@@ -834,6 +834,17 @@ export function settleHeirlooms(s) {
         if (!want || !sameQuest(held, want)) releaseQuest(a, held);
     }
 }
+export function completeBoxQuest(s, actor, box, api) {
+  const quest = heldOf(s.actors[actor]).find((held) => held.from === `quest:box:${box}`);
+  if (quest) commitMet(s, actor, api, [], quest, { openedBox: true });
+}
+
+export function creditPlayerQuest(s, id, api, want) {
+  if (humanAvatarIds.includes(id) && api.player(id) && want.from &&
+      want.from !== DREAM_FROM && !fetching(want) && !closedBy(s.actors[id], want.from, want) &&
+      recordQuestCompletion(s, id)) api.levelUp?.(id);
+}
+
 export function completeCall(s, owner, by, api) {
   const a = s.actors[owner], want = a.want;
   if (!want || (a.completedQuest && sameQuest(a.completedQuest.want, want))) return;
@@ -889,7 +900,7 @@ function credit(s, owner, helper, api, met, want) {
   if (held || (card && knew && h.closed?.[from]?.[0] !== s.turn))
     commitMet(s, helper, api, met, held ?? { ...card, from });
 }
-function commitMet(s, id, api, met, held = null) {
+function commitMet(s, id, api, met, held = null, { openedBox = false } = {}) {
   const a = s.actors[id],
     want = held ?? a.want,
     owner = ownerOf(id, want),
@@ -903,8 +914,8 @@ function commitMet(s, id, api, met, held = null) {
   rivalCurse(s, id, want);
   met.push({ actorId: id, want });
   api.log(id, want, owner);
-  if (traveler && owner !== id && api.kindOf(owner) === "person")
-    countResidentQuest(a, owner);
+  if (openedBox || !want.from?.startsWith("quest:box:"))
+    creditPlayerQuest(s, id, api, want);
   if (owner !== id && api.kindOf(owner) === "place") {
     const done = s.placeMet?.[owner] ?? [],
       laid = want.step.items.filter((item) => !done.includes(item));
