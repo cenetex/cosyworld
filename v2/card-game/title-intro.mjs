@@ -280,9 +280,11 @@ export function nameTitleWaker(name, id = "") {
 // The table boots under the title and may register after the title leaves,
 // so a wake that came first is kept for it.
 let woken = false,
-  onWake = null;
+  onWake = null,
+  notifyWakeReady = null;
 export function onTitleWake(callback) {
   onWake = callback;
+  notifyWakeReady?.();
   if (woken) wake();
 }
 function wake() {
@@ -722,21 +724,9 @@ export function playTitleIntro({
   const hurried = new Promise((resolve) => (hurry = resolve));
   const race = (promise) => Promise.race([promise, left]);
   const openingHandReady = async () => {
-    const hand = document.getElementById("hand");
-    const hasCards = () => hand.querySelector(":scope > .card-frame");
-    if (!hand || hasCards()) return;
-    let observer;
-    const ready = new Promise((resolve) => {
-      observer = new MutationObserver(() => {
-        if (hasCards()) resolve();
-      });
-      observer.observe(hand, { childList: true });
-    });
-    try {
-      await race(ready);
-    } finally {
-      observer.disconnect();
-    }
+    if (onWake) return;
+    await race(new Promise((resolve) => (notifyWakeReady = resolve)));
+    notifyWakeReady = null;
   };
   // The song fades as the title goes to black; Escape takes the short way.
   const finish = (way = "turn") => {
@@ -1141,6 +1131,7 @@ export function playTitleIntro({
         phase = layer.dataset.phase = "landed";
         layer.remove();
         window.removeEventListener("keydown", onKey, true);
+        if (quickOpening) await new Promise(requestAnimationFrame);
         const avatar =
           wakeId &&
           document.querySelector(

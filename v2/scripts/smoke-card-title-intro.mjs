@@ -689,9 +689,8 @@ async function checkPhoneOpening() {
     assert.equal(await page.evaluate(() => document.body.inert), false);
     await waking;
     const vale = page.locator('#hand [data-card="vale"]');
-    assert.equal(
-      await page.evaluate(() => document.activeElement?.dataset.card),
-      "vale",
+    await page.waitForFunction(
+      () => document.activeElement?.dataset.card === "vale",
     );
     await vale.tap();
     assert.equal(await vale.getAttribute("aria-pressed"), "true");
