@@ -117,8 +117,6 @@ export function arriveByRoad(s, actor, from, to) {
 }
 
 function retreatRoute(s, here, open, actor) {
-  // The mirror carries the player out of the Attic. The Station lamps are the
-  // way off its black shore, including in opening saves without an approach.
   if (here === "pond") {
     const back = returnTrail(s, actor, here).at(-2);
     if (!back || back === "attic")
