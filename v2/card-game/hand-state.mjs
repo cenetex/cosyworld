@@ -50,6 +50,7 @@ export function transitionHandTap(state, input) {
     placeHere,
     room,
     roomLocks = [],
+    keepLampWay = () => false,
     packState = "idle",
     packHas = false,
     packTop = false,
@@ -73,7 +74,7 @@ export function transitionHandTap(state, input) {
   selected = [...selected];
   if (roomFan && roomFan !== room?.kind) {
     if (roomFan === "locks")
-      selected = selected.filter((card) => !roomLocks.includes(card));
+      selected = selected.filter((card) => !roomLocks.includes(card) || keepLampWay(card, id));
     roomFan = null;
   }
 

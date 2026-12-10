@@ -150,6 +150,8 @@ import {
   invitationPartner,
   sharedMeal,
   shutBoxes,
+  withCardLocks,
+  sealedReason, LAMP_LOCK,
   unmet,
   metSince,
 } from "./cards.mjs";
@@ -457,7 +459,11 @@ const handCard = (id) =>
   $("hand").querySelector(`.card[data-card="${id}"], .card[data-quest-id="${id}"]`);
 const CARD_BACK = "./assets/card-back.webp";
 const cardBackImage = (src = CARD_BACK) => `url("${imageUrl(src, "card")}")`;
-const cardBack = (id) => isLockedBox(world, id) ? (wayCarving(world, id) ?? LOCKED_BACK) : packBack(id, CARD_BACK);
+const cardBack = (id) => {
+  const lock = sealedReason(world, id);
+  if (lock === LAMP_LOCK) return LOCKED_BACK;
+  return lock ? (wayCarving(world, id) ?? LOCKED_BACK) : packBack(id, CARD_BACK);
+};
 const visibleText = (text, line) => elysiumPortrait.text(coveredText(world, text, cardIsClosed, line));
 const displayName = (id) => fateName(fateCardOf(world, id)?.fate) ?? elysiumPortrait.name(id) ?? solarForm(world, id)?.name ?? nameOf(id);
 const voidSpeaker = (id) => id && !cardIsCovered(id) && elysiumPortrait.name(id);
@@ -1387,6 +1393,7 @@ function choose(id) {
     { selected, roomFan, avatarFan, questOpen, rowCollapsed, restedChoice, expandedHolders },
     {
       id, actor, placeHere: placeHere(), room, roomLocks,
+      keepLampWay: (way, partner) => people[partner] && sealedReason(world, way) === LAMP_LOCK,
       packState: pack.state, packHas: pack.has(id), packTop: Boolean(pack.frameFor(id)?.top),
       packRunning: pack.running, meeting, isThing: Boolean(things[id]), choiceKey: dialogueStack.choiceKey(),
       isClosed: cardIsClosed(id), closedOf: cardIsClosed, isPlace: (card) => Boolean(places[card]),
@@ -2030,6 +2037,9 @@ for (const id of ["hand", "settings-hand"]) {
   $(id)?.addEventListener("pointerleave", clearHover);
 }
 function render() {
+  return withCardLocks(world, renderTable);
+}
+function renderTable() {
   elysiumPortrait.sync(world);
   if (questOpen && !questEntry(questOpen)) questOpen = false;
   clearHover();

@@ -63,6 +63,9 @@ body .card[data-tier].new {
   visibility: visible;
   z-index: 5;
 }
+body .card[data-lamp-lock="true"] > .name {
+  text-transform: none;
+}
 :is(body, :where(.title-intro)) .card-frame .card[data-locked="true"] {
   border-color: #e2483a;
 }

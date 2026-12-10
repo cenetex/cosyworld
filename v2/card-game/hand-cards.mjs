@@ -13,6 +13,7 @@ import { finishCardReveal, tellCard } from "./card-reveal.mjs";
 import { SWAP_REDUCED_MS, nearestFirst, swapTiming } from "./card-swap.mjs";
 import { TRAVEL_EASE, TRAVEL_MS, tuckFrames } from "./card-travel.mjs";
 import {
+  LAMP_LOCK,
   availableCards,
   cardObservation,
   cardPlay,
@@ -442,7 +443,7 @@ export function createHandCards({
       graphic,
       setCardLabel(
         node("span", undefined, "name"),
-        curse ? clue : locked ? "Locked" : hidden ? "" : name,
+        curse || clue === LAMP_LOCK ? clue : locked ? "Locked" : hidden ? "" : name,
       ),
       observation,
     );
@@ -515,6 +516,7 @@ export function createHandCards({
       frame.prepend(questFold(id));
     el.dataset.locked = String(locked && !curse);
     if (gateLabel) el.dataset.gateLock = "true";
+    if (clue === LAMP_LOCK) el.dataset.lampLock = "true";
     el.dataset.unrevealed = String(cardIsCovered(id) && !locked);
     const back = node("img", undefined, "card-back");
     back.src = imageUrl(cardBack(id), "card");
@@ -528,7 +530,7 @@ export function createHandCards({
       el.setAttribute(
         "aria-label",
         gateLabel ||
-          (locked ? "Locked box" : "Closed box. Select to inspect."),
+          (clue === LAMP_LOCK ? clue : locked ? "Locked box" : "Closed box. Select to inspect."),
       );
       el.removeAttribute("aria-describedby");
     }

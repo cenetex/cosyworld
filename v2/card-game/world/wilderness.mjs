@@ -730,22 +730,37 @@ function fightOffer(s, actor, here, layer, offer) {
 }
 
 // Actions offered at an open door and inside active wilderness expeditions.
-export function wildernessActions(s, actor, offer, company = [], stays = () => false) {
+function* journeyChoices(s, actor, offer) {
   const exp = activeExpedition(s, actor);
   const towardLight = expeditionLightRoutes(s, actor, exp).map(path => path.step);
   const plays = journeyPlays(s, actor, offer, towardLight);
   const dark = !hasTravelLight(s, actor);
-  const willing = company.filter(
-    (id) => !stays(id) || (isWildernessMonster(id) && (s.actors[id].trust?.[actor] ?? 0) > 0),
-  );
-  const options = [], party = [];
   for (const play of plays) {
     const invite = play.phase === "enter" || (play.phase === "descend" && !aetherRoom(play.target));
     const stop = invite ? arrivalStop(s, actor, play) : null;
     if (stop && !humanRoomAvailable(s, actor, stop.room)) continue;
-    const needsLamp = dark && expeditionNeedsLamp(s, actor, exp, play, stop, towardLight);
+    yield { play, stop, needsLamp: dark && expeditionNeedsLamp(s, actor, exp, play, stop, towardLight) };
+  }
+}
+
+export function wildernessLampWays(s, actor, offer) {
+  if (hasTravelLight(s, actor)) return [];
+  const blocked = new Set(), open = new Set();
+  for (const { play, needsLamp } of journeyChoices(s, actor, offer)) {
+    if (!places[play.target] || play.target === s.actors[actor].place) continue;
+    (needsLamp ? blocked : open).add(play.target);
+  }
+  return [...blocked].filter(to => !open.has(to));
+}
+
+export function wildernessActions(s, actor, offer, company = [], stays = () => false) {
+  const willing = company.filter(
+    (id) => !stays(id) || (isWildernessMonster(id) && (s.actors[id].trust?.[actor] ?? 0) > 0),
+  );
+  const options = [], party = [];
+  for (const { play, stop, needsLamp } of journeyChoices(s, actor, offer)) {
     if (!needsLamp) options.push(play);
-    if (!invite) continue;
+    if (!stop) continue;
     for (const id of willing) {
       if (needsLamp && !hasTravelLight(s, id)) continue;
       if (!stop.monsterCleared && stop.monster === id) continue;
