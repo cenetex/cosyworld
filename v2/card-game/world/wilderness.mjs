@@ -2,12 +2,11 @@
 // - Depth 0 (Roads): Grain, Grapes, Figs regrow on roads so Myrto's Travel Provisions never deadlock.
 // - The way in is a door: a sealed crossing into a wilderness room. The orb laid beside it
 //   opens it; entering makes one journey of 3 stops, plus 1 per extra orb laid, from the laid
-//   orbs' biomes, and scatters the orbs to roads. A stop has 1 Doorway (key item or companion), 1 Monster (Standoff;
+//   orbs' biomes, and scatters the orbs to roads. A stop has 1 Monster standing in it (Standoff;
 //   defeat knocks back to the door & drops 1 item), and 1 Clearing holding scattered goods,
 //   Listener offerings (Depth 3), and lost gear. The cleared last stop can blaze a Wilderness Gate.
 
 import { bringBack, gone, usedUp, useUp } from "../item-use.mjs";
-import { levelTier } from "../level-tiers.mjs";
 import { controlledByHuman, humanPresent } from "../human-cast.mjs";
 import { isElysiumModelToken } from "../elysium-models.mjs";
 import { ownsGuardShield } from "../guard-shields.mjs";
@@ -23,10 +22,9 @@ import {
   packThings,
 } from "../pack-registry.mjs";
 import { markCrossed, packDiscovered, runHash } from "../pack-rules.mjs";
-import { levelOf } from "../want.mjs";
 import { nameOf, places, theName } from "./catalog.mjs";
 import { heldInClearingLoot } from "./gems.mjs";
-import { carried as carriedItems, rootHolder, shining } from "./items.mjs";
+import { carried as carriedItems, rootHolder } from "./items.mjs";
 import { isDoomCard } from "./prophecy.mjs";
 import { dayOf, hear } from "./rumours.mjs";
 import { rollDepthLoot, scatterPackLootTables } from "./loot.mjs";
@@ -55,40 +53,6 @@ export const WILDERNESS_MONSTER_IDS = new Set([
   "wilderness-scree-harpy",
   "wilderness-frost-stalker",
   "wilderness-moss-guardian",
-]);
-
-export const DOORWAYS = Object.freeze([
-  {
-    id: "mist-lantern",
-    name: "Mist-Veiled Lantern Post",
-    keys: ["lamp", "greek-oil-flask"],
-    needsLitLamp: true,
-    hint: "a lit Lamp, Olive Oil, or a companion",
-  },
-  {
-    id: "swollen-brook",
-    name: "Swollen Brook Crossing",
-    keys: ["willows-paddle", "greek-shelter-blanket", "cloth"],
-    hint: "a Paddle, Linen, Cloth, or a companion",
-  },
-  {
-    id: "briar-wall",
-    name: "Briar-Choked Hollow",
-    keys: ["greek-shovel", "cloth", "greek-shelter-blanket"],
-    hint: "a Burial Shovel, Cloth, or a companion",
-  },
-  {
-    id: "scree-gale",
-    name: "Wind-Swept Scree Gate",
-    keys: ["cloth", "greek-shelter-blanket", "bell"],
-    hint: "Cloth, Linen, the Bell, or a companion",
-  },
-  {
-    id: "reedy-fog",
-    name: "Fog-Bound Reed Passage",
-    keys: ["bell", "lamp"],
-    hint: "the Bell, a lit Lamp, or a companion",
-  },
 ]);
 
 const PROTECTED_DROP_ITEMS = new Set([PROVISIONS_ID, "lamp", "oil", "bell", "cloth"]);
@@ -195,9 +159,7 @@ function makeJourney(s, actor, from, orbs) {
     return {
       depth,
       room,
-      doorway: DOORWAYS[(h >>> 4) % DOORWAYS.length].id,
       monster: monsters[(h >>> 8) % monsters.length],
-      doorOpen: false,
       monsterCleared: false,
     };
   });
@@ -354,27 +316,6 @@ function actorCarries(s, actor, itemId) {
   return Boolean(s.items?.[itemId] && rootHolder(s, itemId) === actor);
 }
 
-function doorwayKeyMatch(s, actor, doorwayId) {
-  const def = DOORWAYS.find((d) => d.id === doorwayId);
-  if (!def) return null;
-  for (const key of def.keys) {
-    if (!actorCarries(s, actor, key)) continue;
-    if (key === "lamp" && def.needsLitLamp && !shining(s)) continue;
-    return key;
-  }
-  return null;
-}
-
-function doorwayCompanion(s, actor, here) {
-  return Object.keys(s.actors || {}).find(
-    (id) =>
-      id !== actor &&
-      !isWildernessMonster(id) &&
-      s.actors[id].place === here &&
-      entityActive(s, id),
-  ) ?? null;
-}
-
 function dropCarriedItemToWilderness(s, actor, layer) {
   const pool = carriedItems(s, actor).filter((id) => !isProtectedDrop(s, actor, id));
   if (!pool.length) return null;
@@ -527,10 +468,7 @@ export function wildernessScenery(s, place, actor) {
   if (exp) {
     const layer = currentExpeditionLayer(s, actor);
     if (layer && layer.room === place) {
-      const door = DOORWAYS.find((d) => d.id === layer.doorway);
-      if (!layer.doorOpen) {
-        lines.push(`Depth ${layer.depth} doorway — ${door.name} blocks the way (bring ${door.hint}, or force through).`);
-      } else if (!layer.monsterCleared) {
+      if (!layer.monsterCleared) {
         lines.push(`Depth ${layer.depth} — ${nameOf(layer.monster)} guards the clearing.`);
       } else {
         lines.push(`Depth ${layer.depth} clearing — the way is clear.`);
@@ -575,52 +513,7 @@ export function wildernessActions(s, actor, offer) {
   }
   const layer = currentLayer;
 
-  // 2. Beat 1 — Doorway puzzle (Key item / Companion / Force / Retreat)
-  if (!layer.doorOpen) {
-    const keyItem = doorwayKeyMatch(s, actor, layer.doorway);
-    const companion = doorwayCompanion(s, actor, here);
-    if (keyItem) {
-      const a = offer(
-        "expedition",
-        actor,
-        keyItem,
-        here,
-        `${nameOf(actor)} uses ${theName(keyItem)} to open the ${DOORWAYS.find((d) => d.id === layer.doorway).name}.`,
-        [keyItem, here],
-      );
-      a.phase = "open-door";
-      a.label = `Open passage with ${nameOf(keyItem)}`;
-      a.key = `expedition:open-door:item:${actor}:${here}`;
-      out.push(a);
-    }
-    if (companion) {
-      const a = offer(
-        "expedition",
-        actor,
-        null,
-        companion,
-        `${nameOf(actor)} and ${nameOf(companion)} work together to open the passage.`,
-        [companion, here],
-      );
-      a.phase = "open-door";
-      a.label = `Open passage with ${nameOf(companion)}`;
-      a.key = `expedition:open-door:ally:${actor}:${companion}`;
-      out.push(a);
-    }
-    const force = offer(
-      "expedition",
-      actor,
-      null,
-      here,
-      `${nameOf(actor)} tries to force a way through the passage.`,
-      [here],
-    );
-    force.phase = "force-door";
-    force.label = "Force the passage (risk losing an item)";
-    force.key = `expedition:force-door:${actor}:${here}`;
-    out.push(force);
-  } else if (!layer.monsterCleared) {
-    // 3. Beat 2 — Monster encounter (launch Standoff!)
+  if (!layer.monsterCleared) {
     const busyElsewhere =
       inStandoff(s, layer.monster) && s.actors?.[layer.monster]?.place !== here;
     if (!busyElsewhere) {
@@ -638,7 +531,6 @@ export function wildernessActions(s, actor, offer) {
       out.push(fight);
     }
   } else {
-    // 4. Beat 3 — Clearing cleared: push deeper or blaze a Depth-3 Gate!
     if (layer.depth < exp.stops.length) {
       const nextDepth = layer.depth + 1;
       const push = offer(
@@ -687,6 +579,9 @@ export function wildernessActions(s, actor, offer) {
   return out;
 }
 
+const arriveAtStop = (s, layer) =>
+  summonLayerMonster(s, layer) ? ` ${nameOf(layer.monster)} stands in the way.` : "";
+
 // Execute a wilderness action inside play(). Returns narrative text update.
 export function applyWildernessAction(s, a, { consumeItem, startStandoff }) {
   const w = ensureWilderness(s);
@@ -703,35 +598,12 @@ export function applyWildernessAction(s, a, { consumeItem, startStandoff }) {
     markCrossed(s, from, a.target);
     const layer = journey.stops[0];
     moveActor(s, actor, layer.room);
-    return `${who} enters ${nameOf(layer.room)} (Depth 1).`;
+    return `${who} enters ${nameOf(layer.room)} (Depth 1).${arriveAtStop(s, layer)}`;
   }
 
   const exp = activeExpedition(s, actor);
   const layer = currentExpeditionLayer(s, actor);
   if (!exp || !layer) return a.text;
-
-  if (a.phase === "open-door") {
-    layer.doorOpen = true;
-    summonLayerMonster(s, layer);
-    return `${a.text} Beyond it, ${nameOf(layer.monster)} blocks the clearing!`;
-  }
-
-  if (a.phase === "force-door") {
-    const rank = levelTier(levelOf(s, actor)).rank;
-    const roll = runHash(s, `wilderness:force:${actor}:${s.turn}:${layer.depth}`) % 10;
-    const needed = 4 + tierOf(layer.depth) * 2 - rank;
-    if (roll >= needed) {
-      layer.doorOpen = true;
-      summonLayerMonster(s, layer);
-      return `${who} forces the passage open! Beyond it, ${nameOf(layer.monster)} blocks the clearing!`;
-    }
-    const dropped = dropCarriedItemToWilderness(s, actor, layer);
-    moveActor(s, actor, exp.from);
-    delete w.active[actor];
-    return dropped
-      ? `${who} slips forcing the passage and falls back to ${nameOf(exp.from)}, losing ${theName(dropped)} to the wilderness.`
-      : `${who} slips forcing the passage and falls back to ${nameOf(exp.from)}.`;
-  }
 
   if (a.phase === "engage-monster") {
     const monster = summonLayerMonster(s, layer);
@@ -782,7 +654,7 @@ export function applyWildernessAction(s, a, { consumeItem, startStandoff }) {
     const nextLayer = exp.stops[nextDepth - 1];
     exp.depth = nextDepth;
     moveActor(s, actor, nextLayer.room);
-    return `${who} pushes into ${nameOf(nextLayer.room)} (Depth ${nextDepth}).`;
+    return `${who} pushes into ${nameOf(nextLayer.room)} (Depth ${nextDepth}).${arriveAtStop(s, nextLayer)}`;
   }
 
   if (a.phase === "blaze-gate") {
@@ -896,9 +768,7 @@ function validStop(stop, i) {
     plainObject(stop) &&
     stop.depth === i + 1 &&
     Object.hasOwn(places, stop.room) &&
-    DOORWAYS.some((d) => d.id === stop.doorway) &&
     WILDERNESS_MONSTER_IDS.has(stop.monster) &&
-    typeof stop.doorOpen === "boolean" &&
     typeof stop.monsterCleared === "boolean"
   );
 }

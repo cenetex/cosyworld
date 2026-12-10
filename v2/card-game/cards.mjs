@@ -317,9 +317,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
     if (places[id])
       return result(
         id === here
-          ? fixturesOn(id, actions)[0] ||
-              actions.find((a) => a.kind === "expedition" && a.phase === "force-door" && a.target === id) ||
-              wait
+          ? fixturesOn(id, actions)[0] || wait
           : find("move", null, id) ||
               find("course", null, id) ||
               find("expedition", null, id) ||
@@ -409,7 +407,6 @@ function selectionPlay(world, selected, available = availableCards(world)) {
     return result(
       location === here
         ? find("shrine", item, here) ||
-            find("expedition", item, here) ||
             find("drop", item, here) ||
             (rootHolder(world, item) !== currentActor(world)
               ? use(item)

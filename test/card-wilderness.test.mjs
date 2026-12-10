@@ -25,7 +25,6 @@ import { runHash } from "../v2/card-game/pack-rules.mjs";
 import { validatePackDefinition } from "../v2/card-game/pack-registry.mjs";
 import {
   DEPTH_MONSTERS,
-  DOORWAYS,
   MYRTO_ID,
   PROVISIONS_ID,
   WILDERNESS_MONSTER_IDS,
@@ -127,10 +126,10 @@ describe("a wilderness journey", () => {
     for (const stop of journey.stops) {
       expect(packPlaces[stop.room]?.packId).toBe("wilderness");
       expect(DEPTH_MONSTERS[stop.depth]).toContain(stop.monster);
-      expect(DOORWAYS.map((d) => d.id)).toContain(stop.doorway);
-      expect(stop).toMatchObject({ doorOpen: false, monsterCleared: false });
+      expect(stop.monsterCleared).toBe(false);
     }
     expect(s.actors["test-ann"].place).toBe(journey.stops[0].room);
+    expect(s.actors[journey.stops[0].monster].place).toBe(journey.stops[0].room);
     expect(activeExpedition(s, "test-bo")).toBeNull();
     expect(s.actors["test-bo"].place).toBe(DOOR_PLACE);
   });
@@ -144,15 +143,14 @@ describe("a wilderness journey", () => {
     expect(bo).not.toBe(ann);
     const annRooms = ann.stops.map((stop) => stop.room);
     for (const stop of bo.stops) expect(annRooms).not.toContain(stop.room);
-    ann.stops[0].doorOpen = true;
-    expect(bo.stops[0].doorOpen).toBe(false);
+    ann.stops[0].monsterCleared = true;
+    expect(bo.stops[0].monsterCleared).toBe(false);
   });
 
   it("goes deeper without more Provisions, and leaving ends it", () => {
     const s = synthetic();
     const eaten = enter(s, "test-ann");
     const before = structuredClone(activeExpedition(s, "test-ann").stops);
-    currentExpeditionLayer(s, "test-ann").doorOpen = true;
     currentExpeditionLayer(s, "test-ann").monsterCleared = true;
     act(s, "test-ann", "descend", eaten);
     expect(eaten).toEqual([]);
@@ -179,14 +177,13 @@ describe("a wilderness journey", () => {
     enter(s, "test-ann");
     const journey = activeExpedition(s, "test-ann");
     journey.stops.push({ ...structuredClone(journey.stops[2]), depth: 4 });
-    for (const stop of journey.stops.slice(0, 3)) stop.doorOpen = stop.monsterCleared = true;
+    for (const stop of journey.stops.slice(0, 3)) stop.monsterCleared = true;
     journey.depth = 3;
     expect(validWilderness(saved(s))).toBe(true);
     act(s, "test-ann", "descend");
     expect(journey.depth).toBe(4);
     expect(validWilderness(saved(s))).toBe(true);
     const stop = currentExpeditionLayer(s, "test-ann");
-    stop.doorOpen = true;
     s.wilderness.finds[3].push("test-find");
     settleWildernessCombat(s, "test-ann", stop.monster, {
       location: stop.room,
@@ -203,17 +200,13 @@ describe("a wilderness journey", () => {
     enter(s, "test-ann", eaten);
     expect(eaten).toEqual([]);
     expect(activeExpedition(s, "test-ann").depth).toBe(1);
-    expect(currentExpeditionLayer(s, "test-ann")).toMatchObject({
-      doorOpen: false,
-      monsterCleared: false,
-    });
+    expect(currentExpeditionLayer(s, "test-ann")).toMatchObject({ monsterCleared: false });
   });
 
   it("opens the clearing to whoever beats its monster and lays out what the depth holds", () => {
     const s = synthetic();
     enter(s, "test-ann");
     const stop = currentExpeditionLayer(s, "test-ann");
-    stop.doorOpen = true;
     s.wilderness.finds[1].push("test-find");
     expect(heldInWilderness(s, "test-find")).toBe(true);
     const settled = settleWildernessCombat(s, "test-ann", stop.monster, {
@@ -295,24 +288,6 @@ const enterDoor = (s) => stepAction(s, (a) => a.kind === "expedition" && a.phase
 function clearCurrentLayer(world) {
   let s = world;
   const layer = currentExpeditionLayer(s, "vale");
-  const door = DOORWAYS.find((d) => d.id === layer.doorway);
-  const keyItem = door.keys[0];
-  // Clear Vale's hands and hand only the 1 matching doorway key (respects carry limit = 3).
-  for (const [id, it] of Object.entries(s.items))
-    if (it.holder === "vale" && id !== PROVISIONS_ID) it.holder = "pond";
-  giveItem(s, keyItem, "vale");
-  if (keyItem === "lamp") {
-    s.items.lamp.lit = true;
-    s.items.lamp.fuel = 12;
-    s.items.lamp.fuelRooms = 3;
-    s.items.lamp.fuelPlace = layer.room;
-  }
-
-  // Beat 1: Open doorway with key item
-  s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "open-door");
-  expect(currentExpeditionLayer(s, "vale").doorOpen).toBe(true);
-
-  // Beat 2: Engage & defeat monster in real Standoff combat
   s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "engage-monster");
   const monster = layer.monster;
   const conflict = s.standoffs.find((c) => c.location === layer.room);
@@ -508,21 +483,10 @@ describe("the Deep Wilderness pack and its earth door", () => {
     s = enterDoor(s);
     giveItem(s, ORB, "vale");
     const layer = currentExpeditionLayer(s, "vale");
-    // Open doorway with a companion (avatar key!)
-    s.actors.moth.place = layer.room;
-    delete s.actors.moth.stay;
-    delete s.actors.moth.sleeping;
-    s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "open-door" && a.target === "moth");
     s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "engage-monster");
 
     const monster = layer.monster;
     const conflict = s.standoffs.find((c) => c.location === layer.room);
-    // Remove Moth from the fight so the monster targets Vale directly on its AI turn.
-    delete conflict.resolve.moth;
-    delete conflict.guarding.moth;
-    delete conflict.struck.moth;
-    delete conflict.steppedBack.moth;
-    s.actors.moth.place = "pond";
     conflict.covering = {};
     conflict.guarding.vale = false;
     conflict.resolve.vale = 1;
@@ -541,12 +505,11 @@ describe("the Deep Wilderness pack and its earth door", () => {
     let s = enterDoor(atOpenDoor({ seed: 77 }));
 
     const layer = currentExpeditionLayer(s, "vale");
-    // Cannot bypass the doorway/monster via normal wilderness graph exits.
+    // Cannot bypass the monster via normal wilderness graph exits.
     expect(exits(s, layer.room, "vale")).toEqual([]);
     expect(legalActions(s, "vale").some((a) => a.kind === "move")).toBe(false);
 
     // Engaging a monster while peaceUntil is still active clears cooldown and validates cleanly.
-    layer.doorOpen = true;
     s.peaceUntil.vale = s.turn + 3;
     s.actors.moth.place = layer.room;
     s.peaceUntil.moth = s.turn + 2;

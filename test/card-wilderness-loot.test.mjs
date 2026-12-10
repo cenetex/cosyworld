@@ -311,11 +311,6 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
 
     s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "enter");
     const layer = currentExpeditionLayer(s, "vale");
-    s.actors.moth.place = layer.room;
-    s = stepAction(
-      s,
-      (a) => a.kind === "expedition" && a.phase === "open-door" && a.target === "moth",
-    );
     s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "engage-monster");
 
     const monster = layer.monster;
@@ -353,20 +348,13 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
     const uiEnter = cardActions(s, [DOOR]);
     expect(uiEnter.actions.map((a) => [a.kind, a.phase])).toEqual([["expedition", "enter"]]);
 
-    // Enter Depth 1 and check doorway, companion, retreat, and monster UI plays
+    // Enter Depth 1: the monster stands in the room, and the way back is open
     s = play(s, uiEnter.actions[0], s.revision, "vale").state;
     const layer = currentExpeditionLayer(s, "vale");
     expect(availableCards(s)).toContain(DOOR_AT);
     expect(cardActions(s, [DOOR_AT]).actions[0]?.phase).toBe("retreat");
-    expect(cardActions(s, [layer.room]).actions.map((a) => a.kind)).toEqual(["expedition"]);
-
-    s.actors.moth.place = layer.room;
-    expect(cardActions(s, ["moth"]).actions[0]?.kind).toBe("talk");
-    const openAlly = cardActions(s, ["moth", layer.room]);
-    expect(openAlly.actions[0]?.kind).toBe("expedition");
-    expect(openAlly.actions[0]?.phase).toBe("open-door");
-
-    s = play(s, openAlly.actions[0], s.revision, "vale").state;
+    expect(s.actors[layer.monster].place).toBe(layer.room);
+    expect(availableCards(s)).toContain(layer.monster);
     const uiFight = cardActions(s, [layer.monster]);
     expect(uiFight.actions[0]?.kind).toBe("expedition");
     expect(uiFight.actions[0]?.phase).toBe("engage-monster");
