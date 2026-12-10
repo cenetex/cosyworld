@@ -26,7 +26,6 @@ fn lease(
     now: i64,
     limit: i64,
 ) -> Result<Option<(String, String, art_draw::Job)>> {
-    // Fast path for an empty queue. The conditional writes below arbitrate races.
     let pick = "SELECT j.card,j.slot,j.revision,j.kind,j.definition,j.instruction FROM card_dynamic_art j
         WHERE (j.tried=0 OR j.tried<?1) AND NOT EXISTS(SELECT 1 FROM card_art_drawings d
           WHERE d.card=j.card AND d.slot=j.slot AND ((d.sha IS NOT NULL AND d.revision>=j.revision) OR (d.sha IS NULL AND d.at>=?1)))
@@ -157,7 +156,6 @@ mod tests {
         let (old, card, job) = lease(&mut c, tomorrow + 1, 4).unwrap().unwrap();
         let (new, _, _) = lease(&mut c, tomorrow + 600_002, 4).unwrap().unwrap();
         assert_ne!(old, new);
-        // 'hero' was leased first and is retried first.
         let (retry, retried, _) = lease(&mut c, tomorrow + 600_003, 4).unwrap().unwrap();
         assert_eq!(retried, card);
         art::finish(&c, &old, &card, &job.2, 1, job.4, None);

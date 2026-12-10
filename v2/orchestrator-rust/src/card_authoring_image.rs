@@ -99,7 +99,7 @@ pub(crate) async fn draw_card_art(
         kind: kind.into(),
         role: "portrait".into(),
         description,
-        instruction: bytes.is_some().then_some(instruction),
+        instruction: Some(instruction),
         reference: mime.map(|mime| Reference {
             base64: String::new(),
             mime,

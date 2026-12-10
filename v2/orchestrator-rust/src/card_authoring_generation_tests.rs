@@ -287,6 +287,21 @@ async fn authoring_auth_grounding_and_gateway_use_transient_source() {
     picture["reference"] = Value::Null;
     picture["basis"] = json!("[\"vale\",2,null,2]");
     assert_eq!(image_request(picture.clone()).await.0, 200);
+    let changes = "Show the carved votive spear on the marker.";
+    crate::routes::draw_card_art(
+        &state,
+        "dynamic-art",
+        "location",
+        "The grave at the Hollow.".into(),
+        changes.into(),
+        None,
+        "grave-test".into(),
+    )
+    .await
+    .unwrap();
+    let landscape = seen.lock().unwrap().last().unwrap().clone();
+    assert!(landscape["prompt"].as_str().unwrap().contains(changes));
+    assert!(landscape["input_references"].is_null());
     for (status, output, expected) in [
         (
             StatusCode::OK,
@@ -302,7 +317,7 @@ async fn authoring_auth_grounding_and_gateway_use_transient_source() {
         *outcome.lock().unwrap() = (status, output, "stop");
         assert_eq!(image_request(picture.clone()).await.0, expected);
     }
-    assert_eq!(seen.lock().unwrap().len(), before_images + 4); // Each image attempts once.
+    assert_eq!(seen.lock().unwrap().len(), before_images + 5); // Each image attempts once.
     for suffix in ["", "-wal"] {
         let bytes = std::fs::read(format!("{}{suffix}", path.display())).unwrap_or_default();
         assert!(!String::from_utf8_lossy(&bytes).contains("blue lantern"));

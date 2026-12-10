@@ -145,8 +145,6 @@ fn independent_funerals_share_a_chain_keep_their_deliveries_and_replay_without_c
         json!([{"item":gift,"by":"mara","turn":first.game["turn"]}])
     );
     assert_eq!(second.game["polynicesRitual"]["deliveries"], json!([]));
-    // A valid import from a different offering sequence keeps its own physical history.
-    // Reconcile its receipts and active quest before serving or advancing that world.
     let mut foreign = first.game.clone();
     let ritual = &mut foreign["polynicesRitual"];
     ritual["offerings"].as_array_mut().unwrap().swap(0, 1);
