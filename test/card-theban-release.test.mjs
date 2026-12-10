@@ -120,11 +120,18 @@ const reachable = (world, doomCard = true) => {
 };
 describe("the Theban release and its ship", () => {
   it("reaches the far bank and Aether only with the fare on the opening route", () => {
-    const s = createWorld();
-    const dry = reachable(s);
-    expect(ferryPlaces.every((id) => !dry.includes(id))).toBe(true);
+    let s = createWorld();
+    const walkable = (s) => reachable(s).filter((id) => ferryPlaces.includes(id));
+    expect(walkable(s)).toEqual([]);
     s.items["greek-jurors-pay"].holder = "vale";
-    expect(reachable(s)).toEqual(expect.arrayContaining(ferryPlaces));
+    expect(walkable(s)).toEqual([]);
+    s.actors.vale.place = "greek-underworld";
+    const visited = [];
+    for (const phase of ["pay-ferry", "enter-aether", "descend", "descend"]) {
+      s = act(s, "expedition", { phase });
+      visited.push(s.actors.vale.place);
+    }
+    expect(visited.sort()).toEqual([...ferryPlaces].sort());
   });
   it("opens the shore roads and ship while the Hollow waits for its shade", () => {
     const s = createWorld();
