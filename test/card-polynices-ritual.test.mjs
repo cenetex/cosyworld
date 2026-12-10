@@ -12,7 +12,7 @@ import { funeralJourney } from "./helpers/greek-funeral.mjs";
 import { greekStart } from "./helpers/open-door.mjs";
 import { act, lifeIn, reload } from "./helpers/play.mjs";
 
-const spear = "greek-votive-spear", honey = "greek-antigone-grave-honey";
+const spear = "greek-guards-spear", honey = "greek-antigone-grave-honey";
 const gifts = [honey, spear, "greek-water-jar", "greek-figs", "greek-bread", "greek-wine-skin"];
 const offerings = [...gifts, ...gifts, ...gifts];
 const voyage = (s, phase) => act(s, { kind: "expedition", phase });
@@ -104,7 +104,7 @@ describe("Polynices’s offerings", () => {
     expect(questCards(s).some((q) => q.ritual)).toBe(false);
   }, 60000);
 
-  it("scatters the actual votive spear onto roads and into recoverable Wilderness stock", () => {
+  it("scatters the guard’s Ash Spear onto roads and into recoverable Wilderness stock", () => {
     const start = structuredClone(stages.buried);
     adoptPolynicesRitual(start, [...offerings.slice(1), offerings[0]]);
     start.polynicesRitual.acceptedBy = ["vale"];
@@ -138,7 +138,7 @@ describe("Polynices’s offerings", () => {
       }
       s = reload(act(s, { kind: "take", item: spear }));
       expect(s.items[spear].holder).toBe("vale");
-      expect(s.items["greek-guards-spear"].holder).toBe(start.items["greek-guards-spear"].holder);
+      expect(s.items).not.toHaveProperty("greek-votive-spear");
     }
     expect(outcomes).toEqual(new Set(["road", "Wilderness"]));
   });
