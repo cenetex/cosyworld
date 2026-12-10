@@ -292,7 +292,7 @@ async fn authoring_auth_grounding_and_gateway_use_transient_source() {
         crate::routes::draw_card_art(
             &state,
             "dynamic-art",
-            crate::routes::SharedArtKind::GraveLandscape,
+            crate::routes::SharedArtKind::Earned("location"),
             "The grave at the Hollow.".into(),
             changes.into(),
             reference,

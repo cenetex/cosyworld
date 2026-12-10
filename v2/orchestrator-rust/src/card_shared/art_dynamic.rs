@@ -21,6 +21,44 @@ pub(super) fn enqueue(
     Ok(())
 }
 
+pub(super) fn enqueue_earned(c: &Connection, earned: &Value) -> Result<()> {
+    let allowed = art::setting("COSYWORLD_ART_PACKS");
+    for entry in earned.as_array().into_iter().flatten() {
+        let Some(card) = entry["card"].as_str() else {
+            continue;
+        };
+        let Some(tier @ ("uncommon" | "rare" | "epic" | "legendary" | "mythic")) =
+            entry["tier"].as_str()
+        else {
+            continue;
+        };
+        let Some(kind) = entry["kind"].as_str() else {
+            continue;
+        };
+        if card == super::grave_ritual::CARD
+            || (!allowed.is_empty() && !allowed.split(',').any(|pack| entry["pack"] == pack.trim()))
+        {
+            continue;
+        }
+        let direction = match kind {
+            "avatar" => "Keep the same face, recognizable clothing, and full-body pose. Reflect their growth in the details of their clothing and equipment.",
+            "item" => "Keep the same silhouette, material, and function. Show how it has been used and refined through play.",
+            "location" => "Keep the same composition, landmarks, and setting. Show a lived-in place with new traces of activity and care.",
+            _ => continue,
+        };
+        enqueue(
+            c,
+            card,
+            &format!("form-{tier}"),
+            art_draw::current_revision(card),
+            kind,
+            &entry["definition"],
+            &format!("Redraw the same subject as they reach the {tier} tier. {direction} No lettering."),
+        )?;
+    }
+    Ok(())
+}
+
 fn lease(
     c: &mut Connection,
     now: i64,
@@ -113,11 +151,7 @@ pub(super) fn start(state: &AppState) {
                     continue;
                 }
             };
-            let subject = if card == super::grave_ritual::CARD && job.0 == "location" {
-                crate::routes::SharedArtKind::GraveLandscape
-            } else {
-                crate::routes::SharedArtKind::Card(job.0)
-            };
+            let subject = crate::routes::SharedArtKind::Earned(job.0);
             let painted = art_draw::paint(&state, "dynamic-art", &card, &job, subject).await;
             if let Err(error) = &painted {
                 tracing::warn!(%error, %card, slot=%job.2, "dynamic card drawing deferred");

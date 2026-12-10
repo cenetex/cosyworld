@@ -79,7 +79,7 @@ pub(crate) async fn draw_model_void_portrait(
 
 pub(crate) enum SharedArtKind<'a> {
     Card(&'a str),
-    GraveLandscape,
+    Earned(&'a str),
 }
 
 pub(crate) async fn draw_card_art(
@@ -101,7 +101,7 @@ pub(crate) async fn draw_card_art(
     .map_err(|error| error.code)?;
     let (kind, usage) = match subject {
         SharedArtKind::Card(kind) => (kind, ImageUse::Standard),
-        SharedArtKind::GraveLandscape => ("location", ImageUse::GraveLandscape),
+        SharedArtKind::Earned(kind) => (kind, ImageUse::Earned),
     };
     let (bytes, mime) = reference.unzip();
     let input = Input {
@@ -173,7 +173,7 @@ fn void_portrait_png(bytes: &[u8], mime: &str) -> Result<Vec<u8>, &'static str> 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum ImageUse {
     Standard,
-    GraveLandscape,
+    Earned,
     VoidPortrait,
 }
 
@@ -258,15 +258,15 @@ pub(super) async fn run(
     let result = ai_gateway::request_image_generation_for_key(
         &config,
         ImageGenerationRequest {
-            feature: if void_portrait {
-                "elysium_portrait"
-            } else {
-                "authoring_image"
+            feature: match usage {
+                ImageUse::VoidPortrait => "elysium_portrait",
+                ImageUse::Earned => "dynamic_tier_art",
+                ImageUse::Standard => "authoring_image",
             },
-            prompt_version: if void_portrait {
-                "elysium-void-001/1"
-            } else {
-                "authoring-image/2"
+            prompt_version: match usage {
+                ImageUse::VoidPortrait => "elysium-void-001/1",
+                ImageUse::Earned => "dynamic-tier-art/1",
+                ImageUse::Standard => "authoring-image/2",
             },
             prompt: &prompt,
             reference: reference.as_ref().map(|bytes| ImageGenerationReference {
@@ -492,7 +492,7 @@ mod tests {
         for usage in [
             ImageUse::Standard,
             ImageUse::VoidPortrait,
-            ImageUse::GraveLandscape,
+            ImageUse::Earned,
         ] {
             assert!(usage.accepts_model(MODEL));
             assert_eq!(

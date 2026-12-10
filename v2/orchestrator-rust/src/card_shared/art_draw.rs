@@ -8,13 +8,6 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{fs, sync::OnceLock, time::Duration};
 
-const TIERS: [(i64, &str); 5] = [
-    (21, "mythic"),
-    (19, "legendary"),
-    (15, "epic"),
-    (11, "rare"),
-    (6, "uncommon"),
-];
 const POSES: [(&str, &str, &str); 3] = [
     ("strike", "attack", "Striking forward in a fight."),
     ("brace", "guard", "Braced to block a blow."),
@@ -70,25 +63,6 @@ pub(super) fn current_revision(id: &str) -> i64 {
     revision(packs(), id)
 }
 
-pub(super) fn enqueue_earned(c: &rusqlite::Connection, earned: &Value) -> Result<()> {
-    let allowed = setting("COSYWORLD_ART_PACKS");
-    for (id, tier) in earned.as_object().into_iter().flatten() {
-        let Some(tier) = tier
-            .as_str()
-            .filter(|name| TIERS.iter().any(|(_, t)| t == name))
-        else {
-            continue;
-        };
-        if let Some(("avatar", data, _)) = card(packs(), &allowed, id) {
-            super::art_dynamic::enqueue(
-                c, id, &format!("form-{tier}"), current_revision(id), "avatar", data,
-                &format!("The same person, grown into their {tier} form. Preserve their face and recognizable dress."),
-            )?;
-        }
-    }
-    Ok(())
-}
-
 fn held_state(item: &Value) -> Vec<String> {
     let mut state: Vec<String> = item
         .as_object()
@@ -117,31 +91,11 @@ fn slots(
     authored: &dyn Fn(&str) -> bool,
 ) -> Vec<(String, String)> {
     let mut out = vec![];
-    let form = |level: i64, out: &mut Vec<(String, String)>| {
-        if let Some((_, tier)) = TIERS.iter().find(|(floor, _)| level >= *floor) {
-            out.push((
-                format!("form-{tier}"),
-                format!("The same subject, grown and changed by time into their {tier} form."),
-            ));
-        }
-    };
     if kind != "avatar" {
         let painted = if kind == "item" { "art" } else { "backdrop" };
         if reference || data[painted].as_str().is_none_or(str::is_empty) {
             out.push(("art".to_string(), String::new()));
         }
-        let raised = if kind == "item" {
-            game["ecosystem"]["itemLevel"][id]
-                .as_i64()
-                .max(game["items"][id]["level"].as_i64())
-        } else {
-            let met = game["placeMet"][id]
-                .as_array()
-                .map(|met| 1 + met.len() as i64);
-            game["ecosystem"]["placeLevel"][id].as_i64().max(met)
-        };
-        let start = data["startLevel"].as_i64().unwrap_or(1);
-        form(start.max(raised.unwrap_or(0)), &mut out);
         return out;
     }
     if reference {
@@ -150,7 +104,6 @@ fn slots(
             "The same subject, standing at ease.".into(),
         ));
     }
-    form(game["actors"][id]["level"].as_i64().unwrap_or(0), &mut out);
     out.push(("sleep".into(), "Asleep, lying down, eyes closed.".into()));
     let mut held: Vec<(&String, &Value)> = game["items"]
         .as_object()
@@ -210,8 +163,7 @@ fn prepare(state: &AppState, user: &str, input: &Draw, now: i64) -> Result<Job> 
     let c = super::db(state)?;
     let game: Value = c
         .query_row(
-            "SELECT json_object('actors',json_extract(c.state,'$.game.actors'),'items',json_extract(c.state,'$.game.items'),
-                    'ecosystem',json_extract(c.state,'$.game.ecosystem'),'placeMet',json_extract(c.state,'$.game.placeMet'))
+            "SELECT json_object('items',json_extract(c.state,'$.game.items'))
              FROM card_full_checkpoints c JOIN card_members m ON m.world=c.world WHERE c.world=? AND m.user=?",
             params![input.world, user],
             |r| r.get::<_, String>(0),
