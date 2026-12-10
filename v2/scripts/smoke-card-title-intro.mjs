@@ -496,13 +496,26 @@ async function wakeFades(page, width, name) {
   );
   assert.ok(deltas.length && deltas.every((delta) => delta < 2));
   await shot(page, `fan-arrived-${width}`);
-  await page.$eval(".title-intro", (layer) => {
+  await page.$eval(".title-intro", (layer, name) => {
+    const animate = Element.prototype.animate;
+    window.avatarBouncedAfterLanding = false;
+    Element.prototype.animate = function (keyframes, options) {
+      const motion = animate.call(this, keyframes, options);
+      if (
+        this.matches(`#hand .card[data-card="${CSS.escape(name)}"]`) &&
+        motion.effect.getKeyframes().some((frame) => /^0(?:px)? -14px$/.test(frame.translate))
+      ) {
+        window.avatarBouncedAfterLanding = !layer.isConnected && this.dataset.unrevealed === "false";
+        Element.prototype.animate = animate;
+      }
+      return motion;
+    };
     for (const node of [
       layer,
       ...layer.querySelectorAll(":scope > .card-frame"),
     ])
       for (const animation of node.getAnimations()) animation.play();
-  });
+  }, name);
   await page.waitForSelector(".title-intro", { state: "detached" });
   await valeShown(page, name);
   assert.equal(
@@ -510,16 +523,9 @@ async function wakeFades(page, width, name) {
     "visible",
   );
   assert.equal(await page.locator(".title-intro .beat-ghost").count(), 0);
-  assert.ok(
-    await page.$eval(`#hand .card[data-card="${name}"]`, (card) =>
-      card
-        .getAnimations()
-        .some((animation) =>
-          animation.effect
-            .getKeyframes()
-            .some((frame) => /^0(?:px)? -14px$/.test(frame.translate)),
-        ),
-    ),
+  assert.equal(
+    await page.evaluate(() => window.avatarBouncedAfterLanding),
+    true,
     "avatar bounces only after landing",
   );
   await shot(page, `avatar-landed-${width}`);
@@ -680,7 +686,22 @@ async function checkPhoneOpening() {
     await proceed.evaluate((button) =>
       button.addEventListener(
         "click",
-        () => (window.openingTap = performance.now()),
+        () => {
+          const openingTap = performance.now();
+          const observe = (now) => {
+            const elapsed = now - openingTap;
+            const avatar = document.querySelector('#hand .card[data-card="vale"][data-unrevealed="false"]');
+            if (
+              avatar?.getClientRects().length &&
+              getComputedStyle(avatar).visibility === "visible" &&
+              !document.body.inert &&
+              !document.querySelector(".title-intro")
+            ) {
+              window.openingElapsed = elapsed;
+            } else if (elapsed < 4000) requestAnimationFrame(observe);
+          };
+          requestAnimationFrame(observe);
+        },
         { capture: true, once: true },
       ),
     );
@@ -693,9 +714,8 @@ async function checkPhoneOpening() {
     await page.locator(".title-ack").waitFor({ state: "detached", timeout: 1800 });
     await gone(page, 3200);
     await valeShown(page);
-    const elapsed = await page.evaluate(
-      () => performance.now() - window.openingTap,
-    );
+    await page.waitForFunction(() => Number.isFinite(window.openingElapsed));
+    const elapsed = await page.evaluate(() => window.openingElapsed);
     assert.ok(elapsed < 3200, `${width}px took ${elapsed.toFixed(0)} ms to deal`);
     assert.equal(await page.evaluate(() => document.body.inert), false);
     await waking;
