@@ -122,15 +122,23 @@ function onTrail(stops, depth) {
   return decodeSave(encodeSave(world));
 }
 
-it("offers both shortest steps, then walks into the nearest fixed light one room at a time", () => {
-  const world = onTrail([stop(hollow), stop(arch), stop(bridge, false), stop(tarn, false)], 2);
-  expect(action(world, "backtrack", hollow)).toBeDefined();
-  const forward = cardActions(world, [bridge]).actions.find((a) => a.phase === "descend");
-  expect(forward.shown).toMatch(/Willowbrook Footbridge.*fire beside Mirror Tarn/i);
-  expect(cardActions(world, [hollow]).actions[0].shown).toMatch(/Fern's Hollow.*Moonlit Trail/i);
-  const atBridge = step(world, forward);
-  expect(action(atBridge, "backtrack", arch)).toBeUndefined();
-  const atTarn = step(atBridge, action(atBridge, "descend", tarn));
+it("retraces a saved trail one stop at a time even when the forward clearing is lit", () => {
+  const world = onTrail([stop(hollow), stop(arch), stop(bridge), stop(tarn, false)], 3);
+  expect(cardActions(world, [arch]).actions[0].shown).toMatch(/Sunken Archway.*Moonlit Trail/i);
+  expect(lockCaption(world, tarn)).toBe("carry a lamp");
+  expect(action(world, "descend", tarn)).toBeUndefined();
+  expect(legalActions(world, "vale").some(a => a.kind === "move" && a.target === tarn)).toBe(false);
+  const back = step(world, action(world, "backtrack", arch));
+  expect(cardActions(back, [hollow]).actions[0].shown).toMatch(/Fern's Hollow.*Moonlit Trail/i);
+  expect(action(back, "descend", bridge)).toBeUndefined();
+  const farther = step(back, action(back, "backtrack", hollow));
+  expect(step(farther, action(farther, "backtrack", entrance)).actors.vale.place).toBe(entrance);
+});
+
+it("keeps a lit clearing open from another lit clearing and closes a shortcut over dark stops", () => {
+  const glade = "wilderness-whispering-glade";
+  const world = onTrail([stop(hollow), stop(glade), stop(tarn, false)], 2);
+  const atTarn = step(world, action(world, "descend", tarn));
   expect(atTarn.actors.vale.place).toBe(tarn);
   expect(action(atTarn, "retreat")).toBeUndefined();
   expect(lockCaption(atTarn, entrance)).toBe("carry a lamp");
