@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "willows",
   "packId": "cosyworld.willows",
-  "revision": 11,
+  "revision": 12,
   "name": "The Willows",
   "description": "A small island in the flooded Danube. The Swede keeps camp while the river and the willows gather around him.",
   "tone": "Quiet river horror in the work of getting home. Give the island a voice through wet canvas, bare roots and the current. The residents have their own reasons to keep the map and the pipe.",
   "entry": "willows-landing",
-  "itemTags": ["staple"],
+  "itemTags": ["staple", "rescue-rope"],
   "continuity": {
     "startingEra": "willows-island",
     "policy": "The traveller joins the Swede on the island. The Vodník keeps the lost map and wants the Swede's pipe. A coil of Rope lies at River Camp. Lower it at the Crumbling Bank to free the Worn Paddle. The current takes the rope. The Swede can weave another from Wool with the Loom. Anyone can take the canoe downriver while the paddle lies at River Landing and the Swede holds the map. The Swede himself needs his pipe to leave.",
@@ -298,7 +298,7 @@
     },
     "willows-rope": {
       "name": "Rope",
-      "tags": ["staple"],
+      "tags": ["staple", "rescue-rope"],
       "startLevel": 6,
       "text": "A long coil of rope, sturdy enough to haul a paddle up the riverbank.",
       "persona": "A long coil of rope. The Swede can weave another from Wool if someone brings him the Loom.",
