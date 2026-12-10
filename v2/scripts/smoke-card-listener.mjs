@@ -160,8 +160,14 @@ async function checkShared(browser, origin) {
   );
   await page.goto(`${origin}/?world=${id}`);
   await selectCard(page, "listener");
+  const committed = page.waitForResponse(
+    (reply) =>
+      reply.url().endsWith("/command") &&
+      reply.request().postDataJSON()?.op === "play",
+  );
   await readyActionButton(page, "talk").click();
-  await page.locator('#speech-row[data-beat="pending"]').waitFor();
+  const reply = await (await committed).json();
+  assert.equal(reply.queue[0]?.status, "working");
   await waitingForReading(page);
   const speech = request("speech", {
     room: "pond",
@@ -179,7 +185,9 @@ async function checkShared(browser, origin) {
   ];
   await read(page, words.vale);
   await waitingForReading(page);
-  await page.locator("#dialogue-advance").click();
+  // The shared table keeps the selected action card above the narration.
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Continue to the next beat", exact: true }).click();
   await read(page, words.listener);
   await turnAndCollect(page);
   assert(world.actors.vale.upgrades.includes("arcanum-0"));
@@ -273,14 +281,14 @@ try {
       input.events.join(" "),
       /gives a short reading and offers a face-down card/u,
     );
-    await page.locator('#speech-row[data-beat="pending"]').waitFor();
+    await page.locator('#speech-row[data-beat="action"]').waitFor();
     await page.locator('#cast [data-avatar="listener"]').waitFor();
     await waitingForReading(page);
     if (width === 390) {
       const resumed = page.waitForRequest("**/card-game/text");
       await page.reload();
       assert.deepEqual((await resumed).postDataJSON().speakers, input.speakers);
-      await page.locator('#speech-row[data-beat="pending"]').waitFor();
+      await page.locator('#speech-row[data-beat="action"]').waitFor();
       await waitingForReading(page);
     }
     const mobileHandoff =
