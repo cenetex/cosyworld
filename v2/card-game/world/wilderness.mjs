@@ -1,12 +1,11 @@
 import { POLYNICES_GRAVE } from "./polynices-ritual.mjs";
 // Procedural Wilderness Expedition engine (QuickJS deterministic).
 // - Depth 0 (Roads): Grain, Grapes, Figs regrow on roads so Myrto's Travel Provisions never deadlock.
-// - The way in is a door: a sealed crossing into a wilderness room. The orb laid beside it
-//   opens it; entering makes one journey through the laid orbs' biomes, raises what it finds by
-//   each extra orb, and scatters the orbs to roads. The first stop holds a monster; each later stop
-//   is by chance a monster, an item or the exit. Beating a stop's monster opens its door onward;
-//   defeat knocks back to the door & drops 1 item. The exit can blaze a Wilderness Gate.
+// Orbs open the Wilderness door, shape its biomes and level, and scatter on entry.
+// Defeat drops an item and returns the traveler to the door. Victory opens the next stop.
+// A journey always begins with a monster and can end by opening a Wilderness Gate.
 
+import { changeWatchHolder } from "./watch.mjs";
 import { journeyRooms } from "./journey-rooms.mjs";
 export { journeyRooms } from "./journey-rooms.mjs";
 import { AETHER_DOOR, FAR_BANK, FARE, LANDING, aetherJourney, aetherRoom, aetherShade, riverVoyages } from "./aether.mjs";
@@ -217,17 +216,19 @@ export function scatterOffering(s, id, actor) {
   if (door && roll % 2) {
     const depth = DEPTHS[(roll >>> 8) % DEPTHS.length];
     keepInWilderness(s, id, depth);
-    useUp(s, id, packThings[id]?.holder ?? door.from);
+    const rest = packThings[id]?.holder ?? door.from;
+    changeWatchHolder(s, id, rest);
+    useUp(s, id, rest);
     spreadWildernessRumour(s, { subject: id, kind: "item", at: door.from });
     return;
   }
   const place = pickRoad(s, `offering:${id}:${actor}`) ?? packThings[id]?.home ?? s.actors[actor].place;
+  changeWatchHolder(s, id, place);
   sendHome(s, id, place);
   spreadWildernessRumour(s, { subject: id, kind: "item", at: place });
 }
 
-// Called from pack-items.mjs:consume when raw harvest stock is pressed or woven.
-// Returns true if the wilderness engine claimed the consumed item's return placement.
+// Claim the return placement of raw harvest stock used in pressing or weaving.
 export function scatterConsumedToWilderness(s, itemId) {
   if (!packOn(s, WILDERNESS) || !packDiscovered(s, WILDERNESS)) return false;
   const depth = itemWildernessDepth(itemId);

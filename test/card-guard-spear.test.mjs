@@ -11,7 +11,8 @@ import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { packPeople, packThings } from "../v2/card-game/pack-registry.mjs";
 import { guardShields } from "../v2/card-game/guard-shields.mjs";
 import { toldWant } from "../v2/card-game/talk-quest.mjs";
-import { watchDestination } from "../v2/card-game/world/watch.mjs";
+import { scatterOffering } from "../v2/card-game/world/wilderness.mjs";
+import { validWatchItem, watchDestination } from "../v2/card-game/world/watch.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { chooseHeldItem } from "../v2/card-game/held-item.mjs";
 import { portrait } from "../v2/card-game/scene.mjs";
@@ -23,8 +24,8 @@ const spear = "greek-guards-spear",
   wine = "greek-wine-skin",
   royal = "greek-guard";
 const guards = guardShields().map(({ guard }) => [guard, packPeople[guard]]);
-function visit(id) {
-  const s = createWorld({ seed: 13 });
+function visit(id, seed = 13) {
+  const s = createWorld({ seed });
   s.crossings["pond-greek-harbor"].discovered = true;
   s.packs["greek-drama"].met["greek-adrastus"] = 0;
   s.items["greek-household-token"].holder = "greek-colonus-keeper";
@@ -46,6 +47,27 @@ function visit(id) {
 }
 const wait = (s) => act(s, (a) => a.kind === "wait" && !a.sleep && !a.guards);
 describe("the guard's watch", () => {
+  it("settles the guard’s claim when a stolen Ash Spear scatters into Wilderness", () => {
+    const destinations = new Set();
+    for (let seed = 1; seed <= 32 && destinations.size < 2; seed++) {
+      const s = visit(royal, seed);
+      s.crossings["forest-trail-wilderness-crossroads"].discovered = true;
+      s.items[spear].holder = "vale";
+      s.items[spear].watchClaim = royal;
+      scatterOffering(s, spear, "vale");
+      const stashed = s.usedUp.includes(spear);
+      destinations.add(stashed ? "wilderness" : "road");
+      expect(validWatchItem(s, spear, s.items[spear])).toBe(true);
+      if (stashed) {
+        expect(s.items[spear].watchClaim).toBeUndefined();
+        expect(Object.values(s.wilderness.finds).flat().filter((id) => id === spear)).toEqual([spear]);
+      } else {
+        expect(s.items[spear].watchClaim).toBe(royal);
+      }
+    }
+    expect(destinations).toEqual(new Set(["wilderness", "road"]));
+  });
+
   it("wants wine only for the spear bearer, including after upgrading an old save", () => {
     const s = visit(royal);
     const wants = (world, bearer) => {

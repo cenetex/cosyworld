@@ -116,6 +116,7 @@ const RULES = [
   "migrations/merged-avatars.mjs",
   "world/bow.mjs",
   "migrations/greek-roads.mjs",
+  "migrations/polynices-spear.mjs",
   "migrations/read-quests.mjs",
   "migrations/theban-wine.mjs",
   "migrations/pack-records.mjs",

@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 112,
+  "revision": 113,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -5178,54 +5178,6 @@
           "item": [
             "greek-olive-sprig",
             "greek-wool-fillets"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-votive-spear",
-        "kind": "item",
-        "title": "Votive Spear appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-burial-performed,value=true)"
-            }
-          ]
-        },
-        "words": "greek-burial-performed is set",
-        "ids": "greek-burial-performed is set",
-        "latch": [
-          "flag(key=greek-burial-performed,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-anoint-polynices",
-            "greek-bury-polynices",
-            "greek-shroud-polynices",
-            "greek-shroud-polynices-woven"
-          ],
-          "flag": [
-            "greek-burial-performed",
-            "greek-polynices-anointed",
-            "greek-polynices-veiled"
-          ],
-          "item": [
-            "cloth",
-            "greek-agora-olives",
-            "greek-oil-flask",
-            "greek-shelter-blanket",
-            "greek-shovel",
-            "greek-wool-fillets"
-          ],
-          "resident": [
-            "greek-polynices-shade"
-          ],
-          "want": [
-            "greek-antigone",
-            "greek-polynices-shade"
           ]
         }
       },
@@ -20856,7 +20808,6 @@
           "act:greek-polynices-grave-offering",
           "act:greek-sanctuary-burial-honey-supply",
           "item:greek-antigone-grave-honey",
-          "item:greek-votive-spear",
           "resident:greek-patroclus",
           "resident:greek-polynices-shade"
         ],
@@ -20864,7 +20815,6 @@
           "resident:greek-cilissa",
           "resident:greek-patroclus",
           "item:greek-story-aeschylus-agamemnon-object",
-          "item:greek-votive-spear",
           "item:greek-antigone-grave-honey"
         ],
         "acts": [
@@ -21620,7 +21570,6 @@
           "resident:greek-cilissa",
           "resident:greek-patroclus",
           "item:greek-story-aeschylus-agamemnon-object",
-          "item:greek-votive-spear",
           "item:greek-antigone-grave-honey"
         ],
         "acts": [
@@ -21698,7 +21647,6 @@
           "resident:greek-cilissa",
           "resident:greek-patroclus",
           "item:greek-story-aeschylus-agamemnon-object",
-          "item:greek-votive-spear",
           "item:greek-antigone-grave-honey"
         ],
         "acts": [
@@ -23165,14 +23113,6 @@
         "name": "Oracle Wreath",
         "holder": "greek-ion-court",
         "home": "greek-ion-court",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-votive-spear",
-        "name": "Votive Spear",
-        "holder": "greek-battlefield",
-        "home": "greek-battlefield",
         "consumedBy": [],
         "readBy": []
       },
@@ -25420,9 +25360,6 @@
         "item:greek-bowstring",
         "item:greek-story-sophocles-philoctetes-object",
         "resident:greek-odysseus"
-      ],
-      "item:greek-votive-spear": [
-        "flag:greek-burial-performed"
       ],
       "item:greek-wine-skin": [
         "item:greek-grapes",

@@ -84,4 +84,11 @@ export const SAVE_MIGRATIONS = Object.freeze([
     pack: null,
     retireWhen: "merged-avatars.json is emptied after floor raise",
   }),
+  Object.freeze({
+    module: "polynices-spear.mjs",
+    exports: ["retireVotiveSpear", "historicalSpearReceipt"],
+    introducedRules: 373,
+    pack: "greek-drama",
+    appliesBelowRevision: 113,
+  }),
 ]);

@@ -37,6 +37,7 @@ import { settleThebanWine } from "./migrations/theban-wine.mjs";
 import { extendPackRecords } from "./migrations/pack-records.mjs";
 import { forgetGoneResidents } from "./migrations/gone-residents.mjs";
 import { mergeAvatars } from "./migrations/merged-avatars.mjs";
+import { retireVotiveSpear, VOTIVE_SPEAR } from "./migrations/polynices-spear.mjs";
 import { settleGreekPaperwork } from "./migrations/greek-paperwork.mjs";
 import { settleGreekWars } from "./migrations/greek-wars.mjs";
 import { migratePressGoals } from "./migrations/press-goals.mjs";
@@ -158,6 +159,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     relocateAcademyResidents(s);
   const greekRevision = s.packs?.["greek-drama"]?.revision;
   if (reworked.has("greek-drama")) {
+    if (greekRevision < 113 && !packEntity(VOTIVE_SPEAR)) retireVotiveSpear(s);
     migratePressGoals(s, greekRevision);
     const restore = greekRevision < 43 ? releaseGreekStaples(s) : [];
     if (greekRevision < 41) {

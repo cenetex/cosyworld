@@ -56,15 +56,6 @@
     }
   },
   "items": {
-    "greek-votive-spear": {
-      "name": "Votive Spear",
-      "holder": "greek-battlefield",
-      "home": "greek-battlefield",
-      "tags": ["wooden", "staple"],
-      "requires": [{ "kind": "flag", "key": "greek-burial-performed", "value": true }],
-      "art": "assets/greek-drama/guards-spear.webp",
-      "seed": "A weathered spear left on the battlefield as an offering to the dead."
-    },
     "greek-antigone-grave-honey": {
       "name": "Honey",
       "holder": "greek-sanctuary",

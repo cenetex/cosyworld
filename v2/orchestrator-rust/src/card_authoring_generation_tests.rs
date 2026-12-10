@@ -287,7 +287,7 @@ async fn authoring_auth_grounding_and_gateway_use_transient_source() {
     picture["reference"] = Value::Null;
     picture["basis"] = json!("[\"vale\",2,null,2]");
     assert_eq!(image_request(picture.clone()).await.0, 200);
-    let changes = "Show the carved votive spear on the marker.";
+    let changes = "Carve the guard’s Ash Spear into the grave marker.";
     crate::routes::draw_card_art(
         &state,
         "dynamic-art",
