@@ -85,7 +85,9 @@ export function availableCards(world) {
   if (fight) {
     const demanded =
       fight.defender === player && fight.item ? [fight.item] : [];
-    return [...cast, ...demanded.filter((id) => items.includes(id)), here];
+    const meals = fight.resolve[player] < 4
+      ? items.filter((id) => world.items[id].holder === player && consumable(id)) : [];
+    return [...cast, ...[...demanded, ...meals].filter((id) => items.includes(id)), here];
   }
   const road = packPlaces[here]?.road;
   // Every shut box lies in the hand face down (rules 133): a way, a made

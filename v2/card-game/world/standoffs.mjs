@@ -44,6 +44,10 @@ export function strikeDamage(s, actor, target) {
   const roll = runHash(s, `strike:${s.revision}:${actor}:${target}`);
   return 1 + (roll % strikePower(s, actor, target));
 }
+export function eatInFight(s, actor) {
+  const c = standoffFor(s, actor);
+  if (c) c.resolve[actor] = Math.min(4, c.resolve[actor] + 1);
+}
 export function closeStandoff(s, c) {
   s.standoffs = s.standoffs.filter((entry) => entry !== c);
   for (const id of fightersOf(c)) s.peaceUntil[id] = s.turn + 3;
