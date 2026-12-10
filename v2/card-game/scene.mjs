@@ -7,6 +7,7 @@ import { avatarImage } from "./scarves.mjs";
 import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
 import { fatePortraitScale } from "./fate-art.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
+import { revealedStage } from "./stage-reveal.mjs";
 import { bowPortrait } from "./bow-art.mjs";
 import { moodPortrait } from "./mood-art.mjs";
 import { moodOf } from "./mood.mjs";
@@ -313,6 +314,11 @@ export function listenerInDream(world) {
   const traveler = world.actors[currentActor(world)];
   return traveler.sleeping && traveler.arcana?.spread?.some((slot) => slot.dream && slot.choice)
     ? LISTENER : null;
+}
+
+export function visibleStageCast(world, dreamReader, covered) {
+  if (dreamReader) return [currentActor(world), dreamReader];
+  return revealedStage({ cast: sceneCast(world) }, covered).cast;
 }
 
 // Seats follow the cast, so a reply never pushes another character off stage.

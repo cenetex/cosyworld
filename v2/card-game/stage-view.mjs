@@ -12,7 +12,7 @@ import { createPreferredLocationsView } from "./preferred-locations-view.mjs";
 import { crossedPortraitTier } from "./rarity-portraits.mjs";
 import { cardLevel } from "./rarity.mjs";
 import { LISTENER, currentActor, heldItem, nameOf, placeText } from "./rules.mjs";
-import { lampLitHere, listenerInDream, sceneCast, sceneStaging, stageOf } from "./scene.mjs";
+import { lampLitHere, listenerInDream, sceneStaging, stageOf, visibleStageCast } from "./scene.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { renderStageLight } from "./stage-light-view.mjs";
 import {
@@ -20,7 +20,7 @@ import {
   gradeStrength,
   placeLight,
 } from "./stage-light.mjs";
-import { fadeInRevealed, revealedStage } from "./stage-reveal.mjs";
+import { fadeInRevealed } from "./stage-reveal.mjs";
 import { createStageScenery } from "./stage-scenery.mjs";
 import {
   CHANGE_FADE_MS,
@@ -153,7 +153,7 @@ export function createStageView({
       !reviewing && scene.locationId === placeHere() && !cardIsCovered(scene.locationId),
     );
     const dreamReader = sleepView.reading ? LISTENER : listenerInDream(world);
-    scene.slots = dreamReader ? [currentActor(world), dreamReader] : revealedStage({ cast: sceneCast(world) }, cardIsCovered).cast;
+    scene.slots = visibleStageCast(world, dreamReader, cardIsCovered);
     stage.dataset.placeCovered = String(cardIsCovered(scene.locationId));
     stage.dataset.presentedRevision = String(world.revision);
     const img = backdrop;
