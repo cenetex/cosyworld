@@ -55,7 +55,7 @@ const invitations = {
 };
 
 export function watchListenerTable(mount, sound) {
-  const table = createListenerReadingTable({ mount, onVerse: sound.verse, onDeal: sound.end });
+  let table;
   let active = null;
   return (world, actor, scope, choices) => {
     const key = choices.length ? JSON.stringify([scope, world.run?.seed, actor,
@@ -66,7 +66,10 @@ export function watchListenerTable(mount, sound) {
       sound.end();
     }
     active = key;
-    if (key) table.show({ key, ...readingFor(world, actor),
-      choiceHint: choices.map(({ face }) => invitations[face]).join(" ") });
+    if (key) {
+      table ??= createListenerReadingTable({ mount, onVerse: sound.verse, onDeal: sound.end });
+      table.show({ key, ...readingFor(world, actor),
+        choiceHint: choices.map(({ face }) => invitations[face]).join(" ") });
+    }
   };
 }
