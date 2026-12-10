@@ -36,6 +36,7 @@ import { markCrossed, packDiscovered, runHash } from "../pack-rules.mjs";
 import { nameOf, places, theName } from "./catalog.mjs";
 import { heldInClearingLoot } from "./gems.mjs";
 import { carried as carriedItems, hasTravelLight, heldMatch } from "./items.mjs";
+import { unlitPath } from "./trail-light.mjs";
 import { isDoomCard } from "./prophecy.mjs";
 import { dayOf, hear } from "./rumours.mjs";
 import { rollDepthLoot, scatterPackLootTables } from "./loot.mjs";
@@ -693,7 +694,7 @@ const trailSteps = new Set(["descend", "backtrack", "blaze-gate", "retreat", "re
 export function wildernessActions(s, actor, offer, company = [], stays = () => false) {
   const plays = journeyPlays(s, actor, offer);
   const dark = !hasTravelLight(s, actor);
-  const needsLamp = (play) => dark && (play.phase === "enter" || play.phase === "follow-rescue" ||
+  const needsLamp = (play) => dark && ((play.phase === "enter" && unlitPath(s, arrivalStop(s, actor, play).room)) || play.phase === "follow-rescue" ||
     (isWildernessRoom(s.actors[actor].place) && trailSteps.has(play.phase)));
   const willing = company.filter(
     (id) => !stays(id) || (isWildernessMonster(id) && (s.actors[id].trust?.[actor] ?? 0) > 0),
