@@ -245,6 +245,7 @@ async function check(width) {
     const during = keys.length;
     await wait.click();
     await until(() => keys.length > during);
+    await seenByPage();
     await page.keyboard.press("Escape");
     queue = [];
     history = [{ play: key, room: "station", lines: [] }];
