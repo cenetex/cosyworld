@@ -96,7 +96,7 @@ function creditOffering(s, actor, item) {
 }
 
 export function finishPolynicesGift(s, gift, scatterOffering) {
-  if (gift.choiceId === "greek-bury-polynices") {
+  if (gift.choiceId === config.burialChoice) {
     const history = s.items[gift.item].history;
     scatterOffering(s, gift.item, gift.actor);
     if (!s.usedUp.includes(gift.item)) s.items[gift.item].history = history;
