@@ -627,6 +627,22 @@ describe("card sounds", () => {
     return { ctx, sfx, sources };
   }
 
+  it("holds a reading gap for the decoded chime only when card effects can be heard", async () => {
+    const { sfx, sources } = chimeRig();
+    await new Promise(done => setTimeout(done, 0));
+    expect(sfx.chime("common")).toBe(5430);
+    expect(sources).toHaveLength(1);
+    sfx.setVoices(false);
+    expect(sfx.chime("rare")).toBe(0);
+    sfx.setVoices(true);
+    sfx.setHidden(true);
+    expect(sfx.chime("rare")).toBe(0);
+    sfx.setHidden(false);
+    sfx.setVolume(0);
+    expect(sfx.chime("rare")).toBe(0);
+    expect(sources).toHaveLength(1);
+  });
+
   it("lets each chime ring to its end while the next one starts", async () => {
     const { ctx, sfx, sources } = chimeRig();
     await new Promise((done) => setTimeout(done, 0));

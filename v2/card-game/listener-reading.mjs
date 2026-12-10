@@ -1,4 +1,4 @@
-import { arcanaCards, lastCollectedCards } from "./rules.mjs";
+import { arcanaCards, lastCollectedCards, levelTier, tarotCardLevel } from "./rules.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
 import { createListenerReadingTable } from "./listener-reading-table.mjs";
 
@@ -43,7 +43,8 @@ export function readingFor(world, actor) {
     if (id === blade && ids[i - 1] === "arcanum-0")
       line = "There’s the Fool’s red scarf again. Watch where the blade meets it.";
     if (reversed) line = "From here, he could almost be standing. Look at his ankle.";
-    return { id, name: reversed ? name + ", reversed" : name, art: arcanumArt(id), line, reversed };
+    const tier = levelTier(tarotCardLevel(world, actor, id)).id;
+    return { id, tier, name: reversed ? name + ", reversed" : name, art: arcanumArt(id), line, reversed };
   });
   const last = ids.at(-1);
   return { history, question: cut ? "What still holds?" : last ? lines[arcanaCards[last].number][1] : "" };
@@ -62,7 +63,7 @@ export function watchListenerTable(mount, sound) {
     }
     active = key;
     if (key) {
-      table ??= createListenerReadingTable({ mount, onVerse: sound.verse, onDeal: sound.end });
+      table ??= createListenerReadingTable({ mount, onVerse: sound.verse, onChime: sound.chime, onDeal: sound.end });
       table.show({ key, ...readingFor(world, actor) });
     }
   };

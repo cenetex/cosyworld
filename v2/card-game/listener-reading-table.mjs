@@ -10,7 +10,7 @@ function element(tag, className) {
   return node;
 }
 
-export function createListenerReadingTable({ mount, onDeal, onVerse }) {
+export function createListenerReadingTable({ mount, onDeal, onVerse, onChime }) {
   const doc = mount.ownerDocument;
   const body = doc.body;
   const surface = element("img", "listener-reading-surface");
@@ -80,10 +80,13 @@ export function createListenerReadingTable({ mount, onDeal, onVerse }) {
     if (!following) {
       spread.setAttribute("data-gather", "");
       schedule(reduced.matches ? 100 : 350, deal);
-    } else if (current.entry.id === "arcanum-13" && following.entry.reversed) {
-      current.figure.setAttribute("data-scarf-cut", "");
-      schedule(reduced.matches ? 100 : 280, () => turn(index + 1));
-    } else turn(index + 1);
+      return;
+    }
+    const cut = current.entry.id === "arcanum-13" && following.entry.reversed;
+    if (cut) current.figure.setAttribute("data-scarf-cut", "");
+    const cutMs = cut ? (reduced.matches ? 100 : 280) : 0;
+    const chimeMs = onChime?.(following.entry.tier) || 0;
+    schedule(Math.max(cutMs, chimeMs), () => turn(index + 1));
   }
 
   function turn(at) {
