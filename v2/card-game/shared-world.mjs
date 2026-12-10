@@ -66,7 +66,7 @@ export function earnedPortraits(before, after) {
     if (!packPeople[id] || !prior || actor.level === prior.level || actor.fate) continue;
     const level = actorLevel(actor);
     const tier = levelTier(level);
-    if (tier.rank > levelTier(actorLevel(prior)).rank && !residentForm(after, id) && level < (authoredForms[id]?.level ?? Infinity))
+    if (tier.rank > levelTier(actorLevel(prior)).rank && !residentForm(after, id) && level < (authoredForms?.[id]?.level ?? Infinity))
       earned[id] = tier.id;
   }
   return earned;

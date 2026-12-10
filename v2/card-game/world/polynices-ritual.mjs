@@ -1,4 +1,4 @@
-import config from "../polynices.json" with { type: "json" };
+import ritualContent from "../polynices.json" with { type: "json" };
 import { levelTier } from "../level-tiers.mjs";
 import { runHash } from "../pack-rules.mjs";
 import { humanAvatar, sharedEnabled } from "../human-cast.mjs";
@@ -6,6 +6,7 @@ import { consumable, entityActive, itemCopies, itemTypeMatches, packThings } fro
 import { useUp } from "../item-use.mjs";
 import { nameOf } from "./catalog.mjs";
 
+const config = ritualContent ?? { gifts: [], funeral: [], honeyRites: [] };
 export const { shade: POLYNICES, grave: POLYNICES_GRAVE } = config;
 const { gifts, funeral, honeyRites, pack: GREEK } = config;
 const burial = (s) => s?.packs?.[GREEK]?.flags?.[config.buried] === true;
@@ -27,7 +28,7 @@ export function ensurePolynicesRitual(s, previous) {
   return s.polynicesRitual;
 }
 
-export const validPolynicesOfferings = (offerings) => Array.isArray(offerings) && offerings.length === 18 &&
+export const validPolynicesOfferings = (offerings) => gifts.length > 0 && Array.isArray(offerings) && offerings.length === 18 &&
   gifts.every((gift) => offerings.filter((id) => id === gift).length === 3);
 
 export function adoptPolynicesRitual(s, offerings) {
@@ -96,7 +97,7 @@ function creditOffering(s, actor, item) {
 }
 
 export function finishPolynicesGift(s, gift, scatterOffering) {
-  if (gift.choiceId === config.burialChoice) {
+  if (config.burialChoice && gift.choiceId === config.burialChoice) {
     const history = s.items[gift.item].history;
     scatterOffering(s, gift.item, gift.actor);
     if (!s.usedUp.includes(gift.item)) s.items[gift.item].history = history;
