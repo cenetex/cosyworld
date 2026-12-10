@@ -6,13 +6,15 @@ use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
 
 const CARD: &str = "grave-greek-polynices-shade";
+const ASH_SPEAR: &str = "greek-guards-spear";
+const OLD_SPEAR: &str = "greek-votive-spear";
 const OFFERINGS: [(&str, &str); 6] = [
     ("greek-antigone-grave-honey", "honey"),
     ("greek-water-jar", "water jar"),
     ("greek-figs", "figs"),
     ("greek-bread", "bread"),
     ("greek-wine-skin", "wineskin"),
-    ("greek-votive-spear", "votive spear"),
+    (ASH_SPEAR, "Ash Spear"),
 ];
 const TIERS: [(usize, &str); 5] = [
     (6, "uncommon"),
@@ -21,6 +23,46 @@ const TIERS: [(usize, &str); 5] = [
     (19, "legendary"),
     (21, "mythic"),
 ];
+
+// The previous release issued a separate spear. Preserve the order of the
+// original server ritual and the identities of drawings that already exist.
+pub(super) fn migrate_store(c: &Connection) -> rusqlite::Result<()> {
+    let tx = c.unchecked_transaction()?;
+    tx.execute(
+        "UPDATE card_grave_rituals SET offerings=replace(offerings,?2,?3)
+         WHERE grave=?1 AND instr(offerings,?2)>0",
+        params![
+            CARD,
+            json!(OLD_SPEAR).to_string(),
+            json!(ASH_SPEAR).to_string()
+        ],
+    )?;
+    tx.execute(
+        "UPDATE card_dynamic_art SET instruction=replace(instruction,'votive spear','Ash Spear')
+         WHERE card=?1 AND instr(instruction,'votive spear')>0 AND NOT EXISTS (
+             SELECT 1 FROM card_art_drawings d WHERE d.card=card_dynamic_art.card
+             AND d.slot=card_dynamic_art.slot AND d.revision=card_dynamic_art.revision AND d.sha IS NOT NULL)",
+        [CARD],
+    )?;
+    tx.commit()
+}
+
+fn item_id(item: &Value) -> Option<&str> {
+    item.as_str()
+        .map(|id| if id == OLD_SPEAR { ASH_SPEAR } else { id })
+}
+
+fn current_chain(mut chain: Value) -> Value {
+    if let Some(items) = chain.as_array_mut() {
+        for item in items
+            .iter_mut()
+            .filter(|item| item.as_str() == Some(OLD_SPEAR))
+        {
+            *item = json!(ASH_SPEAR);
+        }
+    }
+    chain
+}
 
 pub(super) fn level(game: &Value) -> usize {
     if game["packs"]["greek-drama"]["flags"]["greek-burial-performed"] != true {
@@ -41,7 +83,11 @@ pub(super) fn canonical(c: &Connection) -> Result<Option<Value>> {
         .optional()
         .map_err(sql_error)?;
     saved
-        .map(|s| serde_json::from_str(&s).map_err(sql_error))
+        .map(|s| {
+            serde_json::from_str(&s)
+                .map(current_chain)
+                .map_err(sql_error)
+        })
         .transpose()
 }
 
@@ -52,9 +98,11 @@ pub(super) fn pending(c: &Connection, game: &Value) -> Result<Option<Value>> {
     let ritual = &game["polynicesRitual"];
     Ok(canonical(c)?.filter(|chain| {
         &ritual["offerings"] != chain
-            || ritual["deliveries"]
-                .as_array()
-                .is_some_and(|receipts| matching_receipts(receipts, chain) != receipts.len())
+            || ritual["deliveries"].as_array().is_some_and(|receipts| {
+                receipts.iter().enumerate().any(|(index, receipt)| {
+                    !receipt["item"].is_string() || receipt["item"] != chain[index]
+                })
+            })
     }))
 }
 
@@ -63,7 +111,7 @@ fn valid(chain: &Value) -> bool {
         xs.len() == 18
             && OFFERINGS
                 .iter()
-                .all(|(id, _)| xs.iter().filter(|v| v.as_str() == Some(*id)).count() == 3)
+                .all(|(id, _)| xs.iter().filter(|v| item_id(v) == Some(*id)).count() == 3)
     })
 }
 
@@ -71,7 +119,7 @@ fn matching_receipts(receipts: &[Value], chain: &Value) -> usize {
     receipts
         .iter()
         .enumerate()
-        .take_while(|(i, r)| r["item"].is_string() && r["item"] == chain[*i])
+        .take_while(|(i, r)| r["item"].is_string() && item_id(&r["item"]) == item_id(&chain[*i]))
         .count()
 }
 
@@ -87,7 +135,17 @@ pub(super) fn install(game: &mut Value, chain: &Value) -> Result<()> {
         let kept = matching_receipts(receipts, chain);
         let trimmed = kept < receipts.len();
         receipts.truncate(kept);
-        if trimmed || ritual["offerings"][kept] != chain[kept] {
+        // Keep the spelling in the recorded command so historical rules can
+        // replay it. A current command upgrades the same receipts in place.
+        for (index, receipt) in receipts.iter_mut().enumerate() {
+            if receipt["item"] == OLD_SPEAR && chain[index] == ASH_SPEAR {
+                receipt["formerly"] = json!(OLD_SPEAR);
+            }
+            if receipt["item"] != chain[index] {
+                receipt["item"] = chain[index].clone();
+            }
+        }
+        if trimmed || item_id(&ritual["offerings"][kept]) != item_id(&chain[kept]) {
             ritual["acceptedBy"] = json!([]);
         }
     }
@@ -112,7 +170,7 @@ pub(super) fn played(
     if (before, after) == (0, 3) {
         c.execute(
             "INSERT OR IGNORE INTO card_grave_rituals(grave,offerings) VALUES(?,?)",
-            params![CARD, candidate.to_string()],
+            params![CARD, current_chain(candidate.clone()).to_string()],
         )
         .map_err(sql_error)?;
     }
