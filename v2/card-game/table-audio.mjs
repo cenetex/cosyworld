@@ -109,12 +109,12 @@ export function createTableAudio({
   };
   let tableVerse = false, pendingVerse = null;
   const listenerSound = {
-    verse(id) {
+    verse(id, onStart) {
       pendingVerse = null;
       if (!musicEnabled || fighting()) return;
-      tableVerse = reading.verse(id);
+      tableVerse = reading.verse(id, onStart);
       if (tableVerse) syncMusicCue();
-      else pendingVerse = id;
+      else pendingVerse = [id, onStart];
     },
     end() {
       pendingVerse = null;
@@ -179,7 +179,7 @@ export function createTableAudio({
     saveMusicSettings();
   };
   const resumeVerse = () => {
-    if (pendingVerse) listenerSound.verse(pendingVerse);
+    if (pendingVerse) listenerSound.verse(...pendingVerse);
   };
   document.addEventListener("click", resumeVerse);
   document.addEventListener("keyup", (event) => {
