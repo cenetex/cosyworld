@@ -5200,14 +5200,13 @@
       "standoffs": false,
       "seed": "Praxagora, an Athenian wife who leads the women of the Assembly, where the stores are now shared.",
       "text": "We voted to share the stores. Chremes brings his grain while our neighbor hides his barley and lines up for supper. I can open the pot to everyone now, or Chremes can call for the missing barley and set aside enough for tomorrow’s bakers.",
-      "want": {
-        "kind": "place",
-        "target": "greek-assembly",
-        "step": {
-          "verb": "lay",
-          "items": ["greek-wheat"]
+      "wants": [{
+        "want": {
+          "kind": "place",
+          "target": "greek-assembly",
+          "step": { "verb": "lay", "items": ["greek-wheat"] }
         }
-      },
+      }],
       "tastes": {
         "likes": "one pot for all, a full store, an early vote",
         "sore": "neighbors who hide barley and line up for supper"

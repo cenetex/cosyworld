@@ -1,4 +1,4 @@
-import { legalActions, nameOf, conditionsMet, entityActive, heldSlots, itemTypeMatches, packDefinition, packGiveChoice, packTalkChoice, recapLines } from "./rules.mjs";
+import { legalActions, nameOf, conditionsMet, entityActive, heldSlots, itemTypeMatches, packDefinition, packDropChoice, packGiveChoice, packTalkChoice, recapLines } from "./rules.mjs";
 
 const PACK = "greek-drama";
 const pack = packDefinition(PACK);
@@ -51,7 +51,8 @@ function eventFor(c, events) {
   const exact = events.find((e) => e.packId === PACK && e.choiceId === c.id);
   if (exact) return exact;
   if (!["talk", "give", "drop"].includes(c.on)) return null;
-  const matches = events.filter((e) => e.verb === c.on && actedAt(e) === c.at &&
+  const matches = events.filter((e) => (e.verb === c.on || (c.trade && e.verb === "trade")) &&
+    actedAt(e) === c.at &&
     (c.on === "drop" || e.targetId === c.subject) &&
     (c.on === "talk" || ((c.on === "drop" || e.accepted) &&
       heldSlots(c.requires).flat().some((id) => itemTypeMatches(id, e.itemId)))));
@@ -109,6 +110,9 @@ function localLeads(world, actor, known) {
     } else if (act.kind === "give" && known(act.item)) {
       choice = packGiveChoice(world, act);
       text = `Give ${nameOf(act.item)} to ${nameOf(act.target)}`;
+    } else if (act.kind === "drop" && known(act.item)) {
+      choice = packDropChoice(world, act);
+      text = `Lay ${nameOf(act.item)} at ${nameOf(act.target)}`;
     }
     if (text && choice?.packId === PACK && byId.get(choice.choiceId)?.effects.length)
       byChoice.set(choice.choiceId, text);

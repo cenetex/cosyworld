@@ -62,7 +62,10 @@ describe.each(scenes)("resident introduction for %s", (story, where, item, verb)
     completeIntroduction(t, stem);
     expect(t.s.packs[PACK].receipts[deed]).toBe(t.s.turn);
     expect(t.s.items[`greek-${item}`].holder).toBe(place);
+    if (where === "assembly")
+      expect(t.s.actors[giver].want?.step?.items).toEqual(["greek-wheat"]);
     expect(t.s.actors.vale.want?.from).not.toBe(`quest:from:${giver}`);
+    t.take(item);
     t.s = decodeSave(encodeSave(t.s));
     expect(entityActive(t.s, guest)).toBe(true);
     expect(canTalk(t.s, guest)).toBe(true);
@@ -80,4 +83,23 @@ describe.each(scenes)("resident introduction for %s", (story, where, item, verb)
       }
     }
   }, 90_000);
+});
+
+it.each([
+  ["aristophanes-assemblywomen", "greek-assembly", "greek-bread"],
+  ["euripides-heracles", "greek-heracles-altar", "greek-wool-fillets"],
+])("counts a willing trade toward the %s introduction", (story, place, item) => {
+  const stem = `greek-story-${story}`, giver = `${stem}-first`, guest = `${stem}-second`;
+  const water = "greek-water-jar";
+  const world = greekStart();
+  world.actors.vale.place = place;
+  world.actors.vale.visited.push(place);
+  world.items[item].holder = "vale";
+  world.usedUp = world.usedUp.filter((id) => id !== item);
+  world.items[water].holder = giver;
+  const t = traveler(world).talk(giver).trade(item, giver, water);
+  expect(t.s.items[water].holder).toBe("vale");
+  expect(t.s.items[item].holder).toBe(place);
+  expect(t.s.packs[PACK].receipts[`${stem}-introduction`]).toBe(t.s.turn);
+  expect(entityActive(decodeSave(encodeSave(t.s)), guest)).toBe(true);
 });

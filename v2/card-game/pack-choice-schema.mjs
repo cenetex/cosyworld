@@ -9,6 +9,22 @@ export function choiceCountProblem(choices = []) {
     : `choices must have at most ${ACTIVE_CHOICE_LIMIT} active and ${ARCHIVED_CHOICE_LIMIT} archived entries`;
 }
 
+export function itemChoiceTrigger(c, avatars, mountedAvatars) {
+  return ["give", "drop"].includes(c.on) &&
+    (Object.hasOwn(avatars, c.subject) || mountedAvatars.includes(c.subject)) &&
+    (c.requires || []).some((r) => r.kind === "holding" && r.role === "actor");
+}
+
+export function requestItemEffect(choice, effect, avatars, items, keysOk, idOk) {
+  const want = avatars[choice.subject]?.want;
+  return keysOk(effect, ["kind", "item", "finish"]) &&
+    choice.on === "talk" && choice.humanOnly && Object.hasOwn(avatars, choice.subject) &&
+    Object.hasOwn(items, effect.item) && (effect.finish === undefined || (
+      idOk(effect.finish) && want?.target === choice.at && want.step?.verb === "lay" &&
+      want.step.finish === effect.finish && want.step.items?.length === 1 && want.step.items[0] === effect.item
+    ));
+}
+
 export function validChoiceReceipt(condition, choices, keysOk, idOk, intOk) {
   return keysOk(condition, ["kind", "choiceId", "within"]) && idOk(condition.choiceId) &&
     (condition.within === undefined || intOk(condition.within, 1, 48)) &&

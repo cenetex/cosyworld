@@ -78,6 +78,10 @@ describe("comedy aftermath cards", () => {
       });
       expect(offered(t.s)).toBe(false);
       completeIntroduction(t.talk(speakers[0]), stem);
+      if (work === "assemblywomen") {
+        expect(t.s.items["greek-bread"].holder).toBe(place);
+        t.take("bread").act("eat", { item: "greek-bread", target: null });
+      }
       expect(t.hands()).toEqual([]);
 
       const available = (world, suffix) =>

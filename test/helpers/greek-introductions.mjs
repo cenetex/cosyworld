@@ -1,4 +1,3 @@
-// Play the three new requests using their ordinary sources and travel cards.
 export function completeIntroduction(t, stem) {
   switch (stem) {
     case "greek-story-aristophanes-assemblywomen":

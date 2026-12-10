@@ -119,6 +119,7 @@ function encounterChoices(catalog, file) {
     const done = {
       id: `${stem}-introduction`, subject: first, at, workId,
       on: intro.on, humanOnly: true, text: intro.done,
+      ...(intro.on === "give" && { trade: true }),
       requires: [requested, pending, { kind: "holding", item: intro.item, role: "actor" }],
       effects: [
         ...hear.effects,
@@ -126,8 +127,8 @@ function encounterChoices(catalog, file) {
       ],
     };
     const credit = intro.credit && {
-      ...done,
-      id: `${stem}-thank`, on: "talk",
+      id: `${stem}-thank`, subject: first, at, workId,
+      on: "talk", humanOnly: true, text: intro.done,
       requires: [pending, { kind: "receipt", choiceId: intro.credit }],
       effects: hear.effects,
     };

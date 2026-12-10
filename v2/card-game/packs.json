@@ -6437,16 +6437,20 @@
           "standoffs": false,
           "seed": "Praxagora, an Athenian wife who leads the women of the Assembly, where the stores are now shared.",
           "text": "We voted to share the stores. Chremes brings his grain while our neighbor hides his barley and lines up for supper. I can open the pot to everyone now, or Chremes can call for the missing barley and set aside enough for tomorrow’s bakers.",
-          "want": {
-            "kind": "place",
-            "target": "greek-assembly",
-            "step": {
-              "verb": "lay",
-              "items": [
-                "greek-wheat"
-              ]
+          "wants": [
+            {
+              "want": {
+                "kind": "place",
+                "target": "greek-assembly",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "greek-wheat"
+                  ]
+                }
+              }
             }
-          },
+          ],
           "tastes": {
             "likes": "one pot for all, a full store, an early vote",
             "sore": "neighbors who hide barley and line up for supper"
@@ -10489,7 +10493,7 @@
           "workId": "aeschylus-seven-against-thebes",
           "on": "drop",
           "humanOnly": true,
-          "text": "The scout cups his hands around the embers. The Theban Chorus Leader sees the light from the shrine and comes to hear the defenders’ names.",
+          "text": "The scout banks the embers and the chorus leader comes to the light. Eteocles holds the seventh gate against Polynices. The scout can call the defenders’ names from the gatehouse, or the chorus leader can take them to the families at the shrine.",
           "requires": [
             {
               "kind": "flag",
@@ -11321,7 +11325,8 @@
           "workId": "euripides-heracles",
           "on": "give",
           "humanOnly": true,
-          "text": "Amphitryon sets the Wool on the altar stone where the children can see it. He calls Megara over to decide how they will answer the messenger.",
+          "text": "Amphitryon sets the Wool on Zeus’s altar and calls Megara over. Lycus wants an answer at the door. Amphitryon would keep the children at the altar. Megara would go out to answer the messenger herself.",
+          "trade": true,
           "requires": [
             {
               "kind": "flag",
@@ -12631,7 +12636,7 @@
           "workId": "aristophanes-assemblywomen",
           "on": "talk",
           "humanOnly": true,
-          "text": "Praxagora puts the Bread on the common table and calls Chremes over. His grain is here, and it is time to decide what the stores will provide today.",
+          "text": "Praxagora puts the Bread on the common table and calls Chremes over. She would open the pot to everyone today. Chremes would call for the missing barley and set enough aside for tomorrow’s bakers.",
           "requires": [
             {
               "kind": "flag",
@@ -12706,7 +12711,8 @@
           "workId": "aristophanes-assemblywomen",
           "on": "give",
           "humanOnly": true,
-          "text": "Praxagora puts the Bread on the common table and calls Chremes over. His grain is here, and it is time to decide what the stores will provide today.",
+          "text": "Praxagora puts the Bread on the common table and calls Chremes over. She would open the pot to everyone today. Chremes would call for the missing barley and set enough aside for tomorrow’s bakers.",
+          "trade": true,
           "requires": [
             {
               "kind": "flag",
