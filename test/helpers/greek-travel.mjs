@@ -5,10 +5,17 @@ import {
   transports,
 } from "../../v2/card-game/pack-registry.mjs";
 import { knowsLaneFrom } from "../../v2/card-game/pack-transport.mjs";
+import { fillLampFuel } from "../../v2/card-game/lamp-state.mjs";
 import { isNight } from "../../v2/card-game/level-tiers.mjs";
 import { visibleExits } from "../../v2/card-game/world/geography.mjs";
 import { hasTravelLight } from "../../v2/card-game/world/items.mjs";
-import { currentActor, exits, legalActions, play } from "../../v2/card-game/world.mjs";
+import { currentActor, exits, holdChoice, legalActions, play } from "../../v2/card-game/world.mjs";
+
+export function equipTrailLamp(world, actor = currentActor(world)) {
+  world.items.lamp.holder = actor;
+  fillLampFuel(world);
+  holdChoice(world, actor, { item: "lamp", revision: world.revision });
+}
 
 export function trailNeedsDaylight(world, target, actor = currentActor(world), companion = null) {
   const here = world.actors[actor].place;

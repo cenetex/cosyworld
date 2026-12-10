@@ -500,7 +500,9 @@ describe("Before the Burial", () => {
   it("earns the guard's passage through Dione's bread and Creon's writ", () => {
     const { supplied } = funeralJourney(courtyard("opening"));
     expect(supplied.items["greek-creon-writ"].holder).toBe("greek-guard");
-    expect(exits(supplied, GATE, "vale")).toContain(BATTLEFIELD);
+    expect(legalActions(supplied)).toContainEqual(expect.objectContaining({
+      kind: "accompany", target: "greek-antigone", destination: BATTLEFIELD,
+    }));
     expect(done(supplied, "return-water-jar")).toBeTruthy();
     expect(stateOf(supplied).choices["greek-theban-response"]).toBeUndefined();
     expect(stateOf(supplied).flags["greek-open-door-open"]).toBeUndefined();

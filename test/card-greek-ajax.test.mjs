@@ -15,7 +15,7 @@ import {
   applyGeneratedText,
 } from "../v2/card-game/narrative.mjs";
 import { greekStart, playGreek as playOpenDoor } from "./helpers/open-door.mjs";
-import { greekTravelTargets } from "./helpers/greek-travel.mjs";
+import { greekTravelTargets, trailNeedsDaylight } from "./helpers/greek-travel.mjs";
 import { learnLane } from "../v2/card-game/pack-transport.mjs";
 import {
   AJAX_RESIDENT_WAIT,
@@ -343,6 +343,10 @@ describe("shared Ajax testimony", () => {
       );
     const act = (actor, kind, fields = {}) => {
       standAside(world, kind, fields, actor);
+      while (kind === "move" && trailNeedsDaylight(world, fields.target, actor)) {
+        request("play", actor, { action: available(actor, "wait") });
+        standAside(world, kind, fields, actor);
+      }
       const action = available(actor, kind, fields);
       expect(action, `${actor} ${kind} ${JSON.stringify(fields)}`).toBeTruthy();
       return request("play", actor, { action });

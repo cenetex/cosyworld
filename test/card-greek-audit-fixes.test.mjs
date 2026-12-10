@@ -7,9 +7,9 @@ import {
   createWorld,
   decodeSave,
   encodeSave,
-  exits,
   legalActions,
 } from "../v2/card-game/world.mjs";
+import { visibleExits } from "../v2/card-game/world/geography.mjs";
 import { conditionMet } from "../v2/card-game/pack-rules.mjs";
 import { settleForms } from "../v2/card-game/world/forms.mjs";
 import {
@@ -69,7 +69,7 @@ describe("Attica is simply there", () => {
     expect(pack().scope).toBe("opening");
     expect(t.s.actors.vale.place).toBe("greek-piraeus");
     t.take(blanket).move("athens", marathonRoad, marathon);
-    expect(exits(t.s, marathon, "vale")).toEqual([marathonRoad]);
+    expect(visibleExits(t.s, marathon, "vale")).toEqual([marathonRoad]);
 
     const old = structuredClone(t.s);
     old.packs["greek-drama"].revision = 46;

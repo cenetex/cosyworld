@@ -2,6 +2,7 @@ import { expect, it, vi } from "vitest";
 import {
   encodeSave,
   decodeSave,
+  holdChoice,
   humanAvatarIds,
   legalActions,
   play,
@@ -241,6 +242,7 @@ function journey(name) {
   const engine = name === "shared" ? shared() : local();
   const start = greekStart();
   start.items.cloth.holder = gate;
+  start.items.lamp.holder = inland;
   start.actors[mourner].trust.vale = 2;
   const t = traveler(engine, engine.start(start));
   const at = {},
@@ -271,7 +273,9 @@ function journey(name) {
   mark("leaving");
   t.act("move", { target: ship }).sail(hub);
   mark("hub");
-  t.act("move", { target: inland }).act("move", { target: hub });
+  t.act("move", { target: inland }).act("take", { item: "lamp" });
+  holdChoice(t.world, "vale", { item: "lamp", revision: t.world.revision });
+  t.act("move", { target: hub }).act("drop", { item: "lamp", target: hub });
   t.act("move", { target: ship }).sail(harbor);
   t.passGate().walk(grave);
   mark("returned");

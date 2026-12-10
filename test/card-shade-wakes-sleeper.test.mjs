@@ -3,20 +3,17 @@ import {
   createWorld,
   decodeSave,
   encodeSave,
-  holdChoice,
   legalActions,
   play,
 } from "../v2/card-game/world.mjs";
-import { fillLampFuel } from "../v2/card-game/lamp-state.mjs";
+import { equipTrailLamp } from "./helpers/greek-travel.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
 
 const FIELD = "greek-battlefield",
   SHADE = "greek-polynices-shade";
 
 function lightTheField(world) {
-  world.items.lamp.holder = "vale";
-  fillLampFuel(world);
-  holdChoice(world, "vale", { item: "lamp", revision: world.revision });
+  equipTrailLamp(world);
   return decodeSave(encodeSave(world));
 }
 function onTheField(turn, opening = false) {
