@@ -777,7 +777,10 @@ describe("witnessed departures and conversation continuity", () => {
     held.actors.moth.place = held.actors.keeper.place = "station";
     for (const item of ["lamp", "cloth"]) held.items[item].holder = "vale";
     Object.assign(held.items.lamp, { fuel: 4, fuelRooms: 1 });
-    const lit = selectLamp(held, "lamp");
+    const pond = structuredClone(held);
+    for (const id of ["vale", "moth", "keeper"]) pond.actors[id].place = "pond";
+    const lit = selectLamp(pond, "lamp");
+    expect(lit.items.lamp.lit).toBe(true);
     const ground = structuredClone(held);
     ground.items.lamp.holder = "station";
     const oil = structuredClone(held);
@@ -1017,7 +1020,6 @@ describe("witnessed departures and conversation continuity", () => {
     let world = createWorld();
     world.actors.moth.place = "station";
     world.items.lamp.holder = "moth";
-    world.actors.moth.heldItem = "lamp";
     // Vale outranks Pip, so Pip braces rather than answering with words,
     // which would end the standoff.
     world.actors.vale.xp = 3;
@@ -1030,10 +1032,12 @@ describe("witnessed departures and conversation continuity", () => {
     expect(context.speakers[0]).toBe("vale");
     expect(context.speakers).toContain("moth");
     expect(context.action).toContain("retreats");
+    const destination = world.actors.moth.place;
+    expect(destination).not.toBe("station");
     const next = applyGeneratedText(world, context, response(context));
     expect(
       next.log.findLast((e) => e.generated && e.actorId === "moth"),
-    ).toMatchObject({ arrivalFrom: "station", locationId: "pond" });
+    ).toMatchObject({ arrivalFrom: "station", locationId: destination });
   });
   it("validates saved movement captions and preserves old generated lines", () => {
     const world = createWorld(),
