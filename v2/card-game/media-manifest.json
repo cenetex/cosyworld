@@ -826,6 +826,7 @@
   "assets/voices/orin.mp3": "54e58ef30eaaee50429671a500b5e53d9d726980ae6239f6d78bfd2753c0a773",
   "assets/voices/ada.mp3": "1df090cfee7d6fc516c12080da40a19d7fe53a286a608a7ba2b7785c205a5a0b",
   "assets/music/battle-attic-lamp.mp3": "24cc1aa264262c6c796caebaf278b3f89e2738c6fb50c840d9671b4beb9b945e",
+  "assets/music/tarot-22-cards.mp3": "10e1be543299bf1ce88278aa0357ad1b07ee54cf6bed36751e3f67568d992233",
   "assets/music/oak-tree-of-dreams.mp3": "84dc6e8d835590ea4136c12b9cfd5c1d49110741657e81a80359407a59755e71",
   "assets/music/oak-bois-lentement.mp3": "0d0759f806d281734b66546069dd094c46614098f2ea4925b0f1865ed1afbfd0",
   "assets/music/oak-tree-of-dreams-2.mp3": "daa7e7fcc1b5bf48b04178ccd9d49b89a61fa5d5249e76bbf674d0a08723a4b2",
@@ -4731,5 +4732,6 @@
   "assets/music-stream/small-change-tall-stories.mp3": "a722fbf97dcfd5664b0b49dfe6e6b73ec7fdc3e2fbd7380322d647fe5601b82f",
   "assets/music-stream/station-1.mp3": "fc41ebde786f7eb956d7a8ecef4cc403b0546fd6e2b7497061c552541ee23315",
   "assets/music-stream/station-2.mp3": "5fb6202caa89dcbe4a81def6e0ec2a846cb4e53ffd953e676ec367400455e3c8",
+  "assets/music-stream/tarot-22-cards.mp3": "50eecbe0cbcd2974f40e9b1a17eabcf7a973a1e8917d05df667eaa33005d7236",
   "assets/music-stream/title-attic-lamp.mp3": "bae675afdb05ce2396f7aa5f05163171e1a34a21f5a205c600be7486be61438e"
 }

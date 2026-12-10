@@ -224,6 +224,11 @@
     "offset": 25032,
     "sourceHash": "67648d54c0ceefd1911079f5f842663f6c0cd4f5dc7da309807e4e63a4b1213d"
   },
+  "assets/music/tarot-22-cards.mp3": {
+    "file": "assets/music-stream/tarot-22-cards.mp3",
+    "offset": 44,
+    "sourceHash": "10e1be543299bf1ce88278aa0357ad1b07ee54cf6bed36751e3f67568d992233"
+  },
   "assets/music/title-attic-lamp.mp3": {
     "file": "assets/music-stream/title-attic-lamp.mp3",
     "offset": 147,
