@@ -57,6 +57,7 @@ it("calls the ship before gifting the Lamp through the unchanged seed 23 opening
     ),
     "Pip gives the cloth in his own accepted turn while Vale retains the Lamp",
   );
+  hold("lamp");
   act("move:vale::pond");
   hold("cloth");
   assert.equal(world.crossings["pond-greek-harbor"].discovered, false);
@@ -79,6 +80,11 @@ it("calls the ship before gifting the Lamp through the unchanged seed 23 opening
   act("give:vale:lamp:moth");
   assert.equal(world.turn, 10);
   assert.equal(world.items.lamp.holder, "moth");
+  assert.equal(world.items.lamp.lit, false);
+  assert.equal(world.items.lamp.fuelRooms, 2);
+  assert.equal(world.actors.moth.want.target, "lamp");
+  while (world.turn < 48 && world.actors.moth.place === "station") act("wait:vale::");
+  assert.equal(world.actors.moth.place, "pond");
   assert.equal(world.items.lamp.lit, true);
   assert.equal(world.items.lamp.fuelRooms, 1);
   assert.equal(world.actors.moth.want, null);
