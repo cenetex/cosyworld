@@ -18,6 +18,8 @@ import {
   wildernessGateExits,
 } from "../v2/card-game/rules.mjs";
 import { availableCards, cardActions, lockWords, shutBoxes } from "../v2/card-game/cards.mjs";
+import { boxOpen, boxWant } from "../v2/card-game/world/boxes.mjs";
+import { itemLevelOf } from "../v2/card-game/world/ecosystem.mjs";
 import { LOCKED_BOX } from "../v2/card-game/locked-box.mjs";
 import { wayCarving } from "../v2/card-game/scene.mjs";
 import { consume } from "../v2/card-game/pack-items.mjs";
@@ -31,6 +33,8 @@ import {
   applyWildernessAction,
   heldInWilderness,
   isRoadPlace,
+  journeyDoors,
+  journeyKinds,
   journeyRooms,
   recordListenerOffering,
   settleWildernessCombat,
@@ -87,21 +91,20 @@ describe("rooms a journey draws from the orbs laid", () => {
   const biomeOf = (id) => rooms.find((room) => room.id === id).biome;
   const rollFor = (seed) => (key) => runHash({ run: { seed } }, key);
 
-  it("makes three rooms of its biome from one orb", () => {
+  it("draws only rooms of the orb's biome from one orb", () => {
     const picked = journeyRooms(rooms, [ash], rollFor(7));
-    expect(picked).toHaveLength(3);
-    expect(new Set(picked).size).toBe(3);
-    expect(picked.map(biomeOf)).toEqual(["test-ash", "test-ash", "test-ash"]);
+    expect([...picked].sort()).toEqual(["test-a1", "test-a2", "test-a3", "test-a4"]);
   });
 
-  it("adds one room and mixes in the biomes of each extra orb", () => {
+  it("mixes in the biomes of each extra orb, one room of each first", () => {
     for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
       const two = journeyRooms(rooms, [ash, brine], rollFor(seed));
-      expect(two).toHaveLength(4);
-      expect(new Set(two.map(biomeOf))).toEqual(new Set(["test-ash", "test-brine"]));
+      expect(two).toHaveLength(6);
+      expect(new Set(two.slice(0, 2).map(biomeOf))).toEqual(new Set(["test-ash", "test-brine"]));
       const three = journeyRooms(rooms, [ash, brine, cloud], rollFor(seed));
-      expect(three).toHaveLength(5);
-      expect(new Set(three.map(biomeOf))).toEqual(new Set(["test-ash", "test-brine", "test-cloud"]));
+      expect(new Set(three.slice(0, 3).map(biomeOf))).toEqual(
+        new Set(["test-ash", "test-brine", "test-cloud"]),
+      );
     }
   });
 
@@ -115,21 +118,53 @@ describe("rooms a journey draws from the orbs laid", () => {
   });
 });
 
+describe("what each room of a journey holds", () => {
+  const rollFor = (seed) => (key) => runHash({ run: { seed } }, key);
+  const plan = { exitFrom: 3, chances: { monster: 2, item: 1, exit: 1 } };
+
+  it("starts with a monster and ends at the exit by the last room", () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const kinds = journeyKinds(5, plan, rollFor(seed));
+      expect(kinds[0]).toBe("monster");
+      expect(kinds.at(-1)).toBe("exit");
+      expect(kinds.indexOf("exit")).toBe(kinds.length - 1);
+      expect(kinds.length).toBeGreaterThanOrEqual(3);
+      expect(kinds.length).toBeLessThanOrEqual(5);
+    }
+  });
+
+  it("draws monsters, items and an early exit by the pack's chances", () => {
+    const seen = new Set();
+    for (let seed = 1; seed <= 60; seed++) seen.add(journeyKinds(6, plan, rollFor(seed)).join());
+    const all = [...seen].join();
+    expect(all).toContain("item");
+    expect([...seen].some((kinds) => kinds.split(",").length < 6)).toBe(true);
+    const onlyMonsters = journeyKinds(4, { chances: { monster: 1 } }, rollFor(3));
+    expect(onlyMonsters).toEqual(["monster", "monster", "monster", "exit"]);
+  });
+
+  it("draws the same rooms from the same seed", () => {
+    expect(journeyKinds(6, plan, rollFor(9))).toEqual(journeyKinds(6, plan, rollFor(9)));
+  });
+});
+
 describe("a wilderness journey", () => {
-  it("spends no Provisions and saves three stops on the traveler who enters", () => {
+  it("spends no Provisions and saves its stops on the traveler who enters", () => {
     const s = synthetic();
     expect(enter(s, "test-ann")).toEqual([]);
     const journey = activeExpedition(s, "test-ann");
     expect(journey.from).toBe(DOOR_PLACE);
     expect(journey.depth).toBe(1);
-    expect(journey.stops.map((stop) => stop.depth)).toEqual([1, 2, 3]);
-    for (const stop of journey.stops) {
-      expect(packPlaces[stop.room]?.packId).toBe("wilderness");
-      expect(DEPTH_MONSTERS[stop.depth]).toContain(stop.monster);
-      expect(stop.monsterCleared).toBe(false);
-    }
-    expect(s.actors["test-ann"].place).toBe(journey.stops[0].room);
-    expect(s.actors[journey.stops[0].monster].place).toBe(journey.stops[0].room);
+    expect(journey.stops.map((stop) => [stop.depth, stop.kind])).toEqual([
+      [1, "monster"],
+      [2, "monster"],
+      [3, "exit"],
+    ]);
+    for (const stop of journey.stops) expect(packPlaces[stop.room]?.packId).toBe("wilderness");
+    const [first] = journey.stops;
+    expect(DEPTH_MONSTERS[1]).toContain(first.monster);
+    expect(s.actors["test-ann"].place).toBe(first.room);
+    expect(s.actors[first.monster].place).toBe(first.room);
     expect(activeExpedition(s, "test-bo")).toBeNull();
     expect(s.actors["test-bo"].place).toBe(DOOR_PLACE);
   });
@@ -171,25 +206,75 @@ describe("a wilderness journey", () => {
       active: { "test-ann": { ...activeExpedition(s, "test-ann"), from: "forest-trail" } },
     },
   });
-
-  it("goes past the third stop of a longer journey, holding the deepest finds there", () => {
-    const s = synthetic();
-    enter(s, "test-ann");
-    const journey = activeExpedition(s, "test-ann");
-    journey.stops.push({ ...structuredClone(journey.stops[2]), depth: 4 });
-    for (const stop of journey.stops.slice(0, 3)) stop.monsterCleared = true;
-    journey.depth = 3;
-    expect(validWilderness(saved(s))).toBe(true);
-    act(s, "test-ann", "descend");
-    expect(journey.depth).toBe(4);
-    expect(validWilderness(saved(s))).toBe(true);
-    const stop = currentExpeditionLayer(s, "test-ann");
-    s.wilderness.finds[3].push("test-find");
+  const beat = (s, stop) =>
     settleWildernessCombat(s, "test-ann", stop.monster, {
       location: stop.room,
       resolve: { "test-ann": 4, [stop.monster]: 0 },
     });
+
+  it("keeps each room's door shut while its monster stands and opens it when the monster is beaten", () => {
+    const s = synthetic();
+    enter(s, "test-ann");
+    const [first, second] = activeExpedition(s, "test-ann").stops;
+    const door = { kind: "guarded", at: first.room, id: second.room };
+    expect(journeyDoors(s)).toEqual([{ ...door, guard: first.monster, open: false, for: "test-ann" }]);
+    expect(boxOpen(s, door, "test-ann")).toBe(false);
+    expect(boxWant(s, door, "test-ann")).toEqual({
+      kind: "person",
+      target: first.monster,
+      step: { verb: "attack" },
+    });
+    beat(s, first);
+    expect(boxOpen(s, door, "test-ann")).toBe(true);
+  });
+
+  it("needs a win in each monster room, finds an item room open, and ends at the exit", () => {
+    const s = synthetic();
+    enter(s, "test-ann");
+    const journey = activeExpedition(s, "test-ann");
+    const rooms = journey.stops.map((stop) => stop.room);
+    const spare = Object.keys(packPlaces).find(
+      (id) => packPlaces[id].packId === "wilderness" && !rooms.includes(id),
+    );
+    const exit = journey.stops.pop();
+    journey.stops.push(
+      { ...structuredClone(journey.stops[1]), depth: 3, room: exit.room },
+      { depth: 4, room: spare, kind: "item", monsterCleared: false },
+      { ...exit, depth: 5, room: rooms[0] },
+    );
+    expect(validWilderness(saved(s))).toBe(true);
+    let wins = 0;
+    while (currentExpeditionLayer(s, "test-ann").kind === "monster") {
+      const stop = currentExpeditionLayer(s, "test-ann");
+      expect(journeyDoors(s)).toMatchObject([{ open: false }]);
+      beat(s, stop);
+      wins += 1;
+      if (stop.depth === 3) s.wilderness.finds[3].push("test-find");
+      act(s, "test-ann", "descend");
+    }
+    expect(wins).toBe(3);
+    const item = currentExpeditionLayer(s, "test-ann");
+    expect(item.kind).toBe("item");
+    expect(s.items["test-find"].holder).toBe(spare);
+    expect(journeyDoors(s)).toMatchObject([{ id: rooms[0], open: true }]);
+    act(s, "test-ann", "descend");
+    expect(currentExpeditionLayer(s, "test-ann")).toMatchObject({ kind: "exit", monsterCleared: true });
+    expect(journeyDoors(s)).toEqual([]);
+    expect(validWilderness(saved(s))).toBe(true);
+  });
+
+  it("raises what a journey finds by each extra orb laid", () => {
+    const s = synthetic();
+    enter(s, "test-ann");
+    const journey = activeExpedition(s, "test-ann");
+    journey.boost = 2;
+    const stop = currentExpeditionLayer(s, "test-ann");
+    s.wilderness.finds[1].push("test-find");
+    const before = itemLevelOf(s, "test-find");
+    beat(s, stop);
     expect(s.items["test-find"].holder).toBe(stop.room);
+    expect(itemLevelOf(s, "test-find")).toBe(before + 2);
+    expect(validWilderness(saved(s))).toBe(true);
   });
 
   it("makes a new journey each time, for no Provisions", () => {
@@ -244,7 +329,7 @@ describe("a wilderness journey", () => {
     expect(
       validWilderness({
         ...s,
-        wilderness: { ...fresh, active: { "test-ann": { ...journey, stops: journey.stops.slice(0, 2) } } },
+        wilderness: { ...fresh, active: { "test-ann": { ...journey, stops: [] } } },
       }),
     ).toBe(false);
     expect(
@@ -288,6 +373,7 @@ const enterDoor = (s) => stepAction(s, (a) => a.kind === "expedition" && a.phase
 function clearCurrentLayer(world) {
   let s = world;
   const layer = currentExpeditionLayer(s, "vale");
+  if (layer.kind !== "monster") return s;
   s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "engage-monster");
   const monster = layer.monster;
   const conflict = s.standoffs.find((c) => c.location === layer.room);
@@ -390,14 +476,24 @@ describe("the Deep Wilderness pack and its earth door", () => {
     const journey = structuredClone(activeExpedition(s, "vale"));
     expect(journey.from).toBe(DOOR_AT);
     expect(s.actors.vale.place).toBe(journey.stops[0].room);
-    expect(journey.stops).toHaveLength(3);
+    expect(journey.stops[0].kind).toBe("monster");
+    expect(journey.stops.at(-1).kind).toBe("exit");
+    expect(journey.boost).toBeUndefined();
     for (const stop of journey.stops)
       expect(pack.items[ORB].biomes).toContain(pack.places[stop.room].biome);
     expect(activeExpedition(s, "vale")).toEqual(journey);
     expect(decodeSave(encodeSave(s))).toEqual(s);
 
-    // The way out is open; with the orb scattered the door is shut again.
-    s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "retreat");
+    const next = journey.stops[1].room;
+    expect(shutBoxes(s)).toContainEqual(expect.objectContaining({ id: next, kind: "guarded" }));
+    expect(availableCards(s)).toContain(next);
+    expect(lockWords(s, next, known)).toMatch(/^Strike /u);
+    expect(cardActions(s, [next]).actions).toEqual([]);
+
+    // No way back from here: only the exit or a lost fight leads out.
+    expect(availableCards(s)).not.toContain(DOOR_AT);
+    expect(legalActions(s, "vale").some((a) => a.phase === "retreat")).toBe(false);
+    settleWildernessCombat(s, journey.stops[0].monster, "vale");
     expect(s.actors.vale.place).toBe(DOOR_AT);
     expect(activeExpedition(s, "vale")).toBeNull();
     expect(shutBoxes(s).some((box) => box.id === DOOR)).toBe(true);
@@ -440,24 +536,28 @@ describe("the Deep Wilderness pack and its earth door", () => {
 
     s = enterDoor(s);
     const stops = structuredClone(activeExpedition(s, "vale").stops);
+    expect(stops[0].kind).toBe("monster");
+    expect(stops.at(-1).kind).toBe("exit");
 
     s = clearCurrentLayer(s);
     expect(s.usedUp.includes("greek-agora-olives")).toBe(false);
     expect(s.items["greek-agora-olives"].holder).toBe(stops[0].room);
 
-    s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "descend");
-    expect(s.actors.vale.place).toBe(stops[1].room);
-    s = clearCurrentLayer(s);
-    s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "descend");
-    expect(activeExpedition(s, "vale").depth).toBe(3);
-    s = clearCurrentLayer(s);
+    for (let depth = 2; depth <= stops.length; depth++) {
+      s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "descend");
+      expect(s.actors.vale.place).toBe(stops[depth - 1].room);
+      s = clearCurrentLayer(s);
+    }
+    expect(activeExpedition(s, "vale").depth).toBe(stops.length);
 
     // Listener offering revives cleanly onto the Depth 3 clearing floor!
     expect((s.gone || []).includes(relic)).toBe(false);
     expect(s.usedUp.includes(relic)).toBe(false);
     expect(s.items[relic].holder).toBe(stops[2].room);
 
-    // Spend another Travel Provisions at cleared Depth 3 to blaze a persistent Wilderness Gate!
+    // The exit leads back to the door, or Provisions blaze a gate from it.
+    expect(availableCards(s)).toContain(DOOR_AT);
+    expect(cardActions(s, [DOOR_AT]).actions[0]?.phase).toBe("retreat");
     giveItem(s, PROVISIONS_ID, "vale");
     s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "blaze-gate");
     expect(s.wilderness.gates).toHaveLength(1);

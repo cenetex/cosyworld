@@ -1819,7 +1819,7 @@ export function packProblems(
         "closed",
         "transport",
         "retired",
-        "sealed",
+        "sealed", "journey",
       ]) &&
         idOk(c.id) &&
         (c.retired === undefined ||

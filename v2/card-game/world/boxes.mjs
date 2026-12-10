@@ -56,6 +56,7 @@ import { rootHolder } from "./items.mjs";
 import { sendsOf } from "./watch.mjs";
 import { exits } from "./geography.mjs";
 import { sensesFor } from "./senses.mjs";
+import { packBoxes } from "./pack-hooks.mjs";
 
 export const BOX_KINDS = [
   "way",
@@ -65,6 +66,7 @@ export const BOX_KINDS = [
   "crossing",
   "hub",
   "ship",
+  "guarded",
 ];
 
 // --- Definitions: what can be a box ----------------------------------------
@@ -185,6 +187,7 @@ export const boxDefs = (s) => [
   ...crossingDefs(),
   ...hubDefs(),
   ...shipDefs(),
+  ...(s ? packBoxes(s) : []),
 ];
 const defOf = (s, box) =>
   boxDefs(s).find(
@@ -251,6 +254,8 @@ export function boxMet(s, def, actor = currentActor(s)) {
       return def.route.requires.every((c) => conditionMet(s, c, null));
     case "ship":
       return called(s, def) && knowsLaneFrom(s, def.transport, def.at, actor);
+    case "guarded":
+      return def.open;
     default:
       return false;
   }
@@ -296,6 +301,7 @@ export function boxOpen(s, box, actor = currentActor(s)) {
       return def.sealed ? entityActive(s, def.id) : !usedUp(s, def.id);
     case "lane":
     case "ship":
+    case "guarded":
       return boxMet(s, def, actor);
     default:
       return true;
@@ -418,6 +424,8 @@ function wantOf(s, def, actor) {
       return (
         goalsFor(s, def, actor).find((goal) => goal.kind !== "person") ?? null
       );
+    case "guarded":
+      return { kind: "person", target: def.guard, step: { verb: "attack" } };
     default:
       return null;
   }
@@ -494,6 +502,8 @@ export function goalsFor(s, def, actor) {
             ),
         )
         .map((target) => ({ kind: "person", target }));
+    case "guarded":
+      return [wantOf(s, def, actor)];
     default:
       return [];
   }
@@ -578,6 +588,9 @@ export function boxesAt(s, place, actor = currentActor(s)) {
         break;
       case "ship":
         if (entityShown(s, def.id) && !boxMet(s, def, actor)) add(def, false);
+        break;
+      case "guarded":
+        if (!def.for || def.for === actor) add(def, def.open);
         break;
     }
   }

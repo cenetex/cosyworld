@@ -68,6 +68,19 @@ export function lootProblems(pack, mountedItems = []) {
       );
     }
   }
+  for (const c of Array.isArray(pack.crossings) ? pack.crossings : []) {
+    const j = c?.journey;
+    if (j === undefined) continue;
+    check(
+      keysOk(j, ["exitFrom", "chances", "levelPerOrb"]) &&
+        intOk(j.exitFrom, 2, 12) &&
+        (j.levelPerOrb === undefined || intOk(j.levelPerOrb, 0, 20)) &&
+        (j.chances === undefined ||
+          (keysOk(j.chances, ["monster", "item", "exit"]) &&
+            Object.values(j.chances).every((n) => intOk(n, 0, 100)))),
+      `crossing ${c.id} journey needs exitFrom, chances for monster, item and exit, and levelPerOrb`,
+    );
+  }
   for (const [id, p] of Object.entries(record(pack.places) ? pack.places : {})) {
     check(p.biome === undefined || idOk(p.biome), `place ${id} biome must be a biome id`);
   }

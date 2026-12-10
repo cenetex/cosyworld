@@ -6,6 +6,7 @@ import { settleHouses } from "./escort.mjs";
 import { applyFuse, applyShrineExchange, fuseOffers, shrineOffers } from "./gems.mjs";
 import {
   applyWildernessAction,
+  journeyDoors,
   recordListenerOffering,
   shareWildernessGossip,
   validWilderness,
@@ -63,6 +64,7 @@ const builtinHooks = [
     blocksMove(_s, from, to) {
       return wildernessDoor(from, to);
     },
+    boxes: journeyDoors,
     humanActions(s, actor, { offer, canReach }) {
       return [
         ...wildernessActions(s, actor, offer),
@@ -109,6 +111,8 @@ export function unregisterPackHook(id) {
   const index = hooks.findIndex((entry) => entry.id === id);
   if (index >= 0) hooks.splice(index, 1);
 }
+
+export const packBoxes = (s) => hooks.flatMap((hook) => hook.boxes?.(s) ?? []);
 
 export function isPackHookVerb(verb) {
   return hooks.some((hook) => hook.verbs?.includes(verb));

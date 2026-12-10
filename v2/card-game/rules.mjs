@@ -46,6 +46,7 @@ export {
   MAX_WILDERNESS_DEPTH,
   activeExpedition,
   currentExpeditionLayer,
+  journeyWays,
   wildernessGateExits,
 } from "./world/wilderness.mjs";
 export {
