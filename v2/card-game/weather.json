@@ -221,7 +221,11 @@
     },
     "underworld": {
       "underground": [
-        "greek-underworld"
+        "greek-underworld",
+        "greek-aether-bank",
+        "greek-aether",
+        "greek-aether-asphodel",
+        "greek-aether-reeds"
       ]
     },
     "sea": {

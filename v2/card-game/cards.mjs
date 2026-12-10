@@ -188,7 +188,7 @@ export const LOCKED_BOX = "A locked box.";
 export function lockWords(world, id, known = () => false, limit = Infinity) {
   const actor = currentActor(world);
   if (id === FAR_BANK && world.actors[actor]?.place === LANDING && rootHolder(world, FARE) !== actor)
-    return "Bring the Obols to the boat.";
+    return known(FARE) ? "Bring the Obols to the boat." : "Bring the fare to the boat.";
   const box = shutBox(world, id);
   if (!box) return null;
   const academy = academyQuestText(world, id);
