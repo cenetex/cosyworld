@@ -468,10 +468,7 @@ describe("card standoffs", () => {
 describe("standoff endings", () => {
   // A player who keeps Striking or Bracing keeps a threat open by choice, so
   // the long run mixes fighting with standing down. Residents follow their
-  // own plans, and every standoff still ends within a few rounds. Each play
-  // clones and validates the whole world (66 actors, ~300 KB by turn 150),
-  // so one seed of 150 plays takes ~0.6 s locally and a few seconds on a
-  // busy runner. Each seed is its own test so none nears the 10 s default.
+  // own plans, and every standoff still ends within a few rounds.
   const seeds = [1, 4];
   it.each(seeds)(
     "never leaves a standoff open in long runs (seed %i)",

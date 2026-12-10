@@ -776,11 +776,11 @@ describe("witnessed departures and conversation continuity", () => {
     const held = createWorld();
     held.actors.moth.place = held.actors.keeper.place = "station";
     for (const item of ["lamp", "cloth"]) held.items[item].holder = "vale";
-    Object.assign(held.items.lamp, { fuel: 4, fuelRooms: 1 });
     const pond = structuredClone(held);
     for (const id of ["vale", "moth", "keeper"]) pond.actors[id].place = "pond";
     const lit = selectLamp(pond, "lamp");
     expect(lit.items.lamp.lit).toBe(true);
+    Object.assign(held.items.lamp, { fuel: 4, fuelRooms: 1 });
     const ground = structuredClone(held);
     ground.items.lamp.holder = "station";
     const oil = structuredClone(held);

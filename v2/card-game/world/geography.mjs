@@ -9,7 +9,7 @@ import {
   sealedRouteCanOpen,
 } from "../pack-registry.mjs";
 import { riverPassage, riverVoyages } from "./aether.mjs";
-import { carriesCurse, humanRoomAvailable, currentActor } from "../human-cast.mjs";
+import { carriesCurse, controlledByHuman, humanRoomAvailable, currentActor } from "../human-cast.mjs";
 import {
   guardedExits,
   guardOf,
@@ -110,6 +110,7 @@ function unassistedExits(s, here, open, actor) {
   if (here === "attic" || transportPlace(here)) return open;
   const lit = open.filter(to => {
     if (here !== "station" && to === "attic") return true;
+    if (actor === "willows-vodnik" && to === "willows-thicket" && !controlledByHuman(s, actor)) return true;
     // The repaired canoe follows the current downriver to Black Pond.
     if (here === "willows-landing" && to === "pond") return true;
     if (here === "station" && (to === "pond" || to === "attic")) return false;

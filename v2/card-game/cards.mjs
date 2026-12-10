@@ -1,5 +1,5 @@
 import { FAR_BANK, FARE, LANDING, aetherShade } from "./rules.mjs";
-import { carriesTravelLamp, wildernessDoorNeedsLamp, isWildernessRoom, visibleExits, journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
+import { carriesTravelLamp, hasTravelLight, wildernessDoorNeedsLamp, isWildernessRoom, visibleExits, journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
@@ -263,7 +263,7 @@ function playFromHand(world, cards, available) {
   const dest = cards.find((id) => places[id] && id !== here);
   if (dest && cards.length <= 2 && cards.every((id) => available.includes(id)) &&
       !carriesTravelLamp(world, actor) && !sealedReason(world, dest) &&
-      (wildernessDoorNeedsLamp(world, actor, dest) || (isWildernessRoom(here) && journeyWays(world, actor).includes(dest)) ||
+      (wildernessDoorNeedsLamp(world, actor, dest) || (isWildernessRoom(here) && !hasTravelLight(world, actor) && journeyWays(world, actor).includes(dest)) ||
         (visibleExits(world, here, actor, true).includes(dest) && !exits(world, here, actor, null, true).includes(dest))))
     return { action: null, hint: DARK_TRAIL };
   if (
