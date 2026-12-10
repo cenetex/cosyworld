@@ -373,7 +373,7 @@ describe("a wilderness journey", () => {
     expect(s.wilderness.finds[1]).toEqual(["test-find", "test-gift"]);
     expect(s.usedUp).toContain("test-gift");
     expect(s.usedUp).toContain("test-find");
-    expect(s.actors[first.monster].place).not.toBe(first.room);
+    expect(s.actors[first.monster].place).toBe(first.room);
     expect(validWilderness(saved(s))).toBe(true);
     settleTolls(s);
     expect(s.wilderness.finds[1]).toEqual(["test-find", "test-gift"]);
@@ -620,7 +620,7 @@ describe("the Deep Wilderness pack and its earth door", () => {
     expect(s.usedUp).toContain(gift);
     expect(Object.keys(s.items).filter((id) => s.items[id].holder === layer.room).sort()).toEqual(lying);
     expect(shutBoxes(s).some((box) => box.id === next)).toBe(false);
-    expect(s.actors[layer.monster].place).not.toBe(layer.room);
+    expect(s.actors[layer.monster].place).toBe(layer.room);
     expect(legalActions(s, "vale").some((a) => a.phase === "descend")).toBe(true);
   });
 
@@ -658,6 +658,42 @@ describe("the Deep Wilderness pack and its earth door", () => {
     expect(s.actors.vale.place).toBe(next);
     expect(s.actors.moth.place).toBe(next);
     expect(activeExpedition(s, "vale").depth).toBe(2);
+  });
+
+  it("lets a paid creature stay in its room and come along by Accompany, never into a room it guards", () => {
+    let s = enterDoor(atOpenDoor({ seed: 42 }));
+    const layer = currentExpeditionLayer(s, "vale");
+    const creature = layer.monster;
+    const journey = activeExpedition(s, "vale");
+    const next = journey.stops[1];
+    const other = [...WILDERNESS_MONSTER_IDS].find((id) => id !== creature);
+    Object.assign(next, { kind: "monster", monster: other, monsterCleared: false });
+    delete next.toll;
+    expect(cardActions(s, [creature, next.room]).actions).toEqual([]);
+
+    giveItem(s, layer.toll, "vale");
+    s = stepAction(s, (a) => a.kind === "give" && a.item === layer.toll && a.target === creature);
+    expect(s.actors[creature].place).toBe(layer.room);
+    expect(s.actors[creature].trust.vale).toBeGreaterThan(0);
+    const [ask] = cardActions(s, [creature, next.room]).actions;
+    expect([ask.kind, ask.phase]).toEqual(["accompany", "descend"]);
+    s = stepAction(s, (a) => a.key === ask.key);
+    expect(s.actors.vale.place).toBe(next.room);
+    expect(s.actors[creature].place).toBe(next.room);
+    expect(s.actors[other].place).toBe(next.room);
+    s = stepAction(s, (a) => a.phase === "engage-monster");
+    expect(Object.keys(s.standoffs[0].resolve)).toEqual(expect.arrayContaining(["vale", other, creature]));
+    const seen = s.log.length;
+    s = stepAction(s, (a) => a.kind === "guard");
+    const blows = s.log.slice(seen).filter((e) => e.verb === "attack" && e.actorId === creature);
+    expect(blows.map((e) => e.targetId)).toEqual([other]);
+    expect(s.actors[creature].place).toBe(next.room);
+
+    activeExpedition(s, "vale").stops[2].monster = creature;
+    activeExpedition(s, "vale").stops[2].kind = "monster";
+    s.standoffs = [];
+    currentExpeditionLayer(s, "vale").monsterCleared = true;
+    expect(cardActions(s, [creature, activeExpedition(s, "vale").stops[2].room]).actions).toEqual([]);
   });
 
   it("scatters Grain/Grapes/Figs onto Roads (Depth 0) and Olives into the wilderness at Depth 1", () => {

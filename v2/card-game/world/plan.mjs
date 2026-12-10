@@ -78,7 +78,7 @@ import { claimsOffice, crownCarried, crownWant } from "./office.mjs";
 import { bringLeg } from "./escort.mjs";
 import { expects, nearbyWantedItem, needed, priorRefusal } from "./social.mjs";
 import { fightersOf, outranks, standoffFor } from "./standoffs.mjs";
-import { isWildernessMonster } from "./wilderness.mjs";
+import { wildFoe as wildFoeOf } from "./wilderness.mjs";
 import {
   legalActions,
   planningReadsFor,
@@ -401,9 +401,7 @@ function wantPlan(s, actor, acts = plannedActions(s, actor)) {
   if (conflict) {
     const answer = (action) => (action ? { action } : idle());
     const others = fightersOf(conflict).filter((id) => id !== actor);
-    const wildFoe = isWildernessMonster(actor)
-      ? others.find((id) => !isWildernessMonster(id))
-      : null;
+    const wildFoe = wildFoeOf(s, actor, others);
     const striker = others.find((id) => conflict.hitBy?.[actor] === id || (want?.step?.verb === "attack" && want.target === id));
     const foe =
       wildFoe ||

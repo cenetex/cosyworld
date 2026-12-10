@@ -485,7 +485,8 @@ export function legalActions(s, actor = currentActor(s)) {
       ...packHumanActions(s, actor, {
         offer,
         canReach,
-        company: company.filter((id) => !controlledByHuman(s, id) && !staysByRole(s, id)),
+        company: company.filter((id) => !controlledByHuman(s, id)),
+        stays: (id) => staysByRole(s, id),
       }),
     );
   out.push(...buryOffers(s, actor, offer, nameOf));
