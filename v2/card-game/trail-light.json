@@ -5,6 +5,10 @@
   "exposedPacks": [
     "wilderness"
   ],
+  "legacyReturns": {
+    "greek-battlefield": "greek-gate",
+    "greek-polynices-hollow": "greek-gate"
+  },
   "sources": {
     "station": {"bearing": "the Station lamps"},
     "ruby-high-homeroom": {"bearing": "the classroom lights in Homeroom", "interior": true},

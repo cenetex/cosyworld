@@ -80,6 +80,20 @@ describe("retracing the road at night", () => {
     expect(walk(s, gate).actors.vale.place).toBe(gate);
   });
 
+  it("recovers a distant visited gate and waits when an old hillside save has no evidence", () => {
+    let s = leave(gate);
+    for (const to of [field, road, shrine]) s = walk(s, to);
+    delete s.actors.vale.returnTrail;
+    s.log = [];
+    s.actors.vale.visited = [gate, field, road, shrine];
+    expect(ways(reload(s))).toEqual([road]);
+    s.actors.vale.visited = [shrine];
+    expect(ways(reload(s))).toEqual([]);
+    expect(cardActions(s, [seventh])).toMatchObject({ actions: [], hint: "carry a lamp" });
+    s.turn = s.revision = 48;
+    expect(ways(s)).toContain(seventh);
+  });
+
   it("uses each traveler's own approach when dusk finds them on the same battlefield", () => {
     const local = leave(gate, 20);
     holdChoice(local, "vale", { item: null, revision: local.revision });
