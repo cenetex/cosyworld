@@ -216,6 +216,7 @@ pub(crate) struct Crossing {
     #[serde(default)]
     pub retired: bool,
     pub sealed: Option<Record>,
+    pub journey: Option<Record>,
 }
 
 #[derive(Deserialize, JsonSchema)]
