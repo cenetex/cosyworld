@@ -12,15 +12,17 @@ const legacyLit = new Set([...(lighting?.litRoads ?? []), ...(lighting?.litClear
 const exposed = new Set(lighting?.exposed);
 export const alwaysDaylit = place => lighting?.daylitPacks.includes(packPlaces[place]?.packId) ?? false;
 
+export function mistLightVisible(world, place, fallback) {
+  const mist = lighting?.sources?.[place]?.mist ?? lighting?.mistLights?.[place] ?? fallback;
+  const ship = world?.transports?.[mist?.ship];
+  return Boolean(ship && locationWeather(world, mist.ship)?.condition === "mist" &&
+    (ship.phase === "sea" || ship.dock === mist.dock));
+}
+
 function sourceBurns(world, place, source) {
   const berth = source?.berth ?? lighting?.berthLights?.[place];
   if (berth) return shipDock(world, berth) === place;
-  const mist = source?.mist ?? lighting?.mistLights?.[place];
-  if (mist) {
-    const ship = world.transports?.[mist.ship];
-    return locationWeather(world, mist.ship)?.condition === "mist" &&
-      (ship?.phase === "sea" || ship?.dock === mist.dock);
-  }
+  if (source?.mist || lighting?.mistLights?.[place]) return mistLightVisible(world, place);
   return true;
 }
 

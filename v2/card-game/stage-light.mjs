@@ -87,7 +87,8 @@ export const gradedNight = (light) => light.stars > 0.5 && light.light < 0.8;
 // takes the full night grade, stronger than its daytime share, and a cool
 // tint over it; its lamps and windows still glow as pools.
 export const UNPAINTED_NIGHT_TINT = [0.8, 0.88, 1];
-export function gradeStrength({ grade, painted = false, night = false }) {
+export function gradeStrength({ grade, painted = false, night = false, interior = false }) {
+  if (interior) return grade ?? 0.16;
   if (night && painted) return grade ?? GENTLE;
   if (night) return Math.max(grade ?? 1, 1);
   return grade ?? 1;
@@ -144,6 +145,7 @@ export const stageDepthAssets = Object.values(authored.places)
 export const LIGHT_TINTS = {
   lamp: [1.3, 1.02, 0.66],
   fire: [1.35, 0.95, 0.58],
+  signal: [1.35, 0.65, 0.56],
 };
 
 const css = (n) => Number(n.toFixed(3));

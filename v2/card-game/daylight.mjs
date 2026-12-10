@@ -1,22 +1,26 @@
-import { locationWeather, DAYLIGHT_TURNS, isNight, packPlaces, alwaysDaylit } from "./rules.mjs";
+import { locationWeather, DAYLIGHT_TURNS, isNight, packPlaces, alwaysDaylit, mistLightVisible, placeLightSource } from "./rules.mjs";
 export { DAYLIGHT_TURNS, isNight };
 export const sceneLightTurn = (place, turn) =>
   alwaysDaylit(place) ? DAYLIGHT_TURNS / 2 : turn;
 // Dark mist: night, and mist on the ship's deck.
 export const darkMist = (world) =>
   isNight(world) && locationWeather(world, "greek-ship")?.condition === "mist";
-// The Willows mist rises beside the ship's rail only in dark mist while the
-// ship lies at Black Pond or sails between ports.
-export const willowsMist = (world) => {
-  const ship = world?.transports?.["greek-ship"];
-  return darkMist(world) && (ship?.phase === "sea" || ship?.dock === "pond");
-};
+export const willowsMist = world =>
+  isNight(world) && mistLightVisible(world, "willows-landing", { ship: "greek-ship", dock: "pond" });
+export function nightLightDescription(world, place) {
+  if (!isNight(world)) return "";
+  if (alwaysDaylit(place)) return "The Solar Temple stays in full sunlight.";
+  const source = placeLightSource(world, place);
+  return source ? `Light comes from ${source.bearing}.` : "";
+}
 const art = (file) => `assets/greek-drama/${file}.webp`;
 const willows = (file) => `assets/willows/${file}.webp`;
 const darkMistBackdrops = {
   "willows-landing": willows("landing-ship-night"),
 };
 const nightBackdrops = {
+  "ruby-high-greenhouse": "assets/ruby-high/greenhouse-night.webp",
+  "ruby-high-library": "assets/ruby-high/library-night.webp",
   "willows-landing": willows("landing-night"),
   "willows-camp": willows("camp-lit-night"),
   "greek-harbor": art("harbor-open-berth-night"),
@@ -70,6 +74,8 @@ const dockedNightBackdrops = {
   [art("repertoire-greek-sicily-ship")]: art("sicily-ship-at-berth-night"),
 };
 const placeDescriptions = {
+  "ruby-high-greenhouse": "in the Ruby High Greenhouse",
+  "ruby-high-library": "in the Ruby High Library",
   "greek-athens-harbor": "at Athens Harbor",
   "greek-piraeus": "at Piraeus Quays",
   "greek-pagasae": "at Pagasae Anchorage",

@@ -4,14 +4,14 @@ import worldLocations from "./assets/staging/worlds.json" with { type: "json" };
 import { transformPortrait } from "./card-level-up.mjs";
 import { renderStandingResolve } from "./combat-view.mjs";
 import { renderCoordinateReadout } from "./coordinate-view.mjs";
-import { isNight, sceneLightTurn } from "./daylight.mjs";
+import { isNight, nightLightDescription, sceneLightTurn } from "./daylight.mjs";
 import { waitForScene } from "./dialogue.mjs";
 import { imageUrl } from "./images.mjs";
 import { flipStagePortrait, portraitFraming } from "./portrait-facing.mjs";
 import { createPreferredLocationsView } from "./preferred-locations-view.mjs";
 import { crossedPortraitTier } from "./rarity-portraits.mjs";
 import { cardLevel } from "./rarity.mjs";
-import { LISTENER, currentActor, heldItem, nameOf, nightTrailDarkness, placeText } from "./rules.mjs";
+import { LISTENER, currentActor, heldItem, nameOf, nightTrailDarkness, placeLightSource, placeText } from "./rules.mjs";
 import { lampLitHere, listenerInDream, placeTierPainting, sceneStaging, stageOf, visibleStageCast } from "./scene.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { renderStageLight } from "./stage-light-view.mjs";
@@ -188,10 +188,11 @@ export function createStageView({
     if (scene.weather) img.alt += ` Weather: ${scene.weather.condition}.`;
     if (scene.daylight) img.alt += ` ${scene.daylight.description}`;
     img.dataset.locationVariant = scene.variant;
-    stage.dataset.timeOfDay = scene.daylight?.phase || "day";
-    // A painted night already carries its own dark; stage-light.json gives a
-    // place its own share and lights, such as the attic's lamp. A place with
-    // no night painting takes the full night grade, cooled.
+    const source = placeLightSource(view, id);
+    const night = isNight({ turn: sleepLight.turn });
+    const lightText = night && !cardIsCovered(id) ? nightLightDescription(view, id) : "";
+    if (lightText) img.alt += ` ${lightText}`;
+    stage.dataset.timeOfDay = scene.daylight?.phase || (source && night ? "night" : "day");
     const trailDarkness = id === view.actors[currentActor(view)]?.place && !cardIsCovered(id)
       ? nightTrailDarkness(view) : 0;
     if (trailDarkness === 1) img.alt += " Darkness covers the path.";
@@ -415,22 +416,20 @@ export function createStageView({
       stageOf(world, placeHere()).focus,
       staging.paintedResident,
     );
+    const painted = Boolean(scene.daylight) && !upgrade;
     renderStageLight(stage, {
       turn: sceneLightTurn(scene.locationId, sleepLight.turn),
       trailDarkness,
       strength: gradeStrength({
         grade: authored.grade,
-        painted: Boolean(scene.daylight) && !upgrade,
-        night: isNight({ turn: sleepLight.turn }),
+        painted, night, interior: source?.interior,
       }),
-      tint: scene.daylight && !upgrade ? null : UNPAINTED_NIGHT_TINT,
+      tint: painted || source?.interior ? null : UNPAINTED_NIGHT_TINT,
+      windows: source?.interior && !upgrade ? authored.windows : undefined,
       lamp: lampLitHere(view, scene.locationId),
-      pools: (authored.lights || [])
-        .filter((pool) => pool.item !== "lamp")
-        .map((pool) => ({
-          ...pool,
-          on: !pool.item || lampLitHere(view, scene.locationId),
-        })),
+      pools: source ? (authored.lights || [])
+        .filter((pool) => !pool.item)
+        .map((pool) => ({ ...pool, on: true })) : [],
       sky: authored,
       ease: stayed && !sleepLight.cut,
     });

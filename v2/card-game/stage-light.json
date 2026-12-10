@@ -1,5 +1,5 @@
 {
-  "about": "Presentation-only stage light per place (stage-light.mjs). sky: 1 open to the sky, 0 indoors (stars and moon). grade: the share of the time-of-day grade the painting takes (default 1; 0.25 for a painting already lit as night). lights: pools that stay lit as the room darkens, at x/y percent of the painting, r a share of its height; tint lamp or fire; item \"lamp\" lights the pool only while the lamp shines here. stars: the painting's open sky as x0, y0, x1, y1 percent, where stars come out at night; moon: x, y percent and radius as a percent of its height. depth: a painting and its depth map (white near, black far) for the parallax of depth-parallax-view.mjs. The rules, saves and shared engine never read this file.",
+  "about": "Presentation-only stage light per place (stage-light.mjs). sky: 1 open to the sky, 0 indoors (stars and moon). grade: the share of the time-of-day grade the painting takes (default 1; 0.25 for a painting already lit as night). lights: pools that stay lit as the room darkens, at x/y percent of the painting, r a share of its height; tint lamp or fire; item \"lamp\" lights the pool only while the lamp shines here. stars: the painting's open sky as x0, y0, x1, y1 percent, where stars come out at night; moon: x, y percent and radius as a percent of its height. depth: a painting and its depth map (white near, black far) for the parallax of depth-parallax-view.mjs. The rules, saves and shared engine never read this file. windows: glass polygons in painting percentages that follow the outdoor clock inside a lit room.",
   "places": {
     "attic": {
       "sky": 0,
@@ -16,7 +16,21 @@
     },
     "station": {
       "sky": 1,
-      "grade": 0.6
+      "grade": 0.6,
+      "lights": [
+        {
+          "x": 37,
+          "y": 44,
+          "r": 0.32,
+          "tint": "lamp"
+        },
+        {
+          "x": 81,
+          "y": 48,
+          "r": 0.26,
+          "tint": "lamp"
+        }
+      ]
     },
     "pond": {
       "sky": 1,
@@ -30,10 +44,16 @@
       "sky": 0,
       "lights": [
         {
-          "x": 68,
-          "y": 54,
-          "r": 0.32,
+          "x": 69,
+          "y": 60,
+          "r": 0.38,
           "tint": "fire"
+        },
+        {
+          "x": 90,
+          "y": 23,
+          "r": 0.22,
+          "tint": "lamp"
         }
       ]
     },
@@ -314,6 +334,270 @@
         74,
         13,
         2.4
+      ]
+    },
+    "ruby-high-homeroom": {
+      "sky": 0,
+      "lights": [
+        {
+          "x": 25,
+          "y": 8,
+          "r": 0.43,
+          "tint": "lamp"
+        },
+        {
+          "x": 69,
+          "y": 45,
+          "r": 0.4,
+          "tint": "lamp"
+        }
+      ],
+      "windows": [
+        "0% 5%, 15% 15%, 15% 57%, 0% 59%"
+      ]
+    },
+    "ruby-high-library": {
+      "sky": 0,
+      "lights": [
+        {
+          "x": 17,
+          "y": 64,
+          "r": 0.35,
+          "tint": "lamp"
+        },
+        {
+          "x": 93,
+          "y": 69,
+          "r": 0.33,
+          "tint": "lamp"
+        },
+        {
+          "x": 59,
+          "y": 65,
+          "r": 0.16,
+          "tint": "lamp"
+        }
+      ]
+    },
+    "ruby-high-science-lab": {
+      "sky": 0,
+      "lights": [
+        {
+          "x": 34,
+          "y": 56,
+          "r": 0.34,
+          "tint": "lamp"
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "r": 0.27,
+          "tint": "lamp"
+        }
+      ],
+      "windows": [
+        "0% 11%, 14.6% 16%, 14.6% 48%, 0% 50%"
+      ]
+    },
+    "ruby-high-cafeteria": {
+      "sky": 0,
+      "lights": [
+        {
+          "x": 55,
+          "y": 11,
+          "r": 0.48,
+          "tint": "lamp"
+        },
+        {
+          "x": 95,
+          "y": 19,
+          "r": 0.44,
+          "tint": "lamp"
+        }
+      ],
+      "windows": [
+        "40.8% 27%, 45.6% 29%, 45.6% 57%, 40.8% 57%"
+      ]
+    },
+    "ruby-high-greenhouse": {
+      "sky": 0,
+      "lights": [
+        {
+          "x": 30,
+          "y": 29,
+          "r": 0.42,
+          "tint": "lamp"
+        },
+        {
+          "x": 58,
+          "y": 38,
+          "r": 0.38,
+          "tint": "lamp"
+        }
+      ]
+    },
+    "ruby-high-courtyard": {
+      "sky": 1,
+      "stars": [
+        36,
+        0,
+        67,
+        16
+      ],
+      "lights": [
+        {
+          "x": 58,
+          "y": 55,
+          "r": 0.34,
+          "tint": "lamp"
+        },
+        {
+          "x": 22,
+          "y": 39,
+          "r": 0.29,
+          "tint": "lamp"
+        },
+        {
+          "x": 87,
+          "y": 40,
+          "r": 0.28,
+          "tint": "lamp"
+        }
+      ]
+    },
+    "ratiradio-staff-kitchen": {
+      "sky": 0,
+      "lights": [
+        {
+          "x": 29,
+          "y": 24,
+          "r": 0.38,
+          "tint": "lamp"
+        },
+        {
+          "x": 80,
+          "y": 8,
+          "r": 0.32,
+          "tint": "lamp"
+        }
+      ]
+    },
+    "ratiradio-dispatch-window": {
+      "sky": 0,
+      "lights": [
+        {
+          "x": 66,
+          "y": 41,
+          "r": 0.44,
+          "tint": "lamp"
+        },
+        {
+          "x": 12,
+          "y": 13,
+          "r": 0.24,
+          "tint": "lamp"
+        }
+      ]
+    },
+    "ratiradio-listening-room": {
+      "sky": 0,
+      "lights": [
+        {
+          "x": 45,
+          "y": 28,
+          "r": 0.4,
+          "tint": "lamp"
+        }
+      ]
+    },
+    "ratiradio-broadcast-booth": {
+      "sky": 0,
+      "lights": [
+        {
+          "x": 53,
+          "y": 4,
+          "r": 0.22,
+          "tint": "signal"
+        },
+        {
+          "x": 77,
+          "y": 44,
+          "r": 0.31,
+          "tint": "lamp"
+        }
+      ]
+    },
+    "greek-academy-workshop": {
+      "sky": 0,
+      "lights": [
+        {
+          "x": 41,
+          "y": 36,
+          "r": 0.36,
+          "tint": "fire"
+        }
+      ]
+    },
+    "greek-gate": {
+      "lights": [
+        {
+          "x": 56,
+          "y": 31,
+          "r": 0.35,
+          "tint": "fire"
+        }
+      ]
+    },
+    "greek-road-thebes": {
+      "lights": [
+        {
+          "x": 23,
+          "y": 55,
+          "r": 0.31,
+          "tint": "lamp"
+        },
+        {
+          "x": 83,
+          "y": 21,
+          "r": 0.26,
+          "tint": "lamp"
+        }
+      ]
+    },
+    "willows-camp": {
+      "lights": [
+        {
+          "x": 22,
+          "y": 68,
+          "r": 0.46,
+          "tint": "fire"
+        }
+      ]
+    },
+    "greek-ajax-landing": {
+      "lights": [
+        {
+          "x": 83,
+          "y": 38,
+          "r": 0.32,
+          "tint": "lamp"
+        }
+      ]
+    },
+    "willows-landing": {
+      "lights": [
+        {
+          "x": 86,
+          "y": 31,
+          "r": 0.3,
+          "tint": "lamp"
+        },
+        {
+          "x": 69,
+          "y": 42,
+          "r": 0.24,
+          "tint": "lamp"
+        }
       ]
     }
   }
