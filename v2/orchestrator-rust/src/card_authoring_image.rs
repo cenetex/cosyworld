@@ -7,7 +7,7 @@ use std::{io::Cursor, sync::Arc};
 
 pub(super) const ROUTE: &str = "/card-game/authoring/generate/image";
 pub(super) const MODEL: &str = "openai/gpt-image-2.6-flare";
-const VOID_MODEL_REVISION: &str = "openai/gpt-image-2.6-flare-20261104";
+const FLARE_REVISION: &str = "openai/gpt-image-2.6-flare-20261104";
 const PORTRAIT_WIDTH: u32 = 1024;
 const PORTRAIT_HEIGHT: u32 = 1536;
 
@@ -71,16 +71,21 @@ pub(crate) async fn draw_model_void_portrait(
         reference: None,
         basis: resident.into(),
     };
-    run(config, input, None, true)
+    run(config, input, None, ImageUse::VoidPortrait)
         .await
         .map(|drawn| drawn.bytes)
         .map_err(|error| error.code)
 }
 
+pub(crate) enum SharedArtKind<'a> {
+    Card(&'a str),
+    GraveLandscape,
+}
+
 pub(crate) async fn draw_card_art(
     state: &AppState,
     owner: &str,
-    kind: &str,
+    subject: SharedArtKind<'_>,
     description: String,
     instruction: String,
     reference: Option<(Vec<u8>, String)>,
@@ -94,6 +99,10 @@ pub(crate) async fn draw_card_art(
         Instant::now(),
     )
     .map_err(|error| error.code)?;
+    let (kind, usage) = match subject {
+        SharedArtKind::Card(kind) => (kind, ImageUse::Standard),
+        SharedArtKind::GraveLandscape => ("location", ImageUse::GraveLandscape),
+    };
     let (bytes, mime) = reference.unzip();
     let input = Input {
         kind: kind.into(),
@@ -107,7 +116,7 @@ pub(crate) async fn draw_card_art(
         }),
         basis,
     };
-    run(config, input, bytes, false)
+    run(config, input, bytes, usage)
         .await
         .map(|drawn| drawn.bytes)
         .map_err(|error| error.code.to_string())
@@ -161,8 +170,17 @@ fn void_portrait_png(bytes: &[u8], mime: &str) -> Result<Vec<u8>, &'static str> 
     encode_png(image::DynamicImage::ImageRgba8(canvas))
 }
 
-fn accepts_model(resolved: &str, void_portrait: bool) -> bool {
-    resolved == MODEL || (void_portrait && resolved == VOID_MODEL_REVISION)
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum ImageUse {
+    Standard,
+    GraveLandscape,
+    VoidPortrait,
+}
+
+impl ImageUse {
+    fn accepts_model(self, resolved: &str) -> bool {
+        resolved == MODEL || (self != Self::Standard && resolved == FLARE_REVISION)
+    }
 }
 
 async fn generate(
@@ -225,8 +243,9 @@ pub(super) async fn run(
     config: ai_gateway::AiConfig,
     input: Input,
     reference: Option<Vec<u8>>,
-    void_portrait: bool,
+    usage: ImageUse,
 ) -> Result<Drawn, Failed> {
+    let void_portrait = usage == ImageUse::VoidPortrait;
     let sheet = input.role == "pose-sheet";
     let framing = if sheet {
         "Create one 3-column by 2-row sheet with equal cells. Reading order: happy, sad, strike, brace, hit, sleep. Keep a complete figure inside each cell with transparent margins and consistent framing."
@@ -278,9 +297,7 @@ pub(super) async fn run(
     )
     .await;
     let output = match result {
-        Ok(output) if accepts_model(&output.model_attribution.resolved_model_id, void_portrait) => {
-            output
-        }
+        Ok(output) if usage.accepts_model(&output.model_attribution.resolved_model_id) => output,
         Ok(_) => {
             if void_portrait {
                 tracing::warn!("Void portrait image model attribution rejected");
@@ -471,13 +488,20 @@ mod tests {
     }
 
     #[test]
-    fn only_void_portraits_allow_the_verified_flare_revision() {
-        assert!(accepts_model(MODEL, false));
-        assert!(accepts_model(MODEL, true));
-        assert!(!accepts_model(VOID_MODEL_REVISION, false));
-        assert!(accepts_model(VOID_MODEL_REVISION, true));
-        assert!(!accepts_model("openai/gpt-image-2.6-flare-20261105", true));
-        assert!(!accepts_model("openai/gpt-image-2.5-flare", true));
+    fn model_attribution_checks_the_exact_flare_revision() {
+        for usage in [
+            ImageUse::Standard,
+            ImageUse::VoidPortrait,
+            ImageUse::GraveLandscape,
+        ] {
+            assert!(usage.accepts_model(MODEL));
+            assert_eq!(
+                usage.accepts_model(FLARE_REVISION),
+                usage != ImageUse::Standard
+            );
+            assert!(!usage.accepts_model("openai/gpt-image-2.6-flare-20261105"));
+            assert!(!usage.accepts_model("openai/gpt-image-2.5-flare"));
+        }
     }
 
     #[test]

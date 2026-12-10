@@ -24,7 +24,9 @@ use unicode_normalization::UnicodeNormalization;
 mod admission;
 #[path = "card_authoring_image.rs"]
 mod images;
-pub(crate) use images::{draw_card_art, draw_model_void_portrait, draw_void_portrait};
+pub(crate) use images::{
+    draw_card_art, draw_model_void_portrait, draw_void_portrait, SharedArtKind,
+};
 #[path = "card_authoring_jobs.rs"]
 mod jobs;
 #[path = "card_authoring_seed.rs"]
@@ -192,7 +194,7 @@ impl Run {
                 Work::Avatars(config, input) => avatars(config, input).await.map(Done::Json),
                 Work::Seed(config, input) => seed::run(config, input).await.map(Done::Json),
                 Work::Image(config, input, reference) => {
-                    images::run(config, input, reference, false)
+                    images::run(config, input, reference, images::ImageUse::Standard)
                         .await
                         .map(Done::Image)
                 }

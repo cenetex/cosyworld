@@ -248,6 +248,7 @@ pub(super) async fn paint(
     user: &str,
     card: &str,
     job: &Job,
+    subject: crate::routes::SharedArtKind<'_>,
 ) -> std::result::Result<String, String> {
     let (kind, data, slot, words, ..) = job;
     let painted = KINDS.iter().find(|known| known.0 == *kind).map(|k| k.2);
@@ -269,7 +270,7 @@ pub(super) async fn paint(
     let bytes = crate::routes::draw_card_art(
         state,
         user,
-        kind,
+        subject,
         description,
         words.clone(),
         reference,
@@ -347,7 +348,14 @@ async fn draw_own(state: &AppState, limit: i64, skip: &mut Vec<(String, String)>
     let Ok(Some((card, job))) = job else {
         return;
     };
-    let painted = paint(state, FOREST, &card, &job).await;
+    let painted = paint(
+        state,
+        FOREST,
+        &card,
+        &job,
+        crate::routes::SharedArtKind::Card(job.0),
+    )
+    .await;
     if let Err(code) = &painted {
         tracing::warn!(%code, %card, slot = %job.2, "the forest's drawing failed");
         if !code.starts_with("generation_") {
@@ -384,7 +392,14 @@ pub(super) async fn draw(
         let user = super::user(&state, &headers, true)?;
         super::admit(&user)?;
         let job = prepare(&state, &user, &input, super::now())?;
-        let painted = paint(&state, &user, &input.card, &job).await;
+        let painted = paint(
+            &state,
+            &user,
+            &input.card,
+            &job,
+            crate::routes::SharedArtKind::Card(job.0),
+        )
+        .await;
         let c = super::db(&state)?;
         finish(
             &c,

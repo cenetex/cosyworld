@@ -113,7 +113,12 @@ pub(super) fn start(state: &AppState) {
                     continue;
                 }
             };
-            let painted = art_draw::paint(&state, "dynamic-art", &card, &job).await;
+            let subject = if card == super::grave_ritual::CARD && job.0 == "location" {
+                crate::routes::SharedArtKind::GraveLandscape
+            } else {
+                crate::routes::SharedArtKind::Card(job.0)
+            };
+            let painted = art_draw::paint(&state, "dynamic-art", &card, &job, subject).await;
             if let Err(error) = &painted {
                 tracing::warn!(%error, %card, slot=%job.2, "dynamic card drawing deferred");
             }
