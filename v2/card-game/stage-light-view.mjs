@@ -13,6 +13,7 @@ import {
 // custom properties on the stage (style.css "Time of day").
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const states = new WeakMap();
+const noWindows = [];
 // The stage shader (weather-view.mjs) follows the eased light each frame.
 const listeners = new Set();
 export const onStageLight = (listener) => listeners.add(listener);
@@ -22,11 +23,15 @@ const propPools = (stage, { lamp }) =>
   lamp ? [portableLampPool(stage)].filter(Boolean) : [];
 
 function paintWindows(stage, windows) {
-  const panes = windows.map((polygon) =>
-    `<polygon points="${polygon.replaceAll("%", "")}" />`
-  ).join("");
+  if (!windows.length) {
+    stage.style.setProperty("--outside-glass", "none");
+    return;
+  }
+  const panes = windows
+    .map((polygon) => `<polygon points="${polygon.replaceAll("%", "")}" />`)
+    .join("");
   const glass = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none" fill="#10203b">${panes}</svg>`;
-  stage.style.setProperty("--outside-glass", panes ? `url("data:image/svg+xml,${encodeURIComponent(glass)}")` : "none");
+  stage.style.setProperty("--outside-glass", `url("data:image/svg+xml,${encodeURIComponent(glass)}")`);
 }
 
 function apply(stage, light) {
@@ -87,7 +92,7 @@ export function renderStageLight(
     strength = 1,
     pools = [],
     sky = {},
-    windows = [],
+    windows = noWindows,
     ease = true,
     tint = null,
     lamp = false,
@@ -151,9 +156,8 @@ export function renderStageLight(
       attributeFilter: ["style", "class"],
     });
   }
-  if (windows.length || state.options?.windows.length) {
-    if (state.options?.windows !== windows) paintWindows(stage, windows);
-  }
+  if (windows !== (state.options?.windows ?? noWindows))
+    paintWindows(stage, windows);
   state.options = { turn, strength, pools, sky, windows, ease, tint, lamp, trailDarkness };
   stage.style.setProperty("--trail-darkness", String(trailDarkness));
   state.followLayout();

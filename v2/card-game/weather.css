@@ -123,7 +123,7 @@ img[data-depth-hidden] {
   inherits: false;
   initial-value: 0;
 }
-.stage:not([data-place-covered="true"]) > .scene-shade::after {
+body:not([data-dream-reading]) .stage:not([data-place-covered="true"]) > .scene-shade::after {
   content: "";
   position: absolute;
   left: var(--art-left);
