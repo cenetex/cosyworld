@@ -13,6 +13,7 @@ function element(tag, className) {
 export function createListenerReadingTable({ mount, onSkip, onShuffle, onScore, onChime, onPrepare }) {
   const doc = mount.ownerDocument;
   const body = doc.body;
+  const choicePrompt = doc.getElementById("listener-choice-prompt");
   const surface = element("img", "listener-reading-surface");
   surface.src = mediaUrl(TABLE);
   surface.alt = "";
@@ -76,6 +77,7 @@ export function createListenerReadingTable({ mount, onSkip, onShuffle, onScore, 
     if (dialog.open) dialog.close();
     spread.replaceChildren();
     body.dataset.listenerReadingTable = "choice";
+    choicePrompt.textContent = "Pick a card.";
     const hand = doc.querySelector("#hand");
     if (hand) hand.inert = false;
     const reading = key;
@@ -192,6 +194,7 @@ export function createListenerReadingTable({ mount, onSkip, onShuffle, onScore, 
     spread.removeAttribute("data-gather");
     spread.removeAttribute("data-complete");
     words.textContent = "";
+    choicePrompt.textContent = "";
     delete body.dataset.listenerReadingTable;
     cards = [];
     index = -1;

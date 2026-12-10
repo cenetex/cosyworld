@@ -419,6 +419,7 @@ async function dreamSpread(width, face = width === 390 ? "locked" : "up", flipHi
       });
     });
     await page.goto(`${origin}/?table=dream`);
+    const prompt = page.locator("#listener-choice-prompt");
     if (flipHistory) {
       const spread = page.locator("button.listener-reading-spread");
       await spread.waitFor();
@@ -431,6 +432,7 @@ async function dreamSpread(width, face = width === 390 ? "locked" : "up", flipHi
         ["The Fool", "The Nameless Card", "The Hanged Man, reversed"]);
       await page.waitForTimeout(1000);
       assert.equal(await faces.count(), 3);
+      assert.equal(await prompt.textContent(), "");
       await page.getByRole("button", { name: "Discard the reading and shuffle the dream cards" }).press("Enter");
       await page.locator('body[data-listener-reading-table="choice"]').waitFor({ timeout: 3500 });
     }
@@ -439,6 +441,8 @@ async function dreamSpread(width, face = width === 390 ? "locked" : "up", flipHi
     assert.equal(await cards.count(), 3);
     assert.equal(await hand.locator("button.card").count(), 3);
     await page.locator('body[data-listener-reading-table="choice"]').waitFor();
+    assert.equal(await prompt.textContent(), "Pick a card.");
+    assert.equal(await prompt.getAttribute("role"), "status");
     assert.equal(await page.locator("#speech-row[data-choose-dream]").count(), 0);
     assert.equal(await page.locator("#card-actions").getByRole("button", { name: /^Dream /i }).count(), 0);
     assert.equal(await cards.locator(".quest-head").count(), 0);
@@ -470,12 +474,13 @@ async function dreamSpread(width, face = width === 390 ? "locked" : "up", flipHi
     const geometry = await page.evaluate(() => {
       const bounds = (e) => e.getBoundingClientRect();
       const dock = bounds(document.querySelector("#hand"));
-      return [...document.querySelectorAll("#hand .card")].every((c) => {
+      const prompt = bounds(document.querySelector("#listener-choice-prompt"));
+      return prompt.bottom <= innerHeight && [...document.querySelectorAll("#hand .card")].every((c) => {
         const r = bounds(c);
         const img = [...c.querySelectorAll("img")].find((i) => bounds(i).width && getComputedStyle(i).visibility === "visible");
         const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
         return img?.naturalWidth && c.contains(hit) && r.left >= 0 && r.right <= innerWidth
-          && r.top >= 0 && r.bottom <= innerHeight && r.top >= dock.top - 2;
+          && r.top >= 0 && r.bottom <= prompt.top && r.top >= dock.top - 2;
       });
     });
     assert(geometry, "Every illustrated choice fits inside the visible hand");
@@ -520,6 +525,7 @@ async function dreamSpread(width, face = width === 390 ? "locked" : "up", flipHi
       assert(start.width < middle.width && middle.width < end.width);
     }
     await page.waitForSelector('body[data-dream-reading][data-sleep="dream"]');
+    assert.equal(await prompt.textContent(), "");
     assert.equal(await image.evaluate((img) => new URL(img.src).pathname.split("/").pop()), expected);
     assert(await page.locator(".play-dock").isHidden());
     const saved = decodeSave(await page.evaluate(() => localStorage.getItem("cosyworld.reflected-shore.v1.dream")));
