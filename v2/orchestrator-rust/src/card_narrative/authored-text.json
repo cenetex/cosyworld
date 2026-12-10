@@ -175,6 +175,7 @@
 "v2/card-game/world/prophecy.mjs",
 "v2/card-game/world/ranker.mjs",
 "v2/card-game/world/resident-life.mjs",
+"v2/card-game/world/return-trail.mjs",
 "v2/card-game/world/routing.mjs",
 "v2/card-game/world/rumours.mjs",
 "v2/card-game/world/senses.mjs",
