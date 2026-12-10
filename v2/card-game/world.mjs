@@ -893,7 +893,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       break;
     }
     default: {
-      const outcome = applyPackHookAction(s, a, { consumeItem: consume });
+      const outcome = applyPackHookAction(s, a, { consumeItem: consume, transfer });
       if (!outcome) throw new Error("Unknown act.");
       if (outcome.text !== undefined) text = outcome.text;
       break;

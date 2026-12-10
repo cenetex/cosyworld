@@ -402,6 +402,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
     return result(
       location === here
         ? find("shrine", item, here) ||
+            actions.find((a) => a.kind === "expedition" && a.item === item && a.cards.includes(here)) ||
             find("drop", item, here) ||
             (rootHolder(world, item) !== currentActor(world)
               ? use(item)

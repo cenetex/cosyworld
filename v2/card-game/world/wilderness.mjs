@@ -7,7 +7,7 @@
 //   defeat knocks back to the door & drops 1 item. The exit can blaze a Wilderness Gate.
 
 import { bringBack, gone, usedUp, useUp } from "../item-use.mjs";
-import { controlledByHuman, humanPresent } from "../human-cast.mjs";
+import { controlledByHuman, heldByHuman, humanAvatar, humanPresent, humanRoomAvailable, sharedEnabled } from "../human-cast.mjs";
 import { isElysiumModelToken } from "../elysium-models.mjs";
 import { ownsGuardShield } from "../guard-shields.mjs";
 import {
@@ -59,6 +59,7 @@ export const WILDERNESS_MONSTER_IDS = new Set([
 export const STOP_KINDS = ["monster", "item", "exit"];
 const PLAIN_JOURNEY = { exitFrom: 3, chances: { exit: 1 } };
 
+const ROPE = "willows-rope";
 const PROTECTED_DROP_ITEMS = new Set([PROVISIONS_ID, "lamp", "oil", "bell", "cloth"]);
 
 export const isWildernessRoom = (id) => Boolean(id && packPlaces[id]?.packId === "wilderness");
@@ -289,6 +290,25 @@ export function currentExpeditionLayer(s, actor) {
   return exp?.stops?.[exp.depth - 1] ?? null;
 }
 
+function lostLayer(s, owner) {
+  const exp = activeExpedition(s, owner);
+  const layer = currentExpeditionLayer(s, owner);
+  return exp?.lost && s.items[exp.lost]?.holder === layer?.room ? layer : null;
+}
+
+function markedTrail(s, from) {
+  if (s.items[ROPE]?.holder !== from || !entityActive(s, ROPE)) return null;
+  return Object.keys(s.wilderness?.active || {}).sort().find((owner) => {
+    const exp = activeExpedition(s, owner);
+    return exp.rope && exp.from === from && heldByHuman(s, owner) && lostLayer(s, owner);
+  }) ?? null;
+}
+
+function rescueAt(s, actor) {
+  const visit = s.wilderness?.rescuing?.[actor];
+  return visit?.room === s.actors?.[actor]?.place ? visit : null;
+}
+
 export function journeyDoors(s) {
   return Object.keys(s?.wilderness?.active || {})
     .sort()
@@ -311,6 +331,8 @@ export function journeyDoors(s) {
 }
 
 export function journeyWays(s, actor) {
+  const rescue = rescueAt(s, actor);
+  if (rescue) return [rescue.from];
   const exp = activeExpedition(s, actor);
   const layer = currentExpeditionLayer(s, actor);
   if (!layer || s.actors?.[actor]?.place !== layer.room) return [];
@@ -342,7 +364,7 @@ export const heldInWilderness = heldInClearingLoot;
 export function expeditionLocksExits(s, place, actor) {
   if (!actor) return false;
   const layer = currentExpeditionLayer(s, actor);
-  return Boolean(layer && layer.room === place);
+  return Boolean(layer?.room === place || rescueAt(s, actor)?.room === place);
 }
 
 export function clearPackExpeditions(s, packId) {
@@ -354,6 +376,9 @@ export function clearPackExpeditions(s, packId) {
       delete active[actorId];
     }
   }
+  for (const [actorId, rescue] of Object.entries(s.wilderness.rescuing || {}))
+    if (packIdOf(rescue.from) === packId || packIdOf(rescue.room) === packId)
+      delete s.wilderness.rescuing[actorId];
 }
 
 const inStandoff = (s, id) =>
@@ -451,7 +476,11 @@ function summonLayerMonster(s, layer) {
 }
 
 export function settleTolls(s) {
+  for (const actor of Object.keys(s.wilderness?.rescuing || {}))
+    if (!rescueAt(s, actor)) delete s.wilderness.rescuing[actor];
   for (const actor of Object.keys(s.wilderness?.active || {}).sort()) {
+    const exp = activeExpedition(s, actor);
+    if (exp.rope && (s.items[ROPE]?.holder !== exp.from || !lostLayer(s, actor))) delete exp.rope;
     const layer = currentExpeditionLayer(s, actor);
     if (!layer || layer.monsterCleared || !layer.toll) continue;
     const gift = heldMatch(s, layer.monster, layer.toll, layer.tollTag);
@@ -554,10 +583,39 @@ export function wildernessScenery(s, place, actor) {
       }
     }
   }
+  const owner = markedTrail(s, place);
+  if (owner) lines.push(`${nameOf(owner)} tied a rope here. Pair it with this place to follow their trail.`);
   for (const to of wildernessGateExits(s, place, actor)) {
     lines.push(`A blazed wilderness gate opens toward ${nameOf(to)}.`);
   }
   return lines;
+}
+
+function rescueOffer(s, actor, here, offer) {
+  if (!sharedEnabled(s) || !humanPresent(s, actor) || !entityActive(s, ROPE)) return null;
+  const exp = activeExpedition(s, actor);
+  if (exp?.from === here && lostLayer(s, actor) && s.items[ROPE]?.holder === actor) {
+    const text = `${nameOf(actor)} ties the Rope at ${nameOf(here)}, marking the way to ${theName(exp.lost)}.`;
+    return { ...offer("expedition", actor, ROPE, here, text, [ROPE, here]), phase: "mark-rescue", label: "Tie rescue rope" };
+  }
+  const owner = markedTrail(s, here);
+  const layer = owner && lostLayer(s, owner);
+  if (!layer || owner === actor || exp || !humanRoomAvailable(s, actor, layer.room) ||
+      s.standoffs.some((c) => c.location === layer.room)) return null;
+  const text = `${nameOf(actor)} follows ${nameOf(owner)}’s rope into ${nameOf(layer.room)}.`;
+  return { ...offer("expedition", actor, ROPE, owner, text, [ROPE, here]), phase: "follow-rescue", label: `Follow ${nameOf(owner)}’s rope` };
+}
+
+function fightOffer(s, actor, here, layer, offer) {
+  if (!layer || layer.monsterCleared ||
+      (inStandoff(s, layer.monster) && s.actors?.[layer.monster]?.place !== here)) return null;
+  return {
+    ...offer("expedition", actor, null, layer.monster,
+      `${nameOf(actor)} steps up to fight ${nameOf(layer.monster)}.`, [layer.monster]),
+    phase: "engage-monster",
+    label: `Fight ${nameOf(layer.monster)}`,
+    key: `expedition:engage:${actor}:${layer.monster}`,
+  };
 }
 
 // Actions offered at an open door and inside active wilderness expeditions.
@@ -565,6 +623,14 @@ export function wildernessActions(s, actor, offer) {
   if (!packOn(s, "wilderness")) return [];
   const here = s.actors?.[actor]?.place;
   if (!here || s.standoffs?.some((c) => c.location === here)) return [];
+  const rescue = rescueAt(s, actor);
+  if (rescue) {
+    const layer = currentExpeditionLayer(s, rescue.owner);
+    const fight = layer?.room === here && fightOffer(s, actor, here, layer, offer);
+    const back = offer("expedition", actor, null, rescue.from,
+      `${nameOf(actor)} follows the rope back to ${nameOf(rescue.from)}.`, [rescue.from]);
+    return [{ ...back, phase: "return-rescue", label: "Follow rope back" }, ...(fight ? [fight] : [])];
+  }
   const out = [];
   const hasProvisions = actorCarries(s, actor, PROVISIONS_ID);
   const exp = activeExpedition(s, actor);
@@ -573,6 +639,8 @@ export function wildernessActions(s, actor, offer) {
 
   // 1. At an open door: begin a journey.
   if (!inExpeditionRoom) {
+    const trail = rescueOffer(s, actor, here, offer);
+    if (trail) out.push(trail);
     for (const door of doors()) {
       if (door.from !== here || !doorOpen(s, door, actor)) continue;
       const a = offer(
@@ -593,22 +661,8 @@ export function wildernessActions(s, actor, offer) {
   const layer = currentLayer;
 
   if (!layer.monsterCleared) {
-    const busyElsewhere =
-      inStandoff(s, layer.monster) && s.actors?.[layer.monster]?.place !== here;
-    if (!busyElsewhere) {
-      const fight = offer(
-        "expedition",
-        actor,
-        null,
-        layer.monster,
-        `${nameOf(actor)} steps up to fight ${nameOf(layer.monster)}.`,
-        [layer.monster],
-      );
-      fight.phase = "engage-monster";
-      fight.label = `Fight ${nameOf(layer.monster)}`;
-      fight.key = `expedition:engage:${actor}:${layer.monster}`;
-      out.push(fight);
-    }
+    const fight = fightOffer(s, actor, here, layer, offer);
+    if (fight) out.push(fight);
   } else {
     if (layer.depth < exp.stops.length) {
       const nextDepth = layer.depth + 1;
@@ -669,10 +723,31 @@ function arriveAtStop(s, actor, layer) {
 }
 
 // Execute a wilderness action inside play(). Returns narrative text update.
-export function applyWildernessAction(s, a, { consumeItem, startStandoff }) {
+export function applyWildernessAction(s, a, { consumeItem, transfer }) {
   const w = ensureWilderness(s);
   const actor = a.actor;
   const who = nameOf(actor);
+  const rescue = rescueAt(s, actor);
+
+  if (a.phase === "mark-rescue") {
+    activeExpedition(s, actor).rope = true;
+    transfer(s, ROPE, a.target, a.text);
+    return a.text;
+  }
+  if (a.phase === "follow-rescue") {
+    const owner = a.target;
+    const { from } = activeExpedition(s, owner);
+    const layer = lostLayer(s, owner);
+    (w.rescuing ??= {})[actor] = { owner, from, room: layer.room };
+    moveActor(s, actor, layer.room);
+    if (!layer.monsterCleared) summonLayerMonster(s, layer);
+    return a.text;
+  }
+  if (a.phase === "return-rescue") {
+    moveActor(s, actor, rescue.from);
+    delete w.rescuing[actor];
+    return a.text;
+  }
 
   if (a.phase === "enter") {
     const from = s.actors[actor].place;
@@ -694,8 +769,9 @@ export function applyWildernessAction(s, a, { consumeItem, startStandoff }) {
     return `${who} enters ${nameOf(layer.room)} (Depth 1).${arriveAtStop(s, actor, layer)}`;
   }
 
-  const exp = activeExpedition(s, actor);
-  const layer = currentExpeditionLayer(s, actor);
+  const leader = rescue?.owner ?? actor;
+  const exp = activeExpedition(s, leader);
+  const layer = currentExpeditionLayer(s, leader);
   if (!exp || !layer) return a.text;
 
   if (a.phase === "engage-monster") {
@@ -830,10 +906,18 @@ export function settleWildernessCombat(s, winner, loser, conflict = null) {
 
   // Case 2: Wilderness monster defeated a traveler!
   if (isWildernessMonster(winner)) {
+    const rescue = rescueAt(s, loser);
+    if (rescue) {
+      moveActor(s, loser, rescue.from);
+      delete w.rescuing[loser];
+      return { kind: "traveler-knockback", from: rescue.from,
+        text: ` ${nameOf(winner)} knocks ${nameOf(loser)} back to the rope at ${nameOf(rescue.from)}.` };
+    }
     const exp = activeExpedition(s, loser);
     const layer = currentExpeditionLayer(s, loser);
     if (!exp || !layer) return null;
     const dropped = dropCarriedItemToWilderness(s, loser, layer);
+    if (dropped && sharedEnabled(s) && heldByHuman(s, loser)) exp.lost = dropped;
     moveActor(s, loser, exp.from);
     return {
       kind: "traveler-knockback",
@@ -897,6 +981,8 @@ export function validWilderness(s) {
       !Object.hasOwn(places, exp.from) ||
       !Number.isInteger(exp.depth) ||
       !Array.isArray(exp.stops) ||
+      (exp.lost !== undefined && !Object.hasOwn(s.items || {}, exp.lost)) ||
+      (exp.rope !== undefined && (exp.rope !== true || exp.lost === undefined)) ||
       (exp.boost !== undefined && !(Number.isInteger(exp.boost) && exp.boost > 0)) ||
       !exp.stops.length ||
       exp.depth < 1 ||
@@ -905,6 +991,12 @@ export function validWilderness(s) {
     )
       return false;
   }
+  if (w.rescuing !== undefined && !plainObject(w.rescuing)) return false;
+  for (const [actor, visit] of Object.entries(w.rescuing || {}))
+    if (!humanAvatar(actor) || !Object.hasOwn(s.actors, actor) || !plainObject(visit) ||
+        actor === visit.owner || !humanAvatar(visit.owner) ||
+        !Object.hasOwn(s.actors, visit.owner) || !Object.hasOwn(places, visit.from) ||
+        !isWildernessRoom(visit.room)) return false;
   for (const gate of w.gates) {
     if (
       !plainObject(gate) ||

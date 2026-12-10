@@ -76,9 +76,9 @@ const builtinHooks = [
         ...shrineOffers(s, actor, offer),
       ];
     },
-    applyAction(s, action, { consumeItem }) {
+    applyAction(s, action, { consumeItem, transfer }) {
       if (action.kind === "expedition")
-        return { text: applyWildernessAction(s, action, { consumeItem }) };
+        return { text: applyWildernessAction(s, action, { consumeItem, transfer }) };
       if (action.kind === "fuse")
         return { text: applyFuse(s, action) };
       if (action.kind === "shrine")
