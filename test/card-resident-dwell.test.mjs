@@ -35,10 +35,11 @@ const wait = (s) => {
   return done.state;
 };
 // Pip with Vale at the station, Pip wanting the pond.
-function together() {
+function together(lampBearer = "moth") {
   const s = createWorld();
   s.actors.moth.place = "station";
-  s.items.lamp.holder = "vale";
+  s.items.lamp.holder = lampBearer;
+  s.actors[lampBearer].heldItem = "lamp";
   s.actors.moth.want = want("pond");
   return s;
 }
@@ -143,7 +144,7 @@ describe("resident dwell", () => {
 
 describe("what dwell does not hold back", () => {
   it("lets an invited resident come along at once", () => {
-    const s = together();
+    const s = together("vale");
     s.actors.moth.dwellUntil = s.turn + 20;
     const { action } = cardPlay(s, ["moth", "pond"]);
     expect(action).toMatchObject({ kind: "accompany", target: "moth" });
