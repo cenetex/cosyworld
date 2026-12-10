@@ -2,7 +2,6 @@ import { crossings, entityActive, hub, packGroup, packOn, packPlaces, packThings
 
 export const EARTH_ORB = "wilderness-earth-orb";
 
-// If the Forest Trail sleeps, one reachable carving can share its common key.
 export function wildernessStarterDoor(s) {
   return crossings.find(door => {
     if (!door.journey || !door.scenery?.carving || door.retired ||
