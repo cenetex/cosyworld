@@ -497,7 +497,7 @@ export function settleTolls(s) {
     if (exp.lost && !lostLayer(s, actor)) delete exp.lost;
     if (exp.rope && (s.items[ROPE]?.holder !== exp.from || !exp.lost)) delete exp.rope;
     const layer = currentExpeditionLayer(s, actor);
-    if (!layer || layer.monsterCleared || !layer.toll) continue;
+    if (rescueAt(s, actor) || !layer || layer.monsterCleared || !layer.toll) continue;
     const gift = heldMatch(s, layer.monster, layer.toll, layer.tollTag);
     if (!gift) continue;
     layer.monsterCleared = true;
@@ -616,7 +616,7 @@ function rescueOffer(s, actor, here, offer) {
   }
   const owner = markedTrail(s, here);
   const layer = owner && lostLayer(s, owner);
-  if (!layer || owner === actor || exp || !humanRoomAvailable(s, actor, layer.room) ||
+  if (!layer || owner === actor || !humanRoomAvailable(s, actor, layer.room) ||
       s.standoffs.some((c) => c.location === layer.room)) return null;
   const text = `${nameOf(actor)} follows ${nameOf(owner)}’s rope into ${nameOf(layer.room)}.`;
   return { ...offer("expedition", actor, ROPE, owner, text, [ROPE, here]), phase: "follow-rescue", label: `Follow ${nameOf(owner)}’s rope` };
@@ -888,6 +888,7 @@ export function settleWildernessCombat(s, winner, loser, conflict = null) {
   // Case 1: Traveler (or their companion) defeated a wilderness monster!
   if (isWildernessMonster(loser)) {
     const candidates = [
+      rescueAt(s, winner)?.owner ?? winner,
       winner,
       ...Object.keys(conflict?.resolve || {}).filter((id) => id !== winner && !isWildernessMonster(id)),
       ...Object.keys(w.active || {}).sort(),

@@ -791,6 +791,15 @@ it("lets a friend follow a tied Rope into the saved clearing, pay its toll, and 
     expect(result.ok, result.error).toBe(true);
     world = JSON.parse(JSON.stringify(result.world));
   };
+  step("mara", "expedition", "enter");
+  const herRoom = currentExpeditionLayer(world, "mara").room;
+  step("mara", "expedition", "engage-monster");
+  world.standoffs[0].resolve.mara = 1;
+  step("mara", "wait");
+  expect(world.actors.mara.place).toBe(DOOR_AT);
+  const herJourney = structuredClone(activeExpedition(world, "mara"));
+
+  giveItem(world, ORB, DOOR_AT);
   step("vale", "expedition", "enter");
   const layer = currentExpeditionLayer(world, "vale");
   step("vale", "expedition", "engage-monster");
@@ -810,7 +819,7 @@ it("lets a friend follow a tied Rope into the saved clearing, pay its toll, and 
   world.actors[layer.monster].want = { kind: "item", target: toll, since: world.turn, refusals: 0 };
   step("mara", "expedition", "follow-rescue", [rope, DOOR_AT]);
   expect(world.actors.mara.place).toBe(layer.room);
-  expect(activeExpedition(world, "mara")).toBeNull();
+  expect(activeExpedition(world, "mara")).toEqual(herJourney);
   expect(ask("mara").actions.some((a) => a.kind === "take" && a.item === cheese)).toBe(false);
   step("vale", "take", rope);
 
@@ -821,6 +830,9 @@ it("lets a friend follow a tied Rope into the saved clearing, pay its toll, and 
   expect(world.actors.mara.place).toBe(DOOR_AT);
   expect(world.items[cheese].holder).toBe("mara");
   expect(ask("mara").actions.some((a) => a.phase === "follow-rescue")).toBe(false);
+  expect(activeExpedition(world, "mara")).toEqual(herJourney);
+  step("mara", "expedition", "enter");
+  expect(world.actors.mara.place).toBe(herRoom);
   step("vale", "expedition", "enter");
   expect(world.actors.vale.place).toBe(layer.room);
 });
