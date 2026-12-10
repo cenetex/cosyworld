@@ -22,6 +22,12 @@
       "stem": "aeschylus-seven-thebes",
       "at": "greek-seven-gates",
       "on": "talk",
+      "intro": {
+        "item": "greek-ember-pot",
+        "on": "drop",
+        "offer": "The families need a light to find this gate after dark. Bring the Pot of Embers from Heracles’s altar and lay it here. Then I can call the chorus leader over and tell her who holds each gate.",
+        "done": "The scout banks the embers and the chorus leader comes to the light. Eteocles holds the seventh gate against Polynices. The scout can call the defenders’ names from the gatehouse, or the chorus leader can take them to the families at the shrine."
+      },
       "opening": "I have found a defender for each gate. Eteocles takes the seventh himself, with his brother Polynices outside it. I can call their names from the gatehouse, or tell the chorus leader so she can answer the households at the shrine.",
       "recap": {
         "greek-seven-gates-set-watch": "The scout took a traveler along the inner wall to confirm the defenders’ names before the captains took the watch."
@@ -170,6 +176,12 @@
     "euripides-heracles": {
       "at": "greek-heracles-altar",
       "on": "talk",
+      "intro": {
+        "item": "greek-wool-fillets",
+        "on": "give",
+        "offer": "Lycus’s men are at the door and the children are frightened. Bring me Wool from the Cithaeron shrine so I can mark Zeus’s altar for those seeking sanctuary. I’ll call Megara over when it’s ready.",
+        "done": "Amphitryon sets the Wool on Zeus’s altar and calls Megara over. Lycus wants an answer at the door. Amphitryon would keep the children at the altar. Megara would go out to answer the messenger herself."
+      },
       "opening": "I wait at Zeus’s altar with Megara and the children while Lycus claims Thebes and demands their lives. Heracles is still away, and the usurper’s messenger wants an answer at the door. I would keep the children here at the altar. Megara would rather go out and answer him herself.",
       "recap": {
         "greek-story-euripides-heracles-second-answer": "The messenger accepts Megara’s pledge and grants the children time to remain inside.",
@@ -428,6 +440,13 @@
     "aristophanes-assemblywomen": {
       "at": "greek-assembly",
       "on": "talk",
+      "intro": {
+        "item": "greek-bread",
+        "on": "give",
+        "credit": "greek-assembly-register-bread",
+        "offer": "The stores are meant to belong to everyone, but the common table is bare. Bring me a loaf of Bread. Thaleia at the quay bakes when you bring her Water. There may be a loaf at the Thinkery if their debt has been settled. I’ll call Chremes over once there is something to share.",
+        "done": "Praxagora puts the Bread on the common table and calls Chremes over. She would open the pot to everyone today. Chremes would call for the missing barley and set enough aside for tomorrow’s bakers."
+      },
       "opening": "We voted to share the stores. Chremes brings his grain while our neighbor hides his barley and lines up for supper. I can open the pot to everyone now, or Chremes can call for the missing barley and set aside enough for tomorrow’s bakers.",
       "recap": {
         "greek-assembly-register-bread": "Praxagora accepted a loaf for the common table, where anyone waiting for a meal could take it."

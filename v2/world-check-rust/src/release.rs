@@ -33,6 +33,7 @@ struct Encounter {
     at: String,
     first: Option<String>,
     second: Option<String>,
+    intro: Option<Value>,
 }
 
 pub(super) fn add_situation_choices(pack: &mut Pack, directory: &Path) -> Result<(), String> {
@@ -97,11 +98,18 @@ pub(super) fn add_situation_choices(pack: &mut Pack, directory: &Path) -> Result
                 "{stem_prefix}{}",
                 encounter.stem.as_deref().unwrap_or(&work)
             );
-            for (suffix, subject) in [
+            let mut beats = vec![
                 ("hear", "first"),
                 ("first-answer", "first"),
                 ("second-answer", "second"),
-            ] {
+            ];
+            if let Some(intro) = &encounter.intro {
+                beats.extend([("offer", "first"), ("introduction", "first")]);
+                if intro.get("credit").is_some() {
+                    beats.push(("thank", "first"));
+                }
+            }
+            for (suffix, subject) in beats {
                 let id = format!("{stem}-{suffix}");
                 added_choices.push(id.clone());
                 pack.choices.push(BTreeMap::from([

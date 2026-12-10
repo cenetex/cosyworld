@@ -4,7 +4,7 @@ import { EXPRESSION_TYPES } from "./expression.mjs";
 import { humanAvatarIds } from "./human-cast.mjs";
 import { RARITY_WEIGHTS } from "./pack-specials.mjs";
 import { ITEM_IDENTITY_FIELDS, forGoodWarnings, itemCycleProblems, itemPlacementEffect, mountedItemCycleProblems, tagListOk } from "./pack-items-schema.mjs";
-import { PACK_CHOICE_LIMIT, choiceCountProblem, choicePresentationProblems, validChoiceReceipt, validTopicRelay } from "./pack-choice-schema.mjs";
+import { PACK_CHOICE_LIMIT, choiceCountProblem, choicePresentationProblems, itemChoiceTrigger, requestItemEffect, validChoiceReceipt, validTopicRelay } from "./pack-choice-schema.mjs";
 import { laneProblems } from "./pack-transport-schema.mjs";
 import { academyRoom } from "./world/academy-layout.mjs";
 import { makePeaceOk, warConditionOk, warProblems } from "./pack-wars.mjs";
@@ -1364,7 +1364,7 @@ export function packProblems(
         "archived",
         "humanOnly",
         "recap",
-        "fullHandsText",
+        "fullHandsText", ...(c?.on === "give" ? ["trade"] : []),
       ]) &&
         idOk(c.id) &&
         ((c.on === undefined && c.archived === true) ||
@@ -1382,11 +1382,7 @@ export function packProblems(
                 r.role === "actor" &&
                 r.item === c.subject,
             )) ||
-          (c.on === "give" &&
-            (c.requires || []).some(
-              (r) => r.kind === "holding" && r.role === "actor",
-            ) &&
-            (Boolean(avatars[c.subject]) || mountedAvatars.includes(c.subject)))) &&
+          itemChoiceTrigger(c, avatars, mountedAvatars)) &&
         (c.for === undefined || humanAvatarIds.includes(c.for)) &&
         (c.archived === undefined || c.archived === true) &&
         (c.humanOnly === undefined || c.humanOnly === true) &&
@@ -1432,6 +1428,7 @@ export function packProblems(
           intOk(e.level, 1, 3) &&
           (c.on === "meet" || c.on === "talk" || (c.on === "give" && c.humanOnly)) &&
           (Boolean(avatars[c.subject]) || mountedAvatars.includes(c.subject));
+      if (e.kind === "request_item") valid = requestItemEffect(c, e, avatars, items, keysOk, idOk);
       if (e.kind === "give_item")
         valid =
           keysOk(e, ["kind", "item"]) && owns(items, e.item) && c.on !== "meet";

@@ -442,6 +442,8 @@ function plainChoiceText(choice, actor) {
       return `${nameOf(actor)} talks with ${nameOf(choice.subject)}${at}.`;
     case "meet":
       return `${nameOf(actor)} meets ${nameOf(choice.subject)}${at}.`;
+    case "drop":
+      return `${nameOf(actor)} lays ${theName(given)} at ${nameOf(choice.at)}.`;
     case "wait":
       return `${nameOf(actor)} waits at ${nameOf(choice.at)}.`;
     case "hold":
@@ -860,27 +862,27 @@ export const heldSlots = (requires = []) =>
     )
     .filter((slot) => slot.length)
     .map((slot) => slot.map((r) => r.item));
-// Choices marked "on": "give" are the effect of giving their subject the
-// item the choice needs the actor to hold. They are never offered as cards.
-export function packGiveChoice(world, action, { turn = world.turn } = {}) {
+// A gift or offering can commit an authored action using the piece played.
+function packItemChoice(world, action, mode, turn) {
   if (world.items[action.item]?.holder !== action.actor) return null;
   for (const pack of packDefinitions)
     for (const c of pack.choices || [])
       if (
-        c.on === "give" &&
-        c.subject === action.target &&
+        c.on === mode && (action.kind !== "trade" || c.trade) &&
+        (mode === "drop" || c.subject === action.target) &&
         heldSlots(c.requires).some((slot) =>
           slot.some((id) => itemTypeMatches(id, action.item)),
         ) &&
-        choiceFeasible(world, pack, c, action.actor, "give", turn, action.item)
+        choiceFeasible(world, pack, c, action.actor, mode, turn, action.item)
       )
-        return {
-          packId: pack.id,
-          choiceId: c.id,
-          actor: action.actor,
-          item: action.item,
-        };
+        return { packId: pack.id, choiceId: c.id, actor: action.actor, item: action.item };
   return null;
+}
+export function packGiveChoice(world, action, { turn = world.turn } = {}) {
+  return packItemChoice(world, action, "give", turn);
+}
+export function packDropChoice(world, action, { turn = world.turn } = {}) {
+  return packItemChoice(world, action, "drop", turn);
 }
 // The repeating give through which a resident makes a thing (rules 95).
 export const makerChoice = (subject, item) =>
@@ -1170,6 +1172,10 @@ export function applyPackChoice(
           newWant("item", e.item, world.turn),
         );
     }
+    if (e.kind === "request_item")
+      setWant(world.actors[choice.subject], e.finish
+        ? { ...newWant("place", choice.at, world.turn), step: { verb: "lay", items: [e.item], finish: e.finish } }
+        : newWant("item", e.item, world.turn));
     // A cosmetic upgrade is one-way: it joins the traveler's set and stays.
     if (e.kind === "upgrade") {
       const traveler = world.actors[action.actor];

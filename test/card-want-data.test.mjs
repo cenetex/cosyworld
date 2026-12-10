@@ -124,11 +124,6 @@ describe("want data", () => {
         target: "greek-piraeus",
         step: { verb: "lay", items: ["greek-ash-urn"] },
       },
-      "greek-story-aristophanes-assemblywomen-first": {
-        kind: "place",
-        target: "greek-assembly",
-        step: { verb: "lay", items: ["greek-wheat"] },
-      },
       "greek-story-aristophanes-lysistrata-second": {
         kind: "item",
         target: "greek-olive-branch",
@@ -142,7 +137,10 @@ describe("want data", () => {
       "greek-story-aeschylus-seven-thebes-first": {
         kind: "place",
         target: "greek-seven-gates",
-        step: { verb: "lay", items: ["greek-ember-pot"] },
+        step: {
+          verb: "lay", items: ["greek-ember-pot"],
+          finish: "greek-story-aeschylus-seven-thebes-heard",
+        },
       },
       "greek-story-aeschylus-suppliant-women-second": {
         kind: "place",

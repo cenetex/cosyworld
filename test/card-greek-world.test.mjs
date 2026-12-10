@@ -23,6 +23,7 @@ import {
   playOpenDoor,
   traveler,
 } from "./helpers/open-door.mjs";
+import { completeIntroduction } from "./helpers/greek-introductions.mjs";
 import { handOver, objectStart, playObject } from "./helpers/greek-objects.mjs";
 import "./helpers/still-cast.mjs";
 
@@ -328,7 +329,11 @@ describe("the world of the Greek plays", () => {
     expect(recapLines(start, PACK_DEF, hear)).toEqual([]);
 
     let heard = playGreek(start, "talk", { target: first });
-    expect(receipts(heard)[hear.id]).toBe(heard.turn);
+    const opening = hear.archived ? hear.id.replace(/-hear$/u, "-offer") : hear.id;
+    expect(receipts(heard)[opening]).toBe(heard.turn);
+    const helped = completeIntroduction(traveler(heard), hear.id.slice(0, -"-hear".length));
+    if (hear.at === "greek-assembly") helped.take(BREAD).act("eat", { item: BREAD, target: null });
+    heard = helped.s;
     expect(entityActive(heard, second)).toBe(true);
     for (const { factions } of outcomes[0].requires.filter(({ kind }) => kind === "at_peace"))
       heard = endWar(heard, warOf(factions));

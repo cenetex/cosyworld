@@ -1,9 +1,11 @@
-import { legalActions, nameOf, conditionsMet, entityActive, heldSlots, itemTypeMatches, packDefinition, packGiveChoice, packTalkChoice, recapLines } from "./rules.mjs";
+import { legalActions, nameOf, conditionsMet, entityActive, heldSlots, itemTypeMatches, packDefinition, packDropChoice, packGiveChoice, packTalkChoice, recapLines } from "./rules.mjs";
 
 const PACK = "greek-drama";
 const pack = packDefinition(PACK);
 const choices = (pack?.choices || []).filter((choice) => !choice.archived);
-const byId = new Map(choices.map((choice) => [choice.id, choice]));
+const byId = new Map((pack?.choices || [])
+  .filter((choice) => !choice.archived || choice.recap)
+  .map((choice) => [choice.id, choice]));
 const recapsBySpeaker = Map.groupBy(choices.filter((choice) => choice.recap), ({ subject }) => subject);
 const accounts = {};
 const eras = {
@@ -32,7 +34,7 @@ const prerequisites = (conditions) => (conditions || []).flatMap((c) => {
 
 const works = (pack?.works || []).map((work) => {
   const ids = new Set(work.hookChoiceIds);
-  for (const c of choices) if (c.workId === work.id) ids.add(c.id);
+  for (const c of byId.values()) if (c.workId === work.id) ids.add(c.id);
   for (const c of choices) {
     if (c.workId || ids.has(c.id)) continue;
     if (prerequisites(c.requires).some((id) => ids.has(id))) ids.add(c.id);
@@ -41,15 +43,19 @@ const works = (pack?.works || []).map((work) => {
 });
 
 const madeDecision = (c) => c.effects.some((e) => e.kind === "choose" && !accounts[e.key]);
-const opensStory = (c) => c.effects.every((e) => e.kind === "set_flag" && e.key.endsWith("-heard"));
+const opensStory = (c) => c.on === "talk" && c.effects.every((e) =>
+  e.kind === "request_item" || (e.kind === "set_flag" && e.key.endsWith("-heard")));
 const actedAt = (event) => event.locationId || event.fromLocationId;
 
 function eventFor(c, events) {
   const exact = events.find((e) => e.packId === PACK && e.choiceId === c.id);
   if (exact) return exact;
-  if (!["talk", "give"].includes(c.on)) return null;
-  const matches = events.filter((e) => e.verb === c.on && e.targetId === c.subject && actedAt(e) === c.at &&
-    (c.on === "talk" || (e.accepted && heldSlots(c.requires).flat().some((id) => itemTypeMatches(id, e.itemId)))));
+  if (!["talk", "give", "drop"].includes(c.on)) return null;
+  const matches = events.filter((e) => (e.verb === c.on || (c.trade && e.verb === "trade")) &&
+    actedAt(e) === c.at &&
+    (c.on === "drop" || e.targetId === c.subject) &&
+    (c.on === "talk" || ((c.on === "drop" || e.accepted) &&
+      heldSlots(c.requires).flat().some((id) => itemTypeMatches(id, e.itemId)))));
   return matches.length === 1 ? matches[0] : null;
 }
 
@@ -104,6 +110,9 @@ function localLeads(world, actor, known) {
     } else if (act.kind === "give" && known(act.item)) {
       choice = packGiveChoice(world, act);
       text = `Give ${nameOf(act.item)} to ${nameOf(act.target)}`;
+    } else if (act.kind === "drop" && known(act.item)) {
+      choice = packDropChoice(world, act);
+      text = `Lay ${nameOf(act.item)} at ${nameOf(act.target)}`;
     }
     if (text && choice?.packId === PACK && byId.get(choice.choiceId)?.effects.length)
       byChoice.set(choice.choiceId, text);

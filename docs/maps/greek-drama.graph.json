@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 115,
+  "revision": 116,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -3380,10 +3380,19 @@
         "live": [],
         "prerequisites": {
           "act": [
-            "greek-story-aeschylus-seven-thebes-hear"
+            "greek-story-aeschylus-seven-thebes-hear",
+            "greek-story-aeschylus-seven-thebes-introduction",
+            "greek-story-aeschylus-seven-thebes-offer"
           ],
           "flag": [
-            "greek-story-aeschylus-seven-thebes-heard"
+            "greek-story-aeschylus-seven-thebes-heard",
+            "greek-story-aeschylus-seven-thebes-request-heard"
+          ],
+          "item": [
+            "greek-ember-pot"
+          ],
+          "want": [
+            "greek-story-aeschylus-seven-thebes-first"
           ]
         }
       },
@@ -3604,10 +3613,16 @@
         "live": [],
         "prerequisites": {
           "act": [
-            "greek-story-euripides-heracles-hear"
+            "greek-story-euripides-heracles-hear",
+            "greek-story-euripides-heracles-introduction",
+            "greek-story-euripides-heracles-offer"
           ],
           "flag": [
-            "greek-story-euripides-heracles-heard"
+            "greek-story-euripides-heracles-heard",
+            "greek-story-euripides-heracles-request-heard"
+          ],
+          "item": [
+            "greek-wool-fillets"
           ]
         }
       },
@@ -4071,10 +4086,20 @@
         "live": [],
         "prerequisites": {
           "act": [
-            "greek-story-aristophanes-assemblywomen-hear"
+            "greek-assembly-register-bread",
+            "greek-story-aristophanes-assemblywomen-hear",
+            "greek-story-aristophanes-assemblywomen-introduction",
+            "greek-story-aristophanes-assemblywomen-offer",
+            "greek-story-aristophanes-assemblywomen-thank"
           ],
           "flag": [
-            "greek-story-aristophanes-assemblywomen-heard"
+            "greek-story-aristophanes-assemblywomen-heard",
+            "greek-story-aristophanes-assemblywomen-request-heard"
+          ],
+          "item": [
+            "greek-bread",
+            "greek-water-jar",
+            "greek-wheat"
           ]
         }
       },
@@ -10205,6 +10230,102 @@
         "retires": []
       },
       {
+        "id": "act:greek-story-aeschylus-seven-thebes-offer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "flag(key=greek-story-aeschylus-seven-thebes-heard,value=false)"
+                },
+                {
+                  "op": "not",
+                  "of": [
+                    {
+                      "op": "atom",
+                      "atom": "choice_unset(key=greek-story-aeschylus-seven-thebes-outcome)"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "words": "(greek-story-aeschylus-seven-thebes-heard is not set or not (greek-story-aeschylus-seven-thebes-outcome not chosen yet))",
+        "ids": "(greek-story-aeschylus-seven-thebes-heard is not set or not (greek-story-aeschylus-seven-thebes-outcome not chosen yet))",
+        "latch": [
+          "choice_unset(key=greek-story-aeschylus-seven-thebes-outcome)",
+          "flag(key=greek-story-aeschylus-seven-thebes-heard,value=false)"
+        ],
+        "live": [],
+        "prerequisites": {},
+        "at": "greek-seven-gates",
+        "subject": "greek-story-aeschylus-seven-thebes-first",
+        "on": "talk",
+        "sets": [
+          "greek-story-aeschylus-seven-thebes-request-heard"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-aeschylus-seven-thebes-introduction",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-aeschylus-seven-thebes-request-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-aeschylus-seven-thebes-heard,value=false)"
+            },
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-ember-pot,role=actor)"
+            }
+          ]
+        },
+        "words": "greek-story-aeschylus-seven-thebes-request-heard is set and greek-story-aeschylus-seven-thebes-heard is not set and the traveler holds Pot of Embers",
+        "ids": "greek-story-aeschylus-seven-thebes-request-heard is set and greek-story-aeschylus-seven-thebes-heard is not set and the traveler holds greek-ember-pot",
+        "latch": [
+          "flag(key=greek-story-aeschylus-seven-thebes-heard,value=false)",
+          "flag(key=greek-story-aeschylus-seven-thebes-request-heard,value=true)"
+        ],
+        "live": [
+          "holding(item=greek-ember-pot,role=actor)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-story-aeschylus-seven-thebes-offer"
+          ],
+          "flag": [
+            "greek-story-aeschylus-seven-thebes-request-heard"
+          ],
+          "item": [
+            "greek-ember-pot"
+          ]
+        },
+        "at": "greek-seven-gates",
+        "subject": "greek-story-aeschylus-seven-thebes-first",
+        "on": "drop",
+        "sets": [
+          "greek-story-aeschylus-seven-thebes-heard"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
         "id": "act:greek-story-aeschylus-prometheus-bound-hear",
         "kind": "act",
         "cond": {
@@ -11313,6 +11434,102 @@
         "at": "greek-heracles-altar",
         "subject": "greek-story-euripides-heracles-first",
         "on": "talk",
+        "sets": [
+          "greek-story-euripides-heracles-heard"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-euripides-heracles-offer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "flag(key=greek-story-euripides-heracles-heard,value=false)"
+                },
+                {
+                  "op": "not",
+                  "of": [
+                    {
+                      "op": "atom",
+                      "atom": "choice_unset(key=greek-story-euripides-heracles-outcome)"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "words": "(greek-story-euripides-heracles-heard is not set or not (greek-story-euripides-heracles-outcome not chosen yet))",
+        "ids": "(greek-story-euripides-heracles-heard is not set or not (greek-story-euripides-heracles-outcome not chosen yet))",
+        "latch": [
+          "choice_unset(key=greek-story-euripides-heracles-outcome)",
+          "flag(key=greek-story-euripides-heracles-heard,value=false)"
+        ],
+        "live": [],
+        "prerequisites": {},
+        "at": "greek-heracles-altar",
+        "subject": "greek-story-euripides-heracles-first",
+        "on": "talk",
+        "sets": [
+          "greek-story-euripides-heracles-request-heard"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-euripides-heracles-introduction",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-euripides-heracles-request-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-euripides-heracles-heard,value=false)"
+            },
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-wool-fillets,role=actor)"
+            }
+          ]
+        },
+        "words": "greek-story-euripides-heracles-request-heard is set and greek-story-euripides-heracles-heard is not set and the traveler holds Wool",
+        "ids": "greek-story-euripides-heracles-request-heard is set and greek-story-euripides-heracles-heard is not set and the traveler holds greek-wool-fillets",
+        "latch": [
+          "flag(key=greek-story-euripides-heracles-heard,value=false)",
+          "flag(key=greek-story-euripides-heracles-request-heard,value=true)"
+        ],
+        "live": [
+          "holding(item=greek-wool-fillets,role=actor)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-story-euripides-heracles-offer"
+          ],
+          "flag": [
+            "greek-story-euripides-heracles-request-heard"
+          ],
+          "item": [
+            "greek-wool-fillets"
+          ]
+        },
+        "at": "greek-heracles-altar",
+        "subject": "greek-story-euripides-heracles-first",
+        "on": "give",
         "sets": [
           "greek-story-euripides-heracles-heard"
         ],
@@ -13043,6 +13260,148 @@
         "at": "greek-assembly",
         "subject": "greek-story-aristophanes-assemblywomen-first",
         "on": "talk",
+        "sets": [
+          "greek-story-aristophanes-assemblywomen-heard"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-aristophanes-assemblywomen-thank",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-aristophanes-assemblywomen-heard,value=false)"
+            },
+            {
+              "op": "atom",
+              "atom": "receipt(choiceId=greek-assembly-register-bread)"
+            }
+          ]
+        },
+        "words": "greek-story-aristophanes-assemblywomen-heard is not set and greek-assembly-register-bread has happened",
+        "ids": "greek-story-aristophanes-assemblywomen-heard is not set and greek-assembly-register-bread has happened",
+        "latch": [
+          "flag(key=greek-story-aristophanes-assemblywomen-heard,value=false)",
+          "receipt(choiceId=greek-assembly-register-bread)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-assembly-register-bread"
+          ],
+          "item": [
+            "greek-bread",
+            "greek-water-jar",
+            "greek-wheat"
+          ]
+        },
+        "at": "greek-assembly",
+        "subject": "greek-story-aristophanes-assemblywomen-first",
+        "on": "talk",
+        "sets": [
+          "greek-story-aristophanes-assemblywomen-heard"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-aristophanes-assemblywomen-offer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "flag(key=greek-story-aristophanes-assemblywomen-heard,value=false)"
+                },
+                {
+                  "op": "not",
+                  "of": [
+                    {
+                      "op": "atom",
+                      "atom": "choice_unset(key=greek-story-aristophanes-assemblywomen-outcome)"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "words": "(greek-story-aristophanes-assemblywomen-heard is not set or not (greek-story-aristophanes-assemblywomen-outcome not chosen yet))",
+        "ids": "(greek-story-aristophanes-assemblywomen-heard is not set or not (greek-story-aristophanes-assemblywomen-outcome not chosen yet))",
+        "latch": [
+          "choice_unset(key=greek-story-aristophanes-assemblywomen-outcome)",
+          "flag(key=greek-story-aristophanes-assemblywomen-heard,value=false)"
+        ],
+        "live": [],
+        "prerequisites": {},
+        "at": "greek-assembly",
+        "subject": "greek-story-aristophanes-assemblywomen-first",
+        "on": "talk",
+        "sets": [
+          "greek-story-aristophanes-assemblywomen-request-heard"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-aristophanes-assemblywomen-introduction",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-aristophanes-assemblywomen-request-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-aristophanes-assemblywomen-heard,value=false)"
+            },
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-bread,role=actor)"
+            }
+          ]
+        },
+        "words": "greek-story-aristophanes-assemblywomen-request-heard is set and greek-story-aristophanes-assemblywomen-heard is not set and the traveler holds Bread",
+        "ids": "greek-story-aristophanes-assemblywomen-request-heard is set and greek-story-aristophanes-assemblywomen-heard is not set and the traveler holds greek-bread",
+        "latch": [
+          "flag(key=greek-story-aristophanes-assemblywomen-heard,value=false)",
+          "flag(key=greek-story-aristophanes-assemblywomen-request-heard,value=true)"
+        ],
+        "live": [
+          "holding(item=greek-bread,role=actor)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-story-aristophanes-assemblywomen-offer"
+          ],
+          "flag": [
+            "greek-story-aristophanes-assemblywomen-request-heard"
+          ],
+          "item": [
+            "greek-bread",
+            "greek-water-jar",
+            "greek-wheat"
+          ]
+        },
+        "at": "greek-assembly",
+        "subject": "greek-story-aristophanes-assemblywomen-first",
+        "on": "give",
         "sets": [
           "greek-story-aristophanes-assemblywomen-heard"
         ],
@@ -15830,13 +16189,22 @@
         "prerequisites": {
           "act": [
             "greek-story-aeschylus-seven-thebes-first-answer",
-            "greek-story-aeschylus-seven-thebes-hear"
+            "greek-story-aeschylus-seven-thebes-hear",
+            "greek-story-aeschylus-seven-thebes-introduction",
+            "greek-story-aeschylus-seven-thebes-offer"
           ],
           "choice": [
             "greek-story-aeschylus-seven-thebes-outcome=first"
           ],
           "flag": [
-            "greek-story-aeschylus-seven-thebes-heard"
+            "greek-story-aeschylus-seven-thebes-heard",
+            "greek-story-aeschylus-seven-thebes-request-heard"
+          ],
+          "item": [
+            "greek-ember-pot"
+          ],
+          "want": [
+            "greek-story-aeschylus-seven-thebes-first"
           ]
         },
         "at": "greek-seven-gates",
@@ -15962,13 +16330,19 @@
         "prerequisites": {
           "act": [
             "greek-story-euripides-heracles-first-answer",
-            "greek-story-euripides-heracles-hear"
+            "greek-story-euripides-heracles-hear",
+            "greek-story-euripides-heracles-introduction",
+            "greek-story-euripides-heracles-offer"
           ],
           "choice": [
             "greek-story-euripides-heracles-outcome=first"
           ],
           "flag": [
-            "greek-story-euripides-heracles-heard"
+            "greek-story-euripides-heracles-heard",
+            "greek-story-euripides-heracles-request-heard"
+          ],
+          "item": [
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-heracles-altar",
@@ -16006,13 +16380,19 @@
         "prerequisites": {
           "act": [
             "greek-story-euripides-heracles-hear",
+            "greek-story-euripides-heracles-introduction",
+            "greek-story-euripides-heracles-offer",
             "greek-story-euripides-heracles-second-answer"
           ],
           "choice": [
             "greek-story-euripides-heracles-outcome=second"
           ],
           "flag": [
-            "greek-story-euripides-heracles-heard"
+            "greek-story-euripides-heracles-heard",
+            "greek-story-euripides-heracles-request-heard"
+          ],
+          "item": [
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-story-euripides-heracles-second"
@@ -18044,10 +18424,19 @@
         "live": [],
         "prerequisites": {
           "act": [
-            "greek-story-aeschylus-seven-thebes-hear"
+            "greek-story-aeschylus-seven-thebes-hear",
+            "greek-story-aeschylus-seven-thebes-introduction",
+            "greek-story-aeschylus-seven-thebes-offer"
           ],
           "flag": [
-            "greek-story-aeschylus-seven-thebes-heard"
+            "greek-story-aeschylus-seven-thebes-heard",
+            "greek-story-aeschylus-seven-thebes-request-heard"
+          ],
+          "item": [
+            "greek-ember-pot"
+          ],
+          "want": [
+            "greek-story-aeschylus-seven-thebes-first"
           ]
         },
         "at": "greek-seven-gates",
@@ -18086,13 +18475,22 @@
         "live": [],
         "prerequisites": {
           "act": [
-            "greek-story-aeschylus-seven-thebes-hear"
+            "greek-story-aeschylus-seven-thebes-hear",
+            "greek-story-aeschylus-seven-thebes-introduction",
+            "greek-story-aeschylus-seven-thebes-offer"
           ],
           "flag": [
-            "greek-story-aeschylus-seven-thebes-heard"
+            "greek-story-aeschylus-seven-thebes-heard",
+            "greek-story-aeschylus-seven-thebes-request-heard"
+          ],
+          "item": [
+            "greek-ember-pot"
           ],
           "resident": [
             "greek-story-aeschylus-seven-thebes-second"
+          ],
+          "want": [
+            "greek-story-aeschylus-seven-thebes-first"
           ]
         },
         "at": "greek-seven-gates",
@@ -18302,10 +18700,16 @@
         "live": [],
         "prerequisites": {
           "act": [
-            "greek-story-euripides-heracles-hear"
+            "greek-story-euripides-heracles-hear",
+            "greek-story-euripides-heracles-introduction",
+            "greek-story-euripides-heracles-offer"
           ],
           "flag": [
-            "greek-story-euripides-heracles-heard"
+            "greek-story-euripides-heracles-heard",
+            "greek-story-euripides-heracles-request-heard"
+          ],
+          "item": [
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-heracles-altar",
@@ -18344,10 +18748,16 @@
         "live": [],
         "prerequisites": {
           "act": [
-            "greek-story-euripides-heracles-hear"
+            "greek-story-euripides-heracles-hear",
+            "greek-story-euripides-heracles-introduction",
+            "greek-story-euripides-heracles-offer"
           ],
           "flag": [
-            "greek-story-euripides-heracles-heard"
+            "greek-story-euripides-heracles-heard",
+            "greek-story-euripides-heracles-request-heard"
+          ],
+          "item": [
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-story-euripides-heracles-second"
@@ -18657,10 +19067,20 @@
         "live": [],
         "prerequisites": {
           "act": [
-            "greek-story-aristophanes-assemblywomen-hear"
+            "greek-assembly-register-bread",
+            "greek-story-aristophanes-assemblywomen-hear",
+            "greek-story-aristophanes-assemblywomen-introduction",
+            "greek-story-aristophanes-assemblywomen-offer",
+            "greek-story-aristophanes-assemblywomen-thank"
           ],
           "flag": [
-            "greek-story-aristophanes-assemblywomen-heard"
+            "greek-story-aristophanes-assemblywomen-heard",
+            "greek-story-aristophanes-assemblywomen-request-heard"
+          ],
+          "item": [
+            "greek-bread",
+            "greek-water-jar",
+            "greek-wheat"
           ]
         },
         "at": "greek-assembly",
@@ -18699,10 +19119,20 @@
         "live": [],
         "prerequisites": {
           "act": [
-            "greek-story-aristophanes-assemblywomen-hear"
+            "greek-assembly-register-bread",
+            "greek-story-aristophanes-assemblywomen-hear",
+            "greek-story-aristophanes-assemblywomen-introduction",
+            "greek-story-aristophanes-assemblywomen-offer",
+            "greek-story-aristophanes-assemblywomen-thank"
           ],
           "flag": [
-            "greek-story-aristophanes-assemblywomen-heard"
+            "greek-story-aristophanes-assemblywomen-heard",
+            "greek-story-aristophanes-assemblywomen-request-heard"
+          ],
+          "item": [
+            "greek-bread",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-story-aristophanes-assemblywomen-second"
@@ -19016,14 +19446,24 @@
         "live": [],
         "prerequisites": {
           "act": [
+            "greek-assembly-register-bread",
             "greek-story-aristophanes-assemblywomen-first-answer",
-            "greek-story-aristophanes-assemblywomen-hear"
+            "greek-story-aristophanes-assemblywomen-hear",
+            "greek-story-aristophanes-assemblywomen-introduction",
+            "greek-story-aristophanes-assemblywomen-offer",
+            "greek-story-aristophanes-assemblywomen-thank"
           ],
           "choice": [
             "greek-story-aristophanes-assemblywomen-outcome=first"
           ],
           "flag": [
-            "greek-story-aristophanes-assemblywomen-heard"
+            "greek-story-aristophanes-assemblywomen-heard",
+            "greek-story-aristophanes-assemblywomen-request-heard"
+          ],
+          "item": [
+            "greek-bread",
+            "greek-water-jar",
+            "greek-wheat"
           ]
         },
         "at": "greek-assembly",
@@ -19182,16 +19622,25 @@
         "prerequisites": {
           "act": [
             "greek-story-aeschylus-seven-thebes-hear",
+            "greek-story-aeschylus-seven-thebes-introduction",
+            "greek-story-aeschylus-seven-thebes-offer",
             "greek-story-aeschylus-seven-thebes-second-answer"
           ],
           "choice": [
             "greek-story-aeschylus-seven-thebes-outcome=second"
           ],
           "flag": [
-            "greek-story-aeschylus-seven-thebes-heard"
+            "greek-story-aeschylus-seven-thebes-heard",
+            "greek-story-aeschylus-seven-thebes-request-heard"
+          ],
+          "item": [
+            "greek-ember-pot"
           ],
           "resident": [
             "greek-story-aeschylus-seven-thebes-second"
+          ],
+          "want": [
+            "greek-story-aeschylus-seven-thebes-first"
           ]
         },
         "at": "greek-seven-gates",
@@ -20071,7 +20520,8 @@
         "target": "greek-seven-gates",
         "items": [
           "greek-ember-pot"
-        ]
+        ],
+        "finish": "greek-story-aeschylus-seven-thebes-heard"
       },
       {
         "avatar": "greek-story-aeschylus-suppliant-women-first",
@@ -21817,11 +22267,15 @@
       "greek-story-aeschylus-seven-thebes-heard": {
         "kind": "latch",
         "setBy": [
-          "act:greek-story-aeschylus-seven-thebes-hear"
+          "act:greek-story-aeschylus-seven-thebes-hear",
+          "act:greek-story-aeschylus-seven-thebes-introduction",
+          "want:greek-story-aeschylus-seven-thebes-first"
         ],
         "clearedBy": [],
         "readBy": [
           "act:greek-story-aeschylus-seven-thebes-first-answer",
+          "act:greek-story-aeschylus-seven-thebes-introduction",
+          "act:greek-story-aeschylus-seven-thebes-offer",
           "act:greek-story-aeschylus-seven-thebes-second-answer",
           "resident:greek-story-aeschylus-seven-thebes-second"
         ],
@@ -21829,6 +22283,26 @@
           "resident:greek-story-aeschylus-seven-thebes-second"
         ],
         "acts": [
+          "act:greek-seven-gates-set-watch",
+          "act:greek-story-aeschylus-seven-thebes-first-answer",
+          "act:greek-story-aeschylus-seven-thebes-second-answer",
+          "act:greek-seven-gates-refuge-bread-supply"
+        ]
+      },
+      "greek-story-aeschylus-seven-thebes-request-heard": {
+        "kind": "latch",
+        "setBy": [
+          "act:greek-story-aeschylus-seven-thebes-offer"
+        ],
+        "clearedBy": [],
+        "readBy": [
+          "act:greek-story-aeschylus-seven-thebes-introduction"
+        ],
+        "gates": [
+          "resident:greek-story-aeschylus-seven-thebes-second"
+        ],
+        "acts": [
+          "act:greek-story-aeschylus-seven-thebes-introduction",
           "act:greek-seven-gates-set-watch",
           "act:greek-story-aeschylus-seven-thebes-first-answer",
           "act:greek-story-aeschylus-seven-thebes-second-answer",
@@ -21890,18 +22364,42 @@
       "greek-story-aristophanes-assemblywomen-heard": {
         "kind": "latch",
         "setBy": [
-          "act:greek-story-aristophanes-assemblywomen-hear"
+          "act:greek-story-aristophanes-assemblywomen-hear",
+          "act:greek-story-aristophanes-assemblywomen-introduction",
+          "act:greek-story-aristophanes-assemblywomen-thank"
         ],
         "clearedBy": [],
         "readBy": [
           "act:greek-story-aristophanes-assemblywomen-first-answer",
+          "act:greek-story-aristophanes-assemblywomen-introduction",
+          "act:greek-story-aristophanes-assemblywomen-offer",
           "act:greek-story-aristophanes-assemblywomen-second-answer",
+          "act:greek-story-aristophanes-assemblywomen-thank",
           "resident:greek-story-aristophanes-assemblywomen-second"
         ],
         "gates": [
           "resident:greek-story-aristophanes-assemblywomen-second"
         ],
         "acts": [
+          "act:greek-story-aristophanes-assemblywomen-first-answer",
+          "act:greek-story-aristophanes-assemblywomen-second-answer",
+          "act:greek-story-aristophanes-assemblywomen-open-pot-bread-supply"
+        ]
+      },
+      "greek-story-aristophanes-assemblywomen-request-heard": {
+        "kind": "latch",
+        "setBy": [
+          "act:greek-story-aristophanes-assemblywomen-offer"
+        ],
+        "clearedBy": [],
+        "readBy": [
+          "act:greek-story-aristophanes-assemblywomen-introduction"
+        ],
+        "gates": [
+          "resident:greek-story-aristophanes-assemblywomen-second"
+        ],
+        "acts": [
+          "act:greek-story-aristophanes-assemblywomen-introduction",
           "act:greek-story-aristophanes-assemblywomen-first-answer",
           "act:greek-story-aristophanes-assemblywomen-second-answer",
           "act:greek-story-aristophanes-assemblywomen-open-pot-bread-supply"
@@ -22187,11 +22685,14 @@
       "greek-story-euripides-heracles-heard": {
         "kind": "latch",
         "setBy": [
-          "act:greek-story-euripides-heracles-hear"
+          "act:greek-story-euripides-heracles-hear",
+          "act:greek-story-euripides-heracles-introduction"
         ],
         "clearedBy": [],
         "readBy": [
           "act:greek-story-euripides-heracles-first-answer",
+          "act:greek-story-euripides-heracles-introduction",
+          "act:greek-story-euripides-heracles-offer",
           "act:greek-story-euripides-heracles-second-answer",
           "resident:greek-story-euripides-heracles-second"
         ],
@@ -22199,6 +22700,26 @@
           "resident:greek-story-euripides-heracles-second"
         ],
         "acts": [
+          "act:greek-heracles-keep-altar-watch",
+          "act:greek-heracles-keep-children-inside",
+          "act:greek-story-euripides-heracles-first-answer",
+          "act:greek-story-euripides-heracles-second-answer"
+        ]
+      },
+      "greek-story-euripides-heracles-request-heard": {
+        "kind": "latch",
+        "setBy": [
+          "act:greek-story-euripides-heracles-offer"
+        ],
+        "clearedBy": [],
+        "readBy": [
+          "act:greek-story-euripides-heracles-introduction"
+        ],
+        "gates": [
+          "resident:greek-story-euripides-heracles-second"
+        ],
+        "acts": [
+          "act:greek-story-euripides-heracles-introduction",
           "act:greek-heracles-keep-altar-watch",
           "act:greek-heracles-keep-children-inside",
           "act:greek-story-euripides-heracles-first-answer",
@@ -22473,7 +22994,8 @@
           "act:greek-acropolis-lampito-shares-bread",
           "act:greek-assembly-register-bread",
           "act:greek-dione-recover-wheat",
-          "act:greek-pherae-share-bread"
+          "act:greek-pherae-share-bread",
+          "act:greek-story-aristophanes-assemblywomen-introduction"
         ]
       },
       {
@@ -22976,7 +23498,9 @@
         "holder": "greek-cithaeron-shrine",
         "home": "greek-cithaeron-shrine",
         "consumedBy": [],
-        "readBy": []
+        "readBy": [
+          "act:greek-story-euripides-heracles-introduction"
+        ]
       },
       {
         "id": "greek-heralds-wand",
@@ -22990,7 +23514,9 @@
         "name": "Pot of Embers",
         "holder": "greek-heracles-altar",
         "consumedBy": [],
-        "readBy": []
+        "readBy": [
+          "act:greek-story-aeschylus-seven-thebes-introduction"
+        ]
       },
       {
         "id": "greek-hearth-charcoal",
@@ -24057,6 +24583,16 @@
         "place:greek-seven-gates",
         "resident:greek-story-aeschylus-seven-thebes-first"
       ],
+      "act:greek-story-aeschylus-seven-thebes-introduction": [
+        "flag:greek-story-aeschylus-seven-thebes-request-heard",
+        "item:greek-ember-pot",
+        "place:greek-seven-gates",
+        "resident:greek-story-aeschylus-seven-thebes-first"
+      ],
+      "act:greek-story-aeschylus-seven-thebes-offer": [
+        "place:greek-seven-gates",
+        "resident:greek-story-aeschylus-seven-thebes-first"
+      ],
       "act:greek-story-aeschylus-seven-thebes-second-answer": [
         "flag:greek-story-aeschylus-seven-thebes-heard",
         "place:greek-seven-gates",
@@ -24101,6 +24637,16 @@
         "place:greek-assembly",
         "resident:greek-story-aristophanes-assemblywomen-first"
       ],
+      "act:greek-story-aristophanes-assemblywomen-introduction": [
+        "flag:greek-story-aristophanes-assemblywomen-request-heard",
+        "item:greek-bread",
+        "place:greek-assembly",
+        "resident:greek-story-aristophanes-assemblywomen-first"
+      ],
+      "act:greek-story-aristophanes-assemblywomen-offer": [
+        "place:greek-assembly",
+        "resident:greek-story-aristophanes-assemblywomen-first"
+      ],
       "act:greek-story-aristophanes-assemblywomen-open-pot-bread-supply": [
         "choice:greek-story-aristophanes-assemblywomen-outcome=first",
         "place:greek-assembly",
@@ -24110,6 +24656,11 @@
         "flag:greek-story-aristophanes-assemblywomen-heard",
         "place:greek-assembly",
         "resident:greek-story-aristophanes-assemblywomen-second"
+      ],
+      "act:greek-story-aristophanes-assemblywomen-thank": [
+        "act:greek-assembly-register-bread",
+        "place:greek-assembly",
+        "resident:greek-story-aristophanes-assemblywomen-first"
       ],
       "act:greek-story-aristophanes-birds-first-answer": [
         "flag:greek-story-aristophanes-birds-heard",
@@ -24373,6 +24924,16 @@
         "resident:greek-story-euripides-heracles-first"
       ],
       "act:greek-story-euripides-heracles-hear": [
+        "place:greek-heracles-altar",
+        "resident:greek-story-euripides-heracles-first"
+      ],
+      "act:greek-story-euripides-heracles-introduction": [
+        "flag:greek-story-euripides-heracles-request-heard",
+        "item:greek-wool-fillets",
+        "place:greek-heracles-altar",
+        "resident:greek-story-euripides-heracles-first"
+      ],
+      "act:greek-story-euripides-heracles-offer": [
         "place:greek-heracles-altar",
         "resident:greek-story-euripides-heracles-first"
       ],
@@ -25149,7 +25710,12 @@
         "act:greek-story-aeschylus-prometheus-bound-hear"
       ],
       "flag:greek-story-aeschylus-seven-thebes-heard": [
-        "act:greek-story-aeschylus-seven-thebes-hear"
+        "act:greek-story-aeschylus-seven-thebes-hear",
+        "act:greek-story-aeschylus-seven-thebes-introduction",
+        "want:greek-story-aeschylus-seven-thebes-first"
+      ],
+      "flag:greek-story-aeschylus-seven-thebes-request-heard": [
+        "act:greek-story-aeschylus-seven-thebes-offer"
       ],
       "flag:greek-story-aeschylus-suppliant-women-heard": [
         "act:greek-story-aeschylus-suppliant-women-hear"
@@ -25158,7 +25724,12 @@
         "act:greek-story-aristophanes-acharnians-hear"
       ],
       "flag:greek-story-aristophanes-assemblywomen-heard": [
-        "act:greek-story-aristophanes-assemblywomen-hear"
+        "act:greek-story-aristophanes-assemblywomen-hear",
+        "act:greek-story-aristophanes-assemblywomen-introduction",
+        "act:greek-story-aristophanes-assemblywomen-thank"
+      ],
+      "flag:greek-story-aristophanes-assemblywomen-request-heard": [
+        "act:greek-story-aristophanes-assemblywomen-offer"
       ],
       "flag:greek-story-aristophanes-birds-heard": [
         "act:greek-story-aristophanes-birds-hear"
@@ -25203,7 +25774,11 @@
         "act:greek-story-euripides-hecuba-hear"
       ],
       "flag:greek-story-euripides-heracles-heard": [
-        "act:greek-story-euripides-heracles-hear"
+        "act:greek-story-euripides-heracles-hear",
+        "act:greek-story-euripides-heracles-introduction"
+      ],
+      "flag:greek-story-euripides-heracles-request-heard": [
+        "act:greek-story-euripides-heracles-offer"
       ],
       "flag:greek-story-euripides-hippolytus-heard": [
         "act:greek-story-euripides-hippolytus-hear"
@@ -26786,10 +27361,20 @@
       "class": "latch",
       "words": "greek-story-aeschylus-prometheus-bound-heard is set"
     },
+    "flag(key=greek-story-aeschylus-seven-thebes-heard,value=false)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-story-aeschylus-seven-thebes-heard is not set"
+    },
     "flag(key=greek-story-aeschylus-seven-thebes-heard,value=true)": {
       "kind": "flag",
       "class": "latch",
       "words": "greek-story-aeschylus-seven-thebes-heard is set"
+    },
+    "flag(key=greek-story-aeschylus-seven-thebes-request-heard,value=true)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-story-aeschylus-seven-thebes-request-heard is set"
     },
     "flag(key=greek-story-aeschylus-suppliant-women-heard,value=true)": {
       "kind": "flag",
@@ -26801,10 +27386,20 @@
       "class": "latch",
       "words": "greek-story-aristophanes-acharnians-heard is set"
     },
+    "flag(key=greek-story-aristophanes-assemblywomen-heard,value=false)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-story-aristophanes-assemblywomen-heard is not set"
+    },
     "flag(key=greek-story-aristophanes-assemblywomen-heard,value=true)": {
       "kind": "flag",
       "class": "latch",
       "words": "greek-story-aristophanes-assemblywomen-heard is set"
+    },
+    "flag(key=greek-story-aristophanes-assemblywomen-request-heard,value=true)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-story-aristophanes-assemblywomen-request-heard is set"
     },
     "flag(key=greek-story-aristophanes-birds-heard,value=true)": {
       "kind": "flag",
@@ -26871,10 +27466,20 @@
       "class": "latch",
       "words": "greek-story-euripides-hecuba-heard is set"
     },
+    "flag(key=greek-story-euripides-heracles-heard,value=false)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-story-euripides-heracles-heard is not set"
+    },
     "flag(key=greek-story-euripides-heracles-heard,value=true)": {
       "kind": "flag",
       "class": "latch",
       "words": "greek-story-euripides-heracles-heard is set"
+    },
+    "flag(key=greek-story-euripides-heracles-request-heard,value=true)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-story-euripides-heracles-request-heard is set"
     },
     "flag(key=greek-story-euripides-ion-heard,value=true)": {
       "kind": "flag",
@@ -27046,6 +27651,11 @@
       "class": "live",
       "words": "the traveler holds greek-doom-card"
     },
+    "holding(item=greek-ember-pot,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds greek-ember-pot"
+    },
     "holding(item=greek-jurors-pay,role=actor)": {
       "kind": "holding",
       "class": "live",
@@ -27160,6 +27770,11 @@
       "kind": "holding",
       "class": "live",
       "words": "the traveler holds greek-wine-skin"
+    },
+    "holding(item=greek-wool-fillets,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds greek-wool-fillets"
     },
     "holding(item=willows-rope,role=actor)": {
       "kind": "holding",
@@ -27360,6 +27975,11 @@
       "kind": "receipt",
       "class": "latch",
       "words": "greek-areopagus-open-witness-bench has happened"
+    },
+    "receipt(choiceId=greek-assembly-register-bread)": {
+      "kind": "receipt",
+      "class": "latch",
+      "words": "greek-assembly-register-bread has happened"
     },
     "receipt(choiceId=greek-atreid-aeschylus-refusal)": {
       "kind": "receipt",

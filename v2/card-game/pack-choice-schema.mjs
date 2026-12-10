@@ -9,6 +9,23 @@ export function choiceCountProblem(choices = []) {
     : `choices must have at most ${ACTIVE_CHOICE_LIMIT} active and ${ARCHIVED_CHOICE_LIMIT} archived entries`;
 }
 
+export function itemChoiceTrigger(c, avatars, mountedAvatars) {
+  return ["give", "drop"].includes(c.on) &&
+    (c.trade === undefined || (c.trade === true && c.humanOnly)) &&
+    (Object.hasOwn(avatars, c.subject) || mountedAvatars.includes(c.subject)) &&
+    (c.requires || []).some((r) => r.kind === "holding" && r.role === "actor");
+}
+
+export function requestItemEffect(choice, effect, avatars, items, keysOk, idOk) {
+  const want = avatars[choice.subject]?.want;
+  return keysOk(effect, ["kind", "item", "finish"]) &&
+    choice.on === "talk" && choice.humanOnly && Object.hasOwn(avatars, choice.subject) &&
+    Object.hasOwn(items, effect.item) && (effect.finish === undefined || (
+      idOk(effect.finish) && want?.target === choice.at && want.step?.verb === "lay" &&
+      want.step.finish === effect.finish && want.step.items?.length === 1 && want.step.items[0] === effect.item
+    ));
+}
+
 export function validChoiceReceipt(condition, choices, keysOk, idOk, intOk) {
   return keysOk(condition, ["kind", "choiceId", "within"]) && idOk(condition.choiceId) &&
     (condition.within === undefined || intOk(condition.within, 1, 48)) &&
@@ -50,7 +67,7 @@ export function choicePresentationProblems(pack, choice, choices, keysOk, textOk
         choices.some((c) => c?.id === id && c.at === choice.at && !c.archived)));
   if (!(keysOk(choice.recap, ["answers", "lines"]) &&
     choice.on === "talk" && choice.effects?.length > 0 &&
-    !choice.repeats && !choice.archived &&
+    !choice.repeats &&
     !(pack.topics || []).some((topic) => topic.choiceId === choice.id) &&
     outcomes[0] && outcomes[1] && linesOk && outcomes[0].key === outcomes[1].key &&
     outcomes[0].value !== outcomes[1].value))

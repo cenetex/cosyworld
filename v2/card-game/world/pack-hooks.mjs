@@ -1,6 +1,9 @@
+import { applyPackChoice, choiceText, packDropChoice, packGiveChoice } from "../pack-registry.mjs";
+import { deliverPolynicesOffering, finishPolynicesGift } from "./polynices-ritual.mjs";
 import { RADIO_ITEM } from "../radio-item.mjs";
 import { settleAcademy } from "./academy.mjs";
 import { nameOf } from "./catalog.mjs";
+import { expects } from "./social.mjs";
 import { settleStrandedWayfinder } from "./elysium-travel.mjs";
 import { settleHouses } from "./escort.mjs";
 import { applyFuse, applyShrineExchange, fuseOffers, shrineOffers } from "./gems.mjs";
@@ -14,6 +17,30 @@ import {
   wildernessActions,
   wildernessDoor,
 } from "./wilderness.mjs";
+
+export function dropAtPlace(world, action, transfer, scatterOffering) {
+  if (action.ritual === "polynices") {
+    deliverPolynicesOffering(world, action.actor, action.item, scatterOffering);
+    return action.text;
+  }
+  const turn = world.turn - 1;
+  const offering = packDropChoice(world, action, { turn });
+  const text = offering
+    ? choiceText(applyPackChoice(world, offering, { mode: "drop", turn }), action.actor)
+    : action.text;
+  transfer(world, action.item, world.actors[action.actor].place, text);
+  return text;
+}
+
+export function acceptAuthoredGift(world, action, transfer, scatterOffering) {
+  const turn = world.turn - 1;
+  const gift = packGiveChoice(world, action, { turn });
+  if (!gift || (action.kind === "trade" && !expects(world, action))) return null;
+  const text = choiceText(applyPackChoice(world, gift, { mode: "give", turn }), action.actor);
+  if (action.kind === "trade") transfer(world, action.receive, action.actor, action.text);
+  finishPolynicesGift(world, gift, scatterOffering);
+  return action.kind === "trade" ? `${action.text} ${text}` : text;
+}
 
 const builtinHooks = [
   {
