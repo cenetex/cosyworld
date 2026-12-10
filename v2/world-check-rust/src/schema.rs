@@ -87,6 +87,8 @@ pub(crate) struct Pack {
     pub art: Option<Record>,
     #[serde(default)]
     pub loot_tables: Records,
+    #[serde(default)]
+    pub item_tags: Vec<String>,
 }
 
 #[derive(Deserialize, JsonSchema)]

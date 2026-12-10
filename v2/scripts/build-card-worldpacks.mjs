@@ -11,6 +11,7 @@ import {
   observationProblems,
   packCompositionProblems,
 } from "../card-game/pack-schema.mjs";
+import { itemTagWarnings, tagListOk } from "../card-game/pack-items-schema.mjs";
 
 const v2 = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const output = path.join(v2, "card-game/packs.json");
@@ -22,6 +23,8 @@ const generators = { frontier: frontierPackContent };
 const table = read("worlds/card-table.json");
 const problems = [];
 problems.push(...observationProblems(table.hub?.observations, table.hub));
+const sharedTags = read("content/hub/item-tags.json").tags;
+if (!tagListOk(sharedTags, 24)) problems.push("content/hub/item-tags.json needs 1 to 24 distinct tag ids");
 if (
   table.schemaVersion !== 1 ||
   !Array.isArray(table.packs) ||
@@ -76,7 +79,10 @@ const mountedPlaces = packs.flatMap((p) => Object.keys(p.places));
 const mountedItems = packs.flatMap((p) => Object.keys(p.items || {}));
 const mountedAvatars = packs.flatMap((p) => Object.keys(p.avatars || {}));
 for (const pack of packs) {
-  for (const note of packWarnings(pack, table.hub, mountedPlaces, mountedItems, mountedAvatars))
+  for (const note of [
+    ...packWarnings(pack, table.hub, mountedPlaces, mountedItems, mountedAvatars),
+    ...itemTagWarnings(pack, sharedTags),
+  ])
     console.warn(`warning: ${note}`);
   for (const d of pack.observations || []) {
     if (observationIds.has(d.id))

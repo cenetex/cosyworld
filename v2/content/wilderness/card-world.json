@@ -7,6 +7,11 @@
   "description": "Twelve interconnected woodland trails, wildflower meadows, mountain lakes and snowy ridges beyond the Moonlit Trail, procedurally assembled from hand-inked storybook spritesheets.",
   "tone": "Quiet mountain air, weathered wood and moss, wide horizons and unhurried travel along old footpaths.",
   "entry": "wilderness-mossy-crossroads",
+  "itemTags": [
+    "gem",
+    "gem-fragment",
+    "treasure"
+  ],
   "places": {
     "wilderness-mossy-crossroads": {
       "biome": "woodland",

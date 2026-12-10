@@ -7,6 +7,7 @@
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
   "entry": "greek-harbor",
+  "itemTags": ["food", "drink", "staple"],
   "continuity": {
     "startingEra": "theban-aftermath",
     "policy": "The shores and districts preserve their plays’ own generations and rival accounts. Older Theban districts precede the burial, and the Sea reaches mythic and historical shores. Local outcomes are saved where they happen.",

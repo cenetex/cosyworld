@@ -126,6 +126,25 @@ export function forGoodWarnings(pack) {
   );
 }
 
+export const tagListOk = (tags, max) =>
+  Array.isArray(tags) && tags.length >= 1 && tags.length <= max &&
+  new Set(tags).size === tags.length && tags.every(idOk);
+
+export function itemTagWarnings(pack, sharedTags = []) {
+  const own = Array.isArray(pack?.itemTags) ? pack.itemTags : [];
+  const known = new Set([...sharedTags, ...own]);
+  return [
+    ...own.filter((tag) => sharedTags.includes(tag)).map(
+      (tag) => `${pack.id}: itemTags declares ${tag}, which is already a shared tag`,
+    ),
+    ...Object.entries(pack?.items ?? {}).flatMap(([id, item]) =>
+      (Array.isArray(item?.tags) ? item.tags : []).filter((tag) => !known.has(tag)).map(
+        (tag) => `${pack.id}: item ${id} tag ${tag} is not a shared tag or one of the pack's itemTags`,
+      ),
+    ),
+  ];
+}
+
 export function mountedItemCycleProblems(packs) {
   const items = Object.assign({}, ...packs.map((p) => p?.items));
   const problems = [];
