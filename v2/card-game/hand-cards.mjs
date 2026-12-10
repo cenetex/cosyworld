@@ -641,6 +641,7 @@ export function createHandCards({
           quest.kind === "arcanum" ? tarotBack(quest.face, quest.dream) : CARD_BACK,
           "card",
         ),
+        ...(quest.dream && quest.choice ? { decoding: "sync", fetchPriority: "high" } : {}),
         alt: "",
         draggable: false,
       }),

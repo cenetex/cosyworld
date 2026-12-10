@@ -11,7 +11,7 @@ import { flipStagePortrait, portraitFraming } from "./portrait-facing.mjs";
 import { createPreferredLocationsView } from "./preferred-locations-view.mjs";
 import { crossedPortraitTier } from "./rarity-portraits.mjs";
 import { cardLevel } from "./rarity.mjs";
-import { currentActor, heldItem, nameOf, placeText } from "./rules.mjs";
+import { LISTENER, currentActor, heldItem, nameOf, placeText } from "./rules.mjs";
 import { lampLitHere, listenerInDream, sceneCast, sceneStaging, stageOf } from "./scene.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { renderStageLight } from "./stage-light-view.mjs";
@@ -152,8 +152,8 @@ export function createStageView({
       currentActor(world),
       !reviewing && scene.locationId === placeHere() && !cardIsCovered(scene.locationId),
     );
-    const dreamReader = listenerInDream(world);
-    scene.slots = revealedStage({ cast: sceneCast(world) }, (id) => id !== dreamReader && cardIsCovered(id)).cast;
+    const dreamReader = sleepView.reading ? LISTENER : listenerInDream(world);
+    scene.slots = dreamReader ? [currentActor(world), dreamReader] : revealedStage({ cast: sceneCast(world) }, cardIsCovered).cast;
     stage.dataset.placeCovered = String(cardIsCovered(scene.locationId));
     stage.dataset.presentedRevision = String(world.revision);
     const img = backdrop;
@@ -215,6 +215,7 @@ export function createStageView({
         : "";
     }
     const staging = sceneStaging(view, {
+      dream: Boolean(dreamReader),
       through: view.log.length - 1,
       cast: scene.slots,
       line: resolvedBeat ? null : scene.line,
@@ -269,6 +270,7 @@ export function createStageView({
       const { id } = actor;
       const sleeping = actor.pose === "sleep";
       const figure = cast.children[index];
+      figure.toggleAttribute("data-dream-listener", id === dreamReader);
       figure.setAttribute("aria-label", displayName(id));
       if (
         figure.dataset.removing ||

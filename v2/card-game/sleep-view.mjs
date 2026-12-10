@@ -7,6 +7,7 @@
 import { riseIn } from "./card-entry.mjs";
 import { dreamBeat } from "./dream-card.mjs";
 import { glimpseCompanion } from "./glimpse-card.mjs";
+import { imageUrl } from "./images.mjs";
 import {
   CROSSFADE_MS,
   DARK_BEATS,
@@ -62,6 +63,12 @@ export function createSleepView({
     tap();
   });
   const cast = stage.querySelector("#cast");
+  const painting = document.createElement("img");
+  painting.className = "dream-backdrop";
+  painting.alt = "";
+  painting.hidden = true;
+  painting.fetchPriority = "high";
+  stage.insertBefore(painting, cast);
   stage.insertBefore(veil, cast);
   root.append(catcher);
   const dark = () => DARK_BEATS.has(sequence?.beat);
@@ -87,6 +94,13 @@ export function createSleepView({
       else delete el.dataset.sleep;
     }
     root.dataset.sleepDream = String(Boolean(active && wake?.dream));
+    const reading = Boolean(wake?.reading && DARK_BEATS.has(beat));
+    root.toggleAttribute("data-dream-reading", reading);
+    painting.hidden = !reading;
+    if (reading) {
+      const art = imageUrl(glimpseCompanion(wake.glimpse).art);
+      if (painting.getAttribute("src") !== art) painting.src = art;
+    } else painting.removeAttribute("src");
     const reduced = reducedMotion.matches;
     stage.style.setProperty(
       "--sleep-ms",
@@ -163,6 +177,9 @@ export function createSleepView({
     },
     get sleeper() {
       return dark() && wake ? wake.id : null;
+    },
+    get reading() {
+      return Boolean(wake?.reading && dark());
     },
     // The catcher and the dialogue button take the same next tap.
     get dreamTap() {
