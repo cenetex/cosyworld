@@ -16,6 +16,7 @@ import {
   sharedEnabled,
 } from "../human-cast.mjs";
 import { isElysiumModelToken } from "../elysium-models.mjs";
+import { taggedItems } from "../want.mjs";
 import { ownsGuardShield } from "../guard-shields.mjs";
 import {
   avoidsStandoffs,
@@ -66,7 +67,7 @@ export const WILDERNESS_MONSTER_IDS = new Set([
 export const STOP_KINDS = ["monster", "item", "exit"];
 const PLAIN_JOURNEY = { exitFrom: 3, chances: { exit: 1 } };
 
-const ROPE = "willows-rope";
+const rescueRope = () => taggedItems("rescue-rope")[0];
 const PROTECTED_DROP_ITEMS = new Set([PROVISIONS_ID, "lamp", "oil", "bell", "cloth"]);
 
 export const isWildernessRoom = (id) => Boolean(id && packPlaces[id]?.packId === "wilderness");
@@ -304,7 +305,8 @@ function lostLayer(s, owner) {
 }
 
 function markedTrail(s, from) {
-  if (s.items[ROPE]?.holder !== from || !entityActive(s, ROPE)) return null;
+  const rope = rescueRope();
+  if (!rope || s.items[rope]?.holder !== from || !entityActive(s, rope)) return null;
   return Object.keys(s.wilderness?.active || {}).sort().find((owner) => {
     const exp = activeExpedition(s, owner);
     return exp.rope && exp.from === from && heldByHuman(s, owner) && lostLayer(s, owner);
@@ -490,12 +492,13 @@ function summonLayerMonster(s, layer) {
 }
 
 export function settleTolls(s) {
+  const rope = rescueRope();
   for (const actor of Object.keys(s.wilderness?.rescuing || {}))
     if (!rescueAt(s, actor)) delete s.wilderness.rescuing[actor];
   for (const actor of Object.keys(s.wilderness?.active || {}).sort()) {
     const exp = activeExpedition(s, actor);
     if (exp.lost && !lostLayer(s, actor)) delete exp.lost;
-    if (exp.rope && (s.items[ROPE]?.holder !== exp.from || !exp.lost)) delete exp.rope;
+    if (exp.rope && (s.items[rope]?.holder !== exp.from || !exp.lost)) delete exp.rope;
     const layer = currentExpeditionLayer(s, actor);
     if (rescueAt(s, actor) || !layer || layer.monsterCleared || !layer.toll) continue;
     const gift = heldMatch(s, layer.monster, layer.toll, layer.tollTag);
@@ -608,18 +611,19 @@ export function wildernessScenery(s, place, actor) {
 }
 
 function rescueOffer(s, actor, here, offer) {
-  if (!sharedEnabled(s) || !humanPresent(s, actor) || !entityActive(s, ROPE)) return null;
+  const rope = rescueRope();
+  if (!rope || !sharedEnabled(s) || !humanPresent(s, actor) || !entityActive(s, rope)) return null;
   const exp = activeExpedition(s, actor);
-  if (exp?.from === here && lostLayer(s, actor) && s.items[ROPE]?.holder === actor) {
+  if (exp?.from === here && lostLayer(s, actor) && s.items[rope]?.holder === actor) {
     const text = `${nameOf(actor)} ties the Rope at ${nameOf(here)}, marking the way to ${theName(exp.lost)}.`;
-    return { ...offer("expedition", actor, ROPE, here, text, [ROPE, here]), phase: "mark-rescue", label: "Tie rescue rope" };
+    return { ...offer("expedition", actor, rope, here, text, [rope, here]), phase: "mark-rescue", label: "Tie rescue rope" };
   }
   const owner = markedTrail(s, here);
   const layer = owner && lostLayer(s, owner);
   if (!layer || owner === actor || !humanRoomAvailable(s, actor, layer.room) ||
       s.standoffs.some((c) => c.location === layer.room)) return null;
   const text = `${nameOf(actor)} follows ${nameOf(owner)}’s rope into ${nameOf(layer.room)}.`;
-  return { ...offer("expedition", actor, ROPE, owner, text, [ROPE, here]), phase: "follow-rescue", label: `Follow ${nameOf(owner)}’s rope` };
+  return { ...offer("expedition", actor, rope, owner, text, [rope, here]), phase: "follow-rescue", label: `Follow ${nameOf(owner)}’s rope` };
 }
 
 function fightOffer(s, actor, here, layer, offer) {
@@ -779,7 +783,7 @@ export function applyWildernessAction(s, a, { consumeItem, transfer }) {
 
   if (a.phase === "mark-rescue") {
     activeExpedition(s, actor).rope = true;
-    transfer(s, ROPE, a.target, a.text);
+    transfer(s, rescueRope(), a.target, a.text);
     return a.text;
   }
   if (a.phase === "follow-rescue") {

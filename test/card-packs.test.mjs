@@ -247,6 +247,17 @@ describe("world packs on the card table", () => {
     }
   });
 
+  it("checks that a relayed topic points to a delivery of that exact fact", () => {
+    const pack = structuredClone(packDefinitions.find((p) => p.id === "greek-drama"));
+    const topic = pack.topics.find((entry) => entry.relay);
+    const error = `${pack.id}: topic ${topic.id} needs a unique id, speaker, place, sentence and valid choice`;
+    const problems = () => packProblems(pack, hub, Object.keys(packPlaces), Object.keys(packThings));
+    expect(problems()).not.toContain(error);
+    const delivery = pack.choices.find((entry) => entry.id === topic.relay.deliveryChoiceId);
+    delivery.requires = delivery.requires.filter((condition) => condition.kind !== "knows");
+    expect(problems()).toContain(error);
+  });
+
   it("keeps every pack id out of the engine's rules", () => {
     // The only module that may name a pack's ids is the schema 6 upgrade.
     const ids = [

@@ -15,6 +15,20 @@ export function validChoiceReceipt(condition, choices, keysOk, idOk, intOk) {
     choices.some((choice) => choice.id === condition.choiceId && choice.effects.length > 0 && !choice.archived);
 }
 
+export function validTopicRelay(topic, choices, keysOk, templateOk) {
+  if (topic.relay === undefined) return true;
+  if (!keysOk(topic.relay, ["deliveryChoiceId", "reply"])) return false;
+  const { deliveryChoiceId, reply } = topic.relay;
+  const source = choices.find((choice) => choice.id === topic.choiceId);
+  const delivery = choices.find((choice) => choice.id === deliveryChoiceId);
+  return source?.on === "talk" && source.humanOnly && source.effects?.length > 0 &&
+    delivery?.on === "talk" && delivery.humanOnly && delivery.effects?.length > 0 &&
+    source !== delivery && !source.archived && !delivery.archived && Array.isArray(delivery.requires) &&
+    delivery.requires.some((r) => r?.kind === "receipt" && r.choiceId === source.id) &&
+    delivery.requires.some((r) => r?.kind === "knows" && r.role === "actor" && r.topic === topic.id) &&
+    templateOk(reply, 400, ["actor", "teller"]) && reply.includes("{teller}");
+}
+
 export function choicePresentationProblems(pack, choice, choices, keysOk, textOk) {
   const problems = [];
   const prefix = `${pack.id}: choice ${choice.id}`;

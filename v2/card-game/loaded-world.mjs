@@ -4,7 +4,7 @@ import { settleHeldItems } from "./held-item.mjs";
 import { settleLamp } from "./lamp-state.mjs";
 import { restoreStationExits } from "./world/station.mjs";
 import { laneFactText } from "./world/lanes.mjs";
-import { restoreTaurisLetter } from "./world/talk-knowledge.mjs";
+import { restoreRelayedTopics } from "./world/talk-knowledge.mjs";
 import { SAVE_SCHEMA, upgradeSave } from "./legacy-saves.mjs";
 import { packDefinitions } from "./pack-registry.mjs";
 import { installFates } from "./world/fate-cards.mjs";
@@ -19,7 +19,7 @@ export function upgradeLoaded(s, installPacks) {
   delete s.journeyProgress;
   restoreOffstageSchedule(s);
   installConversations(s);
-  restoreTaurisLetter(s);
+  restoreRelayedTopics(s);
   settleGuards(s);
   settleHeldItems(s);
   settleLamp(s);

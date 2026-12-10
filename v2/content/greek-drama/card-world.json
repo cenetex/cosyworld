@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 110,
+  "revision": 111,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -10288,7 +10288,11 @@
           "value": "first"
         }
       ],
-      "choiceId": "greek-tauris-entrust-letter"
+      "choiceId": "greek-tauris-entrust-letter",
+      "relay": {
+        "deliveryChoiceId": "greek-tauris-deliver-letter",
+        "reply": "Electra tells {actor} that {teller} brought her Iphigenia’s word."
+      }
     },
     {
       "id": "greek-ajax-plea",

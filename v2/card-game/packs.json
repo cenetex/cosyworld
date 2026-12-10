@@ -422,7 +422,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 110,
+      "revision": 111,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -17609,7 +17609,11 @@
               "value": "first"
             }
           ],
-          "choiceId": "greek-tauris-entrust-letter"
+          "choiceId": "greek-tauris-entrust-letter",
+          "relay": {
+            "deliveryChoiceId": "greek-tauris-deliver-letter",
+            "reply": "Electra tells {actor} that {teller} brought her Iphigenia’s word."
+          }
         },
         {
           "id": "greek-ajax-plea",
@@ -20822,13 +20826,14 @@
       "schemaVersion": 1,
       "id": "willows",
       "packId": "cosyworld.willows",
-      "revision": 11,
+      "revision": 12,
       "name": "The Willows",
       "description": "A small island in the flooded Danube. The Swede keeps camp while the river and the willows gather around him.",
       "tone": "Quiet river horror in the work of getting home. Give the island a voice through wet canvas, bare roots and the current. The residents have their own reasons to keep the map and the pipe.",
       "entry": "willows-landing",
       "itemTags": [
-        "staple"
+        "staple",
+        "rescue-rope"
       ],
       "continuity": {
         "startingEra": "willows-island",
@@ -21186,7 +21191,8 @@
         "willows-rope": {
           "name": "Rope",
           "tags": [
-            "staple"
+            "staple",
+            "rescue-rope"
           ],
           "startLevel": 6,
           "text": "A long coil of rope, sturdy enough to haul a paddle up the riverbank.",
