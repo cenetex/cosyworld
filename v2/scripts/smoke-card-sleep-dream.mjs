@@ -420,9 +420,11 @@ async function dreamSpread(width, face = width === 390 ? "locked" : "up", flipHi
     });
     await page.goto(`${origin}/?table=dream`);
     if (flipHistory) {
-      const spread = page.getByRole("button", { name: "Turn the next card" });
+      const spread = page.locator("button.listener-reading-spread");
       await spread.waitFor();
-      for (const key of ["Enter", "Space", "Enter"]) await spread.press(key);
+      for (const key of ["Enter", "Space", "Enter"]) {
+        if (await spread.locator("[data-next]").count()) await spread.press(key);
+      }
       const faces = spread.locator("[data-revealed] img");
       await faces.nth(2).waitFor();
       assert.deepEqual(await faces.evaluateAll(images => images.map(image => image.alt)),
