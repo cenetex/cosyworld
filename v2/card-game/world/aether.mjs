@@ -1,12 +1,24 @@
 import config from "../polynices.json" with { type: "json" };
 // Each traveler meets the shade at their own stop while the grave keeps its surface address.
 import { shuffleJourney } from "./journey-rooms.mjs";
+import { entityActive } from "../pack-registry.mjs";
+import { humanRoomAvailable } from "../human-cast.mjs";
+import { rootHolder } from "./items.mjs";
 import { runHash } from "../pack-rules.mjs";
 
 export const { landing: LANDING, farBank: FAR_BANK, door: AETHER_DOOR, fare: FARE, fields } = config.river;
 export const aetherRoom = (id) => id === AETHER_DOOR || fields.includes(id);
-export const riverPassage = (from, to) =>
-  (from === LANDING && to === FAR_BANK) || (from === FAR_BANK && [LANDING, AETHER_DOOR].includes(to));
+const riverRoutes = {
+  [LANDING]: [{ target: FAR_BANK, phase: "pay-ferry", label: "Cross by boat with the Obols" }],
+  [FAR_BANK]: [
+    { target: LANDING, phase: "return-ferry", label: "Take the return boat" },
+    { target: AETHER_DOOR, phase: "enter-aether", label: "Enter Aether" },
+  ],
+};
+export const riverPassage = (from, to) => riverRoutes[from]?.some(({ target }) => target === to) ?? false;
+export const riverVoyages = (s, here, actor) => (riverRoutes[here] || []).filter(({ target }) =>
+  entityActive(s, target) && humanRoomAvailable(s, actor, target) &&
+  (here !== LANDING || (s.items[FARE] && rootHolder(s, FARE) === actor && entityActive(s, FARE))));
 
 const deceased = (s, id) => id === config.shade
   ? Boolean(s.packs?.[config.pack]?.flags?.[config.buried])
