@@ -2,14 +2,16 @@ import { expect, it } from "vitest";
 import {
   createWorld,
   exits,
+  holdChoice,
   legalActions,
   plan,
   play,
   questOffers,
 } from "../v2/card-game/world.mjs";
-import { settleLamp } from "../v2/card-game/lamp-state.mjs";
+import { fillLampFuel, settleLamp } from "../v2/card-game/lamp-state.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { isLockedBox, lockedQuest } from "../v2/card-game/locked-box.mjs";
+import { visibleExits } from "../v2/card-game/world/geography.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { packTalkChoice } from "../v2/card-game/pack-registry.mjs";
 import { reload } from "./helpers/play.mjs";
@@ -104,17 +106,21 @@ it.each([
       target: shade,
     });
     expect(isLockedBox(world, hollow)).toBe(true);
+    world.items.lamp.holder = antigone;
+    fillLampFuel(world);
+    holdChoice(world, antigone, { item: "lamp", revision: world.revision });
     act("talk", shade);
     expect(world.packs[pack].flags[heard]).toBe(true);
     expect(world.packs[pack].receipts["greek-hear-polynices"]).toBe(world.turn);
     expect(homeOf(antigone, world)).toBe(hollow);
-    for (const actor of ["vale", antigone])
-      expect(exits(world, field, actor)).toContain(hollow);
+    expect(visibleExits(world, field, "vale")).toContain(hollow);
+    expect(exits(world, field, antigone)).toContain(hollow);
     expect(world.actors[antigone].place).toBe(hollow);
     world.turn = world.revision = 48;
     const dawn = reload(world);
     expect(isLockedBox(dawn, hollow)).toBe(false);
-    expect(exits(dawn, field, antigone)).toContain(hollow);
+    for (const traveler of ["vale", antigone])
+      expect(exits(dawn, field, traveler)).toContain(hollow);
   },
 );
 

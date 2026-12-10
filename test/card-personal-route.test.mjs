@@ -3,6 +3,7 @@ import {
   createWorld,
   encodeSave,
   exits,
+  holdChoice,
   legalActions,
   play,
   validateWorld,
@@ -36,6 +37,10 @@ function start() {
   s.crossings["pond-greek-harbor"].discovered = true;
   s.packs[pack.id].met[shade] = 35;
   return s;
+}
+function carryLamp(s, actor) {
+  s.items.lamp.holder = actor;
+  holdChoice(s, actor, { item: "lamp", revision: s.revision });
 }
 const talk = (s, actor, target) => act(s, { kind: "talk", target }, actor);
 it("remembers direct participants after quest history clears, log trimming and reload", () => {
@@ -74,7 +79,12 @@ it("checks each traveller even after the shared gate opens", () => {
   route.travelerRequires = [{ kind: "talked", person: shade }];
   expect(() => validatePackDefinition(pack)).not.toThrow();
   let s = talk(start(), "vale", shade);
+  expect(personalRouteOpen(s, field, hollow, "vale")).toBe(true);
+  expect(s.items.lamp).toMatchObject({ holder: hollow, lit: true });
+  expect(exits(s, field, "vale")).not.toContain(hollow);
+  carryLamp(s, "vale");
   expect(exits(s, field, "vale")).toContain(hollow);
+  carryLamp(s, antigone);
   expect(exits(s, field, antigone)).not.toContain(hollow);
   expect(personalRouteOpen(s, field, hollow, antigone)).toBe(false);
   s.actors[shade].want = {
@@ -113,6 +123,8 @@ it("uses an open physical alternative and preserves an ordinary crossing", () =>
   pack.routes.push(alternative);
   try {
     const s = start();
+    s.turn = s.revision = 48;
+    settleLamp(s);
     s.packs[pack.id].flags["greek-polynices-heard"] = true;
     expect(personalRouteOpen(s, field, hollow, "vale")).toBe(false);
     expect(exits(s, field, "vale")).not.toContain(hollow);
