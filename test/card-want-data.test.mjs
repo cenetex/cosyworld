@@ -195,6 +195,11 @@ describe("want data", () => {
       "ruby-high-noor": { kind: "item", target: "ruby-high-notebook" },
       "ruby-high-ruby": { kind: "item", target: "ruby-high-notebook" },
       "ruby-high-sally-science": { kind: "item", target: "ruby-high-lab-flask" },
+      "wilderness-briar-boar": { kind: "item", target: "wilderness-moss-locket" },
+      "wilderness-brook-serpent": { kind: "item", target: "wilderness-amber-fragment" },
+      "wilderness-scree-harpy": { kind: "item", target: "wilderness-tarn-compass" },
+      "wilderness-frost-stalker": { kind: "item", target: "wilderness-opal-fragment" },
+      "wilderness-moss-guardian": { kind: "item", target: "wilderness-cairn-idol" },
       "ruby-high-professor-edward": { kind: "item", target: "ruby-high-library-card" },
       boardyai: { kind: "connect", target: "humans" },
       ...(packPeople["ratiradio-rati"]

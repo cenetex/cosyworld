@@ -27202,7 +27202,7 @@
       "schemaVersion": 1,
       "id": "wilderness",
       "packId": "cosyworld.wilderness",
-      "revision": 3,
+      "revision": 4,
       "name": "The Deep Wilderness",
       "description": "Twelve interconnected woodland trails, wildflower meadows, mountain lakes and snowy ridges beyond the Moonlit Trail, procedurally assembled from hand-inked storybook spritesheets.",
       "tone": "Quiet mountain air, weathered wood and moss, wide horizons and unhurried travel along old footpaths.",
@@ -27429,6 +27429,10 @@
           "place": "wilderness-mossy-crossroads",
           "home": "wilderness-mossy-crossroads",
           "anchored": true,
+          "want": {
+            "kind": "item",
+            "target": "wilderness-moss-locket"
+          },
           "seed": "Briar Boar, a thorn-wrapped woodland tusker.",
           "expression": "movement",
           "portrait": "assets/wilderness/monster-briar-boar.webp",
@@ -27444,6 +27448,10 @@
           "place": "wilderness-willowbrook-bridge",
           "home": "wilderness-willowbrook-bridge",
           "anchored": true,
+          "want": {
+            "kind": "item",
+            "target": "wilderness-amber-fragment"
+          },
           "seed": "Brook Serpent, a moss-scaled water guardian.",
           "expression": "movement",
           "portrait": "assets/wilderness/monster-brook-serpent.webp",
@@ -27459,6 +27467,10 @@
           "place": "wilderness-cairn-pass",
           "home": "wilderness-cairn-pass",
           "anchored": true,
+          "want": {
+            "kind": "item",
+            "target": "wilderness-tarn-compass"
+          },
           "seed": "Scree Harpy, a fierce owl-masked crag hunter.",
           "expression": "movement",
           "portrait": "assets/wilderness/monster-scree-harpy.webp",
@@ -27474,6 +27486,10 @@
           "place": "wilderness-frostpine-ridge",
           "home": "wilderness-frostpine-ridge",
           "anchored": true,
+          "want": {
+            "kind": "item",
+            "target": "wilderness-opal-fragment"
+          },
           "seed": "Frost Stalker, a silver-white boreal wolf.",
           "expression": "movement",
           "portrait": "assets/wilderness/monster-frost-stalker.webp",
@@ -27489,6 +27505,10 @@
           "place": "wilderness-sunken-archway",
           "home": "wilderness-sunken-archway",
           "anchored": true,
+          "want": {
+            "kind": "item",
+            "target": "wilderness-cairn-idol"
+          },
           "seed": "Moss Guardian, an ancient root-bound stone sentinel.",
           "expression": "movement",
           "portrait": "assets/wilderness/monster-moss-guardian.webp",
