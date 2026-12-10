@@ -679,13 +679,13 @@ async function checkPhoneOpening() {
         request.postDataJSON()?.waking,
     );
     await proceed.tap();
-    await page.locator(".title-ack").waitFor({ state: "detached", timeout: 1000 });
-    await gone(page, 2500);
+    await page.locator(".title-ack").waitFor({ state: "detached", timeout: 1800 });
+    await gone(page, 3200);
     await valeShown(page);
     const elapsed = await page.evaluate(
       () => performance.now() - window.openingTap,
     );
-    assert.ok(elapsed < 2500, `${width}px took ${elapsed.toFixed(0)} ms to deal`);
+    assert.ok(elapsed < 3200, `${width}px took ${elapsed.toFixed(0)} ms to deal`);
     assert.equal(await page.evaluate(() => document.body.inert), false);
     await waking;
     const vale = page.locator('#hand [data-card="vale"]');

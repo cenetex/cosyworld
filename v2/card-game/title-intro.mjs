@@ -82,7 +82,7 @@ export const OPENING_DEAL = {
 };
 const PHONE_OPENING_DEAL = {
   logoMs: 140,
-  flightMs: 820,
+  flightMs: 780,
   staggerMs: 35,
   landMs: 300,
   decodeMs: 200,
@@ -954,8 +954,9 @@ export function playTitleIntro({
       const started = performance.now();
       words.finish();
       image.alt = logo.name;
-      fade(image, 250);
-      await race(Promise.all([fadeOut(true), openingHandReady()]));
+      if (!reduced) fade(image, 250);
+      const acknowledgementGone = reduced ? panel.remove() : fadeOut(true);
+      await race(Promise.all([acknowledgementGone, openingHandReady()]));
       if (performance.now() - started > timing.handGraceMs) skipFlight = true;
       showWake();
       return;
