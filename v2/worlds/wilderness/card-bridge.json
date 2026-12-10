@@ -11,10 +11,10 @@
       "via": "forest-trail-wilderness-crossroads"
     },
     {
-      "joins": "hoppycat-archive",
-      "at": "hoppycat-signal-jetty",
+      "joins": "greek-drama",
+      "at": "greek-well",
       "arrive": "wilderness-willowbrook-bridge",
-      "via": "hoppycat-signal-jetty-wilderness-water"
+      "via": "greek-well-wilderness-water"
     },
     {
       "joins": "solar-temple",
@@ -30,9 +30,9 @@
     },
     {
       "joins": "elysium",
-      "at": "elysium-observatory",
+      "at": "elysium-keystone-ledge",
       "arrive": "wilderness-highland-monolith",
-      "via": "elysium-observatory-wilderness-aether"
+      "via": "elysium-keystone-ledge-wilderness-aether"
     }
   ],
   "crossings": [
@@ -81,8 +81,8 @@
       }
     },
     {
-      "id": "hoppycat-signal-jetty-wilderness-water",
-      "from": "hoppycat-signal-jetty",
+      "id": "greek-well-wilderness-water",
+      "from": "greek-well",
       "to": "wilderness-willowbrook-bridge",
       "travelers": "player",
       "travel": "through the water carving",
@@ -90,7 +90,7 @@
         {
           "kind": "item_at",
           "item": "wilderness-water-orb",
-          "place": "hoppycat-signal-jetty"
+          "place": "greek-well"
         }
       ],
       "journey": {
@@ -103,8 +103,8 @@
         "levelPerOrb": 1
       },
       "scenery": {
-        "open": "A star glints in the carving on the jetty rail. Ripples spread beneath it.",
-        "closed": "A carved box is fastened to the jetty rail. Ripples circle its empty socket.",
+        "open": "A star glints in the carving beside the market well. Its reflection ripples in the water below.",
+        "closed": "A carved box sits on the lip of the market well. Ripples circle its empty socket.",
         "cardName": "Water Door",
         "carving": {
           "shut": "assets/wilderness/door-water-locked.webp",
@@ -180,8 +180,8 @@
       "sealed": {}
     },
     {
-      "id": "elysium-observatory-wilderness-aether",
-      "from": "elysium-observatory",
+      "id": "elysium-keystone-ledge-wilderness-aether",
+      "from": "elysium-keystone-ledge",
       "to": "wilderness-highland-monolith",
       "travelers": "player",
       "travel": "through the aether carving",
@@ -189,7 +189,7 @@
         {
           "kind": "item_at",
           "item": "wilderness-aether-orb",
-          "place": "elysium-observatory"
+          "place": "elysium-keystone-ledge"
         }
       ],
       "journey": {
@@ -202,8 +202,8 @@
         "levelPerOrb": 1
       },
       "scenery": {
-        "open": "A star shines in the carving beneath the sighting rings. A second sky shows through the wood.",
-        "closed": "Beneath the bronze sighting rings, a moth carving has an empty socket where its star should be.",
+        "open": "A star shines in the moth carving beside the ring-shaped plinth. A second sky shows through the wood.",
+        "closed": "A moth carving stands beside the ring-shaped plinth at the edge of the ledge. Its socket is empty.",
         "cardName": "Aether Door",
         "carving": {
           "shut": "assets/wilderness/door-aether-locked.webp",

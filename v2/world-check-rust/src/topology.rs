@@ -1,8 +1,31 @@
 use super::{
-    schema::{Bridge, Crossing, Hub, Pack, Table},
+    schema::{Bridge, Crossing, Group, Hub, Pack, Table},
     transport, valid_id,
 };
 use std::collections::{BTreeMap, BTreeSet};
+
+fn valid_parents<'a>(
+    id: &'a str,
+    groups: &'a BTreeMap<String, Group>,
+    path: &mut BTreeSet<&'a str>,
+) -> bool {
+    let Some(group) = groups.get(id) else {
+        return false;
+    };
+    let Some(parents) = &group.reached_by else {
+        return true;
+    };
+    if !path.insert(id) {
+        return false;
+    }
+    let names = parents.names();
+    let valid = !names.is_empty()
+        && names
+            .iter()
+            .all(|parent| valid_parents(parent, groups, path));
+    path.remove(id);
+    valid
+}
 
 pub(super) fn check_groups(table: &Table) -> Result<(), String> {
     let groups = &table.hub.switchable;
@@ -11,12 +34,7 @@ pub(super) fn check_groups(table: &Table) -> Result<(), String> {
     }
     let mut assigned = BTreeSet::new();
     for (id, group) in groups {
-        if group.packs.is_empty()
-            || group
-                .reached_by
-                .as_ref()
-                .is_some_and(|entry| entry == id || !groups.contains_key(entry))
-        {
+        if group.packs.is_empty() || !valid_parents(id, groups, &mut BTreeSet::new()) {
             return Err(format!("card-table.json: invalid switchable group {id}"));
         }
         for pack in &group.packs {
