@@ -80,7 +80,7 @@ pub(super) fn gift(c: &Connection, id: &str, w: &World, user: &str) -> Result<Op
     }
     let gone = |a: usize| -> bool {
         let named = |v: &Value| v.as_str() == Some(actor_id(a));
-        w.game["hidden"].as_str() == Some(actor_id(a))
+        w.game["hidden"]["actor"].as_str() == Some(actor_id(a))
             || w.game["absent"]
                 .as_array()
                 .is_some_and(|l| l.iter().any(named))
