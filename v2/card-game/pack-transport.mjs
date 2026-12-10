@@ -376,7 +376,7 @@ export function transportWait(s, action) {
     callPath(s, id, place, s.turn + 1),
   );
   return berth
-    ? { ...action, label: "Wait for ship", waitingForShip: berth[0] }
+    ? { ...action, label: "Wait", waitingForShip: berth[0] }
     : action;
 }
 

@@ -545,6 +545,7 @@ export function playText(action) {
 }
 
 export function playLabel(action, world = null) {
+  if (action?.waitingForShip && action.label === "Wait") return "Wait for ship";
   // A fixture, a quest or tarot card, or a rest names its own play.
   if (action?.label) return action.label;
   if (action?.kind === "trade")
