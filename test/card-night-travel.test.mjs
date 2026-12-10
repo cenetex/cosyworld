@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { availableCards, cardActions } from "../v2/card-game/cards.mjs";
 import { createWorld, exits, holdChoice, legalActions, play } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
+import { ajaxCamp } from "./helpers/greek-ajax.mjs";
 import { ensureWilderness } from "../v2/card-game/world/wilderness.mjs";
 import { nightTrailDarkness } from "../v2/card-game/world/trail-light.mjs";
 import { packPlaces } from "../v2/card-game/pack-registry.mjs";
@@ -102,6 +103,33 @@ describe("night travel by lamplight", () => {
     expect(world.items.oil.holder).toBe("station");
     expect(nightTrailDarkness(world)).toBeLessThan(1);
     expect(legal(world, { kind: "move", target: "greek-colonus" })).toBeDefined();
+  });
+
+  it("keeps an unlit shore visible from the ship until a traveler raises a lamp", () => {
+    const ship = "greek-scylla", shore = "greek-lemnos";
+    const world = at(ship);
+    Object.assign(world.transports[ship], { phase: "docked", dock: shore });
+    expect(availableCards(world)).toContain(shore);
+    expect(legalActions(world).some(a => a.kind === "move" && a.target === shore)).toBe(false);
+    holdLamp(world);
+    expect(legal(world, { kind: "move", target: shore })).toBeDefined();
+  });
+
+  it("uses the Scylla’s berth light at Ajax’s Landing while the ship is there", () => {
+    const landing = "greek-ajax-landing";
+    const world = ajaxCamp();
+    world.actors.vale.place = landing;
+    while (world.turn % (2 * DAYLIGHT_TURNS) < DAYLIGHT_TURNS) world.turn += 1;
+    world.revision = Math.max(world.turn, world.revision);
+    const ship = world.transports["greek-scylla"];
+    Object.assign(ship, { phase: "docked", dock: landing });
+    holdLamp(world);
+    expect(world.items.lamp.lit).toBe(false);
+    expect(nightTrailDarkness(world)).toBe(0);
+    ship.dock = "greek-pagasae";
+    holdLamp(world);
+    expect(world.items.lamp.lit).toBe(true);
+    expect(nightTrailDarkness(world)).toBeGreaterThan(0);
   });
 
   it("keeps the Solar Temple at noon all night and preserves the traveler's oil", () => {

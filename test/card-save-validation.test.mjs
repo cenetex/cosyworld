@@ -109,8 +109,10 @@ describe("save validation on the play path", () => {
     const next = play(afterAsk, talk).state;
     const trial = next.memories.vale.learning.at(-1);
     expect(trial.action.kind).toBe("talk");
-    expect(next.log.at(-1).kind).toBe("narration");
-    expect(next.log.find((e) => e.seq === trial.seq)?.kind).toBe("action");
+    expect(next.log.at(-1).seq).toBeGreaterThan(trial.seq);
+    expect(next.log.find(e => e.seq === trial.seq)).toMatchObject({
+      kind: "action", verb: "talk", actorId: "vale", targetId: "greek-ismene",
+    });
     expect(() => validateWorld(next)).not.toThrow();
   });
   it("keeps sorted actor lists valid when Ismene becomes Tiresias", () => {

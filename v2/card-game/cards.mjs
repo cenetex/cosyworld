@@ -245,7 +245,7 @@ export const fateReason = (world, id) => {
     ? `${nameOf(card.holder)} holds the ${fateName(card.fate)} Curse.`
     : `${nameOf(card.holder)} is cursed with ${curse}.`;
 };
-const DARK_TRAIL = "Hold an uncovered lamp with oil to go farther. In darkness, follow the path toward light.";
+const DARK_TRAIL = "Hold an uncovered lamp with oil, or invite its bearer to come with you. In darkness, follow the path toward light.";
 function playFromHand(world, cards, available) {
   const fated = cards.find((id) => fateCardOf(world, id));
   if (fated) {

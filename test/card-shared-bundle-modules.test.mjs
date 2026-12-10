@@ -103,6 +103,7 @@ const RULES = [
   "world/install.mjs",
   "world/resident-life.mjs",
   "world/geography.mjs",
+  "world/trail-light.mjs",
   "world/routing.mjs",
   "world/social.mjs",
   "world/standoffs.mjs",

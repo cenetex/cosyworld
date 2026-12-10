@@ -1,4 +1,6 @@
+import lighting from "../trail-light.json" with { type: "json" };
 import {
+  crossings,
   entityActive,
   entityShown,
   homeUnlockedByShade,
@@ -20,6 +22,7 @@ import { factionLines } from "../faction.mjs";
 import { gateHeld, gatePost } from "../gate-presence.mjs";
 import { crossingScenery, crossingExits } from "../pack-rules.mjs";
 import {
+  isCourse,
   transportExits,
   transportPlace,
   transportScenery,
@@ -107,12 +110,12 @@ function stepsToLight(s, from, first, actor) {
   return Infinity;
 }
 function unassistedExits(s, here, open, actor) {
-  if (here === "attic" || transportPlace(here)) return open;
+  if (here === "attic") return open;
+  if (transportPlace(here)) return open.filter(to => to === "pond" || isCourse(s, here, to, actor) || pathIsLit(s, to));
   const lit = open.filter(to => {
     if (here !== "station" && to === "attic") return true;
-    if (actor === "willows-vodnik" && to === "willows-thicket" && !controlledByHuman(s, actor)) return true;
-    // The repaired canoe follows the current downriver to Black Pond.
-    if (here === "willows-landing" && to === "pond") return true;
+    if (lighting.nightHomes[actor] === to && !controlledByHuman(s, actor)) return true;
+    if (to === "pond" && here !== "station" && crossings.some(c => c.from === here && c.to === to)) return true;
     if (here === "station" && (to === "pond" || to === "attic")) return false;
     return pathIsLit(s, to);
   });

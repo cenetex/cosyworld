@@ -1,3 +1,4 @@
+import lighting from "../trail-light.json" with { type: "json" };
 import { currentActor } from "../human-cast.mjs";
 import { isNight } from "../level-tiers.mjs";
 import { LAMP_ROOM_LIMIT } from "../lamp-room-fuel.mjs";
@@ -6,26 +7,23 @@ import { locationWeather } from "../weather.mjs";
 import { packPlaces } from "../pack-registry.mjs";
 import { itemPlace, shining } from "./items.mjs";
 
-const litRoads = new Set(["greek-road-thebes", "greek-road-athens-eleusis"]);
-const litClearings = new Set([
-  "wilderness-mossy-crossroads", "wilderness-whispering-glade", "wilderness-mirror-tarn",
-  "wilderness-cairn-pass", "wilderness-highland-monolith", "wilderness-frostpine-ridge",
-]);
-const exposed = new Set([
-  "greek-battlefield", "greek-polynices-hollow", "greek-ajax-grave", "greek-argos-tomb",
-  "greek-cithaeron-shrine", "greek-colonus", "greek-argolid-road", "greek-bird-wilderness",
-  "greek-troy-beach", "greek-thrace", "greek-lemnos", "greek-scythian-crag",
-  "greek-thetis", "greek-argos-sanctuary", "greek-egypt-tomb", "greek-troy",
-  "willows-thicket", "willows-bank",
-]);
+const litRoads = new Set(lighting.litRoads);
+const litClearings = new Set(lighting.litClearings);
+const exposed = new Set(lighting.exposed);
+
+export const alwaysDaylit = place => lighting.daylitPacks.includes(packPlaces[place]?.packId);
 export function unlitPath(world, place) {
-  if (packPlaces[place]?.road) return !litRoads.has(place);
-  if (packPlaces[place]?.packId === "wilderness") return !litClearings.has(place);
-  if (place === "greek-ajax-landing") return shipDock(world, "greek-ship") !== place;
-  if (place === "willows-landing") {
-    const ship = world.transports?.["greek-ship"];
-    return !(locationWeather(world, "greek-ship")?.condition === "mist" &&
-      (ship?.phase === "sea" || ship?.dock === "pond"));
+  const pack = packPlaces[place];
+  if (alwaysDaylit(place)) return false;
+  if (pack?.road) return !litRoads.has(place);
+  if (lighting.exposedPacks.includes(pack?.packId)) return !litClearings.has(place);
+  const berth = lighting.berthLights[place];
+  if (berth) return shipDock(world, berth) !== place;
+  const mist = lighting.mistLights[place];
+  if (mist) {
+    const ship = world.transports?.[mist.ship];
+    return !(locationWeather(world, mist.ship)?.condition === "mist" &&
+      (ship?.phase === "sea" || ship?.dock === mist.dock));
   }
   return exposed.has(place);
 }

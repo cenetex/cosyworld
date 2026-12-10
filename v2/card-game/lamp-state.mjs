@@ -1,3 +1,4 @@
+import lighting from "./trail-light.json" with { type: "json" };
 import { lampNeeded } from "./world/trail-light.mjs";
 import { heldItem } from "./held-item.mjs";
 import { itemPlace, rootHolder } from "./world/items.mjs";
@@ -30,13 +31,15 @@ export function settleLamp(world) {
   const lamp = world.items.lamp,
     owner = rootHolder(world, "lamp"),
     place = itemPlace(world, "lamp"),
-    needsFlame = lampNeeded(world, place);
+    needsFlame = lampNeeded(world, place),
+    mayBurn = needsFlame || lighting.ritualFlames.includes(place);
   Object.assign(
     lamp,
     settleLampRoomFuel(lamp, {
       place,
-      held: needsFlame && Boolean(world.actors[owner] && heldItem(world, owner) === "lamp"),
-      grounded: needsFlame && !world.actors[owner],
+      held: mayBurn && Boolean(world.actors[owner] && heldItem(world, owner) === "lamp"),
+      grounded: mayBurn && !world.actors[owner],
+      charge: needsFlame,
     }),
   );
   lamp.fuel = lamp.fuelRooms * 4;

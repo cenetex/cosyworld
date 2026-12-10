@@ -1,7 +1,7 @@
-import { locationWeather, DAYLIGHT_TURNS, isNight, packPlaces } from "./rules.mjs";
+import { locationWeather, DAYLIGHT_TURNS, isNight, packPlaces, alwaysDaylit } from "./rules.mjs";
 export { DAYLIGHT_TURNS, isNight };
 export const sceneLightTurn = (place, turn) =>
-  packPlaces[place]?.packId === "solar-temple" ? DAYLIGHT_TURNS / 2 : turn;
+  alwaysDaylit(place) ? DAYLIGHT_TURNS / 2 : turn;
 // Dark mist: night, and mist on the ship's deck.
 export const darkMist = (world) =>
   isNight(world) && locationWeather(world, "greek-ship")?.condition === "mist";

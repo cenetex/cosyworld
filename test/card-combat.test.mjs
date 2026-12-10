@@ -558,8 +558,7 @@ const lastBlow = (s, challenger, defender, item, loserResolve = 1) => {
   s.turn = s.revision = Math.max(1, s.turn);
   return s;
 };
-// Moth strikes Vale's last resolve as Vale strikes at the station. Any
-// other play from Vale would end the standoff first.
+// Vale must strike to keep the standoff open for Pip’s final blow.
 const valeFalls = (s) => {
   s.actors.vale.place = s.actors.moth.place = "station";
   s.items.lamp.holder = "vale";
