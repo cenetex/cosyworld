@@ -348,11 +348,10 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
     const uiEnter = cardActions(s, [DOOR]);
     expect(uiEnter.actions.map((a) => [a.kind, a.phase])).toEqual([["expedition", "enter"]]);
 
-    // Enter Depth 1: the monster stands in the room, and the way back is open
+    // Enter Depth 1: the monster stands in the room, and there is no way back
     s = play(s, uiEnter.actions[0], s.revision, "vale").state;
     const layer = currentExpeditionLayer(s, "vale");
-    expect(availableCards(s)).toContain(DOOR_AT);
-    expect(cardActions(s, [DOOR_AT]).actions[0]?.phase).toBe("retreat");
+    expect(availableCards(s)).not.toContain(DOOR_AT);
     expect(s.actors[layer.monster].place).toBe(layer.room);
     expect(availableCards(s)).toContain(layer.monster);
     const uiFight = cardActions(s, [layer.monster]);

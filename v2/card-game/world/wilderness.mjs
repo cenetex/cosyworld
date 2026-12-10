@@ -311,10 +311,13 @@ export function journeyWays(s, actor) {
   const layer = currentExpeditionLayer(s, actor);
   if (!layer || s.actors?.[actor]?.place !== layer.room) return [];
   const next = layer.monsterCleared ? exp.stops[exp.depth]?.room : null;
-  return [exp.from, ...(next && next !== layer.room ? [next] : [])].filter((id) =>
-    entityActive(s, id),
-  );
+  return [
+    ...(atWayOut(exp, layer) ? [exp.from] : []),
+    ...(next && next !== layer.room ? [next] : []),
+  ].filter((id) => entityActive(s, id));
 }
+
+const atWayOut = (exp, layer) => layer.monsterCleared && layer.depth === exp.stops.length;
 
 function scatterDoorKeys(s, door, orbs) {
   const keys = (door?.requires ?? [])
@@ -616,7 +619,7 @@ export function wildernessActions(s, actor, offer) {
     }
   }
 
-  // Safe return to the door (available whenever not locked in a fight).
+  if (!atWayOut(exp, layer)) return out;
   const back = offer(
     "expedition",
     actor,

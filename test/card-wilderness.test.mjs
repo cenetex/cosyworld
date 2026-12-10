@@ -484,15 +484,16 @@ describe("the Deep Wilderness pack and its earth door", () => {
     expect(activeExpedition(s, "vale")).toEqual(journey);
     expect(decodeSave(encodeSave(s))).toEqual(s);
 
-    // The way on is a locked box until the room's monster is beaten.
     const next = journey.stops[1].room;
     expect(shutBoxes(s)).toContainEqual(expect.objectContaining({ id: next, kind: "guarded" }));
     expect(availableCards(s)).toContain(next);
     expect(lockWords(s, next, known)).toMatch(/^Strike /u);
     expect(cardActions(s, [next]).actions).toEqual([]);
 
-    // The way out is open; with the orb scattered the door is shut again.
-    s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "retreat");
+    // No way back from here: only the exit or a lost fight leads out.
+    expect(availableCards(s)).not.toContain(DOOR_AT);
+    expect(legalActions(s, "vale").some((a) => a.phase === "retreat")).toBe(false);
+    settleWildernessCombat(s, journey.stops[0].monster, "vale");
     expect(s.actors.vale.place).toBe(DOOR_AT);
     expect(activeExpedition(s, "vale")).toBeNull();
     expect(shutBoxes(s).some((box) => box.id === DOOR)).toBe(true);
@@ -554,7 +555,9 @@ describe("the Deep Wilderness pack and its earth door", () => {
     expect(s.usedUp.includes(relic)).toBe(false);
     expect(s.items[relic].holder).toBe(stops[2].room);
 
-    // Spend another Travel Provisions at cleared Depth 3 to blaze a persistent Wilderness Gate!
+    // The exit leads back to the door, or Provisions blaze a gate from it.
+    expect(availableCards(s)).toContain(DOOR_AT);
+    expect(cardActions(s, [DOOR_AT]).actions[0]?.phase).toBe("retreat");
     giveItem(s, PROVISIONS_ID, "vale");
     s = stepAction(s, (a) => a.kind === "expedition" && a.phase === "blaze-gate");
     expect(s.wilderness.gates).toHaveLength(1);
