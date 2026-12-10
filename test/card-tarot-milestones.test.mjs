@@ -37,7 +37,7 @@ const choose = (s, id = "vale") => s.actors[id].arcana.spread?.filter(card => ca
 const reload = s => decodeSave(encodeSave(s));
 
 describe("the Listener's six tarot milestones", () => {
-  it("counts qualifying quests, then guarantees the Fool on level three's Sleep", () => {
+  it("counts qualifying quests, then deals the Fool face up on level three's Sleep", () => {
     let s = traveler();
     for (let i = 0; i < 5; i++) recordQuestCompletion(s, "vale");
     expect(tarotRewardDue(s, "vale")).toBeNull();
@@ -45,7 +45,8 @@ describe("the Listener's six tarot milestones", () => {
     expect(choose(before)).toEqual([]);
     expect(recordQuestCompletion(s, "vale")).toBe(true);
     s = sleep(s);
-    expect(choose(s)).toEqual([{ card: STARTER, choice: true, dream: true, face: "up", tierLevel: 3 }]);
+    expect(choose(s).map(slot => slot.face)).toEqual(["up", "down", "locked"]);
+    expect(choose(s)[0]).toMatchObject({ card: STARTER, tierLevel: 3 });
     const pick = legalActions(s, "vale").find(action => action.label === "Dream The Fool");
     s = play(s, pick, s.revision, "vale").state;
     const collect = legalActions(s, "vale").find(action => action.label === "Collect");
@@ -59,7 +60,8 @@ describe("the Listener's six tarot milestones", () => {
     mara.arcana = { proved: [], did: [], questCount: 6, readings: 0 };
     mara.sleeping = { since: s.turn };
     expect(offerDreamReading(s, "mara", () => {})).toBe(true);
-    expect(choose(s, "mara").map(slot => slot.card)).toEqual([STARTER]);
+    expect(choose(s, "mara").map(slot => slot.face)).toEqual(["up", "down", "locked"]);
+    expect(choose(s, "mara")[0].card).toBe(STARTER);
     expect(tarotTierHistory(s, "vale")).toEqual([{ level: 3, card: STARTER }]);
   });
 
@@ -69,7 +71,7 @@ describe("the Listener's six tarot milestones", () => {
     for (const level of [3, 6, 11, 15, 19, 21]) {
       atLevel(s, level);
       s = sleep(s);
-      expect(choose(s)).toHaveLength(level === 3 ? 1 : 3);
+      expect(choose(s).map(slot => slot.face)).toEqual(["up", "down", "locked"]);
       expect(choose(s).every(slot => !ids.has(slot.card) && slot.tierLevel === level)).toBe(true);
       const picked = choose(s)[0].card;
       const record = s.actors.vale.arcana;
