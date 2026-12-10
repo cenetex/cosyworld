@@ -1,4 +1,6 @@
 import { arcanaCards, lastCollectedCards, levelTier, tarotCardLevel } from "./rules.mjs";
+import { runHash } from "./pack-rules.mjs";
+import { shuffleJourney } from "./world/journey-rooms.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
 import { createListenerReadingTable } from "./listener-reading-table.mjs";
 
@@ -50,6 +52,12 @@ export function readingFor(world, actor) {
   return { history, question: cut ? "What still holds?" : last ? lines[arcanaCards[last].number][1] : "" };
 }
 
+export function dreamHandChoices(world, actor, tarots) {
+  const choices = tarots.filter(card => card.choice && card.dream);
+  const reading = world.actors[actor].arcana?.readings || 0;
+  return shuffleJourney(choices, key => runHash(world, `dream-hand:${actor}:${reading}:${key}`));
+}
+
 export function watchListenerTable(mount, sound) {
   let table;
   let active = null;
@@ -63,7 +71,7 @@ export function watchListenerTable(mount, sound) {
     }
     active = key;
     if (key) {
-      table ??= createListenerReadingTable({ mount, onPrepare: sound.prepare, onScore: sound.spread, onChime: sound.chime, onDeal: sound.end });
+      table ??= createListenerReadingTable({ mount, onPrepare: sound.prepare, onScore: sound.spread, onChime: sound.chime, onShuffle: sound.shuffle, onSkip: sound.end });
       table.show({ key, ...readingFor(world, actor) });
     }
   };

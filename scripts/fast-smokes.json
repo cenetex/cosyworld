@@ -145,7 +145,7 @@
       "smokes": ["smoke-card-wilderness-spread"]
     },
     {
-      "paths": "^v2/card-game/sleep-(view|presentation)\\.mjs$",
+      "paths": "^v2/card-game/(sleep-(view|presentation)|listener-reading(-table)?|tarot-(reading|score))\\.mjs$",
       "smokes": ["smoke-card-sleep-dream"]
     },
     {

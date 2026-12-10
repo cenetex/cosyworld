@@ -52,12 +52,12 @@ body:is([data-listener-reading-table], [data-dream-reading]) #stage #cast > [dat
   opacity: 1;
 }
 
-body[data-listener-reading-table="choice"]:not(:has(#settings-screen[open])) .play-dock {
+body:is([data-listener-reading-table="dealing"], [data-listener-reading-table="choice"]):not(:has(#settings-screen[open])) .play-dock {
   position: fixed;
   inset: auto 0 max(11dvh, env(safe-area-inset-bottom)) 0;
   margin: 0;
 }
-body[data-listener-reading-table="choice"] #hand { --card-height: var(--listener-card-height); }
+body:is([data-listener-reading-table="dealing"], [data-listener-reading-table="choice"]) #hand { --card-height: var(--listener-card-height); }
 
 .listener-reading-dialog {
   position: fixed;
@@ -86,7 +86,8 @@ button.listener-reading-spread, button.listener-reading-spread:hover {
   outline: none;
   touch-action: manipulation;
 }
-.listener-reading-spread:focus-visible [data-next] {
+.listener-reading-spread:focus-visible [data-next],
+.listener-reading-spread:focus-visible[data-complete] .listener-reading-card:last-child {
   outline: 2px solid var(--focus);
   outline-offset: 4px;
 }
@@ -152,8 +153,15 @@ button.listener-reading-spread, button.listener-reading-spread:hover {
   .listener-reading-spread[data-gather] .listener-reading-card {
     animation: listener-gather 350ms cubic-bezier(.48,.02,.82,.6) both;
   }
-  body[data-listener-reading-table="choice"] #hand {
-    animation: listener-hand-arrives 420ms cubic-bezier(.2,.75,.26,1) both;
+  body[data-listener-reading-table="dealing"] #hand > .card-frame {
+    animation: listener-deal-choice 460ms cubic-bezier(.22,.76,.26,1) both;
+  }
+  body[data-listener-reading-table="dealing"] #hand > .card-frame:first-child {
+    --stack-x: 106%; --cut-x: 22%; --cut-angle: -8deg;
+  }
+  body[data-listener-reading-table="dealing"] #hand > .card-frame:last-child {
+    --stack-x: -106%; --cut-x: -22%; --cut-angle: 8deg;
+    animation-delay: 80ms;
   }
 }
 
@@ -175,4 +183,9 @@ button.listener-reading-spread, button.listener-reading-spread:hover {
 @keyframes listener-gather {
   to { translate: var(--gather-x, 0%) -14%; scale: .76; opacity: 0; }
 }
-@keyframes listener-hand-arrives { from { opacity: 0; translate: 0 14%; } }
+@keyframes listener-deal-choice {
+  0% { opacity: 0; translate: var(--stack-x, 0%) 9%; rotate: -3deg; }
+  24% { opacity: 1; translate: var(--stack-x, 0%) 3%; }
+  46% { translate: calc(var(--stack-x, 0%) + var(--cut-x, 0%)) -5%; rotate: var(--cut-angle, 2deg); }
+  100% { translate: 0 0; rotate: 0deg; }
+}

@@ -10,7 +10,7 @@ function element(tag, className) {
   return node;
 }
 
-export function createListenerReadingTable({ mount, onDeal, onScore, onChime, onPrepare }) {
+export function createListenerReadingTable({ mount, onSkip, onShuffle, onScore, onChime, onPrepare }) {
   const doc = mount.ownerDocument;
   const body = doc.body;
   const surface = element("img", "listener-reading-surface");
@@ -34,7 +34,7 @@ export function createListenerReadingTable({ mount, onDeal, onScore, onChime, on
   let index = -1;
   let question = "";
   let timer, due, remaining, step, audioDelay;
-  let score = null, musicTimer, requested = false, fastDeal = false;
+  let score = null, musicTimer, requested = false, discardQueued = false;
 
   function schedule(delay, action) {
     clearTimeout(timer);
@@ -76,28 +76,41 @@ export function createListenerReadingTable({ mount, onDeal, onScore, onChime, on
     if (dialog.open) dialog.close();
     spread.replaceChildren();
     body.dataset.listenerReadingTable = "choice";
-    if (!fastDeal) {
-      clearTimeout(musicTimer);
-      onDeal?.();
-    }
+    const hand = doc.querySelector("#hand");
+    if (hand) hand.inert = false;
     const reading = key;
     queueMicrotask(() => {
       if (key === reading) doc.querySelector("#hand button.card:not(:disabled)")?.focus({ preventScroll: true });
     });
   }
 
-  function gather() {
+  function discard() {
+    if (!dialog.open || spread.hasAttribute("data-gather")) return;
+    const last = cards.at(-1);
+    if (!last?.figure.hasAttribute("data-revealed")) {
+      discardQueued = true;
+      return;
+    }
     spread.setAttribute("data-gather", "");
-    schedule(reduced.matches ? 100 : 350, deal);
+    spread.setAttribute("aria-disabled", "true");
+    onShuffle?.();
+    schedule(reduced.matches ? 80 : 410, () => {
+      dialog.close();
+      const hand = doc.querySelector("#hand");
+      if (hand) hand.inert = true;
+      body.dataset.listenerReadingTable = "dealing";
+      schedule(reduced.matches ? 80 : 560, deal);
+    });
   }
 
   function waitForNext() {
-    const last = index === cards.length - 1;
-    if (last && fastDeal) return schedule(650, gather);
-    const next = last ? gather : () => flip(false);
-    if (!score) return schedule(2200, next);
-    const cue = score.cues[index + 1] ?? score.end;
-    schedule(() => score.until(cue), next);
+    if (index === cards.length - 1) {
+      spread.setAttribute("aria-label", "Discard the reading and shuffle the dream cards");
+      spread.setAttribute("data-complete", "");
+      return discardQueued ? schedule(reduced.matches ? 0 : 250, discard) : schedule(0, null);
+    }
+    if (!score) return schedule(2200, () => flip(false));
+    schedule(() => score.until(score.cues[index + 1]), () => flip(false));
   }
 
   function queueMusic(delay) {
@@ -110,7 +123,7 @@ export function createListenerReadingTable({ mount, onDeal, onScore, onChime, on
       onScore?.(cards.map(({ entry }) => entry.id), timing => {
         if (key !== reading) return;
         score = timing;
-        if (dialog.open && !fastDeal && cards[index]?.figure.hasAttribute("data-revealed")) waitForNext();
+        if (dialog.open && !spread.hasAttribute("data-gather") && cards[index]?.figure.hasAttribute("data-revealed")) waitForNext();
       });
     }, delay);
   }
@@ -141,8 +154,6 @@ export function createListenerReadingTable({ mount, onDeal, onScore, onChime, on
     cards[index + 1]?.figure.setAttribute("data-next", "");
     next.figure.setAttribute("data-active", "");
     if (manual || previous) onChime?.(next.entry.tier);
-    fastDeal = manual && index === cards.length - 1;
-    spread.setAttribute("aria-disabled", String(index === cards.length - 1));
     queueMusic(manual ? 420 : 155);
     const turn = () => {
       next.figure.setAttribute("data-turning", "");
@@ -155,21 +166,31 @@ export function createListenerReadingTable({ mount, onDeal, onScore, onChime, on
     else turn();
   }
 
-  spread.addEventListener("click", () => flip(true));
+  spread.addEventListener("click", () => index === cards.length - 1 ? discard() : flip(true));
+  spread.addEventListener("keydown", event => {
+    if (event.repeat && ["Enter", " "].includes(event.key)) event.preventDefault();
+  });
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog && index === cards.length - 1) discard();
+  });
   dialog.addEventListener("cancel", event => {
     event.preventDefault();
-    fastDeal = false;
+    clearTimeout(musicTimer);
+    onSkip?.();
     deal();
   });
 
   function clear() {
     clearTimeout(musicTimer);
     requested = false;
-    fastDeal = false;
+    discardQueued = false;
+    const hand = doc.querySelector("#hand");
+    if (hand) hand.inert = false;
     schedule(0, null);
     if (dialog.open) dialog.close();
     spread.replaceChildren();
     spread.removeAttribute("data-gather");
+    spread.removeAttribute("data-complete");
     words.textContent = "";
     delete body.dataset.listenerReadingTable;
     cards = [];
@@ -187,6 +208,7 @@ export function createListenerReadingTable({ mount, onDeal, onScore, onChime, on
       if (!cards.length) return deal();
       onPrepare?.();
       cards[0].figure.setAttribute("data-next", "");
+      spread.setAttribute("aria-label", "Turn the next card");
       spread.setAttribute("aria-disabled", "false");
       spread.replaceChildren(...cards.map(({ figure }) => figure));
       body.dataset.listenerReadingTable = "history";

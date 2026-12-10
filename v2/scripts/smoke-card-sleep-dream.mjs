@@ -368,7 +368,7 @@ async function wake(width, { halfway, reduced = false, replace = null }) {
   }
 }
 
-async function dreamSpread(width, face = width === 390 ? "locked" : "up") {
+async function dreamSpread(width, face = width === 390 ? "locked" : "up", flipHistory = false) {
   const touch = width === 390;
   const page = await browser.newPage({
     viewport: { width, height: touch ? 844 : 900 }, hasTouch: touch,
@@ -377,6 +377,15 @@ async function dreamSpread(width, face = width === 390 ? "locked" : "up") {
   try {
     let world = createWorld();
     world.actors.vale.arcana = { proved: [], did: [], questCount: 1, readings: 0 };
+    if (flipHistory) {
+      for (const card of ["arcanum-0", "arcanum-12", "arcanum-13"]) {
+        world.actors.vale.arcana.spread = [{ card, face: "reward", done: true }];
+        const collect = legalActions(world).find(action => action.label === "Collect");
+        const result = play(world, collect, world.revision);
+        assert(result.ok, result.error);
+        world = result.state;
+      }
+    }
     for (const sleep of [false, true]) {
       const wait = legalActions(world).find((a) => a.kind === "wait" && Boolean(a.sleep) === sleep);
       const result = play(world, wait, world.revision);
@@ -409,6 +418,19 @@ async function dreamSpread(width, face = width === 390 ? "locked" : "up") {
       });
     });
     await page.goto(`${origin}/?table=dream`);
+    if (flipHistory) {
+      const spread = page.getByRole("button", { name: "Turn the next card" });
+      await spread.waitFor();
+      for (const key of ["Enter", "Space", "Enter"]) await spread.press(key);
+      const faces = spread.locator("[data-revealed] img");
+      await faces.nth(2).waitFor();
+      assert.deepEqual(await faces.evaluateAll(images => images.map(image => image.alt)),
+        ["The Fool", "The Nameless Card", "The Hanged Man, reversed"]);
+      await page.waitForTimeout(1000);
+      assert.equal(await faces.count(), 3);
+      await page.getByRole("button", { name: "Discard the reading and shuffle the dream cards" }).press("Enter");
+      await page.locator('body[data-listener-reading-table="choice"]').waitFor({ timeout: 3500 });
+    }
     const hand = page.locator("#hand"), cards = hand.getByRole("button", { name: /^Dream /i });
     await cards.last().waitFor();
     assert.equal(await cards.count(), 3);
@@ -441,17 +463,19 @@ async function dreamSpread(width, face = width === 390 ? "locked" : "up") {
       await listener.evaluate((el) => el.getAnimations().find((a) => a.animationName === "listener-dream-arrival").finish());
     }
     await hand.locator(".card img").evaluateAll((imgs) => Promise.all(imgs.map((img) => img.decode())));
+    assert(await page.locator("main > .dialogue").isHidden());
     const geometry = await page.evaluate(() => {
       const bounds = (e) => e.getBoundingClientRect();
-      const beats = [...document.querySelectorAll(".dialogue .beat-card:not([hidden]),.dialogue .beat-behind:not([hidden])")];
-      const top = Math.min(...beats.map((e) => bounds(e).top), bounds(document.querySelector(".dialogue")).top);
+      const dock = bounds(document.querySelector("#hand"));
       return [...document.querySelectorAll("#hand .card")].every((c) => {
         const r = bounds(c);
         const img = [...c.querySelectorAll("img")].find((i) => bounds(i).width && getComputedStyle(i).visibility === "visible");
-        return img?.naturalWidth && r.left >= 0 && r.right <= innerWidth && r.bottom + 6 < top;
+        const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return img?.naturalWidth && c.contains(hit) && r.left >= 0 && r.right <= innerWidth
+          && r.top >= 0 && r.bottom <= innerHeight && r.top >= dock.top - 2;
       });
     });
-    assert(geometry, "Every illustrated dream card fits above the entire dialogue stack");
+    assert(geometry, "Every illustrated choice fits inside the visible hand");
     await page.screenshot({ path: resolve(output, `dream-spread-${width}-${face}.png`) });
     const choice = choices.find((quest) => quest.face === face);
     const expectedArt = face === "locked" ? choice.art
@@ -531,7 +555,7 @@ try {
   for (const width of smokeWidths([390, 1440])) {
     await dreamSpread(width);
     if (width === 1440) {
-      await dreamSpread(width, "down");
+      await dreamSpread(width, "down", true);
       await dreamSpread(width, "locked");
     }
     await wake(width, { halfway: true });
