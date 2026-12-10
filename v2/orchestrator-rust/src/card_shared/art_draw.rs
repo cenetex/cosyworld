@@ -73,7 +73,10 @@ pub(super) fn current_revision(id: &str) -> i64 {
 pub(super) fn enqueue_earned(c: &rusqlite::Connection, earned: &Value) -> Result<()> {
     let allowed = setting("COSYWORLD_ART_PACKS");
     for (id, tier) in earned.as_object().into_iter().flatten() {
-        let Some(tier) = tier.as_str().filter(|name| TIERS.iter().any(|(_, t)| t == name)) else {
+        let Some(tier) = tier
+            .as_str()
+            .filter(|name| TIERS.iter().any(|(_, t)| t == name))
+        else {
             continue;
         };
         if let Some(("avatar", data, _)) = card(packs(), &allowed, id) {

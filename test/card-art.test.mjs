@@ -60,3 +60,24 @@ it("shows reference portraits after the earned form and held items", () => {
   expect(shownSlots(world(20), "kid", false, school))
     .toEqual(["hold-torch-lit-not-wet", "form-rare", "portrait"]);
 });
+
+it("shows the highest painted grave tier earned in this world, including in a solo table", async () => {
+  const hollow = "greek-polynices-hollow";
+  const worldAt = (level) => ({
+    packs: { "greek-drama": { flags: { "greek-burial-performed": true } } },
+    polynicesRitual: { deliveries: Array.from({ length: level - 3 }), offerings: [] },
+  });
+  const offers = ["greek-bread"];
+  const index = { polynicesOfferings: offers, drawings: ["uncommon", "epic"].map((tier) => ({
+    card: "grave-greek-polynices-shade", slot: "form-" + tier, sha: tier,
+  })) };
+  const send = vi.fn(async () => new Response(JSON.stringify(index)));
+  const client = createCardArt(null, vi.fn(), send);
+  await client.observe(worldAt(3));
+  expect(client.offerings).toEqual(offers);
+  expect(client.grave(worldAt(3), hollow)).toBeNull();
+  expect(client.grave(worldAt(6), hollow)).toBe("/card-game/art/uncommon");
+  expect(client.grave(worldAt(11), hollow)).toBe("/card-game/art/uncommon");
+  expect(client.grave(worldAt(15), hollow)).toBe("/card-game/art/epic");
+  expect(client.grave(worldAt(15), "greek-battlefield")).toBeNull();
+});
