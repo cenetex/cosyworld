@@ -223,6 +223,8 @@ import { settlePlaceCards } from "./quest-deck.mjs";
 import { settleEcosystem } from "./world/ecosystem.mjs";
 import { giveUpForGood, goneSince } from "./world/for-good.mjs";
 import { buryShade, burialWithheld, hearShades } from "./world/burial.mjs";
+import { deliverPolynicesOffering, ensurePolynicesRitual } from "./world/polynices-ritual.mjs";
+import { scatterOffering } from "./world/wilderness.mjs";
 import { guestHarmed, officesFall } from "./world/office.mjs";
 import { settleGuardShields, shieldlessGuardId } from "./guard-shields.mjs";
 import { weaponProfile } from "./world/bow.mjs";
@@ -818,7 +820,8 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       transfer(s, a.item, a.actor, a.text);
       break;
     case "drop":
-      transfer(s, a.item, here, a.text);
+      if (a.ritual === "polynices") deliverPolynicesOffering(s, a.actor, a.item, scatterOffering);
+      else transfer(s, a.item, here, a.text);
       break;
     case "eat":
       if (a.target) {
@@ -1112,7 +1115,12 @@ export function play(
     };
   const next = withElysiumPortraits(structuredClone(s), portraitReceipts);
   if (exact.kind === "accept") {
-    if (exact.tarot !== undefined)
+    if (exact.ritual === "polynices") {
+      next.polynicesRitual.acceptedBy.push(actor);
+      addLog(next, "World", exact.text, {
+        kind: "action", verb: "accept", actorId: actor, targetId: exact.target, witnesses: [actor],
+      });
+    } else if (exact.tarot !== undefined)
       acceptTarot(next, actor, exact.tarot, (text, detail) => addLog(next, "World", text, detail));
     else if (exact.curse) acceptCurse(s, next, actor, exact.box, (text, detail) => addLog(next, "World", text, detail));
     else {
@@ -1307,6 +1315,7 @@ export function play(
   noteRumours(s, next, wantAPI(next), wantAPI(s));
   if (dayOf(next) !== dayOf(s)) dailyRumours(next, wantAPI(next));
   settleGuardService(next, s, actor);
+  ensurePolynicesRitual(next);
   validateWorld(next);
   // Solo sleep advances until a wake, a refused play, or the sleep cap.
   let slept = next;
@@ -1348,6 +1357,7 @@ export function decodeSave(text) {
          lamp.fuel !== lamp.fuelRooms * 4))
       throw new Error("Invalid saved lamp room fuel.");
     upgradeLoaded(s, installPacks);
+    ensurePolynicesRitual(s);
     settleGuardService(s, null, currentActor(s));
     return validateWorld(s);
   } catch (error) {

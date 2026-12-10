@@ -323,7 +323,8 @@ function selectionPlay(world, selected, available = availableCards(world)) {
       return result(actions.find((a) => a.kind === "accept" && a.label === "Collect" && a.tarot !== undefined) || find("guard") || wait);
     if (people[id])
       return result(
-        find("bury", null, id) ||
+        actions.find((a) => a.ritual === "polynices" && a.kind === "accept" && a.target === id) ||
+          find("bury", null, id) ||
           find("talk", null, id) ||
           find("attack", null, id),
         sealedReason(world, id) ||
@@ -404,7 +405,8 @@ function selectionPlay(world, selected, available = availableCards(world)) {
   if (item && location)
     return result(
       location === here
-        ? find("shrine", item, here) ||
+        ? actions.find((a) => a.ritual === "polynices" && a.item === item && a.target === here) ||
+            find("shrine", item, here) ||
             actions.find((a) => a.kind === "expedition" && a.item === item && a.cards.includes(here)) ||
             find("drop", item, here) ||
             (rootHolder(world, item) !== currentActor(world)

@@ -45,6 +45,8 @@ import { reflectionsFrom, senses, sensesFor } from "./senses.mjs";
 import { exits } from "./geography.mjs";
 import { tarotActions } from "./arcana.mjs";
 import { boxAccepts, offer, placeOffer, residentOffers } from "./offers.mjs";
+import { aetherShade } from "./aether.mjs";
+import { polynicesOfferActions } from "./polynices-ritual.mjs";
 import { canSacrifice } from "./for-good.mjs";
 import { corpseAt, isDoomCard, shadeOnly } from "./prophecy.mjs";
 import { buryOffers } from "./burial.mjs";
@@ -489,13 +491,15 @@ export function legalActions(s, actor = currentActor(s)) {
       }),
     );
   out.push(...buryOffers(s, actor, offer, nameOf));
+  if (!lockedByFight && (actor === currentActor(s) || controlledByHuman(s, actor)) && s.polynicesRitual)
+    out.push(...polynicesOfferActions(s, actor, aetherShade(s, actor), offer));
   out.push(...cutOffers(s, actor, offer, nameOf));
   // A sleeping resident is asked, traded with and invited only once awake;
   // a Give it keeps for waking (rules 100).
   const open = roomLocked(s, here, actor, out).filter(
     (a) =>
       (!["ask", "trade", "accompany"].includes(a.kind) ||
-      !residentAsleep(s, a.target)) && shadeOnly(s, actor, a),
+      !residentAsleep(s, a.target)) && (a.ritual === "polynices" || shadeOnly(s, actor, a)),
   );
   // Every Give and Trade is offered. While planning, residents only consider
   // the offers they expect the other side to accept.
