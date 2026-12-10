@@ -29,7 +29,7 @@ fixture = act(fixture, "move", "pond");
 fixture.items.lamp.holder = "moth";
 holdChoice(fixture, "moth", { item: "lamp", revision: fixture.revision });
 fixture = act(fixture, "wait");
-fixture = act(fixture, "move", "station");
+fixture = act(fixture, "move", "attic");
 fixture = act(fixture, "move", "pond");
 const save = encodeSave(fixture);
 const key = "cosyworld.reflected-shore.v1.pond-access-check";
