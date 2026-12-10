@@ -60,7 +60,8 @@ export function settleCarriedFuel(s, addLog, previousTurn = null) {
   refuelCarried(s, addLog);
   settleLamp(s);
   if (!previousTurn || !isNight(previousTurn) || isNight(s) ||
-      !forest.things.oil?.besideDryLampAtDawn || !lampDry(s) || !entityEnabled(s, "oil")) return;
+      !forest.things.oil?.besideDryLampAtDawn || !lampDry(s) ||
+      !entityActive(s, "lamp") || !entityEnabled(s, "oil")) return;
   const place = itemPlace(s, "lamp");
   if (s.items.oil.holder === place || !entityActive(s, place)) return;
   s.items.oil.holder = place;
