@@ -76,23 +76,26 @@ describe("three-room lamp authority", () => {
     expect(receipt.turn).toBe(event.turn);
     expect(receipt.light).toBe(true);
   });
-  it("lights a placed new lamp and spends fuel on visits, including returns", () => {
+  it("saves oil at the Station and spends one room of fuel on each Pond visit", () => {
     expect(createWorld().items.lamp).toMatchObject({
       holder: "station",
       fuelRooms: 3,
-      lit: true,
+      lit: false,
     });
     let world = lampInHand();
-    for (const [target, fuelRooms] of [
-      ["pond", 2],
-      ["station", 1],
-      ["pond", 0],
+    for (const [target, fuelRooms, lit] of [
+      ["pond", 2, true],
+      ["station", 2, false],
+      ["pond", 1, true],
+      ["station", 1, false],
+      ["pond", 0, false],
     ]) {
+      hold(world, target === "station" ? null : "lamp");
       world = act(world, { kind: "move", target });
       expect(world.items.lamp).toMatchObject({
         fuelRooms,
         fuel: fuelRooms * 4,
-        lit: fuelRooms > 0,
+        lit,
         fuelPlace: target,
       });
     }
