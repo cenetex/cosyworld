@@ -1,11 +1,9 @@
 import { POLYNICES_GRAVE } from "./polynices-ritual.mjs";
 // Procedural Wilderness Expedition engine (QuickJS deterministic).
 // - Depth 0 (Roads): Grain, Grapes, Figs regrow on roads so Myrto's Travel Provisions never deadlock.
-// - The way in is a door: a sealed crossing into a wilderness room. The orb laid beside it
-//   opens it; entering makes one journey through the laid orbs' biomes, raises what it finds by
-//   each extra orb, and scatters the orbs to roads. The first stop holds a monster; each later stop
-//   is by chance a monster, an item or the exit. Beating a stop's monster opens its door onward;
-//   defeat knocks back to the door & drops 1 item. The exit can blaze a Wilderness Gate.
+// Orbs open the Wilderness door, shape its biomes and level, and scatter on entry.
+// Defeat drops an item and returns the traveler to the door. Victory opens the next stop.
+// A journey always begins with a monster and can end by opening a Wilderness Gate.
 
 import { changeWatchHolder } from "./watch.mjs";
 import { journeyRooms } from "./journey-rooms.mjs";
