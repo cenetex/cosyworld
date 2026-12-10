@@ -1,4 +1,5 @@
 import { accountStorage } from "./account-reset-storage.mjs";
+import { tarotLevels } from "./rules.mjs";
 
 export const OAK_QUEST_SONGS = [
   "oak-dreams",
@@ -10,6 +11,7 @@ export const OAK_QUEST_SONGS = [
 export function createQuestMusic({ storage = accountStorage } = {}) {
   let scope,
     cursor = 0,
+    collected = {},
     next = 0,
     pending = [];
   const key = () => `cosyworld.performance:${scope}:oak-next`;
@@ -20,6 +22,7 @@ export function createQuestMusic({ storage = accountStorage } = {}) {
       if (scope !== worldScope) {
         scope = worldScope;
         cursor = latest;
+        collected = tarotLevels(world, actor);
         pending = [];
         next = 0;
         try {
@@ -44,6 +47,13 @@ export function createQuestMusic({ storage = accountStorage } = {}) {
           } catch {}
         }
       }
+      const cards = tarotLevels(world, actor);
+      if (
+        Object.entries(cards).some(([id, level]) => level > (collected[id] ?? 0)) &&
+        !pending.includes("tarot-collection")
+      )
+        pending.push("tarot-collection");
+      collected = cards;
       cursor = latest;
     },
     completed(name) {
