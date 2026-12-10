@@ -558,7 +558,14 @@ try {
     "the token cannot stand in for the Wayfinder",
   );
   await settleHand(vale);
-  await withCommand("hold", () => selectCard(vale, wayfinder, { touch: true }));
+  for (let tries = 0; heldItem(world, "vale") !== wayfinder; tries++) {
+    assert(tries < 4, "the Wayfinder is held again");
+    await settleHand(vale);
+    await vale.keyboard.press("Escape");
+    await withCommand("hold", () =>
+      selectCard(vale, wayfinder, { touch: true }),
+    ).catch(() => {});
+  }
   await play("move", entry);
   await play("move", encounterRoom);
   assert.equal(
