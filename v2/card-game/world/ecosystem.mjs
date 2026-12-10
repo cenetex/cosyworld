@@ -4,6 +4,7 @@ import { fateAvatars, humanAvatarIds } from "../human-cast.mjs";
 import { entityActive, packOf, packPeople, packPlaces, packThings } from "../pack-registry.mjs";
 import { usedUp } from "../item-use.mjs";
 import { shieldRecord } from "../guard-shields.mjs";
+import { arcanaLevel } from "./arcana-record.mjs";
 import { itemPlace, rootHolder } from "./items.mjs";
 
 const DONE_LIMIT = 12;
@@ -112,7 +113,7 @@ export function actorEffectiveLevel(s, id) {
   const a = s?.actors?.[id];
   if (!a) return 1;
   if (humanAvatarIds.includes(id)) {
-    const rank = a.arcana?.level ?? 0;
+    const rank = arcanaLevel(s, id);
     return Math.min(LEVEL_CAP, trackLevel(rank));
   }
   const byXp = trackLevel(cappedRank(a.xp || 0));

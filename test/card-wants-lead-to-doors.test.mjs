@@ -77,7 +77,7 @@ function obedientWalk(turns) {
 
 it("a new player who only does what is asked finishes a resident's quest and leaves home", () => {
   const s = obedientWalk(40);
-  expect(recordOf(s, me).callers.length).toBeGreaterThanOrEqual(1);
+  expect(recordOf(s, me).questCount).toBeGreaterThanOrEqual(1);
   expect(s.actors[me].visited.length).toBeGreaterThanOrEqual(3);
 });
 

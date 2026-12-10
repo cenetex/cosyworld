@@ -1016,6 +1016,8 @@ function encounterRecap(world, pack, choice, actor) {
 // Other Talk choices are the action itself. Neither is offered as a card.
 export function packTalkChoice(world, action, { turn = world.turn, topicId } = {}) {
   if (!controlledByHuman(world, action.actor)) return null;
+  const delivered = topicId === undefined && letterDeliveryReply(world, action);
+  if (delivered) return delivered;
   const atTurn = turn === world.turn ? world : { ...world, turn };
   let response = null,
     fullHands = null,
@@ -1063,6 +1065,22 @@ export function packTalkChoice(world, action, { turn = world.turn, topicId } = {
     e.actorId === action.actor && e.targetId === action.target && e.text === text);
   if (text && !fullHands && !(response && heard())) return { replyText: text };
   return response ?? fullHands;
+}
+export const TAURIS_LETTER = "greek-tauris-orestes-lived";
+export const TAURIS_DELIVERY = "greek-tauris-deliver-letter";
+export const TAURIS_RECIPIENT = "greek-electra-aeschylus";
+function letterDeliveryReply(world, { actor, target }) {
+  if (target !== TAURIS_RECIPIENT || world.actors[actor]?.place !== "greek-argive-jury" ||
+    world.actors[target]?.place !== world.actors[actor].place) return null;
+  const turn = world.packs["greek-drama"]?.receipts?.[TAURIS_DELIVERY];
+  const letter = TAURIS_LETTER;
+  const delivery = world.knowledge?.known?.[target]?.[letter];
+  if (!delivery?.teller || delivery.learnedTurn !== turn || delivery.teller === actor ||
+    !world.knowledge.known[actor]?.[letter]) return null;
+  const text = `Electra tells ${nameOf(actor)} that ${nameOf(delivery.teller)} brought her Iphigenia’s word.`;
+  if ((world.log || []).some((e) => e.verb === "talk" && e.actorId === actor &&
+    e.targetId === target && e.text === text)) return null;
+  return { replyText: text };
 }
 export function applyPackChoice(
   world,

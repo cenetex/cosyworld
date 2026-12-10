@@ -110,6 +110,27 @@ describe("hosted voices in the browser", () => {
     );
   });
 
+  it("sends the service's signature for a line of the player's own game", async () => {
+    const calls = [];
+    const fetcher = vi.fn(async (path, init = {}) => {
+      calls.push([path, init.body && JSON.parse(init.body)]);
+      return path === "/auth/account" ? json({ authenticated: true }) : audio();
+    });
+    const signed = { v: 1, sig: "s", claims: { kind: "line", entity: "vale" } };
+    const proof = vi.fn((speaker, text) =>
+      speaker === "vale" && text === "The lamp is steady." ? signed : undefined,
+    );
+    const voices = createHostedVoices({ fetcher, proof });
+    await voices.refresh();
+    await voices.voices.clip("vale", "The lamp is steady.");
+    expect(calls.find(([path]) => path.endsWith("speech"))[1]).toEqual({
+      speaker: "vale",
+      text: "The lamp is steady.",
+      occasion: "quest",
+      signed,
+    });
+  });
+
   it("asks a shared world for a saved scene line", async () => {
     const calls = [];
     const fetcher = vi.fn(async (path, init = {}) => {

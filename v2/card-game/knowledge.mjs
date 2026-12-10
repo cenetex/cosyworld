@@ -318,6 +318,12 @@ function topicFact(world, topic, entry) {
   return fact;
 }
 
+export function restoreTopic(world, topic, listener, entry) {
+  installKnowledge(world);
+  const fact = topicFact(world, topic, entry);
+  if (fact) remember(world, listener, fact, "heard", topic.speaker, entry.seq, entry.turn);
+}
+
 export function readClaim(world, reader, claim, entry) {
   installKnowledge(world);
   const { id, text, ...said } = claim;

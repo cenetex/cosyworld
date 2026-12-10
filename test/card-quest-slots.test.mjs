@@ -102,22 +102,22 @@ describe("resident quests", () => {
     expect(after.actors.vale.xp).toBe(xp);
   });
 
-  it("count toward the Listener's call, and box quests do not", () => {
+  it("count each resolved quest, without credit for a stale box", () => {
     const s = ready();
     holdQuest(s, "vale", newWant("item", "lamp", s.turn), "quest:box:test");
     let after = wait(s);
     expect(sources(after)).toEqual([FROM]);
-    expect(recordOf(after, "vale").calls).toBe(0);
+    expect(recordOf(after, "vale").questCount).toBe(0);
     after = give(after);
-    expect(recordOf(after, "vale").calls).toBe(1);
+    expect(recordOf(after, "vale").questCount).toBe(1);
   });
 
-  it("stop counting at three", () => {
+  it("carries old favor progress into the new quest total", () => {
     const s = ready();
     s.actors.vale.arcana = { proved: [], did: [], calls: CALLS };
     const after = give(s);
     expect(sources(after)).not.toContain(FROM);
-    expect(recordOf(after, "vale").calls).toBe(3);
+    expect(recordOf(after, "vale").questCount).toBe(4);
     const bad = structuredClone(after);
     bad.actors.vale.arcana.calls = 4;
     expect(() => validateWorld(bad)).toThrow();

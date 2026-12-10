@@ -589,7 +589,10 @@ export function validateWorld(s) {
       (e.rest !== undefined && (e.rest !== "long" || e.verb !== "wait")) ||
       (e.sleep !== undefined && (e.sleep !== true || e.verb !== "wait")) ||
       (e.dream !== undefined &&
-        (!DREAMS.includes(e.dream) || e.rest !== "long")) ||
+        (e.dream === "reading"
+          ? e.verb !== "accept" || !humanAvatar(e.actorId) || e.generated ||
+            !Array.isArray(e.witnesses) || e.witnesses.length !== 1 || e.witnesses[0] !== e.actorId
+          : !DREAMS.includes(e.dream) || e.rest !== "long")) ||
       (e.woke !== undefined &&
         (!WAKE_REASONS.includes(e.woke) || e.verb !== "wait")) ||
       (e.guards !== undefined &&

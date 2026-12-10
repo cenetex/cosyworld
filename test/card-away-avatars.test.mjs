@@ -42,7 +42,7 @@ describe("an away avatar pursues its person's held quests", () => {
     expect(Object.keys(world.actors.mara.closed)).toEqual(["quest:box:x"]);
     expect(plays(world, "mara").map((e) => e.verb)).toEqual(["move", "take", "move", "give"]);
   });
-  it("counts a resident's quest toward the Listener", () => {
+  it("earns a quest level for the away traveler's seat", () => {
     let world = fresh();
     world.actors.mara.place = "pond";
     world.items.cloth.holder = "mara";
@@ -50,7 +50,7 @@ describe("an away avatar pursues its person's held quests", () => {
     world.actors.mara.want = giveQuest("keeper", "quest:from:keeper");
     world = waitFor(world);
     expect(world.items.cloth.holder).toBe("keeper");
-    expect(world.actors.mara.arcana.callers).toEqual(["keeper"]);
+    expect(world.actors.mara.arcana).toMatchObject({ questCount: 1, readings: 0 });
   });
   it("walks home when it holds no quest", () => {
     let world = fresh();

@@ -1,5 +1,5 @@
 import { solarForm } from "./solar-forms.mjs";
-import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, nativeDisclosure, sceneChanges, corpseAt, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine, isForm, packOf, artBack, artShape } from "./rules.mjs";
+import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, nativeDisclosure, LISTENER, sceneChanges, corpseAt, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine, isForm, packOf, artBack, artShape } from "./rules.mjs";
 
 import { daylightBackdrop, locationDaylight } from "./daylight.mjs";
 import { avatarImage } from "./scarves.mjs";
@@ -308,6 +308,12 @@ const showsOnStage = (world, id, here) =>
   !playerGraveArt(world, id) &&
   (id === currentActor(world) || !shadeUnseen(world, id) || corpseAt(world, id, here));
 
+export function listenerInDream(world) {
+  const traveler = world.actors[currentActor(world)];
+  return traveler.sleeping && traveler.arcana?.spread?.some((slot) => slot.dream && slot.choice)
+    ? LISTENER : null;
+}
+
 // Seats follow the cast, so a reply never pushes another character off stage.
 export function sceneCast(
   world,
@@ -317,9 +323,11 @@ export function sceneCast(
   const here = world.actors[currentActor(world)].place;
   const known = recordedCast ? null : new Set(knownActors(world));
   const traveler = currentActor(world);
-  const reader = known && (listenerDeal(world, traveler) ?? listenerOffer(world, traveler))?.actorId;
+  const dreamReader = listenerInDream(world);
+  const reader = dreamReader || (known &&
+    (listenerDeal(world, traveler) ?? listenerOffer(world, traveler))?.actorId);
   const present =
-    recordedCast ||
+    dreamReader ? [traveler, dreamReader] : recordedCast ||
     personIds.filter(
       (id) =>
         (known.has(id) || id === reader || corpseAt(world, id, here)) &&

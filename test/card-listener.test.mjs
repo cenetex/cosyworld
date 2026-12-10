@@ -57,7 +57,7 @@ describe("the Listener", () => {
   });
 
   it("is met where it appears in a world still keeping its opening ledger", () => {
-    let world = call(reload(journeyWorlds(questCards).met));
+    let world = call(reload(journeyWorlds(questCards).told));
     expect(world.opening.met[ID]).toBeUndefined();
     world = wait(world);
     expect(world.actors[ID].place).toBe(world.actors.vale.place);

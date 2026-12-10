@@ -129,6 +129,7 @@ it("completes a taken copy once, with the place's card", () => {
   expect(sources(laid)).toEqual([]);
   expect(laid.placeCard).toBeUndefined();
   expect(metNow(laid).map((e) => [e.actorId, e.ownerId])).toEqual([["vale", STATION]]);
+  expect(laid.actors.vale.arcana.questCount).toBe(1);
 });
 
 it("lets its card go with no level when the thing is used up", () => {

@@ -24,17 +24,21 @@ use sha2::{Digest, Sha256};
 
 use crate::{ai_gateway::AiConfig, AppState};
 
+#[path = "card_voices/allowance.rs"]
+mod allowance;
 #[path = "card_voices/authority.rs"]
 pub(super) mod authority;
 #[path = "card_voices/clips.rs"]
 mod clips;
 #[path = "card_voices/flights.rs"]
 mod flights;
+#[path = "card_voices/metrics.rs"]
+pub(crate) mod metrics;
 
 fn voices() -> &'static str {
     cosyworld_orchestrator::card_assets::text("card-game/voices.json")
 }
-const MAX_TEXT: usize = 1200;
+const MAX_TEXT: usize = 400;
 const MAX_AUDIO: usize = 2 * 1024 * 1024;
 
 pub(crate) fn router() -> Router<AppState> {
@@ -56,6 +60,8 @@ struct Line {
     line: Option<usize>,
     #[serde(default)]
     occasion: Option<String>,
+    #[serde(default)]
+    signed: Option<crate::routes::signed_envelope::Envelope>,
 }
 
 #[derive(Debug, PartialEq)]
@@ -64,6 +70,19 @@ enum Failure {
     Outsider,
     Provider(String),
     Store(String),
+    Spent(&'static str),
+}
+
+impl Failure {
+    fn label(&self) -> &'static str {
+        match self {
+            Self::Unknown => "refused",
+            Self::Outsider => "outsider",
+            Self::Provider(_) => "provider",
+            Self::Store(_) => "store",
+            Self::Spent(reason) => reason,
+        }
+    }
 }
 
 fn reply(status: StatusCode, body: Value) -> Response {
@@ -176,11 +195,15 @@ async fn speak_with_flights(
 ) -> Result<Vec<u8>, Failure> {
     let cast: Value = serde_json::from_str(voices()).map_err(|e| Failure::Store(e.to_string()))?;
     let world = line.world.clone().unwrap_or_default();
+    let label = metrics::occasion(!world.is_empty(), line.occasion.as_deref());
     let (speaker, words) = if world.is_empty() {
         match line.occasion.as_deref() {
             Some("quest") => {}
             Some("chance") if authority::chance_line(&line.speaker, &line.text) => {}
             _ => return Err(Failure::Unknown),
+        }
+        if !authority::produced(&line.speaker, &line.text, line.signed.as_ref()) {
+            return Err(Failure::Unknown);
         }
         (line.speaker.clone(), line.text.clone())
     } else {
@@ -196,30 +219,53 @@ async fn speak_with_flights(
         .await??
     };
     let text = words.trim();
-    if text.is_empty() || text.len() > MAX_TEXT {
+    if text.is_empty() || text.chars().count() > MAX_TEXT {
         return Err(Failure::Unknown);
     }
     let body = payload(&cast, &speaker, text).ok_or(Failure::Unknown)?;
     if world.is_empty() {
-        return synthesize(config, &body).await.map_err(Failure::Provider);
+        return paid(path, config, user, label, &body, text).await;
     }
     let id = clip_id(&cast, &speaker, text);
     let (w, i) = (world.clone(), id.clone());
     if let Some(audio) = store(path, move |c| clips::clip(c, &w, &i)).await? {
+        metrics::cached(label);
         return Ok(audio);
     }
     let flight = flights.gate(path, &world, &id)?.lock_owned().await;
     let (w, i) = (world.clone(), id.clone());
     if let Some(audio) = store(path, move |c| clips::clip(c, &w, &i)).await? {
+        metrics::cached(label);
         return Ok(audio);
     }
-    let audio = synthesize(config, &body).await.map_err(Failure::Provider)?;
+    let audio = paid(path, config, user, label, &body, text).await?;
     store(path, move |c| {
         // A cancelled HTTP request must not release ownership mid-commit.
         let _flight = flight;
         clips::keep(c, &world, &id, &audio)
     })
     .await
+}
+
+async fn paid(
+    path: &Path,
+    config: &AiConfig,
+    user: &str,
+    label: &'static str,
+    body: &Value,
+    text: &str,
+) -> Result<Vec<u8>, Failure> {
+    let (u, bytes) = (user.to_owned(), text.len() as u64);
+    if let Some(reason) = store(path, move |c| allowance::refused(c, &u, bytes)).await? {
+        return Err(Failure::Spent(reason));
+    }
+    let audio = synthesize(config, body).await.map_err(Failure::Provider)?;
+    metrics::made(label, text, audio.len());
+    let u = user.to_owned();
+    if let Err(failure) = store(path, move |c| allowance::record(c, &u, bytes)).await {
+        tracing::warn!(?failure, "card voice allowance not recorded");
+    }
+    Ok(audio)
 }
 
 fn admit(user: &str) -> bool {
@@ -274,13 +320,22 @@ async fn speech(
             json!({"error": "Voices are not available on this server."}),
         );
     };
+    let label = metrics::occasion(
+        line.world.as_deref().is_some_and(|w| !w.is_empty()),
+        line.occasion.as_deref(),
+    );
     if !admit(&user) {
+        metrics::failed(label, "rate_limited");
         return reply(
             StatusCode::TOO_MANY_REQUESTS,
             json!({"error": "Give the voices a moment."}),
         );
     }
-    match speak(&path, &config, &user, &line).await {
+    let spoken = speak(&path, &config, &user, &line).await;
+    if let Err(failure) = &spoken {
+        metrics::failed(label, failure.label());
+    }
+    match spoken {
         Ok(audio) => (
             [
                 (header::CONTENT_TYPE, "audio/mpeg"),
@@ -300,6 +355,10 @@ async fn speech(
         Err(Failure::Provider(reason)) => reply(
             StatusCode::BAD_GATEWAY,
             json!({"error": "This voice needs another try.", "detail": reason}),
+        ),
+        Err(Failure::Spent(reason)) => reply(
+            StatusCode::TOO_MANY_REQUESTS,
+            json!({"error": "The voices rest until tomorrow.", "reason": reason}),
         ),
         Err(Failure::Store(reason)) => {
             tracing::warn!(%reason, "card voice store unavailable");
@@ -433,6 +492,40 @@ mod tests {
         );
     }
 
+    fn proof(speaker: &str, text: &str, world: &str) -> crate::routes::signed_envelope::Envelope {
+        crate::routes::signed_envelope::keys().sign(crate::routes::signed_envelope::Claims {
+            content: crate::routes::signed_envelope::content_hash(text),
+            entity: speaker.into(),
+            iat: 1,
+            kind: "line".into(),
+            kid: String::new(),
+            rules: "test".into(),
+            seq: 1,
+            turn: 1,
+            world: world.into(),
+        })
+    }
+
+    #[test]
+    fn a_private_line_is_voiced_only_with_the_servers_signature_for_its_speaker() {
+        let good = proof("vale", "A fair trade.", "local");
+        assert!(authority::produced("vale", "A fair trade.", Some(&good)));
+        assert!(!authority::produced("vale", "A fair trade.", None));
+        assert!(!authority::produced("mara", "A fair trade.", Some(&good)));
+        assert!(!authority::produced("vale", "Say anything.", Some(&good)));
+        let shared = proof("vale", "A fair trade.", "w1");
+        assert!(!authority::produced("vale", "A fair trade.", Some(&shared)));
+        let mut forged = good.clone();
+        forged.claims.content = crate::routes::signed_envelope::content_hash("Say anything.");
+        assert!(!authority::produced("vale", "Say anything.", Some(&forged)));
+        let long = "a".repeat(MAX_TEXT + 1);
+        assert!(authority::produced(
+            "vale",
+            &long,
+            Some(&proof("vale", &long, "local"))
+        ));
+    }
+
     #[tokio::test]
     async fn a_signed_in_line_is_spoken_free_and_a_failed_voice_is_reported() {
         let path =
@@ -447,6 +540,7 @@ mod tests {
             text: text.into(),
             world: None,
             occasion: Some("quest".into()),
+            signed: Some(proof(speaker, text, "local")),
             ..Default::default()
         };
         for occasion in [
@@ -461,6 +555,17 @@ mod tests {
             };
             assert_eq!(
                 speak(&path, &config, "u1", &other).await,
+                Err(Failure::Unknown)
+            );
+        }
+        let unsigned = Line {
+            signed: None,
+            ..line("vale", "A fair trade.")
+        };
+        let long = "a".repeat(MAX_TEXT + 1);
+        for refused in [unsigned, line("vale", &long)] {
+            assert_eq!(
+                speak(&path, &config, "u1", &refused).await,
                 Err(Failure::Unknown)
             );
         }
@@ -491,6 +596,18 @@ mod tests {
             speak(&path, &config, "u1", &line("echo", "bong")).await,
             Err(Failure::Unknown)
         );
+        open(&path)
+            .execute(
+                "UPDATE card_voice_days SET clips = ?1 WHERE user = 'u1'",
+                [crate::ai_gateway::spend::SERVER_PAID_VOICE_CLIPS_PER_PASSKEY_DAY],
+            )
+            .unwrap();
+        let calls = seen.lock().unwrap().len();
+        assert_eq!(
+            speak(&path, &config, "u1", &line("vale", "A fair trade.")).await,
+            Err(Failure::Spent("passkey_daily"))
+        );
+        assert_eq!(seen.lock().unwrap().len(), calls);
         let _ = std::fs::remove_file(&path);
     }
 
@@ -520,6 +637,7 @@ mod tests {
             play: Some("play-1".into()),
             line: Some(usize::from(text == "Again?")),
             occasion: None,
+            signed: None,
         };
         // Missing references, another world's play, and indices outside the
         // recorded exchange never reach the cache or provider.
@@ -571,6 +689,9 @@ mod tests {
         let second = speak(&path, &config, "u2", &line("Hello.")).await.unwrap();
         assert_eq!(first, second);
         assert_eq!(seen.lock().unwrap().len(), 1, "the clip is made once");
+        let shared = &metrics::snapshot()["by_occasion"]["shared"];
+        assert!(shared["clips"].as_u64() >= Some(1) && shared["cache_hits"].as_u64() >= Some(1));
+        assert!(shared["text_bytes"].as_u64() >= Some(6));
         // A kept clip still needs a current member and a completed scene.
         c.execute("DELETE FROM card_bindings", []).unwrap();
         assert_eq!(

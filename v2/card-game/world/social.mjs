@@ -26,6 +26,7 @@ import { routeBetween as routeBetweenDefault } from "./routing.mjs";
 import { keptByOffice, officePrice } from "./watch.mjs";
 import { claimsOffice, crownCarried, heldCrown } from "./office.mjs";
 import { claimsHeirloom } from "./heirloom.mjs";
+import { letterTalkOpen } from "./talk-knowledge.mjs";
 
 const ids = Object.keys(things);
 const actorIds = [...Object.keys(forest.people), ...packActorIds];
@@ -300,6 +301,7 @@ function talkOpen(world, actor, target, here, entry) {
       !(world.gateOpen?.[here] || []).includes(actor) &&
       kingTrusts(world, target, actor)) ||
     freshPackTalk(world, actor, target, entry) ||
+    letterTalkOpen(world, actor, target) ||
     Boolean(
       recitalContext(world, packDefinitions, target)?.stanzas?.some(
         (s) => s.turn > entry.turn,

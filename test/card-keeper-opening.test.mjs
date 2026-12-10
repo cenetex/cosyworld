@@ -151,7 +151,7 @@ test("quiet selection completes an already-docked ship exactly once before learn
   assert.equal(s.turn, turn);
   assert.deepEqual([s.actors.keeper.completedQuest.by, s.actors.keeper.completedQuest.turn], ["vale", turn]);
   assert.equal(levelFor(s.actors.keeper.xp), 2);
-  assert.equal(recordOf(s, "vale").calls, 1);
+  assert.equal(recordOf(s, "vale").questCount, 1);
   assert.equal(s.actors.keeper.trust.vale, 1);
   assert(!knowsFact(s, "vale", fact));
   assert.equal(tableQuest(s, "vale", "keeper").quest.completed.by, "vale");
@@ -181,7 +181,7 @@ test("known helpers receive shared credit without being named as the caller", ()
   choose(s, "cloth");
   assert.equal(s.actors.keeper.completedQuest.by, "vale");
   assert.deepEqual(met(s).map((e) => e.actorId), ["vale"]);
-  assert.equal(recordOf(s, "mara").calls, 1);
+  assert.equal(recordOf(s, "mara").questCount, 1);
   assert.equal(s.actors.keeper.trust.mara, 1);
   assert.equal(levelFor(s.actors.keeper.xp), 2);
 });

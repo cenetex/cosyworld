@@ -1224,11 +1224,13 @@ function avatarStack(id) {
       shown: id === LISTENER_CARD || questOpen === id || Boolean(questEntry(id)?.quest.atCall) ||
         expandedHolders.has(tableOwner(id, world, actor)),
     };
-  if (isQuestId(id) || isTarotKey(id))
+  if (isQuestId(id) || isTarotKey(id)) {
+    const quest = questEntry(id)?.quest, dreaming = quest?.dream && quest.choice;
     return questStack(ownQuestIds(), id, {
-      open: avatarFan === "quests", chosen: questOpen === id, expanded: expandedHolders.has(actor),
+      open: dreaming || avatarFan === "quests", chosen: questOpen === id, expanded: dreaming || expandedHolders.has(actor),
       extra: Math.max(0, visibleQuests().filter((q) => q.kind !== "arcanum").length - 1),
     });
+  }
   if (!(things[id] && rootHolder(world, id) === actor)) return null;
   const chosen = selected.includes(id),
     rest = availableCards(world).filter(

@@ -9,6 +9,11 @@ use std::{
 use tokio::time::Instant;
 
 pub(super) const SERVER_PAID_DAILY_LIMIT_USD: f64 = 20.0;
+pub(crate) const SERVER_PAID_VOICE_SHARE: f64 = 1.0 / 3.0;
+pub(crate) const SERVER_PAID_VOICE_DAILY_LIMIT_USD: f64 =
+    SERVER_PAID_DAILY_LIMIT_USD * SERVER_PAID_VOICE_SHARE;
+pub(crate) const SERVER_PAID_VOICE_USD_PER_TEXT_BYTE: f64 = 50.0 / 1_000_000.0;
+pub(crate) const SERVER_PAID_VOICE_CLIPS_PER_PASSKEY_DAY: u64 = 60;
 const SERVER_PAID_USAGE_CACHE_TTL: Duration = Duration::from_secs(15);
 const SERVER_PAID_USAGE_CACHE_HEADROOM_USD: f64 = 1.0;
 // Reservations are held in memory per server key. Estimates are deliberately

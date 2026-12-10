@@ -12,7 +12,7 @@ import { createPreferredLocationsView } from "./preferred-locations-view.mjs";
 import { crossedPortraitTier } from "./rarity-portraits.mjs";
 import { cardLevel } from "./rarity.mjs";
 import { currentActor, heldItem, nameOf, placeText } from "./rules.mjs";
-import { lampLitHere, sceneCast, sceneStaging, stageOf } from "./scene.mjs";
+import { lampLitHere, listenerInDream, sceneCast, sceneStaging, stageOf } from "./scene.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { renderStageLight } from "./stage-light-view.mjs";
 import {
@@ -152,7 +152,8 @@ export function createStageView({
       currentActor(world),
       !reviewing && scene.locationId === placeHere() && !cardIsCovered(scene.locationId),
     );
-    scene.slots = revealedStage({ cast: sceneCast(world) }, cardIsCovered).cast;
+    const dreamReader = listenerInDream(world);
+    scene.slots = revealedStage({ cast: sceneCast(world) }, (id) => id !== dreamReader && cardIsCovered(id)).cast;
     stage.dataset.placeCovered = String(cardIsCovered(scene.locationId));
     stage.dataset.presentedRevision = String(world.revision);
     const img = backdrop;

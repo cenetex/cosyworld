@@ -59,7 +59,7 @@ import {
 } from "./knowledge.mjs";
 import { readBook, residentRead, settleClaims } from "./claims.mjs";
 import {
-  dropQuest,
+  completeBoxQuest, dropQuest,
   holdQuest,
   heldOf,
   releaseQuest,
@@ -203,8 +203,10 @@ export { atticInterior, movesTo };
 import { boxIdOpen, creditOpened } from "./world/boxes.mjs";
 import {
   acceptTarot,
+  arcanaLevel,
   discardTarot,
   dreamCard,
+  offerDreamReading,
   settleArcana,
 } from "./world/arcana.mjs";
 import { homeOf, restsAt } from "./world/home.mjs";
@@ -339,6 +341,9 @@ export function wantAPI(s) {
     player: (id) => id === currentActor(s) || heldByHuman(s, id),
     dreamCard: (actor) => dreamCard(s, actor),
     card: (owner, want) => questFor(s, owner, want),
+    levelUp: (id) => addLog(s, "World", `${nameOf(id)} reaches level ${arcanaLevel(s, id)}. Sleep to meet the Listener.`, {
+      kind: "narration", actorId: id, cast: [id], witnesses: [id], consequence: true,
+    }),
     log: (actor, want, owner) =>
       addLog(
         s,
@@ -498,7 +503,7 @@ export function holdChoice(s, actor, choice) {
   settleHeldItems(s);
   settleLamp(s);
   settleCrossingUnlocks(s, sensesFor(s));
-  creditOpened(before, s, actor);
+  creditOpened(before, s, actor, (id, box) => completeBoxQuest(s, id, box, wantAPI(s)));
   dropOpenedBoxQuests(s);
   wakeSleepers(s, before, [], { addLog, wantAPI });
   settleArcana(s, actor, before.eventSeq ?? before.log.length, (text, detail) =>
@@ -712,6 +717,8 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
         ...(a.sleep ? { sleep: true } : {}),
       });
       if (learningStart) recordLearning(s, a, learningStart, s.log.at(-1));
+      if (!asleep && a.sleep && s.actors[a.actor].sleeping)
+        offerDreamReading(s, a.actor, (line, detail) => addLog(s, "World", line, detail));
     }
     return;
   }
@@ -1178,8 +1185,7 @@ export function play(
   )
     startAttend(next, exact.target);
   settleGuardService(next, s, actor);
-  // A box this play opened pays one XP, once per avatar per box (rules 133).
-  creditOpened(s, next, actor);
+  creditOpened(s, next, actor, (id, box) => completeBoxQuest(next, id, box, wantAPI(next)));
   const arrivedToAct = (id) => {
     const w = next.actors[id]?.want;
     return exact.kind === "accompany" && w && ((w.kind === "person" && w.step?.verb === "talk" && next.actors[w.target]?.place === next.actors[id].place) || (w.kind === "item" && w.step?.verb === "give" && rootHolder(next, nearbyWantedItem(next, id, w)) === id && next.actors[w.step.to]?.place === next.actors[id].place));
@@ -1304,7 +1310,8 @@ export function play(
   // Solo sleep advances until a wake, a refused play, or the sleep cap.
   let slept = next;
   if (!s.actors[actor].sleeping && !sharedEnabled(next))
-    for (let i = 0; i < SLEEP_TURNS && slept.actors[actor].sleeping; i++) {
+    for (let i = 0; i < SLEEP_TURNS && slept.actors[actor].sleeping &&
+      !slept.actors[actor].arcana?.spread?.some((slot) => slot.choice && slot.dream); i++) {
       const on = play(
         slept,
         legalActions(slept, actor).find((a) => a.sleep),

@@ -19,7 +19,7 @@ function lampWanted() {
 }
 
 describe("a resident's card completed by a player", () => {
-  it("names its owner and counts toward the Listener's call without Accept", () => {
+  it("names its owner and grants quest progress without Accept", () => {
     const s = give(talk(lampWanted()));
     expect(met(s)).toEqual(
       expect.arrayContaining([
@@ -27,7 +27,7 @@ describe("a resident's card completed by a player", () => {
         expect.objectContaining({ actorId: "vale", ownerId: "moth" }),
       ]),
     );
-    expect(recordOf(s, "vale")).toMatchObject({ calls: 1, callers: ["moth"] });
+    expect(recordOf(s, "vale")).toMatchObject({ questCount: 1 });
     expect(s.actors.moth.trust.vale).toBeGreaterThan(0);
   });
 
@@ -38,7 +38,7 @@ describe("a resident's card completed by a player", () => {
         .filter((e) => e.ownerId === "moth")
         .map((e) => [e.actorId, e.ownerId]),
     ).toEqual([["moth", "moth"]]);
-    expect(recordOf(s, "vale").calls).toBe(0);
+    expect(recordOf(s, "vale").questCount).toBe(0);
   });
 
   it("completes a taken copy once, with its owner's card", () => {
@@ -48,6 +48,6 @@ describe("a resident's card completed by a player", () => {
     expect(met(s).filter((e) => e.actorId === "vale")).toEqual([
       expect.objectContaining({ ownerId: "moth" }),
     ]);
-    expect(recordOf(s, "vale")).toMatchObject({ calls: 1, callers: ["moth"] });
+    expect(recordOf(s, "vale")).toMatchObject({ questCount: 1 });
   });
 });

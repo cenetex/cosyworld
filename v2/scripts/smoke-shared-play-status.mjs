@@ -148,15 +148,9 @@ async function check(width) {
     if (!(await wait.isVisible()))
       await selectCard(page, "vale", { touch: width === 390 });
     await wait.waitFor();
-    // Vale again after a Wait offers Sleep; letting go brings back Wait.
-    for (
-      let tries = 0;
-      tries < 5 && (await wait.getAttribute("aria-label")) === "Sleep";
-      tries++
-    ) {
+    if ((await wait.getAttribute("aria-label")) === "Sleep") {
       await selectCard(page, "vale", { touch: width === 390 });
       await selectCard(page, "vale", { touch: width === 390 });
-      await readyActionButton(page, "wait").waitFor();
     }
     await readyActionButton(page, "wait").waitFor();
     assert.equal(await wait.getAttribute("aria-label"), "Wait");
@@ -249,6 +243,7 @@ async function check(width) {
     await page.keyboard.press("Escape");
     queue = [];
     history = [{ play: key, room: "station", lines: [] }];
+    await seenByPage();
     assert.equal(world.turn, 1);
 
     await chooseWait();

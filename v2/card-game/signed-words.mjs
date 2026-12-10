@@ -68,6 +68,9 @@ export function rememberSigned(response, storage = localStorage) {
   return response;
 }
 
+export const signedLine = (speaker, text, storage = localStorage) =>
+  load(storage).get(key("line", speaker, text));
+
 export function signedMemoryLine({ actorId, text, turn }, storage = localStorage) {
   const map = load(storage), latest = key("line", actorId, text);
   const proof = map.get(latest);

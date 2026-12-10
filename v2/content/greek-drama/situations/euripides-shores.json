@@ -150,10 +150,13 @@
       "on": "talk",
       "humanOnly": true,
       "text": "Electra hears that Iphigenia lives and that Orestes left the Taurian altar alive. She thanks you for carrying her sister’s word across the sea.",
+      "textTemplate": "Electra thanks {actor} for carrying Iphigenia’s word across the sea. Orestes left the Taurian altar alive.",
       "requires": [
+        { "kind": "receipt", "choiceId": "greek-tauris-entrust-letter" },
         {
-          "kind": "receipt",
-          "choiceId": "greek-tauris-entrust-letter"
+          "kind": "knows",
+          "topic": "greek-tauris-orestes-lived",
+          "role": "actor"
         }
       ],
       "effects": [

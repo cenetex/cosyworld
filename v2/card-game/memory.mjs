@@ -279,6 +279,7 @@ export function validInnerLife(life, turn) {
             m.turn <= turn &&
             (moments === life.dreams
               ? (m.card === undefined || isArcanum(m.card)) &&
+                (m.locked === undefined || (m.locked === true && isArcanum(m.card))) &&
                 (text(m.text, 400) || (m.card !== undefined && m.text === null))
               : text(m.text, 400)) &&
             (index === 0 || moments[index - 1].turn < m.turn),

@@ -249,9 +249,9 @@ describe("a fresh world to the first level", () => {
     ]);
     expect(w.met.actors.vale.closed["quest:from:moth"][1]).toContain("lamp");
   });
-  it("levels by cards, not by a long rest at home", () => {
-    expect(levelOf(w.met, "vale")).toBe(0);
-    expect(levelOf(w.levelled, "vale")).toBe(0);
+  it("awards level one on quest completion and offers a reading on sleep", () => {
+    expect(levelOf(w.met, "vale")).toBe(1);
+    expect(levelOf(w.levelled, "vale")).toBe(1);
     expect(w.levelled.actors.vale.place).toBe("attic");
   });
 });
