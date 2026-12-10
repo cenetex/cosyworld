@@ -39,6 +39,7 @@ import { carried as carriedItems, hasTravelLight, heldMatch } from "./items.mjs"
 import { pathIsLit } from "./trail-light.mjs";
 import { isDoomCard } from "./prophecy.mjs";
 import { dayOf, hear } from "./rumours.mjs";
+import { isNight } from "../level-tiers.mjs";
 import { rollDepthLoot, scatterPackLootTables } from "./loot.mjs";
 import { raiseItemLevel } from "./ecosystem.mjs";
 
@@ -413,6 +414,11 @@ function previousRoom(exp) {
   return exp.depth === 1 ? exp.from : exp.stops[exp.depth - 2].room;
 }
 
+function seesEntrance(s, actor, exp) {
+  return exp.depth === 1 && exp.from !== FAR_BANK && isNight(s) &&
+    pathIsLit(s, exp.from) && entityActive(s, exp.from) && humanRoomAvailable(s, actor, exp.from);
+}
+
 export function journeyWays(s, actor) {
   const here = s.actors?.[actor]?.place;
   if (here === LANDING || here === FAR_BANK) return riverVoyages(s, here, actor).map(({ target }) => target);
@@ -426,7 +432,7 @@ export function journeyWays(s, actor) {
       .map((door) => door.to);
   }
   const previous = previousRoom(exp);
-  const canBacktrack = exp.spread && exp.depth > 1 && humanRoomAvailable(s, actor, previous);
+  const canBacktrack = seesEntrance(s, actor, exp) || (exp.spread && exp.depth > 1 && humanRoomAvailable(s, actor, previous));
   const next = layer.monsterCleared ? exp.stops[exp.depth]?.room : null;
   return [
     ...((exp.from === FAR_BANK || atWayOut(exp, layer)) ? [exp.from] : []),
@@ -736,6 +742,17 @@ function* journeyChoices(s, actor, offer) {
   const plays = journeyPlays(s, actor, offer, towardLight);
   const dark = !hasTravelLight(s, actor);
   for (const play of plays) {
+    if (exp && exp.from !== s.actors[actor].place && ["enter", "enter-aether"].includes(play.phase)) {
+      const label = `End the journey from ${nameOf(exp.from)}`;
+      yield {
+        play: {
+          ...offer("expedition", actor, null, play.target, label, play.cards),
+          label, phase: "end-journey", key: `expedition:end:${actor}:${exp.from}:${play.target}`,
+        },
+        stop: null, needsLamp: false,
+      };
+      continue;
+    }
     const invite = play.phase === "enter" || (play.phase === "descend" && !aetherRoom(play.target));
     const stop = invite ? arrivalStop(s, actor, play) : null;
     if (stop && !humanRoomAvailable(s, actor, stop.room)) continue;
@@ -803,6 +820,8 @@ export function wildernessDoorNeedsLamp(s, actor, destination) {
   const door = wildernessDoor(here, destination);
   if (!door || hasTravelLight(s, actor) || !doorOpen(s, door, actor) ||
       s.standoffs?.some((fight) => fight.location === here)) return false;
+  const exp = activeExpedition(s, actor);
+  if (exp && exp.from !== here) return false;
   const stop = arrivalStop(s, actor, { phase: "enter", target: destination });
   return humanRoomAvailable(s, actor, stop.room) && !pathIsLit(s, stop.room);
 }
@@ -874,7 +893,7 @@ function journeyPlays(s, actor, offer, towardLight) {
     out.push(...woodlandPlays(s, actor, exp, door, offer));
   }
   const previous = previousRoom(exp);
-  if (towardLight.includes(previous) && !out.some((play) => play.phase === "backtrack")) {
+  if ((seesEntrance(s, actor, exp) || towardLight.includes(previous)) && !out.some((play) => play.phase === "backtrack")) {
     const label = `Return to ${nameOf(previous)}`;
     out.push({ ...offer("expedition", actor, null, previous, label, [previous]), phase: "backtrack", label });
   }
@@ -951,6 +970,11 @@ export function applyWildernessAction(s, a, { transfer }) {
   const who = nameOf(actor);
   const rescue = rescueAt(s, actor);
 
+  if (a.phase === "end-journey") {
+    const origin = w.active[actor].from;
+    delete w.active[actor];
+    return `${who} ends the journey from ${nameOf(origin)}.`;
+  }
   if (a.phase === "pay-ferry") {
     scatterOffering(s, FARE, actor);
     moveActor(s, actor, FAR_BANK);
