@@ -73,6 +73,14 @@ const PROTECTED_DROP_ITEMS = new Set([PROVISIONS_ID, "lamp", "oil", "bell", "clo
 
 export const isWildernessRoom = (id) => Boolean(id && packPlaces[id]?.packId === "wilderness");
 export const isWildernessMonster = (id) => WILDERNESS_MONSTER_IDS.has(id);
+const companion = (s, id, room) => Boolean(s.invitedPlaces?.[id]?.includes(room));
+
+export function wildFoe(s, actor, others) {
+  if (!isWildernessMonster(actor)) return null;
+  const here = s.actors[actor]?.place;
+  const guard = (id) => isWildernessMonster(id) && !companion(s, id, here);
+  return companion(s, actor, here) ? others.find(guard) : others.find((id) => !guard(id));
+}
 export const isRoadPlace = (id) => Boolean(id && Array.isArray(packPlaces[id]?.road));
 
 export function itemWildernessDepth(itemId) {
@@ -494,6 +502,7 @@ function summonLayerMonster(s, layer) {
     if (
       otherId !== layer.monster &&
       s.actors?.[otherId]?.place === layer.room &&
+      !companion(s, otherId, layer.room) &&
       !inStandoff(s, otherId)
     ) {
       const home = packPeople[otherId]?.home;
@@ -524,7 +533,6 @@ export function settleTolls(s) {
     layer.monsterCleared = true;
     keepInWilderness(s, gift, tierOf(layer.depth));
     useUp(s, gift, packThings[gift]?.holder ?? layer.room);
-    dismissLayerMonster(s, layer.monster);
   }
 }
 
@@ -671,36 +679,41 @@ function fightOffer(s, actor, here, layer, offer) {
 }
 
 // Actions offered at an open door and inside active wilderness expeditions.
-export function wildernessActions(s, actor, offer, company = []) {
+
+export function wildernessActions(s, actor, offer, company = [], stays = () => false) {
   const plays = journeyPlays(s, actor, offer);
+  const willing = company.filter(
+    (id) => !stays(id) || (isWildernessMonster(id) && (s.actors[id].trust?.[actor] ?? 0) > 0),
+  );
   const party = plays
     .filter((play) => play.phase === "enter" || (play.phase === "descend" && !aetherRoom(play.target)))
-    .flatMap((play) =>
-      company.map((id) => {
+    .flatMap((play) => {
+      const stop = arrivalStop(s, actor, play);
+      return willing.filter((id) => stop.monsterCleared || stop.monster !== id).map((id) => {
         const ask = offer(
           "accompany",
           actor,
           null,
           id,
-          `${nameOf(actor)} asks ${nameOf(id)} to come into ${nameOf(arrivalRoom(s, actor, play))}.`,
+          `${nameOf(actor)} asks ${nameOf(id)} to come into ${nameOf(stop.room)}.`,
           [id, play.target],
         );
-        ask.destination = arrivalRoom(s, actor, play);
+        ask.destination = stop.room;
         ask.phase = play.phase;
         ask.key += `:${play.target}`;
         return ask;
-      }),
-    );
+      });
+    });
   return [...plays, ...party];
 }
 
-function arrivalRoom(s, actor, play) {
-  if (play.phase !== "enter") return play.target;
-  const from = s.actors[actor].place;
+function arrivalStop(s, actor, play) {
   const kept = activeExpedition(s, actor);
-  if (kept?.from === from) return currentExpeditionLayer(s, actor).room;
+  if (play.phase !== "enter") return kept.stops[kept.depth];
+  const from = s.actors[actor].place;
+  if (kept?.from === from) return currentExpeditionLayer(s, actor);
   const door = wildernessDoor(from, play.target);
-  return makeJourney(s, actor, from, play.target, orbsLaid(s, door), door?.journey).stops[0].room;
+  return makeJourney(s, actor, from, play.target, orbsLaid(s, door), door?.journey).stops[0];
 }
 
 function journeyPlays(s, actor, offer) {
@@ -905,7 +918,7 @@ export function applyWildernessAction(s, a, { transfer }) {
       for (const [id, other] of Object.entries(s.actors || {})) {
         if (
           !fighters.includes(id) &&
-          !isWildernessMonster(id) &&
+          (!isWildernessMonster(id) || companion(s, id, layer.room)) &&
           other.place === layer.room &&
           entityActive(s, id) &&
           !inStandoff(s, id) &&
