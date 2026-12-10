@@ -5,7 +5,7 @@ use super::{
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
 
-const CARD: &str = "grave-greek-polynices-shade";
+pub(super) const CARD: &str = "grave-greek-polynices-shade";
 const ASH_SPEAR: &str = "greek-guards-spear";
 const OLD_SPEAR: &str = "greek-votive-spear";
 const OFFERINGS: [(&str, &str); 6] = [
