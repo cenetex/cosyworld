@@ -265,7 +265,9 @@ function playFromHand(world, cards, available) {
       !carriesTravelLamp(world, actor) && !sealedReason(world, dest) &&
       (wildernessDoorNeedsLamp(world, actor, dest) || (isWildernessRoom(here) && !hasTravelLight(world, actor) && journeyWays(world, actor).includes(dest)) ||
         (visibleExits(world, here, actor, true).includes(dest) && !exits(world, here, actor, null, true).includes(dest))))
-    return { action: null, hint: DARK_TRAIL };
+    return { action: null, hint: here === "station" && dest === "pond" && world.actors.keeper.place === here &&
+      !world.crossings["pond-greek-harbor"]?.discovered && itemPlace(world, "lamp") === "pond"
+      ? "Talk to the keeper about the lamp at Black Pond." : DARK_TRAIL };
   if (
     cards.length < 2 ||
     cards.length > 3 ||

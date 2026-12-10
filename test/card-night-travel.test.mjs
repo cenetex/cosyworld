@@ -84,6 +84,25 @@ describe("night travel by lamplight", () => {
     expect(exits(world, town, "vale")).toContain(gate.fromRoad);
   });
 
+  it("lets a stranded traveler borrow Pip’s lamp at the Station and walk back to the Pond", () => {
+    let world = createWorld({ opening: true, seed: 23 });
+    holdChoice(world, "vale", { item: null, revision: world.revision });
+    world = act(world, { kind: "move", target: "pond" });
+    holdChoice(world, "vale", { item: "lamp", revision: world.revision });
+    world = act(world, { kind: "give", item: "lamp", target: "moth" });
+    world = act(world, { kind: "move", target: "station" });
+    expect(exits(world, "station", "vale")).not.toContain("pond");
+    expect(cardActions(world, ["pond"]).hint).toMatch(/talk to the keeper/i);
+    world = act(world, { kind: "talk", target: "keeper" });
+    expect(world.actors.moth.place).toBe("station");
+    expect(world.items.lamp).toMatchObject({ holder: "moth", lit: false });
+    world = act(reload(world), { kind: "ask", item: "lamp", target: "moth" });
+    expect(world.pondLampLoan.borrower).toBe("vale");
+    holdChoice(world, "vale", { item: "lamp", revision: world.revision });
+    world = act(world, { kind: "move", target: "pond" });
+    expect(world.items.lamp).toMatchObject({ holder: "vale", lit: true });
+  });
+
   it("lets Vale walk out of the unlit grave through the battlefield to the city gate", () => {
     const world = at("greek-polynices-hollow");
     const field = "greek-battlefield", gate = "greek-gate";
