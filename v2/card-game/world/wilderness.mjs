@@ -431,7 +431,7 @@ export function journeyWays(s, actor) {
   return [
     ...((exp.from === FAR_BANK || atWayOut(exp, layer)) ? [exp.from] : []),
     ...(next && next !== layer.room ? [next] : []),
-    ...(canBacktrack || stepsTowardLight(s, actor, exp).includes(previous) ? [previous] : []),
+    ...(canBacktrack || expeditionLightRoutes(s, actor, exp).some(route => route.step === previous) ? [previous] : []),
   ].filter((id) => entityActive(s, id));
 }
 
