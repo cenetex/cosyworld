@@ -81,12 +81,17 @@ describe("Polynices’s offerings", () => {
       arrive(s, "greek-sanctuary");
       expect(ritualActions(s)).toEqual([]);
       arrive(s, POLYNICES_GRAVE);
-      const { action } = cardPlay(s, [item, POLYNICES_GRAVE]);
-      expect(action).toMatchObject({ kind: "drop", ritual: "polynices", item, target: POLYNICES_GRAVE });
+      const throughAntigone = item === honey && i < 12;
+      if (throughAntigone) s.actors["greek-antigone"].place = POLYNICES_GRAVE;
+      const recipient = throughAntigone ? "greek-antigone" : POLYNICES_GRAVE;
+      const { action } = cardPlay(s, [item, recipient]);
+      expect(action).toMatchObject(throughAntigone ? { kind: "give", item, target: recipient }
+        : { kind: "drop", ritual: "polynices", item, target: POLYNICES_GRAVE });
       s = act(s, { key: action.key });
       expect(play(s, action).ok).toBe(false);
       expect(polynicesRitual(s).level).toBe(i + 4);
       expect(s.polynicesRitual.deliveries.at(-1)).toEqual({ item, by: "vale", turn: s.turn });
+      if (throughAntigone) expect(s.packs["greek-drama"].flags["greek-polynices-honey-offered"]).toBe(true);
       if (item !== spear) {
         expect(s.usedUp).toContain(item);
         expect(s.items[item].holder).not.toBe(POLYNICES_GRAVE);

@@ -28,5 +28,10 @@
       "greek-aether-asphodel",
       "greek-aether-reeds"
     ]
-  }
+  },
+  "honey": "greek-antigone-grave-honey",
+  "honeyRites": [
+    "greek-polynices-grave-offering",
+    "greek-polynices-returning-offering"
+  ]
 }

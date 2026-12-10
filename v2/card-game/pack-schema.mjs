@@ -1446,15 +1446,15 @@ export function packProblems(
       if (e.kind === "bury") valid = keysOk(e, ["kind", "actor"]) && owns(avatars, e.actor);
       if (e.kind === "retire_item")
         valid =
-          keysOk(e, ["kind", "item", "waitAtHome", "forGood"]) &&
+          keysOk(e, ["kind", "item", "waitAtHome", "forGood", "consume"]) &&
+          (e.consume === undefined || (e.consume === true && !e.waitAtHome && !e.forGood && owns(items, e.item))) &&
           (owns(items, e.item) || hub.items.includes(e.item) || (c.on === "give" && mountedItems.includes(e.item))) &&
           (e.forGood === undefined ||
             (e.forGood === true &&
               e.waitAtHome === undefined &&
               owns(items, e.item) && !items[e.item].tags?.includes("staple"))) &&
           (e.waitAtHome === undefined ||
-            (e.waitAtHome === true &&
-              items[e.item]?.home &&
+            (e.waitAtHome === true && items[e.item]?.home &&
               !items[e.item].locked)) &&
           (c.requires || [])
             .flatMap((r) => (r.kind === "any" ? r.conditions : [r]))

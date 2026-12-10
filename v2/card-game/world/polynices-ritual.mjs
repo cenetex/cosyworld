@@ -7,7 +7,7 @@ import { useUp } from "../item-use.mjs";
 import { nameOf } from "./catalog.mjs";
 
 export const { shade: POLYNICES, grave: POLYNICES_GRAVE } = config;
-const { gifts, funeral, pack: GREEK } = config;
+const { gifts, funeral, honeyRites, pack: GREEK } = config;
 const burial = (s) => s?.packs?.[GREEK]?.flags?.[config.buried] === true;
 
 function newRitual(s) {
@@ -85,14 +85,30 @@ export function polynicesOfferActions(s, actor, shade, offer) {
       `Offer ${name} at Polynices’s grave`, `${nameOf(actor)} lays ${name} at Polynices’s grave.`));
 }
 
-export function deliverPolynicesOffering(s, actor, item, scatterOffering) {
+function creditOffering(s, actor, item) {
   const ritual = s.polynicesRitual;
   const { offering, tier } = polynicesRitual(s);
   if (!offering || !ritual?.acceptedBy.includes(actor) || !itemTypeMatches(offering, item) ||
-      s.actors[actor].place !== POLYNICES_GRAVE || s.items[item]?.holder !== actor) return false;
-  if (consumable(item)) useUp(s, item, packThings[item].holder);
-  else scatterOffering(s, item, actor);
+      s.actors[actor].place !== POLYNICES_GRAVE) return false;
   ritual.deliveries.push({ item, by: actor, turn: s.turn });
   if (tier !== polynicesRitual(s).tier) ritual.acceptedBy = [];
+  return true;
+}
+
+export function creditPolynicesGift(s, gift) {
+  if (honeyRites.includes(gift.choiceId)) creditOffering(s, gift.actor, gift.item);
+}
+
+export function offeredThisTurn(s, item) {
+  const last = s.polynicesRitual?.deliveries.at(-1);
+  if (last?.turn === s.turn && last.item === item) return true;
+  return itemTypeMatches(config.honey, item) &&
+    honeyRites.some((id) => s.packs?.[GREEK]?.receipts?.[id] === s.turn);
+}
+
+export function deliverPolynicesOffering(s, actor, item, scatterOffering) {
+  if (s.items[item]?.holder !== actor || !creditOffering(s, actor, item)) return false;
+  if (consumable(item)) useUp(s, item, packThings[item].holder);
+  else scatterOffering(s, item, actor);
   return true;
 }
