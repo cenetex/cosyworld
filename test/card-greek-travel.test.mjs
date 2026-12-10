@@ -4,6 +4,7 @@ import { describe, it, expect } from "vitest";
 import { openGreekGate } from "./helpers/greek-gate.mjs";
 import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
 import { settleGuards } from "../v2/card-game/resident-guard.mjs";
+import { visibleExits } from "../v2/card-game/world/geography.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import {
   createWorld,
@@ -197,11 +198,11 @@ describe("Greek ports and fixed roads", () => {
     expect(entityActive(after, "greek-road-athens-piraeus")).toBe(true);
     // The Coast Road retired (#2049). The Long Walls are open from the
     // quay, the sea route to Athens, and the ship home is free.
-    expect(exits(after, "greek-piraeus", "vale")).toEqual([
+    expect(visibleExits(after, "greek-piraeus", "vale")).toEqual([
       "greek-road-athens-piraeus",
       "greek-road-saronic",
     ]);
-    expect(exits(after, "greek-harbor", "vale")).toContain("greek-road-thebes");
+    expect(visibleExits(after, "greek-harbor", "vale")).toContain("greek-road-thebes");
     expect(exits(after, "greek-harbor", "vale")).not.toContain(
       "greek-courtyard",
     );

@@ -1,5 +1,5 @@
 import { heldItem } from "./held-item.mjs";
-import { DAYLIGHT_TURNS, tiers, trackLevel } from "./level-tiers.mjs";
+import { DAYLIGHT_TURNS, isNight, tiers, trackLevel } from "./level-tiers.mjs";
 import { ELYSIUM_ENTRY, ELYSIUM_PACK } from "./elysium-models.mjs";
 import { talkedDirectly } from "./conversation.mjs";
 import {
@@ -345,7 +345,7 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
     // The saved world clock: every DAYLIGHT_TURNS turns, day and night swap.
     case "daylight":
       return (
-        (Math.floor((s.turn || 0) / DAYLIGHT_TURNS) % 2 ? "night" : "day") ===
+        (isNight(s) ? "night" : "day") ===
         c.phase
       );
     // The saved regional weather where c.place is.

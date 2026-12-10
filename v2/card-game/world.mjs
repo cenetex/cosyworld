@@ -189,7 +189,7 @@ export { rootHolder, itemPlace, shining };
 export const carried = (s, actor) => carriedItems(s, actor, ids);
 import { reflectionOpen, senses, sensesFor } from "./world/senses.mjs";
 export { reflectionOpen, senses, sensesFor };
-import { placeText, exits, sealedWays } from "./world/geography.mjs";
+import { placeText, exits, sealedWays, visibleExits } from "./world/geography.mjs";
 export { placeText, exits, sealedWays };
 import {
   atticInterior,
@@ -1270,7 +1270,7 @@ export function play(
     next.actors[exact.target]?.place === next.actors[actor].place
   )
     talkQuest(next, actor, exact.target, wantAPI(next));
-  settleHomeLevels(next, exits, wantAPI(next).reachable, residentDreamLogger(next, addLog));
+  settleHomeLevels(next, visibleExits, wantAPI(next).reachable, residentDreamLogger(next, addLog));
   settleFateCards(next, s);
   officesFall(next, worldLine, nameOf, theName);
   burialWithheld(next);
