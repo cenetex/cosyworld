@@ -27,14 +27,8 @@ async function walkToGivenLamp(browser, base) {
   await page.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).knowledge?.known?.vale?.["quest:moth:lamp"], key, { timeout: 4000 });
   assert.equal(await page.locator('#hand .want-frame').count(), 0, "the prelude lays no offer card");
   await page.locator('.title-intro[data-phase="ack"]').waitFor({ timeout: 8000 });
-  // The land acknowledgement and the logo, then the opening itself: no second box.
-  let secondBox = false;
-  while (await page.locator(".title-intro").count()) {
-    if (await page.locator('.title-intro[data-phase="card"]').count()) secondBox = true;
-    await page.mouse.click(195, 300);
-    await page.waitForTimeout(250);
-  }
-  assert.equal(secondBox, false, "a scanner is not asked to open a second box");
+  await page.getByRole("button", { name: "Continue to the table" }).tap();
+  await page.locator(".title-intro").waitFor({ state: "detached", timeout: 2500 });
   await page.locator('#hand [data-card="vale"]').waitFor();
   const carried = decodeSave(await page.evaluate((key) => localStorage.getItem(key), key));
   assert.equal(carried.run.seed, SEED);
