@@ -22,7 +22,7 @@ pub(super) fn enqueue(
 }
 
 pub(super) fn enqueue_earned(c: &Connection, earned: &Value) -> Result<()> {
-    let allowed = art::setting("COSYWORLD_ART_PACKS");
+    let allowed = art::setting("COSYWORLD_DYNAMIC_ART_PACKS");
     for entry in earned.as_array().into_iter().flatten() {
         let Some(card) = entry["card"].as_str() else {
             continue;
