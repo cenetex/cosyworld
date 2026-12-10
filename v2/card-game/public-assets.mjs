@@ -27,6 +27,7 @@ import { CHIME_FILES } from "./card-sfx.mjs";
 
 const files = [
   "bow-art.mjs",
+  "pip-paperdoll.mjs",
   ...bowPortraitAssets,
   "kite-art.mjs",
   "embedded-props.mjs",

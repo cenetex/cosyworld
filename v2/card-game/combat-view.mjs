@@ -8,6 +8,7 @@ import { flashStage } from "./weather-view.mjs";
 import { playLoss } from "./defeat-view.mjs";
 import { combatSound, combatSoundSeed } from "./combat-sfx.mjs";
 import { recedeBackdrop } from "./combat-backdrop.mjs";
+import { clearPipCombatFrame, preloadPipCombat, renderPipCombatFrame } from "./pip-paperdoll.mjs";
 import {
   clearCombatPortrait,
   combatPortrait,
@@ -74,8 +75,10 @@ export function renderStandingResolve(cast, world, locationId) {
         ),
         "guard",
       );
-    } else if (figure.dataset.combatArt) {
-      clearCombatPortrait(figure);
+      renderPipCombatFrame(figure, "brace", 2);
+    } else {
+      if (figure.dataset.combatArt) clearCombatPortrait(figure);
+      clearPipCombatFrame(figure);
     }
     const value = standing.get(figure.dataset.avatar);
     const bar = figure.querySelector(":scope > .combat-pips");
@@ -543,6 +546,7 @@ export function createCombatView({
       } catch {}
     }
   };
+  const pip = (id, role, key) => renderPipCombatFrame(fighter(id), role, key);
   const apply = (beat, phase, { skipped = false } = {}) => {
     // A tapped-through beat lands silently.
     if (!skipped) sound(combatSound(beat, phase), combatSoundSeed(beat, phase));
@@ -554,6 +558,10 @@ export function createCombatView({
       if (beat.kind === "attack")
         fighter(beat.coveredId || beat.targetId)?.classList.add("combat-aim");
       pose(beat.actorId, beat.kind === "attack" ? "threaten" : beat.kind);
+      if (beat.kind === "attack") pip(beat.actorId, reduced() || skipped ? null : "strike", 1);
+      else if (beat.kind === "guard" || beat.kind === "intercept")
+        pip(beat.actorId, "brace", reduced() || skipped ? 2 : 1);
+      else pip(beat.actorId, null);
       setCaption(`${telegraphText(beat)}…`);
       return;
     }
@@ -563,6 +571,9 @@ export function createCombatView({
     }
     if (phase === "impact") {
       impact(beat);
+      pip(beat.actorId, "strike", 2);
+      const guarded = beat.outcome === "guarded";
+      pip(beat.targetId, guarded ? "brace" : "hit", guarded || reduced() || skipped ? 2 : 1);
       // Text before effect: the rules line lands as the hit lands.
       setCaption(beat.text);
       revealLine(beat.seq);
@@ -573,6 +584,7 @@ export function createCombatView({
     if (phase === "resolve") {
       for (const el of stage.querySelectorAll(".combat-telegraph")) el.remove();
       if (beat.kind === "attack") {
+        if (beat.outcome !== "guarded") pip(beat.targetId, "hit", 2);
         fighter(beat.coveredId || beat.targetId)?.classList.remove(
           "combat-aim",
         );
@@ -581,6 +593,7 @@ export function createCombatView({
       setCaption(beat.text);
       revealLine(beat.seq);
       pose(beat.actorId, beat.kind);
+      if (beat.kind === "guard" || beat.kind === "intercept") pip(beat.actorId, "brace", 2);
       if (beat.kind === "guard")
         effect(beat.actorId, "brace-raise", BEAT_MS.word);
       for (const id of Object.keys(beat.resolve || {}))
@@ -590,6 +603,7 @@ export function createCombatView({
     }
     if (phase === "beaten") {
       pose(beat.loserId, "beaten");
+      pip(beat.loserId, "hit", 2);
       fighter(beat.loserId)?.classList.add("combat-beaten");
       revealLine(beat.seq);
       floatWord(beat.loserId, beat.sentHome ? "Sent home" : "Beaten", "beaten");
@@ -633,7 +647,10 @@ export function createCombatView({
         portraits.face(actorId, coveredId || targetId);
         portraits.face(targetId, actorId);
       }
-      await portraits.prepare(beats);
+      const preparation = [portraits.prepare(beats)];
+      if (beats.some(({ actorId, targetId }) => actorId === "moth" || targetId === "moth"))
+        preparation.push(preloadPipCombat());
+      await Promise.all(preparation);
       if (mine !== portraitRun) return false;
       speed = combatSpeed();
       stage.style.setProperty("--combat-speed", String(speed));
@@ -685,6 +702,7 @@ export function createCombatView({
       portraitRun++;
       runner.cancel();
       portraits.restore();
+      clearPipCombatFrame(fighter("moth"));
       loss?.cancel();
       for (const animation of animations) animation.cancel();
       animations = [];
