@@ -32,6 +32,7 @@ export { homeOf } from "./world/home.mjs";
 export { residentForm, fateTraits, voiced } from "./world/forms.mjs";
 export { burialPlace, corpseAt, foresight, shadeUnseen } from "./world/prophecy.mjs";
 export { fateCardIds, fateCardOf, fateName } from "./world/fate-cards.mjs";
+export { shuffleJourney } from "./world/journey-rooms.mjs";
 export { stepGoal } from "./world/lock-goals.mjs";
 export { curseOffer, placeWant } from "./world/offers.mjs";
 export {
@@ -156,6 +157,7 @@ export {
   conditionMet,
   crossingOpen,
   hasTemperament,
+  runHash,
   variantOf,
 } from "./pack-rules.mjs";
 export { laneProblems } from "./pack-schema.mjs";
