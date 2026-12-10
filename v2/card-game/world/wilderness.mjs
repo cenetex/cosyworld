@@ -159,7 +159,7 @@ export function journeyKinds(size, plan, roll) {
   return kinds;
 }
 
-function makeJourney(s, actor, from, orbs, plan = PLAIN_JOURNEY) {
+function makeJourney(s, actor, from, to, orbs, plan = PLAIN_JOURNEY) {
   const taken = new Set(
     Object.entries(s.wilderness?.active || {})
       .filter(([id]) => id !== actor)
@@ -169,7 +169,7 @@ function makeJourney(s, actor, from, orbs, plan = PLAIN_JOURNEY) {
     .filter(isWildernessRoom)
     .sort()
     .map((id) => ({ id, biome: packPlaces[id].biome }));
-  const roll = (key) => runHash(s, `wilderness:journey:${actor}:${s.turn}:${key}`);
+  const roll = (key) => runHash(s, `wilderness:journey:${from}:${to}:${key}`);
   const free = journeyRooms(all.filter((room) => !taken.has(room.id)), orbs, roll);
   const rooms = free.length >= plan.exitFrom ? free : journeyRooms(all, orbs, roll);
   const kinds = journeyKinds(rooms.length, plan, roll);
@@ -685,7 +685,7 @@ export function applyWildernessAction(s, a, { consumeItem, startStandoff }) {
       return `${who} goes back into ${nameOf(stop.room)} (Depth ${stop.depth}).${stop.monsterCleared ? "" : arriveAtStop(s, actor, stop)}`;
     }
     const orbs = orbsLaid(s, door);
-    const journey = makeJourney(s, actor, from, orbs, door?.journey);
+    const journey = makeJourney(s, actor, from, a.target, orbs, door?.journey);
     scatterDoorKeys(s, door, orbs);
     w.active[actor] = journey;
     markCrossed(s, from, a.target);
