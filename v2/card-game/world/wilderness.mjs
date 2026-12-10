@@ -598,7 +598,7 @@ export function wildernessActions(s, actor, offer) {
         actor,
         null,
         layer.monster,
-        `${nameOf(actor)} confronts ${nameOf(layer.monster)} guarding the clearing.`,
+        `${nameOf(actor)} steps up to fight ${nameOf(layer.monster)}.`,
         [layer.monster],
       );
       fight.phase = "engage-monster";
