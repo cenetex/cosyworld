@@ -206,6 +206,12 @@ function traveler(engine, world, actor = "vale") {
         else standAside(t.world, "move", { target }, actor) && t.act("move", { target });
       return t;
     },
+    recoverShovel() {
+      const [item] = rites[2];
+      const road = t.world.items[item].holder;
+      expect(road).not.toBe(grave);
+      return t.walk(road).act("take", { item }).walk(grave);
+    },
     passGate() {
       t.walk(gate);
       if (!t.find("move", { target: field })) {
@@ -292,7 +298,7 @@ for (const name of ["local", "shared"])
     t.act("talk", { target: mourner });
     expect(sameDeed(t.world, done)).toEqual(done);
     const [spade] = rites[2];
-    t.act("take", { item: spade });
+    t.recoverShovel();
     expect(t.world.items[spade].holder).toBe("vale");
     expect(sameDeed(t.world, done)).toEqual(done);
     t.act("give", { item: spade, target: mourner });
@@ -349,7 +355,7 @@ it("shows a second traveler the public deed and none of the first one's own reco
   expect(m.plays.length).toBeGreaterThanOrEqual(secondRoad.length);
   for (const id of travelers) expect(m.world.actors[id].place).toBe(grave);
   const [spade] = rites[2];
-  m.act("take", { item: spade }).act("give", { item: spade, target: mourner });
+  m.recoverShovel().act("give", { item: spade, target: mourner });
   for (const action of Object.values(riteAction)) {
     expect(m.retried(action)).toBe(false);
     expect(traveler(engine, m.world, "vale").retried(action)).toBe(false);
