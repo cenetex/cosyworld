@@ -36,6 +36,7 @@ import { markCrossed, packDiscovered, runHash } from "../pack-rules.mjs";
 import { nameOf, places, theName } from "./catalog.mjs";
 import { heldInClearingLoot } from "./gems.mjs";
 import { carried as carriedItems, hasTravelLight, heldMatch } from "./items.mjs";
+import { unlitPath } from "./trail-light.mjs";
 import { isDoomCard } from "./prophecy.mjs";
 import { dayOf, hear } from "./rumours.mjs";
 import { rollDepthLoot, scatterPackLootTables } from "./loot.mjs";
@@ -329,8 +330,8 @@ export function wildernessSpread(s, actor) {
 
 function lostLayer(s, owner) {
   const exp = activeExpedition(s, owner);
-  const layer = currentExpeditionLayer(s, owner);
-  return layer && exp.lost && s.items[exp.lost]?.holder === layer.room ? layer : null;
+  const room = exp?.lost && s.items[exp.lost]?.holder;
+  return room ? exp.stops.find((layer) => layer.room === room) : null;
 }
 
 function trailOwners(s, from) {
@@ -349,6 +350,10 @@ function markedTrail(s, from) {
 function rescueAt(s, actor) {
   const visit = s.wilderness?.rescuing?.[actor];
   return visit && visit.room === s.actors?.[actor]?.place ? visit : null;
+}
+
+function rescueLayer(s, visit) {
+  return activeExpedition(s, visit.owner)?.stops.find((stop) => stop.room === visit.room);
 }
 
 export function rescueGuard(s, actor, item) {
@@ -379,6 +384,35 @@ export function journeyDoors(s) {
     });
 }
 
+function stepsTowardLight(s, actor, exp) {
+  const here = s.actors[actor]?.place;
+  if (!exp || exp.stops[exp.depth - 1]?.room !== here || !isWildernessRoom(here) ||
+      !unlitPath(s, here) || hasTravelLight(s, actor)) return [];
+  const roomAt = (depth) => depth === 0 ? exp.from : exp.stops[depth - 1]?.room;
+  // Search the two directions together. The first distance with a light is the
+  // nearest, and both directions can lead to equally close clearings.
+  let directions = [-1, 1];
+  for (let distance = 1; directions.length; distance++) {
+    const lit = [];
+    directions = directions.filter((direction) => {
+      const depth = exp.depth + direction * distance;
+      const room = roomAt(depth);
+      if (!room || !entityActive(s, room) || !humanRoomAvailable(s, actor, room)) return false;
+      const leaving = exp.stops[depth - direction - 1];
+      if (s.standoffs?.some((fight) => fight.location === leaving.room)) return false;
+      if (direction === 1 && !leaving.monsterCleared && (leaving.kind ?? "monster") === "monster") return false;
+      if (!unlitPath(s, room)) lit.push(roomAt(exp.depth + direction));
+      return true;
+    });
+    if (lit.length) return lit;
+  }
+  return [];
+}
+
+function previousRoom(exp) {
+  return exp.depth === 1 ? exp.from : exp.stops[exp.depth - 2].room;
+}
+
 export function journeyWays(s, actor) {
   const here = s.actors?.[actor]?.place;
   if (here === LANDING || here === FAR_BANK) return riverVoyages(s, here, actor).map(({ target }) => target);
@@ -386,12 +420,18 @@ export function journeyWays(s, actor) {
   if (rescue) return [rescue.from];
   const exp = activeExpedition(s, actor);
   const layer = currentExpeditionLayer(s, actor);
-  if (!layer || s.actors?.[actor]?.place !== layer.room) return [];
+  if (!layer) return [];
+  if (here !== layer.room) {
+    return doors().filter((door) => door.from === here && resumesAt(s, door, actor) && doorStands(s, door))
+      .map((door) => door.to);
+  }
+  const previous = previousRoom(exp);
+  const canBacktrack = exp.spread && exp.depth > 1 && humanRoomAvailable(s, actor, previous);
   const next = layer.monsterCleared ? exp.stops[exp.depth]?.room : null;
   return [
     ...((exp.from === FAR_BANK || atWayOut(exp, layer)) ? [exp.from] : []),
     ...(next && next !== layer.room ? [next] : []),
-    ...(exp.spread && exp.depth > 1 && humanRoomAvailable(s, actor, exp.stops[exp.depth - 2].room) ? [exp.stops[exp.depth - 2].room] : []),
+    ...(canBacktrack || stepsTowardLight(s, actor, exp).includes(previous) ? [previous] : []),
   ].filter((id) => entityActive(s, id));
 }
 
@@ -534,13 +574,15 @@ export function settleTolls(s) {
     settleWoodland(s, exp, moveActor);
     if (exp.lost && !lostLayer(s, actor)) delete exp.lost;
     if (exp.rope && (s.items[rope]?.holder !== exp.from || !exp.lost)) delete exp.rope;
-    const layer = currentExpeditionLayer(s, actor);
-    if (rescueAt(s, actor) || !layer || layer.monsterCleared || !layer.toll) continue;
-    const gift = heldMatch(s, layer.monster, layer.toll, layer.tollTag);
-    if (!gift) continue;
-    layer.monsterCleared = true;
-    keepInWilderness(s, gift, tierOf(layer.depth));
-    useUp(s, gift, packThings[gift]?.holder ?? layer.room);
+    if (rescueAt(s, actor)) continue;
+    for (const layer of new Set([currentExpeditionLayer(s, actor), lostLayer(s, actor)])) {
+      if (!layer || layer.monsterCleared || !layer.toll) continue;
+      const gift = heldMatch(s, layer.monster, layer.toll, layer.tollTag);
+      if (!gift) continue;
+      layer.monsterCleared = true;
+      keepInWilderness(s, gift, tierOf(layer.depth));
+      useUp(s, gift, packThings[gift]?.holder ?? layer.room);
+    }
   }
 }
 
@@ -622,10 +664,11 @@ export function wildernessGateExits(s, place, actor) {
 
 export function wildernessScenery(s, place, actor) {
   const lines = [];
-  const leader = rescueAt(s, actor)?.owner ?? actor;
+  const rescue = rescueAt(s, actor);
+  const leader = rescue?.owner ?? actor;
   const exp = activeExpedition(s, leader);
   if (exp) {
-    const layer = currentExpeditionLayer(s, leader);
+    const layer = rescue ? rescueLayer(s, rescue) : currentExpeditionLayer(s, leader);
     if (layer && layer.room === place) {
       if (layer.kind === "shade") {
         const shade = aetherShade(s, leader);
@@ -686,40 +729,49 @@ function fightOffer(s, actor, here, layer, offer) {
   };
 }
 
-const trailSteps = new Set(["descend", "backtrack", "blaze-gate", "retreat", "return-rescue"]);
-
 // Actions offered at an open door and inside active wilderness expeditions.
-
 export function wildernessActions(s, actor, offer, company = [], stays = () => false) {
-  const plays = journeyPlays(s, actor, offer);
+  const exp = activeExpedition(s, actor);
+  const towardLight = stepsTowardLight(s, actor, exp);
+  const plays = journeyPlays(s, actor, offer, towardLight);
   const dark = !hasTravelLight(s, actor);
-  const needsLamp = (play) => dark && (play.phase === "enter" || play.phase === "follow-rescue" ||
-    (isWildernessRoom(s.actors[actor].place) && trailSteps.has(play.phase)));
   const willing = company.filter(
     (id) => !stays(id) || (isWildernessMonster(id) && (s.actors[id].trust?.[actor] ?? 0) > 0),
   );
-  const party = plays
-    .filter((play) => play.phase === "enter" || (play.phase === "descend" && !aetherRoom(play.target)))
-    .flatMap((play) => {
-      const walkers = needsLamp(play) ? willing.filter((id) => hasTravelLight(s, id)) : willing;
-      if (!walkers.length) return [];
-      const stop = arrivalStop(s, actor, play);
-      return walkers.filter((id) => stop.monsterCleared || stop.monster !== id).map((id) => {
-        const ask = offer(
-          "accompany",
-          actor,
-          null,
-          id,
-          `${nameOf(actor)} asks ${nameOf(id)} to come into ${nameOf(stop.room)}.`,
-          [id, play.target],
-        );
-        ask.destination = stop.room;
-        ask.phase = play.phase;
-        ask.key += `:${play.target}`;
-        return ask;
-      });
-    });
-  return [...plays.filter((play) => !needsLamp(play)), ...party];
+  const options = [], party = [];
+  for (const play of plays) {
+    const invite = play.phase === "enter" || (play.phase === "descend" && !aetherRoom(play.target));
+    const stop = invite ? arrivalStop(s, actor, play) : null;
+    if (stop && !humanRoomAvailable(s, actor, stop.room)) continue;
+    const needsLamp = dark && expeditionNeedsLamp(s, actor, exp, play, stop, towardLight);
+    if (!needsLamp) options.push(play);
+    if (!invite) continue;
+    for (const id of willing) {
+      if (needsLamp && !hasTravelLight(s, id)) continue;
+      if (!stop.monsterCleared && stop.monster === id) continue;
+      const ask = offer(
+        "accompany", actor, null, id,
+        `${nameOf(actor)} asks ${nameOf(id)} to come into ${nameOf(stop.room)}.`,
+        [id, play.target],
+      );
+      ask.destination = stop.room;
+      ask.phase = play.phase;
+      ask.key += `:${play.target}`;
+      party.push(ask);
+    }
+  }
+  return [...options, ...party];
+}
+
+function expeditionNeedsLamp(s, actor, exp, play, stop, towardLight) {
+  if (play.phase === "enter") return unlitPath(s, stop.room);
+  if (play.phase === "follow-rescue") return unlitPath(s, lostLayer(s, play.target).room);
+  if (!isWildernessRoom(s.actors[actor].place)) return false;
+  if (play.phase === "blaze-gate") return true;
+  if (play.phase === "retreat") return unlitPath(s, exp.from) || exp.stops.some(({ room }) => unlitPath(s, room));
+  if (play.phase === "return-rescue") return unlitPath(s, play.target);
+  return (play.phase === "descend" || play.phase === "backtrack") &&
+    unlitPath(s, play.target) && !towardLight.includes(play.target);
 }
 
 function arrivalStop(s, actor, play) {
@@ -731,7 +783,16 @@ function arrivalStop(s, actor, play) {
   return makeJourney(s, actor, from, play.target, orbsLaid(s, door), door?.journey).stops[0];
 }
 
-function journeyPlays(s, actor, offer) {
+export function wildernessDoorNeedsLamp(s, actor, destination) {
+  const here = s.actors?.[actor]?.place;
+  const door = wildernessDoor(here, destination);
+  if (!door || hasTravelLight(s, actor) || !doorOpen(s, door, actor) ||
+      s.standoffs?.some((fight) => fight.location === here)) return false;
+  const stop = arrivalStop(s, actor, { phase: "enter", target: destination });
+  return humanRoomAvailable(s, actor, stop.room) && unlitPath(s, stop.room);
+}
+
+function journeyPlays(s, actor, offer, towardLight) {
   const here = s.actors?.[actor]?.place;
   if (!here || s.standoffs?.some((c) => c.location === here)) return [];
   if (here === LANDING || here === FAR_BANK || aetherRoom(here)) {
@@ -762,7 +823,7 @@ function journeyPlays(s, actor, offer) {
   if (!packOn(s, WILDERNESS)) return [];
   const rescue = rescueAt(s, actor);
   if (rescue) {
-    const layer = currentExpeditionLayer(s, rescue.owner);
+    const layer = rescueLayer(s, rescue);
     const fight = layer?.room === here && fightOffer(s, actor, here, layer, offer);
     const back = offer("expedition", actor, null, rescue.from,
       `${nameOf(actor)} follows the rope back to ${nameOf(rescue.from)}.`, [rescue.from]);
@@ -796,6 +857,11 @@ function journeyPlays(s, actor, offer) {
   if (exp.spread) {
     const door = doors().find((door) => door.from === exp.from);
     out.push(...woodlandPlays(s, actor, exp, door, offer));
+  }
+  const previous = previousRoom(exp);
+  if (towardLight.includes(previous) && !out.some((play) => play.phase === "backtrack")) {
+    const label = `Return to ${nameOf(previous)}`;
+    out.push({ ...offer("expedition", actor, null, previous, label, [previous]), phase: "backtrack", label });
   }
   if (!layer.monsterCleared) {
     const fight = fightOffer(s, actor, here, layer, offer);
@@ -928,7 +994,7 @@ export function applyWildernessAction(s, a, { transfer }) {
 
   const leader = rescue?.owner ?? actor;
   const exp = activeExpedition(s, leader);
-  const layer = currentExpeditionLayer(s, leader);
+  const layer = rescue ? rescueLayer(s, rescue) : currentExpeditionLayer(s, leader);
   if (!exp || !layer) return a.text;
 
   if (a.phase === "engage-monster" || a.phase === "engage-carrier") {
@@ -976,8 +1042,8 @@ export function applyWildernessAction(s, a, { transfer }) {
   }
 
   if (a.phase === "backtrack") {
-    exp.depth -= 1;
-    const previous = exp.stops[exp.depth - 1].room;
+    const previous = previousRoom(exp);
+    if (exp.depth > 1) exp.depth -= 1;
     moveActor(s, actor, previous);
     return `${who} returns to ${nameOf(previous)}.`;
   }
@@ -988,7 +1054,8 @@ export function applyWildernessAction(s, a, { transfer }) {
   if (a.phase === "descend") {
     const nextDepth = layer.depth + 1;
     const nextLayer = exp.stops[nextDepth - 1];
-    const returning = exp.spread && exp.spread.deepest >= nextDepth;
+    const returning = exp.spread ? exp.spread.deepest >= nextDepth :
+      nextLayer.kind !== "shade" && nextLayer.monsterCleared;
     exp.depth = nextDepth;
     if (exp.spread) exp.spread.deepest = Math.max(exp.spread.deepest, nextDepth);
     moveActor(s, actor, nextLayer.room);
@@ -1056,7 +1123,8 @@ export function settleWildernessCombat(s, winner, loser, conflict = null, transf
     let leader = null;
     let layer = null;
     for (const id of candidates) {
-      const candidateLayer = currentExpeditionLayer(s, id);
+      const lost = lostLayer(s, id);
+      const candidateLayer = lost && lost.room === monsterPlace ? lost : currentExpeditionLayer(s, id);
       if (
         candidateLayer &&
         candidateLayer.monster === loser &&
