@@ -3,7 +3,7 @@ import { BOOK_KEYS, bookProblems, knowledgeAuthor } from "./book-schema.mjs";
 import { EXPRESSION_TYPES } from "./expression.mjs";
 import { humanAvatarIds } from "./human-cast.mjs";
 import { RARITY_WEIGHTS } from "./pack-specials.mjs";
-import { ITEM_IDENTITY_FIELDS, forGoodWarnings, itemCycleProblems, itemPlacementEffect, mountedItemCycleProblems } from "./pack-items-schema.mjs";
+import { ITEM_IDENTITY_FIELDS, forGoodWarnings, itemCycleProblems, itemPlacementEffect, mountedItemCycleProblems, tagListOk } from "./pack-items-schema.mjs";
 import { PACK_CHOICE_LIMIT, choiceCountProblem, choicePresentationProblems, validChoiceReceipt } from "./pack-choice-schema.mjs";
 import { laneProblems } from "./pack-transport-schema.mjs";
 import { academyRoom } from "./world/academy-layout.mjs";
@@ -263,10 +263,11 @@ export function packProblems(
       "places", "fixtures", "avatars", "bridge", "values", "crossings", "items",
       "routes", "sections", "choices", "works", "tone", "continuity", "coverage",
       "release", "sources", "observations", "transports", "recital", "storyQuests",
-      "topics", "situations", "specials", "hiding", "kits", "factions", "wars", "lootTables", "art",
+      "topics", "situations", "specials", "hiding", "kits", "factions", "wars", "lootTables", "art", "itemTags",
     ]),
     "has an unknown top-level field",
   );
+  check(pack.itemTags === undefined || tagListOk(pack.itemTags, 12), "itemTags must be 1 to 12 distinct ids");
   problems.push(...warProblems(pack), ...artProblems(pack));
   problems.push(
     ...observationProblems(pack.observations, {
@@ -1254,11 +1255,7 @@ export function packProblems(
       ]) &&
         [undefined, "spear", "bow"].includes(i.combatProfile) && (i.wielders === undefined || (i.combatProfile && idListOk(i.wielders, 12, (a) => owns(avatars, a)))) &&
         (i.legend === undefined || textOk(i.legend, 120)) &&
-        (i.tags === undefined ||
-          (Array.isArray(i.tags) &&
-            i.tags.length >= 1 &&
-            i.tags.length <= 4 &&
-            i.tags.every(idOk))) &&
+        (i.tags === undefined || tagListOk(i.tags, 4)) &&
         textOk(i.name, 120) &&
         proseOk(i.text) &&
         proseOk(i.persona) &&

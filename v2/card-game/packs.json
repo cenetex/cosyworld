@@ -427,6 +427,11 @@
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
       "entry": "greek-harbor",
+      "itemTags": [
+        "food",
+        "drink",
+        "staple"
+      ],
       "continuity": {
         "startingEra": "theban-aftermath",
         "policy": "The shores and districts preserve their plays’ own generations and rival accounts. Older Theban districts precede the burial, and the Sea reaches mythic and historical shores. Local outcomes are saved where they happen.",
@@ -20674,6 +20679,9 @@
       "description": "A small island in the flooded Danube. The Swede keeps camp while the river and the willows gather around him.",
       "tone": "Quiet river horror in the work of getting home. Give the island a voice through wet canvas, bare roots and the current. The residents have their own reasons to keep the map and the pipe.",
       "entry": "willows-landing",
+      "itemTags": [
+        "staple"
+      ],
       "continuity": {
         "startingEra": "willows-island",
         "policy": "The traveller joins the Swede on the island. The Vodník keeps the lost map and wants the Swede's pipe. A coil of Rope lies at River Camp. Lower it at the Crumbling Bank to free the Worn Paddle. The current takes the rope. The Swede can weave another from Wool with the Loom. Anyone can take the canoe downriver while the paddle lies at River Landing and the Swede holds the map. The Swede himself needs his pipe to leave.",
@@ -21236,6 +21244,9 @@
       "description": "Tea beneath the oak. A household task leads through the rain, along a watched path, and home with a story.",
       "tone": "Plain words, useful work, distinct personalities, and gradual discovery of a shared living mind. Warmth comes from the kettle, the hearth and care for returning travelers.",
       "entry": "forest-cottage",
+      "itemTags": [
+        "scarf"
+      ],
       "places": {
         "forest-cottage": {
           "sanctuary": true,
@@ -27207,6 +27218,11 @@
       "description": "Twelve interconnected woodland trails, wildflower meadows, mountain lakes and snowy ridges beyond the Moonlit Trail, procedurally assembled from hand-inked storybook spritesheets.",
       "tone": "Quiet mountain air, weathered wood and moss, wide horizons and unhurried travel along old footpaths.",
       "entry": "wilderness-mossy-crossroads",
+      "itemTags": [
+        "gem",
+        "gem-fragment",
+        "treasure"
+      ],
       "places": {
         "wilderness-mossy-crossroads": {
           "biome": "woodland",
