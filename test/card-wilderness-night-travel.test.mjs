@@ -135,6 +135,40 @@ it("retraces a saved trail one stop at a time even when the forward clearing is 
   expect(step(farther, action(farther, "backtrack", entrance)).actors.vale.place).toBe(entrance);
 });
 
+it("spends the last charge on arrival and offers the lamp bearer only while their lamp works", () => {
+  const glade = "wilderness-whispering-glade";
+  const start = onTrail([stop(tarn), stop(hollow, false), stop(glade, false)], 1);
+  Object.assign(start.items.lamp, { holder: "vale", fuelRooms: 1, fuel: 4, fuelPlace: tarn, fuelVisit: true });
+  holdChoice(start, "vale", { item: "lamp", revision: start.revision });
+  const spent = step(start, action(start, "descend", hollow));
+  expect(spent.items.lamp).toMatchObject({ fuelRooms: 0, lit: false });
+  expect(action(spent, "descend", glade)).toBeUndefined();
+  expect(action(spent, "backtrack", tarn)).toBeDefined();
+  spent.actors.moth.place = hollow;
+  spent.actors.moth.trust.vale = 2;
+  const invitation = () => cardActions(spent, ["moth", glade]).actions.find(a => a.phase === "descend");
+  expect(invitation()).toBeUndefined();
+  holdChoice(spent, "vale", { item: null, revision: spent.revision });
+  Object.assign(spent.items.lamp, { holder: "moth", fuelRooms: 2, fuel: 8, fuelPlace: hollow, fuelVisit: true });
+  holdChoice(spent, "moth", { item: "lamp", revision: spent.revision });
+  expect(action(spent, "descend", glade)).toBeUndefined();
+  expect(invitation()).toMatchObject({ kind: "accompany", target: "moth", destination: glade });
+  const together = step(spent, invitation());
+  expect([together.actors.vale.place, together.actors.moth.place]).toEqual([glade, glade]);
+});
+
+it("keeps an old trail with no reachable light behind it closed until daylight", () => {
+  const world = onTrail([stop(hollow), stop(arch), stop(tarn, false)], 2);
+  world.wilderness.active.vale.from = "greek-battlefield";
+  const saved = decodeSave(encodeSave(world));
+  expect(action(saved, "backtrack")).toBeUndefined();
+  expect(action(saved, "descend")).toBeUndefined();
+  expect(action(saved, "retreat")).toBeUndefined();
+  expect(lockCaption(saved, tarn)).toBe("carry a lamp");
+  saved.turn = saved.revision = 48;
+  expect(action(saved, "descend", tarn)).toBeDefined();
+});
+
 it("keeps a lit clearing open from another lit clearing and closes a shortcut over dark stops", () => {
   const glade = "wilderness-whispering-glade";
   const world = onTrail([stop(hollow), stop(glade), stop(tarn, false)], 2);
