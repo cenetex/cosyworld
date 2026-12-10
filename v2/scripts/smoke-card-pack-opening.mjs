@@ -669,7 +669,7 @@ function spreadWorld() {
   world = play(world, talk, world.revision, "vale").state;
   const known = deck.cards.filter((card) => ![0, 21].includes(card.number)).map((card) => card.id);
   world.actors.vale.upgrades = ["arcanum-0", ...known.sort().slice(0, 4)].sort();
-  world.actors.vale.arcana = { proved: [], did: [], level: 1, sale: true };
+  world.actors.vale.arcana = { proved: [], did: [], level: 1, sale: true, calls: 3, dreamt: true };
   world.items.bell.holder = "vale";
   return world;
 }
@@ -720,7 +720,7 @@ const tarotFaces = (page) =>
   const dealt = await tarotFaces(page);
   for (const card of dealt.filter((entry) => entry.face === "up")) {
     assert.equal(card.pack, null, `${label}: owned art needs no Reveal pack`);
-    assert.match(card.label, /^(Quest: Level Up|Bonus quest)/u);
+    assert.match(card.label, /^(Choose \d+ of \d+: |Quest: Level Up|Bonus quest)/u);
     assert.match(card.back, /tarot-back(?!-locked)/u);
   }
   const locked = dealt.find((card) => card.face === "locked");
