@@ -1,12 +1,14 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
-import { decodeSave, encodeSave, holdChoice, nameOf, senses, validateWorld, wantAPI } from "../v2/card-game/world.mjs";
+import { decodeSave, encodeSave, holdChoice, legalActions, nameOf, play, senses, validateWorld, wantAPI } from "../v2/card-game/world.mjs";
 import { settleCrossingUnlocks } from "../v2/card-game/quest-call.mjs";
 import { knowledgeFacts, knowsFact } from "../v2/card-game/knowledge.mjs";
 import { learnTold } from "../v2/card-game/quest-learn.mjs";
 import { levelFor } from "../v2/card-game/level-tiers.mjs";
 import { besideOwners, tableOwner, tableQuest, tableQuests } from "../v2/card-game/quest-hand.mjs";
+import { pickedQuestAction } from "../v2/card-game/quest-action.mjs";
+import { summonTransport } from "../v2/card-game/pack-transport.mjs";
 import { offerWords } from "../v2/card-game/quest-card.mjs";
 import { availableCards } from "../v2/card-game/cards.mjs";
 import { fillWants, renewWant } from "../v2/card-game/want.mjs";
@@ -142,13 +144,15 @@ test("all four crossing facts must hold for the same actor, even after discovery
   }
 });
 
-test("quiet selection completes an already-docked ship exactly once before learning", () => {
+test("the first signal brings a previously discovered ship and credits the call once", () => {
   const s = arrangement();
   s.crossings[crossing].discovered = true;
   s.actors.vale.heldItem = null;
   const turn = s.turn;
+  assert.equal(s.transports["greek-ship"].dock, "greek-harbor");
   choose(s, "cloth");
   assert.equal(s.turn, turn);
+  assert.equal(s.transports["greek-ship"].dock, "pond");
   assert.deepEqual([s.actors.keeper.completedQuest.by, s.actors.keeper.completedQuest.turn], ["vale", turn]);
   assert.equal(levelFor(s.actors.keeper.xp), 2);
   assert.equal(recordOf(s, "vale").questCount, 1);
@@ -231,4 +235,32 @@ test("a completed call does not pin the keeper as an escort", () => {
   assert.equal(toldWant(s, "vale", "keeper"), true);
   assert.equal(s.actors.vale.companion, undefined);
   assert.equal(tableQuest(s, "vale", "keeper").quest.completed.by, "vale");
+});
+
+test("a saved call shows the ship's current berth and offers Wait then Board", () => {
+  let s = arrangement();
+  choose(s, "cloth");
+  summonTransport(s, "greek-ship", "greek-harbor");
+  s = reload(s);
+  const card = () => tableQuest(s, "vale", "keeper").quest;
+  const action = () => pickedQuestAction(card(), legalActions(s), s.revision, null);
+  assert.match(offerWords(card()), /1 sea leg away/);
+  assert.equal(action().label, "Wait for ship");
+  s = act(s, { key: action().action.key });
+  assert.equal(met(s).length, 1);
+  assert.match(offerWords(card()), /at the berth/);
+  assert.equal(action().label, "Board ship");
+  s = act(s, { key: action().action.key });
+  assert.equal(s.actors.vale.place, "greek-ship");
+});
+
+test("the saved call explains why the ship cannot appear when Sea is off", () => {
+  let s = arrangement();
+  choose(s, "cloth");
+  const result = play(s, { kind: "pack", pack: "sea", enable: false });
+  assert(result.ok, result.error);
+  s = result.state;
+  const card = tableQuest(s, "vale", "keeper").quest;
+  assert.match(offerWords(card), /Sea is turned off/);
+  assert.equal(pickedQuestAction(card, legalActions(s), s.revision, null), null);
 });

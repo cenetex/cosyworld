@@ -1,5 +1,7 @@
 // Quest cards and earned tarot rewards read their presentation from the rules.
 import { CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, tarotCardLevel } from "./rules.mjs";
+import { crossings, groupOn, transports } from "./rules.mjs";
+import { transportScenery } from "./pack-transport.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
 import { TAROT_BACK, TAROT_LOCKED_BACK } from "./locked-box.mjs";
@@ -68,12 +70,24 @@ export function ownerCard(world, viewer, owner) {
     card = want && (place || revealed(world, owner, want, viewer)) && questFor(world, owner, want);
   const factId = !place && want ? questFactId(owner, want) : null;
   const staged = factId && factId !== legacyQuestFactId(owner, want.target);
+  const completed = !place && !world.actors[owner].want && world.actors[owner].completedQuest;
+  const berth = completed && world.actors[viewer]?.place === want.target &&
+    crossings.find((crossing) => crossing.id === want.step?.crossing);
+  const ship = berth && transports[berth.transport]?.place;
+  const shipCall = ship && {
+    id: berth.transport,
+    place: ship,
+    status: !groupOn(world, "sea")
+      ? "Sea is turned off. Turn it on in Settings to use the ship."
+      : transportScenery(world, want.target, nameOf)[0],
+  };
   return card
     ? {
         ...questShape(world, viewer, card, `offer:${viewer}:${owner}:${card.kind}:${card.target}`, -1),
         offer: owner,
         ...(staged ? { factId } : {}),
-        ...(!place && !world.actors[owner].want ? { completed: world.actors[owner].completedQuest } : {}),
+        ...(completed ? { completed } : {}),
+        ...(shipCall?.status ? { shipCall } : {}),
         ...(place ? { lies: rootHolder(world, card.step.items[0]) } : {}),
       }
     : null;
@@ -111,6 +125,7 @@ export function offerWords(quest, known = () => true) {
     from = quest.heardFrom,
     source = from ? `${who} via ${nameOf(from)}` : who,
     said = quest.goal ?? quest;
+  if (quest.shipCall) return quest.shipCall.status;
   if (quest.completed) return `${nameOf(quest.completed.by)} called the ship for ${who}`;
   if (quest.lies) {
     const [item] = quest.step.items,
@@ -306,6 +321,7 @@ const STEP_LABELS = {
   attack: "Strike",
 };
 export function questVerb(world, quest, covered = false) {
+  if (quest.shipCall) return "Ship";
   if (quest.completed) return "Called";
   if (quest.step?.verb === "lay")
     return quest.goal ? questVerb(world, { ...quest.goal, actor: quest.actor }, covered) : "Lay";

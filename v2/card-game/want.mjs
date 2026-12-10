@@ -847,7 +847,7 @@ export function creditPlayerQuest(s, id, api, want) {
 
 export function completeCall(s, owner, by, api) {
   const a = s.actors[owner], want = a.want;
-  if (!want || (a.completedQuest && sameQuest(a.completedQuest.want, want))) return;
+  if (!want || (a.completedQuest && sameQuest(a.completedQuest.want, want))) return false;
   const helpers = Object.keys(s.actors).filter((id) => id !== owner &&
     (id === by || knowsFact(s, id, questFactId(owner, want))));
   a.completedQuest = { want: structuredClone(want), by, turn: s.turn };
@@ -862,6 +862,7 @@ export function completeCall(s, owner, by, api) {
     if (api.player(id) && !closedBy(s.actors[id], card.from, card))
       commitMet(s, id, quiet, met, card);
   }
+  return true;
 }
 // A refused gift or trade meets nothing, and a handover under pressure is no
 // help. A plain Give earns trust in `trustGiver`.
