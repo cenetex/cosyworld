@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "wilderness",
   "packId": "cosyworld.wilderness",
-  "revision": 5,
+  "revision": 6,
   "name": "The Deep Wilderness",
-  "description": "Twelve interconnected woodland trails, wildflower meadows, mountain lakes and snowy ridges beyond the Moonlit Trail, procedurally assembled from hand-inked storybook spritesheets.",
+  "description": "Twelve interconnected woodland trails, wildflower meadows, mountain lakes and snowy ridges beyond the elemental doors. The orbs laid at a carving shape the trails behind it.",
   "tone": "Quiet mountain air, weathered wood and moss, wide horizons and unhurried travel along old footpaths.",
   "entry": "wilderness-mossy-crossroads",
   "itemTags": [
@@ -234,14 +234,20 @@
       "place": "wilderness-mossy-crossroads",
       "home": "wilderness-mossy-crossroads",
       "anchored": true,
-      "want": { "kind": "item", "target": "wilderness-moss-locket" },
+      "want": {
+        "kind": "item",
+        "target": "wilderness-moss-locket"
+      },
       "seed": "Briar Boar, a thorn-wrapped woodland tusker.",
       "expression": "movement",
       "portrait": "assets/wilderness/monster-briar-boar.webp",
       "tastes": {
         "likes": "Fallen acorns and undisturbed thickets",
         "sore": "Travelers pushing past its briars",
-        "tags": ["green", "wooden"]
+        "tags": [
+          "green",
+          "wooden"
+        ]
       }
     },
     "wilderness-brook-serpent": {
@@ -251,14 +257,19 @@
       "place": "wilderness-willowbrook-bridge",
       "home": "wilderness-willowbrook-bridge",
       "anchored": true,
-      "want": { "kind": "item", "target": "wilderness-amber-fragment" },
+      "want": {
+        "kind": "item",
+        "target": "wilderness-amber-fragment"
+      },
       "seed": "Brook Serpent, a moss-scaled water guardian.",
       "expression": "movement",
       "portrait": "assets/wilderness/monster-brook-serpent.webp",
       "tastes": {
         "likes": "Cold running currents and quiet pools",
         "sore": "Heavy boots splashing across its ford",
-        "tags": ["cold"]
+        "tags": [
+          "cold"
+        ]
       }
     },
     "wilderness-scree-harpy": {
@@ -268,14 +279,19 @@
       "place": "wilderness-cairn-pass",
       "home": "wilderness-cairn-pass",
       "anchored": true,
-      "want": { "kind": "item", "target": "wilderness-tarn-compass" },
+      "want": {
+        "kind": "item",
+        "target": "wilderness-tarn-compass"
+      },
       "seed": "Scree Harpy, a fierce owl-masked crag hunter.",
       "expression": "movement",
       "portrait": "assets/wilderness/monster-scree-harpy.webp",
       "tastes": {
         "likes": "Bright trinkets dropped on mountain trails",
         "sore": "Travelers climbing its cliffs uninvited",
-        "tags": ["shiny"]
+        "tags": [
+          "shiny"
+        ]
       }
     },
     "wilderness-frost-stalker": {
@@ -285,14 +301,19 @@
       "place": "wilderness-frostpine-ridge",
       "home": "wilderness-frostpine-ridge",
       "anchored": true,
-      "want": { "kind": "item", "target": "wilderness-opal-fragment" },
+      "want": {
+        "kind": "item",
+        "target": "wilderness-opal-fragment"
+      },
       "seed": "Frost Stalker, a silver-white boreal wolf.",
       "expression": "movement",
       "portrait": "assets/wilderness/monster-frost-stalker.webp",
       "tastes": {
         "likes": "Silent snowfall and high cold ridges",
         "sore": "Lantern fire intruding on its pass",
-        "tags": ["cold"]
+        "tags": [
+          "cold"
+        ]
       }
     },
     "wilderness-moss-guardian": {
@@ -302,14 +323,20 @@
       "place": "wilderness-sunken-archway",
       "home": "wilderness-sunken-archway",
       "anchored": true,
-      "want": { "kind": "item", "target": "wilderness-cairn-idol" },
+      "want": {
+        "kind": "item",
+        "target": "wilderness-cairn-idol"
+      },
       "seed": "Moss Guardian, an ancient root-bound stone sentinel.",
       "expression": "movement",
       "portrait": "assets/wilderness/monster-moss-guardian.webp",
       "tastes": {
         "likes": "Quiet ruins and forgotten offerings",
         "sore": "Intruders reaching for the clearing hoard",
-        "tags": ["old", "sacred"]
+        "tags": [
+          "old",
+          "sacred"
+        ]
       }
     }
   },
@@ -652,6 +679,79 @@
       "text": "A glass orb holding roots, moss and one green shoot, warm as sunlit soil.",
       "persona": "A clear glass orb with a small living hillside inside: twisted roots, mossy stone and a green shoot. It fits the round socket of a carved oak box.",
       "seed": "A glass orb holding roots, moss and a green shoot."
+    },
+    "wilderness-water-orb": {
+      "name": "Water Orb",
+      "startLevel": 6,
+      "tags": [
+        "cold",
+        "shiny"
+      ],
+      "holder": "wilderness-mirror-tarn",
+      "startsUsed": true,
+      "biomes": [
+        "tarn",
+        "meadow"
+      ],
+      "art": "assets/wilderness/orb-water.webp",
+      "text": "A blue glass orb holds a curling wave. Foam hangs inside it like white thread.",
+      "persona": "A breaking wave turns inside deep blue glass. Its white crest never falls. A moth carved in driftwood has a socket that fits it.",
+      "seed": "A blue glass orb with one breaking wave inside."
+    },
+    "wilderness-wind-orb": {
+      "name": "Wind Orb",
+      "startLevel": 11,
+      "tags": [
+        "cold",
+        "shiny"
+      ],
+      "holder": "wilderness-cairn-pass",
+      "startsUsed": true,
+      "biomes": [
+        "tundra",
+        "alpine"
+      ],
+      "art": "assets/wilderness/orb-wind.webp",
+      "text": "White cloud curls through a clear orb. A silver eddy turns against the glass.",
+      "persona": "Thin bands of cloud spiral in a pale glass sphere, as though a high pass had lent it one gust. It fits the round socket in the Wind Door.",
+      "seed": "A pale glass orb full of windblown cloud."
+    },
+    "wilderness-fire-orb": {
+      "name": "Fire Orb",
+      "startLevel": 15,
+      "tags": [
+        "warm",
+        "shiny"
+      ],
+      "holder": "wilderness-whispering-glade",
+      "startsUsed": true,
+      "biomes": [
+        "woodland",
+        "tarn"
+      ],
+      "art": "assets/wilderness/orb-fire.webp",
+      "text": "A flame bends inside ember-red glass. The tip glows yellow against the dark rim.",
+      "persona": "A bright flame folds back on itself inside red glass. Its light stays in the glass. It fits the Fire Door’s emberwood carving.",
+      "seed": "A red glass orb holding a folded flame."
+    },
+    "wilderness-aether-orb": {
+      "name": "Aether Orb",
+      "startLevel": 19,
+      "tags": [
+        "old",
+        "shiny"
+      ],
+      "holder": "wilderness-highland-monolith",
+      "startsUsed": true,
+      "biomes": [
+        "ruin",
+        "tundra",
+        "alpine"
+      ],
+      "art": "assets/wilderness/orb-aether.webp",
+      "text": "A single white star shines at the heart of a violet orb. A curve of stardust circles it.",
+      "persona": "Pale stars and violet dust wheel around one bright point inside a sphere of deep purple glass. The star-carved Aether Door has a socket its size.",
+      "seed": "A violet glass orb holding a slow swirl of stars."
     }
   },
   "lootTables": {
@@ -663,6 +763,49 @@
       "entries": [
         {
           "item": "wilderness-earth-orb",
+          "weight": 1
+        }
+      ]
+    },
+    "wilderness-orbs-depth-1": {
+      "depth": 1,
+      "entries": [
+        {
+          "item": "wilderness-water-orb",
+          "weight": 1
+        }
+      ]
+    },
+    "wilderness-orbs-depth-2": {
+      "depth": 2,
+      "entries": [
+        {
+          "item": "wilderness-water-orb",
+          "weight": 2
+        },
+        {
+          "item": "wilderness-wind-orb",
+          "weight": 1
+        }
+      ]
+    },
+    "wilderness-orbs-depth-3": {
+      "depth": 3,
+      "entries": [
+        {
+          "item": "wilderness-water-orb",
+          "weight": 8
+        },
+        {
+          "item": "wilderness-wind-orb",
+          "weight": 4
+        },
+        {
+          "item": "wilderness-fire-orb",
+          "weight": 3
+        },
+        {
+          "item": "wilderness-aether-orb",
           "weight": 1
         }
       ]

@@ -1,7 +1,7 @@
 {
   "pack": "wilderness",
   "name": "The Deep Wilderness",
-  "revision": 5,
+  "revision": 6,
   "entry": "wilderness-mossy-crossroads",
   "entries": [
     {
@@ -9,6 +9,30 @@
       "at": "forest-trail",
       "arrive": "wilderness-mossy-crossroads",
       "via": "forest-trail-wilderness-crossroads"
+    },
+    {
+      "joins": "greek-drama",
+      "at": "greek-well",
+      "arrive": "wilderness-willowbrook-bridge",
+      "via": "greek-well-wilderness-water"
+    },
+    {
+      "joins": "solar-temple",
+      "at": "solar-cloud-landing",
+      "arrive": "wilderness-cairn-pass",
+      "via": "solar-cloud-landing-wilderness-wind"
+    },
+    {
+      "joins": "ruby-high",
+      "at": "ruby-high-science-lab",
+      "arrive": "wilderness-whispering-glade",
+      "via": "ruby-high-science-lab-wilderness-fire"
+    },
+    {
+      "joins": "elysium",
+      "at": "elysium-keystone-ledge",
+      "arrive": "wilderness-highland-monolith",
+      "via": "elysium-keystone-ledge-wilderness-aether"
     }
   ],
   "space": {
@@ -34,8 +58,28 @@
     ],
     "nodes": [
       {
+        "id": "elysium-keystone-ledge",
+        "name": "Keystone Ledge",
+        "kind": "external"
+      },
+      {
         "id": "forest-trail",
         "name": "Moonlit Trail",
+        "kind": "external"
+      },
+      {
+        "id": "greek-well",
+        "name": "Theban Market Well",
+        "kind": "external"
+      },
+      {
+        "id": "ruby-high-science-lab",
+        "name": "Science Lab",
+        "kind": "external"
+      },
+      {
+        "id": "solar-cloud-landing",
+        "name": "Cloud Landing",
         "kind": "external"
       },
       {
@@ -113,10 +157,34 @@
     ],
     "edges": [
       {
+        "from": "elysium-keystone-ledge",
+        "to": "wilderness-highland-monolith",
+        "kind": "crossing",
+        "gate": "crossing:elysium-keystone-ledge-wilderness-aether"
+      },
+      {
         "from": "forest-trail",
         "to": "wilderness-mossy-crossroads",
         "kind": "crossing",
         "gate": "crossing:forest-trail-wilderness-crossroads"
+      },
+      {
+        "from": "greek-well",
+        "to": "wilderness-willowbrook-bridge",
+        "kind": "crossing",
+        "gate": "crossing:greek-well-wilderness-water"
+      },
+      {
+        "from": "ruby-high-science-lab",
+        "to": "wilderness-whispering-glade",
+        "kind": "crossing",
+        "gate": "crossing:ruby-high-science-lab-wilderness-fire"
+      },
+      {
+        "from": "solar-cloud-landing",
+        "to": "wilderness-cairn-pass",
+        "kind": "crossing",
+        "gate": "crossing:solar-cloud-landing-wilderness-wind"
       },
       {
         "from": "wilderness-blossom-meadow",
@@ -333,6 +401,106 @@
             "wilderness-earth-orb"
           ]
         }
+      },
+      {
+        "id": "crossing:greek-well-wilderness-water",
+        "kind": "crossing",
+        "title": "Theban Market Well to Willowbrook Footbridge",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "item_at(item=wilderness-water-orb,place=greek-well)"
+            }
+          ]
+        },
+        "words": "Water Orb lies at Theban Market Well",
+        "ids": "wilderness-water-orb lies at greek-well",
+        "latch": [],
+        "live": [
+          "item_at(item=wilderness-water-orb,place=greek-well)"
+        ],
+        "prerequisites": {
+          "item": [
+            "wilderness-water-orb"
+          ]
+        }
+      },
+      {
+        "id": "crossing:solar-cloud-landing-wilderness-wind",
+        "kind": "crossing",
+        "title": "Cloud Landing to Cairn Pass",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "item_at(item=wilderness-wind-orb,place=solar-cloud-landing)"
+            }
+          ]
+        },
+        "words": "Wind Orb lies at Cloud Landing",
+        "ids": "wilderness-wind-orb lies at solar-cloud-landing",
+        "latch": [],
+        "live": [
+          "item_at(item=wilderness-wind-orb,place=solar-cloud-landing)"
+        ],
+        "prerequisites": {
+          "item": [
+            "wilderness-wind-orb"
+          ]
+        }
+      },
+      {
+        "id": "crossing:ruby-high-science-lab-wilderness-fire",
+        "kind": "crossing",
+        "title": "Science Lab to Whispering Glade",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "item_at(item=wilderness-fire-orb,place=ruby-high-science-lab)"
+            }
+          ]
+        },
+        "words": "Fire Orb lies at Science Lab",
+        "ids": "wilderness-fire-orb lies at ruby-high-science-lab",
+        "latch": [],
+        "live": [
+          "item_at(item=wilderness-fire-orb,place=ruby-high-science-lab)"
+        ],
+        "prerequisites": {
+          "item": [
+            "wilderness-fire-orb"
+          ]
+        }
+      },
+      {
+        "id": "crossing:elysium-keystone-ledge-wilderness-aether",
+        "kind": "crossing",
+        "title": "Keystone Ledge to Highland Monolith",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "item_at(item=wilderness-aether-orb,place=elysium-keystone-ledge)"
+            }
+          ]
+        },
+        "words": "Aether Orb lies at Keystone Ledge",
+        "ids": "wilderness-aether-orb lies at elysium-keystone-ledge",
+        "latch": [],
+        "live": [
+          "item_at(item=wilderness-aether-orb,place=elysium-keystone-ledge)"
+        ],
+        "prerequisites": {
+          "item": [
+            "wilderness-aether-orb"
+          ]
+        }
       }
     ],
     "acts": [],
@@ -518,12 +686,64 @@
         "readBy": [
           "crossing:forest-trail-wilderness-crossroads"
         ]
+      },
+      {
+        "id": "wilderness-water-orb",
+        "name": "Water Orb",
+        "holder": "wilderness-mirror-tarn",
+        "consumedBy": [],
+        "readBy": [
+          "crossing:greek-well-wilderness-water"
+        ]
+      },
+      {
+        "id": "wilderness-wind-orb",
+        "name": "Wind Orb",
+        "holder": "wilderness-cairn-pass",
+        "consumedBy": [],
+        "readBy": [
+          "crossing:solar-cloud-landing-wilderness-wind"
+        ]
+      },
+      {
+        "id": "wilderness-fire-orb",
+        "name": "Fire Orb",
+        "holder": "wilderness-whispering-glade",
+        "consumedBy": [],
+        "readBy": [
+          "crossing:ruby-high-science-lab-wilderness-fire"
+        ]
+      },
+      {
+        "id": "wilderness-aether-orb",
+        "name": "Aether Orb",
+        "holder": "wilderness-highland-monolith",
+        "consumedBy": [],
+        "readBy": [
+          "crossing:elysium-keystone-ledge-wilderness-aether"
+        ]
       }
     ],
     "needs": {
+      "crossing:elysium-keystone-ledge-wilderness-aether": [
+        "item:wilderness-aether-orb",
+        "place:elysium-keystone-ledge"
+      ],
       "crossing:forest-trail-wilderness-crossroads": [
         "item:wilderness-earth-orb",
         "place:forest-trail"
+      ],
+      "crossing:greek-well-wilderness-water": [
+        "item:wilderness-water-orb",
+        "place:greek-well"
+      ],
+      "crossing:ruby-high-science-lab-wilderness-fire": [
+        "item:wilderness-fire-orb",
+        "place:ruby-high-science-lab"
+      ],
+      "crossing:solar-cloud-landing-wilderness-wind": [
+        "item:wilderness-wind-orb",
+        "place:solar-cloud-landing"
       ],
       "want:wilderness-briar-boar": [
         "resident:wilderness-briar-boar"
@@ -543,10 +763,30 @@
     }
   },
   "atoms": {
+    "item_at(item=wilderness-aether-orb,place=elysium-keystone-ledge)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "wilderness-aether-orb lies at elysium-keystone-ledge"
+    },
     "item_at(item=wilderness-earth-orb,place=forest-trail)": {
       "kind": "item_at",
       "class": "live",
       "words": "wilderness-earth-orb lies at forest-trail"
+    },
+    "item_at(item=wilderness-fire-orb,place=ruby-high-science-lab)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "wilderness-fire-orb lies at ruby-high-science-lab"
+    },
+    "item_at(item=wilderness-water-orb,place=greek-well)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "wilderness-water-orb lies at greek-well"
+    },
+    "item_at(item=wilderness-wind-orb,place=solar-cloud-landing)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "wilderness-wind-orb lies at solar-cloud-landing"
     }
   },
   "conditionKinds": [

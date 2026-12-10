@@ -722,8 +722,7 @@ function syncLayering() {
 wideLayout.addEventListener("change", syncLayering);
 const speechSounds = createSpeechSounds();
 voiceTitle(speechSounds);
-// Since when this play's Thinking card has waited for words (#2016): its
-// outcome is counted once, as a latency bucket, silence or a failure.
+// Count one latency, silence or failure outcome per play.
 let thinkingStartedAt = null;
 function lineHeard(spoken) {
   if (thinkingStartedAt === null) return;
@@ -755,13 +754,11 @@ function releaseListenerCard() {
 }
 function finishSpokenLine() {
   const line = completedSpokenLine;
-  if (
-    line &&
-    line.key === speechKey &&
-    line.seq === shownSceneLine?.seq &&
-    !characterSpeech.busy
-  )
+  if (line && line.key === speechKey && line.seq === shownSceneLine?.seq &&
+      !characterSpeech.busy && !exchange.read) {
     exchange.revealed(line.seq);
+    if (exchange.read && exchange.waiting) dialogueStack.syncReplyStatus();
+  }
   if (sharedSession) releaseListenerCard();
 }
 const characterSpeech = createCharacterSpeech({
@@ -1001,6 +998,7 @@ const narrator = createNarrator({
     lineHeard(false);
     exchange.cancel();
   },
+  replyChanged: () => dialogueStack?.syncReplyStatus(),
   started: (context) => {
     if (localRuntime()) characterSpeech.clear();
     sceneSpeakers = context.speakers.filter(
@@ -1889,6 +1887,7 @@ dialogueStack = createDialogueStack({
   setShownSceneLine: (value) => { shownSceneLine = value; },
   setSpeechKey: (value) => { speechKey = value; },
   setCompletedSpokenLine: (value) => { completedSpokenLine = value; },
+  localReplyPending: () => localWordsPending() && narrator.awaitingReply,
   getStoryStatus: () => storyStatus,
   setStoryStatus: (value) => { storyStatus = value; },
   getCombatHeld: () => combatHeld,

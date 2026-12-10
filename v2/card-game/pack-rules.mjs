@@ -1,4 +1,5 @@
 import { heldItem } from "./held-item.mjs";
+import { wildernessCrossing } from "./world/journey-rooms.mjs";
 import { DAYLIGHT_TURNS, isNight, tiers, trackLevel } from "./level-tiers.mjs";
 import { ELYSIUM_ENTRY, ELYSIUM_PACK } from "./elysium-models.mjs";
 import { talkedDirectly } from "./conversation.mjs";
@@ -402,7 +403,7 @@ export const crossingOpen = (s, c, senses, actor = senses?.player ?? null, voyag
       shadeOpen()) &&
     (!c.transport ||
       (transportUnlocked(s, c.transport) && shipDock(s, c.transport) === c.from)) &&
-    c.requires.every(
+    wildernessCrossing(s, c).requires.every(
       (r) =>
         (voyage && VOYAGE_WAITS.has(r.kind)) ||
         conditionMet(s, r, senses, c.packId, actor) ||

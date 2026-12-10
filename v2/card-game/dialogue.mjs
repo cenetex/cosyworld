@@ -429,6 +429,9 @@ export function createExchange({
     get read() {
       return active && index >= 0 && completed === lines[index]?.seq;
     },
+    get hasUnreadLines() {
+      return active && (index + 1 < lines.length || (index >= 0 && completed !== lines[index]?.seq));
+    },
     get hasNext() {
       return active && index >= 0 && (streaming || index < lines.length - 1);
     },

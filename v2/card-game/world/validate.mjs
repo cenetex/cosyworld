@@ -394,6 +394,9 @@ export function validateWorld(s) {
       fail(`actor:${id}:place`);
     if (!validWant(s, id)) fail(`actor:${id}:want`);
     if (
+      (a.returnTrail !== undefined && (!Array.isArray(a.returnTrail) || !a.returnTrail.length ||
+        a.returnTrail.length > placeIds.length || new Set(a.returnTrail).size !== a.returnTrail.length ||
+        a.returnTrail.some((place) => !Object.hasOwn(places, place)))) ||
       a.visited.length > placeIds.length ||
       a.visited.some((place) => !Object.hasOwn(places, place)) ||
       (a.want?.kind === "place" && !Object.hasOwn(places, a.want.target))

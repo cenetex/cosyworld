@@ -93,6 +93,7 @@ export function createDialogueStack({
   setShownSceneLine,
   setSpeechKey,
   setCompletedSpokenLine,
+  localReplyPending,
   getStoryStatus,
   setStoryStatus,
   getCombatHeld,
@@ -148,8 +149,21 @@ export function createDialogueStack({
   let stackView = { beats: [], frontIndex: -1, liveIndex: -1 };
   let stackRendered = { key: null, speaker: null, place: null };
 
+  const replyStatus = dialogue.querySelector("#reply-status");
+
   const choiceKey = () =>
     `${getSelected().join("+")}:${getQuestOpen()}:${getRowCollapsed()}`;
+
+  function syncReplyStatus(room = getWorld().actors[currentActor(getWorld())].place) {
+    const pendingReply = sharedSession
+      ? sharedSession.state.queue?.some(entry => entry.status === "working") &&
+        !sharedNextLine(readerState(), room, getSharedLineSeq() ?? getSharedLineStart() ?? -Infinity)
+      : localReplyPending() && !exchange.hasUnreadLines;
+    const hidden = !pendingReply || getReviewing() || sleepView.reading;
+    if (replyStatus.hidden === hidden) return;
+    replyStatus.hidden = hidden;
+    syncDialogueShown();
+  }
 
   function replyPending() {
     const shownSceneLine = getShownSceneLine();
@@ -277,6 +291,7 @@ export function createDialogueStack({
       ? sharedSpeechState(sharedSession.state, scene.locationId)
       : null;
     if (sharedSpeech) setStoryStatus(sharedSpeech.status);
+    syncReplyStatus(scene.locationId);
     const shared = Boolean(sharedSession);
     const viewer = currentActor(world);
     const sharedLineSeq = getSharedLineSeq();
@@ -387,7 +402,6 @@ export function createDialogueStack({
           : "",
       );
     storyStatusEl.hidden = !front?.pending || behindLive;
-    storyStatusEl.dataset.armed = String(Boolean(front?.armed));
     speechRow.setAttribute("aria-busy", String(!storyStatusEl.hidden));
     const ownAction =
       front &&
@@ -662,7 +676,7 @@ export function createDialogueStack({
   // front of the dialogue. The spoken beat settles behind it and comes back
   // forward when it leaves; reduced motion crossfades. The hand never moves.
   function syncDialogueShown() {
-    dialogue.hidden = speechRow.hidden && actionPanelEl.hidden;
+    dialogue.hidden = speechRow.hidden && actionPanelEl.hidden && replyStatus.hidden;
     syncLayering();
   }
 
@@ -917,6 +931,7 @@ export function createDialogueStack({
   return {
     choiceKey,
     updateSpeechControls,
+    syncReplyStatus,
     presentPhase,
     syncPhase,
     returnToLive,

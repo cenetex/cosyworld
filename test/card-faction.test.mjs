@@ -25,6 +25,7 @@ import {
 } from "../v2/card-game/faction-schema.mjs";
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
 import { packDefinition, packPeople, packPlaces } from "../v2/card-game/pack-registry.mjs";
+import { visibleExits } from "../v2/card-game/world/geography.mjs";
 import { guardShields } from "../v2/card-game/guard-shields.mjs";
 import { guardOf, guardPost, isGate, settleGuards } from "../v2/card-game/resident-guard.mjs";
 import { homeOf, onDuty, worldLife } from "../v2/card-game/resident-home.mjs";
@@ -428,7 +429,7 @@ describe("dispatch is the guard's own motive", () => {
     );
     expect(home.actors[ARGIVE].place).toBe(CROSSROADS);
     expect(home.actors[ARGIVE].guarding).toBeUndefined();
-    expect(exits(home, ALTAR, "vale")).toContain(CORINTH);
+    expect(visibleExits(home, ALTAR, "vale")).toContain(CORINTH);
   });
 
   it("replays the same patrol and return", () => {

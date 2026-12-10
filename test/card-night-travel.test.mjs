@@ -139,7 +139,7 @@ describe("night travel by lamplight", () => {
     expect(cardActions(at("pond"), ["station"]).actions[0].shown).toMatch(/Station lamps/);
   });
 
-  it("offers both visible lights only once the way to the second light opens", () => {
+  it("keeps an untraveled grave locked when its lamp is visible from the field", () => {
     const world = at("greek-battlefield", 36);
     const grave = "greek-polynices-hollow", gate = "greek-gate";
     Object.assign(world.items.lamp, { holder: grave, lit: true, fuelRooms: 2, fuel: 8 });
@@ -148,7 +148,7 @@ describe("night travel by lamplight", () => {
     expect(cardActions(world, [grave]).actions).toEqual([]);
     world.packs["greek-drama"].flags["greek-polynices-heard"] = true;
     expect(cardActions(world, [gate]).actions[0].shown).toMatch(/torches at the Theban gate/i);
-    expect(cardActions(world, [grave]).actions[0].shown).toMatch(/lamp at Polynices/i);
+    expect(cardActions(world, [grave])).toEqual({ actions: [], hint: "carry a lamp" });
     world.items.cloth.holder = "lamp";
     expect(cardActions(world, [grave])).toEqual({ actions: [], hint: "carry a lamp" });
   });

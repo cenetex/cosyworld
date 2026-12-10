@@ -31,6 +31,7 @@ import {
 } from "../pack-registry.mjs";
 import { craftPlace, craftSupplies, makerOf, toolReady } from "../pack-items.mjs";
 import { conditionMet } from "../pack-rules.mjs";
+import { wildernessCrossing } from "./journey-rooms.mjs";
 import {
   knowsLane,
   knowsLaneFrom,
@@ -156,7 +157,7 @@ const shipDefs = () =>
     })),
   );
 const called = (s, def) => !def.call || s.crossings[def.call.id].discovered;
-const crossingDefs = () =>
+const crossingDefs = (s) =>
   crossings
     .filter((c) => c.sealed && !c.transport && !c.retired)
     .map((c) => ({
@@ -164,7 +165,7 @@ const crossingDefs = () =>
       at: c.from,
       id: c.to,
       pack: c.packId,
-      crossing: c,
+      crossing: wildernessCrossing(s, c),
     }));
 // The hub's sealed ways are checked as a pack's crossings are: a gate and
 // nothing else; what opens one is read from the gate (pack-schema.mjs).
@@ -185,7 +186,7 @@ export const boxDefs = (s) => [
   ...itemDefs().map((d) => s && packThings[d.id].locked ? { ...d, by: makerOf(s, d.id), at: craftPlace(s, d.id) } : d),
   ...residentDefs(),
   ...laneDefs(),
-  ...crossingDefs(),
+  ...crossingDefs(s),
   ...hubDefs(),
   ...shipDefs(),
   ...(s ? packBoxes(s) : []),

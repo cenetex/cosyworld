@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createWorld, decodeSave, encodeSave, exits, legalActions, play } from "../v2/card-game/world.mjs";
+import { createWorld, decodeSave, encodeSave, exits, holdChoice, legalActions, play } from "../v2/card-game/world.mjs";
 import { seatActors } from "../v2/card-game/human-cast.mjs";
 import { life, homeOf } from "../v2/card-game/resident-home.mjs";
 import { visibleExits } from "../v2/card-game/world/geography.mjs";
@@ -117,6 +117,9 @@ describe("physical gate presence", () => {
     s = step(s, { kind: "attack", target: guard });
     expect(s.actors[guard].place).not.toBe(walls);
     expect(visibleExits(s, walls, "vale")).toContain("greek-piraeus");
+    expect(exits(s, walls, "vale")).not.toContain("greek-piraeus");
+    s.items.lamp.holder = "vale";
+    holdChoice(s, "vale", { item: "lamp", revision: s.revision });
     expect(exits(s, walls, "vale")).toContain("greek-piraeus");
   });
 
