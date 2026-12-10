@@ -10,13 +10,16 @@ import { visibleExits } from "../../v2/card-game/world/geography.mjs";
 import { hasTravelLight } from "../../v2/card-game/world/items.mjs";
 import { currentActor, exits, legalActions, play } from "../../v2/card-game/world.mjs";
 
+export function trailNeedsDaylight(world, target, actor = currentActor(world), companion = null) {
+  const here = world.actors[actor].place;
+  return target && isNight(world) && !hasTravelLight(world, actor) &&
+    !(companion && hasTravelLight(world, companion)) &&
+    visibleExits(world, here, actor, true).includes(target) &&
+    !exits(world, here, actor, null, true).includes(target);
+}
 export function waitForTrail(world, target, companion = null) {
   const actor = currentActor(world);
-  const here = world.actors[actor].place;
-  if (!target || !isNight(world) || hasTravelLight(world, actor) ||
-      (companion && hasTravelLight(world, companion)) ||
-      !visibleExits(world, here, actor, true).includes(target) ||
-      exits(world, here, actor, null, true).includes(target)) return world;
+  if (!trailNeedsDaylight(world, target, actor, companion)) return world;
   while (isNight(world)) {
     const wait = legalActions(world, actor).find(a => a.kind === "wait" && !a.sleep && !a.guards);
     const next = play(world, wait, world.revision, actor);
