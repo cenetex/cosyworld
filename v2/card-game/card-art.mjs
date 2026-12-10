@@ -1,12 +1,27 @@
 import { adoptPolynicesRitual, polynicesRitual, POLYNICES, POLYNICES_GRAVE } from "./rules.mjs";
 import { accountRevision } from "./account-revision.mjs";
 import { createElysiumPortrait, UNNAMED_ELYSIUM_RESIDENT } from "./elysium-portrait.mjs";
-import { levelOf, levelTier, tiers, packDefinitions, packPeople, packThings, standoffFor } from "./rules.mjs";
-import { portrait } from "./scene.mjs";
+import { entityActive, fateCardOf, levelOf, levelTier, tiers, packDefinitions, packMedia, packPeople, packPlaces, packThings, standoffFor, things } from "./rules.mjs";
+import { itemStateArt } from "./item-art.mjs";
+import { playerGraveArt } from "./player-fate-art.mjs";
+import { placeCardArt, portrait, wayCarving } from "./scene.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
 
 const ROUTE = "/card-game/art";
 const INDEX_EVERY_MS = 60_000;
+const formSlots = (level) =>
+  tiers.slice(1, levelTier(level).rank + 1).reverse().map(({ id }) => `form-${id}`);
+
+function canFollowArt(world) {
+  if (!world) return false;
+  if (world.packs?.["greek-drama"]?.flags?.["greek-burial-performed"]) return true;
+  const canReveal = (id) => levelTier(levelOf(world, id)).rank > 0 && entityActive(world, id);
+  return Object.keys(world.actors ?? {}).some((id) => Object.hasOwn(packPeople, id) && canReveal(id))
+    || Object.keys(world.items ?? {}).some((id) => Object.hasOwn(packThings, id) && canReveal(id))
+    || Object.keys(world.ecosystem?.placeLevel ?? {}).some(canReveal)
+    || Object.keys(world.placeMet ?? {}).some(canReveal)
+    || Object.values(world.actors ?? {}).some(({ place }) => Object.hasOwn(packPlaces, place) && canReveal(place));
+}
 
 export const holdKey = (id, item) =>
   [
@@ -43,7 +58,7 @@ export const liveArt = {
 function slotsOf(world, id, art) {
   const person = art.people[id];
   if (!person || !world?.actors?.[id]) return null;
-  const tier = levelTier(levelOf(world, id));
+  const form = formSlots(levelOf(world, id));
   const posed = (item) =>
     person.poses?.some((pose) =>
       pose.requires?.some((c) => c.kind === "holding" && c.item === item),
@@ -56,7 +71,7 @@ function slotsOf(world, id, art) {
     .sort()
     .map((item) => holdKey(item, world.items[item]));
   const base = art.reference?.(id) ? ["portrait"] : [];
-  return { base, form: tier.rank ? [`form-${tier.id}`] : [], holds };
+  return { base, form, holds };
 }
 
 export function shownSlots(world, id, sleeping, art = liveArt) {
@@ -69,9 +84,17 @@ export function shownSlots(world, id, sleeping, art = liveArt) {
 export function createCardArt(worldId, redraw, send = (...a) => fetch(...a)) {
   let drawings = new Map(), key = 0, loadedAt = -Infinity, pending = false;
   let offerings = null;
+  function firstDrawing(id, slots) {
+    for (const slot of slots) {
+      const sha = drawings.get(id + "/" + slot);
+      if (sha) return ROUTE + "/" + sha;
+    }
+    return null;
+  }
+
   async function observe(world) {
-    if (!worldId && !world?.packs?.["greek-drama"]?.flags?.["greek-burial-performed"]) return;
     if (pending || Date.now() - loadedAt < INDEX_EVERY_MS) return;
+    if (!worldId && !canFollowArt(world)) return;
     pending = true;
     loadedAt = Date.now();
     try {
@@ -102,21 +125,31 @@ export function createCardArt(worldId, redraw, send = (...a) => fetch(...a)) {
     grave(world, id) {
       if (id !== POLYNICES_GRAVE || !world?.polynicesRitual) return null;
       const { level } = polynicesRitual(world);
-      for (let i = levelTier(level).rank; i > 0; i--) {
-        const sha = drawings.get(`grave-${POLYNICES}/form-${tiers[i].id}`);
-        if (sha) return ROUTE + "/" + sha;
-      }
-      return null;
+      return firstDrawing(`grave-${POLYNICES}`, formSlots(level));
+    },
+    tier(world, id) {
+      if (!drawings.size || id === POLYNICES_GRAVE ||
+          !(Object.hasOwn(packThings, id) || Object.hasOwn(packPlaces, id))) return null;
+      return firstDrawing(id, formSlots(levelOf(world, id)));
     },
     source(world, id, sleeping, art = liveArt) {
-      if (!drawings.size) return null;
-      for (const slot of shownSlots(world, id, sleeping, art)) {
-        const sha = drawings.get(id + "/" + slot);
-        if (sha) return ROUTE + "/" + sha;
-      }
-      return null;
+      return drawings.size ? firstDrawing(id, shownSlots(world, id, sleeping, art)) : null;
     },
   };
+}
+
+export function tableItemArt(world, id, closed, drawings) {
+  const fate = fateCardOf(world, id)?.fate;
+  if (fate) return `./assets/fates/${fate}.webp`;
+  return playerGraveArt(world, id) ?? itemStateArt(world, id) ??
+    (closed(id) ? null : drawings.tier(world, id)) ?? packMedia(id, "art") ??
+    (things[id]?.art ? `./${things[id].art}` : `./assets/${id}-card.png`);
+}
+
+export function tablePlaceArt(world, id, covered, drawings) {
+  return wayCarving(world, id) ??
+    (covered(id) ? null : drawings.grave(world, id)) ??
+    placeCardArt(world, id, covered, drawings.tier(world, id));
 }
 
 export { UNNAMED_ELYSIUM_RESIDENT };

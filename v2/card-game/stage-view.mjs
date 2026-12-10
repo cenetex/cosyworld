@@ -12,7 +12,7 @@ import { createPreferredLocationsView } from "./preferred-locations-view.mjs";
 import { crossedPortraitTier } from "./rarity-portraits.mjs";
 import { cardLevel } from "./rarity.mjs";
 import { currentActor, heldItem, nameOf, placeText } from "./rules.mjs";
-import { lampLitHere, listenerInDream, sceneCast, sceneStaging, stageOf } from "./scene.mjs";
+import { lampLitHere, listenerInDream, placeTierPainting, sceneCast, sceneStaging, stageOf } from "./scene.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { renderStageLight } from "./stage-light-view.mjs";
 import {
@@ -157,8 +157,11 @@ export function createStageView({
     stage.dataset.placeCovered = String(cardIsCovered(scene.locationId));
     stage.dataset.presentedRevision = String(world.revision);
     const img = backdrop;
-    const grave = !cardIsCovered(scene.locationId) && elysiumPortrait.drawings.grave(view, scene.locationId);
-    const painting = grave || scene.background;
+    const id = scene.locationId;
+    const { drawings } = elysiumPortrait;
+    const upgrade = !cardIsCovered(id) &&
+      (drawings.grave(view, id) ?? placeTierPainting(view, id, cardIsCovered, drawings.tier(view, id)));
+    const painting = upgrade || scene.background;
     const background = imageUrl(painting);
     const stayed = img.dataset.place === scene.locationId;
     const phase = scene.daylight?.phase || "day";
@@ -190,7 +193,7 @@ export function createStageView({
     // place its own share and lights, such as the attic's lamp. A place with
     // no night painting takes the full night grade, cooled.
     const authored = placeLight(scene.locationId);
-    renderDepth(stage, img, grave ? null : authored.depth, painting);
+    renderDepth(stage, img, upgrade ? null : authored.depth, painting);
     renderWeather(stage, scene.weather, {
       ease: stayed,
       ambience: sleepLight.hold ? null : authored.ambience,
@@ -408,10 +411,10 @@ export function createStageView({
       turn: sleepLight.turn,
       strength: gradeStrength({
         grade: authored.grade,
-        painted: Boolean(scene.daylight) && !grave,
+        painted: Boolean(scene.daylight) && !upgrade,
         night: isNight({ turn: sleepLight.turn }),
       }),
-      tint: scene.daylight && !grave ? null : UNPAINTED_NIGHT_TINT,
+      tint: scene.daylight && !upgrade ? null : UNPAINTED_NIGHT_TINT,
       lamp: lampLitHere(view, scene.locationId),
       pools: (authored.lights || [])
         .filter((pool) => pool.item !== "lamp")
