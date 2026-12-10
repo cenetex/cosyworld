@@ -19,7 +19,7 @@ import {
   gateBoxLabel,
   playLabel,
 } from "./cards.mjs";
-import { locationDaylight } from "./daylight.mjs";
+import { sceneLightPhase } from "./daylight.mjs";
 import { packTapKind } from "./hand-state.mjs";
 import { imageUrl } from "./images.mjs";
 import { LISTENER_CARD } from "./listener-offer-view.mjs";
@@ -402,7 +402,7 @@ export function createHandCards({
       const focus = stageOf(world, id).focus;
       if (!locked && focus)
         img.style.objectPosition = `${focus.x ?? 50}% ${focus.y ?? 50}%`;
-      graphic.dataset.timeOfDay = locationDaylight(world, id)?.phase || "day";
+      graphic.dataset.timeOfDay = sceneLightPhase(id, world.turn);
       renderWeather(graphic, locationWeather(world, id));
       el.dataset.locationVariant = locationVariant(world, id);
       const src = locationOverlay(world, id);

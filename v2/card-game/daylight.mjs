@@ -2,6 +2,7 @@ import { locationWeather, DAYLIGHT_TURNS, isNight, packPlaces, alwaysDaylit, mis
 export { DAYLIGHT_TURNS, isNight };
 export const sceneLightTurn = (place, turn) =>
   alwaysDaylit(place) ? DAYLIGHT_TURNS / 2 : turn;
+export const sceneLightPhase = (place, turn) => isNight({ turn: sceneLightTurn(place, turn) }) ? "night" : "day";
 // Dark mist: night, and mist on the ship's deck.
 export const darkMist = (world) =>
   isNight(world) && locationWeather(world, "greek-ship")?.condition === "mist";

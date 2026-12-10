@@ -4,7 +4,7 @@ import worldLocations from "./assets/staging/worlds.json" with { type: "json" };
 import { transformPortrait } from "./card-level-up.mjs";
 import { renderStandingResolve } from "./combat-view.mjs";
 import { renderCoordinateReadout } from "./coordinate-view.mjs";
-import { isNight, nightLightDescription, sceneLightTurn } from "./daylight.mjs";
+import { nightLightDescription, sceneLightPhase, sceneLightTurn } from "./daylight.mjs";
 import { waitForScene } from "./dialogue.mjs";
 import { imageUrl } from "./images.mjs";
 import { flipStagePortrait, portraitFraming } from "./portrait-facing.mjs";
@@ -186,13 +186,13 @@ export function createStageView({
         placeText(world, scene.locationId) ||
         nameOf(scene.locationId);
     if (scene.weather) img.alt += ` Weather: ${scene.weather.condition}.`;
-    if (scene.daylight) img.alt += ` ${scene.daylight.description}`;
+    if (scene.daylight && !cardIsCovered(id)) img.alt += ` ${scene.daylight.description}`;
     img.dataset.locationVariant = scene.variant;
-    const source = placeLightSource(view, id);
-    const night = isNight({ turn: sleepLight.turn });
-    const lightText = night && !cardIsCovered(id) ? nightLightDescription(view, id) : "";
+    const source = cardIsCovered(id) ? null : placeLightSource(view, id);
+    stage.dataset.timeOfDay = sceneLightPhase(id, sleepLight.turn);
+    const night = stage.dataset.timeOfDay === "night";
+    const lightText = cardIsCovered(id) ? "" : nightLightDescription(view, id);
     if (lightText) img.alt += ` ${lightText}`;
-    stage.dataset.timeOfDay = scene.daylight?.phase || (source && night ? "night" : "day");
     const trailDarkness = id === view.actors[currentActor(view)]?.place && !cardIsCovered(id)
       ? nightTrailDarkness(view) : 0;
     if (trailDarkness === 1) img.alt += " Darkness covers the path.";

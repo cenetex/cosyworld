@@ -9926,6 +9926,15 @@
       "phone": "assets/ruby-high/flashcards.webp",
       "phoneHash": "09be2a7e03e95da3013c5407ea07284108b86fc0358b049f1fb016a611299405"
     },
+    "assets/ruby-high/greenhouse-night.webp": {
+      "sourceHash": "5d5ebcedc1aa91feef6bfbeb059c84dc2cd6e277b83e94edd827324bce3a42d3",
+      "stage": "assets/ruby-high/greenhouse-night.webp",
+      "stageHash": "5d5ebcedc1aa91feef6bfbeb059c84dc2cd6e277b83e94edd827324bce3a42d3",
+      "card": "assets/optimized/card/webp/ruby-high/greenhouse-night.webp",
+      "cardHash": "895018d25e2f7ce87954a6d40876ce0b3fa04888d8f841ff257da87129be5665",
+      "phone": "assets/optimized/phone/webp/ruby-high/greenhouse-night.webp",
+      "phoneHash": "629fcffe59837994bd5912a703b8378733d18a2cdb816cd6ed465227ee74ae3c"
+    },
     "assets/ruby-high/greenhouse.webp": {
       "sourceHash": "81bc6d6c8232738609636d6279aa3ea0554ffa196a22519b9e6ac17817032ca5",
       "stage": "assets/ruby-high/greenhouse.webp",
@@ -9979,6 +9988,15 @@
       "cardHash": "764a56c934d188942b4089149588862f9a2279257ed306a47218133c4af021e4",
       "phone": "assets/ruby-high/library-card.webp",
       "phoneHash": "764a56c934d188942b4089149588862f9a2279257ed306a47218133c4af021e4"
+    },
+    "assets/ruby-high/library-night.webp": {
+      "sourceHash": "d34589cc065631a0c1031d259d046b8eaf66b97e90beeae523745834ed2242c3",
+      "stage": "assets/ruby-high/library-night.webp",
+      "stageHash": "d34589cc065631a0c1031d259d046b8eaf66b97e90beeae523745834ed2242c3",
+      "card": "assets/optimized/card/webp/ruby-high/library-night.webp",
+      "cardHash": "c5df78981d16d2ef299115fc14c6b20fbf0797ebb7f5c7317a0ef0e269c4d6c5",
+      "phone": "assets/optimized/phone/webp/ruby-high/library-night.webp",
+      "phoneHash": "8a039bbaddec5c121481e346a0c9f56afe5f5bb3e42cab17c78ff4b5399e0902"
     },
     "assets/ruby-high/library.webp": {
       "sourceHash": "2dac1dd319b17118e8652fef6a62dc22921b125138d35a51fea15f57e8300480",

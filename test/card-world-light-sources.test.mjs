@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
 import { settleLamp } from "../v2/card-game/lamp-state.mjs";
 import { lampNeeded, placeLightSource } from "../v2/card-game/world/trail-light.mjs";
-import { daylightBackdrop, nightLightDescription, sceneLightTurn } from "../v2/card-game/daylight.mjs";
+import { daylightBackdrop, nightLightDescription, sceneLightPhase, sceneLightTurn } from "../v2/card-game/daylight.mjs";
 import { gradeStrength, lightAt, placeLight } from "../v2/card-game/stage-light.mjs";
 
 describe("maintained light at night", () => {
@@ -56,8 +56,10 @@ describe("maintained light at night", () => {
     for (const place of ["attic", "pond", "greek-lemnos", "greek-battlefield", "greek-polynices-hollow"]) {
       expect(lampNeeded(w, place), place).toBe(true);
       expect(nightLightDescription(w, place), place).toBe("");
+      expect(sceneLightPhase(place, w.turn), place).toBe("night");
     }
     expect(sceneLightTurn("solar-practice-court", w.turn)).toBe(12);
+    expect(sceneLightPhase("solar-practice-court", w.turn)).toBe("day");
     expect(nightLightDescription(w, "solar-practice-court")).toContain("full sunlight");
     for (const place of ["forest-cottage", "ratiradio-listening-room", "greek-academy-workshop", "willows-camp"])
       expect(nightLightDescription(w, place), place).toContain(placeLightSource(w, place).bearing);
