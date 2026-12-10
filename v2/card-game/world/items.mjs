@@ -1,8 +1,16 @@
-import { entityActive } from "../pack-registry.mjs";
+import { entityActive, packThings } from "../pack-registry.mjs";
 import { wearsShield } from "../guard-shields.mjs";
 
 // Shallow holder walks avoid allocating a cycle-detection set.
 const SHORT_CHAIN = 32;
+export const heldMatch = (s, holder, item, tag) =>
+  Object.keys(s.items || {})
+    .sort()
+    .find(
+      (id) =>
+        (id === item || Boolean(tag && packThings[id]?.tags?.includes(tag))) &&
+        rootHolder(s, id) === holder,
+    ) ?? null;
 export function rootHolder(s, id) {
   let holder = s.items[id].holder;
   for (let step = 0; step < SHORT_CHAIN; step++) {

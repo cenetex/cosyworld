@@ -52,7 +52,7 @@ import { factionLock, factions } from "../faction.mjs";
 import forest from "../forest.json" with { type: "json" };
 import { goalsOf, MOST_GOALS } from "./lock-goals.mjs";
 import { academyRoom } from "./academy-layout.mjs";
-import { rootHolder } from "./items.mjs";
+import { heldMatch, rootHolder } from "./items.mjs";
 import { sendsOf } from "./watch.mjs";
 import { exits } from "./geography.mjs";
 import { sensesFor } from "./senses.mjs";
@@ -262,7 +262,7 @@ export function boxMet(s, def, actor = currentActor(s)) {
 }
 
 const guardPaid = (s, def) =>
-  Boolean(def.wants && s.items?.[def.wants] && rootHolder(s, def.wants) === def.guard);
+  Boolean(def.wants && heldMatch(s, def.guard, def.wants, def.wantsTag));
 
 function present(s, def) {
   switch (def.kind) {
@@ -429,7 +429,7 @@ function wantOf(s, def, actor) {
       );
     case "guarded":
       return def.wants
-        ? { kind: "item", target: def.wants, step: { verb: "give", to: def.guard } }
+        ? { kind: "item", target: def.wants, ...(def.wantsTag ? { tag: def.wantsTag } : {}), step: { verb: "give", to: def.guard } }
         : { kind: "person", target: def.guard, step: { verb: "attack" } };
     default:
       return null;

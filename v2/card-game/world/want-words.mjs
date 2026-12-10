@@ -55,8 +55,8 @@ export function wantWords(
       ? `${word} ${name(id, "place")}`
       : name(id);
   const step = want.step,
-    what = name(want.target, want.kind),
-    cold = want.target != null && !known(want.target),
+    what = want.tag && want.kind === "item" ? `something ${want.tag}` : name(want.target, want.kind),
+    cold = want.target != null && !want.tag && !known(want.target),
     verb = step?.verb === "attack" ? "strike" : step?.verb,
     act =
       cold && SEEK[want.kind]?.startsWith(`${verb} `)

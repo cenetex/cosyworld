@@ -692,7 +692,7 @@ export function packProblems(
       `avatar ${id} anchored needs true, or one until or while list`,
     );
     check(
-      keysOk(a.tastes, ["likes", "sore", "reason", "noise"]) &&
+      keysOk(a.tastes, ["likes", "sore", "reason", "noise", "tags"]) && (a.tastes?.tags === undefined || tagListOk(a.tastes.tags, 3)) &&
         textOk(a.tastes?.likes, 120) &&
         textOk(a.tastes?.sore, 120) &&
         proseOk(a.tastes?.reason, 240) &&

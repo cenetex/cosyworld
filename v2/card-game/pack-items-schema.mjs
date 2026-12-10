@@ -142,6 +142,11 @@ export function itemTagWarnings(pack, sharedTags = []) {
         (tag) => `${pack.id}: item ${id} tag ${tag} is not a shared tag or one of the pack's itemTags`,
       ),
     ),
+    ...Object.entries(pack?.avatars ?? {}).flatMap(([id, avatar]) =>
+      (Array.isArray(avatar?.tastes?.tags) ? avatar.tastes.tags : []).filter((tag) => !known.has(tag)).map(
+        (tag) => `${pack.id}: avatar ${id} tastes tag ${tag} is not a shared tag or one of the pack's itemTags`,
+      ),
+    ),
   ];
 }
 

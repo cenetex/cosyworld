@@ -27,6 +27,7 @@ export const questTerms = (w) => JSON.stringify([
   w.kind, w.target,
   w.step ? Object.keys(w.step).sort().map((key) => [key, w.step[key]]) : null,
   w.lit ?? null,
+  ...(w.tag ? [w.tag] : []),
 ]);
 export function distinctQuestStages(entries) {
   const stages = entries.filter((entry) => entry?.want);

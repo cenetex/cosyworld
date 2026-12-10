@@ -8,7 +8,7 @@ export function questText(s, owner, want) {
   const who = nameOf(owner);
   const said = stepGoal(s, want, owner);
   const step = said.step;
-  const what = theName(said.target);
+  const what = want.tag && want.kind === "item" ? `something ${want.tag}` : theName(said.target);
   if (step?.verb === "call") return `${who} wants you to ${wantWords(said)}.`;
   if (step?.verb === "lay")
     return `${who} wants ${step.items.map(nameOf).join(", ")} ${said.target === owner ? "back" : `laid in ${nameOf(said.target)}`}.`;
