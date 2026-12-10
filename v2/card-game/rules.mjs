@@ -4,6 +4,7 @@ export {
   LISTENER,
   STARTER,
   firstFoolProgress,
+  lastCollectedCards,
   firstFoolSlot,
   pathOwed,
   recordOf,
