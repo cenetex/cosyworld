@@ -608,7 +608,6 @@ export function offerDreamReading(s, traveler, say) {
   return true;
 }
 
-// Older saves kept the receipt for each Collect, but sorted their collection by ID.
 export function lastCollectedCards(world, traveler) {
   const record = world.actors[traveler]?.arcana;
   if (record?.lastCards) return [...record.lastCards];
