@@ -185,7 +185,6 @@ async function checkShared(browser, origin) {
   ];
   await read(page, words.vale);
   await waitingForReading(page);
-  // The shared table keeps the selected action card above the narration.
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Continue to the next beat", exact: true }).click();
   await read(page, words.listener);
