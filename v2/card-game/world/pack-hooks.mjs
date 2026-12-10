@@ -8,6 +8,7 @@ import {
   applyWildernessAction,
   journeyDoors,
   recordListenerOffering,
+  settleTolls,
   shareWildernessGossip,
   validWilderness,
   wildernessActions,
@@ -65,6 +66,9 @@ const builtinHooks = [
       return wildernessDoor(from, to);
     },
     boxes: journeyDoors,
+    settleBeforeHeld(s) {
+      settleTolls(s);
+    },
     humanActions(s, actor, { offer, canReach }) {
       return [
         ...wildernessActions(s, actor, offer),

@@ -1,7 +1,7 @@
 {
   "pack": "wilderness",
   "name": "The Deep Wilderness",
-  "revision": 3,
+  "revision": 4,
   "entry": "wilderness-mossy-crossroads",
   "entries": [
     {
@@ -336,7 +336,38 @@
       }
     ],
     "acts": [],
-    "wants": [],
+    "wants": [
+      {
+        "avatar": "wilderness-briar-boar",
+        "kind": "item",
+        "target": "wilderness-moss-locket",
+        "items": []
+      },
+      {
+        "avatar": "wilderness-brook-serpent",
+        "kind": "item",
+        "target": "wilderness-amber-fragment",
+        "items": []
+      },
+      {
+        "avatar": "wilderness-scree-harpy",
+        "kind": "item",
+        "target": "wilderness-tarn-compass",
+        "items": []
+      },
+      {
+        "avatar": "wilderness-frost-stalker",
+        "kind": "item",
+        "target": "wilderness-opal-fragment",
+        "items": []
+      },
+      {
+        "avatar": "wilderness-moss-guardian",
+        "kind": "item",
+        "target": "wilderness-cairn-idol",
+        "items": []
+      }
+    ],
     "flags": {},
     "items": [
       {
@@ -493,6 +524,21 @@
       "crossing:forest-trail-wilderness-crossroads": [
         "item:wilderness-earth-orb",
         "place:forest-trail"
+      ],
+      "want:wilderness-briar-boar": [
+        "resident:wilderness-briar-boar"
+      ],
+      "want:wilderness-brook-serpent": [
+        "resident:wilderness-brook-serpent"
+      ],
+      "want:wilderness-frost-stalker": [
+        "resident:wilderness-frost-stalker"
+      ],
+      "want:wilderness-moss-guardian": [
+        "resident:wilderness-moss-guardian"
+      ],
+      "want:wilderness-scree-harpy": [
+        "resident:wilderness-scree-harpy"
       ]
     }
   },

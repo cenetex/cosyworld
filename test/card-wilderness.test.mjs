@@ -37,6 +37,7 @@ import {
   journeyKinds,
   journeyRooms,
   recordListenerOffering,
+  settleTolls,
   settleWildernessCombat,
   validWilderness,
 } from "../v2/card-game/world/wilderness.mjs";
@@ -317,6 +318,67 @@ describe("a wilderness journey", () => {
     expect(activeExpedition(s, "test-ann")).toBeNull();
   });
 
+  const tolled = () => {
+    const s = synthetic();
+    s.items["test-gift"] = { holder: "test-ann", history: [] };
+    for (const id of WILDERNESS_MONSTER_IDS) s.actors[id].want = { kind: "item", target: "test-gift" };
+    enter(s, "test-ann");
+    const [first, second] = activeExpedition(s, "test-ann").stops;
+    return { s, first, door: { kind: "guarded", at: first.room, id: second.room } };
+  };
+
+  it("keeps the door shut until its guard is beaten or holds the item it wants", () => {
+    const { s, first, door } = tolled();
+    expect(first.toll).toBe("test-gift");
+    expect(journeyDoors(s)).toEqual([
+      { ...door, guard: first.monster, open: false, for: "test-ann", wants: "test-gift" },
+    ]);
+    expect(boxOpen(s, door, "test-ann")).toBe(false);
+    expect(boxWant(s, door, "test-ann")).toEqual({
+      kind: "item",
+      target: "test-gift",
+      step: { verb: "give", to: first.monster },
+    });
+    s.items["test-gift"].holder = first.room;
+    expect(boxOpen(s, door, "test-ann")).toBe(false);
+    s.items["test-gift"].holder = first.monster;
+    expect(boxOpen(s, door, "test-ann")).toBe(true);
+  });
+
+  it("lets the paid guard step aside, lays out no loot and keeps the gift at that depth", () => {
+    const { s, first, door } = tolled();
+    s.wilderness.finds[1].push("test-find");
+    s.items["test-gift"].holder = first.monster;
+    settleTolls(s);
+    expect(first.monsterCleared).toBe(true);
+    expect(boxOpen(s, door, "test-ann")).toBe(true);
+    expect(s.wilderness.finds[1]).toEqual(["test-find", "test-gift"]);
+    expect(s.usedUp).toContain("test-gift");
+    expect(s.usedUp).toContain("test-find");
+    expect(s.actors[first.monster].place).not.toBe(first.room);
+    expect(validWilderness(saved(s))).toBe(true);
+    settleTolls(s);
+    expect(s.wilderness.finds[1]).toEqual(["test-find", "test-gift"]);
+  });
+
+  it("keeps the toll on a Strike win, which lays out loot as before", () => {
+    const { s, first, door } = tolled();
+    s.wilderness.finds[1].push("test-find");
+    beat(s, first);
+    expect(boxOpen(s, door, "test-ann")).toBe(true);
+    expect(s.items["test-find"].holder).toBe(first.room);
+    expect(s.items["test-gift"].holder).toBe("test-ann");
+    expect(s.wilderness.finds[1]).toEqual([]);
+  });
+
+  it("asks for nothing when the guard wants nothing, and tolls the same from the same seed", () => {
+    expect(tolled().first).toEqual(tolled().first);
+    const s = synthetic();
+    enter(s, "test-ann");
+    expect(currentExpeditionLayer(s, "test-ann").toll).toBeUndefined();
+    expect(journeyDoors(s)[0].wants).toBeUndefined();
+  });
+
   it("rejects a saved wilderness of the wrong shape", () => {
     const s = synthetic();
     const fresh = { finds: { 1: [], 2: [], 3: [] }, active: {}, gates: [], knownGates: {}, listenerItems: [] };
@@ -487,7 +549,9 @@ describe("the Deep Wilderness pack and its earth door", () => {
     const next = journey.stops[1].room;
     expect(shutBoxes(s)).toContainEqual(expect.objectContaining({ id: next, kind: "guarded" }));
     expect(availableCards(s)).toContain(next);
-    expect(lockWords(s, next, known)).toMatch(/^Strike /u);
+    expect(lockWords(s, next, known)).toBe(
+      `Give ${pack.items[pack.avatars[journey.stops[0].monster].want.target].name} to ${pack.avatars[journey.stops[0].monster].name}`,
+    );
     expect(cardActions(s, [next]).actions).toEqual([]);
 
     // No way back from here: only the exit or a lost fight leads out.
@@ -498,6 +562,40 @@ describe("the Deep Wilderness pack and its earth door", () => {
     expect(activeExpedition(s, "vale")).toBeNull();
     expect(shutBoxes(s).some((box) => box.id === DOOR)).toBe(true);
     expect(legalActions(s, "vale").filter((a) => a.target === DOOR)).toEqual([]);
+  });
+
+  it("gives each monster a starting want for an item that can come back, and keeps it at home", () => {
+    let s = createWorld({ seed: 42 });
+    for (const id of monsterIds) {
+      expect(pack.avatars[id].anchored).toBe(true);
+      expect(s.actors[id].want).toMatchObject({ kind: "item", target: pack.avatars[id].want.target });
+    }
+    for (let i = 0; i < 6; i++) s = stepAction(s, (a) => a.kind === "wait" && !a.sleep);
+    for (const id of monsterIds) expect(s.actors[id].place).toBe(pack.avatars[id].home);
+  });
+
+  it("opens the door onward when the traveler gives the monster what it wants", () => {
+    const run = () => enterDoor(atOpenDoor({ seed: 42 }));
+    let s = run();
+    expect(activeExpedition(s, "vale")).toEqual(activeExpedition(run(), "vale"));
+    const layer = currentExpeditionLayer(s, "vale");
+    const gift = layer.toll;
+    expect(gift).toBe(pack.avatars[layer.monster].want.target);
+    const next = activeExpedition(s, "vale").stops[1].room;
+    giveItem(s, gift, "vale");
+    const pair = cardActions(s, [gift, layer.monster]).actions;
+    expect(pair.map((a) => a.kind)).toEqual(["give"]);
+    expect(cardActions(s, [layer.monster]).actions.map((a) => a.phase)).toEqual(["engage-monster"]);
+    const lying = Object.keys(s.items).filter((id) => s.items[id].holder === layer.room).sort();
+    s = stepAction(s, (a) => a.key === pair[0].key);
+    const paid = currentExpeditionLayer(s, "vale");
+    expect(paid.monsterCleared).toBe(true);
+    expect(s.wilderness.finds[1]).toContain(gift);
+    expect(s.usedUp).toContain(gift);
+    expect(Object.keys(s.items).filter((id) => s.items[id].holder === layer.room).sort()).toEqual(lying);
+    expect(shutBoxes(s).some((box) => box.id === next)).toBe(false);
+    expect(s.actors[layer.monster].place).not.toBe(layer.room);
+    expect(legalActions(s, "vale").some((a) => a.phase === "descend")).toBe(true);
   });
 
   it("scatters Grain/Grapes/Figs onto Roads (Depth 0) and Olives into the wilderness at Depth 1", () => {
