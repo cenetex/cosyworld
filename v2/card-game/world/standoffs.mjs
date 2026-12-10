@@ -85,7 +85,7 @@ const factionOfActor = (s, id) =>
   factions().find((f) => membersOf(s, f).includes(id)) ?? null;
 
 export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember, routeBetween = routeBetweenDefault }) {
-  const wild = settleWildernessCombat(s, winner, loser, c);
+  const wild = settleWildernessCombat(s, winner, loser, c, transfer);
   if (wild) {
     leaveBattle(s, c, loser);
     const over = fightersOf(c).length < 2;
@@ -93,7 +93,7 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
     const ends = over ? " The battle ends." : "";
     if (wild.kind === "monster-defeated") {
       grantTieredLevels(s, winner, entityTierOf(s, loser));
-      return { text: `${wild.text}${ends}`, outcome: "yield", lossCount: 0, droppedItemIds: [], to: null };
+      return { text: `${wild.text}${ends}`, outcome: "yield", lossCount: 0, droppedItemIds: wild.dropped ? [wild.dropped] : [], to: null };
     }
     return {
       text: `${wild.text}${ends}`,

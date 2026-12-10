@@ -49,6 +49,7 @@ export {
   activeExpedition,
   currentExpeditionLayer,
   journeyWays,
+  wildernessSpread,
   rescueGuard,
   wildernessGateExits,
 } from "./world/wilderness.mjs";

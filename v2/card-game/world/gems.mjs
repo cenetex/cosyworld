@@ -1,5 +1,6 @@
 // Levelable gems (1 core gem + 20 fragments -> Level XXI Mythic),
 // intrinsic gem/treasure trade valuation, and shrine treasure exchange.
+import { reservedWoodlandPrize } from "./wilderness-spread.mjs";
 import { bringBack, gone, usedUp, useUp } from "../item-use.mjs";
 import { LEVEL_CAP, levelTier } from "../level-tiers.mjs";
 import { entityActive, itemCopies, packPlaces, packThings } from "../pack-registry.mjs";
@@ -59,6 +60,7 @@ export function gemFoundBy(s, actor, gemId) {
 }
 
 export function heldInClearingLoot(s, itemId) {
+  if (reservedWoodlandPrize(s,itemId)) return true;
   const finds = s?.wilderness?.finds;
   if (!finds || typeof finds !== "object") return false;
   return [1, 2, 3].some((d) => Array.isArray(finds[d]) && finds[d].includes(itemId));
