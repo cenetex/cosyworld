@@ -36,7 +36,7 @@ import { markCrossed, packDiscovered, runHash } from "../pack-rules.mjs";
 import { nameOf, places, theName } from "./catalog.mjs";
 import { heldInClearingLoot } from "./gems.mjs";
 import { carried as carriedItems, hasTravelLight, heldMatch } from "./items.mjs";
-import { pathIsLit } from "./trail-light.mjs";
+import { lampNeeded, pathIsLit } from "./trail-light.mjs";
 import { isDoomCard } from "./prophecy.mjs";
 import { dayOf, hear } from "./rumours.mjs";
 import { isNight } from "../level-tiers.mjs";
@@ -388,24 +388,13 @@ export function journeyDoors(s) {
 export function expeditionLightRoutes(s, actor, exp = activeExpedition(s, actor)) {
   const here = s.actors[actor]?.place;
   if (!exp || exp.stops[exp.depth - 1]?.room !== here || !isWildernessRoom(here) ||
-      pathIsLit(s, here) || hasTravelLight(s, actor)) return [];
-  const roomAt = (depth) => depth === 0 ? exp.from : exp.stops[depth - 1]?.room;
-  // Search the two directions together. The first distance with a light is the
-  // nearest, and both directions can lead to equally close clearings.
-  let directions = [-1, 1];
-  for (let distance = 1; directions.length; distance++) {
-    const lit = [];
-    directions = directions.filter((direction) => {
-      const depth = exp.depth + direction * distance;
-      const room = roomAt(depth);
-      if (!room || !entityActive(s, room) || !humanRoomAvailable(s, actor, room)) return false;
-      const leaving = exp.stops[depth - direction - 1];
-      if (s.standoffs?.some((fight) => fight.location === leaving.room)) return false;
-      if (direction === 1 && !leaving.monsterCleared && (leaving.kind ?? "monster") === "monster") return false;
-      if (pathIsLit(s, room)) lit.push({ step: roomAt(exp.depth + direction), lights: [room] });
-      return true;
-    });
-    if (lit.length) return lit;
+      !lampNeeded(s, here) || hasTravelLight(s, actor)) return [];
+  for (let depth = exp.depth; depth > 0; depth--) {
+    const leaving = exp.stops[depth - 1].room;
+    const room = depth === 1 ? exp.from : exp.stops[depth - 2].room;
+    if (!entityActive(s, room) || !humanRoomAvailable(s, actor, room) ||
+        s.standoffs?.some(fight => fight.location === leaving)) break;
+    if (pathIsLit(s, room)) return [{ step: previousRoom(exp), lights: [room] }];
   }
   return [];
 }
@@ -802,8 +791,8 @@ function expeditionNeedsLamp(s, actor, exp, play, stop, towardLight) {
   if (play.phase === "blaze-gate") return true;
   if (play.phase === "retreat") return !pathIsLit(s, exp.from) || exp.stops.some(({ room }) => !pathIsLit(s, room));
   if (play.phase === "return-rescue") return !pathIsLit(s, play.target);
-  return (play.phase === "descend" || play.phase === "backtrack") &&
-    !pathIsLit(s, play.target) && !towardLight.includes(play.target);
+  if (play.phase === "descend") return lampNeeded(s, s.actors[actor].place) || !pathIsLit(s, play.target);
+  return play.phase === "backtrack" && !pathIsLit(s, play.target) && !towardLight.includes(play.target);
 }
 
 function arrivalStop(s, actor, play) {
