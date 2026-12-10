@@ -83,9 +83,12 @@ function stepAction(world, predicate) {
 describe("gems, treasures, and unified wilderness loot tables", () => {
   const pack = packDefinition("wilderness");
 
-  it("mounts 5 core gems, 10 fragment copies, 5 treasures, and 5 loot tables with valid card art", () => {
+  it("mounts 5 core gems, 10 fragment copies, 5 treasures, and the orb and clearing loot tables with valid card art", () => {
     expect(Object.keys(pack.lootTables)).toEqual([
       ORB,
+      "wilderness-orbs-depth-1",
+      "wilderness-orbs-depth-2",
+      "wilderness-orbs-depth-3",
       "wilderness-treasures",
       "wilderness-depth-1",
       "wilderness-depth-2",
@@ -105,6 +108,27 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
       expect(CORE_GEMS).toContain(fragmentTarget(id));
       expect(existsSync(path.join(CARD_GAME_DIR, pack.items[id].art))).toBe(true);
     }
+  });
+
+  it("reveals unique orbs at increasing depths, including shallow orbs passed on an earlier stop", () => {
+    const world = createWorld({ seed: 21 });
+    const orbs = ["earth", "water", "wind", "fire", "aether"].map(element => `wilderness-${element}-orb`);
+    expect(orbs.map(id => levelTier(cardLevel(world, id)).id)).toEqual([
+      "common", "uncommon", "rare", "epic", "legendary",
+    ]);
+    const [, water, wind, fire, aether] = orbs;
+    const draw = (depth, salt) => rollDepthLoot(world, depth, "vale", salt).filter(id => orbs.includes(id));
+    const candidates = (depth) => new Set(Array.from({ length: 64 }, (_, n) => draw(depth, `orb:${n}`)).flat());
+    expect(draw(1, "first")).toEqual([water]);
+    expect(candidates(2)).toEqual(new Set([water, wind]));
+    expect(candidates(3)).toEqual(new Set([water, wind, fire, aether]));
+    giveItem(world, water, "moth");
+    expect(draw(1, "return")).toEqual([]);
+    expect(draw(2, "return")).toEqual([wind]);
+    giveItem(world, wind, "vale");
+    expect(candidates(3)).toEqual(new Set([fire, aether]));
+    giveItem(world, fire, "station");
+    expect(draw(3, "last")).toEqual([aether]);
   });
 
   it("rejects malformed loot table and gem schema declarations", () => {
