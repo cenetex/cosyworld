@@ -255,11 +255,14 @@ export function boxMet(s, def, actor = currentActor(s)) {
     case "ship":
       return called(s, def) && knowsLaneFrom(s, def.transport, def.at, actor);
     case "guarded":
-      return def.open;
+      return def.open || guardPaid(s, def);
     default:
       return false;
   }
 }
+
+const guardPaid = (s, def) =>
+  Boolean(def.wants && s.items?.[def.wants] && rootHolder(s, def.wants) === def.guard);
 
 function present(s, def) {
   switch (def.kind) {
@@ -425,7 +428,9 @@ function wantOf(s, def, actor) {
         goalsFor(s, def, actor).find((goal) => goal.kind !== "person") ?? null
       );
     case "guarded":
-      return { kind: "person", target: def.guard, step: { verb: "attack" } };
+      return def.wants
+        ? { kind: "item", target: def.wants, step: { verb: "give", to: def.guard } }
+        : { kind: "person", target: def.guard, step: { verb: "attack" } };
     default:
       return null;
   }
@@ -590,7 +595,7 @@ export function boxesAt(s, place, actor = currentActor(s)) {
         if (entityShown(s, def.id) && !boxMet(s, def, actor)) add(def, false);
         break;
       case "guarded":
-        if (!def.for || def.for === actor) add(def, def.open);
+        if (!def.for || def.for === actor) add(def, boxMet(s, def, actor));
         break;
     }
   }

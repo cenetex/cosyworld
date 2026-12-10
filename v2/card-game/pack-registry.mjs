@@ -951,6 +951,13 @@ export const spentByChoice = (world, id) =>
         c.effects.some((e) => e.kind === "retire_item" && e.item === id),
     ),
   );
+const lootSets = new WeakMap();
+const lootItems = (pack) => {
+  if (!lootSets.has(pack))
+    lootSets.set(pack, new Set(Object.values(pack.lootTables ?? {}).flatMap((table) =>
+      table.entries.flatMap((e) => (typeof e.item === "string" ? itemCopies(e.item) : [])))));
+  return lootSets.get(pack);
+};
 export function neverBack(world, id) {
   if (gone(world, id)) return true;
   if (world.actors?.[id]) {
@@ -960,6 +967,8 @@ export function neverBack(world, id) {
   }
   const thing = packThings[id];
   if (!thing || !usedUp(world, id)) return false;
+  if (Object.values(world.wilderness?.finds ?? {}).some((kept) => kept?.includes?.(id))) return false;
+  if (packDefinitions.some((pack) => lootItems(pack).has(id))) return false;
   if (thing.locked) return neverBack(world, thing.locked.by);
   if (thing.home && !thing.startsUsed) return false;
   return !packDefinitions.some((pack) =>

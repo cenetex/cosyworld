@@ -302,6 +302,7 @@ export function journeyDoors(s) {
         guard: layer.monster,
         open: layer.monsterCleared,
         for: actor,
+        ...(layer.toll ? { wants: layer.toll } : {}),
       }];
     });
 }
@@ -439,7 +440,22 @@ function summonLayerMonster(s, layer) {
     }
   }
   moveActor(s, layer.monster, layer.room);
+  const want = m.want;
+  if (!layer.monsterCleared && !layer.toll && want?.kind === "item" && !want.step && s.items?.[want.target])
+    layer.toll = want.target;
   return layer.monster;
+}
+
+export function settleTolls(s) {
+  for (const actor of Object.keys(s.wilderness?.active || {}).sort()) {
+    const layer = currentExpeditionLayer(s, actor);
+    if (!layer || layer.monsterCleared || !layer.toll || !s.items?.[layer.toll]) continue;
+    if (rootHolder(s, layer.toll) !== layer.monster) continue;
+    layer.monsterCleared = true;
+    keepInWilderness(s, layer.toll, tierOf(layer.depth));
+    useUp(s, layer.toll, packThings[layer.toll]?.holder ?? layer.room);
+    dismissLayerMonster(s, layer.monster);
+  }
 }
 
 function dismissLayerMonster(s, monsterId) {
@@ -826,10 +842,11 @@ const itemList = (s, list) =>
   Array.isArray(list) &&
   list.every((id) => typeof id === "string" && Object.hasOwn(s.items || {}, id));
 
-function validStop(stop, i) {
+function validStop(s, stop, i) {
   const kind = stop?.kind ?? "monster";
   return (
     plainObject(stop) &&
+    (stop.toll === undefined || (kind === "monster" && Object.hasOwn(s.items || {}, stop.toll))) &&
     stop.depth === i + 1 &&
     Object.hasOwn(places, stop.room) &&
     STOP_KINDS.includes(kind) &&
@@ -871,7 +888,7 @@ export function validWilderness(s) {
       !exp.stops.length ||
       exp.depth < 1 ||
       exp.depth > exp.stops.length ||
-      !exp.stops.every(validStop)
+      !exp.stops.every((stop, i) => validStop(s, stop, i))
     )
       return false;
   }
