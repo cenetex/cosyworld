@@ -5,6 +5,7 @@ import musicStreams from "./music-streams.json" with { type: "json" };
 import titleLogos from "./title-logos.json" with { type: "json" };
 import { roomTracks } from "./music.mjs";
 import { CUE_TRACKS } from "./music-cues.mjs";
+import { TAROT_SONG } from "./tarot-reading.mjs";
 import { packMediaFiles } from "./pack-registry.mjs";
 import imageVariants from "./image-variants.json" with { type: "json" };
 import voiceCast from "./voices.json" with { type: "json" };
@@ -566,6 +567,11 @@ const files = [
   "music.mjs",
   "music-cues.mjs",
   "quest-music.mjs",
+  "tarot-reading.mjs",
+  "tarot-reading.json",
+  ...[TAROT_SONG.intro, ...Object.values(TAROT_SONG.cards), TAROT_SONG.outro].map(
+    ({ file }) => `assets/music/${file}`,
+  ),
   "radio-station.mjs",
   "radio-player.mjs",
   ...Object.values(CUE_TRACKS).map(({ file }) => `assets/music/${file}`),

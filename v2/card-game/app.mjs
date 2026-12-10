@@ -971,10 +971,10 @@ updateSoundButton();
 $("voice-retry").onclick = () => characterSpeech.retry();
 const {
   music, hum, sfx, holdMusicForTitle, musicHasStarted, syncMusicCue,
-  ringHeard, humRoom, setCombatCue, setLossCue, clearCombatCues,
+  ringHeard, humRoom, setCombatCue, setLossCue, clearCombatCues, playReading,
 } = createTableAudio({
   audio: $("room-music"), toggle: $("music-toggle"), status: $("music-status"),
-  volume: $("music-volume"), settings: $("settings-screen"),
+  volume: $("music-volume"), settings: $("settings-screen"), speech: $("speech-row"),
   getWorld: () => world, sharedSession, sharedWorldId, saveKey: SAVE_KEY, voicesEnabled: soundEnabled,
 });
 let leavingReading = false;
@@ -1314,7 +1314,7 @@ function uncover(
   const tarot = isTarotKey(id) && questEntry(id)?.quest;
   const art = tarot && ["up", "reward"].includes(tarot.face) && tarot.target;
   encountered.add(id);
-  if (art) encountered.add(tarotArtKey(art));
+  if (art) playReading([...encountered.add(tarotArtKey(art))]);
   coveredCards.delete(id);
   rememberCards();
   if (fade && !isTarotKey(id)) stageReveals.add(id);

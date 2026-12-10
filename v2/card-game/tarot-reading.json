@@ -1,0 +1,31 @@
+{
+  "title": "22 Cards; I'll Read For You",
+  "crossfade": 0.5,
+  "reading": 3,
+  "intro": {"file": "tarot-reading-00-intro.mp3", "card": "Intro", "songStart": 0.0, "songEnd": 13.05},
+  "outro": {"file": "tarot-reading-23-outro.mp3", "card": "Outro", "songStart": 266.25, "songEnd": 278.8},
+  "cards": {
+    "arcanum-0": {"file": "tarot-reading-01-the-fool.mp3", "card": "The Fool", "songStart": 13.05, "songEnd": 21.55},
+    "arcanum-1": {"file": "tarot-reading-02-the-magician.mp3", "card": "The Magician", "songStart": 21.55, "songEnd": 33.45},
+    "arcanum-2": {"file": "tarot-reading-03-the-high-priestess.mp3", "card": "The High Priestess", "songStart": 33.45, "songEnd": 40.85},
+    "arcanum-3": {"file": "tarot-reading-04-the-empress.mp3", "card": "The Empress", "songStart": 40.85, "songEnd": 59.0},
+    "arcanum-4": {"file": "tarot-reading-05-the-emperor.mp3", "card": "The Emperor", "songStart": 59.0, "songEnd": 72.45},
+    "arcanum-5": {"file": "tarot-reading-06-the-hierophant.mp3", "card": "The Hierophant", "songStart": 72.45, "songEnd": 83.0},
+    "arcanum-6": {"file": "tarot-reading-07-the-lovers.mp3", "card": "The Lovers", "songStart": 83.0, "songEnd": 95.5},
+    "arcanum-7": {"file": "tarot-reading-08-the-chariot.mp3", "card": "The Chariot", "songStart": 95.5, "songEnd": 110.65},
+    "arcanum-8": {"file": "tarot-reading-12-justice.mp3", "card": "Justice", "songStart": 140.8, "songEnd": 151.85},
+    "arcanum-9": {"file": "tarot-reading-10-the-hermit.mp3", "card": "The Hermit", "songStart": 120.1, "songEnd": 131.15},
+    "arcanum-10": {"file": "tarot-reading-11-wheel-of-fortune.mp3", "card": "Wheel of Fortune", "songStart": 131.15, "songEnd": 140.8},
+    "arcanum-11": {"file": "tarot-reading-09-strength.mp3", "card": "Strength", "songStart": 110.65, "songEnd": 120.1},
+    "arcanum-12": {"file": "tarot-reading-13-the-hanged-man.mp3", "card": "The Hanged Man", "songStart": 151.85, "songEnd": 164.85},
+    "arcanum-13": {"file": "tarot-reading-14-death.mp3", "card": "Death", "songStart": 164.85, "songEnd": 170.5},
+    "arcanum-14": {"file": "tarot-reading-15-temperance.mp3", "card": "Temperance", "songStart": 170.5, "songEnd": 184.5},
+    "arcanum-15": {"file": "tarot-reading-16-the-devil.mp3", "card": "The Devil", "songStart": 184.5, "songEnd": 195.35},
+    "arcanum-16": {"file": "tarot-reading-17-the-tower.mp3", "card": "The Tower", "songStart": 195.35, "songEnd": 207.8},
+    "arcanum-17": {"file": "tarot-reading-18-the-star.mp3", "card": "The Star", "songStart": 207.8, "songEnd": 223.25},
+    "arcanum-18": {"file": "tarot-reading-19-the-moon.mp3", "card": "The Moon", "songStart": 223.25, "songEnd": 234.05},
+    "arcanum-19": {"file": "tarot-reading-20-the-sun.mp3", "card": "The Sun", "songStart": 234.05, "songEnd": 242.3},
+    "arcanum-20": {"file": "tarot-reading-21-judgement.mp3", "card": "Judgement", "songStart": 242.3, "songEnd": 253.75},
+    "arcanum-21": {"file": "tarot-reading-22-the-world.mp3", "card": "The World", "songStart": 253.75, "songEnd": 266.25}
+  }
+}
