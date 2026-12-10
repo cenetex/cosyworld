@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { availableCards, cardPlay, lockWords } from "../v2/card-game/cards.mjs";
 import { sceneCast } from "../v2/card-game/scene.mjs";
-import { createWorld, legalActions } from "../v2/card-game/world.mjs";
+import { defeatInStandoff } from "../v2/card-game/world/standoffs.mjs";
+import { createWorld, exits, legalActions } from "../v2/card-game/world.mjs";
 import { AETHER_DOOR, FAR_BANK, FARE, LANDING, aetherJourney, aetherShade } from "../v2/card-game/world/aether.mjs";
 import { currentExpeditionLayer, isRoadPlace } from "../v2/card-game/world/wilderness.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
@@ -33,6 +34,26 @@ describe("the boat and the dead beyond it", () => {
     s = voyage(s, "retreat");
     s = voyage(s, "return-ferry");
     expect(legalActions(s).some((a) => a.phase === "pay-ferry")).toBe(false);
+  });
+
+  it("keeps a defeated traveler on the near bank when the land exit is full", () => {
+    const s = greekStart({ full: true });
+    s.sharedVersion = 1;
+    const seats = ["vale", "mara", "ash", "rue", "tavi", "orin"];
+    s.controlledActors = s.presentActors = s.heldActors = seats;
+    for (const [i, id] of seats.entries())
+      s.actors[id].place = i < 2 ? LANDING : "greek-eleusis-lower-precinct";
+    s.items[FARE].holder = "vale";
+    s.opened = { [LANDING]: ["vale"] };
+    const fight = {
+      challenger: "mara", defender: "vale", location: LANDING, item: null,
+      resolve: { mara: 4, vale: 0 }, guarding: {}, struck: {}, steppedBack: {},
+    };
+    s.standoffs = [fight];
+    expect(exits(s, LANDING, "vale")).toEqual([]);
+    expect(defeatInStandoff(s, fight, "mara", "vale", LANDING, {}).to).toBeNull();
+    expect(s.actors.vale.place).toBe(LANDING);
+    expect(cardPlay(s, [FAR_BANK]).action).toMatchObject({ phase: "pay-ferry" });
   });
 
   it("lets the paid Obols turn up in a discovered Wilderness and be picked up again", () => {

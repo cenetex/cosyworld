@@ -8,7 +8,7 @@
 
 import { journeyRooms } from "./journey-rooms.mjs";
 export { journeyRooms } from "./journey-rooms.mjs";
-import { AETHER_DOOR, FAR_BANK, FARE, LANDING, aetherJourney, aetherRoom, aetherShade } from "./aether.mjs";
+import { AETHER_DOOR, FAR_BANK, FARE, LANDING, aetherJourney, aetherRoom, aetherShade, riverVoyages } from "./aether.mjs";
 import { bringBack, gone, sendHome, usedUp, useUp } from "../item-use.mjs";
 import {
   controlledByHuman,
@@ -354,6 +354,8 @@ export function journeyDoors(s) {
 }
 
 export function journeyWays(s, actor) {
+  const here = s.actors?.[actor]?.place;
+  if (here === LANDING || here === FAR_BANK) return riverVoyages(s, here, actor).map(({ target }) => target);
   const rescue = rescueAt(s, actor);
   if (rescue) return [rescue.from];
   const exp = activeExpedition(s, actor);
@@ -698,12 +700,8 @@ function journeyPlays(s, actor, offer) {
       if (entityActive(s, target) && humanRoomAvailable(s, actor, target))
         options.push({ ...offer("expedition", actor, null, target, label, [target]), phase, label });
     };
-    if (here === LANDING && heldMatch(s, actor, FARE) && entityActive(s, FARE))
-      add("pay-ferry", FAR_BANK, "Cross by boat with the Obols");
-    if (here === FAR_BANK) {
-      add("return-ferry", LANDING, "Take the return boat");
-      add("enter-aether", AETHER_DOOR, "Enter Aether");
-    }
+    for (const { phase, target, label } of riverVoyages(s, here, actor))
+      add(phase, target, label);
     if (voyage?.from === FAR_BANK && currentExpeditionLayer(s, actor)?.room === here) {
       const shade = aetherShade(s, actor);
       if (shade) {
