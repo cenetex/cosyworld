@@ -3279,6 +3279,7 @@
 ["They send me to Neoptolemus, and I still wait to hear where they are taking my son. The roll names our ships and leaves room beside each one for the kin we are losing. Give Andromache the roll for a record of scattered kin. Give Talthybius the roll and ask him to keep two sisters together.",31],
 ["They send me to Neoptolemus, and they will not let me take my son. Astyanax is dead, and I have nothing to wrap him in.",31],
 ["They send me to Neoptolemus, and they will not let me take my son. Astyanax is dead, and I have nothing to wrap him in. Give Andromache linen to wrap her son herself. Give Talthybius linen so he can bury the boy.",31],
+["They travel together.",31],
 ["Thin lines of frost follow the edges of the stone.",31],
 ["This brass key is for the station's staff.",31],
 ["This save needs a fresh start. Your previous save is kept until you choose New game.",31],
@@ -5743,6 +5744,7 @@
 ["…",31]
 ],
 "templates": [
+[[" "," agrees. ",""],31,"na"],
 [[" "," agrees. They travel together."],31,"n"],
 [[" "," declines the trip."],31,"n"],
 [[" "," declines."],31,"n"],
@@ -5817,6 +5819,7 @@
 [[""," asks "," for ","."],31,"nnn"],
 [[""," asks "," for the ","."],31,"nnn"],
 [[""," asks "," to accompany them to ","."],31,"nnn"],
+[[""," asks "," to come into ","."],31,"nnn"],
 [[""," asks Adrastus why the army went to Thebes. He owns the failed expedition and the warning he set aside. Aethra asks that the mothers’ right to bury their sons receive its own hearing."],31,"n"],
 [[""," asks to borrow the Lamp from Pip."],31,"n"],
 [[""," at ",""],31,"aa"],
