@@ -97,6 +97,7 @@ pub(super) struct CardMeta {
     persistence: CardMetaPersistence,
     /// Text-free counters for card voice calls since this process started.
     card_voice: serde_json::Value,
+    card_speech: serde_json::Value,
     card_portraits: serde_json::Value,
     card_shared: serde_json::Value,
 }
@@ -182,6 +183,7 @@ pub(super) async fn card_meta(State(state): State<AppState>) -> Json<CardMeta> {
             generated_asset_count: storage.generated_asset_count,
         },
         card_voice: routes::card_game::narrative::voice_metrics::snapshot(),
+        card_speech: routes::card_voices::metrics::snapshot(),
         card_portraits: crate::card_shared::portrait_activity(),
         card_shared: crate::card_shared::shared_metrics(),
     })

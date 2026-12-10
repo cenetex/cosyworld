@@ -30,6 +30,8 @@ pub(super) mod authority;
 mod clips;
 #[path = "card_voices/flights.rs"]
 mod flights;
+#[path = "card_voices/metrics.rs"]
+pub(crate) mod metrics;
 
 fn voices() -> &'static str {
     cosyworld_orchestrator::card_assets::text("card-game/voices.json")
@@ -64,6 +66,17 @@ enum Failure {
     Outsider,
     Provider(String),
     Store(String),
+}
+
+impl Failure {
+    fn label(&self) -> &'static str {
+        match self {
+            Self::Unknown => "refused",
+            Self::Outsider => "outsider",
+            Self::Provider(_) => "provider",
+            Self::Store(_) => "store",
+        }
+    }
 }
 
 fn reply(status: StatusCode, body: Value) -> Response {
@@ -176,6 +189,7 @@ async fn speak_with_flights(
 ) -> Result<Vec<u8>, Failure> {
     let cast: Value = serde_json::from_str(voices()).map_err(|e| Failure::Store(e.to_string()))?;
     let world = line.world.clone().unwrap_or_default();
+    let label = metrics::occasion(!world.is_empty(), line.occasion.as_deref());
     let (speaker, words) = if world.is_empty() {
         match line.occasion.as_deref() {
             Some("quest") => {}
@@ -200,20 +214,29 @@ async fn speak_with_flights(
         return Err(Failure::Unknown);
     }
     let body = payload(&cast, &speaker, text).ok_or(Failure::Unknown)?;
+    let made = |audio: Vec<u8>| {
+        metrics::made(label, text, audio.len());
+        audio
+    };
     if world.is_empty() {
-        return synthesize(config, &body).await.map_err(Failure::Provider);
+        return synthesize(config, &body)
+            .await
+            .map(made)
+            .map_err(Failure::Provider);
     }
     let id = clip_id(&cast, &speaker, text);
     let (w, i) = (world.clone(), id.clone());
     if let Some(audio) = store(path, move |c| clips::clip(c, &w, &i)).await? {
+        metrics::cached(label);
         return Ok(audio);
     }
     let flight = flights.gate(path, &world, &id)?.lock_owned().await;
     let (w, i) = (world.clone(), id.clone());
     if let Some(audio) = store(path, move |c| clips::clip(c, &w, &i)).await? {
+        metrics::cached(label);
         return Ok(audio);
     }
-    let audio = synthesize(config, &body).await.map_err(Failure::Provider)?;
+    let audio = made(synthesize(config, &body).await.map_err(Failure::Provider)?);
     store(path, move |c| {
         // A cancelled HTTP request must not release ownership mid-commit.
         let _flight = flight;
@@ -274,13 +297,22 @@ async fn speech(
             json!({"error": "Voices are not available on this server."}),
         );
     };
+    let label = metrics::occasion(
+        line.world.as_deref().is_some_and(|w| !w.is_empty()),
+        line.occasion.as_deref(),
+    );
     if !admit(&user) {
+        metrics::failed(label, "rate_limited");
         return reply(
             StatusCode::TOO_MANY_REQUESTS,
             json!({"error": "Give the voices a moment."}),
         );
     }
-    match speak(&path, &config, &user, &line).await {
+    let spoken = speak(&path, &config, &user, &line).await;
+    if let Err(failure) = &spoken {
+        metrics::failed(label, failure.label());
+    }
+    match spoken {
         Ok(audio) => (
             [
                 (header::CONTENT_TYPE, "audio/mpeg"),
@@ -571,6 +603,9 @@ mod tests {
         let second = speak(&path, &config, "u2", &line("Hello.")).await.unwrap();
         assert_eq!(first, second);
         assert_eq!(seen.lock().unwrap().len(), 1, "the clip is made once");
+        let shared = &metrics::snapshot()["by_occasion"]["shared"];
+        assert!(shared["clips"].as_u64() >= Some(1) && shared["cache_hits"].as_u64() >= Some(1));
+        assert!(shared["text_bytes"].as_u64() >= Some(6));
         // A kept clip still needs a current member and a completed scene.
         c.execute("DELETE FROM card_bindings", []).unwrap();
         assert_eq!(
