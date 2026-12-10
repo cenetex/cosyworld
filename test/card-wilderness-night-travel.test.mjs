@@ -41,6 +41,8 @@ it("checks the first clearing dealt behind the Earth Door before entering at nig
   expect(action(dark, "enter", earthDoor)).toBeUndefined();
   expect(wildernessDoorNeedsLamp(dark, "vale", earthDoor)).toBe(true);
   expect(wildernessDoorNeedsLamp(lit, "vale", earthDoor)).toBe(false);
+  Object.assign(dark.items.lamp, { holder: "wilderness-ferns-hollow", lit: true });
+  expect(action(dark, "enter", earthDoor)).toBeDefined();
 });
 
 it("can retrace the first dark stop to the entrance past its guard and retain the journey", () => {

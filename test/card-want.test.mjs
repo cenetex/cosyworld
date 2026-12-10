@@ -97,6 +97,8 @@ describe("one want per avatar", () => {
 
   it("commits want_met, pays a traveler no XP and leaves a player holding no quest", () => {
     let s = createWorld();
+    s.items.lamp.holder = "vale";
+    s.actors.vale.heldItem = "lamp";
     s.actors.vale.want = newWant("place", "pond", 0);
     s = play(s, act(s, "move", { target: "pond" })).state;
     const [event] = metEvents(s, "vale");
@@ -159,6 +161,9 @@ describe("one want per avatar", () => {
     expect(plan(s, "keeper").action.kind).toBe("wait");
     // Away from home too: the resident rests right where its want is met.
     // The pond is no sanctuary, so that rest leaves its defeats.
+    s.actors.moth.place = "behind-station";
+    s.items.lamp.holder = "keeper";
+    s.actors.keeper.heldItem = "lamp";
     s.actors.keeper.want = newWant("place", "pond", s.turn);
     delete s.actors.keeper.metTurn;
     delete s.actors.keeper.dwellUntil; // its stay at the station is over

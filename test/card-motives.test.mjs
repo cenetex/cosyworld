@@ -307,7 +307,7 @@ describe("shore wants and grievances", () => {
   };
   for (const lit of [false, true])
     it(`answers a lit-lamp want only with the lamp ${lit ? "lit" : "dark"}: ${lit ? "repair" : "none"}`, () => {
-      let s = together(fresh());
+      let s = together(fresh(), "pond");
       expect(s.actors.moth.want).toMatchObject({ target: "lamp", lit: true });
       s.items.lamp.holder = "vale";
       s.items.lamp.lit = lit;
@@ -353,6 +353,8 @@ describe("shore wants and grievances", () => {
 
   it("lets friendly company keep an active grudge on mind but never wake a dormant one", () => {
     let s = together(fresh());
+    s.items.lamp.holder = "vale";
+    s.actors.vale.heldItem = "lamp";
     s.actors.moth.want = {
       kind: "place",
       target: "pond",

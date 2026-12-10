@@ -1159,7 +1159,7 @@ export function play(
         (id) =>
           isPackActor(id) &&
           entityActive(next, id) &&
-          next.actors[id].place === next.actors[actor].place,
+          (next.actors[id].place === next.actors[actor].place || standoffFor(next, id)),
       ),
     ]),
   ];
