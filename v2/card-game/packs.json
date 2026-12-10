@@ -422,7 +422,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 109,
+      "revision": 110,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -13747,10 +13747,16 @@
           "on": "talk",
           "humanOnly": true,
           "text": "Electra hears that Iphigenia lives and that Orestes left the Taurian altar alive. She thanks you for carrying her sister’s word across the sea.",
+          "textTemplate": "Electra thanks {actor} for carrying Iphigenia’s word across the sea. Orestes left the Taurian altar alive.",
           "requires": [
             {
               "kind": "receipt",
               "choiceId": "greek-tauris-entrust-letter"
+            },
+            {
+              "kind": "knows",
+              "topic": "greek-tauris-orestes-lived",
+              "role": "actor"
             }
           ],
           "effects": [
@@ -17591,6 +17597,20 @@
         }
       ],
       "topics": [
+        {
+          "id": "greek-tauris-orestes-lived",
+          "speaker": "greek-story-euripides-tauris-first",
+          "at": "greek-tauris",
+          "text": "Iphigenia sends word for Electra at the Jury Yard of Argos that Orestes left the altar alive.",
+          "requires": [
+            {
+              "kind": "choice",
+              "key": "greek-story-euripides-tauris-outcome",
+              "value": "first"
+            }
+          ],
+          "choiceId": "greek-tauris-entrust-letter"
+        },
         {
           "id": "greek-ajax-plea",
           "speaker": "greek-ajax-teucer",
