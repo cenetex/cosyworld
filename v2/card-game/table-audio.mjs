@@ -107,14 +107,17 @@ export function createTableAudio({
     sfx[method](...args);
     reading[method](...args);
   };
-  let tableVerse = false;
+  let tableVerse = false, pendingVerse = null;
   const listenerSound = {
     verse(id) {
+      pendingVerse = null;
       if (!musicEnabled || fighting()) return;
       tableVerse = reading.verse(id);
       if (tableVerse) syncMusicCue();
+      else pendingVerse = id;
     },
     end() {
+      pendingVerse = null;
       if (!tableVerse) return;
       tableVerse = false;
       reading.stop();
@@ -175,6 +178,13 @@ export function createTableAudio({
     setAll("setVolume", musicVolume);
     saveMusicSettings();
   };
+  const resumeVerse = () => {
+    if (pendingVerse) listenerSound.verse(pendingVerse);
+  };
+  document.addEventListener("click", resumeVerse);
+  document.addEventListener("keyup", (event) => {
+    if (![" ", "Enter", "Escape"].includes(event.key)) resumeVerse();
+  });
   const unlockAudio = () => setAll("unlock");
   for (const type of ["pointerdown", "pointerup"])
     document.addEventListener(type, unlockAudio, { capture: true });
