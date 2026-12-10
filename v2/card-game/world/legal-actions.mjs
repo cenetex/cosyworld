@@ -333,7 +333,8 @@ export function legalActions(s, actor = currentActor(s)) {
     if (item.holder === actor) {
       // Food and drink are eaten or drunk by whoever holds them, alone or
       // with someone here (rules 102).
-      const meal = !lockedByFight && consumable(id);
+      const hungry = conflict?.resolve[actor] < 4;
+      const meal = (!lockedByFight || hungry) && consumable(id);
       if (meal) {
         const verb = meal === "drink" ? "drinks" : "eats";
         out.push(
@@ -346,7 +347,7 @@ export function legalActions(s, actor = currentActor(s)) {
             [id],
           ),
         );
-        for (const other of company)
+        for (const other of lockedByFight ? [] : company)
           out.push(
             offer(
               "eat",
@@ -528,6 +529,7 @@ function roomLocked(s, here, actor, actions) {
     (a) =>
       !(ROOM_LOCKED.has(a.kind) || isPackRoomLocked(a.kind)) ||
       (a.kind === "drop" && !a.item) ||
+      (a.kind === "eat" && !a.target && conflict) ||
       (a.kind === "give" &&
         conflict?.item === a.item &&
         a.target === opponentOf(conflict, actor)),
