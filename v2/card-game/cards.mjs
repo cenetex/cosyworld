@@ -394,7 +394,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
               (a) =>
                 a.kind === "accompany" &&
                 a.target === avatar &&
-                a.destination === location,
+                (a.destination === location || a.cards[1] === location),
             ),
       asleepReason(world, cards) ||
         sealedReason(world, location) ||
