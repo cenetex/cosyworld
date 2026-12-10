@@ -103,6 +103,7 @@ export function createListenerReadingTable({ mount, onDeal, onVerse }) {
       });
     }
     onDeal?.();
+    mount.ownerDocument.querySelector("#hand button.card:not(:disabled)")?.focus({ preventScroll: true });
   }
 
   next.addEventListener("click", () => {
