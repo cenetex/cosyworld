@@ -5,6 +5,7 @@ import { boxesAt } from "../v2/card-game/world/boxes.mjs";
 import { matchesWantedItem } from "../v2/card-game/want.mjs";
 import { worldLife } from "../v2/card-game/resident-home.mjs";
 import { decodeSave, encodeSave, legalActions } from "../v2/card-game/world.mjs";
+import { equipTrailLamp } from "./helpers/greek-travel.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import { reload } from "./helpers/play.mjs";
 import "./helpers/still-cast.mjs";
@@ -155,6 +156,7 @@ it("uses the starter Oil and Linen in the rite, then makes replacements from raw
   t.move("sanctuary").give("household-token", "ismene").take(FIGS);
   t.walkWith("ismene", "palace").talk("creon");
   t.move(t.s.actors["greek-guard"].place);
+  equipTrailLamp(t.s, "greek-antigone");
   t.s.actors["greek-antigone"].trust.vale = 2;
   worldLife.on = true;
   try {

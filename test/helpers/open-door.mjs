@@ -6,7 +6,7 @@ import {
 } from "../../v2/card-game/world.mjs";
 import { entityActive, transports } from "../../v2/card-game/pack-registry.mjs";
 import { homeOf, worldLife } from "../../v2/card-game/resident-home.mjs";
-import { greekTravelTargets } from "./greek-travel.mjs";
+import { greekTravelTargets, waitForTrail } from "./greek-travel.mjs";
 import { needsVoyage, sailTo } from "./voyage.mjs";
 import { endStandoff } from "./standoff.mjs";
 import { findPerson, RETURN_TURNS } from "./find-person.mjs";
@@ -73,6 +73,11 @@ export function traveler(world = greekStart()) {
       if (t.s.actors[fields.target] && kind !== "move" && kind !== "accompany")
         t.s = findPerson(t.s, fields.target);
       t.s = standAside(t.s, kind, fields);
+      if (kind === "move" || kind === "accompany") {
+        const together = kind === "accompany";
+        t.s = waitForTrail(t.s, together ? fields.destination : fields.target, together ? fields.target : null);
+        standAside(t.s, kind, fields);
+      }
       const action = legalActions(t.s).find(
         (a) =>
           a.kind === kind &&

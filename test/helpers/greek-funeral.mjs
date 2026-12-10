@@ -1,6 +1,6 @@
 import { createWorld, legalActions, play } from "../../v2/card-game/world.mjs";
 import { worldLife } from "../../v2/card-game/resident-home.mjs";
-import { greekTravelTargets } from "./greek-travel.mjs";
+import { equipTrailLamp, greekTravelTargets, waitForTrail } from "./greek-travel.mjs";
 import { endStandoff } from "./standoff.mjs";
 import { findPerson } from "./find-person.mjs";
 import { askCreonWithIsmene } from "./b-thebes.mjs";
@@ -20,6 +20,8 @@ export function funeralJourney(world = null) {
     world = endStandoff(world);
     if (world.actors[fields.target] && kind !== "move" && kind !== "accompany")
       world = findPerson(world, fields.target);
+    if (kind === "move" || kind === "accompany")
+      world = waitForTrail(world, fields.destination ?? fields.target, kind === "accompany" ? fields.target : null);
     const action = legalActions(world).find(
       (a) =>
         a.kind === kind &&
@@ -27,7 +29,7 @@ export function funeralJourney(world = null) {
     );
     if (!action)
       throw new Error(
-        `Missing funeral action: ${kind} ${JSON.stringify(fields)} at ${world.actors.vale.place}`,
+        `Missing funeral action: ${kind} ${JSON.stringify(fields)} at ${world.actors.vale.place}, turn ${world.turn}`,
       );
     const result = play(world, action);
     if (!result.ok) throw new Error(result.error);
@@ -61,12 +63,15 @@ export function funeralJourney(world = null) {
     worldLife.on = true;
     world.items.cloth.holder = "vale";
     move("gate");
-    for (let n = 0; n < 16 && !legalActions(world).some(
-      (a) => a.kind === "move" && a.target === "greek-battlefield",
+    const companion = "greek-antigone";
+    // Vale carries all three burial supplies. Antigone holds the lamp for the party.
+    equipTrailLamp(world, companion);
+    world.actors[companion].trust.vale = 2;
+    for (let n = 0; n < 48 && !legalActions(world).some(
+      a => a.kind === "accompany" && a.target === companion && a.destination === "greek-battlefield",
     ); n++) act("wait");
     states.supplied = world;
-    world.actors["greek-antigone"].trust.vale = 2;
-    act("accompany", { target: "greek-antigone", destination: "greek-battlefield" });
+    act("accompany", { target: companion, destination: "greek-battlefield" });
     for (let turns = 0; turns < 48 && !legalActions(world).some(
       (a) => a.kind === "talk" && a.target === "greek-polynices-shade",
     ); turns++) act("wait");

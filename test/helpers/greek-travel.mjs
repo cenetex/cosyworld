@@ -5,7 +5,36 @@ import {
   transports,
 } from "../../v2/card-game/pack-registry.mjs";
 import { knowsLaneFrom } from "../../v2/card-game/pack-transport.mjs";
-import { currentActor, exits } from "../../v2/card-game/world.mjs";
+import { fillLampFuel } from "../../v2/card-game/lamp-state.mjs";
+import { isNight } from "../../v2/card-game/level-tiers.mjs";
+import { visibleExits } from "../../v2/card-game/world/geography.mjs";
+import { hasTravelLight } from "../../v2/card-game/world/items.mjs";
+import { currentActor, exits, holdChoice, legalActions, play } from "../../v2/card-game/world.mjs";
+
+export function equipTrailLamp(world, actor = currentActor(world)) {
+  world.items.lamp.holder = actor;
+  fillLampFuel(world);
+  holdChoice(world, actor, { item: "lamp", revision: world.revision });
+}
+
+export function trailNeedsDaylight(world, target, actor = currentActor(world), companion = null) {
+  const here = world.actors[actor].place;
+  return target && isNight(world) && !hasTravelLight(world, actor) &&
+    !(companion && hasTravelLight(world, companion)) &&
+    visibleExits(world, here, actor, true).includes(target) &&
+    !exits(world, here, actor, null, true).includes(target);
+}
+export function waitForTrail(world, target, companion = null) {
+  const actor = currentActor(world);
+  if (!trailNeedsDaylight(world, target, actor, companion)) return world;
+  while (isNight(world)) {
+    const wait = legalActions(world, actor).find(a => a.kind === "wait" && !a.sleep && !a.guards);
+    const next = play(world, wait, world.revision, actor);
+    if (!next.ok) throw new Error(next.error);
+    world = next.state;
+  }
+  return world;
+}
 
 export function greekTravelTargets(from, to, world = null) {
   if (world) {
@@ -46,7 +75,7 @@ const voyageLegs = Object.entries(transports).flatMap(
 );
 const nextSteps = (here, { world, sail }) => [
   ...(world
-    ? exits(world, here, currentActor(world))
+    ? visibleExits(world, here, currentActor(world))
     : packPlaces[here]?.exits || []).map((next) => [next]),
   ...(world ? [] : routes)
     .filter((r) => r.from === here)

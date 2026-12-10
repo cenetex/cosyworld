@@ -39,6 +39,7 @@ function takeWine(t) {
     return t;
   }
   const holder = t.s.items[WINE].holder;
+  if (holder === "vale") return t;
   return t.s.actors[holder]
     ? t.act("ask", { item: WINE, target: holder })
     : t.take(WINE);
