@@ -638,7 +638,7 @@ export function createHandCards({
     el.append(
       Object.assign(node("img", undefined, "card-back"), {
         src: imageUrl(
-          quest.kind === "arcanum" ? tarotBack(quest.face) : CARD_BACK,
+          quest.kind === "arcanum" ? tarotBack(quest.face, quest.dream) : CARD_BACK,
           "card",
         ),
         alt: "",
@@ -735,7 +735,7 @@ export function createHandCards({
     fold.style.setProperty(
       "--card-back",
       cardBackImage(
-        quest.kind === "arcanum" ? tarotBack(quest.face) : CARD_BACK,
+        quest.kind === "arcanum" ? tarotBack(quest.face, quest.dream) : CARD_BACK,
       ),
     );
     fold.style.setProperty(
