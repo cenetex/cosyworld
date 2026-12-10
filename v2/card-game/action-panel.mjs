@@ -730,17 +730,6 @@ export function createActionPanel({
       row.firstElementChild.setAttribute("aria-label", sentence);
       row.firstElementChild.textContent = "";
     }
-    const idle = !row.querySelector("button:not([data-blocked])");
-    const draw =
-      !rested && idle && viewed && !cardIsCovered(viewed) && elysiumPortrait.drawings.button(world, viewed);
-    if (draw?.press) {
-      const button = node("button", draw.label, "card-primary");
-      button.type = "button";
-      button.dataset.draw = viewed;
-      button.onclick = draw.press;
-      row.replaceChildren(button);
-      cardTapHint(button, draw.label);
-    }
     const note = document.querySelector(".action-beat-note");
     let noteText = "";
     if (abandonQuest) {
