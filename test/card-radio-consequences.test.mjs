@@ -40,6 +40,7 @@ for (const opening of [false, true])
     world.items[key].holder = "pond";
     if (opening)
       holdChoice(world, "vale", { item: null, revision: world.revision });
+    if (!opening) world = act(world, "take", { item: "lamp" });
     const initial = structuredClone(world),
       trace = [];
     let firstMet;
