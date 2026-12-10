@@ -66,6 +66,12 @@ export function resetAvatar(world, id) {
     );
   world.peaceUntil[id] = 0;
   if (world.defeats) delete world.defeats[id];
+  const expedition = world.wilderness?.active?.[id];
+  if (expedition) {
+    delete expedition.lost;
+    delete expedition.rope;
+  }
+  if (world.wilderness?.rescuing) delete world.wilderness.rescuing[id];
   world.standoffs = world.standoffs.filter(
     (c) => c.challenger !== id && c.defender !== id,
   );
