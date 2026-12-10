@@ -1,0 +1,124 @@
+import { expect, it } from "vitest";
+import { cardActions } from "../v2/card-game/cards.mjs";
+import { currentExpeditionLayer, wildernessSpread } from "../v2/card-game/rules.mjs";
+import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
+import { FAR_BANK } from "../v2/card-game/world/aether.mjs";
+import { dispatchShared } from "../v2/card-game/shared-world.mjs";
+
+const door = "forest-trail", orb = "wilderness-earth-orb";
+const reload = (s) => decodeSave(encodeSave(s));
+const carries = (world, id, holder) => {
+  world.usedUp = world.usedUp.filter((used) => used !== id);
+  world.items[id].holder = holder;
+};
+const matches = (fields) => (action) => Object.entries(fields).every(([k, v]) => action[k] === v);
+
+function step(s, fields) {
+  const action = legalActions(s, "vale").find(matches(fields));
+  expect(action, JSON.stringify(fields)).toBeTruthy();
+  const result = play(s, action, s.revision);
+  expect(result.ok, result.error).toBe(true);
+  return result.state;
+}
+
+function entrance(seed) {
+  const s = createWorld({ seed });
+  s.actors.vale.place = door;
+  carries(s, orb, door);
+  // An experienced traveler with the opening guard's toll already in hand.
+  s.actors.vale.arcana = { proved: [], did: [], questCount: 231, readings: 21 };
+  const scouting = step(s, { phase: "enter" });
+  carries(s, currentExpeditionLayer(scouting, "vale").toll, "vale");
+  return s;
+}
+
+it.each([[4, false], [2, true]])("travels from the preview to the real reward on seed %i", (seed, hunts) => {
+  let s = entrance(seed);
+  const original = encodeSave(s);
+  const deal = wildernessSpread(s, "vale");
+  expect(Boolean(deal.monster)).toBe(hunts);
+  expect(wildernessSpread(s, "vale")).toEqual(deal);
+  expect(encodeSave(s)).toEqual(original);
+  expect(deal.atDoor).toBe(true);
+  s = step(s, { phase: "enter" });
+  expect(wildernessSpread(s, "vale")).toEqual({ ...deal, atDoor: false });
+  expect(s.actors.vale.place).toBe(deal.room);
+  expect(s.usedUp).toContain(deal.prize);
+  expect(s.items[deal.key].holder).toBe(deal.monster ?? deal.otherRoom);
+  expect(legalActions(s, "vale").some(matches({ phase: "unlock-carving" }))).toBe(false);
+
+  const first = currentExpeditionLayer(s, "vale");
+  s = step(s, { kind: "give", item: first.toll, target: first.monster });
+  s = step(s, { phase: "descend", target: deal.otherRoom });
+  if (hunts) {
+    const patrol = new Set([s.actors[deal.monster].place]);
+    for (let i = 0; i < 8 && !legalActions(s, "vale").some(matches({ phase: "engage-carrier" })); i++) {
+      s = step(s, { kind: "wait" });
+      patrol.add(s.actors[deal.monster].place);
+    }
+    expect(patrol).toEqual(new Set([deal.room, deal.otherRoom]));
+    expect(s.actors[deal.monster].place).toBe(deal.otherRoom);
+    s = step(s, { phase: "engage-carrier", target: deal.monster });
+    expect(s.standoffs.some((c) => c.location === deal.otherRoom && Object.hasOwn(c.resolve, deal.monster))).toBe(true);
+    s = reload(s);
+    for (let hits = 0; hits < 8 && s.items[deal.key].holder === deal.monster; hits++) {
+      s = step(s, { kind: "attack", target: deal.monster });
+    }
+  }
+  expect(s.items[deal.key].holder).toBe(deal.otherRoom);
+  s = step(s, { kind: "take", item: deal.key });
+  expect(s.usedUp).toContain(deal.prize);
+  s = step(s, { phase: "backtrack", target: deal.room });
+  s = reload(s);
+  expect(cardActions(s, [deal.key, deal.room]).actions[0]?.phase).toBe("unlock-carving");
+  s = step(s, { phase: "unlock-carving", item: deal.key });
+  expect(s.items[deal.prize].holder).toBe(deal.room);
+  s = step(s, { kind: "take", item: deal.prize });
+  expect(wildernessSpread(s, "vale")).toMatchObject({ unlocked: true, claimed: true });
+  s = step(s, { phase: "descend" });
+  s = step(s, { phase: "backtrack" });
+  expect(legalActions(s, "vale").some(matches({ phase: "unlock-carving" }))).toBe(false);
+  expect(reload(s).items[deal.prize].holder).toBe("vale");
+});
+
+it("keeps another traveler's items and existing journey in their own custody", () => {
+  const s = entrance(2);
+  const firstDeal = wildernessSpread(s, "vale");
+  carries(s, firstDeal.prize, "mara");
+  expect(wildernessSpread(s, "vale").prize).not.toBe(firstDeal.prize);
+  let world = dispatchShared({ op: "create", save: encodeSave(s) }).world;
+  world.actors.mara.place = door;
+  const people = ["vale", "mara"];
+  const enter = (id) => {
+    const ask = (op, extra) => dispatchShared({ world, actor: id, claimed: people, present: people, op, ...extra });
+    const action = ask("view").actions.find(matches({ phase: "enter" }));
+    expect(action).toBeTruthy();
+    const result = ask("play", { action });
+    expect(result.ok, result.error).toBe(true);
+    world = result.world;
+  };
+  enter("vale");
+  const vale = wildernessSpread(world, "vale");
+  carries(world, orb, door);
+  const before = wildernessSpread(world, "mara");
+  expect([before.key, before.prize]).not.toContain(vale.key);
+  expect([before.key, before.prize]).not.toContain(vale.prize);
+  enter("mara");
+  expect(wildernessSpread(world, "vale")).toEqual(vale);
+  expect(world.items[firstDeal.prize].holder).toBe("mara");
+  expect(world.items[vale.key].holder).toBe(vale.monster ?? vale.otherRoom);
+});
+
+it("opens older expeditions and Aether voyages with their original stops", () => {
+  const old = step(entrance(4), { phase: "enter" });
+  delete old.wilderness.active.vale.spread;
+  const saved = reload(old);
+  expect(wildernessSpread(saved, "vale")).toBeNull();
+  expect(saved.wilderness.active.vale.stops).toEqual(old.wilderness.active.vale.stops);
+
+  const aether = createWorld({ seed: 2 });
+  aether.actors.vale.place = FAR_BANK;
+  const voyage = step(aether, { phase: "enter-aether" });
+  expect(wildernessSpread(reload(voyage), "vale")).toBeNull();
+  expect(legalActions(voyage, "vale").some(matches({ phase: "retreat", target: FAR_BANK }))).toBe(true);
+});

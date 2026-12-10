@@ -1,0 +1,72 @@
+dialog[data-wilderness-spread] {
+  box-sizing: border-box;
+  width: min(53rem, 100%);
+  max-width: 100%;
+  max-height: 94dvh;
+  padding: clamp(.65rem, 3vw, 2rem);
+  border: 0;
+  background: transparent;
+  color: #f2ebd9;
+  font: inherit;
+  text-align: center;
+}
+dialog[data-wilderness-spread]::backdrop {
+  background: radial-gradient(ellipse at 50% 64%, #8d979a32, #17202666 55%, #070c13bd);
+  backdrop-filter: blur(5px) brightness(.55);
+}
+body:has(dialog[data-wilderness-spread][open]) :is(.dialogue, .play-dock) {
+  visibility: hidden;
+}
+dialog[data-wilderness-spread] > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.35rem, 1.8vw, 1.1rem);
+}
+dialog[data-wilderness-spread] figure {
+  position: relative;
+  aspect-ratio: 5 / 7;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #d0bd92;
+  border-radius: clamp(.4rem, 1vw, .8rem);
+  background: #111820;
+  box-shadow: 0 .6rem 1.8rem #06080bb0;
+}
+dialog[data-wilderness-spread] img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+dialog[data-wilderness-spread] figure:last-child img { object-fit: contain; }
+dialog[data-wilderness-spread] figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: .16em;
+  padding: 2.5em .35em .6em;
+  background: linear-gradient(transparent, #080d13e8 68%);
+}
+dialog[data-wilderness-spread] small {
+  color: #decc9e;
+  font-size: clamp(.6rem, 1.3vw, .76rem);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+dialog[data-wilderness-spread] strong { font-size: clamp(.8rem, 2.1vw, 1.45rem); }
+dialog[data-wilderness-spread] p {
+  margin: 1.1rem auto .8rem;
+  max-width: 35em;
+  text-wrap: balance;
+  text-shadow: 0 1px 6px #000;
+}
+dialog[data-wilderness-spread] form { display: flex; justify-content: center; gap: .6rem; }
+dialog[data-wilderness-spread] button {
+  padding: .65rem 1rem;
+  border: 1px solid #9c937e;
+  border-radius: .45rem;
+  background: #10161e;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+dialog[data-wilderness-spread] button:focus-visible { outline: 2px solid #eed69b; outline-offset: 3px; }

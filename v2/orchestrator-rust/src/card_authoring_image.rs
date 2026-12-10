@@ -493,11 +493,7 @@ mod tests {
 
     #[test]
     fn model_attribution_checks_the_exact_flare_revision() {
-        for usage in [
-            ImageUse::Standard,
-            ImageUse::VoidPortrait,
-            ImageUse::Earned,
-        ] {
+        for usage in [ImageUse::Standard, ImageUse::VoidPortrait, ImageUse::Earned] {
             assert!(usage.accepts_model(MODEL));
             assert_eq!(
                 usage.accepts_model(FLARE_REVISION),
