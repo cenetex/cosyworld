@@ -50,7 +50,7 @@ export function choicePresentationProblems(pack, choice, choices, keysOk, textOk
         choices.some((c) => c?.id === id && c.at === choice.at && !c.archived)));
   if (!(keysOk(choice.recap, ["answers", "lines"]) &&
     choice.on === "talk" && choice.effects?.length > 0 &&
-    !choice.repeats && !choice.archived &&
+    !choice.repeats &&
     !(pack.topics || []).some((topic) => topic.choiceId === choice.id) &&
     outcomes[0] && outcomes[1] && linesOk && outcomes[0].key === outcomes[1].key &&
     outcomes[0].value !== outcomes[1].value))

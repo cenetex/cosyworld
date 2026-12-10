@@ -11,6 +11,7 @@ import {
   encodeSave,
   legalActions,
 } from "../v2/card-game/world.mjs";
+import { completeIntroduction } from "./helpers/greek-introductions.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import "./helpers/still-cast.mjs";
 
@@ -67,7 +68,7 @@ it.each(scenes)(
 
     const first = subjectOf("first");
     if (packDefinition(PACK).avatars[first].home !== place) world.actors[first].place = place;
-    const heard = traveler(world).talk(first);
+    const heard = completeIntroduction(traveler(world).talk(first), stem);
     expect(answers(heard.s)).toEqual([
       `${stem}-first-answer`,
       `${stem}-second-answer`,
@@ -101,6 +102,12 @@ it.each(scenes)(
       // Revision 42 logged the same result as a gift and kept or spent its prop.
       const old = structuredClone(settled.s);
       old.packs[PACK].revision = 42;
+      if (old.packs[PACK].receipts[`${stem}-offer`]) {
+        old.packs[PACK].receipts[`${stem}-hear`] = old.packs[PACK].receipts[`${stem}-offer`];
+        delete old.packs[PACK].receipts[`${stem}-offer`];
+        delete old.packs[PACK].receipts[`${stem}-introduction`];
+        delete old.packs[PACK].flags[`${stem}-request-heard`];
+      }
       old.items[prop] = { holder: place, history: [] };
       const gift = old.log.find((entry) => entry.verb === "talk" &&
         entry.targetId === subject && entry.turn === committed.receipts[choiceId]);
@@ -118,7 +125,7 @@ it.each(scenes)(
       const loaded = decodeSave(JSON.stringify(old));
       expect(loaded.packs[PACK].revision).toBe(packDefinition(PACK).revision);
       expect(loaded.packs[PACK].choices).toEqual(committed.choices);
-      expect(loaded.packs[PACK].receipts).toEqual(committed.receipts);
+      expect(loaded.packs[PACK].receipts).toEqual(old.packs[PACK].receipts);
       expect(loaded.items[prop]).toBeUndefined();
       const history = loaded.log.find((entry) => entry.seq === gift.seq);
       expect(history).toMatchObject({

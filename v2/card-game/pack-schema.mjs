@@ -1382,7 +1382,7 @@ export function packProblems(
                 r.role === "actor" &&
                 r.item === c.subject,
             )) ||
-          (c.on === "give" &&
+          (["give", "drop"].includes(c.on) &&
             (c.requires || []).some(
               (r) => r.kind === "holding" && r.role === "actor",
             ) &&
@@ -1432,6 +1432,11 @@ export function packProblems(
           intOk(e.level, 1, 3) &&
           (c.on === "meet" || c.on === "talk" || (c.on === "give" && c.humanOnly)) &&
           (Boolean(avatars[c.subject]) || mountedAvatars.includes(c.subject));
+      if (e.kind === "request_item")
+        valid =
+          keysOk(e, ["kind", "item", "finish"]) && c.on === "talk" && c.humanOnly &&
+          owns(avatars, c.subject) && owns(items, e.item) &&
+          (e.finish === undefined || idOk(e.finish));
       if (e.kind === "give_item")
         valid =
           keysOk(e, ["kind", "item"]) && owns(items, e.item) && c.on !== "meet";

@@ -86,6 +86,7 @@ import {
 import {
   entityActive,
   applyPackChoice,
+  packDropChoice,
   applyMeetingChoices,
   applyHoldChoices,
   packGiveChoice,
@@ -814,10 +815,14 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     case "take":
       transfer(s, a.item, a.actor, a.text);
       break;
-    case "drop":
+    case "drop": {
+      const turn = s.turn - 1;
+      const offering = a.ritual ? null : packDropChoice(s, a, { turn });
+      if (offering) text = choiceText(applyPackChoice(s, offering, { mode: "drop", turn }), a.actor);
       if (a.ritual === "polynices") deliverPolynicesOffering(s, a.actor, a.item, scatterOffering);
       else transfer(s, a.item, here, a.text);
       break;
+    }
     case "eat":
       if (a.target) {
         requestAccepted = shareDecision(s, a.actor, a.target);

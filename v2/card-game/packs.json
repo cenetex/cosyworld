@@ -422,7 +422,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 115,
+      "revision": 116,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -4705,7 +4705,8 @@
               "verb": "lay",
               "items": [
                 "greek-ember-pot"
-              ]
+              ],
+              "finish": "greek-story-aeschylus-seven-thebes-heard"
             }
           },
           "tastes": {
@@ -10429,7 +10430,90 @@
             "lines": {
               "greek-seven-gates-set-watch": "The scout took a traveler along the inner wall to confirm the defenders’ names before the captains took the watch."
             }
-          }
+          },
+          "archived": true
+        },
+        {
+          "id": "greek-story-aeschylus-seven-thebes-offer",
+          "subject": "greek-story-aeschylus-seven-thebes-first",
+          "at": "greek-seven-gates",
+          "workId": "aeschylus-seven-against-thebes",
+          "text": "The families need a light to find this gate after dark. Bring the Pot of Embers from Heracles’s altar and lay it here. Then I can call the chorus leader over and tell her who holds each gate.",
+          "on": "talk",
+          "requires": [
+            {
+              "kind": "any",
+              "conditions": [
+                {
+                  "kind": "flag",
+                  "key": "greek-story-aeschylus-seven-thebes-heard",
+                  "value": false
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "choice_unset",
+                    "key": "greek-story-aeschylus-seven-thebes-outcome"
+                  }
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "kind": "set_flag",
+              "key": "greek-story-aeschylus-seven-thebes-request-heard",
+              "value": true
+            },
+            {
+              "kind": "request_item",
+              "item": "greek-ember-pot",
+              "finish": "greek-story-aeschylus-seven-thebes-heard"
+            }
+          ],
+          "recap": {
+            "answers": [
+              "greek-story-aeschylus-seven-thebes-first-answer",
+              "greek-story-aeschylus-seven-thebes-second-answer"
+            ],
+            "lines": {
+              "greek-seven-gates-set-watch": "The scout took a traveler along the inner wall to confirm the defenders’ names before the captains took the watch."
+            }
+          },
+          "humanOnly": true
+        },
+        {
+          "id": "greek-story-aeschylus-seven-thebes-introduction",
+          "subject": "greek-story-aeschylus-seven-thebes-first",
+          "at": "greek-seven-gates",
+          "workId": "aeschylus-seven-against-thebes",
+          "on": "drop",
+          "humanOnly": true,
+          "text": "The scout cups his hands around the embers. The Theban Chorus Leader sees the light from the shrine and comes to hear the defenders’ names.",
+          "requires": [
+            {
+              "kind": "flag",
+              "key": "greek-story-aeschylus-seven-thebes-request-heard",
+              "value": true
+            },
+            {
+              "kind": "flag",
+              "key": "greek-story-aeschylus-seven-thebes-heard",
+              "value": false
+            },
+            {
+              "kind": "holding",
+              "item": "greek-ember-pot",
+              "role": "actor"
+            }
+          ],
+          "effects": [
+            {
+              "kind": "set_flag",
+              "key": "greek-story-aeschylus-seven-thebes-heard",
+              "value": true
+            }
+          ]
         },
         {
           "id": "greek-story-aeschylus-prometheus-bound-hear",
@@ -11178,7 +11262,95 @@
               "greek-story-euripides-heracles-second-answer": "The messenger accepts Megara’s pledge and grants the children time to remain inside.",
               "greek-heracles-keep-altar-watch": "Amphitryon accepted a traveler into the altar watch and directed Lycus’s messenger to its witnesses."
             }
-          }
+          },
+          "archived": true
+        },
+        {
+          "id": "greek-story-euripides-heracles-offer",
+          "subject": "greek-story-euripides-heracles-first",
+          "at": "greek-heracles-altar",
+          "workId": "euripides-heracles",
+          "text": "Lycus’s men are at the door and the children are frightened. Bring me Wool from the Cithaeron shrine so I can mark Zeus’s altar for those seeking sanctuary. I’ll call Megara over when it’s ready.",
+          "on": "talk",
+          "requires": [
+            {
+              "kind": "any",
+              "conditions": [
+                {
+                  "kind": "flag",
+                  "key": "greek-story-euripides-heracles-heard",
+                  "value": false
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "choice_unset",
+                    "key": "greek-story-euripides-heracles-outcome"
+                  }
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "kind": "set_flag",
+              "key": "greek-story-euripides-heracles-request-heard",
+              "value": true
+            },
+            {
+              "kind": "request_item",
+              "item": "greek-wool-fillets"
+            }
+          ],
+          "recap": {
+            "answers": [
+              "greek-story-euripides-heracles-first-answer",
+              "greek-story-euripides-heracles-second-answer"
+            ],
+            "lines": {
+              "greek-story-euripides-heracles-second-answer": "The messenger accepts Megara’s pledge and grants the children time to remain inside.",
+              "greek-heracles-keep-altar-watch": "Amphitryon accepted a traveler into the altar watch and directed Lycus’s messenger to its witnesses."
+            }
+          },
+          "humanOnly": true
+        },
+        {
+          "id": "greek-story-euripides-heracles-introduction",
+          "subject": "greek-story-euripides-heracles-first",
+          "at": "greek-heracles-altar",
+          "workId": "euripides-heracles",
+          "on": "give",
+          "humanOnly": true,
+          "text": "Amphitryon sets the Wool on the altar stone where the children can see it. He calls Megara over to decide how they will answer the messenger.",
+          "requires": [
+            {
+              "kind": "flag",
+              "key": "greek-story-euripides-heracles-request-heard",
+              "value": true
+            },
+            {
+              "kind": "flag",
+              "key": "greek-story-euripides-heracles-heard",
+              "value": false
+            },
+            {
+              "kind": "holding",
+              "item": "greek-wool-fillets",
+              "role": "actor"
+            }
+          ],
+          "effects": [
+            {
+              "kind": "set_flag",
+              "key": "greek-story-euripides-heracles-heard",
+              "value": true
+            },
+            {
+              "kind": "place_item",
+              "item": "greek-wool-fillets",
+              "place": "greek-heracles-altar"
+            }
+          ]
         },
         {
           "id": "greek-story-euripides-trojan-women-hear",
@@ -12449,7 +12621,121 @@
             "lines": {
               "greek-assembly-register-bread": "Praxagora accepted a loaf for the common table, where anyone waiting for a meal could take it."
             }
-          }
+          },
+          "archived": true
+        },
+        {
+          "id": "greek-story-aristophanes-assemblywomen-thank",
+          "subject": "greek-story-aristophanes-assemblywomen-first",
+          "at": "greek-assembly",
+          "workId": "aristophanes-assemblywomen",
+          "on": "talk",
+          "humanOnly": true,
+          "text": "Praxagora puts the Bread on the common table and calls Chremes over. His grain is here, and it is time to decide what the stores will provide today.",
+          "requires": [
+            {
+              "kind": "flag",
+              "key": "greek-story-aristophanes-assemblywomen-heard",
+              "value": false
+            },
+            {
+              "kind": "receipt",
+              "choiceId": "greek-assembly-register-bread"
+            }
+          ],
+          "effects": [
+            {
+              "kind": "set_flag",
+              "key": "greek-story-aristophanes-assemblywomen-heard",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "greek-story-aristophanes-assemblywomen-offer",
+          "subject": "greek-story-aristophanes-assemblywomen-first",
+          "at": "greek-assembly",
+          "workId": "aristophanes-assemblywomen",
+          "text": "The stores are meant to belong to everyone, but the common table is bare. Bring me a loaf of Bread. Thaleia at the quay bakes when you bring her Water. There may be a loaf at the Thinkery if their debt has been settled. I’ll call Chremes over once there is something to share.",
+          "on": "talk",
+          "requires": [
+            {
+              "kind": "any",
+              "conditions": [
+                {
+                  "kind": "flag",
+                  "key": "greek-story-aristophanes-assemblywomen-heard",
+                  "value": false
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "choice_unset",
+                    "key": "greek-story-aristophanes-assemblywomen-outcome"
+                  }
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "kind": "set_flag",
+              "key": "greek-story-aristophanes-assemblywomen-request-heard",
+              "value": true
+            },
+            {
+              "kind": "request_item",
+              "item": "greek-bread"
+            }
+          ],
+          "recap": {
+            "answers": [
+              "greek-story-aristophanes-assemblywomen-first-answer",
+              "greek-story-aristophanes-assemblywomen-second-answer"
+            ],
+            "lines": {
+              "greek-assembly-register-bread": "Praxagora accepted a loaf for the common table, where anyone waiting for a meal could take it."
+            }
+          },
+          "humanOnly": true
+        },
+        {
+          "id": "greek-story-aristophanes-assemblywomen-introduction",
+          "subject": "greek-story-aristophanes-assemblywomen-first",
+          "at": "greek-assembly",
+          "workId": "aristophanes-assemblywomen",
+          "on": "give",
+          "humanOnly": true,
+          "text": "Praxagora puts the Bread on the common table and calls Chremes over. His grain is here, and it is time to decide what the stores will provide today.",
+          "requires": [
+            {
+              "kind": "flag",
+              "key": "greek-story-aristophanes-assemblywomen-request-heard",
+              "value": true
+            },
+            {
+              "kind": "flag",
+              "key": "greek-story-aristophanes-assemblywomen-heard",
+              "value": false
+            },
+            {
+              "kind": "holding",
+              "item": "greek-bread",
+              "role": "actor"
+            }
+          ],
+          "effects": [
+            {
+              "kind": "set_flag",
+              "key": "greek-story-aristophanes-assemblywomen-heard",
+              "value": true
+            },
+            {
+              "kind": "place_item",
+              "item": "greek-bread",
+              "place": "greek-assembly"
+            }
+          ]
         },
         {
           "id": "greek-story-aristophanes-wealth-hear",
@@ -17388,6 +17674,13 @@
           "greek-marathon-public-custody",
           "greek-marathon-household-custody",
           "greek-marathon-escort-captive",
+          "greek-story-aeschylus-seven-thebes-offer",
+          "greek-story-aeschylus-seven-thebes-introduction",
+          "greek-story-euripides-heracles-offer",
+          "greek-story-euripides-heracles-introduction",
+          "greek-story-aristophanes-assemblywomen-thank",
+          "greek-story-aristophanes-assemblywomen-offer",
+          "greek-story-aristophanes-assemblywomen-introduction",
           "greek-acharnae-hear-quay-invitation",
           "greek-acharnae-sign-household-bond",
           "greek-acharnae-accept-public-order",

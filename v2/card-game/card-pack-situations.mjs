@@ -23,9 +23,14 @@ function encounterChoices(catalog, file) {
     );
   return Object.entries(catalog.encounters).flatMap(([workId, scene]) => {
     const talk = scene?.on === "talk";
+    const intro = scene?.intro;
     if (
       !isId(workId) ||
-      !hasOnly(scene, ["stem", "at", "opening", "outcomes", "on", "recap", "item", "requires", "first", "second"]) ||
+      !hasOnly(scene, ["stem", "at", "opening", "outcomes", "on", "recap", "item", "requires", "first", "second", "intro"]) ||
+      (intro !== undefined &&
+        (!hasOnly(intro, ["item", "on", "offer", "done", "credit"]) || !isId(intro.item) ||
+          (intro.credit !== undefined && !isId(intro.credit)) ||
+          !["drop", "give"].includes(intro.on) || !isText(intro.offer) || !isText(intro.done))) ||
       (scene.first !== undefined && !isId(scene.first)) ||
       (scene.second !== undefined && !isId(scene.second)) ||
       (scene.requires !== undefined && (!Array.isArray(scene.requires) || !scene.requires.length)) ||
@@ -94,7 +99,40 @@ function encounterChoices(catalog, file) {
         effects: talk ? [commit] : [commit, custody],
       };
     });
-    return [hear, ...answers];
+    if (!intro) return [hear, ...answers];
+    const requested = { kind: "flag", key: `${stem}-request-heard`, value: true };
+    const pending = { ...heard, value: false };
+    const offer = {
+      ...hear,
+      id: `${stem}-offer`,
+      text: intro.offer,
+      humanOnly: true,
+      requires: [{ kind: "any", conditions: [pending, {
+        kind: "not", condition: { kind: "choice_unset", key: outcome },
+      }] }],
+      effects: [
+        { kind: "set_flag", key: requested.key, value: true },
+        { kind: "request_item", item: intro.item,
+          ...(intro.on === "drop" && { finish: heard.key }) },
+      ],
+    };
+    const done = {
+      id: `${stem}-introduction`, subject: first, at, workId,
+      on: intro.on, humanOnly: true, text: intro.done,
+      requires: [requested, pending, { kind: "holding", item: intro.item, role: "actor" }],
+      effects: [
+        ...hear.effects,
+        ...(intro.on === "give" ? [{ kind: "place_item", item: intro.item, place: at }] : []),
+      ],
+    };
+    const credit = intro.credit && {
+      ...done,
+      id: `${stem}-thank`, on: "talk",
+      requires: [pending, { kind: "receipt", choiceId: intro.credit }],
+      effects: hear.effects,
+    };
+    // Keep the original opening receipt as proof of access in older saves.
+    return [{ ...hear, archived: true }, ...(credit ? [credit] : []), offer, done, ...answers];
   });
 }
 
