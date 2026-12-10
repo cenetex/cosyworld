@@ -1,7 +1,7 @@
 {
   "pack": "wilderness",
   "name": "The Deep Wilderness",
-  "revision": 5,
+  "revision": 6,
   "entry": "wilderness-mossy-crossroads",
   "entries": [
     {
@@ -9,6 +9,30 @@
       "at": "forest-trail",
       "arrive": "wilderness-mossy-crossroads",
       "via": "forest-trail-wilderness-crossroads"
+    },
+    {
+      "joins": "hoppycat-archive",
+      "at": "hoppycat-signal-jetty",
+      "arrive": "wilderness-willowbrook-bridge",
+      "via": "hoppycat-signal-jetty-wilderness-water"
+    },
+    {
+      "joins": "solar-temple",
+      "at": "solar-cloud-landing",
+      "arrive": "wilderness-cairn-pass",
+      "via": "solar-cloud-landing-wilderness-wind"
+    },
+    {
+      "joins": "willows",
+      "at": "willows-camp",
+      "arrive": "wilderness-whispering-glade",
+      "via": "willows-camp-wilderness-fire"
+    },
+    {
+      "joins": "elysium",
+      "at": "elysium-observatory",
+      "arrive": "wilderness-highland-monolith",
+      "via": "elysium-observatory-wilderness-aether"
     }
   ],
   "space": {
@@ -34,8 +58,23 @@
     ],
     "nodes": [
       {
+        "id": "elysium-observatory",
+        "name": "Still Observatory",
+        "kind": "external"
+      },
+      {
         "id": "forest-trail",
         "name": "Moonlit Trail",
+        "kind": "external"
+      },
+      {
+        "id": "hoppycat-signal-jetty",
+        "name": "Signal Jetty",
+        "kind": "external"
+      },
+      {
+        "id": "solar-cloud-landing",
+        "name": "Cloud Landing",
         "kind": "external"
       },
       {
@@ -109,14 +148,37 @@
         "name": "Willowbrook Footbridge",
         "kind": "place",
         "district": "d-wilderness-cairn-pass"
+      },
+      {
+        "id": "willows-camp",
+        "name": "River Camp",
+        "kind": "external"
       }
     ],
     "edges": [
+      {
+        "from": "elysium-observatory",
+        "to": "wilderness-highland-monolith",
+        "kind": "crossing",
+        "gate": "crossing:elysium-observatory-wilderness-aether"
+      },
       {
         "from": "forest-trail",
         "to": "wilderness-mossy-crossroads",
         "kind": "crossing",
         "gate": "crossing:forest-trail-wilderness-crossroads"
+      },
+      {
+        "from": "hoppycat-signal-jetty",
+        "to": "wilderness-willowbrook-bridge",
+        "kind": "crossing",
+        "gate": "crossing:hoppycat-signal-jetty-wilderness-water"
+      },
+      {
+        "from": "solar-cloud-landing",
+        "to": "wilderness-cairn-pass",
+        "kind": "crossing",
+        "gate": "crossing:solar-cloud-landing-wilderness-wind"
       },
       {
         "from": "wilderness-blossom-meadow",
@@ -303,6 +365,12 @@
         "to": "wilderness-mossy-crossroads",
         "kind": "exit",
         "gate": null
+      },
+      {
+        "from": "willows-camp",
+        "to": "wilderness-whispering-glade",
+        "kind": "crossing",
+        "gate": "crossing:willows-camp-wilderness-fire"
       }
     ],
     "retired": []
@@ -331,6 +399,106 @@
         "prerequisites": {
           "item": [
             "wilderness-earth-orb"
+          ]
+        }
+      },
+      {
+        "id": "crossing:hoppycat-signal-jetty-wilderness-water",
+        "kind": "crossing",
+        "title": "Signal Jetty to Willowbrook Footbridge",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "item_at(item=wilderness-water-orb,place=hoppycat-signal-jetty)"
+            }
+          ]
+        },
+        "words": "Water Orb lies at Signal Jetty",
+        "ids": "wilderness-water-orb lies at hoppycat-signal-jetty",
+        "latch": [],
+        "live": [
+          "item_at(item=wilderness-water-orb,place=hoppycat-signal-jetty)"
+        ],
+        "prerequisites": {
+          "item": [
+            "wilderness-water-orb"
+          ]
+        }
+      },
+      {
+        "id": "crossing:solar-cloud-landing-wilderness-wind",
+        "kind": "crossing",
+        "title": "Cloud Landing to Cairn Pass",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "item_at(item=wilderness-wind-orb,place=solar-cloud-landing)"
+            }
+          ]
+        },
+        "words": "Wind Orb lies at Cloud Landing",
+        "ids": "wilderness-wind-orb lies at solar-cloud-landing",
+        "latch": [],
+        "live": [
+          "item_at(item=wilderness-wind-orb,place=solar-cloud-landing)"
+        ],
+        "prerequisites": {
+          "item": [
+            "wilderness-wind-orb"
+          ]
+        }
+      },
+      {
+        "id": "crossing:willows-camp-wilderness-fire",
+        "kind": "crossing",
+        "title": "River Camp to Whispering Glade",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "item_at(item=wilderness-fire-orb,place=willows-camp)"
+            }
+          ]
+        },
+        "words": "Fire Orb lies at River Camp",
+        "ids": "wilderness-fire-orb lies at willows-camp",
+        "latch": [],
+        "live": [
+          "item_at(item=wilderness-fire-orb,place=willows-camp)"
+        ],
+        "prerequisites": {
+          "item": [
+            "wilderness-fire-orb"
+          ]
+        }
+      },
+      {
+        "id": "crossing:elysium-observatory-wilderness-aether",
+        "kind": "crossing",
+        "title": "Still Observatory to Highland Monolith",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "item_at(item=wilderness-aether-orb,place=elysium-observatory)"
+            }
+          ]
+        },
+        "words": "Aether Orb lies at Still Observatory",
+        "ids": "wilderness-aether-orb lies at elysium-observatory",
+        "latch": [],
+        "live": [
+          "item_at(item=wilderness-aether-orb,place=elysium-observatory)"
+        ],
+        "prerequisites": {
+          "item": [
+            "wilderness-aether-orb"
           ]
         }
       }
@@ -518,12 +686,64 @@
         "readBy": [
           "crossing:forest-trail-wilderness-crossroads"
         ]
+      },
+      {
+        "id": "wilderness-water-orb",
+        "name": "Water Orb",
+        "holder": "wilderness-mirror-tarn",
+        "consumedBy": [],
+        "readBy": [
+          "crossing:hoppycat-signal-jetty-wilderness-water"
+        ]
+      },
+      {
+        "id": "wilderness-wind-orb",
+        "name": "Wind Orb",
+        "holder": "wilderness-cairn-pass",
+        "consumedBy": [],
+        "readBy": [
+          "crossing:solar-cloud-landing-wilderness-wind"
+        ]
+      },
+      {
+        "id": "wilderness-fire-orb",
+        "name": "Fire Orb",
+        "holder": "wilderness-whispering-glade",
+        "consumedBy": [],
+        "readBy": [
+          "crossing:willows-camp-wilderness-fire"
+        ]
+      },
+      {
+        "id": "wilderness-aether-orb",
+        "name": "Aether Orb",
+        "holder": "wilderness-highland-monolith",
+        "consumedBy": [],
+        "readBy": [
+          "crossing:elysium-observatory-wilderness-aether"
+        ]
       }
     ],
     "needs": {
+      "crossing:elysium-observatory-wilderness-aether": [
+        "item:wilderness-aether-orb",
+        "place:elysium-observatory"
+      ],
       "crossing:forest-trail-wilderness-crossroads": [
         "item:wilderness-earth-orb",
         "place:forest-trail"
+      ],
+      "crossing:hoppycat-signal-jetty-wilderness-water": [
+        "item:wilderness-water-orb",
+        "place:hoppycat-signal-jetty"
+      ],
+      "crossing:solar-cloud-landing-wilderness-wind": [
+        "item:wilderness-wind-orb",
+        "place:solar-cloud-landing"
+      ],
+      "crossing:willows-camp-wilderness-fire": [
+        "item:wilderness-fire-orb",
+        "place:willows-camp"
       ],
       "want:wilderness-briar-boar": [
         "resident:wilderness-briar-boar"
@@ -543,10 +763,30 @@
     }
   },
   "atoms": {
+    "item_at(item=wilderness-aether-orb,place=elysium-observatory)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "wilderness-aether-orb lies at elysium-observatory"
+    },
     "item_at(item=wilderness-earth-orb,place=forest-trail)": {
       "kind": "item_at",
       "class": "live",
       "words": "wilderness-earth-orb lies at forest-trail"
+    },
+    "item_at(item=wilderness-fire-orb,place=willows-camp)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "wilderness-fire-orb lies at willows-camp"
+    },
+    "item_at(item=wilderness-water-orb,place=hoppycat-signal-jetty)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "wilderness-water-orb lies at hoppycat-signal-jetty"
+    },
+    "item_at(item=wilderness-wind-orb,place=solar-cloud-landing)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "wilderness-wind-orb lies at solar-cloud-landing"
     }
   },
   "conditionKinds": [

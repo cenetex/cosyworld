@@ -13085,6 +13085,24 @@
       "phone": "assets/optimized/phone/webp/wilderness/cairn-pass.webp",
       "phoneHash": "114588a940ddbe14de064980cab823c4482fa556fec33e6f70e6be60b6fe05ad"
     },
+    "assets/wilderness/door-aether-locked.webp": {
+      "sourceHash": "43908d1bde0972300aa4cec430157cd62c8e857e9c87771ff5c725264aeef587",
+      "stage": "assets/wilderness/door-aether-locked.webp",
+      "stageHash": "43908d1bde0972300aa4cec430157cd62c8e857e9c87771ff5c725264aeef587",
+      "card": "assets/optimized/card/webp/wilderness/door-aether-locked.webp",
+      "cardHash": "58d7eab8b5b659c31b8f5b0270ff04966c9cd1eac441267cf0fc847f5235d639",
+      "phone": "assets/optimized/phone/webp/wilderness/door-aether-locked.webp",
+      "phoneHash": "92a0986c64f795cc36a566a70807cf9ba2e7c1052b1583a787185d3a4ea3b1a2"
+    },
+    "assets/wilderness/door-aether-open.webp": {
+      "sourceHash": "85d76fb6b40ba82273b5fb78d7e1630758105d127eba46e09638a4b214cc09c5",
+      "stage": "assets/wilderness/door-aether-open.webp",
+      "stageHash": "85d76fb6b40ba82273b5fb78d7e1630758105d127eba46e09638a4b214cc09c5",
+      "card": "assets/optimized/card/webp/wilderness/door-aether-open.webp",
+      "cardHash": "102cf033255bb1db0fb6033d102b2bf27d9bd93320cf31bbe7c31e70ea4e6208",
+      "phone": "assets/optimized/phone/webp/wilderness/door-aether-open.webp",
+      "phoneHash": "8e327579e35d4f6f30cc2d150caa60a6c12a5c3b63e7501996f29da0a07bc352"
+    },
     "assets/wilderness/door-earth-locked.webp": {
       "sourceHash": "1b9362360f2c8274ff207df513c21784882e8f522205023869356dbd0a80ea24",
       "stage": "assets/wilderness/door-earth-locked.webp",
@@ -13102,6 +13120,60 @@
       "cardHash": "9011fb91e061624bf63c81274026209a3ae2a33228cfe434767606946bdd3f20",
       "phone": "assets/optimized/phone/webp/wilderness/door-earth-open.webp",
       "phoneHash": "b31e04d32a24521f07080faf08529a5f283cf5da089952ffe7ec4261402dcc2f"
+    },
+    "assets/wilderness/door-fire-locked.webp": {
+      "sourceHash": "fd78d1fb6fa0f732927b9c43137fb14e4f37d8228f82a0ef1a7f0015b60f1f57",
+      "stage": "assets/wilderness/door-fire-locked.webp",
+      "stageHash": "fd78d1fb6fa0f732927b9c43137fb14e4f37d8228f82a0ef1a7f0015b60f1f57",
+      "card": "assets/optimized/card/webp/wilderness/door-fire-locked.webp",
+      "cardHash": "a43fa5316db2a307ba3912830ce1d485c359afd076677b61c931491b348ce534",
+      "phone": "assets/optimized/phone/webp/wilderness/door-fire-locked.webp",
+      "phoneHash": "6d558635faca96941b9d3d529b2f0398d07e12ed418425f2eaa27d1190d40838"
+    },
+    "assets/wilderness/door-fire-open.webp": {
+      "sourceHash": "d06d5a15e0b363fabf684ad879454c06a26c1ccb5882be9f2a264b90956ed054",
+      "stage": "assets/wilderness/door-fire-open.webp",
+      "stageHash": "d06d5a15e0b363fabf684ad879454c06a26c1ccb5882be9f2a264b90956ed054",
+      "card": "assets/optimized/card/webp/wilderness/door-fire-open.webp",
+      "cardHash": "21e69cf4e59b707a699086b090d1b731e1c258ecfce0bf591225f0ada55c3be2",
+      "phone": "assets/optimized/phone/webp/wilderness/door-fire-open.webp",
+      "phoneHash": "ec16e68d9622999f04cfbfb500ffd4ab91fd8ab74e39bb13803d0e880bfb2c23"
+    },
+    "assets/wilderness/door-water-locked.webp": {
+      "sourceHash": "563d05f2d09fef64b1080a7bdb3460d763930a4edddff56143369d79bc25d0f4",
+      "stage": "assets/wilderness/door-water-locked.webp",
+      "stageHash": "563d05f2d09fef64b1080a7bdb3460d763930a4edddff56143369d79bc25d0f4",
+      "card": "assets/optimized/card/webp/wilderness/door-water-locked.webp",
+      "cardHash": "93a97239da9cb2d5ed3fe859c8e7a11487c89e45811f70f60125421e3334d793",
+      "phone": "assets/optimized/phone/webp/wilderness/door-water-locked.webp",
+      "phoneHash": "02fc1b860be164146d92dd91b260fd46999b5857546efeedd87a2fcd3dee2c65"
+    },
+    "assets/wilderness/door-water-open.webp": {
+      "sourceHash": "82836115e2ffcfc2ae2f0081c307ab2f443f33c71fe30a2f9a88cb1f77848364",
+      "stage": "assets/wilderness/door-water-open.webp",
+      "stageHash": "82836115e2ffcfc2ae2f0081c307ab2f443f33c71fe30a2f9a88cb1f77848364",
+      "card": "assets/optimized/card/webp/wilderness/door-water-open.webp",
+      "cardHash": "371119e26d3be2da92dcdedc869c5c0ef0c3472c95fcae19e0a4fe0e160a756b",
+      "phone": "assets/optimized/phone/webp/wilderness/door-water-open.webp",
+      "phoneHash": "7abf351215ac4cecb99e1fcf7f94099c5e70a0ef001382c8a02d4b933d6a22d0"
+    },
+    "assets/wilderness/door-wind-locked.webp": {
+      "sourceHash": "259968c3be75915338dfff756fa57a8f22e6abf457c26db17f2f852f39f23343",
+      "stage": "assets/wilderness/door-wind-locked.webp",
+      "stageHash": "259968c3be75915338dfff756fa57a8f22e6abf457c26db17f2f852f39f23343",
+      "card": "assets/optimized/card/webp/wilderness/door-wind-locked.webp",
+      "cardHash": "a21f9757e48d61e0a0f3457f01363ccbe86e5f2ecbdfca55f1b89435c8bad351",
+      "phone": "assets/optimized/phone/webp/wilderness/door-wind-locked.webp",
+      "phoneHash": "59651ac4a6f642ca2eb3292fda63da7ffa5e31a76ccd3789f9dacecad62b129c"
+    },
+    "assets/wilderness/door-wind-open.webp": {
+      "sourceHash": "c54b32cb4a5a6e05b388cfc6d88ed81ee02385143dde6fed5d23d59a452868ee",
+      "stage": "assets/wilderness/door-wind-open.webp",
+      "stageHash": "c54b32cb4a5a6e05b388cfc6d88ed81ee02385143dde6fed5d23d59a452868ee",
+      "card": "assets/optimized/card/webp/wilderness/door-wind-open.webp",
+      "cardHash": "db77ccdce9032f4f34bdac990ed15ec94d93469d169a0664e952016fb3075834",
+      "phone": "assets/optimized/phone/webp/wilderness/door-wind-open.webp",
+      "phoneHash": "fae473024118c92b7728c742852d81750a497ab9a24815f70c9c00858caf6724"
     },
     "assets/wilderness/ferns-hollow.webp": {
       "sourceHash": "a73572bb72fdd7df1f7fefa3362eeb50e8b752c6c45b4142101c0317e45c37de",
@@ -13292,6 +13364,15 @@
       "phone": "assets/optimized/phone/webp/wilderness/mossy-crossroads.webp",
       "phoneHash": "2bed31d5cec00039ab1a5f9bf0645a1190df2c6fcb09d20718d5b32b6cd7dc96"
     },
+    "assets/wilderness/orb-aether.webp": {
+      "sourceHash": "da39671a42d7d4e7f4d948cc5a1161a704d5dc7ed8a15626d3d30b93ceca7df7",
+      "stage": "assets/wilderness/orb-aether.webp",
+      "stageHash": "da39671a42d7d4e7f4d948cc5a1161a704d5dc7ed8a15626d3d30b93ceca7df7",
+      "card": "assets/wilderness/orb-aether.webp",
+      "cardHash": "da39671a42d7d4e7f4d948cc5a1161a704d5dc7ed8a15626d3d30b93ceca7df7",
+      "phone": "assets/wilderness/orb-aether.webp",
+      "phoneHash": "da39671a42d7d4e7f4d948cc5a1161a704d5dc7ed8a15626d3d30b93ceca7df7"
+    },
     "assets/wilderness/orb-earth.webp": {
       "sourceHash": "1d7f72da73fb5a928c47be737d26fc4fea67b31f490865a6d18d5e39dfaa211c",
       "stage": "assets/wilderness/orb-earth.webp",
@@ -13300,6 +13381,33 @@
       "cardHash": "1d7f72da73fb5a928c47be737d26fc4fea67b31f490865a6d18d5e39dfaa211c",
       "phone": "assets/wilderness/orb-earth.webp",
       "phoneHash": "1d7f72da73fb5a928c47be737d26fc4fea67b31f490865a6d18d5e39dfaa211c"
+    },
+    "assets/wilderness/orb-fire.webp": {
+      "sourceHash": "c943bf6d65f13a3e374f61300f1113c341d943d89bfb813c24481fd088d85357",
+      "stage": "assets/wilderness/orb-fire.webp",
+      "stageHash": "c943bf6d65f13a3e374f61300f1113c341d943d89bfb813c24481fd088d85357",
+      "card": "assets/wilderness/orb-fire.webp",
+      "cardHash": "c943bf6d65f13a3e374f61300f1113c341d943d89bfb813c24481fd088d85357",
+      "phone": "assets/wilderness/orb-fire.webp",
+      "phoneHash": "c943bf6d65f13a3e374f61300f1113c341d943d89bfb813c24481fd088d85357"
+    },
+    "assets/wilderness/orb-water.webp": {
+      "sourceHash": "8a2a0a961f123d8a5ae71fcd943abf5ed88102201245a7becfba642542beba49",
+      "stage": "assets/wilderness/orb-water.webp",
+      "stageHash": "8a2a0a961f123d8a5ae71fcd943abf5ed88102201245a7becfba642542beba49",
+      "card": "assets/wilderness/orb-water.webp",
+      "cardHash": "8a2a0a961f123d8a5ae71fcd943abf5ed88102201245a7becfba642542beba49",
+      "phone": "assets/wilderness/orb-water.webp",
+      "phoneHash": "8a2a0a961f123d8a5ae71fcd943abf5ed88102201245a7becfba642542beba49"
+    },
+    "assets/wilderness/orb-wind.webp": {
+      "sourceHash": "3427a8dc158d8f7f7470938f73560bb610bcff0490eeeb6485267f8148664b8f",
+      "stage": "assets/wilderness/orb-wind.webp",
+      "stageHash": "3427a8dc158d8f7f7470938f73560bb610bcff0490eeeb6485267f8148664b8f",
+      "card": "assets/wilderness/orb-wind.webp",
+      "cardHash": "3427a8dc158d8f7f7470938f73560bb610bcff0490eeeb6485267f8148664b8f",
+      "phone": "assets/wilderness/orb-wind.webp",
+      "phoneHash": "3427a8dc158d8f7f7470938f73560bb610bcff0490eeeb6485267f8148664b8f"
     },
     "assets/wilderness/snow-brook.webp": {
       "sourceHash": "2413c8d0c14ad9e688390322953dece03b98cb7fa9dbee903d1056a089d9dde0",
