@@ -192,7 +192,7 @@ describe("The Willows", () => {
     expect(pack.items[PIPE].claims).toBeUndefined();
     let world = island();
     expect(world.items[PIPE].holder).toBe(world.actors.vale.place);
-    world = move(take(world, "pipe"), "willows-camp");
+    world = move(selectLamp(take(world, "pipe"), "lamp"), "willows-camp");
     expect(world.actors["willows-swede"].trust.vale ?? 0).toBeLessThan(2);
     world = act(world, { kind: "give", item: PIPE, target: "willows-swede" });
     expect(world.items[PIPE].holder).toBe("willows-swede");
@@ -228,7 +228,7 @@ describe("The Willows", () => {
   });
 
   it("retires revision 9 camp observations while keeping the Swede's pipe and trust", () => {
-    let world = move(takePipe(island()), "willows-camp");
+    let world = move(selectLamp(takePipe(island()), "lamp"), "willows-camp");
     world = act(world, { kind: "give", item: PIPE, target: "willows-swede" });
     world = act(world, { kind: "talk", target: "willows-swede" });
     function withOldCamp(world) {
@@ -317,9 +317,10 @@ describe("The Willows", () => {
       dispatchShared({ op: "view", world, ...request, actor: "vale" }).actions.some(
         (a) => a.kind === "move" && a.target === target,
       );
-    mist(world);
+    // Board at Black Pond by day. The island appears only in mist at sea.
     go("vale", "greek-ship");
     go("mara", "greek-ship");
+    mist(world);
     expect(sees("willows-landing")).toBe(false);
     go("mara", "greek-harbor", "course");
     expect(world.transports["greek-ship"].phase).toBe("sea");
@@ -468,7 +469,7 @@ describe("The Willows", () => {
   });
 
   it("can wait at camp by day and night without collecting a sign", () => {
-    let world = move(island(), "willows-camp");
+    let world = move(selectLamp(island(), "lamp"), "willows-camp");
     for (const night of [false, true]) {
       world = act(clock(world, night), { kind: "wait" });
       expect(world.packs.willows.receipts).toEqual({});
@@ -480,7 +481,7 @@ describe("The Willows", () => {
   });
 
   it("shows the canoe's outstanding wants on the Black Pond card at River Landing", () => {
-    const world = island();
+    let world = island();
     const words = () => lockWords(world, "pond", () => true);
     expect(availableCards(world)).toContain("pond");
     expect(canoe(world)).toBe(false);
@@ -488,6 +489,9 @@ describe("The Willows", () => {
     world.items[MAP].holder = "willows-swede";
     expect(words()).toBe("Lay Worn Paddle in River Landing");
     bringBack(world, PADDLE, "willows-landing");
+    expect(words()).toBe("carry a lamp");
+    expect(canoe(world)).toBe(false);
+    world = selectLamp(world, "lamp");
     expect(words()).toBeNull();
     expect(canoe(world)).toBe(true);
     world.items[MAP].holder = VODNIK;
@@ -707,7 +711,7 @@ describe("The Willows", () => {
       sceneStaging(world, { locationId: "willows-camp" }).actors.find(
         (a) => a.id === "willows-swede",
       )?.scale;
-    let world = move(passVodnik(island()), "willows-camp");
+    let world = move(selectLamp(passVodnik(island()), "lamp"), "willows-camp");
     expect(sprite(world)).toBe("./assets/willows/swede-seated.webp");
     const seated = swedeScale(world);
     const away = structuredClone(world);
