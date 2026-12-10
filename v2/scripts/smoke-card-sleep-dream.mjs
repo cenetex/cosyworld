@@ -404,6 +404,7 @@ async function dreamSpread(width, face = width === 390 ? "locked" : "up", flipHi
       window.coveredDreamFrames = 0;
       window.floatingDreamCards = 0;
       function checkFront() {
+        if (document.body?.dataset.sleep === "light") window.readingReturnedToLight = true;
         if (document.querySelector(".dialogue .glimpse-card")) window.floatingDreamCards++;
         if (document.body?.hasAttribute("data-dream-reading") &&
             (document.querySelector(".dialogue")?.dataset.action === "true" ||
@@ -527,10 +528,9 @@ async function dreamSpread(width, face = width === 390 ? "locked" : "up", flipHi
     assert.equal(await page.evaluate(() => window.coveredDreamFrames), 0);
     assert.equal(await page.evaluate(() => window.listenerEntrances), touch ? 0 : 1);
     await page.screenshot({ path: resolve(output, `dream-reading-${width}-${face}.png`) });
-    const catcher = page.locator(".sleep-catcher");
-    await catcher.click();
-    if (await catcher.isVisible()) await catcher.click();
-    await page.locator('body[data-sleep="light"]').waitFor({ state: "attached" });
+    await page.getByRole("button", { name: "Continue the dream", exact: true }).waitFor();
+    await page.locator(".sleep-catcher").click();
+    await page.waitForFunction(() => window.readingReturnedToLight);
     assert.equal(await page.locator(".dialogue .glimpse-card").count(), 0);
     await page.screenshot({ path: resolve(output, `dream-return-${width}-${face}.png`) });
     await page.locator("body:not([data-sleep])").waitFor({ state: "attached" });
