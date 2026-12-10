@@ -1228,7 +1228,7 @@ export function play(
   }
   settleVoyageCargo(next, voyages, nameOf, worldLine);
   settleHeldItems(next, handSnapshot(s));
-  settleCarriedFuel(next, addLog);
+  settleCarriedFuel(next, addLog, s);
   settleCrossingUnlocks(next, sensesFor(next));
   // Narrate crossings that opened or closed.
   endRound(next, round, sensesFor(next), (line, locationId) =>

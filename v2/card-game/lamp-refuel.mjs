@@ -1,13 +1,14 @@
 // A thing whose data says `refuels` fills its dry target when one avatar holds
 // both. A pack thing is used up by its own cycle; a hub thing goes home full.
 import forest from "./forest.json" with { type: "json" };
+import { isNight } from "./level-tiers.mjs";
 import { usedUp } from "./item-use.mjs";
 import { fillLampFuel, lampDry, settleLamp } from "./lamp-state.mjs";
 import { consume } from "./pack-items.mjs";
-import { entityActive, packThings } from "./pack-registry.mjs";
+import { entityActive, entityEnabled, packThings } from "./pack-registry.mjs";
 import { nameOf } from "./world/catalog.mjs";
 import { giveUpForGood } from "./world/for-good.mjs";
-import { rootHolder } from "./world/items.mjs";
+import { itemPlace, rootHolder } from "./world/items.mjs";
 
 const fuelOf = (id) => {
   const thing = packThings[id] ?? forest.things[id];
@@ -54,8 +55,16 @@ export function refuelCarried(s, addLog) {
     });
   }
 }
-export function settleCarriedFuel(s, addLog) {
+export function settleCarriedFuel(s, addLog, previousTurn = null) {
   settleLamp(s);
   refuelCarried(s, addLog);
   settleLamp(s);
+  if (!previousTurn || !isNight(previousTurn) || isNight(s) ||
+      !forest.things.oil?.besideDryLampAtDawn || !lampDry(s) || !entityEnabled(s, "oil")) return;
+  const place = itemPlace(s, "lamp");
+  if (s.items.oil.holder === place || !entityActive(s, place)) return;
+  s.items.oil.holder = place;
+  const text = "At dawn, the Oil flask appears beside the dry Lamp.";
+  s.items.oil.history = [...s.items.oil.history, `Turn ${s.turn}: ${text}`].slice(-12);
+  addLog(s, "World", text, { kind: "narration", itemId: "oil", locationId: place });
 }
