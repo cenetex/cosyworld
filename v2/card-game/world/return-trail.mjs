@@ -1,6 +1,6 @@
+import lighting from "../trail-light.json" with { type: "json" };
 import { unlitPath } from "./trail-light.mjs";
 
-// Keep the route even during the day: sunset can catch a traveler already on the road.
 export const sheltered = (s, place) => place !== "pond" && place !== "attic" && !unlitPath(s, place);
 export function advance(path, place) {
   const back = path.indexOf(place);
@@ -14,8 +14,7 @@ export function returnTrail(s, actor, here) {
   if (saved?.at(-1) === here) return saved;
   const anchorStep = saved?.indexOf(here) ?? -1;
   if (anchorStep >= 0) return saved.slice(0, anchorStep + 1);
-  // Old saves have action receipts but no persistent trail. Only join consecutive
-  // confirmed arrivals for this traveler, including accepted trips with a companion.
+  // Older saves preserve consecutive solo and accompanied arrivals in the log.
   const reverse = [here];
   for (let i = (s.log?.length ?? 0) - 1; i >= 0; --i) {
     const e = s.log[i];
@@ -31,33 +30,42 @@ export function returnTrail(s, actor, here) {
   return reverse.reverse().reduce(advance, []);
 }
 
-// Saves from before per-traveler trails can end partway through the road. Fill
-// only the missing approach. Once walked, this exact route survives log pruning.
+// Complete a partial old trail from its oldest surviving step.
 export function approachTrail(s, actor, here, ways) {
   const trail = returnTrail(s, actor, here);
   const start = trail[0];
   if (sheltered(s, start)) return trail;
   const seen = new Map(trail.map(room => [room, null]));
-  const visited = s.actors[actor]?.visited ?? [];
-  let frontier = [start];
-  while (frontier.length) {
-    const lights = frontier.filter(room => sheltered(s, room));
-    const light = lights.find(room => visited.includes(room)) ?? lights[0];
-    if (light) {
-      const prefix = [];
-      for (let room = light; room !== start; room = seen.get(room)) prefix.push(room);
-      return [...prefix, ...trail];
+  const lights = new Set();
+  const queue = [start];
+  for (let i = 0; i < queue.length; i++) {
+    const room = queue[i];
+    if (room !== start && s.standoffs?.some(fight => fight.location === room)) continue;
+    for (const to of ways(room)) {
+      if (seen.has(to) || to === "attic" || to === "pond") continue;
+      seen.set(to, room);
+      if (sheltered(s, to)) lights.add(to);
+      else queue.push(to);
     }
-    const next = [];
-    for (const room of frontier) {
-      if (room !== start && s.standoffs?.some(fight => fight.location === room)) continue;
-      for (const to of ways(room)) {
-        if (seen.has(to) || to === "attic" || to === "pond") continue;
-        seen.set(to, room);
-        next.push(to);
-      }
-    }
-    frontier = next;
   }
-  return trail;
+  const light = previousLight(s, actor, start, lights);
+  const prefix = [];
+  for (let room = light; room && room !== start; room = seen.get(room)) prefix.push(room);
+  return [...prefix, ...trail];
+}
+
+function previousLight(s, actor, start, lights) {
+  if (!lights.size) return null;
+  // A surviving receipt can identify the last light across a gap in the log.
+  for (let i = (s.log?.length ?? 0) - 1; i >= 0; --i) {
+    const e = s.log[i], together = e.verb === "accompany" && e.accepted && e.targetId === actor;
+    if (e.generated || (!together && e.actorId !== actor)) continue;
+    if (lights.has(e.locationId)) return e.locationId;
+    if (lights.has(e.fromLocationId)) return e.fromLocationId;
+  }
+  const visited = (s.actors[actor]?.visited ?? []).filter(place => lights.has(place));
+  if (visited.length === 1) return visited[0];
+  const home = lighting?.legacyReturns?.[start];
+  if (lights.has(home)) return home;
+  return lights.size === 1 ? lights.values().next().value : null;
 }
