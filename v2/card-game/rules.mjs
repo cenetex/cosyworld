@@ -182,6 +182,7 @@ export {
   talkRewardTier,
   talkWantReveal,
 } from "./speech-occasions.mjs";
+export { artBack, artShape } from "./pack-art-schema.mjs";
 export { questFor, toldWant } from "./talk-quest.mjs";
 export { priorRefusal } from "./world/social.mjs";
 export { refusalWhy, revealed, wantFact, wantHeard } from "./want-talk.mjs";
