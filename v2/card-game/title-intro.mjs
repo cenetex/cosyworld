@@ -622,20 +622,26 @@ function acknowledgementPanel(quickOpening) {
         fill: "forwards",
       }).finished;
     // Fade the ink of the words first. Lit spans carry their own color.
+    let inkGoneAt = 0;
     const plain = fadeGroups.flatMap((group, rank) =>
       group.map((word, index) => {
+        const duration = rank ? 360 : 300;
         const offset = (70 * index) / Math.max(1, group.length - 1);
-        const delay = rank === 4 ? 110 : Math.min(rank, 3) * 15 + offset;
-        return fade(word, { color: "transparent" }, delay, 95);
+        const delay = quickOpening
+          ? rank === 4 ? 110 : Math.min(rank, 3) * 15 + offset
+          : rank ? 1800 + (rank - 1) * 160 + index * 50 : 200 + index * 20;
+        inkGoneAt = Math.max(inkGoneAt, delay + duration);
+        return fade(word, { color: "transparent" }, delay, duration);
       }),
     );
+    const glowAt = inkGoneAt + (quickOpening ? 65 : 100);
     const lights = glows.map((glow) => {
       clearTimeout(lighting.get(glow));
       glow.dataset.lit = "";
-      return fade(glow, { opacity: 0 }, 320, 95);
+      return fade(glow, { opacity: 0 }, glowAt, quickOpening ? 175 : 300);
     });
     lighting.clear();
-    return Promise.all([fade(next, { opacity: 0 }, 0, 110), ...plain, ...lights])
+    return Promise.all([fade(next, { opacity: 0 }, 0, 200), ...plain, ...lights])
       .then(() => panel.remove(), () => {});
   };
   return { panel, next, reveal, write, unfollow, streamIn, stopWriting, fadeOut };
