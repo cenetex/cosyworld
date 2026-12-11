@@ -1,5 +1,6 @@
 export { POLYNICES, POLYNICES_GRAVE, polynicesRitual, adoptPolynicesRitual } from "./world/polynices-ritual.mjs";
-export { FAR_BANK, FARE, LANDING, aetherShade, reservedFerry } from "./world/aether.mjs";
+export { AJAX } from "./world/ajax-grave.mjs";
+export { ASPHODEL, FAR_BANK, FARE, LANDING, aetherShade, ajaxReunion, reservedFerry } from "./world/aether.mjs";
 export {
   LISTENER,
   STARTER,

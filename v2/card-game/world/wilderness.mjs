@@ -8,6 +8,7 @@ import {
 } from "./wilderness-spread.mjs";
 import { journeyRooms, wildernessCrossing, wildernessStarterDoor, wildernessStarterOrb } from "./journey-rooms.mjs";
 export { journeyRooms } from "./journey-rooms.mjs";
+import { AJAX, ajaxCrossing } from "./ajax-grave.mjs";
 import { FAR_BANK, FARE, LANDING, aetherJourney, aetherRoom, aetherShade, ajaxReunion, riverVoyages } from "./aether.mjs";
 import { bringBack, gone, sendHome, usedUp, useUp } from "../item-use.mjs";
 import {
@@ -660,7 +661,7 @@ export function wildernessGateExits(s, place, actor) {
 
 export function wildernessScenery(s, place, actor) {
   const lines = [];
-  if (place === FAR_BANK && s.ajaxGrave?.fareBy)
+  if (place === FAR_BANK && ajaxCrossing(s)?.fareBy)
     lines.push("Ajax’s shield scored a half-circle in the silt. His tracks lead through the Aether Door to the Asphodel Meadow.");
   const rescue = rescueAt(s, actor);
   const leader = rescue?.owner ?? actor;
@@ -669,8 +670,7 @@ export function wildernessScenery(s, place, actor) {
     const layer = rescue ? rescueLayer(s, rescue) : currentExpeditionLayer(s, leader);
     if (layer && layer.room === place) {
       if (layer.kind === "shade") {
-        const shade = aetherShade(s, leader);
-        lines.push(ajaxReunion(s, shade) ?? (shade ? `${nameOf(shade)} waits in the mist.` : "Silhouettes pass in the mist."));
+        lines.push(shadeScenery(s, leader));
       } else if (layer.kind === "exit") {
         lines.push(`Depth ${layer.depth} — the way out of the wilderness.`);
       } else if (!layer.monsterCleared) {
@@ -825,14 +825,15 @@ function journeyPlays(s, actor, offer, towardLight) {
     const voyage = activeExpedition(s, actor);
     const options = [];
     const add = (phase, target, label) => {
-      if (entityActive(s, target) && humanRoomAvailable(s, actor, target))
-        options.push({ ...offer("expedition", actor, null, target, label, [target]), phase, label });
+      if (!entityActive(s, target) || !humanRoomAvailable(s, actor, target)) return;
+      const action = offer("expedition", actor, null, target, label, [target]);
+      if (phase === "reserved-ferry") action.key += ":reserved";
+      options.push({ ...action, phase, label });
     };
     for (const { phase, target, label } of riverVoyages(s, here, actor)) {
       if (phase === "enter-aether" && voyage?.from === FAR_BANK &&
           !humanRoomAvailable(s, actor, currentExpeditionLayer(s, actor).room)) continue;
       add(phase, target, label);
-      if (phase === "reserved-ferry") options.at(-1).key += ":reserved";
     }
     if (voyage?.from === FAR_BANK && currentExpeditionLayer(s, actor)?.room === here) {
       const shade = aetherShade(s, actor);
@@ -946,12 +947,17 @@ function journeyPlays(s, actor, offer, towardLight) {
   return out;
 }
 
+function shadeScenery(s, traveler) {
+  const shade = aetherShade(s, traveler);
+  const gifts = shade === AJAX && ajaxCrossing(s);
+  if (gifts?.fareBy)
+    return gifts.breadBy ? `Ajax waits under the olive tree with the loaf ${nameOf(gifts.breadBy)} left at his grave.`
+      : "Ajax waits beneath the olive tree in the asphodel.";
+  return shade ? `${nameOf(shade)} waits in the mist.` : "Silhouettes pass in the mist.";
+}
+
 function arriveAtStop(s, actor, layer) {
-  if (layer.kind === "shade") {
-    const id = aetherShade(s, actor);
-    if (ajaxReunion(s, id)) return ` ${ajaxReunion(s, id)}`;
-    return id ? ` ${nameOf(id)} waits in the mist.` : " The mist parts with no shade in sight.";
-  }
+  if (layer.kind === "shade") return ` ${shadeScenery(s, actor)}`;
   if (layer.kind === "item" || layer.kind === "exit") {
     layer.monsterCleared = true;
     const found = revealClearingLoot(s, layer, actor, activeExpedition(s, actor)?.boost);
@@ -973,7 +979,7 @@ export function applyWildernessAction(s, a, { transfer }) {
     return `${who} ends the journey from ${nameOf(origin)}.`;
   }
   if (a.phase === "reserved-ferry") {
-    s.ajaxGrave.boarded = true;
+    ajaxCrossing(s).boarded = true;
     moveActor(s, actor, FAR_BANK);
     return `${who} takes the seat reserved at Ajax’s grave. At the far mooring a shield mark points toward the Asphodel Meadow.`;
   }

@@ -1,5 +1,5 @@
 import { solarForm } from "./solar-forms.mjs";
-import { dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, questFactId, placeFactId, questText, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, revealed, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight } from "./rules.mjs";
+import { aetherShade, ajaxReunion, dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, questFactId, placeFactId, questText, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, revealed, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight } from "./rules.mjs";
 import { locationDaylight, nightLightDescription } from "./daylight.mjs";
 import { waySaid } from "./branch-ways.mjs";
 import {
@@ -49,6 +49,7 @@ export function turnOutcome(world) {
       (entry) => entry.verb === "want_met" && entry.actorId === played.actorId,
     )?.wantMet;
   const here = world.actors[currentActor(world)].place;
+  const shade = aetherShade(world, currentActor(world));
   const known = knownActors(world);
   // The original table has a small, fixed cast. Packs can contain a whole
   // repertoire: send only local witnesses, the chosen partner and travellers.
@@ -56,6 +57,7 @@ export function turnOutcome(world) {
     ...new Set([
       currentActor(world),
       played?.targetId,
+      shade,
       ...known.filter((id) => world.actors[id].place === here),
       ...sceneChanges(world).map((change) => change.actorId),
       ...(!packEntity(here) ? known.filter((id) => !packEntity(id)) : []),
@@ -63,8 +65,8 @@ export function turnOutcome(world) {
   ]
     .filter(
       (id) =>
-        known.includes(id) &&
-        entityActive(world, id) &&
+        (id === shade || (known.includes(id) && entityActive(world, id))) &&
+        Boolean(world.actors[id]) &&
         (id === currentActor(world) ||
           !world.controlledActors?.includes(id) ||
           world.presentActors?.includes(id)),
@@ -111,7 +113,7 @@ export function turnOutcome(world) {
       const shared = movement?.verb === "accompany" && movement.accepted;
       return {
         id,
-        location: actor.place,
+        location: id === shade ? here : actor.place,
         holding: carried(world, id),
         heldItem: hand(id),
         travel: movement
@@ -361,6 +363,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
     ids,
   } = cast;
   // Talk and Ask speak; any other play speaks only on a rules occasion.
+  const shade = aetherShade(world, currentActor(world));
   const occasionState = speechOccasions(world, cast);
   const { occasion } = occasionState;
   const speakers = original
@@ -486,7 +489,9 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
         ? { entries: [], retold: [] }
         : betweenUs(world, id, speakers, nameOf);
       const temperament = coordinateTemperament(world, id);
+      const reunion = id === shade && ajaxReunion(world, shade);
       const facts = [
+        ...(reunion ? [reunion] : []),
         ...(glimpsed ? [glimpsed] : []),
         ...foresight(world, id, nameOf),
         ...(want ? [want] : []),
@@ -559,7 +564,8 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
           )
         )
           facts.unshift(`${nameOf(player)} did what I asked.`);
-        const company = Object.keys(world.actors).filter(
+        const here = id === shade ? location : world.actors[id].place;
+        const company = shade && here === location ? present.filter(other => other !== id) : Object.keys(world.actors).filter(
           (other) =>
             other !== id &&
             known.includes(other) &&
@@ -569,7 +575,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
               world.presentActors?.includes(other)),
         );
         facts.push(
-          `Location now: ${nameOf(world.actors[id].place)}. Company now: ${company.map(nameOf).join(", ") || "alone"}.`,
+          `Location now: ${nameOf(here)}. Company now: ${company.map(nameOf).join(", ") || "alone"}.`,
         );
         if (world.actors[id].place === location) facts.push(...ways(id));
         const movement = changes.find((change) => change.actorId === id);
@@ -625,7 +631,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
           );
         if (desire.location)
           facts.push(
-            `Wants to be at ${nameOf(desire.location)}; currently at ${nameOf(world.actors[id].place)}.`,
+            `Wants to be at ${nameOf(desire.location)}; currently at ${nameOf(here)}.`,
           );
         if (desire.avatars.length)
           facts.push(
@@ -821,6 +827,8 @@ export function applyGeneratedText(
       (id) => entityActive(next, id) && next.actors[id].place === place,
     );
   const cast = castAt(context.location);
+  const shade = aetherShade(next, currentActor(next));
+  if (shade && !cast.includes(shade)) cast.push(shade);
   // Descriptions stay on cards; the current place, played item and speakers also
   // become scene beats, with the same cast and item snapshot as other events.
   for (const id of [
