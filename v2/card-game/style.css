@@ -558,14 +558,10 @@ main {
   color: var(--muted);
   font-size: 14px;
 }
-#reply-status {
-  position: absolute;
-  inset: auto 9px 3px auto;
-  z-index: 4;
-  font: 12px/1.2 Georgia, serif;
-  pointer-events: none;
-}
-.beat-stack:has(> #reply-status:not([hidden])) > :is(.beat-front, .action-panel):not([hidden]) {
+#reply-status { pointer-events: none; }
+.beat-stack > #reply-status { position: absolute; inset: auto 12px 6px auto; z-index: 4; }
+.speech-row:has(#reply-status:not([hidden])) #speech-hint { visibility: hidden; }
+.beat-stack:has(> #reply-status:not([hidden])) > .action-panel:not([hidden]) {
   padding-bottom: 20px;
 }
 .thinking-orbit {
