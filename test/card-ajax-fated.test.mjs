@@ -46,5 +46,6 @@ describe("Ajax, fated at his next tier", () => {
     expect(bury(dead)).toBe(true);
     const done = playGreek(dead, "wait");
     expect(done.actors[ajax].fate.state).toBe("grave");
+    expect(done.ajaxGrave).toEqual({ fareBy: null, boarded: false, waterBy: null, breadBy: null });
   });
 });

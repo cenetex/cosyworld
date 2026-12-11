@@ -221,6 +221,7 @@ import { settleEcosystem } from "./world/ecosystem.mjs";
 import { giveUpForGood, goneSince } from "./world/for-good.mjs";
 import { buryShade, burialWithheld, hearShades } from "./world/burial.mjs";
 import { deliverPolynicesOffering, ensurePolynicesRitual, finishPolynicesGift } from "./world/polynices-ritual.mjs";
+import { deliverAjaxOffering, settleAjaxBurial } from "./world/ajax-grave.mjs";
 import { scatterOffering } from "./world/wilderness.mjs";
 import { guestHarmed, officesFall } from "./world/office.mjs";
 import { settleGuardShields, shieldlessGuardId } from "./guard-shields.mjs";
@@ -816,6 +817,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       break;
     case "drop":
       if (a.ritual === "polynices") deliverPolynicesOffering(s, a.actor, a.item, scatterOffering);
+      else if (a.ritual === "ajax") deliverAjaxOffering(s, a, scatterOffering, consume);
       else transfer(s, a.item, here, a.text);
       break;
     case "eat":
@@ -1301,6 +1303,7 @@ export function play(
   if (dayOf(next) !== dayOf(s)) dailyRumours(next, wantAPI(next));
   settleGuardService(next, s, actor);
   ensurePolynicesRitual(next, s);
+  settleAjaxBurial(next, s);
   validateWorld(next);
   // Solo sleep advances until a wake, a refused play, or the sleep cap.
   let slept = next;

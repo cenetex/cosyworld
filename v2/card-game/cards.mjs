@@ -1,4 +1,4 @@
-import { FAR_BANK, FARE, LANDING, aetherShade } from "./rules.mjs";
+import { FAR_BANK, FARE, LANDING, aetherShade, reservedFerry } from "./rules.mjs";
 import { lampLockedWays, visibleExits, journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
@@ -226,7 +226,7 @@ export const LAMP_LOCK = "carry a lamp";
 export const LOCKED_BOX = "A locked box.";
 export function lockWords(world, id, known = () => false, limit = Infinity) {
   const actor = currentActor(world);
-  if (id === FAR_BANK && world.actors[actor]?.place === LANDING && rootHolder(world, FARE) !== actor)
+  if (id === FAR_BANK && world.actors[actor]?.place === LANDING && !reservedFerry(world, actor) && rootHolder(world, FARE) !== actor)
     return known(FARE) ? "Bring the Obols to the boat." : "Bring the fare to the boat.";
   const box = shutBox(world, id);
   if (!box) return null;

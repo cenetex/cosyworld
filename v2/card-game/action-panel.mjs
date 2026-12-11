@@ -1,4 +1,4 @@
-import { POLYNICES_GRAVE, polynicesRitual } from "./rules.mjs";
+import { AJAX_GRAVE, ajaxBuriedAtGrave, ajaxCrossing, POLYNICES_GRAVE, polynicesRitual } from "./rules.mjs";
 import { showActionBeatNote } from "./action-beat-note.mjs";
 import {
   playButtonLabel,
@@ -792,6 +792,14 @@ export function createActionPanel({
     }
     const note = document.querySelector(".action-beat-note");
     let noteText = "";
+    if (!closed && viewed === AJAX_GRAVE && !masked(viewed) && ajaxBuriedAtGrave(world)) {
+      const grave = ajaxCrossing(world);
+      noteText = [
+        grave?.fareBy ? `Fare paid by ${nameOf(grave.fareBy)}` : "Lay Obols for passage",
+        grave?.waterBy ? `Water from ${nameOf(grave.waterBy)}` : "Pour Water for his voice",
+        grave?.breadBy ? `Bread from ${nameOf(grave.breadBy)}` : "Leave Bread for Ajax",
+      ].join(" · ");
+    }
     if (!closed && viewed === POLYNICES_GRAVE && !masked(viewed)) {
       const { level, offering, acceptedBy } = polynicesRitual(world);
       if (level >= 3) {
