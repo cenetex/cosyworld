@@ -122,8 +122,10 @@ export function createActionPanel({
     return fateTraits(world, currentActor(world)).senses?.includes("blind");
   }
 
-  const shownText = (text) =>
-    typeof text === "string" ? sightText(elysiumPortrait.text(text)) : text;
+  function shownText(text) {
+    if (typeof text !== "string" || /^carry a lamp[.!?]?$/iu.test(text)) return text;
+    return sightText(elysiumPortrait.text(text));
+  }
 
   function shownLabel(action, world) {
     const label = playLabel(action, world);
@@ -730,7 +732,7 @@ export function createActionPanel({
         };
       } else {
         blockPlay(why, "gate");
-        why.setAttribute("aria-label", shownText(`${lockShown.status}. ${lockShown.text}`));
+        why.setAttribute("aria-label", `${shownText(lockShown.status)}. ${shownText(lockShown.text)}`);
       }
       row.append(why);
       cardTapHint(why, openingBox ? PACK_REVEAL_ONE : shownText(lockShown.status));
