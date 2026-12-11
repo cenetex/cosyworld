@@ -1,5 +1,6 @@
-use super::{kind, named_spans, perception, Context, Entity, Prompt, Section};
-use std::collections::BTreeSet;
+use super::{
+    grounding::acting_avatar, kind, named_spans, perception, Context, Entity, Prompt, Section,
+};
 
 const SENSES: [&str; 1] = ["blind"];
 
@@ -40,14 +41,31 @@ fn sightless(entity: &Entity) -> bool {
     entity.senses.iter().any(|sense| sense == "blind")
 }
 
-fn in_hand<'a>(context: &'a Context, id: &str) -> BTreeSet<&'a str> {
+fn in_hand<'a>(context: &'a Context, id: &str) -> Option<&'a str> {
     context
         .outcome
+        .as_ref()?
+        .avatars
         .iter()
-        .flat_map(|outcome| &outcome.items)
-        .filter(|item| item.holder == id)
-        .map(|item| item.id.as_str())
-        .collect()
+        .find(|avatar| avatar.id == id)?
+        .held_item
+        .as_deref()
+}
+
+fn talk_partner<'a>(context: &'a Context, id: &str) -> Option<&'a str> {
+    let card = &context.outcome.as_ref()?.card;
+    let target = card.target.as_deref().filter(|id| kind(id, "avatar"))?;
+    if card.kind != "talk" {
+        return None;
+    }
+    let actor = acting_avatar(context);
+    if id == actor {
+        Some(target)
+    } else if id == target && kind(actor, "avatar") {
+        Some(actor)
+    } else {
+        None
+    }
 }
 
 pub(super) fn unseen(
@@ -63,64 +81,91 @@ pub(super) fn unseen(
     lines
         .into_iter()
         .filter(|(section, line)| {
-            anchor.as_deref().is_none_or(|sight| !line.contains(sight))
-                && (!matches!(section, Section::Now | Section::Directions)
+            !matches!(section, Section::Directions)
+                && anchor.as_deref().is_none_or(|sight| !line.contains(sight))
+                && (!matches!(section, Section::Now)
                     || named_spans(line)
                         .iter()
-                        .all(|(_, id)| !kind(id, "item") || held.contains(id.as_str())))
+                        .all(|(_, id)| !kind(id, "item") || held == Some(id.as_str())))
         })
         .collect()
 }
 
 fn known(context: &Context, entity: &Entity, id: &str) -> bool {
     id == entity.id
-        || in_hand(context, &entity.id).contains(id)
-        || (context.conversation.iter().any(|line| line.actor_id == id)
-            && entity.between.iter().any(|shared| shared.with == id))
+        || in_hand(context, &entity.id) == Some(id)
+        || talk_partner(context, &entity.id) == Some(id)
 }
 
 pub(super) fn hidden(context: &Context, entity: &Entity, id: &str) -> bool {
     sightless(entity) && !known(context, entity, id)
 }
 
-fn foreseen(text: &str, span: &std::ops::Range<usize>) -> bool {
-    text[..span.start].ends_with("I know ") && text[span.end..].starts_with(" will die at home")
+pub(super) fn blur_text(context: &Context, entity: &Entity, text: &mut String) {
+    if !sightless(entity) {
+        return;
+    }
+    for (span, id) in named_spans(text).into_iter().rev() {
+        let word = match () {
+            _ if known(context, entity, id) => continue,
+            _ if kind(id, "location") => "somewhere",
+            _ if kind(id, "item") => "something",
+            _ if kind(id, "avatar") => "someone",
+            _ => continue,
+        };
+        let before = &text[..span.start];
+        let article = span.start.saturating_sub(4);
+        let start = if before
+            .get(article..)
+            .is_some_and(|word| word.eq_ignore_ascii_case("the "))
+            && before[..article]
+                .chars()
+                .next_back()
+                .is_none_or(|c| !c.is_alphanumeric())
+        {
+            article
+        } else {
+            span.start
+        };
+        let opens = text[..start]
+            .trim_end()
+            .chars()
+            .next_back()
+            .is_none_or(|c| ".!?:".contains(c));
+        let word = if opens {
+            format!("{}{}", word[..1].to_uppercase(), &word[1..])
+        } else {
+            word.to_string()
+        };
+        text.replace_range(start..span.end, &word);
+    }
+    for place in [" in somewhere", " at somewhere"] {
+        *text = text.replace(place, " somewhere");
+    }
 }
 
 pub(super) fn blur(context: &Context, entity: &Entity, prompt: &mut Prompt) {
     if !sightless(entity) {
         return;
     }
-    let known = |id: &str| known(context, entity, id);
     let anchor = perception::anchor(&context.location);
-    for text in [&mut prompt.lead, &mut prompt.assistant, &mut prompt.user] {
+    for text in [
+        &mut prompt.system,
+        &mut prompt.lead,
+        &mut prompt.assistant,
+        &mut prompt.user,
+    ] {
         if let Some(sight) = anchor.as_deref() {
             *text = text.replace(sight, "").replace(" \n", "\n");
         }
-        for (span, id) in named_spans(text).into_iter().rev() {
-            let word = match () {
-                _ if known(id) || foreseen(text, &span) => continue,
-                _ if kind(id, "location") => "somewhere",
-                _ if kind(id, "item") => "something",
-                _ if kind(id, "avatar") => "someone",
-                _ => continue,
-            };
-            let opens = text[..span.start]
-                .trim_end()
-                .chars()
-                .next_back()
-                .is_none_or(|c| ".!?:".contains(c));
-            let word = if opens {
-                format!("{}{}", word[..1].to_uppercase(), &word[1..])
-            } else {
-                word.to_string()
-            };
-            text.replace_range(span, &word);
-        }
-        for place in [" in somewhere", " at somewhere"] {
-            *text = text.replace(place, " somewhere");
-        }
+        blur_text(context, entity, text);
     }
+    if !prompt.system.is_empty() {
+        prompt.system.push_str("\n\n");
+    }
+    prompt.system.push_str(
+        "Keep places and paths anonymous. Name only yourself, the person you are talking to, and the item in your hand.",
+    );
 }
 
 #[cfg(test)]
