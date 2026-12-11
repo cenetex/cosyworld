@@ -3,7 +3,8 @@
 // would meet it is read with `questFor`, and a tap (a later package) takes it.
 import { describe, expect, it } from "vitest";
 import { questing } from "./helpers/first-quest.mjs";
-import { heldFrom } from "./helpers/accept-quest.mjs";
+import { recalled } from "../v2/card-game/quest-recall.mjs";
+import { questFactId } from "../v2/card-game/knowledge.mjs";
 import {
   createWorld,
   decodeSave,
@@ -39,22 +40,22 @@ function gathered(place = "station") {
 }
 
 describe("Talk tells a want", () => {
-  it("records what was told, and holds the quest it gives", () => {
+  it("records what was told, and holds no quest", () => {
     let s = talk(gathered(), "moth");
-    expect(heldFrom(s, "moth").actors.vale.want.from).toBe("quest:from:moth");
+    expect(s.actors.vale.want).toBeNull();
     expect(questOwners(s, "vale")).toEqual(["moth"]);
     expect(toldWant(s, "vale", "moth")).toBe(true);
+    expect(recalled(s, "vale")).toEqual([questFactId("moth", s.actors.moth.want)]);
     expect(talk(talk(gathered(), "moth"), "moth").knowledge.known.vale).toEqual(
       s.knowledge.known.vale,
     );
-    expect(validateWorld(reload(s))).toBeTruthy();
-    s = heldFrom(s, "moth");
-    expect(s.actors.vale.want).toMatchObject({
+    const quest = questFor(s, "moth", s.actors.moth.want);
+    expect(quest).toMatchObject({
       kind: "item",
       target: "lamp",
       step: { verb: "give", to: "moth" },
     });
-    expect(wantText(s.actors.vale.want)).toBe(
+    expect(wantText(quest)).toBe(
       `give ${nameOf("lamp")} to ${nameOf("moth")}`,
     );
     s = reload(s);
@@ -89,9 +90,8 @@ describe("Talk tells a want", () => {
     expect(questFor(s, "moth", { kind: "connect", target: "humans" })).toBeNull();
   });
 
-  it("meets the taken quest for both: the helper's trust, and Pip's own XP", () => {
+  it("meets the told quest for both: the helper's trust, and Pip's own XP", () => {
     let s = talk(gathered("pond"), "moth");
-    s = heldFrom(s, "moth");
     const [vale, pip] = [s.actors.vale.xp, s.actors.moth.xp];
     s = act(
       s,
@@ -107,7 +107,6 @@ describe("Talk tells a want", () => {
 
   it("meets a give quest by a Trade that hands the item over, as a Give does", () => {
     let s = talk(gathered("pond"), "moth");
-    s = heldFrom(s, "moth");
     s.items.cloth.holder = "moth";
     s = act(
       s,
@@ -120,9 +119,8 @@ describe("Talk tells a want", () => {
     expect(s.actors.moth.trust.vale).toBe(1);
   });
 
-  it("leaves a held Talk quest when their want changes first, without a refusal", () => {
+  it("closes nothing when their want changes first, without a refusal", () => {
     let s = talk(gathered(), "moth");
-    s = heldFrom(s, "moth");
     const xp = s.actors.vale.xp;
     s.actors.moth.want = newWant("place", "pond", s.turn);
     s = wait(s);

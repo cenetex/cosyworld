@@ -91,4 +91,11 @@ export const SAVE_MIGRATIONS = Object.freeze([
     pack: "greek-drama",
     appliesBelowRevision: 113,
   }),
+  Object.freeze({
+    module: "held-quests.mjs",
+    exports: ["rememberHeldQuests"],
+    introducedRules: 413,
+    pack: null,
+    retireWhen: "saves that still hold accepted resident, place or box quests are retired",
+  }),
 ]);

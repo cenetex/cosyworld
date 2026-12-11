@@ -530,7 +530,7 @@ describe("the Deep Wilderness pack and its earth door", () => {
     expect(lockWords(s, DOOR, known)).not.toBe(LOCKED_BOX);
     expect(wayCarving(s, DOOR)).toBe(`./${pack.crossings[0].scenery.carving.shut}`);
     expect(legalActions(s, "vale").filter((a) => a.target === DOOR)).toEqual([]);
-    expect(legalActions(s, "vale").some((a) => a.kind === "accept" && a.box === DOOR)).toBe(true);
+    expect(legalActions(s, "vale").some((a) => a.kind === "accept" && a.box === DOOR)).toBe(false);
 
     // Carrying the orb is not enough: it has to lie at the door.
     giveItem(s, ORB, "vale");

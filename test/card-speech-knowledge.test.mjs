@@ -229,7 +229,7 @@ describe("speech names only what its speaker has found (#1850)", () => {
     expect(facts).toContain("Pip told me this just now at Empty station: Pip wants the Olive Oil.");
   });
 
-  it("uses the current burial step in conversation after Vale puts the supplies down", () => {
+  it("leaves the earlier burial steps out of conversation after Vale puts the supplies down", () => {
     let world = funeralJourney().beforeAnoint;
     const ismene = becameOf(world, "greek-ismene");
     world.actors[ismene].place = world.actors.vale.place;
@@ -250,7 +250,7 @@ describe("speech names only what its speaker has found (#1850)", () => {
       .filter((fact) => fact.source.kind === "quest" && fact.text.includes("Black cloth"));
     expect(oldRequests).toHaveLength(2);
     const facts = vale(context).facts;
-    expect(facts).toContain("I want the Olive Oil given to Antigone.");
+    expect(facts.filter((fact) => fact.startsWith("I want"))).toEqual([]);
     expect(facts).toContain("Holding: empty hands.");
     for (const fact of oldRequests) expect(facts.join(" ")).not.toContain(fact.text);
     expect(facts.join(" ")).not.toContain("The Gate Guard reads");

@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
 import { NOT_FOUND, questStep } from "../v2/card-game/quest-step.mjs";
-import { questCards } from "../v2/card-game/quest-card.mjs";
+import { ownerCard, questCards } from "../v2/card-game/quest-card.mjs";
 import { equipTrailLamp } from "./helpers/greek-travel.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
 
 const questCard = (world, step = "lay") =>
   questCards(world).find((q) => q.step?.verb === step) ?? questCards(world)[0];
+const burial = (world) => ownerCard(world, "vale", "greek-antigone");
 
 const quest = (kind, target, step = null) => ({
   actor: "vale",
@@ -76,13 +77,13 @@ describe("a chosen quest's completion action", () => {
       [anointed, "cloth"],
       [veiled, "greek-shovel"],
     ]) {
-      expect(shown(questStep(world, questCard(world), false))).toEqual([
+      expect(shown(questStep(world, burial(world), false))).toEqual([
         "give",
         "greek-antigone",
         item,
       ]);
       world.items[item].holder = "greek-polynices-hollow";
-      expect(questStep(world, questCard(world), false)).toBe(null);
+      expect(questStep(world, burial(world), false)).toBe(null);
     }
   });
 

@@ -101,9 +101,8 @@ describe("quest facts", () => {
       "Ledger (Opus 4.7) wants the Lamp.",
     );
     expect(toldWant(s, "vale", ledger)).toBe(true);
-    expect(
-      legalActions(s).some((a) => a.kind === "accept" && a.target === ledger),
-    ).toBe(true);
+    expect(legalActions(s).some((a) => a.kind === "accept")).toBe(false);
+    expect(s.actors.vale.recall).toContain(`quest:${ledger}:lamp`);
   });
 
   it("word the owner's want in one sentence", () => {

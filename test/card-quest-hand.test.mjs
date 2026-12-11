@@ -22,14 +22,14 @@ const gathered = (place = "station") => {
 const play1 = (s, pick) => play(s, legalActions(s).find(pick)).state;
 
 describe("the quest card behind a resident", () => {
-  it("stays with its owner while the want stands, taken or not, and goes once met", () => {
+  it("stays with its owner while the want stands, and goes once met", () => {
     const s = talk(gathered("pond"), "moth");
-    const taken = play1(s, (a) => a.kind === "accept" && a.target === "moth");
-    expect(tableQuests(taken, "vale", ["moth"])).toMatchObject([
+    expect(legalActions(s).some((a) => a.kind === "accept")).toBe(false);
+    expect(tableQuests(s, "vale", ["moth"])).toMatchObject([
       { owner: "moth", quest: { offer: "moth", target: "lamp" } },
     ]);
-    expect(notBehindOwners(questCards(taken, "vale"), () => tableQuests(taken, "vale", ["moth"]))).toEqual([]);
-    expect(notBehindOwners(questCards(taken, "vale"), () => [])).toMatchObject([{ target: "lamp" }]);
+    expect(questCards(s, "vale")).toEqual([]);
+    expect(notBehindOwners(questCards(s, "vale"), () => tableQuests(s, "vale", ["moth"]))).toEqual([]);
     const met = play1(s, (a) => a.kind === "give" && a.item === "lamp" && a.target === "moth");
     expect(tableQuests(met, "vale", ["moth"])).toEqual([]);
   });

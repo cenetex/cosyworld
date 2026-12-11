@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 import { availableCards, cardActions } from "../v2/card-game/cards.mjs";
 import { createWorld } from "../v2/card-game/world.mjs";
 import { questStep } from "../v2/card-game/quest-step.mjs";
-import { questCards } from "../v2/card-game/quest-card.mjs";
+import { ownerCard, questCards } from "../v2/card-game/quest-card.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
 
 const questCard = (world, step = "lay") =>
   questCards(world).find((q) => q.step?.verb === step) ?? questCards(world)[0];
+const burial = (world) => ownerCard(world, "vale", "greek-antigone");
 
 // A held quest's one button is Discard (owner, 2026-11-11), so each step the
 // quest card used to offer must be a play some ordinary card selection offers.
@@ -73,7 +74,7 @@ describe("a quest's step, by choosing its cards", () => {
 
     const { beforeAnoint, anointed, veiled } = funeralJourney();
     for (const world of [beforeAnoint, anointed, veiled]) {
-      const lay = questStep(world, questCard(world), false).action;
+      const lay = questStep(world, burial(world), false).action;
       expect(byCards(world, lay)).not.toBe(null);
     }
     const t = createWorld();

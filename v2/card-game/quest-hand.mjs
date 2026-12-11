@@ -45,7 +45,11 @@ export function tableQuests(world, viewer, ids) {
     const table = tableQuest(world, viewer, owner);
     return table?.quest ? [{ ...table, beside, quest: { ...table.quest, ...provenance } }] : [];
   });
-  return [...local, ...remote];
+  const placed = new Set([...ids, ...remote.map((table) => table.owner)]);
+  const away = rememberedQuests(world, viewer)
+    .filter((quest) => !placed.has(quest.offer))
+    .map((quest) => ({ id: `offer:${quest.offer}`, owner: quest.offer, beside: viewer, quest }));
+  return [...local, ...remote, ...away];
 }
 
 export function notBehindOwners(quests, tableHand) {
@@ -54,9 +58,12 @@ export function notBehindOwners(quests, tableHand) {
   return quests.filter((q) => !table.some(shown(q)));
 }
 
+const awayBeside = (world, viewer, owner) =>
+  ![world.actors[owner]?.place, owner].includes(world.actors[viewer]?.place) &&
+  rememberedQuests(world, viewer).some((quest) => quest.offer === owner) ? viewer : null;
 export const tableOwner = (id, world = null, viewer = null) => {
   const owner = id.slice("offer:".length);
-  return (world && callSource(world, viewer, owner)?.beside) || owner;
+  return (world && (callSource(world, viewer, owner)?.beside || awayBeside(world, viewer, owner))) || owner;
 };
 
 export function besideOwners(cards, entries, world, inPack = () => false) {

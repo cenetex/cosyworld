@@ -1,8 +1,7 @@
 // A carved lid shows its next requirement. Its reward enters discovery when the rules open it.
 import { LAMP_LOCK, LOCKED_BOX, lockWords, sealedReason } from "./cards.mjs";
 import { PACK_TEXT } from "./pack-opening.mjs";
-import { questCaption, questVerb } from "./quest-card.mjs";
-import { boxOffer, currentActor, curseOffer, legalActions, questsOf } from "./rules.mjs";
+import { currentActor, curseOffer, legalActions } from "./rules.mjs";
 
 export { LOCKED_BOX };
 // What opens a locked box (cards.mjs `lockWords`), or null for any other card.
@@ -37,14 +36,7 @@ export function inspectClosedCards(world, selected, coveredPick, covered, known)
           status: "Curse",
         };
       }
-      const offer = boxOffer(world, id, actor);
-      const goal = offer && { ...offer.want, actor };
-      const tracked = questsOf(world, actor).some((q) => q.from === `quest:box:${id}`);
-      return {
-        ...quest, id, accept,
-        acceptText: accept && goal && questCaption(goal, false, questVerb(world, goal), known),
-        status: tracked ? "Quest accepted" : offer?.full ? "Quest slots full" : "Locked",
-      };
+      return { ...quest, id, status: "Locked" };
     }
   }
   const reveal = selected.find(covered) ?? coveredPick;

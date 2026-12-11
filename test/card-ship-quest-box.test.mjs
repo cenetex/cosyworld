@@ -6,6 +6,7 @@ import {
   createWorld,
   exits,
   holdChoice,
+  legalActions,
   play,
 } from "../v2/card-game/world.mjs";
 import { availableCards, lockWords } from "../v2/card-game/cards.mjs";
@@ -21,7 +22,6 @@ import { act } from "./helpers/play.mjs";
 
 const call = crossings.find((c) => c.unlockWhen),
   SHIP = transports[call.transport].place,
-  FROM = `quest:box:${SHIP}`,
   all = () => true;
 const hold = (s, item) => {
   holdChoice(s, "vale", { item, revision: s.revision });
@@ -54,7 +54,10 @@ it("shows an uncalled ship as a shut box at the near end of its crossing", () =>
     "Lay the lit Lamp in Black pond and hold Black cloth",
   );
   expect(lockCaption(s, SHIP, all)).toBe("Lay the lit Lamp in Black pond");
-  expect(inspectClosedCards(s, [SHIP], null, all, all).acceptText).toBe("Lay the lit Lamp in Black pond");
+  expect(inspectClosedCards(s, [SHIP], null, all, all)).toMatchObject({
+    text: "Lay the lit Lamp in Black pond and hold Black cloth",
+    status: "Locked",
+  });
   expect(lockWords(s, SHIP, (id) => id !== "cloth")).toBe(
     "Lay the lit Lamp in Black pond and find something",
   );
@@ -86,19 +89,17 @@ it("words only what is still unmet", () => {
   expect(lockWords(beside, SHIP, all)).toBe("Lay the lit Lamp in Black pond");
 });
 
-it("offers its quest by Accept, and doing what it says calls the ship", () => {
+it("shows its quest with no Accept, and doing what it says calls the ship", () => {
   let s = atDock();
   expect(questCaption(offerCard(s, "vale", SHIP))).toBe(
     "Lay the lit Lamp in Black pond",
   );
-  s = act(s, { kind: "accept", box: SHIP });
-  expect(sources(s)).toEqual([FROM]);
-  expect(boxOffer(s, SHIP)).toBeNull();
+  expect(legalActions(s).some((a) => a.kind === "accept")).toBe(false);
+  expect(boxOffer(s, SHIP)).toBeTruthy();
   s = act(s, { kind: "drop", item: "lamp" });
   expect(sources(s)).toEqual([]);
   expect(s.crossings[call.id].discovered).toBe(false);
   expect(questCaption(offerCard(s, "vale", SHIP))).toBe("Hold Black cloth");
-  s = act(s, { kind: "accept", box: SHIP });
   s = hold(s, "cloth");
   expect(s.crossings[call.id].discovered).toBe(true);
   expect(s.transports[call.transport].dock).toBe(call.from);

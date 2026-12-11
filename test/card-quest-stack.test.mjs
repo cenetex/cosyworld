@@ -20,31 +20,26 @@ import { act, reload } from "./helpers/play.mjs";
 
 const tell = (s) => act(s, (a) => a.kind === "talk" && a.target === "moth");
 const asked = (offer) => offer.kind !== "box";
-const accept = (s) => act(s, (a) => a.kind === "accept" && a.target === "moth");
-const talk = (s) => accept(tell(s));
+const FROM = "quest:home:moth";
+const hold = (s) => {
+  holdQuest(s, "vale", { ...newWant("item", "lamp", s.turn), step: { verb: "give", to: "moth" } }, FROM);
+  return s;
+};
+const talk = (s) => hold(tell(s));
 const wait = (s) => act(s, (a) => a.kind === "wait" && !a.sleep && !a.guards);
 const discard = (s) => act(s, (a) => a.kind === "drop" && !a.item);
 const sources = (s) => heldOf(s.actors.vale).map((w) => w.from);
-const FROM = "quest:from:moth";
 
-describe("an offer is held only once accepted", () => {
-  it("offers Pip's quest as his Talk ends and holds it on Accept", () => {
+describe("Talk tells a quest without holding it", () => {
+  it("leaves Pip's quest unheld after his Talk, with no Accept play", () => {
     const before = createPipWorld(5);
-    expect(heldOf(before.actors.vale)).toEqual([]);
     const told = tell(before);
     expect(told.turn).toBe(before.turn + 1);
     expect(heldOf(told.actors.vale)).toEqual([]);
-    const s = accept(told);
-    expect(s.turn).toBe(told.turn);
-    expect(s.actors.vale.want).toMatchObject({
-      kind: "item",
-      target: "lamp",
-      step: { verb: "give", to: "moth" },
-      from: FROM,
-    });
-    expect(questOffers(s).filter(asked)).toEqual([]);
-    expect(legalActions(s).some((a) => a.kind === "accept" && !a.box)).toBe(false);
-    expect(validateWorld(reload(s))).toBeTruthy();
+    expect(questOffers(told).filter(asked)).toEqual([]);
+    expect(legalActions(told).some((a) => a.kind === "accept" && !a.box)).toBe(false);
+    expect(told.actors.vale.recall?.some((id) => id.startsWith("quest:moth:"))).toBe(true);
+    expect(validateWorld(reload(told))).toBeTruthy();
   });
 
   it("offers a discard for each held quest", () => {
@@ -113,39 +108,6 @@ describe("quests stack", () => {
 });
 
 describe("a closed quest stays closed", () => {
-  const staying = (s) => {
-    s.actors.moth.place = "pond";
-    s.actors.vale.place = "pond";
-    return s;
-  };
-
-  it("does not return the turn it was discarded, or later, while its terms hold", () => {
-    let s = talk(createPipWorld(5));
-    s = discard(s);
-    expect(heldOf(s.actors.vale)).toEqual([]);
-    expect(s.actors.vale.closed[FROM][1]).toContain("lamp");
-    expect(questOffers(staying(s)).filter(asked)).toEqual([]);
-    for (let i = 0; i < 8; i++) {
-      s = wait(staying(s));
-      expect(sources(s)).not.toContain(FROM);
-    }
-    s = tell(staying(s));
-    expect(legalActions(s).some((a) => a.kind === "accept" && !a.box)).toBe(false);
-    expect(sources(s)).not.toContain(FROM);
-    expect(validateWorld(reload(s))).toBeTruthy();
-  });
-
-  it("returns when the source offers different terms", () => {
-    let s = discard(talk(createPipWorld(5)));
-    s = wait(staying(s));
-    expect(sources(s)).toEqual([]);
-    staying(s).actors.moth.want = newWant("item", "bell", s.turn);
-    s.actors.moth.trust.vale = 1;
-    s = talk(s);
-    expect(sources(s)).toEqual([FROM]);
-    expect(s.actors.vale.want).toMatchObject({ target: "bell", step: { verb: "give", to: "moth" } });
-  });
-
   it("closes a quest that was met, so it is not held again", () => {
     let s = talk(createPipWorld(5));
     s.actors.vale.want.refusals = 0;

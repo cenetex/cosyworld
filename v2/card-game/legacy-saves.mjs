@@ -41,6 +41,7 @@ import { retireVotiveSpear, VOTIVE_SPEAR } from "./migrations/polynices-spear.mj
 import { settleGreekPaperwork } from "./migrations/greek-paperwork.mjs";
 import { settleGreekWars } from "./migrations/greek-wars.mjs";
 import { migratePressGoals } from "./migrations/press-goals.mjs";
+import { rememberHeldQuests } from "./migrations/held-quests.mjs";
 import { settlePeace } from "./world/factions.mjs";
 import { ELYSIUM_PACK } from "./elysium-models.mjs";
 import {
@@ -256,6 +257,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
   for (const pack of packDefinitions)
     if (reworked.has(pack.id)) s.packs[pack.id].revision = pack.revision;
   installQuestFacts(s);
+  rememberHeldQuests(s);
   if (Number.isSafeInteger(savedGreekRevision) && savedGreekRevision < s.packs["greek-drama"].revision)
     compactTrust(s.actors);
   return s;

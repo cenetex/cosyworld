@@ -8,7 +8,7 @@ import {
   lockedOffer,
   residentOffer,
 } from "../v2/card-game/world.mjs";
-import { MAX_HELD, heldOf, holdQuest, newWant, slotsUsed } from "../v2/card-game/want.mjs";
+import { heldOf, slotsUsed } from "../v2/card-game/want.mjs";
 import { offerFrom } from "../v2/card-game/offer-chance.mjs";
 import { offerCard, offerWords } from "../v2/card-game/quest-card.mjs";
 import { packPeople } from "../v2/card-game/pack-registry.mjs";
@@ -16,10 +16,11 @@ import { knowsFact, questFactId } from "../v2/card-game/knowledge.mjs";
 import { act, reload } from "./helpers/play.mjs";
 
 const talk = (s, who = "moth") => act(s, (a) => a.kind === "talk" && a.target === who);
-const accept = (s, who = "moth") => act(s, (a) => a.kind === "accept" && a.target === who);
 const wait = (s) => act(s, (a) => a.kind === "wait" && !a.sleep && !a.guards);
-const residentAccepts = (s) => legalActions(s).filter((a) =>
-  a.kind === "accept" && !a.box && !a.place && !a.tarot);
+const residentAccepts = (s, who = "moth") => {
+  expect(legalActions(s).some((a) => a.kind === "accept" && !a.box && !a.tarot)).toBe(false);
+  return residentOffer(s, "vale", who) ? [{ target: who }] : [];
+};
 const sources = (s) => heldOf(s.actors.vale).map((w) => w.from);
 
 function station(turn = 0) {
@@ -37,7 +38,7 @@ describe("a resident's offer after Talk", () => {
     for (let turn = 0; turn < 24; turn++) {
       const s = talk(station(turn));
       expect(offerFrom(s, "vale")).toBe("moth");
-      expect(residentAccepts(s)).toMatchObject([{ target: "moth", cards: [] }]);
+      expect(residentAccepts(s)).toMatchObject([{ target: "moth" }]);
       expect(sources(s)).toEqual([]);
     }
   });
@@ -73,25 +74,12 @@ describe("a resident's offer after Talk", () => {
     expect(residentAccepts(s)).toEqual([]);
   });
 
-  it("fills a slot on Accept, passing no turn, and saves as it plays", () => {
-    const told = talk(station());
-    const s = accept(told);
-    expect(s.turn).toBe(told.turn);
-    expect(sources(s)).toEqual(["quest:from:moth"]);
-    expect(slotsUsed(s.actors.vale)).toBe(1);
-    expect(offerFrom(s, "vale")).toBeNull();
-    expect(residentAccepts(s)).toEqual([]);
+  it("holds nothing on Talk and remembers the quest told", () => {
+    const s = talk(station());
+    expect(sources(s)).toEqual([]);
+    expect(slotsUsed(s.actors.vale)).toBe(0);
+    expect(s.actors.vale.recall).toContain(questFactId("moth", s.actors.moth.want));
     expect(reload(s)).toEqual(s);
-  });
-
-  it("stands with the slots full, but Accept waits for a free slot", () => {
-    const s = station();
-    for (const [kind, target] of [["place", "attic"], ["item", "cloth"], ["item", "bell"]].slice(0, MAX_HELD))
-      holdQuest(s, "vale", newWant(kind, target, s.turn), `quest:box:${target}`);
-    const told = talk(s);
-    expect(residentOffer(told, "vale", "moth")).toMatchObject({ source: "moth", full: true });
-    expect(offerCard(told, "vale", null, "moth")).toMatchObject({ full: true });
-    expect(residentAccepts(told)).toEqual([]);
   });
 
   it("offers nothing when no quest is available", () => {
@@ -101,8 +89,6 @@ describe("a resident's offer after Talk", () => {
     const met = station();
     met.items.lamp.holder = "moth";
     expect(residentAccepts(talk(met))).toEqual([]);
-    const held = accept(talk(station()));
-    expect(residentAccepts(talk(held))).toEqual([]);
   });
 });
 
@@ -126,7 +112,7 @@ describe("trust still gates a want told only to the trusted", () => {
       s.actors[R].trust.vale = trust;
       return talk(s, R);
     };
-    expect(residentAccepts(at(0))).toEqual([]);
-    expect(residentAccepts(at(1))).toMatchObject([{ target: R }]);
+    expect(residentAccepts(at(0), R)).toEqual([]);
+    expect(residentAccepts(at(1), R)).toMatchObject([{ target: R }]);
   });
 });

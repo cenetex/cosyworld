@@ -6,6 +6,7 @@
 // the rest ready to fetch again.
 import { blindLockText, lockText } from "./helpers/lock-text.mjs";
 import { describe, expect, it } from "vitest";
+import { recalled } from "../v2/card-game/quest-recall.mjs";
 import {
   exits,
   legalActions,
@@ -110,15 +111,10 @@ describe("the guard and Creon's writ", () => {
     expect(availableCards(s)).toContain(FIELD);
     expect(lockText(s, FIELD)).toBe("Give Wine to the Gate Guard");
     expect(legalActions(s).some((a) => a.kind === "accept" && a.target === FIELD)).toBe(false);
-    const talked = act(act(s, "talk", { target: GUARD }), "accept", { target: GUARD });
-    expect(questsOf(talked, "vale")[0].from).toBe(`quest:from:${GUARD}`);
-    expect(questsOf(talked, "vale")).toContainEqual(
-      expect.objectContaining({
-        kind: "item",
-        target: "greek-wine-skin",
-        step: { verb: "give", to: GUARD },
-      }),
-    );
+    const talked = act(s, "talk", { target: GUARD });
+    expect(legalActions(talked).some((a) => a.kind === "accept")).toBe(false);
+    expect(questsOf(talked, "vale")).toEqual([]);
+    expect(recalled(talked, "vale")[0]).toMatch(`quest:${GUARD}:greek-wine-skin`);
     // Ismene holds her token; Creon still holds his writ, and he guards on.
     s = states.traded;
     expect(s.items["greek-household-token"].holder).toBe("greek-ismene");

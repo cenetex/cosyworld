@@ -77,10 +77,7 @@ const foolDone = (s) => {
   return act(s, (a) => a.kind === "move" && !s.actors.vale.visited.includes(a.target));
 };
 const firstVisit = () => {
-  let s = act(
-    act(createPipWorld(5), (a) => a.kind === "talk" && a.target === "moth"),
-    (a) => a.kind === "accept" && a.target === "moth",
-  );
+  let s = act(createPipWorld(5), (a) => a.kind === "talk" && a.target === "moth");
   s.items.lamp.holder = "vale";
   s = act(
     s,
@@ -352,15 +349,10 @@ describe("the face-down card", () => {
 
 describe("a spread bought for a thing", () => {
   const bought = (unlocked) => {
-    let s = act(
-      act(createPipWorld(5), (a) => a.kind === "talk" && a.target === "moth"),
-      (a) => a.kind === "accept" && a.target === "moth",
-    );
+    let s = act(createPipWorld(5), (a) => a.kind === "talk" && a.target === "moth");
     level(s, 1, unlocked, { sale: true });
     s.items.bell.holder = "vale";
-    expect(heldOf(s.actors.vale).map((w) => w.from)).toEqual([
-      "quest:from:moth",
-    ]);
+    expect(heldOf(s.actors.vale)).toEqual([]);
     return pay(s, "bell");
   };
 
@@ -394,14 +386,8 @@ describe("a spread bought for a thing", () => {
     expect(cards(s)).toEqual(["arcanum-12"]);
     s = wait(s);
     expect(heldOf(s.actors.vale)).toEqual([]);
-    s.actors.moth.place = s.actors.vale.place;
-    s = act(
-      act(s, (a) => a.kind === "talk" && a.target === "moth"),
-      (a) => a.kind === "accept",
-    );
-    expect(heldOf(s.actors.vale).map((w) => w.from)).toEqual([
-      "quest:from:moth",
-    ]);
+    holdQuest(s, "vale", { ...newWant("place", s.actors.vale.place, s.turn), step: { verb: "rest" } }, DREAM_FROM);
+    expect(heldOf(s.actors.vale).map((w) => w.from)).toEqual([DREAM_FROM]);
     s = act(s, (a) => a.kind === "drop" && !a.item && a.quest === 0);
     expect(recordOf(s, "vale").spread[0]).toMatchObject({
       face: "reward",
@@ -589,10 +575,7 @@ describe("what the Listener deals", () => {
 
   it("pins the Devil's thing at the deal and moves it only when it is gone for good", () => {
     deck.cards = data.cards.filter((c) => c.id === "arcanum-15");
-    let s = act(
-      act(createPipWorld(5), (a) => a.kind === "talk" && a.target === "moth"),
-      (a) => a.kind === "accept" && a.target === "moth",
-    );
+    let s = act(createPipWorld(5), (a) => a.kind === "talk" && a.target === "moth");
     level(s, 1, [], { sale: true });
     s.items.bell.holder = "vale";
     s = pay(s, "bell");
