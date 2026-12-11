@@ -55,6 +55,7 @@ import {
   placeLevelOf,
   questTierOf,
 } from "./world/ecosystem.mjs";
+import { validRecall } from "./quest-recall.mjs";
 
 export const WANT_KINDS = ["item", "place", "person", "connect"];
 // A want may name a verb beyond the kind's own (hold, be at, talk). State
@@ -1193,6 +1194,7 @@ export function validWant(s, id) {
     (a.gift === undefined || (Object.hasOwn(s.actors, a.gift) && a.gift !== id)) &&
     a.heard === undefined &&
     validTold(s, id) &&
+    validRecall(a.recall) &&
     validRumours(s, id) &&
     validOffered(s, id) &&
     !a.talked.includes(id) &&

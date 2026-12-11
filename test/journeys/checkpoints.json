@@ -39,7 +39,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "82502d678b663a08"
+      "sha256": "c9d9a404388ce765"
     },
     "writ": {
       "turn": 16,
@@ -48,7 +48,7 @@
         "greek-creon-writ",
         "lamp"
       ],
-      "sha256": "d3c8dfc4d914dc80"
+      "sha256": "6cd199b352a013dd"
     },
     "opened": {
       "turn": 22,
@@ -56,7 +56,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "d39d7211af84d335"
+      "sha256": "2e88c449523c7152"
     }
   },
   "greek-before-funeral-dry": {
@@ -117,7 +117,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "82502d678b663a08"
+      "sha256": "c9d9a404388ce765"
     },
     "writ": {
       "turn": 16,
@@ -126,7 +126,7 @@
         "greek-creon-writ",
         "lamp"
       ],
-      "sha256": "d3c8dfc4d914dc80"
+      "sha256": "6cd199b352a013dd"
     },
     "opened": {
       "turn": 22,
@@ -134,7 +134,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "d39d7211af84d335"
+      "sha256": "2e88c449523c7152"
     },
     "battlefield": {
       "turn": 23,
@@ -142,7 +142,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "3f1a83ccc267486b"
+      "sha256": "7092af1267d4f942"
     }
   },
   "greek-gate-open-full": {
@@ -185,7 +185,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "0fd4b0330737047d"
+      "sha256": "89ae93a8586b5455"
     },
     "writ": {
       "turn": 16,
@@ -194,7 +194,7 @@
         "greek-creon-writ",
         "lamp"
       ],
-      "sha256": "c640b5094bfd2d00"
+      "sha256": "e1b1164e55d1b9be"
     },
     "opened": {
       "turn": 22,
@@ -202,7 +202,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "b310c1a939c41019"
+      "sha256": "2c2b8f70fe6089c7"
     },
     "battlefield": {
       "turn": 23,
@@ -210,7 +210,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "34f8fe0b6e5ddddf"
+      "sha256": "7b0736aa13a4763d"
     }
   },
   "quest-cards": {
@@ -228,25 +228,25 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "ef2080be27effa56"
+      "sha256": "29561639b95f73bf"
     },
     "met": {
       "turn": 3,
       "place": "pond",
       "carried": [],
-      "sha256": "058c6a69d2102631"
+      "sha256": "75d05fd8b297588b"
     },
     "sleepQuest": {
       "turn": 3,
       "place": "pond",
       "carried": [],
-      "sha256": "058c6a69d2102631"
+      "sha256": "75d05fd8b297588b"
     },
     "levelled": {
       "turn": 24,
       "place": "attic",
       "carried": [],
-      "sha256": "45e84310d995590b"
+      "sha256": "c9c5b186953e585f"
     }
   }
 }

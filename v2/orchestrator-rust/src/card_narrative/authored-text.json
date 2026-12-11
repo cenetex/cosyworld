@@ -100,6 +100,7 @@
 "v2/card-game/quest-card.mjs",
 "v2/card-game/quest-deck.mjs",
 "v2/card-game/quest-learn.mjs",
+"v2/card-game/quest-recall.mjs",
 "v2/card-game/radio-item.mjs",
 "v2/card-game/rarity.mjs",
 "v2/card-game/reflections.mjs",

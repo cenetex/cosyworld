@@ -1,6 +1,7 @@
 // Public knowledge keeps the event and the person who passed it on.
 // Private thoughts and generated wording stay in character memory.
 import compiled from "./packs.json" with { type: "json" };
+import { recallQuest } from "./quest-recall.mjs";
 
 export const KNOWLEDGE_VERSION = 1;
 export const KNOWLEDGE_FACT_LIMIT = 256;
@@ -356,7 +357,12 @@ export function readClaim(world, reader, claim, entry) {
   return fact;
 }
 
-export function learnQuest(world, owner, learner, { id, text }, entry) {
+export function learnQuest(world, owner, learner, quest, entry) {
+  const fact = learnQuestFact(world, owner, learner, quest, entry);
+  if (entry?.seq && knowsFact(world, learner, quest.id)) recallQuest(world, learner, quest.id);
+  return fact;
+}
+function learnQuestFact(world, owner, learner, { id, text }, entry) {
   installKnowledge(world);
   const { book } = entry;
   const seen = entry.at === owner;
