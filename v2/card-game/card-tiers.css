@@ -116,6 +116,16 @@ body .card.item.fate-card .art img {
 body .card.fate-card :is(.name, .card-level) {
   display: none;
 }
+body :is(.portrait, .card, .speaker-portrait, .beat-behind-portrait) img[data-shade="painted"],
+.stage-figure[data-shade="painted"] {
+  mask-image: linear-gradient(to bottom, #000 60%, #000f 74%, #0009 100%);
+}
+body :is(.portrait, .card, .speaker-portrait, .beat-behind-portrait) img[data-shade="spectral"],
+.stage-figure[data-shade="spectral"] {
+  opacity: 0.82;
+  filter: grayscale(0.8) sepia(0.32) saturate(1.5) hue-rotate(110deg) brightness(1.2) drop-shadow(0 0 4px #c0f1ea99);
+  mask-image: linear-gradient(to bottom, #000 48%, #000e 69%, #0004 100%);
+}
 body .beat-stack > .action-panel[data-talk-reward][data-tier] {
   border-color: var(--tier-color);
   box-shadow:
