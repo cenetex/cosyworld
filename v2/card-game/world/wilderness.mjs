@@ -8,7 +8,7 @@ import {
 } from "./wilderness-spread.mjs";
 import { journeyRooms, wildernessCrossing, wildernessStarterDoor, wildernessStarterOrb } from "./journey-rooms.mjs";
 export { journeyRooms } from "./journey-rooms.mjs";
-import { FAR_BANK, FARE, LANDING, aetherJourney, aetherRoom, aetherShade, riverVoyages } from "./aether.mjs";
+import { FAR_BANK, FARE, LANDING, aetherJourney, aetherRoom, aetherShade, ajaxReunion, riverVoyages } from "./aether.mjs";
 import { bringBack, gone, sendHome, usedUp, useUp } from "../item-use.mjs";
 import {
   controlledByHuman,
@@ -660,6 +660,8 @@ export function wildernessGateExits(s, place, actor) {
 
 export function wildernessScenery(s, place, actor) {
   const lines = [];
+  if (place === FAR_BANK && s.ajaxGrave?.fareBy)
+    lines.push("Ajax’s shield scored a half-circle in the silt. His tracks lead through the Aether Door to the Asphodel Meadow.");
   const rescue = rescueAt(s, actor);
   const leader = rescue?.owner ?? actor;
   const exp = activeExpedition(s, leader);
@@ -668,7 +670,7 @@ export function wildernessScenery(s, place, actor) {
     if (layer && layer.room === place) {
       if (layer.kind === "shade") {
         const shade = aetherShade(s, leader);
-        lines.push(shade ? `${nameOf(shade)} waits in the mist.` : "Silhouettes pass in the mist.");
+        lines.push(ajaxReunion(s, shade) ?? (shade ? `${nameOf(shade)} waits in the mist.` : "Silhouettes pass in the mist."));
       } else if (layer.kind === "exit") {
         lines.push(`Depth ${layer.depth} — the way out of the wilderness.`);
       } else if (!layer.monsterCleared) {
@@ -830,6 +832,7 @@ function journeyPlays(s, actor, offer, towardLight) {
       if (phase === "enter-aether" && voyage?.from === FAR_BANK &&
           !humanRoomAvailable(s, actor, currentExpeditionLayer(s, actor).room)) continue;
       add(phase, target, label);
+      if (phase === "reserved-ferry") options.at(-1).key += ":reserved";
     }
     if (voyage?.from === FAR_BANK && currentExpeditionLayer(s, actor)?.room === here) {
       const shade = aetherShade(s, actor);
@@ -837,7 +840,7 @@ function journeyPlays(s, actor, offer, towardLight) {
         const grave = s.actors[shade].fate?.place ?? POLYNICES_GRAVE;
         options.push({
           ...offer("talk", actor, null, shade,
-            `${nameOf(shade)} remembers the earth of ${nameOf(grave)}.`, [shade]),
+            ajaxReunion(s, shade) ?? `${nameOf(shade)} remembers the earth of ${nameOf(grave)}.`, [shade]),
           phase: "hear-shade", label: `Talk with ${nameOf(shade)}`,
         });
       }
@@ -946,6 +949,7 @@ function journeyPlays(s, actor, offer, towardLight) {
 function arriveAtStop(s, actor, layer) {
   if (layer.kind === "shade") {
     const id = aetherShade(s, actor);
+    if (ajaxReunion(s, id)) return ` ${ajaxReunion(s, id)}`;
     return id ? ` ${nameOf(id)} waits in the mist.` : " The mist parts with no shade in sight.";
   }
   if (layer.kind === "item" || layer.kind === "exit") {
@@ -967,6 +971,11 @@ export function applyWildernessAction(s, a, { transfer }) {
     const origin = w.active[actor].from;
     delete w.active[actor];
     return `${who} ends the journey from ${nameOf(origin)}.`;
+  }
+  if (a.phase === "reserved-ferry") {
+    s.ajaxGrave.boarded = true;
+    moveActor(s, actor, FAR_BANK);
+    return `${who} takes the seat reserved at Ajax’s grave. At the far mooring a shield mark points toward the Asphodel Meadow.`;
   }
   if (a.phase === "pay-ferry") {
     scatterOffering(s, FARE, actor);
