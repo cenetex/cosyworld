@@ -4,12 +4,14 @@ import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
 import { fateAvatars } from "../v2/card-game/human-cast.mjs";
 import { CURSES } from "../v2/card-game/world/fates.mjs";
 import {
-  fateCardIds, fateCardOf, holdsFate, installFates, layCurse, layFate, passFateCards, settleCurses, settleShearsWool,
+  fateCardIds, fateCardOf, handOver, holdsFate, installFates, layCurse, layFate, passFateCards, settleCurses, settleShearsWool,
 } from "../v2/card-game/world/fate-cards.mjs";
 import { avoidsStandoffs } from "../v2/card-game/pack-registry.mjs";
 import { applyDeathCurse } from "../v2/card-game/world/prophecy.mjs";
 import { arrowDeath } from "../v2/card-game/world/bow.mjs";
-import { cardObservation, cardPlay, playLabel } from "../v2/card-game/cards.mjs";
+import { handWithQuest, questId } from "../v2/card-game/quest-card.mjs";
+import { besideOwners } from "../v2/card-game/quest-hand.mjs";
+import { availableCards, cardObservation, cardPlay, playLabel } from "../v2/card-game/cards.mjs";
 import { gone } from "../v2/card-game/item-use.mjs";
 import { fateAvatarFor } from "./fixtures/fate-stacks.mjs";
 
@@ -82,6 +84,28 @@ describe("Fate stacks", () => {
     expect(layFate(s, "test-a", "test-b", "blind")).toBe(false);
     for (const fate of CURSES.filter((one) => !["blind", "mad"].includes(one))) layFate(s, "test-a", "test-b", fate);
     expect(layCurse(s, "test-a", "test-c")).toBe(false);
+  });
+
+  it("keeps landed Fates next to each avatar before their belongings and quests", () => {
+    const world = createWorld({ seed: 23, packScopes: { "greek-drama": "full" } });
+    const jocasta = "greek-story-euripides-phoenician-women-first", room = "greek-jocasta-rooms";
+    const carrier = fateAvatarFor("blind");
+    for (const id of ["vale", jocasta, carrier]) world.actors[id].place = room;
+    world.items.lamp.holder = "vale";
+    world.items["greek-water-jar"].holder = jocasta;
+    world.items.cloth.holder = carrier;
+    world.actors[carrier].fateStack = [{ fate: "blind", for: "moth", by: keeper, turn: 0 }];
+    handOver(world, { fate: "blind", for: "vale", by: keeper }, level);
+    handOver(world, { fate: "death", for: jocasta, by: keeper }, level);
+    const loaded = decodeSave(encodeSave(world));
+    const quest = questId(), offer = `offer:${jocasta}`;
+    const cards = besideOwners(handWithQuest(availableCards(loaded), loaded, [quest]), [{ id: offer, owner: jocasta }], loaded);
+    const next = (id, count) => cards.slice(cards.indexOf(id) + 1, cards.indexOf(id) + 1 + count);
+
+    expect(next("vale", 3)).toEqual(["fate:vale:blind", "lamp", quest]);
+    expect(next(jocasta, 2)).toEqual([`fate:${jocasta}:death`, "greek-water-jar"]);
+    expect(cards.indexOf(offer)).toBeGreaterThan(cards.indexOf("greek-water-jar"));
+    expect(next(carrier, 2)).toEqual(["cloth", `fate:${carrier}:blind:0`]);
   });
 
   it("cuts any landed or carried fate card with Sage's Shears, consumes them for good, and closes the Sail Loft door permanently", () => {
