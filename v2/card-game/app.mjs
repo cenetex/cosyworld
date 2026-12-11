@@ -483,8 +483,10 @@ const namedSpan = (text) => {
   span.append(...namedText(text, sceneCards()));
   return span;
 };
+// A card may still be covered after the viewer recognizes its subject.
 const knownName = (id, unknown = "…") =>
   unknownSight[sightKind(id)] ?? (cardIsClosed(id) || hiddenFor(world, currentActor(world))?.id === id ? unknown : displayName(id));
+// The new-world title turns the avatar face up.
 const titleShowing = () => Boolean(document.querySelector(".title-intro"));
 const avatarKnown = () => !coveredCards.has(currentActor(world));
 const selfKnown = () =>
@@ -2167,6 +2169,7 @@ function renderTable() {
         renderedHand &&
         renderedHandRevision === world.revision &&
         renderedHandState === handState,
+      // An update in place keeps the hand scroll.
       stayed = renderedHandPlace === world.actors[currentActor(world)].place,
       samePlace = stayed,
       arriving = renderedHandPlace !== null && !stayed,
@@ -2187,6 +2190,7 @@ function renderTable() {
     quietExits = false;
     renderedScene = scene;
     swapFrom = null;
+    // Quest frames keep their previous positions when the stack reorders.
     const dealtBefore = new Set();
     let questBefore = null;
     if (animate)
