@@ -113,6 +113,8 @@ export function createDialogueStack({
   packPrompt,
   cardIsCovered,
   known,
+  sightKind = () => null,
+  sightKey = () => "",
   displayName,
   voidSpeaker,
   tablePortrait,
@@ -417,7 +419,7 @@ export function createDialogueStack({
       );
     const hiddenActor = ownAction && hiddenFor(world, viewer)?.id;
     const actionView =
-      ownAction &&
+      ownAction && !sightKey() &&
       actionScene(
         ownAction,
         (id) => id !== hiddenActor && !cardIsCovered(id),
@@ -443,7 +445,7 @@ export function createDialogueStack({
       if (actionView) {
         portraitBox.dataset.kind = "action";
         portraitBox.append(questScreen(actionView, questArt));
-      } else if (portraitId) {
+      } else if (portraitId && portraitSource) {
         const image = node("img");
         image.alt = "";
         image.decoding = "async";
@@ -658,7 +660,7 @@ export function createDialogueStack({
   }
 
   function beatPortrait(id) {
-    if (!id || cardIsCovered(id)) return "";
+    if (!id || sightKind(id) || (sightKey() && places[id]) || cardIsCovered(id)) return "";
     return imageUrl(
       people[id] && !playerGraveArt(getWorld(), id)
         ? tablePortrait(id)
@@ -670,7 +672,7 @@ export function createDialogueStack({
   }
 
   const beatPortraitKey = (id) =>
-    id && drawnPortrait(id) ? [id, elysiumPortrait.key] : beatPortrait(id);
+    id && !sightKind(id) && drawnPortrait(id) ? [id, elysiumPortrait.key] : beatPortrait(id);
 
   // A ready or pending play, or words the player must see, are a beat in
   // front of the dialogue. The spoken beat settles behind it and comes back

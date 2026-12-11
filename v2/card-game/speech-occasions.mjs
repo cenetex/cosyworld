@@ -214,6 +214,7 @@ export function speechOccasions(world, cast) {
   );
   return {
     occasion: occasions[0] || null,
+    ...(hailed && meets.talk && !meets.defeat && { talkFrom: hailed }),
     // The player's avatar speaks first, so a waiting avatar can reflect.
     speakers: [
       ...voices.filter((id) => id === actor),
