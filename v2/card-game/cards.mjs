@@ -4,7 +4,7 @@ import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
 import { academyQuestText } from "./rules.mjs";
-import { corpseAt, fateCardIds, fateCardOf, fateName, shadeUnseen } from "./rules.mjs";
+import { corpseAt, fateCardIds, fateCardOf, fateName, landedFateCard, shadeUnseen } from "./rules.mjs";
 import { curseOffer, placeCraftOutput, placeLightSource, travelLightRoutes } from "./rules.mjs";
 
 // The boxes shut at the player's place: the one list the rules keep (rules
@@ -128,7 +128,11 @@ export function availableCards(world) {
     .map((box) => box.id)
     .filter((id) => !destinations.includes(id));
   return [
-    ...cast.flatMap((id) => [id, ...after(id), ...fateCardIds(world, id)]),
+    ...cast.flatMap((id) => {
+      const fates = fateCardIds(world, id);
+      const landed = fates.filter((card) => landedFateCard(world, card));
+      return [id, ...landed, ...after(id), ...fates.filter((card) => !landed.includes(card))];
+    }),
     ...(road && destinations.includes(road[0]) ? [road[0]] : []),
     here,
     ...after(here),
