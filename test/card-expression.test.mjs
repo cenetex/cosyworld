@@ -106,7 +106,7 @@ describe("authored character expression", () => {
         id,
         text:
           id === "moth"
-            ? "Pip tilts his head toward the lamp."
+            ? "Pip nods."
             : "I am glad to be here.",
       })),
     };
@@ -114,7 +114,7 @@ describe("authored character expression", () => {
     const line = next.log.findLast(
       (entry) => entry.generated && entry.actorId === "moth",
     );
-    expect(line.kind).toBe("narration");
+    expect(line).toMatchObject({ kind: "narration", text: "Pip nods." });
     expect(isSceneText(line)).toBe(true);
     expect(context.entities.find(({ id }) => id === "moth").expression).toBe("movement");
     const loaded = decodeSave(encodeSave(next));
@@ -128,6 +128,18 @@ describe("authored character expression", () => {
     expect(
       quiet.log.some((entry) => entry.generated && entry.actorId === "vale"),
     ).toBe(true);
+  });
+
+  it("loads the Mute courier as a movement voice and accepts plain gestures", () => {
+    for (const profile of [people["fate-mute"], profiles["fate-mute"]]) {
+      expect(expressionOf(profile)).toBe("movement");
+      for (const gesture of ["nods.", "points at the lamp.", "shakes their head.",
+        "signs to Vale.", "gestures toward the door."])
+        expect(validExpression(profile, `Mute ${gesture}`), gesture).toBe(true);
+      for (const line of ["Mute says hello.", "Mute points and mutters a greeting.",
+        "Mute signs: \"Hello.\"", "Mute shakes the lamp. I have it now."])
+        expect(validExpression(profile, line), line).toBe(false);
+    }
   });
 
   it("checks shared replies against the trusted profile and preserves their form", () => {

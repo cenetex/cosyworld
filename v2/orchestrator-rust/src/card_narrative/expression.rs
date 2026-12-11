@@ -274,6 +274,21 @@ mod tests {
             Ok("Skull lowers his head beside the cup.".into())
         );
         for text in [
+            "Skull nods.",
+            "Skull points at the lamp.",
+            "Skull shakes his head.",
+            "Skull signs to Vale.",
+            "Skull gestures toward the door.",
+        ] {
+            assert_eq!(
+                clean(Mode::Movement, text, "Skull", 400, true),
+                Ok(text.into())
+            );
+        }
+        assert_eq!(mode(&super::super::profiles()["fate-mute"]), Mode::Movement);
+        for text in [
+            "Skull nods and mutters hello.",
+            "Skull points, then murmurs softly.",
             "I lower my head.",
             "Skull says hello.",
             "Skull raises his head. I agree.",
