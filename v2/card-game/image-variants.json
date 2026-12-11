@@ -4085,6 +4085,15 @@
       "phone": "assets/greek-drama/academy-workshop.webp",
       "phoneHash": "d92bf97bf364e3826d360442f2b09ed4279fd4faee722b4f6d1f74d0815ffaf8"
     },
+    "assets/greek-drama/aeschylus-shade.webp": {
+      "sourceHash": "5b2b1f0ee823a2803a134522426e5110369552b2ae219409db77285b1246080b",
+      "stage": "assets/greek-drama/aeschylus-shade.webp",
+      "stageHash": "5b2b1f0ee823a2803a134522426e5110369552b2ae219409db77285b1246080b",
+      "card": "assets/optimized/card/webp/greek-drama/aeschylus-shade.webp",
+      "cardHash": "5438c967059833a4a3550e561584b30df623b47203eedc7ebef69e007db288b7",
+      "phone": "assets/optimized/phone/webp/greek-drama/aeschylus-shade.webp",
+      "phoneHash": "dee6f2ff577033ba53afb1c447b27a5c920a2707d591b7564e9ed5fab6b955d8"
+    },
     "assets/greek-drama/agora-cheese.webp": {
       "sourceHash": "73be5159b26be3c505c8e9b1b0c72e62f15f5be9c5619b604c508f212d6132fa",
       "stage": "assets/greek-drama/agora-cheese.webp",
@@ -4165,6 +4174,15 @@
       "cardHash": "faa49c6bd0d50170d80df385e2354f6d0facfb3be83c07a3eb428da68f4ab2c0",
       "phone": "assets/optimized/phone/png/greek-drama/ajax-odysseus.webp",
       "phoneHash": "b76064235e78c3bec694bd6ab437c0aaa294a466c4d22822c4b0d8689ad675e8"
+    },
+    "assets/greek-drama/ajax-shade.webp": {
+      "sourceHash": "6e379a62a29e033965b2a3f43cc74639f71c7b5fd1ba983d8c15d40aa78dfb8a",
+      "stage": "assets/greek-drama/ajax-shade.webp",
+      "stageHash": "6e379a62a29e033965b2a3f43cc74639f71c7b5fd1ba983d8c15d40aa78dfb8a",
+      "card": "assets/optimized/card/webp/greek-drama/ajax-shade.webp",
+      "cardHash": "a07a7f0d00f56b9a7c50d0187ea8ad0e25840757f0d4c295afb50d801e676c08",
+      "phone": "assets/optimized/phone/webp/greek-drama/ajax-shade.webp",
+      "phoneHash": "44be0c363676004e98a237fa2dac7a5be95ca2c63eccc89c7bf3e78682a6f3ae"
     },
     "assets/greek-drama/ajax-shield.png": {
       "sourceHash": "80198b6f8bb826b2a15a455ecf0e8a393904a72afa5bc793bb54fa006a231f23",
@@ -4651,6 +4669,15 @@
       "cardHash": "9083b349c06fcef00949c1c8d1a4efe30cf1626564d1ee1921114564a4e3cfc8",
       "phone": "assets/optimized/phone/webp/greek-drama/ember-pot.webp",
       "phoneHash": "c089a45d5775ef25ffa0e23068d645cdb7ce3209df32de83d18d62336d47ebd8"
+    },
+    "assets/greek-drama/euripides-shade.webp": {
+      "sourceHash": "66d2f067878847beedb068ad22d84096f572c3c389caaa146feb8b884ac422e7",
+      "stage": "assets/greek-drama/euripides-shade.webp",
+      "stageHash": "66d2f067878847beedb068ad22d84096f572c3c389caaa146feb8b884ac422e7",
+      "card": "assets/optimized/card/webp/greek-drama/euripides-shade.webp",
+      "cardHash": "f1a65f74b8be04a0fc12f2c1b2a0774486e4254fe83441064240406eedba7628",
+      "phone": "assets/optimized/phone/webp/greek-drama/euripides-shade.webp",
+      "phoneHash": "9a3ad64c5727c56cd24a451c3238a6685d53555c4454607930eb2d6b7023b34f"
     },
     "assets/greek-drama/fates-terrace-day.webp": {
       "sourceHash": "bdc45ee784ac4102263834b97de636f59a7d94bb871dd942201055bee93704aa",

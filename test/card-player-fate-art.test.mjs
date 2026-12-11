@@ -3,7 +3,7 @@ import { characterSheet } from "../v2/card-game/character-sheet.mjs";
 import { availableCards } from "../v2/card-game/cards.mjs";
 import { humanAvatars } from "../v2/card-game/human-cast.mjs";
 import { tableType } from "../v2/card-game/mystery-view.mjs";
-import { playerGraveArt } from "../v2/card-game/player-fate-art.mjs";
+import { playerGraveArt, shadeAppearance } from "../v2/card-game/player-fate-art.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { portrait, sceneCast, sceneStaging } from "../v2/card-game/scene.mjs";
 import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
@@ -34,6 +34,49 @@ describe("player fate artwork", () => {
     actor.fate = { state: "shade", place: actor.place, turn: 0 };
     expect(portrait(id, null, world)).toBe("./assets/greek-drama/polynices-shade.webp");
     expect(playerGraveArt(world, id)).toBeUndefined();
+  });
+
+  it("paints Ajax’s shade in Asphodel and keeps the surface corpse and the living portrait distinct", () => {
+    const world = createWorld(), ajax = "greek-ajax", grave = "greek-ajax-grave", meadow = "greek-aether-asphodel";
+    const actor = world.actors[ajax];
+    const living = portrait(ajax, null, world);
+    world.actors.vale.place = grave;
+    actor.place = grave;
+    actor.fate = { state: "shade", home: grave, place: grave, turn: 0, heard: true };
+    world.turn = DAY;
+    expect(shadeAppearance(world, ajax)).toBeNull();
+    world.turn = NIGHT;
+    expect(portrait(ajax, null, world)).toBe("./assets/greek-drama/ajax-shade.webp");
+    actor.fate.state = "grave";
+    expect(portrait(ajax, null, world)).toBe(living);
+    world.actors.vale.place = meadow;
+    world.wilderness ??= { active: {} };
+    world.wilderness.active.vale = { from: "greek-aether-bank", depth: 1, stops: [{ room: meadow, shade: ajax }] };
+    expect(shadeAppearance(world, ajax)).toBe("painted");
+    expect(portrait(ajax, null, world)).toBe("./assets/greek-drama/ajax-shade.webp");
+    for (const id of ["greek-antigone", "greek-polynices-shade", "mara"]) {
+      world.actors[id].fate = { state: "grave", place: grave };
+      world.packs["greek-drama"].flags["greek-burial-performed"] = true;
+      world.wilderness.active.vale.stops[0].shade = id;
+      expect(shadeAppearance(world, id)).toBe(id === "greek-antigone" ? "spectral" : "painted");
+    }
+  });
+
+  it("uses the two poets’ shade portraits at the Landing and restores the poet sent to Athens", () => {
+    const world = createWorld(), story = "greek-story-aristophanes-frogs", at = "greek-underworld";
+    world.actors.vale.place = at;
+    for (const [side, name] of [["first", "aeschylus"], ["second", "euripides"]]) {
+      const id = `${story}-${side}`;
+      world.actors[id].place = at;
+      expect(shadeAppearance(world, id)).toBe("painted");
+      expect(portrait(id, null, world)).toBe(`./assets/greek-drama/${name}-shade.webp`);
+    }
+    world.packs["greek-drama"].choices[`${story}-outcome`] = "first";
+    expect(shadeAppearance(world, `${story}-first`)).toBeNull();
+    expect(portrait(`${story}-first`, null, world)).toBe(portrait(`${story}-first`));
+    expect(shadeAppearance(world, `${story}-second`)).toBe("painted");
+    world.actors.vale.place = "greek-assembly";
+    expect(shadeAppearance(world, `${story}-second`)).toBeNull();
   });
 
   it("shows the shade after prophecy, keeps it off other players' day stage, and renders burial as a grave card", () => {

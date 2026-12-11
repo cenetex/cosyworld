@@ -7,6 +7,7 @@ import { renderCoordinateReadout } from "./coordinate-view.mjs";
 import { nightLightDescription, sceneLightPhase, sceneLightTurn } from "./daylight.mjs";
 import { waitForScene } from "./dialogue.mjs";
 import { imageUrl } from "./images.mjs";
+import { showShade } from "./player-fate-art.mjs";
 import { flipStagePortrait, portraitFraming } from "./portrait-facing.mjs";
 import { pipStagePose, renderPipStagePose } from "./pip-paperdoll.mjs";
 import { createPreferredLocationsView } from "./preferred-locations-view.mjs";
@@ -326,6 +327,7 @@ export function createStageView({
         keepGuardArt = guardingHere && figure.dataset.combatArt === "guard";
       const level = cardLevel(view, id);
       shownStageLevels.set(id, level);
+      showShade(image, view, id);
       image.decoding = "async";
       image.fetchPriority = "high";
       if (sleeping) frameFigure(image);

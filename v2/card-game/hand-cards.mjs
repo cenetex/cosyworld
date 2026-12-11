@@ -30,6 +30,7 @@ import {
   TAROT_LOCKED_BACK,
   lockCaption,
 } from "./locked-box.mjs";
+import { shadeAppearance, showShade } from "./player-fate-art.mjs";
 import { tableHolder, tableType } from "./mystery-view.mjs";
 import {
   isTarotKey,
@@ -410,7 +411,7 @@ export function createHandCards({
     el.dataset.card = id;
     if (type === "avatar" && !sight)
       el.dataset.sleeping = String(
-        Boolean(world.actors[id]?.sleeping) || corpseAt(world, id, placeHere()),
+        (Boolean(world.actors[id]?.sleeping) && shadeAppearance(world, id) !== "painted") || corpseAt(world, id, placeHere()),
       );
     el.disabled = selectionBlocked();
     el.setAttribute("aria-pressed", String(raised));
@@ -439,7 +440,10 @@ export function createHandCards({
     );
     img.alt = "";
     img.draggable = false;
-    if (type === "avatar" && !sight) frameFigure(img);
+    if (type === "avatar" && !sight) {
+      showShade(img, world, id);
+      frameFigure(img);
+    }
     graphic.append(img);
     if (type === "location" && !sight) {
       const focus = stageOf(world, id).focus;
@@ -600,7 +604,7 @@ export function createHandCards({
   ) =>
     (!["shade", "grave"].includes(getWorld().actors[id]?.fate?.state) ||
       corpseAt(getWorld(), id, placeHere())) &&
-    !cardIsClosed(id) &&
+    shadeAppearance(getWorld(), id) !== "painted" && !cardIsClosed(id) &&
     (elysiumPortrait.source(id, sleeping) ||
       elysiumPortrait.drawings.source(getWorld(), id, Boolean(sleeping)));
   const tablePortrait = (id) =>

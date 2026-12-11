@@ -4,7 +4,7 @@ import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, r
 
 import { daylightBackdrop, locationDaylight } from "./daylight.mjs";
 import { avatarImage } from "./scarves.mjs";
-import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
+import { playerGraveArt, playerShadeArt, shadeAppearance, underworldShadeArt } from "./player-fate-art.mjs";
 import { fatePortraitScale } from "./fate-art.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
 import { revealedStage } from "./stage-reveal.mjs";
@@ -96,7 +96,7 @@ export function placeBackdrop(world, id, covered) {
 }
 export function portrait(id, facing = null, world = null, listenerOffering = true) {
   const corpse = Boolean(world && corpseAt(world, id, world.actors[currentActor(world)]?.place));
-  const shade = !corpse && playerShadeArt(world, id);
+  const shade = !corpse && (playerShadeArt(world, id) || underworldShadeArt(world, id));
   if (shade) return shade;
   const solar = solarForm(world, id);
   const cursedAtreid = cursedAtreidArt(world, id);
@@ -687,7 +687,7 @@ export function sceneStaging(
         : mirror
           ? "left"
           : "right";
-      const sleeping = Boolean(world.actors[id]?.sleeping) || corpseAt(world, id, locationId);
+      const sleeping = (world.actors[id]?.sleeping && shadeAppearance(world, id) !== "painted") || corpseAt(world, id, locationId);
       const movement = !sleeping && events.findLast(
         (e) =>
           e.fromLocationId &&
