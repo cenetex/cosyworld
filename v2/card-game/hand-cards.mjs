@@ -144,6 +144,7 @@ export function createHandCards({
   displayName,
   knownName,
   sightKind = () => null,
+  sightText = (text) => text,
   placeHere,
   pipPrelude,
   selectionBlocked,
@@ -239,7 +240,7 @@ export function createHandCards({
     applyPackFrame(frame, id);
     if (cardIsClosed(id)) return;
     button.querySelector(".sr-only").textContent =
-      sightObservation(world, id) + (label ? ` ${label}.` : "") + inventoryObservation(id, held);
+      sightText(sightObservation(world, id) + (label ? ` ${label}.` : "") + inventoryObservation(id, held));
   }
 
   // The lid that lifts is the one the card lay under (card-reveal.mjs).
@@ -471,7 +472,7 @@ export function createHandCards({
         graphic.append(cloth);
       }
     }
-    const label = playLabel(chosen?.action);
+    const label = sightText(playLabel(chosen?.action));
     const observation = node(
       "span",
       sightObservation(world, id),
@@ -588,7 +589,7 @@ export function createHandCards({
     const hidden = questCovered(quest);
     const shown = includeLevel ? quest : { ...quest, level: null };
     return elysiumPortrait.text(
-      questCaption(shown, hidden, questVerb(getWorld(), quest, hidden), known),
+      sightText(questCaption(shown, hidden, questVerb(getWorld(), quest, hidden), known)),
     );
   }
   const drawnPortrait = (
@@ -615,7 +616,7 @@ export function createHandCards({
   const questView = (quest) =>
     questSceneView(getWorld(), quest, known, questCovered(quest));
   const questLabel = (quest, near) =>
-    questCardLabel(quest, near, shownQuestCaption(quest, false), known);
+    sightText(questCardLabel(quest, near, shownQuestCaption(quest, false), known));
   function questFace(quest, verb) {
     const screen = questScreen(questCardView(quest, questView, known), questArt);
     if (quest.face === "down" || (quest.choice && quest.dream)) return [screen];
