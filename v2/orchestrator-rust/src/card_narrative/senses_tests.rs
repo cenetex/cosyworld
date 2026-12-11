@@ -8,11 +8,12 @@ fn scene(blind: bool) -> Context {
         serde_json::from_value(json!({
             "card": {"kind":"arrive","target":null,"item":null,"receive":null,"destination":null,"accepted":null},
             "avatars": [
-                {"id":"vale","location":"station","holding":["lamp"],"travel":null},
+                {"id":"vale","location":"station","holding":["lamp","cloth"],"heldItem":"lamp","travel":null},
                 {"id":"moth","location":"station","holding":[],"travel":null}
             ],
             "items": [
                 {"id":"lamp","holder":"vale","location":"station"},
+                {"id":"cloth","holder":"vale","location":"station"},
                 {"id":"bell","holder":"station","location":"station"}
             ],
             "observations": []
@@ -40,6 +41,7 @@ fn a_sighted_speaker_sees_the_scene() {
     let seen = prompt(&scene(false));
     assert!(seen.contains("Pip"), "{seen}");
     assert!(seen.contains("Bell"), "{seen}");
+    assert!(seen.to_lowercase().contains("black cloth"), "{seen}");
 }
 
 #[test]
@@ -57,22 +59,81 @@ fn a_blind_speaker_hears_the_talk_and_holds_only_what_is_in_hand() {
     assert!(!heard.contains("Pip"), "{heard}");
     assert!(!heard.contains("Empty station"), "{heard}");
     assert!(!heard.contains("Bell"), "{heard}");
+    assert!(!heard.to_lowercase().contains("black cloth"), "{heard}");
     assert!(!heard.contains("a clock face ticks"), "{heard}");
     assert!(heard.contains("Lamp") || heard.contains("lamp"), "{heard}");
     assert!(!heard.to_lowercase().contains("blind"), "{heard}");
 }
 
 #[test]
-fn a_known_voice_keeps_its_name_once_it_speaks() {
-    let mut c = scene(true);
+fn the_first_active_talk_names_the_partner_and_leaves_other_people_anonymous() {
+    let mut c = crowd(true, false);
+    let outcome = c.outcome.as_mut().unwrap();
+    outcome.card.kind = "talk".into();
+    outcome.card.target = Some("moth".into());
+    let first = prompt(&c);
+    assert!(first.contains("Pip"), "{first}");
+    assert!(!first.contains("Badger"), "{first}");
+
     c.entities[0].between =
         vec![serde_json::from_value(json!({"with":"moth","facts":[],"said":[]})).unwrap()];
-    assert!(!prompt(&c).contains("Pip"));
     c.conversation = vec![serde_json::from_value(
         json!({"actorId":"moth","text":"It is only me.","witnesses":["vale","moth"]}),
     )
     .unwrap()];
-    assert!(prompt(&c).contains("Pip"));
+    c.outcome.as_mut().unwrap().card.kind = "wait".into();
+    let later = prompt(&c);
+    assert!(later.contains("It is only me."), "{later}");
+    assert!(!later.contains("Pip"), "{later}");
+}
+
+#[test]
+fn a_blind_voice_uses_only_the_chosen_item_and_anonymous_paths() {
+    let mut c = scene(true);
+    let speaker = &c.entities[0];
+    let actual = "I can take the Black Cloth from Pip and look toward Black pond.";
+    let (line, _) = Check::new(&c, speaker, Part::Line)
+        .verdict(actual, true)
+        .unwrap();
+    assert!(
+        !line.contains("Black Cloth") && !line.contains("Pip") && !line.contains("Black pond"),
+        "{line}"
+    );
+    let held = "I still have the Lamp.";
+    let (line, _) = Check::new(&c, speaker, Part::Line)
+        .verdict(held, true)
+        .unwrap();
+    assert!(line.contains("Lamp"), "{line}");
+
+    c.entities[0]
+        .facts
+        .push("The way to Black pond starts here.".into());
+    let seen = prompt(&c);
+    assert!(!seen.contains("Black pond"), "{seen}");
+    c.outcome.as_mut().unwrap().avatars[0].held_item = None;
+    let empty = prompt(&c);
+    assert!(!empty.to_lowercase().contains("lamp"), "{empty}");
+}
+
+#[test]
+fn a_blind_resident_does_not_name_the_item_or_giver_in_a_take_result() {
+    let mut c = scene(false);
+    c.location = "greek-fates-terrace".into();
+    let mut oedipus = c.entities[0].clone();
+    oedipus.id = "greek-colonus-keeper".into();
+    oedipus.senses = vec!["blind".into()];
+    c.outcome.as_mut().unwrap().card.kind = "take".into();
+    c.outcome.as_mut().unwrap().card.item = Some("greek-household-token".into());
+    c.speakers = vec!["vale".into(), oedipus.id.clone()];
+    let raw = "I take the Household Token from Vale.";
+    let (blind, _) = Check::new(&c, &oedipus, Part::Line)
+        .verdict(raw, true)
+        .unwrap();
+    assert_eq!(blind, "I take something from someone.");
+    let (sighted, _) = Check::new(&c, &c.entities[3], Part::Line)
+        .verdict(raw, true)
+        .unwrap();
+    assert_eq!(sighted, raw);
 }
 
 #[test]
@@ -171,17 +232,17 @@ fn a_blind_speaker_hears_no_names_through_pronouns() {
 }
 
 #[test]
-fn a_blind_prophet_still_names_the_doomed() {
+fn a_blind_prophet_remembers_the_doom_but_keeps_its_subject_anonymous() {
     let mut c = scene(true);
     c.entities[0]
         .facts
         .push("I know Pip will die at home after rising once more.".into());
     let heard = prompt(&c);
     assert!(
-        heard.contains("I know Pip will die at home after rising once more."),
+        heard.contains("I know someone will die at home after rising once more."),
         "{heard}"
     );
-    assert_eq!(heard.matches("Pip").count(), 1, "{heard}");
+    assert!(!heard.contains("Pip"), "{heard}");
     assert!(!heard.contains("Bell"), "{heard}");
 }
 
