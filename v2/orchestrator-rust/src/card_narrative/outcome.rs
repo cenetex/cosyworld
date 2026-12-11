@@ -131,11 +131,7 @@ pub(super) fn valid_outcome(outcome: &TurnOutcome) -> bool {
         && (1..=8).contains(&outcome.avatars.len())
         && outcome.talk_from.as_ref().is_none_or(|speaker| {
             outcome.avatars.first().is_some_and(|listener| {
-                outcome.avatars.iter().any(|avatar| {
-                    &avatar.id == speaker
-                        && avatar.id != listener.id
-                        && avatar.location == listener.location
-                })
+                &listener.id != speaker && avatars.contains(speaker.as_str())
             })
         })
         && avatars.len() == outcome.avatars.len()
