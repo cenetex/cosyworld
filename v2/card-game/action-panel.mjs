@@ -39,6 +39,7 @@ import { actionScene, questScreen } from "./quest-screen.mjs";
 import { cardLevel, levelTier } from "./rarity.mjs";
 import {
   currentActor,
+  fateTraits,
   legalActions,
   nameOf,
   people,
@@ -51,7 +52,7 @@ import {
 
 const anonymousName = {
   path: "Unknown path",
-  person: "Someone nearby",
+  person: "Unknown person",
   item: "Unknown item",
 };
 
@@ -116,6 +117,11 @@ export function createActionPanel({
     heldAt = -Infinity;
 
   const masked = (id) => id && sightKind(id);
+  function blindScene() {
+    const world = getWorld();
+    return fateTraits(world, currentActor(world)).senses?.includes("blind");
+  }
+
   const shownText = (text) =>
     typeof text === "string" ? sightText(elysiumPortrait.text(text)) : text;
 
@@ -130,16 +136,19 @@ export function createActionPanel({
 
   function screenedView(view) {
     if (!view || view.kind === "arcanum") return view;
+    const dark = blindScene();
     const items = view.items?.filter((id) => !masked(id));
-    const target = masked(view.target) ? items?.[0] ?? null : view.target;
+    const target = (dark && view.kind === "place") || masked(view.target)
+      ? items?.[0] ?? null
+      : view.target;
     return {
       ...view,
       actor: masked(view.actor) ? null : view.actor,
       target,
       items,
       covered: view.covered || Boolean(view.target && !target),
-      here: masked(view.here) ? null : view.here,
-      hereCovered: view.hereCovered || Boolean(masked(view.here)),
+      here: dark || masked(view.here) ? null : view.here,
+      hereCovered: view.hereCovered || dark || Boolean(masked(view.here)),
       to: masked(view.to) ? null : view.to,
       toCovered: view.toCovered || Boolean(masked(view.to)),
       at: masked(view.at) ? null : view.at,
@@ -307,8 +316,8 @@ export function createActionPanel({
     if (masked(beat.avatar)) {
       delete beat.avatar;
       beat.cards = [];
-    } else {
-      beat.cards = beat.cards.map((card) => masked(card.ground) ? { ...card, ground: null } : card);
+    } else if (blindScene()) {
+      beat.cards = beat.cards.map((card) => ({ ...card, ground: null }));
     }
     const single = !beat.edit && beat.buttons.length === 1,
       combined = single && beat.avatar;
