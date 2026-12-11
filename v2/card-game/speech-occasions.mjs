@@ -8,7 +8,6 @@ import {
   REFUSED_VERBS,
 } from "./world.mjs";
 import { aetherShade } from "./world/aether.mjs";
-import { AJAX, ajaxCrossing } from "./world/ajax-grave.mjs";
 import { humanAvatarIds } from "./human-cast.mjs";
 import { levelOf } from "./want.mjs";
 import { levelTier, tiers } from "./level-tiers.mjs";
@@ -149,7 +148,7 @@ export function speechOccasions(world, cast) {
   const talked =
     verb === "talk" &&
     Boolean(target) &&
-    ((target === AJAX && ajaxCrossing(world)?.fareBy && aetherShade(world, actor) === target) ||
+    (aetherShade(world, actor) === target ||
       talkWantReveal(world, actor, target) !== null ||
       talkDisclosure ||
       humanAvatarIds.includes(target) ||

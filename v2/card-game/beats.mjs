@@ -6,7 +6,7 @@
 // own. Beats are read from committed events and published speech only, so
 // local and shared play group the same events the same way, and nothing here
 // is ever saved.
-import { AJAX, ASPHODEL, currentActor, nameOf as fullName, consumable, expressionOf, people, transports, refusalWhy, voiced } from "./rules.mjs";
+import { currentActor, nameOf as fullName, consumable, expressionOf, people, transports, refusalWhy, voiced } from "./rules.mjs";
 import { isSceneText } from "./scene.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 
@@ -262,7 +262,6 @@ export function actionCaption(
     case "talk": {
       if (!entry.targetId) return null;
       if (entry.actorId !== viewer && entry.targetId !== viewer) return null;
-      if (entry.targetId === AJAX && entry.locationId === ASPHODEL) return caption("💬", entry.text);
       const revealed = talkRevealedText(world, entry);
       const gestures = (id) => expressionOf(voiced(world, id, people[id])) === "movement" &&
         (world?.actors?.[id]?.curses?.mute?.turn ?? -Infinity) <= entry.turn;
