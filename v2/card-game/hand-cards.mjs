@@ -72,7 +72,6 @@ import {
   itemCopies,
   legalActions,
   locationWeather,
-  nameOf,
   people,
   places,
 } from "./rules.mjs";
@@ -391,7 +390,7 @@ export function createHandCards({
     const el = node(
       "button",
       undefined,
-      `card ${type}${fateCardOf(world, id) || curse ? " fate-card" : ""}`,
+      sight ? "card" : `card ${type}${fateCardOf(world, id) || curse ? " fate-card" : ""}`,
     );
     const level = hidden || sight ? 1 : cardLevel(world, id),
       tier = levelTier(level),
@@ -408,7 +407,7 @@ export function createHandCards({
     el.type = "button";
     el.classList.toggle("new", !hidden && !sight && fresh.has(id));
     el.dataset.card = id;
-    if (type === "avatar")
+    if (type === "avatar" && !sight)
       el.dataset.sleeping = String(
         Boolean(world.actors[id]?.sleeping) || corpseAt(world, id, placeHere()),
       );
@@ -547,7 +546,7 @@ export function createHandCards({
     )
       frame.prepend(questFold(id));
     el.dataset.locked = String(locked && !curse);
-    if (gateLabel) el.dataset.gateLock = "true";
+    if (gateLabel && !sight) el.dataset.gateLock = "true";
     if (clue === LAMP_LOCK) el.dataset.lampLock = "true";
     el.dataset.unrevealed = String(cardIsCovered(id) && !locked);
     const back = node("img", undefined, "card-back");
