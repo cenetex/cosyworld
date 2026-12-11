@@ -462,8 +462,8 @@ const cardBack = (id) => handCardBack(world, id);
 const rawName = (id) => fateName(fateCardOf(world, id)?.fate) ?? elysiumPortrait.name(id) ?? solarForm(world, id)?.name ?? nameOf(id);
 const { sightKind, sightText, sightKey } = createBlindView(() => world, rawName);
 const visibleText = (text, line) => sightText(elysiumPortrait.text(coveredText(world, text, cardIsClosed, line)));
-const readTableText = () => {
-  const read = elysiumPortrait.reader(coveredTextReader(world, cardIsCovered), cardIsCovered);
+const readTableText = (covered) => {
+  const read = elysiumPortrait.reader(coveredTextReader(world, cardIsCovered), covered);
   return (text, line) => sightText(read(text, line));
 };
 const displayName = (id) => unknownSight[sightKind(id)] ?? rawName(id);
@@ -1972,7 +1972,7 @@ function renderScene() {
   elysiumPortrait.sync(world);
   if (covering) return;
   releaseListenerCard();
-  const visibleText = readTableText();
+  const visibleText = readTableText(cardIsCovered);
   sleepView.observe(world, currentActor(world));
   const view = asleepWorld(shownWorld());
   const scene = currentScene(view, null, {
@@ -1997,7 +1997,7 @@ function renderLog(open = $("history-dialog").open) {
   }
   const visibleText = readTableText();
   const visible = (id) => !sightKind(id) && !cardIsCovered(id);
-  const sheet = characterSheet(world, { known: visible, withheldTarot: withheldTarot(), caption: visibleText });
+  const sheet = characterSheet(world, { known: visible, withheldTarot: withheldTarot(), caption: (text) => sightText(elysiumPortrait.text(text)) });
   const inner = innerLifeChain(world, actor, visibleText, visible);
   const paragraphs = memoryProse.show(`${sharedWorldId ?? SAVE_KEY}:${world.run?.seed ?? ""}`, actor, inner.memories, visibleText, sharedSession ? sharedWorldId : undefined);
   if (!memoryProse.changed(JSON.stringify([sheet, inner, paragraphs]))) return;

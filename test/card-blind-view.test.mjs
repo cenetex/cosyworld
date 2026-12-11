@@ -51,6 +51,16 @@ describe("blind point of view", () => {
     expect(blindSight(world, actor).kind("vale")).toBe("person");
   });
 
+  it("keeps the chosen Talk partner when someone else calls out during the turn", () => {
+    const world = thebanGate();
+    world.actors.moth.place = here;
+    talk(world, actor, "vale");
+    talk(world, "moth", actor);
+    const sight = blindSight(world, actor);
+    expect(sight.kind("vale")).toBeNull();
+    expect(sight.kind("moth")).toBe("person");
+  });
+
   it("refreshes the name on holding or stowing an owned item", () => {
     const world = thebanGate();
     const view = createBlindView(() => world);

@@ -6,14 +6,15 @@ const escape = (word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const clearSight = { kind: () => null, text: (text) => text, key: "" };
 
 function talkPartner(world, actor, here) {
+  let incoming = null;
   for (let index = world.log.length - 1; index >= 0; index--) {
     const entry = world.log[index];
     if (entry.turn < world.turn) break;
     if (entry.generated || entry.kind !== "action" || entry.verb !== "talk" || entry.locationId !== here) continue;
-    const other = entry.actorId === actor ? entry.targetId : entry.targetId === actor ? entry.actorId : null;
-    if (other && world.actors[other]?.place === here) return other;
+    if (entry.actorId === actor && world.actors[entry.targetId]?.place === here) return entry.targetId;
+    if (entry.targetId === actor && world.actors[entry.actorId]?.place === here) incoming = entry.actorId;
   }
-  return null;
+  return incoming;
 }
 
 function anonymousText(world, kind, displayName) {
