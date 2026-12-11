@@ -1,4 +1,4 @@
-import { AJAX_GRAVE, ajaxBuriedAtGrave, ajaxCrossing, POLYNICES_GRAVE, polynicesRitual } from "./rules.mjs";
+import { AJAX, AJAX_GRAVE, ajaxBuriedAtGrave, ajaxCrossing, POLYNICES_GRAVE, polynicesRitual } from "./rules.mjs";
 import { showActionBeatNote } from "./action-beat-note.mjs";
 import {
   playButtonLabel,
@@ -792,6 +792,9 @@ export function createActionPanel({
     }
     const note = document.querySelector(".action-beat-note");
     let noteText = "";
+    if (!closed && (viewed === AJAX_GRAVE || viewed === AJAX) && !masked(viewed) &&
+        world.actors[actor].place === AJAX_GRAVE && world.actors[AJAX]?.fate?.state === "shade")
+      noteText = "Bring Linen and the Camp’s Grave Tools here, then choose Bury on Ajax.";
     if (!closed && viewed === AJAX_GRAVE && !masked(viewed) && ajaxBuriedAtGrave(world)) {
       const grave = ajaxCrossing(world);
       noteText = [

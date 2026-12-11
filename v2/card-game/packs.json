@@ -2073,7 +2073,7 @@
         },
         "greek-ajax-grave": {
           "name": "Ajax’s Grave",
-          "seed": "A named Trojan account, beginning after Ajax’s death.",
+          "seed": "Linen and the Camp’s Grave Tools are used to bury Ajax here.",
           "exits": [
             "greek-trojan-camp-lane"
           ],
@@ -8949,7 +8949,8 @@
             }
           ],
           "workId": "sophocles-ajax",
-          "on": "wait"
+          "on": "wait",
+          "archived": true
         },
         {
           "id": "greek-ajax-lay-cloth",
@@ -8975,7 +8976,8 @@
             }
           ],
           "workId": "sophocles-ajax",
-          "on": "wait"
+          "on": "wait",
+          "archived": true
         },
         {
           "id": "greek-ajax-bury-public",

@@ -44,7 +44,7 @@ describe("Ajax, fated at his next tier", () => {
     expect(bury(alive)).toBeUndefined();
     const dead = ajaxDead(alive);
     expect(bury(dead)?.choiceId).toBe("greek-ajax-bury-public");
-    const done = playGreek(dead, "bury", { target: ajax });
+    const done = playGreek(dead, "bury", { choiceId: "greek-ajax-bury-public" });
     expect(done.actors[ajax].fate.state).toBe("grave");
     expect(done.ajaxGrave).toEqual({ fareBy: null, boarded: false, waterBy: null, breadBy: null });
   });

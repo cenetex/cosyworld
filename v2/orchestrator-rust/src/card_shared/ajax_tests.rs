@@ -183,7 +183,13 @@ fn ajax_appeal_custody_spoken_accounts_and_second_carrier_replay_from_the_journa
         1,
         &[("kind", "drop"), ("item", "greek-shelter-blanket")],
     );
-    play(&c, &id, &mut world, 0, &[("kind", "bury"), ("target", "greek-ajax")]);
+    play(
+        &c,
+        &id,
+        &mut world,
+        0,
+        &[("kind", "bury"), ("target", "greek-ajax")],
+    );
     assert_eq!(
         world.game["packs"]["greek-drama"]["choices"]["greek-ajax-ending"],
         "appeal"

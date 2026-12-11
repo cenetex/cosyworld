@@ -50,7 +50,7 @@ export const buryOffers = (s, actor, offer, nameOf) => {
     const named = packPeople[shade]?.burialPlace;
     const choice = named && packBurialChoice(s, actor, shade);
     if (named ? !choice : !riteAt(s, here)) return [];
-    const action = offer("bury", actor, null, shade, `${nameOf(actor)} buries ${nameOf(shade)}.`, [shade]);
+    const action = offer("bury", actor, null, shade, `${nameOf(actor)} buries ${nameOf(shade)}.`, named ? [shade] : []);
     return [choice ? { ...action, ...choice } : action];
   });
 };

@@ -726,7 +726,7 @@ function choiceInput(world, item, offered, ready) {
 }
 export function packBurialChoice(world, actor, subject) {
   const pack = packOf(subject);
-  const choice = pack?.choices.find((c) => c.on === "bury" &&
+  const choice = pack?.choices?.find((c) => c.on === "bury" &&
     c.effects.some((e) => e.kind === "bury" && e.actor === subject) &&
     choiceFeasible(world, pack, c, actor, "bury"));
   return choice && { packId: pack.id, choiceId: choice.id, actor };
