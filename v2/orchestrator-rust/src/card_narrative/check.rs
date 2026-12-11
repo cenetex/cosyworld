@@ -1,7 +1,7 @@
 use super::{
     answered, atmosphere, between, bounded, conversation, custody, dialogue_tag, expression,
     first_person, framing, grounding, idiolect, instruction, invents_item, kind, knowledge, known,
-    name, observations, profiles, promise, recent_own_lines, recital, speech, transcript,
+    name, observations, profiles, promise, recent_own_lines, recital, senses, speech, transcript,
     transcript_sections, waking, Context, Entity, Part, Section,
 };
 use std::{collections::BTreeSet, sync::OnceLock};
@@ -175,7 +175,7 @@ impl<'a> Check<'a> {
             {
                 return Err("instruction");
             }
-            let text = if self.expression == expression::Mode::Emoji {
+            let mut text = if self.expression == expression::Mode::Emoji {
                 let (text, reduced) = expression::emoji(raw)?;
                 flag(reduced, "emoji reduced");
                 text
@@ -198,6 +198,7 @@ impl<'a> Check<'a> {
                 self.entity.previous.as_deref() == Some(text.as_str()),
                 "repeat",
             );
+            senses::blur_text(self.context, self.entity, &mut text);
             flag(self.names_unknown(&text), "unknown entity");
             return Ok((text, flags));
         }
@@ -408,6 +409,7 @@ impl<'a> Check<'a> {
         if framing::assistant(&kept) {
             return Err("assistant");
         }
+        senses::blur_text(self.context, self.entity, &mut kept);
         flag(self.names_unknown(&kept), "unknown entity");
         let normal = |s: &str| {
             s.chars()

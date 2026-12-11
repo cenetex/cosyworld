@@ -36,7 +36,7 @@ function refusalFact(played) {
 }
 
 // Capture the resolved turn separately from wishes and remembered speech.
-export function turnOutcome(world) {
+export function turnOutcome(world, talkFrom = null) {
   const hand = (id) => world.actors[id]?.sleeping ? null : heldItem(world, id);
   const events = world.log.filter(
     (entry) => entry.turn === world.turn && !entry.generated,
@@ -88,7 +88,10 @@ export function turnOutcome(world) {
   ]
     .filter((id) => world.items[id] && entityActive(world, id))
     .slice(0, 24);
+  const blindTalk = actorIds.includes(talkFrom) &&
+    [currentActor(world), talkFrom].some(id => sensesOf(world, id).includes("blind"));
   return {
+    ...(blindTalk && { talkFrom }),
     card: {
       kind: played?.verb || (world.turn ? "wait" : "arrive"),
       target: played?.targetId || null,
@@ -437,7 +440,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
   const context = {
     revision: world.revision,
     turn: world.turn,
-    outcome: turnOutcome(world),
+    outcome: turnOutcome(world, occasionState.talkFrom),
     location,
     scenery,
     focus: null,

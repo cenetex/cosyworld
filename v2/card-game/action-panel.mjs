@@ -39,6 +39,7 @@ import { actionScene, questScreen } from "./quest-screen.mjs";
 import { cardLevel, levelTier } from "./rarity.mjs";
 import {
   currentActor,
+  fateTraits,
   legalActions,
   nameOf,
   people,
@@ -48,6 +49,12 @@ import {
   talkRewardTier,
   things,
 } from "./rules.mjs";
+
+const anonymousName = {
+  path: "Unknown path",
+  person: "Unknown person",
+  item: "Unknown item",
+};
 
 export function createActionPanel({
   actionBeat,
@@ -92,6 +99,8 @@ export function createActionPanel({
   known,
   visibleText,
   displayName,
+  sightKind = () => null,
+  sightText = (text) => text,
   placeArt,
   beatPortraitKey,
   releaseImages,
@@ -106,6 +115,48 @@ export function createActionPanel({
   let keptBorrowedBeat = null;
   let abandonQuest = null,
     heldAt = -Infinity;
+
+  const masked = (id) => id && sightKind(id);
+  function blindScene() {
+    const world = getWorld();
+    return fateTraits(world, currentActor(world)).senses?.includes("blind");
+  }
+
+  function shownText(text) {
+    if (typeof text !== "string" || /^carry a lamp[.!?]?$/iu.test(text)) return text;
+    return sightText(elysiumPortrait.text(text));
+  }
+
+  function shownLabel(action, world) {
+    const label = playLabel(action, world);
+    if (action?.kind === "take" && masked(action.item))
+      return "Take an unknown item";
+    if (action?.kind === "move" && masked(action.target) && label === "Travel")
+      return "Walk";
+    return shownText(label);
+  }
+
+  function screenedView(view) {
+    if (!view || view.kind === "arcanum") return view;
+    const dark = blindScene();
+    const items = view.items?.filter((id) => !masked(id));
+    const target = (dark && view.kind === "place") || masked(view.target)
+      ? items?.[0] ?? null
+      : view.target;
+    return {
+      ...view,
+      actor: masked(view.actor) ? null : view.actor,
+      target,
+      items,
+      covered: view.covered || Boolean(view.target && !target),
+      here: dark || masked(view.here) ? null : view.here,
+      hereCovered: view.hereCovered || dark || Boolean(masked(view.here)),
+      to: masked(view.to) ? null : view.to,
+      toCovered: view.toCovered || Boolean(masked(view.to)),
+      at: masked(view.at) ? null : view.at,
+      atCovered: view.atCovered || Boolean(masked(view.at)),
+    };
+  }
 
   const actionReveal = createTextReveal({
     reduced: () => reducedMotion.matches,
@@ -163,18 +214,37 @@ export function createActionPanel({
     actionView = null,
     asScene = true,
   ) {
-    const cards = document.querySelector(".action-beat-cards"),
-      key = JSON.stringify([
-        recipe,
-        here,
-        verb,
-        ids,
-        ids.map(beatPortraitKey),
-        actionView,
-        asScene,
-      ]);
-    // The memo is a digest, not the key: the key names the cards in play, and
-    // a card the traveler has not discovered must not be named in the page.
+    const [actor, ...others] = ids;
+    const items = others.filter((id) => things[id]);
+    const other = others.find((id) => people[id]);
+    const view = screenedView(
+      actionView ?? (recipe
+        ? {
+            kind: "item",
+            actor: ids.at(-2),
+            here: ids.at(-1),
+            target: ids[0],
+            items: ids.slice(0, -2),
+          }
+        : actor
+          ? {
+              actor,
+              kind: items.length ? "item" : other ? "person" : "place",
+              target: items[0] || other || others.find((id) => places[id]) || here,
+              here,
+              verb,
+              items,
+              to: items.length ? other : null,
+            }
+          : null),
+    );
+    const cards = document.querySelector(".action-beat-cards");
+    const key = JSON.stringify([
+      recipe,
+      ids.map((id) => masked(id) ? null : beatPortraitKey(id)),
+      view,
+      asScene,
+    ]);
     const digest = Array.from(key).reduce(
       (hash, char) => (Math.imul(hash, 31) + char.charCodeAt(0)) | 0,
       7,
@@ -182,36 +252,10 @@ export function createActionPanel({
     if (cards.dataset.cards === String(digest)) return;
     cards.dataset.cards = String(digest);
     releaseImages(cards);
-    if (actionView) {
-      cards.replaceChildren(questScreen(actionView, questArt, asScene));
-      return;
-    }
-    if (recipe) {
-      const scene = questScreen(
-        {
-          kind: "item",
-          actor: ids.at(-2),
-          here: ids.at(-1),
-          target: ids[0],
-          items: ids.slice(0, -2),
-        },
-        questArt,
-      );
-      scene.dataset.recipe = "true";
-      cards.replaceChildren(scene);
-      return;
-    }
-    const [actor, ...others] = ids;
-    const items = others.filter((id) => things[id]);
-    const other = others.find((id) => people[id]);
-    const target =
-      items[0] || other || others.find((id) => places[id]) || here;
-    const kind = items.length ? "item" : other ? "person" : "place";
-    const to = items.length ? other : null;
-    if (!actor) return cards.replaceChildren();
-    cards.replaceChildren(
-      questScreen({ actor, kind, target, here, verb, items, to }, questArt),
-    );
+    if (!view) return cards.replaceChildren();
+    const scene = questScreen(view, questArt, recipe && !actionView ? false : asScene);
+    if (recipe && !actionView) scene.dataset.recipe = "true";
+    cards.replaceChildren(scene);
   }
 
   // Another part of the table, such as the ☰ menu, can borrow the action
@@ -263,21 +307,33 @@ export function createActionPanel({
     // One button and no text to edit: the whole descriptor is the button, as
     // a play's is (Settings, the ☰ menu, a seat). An avatar's beat types its
     // message; the others read at once, as they did.
-    const single = !borrowedBeat.edit && borrowedBeat.buttons.length === 1,
-      combined = single && borrowedBeat.avatar;
-    renderCardDescriptor(borrowedBeat, {
+    const beat = {
+      ...borrowedBeat,
+      name: shownText(borrowedBeat.name),
+      info: shownText(borrowedBeat.info),
+      message: shownText(borrowedBeat.message),
+      note: shownText(borrowedBeat.note),
+      buttons: borrowedBeat.buttons.map((b) => ({ ...b, label: shownText(b.label) })),
+    };
+    if (masked(beat.avatar)) {
+      delete beat.avatar;
+      beat.cards = [];
+    } else if (blindScene()) {
+      beat.cards = beat.cards.map((card) => ({ ...card, ground: null }));
+    }
+    const single = !beat.edit && beat.buttons.length === 1,
+      combined = single && beat.avatar;
+    renderCardDescriptor(beat, {
       placeArt,
       showNote: showActionBeatNote,
       showMessage: combined
         ? (root) =>
             writeActionMessage(
               root,
-              borrowedBeat.message ??
-                [borrowedBeat.name, borrowedBeat.info]
-                  .filter(Boolean)
-                  .join(" · "),
-              JSON.stringify(borrowedBeat),
-              borrowedBeat.name,
+              beat.message ??
+                [beat.name, beat.info].filter(Boolean).join(" · "),
+              JSON.stringify(beat),
+              beat.name,
             )
         : undefined,
     });
@@ -421,6 +477,7 @@ export function createActionPanel({
       : !rested &&
           selected.length === 1 &&
           things[selected[0]]?.view &&
+          !masked(selected[0]) &&
           !cardIsClosed(selected[0])
         ? `Look at ${theName(selected[0])} up close.`
         : "";
@@ -429,7 +486,7 @@ export function createActionPanel({
     // card the traveler has not found is not named (rules 133).
     const asleepWords =
       !rested && !closed && !actions.length && asleepReason(world, chosen);
-    const asleep = asleepWords && visibleText(asleepWords);
+    const asleep = asleepWords && shownText(visibleText(asleepWords));
     // A Take refused for space says why in the context button (#2018). It
     // plays nothing; the cards stay as they are.
     const crowded =
@@ -448,9 +505,9 @@ export function createActionPanel({
       !crowded &&
       !clientText &&
       selected.length > 0 &&
-      visibleText(hint ?? "");
+      shownText(visibleText(hint ?? ""));
     const selectionName = selected
-      .map((id) => (cardIsClosed(id) ? "Closed box" : displayName(id)))
+      .map((id) => anonymousName[masked(id)] ?? (cardIsClosed(id) ? "Closed box" : displayName(id)))
       .join(" + ");
     selectionNameEl.textContent = selected.length
       ? selectionName
@@ -462,7 +519,7 @@ export function createActionPanel({
       // The chosen quest card names itself, as a play does.
       questShown =
         !selected.length && !rested && !coveredPick ? pickedQuest() : null,
-      sentence = lockShown
+      sentence = shownText(lockShown
         ? lockShown.text
         : questShown
           ? questShown.offer
@@ -476,7 +533,7 @@ export function createActionPanel({
               clientText ||
               noPlay ||
               ""
-            ).replace(/\b(the|an?) (?:the|an?) /giu, "$1 ");
+            ).replace(/\b(the|an?) (?:the|an?) /giu, "$1 "));
     heading.hidden = !sentence;
     // Who acts, then what it acts on: the chosen cards, or the place it
     // waits in.
@@ -493,7 +550,7 @@ export function createActionPanel({
     showBeatCards(
       involved,
       here,
-      playLabel(actions[0], world),
+      shownLabel(actions[0], world),
       lockShown?.recipe,
       lockShown
         ? coveredPick
@@ -527,9 +584,9 @@ export function createActionPanel({
       const shared =
         sharedRefusal?.key === action.key ? sharedRefusal.reason : "";
       const local = shared ? "" : priorRefusal(world, actor, action);
-      const refused = shared || local;
+      const refused = shownText(shared || local);
       const talkReward =
-        !refused && action.kind === "talk"
+        !refused && action.kind === "talk" && !masked(action.target)
           ? talkRewardPreview(world, actor, action.target)
           : null;
       const tier = talkReward
@@ -541,8 +598,8 @@ export function createActionPanel({
         talkReward,
         tier,
         disabled: !refused && selectionBlocked(),
-        label: elysiumPortrait.text(playLabel(action, world)),
-        title: elysiumPortrait.text(
+        label: shownLabel(action, world),
+        title: shownText(
           refused || lockShown?.acceptText || playText(action),
         ),
       };
@@ -553,9 +610,9 @@ export function createActionPanel({
       null,
     );
     const rarest = questShown
-      ? questTier(questShown, world, known)
+      ? questTier(questShown, world, (id) => known(id) && !masked(id))
       : [
-          ...involved.map((id) => levelTier(cardLevel(world, id))),
+          ...involved.filter((id) => !masked(id)).map((id) => levelTier(cardLevel(world, id))),
           ...(talkBoost ? [talkBoost.tier] : []),
         ].reduce(
           (top, tier) => (tier.rank > top.rank ? tier : top),
@@ -569,11 +626,11 @@ export function createActionPanel({
     renderPlayButtons(
       row,
       renderedActions,
-      elysiumPortrait.text(sentence),
+      sentence,
       (action, renderedAt) => commitAction(action, revision, renderedAt),
     );
     if (packAsk) {
-      const reveal = node("button", packAsk.label, "card-primary");
+      const reveal = node("button", shownText(packAsk.label), "card-primary");
       reveal.type = "button";
       reveal.disabled = selectionBlocked();
       reveal.dataset.pack = packAsk.kind;
@@ -605,7 +662,7 @@ export function createActionPanel({
       const { action, label, confirmKey } = questAction;
       const button = node(
         "button",
-        label,
+        shownText(label),
         confirmKey ? "card-action" : "card-primary",
       );
       button.type = "button";
@@ -614,7 +671,7 @@ export function createActionPanel({
         button.dataset.dropQuest = String(picked.index);
         button.dataset.destructive = "";
       }
-      button.title = questAction.title;
+      button.title = shownText(questAction.title);
       button.disabled = selectionBlocked();
       button.onclick = () => {
         if (performance.now() - heldAt < TAP_GUARD_MS) return;
@@ -637,6 +694,7 @@ export function createActionPanel({
       !row.children.length &&
       viewed &&
       things[viewed]?.view &&
+      !masked(viewed) &&
       !cardIsCovered(viewed) &&
       !sealedReason(world, viewed) &&
       !asleepReason(world, selected) &&
@@ -657,7 +715,7 @@ export function createActionPanel({
       );
       why.type = "button";
       why.disabled = Boolean(openingBox) && selectionBlocked();
-      why.title = lockShown.text;
+      why.title = shownText(lockShown.text);
       if (openingBox) {
         why.dataset.openBox = openingBox;
         why.onclick = () => {
@@ -674,10 +732,10 @@ export function createActionPanel({
         };
       } else {
         blockPlay(why, "gate");
-        why.setAttribute("aria-label", `${lockShown.status}. ${lockShown.text}`);
+        why.setAttribute("aria-label", `${shownText(lockShown.status)}. ${shownText(lockShown.text)}`);
       }
       row.append(why);
-      cardTapHint(why, openingBox ? PACK_REVEAL_ONE : lockShown.status);
+      cardTapHint(why, openingBox ? PACK_REVEAL_ONE : shownText(lockShown.status));
     }
     for (const [reason, kind] of [
       [asleep, "asleep"],
@@ -706,19 +764,19 @@ export function createActionPanel({
         openingBox
           ? PACK_REVEAL_ONE
           : packAsk
-            ? packAsk.label
+            ? shownText(packAsk.label)
             : actionTapVerb(only, label),
         only?.label === "Wake" ? sentence : label,
       );
     } else if (lockShown?.accept) {
-      const label = lockShown.curse ? lockShown.accept.label : "Accept quest";
+      const label = lockShown.curse ? shownText(lockShown.accept.label) : "Accept quest";
       cardTapHint(
         row.firstElementChild,
         label,
-        lockShown.curse ? label : `${label}. ${lockShown.acceptText}`,
+        lockShown.curse ? label : shownText(`${label}. ${lockShown.acceptText}`),
       );
     } else if (questShown && row.childElementCount === 1) {
-      cardTapHint(row.firstElementChild, questAction?.tap);
+      cardTapHint(row.firstElementChild, shownText(questAction?.tap));
     } else if (
       sentence &&
       !sealed &&
@@ -734,7 +792,7 @@ export function createActionPanel({
     }
     const note = document.querySelector(".action-beat-note");
     let noteText = "";
-    if (!closed && viewed === AJAX_GRAVE && ajaxBuriedAtGrave(world)) {
+    if (!closed && viewed === AJAX_GRAVE && !masked(viewed) && ajaxBuriedAtGrave(world)) {
       const grave = ajaxCrossing(world);
       noteText = [
         grave?.fareBy ? `Fare paid by ${nameOf(grave.fareBy)}` : "Lay Obols for passage",
@@ -742,7 +800,7 @@ export function createActionPanel({
         grave?.breadBy ? `Bread from ${nameOf(grave.breadBy)}` : "Leave Bread for Ajax",
       ].join(" · ");
     }
-    if (!closed && viewed === POLYNICES_GRAVE) {
+    if (!closed && viewed === POLYNICES_GRAVE && !masked(viewed)) {
       const { level, offering, acceptedBy } = polynicesRitual(world);
       if (level >= 3) {
         let next = "";
@@ -757,12 +815,10 @@ export function createActionPanel({
       noteText = `${shownQuestCaption(picked, false)}.`;
     }
     showActionBeatNote(note, {
-      note: noteText,
-      profileFor: !rested && !closed && viewed,
+      note: shownText(noteText),
+      profileFor: !rested && !closed && !masked(viewed) && viewed,
     });
-    const text = abandonQuest
-      ? "Discard this quest?"
-      : elysiumPortrait.text(sentence);
+    const text = abandonQuest ? "Discard this quest?" : sentence;
     writeActionMessage(
       heading.lastElementChild,
       text,
@@ -776,18 +832,17 @@ export function createActionPanel({
     // A refused play reads its reason to a screen reader, as its button shows.
     const readout = (a) =>
       refusedPlay(a)
-        ? `Not played: ${playLabel(a)}. ${refusedPlay(a)}`
-        : playLabel(a);
+        ? shownText(`Not played: ${shownLabel(a, world)}. ${refusedPlay(a)}`)
+        : shownLabel(a, world);
     playReadoutEl.textContent = chosen.length
       ? [
           selectionName,
-          lockShown?.text || actions.map(readout).join(". ") || hint,
+          shownText(lockShown?.text) || actions.map(readout).join(". ") || shownText(hint),
         ]
           .filter(Boolean)
-          .map(elysiumPortrait.text)
           .join(". ")
       : picked
-        ? shownQuestCaption(picked, false)
+        ? shownText(shownQuestCaption(picked, false))
         : "";
   }
 

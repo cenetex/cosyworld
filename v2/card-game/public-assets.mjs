@@ -27,6 +27,7 @@ import { pipFrameAssets } from "./pip-paperdoll.mjs";
 import { CHIME_FILES } from "./card-sfx.mjs";
 
 const files = [
+  "blind-view.mjs",
   "bow-art.mjs",
   "pip-paperdoll.mjs",
   "pip-paperdoll.css",

@@ -80,7 +80,10 @@ pub(super) async fn prepare(
         return None;
     }
     let hidden = |id: &String| context.covered.contains(id) || context.concealed.contains(id);
-    if hidden(&context.location) || hidden(&entity.id) {
+    if hidden(&context.location)
+        || hidden(&entity.id)
+        || senses::hidden(context, entity, &context.location)
+    {
         return None;
     }
     let witnessed: Vec<_> = deeds

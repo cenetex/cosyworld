@@ -16,6 +16,7 @@ import {
 import { talkRewardPreview, talkRewardTier } from "../v2/card-game/rules.mjs";
 import { wantRevealVoice } from "../v2/card-game/character-speech.mjs";
 import { dialogueCast } from "../v2/card-game/scene-cast.mjs";
+import { newWant } from "../v2/card-game/want.mjs";
 import speech from "../v2/card-game/speech.json" with { type: "json" };
 import { act as actOn, reload } from "./helpers/play.mjs";
 
@@ -151,6 +152,19 @@ describe("speech occasions", () => {
       expect(world.speechVoices.vale).toEqual(speakers);
       expect(occasions(world).speakers).toEqual(speakers);
     }
+  });
+
+  it("identifies a resident who starts Talk with a blind traveler", () => {
+    const s = createWorld({ seed: 23 });
+    s.actors.vale.curses = { blind: { by: "keeper", turn: 0 } };
+    s.actors.moth.place = s.actors.vale.place = "station";
+    s.actors.keeper.place = "attic";
+    s.actors.moth.want = newWant("person", "vale", 0);
+    const greeted = act(s, "wait");
+    expect(narrativeContext(greeted).outcome).toMatchObject({
+      card: { kind: "wait" }, talkFrom: "moth",
+    });
+    expect(narrativeContext(act(greeted, "wait")).outcome).not.toHaveProperty("talkFrom");
   });
 
   it("keeps the avatar quiet on a solo Wait when it spoke last", () => {
