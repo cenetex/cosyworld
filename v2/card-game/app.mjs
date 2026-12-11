@@ -1720,7 +1720,7 @@ const {
   cardIsClosed,
   cardArt,
   placeArt,
-  cardBack, sightKind,
+  cardBack, sightKind, sightText,
   displayName,
   knownName,
   placeHere,
