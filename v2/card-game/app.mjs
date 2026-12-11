@@ -2133,7 +2133,7 @@ function renderTable() {
   if (packPlace !== placeHere() && packPrompt()?.kind === "reveal") restedChoice = null;
   packPlace = placeHere();
   featuredRoomItem = roomItemLead(world, dealt, [pickedQuest(), ...liveQuests.filter((quest) => questVisible(world, quest))], plays, cardIsClosed, featuredRoomItem);
-  const roomCards = pipPrelude() ? ["moth"] : roomCardOrder(dealt, cameFrom(), featuredRoomItem, atHere, stackedPlace);
+  const roomCards = pipPrelude() ? ["moth"] : roomCardOrder(dealt, cameFrom(), featuredRoomItem, atHere, stackedPlace, (id) => curseOffer(world, currentActor(world), id));
   const quests = questEntries().map((entry) => entry.id).filter((id) => !isResidentOffer(id));
   const handCards = dreaming ? dreamHand : packHand(chosenFirst(
     besideOwners(handWithQuest(roomCards, world, quests), tableHand(), world, pack.has),

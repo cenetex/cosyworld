@@ -73,13 +73,13 @@ describe("the Underworld door opens once for the whole world", () => {
       s.actors[id].visited = [...new Set([...s.actors[id].visited, precinct])];
     }
     expect(questOffers(s)).toEqual([]);
-    expect(lockCaption(s, beyond, () => false)).toBe("Accept the Death Curse");
+    expect(lockCaption(s, beyond, () => false)).toBe("Take the Death Curse");
     const closed = inspectClosedCards(s, [beyond], null, () => false, () => false);
-    expect(closed).toMatchObject({ id: beyond, curse, fate: "death", text: "Accept the Death Curse", status: "Curse" });
+    expect(closed).toMatchObject({ id: beyond, curse, fate: "death", text: "Take the Death Curse", status: "Curse" });
     expect(tableHolder(s, beyond)).toBeNull();
-    expect(playLabel(closed.accept)).toBe("Accept the Death Curse");
+    expect(playLabel(closed.accept)).toBe("Take the Death Curse");
     const door = cardPlay(s, [beyond]);
-    expect(playLabel(door.action)).toBe("Accept the Death Curse");
+    expect(playLabel(door.action)).toBe("Take the Death Curse");
     const next = reload(act(s, { key: door.action.key }));
     expect(next.items[curse].holder).toBe(prophet);
     expect(next.actors.vale.doom).toMatchObject({ by: prophet, card: curse });
@@ -95,7 +95,7 @@ describe("the Underworld door opens once for the whole world", () => {
     s.actors[prophet].place = "greek-fates-terrace";
     expect(questOffers(s)).toEqual([]);
     const door = cardPlay(s, [beyond]);
-    expect(playLabel(door.action)).toBe("Accept the Death Curse");
+    expect(playLabel(door.action)).toBe("Take the Death Curse");
     const next = reload(act(s, { key: door.action.key }));
     expect(next.items[curse].holder).toBe(prophet);
     expect(next.actors.vale.doom).toMatchObject({ by: prophet, card: curse });
@@ -111,7 +111,7 @@ describe("the Underworld door opens once for the whole world", () => {
     for (const id of Object.keys(s.items).filter((id) => id !== curse && s.items[id].holder !== "vale").slice(0, 3))
       s.items[id].holder = "vale";
     const door = cardPlay(s, [beyond]);
-    expect(playLabel(door.action)).toBe("Accept the Death Curse");
+    expect(playLabel(door.action)).toBe("Take the Death Curse");
     const next = reload(act(s, { key: door.action.key }));
     expect(next.items[curse].holder).toBe(prophet);
     expect(next.actors.vale.fateCards.death).toBe(next.turn);
