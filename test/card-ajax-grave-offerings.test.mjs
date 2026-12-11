@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { bringBack } from "../v2/card-game/item-use.mjs";
 import { cardPlay } from "../v2/card-game/cards.mjs";
 import { seatActors } from "../v2/card-game/human-cast.mjs";
 import { itemCopies } from "../v2/card-game/pack-registry.mjs";
@@ -8,23 +9,17 @@ import { ajaxBuried } from "./helpers/greek-ajax.mjs";
 import { act, lifeIn, reload } from "./helpers/play.mjs";
 
 const FARE = "greek-jurors-pay", WATER = "greek-water-jar", BREAD = "greek-bread";
-let burial;
-function oldGrave() {
-  const s = structuredClone(burial);
-  delete s.ajaxGrave;
-  return s;
-}
-function carry(s, item, actor) {
-  s.items[item].holder = actor;
-  s.usedUp = s.usedUp.filter((id) => id !== item);
-}
+let oldGrave;
 
 describe("Ajax’s named grave", () => {
-  beforeAll(() => { burial = ajaxBuried(); });
+  beforeAll(() => {
+    oldGrave = ajaxBuried();
+    delete oldGrave.ajaxGrave;
+  });
   lifeIn(false);
 
   it("accepts a drink and a loaf before the fare and records each mourner across reloads", () => {
-    let s = reload(oldGrave());
+    let s = reload(oldGrave);
     expect(ajaxCrossing(s)).toBeNull();
     s.sharedVersion = 1;
     seatActors(s, ["vale", "mara"], ["vale", "mara"]);
@@ -32,14 +27,14 @@ describe("Ajax’s named grave", () => {
     s.actors.mara.visited.push(AJAX_GRAVE);
     for (const [kind, actor] of [[WATER, "mara"], [BREAD, "vale"], [FARE, "vale"]]) {
       const item = itemCopies(kind).at(-1);
-      carry(s, item, actor);
+      bringBack(s, item, actor);
       s.playerActorId = actor;
       const { action } = cardPlay(s, [AJAX_GRAVE, item]);
       expect(action).toMatchObject({ kind: "drop", item, actor, ritual: "ajax", target: AJAX_GRAVE });
       s = reload(act(s, { key: action.key }, actor));
       expect(s.items[item].holder).not.toBe(actor);
       expect(s.items[item].holder).not.toBe(AJAX_GRAVE);
-      carry(s, item, actor);
+      bringBack(s, item, actor);
       expect(play(s, action, s.revision, actor).ok).toBe(false);
       expect(cardPlay(s, [item, AJAX_GRAVE]).action).toMatchObject({ kind: "drop", item });
       expect(cardPlay(s, [item, AJAX_GRAVE]).action.ritual).toBeUndefined();
@@ -50,13 +45,13 @@ describe("Ajax’s named grave", () => {
   });
 
   it("keeps ordinary drops until Ajax is buried here and rejects a seat with no fare", () => {
-    const s = oldGrave();
-    carry(s, FARE, "vale");
+    const s = structuredClone(oldGrave);
+    bringBack(s, FARE, "vale");
     for (const fate of [{ state: "shade", place: AJAX_GRAVE }, { state: "grave", place: "greek-ajax-household" }]) {
       s.actors[AJAX].fate = fate;
       expect(legalActions(s).some((action) => action.ritual === "ajax")).toBe(false);
     }
-    const valid = oldGrave();
+    const valid = structuredClone(oldGrave);
     valid.ajaxGrave = { fareBy: null, boarded: true, waterBy: null, breadBy: null };
     expect(() => validateWorld(valid)).toThrow();
   });
