@@ -108,8 +108,11 @@ pub(super) fn hand(context: &Context, speaker: &str) -> Option<String> {
     hand_item(context, speaker).map(|item| format!("I'm holding {}.", person::the(&name(item))))
 }
 
-// A question can still assert that the listener is holding the speaker's item.
-pub(super) fn misattributes_hand(text: &str, context: &Context, speaker: &str) -> bool {
+pub(super) fn attributes_held_item_to_listener(
+    text: &str,
+    context: &Context,
+    speaker: &str,
+) -> bool {
     let Some(item) = hand_item(context, speaker) else {
         return false;
     };

@@ -392,7 +392,7 @@ impl<'a> Check<'a> {
             !observations::consistent(&kept, self.context),
             "observable_state",
         );
-        if custody::misattributes_hand(&kept, self.context, &self.entity.id) {
+        if custody::attributes_held_item_to_listener(&kept, self.context, &self.entity.id) {
             return Err("custody");
         }
         flag(
