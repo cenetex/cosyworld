@@ -179,6 +179,11 @@ export function createHandCards({
   const inventoryCards = (world, holder) =>
     availableCards(world).filter((id) => tableHolder(world, id) === holder && !landedFateCard(world, id));
 
+  function holderCardHidden(holder, raised, landed) {
+    if (landed) return cardIsClosed(holder);
+    return !expandedHolders.has(holder) && (Boolean(places[holder]) || !raised);
+  }
+
   function updateCardSelection(frame) {
     if (frame.dataset.want) {
       const button = frame.querySelector(".card");
@@ -204,10 +209,8 @@ export function createHandCards({
     button.setAttribute("aria-pressed", String(raised));
     button.dataset.selected = String(selected.includes(id));
     button.classList.toggle("new", !cardIsClosed(id) && fresh.has(id));
-    if (frame.dataset.holder && !landedFateCard(world, id))
-      frame.hidden = places[frame.dataset.holder]
-        ? !expandedHolders.has(frame.dataset.holder)
-        : !raised && !expandedHolders.has(frame.dataset.holder);
+    if (frame.dataset.holder)
+      frame.hidden = holderCardHidden(frame.dataset.holder, raised, landedFateCard(world, id));
     if (held.length) {
       frame.dataset.expanded = String(expandedHolders.has(id));
       button.setAttribute("aria-expanded", String(expandedHolders.has(id)));
@@ -480,9 +483,7 @@ export function createHandCards({
     const holder = tableHolder(world, id), landed = landedFateCard(world, id);
     if (people[holder] || places[holder]) {
       frame.dataset.holder = holder;
-      frame.hidden = !landed && (places[holder]
-        ? !expandedHolders.has(holder)
-        : !raised && !expandedHolders.has(holder));
+      frame.hidden = holderCardHidden(holder, raised, landed);
       el.setAttribute(
         "aria-label",
         `${name}, ${landed ? "afflicts" : places[holder] ? "at" : "carried by"} ${knownName(holder, "someone")}, ${tier.label}${levelWords}`,
