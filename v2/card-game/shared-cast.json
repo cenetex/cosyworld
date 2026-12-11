@@ -264,6 +264,7 @@
       "fate": "mute",
       "home": "greek-fates-terrace",
       "name": "Mute",
+      "expression": "movement",
       "seed": "I seal mouths with red wax. I say nothing.",
       "pleasure": "Hear a word worth keeping.",
       "image": "assets/fates/avatars/mute.webp"

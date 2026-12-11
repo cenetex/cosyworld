@@ -115,6 +115,7 @@ export const humanHomePack = {
         place: a.home,
         home: a.home,
         seed: a.seed,
+        ...(a.expression && { expression: a.expression }),
         portrait: a.image,
         tastes: { likes: a.pleasure, sore: "Someone deciding for them", reason: a.pleasure },
       },
