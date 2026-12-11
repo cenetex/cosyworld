@@ -178,7 +178,7 @@ test("the drop records Vale before Pip can take the Lamp that same turn", () => 
   assert(drop.seq < met(done)[0].seq && met(done)[0].seq < take.seq);
 });
 
-test("known helpers receive shared credit without being named as the caller", () => {
+test("only the caller is credited; a helper who knew of the call earns trust", () => {
   const s = arrangement();
   s.sharedVersion = 1;
   seatActors(s, ["vale", "mara"], ["vale", "mara"]);
@@ -186,7 +186,7 @@ test("known helpers receive shared credit without being named as the caller", ()
   choose(s, "cloth");
   assert.equal(s.actors.keeper.completedQuest.by, "vale");
   assert.deepEqual(met(s).map((e) => e.actorId), ["vale"]);
-  assert.equal(recordOf(s, "mara").questCount, 1);
+  assert.equal(recordOf(s, "mara").questCount ?? 0, 0);
   assert.equal(s.actors.keeper.trust.mara, 1);
   assert.equal(levelFor(s.actors.keeper.xp), 2);
 });

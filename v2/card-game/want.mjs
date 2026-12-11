@@ -694,14 +694,10 @@ function stepMet(s, actor, want, action) {
 }
 export const wantMet = (s, actor, talk = null, action = null) =>
   questMet(s, actor, wantOf(s, actor), talk, action);
-function knownCards(s, id, api) {
+function openCards(s, id, api) {
   const a = s.actors[id];
   return Object.entries(s.actors)
-    .filter(
-      ([owner, o]) =>
-        owner !== id && o.want && !api.player(owner) &&
-        knowsFact(s, id, questFactId(owner, o.want)),
-    )
+    .filter(([owner, o]) => owner !== id && o.want && !api.player(owner))
     .map(([owner, o]) => ({ ...api.card(owner, o.want), from: `quest:from:${owner}` }))
     .filter(
       (card) =>
@@ -712,12 +708,12 @@ function knownCards(s, id, api) {
 export const staleWants = (s, ids, actor, api) => [
   ...ids.filter((id) => wantMet(s, id)),
   ...(api.player(actor)
-    ? knownCards(s, actor, api)
+    ? openCards(s, actor, api)
         .filter((card) => questMet(s, actor, card, null, null))
         .map((card) => card.from)
     : []),
 ];
-function questMet(s, actor, want, talk, action) {
+export function questMet(s, actor, want, talk, action) {
   if (!want) return false;
   const conversation = want.step?.verb === "talk";
   if (want.step && !conversation) return stepMet(s, actor, want, action);
@@ -799,7 +795,7 @@ export function settleWants(s, actors, api, action = null, stale = []) {
     }
     const known =
       action?.actor === id && api.player(id)
-        ? knownCards(s, id, api).filter((card) => !stale.includes(card.from))
+        ? openCards(s, id, api).filter((card) => !stale.includes(card.from))
         : [];
     for (const held of api.player(id) ? [...heldOf(a), ...known] : a.want ? [a.want] : [])
       if (questMet(s, id, held, talk, action)) {
@@ -834,8 +830,10 @@ export function settleHeirlooms(s) {
         if (!want || !sameQuest(held, want)) releaseQuest(a, held);
     }
 }
-export function completeBoxQuest(s, actor, box, api) {
-  const quest = heldOf(s.actors[actor]).find((held) => held.from === `quest:box:${box}`);
+export function completeBoxQuest(s, actor, box, api, offered = null) {
+  const from = `quest:box:${box}`,
+    quest = heldOf(s.actors[actor]).find((held) => held.from === from) ??
+      (offered && { ...offered, from });
   if (quest) commitMet(s, actor, api, [], quest, { openedBox: true });
 }
 
@@ -848,22 +846,24 @@ export function creditPlayerQuest(s, id, api, want) {
 export function completeCall(s, owner, by, api) {
   const a = s.actors[owner], want = a.want;
   if (!want || (a.completedQuest && sameQuest(a.completedQuest.want, want))) return false;
-  const helpers = Object.keys(s.actors).filter((id) => id !== owner &&
-    (id === by || knowsFact(s, id, questFactId(owner, want))));
+  const knew = Object.keys(s.actors).filter((id) => id !== owner && id !== by &&
+    knowsFact(s, id, questFactId(owner, want)));
   a.completedQuest = { want: structuredClone(want), by, turn: s.turn };
   const met = [], quiet = { ...api, log: () => {} };
   const beforeXp = a.xp ?? 0;
   commitMet(s, owner, quiet, met, want);
   helped(s, owner, quiet, { kind: "call", actor: by }, met, want, beforeXp);
   api.log(by, want, owner);
-  for (const id of helpers) {
-    if (id !== by) gainTrust(s, owner, id);
+  for (const id of knew) gainTrust(s, owner, id);
+  if (by !== owner && s.actors[by]) {
     const card = { ...api.card(owner, want), from: `quest:from:${owner}` };
-    if (api.player(id) && !closedBy(s.actors[id], card.from, card))
-      commitMet(s, id, quiet, met, card);
+    if (api.player(by) && !closedBy(s.actors[by], card.from, card))
+      commitMet(s, by, quiet, met, card);
   }
   return true;
 }
+const handedOver = (action, card) =>
+  card.kind !== "item" || Boolean(card.step) || matchesWantedItem(card, action.item);
 // A refused gift or trade meets nothing, and a handover under pressure is no
 // help. A plain Give earns trust in `trustGiver`.
 function helped(s, owner, api, action, met, card, beforeXp = s.actors[owner]?.xp ?? 0) {
@@ -875,7 +875,7 @@ function helped(s, owner, api, action, met, card, beforeXp = s.actors[owner]?.xp
     api.player(owner)
   )
     return;
-  if (api.player(helper)) credit(s, owner, helper, api, met, card);
+  if (api.player(helper) && handedOver(action, card)) credit(s, owner, helper, api, met, card);
   if (!own && api.player(helper) && !humanAvatarIds.includes(helper) && !h.fate) {
     grantTieredLevels(s, helper, questTierOf(s, card, owner));
   }
@@ -896,9 +896,8 @@ function credit(s, owner, helper, api, met, want) {
   const from = `quest:from:${owner}`,
     h = s.actors[helper],
     held = heldOf(h).find((w) => w.from === from),
-    card = api.card(owner, want),
-    knew = knowsFact(s, helper, questFactId(owner, want));
-  if (held || (card && knew && h.closed?.[from]?.[0] !== s.turn))
+    card = api.card(owner, want);
+  if (held || (card && h.closed?.[from]?.[0] !== s.turn))
     commitMet(s, helper, api, met, held ?? { ...card, from });
 }
 function commitMet(s, id, api, met, held = null, { openedBox = false } = {}) {

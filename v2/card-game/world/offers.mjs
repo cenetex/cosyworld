@@ -15,6 +15,7 @@ import {
   lostOf,
   slotsUsed,
   newWant,
+  questMet,
   sameQuest,
 } from "../want.mjs";
 import { questFor, toldWant } from "../talk-quest.mjs";
@@ -64,6 +65,11 @@ export function boxOffer(s, source, actor = currentActor(s)) {
   const want = goal && !doomGoal(s, goal) && boxQuest(s, goal);
   if (!stands(s, actor, "box", source, want)) return null;
   return { id: offerId("box", source), kind: "box", source, want, full: slotsUsed(a) >= MAX_HELD };
+}
+
+export function freshBoxQuest(before, source, actor) {
+  const want = boxOffer(before, source, actor)?.want;
+  return want && before.turn > 0 && !questMet(before, actor, want) ? want : null;
 }
 
 export const placeMet = (s, place) =>

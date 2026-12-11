@@ -208,7 +208,7 @@ import {
 } from "./world/arcana.mjs";
 import { homeOf, restsAt } from "./world/home.mjs";
 import {
-  boxOffer, acceptCurse, acceptQuestOffer,
+  boxOffer, acceptCurse, acceptQuestOffer, freshBoxQuest,
   placeOffer,
   lockedOffer,
   questOffers,
@@ -502,7 +502,7 @@ export function holdChoice(s, actor, choice) {
   settleHeldItems(s);
   settleLamp(s);
   settleCrossingUnlocks(s, sensesFor(s));
-  creditOpened(before, s, actor, (id, box) => completeBoxQuest(s, id, box, wantAPI(s)));
+  creditOpened(before, s, actor, (id, box) => completeBoxQuest(s, id, box, wantAPI(s), freshBoxQuest(before, box, id)));
   dropOpenedBoxQuests(s);
   wakeSleepers(s, before, [], { addLog, wantAPI });
   settleArcana(s, actor, before.eventSeq ?? before.log.length, (text, detail) =>
@@ -1177,7 +1177,7 @@ export function play(
   )
     startAttend(next, exact.target);
   settleGuardService(next, s, actor);
-  creditOpened(s, next, actor, (id, box) => completeBoxQuest(next, id, box, wantAPI(next)));
+  creditOpened(s, next, actor, (id, box) => completeBoxQuest(next, id, box, wantAPI(next), freshBoxQuest(s, box, id)));
   const arrivedToAct = (id) => {
     const w = next.actors[id]?.want;
     return exact.kind === "accompany" && w && ((w.kind === "person" && w.step?.verb === "talk" && next.actors[w.target]?.place === next.actors[id].place) || (w.kind === "item" && w.step?.verb === "give" && rootHolder(next, nearbyWantedItem(next, id, w)) === id && next.actors[w.step.to]?.place === next.actors[id].place));
