@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { actionCaption } from "../v2/card-game/beats.mjs";
 import { availableCards, cardPlay, lockWords } from "../v2/card-game/cards.mjs";
-import { narrativeContext } from "../v2/card-game/narrative.mjs";
+import { applyGeneratedText, narrativeContext } from "../v2/card-game/narrative.mjs";
+import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { sceneCast } from "../v2/card-game/scene.mjs";
 import { AJAX, AJAX_GRAVE } from "../v2/card-game/world/ajax-grave.mjs";
 import { AETHER_DOOR, ASPHODEL, FAR_BANK, FARE, LANDING, aetherJourney, riverVoyages } from "../v2/card-game/world/aether.mjs";
@@ -44,28 +45,56 @@ describe("Ajax’s crossing and reunion", () => {
   });
 
   it.each([
-    { waterBy: null, breadBy: null, gesture: true, words: ["dry lips"] },
-    { waterBy: null, breadBy: "rue", gesture: true, words: ["loaf Rue left", "dry lips"] },
-    { waterBy: "mara", breadBy: null, gesture: false, words: ["water Mara poured", "asks after his son"] },
-    { waterBy: "mara", breadBy: "rue", gesture: false, words: ["water Mara poured", "loaf Rue left", "Did the boy get his breakfast?"] },
-  ])("meets him under the olive with Water from $waterBy and Bread from $breadBy", ({ waterBy, breadBy, gesture, words }) => {
+    { waterBy: null, breadBy: null },
+    { waterBy: null, breadBy: "rue" },
+    { waterBy: "mara", breadBy: null },
+    { waterBy: "mara", breadBy: "rue" },
+  ])("generates Ajax’s response with Water from $waterBy and Bread from $breadBy", ({ waterBy, breadBy }) => {
     let world = paidGrave({ waterBy, breadBy });
     for (const id of [FAR_BANK, AETHER_DOOR, ASPHODEL]) world = playCard(world, id);
     world = reload(world);
     expect(sceneCast(world)).toContain(AJAX);
     world = playCard(world, AJAX);
     const event = world.log.findLast(e => e.verb === "talk" && e.targetId === AJAX);
-    expect(actionCaption(event, { viewer: "vale", here: ASPHODEL, world }).text).toContain(words[0]);
+    expect(event.text).toBe("Vale talks with Ajax.");
+    expect(actionCaption(event, { viewer: "vale", here: ASPHODEL, world }).text)
+      .toBe(waterBy ? "Vale chats with Ajax." : "Ajax gestures to Vale.");
+    expect(world.log.some(e => e.generated && e.turn === world.turn && e.entityId === AJAX)).toBe(false);
     const context = narrativeContext(world);
     expect(context.speakers).toContain(AJAX);
     const ghost = context.entities.find(e => e.id === AJAX);
-    expect(ghost.expression ?? "speech").toBe(gesture ? "movement" : "speech");
-    for (const word of words) {
-      expect(event.text).toContain(word);
-      expect(ghost.facts.join(" ")).toContain(word);
-    }
+    expect(ghost.expression ?? "speech").toBe(waterBy ? "speech" : "movement");
+    expect(ghost.facts.filter(fact => fact.endsWith("at Ajax’s grave."))).toEqual([
+      "Vale offered Obols at Ajax’s grave.",
+      ...(waterBy ? ["Mara offered Water at Ajax’s grave."] : []),
+      ...(breadBy ? ["Rue offered Bread at Ajax’s grave."] : []),
+    ]);
     expect(context.outcome.avatars.find(a => a.id === AJAX).location).toBe(ASPHODEL);
+    const text = waterBy ? "I remember you." : "Ajax nods.";
+    const response = { revision: context.revision, model: "test", entries: [{ id: AJAX, text }] };
+    world = applyGeneratedText(world, context, response);
+    expect(world.log.findLast(e => e.generated && e.entityId === AJAX)).toMatchObject({
+      text, locationId: ASPHODEL, kind: waterBy ? "dialogue" : "narration", cast: expect.arrayContaining([AJAX]),
+    });
     expect(world.actors[AJAX].place).toBe(AJAX_GRAVE);
+  });
+
+  it("publishes the shared reply only at the traveler’s own shade encounter", () => {
+    let world = paidGrave({ waterBy: "mara" });
+    for (const id of [FAR_BANK, AETHER_DOOR, ASPHODEL]) world = playCard(world, id);
+    world.sharedVersion = 1;
+    const seats = { actor: "vale", claimed: ["vale", "mara"], present: ["vale", "mara"] };
+    const action = cardPlay(world, [AJAX]).action;
+    world = dispatchShared({ op: "play", world, ...seats, action }).world;
+    const lines = [{ actorId: AJAX, text: "I remember you." }];
+    const request = { op: "speech", world, ...seats, room: ASPHODEL, lines };
+    expect(() => dispatchShared({ ...request, room: AJAX_GRAVE })).toThrow();
+    expect(() => dispatchShared({ ...request, actor: "mara" })).toThrow();
+    const published = dispatchShared(request);
+    expect(published.lines[0]).toMatchObject({
+      actorId: AJAX, text: lines[0].text, locationId: ASPHODEL, cast: expect.arrayContaining([AJAX, "vale"]),
+    });
+    expect(published.world.actors[AJAX].place).toBe(AJAX_GRAVE);
   });
 
   it("keeps an unpaid shade out of Aether and deals the other dead around the reserved meadow", () => {

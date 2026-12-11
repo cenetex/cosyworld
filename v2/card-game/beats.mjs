@@ -6,7 +6,7 @@
 // own. Beats are read from committed events and published speech only, so
 // local and shared play group the same events the same way, and nothing here
 // is ever saved.
-import { currentActor, nameOf as fullName, consumable, expressionOf, people, transports, refusalWhy, voiced } from "./rules.mjs";
+import { isAjaxOfferingReceipt, currentActor, nameOf as fullName, consumable, expressionOf, people, transports, refusalWhy, voiced } from "./rules.mjs";
 import { isSceneText } from "./scene.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 
@@ -287,6 +287,7 @@ export function actionCaption(
             `${a} ${consumable(entry.itemId) === "drink" ? "drank" : "ate"} ${the(entry.itemId)}${entry.targetId ? ` with ${t}` : ""}.`,
           );
     case "drop":
+      if (isAjaxOfferingReceipt(entry)) return caption("✋", entry.text);
       return entry.itemId
         ? caption("✋", `${a} put down ${the(entry.itemId)}.`)
         : caption("✋", entry.text);

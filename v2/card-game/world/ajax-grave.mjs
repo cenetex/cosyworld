@@ -9,12 +9,6 @@ const offerings = {
   "greek-water-jar": { by: "waterBy", label: "Pour Water for Ajax" },
   "greek-bread": { by: "breadBy", label: "Leave Bread for Ajax" },
 };
-const receipt = (actor, item) => `${nameOf(actor)} offered ${nameOf(item)} at Ajax’s grave.`;
-export function ajaxOfferingReceipts(s) {
-  const grave = ajaxCrossing(s);
-  return Object.entries(offerings).flatMap(([item, { by }]) =>
-    grave?.[by] ? [receipt(grave[by], item)] : []);
-}
 const giftFor = (item) => offerings[packThings[item]?.type ?? item];
 
 export function ajaxBuriedAtGrave(s) {
@@ -24,6 +18,17 @@ export function ajaxBuriedAtGrave(s) {
 
 export const ajaxCrossing = (s) => s.ajaxGrave ?? null;
 const newGrave = () => ({ fareBy: null, boarded: false, waterBy: null, breadBy: null });
+
+const receipt = (actor, item) => `${nameOf(actor)} offered ${nameOf(item)} at Ajax’s grave.`;
+export function isAjaxOfferingReceipt(event) {
+  return event.targetId === AJAX_GRAVE && Boolean(giftFor(event.itemId)) &&
+    event.text === receipt(event.actorId, event.itemId);
+}
+export function ajaxOfferingReceipts(s) {
+  const grave = ajaxCrossing(s);
+  return Object.entries(offerings).flatMap(([item, { by }]) =>
+    grave?.[by] ? [receipt(grave[by], item)] : []);
+}
 
 // A legacy grave keeps its existing encounters until a mourner starts its rite.
 export function settleAjaxBurial(s, previous) {
