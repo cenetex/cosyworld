@@ -142,6 +142,8 @@ export const homeless = (world, id) => world?.actors?.[id]?.exile === null && !w
 export function fateTraits(world, id) {
   const traits = { ...curseForm(world, id), ...residentForm(world, id) };
   if (traits.unbelieved) traits.expression ??= "emoji";
+  const grave = id === "greek-ajax" && world?.ajaxGrave;
+  if (grave && !grave.waterBy) traits.expression = "movement";
   return traits;
 }
 export const voiced = (world, id, profile) => {

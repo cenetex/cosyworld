@@ -9,7 +9,7 @@ import { rootHolder } from "./items.mjs";
 import { runHash } from "../pack-rules.mjs";
 
 export const { landing: LANDING, farBank: FAR_BANK, door: AETHER_DOOR, fare: FARE, fields = [] } = config?.river ?? {};
-const MEADOW = "greek-aether-asphodel";
+export const ASPHODEL = "greek-aether-asphodel";
 export const aetherRoom = (id) => Boolean(id) && (id === AETHER_DOOR || fields.includes(id));
 const riverRoutes = config ? {
   [LANDING]: [{ target: FAR_BANK, phase: "pay-ferry", label: "Cross by boat with the Obols" }],
@@ -36,10 +36,12 @@ export function riverVoyages(s, here, actor) {
 export function ajaxReunion(s, shade) {
   const gifts = shade === AJAX && ajaxCrossing(s);
   if (!gifts?.fareBy) return null;
-  const loaf = gifts.breadBy ? ` He breaks the bread ${nameOf(gifts.breadBy)} left at his grave and sets half aside for his son.` : "";
-  return gifts.waterBy
-    ? `Ajax has drunk the water ${nameOf(gifts.waterBy)} poured for him. He asks how his son fares.${loaf}`
-    : `Ajax touches his dry lips and cups his hand for water.${loaf}`;
+  const loaf = gifts.breadBy ? `Ajax breaks the loaf ${nameOf(gifts.breadBy)} left at his grave and sets half aside.` : "";
+  if (!gifts.waterBy)
+    return [loaf, "Ajax touches his dry lips and cups his hand for water."].filter(Boolean).join(" ");
+  const water = `The water ${nameOf(gifts.waterBy)} poured at his grave has given Ajax his voice.`;
+  return loaf ? `${loaf} ${water} “Did the boy get his breakfast?”`
+    : `${water} He asks after his son.`;
 }
 
 const deceased = (s, id) => id === config?.shade
@@ -50,7 +52,8 @@ export function aetherShade(s, traveler) {
   const journey = s?.wilderness?.active?.[traveler];
   if (journey?.from !== FAR_BANK) return null;
   const stop = journey.stops[journey.depth - 1];
-  if (stop?.shade === AJAX && ajaxCrossing(s) && (!ajaxCrossing(s).fareBy || stop.room !== MEADOW)) return null;
+  const crossing = stop?.shade === AJAX && ajaxCrossing(s);
+  if (crossing && (!crossing.fareBy || stop.room !== ASPHODEL)) return null;
   return stop?.shade && s.actors[traveler]?.place === stop.room && deceased(s, stop.shade)
     ? stop.shade : null;
 }
@@ -60,12 +63,13 @@ export function aetherJourney(s, traveler) {
     (key) => runHash(s, `aether:${traveler}:${s.turn}:${deck}:${key}`));
   const crossing = ajaxCrossing(s);
   const meetAjax = Boolean(crossing?.fareBy && deceased(s, AJAX) && traveler !== AJAX);
-  const rooms = [AETHER_DOOR, ...(meetAjax ? [MEADOW, ...fields.filter(room => room !== MEADOW)] : deal(fields, "rooms"))];
+  const route = meetAjax ? [ASPHODEL, ...fields.filter(room => room !== ASPHODEL)] : deal(fields, "rooms");
+  const rooms = [AETHER_DOOR, ...route];
   const shades = Object.keys(s.actors).filter(id =>
     id !== traveler && !(crossing && id === AJAX) && deceased(s, id)).sort();
   while (shades.length < rooms.length - Number(meetAjax)) shades.push(null);
   const encounters = deal(shades, "encounters");
-  if (meetAjax) encounters.splice(rooms.indexOf(MEADOW), 0, AJAX);
+  if (meetAjax) encounters.splice(rooms.indexOf(ASPHODEL), 0, AJAX);
   return {
     from: FAR_BANK, depth: 1,
     stops: rooms.map((room, i) => ({
