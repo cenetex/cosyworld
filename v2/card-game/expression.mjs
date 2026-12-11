@@ -38,10 +38,10 @@ export function validExpression(profile, text) {
   return (
     text.startsWith(`${profile.name} `) &&
     !/["“”\n]/u.test(text) &&
-    !/\b(?:says?|speaks?|asks?|replies?|whispers?|shouts?|tells?|I|me|my)\b/iu.test(
+    !/\b(?:says?|speaks?|asks?|replies?|whispers?|shouts?|tells?|mutters?|murmurs?|mumbles?|utters?|yells?|I|me|my)\b/iu.test(
       text,
     ) &&
-    /^(?:lowers|raises|tilts|blinks|flicks|cocks|inclines|pricks|twitches|wags|dips|shifts|turns|rests|settles|leans|curls|stretches|tucks|sniffs|yawns|watches|looks)\b/u.test(
+    /^(?:lowers|raises|tilts|blinks|flicks|cocks|inclines|pricks|twitches|wags|dips|shifts|turns|rests|settles|leans|curls|stretches|tucks|sniffs|yawns|watches|looks|nods|points|shakes|signs|gestures)(?=[\s.,!?;:—–-]|$)/u.test(
       text.slice(profile.name.length + 1),
     )
   );
