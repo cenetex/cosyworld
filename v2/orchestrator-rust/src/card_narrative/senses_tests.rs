@@ -145,6 +145,61 @@ fn a_blind_resident_does_not_name_the_item_or_giver_in_a_take_result() {
 }
 
 #[test]
+fn a_blind_resident_knows_what_he_took_and_is_holding() {
+    let mut c = scene(false);
+    let resident = "greek-colonus-keeper";
+    let token = "greek-household-token";
+    let mut oedipus = c.entities[3].clone();
+    oedipus.id = resident.into();
+    oedipus.facts.clear();
+    oedipus.memories.clear();
+    oedipus.senses = vec!["blind".into()];
+    oedipus.perception = Some(Default::default());
+    c.entities[3] = oedipus;
+    c.speakers = vec![resident.into()];
+    let mut outcome = c.outcome.take().unwrap();
+    outcome.card.kind = "ask".into();
+    outcome.card.item = Some("lamp".into());
+    outcome.card.target = Some(resident.into());
+    outcome.card.accepted = Some(true);
+    let avatar = &mut outcome.avatars[1];
+    avatar.id = resident.into();
+    avatar.holding = vec![token.into()];
+    avatar.held_item = Some(token.into());
+    outcome.items[2].id = token.into();
+    outcome.items[2].holder = resident.into();
+    c.outcome = Some(outcome);
+
+    let speaker = &c.entities[3];
+    let prompt = messages(&c, speaker, Part::Line).assistant;
+    assert!(
+        prompt.contains("I'm holding the Household Token."),
+        "{prompt}"
+    );
+    assert!(
+        !prompt.contains("Vale") && !prompt.contains("Lamp"),
+        "{prompt}"
+    );
+
+    let check = Check::new(&c, speaker, Part::Line);
+    for line in [
+        "I stand here, Oedipus, before you. I ask you, who are you that you hold Household Token in your hand?",
+        "Why are you holding the Household Token?",
+        "The Household Token is in your hand.",
+    ] {
+        assert_eq!(check.verdict(line, true), Err("custody"), "{line}");
+    }
+    for line in [
+        "I have the Household Token in my hand.",
+        "Would you hold the Household Token for me?",
+        "Do you want to hold the Household Token?",
+    ] {
+        let (spoken, _) = check.verdict(line, true).unwrap();
+        assert_eq!(spoken, line);
+    }
+}
+
+#[test]
 fn only_known_senses_on_avatars_are_valid() {
     let mut c = scene(true);
     assert!(senses::valid(&c.entities[0]));
