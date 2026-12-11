@@ -108,6 +108,39 @@ pub(super) fn hand(context: &Context, speaker: &str) -> Option<String> {
     hand_item(context, speaker).map(|item| format!("I'm holding {}.", person::the(&name(item))))
 }
 
+pub(super) fn attributes_held_item_to_listener(
+    text: &str,
+    context: &Context,
+    speaker: &str,
+) -> bool {
+    let Some(item) = hand_item(context, speaker) else {
+        return false;
+    };
+    let label = name(item).to_lowercase().replace('\u{2019}', "'");
+    let objects = [person::the(&label), label];
+    let text = text.to_lowercase().replace('\u{2019}', "'");
+    text.split(['.', '!', '?', ',', ';', ':', '\n'])
+        .any(|clause| {
+            let clause = clause.trim().trim_start_matches("who are you that ");
+            [
+                "you hold ",
+                "you are holding ",
+                "you're holding ",
+                "you carry ",
+                "you are carrying ",
+                "you're carrying ",
+                "why do you hold ",
+                "why are you holding ",
+                "how are you holding ",
+            ]
+            .iter()
+            .filter_map(|prefix| clause.strip_prefix(prefix))
+            .any(|rest| object_tail(rest, &objects).is_some_and(|tail| !tail.starts_with('\'')))
+                || object_tail(clause, &objects)
+                    .is_some_and(|tail| tail.starts_with(" is in your hand"))
+        })
+}
+
 pub(super) fn visible_holder<'a>(
     context: &'a Context,
     speaker: &str,

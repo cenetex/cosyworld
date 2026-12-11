@@ -392,6 +392,9 @@ impl<'a> Check<'a> {
             !observations::consistent(&kept, self.context),
             "observable_state",
         );
+        if custody::attributes_held_item_to_listener(&kept, self.context, &self.entity.id) {
+            return Err("custody");
+        }
         flag(
             !custody::consistent(&kept, self.context, &self.entity.id)
                 || !promise::kept(&kept, self.context, &self.entity.id),
