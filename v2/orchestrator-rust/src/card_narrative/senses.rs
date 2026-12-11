@@ -53,15 +53,17 @@ fn in_hand<'a>(context: &'a Context, id: &str) -> Option<&'a str> {
 }
 
 fn talk_partner<'a>(context: &'a Context, id: &str) -> Option<&'a str> {
-    let card = &context.outcome.as_ref()?.card;
-    let target = card.target.as_deref().filter(|id| kind(id, "avatar"))?;
-    if card.kind != "talk" {
-        return None;
+    let outcome = context.outcome.as_ref()?;
+    let partner = if outcome.card.kind == "talk" {
+        outcome.card.target.as_deref()
+    } else {
+        outcome.talk_from.as_deref()
     }
+    .filter(|id| kind(id, "avatar"))?;
     let actor = acting_avatar(context);
     if id == actor {
-        Some(target)
-    } else if id == target && kind(actor, "avatar") {
+        Some(partner)
+    } else if id == partner && kind(actor, "avatar") {
         Some(actor)
     } else {
         None

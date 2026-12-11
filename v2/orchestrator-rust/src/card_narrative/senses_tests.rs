@@ -85,6 +85,14 @@ fn the_first_active_talk_names_the_partner_and_leaves_other_people_anonymous() {
     let later = prompt(&c);
     assert!(later.contains("It is only me."), "{later}");
     assert!(!later.contains("Pip"), "{later}");
+
+    let outcome = c.outcome.as_mut().unwrap();
+    outcome.card.target = None;
+    outcome.talk_from = Some("moth".into());
+    assert!(valid_outcome(outcome));
+    let greeted = prompt(&c);
+    assert!(greeted.contains("Pip"), "{greeted}");
+    assert!(!greeted.contains("Badger"), "{greeted}");
 }
 
 #[test]
@@ -118,13 +126,13 @@ fn a_blind_voice_uses_only_the_chosen_item_and_anonymous_paths() {
 #[test]
 fn a_blind_resident_does_not_name_the_item_or_giver_in_a_take_result() {
     let mut c = scene(false);
-    c.location = "greek-fates-terrace".into();
     let mut oedipus = c.entities[0].clone();
     oedipus.id = "greek-colonus-keeper".into();
     oedipus.senses = vec!["blind".into()];
     c.outcome.as_mut().unwrap().card.kind = "take".into();
     c.outcome.as_mut().unwrap().card.item = Some("greek-household-token".into());
     c.speakers = vec!["vale".into(), oedipus.id.clone()];
+    c.entities.push(oedipus.clone());
     let raw = "I take the Household Token from Vale.";
     let (blind, _) = Check::new(&c, &oedipus, Part::Line)
         .verdict(raw, true)

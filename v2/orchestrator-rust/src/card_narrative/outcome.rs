@@ -49,6 +49,8 @@ pub(super) struct ItemOutcome {
 #[serde(deny_unknown_fields)]
 pub(super) struct TurnOutcome {
     pub(super) card: CardOutcome,
+    #[serde(default, rename = "talkFrom", skip_serializing_if = "Option::is_none")]
+    pub(super) talk_from: Option<String>,
     pub(super) avatars: Vec<AvatarOutcome>,
     pub(super) items: Vec<ItemOutcome>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -127,6 +129,15 @@ pub(super) fn valid_outcome(outcome: &TurnOutcome) -> bool {
         // Any player avatar can act: a non-Vale local world opens at that
         // avatar's home with Vale nowhere in the scene (#1763).
         && (1..=8).contains(&outcome.avatars.len())
+        && outcome.talk_from.as_ref().is_none_or(|speaker| {
+            outcome.avatars.first().is_some_and(|listener| {
+                outcome.avatars.iter().any(|avatar| {
+                    &avatar.id == speaker
+                        && avatar.id != listener.id
+                        && avatar.location == listener.location
+                })
+            })
+        })
         && avatars.len() == outcome.avatars.len()
         && avatars.iter().all(|id| kind(id, "avatar"))
         && outcome.items.len() <= 24
