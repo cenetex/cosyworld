@@ -5,7 +5,7 @@ import { rarityForms, rarityPortraitAssets } from "./rarity-portraits.mjs";
 import { castCombatFacings, spearGuards } from "./cast-combat-art.mjs";
 import { sleepPortraitAssets } from "./sleep-portraits.mjs";
 import { tiresiasPortraitAssets, tiresiasCombatAssets, tiresiasRoadPortrait } from "./tiresias-art.mjs";
-import { playerShadeAssets } from "./player-fate-art.mjs";
+import { playerShadeAssets, underworldShadeAssets } from "./player-fate-art.mjs";
 import { oedipusPoseAssets } from "./oedipus-art.mjs";
 import audited from "./assets/sleep/audited-portraits.json" with { type: "json" };
 import { antigoneEpicAssets } from "./antigone-art.mjs";
@@ -18,6 +18,7 @@ const groups = {
     "assets/elysium/coordinate-008.webp",
     ...auditedFacing("right"),
     ...playerShadeAssets,
+    ...underworldShadeAssets,
     ...[
       "greek-story-aeschylus-prometheus-bound-first.png",
       "greek-story-aeschylus-prometheus-bound-second.png",

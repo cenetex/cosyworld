@@ -4,7 +4,6 @@ import { shuffleJourney } from "./journey-rooms.mjs";
 import { entityActive } from "../pack-registry.mjs";
 import { humanRoomAvailable } from "../human-cast.mjs";
 import { AJAX, ajaxCrossing } from "./ajax-grave.mjs";
-import { nameOf } from "./catalog.mjs";
 import { rootHolder } from "./items.mjs";
 import { runHash } from "../pack-rules.mjs";
 
@@ -31,17 +30,6 @@ export function riverVoyages(s, here, actor) {
   if (reservedFerry(s, actor))
     return routes.map(route => ({ ...route, phase: "reserved-ferry", label: "Take the seat reserved at Ajax’s grave" }));
   return s.items[FARE] && rootHolder(s, FARE) === actor && entityActive(s, FARE) ? routes : [];
-}
-
-export function ajaxReunion(s, shade) {
-  const gifts = shade === AJAX && ajaxCrossing(s);
-  if (!gifts?.fareBy) return null;
-  const loaf = gifts.breadBy ? `Ajax breaks the loaf ${nameOf(gifts.breadBy)} left at his grave and sets half aside.` : "";
-  if (!gifts.waterBy)
-    return [loaf, "Ajax touches his dry lips and cups his hand for water."].filter(Boolean).join(" ");
-  const water = `The water ${nameOf(gifts.waterBy)} poured at his grave has given Ajax his voice.`;
-  return loaf ? `${loaf} ${water} “Did the boy get his breakfast?”`
-    : `${water} He asks after his son.`;
 }
 
 const deceased = (s, id) => id === config?.shade

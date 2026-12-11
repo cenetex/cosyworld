@@ -1,5 +1,5 @@
 import { solarForm } from "./solar-forms.mjs";
-import { aetherShade, ajaxReunion, dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, questFactId, placeFactId, questText, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, revealed, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight } from "./rules.mjs";
+import { AJAX, aetherShade, ajaxOfferingReceipts, dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, questFactId, placeFactId, questText, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, revealed, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight } from "./rules.mjs";
 import { locationDaylight, nightLightDescription } from "./daylight.mjs";
 import { waySaid } from "./branch-ways.mjs";
 import {
@@ -492,9 +492,8 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
         ? { entries: [], retold: [] }
         : betweenUs(world, id, speakers, nameOf);
       const temperament = coordinateTemperament(world, id);
-      const reunion = id === shade && ajaxReunion(world, shade);
       const facts = [
-        ...(reunion ? [reunion] : []),
+        ...(id === AJAX && id === shade ? ajaxOfferingReceipts(world) : []),
         ...(glimpsed ? [glimpsed] : []),
         ...foresight(world, id, nameOf),
         ...(want ? [want] : []),

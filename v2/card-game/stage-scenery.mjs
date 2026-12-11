@@ -1,3 +1,4 @@
+import { showShade } from "./player-fate-art.mjs";
 import { isNight } from "./daylight.mjs";
 import {
   hasBrokenImage,
@@ -82,6 +83,7 @@ export function createStageScenery({
     if (isBrokenImage(figure)) retryBrokenImage(figure, source);
     else if (!sameImageSource(figure.getAttribute("src"), source))
       figure.src = source;
+    showShade(figure, world, stage.resident);
     figure.dataset.state = mood?.name || "present";
     figure.alt = coveredCards.has(stage.resident)
       ? "Someone"

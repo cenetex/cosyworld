@@ -1,4 +1,3 @@
-import { POLYNICES_GRAVE } from "./polynices-ritual.mjs";
 // Deterministic wilderness journeys, encounters, and loot.
 
 import { changeWatchHolder } from "./watch.mjs";
@@ -8,8 +7,8 @@ import {
 } from "./wilderness-spread.mjs";
 import { journeyRooms, wildernessCrossing, wildernessStarterDoor, wildernessStarterOrb } from "./journey-rooms.mjs";
 export { journeyRooms } from "./journey-rooms.mjs";
-import { AJAX, ajaxCrossing } from "./ajax-grave.mjs";
-import { FAR_BANK, FARE, LANDING, aetherJourney, aetherRoom, aetherShade, ajaxReunion, riverVoyages } from "./aether.mjs";
+import { ajaxCrossing } from "./ajax-grave.mjs";
+import { FAR_BANK, FARE, LANDING, aetherJourney, aetherRoom, aetherShade, riverVoyages } from "./aether.mjs";
 import { bringBack, gone, sendHome, usedUp, useUp } from "../item-use.mjs";
 import {
   controlledByHuman,
@@ -661,8 +660,6 @@ export function wildernessGateExits(s, place, actor) {
 
 export function wildernessScenery(s, place, actor) {
   const lines = [];
-  if (place === FAR_BANK && ajaxCrossing(s)?.fareBy)
-    lines.push("Ajax’s shield scored a half-circle in the silt. His tracks lead through the Aether Door to the Asphodel Meadow.");
   const rescue = rescueAt(s, actor);
   const leader = rescue?.owner ?? actor;
   const exp = activeExpedition(s, leader);
@@ -670,7 +667,8 @@ export function wildernessScenery(s, place, actor) {
     const layer = rescue ? rescueLayer(s, rescue) : currentExpeditionLayer(s, leader);
     if (layer && layer.room === place) {
       if (layer.kind === "shade") {
-        lines.push(shadeScenery(s, leader));
+        const present = shadeScenery(s, leader);
+        if (present) lines.push(present);
       } else if (layer.kind === "exit") {
         lines.push(`Depth ${layer.depth} — the way out of the wilderness.`);
       } else if (!layer.monsterCleared) {
@@ -838,10 +836,9 @@ function journeyPlays(s, actor, offer, towardLight) {
     if (voyage?.from === FAR_BANK && currentExpeditionLayer(s, actor)?.room === here) {
       const shade = aetherShade(s, actor);
       if (shade) {
-        const grave = s.actors[shade].fate?.place ?? POLYNICES_GRAVE;
         options.push({
           ...offer("talk", actor, null, shade,
-            ajaxReunion(s, shade) ?? `${nameOf(shade)} remembers the earth of ${nameOf(grave)}.`, [shade]),
+            `${nameOf(actor)} talks with ${nameOf(shade)}.`, [shade]),
           phase: "hear-shade", label: `Talk with ${nameOf(shade)}`,
         });
       }
@@ -949,15 +946,14 @@ function journeyPlays(s, actor, offer, towardLight) {
 
 function shadeScenery(s, traveler) {
   const shade = aetherShade(s, traveler);
-  const gifts = shade === AJAX && ajaxCrossing(s);
-  if (gifts?.fareBy)
-    return gifts.breadBy ? `Ajax waits under the olive tree with the loaf ${nameOf(gifts.breadBy)} left at his grave.`
-      : "Ajax waits beneath the olive tree in the asphodel.";
-  return shade ? `${nameOf(shade)} waits in the mist.` : "Silhouettes pass in the mist.";
+  return shade ? `${nameOf(shade)} is here.` : "";
 }
 
 function arriveAtStop(s, actor, layer) {
-  if (layer.kind === "shade") return ` ${shadeScenery(s, actor)}`;
+  if (layer.kind === "shade") {
+    const arrival = shadeScenery(s, actor);
+    return arrival ? ` ${arrival}` : "";
+  }
   if (layer.kind === "item" || layer.kind === "exit") {
     layer.monsterCleared = true;
     const found = revealClearingLoot(s, layer, actor, activeExpedition(s, actor)?.boost);
@@ -981,7 +977,7 @@ export function applyWildernessAction(s, a, { transfer }) {
   if (a.phase === "reserved-ferry") {
     ajaxCrossing(s).boarded = true;
     moveActor(s, actor, FAR_BANK);
-    return `${who} takes the seat reserved at Ajax’s grave. At the far mooring a shield mark points toward the Asphodel Meadow.`;
+    return `${who} takes the reserved ferry to ${nameOf(FAR_BANK)}.`;
   }
   if (a.phase === "pay-ferry") {
     scatterOffering(s, FARE, actor);

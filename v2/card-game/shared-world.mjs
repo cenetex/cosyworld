@@ -1,3 +1,4 @@
+import { aetherShade } from "./world/aether.mjs";
 import { isArcanum } from "./world/arcana-record.mjs";
 import { settleLamp } from "./lamp-state.mjs";
 import {
@@ -335,7 +336,9 @@ export function dispatchShared(request) {
       request.lines.length > 4
     )
       throw new Error("An exchange needs one to four lines.");
-    const room = request.room || world.actors[actor].place;
+    const here = world.actors[actor].place;
+    const room = request.room || here;
+    const shade = aetherShade(world, actor);
     if (!places[room]) throw new Error("Choose a real room.");
     const voices = [
       ...(world.speechVoices?.[actor] ??
@@ -355,6 +358,7 @@ export function dispatchShared(request) {
     )
       throw new Error("Keep each reflection with its saved speaker.");
     applySharedReflections(world, request.entries || []);
+    const cast = shade && room === here ? dialogueCast(world).present : null;
     const lines = [];
     for (const line of request.lines) {
       const scenic = line.actorId == null && line.entityId === room;
@@ -367,7 +371,7 @@ export function dispatchShared(request) {
       if (
         (!scenic &&
           (!speaker ||
-            world.actors[speaker].place !== room ||
+            (speaker === shade ? here : world.actors[speaker].place) !== room ||
             // Every avatar in a shared world is present or a resident.
             (humanAvatar(speaker) &&
               !world.presentActors.includes(speaker) &&
@@ -390,6 +394,7 @@ export function dispatchShared(request) {
         actorId: speaker,
         entityId: scenic ? room : speaker,
         locationId: room,
+        ...(cast && { cast }),
         ...(typed && { elysiumName: line.elysiumName }),
       });
       const spoken = world.log.at(-1);
