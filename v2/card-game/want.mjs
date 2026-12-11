@@ -862,6 +862,8 @@ export function completeCall(s, owner, by, api) {
   }
   return true;
 }
+const handedOver = (action, card) =>
+  card.kind !== "item" || Boolean(card.step) || matchesWantedItem(card, action.item);
 // A refused gift or trade meets nothing, and a handover under pressure is no
 // help. A plain Give earns trust in `trustGiver`.
 function helped(s, owner, api, action, met, card, beforeXp = s.actors[owner]?.xp ?? 0) {
@@ -873,7 +875,7 @@ function helped(s, owner, api, action, met, card, beforeXp = s.actors[owner]?.xp
     api.player(owner)
   )
     return;
-  if (api.player(helper)) credit(s, owner, helper, api, met, card);
+  if (api.player(helper) && handedOver(action, card)) credit(s, owner, helper, api, met, card);
   if (!own && api.player(helper) && !humanAvatarIds.includes(helper) && !h.fate) {
     grantTieredLevels(s, helper, questTierOf(s, card, owner));
   }

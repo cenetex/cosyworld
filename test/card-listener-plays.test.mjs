@@ -12,9 +12,7 @@ import {
   encodeSave,
   legalActions,
   play,
-  wantAPI,
 } from "../v2/card-game/world.mjs";
-import { closedKey } from "../v2/card-game/want.mjs";
 
 const codec = { encode: encodeSave, read: decodeSave };
 const reload = (world) => decodeSave(encodeSave(world));
@@ -53,7 +51,6 @@ function states(seed) {
   out.crossed = world = act(world, (a) => a.kind === "move" && a.target === "station");
   expect(world.actors.listener.place).toBe("pond");
   world.actors.moth.trust.vale = 2;
-  world.actors.vale.closed = { "quest:from:moth": [0, closedKey(wantAPI(world).card("moth", world.actors.moth.want))] };
   world.actors.vale.arcana.dreamt = true;
   out.met = world = act(world, (a) => a.kind === "accompany" && a.target === "moth" && a.destination === "pond");
   expect(world.actors.vale.place).toBe("pond");

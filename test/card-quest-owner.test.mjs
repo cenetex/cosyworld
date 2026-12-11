@@ -50,4 +50,21 @@ describe("a resident's card completed by a player", () => {
     ]);
     expect(recordOf(s, "vale")).toMatchObject({ questCount: 1 });
   });
+
+  it("gives no credit to a player who only escorts the owner while it lights the lamp it took", () => {
+    const s = createWorld();
+    for (const id of ["vale", "moth"]) s.actors[id].place = "station";
+    s.items.lamp.holder = "moth";
+    s.actors.moth.heldItem = "lamp";
+    s.actors.moth.trust.vale = 2;
+    const next = act(
+      s,
+      (a) => a.kind === "accompany" && a.target === "moth" && a.destination === "pond",
+    );
+    expect(next.actors.moth.place).toBe("pond");
+    expect(next.items.lamp).toMatchObject({ holder: "moth", lit: true });
+    expect(met(next).map((e) => [e.actorId, e.ownerId])).toEqual([["moth", "moth"]]);
+    expect(recordOf(next, "vale").questCount ?? 0).toBe(0);
+    expect(next.actors.vale.closed?.["quest:from:moth"]).toBeUndefined();
+  });
 });
