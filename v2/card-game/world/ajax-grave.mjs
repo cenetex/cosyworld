@@ -1,10 +1,11 @@
 import ritualContent from "../polynices.json" with { type: "json" };
 import { controlledByHuman, currentActor, humanAvatar } from "../human-cast.mjs";
-import { packThings } from "../pack-registry.mjs";
+import { packPeople, packThings } from "../pack-registry.mjs";
 import { nameOf } from "./catalog.mjs";
 
-const { actor: AJAX, grave: AJAX_GRAVE, offerings = {} } = ritualContent?.ajax ?? {};
-export { AJAX, AJAX_GRAVE };
+const { actor: AJAX, offerings = {} } = ritualContent?.ajax ?? {};
+export { AJAX };
+export const AJAX_GRAVE = packPeople[AJAX]?.burialPlace;
 const giftFor = (item) => offerings[packThings[item]?.type ?? item];
 
 export function ajaxBuriedAtGrave(s) {

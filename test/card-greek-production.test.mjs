@@ -285,7 +285,7 @@ describe("the chains are plain pack data", () => {
   it("uses up the one Linen at every burial but Polynices's Black cloth shroud", () => {
     const uses = (id) => pack.choices.find((c) => c.id === id).effects
       .filter((e) => e.kind === "retire_item").map((e) => [e.item, Boolean(e.forGood)]);
-    for (const id of ["greek-ajax-bury-public", "greek-ajax-bury-household", "greek-ajax-bury-appeal",
+    for (const id of ["greek-ajax-bury", "greek-ajax-bury-public", "greek-ajax-bury-household", "greek-ajax-bury-appeal",
       "greek-shroud-jocasta", "greek-shroud-polynices-woven",
       "greek-story-euripides-trojan-women-first-answer", "greek-story-euripides-trojan-women-second-answer",
       "greek-story-euripides-alcestis-first-answer"])

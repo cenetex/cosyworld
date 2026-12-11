@@ -159,6 +159,11 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     relocateAcademyResidents(s);
   const greekRevision = s.packs?.["greek-drama"]?.revision;
   if (reworked.has("greek-drama")) {
+    const ajax = s.actors?.["greek-ajax"], grave = packEntity("greek-ajax")?.burialPlace;
+    if (greekRevision < 117 && grave && ajax?.fate?.state === "grave" &&
+        ajax.fate.place === "greek-ajax-household" && ajax.place === ajax.fate.place) {
+      ajax.place = ajax.fate.place = ajax.fate.home = grave;
+    }
     if (greekRevision < 113 && !packEntity(VOTIVE_SPEAR)) retireVotiveSpear(s);
     migratePressGoals(s, greekRevision);
     const restore = greekRevision < 43 ? releaseGreekStaples(s) : [];

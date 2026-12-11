@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 116,
+  "revision": 117,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -7124,20 +7124,30 @@
               "atom": "choice(key=greek-ajax-route,value=public)"
             },
             {
-              "op": "atom",
-              "atom": "flag(key=greek-ajax-grave-prepared,value=true)"
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "holding(item=greek-shelter-blanket,role=actor)"
+                }
+              ]
             },
             {
-              "op": "atom",
-              "atom": "flag(key=greek-ajax-cloth-laid,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
-            },
-            {
-              "op": "atom",
-              "atom": "item_at(item=greek-ajax-tools,place=greek-ajax-grave)"
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "item_at(item=greek-ajax-tools,place=greek-ajax-grave)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "holding(item=greek-ajax-tools,role=actor)"
+                }
+              ]
             },
             {
               "op": "atom",
@@ -7145,17 +7155,17 @@
             }
           ]
         },
-        "words": "Ajax is a shade and greek-ajax-open is set and greek-ajax-route chosen as public and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and Linen lies at Ajax’s Grave and The Camp’s Grave Tools lies at Ajax’s Grave and greek-ajax-buried is not set",
-        "ids": "greek-ajax is a shade and greek-ajax-open is set and greek-ajax-route chosen as public and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and greek-shelter-blanket lies at greek-ajax-grave and greek-ajax-tools lies at greek-ajax-grave and greek-ajax-buried is not set",
+        "words": "Ajax is a shade and greek-ajax-open is set and greek-ajax-route chosen as public and (Linen lies at Ajax’s Grave or the traveler holds Linen) and (The Camp’s Grave Tools lies at Ajax’s Grave or the traveler holds The Camp’s Grave Tools) and greek-ajax-buried is not set",
+        "ids": "greek-ajax is a shade and greek-ajax-open is set and greek-ajax-route chosen as public and (greek-shelter-blanket lies at greek-ajax-grave or the traveler holds greek-shelter-blanket) and (greek-ajax-tools lies at greek-ajax-grave or the traveler holds greek-ajax-tools) and greek-ajax-buried is not set",
         "latch": [
           "choice(key=greek-ajax-route,value=public)",
           "flag(key=greek-ajax-buried,value=false)",
-          "flag(key=greek-ajax-cloth-laid,value=true)",
-          "flag(key=greek-ajax-grave-prepared,value=true)",
           "flag(key=greek-ajax-open,value=true)"
         ],
         "live": [
           "fate(actor=greek-ajax,state=shade)",
+          "holding(item=greek-ajax-tools,role=actor)",
+          "holding(item=greek-shelter-blanket,role=actor)",
           "item_at(item=greek-ajax-tools,place=greek-ajax-grave)",
           "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
         ],
@@ -7166,18 +7176,14 @@
             "greek-ajax-deliver-shield",
             "greek-ajax-hear-plea",
             "greek-ajax-invitation",
-            "greek-ajax-lay-cloth",
             "greek-ajax-learn-shield-odysseus",
             "greek-ajax-learn-shield-tecmessa",
-            "greek-ajax-learn-shield-teucer",
-            "greek-ajax-prepare-grave"
+            "greek-ajax-learn-shield-teucer"
           ],
           "choice": [
             "greek-ajax-route=public"
           ],
           "flag": [
-            "greek-ajax-cloth-laid",
-            "greek-ajax-grave-prepared",
             "greek-ajax-open",
             "greek-ajax-plea-delivered",
             "greek-ajax-plea-heard",
@@ -7207,7 +7213,7 @@
         },
         "at": "greek-ajax-grave",
         "subject": "greek-ajax-grave",
-        "on": "wait",
+        "on": "bury",
         "sets": [
           "greek-ajax-buried"
         ],
@@ -7250,6 +7256,7 @@
         "live": [],
         "prerequisites": {
           "act": [
+            "greek-ajax-bury",
             "greek-ajax-bury-appeal",
             "greek-ajax-bury-household",
             "greek-ajax-bury-public",
@@ -7260,11 +7267,9 @@
             "greek-ajax-deliver-shield",
             "greek-ajax-hear-plea",
             "greek-ajax-invitation",
-            "greek-ajax-lay-cloth",
             "greek-ajax-learn-shield-odysseus",
             "greek-ajax-learn-shield-tecmessa",
             "greek-ajax-learn-shield-teucer",
-            "greek-ajax-prepare-grave",
             "greek-ajax-witness-appeal"
           ],
           "choice": [
@@ -7276,8 +7281,6 @@
           "flag": [
             "greek-ajax-appeal-witnessed",
             "greek-ajax-buried",
-            "greek-ajax-cloth-laid",
-            "greek-ajax-grave-prepared",
             "greek-ajax-open",
             "greek-ajax-plea-delivered",
             "greek-ajax-plea-heard",
@@ -7351,6 +7354,7 @@
         "live": [],
         "prerequisites": {
           "act": [
+            "greek-ajax-bury",
             "greek-ajax-bury-appeal",
             "greek-ajax-bury-household",
             "greek-ajax-bury-public",
@@ -7361,11 +7365,9 @@
             "greek-ajax-deliver-shield",
             "greek-ajax-hear-plea",
             "greek-ajax-invitation",
-            "greek-ajax-lay-cloth",
             "greek-ajax-learn-shield-odysseus",
             "greek-ajax-learn-shield-tecmessa",
             "greek-ajax-learn-shield-teucer",
-            "greek-ajax-prepare-grave",
             "greek-ajax-record-appeal",
             "greek-ajax-record-household",
             "greek-ajax-record-public",
@@ -7383,8 +7385,6 @@
             "greek-ajax-account-ready",
             "greek-ajax-appeal-witnessed",
             "greek-ajax-buried",
-            "greek-ajax-cloth-laid",
-            "greek-ajax-grave-prepared",
             "greek-ajax-open",
             "greek-ajax-plea-delivered",
             "greek-ajax-plea-heard",
@@ -7445,20 +7445,30 @@
               "atom": "choice(key=greek-ajax-route,value=household)"
             },
             {
-              "op": "atom",
-              "atom": "flag(key=greek-ajax-grave-prepared,value=true)"
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "holding(item=greek-shelter-blanket,role=actor)"
+                }
+              ]
             },
             {
-              "op": "atom",
-              "atom": "flag(key=greek-ajax-cloth-laid,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
-            },
-            {
-              "op": "atom",
-              "atom": "item_at(item=greek-ajax-tools,place=greek-ajax-grave)"
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "item_at(item=greek-ajax-tools,place=greek-ajax-grave)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "holding(item=greek-ajax-tools,role=actor)"
+                }
+              ]
             },
             {
               "op": "atom",
@@ -7466,17 +7476,17 @@
             }
           ]
         },
-        "words": "Ajax is a shade and greek-ajax-open is set and greek-ajax-route chosen as household and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and Linen lies at Ajax’s Grave and The Camp’s Grave Tools lies at Ajax’s Grave and greek-ajax-buried is not set",
-        "ids": "greek-ajax is a shade and greek-ajax-open is set and greek-ajax-route chosen as household and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and greek-shelter-blanket lies at greek-ajax-grave and greek-ajax-tools lies at greek-ajax-grave and greek-ajax-buried is not set",
+        "words": "Ajax is a shade and greek-ajax-open is set and greek-ajax-route chosen as household and (Linen lies at Ajax’s Grave or the traveler holds Linen) and (The Camp’s Grave Tools lies at Ajax’s Grave or the traveler holds The Camp’s Grave Tools) and greek-ajax-buried is not set",
+        "ids": "greek-ajax is a shade and greek-ajax-open is set and greek-ajax-route chosen as household and (greek-shelter-blanket lies at greek-ajax-grave or the traveler holds greek-shelter-blanket) and (greek-ajax-tools lies at greek-ajax-grave or the traveler holds greek-ajax-tools) and greek-ajax-buried is not set",
         "latch": [
           "choice(key=greek-ajax-route,value=household)",
           "flag(key=greek-ajax-buried,value=false)",
-          "flag(key=greek-ajax-cloth-laid,value=true)",
-          "flag(key=greek-ajax-grave-prepared,value=true)",
           "flag(key=greek-ajax-open,value=true)"
         ],
         "live": [
           "fate(actor=greek-ajax,state=shade)",
+          "holding(item=greek-ajax-tools,role=actor)",
+          "holding(item=greek-shelter-blanket,role=actor)",
           "item_at(item=greek-ajax-tools,place=greek-ajax-grave)",
           "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
         ],
@@ -7487,18 +7497,14 @@
             "greek-ajax-deliver-shield",
             "greek-ajax-hear-plea",
             "greek-ajax-invitation",
-            "greek-ajax-lay-cloth",
             "greek-ajax-learn-shield-odysseus",
             "greek-ajax-learn-shield-tecmessa",
-            "greek-ajax-learn-shield-teucer",
-            "greek-ajax-prepare-grave"
+            "greek-ajax-learn-shield-teucer"
           ],
           "choice": [
             "greek-ajax-route=household"
           ],
           "flag": [
-            "greek-ajax-cloth-laid",
-            "greek-ajax-grave-prepared",
             "greek-ajax-open",
             "greek-ajax-plea-delivered",
             "greek-ajax-plea-heard",
@@ -7528,7 +7534,7 @@
         },
         "at": "greek-ajax-grave",
         "subject": "greek-ajax-grave",
-        "on": "wait",
+        "on": "bury",
         "sets": [
           "greek-ajax-buried"
         ],
@@ -7571,6 +7577,7 @@
         "live": [],
         "prerequisites": {
           "act": [
+            "greek-ajax-bury",
             "greek-ajax-bury-appeal",
             "greek-ajax-bury-household",
             "greek-ajax-bury-public",
@@ -7581,11 +7588,9 @@
             "greek-ajax-deliver-shield",
             "greek-ajax-hear-plea",
             "greek-ajax-invitation",
-            "greek-ajax-lay-cloth",
             "greek-ajax-learn-shield-odysseus",
             "greek-ajax-learn-shield-tecmessa",
             "greek-ajax-learn-shield-teucer",
-            "greek-ajax-prepare-grave",
             "greek-ajax-witness-appeal"
           ],
           "choice": [
@@ -7597,8 +7602,6 @@
           "flag": [
             "greek-ajax-appeal-witnessed",
             "greek-ajax-buried",
-            "greek-ajax-cloth-laid",
-            "greek-ajax-grave-prepared",
             "greek-ajax-open",
             "greek-ajax-plea-delivered",
             "greek-ajax-plea-heard",
@@ -7672,6 +7675,7 @@
         "live": [],
         "prerequisites": {
           "act": [
+            "greek-ajax-bury",
             "greek-ajax-bury-appeal",
             "greek-ajax-bury-household",
             "greek-ajax-bury-public",
@@ -7682,11 +7686,9 @@
             "greek-ajax-deliver-shield",
             "greek-ajax-hear-plea",
             "greek-ajax-invitation",
-            "greek-ajax-lay-cloth",
             "greek-ajax-learn-shield-odysseus",
             "greek-ajax-learn-shield-tecmessa",
             "greek-ajax-learn-shield-teucer",
-            "greek-ajax-prepare-grave",
             "greek-ajax-record-appeal",
             "greek-ajax-record-household",
             "greek-ajax-record-public",
@@ -7704,8 +7706,6 @@
             "greek-ajax-account-ready",
             "greek-ajax-appeal-witnessed",
             "greek-ajax-buried",
-            "greek-ajax-cloth-laid",
-            "greek-ajax-grave-prepared",
             "greek-ajax-open",
             "greek-ajax-plea-delivered",
             "greek-ajax-plea-heard",
@@ -7766,20 +7766,30 @@
               "atom": "choice(key=greek-ajax-route,value=appeal)"
             },
             {
-              "op": "atom",
-              "atom": "flag(key=greek-ajax-grave-prepared,value=true)"
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "holding(item=greek-shelter-blanket,role=actor)"
+                }
+              ]
             },
             {
-              "op": "atom",
-              "atom": "flag(key=greek-ajax-cloth-laid,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
-            },
-            {
-              "op": "atom",
-              "atom": "item_at(item=greek-ajax-tools,place=greek-ajax-grave)"
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "item_at(item=greek-ajax-tools,place=greek-ajax-grave)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "holding(item=greek-ajax-tools,role=actor)"
+                }
+              ]
             },
             {
               "op": "atom",
@@ -7791,18 +7801,18 @@
             }
           ]
         },
-        "words": "Ajax is a shade and greek-ajax-open is set and greek-ajax-route chosen as appeal and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and Linen lies at Ajax’s Grave and The Camp’s Grave Tools lies at Ajax’s Grave and greek-ajax-buried is not set and greek-ajax-appeal-witnessed is set",
-        "ids": "greek-ajax is a shade and greek-ajax-open is set and greek-ajax-route chosen as appeal and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and greek-shelter-blanket lies at greek-ajax-grave and greek-ajax-tools lies at greek-ajax-grave and greek-ajax-buried is not set and greek-ajax-appeal-witnessed is set",
+        "words": "Ajax is a shade and greek-ajax-open is set and greek-ajax-route chosen as appeal and (Linen lies at Ajax’s Grave or the traveler holds Linen) and (The Camp’s Grave Tools lies at Ajax’s Grave or the traveler holds The Camp’s Grave Tools) and greek-ajax-buried is not set and greek-ajax-appeal-witnessed is set",
+        "ids": "greek-ajax is a shade and greek-ajax-open is set and greek-ajax-route chosen as appeal and (greek-shelter-blanket lies at greek-ajax-grave or the traveler holds greek-shelter-blanket) and (greek-ajax-tools lies at greek-ajax-grave or the traveler holds greek-ajax-tools) and greek-ajax-buried is not set and greek-ajax-appeal-witnessed is set",
         "latch": [
           "choice(key=greek-ajax-route,value=appeal)",
           "flag(key=greek-ajax-appeal-witnessed,value=true)",
           "flag(key=greek-ajax-buried,value=false)",
-          "flag(key=greek-ajax-cloth-laid,value=true)",
-          "flag(key=greek-ajax-grave-prepared,value=true)",
           "flag(key=greek-ajax-open,value=true)"
         ],
         "live": [
           "fate(actor=greek-ajax,state=shade)",
+          "holding(item=greek-ajax-tools,role=actor)",
+          "holding(item=greek-shelter-blanket,role=actor)",
           "item_at(item=greek-ajax-tools,place=greek-ajax-grave)",
           "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
         ],
@@ -7813,11 +7823,9 @@
             "greek-ajax-deliver-shield",
             "greek-ajax-hear-plea",
             "greek-ajax-invitation",
-            "greek-ajax-lay-cloth",
             "greek-ajax-learn-shield-odysseus",
             "greek-ajax-learn-shield-tecmessa",
             "greek-ajax-learn-shield-teucer",
-            "greek-ajax-prepare-grave",
             "greek-ajax-witness-appeal"
           ],
           "choice": [
@@ -7825,8 +7833,6 @@
           ],
           "flag": [
             "greek-ajax-appeal-witnessed",
-            "greek-ajax-cloth-laid",
-            "greek-ajax-grave-prepared",
             "greek-ajax-open",
             "greek-ajax-plea-delivered",
             "greek-ajax-plea-heard",
@@ -7856,7 +7862,7 @@
         },
         "at": "greek-ajax-grave",
         "subject": "greek-ajax-grave",
-        "on": "wait",
+        "on": "bury",
         "sets": [
           "greek-ajax-buried"
         ],
@@ -7864,6 +7870,86 @@
         "chooses": [
           "greek-ajax-ending=appeal"
         ],
+        "gives": [],
+        "retires": [
+          "greek-shelter-blanket"
+        ]
+      },
+      {
+        "id": "act:greek-ajax-bury",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "fate(actor=greek-ajax,state=shade)"
+            },
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "holding(item=greek-shelter-blanket,role=actor)"
+                }
+              ]
+            },
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "item_at(item=greek-ajax-tools,place=greek-ajax-grave)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "holding(item=greek-ajax-tools,role=actor)"
+                }
+              ]
+            }
+          ]
+        },
+        "words": "Ajax is a shade and (Linen lies at Ajax’s Grave or the traveler holds Linen) and (The Camp’s Grave Tools lies at Ajax’s Grave or the traveler holds The Camp’s Grave Tools)",
+        "ids": "greek-ajax is a shade and (greek-shelter-blanket lies at greek-ajax-grave or the traveler holds greek-shelter-blanket) and (greek-ajax-tools lies at greek-ajax-grave or the traveler holds greek-ajax-tools)",
+        "latch": [],
+        "live": [
+          "fate(actor=greek-ajax,state=shade)",
+          "holding(item=greek-ajax-tools,role=actor)",
+          "holding(item=greek-shelter-blanket,role=actor)",
+          "item_at(item=greek-ajax-tools,place=greek-ajax-grave)",
+          "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-ajax-invitation"
+          ],
+          "flag": [
+            "greek-ajax-open"
+          ],
+          "item": [
+            "greek-ajax-tools",
+            "greek-shelter-blanket",
+            "greek-wool-fillets"
+          ],
+          "place": [
+            "greek-ajax-grave"
+          ],
+          "resident": [
+            "greek-ajax"
+          ]
+        },
+        "at": "greek-ajax-grave",
+        "subject": "greek-ajax-grave",
+        "on": "bury",
+        "sets": [
+          "greek-ajax-buried"
+        ],
+        "clears": [],
+        "chooses": [],
         "gives": [],
         "retires": [
           "greek-shelter-blanket"
@@ -7899,6 +7985,7 @@
         "live": [],
         "prerequisites": {
           "act": [
+            "greek-ajax-bury",
             "greek-ajax-bury-appeal",
             "greek-ajax-bury-household",
             "greek-ajax-bury-public",
@@ -7909,11 +7996,9 @@
             "greek-ajax-deliver-shield",
             "greek-ajax-hear-plea",
             "greek-ajax-invitation",
-            "greek-ajax-lay-cloth",
             "greek-ajax-learn-shield-odysseus",
             "greek-ajax-learn-shield-tecmessa",
             "greek-ajax-learn-shield-teucer",
-            "greek-ajax-prepare-grave",
             "greek-ajax-witness-appeal"
           ],
           "choice": [
@@ -7925,8 +8010,6 @@
           "flag": [
             "greek-ajax-appeal-witnessed",
             "greek-ajax-buried",
-            "greek-ajax-cloth-laid",
-            "greek-ajax-grave-prepared",
             "greek-ajax-open",
             "greek-ajax-plea-delivered",
             "greek-ajax-plea-heard",
@@ -8000,6 +8083,7 @@
         "live": [],
         "prerequisites": {
           "act": [
+            "greek-ajax-bury",
             "greek-ajax-bury-appeal",
             "greek-ajax-bury-household",
             "greek-ajax-bury-public",
@@ -8010,11 +8094,9 @@
             "greek-ajax-deliver-shield",
             "greek-ajax-hear-plea",
             "greek-ajax-invitation",
-            "greek-ajax-lay-cloth",
             "greek-ajax-learn-shield-odysseus",
             "greek-ajax-learn-shield-tecmessa",
             "greek-ajax-learn-shield-teucer",
-            "greek-ajax-prepare-grave",
             "greek-ajax-record-appeal",
             "greek-ajax-record-household",
             "greek-ajax-record-public",
@@ -8032,8 +8114,6 @@
             "greek-ajax-account-ready",
             "greek-ajax-appeal-witnessed",
             "greek-ajax-buried",
-            "greek-ajax-cloth-laid",
-            "greek-ajax-grave-prepared",
             "greek-ajax-open",
             "greek-ajax-plea-delivered",
             "greek-ajax-plea-heard",
@@ -16337,19 +16417,15 @@
             "greek-ajax-deliver-shield",
             "greek-ajax-hear-plea",
             "greek-ajax-invitation",
-            "greek-ajax-lay-cloth",
             "greek-ajax-learn-shield-odysseus",
             "greek-ajax-learn-shield-tecmessa",
-            "greek-ajax-learn-shield-teucer",
-            "greek-ajax-prepare-grave"
+            "greek-ajax-learn-shield-teucer"
           ],
           "choice": [
             "greek-ajax-ending=household",
             "greek-ajax-route=household"
           ],
           "flag": [
-            "greek-ajax-cloth-laid",
-            "greek-ajax-grave-prepared",
             "greek-ajax-open",
             "greek-ajax-plea-delivered",
             "greek-ajax-plea-heard",
@@ -19268,19 +19344,15 @@
             "greek-ajax-deliver-shield",
             "greek-ajax-hear-plea",
             "greek-ajax-invitation",
-            "greek-ajax-lay-cloth",
             "greek-ajax-learn-shield-odysseus",
             "greek-ajax-learn-shield-tecmessa",
-            "greek-ajax-learn-shield-teucer",
-            "greek-ajax-prepare-grave"
+            "greek-ajax-learn-shield-teucer"
           ],
           "choice": [
             "greek-ajax-ending=public",
             "greek-ajax-route=public"
           ],
           "flag": [
-            "greek-ajax-cloth-laid",
-            "greek-ajax-grave-prepared",
             "greek-ajax-open",
             "greek-ajax-plea-delivered",
             "greek-ajax-plea-heard",
@@ -20311,6 +20383,7 @@
       "greek-ajax-buried": {
         "kind": "latch",
         "setBy": [
+          "act:greek-ajax-bury",
           "act:greek-ajax-bury-appeal",
           "act:greek-ajax-bury-household",
           "act:greek-ajax-bury-public"
@@ -20343,25 +20416,9 @@
           "act:greek-ajax-lay-cloth"
         ],
         "clearedBy": [],
-        "readBy": [
-          "act:greek-ajax-bury-appeal",
-          "act:greek-ajax-bury-household",
-          "act:greek-ajax-bury-public"
-        ],
+        "readBy": [],
         "gates": [],
-        "acts": [
-          "act:greek-ajax-bury-public",
-          "act:greek-ajax-record-public",
-          "act:greek-ajax-return-public",
-          "act:greek-ajax-bury-household",
-          "act:greek-ajax-record-household",
-          "act:greek-ajax-return-household",
-          "act:greek-ajax-bury-appeal",
-          "act:greek-ajax-record-appeal",
-          "act:greek-ajax-return-appeal",
-          "act:greek-ajax-household-receives-traveler",
-          "act:greek-ajax-public-vigil-bread-supply"
-        ]
+        "acts": []
       },
       "greek-ajax-grave-prepared": {
         "kind": "latch",
@@ -20370,25 +20427,11 @@
         ],
         "clearedBy": [],
         "readBy": [
-          "act:greek-ajax-bury-appeal",
-          "act:greek-ajax-bury-household",
-          "act:greek-ajax-bury-public",
           "act:greek-ajax-lay-cloth"
         ],
         "gates": [],
         "acts": [
-          "act:greek-ajax-lay-cloth",
-          "act:greek-ajax-bury-public",
-          "act:greek-ajax-record-public",
-          "act:greek-ajax-return-public",
-          "act:greek-ajax-bury-household",
-          "act:greek-ajax-record-household",
-          "act:greek-ajax-return-household",
-          "act:greek-ajax-bury-appeal",
-          "act:greek-ajax-record-appeal",
-          "act:greek-ajax-return-appeal",
-          "act:greek-ajax-household-receives-traveler",
-          "act:greek-ajax-public-vigil-bread-supply"
+          "act:greek-ajax-lay-cloth"
         ]
       },
       "greek-ajax-open": {
@@ -20456,6 +20499,7 @@
           "act:greek-ajax-record-household",
           "act:greek-ajax-return-household",
           "act:greek-ajax-bury-appeal",
+          "act:greek-ajax-bury",
           "act:greek-ajax-record-appeal",
           "act:greek-ajax-return-appeal",
           "act:greek-ajax-household-receives-traveler",
@@ -22640,6 +22684,7 @@
         "name": "Linen",
         "holder": "greek-piraeus",
         "consumedBy": [
+          "greek-ajax-bury",
           "greek-ajax-bury-appeal",
           "greek-ajax-bury-household",
           "greek-ajax-bury-public",
@@ -22654,6 +22699,7 @@
           "greek-story-euripides-trojan-women-second-answer"
         ],
         "readBy": [
+          "act:greek-ajax-bury",
           "act:greek-ajax-bury-appeal",
           "act:greek-ajax-bury-household",
           "act:greek-ajax-bury-public",
@@ -22691,6 +22737,7 @@
         "holder": "greek-greek-camp",
         "consumedBy": [],
         "readBy": [
+          "act:greek-ajax-bury",
           "act:greek-ajax-bury-appeal",
           "act:greek-ajax-bury-household",
           "act:greek-ajax-bury-public",
@@ -23213,11 +23260,16 @@
         "place:greek-argos-tomb",
         "resident:greek-argos-tomb"
       ],
+      "act:greek-ajax-bury": [
+        "item:greek-ajax-tools",
+        "item:greek-shelter-blanket",
+        "place:greek-ajax-grave",
+        "resident:greek-ajax",
+        "resident:greek-ajax-grave"
+      ],
       "act:greek-ajax-bury-appeal": [
         "choice:greek-ajax-route=appeal",
         "flag:greek-ajax-appeal-witnessed",
-        "flag:greek-ajax-cloth-laid",
-        "flag:greek-ajax-grave-prepared",
         "flag:greek-ajax-open",
         "item:greek-ajax-tools",
         "item:greek-shelter-blanket",
@@ -23227,8 +23279,6 @@
       ],
       "act:greek-ajax-bury-household": [
         "choice:greek-ajax-route=household",
-        "flag:greek-ajax-cloth-laid",
-        "flag:greek-ajax-grave-prepared",
         "flag:greek-ajax-open",
         "item:greek-ajax-tools",
         "item:greek-shelter-blanket",
@@ -23238,8 +23288,6 @@
       ],
       "act:greek-ajax-bury-public": [
         "choice:greek-ajax-route=public",
-        "flag:greek-ajax-cloth-laid",
-        "flag:greek-ajax-grave-prepared",
         "flag:greek-ajax-open",
         "item:greek-ajax-tools",
         "item:greek-shelter-blanket",
@@ -24916,6 +24964,7 @@
         "act:greek-ajax-witness-appeal"
       ],
       "flag:greek-ajax-buried": [
+        "act:greek-ajax-bury",
         "act:greek-ajax-bury-appeal",
         "act:greek-ajax-bury-household",
         "act:greek-ajax-bury-public"
@@ -26441,11 +26490,6 @@
       "class": "latch",
       "words": "greek-ajax-buried is set"
     },
-    "flag(key=greek-ajax-cloth-laid,value=true)": {
-      "kind": "flag",
-      "class": "latch",
-      "words": "greek-ajax-cloth-laid is set"
-    },
     "flag(key=greek-ajax-grave-prepared,value=true)": {
       "kind": "flag",
       "class": "latch",
@@ -27025,6 +27069,11 @@
       "kind": "holding",
       "class": "live",
       "words": "the traveler holds greek-ajax-shield"
+    },
+    "holding(item=greek-ajax-tools,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds greek-ajax-tools"
     },
     "holding(item=greek-antigone-grave-honey,role=actor)": {
       "kind": "holding",

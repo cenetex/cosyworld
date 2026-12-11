@@ -28,7 +28,7 @@ export function ajaxChoice(world, id) {
   const item =
     on === "give" ? requires.find((c) => c.kind === "holding").item : null;
   const fields =
-    on === "give" ? { item, target } : on === "talk" ? { target } : {};
+    on === "give" ? { item, target } : on === "talk" ? { target } : on === "bury" ? { choiceId } : {};
   if (target === ODYSSEUS) world = bringOdysseus(world);
   if (on === "give" || on === "talk") {
     const canAct = () => legalActions(world).some((action) =>
@@ -154,8 +154,7 @@ export function ajaxGrave(route = "public", witness = true) {
   world = ajaxMove(world, "greek-ajax-grave");
   for (const item of ["greek-ajax-tools", AJAX_LINEN])
     world = playOpenDoor(world, "drop", { item, target: "greek-ajax-grave" });
-  world = ajaxChoice(world, "prepare-grave");
-  return ajaxDead(ajaxChoice(world, "lay-cloth"));
+  return ajaxDead(world);
 }
 
 export function ajaxDead(world) {
