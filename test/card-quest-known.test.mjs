@@ -56,6 +56,14 @@ describe("a known card that asks for someone else completes without a taken copy
     expect(byVale(t.s)).toEqual([]);
   });
 
+  it("a quest pushed out of the three remembered ones still pays when completed", () => {
+    const t = knowing("greek-aethra", { at: "greek-road-athens-eleusis", with: "greek-theseus", pass: "greek-shovel" }, "eleusis");
+    for (const other of ["moth", "keeper", "badger"]) learnTold(t.s, other, "vale");
+    expect(t.s.actors.vale.recall.some((id) => id.startsWith("quest:greek-aethra:"))).toBe(false);
+    t.walkWith(becameOf(t.s, "greek-theseus"), "eleusis");
+    expect(byVale(t.s)).toContain("greek-aethra");
+  });
+
   it("the shipmaster's, when the provisions are eaten at Piraeus", () => {
     const t = knowing("greek-shipmaster", { at: "greek-piraeus" });
     t.s.items["greek-provisions"].holder = "vale";

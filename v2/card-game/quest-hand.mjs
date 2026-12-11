@@ -3,6 +3,7 @@ import { questEntryKey } from "./card-entry.mjs";
 import { imageUrl } from "./images.mjs";
 import { LOCKED_BACK } from "./locked-box.mjs";
 import { tableHolder } from "./mystery-view.mjs";
+import { recalled } from "./quest-recall.mjs";
 import { isQuestId, ownerCard, offerWords, questTier } from "./quest-card.mjs";
 import { questFor, toldWant, revealed, entityActive, people, places, knowsFact, placeFactId, questFactId, callTeller, ownerWant } from "./rules.mjs";
 
@@ -134,4 +135,14 @@ export function questStack(ids, id, { open = false, extra = 0, chosen = false, e
     under: top && !fanned ? ids.length - 1 + extra : isQuestId(id) && (fanned || top) ? extra : 0,
     shown: expanded && (fanned || top || chosen),
   };
+}
+export function rememberedQuests(world, viewer) {
+  return recalled(world, viewer).flatMap((id) => {
+    const owner = world.knowledge?.facts?.[id]?.source?.actorId;
+    const card = owner && world.placeCard?.[owner];
+    const want = owner && !card && ownerWant(world, owner);
+    const live = card ? id === placeFactId(owner, card) : Boolean(want) && id === questFactId(owner, want);
+    const shown = live && knowsFact(world, viewer, id) && ownerCard(world, viewer, owner);
+    return shown ? [shown] : [];
+  }).reverse();
 }

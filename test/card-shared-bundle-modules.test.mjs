@@ -56,6 +56,7 @@ const RULES = [
   "quest-call.mjs", // rules 207: crossing completion and sourced call facts
   "quest-deck.mjs",
   "quest-learn.mjs",
+  "quest-recall.mjs",
   "radio-item.mjs",
   "reflections.mjs",
   "gate-presence.mjs", // rules 290: physical gate presence shared by art and passage
