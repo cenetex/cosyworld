@@ -11,7 +11,6 @@ import {
   closedAny,
   closedBy,
   heldOf,
-  holdQuest,
   lostOf,
   slotsUsed,
   newWant,
@@ -19,7 +18,6 @@ import {
   sameQuest,
 } from "../want.mjs";
 import { questFor, toldWant } from "../talk-quest.mjs";
-import { lapseOffer } from "../offer-chance.mjs";
 import { revealed } from "../want-talk.mjs";
 import { boxWant, creditOpened, shutBoxesAt } from "./boxes.mjs";
 import { coordinateEntityActive } from "./elysium-coordinates.mjs";
@@ -206,15 +204,12 @@ export function boxAccepts(s, actor, offer) {
     const action = offer("accept", actor, null, null, text, []);
     return { ...action, box, ...extra, key: `${action.key}box:${box}` };
   };
-  const shut = questOffers(s, actor)
-    .filter((o) => o.kind === "box")
-    .map((o) => take(o.source, `${nameOf(actor)} accepts the closed box's quest.`));
   const cursed = shutBoxesAt(s, s.actors[actor]?.place, actor)
     .map((box) => [box.id, curseOffer(s, actor, box.id)])
     .filter(([, c]) => c)
     .map(([box, { card }]) =>
       take(box, `${nameOf(actor)} accepts ${theName(card)}.`, { curse: card, label: `Accept ${theName(card)}` }));
-  return [...shut, ...cursed];
+  return cursed;
 }
 export function acceptCurse(before, s, actor, box, say) {
   const card = curseOffer(before, actor, box)?.card,
@@ -249,15 +244,8 @@ export function residentOffer(s, actor, them) {
 }
 
 export function acceptQuestOffer(s, actor, action, log) {
-  if (action.ritual === "polynices") {
-    s.polynicesRitual.acceptedBy.push(actor);
-    log(s, "World", action.text, { kind: "action", verb: "accept", actorId: actor, targetId: action.target, witnesses: [actor] });
-    return;
-  }
-  const asked = action.box ? boxOffer(s, action.box, actor)
-    : action.place ? placeOffer(s, actor) : residentOffer(s, actor, action.target);
-  holdQuest(s, actor, asked.want, asked.id);
-  if (!action.box && !action.place) lapseOffer(s, actor);
+  s.polynicesRitual.acceptedBy.push(actor);
+  log(s, "World", action.text, { kind: "action", verb: "accept", actorId: actor, targetId: action.target, witnesses: [actor] });
 }
 export function lockedOffer(s, actor, them) {
   const a = s.actors[actor],

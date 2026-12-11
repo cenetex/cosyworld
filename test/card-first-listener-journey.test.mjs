@@ -154,7 +154,7 @@ it.each(["solo", "shared"])(
     expect(table.world.actors.vale.arcana.questCount).toBe(7);
     const a = table.world.actors.vale;
     for (const target of ["pond", "attic", "station"])
-      holdQuest(table.world, VALE, newWant("place", target, table.world.turn), `quest:place:${target}`);
+      holdQuest(table.world, VALE, newWant("place", target, table.world.turn), `quest:home:${target}`);
     const active = structuredClone(heldOf(a));
     act("wait", { sleep: undefined });
     act("wait", { sleep: true });

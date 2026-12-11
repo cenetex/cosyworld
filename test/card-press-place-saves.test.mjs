@@ -123,20 +123,19 @@ describe("presses become places without resetting a save", () => {
       sound(world);
     }
   });
-  it.each(["active", "stacked"])("moves a player's %s production quest copied by Talk", (position) => {
+  it.each(["active", "stacked"])("releases a player's %s production quest copied by Talk", (position) => {
     const old = createWorld();
     old.packs[PACK].revision = 85;
     const want = { ...newWant("place", MARKET, old.turn), step: { verb: "lay", items: ["greek-grapes"] } };
     old.actors[MAKER].want = want;
     old.actors.vale.want = null;
     delete old.actors.vale.under;
-    const quest = holdQuest(old, "vale", questFor(old, MAKER, want), `quest:from:${MAKER}`);
+    holdQuest(old, "vale", questFor(old, MAKER, want), `quest:from:${MAKER}`);
     const kept = newWant("place", MARKET, old.turn);
     if (position === "stacked") holdQuest(old, "vale", kept);
-    const migrated = { ...quest, target: ROOMS[0] };
     for (const world of loads(old)) {
-      expect(position === "active" ? world.actors.vale.want : world.actors.vale.under[0]).toEqual(migrated);
-      if (position === "stacked") expect(world.actors.vale.want).toEqual(kept);
+      expect(world.actors.vale.want ?? null).toEqual(position === "stacked" ? kept : null);
+      expect(world.actors.vale.under ?? []).toEqual([]);
       sound(world);
     }
   });

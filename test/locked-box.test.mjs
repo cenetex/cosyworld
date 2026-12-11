@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { recalled } from "../v2/card-game/quest-recall.mjs";
 import { createWorld, legalActions } from "../v2/card-game/world.mjs";
 import { availableCards } from "../v2/card-game/cards.mjs";
 import {
@@ -100,12 +101,10 @@ describe("locked boxes", () => {
     far.actors.vale.place = "greek-battlefield";
     expect(lockedQuest(far, "greek-gate", () => true)).toBeNull();
     expect(legalActions(s).some((a) => a.kind === "accept" && a.box === "greek-battlefield")).toBe(false);
-    s = act(act(s, { kind: "talk", target: "greek-guard" }), { kind: "accept", target: "greek-guard" });
-    expect(questsOf(s, "vale")[0].from).toBe("quest:from:greek-guard");
-    expect(questsOf(s, "vale").map((w) => w.from)).not.toContain("quest:box:greek-battlefield");
-    expect(questsOf(s, "vale")).toContainEqual(
-      expect.objectContaining({ kind: "item", target: "greek-wine-skin" }),
-    );
+    s = act(s, { kind: "talk", target: "greek-guard" });
+    expect(legalActions(s).some((a) => a.kind === "accept")).toBe(false);
+    expect(questsOf(s, "vale")).toEqual([]);
+    expect(recalled(s, "vale")[0]).toMatch("quest:greek-guard:greek-wine-skin");
     expect(isLockedBox(s, "greek-battlefield")).toBe(true);
     // Papers in the guard's hands leave the gate locked until he walks away.
     s = act(walk(s, "courtyard"), { kind: "ask", item: "greek-household-token" });

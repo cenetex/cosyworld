@@ -2,7 +2,7 @@ import "./helpers/no-dwell.mjs";
 import { expect, it } from "vitest";
 import { journeyWorlds } from "./helpers/journey.mjs";
 import { greekGateOpen, greekGateOpenFull } from "./journeys/greek-before-funeral.mjs";
-import { questCards, questVisible, questVerb } from "../v2/card-game/quest-card.mjs";
+import { ownerCard, questCards, questVisible, questVerb } from "../v2/card-game/quest-card.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
 import {
   createWorld,
@@ -26,7 +26,8 @@ const oil = "greek-oil-flask";
 const cloth = "cloth";
 const shovel = "greek-shovel";
 // The burial is the quest that has a rite (an art stage) to show.
-const burialCard = (world) => questCards(world).find((quest) => quest.art) ?? null;
+const burialCard = (world) =>
+  [ownerCard(world, "vale", antigone), ...questCards(world)].find((quest) => quest?.art) ?? null;
 const rites = [
   "greek-anoint-polynices",
   "greek-shroud-polynices",
@@ -96,13 +97,11 @@ it.each(["opening", "full"])(
       world = result.state;
     };
     act({ kind: "talk", target: antigone });
-    if (actions().some((a) => a.kind === "accept")) act({ kind: "accept", target: antigone });
+    expect(actions().some((a) => a.kind === "accept")).toBe(false);
     expect(burialCard(world)?.art).toContain("polynices-fallen");
     act({ kind: "accompany", target: antigone, destination: "greek-battlefield" });
     world.turn = world.revision = 36;
     act({ kind: "talk", target: "greek-polynices-shade" });
-    if (actions().some((a) => a.kind === "accept"))
-      act({ kind: "accept", target: "greek-polynices-shade" });
     act({ kind: "move", target: hollow });
     for (let turn = 0; turn < 48 && world.actors[antigone].place !== hollow; turn++)
       act({ kind: "wait", sleep: undefined });
@@ -154,13 +153,9 @@ it("keeps a meeting with the shade after dawn", () => {
   world.actors[shade].trust.vale = 1;
   const result = play(world, talk(world));
   expect(result.ok, result.error).toBe(true);
-  const accepted = play(
-    result.state,
-    legalActions(result.state).find((a) => a.kind === "accept" && a.target === shade),
-  );
-  expect(accepted.ok, accepted.error).toBe(true);
-  accepted.state.turn = accepted.state.revision = 48;
-  const dawn = decodeSave(encodeSave(accepted.state));
+  expect(legalActions(result.state).some((a) => a.kind === "accept")).toBe(false);
+  result.state.turn = result.state.revision = 48;
+  const dawn = decodeSave(encodeSave(result.state));
   expect(talk(dawn)).toBeUndefined();
   expect(burialCard(dawn)?.target).toBe(hollow);
 });

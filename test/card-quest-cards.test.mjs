@@ -14,12 +14,12 @@ import {
 import { availableCards } from "../v2/card-game/cards.mjs";
 import { restsAt } from "../v2/card-game/world/home.mjs";
 import { offerFrom } from "../v2/card-game/offer-chance.mjs";
-import { DREAM_FROM, heldOf, levelOf, sleepQuest } from "../v2/card-game/want.mjs";
+import { DREAM_FROM, heldOf, holdQuest, levelOf, newWant, sleepQuest } from "../v2/card-game/want.mjs";
+import { recalled } from "../v2/card-game/quest-recall.mjs";
 import { wantFact } from "../v2/card-game/want-talk.mjs";
 import { toldWant } from "../v2/card-game/talk-quest.mjs";
 import { nameOf } from "../v2/card-game/world/catalog.mjs";
 import { greekErrands } from "./helpers/greek-opening.mjs";
-import { acceptBox } from "./helpers/accept-quest.mjs";
 import { journeyWorlds } from "./helpers/journey.mjs";
 import { questCards } from "./journeys/quest-cards.mjs";
 import { act } from "./helpers/play.mjs";
@@ -27,7 +27,6 @@ import { ATHENS_SPARTA, endWar } from "./helpers/greek-wars.mjs";
 
 const find = (s, pick, actor) => legalActions(s, actor).find(pick);
 const talk = (s, target) => act(s, (a) => a.kind === "talk" && a.target === target);
-const accept = (s, target) => act(s, (a) => a.kind === "accept" && a.target === target);
 const wait = (s) => act(s, (a) => a.kind === "wait" && !a.sleep);
 const sources = (s) => heldOf(s.actors.vale).map((w) => w.from);
 const GUARD = "greek-guard";
@@ -38,23 +37,12 @@ const shutStall = () => {
   s.actors.vale.place = "greek-acharnae";
   return wait(s);
 };
-describe("quest offers are held on Accept", () => {
-  it("holds a shut box's quest on Accept where the box lies", () => {
-    expect(sources(wait(shutStall()))).toEqual([]);
-    const s = acceptBox(shutStall(), STALL);
-    const box = heldOf(s.actors.vale).find((w) => w.from === `quest:box:${STALL}`);
-    expect(box).toMatchObject({
-      kind: "item",
-      target: "greek-olive-branch",
-      story: true,
-    });
-    expect(questOffers(s).some((o) => o.kind === "box")).toBe(false);
-    expect(legalActions(s).some((a) => a.kind === "take" && a.offer)).toBe(false);
-    const fresh = structuredClone(s);
-    fresh.actors.vale.want = null;
-    delete fresh.actors.vale.under;
-    delete fresh.actors.vale.closed;
-    const standing = questOffers(fresh).find((o) => o.kind === "box");
+describe("quest offers are told, not accepted", () => {
+  it("shows a shut box's quest where the box lies without holding it", () => {
+    const s = wait(shutStall());
+    expect(sources(s)).toEqual([]);
+    expect(legalActions(s).some((a) => a.kind === "accept")).toBe(false);
+    const standing = questOffers(s).find((o) => o.kind === "box");
     expect(standing).toMatchObject({
       id: `quest:box:${STALL}`,
       source: STALL,
@@ -64,31 +52,20 @@ describe("quest offers are held on Accept", () => {
     expect(standing).not.toHaveProperty("blocked");
   });
 
-  it("holds a resident's quest only once it is accepted after Talk", () => {
+  it("remembers a resident's quest on Talk and holds nothing", () => {
     let s = greekErrands().decree;
-    expect(sources(s)).not.toContain(`quest:from:${GUARD}`);
     s = talk(s, GUARD);
     expect(sources(s)).not.toContain(`quest:from:${GUARD}`);
-    const turn = s.turn;
-    s = accept(s, GUARD);
-    expect(s.turn).toBe(turn);
-    const held = heldOf(s.actors.vale).find((w) => w.from === `quest:from:${GUARD}`);
-    expect(held).toMatchObject({
-      kind: "item",
-      target: "greek-wine-skin",
-      step: { verb: "give", to: GUARD },
-    });
-    expect(sources(s)[0]).toBe(`quest:from:${GUARD}`);
-    expect(s.log.some((e) => e.verb === "accept")).toBe(false);
+    expect(find(s, (a) => a.kind === "accept" && a.target === GUARD)).toBeFalsy();
+    expect(recalled(s, "vale")[0]).toMatch(`quest:${GUARD}:greek-wine-skin`);
   });
 
-  it("stacks quests, discards any one, and keeps a discarded one closed", () => {
-    let s = acceptBox(shutStall(), STALL);
-    s.actors.vale.place = "greek-gate";
-    s = wait(s);
-    s = accept(talk(s, GUARD), GUARD);
+  it("stacks held quests, discards any one, and keeps a discarded one closed", () => {
+    let s = greekErrands().decree;
+    holdQuest(s, "vale", { ...newWant("place", s.actors.vale.place, s.turn), step: { verb: "rest" } }, DREAM_FROM);
+    holdQuest(s, "vale", newWant("item", "greek-wine-skin", s.turn), `quest:home:${GUARD}`);
     const before = sources(s);
-    expect(before.length).toBeGreaterThan(1);
+    expect(before.length).toBe(2);
     const drops = legalActions(s).filter((a) => a.kind === "drop" && !a.item);
     expect(drops.map((a) => a.quest)).toEqual(before.map((_, i) => i));
     s = play(s, drops[0], s.revision).state;
@@ -104,7 +81,7 @@ describe("quest offers are held on Accept", () => {
 });
 
 describe("the offer on Talk", () => {
-  it("comes every time, from a stranger too, and stands after the next play", () => {
+  it("comes every time, from a stranger too, and is remembered after the next play", () => {
     for (let i = 0; i < 6; i++) {
       let s = structuredClone(greekErrands().decree);
       s.turn += i;
@@ -112,16 +89,17 @@ describe("the offer on Talk", () => {
       s.actors[GUARD].trust.vale = 0;
       s = talk(s, GUARD);
       expect(offerFrom(s, "vale")).toBe(GUARD);
-      expect(find(s, (a) => a.kind === "accept" && a.target === GUARD)).toBeTruthy();
       s = wait(s);
       expect(offerFrom(s, "vale")).toBeNull();
-      expect(find(s, (a) => a.kind === "accept" && a.target === GUARD)).toBeTruthy();
+      expect(recalled(s, "vale")[0]).toMatch(`quest:${GUARD}:`);
     }
   });
 
-  it("drops a held box quest when its box opens", () => {
-    let s = acceptBox(shutStall(), STALL);
+  it("takes a box's quest off the table when its box opens", () => {
+    let s = wait(shutStall());
+    expect(questOffers(s).some((o) => o.kind === "box")).toBe(true);
     s = endWar(s, ATHENS_SPARTA);
+    expect(questOffers(s).some((o) => o.kind === "box")).toBe(false);
     expect(sources(s)).toEqual([]);
   });
 

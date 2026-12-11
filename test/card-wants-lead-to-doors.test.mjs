@@ -5,11 +5,13 @@ import {
   holdChoice,
   legalActions,
   play,
+  questOffers,
 } from "../v2/card-game/world.mjs";
 import { heldOf, questTerms } from "../v2/card-game/want.mjs";
 import { stagedWants } from "../v2/card-game/want-talk.mjs";
 import { questFor } from "../v2/card-game/talk-quest.mjs";
 import { recordOf } from "../v2/card-game/world/arcana-record.mjs";
+import { rememberedQuests } from "../v2/card-game/quest-hand.mjs";
 import { packDefinitions } from "../v2/card-game/pack-registry.mjs";
 
 const me = "vale";
@@ -25,13 +27,10 @@ function obey(s, asked) {
   const a = s.actors[me];
   const legal = legalActions(s, me);
   const find = (test) => legal.find(test);
-  const asks = find((x) => x.kind === "accept" && !x.box);
-  if (asks) return [s, asks];
   const unasked = find((x) => x.kind === "talk" && !asked.has(x.target));
   if (unasked) return [s, asked.add(unasked.target) && unasked];
-  const accept = find((x) => x.kind === "accept");
-  if (accept) return [s, accept];
-  for (const q of heldOf(a).toReversed()) {
+  const shown = questOffers(s, me).map((offer) => offer.want);
+  for (const q of [...shown, ...rememberedQuests(s, me), ...heldOf(a)].toReversed()) {
     const step = q.step ?? {};
     if (q.kind === "item" && q.lit === false && mine(s, q.target))
       return [hold(s, null), null];

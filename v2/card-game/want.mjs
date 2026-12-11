@@ -55,7 +55,7 @@ import {
   placeLevelOf,
   questTierOf,
 } from "./world/ecosystem.mjs";
-import { validRecall } from "./quest-recall.mjs";
+import { recalled, validRecall } from "./quest-recall.mjs";
 
 export const WANT_KINDS = ["item", "place", "person", "connect"];
 // A want may name a verb beyond the kind's own (hold, be at, talk). State
@@ -1034,7 +1034,9 @@ export function reviseStalledWants(s, actors, api, before = s) {
 const accepted = (s, id) =>
   Object.values(s.actors).some((a) =>
     heldOf(a).some((w) => w.from === `quest:from:${id}`),
-  );
+  ) ||
+  Boolean(s.actors[id]?.want?.step && humanAvatarIds.some((h) =>
+    s.actors[h] && recalled(s, h).includes(questFactId(id, s.actors[id].want))));
 export function settleLost(s, api, action = null) {
   for (const id of Object.keys(s.actors).sort()) {
     const a = s.actors[id];

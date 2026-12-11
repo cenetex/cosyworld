@@ -7,12 +7,11 @@ import {
 } from "../v2/card-game/locked-box.mjs";
 import { createPackTable } from "../v2/card-game/pack-table.mjs";
 import { nameOf } from "../v2/card-game/rules.mjs";
-import { questCaption, questCards } from "../v2/card-game/quest-card.mjs";
+import { offerCard, questCaption, questCards } from "../v2/card-game/quest-card.mjs";
 import {
   createWorld,
   decodeSave,
   encodeSave,
-  play,
 } from "../v2/card-game/world.mjs";
 import { holdQuest, newWant } from "../v2/card-game/want.mjs";
 import { act } from "./helpers/play.mjs";
@@ -29,7 +28,7 @@ const atBank = () => {
   return world;
 };
 
-it("offers the paddle quest on first inspection, even beside a selected item", () => {
+it("shows the paddle quest on first inspection, even beside a selected item", () => {
   const world = atBank();
   expect(availableCards(world)).toContain(paddle);
   const hint = "Lay a rope at the Crumbling Bank";
@@ -46,20 +45,12 @@ it("offers the paddle quest on first inspection, even beside a selected item", (
     "Lay a rope somewhere you haven't discovered",
   );
   const offer = pick(world);
-  expect(offer).toMatchObject({
-    id: paddle,
-    text: hint,
-    acceptText: hint,
-    accept: { kind: "accept", box: paddle },
-  });
+  expect(offer).toMatchObject({ id: paddle, text: hint, status: "Locked" });
+  expect(offer.accept).toBeUndefined();
   expect(offer.reveal).toBeUndefined();
-  const result = play(world, offer.accept, world.revision);
-  expect(result.ok).toBe(true);
-  const held = decodeSave(encodeSave(result.state));
-  expect(held.turn).toBe(world.turn);
-  expect(pick(held).status).toBe("Quest accepted");
-  expect(pick(held).accept).toBeUndefined();
-  const [quest] = questCards(held);
+  const held = decodeSave(encodeSave(world));
+  expect(questCards(held)).toHaveLength(0);
+  const quest = offerCard(held, "vale", paddle);
   expect(questCaption(quest, false, null, knownBank)).toBe(hint);
   expect(questCaption(quest, false, null, all)).toBe(
     `Lay ${nameOf(rope)} at the Crumbling Bank`,
@@ -84,7 +75,7 @@ it("keeps the clue readable with a full quest hand", () => {
     );
   }
   const view = inspectClosedCards(world, [paddle], null, all, knownBank);
-  expect(view.status).toBe("Quest slots full");
+  expect(view.status).toBe("Locked");
   expect(view.accept).toBeUndefined();
   expect(view.text).toBe("Lay a rope at the Crumbling Bank");
 });

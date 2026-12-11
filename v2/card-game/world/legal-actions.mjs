@@ -44,7 +44,7 @@ import { carriesTravelLamp, hasSpace as hasItemSpace, itemPlace, rootHolder } fr
 import { reflectionsFrom, senses, sensesFor } from "./senses.mjs";
 import { exits, visibleExits } from "./geography.mjs";
 import { tarotActions } from "./arcana.mjs";
-import { boxAccepts, offer, placeOffer, residentOffers } from "./offers.mjs";
+import { boxAccepts, offer } from "./offers.mjs";
 import { aetherShade } from "./aether.mjs";
 import { polynicesOfferActions } from "./polynices-ritual.mjs";
 import { ajaxGraveOffering } from "./ajax-grave.mjs";
@@ -471,26 +471,7 @@ export function legalActions(s, actor = currentActor(s)) {
     }
   }
   out.push(...fixtureOffers(s, actor, sensesFor(s)));
-  if (!lockedByFight) {
-    for (const asked of residentOffers(s, actor))
-      if (!asked.full)
-        out.push(
-          offer(
-            "accept",
-            actor,
-            null,
-            asked.source,
-            `${nameOf(actor)} accepts ${nameOf(asked.source)}'s quest.`,
-            [],
-          ),
-        );
-    out.push(...boxAccepts(s, actor, offer));
-    const called = placeOffer(s, actor);
-    if (called && !called.full) {
-      const take = offer("accept", actor, null, null, `${nameOf(actor)} accepts ${nameOf(called.source)}'s quest.`, []);
-      out.push({ ...take, place: called.source, key: `${take.key}place:${called.source}` });
-    }
-  }
+  if (!lockedByFight) out.push(...boxAccepts(s, actor, offer));
   if (actor === currentActor(s) || controlledByHuman(s, actor))
     questsOf(s, actor).forEach((w, quest) => {
       const goal =

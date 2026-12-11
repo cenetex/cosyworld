@@ -79,6 +79,7 @@ const RULES = [
   // Rules 326: Wine stock conservation and saved press goals.
   "wine-production.mjs",
   "migrations/press-goals.mjs",
+  "migrations/held-quests.mjs",
   "world.mjs",
   "world/academy-layout.mjs",
   "world/academy.mjs",

@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { journeyWorlds } from "./helpers/journey.mjs";
 import { questCards as journey } from "./journeys/quest-cards.mjs";
-import { decodeSave, encodeSave, homeOf, legalActions, play } from "../v2/card-game/world.mjs";
+import { decodeSave, encodeSave, homeOf, legalActions } from "../v2/card-game/world.mjs";
 import { heldOf, sleepQuest } from "../v2/card-game/want.mjs";
 import {
   availableCards,
@@ -15,7 +15,6 @@ import {
   offerCard,
   offerWords,
   questCaption,
-  questCards,
   questId,
   questVerb,
 } from "../v2/card-game/quest-card.mjs";
@@ -23,7 +22,6 @@ import {
 const worlds = journeyWorlds(journey);
 const clone = (world) => decodeSave(encodeSave(world));
 const told = clone(worlds.told);
-const accepted = play(told, legalActions(told).find((a) => a.kind === "accept" && a.target === "moth")).state;
 const OFFER = "quest:from:moth";
 
 it("tells the held quest's id from an offer's id", () => {
@@ -42,17 +40,13 @@ it("keeps the held quest's card with the hand and drops only a stale one", () =>
   expect(held.indexOf(questId())).toBeGreaterThan(held.indexOf("vale"));
 });
 
-it("lays the offer as its own card after Talk, held only once accepted", () => {
+it("lays the offer as its own card after Talk, with no Accept and nothing held", () => {
   const world = worlds.told;
   expect(heldOf(world.actors.vale)).toEqual([]);
   expect(availableCards(world).some((id) => id.startsWith("quest:"))).toBe(false);
   expect(offerCard(world, "vale", null, "moth")).toMatchObject({ offer: "moth", kind: "item", target: "lamp", full: false });
-  const accept = legalActions(world).filter((a) => a.kind === "accept" && !a.box);
-  expect(accept).toMatchObject([{ target: "moth", cards: [] }]);
-  expect(playLabel(accept[0], world)).toBe("Accept");
+  expect(legalActions(world).some((a) => a.kind === "accept")).toBe(false);
   expect(cardActions(world, ["moth"]).actions.some((a) => a.kind === "accept")).toBe(false);
-  expect(heldOf(accepted.actors.vale).map((w) => w.from)).toEqual([OFFER]);
-  expect(offerCard(accepted, "vale", null, "moth")).toBeNull();
 });
 
 it("words the offer as the resident asking, naming nothing undiscovered", () => {
@@ -71,17 +65,17 @@ it("words the offer as the resident asking, naming nothing undiscovered", () => 
   expect(offerWords(escort, (id) => id !== "attic")).not.toMatch(/attic/iu);
 });
 
-it("draws the held quest's face from its want, in the rules' own words", () => {
-  const world = accepted;
-  const [quest] = questCards(world);
+it("draws the offered quest's face from its want, in the rules' own words", () => {
+  const world = told;
+  const quest = offerCard(world, "vale", null, "moth");
   expect(quest).toMatchObject({ kind: "item", target: "lamp", level: null });
   const verb = questVerb(world, quest, false);
   expect(questCaption(quest, false, verb, () => true)).toBe("Give Lamp to Pip");
 });
 
 it("keeps a name the player has not uncovered hidden on the face", () => {
-  const world = accepted;
-  const [quest] = questCards(world);
+  const world = told;
+  const quest = offerCard(world, "vale", null, "moth");
   const covered = questCaption(quest, true, questVerb(world, quest, true), (id) => id !== "lamp");
   expect(covered).not.toMatch(/lamp/iu);
   expect(covered).toMatch(/something/u);
@@ -89,12 +83,10 @@ it("keeps a name the player has not uncovered hidden on the face", () => {
   expect(hiddenRecipient).not.toMatch(/Pip/u);
 });
 
-it("gives a chosen card no accept play: the held quest's one button is Discard", () => {
-  const world = accepted;
+it("gives a chosen card no accept play: a held quest's one button is Discard", () => {
+  const world = told;
   expect(cardActions(world, [OFFER]).actions).toEqual([]);
-  const drop = legalActions(world).filter((a) => a.kind === "drop" && !a.item);
-  expect(drop).toHaveLength(1);
-  expect(playLabel(drop[0], world)).toBe("Discard");
+  expect(legalActions(world).some((a) => a.kind === "drop" && !a.item)).toBe(false);
   const dreaming = clone(worlds.met);
   expect(sleepQuest(dreaming, "vale", { home: homeOf })).toBeTruthy();
   const free = legalActions(dreaming).find((a) => a.kind === "drop" && !a.item);

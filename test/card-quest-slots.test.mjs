@@ -20,7 +20,6 @@ import { act } from "./helpers/play.mjs";
 
 const FROM = "quest:from:moth";
 const tell = (s) => act(s, (a) => a.kind === "talk" && a.target === "moth");
-const talk = (s) => act(tell(s), (a) => a.kind === "accept" && a.target === "moth");
 const wait = (s) => act(s, (a) => a.kind === "wait" && !a.sleep && !a.guards);
 const give = (s) =>
   act(s, (a) => a.kind === "give" && a.item === "lamp" && a.target === "moth");
@@ -30,18 +29,19 @@ const TARGETS = [
   ["place", "station"],
   ["item", "bell"],
   ["item", "cloth"],
+  ["item", "lamp"],
 ];
-const boxQuests = (s, n) =>
+const homeQuests = (s, n) =>
   TARGETS.slice(0, n).map(([kind, target], i) => ({
     ...newWant(kind, target, s.turn),
-    from: `quest:box:slot-${i}`,
+    from: `quest:home:slot-${i}`,
   }));
 const fill = (s, n) => {
-  for (const w of boxQuests(s, n)) holdQuest(s, "vale", w, w.from);
+  for (const w of homeQuests(s, n)) holdQuest(s, "vale", w, w.from);
   return s;
 };
 const ready = () => {
-  const s = talk(createPipWorld(5));
+  const s = tell(createPipWorld(5));
   s.items.lamp.holder = "vale";
   s.actors.moth.place = s.actors.vale.place;
   return s;
@@ -60,32 +60,31 @@ describe("three quest slots", () => {
     expect(questOffers(after)).toEqual([]);
   });
 
-  it("loads a save with five held quests as three, and a released one is offered again on Talk", () => {
-    const s = talk(createPipWorld(5));
-    const pip = s.actors.vale.want;
-    const extra = boxQuests(s, 4);
+  it("loads a save with five held quests as three", () => {
+    const s = createPipWorld(5);
+    const extra = homeQuests(s, 5);
     s.actors.vale.want = extra[0];
-    s.actors.vale.under = [...extra.slice(1), pip];
+    s.actors.vale.under = extra.slice(1);
     expect(heldOf(s.actors.vale)).toHaveLength(5);
-    let loaded = decodeSave(JSON.stringify(s));
+    const loaded = decodeSave(JSON.stringify(s));
     expect(validateWorld(loaded)).toBeTruthy();
     expect(sources(loaded)).toEqual(extra.slice(0, 3).map((w) => w.from));
-    expect(loaded.actors.vale.closed?.[FROM]).toBeUndefined();
-    loaded = act(loaded, (a) => a.kind === "drop" && !a.item && a.quest === 0);
-    expect(sources(loaded)).not.toContain(FROM);
-    loaded = talk(loaded);
-    expect(sources(loaded)).toContain(FROM);
-    expect(heldOf(loaded.actors.vale)).toHaveLength(3);
+  });
+
+  it("holds nothing from a resident's Talk", () => {
+    const s = tell(createPipWorld(5));
+    expect(sources(s)).not.toContain(FROM);
+    expect(legalActions(s).some((a) => a.kind === "accept")).toBe(false);
   });
 
   it("discards the second held quest and keeps the others", () => {
-    const s = fill(talk(createPipWorld(5)), 1);
-    expect(sources(s)).toEqual(["quest:box:slot-0", FROM]);
+    const s = fill(createPipWorld(5), 2);
+    expect(sources(s)).toEqual(["quest:home:slot-1", "quest:home:slot-0"]);
     const drops = legalActions(s).filter((a) => a.kind === "drop" && !a.item);
     expect(drops.map((a) => a.quest)).toEqual([0, 1]);
     const after = act(s, (a) => a.kind === "drop" && !a.item && a.quest === 1);
-    expect(sources(after)).toEqual(["quest:box:slot-0"]);
-    expect(after.actors.vale.closed[FROM]).toBeTruthy();
+    expect(sources(after)).toEqual(["quest:home:slot-1"]);
+    expect(after.actors.vale.closed["quest:home:slot-0"]).toBeTruthy();
   });
 });
 
@@ -106,7 +105,7 @@ describe("resident quests", () => {
     const s = ready();
     holdQuest(s, "vale", newWant("item", "lamp", s.turn), "quest:box:test");
     let after = wait(s);
-    expect(sources(after)).toEqual([FROM]);
+    expect(sources(after)).toEqual([]);
     expect(recordOf(after, "vale").questCount).toBe(0);
     after = give(after);
     expect(recordOf(after, "vale").questCount).toBe(1);

@@ -6,6 +6,7 @@ import {
   legalActions,
   nameOf,
   plan,
+  questOffers,
 } from "../v2/card-game/world.mjs";
 import { availableCards, sealedReason } from "../v2/card-game/cards.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
@@ -14,7 +15,6 @@ import { knowsFact, questFactId } from "../v2/card-game/knowledge.mjs";
 import { tableQuest } from "../v2/card-game/quest-hand.mjs";
 import { isLockedBox, lockedQuest } from "../v2/card-game/locked-box.mjs";
 import { lockText } from "./helpers/lock-text.mjs";
-import { acceptBox } from "./helpers/accept-quest.mjs";
 import {
   entityActive,
   packPeople,
@@ -562,9 +562,8 @@ it("hears the figurine from RATi in any room of the station", () => {
 it("does not complete the Thermos door's quest by carrying the Thermos", () => {
   let s = steps(fixture(), upTo("move", id("dispatch-window")));
   const open = () =>
-    questsOf(s, "vale").some((q) => q.target === home);
-  expect(open()).toBe(false);
-  s = acceptBox(s, home);
+    questOffers(s, "vale").some((o) => o.kind === "box" && o.source === home);
+  expect(questsOf(s, "vale").some((q) => q.target === home)).toBe(false);
   expect(open()).toBe(true);
   s = act(s);
   expect(open()).toBe(true);

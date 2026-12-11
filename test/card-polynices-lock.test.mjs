@@ -15,7 +15,6 @@ import { visibleExits } from "../v2/card-game/world/geography.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { packTalkChoice } from "../v2/card-game/pack-registry.mjs";
 import { reload } from "./helpers/play.mjs";
-import { acceptBox } from "./helpers/accept-quest.mjs";
 
 const pack = "greek-drama",
   field = "greek-battlefield",
@@ -40,7 +39,7 @@ function start(shared = false) {
   return world;
 }
 
-it("holds the box's quest on Accept, on top of one already held", () => {
+it("shows the box's quest with or without a held quest, and offers no Accept", () => {
   const free = start();
   const stands = (w) =>
     questOffers(w).find((o) => o.id === `quest:box:${hollow}`);
@@ -57,12 +56,9 @@ it("holds the box's quest on Accept, on top of one already held", () => {
     play(w, legalActions(w).find((a) => a.kind === "wait" && !a.sleep)).state;
   expect(wait(free).actors.vale.want).toBeNull();
   expect(stands(wait(free))).toBeTruthy();
-  const next = acceptBox(free, hollow);
-  expect(next.actors.vale.want).toMatchObject({ target: shade });
-  expect(stands(next)).toBeUndefined();
-  const stacked = acceptBox(wait(held), hollow);
-  expect(stacked.actors.vale.want).toMatchObject({ target: shade });
-  expect(stacked.actors.vale.under[0]).toMatchObject({ target: "pond" });
+  for (const w of [free, wait(held)])
+    expect(legalActions(w).some((a) => a.kind === "accept" && a.box === hollow)).toBe(false);
+  expect(wait(held).actors.vale.want).toMatchObject({ target: "pond" });
 });
 
 it.each([
@@ -100,11 +96,6 @@ it.each([
     expect(isLockedBox(world, hollow)).toBe(true);
     expect(lockedQuest(world, hollow).cards).toEqual([]);
     expect(world.actors.vale.want).toBeNull();
-    act("accept", hollow);
-    expect(world.actors.vale.want).toMatchObject({
-      kind: "person",
-      target: shade,
-    });
     expect(isLockedBox(world, hollow)).toBe(true);
     world.items.lamp.holder = antigone;
     fillLampFuel(world);

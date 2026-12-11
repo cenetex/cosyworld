@@ -34,20 +34,20 @@ describe("an away avatar pursues its person's held quests", () => {
     let world = fresh();
     world.actors.mara.place = "station";
     world.items.cloth.holder = "behind-station";
-    world.actors.mara.want = { ...giveQuest("keeper", "quest:box:x"), story: true };
+    world.actors.mara.want = { ...giveQuest("keeper", "quest:home:x"), story: true };
     for (let i = 0; i < 8 && heldOf(world.actors.mara).length; i++)
       world = waitFor(world);
     expect(world.items.cloth.holder).toBe("keeper");
     expect(heldOf(world.actors.mara)).toEqual([]);
-    expect(Object.keys(world.actors.mara.closed)).toEqual(["quest:box:x"]);
+    expect(Object.keys(world.actors.mara.closed)).toEqual(["quest:home:x"]);
     expect(plays(world, "mara").map((e) => e.verb)).toEqual(["move", "take", "move", "give"]);
   });
   it("earns a quest level for the away traveler's seat", () => {
     let world = fresh();
     world.actors.mara.place = world.actors.keeper.place;
     world.items.cloth.holder = "mara";
-    world.actors.keeper.want = { kind: "item", target: "cloth", since: 0, refusals: 0 };
-    world.actors.mara.want = giveQuest("keeper", "quest:from:keeper");
+    world.actors.keeper.want = null;
+    world.actors.mara.want = giveQuest("keeper", "quest:home:keeper");
     world = waitFor(world);
     expect(world.items.cloth.holder).toBe("keeper");
     expect(world.actors.mara.arcana).toMatchObject({ questCount: 1, readings: 0 });
@@ -64,12 +64,12 @@ describe("an away avatar pursues its person's held quests", () => {
     let world = fresh();
     world.actors.mara.place = "station";
     world.items.mask.holder = "mara";
-    world.actors.mara.want = giveQuest("keeper", "quest:box:x");
+    world.actors.mara.want = giveQuest("keeper", "quest:home:x");
     world.actors.mara.want.target = "mask";
     world.actors.mara.want.story = true;
     for (let i = 0; i < 30; i++) world = waitFor(world);
     expect(world.items.mask.holder).toBe("mara");
-    expect(heldOf(world.actors.mara).map((w) => w.from)).toEqual(["quest:box:x"]);
+    expect(heldOf(world.actors.mara).map((w) => w.from)).toEqual(["quest:home:x"]);
     expect(
       plays(world, "mara").filter((e) => ["accept", "drop", "threaten", "attack"].includes(e.verb)),
     ).toEqual([]);
@@ -78,7 +78,7 @@ describe("an away avatar pursues its person's held quests", () => {
     const world = fresh();
     world.actors.mara.place = "station";
     world.items.cloth.holder = "behind-station";
-    world.actors.mara.want = { ...giveQuest("keeper", "quest:box:x"), story: true };
+    world.actors.mara.want = { ...giveQuest("keeper", "quest:home:x"), story: true };
     const back = waitFor(world, ["vale", "mara"]);
     expect(back.actors.mara.place).toBe("station");
     expect(plays(back, "mara")).toEqual([]);

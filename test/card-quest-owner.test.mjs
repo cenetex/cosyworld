@@ -41,10 +41,8 @@ describe("a resident's card completed by a player", () => {
     expect(recordOf(s, "vale").questCount).toBe(1);
   });
 
-  it("completes a taken copy once, with its owner's card", () => {
-    let s = talk(lampWanted());
-    s = act(s, (a) => a.kind === "accept" && a.target === "moth");
-    s = give(s);
+  it("completes a told quest once, with its owner's card", () => {
+    const s = give(talk(lampWanted()));
     expect(met(s).filter((e) => e.actorId === "vale")).toEqual([
       expect.objectContaining({ ownerId: "moth" }),
     ]);
