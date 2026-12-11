@@ -28,6 +28,9 @@ export function createCombatTravel({
   setLossCue,
   clearCombatCues,
   cardColours,
+  sightKind = () => null,
+  sightText = (text) => text,
+  sightKey = () => "",
   cardFace,
   departHand,
   dropFigure,
@@ -55,6 +58,7 @@ export function createCombatTravel({
       veil: travelVeil,
       // The loss screen's full-art cards: the hand's card faces, inert.
       cardColours,
+      sightText,
       cardFace,
       reducedMotion,
       revealLine: (seq) => {
@@ -174,7 +178,7 @@ export function createCombatTravel({
   async function travel(place, arrive, landed, lost = false) {
     count("travel");
     travelVeil.classList.toggle("waking", lost);
-    travelName.textContent = nameOf(place);
+    travelName.textContent = sightKey() ? "Unknown path" : nameOf(place);
     if (reducedMotion.matches) {
       arrive();
       landed();
@@ -217,8 +221,9 @@ export function createCombatTravel({
     source = `./${things[id].view}`,
     inscription = "",
   ) {
-    itemViewInscription.textContent = inscription;
-    itemViewInscription.hidden = !inscription;
+    if (sightKind(id)) return;
+    itemViewInscription.textContent = sightText(inscription);
+    itemViewInscription.hidden = !itemViewInscription.textContent;
     itemView.dataset.zoomed = "false";
     itemViewZoom.textContent = "Enlarge";
     itemView.setAttribute("aria-label", nameOf(id));

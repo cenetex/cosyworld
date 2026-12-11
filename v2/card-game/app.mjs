@@ -6,6 +6,7 @@ import { resolveEscape, transitionFoldHand, transitionHandTap } from "./hand-sta
 import { createHandDock, setStyle } from "./hand-dock.mjs";
 import { createPackTable } from "./pack-table.mjs";
 import { createStageView } from "./stage-view.mjs";
+import { createBlindView, unknownSight } from "./blind-view.mjs";
 import { createDialogueStack } from "./dialogue-stack.mjs";
 import { createSharedTable } from "./shared-table.mjs";
 import { createCombatTravel } from "./combat-travel.mjs";
@@ -458,9 +459,15 @@ const cardIsClosed = (id) => cardIsCovered(id) || isLockedBox(world, id);
 const handCard = (id) =>
   $("hand").querySelector(`.card[data-card="${id}"], .card[data-quest-id="${id}"]`);
 const cardBack = (id) => handCardBack(world, id);
-const visibleText = (text, line) => elysiumPortrait.text(coveredText(world, text, cardIsClosed, line));
-const displayName = (id) => fateName(fateCardOf(world, id)?.fate) ?? elysiumPortrait.name(id) ?? solarForm(world, id)?.name ?? nameOf(id);
-const voidSpeaker = (id) => id && !cardIsCovered(id) && elysiumPortrait.name(id);
+const rawName = (id) => fateName(fateCardOf(world, id)?.fate) ?? elysiumPortrait.name(id) ?? solarForm(world, id)?.name ?? nameOf(id);
+const { sightKind, sightText, sightKey } = createBlindView(() => world, rawName);
+const visibleText = (text, line) => sightText(elysiumPortrait.text(coveredText(world, text, cardIsClosed, line)));
+const readTableText = () => {
+  const read = elysiumPortrait.reader(coveredTextReader(world, cardIsCovered), cardIsCovered);
+  return (text, line) => sightText(read(text, line));
+};
+const displayName = (id) => unknownSight[sightKind(id)] ?? rawName(id);
+const voidSpeaker = (id) => id && !sightKind(id) && !cardIsCovered(id) && elysiumPortrait.name(id);
 const cardColours = (ids) =>
   ids.map((id) => ({
     id,
@@ -476,13 +483,8 @@ const namedSpan = (text) => {
   span.append(...namedText(text, sceneCards()));
   return span;
 };
-// The screen names a card only once its player has uncovered it (#1575),
-// and the world's hidden avatar only once this avatar has met it (#1936).
 const knownName = (id, unknown = "…") =>
-  cardIsClosed(id) || hiddenFor(world, currentActor(world))?.id === id
-    ? unknown
-    : displayName(id);
-// The avatar lies face down only under the new-world title, which turns it.
+  unknownSight[sightKind(id)] ?? (cardIsClosed(id) || hiddenFor(world, currentActor(world))?.id === id ? unknown : displayName(id));
 const titleShowing = () => Boolean(document.querySelector(".title-intro"));
 const avatarKnown = () => !coveredCards.has(currentActor(world));
 const selfKnown = () =>
@@ -580,6 +582,7 @@ let storyStatus = "ready",
   renderedHandRevision = null,
   renderedHandPlace = null,
   renderedHandState = null,
+  renderedSight = "",
   speechKey = null,
   cardsCooling = false,
   // The beat stepped back to while reviewing, by beat key.
@@ -1250,7 +1253,7 @@ function syncHandStack(frame, id) {
   const part = roomStack(id) ?? avatarStack(id);
   if (!part) return;
   syncStackFrame(frame, part);
-  stackEdges(frame, part.under, part.kind === "locks" ? LOCKED_BACK : packBack(id, CARD_BACK));
+  stackEdges(frame, part.under, sightKind(id) ? CARD_BACK : part.kind === "locks" ? LOCKED_BACK : packBack(id, CARD_BACK));
 }
 // A chosen item moves to the front of the inventory, behind any landed curses.
 function chosenFirst(cards) {
@@ -1595,7 +1598,7 @@ const {
   setCombatCue,
   setLossCue,
   clearCombatCues,
-  cardColours,
+  cardColours, sightKind, sightText, sightKey,
   cardFace: (id) => {
     const face = card(id).querySelector(".card").cloneNode(true);
     face.disabled = false;
@@ -1717,7 +1720,7 @@ const {
   cardIsClosed,
   cardArt,
   placeArt,
-  cardBack,
+  cardBack, sightKind,
   displayName,
   knownName,
   placeHere,
@@ -1789,7 +1792,7 @@ actionPanel = createActionPanel({
   cardIsCovered,
   cardIsClosed,
   known,
-  visibleText,
+  visibleText, sightKind, sightText,
   displayName,
   placeArt,
   beatPortraitKey: (id) => dialogueStack.beatPortraitKey(id),
@@ -1906,7 +1909,7 @@ dialogueStack = createDialogueStack({
   renderActions: () => renderActions(),
   packPrompt,
   cardIsCovered,
-  known,
+  known, sightKind, sightKey,
   displayName,
   voidSpeaker,
   tablePortrait,
@@ -1967,10 +1970,7 @@ function renderScene() {
   elysiumPortrait.sync(world);
   if (covering) return;
   releaseListenerCard();
-  const visibleText = elysiumPortrait.reader(
-    coveredTextReader(world, cardIsCovered),
-    cardIsCovered,
-  );
+  const visibleText = readTableText();
   sleepView.observe(world, currentActor(world));
   const view = asleepWorld(shownWorld());
   const scene = currentScene(view, null, {
@@ -1993,9 +1993,10 @@ function renderLog(open = $("history-dialog").open) {
     memoryProse.close();
     return;
   }
-  const visibleText = elysiumPortrait.reader(coveredTextReader(world, cardIsCovered));
-  const sheet = characterSheet(world, { known: (id) => !cardIsCovered(id), withheldTarot: withheldTarot(), caption: elysiumPortrait.text });
-  const inner = innerLifeChain(world, actor, visibleText, (id) => !cardIsCovered(id));
+  const visibleText = readTableText();
+  const visible = (id) => !sightKind(id) && !cardIsCovered(id);
+  const sheet = characterSheet(world, { known: visible, withheldTarot: withheldTarot(), caption: visibleText });
+  const inner = innerLifeChain(world, actor, visibleText, visible);
   const paragraphs = memoryProse.show(`${sharedWorldId ?? SAVE_KEY}:${world.run?.seed ?? ""}`, actor, inner.memories, visibleText, sharedSession ? sharedWorldId : undefined);
   if (!memoryProse.changed(JSON.stringify([sheet, inner, paragraphs]))) return;
   const focused = box.contains(document.activeElement) && document.activeElement.dataset.tarot;
@@ -2136,7 +2137,7 @@ function renderTable() {
     besideOwners(handWithQuest(roomCards, world, quests), tableHand(), world, pack.has),
   ));
   const handState = JSON.stringify([
-    handCards,
+    handCards, sightKey(),
     roomLocks,
     elysiumPortrait.key,
     [...encountered],
@@ -2160,17 +2161,12 @@ function renderTable() {
     roomFan,
   ]);
   if (handKey !== renderedHand) {
-    // The hand a page or a new game opens on is already dealt.
-    // A hand away after a loss lets the old cards go unseen.
     if (document.body.dataset.handAway) quietExits = true;
     const opening = renderedHandPlace === null;
     const sameWorld =
         renderedHand &&
         renderedHandRevision === world.revision &&
         renderedHandState === handState,
-      // A redraw from a shared update or another tab is no arrival: the
-      // hand keeps its scroll unless the player's avatar changed place,
-      // and its cards still slide to their new places.
       stayed = renderedHandPlace === world.actors[currentActor(world)].place,
       samePlace = stayed,
       arriving = renderedHandPlace !== null && !stayed,
@@ -2178,9 +2174,10 @@ function renderTable() {
       here = world.actors[currentActor(world)].place,
       scene = `${here}:${lampLitHere(world, here)}`,
       sceneChanged = !opening && !quietExits && renderedScene !== scene,
+      sightChanged = renderedSight !== sightKey(),
       swapping = sceneChanged && !reducedMotion.matches,
-      animate = (samePlace || swapping) && !reducedMotion.matches,
-      exits = !opening && !quietExits && !reducedMotion.matches,
+      animate = (samePlace || swapping) && !sightChanged && !reducedMotion.matches,
+      exits = !opening && !quietExits && !sightChanged && !reducedMotion.matches,
       before = new Map(),
       holders = new Map(),
       closing = { delay: 0, enter: 0 },
@@ -2190,8 +2187,6 @@ function renderTable() {
     quietExits = false;
     renderedScene = scene;
     swapFrom = null;
-    // Quest frames are keyed by their quest, not their place in the
-    // stack, so a reorder moves each from its own last spot (#2295).
     const dealtBefore = new Set();
     let questBefore = null;
     if (animate)
@@ -2208,6 +2203,7 @@ function renderTable() {
     handMotions.redraw(animate && samePlace && !sceneChanged);
     const wasExpanded = document.body.dataset.handExpanded;
     renderedHand = handKey;
+    renderedSight = sightKey();
     renderedHandRevision = world.revision;
     renderedHandPlace = world.actors[currentActor(world)].place;
     renderedHandState = handState;

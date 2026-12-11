@@ -150,6 +150,7 @@ export function createCombatView({
   veil,
   cardFace,
   cardColours,
+  sightText = (text) => text,
   // Plays a fight sound by name and seed (sfx.mjs).
   sound = () => {},
 }) {
@@ -183,7 +184,8 @@ export function createCombatView({
   // The caption keeps one width (combat.css) and crossfades its words from
   // beat to beat, so the box never jumps or re-centres.
   let ghost = null;
-  const setCaption = (text) => {
+  const setCaption = (captionText) => {
+    const text = sightText(captionText);
     if (caption.textContent === text) return;
     ghost?.remove();
     if (text && !caption.hidden && !reduced()) {
@@ -699,7 +701,7 @@ export function createCombatView({
     // The loss screen on the black. Resolves once its words have left.
     async defeat(beat) {
       const { title, changes } = defeatSummary(beat);
-      announce.textContent = [title, ...changes.map((c) => c.text)].join(" ");
+      announce.textContent = sightText([title, ...changes.map((c) => c.text)].join(" "));
       const mine = portraitRun;
       await faint();
       // A cleanup during the fade (a cancelled scene) shows no loss screen.
