@@ -26,7 +26,7 @@ import { imageUrl } from "./images.mjs";
 import { localRuntime } from "./local-service.mjs";
 import { count } from "./metrics.mjs";
 import { SILENT_TEXT } from "./narrative.mjs";
-import { playerGraveArt } from "./player-fate-art.mjs";
+import { playerGraveArt, shadeAppearance, showShade } from "./player-fate-art.mjs";
 import { pondSignalBeat } from "./pond-signal-view.mjs";
 import {
   phase,
@@ -450,6 +450,7 @@ export function createDialogueStack({
         image.alt = "";
         image.decoding = "async";
         image.src = portraitSource;
+        if (!sightKind(portraitId)) showShade(image, world, portraitId);
         portraitBox.dataset.kind = people[portraitId] ? "avatar" : "scene";
         if (people[portraitId]) frameFigure(image);
         portraitBox.append(image);
@@ -653,6 +654,7 @@ export function createDialogueStack({
     image.alt = "";
     image.decoding = "async";
     image.src = source;
+    if (!sightKind(id)) showShade(image, getWorld(), id);
     face.dataset.kind =
       people[id] && !playerGraveArt(getWorld(), id) ? "avatar" : "scene";
     if (face.dataset.kind === "avatar") frameFigure(image);
@@ -672,7 +674,8 @@ export function createDialogueStack({
   }
 
   const beatPortraitKey = (id) =>
-    id && !sightKind(id) && drawnPortrait(id) ? [id, elysiumPortrait.key] : beatPortrait(id);
+    [id && !sightKind(id) && drawnPortrait(id) ? [id, elysiumPortrait.key] : beatPortrait(id),
+      id && !sightKind(id) ? shadeAppearance(getWorld(), id) : null];
 
   // A ready or pending play, or words the player must see, are a beat in
   // front of the dialogue. The spoken beat settles behind it and comes back
