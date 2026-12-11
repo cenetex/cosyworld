@@ -47,6 +47,7 @@ import { tarotActions } from "./arcana.mjs";
 import { boxAccepts, offer, placeOffer, residentOffers } from "./offers.mjs";
 import { aetherShade } from "./aether.mjs";
 import { polynicesOfferActions } from "./polynices-ritual.mjs";
+import { ajaxGraveOffering } from "./ajax-grave.mjs";
 import { canSacrifice } from "./for-good.mjs";
 import { corpseAt, isDoomCard, shadeOnly } from "./prophecy.mjs";
 import { buryOffers } from "./burial.mjs";
@@ -387,7 +388,7 @@ export function legalActions(s, actor = currentActor(s)) {
       }
       if (!lockedByFight && !ownsGuardShield(actor, id) && !isDoomCard(id))
         out.push(
-          offer(
+          ajaxGraveOffering(s, actor, id, offer) ?? offer(
             "drop",
             actor,
             id,
