@@ -5,18 +5,9 @@ import { nameOf } from "./catalog.mjs";
 export const AJAX = "greek-ajax";
 export const AJAX_GRAVE = "greek-ajax-grave";
 const offerings = {
-  "greek-jurors-pay": {
-    by: "fareBy", label: "Lay Obols for Ajax’s crossing",
-    deed: "lays the Obols at Ajax’s grave. Charon takes Ajax across and keeps a seat for the mourner.",
-  },
-  "greek-water-jar": {
-    by: "waterBy", label: "Pour Water for Ajax",
-    deed: "pours Water at Ajax’s grave. Ajax drinks and finds his voice.",
-  },
-  "greek-bread": {
-    by: "breadBy", label: "Leave Bread for Ajax",
-    deed: "leaves Bread at Ajax’s grave. The loaf passes into Ajax’s hands.",
-  },
+  "greek-jurors-pay": { by: "fareBy", label: "Lay Obols for Ajax’s crossing" },
+  "greek-water-jar": { by: "waterBy", label: "Pour Water for Ajax" },
+  "greek-bread": { by: "breadBy", label: "Leave Bread for Ajax" },
 };
 const giftFor = (item) => offerings[packThings[item]?.type ?? item];
 
@@ -27,6 +18,17 @@ export function ajaxBuriedAtGrave(s) {
 
 export const ajaxCrossing = (s) => s.ajaxGrave ?? null;
 const newGrave = () => ({ fareBy: null, boarded: false, waterBy: null, breadBy: null });
+
+const receipt = (actor, item) => `${nameOf(actor)} offered ${nameOf(item)} at Ajax’s grave.`;
+export function isAjaxOfferingReceipt(event) {
+  return event.targetId === AJAX_GRAVE && Boolean(giftFor(event.itemId)) &&
+    event.text === receipt(event.actorId, event.itemId);
+}
+export function ajaxOfferingReceipts(s) {
+  const grave = ajaxCrossing(s);
+  return Object.entries(offerings).flatMap(([item, { by }]) =>
+    grave?.[by] ? [receipt(grave[by], item)] : []);
+}
 
 // A legacy grave keeps its existing encounters until a mourner starts its rite.
 export function settleAjaxBurial(s, previous) {
@@ -47,7 +49,7 @@ export function ajaxGraveOffering(s, actor, item, offer) {
       (actor !== currentActor(s) && !controlledByHuman(s, actor))) return null;
   const gift = giftFor(item);
   if (!gift || s.ajaxGrave?.[gift.by]) return null;
-  const action = offer("drop", actor, item, AJAX_GRAVE, `${nameOf(actor)} ${gift.deed}`, [item, AJAX_GRAVE]);
+  const action = offer("drop", actor, item, AJAX_GRAVE, receipt(actor, item), [item, AJAX_GRAVE]);
   return { ...action, ritual: "ajax", label: gift.label, key: `${action.key}:ajax` };
 }
 

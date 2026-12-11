@@ -1,4 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { actionCaption } from "../v2/card-game/beats.mjs";
+import { nameOf } from "../v2/card-game/rules.mjs";
 import { bringBack } from "../v2/card-game/item-use.mjs";
 import { cardPlay } from "../v2/card-game/cards.mjs";
 import { seatActors } from "../v2/card-game/human-cast.mjs";
@@ -32,6 +34,9 @@ describe("Ajax’s named grave", () => {
       const { action } = cardPlay(s, [AJAX_GRAVE, item]);
       expect(action).toMatchObject({ kind: "drop", item, actor, ritual: "ajax", target: AJAX_GRAVE });
       s = reload(act(s, { key: action.key }, actor));
+      const receipt = s.log.findLast(e => e.verb === "drop" && e.actorId === actor && e.itemId === item);
+      expect(actionCaption(receipt, { viewer: actor, here: AJAX_GRAVE, world: s }).text)
+        .toBe(`${nameOf(actor)} offered ${nameOf(item)} at Ajax’s grave.`);
       expect(s.items[item].holder).not.toBe(actor);
       expect(s.items[item].holder).not.toBe(AJAX_GRAVE);
       bringBack(s, item, actor);
