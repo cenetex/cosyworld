@@ -124,6 +124,16 @@ describe("createImageRetry", () => {
 });
 
 describe("card-keep broken image recovery", () => {
+  it("does not animate the identified face when a traveler loses sight of it", () => {
+    const frame = (sight) => ({
+      dataset: {},
+      querySelector: () => ({ dataset: { card: "informer", sight } }),
+    });
+    const sighted = frame(undefined), blind = frame("person");
+    expect(keepFrames([sighted], [blind])).toEqual({ frames: [blind], faces: [], changed: [] });
+    expect(keepFrames([blind], [sighted])).toEqual({ frames: [sighted], faces: [], changed: [] });
+  });
+
   it("forces broken kept images to retry and preserves loaded retried images", () => {
     vi.stubGlobal("Node", { ELEMENT_NODE: 1 });
     try {

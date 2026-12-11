@@ -607,9 +607,9 @@ export function createHandCards({
     portrait(id, null, asleepWorld(getWorld()), !getListenerCardHeld());
   const questArt = {
     url: (src) => imageUrl(src, "card"),
-    portrait: tablePortrait,
-    thing: (id) => cardArt(id),
-    place: placeArt,
+    portrait: (id) => unknownSight(id) ? CARD_BACK : tablePortrait(id),
+    thing: (id) => unknownSight(id) ? CARD_BACK : cardArt(id),
+    place: (id) => unknownSight(id) ? CARD_BACK : placeArt(id),
     back: (id) => unknownSight(id) ? CARD_BACK : cardBack(id),
   };
   const questView = (quest) =>
