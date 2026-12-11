@@ -88,6 +88,7 @@ import { revealedCover } from "./stage-reveal.mjs";
 import { renderWeather } from "./weather-view.mjs";
 
 export const CARD_BACK = "./assets/card-back.webp";
+const UNKNOWN_SIGHT = { path: "Unknown path", person: "Unknown person", item: "Unknown item" };
 const cardBackImage = (src = CARD_BACK) => `url("${imageUrl(src, "card")}")`;
 
 export function handCardBack(world, id) {
@@ -143,6 +144,7 @@ export function createHandCards({
   cardBack,
   displayName,
   knownName,
+  sightKind = () => null,
   placeHere,
   pipPrelude,
   selectionBlocked,
@@ -176,6 +178,25 @@ export function createHandCards({
   // while folded.
   const revealedQuests = new Set();
 
+  const unknownSight = (id) => UNKNOWN_SIGHT[sightKind(id)];
+  const sightName = (id, fallback) => unknownSight(id) ?? knownName(id, fallback);
+  const inventoryText = (ids) => ids.map((id) =>
+    unknownSight(id) ?? (cardIsClosed(id) ? "covered" : displayName(id))).join(", ");
+  const inventoryObservation = (id, held) => held.length
+    ? ` ${places[id] ? "Contains" : "Carries"} ${inventoryText(held)}. Select to show these cards.`
+    : "";
+  function sightObservation(world, id) {
+    if (unknownSight(id)) return "";
+    const fate = fateCardOf(world, id);
+    if (fate && unknownSight(fate.holder))
+      return fate.carried ? "Someone carries this Fate card." : "This curse afflicts someone here.";
+    const item = world.items[id];
+    if (item && (unknownSight(item.holder) || Object.keys(world.items).some(
+      (other) => world.items[other].holder === id && unknownSight(other),
+    ))) return "You can feel it in your hand.";
+    return elysiumPortrait.text(cardObservation(world, id));
+  }
+
   const inventoryCards = (world, holder) =>
     availableCards(world).filter((id) => tableHolder(world, id) === holder && !landedFateCard(world, id));
 
@@ -208,7 +229,7 @@ export function createHandCards({
     frame.dataset.raised = String(raised);
     button.setAttribute("aria-pressed", String(raised));
     button.dataset.selected = String(selected.includes(id));
-    button.classList.toggle("new", !cardIsClosed(id) && fresh.has(id));
+    button.classList.toggle("new", !unknownSight(id) && !cardIsClosed(id) && fresh.has(id));
     if (frame.dataset.holder)
       frame.hidden = holderCardHidden(frame.dataset.holder, raised, landedFateCard(world, id));
     if (held.length) {
@@ -219,18 +240,13 @@ export function createHandCards({
     applyPackFrame(frame, id);
     if (cardIsClosed(id)) return;
     button.querySelector(".sr-only").textContent =
-      elysiumPortrait.text(
-        cardObservation(world, id) + (label ? ` ${label}.` : ""),
-      ) +
-      (held.length
-        ? ` ${places[id] ? "Contains" : "Carries"} ${held.map((item) => (cardIsClosed(item) ? "covered" : nameOf(item))).join(", ")}. Select to show these cards.`
-        : "");
+      sightObservation(world, id) + (label ? ` ${label}.` : "") + inventoryObservation(id, held);
   }
 
   // The lid that lifts is the one the card lay under (card-reveal.mjs).
   function openingLid(button, lid) {
     const back = lid && button.querySelector(".card-back");
-    if (back) back.src = lid;
+    if (back && !button.dataset.sight) back.src = lid;
     return button;
   }
 
@@ -359,10 +375,11 @@ export function createHandCards({
   function card(id) {
     const world = getWorld();
     const selected = getSelected();
+    const sight = sightKind(id), unknown = UNKNOWN_SIGHT[sight];
     const type = tableType(world, id),
       crossingFace =
-        type === "location" ? travelCard(world, id, cardIsCovered) : null,
-      name = crossingFace?.name ?? displayName(id),
+        type === "location" && !sight ? travelCard(world, id, cardIsCovered) : null,
+      name = unknown ?? crossingFace?.name ?? displayName(id),
       clue = lockCaption(world, id, known),
       locked = clue !== null,
       curse = locked ? curseOffer(world, currentActor(world), id) : null,
@@ -376,17 +393,20 @@ export function createHandCards({
       undefined,
       `card ${type}${fateCardOf(world, id) || curse ? " fate-card" : ""}`,
     );
-    const level = hidden ? 1 : cardLevel(world, id),
+    const level = hidden || sight ? 1 : cardLevel(world, id),
       tier = levelTier(level),
       levelWords = blankLevel(id, level) ? "" : `, level ${level}`;
-    el.dataset.level = String(level);
-    el.dataset.tier = tier.id;
-    const tell = packTell(id);
-    if (tell) tellCard(el, tell);
+    if (sight) el.dataset.sight = sight;
+    else {
+      el.dataset.level = String(level);
+      el.dataset.tier = tier.id;
+      const tell = packTell(id);
+      if (tell) tellCard(el, tell);
+      el.style.setProperty("--tier-color", tier.color);
+    }
     el.dataset.selected = String(selected.includes(id));
-    el.style.setProperty("--tier-color", tier.color);
     el.type = "button";
-    el.classList.toggle("new", !hidden && fresh.has(id));
+    el.classList.toggle("new", !hidden && !sight && fresh.has(id));
     el.dataset.card = id;
     if (type === "avatar")
       el.dataset.sleeping = String(
@@ -396,7 +416,7 @@ export function createHandCards({
     el.setAttribute("aria-pressed", String(raised));
     el.setAttribute(
       "aria-label",
-      `${name}, ${type}, ${tier.label}${levelWords}`,
+      sight ? name : `${name}, ${type}, ${tier.label}${levelWords}`,
     );
     el.setAttribute("aria-describedby", `card-detail-${id}`);
     const graphic = node("span", undefined, "art");
@@ -404,8 +424,10 @@ export function createHandCards({
     img.decoding = "async";
     img.fetchPriority = "low";
     img.src = imageUrl(
-      curse
-        ? `./assets/fates/${curse.fate || "death"}.webp`
+      sight
+        ? CARD_BACK
+        : curse
+          ? `./assets/fates/${curse.fate || "death"}.webp`
         : locked
           ? LOCKED_BACK
           : type === "item" || type === "grave"
@@ -417,9 +439,9 @@ export function createHandCards({
     );
     img.alt = "";
     img.draggable = false;
-    if (type === "avatar") frameFigure(img);
+    if (type === "avatar" && !sight) frameFigure(img);
     graphic.append(img);
-    if (type === "location") {
+    if (type === "location" && !sight) {
       const focus = stageOf(world, id).focus;
       if (!locked && focus)
         img.style.objectPosition = `${focus.x ?? 50}% ${focus.y ?? 50}%`;
@@ -434,7 +456,7 @@ export function createHandCards({
         graphic.append(overlay);
       }
     }
-    if (type === "item" && !locked && world.items[id]) {
+    if (type === "item" && !sight && !locked && world.items[id]) {
       const item = world.items[id];
       // Observable physical states, never fuel arithmetic or puzzle progress.
       if (typeof item.lit === "boolean") el.dataset.lit = String(item.lit);
@@ -442,7 +464,7 @@ export function createHandCards({
         (other) => world.items[other].holder === id,
       );
       if (covering) el.dataset.covered = "true";
-      if (revealedCover(covering, cardIsClosed)) {
+      if (!unknownSight(covering) && revealedCover(covering, cardIsClosed)) {
         const cloth = node("img", undefined, "object-cover");
         cloth.decoding = "async";
         cloth.src = imageUrl(cardArt(covering), "card");
@@ -453,7 +475,7 @@ export function createHandCards({
     const label = playLabel(chosen?.action);
     const observation = node(
       "span",
-      elysiumPortrait.text(cardObservation(world, id)),
+      sightObservation(world, id),
       "sr-only",
     );
     observation.id = `card-detail-${id}`;
@@ -463,13 +485,13 @@ export function createHandCards({
       graphic,
       setCardLabel(
         node("span", undefined, "name"),
-        curse || clue === LAMP_LOCK ? clue : locked ? "Locked" : hidden ? "" : name,
+        sight ? name : curse || clue === LAMP_LOCK ? clue : locked ? "Locked" : hidden ? "" : name,
       ),
       observation,
     );
     // One faint numeral shows a selected person's or thing's level. Places
     // have no level of their own, so they carry none.
-    if (type !== "location") {
+    if (type !== "location" && !sight) {
       const numeral = node("span", shownLevel(id, level), "card-level");
       numeral.setAttribute("aria-hidden", "true");
       el.append(numeral);
@@ -477,16 +499,16 @@ export function createHandCards({
     el.addEventListener("click", () => choose(id));
     const frame = node("div", undefined, "card-frame");
     const shape = packShape(id);
-    if (shape) Object.assign(frame.dataset, { shape }), frame.style.setProperty("--card-shape", shape);
+    if (shape && !sight) Object.assign(frame.dataset, { shape }), frame.style.setProperty("--card-shape", shape);
     frame.dataset.raised = String(raised);
     frame.append(el);
     const holder = tableHolder(world, id), landed = landedFateCard(world, id);
     if (people[holder] || places[holder]) {
       frame.dataset.holder = holder;
       frame.hidden = holderCardHidden(holder, raised, landed);
-      el.setAttribute(
+      if (!sight) el.setAttribute(
         "aria-label",
-        `${name}, ${landed ? "afflicts" : places[holder] ? "at" : "carried by"} ${knownName(holder, "someone")}, ${tier.label}${levelWords}`,
+        `${name}, ${landed ? "afflicts" : places[holder] ? "at" : "carried by"} ${sightName(holder, "someone")}, ${tier.label}${levelWords}`,
       );
     }
     if (!locked && (people[id] || places[id])) {
@@ -495,13 +517,7 @@ export function createHandCards({
         frame.dataset.inventory = String(held.length);
         frame.dataset.expanded = String(expandedHolders.has(id));
         el.setAttribute("aria-expanded", String(expandedHolders.has(id)));
-        const named = held
-          .filter((item) => !cardIsClosed(item))
-          .map(displayName);
-        if (named.length < held.length)
-          named.push(`${held.length - named.length} covered`);
-        if (held.length)
-          observation.textContent += ` ${places[id] ? "Contains" : "Carries"} ${named.join(", ")}. Select to show these cards.`;
+        observation.textContent += inventoryObservation(id, held);
         const chosen = people[id] ? heldItem(world, id) : null;
         const item =
           id === placeHere()
@@ -514,7 +530,7 @@ export function createHandCards({
           const preview = node("img", undefined, "held-preview");
           preview.decoding = "async";
           preview.src = imageUrl(
-            cardIsClosed(item) ? cardBack(item) : cardArt(item),
+            unknownSight(item) ? CARD_BACK : cardIsClosed(item) ? cardBack(item) : cardArt(item),
             "card",
           );
           preview.alt = "";
@@ -535,11 +551,16 @@ export function createHandCards({
     if (clue === LAMP_LOCK) el.dataset.lampLock = "true";
     el.dataset.unrevealed = String(cardIsCovered(id) && !locked);
     const back = node("img", undefined, "card-back");
-    back.src = imageUrl(cardBack(id), "card");
+    back.src = imageUrl(sight ? CARD_BACK : cardBack(id), "card");
     back.alt = "";
     back.draggable = false;
     el.append(back);
-    if (curse) {
+    if (sight && locked) {
+      el.setAttribute("aria-label", clue === LAMP_LOCK ? `${name}. ${LAMP_LOCK}.` : `${name}. Locked.`);
+      el.removeAttribute("aria-describedby");
+    } else if (sight) {
+      el.setAttribute("aria-label", name);
+    } else if (curse) {
       el.setAttribute("aria-label", clue);
       el.removeAttribute("aria-describedby");
     } else if (hidden) {
@@ -559,11 +580,11 @@ export function createHandCards({
   // with its target, with only the verb, the level and the tier colour as
   // words. It glows while the target is near, and plays nothing.
   const questCovered = (quest) =>
-    !quest.target ||
+    !quest.target || Boolean(unknownSight(quest.target)) ||
     (quest.lit === undefined
       ? !known(quest.target)
       : cardIsClosed(quest.target));
-  const known = (id) => itemCopies(id).some((stock) => !cardIsClosed(stock));
+  const known = (id) => itemCopies(id).some((stock) => !unknownSight(stock) && !cardIsClosed(stock));
   function shownQuestCaption(quest, includeLevel = true) {
     const hidden = questCovered(quest);
     const shown = includeLevel ? quest : { ...quest, level: null };
@@ -590,7 +611,7 @@ export function createHandCards({
     portrait: tablePortrait,
     thing: (id) => cardArt(id),
     place: placeArt,
-    back: cardBack,
+    back: (id) => unknownSight(id) ? CARD_BACK : cardBack(id),
   };
   const questView = (quest) =>
     questSceneView(getWorld(), quest, known, questCovered(quest));
@@ -808,7 +829,7 @@ export function createHandCards({
     art: questArt,
     covered: questCovered,
     known,
-    name: knownName,
+    name: sightName,
     blocked: selectionBlocked(),
     tap: () => {
       if (questEntry(`offer:${owner}`)) openQuest(`offer:${owner}`, true);
@@ -818,7 +839,7 @@ export function createHandCards({
   });
   function playLevelUps() {
     const world = getWorld();
-    for (const button of hand.querySelectorAll(".card[data-card]")) {
+    for (const button of hand.querySelectorAll(".card[data-card]:not([data-sight])")) {
       const id = button.dataset.card,
         level = Number(button.dataset.level),
         from = shownLevels.get(id);
