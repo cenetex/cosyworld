@@ -46,7 +46,7 @@ import { exits, visibleExits } from "./geography.mjs";
 import { tarotActions } from "./arcana.mjs";
 import { boxAccepts, offer } from "./offers.mjs";
 import { aetherShade } from "./aether.mjs";
-import { polynicesOfferActions } from "./polynices-ritual.mjs";
+import { POLYNICES, polynicesOfferActions } from "./polynices-ritual.mjs";
 import { ajaxGraveOffering } from "./ajax-grave.mjs";
 import { canSacrifice } from "./for-good.mjs";
 import { corpseAt, isDoomCard, shadeOnly } from "./prophecy.mjs";
@@ -499,8 +499,11 @@ export function legalActions(s, actor = currentActor(s)) {
       }),
     );
   out.push(...buryOffers(s, actor, offer, nameOf));
-  if (!lockedByFight && (actor === currentActor(s) || controlledByHuman(s, actor)) && s.polynicesRitual)
-    out.push(...polynicesOfferActions(s, actor, aetherShade(s, actor), offer));
+  const rite = !lockedByFight && (actor === currentActor(s) || controlledByHuman(s, actor)) && s.polynicesRitual
+    ? polynicesOfferActions(s, actor, aetherShade(s, actor), offer) : [];
+  if (rite.some((a) => a.kind === "accept"))
+    out.splice(0, out.length, ...out.filter((a) => a.kind !== "talk" || a.target !== POLYNICES));
+  out.push(...rite);
   out.push(...cutOffers(s, actor, offer, nameOf));
   // A sleeping resident is asked, traded with and invited only once awake;
   // a Give it keeps for waking (rules 100).

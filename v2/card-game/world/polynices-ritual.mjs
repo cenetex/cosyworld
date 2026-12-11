@@ -78,7 +78,7 @@ export function polynicesOfferActions(s, actor, shade, offer) {
   };
   if (!acceptedBy.includes(actor)) {
     if (shade !== POLYNICES) return [];
-    return [make("accept", null, POLYNICES, [POLYNICES], `Accept quest for ${name}`,
+    return [make("accept", null, POLYNICES, [POLYNICES], `Talk with ${nameOf(POLYNICES)}`,
       `Polynices asks ${nameOf(actor)} to bring ${name} to his grave at Polynices’s Hollow.`)];
   }
   if (s.actors[actor].place !== POLYNICES_GRAVE) return [];
