@@ -105,6 +105,7 @@ export function keepFrames(row, frames) {
     const was = cardIn(frame) && old.get(keyOf(frame));
     if (!was) return frame;
     old.delete(keyOf(frame));
+    if (cardIn(was).dataset.sight !== cardIn(frame).dataset.sight) return frame;
     if (sameFace(was, frame)) return was;
     if (!was.hidden && !frame.hidden) faces.push(was);
     if (!sameShape(cardIn(was), cardIn(frame))) return frame;
