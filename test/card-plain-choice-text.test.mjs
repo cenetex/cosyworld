@@ -52,6 +52,7 @@ describe("the Greek pack’s card and choice text", () => {
       "Vale talks with Polynices' Shade at The Exposed Battlefield.",
     ],
     ["greek-meet-patroclus", "vale", "Vale meets Patroclus at Piraeus Quays."],
+    ["greek-ajax-bury", "vale", "Vale buries Ajax."],
     ["greek-ajax-prepare-grave", "vale", "Vale waits at Ajax’s Grave."],
     [
       "greek-hear-decree",

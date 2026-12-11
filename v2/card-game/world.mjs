@@ -1,7 +1,4 @@
-import {
-  recordElysiumEncounter,
-  withElysiumPortraits,
-} from "./elysium-models.mjs";
+import { recordElysiumEncounter, withElysiumPortraits } from "./elysium-models.mjs";
 import { wantWords } from "./world/want-words.mjs";
 import { validLampRoomFuel } from "./lamp-room-fuel.mjs";
 import { settleLamp } from "./lamp-state.mjs";
@@ -860,7 +857,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       else portraitModel = elysiumTokenPortraitTarget(s, a.actor, a.target, a.item, here, pressure);
       break;
     }
-    case "bury": buryShade(s, a.target); break;
+    case "bury": buryShade(s, a); break;
     case "cut": cutFate(s, a.actor, a.fateCard); break;
     case "ring":
       // Any sound made here disturbs the residents resting here.
