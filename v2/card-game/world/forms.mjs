@@ -1,3 +1,4 @@
+import ritualContent from "../polynices.json" with { type: "json" };
 import { conditionsMet, dormant, packPeople } from "../pack-registry.mjs";
 import { actorLevel } from "../pack-rules.mjs";
 import { levelTier } from "../level-tiers.mjs";
@@ -142,7 +143,7 @@ export const homeless = (world, id) => world?.actors?.[id]?.exile === null && !w
 export function fateTraits(world, id) {
   const traits = { ...curseForm(world, id), ...residentForm(world, id) };
   if (traits.unbelieved) traits.expression ??= "emoji";
-  const grave = id === "greek-ajax" && world?.ajaxGrave;
+  const grave = id === ritualContent?.ajax?.actor && world?.ajaxGrave;
   if (grave && !grave.waterBy) traits.expression = "movement";
   return traits;
 }

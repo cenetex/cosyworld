@@ -8,7 +8,7 @@ import { rootHolder } from "./items.mjs";
 import { runHash } from "../pack-rules.mjs";
 
 export const { landing: LANDING, farBank: FAR_BANK, door: AETHER_DOOR, fare: FARE, fields = [] } = config?.river ?? {};
-export const ASPHODEL = "greek-aether-asphodel";
+export const ASPHODEL = config?.ajax?.meadow;
 export const aetherRoom = (id) => Boolean(id) && (id === AETHER_DOOR || fields.includes(id));
 const riverRoutes = config ? {
   [LANDING]: [{ target: FAR_BANK, phase: "pay-ferry", label: "Cross by boat with the Obols" }],
