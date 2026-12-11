@@ -208,15 +208,15 @@ export function boxAccepts(s, actor, offer) {
     .map((box) => [box.id, curseOffer(s, actor, box.id)])
     .filter(([, c]) => c)
     .map(([box, { card }]) =>
-      take(box, `${nameOf(actor)} accepts ${theName(card)}.`, { curse: card, label: `Accept ${theName(card)}` }));
+      take(box, `${nameOf(actor)} takes ${theName(card)}.`, { curse: card, label: `Take ${theName(card)}` }));
   return cursed;
 }
 export function acceptCurse(before, s, actor, box, say) {
   const card = curseOffer(before, actor, box)?.card,
     prophet = s.items[card]?.holder;
   const text = dormant(s, prophet)
-    ? `${nameOf(actor)} accepts ${theName(card)} at the gate.`
-    : `${nameOf(actor)} accepts ${theName(card)} from ${nameOf(prophet)}.`;
+    ? `${nameOf(actor)} takes ${theName(card)} at the gate.`
+    : `${nameOf(actor)} takes ${theName(card)} from ${nameOf(prophet)}.`;
   applyDeathCurse(s, actor, prophet, card);
   s.opened ??= {};
   s.opened[box] = [...new Set([...(s.opened[box] || []), actor])].sort();

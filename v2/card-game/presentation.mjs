@@ -108,7 +108,15 @@ export function handFocusId(frames, ids) {
   }
   return frames.find((frame) => !frame.hidden)?.id;
 }
-export function roomCardOrder(cards, back, featured, isLocal, isWay) {
+export function roomCardOrder(cards, back, featured, isLocal, isWay, beside = () => false) {
+  const order = projectedRoomOrder(cards, back, featured, isLocal, isWay);
+  const near = order.filter(beside);
+  if (!near.length) return order;
+  const rest = order.filter((id) => !near.includes(id));
+  const at = rest.findIndex(isLocal) + 1;
+  return [...rest.slice(0, at), ...near, ...rest.slice(at)];
+}
+function projectedRoomOrder(cards, back, featured, isLocal, isWay) {
   if (viewModel?.room_card_order) {
     const roles = cards.map(
       (id) =>
