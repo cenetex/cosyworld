@@ -45,11 +45,10 @@ function takeWine(t) {
     : t.take(WINE);
 }
 function packCargo(t) {
-  takeWine(t).move("harbor");
+  takeWine(t).move("well", "palace", "sanctuary").take("figs").move("harbor");
   t.waitFor("shipmaster").give(BREAD, "shipmaster");
-  t.waitFor("shipmaster").give("wine-skin", "shipmaster");
-  t.move("well", "palace", "sanctuary").take("figs").move("harbor");
   t.waitFor("shipmaster").give("figs", "shipmaster");
+  t.waitFor("shipmaster").give("wine-skin", "shipmaster");
   t.s.items[PROVISIONS].holder = "greek-harbor";
   return t.take(PROVISIONS);
 }

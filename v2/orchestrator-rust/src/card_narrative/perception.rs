@@ -59,12 +59,15 @@ pub(super) fn append_blocks(
             .map(|text| (Section::Memories, text))
             .collect(),
     };
+    let directions = custody::facts(context, id)
+        .into_iter()
+        .chain(super::dialogue_memory::observations(context, entity))
+        .map(|line| (Section::Directions, line));
     let present: Vec<_> = custody::carrying(context, entity)
         .into_iter()
-        .chain(custody::hand(context, id))
-        .chain(custody::facts(context, id))
-        .chain(super::dialogue_memory::observations(context, entity))
         .map(|line| (Section::Directions, line))
+        .chain(custody::hand(context, id).map(|line| (Section::Now, line)))
+        .chain(directions)
         .chain(lines(context, entity, p))
         .collect();
     for block in [memory, present] {

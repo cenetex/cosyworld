@@ -129,11 +129,13 @@ it.each(["solo", "shared"])(
     move("ratiradio-staff-kitchen");
     expect(placeText(table.world, "ratiradio-staff-kitchen")).toMatch(/keep the Station Key inside/u);
     drop("ratiradio-station-key", "ratiradio-staff-kitchen");
+    expect(level()).toBe(2);
     move("behind-station");
     move("station");
     take("bell");
     take("lamp");
     while (isNight(table.world)) act("wait", { sleep: undefined });
+    expect(table.world.actors.vale.arcana.spread).toBeUndefined();
     move("pond");
     drop("lamp", "pond");
     hold("bell");
@@ -145,22 +147,11 @@ it.each(["solo", "shared"])(
     move("ratiradio-staff-kitchen");
     move("ratiradio-dispatch-window");
     drop("ratiradio-thermos", "ratiradio-dispatch-window");
+    expect(level()).toBe(3);
     move("ratiradio-listening-room");
     talk("ratiradio-rati");
     drop("ratiradio-red-beanie", "ratiradio-listening-room");
-    expect(level()).toBe(2);
-    act("wait", { sleep: undefined });
-    act("wait", { sleep: true });
-    expect(table.world.actors.vale.arcana.spread).toBeUndefined();
-    move("ratiradio-dispatch-window");
-    take("ratiradio-raven-figurine");
-    take("ratiradio-glass");
-    move("ratiradio-listening-room");
-    drop("ratiradio-raven-figurine", "ratiradio-listening-room");
-    expect(table.world.actors.vale.arcana.questCount).toBe(5);
-    talk("ratiradio-rati");
-    drop("ratiradio-glass", "ratiradio-listening-room");
-    expect(level()).toBe(3);
+    expect(table.world.actors.vale.arcana.questCount).toBe(7);
     const a = table.world.actors.vale;
     for (const target of ["pond", "attic", "station"])
       holdQuest(table.world, VALE, newWant("place", target, table.world.turn), `quest:place:${target}`);

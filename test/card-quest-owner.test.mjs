@@ -31,14 +31,14 @@ describe("a resident's card completed by a player", () => {
     expect(s.actors.moth.trust.vale).toBeGreaterThan(0);
   });
 
-  it("completes for its owner alone when the player never learned it", () => {
+  it("credits the player who completes it, though they never learned it", () => {
     const s = give(lampWanted());
     expect(
       met(s)
         .filter((e) => e.ownerId === "moth")
         .map((e) => [e.actorId, e.ownerId]),
-    ).toEqual([["moth", "moth"]]);
-    expect(recordOf(s, "vale").questCount).toBe(0);
+    ).toEqual([["vale", "moth"], ["moth", "moth"]]);
+    expect(recordOf(s, "vale").questCount).toBe(1);
   });
 
   it("completes a taken copy once, with its owner's card", () => {
@@ -49,5 +49,22 @@ describe("a resident's card completed by a player", () => {
       expect.objectContaining({ ownerId: "moth" }),
     ]);
     expect(recordOf(s, "vale")).toMatchObject({ questCount: 1 });
+  });
+
+  it("gives no credit to a player who only escorts the owner while it lights the lamp it took", () => {
+    const s = createWorld();
+    for (const id of ["vale", "moth"]) s.actors[id].place = "station";
+    s.items.lamp.holder = "moth";
+    s.actors.moth.heldItem = "lamp";
+    s.actors.moth.trust.vale = 2;
+    const next = act(
+      s,
+      (a) => a.kind === "accompany" && a.target === "moth" && a.destination === "pond",
+    );
+    expect(next.actors.moth.place).toBe("pond");
+    expect(next.items.lamp).toMatchObject({ holder: "moth", lit: true });
+    expect(met(next).map((e) => [e.actorId, e.ownerId])).toEqual([["moth", "moth"]]);
+    expect(recordOf(next, "vale").questCount ?? 0).toBe(0);
+    expect(next.actors.vale.closed?.["quest:from:moth"]).toBeUndefined();
   });
 });

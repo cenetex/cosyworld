@@ -293,11 +293,11 @@ describe("accompany card requests", () => {
     const world = request(together(), "moth", "pond");
     const context = narrativeContext(world);
     expect(context.location).toBe("pond");
-    // The companion speaks on arrival; Vale and the Keeper stay quiet.
+    // The companion speaks on arrival, and so does Vale, who met Pip's want.
     expect(context.occasion).toBe("companion");
-    expect(context.speakers).toEqual(["moth"]);
+    expect(context.speakers).toEqual(["vale", "moth"]);
     expect(context.action).toContain("Pip agrees");
-    expect(context.entities.find((e) => e.id === "moth").facts[0]).toContain(
+    expect(context.entities.find((e) => e.id === "moth").facts.join("\n")).toContain(
       "Pip agreed to Vale's invitation to Black pond",
     );
     const next = applyGeneratedText(world, context, {
@@ -312,7 +312,7 @@ describe("accompany card requests", () => {
       next.log
         .filter((e) => e.generated && e.turn === next.turn && e.actorId)
         .map((e) => e.actorId),
-    ).toEqual(["moth"]);
+    ).toEqual(["vale", "moth"]);
     expect(
       sceneScript(next).beats.find((e) => e.verb === "accompany"),
     ).toMatchObject({
