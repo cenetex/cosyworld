@@ -155,10 +155,11 @@ export function createStageView({
     );
     const tableReading = document.body.dataset.listenerReadingTable === "history";
     const dreamReader = sleepView.reading || tableReading ? LISTENER : listenerInDream(world);
-    const blind = !dreamReader && fateTraits(world, currentActor(world)).senses?.includes("blind");
+    const senses = fateTraits(world, currentActor(world)).senses ?? [];
+    const blind = !dreamReader && senses.includes("blind");
     stage.toggleAttribute("data-blind", blind);
     stage.setAttribute("aria-label", blind ? "Current scene, obscured by blindness" : "Current scene");
-    cast.setAttribute("aria-hidden", String(Boolean(blind)));
+    cast.setAttribute("aria-hidden", String(blind));
     scene.slots = visibleStageCast(world, dreamReader, cardIsCovered);
     stage.dataset.placeCovered = String(cardIsCovered(scene.locationId));
     stage.dataset.presentedRevision = String(world.revision);
