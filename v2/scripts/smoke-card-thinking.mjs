@@ -109,8 +109,22 @@ try {
       const dialogue = await page.locator("#speech-row").boundingBox();
       const insetRight = dialogue.x + dialogue.width - label.x - label.width;
       const insetBottom = dialogue.y + dialogue.height - label.y - label.height;
-      assert(insetRight >= 0 && insetRight <= 12);
-      assert(insetBottom >= 0 && insetBottom <= 6);
+      const cueInsets = await page.locator("#reply-status").evaluate((status) => {
+        const hint = document.querySelector("#speech-hint");
+        const front = document.querySelector("#speech-row");
+        const oldText = hint.textContent, oldHidden = hint.hidden;
+        status.hidden = true;
+        hint.hidden = false;
+        hint.textContent = "Tap to Continue";
+        const cue = hint.getBoundingClientRect();
+        const box = front.getBoundingClientRect();
+        hint.textContent = oldText;
+        hint.hidden = oldHidden;
+        status.hidden = false;
+        return { right: box.right - cue.right, bottom: box.bottom - cue.bottom };
+      });
+      assert(Math.abs(insetRight - cueInsets.right) <= 1);
+      assert(Math.abs(insetBottom - cueInsets.bottom) <= 1);
       assert.equal(await page.locator("#reply-status").evaluate(el => getComputedStyle(el).pointerEvents), "none");
       reports.at(-1).bounds = { label, dialogue };
     }
