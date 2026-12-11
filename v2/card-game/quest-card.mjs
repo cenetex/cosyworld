@@ -1,5 +1,5 @@
 // Quest cards and earned tarot rewards read their presentation from the rules.
-import { CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, tarotCardLevel } from "./rules.mjs";
+import { CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, tarotCardLevel, landedFateCard } from "./rules.mjs";
 import { crossings, groupOn, transports, transportScenery } from "./rules.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
@@ -359,8 +359,7 @@ export function questTier(quest, world = null, known = () => true) {
 export const questId = () => `${QUEST_CARD}:0`;
 export const isQuestId = (id) => id === questId();
 
-// The hand with the quest card after the player's avatar and what it
-// carries (a quest card never lies ahead of a carried thing, #2295).
+// The player's quest follows their avatar, landed curses and held items.
 export function handWithQuest(cards, world, ids = []) {
   const hand = cards.filter((id) => !isQuestId(id));
   if (!ids.length) return hand;
@@ -369,8 +368,8 @@ export function handWithQuest(cards, world, ids = []) {
   while (
     at > 0 &&
     at < hand.length &&
-    world.items[hand[at]] &&
-    rootHolder(world, hand[at]) === actor
+    (landedFateCard(world, hand[at])?.holder === actor ||
+      (world.items[hand[at]] && rootHolder(world, hand[at]) === actor))
   )
     at++;
   hand.splice(at, 0, ...ids);

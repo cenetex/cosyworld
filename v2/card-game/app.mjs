@@ -11,7 +11,7 @@ import { createSharedTable } from "./shared-table.mjs";
 import { createCombatTravel } from "./combat-travel.mjs";
 import { CARD_BACK, createHandCards, handCardBack, stackEdges } from "./hand-cards.mjs";
 import { createActionPanel } from "./action-panel.mjs";
-import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, retiredSave, SAVE_SCHEMA, currentActor, curseOffer, places, people, things, nameOf, rootHolder, fateCardOf, fateName, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
+import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, retiredSave, SAVE_SCHEMA, currentActor, curseOffer, places, people, things, nameOf, rootHolder, fateCardOf, fateName, landedFateCard, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
 import { createFigureFramer } from "./figure-frame.mjs";
 import { createDrawnPortraits, tableItemArt, tablePlaceArt, UNNAMED_ELYSIUM_RESIDENT } from "./card-art.mjs";
@@ -1252,8 +1252,7 @@ function syncHandStack(frame, id) {
   syncStackFrame(frame, part);
   stackEdges(frame, part.under, part.kind === "locks" ? LOCKED_BACK : packBack(id, CARD_BACK));
 }
-// A chosen thing moves left, to the front of the avatar's items. The
-// avatar's group is always avatar, items, then its quest.
+// A chosen item moves to the front of the inventory, behind any landed curses.
 function chosenFirst(cards) {
   const actor = currentActor(world);
   if (!expandedHolders.has(actor)) return cards;
@@ -1261,7 +1260,8 @@ function chosenFirst(cards) {
       (id) => !isQuestId(id) && !isTarotKey(id) && !isResidentOffer(id) && avatarStack(id)?.chosen,
     ),
     hand = cards.filter((id) => !chosen.includes(id));
-  hand.splice(hand.indexOf(actor) + 1, 0, ...chosen);
+  const curses = hand.filter((id) => landedFateCard(world, id)?.holder === actor);
+  hand.splice(hand.indexOf(actor) + 1 + curses.length, 0, ...chosen);
   return hand;
 }
 // The cards of the player's last committed Wait and the table's revision

@@ -86,8 +86,11 @@ fn build_profiles(
         let id = fate["id"]
             .as_str()
             .ok_or_else(|| "shared-cast.json Fate entry missing id".to_string())?;
-        let profile =
+        let mut profile =
             json!({"kind":"avatar","name":fate["name"],"pack":"shared-homes","seed":fate["seed"]});
+        if let Some(expression) = fate.get("expression") {
+            profile["expression"] = expression.clone();
+        }
         if map.insert(id.into(), profile).is_some() {
             return Err(format!("duplicate card profile {id}"));
         }

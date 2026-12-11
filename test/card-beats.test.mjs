@@ -458,6 +458,22 @@ describe("combat beats from the rules", () => {
     );
   });
 
+  it.each([
+    [["vale"], "Vale gestures to Pip."],
+    [["moth"], "Pip gestures to Vale."],
+    [["vale", "moth"], "Vale and Pip exchange gestures."],
+  ])("describes Talk using gestures when %j is mute", (muted, text) => {
+    const start = createWorld();
+    start.actors.moth.place = "station";
+    start.items.lamp.holder = "keeper";
+    for (const id of muted) start.actors[id].curses = { mute: { by: "keeper", turn: 0 } };
+    const talked = act(start, { kind: "talk", target: "moth" });
+    const [caption] = sceneBeats(talked).at(-1).actions;
+    expect(caption).toMatchObject({ kind: "talk", icon: "✋" });
+    expect(caption.text.startsWith(text)).toBe(true);
+    if (!muted.includes("moth")) expect(caption.text).toContain("Pip wants");
+  });
+
   it("shows a concrete caption for a silent Talk and hides it when pending or spoken", () => {
     const start = createWorld();
     start.actors.moth.place = "station";

@@ -8,6 +8,37 @@ pub(super) enum Mode {
     Emoji,
 }
 
+const MOVEMENT_VERBS: &[&str] = &[
+    "lowers",
+    "raises",
+    "tilts",
+    "blinks",
+    "flicks",
+    "cocks",
+    "inclines",
+    "pricks",
+    "twitches",
+    "wags",
+    "dips",
+    "shifts",
+    "turns",
+    "rests",
+    "settles",
+    "leans",
+    "curls",
+    "stretches",
+    "tucks",
+    "sniffs",
+    "yawns",
+    "watches",
+    "looks",
+    "nods",
+    "points",
+    "shakes",
+    "signs",
+    "gestures",
+];
+
 pub(super) fn mode(profile: &Value) -> Mode {
     match profile["expression"].as_str() {
         Some("movement") => Mode::Movement,
@@ -39,7 +70,7 @@ fn symbols() -> &'static BTreeMap<String, String> {
 pub(super) fn direction(mode: Mode, own: &str) -> String {
     match mode {
         Mode::Speech => String::new(),
-        Mode::Movement => format!("My next reply is one short description of {own}'s observable body language, beginning with {own}'s name. Use one small gesture suited to this character's body. Describe the gesture in plain third-person narration. The current scene supplies the facts. Keep world positions, custody, and outcomes as recorded."),
+        Mode::Movement => format!("My next reply is one short description of {own}'s observable body language, beginning with {own}'s name. Use one small gesture suited to this character's body. Use one of these verbs after the name ({verbs}). Describe the gesture in plain third-person narration without quoting words. The current scene supplies the facts. Keep world positions, custody, and outcomes as recorded.", verbs = MOVEMENT_VERBS.join(", ")),
         Mode::Emoji => format!("My next reply contains two to five of these symbols only: {}. Choose symbols for my reaction to the current facts. Use their order to carry the meaning.", symbols().keys().cloned().collect::<Vec<_>>().join(" ")),
     }
 }
@@ -154,37 +185,20 @@ pub(super) fn clean(
         Mode::Emoji => unreachable!("emoji replies are reduced above"),
         Mode::Movement => {
             let body = text.strip_prefix(&format!("{own} ")).ok_or("expression")?;
-            let verb = body.split_whitespace().next().ok_or("expression")?;
-            let verbs = [
-                "lowers",
-                "raises",
-                "tilts",
-                "blinks",
-                "flicks",
-                "cocks",
-                "inclines",
-                "pricks",
-                "twitches",
-                "wags",
-                "dips",
-                "shifts",
-                "turns",
-                "rests",
-                "settles",
-                "leans",
-                "curls",
-                "stretches",
-                "tucks",
-                "sniffs",
-                "yawns",
-                "watches",
-                "looks",
-            ];
+            let verb = body
+                .split(|c: char| {
+                    c.is_whitespace()
+                        || matches!(c, '.' | ',' | '!' | '?' | ';' | ':' | '—' | '–' | '-')
+                })
+                .next()
+                .ok_or("expression")?;
             let forbidden = [
                 "say", "says", "speak", "speaks", "ask", "asks", "reply", "replies", "whisper",
-                "whispers", "shout", "shouts", "tell", "tells", "i", "me", "my",
+                "whispers", "shout", "shouts", "tell", "tells", "mutter", "mutters", "murmur",
+                "murmurs", "mumble", "mumbles", "utter", "utters", "yell", "yells", "i", "me",
+                "my",
             ];
-            if !verbs.contains(&verb)
+            if !MOVEMENT_VERBS.contains(&verb)
                 || text.contains(['"', '“', '”'])
                 || text
                     .split(|c: char| !c.is_alphabetic())
@@ -260,6 +274,21 @@ mod tests {
             Ok("Skull lowers his head beside the cup.".into())
         );
         for text in [
+            "Skull nods.",
+            "Skull points at the lamp.",
+            "Skull shakes his head.",
+            "Skull signs to Vale.",
+            "Skull gestures toward the door.",
+        ] {
+            assert_eq!(
+                clean(Mode::Movement, text, "Skull", 400, true),
+                Ok(text.into())
+            );
+        }
+        assert_eq!(mode(&super::super::profiles()["fate-mute"]), Mode::Movement);
+        for text in [
+            "Skull nods and mutters hello.",
+            "Skull points, then murmurs softly.",
             "I lower my head.",
             "Skull says hello.",
             "Skull raises his head. I agree.",

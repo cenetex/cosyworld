@@ -330,3 +330,16 @@ body:not([data-dream-reading]) .stage:not([data-place-covered="true"]) > .stage-
     display: none;
   }
 }
+
+.stage[data-blind]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 52%, #12121ad9, #090a10fa 82%);
+  backdrop-filter: grayscale(1) blur(22px);
+}
+.stage[data-blind] > :is(.combat-caption, #keystone-coordinates) {
+  z-index: 6;
+}

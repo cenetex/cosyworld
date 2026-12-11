@@ -394,6 +394,11 @@ export function fateCardOf(world, id) {
   return a.fateStack?.[Number(index)]?.fate === fate ? { holder: source, fate, carried: true } : null;
 }
 
+export function landedFateCard(world, id) {
+  const card = fateCardOf(world, id);
+  return card && !card.carried ? card : null;
+}
+
 export function madStrikes(s, actor, played, legal, perform) {
   for (const id of humanAvatarIds) {
     const mad = s.actors[id], target = mad?.want?.target;

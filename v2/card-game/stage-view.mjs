@@ -12,7 +12,7 @@ import { pipStagePose, renderPipStagePose } from "./pip-paperdoll.mjs";
 import { createPreferredLocationsView } from "./preferred-locations-view.mjs";
 import { crossedPortraitTier } from "./rarity-portraits.mjs";
 import { cardLevel } from "./rarity.mjs";
-import { LISTENER, currentActor, heldItem, nameOf, nightTrailDarkness, placeLightSource, placeText } from "./rules.mjs";
+import { LISTENER, currentActor, fateTraits, heldItem, nameOf, nightTrailDarkness, placeLightSource, placeText } from "./rules.mjs";
 import { lampLitHere, listenerInDream, placeTierPainting, sceneStaging, stageOf, visibleStageCast } from "./scene.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { renderStageLight } from "./stage-light-view.mjs";
@@ -155,6 +155,11 @@ export function createStageView({
     );
     const tableReading = document.body.dataset.listenerReadingTable === "history";
     const dreamReader = sleepView.reading || tableReading ? LISTENER : listenerInDream(world);
+    const senses = fateTraits(world, currentActor(world)).senses ?? [];
+    const blind = !dreamReader && senses.includes("blind");
+    stage.toggleAttribute("data-blind", blind);
+    stage.setAttribute("aria-label", blind ? "Current scene, obscured by blindness" : "Current scene");
+    cast.setAttribute("aria-hidden", String(blind));
     scene.slots = visibleStageCast(world, dreamReader, cardIsCovered);
     stage.dataset.placeCovered = String(cardIsCovered(scene.locationId));
     stage.dataset.presentedRevision = String(world.revision);
@@ -201,6 +206,7 @@ export function createStageView({
     else if (trailDarkness > 0) img.alt += trailDarkness >= 0.65
       ? " Only a small circle of lamplight reaches the path."
       : " The path grows dark beyond the lamplight.";
+    if (blind) img.alt = "";
     const authored = placeLight(scene.locationId);
     renderDepth(stage, img, upgrade ? null : authored.depth, painting);
     renderWeather(stage, scene.weather, {
@@ -222,7 +228,7 @@ export function createStageView({
       fadeLayer(overlay, Boolean(scene.overlay), {
         duration: !stayed || reducedMotion.matches ? 0 : CHANGE_FADE_MS,
       });
-      overlay.alt = scene.overlay
+      overlay.alt = scene.overlay && !blind
         ? placeText(world, scene.locationId) || nameOf(scene.locationId)
         : "";
     }
