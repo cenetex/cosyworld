@@ -5,6 +5,7 @@ import { humanAvatars } from "../v2/card-game/human-cast.mjs";
 import { tableType } from "../v2/card-game/mystery-view.mjs";
 import { playerGraveArt, shadeAppearance } from "../v2/card-game/player-fate-art.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
+import { aetherJourney } from "../v2/card-game/world/aether.mjs";
 import { portrait, sceneCast, sceneStaging } from "../v2/card-game/scene.mjs";
 import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
 
@@ -43,21 +44,30 @@ describe("player fate artwork", () => {
     world.actors.vale.place = grave;
     actor.place = grave;
     actor.fate = { state: "shade", home: grave, place: grave, turn: 0, heard: true };
-    world.turn = DAY;
-    expect(shadeAppearance(world, ajax)).toBeNull();
-    world.turn = NIGHT;
-    expect(portrait(ajax, null, world)).toBe("./assets/greek-drama/ajax-shade.webp");
+    for (const turn of [DAY, NIGHT]) {
+      world.turn = turn;
+      expect(shadeAppearance(world, ajax)).toBeNull();
+      expect(sceneStaging(world).actors.find(({ id }) => id === ajax)).toMatchObject({
+        cutout: living, pose: "sleep",
+      });
+    }
     actor.fate.state = "grave";
     expect(portrait(ajax, null, world)).toBe(living);
-    world.actors.vale.place = meadow;
+    world.ajaxGrave = { fareBy: "vale", boarded: true, waterBy: null, breadBy: null };
+    const journey = aetherJourney(world, "vale");
+    const stop = journey.stops.find(({ shade }) => shade === ajax);
+    expect(stop).toMatchObject({ room: meadow });
+    world.actors.vale.place = stop.room;
+    journey.depth = stop.depth;
     world.wilderness ??= { active: {} };
-    world.wilderness.active.vale = { from: "greek-aether-bank", depth: 1, stops: [{ room: meadow, shade: ajax }] };
+    world.wilderness.active.vale = journey;
     expect(shadeAppearance(world, ajax)).toBe("painted");
-    expect(portrait(ajax, null, world)).toBe("./assets/greek-drama/ajax-shade.webp");
+    expect(sceneStaging(world).actors.find(({ id }) => id === ajax)?.cutout)
+      .toBe("./assets/greek-drama/ajax-shade.webp");
     for (const id of ["greek-antigone", "greek-polynices-shade", "mara"]) {
       world.actors[id].fate = { state: "grave", place: grave };
       world.packs["greek-drama"].flags["greek-burial-performed"] = true;
-      world.wilderness.active.vale.stops[0].shade = id;
+      stop.shade = id;
       expect(shadeAppearance(world, id)).toBe(id === "greek-antigone" ? "spectral" : "painted");
     }
   });
