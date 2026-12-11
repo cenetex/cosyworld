@@ -4229,6 +4229,15 @@
       "phone": "assets/optimized/phone/png/greek-drama/ash-urn.webp",
       "phoneHash": "9aeb9626b86fa31098ed8ad094f32cdc67e949e4c75b16a6f9949104acfca953"
     },
+    "assets/greek-drama/asphodel-meadow.webp": {
+      "sourceHash": "dc2fb0fdcb43596c74c1b55e0db5bd24cb8f55186ae20f7d658254b03b6d42a9",
+      "stage": "assets/greek-drama/asphodel-meadow.webp",
+      "stageHash": "dc2fb0fdcb43596c74c1b55e0db5bd24cb8f55186ae20f7d658254b03b6d42a9",
+      "card": "assets/optimized/card/webp/greek-drama/asphodel-meadow.webp",
+      "cardHash": "2f78ef94c3c240212e3c3f4aaf4c7fafc78eb576b7320d89fbe95898661b9a04",
+      "phone": "assets/optimized/phone/webp/greek-drama/asphodel-meadow.webp",
+      "phoneHash": "b61cfec453bb6da78df2d160013b70231c42d2251364f8d09126e5d8bcf80116"
+    },
     "assets/greek-drama/assembly-hill.webp": {
       "sourceHash": "c2e6f7250d7721bc5a854b5f5bea44f7504f0f4a23506e9bba8e687b50643ca4",
       "stage": "assets/greek-drama/assembly-hill.webp",
