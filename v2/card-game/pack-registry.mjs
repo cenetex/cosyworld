@@ -434,6 +434,8 @@ function plainChoiceText(choice, actor) {
     (r) => r.kind === "holding" && r.role === "actor",
   )?.item;
   switch (choice.on) {
+    case "bury":
+      return `${nameOf(actor)} buries ${nameOf(choice.effects.find((e) => e.kind === "bury").actor)}.`;
     case "give":
       return given
         ? `${nameOf(actor)} gives ${theName(given)} to ${nameOf(choice.subject)}${at}.`
@@ -633,6 +635,8 @@ export function sealedRouteCanOpen(world, packId, route) {
 export const burialPlace = (world, id) => {
   const a = world?.actors?.[id];
   if (!a?.fate) return null;
+  const named = packPeople[id]?.burialPlace;
+  if (named) return a.fate.state === "grave" ? a.fate.place : named;
   if (a.fate.home) return a.fate.home;
   if (a.exile === null) return a.fate.place ?? a.place;
   return packPeople[id]?.home ?? forest.people[id]?.home ?? humanAvatar(id)?.home?.id ?? a.fate.place ?? a.place;
@@ -720,6 +724,14 @@ function choiceInput(world, item, offered, ready) {
   if (offered && itemTypeMatches(item, offered) && available(offered)) return offered;
   return itemCopies(item).find(available);
 }
+export function packBurialChoice(world, actor, subject) {
+  const pack = packOf(subject);
+  const choice = pack?.choices.find((c) => c.on === "bury" &&
+    c.effects.some((e) => e.kind === "bury" && e.actor === subject) &&
+    choiceFeasible(world, pack, c, actor, "bury"));
+  return choice && { packId: pack.id, choiceId: choice.id, actor };
+}
+
 const PERSON_MODES = ["talk", "give", "meet", "wait"];
 export function choiceAt(world, choice) {
   const person = packPeople[choice.subject];

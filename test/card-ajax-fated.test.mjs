@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { packWaitChoice } from "../v2/card-game/pack-registry.mjs";
+import { legalActions } from "../v2/card-game/world.mjs";
 import { levelOf, rankXp } from "../v2/card-game/want.mjs";
 import { rankOf } from "../v2/card-game/level-tiers.mjs";
 import { playGreek } from "./helpers/open-door.mjs";
@@ -40,11 +40,11 @@ describe("Ajax, fated at his next tier", () => {
   it("buries Ajax only once he is a shade", () => {
     const alive = structuredClone(ajaxGrave("public"));
     delete alive.actors[ajax].fate;
-    const bury = (w) => packWaitChoice(w, "vale")?.choiceId === "greek-ajax-bury-public";
-    expect(bury(alive)).toBe(false);
+    const bury = (w) => legalActions(w).find((a) => a.kind === "bury" && a.target === ajax);
+    expect(bury(alive)).toBeUndefined();
     const dead = ajaxDead(alive);
-    expect(bury(dead)).toBe(true);
-    const done = playGreek(dead, "wait");
+    expect(bury(dead)?.choiceId).toBe("greek-ajax-bury-public");
+    const done = playGreek(dead, "bury", { target: ajax });
     expect(done.actors[ajax].fate.state).toBe("grave");
     expect(done.ajaxGrave).toEqual({ fareBy: null, boarded: false, waterBy: null, breadBy: null });
   });

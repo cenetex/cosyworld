@@ -655,7 +655,7 @@ export function packProblems(
         "want",
         "wants",
         "requires",
-        "canonicalPerson", "sealed", "heirloom", "heirloomKin", "exile",
+        "canonicalPerson", "burialPlace", "sealed", "heirloom", "heirloomKin", "exile",
       ]),
       `avatar ${id} has an unknown field`,
     );
@@ -1185,6 +1185,7 @@ export function packProblems(
     for (const [n, p] of (Array.isArray(a.poses) ? a.poses : []).entries())
       requirements(p?.requires, `avatar ${id} pose ${n + 1} requires`);
     check(heirloomOk(a, (item) => owns(items, item), (kin) => kin !== id && owns(avatars, kin)), `avatar ${id} heirloom needs 1 to 5 distinct items of the pack, heirloomKin 1 to 5 other avatars, and exile may only be true`);
+    if (a.burialPlace !== undefined) check(owns(places, a.burialPlace), `avatar ${id} needs a burial place in its pack`);
     if (a.canonicalPerson !== undefined)
       check(
         idOk(a.canonicalPerson),
@@ -1356,10 +1357,7 @@ export function packProblems(
         "textTemplate",
         "summary",
         "requires",
-        "effects",
-        "workId",
-        "on",
-        "for",
+        "effects", "workId", "on", "for",
         "repeats",
         "archived",
         "humanOnly",
@@ -1368,6 +1366,8 @@ export function packProblems(
       ]) &&
         idOk(c.id) &&
         ((c.on === undefined && c.archived === true) ||
+          (c.on === "bury" && c.subject === c.at && Array.isArray(c.effects) && c.effects.some((e) =>
+            e.kind === "bury" && avatars[e.actor]?.burialPlace === c.at)) ||
           c.on === "meet" ||
           c.on === "wait" ||
           (c.on === "depart" && Boolean(avatars[c.subject])) ||

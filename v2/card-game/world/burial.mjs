@@ -1,4 +1,4 @@
-import { itemCopies, packOn, packThings } from "../pack-registry.mjs";
+import { applyPackChoice, itemCopies, packBurialChoice, packOn, packPeople, packThings } from "../pack-registry.mjs";
 import { usedUp, useUpForGood } from "../item-use.mjs";
 import { consume } from "../pack-items.mjs";
 import { restForGood } from "./for-good.mjs";
@@ -45,17 +45,23 @@ export const shadesAt = (s, place) =>
 
 export const buryOffers = (s, actor, offer, nameOf) => {
   const here = s.actors[actor].place;
-  if (!riteAt(s, here)) return [];
-  return shadesAt(s, here)
-    .filter((shade) => shade !== actor)
-    .map((shade) => offer("bury", actor, null, shade, `${nameOf(actor)} buries ${nameOf(shade)}.`, []));
+  return shadesAt(s, here).flatMap((shade) => {
+    if (shade === actor) return [];
+    const named = packPeople[shade]?.burialPlace;
+    const choice = named && packBurialChoice(s, actor, shade);
+    if (named ? !choice : !riteAt(s, here)) return [];
+    const action = offer("bury", actor, null, shade, `${nameOf(actor)} buries ${nameOf(shade)}.`, [shade]);
+    return [choice ? { ...action, ...choice } : action];
+  });
 };
 
 export function hearShades(s, ...ids) {
   for (const id of ids) if (s.actors[id]?.fate?.state === "shade") s.actors[id].fate.heard = true;
 }
 
-export function buryShade(s, id) {
+export function buryShade(s, action) {
+  if (action.choiceId) return applyPackChoice(s, action, { mode: "bury", turn: s.turn - 1 });
+  const id = action.target;
   const home = burialPlace(s, id);
   const rite = home && riteAt(s, home);
   if (!rite || s.actors[id].fate?.state !== "shade") return false;

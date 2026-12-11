@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 116,
+  "revision": 117,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -3257,6 +3257,7 @@
       "home": "greek-ajax-household",
       "values": {},
       "canonicalPerson": "ajax",
+      "burialPlace": "greek-ajax-grave",
       "seed": "Ajax, son of Telamon, the wall of the Greeks at Troy.",
       "portrait": "assets/greek-drama/ajax-mad.webp",
       "requires": [
@@ -7187,24 +7188,34 @@
           "value": "public"
         },
         {
-          "kind": "flag",
-          "key": "greek-ajax-grave-prepared",
-          "value": true
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "item_at",
+              "item": "greek-shelter-blanket",
+              "place": "greek-ajax-grave"
+            },
+            {
+              "kind": "holding",
+              "role": "actor",
+              "item": "greek-shelter-blanket"
+            }
+          ]
         },
         {
-          "kind": "flag",
-          "key": "greek-ajax-cloth-laid",
-          "value": true
-        },
-        {
-          "kind": "item_at",
-          "item": "greek-shelter-blanket",
-          "place": "greek-ajax-grave"
-        },
-        {
-          "kind": "item_at",
-          "item": "greek-ajax-tools",
-          "place": "greek-ajax-grave"
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "item_at",
+              "item": "greek-ajax-tools",
+              "place": "greek-ajax-grave"
+            },
+            {
+              "kind": "holding",
+              "role": "actor",
+              "item": "greek-ajax-tools"
+            }
+          ]
         },
         {
           "kind": "flag",
@@ -7233,7 +7244,7 @@
         }
       ],
       "workId": "sophocles-ajax",
-      "on": "wait"
+      "on": "bury"
     },
     {
       "id": "greek-ajax-record-public",
@@ -7327,24 +7338,34 @@
           "value": "household"
         },
         {
-          "kind": "flag",
-          "key": "greek-ajax-grave-prepared",
-          "value": true
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "item_at",
+              "item": "greek-shelter-blanket",
+              "place": "greek-ajax-grave"
+            },
+            {
+              "kind": "holding",
+              "role": "actor",
+              "item": "greek-shelter-blanket"
+            }
+          ]
         },
         {
-          "kind": "flag",
-          "key": "greek-ajax-cloth-laid",
-          "value": true
-        },
-        {
-          "kind": "item_at",
-          "item": "greek-shelter-blanket",
-          "place": "greek-ajax-grave"
-        },
-        {
-          "kind": "item_at",
-          "item": "greek-ajax-tools",
-          "place": "greek-ajax-grave"
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "item_at",
+              "item": "greek-ajax-tools",
+              "place": "greek-ajax-grave"
+            },
+            {
+              "kind": "holding",
+              "role": "actor",
+              "item": "greek-ajax-tools"
+            }
+          ]
         },
         {
           "kind": "flag",
@@ -7373,7 +7394,7 @@
         }
       ],
       "workId": "sophocles-ajax",
-      "on": "wait"
+      "on": "bury"
     },
     {
       "id": "greek-ajax-record-household",
@@ -7467,24 +7488,34 @@
           "value": "appeal"
         },
         {
-          "kind": "flag",
-          "key": "greek-ajax-grave-prepared",
-          "value": true
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "item_at",
+              "item": "greek-shelter-blanket",
+              "place": "greek-ajax-grave"
+            },
+            {
+              "kind": "holding",
+              "role": "actor",
+              "item": "greek-shelter-blanket"
+            }
+          ]
         },
         {
-          "kind": "flag",
-          "key": "greek-ajax-cloth-laid",
-          "value": true
-        },
-        {
-          "kind": "item_at",
-          "item": "greek-shelter-blanket",
-          "place": "greek-ajax-grave"
-        },
-        {
-          "kind": "item_at",
-          "item": "greek-ajax-tools",
-          "place": "greek-ajax-grave"
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "item_at",
+              "item": "greek-ajax-tools",
+              "place": "greek-ajax-grave"
+            },
+            {
+              "kind": "holding",
+              "role": "actor",
+              "item": "greek-ajax-tools"
+            }
+          ]
         },
         {
           "kind": "flag",
@@ -7518,7 +7549,66 @@
         }
       ],
       "workId": "sophocles-ajax",
-      "on": "wait"
+      "on": "bury"
+    },
+    {
+      "id": "greek-ajax-bury",
+      "subject": "greek-ajax-grave",
+      "at": "greek-ajax-grave",
+      "requires": [
+        {
+          "kind": "fate",
+          "actor": "greek-ajax",
+          "state": "shade"
+        },
+        {
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "item_at",
+              "item": "greek-shelter-blanket",
+              "place": "greek-ajax-grave"
+            },
+            {
+              "kind": "holding",
+              "role": "actor",
+              "item": "greek-shelter-blanket"
+            }
+          ]
+        },
+        {
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "item_at",
+              "item": "greek-ajax-tools",
+              "place": "greek-ajax-grave"
+            },
+            {
+              "kind": "holding",
+              "role": "actor",
+              "item": "greek-ajax-tools"
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "kind": "bury",
+          "actor": "greek-ajax"
+        },
+        {
+          "kind": "retire_item",
+          "item": "greek-shelter-blanket"
+        },
+        {
+          "kind": "set_flag",
+          "key": "greek-ajax-buried",
+          "value": true
+        }
+      ],
+      "workId": "sophocles-ajax",
+      "on": "bury"
     },
     {
       "id": "greek-ajax-record-appeal",
@@ -8906,6 +8996,7 @@
         "greek-ajax-record-household",
         "greek-ajax-return-household",
         "greek-ajax-bury-appeal",
+        "greek-ajax-bury",
         "greek-ajax-record-appeal",
         "greek-ajax-return-appeal"
       ],
@@ -9818,6 +9909,7 @@
       "greek-orestes-aeschylus",
       "greek-cilissa",
       "greek-marathon-keeper",
+      "greek-ajax",
       "greek-ajax-tecmessa",
       "greek-ajax-teucer",
       "greek-odysseus",
@@ -10005,6 +10097,7 @@
       "greek-ajax-record-household",
       "greek-ajax-return-household",
       "greek-ajax-bury-appeal",
+      "greek-ajax-bury",
       "greek-ajax-record-appeal",
       "greek-ajax-return-appeal",
       "greek-open-door-marathon-enter",

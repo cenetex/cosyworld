@@ -28,7 +28,7 @@ export function ajaxChoice(world, id) {
   const item =
     on === "give" ? requires.find((c) => c.kind === "holding").item : null;
   const fields =
-    on === "give" ? { item, target } : on === "talk" ? { target } : {};
+    on === "give" ? { item, target } : on === "talk" ? { target } : on === "bury" ? { choiceId } : {};
   if (target === ODYSSEUS) world = bringOdysseus(world);
   if (on === "give" || on === "talk") {
     const canAct = () => legalActions(world).some((action) =>

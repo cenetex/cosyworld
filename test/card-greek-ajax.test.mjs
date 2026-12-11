@@ -5,7 +5,6 @@ import { standAside } from "./helpers/greek-gate.mjs";
 import {
   entityActive,
   packDefinition,
-  packWaitChoice,
 } from "../v2/card-game/pack-registry.mjs";
 import { knowsFact } from "../v2/card-game/knowledge.mjs";
 import { recitalPoem } from "../v2/card-game/pack-recital.mjs";
@@ -36,7 +35,7 @@ import {
 
 const pack = packDefinition("greek-drama");
 const campLane = "greek-trojan-camp-lane";
-const graveRite = (world) => packWaitChoice(world, "vale")?.choiceId;
+const graveRite = (world) => legalActions(world).find((a) => a.kind === "bury" && a.target === "greek-ajax")?.choiceId;
 // A deed is a committed pack choice: its receipt turn and its actor.
 const deed = (world, choice) => ({
   turn: ajaxState(world).receipts[`greek-ajax-${choice}`],
@@ -154,7 +153,7 @@ describe("Earth Beside the Ships", () => {
   it("keeps the appeal open through a saved vigil, witness, and prepared grave", () => {
     let world = ajaxGrave("appeal", false);
     expect(buried(world)).toBeUndefined();
-    expect(graveRite(world)).toBeUndefined();
+    expect(graveRite(world)).toBe("greek-ajax-bury");
     const before = encodeSave(world);
     world = reload(world);
     expect(encodeSave(world)).toBe(before);
@@ -228,7 +227,7 @@ describe("Earth Beside the Ships", () => {
   it("requires the actual cloth and tools when the burial is performed", () => {
     let world = ajaxGrave();
     world = playOpenDoor(world, "take", { item: "greek-shelter-blanket" });
-    expect(graveRite(world)).toBeUndefined();
+    expect(graveRite(world)).toBe("greek-ajax-bury-public");
     world = playOpenDoor(world, "wait");
     expect(buried(world)).toBeUndefined();
     world = playOpenDoor(world, "drop", {
@@ -236,7 +235,7 @@ describe("Earth Beside the Ships", () => {
       target: "greek-ajax-grave",
     });
     world = playOpenDoor(world, "take", { item: "greek-ajax-tools" });
-    expect(graveRite(world)).toBeUndefined();
+    expect(graveRite(world)).toBe("greek-ajax-bury-public");
     world = playOpenDoor(world, "drop", {
       item: "greek-ajax-tools",
       target: "greek-ajax-grave",

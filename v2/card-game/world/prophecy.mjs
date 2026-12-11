@@ -14,7 +14,7 @@ export const shadeUnseen = (s, id) => fateOf(s, id) === "shade" && !night(s);
 export const corpseAt = (s, id, place) => {
   const a = s?.actors?.[id];
   if (a?.fate?.state !== "shade" || !place || burialPlace(s, id) !== place) return false;
-  return a.place !== place || Boolean(a.fate.heard && shadeUnseen(s, id));
+  return packPeople[id]?.burialPlace === place || a.place !== place || Boolean(a.fate.heard && shadeUnseen(s, id));
 };
 export const shadeOnly = (s, actor, a) =>
   fateOf(s, actor) !== "grave" &&
