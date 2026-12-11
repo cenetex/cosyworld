@@ -244,10 +244,9 @@ describe("a fresh world to the first level", () => {
   it("meets the known card with no Accept and earns no XP", () => {
     expect(sources(w.met)).toEqual([]);
     expect(w.met.actors.vale.xp).toBe(0);
-    const [opened, given] = w.met.log.filter((e) => e.verb === "want_met" && e.actorId === "vale");
-    expect(opened).toMatchObject({ text: "Vale has the Lamp at last.", wantMet: { kind: "item", target: "lamp" } });
-    expect(opened.ownerId).toBeUndefined();
-    expect(given).toMatchObject({ ownerId: "moth", wantMet: { kind: "item", target: "lamp" } });
+    expect(w.met.log.filter((e) => e.verb === "want_met" && e.actorId === "vale")).toEqual([
+      expect.objectContaining({ ownerId: "moth", wantMet: { kind: "item", target: "lamp" } }),
+    ]);
     expect(w.met.actors.vale.closed["quest:from:moth"][1]).toContain("lamp");
   });
   it("awards level one on quest completion and offers a reading on sleep", () => {

@@ -713,7 +713,7 @@ export const staleWants = (s, ids, actor, api) => [
         .map((card) => card.from)
     : []),
 ];
-function questMet(s, actor, want, talk, action) {
+export function questMet(s, actor, want, talk, action) {
   if (!want) return false;
   const conversation = want.step?.verb === "talk";
   if (want.step && !conversation) return stepMet(s, actor, want, action);

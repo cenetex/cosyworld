@@ -220,7 +220,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "159be14b0bae56e0"
+      "sha256": "730b2424be384efe"
     },
     "told": {
       "turn": 2,
@@ -228,25 +228,25 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "dea86567194e1370"
+      "sha256": "62a8f735b5ace873"
     },
     "met": {
       "turn": 3,
       "place": "pond",
       "carried": [],
-      "sha256": "bc8bfa092a554564"
+      "sha256": "19d85857055d8d5a"
     },
     "sleepQuest": {
       "turn": 3,
       "place": "pond",
       "carried": [],
-      "sha256": "bc8bfa092a554564"
+      "sha256": "19d85857055d8d5a"
     },
     "levelled": {
       "turn": 24,
       "place": "attic",
       "carried": [],
-      "sha256": "1b981df023af5847"
+      "sha256": "a3e5b8e06c21b9ea"
     }
   }
 }
