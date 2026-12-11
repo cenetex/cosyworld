@@ -19,6 +19,15 @@
     "greek-wine-skin",
     "greek-guards-spear"
   ],
+  "ajax": {
+    "actor": "greek-ajax",
+    "meadow": "greek-aether-asphodel",
+    "offerings": {
+      "greek-jurors-pay": { "by": "fareBy", "label": "Lay Obols for Ajax’s crossing" },
+      "greek-water-jar": { "by": "waterBy", "label": "Pour Water for Ajax" },
+      "greek-bread": { "by": "breadBy", "label": "Leave Bread for Ajax" }
+    }
+  },
   "river": {
     "landing": "greek-underworld",
     "farBank": "greek-aether-bank",

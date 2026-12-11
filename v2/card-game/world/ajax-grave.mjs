@@ -1,14 +1,11 @@
+import ritualContent from "../polynices.json" with { type: "json" };
 import { controlledByHuman, currentActor, humanAvatar } from "../human-cast.mjs";
-import { packThings } from "../pack-registry.mjs";
+import { packPeople, packThings } from "../pack-registry.mjs";
 import { nameOf } from "./catalog.mjs";
 
-export const AJAX = "greek-ajax";
-export const AJAX_GRAVE = "greek-ajax-grave";
-const offerings = {
-  "greek-jurors-pay": { by: "fareBy", label: "Lay Obols for Ajax’s crossing" },
-  "greek-water-jar": { by: "waterBy", label: "Pour Water for Ajax" },
-  "greek-bread": { by: "breadBy", label: "Leave Bread for Ajax" },
-};
+const { actor: AJAX, offerings = {} } = ritualContent?.ajax ?? {};
+export { AJAX };
+export const AJAX_GRAVE = packPeople[AJAX]?.burialPlace;
 const giftFor = (item) => offerings[packThings[item]?.type ?? item];
 
 export function ajaxBuriedAtGrave(s) {
