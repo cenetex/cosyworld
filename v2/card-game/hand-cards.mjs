@@ -1,3 +1,4 @@
+import { followQuests, sideQuest } from "./hand-dock.mjs";
 import {
   createQuestEntries,
   entryDelays,
@@ -299,11 +300,12 @@ export function createHandCards({
 
   // Deals the shown hand afresh, 70 ms apart; reduced motion fades it in.
   function dealHand() {
-    const row = [...hand.children].filter((f) => !f.hidden);
+    const row = [...hand.children].filter((f) => !f.hidden && !sideQuest(f));
     if (reducedMotion.matches)
       hand.animate({ opacity: [0, 1] }, { duration: SWAP_REDUCED_MS });
     else
       entryDelays(row.length).forEach((delay, i) => riseIn(row[i], { delay }));
+    followQuests(hand);
   }
 
   function handExits() {

@@ -50,7 +50,10 @@ describe("a quest becoming held", () => {
     expect(frames[0].translate).toBe("200px -10px");
     expect(frames.at(-1).translate).toBe("0 0");
     expect(frames.every((frame) => frame.zIndex === TRAVEL_LAYER)).toBe(true);
-    const [, mid] = frames;
+    const mid = frames.find(f => f.offset === 0.5);
+    expect(frames[2].scale).toBe("1.03");
+    expect(frames[2].translate).toBe(`150px ${-7.5 - Math.hypot(200, 10) * 0.08 * 0.75}px`);
+    expect(frames.map(f => f.scale)).toEqual(frames.map(f => f.scale).reverse());
     expect(mid.translate).toBe(`100px ${-5 - Math.hypot(200, 10) * 0.08}px`);
   });
 

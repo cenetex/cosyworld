@@ -15,11 +15,11 @@ export const ENTRY_MS = 460;
 // at the dialogue's 28 ms a letter, and the last waits at most this long.
 export const ENTRY_STAGGER_MS = 70;
 export const ENTRY_STAGGER_MAX_MS = 350;
-const EASE = "cubic-bezier(.2,.7,.25,1)";
+const EASE = "linear";
 const RISE = [
-  { opacity: 0, translate: "0 28px", scale: 0.96 },
-  { opacity: 1, translate: "0 -3px", scale: 1, offset: 0.75 },
-  { opacity: 1, translate: "0 0", scale: 1 },
+  { opacity: 0, translate: "-3px 28px", easing: "cubic-bezier(.2,.05,.2,1)" },
+  { opacity: 1, translate: "1px -3px", offset: 0.67, easing: "ease-in-out" },
+  { opacity: 1, translate: "0 0" },
 ];
 
 // One card rising into place now, as a newly met card does (the dealt

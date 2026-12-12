@@ -1298,6 +1298,25 @@ fn finish_work_attempt(
                     time,
                 )?;
                 scene["lines"] = result["lines"].clone();
+                if let (Some(committed), Some(requested)) =
+                    (scene["lines"].as_array_mut(), lines.as_array())
+                {
+                    for line in committed
+                        .iter_mut()
+                        .filter(|line| line["kind"] == "dialogue")
+                    {
+                        if let Some(tag) = requested
+                            .iter()
+                            .find(|entry| {
+                                entry["actorId"] == line["actorId"] && entry["text"] == line["text"]
+                            })
+                            .and_then(|entry| entry["voiceDelivery"].as_str())
+                            .filter(|tag| crate::routes::card_voices::nano::allowed_delivery(tag))
+                        {
+                            line["voiceDelivery"] = json!(tag);
+                        }
+                    }
+                }
                 let quest = crate::routes::shared_quest_residents(
                     &w.game,
                     actor_id(work.actor),

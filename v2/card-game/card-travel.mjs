@@ -43,15 +43,15 @@ export function travelFrames(from, to) {
   const dx = from.left - to.left,
     dy = from.top - to.top,
     lift = Math.min(18, Math.hypot(dx, dy) * 0.08);
-  return [
-    { translate: `${dx}px ${dy}px`, scale: "1", zIndex: TRAVEL_LAYER },
-    {
-      translate: `${dx / 2}px ${dy / 2 - lift}px`,
-      scale: "1.04",
+  return Array.from({ length: 9 }, (_, i) => {
+    const t = i / 8, arc = 4 * t * (1 - t);
+    return {
+      offset: t,
+      translate: t === 1 ? "0 0" : `${dx * (1 - t)}px ${dy * (1 - t) - lift * arc}px`,
+      scale: String(1 + arc * 0.04),
       zIndex: TRAVEL_LAYER,
-    },
-    { translate: "0 0", scale: "1", zIndex: TRAVEL_LAYER },
-  ];
+    };
+  });
 }
 
 export function tuckFrames(from, to, base) {

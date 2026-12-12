@@ -3,7 +3,7 @@ import { solarForm } from "./solar-forms.mjs";
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder } from "./mystery-view.mjs";
 import { resolveEscape, transitionFoldHand, transitionHandTap } from "./hand-state.mjs";
-import { createHandDock, setStyle } from "./hand-dock.mjs";
+import { createHandDock, followQuests, setStyle, sideQuest } from "./hand-dock.mjs";
 import { createPackTable } from "./pack-table.mjs";
 import { createStageView } from "./stage-view.mjs";
 import { createBlindView, unknownSight } from "./blind-view.mjs";
@@ -2176,7 +2176,6 @@ function renderTable() {
     quietExits = false;
     renderedScene = scene;
     swapFrom = null;
-    // Quest frames keep their previous positions when the stack reorders.
     const dealtBefore = new Set();
     const questBefore = new Map();
     if (animate)
@@ -2201,7 +2200,7 @@ function renderTable() {
       const shown = [...$("hand").children].filter((frame) => !frame.hidden);
       for (const frame of $("hand").children) updateCardSelection(frame);
       foldCards(
-        shown.filter((frame) => frame.hidden && frame.isConnected),
+        shown.filter((frame) => frame.hidden && frame.isConnected && !sideQuest(frame)),
         handExits(),
         reducedMotion.matches,
       );
@@ -2217,7 +2216,7 @@ function renderTable() {
         ),
         leaving = exits
           ? leavingFrames(
-              row.filter((frame) => !frame.dataset.gone),
+              row.filter((frame) => !frame.dataset.gone && !sideQuest(frame)),
               frames,
             )
           : [];
@@ -2244,8 +2243,6 @@ function renderTable() {
       $("hand").replaceChildren(...frames);
       if (swap) swap.left += leaving.length;
     }
-    // Lean the new row before measuring it, so each card moves from where
-    // it was to its fanned place.
     fanHand();
     handMotions.reconcile();
     const recipient = gift && handCard(gift.targetId)?.parentElement;
@@ -2308,6 +2305,7 @@ function renderTable() {
     const moves = [];
     if (animate)
       for (const frame of $("hand").children) {
+        if (sideQuest(frame)) continue;
         const id = motionKey(frame),
           dealt = frame.dataset.want && !before.has(id) && !dealtBefore.has(id),
           from = dealt && before.get(heldSource?.id);
@@ -2352,6 +2350,7 @@ function renderTable() {
           settling.get(id) ?? closing.delay,
         );
     }
+    if (animate) followQuests($("hand"));
   }
   // After a loss the new hand is dealt in as the black lifts; the old one
   // never shows again.

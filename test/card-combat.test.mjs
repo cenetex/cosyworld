@@ -56,7 +56,7 @@ const meeting = () => {
 };
 
 describe("card standoffs", () => {
-  it("opens a room battle with a threat; the selection names the verb", () => {
+  it("opens a room battle with a threat; one tap names the verb by trust", () => {
     let s = meeting();
     s.actors.keeper.place = "station";
     expect(avatarPlays(s, "moth").map((a) => a.kind)).toEqual([
@@ -73,8 +73,12 @@ describe("card standoffs", () => {
     const verbs = (cards) =>
       matchingActions(s, cards).map((a) => [a.kind, a.target]);
     expect(verbs(["vale"])).toEqual([["guard", null]]);
-    expect(verbs(["vale", "moth"])).toEqual([["intercept", "moth"]]);
-    expect(verbs(["keeper"])).toEqual([["attack", "keeper"]]);
+    // The threat dropped trust to 0 both ways, so a tap on Pip strikes.
+    expect([s.actors.vale.trust.moth, s.actors.moth.trust.vale]).toEqual([0, 0]);
+    expect(verbs(["moth"])).toEqual([["attack", "moth"]]);
+    // Vale met the keeper with trust 1, so a tap on the keeper guards it.
+    expect(verbs(["keeper"])).toEqual([["intercept", "keeper"]]);
+    expect(cardPlay(s, ["keeper"]).action.kind).toBe("intercept");
     expect(verbs(["station"])).toEqual([]);
     expect(cardPlay(s, ["station"]).action.kind).toBe("wait");
     expect(cardPlay(s, ["moth"]).action.kind).toBe("attack");
@@ -126,6 +130,9 @@ describe("card standoffs", () => {
       moth: true,
       keeper: true,
     });
+    // Vale strikes the keeper only once it no longer trusts the keeper.
+    expect(legalActions(s).some((a) => a.kind === "attack" && a.target === "keeper")).toBe(false);
+    s.actors.vale.trust.keeper = 0;
     const struck = act(s, "attack", "keeper");
     expect(struck.standoffs).toHaveLength(1);
     // Brace, like Guard and Wait, does not keep it going.

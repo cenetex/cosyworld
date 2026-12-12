@@ -133,14 +133,16 @@ const DELIVERY_TAGS: &[&str] = &[
     "whispering",
 ];
 
+pub(crate) fn allowed_delivery(tag: &str) -> bool {
+    DELIVERY_TAGS.contains(&tag)
+}
+
 pub(super) fn speech_text(
     cast: &Value,
     voice: &Value,
     words: &str,
     delivery: Option<&str>,
 ) -> String {
-    // Only trusted speech metadata can provide a Nano tag. Render literal
-    // brackets without brackets so player/narrator words cannot inject a tag.
     let words = words.replace(['[', ']'], "");
     let tag = [
         delivery,
@@ -149,7 +151,7 @@ pub(super) fn speech_text(
     ]
     .into_iter()
     .flatten()
-    .find(|tag| DELIVERY_TAGS.contains(tag));
+    .find(|tag| allowed_delivery(tag));
     tag.map_or_else(|| words.clone(), |tag| format!("[{tag}] {words}"))
 }
 
@@ -190,6 +192,10 @@ mod tests {
         let voice = &cast["voices"]["vale"];
         let tagged = speech_text(&cast, voice, "Stay close. [laugh]", Some("typo"));
         assert_eq!(tagged, "[whispering] Stay close. laugh");
+        assert_eq!(
+            speech_text(&cast, voice, "Stay close.", Some("sigh")),
+            "[sigh] Stay close."
+        );
         let body = payload(voice, &tagged).unwrap();
         let id = |revision, text| super::super::nano_clip_id(&cast, voice, revision, "vale", text);
         assert_ne!(id("a", &tagged), id("b", &tagged));

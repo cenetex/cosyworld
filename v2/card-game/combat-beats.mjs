@@ -63,11 +63,11 @@ function outcomeOf(entry, after) {
 
 export function outcomeWord(beat) {
   if (beat.kind === "threaten") return "Standoff";
-  if (beat.kind === "guard") return "Bracing";
-  if (beat.kind === "intercept") return "Covering";
+  if (beat.kind === "guard") return "Guarding";
+  if (beat.kind === "intercept") return "Guarding";
   if (beat.outcome === "sent-home") return "Sent home";
   if (beat.outcome === "yield") return "Yields";
-  if (beat.outcome === "guarded") return `Braced −${beat.damage}`;
+  if (beat.outcome === "guarded") return `Guarded −${beat.damage}`;
   return `−${beat.damage} resolve`;
 }
 
@@ -78,9 +78,9 @@ export function telegraphText(beat) {
     return beat.itemId
       ? `${who} eyes ${theName(beat.itemId)}`
       : `${who} squares up to ${other}`;
-  if (beat.kind === "guard") return `${who} braces`;
+  if (beat.kind === "guard") return `${who} stands guard`;
   // Alignment is read from the latest plays only; the rules keep no sides.
-  if (beat.kind === "intercept") return `${who} sides with ${other}`;
+  if (beat.kind === "intercept") return `${who} guards ${other}`;
   const aimed = inSentence(beat.coveredId || beat.targetId);
   return `${who} ${beat.weapon === "spear" ? "pierces" : beat.weapon === "bow" ? "looses an arrow at" : beat.turnsOn ? "turns on" : "strikes"} ${aimed}`;
 }

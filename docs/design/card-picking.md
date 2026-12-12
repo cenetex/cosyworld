@@ -16,15 +16,29 @@ The final line stays in place when speech ends, the game returns from the backgr
 
 Touch and keyboard use the same hand positioning. The chosen card takes priority, with its owner or request beside it when both fit. Opening a request folds unrelated stacks. The raised hand exposes at least 44px of a folded quest. Level quests and requests from people, items and places use the moth-and-stars tarot back at half the width and height of an ordinary card. The stack fans to the left of its owner. Only the selected quest shows its face and a short caption. A request you haven’t learned yet tells you how to learn it. Major Arcana readings keep their full size and the keyhole for locked cards.
 
+## Card motion
+
+Frank Thomas and Ollie Johnston described Disney’s animation principles in [The Illusion of Life](https://books.disney.com/book/the-illusion-of-life/). [Adobe’s illustrated guide](https://www.adobe.com/uk/creativecloud/animation/discover/principles-of-animation.html) covers their use in digital animation. The following timings are choices for Cosyworld.
+
+| Principle | Application in the hand |
+| --- | --- |
+| Staging | Keep the quest 4 px left of its owner and 8% down from the top, bounded to 10–20 px. The pair travels together. The edge shows selection. |
+| Slow in and slow out | A dealt card accelerates into its rise, then eases into a short settling motion. The whole deal for one card takes 460 ms. |
+| Arcs | During a handoff the card follows a shallow parabola. Its peak is 8% of the travel distance above the straight path, capped at 18 px. |
+| Follow through | The dealt card travels 3 px above its final position, then settles. The quest stays attached throughout. |
+| Overlapping action | When a quest turns up, the illustration turns in place over 200 ms. Its title fades in 65 ms after the start, as the illustration settles. |
+| Timing | A tap takes effect immediately. Reduced motion skips the moving reveal and the handoff arc. |
+
 ## Layout and checks
 
-The serif text uses a 1.4 line height and scales from 16px to 18px at the default text size. The cue uses 12px type and 12px side padding. Its own line has at least 8px of space above it. Card labels use 12–13px type. Long titles can wrap. The level quest stays face down while requests remain. Its parallel card edges show the stack, with a gold check for a destination reached early. Selecting it spends no turn and opens no caption. Choosing a request puts that single task on top.
+The serif text uses a 1.4 line height and scales from 16px to 18px at the default text size. The cue uses 12px type and 12px side padding. Its own line has at least 8px of space above it. Card labels use 12–13px type. Long titles can wrap. Each outstanding request covers the level card. Tap the tarot back for a hint about where to find help. A chosen request goes on top. When the last request is complete, the level card points to a sanctuary. Reading spends no turn.
 
 Run the browser checks from the repository root with Playwright’s Chromium installed, or set `CHROMIUM_PATH` to a local Chromium executable.
 
 | Check | Coverage |
 | --- | --- |
-| `node v2/scripts/smoke-card-quest.mjs` | 320, 390, 768 and 1440px widths, enlarged text, reduced motion, touch, keyboard, double taps, pairing, early arrival at the Wine-Dark Harbor and the quest stack |
+| `node v2/scripts/smoke-card-quest.mjs` | 320, 390, 768 and 1440px widths, enlarged text, reduced motion, touch, keyboard, double taps, pairing and a saved quest stack at the Wine-Dark Harbor |
+| `node v2/scripts/smoke-card-quest-anchor.mjs` | Frame-by-frame position of Vale’s and Pip’s quest cards through folding, hover, selection and closing |
 | `node v2/scripts/smoke-card-assist.mjs` | Carried items, return journeys, switching and setting requests aside |
 | `node v2/scripts/smoke-card-sanctuary.mjs` | Wait, sleep, level gain and the first tarot choice at 390px |
 | `node v2/scripts/smoke-card-pip.mjs` | Opening, offline reading, reloading and giving the Lamp |

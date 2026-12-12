@@ -1,3 +1,4 @@
+import { earnedTrust } from "./company.mjs";
 import { dormant, entityActive, packPeople, packPlaces, wasOf } from "../pack-registry.mjs";
 import { controlledByHuman, fateAvatars, humanAvatarIds } from "../human-cast.mjs";
 import { useUpForGood } from "../item-use.mjs";
@@ -142,10 +143,10 @@ function bereave(s, dead) {
   const mourners = Object.keys(s.actors).filter(
     (id) =>
       id !== dead && !FATE_IDS.has(id) && !s.actors[id].fate && CURSES.some((fate) => !holdsFate(s, id, fate)) &&
-      (s.actors[id].trust?.[dead] ?? 0) > 0 && entityActive(s, id),
+      earnedTrust(s, id, dead) > 0 && entityActive(s, id),
   );
-  const most = Math.max(0, ...mourners.map((id) => s.actors[id].trust[dead]));
-  const id = seeded(s, `bereaved:${dead}`, mourners.filter((other) => s.actors[other].trust[dead] === most));
+  const most = Math.max(0, ...mourners.map((id) => earnedTrust(s, id, dead)));
+  const id = seeded(s, `bereaved:${dead}`, mourners.filter((other) => earnedTrust(s, other, dead) === most));
   return id && layCurse(s, id, dead) ? id : null;
 }
 

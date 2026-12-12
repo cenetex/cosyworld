@@ -7,6 +7,8 @@ use super::{
 use std::{collections::BTreeSet, sync::OnceLock};
 
 /// What a reply is checked against before it is published.
+type DeliveryVerdict = (String, Vec<&'static str>, Option<&'static str>);
+
 pub(super) struct Check<'a> {
     pub(super) expression: expression::Mode,
     context: &'a Context,
@@ -146,6 +148,15 @@ impl<'a> Check<'a> {
         raw: &str,
         finished: bool,
     ) -> Result<(String, Vec<&'static str>), &'static str> {
+        self.verdict_with_delivery(raw, finished)
+            .map(|(text, flags, _)| (text, flags))
+    }
+
+    pub(super) fn verdict_with_delivery(
+        &self,
+        raw: &str,
+        finished: bool,
+    ) -> Result<DeliveryVerdict, &'static str> {
         let raw = speech::aloud(raw);
         let own = name(&self.entity.id);
         let mut flags = Vec::new();
@@ -200,7 +211,7 @@ impl<'a> Check<'a> {
             );
             senses::blur_text(self.context, self.entity, &mut text);
             flag(self.names_unknown(&text), "unknown entity");
-            return Ok((text, flags));
+            return Ok((text, flags, None));
         }
         // Each line without its stage directions. A line that is only a
         // direction ("(I strum my lyre.)") is passed over, and a character
@@ -254,6 +265,13 @@ impl<'a> Check<'a> {
         let mut cut_line = staged.len() > at + 1;
         flag(avatar && staged[..=at].iter().any(|s| s.2), "stage action");
         let mut text = staged[at].1.clone();
+        let mut delivery = avatar
+            .then(|| {
+                staged[..=at].iter().rev().find_map(|(line, _, directed)| {
+                    directed.then(|| speech::stage_delivery(line)).flatten()
+                })
+            })
+            .flatten();
         // An answer in quotes, as a prefilled reply continues it after a
         // heard line: my own spans, without their tags or the narration
         // between them. A span tagged to someone else ("Then stay,” Pip
@@ -269,6 +287,7 @@ impl<'a> Check<'a> {
             flag(self.answered.is_none(), "narration tag");
             flag(said.other, "other speaker");
             if !said.text.trim().is_empty() {
+                delivery = said.delivery.or(delivery);
                 text = said.text;
                 cut_line = false;
                 finished |= said.closed;
@@ -519,7 +538,7 @@ impl<'a> Check<'a> {
         let inner = self.part != Part::Line && avatar;
         flag(inner && !first_person(&kept), "third person");
         flag(inner && invents_item(&kept, &self.known), "unknown item");
-        Ok((kept, flags))
+        Ok((kept, flags, delivery))
     }
 
     /// Whether a sentence is about someone else: "he", "her", "they" or

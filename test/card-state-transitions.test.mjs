@@ -32,10 +32,12 @@ describe("state transitions on a seeded walk (#2520)", () => {
       expect(crossed.opening.met[first]).toBe(start.opening.met[first]);
       const after = await walk(driver, crossed, { seed, steps: 50 * SCALE });
       expect(after.state.opening.crossed).toBe(true);
-      expect(after.reached.move).toBeGreaterThan(0);
       expect(after.reached.stale).toBeGreaterThan(0);
-      const trace = [...before.trace, ...crossing, ...after.trace];
-      expect(encodeSave(await replay(driver, start, trace))).toBe(encodeSave(after.state));
+      // A random walk can miss every move, so a few steps of travel follow it.
+      const moved = await walk(driver, after.state, { seed, steps: 3, only: moves });
+      expect(moved.reached.move).toBeGreaterThan(0);
+      const trace = [...before.trace, ...crossing, ...after.trace, ...moved.trace];
+      expect(encodeSave(await replay(driver, start, trace))).toBe(encodeSave(moved.state));
     },
     60_000 * SCALE,
   );

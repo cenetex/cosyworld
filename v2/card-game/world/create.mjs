@@ -16,6 +16,7 @@ import { scatterWayfinder } from "./elysium-travel.mjs";
 import { homesMoved } from "../migrations/moved-homes.mjs";
 import { settleGuardShields } from "../guard-shields.mjs";
 import { installPacks, installRouteKnowledge } from "./install.mjs";
+import { raiseTravelerTrust } from "./company.mjs";
 import {
   wantAPI,
   settleStationExits,
@@ -46,6 +47,7 @@ export function createWorld({ opening = false, packScopes = {}, seed } = {}) {
     world.log = start.log;
   }
   installPacks(world);
+  raiseTravelerTrust(world);
   for (const [id, scope] of Object.entries(packScopes)) {
     if (
       !world.packs[id] ||
