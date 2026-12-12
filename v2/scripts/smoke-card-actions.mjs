@@ -625,7 +625,6 @@ try {
     );
     await threaten.focus();
     await shot("threat");
-    // A quick screenshot with reduced motion can finish inside the double-tap guard.
     await page.waitForTimeout(500);
     await page.keyboard.press("Enter");
     await ready();

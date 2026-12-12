@@ -1,6 +1,6 @@
 // Quest cards and earned tarot rewards read their presentation from the rules.
 import { LEVEL_CAP, assistOffers, hasResidentTrust, levelQuest, CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, questIdeaId, tarotCardLevel } from "./rules.mjs";
-import { sharedWalkCards, toldWant, crossings, groupOn, transports, transportScenery } from "./rules.mjs";
+import { tradePayment, sharedWalkCards, toldWant, crossings, groupOn, transports, transportScenery } from "./rules.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
 import { TAROT_BACK, TAROT_LOCKED_BACK } from "./locked-box.mjs";
@@ -36,6 +36,8 @@ export function questVisible(world, quest) {
 
 const questShape = (world, actor, want, key, index) => {
   const ideaId = questIdeaId(actor, want);
+  const owner = want.step?.verb === "give" && want.step.to;
+  const payment = owner && world.actors[owner]?.want?.target === want.target && tradePayment(world, owner);
   return {
     key,
     index,
@@ -45,7 +47,7 @@ const questShape = (world, actor, want, key, index) => {
     xp: world.actors[actor].xp,
     level: want.quest?.level ?? null,
     left: want.quest?.left ?? 0,
-    step: want.step ?? null,
+    step: payment ? { verb: "trade", to: owner, for: payment } : want.step ?? null,
     ...(want.lit === undefined ? {} : { lit: want.lit }),
     ...(want.from ? { from: want.from } : {}),
     ...(ideaId ? { ideaId } : {}),
@@ -179,6 +181,7 @@ export function offerWords(quest, known = () => true) {
     source = from ? `${who} via ${nameOf(from)}` : who,
     said = quest.goal ?? quest;
   if (quest.shipCall) return quest.shipCall.status;
+  if (said.step?.verb === "trade") return questCaption(quest, false, null, known);
   if (quest.unheard || quest.returnTrip || (quest.kind === "item" && quest.offer === quest.target && quest.step?.verb === "bring"))
     return questCaption(quest, false, null, known);
   if (quest.lies) {
@@ -433,6 +436,7 @@ const STEP_LABELS = {
   call: "Call ship",
   find: "Find",
   give: "Give",
+  trade: "Trade",
   bring: "Bring",
   meet: "Meet",
   threaten: "Threaten",

@@ -7,9 +7,7 @@ import { academyQuestText, priorRefusal } from "./rules.mjs";
 import { corpseAt, fateCardIds, fateCardOf, fateName, landedFateCard, shadeUnseen } from "./rules.mjs";
 import { curseOffer, placeCraftOutput, placeLightSource, travelLightRoutes } from "./rules.mjs";
 
-// The boxes shut at the player's place: the one list the rules keep (rules
-// 133, world/boxes.mjs). The hand draws each face down and the context
-// button gives its reason.
+// Locked boxes show their backs. The context button explains the lock (rules 133).
 const gateDestinations = (world, player, here) =>
   gatePost(here)
     ? sealedWays(world, player)
@@ -51,7 +49,6 @@ export function withCardLocks(world, draw) {
   }
 }
 
-// All cards in this redraw share the same legal plays, including partner previews.
 function handActions(world) {
   return lockView?.world === world
     ? (lockView.actions ??= legalActions(world))
@@ -504,8 +501,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
   }
   return result(null, "");
 }
-// Preview only what pairing adds. A plain walk, an owner's Ask or its
-// Threaten follow-up already plays from a single card. Never use fallback.
+// Preview only actions added by the pair, excluding single-card fallbacks.
 export function pairVerb(world, selected, id, visible) {
   if (selected.length !== 1 || selected[0] === id) return "";
   const pair = [selected[0], id];

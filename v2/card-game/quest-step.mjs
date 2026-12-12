@@ -10,6 +10,7 @@ export const NOT_FOUND = {
 };
 
 function accepted(world, action) {
+  if (action.kind === "trade") return expects(world, action);
   if (action.kind === "give")
     return packGiveChoice(world, action) || expects(world, action);
   if (action.kind === "ask")
@@ -39,8 +40,6 @@ function accepted(world, action) {
   return true;
 }
 
-// Whether a meal eaten here would be shared with this companion, read from
-// its resolved event on a copy.
 function sharesMeal(world, action, companion) {
   const result = play(world, action, world.revision, action.actor);
   return (
@@ -88,6 +87,8 @@ export function questStep(world, quest, covered, legal = legalActions(world)) {
   }
   if (step?.verb === "rest")
     return kind === "place" && here === target ? { rest: true } : null;
+  if (step?.verb === "trade")
+    return choose((a) => a.kind === "trade" && a.target === step.to && a.item === target && a.receive === step.for);
   if (step?.verb === "give")
     return choose(
       (a) => a.kind === "give" && matchesWantedItem(quest, a.item) && a.target === step.to,
@@ -100,7 +101,6 @@ export function questStep(world, quest, covered, legal = legalActions(world)) {
           (!a.target && placeOf(step.with) === here && sharesMeal(world, a, step.with))),
     );
     if (meal || quest.ritual !== "walk" || placeOf(step.with) !== here) return meal;
-    // A companion may host. Suggest Wait only if this turn resolves the meal.
     const wait = mine.find(a => a.kind === "wait" && !a.sleep && !a.guards);
     if (!wait) return null;
     const result = play(world, wait, world.revision, actor);

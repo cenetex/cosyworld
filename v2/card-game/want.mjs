@@ -809,8 +809,7 @@ export function settleWants(s, actors, api, action = null, stale = []) {
     for (const held of api.player(id) ? [...heldOf(a), ...known] : a.want ? [a.want] : [])
       if (questMet(s, id, held, talk, action)) {
         const beforeXp = a.xp ?? 0;
-        // Keep quest identity for rewards and closure. Both diners' receipts
-        // name the food they actually shared.
+        // Preserve quest identity for rewards, but record the actual food for both diners.
         const award = held.walk !== undefined && action.item !== held.target
           ? { ...api, log: (who, w, owner) => api.log(who, { ...w, target: action.item }, owner) }
           : api;
@@ -962,6 +961,14 @@ function commitMet(s, id, api, met, held = null, { openedBox = false } = {}) {
   return met;
 }
 
+export function tradePayment(s, owner) {
+  const terms = authoredWant(owner), want = s.actors[owner]?.want;
+  return terms?.tradeFor && want?.kind === "item" && !want.step &&
+    want.target === terms.target && want.lit === terms.lit &&
+    s.items[terms.tradeFor]?.holder === owner && s.items[want.target]?.holder !== owner
+    ? terms.tradeFor : null;
+}
+
 export function refuseWant(s, actor, item, api) {
   const want = wantOf(s, actor);
   if (!matchesWantedItem(want, item) || api.player(actor)) return;
@@ -1048,7 +1055,7 @@ export function reviseStalledWants(s, actors, api, before = s) {
       (want.walk === undefined || doomed || s.actors[want.step.with]?.fate) &&
       !(want.step?.verb === "give" && rootHolder(s, want.target) === id && !doomed) &&
       !elysiumResidentAnchored(s, id) &&
-      (doomed || !packPeople[id]?.watchItem) &&
+      (doomed || (!packPeople[id]?.watchItem && !tradePayment(s, id))) &&
       !api.player(id) &&
       !humanAvatarIds.includes(id) &&
       ((doomed && want.step?.verb === "lay") ||

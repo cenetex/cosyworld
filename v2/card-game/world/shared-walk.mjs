@@ -5,8 +5,7 @@ import life from "../world-life.json" with { type: "json" };
 
 const walks = new Map(Object.entries(life.sharedWalks ?? {}));
 
-// The invitation still needs its named food. Once the walk starts, either
-// traveler may supply any edible food for the last stop. Drinks are separate.
+// After the invitation, either traveler can bring food for the last stop.
 let foods;
 const mealItems = () => foods ??= Object.keys(packThings).filter(id => consumable(id) === "food");
 export const walkFood = (want, item) =>
