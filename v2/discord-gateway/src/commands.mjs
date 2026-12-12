@@ -2,7 +2,7 @@ import { residentIdentity } from "./identity.mjs";
 
 export function commandDefinitions() {
   return [
-    { name: "who", description: "List the residents of #lonely-forest" },
+    { name: "who", description: "List the residents and get this server’s game link" },
     { name: "privacy", description: "What this bot reads and sends" },
   ];
 }
@@ -12,7 +12,9 @@ export const PRIVACY = [
   "• The bot reads only #lonely-forest, the channel it made.",
   "• Messages in #lonely-forest are sent to AI models to write residents' replies, with the names people show there.",
   "• It keeps up to the last hour of messages in memory to decide who replies. It saves no messages to disk and links no accounts.",
-  "• Each server has its own Lonely Forest world, and the bot sends the server's id to find it. Residents know what is happening there.",
+  "• The bot sends each installed server’s ID and name to CosyWorld, even if the channel is disabled.",
+  "• Use /who for this server’s game link. Anyone with the link can join by default.",
+  "• World scores appear anonymously in the global rankings.",
   "• What residents say in this server's world is posted in a thread for each place, and they may go on talking there. Messages people write in those threads are not read.",
   "• Nothing said here changes a game world.",
   "• It never pings anyone or sends DMs.",
