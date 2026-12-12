@@ -21,6 +21,8 @@ import { act } from "./helpers/play.mjs";
 import { MAX_HELD, heldOf, holdQuest, newWant } from "../v2/card-game/want.mjs";
 import { offerCard } from "../v2/card-game/quest-card.mjs";
 import { lockedQuest } from "../v2/card-game/locked-box.mjs";
+import { recalled } from "../v2/card-game/quest-recall.mjs";
+import { questFactId } from "../v2/card-game/knowledge.mjs";
 
 const BOX = "sample-garden",
   KEEPER = "sample-keeper",
@@ -42,15 +44,11 @@ it("holds nothing on arriving where a shut box lies", () => {
   expect(lockedQuest(s, BOX, () => true).text).toBeTruthy();
 });
 
-it("holds a box's quest on Accept, in no time, and drops it when the box opens", () => {
+it("offers no Accept for a box's quest, and opening the box pays it", () => {
   const s = arrive();
   expect(offerCard(s, "vale", BOX)).toMatchObject({ offer: BOX, box: true, full: false });
-  const held = act(s, { kind: "accept", box: BOX });
-  expect(held.turn).toBe(s.turn);
-  expect(sources(held)).toEqual([FROM]);
-  expect(boxOffer(held, BOX)).toBeNull();
-  expect(legalActions(held).some((a) => a.kind === "accept")).toBe(false);
-  const open = act(held, { kind: "give", item: "sample-bell", target: KEEPER });
+  expect(legalActions(s).some((a) => a.kind === "accept")).toBe(false);
+  const open = act(s, { kind: "give", item: "sample-bell", target: KEEPER });
   expect(sources(open)).toEqual([]);
   expect(open.opened[BOX]).toEqual(["vale"]);
 });
@@ -60,10 +58,12 @@ it("credits opening a box whose quest was never taken", () => {
   expect(open.opened[BOX]).toEqual(["vale"]);
 });
 
-it("leaves the slots free for a resident's offer after Talk", () => {
+it("remembers a resident's offer after Talk and holds nothing", () => {
   const told = act(arrive(), { kind: "talk", target: KEEPER });
   expect(residentOffer(told, "vale", KEEPER)).toMatchObject({ source: KEEPER, full: false });
-  expect(sources(act(told, { kind: "accept", target: KEEPER }))).toEqual([`quest:from:${KEEPER}`]);
+  expect(sources(told)).toEqual([]);
+  expect(recalled(told, "vale")).toContain(questFactId(KEEPER, told.actors[KEEPER].want));
+  expect(legalActions(told).some((a) => a.kind === "accept")).toBe(false);
 });
 
 it("offers no Accept for a box when the slots are full, and keeps an old held one", () => {

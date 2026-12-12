@@ -339,7 +339,7 @@ export function wantAPI(s) {
     dreamCard: (actor) => dreamCard(s, actor),
     card: (owner, want) => questFor(s, owner, want),
     levelUp: (id) => addLog(s, "World", `${nameOf(id)} reaches level ${arcanaLevel(s, id)}.${tarotRewardDue(s, id) === arcanaLevel(s, id) ? " Sleep to meet the Listener." : ""}`, {
-      kind: "narration", actorId: id, cast: [id], witnesses: [id], consequence: true,
+      kind: "narration", actorId: id, cast: [id], witnesses: [id], consequence: true, levelUp: true,
     }),
     log: (actor, want, owner) =>
       addLog(

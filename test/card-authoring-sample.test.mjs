@@ -20,6 +20,7 @@ vi.mock("../v2/card-game/packs.json", async (original) => {
 });
 import {
   createWorld,
+  boxOffer,
   legalActions,
   play,
   exits,
@@ -99,8 +100,8 @@ it("opens the garden after delivery to the keeper and keeps the return free", ()
   act("move", { target: "sample-station" });
   expect(gardenOpen()).toBe(false);
   expect(questsOf(world, actor)).toEqual([]);
-  act("accept", { box: "sample-garden" });
-  expect(questsOf(world, actor)[0]).toMatchObject({
+  expect(legalActions(world, actor).some((a) => a.kind === "accept")).toBe(false);
+  expect(boxOffer(world, "sample-garden").want).toMatchObject({
     kind: "item",
     target: "sample-bell",
     step: { verb: "give", to: "sample-keeper" },

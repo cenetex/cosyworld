@@ -115,11 +115,6 @@ describe("rules 95 item cycle on the server", () => {
     world.actors.mara.place = "forest-garden";
     doing("mara", "wait");
     expect(world.actors.mara.want).toBeNull();
-    doing("mara", "accept", (a) => a.box);
-    expect(world.actors.mara.want.step).toEqual({
-      verb: "give",
-      to: "oak",
-    });
     world.actors.mara.place = "greek-harbor";
     doing("vale", "give", (a) => a.target === "greek-shipmaster");
     expect(world.items["greek-provisions"].holder).toBe("greek-harbor");

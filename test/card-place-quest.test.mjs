@@ -65,19 +65,15 @@ it("asks for its own thing back once it lies elsewhere", () => {
   expect(sources(act(s, "wait"))).toEqual([]);
 });
 
-it("holds the place's quest on Accept and levels the place when the thing is laid there", () => {
+it("offers no Accept and levels the place when the thing is laid there", () => {
   const s = scarfAway();
   expect(cardLevel(s, STATION)).toBe(1);
-  const held = act(s, "accept", { place: STATION });
-  expect(held.turn).toBe(s.turn);
-  expect(sources(held)).toEqual([FROM]);
-  expect(placeOffer(held)).toBeNull();
-  let back = act(held, "move", { target: SHORE });
+  expect(legalActions(s).some((a) => a.kind === "accept")).toBe(false);
+  let back = act(s, "move", { target: SHORE });
   back = act(back, "take", { item: SCARF });
   back = act(back, "move", { target: STATION });
-  expect(sources(back)).toEqual([FROM]);
+  expect(sources(back)).toEqual([]);
   const laid = act(back, "drop", { item: SCARF });
-  expect(sources(laid)).toEqual([]);
   expect(laid.placeMet).toEqual({ [STATION]: [SCARF] });
   expect(laid.log.findLast((e) => e.verb === "want_met")).toMatchObject({ actorId: "vale", ownerId: STATION });
   expect(cardLevel(laid, STATION)).toBeGreaterThanOrEqual(2);
@@ -122,8 +118,8 @@ it("keeps its card through the pickup, and the one who lays the thing back level
   expect(cardLevel(laid, STATION)).toBe(2);
 });
 
-it("completes a taken copy once, with the place's card", () => {
-  let s = act(scarfAway(), "accept", { place: STATION });
+it("completes the place's quest once, with its card", () => {
+  let s = scarfAway();
   s = act(act(act(s, "move", { target: SHORE }), "take", { item: SCARF }), "move", { target: STATION });
   const laid = act(s, "drop", { item: SCARF });
   expect(sources(laid)).toEqual([]);

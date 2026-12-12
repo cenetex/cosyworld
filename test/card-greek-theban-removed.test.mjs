@@ -49,7 +49,7 @@ describe("the removed Theban-response branch", () => {
       pack.choices
         .filter((c) => c.archived)
         .every((c) =>
-          /greek-(open-door|homecoming)-|^greek-(hear-decree|gather-witness)$/.test(c.id),
+          /greek-(open-door|homecoming)-|^greek-(hear-decree|gather-witness|ajax-prepare-grave|ajax-lay-cloth)$/.test(c.id),
         ),
     ).toBe(true);
   });

@@ -37,7 +37,6 @@ const output = new URL(
 await mkdir(output, { recursive: true });
 const journey = journeyWorlds(questCards);
 const told = decodeSave(encodeSave(journey.told));
-const accepted = play(told, legalActions(told).find((a) => a.kind === "accept" && a.target === "moth")).state;
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
@@ -198,11 +197,10 @@ try {
       assert.equal(await offerCards(page).count(), 0);
       await selectCard(page, "pond");
       assert.equal(await t.oneButton(), 1);
-      const shut = page.locator("#card-actions button").first();
-      assert.ok(legalActions(await t.state()).some((a) => a.kind === "accept" && a.box === "pond"));
-      assert.equal(await shut.isEnabled(), true);
-      assert.equal(await shut.getAttribute("data-action"), "accept");
-      assert.equal(await shut.getAttribute("aria-label"), "Accept quest. Find something");
+      const shut = page.locator('#card-actions [data-blocked="gate"]');
+      assert.equal(legalActions(await t.state()).some((a) => a.kind === "accept"), false);
+      assert.equal(await shut.count(), 1);
+      assert.equal(await shut.getAttribute("aria-label"), "Locked. Find something");
       assert.equal(
         await page.locator(".action-beat-text").textContent(),
         "Find something",
@@ -305,14 +303,14 @@ try {
     {
       const t = await open(
         "quest-offers-covered",
-        decodeSave(encodeSave(accepted)),
+        decodeSave(encodeSave(told)),
         ["lamp"],
       );
       const { page } = t;
       await page.goto(`${origin}/?table=quest-offers-covered-${width}`);
       await page.locator('[data-card="vale"]').waitFor({ state: "attached" });
       await t.ready();
-      assert.equal(await page.locator(held).count(), 0, "a taken copy is not shown beside its owner's card");
+      assert.equal(await page.locator(held).count(), 0, "a remembered quest is not held beside its owner's card");
       const openPip = async () => {
         await clearSelection(page);
         await page.locator('#hand .quest-fold[data-owner="moth"]').dispatchEvent("click");
@@ -340,7 +338,7 @@ try {
     }
 
     {
-      const t = await open("quest-offers-met", decodeSave(encodeSave(accepted)));
+      const t = await open("quest-offers-met", decodeSave(encodeSave(told)));
       const { page } = t;
       await page.goto(`${origin}/?table=quest-offers-met-${width}`);
       await page.locator('[data-card="vale"]').waitFor({ state: "attached" });
@@ -573,9 +571,9 @@ try {
     }
 
     {
-      const world = decodeSave(encodeSave(accepted));
-      holdQuest(world, "vale", newWant("item", "cloth", world.turn), "quest:box:test");
-      holdQuest(world, "vale", newWant("item", "bell", world.turn), "quest:box:other");
+      const world = decodeSave(encodeSave(told));
+      holdQuest(world, "vale", newWant("item", "cloth", world.turn), "quest:test:cloth");
+      holdQuest(world, "vale", newWant("item", "bell", world.turn), "quest:test:bell");
       const t = await open("quest-offers-stack", world);
       const { page } = t;
       await page.goto(`${origin}/?table=quest-offers-stack-${width}`);

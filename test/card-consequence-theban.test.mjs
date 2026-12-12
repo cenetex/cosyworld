@@ -142,7 +142,8 @@ function keeps(before, next) {
   for (const id of travelers) {
     const was = before.actors[id],
       now = next.actors[id];
-    expect(now.closed ?? {}).toMatchObject(was.closed ?? {});
+    for (const [from, [turn]] of Object.entries(was.closed ?? {}))
+      expect(now.closed?.[from]?.[0], from).toBeGreaterThanOrEqual(turn);
     expect(now.visited).toEqual(expect.arrayContaining(was.visited));
     expect(now.xp).toBeGreaterThanOrEqual(was.xp);
     expect(now.upgrades).toEqual(was.upgrades);
