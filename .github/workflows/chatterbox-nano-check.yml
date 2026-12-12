@@ -1,0 +1,44 @@
+name: Chatterbox Nano image
+on:
+  pull_request:
+    paths:
+      - infra/chatterbox-nano/**
+      - .github/workflows/chatterbox-nano-check.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  speech:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build Lambda image
+        run: docker build --platform linux/arm64 -t cosyworld-nano-smoke infra/chatterbox-nano
+      - name: Generate cold and warm speech offline
+        run: |
+          docker run --rm -i --network none --cpus 3 --memory 6144m \
+            --read-only --tmpfs /tmp:rw,size=512m \
+            --env NANO_VOICE_TOKEN=local-test --entrypoint python \
+            --volume "$PWD/v2/card-game/assets/voices/vale.mp3:/reference.mp3:ro" \
+            cosyworld-nano-smoke - <<'PY'
+          import base64, io, json
+          from pathlib import Path
+          import soundfile
+          from handler import handler
+
+          event = {"requestContext": {"http": {"method": "POST"}}, "rawPath": "/v1/speech"}
+          assert handler(event, None)["statusCode"] == 401
+          event["headers"] = {"authorization": "Bearer local-test"}
+          reference = base64.b64encode(Path("/reference.mp3").read_bytes()).decode()
+          for line in ("The lamp is steady. Come this way.", "The path is clear. Follow me."):
+              event["body"] = json.dumps({"text": line, "reference": reference})
+              response = handler(event, None)
+              assert response["statusCode"] == 200, response
+              assert response["isBase64Encoded"] and response["headers"]["Content-Type"] == "audio/mpeg"
+              samples, rate = soundfile.read(io.BytesIO(base64.b64decode(response["body"])))
+              assert rate == 24000 and len(samples) > rate // 2
+              print(response["headers"]["Server-Timing"], flush=True)
+          PY
