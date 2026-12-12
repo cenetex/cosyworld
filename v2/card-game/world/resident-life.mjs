@@ -59,6 +59,7 @@ import {
   routeBetween,
   stepToward,
 } from "./plan.mjs";
+import { outcomeObserver } from "./outcome-telemetry.mjs";
 import { getPlanRanker, rankerFor } from "./ranker.mjs";
 import { settleEcosystem } from "./ecosystem.mjs";
 import { bringLeg } from "./escort.mjs";
@@ -194,7 +195,10 @@ export function wakeResident(s, id) {
 }
 // A planner hook may be observational or filtered. Only simulations explicitly
 // requesting extra resident turns may change the normal schedule.
-const expandedSchedule = () => getPlanRanker()?.expandedSchedule === true;
+const expandedSchedule = () => {
+  const hook = getPlanRanker();
+  return hook?.expandedSchedule === true && !hook.shadow;
+};
 const fateWakeHome = (s, id) =>
   expandedSchedule() && id === "greek-tiresias" && !fatesAwake(s) && s.actors[id]?.fateQueue?.length
     ? homeOf(id, s)
@@ -543,6 +547,8 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
       );
   }
   if (!moved.length) return;
+  for (const actor of moved)
+    outcomeObserver()?.({ kind: "move", turn: s.turn, actor, target: s.actors[actor].place });
   // Walking in where the player is, a resident is met there and then, as a
   // player's own arrival meets who is there (rules 101, #2248).
   const by = s.actors[currentActor(s)].place;

@@ -12,7 +12,7 @@ import { grievanceActive } from "../card-game/knowledge.mjs";
 import { factions, factionMood, membersOf } from "../card-game/faction.mjs";
 import { guardAuthority, guardReady, guardShields } from "../card-game/guard-shields.mjs";
 import { gatePost } from "../card-game/gate-presence.mjs";
-import { transportPlace } from "../card-game/pack-transport.mjs";
+import { createOutcomeCounter, withOutcomeTelemetry } from "../card-game/world/outcome-telemetry.mjs";
 import { fatesAwake } from "../card-game/world/fate-cards.mjs";
 import { hostile } from "../card-game/world/factions.mjs";
 import { levelTier } from "../card-game/level-tiers.mjs";
@@ -30,7 +30,7 @@ import {
   FACTION_BUNDLE_FORMAT,
   RANKER_H,
   snapFloatParams,
-  splitCastIncludes,
+  balancedSplit,
   withPlanRanker,
 } from "../card-game/world/ranker.mjs";
 
@@ -102,7 +102,7 @@ function evalRollout({
   mode = "full",
   salt = 0,
   targetBrain = "all",
-  fullGreek = true,
+  fullGreek = true, expandedSchedule = false, swap = false,
 }) {
   let s = createWorld({
     seed,
@@ -114,13 +114,11 @@ function evalRollout({
   const brainOf = {};
   const initLevels = {};
   const initXp = {};
-  const initPlaces = {};
   const initTrust = {};
   for (const id of actorIds) {
     brainOf[id] = actorBrainKey(s, id);
     initLevels[id] = actorEffectiveLevel(s, id);
     initXp[id] = s.actors[id].xp || 0;
-    initPlaces[id] = s.actors[id].place;
     initTrust[id] = Object.values(s.actors[id].trust || {}).reduce((a, b) => a + b, 0);
   }
   const initItemLevels = {};
@@ -140,11 +138,10 @@ function evalRollout({
   const initCrowned = new Set(
     factions().filter((f) => Boolean(guardAuthority(s, f.guard))).map((f) => f.id),
   );
-  const verbs = {};
-  const targetVerbs = {};
-  const movedActors = new Set();
-  const isChallenger =
-    mode === "split" ? (actor) => splitCastIncludes(actor, salt) : () => true;
+  const player = currentActor(s);
+  const split = mode === "split" ? balancedSplit(s, salt, swap) : null;
+  const eligible = split ? new Set([...split, ...balancedSplit(s, salt, !swap)]) : null;
+  const isChallenger = id => id !== player && (!split || split.has(id));
   const inTargetAt = (state, id) =>
     targetBrain === "all" ? isChallenger(id) : actorBrainKey(state, id) === targetBrain;
   const inTarget = (id) =>
@@ -152,39 +149,16 @@ function evalRollout({
       ? isChallenger(id)
       : brainOf[id] === targetBrain || actorBrainKey(s, id) === targetBrain;
 
-  let targetNonWait = 0;
-  let targetTotalActs = 0;
-  let allNonWait = 0;
-  let trades = 0;
-  let gives = 0;
-  let asks = 0;
-  let targetTrades = 0;
-  let targetGives = 0;
-  let targetAsks = 0;
-  let targetIntercepts = 0;
-
-  const hook = weights
-    ? {
-        weights,
-        filter: mode === "split" ? (_s, actor) => isChallenger(actor) : null,
-        onChoice: ({ actor, action }) => {
-          verbs[action.kind] = (verbs[action.kind] || 0) + 1;
-          if (action.kind !== "wait" && action.kind !== "sleep") allNonWait++;
-          if (action.kind === "trade") trades++;
-          if (action.kind === "give") gives++;
-          if (action.kind === "ask") asks++;
-          if (inTargetAt(s, actor)) {
-            targetTotalActs++;
-            targetVerbs[action.kind] = (targetVerbs[action.kind] || 0) + 1;
-            if (action.kind !== "wait" && action.kind !== "sleep") targetNonWait++;
-            if (action.kind === "trade") targetTrades++;
-            if (action.kind === "give") targetGives++;
-            if (action.kind === "ask") targetAsks++;
-            if (action.kind === "intercept") targetIntercepts++;
-          }
-        },
-      }
-    : null;
+  // Keep player decisions on the same rule policy across simulations.
+  const hook = { weights, filter: (_s, id) => isChallenger(id), expandedSchedule };
+  const acted = new Set();
+  const all = createOutcomeCounter(id => id !== player);
+  const target = createOutcomeCounter(id => inTargetAt(s, id));
+  const observe = event => {
+    if (event.actor && event.actor !== player) acted.add(event.actor);
+    all.observe(event);
+    target.observe(event);
+  };
 
   let itemTransfers = 0;
   let knockouts = 0;
@@ -192,7 +166,6 @@ function evalRollout({
   let warKos = 0;
   let friendlyKos = 0;
   let gateOpens = 0;
-  let voyages = 0;
   let targetCombatWins = 0;
   let targetGateOpens = 0;
   let prevHolders = initHolders;
@@ -200,11 +173,11 @@ function evalRollout({
 
   let failedCheck = null;
   let loopSteps = 0;
-  withPlanRanker(hook, () => {
+  withOutcomeTelemetry(observe, () => withPlanRanker(hook, () => {
     while (s.turn < turns && loopSteps++ < turns * 2) {
       const actor = currentActor(s);
       const act = plan(s, actor).action;
-      if (!act) break;
+      if (!act) { failedCheck = "missing action"; break; }
       let res;
       try {
         res = play(s, act, s.revision, actor);
@@ -212,7 +185,7 @@ function evalRollout({
         failedCheck = err?.check || err?.message || "unknown";
         break;
       }
-      if (!res.ok) break;
+      if (!res.ok) { failedCheck = res.error || "play rejected"; break; }
       const before = s;
       s = res.state;
       for (const [place, openers] of Object.entries(s.gateOpen || {})) {
@@ -226,12 +199,7 @@ function evalRollout({
         }
       }
       for (const id of actorIds) {
-        const nowPlace = s.actors[id]?.place;
         const prevPlace = before.actors[id]?.place;
-        if (nowPlace !== initPlaces[id]) movedActors.add(id);
-        if (nowPlace !== prevPlace && (transportPlace(nowPlace) || transportPlace(prevPlace))) {
-          voyages++;
-        }
         const b = s.actors[id]?.beatenAt ?? null;
         if (b !== prevBeaten[id]) {
           knockouts++;
@@ -255,7 +223,13 @@ function evalRollout({
         prevHolders[id] = item.holder;
       }
     }
-  });
+  }));
+  if (s.turn !== turns) failedCheck ??= `incomplete rollout: ${s.turn}/${turns}`;
+  const { verbs, acceptedDeals, usefulDeals, reversals, voyages } = all.summary();
+  const { verbs: targetVerbs, usefulDeals: targetDeals } = target.summary();
+  const targetTotalActs = Object.values(targetVerbs).reduce((sum, n) => sum + n, 0);
+  const targetNonWait = targetTotalActs - (targetVerbs.wait || 0) - (targetVerbs.sleep || 0);
+  const targetIntercepts = targetVerbs.intercept || 0;
 
   let chalLevels = 0;
   let chalXp = 0;
@@ -276,7 +250,7 @@ function evalRollout({
     if (isChallenger(id)) {
       chalLevels += dl;
       chalXp += dx;
-    } else {
+    } else if (eligible?.has(id)) {
       oppLevels += dl;
       oppXp += dx;
     }
@@ -288,8 +262,7 @@ function evalRollout({
     if (s.actors[id].metTurn > 0) wantsMet++;
     const nowTrust = Object.values(s.actors[id].trust || {}).reduce((a, b) => a + b, 0);
     trustDelta += nowTrust - initTrust[id];
-    const acted = movedActors.has(id) || s.actors[id].metTurn > 0 || (s.actors[id].talked?.length || 0) > 0;
-    if (acted) {
+    if (acted.has(id)) {
       actedActors++;
       if (inTarget(id)) targetActedActors++;
     }
@@ -364,7 +337,7 @@ function evalRollout({
   const totalActions = Object.values(verbs).reduce((a, b) => a + b, 0);
   const nonWait = totalActions - (verbs.wait || 0) - (verbs.sleep || 0);
   const nonWaitFrac = totalActions > 0 ? nonWait / totalActions : 0;
-  const targetActShare = allNonWait > 0 ? targetNonWait / allNonWait : 0;
+  const targetActShare = nonWait > 0 ? targetNonWait / nonWait : 0;
   const liftPtsAttributed =
     targetBrain === "all" ? liftPts : liftPts * Math.max(0.15, targetActShare);
 
@@ -389,11 +362,11 @@ function evalRollout({
     (targetBrain === "all" ? 80 : 110) * (targetBrain === "all" ? actedActors : targetActedActors);
   const dealBonus =
     (targetBrain === "all" ? 80 : 130) *
-    (targetBrain === "all" ? trades + gives : targetTrades + targetGives);
+    (targetBrain === "all" ? usefulDeals : targetDeals);
   const voyageBonus = targetBrain === "natural" || targetBrain === "all" ? 90 * voyages : 0;
   const dramaBonus = (fatesAwake(s) ? 600 : 0) + 120 * fatesDelivered;
   const askChurnPenalty =
-    6 * Math.max(0, (targetBrain === "all" ? asks : targetAsks) - itemTransfers * 1.5);
+    6 * Math.max(0, ((targetBrain === "all" ? verbs : targetVerbs).ask || 0) - itemTransfers * 1.5);
 
   const fitness =
     failedCheck
@@ -431,7 +404,7 @@ function evalRollout({
     treasures: allTreasures,
     targetTreasures,
     factionObjective,
-    voyages,
+    voyages, acceptedDeals, usefulDeals, reversals,
     wantsMet,
     itemTransfers,
     trustDelta,
@@ -448,10 +421,11 @@ function evalRollout({
 }
 
 parentPort.on("message", (msg) => {
-  const { id, spec, seeds, turns, mode, salt, targetBrain, fullGreek } = msg;
+  const { id, seeds, mode } = msg;
   const results = [];
   for (const seed of seeds) {
-    results.push(evalRollout({ spec, seed, turns, mode, salt, targetBrain, fullGreek }));
+    results.push(evalRollout({ ...msg, seed }));
+    if (mode === "split") results.push(evalRollout({ ...msg, seed, swap: true }));
   }
   const n = results.length || 1;
   const avg = (fn) => results.reduce((sum, r) => sum + fn(r), 0) / n;
@@ -475,6 +449,9 @@ parentPort.on("message", (msg) => {
       targetTreasures: avg((r) => r.targetTreasures),
       factionObjective: avg((r) => r.factionObjective),
       voyages: avg((r) => r.voyages),
+      usefulDeals: avg(r => r.usefulDeals),
+      acceptedDeals: avg(r => r.acceptedDeals),
+      reversals: avg(r => r.reversals),
       wantsMet: avg((r) => r.wantsMet),
       itemTransfers: avg((r) => r.itemTransfers),
       trustDelta: avg((r) => r.trustDelta),

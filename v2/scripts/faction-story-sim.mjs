@@ -12,7 +12,7 @@ import {
 } from "../card-game/world.mjs";
 import { factions, factionMood, membersOf } from "../card-game/faction.mjs";
 import { gateGuardIds, gatePost } from "../card-game/gate-presence.mjs";
-import { transportPlace } from "../card-game/pack-transport.mjs";
+import { withOutcomeTelemetry } from "../card-game/world/outcome-telemetry.mjs";
 import { levelTier } from "../card-game/level-tiers.mjs";
 import { hostile } from "../card-game/world/factions.mjs";
 import { fatesAwake } from "../card-game/world/fate-cards.mjs";
@@ -80,10 +80,15 @@ let friendlyKOs = 0;
 let gateOpens = 0;
 let intercepts = 0;
 
-withPlanRanker(
-  {
-    weights,
-    onChoice: ({ actor, turn, action }) => {
+withOutcomeTelemetry(
+    action => {
+      const { actor, turn } = action;
+      if (action.kind === "voyage") {
+        const text = `T${turn}: ${action.ship} arrived`;
+        voyages.push(text);
+        events.push({ turn, kind: "voyage", text });
+        return;
+      }
       verbs[action.kind] = (verbs[action.kind] || 0) + 1;
       const bk = actorBrainKey(s, actor);
       verbsByBrain[bk] ??= {};
@@ -102,17 +107,19 @@ withPlanRanker(
         forestPairFights.push(`T${turn}: ${nameOf(actor)} threatened ${nameOf(action.target)}`);
       }
     },
-  },
-  () => {
+  () => withPlanRanker({
+    weights, expandedSchedule: args.includes("--expanded-schedule"),
+    filter: (state, id) => id !== currentActor(state),
+  }, () => {
     let steps = 0;
     while (s.turn < turns && steps++ < turns * 2) {
       turnActions.length = 0;
       const actor = currentActor(s);
       const action = plan(s, actor).action;
-      if (!action) break;
+      if (!action) throw new Error("Missing action");
       const before = s;
       const res = play(s, action, s.revision, actor);
-      if (!res.ok) break;
+      if (!res.ok) throw new Error(res.error);
       s = res.state;
 
       for (const [place, openers] of Object.entries(s.gateOpen || {})) {
@@ -132,11 +139,6 @@ withPlanRanker(
         const prevPlace = before.actors[id]?.place;
         const nowPlace = s.actors[id]?.place;
         if (nowPlace !== initPlaces[id]) movedActors.add(id);
-        if (prevPlace !== nowPlace && (transportPlace(prevPlace) || transportPlace(nowPlace))) {
-          const line = `T${s.turn}: ${nameOf(id)} sailed ${nameOf(prevPlace)} -> ${nameOf(nowPlace)}`;
-          voyages.push(line);
-          events.push({ turn: s.turn, kind: "voyage", text: line });
-        }
         const a = s.actors[id], bActor = before.actors[id];
         if (bActor && JSON.stringify(bActor.curses || {}) !== JSON.stringify(a.curses || {})) {
           events.push({
@@ -234,7 +236,8 @@ withPlanRanker(
         }
       }
     }
-  },
+    if (s.turn !== turns) throw new Error("Incomplete simulation");
+  }),
 );
 
 const topLevelers = actorIds
