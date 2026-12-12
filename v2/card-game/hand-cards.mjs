@@ -1,4 +1,5 @@
 import { followQuests, sideQuest } from "./hand-dock.mjs";
+import { lampCharge } from "./lamp-charge.mjs";
 import {
   createQuestEntries,
   entryDelays,
@@ -474,8 +475,9 @@ export function createHandCards({
     }
     if (type === "item" && !sight && !locked && world.items[id]) {
       const item = world.items[id];
-      // Observable physical states, never fuel arithmetic or puzzle progress.
+      // Observable physical states, and the Lamp's charges as three moons.
       if (typeof item.lit === "boolean") el.dataset.lit = String(item.lit);
+      if (id === "lamp" && Number.isInteger(item.fuelRooms)) el.append(lampCharge(node, item.fuelRooms));
       const covering = Object.keys(world.items).find(
         (other) => world.items[other].holder === id,
       );
