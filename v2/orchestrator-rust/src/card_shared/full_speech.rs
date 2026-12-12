@@ -276,8 +276,7 @@ mod tests {
             Some(("rue".into(), reply.into()))
         );
         assert_eq!(
-            crate::routes::card_voices::authority::line_with_delivery(&c, &id, &command.key, 1)
-                .unwrap(),
+            crate::routes::shared_voice_line_with_delivery(&c, &id, &command.key, 1).unwrap(),
             Some(("rue".into(), reply.into(), Some("sigh".into())))
         );
         c.execute("DELETE FROM card_full_checkpoints", []).unwrap();

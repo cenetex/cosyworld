@@ -1103,6 +1103,28 @@ async fn speak(
     deadline: tokio::time::Instant,
     id: &str,
     part: Part,
+) -> Result<(String, String), ()> {
+    speak_with_delivery(
+        config,
+        context,
+        character_models,
+        settings,
+        deadline,
+        id,
+        part,
+    )
+    .await
+    .map(|(text, model, _)| (text, model))
+}
+
+async fn speak_with_delivery(
+    config: &AiConfig,
+    context: &Context,
+    character_models: &BTreeMap<String, String>,
+    settings: &VoiceSettings,
+    deadline: tokio::time::Instant,
+    id: &str,
+    part: Part,
 ) -> Result<(String, String, Option<&'static str>), ()> {
     let prompt_context = elysium::prompt_context(context);
     let prompt_context = prompt_context.as_ref().unwrap_or(context);

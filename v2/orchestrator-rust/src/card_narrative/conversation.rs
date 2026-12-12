@@ -10,7 +10,9 @@ use super::{
     Envelope, Part, Reflection, Section,
 };
 
-use super::{elysium, knowledge, speak, AiConfig, Introduction, SceneClosed, VoiceSettings};
+use super::{
+    elysium, knowledge, speak_with_delivery, AiConfig, Introduction, SceneClosed, VoiceSettings,
+};
 use serde::{Deserialize, Deserializer, Serialize};
 use std::collections::BTreeMap;
 
@@ -169,7 +171,7 @@ pub(super) async fn voice_lines(
     // An owned id: a borrowed one makes the scene future too general for `tokio::spawn`.
     #[allow(clippy::unnecessary_to_owned)]
     let jobs = ids.to_vec().into_iter().map(|id| async move {
-        let voice = speak(
+        let voice = speak_with_delivery(
             config,
             context,
             character_models,
