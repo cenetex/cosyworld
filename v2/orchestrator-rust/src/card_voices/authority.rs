@@ -129,12 +129,24 @@ pub(crate) fn quest_residents(
         .collect()
 }
 
+#[cfg(test)]
 pub(crate) fn line(
     c: &Connection,
     world: &str,
     play: &str,
     index: usize,
 ) -> rusqlite::Result<Option<(String, String)>> {
+    Ok(line_with_delivery(c, world, play, index)?.map(|(actor, words, _)| (actor, words)))
+}
+
+pub(crate) type CommittedLine = (String, String, Option<String>);
+
+pub(crate) fn line_with_delivery(
+    c: &Connection,
+    world: &str,
+    play: &str,
+    index: usize,
+) -> rusqlite::Result<Option<CommittedLine>> {
     let scene: Option<String> = c
         .query_row(
             "SELECT s.content FROM card_full_scenes s JOIN card_full_plays p
@@ -155,7 +167,8 @@ pub(crate) fn line(
         if line["kind"] != "dialogue" || !(quest || chance_line(actor, words)) {
             return None;
         }
-        Some((actor.into(), words.into()))
+        let delivery = line["voiceDelivery"].as_str().map(str::to_owned);
+        Some((actor.into(), words.into(), delivery))
     }))
 }
 

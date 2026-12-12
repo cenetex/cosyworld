@@ -386,6 +386,7 @@ mod tests {
                 &scene.speakers,
                 &models,
                 Some(&intro),
+                false,
             )
             .await
             .unwrap();
@@ -687,6 +688,7 @@ mod tests {
             &["vale".into(), ID.into()],
             &models,
             Some(&introduction),
+            false,
         )
         .await
         .unwrap();
