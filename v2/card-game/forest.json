@@ -160,8 +160,8 @@
     "oil": {
       "name": "Oil flask",
       "startLevel": 6,
-      "text": "A corked glass flask of lamp oil. At dawn it appears beside a dry lamp.",
-      "besideDryLampAtDawn": true,
+      "text": "A corked glass flask of lamp oil. At dawn it appears beside a Lamp that rested at a sanctuary.",
+      "besideRestingLampAtDawn": true,
       "refuels": "lamp",
       "home": "station",
       "valueRules": [
