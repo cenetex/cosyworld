@@ -37,10 +37,10 @@ it("preserves Vale's ship call, command sequence and save with the marked clue",
 
 it("leaves claimed travel partners to the adaptive planner, even while away", () => {
   const {s, actor, target, destination} = travelCases("selection")[1];
-  const {allowSocialGoal} = gatedPolicy();
+  const {socialGate} = gatedPolicy();
   const goal = {kind:"accompany", target, destination};
-  expect(allowSocialGoal(s, actor, goal)).toBe(true);
-  expect(allowSocialGoal({...s, heldActors:[target], controlledActors:[]}, actor, goal)).toBe(false);
+  expect(socialGate(s, actor, goal, [])).toBeTypeOf("function");
+  expect(socialGate({...s, heldActors:[target], controlledActors:[]}, actor, goal, [])).toBeNull();
 });
 
 it("keeps supported travel and contested choices executable", () => {
@@ -63,8 +63,8 @@ it("falls back when the scheduler excludes every alternative", () => {
     onSocialChoice() { throw Error("No executable proposal expected"); }};
   const reject = () => false;
   const s = f.s;
-  const {allowSocialGoal} = hook;
-  expect(allowSocialGoal(s, f.actor, {kind:"accompany", target:f.target})).toBe(true);
+  const {socialGate} = hook;
+  expect(socialGate(s, f.actor, {kind:"accompany", target:f.target}, [])).toBeTypeOf("function");
   const actions = [ {kind:"talk", key:"talk", actor:f.actor, target:f.target} ];
   const selected = {action:actions[0]};
   const travelAction = {kind:"accompany", actor:f.actor, target:f.target, destination:f.destination};
@@ -72,4 +72,16 @@ it("falls back when the scheduler excludes every alternative", () => {
     ...hook, eligible:() => true, canExecute:reject, travelAction,
   });
   expect(result).toBe(selected);
+});
+
+it("keeps a winning trade but rejects other overrides in the same request", () => {
+  const {s, actor, item} = scenario(1212, "moth", 0, true);
+  const gates = [];
+  const hook = {...gatedPolicy(d => gates.push(d)), filter:(_, id) => id === actor};
+  const traded = advance(s, hook);
+  expect(gates[0].reason).toBe("tradeOnly");
+  expect(traded.items[item].holder).toBe(actor);
+  const abstained = advance(s, {...hook, socialPrior:({action}) => action.kind === "talk" ? 4 : -4,
+    onSocialChoice() { throw Error("A non-trade override should be suppressed"); }});
+  expect(encodeSave(abstained)).toBe(encodeSave(advance(s, null)));
 });

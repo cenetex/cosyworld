@@ -198,9 +198,7 @@ export function learnedPlan(world, actor, selected, actions, conditionsFor, soci
   const baseline = social && learnedPlan(world, actor, selected, actions, conditionsFor);
   const ignore = social?.ignoreHistory === true;
   const goal = goalFor(world, actor, social?.travelAction || selected.action, ignore);
-  // Abstain before eligibility, exploration scores or plannedGoals can change the plan.
-  if (social?.allowSocialGoal && (!goal || !social.allowSocialGoal(world, actor, goal))) return baseline;
-  if (!goal && social?.shadow) return baseline;
+  if (!goal && (social?.shadow || social?.socialGate)) return baseline;
   if (!goal || (goal.kind === "ask" && quietWant(world, actor, goal.item)))
     return selected;
   const before = observation(world, actor, goal);
@@ -210,13 +208,18 @@ export function learnedPlan(world, actor, selected, actions, conditionsFor, soci
   const conditions = conditionsFor(world, { ...goal, actor });
   const total = trials.filter((l) => l.conditions === conditions).length;
   const schedulerExcluded = [];
-  let choices = actions
+  const candidates = actions
     .filter((a) => related(a, goal) && (!social || social.eligible(a)))
     .filter((a) => {
       if (!social?.canExecute || social.canExecute(a)) return true;
       schedulerExcluded.push(a);
       return social.executableOnly !== true;
-    })
+    });
+  // A gate can abstain before scoring, or veto the winning action before it
+  // changes the learning intent. Neither path creates a proposal.
+  const gate = social?.socialGate?.(world, actor, goal, candidates);
+  if (social?.socialGate && !gate) return baseline;
+  let choices = candidates
     .map((action) => {
       const estimate = ignore
         ? { value: null, samples: 0, local: 0 }
@@ -252,7 +255,7 @@ export function learnedPlan(world, actor, selected, actions, conditionsFor, soci
   choices.sort((a, b) => b.score - a.score || a.tie - b.tie);
   let chosen = choices[0];
   if (social) {
-    if (!chosen) return social.shadow || social.allowSocialGoal ? baseline : selected;
+    if (!chosen) return social.shadow || gate ? baseline : selected;
     const decision = {
       world, actor, goal, choices, action: chosen.action, baseline: baseline.action,
       offstage: Boolean(social.canExecute), schedulerExcluded,
@@ -261,6 +264,7 @@ export function learnedPlan(world, actor, selected, actions, conditionsFor, soci
       const key = social.selectSocialAction(decision);
       chosen = choices.find((c) => c.action.key === key) || chosen;
     }
+    if (gate && !gate(chosen.action)) return baseline;
     social.onSocialChoice?.({ ...decision, action: chosen.action });
     if (social.shadow) return baseline;
     if (["talk", "give", "wait"].includes(chosen.action.kind))
