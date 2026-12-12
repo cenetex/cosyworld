@@ -198,6 +198,8 @@ export function learnedPlan(world, actor, selected, actions, conditionsFor, soci
   const baseline = social && learnedPlan(world, actor, selected, actions, conditionsFor);
   const ignore = social?.ignoreHistory === true;
   const goal = goalFor(world, actor, social?.travelAction || selected.action, ignore);
+  // Abstain before eligibility, exploration scores or plannedGoals can change the plan.
+  if (social?.allowSocialGoal && (!goal || !social.allowSocialGoal(world, actor, goal))) return baseline;
   if (!goal && social?.shadow) return baseline;
   if (!goal || (goal.kind === "ask" && quietWant(world, actor, goal.item)))
     return selected;
@@ -250,7 +252,7 @@ export function learnedPlan(world, actor, selected, actions, conditionsFor, soci
   choices.sort((a, b) => b.score - a.score || a.tie - b.tie);
   let chosen = choices[0];
   if (social) {
-    if (!chosen) return social.shadow ? baseline : selected;
+    if (!chosen) return social.shadow || social.allowSocialGoal ? baseline : selected;
     const decision = {
       world, actor, goal, choices, action: chosen.action, baseline: baseline.action,
       offstage: Boolean(social.canExecute), schedulerExcluded,
