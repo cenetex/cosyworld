@@ -1,6 +1,7 @@
 import { recordElysiumEncounter, withElysiumPortraits } from "./elysium-models.mjs";
 import { wantWords } from "./world/want-words.mjs";
 import { validLampRoomFuel } from "./lamp-room-fuel.mjs";
+import { beginWalk } from "./world/shared-walk.mjs";
 import { settleLamp } from "./lamp-state.mjs";
 import { refuelCarried, settleCarriedFuel } from "./lamp-refuel.mjs";
 import { hearShade, recordConversation, settleCompany } from "./conversation.mjs";
@@ -282,7 +283,7 @@ export const wantText = (want) => wantWords(want);
 import {
   REFUSAL_REASONS, REFUSED_VERBS, accompanyDecision as accompanyDecisionIn,
   expects, nearbyWantedItem, needed, priorRefusal,
-  refusalReason, saidWant, shareDecision,
+  refusalReason, saidWant, mealDecision,
   tradeWilling, willingToGive,
 } from "./world/social.mjs";
 export { REFUSAL_REASONS, REFUSED_VERBS, expects, priorRefusal, willingToGive };
@@ -544,7 +545,6 @@ function travelParty(s, actors, destination) {
 }
 const travel = (s, actor, destination) => travelParty(s, [actor], destination);
 
-// Each invitation permits its destination and advances the resident's itinerary.
 function joinTrip(s, id, here, dest) {
   (s.invitedPlaces ??= {})[id] = [dest];
 }
@@ -734,6 +734,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       invitation = accompanyDecision(s, a.actor, a.target, a.destination, true);
       s.actors[a.actor].lastTalk = s.turn;
       if (invitation.accepted) {
+        beginWalk(s, a.actor, a.target, a.destination);
         joinTrip(s, a.target, here, a.destination);
         led = [a.target];
         const step = a.phase && applyPackHookAction(s, a, { consumeItem: consume, transfer, travelParty });
@@ -806,30 +807,10 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       else text = dropAtPlace(s, a, transfer, scatterOffering);
       break;
     case "eat":
-      if (a.target) {
-        requestAccepted = shareDecision(s, a.actor, a.target);
-        if (!requestAccepted) {
-          refusal = refusalReason(s, a);
-          text = `${text.replace(/\.$/u, "")}? ${nameOf(a.target)} declines.`;
-          break;
-        }
-      }
-      // A traveler's meal is shared with everyone here who would share it;
-      // another traveler is never signed up for it.
-      if (!a.target && controlledByHuman(s, a.actor)) {
-        sharedWith = actorIds.filter(
-          (id) =>
-            id !== a.actor &&
-            witnesses.includes(id) &&
-            !controlledByHuman(s, id) &&
-            s.actors[id].fate?.state !== "shade" &&
-            shareDecision(s, a.actor, id),
-        );
-        const names = sharedWith.map(nameOf),
-          list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
-        if (names.length) text += ` ${list} ${names.length > 1 ? "share" : "shares"} it.`;
-      }
-      consume(s, a.item); eatInFight(s, a.actor);
+      ({ text, requestAccepted, refusal, sharedWith } = mealDecision(s, a, witnesses, text));
+      if (refusal) break;
+      consume(s, a.item);
+      eatInFight(s, a.actor);
       break;
     case "give":
     case "trade": {
