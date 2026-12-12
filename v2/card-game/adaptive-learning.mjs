@@ -207,8 +207,14 @@ export function learnedPlan(world, actor, selected, actions, conditionsFor, soci
   if (!trials.length && !social) return selected;
   const conditions = conditionsFor(world, { ...goal, actor });
   const total = trials.filter((l) => l.conditions === conditions).length;
+  const schedulerExcluded = [];
   let choices = actions
     .filter((a) => related(a, goal) && (!social || social.eligible(a)))
+    .filter((a) => {
+      if (!social?.canExecute || social.canExecute(a)) return true;
+      schedulerExcluded.push(a);
+      return social.executableOnly !== true;
+    })
     .map((action) => {
       const estimate = ignore
         ? { value: null, samples: 0, local: 0 }
@@ -245,7 +251,10 @@ export function learnedPlan(world, actor, selected, actions, conditionsFor, soci
   let chosen = choices[0];
   if (social) {
     if (!chosen) return social.shadow ? baseline : selected;
-    const decision = { world, actor, goal, choices, action: chosen.action, baseline: baseline.action };
+    const decision = {
+      world, actor, goal, choices, action: chosen.action, baseline: baseline.action,
+      offstage: Boolean(social.canExecute), schedulerExcluded,
+    };
     if (!social.shadow && !ready && social.selectSocialAction) {
       const key = social.selectSocialAction(decision);
       chosen = choices.find((c) => c.action.key === key) || chosen;
