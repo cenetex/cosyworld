@@ -32,6 +32,7 @@ it("reclamps an expanding awake portrait and releases departed figures", () => {
     height: 900,
   };
   const element = (rect) => ({
+    dataset: {},
     style: { setProperty() {}, getPropertyValue: () => "0.5" },
     addEventListener: (name, fn) => { if (name === "load") loaded = fn; },
     getBoundingClientRect: () => rect,
@@ -43,6 +44,7 @@ it("reclamps an expanding awake portrait and releases departed figures", () => {
   const dialogueBox = { top: 750, left: 0, right: 1000 };
   const dock = element(dockBox), dialogue = element(dialogueBox);
   vi.stubGlobal("document", {
+    body: { dataset: {} },
     querySelector: (selector) => selector === ".dialogue" ? dialogue : dock,
   });
   let height = 200;
@@ -156,10 +158,11 @@ it("keeps an authored landmark in view while still centering unframed cast", () 
   let pending;
   vi.stubGlobal("requestAnimationFrame", (fn) => { pending = fn; return 1; });
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} });
-  vi.stubGlobal("document", { querySelector: () => null });
+  vi.stubGlobal("document", { body: { dataset: {} }, querySelector: () => null });
   const focus = new Map([["--focus-x", "0.5"]]);
   const rect = { top: 0, bottom: 844, left: 0, right: 390, width: 390, height: 844 };
   const stage = {
+    dataset: {},
     style: { setProperty: (k, v) => focus.set(k, v), getPropertyValue: (k) => focus.get(k) },
     getBoundingClientRect: () => rect,
   };
