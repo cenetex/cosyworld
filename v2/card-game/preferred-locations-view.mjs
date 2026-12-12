@@ -33,9 +33,13 @@ export function createPreferredLocationsView(stage, art, cast) {
       artBox = art.getBoundingClientRect();
     }
     const castBox = cast.getBoundingClientRect();
-    const floor = stageBox.bottom - 12;
     const obstructions = [document.querySelector(".play-dock"), dialogue]
-      .filter(Boolean).map((el) => el.getBoundingClientRect());
+      .filter(el => el && !el.hidden).map(el => el.getBoundingClientRect());
+    const raised = document.body.dataset.handExpanded === "true" && stage.dataset.combat !== "true";
+    const floor = raised
+      ? Math.min(stageBox.bottom - 12, ...obstructions.map(box => box.top - 6))
+      : stageBox.bottom - 12;
+    const room = Math.max(1, floor - (raised ? castBox.top : stageBox.top));
     const placed = [];
     for (const figure of cast.children) {
       const spot = spots.get(figure.dataset.avatar);
@@ -57,7 +61,7 @@ export function createPreferredLocationsView(stage, art, cast) {
                 ? 1
                 : Math.min(spots.size, 3)
               : Math.max(1, spots.size)),
-          floor - stageBox.top,
+          room / (raised ? scale : 1),
         ) * scale,
       );
       figure.style.maxHeight = `${maxHeight}px`;
