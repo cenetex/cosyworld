@@ -39,6 +39,22 @@ function accepted(world, action) {
   return true;
 }
 
+// Whether a meal eaten here would be shared with this companion, read from
+// its resolved event on a copy.
+function sharesMeal(world, action, companion) {
+  const result = play(world, action, world.revision, action.actor);
+  return (
+    result.ok &&
+    result.state.log.some(
+      (event) =>
+        event.seq > world.eventSeq &&
+        event.verb === "eat" &&
+        event.actorId === action.actor &&
+        event.sharedWithIds?.includes(companion),
+    )
+  );
+}
+
 export function questStep(world, quest, covered, legal = legalActions(world)) {
   if (!questVisible(world, quest)) return null;
   const { actor, kind, target, step } = quest;
@@ -82,7 +98,9 @@ export function questStep(world, quest, covered, legal = legalActions(world)) {
           (a) =>
             a.kind === "eat" &&
             matchesWantedItem(quest, a.item) &&
-            (!step.with || a.target === step.with),
+            (!step.with ||
+              a.target === step.with ||
+              (!a.target && placeOf(step.with) === here && sharesMeal(world, a, step.with))),
         )
       : null;
   if (step?.verb === "find") {

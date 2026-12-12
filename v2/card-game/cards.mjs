@@ -344,18 +344,8 @@ function selectionPlay(world, selected, available = availableCards(world)) {
   if (cards.length > 3) return result(null, "Choose one card or a pair.");
   const actions = legalActions(world);
   const player = currentActor(world);
-  if (cards.length === 3)
-    return result(
-      cards.includes(player) &&
-        actions.find(
-          (a) =>
-            a.kind === "eat" &&
-            a.target &&
-            cards.includes(a.item) &&
-            cards.includes(a.target),
-        ),
-      "Choose yourself, a meal you hold, and a companion to share it.",
-    );
+  // A meal is eaten from its own card and shared with the room.
+  if (cards.length === 3) return result(null, "Choose one card or a pair.");
   const here = world.actors[player].place;
   const wait = actions.find((a) => a.kind === "wait" && !a.sleep && !a.guards);
   const find = (kind, item, target) =>
@@ -506,9 +496,6 @@ function selectionPlay(world, selected, available = availableCards(world)) {
     return result(null, `Talk with ${nameOf(other)} to learn their quest.`);
   }
   return result(null, "");
-}
-export function sharedMeal(world, cards) {
-  return cards.length === 3 && selectionPlay(world, cards).action?.kind === "eat";
 }
 // A card tapped beside a raised held thing pairs with it only when the pair
 // plays; one taken or travelled to alone puts the held thing aside.

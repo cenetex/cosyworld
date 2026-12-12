@@ -60,7 +60,8 @@ vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
 
 const { createWorld } = await import("../v2/card-game/world.mjs");
 const { enableMotives } = await import("../v2/card-game/motives.mjs");
-const { cardPlay, sharedMeal } = await import("../v2/card-game/cards.mjs");
+const { cardPlay } = await import("../v2/card-game/cards.mjs");
+const { play } = await import("../v2/card-game/rules.mjs");
 
 const HALL = "meal-hall";
 const GUEST = "meal-guest";
@@ -77,21 +78,28 @@ function mealHall() {
 }
 
 describe("a shared meal", () => {
-  it("is not carried food chosen with the place and a loose thing", () => {
+  it("is carried food eaten from its own card", () => {
     const world = mealHall();
-    const cards = [BREAD, HALL, FIGS];
-    expect(cardPlay(world, cards).action?.kind).toBe("eat");
-    expect(sharedMeal(world, cards)).toBe(false);
-    expect(cardPlay(world, [FIGS]).action?.kind).toBe("take");
+    expect(cardPlay(world, [BREAD]).action).toMatchObject({ kind: "eat", item: BREAD });
+    expect(cardPlay(world, [BREAD]).action.target ?? null).toBeNull();
+    expect(cardPlay(world, ["vale", BREAD, GUEST]).action?.kind).not.toBe("eat");
   });
 
-  it("is food chosen with the player and someone to share it with", () => {
+  it("is shared with everyone here who would share it", () => {
     const world = mealHall();
-    const cards = ["vale", BREAD, GUEST];
-    expect(cardPlay(world, cards).action).toMatchObject({
-      kind: "eat",
-      target: GUEST,
-    });
-    expect(sharedMeal(world, cards)).toBe(true);
+    world.actors[GUEST].trust.vale = 1;
+    const result = play(world, cardPlay(world, [BREAD]).action, world.revision, "vale");
+    expect(result.ok).toBe(true);
+    const meal = result.state.log.findLast((e) => e.verb === "eat");
+    expect(meal.sharedWithIds).toEqual([GUEST]);
+    expect(meal.text).toContain("Guest shares it.");
+  });
+
+  it("is eaten alone when no one here would share it", () => {
+    const world = mealHall();
+    world.actors[GUEST].trust.vale = 0;
+    const result = play(world, cardPlay(world, [BREAD]).action, world.revision, "vale");
+    const meal = result.state.log.findLast((e) => e.verb === "eat");
+    expect(meal.sharedWithIds).toBeUndefined();
   });
 });

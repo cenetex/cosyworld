@@ -640,6 +640,14 @@ export function validateWorld(s) {
     if (e.itemId != null && !ids.includes(e.itemId)) fail(`log:${e.seq}:item`);
     if (e.receiveId != null && !ids.includes(e.receiveId)) fail(`log:${e.seq}:receive`);
     if (
+      e.sharedWithIds !== undefined &&
+      (e.verb !== "eat" ||
+        !Array.isArray(e.sharedWithIds) ||
+        !e.sharedWithIds.length ||
+        e.sharedWithIds.some((id) => !actorIds.includes(id) || id === e.actorId))
+    )
+      fail(`log:${e.seq}:shared-with`);
+    if (
       (e.verb === "want_met") !== (e.wantMet !== undefined) ||
       (e.wantKey !== undefined &&
         (e.verb !== "want_met" ||

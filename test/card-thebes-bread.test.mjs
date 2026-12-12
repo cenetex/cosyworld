@@ -212,9 +212,8 @@ describe("eat and drink quests", () => {
     expect(cardActions(s, ["greek-wine-skin"]).actions[0].key).toBe(alone.key);
     const pair = ["greek-wine-skin", "greek-antigone"];
     expect(cardActions(s, pair).actions.map((a) => a.kind)).toEqual(["give"]);
-    expect(
-      cardActions(s, ["vale", ...pair]).actions.map((a) => a.kind),
-    ).toEqual(["eat"]);
+    // A meal is eaten from its own card, never from three.
+    expect(cardActions(s, ["vale", ...pair]).actions.map((a) => a.kind)).not.toContain("eat");
     // A stranger declines; nothing is drunk.
     s = act(s, "eat", { item: "greek-wine-skin", target: "greek-antigone" });
     expect(s.items["greek-wine-skin"].holder).toBe("vale");
@@ -240,13 +239,21 @@ describe("eat and drink quests", () => {
         step: { verb: "eat", ...step },
       });
     const met = (s) => !questsOf(s, "vale").some((w) => w.step?.verb === "eat");
-    // With Antigone: drinking alone does not meet it.
+    // With Antigone: drinking while she will not share does not meet it.
     let s = structuredClone(atGate());
-    s.actors["greek-antigone"].trust.vale = 1;
+    s.actors["greek-antigone"].trust.vale = 0;
     quest(s, { with: "greek-antigone" });
     s = reload(s);
     expect(met(act(s, "eat", { item: "greek-wine-skin", target: null }))).toBe(
       false,
+    );
+    // Trusted, she shares a drink taken from its own card.
+    s = structuredClone(atGate());
+    s.actors["greek-antigone"].trust.vale = 1;
+    quest(s, { with: "greek-antigone" });
+    s = reload(s);
+    expect(met(act(s, "eat", { item: "greek-wine-skin", target: null }))).toBe(
+      true,
     );
     expect(
       met(act(s, "eat", { item: "greek-wine-skin", target: "greek-antigone" })),
