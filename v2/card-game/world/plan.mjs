@@ -148,10 +148,10 @@ export function prepareResidentLamp(s, actor, target = null) {
   settleLamp(s);
 }
 
-export function plan(s, actor = currentActor(s)) {
-  return withPlanningReads(() => readPlan(s, actor));
+export function plan(s, actor = currentActor(s), canExecute = null) {
+  return withPlanningReads(() => readPlan(s, actor, canExecute));
 }
-function readPlan(s, actor) {
+function readPlan(s, actor, canExecute) {
   if (!s.actors[actor] || !entityActive(s, actor)) return { action: null };
   const arrival = transportArrival(s, actor);
   const landing =
@@ -297,6 +297,7 @@ function readPlan(s, actor) {
       (!travelGoal || a.kind !== "accompany" || a.key === invitation?.key))),
     usePrior && !delivering ? {
       ...hook,
+      canExecute,
       travelAction,
       eligible: (a) => {
         if (hook.socialTravel === true && a.kind === "accompany" && a.key !== travelAction?.key)
