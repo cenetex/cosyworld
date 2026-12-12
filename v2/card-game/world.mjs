@@ -715,6 +715,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   let text = a.text;
   let topicChoice = null;
   let requestAccepted = false;
+  let sharedWith = [];
   let chosen = false;
   let refusal = null;
   let affected = null, arrival = null, combat = null, invitation = null, led = [];
@@ -812,6 +813,21 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
           text = `${text.replace(/\.$/u, "")}? ${nameOf(a.target)} declines.`;
           break;
         }
+      }
+      // A traveler's meal is shared with everyone here who would share it;
+      // another traveler is never signed up for it.
+      if (!a.target && controlledByHuman(s, a.actor)) {
+        sharedWith = actorIds.filter(
+          (id) =>
+            id !== a.actor &&
+            witnesses.includes(id) &&
+            !controlledByHuman(s, id) &&
+            s.actors[id].fate?.state !== "shade" &&
+            shareDecision(s, a.actor, id),
+        );
+        const names = sharedWith.map(nameOf),
+          list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+        if (names.length) text += ` ${list} ${names.length > 1 ? "share" : "shares"} it.`;
       }
       consume(s, a.item); eatInFight(s, a.actor);
       break;
@@ -921,6 +937,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     ...(affected ? { entityId: affected } : {}),
     targetId: a.target,
     ...(a.receive ? { receiveId: a.receive } : {}),
+    ...(sharedWith.length ? { sharedWithIds: sharedWith } : {}),
     ...(["ask", "give", "trade"].includes(a.kind) ||
     (a.kind === "eat" && a.target)
       ? { accepted: requestAccepted }
@@ -1006,6 +1023,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     wantActors(s, [
       a.actor,
       ...(s.actors[a.target] ? [a.target] : []),
+      ...sharedWith,
       ...settle,
     ]),
     wantAPI(s),
@@ -1015,6 +1033,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
           accepted: !a.target || requestAccepted,
           ...(handover ? { pressured: true } : {}),
           ...(chosen ? { chosen: true } : {}),
+          ...(sharedWith.length ? { sharedWith } : {}),
         }
       : { ...a, led },
     stale,
