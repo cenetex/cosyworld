@@ -1,4 +1,3 @@
-import { validateFirstLoaf } from "./world/validate.mjs";
 import { levelOf } from "./want.mjs";
 import { worldLevel } from "./world/world-points.mjs";
 import { aetherShade } from "./world/aether.mjs";
@@ -37,6 +36,7 @@ import {
   fillSeatWants,
   applyTalkDisclosure,
 } from "./world.mjs";
+import { validateFirstLoaf } from "./world/validate.mjs";
 import {
   humanAvatars,
   humanAvatar,
