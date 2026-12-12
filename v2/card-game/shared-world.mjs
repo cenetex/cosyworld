@@ -1,3 +1,4 @@
+import { validateFirstLoaf } from "./world/validate.mjs";
 import { levelOf } from "./want.mjs";
 import { worldLevel } from "./world/world-points.mjs";
 import { aetherShade } from "./world/aether.mjs";
@@ -99,7 +100,11 @@ function stored(world) {
 export function load(request) {
   if (!request.world || typeof request.world !== "object")
     throw new Error("Load a saved world first.");
-  if (checkpointed(request)) return loadCheckpoint(request);
+  if (checkpointed(request)) {
+    const world = loadCheckpoint(request);
+    validateFirstLoaf(world);
+    return world;
+  }
   const world = contextual(structuredClone(request.world), request);
   return decodeSave(world);
 }
