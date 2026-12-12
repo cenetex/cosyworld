@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import stories from "../v2/card-game/arc-stories.json" with { type: "json" };
+import { memoryMinor } from "../v2/card-game/world/minor-quests.mjs";
 import { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, minorCard } from "../v2/card-game/minor-arcana.mjs";
 
-const reasons = ["Trust & belonging", "Objects & care", "Travel & discovery", "Truth & choices"];
+const reasons = ["Travel & discovery", "Objects & care", "Trust & belonging", "Truth & choices"];
+const names = ["Moths", "Lamps", "Scarves", "Bells"];
 const beats = [
   "Begin", "Bond", "Together", "Shelter", "Loss", "Return", "Search",
   "Practice", "Vigil", "Community", "News", "Escort", "Care", "Stewardship",
@@ -10,7 +12,7 @@ const beats = [
 
 describe("Minor Arcana", () => {
   it("pairs each rank’s beat with each suit’s reason in table order", () => {
-    expect(MINOR_SUITS).toEqual(["Cups", "Coins", "Batons", "Swords"]);
+    expect(MINOR_SUITS).toEqual(["Moth", "Lamp", "Scarf", "Bell"]);
     expect(MINOR_RANKS).toEqual([
       "Ace", "Two", "Three", "Four", "Five", "Six", "Seven",
       "Eight", "Nine", "Ten", "Page", "Knight", "Queen", "King",
@@ -22,8 +24,8 @@ describe("Minor Arcana", () => {
         const card = minorCard(suit, rank);
         expect(card).toBe(MINOR_ARCANA[row * 4 + col]);
         expect(card).toEqual({
-          id: `${rank.toLowerCase()}-of-${suit.toLowerCase()}`,
-          title: `${rank} of ${suit}`, rank, suit, beat: beats[row], reason: reasons[col],
+          id: `${rank.toLowerCase()}-of-${names[col].toLowerCase()}`,
+          title: `${rank} of ${names[col]}`, rank, suit, beat: beats[row], reason: reasons[col],
           prompt: expect.any(String),
         });
       }
@@ -37,10 +39,20 @@ describe("Minor Arcana", () => {
       expect(prompt).toMatch(/^[A-Z][^?!\.\n]+\?$/u);
       expect(prompt.length).toBeLessThanOrEqual(48);
     }
-    expect(minorCard("Swords", "Two").prompt).toContain("go first");
-    expect(minorCard("Coins", "Three").prompt).toContain("both");
-    expect(minorCard("Swords", "Five").prompt).toContain("vouch");
-    expect(minorCard("Cups", "Queen").prompt).toContain("make amends");
+    expect(minorCard("Bell", "Two").prompt).toContain("go first");
+    expect(minorCard("Lamp", "Three").prompt).toContain("both");
+    expect(minorCard("Bell", "Five").prompt).toContain("vouch");
+    expect(minorCard("Scarf", "Queen").prompt).toContain("make amends");
+  });
+
+  it("reads previous card IDs without dealing additional suits", () => {
+    for (const [previous, suit] of [["Cups", "Scarf"], ["Coins", "Lamp"], ["Batons", "Moth"], ["Swords", "Bell"]]) {
+      for (const rank of MINOR_RANKS) {
+        expect(minorCard(previous, rank)).toBeNull();
+        const minor = `${rank}-of-${previous}`.toLowerCase();
+        expect(memoryMinor(null, "vale", { minor })).toBe(minorCard(suit, rank));
+      }
+    }
   });
 
   it("links every authored memory to an existing card", () => {
@@ -53,8 +65,8 @@ describe("Minor Arcana", () => {
     for (const value of [MINOR_SUITS, MINOR_RANKS, MINOR_ARCANA, ...MINOR_ARCANA])
       expect(Object.isFrozen(value)).toBe(true);
     for (const [suit, rank] of [
-      ["Wands", "Ace"], ["Cups", "One"], ["swords", "Two"], ["Coins", "ten"],
-      ["Ace", "Batons"], ["Cups", 1], ["constructor", "Page"], [null, null], [],
+      ["Wands", "Ace"], ["Scarf", "One"], ["bell", "Two"], ["Lamp", "ten"],
+      ["Ace", "Moth"], ["Scarf", 1], ["constructor", "Page"], [null, null], [],
     ]) expect(minorCard(suit, rank)).toBeNull();
   });
 });

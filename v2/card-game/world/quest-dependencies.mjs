@@ -70,12 +70,12 @@ export function markGiftChoices(world, actions) {
     if (!left.key && (left.beat.other !== right.action.target || right.beat.other !== left.action.target)) continue;
     if (left.lay && right.lay) {
       const drop = actions.find(a => a.kind === "drop" && a.item === left.action.item && !a.ritual);
-      if (drop) drop.minor = minorCard("Coins", "Three").id;
+      if (drop) drop.minor = minorCard("Lamp", "Three").id;
       if (drop) drop.shown = `Lay down ${theName(drop.item)} for ${nameOf(left.action.target)} and ${nameOf(right.action.target)}.`;
     }
     for (const { action, choice, beat } of group) {
       const other = action === left.action ? right.action.target : left.action.target;
-      action.minor = minorCard("Swords", "Two").id;
+      action.minor = minorCard("Bell", "Two").id;
       action.decision = { other, authored: Boolean(choice) };
       const result = choice ? choiceText(choice, action.actor)
         : `Give ${theName(action.item)} to ${nameOf(action.target)} for first use${beat.purpose ? " to " + beat.purpose : ""}.`;
@@ -110,14 +110,14 @@ function response(s, id, previous, { actor, item, target }, api) {
   const source = restOf(item);
   const close = s.actors[id].trust[target] >= 2 && !resentment(s, id, target);
   const suits = [
-    ["Cups", () => close && talk(target)],
-    ["Coins", () => substitute(s, id, item, api, seed)],
-    ["Batons", () => {
+    ["Scarf", () => close && talk(target)],
+    ["Lamp", () => substitute(s, id, item, api, seed)],
+    ["Moth", () => {
       if (!places[source] || source === s.actors[id].place || !entityActive(s, source) ||
           !(travels(id, s) || api.wanders(id)) || !api.reachable(id).includes(source)) return null;
       return newWant("place", source, s.turn);
     }],
-    ["Swords", () => talk(actor)],
+    ["Bell", () => talk(actor)],
   ];
   const start = close ? 0 : seed % suits.length;
   for (let i = 0; i < suits.length; i++) {
@@ -141,7 +141,7 @@ export function settleGiftChoice(s, action, settled, api, log) {
   }
   const { suit, want } = response(s, id, previous, action, api);
   setWant(resident, want);
-  const next = !revealed(s, id, want, actor) ? "" : suit === "Swords"
+  const next = !revealed(s, id, want, actor) ? "" : suit === "Bell"
     ? ` and wants to ask ${nameOf(actor)} why ${nameOf(target)} went first`
     : ` and now wants to ${wantWords(want)}`;
   log(s, "World", `${nameOf(id)} sets aside the request for ${theName(item)}${next}.`, {

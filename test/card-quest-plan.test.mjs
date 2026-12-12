@@ -28,9 +28,9 @@ it("keeps a standing trade on the selected request and records the play actually
   expect(action).toMatchObject({ kind: "trade", item: "lamp", receive: "cloth", target: "moth" });
   const traded = reload(act(s, { key: action.key }));
   expect(traded.items.cloth.holder).toBe("vale");
-  expect(receiptMinor(levelQuest(traded).receipts[0]).title).toBe("Two of Coins");
+  expect(receiptMinor(levelQuest(traded).receipts[0]).title).toBe("Two of Lamps");
   const gift = reload(act(s, { kind: "give", item: "lamp", target: "moth" }));
-  expect(receiptMinor(levelQuest(gift).receipts[0]).title).toBe("Two of Cups");
+  expect(receiptMinor(levelQuest(gift).receipts[0]).title).toBe("Two of Scarves");
 });
 
 it("tests the receiving hand before recommending a light-sensitive handover", () => {

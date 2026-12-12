@@ -12,22 +12,22 @@ describe("Minor Arcana on disclosed objectives", () => {
   it("distinguishes taking on Pip's request, delivering a gift and calling the crossing", () => {
     const s = createWorld({ seed: 7 });
     const lamp = request(s, "moth");
-    expect(minorForWant(lamp, avatar("moth"))).toBe(minorCard("Cups", "Two"));
-    expect(minorForWant(lamp, avatar("keeper"))).toBe(minorCard("Coins", "Knight"));
-    expect(minorForWant(request(s, "keeper"), avatar("keeper"))).toBe(minorCard("Batons", "Ten"));
+    expect(minorForWant(lamp, avatar("moth"))).toBe(minorCard("Scarf", "Two"));
+    expect(minorForWant(lamp, avatar("keeper"))).toBe(minorCard("Lamp", "Knight"));
+    expect(minorForWant(request(s, "keeper"), avatar("keeper"))).toBe(minorCard("Moth", "Ten"));
   });
 
   it("reads the same placement as a shared meal or a choice only with the corresponding evidence", () => {
     const s = createWorld({ seed: 7 });
     for (const id of ["greek-electra-aeschylus", "greek-orestes-aeschylus"]) {
       const want = request(s, id);
-      expect(minorForWant(want, { ...avatar(id), contested: true })).toBe(minorCard("Swords", "Two"));
-      expect(minorForWant(want, { ...avatar(id), shared: true })).toBe(minorCard("Coins", "Three"));
-      expect(minorForWant(want, avatar(id))).toBe(minorCard("Coins", "Queen"));
+      expect(minorForWant(want, { ...avatar(id), contested: true })).toBe(minorCard("Bell", "Two"));
+      expect(minorForWant(want, { ...avatar(id), shared: true })).toBe(minorCard("Lamp", "Three"));
+      expect(minorForWant(want, avatar(id))).toBe(minorCard("Lamp", "Queen"));
     }
     const flask = request(s, "ruby-high-ravi");
-    expect(minorForWant(flask, avatar("ruby-high-ravi"))).toBe(minorCard("Cups", "Two"));
-    expect(minorForWant(flask, { contested: true })).toBe(minorCard("Swords", "Two"));
+    expect(minorForWant(flask, avatar("ruby-high-ravi"))).toBe(minorCard("Scarf", "Two"));
+    expect(minorForWant(flask, { contested: true })).toBe(minorCard("Bell", "Two"));
   });
 
   it("reads the reason for a journey from the disclosed request, never a resident's name", () => {
@@ -38,26 +38,26 @@ describe("Minor Arcana on disclosed objectives", () => {
     s.actors.vale.place = s.actors[king].place;
     s.actors.vale.visited.push(s.actors.vale.place);
     s.actors[king].trust.vale = 2;
-    expect(minorForWant(request(s, leader), { shelter: true })).toBe(minorCard("Coins", "Four"));
+    expect(minorForWant(request(s, leader), { shelter: true })).toBe(minorCard("Lamp", "Four"));
     const heard = act(s, { kind: "talk", target: king });
     const escort = request(heard, king);
     expect(escort.step).toEqual({ verb: "bring", at: "greek-argive-jury" });
-    expect(minorForWant(escort, avatar(king))).toBe(minorCard("Batons", "Knight"));
-    expect(minorForWant(escort, { shelter: true })).toBe(minorCard("Batons", "Queen"));
-    expect(minorForWant(escort, { publicHearing: true })).toBe(minorCard("Swords", "Knight"));
+    expect(minorForWant(escort, avatar(king))).toBe(minorCard("Moth", "Knight"));
+    expect(minorForWant(escort, { shelter: true })).toBe(minorCard("Moth", "Queen"));
+    expect(minorForWant(escort, { publicHearing: true })).toBe(minorCard("Bell", "Knight"));
   });
 
   it("keeps a follow-up question open and distinguishes it from other responses", () => {
     const question = Object.freeze({ kind: "person", target: "vale", step: Object.freeze({ verb: "talk" }) });
-    const context = Object.freeze({ followUp: true, responseSuit: "Swords" });
-    expect(minorForWant(question, context)).toBe(minorCard("Swords", "Page"));
+    const context = Object.freeze({ followUp: true, responseSuit: "Bell" });
+    expect(minorForWant(question, context)).toBe(minorCard("Bell", "Page"));
     const offered = { kind: "person", target: "ruby-high-sally-science", step: { verb: "bring", to: "vale" } };
     expect(minorForWant(offered, context)).toBe(minorForWant(question, context));
-    expect(minorForWant(question, { responseSuit: "Cups" })).toBe(minorCard("Cups", "Queen"));
-    expect(minorForWant({ kind: "item", target: "greek-bread" }, { responseSuit: "Coins" }))
-      .toBe(minorCard("Coins", "Five"));
-    expect(minorForWant({ kind: "place", target: "greek-athens" }, { responseSuit: "Batons" }))
-      .toBe(minorCard("Batons", "Seven"));
+    expect(minorForWant(question, { responseSuit: "Scarf" })).toBe(minorCard("Scarf", "Queen"));
+    expect(minorForWant({ kind: "item", target: "greek-bread" }, { responseSuit: "Lamp" }))
+      .toBe(minorCard("Lamp", "Five"));
+    expect(minorForWant({ kind: "place", target: "greek-athens" }, { responseSuit: "Moth" }))
+      .toBe(minorCard("Moth", "Seven"));
   });
 
   it("reads personal homecomings as Sixes and distinguishes a later rest", () => {
@@ -65,12 +65,12 @@ describe("Minor Arcana on disclosed objectives", () => {
     const visit = { kind: "place", target: "pond" };
     const bring = { kind: "item", target: "oil", step: { verb: "bring", at: "station" } };
     const meet = { kind: "person", target: "moth", step: { verb: "meet", at: "pond" } };
-    expect(minorForWant(visit, personal)).toBe(minorCard("Batons", "Six"));
-    expect(minorForWant(bring, personal)).toBe(minorCard("Coins", "Six"));
-    expect(minorForWant(meet, personal)).toBe(minorCard("Cups", "Six"));
-    expect(minorForWant(visit, { kind: "route" })).toBe(minorCard("Batons", "Six"));
+    expect(minorForWant(visit, personal)).toBe(minorCard("Moth", "Six"));
+    expect(minorForWant(bring, personal)).toBe(minorCard("Lamp", "Six"));
+    expect(minorForWant(meet, personal)).toBe(minorCard("Scarf", "Six"));
+    expect(minorForWant(visit, { kind: "route" })).toBe(minorCard("Moth", "Six"));
     expect(minorForWant({ kind: "place", target: "attic" }, { phase: "rest" }))
-      .toBe(minorCard("Batons", "Four"));
+      .toBe(minorCard("Moth", "Four"));
   });
 
   it("leaves covered, locked and unsupported objectives unclassified", () => {

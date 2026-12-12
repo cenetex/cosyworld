@@ -164,27 +164,26 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
 }
 .minor-title::before {
   content: "";
-  flex: 0 0 .85em;
-  height: 1em;
+  flex: 0 0 1.15em;
+  height: 1.15em;
   background: currentColor;
+  mask: var(--suit-mark) center / contain no-repeat;
 }
-.minor-title[data-suit="cups"] { color: #f4b2a5; }
-.minor-title[data-suit="cups"]::before {
-  clip-path: polygon(4% 8%, 96% 8%, 88% 41%, 71% 56%, 57% 58%, 57% 83%, 82% 90%, 82% 98%, 18% 98%, 18% 90%, 43% 83%, 43% 58%, 29% 56%, 12% 41%);
+.minor-title[data-suit="moth"] {
+  color: #bec7ff;
+  --suit-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill-rule='evenodd' d='M15 11Q14 6 10 4L11 2Q15 4 16 8Q17 4 21 2L22 4Q18 6 17 11Q24 5 31 6Q31 14 25 18L30 17Q30 24 23 27L18 19L16 30L14 19L9 27Q2 24 2 17L7 18Q1 14 1 6Q8 5 15 11ZM6 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M22 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0'/%3E%3C/svg%3E");
 }
-.minor-title[data-suit="coins"] { color: #efd18a; }
-.minor-title[data-suit="coins"]::before {
-  height: .85em;
-  border-radius: 50%;
-  background: radial-gradient(circle, currentColor 39%, transparent 42% 50%, currentColor 53%);
+.minor-title[data-suit="lamp"] {
+  color: #ffbe8a;
+  --suit-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill-rule='evenodd' d='M11 7V6a5 5 0 0 1 10 0v1l6 5H5ZM14 7h4V6a2 2 0 0 0-4 0ZM6 14h4l1 10h10l1-10h4l-2 11 3 3v2H5v-2l3-3ZM16 23c-5 0-4-6 1-10-1 4 6 9-1 10Z'/%3E%3C/svg%3E");
 }
-.minor-title[data-suit="batons"] { color: #abdab8; }
-.minor-title[data-suit="batons"]::before {
-  clip-path: polygon(14% 91%, 42% 58%, 20% 48%, 9% 20%, 35% 30%, 48% 49%, 68% 6%, 84% 4%, 80% 20%, 57% 56%, 71% 45%, 99% 43%, 83% 64%, 52% 66%, 29% 98%);
+.minor-title[data-suit="scarf"] {
+  color: #ffb0aa;
+  --suit-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill-rule='evenodd' d='M3 7Q12 2 23 4Q29 5 29 10Q29 15 22 16L6 13Q3 12 3 7ZM8 8L22 11Q26 10 24 8Q17 6 8 8ZM8 16L16 17L12 27L11 30L9 29L10 26L8 25L7 28L5 27L6 24L4 23ZM18 18L25 17L29 24L27 25L28 28L26 29L25 26L23 27L24 30L22 31L21 28L19 28Z'/%3E%3C/svg%3E");
 }
-.minor-title[data-suit="swords"] { color: #bad6fc; }
-.minor-title[data-suit="swords"]::before {
-  clip-path: polygon(50% 0, 65% 22%, 58% 66%, 88% 66%, 88% 76%, 57% 76%, 57% 100%, 43% 100%, 43% 76%, 12% 76%, 12% 66%, 42% 66%, 35% 22%);
+.minor-title[data-suit="bell"] {
+  color: #86ded1;
+  --suit-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill-rule='evenodd' d='M13 5a3 3 0 1 1 6 0Q25 7 25 15Q25 20 30 23v2H2v-2Q7 20 7 15Q7 7 13 5ZM10 17H13Q12 12 16 9Q10 9 10 17ZM12 27h8a4 4 0 0 1-8 0Z'/%3E%3C/svg%3E");
 }
 /* Requests fan left of their owner. Readings keep their full-size art. */
 #hand > .want-frame:not([data-want="arcanum"]) {

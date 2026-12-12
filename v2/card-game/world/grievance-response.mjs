@@ -88,8 +88,8 @@ export function grievanceMemories(s, actor) {
       const r = g.response;
       if (!r) continue;
       if (r.viewers.includes(actor)) rows.push({ seq: r.seq, turn: r.turn, place: r.place,
-        text: responseText(speaker, g, r), minor: r.result === "direct" ? "eight-of-swords" :
-          r.result === "decline" ? "nine-of-swords" : "five-of-swords" });
+        text: responseText(speaker, g, r), minor: r.result === "direct" ? "eight-of-bells" :
+          r.result === "decline" ? "nine-of-bells" : "five-of-bells" });
       rows.push(...aftermathMemories(speaker, g, actor));
     }
   }

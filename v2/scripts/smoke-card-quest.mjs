@@ -81,7 +81,11 @@ async function personalReturn(name) {
   const guide = page.locator(".sheet-minors");
   await guide.locator(":scope > summary").click();
   assert.equal(await guide.locator("dd").count(), 56);
-  await guide.locator("details > summary").last().click();
+  const groups = guide.locator("details > summary");
+  assert.deepEqual(await groups.allTextContents(), [
+    "Moth · Travel & discovery", "Lamp · Objects & care", "Scarf · Trust & belonging", "Bell · Truth & choices",
+  ]);
+  await groups.last().click();
   assert.equal(await guide.locator("dd:visible").count(), 14);
   await guide.locator(":scope > summary").click();
   await journal.locator("summary").click();
@@ -125,7 +129,7 @@ async function witnessTalk(target, width, height) {
   const panel = page.locator("#action-beat");
   await panel.locator(".minor-title").waitFor();
   assert.equal(await panel.locator(".minor-title").innerText(),
-    target === electra ? "Three of Swords" : "Seven of Swords");
+    target === electra ? "Three of Bells" : "Seven of Bells");
   assert.equal(await page.locator('[data-account], [data-phase="aftermath"]').count(), 0);
   assert.doesNotMatch(await panel.innerText(), /I asked once|I kept asking/);
   const talk = page.locator('#card-actions [data-action="talk"]');
