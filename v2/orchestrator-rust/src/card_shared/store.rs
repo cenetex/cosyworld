@@ -70,7 +70,6 @@ pub(super) fn open_sqlite(path: &Path, busy_timeout: Duration) -> rusqlite::Resu
     if schema_cached(&STORE_SCHEMA_READY, &key) {
         return Ok(c);
     }
-    // Schema checks can migrate saved data, so a cold open is a writer.
     let gate = crate::canonical_journal::sqlite_write_gate(path);
     let _turn = super::full::turn(&gate);
     let key = (path.to_path_buf(), file_ino(path), schema_version(&c)?);
@@ -223,7 +222,6 @@ mod tests {
         c.pragma_update(None, "journal_mode", "WAL").unwrap();
         let gate = crate::canonical_journal::sqlite_write_gate(&path);
         let turn = gate.lock().unwrap();
-        // A schema change forces the next open to rerun the data migrations.
         c.execute("CREATE TABLE cache_miss (id INTEGER)", [])
             .unwrap();
         let tx = c

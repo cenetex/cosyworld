@@ -282,8 +282,6 @@ fn unchanged_view_reads_without_waiting_for_the_world_writer() {
         h["sequence"],
         h["hash"].as_str().unwrap()
     );
-    // Finish schema setup before holding the write turn. This check is for
-    // the snapshot path after setup, even if tests evict the schema cache.
     let mut ready = store::open(&path).unwrap();
     full_store::schema(&ready).unwrap();
     let res = full::in_write_turn(&app, || {

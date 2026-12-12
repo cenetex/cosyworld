@@ -389,7 +389,6 @@ fn logged(id: &str, f: impl FnOnce() -> Result<Value>) -> Result<Value> {
     }
     result
 }
-// The signed-in viewer's snapshot. It writes, so it takes the write turn.
 pub(super) fn view_as(state: &AppState, id: &str, u: &str, cursor: Option<&str>) -> Result<Value> {
     let mut c = db(state)?;
     store::schema(&c)?;
