@@ -180,21 +180,22 @@ export async function connectSharedWorld(id) {
   );
   let value;
   const initial = await new Promise((resolve) => {
+    const openMenu = (ranked) => {
+      try {
+        if (ranked) {
+          sessionStorage.removeItem(INVITE_KEY);
+          sessionStorage.setItem("cosyworld.menu", "worlds:" + id);
+        } else sessionStorage.setItem(INVITE_KEY, id);
+        const playing = JSON.parse(localStorage.getItem(PLAYING_KEY));
+        if (playing?.world === id) localStorage.removeItem(PLAYING_KEY);
+      } catch {}
+      return location.replace("/");
+    };
     const enter = async () => {
       value = await worldRequest();
-      // A public claim can expire between the read and the entrance.
+      // A Discord seat can expire between the read and the entrance.
       if (value.actor) value = await worldRequest({ op: "enter" });
-      if (!value.actor) {
-        try {
-          if (value.mode) {
-            sessionStorage.removeItem(INVITE_KEY);
-            sessionStorage.setItem("cosyworld.menu", "worlds:" + id);
-          } else sessionStorage.setItem(INVITE_KEY, id);
-          const playing = JSON.parse(localStorage.getItem(PLAYING_KEY));
-          if (playing?.world === id) localStorage.removeItem(PLAYING_KEY);
-        } catch {}
-        return location.replace("/");
-      }
+      if (!value.actor) return openMenu(value.mode);
       fadePanelOut();
       resolve(value);
     };
@@ -202,6 +203,7 @@ export async function connectSharedWorld(id) {
     // failed retry redraws the card instead of repeating the message below.
     let waits = 0;
     const failed = (error) => {
+      if (error?.message === "Open a shared world from its invitation.") return openMenu(true);
       // The reason is the action's label; it retries on its own.
       if (error?.code === "updating") {
         const wait = node("button", UPDATING);
