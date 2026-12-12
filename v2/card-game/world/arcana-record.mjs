@@ -89,7 +89,7 @@ const tarotTotal = (s, id) => {
 
 export function arcanaLevel(s, id) {
   const actor = s.actors[id], quests = actor?.arcana?.questCount;
-  if (actor?.levelQuest?.version === 2) return actor.levelQuest.earnedLevel;
+  if (quests !== undefined && actor.levelQuest?.version === 2) return actor.levelQuest.earnedLevel;
   if (quests === 1 && actor.levelQuest?.level === 1 && actor.levelQuest.pendingRest) return 0;
   return quests === undefined ? tarotTotal(s, id) : Math.floor((Math.sqrt(8 * quests + 1) - 1) / 2);
 }
