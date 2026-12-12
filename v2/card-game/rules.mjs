@@ -151,6 +151,7 @@ export {
   packDefinitions,
   packEntity,
   packFacts,
+  packDropChoice,
   packGiveChoice,
   packMedia,
   packNarration,

@@ -18,6 +18,7 @@ import {
   play,
 } from "../v2/card-game/world.mjs";
 import { handOver } from "./helpers/greek-objects.mjs";
+import { completeIntroduction } from "./helpers/greek-introductions.mjs";
 import { greekStart, landRoad, traveler } from "./helpers/open-door.mjs";
 import "./helpers/still-cast.mjs";
 
@@ -76,7 +77,11 @@ describe("comedy aftermath cards", () => {
         kind: "talk",
       });
       expect(offered(t.s)).toBe(false);
-      t.talk(speakers[0]);
+      completeIntroduction(t.talk(speakers[0]), stem);
+      if (work === "assemblywomen") {
+        expect(t.s.items["greek-bread"].holder).toBe(place);
+        t.take("bread").act("eat", { item: "greek-bread", target: null });
+      }
       expect(t.hands()).toEqual([]);
 
       const available = (world, suffix) =>

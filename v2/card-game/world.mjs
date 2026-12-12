@@ -81,7 +81,6 @@ import {
   applyPackChoice,
   applyMeetingChoices,
   applyHoldChoices,
-  packGiveChoice,
   packWaitChoice,
   applyDeparture,
   packTalkChoice,
@@ -166,7 +165,7 @@ const placeIds = Object.keys(places);
 const entityIds = new Set([...actorIds, ...ids, ...placeIds]);
 import { cutFate, madStrikes, settleFateCards } from "./world/fate-cards.mjs";
 import { createWorld, seedRun } from "./world/create.mjs";
-import { applyPackHookAction, runPackKeptGiveHooks, runPackTalkHooks, settlePackAfterExits, settlePackBeforeGuards, settlePackBeforeHeld } from "./world/pack-hooks.mjs";
+import { acceptAuthoredGift, applyPackHookAction, dropAtPlace, runPackKeptGiveHooks, runPackTalkHooks, settlePackAfterExits, settlePackBeforeGuards, settlePackBeforeHeld } from "./world/pack-hooks.mjs";
 import { elysiumRefusalText, elysiumTalkTarget, elysiumTokenPortraitTarget, scatterElysiumToken as scatterElysiumTokenIn } from "./world/elysium-travel.mjs";
 export { createWorld, seedRun };
 import { installPacks, installRouteKnowledge } from "./world/install.mjs";
@@ -209,7 +208,7 @@ import { settlePlaceCards } from "./quest-deck.mjs";
 import { settleEcosystem } from "./world/ecosystem.mjs";
 import { giveUpForGood, goneSince } from "./world/for-good.mjs";
 import { buryShade, burialWithheld, hearShades } from "./world/burial.mjs";
-import { deliverPolynicesOffering, ensurePolynicesRitual, finishPolynicesGift } from "./world/polynices-ritual.mjs";
+import { ensurePolynicesRitual } from "./world/polynices-ritual.mjs";
 import { deliverAjaxOffering, settleAjaxBurial } from "./world/ajax-grave.mjs";
 import { scatterOffering } from "./world/wilderness.mjs";
 import { guestHarmed, officesFall } from "./world/office.mjs";
@@ -802,9 +801,8 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       transfer(s, a.item, a.actor, a.text);
       break;
     case "drop":
-      if (a.ritual === "polynices") deliverPolynicesOffering(s, a.actor, a.item, scatterOffering);
-      else if (a.ritual === "ajax") deliverAjaxOffering(s, a, scatterOffering, consume);
-      else transfer(s, a.item, here, a.text);
+      if (a.ritual === "ajax") deliverAjaxOffering(s, a, scatterOffering, consume);
+      else text = dropAtPlace(s, a, transfer, scatterOffering);
       break;
     case "eat":
       if (a.target) {
@@ -819,12 +817,10 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       break;
     case "give":
     case "trade": {
-      const turn = s.turn - 1;
-      const gift = a.kind === "give" ? packGiveChoice(s, a, { turn }) : null;
+      const gift = acceptAuthoredGift(s, a, transfer, scatterOffering);
       if (gift) {
         requestAccepted = chosen = true;
-        text = choiceText(applyPackChoice(s, gift, { mode: "give", turn }), a.actor);
-        finishPolynicesGift(s, gift, scatterOffering);
+        text = gift;
         break;
       }
       requestAccepted = expects(s, a);
