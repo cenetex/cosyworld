@@ -7,11 +7,8 @@ import { enableMotives } from "../card-game/motives.mjs";
 import { availableCards } from "../card-game/cards.mjs";
 import { labelProblems, revealOpening } from "./card-browser-helpers.mjs";
 
-// Hand cards wear no count badges, a chosen card has one white edge, the
-// first card and its folded quest stay inside the hand, the folded quest is
-// the one quest card: a half-size face-down card with a glowing tier line,
-// shown as exactly one quest card when Vale's stack opens, and no name, long
-// two-line ones included, hides under a card on either side in the fan.
+// Check the hand edges and long names across tucked, fanned and selected states.
+// Vale's one half-size quest shows the target level along its folded edge.
 const output = new URL("../../output/card-hand-frame/", import.meta.url);
 await mkdir(output, { recursive: true });
 const server = createServer();
@@ -183,8 +180,6 @@ try {
       assert.deepEqual(long, [], `${width} ${state} long names`);
     };
     await check("rest");
-    // The folded quest is a card in Vale's stack: half Vale's size, the tarot
-    // back and a glowing line in its tier colour. There is no tab.
     const fold = await page.evaluate(() => {
       const frame = document.querySelector(
           '#hand [data-card="vale"]',
