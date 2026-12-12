@@ -674,9 +674,7 @@ export function createDialogueStack({
   function choiceInStack() {
     return (
       !getActionPanel()?.getBorrowedBeat() &&
-      (shownPhase === "choosing" ||
-        (shownPhase === "idle" && actionBeat.hasAttribute("data-resident-request") &&
-          !exchange.active && !nextSharedLine() && !resultReady() && !ownPlayInFlight() && !pipReady())) &&
+      shownPhase === "choosing" &&
       (cardActions.childElementCount > 0 || !actionBeatHeading.hidden)
     );
   }

@@ -16,28 +16,6 @@ const actionButton = (label, index) =>
 export const playButtonLabel = (button) =>
   nativeActions.get(button)?.label ?? button.textContent;
 
-export function requestDescriptor(requests, talk, visible, name, submit) {
-  const request = requests.find(({ from, item }) =>
-    (!talk || talk.target === from) && visible(from) && visible(item));
-  if (!request) return null;
-  const { from, item, offer, remaining, give, trade, keep } = request;
-  const who = name(from), what = name(item);
-  const payment = offer && visible(offer) ? name(offer) : null;
-  const buttons = [];
-  const add = (label, action) => {
-    if (action) buttons.push({ label, run: () => submit(action) });
-  };
-  add("Talk", talk);
-  add("Give", give);
-  if (payment) add(`Trade for ${payment}`, trade);
-  add("Keep", keep);
-  return {
-    from, item, buttons,
-    name: offer ? `${who} offers ${payment ?? "a hidden item"} for ${what}` : `${who} asks for ${what}`,
-    info: remaining === 1 ? "Last turn" : `${remaining} turns left`,
-  };
-}
-
 export function renderPlayButton(row, play, sentence, commit) {
   if (!play) return updateButtons(row, []);
   const { action, label, title, disabled, refused, talkReward, tier } = play;
