@@ -474,18 +474,15 @@ fn leave(
         )
         .map_err(sql_error)?;
     } else {
-        let seen = 0;
         c.execute(
-            "UPDATE card_members SET seen=? WHERE world=? AND actor=?",
-            params![seen, id, a],
+            "UPDATE card_members SET seen=0 WHERE world=? AND actor=?",
+            params![id, a],
         )
         .map_err(sql_error)?;
     }
     Ok(())
 }
-// The world's owner frees an avatar, or its holder releases it: it starts
-// over as a fresh starter, what it held stays where it stood, and its place
-// is free for anyone (#1825).
+// Legacy private tables can reset a seat and keep its items in the room.
 fn reset(
     c: &rusqlite::Connection,
     id: &str,
