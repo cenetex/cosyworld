@@ -36,6 +36,28 @@ export function socialFeatures({world: s, actor, goal, action: a, estimate, sele
   ].map(clamp);
 }
 
+export const CURRICULUM_FORMAT = "cw-social-prior-v6";
+export const CURRICULUM_FEATURES = [...SOCIAL_FEATURES,
+  "delivery", "recipientHere", "priorAttempt", "attemptAge", "interveningTrial",
+  "changedIntent", "lastReward", "lastApproach", "priorContact",
+];
+export function curriculumFeatures(input) {
+  const { world, actor, goal, action } = input;
+  const me = world.actors[actor], step = me.want?.step;
+  const delivery = step?.verb === "give" && me.want.target === goal.item;
+  const trials = input.ignoreHistory ? [] : (world.memories[actor]?.learning || []).filter(t => t.version === 2);
+  const prior = trials.findLast(t => t.goal.kind === goal.kind && t.goal.target === goal.target &&
+    t.goal.item === goal.item && t.goal.destination === goal.destination);
+  const intent = JSON.stringify([me.want?.kind ?? null, me.want?.target ?? null]);
+  return [...socialFeatures(input), ...[
+    delivery, delivery && world.actors[step.to]?.place === me.place,
+    !!prior, prior ? (world.turn - prior.turn) / 8 : 0,
+    !!prior && prior !== trials.at(-1), !!prior && prior.intent !== intent,
+    (prior?.reward ?? 0) / 24, prior?.action.kind === action.kind,
+    !!me.talked?.includes(goal.target),
+  ].map(clamp)];
+}
+
 export function socialChecksum(data) {
   let h = 2166136261;
   for (const c of JSON.stringify(data)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
@@ -55,11 +77,15 @@ export function makeSocialPrior(artifact) {
   const valid = (rows, count, width) => Array.isArray(rows) && rows.length === count &&
     rows.every(row => Array.isArray(row) && row.length === width &&
       row.every(n => Number.isInteger(n) && Math.abs(n) <= 127));
-  if (!["linear", "shared", "separate"].includes(model.variant) || model.format !== SOCIAL_FORMAT || checksum !== socialChecksum(model) ||
-    JSON.stringify(model.features) !== JSON.stringify(SOCIAL_FEATURES) ||
+  const expanded = model.format === CURRICULUM_FORMAT;
+  const features = expanded ? CURRICULUM_FEATURES : SOCIAL_FEATURES;
+  if (!["linear", "shared", "separate"].includes(model.variant) || (!expanded && model.format !== SOCIAL_FORMAT) || checksum !== socialChecksum(model) ||
+    JSON.stringify(model.features) !== JSON.stringify(features) ||
     !FACTION_BRAIN_IDS.every(role => {
       const net = model.roles?.[role], n = model.variant === "linear" ? 0 : SOCIAL_HIDDEN;
-      return valid(net?.hidden, n, SOCIAL_FEATURES.length) && valid(net.heads, 2, n ? n + 1 : SOCIAL_FEATURES.length);
-    })) throw Error("Invalid v5 social prior");
-  return input => input.goal.kind !== "ask" ? 0 : predictSocial(model, actorBrainKey(input.world, input.actor), socialFeatures(input)).value / 6;
+      return valid(net?.hidden, n, features.length) && valid(net.heads, 2, n ? n + 1 : features.length);
+    })) throw Error("Invalid social prior");
+  const encode = expanded ? curriculumFeatures : socialFeatures;
+  return input => input.goal.kind === "ask" || (expanded && input.goal.kind === "accompany")
+    ? predictSocial(model, actorBrainKey(input.world, input.actor), encode(input)).value / 6 : 0;
 }

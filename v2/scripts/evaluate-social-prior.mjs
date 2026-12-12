@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { createWorld, encodeSave, decodeSave, validateWorld } from "../card-game/world.mjs";
 import { actorEffectiveLevel } from "../card-game/world/ecosystem.mjs";
 import { createOutcomeCounter, withOutcomeTelemetry } from "../card-game/world/outcome-telemetry.mjs";
@@ -18,13 +19,13 @@ const policies = {
 };
 const trust = s => Object.values(s.actors).flatMap(a => Object.values(a.trust || {})).reduce((a,b) => a+b,0);
 
-function run(policy, seed, fixture) {
+export function run(policy, seed, fixture, config = policies[policy]) {
   const { s, actor, item } = fixture ?? {s:createWorld({seed,packScopes:{"greek-drama":"full"}})};
   const ids = Object.keys(s.actors).filter(id => id !== "vale");
   const counter = createOutcomeCounter(id => id !== "vale");
   let w = s, changes = 0, decisions = 0, cloth = 0, knockouts = 0, reached = 0;
   const times = [];
-  const hook = policies[policy] && {...policies[policy], onSocialChoice({action, baseline}) {
+  const hook = config && {...config, onSocialChoice({action, baseline}) {
     decisions++;
     if (action.key !== baseline.key) changes++;
   }};
@@ -56,6 +57,7 @@ function run(policy, seed, fixture) {
     hash:socialChecksum(save), p95ms:times.sort((a,b) => a-b)[Math.ceil(.95*turns)-1]};
 }
 
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
 for (const policy of process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(policies)) {
   if (!Object.hasOwn(policies, policy)) throw Error("Unknown policy");
   const residents = ["moth", "greek-antigone", "greek-eteocles", "greek-rhapsode"];

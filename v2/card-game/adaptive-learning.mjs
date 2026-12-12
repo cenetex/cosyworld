@@ -197,7 +197,7 @@ function tieBreak(text) {
 export function learnedPlan(world, actor, selected, actions, conditionsFor, social) {
   const baseline = social && learnedPlan(world, actor, selected, actions, conditionsFor);
   const ignore = social?.ignoreHistory === true;
-  const goal = goalFor(world, actor, selected.action, ignore);
+  const goal = goalFor(world, actor, social?.travelAction || selected.action, ignore);
   if (!goal && social?.shadow) return baseline;
   if (!goal || (goal.kind === "ask" && quietWant(world, actor, goal.item)))
     return selected;
@@ -235,7 +235,7 @@ export function learnedPlan(world, actor, selected, actions, conditionsFor, soci
     for (const choice of choices) {
       const { action, value, samples, local } = choice;
       const prediction = social.socialPrior({
-        world, actor, goal, action, estimate: { value, samples, local }, selected: selected.action,
+        world, actor, goal, action, estimate: { value, samples, local }, selected: selected.action, ignoreHistory: ignore,
       });
       choice.prior = Number.isFinite(prediction) ? clamp(prediction, -4, 4) : 0;
       choice.score += choice.prior / (1 + local);
