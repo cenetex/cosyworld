@@ -144,6 +144,13 @@ export function validLearning(world, actor, lessons, profiles) {
 export function privateView(world, actor) {
   const view = { ...world };
   delete view.offstageSchedule;
+  if (world.firstLoaf) {
+    const { witnesses, taught, ...story } = world.firstLoaf;
+    if (actor !== story.model && !witnesses?.includes(actor) && story.walk?.by !== actor)
+      delete view.firstLoaf;
+    else view.firstLoaf = { ...story, witnesses: witnesses?.filter(id => id === actor) ?? [] };
+    if (!view.firstLoaf && story.practice) view.firstLoaf = { practice: story.practice, phase: "done" };
+  }
   const memories = {};
   for (const [id, memory] of Object.entries(world.memories)) {
     if (!memory || id === actor) {

@@ -10,6 +10,7 @@ import {
   humanPresent,
 } from "../human-cast.mjs";
 import { resentment, valueOf } from "../motives.mjs";
+import { firstLoafIntent } from "./first-loaf.mjs";
 import { nextStop } from "./shared-walk.mjs";
 import { walkingWatch, watchDrink, watchExchange } from "./watch.mjs";
 import { shieldlessGuardId, unclaimedShields, wearsShield } from "../guard-shields.mjs";
@@ -205,6 +206,11 @@ function readPlan(s, actor, canExecute) {
       ? acts.find((a) => a.kind === "accompany" && a.target === leg.courier && a.destination === leg.place && expects(s, a))
       : stepToward(s, actor, leg.place).action;
     if (step && (step.kind !== "move" || !escortBlocksMove(s, actor, step.target))) return { action: step };
+  }
+  const serving = firstLoafIntent(s, actor);
+  if (serving) {
+    const step = plannedActions(s, actor).find(serving);
+    if (step && (!canExecute || canExecute(step))) return { action: step };
   }
   const hook = getPlanRanker();
   const social = typeof hook?.socialPrior === "function";

@@ -17,6 +17,7 @@ import { refusalWhy, revealed } from "../want-talk.mjs";
 import { heldOf, knownActors as readKnownActors, matchesMeal, wantOf, wantedItems } from "../want.mjs";
 import { takes } from "./arcana.mjs";
 import { nameOf, things } from "./catalog.mjs";
+import { keepsServing, declinesServing, learnsOffering, walkTogether } from "./first-loaf.mjs";
 import { nextStop } from "./shared-walk.mjs";
 import { ACCOMPANY_TRUST } from "./company.mjs";
 import { hostile } from "./factions.mjs";
@@ -54,7 +55,7 @@ const guardedCrown = (s, owner, item, requester) =>
   crownCarried(s, owner, item) && !controlledByHuman(s, requester) && !claimsOffice(s, requester, item);
 export function willingToGive(s, owner, item, recipient = null) {
   return (
-    !humanHeld(s, owner) &&
+    !humanHeld(s, owner) && !keepsServing(s, owner, item, recipient) &&
     recipient !== null &&
     !keepsElysiumToken(owner, item) &&
     !keptByOffice(s, owner, item) &&
@@ -125,7 +126,7 @@ export function shareDecision(s, actor, companion, item) {
   const want = wantOf(s, companion);
   if (controlledByHuman(s, companion)) return true;
   return (
-    !residentAsleep(s, companion) &&
+    !residentAsleep(s, companion) && !declinesServing(s, actor, companion, item) &&
     !inStandoff(s, actor) &&
     !inStandoff(s, companion) &&
     s.peaceUntil[companion] <= s.turn &&
@@ -183,7 +184,7 @@ export function expects(s, a) {
     return keepsElysiumToken(a.target, a.item) && elysiumModelTalked(s, a.target);
   if (a.kind === "give" && keepsForGood(a.target)) return canSacrifice(a.item) && takes(s, a.actor);
   if (a.kind === "give")
-    return !hostile(s, a.actor, a.target) && (residentAsleep(s, a.target) || giftWilling(s, a.item, a.target));
+    return !hostile(s, a.actor, a.target) && (residentAsleep(s, a.target) || giftWilling(s, a.item, a.target) || learnsOffering(s, a.actor, a.item, a.target));
   if (a.kind === "trade") return tradeWilling(s, a.actor, a.item, a.receive);
   return true;
 }
@@ -196,6 +197,7 @@ export function accompanyDecision(s, actor, companion, destination, _routeApprov
     return { accepted: false, reason: "wants-something-else" };
   if (resentment(s, companion, actor))
     return socialTravel(s, actor, companion, destination);
+  if (walkTogether(s, actor, companion, destination)) return { accepted: true };
   if (
     needsEscort(companion) &&
     (s.actors[companion].talked?.includes(actor) ||

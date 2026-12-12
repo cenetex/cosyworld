@@ -1,6 +1,7 @@
 import { recordElysiumEncounter, withElysiumPortraits } from "./elysium-models.mjs";
 import { wantWords } from "./world/want-words.mjs";
 import { validLampRoomFuel } from "./lamp-room-fuel.mjs";
+import { recordFirstLoaf } from "./world/first-loaf.mjs";
 import { beginWalk } from "./world/shared-walk.mjs";
 import { settleLamp } from "./lamp-state.mjs";
 import { refuelCarried, settleCarriedFuel } from "./lamp-refuel.mjs";
@@ -842,7 +843,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     case "bury": buryShade(s, a); break;
     case "cut": cutFate(s, a.actor, a.fateCard); break;
     case "ring":
-      // Any sound made here disturbs the residents resting here.
       for (const line of disturb(s, here)) text += ` ${line}`;
       for (const id of actorIds)
         if (s.actors[id].place === here && wakeResident(s, id))
@@ -1044,7 +1044,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     });
   for (const traveler of [a.actor, ...led, arrival?.actorId])
     if (traveler && s.actors[traveler].place !== here) scatterElysiumToken(s, traveler);
-  // Answering the request is the invited avatar's action for this round.
+  recordFirstLoaf(s, event);
   return invitation ? a.target : null;
 }
 
