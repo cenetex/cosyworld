@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createWorld, encodeSave } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
+import { accountSessionStorage } from "../v2/card-game/account-reset-storage.mjs";
 import { connectSharedWorld } from "../v2/card-game/shared.mjs";
 
 // The Rust snapshot keeps the rules label in World.version and the game revision inside world.
@@ -44,7 +45,7 @@ function snapshot(which, now = 1000) {
   };
 }
 
-async function session() {
+async function session(entrance = snapshot(1)) {
   vi.stubGlobal("document", {
     getElementById: () => ({}),
   });
@@ -55,12 +56,22 @@ async function session() {
   const respond = (value) => ({ ok: true, json: async () => value });
   fetch.mockResolvedValueOnce(respond({ authenticated: true, user_id: "shared-fixture", account_revision: 0 }));
   fetch.mockResolvedValueOnce(respond(snapshot(1)));
-  fetch.mockResolvedValueOnce(respond(snapshot(1)));
+  fetch.mockResolvedValueOnce(respond(entrance));
   const connection = await connectSharedWorld("saved-world");
   return { connection, fetch, respond };
 }
 
 afterEach(() => vi.unstubAllGlobals());
+
+it("returns to Worlds if the seat expires between reading the room and entering", async () => {
+  const replace = vi.fn(), setItem = vi.spyOn(accountSessionStorage, "setItem");
+  vi.stubGlobal("location", { replace });
+  vi.stubGlobal("localStorage", { getItem: () => null });
+  void session({ actor: null, mode: "worlds", now: 1001 });
+  await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
+  expect(setItem).toHaveBeenCalledWith("cosyworld.menu", "worlds");
+  setItem.mockRestore();
+});
 
 it("sends only narrator cards when collecting a revealed tarot reward", async () => {
   const { connection, fetch, respond } = await session();

@@ -113,6 +113,7 @@ const RULES = [
   "world/trail-light.mjs",
   "world/return-trail.mjs",
   "world/routing.mjs",
+  "world/shared-walk.mjs",
   "world/social.mjs",
   "world/standoffs.mjs",
   "world/validate.mjs",

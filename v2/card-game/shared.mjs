@@ -182,8 +182,8 @@ export async function connectSharedWorld(id) {
   const initial = await new Promise((resolve) => {
     const enter = async () => {
       value = await worldRequest();
-      // A friend's link opens ☰ on the player's own table, with this
-      // world's seats to bring an avatar to (avatar-menu.mjs, #1877).
+      // A public claim can expire between the read and the entrance.
+      if (value.actor) value = await worldRequest({ op: "enter" });
       if (!value.actor) {
         try {
           if (value.mode) {
@@ -195,8 +195,6 @@ export async function connectSharedWorld(id) {
         } catch {}
         return location.replace("/");
       }
-      // A full room waits at the table (renderRoomStatus).
-      value = await worldRequest({ op: "enter" });
       fadePanelOut();
       resolve(value);
     };
