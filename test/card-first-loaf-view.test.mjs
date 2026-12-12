@@ -15,7 +15,6 @@ const { baker, elder, guest, bread, road: [court, well] } = life.firstLoaf;
 const known = () => true;
 const cue = (s) => liveQuestCards(s, []).find(q => q.ritual === "first-loaf");
 
-// Prepare each view directly. The ordinary legal action list still decides what can be played.
 function table(phase, here = court) {
   const s = createWorld({ seed: 7, opening: false, packScopes: { "greek-drama": "full" } });
   for (const id of ["vale", baker, elder, guest]) s.actors[id].place = here;

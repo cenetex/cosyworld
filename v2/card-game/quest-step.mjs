@@ -1,6 +1,5 @@
 import { settleHeldItems, handSnapshot, settleLamp, entityActive, packGiveChoice, accompanyDecision, expects, itemPlace, legalActions, play, willingToGive, holdsAsWanted, layItemCopies, matchesWantedItem, missingLayItems, wantedItems } from "./rules.mjs";
-// A chosen quest offers a legal act that completes its goal or authored stage.
-// The player chooses how to gather supplies and reach the goal.
+// A quest offers its legal step. The player chooses how to gather supplies and get there.
 import { loafKnown, questVisible } from "./quest-card.mjs";
 
 export const NOT_FOUND = {
