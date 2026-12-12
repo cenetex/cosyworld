@@ -179,6 +179,7 @@ function importClientSave(save) {
   // Rebuild heard words from the screened import log. Only the host can
   // vouch for retained shared dialogue, migration evidence and account presence.
   for (const key of [
+    "loafHint",
     "placeDialogue",
     "offstageSchedule",
     "sharedMigration",

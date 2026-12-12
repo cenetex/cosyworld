@@ -51,6 +51,8 @@ it("preserves the custom's teacher and witnesses across a disconnect", () => {
 it.each([
   ["a future source", s => { s.firstLoaf.source = s.eventSeq + 1; }],
   ["a repeated witness", s => { s.firstLoaf.witnesses = ["vale", "vale"]; }],
+  ["a custom without a model", s => { s.firstLoaf.practice = "outside"; }],
+  ["a premature return", s => { s.firstLoaf.joined = true; }],
   ["a null record", s => { s.firstLoaf = null; }],
 ])("refuses %s in local saves and trusted shared views", (_, corrupt) => {
   const s = offer();

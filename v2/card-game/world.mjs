@@ -288,7 +288,7 @@ export const wantText = (want) => wantWords(want);
 import {
   REFUSAL_REASONS, REFUSED_VERBS, accompanyDecision as accompanyDecisionIn,
   expects, nearbyWantedItem, needed, priorRefusal,
-  refusalReason, saidWant, mealDecision,
+  refusalReason, saidWant, mealDecision, shareTrust,
   tradeWilling, willingToGive,
 } from "./world/social.mjs";
 export { REFUSAL_REASONS, REFUSED_VERBS, expects, priorRefusal, willingToGive };
@@ -586,8 +586,7 @@ function settleQuests(s) {
     }
   }
 }
-// A threat or a strike drops trust to 0 both ways, between the two who
-// faced each other and between the striker and whoever took the hit.
+// A threat or strike breaks trust for the original pair and anyone who took the hit.
 function wrongedBy(s, a, entry) {
   if (a.kind !== "threaten" && a.kind !== "attack") return;
   breakTrust(s, a.actor, a.target);
@@ -815,6 +814,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       ({ text, requestAccepted, refusal, sharedWith } = mealDecision(s, a, witnesses, text));
       if (refusal) break;
       consume(s, a.item);
+      shareTrust(s, a.actor, a.target, sharedWith);
       eatInFight(s, a.actor);
       break;
     case "give":
@@ -1050,7 +1050,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   recordFirstLoaf(s, event);
   return decision ? settleGiftChoice(s, a, settled, wantAPI(s), addLog) : invitation ? a.target : null;
 }
-
 export function play(
   s,
   action,

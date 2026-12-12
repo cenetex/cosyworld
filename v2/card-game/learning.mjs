@@ -1,3 +1,4 @@
+import { firstLoafCue, supperWithGuest } from "./world/first-loaf.mjs";
 import { grievanceActive } from "./knowledge.mjs";
 import {
   beginLearning as prepare,
@@ -145,11 +146,8 @@ export function privateView(world, actor) {
   const view = { ...world };
   delete view.offstageSchedule;
   if (world.firstLoaf) {
-    const { witnesses, taught, ...story } = world.firstLoaf;
-    if (actor !== story.model && !witnesses?.includes(actor) && story.walk?.by !== actor)
-      delete view.firstLoaf;
-    else view.firstLoaf = { ...story, witnesses: witnesses?.filter(id => id === actor) ?? [] };
-    if (!view.firstLoaf && story.practice) view.firstLoaf = { practice: story.practice, phase: "done" };
+    delete view.firstLoaf;
+    view.loafHint = { actor, cue: firstLoafCue(world, actor), supper: supperWithGuest(world, actor) };
   }
   const memories = {};
   for (const [id, memory] of Object.entries(world.memories)) {

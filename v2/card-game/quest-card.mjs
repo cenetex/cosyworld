@@ -1,6 +1,6 @@
 // Quest cards and earned tarot rewards read their presentation from the rules.
 import { LEVEL_CAP, assistOffers, hasResidentTrust, levelQuest, CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, questIdeaId, tarotCardLevel } from "./rules.mjs";
-import { firstLoafCue, tradePayment, sharedWalkCards, toldWant, crossings, groupOn, transports, transportScenery } from "./rules.mjs";
+import { mealConflict, firstLoafCue, tradePayment, sharedWalkCards, toldWant, crossings, groupOn, transports, transportScenery } from "./rules.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
 import { TAROT_BACK, TAROT_LOCKED_BACK } from "./locked-box.mjs";
@@ -102,7 +102,12 @@ const routeStep = (world, actor, offer) => offer?.kind === "route"
 export function playerQuestCards(world, actor = currentActor(world)) {
   const cards = personalCards(world, actor);
   const cue = firstLoafCue(world, actor);
-  if (cue) cards.unshift({ ...cue, actor, index: -1, ritual: "first-loaf" });
+  if (cue) {
+    const clash = cue.step.verb === "eat" && mealConflict(world, actor, cue.target);
+    const next = clash ? { ...cue, key: cue.key + ":clash", owner: clash[0], kind: "person", target: clash[0],
+      label: "Supper waits", step: { verb: "talk" } } : cue;
+    cards.unshift({ ...next, actor, index: -1, ritual: "first-loaf" });
+  }
   return cards;
 }
 

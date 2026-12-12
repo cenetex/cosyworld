@@ -932,7 +932,8 @@ function helped(s, owner, api, action, met, card, beforeXp = s.actors[owner]?.xp
     o.level ??= cappedRank(beforeXp);
     if (rank < rankOf(LEVEL_CAP)) o.xp = Math.max(o.xp, rankXp(rank + 1));
   }
-  if (action.kind !== "give" || action.chosen) gainTrust(s, owner, helper);
+  const diner = action.kind === "eat" && (own || action.target === owner || action.sharedWith?.includes(owner));
+  if (!diner && (action.kind !== "give" || action.chosen)) gainTrust(s, owner, helper);
 }
 export function ownerOf(id, want) {
   const [, kind, source] = /^quest:(\w+):(.*)$/su.exec(want.from ?? "") ?? [];

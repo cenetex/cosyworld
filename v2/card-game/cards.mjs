@@ -1,4 +1,4 @@
-import { FAR_BANK, FARE, LANDING, aetherShade, reservedFerry } from "./rules.mjs";
+import { mealConflict, FAR_BANK, FARE, LANDING, aetherShade, reservedFerry } from "./rules.mjs";
 import { lampLockedWays, visibleExits, journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
@@ -416,6 +416,8 @@ function selectionPlay(world, selected, available = availableCards(world)) {
       (a) => a.kind === "eat" && a.item === id && !a.target,
     );
     if (meal) return result(meal);
+    if (consumable(id) && mealConflict(world, player, id))
+      return result(null, "Settle the quarrel or eat elsewhere.");
     return result(
       use(id) || find("cut", id) || find("read", id),
       `${nameOf(currentActor(world))} holds ${theName(id)}.`,
