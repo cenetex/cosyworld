@@ -39,7 +39,9 @@ export function createVoiceClips({
           cast.revision,
           cast.model,
           client.voiceIdentity || "openrouter",
-          ...(client.voiceIdentity?.includes(":nano:") ? [cast.nano_delivery] : []),
+          ...(client.voiceIdentity?.includes(":nano:")
+            ? [cast.nano_delivery]
+            : []),
           characterVoices[speaker],
           speaker,
           text,

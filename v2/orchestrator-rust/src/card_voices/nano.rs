@@ -160,3 +160,72 @@ pub(super) fn payload(voice: &Value, text: &str) -> Option<Value> {
         "reference": base64::engine::general_purpose::STANDARD.encode(reference),
     }))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::{http::HeaderMap, routing::post, Json, Router};
+
+    #[test]
+    fn nano_configuration_is_opt_in_and_keeps_secrets_out_of_errors() {
+        assert!(Config::parse(None, None, None).unwrap().is_none());
+        let url = Some("https://worker.example/v1/speech".into());
+        assert!(Config::parse(url.clone(), None, None).is_err());
+        let token = Some("secret".into());
+        let revision = Some("nano-test-v1".into());
+        assert!(Config::parse(url, token.clone(), revision.clone())
+            .unwrap()
+            .is_some());
+        assert!(Config::parse(
+            Some("http://worker.example/v1/speech".into()),
+            token,
+            revision
+        )
+        .is_err());
+    }
+
+    #[tokio::test]
+    async fn nano_sends_a_bundled_reference_and_tag_under_bearer_auth() {
+        let cast: Value = serde_json::from_str(super::super::voices()).unwrap();
+        let voice = &cast["voices"]["vale"];
+        let tagged = speech_text(&cast, voice, "Stay close. [laugh]", Some("typo"));
+        assert_eq!(tagged, "[whispering] Stay close. laugh");
+        let body = payload(voice, &tagged).unwrap();
+        let id = |revision, text| super::super::nano_clip_id(&cast, voice, revision, "vale", text);
+        assert_ne!(id("a", &tagged), id("b", &tagged));
+        assert_ne!(id("a", &tagged), id("a", "Stay close."));
+        assert_ne!(
+            id("a", &tagged),
+            super::super::clip_id(&cast, "vale", "Stay close. [laugh]")
+        );
+
+        let app = Router::new().route(
+            "/v1/speech",
+            post(|headers: HeaderMap, Json(body): Json<Value>| async move {
+                assert_eq!(headers[header::AUTHORIZATION], "Bearer nano-test-token");
+                assert_eq!(body["text"], "[whispering] Stay close. laugh");
+                let reference = base64::engine::general_purpose::STANDARD
+                    .decode(body["reference"].as_str().unwrap())
+                    .unwrap();
+                let (_, fixture) =
+                    cosyworld_orchestrator::card_assets::get("assets/voices/vale.mp3").unwrap();
+                assert!(reference == fixture);
+                (
+                    [(header::CONTENT_TYPE, "audio/mpeg")],
+                    vec![255u8, 251, 144],
+                )
+            }),
+        );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        let config = Config::parse(
+            Some(format!("http://{address}/v1/speech")),
+            Some("nano-test-token".into()),
+            Some("a".into()),
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(config.synthesize(&body).await.unwrap(), [255, 251, 144]);
+    }
+}
