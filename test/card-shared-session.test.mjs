@@ -69,7 +69,7 @@ it("returns to Worlds if the seat expires between reading the room and entering"
   vi.stubGlobal("localStorage", { getItem: () => null });
   void session({ actor: null, mode: "worlds", now: 1001 });
   await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
-  expect(setItem).toHaveBeenCalledWith("cosyworld.menu", "worlds");
+  expect(setItem).toHaveBeenCalledWith("cosyworld.menu", "worlds:saved-world");
   setItem.mockRestore();
 });
 

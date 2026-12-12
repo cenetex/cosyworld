@@ -188,7 +188,7 @@ export async function connectSharedWorld(id) {
         try {
           if (value.mode) {
             sessionStorage.removeItem(INVITE_KEY);
-            sessionStorage.setItem("cosyworld.menu", "worlds");
+            sessionStorage.setItem("cosyworld.menu", "worlds:" + id);
           } else sessionStorage.setItem(INVITE_KEY, id);
           const playing = JSON.parse(localStorage.getItem(PLAYING_KEY));
           if (playing?.world === id) localStorage.removeItem(PLAYING_KEY);

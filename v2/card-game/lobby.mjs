@@ -64,7 +64,7 @@ export function installLobby({ menu, session, allowShared }) {
   menu.prepend(box);
   let mode = session?.state.mode === "worlds" ? "worlds" : "global";
   let avatar = mode === "worlds" ? session.state.actor : "";
-  let busy = false, expiry;
+  let linked = null, busy = false, expiry;
   const note = (text) => node("p", "lobby-note", text);
   const message = node("p", "lobby-notice");
   message.setAttribute("role", "status");
@@ -168,8 +168,11 @@ export function installLobby({ menu, session, allowShared }) {
     clearTimeout(expiry);
     box.replaceChildren(note(allowShared() ? "Loading scores…" : "Local game · Unranked"));
   });
-  return async (authenticated, current, missedSeat) => {
-    if (missedSeat) mode = "worlds";
+  return async (authenticated, current, incoming) => {
+    if (incoming) {
+      linked = incoming;
+      mode = "worlds";
+    }
     message.textContent = "";
     if (authenticated == null) {
       box.replaceChildren(note("Server unavailable · Local play is unranked"));
@@ -183,14 +186,15 @@ export function installLobby({ menu, session, allowShared }) {
         }), message);
       return;
     }
-    const path = session?.state.mode === "worlds"
-      ? LOBBY + "?world=" + encodeURIComponent(session.id) : LOBBY;
+    const world = linked || (session?.state.mode === "worlds" ? session.id : null);
+    const path = world ? LOBBY + "?world=" + encodeURIComponent(world) : LOBBY;
     try {
       const data = await request(path);
       if (!current()) return;
       const read = Date.now();
       render(data, () => data.now + Date.now() - read);
-      if (missedSeat) message.textContent = "That seat is unavailable. Join to find a room.";
+      if (linked && !data.servers?.some((s) => s.id === linked))
+        message.textContent = "This link is unavailable. Use /who in your Discord server for a new link.";
     } catch {
       if (current()) box.replaceChildren(note("Rankings unavailable. Reopen the menu to retry."));
     }
