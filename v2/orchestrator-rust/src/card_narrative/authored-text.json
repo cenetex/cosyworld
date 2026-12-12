@@ -199,7 +199,8 @@
 "v2/card-game/world/wild-sanctuaries.mjs",
 "v2/card-game/world/wilderness-monsters.mjs",
 "v2/card-game/world/wilderness-spread.mjs",
-"v2/card-game/world/wilderness.mjs"
+"v2/card-game/world/wilderness.mjs",
+"v2/card-game/world/world-points.mjs"
 ],
 "names": [
 "Acharnae Market",
