@@ -2,6 +2,7 @@ import { earnedTrust } from "./company.mjs";
 import { dormant, entityActive, packPeople, packPlaces, wasOf } from "../pack-registry.mjs";
 import { controlledByHuman, fateAvatars, humanAvatarIds } from "../human-cast.mjs";
 import { useUpForGood } from "../item-use.mjs";
+import { heldItem } from "../held-item.mjs";
 import { cappedRank, levelTier, maddened, tiers } from "../level-tiers.mjs";
 import { aimMad, canonicalFate, CURSE_FORMS, CURSES, madWant, seeded, turnForm } from "./fates.mjs";
 import { restForGood } from "./for-good.mjs";
@@ -189,56 +190,51 @@ export function passFateCards(s, level) {
   }
 }
 
+// The cursed avatar who holds Sage's Shears may cut its own landed curse,
+// spending the shears for good. One tap: the shears or the curse card.
+const holdsShears = (s, actor) =>
+  shearsActive(s) && shearsRoot(s) === actor && s.items[SHEARS]?.holder === actor &&
+  heldItem(s, actor) === SHEARS;
+
 export function cutOffers(s, actor, offer, nameOf) {
-  if (!shearsActive(s) || shearsRoot(s) !== actor) return [];
-  const here = s.actors[actor]?.place;
-  if (!here) return [];
+  const a = s.actors[actor];
+  if (!a || a.fate || dormant(s, actor) || !entityActive(s, actor) || !holdsShears(s, actor)) return [];
   const out = [];
-  for (const id of Object.keys(s.actors).sort()) {
-    const a = s.actors[id];
-    if (a.place !== here || dormant(s, id) || !entityActive(s, id) || a.fate) continue;
-    for (const cardId of fateCardIds(s, id)) {
-      const card = fateCardOf(s, cardId);
-      if (!card) continue;
-      const action = offer(
-        "cut",
-        actor,
-        SHEARS,
-        card.holder,
-        `${nameOf(actor)} cuts the ${fateName(card.fate)} Curse from ${nameOf(card.holder)}, spending the shears for good.`,
-        [SHEARS, cardId],
-      );
-      action.fateCard = cardId;
-      action.key += `:${cardId}`;
-      out.push(action);
-    }
+  for (const cardId of fateCardIds(s, actor)) {
+    const card = fateCardOf(s, cardId);
+    if (!card || card.carried) continue;
+    const action = offer(
+      "cut",
+      actor,
+      SHEARS,
+      actor,
+      `${nameOf(actor)} cuts the ${fateName(card.fate)} Curse with the shears, spending them for good.`,
+      [SHEARS],
+    );
+    action.fateCard = cardId;
+    action.key += `:${cardId}`;
+    out.push(action);
   }
   return out;
 }
 
 export function cutFate(s, actor, cardId) {
-  const card = shearsActive(s) && shearsRoot(s) === actor ? fateCardOf(s, cardId) : null;
-  if (!card) return false;
-  const a = s.actors[card.holder];
+  const card = holdsShears(s, actor) ? fateCardOf(s, cardId) : null;
+  if (!card || card.carried || card.holder !== actor) return false;
+  const a = s.actors[actor];
   if (!a || a.fate) return false;
-  if (card.carried) {
-    const index = Number(cardId.split(":")[3]);
-    const [removed] = a.fateStack.splice(index, 1);
-    if (removed && a.want?.kind === "person" && a.want.target === removed.for) a.want = null;
-  } else {
-    if (a.curses) {
-      delete a.curses[card.fate];
-      if (!Object.keys(a.curses).length) delete a.curses;
-    }
-    if (a.fateCards) {
-      delete a.fateCards[card.fate];
-      if (!Object.keys(a.fateCards).length) delete a.fateCards;
-    }
-    if (card.fate === "death") delete a.doom;
-    if (card.fate === "mad" && madWant(a.want)) releaseQuest(a, a.want);
-    if (card.fate === "exile") delete a.exile;
+  if (a.curses) {
+    delete a.curses[card.fate];
+    if (!Object.keys(a.curses).length) delete a.curses;
   }
-  if (s.actors[actor]?.heldItem === SHEARS) delete s.actors[actor].heldItem;
+  if (a.fateCards) {
+    delete a.fateCards[card.fate];
+    if (!Object.keys(a.fateCards).length) delete a.fateCards;
+  }
+  if (card.fate === "death") delete a.doom;
+  if (card.fate === "mad" && madWant(a.want)) releaseQuest(a, a.want);
+  if (card.fate === "exile") delete a.exile;
+  if (a.heldItem === SHEARS) delete a.heldItem;
   useUpForGood(s, SHEARS, restForGood(SHEARS));
   return true;
 }
