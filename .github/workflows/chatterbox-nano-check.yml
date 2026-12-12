@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Build Lambda image
         run: docker build --platform linux/arm64 -t cosyworld-nano-smoke infra/chatterbox-nano
-      - name: Generate cold and warm speech offline
+      - name: Preload and generate speech offline
         run: |
           docker run --rm -i --network none --cpus 3 --memory 6144m \
             --read-only --tmpfs /tmp:rw,size=512m \
@@ -27,11 +27,13 @@ jobs:
           import base64, io, json
           from pathlib import Path
           import soundfile
-          from handler import handler
+          from handler import handler, prepare_snapshot, restore_snapshot
 
           event = {"requestContext": {"http": {"method": "POST"}}, "rawPath": "/v1/speech"}
           assert handler(event, None)["statusCode"] == 401
           event["headers"] = {"authorization": "Bearer local-test"}
+          prepare_snapshot()
+          restore_snapshot()
           reference = base64.b64encode(Path("/reference.mp3").read_bytes()).decode()
           for line in ("The lamp is steady. Come this way.", "The path is clear. Follow me."):
               event["body"] = json.dumps({"text": line, "reference": reference})
