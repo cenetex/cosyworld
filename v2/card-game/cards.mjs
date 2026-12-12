@@ -426,7 +426,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
     );
     if (meal) return result(meal);
     return result(
-      use(id) || find("read", id),
+      use(id) || find("cut", id) || find("read", id),
       "Pair with a person to give it, or this place to put it down.",
     );
   }
