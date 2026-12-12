@@ -1,0 +1,75 @@
+import { expect, it } from "vitest";
+import { learnedPlan } from "../v2/card-game/adaptive-learning.mjs";
+import { encodeSave } from "../v2/card-game/world.mjs";
+import { advance, scenario } from "../v2/scripts/social-forks.mjs";
+import { travelCases } from "../v2/scripts/social-travel.mjs";
+import { crowdCases } from "../v2/scripts/social-crowds.mjs";
+import { policies } from "../v2/scripts/v7-policies.mjs";
+import { gatedPolicy } from "../v2/scripts/v8-gate.mjs";
+import { opening } from "../v2/scripts/audit-v8-gate.mjs";
+
+it.each([["moth","request"], ["greek-elder","faction"]])(
+  "preserves the complete adaptive plan for a disabled %s goal", (actor, task) => {
+    const {s} = scenario(1212, actor, 0, false);
+    const gates = [];
+    const hook = {
+      ...gatedPolicy(d => gates.push(d)), filter: (_, id) => id === actor,
+      socialPrior() { throw Error("Abstention should skip all model calls"); },
+      onSocialChoice() { throw Error("Abstention should report no proposal"); },
+    };
+    let ordinary = s, gated = s;
+    for (let i=0; i<4; i++) {
+      ordinary = advance(ordinary, null);
+      gated = advance(gated, hook);
+      expect(encodeSave(gated)).toBe(encodeSave(ordinary));
+    }
+    expect(gates[0]).toEqual({actor, task, reason:"disabled"});
+  },
+);
+
+it("preserves Vale's ship call, command sequence and save with the marked clue", () => {
+  const baseline = opening(32000, "rules", 10);
+  const gated = opening(32000, "gated", 10);
+  expect(baseline.caller).toBe("vale");
+  expect(gated).toMatchObject({save:baseline.save, player:baseline.player, caller:"vale", proposed:0});
+  expect(gated.gates.player).toBeGreaterThan(0);
+});
+
+it("leaves claimed travel partners to the adaptive planner, even while away", () => {
+  const {s, actor, target, destination} = travelCases("selection")[1];
+  const {allowSocialGoal} = gatedPolicy();
+  const goal = {kind:"accompany", target, destination};
+  expect(allowSocialGoal(s, actor, goal)).toBe(true);
+  expect(allowSocialGoal({...s, heldActors:[target], controlledActors:[]}, actor, goal)).toBe(false);
+});
+
+it("keeps supported travel and contested choices executable", () => {
+  for (const [task, f] of [["travel", travelCases("selection")[1]], ["allocation", crowdCases("train")[0]]]) {
+    const gates = [], choices = [];
+    const filter = (_, id) => id === f.actor;
+    const gated = advance(f.s, {
+      ...gatedPolicy(d => gates.push(d)), filter, onSocialChoice:d => choices.push(d),
+    });
+    expect(gates).toEqual([{actor:f.actor, task, reason:"supported"}]);
+    expect(choices).toHaveLength(1);
+    expect(choices[0].action.key).not.toBe(choices[0].baseline.key);
+    expect(encodeSave(gated)).toBe(encodeSave(advance(f.s, {...policies.neural, filter})));
+  }
+});
+
+it("falls back when the scheduler excludes every alternative", () => {
+  const f = travelCases("selection")[1];
+  const hook = {...gatedPolicy(), filter:(_, id) => id === f.actor,
+    onSocialChoice() { throw Error("No executable proposal expected"); }};
+  const reject = () => false;
+  const s = f.s;
+  const {allowSocialGoal} = hook;
+  expect(allowSocialGoal(s, f.actor, {kind:"accompany", target:f.target})).toBe(true);
+  const actions = [ {kind:"talk", key:"talk", actor:f.actor, target:f.target} ];
+  const selected = {action:actions[0]};
+  const travelAction = {kind:"accompany", actor:f.actor, target:f.target, destination:f.destination};
+  const result = learnedPlan(s, f.actor, selected, actions, () => "", {
+    ...hook, eligible:() => true, canExecute:reject, travelAction,
+  });
+  expect(result).toBe(selected);
+});
