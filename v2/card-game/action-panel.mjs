@@ -3,7 +3,7 @@ import { showActionBeatNote } from "./action-beat-note.mjs";
 import {
   playButtonLabel,
   renderCardDescriptor,
-  renderPlayButtons,
+  renderPlayButton,
 } from "./card-descriptor.mjs";
 import { TAP_GUARD_MS } from "./card-travel.mjs";
 import {
@@ -457,6 +457,7 @@ export function createActionPanel({
     );
     const coveredPick =
       !rested &&
+      !packAsk &&
       !selected.length &&
       isTarotKey(questOpen) &&
       cardIsCovered(questOpen)
@@ -469,11 +470,7 @@ export function createActionPanel({
       ? inspectClosedCards(world, chosen, coveredPick, cardIsCovered, known)
       : null;
     const openingBox = lockShown?.reveal;
-    const actions = lockShown?.accept
-      ? [lockShown.accept]
-      : rested || closed
-        ? []
-        : ready;
+    const only = lockShown?.accept ?? (rested || closed ? null : ready[0]);
     const clientText = packAsk
       ? packAsk.text
       : !rested &&
@@ -487,7 +484,7 @@ export function createActionPanel({
     // Its names go through the same discovery screen as every other word: a
     // card the traveler has not found is not named (rules 133).
     const asleepWords =
-      !rested && !closed && !actions.length && asleepReason(world, chosen);
+      !rested && !closed && !only && asleepReason(world, chosen);
     const asleep = asleepWords && shownText(visibleText(asleepWords));
     // A Take refused for space says why in the context button (#2018). It
     // plays nothing; the cards stay as they are.
@@ -502,7 +499,7 @@ export function createActionPanel({
       !closed &&
       !questOpen &&
       !rowCollapsed &&
-      !actions.length &&
+      !only &&
       !asleep &&
       !crowded &&
       !clientText &&
@@ -518,7 +515,11 @@ export function createActionPanel({
     const heading = document.querySelector(".action-beat-heading"),
       actor = currentActor(world),
       name = nameOf(actor),
-      questShown = !selected.length && !rested && !coveredPick ? pickedQuest() : null,
+      questShown = !packAsk && !selected.length && !rested && !coveredPick ? pickedQuest() : null,
+      refused = only ? shownText(refusedPlay(only)) : "",
+      reason = only?.kind === "threaten"
+        ? priorRefusal(world, actor, { ...only, kind: "ask" })
+        : "",
       sentence = shownText(lockShown
         ? lockShown.text
         : questShown
@@ -527,8 +528,7 @@ export function createActionPanel({
             : shownQuestCaption(questShown, false)
           : (
               // A blocked play's reason is the card's own words.
-              (actions[0] &&
-                (refusedPlay(actions[0]) || playText(actions[0]))) ||
+              refused || reason || (only && playText(only)) ||
               (!packAsk && (asleep || crowded)) ||
               clientText ||
               noPlay ||
@@ -550,7 +550,7 @@ export function createActionPanel({
     showBeatCards(
       involved,
       here,
-      shownLabel(actions[0], world),
+      shownLabel(only, world),
       lockShown?.recipe,
       lockShown
         ? coveredPick
@@ -563,16 +563,16 @@ export function createActionPanel({
             { kind: "place", target: pack.ids[0], covered: true }
           : questShown
             ? questView(questShown)
-            : actions[0]
+            : only
               ? actionScene(
                   {
                     actorId: actor,
-                    verb: actions[0].kind,
-                    itemId: actions[0].item,
-                    targetId: actions[0].target,
-                    receiveId: actions[0].receive,
+                    verb: only.kind,
+                    itemId: only.item,
+                    targetId: only.target,
+                    receiveId: only.receive,
                     locationId:
-                      actions[0].kind === "move" ? actions[0].target : here,
+                      only.kind === "move" ? only.target : here,
                   },
                   known,
                 )
@@ -580,52 +580,35 @@ export function createActionPanel({
       !packAsk && (!lockShown || Boolean(coveredPick) || Boolean(lockShown.curse)),
     );
     // A quest keeps its own tier; other plays take the rarest selected card.
-    const renderedActions = actions.map((action) => {
-      const shared =
-        sharedRefusal?.key === action.key ? sharedRefusal.reason : "";
-      const local = shared ? "" : priorRefusal(world, actor, action);
-      const refused = shownText(shared || local);
-      const talkReward =
-        !refused && action.kind === "talk" && !masked(action.target)
-          ? talkRewardPreview(world, actor, action.target)
-          : null;
-      const tier = talkReward
-        ? talkRewardTier(world, actor, action.target)
-        : null;
-      return {
-        action,
-        refused,
-        talkReward,
-        tier,
-        disabled: !refused && selectionBlocked(),
-        label: shownLabel(action, world),
-        title: shownText(
-          refused || lockShown?.acceptText || playText(action),
-        ),
-      };
-    });
-    const talkBoost = renderedActions.reduce(
-      (top, item) =>
-        item.tier && (!top || item.tier.rank > top.tier.rank) ? item : top,
-      null,
-    );
+    const talkReward = !refused && only?.kind === "talk" && !masked(only.target)
+      ? talkRewardPreview(world, actor, only.target)
+      : null;
+    const talkTier = talkReward ? talkRewardTier(world, actor, only.target) : null;
     const rarest = questShown
       ? questTier(questShown, world, (id) => known(id) && !masked(id))
       : [
           ...involved.filter((id) => !masked(id)).map((id) => levelTier(cardLevel(world, id))),
-          ...(talkBoost ? [talkBoost.tier] : []),
+          ...(talkTier ? [talkTier] : []),
         ].reduce(
           (top, tier) => (tier.rank > top.rank ? tier : top),
           levelTier(0),
         );
     actionBeat.dataset.tier = rarest.id;
-    if (talkBoost) actionBeat.dataset.talkReward = talkBoost.talkReward;
+    if (talkTier) actionBeat.dataset.talkReward = talkReward;
     else delete actionBeat.dataset.talkReward;
     actionBeat.style.setProperty("--tier-color", rarest.color);
     const revision = world.revision;
-    renderPlayButtons(
+    renderPlayButton(
       row,
-      renderedActions,
+      only && {
+        action: only,
+        refused,
+        talkReward,
+        tier: talkTier,
+        disabled: !refused && selectionBlocked(),
+        label: shownLabel(only, world),
+        title: shownText(refused || lockShown?.acceptText || playText(only)),
+      },
       sentence,
       (action, renderedAt) => commitAction(action, revision, renderedAt),
     );
@@ -655,7 +638,7 @@ export function createActionPanel({
       picked, picked ? legalActions(world) : [], revision, abandonQuest,
     );
     if (abandonQuest !== questAction?.confirmKey) abandonQuest = null;
-    if (questAction) {
+    if (questAction && !row.childElementCount) {
       const { action, label, confirmKey } = questAction;
       const button = node(
         "button",
@@ -704,7 +687,7 @@ export function createActionPanel({
       look.onclick = () => showItemView(viewed);
       row.append(look);
     }
-    if (sealed && !lockShown.accept) {
+    if (sealed && !lockShown.accept && !row.childElementCount) {
       const why = node(
         "button",
         openingBox ? PACK_REVEAL_ONE : "",
@@ -759,8 +742,9 @@ export function createActionPanel({
     for (const [reason, kind] of [
       [asleep, "asleep"],
       [crowded, "carry"],
-      [!row.childElementCount && noPlay, "hint"],
+      [noPlay, "hint"],
     ]) {
+      if (row.childElementCount) break;
       if (!reason) continue;
       const blocked = node("button", reason, "card-primary");
       blocked.type = "button";
@@ -768,7 +752,6 @@ export function createActionPanel({
       row.append(blocked);
     }
     let blockedCard = false;
-    const only = actions.length === 1 ? actions[0] : null;
     if (
       sentence &&
       row.childElementCount === 1 &&
@@ -858,14 +841,13 @@ export function createActionPanel({
     delete actionBeat.dataset.avatar;
     syncActionBeat();
     // A refused play reads its reason to a screen reader, as its button shows.
-    const readout = (a) =>
-      refusedPlay(a)
-        ? shownText(`Not played: ${shownLabel(a, world)}. ${refusedPlay(a)}`)
-        : shownLabel(a, world);
+    const readout = refused
+      ? shownText(`Not played: ${shownLabel(only, world)}. ${refused}`)
+      : only && shownLabel(only, world);
     playReadoutEl.textContent = chosen.length
       ? [
           selectionName,
-          shownText(lockShown?.text) || actions.map(readout).join(". ") || shownText(hint),
+          shownText(lockShown?.text) || readout || shownText(hint),
         ]
           .filter(Boolean)
           .join(". ")

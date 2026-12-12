@@ -279,6 +279,7 @@ try {
             height: b.getBoundingClientRect().height,
           })),
         );
+      assert(sizes.length <= 1, `Only one action for ${name}`);
       assert(sizes.every((b) => b.height >= 44 && b.width <= width));
     };
     await page.goto(
@@ -467,7 +468,7 @@ try {
       .evaluate((hand) => hand.scrollLeft);
     if (width < 700) await card("moth").dispatchEvent("click");
     else await selectCard(page, "moth");
-    assert.deepEqual(await labels(), ["Talk", "Threaten Pip for Black cloth"]);
+    assert.deepEqual(await labels(), ["Talk"]);
     assert.equal(await card("cloth").isVisible(), true);
     const order = await page
       .locator("#hand .card[data-card]")
@@ -603,9 +604,22 @@ try {
     assert.deepEqual(await labels(), ["Talk"]);
     await card("vale").dispatchEvent("click");
     assert.deepEqual(await chosen(), ["moth"]);
-    assert.deepEqual(await labels(), ["Talk", "Threaten Pip for Black cloth"]);
+    assert.deepEqual(await labels(), ["Talk"]);
     assert.equal((await state()).turn, 0, "selection never commits a threat");
-    await readyActionButton(page, "threaten").focus();
+    await selectCard(page, "cloth");
+    assert.deepEqual(await labels(), ["Ask Pip for Black cloth"]);
+    await readyActionButton(page, "ask").click();
+    await ready();
+    assert.equal((await state()).turn, 1);
+    assert.equal((await state()).standoffs.length, 0);
+    assert.deepEqual(await labels(), ["Threaten Pip for Black cloth"]);
+    const threaten = readyActionButton(page, "threaten");
+    assert.equal(await threaten.textContent(), "Tap to threaten Pip for Black cloth");
+    assert.equal(
+      await page.locator(".action-beat-text").textContent(),
+      "Pip doesn't trust Vale enough yet.",
+    );
+    await threaten.focus();
     await shot("threat");
     await page.keyboard.press("Enter");
     await ready();
@@ -619,7 +633,7 @@ try {
     await shot("standoff");
     await readyActionButton(page, "guard").click();
     await ready();
-    assert.equal((await state()).turn, 2);
+    assert.equal((await state()).turn, 3);
     const story = createWorld({ seed: 17 });
     story.actors.vale.place = "greek-gate";
     story.crossings["pond-greek-harbor"].discovered = true;
@@ -701,7 +715,7 @@ try {
       assert.deepEqual(await chosen(), [], "Stow puts the Lamp away");
       assert.equal((await state()).turn, turn, "Stow plays nothing");
       await selectCard(page, "moth");
-      assert.deepEqual(await labels(), ["Talk", "Threaten Pip for Black cloth"]);
+      assert.deepEqual(await labels(), ["Talk"]);
       await readyActionButton(page, "talk").click();
       assert.equal(await focusedHandCard(page), "moth", "a play leaves focus on its card");
       await ready();

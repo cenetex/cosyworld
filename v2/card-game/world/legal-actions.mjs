@@ -60,6 +60,7 @@ import {
   expects,
   humanHeld,
   needed,
+  priorRefusal,
   safeAtHome,
   tradePossible as tradePossibleIn,
 } from "./social.mjs";
@@ -134,6 +135,11 @@ export function lampLockedWays(s, actor = currentActor(s), destination = null) {
   return blocked;
 }
 
+function threatOffer(actor, target, item, cards = []) {
+  return offer("threaten", actor, item, target,
+    `${nameOf(actor)} threatens ${nameOf(target)}${item ? ` over ${theName(item)}` : ""}.`, cards);
+}
+
 export function legalActions(s, actor = currentActor(s)) {
   if (
     !s.actors[actor] ||
@@ -162,6 +168,9 @@ export function legalActions(s, actor = currentActor(s)) {
     ...(asleep ? [sleep] : []),
     transportWait(s, offer("wait", actor, null, null, `${nameOf(actor)} waits one turn.`, [])),
   ];
+  const lastPlay = (actor === currentActor(s) || controlledByHuman(s, actor))
+    ? s.log.findLast((e) => e.kind === "action" && e.actorId === actor && !e.generated)
+    : null;
   const lockedByFight = s.standoffs.some((c) => c.location === here);
   if (conflict)
     out.push(offer("guard", actor, null, null, `${nameOf(actor)} stands guard.`, [actor]));
@@ -169,13 +178,7 @@ export function legalActions(s, actor = currentActor(s)) {
   else if (
     !asleep &&
     !transportPlace(here) &&
-    (actor === currentActor(s) || controlledByHuman(s, actor)) &&
-    s.log.findLast(
-      (e) =>
-        e.kind === "action" &&
-        e.actorId === actor &&
-        !e.generated,
-    )?.verb === "wait"
+    lastPlay?.verb === "wait"
   )
     out.push(sleep);
   const solo = lockedByFight ? [] : exits(s, here, actor, null, true);
@@ -307,16 +310,7 @@ export function legalActions(s, actor = currentActor(s)) {
         ) ||
         ids.find((id) => s.items[id].holder === other && !isDoomCard(id)) ||
         null;
-      out.push(
-        offer(
-          "threaten",
-          actor,
-          stake,
-          other,
-          `${nameOf(actor)} threatens ${nameOf(other)}${stake ? ` over ${theName(stake)}` : ""}.`,
-          [other],
-        ),
-      );
+      out.push(threatOffer(actor, other, stake));
     }
     if (!lockedByFight && !hasTemperament(other))
       out.push(
@@ -536,6 +530,15 @@ export function legalActions(s, actor = currentActor(s)) {
       (!["ask", "trade", "accompany"].includes(a.kind) ||
       !residentAsleep(s, a.target)) && (a.ritual === "polynices" || shadeOnly(s, actor, a)),
   );
+  // A refused request lends its cards to the follow-up, only while both plays are legal.
+  if (lastPlay?.verb === "ask" && lastPlay.accepted === false) {
+    const ask = open.find((a) => a.kind === "ask" && a.item === lastPlay.itemId && a.target === lastPlay.targetId);
+    const threat = open.findIndex((a) => a.kind === "threaten" && a.target === lastPlay.targetId);
+    if (ask && threat >= 0 && priorRefusal(s, actor, ask)) {
+      open[threat] = threatOffer(actor, ask.target, ask.item, ask.cards);
+      ask.cards = [];
+    }
+  }
   // Every Give and Trade is offered. While planning, residents only consider
   // the offers they expect the other side to accept.
   return planReads ? open.filter((a) => expects(s, a)) : open;
@@ -572,8 +575,7 @@ function roomLocked(s, here, actor, actions) {
         a.target === opponentOf(conflict, actor)),
   );
 }
-// A selection names its plays. One that names the actor (Brace, Guard) wins
-// over the same cards without the actor (yourself + Pip threatens Pip).
+// Prefer an exact match before dropping the actor from the selection.
 export function matchingActions(s, selected, actor = currentActor(s)) {
   const all = [...new Set(selected)];
   const set = all.filter((id) => id !== actor);

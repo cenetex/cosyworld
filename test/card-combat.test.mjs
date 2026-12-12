@@ -59,10 +59,7 @@ describe("card standoffs", () => {
   it("opens a room battle with a threat; one tap names the verb by trust", () => {
     let s = meeting();
     s.actors.keeper.place = "station";
-    expect(avatarPlays(s, "moth").map((a) => a.kind)).toEqual([
-      "talk",
-      "threaten",
-    ]);
+    expect(avatarPlays(s, "moth").map((a) => a.kind)).toEqual(["talk"]);
     expect(play(s, { key: "attack:vale::moth" }).ok).toBe(false);
     s = act(s, "threaten", "moth");
     // Everyone present is a combatant, the keeper too, with four resolve.

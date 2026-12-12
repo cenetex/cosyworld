@@ -157,34 +157,22 @@ export function cardType(id) {
   return things[id] || id?.startsWith?.("fate:") ? "item" : people[id] ? "avatar" : "location";
 }
 
-const PLAY_ORDER = ["talk", "wait", "threaten", "guard", "intercept", "attack"];
-// In battle one card names the verb: yourself is Guard, a combatant you
-// trust is Guard them, one you don't is Strike, and this place is Wait.
-// There is no Talk. Out of battle a person's card offers Talk and Threaten.
 export function avatarPlays(world, id) {
-  if (!people[id] || !availableCards(world).includes(id)) return [];
-  return legalActions(world)
-    .filter((a) =>
-      id === currentActor(world)
-        ? a.kind === "guard"
-        : a.target === id &&
-          ["talk", "threaten", "intercept", "attack"].includes(a.kind),
-    )
-    .sort((a, b) => PLAY_ORDER.indexOf(a.kind) - PLAY_ORDER.indexOf(b.kind));
+  if (!people[id]) return [];
+  const { action } = cardPlay(world, [id]);
+  return action ? [action] : [];
 }
 export function cardChoices(world, id) {
   if (!availableCards(world).includes(id)) return [];
-  return fixturesOn(id, legalActions(world));
+  const fixture = fixtureOn(id, legalActions(world));
+  return fixture ? [fixture] : [];
 }
-const fixturesOn = (id, actions) =>
-  actions.filter((a) => a.target === id && Boolean(a.fixture));
+const fixtureOn = (id, actions) =>
+  actions.find((a) => a.target === id && a.fixture);
 
-// A place card offers the plays its fixtures make there (ringing a clock).
 export function placePlays(world, id) {
   if (!places[id] || world.actors[currentActor(world)].place !== id) return [];
-  return legalActions(world).filter(
-    (a) => a.fixture && a.target === id && a.actor === currentActor(world),
-  );
+  return cardChoices(world, id);
 }
 
 // Why a Take is missing when the actor's hands are full (#2018). The rules
@@ -371,6 +359,9 @@ function selectionPlay(world, selected, available = availableCards(world)) {
         (item === undefined || a.item === item) &&
         (target === undefined || a.target === target),
     );
+  const request = (item, owner) =>
+    actions.find((a) => (a.kind === "ask" || a.kind === "threaten") &&
+      a.item === item && a.cards.includes(item) && (!owner || a.target === owner));
   const use = (id) =>
     id === RADIO_ITEM ? find("radio", id) : undefined;
   if (cards.length === 1) {
@@ -379,7 +370,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
     if (places[id])
       return result(
         id === here
-          ? fixturesOn(id, actions)[0] || find("expedition", null, id) || wait
+          ? fixtureOn(id, actions) || find("expedition", null, id) || wait
           : find("move", null, id) ||
               find("course", null, id) ||
               find("expedition", null, id) ||
@@ -406,7 +397,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
       rootHolder(world, id) !== currentActor(world)
     )
       return result(
-        find("ask", id),
+        request(id),
         things[holder]
           ? `Play ${nameOf(holder)} to ask for the covered pair.`
           : `Make room to ask for ${theName(id)}.`,
@@ -482,7 +473,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
     );
   if (item && avatar)
     return result(
-      find("give", item, avatar) || find("ask", item, avatar),
+      find("give", item, avatar) || request(item, avatar),
       rootHolder(world, item) === avatar
         ? cardPlay(world, [item]).hint
         : rootHolder(world, item) === currentActor(world)
@@ -539,23 +530,16 @@ export function cardActions(world, selected) {
     return { actions: [], hint: primary.hint };
   const actions = primary.action ? [primary.action] : [];
   let hint = actions.length ? "" : primary.hint;
-  // A person's card offers Threaten beside its first play; no pair needed.
-  if (cards.length === 1 && people[cards[0]] && cards[0] !== currentActor(world)) {
-    const threat = legalActions(world).find((a) => a.kind === "threaten" && a.target === cards[0]);
-    if (threat && primary.action?.kind !== "threaten") actions.push(threat);
-  }
   if (cards.length === 1) {
     const id = cards[0];
     if (id === currentActor(world)) {
-      hint = "Select a person or place to make a pair.";
+      hint = "Select another card to make a pair.";
     } else if (people[id]) {
       const offers = legalActions(world).filter((a) => a.target === id);
-      const offered = (kind) => offers.some((a) => a.kind === kind);
+      const offered = (kind) => offers.some((a) => a.kind === kind && a.cards.length);
       // Each hint names only a play the rules offer for this person now.
       hint = offered("ask")
-        ? offered("accompany")
-          ? `Select a carried item to ask for it, or a place to invite ${nameOf(id)} along.`
-          : "Select a carried item to ask for it."
+        ? "Select a carried item to ask for it."
         : offered("accompany")
           ? `Pair with a place to invite ${nameOf(id)} along.`
           : "";

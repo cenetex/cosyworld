@@ -17,6 +17,7 @@ import {
   createWorld,
   encodeSave,
   legalActions,
+  matchingActions,
   play,
 } from "../v2/card-game/world.mjs";
 
@@ -39,25 +40,62 @@ function primary(world, cards) {
   return offer;
 }
 describe("named card actions", () => {
-  it("offers Talk and Threaten on a person's card, and one tap in battle", () => {
+  it("offers one explicit follow-up on the refused item, leaving Talk on its owner", () => {
     let world = meeting();
+    world.items.bell.holder = "moth";
     const before = encodeSave(world);
-    expect(kinds(world, ["moth"])).toEqual(["talk", "threaten"]);
-    const threat = cardActions(world, ["moth"]).actions[1];
-    expect(legalActions(world)).toContainEqual(threat);
-    expect(playLabel(threat)).toBe("Threaten Pip for Black cloth");
-    // Yourself and Pip is no longer a pair: it plays Pip's own first play.
+    expect(kinds(world, ["moth"])).toEqual(["talk"]);
     expect(kinds(world, ["vale", "moth"])).toEqual(["talk"]);
+    expect(matchingActions(world, ["moth"]).map((a) => a.kind)).toEqual(["talk"]);
+    const ask = primary(world, ["cloth", "moth"]);
+    expect(ask.kind).toBe("ask");
     expect(encodeSave(world)).toBe(before);
+    world = play(world, ask).state;
+    expect(world.standoffs).toHaveLength(0);
+    expect(kinds(world, ["moth"])).toEqual(["talk"]);
+    expect(kinds(world, ["bell"])).toEqual(["ask"]);
+    const threat = primary(world, ["cloth"]);
+    expect(playLabel(threat)).toBe("Threaten Pip for Black cloth");
+    expect(cardActions(world, ["moth", "cloth"]).actions).toEqual([threat]);
+    expect(cardPlay(world, ["cloth", "moth"]).action).toEqual(threat);
+    expect(matchingActions(world, ["cloth", "moth"])).toEqual([threat]);
     const result = play(world, threat);
     expect(result.ok).toBe(true);
     world = result.state;
-    // In battle one tap names the verb, and Talk becomes Strike.
+    expect(world.standoffs[0].item).toBe("cloth");
     expect(kinds(world, ["moth"])).toEqual(["attack"]);
     expect(kinds(world, ["vale"])).toEqual(["guard"]);
     const here = world.actors.vale.place;
     expect(kinds(world, [here])).toEqual(["wait"]);
     expect(playLabel(primary(world, ["vale"]))).toBe("Guard");
+  });
+  it("does not escalate a successful Ask, old refusal, or protected encounter", () => {
+    const world = meeting();
+    world.items.bell.holder = "moth";
+    const accepted = play(world, primary(world, ["bell"])).state;
+    expect(accepted.items.bell.holder).toBe("vale");
+    expect(kinds(accepted, ["cloth"])).toEqual(["ask"]);
+    const refused = play(world, primary(world, ["cloth"])).state;
+    for (const change of [
+      (s) => { s.actors.moth.trust.vale = 2; },
+      (s) => { s.peaceUntil.moth = s.turn + 1; },
+      (s) => { s.log.push({ kind: "action", actorId: "vale", verb: "wait" }); },
+      (s) => { s.log.findLast((e) => e.actorId === "vale" && e.verb === "ask").generated = true; },
+      (s) => { s.log.findLast((e) => e.actorId === "vale" && e.verb === "ask").verb = "trade"; },
+    ]) {
+      const changed = structuredClone(refused);
+      change(changed);
+      expect(kinds(changed, ["cloth"])).toEqual(["ask"]);
+    }
+  });
+  it("keeps every visible card and pair to at most one play", () => {
+    const world = meeting();
+    const ids = availableCards(world);
+    for (const [i, id] of ids.entries()) {
+      for (const cards of [[id], ...ids.slice(i + 1).map((other) => [id, other])]) {
+        expect(cardActions(world, cards).actions.length, cards.join("+")).toBeLessThanOrEqual(1);
+      }
+    }
   });
   it("names the recipient, owner, trade items and invited person", () => {
     const world = meeting();

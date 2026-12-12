@@ -42,7 +42,6 @@ const shortActions = {
   accompany: "Invite",
   ask: "Ask",
   give: "Give",
-  threaten: "Threaten",
   trade: "Trade",
 };
 // The message already names the target. Keep the verb and any authored detail.

@@ -16,50 +16,44 @@ const actionButton = (label, index) =>
 export const playButtonLabel = (button) =>
   nativeActions.get(button)?.label ?? button.textContent;
 
-export function renderPlayButtons(row, actions, sentence, commit) {
-  const buttons = actions.map(
-    ({ action, label, title, disabled, refused, talkReward, tier }, index) => {
-      const key = JSON.stringify([
-        action,
-        label,
-        title,
-        disabled,
-        refused,
-        talkReward ?? null,
-        tier?.id ?? null,
-        sentence,
-        actions.length === 1,
-      ]);
-      const previous = row.children[index];
-      const retained = nativeActions.get(previous)?.key === key;
-      const button = retained
-        ? previous
-        : actionButton(label, index);
-      if (!retained) {
-        nativeActions.set(button, { key, label, shownAt: performance.now() });
-        button.type = "button";
-        button.dataset.action = action.kind;
-        if (action.kind === "drop" && !action.item) button.dataset.destructive = "";
-        if (talkReward && tier) {
-          button.dataset.talkReward = talkReward;
-          button.dataset.tier = tier.id;
-          button.style.setProperty("--tier-color", tier.color);
-        }
-        button.title = title;
-        button.disabled = disabled;
-        if (refused) {
-          button.dataset.blocked = "refused";
-          button.setAttribute("aria-disabled", "true");
-        }
-      }
-      const { shownAt } = nativeActions.get(button);
-      button.onclick = () => {
-        if (button.parentElement === row) commit(action, shownAt);
-      };
-      return button;
-    },
-  );
-  updateButtons(row, buttons);
+export function renderPlayButton(row, play, sentence, commit) {
+  if (!play) return updateButtons(row, []);
+  const { action, label, title, disabled, refused, talkReward, tier } = play;
+  const key = JSON.stringify([
+    action,
+    label,
+    title,
+    disabled,
+    refused,
+    talkReward ?? null,
+    tier?.id ?? null,
+    sentence,
+  ]);
+  const previous = row.firstElementChild;
+  const retained = nativeActions.get(previous)?.key === key;
+  const button = retained ? previous : actionButton(label, 0);
+  if (!retained) {
+    nativeActions.set(button, { key, label, shownAt: performance.now() });
+    button.type = "button";
+    button.dataset.action = action.kind;
+    if (action.kind === "drop" && !action.item) button.dataset.destructive = "";
+    if (talkReward && tier) {
+      button.dataset.talkReward = talkReward;
+      button.dataset.tier = tier.id;
+      button.style.setProperty("--tier-color", tier.color);
+    }
+    button.title = title;
+    button.disabled = disabled;
+    if (refused) {
+      button.dataset.blocked = "refused";
+      button.setAttribute("aria-disabled", "true");
+    }
+  }
+  const { shownAt } = nativeActions.get(button);
+  button.onclick = () => {
+    if (button.parentElement === row) commit(action, shownAt);
+  };
+  updateButtons(row, [button]);
 }
 
 function updateButtons(row, buttons) {
