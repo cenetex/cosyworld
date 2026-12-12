@@ -12,6 +12,7 @@ const origin = `http://localhost:${port}`;
 const env = {
   ...process.env,
   COSYWORLD_PRIMARY_GAME: "cards",
+  COSYWORLD_BOT_TOKEN: crypto.randomUUID(),
   COSYWORLD_V2_ADDR: `127.0.0.1:${port}`,
   COSYWORLD_V2_EVENT_DB_PATH: join(dir, "events.sqlite"),
   COSYWORLD_V2_SNAPSHOT_PATH: "off",
@@ -84,19 +85,39 @@ try {
     return { context, page, errors };
   };
 
+  const application = "123456789012345678";
+  const guild = "100000000000000001";
+  const bot = async (path, body) => {
+    const response = await fetch(origin + path, {
+      method: "POST",
+      headers: { authorization: "Bearer " + env.COSYWORLD_BOT_TOKEN, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    assert.equal(response.status, 200, path);
+    return response.json();
+  };
+  const serverName = "Blue Lanterns";
+  await bot("/discord/installs", { application, guilds: [{ id: guild, name: serverName }] });
+  const { id: world, path } = await bot("/discord/world", { guild });
+  assert.equal(path, "/?world=" + world);
+
   const host = await open();
   await host.page.goto(origin);
-  await host.page.evaluate(async () =>
-    (await import("/card-game/shared-auth.mjs")).passkey(true),
-  );
-  await host.page.reload();
   await host.page.locator("#toolbar-menu-button").click();
-  await host.page.locator("#lobby-worlds").click();
+  const install = host.page.getByRole("link", {
+    name: "To create a new world, install the app on your Discord server.", exact: true,
+  });
+  const url = new URL(await install.getAttribute("href"));
+  assert.equal(url.origin, "https://discord.com");
+  assert.equal(url.searchParams.get("client_id"), application);
+  await host.page.goto(origin + path);
+  await host.page.getByRole("button", { name: "Create a passkey" }).click();
+  await host.page.locator('#lobby-worlds[aria-pressed="true"]').waitFor();
+  assert.equal(await host.page.locator(".lobby-server").innerText(), serverName);
+  assert(!(await host.page.locator(".lobby-board").innerText()).includes(serverName));
   await host.page.locator("#lobby-play").click();
-  await host.page.waitForFunction(() =>
-    new URL(location.href).searchParams.get("world"),
-  );
-  const world = new URL(host.page.url()).searchParams.get("world");
+  await host.page.waitForURL(origin + path);
+  await host.page.locator("#toolbar-menu-button").waitFor();
 
   const guest = await open(true);
   const { page } = guest;
@@ -114,9 +135,10 @@ try {
   const lobby = () => page.evaluate(async () =>
     (await import("/card-game/shared-auth.mjs")).request("/card-game/shared/lobby"));
   const worldTab = page.locator('#lobby-worlds[aria-pressed="true"]');
-  await page.goto(`${origin}/?world=${world}`);
+  await page.goto(origin + path);
   await page.getByRole("button", { name: "Create a passkey" }).click();
   await worldTab.waitFor();
+  assert.equal(await page.locator(".lobby-server").innerText(), serverName);
   const now = await state();
   assert.equal(now.path, "/");
   assert.equal(now.invite, null);
@@ -133,10 +155,11 @@ try {
     const refused = (path, body) => request(path, body).then(() => false, () => true);
     return [
       await refused("/card-game/shared/worlds/" + id + "/command", { op: "claim", avatar: "ada" }),
-      await refused("/card-game/shared/lobby", { mode: "worlds", avatar: "nell" }),
+      await refused("/card-game/shared/lobby", { mode: "worlds" }),
+      await refused("/card-game/shared/lobby", { mode: "worlds", world: id, avatar: "nell" }),
     ];
   }, world);
-  assert.deepEqual(refused, [true, true]);
+  assert.deepEqual(refused, [true, true, true]);
   await page.locator("#lobby-play").click();
   await page.waitForURL(`${origin}/?world=${world}`);
   await page.locator("#toolbar-menu-button").waitFor();
@@ -152,6 +175,8 @@ try {
   await worldTab.waitFor();
   assert.equal((await lobby()).seats[0].expiresAt, seat.expiresAt, "reloading cannot extend a claim");
   assert.equal(await page.locator("#avatar-free, #avatar-bring, #shared-worlds-button").count(), 0);
+  assert.equal(await page.locator(".lobby-character").count(), 0, "a seat can only resume");
+  assert.match(await page.locator("#lobby-play").innerText(), /^Resume as /);
   for (const width of [390, 1440]) {
     await page.setViewportSize({width, height: width === 390 ? 844 : 900});
     for (const tab of ["worlds", "global"]) {
@@ -161,7 +186,7 @@ try {
   }
   assert.deepEqual(guest.errors, []);
   assert.deepEqual(host.errors, []);
-  console.log("public room link and two new passkeys passed");
+  console.log("Discord installation, /who link and two new passkeys passed");
 } finally {
   await browser?.close();
   child.kill("SIGTERM");

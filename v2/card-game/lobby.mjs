@@ -44,7 +44,7 @@ function board(data, mode) {
     if (row.outside) item.dataset.outside = "true";
     const who = node("span", "lobby-name", people ? row.name : worldName(row.seed));
     if (people) who.append(node("small", "lobby-actor", " · " + name(row.actor)));
-    if (row.mine) who.append(node("small", "lobby-mine", people ? "You" : "Your room"));
+    if (row.mine) who.append(node("small", "lobby-mine", people ? "You" : "Your world"));
     item.append(node("span", "lobby-rank", "#" + row.rank), who,
       node("span", "lobby-level", "Lv " + row.level));
     list.append(item);
@@ -53,18 +53,28 @@ function board(data, mode) {
   return list;
 }
 
-export function seatFor(data, avatar, now) {
-  return data.seats.find((s) => (!avatar || s.actor === avatar) && s.expiresAt > now);
+function installLink(url) {
+  const text = "To create a new world, install the app on your Discord server.";
+  const line = node("p", "lobby-note", text);
+  if (typeof url === "string" && url.startsWith("https://discord.com/")) {
+    const link = node("a", "lobby-install", text);
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    line.replaceChildren(link);
+  }
+  return line;
 }
 
-// The same read supplies both tabs. Only pressing Play can request a seat.
+// A /who link and the player's active seats are the only sources of
+// destinations. The anonymous board never supplies a joinable world.
 export function installLobby({ menu, session, allowShared }) {
   const box = node("section", "ranked-lobby");
   box.setAttribute("aria-label", "Server rankings");
   menu.prepend(box);
-  let mode = session?.state.mode === "worlds" ? "worlds" : "global";
-  let avatar = mode === "worlds" ? session.state.actor : "";
-  let busy = false, expiry;
+  const here = session?.state.mode === "worlds" ? session.id : null;
+  let mode = here ? "worlds" : "global";
+  let linked = null, busy = false, expiry;
   const note = (text) => node("p", "lobby-note", text);
   const message = node("p", "lobby-notice");
   message.setAttribute("role", "status");
@@ -72,83 +82,106 @@ export function installLobby({ menu, session, allowShared }) {
   function render(data, now) {
     const tabs = node("div", "lobby-tabs");
     const content = node("div", "lobby-content");
-    const select = node("select", "lobby-character");
-    select.setAttribute("aria-label", "Character for Worlds");
-    select.append(new Option("Automatic character", ""));
-    const eligible = new Set(data.unlocked);
-    const held = new Set(data.seats.filter((s) => s.expiresAt > now()).map((s) => s.actor));
-    for (const a of humanAvatars)
-      if (eligible.has(a.id) || held.has(a.id)) select.append(new Option(a.name, a.id));
-    if (!eligible.has(avatar) && !held.has(avatar)) avatar = "";
-    select.value = avatar;
-    select.onchange = () => {
-      avatar = select.value;
-      redraw();
-      select.focus();
-    };
+    content.id = "lobby-content";
     for (const key of ["global", "worlds"]) {
       const tab = button("lobby-" + key, key === "global" ? "Global" : "Worlds", () => {
         mode = key;
         redraw();
       });
-      tab.setAttribute("aria-controls", "lobby-content");
+      tab.setAttribute("aria-controls", content.id);
       tabs.append(tab);
     }
-    content.id = "lobby-content";
-    const play = button("lobby-play", "", async () => {
-      if (busy) return;
-      const worlds = mode === "worlds";
-      const seat = worlds ? seatFor(data, avatar, now()) : data.solo;
-      if (session && seat && session.id === seat.id && session.state.actor === seat.actor)
-        return menu.hidePopover();
-      busy = true;
-      play.disabled = true;
-      select.disabled = true;
-      for (const tab of tabs.children) tab.disabled = true;
-      message.textContent = "Opening…";
-      try {
-        const target = await request(LOBBY, worlds
-          ? { mode, ...(avatar ? { avatar } : {}) }
-          : { mode: "solo" });
-        try { accountSessionStorage.removeItem(INVITE_KEY); } catch {}
-        await leavePage(() => location.assign("/?world=" + encodeURIComponent(target.id)));
-      } catch (error) {
-        busy = false;
-        play.disabled = select.disabled = false;
-        for (const tab of tabs.children) tab.disabled = false;
-        message.textContent = error.message || "Could not join. Try again.";
+
+    const servers = node("select", "lobby-character");
+    servers.setAttribute("aria-label", "Discord server");
+    servers.onchange = () => {
+      redraw();
+      servers.focus();
+    };
+    const characters = node("select", "lobby-character");
+    characters.setAttribute("aria-label", "Character for Worlds");
+
+    function playButton(label, seat, world) {
+      const play = button("lobby-play", label, async () => {
+        if (busy) return;
+        if (world && seat && seat.expiresAt <= now()) return redraw();
+        if (session && seat && session.id === seat.id && session.state.actor === seat.actor)
+          return menu.hidePopover();
+        const avatar = !seat && characters.value;
+        const body = world ? { mode: "worlds", world } : { mode: "solo" };
+        if (world && avatar) body.avatar = avatar;
+        busy = true;
+        const controls = [play, servers, characters, ...tabs.children];
+        for (const control of controls) control.disabled = true;
+        message.textContent = "Opening…";
+        try {
+          const target = await request(LOBBY, body);
+          try { accountSessionStorage.removeItem(INVITE_KEY); } catch {}
+          await leavePage(() => location.assign("/?world=" + encodeURIComponent(target.id)));
+        } catch (error) {
+          busy = false;
+          for (const control of controls) control.disabled = false;
+          message.textContent = error.message || "Could not join. Try again.";
+        }
+      });
+      content.append(play);
+    }
+
+    function showWorlds() {
+      const active = data.seats.filter((seat) => seat.expiresAt > now());
+      if (active.length) {
+        const next = Math.min(...active.map((seat) => seat.expiresAt));
+        expiry = setTimeout(redraw, Math.max(0, next - now()));
       }
-    });
+      const choices = (data.servers || []).filter((s) =>
+        s.id === linked || s.id === here || active.some((seat) => seat.id === s.id));
+      const wanted = servers.value || linked || here || choices[0]?.id;
+      const server = choices.find((s) => s.id === wanted);
+      servers.replaceChildren();
+      if (!server) {
+        if (wanted) content.append(note("This world is unavailable."));
+        content.append(note("Use /who on your Discord server to get your world link."));
+        servers.append(new Option("Choose a Discord server", ""));
+      }
+      for (const s of choices) servers.append(new Option(s.name, s.id));
+      if (choices.length > 1 || (!server && choices.length)) {
+        servers.value = server?.id || "";
+        content.append(servers);
+      } else if (server) content.append(node("p", "lobby-server", server.name));
+      if (!server) return;
+      const seat = active.find((s) => s.id === server.id);
+      const title = worldName(server.seed);
+      if (seat) {
+        const until = new Date(seat.expiresAt).toLocaleString(undefined, {
+          month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+        });
+        content.append(note(title + " · 24h seat ends " + until));
+        return playButton("Resume as " + name(seat.actor), seat, server.id);
+      }
+      if (server.full) {
+        content.append(note(title + " is full. Try again when a seat opens."));
+        return;
+      }
+      content.append(note(title + " · Your seat lasts 24 hours."));
+      characters.replaceChildren(new Option("Automatic character", ""));
+      for (const a of humanAvatars)
+        if (data.unlocked.includes(a.id) && !active.some((s) => s.actor === a.id))
+          characters.append(new Option(a.name, a.id));
+      if (characters.options.length > 1) content.append(characters);
+      playButton("Join this world", null, server.id);
+    }
+
     function redraw() {
       clearTimeout(expiry);
       for (const tab of tabs.children)
         tab.setAttribute("aria-pressed", String(tab.id === "lobby-" + mode));
       const worlds = mode === "worlds";
-      const caption = worlds
-        ? "Best world levels on this server"
-        : "Best character level per player, including solo";
+      const caption = worlds ? "Best world levels" : "Best character level per player, including solo";
       content.replaceChildren(note(caption), board(data, mode));
       if (worlds) {
-        for (const item of [...select.options])
-          if (item.value && !eligible.has(item.value) && !seatFor(data, item.value, now())) {
-            if (avatar === item.value) select.value = avatar = "";
-            item.remove();
-          }
-        if (select.options.length > 1) content.append(select);
-      }
-      const seat = worlds ? seatFor(data, avatar, now()) : data.solo;
-      if (worlds && seat) {
-        const until = new Date(seat.expiresAt).toLocaleString(undefined, {
-          month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
-        });
-        content.append(note(name(seat.actor) + " · " + worldName(seat.seed) + " · 24h seat ends " + until));
-        const next = Math.min(...data.seats.map((s) => s.expiresAt).filter((t) => t > now()));
-        if (Number.isFinite(next)) expiry = setTimeout(redraw, Math.max(0, next - now()));
-      } else if (worlds) content.append(note("The server chooses a room. Your seat lasts 24 hours."));
-      play.textContent = worlds
-        ? seat ? "Resume as " + name(seat.actor) : "Join a world"
-        : seat ? "Resume solo" : "Play solo";
-      content.append(play);
+        showWorlds();
+        content.append(installLink(data.installUrl));
+      } else playButton(data.solo ? "Resume solo" : "Play solo", data.solo);
       message.textContent = "";
     }
     redraw();
@@ -168,8 +201,11 @@ export function installLobby({ menu, session, allowShared }) {
     clearTimeout(expiry);
     box.replaceChildren(note(allowShared() ? "Loading scores…" : "Local game · Unranked"));
   });
-  return async (authenticated, current, missedSeat) => {
-    if (missedSeat) mode = "worlds";
+  return async (authenticated, current, incoming) => {
+    if (incoming) {
+      linked = incoming;
+      mode = "worlds";
+    }
     message.textContent = "";
     if (authenticated == null) {
       box.replaceChildren(note("Server unavailable · Local play is unranked"));
@@ -181,16 +217,17 @@ export function installLobby({ menu, session, allowShared }) {
           try { await signInForLobby(); }
           catch (error) { message.textContent = error.message; }
         }), message);
+      const info = await request("/card-game/shared/discord").catch(() => null);
+      if (current()) box.append(installLink(info?.installUrl));
       return;
     }
-    const path = session?.state.mode === "worlds"
-      ? LOBBY + "?world=" + encodeURIComponent(session.id) : LOBBY;
+    const world = linked || here;
+    const path = world ? LOBBY + "?world=" + encodeURIComponent(world) : LOBBY;
     try {
       const data = await request(path);
       if (!current()) return;
       const read = Date.now();
       render(data, () => data.now + Date.now() - read);
-      if (missedSeat) message.textContent = "That seat is unavailable. Join to find a room.";
     } catch {
       if (current()) box.replaceChildren(note("Rankings unavailable. Reopen the menu to retry."));
     }

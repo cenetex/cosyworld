@@ -595,17 +595,17 @@ export function installAvatarMenu({
       arrived && session && arrived === here().actor
         ? { id: arrived, slot: session.id }
         : null;
-    const missedSeat = arrived === "worlds";
+    const linked = arrived?.startsWith("worlds:") ? arrived.slice("worlds:".length) : null;
     arrived = null;
     armed = false;
     status.textContent = result;
     result = "";
     redraw();
-    load(stored(INVITE_KEY), missedSeat);
+    load(stored(INVITE_KEY), linked);
   });
   // Signed in, the slots are the account's shared worlds. Without the
   // server the menu keeps what it has.
-  async function load(inviteId, missedSeat) {
+  async function load(inviteId, linked) {
     const generation = ++loadGeneration;
     const current = () =>
       generation === loadGeneration && menu.matches(":popover-open");
@@ -615,7 +615,7 @@ export function installAvatarMenu({
       if (!current()) return;
       if (!account) return onAccount(null, current, false);
       shared = Boolean(session || account.authenticated);
-      onAccount(shared, current, missedSeat);
+      onAccount(shared, current, linked);
       if (!shared) return;
       const list = await request("/card-game/shared/worlds");
       if (!current()) return;

@@ -63,13 +63,16 @@ async function session(entrance = snapshot(1)) {
 
 afterEach(() => vi.unstubAllGlobals());
 
-it("returns to Worlds if the seat expires between reading the room and entering", async () => {
+it.each([
+  ["the seat expires before entry", { actor: null, mode: "worlds", now: 1001 }],
+  ["the linked room is missing", { error: "Open a shared world from its invitation." }],
+])("keeps the world link in the menu if %s", async (_, entrance) => {
   const replace = vi.fn(), setItem = vi.spyOn(accountSessionStorage, "setItem");
   vi.stubGlobal("location", { replace });
   vi.stubGlobal("localStorage", { getItem: () => null });
-  void session({ actor: null, mode: "worlds", now: 1001 });
+  void session(entrance);
   await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
-  expect(setItem).toHaveBeenCalledWith("cosyworld.menu", "worlds");
+  expect(setItem).toHaveBeenCalledWith("cosyworld.menu", "worlds:saved-world");
   setItem.mockRestore();
 });
 

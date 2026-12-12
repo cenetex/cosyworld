@@ -409,6 +409,18 @@ body.local-app #shared-worlds-button {
   margin-left: 6px;
 }
 .lobby-rank { color: #bcc7cf; }
+.lobby-install {
+  color: #f3d69f;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lobby-install:is(:hover, :focus-visible) { color: #fff1cc; }
+.lobby-server {
+  margin: 12px 4px 4px;
+  color: var(--ink);
+  font: 18px Georgia, serif;
+  overflow-wrap: anywhere;
+}
 .lobby-character {
   box-sizing: border-box;
   width: 100%;
@@ -420,6 +432,7 @@ body.local-app #shared-worlds-button {
   border-radius: 7px;
   font-size: 16px;
 }
+.lobby-character + #lobby-play { margin-top: 10px; }
 .world-menu :is(#lobby-play, #lobby-sign-in) {
   background: #e5cb99;
   color: #272018;
