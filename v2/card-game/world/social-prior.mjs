@@ -1,6 +1,6 @@
+import { valueOf } from "../motives.mjs";
 import { actorBrainKey, FACTION_BRAIN_IDS } from "./ranker.mjs";
 
-// Standalone inference. No file loads or model state in the shared game.
 export const SOCIAL_FORMAT = "cw-social-prior-v5";
 export const SOCIAL_HIDDEN = 24;
 export const SOCIAL_ACTIONS = ["ask", "trade", "accompany", "give", "talk", "wait"];
@@ -8,7 +8,7 @@ export const SOCIAL_FEATURES = [
   ...SOCIAL_ACTIONS, "escortGoal", "selected", "alreadyTalking", "recentRefusal",
   "recentReverse", "repeatedExchange", "goalProgress", "deliveryCost",
   "samples", "local", "estimate", "lastFailure", "turnsSinceAttempt",
-  "offeredForWant", "targetHere", "heldCount", "bias",
+  "offeredForWant", "targetHere", "heldCount", "ownTrust", "paymentValue", "goalValue", "bias",
 ];
 const clamp = n => Math.max(-64, Math.min(64, Math.round(n * 64)));
 export function socialFeatures({world: s, actor, goal, action: a, estimate, selected}) {
@@ -30,7 +30,9 @@ export function socialFeatures({world: s, actor, goal, action: a, estimate, sele
     last?.accepted === false, last ? (s.turn - last.turn) / 8 : 1,
     !!a.item && recent.some(e => e.actorId === target && e.wantId === a.item),
     s.actors[target]?.place === me.place,
-    Object.values(s.items).filter(i => i.holder === actor).length / 3, 1,
+    Object.values(s.items).filter(i => i.holder === actor).length / 3, (me.trust?.[target] || 0) / 3,
+    ["trade","give"].includes(a.kind) ? valueOf(s, actor, a.item) / 12 : 0,
+    goal.item ? valueOf(s, actor, goal.item) / 12 : 0, 1,
   ].map(clamp);
 }
 
@@ -41,7 +43,6 @@ export function socialChecksum(data) {
 }
 
 const dot = (w, x) => w.reduce((v, n, i) => v + Math.imul(n, x[i]), 0);
-// All accumulators are bounded by 25 * 127 * 64. A linear control has no hidden layer.
 export function predictSocial(model, role, x) {
   const { hidden, heads } = model.roles[role];
   const h = hidden.length ? [...hidden.map(w => Math.max(0, Math.min(64, dot(w, x) >> 6))), 64] : x;
@@ -50,7 +51,7 @@ export function predictSocial(model, role, x) {
 }
 
 export function makeSocialPrior(artifact) {
-  const { checksum, ...model } = artifact;
+  const { checksum, ...model } = JSON.parse(JSON.stringify(artifact));
   const valid = (rows, count, width) => Array.isArray(rows) && rows.length === count &&
     rows.every(row => Array.isArray(row) && row.length === width &&
       row.every(n => Number.isInteger(n) && Math.abs(n) <= 127));
@@ -60,5 +61,5 @@ export function makeSocialPrior(artifact) {
       const net = model.roles?.[role], n = model.variant === "linear" ? 0 : SOCIAL_HIDDEN;
       return valid(net?.hidden, n, SOCIAL_FEATURES.length) && valid(net.heads, 2, n ? n + 1 : SOCIAL_FEATURES.length);
     })) throw Error("Invalid v5 social prior");
-  return input => predictSocial(model, actorBrainKey(input.world, input.actor), socialFeatures(input)).value / 6;
+  return input => input.goal.kind !== "ask" ? 0 : predictSocial(model, actorBrainKey(input.world, input.actor), socialFeatures(input)).value / 6;
 }

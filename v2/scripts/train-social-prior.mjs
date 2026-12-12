@@ -1,3 +1,4 @@
+import { buildRules, rulesVersion } from "./build-card-shared-engine.mjs";
 import { writeFileSync } from "node:fs";
 import { actors, advance, fork, scenario } from "./social-forks.mjs";
 import { FACTION_BRAIN_IDS } from "../card-game/world/ranker.mjs";
@@ -16,7 +17,6 @@ function fit(groups, variant) {
     hidden: variant === "separate" ? hidden() : shared,
     heads: matrix(2, shared.length ? shared.length + 1 : SOCIAL_FEATURES.length),
   };
-  // Fit each alternative's absolute return, pairwise differences and observed acceptance.
   for (let epoch = 0; epoch < 60; epoch++) for (const group of groups) {
     const {hidden, heads} = roles[group[0].role];
     const batch = group.map(row => {
@@ -40,6 +40,11 @@ function fit(groups, variant) {
   }
   for (const net of Object.values(roles)) for (const key of ["hidden","heads"])
     net[key] = net[key].map(row => row.map(snap));
+  for (const [role, net] of Object.entries(roles)) {
+    const examples = groups.flat().filter(r => variant === "shared" || r.role === role);
+    for (const row of net.hidden.length ? net.hidden : net.heads)
+      row.forEach((_, i) => { if (!examples.some(r => r.x[i])) row[i] = 0; });
+  }
   return { format: SOCIAL_FORMAT, features: SOCIAL_FEATURES, variant, roles };
 }
 
@@ -60,7 +65,6 @@ const seal = data => ({...data, checksum:socialChecksum(data)});
 const groups = (start, n) => Array.from({length:n}, (_, i) =>
   fork(scenario(start+i, actors[i%3], i%4, i%2 === 0, i%5===1)));
 
-// Evaluate each mutation in the full rules engine with the other roles fixed.
 function fitness(model, worlds) {
   const socialPrior = makeSocialPrior(seal(model));
   return worlds.reduce((sum, {s, actor, target, item}) => {
@@ -89,16 +93,29 @@ function evolve(base) {
   return best;
 }
 
-const train = groups(6100, 24), validation = groups(6200, 9);
+const train = groups(6100, 24);
+for (const actor of actors) {
+  const p = scenario(6150 + actors.indexOf(actor), actor, 0, false, true);
+  for (let i = 0; i < 2; i++) {
+    p.s = advance(p.s, null);
+    train.push(fork(p));
+  }
+}
+const unseen = ["greek-antigone","greek-eteocles","greek-rhapsode"];
+const validation = Array.from({length:12}, (_, i) =>
+  fork(scenario(6200 + i, unseen[i%3], (i+1)%4, i%2 === 0, i%4 < 2)));
 const models = ["linear","shared","separate"].map(v => fit(train, v));
 const metrics = models.map(m => evaluate(m, validation));
 const loss = r => r.regret + r.rmse / 24 + r.brier;
-const best = metrics.reduce((i,r,j) => loss(r) < loss(metrics[i]) ? j : i, 0);
+const best = loss(metrics[1]) <= loss(metrics[2]) ? 1 : 2;
 const tuned = evolve(models[best]), after = evaluate(tuned, validation);
-const model = loss(after) < loss(metrics[best]) ? tuned : models[best];
-const meta = { train:"6100-6123", selection:"6200-6208", evolution:"6300-6308", rounds:3,
-  forks:train.flat().length, reward:"social-return-v1", metrics, after, tuned:model === tuned };
+const improved = loss(after) < loss(metrics[best]);
+const model = improved ? tuned : models[best];
+const meta = { train:"6100-6123,6150-6152", selection:"6200-6211", evolution:"6300-6308", rounds:3,
+  forks:train.flat().length, uniqueInputs:new Set(train.flat().map(r => r.role + r.x)).size,
+  novelValidation:validation.flat().filter(r => !train.flat().some(t => t.role === r.role && t.x.join() === r.x.join())).length,
+  linearWins:loss(metrics[0]) <= Math.min(loss(metrics[best]),loss(after)), reward:"social-return-v1", metrics, after, tuned:improved, rules:rulesVersion(await buildRules()) };
 const artifact = seal({...model, meta});
 makeSocialPrior(artifact);
 console.log(JSON.stringify({variant:artifact.variant, checksum:artifact.checksum, meta}, null, 2));
-if (process.argv[2]) writeFileSync(process.argv[2], JSON.stringify(artifact) + "\n");
+if (process.argv[2]) writeFileSync(process.argv[2], JSON.stringify({ neural: artifact, linear: seal(models[0]) }) + "\n");
