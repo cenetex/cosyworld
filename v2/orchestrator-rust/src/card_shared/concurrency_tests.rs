@@ -282,11 +282,15 @@ fn unchanged_view_reads_without_waiting_for_the_world_writer() {
         h["sequence"],
         h["hash"].as_str().unwrap()
     );
-    let res =
-        full::in_write_turn(&app, || full::view_as(&app, &id, "user0", Some(&cursor))).unwrap();
+    let mut ready = store::open(&path).unwrap();
+    full_store::schema(&ready).unwrap();
+    let res = full::in_write_turn(&app, || {
+        full::view_prepared(&app, &mut ready, &id, "user0", Some(&cursor))
+    })
+    .unwrap();
     assert_eq!(res["sync"]["kind"], "events");
     assert_eq!(res["events"], json!([]));
-    drop((c, app));
+    drop((ready, c, app));
     let _ = std::fs::remove_file(path);
 }
 

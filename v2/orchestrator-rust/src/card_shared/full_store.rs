@@ -28,6 +28,10 @@ pub(super) fn schema_sqlite(c: &Connection) -> rusqlite::Result<()> {
             return Ok(());
         }
     }
+    let gate = file_path
+        .as_deref()
+        .map(crate::canonical_journal::sqlite_write_gate);
+    let _turn = gate.as_deref().map(super::full::turn);
     c.execute_batch("
       CREATE TABLE IF NOT EXISTS card_full_log(seq INTEGER PRIMARY KEY AUTOINCREMENT,world TEXT NOT NULL,command TEXT NOT NULL,at INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS card_full_log_world ON card_full_log(world,seq);
