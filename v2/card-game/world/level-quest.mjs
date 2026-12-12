@@ -191,6 +191,8 @@ export function settleLevelQuest(before, s, actor, api, action) {
   }
   const receipt = record.receipts?.at(-1);
   if (receipt?.revision === s.revision && receipt.kind === "avatar") {
+    if (action.kind === "trade" && action.target === receipt.source &&
+        receipt.want.step?.verb === "give") receipt.use = "trade";
     if (action.decision && action.target === receipt.source) receipt.use = "first";
     if (action.kind === "drop" && action.minor === "three-of-coins" &&
         receipt.want.step?.verb === "lay") receipt.use = "shared";
@@ -222,8 +224,9 @@ function validReceipts(s, actor, receipts, count, until = s.revision) {
   let revision = 0, turn = 0;
   for (const r of receipts) {
     if (!r || Object.keys(r).length !== (r.use === undefined ? 10 : 11) || r.actor !== actor ||
-        (r.use !== undefined && (r.kind !== "avatar" || !["first", "shared"].includes(r.use) ||
-          !(r.want?.step?.verb === "lay" || (r.use === "first" && r.want?.step?.verb === "give")))) ||
+        (r.use !== undefined && (r.kind !== "avatar" ||
+          !(r.want?.step?.verb === "lay" && ["first", "shared"].includes(r.use) ||
+            r.want?.step?.verb === "give" && ["first", "trade"].includes(r.use)))) ||
         !Number.isSafeInteger(r.turn) || r.turn <= turn || r.turn > s.turn ||
         !Number.isSafeInteger(r.revision) || r.revision <= revision || r.revision > until ||
         r.eventId !== actor + ":" + r.revision || r.revision < r.turn ||

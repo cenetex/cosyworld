@@ -4,7 +4,7 @@ import { reservedItem } from "../pack-items.mjs";
 import { crossings, packGiveChoice } from "../pack-registry.mjs";
 import { canBorrowPondLamp, owedPondLamp } from "../pond-lamp-loan.mjs";
 import { toldWant } from "../talk-quest.mjs";
-import { heldOf, holdsAsWanted, layItemCopies, matchesWantedItem, missingLayItems, wantedItems } from "../want.mjs";
+import { heldOf, holdsAsWanted, layItemCopies, matchesWantedItem, missingLayItems, tradePayment, wantedItems } from "../want.mjs";
 import { nameOf, theName, things } from "./catalog.mjs";
 import { hasResidentTrust } from "./assist-offers.mjs";
 import { rootHolder } from "./items.mjs";
@@ -138,6 +138,10 @@ export function questPlan(s, actor, actions) {
     if (!held) return acquire(ids);
     if (step?.at && here !== step.at) return destination(step.at);
     if (step?.verb === "give") {
+      const payment = tradePayment(s, step.to);
+      const trade = payment && pick("trade", a => a.target === step.to && a.item === held &&
+        a.receive === payment && !priorRefusal(s, actor, a) && expects(s, a));
+      if (trade) return advice(`Trade ${theName(held)} for ${theName(payment)}.`, trade);
       const give = pick("give", a => a.target === step.to && a.item === held);
       if (!give) return pick("talk", a => a.target === step.to)
         ? advice("Wait until you can hand it over.") : find(step.to);

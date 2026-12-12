@@ -10,7 +10,7 @@ A title can change as you play. Two people asking for the same meal might give y
 
 ## Earn your first bond
 
-For Level I, fulfill one request or open a locked box, then sleep at home or at a sanctuary. Pip needs a **lit** lamp. Try handing it to him at the dark pond with fuel left. If you opened a box first, you can still earn trust by bringing someone what they need.
+For Level I, fulfill one request or open a locked box, then sleep at home or at a sanctuary. Pip needs a **lit** lamp. At the dark pond, trade it for Black cloth or hand it to him with fuel left. If you opened a box first, you can still earn trust by bringing someone what they need.
 
 From Level II onward, the level number tells you how many assists you need. Level II takes two, Level III takes three and Level XXI takes twenty-one. Each time, the final seal reveals a personal goal. If you already had a request underway in an older save, finish that level on the terms you started with.
 

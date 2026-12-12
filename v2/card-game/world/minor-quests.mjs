@@ -16,6 +16,7 @@ function escort(source, want) {
 export function receiptMinor(receipt) {
   if (!receipt?.want) return null;
   const { kind, source, want, use } = receipt;
+  if (use === "trade") return minorCard("Coins", "Two");
   return minorForWant(want, {
     kind, source, shared: use === "shared", contested: use === "first",
     publicHearing: escort(source, want), shelter: Boolean(places[want.step?.at ?? want.target]?.sanctuary),

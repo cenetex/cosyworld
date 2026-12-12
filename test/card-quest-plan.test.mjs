@@ -3,6 +3,7 @@ import { createWorld, legalActions } from "../v2/card-game/world.mjs";
 import { settleHeldItems } from "../v2/card-game/held-item.mjs";
 import { playerQuestCards } from "../v2/card-game/quest-card.mjs";
 import { questGuidance } from "../v2/card-game/quest-step.mjs";
+import { receiptMinor } from "../v2/card-game/world/minor-quests.mjs";
 import { levelQuest } from "../v2/card-game/world/level-quest.mjs";
 import { questPlan } from "../v2/card-game/world/quest-plan.mjs";
 import { validChoiceReceipt } from "../v2/card-game/pack-choice-schema.mjs";
@@ -21,8 +22,21 @@ function lampRequest(place) {
   return reload(act(s, { kind: "assist", target: "moth" }));
 }
 
+it("keeps a standing trade on the selected request and records the play actually made", () => {
+  const s = lampRequest("pond");
+  const { action } = questPlan(s, "vale", legalActions(s));
+  expect(action).toMatchObject({ kind: "trade", item: "lamp", receive: "cloth", target: "moth" });
+  const traded = reload(act(s, { key: action.key }));
+  expect(traded.items.cloth.holder).toBe("vale");
+  expect(receiptMinor(levelQuest(traded).receipts[0]).title).toBe("Two of Coins");
+  const gift = reload(act(s, { kind: "give", item: "lamp", target: "moth" }));
+  expect(receiptMinor(levelQuest(gift).receipts[0]).title).toBe("Two of Cups");
+});
+
 it("tests the receiving hand before recommending a light-sensitive handover", () => {
   const s = lampRequest("pond");
+  s.items.cloth.holder = "pond";
+  settleHeldItems(s);
   const previous = structuredClone(s.items.lamp);
   const { action } = questPlan(s, "vale", legalActions(s));
   expect(action).toMatchObject({ kind: "give", item: "lamp", target: "moth" });
@@ -39,7 +53,7 @@ it("recomputes from available plays and hides the holder when the destination is
   const guidance = questGuidance(s, card, actions, id => id !== "moth");
   expect(guidance.action).toBeNull();
   expect(guidance.note).not.toMatch(/Pip/);
-  expect(questPlan(s, "vale", actions.filter(a => a.kind !== "give")).action).toBeNull();
+  expect(questPlan(s, "vale", actions.filter(a => !["give", "trade"].includes(a.kind))).action).toBeNull();
   s.items.lamp.holder = "pond";
   settleHeldItems(s);
   expect(questPlan(s, "vale", legalActions(s)).action).toMatchObject({ kind: "take", item: "lamp" });
