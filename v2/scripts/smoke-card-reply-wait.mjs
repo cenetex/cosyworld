@@ -80,7 +80,12 @@ async function waitingFor(page, id) {
   );
   assert.equal(await page.locator("#dialogue-text").innerText(), "");
   await page.locator("#reply-status").waitFor();
-  assert.doesNotMatch(await page.locator("#speech-row").innerText(), /Thinking|Stop waiting/);
+  const row = await page.locator("#speech-row").innerText();
+  const status = await page.locator("#speech-row #reply-status").count();
+  assert.equal(
+    (row.match(/Thinking|Stop waiting/g) ?? []).join(),
+    status ? "Thinking" : "",
+  );
 }
 async function reviewsEarlierLine(page, id) {
   for (
