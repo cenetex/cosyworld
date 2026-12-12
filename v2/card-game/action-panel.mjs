@@ -29,6 +29,7 @@ import {
   tapPrompt,
 } from "./presentation.mjs";
 import { pickedQuestAction } from "./quest-action.mjs";
+import { firstLoafAction } from "./quest-step.mjs";
 import {
   isTarotKey,
   offerWords,
@@ -471,11 +472,13 @@ export function createActionPanel({
       : null;
     const openingBox = lockShown?.reveal;
     const questShown = !packAsk && !selected.length && !rested && !coveredPick ? pickedQuest() : null;
-    const questAction = pickedQuestAction(
+    const loaf = questShown?.ritual === "first-loaf";
+    const questAction = loaf ? null : pickedQuestAction(
       questShown, questShown ? legalActions(world) : [], world.revision, abandonQuest,
     );
     const requestTalk = questShown?.unheard && questAction?.action.kind === "talk";
-    const only = requestTalk ? questAction.action : lockShown?.accept ?? (rested || closed ? null : ready[0]);
+    const only = loaf ? firstLoafAction(world, questShown, known, legalActions(world))
+      : requestTalk ? questAction.action : lockShown?.accept ?? (rested || closed ? null : ready[0]);
     const clientText = packAsk
       ? packAsk.text
       : !rested &&

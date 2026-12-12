@@ -41,14 +41,13 @@ export function questSceneView(world, quest, known, covered = !quest.target || !
   if (quest.kind === "arcanum")
     return { kind: quest.kind, art: quest.art ?? tarotBack(quest.face, quest.dream) };
   if (quest.ritual === "first-loaf" && !covered) {
-    const { owner, model, target, step } = quest;
+    const { model, target, step } = quest;
     if (step.verb === "lay") {
       const [item] = step.items;
       return { kind: "item", actor: quest.actor, here: target, target: item, covered: !known(item) };
     }
-    if (quest.kind === "item" && model && model !== owner && people[owner] &&
-        known(owner) && known(model) && (!step.to || step.to === owner))
-      return { kind: "item", actor: model, target, to: owner, here: questGround(world, quest, covered, known) };
+    if (quest.item && model && known(model) && known(target))
+      return { kind: "item", actor: model, target: quest.item, covered: !known(quest.item), to: target };
   }
   return {
     verb: questVerb(world, quest, covered),

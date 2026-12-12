@@ -1,6 +1,6 @@
 // Quest cards and earned tarot rewards read their presentation from the rules.
 import { LEVEL_CAP, assistOffers, hasResidentTrust, levelQuest, CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, questIdeaId, tarotCardLevel } from "./rules.mjs";
-import { tradePayment, sharedWalkCards, toldWant, crossings, groupOn, transports, transportScenery } from "./rules.mjs";
+import { firstLoafCue, tradePayment, sharedWalkCards, toldWant, crossings, groupOn, transports, transportScenery } from "./rules.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
 import { TAROT_BACK, TAROT_LOCKED_BACK } from "./locked-box.mjs";
@@ -78,6 +78,13 @@ function withRitual(world, actor, cards) {
 const routeStep = (world, actor, offer) => offer?.kind === "route"
   ? { returnTrip: world.actors[actor].place === offer.source ? "leave" : "return" } : {};
 export function playerQuestCards(world, actor = currentActor(world)) {
+  const cards = personalCards(world, actor);
+  const cue = firstLoafCue(world, actor);
+  if (cue) cards.unshift({ ...cue, actor, index: -1, ritual: "first-loaf" });
+  return cards;
+}
+
+function personalCards(world, actor) {
   const progress = levelQuest(world, actor);
   if (!progress) {
     if (arcanaLevel(world, actor) !== LEVEL_CAP) return questCards(world, actor);
@@ -106,12 +113,14 @@ export function playerQuestCards(world, actor = currentActor(world)) {
 
 export function liveQuestCards(world, tarots, withheld) {
   const personal = playerQuestCards(world);
+  const choosing = tarots.some(card => card.choice || card.turnable || card.face === "reward");
+  const front = quest => quest.seals !== undefined || (!choosing && quest.ritual === "first-loaf");
   return [
     // The final milestone belongs on the character sheet.
-    ...personal.filter(quest => quest.seals !== undefined && !quest.maxLevel),
+    ...personal.filter(quest => front(quest) && !quest.maxLevel),
     ...tarots.filter(card => card.face !== "down"),
     ...tarots.filter(card => card.face === "down" && (card.index !== withheld || (card.dream && card.choice))),
-    ...personal.filter(quest => quest.seals === undefined),
+    ...personal.filter(quest => !front(quest)),
   ];
 }
 
@@ -283,7 +292,7 @@ export function questCaption(
   verb = null,
   known = () => true,
 ) {
-  if (quest.ritual === "first-loaf" && !covered && loafKnown(quest, known)) {
+  if (quest.ritual === "first-loaf" && !covered && loafKnown(quest, known) && (!quest.item || known(quest.item))) {
     const source = quest.model && known(quest.model) ? ` · from ${nameOf(quest.model)}` : "";
     return quest.label + source;
   }
@@ -379,7 +388,10 @@ export const questHeading = (quest) =>
     : quest.level ? "Level Up" : null;
 
 export function questLabel(quest, near, caption, known = () => true) {
-  if (quest.ritual === "first-loaf") return `First Loaf · ${caption}`;
+  if (quest.ritual === "first-loaf") {
+    const who = quest.kind === "person" && known(quest.target) ? ` · ${nameOf(quest.target)}` : "";
+    return `First Loaf${who} · ${caption}`;
+  }
   if (quest.face === "offered") return quest.ready ? `${quest.heading} from the Listener` : "View the Listener's card offer";
   if (quest.choice && quest.dream)
     return quest.face === "up" ? `Dream ${nameOf(quest.target)}` : `Dream the ${quest.face === "locked" ? "locked" : "hidden"} card`;
