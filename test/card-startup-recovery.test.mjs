@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   logo: vi.fn(),
   app: vi.fn(),
   lock: vi.fn(),
+  account: vi.fn(),
 }));
 vi.mock("../v2/card-game/local-service.mjs", () => ({
   setupLocalService: mocks.local,
@@ -29,7 +30,7 @@ vi.mock("../v2/card-game/page-fade.mjs", () => ({ arrivePage() {} }));
 vi.mock("../v2/card-game/build-info.mjs", () => ({ showBuildInfo() {} }));
 vi.mock("../v2/card-game/shared-auth.mjs", () => ({
   membersLock: mocks.lock,
-  request: async () => ({ authenticated: false }),
+  request: mocks.account,
 }));
 vi.mock("../v2/card-game/app.mjs", () => {
   mocks.app();
@@ -71,6 +72,7 @@ beforeEach(() => {
   vi.stubGlobal("localStorage", { getItem: () => null });
   mocks.local.mockResolvedValue(false);
   mocks.lock.mockResolvedValue(false);
+  mocks.account.mockResolvedValue({ authenticated: false });
   mocks.intro.mockResolvedValue();
   mocks.logo.mockReturnValue({});
 });
@@ -111,7 +113,7 @@ it("releases a successful boot without cancelling its title", async () => {
   expect(toolbar.hidden).toBe(false);
 });
 
-it("resumes the last shared world from the current account reset epoch", async () => {
+async function lastWorldAfterReset() {
   const values = new Map();
   const storage = {
     get length() {
@@ -135,7 +137,19 @@ it("resumes the last shared world from the current account reset epoch", async (
   Object.assign(location, { href: "http://localhost/", search: "" });
 
   await import("../v2/card-game/entry.mjs");
+}
 
+it("stays at the local table when signed out with a remembered world", async () => {
+  await lastWorldAfterReset();
+  expect(location.replace).not.toHaveBeenCalled();
+  expect(toolbar.hidden).toBe(false);
+  expect(document.body.inert).toBe(false);
+  expect(elements.get("speech-row").hidden).toBe(true);
+});
+
+it("resumes the last shared world from the current account reset epoch when signed in", async () => {
+  mocks.account.mockResolvedValue({ authenticated: true });
+  await lastWorldAfterReset();
   expect(location.replace).toHaveBeenCalledExactlyOnceWith(
     "/?world=current-world",
   );
