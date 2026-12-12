@@ -41,7 +41,6 @@ use content_policy::*;
 use rate_limit::*;
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
-
 use shutdown::*;
 use std::{
     collections::BTreeMap,
