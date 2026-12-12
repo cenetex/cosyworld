@@ -114,6 +114,7 @@ it.each(["solo", "shared"])(
     talk("elysium-resident");
     move("elysium-keystone-ledge");
     take("elysium-keystone");
+    act("assist", { target: "elysium-keystone-ledge" });
     move("elysium-void-001");
     drop("elysium-keystone", "elysium-void-001");
     reload();
@@ -125,7 +126,10 @@ it.each(["solo", "shared"])(
     move("station");
     take("ratiradio-red-beanie");
     take("ratiradio-station-key");
+    expect(level()).toBe(2);
+    act("assist", { target: "station" });
     move("behind-station");
+    act("assist", { target: "ratiradio-station-key" });
     move("ratiradio-staff-kitchen");
     expect(placeText(table.world, "ratiradio-staff-kitchen")).toMatch(/keep the Station Key inside/u);
     drop("ratiradio-station-key", "ratiradio-staff-kitchen");
@@ -148,6 +152,7 @@ it.each(["solo", "shared"])(
     move("ratiradio-dispatch-window");
     drop("ratiradio-thermos", "ratiradio-dispatch-window");
     expect(level()).toBe(3);
+    act("assist", { target: "ratiradio-dispatch-window" });
     move("ratiradio-listening-room");
     talk("ratiradio-rati");
     drop("ratiradio-red-beanie", "ratiradio-listening-room");

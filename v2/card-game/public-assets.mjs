@@ -453,6 +453,8 @@ const files = [
   "world/ecosystem.mjs",
   "world/home.mjs",
   "world/offers.mjs",
+  "world/level-quest.mjs",
+  "world/assist-offers.mjs",
   "world/rumours.mjs",
   "world/for-good.mjs",
   "migrations/gone-residents.mjs",

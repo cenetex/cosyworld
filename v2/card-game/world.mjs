@@ -196,8 +196,7 @@ import {
 export { atticInterior, movesTo };
 import { boxIdOpen, creditOpened } from "./world/boxes.mjs";
 import {
-  acceptTarot,
-  arcanaLevel,
+  acceptTarot, arcanaLevel,
   discardTarot,
   dreamCard,
   offerDreamReading, tarotFinalReflection, tarotRewardDue,
@@ -206,13 +205,10 @@ import {
 import { homeOf, restsAt } from "./world/home.mjs";
 import {
   boxOffer, acceptCurse, acceptQuestOffer, freshBoxQuest,
-  placeOffer,
-  lockedOffer,
-  questOffers,
-  residentOffer,
-  residentOffers,
+  placeOffer, lockedOffer, questOffers, residentOffer, residentOffers,
 } from "./world/offers.mjs";
 import { lapseOffer } from "./offer-chance.mjs";
+import { changeAssist, settleLevelQuest } from "./world/level-quest.mjs";
 import { settlePlaceCards } from "./quest-deck.mjs";
 import { settleEcosystem } from "./world/ecosystem.mjs";
 import { giveUpForGood, goneSince } from "./world/for-good.mjs";
@@ -1096,6 +1092,7 @@ export function play(
     settleStationExits(next);
     settlePackAfterExits(s, next);
     settleQuests(next);
+    settleLevelQuest(s, next, actor, wantAPI(next), addLog, action);
     settleFateCards(next, s);
     settleGuardService(next, s, actor);
     validateWorld(next);
@@ -1109,10 +1106,12 @@ export function play(
       error: "That play has changed. Check the cards and choose again.",
     };
   const next = withElysiumPortraits(structuredClone(s), portraitReceipts);
-  if (exact.kind === "accept") {
-    if (exact.tarot !== undefined)
+  if (["assist", "unassist", "accept"].includes(exact.kind)) {
+    if (exact.kind !== "accept") changeAssist(next, actor, exact, addLog);
+    else if (exact.tarot !== undefined) {
       acceptTarot(next, actor, exact.tarot, (text, detail) => addLog(next, "World", text, detail));
-    else if (exact.curse) acceptCurse(s, next, actor, exact.box, (text, detail) => addLog(next, "World", text, detail));
+      if (arcanaLevel(next, actor) !== arcanaLevel(s, actor)) delete next.actors[actor].levelQuest;
+    } else if (exact.curse) acceptCurse(s, next, actor, exact.box, (text, detail) => addLog(next, "World", text, detail));
     else acceptQuestOffer(next, actor, exact, addLog);
     next.revision += 1;
     settleFateCards(next, s);
@@ -1296,6 +1295,7 @@ export function play(
     }),
   });
   settleQuests(next);
+  settleLevelQuest(s, next, actor, wantAPI(next), addLog, exact);
   noteRumours(s, next, wantAPI(next), wantAPI(s));
   if (dayOf(next) !== dayOf(s)) dailyRumours(next, wantAPI(next));
   settleGuardService(next, s, actor);

@@ -124,7 +124,7 @@ export {
   carryLocalProgress,
   retiredSave,
 } from "./legacy-saves.mjs";
-export { isNight, levelTier, tiers, trackLevel } from "./level-tiers.mjs";
+export { LEVEL_CAP, isNight, levelTier, tiers, trackLevel } from "./level-tiers.mjs";
 export { lifeFacts, nameIn } from "./life.mjs";
 export { PLACE_MEMORY_LIMIT, RECENT_PLACE_DEEDS, dreamAt, newMemories, profiles, witnessedBy, witnessedDialogue } from "./memory.mjs";
 export {
@@ -283,3 +283,4 @@ export {
 } from "./world/gems.mjs";
 export { rollDepthLoot } from "./world/loot.mjs";
 export { scatterWildernessLoot } from "./world/wilderness.mjs";
+export { assistOffers, assistOffer, levelQuest } from "./world/level-quest.mjs";

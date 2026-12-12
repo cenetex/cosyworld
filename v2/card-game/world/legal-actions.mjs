@@ -1,5 +1,6 @@
 import { keepsElysiumToken } from "../elysium-models.mjs";
 import { wantWords } from "./want-words.mjs";
+import { assistOffers, levelQuest } from "./level-quest.mjs";
 import { stepGoal } from "./lock-goals.mjs";
 import { controlledByHuman, currentActor } from "../human-cast.mjs";
 import { keptByOffice } from "./watch.mjs";
@@ -472,7 +473,23 @@ export function legalActions(s, actor = currentActor(s)) {
   }
   out.push(...fixtureOffers(s, actor, sensesFor(s)));
   if (!lockedByFight) out.push(...boxAccepts(s, actor, offer));
-  if (actor === currentActor(s) || controlledByHuman(s, actor))
+  if (actor === currentActor(s) || controlledByHuman(s, actor)) {
+    const level = levelQuest(s, actor);
+    if (level?.assist) {
+      out.push({
+        ...offer("unassist", actor, null, null,
+          `${nameOf(actor)} sets aside the quest to help ${nameOf(level.assist.source)}.`, []),
+        label: "Set aside",
+      });
+    } else if (!lockedByFight) {
+      for (const { source } of assistOffers(s, actor)) {
+        out.push({
+          ...offer("assist", actor, null, source,
+            `${nameOf(actor)} offers to help ${nameOf(source)}.`, []),
+          label: `Assist ${nameOf(source)}`,
+        });
+      }
+    }
     questsOf(s, actor).forEach((w, quest) => {
       const goal =
         w.kind === "person" && !w.step
@@ -488,7 +505,6 @@ export function legalActions(s, actor = currentActor(s)) {
       );
       out.push({ ...drop, quest, key: `${drop.key}:${quest}` });
     });
-  if (actor === currentActor(s) || controlledByHuman(s, actor))
     out.push(
       ...tarotActions(s, actor, offer),
       ...packHumanActions(s, actor, {
@@ -498,6 +514,7 @@ export function legalActions(s, actor = currentActor(s)) {
         stays: (id) => staysByRole(s, id),
       }),
     );
+  }
   out.push(...buryOffers(s, actor, offer, nameOf));
   const rite = !lockedByFight && (actor === currentActor(s) || controlledByHuman(s, actor)) && s.polynicesRitual
     ? polynicesOfferActions(s, actor, aetherShade(s, actor), offer) : [];
