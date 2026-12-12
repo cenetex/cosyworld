@@ -314,20 +314,16 @@ body .card.item.fate-card .art img {
 body .card.fate-card :is(.name, .card-level) {
   display: none;
 }
-/* The day and night paintings share this narrow, sloping stone face. */
-.grave-marks img {
+/* Each impression sits on the same sloping stone in the two paintings. */
+.stage:not([data-combat="true"], [data-blind], [data-place-covered="true"])
+  .stage-figures[data-remembrance]::after {
+  content: "";
   position: absolute;
-  width: 3.5%;
-  transform: translate(-50%, -50%) rotate(6deg);
+  inset: 31% 46% 50%;
+  background: var(--grave-marks);
   mix-blend-mode: screen;
-  opacity: 0.64;
-  filter: saturate(0.35) contrast(1.3) var(--tod-figure,);
-}
-.grave-marks [data-impression="fareBy"] { left: 51.5%; top: 32%; }
-.grave-marks [data-impression="waterBy"] { left: 50.5%; top: 39%; filter: grayscale(1) sepia(0.5) hue-rotate(155deg) brightness(1.4) var(--tod-figure,); }
-.grave-marks [data-impression="breadBy"] { left: 49.5%; top: 46%; }
-.stage:is([data-combat="true"], [data-blind], [data-place-covered="true"]) .grave-marks {
-  display: none;
+  opacity: 0.58;
+  filter: saturate(0.22) contrast(1.15) drop-shadow(0 1px 0.5px #fdedd08c) var(--tod-figure,);
 }
 body :is(.portrait, .card, .speaker-portrait, .beat-behind-portrait) img[data-shade="painted"],
 .stage-figure[data-shade="painted"] {

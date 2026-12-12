@@ -18,23 +18,18 @@ export function graveMarks(view, place, painting, closed) {
   );
 }
 
+// Fit the three impressions to the stone face before the phone crop.
+const positions = { fareBy: "76% 13%", waterBy: "63% 54%", breadBy: "50% 94%" };
+
 export function renderGraveMarks(figures, view, place, painting, closed) {
-  const marks = graveMarks(view, place, painting, closed);
-  const old = figures.querySelector(".grave-marks");
-  const key = marks.map(({ by }) => by).join(" ");
-  if (old?.dataset.marks === key) return;
-  old?.remove();
-  if (!marks.length) return;
-  const layer = document.createElement("span");
-  layer.className = "grave-marks";
-  layer.dataset.marks = key;
-  layer.setAttribute("aria-hidden", "true");
-  for (const { by, art } of marks) {
-    const mark = document.createElement("img");
-    mark.dataset.impression = by;
-    mark.alt = "";
-    mark.src = imageUrl(art, "card");
-    layer.append(mark);
+  const layers = graveMarks(view, place, painting, closed).map(({ by, art }) =>
+    `url("${imageUrl(art, "card")}") ${positions[by]} / 37.5% auto no-repeat`,
+  );
+  if (layers.length) {
+    figures.style.setProperty("--grave-marks", layers.join(", "));
+    figures.setAttribute("data-remembrance", "");
+  } else if (figures.hasAttribute("data-remembrance")) {
+    figures.style.removeProperty("--grave-marks");
+    figures.removeAttribute("data-remembrance");
   }
-  figures.prepend(layer);
 }
