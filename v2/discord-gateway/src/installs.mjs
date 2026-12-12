@@ -1,9 +1,8 @@
-import { Events } from "discord.js";
 import { ensureChannel } from "./channel.mjs";
 import { createRoom } from "./room.mjs";
 import { wait } from "./beats.mjs";
 
-export function trackInstalls(client, { send, lookup, log, repeat = setInterval }) {
+export function trackInstalls(client, { Events, send, lookup, log, repeat = setInterval }) {
   const retry = new Set();
   const pending = new Map();
   let running = null, dirty = false, installed = new Set();

@@ -2,12 +2,20 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { setImmediate as settle } from "node:timers/promises";
-import { Events } from "discord.js";
 import { dispatch } from "../src/commands.mjs";
 import { emptyState, guildState } from "../src/channel.mjs";
 import { setupGuild, trackInstalls, whoRoom } from "../src/installs.mjs";
 import { ensureWorld, syncInstalls } from "../src/orchestrator.mjs";
 
+const Events = {
+  ClientReady: "clientReady",
+  GuildAvailable: "guildAvailable",
+  GuildCreate: "guildCreate",
+  GuildDelete: "guildDelete",
+  GuildUnavailable: "guildUnavailable",
+  GuildUpdate: "guildUpdate",
+  ShardResume: "shardResume",
+};
 const application = "110000000000000001";
 const guilds = [{ id: "120000000000000001", name: "Forest 🌲" }];
 
@@ -45,6 +53,7 @@ function fixture({ send = async () => true, lookup = async () => null } = {}) {
   let tick;
   const calls = [];
   const worldFor = trackInstalls(client, {
+    Events,
     log: () => {},
     send(app, list) {
       assert.equal(app, application);
