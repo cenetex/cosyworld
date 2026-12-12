@@ -1788,6 +1788,7 @@ actionPanel = createActionPanel({
   showItemView,
   uncover,
   choiceKey: () => dialogueStack.choiceKey(),
+  stow: (id) => choose(id),
 });
 // A line's reveal key, so a line read once stays whole.
 const lineKey = (line, place) =>

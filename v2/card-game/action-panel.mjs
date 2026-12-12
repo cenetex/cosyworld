@@ -16,6 +16,7 @@ import {
   sealedReason,
 } from "./cards.mjs";
 import { theName } from "./combat-beats.mjs";
+import { rootHolder } from "./world/items.mjs";
 import {
   createRevealPainter,
   createTextReveal,
@@ -109,6 +110,7 @@ export function createActionPanel({
   showItemView,
   uncover,
   choiceKey,
+  stow = () => {},
 }) {
   let actionMessage;
   let borrowedBeat = null;
@@ -732,6 +734,28 @@ export function createActionPanel({
       row.append(why);
       cardTapHint(why, openingBox ? PACK_REVEAL_ONE : shownText(lockShown.status));
     }
+    // A carried item with no play of its own is held in hand: the bar says
+    // so, and its one button puts the item away.
+    const held =
+      noPlay &&
+      !row.childElementCount &&
+      selected.length === 1 &&
+      things[selected[0]] &&
+      rootHolder(world, selected[0]) === actor
+        ? selected[0]
+        : null;
+    if (held) {
+      const button = node("button", "Stow", "card-primary");
+      button.type = "button";
+      button.dataset.stow = held;
+      button.disabled = selectionBlocked();
+      button.title = shownText(`Stow ${theName(held)}`);
+      button.onclick = () => {
+        if (performance.now() - heldAt < TAP_GUARD_MS) return;
+        stow(held);
+      };
+      row.append(button);
+    }
     for (const [reason, kind] of [
       [asleep, "asleep"],
       [crowded, "carry"],
@@ -750,7 +774,11 @@ export function createActionPanel({
       row.childElementCount === 1 &&
       !row.firstElementChild.dataset.blocked &&
       !lockShown?.accept &&
-      (only || packAsk || openingBox || row.firstElementChild.dataset.look)
+      (only ||
+        packAsk ||
+        openingBox ||
+        row.firstElementChild.dataset.look ||
+        row.firstElementChild.dataset.stow)
     ) {
       const button = row.firstElementChild,
         label = playButtonLabel(button);
@@ -760,7 +788,9 @@ export function createActionPanel({
           ? PACK_REVEAL_ONE
           : packAsk
             ? shownText(packAsk.label)
-            : actionTapVerb(only, label),
+            : button.dataset.stow
+              ? "Stow"
+              : actionTapVerb(only, label),
         only?.label === "Wake" ? sentence : label,
       );
     } else if (lockShown?.accept) {
