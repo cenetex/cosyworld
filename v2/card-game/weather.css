@@ -393,3 +393,19 @@ body:not([data-dream-reading]) .stage:not([data-place-covered="true"]) > .stage-
 .stage[data-blind] > :is(.combat-caption, #keystone-coordinates) {
   z-index: 6;
 }
+
+/* Contact at the floor stays with the feet as the speaker leans. */
+.stage:not([data-blind], [data-place-covered="true"]) .portrait:not(
+  [aria-hidden="true"], [data-pose="sleep"], :has(img[data-shade])
+)::before,
+.stage:not([data-blind], [data-place-covered="true"]) .floor-item::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 92% 12% -1%;
+  background: radial-gradient(ellipse closest-side, #140f12ab, #150e185c 46%, transparent);
+  transform: translateX(var(--shadow-offset, 0%));
+}
+.stage:not([data-blind], [data-place-covered="true"]) .floor-item::before {
+  inset: 83% 7% -4%;
+}
