@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createWorld, legalActions, validateWorld } from "../v2/card-game/world.mjs";
+import { questTerms } from "../v2/card-game/want.mjs";
 import { assistOffers, levelQuest } from "../v2/card-game/world/level-quest.mjs";
 import { arcanaLevel, MAX_QUESTS, STARTER } from "../v2/card-game/world/arcana-record.mjs";
 import { act, reload } from "./helpers/play.mjs";
@@ -10,6 +11,7 @@ function atPond(questCount = 3) {
   const player = s.actors.vale;
   player.place = "pond";
   player.visited = [...new Set([...player.visited, "pond"])];
+  s.actors.moth.trust.vale = 1;
   player.arcana = { proved: [], did: [], questCount, readings: 0 };
   s.items.oil.holder = "vale";
   return s;
@@ -34,9 +36,43 @@ describe("one level quest per traveler", () => {
     const paused = reload(act(assist(again, station), "unassist"));
     expect(paused.turn).toBe(again.turn);
     expect(levelQuest(paused)).toEqual(levelQuest(again));
-    const back = walk(paused, assistOffers(paused).find(o => o.kind === "route").want.target);
+    const back = walk(paused, "behind-station");
     expect(levelQuest(back).seals).toBe(1);
     expect(assistOffers(back).some(o => o.source === "oil")).toBe(false);
+  });
+
+  it("credits one return per issuer and level, never at pickup, on departure or by waiting", () => {
+    const home = walk(atPond(), station);
+    const taken = reload(assist(home, station));
+    const want = { kind: "place", target: station, from: "quest:place:station" };
+    const pending = { seals: 0, locked: true, assist: { kind: "route", source: station, want } };
+    expect(levelQuest(taken)).toMatchObject(pending);
+    const waited = act(taken, "wait");
+    expect(levelQuest(waited)).toMatchObject(pending);
+    const away = reload(walk(waited, "behind-station"));
+    expect(levelQuest(away)).toMatchObject(pending);
+    const back = reload(walk(act(away, "wait"), station));
+    expect(levelQuest(back)).toMatchObject({ seals: 1, locked: true, assist: null });
+    expect(back.actors.vale.levelQuest.earned).toEqual([questTerms(want)]);
+    expect(assistOffers(back).some(o => o.source === station)).toBe(false);
+    expect(levelQuest(act(back, "wait")).seals).toBe(1);
+  });
+
+  it("honors old outbound saves on return, including overlapping older receipts", () => {
+    for (const overlap of [false, true]) {
+      const s = assist(walk(atPond(overlap ? 4 : 3), station), station);
+      const { earned, assist: route } = s.actors.vale.levelQuest;
+      const receipt = questTerms(route.want);
+      if (overlap) earned.push(receipt);
+      route.want.target = "behind-station";
+      const legacy = reload(s);
+      expect(levelQuest(legacy).assist.want.target).toBe(station);
+      const away = reload(walk(legacy, "behind-station"));
+      expect(levelQuest(away).seals).toBe(earned.length);
+      const back = reload(walk(away, station));
+      expect(levelQuest(back)).toMatchObject({ seals: earned.length + 1, assist: null });
+      expect(back.actors.vale.levelQuest.earned).toContain(receipt);
+    }
   });
 
   it("unlocks with the final seal and takes a separate action to finish the level", () => {

@@ -2,7 +2,7 @@ import { controlledByHuman, currentActor, humanAvatar } from "../human-cast.mjs"
 import { usedUp } from "../item-use.mjs";
 import { departureWaits, entityActive } from "../pack-registry.mjs";
 import { isCourse } from "../pack-transport.mjs";
-import { crossingBetween, runHash } from "../pack-rules.mjs";
+import { crossingBetween } from "../pack-rules.mjs";
 import { closedAny, heldOf, lostOf, newWant, questMet, sameQuest } from "../want.mjs";
 import { places, things } from "./catalog.mjs";
 import { exits } from "./geography.mjs";
@@ -21,14 +21,21 @@ export function walkTargets(s, actor) {
   });
 }
 
+// Check only when offering new help. A journey can outlast the trust that opened it.
+export function hasResidentTrust(s, actor = currentActor(s)) {
+  return Object.keys(s.actors).some(id =>
+    s.actors[id].trust?.[actor] >= 1 && !humanAvatar(id) && entityActive(s, id));
+}
+
 export function sourceOffers(s, actor = currentActor(s)) {
   const player = s.actors[actor];
-  if (!player || (actor !== currentActor(s) && !controlledByHuman(s, actor))) return [];
+  if (!player || (actor !== currentActor(s) && !controlledByHuman(s, actor)) ||
+      !hasResidentTrust(s, actor)) return [];
   const here = player.place, offers = [], reads = {};
   const route = (from, to) => routeBetween(s, from, to, actor, reads);
   const available = (item) => s.items[item] && !usedUp(s, item) && entityActive(s, item);
   const add = (kind, source, want) => {
-    if (lostOf(s, want) || questMet(s, actor, want) ||
+    if (lostOf(s, want) || (kind !== "route" && questMet(s, actor, want)) ||
         heldOf(player).some((w) => sameQuest(w, want)) ||
         offers.some((o) => sameQuest(o.want, want))) return;
     const type = kind === "avatar" ? "resident" : kind === "route" ? "place" : kind;
@@ -62,11 +69,7 @@ export function sourceOffers(s, actor = currentActor(s)) {
       if (route(here, at) && route(at, here)) add("place", here, place.want);
     }
   }
-  // Level receipts, rather than lifetime quest closures, govern repeat walks.
-  if (!offers.some((o) => o.kind === "place")) {
-    const score = (id) => runHash(s, `assist:${actor}:${here}:${id}`);
-    for (const to of walkTargets(s, actor).sort((a, b) => score(a) - score(b)))
-      add("route", here, newWant("place", to, s.turn));
-  }
+  if (!offers.some((o) => o.kind === "place") && walkTargets(s, actor).some(to => route(to, here)))
+    add("route", here, newWant("place", here, s.turn));
   return offers;
 }

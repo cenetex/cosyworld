@@ -12,21 +12,27 @@ it("binds a shared assist to its source and rejects stale plays after setting it
     save: encodeSave(createWorld({ opening: false })),
   });
   const vale = world.actors.vale;
-  vale.place = "pond";
-  vale.visited.push("pond");
+  vale.place = "station";
   vale.arcana = { proved: [], did: [], questCount: 1, readings: 0 };
 
+  world.actors.mara.trust.vale = 2;
+  vale.trust.moth = 2;
+  world.actors.moth.trust.mara = 2;
+  const locked = dispatchShared({ op: "view", world, actor: "vale" });
+  expect(locked.actions.some(a => a.kind === "assist")).toBe(false);
+  expect(play(world, "assist:vale::station").ok).toBe(false);
+  world.actors.moth.trust.vale = 1;
   const { actions } = dispatchShared({ op: "view", world, actor: "vale" });
-  const offers = actions.filter((a) => a.kind === "assist" && a.target === "pond");
+  const offers = actions.filter((a) => a.kind === "assist" && a.target === "station");
   expect(offers).toHaveLength(1);
   const [offer] = offers;
-  expect(offer.key).toBe("assist:vale::pond");
+  expect(offer.key).toBe("assist:vale::station");
   expect(play(world, "assist:vale::missing").ok).toBe(false);
 
   const helping = play(world, offer.key);
   expect(helping.ok).toBe(true);
   expect(helping.world.actors.vale.levelQuest.assist).toMatchObject({
-    kind: "route", source: "pond", want: { kind: "place" },
+    kind: "route", source: "station", want: { kind: "place", target: "station" },
   });
   expect(play(helping.world, offer.key).ok).toBe(false);
   const aside = helping.actions.find((a) => a.kind === "unassist");
@@ -41,6 +47,16 @@ it("binds a shared assist to its source and rejects stale plays after setting it
   const stale = play(released.world, aside.key);
   expect(stale.ok).toBe(false);
   expect(stale.world.revision).toBe(released.world.revision);
+
+  const taken = play(released.world, offer.key);
+  taken.world.actors.moth.trust.vale = 0;
+  const away = play(taken.world, taken.actions.find(a => a.kind === "move" && a.target === "behind-station"));
+  expect(away.ok, away.error).toBe(true);
+  expect(away.world.actors.vale.arcana.questCount).toBe(1);
+  const back = play(away.world, away.actions.find(a => a.kind === "move" && a.target === "station"));
+  expect(back.ok, back.error).toBe(true);
+  expect(back.world.actors.vale.arcana.questCount).toBe(2);
+  expect(back.world.actors.vale.levelQuest.assist).toBeUndefined();
 });
 
 it("retires a shared request for both players and only awards its helper", () => {

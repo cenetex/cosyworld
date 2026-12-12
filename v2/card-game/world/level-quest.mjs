@@ -1,5 +1,3 @@
-// One level objective per traveler. The old triangular quest total is the
-// authority for earned seals, including partial levels in older saves.
 import { currentActor, controlledByHuman, humanAvatar, humanAvatarIds } from "../human-cast.mjs";
 import { LEVEL_CAP, maddened } from "../level-tiers.mjs";
 import { entityActive } from "../pack-registry.mjs";
@@ -14,8 +12,36 @@ import { routeBetween } from "./routing.mjs";
 import { offerId } from "./offers.mjs";
 
 function destination(s, actor, level) {
-  const choices = walkTargets(s, actor).sort();
-  if (!choices.length) return s.actors[actor].place;
+  const start = s.actors[actor].place;
+  const first = walkTargets(s, actor);
+  if (!first.length) return start;
+
+  // Explore reciprocal walks with the traveler’s own lamp, guide and pack rules.
+  const traveler = { ...s.actors[actor] };
+  const projected = { ...s, actors: { ...s.actors, [actor]: traveler } };
+  const ways = new Map([[start, first]]);
+  function walks(place) {
+    if (!ways.has(place)) {
+      traveler.place = place;
+      ways.set(place, walkTargets(projected, actor));
+    }
+    return ways.get(place);
+  }
+  const seen = new Set([start]);
+  let choices = [start];
+  for (let distance = 0; distance < Math.ceil(level / 3); distance++) {
+    const next = [];
+    for (const here of choices)
+      for (const to of walks(here)) {
+        if (seen.has(to) || !walks(to).includes(here)) continue;
+        seen.add(to);
+        next.push(to);
+      }
+    if (!next.length) break;
+    choices = next;
+  }
+  if (choices[0] === start) choices = first;
+  choices.sort();
   return choices[runHash(s, `level-quest:${actor}:${level}`) % choices.length];
 }
 
@@ -24,6 +50,12 @@ function sealsOf(a, completed) {
   const count = a.arcana?.questCount;
   return count === undefined ? Math.min(completed, a.arcana?.calls ?? 0) :
     Math.max(0, count - questThreshold(completed));
+}
+
+// Older saves name the outbound stop. The issuer is always the return goal.
+function activeAssist(assist) {
+  if (assist?.kind !== "route" || assist.want.target === assist.source) return assist ?? null;
+  return { ...assist, want: { ...assist.want, target: assist.source } };
 }
 
 export function levelQuest(s, actor = currentActor(s)) {
@@ -36,7 +68,7 @@ export function levelQuest(s, actor = currentActor(s)) {
   const saved = a.levelQuest?.level === level ? a.levelQuest : null;
   const target = required ? saved?.target ?? destination(s, actor, level) : null;
   const root = target ? newWant("place", target, saved?.since ?? 0) : newWant("connect", CONNECT_TARGET, 0);
-  return { level, required, seals, locked: seals < required, atGoal: a.place === target, root, assist: saved?.assist ?? null };
+  return { level, required, seals, locked: seals < required, atGoal: a.place === target, root, assist: activeAssist(saved?.assist) };
 }
 
 export function assistOffers(s, actor = currentActor(s)) {
@@ -71,6 +103,7 @@ export function changeAssist(s, actor, action, log) {
 
 function stillOpen(s, assist) {
   const { kind, source, want } = assist;
+  if (kind === "route") return entityActive(s, source);
   if (!entityActive(s, source) || lostOf(s, want)) return false;
   if (kind === "avatar") {
     const owner = s.actors[source];
@@ -78,11 +111,10 @@ function stillOpen(s, assist) {
     return Boolean(live && sameQuest(live, want));
   }
   if (kind === "place") return s.placeCard?.[source] === want.step.items[0];
-  return entityActive(s, kind === "route" ? want.target : want.step.at);
+  return entityActive(s, want.step.at);
 }
 
-// Avatar and place completions pass through the existing world credit path.
-// Walking a route or carrying an item home is personal to this traveler.
+// Avatar and place requests settle through world credit. Routes and carried items settle here.
 export function settleLevelQuest(before, s, actor, api, log, action) {
   const prev = levelQuest(before, actor);
   // The same request may be on several travelers’ cards at a shared table.
@@ -99,14 +131,17 @@ export function settleLevelQuest(before, s, actor, api, log, action) {
   if (current?.level !== prev.level) { delete a.levelQuest; return; }
   if (!current.required) return;
   const record = remember(s, actor, prev);
-  const assist = record.assist;
+  const assist = current.assist;
   if (assist) {
     const { kind, want } = assist;
-    if (moved && (kind === "route" || (kind === "item" && rootHolder(s, assist.source) === actor)) &&
-        questMet(s, actor, want)) {
+    const returning = kind === "route" && action.kind === "move";
+    const carrying = kind === "item" && rootHolder(s, assist.source) === actor;
+    if (moved && (returning || carrying) && questMet(s, actor, want)) {
       if (kind === "item") closeQuest(a, want, s.turn);
       api.log(actor, want, assist.source);
-      earnSeal(s, actor, want);
+      // Preserve a legacy receipt if an earlier walk already claimed this place.
+      if (returning && !record.earned.includes(questTerms(want))) record.assist = assist;
+      earnSeal(s, actor, record.assist.want);
     } else if (!stillOpen(s, assist)) delete record.assist;
   }
   const waited = action.kind === "wait" && !action.sleep && !action.guards;
@@ -154,5 +189,5 @@ export function validLevelQuest(s, actor) {
   if (!Object.hasOwn(places, source) || want.kind !== "place") return false;
   return kind === "place" ? want.target === source && want.step?.verb === "lay" &&
     want.step.items.length === 1 && things[want.step.items[0]]?.holder === source :
-    kind === "route" && !want.step && Object.hasOwn(places, want.target) && source !== want.target;
+    kind === "route" && !want.step && Object.hasOwn(places, want.target);
 }

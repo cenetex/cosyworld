@@ -9,6 +9,7 @@ const world = createWorld({ seed: 17 });
 world.actors.vale.place = "pond";
 world.actors.vale.visited.push("pond");
 world.actors.vale.arcana = { proved: [], did: [], questCount: 3, readings: 0 };
+world.actors.moth.trust.vale = 1;
 world.items.oil.holder = "vale";
 
 const output = new URL("../../output/quest/", import.meta.url);
@@ -60,14 +61,23 @@ try {
     assert.equal((await saved()).actors.vale.arcana.questCount, 3);
     await revealOpening(page);
     await clearSelection(page);
-    await openRequest("pond", "Black pond");
+    const walk = async (target) => {
+      await selectCard(page, target);
+      await readyActionButton(page, "move").click();
+      await page.waitForFunction(([k, to]) => JSON.parse(localStorage.getItem(k)).actors.vale.place === to, [key, target]);
+      await revealOpening(page);
+      await clearSelection(page);
+    };
+    await walk("station");
+    await openRequest("station", "Empty station");
     await assist.click();
-    await page.waitForFunction(k => JSON.parse(localStorage.getItem(k)).actors.vale.levelQuest?.assist?.source === "pond", key);
+    await page.waitForFunction(k => JSON.parse(localStorage.getItem(k)).actors.vale.levelQuest?.assist?.source === "station", key);
     const route = (await saved()).actors.vale.levelQuest.assist;
     assert.equal(route.kind, "route");
     await revealOpening(page);
-    await selectCard(page, route.want.target);
-    await readyActionButton(page, "move").click();
+    await walk("behind-station");
+    assert.equal((await saved()).actors.vale.arcana.questCount, 3);
+    await walk(route.want.target);
     await page.waitForFunction(k => JSON.parse(localStorage.getItem(k)).actors.vale.arcana.questCount === 4, key);
     assert.equal((await saved()).actors.vale.levelQuest.assist, undefined);
     assert.deepEqual(errors, []);

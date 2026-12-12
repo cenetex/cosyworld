@@ -86,6 +86,7 @@ it("offers no Accept and levels the place when the thing is laid there", () => {
 
 it("a selected place assist stays active through pickup and pays one seal on return", () => {
   let s = scarfAway();
+  s.actors.moth.trust.vale = 1;
   s.actors.vale.arcana = { proved: [], did: [], questCount: 3, readings: 0 };
   delete s.actors.vale.levelQuest;
   s = act(s, "assist", { target: STATION });

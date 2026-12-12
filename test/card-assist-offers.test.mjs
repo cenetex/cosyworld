@@ -1,14 +1,28 @@
 import { describe, expect, it } from "vitest";
 import { createWorld, legalActions } from "../v2/card-game/world.mjs";
-import { sourceOffers } from "../v2/card-game/world/assist-offers.mjs";
+import { hasResidentTrust, sourceOffers } from "../v2/card-game/world/assist-offers.mjs";
 import { closedKey, questMet } from "../v2/card-game/want.mjs";
-import { act } from "./helpers/play.mjs";
+import { act, reload } from "./helpers/play.mjs";
 import { questing } from "./helpers/first-quest.mjs";
 import "./helpers/still-cast.mjs";
 
 const from = (s, id) => sourceOffers(s, "vale").find((o) => o.source === id && o.kind !== "route");
 
 describe("assist sources", () => {
+  it("opens help after earning a resident's trust through the first request", () => {
+    let s = createWorld({ opening: false, seed: 17 });
+    s.actors.moth.place = "station";
+    s.items.lamp.holder = "vale";
+    s = act(s, { kind: "talk", target: "moth" });
+    expect(hasResidentTrust(s)).toBe(false);
+    expect(sourceOffers(s)).toEqual([]);
+    s = reload(act(s, { kind: "give", target: "moth", item: "lamp" }));
+    expect(s.actors.vale.arcana.questCount).toBe(1);
+    expect(s.actors.moth.trust.vale).toBe(1);
+    expect(hasResidentTrust(s)).toBe(true);
+    expect(legalActions(s)).toContainEqual(expect.objectContaining({ kind: "assist", target: "station" }));
+  });
+
   it("requires both trust and knowledge of the resident's current request", () => {
     let s = questing(createWorld());
     s.actors.vale.want = null;
@@ -34,6 +48,8 @@ describe("assist sources", () => {
     player.place = "pond";
     expect(from(s, "oil")).toBeUndefined();
     s.items.oil.holder = "vale";
+    expect(from(s, "oil")).toBeUndefined();
+    s.actors.badger.trust.vale = 1;
     const { kind, want } = from(s, "oil");
     expect(kind).toBe("item");
     expect(want).toMatchObject({ from: "quest:item:oil", step: { verb: "bring", at: "station" } });
@@ -54,6 +70,8 @@ describe("assist sources", () => {
     s.actors.vale.place = home;
     s.items[item].holder = "greek-north-gate";
     s.placeCard = { [home]: item };
+    expect(from(s, home)).toBeUndefined();
+    s.actors.moth.trust.vale = 1;
     expect(from(s, home)).toMatchObject({
       kind: "place",
       want: { from: "quest:place:greek-assembly", step: { verb: "lay", items: [item] } },
@@ -63,18 +81,16 @@ describe("assist sources", () => {
     expect(from(s, home)).toBeUndefined();
   });
 
-  it("offers stable, distinct, legal neighboring walks when no place card stands", () => {
+  it("offers one return to the issuer and skips one-way exits", () => {
     const s = createWorld({ opening: false, seed: 31 });
+    s.actors.moth.trust.vale = 1;
     const routes = sourceOffers(s).filter((o) => o.kind === "route");
-    const moves = legalActions(s).filter((a) => a.kind === "move").map((a) => a.target);
-    expect(routes.length).toBeGreaterThan(0);
-    expect(new Set(routes.map((o) => o.want.target)).size).toBe(routes.length);
-    for (const { source, want } of routes) {
-      expect(source).toBe(s.actors.vale.place);
-      expect(want.from).toBe(`quest:place:${source}`);
-      expect(moves).toContain(want.target);
-    }
-    expect(sourceOffers(s).filter((o) => o.kind === "route")).toEqual(routes);
+    expect(routes).toMatchObject([{
+      source: "station", want: { kind: "place", target: "station", from: "quest:place:station" },
+    }]);
     expect(sourceOffers(s, "moth")).toEqual([]);
+    s.actors.vale.place = "pond";
+    expect(legalActions(s).some(a => a.kind === "move" && a.target === "station")).toBe(true);
+    expect(sourceOffers(s).some(o => o.kind === "route")).toBe(false);
   });
 });

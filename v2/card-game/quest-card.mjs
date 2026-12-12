@@ -1,5 +1,5 @@
 // Quest cards and earned tarot rewards read their presentation from the rules.
-import { LEVEL_CAP, levelQuest, CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, tarotCardLevel, landedFateCard } from "./rules.mjs";
+import { LEVEL_CAP, hasResidentTrust, levelQuest, CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, tarotCardLevel, landedFateCard } from "./rules.mjs";
 import { crossings, groupOn, transports, transportScenery } from "./rules.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
@@ -68,7 +68,8 @@ function withRitual(world, actor, cards) {
   });
   return cards;
 }
-// An assist takes the level card’s slot without overwriting older saved wants.
+const routeStep = (world, actor, offer) => offer?.kind === "route"
+  ? { returnTrip: world.actors[actor].place === offer.source ? "leave" : "return" } : {};
 export function playerQuestCards(world, actor = currentActor(world)) {
   const progress = levelQuest(world, actor);
   if (!progress) {
@@ -85,6 +86,8 @@ export function playerQuestCards(world, actor = currentActor(world)) {
   return withRitual(world, actor, [{
     ...questShape(world, actor, want, key, -1),
     level, required, seals, locked, assisting: assist?.source ?? null,
+    ...routeStep(world, actor, assist),
+    ...(locked && !assist && !hasResidentTrust(world, actor) ? { needsTrust: true } : {}),
     atGoal: Boolean(progress.atGoal && !locked && !assist),
   }]);
 }
@@ -99,10 +102,11 @@ export function liveQuestCards(world, tarots, withheld) {
   ];
 }
 
-export function assistCard(world, viewer, { source, want }) {
+export function assistCard(world, viewer, offer) {
+  const { source, want } = offer;
   return {
     ...questShape(world, viewer, want, `offer:${viewer}:${source}:${want.kind}:${want.target}`, -1),
-    offer: source,
+    offer: source, ...routeStep(world, viewer, offer),
   };
 }
 
@@ -168,7 +172,7 @@ export function offerWords(quest, known = () => true) {
     source = from ? `${who} via ${nameOf(from)}` : who,
     said = quest.goal ?? quest;
   if (quest.shipCall) return quest.shipCall.status;
-  if (quest.kind === "item" && quest.offer === quest.target && quest.step?.verb === "bring")
+  if (quest.returnTrip || (quest.kind === "item" && quest.offer === quest.target && quest.step?.verb === "bring"))
     return questCaption(quest, false, null, known);
   if (quest.completed) return `${nameOf(quest.completed.by)} called the ship for ${who}`;
   if (quest.lies) {
@@ -256,6 +260,10 @@ export function questCaption(
   verb = null,
   known = () => true,
 ) {
+  if (quest.returnTrip) {
+    const place = covered || !known(quest.target) ? UNKNOWN.place : nameOf(quest.target);
+    return quest.returnTrip === "leave" ? `Leave and find your way back to ${place}` : `Find your way back to ${place}`;
+  }
   if (quest.seals !== undefined) {
     const level = quest.level ? `Level ${romanLevel(quest.level)} · ` : "";
     if (quest.maxLevel) return `${level}All level quests complete`;
@@ -271,6 +279,7 @@ export function questCaption(
       }
       return questCaption({ ...quest, seals: undefined, level: null }, covered, verb, known);
     }
+    if (quest.needsTrust) return `${level}Locked · ${progress}. Earn trust by bringing someone what they need`;
     const status = quest.locked ? "Locked · Help to unlock" : "Unlocked";
     const objective = quest.kind === "connect"
       ? "Fulfill a request or open a locked box"
@@ -368,7 +377,7 @@ export const questBox = (quest, known = () => true) =>
 // card shows only near or far: never who holds the target or how many moves.
 export const NEAR_MOVES = 2;
 export function questNear(world, quest) {
-  if (!quest.target || quest.kind === "arcanum") return false;
+  if (quest.returnTrip === "leave" || !quest.target || quest.kind === "arcanum") return false;
   const { actor, kind, target } = quest;
   const near = (at) => {
     const moves = at ? questDistance(world, actor, at) : null;
@@ -394,6 +403,7 @@ const STEP_LABELS = {
 };
 export function questVerb(world, quest, covered = false) {
   if (quest.maxLevel) return "Complete";
+  if (quest.returnTrip) return "Return";
   if (quest.atGoal) return "Wait";
   if (quest.kind === "connect" && quest.seals !== undefined) return "Help";
   if (quest.shipCall) return "Ship";

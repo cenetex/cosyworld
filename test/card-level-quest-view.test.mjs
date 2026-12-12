@@ -8,10 +8,11 @@ import { act, reload } from "./helpers/play.mjs";
 import "./helpers/still-cast.mjs";
 
 function atPond(questCount) {
-  const s = createWorld({ opening: false });
+  const s = createWorld({ opening: false, seed: 17 });
   const player = s.actors.vale;
   player.place = "pond";
   player.visited = [...new Set([...player.visited, "pond"])];
+  s.actors.moth.trust.vale = 1;
   player.arcana = { proved: [], did: [], questCount, readings: 0 };
   return s;
 }
@@ -40,15 +41,21 @@ describe("the primary level card", () => {
     expect(pick(s, root)).toBeNull();
   });
 
-  it.each(["oil", "pond"])("takes %s's offer in the same slot and restores the root", (owner) => {
+  it("explains how to unlock requests when no one trusts the traveler", () => {
     const s = atPond(1);
+    s.actors.moth.trust.vale = 0;
+    expect(questCaption(playerQuestCards(s)[0])).toContain("Earn trust");
+  });
+
+  it.each(["oil", "station"])("takes %s's offer in the same slot and restores the root", (owner) => {
+    const s = owner === "oil" ? atPond(1) : act(atPond(1), { kind: "move", target: "station" });
     s.items.oil.holder = "vale";
     const [root] = playerQuestCards(s);
-    const table = tableQuests(s, "vale", ["pond", "oil"]);
+    const table = tableQuests(s, "vale", [owner]);
     const request = table.find((entry) => entry.owner === owner).quest;
-    expect(offerWords(request)).toContain(owner === "oil" ? "Bring Oil flask to" : "Go to");
+    expect(offerWords(request)).toContain(owner === "oil" ? "Bring Oil flask to" : "Leave and find your way back to Empty station");
     const start = pick(s, request);
-    expect(start).toMatchObject({ label: owner === "oil" ? "Help Oil flask" : "Help Black pond", action: { kind: "assist", target: owner }, confirmKey: null });
+    expect(start).toMatchObject({ label: owner === "oil" ? "Help Oil flask" : "Help Empty station", action: { kind: "assist", target: owner }, confirmKey: null });
     const helping = reload(act(s, { key: start.action.key }));
     const shown = notBehindOwners(playerQuestCards(helping), () => table);
     expect(shown).toHaveLength(1);
@@ -58,6 +65,10 @@ describe("the primary level card", () => {
     const caption = questCaption(assist);
     expect(caption).not.toMatch(/Assisting|seals/u);
     expect(questLabel(assist, false, caption)).toContain(`0/1 seals · ${caption}`);
+    if (owner === "station") {
+      const away = act(helping, { kind: "move", target: "behind-station" });
+      expect(questCaption(playerQuestCards(away)[0])).toBe("Find your way back to Empty station");
+    }
     const aside = pick(helping, assist);
     expect(aside).toMatchObject({ label: "Set aside", action: { kind: "unassist" }, confirmKey: null });
     expect(playerQuestCards(act(helping, { key: aside.action.key }))).toEqual([root]);
