@@ -8,6 +8,7 @@ import { consume } from "./pack-items.mjs";
 import { entityActive, entityEnabled, packThings } from "./pack-registry.mjs";
 import { nameOf } from "./world/catalog.mjs";
 import { giveUpForGood } from "./world/for-good.mjs";
+import { restsAt } from "./world/home.mjs";
 import { itemPlace, rootHolder } from "./world/items.mjs";
 
 const fuelOf = (id) => {
@@ -55,17 +56,23 @@ export function refuelCarried(s, addLog) {
     });
   }
 }
+const restedBy = (s, previousTurn, place) =>
+  Object.keys(s.actors).some((id) =>
+    restsAt(id, place) &&
+    [s, previousTurn].some((w) => w.actors[id]?.sleeping?.place === place));
+
 export function settleCarriedFuel(s, addLog, previousTurn = null) {
   settleLamp(s);
   refuelCarried(s, addLog);
   settleLamp(s);
   if (!previousTurn || !isNight(previousTurn) || isNight(s) ||
-      !forest.things.oil?.besideDryLampAtDawn || !lampDry(s) ||
+      !forest.things.oil?.besideRestingLampAtDawn ||
       !entityActive(s, "lamp") || !entityEnabled(s, "oil")) return;
   const place = itemPlace(s, "lamp");
-  if (s.items.oil.holder === place || !entityActive(s, place)) return;
+  if (s.items.oil.holder === place || rootHolder(s, "oil") === rootHolder(s, "lamp") ||
+      !entityActive(s, place) || !restedBy(s, previousTurn, place)) return;
   s.items.oil.holder = place;
-  const text = "At dawn, the Oil flask appears beside the dry Lamp.";
+  const text = "At dawn, the Oil flask appears beside the Lamp.";
   s.items.oil.history = [...s.items.oil.history, `Turn ${s.turn}: ${text}`].slice(-12);
   addLog(s, "World", text, { kind: "narration", itemId: "oil", locationId: place });
 }

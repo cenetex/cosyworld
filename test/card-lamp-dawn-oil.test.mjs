@@ -8,66 +8,93 @@ import { act, legal, reload } from "./helpers/play.mjs";
 
 const dawn = DAYLIGHT_TURNS * 2;
 const place = "greek-battlefield";
+const sanctuary = "greek-sanctuary";
 const plainWait = a => a.kind === "wait" && !a.sleep && !a.guards;
 const arrivals = world => world.log.filter(e => e.itemId === "oil" && e.text.includes("At dawn"));
 
-function beforeDawn(holder = "vale", rooms = 0) {
+function beforeDawn(holder = "vale", rooms = 0, at = place) {
   const world = createWorld({ seed: 23, packScopes: { "greek-drama": "full" } });
   world.turn = world.revision = dawn - 1;
-  world.actors.vale.place = place;
+  world.actors.vale.place = at;
   world.actors.vale.heldItem = null;
   world.items.oil.holder = "station";
-  Object.assign(world.items.lamp, { holder, fuel: rooms * 4, fuelRooms: rooms, fuelPlace: place, fuelVisit: true, lit: false });
+  Object.assign(world.items.lamp, { holder, fuel: rooms * 4, fuelRooms: rooms, fuelPlace: at, fuelVisit: true, lit: false });
   return world;
 }
+const restUntilDawn = world => {
+  world.turn = world.revision = dawn - 3;
+  world = act(world, plainWait);
+  while (world.turn < dawn) world = act(world, a => a.sleep);
+  return world;
+};
+const asleepIn = (world, id, at) => {
+  world.actors[id].place = at;
+  world.actors[id].sleeping = { since: world.turn - 1, place: at, present: [id] };
+};
 
 describe("the Oil flask at dawn", () => {
-  it("leaves one flask to take beside an empty lamp, with an ordinary refill after pickup", () => {
-    let world = act(beforeDawn(), plainWait);
-    expect(world.turn).toBe(dawn);
-    expect(world.items.oil.holder).toBe(place);
+  it("leaves one flask to take beside the Lamp after a rest at a sanctuary, with an ordinary refill after pickup", () => {
+    let world = restUntilDawn(beforeDawn("vale", 0, sanctuary));
+    expect(world.turn).toBeGreaterThanOrEqual(dawn);
+    expect(world.items.oil.holder).toBe(sanctuary);
     expect(world.items.lamp.fuelRooms).toBe(0);
     expect(availableCards(world)).toContain("oil");
-    expect(arrivals(world)).toMatchObject([{ actorId: null, locationId: place, kind: "narration" }]);
+    expect(arrivals(world)).toMatchObject([{ actorId: null, locationId: sanctuary, kind: "narration" }]);
     world = act(reload(world), { kind: "take", item: "oil" });
     expect(world.items.lamp.fuelRooms).toBe(3);
     expect(world.items.oil.holder).toBe("station");
     expect(world.log.filter(e => e.verb === "refuel")).toHaveLength(1);
   });
 
-  it("finds a grounded lamp while its traveler sleeps through dawn", () => {
-    let world = beforeDawn(place);
-    world.actors.vale.place = "attic";
+  it("brings the flask after a sanctuary rest even while the Lamp still has oil", () => {
+    const world = restUntilDawn(beforeDawn("vale", 2, sanctuary));
+    expect(world.items.lamp.fuelRooms).toBe(2);
+    expect(world.items.oil.holder).toBe(sanctuary);
+    expect(arrivals(world)).toHaveLength(1);
+  });
+
+  it("leaves the flask at home after a night away from any sanctuary", () => {
+    const waited = act(beforeDawn(), plainWait);
+    expect(waited.turn).toBe(dawn);
+    expect(waited.items.oil.holder).toBe("station");
+    const slept = restUntilDawn(beforeDawn());
+    expect(slept.turn).toBeGreaterThanOrEqual(dawn);
+    expect(slept.items.oil.holder).toBe("station");
+    expect([...arrivals(waited), ...arrivals(slept)]).toEqual([]);
+  });
+
+  it("finds a grounded lamp only where its traveler rests", () => {
+    const away = beforeDawn(place);
+    away.actors.vale.place = "attic";
+    expect(restUntilDawn(away).items.oil.holder).toBe("station");
+    let world = beforeDawn("attic", 0, "attic");
     world.turn = world.revision = dawn - 3;
     world = act(world, plainWait);
     expect(world.items.oil.holder).toBe("station");
     world = act(world, a => a.sleep);
     expect(world.turn).toBeGreaterThanOrEqual(dawn);
-    expect(world.items.oil.holder).toBe(place);
-    expect(arrivals(world)).toMatchObject([{ turn: dawn, locationId: place }]);
+    expect(world.items.oil.holder).toBe("attic");
+    expect(arrivals(world)).toMatchObject([{ turn: dawn, locationId: "attic" }]);
   });
 
-  it("finds a remote bearer's lamp on deck in a shared world and on replay", () => {
+  it("finds a remote bearer's lamp at a sanctuary in a shared world and on replay", () => {
     const first = dispatchShared({ op: "create", save: encodeSave(beforeDawn()) }).world;
     first.items.lamp.holder = "mara";
-    first.actors.mara.place = "greek-scylla";
+    asleepIn(first, "mara", sanctuary);
     const players = { actor: "vale", claimed: ["vale", "mara"], present: ["vale", "mara"] };
     const run = (world) => dispatchShared({ ...players, op: "play", world, action: legal(world, plainWait).key });
     const result = run(first);
     expect(result.ok, result.error).toBe(true);
-    expect(result.world.items.oil.holder).toBe("greek-scylla");
+    expect(result.world.items.oil.holder).toBe(sanctuary);
     expect(run(JSON.parse(JSON.stringify(first))).world).toEqual(result.world);
     expect(arrivals(result.world)).toHaveLength(1);
   });
 
-  it("keeps fueled, stowed and covered lamps from calling the flask", () => {
-    const world = beforeDawn("vale", 2);
-    world.actors.vale.place = "station";
-    world.items.cloth.holder = "lamp";
-    world.items.oil.holder = "attic";
-    const next = act(world, plainWait);
-    expect(next.items.lamp.fuelRooms).toBe(2);
-    expect(next.items.oil.holder).toBe("attic");
+  it("keeps a flask its traveler already carries", () => {
+    const world = beforeDawn("vale", 2, sanctuary);
+    world.items.oil.holder = "vale";
+    const next = restUntilDawn(world);
+    expect(next.items.oil.holder).toBe("vale");
     expect(arrivals(next)).toEqual([]);
   });
 
@@ -94,16 +121,17 @@ describe("the Oil flask at dawn", () => {
   });
 
   it("brings oil on the next dawn after importing an old dry fuel gauge", () => {
-    const old = beforeDawn();
+    const old = beforeDawn("vale", 0, sanctuary);
     for (const key of ["fuelRooms", "fuelVisit", "fuelPlace"]) delete old.items.lamp[key];
     const loaded = decodeSave(JSON.stringify(old));
     expect(loaded.items.oil.holder).toBe("station");
-    expect(act(loaded, plainWait).items.oil.holder).toBe(place);
+    expect(restUntilDawn(loaded).items.oil.holder).toBe(sanctuary);
   });
 
   it("settles the hand and the dispute when the old holder was defending the flask", () => {
     const world = beforeDawn("attic");
     world.actors.vale.place = world.actors.keeper.place = "station";
+    asleepIn(world, "moth", "attic");
     world.items.oil.holder = "keeper";
     world.actors.keeper.heldItem = "oil";
     const fighters = value => ({ vale: value, keeper: value });
@@ -120,11 +148,11 @@ describe("the Oil flask at dawn", () => {
   });
 
   it("leaves the flask alone when the lamp is out of play", () => {
-    const world = beforeDawn();
+    const world = beforeDawn("vale", 0, sanctuary);
     world.items.oil.holder = "behind-station";
     expect(giveUpForGood(world, "lamp")).toBe(true);
     validateWorld(world);
-    const next = act(world, plainWait);
+    const next = restUntilDawn(world);
     expect(next.items.oil.holder).toBe("behind-station");
     expect(arrivals(next)).toEqual([]);
   });
