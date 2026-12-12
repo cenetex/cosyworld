@@ -1,5 +1,5 @@
 {
-  "version": "a68931ae971cb8377f061f5d219207dac2da6d72ea44a5884fd426097a98cd71",
+  "version": "0264bd291dec9c5a666727772090192aa1e3e7c5378d2ca1a54213c89e27c846",
   "tracks": [
     {
       "file": "agora-1.mp3",
@@ -270,6 +270,12 @@
       "title": "Faint Hope",
       "sourceHash": "67648d54c0ceefd1911079f5f842663f6c0cd4f5dc7da309807e4e63a4b1213d",
       "durationMs": 213200
+    },
+    {
+      "file": "tarot-22-cards.mp3",
+      "title": "22 Cards; I'll Read For You",
+      "sourceHash": "10e1be543299bf1ce88278aa0357ad1b07ee54cf6bed36751e3f67568d992233",
+      "durationMs": 278856
     },
     {
       "file": "title-attic-lamp.mp3",

@@ -11,9 +11,12 @@ const from = (s, id) => sourceOffers(s, "vale").find((o) => o.source === id && o
 describe("assist sources", () => {
   it("opens help after earning a resident's trust through the first request", () => {
     let s = createWorld({ opening: false, seed: 17 });
-    s.actors.moth.place = "station";
+    s.actors.vale.place = s.actors.moth.place = "pond";
+    s.actors.vale.visited.push("pond");
     s.items.lamp.holder = "vale";
+    s.actors.vale.heldItem = "lamp";
     s = act(s, { kind: "talk", target: "moth" });
+    expect(s.items.lamp.lit).toBe(true);
     expect(hasResidentTrust(s)).toBe(false);
     expect(sourceOffers(s)).toEqual([]);
     s = reload(act(s, { kind: "give", target: "moth", item: "lamp" }));

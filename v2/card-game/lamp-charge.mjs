@@ -1,4 +1,4 @@
-import { LAMP_ROOM_LIMIT } from "./lamp-room-fuel.mjs";
+import { LAMP_ROOM_LIMIT } from "./rules.mjs";
 
 // One moon per lit room the Lamp's oil still holds: full while it holds it,
 // a crescent once it is spent.

@@ -117,7 +117,7 @@ export {
   questFactId,
 } from "./knowledge.mjs";
 export { questIdeaId } from "./quest-ideas.mjs";
-export { lampRoomFlame } from "./lamp-room-fuel.mjs";
+export { LAMP_ROOM_LIMIT, lampRoomFlame } from "./lamp-room-fuel.mjs";
 export { lampDry, settleLamp } from "./lamp-state.mjs";
 export { learningFacts } from "./learning.mjs";
 export {

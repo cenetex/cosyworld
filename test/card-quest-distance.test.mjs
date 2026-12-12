@@ -18,10 +18,12 @@ function tableFor(id) {
 it.each(humanAvatarIds)("keeps %s’s first request through reload until a rest at home", id => {
   let s = tableFor(id);
   const a = s.actors[id];
-  a.place = s.actors.moth.place = "station";
+  a.place = s.actors.moth.place = "pond";
   a.visited = [...new Set([...a.visited, a.place])];
   s.items.lamp.holder = id;
+  a.heldItem = "lamp";
   s = act(s, { kind: "talk", target: "moth" }, id);
+  expect(s.items.lamp.lit).toBe(true);
   s = reload(act(s, { kind: "give", target: "moth", item: "lamp" }, id));
   expect(levelQuest(s, id)).toMatchObject({ level: 1, pendingRest: true, atGoal: false });
   expect(arcanaLevel(s, id)).toBe(0);
