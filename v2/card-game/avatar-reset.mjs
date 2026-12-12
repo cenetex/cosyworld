@@ -60,6 +60,7 @@ export function resetAvatar(world, id) {
     else delete world.routeKnowledge[id];
   }
   if (world.motives?.grievances?.[id]) world.motives.grievances[id] = [];
+  if (world.motives?.seen?.[id]) delete world.motives.seen[id];
   if (world.invitedPlaces) delete world.invitedPlaces[id];
   if (world.conversations)
     world.conversations = world.conversations.filter(

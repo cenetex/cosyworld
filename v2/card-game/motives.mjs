@@ -8,6 +8,8 @@ import {
 import { grievanceActive } from "./knowledge.mjs";
 import { matchesWantedItem, wantOf } from "./want.mjs";
 import { intrinsicItemValue } from "./world/gems.mjs";
+import { humanAvatarIds } from "./human-cast.mjs";
+import { DAYLIGHT_TURNS } from "./level-tiers.mjs";
 import forest from "./forest.json" with { type: "json" };
 // Personal interests are derived from the shared world. Grievances retain the
 // witnessed incident, so a reload and a later visit preserve the same opinion.
@@ -59,6 +61,52 @@ export function resentment(s, actor, other) {
       .reduce((n, g) => n + g.weight, 0),
   );
 }
+// A thing seen wanted is worth more. A resident who watches someone it
+// trusts ask for, threaten over or bargain for a thing keeps a mark of it
+// for one game day; each wanter seen adds 2, up to 4. The holder watches
+// too, so a thing others want is harder to get, though the one bargaining
+// for it is not counted against itself. A player is never marked.
+export const SEEN_HELD = 6;
+export const SEEN_TURNS = 2 * DAYLIGHT_TURNS;
+export const SEEN_WORTH = 4;
+const shownWant = (a) =>
+  a.kind === "ask" || a.kind === "threaten"
+    ? a.item
+    : a.kind === "trade"
+      ? a.receive
+      : null;
+export function seenWorth(s, actor, item, bargainer = null) {
+  const wanters = new Set(
+    (s.motives?.seen?.[actor] || [])
+      .filter(
+        (m) =>
+          m.item === item &&
+          m.other !== bargainer &&
+          s.turn - m.turn < SEEN_TURNS,
+      )
+      .map((m) => m.other),
+  );
+  return Math.min(SEEN_WORTH, 2 * wanters.size);
+}
+function markSeen(s, a, witnesses) {
+  const item = shownWant(a);
+  if (!item || !s.items[item]) return;
+  for (const id of witnesses) {
+    if (
+      id === a.actor ||
+      !actors.includes(id) ||
+      humanAvatarIds.includes(id) ||
+      (s.actors[id]?.trust?.[a.actor] || 0) < 1
+    )
+      continue;
+    s.motives.seen ??= {};
+    const marks = (s.motives.seen[id] || []).filter(
+      (m) => m.other !== a.actor || m.item !== item,
+    );
+    marks.push({ other: a.actor, item, turn: s.turn });
+    s.motives.seen[id] = marks.slice(-SEEN_HELD);
+  }
+}
 // Situational worth is data: each thing and each person may carry
 // valueRules, read in order. A rule whose facts all hold adds to the
 // value, or sets it outright and ends the reading.
@@ -73,7 +121,7 @@ const valueRules = (actor, item) => [
   ...(forest.things[item]?.valueRules || []),
   ...(forest.people[actor]?.valueRules?.[item] || []),
 ];
-export function valueOf(s, actor, item) {
+export function valueOf(s, actor, item, bargainer = null) {
   let value = Math.max(tastes[actor]?.values[item] ?? 1, intrinsicItemValue(s, item) ?? 1);
   for (const rule of valueRules(actor, item)) {
     if (!rule.when.every((f) => factHolds(s, actor, f))) continue;
@@ -83,11 +131,12 @@ export function valueOf(s, actor, item) {
   // The wanted item is worth more than anything spare.
   const want = s.actors[actor]?.want;
   if (matchesWantedItem(want, item)) value += 6;
+  value += seenWorth(s, actor, item, bargainer);
   return Math.max(1, value) + attachmentValue(s, actor, item);
 }
-function bundleValue(s, actor, item) {
+function bundleValue(s, actor, item, bargainer = null) {
   return (
-    valueOf(s, actor, item) +
+    valueOf(s, actor, item, bargainer) +
     (s.items.cloth.holder === item ? valueOf(s, actor, "cloth") : 0)
   );
 }
@@ -97,7 +146,7 @@ export function tradeDecision(s, requester, give, receive) {
   const favour = Math.min(2, s.actors[seller].trust[requester] || 0);
   const accepted =
     bundleValue(s, seller, give) >=
-    bundleValue(s, seller, receive) +
+    bundleValue(s, seller, receive, requester) +
       (lifeOf(s, seller) ? 0 : 1) +
       premium -
       favour;
@@ -105,9 +154,9 @@ export function tradeDecision(s, requester, give, receive) {
 }
 export function giftDecision(s, giver, item, recipient) {
   const annoyed = resentment(s, giver, recipient);
-  const spare = bundleValue(s, giver, item) <= 3;
-  const favour =
-    s.actors[giver].trust[recipient] > 0 && bundleValue(s, giver, item) <= 6;
+  const worth = bundleValue(s, giver, item, recipient);
+  const spare = worth <= 3;
+  const favour = s.actors[giver].trust[recipient] > 0 && worth <= 6;
   return {
     accepted: !annoyed && !keepReason(s, giver, item) && (spare || favour),
   };
@@ -141,6 +190,7 @@ const grievanceRules = [
 // repeat wakes a dormant or repaired grievance and adds to its strength.
 export function recordReaction(s, a, witnesses, accepted, entry) {
   if (!hasMotives(s)) return;
+  markSeen(s, a, witnesses);
   const incident = `event:${entry.seq}`;
   // The avatar a strike landed on: a guard who stepped in, or the target.
   const struck = entry.targetId ?? a.target;
@@ -285,12 +335,34 @@ export function motiveFacts(s, actor, limit = 6) {
       .map((g) => `Remembered grievance: ${g.reason}`),
   ].filter(Boolean);
 }
+const validSeen = (s, seen) =>
+  seen === undefined ||
+  (seen !== null &&
+    typeof seen === "object" &&
+    !Array.isArray(seen) &&
+    Object.entries(seen).every(
+      ([id, marks]) =>
+        actors.includes(id) &&
+        Array.isArray(marks) &&
+        marks.length <= SEEN_HELD &&
+        marks.every(
+          (m) =>
+            actors.includes(m.other) &&
+            m.other !== id &&
+            typeof m.item === "string" &&
+            m.item.length <= 80 &&
+            Number.isSafeInteger(m.turn) &&
+            m.turn >= 0 &&
+            m.turn <= s.turn,
+        ),
+    ));
 export function validMotives(s) {
   if (s.motives === undefined) return true;
   const m = s.motives;
   return (
     m?.version === 1 &&
     m.questPrograms === undefined &&
+    validSeen(s, m.seen) &&
     Object.keys(m.grievances || {})
       .sort()
       .join() === actors.slice().sort().join() &&
