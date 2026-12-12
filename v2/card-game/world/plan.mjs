@@ -278,10 +278,10 @@ function readPlan(s, actor) {
   const usePrior = social && !controlledByHuman(s, actor) && !awayAvatar(s, actor) &&
     !standoffFor(s, actor) && !(s.peaceUntil[actor] > s.turn) &&
     (!hook.filter || hook.filter(s, actor));
-  const travelAction = usePrior && hook.socialTravel === true &&
-    ["talk", "wait"].includes(selected.action.kind) && officeWant?.kind === "person" &&
-    officeWant.step?.verb === "bring" && !officeWant.step.to && officeWant.step.at &&
-    optionalTrip(s, actor, officeWant, actions);
+  const travelGoal = ["talk", "wait"].includes(selected.action.kind) && officeWant?.kind === "person" &&
+    officeWant.step?.verb === "bring" && !officeWant.step.to && officeWant.step.at;
+  const invitation = travelGoal && optionalTrip(s, actor, officeWant, actions);
+  const travelAction = usePrior && hook.socialTravel === true && invitation;
   const delivering = usePrior && selected.action.kind === "give" &&
     officeWant?.step?.verb === "give" && matchesWantedItem(officeWant, selected.action.item) &&
     selected.action.target === officeWant.step.to;
@@ -293,7 +293,8 @@ function readPlan(s, actor) {
     s,
     actor,
     selected,
-    actions.filter((a) => a.key === selected.action.key || spare(a)),
+    actions.filter((a) => a.key === selected.action.key || (spare(a) &&
+      (!travelGoal || a.kind !== "accompany" || a.key === invitation?.key))),
     usePrior && !delivering ? {
       ...hook,
       travelAction,

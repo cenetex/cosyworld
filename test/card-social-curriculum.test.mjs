@@ -1,3 +1,4 @@
+import { startAttend } from "../v2/card-game/world/dwell.mjs";
 import { describe, expect, it } from "vitest";
 import { decodeSave, encodeSave } from "../v2/card-game/world.mjs";
 import { makeSocialPrior, curriculumFeatures, CURRICULUM_FEATURES, CURRICULUM_FORMAT, socialChecksum } from "../v2/card-game/world/social-prior.mjs";
@@ -53,6 +54,17 @@ describe("expanded social curriculum", () => {
     expect(curriculumFeatures(resumed)).toEqual(x);
     delete w.memories[c.actor].learning;
     expect(curriculumFeatures(resumed)).toEqual(masked);
+  });
+
+  it("keeps a courtesy hold when an invitation resumes with the experiment off", () => {
+    const c = travelCases("train")[5];
+    const w = advance(c.s, {...neutral, filter:(_,id) => id === c.actor,
+      socialPrior:({action}) => action.kind === "talk" ? 4 : 0});
+    expect(w.memories[c.actor].learning.at(-1).goal.kind).toBe("accompany");
+    startAttend(w, c.actor);
+    const next = advance(decodeSave(encodeSave(w)), null);
+    expect(next.actors[c.actor].place).toBe(w.actors[c.actor].place);
+    expect(next.memories[c.actor].learning.at(-1).action.kind).not.toBe("accompany");
   });
 
   it("keeps shadow saves identical and resumes deterministically under the new model", () => {
