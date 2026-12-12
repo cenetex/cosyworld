@@ -16,7 +16,6 @@ import {
   sealedReason,
 } from "./cards.mjs";
 import { theName } from "./combat-beats.mjs";
-import { rootHolder } from "./world/items.mjs";
 import {
   createRevealPainter,
   createTextReveal,
@@ -46,6 +45,7 @@ import {
   people,
   places,
   priorRefusal,
+  rootHolder,
   talkRewardPreview,
   talkRewardTier,
   things,

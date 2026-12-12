@@ -25,7 +25,7 @@ export {
   tarotTierHistory,
 } from "./world/arcana.mjs";
 export { arcanaCards, nameOf, theName, things } from "./world/catalog.mjs";
-export { staysLabel } from "./world/company.mjs";
+export { firstTrust, staysLabel } from "./world/company.mjs";
 export {
   coordinateNarrative,
   coordinateTemperament,
