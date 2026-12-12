@@ -1,3 +1,5 @@
+import { levelOf } from "./want.mjs";
+import { worldLevel } from "./world/world-points.mjs";
 import { aetherShade } from "./world/aether.mjs";
 import { isArcanum } from "./world/arcana-record.mjs";
 import { settleLamp } from "./lamp-state.mjs";
@@ -324,6 +326,7 @@ export function dispatchShared(request) {
         .speakers,
     };
     return response(result.state, {
+      scores: { player: levelOf(result.state, actor), world: worldLevel(result.state).level },
       earnedTierArt: earnedTierArt(world, result.state),
       events: result.state.log.filter((entry) => entry.seq > before),
       ...view(result.state, actor),
