@@ -215,8 +215,10 @@ mod tests {
 
     #[test]
     fn open_after_schema_change_waits_for_the_database_write_turn() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("world.sqlite");
+        let path = std::env::temp_dir().join(format!(
+            "card-store-schema-turn-{}.sqlite",
+            crate::random_hex(12)
+        ));
         let mut c = open(&path).unwrap();
         c.pragma_update(None, "journal_mode", "WAL").unwrap();
         let gate = crate::canonical_journal::sqlite_write_gate(&path);
@@ -229,9 +231,10 @@ mod tests {
             .unwrap();
         let (result, completed) = std::sync::mpsc::channel();
         let (start, started) = std::sync::mpsc::channel();
+        let opening_path = path.clone();
         let opener = std::thread::spawn(move || {
             start.send(()).unwrap();
-            let opened = open_sqlite(&path, Duration::from_millis(1)).map(drop);
+            let opened = open_sqlite(&opening_path, Duration::from_millis(1)).map(drop);
             result.send(opened).unwrap();
         });
         started.recv().unwrap();
@@ -246,6 +249,8 @@ mod tests {
             .unwrap()
             .unwrap();
         opener.join().unwrap();
+        drop(c);
+        let _ = std::fs::remove_file(path);
     }
 
     #[test]
