@@ -409,3 +409,91 @@ body:not([data-dream-reading]) .stage:not([data-place-covered="true"]) > .stage-
 .stage:not([data-blind], [data-place-covered="true"]) .floor-item::before {
   inset: 83% 7% -4%;
 }
+
+/* Each pose supplies its own alpha mask. Light and rim wrap only that
+   silhouette. The held object stays above both layers. */
+.stage:not([data-blind], [data-place-covered="true"], [data-combat])[data-portable-light="true"] {
+  & [data-lit-edge] .portrait-body {
+    isolation: isolate;
+  }
+  & [data-lit-edge] .portrait-body::before,
+  & [data-lit-edge] .portrait-body::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: 0;
+    z-index: 1;
+    transform: scaleX(var(--lit-scale));
+    mask: var(--lit-mask) center bottom / contain no-repeat;
+    mix-blend-mode: screen;
+    opacity: calc(0.32 + 0.68 * var(--light-on));
+    background: radial-gradient(circle 46cqh at var(--lit-at),
+      #ffc5708f, #ff982938 30%, #fb89140d 56%, transparent 76%);
+  }
+  & [data-lit-edge] .portrait-body::after {
+    mix-blend-mode: screen;
+    mask-image: var(--lit-mask), var(--lit-mask);
+    mask-position: center bottom, calc(50% + var(--edge-x)) calc(100% + var(--edge-y));
+    mask-composite: subtract;
+    background: radial-gradient(circle 76cqh at var(--lit-at), #ffe29aeb, #ff9d4292 39%, transparent);
+  }
+  & [data-lit-edge] .portrait-held-item {
+    z-index: 2;
+  }
+}
+
+/* The original Black Pond painting is already moonlit. Keep the far shore
+   legible under the midnight grade and confine reflections to open water. */
+.stage:not([data-blind], [data-combat], [data-place-covered="true"]):has(> #backdrop[data-source="./assets/pond.png"]) {
+  & > #backdrop,
+  & > canvas[data-depth] {
+    filter: var(--weather-light, brightness(1)) brightness(calc(1.24 + var(--moonlight, 0) * 1.08)) saturate(0.95);
+  }
+  & > .stage-figures::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 2%;
+    width: 39%;
+    aspect-ratio: 1.5;
+    z-index: 4;
+    pointer-events: none;
+    background: var(--bank-reeds) left bottom / contain no-repeat;
+    filter: var(--tod-figure) brightness(0.83);
+  }
+  & > .scene-shade {
+    background: linear-gradient(#090e20ad, transparent 19%, #0416330a 60%, #090b1c75);
+  }
+  & > .stage-figures::before {
+    background:
+      radial-gradient(ellipse 41% 9% at 57% 28%, #96ceff42, transparent),
+      radial-gradient(ellipse 32% 6% at 78% 34%, #9acaef24, transparent),
+      radial-gradient(ellipse 59% 23% at 57% 47%, #3264a226, transparent);
+    mix-blend-mode: screen;
+    opacity: 1;
+  }
+  &[data-portable-light="true"] > .scene-shade::after {
+    content: "";
+    position: absolute;
+    left: var(--art-left);
+    top: var(--art-top);
+    width: var(--art-w);
+    height: var(--art-h);
+    clip-path: polygon(16% 42%, 40% 32%, 57% 32%, 67% 36%, 95% 36%, 86% 61%, 60% 69%, 30% 61%);
+    --glint-x: calc((var(--light-x) - 0.04) * var(--art-w));
+    mask: radial-gradient(ellipse 5% 27% at calc(var(--light-x) * 100%) 49%, #000 5%, #000b 48%, transparent);
+    background:
+      var(--water-glints) var(--glint-x) 50% / 8% 38% no-repeat,
+      radial-gradient(ellipse 2.5% 24% at calc(var(--light-x) * 100%) 49%, #ffa63255, transparent);
+    opacity: calc(0.45 + 0.55 * var(--light-on));
+    mix-blend-mode: screen;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-portable-light="true"] > .scene-shade::after {
+    animation: pond-ripples 5s ease-in-out infinite alternate;
+  }
+}
+@keyframes pond-ripples {
+  to { background-position: var(--glint-x) 51%, 0 0; }
+}

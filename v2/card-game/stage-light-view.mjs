@@ -1,3 +1,5 @@
+import { lightCast, waterGlints } from "./stage-light-cast.mjs";
+import { imageUrl } from "./images.mjs";
 import {
   EASE_MS,
   hourOf,
@@ -38,6 +40,7 @@ function apply(stage, light) {
   const state = states.get(stage);
   const props = propPools(stage, state.options);
   state.geometry = JSON.stringify(props);
+  stage.style.setProperty("--moonlight", nightness(light.hour).toFixed(3));
   light.pools = [
     ...props.map((pool) => ({
       ...pool,
@@ -59,6 +62,7 @@ function apply(stage, light) {
 
 // Light follows the rendered prop, including the responsive floor and hand.
 export function portableLampPool(stage) {
+  if (stage.hasAttribute("data-blind") || stage.dataset.placeCovered === "true") return null;
   const lamp = [...stage.querySelectorAll('[data-item="lamp"]')].find(
     (el) =>
       el.dataset.lit === "true" &&
@@ -116,7 +120,9 @@ export function renderStageLight(
       if (state.layoutFrame || !state.options?.lamp) return;
       state.layoutFrame = requestAnimationFrame(() => {
         state.layoutFrame = 0;
-        const geometry = JSON.stringify(propPools(stage, state.options));
+        const props = propPools(stage, state.options);
+        lightCast(stage, props[0]);
+        const geometry = JSON.stringify(props);
         if (geometry !== state.geometry && state.light)
           // Move only the pool. Do not cut an in-flight time-of-day ease.
           apply(stage, { ...state.light });
@@ -150,6 +156,10 @@ export function renderStageLight(
         "data-covered",
         "data-combat-art",
         "data-pose",
+        "data-flip",
+        "data-pip-blending",
+        "data-blind",
+        "data-place-covered",
       ],
     });
     state.layout.observe(document.documentElement, {
@@ -159,6 +169,11 @@ export function renderStageLight(
   }
   if (windows !== (state.options?.windows ?? noWindows))
     paintWindows(stage, windows);
+  if (sky.reeds && !stage.style.getPropertyValue("--bank-reeds")) {
+    stage.style.setProperty("--water-glints", waterGlints());
+    stage.style.setProperty("--bank-reeds", `url("${imageUrl(sky.reeds)}")`);
+  }
+  if (!lamp && state.options?.lamp) lightCast(stage, null);
   state.options = { turn, strength, pools, sky, windows, ease, tint, ambient, lamp, trailDarkness };
   stage.style.setProperty("--trail-darkness", String(trailDarkness));
   state.followLayout();

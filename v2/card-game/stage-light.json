@@ -33,6 +33,7 @@
       ]
     },
     "pond": {
+      "reeds": "assets/staging/pond-reeds.webp",
       "sky": 1,
       "grade": 0.4,
       "depth": {
