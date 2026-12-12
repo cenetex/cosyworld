@@ -294,5 +294,6 @@ export { arcMemories } from "./world/arc-memory.mjs";
 export { grievanceMemories } from "./world/grievance-response.mjs";
 export { questPlan } from "./world/quest-plan.mjs";
 export { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, minorCard } from "./minor-arcana.mjs";
+export { minorChart } from "./world/minor-chart.mjs";
 export { questMinor, memoryMinor, receiptMinor, playMinor } from "./world/minor-quests.mjs";
 export { talkContext } from "./world/aftermath.mjs";

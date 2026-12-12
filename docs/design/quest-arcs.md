@@ -55,9 +55,13 @@ For example, moving alongside Pelasgus is a Knight of Bells when the point is a 
 
 ### How the game reads a card
 
-The [deck](../../v2/card-game/minor-arcana.mjs) holds all 56 questions. The character sheet shows them without looking at any hidden wants. A revealed objective gets a title from its actual terms. The selected Assist, the next play, a witnessed event and a completion receipt can each have a different title. An unsupported or covered objective stays unlabelled.
+The [deck](../../v2/card-game/minor-arcana.mjs) holds all 56 questions. Each traveler starts with an empty chart. The character sheet fills four rows with discoveries and leaves every other cell blank. A revealed objective gets a title from its actual terms. The selected Assist, the next play, a witnessed event and a completion receipt can each have a different title. An unsupported or covered objective stays unlabelled.
 
 At the farmhouse, **Two of Bells** marks competing gifts. **Three of Lamps** marks a shared placement. That distinction travels with the helper’s receipt. A repeated Ask can show **Eight of Bells**. Someone who arrived late may still have an incomplete picture (**Seven of Bells**). An ordinary Talk in front of that person can bring the accounts together (**Three of Bells**). Hearing the objection and leaving on foot can close the pressure (**Nine of Bells**).
+
+The [chart](../../v2/card-game/world/minor-chart.mjs) keeps the first turn of each card on the traveler. It reads committed actions, receipts, completed personal goals and witnessed memories. Inspecting a card, looking at a request and selecting an Assist do not fill a cell. A refused Ask still counts as asking. A refused gift does not count as a delivery. Each player in a shared world keeps their own chart. Older saves can recover entries still recorded in the journal and receipts.
+
+A familiar play can connect to another part of the journey. A player who has already walked back along a route can retrace a path and take a different exit for **Five of Moths**. Coming back to a place where they chose between two gifts can turn up **Six of Bells**. These links depend on the traveler's own recent actions. An entry can survive the loss of the original log, an old receipt or a repaired grievance. No chart entry pays for a level.
 
 The rules read the incident, the audience and the actual play. The title supplies a question. A resident never retaliates because a particular title appeared.
 

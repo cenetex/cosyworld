@@ -155,6 +155,8 @@ describe("who hears the rest of the story", () => {
     const after = result.world;
     expect(after.actors[orestes].trust.vale).toBe(2);
     expect(dispute(after).comparison.viewers).toEqual(["mara"]);
+    expect(after.actors.mara.minorChart["three-of-bells"]).toBe(after.turn);
+    expect(after.actors.vale.minorChart["three-of-bells"]).toBeUndefined();
     expect(grievanceMemories(after, "mara").map(row => row.minor)).toEqual(["three-of-bells"]);
     expect(grievanceMemories(after, "vale").map(row => row.minor)).toEqual(["nine-of-bells"]);
   }, 60_000);

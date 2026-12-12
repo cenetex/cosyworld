@@ -78,16 +78,18 @@ async function personalReturn(name) {
   assert.doesNotMatch(await journal.innerText(), /citizens raise|promised to hear|refused to plan/iu);
   await journal.evaluate(el => el.scrollIntoView({ block: "start" }));
   await page.screenshot({ path: new URL(`journal${suffix}-320.png`, output).pathname });
-  const guide = page.locator(".sheet-minors");
-  await guide.locator(":scope > summary").click();
-  assert.equal(await guide.locator("dd").count(), 56);
-  const groups = guide.locator("details > summary");
-  assert.deepEqual(await groups.allTextContents(), [
-    "Moth · Travel & discovery", "Lamp · Objects & care", "Scarf · Trust & belonging", "Bell · Truth & choices",
-  ]);
-  await groups.last().click();
-  assert.equal(await guide.locator("dd:visible").count(), 14);
-  await guide.locator(":scope > summary").click();
+  const collection = page.getByRole("region", { name: "The Minor Arcana" });
+  const chart = collection.locator(".minor-chart");
+  assert.deepEqual(await chart.locator("tbody th").allTextContents(), ["Moth", "Lamp", "Scarf", "Bell"]);
+  assert.equal(await chart.locator("tbody td").count(), 56);
+  const found = await chart.locator("button").count();
+  assert.ok(found > 0 && found < 56);
+  assert.equal(await chart.locator('td[aria-label="Undiscovered"]:empty').count(), 56 - found);
+  await chart.getByRole("button", { name: "Two of Bells" }).click();
+  assert.match(await collection.locator(".minor-reading").innerText(), /who should it be/);
+  assert.equal(await collection.evaluate(el => el.scrollWidth <= el.clientWidth), true);
+  await collection.evaluate(el => el.scrollIntoView({ block: "center" }));
+  await page.screenshot({ path: new URL(`minor-chart${suffix}-320.png`, output).pathname });
   await journal.locator("summary").click();
   assert.equal(await journal.locator("details li:visible").count(), 2);
   await page.locator('[data-close="history-dialog"]').click();
