@@ -275,7 +275,7 @@
     "@media (max-height: 640px) and (min-width: 701px) | body .dialogue { bottom: calc(var(--dock-height)+4px); padding: 4px 10px }",
     "@media (max-height: 640px) | :root { --card-height: 176px; --card-width: 128px; --dock-height: 144px }",
     "@media (max-height: 740px) | .dialogue { bottom: 7px; padding: 5px 10px }",
-    "@media (max-width: 700px) | #hand:has(>.card-frame[data-pack=\"open\"]) { --fan-overlap: clamp(0px,var(--card-height) * 2 / 3 - 6.625rem,var(--card-height) * 0.2) }",
+    "@media (max-width: 700px) | #hand.showing-pack { --fan-overlap: clamp(0px,var(--card-height) * 2 / 3 - 6.625rem,var(--card-height) * 0.2) }",
     "@media (max-width: 700px) | #settings-screen[data-layout=\"tree\"] #settings-hand { --card-height: 144px; gap: 20px 4px; grid-template-columns: repeat(12,minmax(0,1fr)); padding: 12px 4px }",
     "@media (max-width: 700px) | #settings-screen[data-layout=\"tree\"] .card-frame { grid-column: var(--tree-phone-column) / span var(--tree-phone-span); grid-row: var(--tree-phone-row) }",
     "@media (max-width: 700px) | #settings-screen[data-layout=\"tree\"] .card-frame[data-ancestor=\"true\"] { --card-height: 106px }",

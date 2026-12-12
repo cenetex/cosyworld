@@ -1752,7 +1752,7 @@ body .cast[data-count] {
   .hand {
     --fan-overlap: calc(var(--card-height) * 0.2);
   }
-  #hand:has(> .card-frame[data-pack="open"]) {
+  #hand.showing-pack {
     --fan-overlap: clamp(0px, var(--card-height) * 2 / 3 - 6.625rem, var(--card-height) * 0.2);
   }
   body .cast {

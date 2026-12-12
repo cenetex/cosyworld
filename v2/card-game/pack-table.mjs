@@ -41,12 +41,14 @@ export function createPackTable({
   // Reveal all), Done (settle back). The page only wires them to the card
   // table; pack-opening.mjs decides everything else.
   function packSync(cards, shut) {
-    return pack.sync(cards.filter((id) => !shut.has(id)), {
+    const changed = pack.sync(cards.filter((id) => !shut.has(id)), {
       unturned: cardIsCovered,
       kindOf: packKind,
       holderOf: packHolder,
       allowed: !isSaveBlocked() && !isPipPrelude() && !isTitleShowing(),
     });
+    hand?.classList.toggle("showing-pack", ["open", "running", "turned"].includes(pack.state));
+    return changed;
   }
   const packHand = (cards) =>
     packOrder(cards, pack.ids, packHolder);

@@ -554,10 +554,11 @@ const besideHolder = (page, item, holder) =>
         hidden: frame.hidden,
         pressed: frame.querySelector(".card").getAttribute("aria-pressed"),
         grouped: lead === owner,
+        request: shown.some(f => f.dataset.questId === `offer:${holder}`),
         between: shown.filter((f) => {
           const left = f.getBoundingClientRect().left;
           return f !== frame && f !== owner && left > base.left && left < box.left;
-        }).length,
+        }).map(f => f.dataset.questId ?? f.querySelector(".card")?.dataset.card),
         right: box.left - base.left,
         drop: Math.abs(box.top - base.top),
         height: base.height,
@@ -571,7 +572,8 @@ const lies = async (page, item, holder, step, { settled = true } = {}) => {
   assert.equal(at.pack, null, `${step}: the card has left the pack`);
   assert.equal(at.grouped, true, `${step}: the card lies in its holder's stack in the hand`);
   if (at.hidden || !settled) return at;
-  assert.equal(at.between, 0, `${step}: no other card lies between the holder and the card`);
+  assert.deepEqual(at.between, at.request ? [`offer:${holder}`] : [],
+    `${step}: only the holder’s own request can sit before the held card`);
   assert.ok(at.right > 0, `${step}: the card lies after its holder`);
   assert.ok(at.drop < at.height / 2, `${step}: the card lies in its holder's row`);
   return at;
@@ -613,6 +615,7 @@ for (const [width, motion] of [
   await tapCard(page.locator('#hand [data-pack="closed"]:not([hidden]) > .card'));
   await page.waitForFunction(() => document.querySelectorAll('#hand [data-pack="open"]').length > 1);
   await page.waitForTimeout(900);
+  assert.equal(await page.locator("#hand.showing-pack").count(), 1);
   await turnAndChoose(page, item);
   await page.evaluate(({ item, travelMs, signature }) => {
     const animate = Element.prototype.animate, motions = [];
