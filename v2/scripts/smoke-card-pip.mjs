@@ -47,8 +47,8 @@ async function walkToGivenLamp(browser, base) {
   for (const id of ["attic", "lamp"]) {
     await choose(id);
     await buttonReads(/new card unlocked/iu);
-    await button.first().click();
-    await page.waitForFunction((id) => document.querySelector(`#hand [data-card="${id}"]`)?.dataset.unrevealed === "false", id);
+    await press(() => page.waitForFunction((id) =>
+      document.querySelector(`#hand [data-card="${id}"]`)?.dataset.unrevealed === "false", id, { timeout: 1500 }));
   }
   const travel = async (place, name) => {
     await page.keyboard.press("Escape");
@@ -56,8 +56,8 @@ async function walkToGivenLamp(browser, base) {
     await choose(place);
     if ((await page.locator(`#hand [data-card="${place}"]`).getAttribute("data-unrevealed")) === "true") {
       await buttonReads(/new card unlocked/iu);
-      await button.first().click();
-      await page.waitForFunction((id) => document.querySelector(`#hand [data-card="${id}"]`)?.dataset.unrevealed === "false", place);
+      await press(() => page.waitForFunction((id) =>
+        document.querySelector(`#hand [data-card="${id}"]`)?.dataset.unrevealed === "false", place, { timeout: 1500 }));
     }
     await buttonReads(new RegExp(`(goes|carries the Lamp) to ${name}`, "iu"));
     await press(() => page.waitForFunction((name) => document.getElementById("place-title")?.textContent === name, name, { timeout: 2500 }));
