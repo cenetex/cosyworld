@@ -68,7 +68,8 @@ describe("a pair with no play of its own", () => {
 
   it("keeps a pair's own play first", () => {
     const world = pond();
-    expect(cardPlay(world, ["vale", "moth"]).action?.kind).not.toBe("talk");
+    // The traveler beside a person plays that person's own card.
+    expect(cardPlay(world, ["vale", "moth"]).action?.kind).toBe("talk");
     world.items.lamp.holder = "vale";
     expect(cardPlay(world, ["lamp", "moth"]).action?.kind).toBe("give");
   });

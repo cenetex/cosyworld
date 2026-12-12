@@ -217,7 +217,7 @@ describe("combat beats from structured rule fields", () => {
       },
     ]);
     const [hit] = combatBeats(before, after, { viewer: "vale" });
-    expect(outcomeWord(hit)).toBe("Braced −1");
+    expect(outcomeWord(hit)).toBe("Guarded −1");
   });
 });
 
@@ -320,8 +320,8 @@ describe("battle beats", () => {
       ],
     };
     const [guard, hit] = combatBeats(before, after, { viewer: "vale" });
-    expect(telegraphText(guard)).toBe("The keeper sides with Pip");
-    expect(outcomeWord(guard)).toBe("Covering");
+    expect(telegraphText(guard)).toBe("The keeper guards Pip");
+    expect(outcomeWord(guard)).toBe("Guarding");
     // Vale had been guarding Pip, so striking at Pip is turning on Pip; the
     // keeper steps between and takes the hit.
     expect(hit).toMatchObject({

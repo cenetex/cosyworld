@@ -1,3 +1,4 @@
+import { firstTrust } from "../v2/card-game/world/company.mjs";
 import { memoryOf } from "../v2/card-game/memory.mjs";
 import { describe, expect, it } from "vitest";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
@@ -35,7 +36,7 @@ describe("Wittgenstein at the Academy", () => {
     expect(loaded.items).toEqual(old.items);
     expect(loaded.log).toEqual(old.log);
     for (const [id, actor] of Object.entries(loaded.actors))
-      if (id !== ID) expect(actor.trust[ID]).toBe(0);
+      if (id !== ID) expect(actor.trust[ID]).toBe(firstTrust(id, ID));
     expect(validateWorld(loaded)).toBe(loaded);
   });
 

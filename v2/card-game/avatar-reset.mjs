@@ -1,3 +1,4 @@
+import { firstTrust } from "./world/company.mjs";
 import { createWorld, fillSeatWants } from "./world.mjs";
 import { forgetWitness } from "./memory.mjs";
 import { enableMotives } from "./motives.mjs";
@@ -33,9 +34,9 @@ export function resetAvatar(world, id) {
   for (const item of Object.values(world.items))
     if (item.holder === id) item.holder = stood;
   world.actors[id] = structuredClone(fresh.actors[id]);
-  // Everyone's trust in the newcomer starts at nothing, as theirs in others.
-  for (const other of Object.values(world.actors))
-    if (other.trust && Object.hasOwn(other.trust, id)) other.trust[id] = 0;
+  // Everyone's trust in the newcomer starts over, as theirs in others.
+  for (const [otherId, other] of Object.entries(world.actors))
+    if (other.trust && Object.hasOwn(other.trust, id)) other.trust[id] = firstTrust(otherId, id);
   world.memories[id] = structuredClone(fresh.memories[id]);
   forgetWitness(world, id);
   if (world.life?.actors) {

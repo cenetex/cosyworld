@@ -38,24 +38,25 @@ function primary(world, cards) {
   return offer;
 }
 describe("named card actions", () => {
-  it("routes talk to a person and a threat to Vale plus that person", () => {
+  it("offers Talk and Threaten on a person's card, and one tap in battle", () => {
     let world = meeting();
     const before = encodeSave(world);
-    expect(kinds(world, ["moth"])).toEqual(["talk"]);
-    const threat = primary(world, ["vale", "moth"]);
-    expect(threat.kind).toBe("threaten");
+    expect(kinds(world, ["moth"])).toEqual(["talk", "threaten"]);
+    const threat = cardActions(world, ["moth"]).actions[1];
+    expect(legalActions(world)).toContainEqual(threat);
     expect(playLabel(threat)).toBe("Threaten Pip for Black cloth");
+    // Yourself and Pip is no longer a pair: it plays Pip's own first play.
+    expect(kinds(world, ["vale", "moth"])).toEqual(["talk"]);
     expect(encodeSave(world)).toBe(before);
     const result = play(world, threat);
     expect(result.ok).toBe(true);
     world = result.state;
-    // In battle the selection names the verb, and Talk becomes Strike.
+    // In battle one tap names the verb, and Talk becomes Strike.
     expect(kinds(world, ["moth"])).toEqual(["attack"]);
-    expect(kinds(world, ["vale", "moth"])).toEqual(["intercept"]);
     expect(kinds(world, ["vale"])).toEqual(["guard"]);
     const here = world.actors.vale.place;
     expect(kinds(world, [here])).toEqual(["wait"]);
-    expect(playLabel(primary(world, ["vale", "moth"]))).toBe("Cover");
+    expect(playLabel(primary(world, ["vale"]))).toBe("Guard");
   });
   it("names the recipient, owner, trade items and invited person", () => {
     const world = meeting();
@@ -100,15 +101,16 @@ describe("named card actions", () => {
     expect(hint).toBe("Vale waits one turn.");
   });
 
-  it("names the combat verbs Strike, Brace and Guard over the rules kinds", () => {
+  it("names the combat verbs Strike and Guard over the rules kinds", () => {
     const strike = { kind: "attack", actor: "vale", target: "keeper" };
     const brace = { kind: "guard", actor: "moth", target: null };
     const guard = { kind: "intercept", actor: "moth", target: "vale" };
     expect(playLabel(strike)).toBe("Strike");
-    expect(playLabel(brace)).toBe("Brace");
+    expect(playLabel(brace)).toBe("Guard");
+    expect(playLabel(guard)).toBe("Guard");
     expect(playText(strike)).toBe("Vale strikes the keeper.");
-    expect(playText(brace)).toBe("Pip braces.");
-    expect(playText(guard)).toBe("Pip covers Vale.");
+    expect(playText(brace)).toBe("Pip stands guard.");
+    expect(playText(guard)).toBe("Pip guards Vale.");
   });
   it("lists local fixtures and carries spoken clues through Talk", () => {
     const world = createWorld();
