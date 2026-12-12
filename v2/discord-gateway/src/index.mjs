@@ -55,6 +55,7 @@ async function refreshCast() {
 }
 
 const worldFor = trackInstalls(client, {
+  Events,
   send: (application, guilds) => syncInstalls(fetch, config.ORCHESTRATOR_URL, config.COSYWORLD_BOT_TOKEN, application, guilds),
   lookup: guild => ensureWorld(fetch, config.ORCHESTRATOR_URL, config.COSYWORLD_BOT_TOKEN, guild),
   log,
