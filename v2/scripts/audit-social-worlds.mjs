@@ -115,7 +115,6 @@ export function summarize(rows, { start, count, turns, policies }) {
       goals: paired(worlds.map((w,i) => w.goals - baseline[i].goals)),
       refusalsAvoided: paired(worlds.map((w,i) => baseline[i].refusals - w.refusals)),
       reversalsAvoided: paired(worlds.map((w,i) => baseline[i].reversals - w.reversals)),
-      // Compare timing only for residents who met a goal under both policies in the same world.
       matchedFirstGoals: worlds.reduce((acc,w,i) => {
         for (const [id,t] of Object.entries(w.firstGoals)) {
           const b = baseline[i].firstGoals[id];
