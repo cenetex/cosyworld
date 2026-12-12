@@ -11,9 +11,8 @@ import {
   tapCard,
 } from "./card-browser-helpers.mjs";
 
-// A player holding no quest shows no quest card at all: no fold behind the
-// avatar, no quest card, no Discard. A met quest leaves none, and nothing is
-// drawn to replace it: waking from a Sleep deals no quest either.
+// Completing a legacy want clears it without XP or a replacement quest.
+// The permanent level card stays in the hand, including after a Sleep.
 const server = createServer();
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const browser = await chromium.launch({ headless: true });
@@ -23,7 +22,7 @@ const output = resolve(
 await mkdir(output, { recursive: true });
 try {
   const heldFolds = "#hand .quest-fold:not([data-owner])";
-  const heldFrames = '#hand .want-frame:not([data-quest-id^="offer:"])';
+  const heldFrames = '#hand .want-frame:not([data-quest-id^="offer:"], [data-quest-id^="level:"])';
   for (const [width, height] of [
     [390, 844],
     [1440, 900],
@@ -82,11 +81,11 @@ try {
       (key) => JSON.parse(localStorage.getItem(key)).actors.vale.want === null,
       key,
     );
-    // Vale has no quest card. Residents can still have their own offers.
+    // Only Vale's level card persists; residents still have their offers.
     const content = await vale();
     assert.equal(content.want, null);
     assert.equal(content.xp, xp, "a traveler earns no XP");
-    assert.equal(await page.locator(heldFolds).count(), 0);
+    assert.equal(await page.locator(heldFolds).count(), 1);
     assert.equal(await page.locator(heldFrames).count(), 0);
     // Vale stays chosen after the Wait, with no Discard; Tab walks the hand.
     assert.equal(
@@ -105,16 +104,16 @@ try {
       const stop = await page.evaluate(() => {
         const el = document.activeElement;
         if (!el?.closest("#hand")) return null;
-        if (el.closest('.quest-fold[data-owner], [data-quest-id^="offer:"]'))
-          return "resident offer";
+        if (el.closest('.quest-fold, [data-quest-id^="offer:"], [data-quest-id^="level:"]'))
+          return "quest affordance";
         return el.dataset.card || el.className;
       });
       if (stop) stops.add(stop);
     }
     assert.ok(stops.size > 0, "Tab reaches the hand");
-    for (const stop of stops) assert.doesNotMatch(stop, /quest|want/);
-    // After a Wait, Vale again offers Sleep; waking draws no quest, so the
-    // hand still shows none.
+    for (const stop of stops)
+      if (stop !== "quest affordance") assert.doesNotMatch(stop, /quest|want/);
+    // Sleep and wake without adding another quest.
     await page.keyboard.press("Escape");
     await tapCard(page.locator('#hand [data-card="vale"]'));
     await readyActionButton(page, "wait")
@@ -126,7 +125,7 @@ try {
       key,
     );
     assert.equal((await vale()).want, null);
-    assert.equal(await page.locator(heldFolds).count(), 0);
+    assert.equal(await page.locator(heldFolds).count(), 1);
     assert.equal(await page.locator(heldFrames).count(), 0);
     await page.screenshot({ path: resolve(output, `woke-${width}.png`) });
     assert.deepEqual(errors, []);
