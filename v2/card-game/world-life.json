@@ -17,6 +17,15 @@
     "greek-rhapsode": { "sleep": null },
     "boardyai": { "sleep": null }
   },
+  "firstLoaf": {
+    "baker": "greek-baker",
+    "elder": "greek-elder",
+    "guest": "greek-ismene",
+    "bread": "greek-bread",
+    "water": "greek-water-jar",
+    "wheat": "greek-wheat",
+    "road": ["greek-courtyard", "greek-well", "greek-palace", "greek-sanctuary"]
+  },
   "sharedWalks": {
     "greek-market-neighbor": {
       "from": "greek-athens",

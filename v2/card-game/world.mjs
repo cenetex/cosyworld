@@ -1,6 +1,7 @@
 import { recordElysiumEncounter, withElysiumPortraits } from "./elysium-models.mjs";
 import { wantWords } from "./world/want-words.mjs";
 import { validLampRoomFuel } from "./lamp-room-fuel.mjs";
+import { recordFirstLoaf } from "./world/first-loaf.mjs";
 import { beginWalk } from "./world/shared-walk.mjs";
 import { settleLamp } from "./lamp-state.mjs";
 import { refuelCarried, settleCarriedFuel } from "./lamp-refuel.mjs";
@@ -287,14 +288,14 @@ function meetCast(s) {
 export const wantText = (want) => wantWords(want);
 import {
   REFUSAL_REASONS, REFUSED_VERBS, accompanyDecision as accompanyDecisionIn,
-  expects, nearbyWantedItem, needed, priorRefusal,
-  refusalReason, saidWant, mealDecision,
+  expects, nearbyWantedItem, needed, priorRefusal, refusalReason, saidWant, mealDecision, shareTrust,
   tradeWilling, willingToGive,
 } from "./world/social.mjs";
 export { REFUSAL_REASONS, REFUSED_VERBS, expects, priorRefusal, willingToGive };
 export const accompanyDecision = (s, actor, companion, destination, routeApproved = false) =>
   accompanyDecisionIn(s, actor, companion, destination, routeApproved, routeBetween);
 export { homeOf };
+export { questPlan } from "./world/quest-plan.mjs";
 // Avatars that became residents of a shared world (#1846) take a want at once.
 export const fillSeatWants = (s) => fillWants(s, wantAPI(s), true);
 export function wantAPI(s, resolver) {
@@ -586,8 +587,7 @@ function settleQuests(s) {
     }
   }
 }
-// A threat or a strike drops trust to 0 both ways, between the two who
-// faced each other and between the striker and whoever took the hit.
+// A threat or strike breaks trust for the original pair and anyone who took the hit.
 function wrongedBy(s, a, entry) {
   if (a.kind !== "threaten" && a.kind !== "attack") return;
   breakTrust(s, a.actor, a.target);
@@ -815,6 +815,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       ({ text, requestAccepted, refusal, sharedWith } = mealDecision(s, a, witnesses, text));
       if (refusal) break;
       consume(s, a.item);
+      shareTrust(s, a.actor, a.target, sharedWith);
       eatInFight(s, a.actor);
       break;
     case "give":
@@ -847,7 +848,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     case "bury": buryShade(s, a); break;
     case "cut": cutFate(s, a.actor, a.fateCard); break;
     case "ring":
-      // Any sound made here disturbs the residents resting here.
       for (const line of disturb(s, here)) text += ` ${line}`;
       for (const id of actorIds)
         if (s.actors[id].place === here && wakeResident(s, id))
@@ -1048,9 +1048,9 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     });
   for (const traveler of [a.actor, ...led, arrival?.actorId])
     if (traveler && s.actors[traveler].place !== here) scatterElysiumToken(s, traveler);
+  recordFirstLoaf(s, event);
   return decision ? settleGiftChoice(s, a, settled, wantAPI(s), addLog) : invitation ? a.target : null;
 }
-
 export function play(
   s, action, expectedRevision = s.revision,
   actor = currentActor(s), portraitReceipts = [],

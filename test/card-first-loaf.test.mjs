@@ -1,0 +1,149 @@
+import { expect, it } from "vitest";
+import { greekStart } from "./helpers/open-door.mjs";
+import { act, lifeIn, reload } from "./helpers/play.mjs";
+import { currentSharedEngine } from "./fixtures/shared-engine.mjs";
+import { dispatchShared } from "../v2/card-game/shared-world.mjs";
+import { encodeSave } from "../v2/card-game/world.mjs";
+import { firstLoafCue, firstLoafFacts } from "../v2/card-game/world/first-loaf.mjs";
+import { playerQuestCards, questCaption } from "../v2/card-game/quest-card.mjs";
+import { cardPlay } from "../v2/card-game/cards.mjs";
+import { privateView } from "../v2/card-game/learning.mjs";
+import life from "../v2/card-game/world-life.json" with { type: "json" };
+
+lifeIn(true);
+const { baker, elder, guest, bread, water, road: [court, well, palace, home] } = life.firstLoaf;
+const talk = target => ({ kind: "talk", target });
+const take = item => ({ kind: "take", item });
+const give = (target, item) => ({ kind: "give", target, item });
+const move = target => ({ kind: "move", target });
+const lead = (target, destination) => ({ kind: "accompany", target, destination });
+const walk = destination => lead(guest, destination);
+const wait = { kind: "wait" }, supper = { kind: "eat", item: bread, target: null };
+const bake = [move(well), talk(elder), take(water), lead(elder, court), give(baker, water), talk(guest), take(bread)];
+const serve = [...bake, talk(baker), give(baker, bread)];
+const quarrel = [...serve, talk(elder), talk(elder)];
+const there = [walk(well), walk(palace), walk(home)];
+const back = [walk(palace), walk(well), walk(court), talk(elder), talk(elder)];
+const another = [take(water), move(court), talk(baker), give(baker, water), take(bread), move(well)];
+const run = (start, steps) => steps.reduce((s, step) => reload(act(s, a =>
+  !a.sleep && !a.guards && Object.entries(step).every(([key, value]) => a[key] === value))), start);
+const meal = s => s.log.findLast(e => e.verb === "eat").sharedWithIds;
+const cue = s => firstLoafCue(s, "vale")?.label;
+
+it("allows an ordinary supper or gift without starting a quarrel", () => {
+  const s = run(greekStart(), bake);
+  expect(cue(s)).toBe("Who will serve?");
+  expect(run(s, [give(baker, bread)]).firstLoaf).toBeUndefined();
+  expect(run(s, [supper]).firstLoaf).toBeUndefined();
+  const offer = run(s, [talk(baker)]);
+  expect(run(offer, [supper]).firstLoaf).not.toHaveProperty("block");
+  const absent = structuredClone(s);
+  absent.actors[elder].place = well;
+  expect(run(absent, [talk(baker)]).firstLoaf).toBeUndefined();
+});
+
+it("separates each obstruction, the later refusal, testimony, belief and a real exchange", () => {
+  const s = run(greekStart(), serve);
+  expect(s.firstLoaf.phase).toBe("compete");
+  expect(s.firstLoaf.contest).toBeUndefined();
+  const refused = run(s, [talk(elder), talk(elder)]);
+  const { block, contest, refusal } = refused.firstLoaf;
+  expect(block).toBeLessThan(contest);
+  expect(contest).toBeLessThan(refusal);
+  expect(refused.firstLoaf.report).toBeUndefined();
+  expect(firstLoafFacts(refused, guest, id => id).join()).toContain("before");
+  const heard = run(refused, [talk(guest), walk(well)]);
+  expect(heard.firstLoaf.dissent).toBe(true);
+  expect(heard.firstLoaf.exchange).toBeUndefined();
+  const agreed = run(refused, [wait]);
+  expect(firstLoafFacts(agreed, elder, id => id).join()).toContain("belief");
+  expect(agreed.firstLoaf.report).toBeGreaterThan(refusal);
+  expect(agreed.firstLoaf.exchange).toBeUndefined();
+  const left = run(agreed, [walk(well)]);
+  expect(left.firstLoaf.departure).toBeGreaterThan(agreed.firstLoaf.report);
+  expect(left.firstLoaf.exchange).toBeGreaterThan(left.firstLoaf.departure);
+  expect(left.items[bread].holder).toBe(elder);
+  const late = run(agreed, Array(7).fill(wait));
+  expect(late.firstLoaf.exchange).toBeUndefined();
+  expect(cue(late)).toBeUndefined();
+});
+
+it("keeps a completed walk distinct from consent, even when the hosts help each other", () => {
+  const s = run(greekStart(), [...quarrel, talk(guest), ...there]);
+  expect(cue(s)).toBe("Ask about supper");
+  const declined = run(s, [...back, supper]);
+  expect(declined.firstLoaf.joined).toBe(true);
+  expect(meal(declined)).not.toContain(guest);
+  expect(declined.firstLoaf.taught).toBeUndefined();
+  const invited = run(s, [talk(guest)]);
+  expect(cue(invited)).toBe("Walk back together");
+  const homeAgain = run(invited, back);
+  expect(homeAgain.firstLoaf.repair).toBeGreaterThan(homeAgain.firstLoaf.refusal);
+  expect(cue(homeAgain)).toBe("Share Bread");
+  const blocked = run(homeAgain, [wait, wait, wait]);
+  expect(cardPlay(blocked, [bread]).action).toBeNull();
+  const stalled = playerQuestCards(blocked).find(q => q.ritual === "first-loaf");
+  expect(questCaption(stalled)).toMatch(/Dione.*Ismene.*won't eat together/);
+  expect(questCaption(stalled, false, null, id => id !== guest)).not.toContain("Ismene");
+  expect(blocked.items[bread].holder).toBe("vale");
+  const smaller = run(blocked, [walk(well), move(court), supper]);
+  expect(meal(smaller)).toEqual(expect.arrayContaining([baker, elder]));
+  expect(meal(smaller)).not.toContain(guest);
+  expect(smaller.firstLoaf.taught).toBeUndefined();
+  const ate = run(homeAgain, [supper]);
+  expect(meal(ate)).toEqual(expect.arrayContaining([guest, baker, elder]));
+  expect(ate.firstLoaf.practice).toBeUndefined();
+  const next = run(ate, [walk(well), ...another, talk(elder), move(court), supper]);
+  expect(next.firstLoaf).toMatchObject({
+    practice: "welcome", copied: { by: "vale" }, taught: { by: elder, kind: "welcome" },
+  });
+  expect(next.firstLoaf.taught.seq).toBeGreaterThan(next.firstLoaf.copied.seq);
+  expect(meal(next)).toContain(guest);
+}, 15000);
+
+it("requires a second witnessed exchange at the table after the earlier truce", () => {
+  const s = run(greekStart(), [...quarrel, wait, ...there, talk(guest), ...back, supper]);
+  expect(s.firstLoaf.repair).toBeGreaterThan(s.firstLoaf.exchange);
+  expect(s.firstLoaf.taught.kind).toBe("welcome");
+});
+
+it("teaches the Elder to leave only a freshly baked loaf at the well and keeps the source private", () => {
+  const lay = { kind: "drop", target: well, item: bread };
+  const first = run(greekStart(), [...quarrel, wait, walk(well), move(court), talk(elder), lead(elder, well), lay]);
+  expect(first.firstLoaf.taught.seen).toContain(elder);
+  expect(run(first, [take(bread), lay]).firstLoaf.practice).toBeUndefined();
+  const second = run(first, [take(bread), supper, ...another]);
+  expect(cue(second)).toBe("Let the Elder offer");
+  const copied = run(second, [give(elder, bread)]);
+  expect(copied.firstLoaf).toMatchObject({ practice: "outside", copied: { by: "vale" }, taught: { by: elder } });
+  expect(copied.items[bread].holder).toBe(well);
+  const view = privateView(copied, "vale");
+  expect(view.firstLoaf).toBeUndefined();
+  expect(() => act(view, wait)).not.toThrow();
+});
+
+it("replays the walk and meal identically in the shared host bundle, including the projected cue", () => {
+  const engine = currentSharedEngine();
+  const both = req => {
+    const local = dispatchShared(structuredClone(req));
+    const remote = JSON.parse(engine.cardShared(JSON.stringify(req)));
+    expect(remote.ok).toBe(true);
+    expect(remote.world.firstLoaf).toEqual(local.world.firstLoaf);
+    expect(remote.world.loafHint).toEqual(local.world.loafHint);
+    expect(remote.world.revision).toBe(local.world.revision);
+    return remote;
+  };
+  const seats = { actor: "vale", claimed: ["vale"], present: ["vale"] };
+  let world = both({ op: "create", seed: 7, save: encodeSave(greekStart()), ...seats }).world;
+  for (const step of [...quarrel, talk(guest), ...there, talk(guest), ...back, supper]) {
+    const view = both({ op: "view", world, ...seats });
+    expect(view.world.firstLoaf).toBeUndefined();
+    expect(cue(view.world)).toEqual(cue(world));
+    const action = view.actions.find(a => !a.sleep && !a.guards &&
+      Object.entries(step).every(([key, value]) => a[key] === value));
+    expect(action).toBeDefined();
+    world = both({ op: "play", world, action, ...seats }).world;
+  }
+  expect(world.firstLoaf.taught.kind).toBe("welcome");
+  expect(meal(world)).toContain(guest);
+}, 30000);
