@@ -61,6 +61,39 @@ describe("optional social prior", () => {
     expect(w).toEqual(before);
   });
 
+  it.each(["wait", "give", "talk"])("measures a cold-start %s against the selected goal", (kind) => {
+    const hook = {
+      filter: (_, actor) => actor === "keeper",
+      socialPrior: ({ action }) => action.kind === kind ? 1 : 0,
+    };
+    let w = station();
+    for (let i = 1; i <= 3; i++) {
+      w = reload(withPlanRanker(hook, () => act(w, "wait")));
+      const records = w.memories.keeper.learning;
+      expect(records).toHaveLength(i);
+      expect(records.at(-1).goal).toMatchObject({ kind: "ask", item: "bell", target: "vale" });
+      expect(records.at(-1)).not.toHaveProperty("prior");
+    }
+    const [first, second] = w.memories.keeper.learning;
+    expect(first.action.kind).toBe(kind);
+    expect(first.reward).toBeLessThan(0);
+    expect(first.expected).toEqual({ value: null, samples: 0, local: 0 });
+    expect(second.action.kind).toBe("ask");
+  });
+
+  it("records only executed actions when a shadow choice differs", () => {
+    const w = station();
+    const options = {
+      socialPrior: ({ action }) => action.kind === "wait" ? 1 : 0,
+      filter: (_, actor) => actor === "keeper",
+      shadow: true,
+    };
+    expect(propose(w, options).decision.action.kind).toBe("wait");
+    const played = reload(withPlanRanker(options, () => act(w, "wait")));
+    expect(played.memories.keeper.learning.map((t) => t.action.kind)).toEqual(["ask"]);
+    expect(played).toEqual(reload(act(w, "wait")));
+  });
+
   it("damps the prior after a local sample and keeps the evidence private through replay", () => {
     const w = afterRefusal();
     const { result, decision } = propose(w);
@@ -117,6 +150,11 @@ describe("optional social prior", () => {
     w.actors.moth.want = newWant("item", "oil", w.turn);
     w.items.bell.holder = "moth";
     w.log.push({ kind: "action", verb: "ask", actorId: "keeper", targetId: "moth", turn: w.turn });
+    const trade = plan(w, "keeper").action;
+    w.log.push({
+      kind: "action", verb: "trade", actorId: "keeper", targetId: "moth", turn: w.turn,
+      itemId: trade.item, receiveId: trade.receive, locationId: "station", accepted: false,
+    });
     const selectSocialAction = vi.fn(() => "wait:keeper::");
     const { result, decision } = propose(w, { selectSocialAction });
     expect(result.action.kind).toBe("trade");
