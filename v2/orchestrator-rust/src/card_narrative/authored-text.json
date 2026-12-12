@@ -148,6 +148,7 @@
 "v2/card-game/world/catalog.mjs",
 "v2/card-game/world/company.mjs",
 "v2/card-game/world/create.mjs",
+"v2/card-game/world/depth-monsters.json",
 "v2/card-game/world/dwell.mjs",
 "v2/card-game/world/ecosystem.mjs",
 "v2/card-game/world/elysium-coordinates.mjs",

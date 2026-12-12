@@ -1,4 +1,4 @@
-import { WILDERNESS_MONSTER_IDS } from "./wilderness-monsters.mjs";
+import { DEPTH_MONSTERS, WILDERNESS_MONSTER_IDS } from "./wilderness-monsters.mjs";
 // Deterministic wilderness journeys, encounters, and loot.
 
 import { changeWatchHolder } from "./watch.mjs";
@@ -58,13 +58,7 @@ export const DEPTH_ITEMS = Object.freeze({
   3: ["greek-ion-gorgon", "greek-ion-serpents"],
 });
 
-export const DEPTH_MONSTERS = Object.freeze({
-  1: ["wilderness-briar-boar", "wilderness-brook-serpent"],
-  2: ["wilderness-scree-harpy", "wilderness-brook-serpent", "wilderness-frost-stalker"],
-  3: ["wilderness-moss-guardian", "wilderness-frost-stalker"],
-});
-
-export { WILDERNESS_MONSTER_IDS };
+export { DEPTH_MONSTERS, WILDERNESS_MONSTER_IDS };
 
 export const STOP_KINDS = ["monster", "item", "exit"];
 const PLAIN_JOURNEY = { exitFrom: 3, chances: { exit: 1 } };
