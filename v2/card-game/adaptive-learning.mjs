@@ -235,7 +235,7 @@ export function learnedPlan(world, actor, selected, actions, conditionsFor, soci
     for (const choice of choices) {
       const { action, value, samples, local } = choice;
       const prediction = social.socialPrior({
-        world, actor, goal, action, estimate: { value, samples, local }, selected: selected.action,
+        world, actor, goal, action, estimate: { value, samples, local }, selected: selected.action, ignoreHistory: ignore,
       });
       choice.prior = Number.isFinite(prediction) ? clamp(prediction, -4, 4) : 0;
       choice.score += choice.prior / (1 + local);

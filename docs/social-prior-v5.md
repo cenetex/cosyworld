@@ -4,7 +4,7 @@ The game uses ordinary planning and private trial histories by default. The v5 c
 
 ## Reproduce the experiment
 
-Run from the repository root with Node 24 or later. The trainer prints its metrics and writes an artifact only when given a destination. Use a scratch path to avoid replacing the committed candidate.
+For byte-identical reproduction, use commit `bcaa31e77` with the original rules. Later changes to the rules hash also change the artifact checksum. Run from the repository root with Node 24 or later. The trainer prints its metrics and writes an artifact only when given a destination. Use a scratch path to avoid replacing the committed candidate.
 
 ```sh
 node v2/scripts/train-social-prior.mjs /tmp/social-candidate.json

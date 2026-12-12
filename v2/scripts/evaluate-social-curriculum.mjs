@@ -18,6 +18,7 @@ const checksum = socialChecksum([rules, prior.neural.checksum, models.linear.che
   fixtures.map(f => [f.id,f.horizon,socialChecksum(encodeSave(f.s))])]);
 const policies = {
   rules:null, v5:{socialPrior:makeSocialPrior(prior.neural)}, neutral,
+  v5Travel:{...neutral,socialPrior:makeSocialPrior(prior.neural)},
   linear:{...neutral,socialPrior:makeSocialPrior(models.linear)},
   neural:{...neutral,socialPrior:makeSocialPrior(models.neural)},
 };

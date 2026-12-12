@@ -45,7 +45,7 @@ export function curriculumFeatures(input) {
   const { world, actor, goal, action } = input;
   const me = world.actors[actor], step = me.want?.step;
   const delivery = step?.verb === "give" && me.want.target === goal.item;
-  const trials = (world.memories[actor]?.learning || []).filter(t => t.version === 2);
+  const trials = input.ignoreHistory ? [] : (world.memories[actor]?.learning || []).filter(t => t.version === 2);
   const prior = trials.findLast(t => t.goal.kind === goal.kind && t.goal.target === goal.target &&
     t.goal.item === goal.item && t.goal.destination === goal.destination);
   const intent = JSON.stringify([me.want?.kind ?? null, me.want?.target ?? null]);
