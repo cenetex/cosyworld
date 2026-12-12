@@ -44,6 +44,7 @@ import {
   unlockedOf,
 } from "./arcana-record.mjs";
 import { boxDefs } from "./boxes.mjs";
+import { firstTrust } from "./company.mjs";
 import { homeOf } from "./home.mjs";
 import { rootHolder, shining } from "./items.mjs";
 import { questOwners } from "../quest-learn.mjs";
@@ -89,7 +90,11 @@ const COUNTS = {
         other !== who &&
         conditionMet(
           s,
-          { kind: "trusted", actor: other, min: c.level ?? 1 },
+          {
+            kind: "trusted",
+            actor: other,
+            min: Math.max(c.level ?? 1, firstTrust(other, who) + 1),
+          },
           null,
           null,
           who,
@@ -119,7 +124,11 @@ const ROOM = {
         other !== who &&
         !conditionMet(
           s,
-          { kind: "trusted", actor: other, min: c.level ?? 1 },
+          {
+            kind: "trusted",
+            actor: other,
+            min: Math.max(c.level ?? 1, firstTrust(other, who) + 1),
+          },
           null,
           null,
           who,

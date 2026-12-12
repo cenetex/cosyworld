@@ -1,3 +1,4 @@
+import { firstTrust } from "../v2/card-game/world/company.mjs";
 import { expect, it } from "vitest";
 import {
   addLog,
@@ -246,7 +247,7 @@ it("adds the six token holders to old Elysium saves with their relationships int
   expect(loaded.actors.vale.trust[pilot]).toBe(2);
   for (const id of ELYSIUM_MODEL_IDS) {
     expect(loaded.actors[id].trust.vale).toBe(0);
-    expect(loaded.actors.vale.trust[id]).toBe(0);
+    expect(loaded.actors.vale.trust[id]).toBe(firstTrust("vale", id));
     expect(loaded.items[elysiumModelToken(id)].holder).toBe(id);
   }
 });
