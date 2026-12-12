@@ -257,6 +257,18 @@ function seeks(s, id) {
 }
 const OFFSTAGE_PLAYS = ["talk", "ask", "trade", "give", "take", "drop", "eat"];
 const OFFSTAGE_COMBAT_PLAYS = [...OFFSTAGE_PLAYS, "threaten", "attack", "guard", "intercept", "course", "accompany"];
+function offstagePlayAllowed(s, id, action) {
+  if (!action) return false;
+  const expanded = expandedSchedule();
+  const freeTraveler = () => id !== shieldlessGuardId && !Number.isFinite(rangeOf(s, id)) && !keepsHome(s, id);
+  if (action.kind === "move") return expanded && freeTraveler() &&
+    (transportPlace(s.actors[id].place) || transportPlace(action.target));
+  if (action.kind === "accompany" && action.destination && transportPlace(action.destination) &&
+      (!freeTraveler() || Number.isFinite(rangeOf(s, action.target)) || keepsHome(s, action.target))) return false;
+  const allowed = expanded || (action.kind === "accompany" && bringLeg(s, id)?.courier)
+    ? OFFSTAGE_COMBAT_PLAYS : OFFSTAGE_PLAYS;
+  return allowed.includes(action.kind);
+}
 export function lightPlays(s, round, acted, { perform, trimLog }) {
   if (!worldLife.on) {
     delete s.offstageSchedule;
@@ -312,22 +324,9 @@ export function lightPlays(s, round, acted, { perform, trimLog }) {
       const ranked = expandedSchedule() && Boolean(rankerFor(s, id));
       const exchange = !boundary && watch.has(id) && !ranked
         ? watchExchange(s, id, plannedActions(s, id), expects, standoffFor) : null;
-      const action = exchange ?? (boundary || due.has(id) ? plan(s, id).action : null);
-      const allowed = expandedSchedule() || (action?.kind === "accompany" && bringLeg(s, id)?.courier) ? OFFSTAGE_COMBAT_PLAYS : OFFSTAGE_PLAYS;
-      const freeTraveler = id !== shieldlessGuardId && !Number.isFinite(rangeOf(s, id)) && !keepsHome(s, id);
-      const shipMove =
-        expandedSchedule() &&
-        freeTraveler &&
-        action?.kind === "move" &&
-        (transportPlace(s.actors[id].place) || transportPlace(action.target));
-      if (
-        action?.kind === "accompany" &&
-        action.destination &&
-        transportPlace(action.destination) &&
-        (!freeTraveler || Number.isFinite(rangeOf(s, action.target)) || keepsHome(s, action.target))
-      )
-        continue;
-      if (!allowed.includes(action?.kind) && !shipMove) continue;
+      const canPerform = action => offstagePlayAllowed(s, id, action);
+      const action = exchange ?? (boundary || due.has(id) ? plan(s, id, canPerform).action : null);
+      if (!canPerform(action)) continue;
       prepareResidentLamp(s, id);
       perform(s, action, round, [id, action.target].filter(Boolean));
       played.push(id);
@@ -475,7 +474,7 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
       if (settled || (held(s, id) && (!goal || goal === here))) continue;
       if (!roams && !walksHome(s, id)) continue;
       steps += 1;
-      const chosen = plan(s, id).action;
+      const chosen = plan(s, id, a => a.kind === "move").action;
       const to = chosen?.kind === "move" ? chosen.target : null;
       const canBoard = id !== shieldlessGuardId && !Number.isFinite(rangeOf(s, id)) && !keepsHome(s, id);
       if (!to || escortBlocksMove(s, id, to) || (transportPlace(to) && to !== home && !canBoard)) continue;
