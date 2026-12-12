@@ -280,7 +280,7 @@ try {
     assert.equal(await card.count(), 1);
     assert.deepEqual(
       await head(),
-      { name: "Give", lines: 1, color: "rgb(255, 240, 130)" },
+      { name: "Trade", lines: 1, color: "rgb(255, 240, 130)" },
       "the verb and the Legendary lamp's tier",
     );
     assert.equal(await page.locator("#hand .quest-fold:not([data-owner])").isHidden(), true);
