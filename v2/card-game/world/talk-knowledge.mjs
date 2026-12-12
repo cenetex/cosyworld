@@ -1,21 +1,25 @@
 import { talkedDirectly } from "../conversation.mjs";
 import { expressionOf } from "../expression.mjs";
-import { controlledByHuman } from "../human-cast.mjs";
+import { controlledByHuman, humanPresent } from "../human-cast.mjs";
+import { witnessedQuestIdeas } from "../quest-ideas.mjs";
 import {
   commitDisclosure,
   knowsFact,
   reserveKnowledge,
   reserveLaneKnowledge,
   restoreTopic,
+  witnessKnowledge,
 } from "../knowledge.mjs";
 import {
   applyPackChoice,
   conditionsMet,
+  entityActive,
   packDefinitions,
   packTalkChoice,
   relayedTopics,
 } from "../pack-registry.mjs";
 import { learnLane } from "../pack-transport.mjs";
+import { layItemCopies } from "../want.mjs";
 import { people } from "./catalog.mjs";
 import { unbelieved, voiced } from "./forms.mjs";
 import { atPort, laneToTell, scyllaDirections, scyllaGuide } from "./lanes.mjs";
@@ -24,6 +28,16 @@ export const authoredKnowledgeTopics = () =>
   packDefinitions.flatMap((pack) =>
     (pack.topics || []).map((topic) => ({ ...topic, packId: pack.id })),
   );
+
+export function recordPublicKnowledge(world, event, settled) {
+  const ideaIds = settled ? witnessedQuestIdeas(settled, event, layItemCopies) : [];
+  if (settled && !ideaIds.length) return;
+  witnessKnowledge(
+    world, event,
+    (id) => entityActive(world, id) && (!controlledByHuman(world, id) || humanPresent(world, id)),
+    authoredKnowledgeTopics(), ideaIds,
+  );
+}
 
 const ajaxEvidence = (topic) =>
   topic.packId === "greek-drama" && topic.choiceId?.startsWith("greek-ajax-");

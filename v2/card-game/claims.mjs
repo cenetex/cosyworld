@@ -1,3 +1,4 @@
+import { questIdeaId } from "./quest-ideas.mjs";
 import {
   recordedChoiceLine,
   conditionsMet,
@@ -136,7 +137,7 @@ export function readBook(s, a, witnesses, addLog) {
       s,
       quest.owner,
       a.actor,
-      { id: quest.id, text: questText(s, quest.owner, quest.want) },
+      { id: quest.id, text: questText(s, quest.owner, quest.want), ideaId: questIdeaId(quest.owner, quest.want) },
       { seq: entry.seq, turn: entry.turn, book: a.item },
     );
   if (itemOf(bookPack(a.item), a.item).lifecycle === "spent")

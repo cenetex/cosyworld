@@ -8,6 +8,7 @@ import { learnTold } from "./quest-learn.mjs";
 import { knowsFact, questFactId } from "./knowledge.mjs";
 import { ownerWant } from "./quest-call.mjs";
 import { rootHolder } from "./world/items.mjs";
+import { questIdeaId } from "./quest-ideas.mjs";
 
 // A resident who cannot leave its place (the Oak, Badger, a guard at his
 // post) is never asked to be escorted: its quest is to bring the other
@@ -62,6 +63,7 @@ export function questFor(s, them, want) {
       kind: "item",
       target: want.target,
       ...base,
+      ...(want.lit === undefined ? {} : { lit: want.lit }),
       step: { verb: "give", to: them },
     };
   if (["lay", "call"].includes(want.step?.verb))
@@ -101,8 +103,10 @@ export function questFor(s, them, want) {
 export function askerOf(s, w) {
   if (!w?.step || w.quest || w.story) return null;
   const them = talkQuestFrom(w);
-  if (them && s.actors[them] && askerWants(s.actors[them].want, served(w)))
-    return them;
+  const live = s.actors[them]?.want;
+  if (w.kind === "item" && w.lit !== undefined && w.step.verb === "give")
+    return live && questIdeaId(them, live) === questIdeaId(them, w) ? them : null;
+  if (them && askerWants(live, served(w))) return them;
   if (w.kind === "person" && w.step.verb === "bring" && w.step.to) {
     const asker = s.actors[w.step.to];
     if (asker && askerWants(asker.want, { kind: "person", target: w.target }))

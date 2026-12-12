@@ -2,6 +2,7 @@
 // Private thoughts and generated wording stay in character memory.
 import compiled from "./packs.json" with { type: "json" };
 import { recallQuest } from "./quest-recall.mjs";
+import { validQuestIdeaId } from "./quest-ideas.mjs";
 
 export const KNOWLEDGE_VERSION = 1;
 export const KNOWLEDGE_FACT_LIMIT = 256;
@@ -208,13 +209,14 @@ export function witnessKnowledge(
   entry,
   eligible = () => true,
   topics = [],
+  ideaIds = [],
 ) {
   if (
     !world.knowledge ||
     entry.generated ||
     entry.levelUp ||
     (entry.kind !== "action" && !entry.consequence) ||
-    (!newsVerbs.has(entry.verb) && !entry.consequence) ||
+    (!newsVerbs.has(entry.verb) && !entry.consequence && !ideaIds.length) ||
     !validFactText(entry.text) ||
     !entry.seq ||
     !world.actors[entry.actorId] ||
@@ -248,7 +250,8 @@ export function witnessKnowledge(
     },
   });
   if (!fact) return null;
-  for (const actor of witnesses)
+  if (ideaIds.length) fact.ideaIds = ideaIds;
+  for (const actor of fact.source.witnesses)
     remember(world, actor, fact, "witnessed", null, entry.seq, entry.turn);
   return fact;
 }
@@ -363,7 +366,7 @@ export function learnQuest(world, owner, learner, quest, entry) {
   if (entry?.seq && knowsFact(world, learner, quest.id)) recallQuest(world, learner, quest.id);
   return fact;
 }
-function learnQuestFact(world, owner, learner, { id, text }, entry) {
+function learnQuestFact(world, owner, learner, { id, text, ideaId }, entry) {
   installKnowledge(world);
   const { book } = entry;
   const seen = entry.at === owner;
@@ -379,6 +382,7 @@ function learnQuestFact(world, owner, learner, { id, text }, entry) {
   const fact = retainFact(world, {
     id,
     text,
+    ...(ideaId ? { ideaIds: [ideaId] } : {}),
     source: {
       kind: "quest",
       eventSeq: entry.seq,
@@ -719,7 +723,12 @@ export function validKnowledge(
   for (const [id, fact] of Object.entries(k.facts)) {
     if (
       !safeId(id) ||
-      !fields(fact, ["id", "text", "source"]) ||
+      !fields(fact, ["id", "text", "source", ...(owns(fact, "ideaIds") ? ["ideaIds"] : [])]) ||
+      (owns(fact, "ideaIds") &&
+        (!Array.isArray(fact.ideaIds) ||
+          fact.ideaIds.length < 1 || fact.ideaIds.length > 64 ||
+          (fact.source?.kind === "quest" ? fact.ideaIds.length !== 1 : fact.source?.kind !== "event") ||
+          fact.ideaIds.some((idea, i) => !validQuestIdeaId(idea) || (i > 0 && fact.ideaIds[i - 1] >= idea)))) ||
       fact.id !== id ||
       !(fact.source?.kind === "quest" ? validQuestText : validFactText)(
         fact.text,

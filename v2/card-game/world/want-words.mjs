@@ -67,7 +67,7 @@ export function wantWords(
   if (step?.verb === "call")
     return callWords(want, name);
   if (step?.verb === "give")
-    return `give ${what} to ${name(step.to, "person")}`;
+    return `give ${cold || want.lit === undefined ? "" : want.lit ? "the lit " : "the dark "}${what} to ${name(step.to, "person")}`;
   if (step?.verb === "trade")
     return `trade ${what} for ${name(step.for, "item")}`;
   if (step?.verb === "eat")

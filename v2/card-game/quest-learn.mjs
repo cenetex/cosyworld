@@ -1,3 +1,4 @@
+import { questIdeaId } from "./quest-ideas.mjs";
 import { authoredQuestStages, KNOWLEDGE_FACT_LIMIT, learnQuest, legacyQuestFactId, questFactId } from "./knowledge.mjs";
 import { consumable } from "./pack-registry.mjs";
 import { nameOf, people, places, theName, things } from "./world/catalog.mjs";
@@ -22,6 +23,8 @@ export function questText(s, owner, want) {
     return `${who} wants ${what} brought to ${nameOf(step.at)}.`;
   if (step?.verb === "give" && step.to !== owner)
     return `${who} wants ${what} given to ${nameOf(step.to)}.`;
+  if (said.kind === "item" && said.lit !== undefined)
+    return `${who} wants ${said.lit ? "the lit " : "the dark "}${nameOf(said.target)}.`;
   return `${who} wants ${what}.`;
 }
 
@@ -31,7 +34,7 @@ export function learnTold(s, owner, learner, want = s.actors[owner].want) {
     s,
     owner,
     learner,
-    { id: questFactId(owner, want), text: questText(s, owner, want) },
+    { id: questFactId(owner, want), text: questText(s, owner, want), ideaId: questIdeaId(owner, want) },
     { seq: s.eventSeq, turn: s.turn },
   );
 }
@@ -83,9 +86,37 @@ function migrateStagedFacts(s) {
   }
 }
 
+function restorePipLampTerms(s) {
+  const want = s.actors?.moth?.want;
+  if (want?.kind !== "item" || want.target !== "lamp" || want.lit !== true || want.step) return;
+  for (const actor of Object.values(s.actors)) {
+    for (const held of [actor.want, ...(Array.isArray(actor.under) ? actor.under : [])]) {
+      if (held?.from === "quest:from:moth" && held.kind === "item" &&
+          held.target === "lamp" && held.step?.verb === "give" &&
+          held.step.to === "moth" && held.lit === undefined)
+        held.lit = want.lit;
+    }
+  }
+}
+
+function restoreActiveQuestIdeas(s) {
+  for (const [owner, actor] of Object.entries(s.actors || {})) {
+    const want = actor.want, ideaId = questIdeaId(owner, want);
+    if (!ideaId) continue;
+    const fact = s.knowledge?.facts?.[questFactId(owner, want)];
+    if (fact?.source?.kind !== "quest" || fact.source.actorId !== owner || fact.ideaIds !== undefined) continue;
+    const oldPipLamp = owner === "moth" && want.kind === "item" &&
+      want.target === "lamp" && want.lit === true && !want.step &&
+      fact.text === questText(s, owner, { ...want, lit: undefined });
+    if (oldPipLamp || fact.text === questText(s, owner, want)) fact.ideaIds = [ideaId];
+  }
+}
+
 // Saves from before rules 195 count II from their heard map or quest facts.
 export function installQuestFacts(s) {
   migrateStagedFacts(s);
+  restorePipLampTerms(s);
+  restoreActiveQuestIdeas(s);
   for (const [id, a] of Object.entries(s.actors))
     noteTold(s, id, [
       ...Object.keys(a.heard || {}),

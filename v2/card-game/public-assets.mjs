@@ -537,6 +537,7 @@ const files = [
   "talk-quest.mjs",
   "quest-learn.mjs",
   "quest-recall.mjs",
+  "quest-ideas.mjs",
   "quest-deck.mjs",
   "offer-chance.mjs",
   "memory.mjs",
