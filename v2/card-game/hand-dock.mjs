@@ -52,9 +52,8 @@ export function createHandDock({
       setStyle(frame.style, "--next-frame-overlap", fateFrame(frame) || fateFrame(shown[i + 1]) ? "0px" : null);
     });
   }
-  // A resting hand on a wide screen is as wide as its fanned cards, so none
-  // is cut at the screen edge (#2017). Past the dialogue's room the cards
-  // overlap more instead of spilling off it.
+  // Fit beside the dialogue until less than a touch target would show.
+  // Oversized hands can still scroll.
   function fitRestingHand() {
     const rootStyle = root.style;
     const shown = [...hand.children].filter((frame) => !frame.hidden);
@@ -71,12 +70,13 @@ export function createHandDock({
       overlap = shown[0].offsetHeight * 0.14,
       room = Math.max(innerWidth - 540, shown[0].offsetWidth * 2),
       natural = cards - gaps * overlap + padding + 14,
-      width = Math.min(natural, room);
+      width = Math.min(natural, room),
+      limit = Math.max(0, Math.min(...shown.map((frame) => frame.offsetWidth)) - 44);
     setStyle(rootStyle, "--resting-hand-fit", `${Math.ceil(width)}px`);
     setStyle(
       rootStyle,
       "--resting-fan-overlap",
-      natural > room && gaps ? `${overlap + (natural - room) / gaps}px` : null,
+      natural > room && gaps ? `${Math.min(limit, overlap + (natural - room) / gaps)}px` : null,
     );
   }
   let cachedStart = 0;
@@ -106,6 +106,21 @@ export function createHandDock({
     syncHandFade();
   }
   hand.addEventListener("scroll", syncHandFade, { passive: true });
+  let lastFocused;
+  hand.addEventListener("focusin", ({ target }) => {
+    if (target.matches(".card")) lastFocused = target;
+  });
+  function revealFocusedCard() {
+    let focused = document.activeElement;
+    if (actions.contains(focused)) {
+      const picked = '.card-frame:not([hidden]) > .card[data-picked="true"]';
+      const selected = '.card-frame:not([hidden]) > .card[data-selected="true"]';
+      focused = hand.querySelector(picked) ??
+        (hand.contains(lastFocused) && lastFocused.matches(selected) ? lastFocused : hand.querySelector(selected));
+    }
+    if (hand.contains(focused) && focused.matches(".card"))
+      revealHandCard(focused.dataset.card ?? focused.dataset.questId, { instant: true });
+  }
   let handResizeFrame = 0;
   new ResizeObserver(() => {
     if (handResizeFrame) return;
@@ -113,9 +128,7 @@ export function createHandDock({
     handResizeFrame = requestAnimationFrame(() => {
       handResizeFrame = 0;
       updateHandEdges();
-      const focused = document.activeElement;
-      if (hand.contains(focused) && focused.matches(".card"))
-        revealHandCard(focused.dataset.card ?? focused.dataset.questId, { instant: true });
+      revealFocusedCard();
     });
   }).observe(hand);
   new ResizeObserver(([entry]) => {
@@ -137,6 +150,7 @@ export function createHandDock({
     },
     { passive: false },
   );
+  const firstAction = () => actions.querySelector("button:enabled:not([hidden])");
   hand.addEventListener("keydown", (e) => {
     if (
       e.key === "Tab" &&
@@ -144,16 +158,16 @@ export function createHandDock({
       (e.target.dataset.card || e.target.dataset.questId) &&
       hasSelection()
     ) {
-      const action = actions.querySelector("button:not(:disabled)");
+      const action = firstAction();
       if (action) {
-        e.preventDefault();
         action.focus();
+        if (document.activeElement === action) e.preventDefault();
         return;
       }
     }
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     const cards = [
-        ...hand.querySelectorAll(".card-frame:not([hidden]) .card"),
+        ...hand.querySelectorAll(".card-frame:not([hidden]) .card:enabled:not([hidden])"),
       ],
       at = cards.indexOf(document.activeElement),
       next = cards[at + (e.key === "ArrowRight" ? 1 : -1)];
@@ -166,10 +180,13 @@ export function createHandDock({
     if (
       e.key === "Tab" &&
       e.shiftKey &&
-      e.target === actions.firstElementChild
+      e.target === firstAction()
     ) {
-      e.preventDefault();
       restoreHandFocus();
+      if (hand.contains(document.activeElement)) {
+        e.preventDefault();
+        revealFocusedCard();
+      }
     }
   });
   return { revealHandCard, fanHand, updateHandEdges };

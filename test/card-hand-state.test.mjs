@@ -75,6 +75,42 @@ describe("hand transition state machine", () => {
     expect(skip.kind).toBe("skip_pack");
   });
 
+  it.each([["closed", "noop"], ["running", "skip_pack"]])(
+    "preserves an open lock pair when tapping a covered card in a %s pack",
+    (packState, kind) => {
+      const state = baseState({ selected: ["lamp", "box"], roomFan: "locks" });
+      const next = transitionHandTap(state, {
+        id: "figs", actor: "vale", roomLocks: ["box"], packHas: true,
+        packState, packRunning: packState === "running",
+      });
+      expect(next).toMatchObject({ kind, ...state });
+    },
+  );
+
+  it("lowers just the tapped partner, even in a lock fan or after a play", () => {
+    for (const selected of [["lamp", "box"], ["lamp", "moth"], ["lamp", "moth", "vale"]]) {
+      for (const id of selected) {
+        const choiceKey = selected.join("+");
+        const next = transitionHandTap(
+          baseState({ selected, restedChoice: choiceKey, roomFan: selected.includes("box") ? "locks" : null }),
+          { id, actor: "vale", isThing: id === "lamp", choiceKey, roomLocks: ["box"], isClosed: id === "box" },
+        );
+        expect(next).toMatchObject({
+          kind: "select", selection: selected.filter((card) => card !== id),
+          keepOpen: true, dropQueuedPlay: true,
+        });
+        if (selected.includes("box")) expect(next.roomFan).toBe("locks");
+      }
+    }
+  });
+
+  it("still wakes a lone rested item on the first tap and lowers it on the next", () => {
+    const tap = { id: "lamp", actor: "vale", isThing: true, choiceKey: "lamp" };
+    const awake = transitionHandTap(baseState({ selected: ["lamp"], restedChoice: "lamp" }), tap);
+    expect(awake).toMatchObject({ kind: "wake_rested", selected: ["lamp"], restedChoice: null });
+    expect(transitionHandTap(awake, tap).selection).toEqual([]);
+  });
+
   it("keeps the avatar's stack fanned after choosing a thing from it", () => {
     const next = transitionHandTap(
       baseState({ selected: ["vale"], expandedHolders: new Set(["vale"]) }),

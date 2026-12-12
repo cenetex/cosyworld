@@ -72,12 +72,6 @@ export function transitionHandTap(state, input) {
   } = input;
 
   selected = [...selected];
-  if (roomFan && roomFan !== room?.kind) {
-    if (roomFan === "locks")
-      selected = selected.filter((card) => !roomLocks.includes(card) || keepLampWay(card, id));
-    roomFan = null;
-  }
-
   const packKind = packTapKind({ packHas, meeting, packState, packTop, packRunning });
   if (packKind) {
     return {
@@ -92,9 +86,16 @@ export function transitionHandTap(state, input) {
     };
   }
 
+  const unpair = selected.length > 1 && selected.includes(id);
+  if (!unpair && roomFan && roomFan !== room?.kind) {
+    if (roomFan === "locks")
+      selected = selected.filter((card) => !roomLocks.includes(card) || keepLampWay(card, id));
+    roomFan = null;
+  }
+
   if (
     isThing &&
-    selected.includes(id) &&
+    selected.length === 1 && selected[0] === id &&
     (restedChoice === choiceKey || (rowCollapsed && isClosed))
   ) {
     return {
@@ -116,7 +117,10 @@ export function transitionHandTap(state, input) {
   let keepOpen = false;
   let expandAfter = null;
 
-  if (room?.kind === "locks" && room.under) {
+  if (unpair) {
+    selection = selected.filter((cardId) => cardId !== id);
+    keepOpen = true;
+  } else if (room?.kind === "locks" && room.under) {
     roomFan = "locks";
     avatarFan = null;
   } else if (isClosed) {
@@ -132,9 +136,6 @@ export function transitionHandTap(state, input) {
     selection = selected.includes(id)
       ? selected.filter((card) => card !== id)
       : [partner, id].filter(Boolean);
-    keepOpen = true;
-  } else if (selected.length > 1 && selected.includes(id)) {
-    selection = selected.filter((cardId) => cardId !== id);
     keepOpen = true;
   } else if (isSharedMeal) {
     selection = [...selected, id];

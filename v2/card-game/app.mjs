@@ -416,7 +416,6 @@ const foldQuest = () => visibleQuests()[0] ?? null;
 const entryIdOf = (quest) => (quest.kind === "arcanum" ? quest.key : questId(quest));
 const isResidentOffer = (id) => typeof id === "string" && id.startsWith("offer:");
 const visibleListenerCard = () => !listenerCardHeld && !cardIsClosed(LISTENER) && listenerTableCard(world, currentActor(world));
-// All fans use the same offers for the current hand.
 const questTable = createQuestTable();
 const tableHand = () => {
   if (pipPrelude()) return [];
@@ -1373,6 +1372,7 @@ function choose(id) {
     selectionRevision = world.revision;
     render();
     handCard(id)?.focus({ preventScroll: true });
+    revealHandCard(id);
     return;
   }
   const room = roomStack(id);
@@ -1553,7 +1553,7 @@ function restoreHandFocus() {
     const id = card?.card ?? card?.questId;
     return { id, holder: frame.dataset.holder, hidden: frame.hidden || !id };
   });
-  const id = handFocusId(frames, [questOpen, ...selected, lastHandFocus, currentActor(world)]);
+  const id = handFocusId(frames, [currentActor(world), lastHandFocus, ...selected, questOpen]);
   if (id) handCard(id)?.focus({ preventScroll: true });
   handFocusOwed = document.activeElement === document.body;
 }
