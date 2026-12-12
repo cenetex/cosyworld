@@ -269,6 +269,11 @@ function bankRopeClue(want, known) {
   return `lay ${item} ${where}`;
 }
 
+export function loafKnown({ owner, target, step }, known) {
+  return [owner, target, step.at, step.to, step.with, ...(step.items ?? [])]
+    .filter(Boolean).every((id) => known(id));
+}
+
 // A quest in words: the one wording of a want (world/want-words.mjs), with
 // the first letter raised. A card the traveler has not discovered is worded
 // as unknown; `covered` marks the target as one even when `known` is not given.
@@ -278,6 +283,10 @@ export function questCaption(
   verb = null,
   known = () => true,
 ) {
+  if (quest.ritual === "first-loaf" && !covered && loafKnown(quest, known)) {
+    const source = quest.model && known(quest.model) ? ` · from ${nameOf(quest.model)}` : "";
+    return quest.label + source;
+  }
   if (quest.unheard) return quest.kind === "place" ? "Wait here to learn what’s missing" :
     `Talk to ${known(quest.offer) ? nameOf(quest.offer) : "someone"} to hear their request`;
   if (quest.returnTrip) {
@@ -359,6 +368,7 @@ export function questCaption(
 }
 
 export const questHeading = (quest) =>
+  quest.ritual === "first-loaf" ? "First Loaf" :
   quest.layers ? "Request" : quest.assisting ? null : quest.pendingTarot ? "Tarot" :
   quest.seals !== undefined ? `Level ${romanLevel(quest.level)}`
     : quest.face === "offered" ? quest.heading
@@ -369,6 +379,7 @@ export const questHeading = (quest) =>
     : quest.level ? "Level Up" : null;
 
 export function questLabel(quest, near, caption, known = () => true) {
+  if (quest.ritual === "first-loaf") return `First Loaf · ${caption}`;
   if (quest.face === "offered") return quest.ready ? `${quest.heading} from the Listener` : "View the Listener's card offer";
   if (quest.choice && quest.dream)
     return quest.face === "up" ? `Dream ${nameOf(quest.target)}` : `Dream the ${quest.face === "locked" ? "locked" : "hidden"} card`;
@@ -484,7 +495,7 @@ export function questTier(quest, world = null, known = () => true) {
 
 // A rite can be played alongside the primary quest.
 export const questId = (quest) => quest?.ritual ? `quest:${quest.ritual}` : `${QUEST_CARD}:0`;
-export const isQuestId = (id) => id === questId() || id === "quest:polynices";
+export const isQuestId = (id) => id === questId() || id === "quest:polynices" || id === "quest:first-loaf";
 
 export function handWithQuest(cards, world, ids = []) {
   const hand = cards.filter((id) => !isQuestId(id));
