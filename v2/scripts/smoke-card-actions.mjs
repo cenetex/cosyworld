@@ -359,6 +359,9 @@ try {
     await load(meeting());
     await selectCard(page, "vale");
     await selectCard(page, "lamp");
+    assert.equal(await card("moth").getAttribute("data-pair"), "Give");
+    assert.equal(await card("cloth").getAttribute("data-pair"), null, "no clues on folded cards");
+    assert.equal(await card("moth").evaluate(el => getComputedStyle(el, "::after").content), '"Give"');
     for (const dialog of ["menu", "history"]) {
       await page.locator("#toolbar-menu-button").click();
       await page.locator(`#${dialog}-button`).click();
@@ -523,6 +526,7 @@ try {
     assert.deepEqual(await labels(), ["Ask Pip for Black cloth"]);
     await selectCard(page, "lamp");
     assert.deepEqual(await labels(), ["Trade Lamp for Black cloth"]);
+    assert.equal(await page.locator("#hand [data-pair]").count(), 0);
     assert.equal(await page.locator('.card[aria-pressed="true"]').count(), 2);
     const chosenState = await state();
     assert.equal(chosenState.actors.vale.heldItem, "lamp");
@@ -617,7 +621,7 @@ try {
     assert.equal(await threaten.textContent(), "Tap to threaten Pip for Black cloth");
     assert.equal(
       await page.locator(".action-beat-text").textContent(),
-      "Pip doesn't trust Vale enough yet.",
+      "Pip doesn't trust Vale enough yet. This starts a standoff.",
     );
     await threaten.focus();
     await shot("threat");
