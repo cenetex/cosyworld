@@ -117,11 +117,12 @@ export function renderStageLight(
     // Hand/dialogue height and figure visibility can change without resizing
     // the stage. Watch layout changes, never run a permanent polling loop.
     const followLayout = () => {
-      if (state.layoutFrame || !state.options?.lamp) return;
+      if (state.layoutFrame || !(state.options?.lamp || state.keyLight)) return;
       state.layoutFrame = requestAnimationFrame(() => {
         state.layoutFrame = 0;
         const props = propPools(stage, state.options);
-        lightCast(stage, props[0]);
+        const hidden = stage.hasAttribute("data-blind") || stage.dataset.placeCovered === "true";
+        lightCast(stage, hidden ? null : props[0] || state.keyLight);
         const geometry = JSON.stringify(props);
         if (geometry !== state.geometry && state.light)
           // Move only the pool. Do not cut an in-flight time-of-day ease.
@@ -157,6 +158,8 @@ export function renderStageLight(
         "data-combat-art",
         "data-pose",
         "data-flip",
+        "data-shade",
+        "data-pip-frame",
         "data-pip-blending",
         "data-blind",
         "data-place-covered",
@@ -173,7 +176,11 @@ export function renderStageLight(
     stage.style.setProperty("--water-glints", waterGlints());
     stage.style.setProperty("--bank-reeds", `url("${imageUrl(sky.reeds)}")`);
   }
-  if (!lamp && state.options?.lamp) lightCast(stage, null);
+  const source = stage.querySelector("#backdrop")?.dataset.source?.replace(/^\.\//, "");
+  state.keyLight = sky.depth?.profiles?.[source] && sky.keyLight;
+  if (!lamp && !state.keyLight && (state.options?.lamp || stage.hasAttribute("data-key-light")))
+    lightCast(stage, null);
+  stage.toggleAttribute("data-key-light", Boolean(state.keyLight));
   state.options = { turn, strength, pools, sky, windows, ease, tint, ambient, lamp, trailDarkness };
   stage.style.setProperty("--trail-darkness", String(trailDarkness));
   state.followLayout();

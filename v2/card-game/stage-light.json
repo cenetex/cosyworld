@@ -15,6 +15,12 @@
       ]
     },
     "station": {
+      "keyLight": { "x": 52, "y": 37 },
+      "depth": {
+        "profiles": {
+          "assets/station.png": { "floor": 53, "openings": [[37, 13, 72, 52], [78, 19, 92, 53]] }
+        }
+      },
       "sky": 1,
       "grade": 0.6,
       "lights": [
@@ -570,6 +576,15 @@
       }
     },
     "greek-gate": {
+      "keyLight": { "x": 41, "y": 26 },
+      "depth": {
+        "profiles": {
+          "assets/greek-drama/city-gate-closed-day.webp": { "floor": 65, "openings": [[-2, -2, 25, 41]] },
+          "assets/greek-drama/city-gate-closed-night.webp": { "floor": 65, "openings": [[-2, -2, 25, 41]] },
+          "assets/greek-drama/city-gate-day.webp": { "floor": 65, "openings": [[-2, -2, 25, 41], [63, 20, 72, 62]] },
+          "assets/greek-drama/city-gate-night.webp": { "floor": 65, "openings": [[-2, -2, 25, 41], [63, 20, 72, 62]] }
+        }
+      },
       "lights": [
         {
           "x": 56,

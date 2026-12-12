@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   IDLE_MS,
   REACH,
+  depthAt,
   depthMapFor,
   easeToward,
   frameMeter,
@@ -33,9 +34,22 @@ describe("depth parallax falls back to the still", () => {
     expect(depthMapFor(depth, "./assets/pond-night.png")).toBeNull();
     expect(depthMapFor(undefined, "./assets/pond.png")).toBeNull();
   });
-  it("authors one place with a depth map", () => {
+  it("keeps the existing pond map and projects only matching architecture", () => {
     expect(stageDepthAssets).toEqual(["assets/pond-depth.png"]);
     expect(placeLight("pond").depth.painting).toBe("assets/pond.png");
+    const station = placeLight("station").depth;
+    const room = depthMapFor(station, "./assets/station.png");
+    expect(depthAt(room, 60, 30)).toBeLessThan(depthAt(room, 25, 30));
+    expect(depthAt(room, 25, 30)).toBeLessThan(depthAt(room, 25, 86));
+    expect(depthMapFor(station, "./assets/shared/places/station.png")).toBeNull();
+    for (const time of ["day", "night"]) {
+      const gate = placeLight("greek-gate").depth;
+      const file = (state) => `./assets/greek-drama/city-gate-${state}${time}.webp`;
+      const open = depthMapFor(gate, file(""));
+      const closed = depthMapFor(gate, file("closed-"));
+      expect(depthAt(open, 68, 40)).toBeLessThan(depthAt(closed, 68, 40));
+      expect(depthAt(open, 68, 83)).toBe(depthAt(closed, 68, 83));
+    }
   });
 });
 
