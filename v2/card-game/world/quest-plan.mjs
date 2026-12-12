@@ -11,7 +11,7 @@ import { rootHolder } from "./items.mjs";
 import { levelQuest } from "./level-quest.mjs";
 import { stepGoal } from "./lock-goals.mjs";
 import { routeBetween, toward } from "./routing.mjs";
-import { accompanyDecision, expects, priorRefusal, willingToGive } from "./social.mjs";
+import { mealConflict, SUPPER_WAIT, accompanyDecision, expects, priorRefusal, willingToGive } from "./social.mjs";
 
 const advice = (hint, action = null) => ({ hint, action });
 const roadClosed = () => advice("The way is closed. Try another route or wait.");
@@ -162,6 +162,7 @@ export function questPlan(s, actor, actions) {
     if (step?.verb === "eat") {
       const eat = pick("eat", a => !a.target && a.item === held);
       if (eat) return advice(eat.text, eat);
+      if (mealConflict(s, actor, held)) return advice(SUPPER_WAIT);
     }
     return advice("Leave and return carrying it.");
   }

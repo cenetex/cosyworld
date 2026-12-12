@@ -142,6 +142,7 @@ function mealGuests(s, actor, item) {
   return actorIds.filter(id => id !== actor && s.actors[id]?.place === here && entityActive(s, id) &&
     !controlledByHuman(s, id) && s.actors[id].fate?.state !== "shade" && readyToEat(s, actor, id, item));
 }
+export const SUPPER_WAIT = "Settle the quarrel or eat elsewhere.";
 export function mealConflict(s, actor, item) {
   if (!controlledByHuman(s, actor)) return null;
   const diners = [actor, ...mealGuests(s, actor, item)];

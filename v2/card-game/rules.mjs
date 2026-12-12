@@ -36,7 +36,7 @@ export { homeOf } from "./world/home.mjs";
 export { residentForm, fateTraits, voiced } from "./world/forms.mjs";
 export { burialPlace, corpseAt, foresight, shadeUnseen } from "./world/prophecy.mjs";
 export { fateCardIds, fateCardOf, fateName, landedFateCard } from "./world/fate-cards.mjs";
-export { mealConflict } from "./world/social.mjs";
+export { mealConflict, SUPPER_WAIT } from "./world/social.mjs";
 export { firstLoafCue, firstLoafFacts } from "./world/first-loaf.mjs";
 export { sharedWalkCards } from "./world/shared-walk.mjs";
 export { shuffleJourney } from "./world/journey-rooms.mjs";
@@ -276,6 +276,7 @@ export {
   validateWorld,
   willingToGive,
   knownActors as worldKnownActors,
+  questPlan,
 } from "./world.mjs";
 export {
   fragmentTarget,
@@ -294,7 +295,6 @@ export { hasResidentTrust } from "./world/assist-offers.mjs";
 export { assistOffers, assistOffer, levelQuest } from "./world/level-quest.mjs";
 export { arcMemories } from "./world/arc-memory.mjs";
 export { grievanceMemories } from "./world/grievance-response.mjs";
-export { questPlan } from "./world/quest-plan.mjs";
 export { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, minorCard } from "./minor-arcana.mjs";
 export { minorChart } from "./world/minor-chart.mjs";
 export { questMinor, memoryMinor, receiptMinor, playMinor } from "./world/minor-quests.mjs";

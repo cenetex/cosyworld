@@ -288,14 +288,14 @@ function meetCast(s) {
 export const wantText = (want) => wantWords(want);
 import {
   REFUSAL_REASONS, REFUSED_VERBS, accompanyDecision as accompanyDecisionIn,
-  expects, nearbyWantedItem, needed, priorRefusal,
-  refusalReason, saidWant, mealDecision, shareTrust,
+  expects, nearbyWantedItem, needed, priorRefusal, refusalReason, saidWant, mealDecision, shareTrust,
   tradeWilling, willingToGive,
 } from "./world/social.mjs";
 export { REFUSAL_REASONS, REFUSED_VERBS, expects, priorRefusal, willingToGive };
 export const accompanyDecision = (s, actor, companion, destination, routeApproved = false) =>
   accompanyDecisionIn(s, actor, companion, destination, routeApproved, routeBetween);
 export { homeOf };
+export { questPlan } from "./world/quest-plan.mjs";
 // Avatars that became residents of a shared world (#1846) take a want at once.
 export const fillSeatWants = (s) => fillWants(s, wantAPI(s), true);
 export function wantAPI(s, resolver) {
