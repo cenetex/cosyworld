@@ -64,7 +64,7 @@ fn woke(world: &World) -> Option<Value> {
 }
 
 // Rules 133 in the C QuickJS host: one want per avatar. A Talk records the
-// want told and hands the player nothing; giving the item the keeper wants
+// want told, remembers it and hands the player nothing; giving the item the keeper wants
 // pays the traveler no XP and raises the keeper's trust, and a long rest with
 // no sleep quest dreams nothing. The journal replays every record exactly.
 #[test]
@@ -103,19 +103,15 @@ fn rules_133_one_want_commits_and_replays_in_the_c_host() {
     assert_eq!(conversation["turn"], world.game["turn"]);
     assert!(conversation["seq"].as_u64().unwrap() > 0);
     assert!(quests(&world).is_empty());
-    let accept = play(&world, |a| a["kind"] == "accept" && a["target"] == "keeper");
-    commit(&mut world, accept);
-    let held = quests(&world);
-    assert_eq!(held.len(), 1);
-    assert_eq!(held[0]["from"], "quest:from:keeper");
-    assert_eq!(held[0]["target"], "bell");
+    assert!(play_missing(&world, |a| a["kind"] == "accept"));
+    assert_eq!(world.game["actors"]["vale"]["recall"], json!(["quest:keeper:bell"]));
     assert_eq!(
         world.game["knowledge"]["known"]["vale"]["quest:keeper:bell"]["teller"],
         "keeper"
     );
     let again = play(&world, |a| a["kind"] == "talk" && a["target"] == "keeper");
     commit(&mut world, again);
-    assert_eq!(quests(&world), held);
+    assert!(quests(&world).is_empty());
     assert!(play_missing(&world, |a| a["kind"] == "claim" || a["kind"] == "focus"));
 
     let give = play(&world, |a| {
