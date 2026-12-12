@@ -84,6 +84,7 @@ try {
     await readyActionButton(page, "read").click();
     const dialog = page.locator("dialog[open]", { hasText: book.name });
     await dialog.waitFor();
+    assert.equal(await page.locator("dialog:modal").count(), 0);
     assert.equal(await dialog.locator("h2").textContent(), book.name);
     assert.equal(await dialog.locator(".kicker").textContent(), `by ${nameOf(book.author)}`);
     const lines = await dialog.locator("p:not(.kicker)").evaluateAll((ps) =>

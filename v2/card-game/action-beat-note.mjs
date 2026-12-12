@@ -10,7 +10,8 @@ function showNote(note, text, profile) {
   if (!profile) note.textContent = text;
   else {
     const current = note.querySelector("a");
-    if (current?.href !== profile.href || note.title !== text) {
+    const prefix = text ? `${text} ` : "";
+    if (current?.href !== profile.href || note.textContent !== prefix + profile.label) {
       const link = current ?? note.ownerDocument.createElement("a");
       Object.assign(link, {
         textContent: profile.label,
@@ -18,10 +19,9 @@ function showNote(note, text, profile) {
         target: "_blank",
         rel: "noopener noreferrer",
       });
-      note.replaceChildren(text ? `${text} ` : "", link);
+      note.replaceChildren(prefix, link);
     }
   }
-  note.title = text;
   note.hidden = !text && !profile;
 }
 
@@ -111,7 +111,6 @@ export function showActionBeatNote(
   note.setAttribute("aria-label", edit.label);
   note.tabIndex = 0;
   note.spellcheck = true;
-  note.title = "";
   if (
     !sameField ||
     (!state.composing &&

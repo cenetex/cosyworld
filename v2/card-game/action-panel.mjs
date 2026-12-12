@@ -1,3 +1,4 @@
+import { travelPreview } from "./wilderness-spread-view.mjs";
 import { AJAX, AJAX_GRAVE, ajaxBuriedAtGrave, ajaxCrossing, POLYNICES_GRAVE, polynicesRitual } from "./rules.mjs";
 import { showActionBeatNote } from "./action-beat-note.mjs";
 import {
@@ -422,6 +423,7 @@ export function createActionPanel({
     const row = cardActionsEl,
       panel = actionBeat;
     panel.querySelector(".minor-title")?.remove();
+    panel.querySelector("[data-wilderness-spread]")?.remove();
     panel.removeAttribute("data-card-tap");
     const freshStart = getFreshStart();
     if (freshStart && !borrowedBeat)
@@ -670,7 +672,7 @@ export function createActionPanel({
         button.dataset.dropQuest = String(picked.index);
         button.dataset.destructive = "";
       }
-      button.title = shownText(questAction.title);
+      button.setAttribute("aria-description", shownText(questAction.title));
       button.disabled = selectionBlocked();
       button.onclick = () => {
         if (performance.now() - heldAt < TAP_GUARD_MS) return;
@@ -702,7 +704,7 @@ export function createActionPanel({
       const look = node("button", "Look", "card-action");
       look.type = "button";
       look.dataset.look = viewed;
-      look.title = `Look at ${theName(viewed)} up close`;
+      look.setAttribute("aria-description", `Look at ${theName(viewed)} up close`);
       look.onclick = () => showItemView(viewed);
       row.append(look);
     }
@@ -714,7 +716,7 @@ export function createActionPanel({
       );
       why.type = "button";
       why.disabled = Boolean(openingBox) && selectionBlocked();
-      why.title = shownText(lockShown.text);
+      why.setAttribute("aria-description", shownText(lockShown.text));
       if (openingBox) {
         why.dataset.openBox = openingBox;
         why.onclick = () => {
@@ -751,7 +753,7 @@ export function createActionPanel({
       button.type = "button";
       button.dataset.stow = held;
       button.disabled = selectionBlocked();
-      button.title = shownText(`Stow ${theName(held)}`);
+      button.setAttribute("aria-description", shownText(`Stow ${theName(held)}`));
       button.onclick = () => {
         if (performance.now() - heldAt < TAP_GUARD_MS) return;
         stow(held);
@@ -818,7 +820,8 @@ export function createActionPanel({
       row.firstElementChild.textContent = "";
     }
     const note = document.querySelector(".action-beat-note");
-    let noteText = guide?.note ?? context?.note ?? "";
+    const travel = travelPreview(world, questAction?.action ?? play, heading, shownText);
+    let noteText = travel ?? guide?.note ?? context?.note ?? "";
     if (!closed && (viewed === AJAX_GRAVE || viewed === AJAX) && !masked(viewed) &&
         world.actors[actor].place === AJAX_GRAVE && world.actors[AJAX]?.fate?.state === "shade")
       noteText = "Bring Linen and the Camp’s Grave Tools here, then choose Bury on Ajax.";
@@ -867,7 +870,7 @@ export function createActionPanel({
       ? [
           selectionName,
           minor?.title,
-          context?.note,
+          travel ?? context?.note,
           shownText(lockShown?.text) || readout || shownText(hint),
         ]
           .filter(Boolean)

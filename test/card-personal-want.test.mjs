@@ -40,7 +40,7 @@ describe("the personal card", () => {
     const offered = act(heard, { kind: "assist", target: lyra });
     const helped = act(offered, { kind: "give", target: lyra, item: cards });
     const walkBack = act(act(helped, walk(lab)), { kind: "assist", target: lab });
-    const open = reload(act(act(walkBack, walk(home)), walk(lab)));
+    const open = reload(act(act(walkBack, walk("ruby-high-greenhouse")), walk(lab)));
     const { personal, receipts } = levelQuest(open);
     expect(personal).toMatchObject({
       source: lyra, eventId: receipts[0].eventId,
@@ -59,10 +59,13 @@ describe("the personal card", () => {
     const s = station();
     s.actors.vale.arcana = { proved: [], did: [], questCount: 1, readings: 0 };
     s.actors.moth.trust.vale = 1;
+    s.items.lamp.holder = "vale";
+    s.actors.vale.heldItem = "lamp";
     const carried = act(act(s, { kind: "assist", target: "oil" }), walk("station"));
     const away = act(carried, walk("behind-station"));
     const route = act(away, { kind: "assist", target: "behind-station" });
-    const open = reload(act(act(route, walk("station")), walk("behind-station")));
+    const pond = act(act(route, walk("station")), walk("pond"));
+    const open = reload(act(act(pond, walk("station")), walk("behind-station")));
     const { personal, receipts } = levelQuest(open);
     expect(personal).toMatchObject({
       source: "oil", eventId: receipts[0].eventId,

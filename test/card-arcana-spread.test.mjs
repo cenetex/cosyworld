@@ -398,6 +398,7 @@ describe("a spread bought for a thing", () => {
     expect(cards(s)).toEqual([]);
     expect(recordOf(s, "vale").cards["arcanum-12"]).toBe(2);
     expect(arcanaLevel(s, "vale")).toBe(2);
+    expect(reload(s).actors.vale.levelQuest).toBeUndefined();
     expect(slotsUsed(s.actors.vale)).toBe(1);
   });
 
@@ -545,6 +546,7 @@ describe("what the Listener deals", () => {
     });
     s = collect(s);
     expect(arcanaLevel(s, "vale")).toBe(21);
+    expect(arcanaLevel(reload(s), "vale")).toBe(21);
     expect(recordOf(s, "vale").sale).toBe(false);
     s = errands(s, 3);
     expect(recordOf(s, "vale").calls).toBe(3);

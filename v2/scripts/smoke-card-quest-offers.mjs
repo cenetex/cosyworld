@@ -161,7 +161,7 @@ try {
         for (const root of roots)
           for (const el of [root, ...root.querySelectorAll("*")]) {
             seen.push(el.children.length ? "" : el.textContent);
-            for (const name of ["aria-label", "title", "alt", "src", "data-tap-verb"])
+            for (const name of ["aria-label", "aria-description", "title", "alt", "src", "data-tap-verb"])
               seen.push(el.getAttribute(name) ?? "");
           }
         return seen.filter(Boolean).join("\n");
@@ -544,9 +544,14 @@ try {
       await t.shot("character-sheet-fool");
       const beforeView = await t.state();
       await owned.click();
-      await page.getByRole("dialog", { name: "The Fool", exact: true }).waitFor();
-      assert.match(await page.locator("#item-view-image").getAttribute("src"), /arcanum-0/u);
-      await page.keyboard.press("Escape");
+      const reading = collection.locator(".sheet-reading");
+      assert.match(await reading.locator("img").getAttribute("src"), /arcanum-0/u);
+      assert.equal(await reading.locator("h4").innerText(), "The Fool");
+      assert.equal(await owned.getAttribute("aria-expanded"), "true");
+      assert.equal(await page.locator("dialog:modal, #item-view[open]").count(), 0);
+      await owned.click();
+      assert.equal(await reading.locator("img").count(), 0);
+      assert.equal(await owned.getAttribute("aria-expanded"), "false");
       assert.equal(await owned.evaluate((el) => document.activeElement === el), true);
       await page.keyboard.press("Escape");
       await page.waitForFunction(() => !document.querySelector("#history-dialog").open && !document.querySelector("#messages img"));
@@ -654,14 +659,13 @@ try {
     }
 
     {
-      let world = structuredClone(greekErrands().decree);
+      let world = structuredClone(greekErrands().opened);
       world.actors.vale.place = "attic";
       world.actors.vale.visited = [...new Set([...world.actors.vale.visited, "attic"])];
       for (const sleep of [false, true])
         world = play(world, legalActions(world).find(a => a.kind === "wait" && !a.guards && Boolean(a.sleep) === sleep)).state;
       assert.equal(levelOf(world, "vale"), 1);
       world.actors.vale.place = "greek-palace";
-      world.actors.vale.visited.push("greek-palace");
       world.items["greek-figs"].holder = "greek-palace";
       world = play(world, legalActions(world).find((a) => a.kind === "wait" && !a.sleep && !a.guards)).state;
       const t = await open("quest-offers-place", world);
@@ -715,7 +719,7 @@ try {
       assert.equal(met.log.filter((e) => e.verb === "want_met" && e.actorId === "vale" && e.ownerId === gate).length, 1);
       const next = await card.getAttribute("aria-label");
       assert.doesNotMatch(next, /figs/iu, "the completed placement leaves its owner");
-      assert.match(next, /Leave and find your way back to The Hillside Sanctuary/u,
+      assert.match(next, /Go somewhere new and return to The Hillside Sanctuary/u,
         "a separate return walk can fill the remaining level II seal");
       assert.equal(await fold.count(), 1);
       assert.equal(met.actors.vale.levelQuest.assist, undefined);

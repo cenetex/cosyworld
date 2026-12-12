@@ -425,6 +425,7 @@ async function dreamSpread(width, face = width === 390 ? "locked" : "up", flipHi
     const prompt = page.locator("#listener-choice-prompt");
     const spread = page.locator("button.listener-reading-spread");
     await spread.waitFor();
+    assert.equal(await page.locator("dialog:modal").count(), 0);
     for (const key of ["Enter", "Space", "Enter"]) {
       if (await spread.locator("[data-next]").count()) await spread.press(key);
     }

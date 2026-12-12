@@ -1,7 +1,7 @@
 import { imageUrl } from "./images.mjs";
 import { FARE, FAR_BANK, crossings, currentActor, nameOf, packMedia, wildernessSpread } from "./rules.mjs";
 
-export function showWildernessSpread(deal, enter, enterLabel = "Enter wilderness") {
+function expedition(deal) {
   const crossing = crossings.find(({ id }) => id === deal.lock);
   const carving = crossing?.scenery?.carving;
   if (!carving) return false;
@@ -14,24 +14,30 @@ export function showWildernessSpread(deal, enter, enterLabel = "Enter wilderness
   const message = deal.unlocked ? "The passage stands open." : deal.monster
     ? `The ${key} opens the door. ${nameOf(deal.monster)} carries it between the clearings.`
     : `The ${key} opens the door. Search ${nameOf(deal.otherRoom)}.`;
-  return showSpread("Wilderness expedition", choices, message, enter, enterLabel);
+  return { title: "Wilderness expedition", choices, message };
 }
 
-function showFare(enter) {
-  return showSpread("Underworld ferry", [
-    ["Destination", nameOf(FAR_BANK), packMedia(FAR_BANK, "backdrop")],
-    ["Fare", nameOf(FARE), packMedia(FARE)],
-  ], "The Obols scatter as you cross. The return boat is free.", enter, "Pay and cross");
+function fare() {
+  return {
+    title: "Underworld ferry",
+    choices: [
+      ["Destination", nameOf(FAR_BANK), packMedia(FAR_BANK, "backdrop")],
+      ["Fare", nameOf(FARE), packMedia(FARE)],
+    ],
+    message: "Crossing spends the Obols. The return boat is free.",
+  };
 }
 
-function showSpread(title, choices, message, enter, enterLabel) {
-  const dialog = document.createElement("dialog");
-  dialog.dataset.wildernessSpread = "";
-  dialog.setAttribute("aria-label", title);
-
-  if (choices.length === 2) dialog.dataset.ferry = "";
+export function travelPreview(world, action, heading, shownText) {
+  if (!action || action.actor !== currentActor(world)) return null;
+  const deal = action.phase === "enter" && wildernessSpread(world, action.actor);
+  const preview = action.phase === "pay-ferry" ? fare() : deal?.atDoor && expedition(deal);
+  if (!preview) return null;
   const cards = document.createElement("div");
-  for (const [role, title, art] of choices) {
+  cards.dataset.wildernessSpread = "";
+  cards.setAttribute("role", "group");
+  cards.setAttribute("aria-label", preview.title);
+  for (const [role, title, art] of preview.choices) {
     const card = document.createElement("figure");
     const img = document.createElement("img");
     img.alt = "";
@@ -40,52 +46,11 @@ function showSpread(title, choices, message, enter, enterLabel) {
     const kind = document.createElement("small");
     kind.textContent = role;
     const name = document.createElement("strong");
-    name.textContent = title;
+    name.textContent = shownText(title);
     caption.append(kind, name);
     card.append(img, caption);
     cards.append(card);
   }
-
-  const clue = document.createElement("p");
-  clue.textContent = message;
-  const actions = document.createElement("form");
-  actions.method = "dialog";
-  for (const [value, label] of [["back", "Back"], ["enter", enterLabel]]) {
-    const button = document.createElement("button");
-    button.value = value;
-    button.textContent = label;
-    actions.append(button);
-  }
-  dialog.append(cards, clue, actions);
-  dialog.addEventListener("close", () => {
-    const confirmed = dialog.returnValue === "enter";
-    dialog.remove();
-    if (confirmed) enter();
-  }, { once: true });
-  document.body.append(dialog);
-  dialog.showModal();
-  actions.lastElementChild.focus();
-  return true;
-}
-
-export function previewWildernessEntry(getWorld, commit) {
-  return (action, revision, renderedAt) => {
-    const world = getWorld();
-    const enter = () => {
-      const latest = getWorld();
-      if (currentActor(latest) === action.actor && latest.revision === revision) commit(action, revision, renderedAt);
-    };
-    if (action.phase === "pay-ferry") {
-      if (world.revision === revision && currentActor(world) === action.actor) showFare(enter);
-      return;
-    }
-    if (action.phase === "enter" && world.revision === revision) {
-      const spread = wildernessSpread(world, currentActor(world));
-      if (spread?.atDoor) {
-        const label = action.kind === "accompany" ? `Enter with ${nameOf(action.target)}` : "Enter wilderness";
-        if (showWildernessSpread(spread, enter, label)) return;
-      }
-    }
-    commit(action, revision, renderedAt);
-  };
+  heading.before(cards);
+  return shownText(preview.message);
 }

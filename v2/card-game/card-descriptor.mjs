@@ -42,7 +42,7 @@ export function renderPlayButton(row, play, sentence, commit) {
       button.dataset.tier = tier.id;
       button.style.setProperty("--tier-color", tier.color);
     }
-    button.title = title;
+    if (title) button.setAttribute("aria-description", title);
     button.disabled = disabled;
     if (refused) {
       button.dataset.blocked = "refused";

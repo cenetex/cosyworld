@@ -213,6 +213,9 @@ try {
       assert(headings.indexOf("Persona") < headings.indexOf("Tarot collection"));
       assert(headings.indexOf("Carrying") < headings.indexOf("Dreams"));
       assert(headings.indexOf("Dreams") < headings.indexOf("Memories"));
+      assert(headings.indexOf("Memories") < headings.indexOf("Tarot collection"));
+      assert.equal(headings.at(-1), "The Minor Arcana");
+      assert.equal(await page.locator("dialog:modal").count(), 0);
       assert(!text.includes("I'm Vale. The Lamplighter."));
       assert(!text.includes("A fair offer may help."));
       assert(!text.includes("— Vale"));
@@ -231,7 +234,7 @@ try {
           path: `${output}/memory-inner-life-${width}.png`,
           fullPage: true,
         });
-      const close = dialog.getByRole("button", { name: "Close", exact: true });
+      const close = dialog.getByRole("button", { name: "Back to table", exact: true });
       const at = await close.boundingBox();
       assert(at.x + at.width > box.x + box.width - 48 && at.y < box.y + 48);
       if (attempt) await close.click();

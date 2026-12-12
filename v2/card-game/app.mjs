@@ -1,4 +1,3 @@
-import { previewWildernessEntry } from "./wilderness-spread-view.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder } from "./mystery-view.mjs";
@@ -96,7 +95,7 @@ import { installToolbar, renderPlayers } from "./toolbar.mjs";
 import { showWorldTier } from "./world-level.mjs";
 import { worldLogoKey } from "./title-logo.mjs";
 import { createMemoryProse, memoriesSection, innerLifeChain, innerLifeSection, personaSection } from "./inner-life.mjs";
-import { characterSheet, characterSheetSection } from "./character-sheet.mjs";
+import { characterSheet, renderCharacterSheet } from "./character-sheet.mjs";
 import { combatBeats } from "./combat-beats.mjs";
 import { plainWaitEntry } from "./beats.mjs";
 import { installCombatSpeed } from "./combat-view.mjs";
@@ -1408,7 +1407,9 @@ function choose(id) {
         : null;
   revealHandCard(id, { nextFrame });
 }
-const commitAction = previewWildernessEntry(() => world, (action, revision, renderedAt = -Infinity) => {
+function commitAction(action, revision, renderedAt = -Infinity) {
+  if (["enter", "pay-ferry"].includes(action.phase) &&
+      (world.revision !== revision || currentActor(world) !== action.actor)) return;
   if (selectionBlocked()) return;
   if (renderedAt >= lastPlayAt && performance.now() - lastPlayAt < SETTLE_MS) return;
   if (playQueue.pending?.action.key === action.key) return;
@@ -1420,7 +1421,7 @@ const commitAction = previewWildernessEntry(() => world, (action, revision, rend
   restedRevision = world.revision;
   tappedTurn.set(action, world.turn);
   playQueue.submit(action, revision);
-});
+}
 function worldStuck() {
   const rest = legalActions(world, currentActor(world)).find(
     (a) => a.kind === "wait" && !a.sleep,
@@ -1574,10 +1575,7 @@ const {
   combatAnnounce: $("combat-announcement"),
   itemView: $("item-view"),
   itemViewImage: $("item-view-image"),
-  itemViewInscription: $("item-view-inscription"),
   itemViewZoom: $("item-view-zoom"),
-  historyDialog: $("history-dialog"),
-  messages: $("messages"),
   reducedMotion,
   entrances,
   exits,
@@ -1990,15 +1988,11 @@ function renderLog(open = $("history-dialog").open) {
   const inner = innerLifeChain(world, actor, visibleText, visible);
   const paragraphs = memoryProse.show(`${sharedWorldId ?? SAVE_KEY}:${world.run?.seed ?? ""}`, actor, inner.memories, visibleText, sharedSession ? sharedWorldId : undefined);
   if (!memoryProse.changed(JSON.stringify([sheet, inner, paragraphs]))) return;
-  const focused = box.contains(document.activeElement) && document.activeElement.dataset.tarot;
-  const scroll = box.scrollTop;
-  box.replaceChildren(
-    characterSheetSection(sheet, { viewCard: showItemView, questArt, persona: personaSection(inner) }),
-    innerLifeSection(inner),
-    memoriesSection(inner, paragraphs, () => { memoryProse.close(); renderLog(); }),
-  );
-  box.scrollTop = scroll;
-  if (focused) box.querySelector(`[data-tarot="${focused}"]`)?.focus({ preventScroll: true });
+  renderCharacterSheet(box, sheet, {
+    questArt, landscape: visible(placeHere()) ? $("backdrop").currentSrc : "",
+    persona: personaSection(inner), dreams: innerLifeSection(inner),
+    memories: memoriesSection(inner, paragraphs, () => { memoryProse.close(); renderLog(); }),
+  });
 }
 let hoveredCard = null;
 const clearHover = () => { if (hoveredCard) { delete hoveredCard.dataset.hovered; hoveredCard = null; } };
@@ -2384,6 +2378,12 @@ const { revealHandCard, updateHandEdges, syncHandFade } = createHandDock({
 });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
+  const reading = document.querySelector('dialog[closedby="closerequest"][open]');
+  if (reading && !document.querySelector("dialog:modal") && !("closedBy" in reading)) {
+    e.preventDefault();
+    if (reading.dispatchEvent(new Event("cancel", { cancelable: true }))) reading.close();
+    return;
+  }
   const action = resolveEscape({
     hasModal: Boolean(document.querySelector("dialog[open], .world-menu:popover-open")),
     abandonQuest: actionPanel.hasAbandonQuest(),
@@ -2437,7 +2437,7 @@ function foldHand() {
 $("history-button").onclick = () => {
   count("scrollback.open");
   renderLog(true);
-  $("history-dialog").showModal();
+  $("history-dialog").show();
   pauseSpeech();
   $("messages").scrollTop = 0;
 };

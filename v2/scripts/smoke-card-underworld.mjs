@@ -30,14 +30,16 @@ try {
     await revealOpening(page);
     await selectCard(page, FAR_BANK);
     const cross = readyActionButton(page, "expedition");
-    await cross.click();
-    const dialog = page.getByRole("dialog", { name: "Underworld ferry" });
-    await dialog.waitFor();
-    await dialog.getByText("Back").click();
+    const fare = page.locator("#action-beat").getByRole("group", { name: "Underworld ferry" });
+    await fare.waitFor();
+    assert.equal(await page.locator("dialog[open]").count(), 0);
+    assert.match(await page.locator(".action-beat-note").innerText(), /spends the Obols.*free/);
+    await page.keyboard.press("Escape");
+    await fare.waitFor({ state: "hidden" });
     const saved = () => page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
     assert.equal((await saved()).items[FARE].holder, "vale");
+    await selectCard(page, FAR_BANK);
     await cross.click();
-    await dialog.getByText("Pay and cross").click();
     await page.waitForFunction(([key, bank]) =>
       JSON.parse(localStorage.getItem(key)).actors.vale.place === bank, [key, FAR_BANK]);
     assert.notEqual((await saved()).items[FARE].holder, "vale");

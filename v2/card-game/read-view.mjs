@@ -40,6 +40,8 @@ export function createReadView({
     close = make("button"),
     byline = make("p", "kicker"),
     claims = make("div");
+  dialog.dataset.tablePage = "book";
+  dialog.setAttribute("closedby", "closerequest");
   close.type = "button";
   close.textContent = "Close";
   close.addEventListener("click", () => dialog.close());
@@ -74,7 +76,8 @@ export function createReadView({
           return line;
         }),
       );
-      dialog.showModal();
+      dialog.show();
+      dialog.scrollTop = 0;
       opened();
     },
   };

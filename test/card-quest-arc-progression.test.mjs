@@ -5,6 +5,7 @@ import { createWorld, encodeSave } from "../v2/card-game/world.mjs";
 import { arcanaLevel, MAX_QUESTS } from "../v2/card-game/world/arcana-record.mjs";
 import { beginHistory } from "../v2/card-game/world/history.mjs";
 import { levelQuest } from "../v2/card-game/world/level-quest.mjs";
+import { questPlan } from "../v2/card-game/world/quest-plan.mjs";
 import { routeBetween } from "../v2/card-game/world/routing.mjs";
 import { reload } from "./helpers/play.mjs";
 
@@ -62,14 +63,23 @@ it("earns all 21 seals, follows a remembered route, then sleeps for the final ta
   for (let i = 0; i < road.length - 1; i++) {
     const here = road[i], next = road[i + 1];
     if (!issuers.has(here)) {
+      while (isNight(game.world) && !available("assist", here)) act("wait");
       const turn = game.world.turn;
       act("assist", here);
       expect(game.world.turn).toBe(turn);
       expect(quest().assist).toMatchObject({ kind: "route", source: here });
-      walk(next);
-      expect(quest()).toMatchObject({ phase: "helping", seals: issuers.size, locked: true });
+      const visited = new Set(vale().visited), steps = new Set();
+      while (!quest().assist.discovery) {
+        expect(steps.has(vale().place)).toBe(false);
+        steps.add(vale().place);
+        const plan = questPlan(game.world, "vale", game.actions);
+        expect(plan.action?.kind, `${here} via ${vale().place}: ${plan.hint}`).toBe("move");
+        walk(plan.action.target);
+        expect(quest()).toMatchObject({ phase: "helping", seals: issuers.size, locked: true });
+      }
+      expect(visited.has(quest().assist.discovery)).toBe(false);
       if (issuers.size === 20) checkpoint();
-      walk(here);
+      for (const place of routeBetween(game.world, vale().place, here, "vale").slice(1)) walk(place);
       issuers.add(here);
       expect(quest()).toMatchObject({ seals: issuers.size, assist: null });
       expect(available("assist", here)).toBeUndefined();
@@ -85,6 +95,7 @@ it("earns all 21 seals, follows a remembered route, then sleeps for the final ta
   expect(vale().arcana.spread?.length ?? 0).toBe(0);
   const { receipts, personal, root } = quest();
   expect(receipts.map(r => r.source)).toEqual([...issuers]);
+  expect(new Set(receipts.map(r => r.discovery)).size).toBe(21);
   expect(new Set(receipts.map(r => r.terms)).size).toBe(21);
   expect(new Set(receipts.map(r => r.eventId)).size).toBe(21);
   expect(personal.want).toEqual(root);

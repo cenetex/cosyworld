@@ -151,7 +151,9 @@ describe("the farmhouse and the shore", () => {
     expect(levelQuest(heard).seals).toBe(1);
     const away = walk(help(heard, yard), shore);
     expect(levelQuest(away).seals).toBe(1);
-    const closed = reload(walk(away, yard));
+    const familiar = reload(walk(away, yard));
+    expect(levelQuest(familiar)).toMatchObject({ seals: 1, assist: { kind: "route" } });
+    const closed = reload(walk(walk(familiar, "greek-mycenae-palace"), yard));
     expect(levelQuest(closed)).toMatchObject({
       phase: "personal", seals: 2, personal: { source: king, want: { target: shore } },
       receipts: [{ source: king, start: shore, place: yard }, { source: yard, kind: "route" }],

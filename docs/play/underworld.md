@@ -7,7 +7,7 @@ In *The Wine-Dark Sea*, follow the steps down from Eleusis to the Lower Precinct
 Bring the Obols from Assembly Hill. On the Underworld Landing, speak to Aeschylus before handing the coins to anyone.
 
 - **Send a poet to Athens.** Give the Obols to Aeschylus or Euripides. Speak to the poet who stays behind for a new verse and a clue about the fare.
-- **Cross the river yourself.** Choose the Far Bank. The ferry shows the fare before you pay. You can back out with your coins. If you cross, the Obols scatter and the boat will carry you back for free.
+- **Cross the river yourself.** Select the Far Bank to see the fare. Deselect it to keep your coins. Taking the crossing action spends the Obols immediately. The boat will carry you back for free.
 
 ## Chorus of the Dead
 

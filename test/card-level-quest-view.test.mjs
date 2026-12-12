@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createWorld, legalActions } from "../v2/card-game/world.mjs";
-import { liveQuestCards, offerWords, playerQuestCards, questCaption, questId, questLabel } from "../v2/card-game/quest-card.mjs";
+import { liveQuestCards, offerWords, playerQuestCards, questCaption, questId, questLabel, questNear, questVerb } from "../v2/card-game/quest-card.mjs";
 import { characterSheet } from "../v2/card-game/character-sheet.mjs";
+import { questGuidance } from "../v2/card-game/quest-step.mjs";
 import { pickedQuestAction } from "../v2/card-game/quest-action.mjs";
 import { tableQuests, notBehindOwners } from "../v2/card-game/quest-hand.mjs";
 import { MAX_QUESTS } from "../v2/card-game/world/arcana-record.mjs";
@@ -79,7 +80,7 @@ describe("the primary level card", () => {
     expect(questCaption(root, true, null, () => false)).toBe("Select a card with a tarot back tucked behind it");
     const table = tableQuests(s, "vale", [owner]);
     const request = table.find((entry) => entry.owner === owner).quest;
-    expect(offerWords(request)).toContain(owner === "oil" ? "Bring Oil flask to" : "Leave and find your way back to Empty station");
+    expect(offerWords(request)).toContain(owner === "oil" ? "Bring Oil flask to" : "Go somewhere new and return to Empty station");
     const start = pick(s, request);
     expect(start).toMatchObject({ label: owner === "oil" ? "Help Oil flask" : "Help Empty station", action: { kind: "assist", target: owner }, confirmKey: null });
     const helping = reload(act(s, { key: start.action.key }));
@@ -98,6 +99,43 @@ describe("the primary level card", () => {
     const aside = pick(helping, assist);
     expect(aside).toMatchObject({ label: "Set aside", action: { kind: "unassist" }, confirmKey: null });
     expect(playerQuestCards(act(helping, { key: aside.action.key }))).toEqual([root]);
+  });
+
+  it("follows a new discovery through familiar stops and records the trip only on return", () => {
+    const s = atPond(1), farm = "greek-argive-farm", yard = "greek-argive-jury", shore = "greek-argos-sanctuary";
+    s.crossings["pond-greek-harbor"].discovered = true;
+    s.actors.vale.place = farm;
+    s.actors.vale.visited.push(farm, yard);
+    const walk = (world, target) => reload(act(world, { kind: "move", target, item: null }));
+    const begin = act(s, { kind: "assist", target: farm });
+    const known = () => true;
+    const guide = world => questGuidance(world, playerQuestCards(world)[0], legalActions(world), known);
+    expect(guide(begin).note).toContain("Go through The Jury Yard of Argos");
+    const familiar = walk(begin, yard);
+    const [active] = playerQuestCards(familiar);
+    expect(questCaption(active)).toBe("Go somewhere new and return to The Argive Farmhouse");
+    expect(questVerb(familiar, active)).toBe("Explore");
+    expect(questNear(familiar, active)).toBe(false);
+    expect(guide(familiar).note).toMatch(/Visit .+, then return/u);
+    const hidden = questGuidance(familiar, active, legalActions(familiar), id => id === farm || id === yard);
+    expect(hidden.note).toContain("Look at the nearby cards first");
+    expect(hidden.note).not.toMatch(/Altar|Palace/u);
+    const early = walk(familiar, farm);
+    expect(playerQuestCards(early)[0]).toMatchObject({ seals: 0, returnTrip: "explore", assisting: farm });
+    const fresh = walk(walk(early, yard), shore);
+    expect(questVerb(fresh, playerQuestCards(fresh)[0])).toBe("Return");
+    expect(questCaption(playerQuestCards(fresh)[0])).toBe("Find your way back to The Argive Farmhouse");
+    const almost = walk(fresh, yard);
+    expect(playerQuestCards(almost)[0].seals).toBe(0);
+    const aside = walk(act(almost, "unassist"), farm);
+    const retry = act(aside, { kind: "assist", target: farm });
+    expect(playerQuestCards(walk(walk(retry, yard), shore))[0]).toMatchObject({ seals: 0, returnTrip: "explore" });
+    const home = walk(almost, farm);
+    expect(playerQuestCards(home)[0]).toMatchObject({ seals: 1, assisting: null });
+    expect(characterSheet(home, { known }).completed[0].entries[0].text)
+      .toBe("I visited Argive Shore Altar and returned to The Argive Farmhouse.");
+    expect(characterSheet(home, { known: id => id !== shore }).completed[0].entries[0].text)
+      .not.toContain("Altar");
   });
 
   it("asks for a delivery back to its own place and conceals unknown names", () => {

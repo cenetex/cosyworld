@@ -158,6 +158,7 @@ it.each(["solo", "shared"])(
     act("wait", { sleep: undefined });
     act("wait", { sleep: true });
     move("ratiradio-dispatch-window");
+    take("ratiradio-thermos");
     move("ratiradio-staff-kitchen");
     move("behind-station");
     expect(level()).toBe(2);
@@ -166,14 +167,14 @@ it.each(["solo", "shared"])(
     expect(placeText(table.world, "ratiradio-staff-kitchen")).toMatch(/keep the Station Key inside/u);
     drop("ratiradio-station-key", "ratiradio-staff-kitchen");
     expect(level()).toBe(2);
-    act("assist", { target: "ratiradio-staff-kitchen" });
-    move("behind-station");
+    expect(actions().some(a => a.kind === "assist" && a.target === "ratiradio-staff-kitchen")).toBe(false);
+    act("assist", { target: "ratiradio-thermos" });
     expect(table.world.actors.vale.arcana.spread).toBeUndefined();
-    move("ratiradio-staff-kitchen");
+    move("ratiradio-dispatch-window");
     expect(table.world.actors.vale.arcana.questCount).toBe(5);
     act("wait", { sleep: undefined });
     expect(quest()).toMatchObject({ level: 3, required: 3, seals: 2, locked: true });
-    move("ratiradio-dispatch-window");
+    drop("ratiradio-thermos", "ratiradio-dispatch-window");
     act("assist", { target: "ratiradio-red-beanie" });
     move("ratiradio-staff-kitchen");
     reload();
