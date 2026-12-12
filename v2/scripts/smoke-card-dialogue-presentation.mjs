@@ -379,6 +379,7 @@ async function shared(width) {
   await t.clickOff();
   await until(t.page, (s) => !s.panel && !s.selected.length, "click off");
   // A refusal after its cards were let go says nothing.
+  await t.readAll(false);
   await playWait();
   await t.clickOff();
   commit("another-play");

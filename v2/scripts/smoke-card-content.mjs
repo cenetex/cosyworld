@@ -22,7 +22,8 @@ const output = resolve(
 await mkdir(output, { recursive: true });
 try {
   const heldFolds = "#hand .quest-fold:not([data-owner])";
-  const heldFrames = '#hand .want-frame:not([data-quest-id^="offer:"], [data-quest-id^="level:"])';
+  const legacyQuest = '#hand .want-frame .want-card[data-quest-key^="vale:"]';
+  const levelCard = '#hand .want-frame .want-card[data-quest-key^="level:vale:"]';
   for (const [width, height] of [
     [390, 844],
     [1440, 900],
@@ -86,7 +87,8 @@ try {
     assert.equal(content.want, null);
     assert.equal(content.xp, xp, "a traveler earns no XP");
     assert.equal(await page.locator(heldFolds).count(), 1);
-    assert.equal(await page.locator(heldFrames).count(), 0);
+    assert.equal(await page.locator(legacyQuest).count(), 0);
+    assert.equal(await page.locator(levelCard).count(), 1);
     // Vale stays chosen after the Wait, with no Discard; Tab walks the hand.
     assert.equal(
       await page.locator('#hand [data-card="vale"]').getAttribute("aria-pressed"),
@@ -110,9 +112,9 @@ try {
       });
       if (stop) stops.add(stop);
     }
+    stops.delete("quest affordance");
     assert.ok(stops.size > 0, "Tab reaches the hand");
-    for (const stop of stops)
-      if (stop !== "quest affordance") assert.doesNotMatch(stop, /quest|want/);
+    for (const stop of stops) assert.doesNotMatch(stop, /quest|want/);
     // Sleep and wake without adding another quest.
     await page.keyboard.press("Escape");
     await tapCard(page.locator('#hand [data-card="vale"]'));
@@ -126,11 +128,12 @@ try {
     );
     assert.equal((await vale()).want, null);
     assert.equal(await page.locator(heldFolds).count(), 1);
-    assert.equal(await page.locator(heldFrames).count(), 0);
+    assert.equal(await page.locator(legacyQuest).count(), 0);
+    assert.equal(await page.locator(levelCard).count(), 1);
     await page.screenshot({ path: resolve(output, `woke-${width}.png`) });
     assert.deepEqual(errors, []);
     console.log(
-      `No quest held shows no quest card, before or after a Sleep, at ${width}px.`,
+      `The completed want stays gone and the level card stays after Sleep at ${width}px.`,
     );
     await page.close();
   }
