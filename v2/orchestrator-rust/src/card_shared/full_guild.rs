@@ -40,7 +40,7 @@ pub(super) fn unbind(c: &Connection, id: &str, w: &World, a: usize) -> Result<()
     bindings::free(c, id, a)
 }
 
-fn register(c: &Connection, id: &str, level: i64, t: i64) -> Result<()> {
+fn register(c: &Connection, id: &str, level: i64) -> Result<()> {
     c.execute(
         "INSERT INTO card_rooms(world,mode) VALUES(?,'worlds')",
         [id],
@@ -51,13 +51,30 @@ fn register(c: &Connection, id: &str, level: i64, t: i64) -> Result<()> {
         params![id, level],
     )
     .map_err(sql_error)?;
-    // Carry existing Discord players through the rollout without renewing on a gateway refresh.
-    c.execute(
-        "INSERT INTO card_room_claims(world,actor,user,expires)
-        SELECT world,actor,user,? FROM card_members WHERE world=?",
-        params![t + super::lobby::DAY, id],
-    )
-    .map_err(sql_error)?;
+    Ok(())
+}
+
+fn migrate_seats(c: &Connection, id: &str, w: &mut World, t: i64) -> Result<()> {
+    // An account may already have claimed the same character through another server's link.
+    // Honor that claim and release only the duplicate seat, keeping the character in place.
+    for a in 0..w.claimed.len() {
+        if w.claimed[a] != 1 {
+            continue;
+        }
+        let inserted = c
+            .execute(
+                "INSERT INTO card_room_claims(world,actor,user,expires)
+             SELECT world,actor,user,? FROM card_members WHERE world=? AND actor=?
+             ON CONFLICT(user,actor) DO NOTHING",
+                params![t + super::lobby::DAY, id, a],
+            )
+            .map_err(sql_error)?;
+        if inserted == 0 {
+            store::silence_working(c, id, Some(a), t)?;
+            super::leave(c, id, w, a, "release", t)?;
+            unbind(c, id, w, a)?;
+        }
+    }
     Ok(())
 }
 
@@ -90,11 +107,12 @@ pub(super) fn ensure(c: &Connection, guild: &str, time: i64) -> Result<String> {
     for id in live {
         if !floor::retire(c, &id, time)? {
             if !super::installs::active(c, &id)? {
-                let w = store::world(c, &id, time)?;
+                let mut w = store::world(c, &id, time)?;
                 let level = super::super::engine::reduce(w.request("level", 0))?["level"]
                     .as_i64()
                     .ok_or("Missing Discord world level.")?;
-                register(c, &id, level, time)?;
+                register(c, &id, level)?;
+                migrate_seats(c, &id, &mut w, time)?;
             }
             return Ok(id);
         }
@@ -104,7 +122,7 @@ pub(super) fn ensure(c: &Connection, guild: &str, time: i64) -> Result<String> {
     let (w, level) = super::with_history(seed, &Value::Null)?;
     create(c, &id, &owner, time)?;
     store::seed(c, &id, &w, "discord-guild-world", time)?;
-    register(c, &id, level, time)?;
+    register(c, &id, level)?;
     Ok(id)
 }
 
@@ -335,6 +353,34 @@ mod tests {
             play(&c, &id, "ann", &op("heartbeat", None), T + 3_600_000).unwrap()["actor"],
             "mara"
         );
+    }
+
+    #[test]
+    fn a_duplicate_legacy_seat_cannot_block_the_rest_of_its_guild() {
+        let (_, c) = open();
+        let mut ids = vec![];
+        for (i, guild) in [GUILD, "100000000000000002"].into_iter().enumerate() {
+            let id = format!("{i:048}");
+            create(&c, &id, "old", T).unwrap();
+            store::seed(&c, &id, &World::create(None).unwrap(), "old-save", T).unwrap();
+            play(&c, &id, "ann", &op("claim", Some("vale")), T).unwrap();
+            if i == 1 {
+                play(&c, &id, "bob", &op("claim", Some("mara")), T).unwrap();
+            }
+            c.execute(
+                "UPDATE card_tables SET owner=? WHERE id=?",
+                params![owner(guild).unwrap(), id],
+            )
+            .unwrap();
+            assert_eq!(ensure(&c, guild, T + 1).unwrap(), id);
+            ids.push(id);
+        }
+        assert!(seat(&c, &ids[0], "ann").is_some());
+        assert!(seat(&c, &ids[1], "ann").is_none());
+        assert!(seat(&c, &ids[1], "bob").is_some());
+        let w = store::world(&c, &ids[1], T + 2).unwrap();
+        assert_eq!(w.claimed[super::super::actor_index("vale").unwrap()], 0);
+        assert_eq!(w.game["actors"]["vale"]["place"], "attic");
     }
 
     #[test]
