@@ -82,6 +82,33 @@ describe("the primary level card", () => {
     expect(pick(s, root)).toMatchObject({ label: "Wait", action: { kind: "wait" }, confirmKey: null });
   });
 
+  it("offers the existing Wait and Sleep actions in order and keeps tarot a separate choice", () => {
+    const s = atPond(5), a = s.actors.vale;
+    a.place = "greek-palace";
+    a.visited.push(a.place);
+    a.levelQuest = { level: 3, since: 0, target: "greek-sanctuary", earned: [], pendingRest: true };
+    const card = state => playerQuestCards(state)[0];
+    expect(questCaption(card(s), true)).toBe("Sleep at a sanctuary to reach Level III");
+    expect(pick(s, card(s))).toBeNull();
+    const there = act(s, { kind: "move", target: "greek-sanctuary", item: null });
+    expect(questCaption(card(there))).toBe("Sleep here to reach Level III");
+    const settle = pick(there, card(there));
+    expect(settle.tap).toBe("Wait");
+    const settled = reload(act(there, { key: settle.action.key }));
+    const rest = pick(settled, card(settled));
+    expect(rest).toMatchObject({ label: "Sleep", action: { sleep: true } });
+    const asleep = reload(act(settled, { key: rest.action.key }));
+    expect(asleep.actors.vale.arcana.questCount).toBe(6);
+    expect(legalActions(asleep).filter(o => o.take && o.tarot !== undefined)).toHaveLength(3);
+    const awake = reload(act(asleep, { kind: "wait", sleep: undefined }));
+    expect(questCaption(card(awake))).toContain("choose a tarot card");
+    expect(legalActions(awake).some(o => o.kind === "assist")).toBe(false);
+    const resumed = act(awake, { sleep: true });
+    const chosen = reload(act(resumed, { kind: "accept", tarot: 0, take: true }));
+    expect(card(chosen).pendingTarot).toBeUndefined();
+    expect(legalActions(chosen).some(o => o.kind === "assist")).toBe(true);
+  });
+
   it("keeps a learned resident quest actionable beside its owner", () => {
     let s = atPond(1);
     s.actors.moth.place = "pond";

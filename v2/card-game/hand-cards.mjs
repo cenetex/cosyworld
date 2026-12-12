@@ -593,6 +593,8 @@ export function createHandCards({
   function shownQuestCaption(quest, includeLevel = true) {
     const hidden = questCovered(quest);
     const shown = includeLevel ? quest : { ...quest, level: null };
+    if (!includeLevel && (quest.pendingTarot || (quest.pendingRest && quest.atGoal)))
+      shown.settleFirst = !legalActions(getWorld(), quest.actor).some(action => action.sleep);
     return elysiumPortrait.text(
       sightText(questCaption(shown, hidden, questVerb(getWorld(), quest, hidden), known)),
     );

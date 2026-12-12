@@ -1,23 +1,27 @@
 # Level quests and helping
 
-Open your avatar’s quest card to see your next level. For level 1, fulfill a request or open a locked box. Giving Pip the lamp is one way to start.
+Tap your avatar to see your level quest. The hand shows one quest face at a time. Tap a selected stack again to read the next card beneath it. You can review requests you heard elsewhere on your character sheet. The separate tarot reading lets you choose one of three cards.
 
-Each new level adds one seal. Level 2 needs one seal, level 3 needs two, and level 4 needs three. Your destination stays on the same card while you work on the seals.
+## Earn your first bond
 
-## Find a request
+For Level I, fulfill a request or open a locked box. Talk to Pip and bring him the lamp to earn his trust. If you opened a box first, you can still earn trust by giving someone what they need.
 
-Look for a quest card tucked behind a trusted avatar, an item you carry, or your current location.
+Level II needs one seal, Level III needs two, and each level adds another. You can take a request once a resident trusts you. A resident’s own request requires a stronger bond and a conversation about what they need.
 
-- **Avatars** share requests as they come to trust you. Talk to them to learn what they need.
-- **Items** you carry can ask for a trip home. Carry the item to the place shown on its quest card.
-- **Places** can ask you to bring back a missing item. Lay it down where it belongs. If there’s no return request, look for a nearby route on the location’s quest card.
+## Choose one request
 
-Select the **quest card**. For example, Pip’s card lets you talk to Pip. Pip’s quest card says “Pip asks for the Lamp” with **Tap to help Pip** in the lower right. Tap the caption to take the request. Give Pip the lamp to earn a seal.
+Tap Pip to talk. Tap his quest card to see **Tap to help Pip** in the lower right. Tap the caption to commit. Your level card now reads “Help Pip get the lamp”. You can **Set aside** a request and keep your seals. Neither choice spends a turn.
 
-Once you take Pip’s request, the level card shows your level and seal count. Its caption reads “Help Pip get the lamp”. Choose **Set aside** there to switch requests. You keep your seals. Neither choosing nor setting aside takes a turn. Each objective counts once per level.
+- **People** can ask you to find someone or deliver something.
+- **Items** can ask for a trip home. Carry the item to the place on its card.
+- **Places** can ask you to return a missing item. Lay it down where it belongs. When there’s no other request and a way back exists, a place can ask you to leave and find your way back. Return on foot to earn the seal. Each location pays for this trip once per level.
 
-## Finish the level
+Only the request you chose earns a seal. If two travelers choose the same request at a shared table, the one who fulfills it earns the seal. The other traveler can choose again.
 
-Once you have every seal, go to the destination on your level card. If you’re already there, choose **Wait**. Your next card starts with a fresh set of seals.
+## Finish the journey
 
-In shared play, each traveler has their own card. If two travelers take the same request, the one who fulfills it earns the seal. The other traveler can pick a new request.
+Once all seals are open, reach the destination on your level card. If you’re already there, choose **Wait**. This completes Level II.
+
+From Level III onward, the same card then guides you to a sanctuary. Any reachable sanctuary will do. When none is reachable, the card tells you to sleep at camp. Choose **Wait** to settle down, then **Sleep**. If someone wakes you straight away, you keep the completed journey and can try again.
+
+At Levels III, VI, XI, XV, XIX and XXI, sleep brings the Listener’s tarot choices. Choose a card before taking another request. If you wake before you choose, sleep again to see the same cards.

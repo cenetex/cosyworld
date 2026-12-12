@@ -6,7 +6,7 @@ import { CONNECT_TARGET, closeQuest, earnSeal, lostOf, newWant, questMet, questT
 import { questFor } from "../talk-quest.mjs";
 import { arcanaLevel, questThreshold, recordQuestCompletion } from "./arcana-record.mjs";
 import { sourceOffers, walkTargets } from "./assist-offers.mjs";
-import { nameOf, places, things } from "./catalog.mjs";
+import { nameOf, places, sanctuaries, things } from "./catalog.mjs";
 import { rootHolder } from "./items.mjs";
 import { routeBetween } from "./routing.mjs";
 import { offerId } from "./offers.mjs";
@@ -45,6 +45,18 @@ function destination(s, actor, level) {
   return choices[runHash(s, `level-quest:${actor}:${level}`) % choices.length];
 }
 
+function restTarget(s, actor) {
+  const here = s.actors[actor].place;
+  if (sanctuaries.includes(here)) return here;
+  let nearest;
+  for (const place of sanctuaries) {
+    if (!entityActive(s, place)) continue;
+    const route = routeBetween(s, here, place, actor);
+    if (route && (!nearest || route.length < nearest.length)) nearest = route;
+  }
+  return nearest?.at(-1) ?? here;
+}
+
 // Older tarot saves carry their progress as calls until the first completion.
 function sealsOf(a, completed) {
   const count = a.arcana?.questCount;
@@ -68,18 +80,24 @@ export function levelQuest(s, actor = currentActor(s)) {
   const saved = a.levelQuest?.level === level ? a.levelQuest : null;
   const target = required ? saved?.target ?? destination(s, actor, level) : null;
   const root = target ? newWant("place", target, saved?.since ?? 0) : newWant("connect", CONNECT_TARGET, 0);
-  return { level, required, seals, locked: seals < required, atGoal: a.place === target, root, assist: activeAssist(saved?.assist) };
+  return {
+    level, required, seals, locked: seals < required, atGoal: a.place === target, root, assist: activeAssist(saved?.assist),
+    ...(a.arcana?.spread?.some(slot => slot.choice && slot.dream && slot.tierLevel) ? { pendingTarot: true } : {}),
+    ...(saved?.pendingRest ? { pendingRest: true, camp: !sanctuaries.includes(target) } : {}),
+  };
 }
 
 export function assistOffers(s, actor = currentActor(s)) {
   const quest = levelQuest(s, actor), a = s.actors[actor];
-  if (!quest?.locked || quest.assist || maddened(a)) return [];
+  if (!quest?.locked || quest.assist || quest.pendingTarot || maddened(a)) return [];
   const seen = new Set();
-  return sourceOffers(s, actor).filter(({ source, want }) => {
+  const offers = sourceOffers(s, actor).filter(({ source, want }) => {
     if (seen.has(source) || a.levelQuest?.earned.includes(questTerms(want))) return false;
     seen.add(source);
     return true;
   });
+  const requests = offers.filter(o => o.kind !== "route");
+  return requests.length ? requests : offers;
 }
 
 export const assistOffer = (s, actor, source) =>
@@ -119,8 +137,11 @@ export function settleLevelQuest(before, s, actor, api, log, action) {
   const prev = levelQuest(before, actor);
   // The same request may be on several travelers’ cards at a shared table.
   for (const other of humanAvatarIds) {
+    if (other === actor) continue;
     const record = s.actors[other]?.levelQuest;
-    if (other !== actor && record?.assist && !stillOpen(s, record.assist)) delete record.assist;
+    if (record?.assist && !stillOpen(s, record.assist)) delete record.assist;
+    if (record?.pendingRest && (action.kind === "pack" || before.actors[other]?.place !== s.actors[other].place))
+      record.target = restTarget(s, other);
   }
   if (!prev) {
     delete s.actors[actor].levelQuest;
@@ -145,8 +166,14 @@ export function settleLevelQuest(before, s, actor, api, log, action) {
     } else if (!stillOpen(s, assist)) delete record.assist;
   }
   const waited = action.kind === "wait" && !action.sleep && !action.guards;
-  if (!prev.locked && (moved || waited) && a.place === record.target) {
-    api.log(actor, prev.root, actor);
+  if (record.pendingRest || (!prev.locked && (moved || waited) && a.place === record.target)) {
+    if (!record.pendingRest) api.log(actor, prev.root, actor);
+    if (prev.level >= 3) {
+      record.pendingRest = true;
+      record.target = restTarget(s, actor);
+      if (!prev.pendingRest || !action.sleep || before.actors[actor].sleeping ||
+          a.sleeping?.since !== s.turn || a.place !== record.target) return;
+    }
     if (recordQuestCompletion(s, actor)) api.levelUp(actor);
     delete a.levelQuest;
     const next = levelQuest(s, actor);
@@ -168,7 +195,7 @@ export function validLevelQuest(s, actor) {
   const a = s.actors[actor], record = a.levelQuest;
   if (record === undefined) return true;
   if (!record || !humanAvatar(actor) || !Number.isInteger(record.level) ||
-      Object.keys(record).some(k => !["level", "since", "target", "earned", "assist"].includes(k)) ||
+      Object.keys(record).some(k => !["level", "since", "target", "earned", "assist", "pendingRest"].includes(k)) ||
       record.level !== arcanaLevel(s, actor) + 1 || record.level < 2 || record.level > LEVEL_CAP ||
       !Number.isSafeInteger(record.since) || record.since < 0 || record.since > s.turn ||
       typeof record.target !== "string" || !Object.hasOwn(places, record.target) ||
@@ -176,6 +203,8 @@ export function validLevelQuest(s, actor) {
       !record.earned.every(key => typeof key === "string" && key.length <= 400)) return false;
   const seals = sealsOf(a, record.level - 1);
   if (record.earned.length > seals) return false;
+  if (record.pendingRest !== undefined && (record.pendingRest !== true || record.level < 3 ||
+      seals !== record.level - 1 || (record.target !== a.place && !sanctuaries.includes(record.target)))) return false;
   const assist = record.assist;
   if (assist === undefined) return true;
   if (!assist || seals >= record.level - 1 || Object.keys(assist).length !== 3 ||

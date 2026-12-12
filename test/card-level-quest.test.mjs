@@ -3,6 +3,7 @@ import { createWorld, legalActions, validateWorld } from "../v2/card-game/world.
 import { questTerms } from "../v2/card-game/want.mjs";
 import { assistOffers, levelQuest } from "../v2/card-game/world/level-quest.mjs";
 import { arcanaLevel, MAX_QUESTS, STARTER } from "../v2/card-game/world/arcana-record.mjs";
+import { bodiesAt } from "../v2/card-game/world/resident-life.mjs";
 import { act, reload } from "./helpers/play.mjs";
 import "./helpers/still-cast.mjs";
 
@@ -85,6 +86,47 @@ describe("one level quest per traveler", () => {
     expect(next.log.filter(e => e.levelUp)).toHaveLength(1);
   });
 
+  it("holds level III for a fresh sanctuary sleep, even after sleeping on the road", () => {
+    const s = atPond(5);
+    s.sharedVersion = 1;
+    const a = s.actors.vale;
+    a.place = "greek-well";
+    a.visited.push(a.place);
+    a.levelQuest = { level: 3, since: 0, target: "greek-palace", earned: [] };
+    const pending = reload(walk(s, "greek-palace"));
+    expect(levelQuest(pending)).toMatchObject({
+      level: 3, pendingRest: true, atGoal: false, camp: false, root: { target: "greek-sanctuary" },
+    });
+    const onRoad = act(act(act(pending, "wait"), "wait"), { sleep: true });
+    expect(onRoad.actors.vale.sleeping?.since).toBe(onRoad.turn);
+    expect(arcanaLevel(onRoad, "vale")).toBe(2);
+    onRoad.actors.vale.levelQuest.target = "attic";
+    const arrived = reload(walk(onRoad, "greek-sanctuary"));
+    expect(levelQuest(arrived)).toMatchObject({
+      pendingRest: true, atGoal: true, camp: false, root: { target: "greek-sanctuary" },
+    });
+    const waited = act(arrived, "wait");
+    expect(waited.actors.vale.arcana.questCount).toBe(5);
+    const rested = reload(act(waited, { sleep: true }));
+    expect(arcanaLevel(rested, "vale")).toBe(3);
+    expect(rested.log.filter(e => e.levelUp)).toHaveLength(1);
+    expect(levelQuest(rested)).toMatchObject({ level: 4, locked: true });
+  });
+
+  it("retargets a blocked sanctuary and ignores continuing sleep ticks", () => {
+    const s = atPond(5);
+    s.sharedVersion = 1;
+    const a = s.actors.vale;
+    a.levelQuest = { level: 3, since: 0, earned: [], target: "attic", pendingRest: true };
+    const camp = reload(walk(s, station));
+    expect(levelQuest(camp)).toMatchObject({ pendingRest: true, atGoal: true, camp: true, root: { target: station } });
+    camp.actors.vale.sleeping = { since: camp.turn, place: station, present: bodiesAt(camp, station) };
+    const continued = act(camp, { sleep: true });
+    expect(continued.actors.vale.sleeping?.since).toBe(camp.turn);
+    expect(continued.actors.vale.arcana.questCount).toBe(5);
+    expect(levelQuest(continued).pendingRest).toBe(true);
+  });
+
   it("credits the owner and the selected helper when a known request is fulfilled", () => {
     let s = atPond();
     s.actors.moth.place = "pond";
@@ -113,6 +155,7 @@ describe("one level quest per traveler", () => {
       r => { r.assist.want.step.at = "pond"; },
       r => { r.target = "missing"; },
       r => { r.earned = ["same", "same"]; },
+      r => { r.pendingRest = true; },
     ]) {
       const copy = structuredClone(s);
       edit(copy.actors.vale.levelQuest);
@@ -126,7 +169,12 @@ describe("one level quest per traveler", () => {
     expect(levelQuest(penultimate)).toMatchObject({ level: 21, seals: 19, required: 20 });
     const open = reload(walk(assist(penultimate, "oil"), station));
     expect(levelQuest(open)).toMatchObject({ locked: false, seals: 20 });
-    const s = reload(act(open, "wait"));
+    const camp = reload(act(open, "wait"));
+    expect(camp.actors.vale.arcana.questCount).toBe(MAX_QUESTS - 1);
+    expect(levelQuest(camp)).toMatchObject({ pendingRest: true, camp: true, atGoal: true });
+    const waited = act(camp, "wait");
+    expect(levelQuest(waited).pendingRest).toBe(true);
+    const s = reload(act(waited, { sleep: true }));
     expect(s.actors.vale.arcana.questCount).toBe(MAX_QUESTS);
     expect(levelQuest(s)).toBeNull();
     expect(legalActions(s).some(a => a.kind === "assist")).toBe(false);

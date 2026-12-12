@@ -16,10 +16,17 @@ export function pickedQuestAction(quest, legal, revision, confirmation) {
     const label = action.kind === "move" ? "Board ship" : playLabel(action);
     return { action, confirmKey: null, label, tap: label, title: quest.shipCall.status };
   }
+  if (quest.pendingTarot || (quest.pendingRest && quest.atGoal)) {
+    const waits = legal.filter(a => a.kind === "wait" && a.actor === quest.actor && !a.guards);
+    const action = waits.find(a => a.sleep) ?? waits.find(a => !a.sleep);
+    if (!action) return null;
+    const label = action.sleep ? "Sleep" : "Wait";
+    return { action, confirmKey: null, label, tap: label, title: action.sleep ? "Sleep" : "Wait to settle down before sleeping" };
+  }
   if (quest.atGoal) {
     const action = legal.find((a) => a.actor === quest.actor && a.kind === "wait" && !a.sleep && !a.guards);
     if (!action) return null;
-    return { action, confirmKey: null, label: "Wait", tap: "Wait", title: "Wait here to complete your level quest" };
+    return { action, confirmKey: null, label: "Wait", tap: "Wait", title: quest.level >= 3 ? "Finish the journey" : "Wait here to complete your level quest" };
   }
   if (quest.seals !== undefined || quest.offer) {
     const action = legal.find((a) => a.actor === quest.actor && (quest.assisting

@@ -12,20 +12,21 @@ The final line stays in place when speech ends, the game returns from the backgr
 
 - Tap Pip to preview Talk. Tap the request beside Pip to see **Tap to help Pip**. The same distinction applies to items and locations.
 - Select the Lamp and Pip to preview Give. Tap Pip again to keep the Lamp selected. The turn advances when the player commits Give.
-- Choose the Listener’s offered card to preview the offer. Accept it in the caption. The level quest stays on top of the player’s stack while the reading is dealt.
+- Choose the Listener’s offered card to preview the offer. Accept it in the caption. Tap the selected level card again to see the tarot card below it. Only one quest face shows at a time.
 
 Touch and keyboard use the same hand positioning. The chosen card takes priority, with its owner or request beside it when both fit. Opening a request folds unrelated stacks. The raised hand exposes at least 44px of a folded quest.
 
 ## Layout and checks
 
-The serif text uses a 1.4 line height and scales from 16px to 18px at the default text size. The cue uses 12px type and 12px side padding. Its own line has at least 8px of space above it. Card labels use 12–13px type. Long titles can wrap. The seal count stays together on the first row of a level card.
+The serif text uses a 1.4 line height and scales from 16px to 18px at the default text size. The cue uses 12px type and 12px side padding. Its own line has at least 8px of space above it. Card labels use 12–13px type. Long titles can wrap. The seal count moves under the title when the next card overlaps it. Selecting the quest brings the count back beside its title.
 
 Run the browser checks from the repository root with Playwright’s Chromium installed, or set `CHROMIUM_PATH` to a local Chromium executable.
 
 | Check | Coverage |
 | --- | --- |
 | `node v2/scripts/smoke-card-quest.mjs` | 320, 390, 768 and 1440px widths, enlarged text, reduced motion, touch, keyboard, double taps, pairing and seal progress |
-| `node v2/scripts/smoke-card-assist.mjs` | Carried items, locations, switching and setting requests aside |
+| `node v2/scripts/smoke-card-assist.mjs` | Carried items, return journeys, switching and setting requests aside |
+| `node v2/scripts/smoke-card-sanctuary.mjs` | Wait, sleep, level gain and the first tarot choice at 390px |
 | `node v2/scripts/smoke-card-pip.mjs` | Opening, offline reading, reloading and giving the Lamp |
 | `node v2/scripts/smoke-card-reply-wait.mjs` | Late replies and shared reading positions |
 | `node v2/scripts/smoke-card-listener.mjs` | The Listener’s offer, first reading and paid spread |

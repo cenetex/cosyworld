@@ -334,7 +334,7 @@ export function wantAPI(s) {
     player: (id) => id === currentActor(s) || heldByHuman(s, id),
     dreamCard: (actor) => dreamCard(s, actor),
     card: (owner, want) => questFor(s, owner, want),
-    levelUp: (id) => addLog(s, "World", `${nameOf(id)} reaches level ${arcanaLevel(s, id)}.${tarotRewardDue(s, id) === arcanaLevel(s, id) ? " Sleep to meet the Listener." : ""}`, {
+    levelUp: (id) => addLog(s, "World", `${nameOf(id)} reaches level ${arcanaLevel(s, id)}.${!s.actors[id].sleeping && tarotRewardDue(s, id) === arcanaLevel(s, id) ? " Sleep to meet the Listener." : ""}`, {
       kind: "narration", actorId: id, cast: [id], witnesses: [id], consequence: true, levelUp: true,
     }),
     log: (actor, want, owner) =>
@@ -1245,8 +1245,6 @@ export function play(
       { locationId: reflectionSource },
     );
   wakeSleepers(next, s, voyages, { addLog, wantAPI });
-  if (exact.sleep && next.actors[actor].sleeping?.since === next.turn)
-    offerDreamReading(next, actor, (line, detail) => addLog(next, "World", line, detail));
   if (stops() && unmetAt(next, next.actors[currentActor(next)]?.place)) meetCast(next);
   // Regrowth and kits follow the light and long rests.
   settleItemCycle(next, nameOf, worldLine);
@@ -1296,6 +1294,8 @@ export function play(
   });
   settleQuests(next);
   settleLevelQuest(s, next, actor, wantAPI(next), addLog, exact);
+  if (exact.sleep && next.actors[actor].sleeping?.since === next.turn)
+    offerDreamReading(next, actor, (line, detail) => addLog(next, "World", line, detail));
   noteRumours(s, next, wantAPI(next), wantAPI(s));
   if (dayOf(next) !== dayOf(s)) dailyRumours(next, wantAPI(next));
   settleGuardService(next, s, actor);

@@ -87,6 +87,8 @@ export function playerQuestCards(world, actor = currentActor(world)) {
     ...questShape(world, actor, want, key, -1),
     level, required, seals, locked, assisting: assist?.source ?? null,
     ...routeStep(world, actor, assist),
+    ...(progress.pendingRest ? { pendingRest: true, camp: progress.camp } : {}),
+    ...(progress.pendingTarot && locked && !assist ? { pendingTarot: true } : {}),
     ...(locked && !assist && !hasResidentTrust(world, actor) ? { needsTrust: true } : {}),
     atGoal: Boolean(progress.atGoal && !locked && !assist),
   }]);
@@ -269,7 +271,19 @@ export function questCaption(
     if (quest.maxLevel) return `${level}All level quests complete`;
     if (!quest.required) return `${level}Fulfill a request or open a locked box`;
     const progress = `${quest.seals}/${quest.required} seals`;
-    if (quest.atGoal) return `${level}${progress}. Wait here to complete your level quest`;
+    if (quest.pendingTarot) return quest.settleFirst ? "Wait here, then sleep to choose a tarot card" :
+      "Sleep and choose a tarot card before taking a new request";
+    if (quest.pendingRest) {
+      const goal = quest.level ? `reach Level ${romanLevel(quest.level)}` : "level up";
+      if (quest.atGoal) {
+        const rest = quest.settleFirst ? "Wait here, then sleep" : "Sleep here";
+        return `${rest} to ${goal}${quest.camp ? ". No sanctuary is within reach" : ""}`;
+      }
+      const where = covered || !known(quest.target) ? "a sanctuary" : nameOf(quest.target);
+      return `Sleep at ${where} to ${goal}`;
+    }
+    if (quest.atGoal) return quest.required >= 2 ? "Wait here to finish the journey, then sleep at a sanctuary"
+      : `${level}${progress}. Wait here to complete your level quest`;
     if (quest.assisting) {
       if (quest.kind === "item" && quest.step?.verb === "give" && quest.step.to === quest.assisting) {
         const who = known(quest.assisting) ? inSentence(quest.assisting) : UNKNOWN.person;
@@ -403,6 +417,7 @@ const STEP_LABELS = {
 };
 export function questVerb(world, quest, covered = false) {
   if (quest.maxLevel) return "Complete";
+  if (quest.pendingRest || quest.pendingTarot) return "Sleep";
   if (quest.returnTrip) return "Return";
   if (quest.atGoal) return "Wait";
   if (quest.kind === "connect" && quest.seals !== undefined) return "Help";
