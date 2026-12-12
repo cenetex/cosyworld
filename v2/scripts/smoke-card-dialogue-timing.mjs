@@ -1,4 +1,4 @@
-import { selectCard } from "./card-browser-helpers.mjs";
+import { selectCard, settleHand } from "./card-browser-helpers.mjs";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -107,10 +107,7 @@ try {
             document.querySelector("#dialogue-advance").dataset.revealing ===
             "false",
         );
-        await page.locator("#dialogue-advance").click();
-        await page.waitForFunction(
-          () => document.querySelector("#hand").dataset.cooling === "false",
-        );
+        await settleHand(page);
         const id = {
           ask: "cloth",
           talk: "keeper",
@@ -278,10 +275,7 @@ try {
           if (kind === "wait" && i === speakers.length - 1) {
             queuedTurn = (await state()).turn;
             const asked = requestCount;
-            await page.waitForFunction(
-              () => document.querySelector("#hand").dataset.cooling === "false",
-            );
-            await readPages();
+            await settleHand(page);
             await selectCard(page, "vale");
             await action.click();
             if (SPEECH_OCCASIONS.includes("first_wait")) {

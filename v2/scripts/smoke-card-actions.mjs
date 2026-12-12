@@ -8,6 +8,7 @@ import {
   focusedHandCard,
   selectCard as selectDesktopCard,
   revealCard,
+  readyActionButton,
   tapCard,
 } from "./card-browser-helpers.mjs";
 
@@ -331,10 +332,10 @@ try {
       await page.locator(".action-beat-text").textContent(),
       "Vale waits one turn.",
     );
-    const message = page.locator('#card-actions [data-action="wait"]');
+    const message = readyActionButton(page, "wait");
     assert.equal(await message.textContent(), "Tap to wait");
     assert.equal(await message.getAttribute("aria-label"), "Wait");
-    const played = await measureHand(page, "#card-actions button");
+    const played = await measureHand(page, '#card-actions [data-action="wait"]:not([data-revealing="true"])');
     assert.equal(
       played.same,
       true,

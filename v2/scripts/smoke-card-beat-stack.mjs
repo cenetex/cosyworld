@@ -20,6 +20,7 @@ import { questFor } from "../card-game/talk-quest.mjs";
 import { SPEECH_OCCASIONS } from "../card-game/speech-occasions.mjs";
 import {
   stackHits,
+  settleHand,
   selectCard,
   clearSelection,
   smokeWidths,
@@ -697,10 +698,7 @@ try {
         assert.ok(pen.letters > 3, JSON.stringify(pen));
         await page.locator("#speech-row").evaluate((card) => card.click());
       }
-      await page.waitForFunction(
-        () => document.querySelector("#hand").dataset.cooling === "false",
-      );
-      await page.locator("#speech-row").evaluate((card) => card.click());
+      await settleHand(page);
       assert.equal(await page.locator("#beat-captions .inscribe").count(), 0);
       assert.equal(await page.locator("#card-actions [data-pack]").count(), 0);
       assert.equal(await front(), "Pip");

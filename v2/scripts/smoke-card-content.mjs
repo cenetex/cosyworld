@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
-import { clearSelection, revealOpening, tapCard } from "./card-browser-helpers.mjs";
+import { clearSelection, revealOpening, readyActionButton, settleHand, tapCard } from "./card-browser-helpers.mjs";
 
 // A player holding no quest shows no quest card at all: no fold behind the
 // avatar, no quest card, no Discard. A met quest leaves none, and nothing is
@@ -39,17 +39,13 @@ try {
     );
     const table = `content-${width}`,
       key = `cosyworld.reflected-shore.v1.${table}`;
-    const ready = () =>
-      page.waitForFunction(
-        () => document.querySelector("#hand").dataset.cooling === "false",
-      );
+    const ready = () => settleHand(page);
     const vale = () =>
       page.evaluate(
         (key) => JSON.parse(localStorage.getItem(key)).actors.vale,
         key,
       );
-    const play = (label) =>
-      page.locator("#card-actions button", { hasText: label }).first().click();
+    const play = (kind) => readyActionButton(page, kind).click();
     await page.goto(
       `http://127.0.0.1:${server.address().port}/?table=${table}`,
     );
@@ -72,7 +68,7 @@ try {
     const xp = (await vale()).xp;
     await clearSelection(page);
     await tapCard(page.locator('#hand [data-card="vale"]'));
-    await play("Wait");
+    await play("wait");
     await ready();
     await page.waitForFunction(
       (key) => JSON.parse(localStorage.getItem(key)).actors.vale.want === null,
@@ -111,7 +107,7 @@ try {
     // hand still shows none.
     await page.keyboard.press("Escape");
     await tapCard(page.locator('#hand [data-card="vale"]'));
-    await play("Sleep");
+    await play("sleep");
     await ready();
     await page.waitForFunction(
       (key) => !JSON.parse(localStorage.getItem(key)).actors.vale.sleeping,

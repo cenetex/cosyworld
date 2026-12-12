@@ -7,7 +7,7 @@ import { createServer } from "../card-game/serve.mjs";
 import { dispatchShared } from "../card-game/shared-world.mjs";
 import { createWorld, encodeSave, addLog, legalActions, play } from "../card-game/world.mjs";
 import { availableCards } from "../card-game/cards.mjs";
-import { selectCard, smokeWidths } from "./card-browser-helpers.mjs";
+import { selectCard, settleHand, smokeWidths } from "./card-browser-helpers.mjs";
 
 const output = new URL("../../output/speech-queue/", import.meta.url);
 const version = "full-card-world/0123456789abcdef";
@@ -223,7 +223,7 @@ try {
       }, encodeSave(legacy));
       await open(local, `${origin}/?table=local-queue`);
       assert.equal(await front(local), text.skull, "An older save resumes the latest visible reply.");
-      await local.waitForFunction(() => document.querySelector("#hand").dataset.cooling === "false");
+      await settleHand(local);
       assert.equal(await local.evaluate(() => window.speechQueueRequests), 0, "Completed movement-only words are reused on reload.");
       await local.screenshot({ path: new URL(`local-${stream}-${width}.png`, output).pathname });
       assert.deepEqual(errors, []);
