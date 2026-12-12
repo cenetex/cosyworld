@@ -15,4 +15,3 @@ Each Discord server with the app installed has one shared world. The gateway rep
 Global shows one personal best per account on the game server. Solo uses one managed run per account. A public character contributes a score when its player gains a level. Existing private games and unranked local saves stay accessible and separate.
 
 Worlds ranks active Discord worlds by their highest world level. Public rows show generated world names. Only an invitation or a current claim reveals the server name in the lobby. The top four scores and the viewer’s own rank are visible on each board. A score cannot be used to enter a world.
-
