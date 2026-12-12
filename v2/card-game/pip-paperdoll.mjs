@@ -1,6 +1,7 @@
 import { imageUrl } from "./images.mjs";
 import { moodOf } from "./mood.mjs";
 
+const lampPalms = [[16.4, 36.5, 0], [16.5, 32.5, 0]];
 const poses = {
   happy: {
     delay: 150,
@@ -150,7 +151,9 @@ function paint(figure, state) {
     const shown = state.shown;
     const mirrored = figure.dataset.facing === "right";
     const flip = String(mirrored);
-    if (shown?.pose === request.pose && shown.key === request.key) {
+    const hands = request.pose === "happy" && figure.querySelector('.portrait-held-item[data-item="lamp"]')
+      ? lampPalms : poses[request.pose].hands;
+    if (shown?.pose === request.pose && shown.key === request.key && shown.hands === hands) {
       if (request.duration === 0 || state.image.dataset.flip !== flip)
         finishBlend(figure, state);
       state.image.dataset.flip = flip;
@@ -168,14 +171,13 @@ function paint(figure, state) {
     state.image.src = asset.url;
     state.image.dataset.flip = flip;
     if (!state.image.isConnected) body.append(state.image);
-    const hands = poses[request.pose].hands;
     if (hands) {
       const [x, y, angle] = hands[request.key - 1];
       figure.style.setProperty("--pip-hand-x", `${x}%`);
       figure.style.setProperty("--pip-hand-y", `${y}%`);
       figure.style.setProperty("--pip-hand-angle", `${angle}deg`);
     }
-    state.shown = request;
+    state.shown = { ...request, hands };
     figure.dataset.pipFrame = `${request.pose}-${request.key}`;
     if (outgoing)
       blendFrames(figure, state, outgoing, hands, request, mirrored);
