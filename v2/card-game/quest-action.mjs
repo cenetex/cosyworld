@@ -21,7 +21,7 @@ export function pickedQuestAction(quest, legal, revision, confirmation) {
       ? a.kind === "unassist"
       : quest.offer && a.kind === "assist" && a.target === quest.offer));
     if (!action) return null;
-    const label = quest.assisting ? "Set aside" : "Assist";
+    const label = playLabel(action);
     return { action, confirmKey: null, label, tap: label, title: playText(action) || label };
   }
   const action = questAction(

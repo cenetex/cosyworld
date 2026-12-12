@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
-import { createWorld, encodeSave, legalActions, play } from "../card-game/world.mjs";
+import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { learnTold } from "../card-game/quest-learn.mjs";
 import { availableCards } from "../card-game/cards.mjs";
-import { clearSelection, readyActionButton, selectCard } from "./card-browser-helpers.mjs";
+import { clearSelection, readyActionButton, selectCard, tapCard } from "./card-browser-helpers.mjs";
 
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -19,9 +19,6 @@ pond.actors.vale.arcana = { proved: [], did: [], questCount: 1, readings: 0 };
 Object.assign(pond.actors.moth, { level: 9, xp: 36 });
 pond.actors.moth.trust.vale = 2;
 learnTold(pond, "moth", "vale");
-const assist = legalActions(pond).find((a) => a.kind === "assist" && a.target === "moth");
-assert.ok(assist);
-const helping = play(pond, assist).state;
 await mkdir(output, { recursive: true });
 try {
   for (const [width, height, motion] of [
@@ -64,7 +61,7 @@ try {
     await page.addInitScript(([key, save, seen]) => {
       localStorage.setItem(key, save);
       localStorage.setItem(`${key}.seen`, JSON.stringify(seen));
-    }, [key, encodeSave(helping), availableCards(helping)]);
+    }, [key, encodeSave(pond), availableCards(pond)]);
     const saved = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)).actors.vale, key);
     const quest = page.locator('#hand .want-frame[data-quest-id="quest:0"]');
     const card = quest.locator(".want-card");
@@ -85,6 +82,24 @@ try {
       `http://127.0.0.1:${server.address().port}/?table=${table}`,
     );
     await ready();
+    await selectCard(page, "moth");
+    await readyActionButton(page, "talk").waitFor();
+    assert.equal(await page.locator('#card-actions [data-action="assist"]').count(), 0);
+    await page.screenshot({ path: new URL(`pip-${width}.png`, output).pathname });
+    const offer = page.locator('#hand .want-card[data-quest-id="offer:moth"]');
+    await tapCard(await offer.isVisible() ? offer : page.locator('#hand .quest-fold[data-owner="moth"]'));
+    const help = readyActionButton(page, "assist");
+    await help.waitFor();
+    assert.equal(await page.locator("#action-beat[data-card-tap] #card-actions > :only-child").count(), 1);
+    assert.equal(await help.textContent(), "Tap to help Pip");
+    assert.equal(await help.getAttribute("aria-label"), "Help Pip");
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: new URL(`help-pip-${width}.png`, output).pathname });
+    await help.click();
+    await page.waitForFunction(k => JSON.parse(localStorage.getItem(k)).actors.vale.levelQuest?.assist?.source === "moth", key);
+    await ready();
+    await page.keyboard.press("Escape");
+    await quest.waitFor({ state: "hidden" });
     assert.equal(await quest.count(), 1, "one quest card for one quest");
     assert.equal(await quest.isHidden(), true, "the quest folds behind Vale");
     const fold = page.locator('#hand .quest-fold[data-glow="near"]');

@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
-import { clearSelection, readyActionButton, revealOpening, selectCard } from "./card-browser-helpers.mjs";
+import { clearSelection, readyActionButton, revealOpening, selectCard, tapCard } from "./card-browser-helpers.mjs";
 
 const world = createWorld({ seed: 17 });
 world.actors.vale.place = "pond";
@@ -35,8 +35,16 @@ try {
     const saved = () => page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
     const personal = page.locator('#hand [data-quest-id="quest:0"] > .want-card');
     const assist = readyActionButton(page, "assist");
-    await selectCard(page, "oil");
-    await assist.waitFor();
+    const openRequest = async (id, name) => {
+      await selectCard(page, id);
+      assert.equal(await page.locator('#card-actions [data-action="assist"]').count(), 0);
+      const face = page.locator(`#hand .want-card[data-quest-id="offer:${id}"]`);
+      await tapCard(await face.isVisible() ? face : page.locator(`#hand .quest-fold[data-owner="${id}"]`));
+      await assist.waitFor();
+      assert.equal(await page.locator("#action-beat[data-card-tap] #card-actions > :only-child").count(), 1);
+      assert.equal(await assist.textContent(), `Tap to help ${name}`);
+    };
+    await openRequest("oil", "Oil flask");
     await page.screenshot({ path: new URL(`choice-${width}.png`, output).pathname });
     await assist.click();
     await page.waitForFunction(k => JSON.parse(localStorage.getItem(k)).actors.vale.levelQuest?.assist?.source === "oil", key);
@@ -52,7 +60,7 @@ try {
     assert.equal((await saved()).actors.vale.arcana.questCount, 3);
     await revealOpening(page);
     await clearSelection(page);
-    await selectCard(page, "pond");
+    await openRequest("pond", "Black pond");
     await assist.click();
     await page.waitForFunction(k => JSON.parse(localStorage.getItem(k)).actors.vale.levelQuest?.assist?.source === "pond", key);
     const route = (await saved()).actors.vale.levelQuest.assist;

@@ -486,7 +486,7 @@ export function legalActions(s, actor = currentActor(s)) {
         out.push({
           ...offer("assist", actor, null, source,
             `${nameOf(actor)} offers to help ${nameOf(source)}.`, []),
-          label: `Assist ${nameOf(source)}`,
+          label: `Help ${nameOf(source)}`,
         });
       }
     }

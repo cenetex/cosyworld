@@ -650,15 +650,9 @@ export function createActionPanel({
       };
       row.append(reveal);
     }
-    const picked = !rested && !coveredPick ? pickedQuest() : null;
-    // The owner is a larger tap target than the edge of a folded request.
-    const request = !picked && !rested && !closed && chosen.length === 1 &&
-      questEntry(`offer:${chosen[0]}`)?.quest;
+    const picked = questShown;
     const questAction = pickedQuestAction(
-      picked || (request?.offer && !request.shipCall ? request : null),
-      picked || request ? legalActions(world) : [],
-      revision,
-      abandonQuest,
+      picked, picked ? legalActions(world) : [], revision, abandonQuest,
     );
     if (abandonQuest !== questAction?.confirmKey) abandonQuest = null;
     if (questAction) {

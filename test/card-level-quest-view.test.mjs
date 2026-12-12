@@ -48,7 +48,7 @@ describe("the primary level card", () => {
     const request = table.find((entry) => entry.owner === owner).quest;
     expect(offerWords(request)).toContain(owner === "oil" ? "Bring Oil flask to" : "Go to");
     const start = pick(s, request);
-    expect(start).toMatchObject({ label: "Assist", action: { kind: "assist", target: owner }, confirmKey: null });
+    expect(start).toMatchObject({ label: owner === "oil" ? "Help Oil flask" : "Help Black pond", action: { kind: "assist", target: owner }, confirmKey: null });
     const helping = reload(act(s, { key: start.action.key }));
     const shown = notBehindOwners(playerQuestCards(helping), () => table);
     expect(shown).toHaveLength(1);
@@ -76,6 +76,6 @@ describe("the primary level card", () => {
     s = act(s, { kind: "talk", target: "moth" });
     s.actors.moth.trust.vale = 2;
     const [table] = tableQuests(s, "vale", ["moth"]);
-    expect(pick(s, table.quest)).toMatchObject({ label: "Assist", action: { target: "moth" } });
+    expect(pick(s, table.quest)).toMatchObject({ label: "Help Pip", tap: "Help Pip", action: { target: "moth" } });
   });
 });
