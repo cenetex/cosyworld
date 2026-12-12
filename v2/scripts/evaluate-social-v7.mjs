@@ -40,8 +40,11 @@ export function report(groups,models=archived) {
   for (const variant of ["linear","neural"]) {
     const model = models[variant];
     assertVersions(model?.meta?.versions,variant + " model");
+    if (model.variant !== variant) throw Error("Wrong model variant for " + variant);
     makeV7(model,() => 0,versions.v5);
   }
+  if (!models.linear.meta.data || models.linear.meta.data !== models.neural.meta.data)
+    throw Error("Models trained on different replay data");
   return {
     worlds:new Set(groups.map(g => g.seed)).size,
     branches:groups.reduce((sum,g) => sum+g.rows.length,0),
