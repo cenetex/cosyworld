@@ -153,6 +153,19 @@ describe("night travel by lamplight", () => {
     expect(cardActions(world, [grave])).toEqual({ actions: [], hint: "carry a lamp" });
   });
 
+  it("shares the available cards only within a redraw and keeps each caller’s order independent", () => {
+    const world = at(town);
+    const read = () => withCardLocks(world, () => {
+      const hand = availableCards(world);
+      hand.length = 0;
+      return availableCards(world);
+    });
+    expect(read()).toContain(town);
+    world.actors.vale.place = road;
+    expect(read()).toEqual(availableCards(world));
+    expect(read()).toContain(road);
+  });
+
   it("redraws the lock when the lamp is raised, stowed, or dawn arrives in the same room", () => {
     const world = at(town);
     const redraw = () => withCardLocks(world, () => [

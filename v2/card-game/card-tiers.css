@@ -75,7 +75,6 @@ body .card[data-locked="true"] .card-back {
 /* The outer edge hints at the locked cards under a new card. */
 #hand .place-edge.locked-edge {
   border: 2px solid #b85b46;
-  background-image: url("./assets/card-back-locked.webp");
 }
 /* The lid of a card opening on its first tap; see card-reveal.mjs. */
 .reveal-lid,

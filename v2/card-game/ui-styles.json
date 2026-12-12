@@ -28,7 +28,7 @@
     "#hand .card.avatar .art img { height: min(74% / var(--figure-height,1),(90cqi - var(--art-inset,0px)) / var(--silhouette-width,1) / var(--figure-ratio,1)); left: 50%; top: 55%; translate: calc(-100% * var(--figure-center-x,0.5)) calc(-100% * var(--figure-center-y,0.5)) }",
     "#hand .card.item:not(.fate-card) .art img { height: 74%; top: 18% }",
     "#hand .card:is(.avatar,.item):not(.fate-card) .art { right: var(--art-inset,0px) }",
-    "#hand .place-edge.locked-edge { background-image: url(\"./assets/card-back-locked.webp\"); border: 2px solid #b85b46 }",
+    "#hand .place-edge.locked-edge { border: 2px solid #b85b46 }",
     "#hand .quest-fold { background: var(--card-back) center / cover no-repeat,#181612; height: calc(var(--card-height) / 2); inset: var(--quest-inset) auto auto 0; transform-origin: right top; width: var(--quest-width) }",
     "#hand .quest-fold:not(:empty) { background: linear-gradient(to right,#141724 var(--quest-rim),transparent var(--quest-rim)),var(--card-back) center / cover no-repeat,#181612; transform: translateX(calc(-1 * var(--quest-rim))) }",
     "#hand .want-frame:not([data-want=\"arcanum\"]) .quest-head { font-size: clamp(10px,calc(var(--card-height) * 0.052),12px); gap: 0; justify-content: center; letter-spacing: 0.025em; padding: 6px 3px 14px; text-align: center }",

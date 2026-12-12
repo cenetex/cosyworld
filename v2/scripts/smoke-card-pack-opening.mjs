@@ -691,12 +691,17 @@ for (const motion of ["no-preference", "reduce"]) {
   const result = await page.evaluate(() => {
     const ways = [...document.querySelectorAll('#hand [data-stack="ways"]')];
     const tucked = ways.filter(frame => frame.hidden);
-    ways.find(frame => !frame.hidden).querySelector(".card").click();
-    return tucked.map(frame => [frame.hidden, frame.getAnimations().some(a =>
-      a.effect.getKeyframes().some(k => k.translate && parseFloat(k.translate) < -10))]);
+    const top = ways.find(frame => !frame.hidden);
+    const start = top.getBoundingClientRect().left;
+    top.querySelector(".card").click();
+    return tucked.map(frame => [
+      frame.hidden,
+      Math.abs(frame.getBoundingClientRect().left - start) < 1,
+      frame.getAnimations().some(a => a.effect.getKeyframes().some(k => k.translate)),
+    ]);
   });
   assert.ok(result.length >= 2);
-  for (const state of result) assert.deepEqual(state, [false, motion !== "reduce"]);
+  for (const state of result) assert.deepEqual(state, [false, motion !== "reduce", motion !== "reduce"]);
   await page.close();
 }
 
