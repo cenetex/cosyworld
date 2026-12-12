@@ -191,7 +191,7 @@ try {
         return Math.abs(rect.left - left) < 1 && Math.abs(rect.width - width / 4) < 1;
       });
     }), "Both standing Resolve layers fill the leftmost segment");
-    // Vale's own card alone is Brace; with the opponent it is Guard.
+    // Vale guards from their own card and strikes an untrusted opponent.
     await selectCard(page, opponent);
     const strikeButton = readyActionButton(page, "attack");
     await strikeButton.waitFor();
@@ -274,11 +274,11 @@ try {
       "The dialogue shows a beat before the strike, as after real play",
     );
     const raisedHand = await handRect();
-    const brace = readyActionButton(page, "guard");
-    await brace.waitFor();
-    assert.equal(await brace.getAttribute("aria-label"), "Brace");
-    assert.equal(await brace.textContent(), "Tap to brace");
-    await brace.click();
+    const guard = readyActionButton(page, "guard");
+    await guard.waitFor();
+    assert.equal(await guard.getAttribute("aria-label"), "Guard");
+    assert.equal(await guard.textContent(), "Tap to guard");
+    await guard.click();
     // The hand locks, untappable, as soon as the play commits, and the
     // dialogue steps aside; only the player lowers the hand.
     assert.deepEqual(
@@ -476,13 +476,13 @@ try {
       rows.every((r) => r.above),
       `The front row is drawn above ${JSON.stringify(rows)}`,
     );
-    // Brace raises its shield; the hit burst matches the recorded damage and,
+    // Guard raises its shield; the hit burst matches the recorded damage and,
     // with motion, a trail follows the lunge.
     const struck = (
       await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key)
     ).log.findLast((e) => e.verb === "attack");
     report.effects = await page.evaluate(() => window.combatEffects);
-    assert.ok(report.effects.includes("brace-raise"), "Brace raises a shield");
+    assert.ok(report.effects.includes("brace-raise"), "Guard raises a shield");
     assert.ok(report.effects.includes(`hit-${Math.min(3, struck.damage)}`));
     if (motion !== "reduce")
       assert.ok(report.effects.some((e) => /^(swipe|jab)-/u.test(e)));
