@@ -590,7 +590,7 @@ mod tests {
         let body = seen.lock().unwrap()[0].clone();
         assert_eq!(
             (body["model"].as_str(), body["input"].as_str()),
-            (Some("fish-audio/drama-3"), Some("A fair trade."))
+            (Some("fish-audio/s2.1-pro"), Some("A fair trade."))
         );
         assert!(body["input_references"][0]["input_audio"]["data"]
             .as_str()
