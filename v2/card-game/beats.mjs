@@ -252,6 +252,10 @@ export function actionCaption(
             "⇄",
             `${a} traded ${the(entry.itemId)} for ${the(entry.receiveId)}.`,
           );
+    case "request":
+      return caption("⇄", `${a} asked ${t} for ${the(entry.itemId)}.`);
+    case "keep":
+      return caption("⇄", `${a} kept ${the(entry.itemId)}.`);
     case "ask":
       return entry.accepted === false
         ? caption(

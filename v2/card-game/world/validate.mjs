@@ -510,6 +510,8 @@ export function validateWorld(s) {
     "pack",
     "give",
     "ask",
+    "request",
+    "keep",
     "light",
     "snuff",
     "ring",
@@ -581,6 +583,10 @@ export function validateWorld(s) {
           e.droppedItemIds.some((id) => !ids.includes(id))))
     )
       fail(`log:${e.seq}:outcome`);
+    if (["request", "keep"].includes(e.verb) &&
+        (e.kind !== "action" || e.generated || !e.itemId || !e.actorId || !e.targetId || e.actorId === e.targetId ||
+         !Object.hasOwn(s.actors, e.targetId) || !humanAvatar(e.verb === "request" ? e.targetId : e.actorId) ||
+         e.accepted !== undefined || (e.verb === "keep" && e.receiveId != null))) fail(`log:${e.seq}:request`);
     if (e.verb === "choose") {
       const pack = packDefinition(e.packId),
         choice = pack?.choices.find((c) => c.id === e.choiceId);

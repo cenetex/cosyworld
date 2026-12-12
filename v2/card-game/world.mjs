@@ -1,6 +1,7 @@
 import { recordElysiumEncounter, withElysiumPortraits } from "./elysium-models.mjs";
 import { wantWords } from "./world/want-words.mjs";
 import { validLampRoomFuel } from "./lamp-room-fuel.mjs";
+import { requestTraveler } from "./world/resident-requests.mjs";
 import { beginWalk } from "./world/shared-walk.mjs";
 import { settleLamp } from "./lamp-state.mjs";
 import { refuelCarried, settleCarriedFuel } from "./lamp-refuel.mjs";
@@ -24,14 +25,7 @@ import {
   unplayedAvatar,
   awayAvatar,
 } from "./human-cast.mjs";
-export {
-  currentActor,
-  humanAvatar,
-  humanAvatarIds,
-  controlledByHuman,
-  humanPresent,
-  roomHumanCount,
-} from "./human-cast.mjs";
+export { currentActor, humanAvatar, humanAvatarIds, controlledByHuman, humanPresent, roomHumanCount } from "./human-cast.mjs";
 export {
   newTable,
   applyTable,
@@ -679,6 +673,12 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       witnesses,
     });
     return;
+  }
+  if (a.kind === "ask" && requestTraveler(s, a, addLog, witnesses)) return;
+  if (a.kind === "keep") {
+    refuseWant(s, a.target, a.item, wantAPI(s));
+    addLog(s, "World", a.text, { kind: "action", verb: "keep", actorId: a.actor, targetId: a.target, itemId: a.item, witnesses });
+    return a.target;
   }
   if (a.kind === "talk" && a.phase === "hear-shade") return hearShade(s, a, here, witnesses, addLog);
   if (a.kind === "read") return readBook(s, a, witnesses, addLog);

@@ -45,6 +45,7 @@ import { carriesTravelLamp, hasSpace as hasItemSpace, itemPlace, rootHolder } fr
 import { reflectionsFrom, senses, sensesFor } from "./senses.mjs";
 import { exits, visibleExits } from "./geography.mjs";
 import { tarotActions } from "./arcana.mjs";
+import { keepPlays } from "./resident-requests.mjs";
 import { boxAccepts, offer } from "./offers.mjs";
 import { aetherShade } from "./aether.mjs";
 import { POLYNICES, polynicesOfferActions } from "./polynices-ritual.mjs";
@@ -435,6 +436,9 @@ export function legalActions(s, actor = currentActor(s)) {
       hasSpace(s, actor, id)
     ) {
       const owner = item.holder;
+      if (!controlledByHuman(s, actor) && controlledByHuman(s, owner) &&
+        s.log.some(e => e.verb === "request" && !e.generated && e.actorId === actor &&
+          e.targetId === owner && e.itemId === id && s.turn - e.turn <= 4)) continue;
       const borrowing = canBorrowPondLamp(s, actor, id, owner);
       const text = borrowing ? `${nameOf(actor)} asks to borrow the Lamp from Pip.`
         : `${nameOf(actor)} asks ${nameOf(owner)} for ${theName(id)}.`;
@@ -530,6 +534,7 @@ export function legalActions(s, actor = currentActor(s)) {
       (!["ask", "trade", "accompany"].includes(a.kind) ||
       !residentAsleep(s, a.target)) && (a.ritual === "polynices" || shadeOnly(s, actor, a)),
   );
+  if (!lockedByFight && !asleep && controlledByHuman(s, actor)) open.push(...keepPlays(s, actor, open));
   // A refused request lends its cards to the follow-up, only while both plays are legal.
   if (lastPlay?.verb === "ask" && lastPlay.accepted === false) {
     const ask = open.find((a) => a.kind === "ask" && a.item === lastPlay.itemId && a.target === lastPlay.targetId);
