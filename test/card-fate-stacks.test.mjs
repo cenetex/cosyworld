@@ -109,49 +109,50 @@ describe("Fate stacks", () => {
     expect(next(carrier, 2)).toEqual(["cloth", `fate:${carrier}:blind:0`]);
   });
 
-  it("cuts any landed or carried fate card with Sage's Shears, consumes them for good, and closes the Sail Loft door permanently", () => {
+  it("cuts a curse when the cursed avatar holds Sage's Shears, consumes them for good, and closes the Sail Loft door permanently", () => {
     let s = createWorld({ seed: 11 });
     s.sharedVersion = 1;
     s.controlledActors = s.presentActors = ["vale", "ada"];
     const door = s.doors.loft;
     s.actors.vale.place = door;
     s.items.shears.holder = "vale";
+    s.items.lamp.holder = "vale";
     expect(exits(s, door, "vale")).toContain("loft");
-    // Cut a landed death curse/doom off Moth.
-    s.actors.moth.place = door;
-    s.actors.moth.curses = { death: { by: "fates", turn: 0 } };
-    s.actors.moth.fateCards = { death: 0 };
-    s.actors.moth.doom = { by: "fates", turn: 0, remaining: 3 };
-    const cardId = "fate:moth:death";
-    const chosen = cardPlay(s, [cardId]).action;
+    // Vale carries a landed death curse, with its doom.
+    s.actors.vale.curses = { death: { by: "fates", turn: 0 } };
+    s.actors.vale.fateCards = { death: 0 };
+    s.actors.vale.doom = { by: "fates", turn: 0, remaining: 3 };
+    const cardId = "fate:vale:death";
+    // Carried but not held, the shears cut nothing.
+    s.actors.vale.heldItem = "lamp";
+    expect(legalActions(s).some((a) => a.kind === "cut")).toBe(false);
+    s.actors.vale.heldItem = "shears";
+    const chosen = cardPlay(s, ["shears"]).action;
     expect(chosen?.kind).toBe("cut");
-    expect(chosen?.text).toContain("spending the shears for good");
+    expect(chosen?.text).toContain("spending them for good");
     expect(playLabel(chosen, s)).toBe("Cut");
-    expect(cardPlay(s, ["shears", cardId]).action?.key).toBe(chosen.key);
+    expect(cardPlay(s, [cardId]).action?.key).toBe(chosen.key);
     s = play(s, chosen).state;
-    expect(s.actors.moth.curses).toBeUndefined();
-    expect(s.actors.moth.fateCards).toBeUndefined();
-    expect(s.actors.moth.doom).toBeUndefined();
+    expect(s.actors.vale.curses).toBeUndefined();
+    expect(s.actors.vale.fateCards).toBeUndefined();
+    expect(s.actors.vale.doom).toBeUndefined();
     expect(gone(s, "shears")).toBe(true);
     expect(exits(s, door, "vale")).not.toContain("loft");
 
-    // Also cuts a carried fate card off a Fate avatar, and allows exiting loft if used inside.
+    // The shears never cut someone else's curse or a Fate's carried card.
     let s2 = createWorld({ seed: 11 });
     s2.sharedVersion = 1;
     s2.controlledActors = s2.presentActors = ["vale", "ada"];
     s2.actors.vale.place = "loft";
     s2.items.shears.holder = "vale";
+    s2.actors.vale.heldItem = "shears";
+    s2.actors.moth.place = "loft";
+    s2.actors.moth.curses = { death: { by: "fates", turn: 0 } };
+    s2.actors.moth.fateCards = { death: 0 };
     const bearer = fateAvatarFor("blind");
     s2.actors[bearer].place = "loft";
     s2.actors[bearer].fateStack = [{ fate: "blind", for: "moth", by: "fates", turn: 0 }];
-    const carriedId = `fate:${bearer}:blind:0`;
-    const cutCarried = legalActions(s2, "vale").find((a) => a.kind === "cut" && a.fateCard === carriedId);
-    expect(cutCarried).toBeTruthy();
-    s2 = play(s2, cutCarried).state;
-    expect(s2.actors[bearer].fateStack).toEqual([]);
-    expect(gone(s2, "shears")).toBe(true);
-    expect(exits(s2, "loft", "vale")).toContain(s2.doors.loft);
-    expect(exits(s2, s2.doors.loft, "vale")).not.toContain("loft");
+    expect(legalActions(s2, "vale").some((a) => a.kind === "cut")).toBe(false);
   });
 
   it("moves unique Wool onto a road when Shears are held there, at most once a day per holder", () => {
