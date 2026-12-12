@@ -34,7 +34,7 @@ Only the designated resident uses the policy in each prepared scenario. The `v5T
 
 ## Results
 
-The 49 training decisions yielded 182 executed alternatives and 100 unique role and action input pairs. The 15 selection decisions yielded 56 alternatives, eight with unseen inputs. Mean regret was 3.27 for the linear control, 1.98 for shared hidden units and 1.78 for the selected separate networks. Two independent runs produced identical files. Neural checksum `22f42c38` corresponds to rules `full-card-world/0f1ea8c0b3d15287`.
+The 49 training decisions yielded 182 executed alternatives and 100 unique role and action input pairs. The 15 selection decisions yielded 56 alternatives, eight with unseen inputs. Mean regret was 3.27 for the linear control, 1.98 for shared hidden units and 1.78 for the selected separate networks. Two independent runs produced identical files. Neural checksum `b477a42b` corresponds to rules `full-card-world/355979d946688808`.
 
 | Policy | Requests /12 | Deliveries /5 | Resumed /5 | Travel /6 | Total /28 | First turn | Mean NPCs meeting wants |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
