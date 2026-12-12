@@ -1541,25 +1541,24 @@ body .card.want-card[data-near="true"] {
   align-items: baseline;
   gap: 6px;
 }
-#hand .want-frame:not([data-want="arcanum"])[data-raised="false"] .card-back { display: block; }
+#hand .want-frame:not([data-want="arcanum"]):is([data-raised="false"],[data-request]) .card-back { display: block; }
 .want-frame:not([data-want="arcanum"]) > .place-edge {
   rotate: calc(var(--i) * -1 * var(--quest-angle));
   translate: calc(var(--i) * -2px) calc(var(--i) * 0.5px);
   border-color: #d9bb86;
 }
-.want-frame[data-reached][data-raised="false"] > .card::after {
-  content: "✓";
-  position: absolute;
-  z-index: 5;
-  top: 5px;
-  left: 5px;
-  color: #ffe7a6;
-  background: #15140f;
-  border: 1px solid;
-  border-radius: 50%;
-  font: bold 13px/18px system-ui;
+#hand .want-frame > .place-edge.level-base {
+  translate: calc(-18px - var(--i) * 2px) 1px;
+  background: #141724;
+  color: #f4db9d;
+  writing-mode: vertical-rl;
   text-align: center;
-  width: 18px;
+  padding-left: 3px;
+  display: grid;
+  align-items: end;
+  font: bold 11px/1 Georgia, serif;
+  letter-spacing: .06em;
+  text-transform: uppercase;
 }
 /* A face-down quest keeps its tier until it turns. */
 body .card.want-card[data-unrevealed="true"] {

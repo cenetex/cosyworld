@@ -36,20 +36,20 @@ describe("the primary level card", () => {
     expect(root).toMatchObject({ level: 3, locked: true, seals: 1, required: 2 });
     const words = questCaption(root, true);
     expect(root.layers).toBe(1);
-    expect(words).toBe("Choose a request");
+    expect(words).toBe("Look for a request somewhere new");
     expect(questCaption(root)).toBe(words);
     expect(pick(s, root)).toBeNull();
   });
 
-  it.each([11, 12])("recognizes the Wine-Dark Harbor with unfinished requests at %i", questCount => {
+  it.each([11, 12])("keeps the hint at the old Harbor destination with unfinished requests at %i", questCount => {
     const s = atPond(questCount), a = s.actors.vale;
     a.place = "greek-harbor";
     a.visited.push(a.place);
     s.items.lamp.holder = "vale";
     a.levelQuest = { level: 5, since: 0, target: a.place, earned: [] };
     const [card] = playerQuestCards(reload(s));
-    expect(card).toMatchObject({ atGoal: true, locked: true, layers: 14 - questCount });
-    expect(questCaption(card)).toBe("Destination reached");
+    expect(card).toMatchObject({ atGoal: false, locked: true, layers: 14 - questCount });
+    expect(questCaption(card)).toMatch(/^Tap the small card beside /u);
     expect(questCaption(card, true)).toBe(questCaption(card));
     expect(pick(s, card)).toBeNull();
   });
@@ -64,6 +64,9 @@ describe("the primary level card", () => {
     const s = owner === "oil" ? atPond(1) : act(atPond(1), { kind: "move", target: "station" });
     s.items.oil.holder = "vale";
     const [root] = playerQuestCards(s);
+    expect(root.hintSource).toBe(owner);
+    expect(questCaption(root)).toMatch(/^Tap the small card beside /u);
+    expect(questCaption(root, true, null, () => false)).toBe("Choose a request from another small card");
     const table = tableQuests(s, "vale", [owner]);
     const request = table.find((entry) => entry.owner === owner).quest;
     expect(offerWords(request)).toContain(owner === "oil" ? "Bring Oil flask to" : "Leave and find your way back to Empty station");
@@ -77,7 +80,7 @@ describe("the primary level card", () => {
     expect(assist).toMatchObject({ assisting: owner, target: request.target, step: request.step });
     const caption = questCaption(assist);
     expect(caption).not.toMatch(/Assisting|seals/u);
-    expect(questLabel(assist, false, caption)).toBe(`Level II · ${caption}`);
+    expect(questLabel(assist, false, caption)).toBe(caption);
     if (owner === "station") {
       const away = act(helping, { kind: "move", target: "behind-station" });
       expect(questCaption(playerQuestCards(away)[0])).toBe("Find your way back to Empty station");
@@ -94,15 +97,16 @@ describe("the primary level card", () => {
     expect(offerWords({ ...q, lies: "vale" })).toBe("Return the Dried Figs to the Hillside Sanctuary");
   });
 
-  it("offers Wait when the last seal unlocks a destination already reached", () => {
+  it("exposes the bottom level card after finishing a request at the old goal", () => {
     const s = atPond(2);
     s.actors.vale.levelQuest = { level: 2, since: 0, target: "pond", earned: [] };
     const [root] = playerQuestCards(s);
-    expect(questCaption(root)).toBe("Journey complete");
-    expect(pick(s, root)).toMatchObject({ label: "Wait", action: { kind: "wait" }, confirmKey: null });
+    expect(root.layers).toBeUndefined();
+    expect(questCaption(root)).toBe("Rest at a sanctuary to level up");
+    expect(pick(s, root)).toBeNull();
   });
 
-  it("offers Wait away from a destination reached early, without treating older visits as arrivals", () => {
+  it("retains the sanctuary requirement on old saves with an early arrival", () => {
     const s = atPond(2), a = s.actors.vale;
     a.visited.push("station");
     a.levelQuest = { level: 2, since: 0, target: "station", earned: [] };
@@ -110,8 +114,8 @@ describe("the primary level card", () => {
     expect(pick(s, before)).toBeNull();
     a.levelQuest.arrived = true;
     const [after] = playerQuestCards(reload(s));
-    expect(questCaption(after)).toBe("Journey complete");
-    expect(pick(s, after)).toMatchObject({ label: "Wait", action: { kind: "wait" } });
+    expect(questCaption(after)).toBe("Rest at a sanctuary to level up");
+    expect(pick(s, after)).toBeNull();
   });
 
   it("offers the existing Wait and Sleep actions in order and keeps tarot a separate choice", () => {
@@ -120,10 +124,10 @@ describe("the primary level card", () => {
     a.visited.push(a.place);
     a.levelQuest = { level: 3, since: 0, target: "greek-sanctuary", earned: [], pendingRest: true };
     const card = state => playerQuestCards(state)[0];
-    expect(questCaption(card(s), true)).toBe("Sleep at a sanctuary to reach Level III");
+    expect(questCaption(card(s), true)).toBe("Rest at a sanctuary to level up");
     expect(pick(s, card(s))).toBeNull();
     const there = act(s, { kind: "move", target: "greek-sanctuary", item: null });
-    expect(questCaption(card(there))).toBe("Sleep here to reach Level III");
+    expect(questCaption(card(there))).toBe("Sleep here to level up");
     const settle = pick(there, card(there));
     expect(settle.tap).toBe("Wait");
     const settled = reload(act(there, { key: settle.action.key }));

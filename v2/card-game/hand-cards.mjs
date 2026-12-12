@@ -105,6 +105,11 @@ export function stackEdges(frame, count, back = CARD_BACK) {
     edge.className = "place-edge";
     edge.style.setProperty("--i", String(frame.dataset.want ? depth + 1 - i : i));
     edge.style.setProperty("--card-back", cardBackImage(frame.dataset.want ? TAROT_BACK : back));
+    if (i === 1 && frame.dataset.levelBase) {
+      edge.classList.add("level-base");
+      edge.textContent = frame.dataset.levelBase;
+      edge.setAttribute("aria-hidden", "true");
+    }
     frame.prepend(edge);
   }
 }
@@ -632,7 +637,7 @@ export function createHandCards({
     const screen = questScreen(questCardView(quest, questView, known), questArt);
     if (quest.face === "down" || (quest.choice && quest.dream)) return [screen];
     const head = node("span", undefined, "quest-head");
-    if (quest.seals !== undefined) {
+    if (quest.seals !== undefined && !quest.assisting) {
       head.dataset.levelQuest = "true";
       head.append(node("span", questHeading(quest), "quest-verb"));
       return [screen, head];
@@ -696,7 +701,7 @@ export function createHandCards({
         alt: "",
         draggable: false,
       }),
-      ...(covered ? [] : questFace(quest, verb)),
+      ...(covered || quest.layers ? [] : questFace(quest, verb)),
     );
     el.addEventListener("click", () => {
       if (finishCardReveal(id) || selectionBlocked()) return;
@@ -739,7 +744,8 @@ export function createHandCards({
     const layers = quest.assisting ? quest.required - quest.seals : quest.layers;
     if (layers) {
       frame.dataset.layers = String(layers);
-      if (quest.atGoal || quest.arrived) frame.dataset.reached = "true";
+      frame.dataset.levelBase = `Level ${romanLevel(quest.level)}`;
+      if (quest.layers) frame.dataset.request = "true";
     }
     frame.dataset.questId = id;
     frame.dataset.raised = String(picked);

@@ -28,7 +28,7 @@ try {
   page.on("pageerror", e => errors.push(e.message));
   await page.addInitScript(([save, seen]) => {
     const key = "cosyworld.reflected-shore.v1.hand-art";
-    localStorage.setItem(key, save);
+    if (!localStorage.getItem(key)) localStorage.setItem(key, save);
     localStorage.setItem(key + ".seen", JSON.stringify(seen));
     localStorage.setItem("cosyworld.dialogue.sound", "off");
     localStorage.setItem("cosyworld.room-music", '{"enabled":false}');
@@ -69,11 +69,25 @@ try {
   await clearSelection(page);
   await selectCard(page, "vale", { touch: true });
   await page.locator('#hand .want-card[data-quest-id="quest:0"]').tap();
-  await page.locator(".action-beat-text").filter({ hasText: "Destination reached" }).waitFor();
+  await page.locator(".action-beat-text").filter({ hasText: "Tap the small card beside Black pond" }).waitFor();
   for (const [width, height] of [[1440, 800], [1024, 768], [390, 844], [320, 568], [844, 390]]) {
     await page.setViewportSize({ width, height });
     await shot("quest-"+width);
   }
+  vale.arcana.questCount = 2;
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.evaluate(save => localStorage.setItem("cosyworld.reflected-shore.v1.hand-art", save), encodeSave(world));
+  await page.reload();
+  await page.locator('#hand[data-cooling="false"]').waitFor();
+  await selectCard(page, "vale", { touch: true });
+  const card = page.locator('#hand .want-card[data-quest-id="quest:0"]');
+  await card.tap();
+  await page.locator(".action-beat-text").filter({ hasText: "Rest at a sanctuary to level up" }).waitFor();
+  assert.equal(await card.locator(".quest-verb").textContent(), "Level II");
+  assert.equal(await page.locator("#hand .level-base").count(), 0);
+  await shot("rest-1024");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await shot("rest-390");
   assert.deepEqual(errors, []);
   console.log("Black Pond hand art and stage framing passed.");
 } finally {

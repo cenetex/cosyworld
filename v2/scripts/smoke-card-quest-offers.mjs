@@ -372,7 +372,8 @@ try {
       assert.equal(met.actors.vale.xp, before.actors.vale.xp, "a traveler earns no XP");
       assert.notEqual(met.actors.vale.want?.from, "quest:from:moth");
       assert.equal(recordOf(met, "vale").questCount, 1);
-      assert.equal(levelOf(met, "vale"), 1, "Pip’s quest earns Vale’s first level");
+      assert.equal(levelOf(met, "vale"), 0);
+      assert.equal(met.actors.vale.levelQuest.pendingRest, true);
       assert.equal(await page.getByText(/\d+ of \d+ people helped/u).count(), 0);
       assert.equal(await page.getByText("The Listener is here for a reading.", { exact: true }).count(), 0);
       assert.equal(await page.getByText(/claim/i).count(), 0);
@@ -382,6 +383,7 @@ try {
 
     {
       let called = decodeSave(encodeSave(journey.met));
+      delete called.actors.vale.levelQuest;
       called.actors.vale.arcana = { proved: [], did: [], calls: 3, dreamt: true };
       called = play(
         called,
@@ -646,6 +648,11 @@ try {
 
     {
       let world = structuredClone(greekErrands().decree);
+      world.actors.vale.place = "attic";
+      world.actors.vale.visited = [...new Set([...world.actors.vale.visited, "attic"])];
+      for (const sleep of [false, true])
+        world = play(world, legalActions(world).find(a => a.kind === "wait" && !a.guards && Boolean(a.sleep) === sleep)).state;
+      assert.equal(levelOf(world, "vale"), 1);
       world.actors.vale.place = "greek-palace";
       world.actors.vale.visited.push("greek-palace");
       world.items["greek-figs"].holder = "greek-palace";
