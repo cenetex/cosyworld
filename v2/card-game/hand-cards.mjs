@@ -97,10 +97,12 @@ export function handCardBack(world, id) {
 }
 
 export function stackEdges(frame, count, back = CARD_BACK) {
-  for (let i = Math.min(count, 3); i > 0; i--) {
+  const layers = Number(frame.dataset.layers);
+  const depth = layers ? Math.min(layers + count, 4) : Math.min(count, 3);
+  for (let i = depth; i > 0; i--) {
     const edge = document.createElement("span");
     edge.className = "place-edge";
-    edge.style.setProperty("--i", String(i));
+    edge.style.setProperty("--i", String(layers ? depth + 1 - i : i));
     edge.style.setProperty("--card-back", cardBackImage(back));
     frame.prepend(edge);
   }
@@ -321,7 +323,7 @@ export function createHandCards({
     const key = card.dataset.questFace,
       seen = !card.closest(".want-frame").hidden;
     // Folding leaves progress visible while targets keep their discovery rules.
-    if (card.querySelector("[data-level-quest]")) questsInView.seen(key);
+    if (questEntry(card.dataset.questId)?.quest?.seals !== undefined) questsInView.seen(key);
     if (card.dataset.face === "down") {
       questsInView.show(key, seen);
       questsInView.turned(key);
@@ -630,11 +632,7 @@ export function createHandCards({
     const head = node("span", undefined, "quest-head");
     if (quest.seals !== undefined) {
       head.dataset.levelQuest = "true";
-      const title = node("span");
-      title.append(node("span", `Level ${romanLevel(quest.level)}`, "quest-verb"));
-      if (!quest.assisting) title.append(node("br"), node("span", quest.locked ? "Locked" : verb));
-      head.append(title);
-      if (quest.required) head.append(node("span", `${quest.seals}/${quest.required}`));
+      head.append(node("span", questHeading(quest), "quest-verb"));
       return [screen, head];
     }
     head.append(
@@ -701,7 +699,7 @@ export function createHandCards({
         alt: "",
         draggable: false,
       }),
-      ...(covered ? [] : questFace(quest, verb)),
+      ...(covered || quest.layers ? [] : questFace(quest, verb)),
     );
     el.addEventListener("click", () => {
       if (finishCardReveal(id) || selectionBlocked()) return;
@@ -741,6 +739,10 @@ export function createHandCards({
     });
     const frame = node("div", undefined, "card-frame want-frame");
     frame.dataset.want = quest.kind;
+    if (quest.layers) {
+      frame.dataset.layers = String(quest.layers);
+      if (quest.atGoal || quest.arrived) frame.dataset.reached = "true";
+    }
     frame.dataset.questId = id;
     frame.dataset.raised = String(picked);
     frame.dataset.holder = isResidentOffer(id)

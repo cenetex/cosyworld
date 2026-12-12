@@ -30,7 +30,7 @@ describe("one level quest per traveler", () => {
     expect(assistOffers(helping)).toEqual([]);
     const home = reload(walk(helping, station));
     expect(levelQuest(home)).toMatchObject({
-      root: { target: station }, atGoal: true, locked: true, seals: 1, assist: null,
+      root: { target: station }, atGoal: true, arrived: true, locked: true, seals: 1, assist: null,
     });
     const again = act(home, "wait");
     expect(levelQuest(again).seals).toBe(1);
@@ -40,6 +40,29 @@ describe("one level quest per traveler", () => {
     const back = walk(paused, "behind-station");
     expect(levelQuest(back).seals).toBe(1);
     expect(assistOffers(back).some(o => o.source === "oil")).toBe(false);
+  });
+
+  it("remembers the Harbor on departure from an old save while Vale finishes the last request elsewhere", () => {
+    const s = createWorld({ opening: false, seed: 17 }), a = s.actors.vale;
+    a.place = "greek-harbor";
+    a.visited.push(a.place);
+    s.items.lamp.holder = "vale";
+    s.actors.moth.trust.vale = 1;
+    a.arcana = { proved: [], did: [], questCount: 13, readings: 0 };
+    a.levelQuest = { level: 5, since: 0, target: a.place, earned: [] };
+    const road = "greek-road-thebes";
+    const away = reload(walk(reload(s), road));
+    expect(levelQuest(away)).toMatchObject({ atGoal: false, arrived: true, locked: true });
+    const out = walk(assist(away, road), "greek-courtyard");
+    const back = reload(walk(out, road));
+    expect(levelQuest(back)).toMatchObject({
+      level: 5, arrived: true, root: { target: "greek-harbor" }, locked: false, seals: 4,
+    });
+    expect(levelQuest(back).pendingRest).toBeUndefined();
+    const pending = reload(act(back, "wait"));
+    expect(levelQuest(pending)).toMatchObject({ level: 5, pendingRest: true });
+    expect(levelQuest(pending).arrived).toBeUndefined();
+    expect(arcanaLevel(pending, "vale")).toBe(4);
   });
 
   it("credits one return per issuer and level, never at pickup, on departure or by waiting", () => {
@@ -154,6 +177,7 @@ describe("one level quest per traveler", () => {
       r => { r.assist.source = "lamp"; },
       r => { r.assist.want.step.at = "pond"; },
       r => { r.target = "missing"; },
+      r => { r.arrived = "yes"; },
       r => { r.earned = ["same", "same"]; },
       r => { r.pendingRest = true; },
     ]) {

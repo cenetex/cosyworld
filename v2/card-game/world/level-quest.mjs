@@ -82,6 +82,7 @@ export function levelQuest(s, actor = currentActor(s)) {
   const root = target ? newWant("place", target, saved?.since ?? 0) : newWant("connect", CONNECT_TARGET, 0);
   return {
     level, required, seals, locked: seals < required, atGoal: a.place === target, root, assist: activeAssist(saved?.assist),
+    ...(saved?.arrived ? { arrived: true } : {}),
     ...(a.arcana?.spread?.some(slot => slot.choice && slot.dream && slot.tierLevel) ? { pendingTarot: true } : {}),
     ...(saved?.pendingRest ? { pendingRest: true, camp: !sanctuaries.includes(target) } : {}),
   };
@@ -114,6 +115,7 @@ function remember(s, actor, quest) {
 export function changeAssist(s, actor, action, log) {
   const quest = levelQuest(s, actor);
   const record = remember(s, actor, quest);
+  if (quest.atGoal) record.arrived = true;
   if (action.kind === "unassist") delete record.assist;
   else record.assist = assistOffer(s, actor, action.target);
   log(s, "World", action.text, { kind: "action", verb: action.kind, actorId: actor, witnesses: [actor] });
@@ -135,11 +137,13 @@ function stillOpen(s, assist) {
 // Avatar and place requests settle through world credit. Routes and carried items settle here.
 export function settleLevelQuest(before, s, actor, api, log, action) {
   const prev = levelQuest(before, actor);
-  // The same request may be on several travelers’ cards at a shared table.
+  // A shared move can bring another traveler to their destination.
   for (const other of humanAvatarIds) {
     if (other === actor) continue;
     const record = s.actors[other]?.levelQuest;
     if (record?.assist && !stillOpen(s, record.assist)) delete record.assist;
+    if (record && !record.pendingRest && before.actors[other]?.place !== s.actors[other].place &&
+        [before.actors[other]?.place, s.actors[other].place].includes(record.target)) record.arrived = true;
     if (record?.pendingRest && (action.kind === "pack" || before.actors[other]?.place !== s.actors[other].place))
       record.target = restTarget(s, other);
   }
@@ -152,6 +156,8 @@ export function settleLevelQuest(before, s, actor, api, log, action) {
   if (current?.level !== prev.level) { delete a.levelQuest; return; }
   if (!current.required) return;
   const record = remember(s, actor, prev);
+  const here = a.place === record.target;
+  if (!record.pendingRest && prev.locked && (prev.atGoal || here)) record.arrived = true;
   const assist = current.assist;
   if (assist) {
     const { kind, want } = assist;
@@ -166,9 +172,10 @@ export function settleLevelQuest(before, s, actor, api, log, action) {
     } else if (!stillOpen(s, assist)) delete record.assist;
   }
   const waited = action.kind === "wait" && !action.sleep && !action.guards;
-  if (record.pendingRest || (!prev.locked && (moved || waited) && a.place === record.target)) {
+  if (record.pendingRest || (!prev.locked && ((moved && here) || (waited && (here || record.arrived))))) {
     if (!record.pendingRest) api.log(actor, prev.root, actor);
     if (prev.level >= 3) {
+      delete record.arrived;
       record.pendingRest = true;
       record.target = restTarget(s, actor);
       if (!prev.pendingRest || !action.sleep || before.actors[actor].sleeping ||
@@ -185,7 +192,7 @@ export function settleLevelQuest(before, s, actor, api, log, action) {
       kind: "narration", actorId: actor, witnesses: [actor], consequence: true,
     });
   }
-  // Arriving early keeps the same goal. Wait there after opening the lock.
+  if (record.arrived) return;
   if (!entityActive(s, record.target) ||
       (moved && !routeBetween(s, a.place, record.target, actor)))
     record.target = destination(s, actor, prev.level);
@@ -195,14 +202,15 @@ export function validLevelQuest(s, actor) {
   const a = s.actors[actor], record = a.levelQuest;
   if (record === undefined) return true;
   if (!record || !humanAvatar(actor) || !Number.isInteger(record.level) ||
-      Object.keys(record).some(k => !["level", "since", "target", "earned", "assist", "pendingRest"].includes(k)) ||
+      Object.keys(record).some(k => !["level", "since", "target", "earned", "assist", "arrived", "pendingRest"].includes(k)) ||
       record.level !== arcanaLevel(s, actor) + 1 || record.level < 2 || record.level > LEVEL_CAP ||
       !Number.isSafeInteger(record.since) || record.since < 0 || record.since > s.turn ||
       typeof record.target !== "string" || !Object.hasOwn(places, record.target) ||
       !Array.isArray(record.earned) || new Set(record.earned).size !== record.earned.length ||
       !record.earned.every(key => typeof key === "string" && key.length <= 400)) return false;
   const seals = sealsOf(a, record.level - 1);
-  if (record.earned.length > seals) return false;
+  if (record.earned.length > seals ||
+      (record.arrived !== undefined && (record.arrived !== true || record.pendingRest))) return false;
   if (record.pendingRest !== undefined && (record.pendingRest !== true || record.level < 3 ||
       seals !== record.level - 1 || (record.target !== a.place && !sanctuaries.includes(record.target)))) return false;
   const assist = record.assist;

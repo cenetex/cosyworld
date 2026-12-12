@@ -516,9 +516,8 @@ export function createActionPanel({
     const heading = document.querySelector(".action-beat-heading"),
       actor = currentActor(world),
       name = nameOf(actor),
-      // The chosen quest card names itself, as a play does.
-      questShown =
-        !selected.length && !rested && !coveredPick ? pickedQuest() : null,
+      preview = !selected.length && !rested && !coveredPick ? pickedQuest() : null,
+      questShown = preview?.layers ? null : preview,
       sentence = shownText(lockShown
         ? lockShown.text
         : questShown

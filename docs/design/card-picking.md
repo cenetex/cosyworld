@@ -18,13 +18,13 @@ Touch and keyboard use the same hand positioning. The chosen card takes priority
 
 ## Layout and checks
 
-The serif text uses a 1.4 line height and scales from 16px to 18px at the default text size. The cue uses 12px type and 12px side padding. Its own line has at least 8px of space above it. Card labels use 12–13px type. Long titles can wrap. The seal count moves under the title when the next card overlaps it. Selecting the quest brings the count back beside its title.
+The serif text uses a 1.4 line height and scales from 16px to 18px at the default text size. The cue uses 12px type and 12px side padding. Its own line has at least 8px of space above it. Card labels use 12–13px type. Long titles can wrap. The level quest stays face down while requests remain. Its parallel card edges show the stack, with a gold check for a destination reached early. Selecting it spends no turn and opens no caption. Choosing a request puts that single task on top.
 
 Run the browser checks from the repository root with Playwright’s Chromium installed, or set `CHROMIUM_PATH` to a local Chromium executable.
 
 | Check | Coverage |
 | --- | --- |
-| `node v2/scripts/smoke-card-quest.mjs` | 320, 390, 768 and 1440px widths, enlarged text, reduced motion, touch, keyboard, double taps, pairing and seal progress |
+| `node v2/scripts/smoke-card-quest.mjs` | 320, 390, 768 and 1440px widths, enlarged text, reduced motion, touch, keyboard, double taps, pairing, early arrival at the Wine-Dark Harbor and the quest stack |
 | `node v2/scripts/smoke-card-assist.mjs` | Carried items, return journeys, switching and setting requests aside |
 | `node v2/scripts/smoke-card-sanctuary.mjs` | Wait, sleep, level gain and the first tarot choice at 390px |
 | `node v2/scripts/smoke-card-pip.mjs` | Opening, offline reading, reloading and giving the Lamp |

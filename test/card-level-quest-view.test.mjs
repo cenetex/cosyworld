@@ -30,15 +30,28 @@ describe("the primary level card", () => {
     }
   });
 
-  it("shows progress and conceals an undiscovered destination", () => {
+  it("counts only outstanding requests and conceals the locked destination", () => {
     const s = atPond(4);
     const [root] = playerQuestCards(s);
     expect(root).toMatchObject({ level: 3, locked: true, seals: 1, required: 2 });
     const words = questCaption(root, true);
-    expect(words).toContain("Locked");
-    expect(words).toContain("1/2");
-    expect(words).toContain("Discover somewhere");
+    expect(root.layers).toBe(1);
+    expect(words).toBe("1 request left");
+    expect(questCaption(root)).toBe(words);
     expect(pick(s, root)).toBeNull();
+  });
+
+  it.each([11, 12])("recognizes the Wine-Dark Harbor with unfinished requests at %i", questCount => {
+    const s = atPond(questCount), a = s.actors.vale;
+    a.place = "greek-harbor";
+    a.visited.push(a.place);
+    s.items.lamp.holder = "vale";
+    a.levelQuest = { level: 5, since: 0, target: a.place, earned: [] };
+    const [card] = playerQuestCards(reload(s));
+    expect(card).toMatchObject({ atGoal: true, locked: true, layers: 14 - questCount });
+    expect(questCaption(card)).toBe(`Destination reached. ${14 - questCount} requests left`);
+    expect(questCaption(card, true)).toBe(questCaption(card));
+    expect(pick(s, card)).toBeNull();
   });
 
   it("explains how to unlock requests when no one trusts the traveler", () => {
@@ -64,7 +77,7 @@ describe("the primary level card", () => {
     expect(assist).toMatchObject({ assisting: owner, target: request.target, step: request.step });
     const caption = questCaption(assist);
     expect(caption).not.toMatch(/Assisting|seals/u);
-    expect(questLabel(assist, false, caption)).toContain(`0/1 seals · ${caption}`);
+    expect(questLabel(assist, false, caption)).toBe(`Level II · ${caption}`);
     if (owner === "station") {
       const away = act(helping, { kind: "move", target: "behind-station" });
       expect(questCaption(playerQuestCards(away)[0])).toBe("Find your way back to Empty station");
@@ -85,8 +98,20 @@ describe("the primary level card", () => {
     const s = atPond(2);
     s.actors.vale.levelQuest = { level: 2, since: 0, target: "pond", earned: [] };
     const [root] = playerQuestCards(s);
-    expect(questCaption(root)).toContain("Wait here");
+    expect(questCaption(root)).toBe("Journey complete");
     expect(pick(s, root)).toMatchObject({ label: "Wait", action: { kind: "wait" }, confirmKey: null });
+  });
+
+  it("offers Wait away from a destination reached early, without treating older visits as arrivals", () => {
+    const s = atPond(2), a = s.actors.vale;
+    a.visited.push("station");
+    a.levelQuest = { level: 2, since: 0, target: "station", earned: [] };
+    const [before] = playerQuestCards(s);
+    expect(pick(s, before)).toBeNull();
+    a.levelQuest.arrived = true;
+    const [after] = playerQuestCards(reload(s));
+    expect(questCaption(after)).toBe("Journey complete");
+    expect(pick(s, after)).toMatchObject({ label: "Wait", action: { kind: "wait" } });
   });
 
   it("offers the existing Wait and Sleep actions in order and keeps tarot a separate choice", () => {

@@ -163,7 +163,7 @@ export function createDialogueStack({
       ? sharedSession.state.queue?.some(entry => entry.status === "working") &&
         !sharedNextLine(readerState(), room, getSharedLineSeq() ?? getSharedLineStart() ?? -Infinity)
       : localReplyPending() && !exchange.hasUnreadLines;
-    const hidden = !pendingReply || getReviewing() || sleepView.reading;
+    const hidden = !pendingReply || getReviewing() || sleepView.reading || Boolean(getQuestOpen());
     if (replyStatus.hidden === hidden) return;
     replyStatus.hidden = hidden;
     syncDialogueShown();

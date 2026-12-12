@@ -23,10 +23,11 @@ export function pickedQuestAction(quest, legal, revision, confirmation) {
     const label = action.sleep ? "Sleep" : "Wait";
     return { action, confirmKey: null, label, tap: label, title: action.sleep ? "Sleep" : "Wait to settle down before sleeping" };
   }
-  if (quest.atGoal) {
+  if (quest.locked && !quest.assisting) return null;
+  if (quest.atGoal || quest.arrived) {
     const action = legal.find((a) => a.actor === quest.actor && a.kind === "wait" && !a.sleep && !a.guards);
     if (!action) return null;
-    return { action, confirmKey: null, label: "Wait", tap: "Wait", title: quest.level >= 3 ? "Finish the journey" : "Wait here to complete your level quest" };
+    return { action, confirmKey: null, label: "Wait", tap: "Wait", title: "Finish the journey" };
   }
   if (quest.seals !== undefined || quest.offer) {
     const action = legal.find((a) => a.actor === quest.actor && (quest.assisting

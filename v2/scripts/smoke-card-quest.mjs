@@ -23,9 +23,12 @@ await mkdir(output, { recursive: true });
 try {
   const late = createWorld({ opening: false, seed: 17 });
   const vale = late.actors.vale;
-  vale.place = "attic";
+  vale.place = "greek-harbor";
+  late.items.lamp.holder = "vale";
+  late.actors.moth.trust.vale = 1;
+  vale.levelQuest = { level: 5, since: 0, target: vale.place, earned: [] };
   vale.visited = [...new Set([...vale.visited, vale.place])];
-  vale.arcana = { proved: [], did: [], questCount: 10, readings: 0 };
+  vale.arcana = { proved: [], did: [], questCount: 12, readings: 0 };
   for (const id of ["moth", "keeper", "badger", "greek-baker", "greek-shipmaster"]) learnTold(late, id, "vale");
   const mobile = await browser.newPage({ viewport: { width: 390, height: 688 }, hasTouch: true });
   const storage = "cosyworld.reflected-shore.v1.level-v";
@@ -46,14 +49,27 @@ try {
     await readyActionButton(mobile, "wait").waitFor();
     assert.equal(await visible.count(), 1);
     assert.equal(await visible.getAttribute("data-quest-id"), "quest:0");
-    assert.equal(await visible.locator(".quest-verb").textContent(), "Level V");
+    assert.equal(await visible.locator(".place-edge").count(), 2);
+    assert.equal(await visible.getAttribute("data-reached"), "true");
+    assert.equal(await visible.locator(".quest-head, .quest-screen").count(), 0);
+    const top = visible.locator("button");
+    assert.equal(await top.getAttribute("data-unrevealed"), "false");
+    await tapCard(top, { touch: true });
+    await mobile.locator("#action-beat").waitFor({ state: "hidden" });
+    assert.equal(await top.getAttribute("aria-pressed"), "true");
+    assert.match(await top.getAttribute("aria-label"), /Destination reached/u);
+    assert.equal(await mobile.locator("#card-actions button").count(), 0);
+    assert.doesNotMatch(await mobile.locator("#action-beat").textContent(), /Go to|Locked|seals|unlock/iu);
     await mobile.waitForFunction(() => {
-      const counter = document.querySelector("#hand .want-frame:not([hidden]) .quest-head > span:last-child");
-      const rect = counter.getBoundingClientRect();
-      return document.elementFromPoint(rect.x + 6, rect.y + 6)?.closest(".want-frame") === counter.closest(".want-frame");
+      const frame = document.querySelector("#hand .want-frame:not([hidden])");
+      const card = frame.querySelector(".want-card");
+      const rect = card.getBoundingClientRect();
+      return rect.left >= 0 && rect.right <= innerWidth &&
+        getComputedStyle(card.querySelector(".card-back")).display !== "none" &&
+        Number(getComputedStyle(card, "::after").zIndex) > Number(getComputedStyle(card.querySelector(".card-back")).zIndex) &&
+        document.elementFromPoint(rect.x + 15, rect.y + 15)?.closest(".want-frame") === frame;
     });
-    await mobile.screenshot({ path: new URL(`level-v-${size.width}.png`, output).pathname });
-    await tapCard(visible.locator("button"), { touch: true });
+    await mobile.screenshot({ path: new URL(`harbor-stack-${size.width}.png`, output).pathname });
     await mobile.keyboard.press("Escape");
     assert.equal(await visible.count(), 0);
     assert.equal(await mobile.evaluate(k => JSON.parse(localStorage.getItem(k)).turn, storage), late.turn);
@@ -258,8 +274,8 @@ try {
       return rect.left >= 0 && rect.right <= window.innerWidth;
     });
     assert.equal(await card.getAttribute("aria-pressed"), "true");
-    assert.match(await card.getAttribute("aria-label"), /0\/1 seals · Help Pip get the lamp, near/u);
-    assert.equal(await card.locator("[data-level-quest] > span:last-child").textContent(), "0/1");
+    assert.match(await card.getAttribute("aria-label"), /Help Pip get the lamp, near/u);
+    assert.equal(await card.locator("[data-level-quest]").textContent(), "Level II");
     assert.equal(await card.locator("[data-level-quest] br").count(), 0);
     const aside = readyActionButton(page, "unassist");
     await aside.waitFor();
@@ -310,8 +326,9 @@ try {
       "the Give paid a traveler no XP, with no claim",
     );
     assert.equal(await quest.count(), 1);
-    assert.equal(await card.locator("[data-level-quest] > span:last-child").textContent(), "1/1");
-    assert.match(await card.getAttribute("aria-label"), /Unlocked|Wait here/u);
+    assert.equal(await card.locator("[data-level-quest]").textContent(), "Level II");
+    assert.doesNotMatch(await card.getAttribute("aria-label"), /seals|locked/iu);
+    assert.equal(await quest.getAttribute("data-layers"), null);
     assert.equal(await page.locator(".quest-seal, .quest-xp").count(), 0);
     assert.deepEqual(errors, []);
     console.log(

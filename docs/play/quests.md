@@ -1,6 +1,6 @@
 # Level quests and helping
 
-Tap your avatar to see your level quest. The hand shows one quest face at a time. Tap a selected stack again to read the next card beneath it. You can review requests you heard elsewhere on your character sheet. The separate tarot reading lets you choose one of three cards.
+Tap your avatar to see your level quest. The hand shows one quest at a time. While you still need to help others, your destination stays face down in a stack. A gold check means you’ve already reached it. Your character sheet shows how many requests are left. It also lists requests you heard elsewhere. The separate tarot reading lets you choose one of three cards.
 
 ## Earn your first bond
 
@@ -20,7 +20,7 @@ Only the request you chose earns a seal. If two travelers choose the same reques
 
 ## Finish the journey
 
-Once all seals are open, reach the destination on your level card. If you’re already there, choose **Wait**. This completes Level II.
+Once you’ve finished the last request, follow the destination on your level card. If you reached it earlier this level, choose **Wait** wherever you are to finish the journey. This completes Level II.
 
 From Level III onward, the same card then guides you to a sanctuary. Any reachable sanctuary will do. When none is reachable, the card tells you to sleep at camp. Choose **Wait** to settle down, then **Sleep**. If someone wakes you straight away, you keep the completed journey and can try again.
 

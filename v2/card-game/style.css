@@ -1540,18 +1540,26 @@ body .card.want-card[data-near="true"] {
   align-items: baseline;
   gap: 6px;
 }
-#hand .quest-head[data-level-quest] {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 2px 4px;
+#hand .want-frame[data-layers] .card-back { display: block; }
+.want-frame[data-layers] > .place-edge {
+  rotate: none;
+  translate: calc(var(--i) * 3px) calc(var(--i) * -5px);
+  border-color: #d9bb86;
 }
-#hand .want-frame[data-raised="false"]:has(~ .card-frame:not([hidden])) .quest-head[data-level-quest] {
-  grid-template-columns: 1fr;
+.want-frame[data-reached] > .card::after {
+  content: "✓";
+  position: absolute;
+  z-index: 5;
+  top: 9px;
+  left: 9px;
+  color: #ffe7a6;
+  background: #15140f;
+  border: 1px solid;
+  border-radius: 50%;
+  font: bold 18px/26px system-ui;
+  text-align: center;
+  width: 26px;
 }
-.quest-head[data-level-quest] > span:first-child { display: contents; }
-.quest-head[data-level-quest] br { display: none; }
-.quest-head[data-level-quest] br + span { grid-area: 2 / 1 / 3 / -1; }
-.quest-head[data-level-quest] > span + span { white-space: nowrap; }
 /* A face-down quest keeps its tier until it turns. */
 body .card.want-card[data-unrevealed="true"] {
   --tier-color: #c8dce6 !important;
@@ -1757,18 +1765,10 @@ body .cast[data-count] {
     z-index: 4;
   }
   /* A solo human's 2:3 frame fits the phone, including outstretched hands. */
-  body
-    .cast[data-count="1"]
-    .portrait:is(
-      [data-avatar="vale"],
-      [data-avatar="mara"],
-      [data-avatar="ash"],
-      [data-avatar="nell"],
-      [data-avatar="tavi"],
-      [data-avatar="rue"],
-      [data-avatar="orin"],
-      [data-avatar="ada"]
-    ) {
+  body .cast[data-count="1"] .portrait:is(
+    [data-avatar="vale"], [data-avatar="mara"], [data-avatar="ash"], [data-avatar="nell"],
+    [data-avatar="tavi"], [data-avatar="rue"], [data-avatar="orin"], [data-avatar="ada"]
+  ) {
     max-height: 144vw;
   }
   /* Short phones keep 380px of the busts in view, but never lift them above
