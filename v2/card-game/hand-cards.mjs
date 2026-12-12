@@ -20,6 +20,7 @@ import {
   cardObservation,
   cardPlay,
   gateBoxLabel,
+  pairVerb,
   sealedReason,
   playLabel,
 } from "./cards.mjs";
@@ -222,6 +223,16 @@ export function createHandCards({
     return !expandedHolders.has(holder) && (Boolean(places[holder]) || !raised);
   }
 
+  const pairVisible = id => !unknownSight(id) && !cardIsClosed(id) && !packTucked(id);
+  function syncPair(frame, button, id) {
+    const verb = !frame.hidden && !getQuestOpen() && !pack.has(id) &&
+      pairVerb(getWorld(), getSelected(), id, pairVisible);
+    if (verb) {
+      button.dataset.pair = verb;
+      button.querySelector(".sr-only").textContent += ` Pair to preview ${verb}.`;
+    } else delete button.dataset.pair;
+  }
+
   function updateCardSelection(frame, questBefore) {
     if (frame.dataset.want) {
       const button = frame.querySelector(".card");
@@ -266,9 +277,9 @@ export function createHandCards({
     }
     syncHandStack(frame, id);
     applyPackFrame(frame, id);
-    if (cardIsClosed(id)) return;
-    button.querySelector(".sr-only").textContent =
+    if (!cardIsClosed(id)) button.querySelector(".sr-only").textContent =
       sightText(sightObservation(world, id) + (label ? ` ${label}.` : "") + inventoryObservation(id, held));
+    syncPair(frame, button, id);
   }
 
   // The lid that lifts is the one the card lay under (card-reveal.mjs).
@@ -613,6 +624,7 @@ export function createHandCards({
     }
     syncHandStack(frame, id);
     applyPackFrame(frame, id);
+    syncPair(frame, el, id);
     return frame;
   }
 

@@ -3,7 +3,7 @@ import { lampLockedWays, visibleExits, journeyWays, rescueGuard, lampRoomFlame, 
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
-import { academyQuestText } from "./rules.mjs";
+import { academyQuestText, priorRefusal } from "./rules.mjs";
 import { corpseAt, fateCardIds, fateCardOf, fateName, landedFateCard, shadeUnseen } from "./rules.mjs";
 import { curseOffer, placeCraftOutput, placeLightSource, travelLightRoutes } from "./rules.mjs";
 
@@ -49,6 +49,13 @@ export function withCardLocks(world, draw) {
   } finally {
     lockView = previous;
   }
+}
+
+// All cards in this redraw share the same legal plays, including partner previews.
+function handActions(world) {
+  return lockView?.world === world
+    ? (lockView.actions ??= legalActions(world))
+    : legalActions(world);
 }
 
 const lampBox = (id, at) => ({ id, kind: "lamp", at, open: false, want: null, goals: [] });
@@ -170,7 +177,7 @@ export function avatarPlays(world, id) {
 }
 export function cardChoices(world, id) {
   if (!availableCards(world).includes(id)) return [];
-  const fixture = fixtureOn(id, legalActions(world));
+  const fixture = fixtureOn(id, handActions(world));
   return fixture ? [fixture] : [];
 }
 const fixtureOn = (id, actions) =>
@@ -192,7 +199,7 @@ function carryFull(world, id) {
     itemPlace(world, id) === here &&
     !people[rootHolder(world, id)] &&
     !world.standoffs?.some((c) => c.location === here) &&
-    !legalActions(world).some((a) => a.kind === "take" && a.item === id)
+    !handActions(world).some((a) => a.kind === "take" && a.item === id)
   );
 }
 
@@ -296,7 +303,7 @@ function lightDirections(world, actor, steps) {
 function playFromHand(world, cards, available) {
   const fated = cards.find((id) => fateCardOf(world, id));
   if (fated) {
-    const cut = legalActions(world).find(
+    const cut = handActions(world).find(
       (a) => a.kind === "cut" && a.fateCard === fated && (cards.length === 1 || cards.includes(a.item)),
     );
     if (cut && cards.every((id) => id === fated || id === cut.item))
@@ -342,7 +349,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
   if (!cards.length || cards.some((id) => !available.includes(id)))
     return result(null, "Choose a card from this hand.");
   if (cards.length > 3) return result(null, "Choose one card or a pair.");
-  const actions = legalActions(world);
+  const actions = handActions(world);
   const player = currentActor(world);
   // A meal is eaten from its own card and shared with the room.
   if (cards.length === 3) return result(null, "Choose one card or a pair.");
@@ -497,6 +504,23 @@ function selectionPlay(world, selected, available = availableCards(world)) {
   }
   return result(null, "");
 }
+// Preview only what pairing adds. A plain walk, an owner's Ask or its
+// Threaten follow-up already plays from a single card. Never use fallback.
+export function pairVerb(world, selected, id, visible) {
+  if (selected.length !== 1 || selected[0] === id) return "";
+  const pair = [selected[0], id];
+  const actor = currentActor(world);
+  if (pair.includes(actor) || !pair.every(visible)) return "";
+  const { action } = selectionPlay(world, pair);
+  if (!action || (action.target && !pair.includes(action.target) && !visible(action.target)) ||
+      priorRefusal(world, actor, action)) return "";
+  if (action.kind === "drop")
+    return action.label?.split(" ")[0] ?? "Put down";
+  if (action.kind === "expedition" && action.cards.length === 2)
+    return action.label?.split(" ")[0] ?? "Explore";
+  return { give: "Give", trade: "Trade", accompany: "Invite", fuse: "Fuse", shrine: "Offer" }[action.kind] ?? "";
+}
+
 // A card tapped beside a raised held thing pairs with it only when the pair
 // plays; one taken or travelled to alone puts the held thing aside.
 export function settledChoice(world, cards, id) {
@@ -528,7 +552,7 @@ export function cardActions(world, selected) {
     if (id === currentActor(world)) {
       hint = "Select another card to make a pair.";
     } else if (people[id]) {
-      const offers = legalActions(world).filter((a) => a.target === id);
+      const offers = handActions(world).filter((a) => a.target === id);
       const offered = (kind) => offers.some((a) => a.kind === kind && a.cards.length);
       // Each hint names only a play the rules offer for this person now.
       hint = offered("ask")
@@ -631,7 +655,7 @@ export function restPlays(world, actions, again, cards = []) {
   const sleep =
     (asleep ? !cards.length : again) &&
     actions.some(plainWait) &&
-    legalActions(world).find((a) => a.sleep);
+    handActions(world).find((a) => a.sleep);
   return actions.flatMap((a) => {
     if (!sleep || !plainWait(a)) return [shownPlay(world, a)];
     return [shownPlay(world, sleep)];

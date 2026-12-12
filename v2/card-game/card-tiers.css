@@ -342,3 +342,23 @@ body .beat-action[data-card-tap] #card-actions button[data-talk-reward][data-tie
   box-shadow: inset 3px -1px 0 0 currentColor;
   opacity: 0.75;
 }
+
+/* Keep possible partners legible in the dimmed fan. The white edge stays
+   reserved for a selection. */
+body[data-hand-expanded="true"] #hand[aria-busy="false"] .card-frame:has(> .card[data-pair]) {
+  filter: none;
+}
+body[data-hand-expanded="true"] #hand[aria-busy="false"] .card[data-pair]::after {
+  content: attr(data-pair);
+  position: absolute;
+  z-index: 3;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 6px;
+  border: 1px solid #edd49599;
+  border-radius: 5px;
+  background: #17140ff0;
+  color: #ffe6ab;
+  font: 600 12px/1.15 system-ui, sans-serif;
+  pointer-events: none;
+}
