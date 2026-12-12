@@ -529,7 +529,7 @@ export function createActionPanel({
       name = nameOf(actor),
       refused = only ? shownText(refusedPlay(only)) : "",
       reason = only?.kind === "threaten"
-        ? priorRefusal(world, actor, { ...only, kind: "ask" })
+        ? [priorRefusal(world, actor, { ...only, kind: "ask" }), "This starts a standoff."].filter(Boolean).join(" ")
         : "",
       sentence = shownText(lockShown
         ? lockShown.text

@@ -1,6 +1,6 @@
 // Quest cards and earned tarot rewards read their presentation from the rules.
 import { LEVEL_CAP, assistOffers, hasResidentTrust, levelQuest, CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, questIdeaId, tarotCardLevel } from "./rules.mjs";
-import { sharedWalkCards, toldWant, crossings, groupOn, transports, transportScenery } from "./rules.mjs";
+import { tradePayment, sharedWalkCards, toldWant, crossings, groupOn, transports, transportScenery } from "./rules.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
 import { TAROT_BACK, TAROT_LOCKED_BACK } from "./locked-box.mjs";
@@ -36,6 +36,8 @@ export function questVisible(world, quest) {
 
 const questShape = (world, actor, want, key, index) => {
   const ideaId = questIdeaId(actor, want);
+  const owner = want.step?.verb === "give" && want.step.to;
+  const payment = owner && world.actors[owner]?.want?.target === want.target && tradePayment(world, owner);
   return {
     key,
     index,
@@ -45,7 +47,7 @@ const questShape = (world, actor, want, key, index) => {
     xp: world.actors[actor].xp,
     level: want.quest?.level ?? null,
     left: want.quest?.left ?? 0,
-    step: want.step ?? null,
+    step: payment ? { verb: "trade", to: owner, for: payment } : want.step ?? null,
     ...(want.lit === undefined ? {} : { lit: want.lit }),
     ...(want.from ? { from: want.from } : {}),
     ...(ideaId ? { ideaId } : {}),
@@ -206,6 +208,7 @@ export function offerWords(quest, known = () => true) {
     source = from ? `${who} via ${nameOf(from)}` : who,
     said = quest.goal ?? quest;
   if (quest.shipCall) return quest.shipCall.status;
+  if (said.step?.verb === "trade") return questCaption(quest, false, null, known);
   if (quest.unheard || quest.returnTrip || (quest.kind === "item" && quest.offer === quest.target && quest.step?.verb === "bring"))
     return questCaption(quest, false, null, known);
   if (quest.lies) {
@@ -342,15 +345,21 @@ export function questCaption(
     return quest.hintSource && known(quest.hintSource)
       ? `Select ${inSentence(quest.hintSource)}, then tap the small card` : "Select a card with a tarot back tucked behind it";
   }
-  if (quest.ritual === "walk" && quest.kind === "person") {
-    const who = !covered && known(quest.target) ? inSentence(quest.target) : UNKNOWN.person;
+  if (quest.ritual === "walk") {
+    const partner = quest.step.with ?? quest.target;
+    const who = !covered && known(partner) ? inSentence(partner) : UNKNOWN.person;
+    const shelter = !covered && known(quest.shelter) ? nameOf(quest.shelter) : "shelter";
+    const progress = `(${quest.visited}/${quest.stops})`;
+    if (quest.kind === "item") return `Share any food with ${who} at ${shelter} ${progress}`;
     const where = !covered && known(quest.step.at) ? nameOf(quest.step.at) : UNKNOWN.place;
+    const walk = `Walk with ${who} to ${where}`;
     if (!quest.visited) {
       const food = !covered && known(quest.food) ? theName(quest.food) : "a meal";
-      const shelter = !covered && known(quest.shelter) ? nameOf(quest.shelter) : "shelter";
-      return `Walk with ${who} to ${where} to share ${food} later at ${shelter}`;
+      return `${walk} to share ${food} later at ${shelter}`;
     }
-    return `Walk with ${who} to ${where} (${quest.visited}/${quest.stops})`;
+    return quest.step.at === quest.shelter
+      ? `${walk} and share any food ${progress}`
+      : `${walk} ${progress}. Share any food at ${shelter}`;
   }
   if (quest.ritual === "polynices") return `Bring ${nameOf(quest.target)} to Polynices’s grave.`;
   if (quest.face === "offered") return quest.caption;
@@ -476,6 +485,7 @@ const STEP_LABELS = {
   call: "Call ship",
   find: "Find",
   give: "Give",
+  trade: "Trade",
   bring: "Bring",
   meet: "Meet",
   threaten: "Threaten",

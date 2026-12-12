@@ -404,7 +404,7 @@ try {
     assert.equal(await card.count(), 1);
     assert.deepEqual(
       await head(),
-      { name: "Give", lines: 1, color: "rgb(255, 240, 130)" },
+      { name: "Trade", lines: 1, color: "rgb(255, 240, 130)" },
       "the verb and the Legendary lamp's tier",
     );
     assert.equal(await page.locator("#hand .quest-fold:not([data-owner])").isHidden(), true);
@@ -438,15 +438,15 @@ try {
       return rect.left >= 0 && rect.right <= window.innerWidth;
     });
     assert.equal(await card.getAttribute("aria-pressed"), "true");
-    assert.match(await card.getAttribute("aria-label"), /Help Pip get the lamp, near/u);
+    assert.match(await card.getAttribute("aria-label"), /Trade Lamp for Black cloth, near/u);
     assert.equal(await quest.locator(".place-edge").count(), 2);
     assert.equal(await quest.getAttribute("data-seals"), "0/2");
     assert.equal(await quest.locator(".level-base").textContent(), "Level II");
-    assert.equal(await card.locator(".quest-verb").textContent(), "Give");
+    assert.equal(await card.locator(".quest-verb").textContent(), "Trade");
     const aside = readyActionButton(page, "unassist");
     await aside.waitFor();
     assert.equal(await aside.textContent(), "Tap to set aside");
-    assert.equal(await page.locator("#action-beat .action-beat-text").textContent(), "Help Pip get the lamp");
+    assert.equal(await page.locator("#action-beat .action-beat-text").textContent(), "Trade Lamp for Black cloth");
     assert.equal(await page.locator("#card-actions [data-drop-quest]").count(), 0);
     assert.equal(
       await card.locator('.quest-screen[data-parts="3"] > img')

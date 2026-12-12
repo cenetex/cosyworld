@@ -36,16 +36,17 @@ describe("Minor Arcana in the hand and journal", () => {
     s = act(s, { kind: "talk", target: "moth" });
     s.actors.moth.trust.vale = 2;
     const { quest } = tableQuest(s, "vale", "moth");
-    expect(revealedMinor(quest, known)?.title).toBe("Two of Cups");
+    expect(revealedMinor(quest, known)?.title).toBe("Two of Coins");
     expect(revealedMinor(quest, id => id !== "lamp")).toBeNull();
+    expect(revealedMinor(quest, id => id !== "cloth")).toBeNull();
     expect(revealedMinor(quest, id => id !== "moth")).toBeNull();
     const helping = reload(help(s, "moth"));
     const [active] = playerQuestCards(helping);
     expect(revealedMinor(active, known)).toEqual(quest.minor);
-    expect(questCaption(active)).toBe("Help Pip get the lamp");
+    expect(questCaption(active)).toBe("Trade Lamp for Black cloth");
     expect(helping.actors.vale.levelQuest.assist.want).not.toHaveProperty("minor");
     const sheet = show => characterSheet(helping, { known: show }).quests.find(q => q.key === active.key);
-    expect(sheet(known).minor).toEqual({ title: "Two of Cups", suit: "Cups" });
+    expect(sheet(known).minor).toEqual({ title: "Two of Coins", suit: "Coins" });
     expect(sheet(id => id !== "lamp")).not.toHaveProperty("minor");
   });
 

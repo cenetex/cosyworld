@@ -21,6 +21,8 @@ import {
   heldOf,
   layItemCopies,
   levelReturnHome,
+  tradePayment,
+  matchesMeal,
   matchesWantedItem,
   missingLayItems,
   newWant,
@@ -164,7 +166,7 @@ function readPlan(s, actor, canExecute) {
   if (landing) return { action: landing };
   if (actor === "moth" && !controlledByHuman(s, actor) && !standoffFor(s, actor)) {
     const errand = stationLampErrand(s);
-    const step = errand && plannedActions(s, actor).find(errand);
+    const step = errand && legalActions(s, actor).find(a => errand(a) && expects(s, a));
     if (step) return { action: step };
   }
   if (actor === shieldlessGuardId) {
@@ -391,7 +393,11 @@ function awayPlan(s, actor) {
   return { action: (!quests.length && go(homeOf(actor, s))) || wait || acts[0] };
 }
 export function plannedActions(s, actor) {
+  const payment = tradePayment(s, actor);
+  const customer = payment && s.items[s.actors[actor].want.target].holder;
   return legalActions(s, actor).filter((a) => controlledByHuman(s, actor) || awayAvatar(s, actor) ||
+    !(payment && humanPresent(s, customer) && a.target === customer && (a.kind === "ask" || a.kind === "threaten")) &&
+    !(payment && a.item === payment && ["give", "drop", "trade"].includes(a.kind)) &&
     !(actor === "moth" && a.kind === "take" && a.item === "lamp" && pipWaitsForLamp(s)) &&
     !(ACQUIRE_VERBS.has(a.kind) && isProtectedItem(s, a.item)) &&
     !(a.kind === "trade" && isProtectedItem(s, a.receive)));
@@ -515,7 +521,7 @@ function wantPlan(s, actor, acts = plannedActions(s, actor)) {
   const meal = acts.find((a) =>
     a.kind === "eat" &&
     mealWant?.step?.verb === "eat" && !nextStop(actor, mealWant) &&
-    matchesWantedItem(mealWant, a.item) &&
+    matchesMeal(mealWant, a.item) &&
     (mealWant.step.with ?? null) === (a.target ?? null) &&
     (!mealWant.step.at || mealWant.step.at === here),
   );

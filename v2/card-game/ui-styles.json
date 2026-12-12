@@ -465,6 +465,8 @@
     "body[data-hand-expanded=\"false\"] .play-dock:not([data-selected=\"true\"]) #hand .card:is(.avatar,.item):not(.fate-card) .art { height: calc(100% * var(--resting-show,.75)) }",
     "body[data-hand-expanded=\"false\"] .play-dock:not([data-selected=\"true\"]) .hand .card:not(:focus-visible,[data-gate-lock]) .name,.stage[data-combat=\"true\"]~.play-dock .hand .card .name { opacity: 0 }",
     "body[data-hand-expanded=\"true\"] #hand { --fan-overlap: calc(var(--card-height) * 0.08) }",
+    "body[data-hand-expanded=\"true\"] #hand[aria-busy=\"false\"] .card-frame:has(>.card[data-pair]) { filter: none }",
+    "body[data-hand-expanded=\"true\"] #hand[aria-busy=\"false\"] .card[data-pair]::after { background: #17140ff0; border-radius: 5px; border: 1px solid #edd49599; bottom: 6px; color: #ffe6ab; content: attr(data-pair); font: 600 12px/1.15 system-ui,sans-serif; left: 6px; padding: 2px 6px; pointer-events: none; position: absolute; z-index: 3 }",
     "body[data-listener-reading-table=\"history\"] main>.play-dock,body[data-listener-reading-table] #stage>:not(#cast,.listener-reading-surface) { visibility: hidden }",
     "body[data-listener-reading-table] { --listener-card-height: min(34dvh,43vw,298px) }",
     "body[data-sleep] #hand>* { transition: filter var(--sleep-ms,0ms) ease-in-out }",

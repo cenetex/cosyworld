@@ -46,9 +46,9 @@ describe("a resident's offer after Talk", () => {
   it("is worded as the resident asking, naming nothing undiscovered", () => {
     const quest = offerCard(talk(station()), "vale", null, "moth");
     expect(quest).toMatchObject({ offer: "moth", kind: "item", target: "lamp" });
-    expect(offerWords(quest)).toBe("Pip asks for the lit Lamp");
+    expect(offerWords(quest)).toBe("Trade Lamp for Black cloth");
     expect(offerWords(quest, (id) => id !== "lamp")).toBe(
-      "Pip asks for something you haven't found",
+      "Trade something you haven't found for Black cloth",
     );
   });
 

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { cardActions, cardPlay, metSince, unmet } from "../v2/card-game/cards.mjs";
-import { createWorld } from "../v2/card-game/world.mjs";
+import { cardActions, cardPlay, metSince, pairVerb, unmet, withCardLocks } from "../v2/card-game/cards.mjs";
+import { blindSight } from "../v2/card-game/blind-view.mjs";
+import { createWorld, play } from "../v2/card-game/world.mjs";
 
 function station() {
   const world = createWorld();
@@ -100,5 +101,41 @@ describe("a person with no play yet", () => {
     expect(unmet(world, "moth")).toBe(false);
     expect(metSince(world, world.turn - 1)).toEqual(["moth"]);
     expect(metSince(world, world.turn)).toEqual([]);
+  });
+});
+
+describe("visible partner previews", () => {
+  it("marks new plays only, using current ownership on each redraw", () => {
+    const world = station();
+    world.items.lamp.holder = "vale";
+    world.actors.vale.heldItem = "lamp";
+    const from = (first, second, visible = () => true) => pairVerb(world, [first], second, visible);
+    withCardLocks(world, () => {
+      expect(from("lamp", "moth")).toBe("Give");
+      expect(from("moth", "lamp")).toBe("Give");
+      expect(from("lamp", "cloth")).toBe("Trade");
+      expect(from("moth", "pond")).toBe("Invite");
+      expect(from("lamp", "station")).toBe("Put down");
+      expect(from("lamp", "pond")).toBe("");
+      expect(from("moth", "cloth")).toBe("");
+      expect(from("moth", "lamp", id => id !== "lamp")).toBe("");
+      expect(from("lamp", "cloth", id => id !== "moth")).toBe("");
+      expect(pairVerb(world, ["lamp", "cloth"], "moth", () => true)).toBe("");
+    });
+    world.actors.vale.curses = { blind: { by: "greek-tiresias", turn: 0 } };
+    const sight = blindSight(world);
+    expect(from("lamp", "moth", id => !sight.kind(id))).toBe("");
+    world.items.lamp.holder = "station";
+    expect(withCardLocks(world, () => from("lamp", "moth"))).toBe("");
+  });
+
+  it("drops a refused pair while the repeat play is blocked", () => {
+    const world = station();
+    world.items.bell.holder = "vale";
+    const cue = s => pairVerb(s, ["bell"], "moth", () => true);
+    expect(cue(world)).toBe("Give");
+    const next = play(world, cardPlay(world, ["bell", "moth"]).action).state;
+    expect(next.items.bell.holder).toBe("vale");
+    expect(cue(next)).toBe("");
   });
 });

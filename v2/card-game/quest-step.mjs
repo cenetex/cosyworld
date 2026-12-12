@@ -11,6 +11,7 @@ export const NOT_FOUND = {
 };
 
 function accepted(world, action) {
+  if (action.kind === "trade") return expects(world, action);
   if (action.kind === "give")
     return packGiveChoice(world, action) || expects(world, action);
   if (action.kind === "ask")
@@ -40,8 +41,6 @@ function accepted(world, action) {
   return true;
 }
 
-// Whether a meal eaten here would be shared with this companion, read from
-// its resolved event on a copy.
 function sharesMeal(world, action, companion) {
   const result = play(world, action, world.revision, action.actor);
   return (
@@ -94,21 +93,28 @@ export function questStep(world, quest, covered, legal = legalActions(world)) {
   }
   if (step?.verb === "rest")
     return kind === "place" && here === target ? { rest: true } : null;
+  if (step?.verb === "trade")
+    return choose((a) => a.kind === "trade" && a.target === step.to && a.item === target && a.receive === step.for);
   if (step?.verb === "give")
     return choose(
       (a) => a.kind === "give" && matchesWantedItem(quest, a.item) && a.target === step.to,
     );
-  if (step?.verb === "eat")
-    return !step.at || here === step.at
-      ? choose(
-          (a) =>
-            a.kind === "eat" &&
-            matchesWantedItem(quest, a.item) &&
-            (!step.with ||
-              a.target === step.with ||
-              (!a.target && placeOf(step.with) === here && sharesMeal(world, a, step.with))),
-        )
-      : null;
+  if (step?.verb === "eat") {
+    if (step.at && here !== step.at) return null;
+    const meal = choose(
+      (a) => a.kind === "eat" && matchesWantedItem(quest, a.item) &&
+        (!step.with || a.target === step.with ||
+          (!a.target && placeOf(step.with) === here && sharesMeal(world, a, step.with))),
+    );
+    if (meal || quest.ritual !== "walk" || placeOf(step.with) !== here) return meal;
+    const wait = mine.find(a => a.kind === "wait" && !a.sleep && !a.guards);
+    if (!wait) return null;
+    const result = play(world, wait, world.revision, actor);
+    return result.ok && result.state.log.some(e =>
+      e.seq > world.eventSeq && e.verb === "eat" && e.actorId === step.with &&
+      e.targetId === actor && e.accepted && matchesWantedItem(quest, e.itemId))
+      ? { action: wait } : null;
+  }
   if (step?.verb === "find") {
     const sites = wantedItems(quest)
       .filter((id) => id === target || entityActive(world, id))

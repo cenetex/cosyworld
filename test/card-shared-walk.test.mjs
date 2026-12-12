@@ -88,6 +88,43 @@ describe("the Agora Neighbor's walk", () => {
     expect(s.log.filter(e => e.actorId === neighbor && e.verb === "want_met")).toHaveLength(1);
   });
 
+  it.each(["vale", neighbor])("recovers after early bread when %s hosts with cheese", (host) => {
+    lifeFor(true);
+    const cheese = "greek-agora-cheese";
+    let s = handOver(market(), bread);
+    s.actors[guardAuthority(s, guard)].trust.vale = 1;
+    s = act(s, { kind: "talk", target: neighbor });
+    s = walk(s, avenue);
+    s = reload(act(s, { key: cardPlay(s, [bread]).action.key }));
+    expect(questCaption(card(s))).toMatch(/City Road Fork.*1\/5.*[Ss]hare.*food.*House of Demos/);
+    expect(questCaption(card(s), true)).not.toMatch(/City Road Fork|House of Demos|Agora Neighbor/);
+    expect(card(s).visited).toBe(1);
+    s = act(s, { kind: "move", target: agora });
+    s = act(s, { kind: "take", item: cheese });
+    s = act(s, { kind: "move", target: avenue });
+    expect(card(s).visited).toBe(1);
+    if (host === neighbor) s = act(s, { key: cardPlay(s, [cheese, neighbor]).action.key });
+    expect(s.items[cheese].holder).toBe(host);
+    for (const stop of [fork, gate, hill, house]) {
+      if (stop === hill) s = act(s, { kind: "talk", target: guard });
+      s = walk(s, stop);
+    }
+    s = reload(s);
+    expect(card(s)).toMatchObject({ visited: 5, target: cheese });
+    expect(questCaption(card(s))).toMatch(/Share.*food.*Agora Neighbor.*House of Demos/);
+    expect(wantMet(s, neighbor, null, { ...eat, item: "greek-wine-skin", actor: "vale", accepted: true })).toBe(false);
+    const next = questStep(s, card(s), false)?.action;
+    expect(next?.kind).toBe(host === neighbor ? "wait" : "eat");
+    expect(s.actors.vale.arcana?.questCount ?? 0).toBe(0);
+    s = reload(act(s, { key: next.key }));
+    expect(s.log.findLast(e => e.verb === "eat")).toMatchObject({ actorId: host, itemId: cheese });
+    expect(s.log.filter(e => e.verb === "want_met" && [neighbor, "vale"].includes(e.actorId))
+      .map(e => e.wantMet.target)).toEqual([cheese, cheese]);
+    expect(card(s)).toBeUndefined();
+    expect(s.actors[neighbor].xp).toBe(1);
+    expect(s.actors.vale.arcana.questCount).toBe(1);
+  });
+
   it("remembers a detour and counts only shared stops in order, even if arrivals are separate", () => {
     lifeFor(false);
     let s = reload(walk(start(), agora));

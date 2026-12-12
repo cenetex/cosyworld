@@ -15,6 +15,10 @@ export const pondLampLoanOpen = world => !world.crossings["pond-greek-harbor"]?.
 export function stationLampErrand(world) {
   if (!pondLampLoanOpen(world)) return null;
   const here = world.actors.moth.place, holder = world.items.lamp.holder;
+  if (here === "station" && world.items.cloth.holder === "moth" && mayBorrow(world, holder) &&
+      world.log.some(e => !e.generated && e.turn === world.turn && e.verb === "talk" &&
+        e.actorId === holder && e.targetId === "moth" && e.locationId === here))
+    return a => a.kind === "give" && a.target === holder && a.item === "cloth";
   if (!(here === "pond" && (holder === "pond" || holder === "moth")) &&
       !(here === "station" && holder === "moth")) return null;
   if (!humanAvatarIds.some(id => world.actors[id]?.place === "station" && mayBorrow(world, id)) ||

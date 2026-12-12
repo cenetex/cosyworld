@@ -232,6 +232,7 @@ export {
   startXp,
   wantKey,
   wantOf,
+  tradePayment,
   wantedItems,
 } from "./want.mjs";
 export { locationWeather } from "./weather.mjs";
