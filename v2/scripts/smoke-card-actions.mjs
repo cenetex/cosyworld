@@ -660,16 +660,8 @@ try {
       await selectCard(page, "greek-guard");
       assert.deepEqual(await labels(), ["Give to the Gate Guard"]);
       await selectCard(page, "vale");
-      assert.deepEqual(await chosen(), [
-        "greek-guard",
-        "greek-wine-skin",
-        "vale",
-      ]);
-      assert.deepEqual(await labels(), ["Drink with the Gate Guard"]);
-      await selectCard(page, "vale");
-      assert.deepEqual(await labels(), ["Give to the Gate Guard"]);
-      await selectCard(page, "vale");
-      assert.deepEqual(await labels(), ["Drink with the Gate Guard"]);
+      assert.deepEqual(await chosen(), ["greek-wine-skin", "vale"]);
+      assert.deepEqual(await labels(), ["Drink"]);
       await page.locator('#card-actions [data-action="eat"]').click();
       await ready();
       assert(
@@ -677,8 +669,8 @@ try {
           (e) =>
             e.verb === "eat" &&
             e.actorId === "vale" &&
-            e.targetId === "greek-guard" &&
-            e.accepted,
+            e.itemId === "greek-wine-skin" &&
+            e.sharedWithIds?.includes("greek-guard"),
         ),
       );
     }
