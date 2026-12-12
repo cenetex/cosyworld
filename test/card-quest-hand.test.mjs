@@ -50,8 +50,8 @@ describe("the quest card behind a resident", () => {
       "vale",
       "lamp",
       "moth",
-      "cloth",
       "offer:moth",
+      "cloth",
       "keeper",
     ]);
     expect(

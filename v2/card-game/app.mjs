@@ -1248,7 +1248,7 @@ function avatarStack(id) {
     top,
     // The cards still folded under the top one; one alone hides none.
     under: top && !open ? rest.length - 1 : 0,
-    shown: expandedHolders.has(actor) ? chosen || open || top : chosen,
+    shown: chosen || questOpen === `offer:${id}` || (expandedHolders.has(actor) && (open || top)),
   };
 }
 function syncHandStack(frame, id) {
@@ -1550,10 +1550,10 @@ function restoreHandFocus() {
     return;
   const frames = [...$("hand").querySelectorAll(".card-frame")].map((frame) => {
     const card = frame.querySelector(".card")?.dataset;
-    const id = card?.card ?? (document.body.dataset.cardSpread && card?.questId);
+    const id = card?.card ?? card?.questId;
     return { id, holder: frame.dataset.holder, hidden: frame.hidden || !id };
   });
-  const id = handFocusId(frames, [currentActor(world), lastHandFocus, ...selected]);
+  const id = handFocusId(frames, [questOpen, ...selected, lastHandFocus, currentActor(world)]);
   if (id) handCard(id)?.focus({ preventScroll: true });
   handFocusOwed = document.activeElement === document.body;
 }
@@ -1710,7 +1710,6 @@ const {
   setQuestFresh: (value) => { questFresh = value; },
   setRestedChoice: (value) => { restedChoice = value; },
   setRowCollapsed: (value) => { rowCollapsed = value; },
-  getRoomFan: () => roomFan,
   setRoomFan: (value) => { roomFan = value; },
   setAvatarFan: (value) => { avatarFan = value; },
   getShownPhase: () => dialogueStack.getShownPhase(),
@@ -2057,7 +2056,7 @@ function renderTable() {
       "day",
   );
   humRoom();
-  const focused = document.activeElement?.dataset.card,
+  const focused = document.activeElement?.dataset.card ?? document.activeElement?.dataset.questId,
     scroll = $("hand").scrollLeft;
   $("hand").dataset.presentedRevision = String(world.revision);
   $("place-title").textContent = knownName(placeHere());
@@ -2069,7 +2068,7 @@ function renderTable() {
   if (rowCollapsed || renderedHandPlace !== placeHere()) roomFan = null;
   if (!expandedHolders.has(currentActor(world))) {
     avatarFan = null;
-    questOpen = false;
+    if (rowCollapsed || !isResidentOffer(questOpen)) questOpen = false;
   }
   const gift = receivedGift(world, seenEventSeq, currentActor(world));
   for (let i = metWants(world.log, seenEventSeq, currentActor(world)); i > 0; i--)
@@ -2135,8 +2134,8 @@ function renderTable() {
   featuredRoomItem = roomItemLead(world, dealt, [pickedQuest(), ...liveQuests.filter((quest) => questVisible(world, quest))], plays, cardIsClosed, featuredRoomItem);
   const roomCards = pipPrelude() ? ["moth"] : roomCardOrder(dealt, cameFrom(), featuredRoomItem, atHere, stackedPlace, (id) => curseOffer(world, currentActor(world), id));
   const quests = questEntries().map((entry) => entry.id).filter((id) => !isResidentOffer(id));
-  const handCards = dreaming ? dreamHand : packHand(chosenFirst(
-    besideOwners(handWithQuest(roomCards, world, quests), tableHand(), world, pack.has),
+  const handCards = dreaming ? dreamHand : packHand(besideOwners(
+    chosenFirst(handWithQuest(roomCards, world, quests)), tableHand(), world, pack.has,
   ));
   const handState = JSON.stringify([
     handCards, sightKey(),
@@ -2379,13 +2378,8 @@ function renderTable() {
   if (turned)
     handCard(questOpen)?.focus({ preventScroll: true });
   else if (focused) {
-    const frame = $("hand")
-      .querySelector(`[data-card="${focused}"]`)
-      ?.closest(".card-frame");
-    const focusId = frame?.hidden ? frame.dataset.holder : focused;
-    $("hand")
-      .querySelector(`[data-card="${focusId}"]`)
-      ?.focus({ preventScroll: true });
+    const frame = handCard(focused)?.closest(".card-frame");
+    handCard(frame?.hidden ? frame.dataset.holder : focused)?.focus({ preventScroll: true });
   }
   updateHandEdges();
 }
@@ -2395,7 +2389,7 @@ const { revealHandCard, fanHand, updateHandEdges } = createHandDock({
   actions: $("card-actions"),
   wideLayout,
   reducedMotion,
-  hasSelection: () => selected.length > 0,
+  hasSelection: () => selected.length > 0 || Boolean(questOpen),
   restoreHandFocus,
 });
 document.addEventListener("keydown", (e) => {

@@ -128,7 +128,6 @@ export function createHandCards({
   setQuestFresh,
   setRestedChoice,
   setRowCollapsed,
-  getRoomFan,
   setRoomFan,
   setAvatarFan,
   getShownPhase,
@@ -768,7 +767,7 @@ export function createHandCards({
     applyPackFrame(frame, id);
     return frame;
   }
-  function openQuest(id = entryIdOf(foldQuest()), focus = false) {
+  function openQuest(id = entryIdOf(foldQuest())) {
     if (selectionBlocked()) return;
     if (getReviewing()) returnToLive();
     dropQueuedPlay();
@@ -776,14 +775,18 @@ export function createHandCards({
     setQuestOpen(id);
     setRestedChoice(null);
     setSelected([]);
-    if (getRoomFan() === "locks") setRoomFan(null);
-    expandedHolders.add(currentActor(getWorld()));
+    const world = getWorld(), actor = currentActor(world);
+    const owner = isResidentOffer(id) ? tableOwner(id, world, actor) : actor;
+    expandedHolders.clear();
+    expandedHolders.add(owner);
+    const holder = tableHolder(world, owner);
+    if (holder) expandedHolders.add(holder);
+    if (isResidentOffer(id)) setAvatarFan(null);
+    setRoomFan(null);
     setRowCollapsed(false);
     render();
-    if (focus) {
-      hand.querySelector(`.want-card[data-quest-id="${id}"]`)?.focus({ preventScroll: true });
-      revealHandCard(id);
-    }
+    hand.querySelector(`.want-card[data-quest-id="${id}"]`)?.focus({ preventScroll: true });
+    revealHandCard(id);
     const quest = questEntry(id)?.quest;
     if (quest && questsInView.down(questFaceKey(quest)))
       turnQuest(questFaceKey(quest));
@@ -841,7 +844,7 @@ export function createHandCards({
       if (owner) tableView(owner).tap();
       else {
         if (visibleQuests().length > 1) setAvatarFan("quests");
-        openQuest(undefined, true);
+        openQuest();
       }
     });
     return fold;
@@ -854,7 +857,7 @@ export function createHandCards({
     name: sightName,
     blocked: selectionBlocked(),
     tap: () => {
-      if (questEntry(`offer:${owner}`)) openQuest(`offer:${owner}`, true);
+      if (questEntry(`offer:${owner}`)) openQuest(`offer:${owner}`);
       else if (!selectionBlocked() && !getSelected().includes(owner))
         choose(owner);
     },

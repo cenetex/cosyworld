@@ -83,10 +83,11 @@ export const tableOwner = (id, world = null, viewer = null) => {
 
 export function besideOwners(cards, entries, world, inPack = () => false) {
   const hand = [...cards];
-  for (const { id, owner, beside = owner } of entries) {
+  for (const { id, owner, beside = owner, quest } of entries) {
     let at = hand.indexOf(beside) + 1;
     if (!at) continue;
-    while (at < hand.length && !inPack(hand[at]) && tableHolder(world, hand[at]) === beside) at++;
+    if (!quest || owner !== beside || hand[at]?.startsWith("fate:"))
+      while (at < hand.length && !inPack(hand[at]) && tableHolder(world, hand[at]) === beside) at++;
     hand.splice(at, 0, id);
   }
   return hand;

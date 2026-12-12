@@ -22,25 +22,24 @@ export function createHandDock({
       .querySelector(`[data-card="${id}"], [data-quest-id="${id}"]`)
       ?.closest(".card-frame");
     if (!frame || frame.hidden) return;
-    const last = nextFrame ?? frame,
-      left = frame.offsetLeft - hand.offsetLeft,
-      right = last.offsetLeft - hand.offsetLeft + last.offsetWidth,
-      // Keep the revealed card clear of the faded edges.
-      margin = Math.max(
-        16,
-        parseFloat(getComputedStyle(hand).getPropertyValue("--hand-fade")) || 0,
-      ),
-      visibleLeft = hand.scrollLeft + margin,
-      visibleRight = hand.scrollLeft + hand.clientWidth - margin;
-    const target =
-      left < visibleLeft
-        ? left - margin
-        : right > visibleRight
-          ? right - hand.clientWidth + margin
-          : hand.scrollLeft;
+    const margin = Math.max(16, parseFloat(getComputedStyle(hand).getPropertyValue("--hand-fade")) || 0);
+    const owner = frame.dataset.questId && frame.dataset.holder;
+    const neighbor = nextFrame ?? (owner
+      ? hand.querySelector(`[data-card="${owner}"]`)?.closest(".card-frame")
+      : hand.querySelector(`.want-frame[data-holder="${id}"]:not([hidden])`));
+    let left = frame.offsetLeft - hand.offsetLeft;
+    let right = left + frame.offsetWidth;
+    if (neighbor && !neighbor.hidden) {
+      const start = neighbor.offsetLeft - hand.offsetLeft;
+      const end = Math.max(right, start + neighbor.offsetWidth);
+      if (end - Math.min(left, start) <= hand.clientWidth - margin * 2) {
+        left = Math.min(left, start);
+        right = end;
+      }
+    }
+    const target = Math.min(left - margin, Math.max(hand.scrollLeft, right - hand.clientWidth + margin));
     hand.scrollTo({
-      // Keep the first card in view if the rest cannot fully fit beside it.
-      left: nextFrame ? Math.min(target, left - margin) : target,
+      left: target,
       behavior: instant || reducedMotion.matches ? "instant" : "smooth",
     });
   }
@@ -114,6 +113,9 @@ export function createHandDock({
     handResizeFrame = requestAnimationFrame(() => {
       handResizeFrame = 0;
       updateHandEdges();
+      const focused = document.activeElement;
+      if (hand.contains(focused) && focused.matches(".card"))
+        revealHandCard(focused.dataset.card ?? focused.dataset.questId, { instant: true });
     });
   }).observe(hand);
   new ResizeObserver(([entry]) => {
@@ -139,7 +141,7 @@ export function createHandDock({
     if (
       e.key === "Tab" &&
       !e.shiftKey &&
-      e.target.dataset.card &&
+      (e.target.dataset.card || e.target.dataset.questId) &&
       hasSelection()
     ) {
       const action = actions.querySelector("button:not(:disabled)");

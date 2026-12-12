@@ -23,11 +23,14 @@ await mkdir(output, { recursive: true });
 try {
   for (const [width, height, motion] of [
     [390, 844, "no-preference"],
+    [320, 568, "reduce"],
+    [768, 1024, "reduce"],
     [1440, 900, "reduce"],
   ]) {
     const page = await browser.newPage({
       viewport: { width, height },
       reducedMotion: motion,
+      hasTouch: width < 700,
     });
     page.setDefaultTimeout(20000);
     const errors = [];
@@ -82,18 +85,26 @@ try {
       `http://127.0.0.1:${server.address().port}/?table=${table}`,
     );
     await ready();
-    await selectCard(page, "moth");
+    await selectCard(page, "moth", { touch: width < 700 });
     await readyActionButton(page, "talk").waitFor();
     assert.equal(await page.locator('#card-actions [data-action="assist"]').count(), 0);
     await page.screenshot({ path: new URL(`pip-${width}.png`, output).pathname });
     const offer = page.locator('#hand .want-card[data-quest-id="offer:moth"]');
-    await tapCard(await offer.isVisible() ? offer : page.locator('#hand .quest-fold[data-owner="moth"]'));
+    const target = await offer.isVisible() ? offer : page.locator('#hand .quest-fold[data-owner="moth"]');
+    if (width < 700) await tapCard(target, { touch: true });
+    else await target.press("Enter");
     const help = readyActionButton(page, "assist");
     await help.waitFor();
     assert.equal(await page.locator("#action-beat[data-card-tap] #card-actions > :only-child").count(), 1);
     assert.equal(await help.textContent(), "Tap to help Pip");
     assert.equal(await help.getAttribute("aria-label"), "Help Pip");
     await page.waitForTimeout(700);
+    assert(await offer.evaluate(el => {
+      const box = el.getBoundingClientRect(), frame = el.parentElement;
+      return el === document.activeElement && box.left >= 0 && box.right <= innerWidth &&
+        frame.previousElementSibling.querySelector('[data-card="moth"]') !== null;
+    }), "Pip’s selected request stays beside Pip and within the screen");
+    assert(await quest.isHidden(), "the player's stack stays folded");
     await page.screenshot({ path: new URL(`help-pip-${width}.png`, output).pathname });
     await help.click();
     await page.waitForFunction(k => JSON.parse(localStorage.getItem(k)).actors.vale.levelQuest?.assist?.source === "moth", key);
@@ -188,7 +199,17 @@ try {
     await clearSelection(page);
     await selectCard(page, "lamp");
     await selectCard(page, "moth");
-    await readyActionButton(page, "give").click();
+    const give = readyActionButton(page, "give");
+    await give.waitFor();
+    const turn = () => page.evaluate(k => JSON.parse(localStorage.getItem(k)).turn, key);
+    const before = await turn();
+    await tapCard(page.locator('#hand [data-card="moth"]'), { touch: width < 700 });
+    assert.equal(await page.locator('#hand [data-card="lamp"]').getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator('#hand [data-card="moth"]').getAttribute("aria-pressed"), "false");
+    await selectCard(page, "moth");
+    await give.waitFor();
+    assert.equal(await turn(), before);
+    await give.click();
     await page.waitForFunction(
       (k) => JSON.parse(localStorage.getItem(k)).actors.vale.arcana.questCount === 2,
       key,
