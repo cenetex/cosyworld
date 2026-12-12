@@ -103,15 +103,20 @@ try {
       assert(await small.evaluate(el => {
         const owner = document.querySelector(`#hand [data-card="${el.parentElement.dataset.holder}"]`);
         const q = el.getBoundingClientRect();
-        const gap = owner.getBoundingClientRect().left - q.right;
+        const o = owner.getBoundingClientRect();
+        const cover = q.right - o.left;
+        const expected = Math.min(20, Math.max(10, o.height * .075));
+        const hit = x => document.elementFromPoint(x, q.top + q.height / 2)?.closest(".card");
         const frame = el.parentElement;
         let left = frame.previousElementSibling;
         while (left?.hidden) left = left.previousElementSibling;
         const edge = frame.querySelector(".level-base") ?? el;
         const overlap = left && left.getBoundingClientRect().right - edge.getBoundingClientRect().left;
         return (!left || (overlap > 0 && overlap < 32)) &&
-          Math.abs(gap - 4) < 1 && new DOMMatrix(getComputedStyle(frame).transform).isIdentity;
-      }), "the chosen card sits upright and clear of its owner");
+          Math.abs(cover - expected) < 1 && Math.abs(q.width - el.offsetWidth) < 1 &&
+          hit(o.left + cover / 2) === el && hit(q.right + 8) === owner &&
+          parseFloat(getComputedStyle(owner.querySelector(".name")).paddingLeft) > cover;
+      }), "the upright quest owns the overlap and leaves the owner's name and tap target clear");
       await tapCard(small, { touch });
       await clearSelection(page);
       await page.waitForTimeout(420);

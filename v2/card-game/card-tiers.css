@@ -102,6 +102,7 @@ body .card[data-locked="true"] .card-back {
   --quest-width: max(44px, var(--card-height) / 3);
   --quest-inset: clamp(10px, var(--card-height) * .08, 20px);
   --quest-overlap: clamp(10px, var(--card-height) * .075, 20px);
+  --quest-gap: 4px;
   --quest-shift: clamp(6px, var(--quest-width) - 48px, 18px);
   --quest-peek: translateX(var(--quest-shift)) rotate(-9deg);
 }
@@ -157,7 +158,7 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
   height: calc(var(--card-height) / 2);
   align-self: flex-start;
   top: var(--quest-inset);
-  margin-right: 4px;
+  margin-right: var(--quest-gap);
   --quest-depth: 0;
   --quest-angle: min(4deg, 16deg / max(1, var(--quest-depth)));
   --layers-width: calc(min(var(--quest-depth), 1) * 18px + min(var(--quest-depth), 4) * var(--card-height) * 0.031 + var(--quest-depth) * 2px);
@@ -179,6 +180,15 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
 #hand > .want-frame:not([data-want="arcanum"])[data-raised="false"] {
   --quest-pose: var(--quest-peek);
   --tucked: var(--quest-shift);
+}
+/* Bring the open quest over its owner's left edge as it turns upright. */
+#hand > .want-frame:not([data-want="arcanum"])[data-raised="true"]:has(~ [data-quest-owner]:not([hidden])) {
+  --tucked: calc(var(--quest-gap) + var(--quest-overlap));
+  --quest-pose: translateX(var(--tucked));
+  z-index: 4;
+}
+#hand > .want-frame:not([hidden], [data-want="arcanum"])[data-raised="true"] ~ [data-quest-owner] .name {
+  padding-left: calc(var(--quest-overlap) + 6px);
 }
 #hand .want-frame:not([data-want="arcanum"])[data-raised="false"] > .place-edge {
   pointer-events: auto;
@@ -291,7 +301,7 @@ body .beat-action[data-card-tap] #card-actions button[data-talk-reward][data-tie
   }
 }
 @keyframes quest-fan {
-  from { transform: translateX(calc(100% + 4px - var(--quest-rim, 8px))) rotate(0deg); opacity: .35; }
+  from { transform: translateX(calc(100% + var(--quest-gap) - var(--quest-rim, 8px))) rotate(0deg); opacity: .35; }
   to { transform: var(--quest-peek); opacity: 1; }
 }
 @keyframes quest-uncover {
