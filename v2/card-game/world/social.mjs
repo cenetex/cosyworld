@@ -17,8 +17,9 @@ import { refusalWhy, revealed } from "../want-talk.mjs";
 import { heldOf, knownActors as readKnownActors, matchesMeal, wantOf, wantedItems } from "../want.mjs";
 import { takes } from "./arcana.mjs";
 import { nameOf, things } from "./catalog.mjs";
+import { keepsServing, declinesServing, learnsOffering, walkTogether, wantsSupper } from "./first-loaf.mjs";
 import { nextStop } from "./shared-walk.mjs";
-import { ACCOMPANY_TRUST } from "./company.mjs";
+import { ACCOMPANY_TRUST, gainTrust } from "./company.mjs";
 import { hostile } from "./factions.mjs";
 import { canSacrifice } from "./for-good.mjs";
 import { homeOf } from "./home.mjs";
@@ -54,7 +55,7 @@ const guardedCrown = (s, owner, item, requester) =>
   crownCarried(s, owner, item) && !controlledByHuman(s, requester) && !claimsOffice(s, requester, item);
 export function willingToGive(s, owner, item, recipient = null) {
   return (
-    !humanHeld(s, owner) &&
+    !humanHeld(s, owner) && !keepsServing(s, owner, item, recipient) &&
     recipient !== null &&
     !keepsElysiumToken(owner, item) &&
     !keptByOffice(s, owner, item) &&
@@ -118,35 +119,44 @@ function giftWilling(s, item, recipient) {
 // Refusals commit a code on the play; the refuser's own line voices it.
 export const REFUSAL_REASONS = ["grudge", "needs-it", "low-trust", "wants-something-else"];
 export const REFUSED_VERBS = ["give", "trade", "ask", "accompany", "eat"];
-// A companion shares a meal or a drink (rules 102) as it consents to other
-// social plays: awake, out of any fight, at peace, with no grudge, and
-// either trusting the host or wanting this very meal with them.
-export function shareDecision(s, actor, companion, item) {
+const atOdds = (s, a, b) => hostile(s, a, b) || resentment(s, a, b) || resentment(s, b, a);
+function readyToEat(s, actor, companion, item) {
   const want = wantOf(s, companion);
   if (controlledByHuman(s, companion)) return true;
   return (
-    !residentAsleep(s, companion) &&
+    !residentAsleep(s, companion) && !declinesServing(s, actor, companion, item) &&
     !inStandoff(s, actor) &&
     !inStandoff(s, companion) &&
     s.peaceUntil[companion] <= s.turn &&
-    !resentment(s, companion, actor) &&
-    ((s.actors[companion].trust?.[actor] || 0) > 0 ||
+    ((s.actors[companion].trust?.[actor] || 0) > 0 || wantsSupper(s, actor, companion, item) ||
       (want?.step?.verb === "eat" && want.step.with === actor &&
         (want.walk === undefined || (!nextStop(companion, want) &&
           want.step.at === s.actors[companion].place && matchesMeal(want, item)))))
   );
 }
+export function shareDecision(s, actor, companion, item) {
+  return !atOdds(s, actor, companion) && readyToEat(s, actor, companion, item);
+}
+function mealGuests(s, actor, item) {
+  const here = s.actors[actor].place;
+  return actorIds.filter(id => id !== actor && s.actors[id]?.place === here && entityActive(s, id) &&
+    !controlledByHuman(s, id) && s.actors[id].fate?.state !== "shade" && readyToEat(s, actor, id, item));
+}
+export const SUPPER_WAIT = "Settle the quarrel or eat elsewhere.";
+export function mealConflict(s, actor, item) {
+  if (!controlledByHuman(s, actor)) return null;
+  const diners = [actor, ...mealGuests(s, actor, item)];
+  for (let i = 1; i < diners.length; i++)
+    for (let j = 0; j < i; j++)
+      if (atOdds(s, diners[i], diners[j])) return [diners[i], diners[j]];
+  return null;
+}
 export function mealDecision(s, a, witnesses, text) {
   const requestAccepted = Boolean(a.target && shareDecision(s, a.actor, a.target, a.item));
   const refusal = a.target && !requestAccepted ? refusalReason(s, a) : null;
   if (refusal) text = `${text.replace(/\.$/u, "")}? ${nameOf(a.target)} declines.`;
-  // A traveler's meal is shared with willing residents in the room.
-  // Other travelers decide for themselves.
   const sharedWith = !a.target && controlledByHuman(s, a.actor)
-    ? actorIds.filter(id =>
-        id !== a.actor && witnesses.includes(id) && !controlledByHuman(s, id) &&
-        s.actors[id].fate?.state !== "shade" && shareDecision(s, a.actor, id, a.item))
-    : [];
+    ? mealGuests(s, a.actor, a.item).filter(id => witnesses.includes(id)) : [];
   const names = sharedWith.map(nameOf);
   if (names.length) {
     const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
@@ -154,9 +164,16 @@ export function mealDecision(s, a, witnesses, text) {
   }
   return { requestAccepted, refusal, sharedWith, text };
 }
+export function shareTrust(s, host, invited, sharedWith) {
+  if (invited && controlledByHuman(s, invited)) return;
+  const diners = invited ? [host, invited] : [host, ...sharedWith];
+  for (const a of diners)
+    for (const b of diners)
+      if (a !== b) gainTrust(s, a, b);
+}
 export function refusalReason(s, a) {
   const other = a.kind === "trade" ? s.items[a.receive].holder : a.target;
-  if (resentment(s, other, a.actor) || hostile(s, other, a.actor)) return "grudge";
+  if (resentment(s, other, a.actor) || hostile(s, other, a.actor) || (a.kind === "eat" && resentment(s, a.actor, other))) return "grudge";
   if (a.kind === "trade" && (needed(s, other, a.receive) || keptByOffice(s, other, a.receive) || heldCrown(s, other, a.receive) || guardedCrown(s, other, a.receive, a.actor)))
     return "needs-it";
   if (
@@ -183,7 +200,7 @@ export function expects(s, a) {
     return keepsElysiumToken(a.target, a.item) && elysiumModelTalked(s, a.target);
   if (a.kind === "give" && keepsForGood(a.target)) return canSacrifice(a.item) && takes(s, a.actor);
   if (a.kind === "give")
-    return !hostile(s, a.actor, a.target) && (residentAsleep(s, a.target) || giftWilling(s, a.item, a.target));
+    return !hostile(s, a.actor, a.target) && (residentAsleep(s, a.target) || giftWilling(s, a.item, a.target) || learnsOffering(s, a.actor, a.item, a.target));
   if (a.kind === "trade") return tradeWilling(s, a.actor, a.item, a.receive);
   return true;
 }
@@ -196,6 +213,7 @@ export function accompanyDecision(s, actor, companion, destination, _routeApprov
     return { accepted: false, reason: "wants-something-else" };
   if (resentment(s, companion, actor))
     return socialTravel(s, actor, companion, destination);
+  if (walkTogether(s, actor, companion, destination)) return { accepted: true };
   if (
     needsEscort(companion) &&
     (s.actors[companion].talked?.includes(actor) ||

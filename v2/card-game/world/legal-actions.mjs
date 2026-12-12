@@ -60,6 +60,7 @@ import {
   canTrade as canTradeIn,
   expects,
   humanHeld,
+  mealConflict,
   needed,
   priorRefusal,
   safeAtHome,
@@ -365,7 +366,7 @@ export function legalActions(s, actor = currentActor(s)) {
       // with someone here (rules 102).
       const hungry = conflict?.resolve[actor] < 4;
       const meal = (!lockedByFight || hungry) && consumable(id);
-      if (meal) {
+      if (meal && !mealConflict(s, actor, id)) {
         const verb = meal === "drink" ? "drinks" : "eats";
         out.push(
           offer(

@@ -30,7 +30,7 @@ import {
   tapPrompt,
 } from "./presentation.mjs";
 import { pickedQuestAction } from "./quest-action.mjs";
-import { questGuidance } from "./quest-step.mjs";
+import { firstLoafAction, questGuidance } from "./quest-step.mjs";
 import {
   isTarotKey,
   minorTitle,
@@ -479,12 +479,14 @@ export function createActionPanel({
       : null;
     const openingBox = lockShown?.reveal;
     const questShown = !packAsk && !selected.length && !rested && !coveredPick ? pickedQuest() : null;
+    const loaf = questShown?.ritual === "first-loaf";
     const visible = id => known(id) && !masked(id);
     const questLegal = questShown ? legalActions(world) : [];
     const guide = questGuidance(world, questShown, questLegal, visible);
-    const questAction = pickedQuestAction(questShown, questLegal, world.revision, abandonQuest, guide);
+    const questAction = loaf ? null : pickedQuestAction(questShown, questLegal, world.revision, abandonQuest, guide);
     const requestTalk = questShown?.unheard && questAction?.action.kind === "talk";
-    const only = requestTalk ? questAction.action : lockShown?.accept ?? (rested || closed ? null : ready[0]);
+    const only = loaf ? firstLoafAction(world, questShown, visible, questLegal)
+      : requestTalk ? questAction.action : lockShown?.accept ?? (rested || closed ? null : ready[0]);
     const clientText = packAsk
       ? packAsk.text
       : !rested &&
