@@ -1,4 +1,3 @@
-// Synchronous simulations only. Never store observer state on a world.
 let observer = null;
 export const outcomeObserver = () => observer;
 export function withOutcomeTelemetry(observe, run) {
@@ -8,15 +7,13 @@ export function withOutcomeTelemetry(observe, run) {
   finally { observer = previous; }
 }
 
-// Count each useful direction once. Reversing a transfer cancels its credit,
-// including when the other party asks for it back or reverses one trade leg.
 export function createOutcomeCounter(include = () => true) {
   const verbs = {}, seen = new Set(), last = new Map(), credits = new Set();
   let acceptedDeals = 0, reversals = 0, voyages = 0;
-  function observe(event) {
+  function observe(event, state) {
     const { kind, actor, target, item, receive, accepted, useful } = event;
     if (kind === "voyage") { voyages++; return; }
-    const counted = include(actor);
+    const counted = include(actor, state);
     if (counted) verbs[kind] = (verbs[kind] || 0) + 1;
     if (!accepted || !["ask", "give", "trade"].includes(kind)) return;
     if (counted && kind !== "ask") acceptedDeals++;

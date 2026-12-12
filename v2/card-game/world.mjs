@@ -661,7 +661,7 @@ function perform(s, a, round = null, settle = []) {
       });
     }
   }
-  observe?.(outcome);
+  observe?.(outcome, s);
   return result;
 }
 function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), stale = [], outcome = null) {
@@ -1224,7 +1224,7 @@ export function play(
     waitForTransport(next, next.actors[actor].place, actor, worldLine);
   const voyages = sailTransports(next);
   for (const voyage of voyages) {
-    if (voyage.kind === "arrive") outcomeObserver()?.({ kind: "voyage", turn: next.turn, ship: voyage.id });
+    if (voyage.kind === "arrive") outcomeObserver()?.({ kind: "voyage", turn: next.turn, ship: voyage.id }, next);
     const ship = transports[voyage.id].place;
     addLog(
       next,

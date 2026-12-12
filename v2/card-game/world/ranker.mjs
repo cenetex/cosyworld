@@ -120,7 +120,6 @@ export function splitCastIncludes(actor, salt = 0) {
   return splitHash(actor, salt) >= 0x80000000;
 }
 
-// The low bit of FNV merely flips the same two groups when the salt changes.
 function splitHash(actor, salt) {
   const h = fnv1a32(`lineage:${salt}:${actor}`);
   return Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;
@@ -933,7 +932,7 @@ export function withPlanRanker(hook, fn) {
 }
 
 export function rankerFor(s, actor) {
-  if (!activeHook || typeof activeHook.socialPrior === "function") return null;
+  if (!activeHook || activeHook.shadow || typeof activeHook.socialPrior === "function") return null;
   if (typeof activeHook === "function") return activeHook(s, actor);
   if (activeHook.filter && !activeHook.filter(s, actor)) return null;
   const w = activeHook.weights || null;
