@@ -212,7 +212,7 @@ export function createStageView({
     renderDepth(stage, img, upgrade ? null : authored.depth, painting);
     renderWeather(stage, scene.weather, {
       ease: stayed,
-      ambience: sleepLight.hold ? null : authored.ambience,
+      ambience: blind || sleepLight.hold ? null : authored.ambience,
     });
     let overlay = document.getElementById("location-overlay");
     if (scene.overlay && !overlay) {

@@ -538,6 +538,36 @@
         }
       ]
     },
+    "greek-underworld": {
+      "grade": 0.25,
+      "ambience": {
+        "kind": "ferry"
+      }
+    },
+    "greek-aether-bank": {
+      "grade": 0.25,
+      "ambience": {
+        "kind": "wake"
+      }
+    },
+    "greek-aether": {
+      "grade": 0.25,
+      "ambience": {
+        "kind": "threshold"
+      }
+    },
+    "greek-aether-asphodel": {
+      "grade": 0.6,
+      "ambience": {
+        "kind": "asphodel"
+      }
+    },
+    "greek-aether-reeds": {
+      "grade": 0.25,
+      "ambience": {
+        "kind": "reeds"
+      }
+    },
     "greek-gate": {
       "lights": [
         {

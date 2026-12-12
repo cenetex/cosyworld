@@ -451,7 +451,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 117,
+      "revision": 118,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -1592,7 +1592,7 @@
             "greek-aether-bank"
           ],
           "backdrop": "assets/greek-drama/asphodel-meadow.webp",
-          "seed": "Pale flowers grow beside a channel of black water. A chipped cup rests on the steps beneath an old olive tree."
+          "seed": "Pale flowers edge the black water. Beneath the olive tree, a chipped cup taps twice against the steps."
         },
         "greek-aether-reeds": {
           "name": "The Aether Reed Beds",
@@ -1600,7 +1600,7 @@
             "greek-aether-bank"
           ],
           "backdrop": "assets/greek-drama/repertoire-greek-underworld.webp",
-          "seed": "Voices drift through the dry reeds. The tracks lead back to the boat."
+          "seed": "The reeds draw one long breath and whisper a name. Wet tracks lead back to the boat."
         },
         "greek-ship": {
           "name": "The Charybdis",
@@ -6409,7 +6409,7 @@
           },
           "standoffs": false,
           "seed": "Aeschylus, a dead tragic poet of Athens, grand and heavy of phrase.",
-          "text": "Dionysus is looking for a poet Athens can use, and Charon has room for one of us at an obol a head. Put the fare in my hand and I'll bring the city a chorus that can stand its ground, or give it to Euripides and listen to him cross-examine the oars.",
+          "text": "Athens needs a poet. Give me the Obols and I'll bring her a chorus. Give them to Euripides and he'll cross-examine the oars. Keep them for your own crossing and do me a kindness. Listen in the Asphodel Meadow and the Reed Beds, then come tell me how the dead keep time.",
           "tastes": {
             "likes": "heavy words, a chorus that marches in step",
             "sore": "kings in rags and clever chatter about oars"
@@ -7946,6 +7946,39 @@
         }
       ],
       "choices": [
+        {
+          "id": "greek-chorus-of-the-dead",
+          "subject": "greek-story-aristophanes-frogs-first",
+          "at": "greek-underworld",
+          "on": "talk",
+          "humanOnly": true,
+          "requires": [
+            {
+              "kind": "flag",
+              "key": "greek-story-aristophanes-frogs-heard",
+              "value": true
+            },
+            {
+              "kind": "choice_unset",
+              "key": "greek-story-aristophanes-frogs-outcome"
+            },
+            {
+              "kind": "visited",
+              "place": "greek-aether-asphodel"
+            },
+            {
+              "kind": "visited",
+              "place": "greek-aether-reeds"
+            }
+          ],
+          "effects": [
+            {
+              "kind": "trust",
+              "level": 2
+            }
+          ],
+          "text": "You tap twice on the gunwale and draw one long breath. Aeschylus catches the beat. “Cup on stone, wind in reed, call us by our names.” The frogs fall silent. He takes your hand. “You lead the next verse.”"
+        },
         {
           "id": "greek-return-water-jar",
           "subject": "greek-baker",
@@ -12458,7 +12491,7 @@
           "subject": "greek-story-aristophanes-frogs-first",
           "at": "greek-underworld",
           "workId": "aristophanes-frogs",
-          "text": "Dionysus is looking for a poet Athens can use, and Charon has room for one of us at an obol a head. Put the fare in my hand and I'll bring the city a chorus that can stand its ground, or give it to Euripides and listen to him cross-examine the oars. Pay Aeschylus' passage to Athens. Pay Euripides' passage to Athens.",
+          "text": "Athens needs a poet. Give me the Obols and I'll bring her a chorus. Give them to Euripides and he'll cross-examine the oars. Keep them for your own crossing and do me a kindness. Listen in the Asphodel Meadow and the Reed Beds, then come tell me how the dead keep time. Pay Aeschylus' passage to Athens. Pay Euripides' passage to Athens.",
           "on": "talk",
           "requires": [],
           "effects": [
@@ -12472,7 +12505,11 @@
             "answers": [
               "greek-story-aristophanes-frogs-first-answer",
               "greek-story-aristophanes-frogs-second-answer"
-            ]
+            ],
+            "lines": {
+              "greek-frogs-count-the-fare": "Euripides counted the strokes with you and found a place for the frogs in his play.",
+              "greek-frogs-lead-the-chorus": "Aeschylus let you lead the chorus. The frogs came in together on the second try."
+            }
           }
         },
         {
@@ -12482,7 +12519,7 @@
           "workId": "aristophanes-frogs",
           "on": "give",
           "humanOnly": true,
-          "text": "Aeschylus pays Charon, claims the seat in the bow and calls for a chorus that can march in time. Euripides is left with the seat of tragedy below and an audience that has heard all his endings.",
+          "text": "Aeschylus pays Charon and strikes the planks twice with his staff. He leaves it on the landing. Halfway to Athens he can still hear the frogs keeping time. Euripides counts the strokes on his fingers.",
           "requires": [
             {
               "kind": "flag",
@@ -12518,7 +12555,7 @@
           "workId": "aristophanes-frogs",
           "on": "give",
           "humanOnly": true,
-          "text": "Euripides pays Charon and climbs aboard with a new opening speech about the price of the fare. Aeschylus keeps the seat of tragedy below and tells the frogs to improve their meter.",
+          "text": "Euripides pays Charon. By the third stroke he has the oars admitting they work for nothing. Aeschylus cups a hand to his ear. For once the frogs are laughing in time.",
           "requires": [
             {
               "kind": "flag",
@@ -13231,6 +13268,54 @@
             {
               "kind": "drop_item",
               "item": "greek-bread"
+            }
+          ]
+        },
+        {
+          "id": "greek-frogs-count-the-fare",
+          "subject": "greek-story-aristophanes-frogs-second",
+          "at": "greek-underworld",
+          "workId": "aristophanes-frogs",
+          "on": "talk",
+          "humanOnly": true,
+          "text": "Euripides takes your wrist. You count two strokes together, then a frog fills the pause. ‘There’s my third actor! If you want your own crossing, look for Obols on the Assembly Hill. Keep them in hand for the Far Bank.’",
+          "requires": [
+            {
+              "kind": "talked",
+              "person": "greek-story-aristophanes-frogs-first"
+            },
+            {
+              "kind": "choice",
+              "key": "greek-story-aristophanes-frogs-outcome",
+              "value": "first"
+            }
+          ],
+          "effects": [
+            {
+              "kind": "trust",
+              "level": 2
+            }
+          ]
+        },
+        {
+          "id": "greek-frogs-lead-the-chorus",
+          "subject": "greek-story-aristophanes-frogs-first",
+          "at": "greek-underworld",
+          "workId": "aristophanes-frogs",
+          "on": "talk",
+          "humanOnly": true,
+          "text": "Aeschylus gives you the downbeat. One frog comes in early. You try again and the whole river sings. ‘Take that tune up to the Assembly Hill. Bring back Obols for the Far Bank. The boat will bring you home for free.’",
+          "requires": [
+            {
+              "kind": "choice",
+              "key": "greek-story-aristophanes-frogs-outcome",
+              "value": "second"
+            }
+          ],
+          "effects": [
+            {
+              "kind": "trust",
+              "level": 2
             }
           ]
         },
@@ -17500,6 +17585,7 @@
           "greek-story-aristophanes-thesmophoria-first-answer",
           "greek-story-aristophanes-thesmophoria-second-answer",
           "greek-story-aristophanes-frogs-hear",
+          "greek-chorus-of-the-dead",
           "greek-story-aristophanes-frogs-first-answer",
           "greek-story-aristophanes-frogs-second-answer",
           "greek-story-aristophanes-assemblywomen-hear",
@@ -17530,6 +17616,8 @@
           "greek-areopagus-show-witness-bench",
           "greek-piraeus-pilot-roads",
           "greek-piraeus-bake-bread",
+          "greek-frogs-count-the-fare",
+          "greek-frogs-lead-the-chorus",
           "greek-story-aristophanes-wasps-set-bowl-aside",
           "greek-story-aristophanes-birds-mark-council-turn",
           "greek-story-aristophanes-lysistrata-hear",

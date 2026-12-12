@@ -70,3 +70,14 @@ dialog[data-wilderness-spread] button {
   cursor: pointer;
 }
 dialog[data-wilderness-spread] button:focus-visible { outline: 2px solid #eed69b; outline-offset: 3px; }
+dialog[data-wilderness-spread][data-ferry] {
+  width: min(36rem, 100%);
+  background: linear-gradient(165deg, #142f38f5, #080e1af5);
+  border: 1px solid #ac9668;
+  border-radius: 1rem;
+}
+dialog[data-wilderness-spread][data-ferry] > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+dialog[data-wilderness-spread][data-ferry] button:last-child {
+  background: #e4ca90;
+  color: #141b24;
+}

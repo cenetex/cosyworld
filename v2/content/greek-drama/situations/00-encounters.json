@@ -413,14 +413,18 @@
     "aristophanes-frogs": {
       "at": "greek-underworld",
       "item": "greek-jurors-pay",
-      "opening": "Dionysus is looking for a poet Athens can use, and Charon has room for one of us at an obol a head. Put the fare in my hand and I'll bring the city a chorus that can stand its ground, or give it to Euripides and listen to him cross-examine the oars. Pay Aeschylus' passage to Athens. Pay Euripides' passage to Athens.",
+      "opening": "Athens needs a poet. Give me the Obols and I'll bring her a chorus. Give them to Euripides and he'll cross-examine the oars. Keep them for your own crossing and do me a kindness. Listen in the Asphodel Meadow and the Reed Beds, then come tell me how the dead keep time. Pay Aeschylus' passage to Athens. Pay Euripides' passage to Athens.",
+      "recap": {
+        "greek-frogs-count-the-fare": "Euripides counted the strokes with you and found a place for the frogs in his play.",
+        "greek-frogs-lead-the-chorus": "Aeschylus let you lead the chorus. The frogs came in together on the second try."
+      },
       "outcomes": [
         {
-          "text": "Aeschylus pays Charon, claims the seat in the bow and calls for a chorus that can march in time. Euripides is left with the seat of tragedy below and an audience that has heard all his endings.",
+          "text": "Aeschylus pays Charon and strikes the planks twice with his staff. He leaves it on the landing. Halfway to Athens he can still hear the frogs keeping time. Euripides counts the strokes on his fingers.",
           "spend": true
         },
         {
-          "text": "Euripides pays Charon and climbs aboard with a new opening speech about the price of the fare. Aeschylus keeps the seat of tragedy below and tells the frogs to improve their meter.",
+          "text": "Euripides pays Charon. By the third stroke he has the oars admitting they work for nothing. Aeschylus cups a hand to his ear. For once the frogs are laughing in time.",
           "spend": true
         }
       ]

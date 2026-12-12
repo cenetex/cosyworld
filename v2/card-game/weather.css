@@ -273,6 +273,56 @@ body:not([data-dream-reading]) .stage:not([data-place-covered="true"]) > .stage-
     radial-gradient(ellipse 21% 6% at 36% 61%, #80af9570, transparent),
     radial-gradient(ellipse 15% 4% at 63% 50%, #85bea04f, transparent);
 }
+/* The two banks and reed beds share a painting. Follow the braziers,
+   then their reflections in the channel, then the marsh lights. */
+.stage[data-ambience="ferry"]::before {
+  --ambient-shift: 0% -0.65%;
+  --ambient-period: 5s;
+  background:
+    radial-gradient(ellipse 8% 14% at 31% 19%, #70ffe788, transparent),
+    radial-gradient(ellipse 8% 14% at 67% 19%, #70ffe788, transparent),
+    radial-gradient(ellipse 32% 5% at 50% 63%, #85ded650, transparent),
+    radial-gradient(ellipse 15% 2% at 50% 69%, #ace9da60, transparent);
+}
+.stage[data-ambience="wake"]::before {
+  --ambient-shift: 0.55% 0.4%;
+  --ambient-period: 7s;
+  background:
+    radial-gradient(ellipse 26% 6% at 51% 34%, #a9bbec66, transparent),
+    radial-gradient(ellipse 5% 0.65% at 42% 41%, #affffa, transparent),
+    radial-gradient(ellipse 4% 0.55% at 59% 46%, #affffa, transparent),
+    radial-gradient(ellipse 8% 0.8% at 43% 51%, #affffacc, transparent),
+    radial-gradient(ellipse 15% 1.4% at 51% 56%, #92ceef80, transparent);
+}
+.stage[data-ambience="reeds"]::before {
+  --ambient-shift: -2.5% -1.8%;
+  --ambient-period: 13s;
+  background:
+    radial-gradient(ellipse 34% 9% at 68% 57%, #9cbf9266, transparent),
+    radial-gradient(circle at 54% 56%, #fff6bc 0.08%, transparent 0.33%),
+    radial-gradient(circle at 59% 48%, #b9ffda 0.07%, transparent 0.22%),
+    radial-gradient(circle at 76% 52%, #fff6bc 0.09%, transparent 0.32%),
+    radial-gradient(circle at 85% 43%, #befdc8 0.08%, transparent 0.24%);
+}
+.stage[data-ambience="threshold"]::before {
+  --ambient-shift: 0% -0.45%;
+  --ambient-period: 6s;
+  background:
+    radial-gradient(ellipse 9% 16% at 50% 35%, #ffb35499, transparent),
+    radial-gradient(ellipse 8% 3% at 50% 64%, #ffe2a570, transparent),
+    radial-gradient(ellipse 34% 6% at 49% 71%, #acbcf352, transparent);
+}
+.stage[data-ambience="asphodel"]::before {
+  --ambient-shift: 1.9% -2.3%;
+  --ambient-period: 15s;
+  background:
+    radial-gradient(ellipse 46% 12% at 51% 44%, #ffce9d70, transparent),
+    radial-gradient(ellipse 22% 8% at 28% 57%, #ffd6ce66, transparent),
+    radial-gradient(circle at 32% 49%, #fff5db 0.08%, transparent 0.28%),
+    radial-gradient(circle at 41% 43%, #fff5db 0.08%, transparent 0.22%),
+    radial-gradient(circle at 48% 54%, #fff5db 0.09%, transparent 0.29%),
+    radial-gradient(circle at 58% 46%, #fff5db 0.08%, transparent 0.23%);
+}
 @keyframes stage-ambient-drift {
   to {
     opacity: 0.78;

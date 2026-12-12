@@ -84,6 +84,8 @@ const localResponses = {
     "greek-thrace-protect-hearing-witness",
   "greek-story-euripides-phoenician-women-second-answer":
     "greek-jocasta-lodge-refugees",
+  "greek-story-aristophanes-frogs-first-answer": "greek-frogs-count-the-fare",
+  "greek-story-aristophanes-frogs-second-answer": "greek-frogs-lead-the-chorus",
   "greek-story-aristophanes-thesmophoria-second-answer":
     "greek-story-aristophanes-thesmophoria-dispatch-summons",
 };
@@ -454,6 +456,11 @@ describe("the world of the Greek plays", () => {
         reply = packTalkChoice(near, resident);
       }
       expect(reply.replyText.startsWith(line)).toBe(true);
+      if (work.id === "aristophanes-frogs") {
+        expect(response.subject).toBe(other.subject);
+        expect(loaded.items["greek-jurors-pay"].holder).toBe("greek-assembly");
+        expect(entityActive(loaded, "greek-jurors-pay")).toBe(true);
+      }
       if (response) {
         const speaker = { actor: "vale", target: response.subject };
         const next = (world) => packTalkChoice(world, speaker)?.choiceId;

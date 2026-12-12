@@ -41,6 +41,37 @@
   },
   "choices": [
     {
+      "id": "greek-frogs-count-the-fare",
+      "subject": "greek-story-aristophanes-frogs-second",
+      "at": "greek-underworld",
+      "workId": "aristophanes-frogs",
+      "on": "talk",
+      "humanOnly": true,
+      "text": "Euripides takes your wrist. You count two strokes together, then a frog fills the pause. ‘There’s my third actor! If you want your own crossing, look for Obols on the Assembly Hill. Keep them in hand for the Far Bank.’",
+      "requires": [
+        {"kind": "talked", "person": "greek-story-aristophanes-frogs-first"},
+        {"kind": "choice", "key": "greek-story-aristophanes-frogs-outcome", "value": "first"}
+      ],
+      "effects": [
+        {"kind": "trust", "level": 2}
+      ]
+    },
+    {
+      "id": "greek-frogs-lead-the-chorus",
+      "subject": "greek-story-aristophanes-frogs-first",
+      "at": "greek-underworld",
+      "workId": "aristophanes-frogs",
+      "on": "talk",
+      "humanOnly": true,
+      "text": "Aeschylus gives you the downbeat. One frog comes in early. You try again and the whole river sings. ‘Take that tune up to the Assembly Hill. Bring back Obols for the Far Bank. The boat will bring you home for free.’",
+      "requires": [
+        {"kind": "choice", "key": "greek-story-aristophanes-frogs-outcome", "value": "second"}
+      ],
+      "effects": [
+        {"kind": "trust", "level": 2}
+      ]
+    },
+    {
       "id": "greek-story-aristophanes-wasps-set-bowl-aside",
       "subject": "greek-story-aristophanes-wasps-second",
       "at": "greek-jury-house",
