@@ -101,7 +101,6 @@ body .card[data-locked="true"] .card-back {
 #hand {
   --quest-width: max(44px, var(--card-height) / 3);
   --quest-inset: clamp(10px, var(--card-height) * .08, 20px);
-  --quest-overlap: clamp(10px, var(--card-height) * .075, 20px);
   --quest-gap: 4px;
   --quest-shift: clamp(6px, var(--quest-width) - 48px, 18px);
   --quest-peek: translateX(var(--quest-shift)) rotate(-9deg);
@@ -161,21 +160,24 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
   margin-right: var(--quest-gap);
   --quest-depth: 0;
   --quest-angle: min(4deg, 16deg / max(1, var(--quest-depth)));
-  --layers-width: calc(min(var(--quest-depth), 1) * 18px + min(var(--quest-depth), 4) * var(--card-height) * 0.031 + var(--quest-depth) * 2px);
+  --layers-width: calc(var(--level-width, 0px) + min(var(--quest-depth), 4) * var(--card-height) * 0.031 + var(--quest-depth) * 2px);
   margin-left: var(--layers-width);
   rotate: 0deg;
   transform-origin: right top;
   filter: none;
 }
-/* Let the visible edge overlap the previous card even while tilted into the owner. */
+/* Clear the previous card by 5px, allowing for its top corner leaning into the gap.
+   Each fan step leans 1.2 degrees around a pivot at 120% of the card height. */
 #hand > .card-frame:not([hidden]) ~ .want-frame:not([data-want="arcanum"]) {
-  margin-left: calc(var(--layers-width) - var(--frame-overlap, 0px) - var(--tucked, 0px));
+  --lean: calc(clamp(0, var(--fan-at) - 1, 4) * var(--card-height) * .025);
+  margin-left: calc(5px + var(--lean) + var(--layers-width) - var(--tucked, 0px));
 }
 /* The level edge shares the tap, so more of the tarot back can stay tucked. */
 #hand :is(.want-frame[data-level-base], .quest-fold:not(:empty)) {
   --quest-shift: calc(var(--quest-width) * .4);
   --quest-peek: translateX(var(--quest-shift)) rotate(-9deg);
   --quest-rim: 18px;
+  --level-width: var(--quest-rim);
 }
 #hand > .want-frame:not([data-want="arcanum"])[data-raised="false"] {
   --quest-pose: var(--quest-peek);
@@ -183,12 +185,13 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
 }
 /* Bring the open quest over its owner's left edge as it turns upright. */
 #hand > .want-frame:not([data-want="arcanum"])[data-raised="true"]:has(~ [data-quest-owner]:not([hidden])) {
-  --tucked: calc(var(--quest-gap) + var(--quest-overlap));
-  --quest-pose: translateX(var(--tucked));
+  --tucked: calc(var(--quest-gap) + var(--quest-width) / 2);
+  --quest-pose: translate(var(--tucked), calc(var(--quest-top, 29px) - var(--quest-inset)));
   z-index: 4;
 }
-#hand > .want-frame:not([hidden], [data-want="arcanum"])[data-raised="true"] ~ [data-quest-owner] .name {
-  padding-left: calc(var(--quest-overlap) + 6px);
+/* Keep the same wrapping when selection moves from the owner to the quest. */
+#hand > [data-quest-owner] > .card .name {
+  padding-right: 10px;
 }
 #hand .want-frame:not([data-want="arcanum"])[data-raised="false"] > .place-edge {
   pointer-events: auto;

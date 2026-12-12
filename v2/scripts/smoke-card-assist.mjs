@@ -51,8 +51,13 @@ try {
       const owner = await page.locator(`#hand [data-card="${id}"]`).boundingBox();
       const quest = await face.boundingBox();
       const overlap = quest.x + quest.width - owner.x;
-      assert(Math.abs(overlap - Math.max(10, Math.min(20, owner.height * .075))) < 1, id + " quest overlap");
-      assert(Math.abs(quest.y - owner.y - Math.max(10, Math.min(20, owner.height * .08))) < 1, id + " quest inset");
+      assert(Math.abs(overlap - quest.width / 2) < 1, id + " quest overlaps its owner by half");
+      const nameBottom = await page.locator(`#hand [data-card="${id}"] .name`).evaluate(el => {
+        const text = document.createRange();
+        text.selectNodeContents(el);
+        return text.getBoundingClientRect().bottom;
+      });
+      assert(quest.y > nameBottom, id + " quest clears the name");
       assert.equal(await page.locator("#action-beat[data-card-tap] #card-actions > :only-child").count(), 1);
       assert.equal(await assist.textContent(), `Tap to help ${name}`);
       const art = page.locator("#action-beat .quest-screen");

@@ -79,10 +79,7 @@ export function createHandDock({
     const shown = [...hand.children].filter((frame) => !frame.hidden);
     const holders = new Set(shown.filter(sideQuest).map(f => f.dataset.holder));
     const narrow = shown.map(narrowFrame);
-    const overlap = i => {
-      if (i > 0 && sideQuest(shown[i]) && !narrow[i - 1]) return "var(--quest-overlap)";
-      return narrow[i] || narrow[i - 1] ? "0px" : null;
-    };
+    const overlap = i => narrow[i] || narrow[i - 1] ? "0px" : null;
     shown.forEach((frame, i) => {
       const owner = frame.querySelector(":scope > .card[data-card]")?.dataset.card;
       if (owner && holders.has(owner)) {
@@ -143,6 +140,13 @@ export function createHandDock({
   function updateHandEdges() {
     const row = fanHand();
     fitRestingHand(row);
+    // Only the open quest needs a measurement. Ignore the gradient below the name.
+    const quest = row.shown.find(f => f.dataset.raised === "true" && sideQuest(f));
+    if (quest) {
+      const name = hand.querySelector(`[data-card="${quest.dataset.holder}"] > .name`);
+      const bottom = name && name.offsetHeight - parseFloat(getComputedStyle(name).paddingBottom);
+      setStyle(quest.style, "--quest-top", bottom ? `${Math.round(bottom) + 5}px` : null);
+    }
     const first = row.shown[0];
     // Scroll snapping rests the first card at its padded start, not at zero.
     cachedStart = first
