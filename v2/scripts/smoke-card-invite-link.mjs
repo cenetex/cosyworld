@@ -139,6 +139,11 @@ try {
   await page.getByRole("button", { name: "Create a passkey" }).click();
   await worldTab.waitFor();
   assert.equal(await page.locator(".lobby-server").innerText(), serverName);
+  const anonymous = await lobby();
+  assert.deepEqual(anonymous.servers, [], "the invitation is needed to show the server before a claim");
+  assert.equal(anonymous.worlds.top.length, 1);
+  for (const secret of [world, serverName, guild])
+    assert(!JSON.stringify(anonymous.worlds).includes(secret));
   const now = await state();
   assert.equal(now.path, "/");
   assert.equal(now.invite, null);
@@ -184,6 +189,19 @@ try {
       await page.locator("#world-menu").screenshot({path: "output/card-live-lobby-" + tab + "-" + width + ".png"});
     }
   }
+  const unauthorized = await fetch(origin + "/discord/installs", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ application, guilds: [] }),
+  });
+  assert(!unauthorized.ok);
+  assert.equal((await lobby()).servers.length, 1);
+  await bot("/discord/installs", { application, guilds: [] });
+  const removed = await lobby();
+  assert.deepEqual(removed.servers, []);
+  assert.deepEqual(removed.seats, []);
+  assert.deepEqual(removed.worlds.top, []);
+  await bot("/discord/installs", { application, guilds: [{ id: guild, name: "Renamed" }] });
+  assert.equal((await bot("/discord/world", { guild })).id, world);
   assert.deepEqual(guest.errors, []);
   assert.deepEqual(host.errors, []);
   console.log("Discord installation, /who link and two new passkeys passed");
