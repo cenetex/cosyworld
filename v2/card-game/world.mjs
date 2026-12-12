@@ -1092,7 +1092,7 @@ export function play(
     settleStationExits(next);
     settlePackAfterExits(s, next);
     settleQuests(next);
-    settleLevelQuest(s, next, actor, wantAPI(next), addLog, action);
+    settleLevelQuest(s, next, actor, wantAPI(next), action);
     settleFateCards(next, s);
     settleGuardService(next, s, actor);
     validateWorld(next);
@@ -1293,7 +1293,7 @@ export function play(
     }),
   });
   settleQuests(next);
-  settleLevelQuest(s, next, actor, wantAPI(next), addLog, exact);
+  settleLevelQuest(s, next, actor, wantAPI(next), exact);
   if (exact.sleep && next.actors[actor].sleeping?.since === next.turn)
     offerDreamReading(next, actor, (line, detail) => addLog(next, "World", line, detail));
   noteRumours(s, next, wantAPI(next), wantAPI(s));

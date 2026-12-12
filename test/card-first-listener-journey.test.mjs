@@ -5,7 +5,7 @@ import { sleepWake } from "../v2/card-game/sleep-presentation.mjs";
 import { heldOf, holdQuest, newWant } from "../v2/card-game/want.mjs";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
-import { DAYLIGHT_TURNS, isNight } from "../v2/card-game/level-tiers.mjs";
+import { DAYLIGHT_TURNS } from "../v2/card-game/level-tiers.mjs";
 import {
   arcanaLevel,
 } from "../v2/card-game/world/arcana.mjs";
@@ -29,7 +29,7 @@ function travelTable(shared) {
     ["elysium-wayfinder", "station"],
     ["ratiradio-station-key", "pond"],
     ["ratiradio-red-beanie", "station"],
-    ["ratiradio-thermos", "clearing"],
+    ["ratiradio-thermos", "ratiradio-dispatch-window"],
     ["ratiradio-raven-figurine", "ratiradio-dispatch-window"],
     ["ratiradio-glass", "ratiradio-dispatch-window"],
   ])
@@ -94,6 +94,11 @@ it.each(["solo", "shared"])(
     table.hearPip();
     hold("lamp");
     act("give", { item: "lamp", target: "moth" });
+    expect(level()).toBe(0);
+    move("attic");
+    act("wait", { sleep: undefined });
+    act("wait", { sleep: true });
+    move("pond");
     expect(level()).toBe(1);
     expect(table.world.actors.vale.arcana.readings).toBe(0);
 
@@ -130,6 +135,15 @@ it.each(["solo", "shared"])(
     expect(table.world.actors.vale.arcana.questCount).toBe(2);
     drop(wayfinder, "behind-station");
     act("wait", { sleep: undefined });
+    expect(level()).toBe(1);
+    move("ratiradio-staff-kitchen");
+    move("ratiradio-dispatch-window");
+    move("ratiradio-listening-room");
+    act("wait", { sleep: undefined });
+    act("wait", { sleep: true });
+    move("ratiradio-dispatch-window");
+    move("ratiradio-staff-kitchen");
+    move("behind-station");
     expect(level()).toBe(2);
     act("assist", { target: "ratiradio-station-key" });
     move("ratiradio-staff-kitchen");
@@ -138,25 +152,12 @@ it.each(["solo", "shared"])(
     expect(level()).toBe(2);
     act("assist", { target: "ratiradio-staff-kitchen" });
     move("behind-station");
-    move("station");
-    take("bell");
-    take("lamp");
-    while (isNight(table.world)) act("wait", { sleep: undefined });
     expect(table.world.actors.vale.arcana.spread).toBeUndefined();
-    move("pond");
-    drop("lamp", "pond");
-    hold("bell");
-    move("clearing");
-    take("ratiradio-thermos");
-    move("pond");
-    move("station");
-    move("behind-station");
     move("ratiradio-staff-kitchen");
     expect(table.world.actors.vale.arcana.questCount).toBe(5);
     act("wait", { sleep: undefined });
     expect(table.world.actors.vale.levelQuest.pendingRest).toBe(true);
     move("ratiradio-dispatch-window");
-    drop("ratiradio-thermos", "ratiradio-dispatch-window");
     expect(level()).toBe(2);
     expect(actions().some(a => a.kind === "assist")).toBe(false);
     move("ratiradio-listening-room");

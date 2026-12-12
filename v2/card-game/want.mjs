@@ -47,6 +47,7 @@ import {
   tarotsHeld,
 } from "./world/arcana-record.mjs";
 import {
+  actorEffectiveLevel,
   grantTieredLevels,
   isKnownPlace,
   isKnownThing,
@@ -103,19 +104,17 @@ export const travels = (id, s = null) =>
 
 // Experience reaches each level on a rising curve: 0, 1, 3, 6, 10 ... points.
 export { levelFor };
-const rankAt = (s, id) =>
-  s.actors[id]?.level ?? levelFor(s.actors[id]?.xp || 0);
 export const PLACE_FROM = "quest:place:";
 const placeRank = (s, id) =>
   s.placeMet && Object.hasOwn(s.placeMet, id) ? 1 + s.placeMet[id].length : null;
 export const levelOf = (s, id) =>
-  humanAvatarIds.includes(id)
-    ? arcanaLevel(s, id)
+  s.actors[id]
+    ? actorEffectiveLevel(s, id)
     : isKnownThing(id)
       ? itemLevelOf(s, id)
       : isKnownPlace(id)
         ? placeLevelOf(s, id)
-        : trackLevel(placeRank(s, id) ?? rankAt(s, id));
+        : trackLevel(placeRank(s, id) ?? 1);
 // Residents bank experience while away. Their authored home stays
 // fixed even when a journey or a visit changes their latest sanctuary.
 export const levelHome = (s, id) =>
@@ -854,8 +853,10 @@ export function creditPlayerQuest(s, id, api, want) {
     if (id === currentActor(s)) earnSeal(s, id, want);
     return;
   }
-  if (want.from && want.from !== DREAM_FROM && !fetching(want) && !closedBy(s.actors[id], want.from, want) &&
-      recordQuestCompletion(s, id)) api.levelUp?.(id);
+  const a = s.actors[id];
+  if (!a.levelQuest?.pendingRest && want.from && want.from !== DREAM_FROM && !fetching(want) &&
+      !closedBy(a, want.from, want) && recordQuestCompletion(s, id) && a.arcana.questCount === 1)
+    a.levelQuest = { level: 1, since: s.turn, target: homeOf(id), earned: [], pendingRest: true };
 }
 
 export function completeCall(s, owner, by, api) {

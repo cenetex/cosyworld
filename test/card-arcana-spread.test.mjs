@@ -83,6 +83,7 @@ const firstVisit = () => {
     s,
     (a) => a.kind === "give" && a.item === "lamp" && a.target === "moth",
   );
+  delete s.actors.vale.levelQuest;
   s.actors.vale.arcana = {
     proved: [], did: [], calls: 3, callers: [...askers].sort(),
     firstFavor: { resident: "moth", item: "lamp" },
