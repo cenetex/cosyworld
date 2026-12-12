@@ -36,6 +36,8 @@ mod elysium;
 pub(super) mod elysium_models;
 #[path = "full_guild.rs"]
 pub(super) mod guild;
+#[path = "full_lobby.rs"]
+pub(super) mod lobby;
 #[path = "full_opening.rs"]
 mod opening;
 #[path = "full_reflect.rs"]
@@ -49,6 +51,12 @@ mod revision_tests;
 
 pub(super) fn router() -> Router<AppState> {
     Router::new()
+        .route(
+            "/card-game/shared/lobby",
+            get(lobby::list)
+                .post(lobby::play)
+                .layer(DefaultBodyLimit::max(1024)),
+        )
         .route(
             "/card-game/shared/worlds",
             get(list)
@@ -90,20 +98,7 @@ pub(super) fn router() -> Router<AppState> {
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Create {
-    #[serde(default)]
-    save: Option<String>,
-    // The envelopes of the save's server-written words (signed-words.mjs).
-    #[serde(default)]
-    signed: Vec<crate::routes::signed_envelope::Envelope>,
-    // The avatar the host shares as. `move` is accepted from older clients;
-    // every claim now leaves the avatar's other worlds (#1846).
-    #[serde(default)]
-    avatar: Option<String>,
-    #[serde(default, rename = "move")]
-    #[allow(dead_code)]
-    moving: bool,
-}
+struct Create {}
 async fn blocking(f: impl FnOnce() -> Result<Value> + Send + 'static) -> Result<Value> {
     tokio::task::spawn_blocking(f)
         .await
@@ -164,6 +159,7 @@ async fn list(State(state): State<AppState>, h: HeaderMap) -> Response {
             {
                 let id = row["id"].as_str().unwrap_or_default().to_string();
                 row["seed"] = json!(store::name_seed(&c, &id)?);
+                row["mode"] = json!(lobby::mode(&c, &id)?);
                 super::world_list::decorate(&c, row, time)?;
                 for key in ["actor", "bound"] {
                     if let Some(a) = row[key].as_u64().filter(|a| *a < 8) {
@@ -192,39 +188,16 @@ fn tidy(
     f(&tx)?;
     tx.commit().map_err(sql_error)
 }
-async fn create(State(state): State<AppState>, h: HeaderMap, Json(body): Json<Create>) -> Response {
-    let result = blocking(move || {
-        let revision = super::revision(&state, &h, true)?;
-        let u = revision.user.clone();
-        admit(&u)?;
-        let mut c = db(&state)?;
-        store::schema(&c)?;
-        // An imported save keeps only text the server can vouch for (#2067),
-        // checked before the world's writer is held.
-        let save = body
-            .save
-            .as_deref()
-            .map(|save| {
-                imported::trusted_save(save, &body.signed, vocabulary(), |s| {
-                    World::hiding(Some(s), None, &Value::Null)
-                        .ok()
-                        .map(|w| w.game)
-                })
-            })
-            .transpose()?;
-        let gate = writer(&state);
-        let _turn = turn(&gate);
-        let tx = c
-            .transaction_with_behavior(TransactionBehavior::Immediate)
-            .map_err(sql_error)?;
-        revision.check(&tx).map_err(|error| error.to_string())?;
-        let a = actor_index(body.avatar.as_deref().unwrap_or("vale"))?;
-        let id = found(&tx, &u, a, save.as_deref(), now())?;
-        tx.commit().map_err(sql_error)?;
-        Ok(json!({"id":id}))
-    })
-    .await;
-    reply(result)
+// Old clients may still offer to publish a local save. Refuse it before
+// they remove their local copy. Always honor account revision fencing first.
+async fn create(State(state): State<AppState>, h: HeaderMap, Json(_): Json<Create>) -> Response {
+    reply(
+        blocking(move || {
+            super::revision(&state, &h, true)?;
+            Err("Open Worlds to join a server room. Your local save is kept.".into())
+        })
+        .await,
+    )
 }
 /// The words the current rules and packs use, for imported saves.
 pub(super) fn vocabulary() -> &'static imported::Vocabulary {
@@ -254,6 +227,7 @@ fn with_history(seed: u32, hide: &Value) -> Result<World> {
 }
 // A new world for one of the passkey's unlocked avatars. A fresh one hides
 // one of its still-locked avatars (unlocks.rs).
+#[cfg(test)]
 pub(super) fn found(
     tx: &rusqlite::Connection,
     u: &str,
@@ -415,6 +389,7 @@ pub(super) fn view_prepared(
     let mut w = store::world(&tx, id, time)?;
     store::expire(&tx, id, &mut w, time)?;
     guild::free_idle(&tx, id, &mut w, u, time)?;
+    lobby::expire(&tx, id, &mut w, time)?;
     let value = store::snapshot_world(&tx, id, u, &w, time)?;
     let value = super::sync::response(&tx, id, u, value, cursor)?;
     tx.commit().map_err(sql_error)?;
@@ -603,6 +578,12 @@ pub(super) fn run(
     let mut w = store::world(c, id, time)?;
     store::expire(c, id, &mut w, time)?;
     guild::free_idle(c, id, &mut w, u, time)?;
+    if lobby::mode(c, id)?.is_some() {
+        if matches!(b.op.as_str(), "claim" | "release" | "reset") {
+            return Err("Use the lobby to play in this room.".into());
+        }
+        lobby::expire(c, id, &mut w, time)?;
+    }
     let member = super::store::member(c, id, u)?;
     if b.op == "reset" {
         return reset(c, id, u, &mut w, b, time);

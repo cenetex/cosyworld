@@ -204,7 +204,10 @@ pub(super) fn view_readonly(
     if super::grave_ritual::pending(&tx, &w.game)?.is_some() {
         return Ok(None);
     }
-    if expire_due(&tx, id, &w, now)? || super::full::guild::idle_due(&tx, id, u, now)? {
+    if super::full::lobby::due(&tx, id, now)?
+        || expire_due(&tx, id, &w, now)?
+        || super::full::guild::idle_due(&tx, id, u, now)?
+    {
         return Ok(None);
     }
     let snap = snapshot_world(&tx, id, u, &w, now)?;
@@ -326,6 +329,11 @@ pub(super) fn commit_play(
     if let Some(surface) = surface {
         command["surface"] = surface;
     }
+
+    if command["op"] == "play" && super::full::lobby::mode(c, id)?.is_some() {
+        let actor = actor_index(command["actor"].as_str().unwrap_or_default())?;
+        super::scores::record(c, id, actor, &result)?;
+    }
     let seq = record(c, id, w, &command, now)?;
     // The play is already journaled, so narrator work must not return an error here.
     let mut scene_req = None;
@@ -344,7 +352,9 @@ pub(super) fn commit_play(
                 tracing::error!(error = %error, "could not keep an avatar's upgrades")
             }
         }
-        unlock(c, id, &result, seq, now);
+        if let Err(error) = super::unlocks::record(c, id, &result, seq) {
+            tracing::error!(%error,"could not record an unlock");
+        }
         let mut scene = w.request("context", a);
         scene["action"] = command["action"].clone();
         if let Some(revealed) = revealed {
@@ -378,27 +388,6 @@ pub(super) fn trim_narrative(scene: &Value, room: &str, failed: bool) -> String 
         }
     }
     Value::Object(kept).to_string()
-}
-// Meeting unlocks the avatar for the talker's passkey. Its world hides the next when space opens (#1936).
-fn unlock(c: &Connection, id: &str, result: &Value, seq: i64, now: i64) {
-    let found = super::unlocks::record(c, id, result, seq).unwrap_or_else(|error| {
-        tracing::error!(%error, "could not record an unlock");
-        vec![]
-    });
-    for (user, a) in found {
-        let opened = c
-            .execute_batch("SAVEPOINT unlock_world")
-            .map_err(sql_error)
-            .and_then(|()| super::full::found(c, &user, a, None, now));
-        let end = if opened.is_ok() {
-            "RELEASE unlock_world"
-        } else {
-            "ROLLBACK TO unlock_world; RELEASE unlock_world"
-        };
-        if let Err(error) = opened.and(c.execute_batch(end).map_err(sql_error)) {
-            tracing::warn!(%error, "an unlocked avatar's world waits for a free slot");
-        }
-    }
 }
 fn expire_due(c: &Connection, id: &str, w: &World, now: i64) -> Result<bool> {
     let mut q = c
@@ -554,6 +543,16 @@ pub(super) fn snapshot_world(
     now: i64,
 ) -> Result<Value> {
     let actor = store::member(c, id, user)?;
+    let mode = super::full::lobby::mode(c, id)?;
+    let expires = super::full::lobby::deadline(c, id, user)?;
+    if mode.as_deref() == Some("solo") && actor.is_none() {
+        return Err("This solo game belongs to another player.".into());
+    }
+    if mode.as_deref() == Some("worlds") && (actor.is_none() || expires.is_none_or(|t| t <= now)) {
+        return Ok(
+            json!({"id":id,"actor":null,"mode":"worlds","expiresAt":null,"now":now,"seed":name_seed(c,id)?,"version":w.version}),
+        );
+    }
     // An owner can free even a released bound avatar (#1825). `holders` omits account IDs.
     let bound = super::bindings::bound(c, id)?;
     let holders = super::bindings::holders(c, id)?;
@@ -608,7 +607,7 @@ pub(super) fn snapshot_world(
         .and_then(|s| s["error"].as_str().map(str::to_owned));
     let notice_code = notice.as_deref().and_then(super::refusal_code);
     Ok(
-        json!({"id":id,"version":w.version,"actor":actor_id(a),"music_started":music_started,"claimed":w.claimed,"bound":bound,"holders":holders,"owner":owner,"present":w.present,"world":projected["world"],"actions":projected["actions"],"exits":projected["exits"],"queue":if here{queue}else{vec![]},"history":history,"nudge":nudge.filter(|a|*a<8).map(actor_id),"now":now,"notice":notice,"notice_code":notice_code}),
+        json!({"id":id,"mode":mode,"expiresAt":expires,"version":w.version,"actor":actor_id(a),"music_started":music_started,"claimed":w.claimed,"bound":bound,"holders":holders,"owner":owner,"present":w.present,"world":projected["world"],"actions":projected["actions"],"exits":projected["exits"],"queue":if here{queue}else{vec![]},"history":history,"nudge":nudge.filter(|a|*a<8).map(actor_id),"now":now,"notice":notice,"notice_code":notice_code}),
     )
 }
 pub(super) struct PlayRequest<'a> {

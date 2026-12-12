@@ -155,7 +155,7 @@ fn existing_passkeys_keep_every_avatar_they_took() {
 }
 
 #[test]
-fn talking_to_the_hidden_avatar_unlocks_it_once_and_opens_its_world() {
+fn talking_to_the_hidden_avatar_unlocks_it_once_without_creating_a_world() {
     let (_path, mut c) = open();
     let id = beside(&mut c, "ann");
     let w = full_store::world(&c, &id, now()).unwrap();
@@ -170,26 +170,9 @@ fn talking_to_the_hidden_avatar_unlocks_it_once_and_opens_its_world() {
         .as_array()
         .unwrap()
         .contains(&json!(hidden)));
-    // The unlocked avatar's own world, which hides one of the six left.
     let list = store::list(&c, "ann").unwrap();
-    let worlds = list["worlds"].as_array().unwrap();
-    assert_eq!(worlds.len(), 2);
-    let next = worlds.iter().find(|r| r["id"] != id.as_str()).unwrap();
-    assert_eq!(next["actor"], json!(actor_index(&hidden).unwrap()));
-    let opened = full_store::world(&c, next["id"].as_str().unwrap(), now()).unwrap();
-    let again = opened.game["hidden"]["actor"].as_str().unwrap();
-    assert!(again != hidden && again != "vale");
-    assert_eq!(opened.game["absent"].as_array().unwrap().len(), 5);
-    let avatar = &super::cast()["avatars"][actor_index(&hidden).unwrap()];
-    let item = avatar["item"]["id"].as_str().unwrap();
-    let home = avatar["home"]["id"].as_str().unwrap();
-    assert_eq!(opened.game["actors"][&hidden]["place"], "pond");
-    // Nothing is pushed: bringing the belonging home is Accept quest at the
-    // home's door (rules 133), taken by a tap.
-    assert!(opened.game["actors"][&hidden]["want"].is_null());
-    let spot = opened.game["items"][item]["holder"].as_str().unwrap();
-    assert_ne!(spot, hidden);
-    assert_ne!(spot, home);
+    assert_eq!(list["worlds"].as_array().unwrap().len(), 1);
+    assert_eq!(list["worlds"][0]["id"], id);
     // Recording the same committed lines again changes nothing.
     assert!(unlocks::record(&c, &id, &result, 1).unwrap().is_empty());
     // Replay reproduces the world without reading the unlock table.
@@ -197,10 +180,6 @@ fn talking_to_the_hidden_avatar_unlocks_it_once_and_opens_its_world() {
     c.execute("DELETE FROM card_full_checkpoints", []).unwrap();
     c.execute("DELETE FROM card_unlocks", []).unwrap();
     assert_eq!(full_store::world(&c, &id, now()).unwrap(), live);
-    assert_eq!(
-        full_store::world(&c, next["id"].as_str().unwrap(), now()).unwrap(),
-        opened
-    );
 }
 
 #[test]
@@ -269,7 +248,7 @@ fn a_reassigned_seat_unlocks_for_its_new_passkey() {
     }
     let listed = store::list(&c, "bob").unwrap();
     let worlds = listed["worlds"].as_array().unwrap();
-    assert_eq!(worlds.len(), 2);
+    assert_eq!(worlds.len(), 1);
     assert!(worlds.iter().any(|world| world["id"] == id));
     let owned: i64 = c
         .query_row(
@@ -278,7 +257,7 @@ fn a_reassigned_seat_unlocks_for_its_new_passkey() {
             |r| r.get(0),
         )
         .unwrap();
-    assert_eq!(owned, 1);
+    assert_eq!(owned, 0);
     stand_beside(&c, &id);
     talk(&mut c, &id);
     assert_eq!(

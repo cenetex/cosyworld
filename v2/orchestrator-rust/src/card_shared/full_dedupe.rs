@@ -19,7 +19,7 @@ fn duplicated(c: &Connection, user: &str) -> Result<Vec<usize>> {
                SELECT world,actor FROM card_bindings WHERE user=?1
                UNION SELECT world,actor FROM card_members WHERE user=?1)
              SELECT actor FROM seats
-             WHERE world IN (SELECT id FROM card_tables WHERE retired_at IS NULL)
+             WHERE world IN (SELECT id FROM card_tables WHERE retired_at IS NULL AND id NOT IN (SELECT world FROM card_rooms))
              GROUP BY actor HAVING count(*)>1",
         )
         .map_err(sql_error)?;
@@ -46,7 +46,7 @@ fn duplicates(c: &Connection, user: &str) -> Result<Vec<(usize, String)>> {
                    SELECT world FROM card_bindings WHERE user=?1 AND actor=?2
                    UNION SELECT world FROM card_members WHERE user=?1 AND actor=?2)
                  SELECT world FROM seats s
-                 WHERE world IN (SELECT id FROM card_tables WHERE retired_at IS NULL)
+                 WHERE world IN (SELECT id FROM card_tables WHERE retired_at IS NULL AND id NOT IN (SELECT world FROM card_rooms))
                  ORDER BY max(
                    coalesce((SELECT seen FROM card_members m
                      WHERE m.world=s.world AND m.user=?1 AND m.actor=?2),0),
