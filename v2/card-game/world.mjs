@@ -1,6 +1,7 @@
 import { recordElysiumEncounter, withElysiumPortraits } from "./elysium-models.mjs";
 import { wantWords } from "./world/want-words.mjs";
 import { validLampRoomFuel } from "./lamp-room-fuel.mjs";
+import { beginWalk } from "./world/shared-walk.mjs";
 import { settleLamp } from "./lamp-state.mjs";
 import { refuelCarried, settleCarriedFuel } from "./lamp-refuel.mjs";
 import { hearShade, recordConversation, settleCompany } from "./conversation.mjs";
@@ -282,7 +283,7 @@ export const wantText = (want) => wantWords(want);
 import {
   REFUSAL_REASONS, REFUSED_VERBS, accompanyDecision as accompanyDecisionIn,
   expects, nearbyWantedItem, needed, priorRefusal,
-  refusalReason, saidWant, shareDecision,
+  refusalReason, saidWant, mealDecision,
   tradeWilling, willingToGive,
 } from "./world/social.mjs";
 export { REFUSAL_REASONS, REFUSED_VERBS, expects, priorRefusal, willingToGive };
@@ -544,7 +545,6 @@ function travelParty(s, actors, destination) {
 }
 const travel = (s, actor, destination) => travelParty(s, [actor], destination);
 
-// Each invitation permits its destination and advances the resident's itinerary.
 function joinTrip(s, id, here, dest) {
   (s.invitedPlaces ??= {})[id] = [dest];
 }
@@ -715,6 +715,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   let text = a.text;
   let topicChoice = null;
   let requestAccepted = false;
+  let sharedWith = [];
   let chosen = false;
   let refusal = null;
   let affected = null, arrival = null, combat = null, invitation = null, led = [];
@@ -733,6 +734,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       invitation = accompanyDecision(s, a.actor, a.target, a.destination, true);
       s.actors[a.actor].lastTalk = s.turn;
       if (invitation.accepted) {
+        beginWalk(s, a.actor, a.target, a.destination);
         joinTrip(s, a.target, here, a.destination);
         led = [a.target];
         const step = a.phase && applyPackHookAction(s, a, { consumeItem: consume, transfer, travelParty });
@@ -805,15 +807,10 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       else text = dropAtPlace(s, a, transfer, scatterOffering);
       break;
     case "eat":
-      if (a.target) {
-        requestAccepted = shareDecision(s, a.actor, a.target);
-        if (!requestAccepted) {
-          refusal = refusalReason(s, a);
-          text = `${text.replace(/\.$/u, "")}? ${nameOf(a.target)} declines.`;
-          break;
-        }
-      }
-      consume(s, a.item); eatInFight(s, a.actor);
+      ({ text, requestAccepted, refusal, sharedWith } = mealDecision(s, a, witnesses, text));
+      if (refusal) break;
+      consume(s, a.item);
+      eatInFight(s, a.actor);
       break;
     case "give":
     case "trade": {
@@ -921,6 +918,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     ...(affected ? { entityId: affected } : {}),
     targetId: a.target,
     ...(a.receive ? { receiveId: a.receive } : {}),
+    ...(sharedWith.length ? { sharedWithIds: sharedWith } : {}),
     ...(["ask", "give", "trade"].includes(a.kind) ||
     (a.kind === "eat" && a.target)
       ? { accepted: requestAccepted }
@@ -1006,6 +1004,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     wantActors(s, [
       a.actor,
       ...(s.actors[a.target] ? [a.target] : []),
+      ...sharedWith,
       ...settle,
     ]),
     wantAPI(s),
@@ -1015,6 +1014,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
           accepted: !a.target || requestAccepted,
           ...(handover ? { pressured: true } : {}),
           ...(chosen ? { chosen: true } : {}),
+          ...(sharedWith.length ? { sharedWith } : {}),
         }
       : { ...a, led },
     stale,

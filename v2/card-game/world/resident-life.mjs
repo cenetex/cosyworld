@@ -10,6 +10,7 @@ import {
   unplayedAvatar,
 } from "../human-cast.mjs";
 import { storeDream } from "../memory.mjs";
+import { nextStop } from "./shared-walk.mjs";
 import { residentDreamEntry } from "./arcana-record.mjs";
 import {
   entityActive,
@@ -225,6 +226,7 @@ export function wantPlace(s, id) {
   if (home) return home;
   const want = wantOf(s, id);
   if (!want || resting(s, id)) return null;
+  if (want.walk !== undefined) return nextStop(id, want) ?? want.step.at;
   if (want.kind === "place") return want.target;
   if (!entityActive(s, want.target)) return null;
   if (want.kind === "person") return s.actors[want.target]?.place ?? null;

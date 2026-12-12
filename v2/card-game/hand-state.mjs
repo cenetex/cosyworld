@@ -62,7 +62,6 @@ export function transitionHandTap(state, input) {
     closedOf = () => false,
     isPlace = () => false,
     holder = null,
-    isSharedMeal = false,
     part = null,
     cameFrom = null,
     atHere = () => false,
@@ -136,9 +135,6 @@ export function transitionHandTap(state, input) {
     selection = selected.includes(id)
       ? selected.filter((card) => card !== id)
       : [partner, id].filter(Boolean);
-    keepOpen = true;
-  } else if (isSharedMeal) {
-    selection = [...selected, id];
     keepOpen = true;
   } else if (id === actor && expandedHolders.has(actor)) {
     const settled = !avatarFan && !questChosen && selected.join("+") === actor;

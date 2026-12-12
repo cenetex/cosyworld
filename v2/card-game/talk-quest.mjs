@@ -1,5 +1,7 @@
 // Talk turns item wants into gifts and ordinary place wants into escorts.
 // Explicit steps keep their conditions. Completed calls keep their receipt.
+import { currentActor } from "./human-cast.mjs";
+import { nextStop } from "./world/shared-walk.mjs";
 import { closedBy, heldOf, releaseQuest } from "./want.mjs";
 import { revealed } from "./want-talk.mjs";
 import { askOffer, pruneOffers } from "./offer-chance.mjs";
@@ -32,7 +34,7 @@ function served(w) {
 // The quest that meets this want of theirs, or null for a want Talk gives
 // no quest for.
 export function questFor(s, them, want) {
-  if (!want) return null;
+  if (!want || (want.walk !== undefined && (nextStop(them, want) || want.step.with !== currentActor(s)))) return null;
   const base = { since: s.turn, refusals: 0 };
   // Their wish to eat or drink something somewhere is the player's to meet
   // there too (rules 102): "eat the Travel Provisions at Piraeus Quays".
@@ -42,7 +44,7 @@ export function questFor(s, them, want) {
       kind: "item",
       target: want.target,
       ...base,
-      step: { verb: "eat", at: want.step.at },
+      step: { verb: "eat", at: want.step.at, ...(want.walk !== undefined ? { with: them } : {}) },
     };
   if (want.kind === "item" && want.step?.verb === "give") {
     if (rootHolder(s, want.target) === them)
