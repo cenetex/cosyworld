@@ -94,6 +94,40 @@ body .card[data-locked="true"] .card-back {
   background: linear-gradient(105deg, transparent 35%, #fff4d640 50%, transparent 65%);
 }
 
+body[data-hand-expanded="true"] #hand {
+  --fold-space: calc(var(--card-height) / 3 + 8px);
+  --fan-overlap: calc(var(--card-height) * 0.08);
+}
+@media (min-height: 641px) {
+  body[data-hand-expanded="true"] #hand {
+    --card-height: clamp(184px, 26dvh, 264px);
+    --card-width: clamp(144px, 12.6vw, 192px);
+  }
+}
+@media (min-height: 641px) and (max-width: 700px) {
+  body[data-hand-expanded="true"] #hand {
+    --card-height: clamp(176px, 24dvh, 224px);
+  }
+}
+body[data-hand-expanded="true"] .stage:not([data-combat="true"]) .cast[data-count] {
+  --cast-bottom: var(--dock-height);
+}
+body[data-hand-expanded="true"] #hand > .card-frame:not([data-raised="true"]):has(~ .card-frame:not([hidden])) {
+  --art-inset: var(--next-frame-overlap, var(--fan-overlap));
+}
+body[data-hand-expanded="true"] #hand .card:is(.avatar, .item):not(.fate-card) .art {
+  right: var(--art-inset, 0px);
+}
+body[data-hand-expanded="true"] #hand .card.avatar .art img {
+  top: 55%;
+  left: 50%;
+  height: min(74% / var(--figure-height, 1), (90cqi - var(--art-inset, 0px)) / var(--silhouette-width, 1) / var(--figure-ratio, 1));
+  translate: calc(-100% * var(--figure-center-x, 0.5)) calc(-100% * var(--figure-center-y, 0.5));
+}
+body[data-hand-expanded="true"] #hand .card.item:not(.fate-card) .art img {
+  top: 18%;
+  height: 74%;
+}
 /* Requests fan left of their owner. Readings keep their full-size art. */
 #hand > .want-frame:not([data-want="arcanum"]) {
   --frame-width: calc(var(--card-height) / 3);
@@ -113,9 +147,6 @@ body .card[data-locked="true"] .card-back {
 }
 #hand .want-frame:not([data-want="arcanum"])[data-raised="false"] .want-card > :not(.card-back) {
   visibility: hidden;
-}
-body[data-dialogue-over="true"] .hand > .want-frame:not([data-want="arcanum"]) {
-  margin-bottom: calc(var(--card-height) * 0.14);
 }
 body .hand .quest-fold {
   background: var(--card-back) center / cover no-repeat, #181612;

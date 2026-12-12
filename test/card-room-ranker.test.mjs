@@ -83,9 +83,10 @@ describe("deterministic room-card neural ranker and v2 ecosystem", () => {
     expect(grantTieredLevels(s, ody, 2)).toBe(0);
     expect(actorEffectiveLevel(s, ody)).toBe(15);
     expect(grantTieredLevels(s, ody, 3)).toBe(1);
-    expect(actorEffectiveLevel(s, ody)).toBe(16);
+    const banked = s.actors[ody].xp;
     expect(grantTieredLevels(s, ody, 4)).toBe(2);
-    expect(actorEffectiveLevel(s, ody)).toBe(18);
+    expect(s.actors[ody].xp).toBeGreaterThan(banked);
+    expect(actorEffectiveLevel(s, ody)).toBe(15);
     expect(validateWorld(decodeSave(encodeSave(s)))).toBeTruthy();
   });
 
