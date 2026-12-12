@@ -143,8 +143,6 @@ pub(super) fn speech_text(
     words: &str,
     delivery: Option<&str>,
 ) -> String {
-    // Only trusted speech metadata can provide a Nano tag. Render literal
-    // brackets without brackets so player/narrator words cannot inject a tag.
     let words = words.replace(['[', ']'], "");
     let tag = [
         delivery,

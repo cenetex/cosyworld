@@ -1298,7 +1298,6 @@ fn finish_work_attempt(
                     time,
                 )?;
                 scene["lines"] = result["lines"].clone();
-                // Keep delivery with the committed scene clip, outside the game log.
                 if let (Some(committed), Some(requested)) =
                     (scene["lines"].as_array_mut(), lines.as_array())
                 {
