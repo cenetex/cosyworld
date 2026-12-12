@@ -1,0 +1,6 @@
+awslambdaric==3.1.1
+lameenc==1.8.1
+setuptools<81
+huggingface-hub==1.33.0
+soundfile==0.14.0
+chatterbox-tts @ git+https://github.com/resemble-ai/chatterbox.git@ab55923c27757c90cfcc407baa57dc25a7d25217
