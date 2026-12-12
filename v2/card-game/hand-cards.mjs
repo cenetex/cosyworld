@@ -629,11 +629,8 @@ export function createHandCards({
     if (quest.seals !== undefined) {
       head.dataset.levelQuest = "true";
       const title = node("span");
-      title.append(
-        node("span", `Level ${romanLevel(quest.level)}`, "quest-verb"),
-        node("br"),
-        node("span", quest.assisting ? "Assisting" : quest.locked ? "Locked" : verb),
-      );
+      title.append(node("span", `Level ${romanLevel(quest.level)}`, "quest-verb"));
+      if (!quest.assisting) title.append(node("br"), node("span", quest.locked ? "Locked" : verb));
       head.append(title);
       if (quest.required) head.append(node("span", `${quest.seals}/${quest.required}`));
       return [screen, head];

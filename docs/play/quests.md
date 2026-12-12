@@ -14,7 +14,7 @@ Look for a quest card tucked behind a trusted avatar, an item you carry, or your
 
 Select the **quest card**. For example, Pip’s card lets you talk to Pip. Pip’s quest card says “Pip asks for the Lamp” with **Tap to help Pip** in the lower right. Tap the caption to take the request. Give Pip the lamp to earn a seal.
 
-The request takes the front of your level card. Choose **Set aside** there to switch requests. You keep your seals. Neither choosing nor setting aside takes a turn. Each objective counts once per level.
+Once you take Pip’s request, the level card shows your level and seal count. Its caption reads “Help Pip get the lamp”. Choose **Set aside** there to switch requests. You keep your seals. Neither choosing nor setting aside takes a turn. Each objective counts once per level.
 
 ## Finish the level
 

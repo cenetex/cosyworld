@@ -219,10 +219,13 @@ try {
       return rect.left >= 0 && rect.right <= window.innerWidth;
     });
     assert.equal(await card.getAttribute("aria-pressed"), "true");
-    assert.match(await card.getAttribute("aria-label"), /Assisting Pip · 0\/1 seals. Give Lamp to Pip, near/u);
+    assert.match(await card.getAttribute("aria-label"), /0\/1 seals · Help Pip get the lamp, near/u);
     assert.equal(await card.locator("[data-level-quest] > span:last-child").textContent(), "0/1");
-    assert.equal(await card.locator("[data-level-quest] br + span").textContent(), "Assisting");
-    await readyActionButton(page, "unassist").waitFor();
+    assert.equal(await card.locator("[data-level-quest] br").count(), 0);
+    const aside = readyActionButton(page, "unassist");
+    await aside.waitFor();
+    assert.equal(await aside.textContent(), "Tap to set aside");
+    assert.equal(await page.locator("#action-beat .action-beat-text").textContent(), "Help Pip get the lamp");
     assert.equal(await page.locator("#card-actions [data-drop-quest]").count(), 0);
     assert.equal(
       await card.locator('.quest-screen[data-parts="3"] > img')

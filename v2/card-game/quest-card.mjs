@@ -262,10 +262,17 @@ export function questCaption(
     if (!quest.required) return `${level}Fulfill a request or open a locked box`;
     const progress = `${quest.seals}/${quest.required} seals`;
     if (quest.atGoal) return `${level}${progress}. Wait here to complete your level quest`;
-    const status = quest.assisting
-      ? known(quest.assisting) ? `Assisting ${nameOf(quest.assisting)}` : "Assisting"
-      : quest.locked ? "Locked · Assist to unlock" : "Unlocked";
-    const objective = !quest.assisting && quest.kind === "connect"
+    if (quest.assisting) {
+      if (quest.kind === "item" && quest.step?.verb === "give" && quest.step.to === quest.assisting) {
+        const who = known(quest.assisting) ? inSentence(quest.assisting) : UNKNOWN.person;
+        const item = covered || !known(quest.target) ? UNKNOWN.item
+          : quest.target === "lamp" ? "the lamp" : theName(quest.target);
+        return `Help ${who} get ${item}`;
+      }
+      return questCaption({ ...quest, seals: undefined, level: null }, covered, verb, known);
+    }
+    const status = quest.locked ? "Locked · Help to unlock" : "Unlocked";
+    const objective = quest.kind === "connect"
       ? "Fulfill a request or open a locked box"
       : questCaption({ ...quest, seals: undefined, level: null }, covered, verb, known);
     return `${level}${status} · ${progress}. ${objective}`;
@@ -305,7 +312,7 @@ export function questCaption(
 }
 
 export const questHeading = (quest) =>
-  quest.seals !== undefined ? quest.assisting ? "Assist" : quest.locked ? "Locked" : "Level"
+  quest.seals !== undefined ? quest.locked && !quest.assisting ? "Locked" : "Level"
     : quest.face === "offered" ? quest.heading
     : quest.choice ? (quest.dream ? "Choose a dream" : `Choose 1 of ${quest.choices ?? 3}`)
     : quest.face === "reward" ? "Collect"
@@ -323,7 +330,10 @@ export function questLabel(quest, near, caption, known = () => true) {
   if (quest.face === "reward") return `Collect ${nameOf(quest.target)}`;
   if (quest.offer) return offerWords(quest, known);
   if (quest.bonus) return `Bonus quest: ${caption}`;
-  if (quest.seals !== undefined) return `Level ${romanLevel(quest.level)} · ${caption}${near ? ", near" : ""}`;
+  if (quest.seals !== undefined) {
+    const count = quest.assisting ? `${quest.seals}/${quest.required} seals · ` : "";
+    return `Level ${romanLevel(quest.level)} · ${count}${caption}${near ? ", near" : ""}`;
+  }
   const title = quest.level && !quest.dream ? `Level Up ${romanLevel(quest.level)}: ${caption}` : caption;
   return `Quest: ${title}${near ? ", near" : ""}`;
 }

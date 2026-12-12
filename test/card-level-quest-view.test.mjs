@@ -55,7 +55,9 @@ describe("the primary level card", () => {
     const [assist] = shown;
     expect(questId(assist)).toBe(questId(root));
     expect(assist).toMatchObject({ assisting: owner, target: request.target, step: request.step });
-    expect(questLabel(assist, false, questCaption(assist))).toContain("Assisting");
+    const caption = questCaption(assist);
+    expect(caption).not.toMatch(/Assisting|seals/u);
+    expect(questLabel(assist, false, caption)).toContain(`0/1 seals · ${caption}`);
     const aside = pick(helping, assist);
     expect(aside).toMatchObject({ label: "Set aside", action: { kind: "unassist" }, confirmKey: null });
     expect(playerQuestCards(act(helping, { key: aside.action.key }))).toEqual([root]);
@@ -76,6 +78,11 @@ describe("the primary level card", () => {
     s = act(s, { kind: "talk", target: "moth" });
     s.actors.moth.trust.vale = 2;
     const [table] = tableQuests(s, "vale", ["moth"]);
-    expect(pick(s, table.quest)).toMatchObject({ label: "Help Pip", tap: "Help Pip", action: { target: "moth" } });
+    const help = pick(s, table.quest);
+    expect(help).toMatchObject({ label: "Help Pip", tap: "Help Pip", action: { target: "moth" } });
+    const [active] = playerQuestCards(act(s, { key: help.action.key }));
+    expect(questCaption(active)).toBe("Help Pip get the lamp");
+    expect(questCaption(active, true)).not.toMatch(/lamp/iu);
+    expect(questCaption(active, false, null, () => false)).not.toMatch(/Pip|lamp/iu);
   });
 });
