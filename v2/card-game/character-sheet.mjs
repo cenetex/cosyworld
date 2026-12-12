@@ -47,8 +47,6 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
   const quests = [...levelCards(world, actor).filter((card) => card.index !== withheldTarot),
     ...notBehindOwners(playerQuestCards(world, actor), () => tables), ...tables.map(({ quest }) => quest)];
   const visible = (id) => known(id) && !isLockedBox(world, id);
-  // A memory belongs to this traveler. Never reconstruct an encounter from
-  // another actor's knowledge, a quest's expiry or the current state of a room.
   const journal = [...arcMemories(world, actor), ...grievanceMemories(world, actor)]
     .sort((a, b) => a.seq - b.seq).map(memory => ({
       text: caption(memory.text), place: label(memory.place, ""), turn: memory.turn,
@@ -138,8 +136,6 @@ function journalSection(sheet) {
   return journal;
 }
 
-// The reference uses the public questions only. Expanding it never reads
-// another resident's state, draws a card or advances a turn.
 function minorGuide() {
   const guide = element("details", "sheet-section sheet-minors");
   guide.append(element("summary", "", "The Minor Arcana"),

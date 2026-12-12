@@ -35,11 +35,9 @@ export function sourceOffers(s, actor = currentActor(s)) {
   const route = (from, to) => routeBetween(s, from, to, actor, reads);
   const available = (item) => s.items[item] && !usedUp(s, item) && entityActive(s, item);
   const add = (kind, source, want) => {
-    // Answering someone's follow-up question is part of the conversation.
     if (want.kind === "person" && want.step?.verb === "bring" && want.step.to === actor) return;
     if (lostOf(s, want) || (kind !== "route" && questMet(s, actor, want)) ||
         heldOf(player).some((w) => sameQuest(w, want))) return;
-    // Two residents may share a placement but offer different handovers.
     const shared = kind === "avatar" && want.step?.verb === "lay";
     if (offers.some(o => !(shared && o.kind === "avatar") && sameQuest(o.want, want))) return;
     const type = kind === "avatar" ? "resident" : kind === "route" ? "place" : kind;

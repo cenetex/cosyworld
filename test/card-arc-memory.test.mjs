@@ -17,7 +17,6 @@ const talk = (s, target) => act(s, { kind: "talk", target });
 const give = (s, item, target) => act(s, { kind: "give", item, target });
 const memories = s => arcMemories(s).map(m => m.id);
 
-// Playback of saved facts checks the exact order independently of NPC timing.
 function returnLine(...ids) {
   const arcMemory = ids.map((id, index) => ({
     id, place: stories[id].place, turn: index + 1, seq: index + 1,
@@ -93,7 +92,6 @@ describe("the traveler's witnessed memories", () => {
       expect(validArcMemory(s, "vale")).toBe(true);
       return arcMemories(s).slice(1);
     }
-    // They can talk without a completed request. The conversation’s subject stays private.
     expect(conversation({})).toMatchObject([{
       id: "farm-talk", origin: 12, source: actorId, text: "I heard Electra and Orestes talking at the farmhouse.",
     }]);

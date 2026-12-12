@@ -84,7 +84,6 @@ describe("one level quest per traveler", () => {
   it("honors old outbound saves on return, including overlapping older receipts", () => {
     for (const overlap of [false, true]) {
       const s = assist(walk(atPond(overlap ? 4 : 3), station), station);
-      // Older records have neither a phase nor a saved place of selection.
       const { level, since, target, earned: past, assist: selected } = s.actors.vale.levelQuest;
       s.actors.vale.levelQuest = { level, since, target, earned: past, assist: selected };
       const { earned, assist: route } = s.actors.vale.levelQuest;

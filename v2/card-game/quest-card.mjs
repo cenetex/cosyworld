@@ -64,14 +64,11 @@ export function questCards(world, actor = currentActor(world)) {
   return withRitual(world, actor, cards);
 }
 
-// Keep the reading off the saved want and out of the quest's identity.
 function withMinor(world, actor, quest) {
   const minor = questMinor(world, actor, quest);
   return minor ? { ...quest, minor } : quest;
 }
 
-// A title can give away the nature of a covered request. Reveal it with
-// the cards that explain the task, never with a folded or unheard offer.
 export function revealedMinor(quest, known = () => false) {
   if (!quest?.minor || quest.unheard || quest.layers || quest.pendingTarot ||
       quest.face === "down" || quest.face === "locked" || !quest.target) return null;
@@ -400,7 +397,6 @@ export const questHeading = (quest) =>
     : quest.bonus ? "Bonus quest"
     : quest.level ? "Level Up" : null;
 
-// The reason is authored prose. Don't use it to name a still-covered card.
 export function questDetail(quest, known = () => true) {
   if (!quest?.phase || quest.pendingTarot) return "";
   if (quest.phase === "personal" && quest.personal) {

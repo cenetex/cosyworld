@@ -22,8 +22,6 @@ export function receiptMinor(receipt) {
   });
 }
 
-// Use the same legal alternatives that the server would settle. A lone
-// request for an object, even a unique one, is not evidence of a rival.
 function competing(s, actor, source, want) {
   if (!s.actors[source] || s.actors[source].place !== s.actors[actor].place ||
       !(want.kind === "item" || want.step?.verb === "lay") || !toldWant(s, actor, source)) return false;
@@ -54,8 +52,6 @@ export function memoryMinor(s, actor, memory) {
   return byId.get(memory.minor) ?? null;
 }
 
-// The face of a play can differ from its parent request. Sharing one meal
-// and picking a single recipient remain different possibilities.
 export function playMinor(s, actor, action, quest = null) {
   if (!action || action.actor !== actor) return null;
   if (action.minor) return byId.get(action.minor) ?? null;

@@ -35,8 +35,6 @@ function travelTable(shared) {
     ["ratiradio-glass", "ratiradio-dispatch-window"],
   ])
     world.items[item].holder = place;
-  // A full hand of unrelated cards must survive both personal journeys and
-  // all three branches of the first reading.
   for (const target of ["greek-harbor", "greek-well", "greek-sanctuary"])
     holdQuest(world, VALE, newWant("place", target, world.turn), `quest:home:${target}`);
   const request = (op, fields) =>

@@ -16,14 +16,11 @@ import { accompanyDecision, expects, priorRefusal, willingToGive } from "./socia
 const advice = (hint, action = null) => ({ hint, action });
 const roadClosed = () => advice("The way is closed. Try another route or wait.");
 
-// Treat sightings as historical evidence. A change of owner outside the
-// traveler's hearing must never turn the card into a live location tracker.
 function lastSeen(s, actor, id) {
   return s.log.findLast(e => e.locationId && e.witnesses?.includes(actor) &&
     (e.witnesses.includes(id) || e.items?.some(item => item.id === id)))?.locationId;
 }
 
-// Resolve only the first available play. No plan survives a revision.
 export function questPlan(s, actor, actions) {
   const level = levelQuest(s, actor);
   if (!level || level.pendingTarot || !level.required) return null;
@@ -51,8 +48,6 @@ export function questPlan(s, actor, actions) {
   if (level.locked && !level.assist) {
     const assist = pick("assist");
     if (assist) return advice(assist.label, assist);
-    // A lost bond blocks all offers. Only suggest a gift the resident has
-    // actually requested. Keep anything promised to someone else.
     const gift = pick("give", a => toldWant(s, actor, a.target) &&
       matchesWantedItem(s.actors[a.target].want, a.item) && !a.decision &&
       !reservedItem(s, a.item) && !things[a.item]?.office &&
@@ -76,8 +71,6 @@ export function questPlan(s, actor, actions) {
     return out ? advice(`Walk to ${nameOf(out.target)}, then come back.`, out) : roadClosed();
   }
 
-  // An assist can need an item, its holder can want a payment, and that
-  // payment can have its own holder. Stop at three links or a repeated item.
   const protectedByQuest = item => reservedItem(s, item) || things[item]?.office ||
     (item === "lamp" && owedPondLamp(s)?.borrower === actor) ||
     [want, ...heldOf(me)].some(w => matchesWantedItem(w, item) || w.step?.items?.some(id =>
@@ -150,7 +143,6 @@ export function questPlan(s, actor, actions) {
         ? advice("Wait until you can hand it over.") : find(step.to);
       if (priorRefusal(s, actor, give) || !(packGiveChoice(s, give) || expects(s, give)))
         return speak(step.to) || advice("Give them time or try another offer.");
-      // A lamp can light or go dark as hands change. Test the recipient's hand.
       if (want.lit !== undefined) {
         const next = structuredClone(s);
         next.items[held].holder = step.to;

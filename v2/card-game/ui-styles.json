@@ -20,6 +20,7 @@
   ],
   "rules": [
     "#action-beat .action-beat-note[contenteditable=\"plaintext-only\"] { font-size: 16px; line-height: 1.4; max-height: min(12rem,24dvh); min-height: 1.4em; overflow-wrap: anywhere; overflow-y: auto; white-space: pre-wrap }",
+    "#action-beat .minor-title { order: -3 }",
     "#action-beat[data-card-tap] .action-beat-body { padding-bottom: calc(1rem+16px) }",
     "#card-actions button { background: #171920ee; border-radius: 24px; border: 1px solid #baa37c; color: #f2e3c4; flex: 0 0 auto; font: 15px/1.25 Georgia,serif; max-width: min(260px,85vw); min-height: 44px; padding: 8px 16px; white-space: normal }",
     "#card-actions button:hover { background: #3c3325 }",
@@ -40,6 +41,7 @@
     "#hand .want-frame:not([data-want=\"arcanum\"])[data-raised=\"false\"]>.place-edge { cursor: pointer; pointer-events: auto }",
     "#hand .want-frame:not([data-want=\"arcanum\"])[data-raised=\"true\"]>.want-card { outline-color: #fff4d4 }",
     "#hand .want-frame>.place-edge.level-base { background: #141724; translate: calc(-18px - var(--i) * 2px) 1px }",
+    "#hand .want-frame[data-seals]::after { background: #141724; border-radius: 5px; border: 1px solid #d9bb8699; bottom: 3px; color: #f4db9d; content: attr(data-seals); font-variant-numeric: tabular-nums; font: 600 10px/1 system-ui,sans-serif; left: 3px; padding: 2px 4px; pointer-events: none; position: absolute; z-index: 2 }",
     "#hand :is(.want-frame>.place-edge.level-base,.quest-fold:not(:empty)) { align-items: end; color: #f4db9d; display: grid; font: bold clamp(8px,var(--card-height) * .055,11px)/1 Georgia,serif; letter-spacing: .04em; padding-left: 3px; text-align: center; text-transform: uppercase; white-space: nowrap; writing-mode: vertical-rl }",
     "#hand :is(.want-frame[data-level-base],.quest-fold:not(:empty)) { --level-width: var(--quest-rim); --quest-peek: translateX(var(--quest-shift)) rotate(-9deg); --quest-rim: 18px; --quest-shift: calc(var(--quest-width) * .4) }",
     "#hand { --quest-gap: 4px; --quest-inset: clamp(10px,var(--card-height) * .08,20px); --quest-peek: translateX(var(--quest-shift)) rotate(-9deg); --quest-shift: clamp(6px,var(--quest-width) - 48px,18px); --quest-width: max(44px,var(--card-height) / 3) }",

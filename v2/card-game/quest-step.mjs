@@ -155,8 +155,6 @@ export function questStep(world, quest, covered, legal = legalActions(world)) {
   });
 }
 
-// Only the next play is actionable. A route is recomputed on every revision.
-// An active assist still offers Set aside, even when the route is blocked.
 export function questGuidance(world, quest, legal, known = () => true) {
   if (!quest?.phase || quest.pendingTarot) return null;
   const plan = questStep(world, quest, false, legal);

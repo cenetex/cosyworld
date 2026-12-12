@@ -26,7 +26,6 @@ const wait = s => act(s, a => a.kind === "wait" && !a.sleep && !a.guards);
 const help = (s, target) => act(s, { kind: "assist", target });
 const escort = s => act(help(s, king), { kind: "accompany", target: king, destination: yard });
 
-// A clean level II journey with the Cheese and existing trust, as in the seed 7 study.
 function scene() {
   const s = createWorld({ seed: 7 });
   s.crossings["pond-greek-harbor"].discovered = true;
@@ -92,7 +91,6 @@ describe("the farmhouse and the shore", () => {
   });
 
   it.each([true, false])("remembers the siblings' conversation only if Vale stays to witness it (stay %s)", stay => {
-    // The selected request closes, but Vale's choice still matters to the household.
     const gift = farmhouse(orestes, electra);
     expect(offering(gift)).toBe("electra");
     expect(levelQuest(gift)).toMatchObject({ seals: 0, assist: null });
@@ -198,7 +196,6 @@ describe("the farmhouse and the shore", () => {
     expect(levelQuest(s)).toMatchObject({ phase: "rest", seals: 2, pendingRest: true });
     expect(arcanaLevel(s, "vale")).toBe(1);
 
-    // This route reaches the sanctuary before Creon leaves, interrupting the first Sleep.
     const path = routeBetween(s, farm, sanctuary, "vale", {});
     expect(path?.at(-1)).toBe(sanctuary);
     for (const place of path.slice(1)) {
@@ -214,7 +211,6 @@ describe("the farmhouse and the shore", () => {
     expect(arcanaLevel(interrupted, "vale")).toBe(1);
     expect(levelQuest(interrupted)).toMatchObject({ phase: "rest", pendingRest: true, seals: 2 });
     const rested = reload(act(interrupted, { sleep: true }));
-    // Solo play can advance to dawn in the same call. Only the new sleep's first turn levels Vale.
     expect(rested.log.filter(e => e.levelUp && e.actorId === "vale").map(e => e.turn))
       .toEqual([interrupted.turn + 1]);
     expect(arcanaLevel(rested, "vale")).toBe(2);
@@ -230,7 +226,6 @@ describe("the farmhouse and the shore", () => {
     [electra, "electra", "I gave Electra the Cheese."],
     [null, undefined, "I set the Cheese between Electra and Orestes."],
   ])("records who got the Cheese and waits for an actual tomb Talk to record testimony (%s)", (recipient, expected, text) => {
-    // Vale has already talked with Electra at the farmhouse.
     const meal = farmhouse(recipient ?? electra, recipient);
     expect(offering(meal)).toBe(expected);
     expect(arcMemories(meal)).toMatchObject([{
@@ -241,7 +236,6 @@ describe("the farmhouse and the shore", () => {
     expect(memories(s, "farm-bread")).toHaveLength(recipient ? 1 : 0);
     expect(levelQuest(s).seals).toBe(1);
     expect(memories(s, "farm-tomb")).toHaveLength(0);
-    // A controlled later scene. Only the Talks, not the trip or tier advancement, are under test.
     s.actors.vale.place = tomb;
     s.actors.vale.visited.push(tomb);
     const level = rankOf(6);

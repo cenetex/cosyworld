@@ -1,7 +1,5 @@
 import { minorCard } from "../minor-arcana.mjs";
 
-// Read only the disclosed objective. The same step can serve a different
-// purpose after a choice, on a personal return, or during a public hearing.
 export function minorForWant(want, context = {}) {
   if (context.knownGoal === false || typeof want?.target !== "string" || !want.target) return null;
   const { kind, step } = want, verb = step?.verb;
@@ -32,8 +30,6 @@ export function minorForWant(want, context = {}) {
 
   if (kind === "place") {
     if (verb === "lay" && Array.isArray(step.items) && step.items.length) {
-      // One provision can support competing gifts and a shared placement.
-      // The caller distinguishes the decision from the cooperative play.
       if (contested) return minorCard("Swords", "Two");
       if (shared) return minorCard("Coins", "Three");
       if (shelter) return minorCard("Coins", "Four");
@@ -47,7 +43,6 @@ export function minorForWant(want, context = {}) {
   }
 
   if (kind === "person") {
-    // A resident's Talk can become a Bring-to-person request when offered.
     if (!step || verb === "talk" || (verb === "bring" && step.to)) {
       if (responseSuit === "Cups") return minorCard("Cups", "Queen");
       if (responseSuit === "Swords" || context.followUp) return minorCard("Swords", "Page");

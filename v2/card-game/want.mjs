@@ -656,8 +656,6 @@ function stepMet(s, actor, want, action) {
           action.accepted
         : action.target === want.target);
   if (verb === "call") return false; // settled with the crossing's exact predicate
-  // An authored handover may take the offering off the board immediately.
-  // In that case only its recipient's matching request is fulfilled.
   if (verb === "lay") return layMet(s, want) || Boolean(
     action?.kind === "give" && action.accepted && action.chosen &&
     action.decision?.authored && action.target === actor && me.place === want.target &&
@@ -688,8 +686,6 @@ function stepMet(s, actor, want, action) {
       (want.lit === undefined || holdsAsWanted(s, to, want));
   // A person brought, as Talk asks (rules 99): to a place in your company,
   // or to the one they want to see.
-  // If they asked to speak to the traveler, walking into their room
-  // creates the opportunity. Only the conversation answers that request.
   if (verb === "bring" && want.kind === "person" && to === actor)
     return action?.kind === "talk" && action.actor === actor && action.target === want.target;
   if (verb === "bring" && want.kind === "person")

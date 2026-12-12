@@ -15,8 +15,6 @@ export const farm = "greek-argive-farm", yard = "greek-argive-jury";
 const cheese = "greek-agora-cheese", seal = "greek-muster-seal";
 export const ask = { kind: "ask", target: electra, item: seal };
 export const wait = a => a.kind === "wait" && !a.sleep && !a.guards;
-// Stage custody, relationships and presence. Every refusal, change of
-// mind, remark, gift and reaction from this point comes from real play.
 export function farmhouse(support = 3, repeat = true, loyalty = 2, late = false) {
   let s = createWorld({ seed: 7 });
   s.crossings["pond-greek-harbor"].discovered = true;
@@ -34,8 +32,6 @@ export function farmhouse(support = 3, repeat = true, loyalty = 2, late = false)
     { kind: "give", target: electra, item: "wilderness-moss-locket" }, repeat ? ask : wait,
     { kind: "give", target: electra, item: cheese },
   ]) {
-    // In the late-arrival setup the third party misses the first two
-    // refusals. The remaining cast, custody and all eight plays stay fixed.
     if (late) s.actors[orestes].place = pick === ask ? yard : farm;
     s = perform(s, pick);
   }

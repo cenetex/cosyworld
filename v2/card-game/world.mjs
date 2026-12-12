@@ -1047,7 +1047,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     });
   for (const traveler of [a.actor, ...led, arrival?.actorId])
     if (traveler && s.actors[traveler].place !== here) scatterElysiumToken(s, traveler);
-  // Answering an invitation or reconsidering a request takes the resident's turn.
   return decision ? settleGiftChoice(s, a, settled, wantAPI(s), addLog) : invitation ? a.target : null;
 }
 

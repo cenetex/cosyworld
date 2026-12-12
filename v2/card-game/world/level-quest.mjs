@@ -45,8 +45,6 @@ export function levelQuest(s, actor = currentActor(s)) {
   const level = earned + 1;
   const saved = a.levelQuest?.level === level ? a.levelQuest : null;
   const seals = saved?.version === 2 ? saved.receipts.length : earned ? sealsOf(a, earned) : 0;
-  // An empty record was also written on an ordinary walk in older worlds.
-  // Only a level already under way keeps its original quota.
   const arc = saved?.version === 2 || (earned > 0 && !seals && !saved?.assist &&
     !saved?.legacy && !saved?.pendingRest && !saved?.arrived);
   const required = arc ? level : earned;
@@ -128,15 +126,11 @@ function stillOpen(s, assist) {
   return entityActive(s, want.step.at);
 }
 
-// An assist must be live when the play begins. A lookalike request that
-// appears later in the round cannot revive an expired selection.
 export function checkAssist(s, actor) {
   const record = s.actors[actor]?.levelQuest;
   if (record?.assist && !stillOpen(s, record.assist)) setAside(record);
 }
 
-// Keep the reason fixed across refusals and temporary obstructions. Only a
-// permanent loss (or a previously stranded traveler) needs a fresh draw.
 function settlePersonal(before, s, actor, record, action) {
   if (record?.phase !== "personal") return;
   if (!record.personal || personalInvalid(s, actor, record.personal)) {
@@ -195,8 +189,6 @@ export function settleLevelQuest(before, s, actor, api, action) {
       earnSeal(s, actor, record.assist.want);
     } else if (!stillOpen(s, assist)) setAside(record);
   }
-  // Keep the resolved use, never the preview. A later change of owner
-  // cannot turn a shared placement into a contested handover in the journal.
   const receipt = record.receipts?.at(-1);
   if (receipt?.revision === s.revision && receipt.kind === "avatar") {
     if (action.decision && action.target === receipt.source) receipt.use = "first";

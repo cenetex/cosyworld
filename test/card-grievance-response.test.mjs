@@ -53,7 +53,6 @@ describe("a dispute after the same meal", () => {
   it.each([[2, 3, "decline", 3], [1, 2, "backfire", 0], [0, 2, "decline", 0]])(
     "lets a witness starting at %i and %i weigh both relationships", (support, loyalty, result, remaining) => {
       const before = act(meal(support, true, loyalty), ask);
-      // Answering the other sibling's follow-up can itself change trust.
       expect(before.actors[orestes].trust.vale).toBe(3);
       const s = reload(act(before, wait));
       expect(reply(s)).toMatchObject({ result, target: orestes });
@@ -131,7 +130,6 @@ describe("who hears the rest of the story", () => {
     const event = first.log.findLast(e => e.verb === "talk" && e.actorId === electra);
     compareAccounts(first, { ...event, seq: first.eventSeq + 1, generated: true }, () => { throw Error(); });
     expect(dispute(first).comparison).toBeUndefined();
-    // Give the resident a reason to talk. A real resident turn settles it.
     first.actors[electra].want = { ...newWant("person", orestes, first.turn), step: { verb: "talk" } };
     const later = reload(act(first, wait));
     expect(dispute(later).comparison).toMatchObject({ turn: 10, lost: true });

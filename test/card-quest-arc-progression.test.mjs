@@ -19,8 +19,6 @@ const road = [
   "eleusis-lower-precinct", "eleusis", "road-cithaeron-eleusis", "cithaeron-shrine",
 ].map(greek);
 
-// Use a recorded world history with a synthetic XX traveler. Creon's
-// trust matters at the city gate. Everything after setup is a shared play.
 function start() {
   const world = beginHistory(createWorld({ opening: false, seed: 17 }));
   const vale = world.actors.vale;

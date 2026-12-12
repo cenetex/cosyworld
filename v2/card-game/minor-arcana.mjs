@@ -1,4 +1,3 @@
-// A card offers a question about a play. It grants no action or reward.
 const reasons = {
   Cups: "Trust & belonging",
   Coins: "Objects & care",

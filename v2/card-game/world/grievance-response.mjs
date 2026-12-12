@@ -7,8 +7,6 @@ import { residentAsleep } from "../resident-sleep.mjs";
 import { nameOf, people, places, theName } from "./catalog.mjs";
 import { voiced } from "./forms.mjs";
 
-// A resident can spend a free turn addressing a specific incident. An
-// Assist, a missed gift, or a rumor can never supply that incident.
 function incidentOf(s, actor, g) {
   if (!g.incident || g.response || g.turn >= s.turn ||
       !["pestering", "threat"].includes(g.kind)) return null;
@@ -23,8 +21,6 @@ function incidentOf(s, actor, g) {
 const trust = (s, id, other) => s.actors[id].trust[other] ?? 0;
 const speaks = (s, id) => expressionOf(voiced(s, id, people[id])) === "speech";
 
-// The speaker knows whom they trust. They cannot see how the listener will
-// weigh the two relationships. That decision is made when Talk resolves.
 export function grievancePlay(s, actor, ordinary, actions) {
   if (humanAvatar(actor) || !["wait", "talk"].includes(ordinary?.kind) ||
       ordinary.guards || ordinary.sleep || s.actors[actor].fate || !speaks(s, actor)) return null;
@@ -36,7 +32,6 @@ export function grievancePlay(s, actor, ordinary, actions) {
       (ordinary.kind === "wait" || ordinary.target === a.target) &&
       !packTalkChoice(s, a, { turn: s.turn - 1 }));
     const injury = g.weight + Number(g.kind === "threat");
-    // Risk asking someone to take sides only after serious or repeated harm.
     const allies = injury >= 2 && injury > trust(s, actor, g.other)
       ? talks.filter(a => a.target !== g.other && !humanAvatar(a.target) &&
           event.witnesses.includes(a.target) && trust(s, actor, a.target) >= 2 &&
@@ -61,8 +56,6 @@ function responseText(speaker, g, response) {
   return `${appeal} ${witness} declines to take sides.`;
 }
 
-// This is a one-sided social cost. Only the listener changes their mind.
-// The original injury stays open to a later, independent act of repair.
 export function settleGrievance(s, action, event, log) {
   compareAccounts(s, event, log);
   const { actor, target, grievance } = action;

@@ -4,8 +4,6 @@ import { matchesChoiceWitness, packDefinition } from "../pack-registry.mjs";
 import { owedPondLamp } from "../pond-lamp-loan.mjs";
 import { nameOf, places } from "./catalog.mjs";
 
-// Older shared content revisions have no stories. The same rules can still
-// play them without manufacturing journal entries from an incomplete log.
 const beats = stories ?? {};
 const byVerb = new Map();
 for (const [id, beat] of Object.entries(beats)) {
@@ -19,8 +17,6 @@ function sourceOf(beat, place, first) {
   return beat.source;
 }
 
-// Save just the witnessed event coordinates and a bounded fact per beat.
-// Captions are always drawn from content, never a resident's private dialogue.
 export function arcMemories(s, actor = currentActor(s)) {
   const origins = new Map(), memories = [];
   for (const entry of s.actors[actor]?.arcMemory ?? []) {
@@ -28,8 +24,6 @@ export function arcMemories(s, actor = currentActor(s)) {
     if (!beat) continue;
     const { arc } = beat, first = origins.get(arc);
     const source = beat.witnessedTalk ? entry.speaker : sourceOf(beat, entry.place, first);
-    // Reuse the witnessed recipient. No assumptions about anyone’s motives
-    // or about events this traveler has yet to see.
     const callback = beat.callbacks?.find(line =>
       beats[first?.id]?.verb === line.from && memories.some(m => m.id === line.after));
     const caption = (entry.reprise ? beat.recall.text : beat.text) + (callback ? " " + callback.text : "");
@@ -58,8 +52,6 @@ function eligible(prior, { id, place, reprise, speaker }) {
   return true;
 }
 
-// Only a pack receipt backed by this very action can testify to a decision.
-// Other characters can settle a different scene on the same turn.
 function committed(s, event, beat) {
   if (s.packs?.[beat.pack]?.receipts?.[beat.choice] !== event.turn) return false;
   const choice = packDefinition(beat.pack)?.choices.find(c => c.id === beat.choice);
@@ -97,7 +89,6 @@ export function validArcMemory(s, actor) {
         !Number.isSafeInteger(e.turn) || e.turn < turn || e.turn > s.turn ||
         Object.keys(e).some(k => !["id", "place", "turn", "seq", "reprise", "speaker"].includes(k)) ||
         !eligible(prior, e)) return false;
-    // Old events roll off the bounded log. Check any evidence still retained.
     const event = s.log.find(entry => entry.seq === e.seq);
     if (event && (event.turn !== e.turn || event.locationId !== e.place ||
         (e.speaker && e.speaker !== event.actorId) ||

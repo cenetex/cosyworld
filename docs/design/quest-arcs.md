@@ -71,7 +71,15 @@ Starting a fresh qualifying Sleep confirms advancement. Neither the personal act
 
 The card suggests one available play. It can look through up to three linked acquisitions, check current willingness, and reject a circular exchange. An unseen handoff cannot reveal the new holder. This is local guidance. A long journey can still require exploration.
 
-## 6 · Evidence and limits
+## 6 · Integrating the rules
+
+- **Cards and ownership.** Keep the card title separate from the saved terms. Choose the title from known facts when the card is visible. A request stays with the resident who made it. A face-down request uses the resident’s ordinary Talk. A selected Assist stays with the traveler.
+- **Settlement.** Check the selected Assist at the start of the turn. Recompute first-use alternatives on the current revision. Record the actual recipient or shared placement at settlement. A second resident or a different request can finish on the same turn without earning that seal.
+- **Memory.** The journal saves a bounded set of witnessed events. Old saves with no evidence for an entry leave it blank. Check the retained log when loading. A remembered sighting cannot tell the player where an object went after they left.
+- **Planning.** Keep the personal goal across a refusal and recompute the next legal step. Stop at a repeated object or three linked acquisitions. Check the lamp in the recipient’s hand because the transfer itself can change the light.
+- **Social consequences.** Resolve a resident’s chance to speak independently of the listener’s loyalties. An appeal can backfire. A later Talk can change support once when the listener learns about earlier refusals. A current grievance never changes the public plays available to Vale into a dialogue menu.
+
+## 7 · Evidence and limits
 
 - [Shared progression](../../test/card-quest-arc-progression.test.mjs) starts with a prepared Level XX traveler and exercises all 21 assists, the personal trip, fresh rest and final tarot.
 - [The first Listener journey](../../test/card-first-listener-journey.test.mjs) exercises an opening through the first tarot choice. [Save tests](../../test/card-quest-arc-save.test.mjs) compare local play, shared dispatch and the host bundle.

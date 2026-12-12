@@ -5,8 +5,6 @@ import { entityActive } from "../pack-registry.mjs";
 import { residentAsleep } from "../resident-sleep.mjs";
 import { nameOf, places, theName } from "./catalog.mjs";
 
-// Only earlier refusals of this very request count. The appeal establishes
-// who saw the latest one. A gift, a rumor or a generated line proves neither.
 function refusals(s, speaker, g) {
   const seq = Number(g.incident.slice(6));
   return s.log.filter(e => e.kind === "action" && !e.generated && e.verb === "ask" &&
@@ -40,7 +38,6 @@ function witnessed(s, actor) {
   return cases.sort((a, b) => b.g.response.seq - a.g.response.seq);
 }
 
-// A hint on an existing Talk, never a second action or a scripted reply.
 export function talkContext(s, actor, target, visible = () => true) {
   const here = s.actors[actor].place;
   for (const { speaker, g } of witnessed(s, actor)) {
@@ -82,8 +79,6 @@ function words(speaker, g, step) {
     (g.comparison.lost ? ` ${listener} trusts ${who} less.` : "");
 }
 
-// Either the two residents talk or the listener hears the original pair
-// revisit the incident. Talking just to the listener makes no statement.
 function compares(event, speaker, g) {
   const listener = g.response.target;
   const other = event.actorId === speaker ? event.targetId : event.targetId === speaker ? event.actorId : null;

@@ -18,8 +18,6 @@ import { isDoomCard } from "./prophecy.mjs";
 import { routeBetween } from "./routing.mjs";
 import { accompanyDecision, willingToGive } from "./social.mjs";
 
-// A receipt identifies whose help counted. A later observation can give
-// that help meaning, but cannot itself become a receipt.
 function context(receipt, memories) {
   if (receipt.kind !== "avatar") return null;
   const first = memories.find(m => m.turn === receipt.turn && m.place === receipt.place &&
@@ -32,9 +30,6 @@ function context(receipt, memories) {
   return { text: first.text, score: 1 + Number(change) + Number(revisited) };
 }
 
-// Only select a specific object Vale carried for an earlier assist, and
-// whose custody or availability Vale can check here. A later transfer may
-// require a completely different route to recover it.
 function canBring(s, actor, item) {
   const thing = packThings[item];
   if (!s.items[item] || usedUp(s, item) || neverBack(s, item) || !entityActive(s, item) ||
@@ -51,8 +46,6 @@ function canMeet(s, actor, target, place, reads) {
   const companion = s.actors[target], here = s.actors[actor].place;
   if (!companion || humanAvatar(target) || companion.fate || !entityActive(s, target) ||
       neverBack(s, target) || residentAsleep(s, target)) return false;
-  // A known friend can already be there. An invitation from here requires
-  // a route for both parties and a willing companion.
   if (companion.place === place) return true;
   if (companion.place !== here || staysByRole(s, target) || !inRange(s, target, place)) return false;
   const route = routeBetween(s, here, place, target, reads);
@@ -76,8 +69,6 @@ function reasonFor(receipt, destination) {
   return `I found my way back to ${nameOf(place)} once before.`;
 }
 
-// Draw once at unlock. Prefer witnessed developments, then a different
-// source from the last level. Earlier deeds win an otherwise equal tie.
 export function personalWant(s, actor, receipts) {
   const me = s.actors[actor], here = me.place, reads = {};
   const memories = arcMemories(s, actor);
@@ -95,8 +86,6 @@ export function personalWant(s, actor, receipts) {
       if (!me.visited.includes(place) || !route(place)) continue;
       const reason = memory?.text || reasonFor(r, place);
       const origin = { source, reason, turn, revision: s.revision };
-      // The place itself carries a witnessed story. Revisiting it leaves
-      // the traveler free to decide whether to reopen the conversation.
       if (!memory && r.kind === "item" && place === r.place && canBring(s, actor, source))
         return { ...origin, want: { ...newWant("item", source, s.turn),
           story: true, step: { verb: "bring", at: place } } };
@@ -116,8 +105,6 @@ export function personalWant(s, actor, receipts) {
   return null;
 }
 
-// Temporary absence, refusal, consumption of renewable stock and blocked
-// roads only change the next step. The saved purpose survives.
 export function personalInvalid(s, actor, personal) {
   const want = personal?.want;
   if (!want) return false;
@@ -161,7 +148,6 @@ export function personalMet(before, s, actor, personal, action) {
   const { kind, target, step } = personal.want;
   const place = step?.at ?? target, from = before.actors[actor].place;
   if (s.actors[actor].place !== place) return false;
-  // A companion may move away on their own turn after the conversation.
   if (kind === "person" && action.kind === "talk")
     return action.target === target && from === place && before.actors[target]?.place === place;
   const together = action.kind === "accompany" && action.destination === place &&

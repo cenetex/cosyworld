@@ -12,7 +12,6 @@ function traveler(id = "vale") {
 }
 
 function atLevel(world, level, id = "vale") {
-  // Jump to a clean boundary, discarding the previous level's explicit phase.
   delete world.actors[id].levelQuest;
   const record = world.actors[id].arcana;
   record.questCount = questThreshold(level);

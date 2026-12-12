@@ -19,8 +19,6 @@ import { wantWords } from "./want-words.mjs";
 
 const opportunities = Object.entries(stories ?? {}).filter(([, beat]) => beat.firstUse);
 
-// A shared placement can serve everyone. Only a Give that actually selects
-// one of the pack's alternatives can settle it on behalf of one resident.
 function claim(world, action) {
   const { actor, item, target } = action;
   const resident = world.actors[target], want = resident?.want;
@@ -40,8 +38,6 @@ function claim(world, action) {
     return outcome && { action, lay, choice, pack: gift.packId, key: outcome.key, value: outcome.value };
   }
 
-  // First use has to matter to these claimants. A unique object can
-  // ordinarily pass from hand to hand and satisfy both requests.
   const thing = packThings[item];
   if (!hold || !thing || thing.home || thing.type || thing.locked || thing.office ||
       thing.sealed || itemCopies(item).length !== 1 || reservedItem(world, item) ||
@@ -56,8 +52,6 @@ function claim(world, action) {
   return { action, beat };
 }
 
-// Only attach the choice to legal plays. play() rebuilds this list on the
-// authoritative revision, so a stale preview cannot expire a newer request.
 export function markGiftChoices(world, actions) {
   const groups = new Map();
   for (const action of actions) {
