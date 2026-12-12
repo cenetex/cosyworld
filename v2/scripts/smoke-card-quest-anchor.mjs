@@ -45,7 +45,7 @@ try {
           const q = el.getBoundingClientRect(), o = owner.getBoundingClientRect();
           if (!q.width || !o.width) continue;
           const state = owner.dataset.card + "-" + (fold ? "folded" : el.dataset.picked === "true" ? "picked" : "open");
-          tracked.states[state] = true;
+          tracked.states[state] = el.offsetWidth;
           tracked.samples++;
           const expected = Math.min(20, Math.max(10, owner.offsetHeight * .08));
           // Remove the quest's own tilt and slide to check its attachment to the owner.
@@ -53,8 +53,11 @@ try {
           const inset = fold ? el.offsetTop : q.top - o.top - pose.m42;
           const gap = fold ? pose.m41 : o.left - q.right + pose.m41 + pose.m21 * el.offsetHeight;
           const rim = el.dataset.owner ? 8 : 18;
+          // A returning face must never jump back out to its full width.
+          const pickedWidth = tracked.states[owner.dataset.card + "-picked"];
+          const reach = pickedWidth ? pickedWidth / 2 : el.offsetWidth + 4;
           const horizontal = !fold ? Math.abs(gap - 4) : el.getAnimations().length
-            ? Math.max(0, -el.offsetWidth - 4 - gap, gap + rim) : Math.abs(gap + rim);
+            ? Math.max(0, -reach - gap, gap + rim) : Math.abs(gap + rim);
           const drift = Math.max(horizontal, Math.abs(inset - expected));
           if (drift > tracked.worst) Object.assign(tracked, { worst: drift, state, gap, inset, expected });
         }
