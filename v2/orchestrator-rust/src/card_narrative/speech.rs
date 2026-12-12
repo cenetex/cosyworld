@@ -144,8 +144,6 @@ pub(super) fn own_words(text: &str, others: &[String], heard: Option<&str>) -> S
     }
 }
 
-// Capture specific first-person directions that the existing prose
-// parser strips from the character’s words.
 fn first_person_delivery(raw: &str) -> Option<&'static str> {
     let cue = raw
         .trim_start_matches(|c: char| !c.is_alphanumeric())
