@@ -158,9 +158,9 @@ export function cardType(id) {
 }
 
 const PLAY_ORDER = ["talk", "wait", "threaten", "guard", "intercept", "attack"];
-// In battle the selection names the verb: yourself is Brace, yourself and
-// another combatant is Cover, another combatant alone is Strike, and this
-// place is Wait. There is no Talk.
+// In battle one card names the verb: yourself is Guard, a combatant you
+// trust is Guard them, one you don't is Strike, and this place is Wait.
+// There is no Talk. Out of battle a person's card offers Talk and Threaten.
 export function avatarPlays(world, id) {
   if (!people[id] || !availableCards(world).includes(id)) return [];
   return legalActions(world)
@@ -394,6 +394,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
         actions.find((a) => a.ritual === "polynices" && a.kind === "accept" && a.target === id) ||
           find("bury", null, id) ||
           find("talk", null, id) ||
+          find("intercept", null, id) ||
           find("attack", null, id),
         sealedReason(world, id) ||
           (world.actors[id]?.place === here ? `Nothing to do with ${nameOf(id)} now.` : `${nameOf(id)} is not here.`),
@@ -437,12 +438,8 @@ function selectionPlay(world, selected, available = availableCards(world)) {
     cards.some((id) => people[id] && id !== currentActor(world))
   ) {
     const other = cards.find((id) => people[id] && id !== currentActor(world));
-    return result(
-      actions.find((a) => a.kind === "expedition" && a.phase === "engage-monster" && a.target === other) ||
-        find("threaten", undefined, other) ||
-        find("intercept", undefined, other),
-      selectionPlay(world, [other], available).hint,
-    );
+    const engage = actions.find((a) => a.kind === "expedition" && a.phase === "engage-monster" && a.target === other);
+    return engage ? result(engage) : selectionPlay(world, [other], available);
   }
   if (item && avatar === currentActor(world)) return playFromHand(world, [item], available);
   if (cards.includes("cloth")) {
@@ -542,6 +539,11 @@ export function cardActions(world, selected) {
     return { actions: [], hint: primary.hint };
   const actions = primary.action ? [primary.action] : [];
   let hint = actions.length ? "" : primary.hint;
+  // A person's card offers Threaten beside its first play; no pair needed.
+  if (cards.length === 1 && people[cards[0]] && cards[0] !== currentActor(world)) {
+    const threat = legalActions(world).find((a) => a.kind === "threaten" && a.target === cards[0]);
+    if (threat && primary.action?.kind !== "threaten") actions.push(threat);
+  }
   if (cards.length === 1) {
     const id = cards[0];
     if (id === currentActor(world)) {
@@ -550,15 +552,13 @@ export function cardActions(world, selected) {
       const offers = legalActions(world).filter((a) => a.target === id);
       const offered = (kind) => offers.some((a) => a.kind === kind);
       // Each hint names only a play the rules offer for this person now.
-      hint = offered("threaten")
-        ? offered("ask")
-          ? `Pair with ${nameOf(currentActor(world))} to threaten, or select a carried item to ask for it.`
-          : `Pair with ${nameOf(currentActor(world))} to threaten.`
+      hint = offered("ask")
+        ? offered("accompany")
+          ? `Select a carried item to ask for it, or a place to invite ${nameOf(id)} along.`
+          : "Select a carried item to ask for it."
         : offered("accompany")
           ? `Pair with a place to invite ${nameOf(id)} along.`
-          : offered("ask")
-            ? "Select a carried item to ask for it."
-            : "";
+          : "";
     }
   }
   return { actions, hint };
@@ -591,14 +591,14 @@ function shownPlay(world, action) {
   return action;
 }
 
-// The combat verbs read Strike and Brace at the table. The rules keep their
+// The combat verbs read Strike and Guard at the table. The rules keep their
 // own kinds (attack, guard) and journal text, so only the words change here.
 export function playText(action) {
   const who = nameOf(action?.actor),
     other = inSentence(action?.target);
   if (action?.kind === "attack") return action.label === "Pierce" ? action.text : `${who} strikes ${other}.`;
-  if (action?.kind === "guard") return `${who} braces.`;
-  if (action?.kind === "intercept") return `${who} covers ${other}.`;
+  if (action?.kind === "guard") return `${who} stands guard.`;
+  if (action?.kind === "intercept") return `${who} guards ${other}.`;
   return [action?.item, action?.target, action?.receive].reduce(
     (text, id) => text?.replaceAll(` ${nameOf(id)}`, ` ${inSentence(id)}`),
     action?.shown || action?.text,
@@ -626,8 +626,8 @@ export function playLabel(action, world = null) {
     return `Carry to ${inSentence(action.target)}`;
   return {
     accept: "Accept",
-    guard: "Brace",
-    intercept: "Cover",
+    guard: "Guard",
+    intercept: "Guard",
     attack: "Strike",
     take: "Take",
     drop: "Put down",

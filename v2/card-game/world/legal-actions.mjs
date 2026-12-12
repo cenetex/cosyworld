@@ -65,6 +65,7 @@ import {
 } from "./social.mjs";
 import { isWildernessRoom, rescueGuard, wildernessDoor, wildernessLampWays } from "./wilderness.mjs";
 import { opponentOf, standoffFor } from "./standoffs.mjs";
+import { guardsInFight } from "./company.mjs";
 
 const ids = Object.keys(things);
 const actorIds = [...Object.keys(forest.people), ...packActorIds];
@@ -163,7 +164,7 @@ export function legalActions(s, actor = currentActor(s)) {
   ];
   const lockedByFight = s.standoffs.some((c) => c.location === here);
   if (conflict)
-    out.push(offer("guard", actor, null, null, `${nameOf(actor)} braces.`, [actor]));
+    out.push(offer("guard", actor, null, null, `${nameOf(actor)} stands guard.`, [actor]));
   // A player's Wait after a Wait may become Sleep, never aboard or mid-fight.
   else if (
     !asleep &&
@@ -266,20 +267,26 @@ export function legalActions(s, actor = currentActor(s)) {
       const greet = greeting(s, other, actor, senses);
       out.push(offer("talk", actor, null, other, greet.text, [other]));
     }
-    // In battle, Guard covers another combatant and Strike hits one.
+    // In battle one tap on another combatant guards them if the actor trusts
+    // them and strikes them if not (guardsInFight in company.mjs). The two
+    // who faced off always strike each other.
     if (conflict && Object.hasOwn(conflict.resolve, other)) {
-      out.push(
-        offer(
-          "intercept",
-          actor,
-          null,
-          other,
-          `${nameOf(actor)} covers ${nameOf(other)}.`,
-          [actor, other],
-        ),
-      );
+      const facing =
+        (conflict.challenger === actor && conflict.defender === other) ||
+        (conflict.defender === actor && conflict.challenger === other);
+      if (!facing && guardsInFight(s, actor, other))
+        out.push(
+          offer(
+            "intercept",
+            actor,
+            null,
+            other,
+            `${nameOf(actor)} guards ${nameOf(other)}.`,
+            [other],
+          ),
+        );
       // A sanctuary allows a threat but never an attack.
-      if (!sanctuaries.includes(here)) {
+      else if (!sanctuaries.includes(here)) {
         const { text, label } = strikeWords(activeWeapon(s, actor), nameOf(actor), nameOf(other));
         const attack = offer("attack", actor, null, other, text, [other]);
         if (label) attack.label = label;

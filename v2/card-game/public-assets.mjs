@@ -90,6 +90,7 @@ const files = [
   "world/academy.mjs",
   "world/academy-layout.mjs",
   "world/wilderness.mjs",
+  "world/wilderness-monsters.mjs",
   "world/wilderness-spread.mjs",
   "world/aether.mjs",
   "world/ajax-grave.mjs",

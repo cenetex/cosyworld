@@ -1,3 +1,4 @@
+import { firstTrust } from "./world/company.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { AJAX, aetherShade, ajaxOfferingReceipts, dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, questFactId, placeFactId, questText, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, revealed, wantFact, helpingFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight, humanAvatarIds, ownerWant, recalled } from "./rules.mjs";
 import { locationDaylight, nightLightDescription } from "./daylight.mjs";
@@ -313,7 +314,7 @@ function moodNote(world, id) {
 }
 function favourFact(world, id, among = null) {
   const helpers = Object.entries(world.actors[id].trust)
-    .filter(([other, n]) => n > 0 && (!among || among.includes(other)))
+    .filter(([other, n]) => n > firstTrust(id, other) && (!among || among.includes(other)))
     .map(([other]) => nameOf(other));
   return helpers.length
     ? `Owes a favour to ${helpers.join(" and ")}; willing to share a spare or take a detour with them.`
@@ -606,7 +607,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
               .map(nameOf)
               .join(
                 ", ",
-              )}${conflict.item ? ` over ${nameOf(conflict.item)}` : ""}: ${conflict.guarding[id] ? "braced" : "open stance"}. Brace, guard, strike or wait are available.`,
+              )}${conflict.item ? ` over ${nameOf(conflict.item)}` : ""}: ${conflict.guarding[id] ? "braced" : "open stance"}. Guard, strike or wait are available.`,
           );
         const want = wantHeard(world, played, id, currentActor(world))
           ? stepGoal(world, wantOf(world, id), currentActor(world))
