@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 117,
+  "revision": 118,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -5261,6 +5261,56 @@
       }
     ],
     "acts": [
+      {
+        "id": "act:greek-chorus-of-the-dead",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-aristophanes-frogs-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-aristophanes-frogs-outcome)"
+            },
+            {
+              "op": "atom",
+              "atom": "visited(place=greek-aether-asphodel)"
+            },
+            {
+              "op": "atom",
+              "atom": "visited(place=greek-aether-reeds)"
+            }
+          ]
+        },
+        "words": "greek-story-aristophanes-frogs-heard is set and greek-story-aristophanes-frogs-outcome not chosen yet and the traveler has been to The Asphodel Meadow and the traveler has been to The Aether Reed Beds",
+        "ids": "greek-story-aristophanes-frogs-heard is set and greek-story-aristophanes-frogs-outcome not chosen yet and the traveler has been to greek-aether-asphodel and the traveler has been to greek-aether-reeds",
+        "latch": [
+          "choice_unset(key=greek-story-aristophanes-frogs-outcome)",
+          "flag(key=greek-story-aristophanes-frogs-heard,value=true)",
+          "visited(place=greek-aether-asphodel)",
+          "visited(place=greek-aether-reeds)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-aristophanes-frogs-hear"
+          ],
+          "flag": [
+            "greek-story-aristophanes-frogs-heard"
+          ]
+        },
+        "at": "greek-underworld",
+        "subject": "greek-story-aristophanes-frogs-first",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
       {
         "id": "act:greek-return-water-jar",
         "kind": "act",
@@ -14590,6 +14640,101 @@
         ]
       },
       {
+        "id": "act:greek-frogs-count-the-fare",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "talked(person=greek-story-aristophanes-frogs-first)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice(key=greek-story-aristophanes-frogs-outcome,value=first)"
+            }
+          ]
+        },
+        "words": "the traveler has talked to Aeschylus and greek-story-aristophanes-frogs-outcome chosen as first",
+        "ids": "the traveler has talked to greek-story-aristophanes-frogs-first and greek-story-aristophanes-frogs-outcome chosen as first",
+        "latch": [
+          "choice(key=greek-story-aristophanes-frogs-outcome,value=first)",
+          "talked(person=greek-story-aristophanes-frogs-first)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-aristophanes-frogs-first-answer",
+            "greek-story-aristophanes-frogs-hear"
+          ],
+          "choice": [
+            "greek-story-aristophanes-frogs-outcome=first"
+          ],
+          "flag": [
+            "greek-story-aristophanes-frogs-heard"
+          ],
+          "item": [
+            "greek-jurors-pay"
+          ],
+          "resident": [
+            "greek-story-aristophanes-frogs-second"
+          ]
+        },
+        "at": "greek-underworld",
+        "subject": "greek-story-aristophanes-frogs-second",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-frogs-lead-the-chorus",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "choice(key=greek-story-aristophanes-frogs-outcome,value=second)"
+            }
+          ]
+        },
+        "words": "greek-story-aristophanes-frogs-outcome chosen as second",
+        "ids": "greek-story-aristophanes-frogs-outcome chosen as second",
+        "latch": [
+          "choice(key=greek-story-aristophanes-frogs-outcome,value=second)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-aristophanes-frogs-hear",
+            "greek-story-aristophanes-frogs-second-answer"
+          ],
+          "choice": [
+            "greek-story-aristophanes-frogs-outcome=second"
+          ],
+          "flag": [
+            "greek-story-aristophanes-frogs-heard"
+          ],
+          "item": [
+            "greek-jurors-pay"
+          ],
+          "resident": [
+            "greek-story-aristophanes-frogs-second"
+          ]
+        },
+        "at": "greek-underworld",
+        "subject": "greek-story-aristophanes-frogs-first",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
         "id": "act:greek-story-aristophanes-wasps-set-bowl-aside",
         "kind": "act",
         "cond": {
@@ -21999,6 +22144,7 @@
         ],
         "clearedBy": [],
         "readBy": [
+          "act:greek-chorus-of-the-dead",
           "act:greek-story-aristophanes-frogs-first-answer",
           "act:greek-story-aristophanes-frogs-second-answer",
           "item:greek-story-aristophanes-thesmophoria-object",
@@ -22010,10 +22156,13 @@
           "item:greek-story-aristophanes-frogs-chorus-staff"
         ],
         "acts": [
+          "act:greek-chorus-of-the-dead",
           "act:greek-story-aristophanes-thesmophoria-first-answer",
           "act:greek-story-aristophanes-thesmophoria-second-answer",
           "act:greek-story-aristophanes-frogs-first-answer",
           "act:greek-story-aristophanes-frogs-second-answer",
+          "act:greek-frogs-count-the-fare",
+          "act:greek-frogs-lead-the-chorus",
           "act:greek-story-aristophanes-thesmophoria-dispatch-summons"
         ]
       },
@@ -23576,6 +23725,11 @@
         "place:greek-polynices-hollow",
         "resident:greek-antigone"
       ],
+      "act:greek-chorus-of-the-dead": [
+        "flag:greek-story-aristophanes-frogs-heard",
+        "place:greek-underworld",
+        "resident:greek-story-aristophanes-frogs-first"
+      ],
       "act:greek-cilissa-agrees-to-testify": [
         "flag:greek-areopagus-household-evidence-filed",
         "place:greek-argos-tomb",
@@ -23665,6 +23819,17 @@
         "choice:greek-atreid-response=refusal",
         "place:greek-argive-farm",
         "resident:greek-argive-farm"
+      ],
+      "act:greek-frogs-count-the-fare": [
+        "choice:greek-story-aristophanes-frogs-outcome=first",
+        "place:greek-underworld",
+        "resident:greek-story-aristophanes-frogs-first",
+        "resident:greek-story-aristophanes-frogs-second"
+      ],
+      "act:greek-frogs-lead-the-chorus": [
+        "choice:greek-story-aristophanes-frogs-outcome=second",
+        "place:greek-underworld",
+        "resident:greek-story-aristophanes-frogs-first"
       ],
       "act:greek-furies-welcome-offering": [
         "choice:greek-story-aeschylus-eumenides-outcome=second",
@@ -26300,6 +26465,11 @@
       "class": "latch",
       "words": "greek-story-aristophanes-frogs-outcome chosen as first"
     },
+    "choice(key=greek-story-aristophanes-frogs-outcome,value=second)": {
+      "kind": "choice",
+      "class": "latch",
+      "words": "greek-story-aristophanes-frogs-outcome chosen as second"
+    },
     "choice(key=greek-story-aristophanes-knights-outcome,value=second)": {
       "kind": "choice",
       "class": "latch",
@@ -27465,6 +27635,11 @@
       "class": "latch",
       "words": "the traveler has talked to greek-story-aristophanes-acharnians-first"
     },
+    "talked(person=greek-story-aristophanes-frogs-first)": {
+      "kind": "talked",
+      "class": "latch",
+      "words": "the traveler has talked to greek-story-aristophanes-frogs-first"
+    },
     "talked(person=greek-story-aristophanes-thesmophoria-first)": {
       "kind": "talked",
       "class": "latch",
@@ -27529,6 +27704,16 @@
       "kind": "trusted",
       "class": "live",
       "words": "greek-story-euripides-andromache-first trusts the traveler (level 1)"
+    },
+    "visited(place=greek-aether-asphodel)": {
+      "kind": "visited",
+      "class": "latch",
+      "words": "the traveler has been to greek-aether-asphodel"
+    },
+    "visited(place=greek-aether-reeds)": {
+      "kind": "visited",
+      "class": "latch",
+      "words": "the traveler has been to greek-aether-reeds"
     }
   },
   "conditionKinds": [
@@ -27561,6 +27746,7 @@
     "ship_at",
     "talked",
     "traveler_is",
-    "trusted"
+    "trusted",
+    "visited"
   ]
 }
