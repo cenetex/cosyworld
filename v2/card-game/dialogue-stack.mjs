@@ -830,8 +830,11 @@ export function createDialogueStack({
 
   liveLine.onclick = showLiveChoice;
   let lastTap = -Infinity, lastWasAction = false;
-  // An explicit dialog response ends the gesture that opened it.
-  document.addEventListener("close", () => { lastTap = -Infinity; }, true);
+  // A ferry or wilderness confirmation ends the gesture that opened it.
+  document.addEventListener("close", (event) => {
+    if (event.target.matches("dialog[data-wilderness-spread]"))
+      lastTap = -Infinity;
+  }, true);
   dialogue.addEventListener(
     "click",
     (event) => {
