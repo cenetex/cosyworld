@@ -178,6 +178,16 @@ try {
           .map((frame) => `${frame.querySelector(".card").dataset.card ?? frame.dataset.questId}${frame.hidden ? "" : " shown"}`);
       });
     const held = '#hand .want-frame:not([data-quest-id^="offer:"])';
+    const showInPile = async (page, desired) => {
+      const shown = page.locator(`${held}:not([hidden]) > .want-card`);
+      const count = await page.locator(held).count();
+      for (let i = 0; i <= count && !(await desired.isVisible()); i++) {
+        assert.equal(await shown.count(), 1);
+        await tapCard(shown);
+      }
+      await desired.waitFor();
+      assert.equal(await shown.count(), 1);
+    };
     const openHeld = async (page, t) => {
       await clearSelection(page);
       await selectCard(page, "vale");
@@ -286,14 +296,18 @@ try {
       const { page } = t;
       await page.goto(`${origin}/?table=quest-offers-group-${width}`);
       await t.ready();
-      assert.deepEqual(await pipGroup(page), ["moth shown", "cloth", "offer:moth"], "it is stacked with Pip's things");
+      const cloth = page.locator('#hand [data-card="cloth"]');
+      assert.deepEqual(await pipGroup(page), ["moth shown", "offer:moth"]);
+      assert.equal(await cloth.isVisible(), false);
       await selectCard(page, "moth");
-      assert.deepEqual(await pipGroup(page), ["moth shown", "cloth shown", "offer:moth shown"], "and fans after them");
+      assert.deepEqual(await pipGroup(page), ["moth shown", "offer:moth shown"]);
+      assert.equal(await cloth.isVisible(), true);
       await page.locator('#card-actions [data-action="talk"]').click();
       await page.waitForFunction(
         () => document.querySelector('#hand [data-quest-id="offer:moth"] > .want-card')?.dataset.unrevealed === "false",
       );
-      assert.deepEqual(await pipGroup(page), ["moth shown", "cloth shown", "offer:moth shown"]);
+      assert.deepEqual(await pipGroup(page), ["moth shown", "offer:moth shown"], "turning over never moves the request past the cloth");
+      assert.equal(await cloth.isVisible(), true);
       await t.shot("group-face-up");
       assert.deepEqual(t.errors, []);
       await page.close();
@@ -310,7 +324,8 @@ try {
       await page.goto(`${origin}/?table=quest-offers-covered-${width}`);
       await page.locator('[data-card="vale"]').waitFor({ state: "attached" });
       await t.ready();
-      assert.equal(await page.locator(held).count(), 0, "a remembered quest is not held beside its owner's card");
+      assert.deepEqual(await page.locator(held).evaluateAll(nodes => nodes.map(n => n.dataset.questId)), ["quest:0"],
+        "only the level card is held, without a copy of the remembered request");
       const openPip = async () => {
         await clearSelection(page);
         await page.locator('#hand .quest-fold[data-owner="moth"]').dispatchEvent("click");
@@ -419,7 +434,7 @@ try {
         await selectCard(page, "vale");
         const fold = page.locator("#hand .quest-fold:not([data-owner])");
         if (await fold.isVisible()) await fold.click();
-        await tarot.waitFor();
+        await showInPile(page, tarot);
       };
       await tarot.waitFor({ state: "attached" });
       assert.equal(await tarot.getAttribute("aria-pressed"), "false", "the dealt card waits for a tap");
@@ -554,7 +569,8 @@ try {
       assert(up.length >= 1, "at least one face-up tarot choice");
       for (const quest of up) {
         const card = next.page.locator(`#hand [data-quest-id="${quest.key}"] > .want-card`);
-        await tapCard(card);
+        await showInPile(next.page, card);
+        if (await card.getAttribute("aria-pressed") !== "true") await tapCard(card);
         await next.ready();
         assert.equal(await card.locator(".quest-verb").textContent(), "Choose 1 of 3");
         assert.equal((await card.locator(".quest-level").textContent()).length > 0, true);
@@ -586,8 +602,8 @@ try {
       assert.equal(await t.oneButton(), 0, "a held quest has no Discard");
       assert.equal(
         await page.locator(`${held} > .place-edge`).count(),
-        1,
-        "the quest beneath lies as a stack edge",
+        0,
+        "old saved requests do not add phantom edges to the level card",
       );
       await t.layout();
       await t.shot("stacked");
@@ -639,7 +655,7 @@ try {
       const go = async (id, kind = null) => {
         await clearSelection(page);
         for (const one of [id].flat()) await selectCard(page, one);
-        await page.locator(`#card-actions ${kind ? `[data-action="${kind}"]` : ".card-primary"}`).click();
+        await readyActionButton(page, kind).click();
         await t.ready();
       };
       await page.goto(`${origin}/?table=quest-offers-place-${width}`);
@@ -656,20 +672,26 @@ try {
       assert.doesNotMatch(await surfaces(page), /\bfigs\b/iu);
       await card.scrollIntoViewIfNeeded();
       await t.shot("place-card-down");
-      await page.locator('#card-actions [data-action="wait"]').click();
-      await t.ready();
+      await go(gate, "wait");
       assert.equal(await fold.getAttribute("data-face"), "up", "a play there turns it");
       await tapCard(card);
-      const words = "The Hillside Sanctuary asks for the Dried Figs back, which lies at the Theban Palace Forecourt";
+      const words = "Bring the Dried Figs from the Theban Palace Forecourt back to the Hillside Sanctuary";
       assert.equal(await page.locator(".action-beat-text").textContent(), words);
       assert.equal(await card.getAttribute("aria-label"), words);
-      assert.equal(await t.oneButton(), 0);
+      const help = readyActionButton(page, "assist");
+      await help.waitFor();
+      assert.equal(await t.oneButton(), 1);
+      assert.equal(await help.textContent(), "Tap to help The Hillside Sanctuary");
       await t.shot("place-card-up");
+      await help.click();
+      await t.ready();
+      assert.equal((await t.state()).actors.vale.levelQuest.assist.source, gate);
       await go("greek-palace");
       await go("greek-figs", "take");
       await go(gate);
       await go(["greek-figs", gate], "drop");
       const met = await t.state();
+      assert.equal(met.actors.vale.arcana.questCount, 2);
       assert.deepEqual(met.placeMet, { [gate]: ["greek-figs"] });
       assert.equal(cardLevel(met, gate), 2, "laying the thing back levels the place");
       assert.equal(met.log.filter((e) => e.verb === "want_met" && e.actorId === "vale" && e.ownerId === gate).length, 1);

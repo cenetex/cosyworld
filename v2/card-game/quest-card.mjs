@@ -162,12 +162,6 @@ const SPOKEN = {
   kind: kindOf,
   drink: (id) => consumable(id) === "drink",
 };
-const lies = ({ lies, actor }, known) =>
-  lies === actor
-    ? "which you carry"
-    : places[lies]
-      ? `which lies ${known(lies) ? `at ${theName(lies)}` : UNKNOWN.place}`
-      : `which ${known(lies) ? nameOf(lies) : "someone"} carries`;
 export function offerWords(quest, known = () => true) {
   const who = nameOf(quest.offer),
     from = quest.heardFrom,
@@ -178,9 +172,14 @@ export function offerWords(quest, known = () => true) {
     return questCaption(quest, false, null, known);
   if (quest.completed) return `${nameOf(quest.completed.by)} called the ship for ${who}`;
   if (quest.lies) {
-    const [item] = quest.step.items,
-      place = theName(quest.offer);
-    return `${place[0].toUpperCase()}${place.slice(1)} asks for ${known(item) ? theName(item) : UNKNOWN.item} back, ${lies(quest, known)}`;
+    const [item] = quest.step.items;
+    const thing = known(item) ? theName(item) : UNKNOWN.item;
+    const home = known(quest.offer) ? theName(quest.offer) : UNKNOWN.place;
+    if (quest.lies === quest.actor) return `Return ${thing} to ${home}`;
+    const where = places[quest.lies]
+      ? known(quest.lies) ? theName(quest.lies) : UNKNOWN.place
+      : known(quest.lies) ? nameOf(quest.lies) : UNKNOWN.person;
+    return `Bring ${thing} from ${where} back to ${home}`;
   }
   if (
     said.kind === "item" &&

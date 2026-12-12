@@ -74,6 +74,13 @@ describe("the primary level card", () => {
     expect(playerQuestCards(act(helping, { key: aside.action.key }))).toEqual([root]);
   });
 
+  it("asks for a delivery back to its own place and conceals unknown names", () => {
+    const q = { offer: "greek-sanctuary", step: { items: ["greek-figs"] }, actor: "vale", lies: "greek-palace" };
+    expect(offerWords(q)).toBe("Bring the Dried Figs from the Theban Palace Forecourt back to the Hillside Sanctuary");
+    expect(offerWords(q, () => false)).not.toMatch(/Figs|Forecourt|Sanctuary/u);
+    expect(offerWords({ ...q, lies: "vale" })).toBe("Return the Dried Figs to the Hillside Sanctuary");
+  });
+
   it("offers Wait when the last seal unlocks a destination already reached", () => {
     const s = atPond(2);
     s.actors.vale.levelQuest = { level: 2, since: 0, target: "pond", earned: [] };

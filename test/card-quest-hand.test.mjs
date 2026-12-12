@@ -39,7 +39,9 @@ describe("the quest card behind a resident", () => {
     let s = gathered();
     const table = () => tableQuests(s, "vale", ["vale", "moth", "keeper"]);
     expect(table()).toEqual([{ id: "offer:moth", owner: "moth", quest: null }]);
+    const down = besideOwners(["vale", "lamp", "moth", "cloth", "keeper"], table(), s);
     s = talk(s, "moth");
+    expect(besideOwners(["vale", "lamp", "moth", "cloth", "keeper"], table(), s)).toEqual(down);
     expect(table()).toMatchObject([
       {
         id: "offer:moth",
