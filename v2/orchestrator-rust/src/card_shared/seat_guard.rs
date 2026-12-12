@@ -3,7 +3,7 @@
 const INVALID: &str = "Choose an available play.";
 const CLAIMED: &str = "That avatar has just been claimed.";
 const ABSENT: &str = "Enter the room before playing.";
-const FULL: &str = "The room filled just now. Wait for a place.";
+pub(super) const FULL: &str = "The room filled just now. Wait for a place.";
 const ROOM_LIMIT: usize = 4;
 
 pub(super) enum SeatAction {

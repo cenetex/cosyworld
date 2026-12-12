@@ -1,3 +1,4 @@
+import { botToken, discordWorld } from "./discord-world-fixture.mjs";
 import assert from "node:assert/strict";
 import {
   clearSelection,
@@ -26,6 +27,7 @@ import {
 } from "../card-game/world.mjs";
 import { enableMotives } from "../card-game/motives.mjs";
 import { humanAvatars } from "../card-game/human-cast.mjs";
+import { chanceLine } from "../card-game/voice-chance.mjs";
 import { currentScene, backdrop } from "../card-game/scene.mjs";
 import { preferredLocations } from "../card-game/preferred-locations.mjs";
 import coreLocations from "../card-game/assets/staging/core.json" with { type: "json" };
@@ -49,6 +51,35 @@ function speakerOf(input) {
   return (
     system.content.match(/^You are (?:the |a |an )?([^,.\n]+)/iu)?.[1] ?? null
   );
+}
+// A fresh managed room requests waking thoughts, memories and a check
+// for facts carried by speech alongside its regular conversation turns.
+function fixtureForNarrative(input, direction, prompt) {
+  if (prompt.includes("State: waking") && prompt.includes("What is your first waking thought?"))
+    return "I am awake.";
+  if (/^(?:Recall this place|Write one short first-person memory paragraph per place)/u.test(direction)) {
+    const { places } = JSON.parse(input.messages.at(-1).content);
+    return JSON.stringify(Object.fromEntries(
+      places.map(({ id, name }) => [id, "I remembered " + name + "."]),
+    ));
+  }
+  if (direction.startsWith("Decide whether the reply communicates the fact to the listener.")) {
+    const { fact, reply } = JSON.parse(input.messages.at(-1).content);
+    const conveys = reply.includes(fact);
+    return JSON.stringify({ conveys, evidence: conveys ? fact : "" });
+  }
+  return null;
+}
+// Ordinary lines only sometimes get a hosted voice. Choose a Vale
+// reply eligible under the actual rule so both readers can test playback.
+function fixtureLine(input, fact) {
+  const say = (n) => (fact ? fact + " " : "") + "I pause for " + n + " quiet breaths.";
+  if (speakerOf(input) !== "Vale") return say(requests.length);
+  for (let n = 0; n < 1000; n++) {
+    const text = say(requests.length * 1000 + n);
+    if (chanceLine("vale", text)) return text;
+  }
+  assert.fail("No voiced fixture line found for Vale.");
 }
 const provider = createServer(async (req, res) => {
   let body = "";
@@ -88,6 +119,7 @@ const provider = createServer(async (req, res) => {
   // Other parts keep "Current scene:" and a cue.
   const prompt = input.messages.map((message) => message.content).join("\n");
   const direction = input.messages[0].content;
+  const auxiliary = fixtureForNarrative(input, direction, prompt);
   const reflection = input.messages.map(({ role }) => role).join(",") === "system,user,assistant,user" &&
     direction.startsWith("You are ") && !speakerOf(input) &&
     input.messages[1].content === "…" && input.messages[3].content === "…" &&
@@ -96,8 +128,8 @@ const provider = createServer(async (req, res) => {
   const expression = direction.startsWith("My next reply contains two to five of these symbols only:")
     ? "👋✨" : movement ? `${movement} tilts their head.` : null;
   assert.equal(typeof input.messages.at(-1).content, "string");
-  if (!expression && !reflection) assert.match(prompt, /Current scene:|^You are .+ Reply with only what you say aloud\./mu);
-  if (!speakerOf(input) && !expression && !reflection)
+  if (!auxiliary && !expression && !reflection) assert.match(prompt, /Current scene:|^You are .+ Reply with only what you say aloud\./mu);
+  if (!auxiliary && !speakerOf(input) && !expression && !reflection)
     assert.match(input.messages.at(-1).content.trim(), /:$/u);
   timing.replied = Date.now();
   // A recorded fact the speaker may mention (for example, telling a resident
@@ -107,9 +139,9 @@ const provider = createServer(async (req, res) => {
   )?.[1];
   // A place's caption is impersonal: the validator refuses "I" there.
   const caption = /^An atmospheric caption/u.test(input.messages[0].content);
-  const content = expression || (reflection ? "I remember this quiet moment." : caption
+  const content = auxiliary || expression || (reflection ? "I remember this quiet moment." : caption
     ? `The air holds still for ${requests.length} quiet breaths.`
-    : `${fact ? `${fact} ` : ""}I pause for ${requests.length} quiet breaths.`);
+    : fixtureLine(input, fact));
   replies.set(input, content);
   res.writeHead(200, { "Content-Type": "application/json" });
   res.end(
@@ -125,6 +157,7 @@ const port = Number(process.env.COSYWORLD_SHARED_SMOKE_PORT || 4183);
 const origin = `http://localhost:${port}`;
 const env = {
   ...process.env,
+  COSYWORLD_BOT_TOKEN: botToken,
   COSYWORLD_PRIMARY_GAME: "cards",
   COSYWORLD_V2_ADDR: `127.0.0.1:${port}`,
   COSYWORLD_V2_EVENT_DB_PATH: join(dir, "events.sqlite"),
@@ -566,41 +599,54 @@ try {
     );
   }
   const [vale, mara, , , , rue] = pages;
+  worldId = await discordWorld(origin);
+  async function joinRanked(page) {
+    await page.goto(origin + "/?world=" + worldId);
+    await page.locator('#lobby-worlds[aria-pressed="true"]').waitFor();
+    await page.locator("#lobby-play").click();
+    await page.waitForURL(/\?world=[^&]+$/);
+    await page.locator("#toolbar-menu-button").waitFor();
+  }
   await vale.reload();
-  await vale.locator("#toolbar-menu-button").click();
-  await vale.locator("#shared-worlds-button").click();
-  await vale
-    .getByRole("button", { name: "Share this world", exact: true })
-    .click();
-  await until(
-    async () => Boolean(new URL(vale.url()).searchParams.get("world")),
-    "share keeps the current game",
-  );
-  worldId = new URL(vale.url()).searchParams.get("world");
-  // A new passkey has found only Vale (#1936), and sharing made the table. This smoke seats the whole
-  // cast, so every passkey here counts every avatar as found, as the
-  // grandfather pass does for passkeys in an existing store.
-  const store = new DatabaseSync(join(dir, "events.sqlite"));
-  store.exec("PRAGMA busy_timeout = 5000");
-  store.exec(
-    "INSERT OR IGNORE INTO card_unlocks(user, actor) SELECT u.id, a.n FROM auth_users u, (WITH RECURSIVE r(n) AS (SELECT 0 UNION ALL SELECT n + 1 FROM r WHERE n < 7) SELECT n FROM r) a",
-  );
-  assert.equal(
-    store.prepare("SELECT count(*) AS n FROM card_unlocks").get().n,
-    pages.length * 8,
-  );
-  store.close();
-  const shared = await snapshot(vale);
-  assert.equal(shared.actor, "vale");
-  assert.equal(shared.world.turn, seed.turn);
+  await joinRanked(vale);
+  assert.equal(new URL(vale.url()).searchParams.get("world"), worldId);
+  console.log("Vale has a managed seat with a fresh passkey.");
+  const initial = await snapshot(vale);
+  assert.equal(initial.mode, "worlds");
+  assert.equal(initial.actor, "vale");
+  assert.equal(initial.world.actors.vale.place, "attic");
+  assert.equal(initial.world.turn, initial.world.began);
+  const local = await vale.evaluate(() => localStorage.getItem("cosyworld.reflected-shore.v1"));
+  assert(local, "the separate local run remains on this device");
+  // While unclaimed these residents can pick up their own belongings.
+  // Seat the cast before anyone plays so every home starts untouched.
+  for (let i = 1; i < 8; i++) {
+    // Fresh accounts automatically take distinct seats in this room.
+    await joinRanked(pages[i]);
+    assert.equal(new URL(pages[i].url()).searchParams.get("world"), worldId);
+    await pages[i].locator("#shared-lobby").waitFor({ state: "hidden" });
+    await pages[i].locator("#stage").waitFor({ state: "visible" });
+    const home = await snapshot(pages[i]);
+    const avatar = avatarOf(names[i]);
+    assert.equal(home.actor, names[i]);
+    assert.equal(home.world.items[avatar.item.id].holder, avatar.home.id);
+    assert(
+      !home.exits.includes(home.world.doors[avatar.home.id]),
+      "new avatars start with a closed home door",
+    );
+  }
+  assert.equal((await snapshot(vale)).claimed.filter(Boolean).length, 8);
+  console.log("Eight fresh passkeys claimed distinct characters in the same room.");
+  // Reach the pond using server actions. The local save already there must
+  // never be the source of a ranked room or its progress.
+  await idle(vale);
+  await hold(vale, null);
+  await perform(vale, "move", "pond");
+  const shared = await hold(vale, "lamp");
   assert.equal(shared.world.actors.vale.place, "pond");
-  assert.deepEqual(shared.world.items.lamp, seed.items.lamp);
-  assert.deepEqual(shared.world.actors.vale.want, seed.actors.vale.want);
-  assert.equal(shared.world.actors.vale.xp, seed.actors.vale.xp);
-  assert.deepEqual(shared.world.life.actors.vale, seed.life.actors.vale);
-  assert.deepEqual(shared.world.memories.vale, seed.memories.vale);
-  assert.deepEqual(shared.world.opening, seed.opening);
-  assert.deepEqual(shared.world.log.slice(0, seed.log.length), seed.log);
+  assert.equal(shared.world.items.lamp.holder, "vale");
+  assert.equal(shared.world.actors.vale.heldItem, "lamp");
+  assert(shared.world.turn > initial.world.turn);
   assert(
     shared.world.actors.moth &&
       shared.world.actors.keeper &&
@@ -610,12 +656,13 @@ try {
     shared.world.actors["greek-antigone"] &&
       shared.world.items["greek-water-jar"],
   );
-  for (const [id, pack] of Object.entries(seed.packs)) {
-    // Sharing gives the world a run, so a pack with specials draws them (#1622).
-    const sharedPack = { ...shared.world.packs[id] };
-    if (!("specials" in pack)) delete sharedPack.specials;
-    assert.deepEqual(sharedPack, pack);
-  }
+  for (const id of Object.keys(seed.packs)) assert(shared.world.packs[id], id);
+  // The setup walk used the server command route. Reopen the browser
+  // at that committed scene before testing the dialogue reader.
+  await vale.reload();
+  await wake(vale);
+  for (const id of ["moth", "station"]) await revealCard(vale, id);
+  await clearSelection(vale);
   await vale.locator("#stage").waitFor({ state: "visible" });
   const pondBackdrop = await vale.evaluate(async () =>
     (await import("/card-game/images.mjs")).imageUrl("./assets/pond.png"),
@@ -638,9 +685,15 @@ try {
     "the original station remains connected",
   );
   await wake(vale);
+  // Unlike an imported save the walk has a live arrival exchange.
+  // Read through its last line before testing the next two-speaker Talk.
+  const arrival = shared.history.find((scene) => scene.room === "pond");
+  await readSharedLine(vale, arrival.lines.at(-1).text, true);
+  console.log("Vale reached the pond and finished reading the arrival.");
   const requestStart = requests.length;
   await selectCard(vale, "moth");
   await readyActionButton(vale, "talk").click();
+  await vale.keyboard.press("Escape");
   // Read Vale's line, then continue to Pip's answer in the same play.
   await expectSharedReveal(vale, requestStart, "Vale");
   await vale.locator('#dialogue-advance[data-revealing="false"][aria-label="Continue to the next beat"]').click();
@@ -659,7 +712,7 @@ try {
     "a tap at live keeps the current beat",
   );
   await until(
-    async () => (await snapshot(vale)).world.turn > seed.turn,
+    async () => (await snapshot(vale)).world.turn > shared.world.turn,
     "the original Talk button submits a shared play",
   );
   await idle(vale);
@@ -676,39 +729,7 @@ try {
     ["vale", "moth"],
   );
   assert.equal((await hold(vale, null)).world.items.lamp.lit, false);
-  for (let i = 1; i < 8; i++) {
-    // A friend's link opens ☰ on the person's own table with this world as
-    // a slot; each tap of its "+" offers the next avatar that may go there,
-    // and Bring moves the offered one there (#1877, #1891, 2eb54805e).
-    await pages[i].goto(`${origin}/?world=${worldId}`);
-    const slot = pages[i].locator(`.world-slot[data-slot="${worldId}"]`);
-    const offered = pages[i].locator(".dialogue > .action-panel");
-    await until(async () => {
-      const shown = (await offered.count())
-        ? await offered.first().getAttribute("data-avatar")
-        : null;
-      if (shown === names[i]) return true;
-      await slot.locator(".seat-open").click({ timeout: 2000 });
-      return false;
-    }, `"+" offers ${names[i]}`);
-    await pages[i].locator("#avatar-bring").click();
-    await Promise.all([
-      pages[i].waitForURL(`${origin}/?world=${worldId}`),
-      pages[i].locator('#avatar-bring[data-revealing="false"]').click(),
-    ]);
-    await pages[i].locator("#shared-lobby").waitFor({ state: "hidden" });
-    await pages[i].locator("#stage").waitFor({ state: "visible" });
-    const home = await snapshot(pages[i]);
-    const avatar = avatarOf(names[i]);
-    assert.equal(home.actor, names[i]);
-    assert.equal(home.world.items[avatar.item.id].holder, avatar.home.id);
-    assert(
-      !home.exits.includes(home.world.doors[avatar.home.id]),
-      "new avatars start with a closed home door",
-    );
-    await wake(pages[i]);
-  }
-  assert.equal((await snapshot(vale)).claimed.filter(Boolean).length, 8);
+  for (const page of pages.slice(1)) await wake(page);
   const ownAvatarFirst = async (page) => {
     const state = await snapshot(page);
     const ids = await page
@@ -1308,7 +1329,7 @@ try {
     );
   }
   console.log(
-    "Shared original world: progressed save, eight passkeys, original pond/station/attic, NPCs, packs, quests (wants), room capacity, shared speech, item handoff, nudge, restart, desktop and phone passed.",
+    "Shared managed world: independent local save, eight passkeys, original pond/station/attic, NPCs, packs, quests (wants), room capacity, shared speech, item handoff, nudge, restart, desktop and phone passed.",
   );
 } catch (error) {
   console.error(error);

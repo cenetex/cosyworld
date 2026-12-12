@@ -14,8 +14,7 @@ import { worldName } from "../card-game/world-name.mjs";
 // a second tap arms it for the owner's Free. "+" offers your
 // avatar in the beat. A friend's world shows while your avatar sits
 // there; Leave releases it and keeps its level. A world nobody is in has
-// closed on the server and is not listed; + New world starts a fresh one
-// for the chosen avatar.
+// closed on the server and is not listed.
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
@@ -289,6 +288,7 @@ try {
     await page.evaluate(() => localStorage.removeItem("cosyworld.playing"));
     await page.goto(origin);
     await page.locator("#toolbar-menu-button").click();
+    await menu.locator(".private-label").click();
     await menu.locator('.world-slot[data-slot="spare"]').waitFor();
     assert.equal(
       await menu.locator('.world-slot[data-current="true"]').count(),
@@ -296,15 +296,8 @@ try {
     );
     assert.doesNotMatch(await menu.innerText(), /on this device/);
     assert.equal(await page.locator("#new-game").getAttribute("hidden"), null);
-    // + New world starts a fresh world for the card's avatar in no world.
-    const fresh = menu.locator("#avatar-new-world");
-    assert.equal(await fresh.innerText(), "+ New world");
-    const plus = menu.locator('.world-slot[data-slot="spare"] .seat-open');
-    await plus.click();
-    await plus.click();
-    assert.equal(await card.getAttribute("data-avatar"), "rue");
-    await Promise.all([page.waitForURL(/\?world=fresh$/), fresh.click()]);
-    assert.deepEqual(commands.splice(0), [["new", { avatar: "rue" }]]);
+    assert.equal(await menu.locator("#avatar-new-world").count(), 0);
+    assert.deepEqual(commands.splice(0), [], "viewing private saves never creates a world");
     nudgeReady = true;
     await page.goto(`${origin}/?world=here`);
     await page.waitForFunction(() => document.body.inert === false);
@@ -327,7 +320,7 @@ try {
     await page.close();
   }
   console.log(
-    "World slots: entered avatars and +, colour is presence, the card, armed with its actions, + offers a move, Leave, and + New world for the card's avatar, at 390 and 1440.",
+    "World slots: entered avatars and +, colour is presence, the card, armed with its actions, + offers a move, Leave, and private saves, at 390 and 1440.",
   );
 } finally {
   await browser.close();

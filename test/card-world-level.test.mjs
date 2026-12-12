@@ -14,7 +14,7 @@ import {
   worldPoints,
 } from "../v2/card-game/world-level.mjs";
 import { rankOf } from "../v2/card-game/level-tiers.mjs";
-import { rankXp } from "../v2/card-game/want.mjs";
+import { levelOf, rankXp } from "../v2/card-game/want.mjs";
 
 const memoryStorage = () => {
   const data = new Map();
@@ -64,6 +64,33 @@ test("the level is the same for the same world, local or shared", () => {
   }).world;
   assert.equal(worldPoints(view), worldPoints(world));
   assert.equal(worldPoints(view), 5);
+});
+
+test("the room opens at its actual level after the simulated history", () => {
+  const result = dispatchShared({ op: "create", save: null, seed: 11, history: true });
+  assert.equal(result.initialLevel, worldLevel(result.world).level);
+  assert.ok(result.initialLevel > 1);
+  assert.equal(result.world.initialLevel, undefined);
+});
+
+test("only successful shared plays return scores, computed by the rules", () => {
+  const world = dispatchShared({ op: "create", seed: 7 }).world;
+  const request = { world, actor: "vale", claimed: ["vale"], present: ["vale"] };
+  const view = dispatchShared({ ...request, op: "view" });
+  assert.equal(view.scores, undefined);
+  const action = view.actions.find((a) => a.kind === "wait" && !a.sleep);
+  const scores = { player: 9999, world: 9999 };
+  const result = dispatchShared({ ...request, op: "play", action, scores });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.scores, {
+    before: levelOf(world, "vale"),
+    player: levelOf(result.world, "vale"),
+    world: worldLevel(result.world).level,
+  });
+  assert.equal(result.world.scores, undefined);
+  const invalid = dispatchShared({ ...request, op: "play", action: "forged", scores });
+  assert.equal(invalid.ok, false);
+  assert.equal(invalid.scores, undefined);
 });
 
 test("resident levels gained and ways opened count; players do not", () => {

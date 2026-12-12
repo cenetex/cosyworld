@@ -1,7 +1,6 @@
 use super::{
     super::store::{create, sql_error, Result},
-    actor_id, admit, bindings, blocking, db, floor, is_infrastructure_error, leave, now, reply,
-    store, turn, writer, World,
+    actor_id, admit, bindings, blocking, db, floor, now, reply, store, turn, writer, World,
 };
 use crate::AppState;
 use axum::{
@@ -15,9 +14,8 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 const OWNER: &str = "discord-guild:";
-pub(super) const IDLE_MS: i64 = 30 * 60_000;
 
-fn owner(guild: &str) -> Result<String> {
+pub(super) fn owner(guild: &str) -> Result<String> {
     if (15..=20).contains(&guild.len()) && guild.bytes().all(|b| b.is_ascii_digit()) {
         Ok(format!("{OWNER}{guild}"))
     } else {
@@ -42,60 +40,56 @@ pub(super) fn unbind(c: &Connection, id: &str, w: &World, a: usize) -> Result<()
     bindings::free(c, id, a)
 }
 
-pub(in crate::card_shared) fn idle_due(c: &Connection, id: &str, u: &str, t: i64) -> Result<bool> {
-    if !owned(c, id)? {
-        return Ok(false);
-    }
-    c.query_row(
-        "SELECT EXISTS(SELECT 1 FROM card_members WHERE world=? AND user<>? AND seen<?)",
-        params![id, u, t - IDLE_MS],
-        |r| r.get(0),
+fn register(c: &Connection, id: &str, level: i64) -> Result<()> {
+    c.execute(
+        "INSERT INTO card_rooms(world,mode) VALUES(?,'worlds')",
+        [id],
     )
-    .map_err(sql_error)
+    .map_err(sql_error)?;
+    c.execute(
+        "INSERT INTO card_world_scores(world,level) VALUES(?,?)",
+        params![id, level],
+    )
+    .map_err(sql_error)?;
+    Ok(())
 }
 
-pub(super) fn free_idle(
-    c: &Connection,
-    id: &str,
-    w: &mut World,
-    but: &str,
-    time: i64,
-) -> Result<()> {
-    if !owned(c, id)? {
-        return Ok(());
-    }
-    let idle = {
-        let mut q = c
-            .prepare("SELECT actor FROM card_members WHERE world=? AND user<>? AND seen<?")
-            .map_err(sql_error)?;
-        let seats = q
-            .query_map(params![id, but, time - IDLE_MS], |r| r.get::<_, usize>(0))
-            .map_err(sql_error)?
-            .collect::<std::result::Result<Vec<_>, _>>()
-            .map_err(sql_error)?;
-        seats
-    };
-    for a in idle.into_iter().filter(|a| *a < 8) {
-        if w.claimed[a] == 1 {
-            let mut left = w.clone();
-            match store::guard(c, || leave(c, id, &mut left, a, "release", time)) {
-                Ok(()) => *w = left,
-                Err(e) if is_infrastructure_error(&e) => return Err(e),
-                Err(_) => continue,
-            }
+fn migrate_seats(c: &Connection, id: &str, w: &mut World, t: i64) -> Result<()> {
+    // An account may already have claimed the same character through another server's link.
+    // Honor that claim and release only the duplicate seat, keeping the character in place.
+    for a in 0..w.claimed.len() {
+        if w.claimed[a] != 1 {
+            continue;
         }
-        c.execute(
-            "DELETE FROM card_members WHERE world=? AND actor=?",
-            params![id, a],
-        )
-        .map_err(sql_error)?;
-        unbind(c, id, w, a)?;
+        let inserted = c
+            .execute(
+                "INSERT INTO card_room_claims(world,actor,user,expires)
+             SELECT world,actor,user,? FROM card_members WHERE world=? AND actor=?
+             ON CONFLICT(user,actor) DO NOTHING",
+                params![t + super::lobby::DAY, id, a],
+            )
+            .map_err(sql_error)?;
+        if inserted == 0 {
+            store::silence_working(c, id, Some(a), t)?;
+            super::leave(c, id, w, a, "release", t)?;
+            unbind(c, id, w, a)?;
+        }
     }
     Ok(())
 }
 
 pub(super) fn ensure(c: &Connection, guild: &str, time: i64) -> Result<String> {
     let owner = owner(guild)?;
+    let installed: bool = c
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM card_discord_installs WHERE owner=?)",
+            [&owner],
+            |r| r.get(0),
+        )
+        .map_err(sql_error)?;
+    if !installed {
+        return Err("Install the app on this Discord server first.".into());
+    }
     let live = {
         let mut q = c
             .prepare(
@@ -112,14 +106,23 @@ pub(super) fn ensure(c: &Connection, guild: &str, time: i64) -> Result<String> {
     };
     for id in live {
         if !floor::retire(c, &id, time)? {
+            if !super::installs::active(c, &id)? {
+                let mut w = store::world(c, &id, time)?;
+                let level = super::super::engine::reduce(w.request("level", 0))?["level"]
+                    .as_i64()
+                    .ok_or("Missing Discord world level.")?;
+                register(c, &id, level)?;
+                migrate_seats(c, &id, &mut w, time)?;
+            }
             return Ok(id);
         }
     }
     let id = crate::random_hex(24);
     let seed = super::super::full_world::run_seed(&id);
-    let w = super::with_history(seed, &Value::Null)?;
+    let (w, level) = super::with_history(seed, &Value::Null)?;
     create(c, &id, &owner, time)?;
     store::seed(c, &id, &w, "discord-guild-world", time)?;
+    register(c, &id, level)?;
     Ok(id)
 }
 
@@ -129,7 +132,7 @@ pub(super) struct Ensure {
     guild: String,
 }
 
-fn authorized(h: &HeaderMap) -> bool {
+pub(super) fn authorized(h: &HeaderMap) -> bool {
     let token = std::env::var("COSYWORLD_BOT_TOKEN").ok();
     let expected = token.as_deref().filter(|token| token.len() >= 32);
     crate::moderation::moderation_authorized_token(expected, h)
@@ -267,8 +270,9 @@ mod tests {
     fn open() -> (std::path::PathBuf, Connection) {
         let path =
             std::env::temp_dir().join(format!("card-guild-{}.sqlite", crate::random_hex(12)));
-        let c = tables::open(&path).unwrap();
+        let mut c = tables::open(&path).unwrap();
         store::schema(&c).unwrap();
+        super::super::installs::fixture(&mut c, &[GUILD, "100000000000000002"]).unwrap();
         (path, c)
     }
     fn op(op: &str, avatar: Option<&str>) -> Command {
@@ -303,37 +307,21 @@ mod tests {
     }
 
     #[test]
-    fn an_empty_server_world_stays_and_a_released_seat_is_free() {
+    fn a_guild_waits_for_installation_and_ignores_direct_claims() {
         let (_, c) = open();
+        assert!(ensure(&c, "100000000000000099", T).is_err());
         let id = ensure(&c, GUILD, T).unwrap();
-        play(&c, &id, "ann", &op("claim", Some("mara")), T).unwrap();
-        let taken = play(&c, &id, "bob", &op("claim", Some("mara")), T).unwrap_err();
-        assert_eq!(taken, "That avatar belongs to someone else in this world.");
-        play(&c, &id, "ann", &op("release", None), T + 1).unwrap();
-        assert!(retire::open(&c, &id).is_ok());
+        assert!(play(&c, &id, "ann", &op("claim", Some("mara")), T).is_err());
         assert!(retire::pending(&c, &owner(GUILD).unwrap())
             .unwrap()
             .is_empty());
         assert!(!retire::if_empty(&c, &id, &owner(GUILD).unwrap(), T + 2).unwrap());
-        play(&c, &id, "bob", &op("claim", Some("mara")), T + 3).unwrap();
         assert_eq!(ensure(&c, GUILD, T + 4).unwrap(), id);
-        assert!(!owned(&c, "none").unwrap());
     }
 
     fn seat(c: &Connection, id: &str, user: &str) -> Option<usize> {
         bindings::mine(c, id, user).unwrap()
     }
-    fn kept(c: &Connection, id: &str, time: i64) -> (Value, Vec<String>, Value) {
-        let game = store::world(c, id, time).unwrap().game;
-        let items = game["items"].as_object().unwrap().iter();
-        let held = items.filter(|(_, item)| item["holder"] == "mara");
-        (
-            game["actors"]["mara"]["place"].clone(),
-            held.map(|(id, _)| id.clone()).collect(),
-            game["turn"].clone(),
-        )
-    }
-
     #[test]
     fn a_guild_world_begins_with_history() {
         let (_, c) = open();
@@ -344,23 +332,55 @@ mod tests {
     }
 
     #[test]
-    fn an_idle_seat_in_a_server_world_frees_itself_and_nothing_else_moves() {
+    fn existing_guild_and_its_player_survive_the_upgrade_once() {
         let (_, c) = open();
-        let id = ensure(&c, GUILD, T).unwrap();
+        let id = "a".repeat(48);
+        create(&c, &id, "old", T).unwrap();
+        store::seed(&c, &id, &World::create(None).unwrap(), "old-save", T).unwrap();
         play(&c, &id, "ann", &op("claim", Some("mara")), T).unwrap();
-        play(&c, &id, "ann", &op("leave", None), T + 1).unwrap();
-        play(&c, &id, "bob", &op("claim", Some("ash")), T + 1000).unwrap();
-        assert!(seat(&c, &id, "ann").is_some());
-        let before = kept(&c, &id, T + 1000);
-        play(&c, &id, "bob", &op("heartbeat", None), T + IDLE_MS).unwrap();
-        assert_eq!(seat(&c, &id, "ann"), None);
-        assert_eq!(tables::member(&c, &id, "ann").unwrap(), None);
-        let after = T + 3 * IDLE_MS;
-        assert_eq!(kept(&c, &id, after), before);
-        let alone = play(&c, &id, "bob", &op("heartbeat", None), after).unwrap();
-        assert_eq!(alone["actor"], "ash");
-        play(&c, &id, "ann", &op("claim", Some("mara")), after + 1).unwrap();
-        assert!(seat(&c, &id, "ann").is_some() && seat(&c, &id, "bob").is_some());
+        c.execute(
+            "UPDATE card_tables SET owner=? WHERE id=?",
+            params![owner(GUILD).unwrap(), id],
+        )
+        .unwrap();
+        assert_eq!(ensure(&c, GUILD, T + 1).unwrap(), id);
+        assert_eq!(ensure(&c, GUILD, T + 2).unwrap(), id);
+        assert_eq!(
+            super::super::lobby::deadline(&c, &id, "ann").unwrap(),
+            Some(T + 1 + super::super::lobby::DAY)
+        );
+        assert_eq!(
+            play(&c, &id, "ann", &op("heartbeat", None), T + 3_600_000).unwrap()["actor"],
+            "mara"
+        );
+    }
+
+    #[test]
+    fn a_duplicate_legacy_seat_cannot_block_the_rest_of_its_guild() {
+        let (_, c) = open();
+        let mut ids = vec![];
+        for (i, guild) in [GUILD, "100000000000000002"].into_iter().enumerate() {
+            let id = format!("{i:048}");
+            create(&c, &id, "old", T).unwrap();
+            store::seed(&c, &id, &World::create(None).unwrap(), "old-save", T).unwrap();
+            play(&c, &id, "ann", &op("claim", Some("vale")), T).unwrap();
+            if i == 1 {
+                play(&c, &id, "bob", &op("claim", Some("mara")), T).unwrap();
+            }
+            c.execute(
+                "UPDATE card_tables SET owner=? WHERE id=?",
+                params![owner(guild).unwrap(), id],
+            )
+            .unwrap();
+            assert_eq!(ensure(&c, guild, T + 1).unwrap(), id);
+            ids.push(id);
+        }
+        assert!(seat(&c, &ids[0], "ann").is_some());
+        assert!(seat(&c, &ids[1], "ann").is_none());
+        assert!(seat(&c, &ids[1], "bob").is_some());
+        let w = store::world(&c, &ids[1], T + 2).unwrap();
+        assert_eq!(w.claimed[super::super::actor_index("vale").unwrap()], 0);
+        assert_eq!(w.game["actors"]["vale"]["place"], "attic");
     }
 
     #[test]
@@ -370,7 +390,7 @@ mod tests {
         create(&c, &id, "ann", T).unwrap();
         store::seed(&c, &id, &World::create(None).unwrap(), "test-create", T).unwrap();
         play(&c, &id, "bob", &op("claim", Some("ash")), T).unwrap();
-        play(&c, &id, "ann", &op("claim", Some("mara")), T + 3 * IDLE_MS).unwrap();
+        play(&c, &id, "ann", &op("claim", Some("mara")), T + 5_400_000).unwrap();
         assert!(seat(&c, &id, "bob").is_some());
         assert!(tables::member(&c, &id, "bob").unwrap().is_some());
     }

@@ -84,6 +84,7 @@ const RULES = [
   "world.mjs",
   "world/academy-layout.mjs",
   "world/academy.mjs",
+  "world/world-points.mjs",
   "world/wilderness.mjs",
   "world/wilderness-monsters.mjs",
   "world/wilderness-spread.mjs",

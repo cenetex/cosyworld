@@ -127,6 +127,7 @@ export {
   carryLocalProgress,
   retiredSave,
 } from "./legacy-saves.mjs";
+export { worldLevel, worldPoints } from "./world/world-points.mjs";
 export { LEVEL_CAP, isNight, levelTier, tiers, trackLevel } from "./level-tiers.mjs";
 export { lifeFacts, nameIn } from "./life.mjs";
 export { PLACE_MEMORY_LIMIT, RECENT_PLACE_DEEDS, dreamAt, newMemories, profiles, witnessedBy, witnessedDialogue } from "./memory.mjs";

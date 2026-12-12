@@ -1,3 +1,4 @@
+import { botToken, discordWorld } from "./discord-world-fixture.mjs";
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -8,6 +9,7 @@ import { DatabaseSync } from "node:sqlite";
 import { orchestratorBinary } from "./cargo-target.mjs";
 import { chromium } from "playwright";
 import { encodeSave } from "../card-game/world.mjs";
+import { dispatchShared } from "../card-game/shared-world.mjs";
 import { humanAvatarIds } from "../card-game/human-cast.mjs";
 import { courseToward, learnLane } from "../card-game/pack-transport.mjs";
 import { DAYLIGHT_TURNS, isNight } from "../card-game/daylight.mjs";
@@ -49,6 +51,7 @@ const port = Number(process.env.COSYWORLD_GREEK_CAPACITY_PORT || 4197);
 const origin = `http://localhost:${port}`;
 const env = {
   ...process.env,
+  COSYWORLD_BOT_TOKEN: botToken,
   COSYWORLD_PRIMARY_GAME: "cards",
   COSYWORLD_V2_ADDR: `127.0.0.1:${port}`,
   COSYWORLD_V2_EVENT_DB_PATH: join(dir, "events.sqlite"),
@@ -163,6 +166,7 @@ async function command(page, body) {
 try {
   start();
   await ready();
+  worldId = await discordWorld(origin);
   browser = await chromium.launch({ headless: true });
   const pages = [];
   for (const avatar of agoraVisitors) {
@@ -192,19 +196,31 @@ try {
       store.close();
     }
     pages.push(page);
+    const result = await request(page, { mode: "worlds", world: worldId, avatar }, "/card-game/shared/lobby");
+    assert.equal(result.status, 200, JSON.stringify(result.body));
+    assert.equal(result.body.actor, avatar);
     if (avatar === "vale") {
       const saved = crowdedAgoraWorld();
       saved.actors.vale.place = AVENUE;
       learnLane(saved, "vale", "greek-piraeus", "greek-harbor");
       stowProvisions(saved, "greek-ship");
-      const result = await request(
-        page,
-        { save: encodeSave(saved) },
-        "/card-game/shared/worlds",
-      );
-      assert.equal(result.status, 200, JSON.stringify(result.body));
-      worldId = result.body.id;
-    } else await command(page, { op: "claim", avatar });
+      assert.equal(result.body.id, worldId);
+      // The public API never imports a save. Seed just this temporary test
+      // database, then let the server replay the real claim and entrance.
+      await stop();
+      const db = new DatabaseSync(join(dir, "events.sqlite"));
+      const seed = dispatchShared({ op: "create", save: encodeSave(saved) }).world;
+      db.exec("BEGIN IMMEDIATE");
+      db.prepare("DELETE FROM card_full_plays WHERE world=?").run(worldId);
+      db.prepare("DELETE FROM card_full_checkpoints WHERE world=?").run(worldId);
+      db.prepare("DELETE FROM card_full_log WHERE world=? AND json_extract(command,'$.op') NOT IN ('seed','claim','enter')").run(worldId);
+      const changed = db.prepare("UPDATE card_full_log SET command=json_set(command,'$.state.game',json(?)) WHERE world=? AND json_extract(command,'$.op')='seed'").run(JSON.stringify(seed), worldId);
+      assert.equal(changed.changes, 1);
+      db.exec("COMMIT");
+      db.close();
+      start();
+      await ready();
+    } else assert.equal(result.body.id, worldId);
   }
   const [vale, , , , tavi] = pages;
   const presentPages = new Set(pages);

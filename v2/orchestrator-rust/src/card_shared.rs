@@ -108,6 +108,7 @@ mod rules_agree_tests;
 mod sandbox;
 #[cfg(test)]
 mod sandbox_tests;
+mod scores;
 #[cfg(test)]
 mod sea_steps;
 mod seat_guard;

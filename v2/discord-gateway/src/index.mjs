@@ -1,11 +1,12 @@
 import { Client, Events, GatewayIntentBits, MessageFlags } from "discord.js";
 import { readConfig } from "./config.mjs";
 import { commandDefinitions, dispatch } from "./commands.mjs";
-import { ensureChannel, ensureWebhook, guildState, loadState, saveState, sender } from "./channel.mjs";
+import { setupGuild, trackInstalls, whoRoom } from "./installs.mjs";
+import { ensureWebhook, guildState, loadState, saveState, sender } from "./channel.mjs";
 import { castDue, castOf, createRoom, createStats, record, seed, summary, trim } from "./room.mjs";
 import { startHealth } from "./health.mjs";
 import { wait } from "./beats.mjs";
-import { channelLines, conversationNotes, coordinate, ensureWorld, fetchCast, packArt, sceneLines } from "./orchestrator.mjs";
+import { syncInstalls, channelLines, conversationNotes, coordinate, ensureWorld, fetchCast, packArt, sceneLines } from "./orchestrator.mjs";
 import { sceneDrawer, sceneOf } from "./scene.mjs";
 import { heard, hush } from "./turns.mjs";
 import { follow } from "./threads.mjs";
@@ -53,7 +54,11 @@ async function refreshCast() {
   else log("place pictures unavailable");
 }
 
-const WHO_WAIT_MS = 2000;
+const worldFor = trackInstalls(client, {
+  send: (application, guilds) => syncInstalls(fetch, config.ORCHESTRATOR_URL, config.COSYWORLD_BOT_TOKEN, application, guilds),
+  lookup: guild => ensureWorld(fetch, config.ORCHESTRATOR_URL, config.COSYWORLD_BOT_TOKEN, guild),
+  log,
+});
 
 async function castFor(room) {
   room.castAt = Date.now();
@@ -64,8 +69,8 @@ async function castFor(room) {
 
 async function findWorld(room, again = false) {
   room.soughtAt = Date.now();
-  const world = await ensureWorld(fetch, config.ORCHESTRATOR_URL, config.COSYWORLD_BOT_TOKEN, room.guildId);
-  if (!world) return log(`world unavailable in guild ${room.guildId}`);
+  const world = await worldFor(room.guildId);
+  if (!world) return;
   const first = !room.world;
   room.world = world;
   if (first || again) await castFor(room);
@@ -83,12 +88,14 @@ function forget(guildId) {
 
 async function watch(guild) {
   forget(guild.id);
-  const found = await ensureChannel(guild, { state, config, botUserId: client.user.id, log });
+  const { found, world } = await setupGuild(guild, { state, config, botUserId: client.user.id, log }, worldFor);
   save();
-  if (!found) return;
+  if (!found || !client.guilds.cache.has(guild.id)) return;
   const room = createRoom(guild.id, found.channel.id);
   room.webhookId = found.webhook.id;
-  await findWorld(room);
+  room.world = world;
+  room.soughtAt = Date.now();
+  if (world) await castFor(room);
   try {
     const recent = await found.channel.messages.fetch({ limit: 100 });
     seed(room, recent.values(), castOf(room, cast));
@@ -220,9 +227,9 @@ client.on(Events.MessageCreate, (message) => {
 
 client.on(Events.InteractionCreate, async (interaction) => {
   if (!interaction.isChatInputCommand()) return;
-  const room = [...rooms.values()].find((known) => known.guildId === interaction.guildId);
+  let room = [...rooms.values()].find((known) => known.guildId === interaction.guildId);
   let deferred = false;
-  if (interaction.commandName === "who" && room?.world && castDue(room, Date.now())) {
+  if (interaction.commandName === "who" && client.guilds.cache.has(interaction.guildId) && (!room?.world || castDue(room, Date.now()))) {
     try {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
       deferred = true;
@@ -230,7 +237,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
       log(`defer failed: ${error?.code ?? "error"}`);
       return;
     }
-    await Promise.race([castFor(room), wait(WHO_WAIT_MS)]);
+    room = await whoRoom(interaction.guildId, room, worldFor, castFor);
   }
   const result = dispatch(interaction.commandName, {
     cast: () => castOf(room, cast),

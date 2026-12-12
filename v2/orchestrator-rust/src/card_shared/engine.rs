@@ -14,6 +14,7 @@ use std::{
 };
 
 /// The current rules' source, whose words an imported save may use.
+#[cfg(test)]
 pub(super) fn current_source() -> &'static str {
     source(version()).expect("the current rules bundle")
 }

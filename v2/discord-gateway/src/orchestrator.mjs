@@ -63,6 +63,20 @@ export async function packArt(fetch, origin) {
   }
 }
 
+export async function syncInstalls(fetch, origin, token, application, guilds) {
+  try {
+    const response = await fetch(`${origin}/discord/installs`, {
+      method: "POST",
+      headers: { ...headers(token), "content-type": "application/json" },
+      body: JSON.stringify({ application, guilds }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    return response.status === 200 && (await response.json())?.ok === true;
+  } catch {
+    return false;
+  }
+}
+
 export async function ensureWorld(fetch, origin, token, guild) {
   try {
     const response = await fetch(`${origin}/discord/world`, {

@@ -1,3 +1,5 @@
+import { levelOf } from "./want.mjs";
+import { worldLevel } from "./world/world-points.mjs";
 import { aetherShade } from "./world/aether.mjs";
 import { isArcanum } from "./world/arcana-record.mjs";
 import { settleLamp } from "./lamp-state.mjs";
@@ -233,7 +235,10 @@ export function dispatchShared(request) {
     if (request.save == null && request.homecoming != null)
       world.actors[request.homecoming].want = null;
     validateTransition(world);
-    return response(world, view(world, request.actor || "vale"));
+    return response(world, {
+      ...view(world, request.actor || "vale"),
+      initialLevel: worldLevel(world).level,
+    });
   }
   if (request.op === "migrate") return migrate(request);
   const world = load(request);
@@ -248,6 +253,7 @@ export function dispatchShared(request) {
     validateTransition(world);
     return response(world);
   }
+  if (request.op === "level") return { ok: true, level: worldLevel(world).level };
   if (request.op === "validate") return response(world);
   // Only journaled host presence transitions call this operation, never a view.
   if (request.op === "presence") {
@@ -307,6 +313,7 @@ export function dispatchShared(request) {
         ? { key: request.action }
         : request.action || (candidates.length === 1 ? candidates[0] : null);
     const before = world.eventSeq;
+    const previousLevel = levelOf(world, actor);
     const result = play(
       world,
       action,
@@ -324,6 +331,11 @@ export function dispatchShared(request) {
         .speakers,
     };
     return response(result.state, {
+      scores: {
+        before: previousLevel,
+        player: levelOf(result.state, actor),
+        world: worldLevel(result.state).level,
+      },
       earnedTierArt: earnedTierArt(world, result.state),
       events: result.state.log.filter((entry) => entry.seq > before),
       ...view(result.state, actor),
