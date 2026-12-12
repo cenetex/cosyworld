@@ -30,7 +30,7 @@ export function dispatch(commandName, deps) {
   if (commandName === "who") {
     const residents = deps.cast().map((resident) => residentIdentity(resident, deps.assetBase));
     const world = deps.world ? `\nJoin this server's world: ${deps.world}` : "";
-    return { content: roomView(deps.pack, residents) + world };
+    return { content: roomView(deps.pack, residents) + world, ephemeral: Boolean(world) };
   }
   if (commandName === "privacy") return { content: PRIVACY };
   return { content: "Unknown command.", ephemeral: true };

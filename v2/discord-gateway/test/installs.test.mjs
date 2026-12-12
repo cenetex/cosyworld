@@ -112,6 +112,7 @@ test("while a sync is pending, repeated changes coalesce into one fresh snapshot
   const first = new Promise(resolve => { release = resolve; });
   const { client, guild, calls, tick } = fixture({ send: () => first });
   client.emit(Events.ClientReady);
+  await settle();
   for (const name of ["A", "B", "C"]) {
     const old = { ...guild };
     guild.name = name;
@@ -166,4 +167,45 @@ test("retry failed world setup without overlapping requests or retrying removed 
   client.emit(Events.GuildDelete, guild);
   await tick();
   assert.equal(attempts, 2);
+});
+
+test("a new server waits for the coalesced snapshot containing it before setup or /who", async () => {
+  const reports = [], lookedUp = [];
+  const { client, cache, calls, worldFor } = fixture({
+    send: () => new Promise(resolve => reports.push(resolve)),
+    lookup: async id => { lookedUp.push(id); return "link"; },
+  });
+  client.emit(Events.ClientReady);
+  await settle();
+  const guild = { id: "2", name: "Birch" };
+  cache.set(guild.id, guild);
+  client.emit(Events.GuildCreate, guild);
+  const state = emptyState();
+  guildState(state, guild.id).off = true;
+  const setup = setupGuild(guild, { state, log: () => {} }, worldFor);
+  const who = worldFor(guild.id);
+  await settle();
+  assert.deepEqual(lookedUp, []);
+  reports[0](true);
+  await settle();
+  assert.deepEqual(calls, [guilds, [...guilds, guild]]);
+  assert.deepEqual(lookedUp, []);
+  reports[1](true);
+  assert.equal((await setup).world, "link");
+  assert.equal(await who, "link");
+  assert.deepEqual(lookedUp, ["2"]);
+});
+
+test("a failed initial snapshot postpones world creation until a successful retry", async () => {
+  let ok = false, attempts = 0;
+  const { client, guild, worldFor, tick } = fixture({
+    send: async () => ok,
+    lookup: async () => { attempts++; return "link"; },
+  });
+  client.emit(Events.ClientReady);
+  assert.equal(await worldFor(guild.id), null);
+  assert.equal(attempts, 0);
+  ok = true;
+  await tick();
+  assert.equal(attempts, 1);
 });

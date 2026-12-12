@@ -6,30 +6,42 @@ import { wait } from "./beats.mjs";
 export function trackInstalls(client, { send, lookup, log, repeat = setInterval }) {
   const retry = new Set();
   const pending = new Map();
-  let running = false, dirty = false;
+  let running = null, dirty = false, installed = new Set();
 
-  async function sync() {
+  function sync() {
     dirty = true;
-    if (running) return;
-    running = true;
+    running ??= Promise.resolve().then(flush);
+    return running;
+  }
+
+  async function flush() {
     try {
       while (dirty) {
         dirty = false;
         if (!client.isReady() || !client.application?.id) return;
-        const guilds = Array.from(client.guilds.cache.values(), ({ id, name }) => ({ id, name }));
+        const snapshot = [...client.guilds.cache.values()];
+        const guilds = snapshot.map(({ id, name }) => ({ id, name }));
         if (guilds.some(g => !g.id || !g.name?.trim())) return;
-        if (!await send(client.application.id, guilds)) log("install sync failed");
+        if (await send(client.application.id, guilds)) installed = new Set(snapshot);
+        else log("install sync failed");
       }
     } finally {
-      running = false;
+      running = null;
     }
+  }
+
+  async function registeredWorld(id, guild) {
+    if (!installed.has(guild) && !running) sync();
+    while (running) await running;
+    if (client.guilds.cache.get(id) !== guild || !installed.has(guild)) return null;
+    return lookup(id);
   }
 
   function worldFor(id) {
     const guild = client.guilds.cache.get(id);
     if (!guild) return Promise.resolve(null);
     if (pending.has(guild)) return pending.get(guild);
-    const request = lookup(id).then(world => {
+    const request = registeredWorld(id, guild).then(world => {
       if (client.guilds.cache.get(id) !== guild) return null;
       if (world) retry.delete(id);
       else {
