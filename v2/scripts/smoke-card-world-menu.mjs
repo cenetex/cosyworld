@@ -328,7 +328,8 @@ async function checkManagedLobby(width, height) {
     json: { authenticated: true, user_id: "secret", account_revision: 0 },
   }));
   const top = [1, 2, 3, 4].map((rank) => ({
-    name: "Player " + rank, actor: "rue", level: 99 - rank, rank,
+    name: ["Amber Heron", "Sable Swift", "Ivory Owl", "Golden Wren"][rank - 1],
+    actor: ["rue", "ash", "vale", "mara"][rank - 1], level: 22 - rank, rank,
   }));
   const expiresAt = Date.now() + 60000;
   const data = {
@@ -359,6 +360,7 @@ async function checkManagedLobby(width, height) {
   await page.locator("#toolbar-menu-button").click();
   await menu.locator(".lobby-score").first().waitFor();
   assert.equal(await menu.locator(".lobby-score").count(), 5);
+  await menu.screenshot({ path: "output/card-lobby-global-" + width + ".png" });
   assert.match(await menu.locator("[data-mine]").innerText(), /#12/);
   assert.doesNotMatch(await menu.innerText(), /secret|New world/);
   assert.equal(await menu.locator(".world-slot, .seat-open, #shared-worlds-button").count(), 0);
@@ -366,6 +368,7 @@ async function checkManagedLobby(width, height) {
   await page.locator("#lobby-worlds").click();
   assert.equal(await menu.locator(".lobby-score").count(), 1);
   assert.match(await menu.innerText(), /24h seat ends/);
+  await menu.screenshot({ path: "output/card-lobby-worlds-" + width + ".png" });
   const choices = menu.locator("select");
   assert.deepEqual(await choices.locator("option").allTextContents(), ["Automatic character", "Vale", "Rue"]);
   await choices.selectOption("vale");
