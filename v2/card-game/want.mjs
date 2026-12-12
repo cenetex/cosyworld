@@ -36,6 +36,7 @@ import { settleCurses } from "./world/fate-cards.mjs";
 import { crownWant, heldCrown, learnHeirs, rivalCurse, rivalries } from "./world/office.mjs";
 import { rootHolder } from "./world/items.mjs";
 import { heirloomTable, heirloomWant } from "./world/heirloom.mjs";
+import { advanceWalks, nextStop, validWalk } from "./world/shared-walk.mjs";
 import { settleLastWalk } from "./world/last-walk.mjs";
 import { homeOf, hops } from "./resident-home.mjs";
 import { shieldRecord, shieldlessGuardId, unclaimedShields } from "./guard-shields.mjs";
@@ -663,6 +664,7 @@ function stepMet(s, actor, want, action) {
   // named eats it with this avatar.
   if (verb === "eat")
     return Boolean(
+      !nextStop(actor, want) &&
       action?.kind === "eat" &&
         matchesWantedItem(want, action.item) &&
         action.accepted !== false &&
@@ -776,6 +778,7 @@ export const resting = (s, actor) => {
 };
 
 export function settleWants(s, actors, api, action = null, stale = []) {
+  advanceWalks(s, actors);
   const talk =
     action?.kind === "talk"
       ? { actor: action.actor, target: action.target }
@@ -1033,6 +1036,7 @@ export function reviseStalledWants(s, actors, api, before = s) {
     if (
       want &&
       want.step?.verb !== "call" &&
+      (want.walk === undefined || doomed || s.actors[want.step.with]?.fate) &&
       !(want.step?.verb === "give" && rootHolder(s, want.target) === id && !doomed) &&
       !elysiumResidentAnchored(s, id) &&
       (doomed || !packPeople[id]?.watchItem) &&
@@ -1284,6 +1288,7 @@ export function validQuest(s, id, w) {
       typeof w === "object" &&
       Object.keys(w).length ===
         4 +
+          (w.walk === undefined ? 0 : 1) +
           (w.step === undefined ? 0 : 1) +
           (w.lit === undefined ? 0 : 1) +
           (w.story === undefined ? 0 : 1) +
@@ -1294,6 +1299,7 @@ export function validQuest(s, id, w) {
           Boolean(packThings[w.target]?.tags?.includes(w.tag)))) &&
       (w.from === undefined ||
         (typeof w.from === "string" && OFFER_FROM.test(w.from))) &&
+      (w.walk === undefined || validWalk(id, w)) &&
       (w.step === undefined || validStep(s, w, id)) &&
       (w.lit === undefined ||
         (w.kind === "item" && typeof w.lit === "boolean") ||

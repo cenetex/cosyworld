@@ -17,6 +17,7 @@ import { refusalWhy, revealed } from "../want-talk.mjs";
 import { heldOf, knownActors as readKnownActors, matchesWantedItem, wantOf, wantedItems } from "../want.mjs";
 import { takes } from "./arcana.mjs";
 import { nameOf, things } from "./catalog.mjs";
+import { nextStop } from "./shared-walk.mjs";
 import { ACCOMPANY_TRUST } from "./company.mjs";
 import { hostile } from "./factions.mjs";
 import { canSacrifice } from "./for-good.mjs";
@@ -120,7 +121,8 @@ export const REFUSED_VERBS = ["give", "trade", "ask", "accompany", "eat"];
 // A companion shares a meal or a drink (rules 102) as it consents to other
 // social plays: awake, out of any fight, at peace, with no grudge, and
 // either trusting the host or wanting this very meal with them.
-export function shareDecision(s, actor, companion) {
+export function shareDecision(s, actor, companion, item) {
+  const want = wantOf(s, companion);
   if (controlledByHuman(s, companion)) return true;
   return (
     !residentAsleep(s, companion) &&
@@ -129,8 +131,9 @@ export function shareDecision(s, actor, companion) {
     s.peaceUntil[companion] <= s.turn &&
     !resentment(s, companion, actor) &&
     ((s.actors[companion].trust?.[actor] || 0) > 0 ||
-      (wantOf(s, companion)?.step?.verb === "eat" &&
-        wantOf(s, companion).step.with === actor))
+      (want?.step?.verb === "eat" && want.step.with === actor &&
+        (want.walk === undefined || (!nextStop(companion, want) &&
+          want.step.at === s.actors[companion].place && matchesWantedItem(want, item)))))
   );
 }
 export function refusalReason(s, a) {
@@ -188,7 +191,7 @@ export function accompanyDecision(s, actor, companion, destination, _routeApprov
   const stock = wantedItems(want).filter((id) => entityActive(s, id) || id === want.target);
   if (stock.some((id) => rootHolder(s, id) === actor)) return { accepted: true };
   const item = want?.kind === "item" && nearbyWantedItem(s, companion, want);
-  const goal =
+  const goal = nextStop(companion, want) ?? (
     want?.kind === "place"
       ? want.target
       : want?.kind === "person"
@@ -199,7 +202,7 @@ export function accompanyDecision(s, actor, companion, destination, _routeApprov
             ? s.actors[want.step.to]?.place
             : item && ["eat", "bring"].includes(want.step?.verb)
               ? want.step.at
-              : null;
+              : null);
   const traveler = s.items.lamp?.holder === companion ? companion : actor;
   const distance = (from, to) => {
     const path = route(s, from, to, isNight(s) ? traveler : null);
@@ -243,7 +246,7 @@ function actionAcceptedNow(world, actor, action) {
   if (action.kind === "accompany")
     return accompanyDecision(world, actor, action.target, action.destination)
       .accepted;
-  if (action.kind === "eat") return shareDecision(world, actor, action.target);
+  if (action.kind === "eat") return shareDecision(world, actor, action.target, action.item);
   return false;
 }
 

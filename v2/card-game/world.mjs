@@ -1,6 +1,7 @@
 import { recordElysiumEncounter, withElysiumPortraits } from "./elysium-models.mjs";
 import { wantWords } from "./world/want-words.mjs";
 import { validLampRoomFuel } from "./lamp-room-fuel.mjs";
+import { beginWalk } from "./world/shared-walk.mjs";
 import { settleLamp } from "./lamp-state.mjs";
 import { refuelCarried, settleCarriedFuel } from "./lamp-refuel.mjs";
 import { hearShade, recordConversation, settleCompany } from "./conversation.mjs";
@@ -433,7 +434,6 @@ export function addLog(s, speaker, text, detail = {}) {
   recordPublicKnowledge(s, entry);
   if (!isOffstage()) trimLog(s);
 }
-
 import { laneTalkFacts, laneFact } from "./world/lanes.mjs";
 export { laneTalkFacts, laneFact };
 
@@ -544,7 +544,6 @@ function travelParty(s, actors, destination) {
 }
 const travel = (s, actor, destination) => travelParty(s, [actor], destination);
 
-// Each invitation permits its destination and advances the resident's itinerary.
 function joinTrip(s, id, here, dest) {
   (s.invitedPlaces ??= {})[id] = [dest];
 }
@@ -733,6 +732,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       invitation = accompanyDecision(s, a.actor, a.target, a.destination, true);
       s.actors[a.actor].lastTalk = s.turn;
       if (invitation.accepted) {
+        beginWalk(s, a.actor, a.target, a.destination);
         joinTrip(s, a.target, here, a.destination);
         led = [a.target];
         const step = a.phase && applyPackHookAction(s, a, { consumeItem: consume, transfer, travelParty });
@@ -806,7 +806,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       break;
     case "eat":
       if (a.target) {
-        requestAccepted = shareDecision(s, a.actor, a.target);
+        requestAccepted = shareDecision(s, a.actor, a.target, a.item);
         if (!requestAccepted) {
           refusal = refusalReason(s, a);
           text = `${text.replace(/\.$/u, "")}? ${nameOf(a.target)} declines.`;

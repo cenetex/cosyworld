@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+import { createWorld, legalActions, validateWorld, wantAPI } from "../v2/card-game/world.mjs";
+import { guardAuthority } from "../v2/card-game/guard-shields.mjs";
+import { playerQuestCards, questCaption } from "../v2/card-game/quest-card.mjs";
+import { questStep } from "../v2/card-game/quest-step.mjs";
+import { reviseStalledWants, STALL_TURNS, settleWants, wantMet } from "../v2/card-game/want.mjs";
+import { wantPlace } from "../v2/card-game/world/resident-life.mjs";
+import { act, lifeFor, reload } from "./helpers/play.mjs";
+import { handOver } from "./helpers/greek-objects.mjs";
+
+const neighbor = "greek-market-neighbor", bread = "greek-bread";
+const agora = "greek-athens", avenue = "greek-civic-avenue", fork = "greek-city-road-fork";
+const gate = "greek-north-gate", guard = "greek-theban-guard";
+const hill = "greek-assembly", house = "greek-demos-house";
+const card = s => playerQuestCards(s).find(c => c.ritual === "walk");
+const walk = (s, destination) => act(s, { kind: "accompany", target: neighbor, destination });
+const eat = { kind: "eat", target: neighbor, item: bread };
+function market() {
+  const s = createWorld({ seed: 5 });
+  s.crossings["pond-greek-harbor"].discovered = true;
+  s.packs["greek-drama"].met[neighbor] = 0;
+  s.actors.vale.place = agora;
+  return s;
+}
+const start = () => walk(handOver(market(), bread), avenue);
+
+describe("the Agora Neighbor's walk", () => {
+  it("keeps an ordinary trip ordinary without bread or without the resident's desire", () => {
+    const s = market();
+    s.actors[neighbor].trust.vale = 2;
+    expect(card(walk(s, avenue))).toBeUndefined();
+    s.actors[neighbor].want = null;
+    expect(card(walk(handOver(s, bread), avenue))).toBeUndefined();
+  });
+
+  it("offers the walk on Talk and starts it only on accepted travel", () => {
+    const s = handOver(market(), bread);
+    expect(card(s)).toBeUndefined();
+    const heard = act(s, { kind: "talk", target: neighbor });
+    expect(questCaption(card(heard))).toMatch(/Civic Avenue.*share.*[Bb]read/);
+    expect(heard.actors[neighbor].want.walk).toBeUndefined();
+    expect(questStep(heard, card(heard), false)?.action).toMatchObject({
+      kind: "accompany", target: neighbor, destination: avenue,
+    });
+    expect(card(walk(heard, avenue)).visited).toBe(1);
+  });
+
+  it("offers one leg at a time, respects the gate, and credits only the shared meal", () => {
+    lifeFor(true);
+    let s = reload(start());
+    expect(questCaption(card(s))).toContain("City Road Fork");
+    expect(questCaption(card(s), true)).not.toContain("City Road Fork");
+    for (const stop of [fork, gate, hill, house]) {
+      expect(wantPlace(s, neighbor)).toBe(stop);
+      expect(card(s).step.at).toBe(stop);
+      if (stop === hill) {
+        expect(questStep(s, card(s), false)).toBeNull();
+        s.actors[guardAuthority(s, guard)].trust.vale = 1;
+        s = act(s, { kind: "talk", target: guard });
+      }
+      const step = questStep(s, card(s), false);
+      expect(step?.action).toMatchObject({ kind: "accompany", target: neighbor, destination: stop });
+      s = reload(act(s, { key: step.action.key }));
+      expect(s.actors[neighbor].place).toBe(stop);
+      expect(s.actors[neighbor].xp).toBe(0);
+      expect(s.actors.vale.arcana?.questCount ?? 0).toBe(0);
+    }
+    expect(card(s).step).toEqual({ verb: "eat", with: neighbor, at: house });
+    expect(questStep(s, card(s), false)?.action).toMatchObject(eat);
+    const alone = act(s, { ...eat, target: null });
+    expect(alone.actors[neighbor].xp).toBe(0);
+    s = reload(act(s, eat));
+    expect(card(s)).toBeUndefined();
+    expect(s.items[bread].holder).not.toBe("vale");
+    expect(s.actors.vale.arcana.questCount).toBe(1);
+    expect(s.actors[neighbor].trust.vale).toBe(1);
+    expect(s.log.filter(e => e.actorId === neighbor && e.verb === "want_met")).toHaveLength(1);
+  });
+
+  it("remembers a detour and counts only shared stops in order, even if arrivals are separate", () => {
+    lifeFor(false);
+    let s = reload(walk(start(), agora));
+    expect(card(s).step.at).toBe(fork);
+    s = walk(s, avenue);
+    expect(card(s).visited).toBe(1);
+    s.actors.vale.place = fork;
+    settleWants(s, ["vale"], wantAPI(s));
+    expect(s.actors[neighbor].place).toBe(avenue);
+    expect(card(s).visited).toBe(1);
+    s.actors[neighbor].place = fork;
+    settleWants(s, [neighbor], wantAPI(s));
+    s = reload(s);
+    expect(card(s).step.at).toBe(gate);
+    s.actors[neighbor].place = gate;
+    const step = questStep(s, card(s), false);
+    expect(step.action).toMatchObject({ kind: "move", target: gate });
+    s = act(s, { key: step.action.key });
+    expect(card(s).step.at).toBe(hill);
+  });
+
+  it("keeps a walk open beyond the stall limit", () => {
+    const s = start();
+    s.turn += STALL_TURNS * 2;
+    reviseStalledWants(s, [neighbor], wantAPI(s));
+    expect(card(s).step.at).toBe(fork);
+  });
+
+  it("cannot skip a visit, claim an early meal, or turn the walk into blanket consent", () => {
+    const s = start();
+    expect(legalActions(s).some(a => a.kind === "eat" && a.target === neighbor)).toBe(true);
+    expect(act(s, eat).items[bread].holder).toBe("vale");
+    s.actors.vale.place = s.actors[neighbor].place = house;
+    settleWants(s, ["vale", neighbor], wantAPI(s));
+    expect(card(s).step.at).toBe(fork);
+    expect(wantMet(s, neighbor, null, { ...eat, actor: "vale", accepted: true })).toBe(false);
+    expect(act(s, eat).items[bread].holder).toBe("vale");
+    s.actors[neighbor].want.walk = 99;
+    expect(() => validateWorld(s)).toThrow();
+  });
+});

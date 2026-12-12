@@ -478,6 +478,7 @@ const files = [
   "world/fates.mjs",
   "world/forms.mjs",
   "world/last-walk.mjs",
+  "world/shared-walk.mjs",
   "world/prophecy.mjs",
   "world/burial.mjs",
   "world/polynices-ritual.mjs",

@@ -97,6 +97,7 @@ export function questStep(world, quest, covered, legal = legalActions(world)) {
       : null;
   if (step?.verb === "bring") {
     const to = step.at ?? placeOf(step.to);
+    if (quest.ritual === "walk" && placeOf(target) === to) return arrive(to);
     if (kind === "person")
       return choose(
         (a) =>

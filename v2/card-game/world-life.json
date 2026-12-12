@@ -17,6 +17,19 @@
     "greek-rhapsode": { "sleep": null },
     "boardyai": { "sleep": null }
   },
+  "sharedWalks": {
+    "greek-market-neighbor": {
+      "from": "greek-athens",
+      "food": "greek-bread",
+      "stops": [
+        "greek-civic-avenue",
+        "greek-city-road-fork",
+        "greek-north-gate",
+        "greek-assembly",
+        "greek-demos-house"
+      ]
+    }
+  },
   "guardable": [
     {
       "from": "greek-gate",
