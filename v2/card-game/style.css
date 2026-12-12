@@ -337,6 +337,11 @@ main {
   transform: translate(-50%, var(--held-offset));
   pointer-events: none;
 }
+@media (max-height: 440px) and (orientation: landscape) {
+  body[data-hand-expanded="true"] .portrait .portrait-held-item {
+    min-width: 21px;
+  }
+}
 .portrait[data-flip="true"] .portrait-held-item {
   left: calc(100% - var(--hand-x));
 }
