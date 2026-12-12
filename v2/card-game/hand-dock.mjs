@@ -5,10 +5,33 @@ export function setStyle(style, name, value) {
   } else if (style.getPropertyValue(name) !== value)
     style.setProperty(name, value);
 }
+export const sideQuest = (frame) => Boolean(frame?.dataset.want && frame.dataset.want !== "arcanum");
 const narrowFrame = (frame) => Boolean(
-  (frame?.dataset.want && frame.dataset.want !== "arcanum") ||
+  sideQuest(frame) ||
   frame?.querySelector(":scope > .card.fate-card"),
 );
+
+const followers = new WeakMap();
+export function followQuests(hand) {
+  for (const quest of hand.querySelectorAll(".want-frame:not([hidden], [data-want=arcanum])")) {
+    const owner = hand.querySelector(`[data-card="${quest.dataset.holder}"]`)?.closest(".card-frame");
+    const motion = owner?.getAnimations().find(a => a.effect.getKeyframes().some(k => k.translate));
+    const old = followers.get(quest);
+    if (motion === old?.source) continue;
+    old?.copy.cancel();
+    followers.delete(quest);
+    if (!motion) continue;
+    const copy = quest.animate(motion.effect.getKeyframes(), motion.effect.getTiming());
+    if (motion.startTime != null) copy.startTime = motion.startTime;
+    followers.set(quest, { source: motion, copy });
+    const clear = () => {
+      if (followers.get(quest)?.copy !== copy) return;
+      copy.cancel();
+      followers.delete(quest);
+    };
+    motion.finished.then(clear, clear);
+  }
+}
 
 export function createHandDock({
   hand,
@@ -54,7 +77,11 @@ export function createHandDock({
   // The fan: each shown card leans by its distance from the row's middle.
   function fanHand() {
     const shown = [...hand.children].filter((frame) => !frame.hidden);
+    const holders = new Set(shown.filter(sideQuest).map(f => f.dataset.holder));
     shown.forEach((frame, i) => {
+      const owner = frame.querySelector(":scope > .card[data-card]")?.dataset.card;
+      if (owner && holders.has(owner)) frame.dataset.questOwner = "true";
+      else delete frame.dataset.questOwner;
       setStyle(frame.style, "--fan-at", String(i - (shown.length - 1) / 2));
       setStyle(frame.style, "--frame-overlap", narrowFrame(frame) || narrowFrame(shown[i - 1]) ? "0px" : null);
       setStyle(frame.style, "--next-frame-overlap", narrowFrame(frame) || narrowFrame(shown[i + 1]) ? "0px" : null);
@@ -73,10 +100,9 @@ export function createHandDock({
     const handStyle = getComputedStyle(hand),
       padding =
         parseFloat(handStyle.paddingLeft) + parseFloat(handStyle.paddingRight),
-      folds = shown.filter(frame => frame.querySelector(":scope > .quest-fold:not([hidden])")).length,
-      space = parseFloat(handStyle.getPropertyValue("--fold-space")) || 0,
-      cards = shown.reduce((sum, frame) => sum + frame.offsetWidth, folds * space),
-      gaps = shown.slice(1).filter((frame, i) => !narrowFrame(frame) && !narrowFrame(shown[i])).length,
+      folds = shown.map(frame => frame.querySelector(":scope > .quest-fold:not([hidden])")),
+      cards = shown.reduce((sum, frame, i) => sum + frame.offsetWidth + (folds[i] ? folds[i].offsetWidth + 9 : 0), 0),
+      gaps = shown.slice(1).filter((frame, i) => !folds[i + 1] && !narrowFrame(frame) && !narrowFrame(shown[i])).length,
       overlap = Math.max(...shown.map(frame => frame.offsetHeight)) * 0.14,
       room = Math.max(innerWidth - 540, shown[0].offsetWidth * 2),
       natural = cards - gaps * overlap + padding + 14,

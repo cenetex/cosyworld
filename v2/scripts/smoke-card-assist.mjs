@@ -42,6 +42,10 @@ try {
       const face = page.locator(`#hand .want-card[data-quest-id="offer:${id}"]`);
       await tapCard(await face.isVisible() ? face : page.locator(`#hand .quest-fold[data-owner="${id}"]`));
       await assist.waitFor();
+      const owner = await page.locator(`#hand [data-card="${id}"]`).boundingBox();
+      const quest = await face.boundingBox();
+      assert(Math.abs(owner.x - quest.x - quest.width - 4) < 1, id + " quest gap");
+      assert(Math.abs(quest.y - owner.y - Math.max(10, Math.min(20, owner.height * .08))) < 1, id + " quest inset");
       assert.equal(await page.locator("#action-beat[data-card-tap] #card-actions > :only-child").count(), 1);
       assert.equal(await assist.textContent(), `Tap to help ${name}`);
     };
