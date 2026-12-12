@@ -467,7 +467,7 @@ try {
       .evaluate((hand) => hand.scrollLeft);
     if (width < 700) await card("moth").dispatchEvent("click");
     else await selectCard(page, "moth");
-    assert.deepEqual(await labels(), ["Talk"]);
+    assert.deepEqual(await labels(), ["Talk", "Threaten Pip for Black cloth"]);
     assert.equal(await card("cloth").isVisible(), true);
     const order = await page
       .locator("#hand .card[data-card]")

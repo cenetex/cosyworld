@@ -335,9 +335,13 @@ describe("trust and previous saves", () => {
     let state = invite(world({ at: "co-b" }), ANN, "co-c");
     state.actors[ANN].trust.vale = 3;
     state = step(state, "threaten", { target: ANN, item: null });
-    expect(state.actors[ANN].trust.vale).toBe(1);
+    expect(state.actors[ANN].trust.vale).toBe(0);
+    expect(state.actors.vale.trust[ANN]).toBe(0);
+    state.actors[ANN].trust.vale = 3;
+    state.actors.vale.trust[ANN] = 3;
     state = step(state, "attack", { target: ANN });
     expect(state.actors[ANN].trust.vale).toBe(0);
+    expect(state.actors.vale.trust[ANN]).toBe(0);
   });
 
   it("keeps the trust floor for an item-backed threat", () => {
