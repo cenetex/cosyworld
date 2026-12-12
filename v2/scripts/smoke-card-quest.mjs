@@ -88,9 +88,28 @@ try {
     await selectCard(page, "moth", { touch: width < 700 });
     await readyActionButton(page, "talk").waitFor();
     assert.equal(await page.locator('#card-actions [data-action="assist"]').count(), 0);
+    assert(await page.locator('#hand .quest-fold:not([data-owner])').evaluate(fold => {
+      const owner = fold.parentElement.querySelector(".card");
+      return owner.getBoundingClientRect().left - fold.getBoundingClientRect().left >= 44;
+    }), "the raised hand exposes at least 44px of the folded quest");
+    await page.waitForFunction(() => {
+      const owner = document.querySelector('#hand [data-card="moth"]').getBoundingClientRect();
+      const request = document.querySelector('#hand .want-card[data-quest-id="offer:moth"]').getBoundingClientRect();
+      return owner.left >= 0 && request.right <= innerWidth;
+    });
     await page.screenshot({ path: new URL(`pip-${width}.png`, output).pathname });
     const offer = page.locator('#hand .want-card[data-quest-id="offer:moth"]');
     const target = await offer.isVisible() ? offer : page.locator('#hand .quest-fold[data-owner="moth"]');
+    if (motion === "no-preference") await page.evaluate(() => {
+      const observer = new MutationObserver(() => {
+        const button = document.querySelector('#card-actions [data-action="assist"][data-revealing="true"]');
+        if (!button) return;
+        observer.disconnect();
+        window.firstCue = button.textContent;
+        for (const detail of [1, 2]) button.dispatchEvent(new MouseEvent("click", { bubbles: true, detail }));
+      });
+      observer.observe(document.querySelector("#card-actions"), { subtree: true, childList: true, attributes: true });
+    });
     if (width < 700) await tapCard(target, { touch: true });
     else await target.press("Enter");
     const help = readyActionButton(page, "assist");
@@ -105,6 +124,32 @@ try {
         frame.previousElementSibling.querySelector('[data-card="moth"]') !== null;
     }), "Pip’s selected request stays beside Pip and within the screen");
     assert(await quest.isHidden(), "the player's stack stays folded");
+    if (motion === "no-preference") {
+      assert.equal(await page.evaluate(() => window.firstCue), "Tap to finish");
+      assert.equal((await saved()).levelQuest?.assist, undefined);
+    }
+    const comfortable = () => help.evaluate(button => {
+      const text = document.querySelector("#action-beat .action-beat-text");
+      const style = getComputedStyle(button), body = getComputedStyle(text);
+      const gap = button.getBoundingClientRect().bottom - parseFloat(style.paddingBottom) -
+        parseFloat(style.lineHeight) - text.getBoundingClientRect().bottom;
+      return parseFloat(style.fontSize) >= 12 && parseFloat(body.fontSize) >= 16 &&
+        parseFloat(style.paddingRight) >= 12 && gap >= 8;
+    });
+    assert(await comfortable(), "caption reserves a readable lower-right cue");
+    if (width === 320) {
+      await page.evaluate(() => { document.documentElement.style.fontSize = "125%"; });
+      assert(await comfortable(), "larger type keeps the cue separate");
+      assert(await offer.locator(".quest-verb").evaluate(verb => {
+        const previous = verb.textContent;
+        verb.textContent = "Find a guide to the Clockmaker’s Tower";
+        const fits = verb.scrollWidth <= verb.clientWidth + 1 &&
+          verb.getBoundingClientRect().bottom <= verb.closest(".card").getBoundingClientRect().bottom;
+        verb.textContent = previous;
+        return fits;
+      }), "long quest titles wrap on a small screen");
+      await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
+    }
     await page.screenshot({ path: new URL(`help-pip-${width}.png`, output).pathname });
     await help.click();
     await page.waitForFunction(k => JSON.parse(localStorage.getItem(k)).actors.vale.levelQuest?.assist?.source === "moth", key);

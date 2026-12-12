@@ -1,7 +1,4 @@
-// A card's name sits at its top in one label for every card (style.css). It
-// breaks only between words: a hyphenated or dashed word ("Wine-Dark",
-// "Colonus–Marathon") is kept whole, since CSS alone would break after its
-// dash. The label's text stays the plain name.
+// Keep hyphenated names together when they fit on one line.
 export function setCardLabel(el, name = "") {
   el.replaceChildren(
     ...String(name)
