@@ -318,6 +318,7 @@
     "@media (max-width: 700px) | body .dialogue { bottom: calc(var(--dock-height)+2px); padding: 8px 12px }",
     "@media (max-width: 700px) | body[data-dialogue-over=\"true\"] { --dialogue-height: 96px }",
     "@media (min-height: 641px) and (max-width: 700px) | body[data-hand-expanded=\"true\"] #hand { --card-height: clamp(176px,24dvh,224px) }",
+    "@media (min-height: 641px) and (max-width: 700px) | body[data-hand-expanded=\"true\"] #hand.showing-pack { --fan-overlap: calc(var(--card-height) * 0.04) }",
     "@media (min-height: 641px) | body[data-dialogue-over=\"true\"] .action-beat-body { gap: 4px; padding: 6px 12px }",
     "@media (min-height: 641px) | body[data-dialogue-over=\"true\"] .action-beat-cards .beat-face img { width: 36px }",
     "@media (min-height: 641px) | body[data-dialogue-over=\"true\"] .action-beat-cards .beat-face.quest-screen img { width: auto }",
