@@ -44,6 +44,8 @@ pub(super) struct Entry {
     pub(super) id: String,
     pub(super) text: String,
     pub(super) model: String,
+    #[serde(rename = "voiceDelivery", skip_serializing_if = "Option::is_none")]
+    pub(super) voice_delivery: Option<&'static str>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) disclosed: Option<super::knowledge::Receipt>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -58,6 +60,7 @@ impl Entry {
             id: id.to_owned(),
             text,
             model,
+            voice_delivery: None,
             disclosed: None,
             reflection: None,
             elysium_name: elysium::is_resident(id).then_some(None),
@@ -175,8 +178,9 @@ pub(super) async fn voice_lines(
             &id,
             Part::Line,
         );
-        let (text, model) = tokio::time::timeout_at(deadline, voice).await.ok()?.ok()?;
+        let (text, model, delivery) = tokio::time::timeout_at(deadline, voice).await.ok()?.ok()?;
         let mut entry = Entry::spoken(&id, text, model);
+        entry.voice_delivery = delivery;
         // Once accepted, a line still publishes if its optional evidence check times out.
         knowledge::confirm(config, context, &mut entry, deadline).await;
         Some(entry)

@@ -13,6 +13,7 @@ pub(super) struct Speech {
     pub(super) other: bool,
     /// A dialogue tag followed a span ("…,” I say): the reply is prose.
     pub(super) tagged: bool,
+    pub(super) delivery: Option<&'static str>,
 }
 
 pub(super) fn unlabelled(reply: &str) -> &str {
@@ -95,6 +96,7 @@ pub(super) fn own_words(text: &str, others: &[String], heard: Option<&str>) -> S
     let mut speaker = Who::Me;
     let mut mine = Vec::new();
     let (mut other, mut tagged) = (false, false);
+    let mut delivery = None;
     for (i, span) in parts.iter().enumerate().step_by(2) {
         let before = (i > 0).then(|| last_sentence(parts[i - 1]));
         let after = parts.get(i + 1).and_then(|n| tag(span, n, &forms));
@@ -113,6 +115,11 @@ pub(super) fn own_words(text: &str, others: &[String], heard: Option<&str>) -> S
         if speaker == Who::Other {
             other = true;
         } else if !span.trim().is_empty() {
+            if mine.is_empty() && after == Some(Who::Me) {
+                delivery = parts
+                    .get(i + 1)
+                    .and_then(|notes| first_person_delivery(notes));
+            }
             mine.push(span.trim());
         }
     }
@@ -133,7 +140,44 @@ pub(super) fn own_words(text: &str, others: &[String], heard: Option<&str>) -> S
         closed,
         other,
         tagged,
+        delivery,
     }
+}
+
+// Capture specific first-person directions that the existing prose
+// parser strips from the character’s words.
+fn first_person_delivery(raw: &str) -> Option<&'static str> {
+    let cue = raw
+        .trim_start_matches(|c: char| !c.is_alphanumeric())
+        .to_ascii_lowercase();
+    let verb = cue
+        .strip_prefix("i ")?
+        .split(|c: char| !c.is_alphabetic())
+        .next()?;
+    match verb {
+        "whisper" | "murmur" | "mutter" => Some("whispering"),
+        "chuckle" => Some("chuckle"),
+        "sigh" => Some("sigh"),
+        "laugh" => Some("laugh"),
+        "gasp" => Some("gasp"),
+        "sob" => Some("crying"),
+        _ => None,
+    }
+}
+
+pub(super) fn stage_delivery(line: &str) -> Option<&'static str> {
+    let open = line.chars().next()?;
+    let close = match open {
+        '(' => ')',
+        '[' => ']',
+        '*' => '*',
+        _ => return None,
+    };
+    let (cue, words) = line[open.len_utf8()..].split_once(close)?;
+    if !words.is_empty() && !words.starts_with(char::is_whitespace) {
+        return None;
+    }
+    first_person_delivery(cue)
 }
 
 /// Spans as one line: a comma before a new sentence ends it ("Still,
@@ -264,6 +308,23 @@ mod tests {
             "Dione the Baker".into(),
         ];
         own_words(text, &others, Some(heard))
+    }
+
+    #[test]
+    fn own_delivery_stays_out_of_the_spoken_words() {
+        let c = super::super::tests::context();
+        let check = super::super::Check::new(&c, &c.entities[0], super::super::Part::Line);
+        for (raw, expected) in [
+            ("(I sigh.) Hold the lamp, Pip.", Some("sigh")),
+            ("\"Hold the lamp, Pip,\" I whisper.", Some("whispering")),
+            ("[bad-tag] Hold the lamp, Pip.", None),
+            ("Hold the lamp, Pip.", None),
+        ] {
+            let (text, _, delivery) = check.verdict_with_delivery(raw, true).unwrap();
+            assert_eq!(text, "Hold the lamp, Pip.");
+            assert_eq!(delivery, expected, "{raw}");
+        }
+        assert_eq!(speak("\"Hold the lamp,\" Pip whispers.", "").delivery, None);
     }
 
     #[test]

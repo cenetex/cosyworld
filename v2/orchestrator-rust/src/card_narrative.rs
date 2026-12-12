@@ -1103,7 +1103,7 @@ async fn speak(
     deadline: tokio::time::Instant,
     id: &str,
     part: Part,
-) -> Result<(String, String), ()> {
+) -> Result<(String, String, Option<&'static str>), ()> {
     let prompt_context = elysium::prompt_context(context);
     let prompt_context = prompt_context.as_ref().unwrap_or(context);
     let prompt_entity = entity(prompt_context, id);
@@ -1190,14 +1190,14 @@ async fn speak(
                     return Err(fallback::Miss::Failed);
                 }
                 let finished = matches!(completion.finish_reason.as_str(), "stop" | "end_turn");
-                let said = check.verdict(&completion.text, finished);
-                said.map(|(text, flags)| {
+                let said = check.verdict_with_delivery(&completion.text, finished);
+                said.map(|(text, flags, delivery)| {
                     for &reason in &flags {
                         call.flag(reason);
                     }
                     call.spoken(&completion.finish_reason);
                     tier.store(2, Ordering::Relaxed);
-                    (text, completion.resolved_model_id.clone())
+                    (text, completion.resolved_model_id.clone(), delivery)
                 })
                 .map_err(|reason| {
                     tier.fetch_max(1, Ordering::Relaxed);

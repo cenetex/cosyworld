@@ -248,7 +248,7 @@ async fn speak_with_flights<'a>(
     let cast: Value = serde_json::from_str(voices()).map_err(|e| Failure::Store(e.to_string()))?;
     let world = line.world.clone().unwrap_or_default();
     let label = metrics::occasion(!world.is_empty(), line.occasion.as_deref());
-    let (speaker, words) = if world.is_empty() {
+    let (speaker, words, delivery) = if world.is_empty() {
         match line.occasion.as_deref() {
             Some("quest") => {}
             Some("chance") if authority::chance_line(&line.speaker, &line.text) => {}
@@ -257,7 +257,7 @@ async fn speak_with_flights<'a>(
         if !authority::produced(&line.speaker, &line.text, line.signed.as_ref()) {
             return Err(Failure::Unknown);
         }
-        (line.speaker.clone(), line.text.clone())
+        (line.speaker.clone(), line.text.clone(), None)
     } else {
         let (w, u) = (world.clone(), user.to_owned());
         let play = line.play.clone().ok_or(Failure::Unknown)?;
@@ -266,7 +266,7 @@ async fn speak_with_flights<'a>(
             if !clips::plays_in(c, &w, &u)? {
                 return Ok(Err(Failure::Outsider));
             }
-            Ok(authority::line(c, &w, &play, index)?.ok_or(Failure::Unknown))
+            Ok(authority::line_with_delivery(c, &w, &play, index)?.ok_or(Failure::Unknown))
         })
         .await??
     };
@@ -282,7 +282,7 @@ async fn speak_with_flights<'a>(
         ),
         VoiceProvider::Nano(config) => {
             let voice = cast["voices"].get(&speaker).ok_or(Failure::Unknown)?;
-            let spoken = nano::speech_text(&cast, voice, text, None);
+            let spoken = nano::speech_text(&cast, voice, text, delivery.as_deref());
             let id = nano_clip_id(&cast, voice, &config.revision, &speaker, &spoken);
             (nano::payload(voice, &spoken).ok_or(Failure::Unknown)?, id)
         }

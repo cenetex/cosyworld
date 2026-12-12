@@ -58,6 +58,12 @@ pub(super) fn parse(text: &str, work: &Value, ids: &[String]) -> Result<Value> {
             continue;
         }
         let mut line = json!({"reflection":entry["reflection"],"model":entry["model"],"speaker":name,"text":text,"entityId":id,"actorId":if profile["kind"]=="avatar"{Some(id)}else{None}});
+        if let Some(tag) = entry["voiceDelivery"]
+            .as_str()
+            .filter(|tag| crate::routes::card_voices::nano::allowed_delivery(tag))
+        {
+            line["voiceDelivery"] = json!(tag);
+        }
         for key in ["elysiumName", "disclosed"] {
             if let Some(value) = entry.get(key) {
                 line[key] = value.clone();
@@ -242,7 +248,7 @@ mod tests {
         let reply = "The timetable has me curious.";
         let entries = json!({"entries":[
             {"id":"vale","text":"What caught your eye?"},
-            {"id":"rue","text":reply},
+            {"id":"rue","text":reply,"voiceDelivery":"sigh"},
             {"id":"mara","text":"I am here too."}
         ]});
         let lines = parse(&entries.to_string(), &work.context, &ids).unwrap();
@@ -268,6 +274,11 @@ mod tests {
         assert_eq!(
             crate::routes::shared_voice_line(&c, &id, &command.key, 1).unwrap(),
             Some(("rue".into(), reply.into()))
+        );
+        assert_eq!(
+            crate::routes::card_voices::authority::line_with_delivery(&c, &id, &command.key, 1)
+                .unwrap(),
+            Some(("rue".into(), reply.into(), Some("sigh".into())))
         );
         c.execute("DELETE FROM card_full_checkpoints", []).unwrap();
         assert_eq!(full_store::world(&c, &id, now()).unwrap(), expected);
