@@ -2187,8 +2187,13 @@ function renderTable() {
         if (frame.hidden) continue;
         const rect = frame.getBoundingClientRect(),
           at = { left: rect.left, top: rect.top };
-        if (frame.dataset.want) questBefore.set(frame.dataset.holder, at);
-        else holders.set(key, frame.dataset.holder);
+        if (frame.dataset.want) {
+          if (sameWorld && sideQuest(frame)) {
+            at.pose = getComputedStyle(frame).transform;
+            at.width = frame.offsetWidth;
+          }
+          questBefore.set(frame.dataset.holder, at);
+        } else holders.set(key, frame.dataset.holder);
         if (samePlace && frame.dataset.stack && frame.querySelector(".place-edge"))
           stacks.set(frame.dataset.stack, at);
         before.set(key, at);
@@ -2202,7 +2207,7 @@ function renderTable() {
     renderedHandState = handState;
     if (sameWorld) {
       const shown = [...$("hand").children].filter((frame) => !frame.hidden);
-      for (const frame of $("hand").children) updateCardSelection(frame);
+      for (const frame of $("hand").children) updateCardSelection(frame, questBefore);
       foldCards(
         shown.filter((frame) => frame.hidden && frame.isConnected && !sideQuest(frame)),
         handExits(),
@@ -2255,6 +2260,10 @@ function renderTable() {
     if (receivedCard) {
       revealHandCard(receivedCard, { instant: true });
       receivedCard = null;
+    } else if (stayed && !sameWorld && selected.length === 1 &&
+      $("hand").querySelector(`.want-frame[data-holder="${selected[0]}"]:not([hidden])`)) {
+      // A neighbour can leave during Talk. Keep the newly heard request in reach.
+      revealHandCard(selected[0], { instant: true });
     }
     // On wide screens the hand and dialogue move together or crossfade.
     const reshaped =

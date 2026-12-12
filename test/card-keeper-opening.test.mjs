@@ -6,7 +6,7 @@ import { settleCrossingUnlocks } from "../v2/card-game/quest-call.mjs";
 import { knowledgeFacts, knowsFact } from "../v2/card-game/knowledge.mjs";
 import { learnTold } from "../v2/card-game/quest-learn.mjs";
 import { levelFor } from "../v2/card-game/level-tiers.mjs";
-import { besideOwners, tableOwner, tableQuest, tableQuests } from "../v2/card-game/quest-hand.mjs";
+import { besideOwners, createQuestTable, rememberedQuests, tableOwner, tableQuest, tableQuests } from "../v2/card-game/quest-hand.mjs";
 import { pickedQuestAction } from "../v2/card-game/quest-action.mjs";
 import { summonTransport } from "../v2/card-game/pack-transport.mjs";
 import { offerWords } from "../v2/card-game/quest-card.mjs";
@@ -208,10 +208,28 @@ test("later Talk, custody changes, dawn replacement and reload cannot repay the 
   assert.equal(s.actors.keeper.trust.vale, 1);
   assert.equal(levelFor(s.actors.keeper.xp), 2);
   assert.equal(met(s).length, 1);
-  assert.match(offerWords(tableQuest(s, "vale", "keeper").quest), /Vale called the ship/u);
+  assert.equal(tableQuest(s, "vale", "keeper"), null);
+  assert(!createQuestTable()(s, "vale", availableCards(s)).some(t => t.owner === "keeper"));
+  assert(!rememberedQuests(s, "vale").some(q => q.offer === "keeper"));
   assert.equal(wantFact(s, "keeper", nameOf, "vale"), "Vale called the ship for me.");
   s.actors.keeper.completedQuest.by = "nobody";
   assert.throws(() => validateWorld(s));
+});
+
+test("a completed call cannot reappear as an unheard request or through Pip", () => {
+  const s = arrangement();
+  choose(s, "cloth");
+  s.actors.vale.place = "station";
+  const table = createQuestTable();
+  const hasCall = () => table(s, "vale", availableCards(s)).some(entry => entry.owner === "keeper");
+  assert.equal(hasCall(), false);
+  assert.equal(tableQuest(s, "mara", "keeper"), null);
+  learnTold(s, "keeper", "vale", s.actors.keeper.completedQuest.want);
+  s.knowledge.known.vale[fact].teller = "moth";
+  s.actors.keeper.place = "attic";
+  assert(!availableCards(s).includes("keeper") && availableCards(s).includes("moth"));
+  assert.equal(hasCall(), false);
+  assert(!tableQuests(s, "vale", availableCards(s)).some(entry => entry.owner === "keeper"));
 });
 
 test("refuses a trade after the call without treating completion as a live want", () => {
