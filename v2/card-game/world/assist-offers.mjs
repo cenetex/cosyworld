@@ -1,0 +1,72 @@
+import { controlledByHuman, currentActor, humanAvatar } from "../human-cast.mjs";
+import { usedUp } from "../item-use.mjs";
+import { departureWaits, entityActive } from "../pack-registry.mjs";
+import { isCourse } from "../pack-transport.mjs";
+import { crossingBetween, runHash } from "../pack-rules.mjs";
+import { closedAny, heldOf, lostOf, newWant, questMet, sameQuest } from "../want.mjs";
+import { places, things } from "./catalog.mjs";
+import { exits } from "./geography.mjs";
+import { carried, itemPlace } from "./items.mjs";
+import { offerId, placeMet, placeOffer, residentOffer } from "./offers.mjs";
+import { packBlocksMove } from "./pack-hooks.mjs";
+import { routeBetween } from "./routing.mjs";
+
+export function walkTargets(s, actor) {
+  const here = s.actors[actor].place;
+  return [...new Set(exits(s, here, actor))].filter(to => {
+    const guides = crossingBetween(here, to, s)?.guides;
+    return to !== here && entityActive(s, to) && (!guides || guides.includes(actor)) &&
+      !isCourse(s, here, to, actor) && !departureWaits(s, actor, to) &&
+      !packBlocksMove(s, here, to, actor);
+  });
+}
+
+export function sourceOffers(s, actor = currentActor(s)) {
+  const player = s.actors[actor];
+  if (!player || (actor !== currentActor(s) && !controlledByHuman(s, actor))) return [];
+  const here = player.place, offers = [], reads = {};
+  const route = (from, to) => routeBetween(s, from, to, actor, reads);
+  const available = (item) => s.items[item] && !usedUp(s, item) && entityActive(s, item);
+  const add = (kind, source, want) => {
+    if (lostOf(s, want) || questMet(s, actor, want) ||
+        heldOf(player).some((w) => sameQuest(w, want)) ||
+        offers.some((o) => sameQuest(o.want, want))) return;
+    const type = kind === "avatar" ? "resident" : kind === "route" ? "place" : kind;
+    offers.push({ kind, source, want: { ...want, from: offerId(type, source) } });
+  };
+
+  for (const id of Object.keys(s.actors).sort()) {
+    const resident = s.actors[id];
+    if (resident.place !== here || humanAvatar(id) || !(resident.trust?.[actor] >= 2)) continue;
+    const offer = residentOffer(s, actor, id);
+    if (offer) add("avatar", id, offer.want);
+  }
+
+  for (const item of carried(s, actor).sort()) {
+    const home = things[item]?.home ?? things[item]?.holder;
+    if (!Object.hasOwn(places, home) || home === here || !entityActive(s, home) ||
+        !available(item) || placeMet(s, home).includes(item)) continue;
+    const want = {
+      ...newWant("item", item, s.turn),
+      story: true,
+      step: { verb: "bring", at: home },
+    };
+    if (!closedAny(player, want) && route(here, home)) add("item", item, want);
+  }
+
+  const place = placeOffer(s, actor);
+  if (place) {
+    const [item] = place.want.step.items;
+    if (available(item) && !placeMet(s, here).includes(item)) {
+      const at = itemPlace(s, item);
+      if (route(here, at) && route(at, here)) add("place", here, place.want);
+    }
+  }
+  // Level receipts, rather than lifetime quest closures, govern repeat walks.
+  if (!offers.some((o) => o.kind === "place")) {
+    const score = (id) => runHash(s, `assist:${actor}:${here}:${id}`);
+    for (const to of walkTargets(s, actor).sort((a, b) => score(a) - score(b)))
+      add("route", here, newWant("place", to, s.turn));
+  }
+  return offers;
+}

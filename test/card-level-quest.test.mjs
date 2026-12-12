@@ -1,0 +1,98 @@
+import { describe, expect, it } from "vitest";
+import { createWorld, legalActions, validateWorld } from "../v2/card-game/world.mjs";
+import { assistOffers, levelQuest } from "../v2/card-game/world/level-quest.mjs";
+import { arcanaLevel, MAX_QUESTS, STARTER } from "../v2/card-game/world/arcana-record.mjs";
+import { act, reload } from "./helpers/play.mjs";
+import "./helpers/still-cast.mjs";
+
+function atPond(questCount = 3) {
+  const s = createWorld({ opening: false, seed: 17 });
+  const player = s.actors.vale;
+  player.place = "pond";
+  player.visited = [...new Set([...player.visited, "pond"])];
+  player.arcana = { proved: [], did: [], questCount, readings: 0 };
+  s.items.oil.holder = "vale";
+  return s;
+}
+const assist = (s, target) => act(s, { kind: "assist", target });
+const walk = (s, target) => act(s, { kind: "move", target, item: null });
+const station = "station";
+
+describe("one level quest per traveler", () => {
+  it("keeps the locked goal on early arrival and only counts the selected assist", () => {
+    const s = atPond();
+    expect(levelQuest(s)).toMatchObject({ level: 3, locked: true, seals: 0, required: 2 });
+    const helping = assist(s, "oil");
+    expect(helping.turn).toBe(s.turn);
+    expect(assistOffers(helping)).toEqual([]);
+    const home = reload(walk(helping, station));
+    expect(levelQuest(home)).toMatchObject({
+      root: { target: station }, atGoal: true, locked: true, seals: 1, assist: null,
+    });
+    const again = act(home, "wait");
+    expect(levelQuest(again).seals).toBe(1);
+    const paused = reload(act(assist(again, station), "unassist"));
+    expect(paused.turn).toBe(again.turn);
+    expect(levelQuest(paused)).toEqual(levelQuest(again));
+    const back = walk(paused, assistOffers(paused).find(o => o.kind === "route").want.target);
+    expect(levelQuest(back).seals).toBe(1);
+    expect(assistOffers(back).some(o => o.source === "oil")).toBe(false);
+  });
+
+  it("unlocks with the final seal and takes a separate action to finish the level", () => {
+    const open = reload(walk(assist(atPond(1), "oil"), station));
+    expect(arcanaLevel(open, "vale")).toBe(1);
+    expect(levelQuest(open)).toMatchObject({ level: 2, atGoal: true, locked: false, seals: 1 });
+    expect(assistOffers(open)).toEqual([]);
+    const next = reload(act(open, "wait"));
+    expect(levelQuest(next)).toMatchObject({ level: 3, seals: 0, required: 2, locked: true });
+    expect(next.log.filter(e => e.levelUp)).toHaveLength(1);
+  });
+
+  it("credits the owner and the selected helper when a known request is fulfilled", () => {
+    let s = atPond();
+    s.actors.moth.place = "pond";
+    s.items.lamp.holder = "vale";
+    s = act(s, { kind: "talk", target: "moth" });
+    s.actors.moth.trust.vale = 2;
+    s = reload(assist(s, "moth"));
+    s = act(s, { kind: "give", target: "moth", item: "lamp" });
+    expect(levelQuest(s)).toMatchObject({ seals: 1, locked: true, assist: null });
+    expect(s.actors.moth.trust.vale).toBeGreaterThanOrEqual(2);
+    expect(s.actors.moth.want?.target).not.toBe("lamp");
+  });
+
+  it("resumes partial progress from quest totals and older tarot saves", () => {
+    const s = reload(atPond(4));
+    expect(levelQuest(s)).toMatchObject({ level: 3, seals: 1, locked: true });
+    s.actors.vale.arcana = { proved: [STARTER], did: [], level: 2, calls: 1 };
+    const home = reload(walk(reload(assist(s, "oil")), station));
+    expect(levelQuest(home)).toMatchObject({ level: 3, seals: 2, locked: false });
+  });
+
+  it("rejects false sources, destinations and duplicate receipts", () => {
+    const s = assist(atPond(4), "oil");
+    for (const edit of [
+      r => { r.assist.source = "lamp"; },
+      r => { r.assist.want.step.at = "pond"; },
+      r => { r.target = "missing"; },
+      r => { r.earned = ["same", "same"]; },
+    ]) {
+      const copy = structuredClone(s);
+      edit(copy.actors.vale.levelQuest);
+      expect(() => validateWorld(copy)).toThrow(expect.objectContaining({ check: "actor:vale:level-quest" }));
+    }
+  });
+
+  it("carries an old save through its last seal and stops at the level cap", () => {
+    const penultimate = atPond(MAX_QUESTS - 2);
+    penultimate.actors.vale.levelQuest = { level: 21, since: 0, target: station, earned: [] };
+    expect(levelQuest(penultimate)).toMatchObject({ level: 21, seals: 19, required: 20 });
+    const open = reload(walk(assist(penultimate, "oil"), station));
+    expect(levelQuest(open)).toMatchObject({ locked: false, seals: 20 });
+    const s = reload(act(open, "wait"));
+    expect(s.actors.vale.arcana.questCount).toBe(MAX_QUESTS);
+    expect(levelQuest(s)).toBeNull();
+    expect(legalActions(s).some(a => a.kind === "assist")).toBe(false);
+  });
+});

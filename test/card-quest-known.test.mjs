@@ -51,7 +51,8 @@ describe("a known card that asks for someone else completes without a taken copy
     t.walkWith(becameOf(t.s, setup.with), to);
     const paid = byVale(t.s);
     expect(paid).toContain(owner);
-    expect(recordOf(t.s, "vale")).toMatchObject({ questCount: before + paid.length });
+    // These unselected requests still resolve for their owners but do not open a level lock.
+    expect(recordOf(t.s, "vale").questCount).toBe(before);
     t.act("wait");
     expect(byVale(t.s)).toEqual([]);
   });

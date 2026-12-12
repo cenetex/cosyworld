@@ -1,3 +1,4 @@
+import { validLevelQuest } from "./level-quest.mjs";
 import { validRadioItem } from "../radio-item.mjs";
 import {
   validElysiumEncounterEvent,
@@ -394,6 +395,7 @@ export function validateWorld(s) {
           )))
     )
       fail(`actor:${id}:place`);
+    if (!validLevelQuest(s, id)) fail(`actor:${id}:level-quest`);
     if (!validWant(s, id)) fail(`actor:${id}:want`);
     if (
       (a.returnTrail !== undefined && (!Array.isArray(a.returnTrail) || !a.returnTrail.length ||
@@ -520,6 +522,8 @@ export function validateWorld(s) {
     "wait",
     "trade",
     "accept",
+    "assist",
+    "unassist",
     "choose",
     "use",
     "read",

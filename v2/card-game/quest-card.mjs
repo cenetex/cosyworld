@@ -1,5 +1,5 @@
 // Quest cards and earned tarot rewards read their presentation from the rules.
-import { CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, tarotCardLevel, landedFateCard } from "./rules.mjs";
+import { LEVEL_CAP, levelQuest, CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, tarotCardLevel, landedFateCard } from "./rules.mjs";
 import { crossings, groupOn, transports, transportScenery } from "./rules.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
@@ -25,6 +25,7 @@ function burial(world, want) {
 // Keep the saved quest and its index while its card waits off the table.
 export function questVisible(world, quest) {
   if (!quest) return false;
+  if (quest.seals !== undefined) return true;
   if (quest.target !== HOLLOW || quest.step?.verb !== "lay") return true;
   return world.actors[quest.actor]?.place === HOLLOW &&
     world.actors["greek-antigone"]?.place === HOLLOW &&
@@ -56,6 +57,10 @@ export function questCards(world, actor = currentActor(world)) {
   const cards = questsOf(world, actor).map((want, index) =>
     questShape(world, actor, want, wantKey(actor, want), index),
   );
+  return withRitual(world, actor, cards);
+}
+
+function withRitual(world, actor, cards) {
   const { level, acceptedBy, offering } = polynicesRitual(world);
   if (offering && acceptedBy.includes(actor)) cards.push({
     key: `polynices:${actor}:${level + 1}`, index: -1, actor, kind: "item", target: offering,
@@ -63,6 +68,44 @@ export function questCards(world, actor = currentActor(world)) {
   });
   return cards;
 }
+// An assist takes the level card’s slot without overwriting older saved wants.
+export function playerQuestCards(world, actor = currentActor(world)) {
+  const progress = levelQuest(world, actor);
+  if (!progress) {
+    if (arcanaLevel(world, actor) !== LEVEL_CAP) return questCards(world, actor);
+    return withRitual(world, actor, [{
+      key: `level:${actor}:complete`, index: -1, actor,
+      kind: "connect", target: null, step: null, level: LEVEL_CAP,
+      required: 0, seals: 0, locked: false, maxLevel: true,
+    }]);
+  }
+  const { level, required, seals, locked, root, assist } = progress;
+  const want = assist?.want ?? root;
+  const key = `level:${actor}:${level}:${assist?.source ?? "root"}`;
+  return withRitual(world, actor, [{
+    ...questShape(world, actor, want, key, -1),
+    level, required, seals, locked, assisting: assist?.source ?? null,
+    atGoal: Boolean(progress.atGoal && !locked && !assist),
+  }]);
+}
+
+export function liveQuestCards(world, tarots, withheld) {
+  const personal = playerQuestCards(world);
+  return [
+    ...personal.filter(quest => quest.seals !== undefined),
+    ...tarots.filter(card => card.face !== "down"),
+    ...tarots.filter(card => card.face === "down" && (card.index !== withheld || (card.dream && card.choice))),
+    ...personal.filter(quest => quest.seals === undefined),
+  ];
+}
+
+export function assistCard(world, viewer, { source, want }) {
+  return {
+    ...questShape(world, viewer, want, `offer:${viewer}:${source}:${want.kind}:${want.target}`, -1),
+    offer: source,
+  };
+}
+
 export function ownerCard(world, viewer, owner) {
   const place = places[owner] && placeWant(world, owner),
     want = place || ownerWant(world, owner),
@@ -125,6 +168,8 @@ export function offerWords(quest, known = () => true) {
     source = from ? `${who} via ${nameOf(from)}` : who,
     said = quest.goal ?? quest;
   if (quest.shipCall) return quest.shipCall.status;
+  if (quest.kind === "item" && quest.offer === quest.target && quest.step?.verb === "bring")
+    return questCaption(quest, false, null, known);
   if (quest.completed) return `${nameOf(quest.completed.by)} called the ship for ${who}`;
   if (quest.lies) {
     const [item] = quest.step.items,
@@ -211,6 +256,20 @@ export function questCaption(
   verb = null,
   known = () => true,
 ) {
+  if (quest.seals !== undefined) {
+    const level = quest.level ? `Level ${romanLevel(quest.level)} · ` : "";
+    if (quest.maxLevel) return `${level}All level quests complete`;
+    if (!quest.required) return `${level}Fulfill a request or open a locked box`;
+    const progress = `${quest.seals}/${quest.required} seals`;
+    if (quest.atGoal) return `${level}${progress}. Wait here to complete your level quest`;
+    const status = quest.assisting
+      ? known(quest.assisting) ? `Assisting ${nameOf(quest.assisting)}` : "Assisting"
+      : quest.locked ? "Locked · Assist to unlock" : "Unlocked";
+    const objective = !quest.assisting && quest.kind === "connect"
+      ? "Fulfill a request or open a locked box"
+      : questCaption({ ...quest, seals: undefined, level: null }, covered, verb, known);
+    return `${level}${status} · ${progress}. ${objective}`;
+  }
   if (quest.ritual === "polynices") return `Bring ${nameOf(quest.target)} to Polynices’s grave.`;
   if (quest.face === "offered") return quest.caption;
   if (quest.dream && quest.face === "down") return "Hidden card";
@@ -246,7 +305,8 @@ export function questCaption(
 }
 
 export const questHeading = (quest) =>
-  quest.face === "offered" ? quest.heading
+  quest.seals !== undefined ? quest.assisting ? "Assist" : quest.locked ? "Locked" : "Level"
+    : quest.face === "offered" ? quest.heading
     : quest.choice ? (quest.dream ? "Choose a dream" : `Choose 1 of ${quest.choices ?? 3}`)
     : quest.face === "reward" ? "Collect"
     : quest.dream ? "Tarot"
@@ -263,6 +323,7 @@ export function questLabel(quest, near, caption, known = () => true) {
   if (quest.face === "reward") return `Collect ${nameOf(quest.target)}`;
   if (quest.offer) return offerWords(quest, known);
   if (quest.bonus) return `Bonus quest: ${caption}`;
+  if (quest.seals !== undefined) return `Level ${romanLevel(quest.level)} · ${caption}${near ? ", near" : ""}`;
   const title = quest.level && !quest.dream ? `Level Up ${romanLevel(quest.level)}: ${caption}` : caption;
   return `Quest: ${title}${near ? ", near" : ""}`;
 }
@@ -322,6 +383,9 @@ const STEP_LABELS = {
   attack: "Strike",
 };
 export function questVerb(world, quest, covered = false) {
+  if (quest.maxLevel) return "Complete";
+  if (quest.atGoal) return "Wait";
+  if (quest.kind === "connect" && quest.seals !== undefined) return "Help";
   if (quest.shipCall) return "Ship";
   if (quest.completed) return "Called";
   if (quest.step?.verb === "lay")
@@ -355,9 +419,9 @@ export function questTier(quest, world = null, known = () => true) {
   return levelTier(Math.max(quest.level ?? 0, ...levels));
 }
 
-// The hand id of the quest card: there is only ever the one.
-export const questId = () => `${QUEST_CARD}:0`;
-export const isQuestId = (id) => id === questId();
+// A rite can be played alongside the primary quest.
+export const questId = (quest) => quest?.ritual ? `quest:${quest.ritual}` : `${QUEST_CARD}:0`;
+export const isQuestId = (id) => id === questId() || id === "quest:polynices";
 
 // The player's quest follows their avatar, landed curses and held items.
 export function handWithQuest(cards, world, ids = []) {

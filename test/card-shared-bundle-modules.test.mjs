@@ -136,6 +136,8 @@ const RULES = [
   "world/lanes.mjs",
   "world/lock-goals.mjs",
   "world/offers.mjs",
+  "world/assist-offers.mjs", // Level quests share the same offer and seal rules.
+  "world/level-quest.mjs",
   "world/rumours.mjs",
   "world/for-good.mjs",
   "world/burial.mjs",

@@ -650,12 +650,9 @@ export function createActionPanel({
       };
       row.append(reveal);
     }
-    const picked = !rested && !coveredPick ? pickedQuest() : null;
+    const picked = questShown;
     const questAction = pickedQuestAction(
-      picked,
-      picked ? legalActions(world) : [],
-      revision,
-      abandonQuest,
+      picked, picked ? legalActions(world) : [], revision, abandonQuest,
     );
     if (abandonQuest !== questAction?.confirmKey) abandonQuest = null;
     if (questAction) {

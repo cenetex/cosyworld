@@ -48,7 +48,6 @@ import {
   syncTableFold,
   tableBack,
   tableOwner,
-  tableQuest,
 } from "./quest-hand.mjs";
 import {
   questCardView,
@@ -155,6 +154,8 @@ export function createHandCards({
   isResidentOffer,
   visibleQuests,
   foldQuest,
+  revealHandCard,
+  tableQuest,
   questEntry,
   entryIdOf,
   visibleListenerCard,
@@ -321,6 +322,8 @@ export function createHandCards({
     }
     const key = card.dataset.questFace,
       seen = !card.closest(".want-frame").hidden;
+    // Folding leaves progress visible while targets keep their discovery rules.
+    if (card.querySelector("[data-level-quest]")) questsInView.seen(key);
     if (card.dataset.face === "down") {
       questsInView.show(key, seen);
       questsInView.turned(key);
@@ -547,7 +550,7 @@ export function createHandCards({
     else if (
       !hidden &&
       !pipPrelude() &&
-      tableQuest(world, currentActor(world), id)
+      tableQuest(id)
     )
       frame.prepend(questFold(id));
     el.dataset.locked = String(locked && !curse);
@@ -625,6 +628,18 @@ export function createHandCards({
     const screen = questScreen(questCardView(quest, questView, known), questArt);
     if (quest.face === "down" || (quest.choice && quest.dream)) return [screen];
     const head = node("span", undefined, "quest-head");
+    if (quest.seals !== undefined) {
+      head.dataset.levelQuest = "true";
+      const title = node("span");
+      title.append(
+        node("span", `Level ${romanLevel(quest.level)}`, "quest-verb"),
+        node("br"),
+        node("span", quest.assisting ? "Assisting" : quest.locked ? "Locked" : verb),
+      );
+      head.append(title);
+      if (quest.required) head.append(node("span", `${quest.seals}/${quest.required}`));
+      return [screen, head];
+    }
     head.append(
       setCardLabel(
         node("span", undefined, "quest-verb"),
@@ -765,10 +780,10 @@ export function createHandCards({
     expandedHolders.add(currentActor(getWorld()));
     setRowCollapsed(false);
     render();
-    if (focus)
-      hand
-        .querySelector(`.want-card[data-quest-id="${id}"]`)
-        ?.focus({ preventScroll: true });
+    if (focus) {
+      hand.querySelector(`.want-card[data-quest-id="${id}"]`)?.focus({ preventScroll: true });
+      revealHandCard(id);
+    }
     const quest = questEntry(id)?.quest;
     if (quest && questsInView.down(questFaceKey(quest)))
       turnQuest(questFaceKey(quest));
@@ -784,7 +799,7 @@ export function createHandCards({
       return syncTableFold(
         fold,
         world,
-        tableQuest(world, currentActor(world), owner),
+        tableQuest(owner),
         tableView(owner),
       );
     const quest = foldQuest();
@@ -824,7 +839,10 @@ export function createHandCards({
     fold.addEventListener("click", (event) => {
       event.stopPropagation();
       if (owner) tableView(owner).tap();
-      else openQuest(undefined, true);
+      else {
+        if (visibleQuests().length > 1) setAvatarFan("quests");
+        openQuest(undefined, true);
+      }
     });
     return fold;
   }

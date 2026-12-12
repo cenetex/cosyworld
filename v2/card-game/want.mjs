@@ -1,5 +1,5 @@
 import { BOARDY, connectedHumans } from "./boardyai.mjs";
-import { controlledByHuman, humanAvatarIds, sharedEnabled } from "./human-cast.mjs";
+import { controlledByHuman, currentActor, humanAvatarIds, sharedEnabled } from "./human-cast.mjs";
 import {
   entityActive,
   crossings,
@@ -232,7 +232,7 @@ export function releaseQuest(a, want) {
   else delete a.under;
 }
 export const MAX_CLOSED = 64;
-function closeQuest(a, want, turn) {
+export function closeQuest(a, want, turn) {
   if (!want.from) return;
   const closed = { ...a.closed };
   if (!(want.from in closed) && Object.keys(closed).length >= MAX_CLOSED) {
@@ -838,9 +838,23 @@ export function completeBoxQuest(s, actor, box, api, offered = null) {
   if (quest) commitMet(s, actor, api, [], quest, { openedBox: true });
 }
 
+export function earnSeal(s, actor, want) {
+  const record = s.actors[actor].levelQuest;
+  const selected = record?.assist?.want;
+  if (!selected || selected.from !== want.from || !sameQuest(selected, want)) return;
+  record.earned.push(questTerms(selected));
+  delete record.assist;
+  recordQuestCompletion(s, actor);
+}
 export function creditPlayerQuest(s, id, api, want) {
-  if (humanAvatarIds.includes(id) && api.player(id) && want.from &&
-      want.from !== DREAM_FROM && !fetching(want) && !closedBy(s.actors[id], want.from, want) &&
+  if (!humanAvatarIds.includes(id) || !api.player(id)) return;
+  // After the introductory request only an explicitly chosen assist can
+  // advance this traveler. Other requests still pay their owner's rewards.
+  if (arcanaLevel(s, id) > 0) {
+    if (id === currentActor(s)) earnSeal(s, id, want);
+    return;
+  }
+  if (want.from && want.from !== DREAM_FROM && !fetching(want) && !closedBy(s.actors[id], want.from, want) &&
       recordQuestCompletion(s, id)) api.levelUp?.(id);
 }
 
@@ -1260,7 +1274,7 @@ function validClosed(s, a) {
   );
 }
 const OFFER_FROM = /^quest:[\w:.-]{1,80}$/u;
-function validQuest(s, id, w) {
+export function validQuest(s, id, w) {
   const whole = (n) => Number.isSafeInteger(n) && n >= 0 && n <= s.turn;
   return Boolean(
     w &&

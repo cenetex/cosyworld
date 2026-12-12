@@ -3,14 +3,18 @@ import { questEntryKey } from "./card-entry.mjs";
 import { imageUrl } from "./images.mjs";
 import { LOCKED_BACK } from "./locked-box.mjs";
 import { tableHolder } from "./mystery-view.mjs";
-import { isQuestId, ownerCard, offerWords, questTier } from "./quest-card.mjs";
-import { questFor, toldWant, revealed, entityActive, people, places, knowsFact, placeFactId, questFactId, callTeller, ownerWant, recalled } from "./rules.mjs";
+import { assistCard, isQuestId, ownerCard, offerWords, questTier } from "./quest-card.mjs";
+import { assistOffer, assistOffers, questFor, toldWant, revealed, entityActive, people, places, knowsFact, placeFactId, questFactId, callTeller, ownerWant, recalled } from "./rules.mjs";
 
-export function tableQuest(world, viewer, owner) {
+export function tableQuest(world, viewer, owner, offer = assistOffer(world, viewer, owner)) {
+  if (offer && !people[owner] && offer.want.step?.verb !== "lay")
+    return { id: `offer:${owner}`, owner, quest: assistCard(world, viewer, offer) };
   const want = ownerWant(world, owner),
     item = places[owner] && world.actors[viewer]?.place === owner && world.placeCard?.[owner];
   if (item)
     return { id: `offer:${owner}`, owner, quest: knowsFact(world, viewer, placeFactId(owner, item)) ? ownerCard(world, viewer, owner) : null };
+  if (offer)
+    return { id: `offer:${owner}`, owner, quest: ownerCard(world, viewer, owner) || assistCard(world, viewer, offer) };
   if (
     !people[owner] ||
     owner === viewer ||
@@ -34,14 +38,26 @@ function callSource(world, viewer, owner) {
   return { beside: here, atCall: true };
 }
 
+// Revealing an owner changes the list even without a new turn.
+export function createQuestTable() {
+  let last;
+  return (world, viewer, ids) => {
+    const key = JSON.stringify([viewer, world.revision, ids]);
+    if (last?.world !== world || last.key !== key)
+      last = { world, key, table: tableQuests(world, viewer, ids) };
+    return last.table;
+  };
+}
+
 export function tableQuests(world, viewer, ids) {
-  const local = ids.map((owner) => tableQuest(world, viewer, owner)).filter(Boolean);
+  const offers = new Map(assistOffers(world, viewer).map((offer) => [offer.source, offer]));
+  const local = ids.map((owner) => tableQuest(world, viewer, owner, offers.get(owner) ?? null)).filter(Boolean);
   const remote = Object.keys(world.actors).flatMap((owner) => {
     if (ids.includes(owner)) return [];
     const source = callSource(world, viewer, owner);
     if (!source || !ids.includes(source.beside)) return [];
     const { beside, ...provenance } = source;
-    const table = tableQuest(world, viewer, owner);
+    const table = tableQuest(world, viewer, owner, null);
     return table?.quest ? [{ ...table, beside, quest: { ...table.quest, ...provenance } }] : [];
   });
   const placed = new Set([...ids, ...remote.map((table) => table.owner)]);
@@ -54,7 +70,7 @@ export function tableQuests(world, viewer, ids) {
 export function notBehindOwners(quests, tableHand) {
   const table = quests.some((q) => q.from?.startsWith("quest:from:")) ? tableHand() : [];
   const shown = (q) => (t) => q.from === `quest:from:${t.owner}` && t.quest && questEntryKey(t.quest) === questEntryKey(q);
-  return quests.filter((q) => !table.some(shown(q)));
+  return quests.filter((q) => q.seals !== undefined || !table.some(shown(q)));
 }
 
 const awayBeside = (world, viewer, owner) =>

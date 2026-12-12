@@ -84,6 +84,21 @@ it("offers no Accept and levels the place when the thing is laid there", () => {
   expect(placeOffer(act(again, "move", { target: STATION }))).toBeNull();
 });
 
+it("a selected place assist stays active through pickup and pays one seal on return", () => {
+  let s = scarfAway();
+  s.actors.vale.arcana = { proved: [], did: [], questCount: 3, readings: 0 };
+  delete s.actors.vale.levelQuest;
+  s = act(s, "assist", { target: STATION });
+  s = act(act(s, "move", { target: SHORE }), "take", { item: SCARF });
+  s = act(s, "move", { target: STATION });
+  expect(s.actors.vale.levelQuest.assist.kind).toBe("place");
+  expect(s.actors.vale.arcana.questCount).toBe(3);
+  s = act(s, "drop", { item: SCARF });
+  expect(s.actors.vale.levelQuest.assist).toBeUndefined();
+  expect(s.actors.vale.arcana.questCount).toBe(4);
+  expect(s.placeMet[STATION]).toEqual([SCARF]);
+});
+
 it("never names a thing a resident wants", () => {
   const s = scarfAway();
   delete s.placeCard;

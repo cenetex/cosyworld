@@ -75,14 +75,14 @@ import {
   isTarotKey,
   isTarotArtKey,
   levelCards,
-  questCards,
+  liveQuestCards,
   questVisible,
   handWithQuest,
   questId,
   tarotArtSeen,
   tarotArtKey,
 } from "./quest-card.mjs";
-import { besideOwners, notBehindOwners, questStack, tableOwner, tableQuests } from "./quest-hand.mjs";
+import { besideOwners, notBehindOwners, questStack, tableOwner, createQuestTable } from "./quest-hand.mjs";
 import { createLandingWorld, newRunSeed } from "./pack-landing.mjs";
 import { beginPipJourney, createPipWorld, pipHeard } from "./pip-landing.mjs";
 import { locationDaylight } from "./daylight.mjs";
@@ -414,20 +414,22 @@ let shownQuests = [],
 const visibleQuests = () =>
   notBehindOwners(shownQuests.filter((quest) => questVisible(world, quest)), tableHand);
 const foldQuest = () => visibleQuests()[0] ?? null;
-const entryIdOf = (quest) => (quest.kind === "arcanum" ? quest.key : questId());
+const entryIdOf = (quest) => (quest.kind === "arcanum" ? quest.key : questId(quest));
 const isResidentOffer = (id) => typeof id === "string" && id.startsWith("offer:");
 const visibleListenerCard = () => !listenerCardHeld && !cardIsClosed(LISTENER) && listenerTableCard(world, currentActor(world));
+// All fans use the same offers for the current hand.
+const questTable = createQuestTable();
 const tableHand = () => {
   if (pipPrelude()) return [];
-  const table = tableQuests(world, currentActor(world), availableCards(world).filter((id) => !cardIsClosed(id)));
+  const table = questTable(world, currentActor(world), availableCards(world).filter((id) => !cardIsClosed(id)));
   const offered = visibleListenerCard();
   return offered ? [...table, offered] : table;
 };
 const questEntries = () => {
   const shown = visibleQuests(),
-    quest = shown.find((q) => q.kind !== "arcanum");
+    quest = shown.find((q) => q.kind !== "arcanum" && !q.ritual);
   return [
-    ...[...shown.filter((q) => q.kind === "arcanum"), ...(quest ? [quest] : [])].map(
+    ...shown.filter((q) => q.kind === "arcanum" || q.ritual || q === quest).map(
       (q) => ({ id: entryIdOf(q), quest: q }),
     ),
     ...tableHand().filter((table) => table.quest),
@@ -1227,7 +1229,7 @@ function avatarStack(id) {
     const quest = questEntry(id)?.quest, dreaming = quest?.dream && quest.choice;
     return questStack(ownQuestIds(), id, {
       open: dreaming || avatarFan === "quests", chosen: questOpen === id, expanded: dreaming || expandedHolders.has(actor),
-      extra: Math.max(0, visibleQuests().filter((q) => q.kind !== "arcanum").length - 1),
+      extra: Math.max(0, visibleQuests().filter((q) => q.kind !== "arcanum" && !q.ritual).length - 1),
     });
   }
   if (!(things[id] && rootHolder(world, id) === actor)) return null;
@@ -1734,6 +1736,8 @@ const {
   isResidentOffer,
   visibleQuests,
   foldQuest,
+  revealHandCard: (id) => revealHandCard(id),
+  tableQuest: (owner) => tableHand().find((entry) => entry.owner === owner && !entry.beside),
   questEntry,
   entryIdOf,
   visibleListenerCard,
@@ -2085,11 +2089,7 @@ function renderTable() {
   }
   syncListenerTable(world, currentActor(world), sharedWorldId ?? SAVE_KEY, dreamChoices);
   const withheld = withheldTarot(tarots);
-  const liveQuests = [
-    ...tarots.filter((card) => card.face !== "down"),
-    ...tarots.filter((card) => card.face === "down" && (card.index !== withheld || (card.dream && card.choice))),
-    ...questCards(world),
-  ];
+  const liveQuests = liveQuestCards(world, tarots, withheld);
   const dealtQuest = liveQuests.find(
     (quest) => questVisible(world, quest) && !shownQuests.some((shown) => shown.key === quest.key),
   );
