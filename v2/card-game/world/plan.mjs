@@ -218,7 +218,7 @@ function readPlan(s, actor) {
         holdFor?.kind === "item" &&
         holdFor.step?.verb === "give" &&
         ((["drop", "give"].includes(a.kind) && a.item === holdFor.target && a.target !== holdFor.step.to) ||
-          (a.kind === "trade" && a.give === holdFor.target))
+          (a.kind === "trade" && a.item === holdFor.target))
       )
         return false;
       if (["drop", "trade"].includes(a.kind) && (heldCrown(s, actor, a.item ?? a.give) || crownCarried(s, actor, a.item ?? a.give))) return false;
