@@ -7,6 +7,7 @@ export function createHostedVoices({
   proof = signedLine,
 } = {}) {
   let state = { signed_in: false };
+  let nanoRevision;
   const listeners = new Set();
   const publish = () => listeners.forEach((listener) => listener({ ...state }));
   async function refresh() {
@@ -15,8 +16,10 @@ export function createHostedVoices({
         credentials: "same-origin",
         cache: "no-store",
       });
-      if (response.ok)
+      if (response.ok) {
         state = { signed_in: Boolean((await response.json()).authenticated) };
+        nanoRevision = response.headers?.get("x-cosyworld-voice-revision");
+      }
     } catch {
       /* A static table has no account service. */
     }
@@ -36,8 +39,13 @@ export function createHostedVoices({
     },
     voices: {
       available: () => state.signed_in,
-      timeoutMs: 25_000,
-      voiceIdentity: world ? `world:${world}` : "openrouter",
+      get timeoutMs() {
+        return nanoRevision ? 50_000 : 25_000;
+      },
+      get voiceIdentity() {
+        const scope = world ? `world:${world}` : "openrouter";
+        return nanoRevision ? `${scope}:${nanoRevision}` : scope;
+      },
       async clip(speaker, text, signal, reference) {
         if (world && (!reference?.play || !Number.isInteger(reference.line)))
           throw new Error("Choose a saved character line from this world.");

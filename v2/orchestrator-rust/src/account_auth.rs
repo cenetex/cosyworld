@@ -1199,7 +1199,7 @@ pub(super) async fn account_identity(
             Ok(current) => current,
             Err(error) => return auth_error(StatusCode::SERVICE_UNAVAILABLE, error),
         };
-    match current {
+    let mut response = match current {
         Some(current) => identity_response(&state, &current.user_id, None),
         None if state.account_auth.members_only => {
             let mut body = serde_json::to_value(IdentityResponse::signed_out())
@@ -1208,7 +1208,16 @@ pub(super) async fn account_identity(
             no_store_json(StatusCode::OK, &body, None)
         }
         None => no_store_json(StatusCode::OK, &IdentityResponse::signed_out(), None),
+    };
+    if let Some(config) = &state.nano_voice {
+        let revision = format!("nano:{}", config.revision);
+        if let Ok(value) = revision.parse() {
+            response
+                .headers_mut()
+                .insert("x-cosyworld-voice-revision", value);
+        }
     }
+    response
 }
 
 pub(super) async fn account_logout(State(state): State<AppState>, headers: HeaderMap) -> Response {

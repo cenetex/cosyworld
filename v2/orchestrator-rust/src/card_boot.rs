@@ -54,6 +54,9 @@ impl AppState {
             moderation_token.is_some(),
         )?;
         let ai_config = Arc::new(AiConfig::from_env().map_err(deployment_config_error)?);
+        let nano_voice = routes::card_voices::nano::Config::from_env()
+            .map_err(deployment_config_error)?
+            .map(Arc::new);
         let generated_asset_dir = generated_asset_dir_from_env();
         fs::create_dir_all(&generated_asset_dir)?;
         let account_auth = Arc::new(AccountAuth::from_env(
@@ -72,6 +75,7 @@ impl AppState {
             event_store_health: Arc::new(StdMutex::new(event_store_health)),
             account_auth,
             ai_config,
+            nano_voice,
             generated_asset_dir: Arc::new(generated_asset_dir),
             rate_limiter: Arc::new(StdMutex::new(RateLimiter::default())),
             moderation_token,
