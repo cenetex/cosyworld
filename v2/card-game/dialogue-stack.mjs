@@ -13,6 +13,7 @@ import {
   pinGhost,
   releaseGhosts,
 } from "./card-ghost.mjs";
+import { TAP_GUARD_MS } from "./card-travel.mjs";
 import { nameLetters } from "./card-names.mjs";
 import {
   createRevealPainter,
@@ -94,7 +95,6 @@ export function createDialogueStack({
   setSpeechKey,
   setCompletedSpokenLine,
   localReplyPending,
-  getStoryStatus,
   setStoryStatus,
   getCombatHeld,
   getSharedLineSeq,
@@ -123,6 +123,8 @@ export function createDialogueStack({
   cardArt,
   questArt,
   pipPrelude,
+  pipReady,
+  leaveToOpening,
   lineKey,
   sceneCards,
 }) {
@@ -167,48 +169,32 @@ export function createDialogueStack({
     syncDialogueShown();
   }
 
-  function replyPending() {
-    const shownSceneLine = getShownSceneLine();
-    return sharedSession
-      ? Boolean(
-          shownSceneLine &&
-            getStoryStatus() === "pending" &&
-            !sharedNextLine(
-              readerState(),
-              shownSceneLine.locationId,
-              shownSceneLine.seq,
-            ),
-        )
-      : exchange.waiting;
+  function nextSharedLine() {
+    const line = getShownSceneLine();
+    return sharedSession && line && !isSharedAdvanceRequested() &&
+      sharedNextLine(readerState(), line.locationId, line.seq);
+  }
+
+  function resultReady() {
+    return !sharedSession && !exchange.active && !ownPlayInFlight() &&
+      getRestedChoice() !== null && getRestedRevision() !== getWorld().revision &&
+      !speechRow.hidden && !dialogueAdvance.hidden;
   }
 
   function updateSpeechControls(complete) {
     complete &&= inscribing.size === 0;
     const reviewing = getReviewing();
-    const shownSceneLine = getShownSceneLine();
-    const waiting = !reviewing && replyPending() && !reveal.morePages;
     const { frontIndex, liveIndex } = stackView;
-    const sharedForward =
-      sharedSession &&
-      shownSceneLine &&
-      !isSharedAdvanceRequested() &&
-      (ownPlayInFlight() ||
-        sharedNextLine(
-          readerState(),
-          shownSceneLine.locationId,
-          shownSceneLine.seq,
-        ));
     const forward =
       reveal.morePages ||
       (reviewing && (frontIndex < liveIndex || choiceInStack())) ||
-      exchange.hasNext ||
-      sharedForward ||
-      (getRestedChoice() !== null && Boolean(exchange.current));
+      (exchange.current && !exchange.waiting) ||
+      nextSharedLine() || resultReady() || pipReady();
     const label = reviewing
       ? "Step forward to a later beat"
       : "Continue to the next beat";
     const dreamTap = sleepView.dreamTap;
-    const ready = forward && !waiting;
+    const ready = Boolean(forward);
     const cue =
       dreamTap !== null
         ? tapPrompt(
@@ -242,13 +228,11 @@ export function createDialogueStack({
     const packAsk = Boolean(packPrompt()),
       chosen = getSelected().length > 0 || getQuestOpen() || packAsk;
     const rowCollapsed = getRowCollapsed();
-    if (getRestedChoice() === null && exchange.read)
-      queueMicrotask(() => exchange.settleLast());
     if (
       getRestedChoice() !== null &&
       getRestedRevision() !== world.revision &&
       !ownPlayInFlight() &&
-      !exchange.active
+      !exchange.active && !resultReady()
     )
       setRestedChoice(null);
     return phase({
@@ -258,7 +242,7 @@ export function createDialogueStack({
         exchange.hasNext ||
         inscribing.size > 0,
       raised: !rowCollapsed || packAsk,
-      chosen,
+      chosen: chosen && !pipReady(),
       rested: getRestedChoice() !== null,
     });
   }
@@ -312,7 +296,7 @@ export function createDialogueStack({
       : undefined;
     const moreToRead =
       shownTurn !== undefined &&
-      Boolean(sharedNextLine(readerState(), scene.locationId, liveThrough));
+      (!isSharedAdvanceRequested() || Boolean(sharedNextLine(readerState(), scene.locationId, liveThrough)));
     const hiddenAction = (entry) =>
       (moreToRead && entry.turn > shownTurn) ||
       // A zero-turn change joins the stack after the reply being read.
@@ -820,8 +804,13 @@ export function createDialogueStack({
       return;
     }
     if (stepForward()) return;
+    if (pipReady()) return leaveToOpening();
+    if (resultReady()) {
+      setRestedChoice(null);
+      return renderScene();
+    }
     if (exchange.current || (sharedSession && shownSceneLine)) {
-      if (replyPending() || isSharedAdvanceRequested()) return;
+      if (sharedSession ? !nextSharedLine() : exchange.waiting) return;
       count("line.skip");
       characterSpeech.clear();
       syncSpeechPlayback();
@@ -831,15 +820,28 @@ export function createDialogueStack({
         syncSharedLine();
         renderScene();
         queueMicrotask(() => playQueue.flush());
-      } else exchange.advance();
+      } else {
+        if (!exchange.hasNext && exchange.read) setRestedChoice(null);
+        exchange.advance();
+      }
       updateSpeechControls(reveal.pageComplete);
     }
   }
 
   liveLine.onclick = showLiveChoice;
+  let lastTap = -Infinity, lastWasAction = false;
   dialogue.addEventListener(
     "click",
     (event) => {
+      if (event.detail && event.target.closest("#action-beat, #speech-row")) {
+        const action = Boolean(event.target.closest("#action-beat"));
+        if ((action || lastWasAction) && event.timeStamp - lastTap < TAP_GUARD_MS) {
+          event.preventDefault();
+          return event.stopPropagation();
+        }
+        lastWasAction = action;
+        lastTap = event.timeStamp;
+      }
       if (!event.target.closest("#speech-row")) return;
       if (sleepView.dreamTap !== null) {
         event.stopPropagation();

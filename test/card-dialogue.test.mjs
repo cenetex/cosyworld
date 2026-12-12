@@ -386,9 +386,8 @@ describe("one exchange per card play", () => {
   it.each([false, true])(
     "holds a queued choice after the last reply (stream: %s)",
     (streaming) => {
-      let held = true;
       const show = vi.fn();
-      const exchange = createExchange({ show, holdLast: () => held });
+      const exchange = createExchange({ show });
       const lines = [
         { seq: 1, entityId: "gate", text: "The way opens." },
         { seq: 2, entityId: "decree", text: "The seal is warm." },
@@ -414,10 +413,7 @@ describe("one exchange per card play", () => {
         "decree",
         "vale",
       ]);
-      if (streaming) {
-        held = false;
-        exchange.settleLast();
-      } else exchange.advance();
+      exchange.advance();
       expect(exchange.active).toBe(false);
     },
   );
@@ -577,6 +573,10 @@ describe("one exchange per card play", () => {
     expect(exchange.active).toBe(true);
     expect(busy).toHaveBeenCalledExactlyOnceWith(true);
     exchange.revealed(2);
+    vi.advanceTimersByTime(30000);
+    expect(exchange.current).toEqual(lines[1]);
+    expect(settled).toHaveBeenCalledTimes(1);
+    exchange.advance();
     expect(settled).toHaveBeenLastCalledWith(lines[1]);
     expect(busy).toHaveBeenLastCalledWith(false);
     expect(vi.getTimerCount()).toBe(0);
@@ -670,6 +670,7 @@ describe("one exchange per card play", () => {
     exchange.begin();
     exchange.load([lines[1]]);
     exchange.revealed(2);
+    exchange.advance();
     vi.runAllTimers();
     expect(exchange.active).toBe(false);
     expect(show).toHaveBeenCalledTimes(2);

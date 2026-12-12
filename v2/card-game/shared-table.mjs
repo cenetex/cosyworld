@@ -216,6 +216,7 @@ export function createSharedTable({
         ),
       );
       if (result.resumedPlay) {
+        sharedAdvanceRequested = false;
         resumeCurrentSharedPlay();
         return;
       }
@@ -231,6 +232,7 @@ export function createSharedTable({
         trackSharedPlay(sharedSession.state);
       }
     } catch (error) {
+      sharedAdvanceRequested = false;
       const uncertain = isUncertainRefusal(error);
       count(uncertain ? "error.network" : "error.rules_reject");
       showSharedPlay(

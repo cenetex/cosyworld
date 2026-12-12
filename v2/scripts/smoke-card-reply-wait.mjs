@@ -16,7 +16,7 @@ import { clearSelection, selectCard, readyActionButton } from "./card-browser-he
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 const app = await readFile(
   new URL("../card-game/app.mjs", import.meta.url),
   "utf8",
@@ -119,7 +119,8 @@ async function keepsReply(page, text, tap = true) {
   );
   assert.equal(await page.locator("#speech-hint").textContent(), "");
   await page.locator("#reply-status").waitFor();
-  assert.doesNotMatch(await page.locator("#speech-row").innerText(), /Thinking/);
+  assert.doesNotMatch(await page.locator("#dialogue-text").innerText(), /Thinking/);
+  assert.equal(await page.locator("#reply-status").innerText(), "Thinking...");
   const before = await page.locator("#speech-row").innerText();
   assert.equal(await page.locator("#dialogue-text").innerText(), text);
   assert.equal(await page.locator("#story-status").isVisible(), false);

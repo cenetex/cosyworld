@@ -179,7 +179,6 @@ let world = sharedSession
   saveBlocked = false,
   pipLeaving = false,
   pipTransition = 0,
-  pipTimer = null,
   lineSeq = null,
   selectionRevision = 0,
   // The hand rests folded until a card is touched. Only a click outside
@@ -411,7 +410,7 @@ let shownQuests = [],
   roomFan = null,
   roomLocks = [],
   featuredRoomItem = null;
-const visibleQuests = () =>
+const visibleQuests = () => pipPrelude() ? [] :
   notBehindOwners(shownQuests.filter((quest) => questVisible(world, quest)), tableHand);
 const foldQuest = () => visibleQuests()[0] ?? null;
 const entryIdOf = (quest) => (quest.kind === "arcanum" ? quest.key : questId(quest));
@@ -539,7 +538,7 @@ function loadSeen(reset = false) {
       encountered.add(id);
       coveredCards.delete(id);
     }
-  if (pipPrelude() && !saveBlocked) {
+  if (pipPrelude() && !pipHeard(world) && !saveBlocked) {
     selected = ["moth"];
     rowCollapsed = false;
   }
@@ -687,7 +686,6 @@ function updateCardCooldown() {
   if (handFocusOwed && !covering) restoreHandFocus();
 }
 const exchange = createExchange({
-  holdLast: () => restedChoice !== null,
   prepare: prepareScene,
   show: (line) => {
     pendingSpeaker = null;
@@ -1897,7 +1895,6 @@ dialogueStack = createDialogueStack({
   setSpeechKey: (value) => { speechKey = value; },
   setCompletedSpokenLine: (value) => { completedSpokenLine = value; },
   localReplyPending: () => localWordsPending() && narrator.awaitingReply,
-  getStoryStatus: () => storyStatus,
   setStoryStatus: (value) => { storyStatus = value; },
   getCombatHeld: () => combatHeld,
   getSharedLineSeq: () => sharedTable.getSharedLineSeq(),
@@ -1924,6 +1921,9 @@ dialogueStack = createDialogueStack({
   cardArt,
   questArt,
   pipPrelude,
+  pipReady: () => pipPrelude() && pipHeard(world) && !pipLeaving &&
+    storyStatus !== "pending" && !exchange.preparing && !exchange.hasNext && !playQueue.pending,
+  leaveToOpening,
   lineKey,
   sceneCards,
 });
@@ -2479,22 +2479,6 @@ $("new-game").onclick = () => {
   pauseSpeech();
 };
 $("cancel-reset").onclick = () => $("reset-dialog").close();
-let pipWatch = null;
-const watchPip = () => { if (!pipWatch && pipPrelude()) pipWatch = setInterval(leaveWhenPipHeard, 300); };
-watchPip();
-function leaveWhenPipHeard() {
-  if (!pipPrelude()) return (clearInterval(pipWatch), (pipWatch = null));
-  if (pipLeaving || !pipHeard(world)) return;
-  if (
-    storyStatus === "pending" ||
-    !reveal.complete ||
-    exchange.current ||
-    exchange.hasNext ||
-    playQueue.pending
-  )
-    return;
-  leaveToOpening();
-}
 function leaveToOpening() {
   const next = beginPipJourney(world.run?.seed, world);
   pipLeaving = true;
@@ -2502,16 +2486,12 @@ function leaveToOpening() {
   selected = [];
   restedChoice = null;
   render();
-  pipTimer = setTimeout(() => {
-    if (transition !== pipTransition) return;
-    void leavePage(() => {
-      if (transition === pipTransition) resetTable(next);
-    }, { ms: 1600, remember: false });
-  }, 1800);
+  void leavePage(() => {
+    if (transition === pipTransition) resetTable(next);
+  }, { ms: 1600, remember: false });
 }
 function cancelPipTransition() {
   pipTransition++;
-  clearTimeout(pipTimer);
   pipLeaving = false;
 }
 $("confirm-reset").onclick = () => resetTable();
@@ -2556,7 +2536,7 @@ function resetTable(next = freshWorld()) {
   holdMusicForTitle();
   nameTitleWaker(nameOf(currentActor(world)), currentActor(world));
   render();
-  watchPip(); resumeScene();
+  resumeScene();
 }
 window.addEventListener("storage", (event) => {
   if (sharedSession || event.key !== accountStorageKey(SAVE_KEY) || !event.newValue) return;
@@ -2772,8 +2752,7 @@ onTitleWake(() => {
   });
   gone.observe(document.documentElement, { childList: true });
 });
-if (pipPrelude() && pipHeard(world)) leaveToOpening();
-else if (pipPrelude() && openingTable) {
+if (pipPrelude() && openingTable && !pipHeard(world)) {
   playTitleIntro({ cardOnly: true, storage: null });
   holdMusicForTitle();
 }

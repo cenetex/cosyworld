@@ -29,6 +29,8 @@ describe("plays queued during dialogue", () => {
     exchange.advance();
     expect(perform).not.toHaveBeenCalled();
     exchange.revealed(2);
+    expect(exchange.active).toBe(true);
+    exchange.advance();
     expect(world.turn).toBe(1);
     expect(perform).toHaveBeenCalledTimes(1);
     expect(queue.flush()).toBe(false);

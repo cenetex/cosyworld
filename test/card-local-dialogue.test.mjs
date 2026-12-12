@@ -194,6 +194,8 @@ describe("local dialogue arrives before private thoughts", () => {
     exchange.load([first, second]);
     expect(show).toHaveBeenCalledTimes(2);
     exchange.revealed(2);
+    expect(exchange.active).toBe(true);
+    exchange.advance();
     vi.runAllTimers();
     expect(exchange.active).toBe(false);
   });
