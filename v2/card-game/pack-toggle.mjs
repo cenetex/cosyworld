@@ -99,10 +99,22 @@ export function togglePack(s, action, actor, api) {
   for (const g of ORDER)
     if (groupAwake(off, g) && !groupAwake(next, g))
       for (const pack of GROUPS[g].packs) scatter(s, pack, api);
+  setDownFromQuiet(s);
   scatterWildernessLoot(s);
   return {
     text: `${name} goes quiet. Everyone and everything from elsewhere there is scattered.`,
   };
+}
+
+// A thing still in play whose carrier went quiet with another group (a
+// visitor standing in a place that group reaches) is set down where the
+// carrier stood, or at the first start when that place is quiet too.
+function setDownFromQuiet(s) {
+  for (const [id, item] of byId(s.items)) {
+    const carrier = s.actors[item.holder];
+    if (!carrier || !entityActive(s, id) || entityActive(s, item.holder)) continue;
+    item.holder = entityActive(s, carrier.place) ? carrier.place : firstStart(s);
+  }
 }
 
 const byId = (o) => Object.entries(o).sort(([x], [y]) => (x < y ? -1 : 1));
