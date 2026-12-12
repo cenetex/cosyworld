@@ -1,6 +1,6 @@
 // Quest cards and earned tarot rewards read their presentation from the rules.
 import { LEVEL_CAP, assistOffers, hasResidentTrust, levelQuest, CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, questIdeaId, tarotCardLevel } from "./rules.mjs";
-import { crossings, groupOn, transports, transportScenery } from "./rules.mjs";
+import { sharedWalkCards, toldWant, crossings, groupOn, transports, transportScenery } from "./rules.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
 import { TAROT_BACK, TAROT_LOCKED_BACK } from "./locked-box.mjs";
@@ -65,6 +65,7 @@ export function questCards(world, actor = currentActor(world)) {
 }
 
 function withRitual(world, actor, cards) {
+  cards.push(...sharedWalkCards(world, actor, toldWant));
   const { level, acceptedBy, offering } = polynicesRitual(world);
   if (offering && acceptedBy.includes(actor)) cards.push({
     key: `polynices:${actor}:${level + 1}`, index: -1, actor, kind: "item", target: offering,
@@ -302,6 +303,16 @@ export function questCaption(
     return quest.hintSource && known(quest.hintSource)
       ? `Select ${inSentence(quest.hintSource)}, then tap the small card` : "Select a card with a tarot back tucked behind it";
   }
+  if (quest.ritual === "walk" && quest.kind === "person") {
+    const who = !covered && known(quest.target) ? inSentence(quest.target) : UNKNOWN.person;
+    const where = !covered && known(quest.step.at) ? nameOf(quest.step.at) : UNKNOWN.place;
+    if (!quest.visited) {
+      const food = !covered && known(quest.food) ? theName(quest.food) : "a meal";
+      const shelter = !covered && known(quest.shelter) ? nameOf(quest.shelter) : "shelter";
+      return `Walk with ${who} to ${where} to share ${food} later at ${shelter}`;
+    }
+    return `Walk with ${who} to ${where} (${quest.visited}/${quest.stops})`;
+  }
   if (quest.ritual === "polynices") return `Bring ${nameOf(quest.target)} to Polynices’s grave.`;
   if (quest.face === "offered") return quest.caption;
   if (quest.dream && quest.face === "down") return "Hidden card";
@@ -421,6 +432,7 @@ const STEP_LABELS = {
 };
 export function questVerb(world, quest, covered = false) {
   if (quest.unheard) return quest.kind === "place" ? "Wait" : "Talk";
+  if (quest.ritual === "walk" && quest.kind === "person") return "Walk";
   if (quest.maxLevel) return "Complete";
   if (quest.pendingRest || quest.pendingTarot) return "Sleep";
   if (quest.returnTrip) return "Return";

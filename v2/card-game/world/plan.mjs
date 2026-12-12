@@ -10,6 +10,7 @@ import {
   humanPresent,
 } from "../human-cast.mjs";
 import { resentment, valueOf } from "../motives.mjs";
+import { nextStop } from "./shared-walk.mjs";
 import { walkingWatch, watchDrink, watchExchange } from "./watch.mjs";
 import { shieldlessGuardId, unclaimedShields, wearsShield } from "../guard-shields.mjs";
 import { factions, membersOf } from "../faction.mjs";
@@ -508,7 +509,7 @@ function wantPlan(s, actor, acts = plannedActions(s, actor)) {
   const mealWant = watchDrink(s, actor) || want;
   const meal = acts.find((a) =>
     a.kind === "eat" &&
-    mealWant?.step?.verb === "eat" &&
+    mealWant?.step?.verb === "eat" && !nextStop(actor, mealWant) &&
     matchesWantedItem(mealWant, a.item) &&
     (mealWant.step.with ?? null) === (a.target ?? null) &&
     (!mealWant.step.at || mealWant.step.at === here),
@@ -520,6 +521,7 @@ function wantPlan(s, actor, acts = plannedActions(s, actor)) {
     if (step.action?.kind === "move" && !transportPlace(step.action.target)) return step;
   }
   if (!want) return drift();
+  if (want.walk !== undefined && here === s.actors[want.step.with]?.place) return idle();
   if (want.step?.verb === "call") return homeStep();
   // A meal it can only have somewhere it cannot go is left where it lies.
   if (
