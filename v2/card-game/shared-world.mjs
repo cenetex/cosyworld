@@ -309,6 +309,7 @@ export function dispatchShared(request) {
         ? { key: request.action }
         : request.action || (candidates.length === 1 ? candidates[0] : null);
     const before = world.eventSeq;
+    const previousLevel = levelOf(world, actor);
     const result = play(
       world,
       action,
@@ -326,7 +327,11 @@ export function dispatchShared(request) {
         .speakers,
     };
     return response(result.state, {
-      scores: { player: levelOf(result.state, actor), world: worldLevel(result.state).level },
+      scores: {
+        before: previousLevel,
+        player: levelOf(result.state, actor),
+        world: worldLevel(result.state).level,
+      },
       earnedTierArt: earnedTierArt(world, result.state),
       events: result.state.log.filter((entry) => entry.seq > before),
       ...view(result.state, actor),

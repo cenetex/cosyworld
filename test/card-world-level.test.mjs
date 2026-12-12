@@ -76,6 +76,7 @@ test("only successful shared plays return scores, computed by the rules", () => 
   const result = dispatchShared({ ...request, op: "play", action, scores });
   assert.equal(result.ok, true);
   assert.deepEqual(result.scores, {
+    before: levelOf(world, "vale"),
     player: levelOf(result.world, "vale"),
     world: worldLevel(result.world).level,
   });
