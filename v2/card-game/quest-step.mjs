@@ -1,6 +1,7 @@
 import { settleHeldItems, handSnapshot, settleLamp, entityActive, packGiveChoice, accompanyDecision, expects, itemPlace, legalActions, play, willingToGive, holdsAsWanted, layItemCopies, matchesWantedItem, missingLayItems, wantedItems } from "./rules.mjs";
 // A quest offers its legal step. The player chooses how to gather supplies and get there.
-import { loafKnown, questVisible } from "./quest-card.mjs";
+import { loafKnown, questDetail, questVisible } from "./quest-card.mjs";
+import { questPlan } from "./rules.mjs";
 
 export const NOT_FOUND = {
   item: "Not found yet",
@@ -56,6 +57,11 @@ function sharesMeal(world, action, companion) {
 export function questStep(world, quest, covered, legal = legalActions(world)) {
   if (!questVisible(world, quest)) return null;
   const { actor, kind, target, step } = quest;
+  if (quest.phase) {
+    if (quest.pendingTarot || (quest.pendingRest && quest.atGoal)) return null;
+    if (covered && target) return { reason: NOT_FOUND[kind] ?? NOT_FOUND.item };
+    return questPlan(world, actor, legal);
+  }
   if (kind === "connect" || !target) return null;
   if (covered) return { reason: NOT_FOUND[kind] ?? NOT_FOUND.item };
   const here = world.actors[actor].place,
@@ -162,4 +168,21 @@ export function firstLoafAction(world, quest, known, legal) {
   if (!loafKnown(quest, known)) return null;
   const action = questStep(world, quest, false, legal)?.action;
   return action && action.cards.every((id) => known(id)) ? action : null;
+}
+
+export function questGuidance(world, quest, legal, known = () => true) {
+  if (!quest?.phase || quest.pendingTarot) return null;
+  const plan = questStep(world, quest, false, legal);
+  const action = plan?.action && legal.find(a => a.actor === quest.actor && a.key === plan.action.key);
+  const visible = action && [action.target, action.item, action.destination, action.receive]
+    .every(id => !id || known(id));
+  const detail = questDetail(quest, known);
+  const returning = quest.phase === "personal" && quest.kind === "place" &&
+    action?.kind === "move" && action.target === quest.target;
+  const hint = plan?.action && !visible ? "Look at the nearby cards first" : returning ? "" : plan?.hint;
+  return {
+    note: [detail, hint].filter(Boolean).join(" · "),
+    title: visible ? plan.hint : "",
+    action: visible && !quest.blocked && (quest.phase === "personal" || quest.phase === "rest") ? action : null,
+  };
 }

@@ -3,6 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
+import { availableCards } from "../card-game/cards.mjs";
 import { clearSelection, readyActionButton, revealOpening, selectCard, tapCard } from "./card-browser-helpers.mjs";
 
 const world = createWorld({ seed: 17 });
@@ -25,11 +26,12 @@ try {
     page.on("pageerror", (error) => errors.push(error.message));
     const table = "assist-" + width;
     const key = "cosyworld.reflected-shore.v1." + table;
-    await page.addInitScript(([key, save]) => {
+    await page.addInitScript(([key, save, seen]) => {
       localStorage.setItem(key, save);
+      localStorage.setItem(key + ".seen", JSON.stringify(seen));
       localStorage.setItem("cosyworld.dialogue.sound", "off");
       localStorage.setItem("cosyworld.room-music", '{"enabled":false}');
-    }, [key, encodeSave(world)]);
+    }, [key, encodeSave(world), availableCards(world)]);
     await page.route("**/card-game/text", route => route.fulfill({ status: 400, json: {} }));
     await page.goto(`http://127.0.0.1:${server.address().port}/?table=${table}`);
     await revealOpening(page);

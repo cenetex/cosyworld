@@ -151,6 +151,41 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
   top: 18%;
   height: 74%;
 }
+/* Read the title on the open card, keeping the verb on the small fan. */
+#action-beat .minor-title { order: -3; }
+.minor-title {
+  display: flex;
+  align-items: center;
+  gap: .45em;
+  font: 600 14px/1.2 Georgia, serif;
+  color: var(--gold);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.minor-title::before {
+  content: "";
+  flex: 0 0 .85em;
+  height: 1em;
+  background: currentColor;
+}
+.minor-title[data-suit="cups"] { color: #f4b2a5; }
+.minor-title[data-suit="cups"]::before {
+  clip-path: polygon(4% 8%, 96% 8%, 88% 41%, 71% 56%, 57% 58%, 57% 83%, 82% 90%, 82% 98%, 18% 98%, 18% 90%, 43% 83%, 43% 58%, 29% 56%, 12% 41%);
+}
+.minor-title[data-suit="coins"] { color: #efd18a; }
+.minor-title[data-suit="coins"]::before {
+  height: .85em;
+  border-radius: 50%;
+  background: radial-gradient(circle, currentColor 39%, transparent 42% 50%, currentColor 53%);
+}
+.minor-title[data-suit="batons"] { color: #abdab8; }
+.minor-title[data-suit="batons"]::before {
+  clip-path: polygon(14% 91%, 42% 58%, 20% 48%, 9% 20%, 35% 30%, 48% 49%, 68% 6%, 84% 4%, 80% 20%, 57% 56%, 71% 45%, 99% 43%, 83% 64%, 52% 66%, 29% 98%);
+}
+.minor-title[data-suit="swords"] { color: #bad6fc; }
+.minor-title[data-suit="swords"]::before {
+  clip-path: polygon(50% 0, 65% 22%, 58% 66%, 88% 66%, 88% 76%, 57% 76%, 57% 100%, 43% 100%, 43% 76%, 12% 76%, 12% 66%, 42% 66%, 35% 22%);
+}
 /* Requests fan left of their owner. Readings keep their full-size art. */
 #hand > .want-frame:not([data-want="arcanum"]) {
   --frame-width: var(--quest-width);
@@ -214,6 +249,21 @@ body .play-dock .hand-wrap #hand.hand > .card-frame:is([data-quest-owner], .want
 #hand .want-frame:not([data-want="arcanum"]) > .place-edge {
   transform-origin: 50% 90%;
   box-shadow: 0 1px 3px #0006;
+}
+#hand .want-frame[data-seals]::after {
+  content: attr(data-seals);
+  position: absolute;
+  bottom: 3px;
+  left: 3px;
+  z-index: 2;
+  padding: 2px 4px;
+  border: 1px solid #d9bb8699;
+  border-radius: 5px;
+  background: #141724;
+  color: #f4db9d;
+  font: 600 10px/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 #hand .want-frame:not([data-want="arcanum"])[data-raised="false"] .want-card > :not(.card-back) {
   visibility: hidden;

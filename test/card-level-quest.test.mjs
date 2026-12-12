@@ -24,7 +24,7 @@ const station = "station";
 describe("one level quest per traveler", () => {
   it("counts the selected assist", () => {
     const s = atPond();
-    expect(levelQuest(s)).toMatchObject({ level: 3, locked: true, seals: 0, required: 2 });
+    expect(levelQuest(s)).toMatchObject({ level: 3, locked: true, seals: 0, required: 3 });
     const helping = assist(s, "oil");
     expect(helping.turn).toBe(s.turn);
     expect(assistOffers(helping)).toEqual([]);
@@ -84,6 +84,8 @@ describe("one level quest per traveler", () => {
   it("honors old outbound saves on return, including overlapping older receipts", () => {
     for (const overlap of [false, true]) {
       const s = assist(walk(atPond(overlap ? 4 : 3), station), station);
+      const { level, since, target, earned: past, assist: selected } = s.actors.vale.levelQuest;
+      s.actors.vale.levelQuest = { level, since, target, earned: past, assist: selected };
       const { earned, assist: route } = s.actors.vale.levelQuest;
       const receipt = questTerms(route.want);
       if (overlap) earned.push(receipt);
@@ -98,8 +100,12 @@ describe("one level quest per traveler", () => {
     }
   });
 
-  it("requires a sanctuary rest for level II even after the last request", () => {
-    const open = reload(walk(assist(atPond(1), "oil"), station));
+  it("finishes an old level II commitment on the old terms and starts III on the new terms", () => {
+    const legacy = assist(atPond(1), "oil");
+    legacy.actors.vale.levelQuest = {
+      level: 2, since: 0, target: "attic", earned: [], assist: legacy.actors.vale.levelQuest.assist,
+    };
+    const open = reload(walk(reload(legacy), station));
     expect(arcanaLevel(open, "vale")).toBe(1);
     expect(levelQuest(open)).toMatchObject({ level: 2, pendingRest: true, atGoal: false, locked: false, seals: 1 });
     expect(assistOffers(open)).toEqual([]);
@@ -109,7 +115,7 @@ describe("one level quest per traveler", () => {
     away.actors.vale.place = "attic";
     away.actors.vale.visited.push("attic");
     const next = reload(act(act(away, "wait"), { sleep: true }));
-    expect(levelQuest(next)).toMatchObject({ level: 3, seals: 0, required: 2, locked: true });
+    expect(levelQuest(next)).toMatchObject({ level: 3, seals: 0, required: 3, locked: true, phase: "helping" });
     expect(next.log.filter(e => e.levelUp)).toHaveLength(1);
   });
 

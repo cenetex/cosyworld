@@ -1,5 +1,7 @@
 import { validFirstLoaf } from "./first-loaf.mjs";
 import { validLevelQuest } from "./level-quest.mjs";
+import { validArcMemory } from "./arc-memory.mjs";
+import { validResponses } from "./grievance-response.mjs";
 import { validRadioItem } from "../radio-item.mjs";
 import {
   validElysiumEncounterEvent,
@@ -271,7 +273,7 @@ export function validateWorld(s) {
     routes: () =>
       validRouteKnowledge(s, [...authoredRouteEdges(), ...laneEdges()]),
     memories: () => validMemories(s),
-    motives: () => validMotives(s),
+    motives: () => validMotives(s) && validResponses(s),
     life: () => validLife(s, Object.keys(places)),
     home: () => validHome(s),
     dwell: () => validDwell(s),
@@ -404,6 +406,7 @@ export function validateWorld(s) {
     )
       fail(`actor:${id}:place`);
     if (!validLevelQuest(s, id)) fail(`actor:${id}:level-quest`);
+    if (!validArcMemory(s, id)) fail(`actor:${id}:arc-memory`);
     if (!validWant(s, id)) fail(`actor:${id}:want`);
     if (
       (a.returnTrail !== undefined && (!Array.isArray(a.returnTrail) || !a.returnTrail.length ||

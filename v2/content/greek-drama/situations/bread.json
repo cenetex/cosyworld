@@ -111,9 +111,12 @@
       "at": "greek-argive-farm",
       "requires": [
         {
-          "kind": "choice",
-          "key": "greek-atreid-response",
-          "value": "refusal"
+          "kind": "any",
+          "conditions": [
+            { "kind": "receipt", "choiceId": "greek-atreid-euripides-electra" },
+            { "kind": "receipt", "choiceId": "greek-atreid-euripides-orestes" },
+            { "kind": "choice", "key": "greek-atreid-response", "value": "refusal" }
+          ]
         }
       ]
     },
@@ -166,9 +169,12 @@
       "at": "greek-mycenae-palace",
       "requires": [
         {
-          "kind": "choice",
-          "key": "greek-atreid-response",
-          "value": "refusal"
+          "kind": "any",
+          "conditions": [
+            { "kind": "receipt", "choiceId": "greek-atreid-sophocles-electra" },
+            { "kind": "receipt", "choiceId": "greek-atreid-sophocles-orestes" },
+            { "kind": "choice", "key": "greek-atreid-response", "value": "refusal" }
+          ]
         }
       ]
     }

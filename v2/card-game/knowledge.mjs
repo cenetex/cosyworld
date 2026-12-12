@@ -686,7 +686,7 @@ const STALE_TURNS = 6;
 // strength is never decayed; a new incident wakes it from that floor.
 export const GRIEVANCE_DORMANT_TURNS = 24;
 export const grievanceActive = (world, g) =>
-  !g.repaired &&
+  !g.repaired && !g.space &&
   world.turn - (g.lastTouched ?? g.turn) < GRIEVANCE_DORMANT_TURNS;
 export const ageText = (turns) =>
   turns <= 1

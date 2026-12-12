@@ -167,6 +167,9 @@ export function recordReaction(s, a, witnesses, accepted, entry) {
       ...(item ? { item } : {}),
     };
     if (prior) {
+      delete prior.response;
+      delete prior.comparison;
+      delete prior.space;
       // A repeat names only what it touched; an older item no longer counts.
       if (!item) delete prior.item;
       Object.assign(prior, fresh, {
@@ -215,7 +218,8 @@ export function recordReaction(s, a, witnesses, accepted, entry) {
     !accepted &&
     s.log.some(
       (e) =>
-        e.verb === "ask" &&
+        e.verb === "ask" && !e.generated && e.kind === "action" &&
+        e.accepted === false &&
         e.seq < entry.seq &&
         e.actorId === a.actor &&
         e.targetId === a.target &&

@@ -54,7 +54,7 @@ export function stagedChoices(world, id) {
 }
 
 export const wantOf = (world, id) =>
-  world.actors?.[id]?.want || followBecome(world, authoredWant(id));
+  world.actors?.[id]?.content ? null : world.actors?.[id]?.want || followBecome(world, authoredWant(id));
 
 const article = (name) => (/^(the|a|an) /iu.test(name) ? name : `the ${name}`);
 export const callWords = (want, name) =>

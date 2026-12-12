@@ -29,11 +29,13 @@ import {
   tapPrompt,
 } from "./presentation.mjs";
 import { pickedQuestAction } from "./quest-action.mjs";
-import { firstLoafAction } from "./quest-step.mjs";
+import { firstLoafAction, questGuidance } from "./quest-step.mjs";
 import {
   isTarotKey,
+  minorTitle,
   offerWords,
   questTier,
+  revealedMinor,
   tarotBack,
 } from "./quest-card.mjs";
 import { actionScene, questScreen } from "./quest-screen.mjs";
@@ -43,6 +45,8 @@ import {
   fateTraits,
   legalActions,
   nameOf,
+  playMinor,
+  talkContext,
   people,
   places,
   priorRefusal,
@@ -417,6 +421,7 @@ export function createActionPanel({
     }
     const row = cardActionsEl,
       panel = actionBeat;
+    panel.querySelector(".minor-title")?.remove();
     panel.removeAttribute("data-card-tap");
     const freshStart = getFreshStart();
     if (freshStart && !borrowedBeat)
@@ -473,11 +478,12 @@ export function createActionPanel({
     const openingBox = lockShown?.reveal;
     const questShown = !packAsk && !selected.length && !rested && !coveredPick ? pickedQuest() : null;
     const loaf = questShown?.ritual === "first-loaf";
-    const questAction = loaf ? null : pickedQuestAction(
-      questShown, questShown ? legalActions(world) : [], world.revision, abandonQuest,
-    );
+    const visible = id => known(id) && !masked(id);
+    const questLegal = questShown ? legalActions(world) : [];
+    const guide = questGuidance(world, questShown, questLegal, visible);
+    const questAction = loaf ? null : pickedQuestAction(questShown, questLegal, world.revision, abandonQuest, guide);
     const requestTalk = questShown?.unheard && questAction?.action.kind === "talk";
-    const only = loaf ? firstLoafAction(world, questShown, known, legalActions(world))
+    const only = loaf ? firstLoafAction(world, questShown, visible, questLegal)
       : requestTalk ? questAction.action : lockShown?.accept ?? (rested || closed ? null : ready[0]);
     const clientText = packAsk
       ? packAsk.text
@@ -542,6 +548,15 @@ export function createActionPanel({
               ""
             ).replace(/\b(the|an?) (?:the|an?) /giu, "$1 "));
     heading.hidden = !sentence;
+    const play = !closed && !packAsk && !refused && only;
+    const context = play?.kind === "talk" && !play.phase && !questShown &&
+      talkContext(world, actor, play.target, visible);
+    const minor = questShown ? revealedMinor(questShown, visible)
+      : context ? context.minor
+      : (play?.kind === "ask" || play?.minor && ["give", "drop"].includes(play.kind)) &&
+        [play.item, play.target, play.decision?.other].every(id => !id || visible(id))
+        ? playMinor(world, actor, play) : null;
+    if (minor && sentence) heading.before(minorTitle(minor));
     // Who acts, then what it acts on: the chosen cards, or the place it
     // waits in.
     const others = selected.filter((id) => id !== actor);
@@ -803,7 +818,7 @@ export function createActionPanel({
       row.firstElementChild.textContent = "";
     }
     const note = document.querySelector(".action-beat-note");
-    let noteText = "";
+    let noteText = guide?.note ?? context?.note ?? "";
     if (!closed && (viewed === AJAX_GRAVE || viewed === AJAX) && !masked(viewed) &&
         world.actors[actor].place === AJAX_GRAVE && world.actors[AJAX]?.fate?.state === "shade")
       noteText = "Bring Linen and the Camp’s Grave Tools here, then choose Bury on Ajax.";
@@ -851,12 +866,14 @@ export function createActionPanel({
     playReadoutEl.textContent = chosen.length
       ? [
           selectionName,
+          minor?.title,
+          context?.note,
           shownText(lockShown?.text) || readout || shownText(hint),
         ]
           .filter(Boolean)
           .join(". ")
       : picked
-        ? shownText(shownQuestCaption(picked, false))
+        ? shownText([minor?.title, shownQuestCaption(picked, false), noteText].filter(Boolean).join(". "))
         : "";
   }
 
