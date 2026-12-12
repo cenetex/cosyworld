@@ -21,7 +21,7 @@ import { mergeItems, upgradeWillowsBank } from "./migrations/merged-items.mjs";
 import { bringBack, gone, sendHome, usedUp, useUp } from "./item-use.mjs";
 import { savedClaim } from "./claims.mjs";
 import { installQuestFacts } from "./quest-learn.mjs";
-import { compactTrust } from "./world/company.mjs";
+import { compactTrust, raiseTravelerTrust } from "./world/company.mjs";
 import { settleStrandedWayfinder, spreadVoidTokens } from "./world/elysium-travel.mjs";
 import { migrateElysiumFrontier } from "./world/elysium-frontier.mjs";
 import { leftHome, moveHomes } from "./migrations/moved-homes.mjs";
@@ -260,6 +260,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
   rememberHeldQuests(s);
   if (Number.isSafeInteger(savedGreekRevision) && savedGreekRevision < s.packs["greek-drama"].revision)
     compactTrust(s.actors);
+  raiseTravelerTrust(s);
   return s;
 }
 

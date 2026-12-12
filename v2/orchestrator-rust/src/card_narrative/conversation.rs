@@ -10,7 +10,9 @@ use super::{
     Envelope, Part, Reflection, Section,
 };
 
-use super::{elysium, knowledge, speak, AiConfig, Introduction, SceneClosed, VoiceSettings};
+use super::{
+    elysium, knowledge, speak_with_delivery, AiConfig, Introduction, SceneClosed, VoiceSettings,
+};
 use serde::{Deserialize, Deserializer, Serialize};
 use std::collections::BTreeMap;
 
@@ -44,6 +46,8 @@ pub(super) struct Entry {
     pub(super) id: String,
     pub(super) text: String,
     pub(super) model: String,
+    #[serde(rename = "voiceDelivery", skip_serializing_if = "Option::is_none")]
+    pub(super) voice_delivery: Option<&'static str>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) disclosed: Option<super::knowledge::Receipt>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -58,6 +62,7 @@ impl Entry {
             id: id.to_owned(),
             text,
             model,
+            voice_delivery: None,
             disclosed: None,
             reflection: None,
             elysium_name: elysium::is_resident(id).then_some(None),
@@ -166,7 +171,7 @@ pub(super) async fn voice_lines(
     // An owned id: a borrowed one makes the scene future too general for `tokio::spawn`.
     #[allow(clippy::unnecessary_to_owned)]
     let jobs = ids.to_vec().into_iter().map(|id| async move {
-        let voice = speak(
+        let voice = speak_with_delivery(
             config,
             context,
             character_models,
@@ -175,8 +180,9 @@ pub(super) async fn voice_lines(
             &id,
             Part::Line,
         );
-        let (text, model) = tokio::time::timeout_at(deadline, voice).await.ok()?.ok()?;
+        let (text, model, delivery) = tokio::time::timeout_at(deadline, voice).await.ok()?.ok()?;
         let mut entry = Entry::spoken(&id, text, model);
+        entry.voice_delivery = delivery;
         // Once accepted, a line still publishes if its optional evidence check times out.
         knowledge::confirm(config, context, &mut entry, deadline).await;
         Some(entry)
@@ -537,6 +543,7 @@ pub(super) fn strategy(fact: &str) -> bool {
 /// 20 lines, with no assistant voice or echo. It must stay a command: "What
 /// you write is what you say aloud." did not work.
 pub(super) const SAY_ALOUD: &str = "Reply with only what you say aloud.";
+const NANO_DELIVERY: &str = "Say your line. If delivery matters, you can start with (I whisper.), (I sigh.), or (I laugh.).";
 pub(super) const FOLLOW_UP: &str =
     "You wait a moment. What do you add to what you just said? One short sentence.";
 
@@ -563,6 +570,18 @@ pub(super) fn messages(context: &Context, entity: &Entity) -> super::Prompt {
     } else {
         system(entity)
     };
+    if context.shared_voice_delivery
+        && entity.id != super::grounding::acting_avatar(context)
+        && kind(&entity.id, "avatar")
+        && super::expression::of(entity) == super::expression::Mode::Speech
+    {
+        if let Some(voice) = system.strip_suffix(SAY_ALOUD) {
+            system.truncate(voice.len());
+        } else {
+            system.push(' ');
+        }
+        system.push_str(NANO_DELIVERY);
+    }
     if context.elysium_introducer.as_deref() == Some(entity.id.as_str()) {
         system.push(' ');
         system.push_str(elysium::SELF_INTRODUCTION);
@@ -730,6 +749,21 @@ mod tests {
             .lead
             .starts_with("You are standing in Empty station."));
         assert!(!prompt.system.contains(SAY_ALOUD));
+    }
+
+    #[test]
+    fn shared_nano_residents_can_choose_one_delivery_cue() {
+        let mut c = talk();
+        let resident =
+            |context: &Context| messages(context, super::super::entity(context, "moth")).system;
+        assert!(!resident(&c).contains(NANO_DELIVERY));
+        c.shared_voice_delivery = true;
+        c.acting_avatar = Some("vale".into());
+        assert!(resident(&c).ends_with(NANO_DELIVERY));
+        assert!(!resident(&c).contains(SAY_ALOUD));
+        assert!(!messages(&c, super::super::entity(&c, "vale"))
+            .system
+            .contains(NANO_DELIVERY));
     }
 
     /// A provider whose replies take `delay(stem)` before they come back.

@@ -1,0 +1,20 @@
+awslambdaric==3.1.1
+conformer==0.3.2
+diffusers==0.29.0
+gradio==6.8.0
+huggingface-hub==1.33.0
+lameenc==1.8.1
+librosa==0.11.0
+numpy==1.26.4
+omegaconf==2.4.0
+pykakasi==2.3.0
+pyloudnorm==0.2.0
+resemble-perth @ git+https://github.com/resemble-ai/Perth.git@ff1c8ac55a976971245cdd53c18d6131ca00d993
+s3tokenizer==0.3.0
+safetensors==0.5.3
+setuptools==80.10.2
+soundfile==0.14.0
+spacy-pkuseg==1.0.2
+torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.6.0%2Bcpu-cp311-cp311-manylinux_2_28_aarch64.whl#sha256=d3dab9fb0294f268aec28e8aaba834e9d006b90a50db5bc2fe2191a9d48c6084
+torchaudio @ https://download-r2.pytorch.org/whl/cpu/torchaudio-2.6.0-cp311-cp311-linux_aarch64.whl#sha256=0f0db5c997d031c34066d8be1c0ce7d2a1f2b6c016a92885b20b00bfeb17b753
+transformers==5.2.0

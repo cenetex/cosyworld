@@ -1,21 +1,46 @@
 import { expect, it } from "vitest";
 import { createWorld } from "../v2/card-game/world.mjs";
 import { humanAvatarIds, seatActors } from "../v2/card-game/human-cast.mjs";
+import { homeOf } from "../v2/card-game/world/home.mjs";
 import { actorEffectiveLevel } from "../v2/card-game/world/ecosystem.mjs";
 import { arcanaLevel, questThreshold } from "../v2/card-game/world/arcana-record.mjs";
 import { levelQuest } from "../v2/card-game/world/level-quest.mjs";
 import { act, reload } from "./helpers/play.mjs";
 import "./helpers/still-cast.mjs";
 
-it.each(humanAvatarIds)("holds %s at level I until they sleep in a sanctuary", id => {
+function tableFor(id) {
   const s = seatActors(createWorld({ opening: false, seed: 17 }), [id], [id]);
   s.sharedVersion = 1;
   s.playerActorId = id;
+  return s;
+}
+
+it.each(humanAvatarIds)("keeps %s’s first request through reload until a rest at home", id => {
+  let s = tableFor(id);
+  const a = s.actors[id];
+  a.place = s.actors.moth.place = "station";
+  a.visited = [...new Set([...a.visited, a.place])];
+  s.items.lamp.holder = id;
+  s = act(s, { kind: "talk", target: "moth" }, id);
+  s = reload(act(s, { kind: "give", target: "moth", item: "lamp" }, id));
+  expect(levelQuest(s, id)).toMatchObject({ level: 1, pendingRest: true, atGoal: false });
+  expect(arcanaLevel(s, id)).toBe(0);
+  const home = homeOf(id);
+  s.actors[id].place = home;
+  s.actors[id].visited = [...new Set([...s.actors[id].visited, home])];
+  const waiting = reload(act(s, "wait", id));
+  expect(arcanaLevel(waiting, id)).toBe(0);
+  const rested = reload(act(waiting, { sleep: true }, id));
+  expect(actorEffectiveLevel(rested, id)).toBe(1);
+  expect(levelQuest(rested, id)).toMatchObject({ level: 2, required: 1, seals: 0 });
+});
+
+it.each(humanAvatarIds)("holds %s at level I until they sleep in a sanctuary", id => {
+  const s = tableFor(id);
   const a = s.actors[id];
   a.place = "greek-palace";
   a.visited = [...new Set([...a.visited, a.place])];
-  a.arcana = { proved: [], did: [], questCount: 2, readings: 0 };
-  a.arcana.questCount = questThreshold(15);
+  a.arcana = { proved: [], did: [], questCount: questThreshold(15), readings: 0 };
   expect(actorEffectiveLevel(s, id)).toBe(15);
   a.arcana.questCount = 2;
   const goal = "greek-sanctuary";

@@ -605,8 +605,9 @@ try {
       assert.equal(await page.locator(held).count(), 1, "only the top quest is shown");
       await openHeld(page, t);
       assert.equal(await t.oneButton(), 0, "a held quest has no Discard");
+      assert.equal(await page.locator(`${held} > .level-base`).textContent(), "Level I");
       assert.equal(
-        await page.locator(`${held} > .place-edge`).count(),
+        await page.locator(`${held} > .place-edge:not(.level-base)`).count(),
         0,
         "old saved requests do not add phantom edges to the level card",
       );

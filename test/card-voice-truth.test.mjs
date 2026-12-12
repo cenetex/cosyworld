@@ -123,7 +123,11 @@ function run(mode) {
     const context = table.context(world, action);
     const seen = table.read(world);
     const entry = seen.log.findLast(
-      (e) => e.turn === seen.turn && e.verb === fields.kind && !e.generated,
+      (e) =>
+        e.turn === seen.turn &&
+        e.verb === fields.kind &&
+        !e.generated &&
+        (!e.actorId || e.actorId === CAST.player),
     );
     const snap = { step, before, world: seen, context, entry };
     if (context.speakers.length) {
@@ -217,7 +221,11 @@ describe.each(["local", "shared"])("voice truth in %s play", (mode) => {
       expect(facts(snap, id).filter((f) => SHAPE.exchange.test(f))).toEqual([]);
       expect(recalls(snap, id, snap.entry.text).filter(provenance)).toEqual([]);
       if (parties.includes(id))
-        expect(facts(snap, id)[0].match(SHAPE.refusal)?.[1]).toBe(snap.entry.reason);
+        // A resident's own ask of the traveler can be refused in the same
+        // turn, so look for this refusal among the remembered ones.
+        expect(
+          facts(snap, id).map((f) => f.match(SHAPE.refusal)?.[1]).filter(Boolean),
+        ).toContain(snap.entry.reason);
       else expect(facts(snap, id).filter((f) => SHAPE.refusal.test(f))).toEqual([]);
     }
     if (step === "refusedGive") expect(avatars(snap)).toContain(CAST.near);

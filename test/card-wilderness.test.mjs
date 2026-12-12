@@ -610,7 +610,7 @@ describe("the Deep Wilderness pack and its earth door", () => {
     giveItem(s, gift, "vale");
     const pair = cardActions(s, [gift, layer.monster]).actions;
     expect(pair.map((a) => a.kind)).toEqual(["give"]);
-    expect(cardActions(s, [layer.monster]).actions.map((a) => a.kind)).toEqual(["talk"]);
+    expect(cardActions(s, [layer.monster]).actions.map((a) => a.kind)).toEqual(["talk", "threaten"]);
     expect(cardActions(s, ["vale", layer.monster]).actions.map((a) => a.phase)).toEqual(["engage-monster"]);
     const lying = Object.keys(s.items).filter((id) => s.items[id].holder === layer.room).sort();
     s = stepAction(s, (a) => a.key === pair[0].key);
@@ -629,7 +629,7 @@ describe("the Deep Wilderness pack and its earth door", () => {
     const { monster } = currentExpeditionLayer(s, "vale");
     giveItem(s, "greek-agora-cheese", "vale");
     const plays = (cards) => cardActions(s, cards).actions.map((a) => [a.kind, a.phase]);
-    expect(plays([monster])).toEqual([["talk", undefined]]);
+    expect(plays([monster])).toEqual([["talk", undefined], ["threaten", undefined]]);
     expect(plays(["vale", monster])).toEqual([["expedition", "engage-monster"]]);
     expect(plays(["greek-agora-cheese", monster])).toEqual([["give", undefined]]);
     const [fight] = cardActions(s, ["vale", monster]).actions;

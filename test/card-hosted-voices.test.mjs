@@ -13,6 +13,19 @@ const audio = () =>
   });
 
 describe("hosted voices in the browser", () => {
+  it("namespaces cached speech and uses the Nano timeout after refresh", async () => {
+    const fetcher = vi.fn(async () => {
+      const response = json({ authenticated: true });
+      response.headers.set("x-cosyworld-voice-revision", "nano:test-v1");
+      return response;
+    });
+    const hosted = createHostedVoices({ fetcher, world: "saved-world" });
+    expect(hosted.voices.voiceIdentity).toBe("world:saved-world");
+    expect(hosted.voices.timeoutMs).toBe(25_000);
+    await hosted.refresh();
+    expect(hosted.voices.voiceIdentity).toBe("world:saved-world:nano:test-v1");
+    expect(hosted.voices.timeoutMs).toBe(50_000);
+  });
   it.each(["", "saved-world"])(
     "loads saved speech with an empty browser cache in %s",
     async (world) => {

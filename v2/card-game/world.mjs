@@ -71,10 +71,9 @@ import {
 } from "./want.mjs";
 import { pruneTalkQuests, questFor, talkQuest } from "./talk-quest.mjs";
 import {
-  TRUST_LOSS,
+  breakTrust,
   fadeTrust,
   gainTrust,
-  loseTrust,
 } from "./world/company.mjs";
 import {
   installLife,
@@ -591,18 +590,13 @@ function settleQuests(s) {
     }
   }
 }
-// An act against a resident lowers its trust in the human who did it:
-// a threat 2 (3 when it demands an item), a strike 1 on whom it landed.
+// A threat or a strike drops trust to 0 both ways, between the two who
+// faced each other and between the striker and whoever took the hit.
 function wrongedBy(s, a, entry) {
-  if (!controlledByHuman(s, a.actor)) return;
-  const wrong =
-    a.kind === "threaten"
-      ? [a.target, a.item ? TRUST_LOSS.threatenForItem : TRUST_LOSS.threaten]
-      : a.kind === "attack"
-        ? [entry.targetId ?? a.target, TRUST_LOSS.attack]
-        : null;
-  if (wrong && s.actors[wrong[0]] && !controlledByHuman(s, wrong[0]))
-    loseTrust(s, wrong[0], a.actor, wrong[1]);
+  if (a.kind !== "threaten" && a.kind !== "attack") return;
+  breakTrust(s, a.actor, a.target);
+  if (a.kind === "attack" && entry?.targetId && entry.targetId !== a.target)
+    breakTrust(s, a.actor, entry.targetId);
 }
 function trustGiver(s, recipient, item, giver) {
   if (needed(s, recipient, item)) gainTrust(s, recipient, giver);

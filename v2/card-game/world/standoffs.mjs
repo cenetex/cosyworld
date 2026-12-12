@@ -1,3 +1,4 @@
+import { earnedTrust } from "./company.mjs";
 import forest from "../forest.json" with { type: "json" };
 import { controlledByHuman, humanPresent } from "../human-cast.mjs";
 import { isNight, levelTier } from "../level-tiers.mjs";
@@ -120,7 +121,7 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
       gatePost(here) && (guards.includes(winner) || guards.includes(loser)),
     );
     const contested = Boolean(c.item && needed(s, winner, c.item));
-    const friend = !warEnemy && !contraband && (s.actors[winner].trust?.[loser] || 0) > 0;
+    const friend = !warEnemy && !contraband && earnedTrust(s, winner, loser) > 0;
     const realStakes = !allies && !friend && (warEnemy || contraband || gateClash || contested);
     if (realStakes) {
       const targetTier = Math.max(

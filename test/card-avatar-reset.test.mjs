@@ -38,7 +38,8 @@ describe("an owner deletes an avatar from a shared world (#1825)", () => {
     expect(levelOf(after, "mara")).toBe(0);
     expect(after.items.lamp.holder).toBe("pond");
     expect(after.items.mask.holder).toBe("pond");
-    expect(after.actors.vale.trust.mara).toBe(0);
+    // A traveler meets the newcomer again as a stranger, at trust 1.
+    expect(after.actors.vale.trust.mara).toBe(1);
     expect(after.memories.mara).toEqual(start.memories.mara);
     expect(after.revision).toBe(world.revision + 1);
     // Nobody else changes.

@@ -378,7 +378,7 @@ describe("gems, treasures, and unified wilderness loot tables", () => {
     expect(availableCards(s)).not.toContain(DOOR_AT);
     expect(s.actors[layer.monster].place).toBe(layer.room);
     expect(availableCards(s)).toContain(layer.monster);
-    expect(cardActions(s, [layer.monster]).actions.map((a) => a.kind)).toEqual(["talk"]);
+    expect(cardActions(s, [layer.monster]).actions.map((a) => a.kind)).toEqual(["talk", "threaten"]);
     const uiFight = cardActions(s, ["vale", layer.monster]);
     expect(uiFight.actions.map((a) => [a.kind, a.phase])).toEqual([["expedition", "engage-monster"]]);
   });
