@@ -2,30 +2,26 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
-import { createWorld, encodeSave } from "../card-game/world.mjs";
+import { createWorld, encodeSave, legalActions, play } from "../card-game/world.mjs";
+import { learnTold } from "../card-game/quest-learn.mjs";
 import { availableCards } from "../card-game/cards.mjs";
-import { clearSelection, readyActionButton, revealOpening, selectCard, tapCard } from "./card-browser-helpers.mjs";
+import { clearSelection, readyActionButton, selectCard } from "./card-browser-helpers.mjs";
 
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 const output = new URL("../../output/quest/", import.meta.url);
-const gate = createWorld();
-gate.actors.vale.place = "greek-gate";
-gate.actors.vale.visited.push("pond");
-gate.crossings["pond-greek-harbor"].discovered = true;
-gate.items["greek-creon-writ"].holder = "vale";
-gate.items.lamp.holder = "attic";
-gate.actors.vale.want = {
-  kind: "item",
-  target: "greek-creon-writ",
-  step: { verb: "give", to: "greek-guard" },
-  since: 0,
-  refusals: 0,
-  story: true,
-};
-gate.actors["greek-guard"].want = { kind: "item", target: "greek-creon-writ", since: 0, refusals: 0 };
-Object.assign(gate.actors["greek-guard"], { level: 9, xp: 36 });
+const pond = createWorld({ opening: false, seed: 17 });
+pond.actors.vale.place = pond.actors.moth.place = "pond";
+pond.actors.vale.visited.push("pond");
+pond.items.lamp.holder = "vale";
+pond.actors.vale.arcana = { proved: [], did: [], questCount: 1, readings: 0 };
+Object.assign(pond.actors.moth, { level: 9, xp: 36 });
+pond.actors.moth.trust.vale = 2;
+learnTold(pond, "moth", "vale");
+const assist = legalActions(pond).find((a) => a.kind === "assist" && a.target === "moth");
+assert.ok(assist);
+const helping = play(pond, assist).state;
 await mkdir(output, { recursive: true });
 try {
   for (const [width, height, motion] of [
@@ -65,15 +61,15 @@ try {
       }
       throw new Error("Quest hand stayed busy");
     };
-    const saved = (storageKey = key) =>
-      page.evaluate((k) => {
-        const s = JSON.parse(localStorage.getItem(k));
-        return { turn: s.turn, xp: s.actors.vale.xp, want: s.actors.vale.want };
-      }, storageKey);
+    await page.addInitScript(([key, save, seen]) => {
+      localStorage.setItem(key, save);
+      localStorage.setItem(`${key}.seen`, JSON.stringify(seen));
+    }, [key, encodeSave(helping), availableCards(helping)]);
+    const saved = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)).actors.vale, key);
+    const quest = page.locator('#hand .want-frame[data-quest-id="quest:0"]');
+    const card = quest.locator(".want-card");
     const head = () =>
-      page
-        .locator("#hand .want-frame:not([hidden]) .want-card .quest-head")
-        .first()
+      card.locator(".quest-head")
         .evaluate((el) => {
           const verb = el.querySelector(".quest-verb");
           return {
@@ -89,23 +85,8 @@ try {
       `http://127.0.0.1:${server.address().port}/?table=${table}`,
     );
     await ready();
-    // Uncover the opening cards, then give Vale the quest of holding the lamp
-    // it already holds.
-    await revealOpening(page);
-    await page.evaluate((key) => {
-      const s = JSON.parse(localStorage.getItem(key));
-      const vale = s.actors.vale;
-      vale.visited = [...new Set([...vale.visited, "pond"])];
-      vale.want = { kind: "item", target: "lamp", since: s.turn, refusals: 0 };
-      localStorage.setItem(key, JSON.stringify(s));
-    }, key);
-    await page.reload();
-    await ready();
-    const quest = page.locator("#hand .want-frame");
     assert.equal(await quest.count(), 1, "one quest card for one quest");
     assert.equal(await quest.isHidden(), true, "the quest folds behind Vale");
-    // Vale already holds the lamp, so the folded quest wears the near halo.
-    // It is a face-down card in Vale's stack, Vale's size, with no tab.
     const fold = page.locator('#hand .quest-fold[data-glow="near"]');
     assert.equal(await fold.count(), 1);
     assert.equal(await page.locator("#hand .quest-tab").count(), 0);
@@ -128,164 +109,52 @@ try {
     await page.screenshot({
       path: new URL(`folded-${width}.png`, output).pathname,
     });
-    // Opening Vale's stack brings the quest forward; the fold hides. It
-    // enters face down, the carved lid showing, then turns to its face. The
-    // turn is quick, so a mutation observer watches for the lid.
-    await page.evaluate(() => {
-      const watch = new MutationObserver(() => {
-        const back = document.querySelector(
-          '#hand .want-frame:not([hidden]) .want-card[data-unrevealed="true"] .card-back',
-        );
-        if (back && getComputedStyle(back).display === "block") watch.seen = true;
-      });
-      watch.seen = false;
-      watch.observe(document.getElementById("hand"), {
-        subtree: true,
-        childList: true,
-        attributes: true,
-      });
-      window.questFaceDown = watch;
-    });
-    const sawFaceDown = () => page.evaluate(() => window.questFaceDown.seen);
+    assert.equal(await card.getAttribute("data-unrevealed"), "false");
     await page.locator('#hand [data-card="vale"]').click();
     await quest.waitFor();
-    await page.locator("#hand .want-frame > .want-card").dispatchEvent("click");
-    await page.locator('#hand .want-frame > .want-card[data-unrevealed="false"]').waitFor();
-    assert.equal(await sawFaceDown(), true, "the quest is dealt face down");
-    assert.equal(await page.locator("#hand .want-frame > .want-card").count(), 1);
+    await quest.locator('.want-card[data-unrevealed="false"]').waitFor();
+    assert.equal(await card.count(), 1);
     assert.deepEqual(
       await head(),
-      { name: "Hold", lines: 1, color: "rgb(255, 240, 130)" },
-      "the verb alone, in the Legendary lamp's tier",
+      { name: "Level II", lines: 1, color: "rgb(255, 240, 130)" },
+      "the level and the Legendary lamp's tier",
     );
     assert.equal(await page.locator("#hand .quest-fold:not([data-owner])").isHidden(), true);
     assert.equal(
-      await page.locator('#hand .want-frame > .want-card[data-near="true"]').isVisible(),
+      await quest.locator('.want-card[data-near="true"]').isVisible(),
       true,
     );
-    // Folding Vale's stack and opening it again never deals it face down
-    // again.
-    await page.locator('#hand [data-card="vale"]').click();
-    await page.evaluate(() => {
-      window.questFaceDown.seen = false;
-    });
     for (let i = 0; i < 2; i++) {
       await page.locator('#hand [data-card="vale"]').click();
       await quest.waitFor({ state: "hidden" });
       await page.locator('#hand [data-card="vale"]').click();
       await quest.waitFor();
       assert.equal(
-        await page.locator("#hand .want-frame > .want-card").getAttribute("data-unrevealed"),
+        await card.getAttribute("data-unrevealed"),
         "false",
       );
     }
-    assert.equal(await sawFaceDown(), false, "it never turns back over");
     await page.screenshot({
       path: new URL(`expanded-${width}.png`, output).pathname,
     });
-    // Choosing the quest card shows its details and no button: a quest is
-    // never set down.
-    await page.locator("#hand .want-frame > .want-card").click({ position: { x: 40, y: 16 } });
-    assert.equal(
-      await page.locator("#hand .want-frame > .want-card").getAttribute("aria-pressed"),
-      "true",
-    );
-    await page.locator(".action-beat-heading:not([hidden])").waitFor();
-    assert.equal(await page.locator("#card-actions button").count(), 0);
-    // Tapping the chosen quest lowers it again; the avatar's stack stays.
-    await page.locator("#hand .want-frame > .want-card").click({ position: { x: 40, y: 16 } });
-    assert.equal(
-      await page.locator("#hand .want-frame > .want-card").getAttribute("aria-pressed"),
-      "false",
-    );
-    // Any play meets it. The card simply goes, paying a traveler no XP: there
-    // is no sealed card, no claim and no float.
-    const before = await saved();
-    await tapCard(page.locator('#hand [data-card="vale"]'));
-    await page
-      .locator(
-        '#card-actions [data-action="wait"]:not([data-revealing="true"])',
-      )
-      .click();
-    await ready();
-    const after = await saved();
-    assert.equal(after.want, null, "no box quest is held unasked");
-    assert.equal(after.xp, before.xp, "a traveler earns no XP");
-    await selectCard(page, "pond");
-    assert.equal(await page.locator('#hand .want-frame[data-quest-id="offer:0"]').count(), 0, "the shut pond lays out no quest card");
-    assert.equal(await page.locator('#card-actions [data-action="accept"]').count(), 0);
-    assert.equal(await page.locator(".quest-seal, .quest-xp").count(), 0);
-    assert.equal(
-      await page.locator("#card-actions [data-claim]").count(),
-      0,
-      "no Claim button",
-    );
-
-    // A held quest opened from its fold keeps focus and offers no Discard.
-    await page.evaluate(({ key }) => {
-      const s = JSON.parse(localStorage.getItem(key));
-      const vale = s.actors.vale;
-      vale.want = {
-        kind: "place",
-        target: "station",
-        since: s.turn,
-        refusals: 0,
-      };
-      localStorage.setItem(key, JSON.stringify(s));
-    }, { key });
-    await page.reload();
-    await ready();
-    await page.locator("#hand .quest-fold:not([data-owner])").focus();
+    await page.locator('#hand [data-card="vale"]').click();
+    await quest.waitFor({ state: "hidden" });
+    await fold.focus();
     await page.keyboard.press("Enter");
-    await page.locator("#hand .want-frame:not([hidden])").waitFor();
-    assert.equal(await page.evaluate(() => document.activeElement.matches("#hand .want-card")), true, "Enter leaves focus on the quest card");
-    assert.equal(
-      await page.locator("#hand .want-frame > .want-card").getAttribute("aria-pressed"),
-      "true",
-    );
-    assert.match(
-      await page.locator(".action-beat-heading:not([hidden])").textContent(),
-      /^\s*Discover somewhere\s*$/u,
-    );
-    assert.equal(await page.locator("#card-actions button").count(), 0, "no Discard");
-
-    // A step quest at the Theban City Gate: giving the Writ meets it and pays no XP.
-    const gateKey = `cosyworld.reflected-shore.v1.quest-give-${width}`;
-    await page.evaluate(
-      ({ gateKey, save, seen }) => {
-        localStorage.setItem(gateKey, save);
-        localStorage.setItem(`${gateKey}.seen`, JSON.stringify(seen));
-      },
-      { gateKey, save: encodeSave(gate), seen: availableCards(gate) },
-    );
-    await page.goto(
-      `http://127.0.0.1:${server.address().port}/?table=quest-give-${width}`,
-    );
-    await ready();
-    await page.locator("#hand .quest-fold:not([data-owner])").focus();
-    await page.keyboard.press("Enter");
-    await page.locator('#hand .want-frame > .want-card[data-unrevealed="false"]').waitFor();
-    assert.deepEqual(await head(), {
-      name: "Give",
-      lines: 1,
-      color: "rgb(255, 240, 130)",
+    await card.waitFor();
+    assert.equal(await card.evaluate((el) => el === document.activeElement), true);
+    await page.waitForFunction(() => {
+      const rect = document.activeElement.getBoundingClientRect();
+      return rect.left >= 0 && rect.right <= window.innerWidth;
     });
+    assert.equal(await card.getAttribute("aria-pressed"), "true");
+    assert.match(await card.getAttribute("aria-label"), /Assisting Pip · 0\/1 seals. Give Lamp to Pip, near/u);
+    assert.equal(await card.locator("[data-level-quest] > span:last-child").textContent(), "0/1");
+    assert.equal(await card.locator("[data-level-quest] br + span").textContent(), "Assisting");
+    await readyActionButton(page, "unassist").waitFor();
+    assert.equal(await page.locator("#card-actions [data-drop-quest]").count(), 0);
     assert.equal(
-      await page.locator('#hand .want-frame[data-quest-id="quest:0"] > .want-card').getAttribute("aria-label"),
-      "Quest: Give Creon's Writ to the Gate Guard, near",
-    );
-    // The fold's tap names the quest, with no button.
-    await page.locator(".action-beat-heading:not([hidden])").waitFor();
-    assert.equal(
-      (
-        await page.locator(".action-beat-heading:not([hidden])").textContent()
-      ).trim(),
-      "Give Creon's Writ to the Gate Guard",
-    );
-    assert.equal(await page.locator("#card-actions button").count(), 0);
-    assert.equal(
-      await page
-        .locator('#hand .want-frame > .want-card .quest-screen[data-parts="3"] > img')
+      await card.locator('.quest-screen[data-parts="3"] > img')
         .evaluateAll((imgs) =>
           imgs
             .filter((img) => !img.matches(".quest-ground"))
@@ -297,32 +166,33 @@ try {
     await page.screenshot({
       path: new URL(`give-${width}.png`, output).pathname,
     });
-    const xp = (await saved(gateKey)).xp;
-    const guardTier = () =>
-      page.locator('#hand [data-card="greek-guard"]').evaluate((el) => [el.dataset.tier, getComputedStyle(el).getPropertyValue("--tier-color").trim()]);
-    assert.deepEqual(await guardTier(), ["common", "#c8dce6"]);
-    // The Give is done as any give is, by choosing the Writ and the guard.
+    const xp = (await saved()).xp;
+    const pipTier = () =>
+      page.locator('#hand [data-card="moth"]').evaluate((el) => [el.dataset.tier, getComputedStyle(el).getPropertyValue("--tier-color").trim()]);
+    assert.deepEqual(await pipTier(), ["common", "#c8dce6"]);
     await clearSelection(page);
-    await selectCard(page, "greek-creon-writ");
-    await selectCard(page, "greek-guard");
+    await selectCard(page, "lamp");
+    await selectCard(page, "moth");
     await readyActionButton(page, "give").click();
     await page.waitForFunction(
-      (k) => JSON.parse(localStorage.getItem(k)).actors.vale.want?.target !== "greek-creon-writ",
-      gateKey,
+      (k) => JSON.parse(localStorage.getItem(k)).actors.vale.arcana.questCount === 2,
+      key,
     );
     await ready();
-    assert.equal((await saved(gateKey)).want, null);
-    assert.deepEqual(await guardTier(), ["uncommon", "#8cdcff"], "a kept card takes its new tier colour");
+    assert.equal((await saved()).levelQuest.assist, undefined);
+    assert.deepEqual(await pipTier(), ["uncommon", "#8cdcff"], "a kept card takes its new tier colour");
     assert.equal(
-      (await saved(gateKey)).xp,
+      (await saved()).xp,
       xp,
       "the Give paid a traveler no XP, with no claim",
     );
-    assert.equal(await page.locator('#hand .want-frame[data-quest-id="quest:0"]').count(), 0);
+    assert.equal(await quest.count(), 1);
+    assert.equal(await card.locator("[data-level-quest] > span:last-child").textContent(), "1/1");
+    assert.match(await card.getAttribute("aria-label"), /Unlocked|Wait here/u);
     assert.equal(await page.locator(".quest-seal, .quest-xp").count(), 0);
     assert.deepEqual(errors, []);
     console.log(
-      `One quest card: fold, deal, no Discard, met with no claim passed at ${width}px (${motion}).`,
+      `Quest fold, keyboard focus, Give and seal progress passed at ${width}px (${motion}).`,
     );
     await page.close();
   }
