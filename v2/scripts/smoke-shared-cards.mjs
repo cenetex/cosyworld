@@ -50,6 +50,24 @@ function speakerOf(input) {
     system.content.match(/^You are (?:the |a |an )?([^,.\n]+)/iu)?.[1] ?? null
   );
 }
+// A fresh managed room requests waking thoughts, memories and a check
+// for facts carried by speech alongside its regular conversation turns.
+function fixtureForNarrative(input, direction, prompt) {
+  if (prompt.includes("State: waking") && prompt.includes("What is your first waking thought?"))
+    return "I am awake.";
+  if (/^(?:Recall this place|Write one short first-person memory paragraph per place)/u.test(direction)) {
+    const { places } = JSON.parse(input.messages.at(-1).content);
+    return JSON.stringify(Object.fromEntries(
+      places.map(({ id, name }) => [id, "I remembered " + name + "."]),
+    ));
+  }
+  if (direction.startsWith("Decide whether the reply communicates the fact to the listener.")) {
+    const { fact, reply } = JSON.parse(input.messages.at(-1).content);
+    const conveys = reply.includes(fact);
+    return JSON.stringify({ conveys, evidence: conveys ? fact : "" });
+  }
+  return null;
+}
 const provider = createServer(async (req, res) => {
   let body = "";
   for await (const chunk of req) body += chunk;
@@ -88,7 +106,7 @@ const provider = createServer(async (req, res) => {
   // Other parts keep "Current scene:" and a cue.
   const prompt = input.messages.map((message) => message.content).join("\n");
   const direction = input.messages[0].content;
-  const waking = prompt.includes("State: waking") && prompt.includes("What is your first waking thought?");
+  const auxiliary = fixtureForNarrative(input, direction, prompt);
   const reflection = input.messages.map(({ role }) => role).join(",") === "system,user,assistant,user" &&
     direction.startsWith("You are ") && !speakerOf(input) &&
     input.messages[1].content === "…" && input.messages[3].content === "…" &&
@@ -97,8 +115,8 @@ const provider = createServer(async (req, res) => {
   const expression = direction.startsWith("My next reply contains two to five of these symbols only:")
     ? "👋✨" : movement ? `${movement} tilts their head.` : null;
   assert.equal(typeof input.messages.at(-1).content, "string");
-  if (!waking && !expression && !reflection) assert.match(prompt, /Current scene:|^You are .+ Reply with only what you say aloud\./mu);
-  if (!waking && !speakerOf(input) && !expression && !reflection)
+  if (!auxiliary && !expression && !reflection) assert.match(prompt, /Current scene:|^You are .+ Reply with only what you say aloud\./mu);
+  if (!auxiliary && !speakerOf(input) && !expression && !reflection)
     assert.match(input.messages.at(-1).content.trim(), /:$/u);
   timing.replied = Date.now();
   // A recorded fact the speaker may mention (for example, telling a resident
@@ -108,7 +126,7 @@ const provider = createServer(async (req, res) => {
   )?.[1];
   // A place's caption is impersonal: the validator refuses "I" there.
   const caption = /^An atmospheric caption/u.test(input.messages[0].content);
-  const content = waking ? "I am awake." : expression || (reflection ? "I remember this quiet moment." : caption
+  const content = auxiliary || expression || (reflection ? "I remember this quiet moment." : caption
     ? `The air holds still for ${requests.length} quiet breaths.`
     : `${fact ? `${fact} ` : ""}I pause for ${requests.length} quiet breaths.`);
   replies.set(input, content);
@@ -577,6 +595,7 @@ try {
   await vale.reload();
   await joinRanked(vale);
   worldId = new URL(vale.url()).searchParams.get("world");
+  console.log("Vale has a managed seat with a fresh passkey.");
   const initial = await snapshot(vale);
   assert.equal(initial.mode, "worlds");
   assert.equal(initial.actor, "vale");
@@ -604,6 +623,9 @@ try {
       shared.world.items["greek-water-jar"],
   );
   for (const id of Object.keys(seed.packs)) assert(shared.world.packs[id], id);
+  // The setup walk used the server command route. Reopen the browser
+  // at that committed scene before testing the dialogue reader.
+  await vale.reload();
   await wake(vale);
   for (const id of ["moth", "station"]) await revealCard(vale, id);
   await clearSelection(vale);
@@ -629,9 +651,15 @@ try {
     "the original station remains connected",
   );
   await wake(vale);
+  // Unlike an imported save the walk has a live arrival exchange.
+  // Read through its last line before testing the next two-speaker Talk.
+  const arrival = shared.history.find((scene) => scene.room === "pond");
+  await readSharedLine(vale, arrival.lines.at(-1).text, true);
+  console.log("Vale reached the pond and finished reading the arrival.");
   const requestStart = requests.length;
   await selectCard(vale, "moth");
   await readyActionButton(vale, "talk").click();
+  await vale.keyboard.press("Escape");
   // Read Vale's line, then continue to Pip's answer in the same play.
   await expectSharedReveal(vale, requestStart, "Vale");
   await vale.locator('#dialogue-advance[data-revealing="false"][aria-label="Continue to the next beat"]').click();
