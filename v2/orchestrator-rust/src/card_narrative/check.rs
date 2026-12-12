@@ -143,6 +143,7 @@ impl<'a> Check<'a> {
     }
 
     /// Flag by default; only system talk, leaks, and empty or oversize replies block.
+    #[cfg(test)]
     pub(super) fn verdict(
         &self,
         raw: &str,
