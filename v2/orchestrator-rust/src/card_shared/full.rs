@@ -1200,19 +1200,15 @@ pub(super) fn finish_work_with_lock_budget(
     budget: Duration,
 ) -> Result<bool> {
     let started = Instant::now();
-    let gate = writer(state);
     loop {
         let remaining = budget.saturating_sub(started.elapsed());
-        let attempt = {
-            let _turn = turn(&gate);
-            finish_work_attempt(
-                state,
-                id,
-                &work,
-                &lines,
-                remaining.min(Duration::from_millis(100)),
-            )
-        };
+        let attempt = finish_work_attempt(
+            state,
+            id,
+            &work,
+            &lines,
+            remaining.min(Duration::from_millis(100)),
+        );
         match attempt {
             Ok(result) => return result,
             Err(error) => {
@@ -1239,6 +1235,8 @@ fn finish_work_attempt(
         return Ok(Err("Shared worlds need the saved-world service.".into()));
     };
     let mut c = super::store::open_sqlite(path, busy_timeout)?;
+    let gate = writer(state);
+    let _turn = turn(&gate);
     store::schema_sqlite(&c)?;
     let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
     tx.busy_timeout(Duration::from_secs(5))?;
