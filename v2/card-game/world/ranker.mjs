@@ -117,7 +117,23 @@ export const SCHEMA_HASH = fnv1a32(`${RANKER_FORMAT}:${FEATURE_NAMES.join(",")}`
 const clamp8 = (v) => (v < -127 ? -127 : v > 127 ? 127 : v | 0);
 
 export function splitCastIncludes(actor, salt = 0) {
-  return (fnv1a32(`lineage:${salt}:${actor}`) & 1) === 1;
+  return splitHash(actor, salt) >= 0x80000000;
+}
+
+function splitHash(actor, salt) {
+  const h = fnv1a32(`lineage:${salt}:${actor}`);
+  return Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;
+}
+
+export function balancedSplit(s, salt, swap = false) {
+  const groups = Object.groupBy(Object.keys(s.actors).filter(id =>
+    id !== currentActor(s) && entityActive(s, id)), id => actorBrainKey(s, id));
+  const chosen = new Set();
+  for (const ids of Object.values(groups)) {
+    ids.sort((a, b) => splitHash(a, salt) - splitHash(b, salt));
+    ids.forEach((id, i) => { if ((i % 2 === 0) !== swap) chosen.add(id); });
+  }
+  return chosen;
 }
 
 export function createZeroWeights() {
@@ -916,7 +932,7 @@ export function withPlanRanker(hook, fn) {
 }
 
 export function rankerFor(s, actor) {
-  if (!activeHook) return null;
+  if (!activeHook || activeHook.shadow || typeof activeHook.socialPrior === "function") return null;
   if (typeof activeHook === "function") return activeHook(s, actor);
   if (activeHook.filter && !activeHook.filter(s, actor)) return null;
   const w = activeHook.weights || null;

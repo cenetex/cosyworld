@@ -614,6 +614,7 @@ import {
   wantPlace,
   witnessesAt,
 } from "./world/resident-life.mjs";
+import { outcomeObserver } from "./world/outcome-telemetry.mjs";
 export { LONG_SLEEP_TURNS };
 // A battle ends after one full round without a Strike: every combatant has
 // played since the last Strike and none of those plays was one. A Strike
@@ -624,7 +625,13 @@ function perform(s, a, round = null, settle = []) {
   settleCrossingUnlocks(s, sensesFor(s));
   settleStandoffs(s); // anyone who walked in joins before playing
   const conflict = standoffFor(s, a.actor);
-  const result = performPlay(s, a, round, settle, hands, stale);
+  const observe = outcomeObserver();
+  const outcome = observe && {
+    turn: s.turn, actor: a.actor, kind: a.kind, target: a.target, item: a.item, receive: a.receive,
+    useful: (a.kind === "give" || a.kind === "trade") &&
+      (needed(s, a.target, a.item) || (a.kind === "trade" && needed(s, a.actor, a.receive))),
+  };
+  const result = performPlay(s, a, round, settle, hands, stale, outcome);
   settlePlaceCards(s, a.actor, wantAPI(s), from);
   settleEcosystem(s, a, from);
   settleLost(s, wantAPI(s), a);
@@ -648,9 +655,10 @@ function perform(s, a, round = null, settle = []) {
       });
     }
   }
+  observe?.(outcome, s);
   return result;
 }
-function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), stale = []) {
+function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), stale = [], outcome = null) {
   const who = nameOf(a.actor);
   const firstCrossing = actorIds.every((id) => s.actors[id].crossed === 0);
   const here = s.actors[a.actor].place;
@@ -943,6 +951,10 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       : {}),
   });
   const event = s.log.at(-1);
+  if (outcome) {
+    outcome.accepted = event.accepted;
+    outcome.useful &&= event.accepted === true;
+  }
   const sourceSeq = event.seq;
   if (a.kind === "threaten")
     standoffFor(s, a.actor).sourceSeq = s.log.at(-1).seq;
@@ -1206,6 +1218,7 @@ export function play(
     waitForTransport(next, next.actors[actor].place, actor, worldLine);
   const voyages = sailTransports(next);
   for (const voyage of voyages) {
+    if (voyage.kind === "arrive") outcomeObserver()?.({ kind: "voyage", turn: next.turn, ship: voyage.id }, next);
     const ship = transports[voyage.id].place;
     addLog(
       next,

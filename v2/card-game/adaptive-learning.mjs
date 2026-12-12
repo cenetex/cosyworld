@@ -68,7 +68,7 @@ export function outcomeReward(before, after) {
     1
   );
 }
-function goalFor(world, actor, action) {
+function goalFor(world, actor, action, ignoreHistory = false) {
   if (["ask", "accompany", "trade"].includes(action.kind))
     return {
       kind: action.kind === "trade" ? "ask" : action.kind,
@@ -76,6 +76,7 @@ function goalFor(world, actor, action) {
       item: action.kind === "trade" ? action.receive : action.item || null,
       destination: action.destination || null,
     };
+  if (ignoreHistory) return null;
   const last = world.memories[actor]?.learning?.findLast(
     (l) => l.version === 2,
   );
@@ -151,8 +152,13 @@ export function actionEstimate(world, actor, goal, conditions, action) {
     local,
   };
 }
+const plannedGoals = new WeakMap();
 export function beginLearning(world, action, conditionsFor) {
-  const goal = goalFor(world, action.actor, action);
+  const plan = plannedGoals.get(action);
+  plannedGoals.delete(action);
+  const goal = plan?.world === world && plan.turn === world.turn
+    ? plan.goal
+    : goalFor(world, action.actor, action);
   if (!goal || observation(world, action.actor, goal).met) return null;
   const conditions = conditionsFor(world, { ...goal, actor: action.actor });
   return {
@@ -188,20 +194,25 @@ function tieBreak(text) {
   for (const c of text) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619);
   return hash >>> 0;
 }
-export function learnedPlan(world, actor, selected, actions, conditionsFor) {
-  const goal = goalFor(world, actor, selected.action);
+export function learnedPlan(world, actor, selected, actions, conditionsFor, social) {
+  const baseline = social && learnedPlan(world, actor, selected, actions, conditionsFor);
+  const ignore = social?.ignoreHistory === true;
+  const goal = goalFor(world, actor, social?.travelAction || selected.action, ignore);
+  if (!goal && social?.shadow) return baseline;
   if (!goal || (goal.kind === "ask" && quietWant(world, actor, goal.item)))
     return selected;
   const before = observation(world, actor, goal);
   if (before.met) return selected;
-  const trials = trialsFor(world, actor, goal);
-  if (!trials.length) return selected;
+  const trials = ignore ? [] : trialsFor(world, actor, goal);
+  if (!trials.length && !social) return selected;
   const conditions = conditionsFor(world, { ...goal, actor });
   const total = trials.filter((l) => l.conditions === conditions).length;
-  const choices = actions
-    .filter((a) => related(a, goal))
+  let choices = actions
+    .filter((a) => related(a, goal) && (!social || social.eligible(a)))
     .map((action) => {
-      const estimate = actionEstimate(world, actor, goal, conditions, action);
+      const estimate = ignore
+        ? { value: null, samples: 0, local: 0 }
+        : actionEstimate(world, actor, goal, conditions, action);
       return {
         action,
         ...estimate,
@@ -214,14 +225,42 @@ export function learnedPlan(world, actor, selected, actions, conditionsFor) {
             : tieBreak(`${actor}:${goalKey(goal)}:${actionKey(action)}`),
       };
     });
+  const ready = selected.action.kind === "trade" &&
+    choices.some((c) => c.action.key === selected.action.key);
+  if (social) {
+    if (ready) {
+      const threshold = outcomeReward(before, { ...before, met: true });
+      choices = choices.filter((c) => c.action.key === selected.action.key || c.value > threshold);
+    }
+    for (const choice of choices) {
+      const { action, value, samples, local } = choice;
+      const prediction = social.socialPrior({
+        world, actor, goal, action, estimate: { value, samples, local }, selected: selected.action, ignoreHistory: ignore,
+      });
+      choice.prior = Number.isFinite(prediction) ? clamp(prediction, -4, 4) : 0;
+      choice.score += choice.prior / (1 + local);
+    }
+  }
   choices.sort((a, b) => b.score - a.score || a.tie - b.tie);
-  const chosen = choices[0];
+  let chosen = choices[0];
+  if (social) {
+    if (!chosen) return social.shadow ? baseline : selected;
+    const decision = { world, actor, goal, choices, action: chosen.action, baseline: baseline.action };
+    if (!social.shadow && !ready && social.selectSocialAction) {
+      const key = social.selectSocialAction(decision);
+      chosen = choices.find((c) => c.action.key === key) || chosen;
+    }
+    social.onSocialChoice?.({ ...decision, action: chosen.action });
+    if (social.shadow) return baseline;
+    if (["talk", "give", "wait"].includes(chosen.action.kind))
+      plannedGoals.set(chosen.action, { world, turn: world.turn, goal: { ...goal } });
+    if (!trials.length) return chosen.action.key === selected.action.key ? selected : { action: chosen.action };
+  }
   if (!chosen) return selected;
   // A legal trade completes this goal in one play with the same item count.
   // Keep that known result unless another approach has earned a higher value.
   if (
-    selected.action.kind === "trade" &&
-    actions.some((action) => action.key === selected.action.key) &&
+    ready &&
     chosen.action.key !== selected.action.key &&
     (chosen.value ?? -Infinity) <=
       outcomeReward(before, { ...before, met: true })

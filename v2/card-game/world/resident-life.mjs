@@ -59,6 +59,7 @@ import {
   routeBetween,
   stepToward,
 } from "./plan.mjs";
+import { outcomeObserver } from "./outcome-telemetry.mjs";
 import { getPlanRanker, rankerFor } from "./ranker.mjs";
 import { settleEcosystem } from "./ecosystem.mjs";
 import { bringLeg } from "./escort.mjs";
@@ -192,8 +193,12 @@ export function wakeResident(s, id) {
   delete s.actors[id].sleeping;
   return true;
 }
+const expandedSchedule = () => {
+  const hook = getPlanRanker();
+  return hook?.expandedSchedule === true && !hook.shadow;
+};
 const fateWakeHome = (s, id) =>
-  getPlanRanker() && id === "greek-tiresias" && !fatesAwake(s) && s.actors[id]?.fateQueue?.length
+  expandedSchedule() && id === "greek-tiresias" && !fatesAwake(s) && s.actors[id]?.fateQueue?.length
     ? homeOf(id, s)
     : null;
 function openableGate(s, id, here) {
@@ -263,15 +268,15 @@ export function lightPlays(s, round, acted, { perform, trimLog }) {
     !acted.includes(id) && !controlledByHuman(s, id) &&
     (isPackActor(id) || unplayedAvatar(s, id)) && entityActive(s, id) &&
     !seen.has(s.actors[id].place) && !residentAsleep(s, id) &&
-    (!standoffFor(s, id) || Boolean(getPlanRanker()));
+    (!standoffFor(s, id) || expandedSchedule());
   const boundary = s.turn % DAYLIGHT_TURNS === 0;
   const watch = new Set(localWatchExchanges(s));
   const fighting = actorIds.filter((id) => eligible(id) && Boolean(standoffFor(s, id)));
-  const aboard = getPlanRanker()
+  const aboard = expandedSchedule()
     ? actorIds.filter((id) => eligible(id) && transportPlace(s.actors[id].place))
     : [];
   const factionPulse = [];
-  if (getPlanRanker()) {
+  if (expandedSchedule()) {
     for (const f of factions()) {
       const pool = membersOf(s, f).filter(eligible).sort();
       if (pool.length) factionPulse.push(pool[s.turn % pool.length]);
@@ -304,14 +309,14 @@ export function lightPlays(s, round, acted, { perform, trimLog }) {
     const seq = s.eventSeq ?? s.log.length;
     setOffstage(true);
     try {
-      const ranked = Boolean(rankerFor(s, id));
+      const ranked = expandedSchedule() && Boolean(rankerFor(s, id));
       const exchange = !boundary && watch.has(id) && !ranked
         ? watchExchange(s, id, plannedActions(s, id), expects, standoffFor) : null;
       const action = exchange ?? (boundary || due.has(id) ? plan(s, id).action : null);
-      const allowed = getPlanRanker() || (action?.kind === "accompany" && bringLeg(s, id)?.courier) ? OFFSTAGE_COMBAT_PLAYS : OFFSTAGE_PLAYS;
+      const allowed = expandedSchedule() || (action?.kind === "accompany" && bringLeg(s, id)?.courier) ? OFFSTAGE_COMBAT_PLAYS : OFFSTAGE_PLAYS;
       const freeTraveler = id !== shieldlessGuardId && !Number.isFinite(rangeOf(s, id)) && !keepsHome(s, id);
       const shipMove =
-        Boolean(getPlanRanker()) &&
+        expandedSchedule() &&
         freeTraveler &&
         action?.kind === "move" &&
         (transportPlace(s.actors[id].place) || transportPlace(action.target));
@@ -425,7 +430,7 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
       ordered.push(id);
     }
   }
-  if (getPlanRanker()) {
+  if (expandedSchedule()) {
     for (const f of factions()) {
       const pool = membersOf(s, f).filter((id) => walkerSet.has(id)).sort();
       if (pool.length) {
@@ -438,7 +443,7 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
     }
   }
   for (const id of rotated) if (!picked.has(id)) ordered.push(id);
-  const stepLimit = getPlanRanker() ? OFFSTAGE_STEPS + factions().length : OFFSTAGE_STEPS;
+  const stepLimit = expandedSchedule() ? OFFSTAGE_STEPS + factions().length : OFFSTAGE_STEPS;
   const moved = [];
   let steps = 0;
   for (const id of ordered) {
@@ -466,7 +471,7 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
     const homeDream = Boolean(levelReturnHome(s, id) || fateWakeHome(s, id));
     const guardReturn = Boolean(wearsShield(s, id) && a.homeward);
     if (roams && open) settleStay(s, id, home, shieldGoal ?? goal);
-    if (rankerFor(s, id) && !shieldGoal && !curseErrand && !crownErrand && !homeDream && !guardReturn) {
+    if (expandedSchedule() && rankerFor(s, id) && !shieldGoal && !curseErrand && !crownErrand && !homeDream && !guardReturn) {
       if (settled || (held(s, id) && (!goal || goal === here))) continue;
       if (!roams && !walksHome(s, id)) continue;
       steps += 1;
@@ -509,7 +514,7 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
     steps += 1;
     prepareResidentLamp(s, id, target);
     let step = (target === home ? sailingHome(() => stepToward(s, id, target, null)) : stepToward(s, id, target)).action;
-    if ((!step || step.kind !== "move") && crownErrand && getPlanRanker()) {
+    if ((!step || step.kind !== "move") && crownErrand && expandedSchedule()) {
       const gate = openableGate(s, id, here);
       if (gate) {
         if (gate.place === here && openGateOnTalk(s, id, gate.guards[0]))
@@ -540,6 +545,8 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
       );
   }
   if (!moved.length) return;
+  for (const actor of moved)
+    outcomeObserver()?.({ kind: "move", turn: s.turn, actor, target: s.actors[actor].place }, s);
   // Walking in where the player is, a resident is met there and then, as a
   // player's own arrival meets who is there (rules 101, #2248).
   const by = s.actors[currentActor(s)].place;
