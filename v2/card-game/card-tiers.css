@@ -135,7 +135,7 @@ body[data-hand-expanded="true"] #hand .card.item:not(.fate-card) .art img {
   align-self: center;
   --quest-depth: 0;
   --quest-angle: min(4deg, 16deg / max(1, var(--quest-depth)));
-  margin-left: calc(5px + min(var(--quest-depth), 4) * var(--card-height) * 0.031 + var(--quest-depth) * 2px);
+  margin-left: calc(5px + min(var(--quest-depth), 1) * 18px + min(var(--quest-depth), 4) * var(--card-height) * 0.031 + var(--quest-depth) * 2px);
   rotate: none;
 }
 #hand > .want-frame:not([data-want="arcanum"])[data-raised="false"] {
