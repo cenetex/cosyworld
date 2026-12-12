@@ -391,6 +391,7 @@ try {
       await t.ready();
       await offer.waitFor();
       await tapCard(offer);
+      await readyActionButton(page, "accept").click();
       await offer.waitFor({ state: "detached" });
       const inspectAlbum = async (state, art, count = "0 / 22") => {
         await page.locator("#toolbar-menu-button").click();

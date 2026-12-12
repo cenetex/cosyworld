@@ -157,7 +157,6 @@ export function createHandCards({
   tableQuest,
   questEntry,
   entryIdOf,
-  visibleListenerCard,
   avatarStack,
   syncHandStack,
   packTell,
@@ -687,7 +686,7 @@ export function createHandCards({
     el.dataset.picked = String(picked);
     if (id === LISTENER_CARD) el.dataset.ready = String(quest.ready);
     const dreamChoice = quest.choice && quest.dream;
-    if (!quest.ready && !dreamChoice) el.setAttribute("aria-pressed", String(picked));
+    if (!dreamChoice) el.setAttribute("aria-pressed", String(picked));
     el.setAttribute(
       "aria-label",
       covered ? "A face-down card" : questLabel(quest, near),
@@ -733,19 +732,6 @@ export function createHandCards({
           : packKind === "skip_pack"
             ? skipPack()
             : undefined;
-      const currentWorld = getWorld();
-      if (id === LISTENER_CARD) {
-        const offered = visibleListenerCard();
-        if (!offered) return;
-        if (offered.quest.ready) {
-          const action = legalActions(currentWorld).find(
-            (offer) => offer.tarot === "offer",
-          );
-          if (!action) return;
-          commitAction(action, currentWorld.revision);
-          return;
-        }
-      }
       if (getQuestOpen() === id && getShownPhase() === "choosing") {
         setQuestOpen(false);
         render();

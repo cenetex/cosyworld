@@ -2956,13 +2956,8 @@ body .beat-live {
   }
 }
 
-/* The dialogue lies over the hand (option D). It is a sibling of the stage,
-   so on phones and tablets it can sit over the dock. There it keeps one fixed
-   box at the foot of the screen and never moves: a resting hand shows its
-   cards' tops above it, and a raised hand lifts the cards further, with
-   their feet still tucked behind it. Each card's name sits just above the
-   dialogue. Wide screens keep the dialogue beside the resting hand, and
-   short ones above it, since their cards are too short to show above it. */
+/* In a raised hand the captions cover only the cards' feet. On short
+   screens the captions sit above the hand. */
 main > .dialogue {
   z-index: 6;
 }

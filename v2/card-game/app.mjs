@@ -1737,7 +1737,6 @@ const {
   tableQuest: (owner) => tableHand().find((entry) => entry.owner === owner && !entry.beside),
   questEntry,
   entryIdOf,
-  visibleListenerCard,
   avatarStack,
   syncHandStack,
   packTell,

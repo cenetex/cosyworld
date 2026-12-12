@@ -1,5 +1,7 @@
 import "./helpers/no-dwell.mjs";
 import { describe, expect, it } from "vitest";
+import { listenerTableCard } from "../v2/card-game/listener-offer-view.mjs";
+import { pickedQuestAction } from "../v2/card-game/quest-action.mjs";
 import { gone, usedUp } from "../v2/card-game/item-use.mjs";
 import {
   avoidsStandoffs,
@@ -218,6 +220,10 @@ describe("the Listener", () => {
     world = reload(world);
     const ready = legalActions(world, "vale").find((a) => a.tarot === "offer");
     expect(ready).toMatchObject({ kind: "accept", target: ID, label: "Accept spread" });
+    const { quest } = listenerTableCard(world, "vale");
+    const preview = () => pickedQuestAction(quest, legalActions(world, "vale"), world.revision, null);
+    expect(preview()).toMatchObject({ action: ready, tap: "Accept spread" });
+    expect(spreadOf(world, "vale")).toEqual([]);
     world = accept(world);
     expect(world.log.at(-1).listenerEvent).toEqual({ kind: "handover", offer: "spread" });
     const record = world.actors.vale.arcana;
@@ -225,6 +231,7 @@ describe("the Listener", () => {
     expect(record.paid).toBeUndefined();
     expect(record.spread.length).toBeGreaterThan(0);
     expect(play(world, ready, world.revision, "vale").ok).toBe(false);
+    expect(preview()).toBeNull();
     delete record.calls;
     world = wait(world);
     expect(entityActive(world, ID)).toBe(false);

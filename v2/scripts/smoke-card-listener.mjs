@@ -35,11 +35,8 @@ const tarotCard = (page, face) =>
 const listenerCard = (page) => tarotCard(page, "offered");
 
 async function waitingForReading(page) {
-  assert.equal(
-    await questFold(page).count(),
-    0,
-    "the reading still holds the dealt card back",
-  );
+  assert.equal(await page.locator('#hand .want-card[data-quest-id="quest:0"]').count(), 1,
+    "the level quest stays available during the reading");
   assert.equal(await tarotCard(page, "down").count(), 0);
   assert.equal(await tarotCard(page, "reward").count(), 0);
   assert.equal(await listenerCard(page).count(), 0);
@@ -57,12 +54,20 @@ async function turnAndCollect(page, touch = false) {
   await offeredBack.evaluate((img) => img.decode());
   await page.locator('#cast [data-avatar="listener"] img[data-source*="listener-offering"]').waitFor();
   await tapCard(offer, { touch });
+  const accept = readyActionButton(page, "accept");
+  await accept.waitFor();
+  assert.equal(await offer.getAttribute("aria-pressed"), "true");
+  assert.equal(await accept.textContent(), "Tap to accept card");
+  assert.equal(await tarotCard(page, "down").count(), 0);
+  if (touch) await accept.tap();
+  else await accept.press("Enter");
   await offer.waitFor({ state: "detached" });
   const held = tarotCard(page, "down");
   await held.waitFor({ state: "attached" });
   assert.equal(await held.getAttribute("aria-pressed"), "false", "the dealt card waits for a tap");
   await selectCard(page, "vale", { touch });
   if (await questFold(page).isVisible()) await tapCard(questFold(page), { touch });
+  if (!(await held.isVisible())) await tapCard(page.locator('#hand .want-card[data-quest-id="quest:0"]'), { touch });
   await held.waitFor();
   if ((await held.getAttribute("aria-pressed")) !== "true") await tapCard(held, { touch });
   assert.equal(await held.locator("..").getAttribute("data-holder"), "vale");
@@ -226,6 +231,10 @@ async function checkPaidSpread(browser, origin) {
   assert.equal(sale.actors.vale.arcana.spread?.length ?? 0, 0);
   assert.equal(await ready.locator("..").getAttribute("data-holder"), "listener");
   await tapCard(ready, { touch: true });
+  const accept = readyActionButton(page, "accept");
+  await accept.waitFor();
+  assert.equal(await accept.textContent(), "Tap to accept spread");
+  await accept.tap();
   await ready.waitFor({ state: "detached" });
   const accepted = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
   assert.ok(accepted.actors.vale.arcana.spread.length > 0);
@@ -236,7 +245,7 @@ async function checkPaidSpread(browser, origin) {
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 try {
   for (const [width, height] of [
     [1440, 900],
@@ -290,14 +299,6 @@ try {
       await page.locator('#speech-row[data-beat="action"]').waitFor();
       await waitingForReading(page);
     }
-    const mobileHandoff =
-      width === 390 &&
-      page.waitForFunction(
-        () =>
-          document.querySelector('#hand .want-card[data-face="offered"]') && {
-            line: document.querySelector("#dialogue-text").textContent,
-          },
-      );
     response.resolve();
     await read(page, words.vale);
     await waitingForReading(page);
@@ -310,17 +311,8 @@ try {
       await page.locator("#speaker-portrait").getAttribute("data-entity"),
       "listener",
     );
-    if (mobileHandoff) {
-      const { line } = await (await mobileHandoff).jsonValue();
-      assert.equal(
-        line,
-        words.listener,
-        "the resumed Listener line is readable before the deal",
-      );
-    } else {
-      await waitingForReading(page);
-      await continueReading();
-    }
+    await waitingForReading(page);
+    await continueReading();
     await turnAndCollect(page, width === 390);
     await page.close();
   }

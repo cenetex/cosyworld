@@ -708,6 +708,7 @@ const tarotFaces = (page) =>
     `${label}: payment leaves the spread with the Listener`,
   );
   await tapCard(offer);
+  await readyActionButton(page, "accept").click();
   await page.waitForFunction(
     () => document.querySelectorAll('#hand .want-card[data-quest-key^="tarot:vale:"]').length === 3,
   );

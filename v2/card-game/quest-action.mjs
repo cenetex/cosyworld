@@ -4,6 +4,11 @@ import { questAction } from "./presentation.mjs";
 
 export function pickedQuestAction(quest, legal, revision, confirmation) {
   if (!quest) return null;
+  if (quest.face === "offered") {
+    const action = quest.ready && legal.find((a) =>
+      a.kind === "accept" && a.actor === quest.actor && a.tarot === "offer");
+    return action ? { action, confirmKey: null, label: action.label, tap: action.label, title: quest.caption } : null;
+  }
   if (quest.shipCall) {
     const action = legal.find((a) => a.waitingForShip === quest.shipCall.id ||
       (a.kind === "move" && !a.item && a.target === quest.shipCall.place));
