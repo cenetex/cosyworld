@@ -27,6 +27,9 @@ import { pipFrameAssets } from "./pip-paperdoll.mjs";
 import { CHIME_FILES } from "./card-sfx.mjs";
 
 const files = [
+  "black-pond/index.html", "black-pond/pond.css", "black-pond/pond.mjs",
+  "black-pond/light.mjs", "black-pond/route.mjs", "black-pond/vale.mjs",
+  "assets/black-pond/vale.glb",
   "blind-view.mjs",
   "bow-art.mjs",
   "pip-paperdoll.mjs",
@@ -686,6 +689,7 @@ for (const { stage, card, phone } of Object.values(imageVariants.images))
   for (const file of [stage, card, phone])
     if (file && !files.includes(file)) files.push(file);
 const types = {
+  glb: "model/gltf-binary",
   html: "text/html; charset=utf-8",
   css: "text/css; charset=utf-8",
   mjs: "text/javascript; charset=utf-8",

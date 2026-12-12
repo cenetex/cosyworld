@@ -8,7 +8,12 @@ export function passage({ room, lit, lamp }) {
   return here && lit ? null : "pond";
 }
 
+export function stranded({ room, lamp }) {
+  return room === "pond" && lamp === "attic";
+}
+
 export function act(state, action) {
+  if (action === "restart") return arrival();
   const { lamp, room, lit } = state;
   if (action === "cross") return { ...state, room: passage(state) ?? room };
   if (lamp !== "hand" && lamp !== room) return state;
