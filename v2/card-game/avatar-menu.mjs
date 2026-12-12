@@ -3,6 +3,7 @@ import { imageUrl } from "./images.mjs";
 import { humanAvatars, currentActor, levelOf, nameOf } from "./rules.mjs";
 import { leavePage } from "./page-fade.mjs";
 import { request } from "./shared-auth.mjs";
+import { signInForLobby } from "./shared.mjs";
 import { worldName, worldNameOf } from "./world-name.mjs";
 import { INVITE_KEY, PLAYING_KEY } from "./avatar-world.mjs";
 import { queueTitleIntro } from "./title-intro.mjs";
@@ -294,14 +295,6 @@ export function installAvatarMenu({
     queueTitleIntro(slot.shared);
     await leavePage(() => (location.href = sharedLink(slot.shared)));
   };
-  // A new world hides the next avatar this passkey has not found.
-  async function create(avatar) {
-    const made = await request("/card-game/shared/worlds", {
-      avatar: avatar.id,
-    });
-    queueTitleIntro(made.id);
-    await leavePage(() => (location.href = sharedLink(made.id)));
-  }
   // The chosen seat's action: Leave for yours, the owner's Free for
   // another's once armed, or Nudge for a player in the same room.
   function seatAction(slot, seat) {
@@ -538,7 +531,11 @@ export function installAvatarMenu({
   }
   function render() {
     // Signed out, ☰ has no world UI at all (#1892).
-    box.hidden = !shared;
+    box.hidden = !shared && !allowShared();
+    if (!shared && !box.hidden) box.replaceChildren(
+      el("p", "avatar-status", "Local play · Unranked"),
+      act("Sign in for ranked play", signInForLobby, "lobby-sign-in"),
+    );
     const restart = $("new-game");
     if (restart) restart.hidden = Boolean(session);
     if (!shared) return;
@@ -588,18 +585,6 @@ export function installAvatarMenu({
         seats.append(openSeat(slot, view, shown));
       row.append(title, seats);
       box.append(row);
-    }
-    // A new world hides the next avatar, for the card's avatar when it is in
-    // no world, else the first in no world.
-    const avatar =
-      view.deck.find((a) => a.id === shown?.id) || view.deck[0] || null;
-    const fresh =
-      avatar && view.canCreate
-        ? act("+ New world", () => create(avatar), "avatar-new-world")
-        : null;
-    if (fresh) {
-      fresh.classList.add("slot-new");
-      box.append(fresh);
     }
     box.append(castRow(view));
     if (chosen) {

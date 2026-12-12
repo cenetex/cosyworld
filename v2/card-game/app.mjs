@@ -2649,15 +2649,7 @@ function ownPlayInFlight() {
     ["sending", "accepted"].includes(sharedTable.getSharedPlay()?.state)
   );
 }
-installSharedControls({
-  session: sharedSession,
-  saveSlot: SAVE_KEY,
-  getSave: () => {
-    if (saveBlocked) throw new Error("Open a valid saved game before sharing.");
-    return sealSave(world, saveCodec);
-  },
-  getWorld: () => world,
-});
+installSharedControls({ session: sharedSession });
 installToolbar({
   session: sharedSession,
   getWorld: () => world,

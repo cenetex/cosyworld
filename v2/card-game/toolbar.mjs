@@ -107,6 +107,7 @@ export function installToolbar({
     ["menu-button", "settings", "Settings"],
   ]) {
     const button = document.getElementById(id);
+    if (!button) continue;
     decorate(button, icon, label);
     tools.append(button);
   }
