@@ -28,6 +28,13 @@ export const RATIRADIO_PERFORMANCE = {
 };
 export const CUE_TRACKS = {
   battle,
+  "tarot-collection": {
+    file: "tarot-22-cards.mp3",
+    title: "22 Cards; I'll Read For You",
+    fadeIn: 1,
+    fadeOut: 2,
+    once: true,
+  },
   "oak-dreams": {
     file: "oak-tree-of-dreams.mp3",
     title: "Tree of Dreams — ratimics",
