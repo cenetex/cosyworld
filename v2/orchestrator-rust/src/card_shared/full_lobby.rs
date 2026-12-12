@@ -409,11 +409,16 @@ mod tests {
             candidates(&c, "bob", T + 1).unwrap(),
             vec![room["id"].as_str().unwrap()]
         );
-        let mut play = body("play", None);
-        let w = store::world(&c, sid, T).unwrap();
-        play.action = home_action(&w, a, "wait");
-        play.key = "lobby-solo-real-wait-1".into();
-        run(&c, sid, "ann", &play, T + 2).unwrap();
+        let mut world = store::world(&c, sid, T).unwrap();
+        let wait = home_action(&world, a, "wait");
+        store::commit(
+            &c,
+            sid,
+            &mut world,
+            json!({"op":"play","actor":"vale","action":wait}),
+            T + 2,
+        )
+        .unwrap();
         let ranks = crate::card_shared::scores::boards(&c, "ann", None).unwrap();
         assert_eq!(ranks["global"]["you"]["actor"], "vale");
         assert_eq!(ranks["worlds"]["top"].as_array().unwrap().len(), 1);
