@@ -84,6 +84,7 @@ body:not([data-listener-reading-table="choice"]) #listener-choice-prompt {
 
 .listener-reading-dialog {
   position: fixed;
+  z-index: 50;
   inset: 0;
   box-sizing: border-box;
   width: 100%;
@@ -94,11 +95,6 @@ body:not([data-listener-reading-table="choice"]) #listener-choice-prompt {
   padding: 0;
   border: none;
   background: transparent;
-}
-
-.listener-reading-dialog::backdrop {
-  background: transparent;
-  backdrop-filter: none;
 }
 
 button.listener-reading-spread, button.listener-reading-spread:hover {

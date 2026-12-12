@@ -26,7 +26,7 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
       id, name: nameOf(id), art: arcanumArt(id),
       ...(cardLevel > 0 ? { level: cardLevel, tier: levelTier(cardLevel) } : {}),
       ...(id === STARTER && person.arcana?.foolAt !== undefined
-        ? { inscription: foolInscription(actor, person.arcana.foolAt) } : {}),
+        ? { inscription: caption(foolInscription(actor, person.arcana.foolAt)) } : {}),
     };
   };
   const cards = ids.filter((id) => owned.has(id)).map(face);
@@ -125,9 +125,15 @@ function journalSection(sheet) {
     }
     return list;
   }
-  if (sheet.journal.length) journal.append(entries(sheet.journal));
+  const recent = [...sheet.journal].reverse();
+  if (recent.length) journal.append(entries(recent.slice(0, 3)));
   else if (!sheet.completed.length) journal.append(element("p", "sheet-note", "No entries yet."));
-  for (const arc of sheet.completed) {
+  if (recent.length > 3) {
+    const earlier = element("details");
+    earlier.append(element("summary", "", `Earlier entries (${recent.length - 3})`), entries(recent.slice(3)));
+    journal.append(earlier);
+  }
+  for (const arc of [...sheet.completed].reverse()) {
     const fold = element("details");
     fold.append(element("summary", "", `Level ${romanLevel(arc.level)} · Completed requests (${arc.entries.length})`),
       entries(arc.entries));
@@ -136,7 +142,7 @@ function journalSection(sheet) {
   return journal;
 }
 
-function minorCollection(minors) {
+function minorCollection(minors, reading) {
   const section = element("section", "sheet-section sheet-minors");
   section.setAttribute("aria-label", "The Minor Arcana");
   const heading = element("div", "sheet-heading");
@@ -171,29 +177,43 @@ function minorCollection(minors) {
       tile.dataset.suit = label.dataset.suit;
       tile.setAttribute("aria-label", card.title);
       tile.setAttribute("aria-pressed", "false");
-      tile.title = card.title;
-      tile.onclick = () => {
+      tile.dataset.minor = card.id;
+      tile.onclick = (event) => {
         selected?.setAttribute("aria-pressed", "false");
         selected = tile;
         tile.setAttribute("aria-pressed", "true");
         detail.replaceChildren(minorTitle(card), element("span", "sheet-count", `${card.beat} · Turn ${turn}`),
           element("p", "", card.prompt));
+        if (event) detail.scrollIntoView({ block: "nearest" });
       };
       cell.append(tile);
-      if (!latest || turn > latest.turn) latest = { turn, tile };
+      if (card.id === reading) selected = tile;
+      if (!latest || turn >= latest.turn) latest = { turn, tile };
     }
   }
-  if (latest) latest.tile.onclick();
+  if (latest) (selected ?? latest.tile).onclick();
   else detail.append(element("p", "", "Your first card will appear here as you play."));
   section.append(heading, table, detail);
   return section;
 }
 
-export function characterSheetSection(sheet, { viewCard, questArt, persona }) {
+export function renderCharacterSheet(box, sheet, { questArt, landscape, persona, dreams, memories }) {
+  const previous = box.firstElementChild?.dataset.actor === sheet.actor ? box.firstElementChild : null;
+  const focused = previous?.contains(document.activeElement) ? document.activeElement : null;
+  const opened = new Set([...previous?.querySelectorAll("details[open] > summary") ?? []].map(el => el.textContent));
+  const reading = previous?.querySelector('[data-minor][aria-pressed="true"]')?.dataset.minor;
+  const inspecting = previous?.querySelector('[data-tarot][aria-expanded="true"]')?.dataset.tarot;
+  const scroll = previous ? box.scrollTop : 0;
   const root = element("section", "character-sheet");
   root.dataset.actor = sheet.actor;
   root.setAttribute("aria-label", `${sheet.name}'s character sheet`);
   const hero = element("div", "sheet-identity");
+  if (landscape) {
+    const scene = element("img", "sheet-landscape");
+    scene.src = landscape;
+    scene.alt = "";
+    hero.append(scene);
+  }
   const portrait = element("img", "sheet-portrait");
   portrait.src = imageUrl(sheet.portrait, "card");
   portrait.alt = "";
@@ -216,7 +236,25 @@ export function characterSheetSection(sheet, { viewCard, questArt, persona }) {
     element("span", "sheet-count", `${sheet.cards.length} / ${sheet.total}`));
   tarot.append(heading);
   const deck = element("div", "sheet-deck");
-  for (const card of sheet.slots) {
+  const detail = element("div", "sheet-reading");
+  detail.setAttribute("aria-live", "polite");
+  let active;
+  function inspect(tile, card, words) {
+    active?.setAttribute("aria-expanded", "false");
+    detail.replaceChildren();
+    active = tile === active ? null : tile;
+    if (!active) return;
+    active.setAttribute("aria-expanded", "true");
+    const art = element("img");
+    art.src = card.art;
+    art.alt = card.name;
+    const copy = element("div");
+    copy.append(element("h4", "", card.name), element("p", "sheet-note", words));
+    if (card.inscription) copy.append(element("p", "", card.inscription));
+    detail.append(art, copy);
+  }
+  const started = sheet.slots.some(card => card.state !== "unknown");
+  for (const card of started ? sheet.slots : []) {
     const tile = element(card.id ? "button" : "div", "sheet-tarot");
     tile.dataset.tarotState = card.state;
     if (card.id) {
@@ -230,13 +268,15 @@ export function characterSheetSection(sheet, { viewCard, questArt, persona }) {
       }
       const rank = card.level ? ` · Level ${romanLevel(card.level)}` : "";
       const status = card.state === "reward" ? "Ready to collect" : card.state === "active" ? "In spread" : "Collected";
-      const modalNote = card.inscription
-        ? (card.level > 1 ? `${card.inscription} · Level ${romanLevel(card.level)}` : card.inscription)
-        : (card.level ? `${card.name} · Level ${romanLevel(card.level)} (${card.tier.label})` : "");
-      tile.title = card.inscription || `${card.name}${rank} · ${status}`;
+      const words = status + rank + (card.tier ? ` · ${card.tier.label}` : "");
       tile.setAttribute("aria-label", `View ${card.name}`);
-      tile.setAttribute("aria-description", card.inscription || `${status}${rank}`);
-      tile.onclick = () => viewCard(card.id, card.art, modalNote);
+      tile.setAttribute("aria-description", words);
+      tile.setAttribute("aria-expanded", "false");
+      tile.onclick = () => {
+        inspect(tile, card, words);
+        if (active) detail.scrollIntoView({ block: "nearest" });
+      };
+      if (inspecting === card.id) inspect(tile, card, words);
     } else if (card.art) {
       tile.setAttribute("role", "img");
       tile.setAttribute("aria-label", card.state === "locked" ? "Locked tarot card" : "Unlocked tarot card");
@@ -253,9 +293,7 @@ export function characterSheetSection(sheet, { viewCard, questArt, persona }) {
     }
     deck.append(tile);
   }
-  tarot.append(deck);
-  const fool = sheet.cards.find((card) => card.id === STARTER);
-  if (fool?.inscription) tarot.append(element("p", "sheet-note", `${fool.name} · ${fool.inscription}`));
+  if (started) tarot.append(deck, detail);
   const quests = element("section", "sheet-section");
   quests.setAttribute("aria-label", "Current quests");
   quests.append(element("h3", "", "Current quests"));
@@ -279,8 +317,21 @@ export function characterSheetSection(sheet, { viewCard, questArt, persona }) {
   const items = element("section", "sheet-section");
   items.append(element("h3", "", "Carrying"),
     element("p", "sheet-note", sheet.items.length ? sheet.items.join(" · ") : "Empty hands."));
-  root.append(hero);
-  if (persona) root.append(persona);
-  root.append(facts, journalSection(sheet), minorCollection(sheet.minors), tarot, quests, items);
-  return root;
+  const profile = element("div", "sheet-profile"), story = element("div", "sheet-story");
+  profile.append(hero);
+  if (persona) profile.append(persona);
+  profile.append(facts, items);
+  story.append(quests, journalSection(sheet));
+  root.append(profile, story, dreams, memories, tarot, minorCollection(sheet.minors, reading));
+  for (const summary of root.querySelectorAll("details > summary"))
+    if (opened.has(summary.textContent)) summary.parentElement.open = true;
+  box.replaceChildren(root);
+  box.scrollTop = scroll;
+  if (focused) {
+    const next = [...root.querySelectorAll("button, summary")].find(el =>
+      focused.dataset.tarot ? el.dataset.tarot === focused.dataset.tarot :
+      focused.dataset.minor ? el.dataset.minor === focused.dataset.minor :
+      el.tagName === focused.tagName && el.textContent === focused.textContent);
+    next?.focus({ preventScroll: true });
+  }
 }

@@ -74,11 +74,14 @@ async function personalReturn(name) {
   await page.locator("#history-button").click();
   const journal = page.getByRole("region", { name: "Journal" });
   await journal.waitFor();
-  assert.equal(await journal.locator("li p").first().innerText(), gift);
+  assert.ok((await journal.locator("li p").allTextContents()).includes(gift));
   assert.doesNotMatch(await journal.innerText(), /citizens raise|promised to hear|refused to plan/iu);
   await journal.evaluate(el => el.scrollIntoView({ block: "start" }));
   await page.screenshot({ path: new URL(`journal${suffix}-320.png`, output).pathname });
   const collection = page.getByRole("region", { name: "The Minor Arcana" });
+  assert.equal(await page.locator("dialog:modal").count(), 0);
+  assert.equal(await collection.evaluate(el => el === el.parentElement.lastElementChild), true);
+  assert.equal(await page.locator(".sheet-deck").count(), 0, "an empty tarot collection shows only the count");
   const chart = collection.locator(".minor-chart");
   assert.deepEqual(await chart.locator("tbody th").allTextContents(), ["Moth", "Lamp", "Scarf", "Bell"]);
   assert.equal(await chart.locator("tbody td").count(), 56);
@@ -90,7 +93,7 @@ async function personalReturn(name) {
   assert.equal(await collection.evaluate(el => el.scrollWidth <= el.clientWidth), true);
   await collection.evaluate(el => el.scrollIntoView({ block: "center" }));
   await page.screenshot({ path: new URL(`minor-chart${suffix}-320.png`, output).pathname });
-  await journal.locator("summary").click();
+  await journal.locator("summary").filter({ hasText: "Completed requests" }).first().click();
   assert.equal(await journal.locator("details li:visible").count(), 2);
   await page.locator('[data-close="history-dialog"]').click();
   await selectCard(page, "vale", { touch: true });

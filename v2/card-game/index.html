@@ -216,12 +216,11 @@
         <p id="play-readout" class="sr-only" aria-live="polite"></p>
       </section>
     </main>
-    <dialog id="item-view" class="item-view" aria-label="Item view">
+    <dialog id="item-view" data-table-page closedby="closerequest" class="item-view" aria-label="Item view">
       <div class="item-view-tools">
         <button id="item-view-zoom" type="button">Enlarge</button>
         <button id="item-view-close" type="button" autofocus>Close</button>
       </div>
-      <p id="item-view-inscription" hidden></p>
       <img id="item-view-image" alt="" draggable="false" />
     </dialog>
     <span
@@ -236,17 +235,12 @@
       aria-live="assertive"
       aria-atomic="true"
     ></span>
-    <dialog id="history-dialog" class="memory-dialog" aria-labelledby="character-sheet-title">
+    <dialog id="history-dialog" data-table-page closedby="closerequest" class="memory-dialog" aria-labelledby="character-sheet-title">
       <div class="modal-heading">
-      <h2 id="character-sheet-title">Character</h2>
-      <button
-        type="button"
-        class="memory-close"
-        data-close="history-dialog"
-        aria-label="Close"
-      >
-        ×
-      </button>
+        <h2 id="character-sheet-title">Character</h2>
+        <button type="button" class="memory-close" data-close="history-dialog" aria-label="Back to table">
+          Back to table
+        </button>
       </div>
       <div id="messages" class="messages"></div>
     </dialog>

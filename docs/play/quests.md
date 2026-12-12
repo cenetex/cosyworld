@@ -2,9 +2,13 @@
 
 Tap your avatar to fan out your quest cards. The level card stays at the bottom. A number on the stack tells you how many requests you have completed. Long stacks fold together. Reading a card costs no turn.
 
+## Read your character sheet
+
+Open **Menu → Character** to see where you are, what you carry and what your current quests need. The journal shows your three most recent entries first. Expand earlier entries or completed requests to retrace a choice. Below your dreams and memories, tap a revealed tarot card to read it in place. Tap it again to put it away.
+
 ## Read a Minor Arcana title
 
-The suit tells you what matters. **Moth** follows a path, **Lamp** marks something in your care, **Scarf** ties you to someone and **Bell** calls for a choice. The rank describes what’s happening. A Six means coming back. Open **The Minor Arcana** on your character sheet. Each suit has a row, with Ace through King across the top. Select a symbol to see its question and the first turn you found it.
+The suit tells you what matters. **Moth** follows a path, **Lamp** marks something in your care, **Scarf** ties you to someone and **Bell** calls for a choice. The rank describes what’s happening. A Six means coming back. Scroll to **The Minor Arcana** at the bottom of your character sheet. Each suit has a row, with Ace through King across the top. Select a symbol to see its question and the first turn you found it.
 
 Empty spaces fill as you play, complete requests and witness events. Looking at an offer or previewing an action leaves the chart alone. A familiar action can mean something new. Walk back to the farmhouse after choosing who gets the Cheese and see what you remember.
 

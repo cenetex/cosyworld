@@ -161,7 +161,7 @@ try {
         for (const root of roots)
           for (const el of [root, ...root.querySelectorAll("*")]) {
             seen.push(el.children.length ? "" : el.textContent);
-            for (const name of ["aria-label", "title", "alt", "src", "data-tap-verb"])
+            for (const name of ["aria-label", "aria-description", "title", "alt", "src", "data-tap-verb"])
               seen.push(el.getAttribute(name) ?? "");
           }
         return seen.filter(Boolean).join("\n");
@@ -544,9 +544,14 @@ try {
       await t.shot("character-sheet-fool");
       const beforeView = await t.state();
       await owned.click();
-      await page.getByRole("dialog", { name: "The Fool", exact: true }).waitFor();
-      assert.match(await page.locator("#item-view-image").getAttribute("src"), /arcanum-0/u);
-      await page.keyboard.press("Escape");
+      const reading = collection.locator(".sheet-reading");
+      assert.match(await reading.locator("img").getAttribute("src"), /arcanum-0/u);
+      assert.equal(await reading.locator("h4").innerText(), "The Fool");
+      assert.equal(await owned.getAttribute("aria-expanded"), "true");
+      assert.equal(await page.locator("dialog:modal, #item-view[open]").count(), 0);
+      await owned.click();
+      assert.equal(await reading.locator("img").count(), 0);
+      assert.equal(await owned.getAttribute("aria-expanded"), "false");
       assert.equal(await owned.evaluate((el) => document.activeElement === el), true);
       await page.keyboard.press("Escape");
       await page.waitForFunction(() => !document.querySelector("#history-dialog").open && !document.querySelector("#messages img"));
