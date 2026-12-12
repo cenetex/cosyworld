@@ -83,7 +83,6 @@ async function open(width, path, route) {
       (s) => s.panel || (s.typing && s.front === "speech"),
       label,
     );
-  // Taps on the portrait, not the words, finish each line.
   const readAll = async (choice = true) => {
     const done = (s) => (choice ? s.panel : !s.cooling);
     for (let i = 0; i < 40 && !done(await state(page)); i++) {
@@ -281,6 +280,7 @@ async function shared(width) {
     op: "create",
     save: W.encodeSave(W.createWorld()),
   }).world;
+  world.items.lamp.holder = "vale";
   let queue = [],
     history = [],
     notice = null;
@@ -379,6 +379,7 @@ async function shared(width) {
   await t.clickOff();
   await until(t.page, (s) => !s.panel && !s.selected.length, "click off");
   // A refusal after its cards were let go says nothing.
+  await t.readAll(false);
   await playWait();
   await t.clickOff();
   commit("another-play");

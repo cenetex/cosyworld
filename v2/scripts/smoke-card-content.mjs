@@ -3,11 +3,16 @@ import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
-import { clearSelection, revealOpening, tapCard } from "./card-browser-helpers.mjs";
+import {
+  clearSelection,
+  readyActionButton,
+  revealOpening,
+  settleHand,
+  tapCard,
+} from "./card-browser-helpers.mjs";
 
-// A player holding no quest shows no quest card at all: no fold behind the
-// avatar, no quest card, no Discard. A met quest leaves none, and nothing is
-// drawn to replace it: waking from a Sleep deals no quest either.
+// Completing a legacy want clears it without XP or a replacement quest.
+// The permanent level card stays in the hand, including after a Sleep.
 const server = createServer();
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const browser = await chromium.launch({ headless: true });
@@ -16,6 +21,9 @@ const output = resolve(
 );
 await mkdir(output, { recursive: true });
 try {
+  const heldFolds = "#hand .quest-fold:not([data-owner])";
+  const legacyQuest = '#hand .want-frame .want-card[data-quest-key^="vale:"]';
+  const levelCard = '#hand .want-frame .want-card[data-quest-key^="level:vale:"]';
   for (const [width, height] of [
     [390, 844],
     [1440, 900],
@@ -39,17 +47,13 @@ try {
     );
     const table = `content-${width}`,
       key = `cosyworld.reflected-shore.v1.${table}`;
-    const ready = () =>
-      page.waitForFunction(
-        () => document.querySelector("#hand").dataset.cooling === "false",
-      );
+    const ready = () => settleHand(page);
     const vale = () =>
       page.evaluate(
         (key) => JSON.parse(localStorage.getItem(key)).actors.vale,
         key,
       );
-    const play = (label) =>
-      page.locator("#card-actions button", { hasText: label }).first().click();
+    const play = (kind) => readyActionButton(page, kind).click();
     await page.goto(
       `http://127.0.0.1:${server.address().port}/?table=${table}`,
     );
@@ -67,24 +71,24 @@ try {
     }, key);
     await page.reload();
     await ready();
-    assert.equal(await page.locator("#hand .quest-fold").count(), 1);
+    assert.equal(await page.locator(heldFolds).count(), 1);
     // Any play meets it; the card goes and a traveler earns no XP.
     const xp = (await vale()).xp;
     await clearSelection(page);
     await tapCard(page.locator('#hand [data-card="vale"]'));
-    await play("Wait");
+    await play("wait");
     await ready();
     await page.waitForFunction(
       (key) => JSON.parse(localStorage.getItem(key)).actors.vale.want === null,
       key,
     );
-    // No want and no quest card anywhere in the hand.
+    // Only Vale's level card persists; residents still have their offers.
     const content = await vale();
     assert.equal(content.want, null);
     assert.equal(content.xp, xp, "a traveler earns no XP");
-    assert.equal(await page.locator("#hand .quest-fold").count(), 0);
-    assert.equal(await page.locator("#hand .want-frame").count(), 0);
-    assert.equal(await page.locator("#hand .want-frame > .want-card").count(), 0);
+    assert.equal(await page.locator(heldFolds).count(), 1);
+    assert.equal(await page.locator(legacyQuest).count(), 0);
+    assert.equal(await page.locator(levelCard).count(), 1);
     // Vale stays chosen after the Wait, with no Discard; Tab walks the hand.
     assert.equal(
       await page.locator('#hand [data-card="vale"]').getAttribute("aria-pressed"),
@@ -101,29 +105,35 @@ try {
       await page.keyboard.press("Tab");
       const stop = await page.evaluate(() => {
         const el = document.activeElement;
-        return el?.closest("#hand") ? el.dataset.card || el.className : null;
+        if (!el?.closest("#hand")) return null;
+        if (el.closest('.quest-fold, [data-quest-id^="offer:"], [data-quest-id^="level:"]'))
+          return "quest affordance";
+        return el.dataset.card || el.className;
       });
       if (stop) stops.add(stop);
     }
+    stops.delete("quest affordance");
     assert.ok(stops.size > 0, "Tab reaches the hand");
     for (const stop of stops) assert.doesNotMatch(stop, /quest|want/);
-    // After a Wait, Vale again offers Sleep; waking draws no quest, so the
-    // hand still shows none.
+    // Sleep and wake without adding another quest.
     await page.keyboard.press("Escape");
     await tapCard(page.locator('#hand [data-card="vale"]'));
-    await play("Sleep");
+    await readyActionButton(page, "wait")
+      .and(page.getByRole("button", { name: "Sleep", exact: true }))
+      .click();
     await ready();
     await page.waitForFunction(
       (key) => !JSON.parse(localStorage.getItem(key)).actors.vale.sleeping,
       key,
     );
     assert.equal((await vale()).want, null);
-    assert.equal(await page.locator("#hand .quest-fold").count(), 0);
-    assert.equal(await page.locator("#hand .want-frame").count(), 0);
+    assert.equal(await page.locator(heldFolds).count(), 1);
+    assert.equal(await page.locator(legacyQuest).count(), 0);
+    assert.equal(await page.locator(levelCard).count(), 1);
     await page.screenshot({ path: resolve(output, `woke-${width}.png`) });
     assert.deepEqual(errors, []);
     console.log(
-      `No quest held shows no quest card, before or after a Sleep, at ${width}px.`,
+      `The completed want stays gone and the level card stays after Sleep at ${width}px.`,
     );
     await page.close();
   }

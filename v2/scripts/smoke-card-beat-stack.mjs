@@ -20,6 +20,7 @@ import { questFor } from "../card-game/talk-quest.mjs";
 import { SPEECH_OCCASIONS } from "../card-game/speech-occasions.mjs";
 import {
   stackHits,
+  settleHand,
   selectCard,
   clearSelection,
   smokeWidths,
@@ -669,16 +670,13 @@ try {
       );
       await page.reload();
       const npcCaption = page.locator("#beat-captions [data-primary]");
-      await npcCaption.waitFor();
-      assert.equal(await front(), "Pip");
-      assert.equal(
-        await npcCaption.textContent(),
-        "Pip squared up to Vale over something.",
-      );
-      assert.equal(
-        await page.locator("#beat-captions .beat-caption").count(),
-        2,
-      );
+      await page.waitForFunction(() => {
+        const captions = document.querySelector("#beat-captions");
+        return document.querySelector("#speaker").textContent === "Pip" &&
+          captions.querySelector("[data-primary]")?.textContent ===
+            "Pip squared up to Vale over something." &&
+          captions.querySelectorAll(".beat-caption").length === 2;
+      });
       if (motion !== "reduce") {
         assert.equal(
           await page
@@ -697,10 +695,7 @@ try {
         assert.ok(pen.letters > 3, JSON.stringify(pen));
         await page.locator("#speech-row").evaluate((card) => card.click());
       }
-      await page.waitForFunction(
-        () => document.querySelector("#hand").dataset.cooling === "false",
-      );
-      await page.locator("#speech-row").evaluate((card) => card.click());
+      await settleHand(page);
       assert.equal(await page.locator("#beat-captions .inscribe").count(), 0);
       assert.equal(await page.locator("#card-actions [data-pack]").count(), 0);
       assert.equal(await front(), "Pip");

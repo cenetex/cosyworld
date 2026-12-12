@@ -8,6 +8,7 @@ import {
   focusedHandCard,
   selectCard as selectDesktopCard,
   revealCard,
+  readyActionButton,
   tapCard,
 } from "./card-browser-helpers.mjs";
 
@@ -331,10 +332,10 @@ try {
       await page.locator(".action-beat-text").textContent(),
       "Vale waits one turn.",
     );
-    const message = page.locator('#card-actions [data-action="wait"]');
+    const message = readyActionButton(page, "wait");
     assert.equal(await message.textContent(), "Tap to wait");
     assert.equal(await message.getAttribute("aria-label"), "Wait");
-    const played = await measureHand(page, "#card-actions button");
+    const played = await measureHand(page, '#card-actions [data-action="wait"]:not([data-revealing="true"])');
     assert.equal(
       played.same,
       true,
@@ -470,7 +471,7 @@ try {
     assert.deepEqual(await labels(), ["Talk"]);
     assert.equal(await card("cloth").isVisible(), true);
     const order = await page
-      .locator("#hand .card")
+      .locator("#hand .card[data-card]")
       .evaluateAll((cards) => cards.map((c) => c.dataset.card));
     // The current place leads the row (#2272).
     assert.equal(order[0], "station");
@@ -492,13 +493,20 @@ try {
               getComputedStyle(hand).getPropertyValue("--hand-fade"),
             ) || 0,
           ),
-          right = frame.offsetLeft - hand.offsetLeft + frame.offsetWidth;
+          offer = hand.querySelector('.want-frame[data-holder="moth"]:not([hidden])'),
+          left = frame.offsetLeft - hand.offsetLeft;
+        let right = left + frame.offsetWidth;
+        if (offer) {
+          const start = offer.offsetLeft - hand.offsetLeft;
+          const space = hand.clientWidth - margin * 2;
+          right = Math.max(right, Math.min(start + offer.offsetWidth, left + space));
+        }
         return {
           actual: hand.scrollLeft,
           needed: Math.max(
             0,
             Math.min(
-              frame.offsetLeft - hand.offsetLeft - margin,
+              left - margin,
               Math.max(beforeScroll, right - hand.clientWidth + margin),
             ),
           ),
@@ -506,7 +514,7 @@ try {
       }, beforePersonScroll);
       assert(
         Math.abs(scroll.actual - scroll.needed) <= 2,
-        "opening Pip scrolls only far enough to show Pip",
+        `Opening Pip shows Pip and the adjacent request without overscrolling: ${JSON.stringify(scroll)}`,
       );
     }
     await shot("pip-items");

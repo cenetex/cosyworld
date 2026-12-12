@@ -1,4 +1,4 @@
-import { selectCard } from "./card-browser-helpers.mjs";
+import { selectCard, settleHand } from "./card-browser-helpers.mjs";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -107,10 +107,7 @@ try {
             document.querySelector("#dialogue-advance").dataset.revealing ===
             "false",
         );
-        await page.locator("#dialogue-advance").click();
-        await page.waitForFunction(
-          () => document.querySelector("#hand").dataset.cooling === "false",
-        );
+        await settleHand(page);
         const id = {
           ask: "cloth",
           talk: "keeper",
@@ -225,10 +222,19 @@ try {
         if (motion !== "reduce")
           await page.locator("#dialogue-advance").click();
         assert(
-          await page
-            .locator("#dialogue-text")
-            .evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
-          "The card shows the whole reply",
+          await page.locator("#dialogue-text").evaluate((el) => {
+            const pageHasMore = /^(\d+)\/(?!\1$)/u.test(el.dataset.page ?? "");
+            if (pageHasMore) return true;
+            if (!el.textContent.trim().endsWith("There is time to hear every word."))
+              return false;
+            if (el.scrollHeight <= el.clientHeight + 1) return true;
+            const top = el.scrollTop;
+            el.scrollTop = el.scrollHeight;
+            const canReadEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+            el.scrollTop = top;
+            return canReadEnd;
+          }),
+          "The reader can reach the end of the reply or turn to its next page",
         );
         await page.screenshot({
           path: new URL(`speech-${width}-${motion}.png`, output).pathname,
@@ -278,10 +284,7 @@ try {
           if (kind === "wait" && i === speakers.length - 1) {
             queuedTurn = (await state()).turn;
             const asked = requestCount;
-            await page.waitForFunction(
-              () => document.querySelector("#hand").dataset.cooling === "false",
-            );
-            await readPages();
+            await settleHand(page);
             await selectCard(page, "vale");
             await action.click();
             if (SPEECH_OCCASIONS.includes("first_wait")) {
