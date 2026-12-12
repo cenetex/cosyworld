@@ -1,5 +1,5 @@
 // Quest cards and earned tarot rewards read their presentation from the rules.
-import { LEVEL_CAP, hasResidentTrust, levelQuest, CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, tarotCardLevel } from "./rules.mjs";
+import { LEVEL_CAP, assistOffers, hasResidentTrust, levelQuest, CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, tarotCardLevel } from "./rules.mjs";
 import { crossings, groupOn, transports, transportScenery } from "./rules.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
@@ -82,17 +82,18 @@ export function playerQuestCards(world, actor = currentActor(world)) {
   }
   const { level, required, seals, locked, root, assist } = progress;
   const want = assist?.want ?? root;
+  const choices = locked && !assist && !progress.pendingTarot ? assistOffers(world, actor) : null;
   const key = `level:${actor}:${level}:${assist?.source ?? "root"}`;
   return withRitual(world, actor, [{
     ...questShape(world, actor, want, key, -1),
     level, required, seals, locked, assisting: assist?.source ?? null,
     ...routeStep(world, actor, assist),
-    ...(progress.pendingRest ? { pendingRest: true, camp: progress.camp } : {}),
+    ...(progress.pendingRest ? { pendingRest: true } : {}),
     ...(progress.pendingTarot && locked && !assist ? { pendingTarot: true } : {}),
-    ...(locked && !assist && !hasResidentTrust(world, actor) ? { needsTrust: true } : {}),
+    ...(choices && !choices.length && !hasResidentTrust(world, actor) ? { needsTrust: true } : {}),
+    ...(choices ? { hintSource: choices[0]?.source ?? null } : {}),
     atGoal: Boolean(progress.atGoal && !assist),
-    ...(progress.arrived && !progress.atGoal && !assist ? { arrived: true } : {}),
-    ...(locked && !assist && !progress.pendingTarot ? { layers: required - seals } : {}),
+    ...(!assist && !progress.pendingRest && !progress.pendingTarot ? { layers: Math.max(1, required - seals) } : {}),
   }]);
 }
 
@@ -272,18 +273,13 @@ export function questCaption(
   if (quest.seals !== undefined) {
     const level = quest.level ? `Level ${romanLevel(quest.level)} · ` : "";
     if (quest.maxLevel) return `${level}All level quests complete`;
-    if (!quest.required) return `${level}Fulfill a request or open a locked box`;
     if (quest.pendingTarot) return quest.settleFirst ? "Wait here, then sleep to choose a tarot card" :
       "Sleep and choose a tarot card before taking a new request";
     if (quest.pendingRest) {
-      const goal = quest.level ? `reach Level ${romanLevel(quest.level)}` : "level up";
-      if (quest.atGoal) {
-        const rest = quest.settleFirst ? "Wait here, then sleep" : "Sleep here";
-        return `${rest} to ${goal}${quest.camp ? ". No sanctuary is within reach" : ""}`;
-      }
-      const where = covered || !known(quest.target) ? "a sanctuary" : nameOf(quest.target);
-      return `Sleep at ${where} to ${goal}`;
+      if (!quest.atGoal) return "Rest at a sanctuary to level up";
+      return quest.settleFirst ? "Wait here, then sleep to level up" : "Sleep here to level up";
     }
+    if (!quest.required) return "Fulfill a request or open a locked box";
     if (quest.assisting) {
       if (quest.kind === "item" && quest.step?.verb === "give" && quest.step.to === quest.assisting) {
         const who = known(quest.assisting) ? inSentence(quest.assisting) : UNKNOWN.person;
@@ -293,12 +289,10 @@ export function questCaption(
       }
       return questCaption({ ...quest, seals: undefined, level: null }, covered, verb, known);
     }
-    if (quest.locked) {
-      if (quest.atGoal || quest.arrived) return "Destination reached";
-      return quest.needsTrust ? "Earn trust by bringing someone what they need" : "Choose a request";
-    }
-    if (quest.atGoal || quest.arrived) return "Journey complete";
-    return questCaption({ ...quest, seals: undefined, level: null }, covered, verb, known);
+    if (quest.needsTrust) return "Earn trust by bringing someone what they need";
+    if (quest.hintSource === null) return "Look for a request somewhere new";
+    return quest.hintSource && known(quest.hintSource)
+      ? `Tap the small card beside ${inSentence(quest.hintSource)}` : "Choose a request from another small card";
   }
   if (quest.ritual === "polynices") return `Bring ${nameOf(quest.target)} to Polynices’s grave.`;
   if (quest.face === "offered") return quest.caption;
@@ -335,6 +329,7 @@ export function questCaption(
 }
 
 export const questHeading = (quest) =>
+  quest.layers ? "Request" : quest.assisting ? null : quest.pendingTarot ? "Tarot" :
   quest.seals !== undefined ? `Level ${romanLevel(quest.level)}`
     : quest.face === "offered" ? quest.heading
     : quest.choice ? (quest.dream ? "Choose a dream" : `Choose 1 of ${quest.choices ?? 3}`)
@@ -353,6 +348,7 @@ export function questLabel(quest, near, caption, known = () => true) {
   if (quest.face === "reward") return `Collect ${nameOf(quest.target)}`;
   if (quest.offer) return offerWords(quest, known);
   if (quest.bonus) return `Bonus quest: ${caption}`;
+  if (quest.layers || quest.assisting || quest.pendingTarot) return caption + (near ? ", near" : "");
   if (quest.seals !== undefined)
     return `Level ${romanLevel(quest.level)} · ${caption}${near && !quest.layers ? ", near" : ""}`;
   const title = quest.level && !quest.dream ? `Level Up ${romanLevel(quest.level)}: ${caption}` : caption;
@@ -390,7 +386,7 @@ export const questBox = (quest, known = () => true) =>
 export const NEAR_MOVES = 2;
 export function questNear(world, quest) {
   if (quest.unheard) return false;
-  if (quest.layers) return Boolean(quest.atGoal || quest.arrived);
+  if (quest.layers) return false;
   if (quest.returnTrip === "leave" || !quest.target || quest.kind === "arcanum") return false;
   const { actor, kind, target } = quest;
   const near = (at) => {
@@ -421,7 +417,6 @@ export function questVerb(world, quest, covered = false) {
   if (quest.pendingRest || quest.pendingTarot) return "Sleep";
   if (quest.returnTrip) return "Return";
   if (quest.layers) return "Help";
-  if (quest.atGoal || quest.arrived) return "Wait";
   if (quest.kind === "connect" && quest.seals !== undefined) return "Help";
   if (quest.shipCall) return "Ship";
   if (quest.completed) return "Called";

@@ -10,7 +10,8 @@ describe("character sheet", () => {
     vale.levelQuest = { level: 5, since: 0, target: vale.place, earned: [] };
     const card = characterSheet(s).quests.find(q => q.key === "level:vale:5:root");
     expect(card.picture.art).toBe("./assets/arcana/tarot-back.png");
-    expect(card.words).toContain("Destination reached");
+    expect(card.heading).toBe("Request");
+    expect(card.words).toContain("Earn trust");
   });
 
   it("keeps initial collection distinct from the Fool's later quest", () => {
