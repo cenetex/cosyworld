@@ -20,6 +20,7 @@ import {
   heldOf,
   layItemCopies,
   levelReturnHome,
+  matchesMeal,
   matchesWantedItem,
   missingLayItems,
   newWant,
@@ -510,7 +511,7 @@ function wantPlan(s, actor, acts = plannedActions(s, actor)) {
   const meal = acts.find((a) =>
     a.kind === "eat" &&
     mealWant?.step?.verb === "eat" && !nextStop(actor, mealWant) &&
-    matchesWantedItem(mealWant, a.item) &&
+    matchesMeal(mealWant, a.item) &&
     (mealWant.step.with ?? null) === (a.target ?? null) &&
     (!mealWant.step.at || mealWant.step.at === here),
   );

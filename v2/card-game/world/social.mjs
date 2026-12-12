@@ -14,7 +14,7 @@ import { DAY_TURNS, needsEscort } from "../resident-home.mjs";
 import { residentAsleep } from "../resident-sleep.mjs";
 import { questFor, toldWant } from "../talk-quest.mjs";
 import { refusalWhy, revealed } from "../want-talk.mjs";
-import { heldOf, knownActors as readKnownActors, matchesWantedItem, wantOf, wantedItems } from "../want.mjs";
+import { heldOf, knownActors as readKnownActors, matchesMeal, wantOf, wantedItems } from "../want.mjs";
 import { takes } from "./arcana.mjs";
 import { nameOf, things } from "./catalog.mjs";
 import { nextStop } from "./shared-walk.mjs";
@@ -39,7 +39,7 @@ const inStandoff = (s, actor) =>
 
 const bundle = (s, item) => (s.items.cloth.holder === item ? [item, "cloth"] : [item]);
 export const needed = (s, actor, item) =>
-  bundle(s, item).some((id) => matchesWantedItem(wantOf(s, actor), id));
+  bundle(s, item).some((id) => matchesMeal(wantOf(s, actor), id));
 export function nearbyWantedItem(s, actor, want) {
   const stock = wantedItems(want).filter((id) => entityActive(s, id));
   return stock.find((id) => rootHolder(s, id) === actor) ??
@@ -133,7 +133,7 @@ export function shareDecision(s, actor, companion, item) {
     ((s.actors[companion].trust?.[actor] || 0) > 0 ||
       (want?.step?.verb === "eat" && want.step.with === actor &&
         (want.walk === undefined || (!nextStop(companion, want) &&
-          want.step.at === s.actors[companion].place && matchesWantedItem(want, item)))))
+          want.step.at === s.actors[companion].place && matchesMeal(want, item)))))
   );
 }
 export function mealDecision(s, a, witnesses, text) {

@@ -305,15 +305,21 @@ export function questCaption(
     return quest.hintSource && known(quest.hintSource)
       ? `Select ${inSentence(quest.hintSource)}, then tap the small card` : "Select a card with a tarot back tucked behind it";
   }
-  if (quest.ritual === "walk" && quest.kind === "person") {
-    const who = !covered && known(quest.target) ? inSentence(quest.target) : UNKNOWN.person;
+  if (quest.ritual === "walk") {
+    const partner = quest.step.with ?? quest.target;
+    const who = !covered && known(partner) ? inSentence(partner) : UNKNOWN.person;
+    const shelter = !covered && known(quest.shelter) ? nameOf(quest.shelter) : "shelter";
+    const progress = `(${quest.visited}/${quest.stops})`;
+    if (quest.kind === "item") return `Share any food with ${who} at ${shelter} ${progress}`;
     const where = !covered && known(quest.step.at) ? nameOf(quest.step.at) : UNKNOWN.place;
+    const walk = `Walk with ${who} to ${where}`;
     if (!quest.visited) {
       const food = !covered && known(quest.food) ? theName(quest.food) : "a meal";
-      const shelter = !covered && known(quest.shelter) ? nameOf(quest.shelter) : "shelter";
-      return `Walk with ${who} to ${where} to share ${food} later at ${shelter}`;
+      return `${walk} to share ${food} later at ${shelter}`;
     }
-    return `Walk with ${who} to ${where} (${quest.visited}/${quest.stops})`;
+    return quest.step.at === quest.shelter
+      ? `${walk} and share any food ${progress}`
+      : `${walk} ${progress}. Share any food at ${shelter}`;
   }
   if (quest.ritual === "polynices") return `Bring ${nameOf(quest.target)} to Polynices’s grave.`;
   if (quest.face === "offered") return quest.caption;
