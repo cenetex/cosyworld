@@ -436,7 +436,7 @@ const questEntries = () => {
 const questEntry = (id) => questEntries().find((entry) => entry.id === id);
 const pickedQuest = () => (questOpen && questEntry(questOpen)?.quest) || null;
 const tarotKeys = () => questEntries().map((entry) => entry.id).filter(isTarotKey);
-let questStack = questPile({ own: [], table: [], expanded: [], selected: [] });
+let questStack = questPile({ own: [], table: [], selected: [] });
 const withheldTarot = (cards = levelCards(world)) =>
   listenerCardHeld ? (cards.find((card) => card.turnable) ?? cards.findLast((card) => card.face === "down"))?.index : undefined;
 const cardArt = (id) => tableItemArt(world, id, cardIsClosed, elysiumPortrait.drawings);
@@ -2119,7 +2119,7 @@ function renderTable() {
   const quests = questEntries().map((entry) => entry.id).filter((id) => !isResidentOffer(id));
   questStack = questPile({
     actor: currentActor(world), own: quests.filter(id => !pack.has(id)), table: tableHand(),
-    picked: questOpen, selected, expanded: expandedHolders, listener: LISTENER_CARD, dreams: dreamHand,
+    picked: questOpen, selected: rowCollapsed ? [] : selected, listener: LISTENER_CARD, dreams: dreamHand,
   });
   if (questShown(foldQuest())) questFresh = false;
   const handCards = dreaming ? dreamHand : besideOwners(

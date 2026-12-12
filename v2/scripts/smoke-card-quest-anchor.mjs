@@ -47,9 +47,14 @@ try {
           const state = owner.dataset.card + "-" + (fold ? "folded" : el.dataset.picked === "true" ? "picked" : "open");
           tracked.states[state] = true;
           tracked.samples++;
-          const gap = o.left - q.right, inset = q.top - o.top;
-          const drift = Math.max(Math.abs(gap - 4), Math.abs(inset - Math.min(20, Math.max(10, o.height * .08))));
-          if (drift > tracked.worst) Object.assign(tracked, { worst: drift, state, gap, inset, height: o.height });
+          const expected = Math.min(20, Math.max(10, owner.offsetHeight * .08));
+          const inset = fold ? el.offsetTop : q.top - o.top;
+          const gap = fold ? new DOMMatrix(getComputedStyle(el).transform).m41 : o.left - q.right;
+          const fanning = frame.getAnimations().some(a => a.animationName === "quest-fan");
+          const horizontal = fold ? Math.abs(gap + 8) :
+            fanning ? Math.max(0, gap - 4, 8 - q.width - gap) : Math.abs(gap - 4);
+          const drift = Math.max(horizontal, Math.abs(inset - expected));
+          if (drift > tracked.worst) Object.assign(tracked, { worst: drift, state, gap, inset, expected });
         }
         requestAnimationFrame(sample);
       };
@@ -57,9 +62,32 @@ try {
     });
     for (const [id, quest] of [["vale", "quest:0"], ["moth", "offer:moth"]]) {
       await clearSelection(page);
+      const tucked = await page.evaluate(() => {
+        const hand = document.querySelector("#hand");
+        const folds = [...hand.querySelectorAll(".quest-fold:not([hidden])")];
+        const row = () => [hand.scrollWidth, hand.clientWidth,
+          ...Array.from(hand.querySelectorAll(".card-frame:not([hidden])"), f => f.offsetLeft)];
+        const withQuests = row();
+        folds.forEach(f => { f.hidden = true; });
+        const withoutQuests = row();
+        folds.forEach(f => { f.hidden = false; });
+        return { withQuests, withoutQuests, count: hand.querySelectorAll(".want-frame:not([hidden])").length };
+      });
+      assert.deepEqual(tucked.withQuests, tucked.withoutQuests);
+      assert.equal(tucked.count, 0);
       await selectCard(page, id, { touch });
       const small = page.locator(`#hand .want-card[data-quest-id="${quest}"]`);
       await small.waitFor();
+      await page.waitForTimeout(460);
+      assert.equal(await page.locator("#hand .want-frame:not([hidden])").count(), 1);
+      assert(await small.evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        const box = document.querySelector("#hand").getBoundingClientRect();
+        const owner = document.querySelector(`#hand [data-card="${el.parentElement.dataset.holder}"]`);
+        return rect.left >= box.left && owner.getBoundingClientRect().right <= box.right + 1 &&
+          [rect.left + 5, rect.right - 5].every(x =>
+            document.elementFromPoint(x, rect.top + rect.height / 2)?.closest(".card") === el);
+      }), id + " and the whole request fit inside the hand");
       if (!touch) await small.hover();
       await tapCard(small, { touch });
       await page.waitForTimeout(360);

@@ -70,7 +70,14 @@ it("reclamps an expanding awake portrait and releases departed figures", () => {
   pending();
   expect(
     box.bottom - parseFloat(figure.style.bottom) - height,
-  ).toBeGreaterThanOrEqual(0);
+  ).toBeGreaterThanOrEqual(14);
+  document.body.dataset.handExpanded = "true";
+  cast.getBoundingClientRect = () => ({ ...box, top: 64 });
+  resize();
+  pending();
+  expect(box.bottom - parseFloat(figure.style.bottom) - height).toBeGreaterThanOrEqual(64);
+  document.body.dataset.handExpanded = "false";
+  cast.getBoundingClientRect = () => box;
   box.width = box.right = 390;
   resize();
   pending();

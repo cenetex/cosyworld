@@ -206,7 +206,7 @@ try {
       const quest = funeral;
       const pickQuest = async () => {
         await clearSelection(page);
-        await tapCard(page.locator(`#hand .quest-fold[data-owner="${antigone}"]`));
+        await selectCard(page, antigone, { touch: width === 390 });
         await page.waitForFunction(
           () => !document.querySelector("#hand [data-revealing]"),
         );

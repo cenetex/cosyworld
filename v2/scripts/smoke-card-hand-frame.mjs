@@ -210,7 +210,7 @@ try {
     });
     assert.equal(fold.tabs, 0, `${width} no quest tab`);
     assert.equal(fold.visible, true, `${width} folded quest shows`);
-    assert.ok(fold.exposed >= 44, `${width} resting quest has a touch target`);
+    assert.ok(fold.exposed > 0 && fold.exposed <= 10, `${width} only the tarot rim shows`);
     assert.ok(
       fold.size.every((d) => Math.abs(d) <= 1),
       `${width} fold size ${fold.size}`,

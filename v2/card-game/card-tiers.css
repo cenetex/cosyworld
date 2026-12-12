@@ -97,7 +97,6 @@ body .card[data-locked="true"] .card-back {
 #hand {
   --quest-width: max(44px, var(--card-height) / 3);
   --quest-inset: clamp(10px, var(--card-height) * .08, 20px);
-  --fold-space: calc(var(--quest-width) + 9px);
 }
 body[data-hand-expanded="true"] #hand {
   --fan-overlap: calc(var(--card-height) * 0.08);
@@ -126,19 +125,22 @@ body[data-hand-expanded="true"] #hand {
 body[data-hand-expanded="true"] .stage:not([data-combat="true"]) .cast[data-count] {
   --cast-bottom: var(--dock-height);
 }
-body[data-hand-expanded="true"] #hand > .card-frame:not([data-raised="true"]):has(~ .card-frame:not([hidden])) {
+#hand > .card-frame:not([data-raised="true"], [data-quest-owner]):has(~ .card-frame:not([hidden])) {
   --art-inset: var(--next-frame-overlap, var(--fan-overlap));
 }
-body[data-hand-expanded="true"] #hand .card:is(.avatar, .item):not(.fate-card) .art {
+#hand .card:is(.avatar, .item):not(.fate-card) .art {
   right: var(--art-inset, 0px);
 }
-body[data-hand-expanded="true"] #hand .card.avatar .art img {
+body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .card:is(.avatar, .item):not(.fate-card) .art {
+  height: calc(100% * var(--resting-show, .75));
+}
+#hand .card.avatar .art img {
   top: 55%;
   left: 50%;
   height: min(74% / var(--figure-height, 1), (90cqi - var(--art-inset, 0px)) / var(--silhouette-width, 1) / var(--figure-ratio, 1));
   translate: calc(-100% * var(--figure-center-x, 0.5)) calc(-100% * var(--figure-center-y, 0.5));
 }
-body[data-hand-expanded="true"] #hand .card.item:not(.fate-card) .art img {
+#hand .card.item:not(.fate-card) .art img {
   top: 18%;
   height: 74%;
 }
@@ -154,11 +156,14 @@ body[data-hand-expanded="true"] #hand .card.item:not(.fate-card) .art img {
   margin-left: calc(5px + min(var(--quest-depth), 1) * 18px + min(var(--quest-depth), 4) * var(--card-height) * 0.031 + var(--quest-depth) * 2px);
   rotate: 0deg;
 }
-#hand > .card-frame:is([data-quest-owner], :has(> .quest-fold:not([hidden]))) {
+#hand:has(> [data-quest-owner]) {
+  scroll-snap-type: none;
+}
+#hand > .card-frame[data-quest-owner] {
   rotate: 0deg;
   top: 0;
 }
-body .play-dock .hand-wrap #hand.hand > .card-frame:is([data-quest-owner], .want-frame:not([data-want="arcanum"]), :has(> .quest-fold:not([hidden]))) {
+body .play-dock .hand-wrap #hand.hand > .card-frame:is([data-quest-owner], .want-frame:not([data-want="arcanum"])) {
   transform: none;
   translate: none;
 }
@@ -175,7 +180,6 @@ body .play-dock .hand-wrap #hand.hand > .card-frame:is([data-quest-owner], .want
 #hand .quest-fold {
   background: var(--card-back) center / cover no-repeat, #181612;
   inset: var(--quest-inset) auto auto 0;
-  transform: translateX(calc(-100% - 4px));
   width: var(--quest-width);
   height: calc(var(--card-height) / 2);
 }
@@ -243,12 +247,19 @@ body .beat-action[data-card-tap] #card-actions button[data-talk-reward][data-tie
   color: var(--tier-color);
 }
 @media (prefers-reduced-motion: no-preference) {
+  #hand .want-frame:not([hidden], [data-want="arcanum"]) {
+    animation: quest-fan 190ms cubic-bezier(.2, .6, .25, 1);
+  }
   #hand .want-frame:not([data-want="arcanum"])[data-raised="true"] .want-card:not([data-revealing]) .quest-screen {
     animation: quest-uncover 200ms cubic-bezier(.25, .05, .2, 1);
   }
   #hand .want-frame:not([data-want="arcanum"])[data-raised="true"] .quest-head {
     animation: quest-caption 120ms 65ms ease-out backwards;
   }
+}
+@keyframes quest-fan {
+  from { transform: translateX(calc(100% - 4px)); opacity: .35; }
+  to { transform: translateX(0); opacity: 1; }
 }
 @keyframes quest-uncover {
   0% { opacity: 0; transform: perspective(300px) rotateY(-32deg); }

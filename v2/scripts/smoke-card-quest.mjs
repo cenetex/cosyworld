@@ -78,15 +78,14 @@ try {
     await visible.locator('[aria-pressed="true"] .card-back').waitFor();
     assert.equal(await visible.locator(".quest-head").count(), 0);
     assert.equal(await top.getAttribute("aria-pressed"), "true");
-    assert.match(await top.getAttribute("aria-label"), /^Tap the small card beside /u);
-    await mobile.locator('.action-beat-text:not([data-revealing="true"])').filter({ hasText: /^Tap the small card beside /u }).waitFor();
+    assert.match(await top.getAttribute("aria-label"), /^Select .+, then tap the small card/u);
+    await mobile.locator('.action-beat-text:not([data-revealing="true"])').filter({ hasText: /^Select .+, then tap the small card/u }).waitFor();
     assert.equal(await mobile.locator("#card-actions button").count(), 0);
     assert.doesNotMatch(await mobile.locator("#action-beat").textContent(), /Go to|Locked|seals|unlock|destination|level/iu);
     await mobile.screenshot({ path: new URL(`harbor-reveal-${size.width}.png`, output).pathname });
     await tapCard(top, { touch: true });
-    await top.locator(".card-back").waitFor();
-    assert.ok(await visible.locator(".quest-head").isHidden());
-    assert.equal(await top.getAttribute("aria-pressed"), "false");
+    await visible.waitFor({ state: "hidden" });
+    assert.ok(await mobile.locator('#hand .quest-fold:not([data-owner])').isVisible());
     await mobile.keyboard.press("Escape");
     assert.equal(await visible.count(), 0);
     assert.equal(await mobile.evaluate(k => JSON.parse(localStorage.getItem(k)).turn, storage), late.turn);
@@ -176,9 +175,8 @@ try {
     await readyActionButton(page, "talk").waitFor();
     assert.equal(await page.locator('#card-actions [data-action="assist"]').count(), 0);
     assert(await page.locator('#hand .quest-fold:not([data-owner])').evaluate(fold => {
-      const owner = fold.parentElement.querySelector(".card");
-      return owner.getBoundingClientRect().left - fold.getBoundingClientRect().left >= 44;
-    }), "the raised hand exposes at least 44px of the folded quest");
+      return fold.offsetLeft === 0 && fold.tabIndex === -1 && fold.parentElement.offsetWidth === fold.parentElement.querySelector(".card").offsetWidth;
+    }), "the unselected quest is tucked into the owner’s frame");
     await page.waitForFunction(() => {
       const owner = document.querySelector('#hand [data-card="moth"]').getBoundingClientRect();
       const request = document.querySelector('#hand .want-card[data-quest-id="offer:moth"]').getBoundingClientRect();
@@ -187,7 +185,7 @@ try {
     await page.screenshot({ path: new URL(`pip-${width}.png`, output).pathname });
     const offer = page.locator('#hand .want-card[data-quest-id="offer:moth"]');
     assert.match(await offer.locator(".card-back").getAttribute("src"), /tarot-back\.webp/u);
-    const target = await offer.isVisible() ? offer : page.locator('#hand .quest-fold[data-owner="moth"]');
+    const target = offer;
     if (motion === "no-preference") await page.evaluate(() => {
       const observer = new MutationObserver(() => {
         const button = document.querySelector('#card-actions [data-action="assist"][data-revealing="true"]');
@@ -260,11 +258,9 @@ try {
       await fold.evaluate((el) => getComputedStyle(el).backgroundImage),
       /tarot-back\.webp/u,
     );
-    assert.match(
-      await fold.getAttribute("aria-label"),
-      /^Quest: .+\. Open it\.$/u,
-      "the fold names the one quest",
-    );
+    assert.equal(await fold.getAttribute("aria-hidden"), "true");
+    const vale = page.locator('#hand [data-card="vale"]');
+    assert.match(await vale.getAttribute("aria-description"), /quest on the left/u);
     await page.screenshot({
       path: new URL(`folded-${width}.png`, output).pathname,
     });
@@ -298,7 +294,9 @@ try {
     });
     await page.locator('#hand [data-card="vale"]').click();
     await quest.waitFor({ state: "hidden" });
-    await fold.focus();
+    await vale.press("Enter");
+    await quest.waitFor();
+    await page.keyboard.press("ArrowLeft");
     await page.keyboard.press("Enter");
     await card.waitFor();
     assert.equal(await card.evaluate((el) => el === document.activeElement), true);

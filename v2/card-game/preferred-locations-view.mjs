@@ -39,7 +39,8 @@ export function createPreferredLocationsView(stage, art, cast) {
     const floor = raised
       ? Math.min(stageBox.bottom - 12, ...obstructions.map(box => box.top - 6))
       : stageBox.bottom - 12;
-    const room = Math.max(1, floor - (raised ? castBox.top : stageBox.top));
+    const ceiling = raised ? castBox.top : stageBox.top + 14;
+    const room = Math.max(1, floor - ceiling);
     const placed = [];
     for (const figure of cast.children) {
       const spot = spots.get(figure.dataset.avatar);
@@ -73,7 +74,7 @@ export function createPreferredLocationsView(stage, art, cast) {
         ? Math.min(height, width * image.naturalHeight / image.naturalWidth) : height;
       const emptyTop = figure.dataset.pose === "sleep"
         ? height - imageHeight + imageHeight * (Number.parseFloat(image?.style.getPropertyValue("--figure-top")) || 0) : 0;
-      const topLimit = castBox.bottom - stageBox.top - height + emptyTop;
+      const topLimit = castBox.bottom - ceiling - height + emptyTop;
       const point = projectPaintedSpot(spot, artBox, castBox, stageBox, floor);
       point.bottom = Math.min(
         point.bottom,

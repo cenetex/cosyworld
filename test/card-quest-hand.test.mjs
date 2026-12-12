@@ -74,7 +74,7 @@ describe("the quest card behind a resident", () => {
 describe("the player's quest cards in the hand", () => {
   const ids = ["tarot:vale:a", "tarot:vale:b", "quest:0"];
   const pile = (options = {}) => questPile({
-    actor: "vale", own: ids, picked: false, selected: [], expanded: new Set(["vale"]), table: [], ...options,
+    actor: "vale", own: ids, picked: false, selected: ["vale"], table: [], ...options,
   });
 
   it("keeps exactly one face up as the stack cycles, including after reselecting the top", () => {
@@ -84,7 +84,22 @@ describe("the player's quest cards in the hand", () => {
       expect(ids.filter(id => at(id).shown)).toEqual([top]);
       expect(at(top)).toMatchObject({ top: true, under: 2, open: false, next: ids[(ids.indexOf(top) + 1) % ids.length] });
     }
-    expect(ids.some(id => pile({ expanded: new Set() })(id).shown)).toBe(false);
+    expect(ids.some(id => pile({ selected: [] })(id).shown)).toBe(false);
+  });
+
+  it("keeps an expanded inventory and arrival requests tucked until their own card is chosen", () => {
+    const table = [
+      { owner: "oil", id: "offer:oil" },
+      { owner: "keeper", beside: "pond", id: "offer:keeper", quest: { atCall: true } },
+    ];
+    const show = (selected) => {
+      const at = pile({ table, selected, expanded: new Set(["vale", "pond"]) });
+      return [...ids, "offer:oil", "offer:keeper"].filter(id => at(id).shown);
+    };
+    expect(show([])).toEqual([]);
+    expect(show(["lamp"])).toEqual([]);
+    expect(show(["oil"])).toEqual(["offer:oil"]);
+    expect(show(["pond"])).toEqual(["offer:keeper"]);
   });
 
   it("shows only the chosen holder's request even with several owners expanded", () => {

@@ -562,6 +562,7 @@ export function createHandCards({
       tableQuest(id)
     )
       frame.prepend(questFold(id));
+    if (frame.querySelector(".quest-fold")) el.setAttribute("aria-description", "Select to show the quest on the left.");
     el.dataset.locked = String(locked && !curse);
     if (gateLabel && !sight) el.dataset.gateLock = "true";
     if (clue === LAMP_LOCK) el.dataset.lampLock = "true";
@@ -795,7 +796,7 @@ export function createHandCards({
         fold,
         world,
         tableQuest(owner),
-        tableView(owner),
+        known, avatarStack(`offer:${owner}`)?.shown,
       );
     const quest = foldQuest();
     fold.hidden = !quest || questShown(quest);
@@ -816,33 +817,16 @@ export function createHandCards({
       : !questCovered(quest) && questNear(world, quest)
         ? "near"
         : "none";
-    const held = visibleQuests().length;
-    fold.dataset.count = String(held);
-    fold.setAttribute(
-      "aria-label",
-      `Quest: ${shownQuestCaption(quest)}.${held > 1 ? ` ${held - 1} more beneath it.` : ""} Open it.`,
-    );
   }
   function questFold(owner) {
-    const fold = node("button", undefined, "quest-fold");
-    fold.type = "button";
+    const fold = node("span", undefined, "quest-fold");
+    fold.setAttribute("aria-hidden", "true");
     fold.style.setProperty("--card-back", cardBackImage(TAROT_BACK));
     if (owner) fold.dataset.owner = owner;
     syncQuestFold(fold);
-    fold.addEventListener("click", (event) => {
-      event.stopPropagation();
-      if (owner) tableView(owner).tap();
-      else openQuest();
-    });
+    fold.addEventListener("click", () => fold.parentElement.querySelector(".card").click());
     return fold;
   }
-  const tableView = (owner) => ({
-    fanned: avatarStack(`offer:${owner}`)?.shown,
-    known,
-    name: sightName,
-    blocked: selectionBlocked(),
-    tap: () => openQuest(`offer:${owner}`),
-  });
   function playLevelUps() {
     const world = getWorld();
     for (const button of hand.querySelectorAll(".card[data-card]:not([data-sight])")) {

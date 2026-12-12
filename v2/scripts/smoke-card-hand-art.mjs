@@ -69,7 +69,7 @@ try {
   await clearSelection(page);
   await selectCard(page, "vale", { touch: true });
   await page.locator('#hand .want-card[data-quest-id="quest:0"]').tap();
-  await page.locator(".action-beat-text").filter({ hasText: "Tap the small card beside Black pond" }).waitFor();
+  await page.locator(".action-beat-text").filter({ hasText: "Select Black pond, then tap the small card" }).waitFor();
   for (const [width, height] of [[1440, 800], [1024, 768], [390, 844], [320, 568], [844, 390]]) {
     await page.setViewportSize({ width, height });
     await shot("quest-"+width);

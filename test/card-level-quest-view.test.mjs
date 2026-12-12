@@ -49,7 +49,7 @@ describe("the primary level card", () => {
     a.levelQuest = { level: 5, since: 0, target: a.place, earned: [] };
     const [card] = playerQuestCards(reload(s));
     expect(card).toMatchObject({ atGoal: false, locked: true, layers: 14 - questCount });
-    expect(questCaption(card)).toMatch(/^Tap the small card beside /u);
+    expect(questCaption(card)).toMatch(/^Select .+, then tap the small card/u);
     expect(questCaption(card, true)).toBe(questCaption(card));
     expect(pick(s, card)).toBeNull();
   });
@@ -65,8 +65,8 @@ describe("the primary level card", () => {
     s.items.oil.holder = "vale";
     const [root] = playerQuestCards(s);
     expect(root.hintSource).toBe(owner);
-    expect(questCaption(root)).toMatch(/^Tap the small card beside /u);
-    expect(questCaption(root, true, null, () => false)).toBe("Choose a request from another small card");
+    expect(questCaption(root)).toMatch(/^Select .+, then tap the small card/u);
+    expect(questCaption(root, true, null, () => false)).toBe("Select a card with a tarot back tucked behind it");
     const table = tableQuests(s, "vale", [owner]);
     const request = table.find((entry) => entry.owner === owner).quest;
     expect(offerWords(request)).toContain(owner === "oil" ? "Bring Oil flask to" : "Leave and find your way back to Empty station");

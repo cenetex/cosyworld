@@ -148,12 +148,9 @@ async function local(width, questAfterWait = false) {
     await t.choose("vale");
     await readyActionButton(t.page, "wait").click();
     await t.waits(`local ${width} Wait reply`);
-    const fold = t.page.locator("#hand .quest-fold");
-    if (await fold.isVisible()) await t.tap(fold);
-    else
-      await tapCard(
-        t.page.locator('#hand [data-quest-id="quest:0"].want-card'),
-      );
+    const quest = t.page.locator('#hand [data-quest-id="quest:0"].want-card');
+    if (!await quest.isVisible()) await t.choose("vale");
+    await tapCard(quest);
     await t.page
       .locator(".action-beat-heading:not([hidden])")
       .waitFor({ state: "visible" });

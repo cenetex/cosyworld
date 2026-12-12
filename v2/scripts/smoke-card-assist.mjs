@@ -40,7 +40,7 @@ try {
       await selectCard(page, id);
       assert.equal(await page.locator('#card-actions [data-action="assist"]').count(), 0);
       const face = page.locator(`#hand .want-card[data-quest-id="offer:${id}"]`);
-      await tapCard(await face.isVisible() ? face : page.locator(`#hand .quest-fold[data-owner="${id}"]`));
+      await tapCard(face);
       await assist.waitFor();
       const owner = await page.locator(`#hand [data-card="${id}"]`).boundingBox();
       const quest = await face.boundingBox();
@@ -48,6 +48,14 @@ try {
       assert(Math.abs(quest.y - owner.y - Math.max(10, Math.min(20, owner.height * .08))) < 1, id + " quest inset");
       assert.equal(await page.locator("#action-beat[data-card-tap] #card-actions > :only-child").count(), 1);
       assert.equal(await assist.textContent(), `Tap to help ${name}`);
+      const art = page.locator("#action-beat .quest-screen");
+      assert(await art.evaluate(scene => {
+        const frame = scene.getBoundingClientRect();
+        return [...scene.querySelectorAll(".quest-figure, .quest-thing")].every(img => {
+          const r = img.getBoundingClientRect();
+          return r.top >= frame.top && r.bottom <= frame.bottom && r.left >= frame.left && r.right <= frame.right;
+        });
+      }), "caption subjects stay inside the illustration");
     };
     await openRequest("oil", "Oil flask");
     await page.screenshot({ path: new URL(`choice-${width}.png`, output).pathname });

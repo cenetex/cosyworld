@@ -246,7 +246,8 @@ try {
       await clearSelection(page);
       assert.equal(await fold.getAttribute("data-face"), "down", "Pip's quest lies face down behind Pip");
       assert.deepEqual(await pipGroup(page), ["offer:moth", "moth shown"], "it is stacked behind Pip");
-      await tapCard(fold);
+      await selectCard(page, "moth");
+      await tapCard(offer);
       assert.equal(await offer.getAttribute("aria-pressed"), "true");
       assert.equal(await page.locator(".action-beat-text").textContent(), "Talk to Pip to hear their request");
       assert.ok(await offer.locator(".quest-head").isVisible());
@@ -273,7 +274,8 @@ try {
       await t.shot("offer-after-talk");
       await clearSelection(page);
       await t.ready();
-      await openOffer(fold);
+      await selectCard(page, "moth");
+      await openOffer(offer);
       await clearSelection(page);
       await selectCard(page, "lamp");
       await selectCard(page, "moth");
@@ -331,7 +333,8 @@ try {
         "only the level card is held, without a copy of the remembered request");
       const openPip = async () => {
         await clearSelection(page);
-        await page.locator('#hand .quest-fold[data-owner="moth"]').dispatchEvent("click");
+        await selectCard(page, "moth");
+        await tapCard(page.locator('#hand .want-card[data-quest-id="offer:moth"]'));
         await page.locator(".action-beat-heading:not([hidden])").waitFor();
         await t.ready();
       };

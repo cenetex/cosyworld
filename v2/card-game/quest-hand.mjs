@@ -1,6 +1,6 @@
 // The character sheet keeps distant memories. Only local requests and calls appear in hand.
 import { questEntryKey } from "./card-entry.mjs";
-import { assistCard, ownerCard, offerWords, questTier } from "./quest-card.mjs";
+import { assistCard, ownerCard, questTier } from "./quest-card.mjs";
 import { assistOffer, assistOffers, questFor, toldWant, revealed, entityActive, people, places, knowsFact, placeFactId, questFactId, callTeller, ownerWant, recalled } from "./rules.mjs";
 
 export function tableQuest(world, viewer, owner, offer = assistOffer(world, viewer, owner)) {
@@ -96,27 +96,20 @@ export function previewRequest(entry, actor) {
   } };
 }
 
-const downWords = (view, owner) =>
-  `${view.name(owner, "Someone")}'s quest, face down until ${places[owner] ? "your next play here" : "you talk"}`;
-
-export function syncTableFold(fold, world, table, view) {
+export function syncTableFold(fold, world, table, known, fanned) {
   const quest = table?.quest;
-  fold.hidden = !table || view.fanned;
+  fold.hidden = !table || fanned;
   if (!table) return;
   fold.dataset.face = quest ? "up" : "down";
   if (quest)
     fold.style.setProperty(
       "--tier-color",
-      questTier(quest, world, view.known).color,
+      questTier(quest, world, known).color,
     );
   else fold.style.removeProperty("--tier-color");
-  fold.setAttribute(
-    "aria-label",
-    quest ? `${offerWords(quest, view.known)}. Open it.` : downWords(view, table.owner),
-  );
 }
 
-export function questPile({ actor, own, table, picked, selected, expanded, listener, dreams = [] }) {
+export function questPile({ actor, own, table, picked, selected, listener, dreams = [] }) {
   const groups = new Map();
   if (own.length) groups.set(actor, [...own]);
   for (const { id, beside, owner } of table) {
@@ -124,9 +117,9 @@ export function questPile({ actor, own, table, picked, selected, expanded, liste
     if (!groups.has(holder)) groups.set(holder, []);
     groups.get(holder).push(id);
   }
-  const automatic = table.find(t => t.id === listener || t.quest?.atCall);
+  const automatic = table.find(t => t.id === listener);
   const chosen = [...groups.keys()].find(owner => groups.get(owner).includes(picked));
-  const visible = [...expanded, ...selected].reverse().find(owner => expanded.has(owner) && groups.has(owner));
+  const visible = selected.findLast(owner => groups.has(owner));
   const holder = chosen ?? visible ?? automatic?.beside ?? automatic?.owner;
   const ids = groups.get(holder) ?? [];
   const front = chosen ? picked : !visible && automatic ? automatic.id : ids[0];

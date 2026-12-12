@@ -292,7 +292,7 @@ export function questCaption(
     if (quest.needsTrust) return "Earn trust by bringing someone what they need";
     if (quest.hintSource === null) return "Look for a request somewhere new";
     return quest.hintSource && known(quest.hintSource)
-      ? `Tap the small card beside ${inSentence(quest.hintSource)}` : "Choose a request from another small card";
+      ? `Select ${inSentence(quest.hintSource)}, then tap the small card` : "Select a card with a tarot back tucked behind it";
   }
   if (quest.ritual === "polynices") return `Bring ${nameOf(quest.target)} to Polynices’s grave.`;
   if (quest.face === "offered") return quest.caption;

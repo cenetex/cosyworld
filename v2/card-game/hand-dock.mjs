@@ -50,9 +50,9 @@ export function createHandDock({
     if (!frame || frame.hidden) return;
     const margin = Math.max(16, parseFloat(getComputedStyle(hand).getPropertyValue("--hand-fade")) || 0);
     const owner = frame.dataset.questId && frame.dataset.holder;
-    const neighbor = nextFrame ?? (owner
+    const neighbor = (owner
       ? hand.querySelector(`[data-card="${owner}"]`)?.closest(".card-frame")
-      : hand.querySelector(`.want-frame[data-holder="${id}"]:not([hidden])`));
+      : hand.querySelector(`.want-frame[data-holder="${id}"]:not([hidden])`)) ?? nextFrame;
     const inset = el => el.dataset.layers ? parseFloat(getComputedStyle(el).marginLeft) || 0 : 0;
     let left = frame.offsetLeft - hand.offsetLeft - inset(frame);
     let right = frame.offsetLeft - hand.offsetLeft + frame.offsetWidth;
@@ -100,9 +100,8 @@ export function createHandDock({
     const handStyle = getComputedStyle(hand),
       padding =
         parseFloat(handStyle.paddingLeft) + parseFloat(handStyle.paddingRight),
-      folds = shown.map(frame => frame.querySelector(":scope > .quest-fold:not([hidden])")),
-      cards = shown.reduce((sum, frame, i) => sum + frame.offsetWidth + (folds[i] ? folds[i].offsetWidth + 9 : 0), 0),
-      gaps = shown.slice(1).filter((frame, i) => !folds[i + 1] && !narrowFrame(frame) && !narrowFrame(shown[i])).length,
+      cards = shown.reduce((sum, frame) => sum + frame.offsetWidth, 0),
+      gaps = shown.slice(1).filter((frame, i) => !narrowFrame(frame) && !narrowFrame(shown[i])).length,
       overlap = Math.max(...shown.map(frame => frame.offsetHeight)) * 0.14,
       room = Math.max(innerWidth - 540, shown[0].offsetWidth * 2),
       natural = cards - gaps * overlap + padding + 14,

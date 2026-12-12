@@ -29,7 +29,7 @@ function mountDock() {
   const hand = {
     children: [frame(), frame()], dataset: {}, offsetLeft: 0,
     clientWidth: 560, scrollWidth: 960, scrollLeft: 0,
-    querySelector: (selector) => selector.includes("lamp") ? card : null,
+    querySelector: (selector) => selector.includes('[data-card="lamp"]') ? card : null,
     addEventListener(name, listener) { this[name] = listener; },
     contains: (element) => element === card, scrollTo: vi.fn(),
   };
@@ -44,6 +44,15 @@ function mountDock() {
   });
   return { dock, hand, actions, root, card, action, frame };
 }
+
+it("reserves no room for tucked requests in the resting hand", () => {
+  const { dock, root, hand } = mountDock();
+  dock.updateHandEdges();
+  const width = root.style["--resting-hand-fit"];
+  hand.children[1].querySelector = selector => selector.includes("quest-fold") ? { offsetWidth: 80 } : null;
+  dock.updateHandEdges();
+  expect(root.style["--resting-hand-fit"]).toBe(width);
+});
 
 it("keeps crowded hands scrollable with room for each name", () => {
   const { dock, root, hand, frame } = mountDock();

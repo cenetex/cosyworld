@@ -14,7 +14,7 @@ The final line stays in place when speech ends, the game returns from the backgr
 - Select the Lamp and Pip to preview Give. Tap Pip again to keep the Lamp selected. The turn advances when the player commits Give.
 - Choose the Listener’s offered card to preview the offer. Accept it in the caption. Tap the selected level card again to see the tarot card below it. Only one quest face shows at a time.
 
-Touch and keyboard use the same hand positioning. The chosen card takes priority, with its owner or request beside it when both fit. Opening a request folds unrelated stacks. The raised hand exposes at least 44px of a folded quest. Level quests and requests from people, items and places use the moth-and-stars tarot back at half the width and height of an ordinary card. The stack fans to the left of its owner. Only the selected quest shows its face and a short caption. A request you haven’t learned yet tells you how to learn it. Major Arcana readings keep their full size and the keyhole for locked cards.
+Touch and keyboard use the same hand positioning. The chosen card takes priority, with its owner or request beside it when both fit. Opening a request folds unrelated stacks. At rest only an 8px rim of the tarot back peeks from behind the owner. The rim shares the owner’s tap and takes no space in the row. Selecting the owner fans the quest out. With a keyboard, select the owner, press Left, then Enter to read it. Level quests and requests from people, items and places use the moth-and-stars tarot back at half the width and height of an ordinary card. The stack fans to the left of its owner. Only the selected quest shows its face and a short caption. A request you haven’t learned yet tells you how to learn it. Major Arcana readings keep their full size and the keyhole for locked cards.
 
 ## Card motion
 
@@ -22,12 +22,12 @@ Frank Thomas and Ollie Johnston described Disney’s animation principles in [Th
 
 | Principle | Application in the hand |
 | --- | --- |
-| Staging | Keep the quest 4 px left of its owner and 8% down from the top, bounded to 10–20 px. The pair travels together. The edge shows selection. |
+| Staging | Slide the stack out from behind the selected owner over 190 ms, stopping 4 px to the left. Keep its top 8% below the owner’s top, bounded to 10–20 px. The pair travels together. The edge shows selection. |
 | Slow in and slow out | A dealt card accelerates into its rise, then eases into a short settling motion. The whole deal for one card takes 460 ms. |
 | Arcs | During a handoff the card follows a shallow parabola. Its peak is 8% of the travel distance above the straight path, capped at 18 px. |
 | Follow through | The dealt card travels 3 px above its final position, then settles. The quest stays attached throughout. |
 | Overlapping action | When a quest turns up, the illustration turns in place over 200 ms. Its title fades in 65 ms after the start, as the illustration settles. |
-| Timing | A tap takes effect immediately. Reduced motion skips the moving reveal and the handoff arc. |
+| Timing | A tap takes effect immediately. Reduced motion skips the fan, moving reveal and handoff arc. |
 
 ## Layout and checks
 
