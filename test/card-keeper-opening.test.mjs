@@ -63,8 +63,8 @@ test("Pip tells a sourced, visible keeper lead on the first pond Talk", () => {
   assert.doesNotMatch(undiscovered, /Black cloth|Black pond|Lamp/u);
   assert.match(undiscovered, /keep a light burning on the ground/u);
   assert.equal(tableOwner(lead.id, s, "vale"), "moth");
-  const row = besideOwners(ids, table, s);
-  assert(row.indexOf(lead.id) > row.indexOf("moth"));
+  const row = besideOwners(ids, table);
+  assert(row.indexOf(lead.id) < row.indexOf("moth"));
   const words = knowledgeFacts(s, "vale", nameOf).find((line) => line.includes("call the ship"));
   assert.match(words, /Pip told me this just now at Black pond/u);
   assert.match(words, /The keeper made the request at Empty station/u);
@@ -98,7 +98,7 @@ test("the keeper tells the same call at the Station without Pip and the lead wai
   assert.equal(lead.quest.atCall, true);
   assert.equal(tableOwner(lead.id, s, "vale"), "pond");
   assert.match(offerWords(lead.quest), /^The keeper: Hold Black cloth at Black pond/u);
-  assert(besideOwners(ids, table, s).includes(lead.id));
+  assert(besideOwners(ids, table).includes(lead.id));
   s = act(s, { kind: "move", target: "station" });
   assert.equal(tableOwner("offer:keeper", s, "vale"), "keeper");
 });

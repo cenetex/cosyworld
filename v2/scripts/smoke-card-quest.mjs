@@ -33,7 +33,7 @@ try {
   const mobile = await browser.newPage({ viewport: { width: 390, height: 688 }, hasTouch: true });
   const storage = "cosyworld.reflected-shore.v1.level-v";
   await mobile.addInitScript(([key, save, seen]) => {
-    localStorage.setItem(key, save);
+    if (!localStorage.getItem(key)) localStorage.setItem(key, save);
     localStorage.setItem(key + ".seen", JSON.stringify(seen));
     localStorage.setItem("cosyworld.dialogue.sound", "off");
     localStorage.setItem("cosyworld.room-music", '{"enabled":false}');
@@ -42,7 +42,7 @@ try {
   await mobile.goto(`http://127.0.0.1:${server.address().port}/?table=level-v`);
   await mobile.locator('#hand[data-cooling="false"]').waitFor();
   const visible = mobile.locator("#hand .want-frame:not([hidden])");
-  for (const size of [{ width: 390, height: 688 }, { width: 320, height: 568 }]) {
+  for (const size of [{ width: 390, height: 688 }, { width: 320, height: 568 }, { width: 1440, height: 900 }]) {
     await mobile.setViewportSize(size);
     await clearSelection(mobile);
     await selectCard(mobile, "vale", { touch: true });
@@ -53,7 +53,7 @@ try {
     assert.equal(await visible.getAttribute("data-reached"), "true");
     assert.ok(await visible.locator(".place-edge").evaluateAll(edges =>
       edges.every(edge => getComputedStyle(edge).backgroundImage.includes("/tarot-back.webp"))));
-    assert.equal(await visible.locator(".quest-head, .quest-screen").count(), 0);
+    assert.ok(await visible.locator(".quest-head").isHidden());
     const top = visible.locator("button");
     assert.equal(await top.getAttribute("data-unrevealed"), "false");
     assert.match(await top.locator(".card-back").getAttribute("src"), /tarot-back\.webp/u);
@@ -62,28 +62,52 @@ try {
       return card.offsetWidth >= 44 && Math.abs(card.offsetWidth * 2 - owner.offsetWidth) <= 1 &&
         Math.abs(card.offsetHeight * 2 - owner.offsetHeight) <= 1;
     }));
-    await tapCard(top, { touch: true });
-    await mobile.locator("#action-beat").waitFor({ state: "hidden" });
-    assert.equal(await top.getAttribute("aria-pressed"), "true");
-    assert.match(await top.getAttribute("aria-label"), /Destination reached/u);
-    assert.equal(await mobile.locator("#card-actions button").count(), 0);
-    assert.doesNotMatch(await mobile.locator("#action-beat").textContent(), /Go to|Locked|seals|unlock/iu);
     await mobile.waitForFunction(() => {
       const frame = document.querySelector("#hand .want-frame:not([hidden])");
       const card = frame.querySelector(".want-card");
       const rect = card.getBoundingClientRect();
-      return rect.left >= 0 && rect.right <= innerWidth &&
+      const owner = document.querySelector('#hand [data-card="vale"]').getBoundingClientRect();
+      return rect.left >= 0 && rect.right <= owner.left + 12 && rect.right <= innerWidth &&
+        frame.querySelector(".place-edge").getBoundingClientRect().left < rect.left &&
         getComputedStyle(card.querySelector(".card-back")).display !== "none" &&
         Number(getComputedStyle(card, "::after").zIndex) > Number(getComputedStyle(card.querySelector(".card-back")).zIndex) &&
         document.elementFromPoint(rect.x + 15, rect.y + 15)?.closest(".want-frame") === frame;
     });
     await mobile.screenshot({ path: new URL(`harbor-stack-${size.width}.png`, output).pathname });
+    await tapCard(top, { touch: true });
+    await visible.locator(".quest-head").waitFor();
+    assert.ok(await top.locator(".card-back").isHidden());
+    assert.equal(await top.getAttribute("aria-pressed"), "true");
+    assert.match(await top.getAttribute("aria-label"), /Destination reached/u);
+    await mobile.locator('.action-beat-text:not([data-revealing="true"])').filter({ hasText: /^Destination reached$/u }).waitFor();
+    assert.equal(await mobile.locator("#card-actions button").count(), 0);
+    assert.doesNotMatch(await mobile.locator("#action-beat").textContent(), /Go to|Locked|seals|unlock/iu);
+    await mobile.screenshot({ path: new URL(`harbor-reveal-${size.width}.png`, output).pathname });
+    await tapCard(top, { touch: true });
+    await top.locator(".card-back").waitFor();
+    assert.ok(await visible.locator(".quest-head").isHidden());
+    assert.equal(await top.getAttribute("aria-pressed"), "false");
     await mobile.keyboard.press("Escape");
     assert.equal(await visible.count(), 0);
     assert.equal(await mobile.evaluate(k => JSON.parse(localStorage.getItem(k)).turn, storage), late.turn);
   }
+  vale.levelQuest.level = 21;
+  vale.arcana.questCount = 210;
+  await mobile.setViewportSize({ width: 320, height: 568 });
+  await mobile.evaluate(([key, save]) => localStorage.setItem(key, save), [storage, encodeSave(late)]);
+  await mobile.reload();
+  await mobile.locator('#hand[data-cooling="false"]').waitFor();
+  await selectCard(mobile, "vale", { touch: true });
+  await readyActionButton(mobile, "wait").waitFor();
+  const backs = visible.locator(".place-edge");
+  assert.equal(await backs.count(), 20);
+  assert.ok(await backs.evaluateAll(cards => {
+    const left = cards.map(card => card.getBoundingClientRect().left);
+    return left[0] >= 0 && left.every((x, i) => !i || x > left[i - 1]);
+  }), "each remaining request has a distinct edge even at Level XXI");
+  await mobile.screenshot({ path: new URL("full-fan-320.png", output).pathname });
   await mobile.close();
-  console.log("Level V memory and stack regression passed at 390 and 320px.");
+  console.log("Level V memory and stack regression passed at 390, 320 and 1440px.");
   for (const [width, height, motion] of [
     [390, 844, "no-preference"],
     [320, 568, "reduce"],
@@ -158,7 +182,7 @@ try {
     await page.waitForFunction(() => {
       const owner = document.querySelector('#hand [data-card="moth"]').getBoundingClientRect();
       const request = document.querySelector('#hand .want-card[data-quest-id="offer:moth"]').getBoundingClientRect();
-      return owner.left >= 0 && request.right <= innerWidth;
+      return request.left >= 0 && request.left < owner.left && owner.right <= innerWidth;
     });
     await page.screenshot({ path: new URL(`pip-${width}.png`, output).pathname });
     const offer = page.locator('#hand .want-card[data-quest-id="offer:moth"]');
@@ -185,7 +209,7 @@ try {
     assert(await offer.evaluate(el => {
       const box = el.getBoundingClientRect(), frame = el.parentElement;
       return el === document.activeElement && box.left >= 0 && box.right <= innerWidth &&
-        frame.previousElementSibling.querySelector('[data-card="moth"]') !== null;
+        frame.nextElementSibling.querySelector('[data-card="moth"]') !== null;
     }), "Pip’s selected request stays beside Pip and within the screen");
     assert(await quest.isHidden(), "the player's stack stays folded");
     if (motion === "no-preference") {
@@ -284,6 +308,7 @@ try {
     });
     assert.equal(await card.getAttribute("aria-pressed"), "true");
     assert.match(await card.getAttribute("aria-label"), /Help Pip get the lamp, near/u);
+    assert.equal(await quest.locator(".place-edge").count(), 1);
     assert.equal(await card.locator("[data-level-quest]").textContent(), "Level II");
     assert.equal(await card.locator("[data-level-quest] br").count(), 0);
     const aside = readyActionButton(page, "unassist");

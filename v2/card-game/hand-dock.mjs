@@ -30,14 +30,17 @@ export function createHandDock({
     const neighbor = nextFrame ?? (owner
       ? hand.querySelector(`[data-card="${owner}"]`)?.closest(".card-frame")
       : hand.querySelector(`.want-frame[data-holder="${id}"]:not([hidden])`));
-    let left = frame.offsetLeft - hand.offsetLeft;
-    let right = left + frame.offsetWidth;
+    const inset = el => el.dataset.layers ? parseFloat(getComputedStyle(el).marginLeft) || 0 : 0;
+    let left = frame.offsetLeft - hand.offsetLeft - inset(frame);
+    let right = frame.offsetLeft - hand.offsetLeft + frame.offsetWidth;
     if (neighbor && !neighbor.hidden) {
-      const start = neighbor.offsetLeft - hand.offsetLeft;
-      const end = Math.max(right, start + neighbor.offsetWidth);
+      const start = neighbor.offsetLeft - hand.offsetLeft - inset(neighbor);
+      const end = Math.max(right, neighbor.offsetLeft - hand.offsetLeft + neighbor.offsetWidth);
       if (end - Math.min(left, start) <= hand.clientWidth - margin * 2) {
         left = Math.min(left, start);
         right = end;
+      } else if (!owner && start < left) {
+        left = Math.max(start, left - 72, right - hand.clientWidth + margin * 2);
       } else if (!owner && start > left) {
         right = Math.max(right, Math.min(start + 72, left + hand.clientWidth - margin * 2));
       }
@@ -57,7 +60,7 @@ export function createHandDock({
       setStyle(frame.style, "--next-frame-overlap", narrowFrame(frame) || narrowFrame(shown[i + 1]) ? "0px" : null);
     });
   }
-  // Fit beside the dialogue until less than a touch target would show.
+  // Leave enough room for a name before the hand starts scrolling.
   // Oversized hands can still scroll.
   function fitRestingHand() {
     const rootStyle = root.style;
@@ -70,13 +73,15 @@ export function createHandDock({
     const handStyle = getComputedStyle(hand),
       padding =
         parseFloat(handStyle.paddingLeft) + parseFloat(handStyle.paddingRight),
-      cards = shown.reduce((sum, frame) => sum + frame.offsetWidth, 0),
+      folds = shown.filter(frame => frame.querySelector(":scope > .quest-fold:not([hidden])")).length,
+      space = parseFloat(handStyle.getPropertyValue("--fold-space")) || 0,
+      cards = shown.reduce((sum, frame) => sum + frame.offsetWidth, folds * space),
       gaps = shown.slice(1).filter((frame, i) => !narrowFrame(frame) && !narrowFrame(shown[i])).length,
       overlap = Math.max(...shown.map(frame => frame.offsetHeight)) * 0.14,
       room = Math.max(innerWidth - 540, shown[0].offsetWidth * 2),
       natural = cards - gaps * overlap + padding + 14,
       width = Math.min(natural, room),
-      limit = Math.max(0, Math.min(...shown.filter(frame => !narrowFrame(frame)).map(frame => frame.offsetWidth)) - 44);
+      limit = Math.max(0, Math.min(...shown.filter(frame => !narrowFrame(frame)).map(frame => frame.offsetWidth)) - 96);
     setStyle(rootStyle, "--resting-hand-fit", `${Math.ceil(width)}px`);
     setStyle(
       rootStyle,

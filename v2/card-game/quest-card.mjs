@@ -1,5 +1,5 @@
 // Quest cards and earned tarot rewards read their presentation from the rules.
-import { LEVEL_CAP, hasResidentTrust, levelQuest, CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, tarotCardLevel, landedFateCard } from "./rules.mjs";
+import { LEVEL_CAP, hasResidentTrust, levelQuest, CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, tarotCardLevel } from "./rules.mjs";
 import { crossings, groupOn, transports, transportScenery } from "./rules.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
@@ -170,7 +170,7 @@ export function offerWords(quest, known = () => true) {
     source = from ? `${who} via ${nameOf(from)}` : who,
     said = quest.goal ?? quest;
   if (quest.shipCall) return quest.shipCall.status;
-  if (quest.returnTrip || (quest.kind === "item" && quest.offer === quest.target && quest.step?.verb === "bring"))
+  if (quest.unheard || quest.returnTrip || (quest.kind === "item" && quest.offer === quest.target && quest.step?.verb === "bring"))
     return questCaption(quest, false, null, known);
   if (quest.completed) return `${nameOf(quest.completed.by)} called the ship for ${who}`;
   if (quest.lies) {
@@ -263,6 +263,8 @@ export function questCaption(
   verb = null,
   known = () => true,
 ) {
+  if (quest.unheard) return quest.kind === "place" ? "Wait here to learn what’s missing" :
+    `Talk to ${known(quest.offer) ? nameOf(quest.offer) : "someone"} to hear their request`;
   if (quest.returnTrip) {
     const place = covered || !known(quest.target) ? UNKNOWN.place : nameOf(quest.target);
     return quest.returnTrip === "leave" ? `Leave and find your way back to ${place}` : `Find your way back to ${place}`;
@@ -292,10 +294,8 @@ export function questCaption(
       return questCaption({ ...quest, seals: undefined, level: null }, covered, verb, known);
     }
     if (quest.locked) {
-      const left = quest.required - quest.seals;
-      const reached = quest.atGoal || quest.arrived ? "Destination reached. " : "";
-      return reached + (quest.needsTrust ? "Earn trust by bringing someone what they need" :
-        `${left} ${left === 1 ? "request" : "requests"} left`);
+      if (quest.atGoal || quest.arrived) return "Destination reached";
+      return quest.needsTrust ? "Earn trust by bringing someone what they need" : "Choose a request";
     }
     if (quest.atGoal || quest.arrived) return "Journey complete";
     return questCaption({ ...quest, seals: undefined, level: null }, covered, verb, known);
@@ -389,6 +389,7 @@ export const questBox = (quest, known = () => true) =>
 // card shows only near or far: never who holds the target or how many moves.
 export const NEAR_MOVES = 2;
 export function questNear(world, quest) {
+  if (quest.unheard) return false;
   if (quest.layers) return Boolean(quest.atGoal || quest.arrived);
   if (quest.returnTrip === "leave" || !quest.target || quest.kind === "arcanum") return false;
   const { actor, kind, target } = quest;
@@ -415,6 +416,7 @@ const STEP_LABELS = {
   attack: "Strike",
 };
 export function questVerb(world, quest, covered = false) {
+  if (quest.unheard) return quest.kind === "place" ? "Wait" : "Talk";
   if (quest.maxLevel) return "Complete";
   if (quest.pendingRest || quest.pendingTarot) return "Sleep";
   if (quest.returnTrip) return "Return";
@@ -458,19 +460,8 @@ export function questTier(quest, world = null, known = () => true) {
 export const questId = (quest) => quest?.ritual ? `quest:${quest.ritual}` : `${QUEST_CARD}:0`;
 export const isQuestId = (id) => id === questId() || id === "quest:polynices";
 
-// The player's quest follows their avatar, landed curses and held items.
 export function handWithQuest(cards, world, ids = []) {
   const hand = cards.filter((id) => !isQuestId(id));
-  if (!ids.length) return hand;
-  const actor = currentActor(world);
-  let at = hand.indexOf(actor) + 1;
-  while (
-    at > 0 &&
-    at < hand.length &&
-    (landedFateCard(world, hand[at])?.holder === actor ||
-      (world.items[hand[at]] && rootHolder(world, hand[at]) === actor))
-  )
-    at++;
-  hand.splice(at, 0, ...ids);
+  if (ids.length) hand.splice(Math.max(0, hand.indexOf(currentActor(world))), 0, ...ids);
   return hand;
 }

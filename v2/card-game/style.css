@@ -986,6 +986,7 @@ body .dialogue[data-dropped="true"] {
 /* Cards past either edge fade out instead of meeting a hard cut. */
 .hand {
   --hand-fade: 44px;
+  --fold-space: 54px;
 }
 .hand[data-fade] {
   --fade-start: 0px;
@@ -1540,13 +1541,13 @@ body .card.want-card[data-near="true"] {
   align-items: baseline;
   gap: 6px;
 }
-#hand .want-frame[data-layers] .card-back { display: block; }
-.want-frame[data-layers] > .place-edge {
-  rotate: none;
-  translate: calc(var(--i) * 2px) calc(var(--i) * -3px);
+#hand .want-frame:not([data-want="arcanum"])[data-raised="false"] .card-back { display: block; }
+.want-frame:not([data-want="arcanum"]) > .place-edge {
+  rotate: calc(var(--i) * -1 * var(--quest-angle));
+  translate: calc(var(--i) * -2px) calc(var(--i) * 0.5px);
   border-color: #d9bb86;
 }
-.want-frame[data-reached] > .card::after {
+.want-frame[data-reached][data-raised="false"] > .card::after {
   content: "✓";
   position: absolute;
   z-index: 5;
@@ -1580,11 +1581,9 @@ body .card.want-card[data-unrevealed="true"] {
   aspect-ratio: 4 / 3;
   pointer-events: none;
 }
-body[data-hand-expanded="true"] #hand > .card-frame:has(> .quest-fold:not([hidden])) {
-  margin-left: 54px;
-}
-body[data-hand-expanded="true"] #hand .quest-fold {
-  transform: translate(-52px, -5px);
+#hand > .card-frame:has(> .quest-fold:not([hidden])) {
+  margin-left: var(--fold-space);
+  scroll-margin-left: var(--fold-space);
 }
 .card-frame > .quest-fold {
   z-index: 0;
@@ -1594,7 +1593,7 @@ body[data-hand-expanded="true"] #hand .quest-fold {
   box-shadow:
     0 0 6px 1px color-mix(in srgb, var(--tier-color) 70%, transparent),
     0 4px 12px #0007;
-  transform: translate(-7px, -5px) rotate(-3deg);
+  transform: translate(calc(2px - var(--fold-space)), -5px) rotate(-3deg);
   pointer-events: auto;
   cursor: pointer;
 }

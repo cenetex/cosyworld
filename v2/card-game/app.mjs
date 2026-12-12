@@ -82,7 +82,7 @@ import {
   tarotArtSeen,
   tarotArtKey,
 } from "./quest-card.mjs";
-import { besideOwners, notBehindOwners, questPile, createQuestTable } from "./quest-hand.mjs";
+import { besideOwners, previewRequest, notBehindOwners, questPile, createQuestTable } from "./quest-hand.mjs";
 import { createLandingWorld, newRunSeed } from "./pack-landing.mjs";
 import { beginPipJourney, createPipWorld, pipHeard } from "./pip-landing.mjs";
 import { locationDaylight } from "./daylight.mjs";
@@ -430,7 +430,7 @@ const questEntries = () => {
     ...shown.filter((q) => q.kind === "arcanum" || q.ritual || q === quest).map(
       (q) => ({ id: entryIdOf(q), quest: q }),
     ),
-    ...tableHand().filter((table) => table.quest),
+    ...tableHand().map((entry) => previewRequest(entry, currentActor(world))),
   ];
 };
 const questEntry = (id) => questEntries().find((entry) => entry.id === id);
@@ -2121,9 +2121,9 @@ function renderTable() {
     picked: questOpen, selected, expanded: expandedHolders, listener: LISTENER_CARD, dreams: dreamHand,
   });
   if (questShown(foldQuest())) questFresh = false;
-  const handCards = dreaming ? dreamHand : packHand(besideOwners(
-    chosenFirst(handWithQuest(roomCards, world, quests)), tableHand(), world, pack.has,
-  ));
+  const handCards = dreaming ? dreamHand : besideOwners(
+    packHand(chosenFirst(handWithQuest(roomCards, world, quests))), tableHand(),
+  );
   const handState = JSON.stringify([
     handCards, sightKey(),
     roomLocks,
@@ -2211,7 +2211,7 @@ function renderTable() {
           row,
           handCards.map((id) =>
             isQuestId(id) || isTarotKey(id) || isResidentOffer(id)
-              ? questFrame(questEntry(id) ?? { id })
+              ? questFrame(questEntry(id))
               : card(id),
           ),
         ),

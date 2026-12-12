@@ -197,6 +197,7 @@ try {
       return {
         tabs: document.querySelectorAll(".quest-tab").length,
         visible: fold?.checkVisibility() ?? false,
+        exposed: fold && card.getBoundingClientRect().left - fold.getBoundingClientRect().left,
         size: fold && [
           fold.offsetWidth * 2 - card.offsetWidth,
           fold.offsetHeight * 2 - card.offsetHeight,
@@ -209,6 +210,7 @@ try {
     });
     assert.equal(fold.tabs, 0, `${width} no quest tab`);
     assert.equal(fold.visible, true, `${width} folded quest shows`);
+    assert.ok(fold.exposed >= 44, `${width} resting quest has a touch target`);
     assert.ok(
       fold.size.every((d) => Math.abs(d) <= 1),
       `${width} fold size ${fold.size}`,

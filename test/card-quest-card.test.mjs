@@ -330,7 +330,7 @@ describe("the quest card", () => {
     );
   });
 
-  it("places the quest card after the player's avatar and belongings (#2295)", () => {
+  it("places the quest card left of the player's avatar and belongings (#2295)", () => {
     const s = createWorld();
     s.items.lamp.holder = "vale";
     s.items.cloth.holder = "vale";
@@ -343,7 +343,7 @@ describe("the quest card", () => {
       "cloth",
       "lamp",
     ]);
-    expect(hand[at + 3]).toBe(ids[0]);
+    expect(hand[at - 1]).toBe(ids[0]);
     // Drawn again it stays put, and with no quest the hand holds none.
     expect(handWithQuest(hand, s, ids).filter(isQuestId)).toEqual(ids);
     expect(handWithQuest(hand, s).some(isQuestId)).toBe(false);

@@ -1,6 +1,6 @@
 # Level quests and helping
 
-Tap your avatar to see your level quest. The hand shows one quest at a time. While you still need to help others, your destination stays face down in a stack. A gold check means you’ve already reached it. Your character sheet shows how many requests are left. It also lists requests you heard elsewhere. The separate tarot reading lets you choose one of three cards.
+Tap your avatar to fan the little tarot cards out to the left. Tap the top card to see your quest and a short hint. Picking another card covers it again. Reading a quest costs no turn. A gold check means you’ve already reached your destination. Each tarot back behind the level card stands for one unfinished request. Your character sheet lists requests you heard elsewhere. The separate tarot reading lets you choose one of three cards.
 
 ## Earn your first bond
 

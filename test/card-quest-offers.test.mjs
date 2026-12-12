@@ -37,7 +37,7 @@ it("keeps the held quest's card with the hand and drops only a stale one", () =>
   expect(handWithQuest([...hand, questId()], worlds.told, [])).toEqual(hand);
   const held = handWithQuest(hand, worlds.told, [questId()]);
   expect(held).toContain(questId());
-  expect(held.indexOf(questId())).toBeGreaterThan(held.indexOf("vale"));
+  expect(held.indexOf(questId())).toBeLessThan(held.indexOf("vale"));
 });
 
 it("lays the offer as its own card after Talk, with no Accept and nothing held", () => {

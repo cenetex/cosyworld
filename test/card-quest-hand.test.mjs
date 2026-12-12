@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { questing } from "./helpers/first-quest.mjs";
 import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
-import { besideOwners, notBehindOwners, questPile, createQuestTable, tableQuests } from "../v2/card-game/quest-hand.mjs";
+import { besideOwners, previewRequest, notBehindOwners, questPile, createQuestTable, tableQuests } from "../v2/card-game/quest-hand.mjs";
 import { learnTold } from "../v2/card-game/quest-learn.mjs";
-import { questCards } from "../v2/card-game/quest-card.mjs";
+import { questCards, offerWords } from "../v2/card-game/quest-card.mjs";
 
 const talk = (s, target) =>
   play(
@@ -23,6 +23,14 @@ const gathered = (place = "station") => {
 const play1 = (s, pick) => play(s, legalActions(s).find(pick)).state;
 
 describe("the quest card behind a resident", () => {
+  it("previews how to learn a request without learning or accepting it", () => {
+    const entry = { id: "offer:greek-sanctuary", owner: "greek-sanctuary", quest: null };
+    const { quest } = previewRequest(entry, "vale");
+    expect(offerWords(quest)).toBe("Wait here to learn what’s missing");
+    expect(quest.target).toBe(entry.owner);
+    expect(entry.quest).toBeNull();
+  });
+
   it("stays with its owner while the want stands, and goes once met", () => {
     const s = talk(gathered("pond"), "moth");
     expect(legalActions(s).some((a) => a.kind === "accept")).toBe(false);
@@ -39,9 +47,9 @@ describe("the quest card behind a resident", () => {
     let s = gathered();
     const table = () => tableQuests(s, "vale", ["vale", "moth", "keeper"]);
     expect(table()).toEqual([{ id: "offer:moth", owner: "moth", quest: null }]);
-    const down = besideOwners(["vale", "lamp", "moth", "cloth", "keeper"], table(), s);
+    const down = besideOwners(["vale", "lamp", "moth", "cloth", "keeper"], table());
     s = talk(s, "moth");
-    expect(besideOwners(["vale", "lamp", "moth", "cloth", "keeper"], table(), s)).toEqual(down);
+    expect(besideOwners(["vale", "lamp", "moth", "cloth", "keeper"], table())).toEqual(down);
     expect(table()).toMatchObject([
       {
         id: "offer:moth",
@@ -49,17 +57,17 @@ describe("the quest card behind a resident", () => {
         quest: { offer: "moth", target: "lamp" },
       },
     ]);
-    expect(besideOwners(["vale", "lamp", "moth", "cloth", "keeper"], table(), s)).toEqual([
+    expect(besideOwners(["vale", "lamp", "moth", "cloth", "keeper"], table())).toEqual([
       "vale",
       "lamp",
-      "moth",
       "offer:moth",
+      "moth",
       "cloth",
       "keeper",
     ]);
     expect(
-      besideOwners(["vale", "lamp", "moth", "cloth", "station"], table(), s, (id) => id === "cloth"),
-    ).toEqual(["vale", "lamp", "moth", "offer:moth", "cloth", "station"]);
+      besideOwners(["vale", "lamp", "moth", "cloth", "station"], table()),
+    ).toEqual(["vale", "lamp", "offer:moth", "moth", "cloth", "station"]);
   });
 });
 

@@ -47,7 +47,6 @@ import {
 } from "./quest-card.mjs";
 import {
   syncTableFold,
-  tableBack,
   tableOwner,
 } from "./quest-hand.mjs";
 import {
@@ -99,11 +98,12 @@ export function handCardBack(world, id) {
 
 export function stackEdges(frame, count, back = CARD_BACK) {
   const layers = Number(frame.dataset.layers);
-  const depth = layers ? Math.min(layers + count, 4) : Math.min(count, 3);
+  const depth = layers || Math.min(count, 3);
+  if (frame.dataset.want) frame.style.setProperty("--quest-depth", String(depth));
   for (let i = depth; i > 0; i--) {
     const edge = document.createElement("span");
     edge.className = "place-edge";
-    edge.style.setProperty("--i", String(layers ? depth + 1 - i : i));
+    edge.style.setProperty("--i", String(frame.dataset.want ? depth + 1 - i : i));
     edge.style.setProperty("--card-back", cardBackImage(frame.dataset.want ? TAROT_BACK : back));
     frame.prepend(edge);
   }
@@ -213,6 +213,7 @@ export function createHandCards({
       const button = frame.querySelector(".card");
       const picked = getQuestOpen() === frame.dataset.questId;
       frame.dataset.raised = button.dataset.picked = String(picked);
+      if (button.dataset.questEntry?.startsWith("locked:")) button.dataset.unrevealed = String(!picked);
       if (button.hasAttribute("aria-pressed"))
         button.setAttribute("aria-pressed", String(picked));
       syncHandStack(frame, frame.dataset.questId);
@@ -651,8 +652,6 @@ export function createHandCards({
   }
   function questFrame({ id, quest }) {
     const world = getWorld();
-    if (!quest)
-      return tableBack(id, tableView(tableOwner(id, world, currentActor(world))));
     const picked = getQuestOpen() === id,
       covered = isTarotKey(id) && cardIsCovered(id);
     const hidden = questCovered(quest),
@@ -673,11 +672,11 @@ export function createHandCards({
     el.dataset.near = String(near);
     el.style.setProperty("--tier-color", tier.color);
     el.dataset.questKey = quest.key;
-    el.dataset.questEntry = `${quest.offer ? "offer:" : ""}${questEntryKey(quest)}`;
+    el.dataset.questEntry = quest.unheard ? `locked:${quest.offer}` : `${quest.offer ? "offer:" : ""}${questEntryKey(quest)}`;
     el.dataset.questFace = `${quest.offer ? "offer:" : ""}${questFaceKey(quest)}`;
     if (quest.face) el.dataset.face = quest.face;
     el.dataset.unrevealed = String(
-      covered || quest.face === "down" || questsInView.down(questFaceKey(quest)),
+      (quest.unheard && !picked) || covered || quest.face === "down" || questsInView.down(questFaceKey(quest)),
     );
     const tell = packTell(id);
     if (tell) tellCard(el, tell);
@@ -697,7 +696,7 @@ export function createHandCards({
         alt: "",
         draggable: false,
       }),
-      ...(covered || quest.layers ? [] : questFace(quest, verb)),
+      ...(covered ? [] : questFace(quest, verb)),
     );
     el.addEventListener("click", () => {
       if (finishCardReveal(id) || selectionBlocked()) return;
@@ -737,8 +736,9 @@ export function createHandCards({
     });
     const frame = node("div", undefined, "card-frame want-frame");
     frame.dataset.want = quest.kind;
-    if (quest.layers) {
-      frame.dataset.layers = String(quest.layers);
+    const layers = quest.assisting ? quest.required - quest.seals : quest.layers;
+    if (layers) {
+      frame.dataset.layers = String(layers);
       if (quest.atGoal || quest.arrived) frame.dataset.reached = "true";
     }
     frame.dataset.questId = id;
@@ -833,11 +833,7 @@ export function createHandCards({
     known,
     name: sightName,
     blocked: selectionBlocked(),
-    tap: () => {
-      if (questEntry(`offer:${owner}`)) openQuest(`offer:${owner}`);
-      else if (!selectionBlocked() && !getSelected().includes(owner))
-        choose(owner);
-    },
+    tap: () => openQuest(`offer:${owner}`),
   });
   function playLevelUps() {
     const world = getWorld();

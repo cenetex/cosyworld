@@ -3,7 +3,7 @@ import { playLabel, playText } from "./cards.mjs";
 import { questAction } from "./presentation.mjs";
 
 export function pickedQuestAction(quest, legal, revision, confirmation) {
-  if (!quest) return null;
+  if (!quest || quest.unheard) return null;
   if (quest.face === "offered") {
     const action = quest.ready && legal.find((a) =>
       a.kind === "accept" && a.actor === quest.actor && a.tarot === "offer");
