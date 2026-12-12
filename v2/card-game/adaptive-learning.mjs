@@ -152,8 +152,13 @@ export function actionEstimate(world, actor, goal, conditions, action) {
     local,
   };
 }
+const plannedGoals = new WeakMap();
 export function beginLearning(world, action, conditionsFor) {
-  const goal = goalFor(world, action.actor, action);
+  const plan = plannedGoals.get(action);
+  plannedGoals.delete(action);
+  const goal = plan?.world === world && plan.turn === world.turn
+    ? plan.goal
+    : goalFor(world, action.actor, action);
   if (!goal || observation(world, action.actor, goal).met) return null;
   const conditions = conditionsFor(world, { ...goal, actor: action.actor });
   return {
@@ -221,7 +226,7 @@ export function learnedPlan(world, actor, selected, actions, conditionsFor, soci
       };
     });
   const ready = selected.action.kind === "trade" &&
-    actions.some((a) => a.key === selected.action.key);
+    choices.some((c) => c.action.key === selected.action.key);
   if (social) {
     if (ready) {
       const threshold = outcomeReward(before, { ...before, met: true });
@@ -247,6 +252,8 @@ export function learnedPlan(world, actor, selected, actions, conditionsFor, soci
     }
     social.onSocialChoice?.({ ...decision, action: chosen.action });
     if (social.shadow) return baseline;
+    if (["talk", "give", "wait"].includes(chosen.action.kind))
+      plannedGoals.set(chosen.action, { world, turn: world.turn, goal: { ...goal } });
     if (!trials.length) return chosen.action.key === selected.action.key ? selected : { action: chosen.action };
   }
   if (!chosen) return selected;
