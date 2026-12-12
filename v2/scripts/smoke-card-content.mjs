@@ -16,6 +16,7 @@ const output = resolve(
 );
 await mkdir(output, { recursive: true });
 try {
+  const heldFolds = "#hand .quest-fold:not([data-owner])";
   for (const [width, height] of [
     [390, 844],
     [1440, 900],
@@ -63,7 +64,7 @@ try {
     }, key);
     await page.reload();
     await ready();
-    assert.equal(await page.locator("#hand .quest-fold").count(), 1);
+    assert.equal(await page.locator(heldFolds).count(), 1);
     // Any play meets it; the card goes and a traveler earns no XP.
     const xp = (await vale()).xp;
     await clearSelection(page);
@@ -74,11 +75,11 @@ try {
       (key) => JSON.parse(localStorage.getItem(key)).actors.vale.want === null,
       key,
     );
-    // No want and no quest card anywhere in the hand.
+    // Vale has no quest card. Residents can still have their own offers.
     const content = await vale();
     assert.equal(content.want, null);
     assert.equal(content.xp, xp, "a traveler earns no XP");
-    assert.equal(await page.locator("#hand .quest-fold").count(), 0);
+    assert.equal(await page.locator(heldFolds).count(), 0);
     assert.equal(await page.locator("#hand .want-frame").count(), 0);
     assert.equal(await page.locator("#hand .want-frame > .want-card").count(), 0);
     // Vale stays chosen after the Wait, with no Discard; Tab walks the hand.
@@ -107,14 +108,14 @@ try {
     // hand still shows none.
     await page.keyboard.press("Escape");
     await tapCard(page.locator('#hand [data-card="vale"]'));
-    await play("sleep");
+    await readyActionButton(page, "wait").and(page.getByRole("button", { name: "Sleep", exact: true })).click();
     await ready();
     await page.waitForFunction(
       (key) => !JSON.parse(localStorage.getItem(key)).actors.vale.sleeping,
       key,
     );
     assert.equal((await vale()).want, null);
-    assert.equal(await page.locator("#hand .quest-fold").count(), 0);
+    assert.equal(await page.locator(heldFolds).count(), 0);
     assert.equal(await page.locator("#hand .want-frame").count(), 0);
     await page.screenshot({ path: resolve(output, `woke-${width}.png`) });
     assert.deepEqual(errors, []);

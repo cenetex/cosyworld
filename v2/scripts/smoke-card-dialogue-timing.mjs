@@ -222,10 +222,11 @@ try {
         if (motion !== "reduce")
           await page.locator("#dialogue-advance").click();
         assert(
-          await page
-            .locator("#dialogue-text")
-            .evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
-          "The card shows the whole reply",
+          await page.locator("#dialogue-text").evaluate((el) => {
+            const pageHasMore = /^(\d+)\/(?!\1$)/u.test(el.dataset.page ?? "");
+            return pageHasMore || el.scrollHeight <= el.clientHeight + 1;
+          }),
+          "The card shows the whole reply or offers its next page",
         );
         await page.screenshot({
           path: new URL(`speech-${width}-${motion}.png`, output).pathname,

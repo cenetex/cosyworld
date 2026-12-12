@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium, devices } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
-import { putOutOpening, revealCard, walkToPond } from "./card-browser-helpers.mjs";
+import { putOutOpening, revealCard, settleHand, walkToPond } from "./card-browser-helpers.mjs";
 
 const android = (width, height, scale) => ({
   viewport: { width, height },
@@ -70,9 +70,7 @@ async function open(name, profile, { blockStorage = false } = {}) {
     });
   });
   await page.goto(`${origin}/?table=devices-${name}`);
-  await page.waitForFunction(
-    () => document.querySelector("#hand").dataset.cooling === "false",
-  );
+  if (!blockStorage) await settleHand(page);
   return { context, page, errors };
 }
 

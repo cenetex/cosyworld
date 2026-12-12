@@ -471,7 +471,7 @@ try {
     assert.deepEqual(await labels(), ["Talk"]);
     assert.equal(await card("cloth").isVisible(), true);
     const order = await page
-      .locator("#hand .card")
+      .locator("#hand .card[data-card]")
       .evaluateAll((cards) => cards.map((c) => c.dataset.card));
     // The current place leads the row (#2272).
     assert.equal(order[0], "station");

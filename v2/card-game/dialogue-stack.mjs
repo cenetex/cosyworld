@@ -830,6 +830,8 @@ export function createDialogueStack({
 
   liveLine.onclick = showLiveChoice;
   let lastTap = -Infinity, lastWasAction = false;
+  // An explicit dialog response ends the gesture that opened it.
+  document.addEventListener("close", () => { lastTap = -Infinity; }, true);
   dialogue.addEventListener(
     "click",
     (event) => {

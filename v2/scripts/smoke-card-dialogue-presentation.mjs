@@ -281,6 +281,9 @@ async function shared(width) {
     op: "create",
     save: W.encodeSave(W.createWorld()),
   }).world;
+  // Start with the lamp in Vale's pack so the choice is available while
+  // the opening Wait is still queued on the shared server.
+  world.items.lamp.holder = "vale";
   let queue = [],
     history = [],
     notice = null;
