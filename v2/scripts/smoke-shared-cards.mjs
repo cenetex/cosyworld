@@ -1,3 +1,4 @@
+import { botToken, discordWorld } from "./discord-world-fixture.mjs";
 import assert from "node:assert/strict";
 import {
   clearSelection,
@@ -156,6 +157,7 @@ const port = Number(process.env.COSYWORLD_SHARED_SMOKE_PORT || 4183);
 const origin = `http://localhost:${port}`;
 const env = {
   ...process.env,
+  COSYWORLD_BOT_TOKEN: botToken,
   COSYWORLD_PRIMARY_GAME: "cards",
   COSYWORLD_V2_ADDR: `127.0.0.1:${port}`,
   COSYWORLD_V2_EVENT_DB_PATH: join(dir, "events.sqlite"),
@@ -597,16 +599,17 @@ try {
     );
   }
   const [vale, mara, , , , rue] = pages;
+  worldId = await discordWorld(origin);
   async function joinRanked(page) {
-    await page.locator("#toolbar-menu-button").click();
-    await page.locator("#lobby-worlds").click();
+    await page.goto(origin + "/?world=" + worldId);
+    await page.locator('#lobby-worlds[aria-pressed="true"]').waitFor();
     await page.locator("#lobby-play").click();
     await page.waitForURL(/\?world=[^&]+$/);
     await page.locator("#toolbar-menu-button").waitFor();
   }
   await vale.reload();
   await joinRanked(vale);
-  worldId = new URL(vale.url()).searchParams.get("world");
+  assert.equal(new URL(vale.url()).searchParams.get("world"), worldId);
   console.log("Vale has a managed seat with a fresh passkey.");
   const initial = await snapshot(vale);
   assert.equal(initial.mode, "worlds");

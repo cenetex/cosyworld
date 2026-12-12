@@ -1,7 +1,6 @@
 import { accountStorage as localStorage } from "./account-reset-storage.mjs";
-import { tiers } from "./level-tiers.mjs";
-import { worldLevel } from "./world/world-points.mjs";
-export { worldLevel, worldPoints } from "./world/world-points.mjs";
+import { tiers, worldLevel } from "./rules.mjs";
+export { worldLevel, worldPoints } from "./rules.mjs";
 
 // The browser remembers each world's tier by its logo key (title-logo.mjs),
 // so ☰ can colour a world it is not playing now, until that one is opened

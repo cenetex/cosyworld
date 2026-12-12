@@ -153,7 +153,7 @@ pub(super) fn seats_elsewhere(
         .prepare(
             "SELECT world FROM (SELECT world FROM card_bindings WHERE user=?1 AND actor=?2
              UNION SELECT world FROM card_members WHERE user=?1 AND actor=?2)
-             WHERE world<>?3 AND world IN (SELECT id FROM card_tables WHERE retired_at IS NULL AND id NOT IN (SELECT world FROM card_rooms))",
+             WHERE world<>?3 AND world IN (SELECT id FROM card_tables WHERE retired_at IS NULL AND owner NOT LIKE 'discord-guild:%' AND id NOT IN (SELECT world FROM card_rooms))",
         )
         .map_err(sql_error)?;
     let worlds = q

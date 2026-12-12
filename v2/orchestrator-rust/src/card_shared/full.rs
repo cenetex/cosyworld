@@ -38,6 +38,8 @@ mod elysium;
 pub(super) mod elysium_models;
 #[path = "full_guild.rs"]
 pub(super) mod guild;
+#[path = "full_installs.rs"]
+pub(super) mod installs;
 #[path = "full_lobby.rs"]
 pub(super) mod lobby;
 #[path = "full_opening.rs"]
@@ -96,6 +98,11 @@ pub(super) fn router() -> Router<AppState> {
             "/discord/world",
             post(guild::route).layer(DefaultBodyLimit::max(1024)),
         )
+        .route(
+            "/discord/installs",
+            post(installs::report).layer(DefaultBodyLimit::max(2 * 1024 * 1024)),
+        )
+        .route("/card-game/shared/discord", get(installs::info))
         .route("/discord/scenes", get(guild::scenes_route))
 }
 #[derive(Deserialize)]
@@ -397,7 +404,6 @@ pub(super) fn view_prepared(
     retire::open(&tx, id)?;
     let mut w = store::world(&tx, id, time)?;
     store::expire(&tx, id, &mut w, time)?;
-    guild::free_idle(&tx, id, &mut w, u, time)?;
     lobby::expire(&tx, id, &mut w, time)?;
     let value = store::snapshot_world(&tx, id, u, &w, time)?;
     let value = super::sync::response(&tx, id, u, value, cursor)?;
@@ -468,11 +474,7 @@ fn leave(
         )
         .map_err(sql_error)?;
     } else {
-        let seen = if guild::owned(c, id)? {
-            time - 60_001
-        } else {
-            0
-        };
+        let seen = 0;
         c.execute(
             "UPDATE card_members SET seen=? WHERE world=? AND actor=?",
             params![seen, id, a],
@@ -586,8 +588,11 @@ pub(super) fn run(
     retire::open(c, id)?;
     let mut w = store::world(c, id, time)?;
     store::expire(c, id, &mut w, time)?;
-    guild::free_idle(c, id, &mut w, u, time)?;
-    if lobby::mode(c, id)?.is_some() {
+    let mode = lobby::mode(c, id)?;
+    if mode.as_deref() == Some("worlds") && !installs::active(c, id)? {
+        return store::snapshot_world(c, id, u, &w, time);
+    }
+    if mode.is_some() {
         if matches!(b.op.as_str(), "claim" | "release" | "reset") {
             return Err("Use the lobby to play in this room.".into());
         }
@@ -596,7 +601,7 @@ pub(super) fn run(
     let member = super::store::member(c, id, u)?;
     if member.is_none()
         && matches!(b.op.as_str(), "heartbeat" | "enter")
-        && lobby::mode(c, id)?.as_deref() == Some("worlds")
+        && mode.as_deref() == Some("worlds")
     {
         return store::snapshot_world(c, id, u, &w, time);
     }
@@ -655,9 +660,6 @@ pub(super) fn run(
             "leave" => leave(c, id, &mut w, a, &b.op, time)?,
             "release" => {
                 leave(c, id, &mut w, a, &b.op, time)?;
-                if guild::owned(c, id)? {
-                    guild::unbind(c, id, &w, a)?;
-                }
                 if retire::if_empty(c, id, u, time)? {
                     w = store::world(c, id, time)?;
                 }

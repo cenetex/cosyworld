@@ -204,10 +204,7 @@ pub(super) fn view_readonly(
     if super::grave_ritual::pending(&tx, &w.game)?.is_some() {
         return Ok(None);
     }
-    if super::full::lobby::due(&tx, id, now)?
-        || expire_due(&tx, id, &w, now)?
-        || super::full::guild::idle_due(&tx, id, u, now)?
-    {
+    if super::full::lobby::due(&tx, id, now)? || expire_due(&tx, id, &w, now)? {
         return Ok(None);
     }
     let snap = snapshot_world(&tx, id, u, &w, now)?;
@@ -548,7 +545,11 @@ pub(super) fn snapshot_world(
     if mode.as_deref() == Some("solo") && actor.is_none() {
         return Err("This solo game belongs to another player.".into());
     }
-    if mode.as_deref() == Some("worlds") && (actor.is_none() || expires.is_none_or(|t| t <= now)) {
+    if mode.as_deref() == Some("worlds")
+        && (actor.is_none()
+            || expires.is_none_or(|t| t <= now)
+            || !super::full::installs::active(c, id)?)
+    {
         return Ok(
             json!({"id":id,"actor":null,"mode":"worlds","expiresAt":null,"now":now,"seed":name_seed(c,id)?,"version":w.version}),
         );

@@ -253,6 +253,7 @@ export function dispatchShared(request) {
     validateTransition(world);
     return response(world);
   }
+  if (request.op === "level") return { ok: true, level: worldLevel(world).level };
   if (request.op === "validate") return response(world);
   // Only journaled host presence transitions call this operation, never a view.
   if (request.op === "presence") {

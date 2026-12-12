@@ -102,7 +102,7 @@ pub(super) fn boards(c: &Connection, user: &str, current_room: Option<&str>) -> 
     let worlds = board(
         c,
         "SELECT * FROM (SELECT s.world,0,s.level,row_number() OVER (ORDER BY s.level DESC,s.world) rank
-         FROM card_world_scores s JOIN card_rooms r USING(world) WHERE r.mode='worlds')
+         FROM card_world_scores s JOIN card_active_guilds r USING(world))
          WHERE rank<=4 OR world=? ORDER BY rank",
         current_room,
         |world, _| Ok(json!({"seed": name_seed(c,world)?})),
@@ -120,6 +120,7 @@ mod tests {
         schema(&c).unwrap();
         c.execute_batch(
             "CREATE TABLE card_rooms(world TEXT PRIMARY KEY, mode TEXT NOT NULL);
+             CREATE VIEW card_active_guilds AS SELECT world FROM card_rooms WHERE mode='worlds';
              CREATE TABLE card_members(world TEXT,actor INTEGER,user TEXT,PRIMARY KEY(world,actor));
              CREATE TABLE card_full_checkpoints(world TEXT PRIMARY KEY,state TEXT);",
         )

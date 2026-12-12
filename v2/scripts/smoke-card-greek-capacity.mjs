@@ -1,3 +1,4 @@
+import { botToken, discordWorld } from "./discord-world-fixture.mjs";
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -50,6 +51,7 @@ const port = Number(process.env.COSYWORLD_GREEK_CAPACITY_PORT || 4197);
 const origin = `http://localhost:${port}`;
 const env = {
   ...process.env,
+  COSYWORLD_BOT_TOKEN: botToken,
   COSYWORLD_PRIMARY_GAME: "cards",
   COSYWORLD_V2_ADDR: `127.0.0.1:${port}`,
   COSYWORLD_V2_EVENT_DB_PATH: join(dir, "events.sqlite"),
@@ -164,6 +166,7 @@ async function command(page, body) {
 try {
   start();
   await ready();
+  worldId = await discordWorld(origin);
   browser = await chromium.launch({ headless: true });
   const pages = [];
   for (const avatar of agoraVisitors) {
@@ -193,7 +196,7 @@ try {
       store.close();
     }
     pages.push(page);
-    const result = await request(page, { mode: "worlds", avatar }, "/card-game/shared/lobby");
+    const result = await request(page, { mode: "worlds", world: worldId, avatar }, "/card-game/shared/lobby");
     assert.equal(result.status, 200, JSON.stringify(result.body));
     assert.equal(result.body.actor, avatar);
     if (avatar === "vale") {
@@ -201,7 +204,7 @@ try {
       saved.actors.vale.place = AVENUE;
       learnLane(saved, "vale", "greek-piraeus", "greek-harbor");
       stowProvisions(saved, "greek-ship");
-      worldId = result.body.id;
+      assert.equal(result.body.id, worldId);
       // The public API never imports a save. Seed just this temporary test
       // database, then let the server replay the real claim and entrance.
       await stop();
