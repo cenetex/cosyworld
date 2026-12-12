@@ -267,7 +267,8 @@ describe("deterministic room-card neural ranker and v2 ecosystem", () => {
       covering: {},
       hitBy: { "greek-adrastus": "greek-temple-attendant" },
     });
-    withPlanRanker({ weights }, () => {
+    // This scenario needs offstage combat while the player waits elsewhere.
+    withPlanRanker({ weights, expandedSchedule: true }, () => {
       for (let t = 0; t < 4 && s.standoffs.length; t++) {
         const wait = legalActions(s).find((a) => a.kind === "wait" && !a.sleep && !a.guards);
         s = play(s, wait, s.revision).state;

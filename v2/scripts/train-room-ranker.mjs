@@ -43,6 +43,9 @@ const outPath = strArg("--out", defaultOut);
 const trainSeeds = [101, 202, 303, 404, 505, 606, 707, 808];
 const valSeeds = [1001, 1002, 1003, 1004, 1005, 1006];
 
+const testSeeds = [41011, 41012, 41013, 41014, 41015, 41016];
+const expandedSchedule = args.includes("--expanded-schedule");
+
 function createPool(count) {
   const workers = Array.from({ length: count }, () => new Worker(workerUrl));
   let nextId = 1;
@@ -69,7 +72,7 @@ function createPool(count) {
           }
         };
         w.on("message", handler);
-        w.postMessage({ id, ...jobs[jobIndex] });
+        w.postMessage({ id, expandedSchedule, ...jobs[jobIndex] });
       };
       for (let i = 0; i < workers.length; i++) {
         workers[i].on("error", onError);
@@ -147,6 +150,8 @@ function adamUpdate(theta, adam, grad, stepLr) {
 }
 
 async function main() {
+  if (![turns, baseGens, pop, coevPop].every(n => Number.isInteger(n) && n > 0))
+    throw new Error("Positive integer turns, generations and populations required");
   const started = Date.now();
   const pool = createPool(workersCount);
   const rng = makeRng(20261206);
@@ -155,13 +160,6 @@ async function main() {
   );
 
   try {
-    const [ruleVal] = await pool.runBatch([
-      { spec: { kind: "rule" }, seeds: valSeeds, turns, mode: "full", targetBrain: "all" },
-    ]);
-    console.log(
-      `[rule-baseline] fitness=${ruleVal.fitness.toFixed(1)} levels=${ruleVal.chalLevels.toFixed(2)} itemLifts=${ruleVal.itemLifts.toFixed(2)} placeLifts=${ruleVal.placeLifts.toFixed(2)} treasures=${ruleVal.treasures.toFixed(2)} voyages=${ruleVal.voyages.toFixed(2)} trust=${ruleVal.trustDelta.toFixed(1)}`,
-    );
-
     const baseTheta = new Float64Array(PARAM_COUNT);
     for (let i = 0; i < PARAM_COUNT; i++) baseTheta[i] = rng.gaussian() * 0.08;
     const baseAdam = makeAdam();
@@ -227,6 +225,7 @@ async function main() {
       }
     }
 
+    if (!Number.isFinite(bestBaseFit)) throw new Error("No complete validation candidate");
     const paramMap = {};
     const adamMap = {};
     for (const id of FACTION_BRAIN_IDS) {
@@ -298,11 +297,22 @@ async function main() {
 
     const finalBundle = buildBundle(paramMap);
     const serializedPreview = serializeFactionBundle(finalBundle);
+    const [ruleVal] = await pool.runBatch([
+      { spec: { kind: "rule" }, seeds: testSeeds, turns, mode: "full", targetBrain: "all" },
+    ]);
+    console.log(
+      `[rule-baseline] fitness=${ruleVal.fitness.toFixed(1)} levels=${ruleVal.chalLevels.toFixed(2)} itemLifts=${ruleVal.itemLifts.toFixed(2)} placeLifts=${ruleVal.placeLifts.toFixed(2)} treasures=${ruleVal.treasures.toFixed(2)} voyages=${ruleVal.voyages.toFixed(2)} trust=${ruleVal.trustDelta.toFixed(1)}`,
+    );
+
     const [fullVal, splitVal] = await pool.runBatch([
-      { spec: { kind: "bundle", bundle: serializedPreview }, seeds: valSeeds, turns, mode: "full", targetBrain: "all" },
-      { spec: { kind: "bundle", bundle: serializedPreview }, seeds: valSeeds, turns, mode: "split", salt: 7, targetBrain: "all" },
+      { spec: { kind: "bundle", bundle: serializedPreview }, seeds: testSeeds, turns, mode: "full", targetBrain: "all" },
+      { spec: { kind: "bundle", bundle: serializedPreview }, seeds: testSeeds, turns, mode: "split", salt: 7, targetBrain: "all" },
     ]);
 
+    for (const result of [ruleVal, fullVal, splitVal]) {
+      if (result.failedCheck || !Number.isFinite(result.fitness))
+        throw new Error(result.failedCheck || "Invalid final fitness");
+    }
     const elapsedSec = ((Date.now() - started) / 1000).toFixed(1);
     const artifact = serializeFactionBundle(finalBundle, {
       trainedAt: new Date().toISOString(),
@@ -311,7 +321,8 @@ async function main() {
       coevRounds,
       turns,
       brains: FACTION_BRAIN_IDS,
-      reward: "tierScaled(dLevels) + tierScaled(dWorldLifts) + rarityScaled(worldFirstTreasures) + 60*factionObjective",
+      reward: "resolved-outcomes-v1",
+      expandedSchedule, trainSeeds, valSeeds, testSeeds,
       validation: {
         ruleBaseline: {
           fitness: Number(ruleVal.fitness.toFixed(2)),
@@ -320,6 +331,7 @@ async function main() {
           placeLifts: Number(ruleVal.placeLifts.toFixed(2)),
           treasures: Number(ruleVal.treasures.toFixed(2)),
           voyages: Number(ruleVal.voyages.toFixed(2)),
+          usefulDeals: ruleVal.usefulDeals, acceptedDeals: ruleVal.acceptedDeals, reversals: ruleVal.reversals,
           trustDelta: Number(ruleVal.trustDelta.toFixed(2)),
         },
         fullWorld: {
@@ -329,6 +341,7 @@ async function main() {
           placeLifts: Number(fullVal.placeLifts.toFixed(2)),
           treasures: Number(fullVal.treasures.toFixed(2)),
           voyages: Number(fullVal.voyages.toFixed(2)),
+          usefulDeals: fullVal.usefulDeals, acceptedDeals: fullVal.acceptedDeals, reversals: fullVal.reversals,
           wantsMet: Number(fullVal.wantsMet.toFixed(2)),
           transfers: Number(fullVal.itemTransfers.toFixed(2)),
           trustDelta: Number(fullVal.trustDelta.toFixed(2)),
