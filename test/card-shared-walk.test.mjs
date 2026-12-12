@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createWorld, legalActions, validateWorld, wantAPI } from "../v2/card-game/world.mjs";
+import { cardPlay } from "../v2/card-game/cards.mjs";
 import { guardAuthority } from "../v2/card-game/guard-shields.mjs";
 import { playerQuestCards, questCaption } from "../v2/card-game/quest-card.mjs";
 import { questStep } from "../v2/card-game/quest-step.mjs";
@@ -66,10 +67,20 @@ describe("the Agora Neighbor's walk", () => {
       expect(s.actors.vale.arcana?.questCount ?? 0).toBe(0);
     }
     expect(card(s).step).toEqual({ verb: "eat", with: neighbor, at: house });
-    expect(questStep(s, card(s), false)?.action).toMatchObject(eat);
-    const alone = act(s, { ...eat, target: null });
-    expect(alone.actors[neighbor].xp).toBe(0);
-    s = reload(act(s, eat));
+    const guest = "greek-elder";
+    s.actors[guest].place = house;
+    s.actors[guest].trust.vale = 1;
+    const away = structuredClone(s);
+    away.actors[neighbor].place = hill;
+    const without = act(away, { key: cardPlay(away, [bread]).action.key });
+    expect(without.actors[neighbor].xp).toBe(0);
+    expect(without.actors.vale.arcana?.questCount ?? 0).toBe(0);
+    expect(act(s, eat).actors[neighbor].xp).toBe(1);
+    const foodCard = cardPlay(s, [bread]).action;
+    expect(questStep(s, card(s), false)?.action?.key).toBe(foodCard.key);
+    s = reload(act(s, { key: foodCard.key }));
+    const meal = s.log.findLast(e => e.verb === "eat");
+    expect(meal.sharedWithIds).toEqual(expect.arrayContaining([neighbor, guest]));
     expect(card(s)).toBeUndefined();
     expect(s.items[bread].holder).not.toBe("vale");
     expect(s.actors.vale.arcana.questCount).toBe(1);
@@ -114,6 +125,11 @@ describe("the Agora Neighbor's walk", () => {
     expect(card(s).step.at).toBe(fork);
     expect(wantMet(s, neighbor, null, { ...eat, actor: "vale", accepted: true })).toBe(false);
     expect(act(s, eat).items[bread].holder).toBe("vale");
+    s.actors[neighbor].trust.vale = 1;
+    const early = act(s, { key: cardPlay(s, [bread]).action.key });
+    expect(early.log.findLast(e => e.verb === "eat").sharedWithIds).toContain(neighbor);
+    expect(early.actors[neighbor].xp).toBe(0);
+    expect(early.actors.vale.arcana?.questCount ?? 0).toBe(0);
     s.actors[neighbor].want.walk = 99;
     expect(() => validateWorld(s)).toThrow();
   });

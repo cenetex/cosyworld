@@ -136,6 +136,24 @@ export function shareDecision(s, actor, companion, item) {
           want.step.at === s.actors[companion].place && matchesWantedItem(want, item)))))
   );
 }
+export function mealDecision(s, a, witnesses, text) {
+  const requestAccepted = Boolean(a.target && shareDecision(s, a.actor, a.target, a.item));
+  const refusal = a.target && !requestAccepted ? refusalReason(s, a) : null;
+  if (refusal) text = `${text.replace(/\.$/u, "")}? ${nameOf(a.target)} declines.`;
+  // A traveler's meal is shared with willing residents in the room.
+  // Other travelers decide for themselves.
+  const sharedWith = !a.target && controlledByHuman(s, a.actor)
+    ? actorIds.filter(id =>
+        id !== a.actor && witnesses.includes(id) && !controlledByHuman(s, id) &&
+        s.actors[id].fate?.state !== "shade" && shareDecision(s, a.actor, id, a.item))
+    : [];
+  const names = sharedWith.map(nameOf);
+  if (names.length) {
+    const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+    text += ` ${list} ${names.length > 1 ? "share" : "shares"} it.`;
+  }
+  return { requestAccepted, refusal, sharedWith, text };
+}
 export function refusalReason(s, a) {
   const other = a.kind === "trade" ? s.items[a.receive].holder : a.target;
   if (resentment(s, other, a.actor) || hostile(s, other, a.actor)) return "grudge";

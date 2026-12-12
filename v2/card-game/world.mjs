@@ -283,7 +283,7 @@ export const wantText = (want) => wantWords(want);
 import {
   REFUSAL_REASONS, REFUSED_VERBS, accompanyDecision as accompanyDecisionIn,
   expects, nearbyWantedItem, needed, priorRefusal,
-  refusalReason, saidWant, shareDecision,
+  refusalReason, saidWant, mealDecision,
   tradeWilling, willingToGive,
 } from "./world/social.mjs";
 export { REFUSAL_REASONS, REFUSED_VERBS, expects, priorRefusal, willingToGive };
@@ -434,6 +434,7 @@ export function addLog(s, speaker, text, detail = {}) {
   recordPublicKnowledge(s, entry);
   if (!isOffstage()) trimLog(s);
 }
+
 import { laneTalkFacts, laneFact } from "./world/lanes.mjs";
 export { laneTalkFacts, laneFact };
 
@@ -714,6 +715,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   let text = a.text;
   let topicChoice = null;
   let requestAccepted = false;
+  let sharedWith = [];
   let chosen = false;
   let refusal = null;
   let affected = null, arrival = null, combat = null, invitation = null, led = [];
@@ -805,15 +807,10 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       else text = dropAtPlace(s, a, transfer, scatterOffering);
       break;
     case "eat":
-      if (a.target) {
-        requestAccepted = shareDecision(s, a.actor, a.target, a.item);
-        if (!requestAccepted) {
-          refusal = refusalReason(s, a);
-          text = `${text.replace(/\.$/u, "")}? ${nameOf(a.target)} declines.`;
-          break;
-        }
-      }
-      consume(s, a.item); eatInFight(s, a.actor);
+      ({ text, requestAccepted, refusal, sharedWith } = mealDecision(s, a, witnesses, text));
+      if (refusal) break;
+      consume(s, a.item);
+      eatInFight(s, a.actor);
       break;
     case "give":
     case "trade": {
@@ -921,6 +918,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     ...(affected ? { entityId: affected } : {}),
     targetId: a.target,
     ...(a.receive ? { receiveId: a.receive } : {}),
+    ...(sharedWith.length ? { sharedWithIds: sharedWith } : {}),
     ...(["ask", "give", "trade"].includes(a.kind) ||
     (a.kind === "eat" && a.target)
       ? { accepted: requestAccepted }
@@ -1006,6 +1004,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     wantActors(s, [
       a.actor,
       ...(s.actors[a.target] ? [a.target] : []),
+      ...sharedWith,
       ...settle,
     ]),
     wantAPI(s),
@@ -1015,6 +1014,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
           accepted: !a.target || requestAccepted,
           ...(handover ? { pressured: true } : {}),
           ...(chosen ? { chosen: true } : {}),
+          ...(sharedWith.length ? { sharedWith } : {}),
         }
       : { ...a, led },
     stale,

@@ -670,10 +670,12 @@ function stepMet(s, actor, want, action) {
         action.accepted !== false &&
         (!at || me.place === at) &&
         ((action.actor === actor &&
-          (!want.step.with || action.target === want.step.with)) ||
+          (!want.step.with ||
+            action.target === want.step.with ||
+            action.sharedWith?.includes(want.step.with))) ||
           (want.step.with &&
             action.actor === want.step.with &&
-            action.target === actor)),
+            (action.target === actor || action.sharedWith?.includes(actor)))),
     );
   if (verb === "give")
     return (by("give") || by("trade")) &&
