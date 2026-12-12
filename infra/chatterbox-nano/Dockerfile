@@ -6,7 +6,9 @@ ENV PATH="/opt/nano-env/bin:$PATH"
 RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu \
     torch==2.6.0 torchaudio==2.6.0
 COPY requirements.txt /tmp/requirements.txt
-RUN pip install --no-cache-dir -r /tmp/requirements.txt && pip check
+RUN pip install --no-cache-dir -r /tmp/requirements.txt \
+    && pip install --no-cache-dir --no-deps 'chatterbox-tts @ git+https://github.com/resemble-ai/chatterbox.git@ab55923c27757c90cfcc407baa57dc25a7d25217' \
+    && pip check
 RUN python -c 'from huggingface_hub import snapshot_download; snapshot_download(repo_id="ResembleAI/chatterbox-nano", revision="71ccd1d0081b430592cea481f4307e764e07bc64", local_dir="/opt/nano-model", allow_patterns=["*.json", "merges.txt", "t3_nano_v1.safetensors", "s3gen_meanflow.safetensors", "ve.safetensors", "LICENSE*"])' \
     && rm -rf /opt/nano-model/.cache
 

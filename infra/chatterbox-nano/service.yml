@@ -1,0 +1,74 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: CosyWorld Chatterbox Nano CPU voice service
+Parameters:
+  ImageUri:
+    Type: String
+    AllowedPattern: '.+@sha256:[a-f0-9]{64}'
+    Description: Single-platform ARM64 ECR image digest in this AWS region
+  TokenSecretId:
+    Type: String
+    Description: Secrets Manager name containing the raw bearer token
+Resources:
+  SpeechLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}'
+      RetentionInDays: 14
+  SpeechRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: WriteSpeechLogs
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt SpeechLogs.Arn
+  SpeechFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Ref AWS::StackName
+      Role: !GetAtt SpeechRole.Arn
+      PackageType: Image
+      Code:
+        ImageUri: !Ref ImageUri
+      Architectures: [arm64]
+      MemorySize: 6144
+      Timeout: 45
+      ReservedConcurrentExecutions: 2
+      Environment:
+        Variables:
+          NANO_VOICE_TOKEN: !Sub '{{resolve:secretsmanager:${TokenSecretId}:SecretString}}'
+  SpeechUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt SpeechFunction.Arn
+      AuthType: NONE
+      InvokeMode: BUFFERED
+  InvokeSpeechUrl:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref SpeechFunction
+      Action: lambda:InvokeFunctionUrl
+      Principal: '*'
+      FunctionUrlAuthType: NONE
+  InvokeSpeechViaUrl:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref SpeechFunction
+      Action: lambda:InvokeFunction
+      Principal: '*'
+      InvokedViaFunctionUrl: true
+Outputs:
+  SpeechEndpoint:
+    Value: !Sub '${SpeechUrl.FunctionUrl}v1/speech'
+  HealthEndpoint:
+    Value: !Sub '${SpeechUrl.FunctionUrl}healthz'

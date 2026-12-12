@@ -1,6 +1,18 @@
 awslambdaric==3.1.1
-lameenc==1.8.1
-setuptools<81
+conformer==0.3.2
+diffusers==0.29.0
+gradio==6.8.0
 huggingface-hub==1.33.0
+lameenc==1.8.1
+librosa==0.11.0
+numpy==1.26.4
+omegaconf==2.4.0
+pykakasi==2.3.0
+pyloudnorm==0.2.0
+resemble-perth @ git+https://github.com/resemble-ai/Perth.git@ff1c8ac55a976971245cdd53c18d6131ca00d993
+s3tokenizer==0.3.0
+safetensors==0.5.3
+setuptools<81
 soundfile==0.14.0
-chatterbox-tts @ git+https://github.com/resemble-ai/chatterbox.git@ab55923c27757c90cfcc407baa57dc25a7d25217
+spacy-pkuseg==1.0.2
+transformers==5.2.0
