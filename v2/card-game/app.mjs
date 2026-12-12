@@ -1235,6 +1235,7 @@ function avatarStack(id) {
   };
 }
 function syncHandStack(frame, id) {
+  if (pack.has(id)) return;
   const part = roomStack(id) ?? avatarStack(id);
   if (!part) return;
   syncStackFrame(frame, part);
@@ -1264,9 +1265,7 @@ function rememberWait(action, key) {
 function selectCards(cards, { keepOpen = false } = {}) {
   for (const id of selected)
     if (people[id] && !cards.includes(id)) expandedHolders.delete(id);
-  // A place stays open, and raised, only while it is chosen or holds a
-  // chosen thing. Tapping a chosen card again only lowers that card, so the
-  // stack it lies in stays fanned (#2247).
+  // A second tap lowers just the chosen card and keeps its stack fanned (#2247).
   for (const id of expandedHolders)
     if (
       !keepOpen &&
@@ -1326,7 +1325,7 @@ const {
   getWorld: () => world, getSelected: () => selected, isQuestOpen: () => Boolean(questOpen),
   isSaveBlocked: () => saveBlocked, isPipPrelude: pipPrelude, isTitleShowing: titleShowing,
   placeHere, questEntry, isResidentOffer, cardIsCovered,
-  shownHeld, stackEdges, handCard, rememberCards, render, uncover,
+  shownHeld, stackEdges, rememberCards, render, uncover,
   revealHandCard: (id) => revealHandCard(id),
   onOpenPack(next) {
     if (next.dropQueuedPlay) dropQueuedPlay();
@@ -1414,6 +1413,10 @@ const commitAction = previewWildernessEntry(() => world, (action, revision, rend
   if (selectionBlocked()) return;
   if (renderedAt >= lastPlayAt && performance.now() - lastPlayAt < SETTLE_MS) return;
   if (playQueue.pending?.action.key === action.key) return;
+  if (questOpen && action.kind === "talk") {
+    questOpen = false;
+    selectCards([action.target]);
+  }
   restedChoice = dialogueStack.choiceKey();
   restedRevision = world.revision;
   tappedTurn.set(action, world.turn);
@@ -2177,8 +2180,7 @@ function renderTable() {
     quietExits = false;
     renderedScene = scene;
     swapFrom = null;
-    const dealtBefore = new Set();
-    const questBefore = new Map();
+    const dealtBefore = new Set(), questBefore = new Map(), stacks = new Map();
     if (animate)
       for (const frame of $("hand").children) {
         const key = motionKey(frame);
@@ -2188,6 +2190,8 @@ function renderTable() {
           at = { left: rect.left, top: rect.top };
         if (frame.dataset.want) questBefore.set(frame.dataset.holder, at);
         else holders.set(key, frame.dataset.holder);
+        if (samePlace && frame.dataset.stack && frame.querySelector(".place-edge"))
+          stacks.set(frame.dataset.stack, at);
         before.set(key, at);
       }
     handMotions.redraw(animate && samePlace && !sceneChanged);
@@ -2207,20 +2211,15 @@ function renderTable() {
       );
     } else {
       const row = [...$("hand").children],
-        { frames, changed, faces } = keepFrames(
-          row,
-          handCards.map((id) =>
-            isQuestId(id) || isTarotKey(id) || isResidentOffer(id)
-              ? questFrame(questEntry(id))
-              : card(id),
-          ),
-        ),
-        leaving = exits
-          ? leavingFrames(
-              row.filter((frame) => !frame.dataset.gone && !sideQuest(frame)),
-              frames,
-            )
+        drawn = handCards.map((id) => isQuestId(id) || isTarotKey(id) || isResidentOffer(id)
+          ? questFrame(questEntry(id)) : card(id)),
+        { frames, changed, faces } = keepFrames(row, drawn),
+        folding = [],
+        leaving = exits || (samePlace && !sightChanged)
+          ? leavingFrames(row.filter((frame) => !frame.dataset.gone && !sideQuest(frame)), drawn, folding)
           : [];
+      if (!exits) leaving.length = 0;
+      if (samePlace && !sceneChanged && folding.length) foldCards(folding, handExits(), reducedMotion.matches);
       // A card gone from view falls from where it lay, while the hand
       // redraws at once; a reveal keeps its card, so it never falls.
       if (swap) {
@@ -2244,8 +2243,9 @@ function renderTable() {
       $("hand").replaceChildren(...frames);
       if (swap) swap.left += leaving.length;
     }
-    fanHand();
     handMotions.reconcile();
+    renderActions();
+    updateHandEdges();
     const recipient = gift && handCard(gift.targetId)?.parentElement;
     handMotions.showRecipient(world, gift, recipient, { reduced: reducedMotion.matches, reset: resetArrival });
     $("hand").scrollLeft = stayed ? scroll : 0;
@@ -2257,10 +2257,7 @@ function renderTable() {
       revealHandCard(receivedCard, { instant: true });
       receivedCard = null;
     }
-    renderActions();
-    // On wide screens raising or lowering the hand is one motion: the deck
-    // grows from its corner into the row while the dialogue slides from
-    // beside it to the middle (style.css). Reduced motion crossfades.
+    // On wide screens the hand and dialogue move together or crossfade.
     const reshaped =
       wideLayout.matches &&
       wasExpanded !== undefined &&
@@ -2319,7 +2316,7 @@ function renderTable() {
           continue;
         }
         const previous =
-          before.get(id) ||
+          before.get(id) || stacks.get(frame.dataset.stack) ||
           (frame.dataset.want && questBefore.get(frame.dataset.holder)) ||
           before.get(frame.dataset.holder);
         if (!previous || (!frame.dataset.want && rising.has(entryKey(frame))))
@@ -2366,11 +2363,14 @@ function renderTable() {
     handCard(questOpen)?.focus({ preventScroll: true });
   else if (focused) {
     const frame = handCard(focused)?.closest(".card-frame");
-    handCard(frame?.hidden ? frame.dataset.holder : focused)?.focus({ preventScroll: true });
+    const top = frame?.hidden && frame.dataset.stack && $("hand").querySelector(
+      `[data-stack="${frame.dataset.stack}"]:not([hidden]) > .card`,
+    );
+    (top || handCard(frame?.hidden ? frame.dataset.holder : focused))?.focus({ preventScroll: true });
   }
-  updateHandEdges();
+  syncHandFade();
 }
-const { revealHandCard, fanHand, updateHandEdges } = createHandDock({
+const { revealHandCard, updateHandEdges, syncHandFade } = createHandDock({
   hand: $("hand"),
   dock: document.querySelector(".play-dock"),
   actions: $("card-actions"),

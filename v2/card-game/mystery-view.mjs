@@ -57,7 +57,7 @@ export function lockedStack(cards, id, open, holderExpanded) {
 
 export function syncStackFrame(frame, part) {
   frame.hidden = !part.shown;
-  frame.querySelectorAll(":scope > .place-edge").forEach((edge) => edge.remove());
+  if (part.kind !== "quest") frame.dataset.stack = part.kind;
   const button = frame.querySelector(".card");
   if (part.kind !== "quest" && part.top && (part.open || part.under)) {
     frame.dataset.expanded = String(part.open);

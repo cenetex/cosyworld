@@ -115,12 +115,16 @@ export async function openPack(page, id) {
   if ((await card.count()) === 0) return false;
   const inPack = async () =>
     (await card.locator("..").getAttribute("data-pack")) !== null;
-  if (!(await inPack())) return false;
+  if ((await card.locator("..").getAttribute("data-stack")) !== "pack") return false;
   const stack = page.locator(
     '#hand > .card-frame[data-pack="closed"]:not([hidden]) > .card',
   );
   if (await stack.count()) {
     await stack.first().click({ position: await visibleSpot(stack.first()) });
+    if (await card.getAttribute("data-locked") === "true") {
+      await card.waitFor();
+      return true;
+    }
     // A resident's lone card turns over at the first tap, and is chosen.
     await page.waitForFunction((id) => {
       const card = document.querySelector(`#hand [data-card="${id}"]`);
@@ -131,13 +135,8 @@ export async function openPack(page, id) {
     // The hand rises and the cards rise into the row (460 ms, 350 ms apart).
     await page.waitForTimeout(900);
   }
-  // The row is raised and the card is in it: a tap chooses it and its one
-  // button reveals it. A locked box reads data-unrevealed "false" yet is
-  // still face down to the pack (app.mjs draws it as the lock).
-  if (
-    (await card.getAttribute("data-unrevealed")) === "true" ||
-    (await card.getAttribute("data-locked")) === "true"
-  ) {
+  if (!(await inPack())) return false;
+  if ((await card.getAttribute("data-unrevealed")) === "true") {
     await card.scrollIntoViewIfNeeded();
     await card.click({ position: await visibleSpot(card) });
     await page.locator(`#card-actions [data-open-box="${id}"]`).click();

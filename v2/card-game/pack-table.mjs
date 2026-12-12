@@ -1,4 +1,3 @@
-import { entryDelays, riseIn } from "./card-entry.mjs";
 import { cuePackOpening, finishCardReveal } from "./card-reveal.mjs";
 import { cardPlay } from "./cards.mjs";
 import { transitionOpenPack } from "./hand-state.mjs";
@@ -14,7 +13,7 @@ export function createPackTable({
   hand, announcement, reducedMotion, sfx,
   getWorld, getSelected, isQuestOpen, isSaveBlocked, isPipPrelude, isTitleShowing,
   placeHere, questEntry, isResidentOffer, cardIsCovered,
-  shownHeld, stackEdges, handCard, rememberCards, render, uncover,
+  shownHeld, stackEdges, rememberCards, render, uncover,
   revealHandCard, onOpenPack,
 }) {
   // Locks share the pile and fan, but never enter the queue of cards to turn.
@@ -59,20 +58,17 @@ export function createPackTable({
   function applyPackFrame(frame, id) {
     const part = pack.frameFor(id),
       button = frame.querySelector(".card");
+    if (!part && !locks.includes(id)) return;
+    frame.dataset.stack = "pack";
     if (!part) {
-      delete frame.dataset.pack;
-      if (locks.includes(id)) frame.hidden = pack.state === "closed";
+      frame.hidden = pack.state === "closed";
       return;
     }
     frame.dataset.pack = pack.state === "closed" ? "closed" : "open";
     frame.hidden = !part.shown;
-    frame
-      .querySelectorAll(":scope > .place-edge")
-      .forEach((edge) => edge.remove());
     if (part.top) {
-      stackEdges(frame, part.under + locks.length);
+      stackEdges(frame, part.under + locks.length, undefined, locks.length > 0);
       if (locks.length) {
-        frame.querySelector(":scope > .place-edge").classList.add("locked-edge");
         const count = part.under + 1;
         button.setAttribute("aria-label",
           `${count} new ${count === 1 ? "card" : "cards"}, ${locks.length} locked. Select to fan out.`);
@@ -126,12 +122,6 @@ export function createPackTable({
   function openPack() {
     if (!pack.open()) return;
     onOpenPack(transitionOpenPack());
-    const frames = row()
-      .map((id) => handCard(id)?.closest(".card-frame"))
-      .filter((frame) => frame && !frame.hidden);
-    entryDelays(frames.length).forEach((delay, i) => {
-      if (i) riseIn(frames[i], { delay, reduced: reducedMotion.matches });
-    });
     if (!reducedMotion.matches) sfx.card("slide", pack.ids.length);
     revealHandCard(cuePackOpening(hand, reducedMotion.matches) ?? pack.ids[0]);
   }

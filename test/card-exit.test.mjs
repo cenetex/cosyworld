@@ -46,6 +46,13 @@ describe("card exit", () => {
     ).toEqual([]);
   });
 
+  it("folds re-tucked cards once and keeps hidden handovers in the exit list", () => {
+    const before = [frame("way"), frame("lamp", { holder: "vale" })], folding = [];
+    const after = [frame("way", { hidden: true }), frame("lamp", { holder: "moth", hidden: true })];
+    expect(ids(leavingFrames(before, after, folding))).toEqual(["lamp"]);
+    expect(ids(folding)).toEqual(["way"]);
+  });
+
   it("drops only the first few of a whole hand left behind", () => {
     const before = Array.from({ length: 12 }, (_, i) => frame(`card${i}`));
     expect(leavingFrames(before, [])).toHaveLength(EXIT_MAX);

@@ -470,7 +470,12 @@ export function createActionPanel({
       ? inspectClosedCards(world, chosen, coveredPick, cardIsCovered, known)
       : null;
     const openingBox = lockShown?.reveal;
-    const only = lockShown?.accept ?? (rested || closed ? null : ready[0]);
+    const questShown = !packAsk && !selected.length && !rested && !coveredPick ? pickedQuest() : null;
+    const questAction = pickedQuestAction(
+      questShown, questShown ? legalActions(world) : [], world.revision, abandonQuest,
+    );
+    const requestTalk = questShown?.unheard && questAction?.action.kind === "talk";
+    const only = requestTalk ? questAction.action : lockShown?.accept ?? (rested || closed ? null : ready[0]);
     const clientText = packAsk
       ? packAsk.text
       : !rested &&
@@ -515,7 +520,6 @@ export function createActionPanel({
     const heading = document.querySelector(".action-beat-heading"),
       actor = currentActor(world),
       name = nameOf(actor),
-      questShown = !packAsk && !selected.length && !rested && !coveredPick ? pickedQuest() : null,
       refused = only ? shownText(refusedPlay(only)) : "",
       reason = only?.kind === "threaten"
         ? priorRefusal(world, actor, { ...only, kind: "ask" })
@@ -523,9 +527,9 @@ export function createActionPanel({
       sentence = shownText(lockShown
         ? lockShown.text
         : questShown
-          ? questShown.offer
+          ? refused || (questShown.offer
             ? offerWords(questShown, known)
-            : shownQuestCaption(questShown, false)
+            : shownQuestCaption(questShown, false))
           : (
               // A blocked play's reason is the card's own words.
               refused || reason || (only && playText(only)) ||
@@ -634,9 +638,6 @@ export function createActionPanel({
       row.append(reveal);
     }
     const picked = questShown;
-    const questAction = pickedQuestAction(
-      picked, picked ? legalActions(world) : [], revision, abandonQuest,
-    );
     if (abandonQuest !== questAction?.confirmKey) abandonQuest = null;
     if (questAction && !row.childElementCount) {
       const { action, label, confirmKey } = questAction;
@@ -773,7 +774,7 @@ export function createActionPanel({
             ? shownText(packAsk.label)
             : button.dataset.stow
               ? "Stow"
-              : actionTapVerb(only, label),
+              : requestTalk ? questAction.tap : actionTapVerb(only, label),
         only?.label === "Wake" ? sentence : label,
       );
     } else if (lockShown?.accept) {
@@ -783,7 +784,7 @@ export function createActionPanel({
         label,
         lockShown.curse ? label : shownText(`${label}. ${lockShown.acceptText}`),
       );
-    } else if (questShown && row.childElementCount === 1) {
+    } else if (questShown && !requestTalk && row.childElementCount === 1) {
       cardTapHint(row.firstElementChild, shownText(questAction?.tap));
     } else if (
       sentence &&

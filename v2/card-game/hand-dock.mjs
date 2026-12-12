@@ -53,7 +53,7 @@ export function createHandDock({
     const neighbor = (owner
       ? hand.querySelector(`[data-card="${owner}"]`)?.closest(".card-frame")
       : hand.querySelector(`.want-frame[data-holder="${id}"]:not([hidden])`)) ?? nextFrame;
-    const inset = el => el.dataset.layers ? parseFloat(getComputedStyle(el).marginLeft) || 0 : 0;
+    const inset = el => el.dataset.layers ? Math.max(0, parseFloat(getComputedStyle(el).marginLeft) || 0) : 0;
     let left = frame.offsetLeft - hand.offsetLeft - inset(frame);
     let right = frame.offsetLeft - hand.offsetLeft + frame.offsetWidth;
     if (neighbor && !neighbor.hidden) {
@@ -78,22 +78,28 @@ export function createHandDock({
   function fanHand() {
     const shown = [...hand.children].filter((frame) => !frame.hidden);
     const holders = new Set(shown.filter(sideQuest).map(f => f.dataset.holder));
+    const narrow = shown.map(narrowFrame);
+    const overlap = i => {
+      if (i > 0 && sideQuest(shown[i]) && !narrow[i - 1]) return "var(--quest-overlap)";
+      return narrow[i] || narrow[i - 1] ? "0px" : null;
+    };
     shown.forEach((frame, i) => {
       const owner = frame.querySelector(":scope > .card[data-card]")?.dataset.card;
-      if (owner && holders.has(owner)) frame.dataset.questOwner = "true";
-      else delete frame.dataset.questOwner;
+      if (owner && holders.has(owner)) {
+        if (!frame.dataset.questOwner) frame.dataset.questOwner = "true";
+      } else if (frame.dataset.questOwner) delete frame.dataset.questOwner;
       setStyle(frame.style, "--fan-at", String(i - (shown.length - 1) / 2));
-      setStyle(frame.style, "--frame-overlap", narrowFrame(frame) || narrowFrame(shown[i - 1]) ? "0px" : null);
+      setStyle(frame.style, "--frame-overlap", overlap(i));
       const levelEdge = shown[i + 1]?.querySelector(":scope > .quest-fold:not([hidden], :empty)");
       setStyle(frame.style, "--next-level-edge", levelEdge ? "10px" : null);
-      setStyle(frame.style, "--next-frame-overlap", narrowFrame(frame) || narrowFrame(shown[i + 1]) ? "0px" : null);
+      setStyle(frame.style, "--next-frame-overlap", overlap(i + 1));
     });
+    return { shown, narrow };
   }
   // Leave enough room for a name before the hand starts scrolling.
   // Oversized hands can still scroll.
-  function fitRestingHand() {
+  function fitRestingHand({ shown, narrow }) {
     const rootStyle = root.style;
-    const shown = [...hand.children].filter((frame) => !frame.hidden);
     if (!wideLayout.matches || !shown.length) {
       setStyle(rootStyle, "--resting-hand-fit", null);
       setStyle(rootStyle, "--resting-fan-overlap", null);
@@ -102,13 +108,17 @@ export function createHandDock({
     const handStyle = getComputedStyle(hand),
       padding =
         parseFloat(handStyle.paddingLeft) + parseFloat(handStyle.paddingRight),
-      cards = shown.reduce((sum, frame) => sum + frame.offsetWidth, 0),
-      gaps = shown.slice(1).filter((frame, i) => !narrowFrame(frame) && !narrowFrame(shown[i])).length,
+      cards = shown.reduce((sum, frame) => {
+        if (!sideQuest(frame)) return sum + frame.offsetWidth;
+        const style = getComputedStyle(frame);
+        return sum + frame.offsetWidth + (parseFloat(style.marginLeft) || 0) + (parseFloat(style.marginRight) || 0);
+      }, 0),
+      gaps = narrow.slice(1).filter((small, i) => !small && !narrow[i]).length,
       overlap = Math.max(...shown.map(frame => frame.offsetHeight)) * 0.14,
       room = Math.max(innerWidth - 540, shown[0].offsetWidth * 2),
       natural = cards - gaps * overlap + padding + 14,
       width = Math.min(natural, room),
-      limit = Math.max(0, Math.min(...shown.filter(frame => !narrowFrame(frame)).map(frame => frame.offsetWidth)) - 96);
+      limit = Math.max(0, Math.min(...shown.filter((_, i) => !narrow[i]).map(frame => frame.offsetWidth)) - 96);
     setStyle(rootStyle, "--resting-hand-fit", `${Math.ceil(width)}px`);
     setStyle(
       rootStyle,
@@ -131,9 +141,9 @@ export function createHandDock({
   }
   // Fade only the hand's edges that hide more cards.
   function updateHandEdges() {
-    fanHand();
-    fitRestingHand();
-    const first = hand.querySelector(".card-frame:not([hidden])");
+    const row = fanHand();
+    fitRestingHand(row);
+    const first = row.shown[0];
     // Scroll snapping rests the first card at its padded start, not at zero.
     cachedStart = first
       ? first.offsetLeft -
@@ -226,5 +236,5 @@ export function createHandDock({
       }
     }
   });
-  return { revealHandCard, fanHand, updateHandEdges };
+  return { revealHandCard, fanHand, updateHandEdges, syncHandFade };
 }

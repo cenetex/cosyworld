@@ -4,7 +4,7 @@ import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { enableMotives } from "../card-game/motives.mjs";
 import { profiles } from "../card-game/memory.mjs";
-import { readyActionButton, selectCard, settleHand, visibleSpot } from "./card-browser-helpers.mjs";
+import { selectCard, settleHand, visibleSpot } from "./card-browser-helpers.mjs";
 
 const shots = process.env.COSYWORLD_HAND_SHOTS;
 const fixture = enableMotives(createWorld());
@@ -58,9 +58,7 @@ try {
     });
     await selectCard(page, "greek-provisions");
     await selectCard(page, "greek-ship");
-    const drop = page.locator('#card-actions [data-action="drop"]');
-    if ((await drop.getAttribute("data-revealing")) === "true") await drop.click();
-    await readyActionButton(page, "drop").click();
+    await page.locator('#card-actions [data-action="drop"][data-revealing="false"]').click();
     await page.waitForFunction(
       (key) => JSON.parse(localStorage.getItem(key)).items["greek-provisions"].holder === "greek-ship",
       key,
