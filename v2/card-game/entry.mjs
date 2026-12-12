@@ -48,7 +48,7 @@ try {
   } catch {}
   const invited = (() => {
     try {
-      return Boolean(sessionStorage.getItem(INVITE_KEY));
+      return Boolean(sessionStorage.getItem(INVITE_KEY) || sessionStorage.getItem("cosyworld.menu"));
     } catch {
       return false;
     }
@@ -56,7 +56,7 @@ try {
   if (locked) {
     // The lock stays until a known passkey signs in and the page reloads.
     arrivePage();
-  } else if (resume?.world) {
+  } else if (resume?.world && account?.authenticated !== false) {
     location.replace(`/?world=${encodeURIComponent(resume.world)}`);
     redirecting = true;
   } else {

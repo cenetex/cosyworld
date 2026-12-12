@@ -10,23 +10,13 @@ import { avatarImage } from "./scarves.mjs";
 import { levelTier, romanLevel } from "./rarity.mjs";
 import { cachedWorldTier, tintByTier, worldLevel } from "./world-level.mjs";
 
-// ☰ lists the passkey's worlds, each with the avatars that have entered it
-// and "+" for an open seat, then + New world. A chosen avatar and its
-// action are a beat in front of the dialogue (#1877).
+// Existing private worlds and their invitations stay available below the lobby.
 const $ = (id) => document.getElementById(id);
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
-}
-function act(label, run, id) {
-  const button = el("button", "avatar-act", label);
-  button.type = "button";
-  button.dataset.keepMenu = "true";
-  if (id) button.id = id;
-  button.onclick = guard(run);
-  return button;
 }
 // A seat's action runs once at a time; a failure reads on ☰'s status text.
 function guard(run) {
@@ -138,7 +128,10 @@ export function worldSlots({
   invite = null,
   unlocked = null,
 }) {
-  if (!shared) return { slots: [], deck: [], locked: [], canCreate: false };
+  if (!shared) return { slots: [], deck: [], locked: [] };
+  // Managed sessions have no user-assigned seats or owner controls.
+  rows = rows.filter((row) => !row.mode);
+  if (invite?.mode) invite = null;
   const slots = [];
   const sharedSlot = (row, held = row.held || [], from = row) => ({
     key: row.id,
@@ -168,7 +161,7 @@ export function worldSlots({
     row.full = held.every(Boolean);
     slots.push({ ...sharedSlot(row, held, invite), invite: true });
   }
-  if (here.place.shared) {
+  if (here.place.shared && !here.state?.mode) {
     const at = slots.findIndex((slot) => slot.shared === here.place.shared);
     const found = at < 0 ? null : slots.splice(at, 1)[0];
     slots.unshift({
@@ -196,22 +189,12 @@ export function worldSlots({
   const cast = byInitial(humanAvatars);
   const deck = cast.filter((a) => !placed.has(a.id) && found(a));
   const locked = cast.filter((a) => !found(a));
-  const used = slots.filter((slot) => slot.owner);
-  return {
-    slots,
-    deck,
-    locked,
-    canCreate: used.length < 8,
-  };
+  return { slots, deck, locked };
 }
 
-// Where one of your found avatars can go from `from`, its slot or null for
-// the deck: the deck, another slot whose seat for it is free, and + New
-// world while a slot is free. In a slot with another of yours, that one
-// stays there as a resident (owner, 2026-11-03).
-export function targetsFor(avatar, from, { slots, canCreate, locked = [] }) {
+export function targetsFor(avatar, from, { slots, locked = [] }) {
   if (locked.some((a) => a.id === avatar.id))
-    return { deck: false, worlds: [], create: false };
+    return { deck: false, worlds: [] };
   return {
     deck: Boolean(from),
     worlds: slots
@@ -223,7 +206,6 @@ export function targetsFor(avatar, from, { slots, canCreate, locked = [] }) {
           slot.seats?.find((seat) => seat.id === avatar.id)?.kind === "resident",
       )
       .map((slot) => slot.key),
-    create: canCreate,
   };
 }
 
@@ -232,10 +214,13 @@ export function installAvatarMenu({
   session,
   getWorld,
   allowShared,
+  onAccount = () => {},
   stopSaving = () => {},
   actionBeat = { show() {}, clear() {} },
 }) {
-  const box = el("div", "world-slots");
+  const box = el("details", "world-slots");
+  box.open = Boolean(session && !session.state.mode) || Boolean(stored(INVITE_KEY));
+  const summary = el("summary", "private-label", "Private saves · Unranked");
   box.setAttribute("aria-label", "Your worlds");
   const status = el("p", "avatar-status");
   status.id = "avatar-status";
@@ -294,14 +279,6 @@ export function installAvatarMenu({
     queueTitleIntro(slot.shared);
     await leavePage(() => (location.href = sharedLink(slot.shared)));
   };
-  // A new world hides the next avatar this passkey has not found.
-  async function create(avatar) {
-    const made = await request("/card-game/shared/worlds", {
-      avatar: avatar.id,
-    });
-    queueTitleIntro(made.id);
-    await leavePage(() => (location.href = sharedLink(made.id)));
-  }
   // The chosen seat's action: Leave for yours, the owner's Free for
   // another's once armed, or Nudge for a player in the same room.
   function seatAction(slot, seat) {
@@ -338,7 +315,7 @@ export function installAvatarMenu({
     }
     if (seat.kind !== "you") return {};
     // Leave frees the seat and keeps the avatar's level and binding, so it
-    // is in no world until + New world or a move.
+    // is in no world until a move.
     const leaveSeat = async () => {
       await leave(slot);
       if (slot.current) return leaveHere();
@@ -391,11 +368,7 @@ export function installAvatarMenu({
     status.textContent = "";
     render();
   }
-  // Your avatars under the worlds (owner, 2026-11-02): each one found,
-  // face up in R·A·T·V·M·I·C·S order, in colour while free for + New world
-  // and grey while in a world, then a card back for each still to find
-  // (#1936), with no hint of where they are. A tap on a free one chooses it
-  // for + New world; on a placed one it acts as its seat's portrait.
+  // A free portrait can still move into an existing private game.
   function castRow(view) {
     const row = el("ul", "slot-seats slot-cast");
     const found = byInitial(humanAvatars).filter(
@@ -549,6 +522,8 @@ export function installAvatarMenu({
       invite,
       unlocked,
     });
+    box.hidden = !view.slots.length;
+    if (box.hidden) return;
     // With nothing tapped, the card is the avatar being played, else the
     // first of yours in a world.
     const mine =
@@ -559,7 +534,7 @@ export function installAvatarMenu({
     const key = JSON.stringify([view, shown, Boolean(chosen), armed]);
     if (key === drawn) return;
     drawn = key;
-    box.replaceChildren();
+    box.replaceChildren(summary);
     // A world: its name, a portrait per avatar that has entered it, in
     // colour while online, then "+" while a seat is open (owner, 2026-11-01).
     for (const slot of view.slots) {
@@ -588,18 +563,6 @@ export function installAvatarMenu({
         seats.append(openSeat(slot, view, shown));
       row.append(title, seats);
       box.append(row);
-    }
-    // A new world hides the next avatar, for the card's avatar when it is in
-    // no world, else the first in no world.
-    const avatar =
-      view.deck.find((a) => a.id === shown?.id) || view.deck[0] || null;
-    const fresh =
-      avatar && view.canCreate
-        ? act("+ New world", () => create(avatar), "avatar-new-world")
-        : null;
-    if (fresh) {
-      fresh.classList.add("slot-new");
-      box.append(fresh);
     }
     box.append(castRow(view));
     if (chosen) {
@@ -632,24 +595,27 @@ export function installAvatarMenu({
       arrived && session && arrived === here().actor
         ? { id: arrived, slot: session.id }
         : null;
+    const missedSeat = arrived === "worlds";
     arrived = null;
     armed = false;
     status.textContent = result;
     result = "";
     redraw();
-    load(stored(INVITE_KEY));
+    load(stored(INVITE_KEY), missedSeat);
   });
   // Signed in, the slots are the account's shared worlds. Without the
   // server the menu keeps what it has.
-  async function load(inviteId) {
+  async function load(inviteId, missedSeat) {
     const generation = ++loadGeneration;
     const current = () =>
       generation === loadGeneration && menu.matches(":popover-open");
     try {
       if (!allowShared()) return;
-      const account = await request("/auth/account");
+      const account = await request("/auth/account").catch(() => null);
       if (!current()) return;
+      if (!account) return onAccount(null, current, false);
       shared = Boolean(session || account.authenticated);
+      onAccount(shared, current, missedSeat);
       if (!shared) return;
       const list = await request("/card-game/shared/worlds");
       if (!current()) return;
@@ -660,7 +626,9 @@ export function installAvatarMenu({
         return stored(INVITE_KEY, null);
       const view = await request(`/card-game/shared/worlds/${inviteId}`);
       if (!current()) return;
+      if (view.mode) return stored(INVITE_KEY, null);
       invite = { ...view, id: inviteId };
+      box.open = true;
       status.textContent = "Tap + there to bring an avatar in.";
     } catch (error) {
       // A link to a world nobody is in any more says it has closed.

@@ -5,7 +5,6 @@ import { passkeyNotice } from "./privacy.mjs";
 import { createSharedSync } from "./shared-sync.mjs";
 import roster from "./shared-cast.json" with { type: "json" };
 import { worldNameOf } from "./world-name.mjs";
-import { signedEnvelopes } from "./signed-words.mjs";
 import { INVITE_KEY, PLAYING_KEY } from "./avatar-world.mjs";
 import { profiles, isLegacyElysiumLine, nativeDisclosure } from "./rules.mjs";
 import { isDuplicateRefusal } from "./presentation.mjs";
@@ -128,8 +127,8 @@ async function authenticate(next, closable) {
   const account = await request("/auth/account");
   if (account.authenticated) return next();
   const box = panel(
-    "Join the reflected shore",
-    "A passkey keeps your avatar and your worlds together.",
+    "Play with a passkey",
+    "Your local game stays on this device. Ranked play starts on this server.",
     closable,
   );
   // The notice comes before the buttons, so it is read before a passkey is made.
@@ -187,7 +186,10 @@ export async function connectSharedWorld(id) {
       // world's seats to bring an avatar to (avatar-menu.mjs, #1877).
       if (!value.actor) {
         try {
-          sessionStorage.setItem(INVITE_KEY, id);
+          if (value.mode) {
+            sessionStorage.removeItem(INVITE_KEY);
+            sessionStorage.setItem("cosyworld.menu", "worlds");
+          } else sessionStorage.setItem(INVITE_KEY, id);
           const playing = JSON.parse(localStorage.getItem(PLAYING_KEY));
           if (playing?.world === id) localStorage.removeItem(PLAYING_KEY);
         } catch {}
@@ -334,44 +336,23 @@ export async function connectSharedWorld(id) {
     },
   };
 }
-export function installSharedControls({
-  session,
-  saveSlot,
-  getSave,
-  getWorld = () => null,
-}) {
+export function signInForLobby() {
   ensureSharedStyle();
-  const share = button("Share", async () => {
-    if (session) return showLink(session.id, worldNameOf(session.state.world));
-    const name = worldNameOf(getWorld());
-    await authenticate(async () => {
-      const box = panel(
-        name ? `Share ${name}` : "Share this world",
-        "Friends will join this exact world. Its places, people, belongings, quests, and progress stay together.",
-      );
-      box.append(
-        button("Share this world", async () => {
-          const save = getSave();
-          const created = await request("/card-game/shared/worlds", {
-            save,
-            signed: signedEnvelopes(),
-            avatar: getWorld()?.playerActorId || "vale",
-            move: true,
-          });
-          // The avatar's local world moved online; keep it as a backup.
-          try {
-            if (saveSlot) {
-              localStorage.setItem(`${saveSlot}.bak`, save);
-              localStorage.removeItem(saveSlot);
-            }
-          } catch {}
-          location.href = worldLink(created.id);
-        }),
-      );
-    }, true);
-  });
-  share.id = "shared-worlds-button";
-  document.querySelector(".top-actions").prepend(share);
+  return authenticate(() => {
+    sessionStorage.setItem("cosyworld.menu", "1");
+    location.reload();
+  }, true);
+}
+export function installSharedControls({ session }) {
+  ensureSharedStyle();
+  // Only old private tables have invitations. Ranked rooms use matchmaking.
+  if (session && !session.state.mode) {
+    const share = button("Invite", () =>
+      showLink(session.id, worldNameOf(session.state.world)),
+    );
+    share.id = "shared-worlds-button";
+    document.querySelector(".top-actions").prepend(share);
+  }
   if (!session) return;
   const roomStatus = node("div", undefined, "shared-room-status");
   roomStatus.id = "shared-room-status";
@@ -388,6 +369,7 @@ export function installSharedControls({
         await session.command({ op: "leave" });
       } catch {}
       await request("/auth/logout", {});
+      try { localStorage.removeItem(PLAYING_KEY); } catch {}
       location.href = "/";
     }),
   );
