@@ -314,6 +314,8 @@ function readPlan(s, actor) {
 function optionalTrip(s, actor, want, actions) {
   const to = want.step.at;
   const partner = want.target;
+  if (dwelling(s, actor) || held(s, actor) || resting(s, actor) ||
+      walksHome(s, actor) || walksHome(s, partner)) return null;
   if (s.actors[actor].place === to || controlledByHuman(s, partner) || awayAvatar(s, partner) ||
       escortBlocksMove(s, actor, to)) return null;
   for (const id of [actor, partner]) {
