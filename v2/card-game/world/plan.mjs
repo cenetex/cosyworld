@@ -86,6 +86,7 @@ import {
   withPlanningReads,
 } from "./legal-actions.mjs";
 import {
+  getPlanRanker,
   rankAction,
   rankerFor,
   recordRankerTelemetry,
@@ -202,7 +203,9 @@ function readPlan(s, actor) {
       : stepToward(s, actor, leg.place).action;
     if (step && (step.kind !== "move" || !escortBlocksMove(s, actor, step.target))) return { action: step };
   }
-  const weights = rankerFor(s, actor);
+  const hook = getPlanRanker();
+  const social = typeof hook?.socialPrior === "function";
+  const weights = social ? null : rankerFor(s, actor);
   if (weights) {
     const canRoam =
       controlledByHuman(s, actor) ||
@@ -218,7 +221,7 @@ function readPlan(s, actor) {
         holdFor?.kind === "item" &&
         holdFor.step?.verb === "give" &&
         ((["drop", "give"].includes(a.kind) && a.item === holdFor.target && a.target !== holdFor.step.to) ||
-          (a.kind === "trade" && a.give === holdFor.target))
+          (a.kind === "trade" && a.item === holdFor.target))
       )
         return false;
       if (["drop", "trade"].includes(a.kind) && (heldCrown(s, actor, a.item ?? a.give) || crownCarried(s, actor, a.item ?? a.give))) return false;
@@ -272,16 +275,33 @@ function readPlan(s, actor) {
   const actions = plannedActions(s, actor);
   const selected = wantPlan(s, actor, actions);
   if (levelReturnHome(s, actor)) return selected;
+  const usePrior = social && !controlledByHuman(s, actor) && !awayAvatar(s, actor) &&
+    !standoffFor(s, actor) && !(s.peaceUntil[actor] > s.turn) &&
+    (!hook.filter || hook.filter(s, actor));
+  const delivering = usePrior && selected.action.kind === "give" &&
+    officeWant?.step?.verb === "give" && matchesWantedItem(officeWant, selected.action.item) &&
+    selected.action.target === officeWant.step.to;
+  if (delivering && !hook.shadow) return selected;
+  const spare = (a) => !["trade", "give"].includes(a.kind) ||
+    (!needed(s, actor, a.item) && !keepReason(s, actor, a.item) &&
+      !heldCrown(s, actor, a.item) && !crownCarried(s, actor, a.item));
   return reconsiderPlan(
     s,
     actor,
     selected,
-    actions.filter(
-      (a) =>
-        a.key === selected.action.key ||
-        !["trade", "give"].includes(a.kind) ||
-        (!needed(s, actor, a.item) && !keepReason(s, actor, a.item) && !heldCrown(s, actor, a.item) && !crownCarried(s, actor, a.item)),
-    ),
+    actions.filter((a) => a.key === selected.action.key || spare(a)),
+    usePrior && !delivering ? {
+      ...hook,
+      eligible: (a) => {
+        if (priorRefusal(s, actor, a)) return false;
+        if (a.item && isProtectedItem(s, a.item)) return false;
+        if (a.receive && isProtectedItem(s, a.receive)) return false;
+        const acquire = a.kind === "ask" ? a.item : a.receive;
+        if (acquire && (heldCrown(s, a.target, acquire) ||
+          (crownCarried(s, a.target, acquire) && !claimsOffice(s, actor, acquire)))) return false;
+        return a.key !== selected.action.key || spare(a);
+      },
+    } : null,
   );
 }
 const unspent = (actor, a) =>
