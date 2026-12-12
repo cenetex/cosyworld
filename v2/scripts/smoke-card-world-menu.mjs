@@ -16,6 +16,21 @@ import { createWorld, encodeSave } from "../card-game/world.mjs";
 // from its state, another as this browser last saw it.
 const installUrl = "https://discord.com/oauth2/authorize?client_id=123456789012345678";
 const installText = "To create a new world, install the app on your Discord server.";
+async function checkInstall(menu) {
+  const install = menu.getByRole("link", { name: installText, exact: true });
+  assert.equal((await install.innerText()).trim(), "Add to Discord");
+  assert.equal(await install.getAttribute("href"), installUrl);
+  assert.equal(await install.getAttribute("aria-label"), installText);
+  assert.equal(await install.getAttribute("title"), installText);
+}
+
+async function checkRanks(menu, count) {
+  const rows = menu.locator(".lobby-score");
+  assert.equal(await rows.count(), count);
+  assert(await rows.evaluateAll((scores) => scores.every((row) => row.querySelector("img"))));
+  assert.doesNotMatch(await menu.innerText(), /Your world|Playing locally · Unranked/i);
+}
+
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
@@ -191,10 +206,9 @@ try {
       if (name === "all-found-left") await menu.locator(".private-label").click();
       const seen = await page.evaluate(geometry);
       if (!state.worlds) {
-        await page.locator("#lobby-sign-in").waitFor();
-        assert.match(await menu.innerText(), /Unranked/);
-        const install = menu.getByRole("link", { name: installText, exact: true });
-        assert.equal(await install.getAttribute("href"), installUrl);
+        assert.equal((await page.locator("#lobby-sign-in").innerText()).trim(), "Sign in");
+        await checkInstall(menu);
+        assert.doesNotMatch(await menu.innerText(), /Playing locally · Unranked/);
         assert.equal(seen.slots, 0, `${name}: no world UI signed out`);
         assert.equal(seen.cast.length, 0);
         assert.equal(seen.newWorld, false);
@@ -315,7 +329,7 @@ try {
     }
   }
   console.log(
-    "World menu: unranked signed out; signed in, a centred seat-sized + and your avatars face up (grey in a world) before card backs, and each world edged in its tier, at 390 and 1440.",
+    "Discord links, ranked menus and private saves passed at 390 and 1440.",
   );
 } finally {
   await browser.close();
@@ -357,6 +371,7 @@ async function checkManagedLobby(width, height) {
     const body = route.request().postDataJSON();
     posts.push(body);
     const id = body.mode === "solo" ? "solo" : body.world;
+    if (id === "solo") data.solo = { id, actor: "vale" };
     if (id === room.id) {
       data.seats = [{ id, actor: "rue", seed: room.seed, expiresAt }];
       data.worlds.you = data.worlds.top[0];
@@ -386,34 +401,40 @@ async function checkManagedLobby(width, height) {
     await worlds.waitFor();
     assert.equal(reads.at(-1), id);
     assert.equal(await menu.locator(".seat-open, #shared-worlds-button").count(), 0);
-    assert.equal(await menu.locator(".lobby-install").getAttribute("href"), installUrl);
+    await checkInstall(menu);
     assert.doesNotMatch(await menu.locator(".lobby-board").innerText(), /Blue Lanterns|Kitchen|Cloud Garden/);
   };
   await page.locator("#toolbar-menu-button").click();
   await menu.locator(".lobby-score").first().waitFor();
-  assert.equal(await menu.locator(".lobby-score").count(), 5);
+  await checkRanks(menu, 5);
+  assert.equal((await play.innerText()).trim(), "Play solo");
   await menu.screenshot({ path: "output/card-lobby-global-" + width + ".png" });
-  assert.match(await menu.locator("[data-mine]").innerText(), /#12/);
+  const myRank = menu.locator(".lobby-score[data-mine] .lobby-rank");
+  assert.equal((await myRank.innerText()).trim(), "12");
   assert.doesNotMatch(await menu.innerText(), /secret|New world/);
   assert.equal(await menu.locator(".world-slot, .seat-open, #shared-worlds-button").count(), 0);
   await menu.locator(".lobby-score").first().click();
   await page.locator("#lobby-worlds").click();
-  assert.equal(await menu.locator(".lobby-score").count(), 3);
+  await checkRanks(menu, 3);
   await menu.locator(".lobby-score").first().click();
   assert.equal(await play.count(), 0);
-  assert.match(await menu.innerText(), /\/who/);
+  assert.doesNotMatch(await menu.innerText(), /\/who|24 hours/);
   assert.doesNotMatch(await menu.innerText(), /Blue Lanterns|Kitchen|Cloud Garden/);
-  assert.equal(await menu.locator(".lobby-install").innerText(), installText);
+  await checkInstall(menu);
   await menu.screenshot({ path: "output/card-lobby-worlds-" + width + ".png" });
+  await menu.locator("#lobby-help").click();
+  assert.match(await menu.innerText(), /\/who/);
+  assert.match(await menu.innerText(), /24 hours/);
   await openLink("full");
   assert.match(await menu.innerText(), /The Kitchen/);
-  assert.match(await menu.innerText(), /is full/);
+  assert.match(await menu.innerText(), /\bFull\b/);
   assert.equal(await play.count(), 0);
   await openLink("room");
   assert.match(await menu.innerText(), /Blue Lanterns/);
   assert.equal(await menu.evaluate((m) => m.scrollWidth <= m.clientWidth), true);
-  assert.deepEqual(await choices.locator("option").allTextContents(), ["Automatic character", "Vale", "Rue"]);
+  assert.deepEqual(await choices.locator("option").allTextContents(), ["Auto", "Vale", "Rue"]);
   await menu.screenshot({ path: "output/card-lobby-discord-" + width + ".png" });
+  assert.equal((await play.innerText()).trim(), "Join");
   await choices.selectOption("rue");
   assert.deepEqual(posts, []);
   await play.click();
@@ -422,8 +443,11 @@ async function checkManagedLobby(width, height) {
   await page.locator("#toolbar-menu-button").click();
   await worlds.waitFor();
   assert.equal(await choices.count(), 0);
-  assert.equal(await play.innerText(), "Resume as Rue");
-  assert.match(await menu.innerText(), /24h seat ends/);
+  assert.equal((await play.innerText()).trim(), "Resume");
+  assert.equal((await myRank.innerText()).trim(), "1");
+  assert.equal((await menu.locator("#lobby-local").innerText()).trim(), "Local");
+  assert.match(await menu.innerText(), /\b(?:24h|23h \d{1,2}m)\b/);
+  assert.doesNotMatch(await menu.innerText(), /Your world|24h seat ends/i);
   await play.click();
   assert.equal(await menu.isVisible(), false);
   await page.locator("#toolbar-menu-button").click();
@@ -431,15 +455,17 @@ async function checkManagedLobby(width, height) {
   await play.click();
   await page.waitForURL(origin + "/?world=solo");
   assert.deepEqual(posts[1], { mode: "solo" });
-  await page.locator("#toolbar-menu-button").waitFor();
+  await page.locator("#toolbar-menu-button").click();
+  await menu.locator('#lobby-global[aria-pressed="true"]').waitFor();
+  assert.equal((await play.innerText()).trim(), "Resume solo");
   await openLink("expired");
-  assert.match(await menu.innerText(), /unavailable/);
+  assert.match(await menu.innerText(), /Link unavailable/);
   assert.equal(await play.count(), 0, "stale links never open a different room");
   await server.selectOption("room");
-  assert.equal(await play.innerText(), "Resume as Rue");
+  assert.equal((await play.innerText()).trim(), "Resume");
   await openLink("second");
   assert.equal(await server.inputValue(), "second");
-  assert.deepEqual(await choices.locator("option").allTextContents(), ["Automatic character", "Vale"]);
+  assert.deepEqual(await choices.locator("option").allTextContents(), ["Auto", "Vale"]);
   assert.equal(posts.length, 2);
   assert.deepEqual(errors, []);
   await page.close();

@@ -104,9 +104,11 @@ try {
   const host = await open();
   await host.page.goto(origin);
   await host.page.locator("#toolbar-menu-button").click();
-  const install = host.page.getByRole("link", {
-    name: "To create a new world, install the app on your Discord server.", exact: true,
-  });
+  const installText = "To create a new world, install the app on your Discord server.";
+  const install = host.page.getByRole("link", { name: installText, exact: true });
+  assert.equal((await install.innerText()).trim(), "Add to Discord");
+  assert.equal(await install.getAttribute("aria-label"), installText);
+  assert.equal(await install.getAttribute("title"), installText);
   const url = new URL(await install.getAttribute("href"));
   assert.equal(url.origin, "https://discord.com");
   assert.equal(url.searchParams.get("client_id"), application);
@@ -115,6 +117,7 @@ try {
   await host.page.locator('#lobby-worlds[aria-pressed="true"]').waitFor();
   assert.equal(await host.page.locator(".lobby-server").innerText(), serverName);
   assert(!(await host.page.locator(".lobby-board").innerText()).includes(serverName));
+  assert.equal((await host.page.locator("#lobby-play").innerText()).trim(), "Join");
   await host.page.locator("#lobby-play").click();
   await host.page.waitForURL(origin + path);
   await host.page.locator("#toolbar-menu-button").waitFor();
@@ -181,7 +184,12 @@ try {
   assert.equal((await lobby()).seats[0].expiresAt, seat.expiresAt, "reloading cannot extend a claim");
   assert.equal(await page.locator("#avatar-free, #avatar-bring, #shared-worlds-button").count(), 0);
   assert.equal(await page.locator(".lobby-character").count(), 0, "a seat can only resume");
-  assert.match(await page.locator("#lobby-play").innerText(), /^Resume as /);
+  assert.equal((await page.locator("#lobby-play").innerText()).trim(), "Resume");
+  assert.doesNotMatch(await page.locator(".lobby-board").innerText(), /Your world/i);
+  await page.waitForFunction(() => {
+    const rows = [...document.querySelectorAll(".lobby-score")];
+    return rows.length && rows.every((row) => row.querySelector("img")?.naturalWidth > 0);
+  });
   for (const width of [390, 1440]) {
     await page.setViewportSize({width, height: width === 390 ? 844 : 900});
     for (const tab of ["worlds", "global"]) {
