@@ -67,7 +67,10 @@ async function turnAndCollect(page, touch = false) {
   assert.equal(await held.getAttribute("aria-pressed"), "false", "the dealt card waits for a tap");
   await selectCard(page, "vale", { touch });
   if (await questFold(page).isVisible()) await tapCard(questFold(page), { touch });
-  if (!(await held.isVisible())) await tapCard(page.locator('#hand .want-card[data-quest-id="quest:0"]'), { touch });
+  const front = page.locator('#hand .want-card[data-quest-id="quest:0"]');
+  for (let i = 0; i < 2 && !(await held.isVisible()); i++)
+    await tapCard(front, { touch });
+  assert.equal(await front.isVisible(), false, "only the dealt card shows");
   await held.waitFor();
   if ((await held.getAttribute("aria-pressed")) !== "true") await tapCard(held, { touch });
   assert.equal(await held.locator("..").getAttribute("data-holder"), "vale");

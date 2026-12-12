@@ -35,6 +35,8 @@ export function createHandDock({
       if (end - Math.min(left, start) <= hand.clientWidth - margin * 2) {
         left = Math.min(left, start);
         right = end;
+      } else if (!owner && start > left) {
+        right = Math.max(right, Math.min(start + 72, left + hand.clientWidth - margin * 2));
       }
     }
     const target = Math.min(left - margin, Math.max(hand.scrollLeft, right - hand.clientWidth + margin));

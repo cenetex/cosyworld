@@ -684,6 +684,7 @@ export function createHandCards({
     if (id === LISTENER_CARD) el.dataset.ready = String(quest.ready);
     const dreamChoice = quest.choice && quest.dream;
     if (!dreamChoice) el.setAttribute("aria-pressed", String(picked));
+    if (avatarStack(id)?.next) el.setAttribute("aria-description", "Tap again to see the next card in this stack.");
     el.setAttribute(
       "aria-label",
       covered ? "A face-down card" : questLabel(quest, near),
@@ -730,13 +731,11 @@ export function createHandCards({
             ? skipPack()
             : undefined;
       if (getQuestOpen() === id && getShownPhase() === "choosing") {
+        const next = avatarStack(id)?.next;
+        if (next && questEntry(next)) return openQuest(next);
         setQuestOpen(false);
         render();
-      } else {
-        if (avatarStack(id)?.under && !isResidentOffer(id))
-          setAvatarFan("quests");
-        openQuest(id);
-      }
+      } else openQuest(id);
     });
     const frame = node("div", undefined, "card-frame want-frame");
     frame.dataset.want = quest.kind;
@@ -775,7 +774,7 @@ export function createHandCards({
       turnQuest(questFaceKey(quest));
   }
   const questShown = (quest) =>
-    Boolean(quest) && expandedHolders.has(quest.actor);
+    Boolean(quest) && visibleQuests().some(q => avatarStack(entryIdOf(q))?.shown);
   // The folded quest: the card back with a line in its tier colour, which pulses
   // while the quest is new and holds a halo while it is near.
   function syncQuestFold(fold) {
@@ -825,15 +824,12 @@ export function createHandCards({
     fold.addEventListener("click", (event) => {
       event.stopPropagation();
       if (owner) tableView(owner).tap();
-      else {
-        if (visibleQuests().length > 1) setAvatarFan("quests");
-        openQuest();
-      }
+      else openQuest();
     });
     return fold;
   }
   const tableView = (owner) => ({
-    fanned: getQuestOpen() === `offer:${owner}` || expandedHolders.has(owner),
+    fanned: avatarStack(`offer:${owner}`)?.shown,
     art: questArt,
     covered: questCovered,
     known,

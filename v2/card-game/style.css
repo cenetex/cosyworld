@@ -1428,20 +1428,14 @@ body .card.avatar[data-sleeping="true"] .art img {
   filter: brightness(0.6);
 }
 /* A name stays clear of the next card's overlap in the fan. */
-.hand
-  > .card-frame:has(~ .card-frame:not([hidden]))
-  .card
-  :is(.name, .quest-head) {
+.hand > .card-frame:has(~ .card-frame:not([hidden])) .card :is(.name, .quest-head) {
   padding-right: calc(var(--fan-overlap) + 8px);
 }
 .hand
   > .card-frame:has(~ .card-frame:not([hidden])):has(> .card:is([data-hovered="true"], :focus-visible))
   .card
   :is(.name, .quest-head),
-.hand
-  > .card-frame:has(> .card[data-selected="true"])
-  .card
-  :is(.name, .quest-head),
+.hand > .card-frame:has(> .card[data-selected="true"]) .card :is(.name, .quest-head),
 /* A raised quest card lies over the next card. */
 .hand > .card-frame.want-frame[data-raised="true"] .card .quest-head {
   padding-right: 10px;
@@ -1550,7 +1544,9 @@ body .card.want-card[data-near="true"] {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 2px 4px;
-  padding-right: 10px;
+}
+#hand .want-frame[data-raised="false"]:has(~ .card-frame:not([hidden])) .quest-head[data-level-quest] {
+  grid-template-columns: 1fr;
 }
 .quest-head[data-level-quest] > span:first-child { display: contents; }
 .quest-head[data-level-quest] br { display: none; }
@@ -1747,6 +1743,9 @@ body .cast[data-count] {
   }
   .hand {
     --fan-overlap: calc(var(--card-height) * 0.2);
+  }
+  #hand:has(> .card-frame[data-pack="open"]) {
+    --fan-overlap: clamp(0px, var(--card-height) * 2 / 3 - 6.625rem, var(--card-height) * 0.2);
   }
   body .cast {
     top: 54px;

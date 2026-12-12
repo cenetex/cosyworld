@@ -39,6 +39,7 @@ import {
   clearSelection,
   focusedHandCard,
   holdItem,
+  labelProblems,
   readyActionButton,
   selectCard,
   settleHand,
@@ -387,6 +388,18 @@ for (const [width, motion] of [
   );
   assert.ok(shownNames.length >= 1, `${label}: turned cards show their names`);
   await shot("5-all-turned-done");
+  if (width === 390 && motion === "reduce") {
+    const original = page.viewportSize();
+    for (const size of [{ width: 390, height: 688 }, { width: 320, height: 568 }]) {
+      await page.setViewportSize(size);
+      assert.deepEqual(
+        await page.evaluate(labelProblems, { root: "#hand", lines: 3 }),
+        [],
+        `${size.width}×${size.height}: turned pack labels`,
+      );
+    }
+    await page.setViewportSize(original);
+  }
 
   // 6. Done settles the cards back into the hand.
   const before = await handIds(page);

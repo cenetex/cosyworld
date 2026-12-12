@@ -82,7 +82,7 @@ import {
   tarotArtSeen,
   tarotArtKey,
 } from "./quest-card.mjs";
-import { besideOwners, notBehindOwners, questStack, tableOwner, createQuestTable } from "./quest-hand.mjs";
+import { besideOwners, notBehindOwners, questPile, createQuestTable } from "./quest-hand.mjs";
 import { createLandingWorld, newRunSeed } from "./pack-landing.mjs";
 import { beginPipJourney, createPipWorld, pipHeard } from "./pip-landing.mjs";
 import { locationDaylight } from "./daylight.mjs";
@@ -436,7 +436,7 @@ const questEntries = () => {
 const questEntry = (id) => questEntries().find((entry) => entry.id === id);
 const pickedQuest = () => (questOpen && questEntry(questOpen)?.quest) || null;
 const tarotKeys = () => questEntries().map((entry) => entry.id).filter(isTarotKey);
-const ownQuestIds = () => questEntries().map((entry) => entry.id).filter((id) => !isResidentOffer(id) && !pack.has(id));
+let questStack = questPile({ own: [], table: [], expanded: [], selected: [] });
 const withheldTarot = (cards = levelCards(world)) =>
   listenerCardHeld ? (cards.find((card) => card.turnable) ?? cards.findLast((card) => card.face === "down"))?.index : undefined;
 const cardArt = (id) => tableItemArt(world, id, cardIsClosed, elysiumPortrait.drawings);
@@ -1212,23 +1212,7 @@ const roomStack = (id) =>
 // Held things and quests fan beside their avatar.
 function avatarStack(id) {
   const actor = currentActor(world);
-  if (isResidentOffer(id))
-    return {
-      kind: "quest",
-      chosen: questOpen === id,
-      open: false,
-      top: true,
-      under: 0,
-      shown: id === LISTENER_CARD || questOpen === id || Boolean(questEntry(id)?.quest.atCall) ||
-        expandedHolders.has(tableOwner(id, world, actor)),
-    };
-  if (isQuestId(id) || isTarotKey(id)) {
-    const quest = questEntry(id)?.quest, dreaming = quest?.dream && quest.choice;
-    return questStack(ownQuestIds(), id, {
-      open: dreaming || avatarFan === "quests", chosen: questOpen === id, expanded: dreaming || expandedHolders.has(actor),
-      extra: Math.max(0, visibleQuests().filter((q) => q.kind !== "arcanum" && !q.ritual).length - 1),
-    });
-  }
+  if (isResidentOffer(id) || isQuestId(id) || isTarotKey(id)) return questStack(id);
   if (!(things[id] && rootHolder(world, id) === actor)) return null;
   const chosen = selected.includes(id),
     rest = availableCards(world).filter(
@@ -2117,7 +2101,6 @@ function renderTable() {
     expandedHolders.add(currentActor(world));
     actionPanel.setHeldAt(performance.now());
   }
-  if (questShown(foldQuest())) questFresh = false;
   for (const id of encountered)
     if (id.startsWith(`tarot:${currentActor(world)}:`) && !tarotKeys().includes(id))
       encountered.delete(id);
@@ -2133,6 +2116,11 @@ function renderTable() {
   featuredRoomItem = roomItemLead(world, dealt, [pickedQuest(), ...liveQuests.filter((quest) => questVisible(world, quest))], plays, cardIsClosed, featuredRoomItem);
   const roomCards = pipPrelude() ? ["moth"] : roomCardOrder(dealt, cameFrom(), featuredRoomItem, atHere, stackedPlace, (id) => curseOffer(world, currentActor(world), id));
   const quests = questEntries().map((entry) => entry.id).filter((id) => !isResidentOffer(id));
+  questStack = questPile({
+    actor: currentActor(world), own: quests.filter(id => !pack.has(id)), table: tableHand(),
+    picked: questOpen, selected, expanded: expandedHolders, listener: LISTENER_CARD, dreams: dreamHand,
+  });
+  if (questShown(foldQuest())) questFresh = false;
   const handCards = dreaming ? dreamHand : packHand(besideOwners(
     chosenFirst(handWithQuest(roomCards, world, quests)), tableHand(), world, pack.has,
   ));
@@ -2190,7 +2178,7 @@ function renderTable() {
     swapFrom = null;
     // Quest frames keep their previous positions when the stack reorders.
     const dealtBefore = new Set();
-    let questBefore = null;
+    const questBefore = new Map();
     if (animate)
       for (const frame of $("hand").children) {
         const key = motionKey(frame);
@@ -2198,7 +2186,7 @@ function renderTable() {
         if (frame.hidden) continue;
         const rect = frame.getBoundingClientRect(),
           at = { left: rect.left, top: rect.top };
-        if (frame.dataset.want) questBefore = at;
+        if (frame.dataset.want) questBefore.set(frame.dataset.holder, at);
         else holders.set(key, frame.dataset.holder);
         before.set(key, at);
       }
@@ -2333,7 +2321,7 @@ function renderTable() {
         }
         const previous =
           before.get(id) ||
-          (frame.dataset.want && questBefore) ||
+          (frame.dataset.want && questBefore.get(frame.dataset.holder)) ||
           before.get(frame.dataset.holder);
         if (!previous || (!frame.dataset.want && rising.has(entryKey(frame))))
           continue;
@@ -2400,10 +2388,7 @@ document.addEventListener("keydown", (e) => {
     hasOpenHand: Boolean(selected.length || expandedHolders.size || !rowCollapsed || questOpen || avatarFan || roomFan),
   });
   if (action === "cancel_abandon") return actionPanel.cancelAbandon();
-  if (action === "fold_hand") {
-    dropQueuedPlay();
-    foldHand();
-  }
+  if (action === "fold_hand") foldHand();
 });
 // A click outside the cards and dialogue folds the row, keeping the held
 // item but clearing targets: the action panel fades and the full dialogue card
@@ -2438,6 +2423,7 @@ document.addEventListener("click", (e) => {
   foldHand();
 });
 function foldHand() {
+  dropQueuedPlay();
   const next = transitionFoldHand(shownHeld());
   if (next.dismissPack) packDismiss();
   selected = next.selected;

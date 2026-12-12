@@ -77,3 +77,11 @@ it("allows native Tab when an action cannot take focus and reveals the card on r
   expect(document.activeElement).toBe(card);
   expect(hand.scrollTo).toHaveBeenCalledWith({ left: 140, behavior: "instant" });
 });
+
+it("shows a partial quest when the full pair cannot fit, keeping the owner on screen", () => {
+  const { dock, hand, frame } = mountDock();
+  hand.clientWidth = 320;
+  const nextFrame = { ...frame(), offsetLeft: 750 };
+  dock.revealHandCard("lamp", { nextFrame, instant: true });
+  expect(hand.scrollTo).toHaveBeenCalledWith({ left: 500, behavior: "instant" });
+});

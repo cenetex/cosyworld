@@ -1,9 +1,9 @@
-// A resident's or a place's quest card stacks and fans with its things, face up once known.
+// The character sheet keeps distant memories. Only local requests and calls appear in hand.
 import { questEntryKey } from "./card-entry.mjs";
 import { imageUrl } from "./images.mjs";
 import { LOCKED_BACK } from "./locked-box.mjs";
 import { tableHolder } from "./mystery-view.mjs";
-import { assistCard, isQuestId, ownerCard, offerWords, questTier } from "./quest-card.mjs";
+import { assistCard, ownerCard, offerWords, questTier } from "./quest-card.mjs";
 import { assistOffer, assistOffers, questFor, toldWant, revealed, entityActive, people, places, knowsFact, placeFactId, questFactId, callTeller, ownerWant, recalled } from "./rules.mjs";
 
 export function tableQuest(world, viewer, owner, offer = assistOffer(world, viewer, owner)) {
@@ -44,12 +44,12 @@ export function createQuestTable() {
   return (world, viewer, ids) => {
     const key = JSON.stringify([viewer, world.revision, ids]);
     if (last?.world !== world || last.key !== key)
-      last = { world, key, table: tableQuests(world, viewer, ids) };
+      last = { world, key, table: tableQuests(world, viewer, ids, { memories: false }) };
     return last.table;
   };
 }
 
-export function tableQuests(world, viewer, ids) {
+export function tableQuests(world, viewer, ids, { memories = true } = {}) {
   const offers = new Map(assistOffers(world, viewer).map((offer) => [offer.source, offer]));
   const local = ids.map((owner) => tableQuest(world, viewer, owner, offers.get(owner) ?? null)).filter(Boolean);
   const remote = Object.keys(world.actors).flatMap((owner) => {
@@ -60,6 +60,7 @@ export function tableQuests(world, viewer, ids) {
     const table = tableQuest(world, viewer, owner, null);
     return table?.quest ? [{ ...table, beside, quest: { ...table.quest, ...provenance } }] : [];
   });
+  if (!memories) return [...local, ...remote];
   const placed = new Set([...ids, ...remote.map((table) => table.owner)]);
   const away = rememberedQuests(world, viewer)
     .filter((quest) => !placed.has(quest.offer))
@@ -147,16 +148,28 @@ export function syncTableFold(fold, world, table, view) {
   );
 }
 
-export function questStack(ids, id, { open = false, extra = 0, chosen = false, expanded = false } = {}) {
-  const fanned = open && ids.length > 1,
-    top = ids.indexOf(id) <= 0;
-  return {
-    kind: "quest",
-    chosen,
-    open: fanned,
-    top,
-    under: top && !fanned ? ids.length - 1 + extra : isQuestId(id) && (fanned || top) ? extra : 0,
-    shown: expanded && (fanned || top || chosen),
+export function questPile({ actor, own, table, picked, selected, expanded, listener, dreams = [] }) {
+  const groups = new Map();
+  if (own.length) groups.set(actor, [...own]);
+  for (const { id, beside, owner } of table) {
+    const holder = beside ?? owner;
+    if (!groups.has(holder)) groups.set(holder, []);
+    groups.get(holder).push(id);
+  }
+  const automatic = table.find(t => t.id === listener || t.quest?.atCall);
+  const chosen = [...groups.keys()].find(owner => groups.get(owner).includes(picked));
+  const visible = [...expanded, ...selected].reverse().find(owner => expanded.has(owner) && groups.has(owner));
+  const holder = chosen ?? visible ?? automatic?.beside ?? automatic?.owner;
+  const ids = groups.get(holder) ?? [];
+  const front = chosen ? picked : !visible && automatic ? automatic.id : ids[0];
+  return (id) => {
+    const dream = dreams.includes(id);
+    const shown = dreams.length ? dream : id === front;
+    return {
+      kind: "quest", chosen: id === picked, open: dream, top: shown, shown,
+      under: shown && !dream ? ids.length - 1 : 0,
+      next: shown && !dream && ids.length > 1 ? ids[(ids.indexOf(id) + 1) % ids.length] : null,
+    };
   };
 }
 export function rememberedQuests(world, viewer) {

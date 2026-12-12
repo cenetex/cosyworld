@@ -21,6 +21,45 @@ pond.actors.moth.trust.vale = 2;
 learnTold(pond, "moth", "vale");
 await mkdir(output, { recursive: true });
 try {
+  const late = createWorld({ opening: false, seed: 17 });
+  const vale = late.actors.vale;
+  vale.place = "attic";
+  vale.visited = [...new Set([...vale.visited, vale.place])];
+  vale.arcana = { proved: [], did: [], questCount: 10, readings: 0 };
+  for (const id of ["moth", "keeper", "badger", "greek-baker", "greek-shipmaster"]) learnTold(late, id, "vale");
+  const mobile = await browser.newPage({ viewport: { width: 390, height: 688 }, hasTouch: true });
+  const storage = "cosyworld.reflected-shore.v1.level-v";
+  await mobile.addInitScript(([key, save, seen]) => {
+    localStorage.setItem(key, save);
+    localStorage.setItem(key + ".seen", JSON.stringify(seen));
+    localStorage.setItem("cosyworld.dialogue.sound", "off");
+    localStorage.setItem("cosyworld.room-music", '{"enabled":false}');
+  }, [storage, encodeSave(late), availableCards(late)]);
+  await mobile.route("**/card-game/text", route => route.fulfill({ status: 400, json: {} }));
+  await mobile.goto(`http://127.0.0.1:${server.address().port}/?table=level-v`);
+  await mobile.locator('#hand[data-cooling="false"]').waitFor();
+  const visible = mobile.locator("#hand .want-frame:not([hidden])");
+  for (const size of [{ width: 390, height: 688 }, { width: 320, height: 568 }]) {
+    await mobile.setViewportSize(size);
+    await clearSelection(mobile);
+    await selectCard(mobile, "vale", { touch: true });
+    await readyActionButton(mobile, "wait").waitFor();
+    assert.equal(await visible.count(), 1);
+    assert.equal(await visible.getAttribute("data-quest-id"), "quest:0");
+    assert.equal(await visible.locator(".quest-verb").textContent(), "Level V");
+    await mobile.waitForFunction(() => {
+      const counter = document.querySelector("#hand .want-frame:not([hidden]) .quest-head > span:last-child");
+      const rect = counter.getBoundingClientRect();
+      return document.elementFromPoint(rect.x + 6, rect.y + 6)?.closest(".want-frame") === counter.closest(".want-frame");
+    });
+    await mobile.screenshot({ path: new URL(`level-v-${size.width}.png`, output).pathname });
+    await tapCard(visible.locator("button"), { touch: true });
+    await mobile.keyboard.press("Escape");
+    assert.equal(await visible.count(), 0);
+    assert.equal(await mobile.evaluate(k => JSON.parse(localStorage.getItem(k)).turn, storage), late.turn);
+  }
+  await mobile.close();
+  console.log("Level V memory and stack regression passed at 390 and 320px.");
   for (const [width, height, motion] of [
     [390, 844, "no-preference"],
     [320, 568, "reduce"],

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { questing } from "./helpers/first-quest.mjs";
 import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
-import { besideOwners, notBehindOwners, questStack, tableQuests } from "../v2/card-game/quest-hand.mjs";
+import { besideOwners, notBehindOwners, questPile, createQuestTable, tableQuests } from "../v2/card-game/quest-hand.mjs";
+import { learnTold } from "../v2/card-game/quest-learn.mjs";
 import { questCards } from "../v2/card-game/quest-card.mjs";
 
 const talk = (s, target) =>
@@ -62,28 +63,35 @@ describe("the quest card behind a resident", () => {
 
 describe("the player's quest cards in the hand", () => {
   const ids = ["tarot:vale:a", "tarot:vale:b", "quest:0"];
-  const at = (id, opts) => questStack(ids, id, { expanded: true, ...opts });
-
-  it("lie in one stack: the top shows with the rest as edges beneath it", () => {
-    expect(at("tarot:vale:a", { extra: 1 })).toMatchObject({ top: true, shown: true, under: 3, open: false });
-    expect(at("tarot:vale:b")).toMatchObject({ top: false, shown: false, under: 0 });
-    expect(at("quest:0", { extra: 1 })).toMatchObject({ shown: false, under: 0 });
+  const pile = (options = {}) => questPile({
+    actor: "vale", own: ids, picked: false, selected: [], expanded: new Set(["vale"]), table: [], ...options,
   });
 
-  it("fan out side by side when opened, each card chosen on its own", () => {
-    expect(at("tarot:vale:a", { open: true })).toMatchObject({ shown: true, under: 0, open: true });
-    expect(at("tarot:vale:b", { open: true })).toMatchObject({ shown: true, under: 0 });
-    expect(at("quest:0", { open: true, extra: 2 })).toMatchObject({ shown: true, under: 2 });
+  it("keeps exactly one face up as the stack cycles, including after reselecting the top", () => {
+    for (const picked of [false, ...ids]) {
+      const at = pile({ picked });
+      const top = picked || ids[0];
+      expect(ids.filter(id => at(id).shown)).toEqual([top]);
+      expect(at(top)).toMatchObject({ top: true, under: 2, open: false, next: ids[(ids.indexOf(top) + 1) % ids.length] });
+    }
+    expect(ids.some(id => pile({ expanded: new Set() })(id).shown)).toBe(false);
   });
 
-  it("keep a chosen lower card in view and hide all while the avatar is folded", () => {
-    expect(at("tarot:vale:b", { chosen: true })).toMatchObject({ shown: true });
-    expect(questStack(ids, "tarot:vale:a", { expanded: false })).toMatchObject({ shown: false });
+  it("shows only the chosen holder's request even with several owners expanded", () => {
+    const table = ["moth", "oil"].map(owner => ({ owner, id: `offer:${owner}` }));
+    const options = { table, selected: ["vale", "moth"], expanded: new Set(["vale", "moth", "oil"]) };
+    const shown = at => [...ids, "offer:moth", "offer:oil"].filter(id => at(id).shown);
+    expect(shown(pile(options))).toEqual(["offer:moth"]);
+    expect(shown(pile({ ...options, picked: "offer:oil" }))).toEqual(["offer:oil"]);
+    expect(shown(pile({ ...options, dreams: ids.slice(0, 2) }))).toEqual(ids.slice(0, 2));
   });
 
-  it("show a lone quest as before, with its other held wants as edges", () => {
-    expect(questStack(["quest:0"], "quest:0", { expanded: true, extra: 2, open: true })).toMatchObject({
-      top: true, open: false, shown: true, under: 2,
-    });
+  it("keeps the three distant memories in the sheet and off the level V hand", () => {
+    const s = createWorld({ opening: false, seed: 17 });
+    s.actors.vale.place = "attic";
+    s.actors.vale.arcana = { proved: [], did: [], questCount: 10, readings: 0 };
+    for (const id of ["moth", "keeper", "badger", "greek-baker", "greek-shipmaster"]) learnTold(s, id, "vale");
+    expect(tableQuests(s, "vale", ["vale"]).filter(t => t.beside === "vale")).toHaveLength(3);
+    expect(createQuestTable()(s, "vale", ["vale"])).toEqual([]);
   });
 });
