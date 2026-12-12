@@ -221,6 +221,10 @@
       "smokes": ["smoke-card-pack-opening", "smoke-card-unveil"]
     },
     {
+      "paths": "^v2/card-game/(card-tiers|style)\\.css$",
+      "smokes": ["smoke-card-pack-opening"]
+    },
+    {
       "paths": "^v2/card-game/pack-opening\\.mjs$",
       "smokes": ["smoke-card-unlock-pack"]
     },

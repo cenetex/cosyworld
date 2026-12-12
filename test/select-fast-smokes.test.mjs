@@ -90,6 +90,11 @@ describe("fast check smoke selection", () => {
     expect(pick("v2/card-game/images.mjs")).toContain("smoke-card-image-first");
   });
 
+  it("checks pack labels when either pack stylesheet changes", () => {
+    for (const sheet of ["card-tiers", "style"])
+      expect(pick(`v2/card-game/${sheet}.css`)).toContain("smoke-card-pack-opening");
+  });
+
   it("checks dream lifetime when the sleep owner changes", () => {
     for (const owner of ["view", "presentation"])
       expect(pick(`v2/card-game/sleep-${owner}.mjs`)).toContain(
