@@ -45,16 +45,13 @@ function simulate(f, hook, action) {
   return measurements;
 }
 
-export function replay(f, opponent = "rules") {
-  const {actor,s,id,seed,family} = f;
-  const rival = archives[opponent];
-  const hook = {...eligible, filter:(_,who) => who === actor || !!rival,
-    socialPrior: input => (input.actor === actor ? archives.v5 : rival)(input)};
+export function opening(f) {
+  const {actor,s,id} = f;
   let choices, baseline;
   const inputs = new Map();
-  advance(s, {...hook, filter:(_,id) => id === actor, socialPrior(input) {
-    if (input.actor === actor) inputs.set(input.action.key,encodeV7(input));
-    return hook.socialPrior(input);
+  advance(s, {...eligible, filter:(_,id) => id === actor, socialPrior(input) {
+    inputs.set(input.action.key,{...encodeV7(input),prior:archives.v5(input)});
+    return 0;
   },selectSocialAction(d) {
     if (d.actor !== actor) return;
     if (choices || d.goal.target !== f.target || (f.destination ?
@@ -63,10 +60,20 @@ export function replay(f, opponent = "rules") {
     baseline = d.baseline.key;
   }});
   if (!(choices?.length >= 2)) throw Error("No alternatives " + id);
-  const rows = choices.map(({action,score,prior,tie,local}) => ({
-    key:action.key, kind:action.kind, ...inputs.get(action.key), score, prior, tie, local,
-    measurements:simulate(f,hook,action),
-  }));
+  const score = r => r.baseScore + r.prior/(1+r.local);
+  const rows = choices.map(({action,score:baseScore,tie,local}) => ({
+    action, key:action.key, kind:action.kind, ...inputs.get(action.key), baseScore, tie, local,
+  })).sort((a,b) => score(b)-score(a) || a.tie-b.tie);
+  return {rows,baseline};
+}
+
+export function replay(f, opponent = "rules") {
+  const {actor,s,id,seed,family} = f;
+  const rival = archives[opponent];
+  const hook = {...eligible, filter:(_,who) => who === actor || !!rival,
+    socialPrior: input => (input.actor === actor ? archives.v5 : rival)(input)};
+  const {rows:options,baseline} = opening(f);
+  const rows = options.map(({action,...r}) => ({...r,measurements:simulate(f,hook,action)}));
   return {id,seed,family,opponent,role:actorBrainKey(s,actor),baseline,rows};
 }
 
