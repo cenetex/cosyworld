@@ -4,6 +4,7 @@ import {
   playButtonLabel,
   renderCardDescriptor,
   renderPlayButton,
+  requestDescriptor,
 } from "./card-descriptor.mjs";
 import { TAP_GUARD_MS } from "./card-travel.mjs";
 import {
@@ -35,6 +36,7 @@ import {
   questTier,
   tarotBack,
 } from "./quest-card.mjs";
+import { hiddenFor } from "./unlock-view.mjs";
 import { actionScene, questScreen } from "./quest-screen.mjs";
 import { cardLevel, levelTier } from "./rarity.mjs";
 import {
@@ -45,6 +47,7 @@ import {
   people,
   places,
   priorRefusal,
+  residentRequests,
   rootHolder,
   talkRewardPreview,
   talkRewardTier,
@@ -405,6 +408,30 @@ export function createActionPanel({
     button.setAttribute("aria-disabled", "true");
   }
 
+  function showRequest(world, talk) {
+    const revision = world.revision, renderedAt = performance.now();
+    const hidden = hiddenFor(world, currentActor(world))?.id;
+    const beat = requestDescriptor(
+      residentRequests(world), talk,
+      id => id !== hidden && !masked(id) && !cardIsClosed(id), displayName,
+      action => {
+        if (getWorld().revision === revision && performance.now() - heldAt >= TAP_GUARD_MS)
+          commitAction(action, revision, renderedAt);
+      },
+    );
+    if (!beat) return false;
+    abandonQuest = null;
+    actionReveal.cancel();
+    actionMessage = null;
+    actionBeat.dataset.residentRequest = "";
+    beat.cards = [{ src: questArt.portrait(beat.from) }, { src: questArt.thing(beat.item) }];
+    for (const button of beat.buttons) button.disabled = selectionBlocked();
+    renderCardDescriptor(beat);
+    playReadoutEl.textContent = [beat.name, beat.info].join(". ");
+    syncActionBeat();
+    return true;
+  }
+
   function renderActions() {
     const world = getWorld();
     const selected = getSelected();
@@ -417,6 +444,7 @@ export function createActionPanel({
     const row = cardActionsEl,
       panel = actionBeat;
     panel.removeAttribute("data-card-tap");
+    delete panel.dataset.residentRequest;
     const freshStart = getFreshStart();
     if (freshStart && !borrowedBeat)
       borrowedBeat = freshStart.beat = freshStartBeat();
@@ -476,6 +504,8 @@ export function createActionPanel({
     );
     const requestTalk = questShown?.unheard && questAction?.action.kind === "talk";
     const only = requestTalk ? questAction.action : lockShown?.accept ?? (rested || closed ? null : ready[0]);
+    const talk = chosen.length === 1 && only?.kind === "talk" && !only.phase ? only : null;
+    if (!questOpen && !prompt && (shownPhase === "idle" || talk) && showRequest(world, talk)) return;
     const clientText = packAsk
       ? packAsk.text
       : !rested &&
