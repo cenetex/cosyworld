@@ -1,7 +1,7 @@
 import { settleHeldItems, handSnapshot, settleLamp, entityActive, packGiveChoice, accompanyDecision, expects, itemPlace, legalActions, play, willingToGive, holdsAsWanted, layItemCopies, matchesWantedItem, missingLayItems, wantedItems } from "./rules.mjs";
 // A chosen quest offers a legal act that completes its goal or authored stage.
 // The player chooses how to gather supplies and reach the goal.
-import { questVisible } from "./quest-card.mjs";
+import { loafKnown, questVisible } from "./quest-card.mjs";
 
 export const NOT_FOUND = {
   item: "Not found yet",
@@ -60,10 +60,12 @@ export function questStep(world, quest, covered, legal = legalActions(world)) {
   if (kind === "connect" || !target) return null;
   if (covered) return { reason: NOT_FOUND[kind] ?? NOT_FOUND.item };
   const here = world.actors[actor].place,
+    loaf = quest.ritual === "first-loaf",
     mine = legal.filter((a) => a.actor === actor),
     placeOf = (id) => world.actors[id]?.place,
     choose = (test) => {
-      const action = mine.find((a) => test(a) && accepted(world, a));
+      // Let a guest answer the actual invitation. The cue cannot predict consent.
+      const action = mine.find((a) => test(a) && (loaf || accepted(world, a)));
       return action ? { action } : null;
     },
     arrive = (place) =>
@@ -95,6 +97,8 @@ export function questStep(world, quest, covered, legal = legalActions(world)) {
     );
   if (step?.verb === "eat") {
     if (step.at && here !== step.at) return null;
+    if (loaf && !step.with)
+      return choose((a) => a.kind === "eat" && !a.target && matchesWantedItem(quest, a.item));
     const meal = choose(
       (a) => a.kind === "eat" && matchesWantedItem(quest, a.item) &&
         (!step.with || a.target === step.with ||
@@ -121,7 +125,7 @@ export function questStep(world, quest, covered, legal = legalActions(world)) {
       : null;
   if (step?.verb === "bring") {
     const to = step.at ?? placeOf(step.to);
-    if (quest.ritual === "walk" && placeOf(target) === to) return arrive(to);
+    if ((quest.ritual === "walk" || loaf) && placeOf(target) === to) return arrive(to);
     if (kind === "person")
       return choose(
         (a) =>
@@ -153,4 +157,10 @@ export function questStep(world, quest, covered, legal = legalActions(world)) {
     settleLamp(next);
     return holdsAsWanted(next, actor, quest);
   });
+}
+
+export function firstLoafAction(world, quest, known, legal) {
+  if (!loafKnown(quest, known)) return null;
+  const action = questStep(world, quest, false, legal)?.action;
+  return action && action.cards.every((id) => known(id)) ? action : null;
 }

@@ -838,7 +838,8 @@ export function createHandCards({
       );
     const quest = foldQuest();
     fold.hidden = !quest || questShown(quest);
-    const label = quest?.seals !== undefined && !quest.maxLevel ? levelLabel(quest) : "";
+    const label = quest?.ritual === "first-loaf" ? "Loaf"
+      : quest?.seals !== undefined && !quest.maxLevel ? levelLabel(quest) : "";
     if (fold.textContent !== label) fold.textContent = label;
     if (!quest) return;
     fold.style.setProperty(
