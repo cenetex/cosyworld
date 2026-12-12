@@ -1,8 +1,5 @@
 // The character sheet keeps distant memories. Only local requests and calls appear in hand.
 import { questEntryKey } from "./card-entry.mjs";
-import { imageUrl } from "./images.mjs";
-import { TAROT_BACK } from "./locked-box.mjs";
-import { tableHolder } from "./mystery-view.mjs";
 import { assistCard, ownerCard, offerWords, questTier } from "./quest-card.mjs";
 import { assistOffer, assistOffers, questFor, toldWant, revealed, entityActive, people, places, knowsFact, placeFactId, questFactId, callTeller, ownerWant, recalled } from "./rules.mjs";
 
@@ -82,41 +79,25 @@ export const tableOwner = (id, world = null, viewer = null) => {
   return (world && (callSource(world, viewer, owner)?.beside || awayBeside(world, viewer, owner))) || owner;
 };
 
-export function besideOwners(cards, entries, world, inPack = () => false) {
+export function besideOwners(cards, entries) {
   const hand = [...cards];
-  for (const { id, owner, beside = owner } of entries) {
-    let at = hand.indexOf(beside) + 1;
-    if (!at) continue;
-    if (places[owner] || owner !== beside || hand[at]?.startsWith("fate:"))
-      while (at < hand.length && !inPack(hand[at]) && tableHolder(world, hand[at]) === beside) at++;
-    hand.splice(at, 0, id);
+  for (const { id, owner, beside = owner, quest } of entries) {
+    const at = hand.indexOf(beside);
+    if (at >= 0) hand.splice(at + (quest?.face === "offered" ? 1 : 0), 0, id);
   }
   return hand;
 }
 
+export function previewRequest(entry, actor) {
+  if (entry.quest) return entry;
+  const { id, owner } = entry;
+  return { ...entry, quest: {
+    key: id, offer: owner, actor, kind: places[owner] ? "place" : "person", target: owner, unheard: true,
+  } };
+}
+
 const downWords = (view, owner) =>
   `${view.name(owner, "Someone")}'s quest, face down until ${places[owner] ? "your next play here" : "you talk"}`;
-
-export function tableBack(id, view) {
-  const owner = tableOwner(id),
-    frame = document.createElement("div"),
-    card = document.createElement("button"),
-    back = document.createElement("img");
-  frame.className = "card-frame want-frame";
-  Object.assign(frame.dataset, { want: "locked", questId: id, raised: "false", holder: owner });
-  frame.hidden = !view.fanned;
-  card.className = "card want-card";
-  card.type = "button";
-  card.disabled = view.blocked;
-  Object.assign(card.dataset, { questId: id, questEntry: `locked:${owner}`, unrevealed: "true", picked: "false" });
-  card.setAttribute("aria-pressed", "false");
-  card.setAttribute("aria-label", downWords(view, owner));
-  Object.assign(back, { className: "card-back", src: imageUrl(TAROT_BACK, "card"), alt: "", draggable: false });
-  card.append(back);
-  card.addEventListener("click", view.tap);
-  frame.append(card);
-  return frame;
-}
 
 export function syncTableFold(fold, world, table, view) {
   const quest = table?.quest;

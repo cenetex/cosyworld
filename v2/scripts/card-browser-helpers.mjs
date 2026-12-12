@@ -525,7 +525,7 @@ export function labelProblems({
         problems.push(`${id} has the wrong lock label`);
       continue;
     }
-    if (card.dataset.unrevealed === "true" || card.parentElement.hasAttribute("data-layers")) {
+    if (card.dataset.unrevealed === "true" || card.matches('.want-card:not([data-want="arcanum"])[data-picked="false"]')) {
       if (shown.length) problems.push(`${id} face-down card shows a label`);
       continue;
     }

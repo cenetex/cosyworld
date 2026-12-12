@@ -45,14 +45,14 @@ function mountDock() {
   return { dock, hand, actions, root, card, action, frame };
 }
 
-it("keeps crowded hands scrollable with a touch target on each card", () => {
+it("keeps crowded hands scrollable with room for each name", () => {
   const { dock, root, hand, frame } = mountDock();
   dock.updateHandEdges();
   expect(root.style["--resting-fan-overlap"]).toBeUndefined();
   hand.children.push(...Array.from({ length: 16 }, frame));
   dock.updateHandEdges();
   expect(root.style["--resting-hand-fit"]).toBe("560px");
-  expect(root.style["--resting-fan-overlap"]).toBe("116px");
+  expect(root.style["--resting-fan-overlap"]).toBe("64px");
 });
 
 it("keeps the entire small quest tappable without spreading the other cards", () => {
@@ -99,4 +99,12 @@ it("shows a partial quest when the full pair cannot fit, keeping the owner on sc
   const nextFrame = { ...frame(), offsetLeft: 750 };
   dock.revealHandCard("lamp", { nextFrame, instant: true });
   expect(hand.scrollTo).toHaveBeenCalledWith({ left: 500, behavior: "instant" });
+});
+
+it("keeps a tappable slice of the quest on the left when the hand scrolls back", () => {
+  const { dock, hand, frame } = mountDock();
+  hand.clientWidth = 320;
+  hand.scrollLeft = 580;
+  dock.revealHandCard("lamp", { nextFrame: { ...frame(), offsetLeft: 360 }, instant: true });
+  expect(hand.scrollTo).toHaveBeenCalledWith({ left: 428, behavior: "instant" });
 });

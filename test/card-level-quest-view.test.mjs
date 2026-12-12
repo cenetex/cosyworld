@@ -30,13 +30,13 @@ describe("the primary level card", () => {
     }
   });
 
-  it("counts only outstanding requests and conceals the locked destination", () => {
+  it("shows outstanding requests in the fan and keeps their count out of the hint", () => {
     const s = atPond(4);
     const [root] = playerQuestCards(s);
     expect(root).toMatchObject({ level: 3, locked: true, seals: 1, required: 2 });
     const words = questCaption(root, true);
     expect(root.layers).toBe(1);
-    expect(words).toBe("1 request left");
+    expect(words).toBe("Choose a request");
     expect(questCaption(root)).toBe(words);
     expect(pick(s, root)).toBeNull();
   });
@@ -49,7 +49,7 @@ describe("the primary level card", () => {
     a.levelQuest = { level: 5, since: 0, target: a.place, earned: [] };
     const [card] = playerQuestCards(reload(s));
     expect(card).toMatchObject({ atGoal: true, locked: true, layers: 14 - questCount });
-    expect(questCaption(card)).toBe(`Destination reached. ${14 - questCount} requests left`);
+    expect(questCaption(card)).toBe("Destination reached");
     expect(questCaption(card, true)).toBe(questCaption(card));
     expect(pick(s, card)).toBeNull();
   });

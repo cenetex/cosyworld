@@ -554,7 +554,7 @@ const besideHolder = (page, item, holder) =>
         hidden: frame.hidden,
         pressed: frame.querySelector(".card").getAttribute("aria-pressed"),
         grouped: lead === owner,
-        request: shown.some(f => f.dataset.questId === `offer:${holder}`),
+        requestsLeft: shown.every(f => f.dataset.questId !== `offer:${holder}` || f.getBoundingClientRect().left < base.left),
         between: shown.filter((f) => {
           const left = f.getBoundingClientRect().left;
           return f !== frame && f !== owner && left > base.left && left < box.left;
@@ -572,8 +572,8 @@ const lies = async (page, item, holder, step, { settled = true } = {}) => {
   assert.equal(at.pack, null, `${step}: the card has left the pack`);
   assert.equal(at.grouped, true, `${step}: the card lies in its holder's stack in the hand`);
   if (at.hidden || !settled) return at;
-  assert.deepEqual(at.between, at.request ? [`offer:${holder}`] : [],
-    `${step}: only the holder’s own request can sit before the held card`);
+  assert.ok(at.requestsLeft, `${step}: requests fan left of the holder`);
+  assert.deepEqual(at.between, [], `${step}: the held card sits next to its holder`);
   assert.ok(at.right > 0, `${step}: the card lies after its holder`);
   assert.ok(at.drop < at.height / 2, `${step}: the card lies in its holder's row`);
   return at;

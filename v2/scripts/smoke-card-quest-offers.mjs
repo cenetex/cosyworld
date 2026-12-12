@@ -174,7 +174,7 @@ try {
           from = row.findIndex((frame) => frame.querySelector('[data-card="moth"]')),
           to = row.findIndex((frame) => frame.dataset.questId === "offer:moth");
         return row
-          .slice(from, to + 1)
+          .slice(to, from + 1)
           .map((frame) => `${frame.querySelector(".card").dataset.card ?? frame.dataset.questId}${frame.hidden ? "" : " shown"}`);
       });
     const held = '#hand .want-frame:not([data-quest-id^="offer:"])';
@@ -245,10 +245,16 @@ try {
       await selectCard(page, "moth");
       await clearSelection(page);
       assert.equal(await fold.getAttribute("data-face"), "down", "Pip's quest lies face down behind Pip");
-      assert.deepEqual(await pipGroup(page), ["moth shown", "offer:moth"], "it is stacked behind Pip");
+      assert.deepEqual(await pipGroup(page), ["offer:moth", "moth shown"], "it is stacked behind Pip");
       await tapCard(fold);
+      assert.equal(await offer.getAttribute("aria-pressed"), "true");
+      assert.equal(await page.locator(".action-beat-text").textContent(), "Talk to Pip to hear their request");
+      assert.ok(await offer.locator(".quest-head").isVisible());
+      assert.equal(await t.oneButton(), 0);
+      await selectCard(page, "moth");
+      assert.ok(await offer.locator(".quest-head").isHidden());
       assert.equal(await page.locator('#hand [data-card="moth"]').getAttribute("aria-pressed"), "true");
-      assert.deepEqual(await pipGroup(page), ["moth shown", "offer:moth shown"], "it fans out as a full card");
+      assert.deepEqual(await pipGroup(page), ["offer:moth shown", "moth shown"], "it fans left of Pip");
       assert.equal(await fold.isVisible(), false);
       assert.equal(await offer.getAttribute("data-unrevealed"), "true", "face down");
       assert.match(await offer.locator(".card-back").getAttribute("src"), /tarot-back\.webp/u);
@@ -294,16 +300,16 @@ try {
       await page.goto(`${origin}/?table=quest-offers-group-${width}`);
       await t.ready();
       const cloth = page.locator('#hand [data-card="cloth"]');
-      assert.deepEqual(await pipGroup(page), ["moth shown", "offer:moth"]);
+      assert.deepEqual(await pipGroup(page), ["offer:moth", "moth shown"]);
       assert.equal(await cloth.isVisible(), false);
       await selectCard(page, "moth");
-      assert.deepEqual(await pipGroup(page), ["moth shown", "offer:moth shown"]);
+      assert.deepEqual(await pipGroup(page), ["offer:moth shown", "moth shown"]);
       assert.equal(await cloth.isVisible(), true);
       await page.locator('#card-actions [data-action="talk"]').click();
       await page.waitForFunction(
         () => document.querySelector('#hand [data-quest-id="offer:moth"] > .want-card')?.dataset.unrevealed === "false",
       );
-      assert.deepEqual(await pipGroup(page), ["moth shown", "offer:moth shown"], "turning over never moves the request past the cloth");
+      assert.deepEqual(await pipGroup(page), ["offer:moth shown", "moth shown"], "turning over never moves the request past the cloth");
       assert.equal(await cloth.isVisible(), true);
       await t.shot("group-face-up");
       assert.deepEqual(t.errors, []);
@@ -664,9 +670,8 @@ try {
       assert.equal(await fold.getAttribute("data-face"), "down", "it lies face down on arrival");
       assert.match(await card.locator(".card-back").getAttribute("src"), /tarot-back\.webp/u);
       assert.match(await fold.evaluate(el => getComputedStyle(el).backgroundImage), /tarot-back\.webp/u);
-      assert.equal((await page.evaluate((id) => [...document.querySelectorAll("#hand > .card-frame")]
-        .filter((f) => !f.hidden && f.dataset.holder === id && f.querySelector(".card")?.dataset.locked !== "true").map((f) => f.dataset.questId ?? f.querySelector(".card").dataset.card), gate)).at(-1),
-        `offer:${gate}`, "it fans after the place's things");
+      assert.ok(await card.evaluate((el, id) => el.parentElement.offsetLeft <
+        document.querySelector(`#hand [data-card="${id}"]`).parentElement.offsetLeft, gate), "it fans left of the place");
       assert.equal(await card.getAttribute("data-unrevealed"), "true");
       assert.doesNotMatch(await surfaces(page), /\bfigs\b/iu);
       await card.scrollIntoViewIfNeeded();

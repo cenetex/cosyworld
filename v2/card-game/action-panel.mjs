@@ -516,8 +516,7 @@ export function createActionPanel({
     const heading = document.querySelector(".action-beat-heading"),
       actor = currentActor(world),
       name = nameOf(actor),
-      preview = !selected.length && !rested && !coveredPick ? pickedQuest() : null,
-      questShown = preview?.layers ? null : preview,
+      questShown = !selected.length && !rested && !coveredPick ? pickedQuest() : null,
       sentence = shownText(lockShown
         ? lockShown.text
         : questShown

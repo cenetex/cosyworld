@@ -14,7 +14,7 @@ The final line stays in place when speech ends, the game returns from the backgr
 - Select the Lamp and Pip to preview Give. Tap Pip again to keep the Lamp selected. The turn advances when the player commits Give.
 - Choose the Listener’s offered card to preview the offer. Accept it in the caption. Tap the selected level card again to see the tarot card below it. Only one quest face shows at a time.
 
-Touch and keyboard use the same hand positioning. The chosen card takes priority, with its owner or request beside it when both fit. Opening a request folds unrelated stacks. The raised hand exposes at least 44px of a folded quest. Level quests and requests from people, items and places use the moth-and-stars tarot back at half the width and height of an ordinary card. The hand leaves both sides clear. Major Arcana readings keep their full size and the keyhole for locked cards.
+Touch and keyboard use the same hand positioning. The chosen card takes priority, with its owner or request beside it when both fit. Opening a request folds unrelated stacks. The raised hand exposes at least 44px of a folded quest. Level quests and requests from people, items and places use the moth-and-stars tarot back at half the width and height of an ordinary card. The stack fans to the left of its owner. Only the selected quest shows its face and a short caption. A request you haven’t learned yet tells you how to learn it. Major Arcana readings keep their full size and the keyhole for locked cards.
 
 ## Layout and checks
 

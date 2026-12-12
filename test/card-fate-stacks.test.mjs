@@ -99,12 +99,13 @@ describe("Fate stacks", () => {
     handOver(world, { fate: "death", for: jocasta, by: keeper }, level);
     const loaded = decodeSave(encodeSave(world));
     const quest = questId(), offer = `offer:${jocasta}`;
-    const cards = besideOwners(handWithQuest(availableCards(loaded), loaded, [quest]), [{ id: offer, owner: jocasta }], loaded);
+    const cards = besideOwners(handWithQuest(availableCards(loaded), loaded, [quest]), [{ id: offer, owner: jocasta }]);
     const next = (id, count) => cards.slice(cards.indexOf(id) + 1, cards.indexOf(id) + 1 + count);
 
-    expect(next("vale", 3)).toEqual(["fate:vale:blind", "lamp", quest]);
+    expect(next(quest, 1)).toEqual(["vale"]);
+    expect(next("vale", 2)).toEqual(["fate:vale:blind", "lamp"]);
     expect(next(jocasta, 2)).toEqual([`fate:${jocasta}:death`, "greek-water-jar"]);
-    expect(cards.indexOf(offer)).toBeGreaterThan(cards.indexOf("greek-water-jar"));
+    expect(next(offer, 1)).toEqual([jocasta]);
     expect(next(carrier, 2)).toEqual(["cloth", `fate:${carrier}:blind:0`]);
   });
 
