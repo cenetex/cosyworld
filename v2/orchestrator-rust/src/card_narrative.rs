@@ -67,6 +67,7 @@ mod framing;
 mod grounding;
 use grounding::{dialogue_tag, first_person, grounded, invents_item};
 #[path = "card_narrative/imported.rs"]
+#[cfg(test)]
 pub(crate) mod imported;
 #[path = "card_narrative/knowledge.rs"]
 mod knowledge;

@@ -117,7 +117,7 @@ pub(super) fn ensure(c: &Connection, guild: &str, time: i64) -> Result<String> {
     }
     let id = crate::random_hex(24);
     let seed = super::super::full_world::run_seed(&id);
-    let w = super::with_history(seed, &Value::Null)?;
+    let (w, _) = super::with_history(seed, &Value::Null)?;
     create(c, &id, &owner, time)?;
     store::seed(c, &id, &w, "discord-guild-world", time)?;
     Ok(id)

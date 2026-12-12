@@ -66,6 +66,13 @@ test("the level is the same for the same world, local or shared", () => {
   assert.equal(worldPoints(view), 5);
 });
 
+test("the room opens at its actual level after the simulated history", () => {
+  const result = dispatchShared({ op: "create", save: null, seed: 11, history: true });
+  assert.equal(result.initialLevel, worldLevel(result.world).level);
+  assert.ok(result.initialLevel > 1);
+  assert.equal(result.world.initialLevel, undefined);
+});
+
 test("only successful shared plays return scores, computed by the rules", () => {
   const world = dispatchShared({ op: "create", seed: 7 }).world;
   const request = { world, actor: "vale", claimed: ["vale"], present: ["vale"] };

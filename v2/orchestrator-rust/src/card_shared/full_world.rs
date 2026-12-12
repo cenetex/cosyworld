@@ -1,5 +1,5 @@
 use super::{
-    cast, content, engine,
+    cast, engine,
     seat_guard::{SeatAction, Session},
     store::Result,
 };
@@ -50,6 +50,7 @@ impl World {
     pub fn seeded(save: Option<&str>, seed: Option<u32>) -> Result<Self> {
         Self::hiding(save, seed, &Value::Null)
     }
+    #[cfg(test)]
     pub fn hiding(save: Option<&str>, seed: Option<u32>, hide: &Value) -> Result<Self> {
         let mut request = json!({"op":"create","save":save});
         if let Some(seed) = seed {
@@ -66,7 +67,7 @@ impl World {
             game: result["world"].clone(),
             claimed: [0; 8],
             present: [0; 8],
-            pack: Some(content::current().into()),
+            pack: Some(super::super::content::current().into()),
         })
     }
     pub fn room(&self, a: usize) -> Result<&str> {

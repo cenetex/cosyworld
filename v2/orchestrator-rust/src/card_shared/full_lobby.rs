@@ -45,7 +45,7 @@ pub(in crate::card_shared) fn due(c: &Connection, id: &str, t: i64) -> Result<bo
 }
 
 // Release, never reset. A returning visitor gets the character as the last
-// traveler left it. A play still finishing keeps the seat out of matchmaking.
+// traveler left it. Finish pending narration before another account can sit.
 pub(super) fn expire(c: &Connection, id: &str, w: &mut World, t: i64) -> Result<()> {
     let mut q = c
         .prepare("SELECT actor FROM card_room_claims WHERE world=? AND expires<=?")
@@ -57,6 +57,7 @@ pub(super) fn expire(c: &Connection, id: &str, w: &mut World, t: i64) -> Result<
         .map_err(sql_error)?;
     for a in actors {
         if w.claimed[a] == 1 {
+            store::silence_working(c, id, Some(a), t)?;
             leave(c, id, w, a, "release", t)?;
         }
         guild::unbind(c, id, w, a)?;
@@ -178,7 +179,7 @@ fn new_room(c: &Connection, solo_user: Option<&str>, t: i64) -> Result<(String, 
         Some(u) => unlocks::pick(c, u, &id, actor_index("vale")?)?,
         None => Value::Null,
     };
-    let w = with_history(super::super::full_world::run_seed(&id), &hide)?;
+    let (w, initial) = with_history(super::super::full_world::run_seed(&id), &hide)?;
     c.execute(
         "INSERT INTO card_tables(id,owner,created) VALUES(?,'server:rooms',?)",
         params![id, t],
@@ -191,8 +192,8 @@ fn new_room(c: &Connection, solo_user: Option<&str>, t: i64) -> Result<(String, 
     .map_err(sql_error)?;
     if solo_user.is_none() {
         c.execute(
-            "INSERT INTO card_world_scores(world,level) VALUES(?,1)",
-            [&id],
+            "INSERT INTO card_world_scores(world,level) VALUES(?,?)",
+            params![id, initial],
         )
         .map_err(sql_error)?;
     }
@@ -355,6 +356,8 @@ mod tests {
         let ann = join(&c, "ann", "worlds", None, T).unwrap();
         let id = ann["id"].as_str().unwrap();
         assert_eq!(ann["actor"], "vale");
+        let ranks = crate::card_shared::scores::boards(&c, "ann", Some(id)).unwrap();
+        assert!(ranks["worlds"]["you"]["level"].as_u64().unwrap() > 1);
         assert_eq!(ann["expiresAt"], T + DAY);
         let bob = join(&c, "bob", "worlds", None, T + 1).unwrap();
         assert_eq!(bob["id"], id);
@@ -373,7 +376,10 @@ mod tests {
             .unwrap()
             .is_none());
         assert_eq!(seats(&c, "ann", T + DAY).unwrap().len(), 0);
-        assert!(run(&c, id, "ann", &body("heartbeat", None), T + DAY).is_err());
+        let ended = run(&c, id, "ann", &body("heartbeat", None), T + DAY).unwrap();
+        assert_eq!(ended["actor"], Value::Null);
+        assert_eq!(ended["mode"], "worlds");
+        assert!(run(&c, id, "ann", &body("play", None), T + DAY).is_err());
         let replacement = join(&c, "cat", "worlds", Some("vale"), T + DAY).unwrap();
         assert_eq!(replacement["id"], id);
         assert_eq!(replacement["expiresAt"], T + DAY * 2);
@@ -430,14 +436,14 @@ mod tests {
         let b = join(&c, "bob", "worlds", Some("vale"), T + 1).unwrap();
         assert_ne!(a["id"], b["id"]);
         c.execute(
-            "UPDATE card_world_scores SET level=9 WHERE world=?",
+            "UPDATE card_world_scores SET level=9999 WHERE world=?",
             [b["id"].as_str().unwrap()],
         )
         .unwrap();
         let cat = join(&c, "cat", "worlds", None, T + 2).unwrap();
         assert_eq!(cat["id"], b["id"]);
         c.execute(
-            "UPDATE card_world_scores SET level=10 WHERE world=?",
+            "UPDATE card_world_scores SET level=10000 WHERE world=?",
             [a["id"].as_str().unwrap()],
         )
         .unwrap();
@@ -459,6 +465,51 @@ mod tests {
         assert_eq!(
             join(&c, "ann", "worlds", None, T + DAY).unwrap()["id"],
             another["id"]
+        );
+    }
+    #[test]
+    fn two_connections_cannot_take_the_same_last_seat() {
+        use std::sync::{Arc, Barrier};
+        let c = fixture();
+        let mut id = Value::Null;
+        for i in 0..7 {
+            let seat = join(&c, &format!("player{i}"), "worlds", None, T + i * 65_000).unwrap();
+            if i == 0 {
+                id = seat["id"].clone();
+            }
+            assert_eq!(seat["id"], id);
+        }
+        let barrier = Arc::new(Barrier::new(2));
+        let threads: Vec<_> = ["eight", "nine"]
+            .map(|u| {
+                let start = barrier.clone();
+                let path = std::path::PathBuf::from(c.path().unwrap());
+                std::thread::spawn(move || {
+                    unlocks::ENFORCED.with(|v| v.set(true));
+                    let mut con = tables::open(&path).unwrap();
+                    store::schema(&con).unwrap();
+                    start.wait();
+                    let tx = con
+                        .transaction_with_behavior(TransactionBehavior::Immediate)
+                        .unwrap();
+                    let seat = join(&tx, u, "worlds", None, T + 7 * 65_000).unwrap();
+                    tx.commit().unwrap();
+                    seat
+                })
+            })
+            .into_iter()
+            .collect();
+        let seats: Vec<_> = threads.into_iter().map(|t| t.join().unwrap()).collect();
+        assert_ne!(seats[0]["id"], seats[1]["id"]);
+        assert_eq!(seats.iter().filter(|s| s["id"] == id).count(), 1);
+        assert_eq!(
+            c.query_row(
+                "SELECT count(*) FROM card_room_claims WHERE world=?",
+                [id.as_str().unwrap()],
+                |r| r.get::<_, i64>(0)
+            )
+            .unwrap(),
+            8
         );
     }
 }

@@ -235,7 +235,10 @@ export function dispatchShared(request) {
     if (request.save == null && request.homecoming != null)
       world.actors[request.homecoming].want = null;
     validateTransition(world);
-    return response(world, view(world, request.actor || "vale"));
+    return response(world, {
+      ...view(world, request.actor || "vale"),
+      initialLevel: worldLevel(world).level,
+    });
   }
   if (request.op === "migrate") return migrate(request);
   const world = load(request);

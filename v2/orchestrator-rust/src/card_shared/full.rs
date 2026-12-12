@@ -9,7 +9,9 @@ use super::{
     store::{sql_error, Result},
     user, valid_id,
 };
-use crate::routes::card_game::narrative::{imported, voice_scenes};
+#[cfg(test)]
+use crate::routes::card_game::narrative::imported;
+use crate::routes::card_game::narrative::voice_scenes;
 use crate::AppState;
 use axum::{
     extract::{DefaultBodyLimit, Path, State},
@@ -200,6 +202,7 @@ async fn create(State(state): State<AppState>, h: HeaderMap, Json(_): Json<Creat
     )
 }
 /// The words the current rules and packs use, for imported saves.
+#[cfg(test)]
 pub(super) fn vocabulary() -> &'static imported::Vocabulary {
     static WORDS: OnceLock<imported::Vocabulary> = OnceLock::new();
     WORDS.get_or_init(|| {
@@ -209,7 +212,7 @@ pub(super) fn vocabulary() -> &'static imported::Vocabulary {
         )
     })
 }
-fn with_history(seed: u32, hide: &Value) -> Result<World> {
+fn with_history(seed: u32, hide: &Value) -> Result<(World, i64)> {
     let mut request = json!({"op":"create","save":null,"seed":seed,"history":true});
     for (key, value) in hide.as_object().into_iter().flatten() {
         if !value.is_null() {
@@ -217,13 +220,19 @@ fn with_history(seed: u32, hide: &Value) -> Result<World> {
         }
     }
     let result = super::engine::reduce(request)?;
-    Ok(World {
-        version: super::engine::version().into(),
-        game: result["world"].clone(),
-        claimed: [0; 8],
-        present: [0; 8],
-        pack: Some(super::content::current().into()),
-    })
+    let level = result["initialLevel"]
+        .as_i64()
+        .ok_or("Missing initial world level.")?;
+    Ok((
+        World {
+            version: super::engine::version().into(),
+            game: result["world"].clone(),
+            claimed: [0; 8],
+            present: [0; 8],
+            pack: Some(super::content::current().into()),
+        },
+        level,
+    ))
 }
 // A new world for one of the passkey's unlocked avatars. A fresh one hides
 // one of its still-locked avatars (unlocks.rs).
@@ -247,7 +256,7 @@ pub(super) fn found(
         hide["homecoming"] = json!(actor_id(a));
     }
     let mut w = match save {
-        None => with_history(seed, &hide)?,
+        None => with_history(seed, &hide)?.0,
         Some(_) => World::hiding(save, Some(seed), &hide)?,
     };
     super::store::create(tx, &id, u, time)?;
@@ -585,6 +594,12 @@ pub(super) fn run(
         lobby::expire(c, id, &mut w, time)?;
     }
     let member = super::store::member(c, id, u)?;
+    if member.is_none()
+        && matches!(b.op.as_str(), "heartbeat" | "enter")
+        && lobby::mode(c, id)?.as_deref() == Some("worlds")
+    {
+        return store::snapshot_world(c, id, u, &w, time);
+    }
     if b.op == "reset" {
         return reset(c, id, u, &mut w, b, time);
     }
@@ -784,6 +799,7 @@ fn claim_work(
     let time = now();
     let mut w = store::world(&tx, id, time)?;
     store::expire(&tx, id, &mut w, time)?;
+    lobby::expire(&tx, id, &mut w, time)?;
     let opening: bool = tx.query_row("SELECT EXISTS(SELECT 1 FROM card_full_plays WHERE world=? AND status='working' AND json_extract(command,'$.op')='opening')",[id],|r|r.get(0)).map_err(sql_error)?;
     if opening {
         tx.commit().map_err(sql_error)?;
