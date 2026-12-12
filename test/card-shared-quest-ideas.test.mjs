@@ -1,11 +1,11 @@
 import { expect, it } from "vitest";
 import { recordConversation } from "../v2/card-game/conversation.mjs";
 import { questFactId } from "../v2/card-game/knowledge.mjs";
-import { questCards } from "../v2/card-game/quest-card.mjs";
+import { ownerCard, questCards } from "../v2/card-game/quest-card.mjs";
 import { questIdeaId } from "../v2/card-game/quest-ideas.mjs";
-import { settleWants } from "../v2/card-game/want.mjs";
+import { holdQuest, settleWants } from "../v2/card-game/want.mjs";
 import { addLog, createWorld, wantAPI } from "../v2/card-game/world.mjs";
-import { heldFrom } from "./helpers/accept-quest.mjs";
+import { questFor, toldWant } from "../v2/card-game/talk-quest.mjs";
 import { questing } from "./helpers/first-quest.mjs";
 import { act, lifeFor, reload } from "./helpers/play.mjs";
 
@@ -13,6 +13,13 @@ const chamuel = "solar-chamuel", samael = "solar-samael", court = "solar-bell-co
 const entryFor = (s, verb, item) =>
   s.log.findLast((e) => e.kind === "action" && e.verb === verb && e.itemId === item);
 const factFor = (s, entry) => s.knowledge.facts["event:" + entry.seq];
+
+function heldFrom(world, owner) {
+  expect(toldWant(world, "vale", owner)).toBe(true);
+  const request = questFor(world, owner, world.actors[owner].want);
+  expect(holdQuest(world, "vale", request, `quest:from:${owner}`)).toBeTruthy();
+  return world;
+}
 
 function bellSearch() {
   const s = questing(createWorld({ seed: 7 }));
@@ -56,7 +63,7 @@ it("keeps the angels' Bell wants and heard sources distinct across a save, then 
   for (const id of requests) expect(upgraded.knowledge.facts[id].ideaIds).toEqual([ideaId]);
   world = reload(world);
   expect(world.items.bell.holder).toBe("vale");
-  expect(questCards(world)).toEqual([expect.objectContaining({ ideaId })]);
+  expect(ownerCard(world, "vale", samael)).toMatchObject({ ideaId });
   for (const [i, owner] of [chamuel, samael].entries()) {
     expect(questIdeaId(owner, world.actors[owner].want)).toBe(ideaId);
     expect(world.knowledge.facts[requests[i]].ideaIds).toEqual([ideaId]);
@@ -80,9 +87,10 @@ it("keeps the angels' Bell wants and heard sources distinct across a save, then 
 it("restores Pip's light condition on reload and only records fulfillment for the lit handoff", () => {
   lifeFor(false);
   let world = questing(createWorld({ seed: 23 }));
-  for (const id of ["vale", "moth"]) world.actors[id].place = "station";
+  for (const id of ["vale", "moth"]) world.actors[id].place = "pond";
   world.actors.vale.want = null;
   world.items.lamp.holder = "vale";
+  world.actors.vale.heldItem = "lamp";
   world = heldFrom(act(world, { kind: "talk", target: "moth" }), "moth");
   const want = world.actors.moth.want;
   const ideaId = questIdeaId("moth", want);
@@ -97,7 +105,7 @@ it("restores Pip's light condition on reload and only records fulfillment for th
   legacy.knowledge.facts[requestId].text = "Pip wants the Lamp.";
   const upgraded = reload(legacy);
   expect(upgraded.knowledge.facts[requestId].ideaIds).toEqual([ideaId]);
-  expect(questCards(upgraded)).toEqual([expect.objectContaining({ ideaId, lit: true })]);
+  expect(ownerCard(upgraded, "vale", "moth")).toMatchObject({ ideaId, lit: true });
 
   world = reload(world);
   expect(world.knowledge.known.vale[requestId]).toMatchObject({ kind: "heard", teller: "moth" });
@@ -106,7 +114,7 @@ it("restores Pip's light condition on reload and only records fulfillment for th
   Object.assign(dark.items.lamp, { lit: false, fuel: 0, fuelRooms: 0 });
   const deliveredDark = reload(act(dark, handoff));
   expect(deliveredDark.items.lamp).toMatchObject({ holder: "moth", lit: false });
-  expect(questCards(deliveredDark)).toEqual([expect.objectContaining({ ideaId, lit: true })]);
+  expect(ownerCard(deliveredDark, "vale", "moth")).toMatchObject({ ideaId, lit: true });
   expect(deliveredDark.actors.moth.want).toMatchObject({ target: "lamp", lit: true });
   expect(factFor(deliveredDark, entryFor(deliveredDark, "give", "lamp")).ideaIds).toBeUndefined();
 
