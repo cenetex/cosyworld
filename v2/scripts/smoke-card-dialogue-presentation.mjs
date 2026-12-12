@@ -83,7 +83,6 @@ async function open(width, path, route) {
       (s) => s.panel || (s.typing && s.front === "speech"),
       label,
     );
-  // Taps on the portrait, not the words, finish each line.
   const readAll = async (choice = true) => {
     const done = (s) => (choice ? s.panel : !s.cooling);
     for (let i = 0; i < 40 && !done(await state(page)); i++) {
@@ -281,8 +280,6 @@ async function shared(width) {
     op: "create",
     save: W.encodeSave(W.createWorld()),
   }).world;
-  // Start with the lamp in Vale's pack so the choice is available while
-  // the opening Wait is still queued on the shared server.
   world.items.lamp.holder = "vale";
   let queue = [],
     history = [],

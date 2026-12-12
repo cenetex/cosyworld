@@ -3,7 +3,13 @@ import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
-import { clearSelection, revealOpening, readyActionButton, settleHand, tapCard } from "./card-browser-helpers.mjs";
+import {
+  clearSelection,
+  readyActionButton,
+  revealOpening,
+  settleHand,
+  tapCard,
+} from "./card-browser-helpers.mjs";
 
 // A player holding no quest shows no quest card at all: no fold behind the
 // avatar, no quest card, no Discard. A met quest leaves none, and nothing is
@@ -17,6 +23,7 @@ const output = resolve(
 await mkdir(output, { recursive: true });
 try {
   const heldFolds = "#hand .quest-fold:not([data-owner])";
+  const heldFrames = '#hand .want-frame:not([data-quest-id^="offer:"])';
   for (const [width, height] of [
     [390, 844],
     [1440, 900],
@@ -80,8 +87,7 @@ try {
     assert.equal(content.want, null);
     assert.equal(content.xp, xp, "a traveler earns no XP");
     assert.equal(await page.locator(heldFolds).count(), 0);
-    assert.equal(await page.locator("#hand .want-frame").count(), 0);
-    assert.equal(await page.locator("#hand .want-frame > .want-card").count(), 0);
+    assert.equal(await page.locator(heldFrames).count(), 0);
     // Vale stays chosen after the Wait, with no Discard; Tab walks the hand.
     assert.equal(
       await page.locator('#hand [data-card="vale"]').getAttribute("aria-pressed"),
@@ -98,7 +104,10 @@ try {
       await page.keyboard.press("Tab");
       const stop = await page.evaluate(() => {
         const el = document.activeElement;
-        return el?.closest("#hand") ? el.dataset.card || el.className : null;
+        if (!el?.closest("#hand")) return null;
+        if (el.closest('.quest-fold[data-owner], [data-quest-id^="offer:"]'))
+          return "resident offer";
+        return el.dataset.card || el.className;
       });
       if (stop) stops.add(stop);
     }
@@ -108,7 +117,9 @@ try {
     // hand still shows none.
     await page.keyboard.press("Escape");
     await tapCard(page.locator('#hand [data-card="vale"]'));
-    await readyActionButton(page, "wait").and(page.getByRole("button", { name: "Sleep", exact: true })).click();
+    await readyActionButton(page, "wait")
+      .and(page.getByRole("button", { name: "Sleep", exact: true }))
+      .click();
     await ready();
     await page.waitForFunction(
       (key) => !JSON.parse(localStorage.getItem(key)).actors.vale.sleeping,
@@ -116,7 +127,7 @@ try {
     );
     assert.equal((await vale()).want, null);
     assert.equal(await page.locator(heldFolds).count(), 0);
-    assert.equal(await page.locator("#hand .want-frame").count(), 0);
+    assert.equal(await page.locator(heldFrames).count(), 0);
     await page.screenshot({ path: resolve(output, `woke-${width}.png`) });
     assert.deepEqual(errors, []);
     console.log(

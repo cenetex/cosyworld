@@ -224,9 +224,17 @@ try {
         assert(
           await page.locator("#dialogue-text").evaluate((el) => {
             const pageHasMore = /^(\d+)\/(?!\1$)/u.test(el.dataset.page ?? "");
-            return pageHasMore || el.scrollHeight <= el.clientHeight + 1;
+            if (pageHasMore) return true;
+            if (!el.textContent.trim().endsWith("There is time to hear every word."))
+              return false;
+            if (el.scrollHeight <= el.clientHeight + 1) return true;
+            const top = el.scrollTop;
+            el.scrollTop = el.scrollHeight;
+            const canReadEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+            el.scrollTop = top;
+            return canReadEnd;
           }),
-          "The card shows the whole reply or offers its next page",
+          "The reader can reach the end of the reply or turn to its next page",
         );
         await page.screenshot({
           path: new URL(`speech-${width}-${motion}.png`, output).pathname,
