@@ -1,11 +1,9 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { deepStrictEqual } from "node:assert";
 import { pick,utility } from "./train-social-v7.mjs";
-import { versions } from "./v7-archive.mjs";
-import { buildRules,rulesVersion } from "./build-card-shared-engine.mjs";
+import { assertGroups,assertVersions,versions } from "./v7-archive.mjs";
 import { HORIZONS,makeV7 } from "../card-game/world/social-v7.mjs";
-import models from "../card-game/world/social-v7-weights.json" with {type:"json"};
+import archived from "../card-game/world/social-v7-weights.json" with {type:"json"};
 
 function summarize(groups,choose) {
   const selected = [], delta = [];
@@ -37,7 +35,13 @@ function summarize(groups,choose) {
     losses,gained,lost,delta:delta.reduce((s,v) => s+v,0)},horizons};
 }
 
-export function report(groups) {
+export function report(groups,models=archived) {
+  assertGroups(groups,"holdout");
+  for (const variant of ["linear","neural"]) {
+    const model = models[variant];
+    assertVersions(model?.meta?.versions,variant + " model");
+    makeV7(model,() => 0,versions.v5);
+  }
   return {
     worlds:new Set(groups.map(g => g.seed)).size,
     branches:groups.reduce((sum,g) => sum+g.rows.length,0),
@@ -49,18 +53,19 @@ export function report(groups) {
   };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const data = JSON.parse(readFileSync(process.argv[2],"utf8"));
-  deepStrictEqual(data.versions,versions);
-  deepStrictEqual(versions.rules,rulesVersion(await buildRules()));
-  for (const model of Object.values(models)) {
-    deepStrictEqual(model.meta.versions,versions);
-    makeV7(model,() => 0,versions.v5);
-  }
+export function evaluate(data,models=archived) {
+  assertVersions(data.versions,"Evaluation data");
+  if (data.train || data.selection) throw Error("Expected only holdout data");
+  assertGroups(data.holdout,"holdout");
   const markets = data.holdout.filter(g => g.family === "allocation");
   const regressions = data.holdout.filter(g => g.family !== "allocation");
   const results = {versions,neural:models.neural.checksum,linear:models.linear.checksum,
-    regression:report(regressions)};
-  for (const key of ["rules","v5","v6"]) results[key] = report(markets.filter(g => g.opponent === key));
-  console.log(JSON.stringify(results,null,2));
+    regression:report(regressions,models)};
+  for (const key of ["rules","v5","v6"]) results[key] = report(markets.filter(g => g.opponent === key),models);
+  return results;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const read = file => JSON.parse(readFileSync(file,"utf8"));
+  console.log(JSON.stringify(evaluate(read(process.argv[2]),process.argv[3] ? read(process.argv[3]) : archived),null,2));
 }
