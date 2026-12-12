@@ -7,7 +7,7 @@
 // face-down card shows its own Reveal. Reveal all turns the rest commons
 // first; a tap finishes the run; All cards revealed, Tap to continue settles
 // them back into the hand. A
-// locked box in the pack is turned and stays locked. Nothing is named before
+// locked box fans out for inspection and stays locked. Nothing is named before
 // it is turned. At 390 and 1440 px, and with reduced motion.
 //
 //   node v2/scripts/smoke-card-pack-opening.mjs [screenshot-dir]
@@ -278,8 +278,8 @@ for (const [width, motion] of [
   const shownOpen = await page.evaluate(
     () => [...document.querySelectorAll('#hand [data-pack="open"]')].filter((f) => !f.hidden).length,
   );
-  // The pack also holds the place's offered quests; locked boxes stay stacked
-  // under the place and are not dealt.
+  // Locks fan out alongside the new cards but never turn with them.
+  assert.equal(await page.locator('#hand .card-frame:visible > [data-locked="true"]').count(), scenario.boxes);
   const packed = members.filter((id) => !isLockedBox(scenario.world, id));
   assert.ok(shownOpen >= packed.length, `${label}: every card of the pack is in the row`);
   const open = await page.evaluate(() =>
@@ -682,6 +682,29 @@ for (const [width, motion] of [
   await page.close();
 }
 
+// Routes already in the hand slide out of their pile when fanned.
+for (const motion of ["no-preference", "reduce"]) {
+  const world = createWorld({ opening: false, seed: 17, packScopes: { "greek-drama": "full" } });
+  world.actors.vale.place = "greek-courtyard";
+  const { page } = await openTable(1440, motion, { world, covered: [], tag: "fan-" + motion });
+  await page.waitForTimeout(900);
+  const result = await page.evaluate(() => {
+    const ways = [...document.querySelectorAll('#hand [data-stack="ways"]')];
+    const tucked = ways.filter(frame => frame.hidden);
+    const top = ways.find(frame => !frame.hidden);
+    const start = top.getBoundingClientRect().left;
+    top.querySelector(".card").click();
+    return tucked.map(frame => [
+      frame.hidden,
+      Math.abs(frame.getBoundingClientRect().left - start) < 1,
+      frame.getAnimations().some(a => a.effect.getKeyframes().some(k => k.translate)),
+    ]);
+  });
+  assert.ok(result.length >= 2);
+  for (const state of result) assert.deepEqual(state, [false, motion !== "reduce", motion !== "reduce"]);
+  await page.close();
+}
+
 // Known tarot art shows its canonical quests directly. The unknown card
 // keeps its keyhole back and reveals its quest through the ordinary pack.
 function spreadWorld() {
@@ -749,7 +772,8 @@ const tarotFaces = (page) =>
   assert.ok(locked, `${label}: one unknown card remains`);
   assert.equal(locked.unrevealed, "true");
   assert.equal(locked.pack, "closed");
-  assert.equal(locked.label, "A face-down card");
+  assert.equal(locked.label, "1 new card, 2 locked. Select to fan out.");
+  assert.equal(await page.locator('#hand .card-frame:visible > [data-locked="true"]').count(), 0);
   assert.match(locked.back, /tarot-back-locked/u);
   await tapCard(page.locator('#hand [data-pack="closed"]:not([hidden]) > .card'));
   await page.waitForFunction(() => document.querySelectorAll('#hand [data-pack="open"]').length === 1);

@@ -83,6 +83,7 @@ it("keeps the clue readable with a full quest hand", () => {
 it("keeps the reward out of discovery packs until its lock opens", () => {
   let world = atBank();
   const table = createPackTable({
+    reducedMotion: { matches: false },
     getWorld: () => world,
     placeHere: () => bank,
     isResidentOffer: () => false,
@@ -95,9 +96,19 @@ it("keeps the reward out of discovery packs until its lock opens", () => {
     table.packSync(
       [bank, paddle],
       new Set(shutBoxes(world).map((box) => box.id)),
+      shutBoxes(world).map((box) => box.id),
     );
   sync();
   expect(table.pack.ids).toEqual([bank]);
+  const frame = { dataset: {}, querySelector: () => null };
+  table.applyPackFrame(frame, paddle);
+  expect(frame.hidden).toBe(true);
+  expect(table.packHand([paddle, rope, bank])).toEqual([bank, paddle, rope]);
+  table.pack.open();
+  table.applyPackFrame(frame, paddle);
+  expect(frame.hidden).toBe(false);
+  expect(frame.dataset.pack).toBeUndefined();
+  table.pack.dismiss({ unturned: all });
   world.items[rope].holder = "vale";
   world = act(world, { kind: "drop", item: rope, target: bank });
   sync();

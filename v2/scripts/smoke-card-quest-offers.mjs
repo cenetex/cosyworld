@@ -238,7 +238,7 @@ try {
         await tapCard(tap);
         await page.locator(".action-beat-heading:not([hidden])").waitFor();
         assert.equal(await offer.getAttribute("aria-pressed"), "true");
-        assert.equal(await page.locator(".action-beat-text").textContent(), "Pip asks for the Lamp");
+        assert.equal(await page.locator(".action-beat-text").textContent(), "Pip asks for the lit Lamp");
         assert.equal(await t.oneButton(), 0, "a resident's card has no Accept");
         assert.equal((await t.state()).actors.vale.want, null);
       };
@@ -251,7 +251,7 @@ try {
       assert.equal(await offer.getAttribute("aria-pressed"), "true");
       assert.equal(await page.locator(".action-beat-text").textContent(), "Talk to Pip to hear their request");
       assert.ok(await offer.locator(".quest-head").isVisible());
-      assert.equal(await t.oneButton(), 0);
+      assert.equal(await t.oneButton(), 1);
       await selectCard(page, "moth");
       assert.ok(await offer.locator(".quest-head").isHidden());
       assert.equal(await page.locator('#hand [data-card="moth"]').getAttribute("aria-pressed"), "true");
@@ -259,7 +259,10 @@ try {
       assert.equal(await fold.isVisible(), false);
       assert.equal(await offer.getAttribute("data-unrevealed"), "true", "face down");
       assert.match(await offer.locator(".card-back").getAttribute("src"), /tarot-back\.webp/u);
-      await page.locator('#card-actions [data-action="talk"]').click();
+      await tapCard(offer);
+      const talk = page.locator('#card-actions [data-action="talk"][data-revealing="false"]');
+      assert.equal(await talk.textContent(), "Tap to Talk");
+      await talk.click();
       await page.waitForFunction(
         () =>
           document.querySelector('#hand .want-frame[data-quest-id="offer:moth"] > .want-card')?.dataset

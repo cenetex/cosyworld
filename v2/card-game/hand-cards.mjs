@@ -99,15 +99,21 @@ export function handCardBack(world, id) {
   return lock ? (wayCarving(world, id) ?? LOCKED_BACK) : packBack(id, CARD_BACK);
 }
 
-export function stackEdges(frame, count, back = CARD_BACK) {
-  const layers = Number(frame.dataset.layers);
-  const depth = layers || Math.min(count, 3);
-  if (frame.dataset.want) frame.style.setProperty("--quest-depth", String(depth));
+export function stackEdges(frame, count, back = CARD_BACK, locked = false) {
+  const quest = frame.dataset.want && !frame.dataset.pack;
+  const depth = (quest && Number(frame.dataset.layers)) || Math.min(count, 3);
+  const edges = frame.querySelectorAll(":scope > .place-edge");
+  const image = depth && cardBackImage(quest ? TAROT_BACK : back);
+  const outer = locked ? cardBackImage(LOCKED_BACK) : image;
+  if (edges.length === depth && (!depth || edges[depth - 1].style.getPropertyValue("--card-back") === outer)) return;
+  for (const edge of edges) edge.remove();
+  if (quest) frame.style.setProperty("--quest-depth", String(depth));
   for (let i = depth; i > 0; i--) {
     const edge = document.createElement("span");
     edge.className = "place-edge";
-    edge.style.setProperty("--i", String(frame.dataset.want ? depth + 1 - i : i));
-    edge.style.setProperty("--card-back", cardBackImage(frame.dataset.want ? TAROT_BACK : back));
+    edge.style.setProperty("--i", String(quest ? depth + 1 - i : i));
+    edge.style.setProperty("--card-back", i === depth ? outer : image);
+    if (locked && i === depth) edge.classList.add("locked-edge");
     if (i === 1 && frame.dataset.levelBase) {
       edge.classList.add("level-base");
       edge.textContent = frame.dataset.levelBase;

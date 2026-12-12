@@ -3,6 +3,7 @@ import { questing } from "./helpers/first-quest.mjs";
 import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
 import { besideOwners, previewRequest, notBehindOwners, questPile, createQuestTable, tableQuests } from "../v2/card-game/quest-hand.mjs";
+import { pickedQuestAction } from "../v2/card-game/quest-action.mjs";
 import { learnTold } from "../v2/card-game/quest-learn.mjs";
 import { questCards, offerWords } from "../v2/card-game/quest-card.mjs";
 
@@ -29,6 +30,21 @@ describe("the quest card behind a resident", () => {
     expect(offerWords(quest)).toBe("Wait here to learn what’s missing");
     expect(quest.target).toBe(entry.owner);
     expect(entry.quest).toBeNull();
+  });
+
+  it("offers Talk only for the unheard resident and their legal conversation", () => {
+    const world = createWorld({ seed: 17, opening: false });
+    world.actors.vale.place = "ruby-high-courtyard";
+    world.crossings["station-ruby-high-courtyard"].discovered = true;
+    const entry = tableQuests(world, "vale", ["ruby-high-mika"])[0];
+    const { quest } = previewRequest(entry, "vale");
+    const legal = legalActions(world);
+    const pick = pickedQuestAction(quest, legal);
+    expect(pick).toMatchObject({ tap: "Tap to Talk", action: { kind: "talk", target: entry.owner } });
+    expect(pickedQuestAction(quest, legal.filter(a => a !== pick.action))).toBeNull();
+    expect(pickedQuestAction({ ...quest, kind: "place" }, legal)).toBeNull();
+    const after = play(world, pick.action).state;
+    expect(tableQuests(after, "vale", [entry.owner])[0].quest.target).toBe("ruby-high-hall-pass");
   });
 
   it("stays with its owner while the want stands, and goes once met", () => {

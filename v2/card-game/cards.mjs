@@ -80,6 +80,12 @@ export const sealedAvatar = (world, id) => {
 };
 
 export function availableCards(world) {
+  // Owners, routes and actions read the same table many times during one draw.
+  if (lockView?.world === world) return (lockView.cards ??= cardsAtTable(world)).slice();
+  return cardsAtTable(world);
+}
+
+function cardsAtTable(world) {
   const player = currentActor(world),
     here = world.actors[player].place;
   const items = Object.keys(things).filter(

@@ -72,6 +72,10 @@ body .card[data-locked="true"] .card-back {
   outline: 3px solid #e2483a;
   outline-offset: -3px;
 }
+/* The outer edge hints at the locked cards under a new card. */
+#hand .place-edge.locked-edge {
+  border: 2px solid #b85b46;
+}
 /* The lid of a card opening on its first tap; see card-reveal.mjs. */
 .reveal-lid,
 .reveal-sheen {
@@ -97,7 +101,9 @@ body .card[data-locked="true"] .card-back {
 #hand {
   --quest-width: max(44px, var(--card-height) / 3);
   --quest-inset: clamp(10px, var(--card-height) * .08, 20px);
-  --quest-peek: translateX(clamp(6px, var(--quest-width) - 48px, 18px)) rotate(-9deg);
+  --quest-overlap: clamp(10px, var(--card-height) * .075, 20px);
+  --quest-shift: clamp(6px, var(--quest-width) - 48px, 18px);
+  --quest-peek: translateX(var(--quest-shift)) rotate(-9deg);
 }
 body[data-hand-expanded="true"] #hand {
   --fan-overlap: calc(var(--card-height) * 0.08);
@@ -154,18 +160,25 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
   margin-right: 4px;
   --quest-depth: 0;
   --quest-angle: min(4deg, 16deg / max(1, var(--quest-depth)));
-  margin-left: calc(5px + min(var(--quest-depth), 1) * 18px + min(var(--quest-depth), 4) * var(--card-height) * 0.031 + var(--quest-depth) * 2px);
+  --layers-width: calc(min(var(--quest-depth), 1) * 18px + min(var(--quest-depth), 4) * var(--card-height) * 0.031 + var(--quest-depth) * 2px);
+  margin-left: var(--layers-width);
   rotate: 0deg;
   transform-origin: right top;
   filter: none;
 }
+/* Let the visible edge overlap the previous card even while tilted into the owner. */
+#hand > .card-frame:not([hidden]) ~ .want-frame:not([data-want="arcanum"]) {
+  margin-left: calc(var(--layers-width) - var(--frame-overlap, 0px) - var(--tucked, 0px));
+}
 /* The level edge shares the tap, so more of the tarot back can stay tucked. */
 #hand :is(.want-frame[data-level-base], .quest-fold:not(:empty)) {
-  --quest-peek: translateX(40%) rotate(-9deg);
+  --quest-shift: calc(var(--quest-width) * .4);
+  --quest-peek: translateX(var(--quest-shift)) rotate(-9deg);
   --quest-rim: 18px;
 }
 #hand > .want-frame:not([data-want="arcanum"])[data-raised="false"] {
   --quest-pose: var(--quest-peek);
+  --tucked: var(--quest-shift);
 }
 #hand .want-frame:not([data-want="arcanum"])[data-raised="false"] > .place-edge {
   pointer-events: auto;

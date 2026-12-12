@@ -28,15 +28,17 @@ export const cardOf = (frame) => {
 // The frames shown in `before` whose card is not shown in `after`: gone from
 // the hand, or folded under a new holder. A stack the player folds keeps its
 // holder, so it is no exit; a card shown in both moves where it is.
-export function leavingFrames(before, after) {
+export function leavingFrames(before, after, folding = []) {
   const drawn = new Map(after.map((frame) => [cardOf(frame), frame]));
   return before
     .filter((frame) => {
       if (frame.hidden) return false;
       const next = drawn.get(cardOf(frame));
-      return (
-        !next || (next.hidden && next.dataset.holder !== frame.dataset.holder)
-      );
+      if (!next) return true;
+      if (!next.hidden) return false;
+      if (next.dataset.holder !== frame.dataset.holder) return true;
+      folding.push(frame);
+      return false;
     })
     .slice(0, EXIT_MAX);
 }

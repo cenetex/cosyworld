@@ -102,8 +102,15 @@ try {
       await page.waitForTimeout(360);
       assert(await small.evaluate(el => {
         const owner = document.querySelector(`#hand [data-card="${el.parentElement.dataset.holder}"]`);
-        const gap = owner.getBoundingClientRect().left - el.getBoundingClientRect().right;
-        return Math.abs(gap - 4) < 1 && new DOMMatrix(getComputedStyle(el.parentElement).transform).isIdentity;
+        const q = el.getBoundingClientRect();
+        const gap = owner.getBoundingClientRect().left - q.right;
+        const frame = el.parentElement;
+        let left = frame.previousElementSibling;
+        while (left?.hidden) left = left.previousElementSibling;
+        const edge = frame.querySelector(".level-base") ?? el;
+        const overlap = left && left.getBoundingClientRect().right - edge.getBoundingClientRect().left;
+        return (!left || (overlap > 0 && overlap < 32)) &&
+          Math.abs(gap - 4) < 1 && new DOMMatrix(getComputedStyle(frame).transform).isIdentity;
       }), "the chosen card sits upright and clear of its owner");
       await tapCard(small, { touch });
       await clearSelection(page);
