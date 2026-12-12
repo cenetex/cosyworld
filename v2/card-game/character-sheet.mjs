@@ -1,16 +1,18 @@
 import { STARTER, currentActor, carried, nameOf, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, tarotCardLevel, unlockedOf, homeOf } from "./rules.mjs";
-import { foolInscription } from "./rules.mjs";
+import { MINOR_ARCANA, MINOR_SUITS, arcMemories, foolInscription, grievanceMemories, levelQuest, memoryMinor, receiptMinor } from "./rules.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
 import { levelTier, romanLevel } from "./rarity.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
 import { TAROT_BACK, TAROT_LOCKED_BACK, isLockedBox } from "./locked-box.mjs";
-import { levelCards, playerQuestCards, questCaption, questHeading, tarotBack } from "./quest-card.mjs";
+import { levelCards, minorTitle, playerQuestCards, questCaption, questDetail, questHeading, revealedMinor, tarotBack } from "./quest-card.mjs";
 import { MAX_RESOLVE } from "./combat-beats.mjs";
 import { imageUrl } from "./images.mjs";
 import { availableCards } from "./cards.mjs";
 import { notBehindOwners, tableQuests } from "./quest-hand.mjs";
 import { questCardView, questSceneView, questScreen } from "./quest-screen.mjs";
+
+const reading = minor => minor ? { minor: { title: minor.title, suit: minor.suit } } : {};
 
 export function characterSheet(world, { known = () => false, withheldTarot, caption = (text) => text } = {}) {
   const actor = currentActor(world), person = world.actors[actor];
@@ -45,6 +47,23 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
   const quests = [...levelCards(world, actor).filter((card) => card.index !== withheldTarot),
     ...notBehindOwners(playerQuestCards(world, actor), () => tables), ...tables.map(({ quest }) => quest)];
   const visible = (id) => known(id) && !isLockedBox(world, id);
+  // A memory belongs to this traveler. Never reconstruct an encounter from
+  // another actor's knowledge, a quest's expiry or the current state of a room.
+  const journal = [...arcMemories(world, actor), ...grievanceMemories(world, actor)]
+    .sort((a, b) => a.seq - b.seq).map(memory => ({
+      text: caption(memory.text), place: label(memory.place, ""), turn: memory.turn,
+      ...reading(memoryMinor(world, actor, memory)),
+    }));
+  const completed = [person.lastArc, levelQuest(world, actor)]
+    .filter(arc => arc?.receipts?.length)
+    .map(({ level, receipts }) => ({
+      level,
+      entries: receipts.map(receipt => ({
+        text: label(receipt.source, "Request"), turn: receipt.turn,
+        place: receipt.source === receipt.place ? "" : label(receipt.place, ""),
+        ...reading(receiptMinor(receipt)),
+      })),
+    }));
   const scene = (quest) => questSceneView(world, quest, visible);
   const choiceCount = record.spread.filter((slot, index) => index !== withheldTarot && slot.choice).length;
   return {
@@ -58,7 +77,7 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
     visited: new Set((person.visited || []).filter(known)).size,
     items: carried(world, actor).map((id) => label(id, "An unrevealed item")),
     total: slots.length,
-    cards, slots,
+    cards, slots, journal, completed,
     progress: withheldTarot === undefined && choiceCount > 1
       ? `Choose 1 of ${choiceCount} tarot cards — the others return to the deck`
       : withheldTarot === undefined && record.need.length
@@ -66,6 +85,8 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
         : "",
     quests: quests.map((quest) => ({
       key: quest.key,
+      ...reading(revealedMinor(quest, visible)),
+      ...(quest.phase ? { detail: caption(questDetail(quest, visible)) } : {}),
       picture: quest.layers || (quest.kind === "arcanum" && !known(quest.key) && !owned.has(quest.target))
         ? { kind: "arcanum", art: tarotBack(quest.face, quest.dream) }
         : questCardView(quest, scene, visible),
@@ -89,6 +110,52 @@ function element(tag, className, text) {
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
+}
+
+function journalSection(sheet) {
+  const journal = element("section", "sheet-section sheet-journal");
+  journal.setAttribute("aria-label", "Journal");
+  journal.append(element("h3", "", "Journal"));
+  function entries(lines) {
+    const list = element("ol");
+    for (const { text, turn, place, minor } of lines) {
+      const row = element("li");
+      if (minor) row.append(minorTitle(minor));
+      row.append(element("span", "sheet-count", [`Turn ${turn}`, place].filter(Boolean).join(" · ")),
+        element("p", "", text));
+      list.append(row);
+    }
+    return list;
+  }
+  if (sheet.journal.length) journal.append(entries(sheet.journal));
+  else if (!sheet.completed.length) journal.append(element("p", "sheet-note", "No entries yet."));
+  for (const arc of sheet.completed) {
+    const fold = element("details");
+    fold.append(element("summary", "", `Level ${romanLevel(arc.level)} · Completed requests (${arc.entries.length})`),
+      entries(arc.entries));
+    journal.append(fold);
+  }
+  return journal;
+}
+
+// The reference uses the public questions only. Expanding it never reads
+// another resident's state, draws a card or advances a turn.
+function minorGuide() {
+  const guide = element("details", "sheet-section sheet-minors");
+  guide.append(element("summary", "", "The Minor Arcana"),
+    element("p", "sheet-note", "The suit tells you what matters. The rank tells you what’s happening."));
+  for (const suit of MINOR_SUITS) {
+    const group = element("details"), list = element("dl");
+    const cards = MINOR_ARCANA.filter(card => card.suit === suit);
+    group.append(element("summary", "", `${suit} · ${cards[0].reason}`), list);
+    for (const card of cards) {
+      const label = element("dt");
+      label.append(minorTitle(card), element("span", "sheet-count", card.beat));
+      list.append(label, element("dd", "", card.prompt));
+    }
+    guide.append(group);
+  }
+  return guide;
 }
 
 export function characterSheetSection(sheet, { viewCard, questArt, persona }) {
@@ -169,8 +236,11 @@ export function characterSheetSection(sheet, { viewCard, questArt, persona }) {
       const card = element("li", "sheet-quest");
       const picture = questScreen(quest.picture, questArt);
       picture.setAttribute("aria-hidden", "true");
-      card.append(picture, element("h4", "", quest.heading));
+      card.append(picture);
+      if (quest.minor) card.append(minorTitle(quest.minor));
+      card.append(element("h4", "", quest.heading));
       if (quest.words) card.append(element("p", "", quest.words));
+      if (quest.detail) card.append(element("p", "sheet-note", quest.detail));
       grid.append(card);
     }
     quests.append(grid);
@@ -180,6 +250,6 @@ export function characterSheetSection(sheet, { viewCard, questArt, persona }) {
     element("p", "sheet-note", sheet.items.length ? sheet.items.join(" · ") : "Empty hands."));
   root.append(hero);
   if (persona) root.append(persona);
-  root.append(facts, tarot, quests, items);
+  root.append(facts, journalSection(sheet), minorGuide(), tarot, quests, items);
   return root;
 }

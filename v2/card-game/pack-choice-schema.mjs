@@ -29,7 +29,10 @@ export function requestItemEffect(choice, effect, avatars, items, keysOk, idOk) 
 export function validChoiceReceipt(condition, choices, keysOk, idOk, intOk) {
   return keysOk(condition, ["kind", "choiceId", "within"]) && idOk(condition.choiceId) &&
     (condition.within === undefined || intOk(condition.within, 1, 48)) &&
-    choices.some((choice) => choice.id === condition.choiceId && choice.effects.length > 0 && !choice.archived);
+    // Old saves can still prove a historical deed. Only a live choice can
+    // start a new timed opportunity.
+    choices.some((choice) => choice.id === condition.choiceId && choice.effects.length > 0 &&
+      (!choice.archived || condition.within === undefined));
 }
 
 export function validTopicRelay(topic, choices, keysOk, templateOk) {

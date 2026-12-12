@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 119,
+  "revision": 120,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2768,7 +2768,7 @@
           "portrait": "assets/greek-drama/repertoire-greek-electra-sophocles.png",
           "requires": [
             { "kind": "level", "actor": "greek-electra-aeschylus", "tier": "rare" },
-            { "kind": "not", "condition": { "kind": "choice", "key": "greek-atreid-response", "value": "refusal" } }
+            { "kind": "choice", "key": "greek-atreid-response", "value": "hearing" }
           ],
           "home": "greek-mycenae-palace",
           "seed": "Electra waits outside the Mycenaean palace with the urn and calls down the Fates.",
@@ -2783,10 +2783,10 @@
           "portrait": "assets/greek-drama/repertoire-greek-electra-sophocles.png",
           "requires": [
             { "kind": "level", "actor": "greek-electra-aeschylus", "tier": "rare" },
-            { "kind": "choice", "key": "greek-atreid-response", "value": "refusal" }
+            { "kind": "not", "condition": { "kind": "choice", "key": "greek-atreid-response", "value": "hearing" } }
           ],
           "home": "greek-mycenae-palace",
-          "seed": "Electra waits at the Mycenaean palace remembering the dead without swearing revenge.",
+          "seed": "Electra waits at the Mycenaean palace with the urn, remembering her father.",
           "want": { "kind": "place", "target": "greek-mycenae-palace", "step": { "verb": "lay", "items": ["greek-ash-urn"] } }
         },
         {
@@ -5687,6 +5687,8 @@
         {
           "kind": "any",
           "conditions": [
+            { "kind": "choice", "key": "greek-atreid-offering", "value": "electra" },
+            { "kind": "choice", "key": "greek-atreid-offering", "value": "orestes" },
             {
               "kind": "choice",
               "key": "greek-atreid-response",
@@ -6513,6 +6515,24 @@
       "on": "talk"
     },
     {
+      "id": "greek-atreid-euripides-orestes",
+      "subject": "greek-orestes-aeschylus",
+      "at": "greek-argive-farm",
+      "on": "give",
+      "text": "Orestes takes a portion of cheese at the farmer’s table.",
+      "requires": [
+        { "kind": "flag", "key": "greek-atreid-heard-euripides", "value": true },
+        { "kind": "actor_at", "place": "greek-argive-farm" },
+        { "kind": "holding", "item": "greek-agora-cheese", "role": "actor" },
+        { "kind": "choice_unset", "key": "greek-atreid-response" },
+        { "kind": "choice_unset", "key": "greek-atreid-offering" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-agora-cheese" },
+        { "kind": "choose", "key": "greek-atreid-offering", "value": "orestes" }
+      ]
+    },
+    {
       "id": "greek-atreid-euripides-hearing",
       "subject": "greek-orestes-aeschylus",
       "at": "greek-argive-farm",
@@ -6528,6 +6548,7 @@
           "item": "greek-agora-cheese",
           "role": "actor"
         },
+        { "kind": "choice_unset", "key": "greek-atreid-offering" },
         {
           "kind": "choice_unset",
           "key": "greek-atreid-response"
@@ -6549,7 +6570,26 @@
           "value": true
         }
       ],
-      "on": "give"
+      "on": "give",
+      "archived": true
+    },
+    {
+      "id": "greek-atreid-euripides-electra",
+      "subject": "greek-electra-aeschylus",
+      "at": "greek-argive-farm",
+      "on": "give",
+      "text": "Electra sets a portion of cheese on the farmer’s table.",
+      "requires": [
+        { "kind": "flag", "key": "greek-atreid-heard-euripides", "value": true },
+        { "kind": "actor_at", "place": "greek-argive-farm" },
+        { "kind": "holding", "item": "greek-agora-cheese", "role": "actor" },
+        { "kind": "choice_unset", "key": "greek-atreid-response" },
+        { "kind": "choice_unset", "key": "greek-atreid-offering" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-agora-cheese" },
+        { "kind": "choose", "key": "greek-atreid-offering", "value": "electra" }
+      ]
     },
     {
       "id": "greek-atreid-euripides-refusal",
@@ -6567,6 +6607,7 @@
           "item": "greek-agora-cheese",
           "role": "actor"
         },
+        { "kind": "choice_unset", "key": "greek-atreid-offering" },
         {
           "kind": "choice_unset",
           "key": "greek-atreid-response"
@@ -6588,7 +6629,8 @@
           "value": true
         }
       ],
-      "on": "give"
+      "on": "give",
+      "archived": true
     },
     {
       "id": "greek-hear-electra-aeschylus",
@@ -6603,6 +6645,23 @@
         }
       ],
       "on": "talk"
+    },
+    {
+      "id": "greek-atreid-aeschylus-orestes",
+      "subject": "greek-orestes-aeschylus",
+      "at": "greek-argos-tomb",
+      "on": "give",
+      "text": "Orestes pours the honey on the stone at his father’s tomb.",
+      "requires": [
+        { "kind": "flag", "key": "greek-atreid-heard-aeschylus", "value": true },
+        { "kind": "holding", "item": "greek-antigone-grave-honey", "role": "actor" },
+        { "kind": "choice_unset", "key": "greek-atreid-response" },
+        { "kind": "choice_unset", "key": "greek-atreid-offering" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-antigone-grave-honey" },
+        { "kind": "choose", "key": "greek-atreid-offering", "value": "orestes" }
+      ]
     },
     {
       "id": "greek-atreid-aeschylus-hearing",
@@ -6620,6 +6679,7 @@
           "item": "greek-antigone-grave-honey",
           "role": "actor"
         },
+        { "kind": "choice_unset", "key": "greek-atreid-offering" },
         {
           "kind": "choice_unset",
           "key": "greek-atreid-response"
@@ -6641,7 +6701,25 @@
           "value": true
         }
       ],
-      "on": "give"
+      "on": "give",
+      "archived": true
+    },
+    {
+      "id": "greek-atreid-aeschylus-electra",
+      "subject": "greek-electra-aeschylus",
+      "at": "greek-argos-tomb",
+      "on": "give",
+      "text": "Electra pours the honey at the foot of her father’s tomb.",
+      "requires": [
+        { "kind": "flag", "key": "greek-atreid-heard-aeschylus", "value": true },
+        { "kind": "holding", "item": "greek-antigone-grave-honey", "role": "actor" },
+        { "kind": "choice_unset", "key": "greek-atreid-response" },
+        { "kind": "choice_unset", "key": "greek-atreid-offering" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-antigone-grave-honey" },
+        { "kind": "choose", "key": "greek-atreid-offering", "value": "electra" }
+      ]
     },
     {
       "id": "greek-atreid-aeschylus-refusal",
@@ -6659,6 +6737,7 @@
           "item": "greek-antigone-grave-honey",
           "role": "actor"
         },
+        { "kind": "choice_unset", "key": "greek-atreid-offering" },
         {
           "kind": "choice_unset",
           "key": "greek-atreid-response"
@@ -6680,7 +6759,8 @@
           "value": true
         }
       ],
-      "on": "give"
+      "on": "give",
+      "archived": true
     },
     {
       "id": "greek-hear-electra-sophocles",
@@ -6695,6 +6775,23 @@
         }
       ],
       "on": "talk"
+    },
+    {
+      "id": "greek-atreid-sophocles-orestes",
+      "subject": "greek-orestes-aeschylus",
+      "at": "greek-mycenae-palace",
+      "on": "give",
+      "text": "Orestes sets the urn by the palace door.",
+      "requires": [
+        { "kind": "flag", "key": "greek-atreid-heard-sophocles", "value": true },
+        { "kind": "holding", "item": "greek-ash-urn", "role": "actor" },
+        { "kind": "choice_unset", "key": "greek-atreid-response" },
+        { "kind": "choice_unset", "key": "greek-atreid-offering" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-ash-urn" },
+        { "kind": "choose", "key": "greek-atreid-offering", "value": "orestes" }
+      ]
     },
     {
       "id": "greek-atreid-sophocles-hearing",
@@ -6712,6 +6809,7 @@
           "item": "greek-ash-urn",
           "role": "actor"
         },
+        { "kind": "choice_unset", "key": "greek-atreid-offering" },
         {
           "kind": "choice_unset",
           "key": "greek-atreid-response"
@@ -6733,7 +6831,25 @@
           "value": true
         }
       ],
-      "on": "give"
+      "on": "give",
+      "archived": true
+    },
+    {
+      "id": "greek-atreid-sophocles-electra",
+      "subject": "greek-electra-aeschylus",
+      "at": "greek-mycenae-palace",
+      "on": "give",
+      "text": "Electra takes the urn in both hands at the palace door.",
+      "requires": [
+        { "kind": "flag", "key": "greek-atreid-heard-sophocles", "value": true },
+        { "kind": "holding", "item": "greek-ash-urn", "role": "actor" },
+        { "kind": "choice_unset", "key": "greek-atreid-response" },
+        { "kind": "choice_unset", "key": "greek-atreid-offering" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-ash-urn" },
+        { "kind": "choose", "key": "greek-atreid-offering", "value": "electra" }
+      ]
     },
     {
       "id": "greek-atreid-sophocles-refusal",
@@ -6751,6 +6867,7 @@
           "item": "greek-ash-urn",
           "role": "actor"
         },
+        { "kind": "choice_unset", "key": "greek-atreid-offering" },
         {
           "kind": "choice_unset",
           "key": "greek-atreid-response"
@@ -6772,7 +6889,8 @@
           "value": true
         }
       ],
-      "on": "give"
+      "on": "give",
+      "archived": true
     },
     {
       "id": "greek-ajax-invitation",
@@ -8950,8 +9068,8 @@
       "status": "branching-episode",
       "hookChoiceIds": [
         "greek-hear-electra-aeschylus",
-        "greek-atreid-aeschylus-hearing",
-        "greek-atreid-aeschylus-refusal"
+        "greek-atreid-aeschylus-orestes",
+        "greek-atreid-aeschylus-electra"
       ],
       "source": {
         "catalogue": "https://greekdrama.johnhboyer.com/",
@@ -9097,8 +9215,8 @@
       "status": "branching-episode",
       "hookChoiceIds": [
         "greek-hear-electra-sophocles",
-        "greek-atreid-sophocles-hearing",
-        "greek-atreid-sophocles-refusal"
+        "greek-atreid-sophocles-orestes",
+        "greek-atreid-sophocles-electra"
       ],
       "source": {
         "catalogue": "https://greekdrama.johnhboyer.com/",
@@ -9301,8 +9419,8 @@
       "status": "branching-episode",
       "hookChoiceIds": [
         "greek-hear-electra-euripides",
-        "greek-atreid-euripides-hearing",
-        "greek-atreid-euripides-refusal"
+        "greek-atreid-euripides-orestes",
+        "greek-atreid-euripides-electra"
       ],
       "source": {
         "catalogue": "https://greekdrama.johnhboyer.com/",
@@ -10085,14 +10203,20 @@
       "greek-helen-troy-passage",
       "greek-helen-troy-shelter",
       "greek-hear-electra-aeschylus",
+      "greek-atreid-aeschylus-orestes",
       "greek-atreid-aeschylus-hearing",
+      "greek-atreid-aeschylus-electra",
       "greek-atreid-aeschylus-refusal",
       "greek-areopagus-file-atreid-evidence",
       "greek-hear-electra-sophocles",
+      "greek-atreid-sophocles-orestes",
       "greek-atreid-sophocles-hearing",
+      "greek-atreid-sophocles-electra",
       "greek-atreid-sophocles-refusal",
       "greek-hear-electra-euripides",
+      "greek-atreid-euripides-orestes",
       "greek-atreid-euripides-hearing",
+      "greek-atreid-euripides-electra",
       "greek-atreid-euripides-refusal",
       "greek-ajax-invitation",
       "greek-ajax-learn-shield-teucer",

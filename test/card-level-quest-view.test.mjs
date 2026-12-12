@@ -90,7 +90,7 @@ describe("the primary level card", () => {
     expect(assist).toMatchObject({ assisting: owner, target: request.target, step: request.step });
     const caption = questCaption(assist);
     expect(caption).not.toMatch(/Assisting|seals/u);
-    expect(questLabel(assist, false, caption)).toBe(caption);
+    expect(questLabel(assist, false, caption)).toBe(`0 of 2 seals · ${caption}`);
     if (owner === "station") {
       const away = act(helping, { kind: "move", target: "behind-station" });
       expect(questCaption(playerQuestCards(away)[0])).toBe("Find your way back to Empty station");

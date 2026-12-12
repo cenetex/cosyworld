@@ -3,6 +3,15 @@ import { questEntryKey } from "./card-entry.mjs";
 import { assistCard, ownerCard, questTier } from "./quest-card.mjs";
 import { assistOffer, assistOffers, questFor, toldWant, revealed, entityActive, people, places, knowsFact, placeFactId, questFactId, callTeller, ownerWant, recalled } from "./rules.mjs";
 
+// The face occupies the top request. The last edge is always the level card.
+// Fold the middle of a long fan and leave the real count on its face.
+export function questFan(quest) {
+  const layers = quest.assisting ? quest.required - quest.seals : quest.layers;
+  if (quest.phase === "personal") return { depth: 1 };
+  if (quest.phase !== "helping" || !layers) return { layers, depth: layers };
+  return { layers, depth: Math.min(4, layers), seals: `${quest.seals}/${quest.required}` };
+}
+
 export function tableQuest(world, viewer, owner, offer = assistOffer(world, viewer, owner)) {
   if (offer && !people[owner] && offer.want.step?.verb !== "lay")
     return { id: `offer:${owner}`, owner, quest: assistCard(world, viewer, offer) };

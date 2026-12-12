@@ -143,6 +143,13 @@ const RULES = [
   "world/offers.mjs",
   "world/assist-offers.mjs", // Level quests share the same offer and seal rules.
   "world/level-quest.mjs",
+  "minor-arcana.mjs",
+  "world/minor-want.mjs",
+  "world/aftermath.mjs",
+  "world/arc-memory.mjs",
+  "world/grievance-response.mjs",
+  "world/personal-want.mjs",
+  "world/quest-dependencies.mjs", // Shared rules for competing gifts and the next request.
   "world/rumours.mjs",
   "world/for-good.mjs",
   "world/burial.mjs",

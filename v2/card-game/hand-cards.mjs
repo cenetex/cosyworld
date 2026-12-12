@@ -44,10 +44,12 @@ import {
   questNear,
   questTier,
   questVerb,
+  revealedMinor,
   spreadLocks,
   tarotBack,
 } from "./quest-card.mjs";
 import {
+  questFan,
   syncTableFold,
   tableOwner,
 } from "./quest-hand.mjs";
@@ -101,7 +103,7 @@ export function handCardBack(world, id) {
 
 export function stackEdges(frame, count, back = CARD_BACK, locked = false) {
   const quest = frame.dataset.want && !frame.dataset.pack;
-  const depth = (quest && Number(frame.dataset.layers)) || Math.min(count, 3);
+  const depth = (quest && Number(frame.dataset.depth ?? frame.dataset.layers)) || Math.min(count, 3);
   const edges = frame.querySelectorAll(":scope > .place-edge");
   const image = depth && cardBackImage(quest ? TAROT_BACK : back);
   const outer = locked ? cardBackImage(LOCKED_BACK) : image;
@@ -366,6 +368,7 @@ export function createHandCards({
     card.dataset.locked = "false";
     const entry = questEntry(card.dataset.questId);
     if (entry) {
+      describeQuest(card, entry.quest);
       card.dataset.near = String(!closed && questNear(getWorld(), entry.quest));
       card.setAttribute(
         "aria-label",
@@ -374,6 +377,14 @@ export function createHandCards({
           : questLabel(entry.quest, card.dataset.near === "true"),
       );
     }
+  }
+
+  function describeQuest(card, quest) {
+    const minor = card.dataset.unrevealed === "false" && revealedMinor(quest, known);
+    const next = avatarStack(card.dataset.questId)?.next;
+    const description = [minor?.title, next && "Tap again to see the next card in this stack."].filter(Boolean).join(". ");
+    if (description) card.setAttribute("aria-description", description);
+    else card.removeAttribute("aria-description");
   }
 
   function turnQuest(key) {
@@ -665,7 +676,7 @@ export function createHandCards({
     const head = node("span", undefined, "quest-head");
     if (quest.seals !== undefined && !quest.assisting) {
       head.dataset.levelQuest = "true";
-      head.append(node("span", questHeading(quest), "quest-verb"));
+      head.append(node("span", quest.phase === "personal" ? verb : questHeading(quest), "quest-verb"));
       return [screen, head];
     }
     head.append(
@@ -715,7 +726,7 @@ export function createHandCards({
     if (id === LISTENER_CARD) el.dataset.ready = String(quest.ready);
     const dreamChoice = quest.choice && quest.dream;
     if (!dreamChoice) el.setAttribute("aria-pressed", String(picked));
-    if (avatarStack(id)?.next) el.setAttribute("aria-description", "Tap again to see the next card in this stack.");
+    describeQuest(el, quest);
     el.setAttribute(
       "aria-label",
       covered ? "A face-down card" : questLabel(quest, near),
@@ -770,9 +781,12 @@ export function createHandCards({
     if (sideQuest(frame)) frame.addEventListener("click", event => {
       if (event.target.classList.contains("place-edge")) el.click();
     });
-    const layers = quest.assisting ? quest.required - quest.seals : quest.layers;
-    if (layers) {
-      frame.dataset.layers = String(layers);
+    const { layers, depth, seals } = questFan(quest);
+    if (quest.phase) frame.dataset.phase = quest.phase;
+    if (seals) frame.dataset.seals = seals;
+    if (depth) {
+      if (layers) frame.dataset.layers = String(layers);
+      frame.dataset.depth = String(depth);
       frame.dataset.levelBase = levelLabel(quest);
       if (quest.layers) frame.dataset.request = "true";
     }

@@ -34,10 +34,10 @@ it.each(humanAvatarIds)("keeps %s’s first request through reload until a rest 
   expect(arcanaLevel(waiting, id)).toBe(0);
   const rested = reload(act(waiting, { sleep: true }, id));
   expect(actorEffectiveLevel(rested, id)).toBe(1);
-  expect(levelQuest(rested, id)).toMatchObject({ level: 2, required: 1, seals: 0 });
+  expect(levelQuest(rested, id)).toMatchObject({ level: 2, required: 2, seals: 0, phase: "helping" });
 });
 
-it.each(humanAvatarIds)("holds %s at level I until they sleep in a sanctuary", id => {
+it.each(humanAvatarIds)("preserves %s’s pending legacy rest and starts III on the new terms", id => {
   const s = tableFor(id);
   const a = s.actors[id];
   a.place = "greek-palace";
@@ -53,5 +53,5 @@ it.each(humanAvatarIds)("holds %s at level I until they sleep in a sanctuary", i
   expect(levelQuest(waiting, id).atGoal).toBe(true);
   const rested = reload(act(waiting, { sleep: true }, id));
   expect(arcanaLevel(rested, id)).toBe(2);
-  expect(levelQuest(rested, id)).toMatchObject({ required: 2, seals: 0, locked: true });
+  expect(levelQuest(rested, id)).toMatchObject({ required: 3, seals: 0, locked: true });
 });

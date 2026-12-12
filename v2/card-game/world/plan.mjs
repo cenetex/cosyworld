@@ -11,6 +11,7 @@ import {
 } from "../human-cast.mjs";
 import { resentment, valueOf } from "../motives.mjs";
 import { nextStop } from "./shared-walk.mjs";
+import { grievancePlay } from "./grievance-response.mjs";
 import { walkingWatch, watchDrink, watchExchange } from "./watch.mjs";
 import { shieldlessGuardId, unclaimedShields, wearsShield } from "../guard-shields.mjs";
 import { factions, membersOf } from "../faction.mjs";
@@ -276,6 +277,10 @@ function readPlan(s, actor, canExecute) {
   const actions = plannedActions(s, actor);
   const selected = wantPlan(s, actor, actions);
   if (levelReturnHome(s, actor)) return selected;
+  if (s.motives?.grievances[actor]?.length && !standoffFor(s, actor)) {
+    const reply = grievancePlay(s, actor, selected.action, actions);
+    if (reply) return { action: reply };
+  }
   const usePrior = social && !controlledByHuman(s, actor) && !awayAvatar(s, actor) &&
     !standoffFor(s, actor) && !(s.peaceUntil[actor] > s.turn) &&
     (!hook.filter || hook.filter(s, actor));

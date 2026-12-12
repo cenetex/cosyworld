@@ -6,6 +6,7 @@ import { heldOf, holdQuest, newWant } from "../v2/card-game/want.mjs";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/level-tiers.mjs";
+import { levelQuest } from "../v2/card-game/world/level-quest.mjs";
 import {
   arcanaLevel,
 } from "../v2/card-game/world/arcana.mjs";
@@ -34,6 +35,10 @@ function travelTable(shared) {
     ["ratiradio-glass", "ratiradio-dispatch-window"],
   ])
     world.items[item].holder = place;
+  // A full hand of unrelated cards must survive both personal journeys and
+  // all three branches of the first reading.
+  for (const target of ["greek-harbor", "greek-well", "greek-sanctuary"])
+    holdQuest(world, VALE, newWant("place", target, world.turn), `quest:home:${target}`);
   const request = (op, fields) =>
     dispatchShared({ world, op, ...context, ...fields });
   const actions = () =>
@@ -85,6 +90,9 @@ it.each(["solo", "shared"])(
     const table = travelTable(mode === "shared");
     const { actions, act, move, take, talk, drop, hold, reload } = table;
     const level = () => arcanaLevel(table.world, VALE);
+    const quest = () => levelQuest(table.world, VALE);
+    const active = structuredClone(heldOf(table.world.actors.vale));
+    expect(active).toHaveLength(3);
 
     expect(table.world.actors.vale.place).toBe("attic");
     expect(level()).toBe(0);
@@ -107,6 +115,10 @@ it.each(["solo", "shared"])(
     move("station");
     drop("ratiradio-station-key", "station");
     drop("lamp", "station");
+    act("assist", { target: "station" });
+    move("behind-station");
+    move("station");
+    expect(quest()).toMatchObject({ level: 2, required: 2, seals: 1, locked: true });
 
     const wayfinder = "elysium-wayfinder";
     const { holder } = table.world.items[wayfinder];
@@ -125,17 +137,23 @@ it.each(["solo", "shared"])(
     drop("elysium-keystone", "elysium-void-001");
     reload();
     expect(level()).toBe(1);
-    expect(table.world.actors.vale.arcana.questCount).toBe(1);
+    expect(table.world.actors.vale.arcana.questCount).toBe(2);
 
     move("elysium-void-002");
     move("station");
     take("ratiradio-red-beanie");
     take("ratiradio-station-key");
     move("behind-station");
-    expect(table.world.actors.vale.arcana.questCount).toBe(2);
+    expect(table.world.actors.vale.arcana.questCount).toBe(3);
+    expect(quest()).toMatchObject({
+      phase: "personal", seals: 2, personal: { source: "station", want: { kind: "place", target: "station" } },
+    });
     drop(wayfinder, "behind-station");
     act("wait", { sleep: undefined });
     expect(level()).toBe(1);
+    move("station");
+    expect(quest()).toMatchObject({ pendingRest: true, seals: 2 });
+    move("behind-station");
     move("ratiradio-staff-kitchen");
     move("ratiradio-dispatch-window");
     move("ratiradio-listening-room");
@@ -156,7 +174,19 @@ it.each(["solo", "shared"])(
     move("ratiradio-staff-kitchen");
     expect(table.world.actors.vale.arcana.questCount).toBe(5);
     act("wait", { sleep: undefined });
-    expect(table.world.actors.vale.levelQuest.pendingRest).toBe(true);
+    expect(quest()).toMatchObject({ level: 3, required: 3, seals: 2, locked: true });
+    move("ratiradio-dispatch-window");
+    act("assist", { target: "ratiradio-red-beanie" });
+    move("ratiradio-staff-kitchen");
+    reload();
+    expect(table.world.actors.vale.arcana.questCount).toBe(6);
+    expect(quest()).toMatchObject({
+      phase: "personal", seals: 3,
+      personal: { source: "ratiradio-station-key", want: { kind: "place", target: "behind-station" } },
+    });
+    move("behind-station");
+    expect(quest()).toMatchObject({ pendingRest: true, seals: 3 });
+    move("ratiradio-staff-kitchen");
     move("ratiradio-dispatch-window");
     expect(level()).toBe(2);
     expect(actions().some(a => a.kind === "assist")).toBe(false);
@@ -164,11 +194,8 @@ it.each(["solo", "shared"])(
     expect(table.world.actors.vale.levelQuest.target).toBe("ratiradio-listening-room");
     talk("ratiradio-rati");
     drop("ratiradio-red-beanie", "ratiradio-listening-room");
-    expect(table.world.actors.vale.arcana.questCount).toBe(5);
-    const a = table.world.actors.vale;
-    for (const target of ["pond", "attic", "station"])
-      holdQuest(table.world, VALE, newWant("place", target, table.world.turn), `quest:home:${target}`);
-    const active = structuredClone(heldOf(a));
+    expect(table.world.actors.vale.arcana.questCount).toBe(6);
+    expect(heldOf(table.world.actors.vale)).toEqual(active);
     act("wait", { sleep: undefined });
     act("wait", { sleep: true });
     reload();

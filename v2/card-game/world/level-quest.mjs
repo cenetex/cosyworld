@@ -10,6 +10,7 @@ import { places, sanctuaries, things } from "./catalog.mjs";
 import { rootHolder } from "./items.mjs";
 import { routeBetween } from "./routing.mjs";
 import { offerId } from "./offers.mjs";
+import { personalWant, personalMet, personalInvalid, validPersonal } from "./personal-want.mjs";
 
 function restTarget(s, actor) {
   const here = s.actors[actor].place;
@@ -39,17 +40,26 @@ function activeAssist(assist) {
 export function levelQuest(s, actor = currentActor(s)) {
   const a = s.actors[actor];
   if (!a || !humanAvatar(actor) || !(actor === currentActor(s) || controlledByHuman(s, actor))) return null;
-  const required = arcanaLevel(s, actor);
-  if (required >= LEVEL_CAP) return null;
-  const level = required + 1;
-  const seals = required ? sealsOf(a, required) : 0;
+  const earned = arcanaLevel(s, actor);
+  if (earned >= LEVEL_CAP) return null;
+  const level = earned + 1;
   const saved = a.levelQuest?.level === level ? a.levelQuest : null;
-  const pendingRest = required ? seals >= required : Boolean(saved?.pendingRest);
+  const seals = saved?.version === 2 ? saved.receipts.length : earned ? sealsOf(a, earned) : 0;
+  // An empty record was also written on an ordinary walk in older worlds.
+  // Only a level already under way keeps its original quota.
+  const arc = saved?.version === 2 || (earned > 0 && !seals && !saved?.assist &&
+    !saved?.legacy && !saved?.pendingRest && !saved?.arrived);
+  const required = arc ? level : earned;
+  const phase = arc ? saved?.phase ?? "helping" : null;
+  const pendingRest = arc ? phase === "rest" : earned ? seals >= earned : Boolean(saved?.pendingRest);
   const target = pendingRest ? restTarget(s, actor) : null;
-  const root = target ? newWant("place", target, saved?.since ?? 0) : newWant("connect", CONNECT_TARGET, 0);
+  const root = target ? newWant("place", target, saved?.since ?? 0) :
+    saved?.personal?.want ?? newWant("connect", CONNECT_TARGET, 0);
   return {
     level, required, seals, locked: seals < required, atGoal: pendingRest && restsAt(actor, a.place),
     root, assist: activeAssist(saved?.assist),
+    ...(arc ? { phase, receipts: saved?.receipts ?? [] } : {}),
+    ...(phase === "personal" ? saved.personal ? { personal: saved.personal } : { blocked: true } : {}),
     ...(a.arcana?.spread?.some(slot => slot.choice && slot.dream && slot.tierLevel) ? { pendingTarot: true } : {}),
     ...(pendingRest ? { pendingRest: true } : {}),
   };
@@ -65,6 +75,12 @@ export function assistOffers(s, actor = currentActor(s)) {
     return true;
   });
   const requests = offers.filter(o => o.kind !== "route");
+  if (quest.receipts?.length) {
+    const seenSource = new Set(quest.receipts.map(r => r.source));
+    const seenKind = new Set(quest.receipts.map(r => r.kind));
+    const rank = o => 2 * Number(seenSource.has(o.source)) + Number(seenKind.has(o.kind));
+    requests.sort((a, b) => rank(a) - rank(b));
+  }
   return requests.length ? requests : offers;
 }
 
@@ -76,14 +92,26 @@ function remember(s, actor, quest) {
   if (a.levelQuest?.level !== quest.level) {
     a.levelQuest = { level: quest.level, since: s.turn, target: quest.pendingRest ? quest.root.target : homeOf(actor), earned: [] };
   }
+  if (quest.phase && !a.levelQuest.version) Object.assign(a.levelQuest, {
+    version: 2, earnedLevel: quest.level - 1, phase: "helping", receipts: [],
+  });
   return a.levelQuest;
+}
+
+function setAside(record) {
+  if (!record.version && record.assist) record.legacy = true;
+  delete record.assist;
+  delete record.start;
 }
 
 export function changeAssist(s, actor, action, log) {
   const quest = levelQuest(s, actor);
   const record = remember(s, actor, quest);
-  if (action.kind === "unassist") delete record.assist;
-  else record.assist = assistOffer(s, actor, action.target);
+  if (action.kind === "unassist") setAside(record);
+  else {
+    record.assist = assistOffer(s, actor, action.target);
+    if (record.version === 2) record.start = s.actors[actor].place;
+  }
   log(s, "World", action.text, { kind: "action", verb: action.kind, actorId: actor, witnesses: [actor] });
 }
 
@@ -100,13 +128,46 @@ function stillOpen(s, assist) {
   return entityActive(s, want.step.at);
 }
 
+// An assist must be live when the play begins. A lookalike request that
+// appears later in the round cannot revive an expired selection.
+export function checkAssist(s, actor) {
+  const record = s.actors[actor]?.levelQuest;
+  if (record?.assist && !stillOpen(s, record.assist)) setAside(record);
+}
+
+// Keep the reason fixed across refusals and temporary obstructions. Only a
+// permanent loss (or a previously stranded traveler) needs a fresh draw.
+function settlePersonal(before, s, actor, record, action) {
+  if (record?.phase !== "personal") return;
+  if (!record.personal || personalInvalid(s, actor, record.personal)) {
+    delete record.personal;
+    const goal = personalWant(s, actor, record.receipts);
+    if (!goal) {
+      record.blocked = true;
+      return;
+    }
+    delete record.blocked;
+    if (!goal.rest) {
+      const origin = record.receipts.find(r => r.source === goal.source && r.turn === goal.turn);
+      record.personal = origin ? { ...goal, eventId: origin.eventId } : goal;
+      return;
+    }
+    record.fallback = s.actors[actor].place;
+  } else if (!action || !personalMet(before, s, actor, record.personal, action)) return;
+  record.phase = "rest";
+  record.metRevision = s.revision;
+  record.pendingRest = true;
+  record.target = restTarget(s, actor);
+}
+
 // Avatar and place requests settle through world credit. Routes and carried items settle here.
 export function settleLevelQuest(before, s, actor, api, action) {
   const prev = levelQuest(before, actor);
   for (const other of humanAvatarIds) {
     if (other === actor) continue;
     const record = s.actors[other]?.levelQuest;
-    if (record?.assist && !stillOpen(s, record.assist)) delete record.assist;
+    checkAssist(s, other);
+    settlePersonal(before, s, other, record, null);
     if (record?.pendingRest && (action.kind === "pack" || before.actors[other]?.place !== s.actors[other].place))
       record.target = restTarget(s, other);
   }
@@ -124,37 +185,118 @@ export function settleLevelQuest(before, s, actor, api, action) {
   if (assist) {
     const { kind, want } = assist;
     const returning = kind === "route" && action.kind === "move";
-    const carrying = kind === "item" && rootHolder(s, assist.source) === actor;
-    if (moved && (returning || carrying) && questMet(s, actor, want)) {
+    const carrying = kind === "item" && ["move", "accompany"].includes(action.kind) &&
+      rootHolder(before, assist.source) === actor && rootHolder(s, assist.source) === actor;
+    if (moved && action.actor === actor && (returning || carrying) && questMet(s, actor, want)) {
       if (kind === "item") closeQuest(a, want, s.turn);
       api.log(actor, want, assist.source);
       // Preserve a legacy receipt if an earlier walk already claimed this place.
       if (returning && !record.earned.includes(questTerms(want))) record.assist = assist;
       earnSeal(s, actor, record.assist.want);
-    } else if (!stillOpen(s, assist)) delete record.assist;
+    } else if (!stillOpen(s, assist)) setAside(record);
   }
-  const ready = assist ? levelQuest(s, actor) : current;
+  // Keep the resolved use, never the preview. A later change of owner
+  // cannot turn a shared placement into a contested handover in the journal.
+  const receipt = record.receipts?.at(-1);
+  if (receipt?.revision === s.revision && receipt.kind === "avatar") {
+    if (action.decision && action.target === receipt.source) receipt.use = "first";
+    if (action.kind === "drop" && action.minor === "three-of-coins" &&
+        receipt.want.step?.verb === "lay") receipt.use = "shared";
+  }
+  settlePersonal(before, s, actor, record, action);
+  const ready = levelQuest(s, actor);
   if (!ready.pendingRest) { delete record.pendingRest; return; }
   record.pendingRest = true;
   record.target = ready.root.target;
-  if (!prev.pendingRest || !ready.atGoal || !action.sleep || before.actors[actor].sleeping ||
+  if (!prev.pendingRest || prev.pendingTarot || !ready.atGoal || !action.sleep || before.actors[actor].sleeping ||
       a.sleeping?.since !== s.turn || a.sleeping.place !== a.place) return;
+  if (record.version === 2) a.lastArc = {
+    version: 2, level: record.level, receipts: record.receipts, completedAt: s.revision,
+  };
   delete a.levelQuest;
-  if (prev.level === 1 || recordQuestCompletion(s, actor)) api.levelUp(actor);
+  if (record.version === 2 || prev.level === 1 || recordQuestCompletion(s, actor)) api.levelUp(actor);
   const next = levelQuest(s, actor);
   if (next) remember(s, actor, next);
 }
 
+const commonKeys = ["level", "since", "target", "earned", "assist", "pendingRest"];
+const arcKeys = new Set([...commonKeys, "version", "earnedLevel", "phase", "receipts", "personal",
+  "start", "fallback", "metRevision", "blocked"]);
+const oldKeys = new Set([...commonKeys, "arrived", "legacy"]);
+
+function validReceipts(s, actor, receipts, count, until = s.revision) {
+  if (!Array.isArray(receipts) || receipts.length !== count) return false;
+  const seen = new Set();
+  let revision = 0, turn = 0;
+  for (const r of receipts) {
+    if (!r || Object.keys(r).length !== (r.use === undefined ? 10 : 11) || r.actor !== actor ||
+        (r.use !== undefined && (r.kind !== "avatar" || !["first", "shared"].includes(r.use) ||
+          !(r.want?.step?.verb === "lay" || (r.use === "first" && r.want?.step?.verb === "give")))) ||
+        !Number.isSafeInteger(r.turn) || r.turn <= turn || r.turn > s.turn ||
+        !Number.isSafeInteger(r.revision) || r.revision <= revision || r.revision > until ||
+        r.eventId !== actor + ":" + r.revision || r.revision < r.turn ||
+        typeof r.start !== "string" || typeof r.place !== "string" ||
+        !Object.hasOwn(places, r.place) || !Object.hasOwn(places, r.start) ||
+        !validSource(s, actor, r) || r.terms !== questTerms(r.want) || seen.has(r.terms) ||
+        r.want.since >= r.turn ||
+        (r.kind === "route" && (r.source !== r.place || r.source !== r.start || r.want.target !== r.source)) ||
+        (r.kind === "item" && r.want.step.at !== r.place)) return false;
+    seen.add(r.terms);
+    revision = r.revision;
+    turn = r.turn;
+  }
+  return true;
+}
+
+function validArc(s, actor, record) {
+  const { level, earnedLevel, phase, earned, receipts, assist, personal, pendingRest, fallback, metRevision } = record;
+  const a = s.actors[actor], count = earned.length;
+  if (level < 2 || !Number.isInteger(earnedLevel) || earnedLevel !== level - 1 || count > level ||
+      !["helping", "personal", "rest"].includes(phase) ||
+      (phase === "helping") !== (count < level) ||
+      (count || a.arcana?.questCount !== undefined
+        ? a.arcana?.questCount !== questThreshold(earnedLevel) + count
+        : earnedLevel !== Math.min(LEVEL_CAP, a.arcana?.level ?? a.arcana?.proved?.length ?? 0)) ||
+      !validReceipts(s, actor, receipts, count) ||
+      receipts.some((r, i) => r.terms !== earned[i] || r.turn <= record.since)) return false;
+  if (assist !== undefined) {
+    if (phase !== "helping" || !assist || typeof record.start !== "string" || !Object.hasOwn(places, record.start) ||
+        Object.keys(assist).length !== 3 || !validSource(s, actor, assist) ||
+        earned.includes(questTerms(assist.want)) ||
+        (assist.kind === "route" && (assist.want.target !== assist.source || record.start !== assist.source))) return false;
+  } else if (record.start !== undefined) return false;
+  if (record.blocked !== (phase === "personal" && personal === undefined ? true : undefined)) return false;
+  if (personal !== undefined) {
+    if (phase === "helping" || !validPersonal(s, actor, personal) ||
+        personal.revision < receipts.at(-1).revision || personal.revision > s.revision) return false;
+    const { want } = personal;
+    if (personal.eventId === undefined && (want.kind !== "place" || personal.source !== want.target ||
+        !restsAt(actor, want.target))) return false;
+  }
+  if (phase !== "rest") return pendingRest === undefined && metRevision === undefined && fallback === undefined;
+  return pendingRest === true && restsAt(actor, record.target) &&
+    Number.isSafeInteger(metRevision) && metRevision <= s.revision &&
+    (personal ? fallback === undefined && metRevision > personal.revision :
+      restsAt(actor, fallback) && metRevision >= receipts.at(-1).revision);
+}
+
 export function validLevelQuest(s, actor) {
-  const a = s.actors[actor], record = a.levelQuest;
+  const a = s.actors[actor], record = a.levelQuest, archive = a.lastArc;
+  if (archive !== undefined && (!archive || !humanAvatar(actor) || Object.keys(archive).length !== 4 ||
+      archive.version !== 2 || !Number.isSafeInteger(archive.completedAt) || archive.completedAt > s.revision ||
+      !Number.isInteger(archive.level) || archive.level < 2 || archive.level !== arcanaLevel(s, actor) ||
+      !validReceipts(s, actor, archive.receipts, archive.level, archive.completedAt - 1))) return false;
   if (record === undefined) return true;
+  const keys = record?.version === 2 ? arcKeys : oldKeys;
   if (!record || !humanAvatar(actor) || !Number.isInteger(record.level) ||
-      Object.keys(record).some(k => !["level", "since", "target", "earned", "assist", "arrived", "pendingRest"].includes(k)) ||
+      Object.keys(record).some(k => !keys.has(k)) ||
       record.level !== arcanaLevel(s, actor) + 1 || record.level < 1 || record.level > LEVEL_CAP ||
       !Number.isSafeInteger(record.since) || record.since < 0 || record.since > s.turn ||
       typeof record.target !== "string" || !Object.hasOwn(places, record.target) ||
       !Array.isArray(record.earned) || new Set(record.earned).size !== record.earned.length ||
       !record.earned.every(key => typeof key === "string" && key.length <= 400)) return false;
+  if (record.version === 2) return validArc(s, actor, record);
+  if (record.legacy !== undefined && (record.legacy !== true || record.level === 1)) return false;
   if (record.level === 1)
     return record.pendingRest === true && a.arcana?.questCount === 1 && !record.earned.length &&
       !record.assist && !record.arrived && restsAt(actor, record.target);
@@ -165,11 +307,15 @@ export function validLevelQuest(s, actor) {
       seals !== record.level - 1 || (record.target !== a.place && !restsAt(actor, record.target)))) return false;
   const assist = record.assist;
   if (assist === undefined) return true;
-  if (!assist || seals >= record.level - 1 || Object.keys(assist).length !== 3 ||
-      typeof assist.source !== "string" || !validQuest(s, actor, assist.want)) return false;
+  return Boolean(assist && seals < record.level - 1 && Object.keys(assist).length === 3 &&
+    validSource(s, actor, assist) && !record.earned.includes(questTerms(assist.want)));
+}
+
+function validSource(s, actor, assist) {
   const { source, kind, want } = assist;
+  if (typeof source !== "string" || !validQuest(s, actor, want)) return false;
   const type = kind === "avatar" ? "resident" : kind === "route" ? "place" : kind;
-  if (want.from !== offerId(type, source) || record.earned.includes(questTerms(want))) return false;
+  if (want.from !== offerId(type, source)) return false;
   if (kind === "avatar") return Object.hasOwn(s.actors, source) && !humanAvatar(source);
   if (kind === "item") return want.kind === "item" && source === want.target && Object.hasOwn(s.items, source) &&
     want.step?.verb === "bring" && want.step.at === (things[source].home ?? things[source].holder);

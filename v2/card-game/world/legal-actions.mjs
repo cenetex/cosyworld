@@ -1,6 +1,7 @@
 import { keepsElysiumToken } from "../elysium-models.mjs";
 import { wantWords } from "./want-words.mjs";
 import { assistOffers, levelQuest } from "./level-quest.mjs";
+import { markGiftChoices } from "./quest-dependencies.mjs";
 import { stepGoal } from "./lock-goals.mjs";
 import { controlledByHuman, currentActor } from "../human-cast.mjs";
 import { keptByOffice } from "./watch.mjs";
@@ -539,6 +540,7 @@ export function legalActions(s, actor = currentActor(s)) {
       ask.cards = [];
     }
   }
+  if (!lockedByFight && controlledByHuman(s, actor)) markGiftChoices(s, open);
   // Every Give and Trade is offered. While planning, residents only consider
   // the offers they expect the other side to accept.
   return planReads ? open.filter((a) => expects(s, a)) : open;

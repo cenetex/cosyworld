@@ -2,7 +2,7 @@ import { settleCrossingUnlocks as unlockCrossings } from "./pack-rules.mjs";
 import { completeCall } from "./want.mjs";
 import { wantAPI } from "./world.mjs";
 import { learnTold } from "./quest-learn.mjs";
-import { nameOf, theName } from "./world/catalog.mjs";
+import { nameOf, people, theName } from "./world/catalog.mjs";
 import { questFactId } from "./knowledge.mjs";
 
 export const ownerWant = (s, owner) =>
@@ -17,7 +17,11 @@ export function callTeller(s, viewer, owner) {
 
 export function completionWords(actor, want, owner) {
   if (want.step?.verb === "call") return `${nameOf(actor)} calls the ship for ${nameOf(owner)}.`;
-  if (want.step?.verb === "bring" && want.kind === "person")
+  if (want.step?.verb === "lay" && want.step.items.length === 1 && people[owner])
+    return actor === owner
+      ? `${nameOf(owner)} has what they asked for at ${nameOf(want.target)}.`
+      : `${nameOf(actor)} brings ${theName(want.step.items[0])} for ${nameOf(owner)}.`;
+  if (want.step?.verb === "bring" && want.kind === "person" && want.step.to !== actor)
     return `${nameOf(actor)} brings ${nameOf(want.target)} to ${nameOf(want.step.to ?? want.step.at)}.`;
   return want.kind === "item"
     ? `${nameOf(want.step?.verb === "give" ? want.step.to : actor)} has ${theName(want.target)} at last.`
