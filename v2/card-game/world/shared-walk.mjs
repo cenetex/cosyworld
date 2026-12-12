@@ -64,13 +64,15 @@ export function sharedWalkCards(s, actor, toldWant) {
       : want.step.with !== actor || resident.fate || !entityActive(s, owner)) continue;
     const visited = want.walk ?? 0;
     const at = path.stops[visited];
-    const food = s.items[path.food]?.holder === actor ? path.food :
-      mealItems().find(id => s.items[id]?.holder === actor && entityActive(s, id));
+    const carriedFood = who => mealItems().find(id =>
+      s.items[id]?.holder === who && entityActive(s, id));
+    const food = offer || at ? path.food : carriedFood(actor) ??
+      (resident.place === s.actors[actor].place ? carriedFood(owner) : null) ?? path.food;
     cards.push({
       key: `walk:${owner}:${actor}:${visited}`, index: -1, actor, ritual: "walk",
-      stops: path.stops.length, visited, food: food ?? path.food, shelter: path.stops.at(-1),
+      stops: path.stops.length, visited, food, shelter: path.stops.at(-1),
       ...(at ? { kind: "person", target: owner, step: { verb: "bring", at } }
-        : { kind: "item", target: food ?? path.food, tag: "food", step: { ...want.step, with: owner } }),
+        : { kind: "item", target: food, tag: "food", step: { ...want.step, with: owner } }),
     });
   }
   return cards;

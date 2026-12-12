@@ -92,17 +92,23 @@ export function questStep(world, quest, covered, legal = legalActions(world)) {
     return choose(
       (a) => a.kind === "give" && matchesWantedItem(quest, a.item) && a.target === step.to,
     );
-  if (step?.verb === "eat")
-    return !step.at || here === step.at
-      ? choose(
-          (a) =>
-            a.kind === "eat" &&
-            matchesWantedItem(quest, a.item) &&
-            (!step.with ||
-              a.target === step.with ||
-              (!a.target && placeOf(step.with) === here && sharesMeal(world, a, step.with))),
-        )
-      : null;
+  if (step?.verb === "eat") {
+    if (step.at && here !== step.at) return null;
+    const meal = choose(
+      (a) => a.kind === "eat" && matchesWantedItem(quest, a.item) &&
+        (!step.with || a.target === step.with ||
+          (!a.target && placeOf(step.with) === here && sharesMeal(world, a, step.with))),
+    );
+    if (meal || quest.ritual !== "walk" || placeOf(step.with) !== here) return meal;
+    // A companion may host. Suggest Wait only if this turn resolves the meal.
+    const wait = mine.find(a => a.kind === "wait" && !a.sleep && !a.guards);
+    if (!wait) return null;
+    const result = play(world, wait, world.revision, actor);
+    return result.ok && result.state.log.some(e =>
+      e.seq > world.eventSeq && e.verb === "eat" && e.actorId === step.with &&
+      e.targetId === actor && e.accepted && matchesWantedItem(quest, e.itemId))
+      ? { action: wait } : null;
+  }
   if (step?.verb === "find") {
     const sites = wantedItems(quest)
       .filter((id) => id === target || entityActive(world, id))
