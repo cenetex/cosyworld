@@ -91,10 +91,8 @@ try {
   );
   await host.page.reload();
   await host.page.locator("#toolbar-menu-button").click();
-  await host.page.locator("#shared-worlds-button").click();
-  await host.page
-    .getByRole("button", { name: "Share this world", exact: true })
-    .click();
+  await host.page.locator("#lobby-worlds").click();
+  await host.page.locator("#lobby-play").click();
   await host.page.waitForFunction(() =>
     new URL(location.href).searchParams.get("world"),
   );
@@ -113,83 +111,57 @@ try {
         (b) => !b.disabled,
       ),
     }));
-  const inviteShown = () =>
-    page.waitForFunction(() =>
-      document.querySelector(".world-menu:popover-open .slot-mark"),
-    );
-
+  const lobby = () => page.evaluate(async () =>
+    (await import("/card-game/shared-auth.mjs")).request("/card-game/shared/lobby"));
+  const worldTab = page.locator('#lobby-worlds[aria-pressed="true"]');
   await page.goto(`${origin}/?world=${world}`);
   await page.getByRole("button", { name: "Create a passkey" }).click();
-  await inviteShown();
-  let now = await state();
+  await worldTab.waitFor();
+  const now = await state();
   assert.equal(now.path, "/");
-  assert.equal(now.invite, world);
+  assert.equal(now.invite, null);
   assert.equal(now.intros, 0, "the redirect plays no title");
   assert.equal(now.intro, false);
-  assert.equal(now.menu, true, "the menu opens on the friend's world");
-
-  await page.mouse.click(195, 700);
-  await page.waitForFunction(
-    () => !document.querySelector(".world-menu:popover-open"),
-  );
-  assert.equal((await state()).invite, world, "the first tap keeps the invite");
+  assert.equal(now.menu, true);
+  assert.deepEqual(now.plus, [], "public rooms have no manual seats");
+  assert.deepEqual((await lobby()).seats, [], "a link cannot assign a character");
+  await page.keyboard.press("Escape");
   await page.locator("#toolbar-menu-button").click();
-  await inviteShown();
-  await page.waitForFunction(() =>
-    document.querySelector(
-      ".world-menu:popover-open .seat-open:not([disabled])",
-    ),
-  );
+  await worldTab.waitFor();
   const refused = await page.evaluate(async (id) => {
     const { request } = await import("/card-game/shared-auth.mjs");
-    const send = (avatar) =>
-      request(`/card-game/shared/worlds/${id}/command`, {
-        op: "claim",
-        avatar,
-      }).then(
-        () => "claimed",
-        (error) => error.message,
-      );
-    return [await send("ada"), await send("nell")];
+    const refused = (path, body) => request(path, body).then(() => false, () => true);
+    return [
+      await refused("/card-game/shared/worlds/" + id + "/command", { op: "claim", avatar: "ada" }),
+      await refused("/card-game/shared/lobby", { mode: "worlds", avatar: "nell" }),
+    ];
   }, world);
-  assert(
-    refused.every((m) => /hidden from you/.test(m)),
-    `only the invite's avatar opens: ${refused}`,
-  );
-  assert.equal((await state()).intros, 0);
-  await page.locator(".world-menu .seat-open").click();
-  for (let n = 0; n < 6; n++) {
-    const label = await page
-      .locator("#avatar-bring")
-      .getAttribute("aria-label");
-    if (/^Bring to/.test(label)) break;
-    await page.locator("#avatar-bring").click();
-    await delay(500);
+  assert.deepEqual(refused, [true, true]);
+  await page.locator("#lobby-play").click();
+  await page.waitForURL(`${origin}/?world=${world}`);
+  await page.locator("#toolbar-menu-button").waitFor();
+  const current = await lobby();
+  assert.equal(current.seats.length, 1);
+  const seat = current.seats[0];
+  assert.equal(seat.id, world);
+  assert.notEqual(seat.actor, "vale", "a second newcomer can share the room");
+  assert(!current.unlocked.includes(seat.actor), "automatic seats are temporary");
+  assert.equal((await state()).invite, null);
+  await page.reload();
+  await page.locator("#toolbar-menu-button").click();
+  await worldTab.waitFor();
+  assert.equal((await lobby()).seats[0].expiresAt, seat.expiresAt, "reloading cannot extend a claim");
+  assert.equal(await page.locator("#avatar-free, #avatar-bring, #shared-worlds-button").count(), 0);
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({width, height: width === 390 ? 844 : 900});
+    for (const tab of ["worlds", "global"]) {
+      await page.locator("#lobby-" + tab).click();
+      await page.locator("#world-menu").screenshot({path: "output/card-live-lobby-" + tab + "-" + width + ".png"});
+    }
   }
-  await page.locator("#avatar-bring").click();
-  await page.waitForFunction(
-    (id) => new URL(location.href).searchParams.get("world") === id,
-    world,
-  );
-  await page.locator(".title-intro").waitFor();
-  await delay(1500);
-  now = await state();
-  assert.equal(now.intros, 1, "the title plays once for the whole join");
-  assert.equal(now.invite, null, "joining spends the invite");
-  const kept = await page.evaluate(async () =>
-    (await import("/card-game/shared-auth.mjs")).request(
-      "/card-game/shared/worlds",
-    ),
-  );
-  assert.equal(
-    kept.unlocked.length,
-    2,
-    "the free avatar stays with the passkey",
-  );
-  assert(kept.worlds.some((row) => row.id === world && row.actor !== "vale"));
   assert.deepEqual(guest.errors, []);
   assert.deepEqual(host.errors, []);
-  console.log("invite link smoke ok");
+  console.log("public room link and two new passkeys passed");
 } finally {
   await browser?.close();
   child.kill("SIGTERM");
