@@ -46,6 +46,7 @@ const files = [
   "lamp-state.mjs",
   "lamp-refuel.mjs",
   "radio-item.mjs",
+  "lamp-charge.mjs",
   "lamp-room-fuel.mjs",
   "authoring-create-tools.mjs",
   "authoring-create-transfer.mjs",

@@ -289,3 +289,30 @@ body .beat-action[data-card-tap] #card-actions button[data-talk-reward][data-tie
 @keyframes quest-caption {
   from { opacity: 0; }
 }
+
+/* The Lamp's charges: three moons along its foot, full or a crescent. */
+.lamp-charge {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  z-index: 3;
+  display: flex;
+  gap: 6px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.lamp-moon {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  color: #f3dfa2;
+}
+.lamp-moon[data-full="true"] {
+  background: currentColor;
+  box-shadow: 0 0 6px color-mix(in srgb, currentColor 70%, transparent);
+}
+.lamp-moon[data-full="false"] {
+  background: transparent;
+  box-shadow: inset 3px -1px 0 0 currentColor;
+  opacity: 0.75;
+}
