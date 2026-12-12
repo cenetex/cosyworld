@@ -1429,7 +1429,7 @@ body .card.avatar[data-sleeping="true"] .art img {
 }
 /* A name stays clear of the next card's overlap in the fan. */
 .hand > .card-frame:has(~ .card-frame:not([hidden])) .card :is(.name, .quest-head) {
-  padding-right: calc(var(--next-frame-overlap, var(--fan-overlap)) + 8px);
+  padding-right: calc(var(--next-frame-overlap, var(--fan-overlap)) + 8px + var(--next-level-edge, 0px));
 }
 .hand
   > .card-frame:has(~ .card-frame:not([hidden])):has(> .card:is([data-hovered="true"], :focus-visible))
@@ -1549,14 +1549,17 @@ body .card.want-card[data-near="true"] {
 #hand .want-frame > .place-edge.level-base {
   translate: calc(-18px - var(--i) * 2px) 1px;
   background: #141724;
+}
+#hand :is(.want-frame > .place-edge.level-base, .quest-fold:not(:empty)) {
   color: #f4db9d;
   writing-mode: vertical-rl;
   text-align: center;
   padding-left: 3px;
   display: grid;
   align-items: end;
-  font: bold 11px/1 Georgia, serif;
-  letter-spacing: .06em;
+  font: bold clamp(8px, var(--card-height) * .055, 11px)/1 Georgia, serif;
+  letter-spacing: .04em;
+  white-space: nowrap;
   text-transform: uppercase;
 }
 /* A face-down quest keeps its tier until it turns. */
@@ -1564,9 +1567,7 @@ body .card.want-card[data-unrevealed="true"] {
   --tier-color: #c8dce6 !important;
 }
 .quest-level {
-  font:
-    calc(var(--card-height) * 0.064) / 1 Georgia,
-    serif;
+  font: calc(var(--card-height) * 0.064) / 1 Georgia, serif;
   letter-spacing: 0.08em;
   text-shadow: 0 0 6px var(--tier-color);
 }
@@ -1582,7 +1583,6 @@ body .card.want-card[data-unrevealed="true"] {
 .card-frame > .quest-fold {
   z-index: 0;
   min-height: 0;
-  padding: 0;
   border: 2px solid var(--tier-color);
   box-shadow:
     0 0 6px 1px color-mix(in srgb, var(--tier-color) 70%, transparent),

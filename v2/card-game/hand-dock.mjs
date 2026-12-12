@@ -84,6 +84,8 @@ export function createHandDock({
       else delete frame.dataset.questOwner;
       setStyle(frame.style, "--fan-at", String(i - (shown.length - 1) / 2));
       setStyle(frame.style, "--frame-overlap", narrowFrame(frame) || narrowFrame(shown[i - 1]) ? "0px" : null);
+      const levelEdge = shown[i + 1]?.querySelector(":scope > .quest-fold:not([hidden], :empty)");
+      setStyle(frame.style, "--next-level-edge", levelEdge ? "10px" : null);
       setStyle(frame.style, "--next-frame-overlap", narrowFrame(frame) || narrowFrame(shown[i + 1]) ? "0px" : null);
     });
   }

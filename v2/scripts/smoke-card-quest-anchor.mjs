@@ -49,10 +49,12 @@ try {
           tracked.samples++;
           const expected = Math.min(20, Math.max(10, owner.offsetHeight * .08));
           const inset = fold ? el.offsetTop : q.top - o.top;
-          const gap = fold ? new DOMMatrix(getComputedStyle(el).transform).m41 : o.left - q.right;
-          const fanning = frame.getAnimations().some(a => a.animationName === "quest-fan");
-          const horizontal = fold ? Math.abs(gap + 8) :
-            fanning ? Math.max(0, gap - 4, 8 - q.width - gap) : Math.abs(gap - 4);
+          // Project the tilted lower corner back to the fixed upper-right pivot.
+          const pose = new DOMMatrix(getComputedStyle(fold ? el : frame).transform);
+          const gap = fold ? pose.m41 : o.left - q.right + pose.m41 + pose.m21 * el.offsetHeight;
+          const rim = el.dataset.owner ? 8 : 18;
+          const horizontal = !fold ? Math.abs(gap - 4) : el.getAnimations().length
+            ? Math.max(0, -el.offsetWidth - 4 - gap, gap + rim) : Math.abs(gap + rim);
           const drift = Math.max(horizontal, Math.abs(inset - expected));
           if (drift > tracked.worst) Object.assign(tracked, { worst: drift, state, gap, inset, expected });
         }
@@ -75,6 +77,8 @@ try {
       });
       assert.deepEqual(tucked.withQuests, tucked.withoutQuests);
       assert.equal(tucked.count, 0);
+      assert.equal(await page.locator("#hand .quest-fold:not([data-owner])").textContent(), "Level II");
+      assert.equal(await page.locator('#hand .quest-fold[data-owner="moth"]').textContent(), "");
       await selectCard(page, id, { touch });
       const small = page.locator(`#hand .want-card[data-quest-id="${quest}"]`);
       await small.waitFor();
@@ -84,13 +88,23 @@ try {
         const rect = el.getBoundingClientRect();
         const box = document.querySelector("#hand").getBoundingClientRect();
         const owner = document.querySelector(`#hand [data-card="${el.parentElement.dataset.holder}"]`);
-        return rect.left >= box.left && owner.getBoundingClientRect().right <= box.right + 1 &&
-          [rect.left + 5, rect.right - 5].every(x =>
-            document.elementFromPoint(x, rect.top + rect.height / 2)?.closest(".card") === el);
-      }), id + " and the whole request fit inside the hand");
+        const o = owner.getBoundingClientRect();
+        const layer = el.parentElement.querySelector(".level-base");
+        const pose = new DOMMatrix(getComputedStyle(el.parentElement).transform);
+        const hit = x => document.elementFromPoint(x, rect.top + rect.height / 2);
+        return rect.left >= box.left && o.right <= box.right + 1 && rect.right > o.left &&
+          pose.m12 < -.1 && (!layer || Math.abs(pose.m41 - el.offsetWidth * .4) < 1) &&
+          hit(o.left - 42)?.closest(".want-frame") === el.parentElement &&
+          hit(o.left - 22)?.closest(".card") === el && hit(o.left + 8)?.closest(".card") === owner;
+      }), id + " covers part of the tilted stack and leaves a tappable back");
       if (!touch) await small.hover();
       await tapCard(small, { touch });
       await page.waitForTimeout(360);
+      assert(await small.evaluate(el => {
+        const owner = document.querySelector(`#hand [data-card="${el.parentElement.dataset.holder}"]`);
+        const gap = owner.getBoundingClientRect().left - el.getBoundingClientRect().right;
+        return Math.abs(gap - 4) < 1 && new DOMMatrix(getComputedStyle(el.parentElement).transform).isIdentity;
+      }), "the chosen card sits upright and clear of its owner");
       await tapCard(small, { touch });
       await clearSelection(page);
       await page.waitForTimeout(420);

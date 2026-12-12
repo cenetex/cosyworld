@@ -89,6 +89,7 @@ import { renderWeather } from "./weather-view.mjs";
 
 export const CARD_BACK = "./assets/card-back.webp";
 const UNKNOWN_SIGHT = { path: "Unknown path", person: "Unknown person", item: "Unknown item" };
+const levelLabel = quest => `Level ${romanLevel(quest.level)}`;
 const cardBackImage = (src = CARD_BACK) => `url("${imageUrl(src, "card")}")`;
 
 export function handCardBack(world, id) {
@@ -227,9 +228,17 @@ export function createHandCards({
       return;
     }
     const fold = frame.querySelector(":scope > .quest-fold");
-    if (fold) syncQuestFold(fold);
     const button = frame.querySelector(".card"),
       id = button.dataset.card;
+    if (fold) {
+      const returning = fold.hidden;
+      syncQuestFold(fold);
+      if (returning && !fold.hidden && !reducedMotion.matches) {
+        const angle = button.dataset.selected === "true" ? "var(--quest-peek)" : "";
+        const transform = `translateX(calc(-100% - 4px)) ${angle}`;
+        fold.animate([{ transform, offset: 0 }, {}], { duration: 170, easing: "ease-out" });
+      }
+    }
     const world = getWorld();
     const selected = getSelected();
     const raised =
@@ -562,7 +571,11 @@ export function createHandCards({
       tableQuest(id)
     )
       frame.prepend(questFold(id));
-    if (frame.querySelector(".quest-fold")) el.setAttribute("aria-description", "Select to show the quest on the left.");
+    const fold = frame.querySelector(".quest-fold");
+    if (fold) {
+      const goal = fold.textContent ? `${fold.textContent} quest. ` : "";
+      el.setAttribute("aria-description", `${goal}Select to show the quest on the left.`);
+    }
     el.dataset.locked = String(locked && !curse);
     if (gateLabel && !sight) el.dataset.gateLock = "true";
     if (clue === LAMP_LOCK) el.dataset.lampLock = "true";
@@ -744,10 +757,13 @@ export function createHandCards({
     });
     const frame = node("div", undefined, "card-frame want-frame");
     frame.dataset.want = quest.kind;
+    if (sideQuest(frame)) frame.addEventListener("click", event => {
+      if (event.target.classList.contains("place-edge")) el.click();
+    });
     const layers = quest.assisting ? quest.required - quest.seals : quest.layers;
     if (layers) {
       frame.dataset.layers = String(layers);
-      frame.dataset.levelBase = `Level ${romanLevel(quest.level)}`;
+      frame.dataset.levelBase = levelLabel(quest);
       if (quest.layers) frame.dataset.request = "true";
     }
     frame.dataset.questId = id;
@@ -800,6 +816,8 @@ export function createHandCards({
       );
     const quest = foldQuest();
     fold.hidden = !quest || questShown(quest);
+    const label = quest?.seals !== undefined && !quest.maxLevel ? levelLabel(quest) : "";
+    if (fold.textContent !== label) fold.textContent = label;
     if (!quest) return;
     fold.style.setProperty(
       "--card-back",

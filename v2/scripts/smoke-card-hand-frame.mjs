@@ -197,6 +197,7 @@ try {
       return {
         tabs: document.querySelectorAll(".quest-tab").length,
         visible: fold?.checkVisibility() ?? false,
+        label: fold?.textContent,
         exposed: fold && card.getBoundingClientRect().left - fold.getBoundingClientRect().left,
         size: fold && [
           fold.offsetWidth * 2 - card.offsetWidth,
@@ -210,7 +211,8 @@ try {
     });
     assert.equal(fold.tabs, 0, `${width} no quest tab`);
     assert.equal(fold.visible, true, `${width} folded quest shows`);
-    assert.ok(fold.exposed > 0 && fold.exposed <= 10, `${width} only the tarot rim shows`);
+    assert.equal(fold.label, "Level I");
+    assert.ok(fold.exposed >= 16 && fold.exposed <= 20, `${width} only the level edge shows`);
     assert.ok(
       fold.size.every((d) => Math.abs(d) <= 1),
       `${width} fold size ${fold.size}`,

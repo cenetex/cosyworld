@@ -45,6 +45,9 @@ try {
   for (const size of [{ width: 390, height: 688 }, { width: 320, height: 568 }, { width: 1440, height: 900 }]) {
     await mobile.setViewportSize(size);
     await clearSelection(mobile);
+    const tucked = mobile.locator("#hand .quest-fold:not([data-owner])");
+    assert.equal(await tucked.textContent(), "Level V");
+    assert.match(await mobile.locator('#hand [data-card="vale"]').getAttribute("aria-description"), /Level V quest/);
     await selectCard(mobile, "vale", { touch: true });
     await readyActionButton(mobile, "wait").waitFor();
     assert.equal(await visible.count(), 1);
@@ -67,15 +70,17 @@ try {
       const card = frame.querySelector(".want-card");
       const rect = card.getBoundingClientRect();
       const owner = document.querySelector('#hand [data-card="vale"]').getBoundingClientRect();
-      return rect.left >= 0 && rect.right <= owner.left + 12 && rect.right <= innerWidth &&
-        frame.querySelector(".place-edge").getBoundingClientRect().left < rect.left &&
+      const base = frame.querySelector(".level-base").getBoundingClientRect();
+      return base.left >= 0 && base.left < rect.left && rect.right > owner.left && owner.left - base.left >= 44 &&
         getComputedStyle(card.querySelector(".card-back")).display !== "none" &&
-        frame.querySelector(".level-base").getBoundingClientRect().left >= 0 &&
         document.elementFromPoint(rect.x + 15, rect.y + 15)?.closest(".want-frame") === frame;
     });
     await mobile.screenshot({ path: new URL(`harbor-stack-${size.width}.png`, output).pathname });
-    await tapCard(top, { touch: true });
+    const edge = await visible.locator(".level-base").boundingBox();
+    await mobile.touchscreen.tap(edge.x + 14, edge.y + edge.height / 2);
     await visible.locator('[aria-pressed="true"] .card-back').waitFor();
+    await visible.locator(".level-base").waitFor();
+    assert.equal(await visible.locator(".place-edge:visible").count(), 2);
     assert.equal(await visible.locator(".quest-head").count(), 0);
     assert.equal(await top.getAttribute("aria-pressed"), "true");
     assert.match(await top.getAttribute("aria-label"), /^Select .+, then tap the small card/u);
@@ -96,9 +101,13 @@ try {
   await mobile.evaluate(([key, save]) => localStorage.setItem(key, save), [storage, encodeSave(late)]);
   await mobile.reload();
   await mobile.locator('#hand[data-cooling="false"]').waitFor();
+  assert.equal(await mobile.locator("#hand .quest-fold:not([data-owner])").textContent(), "Level XXI");
   await selectCard(mobile, "vale", { touch: true });
   await readyActionButton(mobile, "wait").waitFor();
   const backs = visible.locator(".place-edge");
+  assert.equal(await visible.locator(".place-edge:visible").count(), 20);
+  await tapCard(visible.locator("button"), { touch: true });
+  await visible.locator(".level-base").waitFor();
   assert.equal(await backs.count(), 20);
   assert.ok(await backs.evaluateAll(cards => {
     const left = cards.map(card => card.getBoundingClientRect().left);

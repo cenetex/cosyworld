@@ -97,6 +97,7 @@ body .card[data-locked="true"] .card-back {
 #hand {
   --quest-width: max(44px, var(--card-height) / 3);
   --quest-inset: clamp(10px, var(--card-height) * .08, 20px);
+  --quest-peek: translateX(clamp(6px, var(--quest-width) - 48px, 18px)) rotate(-9deg);
 }
 body[data-hand-expanded="true"] #hand {
   --fan-overlap: calc(var(--card-height) * 0.08);
@@ -126,7 +127,7 @@ body[data-hand-expanded="true"] .stage:not([data-combat="true"]) .cast[data-coun
   --cast-bottom: var(--dock-height);
 }
 #hand > .card-frame:not([data-raised="true"], [data-quest-owner]):has(~ .card-frame:not([hidden])) {
-  --art-inset: var(--next-frame-overlap, var(--fan-overlap));
+  --art-inset: calc(var(--next-frame-overlap, var(--fan-overlap)) + var(--next-level-edge, 0px));
 }
 #hand .card:is(.avatar, .item):not(.fate-card) .art {
   right: var(--art-inset, 0px);
@@ -155,6 +156,20 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
   --quest-angle: min(4deg, 16deg / max(1, var(--quest-depth)));
   margin-left: calc(5px + min(var(--quest-depth), 1) * 18px + min(var(--quest-depth), 4) * var(--card-height) * 0.031 + var(--quest-depth) * 2px);
   rotate: 0deg;
+  transform-origin: right top;
+  filter: none;
+}
+/* The level edge shares the tap, so more of the tarot back can stay tucked. */
+#hand :is(.want-frame[data-level-base], .quest-fold:not(:empty)) {
+  --quest-peek: translateX(40%) rotate(-9deg);
+  --quest-rim: 18px;
+}
+#hand > .want-frame:not([data-want="arcanum"])[data-raised="false"] {
+  --quest-pose: var(--quest-peek);
+}
+#hand .want-frame:not([data-want="arcanum"])[data-raised="false"] > .place-edge {
+  pointer-events: auto;
+  cursor: pointer;
 }
 #hand:has(> [data-quest-owner]) {
   scroll-snap-type: none;
@@ -164,7 +179,7 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
   top: 0;
 }
 body .play-dock .hand-wrap #hand.hand > .card-frame:is([data-quest-owner], .want-frame:not([data-want="arcanum"])) {
-  transform: none;
+  transform: var(--quest-pose, none);
   translate: none;
 }
 #hand .want-frame:not([data-want="arcanum"])[data-raised="true"] > .want-card {
@@ -179,9 +194,14 @@ body .play-dock .hand-wrap #hand.hand > .card-frame:is([data-quest-owner], .want
 }
 #hand .quest-fold {
   background: var(--card-back) center / cover no-repeat, #181612;
+  transform-origin: right top;
   inset: var(--quest-inset) auto auto 0;
   width: var(--quest-width);
   height: calc(var(--card-height) / 2);
+}
+#hand .quest-fold:not(:empty) {
+  transform: translateX(calc(-1 * var(--quest-rim)));
+  background: linear-gradient(to right, #141724 var(--quest-rim), transparent var(--quest-rim)), var(--card-back) center / cover no-repeat, #181612;
 }
 #hand .want-frame:not([data-want="arcanum"]) > :is(.card, .place-edge),
 #hand .quest-fold {
@@ -247,7 +267,7 @@ body .beat-action[data-card-tap] #card-actions button[data-talk-reward][data-tie
   color: var(--tier-color);
 }
 @media (prefers-reduced-motion: no-preference) {
-  #hand .want-frame:not([hidden], [data-want="arcanum"]) {
+  #hand .want-frame:not([hidden], [data-want="arcanum"])[data-raised="false"] {
     animation: quest-fan 190ms cubic-bezier(.2, .6, .25, 1);
   }
   #hand .want-frame:not([data-want="arcanum"])[data-raised="true"] .want-card:not([data-revealing]) .quest-screen {
@@ -258,8 +278,8 @@ body .beat-action[data-card-tap] #card-actions button[data-talk-reward][data-tie
   }
 }
 @keyframes quest-fan {
-  from { transform: translateX(calc(100% - 4px)); opacity: .35; }
-  to { transform: translateX(0); opacity: 1; }
+  from { transform: translateX(calc(100% + 4px - var(--quest-rim, 8px))) rotate(0deg); opacity: .35; }
+  to { transform: var(--quest-peek); opacity: 1; }
 }
 @keyframes quest-uncover {
   0% { opacity: 0; transform: perspective(300px) rotateY(-32deg); }

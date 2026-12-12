@@ -40,6 +40,12 @@ try {
       await selectCard(page, id);
       assert.equal(await page.locator('#card-actions [data-action="assist"]').count(), 0);
       const face = page.locator(`#hand .want-card[data-quest-id="offer:${id}"]`);
+      assert(await face.evaluate((el, id) => {
+        const owner = document.querySelector(`#hand [data-card="${id}"]`).getBoundingClientRect();
+        const back = el.getBoundingClientRect();
+        return back.left <= owner.left - 44 && back.right > owner.left &&
+          new DOMMatrix(getComputedStyle(el.parentElement).transform).m12 < -.1;
+      }, id), id + " keeps the tilted quest behind it until tapped");
       await tapCard(face);
       await assist.waitFor();
       const owner = await page.locator(`#hand [data-card="${id}"]`).boundingBox();
