@@ -1,3 +1,4 @@
+import { validFirstLoaf } from "./first-loaf.mjs";
 import { validLevelQuest } from "./level-quest.mjs";
 import { validRadioItem } from "../radio-item.mjs";
 import {
@@ -108,15 +109,21 @@ const leftHome = (s) =>
     (c) => homeGates[c.from]?.opening && s.crossings?.[c.id]?.discovered,
   );
 
+function fail(check) {
+  throw Object.assign(
+    new Error(
+      "This save needs a fresh start. Your previous save is kept until you choose New game.",
+    ),
+    { check },
+  );
+}
+
+// Saves from before the first loaf have no incident or custom to reconstruct.
+export function validateFirstLoaf(s) {
+  if (s.firstLoaf !== undefined && !validFirstLoaf(s)) fail("first-loaf");
+}
+
 export function validateWorld(s) {
-  const fail = (check) => {
-    throw Object.assign(
-      new Error(
-        "This save needs a fresh start. Your previous save is kept until you choose New game.",
-      ),
-      { check },
-    );
-  };
   if (
     !s ||
     s.schema !== SAVE_SCHEMA ||
@@ -135,6 +142,7 @@ export function validateWorld(s) {
   if (!validAcademy(s)) fail("academy");
   if (!validPolynicesRitual(s)) fail("polynices-ritual");
   if (!validAjaxGrave(s)) fail("ajax-grave");
+  validateFirstLoaf(s);
   if (
     !validKnowledge(
       s,
