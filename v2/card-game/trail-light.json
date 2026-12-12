@@ -34,7 +34,10 @@
     "wilderness-mirror-tarn": {"bearing": "the fire beside Mirror Tarn"},
     "wilderness-cairn-pass": {"bearing": "the lantern at Cairn Pass"},
     "wilderness-highland-monolith": {"bearing": "the fire beside the Highland Monolith"},
-    "wilderness-frostpine-ridge": {"bearing": "the lantern at Frostpine Ridge"}
+    "wilderness-frostpine-ridge": {"bearing": "the lantern at Frostpine Ridge"},
+    "wilderness-ferns-hollow": {"bearing": "the shrine light in Fern's Hollow", "found": true},
+    "wilderness-sunken-archway": {"bearing": "the shrine light under the Sunken Archway", "found": true},
+    "wilderness-snow-brook": {"bearing": "the light by the standing stone at Snow Brook", "found": true}
   },
   "exposed": [
     "greek-battlefield",

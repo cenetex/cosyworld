@@ -10,6 +10,7 @@ import { nameOf } from "./world/catalog.mjs";
 import { giveUpForGood } from "./world/for-good.mjs";
 import { restsAt } from "./world/home.mjs";
 import { itemPlace, rootHolder } from "./world/items.mjs";
+import { sanctuaryFound } from "./world/wild-sanctuaries.mjs";
 
 const fuelOf = (id) => {
   const thing = packThings[id] ?? forest.things[id];
@@ -58,7 +59,7 @@ export function refuelCarried(s, addLog) {
 }
 const restedBy = (s, previousTurn, place) =>
   Object.keys(s.actors).some((id) =>
-    restsAt(id, place) &&
+    (restsAt(id, place) || sanctuaryFound(s, place)) &&
     [s, previousTurn].some((w) => w.actors[id]?.sleeping?.place === place));
 
 export function settleCarriedFuel(s, addLog, previousTurn = null) {

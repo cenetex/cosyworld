@@ -6,6 +6,7 @@ import { shipDock } from "../pack-transport.mjs";
 import { locationWeather } from "../weather.mjs";
 import { packPlaces } from "../pack-registry.mjs";
 import { itemPlace, shining } from "./items.mjs";
+import { sanctuaryFound } from "./wild-sanctuaries.mjs";
 
 // Older shared worlds can resolve a turn against their original lighting catalog.
 const legacyLit = new Set([...(lighting?.litRoads ?? []), ...(lighting?.litClearings ?? [])]);
@@ -20,6 +21,7 @@ export function mistLightVisible(world, place, fallback) {
 }
 
 function sourceBurns(world, place, source) {
+  if (source?.found) return sanctuaryFound(world, place);
   const berth = source?.berth ?? lighting?.berthLights?.[place];
   if (berth) return shipDock(world, berth) === place;
   if (source?.mist || lighting?.mistLights?.[place]) return mistLightVisible(world, place);
