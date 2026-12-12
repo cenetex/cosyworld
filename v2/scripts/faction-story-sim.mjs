@@ -81,7 +81,7 @@ let gateOpens = 0;
 let intercepts = 0;
 
 withOutcomeTelemetry(
-    action => {
+    (action, state) => {
       const { actor, turn } = action;
       if (action.kind === "voyage") {
         const text = `T${turn}: ${action.ship} arrived`;
@@ -90,7 +90,7 @@ withOutcomeTelemetry(
         return;
       }
       verbs[action.kind] = (verbs[action.kind] || 0) + 1;
-      const bk = actorBrainKey(s, actor);
+      const bk = actorBrainKey(state, actor);
       verbsByBrain[bk] ??= {};
       verbsByBrain[bk][action.kind] = (verbsByBrain[bk][action.kind] || 0) + 1;
       turnActions.push({ actor, kind: action.kind, target: action.target, place: s.actors[actor]?.place });

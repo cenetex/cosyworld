@@ -11,7 +11,7 @@ const weights = deserializeWeights(JSON.parse(readFileSync(new URL(
 
 function run(hook) {
   let s = world();
-  const counter = createOutcomeCounter(id => id !== currentActor(s));
+  const counter = createOutcomeCounter((id, state) => id !== currentActor(state));
   withPlanRanker(hook, () => withOutcomeTelemetry(counter.observe, () => {
     for (let i = 0; i < 8; i++) {
       const result = play(s, plan(s, currentActor(s)).action);
@@ -27,6 +27,7 @@ describe("ranker simulations", () => {
     const baseline = run(null);
     expect(Object.keys(baseline.verbs).length).toBeGreaterThan(0);
     expect(run({ weights, filter: () => false })).toEqual(baseline);
+    expect(run({ weights, shadow: true })).toEqual(baseline);
     expect(run({ weights, expandedSchedule: true, socialPrior: () => 0, shadow: true })).toEqual(baseline);
     const expanded = run({ expandedSchedule: true });
     expect(expanded.save).not.toEqual(baseline.save);

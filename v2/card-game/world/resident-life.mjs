@@ -193,8 +193,6 @@ export function wakeResident(s, id) {
   delete s.actors[id].sleeping;
   return true;
 }
-// A planner hook may be observational or filtered. Only simulations explicitly
-// requesting extra resident turns may change the normal schedule.
 const expandedSchedule = () => {
   const hook = getPlanRanker();
   return hook?.expandedSchedule === true && !hook.shadow;
@@ -548,7 +546,7 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
   }
   if (!moved.length) return;
   for (const actor of moved)
-    outcomeObserver()?.({ kind: "move", turn: s.turn, actor, target: s.actors[actor].place });
+    outcomeObserver()?.({ kind: "move", turn: s.turn, actor, target: s.actors[actor].place }, s);
   // Walking in where the player is, a resident is met there and then, as a
   // player's own arrival meets who is there (rules 101, #2248).
   const by = s.actors[currentActor(s)].place;

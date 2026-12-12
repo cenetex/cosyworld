@@ -143,21 +143,20 @@ function evalRollout({
   const eligible = split ? new Set([...split, ...balancedSplit(s, salt, !swap)]) : null;
   const isChallenger = id => id !== player && (!split || split.has(id));
   const inTargetAt = (state, id) =>
-    targetBrain === "all" ? isChallenger(id) : actorBrainKey(state, id) === targetBrain;
-  const inTarget = (id) =>
+    id !== player && (targetBrain === "all" ? isChallenger(id) : actorBrainKey(state, id) === targetBrain);
+  const inTarget = (id) => id !== player && (
     targetBrain === "all"
       ? isChallenger(id)
-      : brainOf[id] === targetBrain || actorBrainKey(s, id) === targetBrain;
+      : brainOf[id] === targetBrain || actorBrainKey(s, id) === targetBrain);
 
-  // Keep player decisions on the same rule policy across simulations.
   const hook = { weights, filter: (_s, id) => isChallenger(id), expandedSchedule };
   const acted = new Set();
   const all = createOutcomeCounter(id => id !== player);
-  const target = createOutcomeCounter(id => inTargetAt(s, id));
-  const observe = event => {
+  const target = createOutcomeCounter((id, state) => inTargetAt(state, id));
+  const observe = (event, state) => {
     if (event.actor && event.actor !== player) acted.add(event.actor);
     all.observe(event);
-    target.observe(event);
+    target.observe(event, state);
   };
 
   let itemTransfers = 0;
