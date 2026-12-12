@@ -278,6 +278,10 @@ function readPlan(s, actor) {
   const usePrior = social && !controlledByHuman(s, actor) && !awayAvatar(s, actor) &&
     !standoffFor(s, actor) && !(s.peaceUntil[actor] > s.turn) &&
     (!hook.filter || hook.filter(s, actor));
+  const travelAction = usePrior && hook.socialTravel === true &&
+    ["talk", "wait"].includes(selected.action.kind) && officeWant?.kind === "person" &&
+    officeWant.step?.verb === "bring" && !officeWant.step.to && officeWant.step.at &&
+    optionalTrip(s, actor, officeWant, actions);
   const delivering = usePrior && selected.action.kind === "give" &&
     officeWant?.step?.verb === "give" && matchesWantedItem(officeWant, selected.action.item) &&
     selected.action.target === officeWant.step.to;
@@ -292,7 +296,10 @@ function readPlan(s, actor) {
     actions.filter((a) => a.key === selected.action.key || spare(a)),
     usePrior && !delivering ? {
       ...hook,
+      travelAction,
       eligible: (a) => {
+        if (hook.socialTravel === true && a.kind === "accompany" && a.key !== travelAction?.key)
+          return false;
         if (priorRefusal(s, actor, a)) return false;
         if (a.item && isProtectedItem(s, a.item)) return false;
         if (a.receive && isProtectedItem(s, a.receive)) return false;
@@ -303,6 +310,17 @@ function readPlan(s, actor) {
       },
     } : null,
   );
+}
+function optionalTrip(s, actor, want, actions) {
+  const to = want.step.at;
+  const partner = want.target;
+  if (s.actors[actor].place === to || controlledByHuman(s, partner) || awayAvatar(s, partner) ||
+      escortBlocksMove(s, actor, to)) return null;
+  for (const id of [actor, partner]) {
+    if (keepsHome(s, id) || !(travels(id, s) || wanders(s, id))) return null;
+    if (wanders(s, id) && !inRange(s, id, to)) return null;
+  }
+  return actions.find(a => a.kind === "accompany" && a.target === partner && a.destination === to);
 }
 const unspent = (actor, a) =>
   !["threaten", "attack", "accept"].includes(a.kind) &&

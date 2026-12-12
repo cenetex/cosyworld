@@ -197,7 +197,7 @@ function tieBreak(text) {
 export function learnedPlan(world, actor, selected, actions, conditionsFor, social) {
   const baseline = social && learnedPlan(world, actor, selected, actions, conditionsFor);
   const ignore = social?.ignoreHistory === true;
-  const goal = goalFor(world, actor, selected.action, ignore);
+  const goal = goalFor(world, actor, social?.travelAction || selected.action, ignore);
   if (!goal && social?.shadow) return baseline;
   if (!goal || (goal.kind === "ask" && quietWant(world, actor, goal.item)))
     return selected;
