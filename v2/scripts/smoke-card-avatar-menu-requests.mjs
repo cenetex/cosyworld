@@ -61,7 +61,7 @@ try {
     await page.locator("#open").click();
     await reply(2, { authenticated: true, user_id: "smoke-user", account_revision: 0 });
     await reply(3, list("new"));
-    await page.locator('[data-slot="new"]').waitFor();
+    await page.locator('[data-slot="new"]').waitFor({ state: "attached" });
     await reply(1, list("old"));
     await page.waitForTimeout(50);
     assert.deepEqual(
@@ -80,7 +80,7 @@ try {
     });
     await reply(5, { authenticated: true, user_id: "smoke-user", account_revision: 0 });
     await reply(6, list("coalesced"));
-    await page.locator('[data-slot="coalesced"]').waitFor();
+    await page.locator('[data-slot="coalesced"]').waitFor({ state: "attached" });
     await reply(4, { authenticated: false });
     await page.waitForTimeout(50);
     assert.equal(

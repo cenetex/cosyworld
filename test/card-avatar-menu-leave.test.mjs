@@ -118,23 +118,19 @@ describe("the world slots (#1877)", () => {
       "orin",
       "ada",
     ]);
-    expect(view.canCreate).toBe(true);
   });
-  it("lights the deck, worlds with that seat free, and New world", () => {
+  it("offers only private games where that seat is available", () => {
     const vale = { id: "vale", name: "Vale" };
     // Tavi stays in w3 as a resident if Vale comes.
     expect(targetsFor(vale, view.slots[0], view)).toEqual({
       deck: true,
       worlds: ["w2", "w3"],
-      create: true,
     });
     // Mara's seat in w2 is held by someone else; in w1 Vale stays behind.
     const mara = { id: "mara", name: "Mara" };
     expect(targetsFor(mara, null, view).worlds).toEqual(["w1", "w3"]);
     expect(targetsFor(mara, null, view).deck).toBe(false);
   });
-  // The owner's report (2026-11-03): The Listening Fen, left by Tavi, with
-  // everyone found. Vale may come, and + New world stays.
   it("brings any found avatar to a world you left, everyone found", () => {
     const fen = worldSlots({
       shared: true,
@@ -152,17 +148,15 @@ describe("the world slots (#1877)", () => {
     });
     const vale = { id: "vale", name: "Vale" };
     expect(targetsFor(vale, null, fen).worlds).toEqual(["fen"]);
-    expect(fen.canCreate).toBe(true);
   });
   it("never offers an avatar not yet found", () => {
     const some = worldSlots({ shared: true, rows, here, unlocked: ["vale"] });
     expect(targetsFor(mara, null, some)).toEqual({
       deck: false,
       worlds: [],
-      create: false,
     });
   });
-  it("stops New world at eight owned slots", () => {
+  it("lists up to eight owned saves", () => {
     const full = [
       rows[0],
       ...Array.from({ length: 8 }, (_, i) => ({
@@ -173,7 +167,6 @@ describe("the world slots (#1877)", () => {
     ];
     const eight = worldSlots({ shared: true, rows: full, here });
     expect(eight.slots.filter((s) => s.owner)).toHaveLength(8);
-    expect(eight.canCreate).toBe(false);
   });
   it("shows avatars not yet found as card backs, never in the deck (#1936)", () => {
     const found = worldSlots({
@@ -189,8 +182,6 @@ describe("the world slots (#1877)", () => {
       "orin",
       "ada",
     ]);
-    expect(found.canCreate).toBe(true);
-    // Once everyone is found, + New world stays (owner, 2026-11-03).
     const all = worldSlots({
       shared: true,
       rows,
@@ -198,7 +189,6 @@ describe("the world slots (#1877)", () => {
       unlocked: ["rue", "ash", "tavi", "vale", "mara", "nell", "orin", "ada"],
     });
     expect(all.locked).toEqual([]);
-    expect(all.canCreate).toBe(true);
   });
   it("opens a friend's link as a slot, with your kept seat free for you", () => {
     const invite = {
@@ -225,7 +215,6 @@ describe("the world slots (#1877)", () => {
       slots: [],
       deck: [],
       locked: [],
-      canCreate: false,
     });
   });
   it("signed in at the local table, never lists it (#1892)", () => {
@@ -245,7 +234,6 @@ describe("the world slots (#1877)", () => {
     });
     expect(fresh.slots).toEqual([]);
     expect(fresh.deck).toHaveLength(8);
-    expect(fresh.canCreate).toBe(true);
   });
   it("colours seats online in other worlds and shows their levels", () => {
     const listed = worldSlots({
@@ -279,4 +267,17 @@ describe("the world slots (#1877)", () => {
     });
     expect(seat("vale").level).toBe(0);
   });
+});
+
+it("never puts managed rooms in the private claim or reset controls", () => {
+  const publicRow = { id: "b", mode: "worlds", owner: true, actor: "vale" };
+  const solo = { id: "s", mode: "solo", actor: "mara" };
+  const view = worldSlots({
+    shared: true,
+    rows: [publicRow, solo],
+    here: { actor: "vale", state: publicRow, place: { shared: "b" } },
+    invite: publicRow,
+  });
+  expect(view.slots).toEqual([]);
+  expect(targetsFor({ id: "vale" }, null, view).worlds).toEqual([]);
 });

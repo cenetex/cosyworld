@@ -76,6 +76,7 @@ impl Budget {
         }
     }
     /// A larger allowance, for a whole imported save.
+    #[cfg(test)]
     pub(super) fn with(steps: usize) -> Self {
         Self { steps }
     }

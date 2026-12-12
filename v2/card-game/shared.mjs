@@ -5,7 +5,6 @@ import { passkeyNotice } from "./privacy.mjs";
 import { createSharedSync } from "./shared-sync.mjs";
 import roster from "./shared-cast.json" with { type: "json" };
 import { worldNameOf } from "./world-name.mjs";
-import { signedEnvelopes } from "./signed-words.mjs";
 import { INVITE_KEY, PLAYING_KEY } from "./avatar-world.mjs";
 import { profiles, isLegacyElysiumLine, nativeDisclosure } from "./rules.mjs";
 import { isDuplicateRefusal } from "./presentation.mjs";
@@ -128,8 +127,8 @@ async function authenticate(next, closable) {
   const account = await request("/auth/account");
   if (account.authenticated) return next();
   const box = panel(
-    "Join the reflected shore",
-    "A passkey keeps your avatar and your worlds together.",
+    "Play with a passkey",
+    "Your local game stays on this device. Ranked play starts on this server.",
     closable,
   );
   // The notice comes before the buttons, so it is read before a passkey is made.
@@ -181,20 +180,22 @@ export async function connectSharedWorld(id) {
   );
   let value;
   const initial = await new Promise((resolve) => {
+    const openMenu = (ranked) => {
+      try {
+        if (ranked) {
+          sessionStorage.removeItem(INVITE_KEY);
+          sessionStorage.setItem("cosyworld.menu", "worlds:" + id);
+        } else sessionStorage.setItem(INVITE_KEY, id);
+        const playing = JSON.parse(localStorage.getItem(PLAYING_KEY));
+        if (playing?.world === id) localStorage.removeItem(PLAYING_KEY);
+      } catch {}
+      return location.replace("/");
+    };
     const enter = async () => {
       value = await worldRequest();
-      // A friend's link opens ☰ on the player's own table, with this
-      // world's seats to bring an avatar to (avatar-menu.mjs, #1877).
-      if (!value.actor) {
-        try {
-          sessionStorage.setItem(INVITE_KEY, id);
-          const playing = JSON.parse(localStorage.getItem(PLAYING_KEY));
-          if (playing?.world === id) localStorage.removeItem(PLAYING_KEY);
-        } catch {}
-        return location.replace("/");
-      }
-      // A full room waits at the table (renderRoomStatus).
-      value = await worldRequest({ op: "enter" });
+      // A Discord seat can expire between the read and the entrance.
+      if (value.actor) value = await worldRequest({ op: "enter" });
+      if (!value.actor) return openMenu(value.mode);
       fadePanelOut();
       resolve(value);
     };
@@ -202,6 +203,7 @@ export async function connectSharedWorld(id) {
     // failed retry redraws the card instead of repeating the message below.
     let waits = 0;
     const failed = (error) => {
+      if (error?.message === "Open a shared world from its invitation.") return openMenu(true);
       // The reason is the action's label; it retries on its own.
       if (error?.code === "updating") {
         const wait = node("button", UPDATING);
@@ -334,44 +336,23 @@ export async function connectSharedWorld(id) {
     },
   };
 }
-export function installSharedControls({
-  session,
-  saveSlot,
-  getSave,
-  getWorld = () => null,
-}) {
+export function signInForLobby() {
   ensureSharedStyle();
-  const share = button("Share", async () => {
-    if (session) return showLink(session.id, worldNameOf(session.state.world));
-    const name = worldNameOf(getWorld());
-    await authenticate(async () => {
-      const box = panel(
-        name ? `Share ${name}` : "Share this world",
-        "Friends will join this exact world. Its places, people, belongings, quests, and progress stay together.",
-      );
-      box.append(
-        button("Share this world", async () => {
-          const save = getSave();
-          const created = await request("/card-game/shared/worlds", {
-            save,
-            signed: signedEnvelopes(),
-            avatar: getWorld()?.playerActorId || "vale",
-            move: true,
-          });
-          // The avatar's local world moved online; keep it as a backup.
-          try {
-            if (saveSlot) {
-              localStorage.setItem(`${saveSlot}.bak`, save);
-              localStorage.removeItem(saveSlot);
-            }
-          } catch {}
-          location.href = worldLink(created.id);
-        }),
-      );
-    }, true);
-  });
-  share.id = "shared-worlds-button";
-  document.querySelector(".top-actions").prepend(share);
+  return authenticate(() => {
+    sessionStorage.setItem("cosyworld.menu", "1");
+    location.reload();
+  }, true);
+}
+export function installSharedControls({ session }) {
+  ensureSharedStyle();
+  // Only old private tables have invitations. Ranked rooms use matchmaking.
+  if (session && !session.state.mode) {
+    const share = button("Invite", () =>
+      showLink(session.id, worldNameOf(session.state.world)),
+    );
+    share.id = "shared-worlds-button";
+    document.querySelector(".top-actions").prepend(share);
+  }
   if (!session) return;
   const roomStatus = node("div", undefined, "shared-room-status");
   roomStatus.id = "shared-room-status";
@@ -388,6 +369,7 @@ export function installSharedControls({
         await session.command({ op: "leave" });
       } catch {}
       await request("/auth/logout", {});
+      try { localStorage.removeItem(PLAYING_KEY); } catch {}
       location.href = "/";
     }),
   );

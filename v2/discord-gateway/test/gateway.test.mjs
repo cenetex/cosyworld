@@ -53,9 +53,13 @@ test("only who and privacy are commands", () => {
 
 test("who gives the link to the server's world once there is one", () => {
   assert.doesNotMatch(dispatch("who", deps).content, /world/);
-  const content = dispatch("who", { ...deps, world: "https://x/?world=abc" }).content;
+  const { content, ephemeral } = dispatch("who", { ...deps, world: "https://x/?world=abc" });
+  assert.equal(ephemeral, true);
   assert.match(content, /RATi, Skull\nJoin this server's world: https:\/\/x\/\?world=abc$/);
-  assert.match(dispatch("privacy", deps).content, /sends the server's id/);
+  const privacy = dispatch("privacy", deps).content;
+  assert.match(privacy, /server’s ID and name.*even if the channel is disabled/);
+  assert.match(privacy, /Anyone with the link can join by default/);
+  assert.match(privacy, /anonymously in the global rankings/);
 });
 
 test("privacy says messages go to AI models", () => {

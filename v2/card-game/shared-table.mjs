@@ -331,7 +331,7 @@ export function createSharedTable({
         showActionBeat({
           cards: [{ src: `./${found.image}` }],
           name: `${found.name} remembers you`,
-          note: `${found.name}'s own world is in ☰ now.`,
+          note: `Choose ${found.name} in Worlds from ☰.`,
           buttons: [
             { label: "Continue", id: "unlock-ok", run: () => clearActionBeat() },
           ],

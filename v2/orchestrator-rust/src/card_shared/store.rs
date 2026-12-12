@@ -121,6 +121,9 @@ pub(super) fn open_sqlite(path: &Path, busy_timeout: Duration) -> rusqlite::Resu
         )?;
     }
     super::unlocks::schema(&c)?;
+    super::full::lobby::schema(&c)?;
+    super::scores::schema(&c)?;
+    super::full::installs::schema(&c)?;
     super::fates::schema(&c)?;
     super::art::schema(&c)?;
     let final_version = schema_version(&c)?;
