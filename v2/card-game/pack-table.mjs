@@ -17,8 +17,9 @@ export function createPackTable({
   shownHeld, stackEdges, handCard, rememberCards, render, uncover,
   revealHandCard, onOpenPack,
 }) {
-  // The pack opening (pack-opening.mjs): three or more cards not yet turned sit
-  // in the hand as one face-down stack. It holds card ids only.
+  // Locks share the pile and fan, but never enter the queue of cards to turn.
+  let locks = [];
+  const row = () => [...pack.ids, ...locks];
   const pack = createPackOpening({ reduced: () => reducedMotion.matches });
   const packTucked = (id) => pack.state === "closed" && pack.has(id);
   const packKind = (id) => {
@@ -40,18 +41,19 @@ export function createPackTable({
   // The pack, in three moves: tap the stack (open), turn cards (a tap, or
   // Reveal all), Done (settle back). The page only wires them to the card
   // table; pack-opening.mjs decides everything else.
-  function packSync(cards, shut) {
+  function packSync(cards, shut, roomLocks = []) {
     const changed = pack.sync(cards.filter((id) => !shut.has(id)), {
       unturned: cardIsCovered,
       kindOf: packKind,
       holderOf: packHolder,
       allowed: !isSaveBlocked() && !isPipPrelude() && !isTitleShowing(),
     });
+    locks = pack.state === "none" ? [] : roomLocks;
     hand?.classList.toggle("showing-pack", ["open", "running", "turned"].includes(pack.state));
     return changed;
   }
   const packHand = (cards) =>
-    packOrder(cards, pack.ids, packHolder);
+    packOrder(cards, row(), packHolder);
   // A pack card's frame: the stack's top shows over its folded edges, the rest
   // are tucked; an open pack shows them all in the row.
   function applyPackFrame(frame, id) {
@@ -59,6 +61,7 @@ export function createPackTable({
       button = frame.querySelector(".card");
     if (!part) {
       delete frame.dataset.pack;
+      if (locks.includes(id)) frame.hidden = pack.state === "closed";
       return;
     }
     frame.dataset.pack = pack.state === "closed" ? "closed" : "open";
@@ -67,9 +70,15 @@ export function createPackTable({
       .querySelectorAll(":scope > .place-edge")
       .forEach((edge) => edge.remove());
     if (part.top) {
-      stackEdges(frame, part.under);
+      stackEdges(frame, part.under + locks.length);
+      if (locks.length) {
+        frame.querySelector(":scope > .place-edge").classList.add("locked-edge");
+        const count = part.under + 1;
+        button.setAttribute("aria-label",
+          `${count} new ${count === 1 ? "card" : "cards"}, ${locks.length} locked. Select to fan out.`);
+      }
       button.setAttribute("aria-expanded", "false");
-      if (part.under) button.setAttribute("aria-label", `${part.under + 1} closed boxes. Select to open.`);
+      if (!locks.length && part.under) button.setAttribute("aria-label", `${part.under + 1} closed boxes. Select to open.`);
     } else if (pack.state === "closed") button.removeAttribute("aria-expanded");
   }
   // What the one button asks while the pack owns it: nothing is chosen, or
@@ -117,7 +126,7 @@ export function createPackTable({
   function openPack() {
     if (!pack.open()) return;
     onOpenPack(transitionOpenPack());
-    const frames = pack.ids
+    const frames = row()
       .map((id) => handCard(id)?.closest(".card-frame"))
       .filter((frame) => frame && !frame.hidden);
     entryDelays(frames.length).forEach((delay, i) => {
@@ -143,7 +152,7 @@ export function createPackTable({
   const meetingCard = (id) => {
     const world = getWorld();
     return people[id] && id !== currentActor(world) && cardIsCovered(id) &&
-      !isLockedBox(world, id) && pack.ids.every((other) => other === id);
+      !isLockedBox(world, id) && !locks.length && pack.ids.every((other) => other === id);
   };
   // A tap on a pack's card: the stack opens; during the run a tap finishes it.
   // An open pack's card is chosen as any card is.

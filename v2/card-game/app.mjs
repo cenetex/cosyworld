@@ -1206,9 +1206,9 @@ function wayStack(id) {
     shown: open || top || selected.includes(id),
   };
 }
-const isStackedLock = (id) => roomLocks.length > 1 && roomLocks.includes(id);
+const isStackedLock = (id) => roomLocks.includes(id) && (roomLocks.length > 1 || pack.state !== "none");
 const roomStack = (id) =>
-  lockedStack(roomLocks, id, roomFan === "locks", expandedHolders.has(placeHere())) ?? wayStack(id);
+  (pack.state === "none" && lockedStack(roomLocks, id, roomFan === "locks", expandedHolders.has(placeHere()))) || wayStack(id);
 // Held things and quests fan beside their avatar.
 function avatarStack(id) {
   const actor = currentActor(world);
@@ -2107,11 +2107,11 @@ function renderTable() {
       encountered.delete(id);
   const dealt = availableCards(world).filter((id) => !unmet(world, id)), plays = legalActions(world);
   const shut = new Set(shutBoxes(world).map((box) => box.id));
-  roomLocks = dealt.filter((id) => shut.has(id) && !gateBoxLabel(world, id));
+  roomLocks = dealt.filter((id) => shut.has(id) && !gateBoxLabel(world, id) && !curseOffer(world, currentActor(world), id));
   if (roomFan === "locks" && roomLocks.length < 2) roomFan = null;
   if (seenAt?.place === placeHere()) for (const id of metSince(world, seenAt.turn)) encountered.delete(id);
   seenAt = { place: placeHere(), turn: world.turn };
-  packSync([...dealt, ...tarotKeys()], shut);
+  packSync([...dealt, ...tarotKeys()], shut, roomLocks);
   if (packPlace !== placeHere() && packPrompt()?.kind === "reveal") restedChoice = null;
   packPlace = placeHere();
   featuredRoomItem = roomItemLead(world, dealt, [pickedQuest(), ...liveQuests.filter((quest) => questVisible(world, quest))], plays, cardIsClosed, featuredRoomItem);
