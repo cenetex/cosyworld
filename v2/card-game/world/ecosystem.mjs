@@ -112,13 +112,8 @@ export function placeLevelOf(s, id) {
 export function actorEffectiveLevel(s, id) {
   const a = s?.actors?.[id];
   if (!a) return 1;
-  if (humanAvatarIds.includes(id)) {
-    const rank = arcanaLevel(s, id);
-    return Math.min(LEVEL_CAP, trackLevel(rank));
-  }
-  const byXp = trackLevel(cappedRank(a.xp || 0));
-  const byLv = a.level !== undefined ? trackLevel(a.level) : byXp;
-  return Math.max(byXp, byLv);
+  if (humanAvatarIds.includes(id)) return arcanaLevel(s, id);
+  return trackLevel(a.level ?? cappedRank(a.xp));
 }
 
 export function entityLevelOf(s, id) {
@@ -144,7 +139,7 @@ export function grantTieredLevels(s, id, targetTier, bonus = 0) {
   if (!id || humanAvatarIds.includes(id) || FATE_IDS.has(id)) return 0;
   const a = s?.actors?.[id];
   if (!a || a.fate || maddened(a)) return 0;
-  const curLevel = actorEffectiveLevel(s, id);
+  const curLevel = Math.max(actorEffectiveLevel(s, id), trackLevel(cappedRank(a.xp)));
   const actorTier = levelTier(curLevel).rank;
   const gain = tierLevelGain(actorTier, targetTier);
   if (gain <= 0) return 0;

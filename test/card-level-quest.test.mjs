@@ -22,7 +22,7 @@ const walk = (s, target) => act(s, { kind: "move", target, item: null });
 const station = "station";
 
 describe("one level quest per traveler", () => {
-  it("keeps the locked goal on early arrival and only counts the selected assist", () => {
+  it("counts the selected assist", () => {
     const s = atPond();
     expect(levelQuest(s)).toMatchObject({ level: 3, locked: true, seals: 0, required: 2 });
     const helping = assist(s, "oil");
@@ -30,7 +30,7 @@ describe("one level quest per traveler", () => {
     expect(assistOffers(helping)).toEqual([]);
     const home = reload(walk(helping, station));
     expect(levelQuest(home)).toMatchObject({
-      root: { target: station }, atGoal: true, arrived: true, locked: true, seals: 1, assist: null,
+      root: { kind: "connect" }, atGoal: false, locked: true, seals: 1, assist: null,
     });
     const again = act(home, "wait");
     expect(levelQuest(again).seals).toBe(1);
@@ -42,23 +42,22 @@ describe("one level quest per traveler", () => {
     expect(assistOffers(back).some(o => o.source === "oil")).toBe(false);
   });
 
-  it("remembers the Harbor on departure from an old save while Vale finishes the last request elsewhere", () => {
+  it("retires the old Harbor goal without losing progress toward a sanctuary rest", () => {
     const s = createWorld({ opening: false, seed: 17 }), a = s.actors.vale;
     a.place = "greek-harbor";
     a.visited.push(a.place);
     s.items.lamp.holder = "vale";
     s.actors.moth.trust.vale = 1;
     a.arcana = { proved: [], did: [], questCount: 13, readings: 0 };
-    a.levelQuest = { level: 5, since: 0, target: a.place, earned: [] };
+    a.levelQuest = { level: 5, since: 0, target: a.place, arrived: true, earned: [] };
     const road = "greek-road-thebes";
     const away = reload(walk(reload(s), road));
-    expect(levelQuest(away)).toMatchObject({ atGoal: false, arrived: true, locked: true });
+    expect(levelQuest(away)).toMatchObject({ atGoal: false, locked: true });
     const out = walk(assist(away, road), "greek-courtyard");
     const back = reload(walk(out, road));
     expect(levelQuest(back)).toMatchObject({
-      level: 5, arrived: true, root: { target: "greek-harbor" }, locked: false, seals: 4,
+      level: 5, pendingRest: true, root: { target: "greek-sanctuary" }, locked: false, seals: 4,
     });
-    expect(levelQuest(back).pendingRest).toBeUndefined();
     const pending = reload(act(back, "wait"));
     expect(levelQuest(pending)).toMatchObject({ level: 5, pendingRest: true });
     expect(levelQuest(pending).arrived).toBeUndefined();
@@ -99,12 +98,17 @@ describe("one level quest per traveler", () => {
     }
   });
 
-  it("unlocks with the final seal and takes a separate action to finish the level", () => {
+  it("requires a sanctuary rest for level II even after the last request", () => {
     const open = reload(walk(assist(atPond(1), "oil"), station));
     expect(arcanaLevel(open, "vale")).toBe(1);
-    expect(levelQuest(open)).toMatchObject({ level: 2, atGoal: true, locked: false, seals: 1 });
+    expect(levelQuest(open)).toMatchObject({ level: 2, pendingRest: true, atGoal: false, locked: false, seals: 1 });
     expect(assistOffers(open)).toEqual([]);
-    const next = reload(act(open, "wait"));
+    const away = reload(act(open, "wait"));
+    expect(arcanaLevel(away, "vale")).toBe(1);
+    away.sharedVersion = 1;
+    away.actors.vale.place = "attic";
+    away.actors.vale.visited.push("attic");
+    const next = reload(act(act(away, "wait"), { sleep: true }));
     expect(levelQuest(next)).toMatchObject({ level: 3, seals: 0, required: 2, locked: true });
     expect(next.log.filter(e => e.levelUp)).toHaveLength(1);
   });
@@ -118,7 +122,7 @@ describe("one level quest per traveler", () => {
     a.levelQuest = { level: 3, since: 0, target: "greek-palace", earned: [] };
     const pending = reload(walk(s, "greek-palace"));
     expect(levelQuest(pending)).toMatchObject({
-      level: 3, pendingRest: true, atGoal: false, camp: false, root: { target: "greek-sanctuary" },
+      level: 3, pendingRest: true, atGoal: false, root: { target: "greek-sanctuary" },
     });
     const onRoad = act(act(act(pending, "wait"), "wait"), { sleep: true });
     expect(onRoad.actors.vale.sleeping?.since).toBe(onRoad.turn);
@@ -126,7 +130,7 @@ describe("one level quest per traveler", () => {
     onRoad.actors.vale.levelQuest.target = "attic";
     const arrived = reload(walk(onRoad, "greek-sanctuary"));
     expect(levelQuest(arrived)).toMatchObject({
-      pendingRest: true, atGoal: true, camp: false, root: { target: "greek-sanctuary" },
+      pendingRest: true, atGoal: true, root: { target: "greek-sanctuary" },
     });
     const waited = act(arrived, "wait");
     expect(waited.actors.vale.arcana.questCount).toBe(5);
@@ -136,13 +140,13 @@ describe("one level quest per traveler", () => {
     expect(levelQuest(rested)).toMatchObject({ level: 4, locked: true });
   });
 
-  it("retargets a blocked sanctuary and ignores continuing sleep ticks", () => {
+  it("keeps the sanctuary gate when blocked and ignores continuing sleep ticks", () => {
     const s = atPond(5);
     s.sharedVersion = 1;
     const a = s.actors.vale;
     a.levelQuest = { level: 3, since: 0, earned: [], target: "attic", pendingRest: true };
     const camp = reload(walk(s, station));
-    expect(levelQuest(camp)).toMatchObject({ pendingRest: true, atGoal: true, camp: true, root: { target: station } });
+    expect(levelQuest(camp)).toMatchObject({ pendingRest: true, atGoal: false, root: { target: "attic" } });
     camp.actors.vale.sleeping = { since: camp.turn, place: station, present: bodiesAt(camp, station) };
     const continued = act(camp, { sleep: true });
     expect(continued.actors.vale.sleeping?.since).toBe(camp.turn);
@@ -195,7 +199,9 @@ describe("one level quest per traveler", () => {
     expect(levelQuest(open)).toMatchObject({ locked: false, seals: 20 });
     const camp = reload(act(open, "wait"));
     expect(camp.actors.vale.arcana.questCount).toBe(MAX_QUESTS - 1);
-    expect(levelQuest(camp)).toMatchObject({ pendingRest: true, camp: true, atGoal: true });
+    expect(levelQuest(camp)).toMatchObject({ pendingRest: true, atGoal: false });
+    camp.actors.vale.place = "attic";
+    camp.actors.vale.visited.push("attic");
     const waited = act(camp, "wait");
     expect(levelQuest(waited).pendingRest).toBe(true);
     const s = reload(act(waited, { sleep: true }));

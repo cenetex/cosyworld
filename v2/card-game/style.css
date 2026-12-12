@@ -1895,7 +1895,7 @@ body .line-controls button {
 }
 .play-dock[data-selected="true"] .hand,
 body[data-hand-expanded="true"] .hand {
-  height: calc(var(--card-height) + var(--hand-top) + 4px);
+  height: calc(var(--card-height) + var(--hand-top) + 16px);
 }
 /* A resting hand, or one tucked down for a fight, shows only its cards' art:
    the names and their shade fade in as the hand rises, a card is chosen, or
@@ -2954,8 +2954,7 @@ body .beat-live {
   }
 }
 
-/* In a raised hand the captions cover only the cards' feet. On short
-   screens the captions sit above the hand. */
+/* Captions sit below the raised hand, or above it on short screens. */
 main > .dialogue {
   z-index: 6;
 }
@@ -2967,10 +2966,7 @@ main > .dialogue {
       max(var(--dialogue-height), var(--dialogue-size, 0px)) +
         max(8px, env(safe-area-inset-bottom))
     );
-    /* How much of a resting card shows above the dialogue, and how much
-       of a raised card stays behind it. */
     --resting-show: 0.4;
-    --raised-tuck: 0.2;
     --resting-dock: calc(
       var(--dialogue-cover) + var(--card-height) * var(--resting-show) + 12px
     );
@@ -3104,7 +3100,7 @@ main > .dialogue {
   body[data-dialogue-over="true"] .play-dock[data-selected="true"] .hand,
   body[data-dialogue-over="true"][data-hand-expanded="true"] .hand {
     height: calc(
-      var(--dialogue-cover) + var(--card-height) * (1 - var(--raised-tuck)) +
+      var(--dialogue-cover) + var(--card-height) + 16px +
         var(--hand-top)
     );
   }

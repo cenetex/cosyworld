@@ -1,60 +1,26 @@
 import { currentActor, controlledByHuman, humanAvatar, humanAvatarIds } from "../human-cast.mjs";
 import { LEVEL_CAP, maddened } from "../level-tiers.mjs";
 import { entityActive } from "../pack-registry.mjs";
-import { runHash } from "../pack-rules.mjs";
+import { homeOf, restsAt } from "./home.mjs";
 import { CONNECT_TARGET, closeQuest, earnSeal, lostOf, newWant, questMet, questTerms, validQuest, sameQuest } from "../want.mjs";
 import { questFor } from "../talk-quest.mjs";
 import { arcanaLevel, questThreshold, recordQuestCompletion } from "./arcana-record.mjs";
-import { sourceOffers, walkTargets } from "./assist-offers.mjs";
-import { nameOf, places, sanctuaries, things } from "./catalog.mjs";
+import { sourceOffers } from "./assist-offers.mjs";
+import { places, sanctuaries, things } from "./catalog.mjs";
 import { rootHolder } from "./items.mjs";
 import { routeBetween } from "./routing.mjs";
 import { offerId } from "./offers.mjs";
 
-function destination(s, actor, level) {
-  const start = s.actors[actor].place;
-  const first = walkTargets(s, actor);
-  if (!first.length) return start;
-
-  // Explore reciprocal walks with the traveler’s own lamp, guide and pack rules.
-  const traveler = { ...s.actors[actor] };
-  const projected = { ...s, actors: { ...s.actors, [actor]: traveler } };
-  const ways = new Map([[start, first]]);
-  function walks(place) {
-    if (!ways.has(place)) {
-      traveler.place = place;
-      ways.set(place, walkTargets(projected, actor));
-    }
-    return ways.get(place);
-  }
-  const seen = new Set([start]);
-  let choices = [start];
-  for (let distance = 0; distance < Math.ceil(level / 3); distance++) {
-    const next = [];
-    for (const here of choices)
-      for (const to of walks(here)) {
-        if (seen.has(to) || !walks(to).includes(here)) continue;
-        seen.add(to);
-        next.push(to);
-      }
-    if (!next.length) break;
-    choices = next;
-  }
-  if (choices[0] === start) choices = first;
-  choices.sort();
-  return choices[runHash(s, `level-quest:${actor}:${level}`) % choices.length];
-}
-
 function restTarget(s, actor) {
   const here = s.actors[actor].place;
-  if (sanctuaries.includes(here)) return here;
+  if (restsAt(actor, here)) return here;
   let nearest;
-  for (const place of sanctuaries) {
+  for (const place of new Set([...sanctuaries, homeOf(actor)])) {
     if (!entityActive(s, place)) continue;
     const route = routeBetween(s, here, place, actor);
     if (route && (!nearest || route.length < nearest.length)) nearest = route;
   }
-  return nearest?.at(-1) ?? here;
+  return nearest?.at(-1) ?? homeOf(actor);
 }
 
 // Older tarot saves carry their progress as calls until the first completion.
@@ -76,15 +42,16 @@ export function levelQuest(s, actor = currentActor(s)) {
   const required = arcanaLevel(s, actor);
   if (required >= LEVEL_CAP) return null;
   const level = required + 1;
-  const seals = sealsOf(a, required);
+  const seals = required ? sealsOf(a, required) : 0;
   const saved = a.levelQuest?.level === level ? a.levelQuest : null;
-  const target = required ? saved?.target ?? destination(s, actor, level) : null;
+  const pendingRest = required ? seals >= required : Boolean(saved?.pendingRest);
+  const target = pendingRest ? restTarget(s, actor) : null;
   const root = target ? newWant("place", target, saved?.since ?? 0) : newWant("connect", CONNECT_TARGET, 0);
   return {
-    level, required, seals, locked: seals < required, atGoal: a.place === target, root, assist: activeAssist(saved?.assist),
-    ...(saved?.arrived ? { arrived: true } : {}),
+    level, required, seals, locked: seals < required, atGoal: pendingRest && restsAt(actor, a.place),
+    root, assist: activeAssist(saved?.assist),
     ...(a.arcana?.spread?.some(slot => slot.choice && slot.dream && slot.tierLevel) ? { pendingTarot: true } : {}),
-    ...(saved?.pendingRest ? { pendingRest: true, camp: !sanctuaries.includes(target) } : {}),
+    ...(pendingRest ? { pendingRest: true } : {}),
   };
 }
 
@@ -107,7 +74,7 @@ export const assistOffer = (s, actor, source) =>
 function remember(s, actor, quest) {
   const a = s.actors[actor];
   if (a.levelQuest?.level !== quest.level) {
-    a.levelQuest = { level: quest.level, since: s.turn, target: quest.root.target, earned: [] };
+    a.levelQuest = { level: quest.level, since: s.turn, target: quest.pendingRest ? quest.root.target : homeOf(actor), earned: [] };
   }
   return a.levelQuest;
 }
@@ -115,7 +82,6 @@ function remember(s, actor, quest) {
 export function changeAssist(s, actor, action, log) {
   const quest = levelQuest(s, actor);
   const record = remember(s, actor, quest);
-  if (quest.atGoal) record.arrived = true;
   if (action.kind === "unassist") delete record.assist;
   else record.assist = assistOffer(s, actor, action.target);
   log(s, "World", action.text, { kind: "action", verb: action.kind, actorId: actor, witnesses: [actor] });
@@ -135,15 +101,12 @@ function stillOpen(s, assist) {
 }
 
 // Avatar and place requests settle through world credit. Routes and carried items settle here.
-export function settleLevelQuest(before, s, actor, api, log, action) {
+export function settleLevelQuest(before, s, actor, api, action) {
   const prev = levelQuest(before, actor);
-  // A shared move can bring another traveler to their destination.
   for (const other of humanAvatarIds) {
     if (other === actor) continue;
     const record = s.actors[other]?.levelQuest;
     if (record?.assist && !stillOpen(s, record.assist)) delete record.assist;
-    if (record && !record.pendingRest && before.actors[other]?.place !== s.actors[other].place &&
-        [before.actors[other]?.place, s.actors[other].place].includes(record.target)) record.arrived = true;
     if (record?.pendingRest && (action.kind === "pack" || before.actors[other]?.place !== s.actors[other].place))
       record.target = restTarget(s, other);
   }
@@ -154,10 +117,9 @@ export function settleLevelQuest(before, s, actor, api, log, action) {
   const a = s.actors[actor], moved = before.actors[actor].place !== a.place;
   const current = levelQuest(s, actor);
   if (current?.level !== prev.level) { delete a.levelQuest; return; }
-  if (!current.required) return;
+  if (!current.required && !current.pendingRest) return;
   const record = remember(s, actor, prev);
-  const here = a.place === record.target;
-  if (!record.pendingRest && prev.locked && (prev.atGoal || here)) record.arrived = true;
+  delete record.arrived;
   const assist = current.assist;
   if (assist) {
     const { kind, want } = assist;
@@ -171,31 +133,16 @@ export function settleLevelQuest(before, s, actor, api, log, action) {
       earnSeal(s, actor, record.assist.want);
     } else if (!stillOpen(s, assist)) delete record.assist;
   }
-  const waited = action.kind === "wait" && !action.sleep && !action.guards;
-  if (record.pendingRest || (!prev.locked && ((moved && here) || (waited && (here || record.arrived))))) {
-    if (!record.pendingRest) api.log(actor, prev.root, actor);
-    if (prev.level >= 3) {
-      delete record.arrived;
-      record.pendingRest = true;
-      record.target = restTarget(s, actor);
-      if (!prev.pendingRest || !action.sleep || before.actors[actor].sleeping ||
-          a.sleeping?.since !== s.turn || a.place !== record.target) return;
-    }
-    if (recordQuestCompletion(s, actor)) api.levelUp(actor);
-    delete a.levelQuest;
-    const next = levelQuest(s, actor);
-    if (next) remember(s, actor, next);
-    return;
-  }
-  if (prev.locked && !levelQuest(s, actor).locked) {
-    log(s, "World", `${nameOf(actor)} opens the level ${prev.level} quest.`, {
-      kind: "narration", actorId: actor, witnesses: [actor], consequence: true,
-    });
-  }
-  if (record.arrived) return;
-  if (!entityActive(s, record.target) ||
-      (moved && !routeBetween(s, a.place, record.target, actor)))
-    record.target = destination(s, actor, prev.level);
+  const ready = assist ? levelQuest(s, actor) : current;
+  if (!ready.pendingRest) { delete record.pendingRest; return; }
+  record.pendingRest = true;
+  record.target = ready.root.target;
+  if (!prev.pendingRest || !ready.atGoal || !action.sleep || before.actors[actor].sleeping ||
+      a.sleeping?.since !== s.turn || a.sleeping.place !== a.place) return;
+  delete a.levelQuest;
+  if (prev.level === 1 || recordQuestCompletion(s, actor)) api.levelUp(actor);
+  const next = levelQuest(s, actor);
+  if (next) remember(s, actor, next);
 }
 
 export function validLevelQuest(s, actor) {
@@ -203,16 +150,19 @@ export function validLevelQuest(s, actor) {
   if (record === undefined) return true;
   if (!record || !humanAvatar(actor) || !Number.isInteger(record.level) ||
       Object.keys(record).some(k => !["level", "since", "target", "earned", "assist", "arrived", "pendingRest"].includes(k)) ||
-      record.level !== arcanaLevel(s, actor) + 1 || record.level < 2 || record.level > LEVEL_CAP ||
+      record.level !== arcanaLevel(s, actor) + 1 || record.level < 1 || record.level > LEVEL_CAP ||
       !Number.isSafeInteger(record.since) || record.since < 0 || record.since > s.turn ||
       typeof record.target !== "string" || !Object.hasOwn(places, record.target) ||
       !Array.isArray(record.earned) || new Set(record.earned).size !== record.earned.length ||
       !record.earned.every(key => typeof key === "string" && key.length <= 400)) return false;
+  if (record.level === 1)
+    return record.pendingRest === true && a.arcana?.questCount === 1 && !record.earned.length &&
+      !record.assist && !record.arrived && restsAt(actor, record.target);
   const seals = sealsOf(a, record.level - 1);
   if (record.earned.length > seals ||
       (record.arrived !== undefined && (record.arrived !== true || record.pendingRest))) return false;
-  if (record.pendingRest !== undefined && (record.pendingRest !== true || record.level < 3 ||
-      seals !== record.level - 1 || (record.target !== a.place && !sanctuaries.includes(record.target)))) return false;
+  if (record.pendingRest !== undefined && (record.pendingRest !== true ||
+      seals !== record.level - 1 || (record.target !== a.place && !restsAt(actor, record.target)))) return false;
   const assist = record.assist;
   if (assist === undefined) return true;
   if (!assist || seals >= record.level - 1 || Object.keys(assist).length !== 3 ||

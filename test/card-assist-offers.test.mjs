@@ -20,6 +20,11 @@ describe("assist sources", () => {
     expect(s.actors.vale.arcana.questCount).toBe(1);
     expect(s.actors.moth.trust.vale).toBe(1);
     expect(hasResidentTrust(s)).toBe(true);
+    expect(legalActions(s).some(a => a.kind === "assist")).toBe(false);
+    s.actors.vale.place = "attic";
+    s.actors.vale.visited.push("attic");
+    s = reload(act(act(s, "wait"), { sleep: true }));
+    s.actors.vale.place = "station";
     expect(legalActions(s)).toContainEqual(expect.objectContaining({ kind: "assist", target: "station" }));
   });
 
