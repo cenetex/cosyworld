@@ -519,10 +519,14 @@ export function labelProblems({
           el.textContent.trim() &&
           el.checkVisibility({ visibilityProperty: true }),
       );
-    const box =
-      card.dataset.unrevealed === "true" || card.dataset.locked === "true";
-    if (box) {
-      if (shown.length) problems.push(`${id} box shows a label`);
+    if (card.dataset.locked === "true") {
+      const clue = card.dataset.lampLock === "true" ? "carry a lamp" : "Locked";
+      if (shown.length !== 1 || shown[0].textContent !== clue)
+        problems.push(`${id} has the wrong lock label`);
+      continue;
+    }
+    if (card.dataset.unrevealed === "true" || card.parentElement.hasAttribute("data-layers")) {
+      if (shown.length) problems.push(`${id} face-down card shows a label`);
       continue;
     }
     if (shown.length !== 1) {

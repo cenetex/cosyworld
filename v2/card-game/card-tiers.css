@@ -1,5 +1,4 @@
-/* Signal's palette follows level tiers; a selected person's or thing's exact
-   level appears as one faint numeral at its top right, as on the quest card. */
+/* A selected person or item shows its level in the tier colour. */
 :is(body, :where(.title-intro)) .card-frame .card[data-tier] {
   border-color: var(--tier-color);
 }
@@ -95,6 +94,40 @@ body .card[data-locked="true"] .card-back {
   background: linear-gradient(105deg, transparent 35%, #fff4d640 50%, transparent 65%);
 }
 
+/* Requests stay upright and clear of the fan. The readings use full-size art. */
+body .hand > .want-frame:not([data-want="arcanum"]) {
+  --frame-width: calc(var(--card-height) / 3);
+  height: calc(var(--card-height) / 2);
+  align-self: center;
+  rotate: none;
+}
+body[data-dialogue-over="true"] .hand > .want-frame:not([data-want="arcanum"]) {
+  margin-bottom: calc(var(--card-height) * 0.14);
+}
+body .hand .quest-fold {
+  background: var(--card-back) center / cover no-repeat, #181612;
+  inset: 0 auto auto 0;
+  width: calc(var(--card-height) / 3);
+  height: calc(var(--card-height) / 2);
+}
+body[data-hand-expanded="true"] .hand .quest-fold {
+  top: 18%;
+}
+#hand .want-frame:not([data-want="arcanum"]) > :is(.card, .place-edge),
+#hand .quest-fold {
+  border-radius: 7px;
+}
+#hand .want-frame:not([data-want="arcanum"]) .quest-head {
+  justify-content: center;
+  text-align: center;
+  padding: 6px 3px 14px;
+  font-size: clamp(10px, calc(var(--card-height) * 0.052), 12px);
+  letter-spacing: 0.025em;
+  gap: 0;
+}
+#hand .want-frame:not([data-want="arcanum"]) .quest-screen {
+  top: 32%;
+}
 body .card-frame:has(> .card.fate-card) {
   --frame-width: calc(var(--card-height) * 208 / 952);
 }

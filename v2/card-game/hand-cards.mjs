@@ -27,6 +27,7 @@ import { imageUrl } from "./images.mjs";
 import { LISTENER_CARD } from "./listener-offer-view.mjs";
 import {
   LOCKED_BACK,
+  TAROT_BACK,
   TAROT_LOCKED_BACK,
   lockCaption,
 } from "./locked-box.mjs";
@@ -103,7 +104,7 @@ export function stackEdges(frame, count, back = CARD_BACK) {
     const edge = document.createElement("span");
     edge.className = "place-edge";
     edge.style.setProperty("--i", String(layers ? depth + 1 - i : i));
-    edge.style.setProperty("--card-back", cardBackImage(back));
+    edge.style.setProperty("--card-back", cardBackImage(frame.dataset.want ? TAROT_BACK : back));
     frame.prepend(edge);
   }
 }
@@ -691,10 +692,7 @@ export function createHandCards({
     );
     el.append(
       Object.assign(node("img", undefined, "card-back"), {
-        src: imageUrl(
-          quest.kind === "arcanum" ? tarotBack(quest.face, quest.dream) : CARD_BACK,
-          "card",
-        ),
+        src: imageUrl(tarotBack(quest.face, quest.dream), "card"),
         ...(quest.dream && quest.choice ? { decoding: "sync", fetchPriority: "high" } : {}),
         alt: "",
         draggable: false,
@@ -796,9 +794,7 @@ export function createHandCards({
     if (!quest) return;
     fold.style.setProperty(
       "--card-back",
-      cardBackImage(
-        quest.kind === "arcanum" ? tarotBack(quest.face, quest.dream) : CARD_BACK,
-      ),
+      cardBackImage(tarotBack(quest.face, quest.dream)),
     );
     fold.style.setProperty(
       "--tier-color",
@@ -822,7 +818,7 @@ export function createHandCards({
   function questFold(owner) {
     const fold = node("button", undefined, "quest-fold");
     fold.type = "button";
-    fold.style.setProperty("--card-back", cardBackImage());
+    fold.style.setProperty("--card-back", cardBackImage(TAROT_BACK));
     if (owner) fold.dataset.owner = owner;
     syncQuestFold(fold);
     fold.addEventListener("click", (event) => {
@@ -834,8 +830,6 @@ export function createHandCards({
   }
   const tableView = (owner) => ({
     fanned: avatarStack(`offer:${owner}`)?.shown,
-    art: questArt,
-    covered: questCovered,
     known,
     name: sightName,
     blocked: selectionBlocked(),

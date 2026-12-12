@@ -1,7 +1,7 @@
 // The character sheet keeps distant memories. Only local requests and calls appear in hand.
 import { questEntryKey } from "./card-entry.mjs";
 import { imageUrl } from "./images.mjs";
-import { LOCKED_BACK } from "./locked-box.mjs";
+import { TAROT_BACK } from "./locked-box.mjs";
 import { tableHolder } from "./mystery-view.mjs";
 import { assistCard, ownerCard, offerWords, questTier } from "./quest-card.mjs";
 import { assistOffer, assistOffers, questFor, toldWant, revealed, entityActive, people, places, knowsFact, placeFactId, questFactId, callTeller, ownerWant, recalled } from "./rules.mjs";
@@ -111,31 +111,18 @@ export function tableBack(id, view) {
   Object.assign(card.dataset, { questId: id, questEntry: `locked:${owner}`, unrevealed: "true", picked: "false" });
   card.setAttribute("aria-pressed", "false");
   card.setAttribute("aria-label", downWords(view, owner));
-  Object.assign(back, { className: "card-back", src: imageUrl(LOCKED_BACK, "card"), alt: "", draggable: false });
+  Object.assign(back, { className: "card-back", src: imageUrl(TAROT_BACK, "card"), alt: "", draggable: false });
   card.append(back);
   card.addEventListener("click", view.tap);
   frame.append(card);
   return frame;
 }
 
-const faceArt = (quest, art, covered) =>
-  covered
-    ? art.back(quest.target)
-    : quest.kind === "item"
-      ? art.thing(quest.target)
-      : quest.kind === "place"
-        ? art.place(quest.target)
-        : art.portrait(quest.target);
-
 export function syncTableFold(fold, world, table, view) {
   const quest = table?.quest;
   fold.hidden = !table || view.fanned;
   if (!table) return;
   fold.dataset.face = quest ? "up" : "down";
-  const src = quest
-    ? faceArt(quest, view.art, view.covered(quest))
-    : LOCKED_BACK;
-  fold.style.setProperty("--card-back", `url("${imageUrl(src, "card")}")`);
   if (quest)
     fold.style.setProperty(
       "--tier-color",

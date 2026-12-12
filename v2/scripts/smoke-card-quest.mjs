@@ -51,9 +51,17 @@ try {
     assert.equal(await visible.getAttribute("data-quest-id"), "quest:0");
     assert.equal(await visible.locator(".place-edge").count(), 2);
     assert.equal(await visible.getAttribute("data-reached"), "true");
+    assert.ok(await visible.locator(".place-edge").evaluateAll(edges =>
+      edges.every(edge => getComputedStyle(edge).backgroundImage.includes("/tarot-back.webp"))));
     assert.equal(await visible.locator(".quest-head, .quest-screen").count(), 0);
     const top = visible.locator("button");
     assert.equal(await top.getAttribute("data-unrevealed"), "false");
+    assert.match(await top.locator(".card-back").getAttribute("src"), /tarot-back\.webp/u);
+    assert.ok(await top.evaluate(card => {
+      const owner = document.querySelector('#hand [data-card="vale"]');
+      return card.offsetWidth >= 44 && Math.abs(card.offsetWidth * 2 - owner.offsetWidth) <= 1 &&
+        Math.abs(card.offsetHeight * 2 - owner.offsetHeight) <= 1;
+    }));
     await tapCard(top, { touch: true });
     await mobile.locator("#action-beat").waitFor({ state: "hidden" });
     assert.equal(await top.getAttribute("aria-pressed"), "true");
@@ -154,6 +162,7 @@ try {
     });
     await page.screenshot({ path: new URL(`pip-${width}.png`, output).pathname });
     const offer = page.locator('#hand .want-card[data-quest-id="offer:moth"]');
+    assert.match(await offer.locator(".card-back").getAttribute("src"), /tarot-back\.webp/u);
     const target = await offer.isVisible() ? offer : page.locator('#hand .quest-fold[data-owner="moth"]');
     if (motion === "no-preference") await page.evaluate(() => {
       const observer = new MutationObserver(() => {
@@ -222,10 +231,10 @@ try {
         return [el.offsetWidth, el.offsetHeight];
       }),
     );
-    assert.deepEqual(foldBox, valeBox, "the folded quest is card sized");
+    assert.ok(foldBox.every((d, i) => Math.abs(d * 2 - valeBox[i]) <= 1), "the folded quest is half size");
     assert.match(
       await fold.evaluate((el) => getComputedStyle(el).backgroundImage),
-      /card-back/,
+      /tarot-back\.webp/u,
     );
     assert.match(
       await fold.getAttribute("aria-label"),

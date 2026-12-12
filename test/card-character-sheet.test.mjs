@@ -4,6 +4,15 @@ import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/c
 import { createPipWorld } from "../v2/card-game/pip-landing.mjs";
 
 describe("character sheet", () => {
+  it("shows a tarot back for an unfinished journey even at a familiar destination", () => {
+    const s = createWorld({ opening: false, seed: 17 }), vale = s.actors.vale;
+    vale.arcana = { proved: [], did: [], questCount: 12, readings: 0 };
+    vale.levelQuest = { level: 5, since: 0, target: vale.place, earned: [] };
+    const card = characterSheet(s).quests.find(q => q.key === "level:vale:5:root");
+    expect(card.picture.art).toBe("./assets/arcana/tarot-back.png");
+    expect(card.words).toContain("Destination reached");
+  });
+
   it("keeps initial collection distinct from the Fool's later quest", () => {
     let s = createPipWorld(5);
     s.actors.vale.arcana = { proved: [], did: [], calls: 3, dreamt: true };

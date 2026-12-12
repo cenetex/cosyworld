@@ -9,7 +9,7 @@ import { labelProblems, revealOpening } from "./card-browser-helpers.mjs";
 
 // Hand cards wear no count badges, a chosen card has one white edge, the
 // first card and its folded quest stay inside the hand, the folded quest is
-// the one quest card: a full-size face-down card with a glowing tier line,
+// the one quest card: a half-size face-down card with a glowing tier line,
 // shown as exactly one quest card when Vale's stack opens, and no name, long
 // two-line ones included, hides under a card on either side in the fan.
 const output = new URL("../../output/card-hand-frame/", import.meta.url);
@@ -20,7 +20,7 @@ const browserType = { chromium, webkit }[
   process.env.CARD_BROWSER || "chromium"
 ];
 assert(browserType, "CARD_BROWSER must be chromium or webkit");
-const browser = await browserType.launch({ headless: true });
+const browser = await browserType.launch({ headless: true, executablePath: browserType === chromium ? process.env.CHROMIUM_PATH : undefined });
 const world = enableMotives(createWorld());
 world.actors.moth.place = world.actors.keeper.place = "station";
 for (const item of ["cloth", "lamp", "oil"]) world.items[item].holder = "vale";
@@ -183,7 +183,7 @@ try {
       assert.deepEqual(long, [], `${width} ${state} long names`);
     };
     await check("rest");
-    // The folded quest is a card in Vale's stack: Vale's size, the carved
+    // The folded quest is a card in Vale's stack: half Vale's size, the tarot
     // back and a glowing line in its tier colour. There is no tab.
     const fold = await page.evaluate(() => {
       const frame = document.querySelector(
@@ -198,8 +198,8 @@ try {
         tabs: document.querySelectorAll(".quest-tab").length,
         visible: fold?.checkVisibility() ?? false,
         size: fold && [
-          fold.offsetWidth - card.offsetWidth,
-          fold.offsetHeight - card.offsetHeight,
+          fold.offsetWidth * 2 - card.offsetWidth,
+          fold.offsetHeight * 2 - card.offsetHeight,
         ],
         back: style?.backgroundImage ?? "",
         line: style?.borderTopColor === style?.outlineColor,
@@ -213,7 +213,7 @@ try {
       fold.size.every((d) => Math.abs(d) <= 1),
       `${width} fold size ${fold.size}`,
     );
-    assert.match(fold.back, /card-back/, `${width} fold shows the card back`);
+    assert.match(fold.back, /tarot-back\.webp/u, `${width} fold shows the card back`);
     assert.equal(fold.lineWidth, "2px", `${width} fold line`);
     assert.equal(fold.line, true, `${width} fold line in its tier colour`);
     assert.notEqual(fold.glow, "none", `${width} fold glows`);
@@ -235,7 +235,7 @@ try {
     await page.close();
   }
   console.log(
-    "Hand frames: no counts, one chosen edge, a card-sized folded quest, nothing clipped.",
+    "Hand frames: no counts, one chosen edge, a half-size folded quest, nothing clipped.",
   );
 } finally {
   await browser.close();

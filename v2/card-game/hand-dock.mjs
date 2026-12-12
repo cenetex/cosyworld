@@ -5,7 +5,10 @@ export function setStyle(style, name, value) {
   } else if (style.getPropertyValue(name) !== value)
     style.setProperty(name, value);
 }
-const fateFrame = (frame) => Boolean(frame?.querySelector(":scope > .card.fate-card"));
+const narrowFrame = (frame) => Boolean(
+  (frame?.dataset.want && frame.dataset.want !== "arcanum") ||
+  frame?.querySelector(":scope > .card.fate-card"),
+);
 
 export function createHandDock({
   hand,
@@ -50,8 +53,8 @@ export function createHandDock({
     const shown = [...hand.children].filter((frame) => !frame.hidden);
     shown.forEach((frame, i) => {
       setStyle(frame.style, "--fan-at", String(i - (shown.length - 1) / 2));
-      setStyle(frame.style, "--frame-overlap", fateFrame(frame) || fateFrame(shown[i - 1]) ? "0px" : null);
-      setStyle(frame.style, "--next-frame-overlap", fateFrame(frame) || fateFrame(shown[i + 1]) ? "0px" : null);
+      setStyle(frame.style, "--frame-overlap", narrowFrame(frame) || narrowFrame(shown[i - 1]) ? "0px" : null);
+      setStyle(frame.style, "--next-frame-overlap", narrowFrame(frame) || narrowFrame(shown[i + 1]) ? "0px" : null);
     });
   }
   // Fit beside the dialogue until less than a touch target would show.
@@ -68,12 +71,12 @@ export function createHandDock({
       padding =
         parseFloat(handStyle.paddingLeft) + parseFloat(handStyle.paddingRight),
       cards = shown.reduce((sum, frame) => sum + frame.offsetWidth, 0),
-      gaps = shown.slice(1).filter((frame, i) => !fateFrame(frame) && !fateFrame(shown[i])).length,
-      overlap = shown[0].offsetHeight * 0.14,
+      gaps = shown.slice(1).filter((frame, i) => !narrowFrame(frame) && !narrowFrame(shown[i])).length,
+      overlap = Math.max(...shown.map(frame => frame.offsetHeight)) * 0.14,
       room = Math.max(innerWidth - 540, shown[0].offsetWidth * 2),
       natural = cards - gaps * overlap + padding + 14,
       width = Math.min(natural, room),
-      limit = Math.max(0, Math.min(...shown.map((frame) => frame.offsetWidth)) - 44);
+      limit = Math.max(0, Math.min(...shown.filter(frame => !narrowFrame(frame)).map(frame => frame.offsetWidth)) - 44);
     setStyle(rootStyle, "--resting-hand-fit", `${Math.ceil(width)}px`);
     setStyle(
       rootStyle,

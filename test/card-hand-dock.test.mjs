@@ -55,6 +55,21 @@ it("keeps crowded hands scrollable with a touch target on each card", () => {
   expect(root.style["--resting-fan-overlap"]).toBe("116px");
 });
 
+it("keeps the entire small quest tappable without spreading the other cards", () => {
+  const { dock, hand, frame } = mountDock();
+  const request = frame();
+  request.dataset.want = "item";
+  request.offsetHeight = 120;
+  request.offsetWidth = 80;
+  hand.children.splice(1, 0, request);
+  hand.children.push(frame());
+  dock.fanHand();
+  expect(hand.children[0].style["--next-frame-overlap"]).toBe("0px");
+  expect(request.style["--frame-overlap"]).toBe("0px");
+  expect(hand.children[2].style["--frame-overlap"]).toBe("0px");
+  expect(hand.children[3].style["--frame-overlap"]).toBeUndefined();
+});
+
 it("keeps a selected card visible after resizing while the caption has focus", () => {
   const { hand, card, action } = mountDock();
   hand.focusin({ target: card });

@@ -251,6 +251,7 @@ try {
       assert.deepEqual(await pipGroup(page), ["moth shown", "offer:moth shown"], "it fans out as a full card");
       assert.equal(await fold.isVisible(), false);
       assert.equal(await offer.getAttribute("data-unrevealed"), "true", "face down");
+      assert.match(await offer.locator(".card-back").getAttribute("src"), /tarot-back\.webp/u);
       await page.locator('#card-actions [data-action="talk"]').click();
       await page.waitForFunction(
         () =>
@@ -259,11 +260,7 @@ try {
       );
       assert.equal(await page.locator("#speech-row").isVisible(), true, "it turns while Pip speaks");
       assert.equal(await fold.getAttribute("data-face"), "up");
-      assert.doesNotMatch(
-        await fold.evaluate((el) => getComputedStyle(el).getPropertyValue("--card-back")),
-        /locked/u,
-        "its face shows, not the locked back",
-      );
+      assert.match(await fold.evaluate(el => getComputedStyle(el).backgroundImage), /tarot-back\.webp/u);
       assert.equal(await offer.getAttribute("aria-pressed"), "false", "a Talk opens no offer by itself");
       await t.ready();
       await openOffer(offer);
@@ -665,6 +662,8 @@ try {
       await go(gate);
       assert.equal((await t.state()).actors.vale.place, gate);
       assert.equal(await fold.getAttribute("data-face"), "down", "it lies face down on arrival");
+      assert.match(await card.locator(".card-back").getAttribute("src"), /tarot-back\.webp/u);
+      assert.match(await fold.evaluate(el => getComputedStyle(el).backgroundImage), /tarot-back\.webp/u);
       assert.equal((await page.evaluate((id) => [...document.querySelectorAll("#hand > .card-frame")]
         .filter((f) => !f.hidden && f.dataset.holder === id && f.querySelector(".card")?.dataset.locked !== "true").map((f) => f.dataset.questId ?? f.querySelector(".card").dataset.card), gate)).at(-1),
         `offer:${gate}`, "it fans after the place's things");

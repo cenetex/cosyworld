@@ -1543,22 +1543,22 @@ body .card.want-card[data-near="true"] {
 #hand .want-frame[data-layers] .card-back { display: block; }
 .want-frame[data-layers] > .place-edge {
   rotate: none;
-  translate: calc(var(--i) * 3px) calc(var(--i) * -5px);
+  translate: calc(var(--i) * 2px) calc(var(--i) * -3px);
   border-color: #d9bb86;
 }
 .want-frame[data-reached] > .card::after {
   content: "✓";
   position: absolute;
   z-index: 5;
-  top: 9px;
-  left: 9px;
+  top: 5px;
+  left: 5px;
   color: #ffe7a6;
   background: #15140f;
   border: 1px solid;
   border-radius: 50%;
-  font: bold 18px/26px system-ui;
+  font: bold 13px/18px system-ui;
   text-align: center;
-  width: 26px;
+  width: 18px;
 }
 /* A face-down quest keeps its tier until it turns. */
 body .card.want-card[data-unrevealed="true"] {
@@ -1581,10 +1581,10 @@ body .card.want-card[data-unrevealed="true"] {
   pointer-events: none;
 }
 body[data-hand-expanded="true"] #hand > .card-frame:has(> .quest-fold:not([hidden])) {
-  margin-left: 48px;
+  margin-left: 54px;
 }
 body[data-hand-expanded="true"] #hand .quest-fold {
-  transform: translate(-46px, -5px);
+  transform: translate(-52px, -5px);
 }
 .card-frame > .quest-fold {
   z-index: 0;

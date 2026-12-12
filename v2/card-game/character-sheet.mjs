@@ -66,7 +66,7 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
         : "",
     quests: quests.map((quest) => ({
       key: quest.key,
-      picture: quest.kind === "arcanum" && !known(quest.key) && !owned.has(quest.target)
+      picture: quest.layers || (quest.kind === "arcanum" && !known(quest.key) && !owned.has(quest.target))
         ? { kind: "arcanum", art: tarotBack(quest.face, quest.dream) }
         : questCardView(quest, scene, visible),
       heading: quest.offer ? label(quest.offer, "A request")
