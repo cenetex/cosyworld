@@ -79,6 +79,8 @@ try {
       await playCard(page, "wait", "vale");
       assert.equal(await stage.getAttribute("data-blind"), "");
       assert.equal(await page.locator("#backdrop").getAttribute("alt"), "");
+      assert.equal(await stage.locator("[data-lit-edge]").count(), 0);
+      assert.equal(await stage.getAttribute("data-portable-light"), "false");
       assert.equal(await page.locator("#cast").getAttribute("aria-hidden"), "true");
       assert.equal(await stage.evaluate(el => getComputedStyle(el, "::before").pointerEvents), "none");
       await page.reload();
@@ -88,6 +90,9 @@ try {
       await screenshot("cursed");
       await playCard(page, "move", "greek-courtyard");
       assert.equal(await stage.getAttribute("data-blind"), "");
+      await page.keyboard.press("Escape");
+      await selectCard(page, "shears", { touch: width === 390 });
+      await page.waitForFunction(key => JSON.parse(localStorage.getItem(key)).actors.vale.heldItem === "shears", key);
       await playCard(page, "cut", curse);
       assert.equal(await stage.getAttribute("data-blind"), null);
       assert.equal(await stage.getAttribute("aria-label"), "Current scene");

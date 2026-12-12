@@ -40,7 +40,6 @@ export function depthMapFor(depth, source) {
   return depth?.map && depth.painting === painting ? depth.map : depth?.profiles?.[painting] ?? null;
 }
 
-
 // A ground plane approaches the viewer below the horizon. Doorways reveal
 // distant scenery through the wall. Feather their boundaries to avoid seams.
 export function depthAt({ floor, openings }, x, y) {
