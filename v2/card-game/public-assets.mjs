@@ -450,6 +450,7 @@ const files = [
   "world/validate.mjs",
   "world/legal-actions.mjs",
   "world/plan.mjs",
+  "world/outcome-telemetry.mjs",
   "world/ranker.mjs",
   "world/ecosystem.mjs",
   "world/home.mjs",
