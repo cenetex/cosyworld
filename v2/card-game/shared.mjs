@@ -186,7 +186,10 @@ export async function connectSharedWorld(id) {
       // world's seats to bring an avatar to (avatar-menu.mjs, #1877).
       if (!value.actor) {
         try {
-          sessionStorage.setItem(INVITE_KEY, id);
+          if (value.mode) {
+            sessionStorage.removeItem(INVITE_KEY);
+            sessionStorage.setItem("cosyworld.menu", "worlds");
+          } else sessionStorage.setItem(INVITE_KEY, id);
           const playing = JSON.parse(localStorage.getItem(PLAYING_KEY));
           if (playing?.world === id) localStorage.removeItem(PLAYING_KEY);
         } catch {}
@@ -366,6 +369,7 @@ export function installSharedControls({ session }) {
         await session.command({ op: "leave" });
       } catch {}
       await request("/auth/logout", {});
+      try { localStorage.removeItem(PLAYING_KEY); } catch {}
       location.href = "/";
     }),
   );

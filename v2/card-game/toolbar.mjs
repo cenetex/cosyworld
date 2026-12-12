@@ -1,6 +1,7 @@
 import { humanAvatars, levelOf } from "./rules.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { imageUrl } from "./images.mjs";
+import { installLobby } from "./lobby.mjs";
 import { installAvatarMenu } from "./avatar-menu.mjs";
 
 const icons = {
@@ -111,7 +112,9 @@ export function installToolbar({
     decorate(button, icon, label);
     tools.append(button);
   }
+  let lobby;
   const seats = installAvatarMenu({
+    onAccount: (...args) => lobby(...args),
     menu,
     session,
     getWorld,
@@ -119,6 +122,7 @@ export function installToolbar({
     stopSaving,
     actionBeat,
   });
+  lobby = installLobby({ menu, session, allowShared });
   document.body.append(menu);
   for (const [icon, label, name, href] of [
     ["discord", "Discord", "Discord", "https://discord.gg/Qd4ztZYvmD"],

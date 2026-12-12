@@ -140,6 +140,7 @@ const files = [
   "authoring-art-library-tools.mjs",
   "authoring-visual-tools.mjs",
   "avatar-menu.mjs",
+  "lobby.mjs",
   "unlock-view.mjs",
   "world-names.json",
   "world-history.json",

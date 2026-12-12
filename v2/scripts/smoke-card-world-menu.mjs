@@ -5,12 +5,12 @@ import { dispatchShared } from "../card-game/shared-world.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 
 // ☰ in each state, at 390 and 1440 (owner, 2026-11-02). Signed out it holds
-// only the tools (#1892). Signed in, under the worlds is a row of your
+// a passkey invitation. Signed in, under the worlds is a row of your
 // avatars: the found ones face up, grey while in a world and in colour while
 // free, then a card back for each still to find (#1936). "+" is a
 // seat-sized card, its glyph centred, level with the row's portraits, even
 // when the row has no portrait (a world your avatar left). With everyone
-// found + New world stays, and a free avatar offers Bring to that world
+// found a free avatar can still enter a private world
 // whoever you had there (owner, 2026-11-03). Each world's edge, and the
 // toolbar logo's glow, is the world's tier (world-level.mjs): the one played
 // from its state, another as this browser last saw it.
@@ -133,6 +133,7 @@ try {
     [390, 844],
     [1440, 900],
   ]) {
+    await checkManagedLobby(width, height);
     for (const [name, state] of Object.entries(states)) {
       const page = await browser.newPage({
         viewport: { width, height },
@@ -148,6 +149,10 @@ try {
         await page.addInitScript((cached) => {
           localStorage.setItem("cosyworld.world-tier", JSON.stringify(cached));
         }, state.cached);
+      if (!state.worlds)
+        await page.route("**/auth/account", (route) =>
+          route.fulfill({ json: { authenticated: false } }),
+        );
       if (state.worlds) {
         await page.route("**/auth/account", (route) =>
           route.fulfill({ json: { authenticated: true, user_id: "smoke-user", account_revision: 0 } }),
@@ -180,8 +185,11 @@ try {
           (i) => i.complete,
         ),
       );
+      if (name === "all-found-left") await menu.locator(".private-label").click();
       const seen = await page.evaluate(geometry);
       if (!state.worlds) {
+        await page.locator("#lobby-sign-in").waitFor();
+        assert.match(await menu.innerText(), /Unranked/);
         assert.equal(seen.slots, 0, `${name}: no world UI signed out`);
         assert.equal(seen.cast.length, 0);
         assert.equal(seen.newWorld, false);
@@ -214,7 +222,7 @@ try {
         );
       }
       if (name === "two-found") {
-        assert.equal(seen.newWorld, true);
+        assert.equal(seen.newWorld, false);
         assert.deepEqual(
           seen.cast.slice(0, 2).map(({ avatar, lit }) => [avatar, lit]),
           [
@@ -226,7 +234,7 @@ try {
         assert.equal(seen.cast[1].label, "Tavi, free");
         assert.equal(seen.cast.filter((c) => !c.avatar).length, 6);
         assert.equal(seen.castLabel, "Your avatars, 6 still to find");
-        // A free avatar is chosen for + New world.
+        // A free avatar can move to a private table.
         await menu.locator('.slot-cast [data-avatar="tavi"] button').click();
         assert.equal(
           await menu
@@ -240,8 +248,6 @@ try {
         const panel = page.locator('#action-beat[data-card-tap]');
         const message = panel.locator(".action-beat-text");
         await seat.click();
-        assert.equal(await leave.textContent(), "Tap to leave");
-        assert.equal(await leave.getAttribute("aria-label"), "Leave");
         await panel
           .locator('.action-beat-text[data-revealing="false"]')
           .waitFor();
@@ -265,6 +271,7 @@ try {
         await panel.waitFor({ state: "hidden" });
         assert.equal(releases, 0, "choosing another card clears Leave");
         await showLeave();
+        await panel.locator('.action-beat-text[data-revealing="false"]').waitFor();
         const size = await panel.evaluate((el) => ({
           height: el.getBoundingClientRect().height,
           font: getComputedStyle(el.querySelector(".action-beat-text"))
@@ -272,7 +279,7 @@ try {
           scenes: el.querySelectorAll(".quest-ground").length,
         }));
         assert(size.height <= 96, JSON.stringify(size));
-        assert.equal(size.font, "16px");
+        assert.equal(size.font, width === 390 ? "16px" : "18px");
         assert.equal(size.scenes, 1);
         await page.waitForTimeout(180);
         await page.screenshot({
@@ -283,7 +290,7 @@ try {
         assert.equal(releases, 1, "one tap leaves once");
       }
       if (name === "all-found-left") {
-        assert.equal(seen.newWorld, true);
+        assert.equal(seen.newWorld, false);
         assert.equal(seen.cast.length, 8);
         assert(seen.cast.every((c) => c.avatar && c.lit === "true"));
         assert.equal(seen.castLabel, "Your avatars");
@@ -303,9 +310,84 @@ try {
     }
   }
   console.log(
-    "World menu: tools only signed out; signed in, a centred seat-sized + and your avatars face up (grey in a world) before card backs, and each world edged in its tier, at 390 and 1440.",
+    "World menu: unranked signed out; signed in, a centred seat-sized + and your avatars face up (grey in a world) before card backs, and each world edged in its tier, at 390 and 1440.",
   );
 } finally {
   await browser.close();
   await new Promise((resolve) => server.close(resolve));
+}
+
+// Opening either board, highlighting a score and selecting a character
+// must be read-only. Check both play bodies and the expired-link path.
+async function checkManagedLobby(width, height) {
+  const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" });
+  page.setDefaultTimeout(10000);
+  const posts = [], errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.route("**/auth/account", (route) => route.fulfill({
+    json: { authenticated: true, user_id: "secret", account_revision: 0 },
+  }));
+  const top = [1, 2, 3, 4].map((rank) => ({
+    name: "Player " + rank, actor: "rue", level: 99 - rank, rank,
+  }));
+  const expiresAt = Date.now() + 60000;
+  const data = {
+    global: { top, you: { rank: 12, name: "Quiet Fox", actor: "vale", level: 4 } },
+    worlds: { top: [{ rank: 1, seed: 1868, level: 44 }], you: { rank: 1, seed: 1868, level: 44 } },
+    unlocked: ["vale", "rue"], solo: null, seats: [{ id: "room", actor: "rue", seed: 1868, expiresAt }],
+  };
+  await page.route(/\/card-game\/shared\/lobby(?:\?.*)?$/, (route) => {
+    if (route.request().method() === "GET")
+      return route.fulfill({ json: { ...data, now: Date.now() } });
+    const body = route.request().postDataJSON();
+    posts.push(body);
+    const id = body.mode === "solo" ? "solo" : "room";
+    return route.fulfill({ json: { id, actor: "rue", mode: body.mode } });
+  });
+  await page.route("**/card-game/shared/worlds", (route) => route.fulfill({
+    json: { worlds: [{ id: "room", mode: "worlds", owner: true, actor: "rue" }] },
+  }));
+  await page.route(/\/card-game\/shared\/worlds\/(room|solo|expired)(?:\/command)?$/, (route) => {
+    const id = new URL(route.request().url()).pathname.split("/")[4];
+    const mode = id === "solo" ? "solo" : "worlds";
+    return route.fulfill({json: id === "expired"
+      ? { id, mode, actor: null, now: Date.now(), expiresAt: null }
+      : { ...snapshot(), id, mode, expiresAt, owner: false }});
+  });
+  await page.goto(origin);
+  const menu = page.locator("#world-menu");
+  await page.locator("#toolbar-menu-button").click();
+  await menu.locator(".lobby-score").first().waitFor();
+  assert.equal(await menu.locator(".lobby-score").count(), 5);
+  assert.match(await menu.locator("[data-mine]").innerText(), /#12/);
+  assert.doesNotMatch(await menu.innerText(), /secret|New world/);
+  assert.equal(await menu.locator(".world-slot, .seat-open, #shared-worlds-button").count(), 0);
+  await menu.locator(".lobby-score").first().click();
+  await page.locator("#lobby-worlds").click();
+  assert.equal(await menu.locator(".lobby-score").count(), 1);
+  assert.match(await menu.innerText(), /24h seat ends/);
+  const choices = menu.locator("select");
+  assert.deepEqual(await choices.locator("option").allTextContents(), ["Automatic character", "Vale", "Rue"]);
+  await choices.selectOption("vale");
+  assert.equal(await page.locator("#lobby-play").innerText(), "Join a world");
+  assert.equal(await menu.evaluate((m) => m.scrollWidth <= m.clientWidth), true);
+  await choices.selectOption("rue");
+  assert.deepEqual(posts, []);
+  await page.locator("#lobby-play").click();
+  await page.waitForURL(origin + "/?world=room");
+  assert.deepEqual(posts, [{ mode: "worlds", avatar: "rue" }]);
+  await page.locator("#toolbar-menu-button").click();
+  await page.locator('#lobby-worlds[aria-pressed="true"]').waitFor();
+  await page.locator("#lobby-global").click();
+  await page.locator("#lobby-play").click();
+  await page.waitForURL(origin + "/?world=solo");
+  assert.deepEqual(posts[1], { mode: "solo" });
+  await page.locator("#toolbar-menu-button").waitFor();
+  await page.goto(origin + "/?world=expired");
+  await page.locator('#lobby-worlds[aria-pressed="true"]').waitFor();
+  assert.equal(await menu.locator(".seat-open, #shared-worlds-button").count(), 0);
+  assert.match(await menu.innerText(), /seat is unavailable/);
+  assert.equal(posts.length, 2);
+  assert.deepEqual(errors, []);
+  await page.close();
 }

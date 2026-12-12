@@ -342,3 +342,97 @@ body.local-app #shared-worlds-button {
     height: 40px;
   }
 }
+
+/* Server bests and the two ways to play. Only the play control moves you. */
+.ranked-lobby {
+  padding: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.lobby-tabs {
+  display: flex;
+  background: #080e1466;
+  padding: 3px;
+  border-radius: 10px;
+}
+.world-menu .lobby-button {
+  justify-content: center;
+  color: var(--ink);
+}
+.lobby-tabs .lobby-button {
+  font: 17px Georgia, serif;
+  color: #c2c8ce;
+}
+.lobby-tabs [aria-pressed="true"],
+.lobby-tabs [aria-pressed="true"]:hover {
+  color: #fff1cc;
+  background: #3a3c3c;
+  box-shadow: inset 0 0 0 1px #dbc9a044;
+}
+.lobby-note,
+.lobby-notice {
+  color: #c4c8cc;
+  margin: 10px 4px;
+  font-size: 13px;
+}
+.lobby-notice {
+  color: #efd5a7;
+}
+.lobby-notice:empty { display: none; }
+.lobby-board {
+  padding: 0;
+  margin: 0 0 10px;
+  list-style: none;
+}
+.lobby-score {
+  display: grid;
+  grid-template-columns: minmax(28px, auto) 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.lobby-score[data-mine] {
+  background: #ffd78d12;
+  border-radius: 6px;
+}
+.lobby-score[data-outside] {
+  margin-top: 6px;
+  border-top: 1px solid #ded1b338;
+}
+.lobby-name { overflow-wrap: anywhere; }
+.lobby-level,
+.lobby-mine { color: #f8da9d; }
+.lobby-actor { color: #bac6ce; }
+.lobby-mine {
+  display: inline-block;
+  margin-left: 6px;
+}
+.lobby-rank { color: #bcc7cf; }
+.lobby-character {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 12px;
+  min-height: 44px;
+  color: var(--ink);
+  background: #202932;
+  border: 1px solid #ded1b344;
+  border-radius: 7px;
+  font-size: 16px;
+}
+.world-menu :is(#lobby-play, #lobby-sign-in) {
+  background: #e5cb99;
+  color: #272018;
+  font-weight: 650;
+  font-size: 15px;
+}
+.world-menu :is(#lobby-play, #lobby-sign-in):hover {
+  background: #f3dfb3;
+}
+.private-label {
+  padding: 13px 10px;
+  font-size: 13px;
+  border-top: 1px solid #ded1b326;
+  color: #d2cbc1;
+  cursor: pointer;
+}

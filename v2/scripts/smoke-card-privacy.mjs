@@ -46,7 +46,7 @@ try {
     );
     await page.goto(`${origin}/?table=${table}`);
     await page.locator("#toolbar-menu-button").click();
-    await page.locator("#shared-worlds-button").click();
+    await page.locator("#lobby-sign-in").click();
     const lobby = page.locator("#shared-lobby");
     const notice = lobby.locator(".privacy-notice");
     await notice.waitFor();
