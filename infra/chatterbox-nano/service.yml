@@ -8,6 +8,13 @@ Parameters:
   TokenSecretId:
     Type: String
     Description: Secrets Manager name containing the raw bearer token
+  EnableSnapStart:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['false', 'true']
+    Description: Publish an initialized model snapshot for the speech alias
+Conditions:
+  Snapshots: !Equals [!Ref EnableSnapStart, 'true']
 Resources:
   SpeechLogs:
     Type: AWS::Logs::LogGroup
@@ -42,28 +49,44 @@ Resources:
         ImageUri: !Ref ImageUri
       Architectures: [arm64]
       MemorySize: 6144
-      Timeout: 45
+      Timeout: !If [Snapshots, 300, 45]
+      SnapStart:
+        ApplyOn: !If [Snapshots, PublishedVersions, None]
       ReservedConcurrentExecutions: 2
       Environment:
         Variables:
           NANO_VOICE_TOKEN: !Sub '{{resolve:secretsmanager:${TokenSecretId}:SecretString}}'
+  SpeechVersion:
+    Type: AWS::Lambda::Version
+    Condition: Snapshots
+    Properties:
+      FunctionName: !Ref SpeechFunction
+      Description: !Sub '${ImageUri} ${TokenSecretId}'
+  SpeechAlias:
+    Type: AWS::Lambda::Alias
+    Condition: Snapshots
+    Properties:
+      FunctionName: !Ref SpeechFunction
+      FunctionVersion: !GetAtt SpeechVersion.Version
+      Name: nano
   SpeechUrl:
     Type: AWS::Lambda::Url
     Properties:
       TargetFunctionArn: !GetAtt SpeechFunction.Arn
+      Qualifier: !If [Snapshots, !Select [7, !Split [':', !Ref SpeechAlias]], !Ref 'AWS::NoValue']
       AuthType: NONE
       InvokeMode: BUFFERED
   InvokeSpeechUrl:
     Type: AWS::Lambda::Permission
     Properties:
-      FunctionName: !Ref SpeechFunction
+      FunctionName: !If [Snapshots, !Ref SpeechAlias, !Ref SpeechFunction]
       Action: lambda:InvokeFunctionUrl
       Principal: '*'
       FunctionUrlAuthType: NONE
   InvokeSpeechViaUrl:
     Type: AWS::Lambda::Permission
     Properties:
-      FunctionName: !Ref SpeechFunction
+      FunctionName: !If [Snapshots, !Ref SpeechAlias, !Ref SpeechFunction]
       Action: lambda:InvokeFunction
       Principal: '*'
       InvokedViaFunctionUrl: true

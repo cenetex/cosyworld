@@ -163,3 +163,22 @@ def handler(event, _context):
     timings["total"] = elapsed_ms(started)
     print(json.dumps({"event": "speech_generated", "revision": REVISION, "ms": timings}), flush=True)
     return reply(200, mp3, timings)
+
+
+def prepare_snapshot():
+    started = time.perf_counter()
+    warm_model()
+    print(json.dumps({"event": "snapshot_model_loaded", "ms": elapsed_ms(started)}), flush=True)
+
+
+def restore_snapshot():
+    import torch
+
+    torch.manual_seed(secrets.randbits(64))
+
+
+if os.environ.get("AWS_LAMBDA_INITIALIZATION_TYPE") == "snap-start":
+    from snapshot_restore_py import register_after_restore, register_before_snapshot
+
+    register_before_snapshot(prepare_snapshot)
+    register_after_restore(restore_snapshot)
