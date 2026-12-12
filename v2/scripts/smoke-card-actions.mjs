@@ -467,7 +467,7 @@ try {
       .evaluate((hand) => hand.scrollLeft);
     if (width < 700) await card("moth").dispatchEvent("click");
     else await selectCard(page, "moth");
-    assert.deepEqual(await labels(), ["Talk"]);
+    assert.deepEqual(await labels(), ["Talk", "Threaten Pip for Black cloth"]);
     assert.equal(await card("cloth").isVisible(), true);
     const order = await page
       .locator("#hand .card[data-card]")
@@ -578,7 +578,7 @@ try {
     }
     await selectCard(page, "moth");
     await selectCard(page, "vale");
-    assert.deepEqual(await labels(), ["Threaten Pip for Black cloth"]);
+    assert.deepEqual(await labels(), ["Talk"]);
     assert.equal(
       await page.evaluate(() => document.activeElement.dataset.card),
       "vale",
@@ -587,7 +587,7 @@ try {
     await page.keyboard.press("Tab");
     assert.equal(
       await page.evaluate(() => document.activeElement.dataset.action),
-      "threaten",
+      "talk",
     );
     // A single click lowers only its card, even when Vale's stacks are open.
     // Use the DOM click directly: selection helpers may retry a still-raised
@@ -600,25 +600,24 @@ try {
     assert.deepEqual(await chosen(), ["vale"]);
     await card("moth").dispatchEvent("click");
     assert.deepEqual(await chosen(), ["moth", "vale"]);
-    assert.deepEqual(await labels(), ["Threaten Pip for Black cloth"]);
+    assert.deepEqual(await labels(), ["Talk"]);
+    await card("vale").dispatchEvent("click");
+    assert.deepEqual(await chosen(), ["moth"]);
+    assert.deepEqual(await labels(), ["Talk", "Threaten Pip for Black cloth"]);
     assert.equal((await state()).turn, 0, "selection never commits a threat");
-    await page.locator('#card-actions [data-action="threaten"]').focus();
+    await readyActionButton(page, "threaten").focus();
     await shot("threat");
     await page.keyboard.press("Enter");
     await ready();
     assert.equal((await state()).standoffs.length, 1);
     await page.keyboard.press("Escape");
-    await selectCard(page, "vale");
-    await selectCard(page, "moth");
-    assert.deepEqual(await labels(), ["Cover"]);
-    await page.keyboard.press("Escape");
     await selectCard(page, "moth");
     assert.deepEqual(await labels(), ["Strike"]);
     await page.keyboard.press("Escape");
     await selectCard(page, "vale");
-    assert.deepEqual(await labels(), ["Brace"]);
+    assert.deepEqual(await labels(), ["Guard"]);
     await shot("standoff");
-    await page.getByRole("button", { name: "Brace", exact: true }).click();
+    await readyActionButton(page, "guard").click();
     await ready();
     assert.equal((await state()).turn, 2);
     const story = createWorld({ seed: 17 });
@@ -702,8 +701,8 @@ try {
       assert.deepEqual(await chosen(), [], "Stow puts the Lamp away");
       assert.equal((await state()).turn, turn, "Stow plays nothing");
       await selectCard(page, "moth");
-      assert.deepEqual(await labels(), ["Talk"]);
-      await page.locator('#card-actions [data-revealing="false"]').click();
+      assert.deepEqual(await labels(), ["Talk", "Threaten Pip for Black cloth"]);
+      await readyActionButton(page, "talk").click();
       assert.equal(await focusedHandCard(page), "moth", "a play leaves focus on its card");
       await ready();
       assert.equal((await state()).turn, turn + 1);

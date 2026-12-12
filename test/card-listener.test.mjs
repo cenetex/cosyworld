@@ -54,7 +54,9 @@ describe("the Listener", () => {
     const loaded = decodeSave(JSON.stringify(old));
     expect(loaded.actors[ID]).toMatchObject({ place: "pond", want: null });
     for (const other of Object.keys(loaded.actors))
-      if (other !== ID) expect(loaded.actors[other].trust[ID]).toBe(0);
+      if (other !== ID)
+        expect(loaded.actors[other].trust[ID]).toBe(fresh.actors[other].trust[ID]);
+    expect(loaded.actors.vale.trust[ID]).toBe(1);
     expect(validateWorld(loaded)).toBe(loaded);
   });
 
