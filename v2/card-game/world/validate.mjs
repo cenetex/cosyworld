@@ -1,4 +1,5 @@
 import { validLevelQuest } from "./level-quest.mjs";
+import { validMinorChart } from "./minor-chart.mjs";
 import { validArcMemory } from "./arc-memory.mjs";
 import { validResponses } from "./grievance-response.mjs";
 import { validRadioItem } from "../radio-item.mjs";
@@ -398,6 +399,7 @@ export function validateWorld(s) {
     )
       fail(`actor:${id}:place`);
     if (!validLevelQuest(s, id)) fail(`actor:${id}:level-quest`);
+    if (a.minorChart !== undefined && !validMinorChart(s, id)) fail(`actor:${id}:minor-chart`);
     if (!validArcMemory(s, id)) fail(`actor:${id}:arc-memory`);
     if (!validWant(s, id)) fail(`actor:${id}:want`);
     if (

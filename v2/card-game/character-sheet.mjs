@@ -1,5 +1,5 @@
 import { STARTER, currentActor, carried, nameOf, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, tarotCardLevel, unlockedOf, homeOf } from "./rules.mjs";
-import { MINOR_ARCANA, MINOR_SUITS, arcMemories, foolInscription, grievanceMemories, levelQuest, memoryMinor, receiptMinor } from "./rules.mjs";
+import { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, minorCard, minorChart, arcMemories, foolInscription, grievanceMemories, levelQuest, memoryMinor, receiptMinor } from "./rules.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
 import { levelTier, romanLevel } from "./rarity.mjs";
@@ -75,7 +75,7 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
     visited: new Set((person.visited || []).filter(known)).size,
     items: carried(world, actor).map((id) => label(id, "An unrevealed item")),
     total: slots.length,
-    cards, slots, journal, completed,
+    cards, slots, journal, completed, minors: minorChart(world, actor),
     progress: withheldTarot === undefined && choiceCount > 1
       ? `Choose 1 of ${choiceCount} tarot cards — the others return to the deck`
       : withheldTarot === undefined && record.need.length
@@ -136,22 +136,57 @@ function journalSection(sheet) {
   return journal;
 }
 
-function minorGuide() {
-  const guide = element("details", "sheet-section sheet-minors");
-  guide.append(element("summary", "", "The Minor Arcana"),
-    element("p", "sheet-note", "The suit tells you what matters. The rank tells you what’s happening."));
-  for (const suit of MINOR_SUITS) {
-    const group = element("details"), list = element("dl");
-    const cards = MINOR_ARCANA.filter(card => card.suit === suit);
-    group.append(element("summary", "", `${suit} · ${cards[0].reason}`), list);
-    for (const card of cards) {
-      const label = element("dt");
-      label.append(minorTitle(card), element("span", "sheet-count", card.beat));
-      list.append(label, element("dd", "", card.prompt));
-    }
-    guide.append(group);
+function minorCollection(minors) {
+  const section = element("section", "sheet-section sheet-minors");
+  section.setAttribute("aria-label", "The Minor Arcana");
+  const heading = element("div", "sheet-heading");
+  heading.append(element("h3", "", "The Minor Arcana"),
+    element("span", "sheet-count", `${Object.keys(minors).length} / ${MINOR_ARCANA.length}`));
+  const table = element("table", "minor-chart");
+  table.setAttribute("aria-label", "Discovered cards by suit and rank");
+  const ranks = table.createTHead().insertRow();
+  ranks.append(element("td"));
+  for (const [index, rank] of MINOR_RANKS.entries()) {
+    const label = element("th", "", index > 0 && index < 10 ? index + 1 : rank === "Knight" ? "Kn" : rank[0]);
+    label.scope = "col";
+    label.setAttribute("aria-label", rank);
+    ranks.append(label);
   }
-  return guide;
+  const body = table.createTBody(), detail = element("div", "minor-reading");
+  detail.setAttribute("aria-live", "polite");
+  let latest, selected;
+  for (const suit of MINOR_SUITS) {
+    const row = body.insertRow(), label = element("th", "", suit);
+    label.scope = "row";
+    label.dataset.suit = suit.toLowerCase();
+    row.append(label);
+    for (const rank of MINOR_RANKS) {
+      const cell = row.insertCell(), card = minorCard(suit, rank), turn = minors[card.id];
+      if (turn === undefined) {
+        cell.setAttribute("aria-label", "Undiscovered");
+        continue;
+      }
+      const tile = element("button", "minor-title");
+      tile.type = "button";
+      tile.dataset.suit = label.dataset.suit;
+      tile.setAttribute("aria-label", card.title);
+      tile.setAttribute("aria-pressed", "false");
+      tile.title = card.title;
+      tile.onclick = () => {
+        selected?.setAttribute("aria-pressed", "false");
+        selected = tile;
+        tile.setAttribute("aria-pressed", "true");
+        detail.replaceChildren(minorTitle(card), element("span", "sheet-count", `${card.beat} · Turn ${turn}`),
+          element("p", "", card.prompt));
+      };
+      cell.append(tile);
+      if (!latest || turn > latest.turn) latest = { turn, tile };
+    }
+  }
+  if (latest) latest.tile.onclick();
+  else detail.append(element("p", "", "Your first card will appear here as you play."));
+  section.append(heading, table, detail);
+  return section;
 }
 
 export function characterSheetSection(sheet, { viewCard, questArt, persona }) {
@@ -246,6 +281,6 @@ export function characterSheetSection(sheet, { viewCard, questArt, persona }) {
     element("p", "sheet-note", sheet.items.length ? sheet.items.join(" · ") : "Empty hands."));
   root.append(hero);
   if (persona) root.append(persona);
-  root.append(facts, journalSection(sheet), minorGuide(), tarot, quests, items);
+  root.append(facts, journalSection(sheet), minorCollection(sheet.minors), tarot, quests, items);
   return root;
 }

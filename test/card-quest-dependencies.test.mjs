@@ -8,7 +8,7 @@ import { wantFact } from "../v2/card-game/want-talk.mjs";
 import { nameOf } from "../v2/card-game/world/catalog.mjs";
 import { questFor } from "../v2/card-game/talk-quest.mjs";
 import { createWorld, play } from "../v2/card-game/world.mjs";
-import { receiptMinor } from "../v2/card-game/world/minor-quests.mjs";
+import { memoryMinor, questMinor, receiptMinor } from "../v2/card-game/world/minor-quests.mjs";
 import { levelQuest } from "../v2/card-game/world/level-quest.mjs";
 import { currentSharedEngine } from "./fixtures/shared-engine.mjs";
 import { act, legal, reload } from "./helpers/play.mjs";
@@ -56,12 +56,12 @@ describe("one item and two requests", () => {
     expect(after.actors[other].want).toMatchObject({
       kind: "person", target: winner, step: { verb: "talk" },
     });
-    expect(reaction(after)).toMatchObject({ suit: "Cups", actorId: other });
+    expect(reaction(after)).toMatchObject({ suit: "Scarf", actorId: other });
     expect(after.log.some(e => e.actorId === other && e.wantMet?.target === farm)).toBe(false);
     expect(levelQuest(after)).toMatchObject({ seals: 1, assist: null });
     const [receipt] = levelQuest(after).receipts;
     expect(receipt.use).toBe("first");
-    expect(receiptMinor(receipt).title).toBe("Two of Swords");
+    expect(receiptMinor(receipt).title).toBe("Two of Bells");
     const later = reload(act(after, "wait"));
     expect(later.log.some(e => e.actorId === other && e.wantMet?.target === winner)).toBe(true);
     for (const sibling of [electra, orestes])
@@ -82,7 +82,7 @@ describe("one item and two requests", () => {
     expect(levelQuest(after)).toMatchObject({ seals: 1, assist: null });
     const [receipt] = levelQuest(after).receipts;
     expect(receipt.use).toBe("shared");
-    expect(receiptMinor(receipt).title).toBe("Three of Coins");
+    expect(receiptMinor(receipt).title).toBe("Three of Lamps");
     expect(reaction(after)).toBeUndefined();
   });
 
@@ -97,7 +97,7 @@ describe("one item and two requests", () => {
     expect(act(reload(s), give(flask, ravi))).toEqual(result);
     expect(result.items[flask].holder).toBe(ravi);
     expect(result.actors[sally].want).toMatchObject({ kind: "place", target: "ruby-high-greenhouse" });
-    expect(reaction(result)).toMatchObject({ actorId: sally, suit: "Batons" });
+    expect(reaction(result)).toMatchObject({ actorId: sally, suit: "Moth" });
     expect(levelQuest(result)).toMatchObject({ seals: 0, assist: null });
     expect(play(result, action, s.revision)).toMatchObject({ ok: false, state: result });
   });
@@ -129,13 +129,25 @@ describe("one item and two requests", () => {
       after.log.some(e => e.actorId === ruby && e.wantMet?.target === notebook)).toBe(true);
   });
 
-  it("lets Vale answer the Swords follow-up by talking to the resident", () => {
+  it("lets Vale answer the Bell follow-up by talking to the resident", () => {
     const s = askBoth(scene(lab, flask, 1), ravi, sally);
     const after = reload(act(s, give(flask, ravi)));
-    expect(reaction(after)).toMatchObject({ suit: "Swords", actorId: sally });
+    expect(reaction(after)).toMatchObject({ suit: "Bell", actorId: sally });
     expect(reaction(after).text).toContain("ask Vale why Ravi went first");
     expect(after.actors[sally].want).toMatchObject({ kind: "person", target: "vale", step: { verb: "talk" } });
     const answered = act(after, { kind: "talk", target: sally });
+    expect(answered.log.some(e => e.actorId === sally && e.wantMet?.target === "vale")).toBe(true);
+  });
+
+  it("reads the same witnessed request after reloading a pre-rename save", () => {
+    const s = act(askBoth(scene(lab, flask, 1), ravi, sally), give(flask, ravi));
+    Object.assign(reaction(s), { suit: "Swords", minor: "page-of-swords" });
+    const saved = reload(s);
+    const question = { ...questFor(saved, sally, saved.actors[sally].want), from: `quest:from:${sally}` };
+    expect(questMinor(saved, "vale", question).title).toBe("Page of Bells");
+    expect(memoryMinor(saved, "vale", { minor: reaction(saved).minor }).title).toBe("Page of Bells");
+    expect(reaction(saved).suit).toBe("Swords");
+    const answered = act(saved, { kind: "talk", target: sally });
     expect(answered.log.some(e => e.actorId === sally && e.wantMet?.target === "vale")).toBe(true);
   });
 

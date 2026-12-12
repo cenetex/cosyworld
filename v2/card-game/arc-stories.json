@@ -1,6 +1,6 @@
 {
   "farm-electra": {
-    "minor": "two-of-swords",
+    "minor": "two-of-bells",
     "arc": "farm",
     "verb": "give",
     "source": "greek-electra-aeschylus",
@@ -13,7 +13,7 @@
     "text": "I gave Electra the Cheese."
   },
   "farm-orestes": {
-    "minor": "two-of-swords",
+    "minor": "two-of-bells",
     "arc": "farm",
     "verb": "give",
     "source": "greek-orestes-aeschylus",
@@ -26,7 +26,7 @@
     "text": "I gave Orestes the Cheese."
   },
   "farm-shared": {
-    "minor": "three-of-coins",
+    "minor": "three-of-lamps",
     "arc": "farm",
     "verb": "drop",
     "source": "greek-argive-farm",
@@ -40,7 +40,7 @@
     "text": "I set the Cheese between Electra and Orestes."
   },
   "farm-talk": {
-    "minor": "three-of-cups",
+    "minor": "three-of-scarves",
     "arc": "farm",
     "verb": "talk",
     "source": "speaker",
@@ -53,7 +53,7 @@
     "text": "I heard Electra and Orestes talking at the farmhouse."
   },
   "farm-bread": {
-    "minor": "ten-of-coins",
+    "minor": "ten-of-lamps",
     "arc": "farm",
     "verb": "wait",
     "source": "greek-argive-farm",
@@ -67,7 +67,7 @@
     "text": "While I waited, bread was set out at the farmhouse."
   },
   "farm-return": {
-    "minor": "six-of-batons",
+    "minor": "six-of-moths",
     "arc": "farm",
     "verb": "move",
     "source": "greek-argive-farm",
@@ -97,7 +97,7 @@
     "text": "I went back to the farmer’s table."
   },
   "farm-tomb": {
-    "minor": "page-of-swords",
+    "minor": "page-of-bells",
     "arc": "farm",
     "verb": "talk",
     "source": "greek-orestes-aeschylus",
@@ -107,7 +107,7 @@
     "text": "I spoke with Orestes at the tomb."
   },
   "shore-escort": {
-    "minor": "knight-of-swords",
+    "minor": "knight-of-bells",
     "arc": "shore",
     "verb": "accompany",
     "source": "greek-story-aeschylus-suppliant-women-first",
@@ -118,7 +118,7 @@
     "text": "I walked with Pelasgus to the Jury Yard."
   },
   "shore-charcoal": {
-    "minor": "four-of-coins",
+    "minor": "four-of-lamps",
     "arc": "shore",
     "verb": "drop",
     "source": "greek-story-aeschylus-suppliant-women-second",
@@ -130,7 +130,7 @@
     "text": "I brought the Danaid leader charcoal for the altar hearth."
   },
   "shore-vote": {
-    "minor": "ten-of-swords",
+    "minor": "ten-of-bells",
     "arc": "shore",
     "verb": "talk",
     "source": "greek-story-aeschylus-suppliant-women-first",
@@ -141,7 +141,7 @@
     "text": "I saw the citizens raise their hands to shelter the sisters."
   },
   "shore-pledge": {
-    "minor": "four-of-swords",
+    "minor": "four-of-bells",
     "arc": "shore",
     "verb": "talk",
     "source": "greek-story-aeschylus-suppliant-women-second",
@@ -152,7 +152,7 @@
     "text": "I stood with the sisters as Pelasgus pledged to protect them at the altar."
   },
   "flask-ravi": {
-    "minor": "two-of-swords",
+    "minor": "two-of-bells",
     "arc": "flask",
     "verb": "give",
     "source": "ruby-high-ravi",
@@ -167,7 +167,7 @@
     "text": "I gave Ravi first use of the Lab Flask."
   },
   "flask-sally": {
-    "minor": "two-of-swords",
+    "minor": "two-of-bells",
     "arc": "flask",
     "verb": "give",
     "source": "ruby-high-sally-science",
@@ -182,7 +182,7 @@
     "text": "I gave Sally Science first use of the Lab Flask."
   },
   "flask-cards": {
-    "minor": "eight-of-coins",
+    "minor": "eight-of-lamps",
     "arc": "flask",
     "verb": "give",
     "source": "ruby-high-lyra",
@@ -197,7 +197,7 @@
     "text": "I gave Lyra her Flashcards, crossed-out answers and all."
   },
   "flask-return": {
-    "minor": "six-of-batons",
+    "minor": "six-of-moths",
     "arc": "flask",
     "verb": "move",
     "source": "place",
@@ -208,7 +208,7 @@
     "text": "I went back to {place} after giving Lyra her Flashcards."
   },
   "flask-talk": {
-    "minor": "page-of-swords",
+    "minor": "page-of-bells",
     "arc": "flask",
     "verb": "talk",
     "source": "other",
@@ -220,7 +220,7 @@
     "text": "I spoke with {source} after {first} went first."
   },
   "pond-call": {
-    "minor": "ten-of-batons",
+    "minor": "ten-of-moths",
     "arc": "pond",
     "verb": "drop",
     "source": "keeper",
@@ -232,7 +232,7 @@
     "text": "I called the ship with the Lamp I borrowed from Pip."
   },
   "pond-waiting": {
-    "minor": "nine-of-coins",
+    "minor": "nine-of-lamps",
     "arc": "pond",
     "verb": "move",
     "source": "moth",
@@ -245,7 +245,7 @@
     "text": "When I came back to the pond, Pip was waiting for the Lamp."
   },
   "pond-return": {
-    "minor": "six-of-coins",
+    "minor": "six-of-lamps",
     "arc": "pond",
     "verb": "move",
     "source": "moth",

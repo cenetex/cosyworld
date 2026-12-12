@@ -48,15 +48,15 @@ export function talkContext(s, actor, target, visible = () => true) {
         s.actors[listener].place === here && !residentAsleep(s, listener)) {
       const who = nameOf(listener), other = nameOf(speaker);
       return target === speaker
-        ? { minor: minorCard("Swords", "Three"), note: g.response.result === "withdraw"
+        ? { minor: minorCard("Bell", "Three"), note: g.response.result === "withdraw"
           ? `${who} can hear about the earlier refusals here.`
           : `${who} may stop vouching for you after hearing about the earlier refusals.` }
-        : { minor: minorCard("Swords", "Seven"),
+        : { minor: minorCard("Bell", "Seven"),
           note: `${who} heard only the last refusal. ${other} knows the rest.` };
     }
     if (target === speaker) return heard(s, speaker, g)
-      ? { minor: minorCard("Swords", "Nine"), note: "You’ve heard the objection. You can walk away alone." }
-      : { minor: minorCard("Cups", "Eight"), note: "You can hear them out and give them space." };
+      ? { minor: minorCard("Bell", "Nine"), note: "You’ve heard the objection. You can walk away alone." }
+      : { minor: minorCard("Scarf", "Eight"), note: "You can hear them out and give them space." };
   }
   return null;
 }
@@ -125,7 +125,7 @@ export function respectSpace(before, s, action, log) {
 export function aftermathMemories(speaker, g, actor) {
   const rows = [];
   for (const [step, event, minor] of [
-    ["comparison", g.comparison, "three-of-swords"], ["space", g.space, "nine-of-swords"],
+    ["comparison", g.comparison, "three-of-bells"], ["space", g.space, "nine-of-bells"],
   ]) {
     if (event?.viewers.includes(actor)) rows.push({ seq: event.seq, turn: event.turn,
       place: event.place, text: words(speaker, g, step), minor });

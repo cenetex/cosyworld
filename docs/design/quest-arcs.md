@@ -34,30 +34,34 @@ Read [What Vale remembers](what-vale-remembers.md) for the comparison between se
 
 **Suit gives the reason. Rank describes the beat. The arc remembers what connects it to the next card.** Use these 56 prompts to interpret eligible world actions. They grant no permissions, prescribe no draw order and add no XP. A rank can recur or be skipped. A whole arc can start with a Two and end with a Six.
 
-| Rank · beat | Cups · belonging | Coins · care | Batons · discovery | Swords · judgment |
+| Rank · beat | Moth · discovery | Lamp · care | Scarf · belonging | Bell · judgment |
 | --- | --- | --- | --- | --- |
-| Ace · Begin | Talk to a new contact | Take a needed object | Visit an open exit | Hear an account |
-| Two · Bond | Agree to help someone | Make a fair trade | Invite a companion | Choose between promises |
-| Three · Together | Bring two people together | Lay a shared provision | Travel together | Seek another witness |
-| Four · Shelter | Meet at a refuge | Supply its hearth | Reach a sanctuary | Hear a plea for shelter |
-| Five · Loss | Seek a separated friend | Find a substitute | Take a detour | Reconsider a closed claim |
-| Six · Return | Revisit a friend | Carry an item home | Return to a known place | Revisit a decision |
-| Seven · Search | Ask after someone | Locate an item | Trace a route | Check a rumor |
-| Eight · Practice | Try again after trust changes | Gather a maker’s inputs | Traverse a known passage | Test a revised offer |
-| Nine · Vigil | Wait for someone to wake | Keep a promise’s item safe | Wait for a passage | Leave a decision open |
-| Ten · Community | Bring a speaker to the group | Finish a shared placement | Complete a crossing | Hear a public answer |
-| Page · News | Talk to the requester | Learn who needs an item | Learn where to go | Hear a second account |
-| Knight · Escort | Accompany a friend | Deliver a gift | Guide a traveler | Bring a witness |
-| Queen · Care | Reconnect two people | Restore a missing item | Help someone reach shelter | Hear both sides |
-| King · Stewardship | Convene a meeting | Settle a competing use | Complete a public journey | Resolve an open claim |
+| Ace · Begin | Visit an open exit | Take a needed object | Talk to a new contact | Hear an account |
+| Two · Bond | Invite a companion | Make a fair trade | Agree to help someone | Choose between promises |
+| Three · Together | Travel together | Lay a shared provision | Bring two people together | Seek another witness |
+| Four · Shelter | Reach a sanctuary | Supply its hearth | Meet at a refuge | Hear a plea for shelter |
+| Five · Loss | Take a detour | Find a substitute | Seek a separated friend | Reconsider a closed claim |
+| Six · Return | Return to a known place | Carry an item home | Revisit a friend | Revisit a decision |
+| Seven · Search | Trace a route | Locate an item | Ask after someone | Check a rumor |
+| Eight · Practice | Traverse a known passage | Gather a maker’s inputs | Try again after trust changes | Test a revised offer |
+| Nine · Vigil | Wait for a passage | Keep a promise’s item safe | Wait for someone to wake | Leave a decision open |
+| Ten · Community | Complete a crossing | Finish a shared placement | Bring a speaker to the group | Hear a public answer |
+| Page · News | Learn where to go | Learn who needs an item | Talk to the requester | Hear a second account |
+| Knight · Escort | Guide a traveler | Deliver a gift | Accompany a friend | Bring a witness |
+| Queen · Care | Help someone reach shelter | Restore a missing item | Reconnect two people | Hear both sides |
+| King · Stewardship | Complete a public journey | Settle a competing use | Convene a meeting | Resolve an open claim |
 
-For example, moving alongside Pelasgus is a Knight of Swords when the point is a public hearing. The same Accompany action could be a Knight of Cups when two friends have been separated. A Five can describe a closed claim with no playable action at all. Such a beat belongs in the journal.
+For example, moving alongside Pelasgus is a Knight of Bells when the point is a public hearing. The same Accompany action could be a Knight of Scarves when two friends have been separated. A Five can describe a closed claim with no playable action at all. Such a beat belongs in the journal.
 
 ### How the game reads a card
 
-The [deck](../../v2/card-game/minor-arcana.mjs) holds all 56 questions. The character sheet shows them without looking at any hidden wants. A revealed objective gets a title from its actual terms. The selected Assist, the next play, a witnessed event and a completion receipt can each have a different title. An unsupported or covered objective stays unlabelled.
+The [deck](../../v2/card-game/minor-arcana.mjs) holds all 56 questions. Each traveler starts with an empty chart. The character sheet fills four rows with discoveries and leaves every other cell blank. A revealed objective gets a title from its actual terms. The selected Assist, the next play, a witnessed event and a completion receipt can each have a different title. An unsupported or covered objective stays unlabelled.
 
-At the farmhouse, **Two of Swords** marks competing gifts. **Three of Coins** marks a shared placement. That distinction travels with the helper’s receipt. A repeated Ask can show **Eight of Swords**. Someone who arrived late may still have an incomplete picture (**Seven of Swords**). An ordinary Talk in front of that person can bring the accounts together (**Three of Swords**). Hearing the objection and leaving on foot can close the pressure (**Nine of Swords**).
+At the farmhouse, **Two of Bells** marks competing gifts. **Three of Lamps** marks a shared placement. That distinction travels with the helper’s receipt. A repeated Ask can show **Eight of Bells**. Someone who arrived late may still have an incomplete picture (**Seven of Bells**). An ordinary Talk in front of that person can bring the accounts together (**Three of Bells**). Hearing the objection and leaving on foot can close the pressure (**Nine of Bells**).
+
+The [chart](../../v2/card-game/world/minor-chart.mjs) keeps the first turn of each card on the traveler. It reads committed actions, receipts, completed personal goals and witnessed memories. Inspecting a card, looking at a request and selecting an Assist do not fill a cell. A refused Ask still counts as asking. A refused gift does not count as a delivery. Each player in a shared world keeps their own chart. Older saves can recover entries still recorded in the journal and receipts.
+
+A familiar play can connect to another part of the journey. A player who has already walked back along a route can retrace a path and take a different exit for **Five of Moths**. Coming back to a place where they chose between two gifts can turn up **Six of Bells**. These links depend on the traveler's own recent actions. An entry can survive the loss of the original log, an old receipt or a repaired grievance. No chart entry pays for a level.
 
 The rules read the incident, the audience and the actual play. The title supplies a question. A resident never retaliates because a particular title appeared.
 

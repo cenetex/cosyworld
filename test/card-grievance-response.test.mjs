@@ -103,7 +103,7 @@ describe("who hears the rest of the story", () => {
 
   it("lets a bystander learn from an ordinary Talk without changing the Assist or adding a verb", () => {
     const s = act(late(), { kind: "assist", target: farm });
-    expect(talkContext(s, "vale", electra)?.minor.title).toBe("Three of Swords");
+    expect(talkContext(s, "vale", electra)?.minor.title).toBe("Three of Bells");
     expect(talkContext(s, "vale", electra, id => id !== orestes)).toBeNull();
     const move = legal(s, talk(electra));
     expect(priorRefusal(s, "vale", move)).toBeFalsy();
@@ -117,14 +117,14 @@ describe("who hears the rest of the story", () => {
     expect(dispute(away)).toBeUndefined();
     expect(away.actors[orestes].trust.vale).toBe(2);
     expect(grievanceMemories(away, "vale").slice(-2).map(row => row.minor))
-      .toEqual(["three-of-swords", "nine-of-swords"]);
+      .toEqual(["three-of-bells", "nine-of-bells"]);
     dispute(heard).comparison.viewers.push("mara");
     expect(() => encodeSave(heard)).toThrow();
   }, 60_000);
 
   it("waits for an actual conversation when the listener only heard the last refusal", () => {
     const s = late();
-    expect(talkContext(s, "vale", orestes)?.minor.title).toBe("Seven of Swords");
+    expect(talkContext(s, "vale", orestes)?.minor.title).toBe("Seven of Bells");
     const first = reload(act(s, talk(orestes)));
     expect(first.actors[orestes].trust.vale).toBe(3);
     const event = first.log.findLast(e => e.verb === "talk" && e.actorId === electra);
@@ -155,8 +155,10 @@ describe("who hears the rest of the story", () => {
     const after = result.world;
     expect(after.actors[orestes].trust.vale).toBe(2);
     expect(dispute(after).comparison.viewers).toEqual(["mara"]);
-    expect(grievanceMemories(after, "mara").map(row => row.minor)).toEqual(["three-of-swords"]);
-    expect(grievanceMemories(after, "vale").map(row => row.minor)).toEqual(["nine-of-swords"]);
+    expect(after.actors.mara.minorChart["three-of-bells"]).toBe(after.turn);
+    expect(after.actors.vale.minorChart["three-of-bells"]).toBeUndefined();
+    expect(grievanceMemories(after, "mara").map(row => row.minor)).toEqual(["three-of-bells"]);
+    expect(grievanceMemories(after, "vale").map(row => row.minor)).toEqual(["nine-of-bells"]);
   }, 60_000);
 
   it("leaves a full witness alone and never charges an earlier withdrawal twice", () => {
