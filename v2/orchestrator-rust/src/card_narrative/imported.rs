@@ -271,6 +271,16 @@ impl Vocabulary {
 
     /// Whether `key` may name an entry of the object at `path`.
     fn key(&self, key: &str, path: &[String]) -> bool {
+        if path.len() == 3 && path[0] == "actors" && path[2] == "minorChart" {
+            // minor-arcana.mjs constructs these IDs at runtime.
+            const RANKS: [&str; 14] = [
+                "ace", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+                "page", "knight", "queen", "king",
+            ];
+            return key.split_once("-of-").is_some_and(|(rank, suit)| {
+                RANKS.contains(&rank) && matches!(suit, "moths" | "lamps" | "scarves" | "bells")
+            });
+        }
         let closed = path.len() == 3 && path[0] == "actors" && path[2] == "closed";
         let offer = closed
             && ["quest:box:", "quest:from:", "quest:home:", "quest:place:"]

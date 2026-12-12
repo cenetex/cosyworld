@@ -93,7 +93,6 @@ const files = [
   "world/world-points.mjs",
   "world/wilderness.mjs",
   "world/wilderness-monsters.mjs",
-  "world/depth-monsters.json",
   "world/wilderness-spread.mjs",
   "world/wild-sanctuaries.mjs",
   "world/aether.mjs",

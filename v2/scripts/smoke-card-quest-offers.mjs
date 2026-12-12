@@ -547,6 +547,8 @@ try {
       assert.match(await sheet.locator(".sheet-level").textContent(), /Level I · Common/u);
       assert.doesNotMatch(await collection.innerText(), /Carry nothing|Discard|Level Up|Yours to keep|later quest spreads/u);
       assert.equal(await sheet.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), true);
+      const sceneOpacity = () => page.locator("main").evaluate(el => getComputedStyle(el).opacity);
+      assert.equal(await sceneOpacity(), "0", "dialogue and effects cannot paint over the sheet");
       await t.shot("character-sheet-fool");
       const beforeView = await t.state();
       await owned.click();
@@ -561,6 +563,7 @@ try {
       assert.equal(await owned.evaluate((el) => document.activeElement === el), true);
       await page.keyboard.press("Escape");
       await page.waitForFunction(() => !document.querySelector("#history-dialog").open && !document.querySelector("#messages img"));
+      assert.equal(await sceneOpacity(), "1", "closing the sheet restores the scene");
       const afterView = await t.state();
       assert.equal(afterView.turn, beforeView.turn);
       assert.equal(afterView.revision, beforeView.revision);

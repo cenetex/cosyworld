@@ -1,12 +1,14 @@
 body:has(> dialog[data-table-page][open]) > :is(.topbar, main) {
   visibility: hidden;
+  opacity: 0;
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 dialog[data-table-page][open] {
-  position: relative;
-  inset: auto;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
   width: 100%;
   height: 100dvh;
   max-width: none;
