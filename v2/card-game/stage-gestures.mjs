@@ -1,28 +1,14 @@
 // Display only a witnessed, committed change. Catch-up, review and a first
 // render have no previous hand on screen from which to start the motion.
 export function visibleGift(world, previous, place, viewer, closed) {
-  if (
-    !previous ||
-    previous.place !== place ||
-    previous.viewer !== viewer ||
-    previous.seed !== world.run.seed ||
-    previous.turn + 1 !== world.turn
-  )
-    return;
-  return world.log.findLast(
-    (e) =>
-      e.seq > previous.seq &&
-      e.turn === world.turn &&
-      e.locationId === place &&
-      e.kind === "action" &&
-      !e.generated &&
-      e.verb === "give" &&
-      e.accepted === true &&
-      e.witnesses?.includes(viewer) &&
-      e.actorId !== e.targetId &&
-      world.items[e.itemId]?.holder === e.targetId &&
-      ![e.actorId, e.targetId, e.itemId].some(closed),
-  );
+  if (!previous || previous.place !== place || previous.viewer !== viewer ||
+      previous.seed !== world.run.seed || previous.turn + 1 !== world.turn) return;
+  return world.log.findLast(e =>
+    e.seq > previous.seq && e.turn === world.turn && e.locationId === place &&
+    e.kind === "action" && !e.generated && e.verb === "give" && e.accepted === true &&
+    e.witnesses?.includes(viewer) && e.actorId !== e.targetId &&
+    world.items[e.itemId]?.holder === e.targetId &&
+    ![e.actorId, e.targetId, e.itemId].some(closed));
 }
 
 function participant(cast, id) {
@@ -48,7 +34,7 @@ function grip(figure, item) {
   const box = prop.getBoundingClientRect();
   if (box.width && box.height)
     return {
-      prop,
+      prop, body: figure.getBoundingClientRect(), flip: figure.dataset.flip,
       x: box.left + box.width / 2,
       y: box.top + box.height / 2,
       size: box.width,
@@ -83,18 +69,21 @@ function pass(from, to, giver, receiver) {
   const reach = Math.min(11, Math.abs(dx) * 0.085) * sign;
   const lift = Math.min(44, Math.hypot(dx, dy) * 0.14);
   const frame = (x, y, offset) => ({ translate: x + "px " + y + "px", offset });
-  const motion = to.prop.animate(
-    [
-      frame(dx, dy, 0),
-      frame(dx + reach, dy - lift * 0.24, 0.14),
-      frame(dx * 0.5, dy * 0.5 - lift, 0.45),
-      frame(0, 0, 0.79),
-      frame(0, 0, 1),
-    ],
-    { duration, easing: smooth, composite: "add", id: "stage-give" },
-  );
-  return [
+  const arc = (x, y) => [
+    frame(x, y, 0),
+    frame(x + reach, y - lift * 0.24, 0.14),
+    frame(x * 0.5, y * 0.5 - lift, 0.45),
+    frame(0, 0, 0.79),
+    frame(0, 0, 1),
+  ];
+  const motion = to.prop.animate(arc(dx, dy), {
+    duration, easing: smooth, composite: "add", id: "stage-give",
+  });
+  const gripX = (from.x - from.body.left) / from.body.width;
+  const gripY = (from.y - from.body.top) / from.body.height;
+  const group = [
     motion,
+    receiver.animate([{ zIndex: 5 }, { zIndex: 5 }], { duration }),
     to.prop.firstElementChild.animate(
       [{ scale: String(from.size / to.size) }, { scale: "1", offset: 0.79 }, { scale: "1" }],
       { duration, easing: smooth },
@@ -102,6 +91,35 @@ function pass(from, to, giver, receiver) {
     lean(giver, sign * 1.7, 0.21),
     lean(receiver, -sign * 1.35, 0.64),
   ];
+  // A busy commit or a newly decoded pose can take longer than the whole pass.
+  // Keep the finite animations active for lamp tracking but advance them
+  // together, by at most one 30 Hz step per frame. Cancel returns the real grip.
+  for (const a of group) a.playbackRate = 0;
+  let previous, elapsed = 0;
+  function advance(now) {
+    if (motion.playState === "idle") return;
+    elapsed += Math.min(1000 / 30, now - (previous ?? now));
+    previous = now;
+    if (elapsed >= duration || document.hidden) {
+      for (const a of group) a.cancel();
+      return;
+    }
+    // A bystander can leave on the same turn, moving both portraits.
+    // Measure the receiving grip with zero travel before projecting the arc.
+    if (elapsed < duration * 0.79) {
+      motion.currentTime = duration * 0.95;
+      const hand = to.prop.getBoundingClientRect(), body = giver.getBoundingClientRect();
+      const x = giver.dataset.flip === from.flip ? gripX : 1 - gripX;
+      motion.effect.setKeyframes(arc(
+        body.left + x * body.width - hand.left - hand.width / 2,
+        body.top + gripY * body.height - hand.top - hand.height / 2,
+      ));
+    }
+    for (const a of group) a.currentTime = elapsed;
+    requestAnimationFrame(advance);
+  }
+  requestAnimationFrame(advance);
+  return group;
 }
 
 export function createStageGestures(cast, reducedMotion, closed) {
@@ -125,14 +143,8 @@ export function createStageGestures(cast, reducedMotion, closed) {
     last = allowed
       ? { place, viewer, turn: world.turn, seq: world.eventSeq, seed: world.run.seed, line }
       : null;
-    if (
-      !last ||
-      !previous ||
-      previous.place !== place ||
-      previous.viewer !== viewer ||
-      previous.seed !== last.seed
-    )
-      return stop();
+    if (!last || !previous || previous.place !== place || previous.viewer !== viewer ||
+        previous.seed !== last.seed) return stop();
     if (previous.turn !== world.turn) stop();
     const gift = visibleGift(world, previous, place, viewer, closed);
     const from = gift && grip(participant(cast, gift.actorId), gift.itemId);

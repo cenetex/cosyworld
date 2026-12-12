@@ -44,6 +44,9 @@ try {
     await selectCard(page, "moth");
     const give = readyActionButton(page, "give");
     await give.waitFor();
+    // The opened hand reframes Vale before the player commits Give.
+    await page.waitForFunction(() => !document.getElementById("cast")
+      .getAnimations({ subtree: true }).some(a => a instanceof CSSTransition));
 
     await page.evaluate(() => {
       const cast = document.getElementById("cast");
@@ -52,36 +55,46 @@ try {
         const box = el.getBoundingClientRect();
         return box.x + box.width / 2;
       };
-      const origin = x(document.querySelector(lamp));
-      // Sample the real animation during the commit, before the first frame
-      // can be missed on a busy browser runner.
+      let origin;
+      document.addEventListener("pointerdown", () => {
+        origin = x(document.querySelector(lamp));
+      }, { once: true, capture: true });
+      // Sample visible frames after the real commit. Seeking by hand can
+      // pass even when rendering the turn takes longer than the gesture.
       const observer = new MutationObserver(() => {
         const prop = cast.querySelector('[data-avatar="moth"] [data-item="lamp"]');
         if (!prop) return;
         observer.disconnect();
         const flight = prop.getAnimations().find((a) => a.id === "stage-give");
         const result = { count: document.querySelectorAll(lamp).length, origin };
-        if (flight) {
-          const time = flight.currentTime;
-          result.path = [0, 0.4, 1].map((t) => {
-            flight.currentTime = t * flight.effect.getTiming().duration;
-            return x(prop);
-          });
-          flight.currentTime = time;
+        if (!flight) {
+          window.stagedGift = result;
+          return;
         }
-        window.stagedGift = result;
+        const exiting = cast.querySelector('[data-avatar="keeper"]');
+        result.inFront = !exiting || +getComputedStyle(prop.closest(".portrait")).zIndex >
+          +getComputedStyle(exiting).zIndex;
+        result.path = [];
+        function sample() {
+          result.path.push(Math.round(x(prop)));
+          if (flight.playState === "running") requestAnimationFrame(sample);
+          else window.stagedGift = result;
+        }
+        sample();
       });
       observer.observe(cast, { subtree: true, attributes: true, childList: true });
     });
     await give.click();
     const transfer = await page.waitForFunction(() => window.stagedGift);
-    const { count, origin, path } = await transfer.jsonValue();
+    const { count, origin, path, inFront } = await transfer.jsonValue();
     assert.equal(count, 1);
     if (reduced) assert.equal(path, undefined);
     else {
-      const [start, middle, end] = path;
+      assert(inFront, "Pip receives the Lamp in front of the departing Keeper");
+      const start = path[0], end = path.at(-1);
       assert(Math.abs(origin - start) < 24, "The Lamp starts at Vale's hand");
-      assert(start > middle && middle > end, "The Lamp travels toward Pip");
+      const middle = path.filter(x => x > end + 3 && x < start - 3);
+      assert(new Set(middle).size >= 3, "The Lamp travels through visible intermediate positions");
     }
     await page.waitForFunction(() => !document.getAnimations().some((a) => a.id === "stage-give"));
     assert.equal(await page.locator('#cast [data-item="lamp"]').count(), 1);
@@ -93,7 +106,7 @@ try {
     });
     assert(Math.abs(x - .835) < .02 && Math.abs(y - .325) < .02, "Lamp rests on the raised palm");
     assert.deepEqual(errors, []);
-    console.log("One Lamp, Vale to Pip", width, reduced ? "reduced motion" : "animated", path || "");
+    console.log("One Lamp, Vale to Pip", width, reduced ? "reduced motion" : "animated", path?.length || 0, "frames");
     await page.close();
   }
 } finally {
