@@ -10,6 +10,7 @@ Run from the repository root with Node 24 or later. The trainer prints its metri
 node v2/scripts/train-social-prior.mjs /tmp/social-candidate.json
 cmp /tmp/social-candidate.json v2/card-game/world/social-prior-weights.json
 node v2/scripts/evaluate-social-prior.mjs > /tmp/social-evaluation.jsonl
+node v2/scripts/summarize-social-prior.mjs /tmp/social-evaluation.jsonl
 npm test -- test/card-trained-social.test.mjs test/card-social-prior.test.mjs test/card-ranker-outcomes.test.mjs
 ```
 
@@ -19,11 +20,11 @@ The evaluator reads the committed artifact. Each line is one run. Pass policy na
 
 Each prepared state is replayed once per eligible alternative. Only the first decision is forced. Follow-up turns run the ordinary planner. The trainer measures discounted changes in goal completion, trust, strain and inventory at turn boundaries. Credit ends when the actor gets the item, switches wants or reaches four turns. A second output learns acceptance from resolved offers. Only the value output affects ranking. Its maximum contribution is four reward units before the local-evidence adjustment.
 
-Training used 108 alternative paths from 30 prepared decisions, including actual refusal histories. They yielded 39 unique role and feature combinations. The selection set used three different residents. Eighteen selection choices had unseen inputs. The trainer compares a linear control, shared hidden units with role heads, and separate 24-unit networks for natural, crowned and uncrowned residents. Selection loss sums mean regret, return RMSE divided by 24 and acceptance Brier score. Three rounds of simulated role mutations produced no selection improvement. The artifact keeps the original separate networks and the linear control. The network checksum is `a64041a9`.
+Training used 108 alternative paths from 30 prepared decisions, including actual refusal histories. They yielded 39 unique role and feature combinations. The selection set used three different residents. Eighteen selection choices had unseen inputs. The trainer compares a linear control, shared hidden units with role heads, and separate 24-unit networks for natural, crowned and uncrowned residents. Selection loss sums mean regret, return RMSE divided by 24 and acceptance Brier score. Three rounds of simulated role mutations produced no selection improvement. The artifact keeps the original separate networks and the linear control. The network checksum is `53f0152e`.
 
 ## Holdout results and rollout
 
-Seeds 7400–7415 test prepared item negotiations. The `reached` field records the first turn of possession or zero if still unresolved after four turns. Seeds 7500–7505 run full Greek worlds for 96 turns. Vale waits on even seeds and attempts the first unladen move every sixth turn on odd seeds. `goals` counts distinct NPCs whose final metTurn is positive. `cloth` counts accepted Cloth gifts between Pip and the Keeper. Turn timing depends on local load.
+Seeds 7400–7415 test prepared item negotiations. The `reached` field records the first turn of possession or zero if still unresolved after four turns. Seeds 7500–7505 run full Greek worlds for 96 turns. Vale waits on even seeds and attempts the first unladen move every sixth turn on odd seeds. `goals` counts distinct NPCs whose final metTurn is positive. `cloth` counts accepted Cloth gifts between Pip and the Keeper. Turn timing depends on local load. The summary checks for missing or duplicate seeds and calculates a paired percentile interval by enumerating all 46,656 ordered bootstrap samples of six world pairs. Its two checks cover goal gains and repeated Cloth exchanges. Review other metrics separately.
 
 | Policy | First turn out of 16 | By turn four | Mean NPCs meeting wants | Mean Cloth passes |
 | --- | ---: | ---: | ---: | ---: |
