@@ -36,7 +36,7 @@ describe("Minor Arcana in the hand and journal", () => {
     s = act(s, { kind: "talk", target: "moth" });
     s.actors.moth.trust.vale = 2;
     const { quest } = tableQuest(s, "vale", "moth");
-    expect(revealedMinor(quest, known)?.title).toBe("Two of Coins");
+    expect(revealedMinor(quest, known)?.title).toBe("Two of Lamps");
     expect(revealedMinor(quest, id => id !== "lamp")).toBeNull();
     expect(revealedMinor(quest, id => id !== "cloth")).toBeNull();
     expect(revealedMinor(quest, id => id !== "moth")).toBeNull();
@@ -46,7 +46,7 @@ describe("Minor Arcana in the hand and journal", () => {
     expect(questCaption(active)).toBe("Trade Lamp for Black cloth");
     expect(helping.actors.vale.levelQuest.assist.want).not.toHaveProperty("minor");
     const sheet = show => characterSheet(helping, { known: show }).quests.find(q => q.key === active.key);
-    expect(sheet(known).minor).toEqual({ title: "Two of Coins", suit: "Coins" });
+    expect(sheet(known).minor).toEqual({ title: "Two of Lamps", suit: "Lamp" });
     expect(sheet(id => id !== "lamp")).not.toHaveProperty("minor");
   });
 
@@ -61,9 +61,9 @@ describe("Minor Arcana in the hand and journal", () => {
     expect(questHeading(goal)).toBe("Personal");
     expect(questVerb(s, goal)).toBe("Return");
     expect(sheet.quests.find(q => q.key === goal.key)).toMatchObject({
-      minor: { title: "Six of Batons" }, detail: questDetail(goal), words: questCaption(goal),
+      minor: { title: "Six of Moths" }, detail: questDetail(goal), words: questCaption(goal),
     });
-    expect(sheet.completed[0].entries.map(e => e.minor.title)).toEqual(["Six of Coins", "Six of Batons"]);
+    expect(sheet.completed[0].entries.map(e => e.minor.title)).toEqual(["Six of Lamps", "Six of Moths"]);
   });
 
   it("keeps an observed choice separate from the title and the account of what happened", () => {
@@ -78,14 +78,14 @@ describe("Minor Arcana in the hand and journal", () => {
       s = act(s, { kind: "talk", target });
     }
     const choice = help(s, electra);
-    expect(playerQuestCards(choice)[0].minor.title).toBe("Two of Swords");
+    expect(playerQuestCards(choice)[0].minor.title).toBe("Two of Bells");
     const playTitle = target => playMinor(choice, "vale", cardActions(choice, [cheese, target]).actions[0]).title;
-    expect(playTitle(electra)).toBe("Two of Swords");
-    expect(playTitle(orestes)).toBe("Two of Swords");
-    expect(playTitle(farm)).toBe("Three of Coins");
+    expect(playTitle(electra)).toBe("Two of Bells");
+    expect(playTitle(orestes)).toBe("Two of Bells");
+    expect(playTitle(farm)).toBe("Three of Lamps");
     const given = act(choice, { kind: "give", target: electra, item: cheese });
     const { journal } = characterSheet(given, { known });
-    expect(journal[0]).toMatchObject({ text: "I gave Electra the Cheese.", minor: { title: "Two of Swords" } });
+    expect(journal[0]).toMatchObject({ text: "I gave Electra the Cheese.", minor: { title: "Two of Bells" } });
     expect(journal[0].minor).not.toHaveProperty("prompt");
     given.playerActorId = "mara";
     expect(characterSheet(given, { known }).journal).toEqual([]);
@@ -116,9 +116,9 @@ describe("Minor Arcana in the hand and journal", () => {
     expect(playerQuestCards(s)).toHaveLength(1);
     expect(playerQuestCards(s)[0].seals).toBe(0);
     const sheet = characterSheet(s, { known });
-    expect(sheet.journal.at(-1).minor.title).toBe("Five of Swords");
+    expect(sheet.journal.at(-1).minor.title).toBe("Five of Bells");
     const repeat = legalActions(s).find(a => a.kind === "ask" && a.target === electra && a.item === seal);
-    expect(playMinor(s, "vale", repeat)?.title).toBe("Eight of Swords");
+    expect(playMinor(s, "vale", repeat)?.title).toBe("Eight of Bells");
     const plays = legalActions(s).filter(a => a.kind === "talk");
     expect(plays.map(a => a.key).sort()).toEqual([`talk:vale::${electra}`, `talk:vale::${orestes}`]);
     expect(plays.every(a => !a.account)).toBe(true);
@@ -127,8 +127,8 @@ describe("Minor Arcana in the hand and journal", () => {
   it("renders the title as accessible text independently of the suit ornament", () => {
     vi.stubGlobal("document", { createElement: () => ({ dataset: {} }) });
     try {
-      expect(minorTitle(minorCard("Batons", "Knight"))).toMatchObject({
-        textContent: "Knight of Batons", className: "minor-title", dataset: { suit: "batons" },
+      expect(minorTitle(minorCard("Moth", "Knight"))).toMatchObject({
+        textContent: "Knight of Moths", className: "minor-title", dataset: { suit: "moth" },
       });
     } finally {
       vi.unstubAllGlobals();

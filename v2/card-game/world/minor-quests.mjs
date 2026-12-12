@@ -6,17 +6,23 @@ import { legalActions } from "./legal-actions.mjs";
 import { toldWant } from "../talk-quest.mjs";
 
 const byId = new Map(MINOR_ARCANA.map(card => [card.id, card]));
+const oldSuits = new Map([["Batons", "Moth"], ["Coins", "Lamp"], ["Cups", "Scarf"], ["Swords", "Bell"]]);
+for (const [old, suit] of oldSuits) {
+  for (const card of MINOR_ARCANA) {
+    if (card.suit === suit) byId.set(`${card.rank}-of-${old}`.toLowerCase(), card);
+  }
+}
 const events = Object.values(stories ?? {});
 function escort(source, want) {
   return want.kind === "person" && want.step?.verb === "bring" &&
-    events.some(e => e.verb === "accompany" && e.minor === "knight-of-swords" &&
+    events.some(e => e.verb === "accompany" && byId.get(e.minor) === minorCard("Bell", "Knight") &&
       e.source === source && e.source === want.target && e.place === want.step.at);
 }
 
 export function receiptMinor(receipt) {
   if (!receipt?.want) return null;
   const { kind, source, want, use } = receipt;
-  if (use === "trade") return minorCard("Coins", "Two");
+  if (use === "trade") return minorCard("Lamp", "Two");
   return minorForWant(want, {
     kind, source, shared: use === "shared", contested: use === "first",
     publicHearing: escort(source, want), shelter: Boolean(places[want.step?.at ?? want.target]?.sanctuary),
@@ -41,7 +47,8 @@ export function questMinor(s, actor, q) {
   const response = w && s.log.findLast(e => e.turn === w.since && e.actorId === source &&
     e.suit && e.consequence && !e.generated && e.witnesses?.includes(actor));
   return minorForWant(q, {
-    kind, source, phase: q.phase, responseSuit: response?.suit, publicHearing: escort(source, q),
+    kind, source, phase: q.phase, publicHearing: escort(source, q),
+    responseSuit: oldSuits.get(response?.suit) ?? response?.suit,
     shelter: Boolean(places[q.step?.at ?? q.target]?.sanctuary),
     contested: !q.personal && competing(s, actor, source, q),
   });
@@ -58,20 +65,20 @@ export function playMinor(s, actor, action, quest = null) {
   if (action.minor) return byId.get(action.minor) ?? null;
   const main = quest?.minor ?? questMinor(s, actor, quest);
   switch (action.kind) {
-    case "trade": return minorCard("Coins", "Two");
-    case "take": return minorCard("Coins", "Ace");
+    case "trade": return minorCard("Lamp", "Two");
+    case "take": return minorCard("Lamp", "Ace");
     case "ask": {
       const repeated = s.log.some(e => !e.generated && e.kind === "action" && e.verb === "ask" &&
         e.actorId === actor && e.targetId === action.target && e.itemId === action.item &&
         e.accepted === false && s.turn + 1 - e.turn <= 6 && e.witnesses?.includes(actor));
-      return repeated ? minorCard("Swords", "Eight") : minorCard("Coins", "Seven");
+      return repeated ? minorCard("Bell", "Eight") : minorCard("Lamp", "Seven");
     }
-    case "talk": return main ?? minorCard("Cups", s.actors[actor].talked?.includes(action.target) ? "Page" : "Ace");
-    case "accompany": return main ?? minorCard("Batons", "Three");
-    case "assist": return main ?? minorCard("Cups", "Two");
-    case "move": return main ?? minorCard("Batons", s.actors[actor].visited.includes(action.target) ? "Six" : "Ace");
-    case "wait": return action.sleep ? minorCard("Batons", "Four") : main;
-    case "give": return main ?? minorCard("Coins", "Knight");
+    case "talk": return main ?? minorCard("Scarf", s.actors[actor].talked?.includes(action.target) ? "Page" : "Ace");
+    case "accompany": return main ?? minorCard("Moth", "Three");
+    case "assist": return main ?? minorCard("Scarf", "Two");
+    case "move": return main ?? minorCard("Moth", s.actors[actor].visited.includes(action.target) ? "Six" : "Ace");
+    case "wait": return action.sleep ? minorCard("Moth", "Four") : main;
+    case "give": return main ?? minorCard("Lamp", "Knight");
     default: return main;
   }
 }

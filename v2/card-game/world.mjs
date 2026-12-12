@@ -206,6 +206,7 @@ import {
 } from "./world/offers.mjs";
 import { lapseOffer } from "./offer-chance.mjs";
 import { changeAssist, checkAssist, settleLevelQuest } from "./world/level-quest.mjs";
+import { recordMinors } from "./world/minor-chart.mjs";
 import { rememberArcs } from "./world/arc-memory.mjs";
 import { respectSpace } from "./world/aftermath.mjs";
 import { settleGrievance } from "./world/grievance-response.mjs";
@@ -1051,9 +1052,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   return decision ? settleGiftChoice(s, a, settled, wantAPI(s), addLog) : invitation ? a.target : null;
 }
 export function play(
-  s,
-  action,
-  expectedRevision = s.revision,
+  s, action, expectedRevision = s.revision,
   actor = currentActor(s), portraitReceipts = [],
 ) {
   if (expectedRevision !== s.revision)
@@ -1286,6 +1285,7 @@ export function play(
   respectSpace(s, next, exact, addLog);
   rememberArcs(s, next, actor, exact);
   settleLevelQuest(s, next, actor, wantAPI(next), exact);
+  recordMinors(s, next, actor, exact);
   if (exact.sleep && next.actors[actor].sleeping?.since === next.turn)
     offerDreamReading(next, actor, (line, detail) => addLog(next, "World", line, detail));
   noteRumours(s, next, wantAPI(next), wantAPI(s));

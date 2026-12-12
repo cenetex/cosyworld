@@ -462,6 +462,7 @@ const files = [
   "world/level-quest.mjs",
   "minor-arcana.mjs",
   "world/minor-quests.mjs",
+  "world/minor-chart.mjs",
   "world/minor-want.mjs",
   "world/aftermath.mjs",
   "world/arc-memory.mjs",

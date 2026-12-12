@@ -1,5 +1,6 @@
 import { currentActor, controlledByHuman, humanAvatar, humanAvatarIds } from "../human-cast.mjs";
 import { LEVEL_CAP, maddened } from "../level-tiers.mjs";
+import { minorCard } from "../minor-arcana.mjs";
 import { entityActive } from "../pack-registry.mjs";
 import { homeOf, restsAt } from "./home.mjs";
 import { CONNECT_TARGET, closeQuest, earnSeal, lostOf, newWant, questMet, questTerms, validQuest, sameQuest } from "../want.mjs";
@@ -194,7 +195,7 @@ export function settleLevelQuest(before, s, actor, api, action) {
     if (action.kind === "trade" && action.target === receipt.source &&
         receipt.want.step?.verb === "give") receipt.use = "trade";
     if (action.decision && action.target === receipt.source) receipt.use = "first";
-    if (action.kind === "drop" && action.minor === "three-of-coins" &&
+    if (action.kind === "drop" && action.minor === minorCard("Lamp", "Three").id &&
         receipt.want.step?.verb === "lay") receipt.use = "shared";
   }
   settlePersonal(before, s, actor, record, action);

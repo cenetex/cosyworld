@@ -146,6 +146,8 @@ const RULES = [
   "world/level-quest.mjs",
   "minor-arcana.mjs",
   "world/minor-want.mjs",
+  "world/minor-quests.mjs",
+  "world/minor-chart.mjs",
   "world/aftermath.mjs",
   "world/arc-memory.mjs",
   "world/grievance-response.mjs",

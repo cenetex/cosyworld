@@ -123,6 +123,8 @@
     "menu-tools",
     "message",
     "messages",
+    "minor-chart",
+    "minor-reading",
     "minor-title",
     "modal-heading",
     "more",
@@ -357,7 +359,7 @@
     "v2/card-game/weather-view.mjs": 2,
     "v2/card-game/wilderness-spread-view.mjs": 10,
     "v2/card-game/card-descriptor.mjs": 8,
-    "v2/card-game/character-sheet.mjs": 51,
+    "v2/card-game/character-sheet.mjs": 55,
     "v2/card-game/lobby.mjs": 33,
     "v2/card-game/quest-card.mjs": 1
   }

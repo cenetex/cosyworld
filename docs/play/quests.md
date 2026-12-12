@@ -4,9 +4,11 @@ Tap your avatar to fan out your quest cards. The level card stays at the bottom.
 
 ## Read a Minor Arcana title
 
-The suit tells you what matters. **Cups** concern people, **Coins** things in your care, **Batons** a journey and **Swords** a difficult choice. The rank describes what’s happening. A Six means coming back. Read **The Minor Arcana** on the character sheet to explore all 56 questions.
+The suit tells you what matters. **Moth** follows a path, **Lamp** marks something in your care, **Scarf** ties you to someone and **Bell** calls for a choice. The rank describes what’s happening. A Six means coming back. Open **The Minor Arcana** on your character sheet. Each suit has a row, with Ace through King across the top. Select a symbol to see its question and the first turn you found it.
 
-A title can change as you play. Two people asking for the same meal might give you a **Two of Swords**. Lay the meal down for both and the journal can remember a **Three of Coins**. The usual plays still decide what happens.
+Empty spaces fill as you play, complete requests and witness events. Looking at an offer or previewing an action leaves the chart alone. A familiar action can mean something new. Walk back to the farmhouse after choosing who gets the Cheese and see what you remember.
+
+A title can change as you play. Two people asking for the same meal might give you a **Two of Bells**. Lay the meal down for both and the journal can remember a **Three of Lamps**. The usual plays still decide what happens.
 
 ## Earn your first bond
 
