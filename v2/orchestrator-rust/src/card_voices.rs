@@ -34,6 +34,20 @@ mod clips;
 mod flights;
 #[path = "card_voices/metrics.rs"]
 pub(crate) mod metrics;
+#[path = "card_voices/nano.rs"]
+pub(crate) mod nano;
+
+#[derive(Clone, Copy)]
+enum VoiceProvider<'a> {
+    OpenRouter(&'a AiConfig),
+    Nano(&'a nano::Config),
+}
+
+impl<'a> From<&'a AiConfig> for VoiceProvider<'a> {
+    fn from(config: &'a AiConfig) -> Self {
+        Self::OpenRouter(config)
+    }
+}
 
 fn voices() -> &'static str {
     cosyworld_orchestrator::card_assets::text("card-game/voices.json")
@@ -96,6 +110,27 @@ fn clip_id(cast: &Value, speaker: &str, text: &str) -> String {
     format!("tts:{}", hex(&digest))
 }
 
+fn nano_clip_id(
+    cast: &Value,
+    voice: &Value,
+    revision: &str,
+    speaker: &str,
+    spoken: &str,
+) -> String {
+    let digest = Sha256::digest(
+        json!([
+            "chatterbox-nano",
+            revision,
+            cast["revision"],
+            voice["reference_sha256"],
+            speaker,
+            spoken
+        ])
+        .to_string(),
+    );
+    format!("tts:{}", hex(&digest))
+}
+
 fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
@@ -145,11 +180,28 @@ pub(crate) async fn synthesize(config: &AiConfig, body: &Value) -> Result<Vec<u8
             response.status().as_u16()
         ));
     }
-    let bytes = response.bytes().await.map_err(|e| e.to_string())?;
-    if bytes.is_empty() || bytes.len() > MAX_AUDIO {
+    bounded_audio(response).await
+}
+
+async fn bounded_audio(mut response: reqwest::Response) -> Result<Vec<u8>, String> {
+    let invalid = || "The voice provider sent no usable audio.".to_string();
+    if response
+        .content_length()
+        .is_some_and(|length| length > MAX_AUDIO as u64)
+    {
+        return Err(invalid());
+    }
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(|_| invalid())? {
+        if chunk.len() > MAX_AUDIO - bytes.len() {
+            return Err(invalid());
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    if bytes.is_empty() {
         return Err("The voice provider sent no usable audio.".into());
     }
-    Ok(bytes.to_vec())
+    Ok(bytes)
 }
 
 /// Run one store step off the async workers.
@@ -169,9 +221,9 @@ async fn store<T: Send + 'static>(
 
 /// Speak one line. A shared world's line must be a committed scene line of
 /// a world the account plays in; its clip is kept for the other players.
-async fn speak(
+async fn speak<'a>(
     path: &Path,
-    config: &AiConfig,
+    config: impl Into<VoiceProvider<'a>>,
     user: &str,
     line: &Line,
 ) -> Result<Vec<u8>, Failure> {
@@ -186,9 +238,9 @@ async fn speak(
     .await
 }
 
-async fn speak_with_flights(
+async fn speak_with_flights<'a>(
     path: &Path,
-    config: &AiConfig,
+    config: impl Into<VoiceProvider<'a>>,
     user: &str,
     line: &Line,
     flights: &flights::Flights,
@@ -222,11 +274,22 @@ async fn speak_with_flights(
     if text.is_empty() || text.chars().count() > MAX_TEXT {
         return Err(Failure::Unknown);
     }
-    let body = payload(&cast, &speaker, text).ok_or(Failure::Unknown)?;
+    let config = config.into();
+    let (body, id) = match config {
+        VoiceProvider::OpenRouter(_) => (
+            payload(&cast, &speaker, text).ok_or(Failure::Unknown)?,
+            clip_id(&cast, &speaker, text),
+        ),
+        VoiceProvider::Nano(config) => {
+            let voice = cast["voices"].get(&speaker).ok_or(Failure::Unknown)?;
+            let spoken = nano::speech_text(&cast, voice, text, None);
+            let id = nano_clip_id(&cast, voice, &config.revision, &speaker, &spoken);
+            (nano::payload(voice, &spoken).ok_or(Failure::Unknown)?, id)
+        }
+    };
     if world.is_empty() {
         return paid(path, config, user, label, &body, text).await;
     }
-    let id = clip_id(&cast, &speaker, text);
     let (w, i) = (world.clone(), id.clone());
     if let Some(audio) = store(path, move |c| clips::clip(c, &w, &i)).await? {
         metrics::cached(label);
@@ -249,7 +312,7 @@ async fn speak_with_flights(
 
 async fn paid(
     path: &Path,
-    config: &AiConfig,
+    config: VoiceProvider<'_>,
     user: &str,
     label: &'static str,
     body: &Value,
@@ -259,7 +322,11 @@ async fn paid(
     if let Some(reason) = store(path, move |c| allowance::refused(c, &u, bytes)).await? {
         return Err(Failure::Spent(reason));
     }
-    let audio = synthesize(config, body).await.map_err(Failure::Provider)?;
+    let audio = match config {
+        VoiceProvider::OpenRouter(config) => synthesize(config, body).await,
+        VoiceProvider::Nano(config) => config.synthesize(body).await,
+    }
+    .map_err(Failure::Provider)?;
     metrics::made(label, text, audio.len());
     let u = user.to_owned();
     if let Err(failure) = store(path, move |c| allowance::record(c, &u, bytes)).await {
@@ -311,10 +378,18 @@ async fn speech(
             json!({"error": "Sign in with your passkey to hear voices.", "reason": "signed_out"}),
         );
     };
-    let (Some(path), Some(config)) = (
-        state.event_store_path.clone(),
-        state.ai_config.as_ref().clone(),
-    ) else {
+    let provider = state
+        .nano_voice
+        .as_deref()
+        .map(VoiceProvider::Nano)
+        .or_else(|| {
+            state
+                .ai_config
+                .as_ref()
+                .as_ref()
+                .map(VoiceProvider::OpenRouter)
+        });
+    let (Some(path), Some(config)) = (state.event_store_path.as_deref(), provider) else {
         return reply(
             StatusCode::SERVICE_UNAVAILABLE,
             json!({"error": "Voices are not available on this server."}),
@@ -331,7 +406,7 @@ async fn speech(
             json!({"error": "Give the voices a moment."}),
         );
     }
-    let spoken = speak(&path, &config, &user, &line).await;
+    let spoken = speak(path, config, &user, &line).await;
     if let Err(failure) = &spoken {
         metrics::failed(label, failure.label());
     }

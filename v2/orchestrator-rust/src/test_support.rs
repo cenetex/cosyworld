@@ -17,6 +17,7 @@ pub(super) fn test_app_state(event_store_path: Option<PathBuf>) -> AppState {
         event_store_health: Arc::new(StdMutex::new(EventStoreHealth::default())),
         account_auth: AccountAuth::for_test(event_store_path.clone().map(Arc::new)),
         ai_config: Arc::new(None),
+        nano_voice: None,
         generated_asset_dir: Arc::new(std::env::temp_dir().join("cosyworld-test-generated")),
         rate_limiter: Arc::new(StdMutex::new(RateLimiter::default())),
         moderation_token: None,

@@ -65,6 +65,7 @@ struct AppState {
     event_store_health: Arc<StdMutex<EventStoreHealth>>,
     account_auth: Arc<AccountAuth>,
     ai_config: Arc<Option<AiConfig>>,
+    nano_voice: Option<Arc<routes::card_voices::nano::Config>>,
     generated_asset_dir: Arc<PathBuf>,
     rate_limiter: Arc<StdMutex<RateLimiter>>,
     moderation_token: Option<Arc<String>>,
