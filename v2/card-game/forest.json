@@ -81,7 +81,7 @@
       },
       "home": "pond",
       "values": { "lamp": 12, "oil": 3, "bell": 1, "cloth": 6 },
-      "want": { "kind": "item", "target": "lamp", "lit": true },
+      "want": { "kind": "item", "target": "lamp", "lit": true, "tradeFor": "cloth" },
       "grievances": [
         { "kind": "light", "on": [{ "kind": "snuff" }], "reason": "{actor} spoiled Pip's light." }
       ]

@@ -2060,8 +2060,7 @@ function renderTable() {
   for (let i = metWants(world.log, seenEventSeq, currentActor(world)); i > 0; i--)
     count("quest.met");
   seenEventSeq = world.eventSeq;
-  const previousOffer = handCard(LISTENER_CARD);
-  const awaitingReading = listenerCardHeld;
+  const previousOffer = handCard(LISTENER_CARD), awaitingReading = listenerCardHeld;
   listenerCardHeld = listenerCardPending();
   const newOffer = !previousOffer && visibleListenerCard();
   const tarots = levelCards(world);
@@ -2073,8 +2072,7 @@ function renderTable() {
     else delete document.body.dataset.cardSpread;
   }
   syncListenerTable(world, currentActor(world), sharedWorldId ?? SAVE_KEY, dreamChoices);
-  const withheld = withheldTarot(tarots);
-  const liveQuests = liveQuestCards(world, tarots, withheld);
+  const withheld = withheldTarot(tarots), liveQuests = liveQuestCards(world, tarots, withheld);
   const dealtQuest = liveQuests.find(
     (quest) => questVisible(world, quest) && !shownQuests.some((shown) => shown.key === quest.key),
   );
@@ -2086,8 +2084,7 @@ function renderTable() {
     heldSource = dealtQuest
       ? heldFrom(questEntryKey(dealtQuest), shownCards, selected, currentActor(world))
       : null;
-  if (!shownQuests.length && liveQuests.length && renderedHand)
-    questFresh = true;
+  if (!shownQuests.length && liveQuests.length && renderedHand) questFresh = true;
   shownQuests = liveQuests;
   if (dealtQuest?.turnable) encountered.add(entryIdOf(dealtQuest));
   if (heldSource?.offer)
@@ -2113,6 +2110,9 @@ function renderTable() {
   if (roomFan === "locks" && roomLocks.length < 2) roomFan = null;
   if (seenAt?.place === placeHere()) for (const id of metSince(world, seenAt.turn)) encountered.delete(id);
   seenAt = { place: placeHere(), turn: world.turn };
+  const payment = pickedQuest()?.step?.for;
+  if (payment && dealt.includes(payment) && !sightKind(payment) && hiddenFor(world, currentActor(world))?.id !== payment)
+    uncover(payment, { batch: true });
   packSync([...dealt, ...tarotKeys()], shut, roomLocks);
   if (packPlace !== placeHere() && packPrompt()?.kind === "reveal") restedChoice = null;
   packPlace = placeHere();

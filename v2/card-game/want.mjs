@@ -36,7 +36,7 @@ import { settleCurses } from "./world/fate-cards.mjs";
 import { crownWant, heldCrown, learnHeirs, rivalCurse, rivalries } from "./world/office.mjs";
 import { rootHolder } from "./world/items.mjs";
 import { heirloomTable, heirloomWant } from "./world/heirloom.mjs";
-import { advanceWalks, nextStop, validWalk } from "./world/shared-walk.mjs";
+import { advanceWalks, nextStop, validWalk, walkFood } from "./world/shared-walk.mjs";
 import { settleLastWalk } from "./world/last-walk.mjs";
 import { homeOf, hops } from "./resident-home.mjs";
 import { shieldRecord, shieldlessGuardId, unclaimedShields } from "./guard-shields.mjs";
@@ -178,6 +178,8 @@ export const matchesWantedItem = (want, item) =>
   (want.lit === undefined
     ? itemTypeMatches(want.target, item) || Boolean(want.tag && packThings[item]?.tags?.includes(want.tag))
     : want.target === item);
+export const matchesMeal = (want, item) =>
+  matchesWantedItem(want, item) || walkFood(want, item);
 export { questTerms };
 export const sameQuest = (left, right) =>
   questTerms(left) === questTerms(right);
@@ -666,7 +668,7 @@ function stepMet(s, actor, want, action) {
     return Boolean(
       !nextStop(actor, want) &&
       action?.kind === "eat" &&
-        matchesWantedItem(want, action.item) &&
+        matchesMeal(want, action.item) &&
         action.accepted !== false &&
         (!at || me.place === at) &&
         ((action.actor === actor &&
@@ -807,9 +809,13 @@ export function settleWants(s, actors, api, action = null, stale = []) {
     for (const held of api.player(id) ? [...heldOf(a), ...known] : a.want ? [a.want] : [])
       if (questMet(s, id, held, talk, action)) {
         const beforeXp = a.xp ?? 0;
-        commitMet(s, id, api, met, held);
+        // Preserve quest identity for rewards, but record the actual food for both diners.
+        const award = held.walk !== undefined && action.item !== held.target
+          ? { ...api, log: (who, w, owner) => api.log(who, { ...w, target: action.item }, owner) }
+          : api;
+        commitMet(s, id, award, met, held);
         if (stale.includes(id)) continue;
-        helped(s, id, api, action, met, held, beforeXp);
+        helped(s, id, award, action, met, held, beforeXp);
         if (a.content && !a.doom) setWant(a, stagedNext(s, id, held));
       }
   }
@@ -955,6 +961,14 @@ function commitMet(s, id, api, met, held = null, { openedBox = false } = {}) {
   return met;
 }
 
+export function tradePayment(s, owner) {
+  const terms = authoredWant(owner), want = s.actors[owner]?.want;
+  return terms?.tradeFor && want?.kind === "item" && !want.step &&
+    want.target === terms.target && want.lit === terms.lit &&
+    s.items[terms.tradeFor]?.holder === owner && s.items[want.target]?.holder !== owner
+    ? terms.tradeFor : null;
+}
+
 export function refuseWant(s, actor, item, api) {
   const want = wantOf(s, actor);
   if (!matchesWantedItem(want, item) || api.player(actor)) return;
@@ -1041,7 +1055,7 @@ export function reviseStalledWants(s, actors, api, before = s) {
       (want.walk === undefined || doomed || s.actors[want.step.with]?.fate) &&
       !(want.step?.verb === "give" && rootHolder(s, want.target) === id && !doomed) &&
       !elysiumResidentAnchored(s, id) &&
-      (doomed || !packPeople[id]?.watchItem) &&
+      (doomed || (!packPeople[id]?.watchItem && !tradePayment(s, id))) &&
       !api.player(id) &&
       !humanAvatarIds.includes(id) &&
       ((doomed && want.step?.verb === "lay") ||

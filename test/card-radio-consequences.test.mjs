@@ -188,6 +188,7 @@ const localRoutePlays = (index) =>
     6: [["hold", "bell"]],
     8: [["hold", "lamp"]],
     11: [["move", "station"]],
+    12: [["talk", "keeper"]],
     13: [["hold", "lamp"], ["move", "pond"]],
     // Refill after the cottage trip so the signal can light the shore.
     22: [["hold", "lamp"], ["move", "station"], ["take", "oil"], ["hold", "lamp"],

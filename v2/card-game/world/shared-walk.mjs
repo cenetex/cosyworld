@@ -1,9 +1,15 @@
 import { controlledByHuman, humanAvatar, humanPresent } from "../human-cast.mjs";
-import { entityActive, itemCopies } from "../pack-registry.mjs";
+import { consumable, entityActive, itemCopies, packThings } from "../pack-registry.mjs";
 import { rootHolder } from "./items.mjs";
 import life from "../world-life.json" with { type: "json" };
 
 const walks = new Map(Object.entries(life.sharedWalks ?? {}));
+
+// After the invitation, either traveler can bring food for the last stop.
+let foods;
+const mealItems = () => foods ??= Object.keys(packThings).filter(id => consumable(id) === "food");
+export const walkFood = (want, item) =>
+  want?.walk !== undefined && consumable(item) === "food";
 
 function canBegin(s, actor, owner, path) {
   const resident = s.actors[owner], want = resident?.want;
@@ -57,11 +63,15 @@ export function sharedWalkCards(s, actor, toldWant) {
       : want.step.with !== actor || resident.fate || !entityActive(s, owner)) continue;
     const visited = want.walk ?? 0;
     const at = path.stops[visited];
+    const carriedFood = who => mealItems().find(id =>
+      s.items[id]?.holder === who && entityActive(s, id));
+    const food = offer || at ? path.food : carriedFood(actor) ??
+      (resident.place === s.actors[actor].place ? carriedFood(owner) : null) ?? path.food;
     cards.push({
       key: `walk:${owner}:${actor}:${visited}`, index: -1, actor, ritual: "walk",
-      stops: path.stops.length, visited, food: path.food, shelter: path.stops.at(-1),
+      stops: path.stops.length, visited, food, shelter: path.stops.at(-1),
       ...(at ? { kind: "person", target: owner, step: { verb: "bring", at } }
-        : { kind: "item", target: want.target, step: { ...want.step, with: owner } }),
+        : { kind: "item", target: food, tag: "food", step: { ...want.step, with: owner } }),
     });
   }
   return cards;

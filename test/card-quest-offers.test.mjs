@@ -51,9 +51,9 @@ it("lays the offer as its own card after Talk, with no Accept and nothing held",
 
 it("words the offer as the resident asking, naming nothing undiscovered", () => {
   const quest = offerCard(worlds.told, "vale", null, "moth");
-  expect(offerWords(quest)).toBe("Pip asks for the lit Lamp");
+  expect(offerWords(quest)).toBe("Trade Lamp for Black cloth");
   expect(offerWords(quest, (id) => id !== "lamp")).toBe(
-    "Pip asks for something you haven't found",
+    "Trade something you haven't found for Black cloth",
   );
   const escort = {
     ...quest,
@@ -61,6 +61,7 @@ it("words the offer as the resident asking, naming nothing undiscovered", () => 
     target: "moth",
     step: { verb: "bring", at: "attic" },
   };
+  expect(offerWords(quest, id => id !== "cloth")).toBe("Trade Lamp for something you haven't found");
   expect(offerWords(escort)).toMatch(/^Pip: Bring Pip to /u);
   expect(offerWords(escort, (id) => id !== "attic")).not.toMatch(/attic/iu);
 });
@@ -70,7 +71,7 @@ it("draws the offered quest's face from its want, in the rules' own words", () =
   const quest = offerCard(world, "vale", null, "moth");
   expect(quest).toMatchObject({ kind: "item", target: "lamp", level: null });
   const verb = questVerb(world, quest, false);
-  expect(questCaption(quest, false, verb, () => true)).toBe("Give the lit Lamp to Pip");
+  expect(questCaption(quest, false, verb, () => true)).toBe("Trade Lamp for Black cloth");
 });
 
 it("keeps a name the player has not uncovered hidden on the face", () => {

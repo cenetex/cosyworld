@@ -165,7 +165,7 @@ describe("the primary level card", () => {
     const help = pick(s, table.quest);
     expect(help).toMatchObject({ label: "Help Pip", tap: "Help Pip", action: { target: "moth" } });
     const [active] = playerQuestCards(act(s, { key: help.action.key }));
-    expect(questCaption(active)).toBe("Help Pip get the lamp");
+    expect(questCaption(active)).toBe("Trade Lamp for Black cloth");
     expect(questCaption(active, true)).not.toMatch(/lamp/iu);
     expect(questCaption(active, false, null, () => false)).not.toMatch(/Pip|lamp/iu);
   });
