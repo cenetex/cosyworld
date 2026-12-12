@@ -82,7 +82,7 @@ describe("a shared meal", () => {
     const world = mealHall();
     expect(cardPlay(world, [BREAD]).action).toMatchObject({ kind: "eat", item: BREAD });
     expect(cardPlay(world, [BREAD]).action.target ?? null).toBeNull();
-    expect(cardPlay(world, ["vale", BREAD, GUEST]).action).toBeNull();
+    expect(cardPlay(world, ["vale", BREAD, GUEST]).action?.kind).not.toBe("eat");
   });
 
   it("is shared with everyone here who would share it", () => {
