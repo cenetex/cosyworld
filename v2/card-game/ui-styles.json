@@ -21,6 +21,7 @@
   "rules": [
     "#action-beat .action-beat-note[contenteditable=\"plaintext-only\"] { font-size: 16px; line-height: 1.4; max-height: min(12rem,24dvh); min-height: 1.4em; overflow-wrap: anywhere; overflow-y: auto; white-space: pre-wrap }",
     "#action-beat .minor-title { order: -3 }",
+    "#action-beat:has([data-wilderness-spread]) .action-beat-cards { display: none }",
     "#action-beat[data-card-tap] .action-beat-body { padding-bottom: calc(1rem+16px) }",
     "#card-actions button { background: #171920ee; border-radius: 24px; border: 1px solid #baa37c; color: #f2e3c4; flex: 0 0 auto; font: 15px/1.25 Georgia,serif; max-width: min(260px,85vw); min-height: 44px; padding: 8px 16px; white-space: normal }",
     "#card-actions button:hover { background: #3c3325 }",
@@ -445,7 +446,6 @@
     "body:has(#settings-screen[data-layout=\"tree\"][open]) :is(.top-actions,.top-actions button,.dialogue,.action-panel,#card-actions button) { border-radius: 0 }",
     "body:has(#settings-screen[open]) .settings-scene { animation: settings-scene 0.8s ease 1.2s both }",
     "body:has(#settings-screen[open]) .settings-veil { opacity: 1; transition: opacity 0.6s ease; visibility: visible }",
-    "body:has(dialog[data-wilderness-spread][open]) :is(.dialogue,.play-dock) { visibility: hidden }",
     "body:is([data-listener-reading-table=\"dealing\"],[data-listener-reading-table=\"choice\"]) #hand { --card-height: var(--listener-card-height) }",
     "body:is([data-listener-reading-table=\"dealing\"],[data-listener-reading-table=\"choice\"]):not(:has(#settings-screen[open])) .play-dock { inset: auto 0 max(11dvh,env(safe-area-inset-bottom)) 0; margin: 0; position: fixed }",
     "body:is([data-listener-reading-table],[data-dream-reading])>header,body[data-listener-reading-table] main>.dialogue { display: none }",

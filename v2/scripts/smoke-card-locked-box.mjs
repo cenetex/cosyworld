@@ -219,7 +219,7 @@ try {
         "Give Creon's Writ to the Gate Guard",
       );
       assert.equal(await lock.isDisabled(), true);
-      assert.equal(await lock.getAttribute("title"), await page.locator(".action-beat-text").textContent());
+      assert.equal(await lock.getAttribute("aria-description"), await page.locator(".action-beat-text").textContent());
       assert.equal(await page.locator("#selection-name").textContent(), "Closed box");
       assert.match(await page.locator("#play-readout").textContent(), /Give Creon's Writ to the Gate Guard/u);
       assert.doesNotMatch(await page.locator("#play-readout").textContent(), /Battlefield/u);
@@ -330,7 +330,7 @@ try {
       const action = page.locator("#card-actions button");
       assert.equal(await action.getAttribute("data-action"), canAccept ? "accept" : null);
       assert.equal(await action.isDisabled(), !canAccept);
-      assert.notEqual(await action.getAttribute("title"), "New card unlocked");
+      assert.notEqual(await action.getAttribute("aria-description"), "New card unlocked");
       const vale = page.locator('#hand [data-card="vale"]');
       await press(vale);
       await tally(1);
