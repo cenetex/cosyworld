@@ -5,7 +5,7 @@ import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
 import { levelTier, romanLevel } from "./rarity.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
 import { TAROT_BACK, TAROT_LOCKED_BACK, isLockedBox } from "./locked-box.mjs";
-import { levelCards, questCards, questCaption, questHeading, tarotBack } from "./quest-card.mjs";
+import { levelCards, playerQuestCards, questCaption, questHeading, tarotBack } from "./quest-card.mjs";
 import { MAX_RESOLVE } from "./combat-beats.mjs";
 import { imageUrl } from "./images.mjs";
 import { availableCards } from "./cards.mjs";
@@ -43,7 +43,7 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
   const tables = tableQuests(world, actor, availableCards(world).filter(known))
     .filter(({ quest }) => quest && !quest.completed);
   const quests = [...levelCards(world, actor).filter((card) => card.index !== withheldTarot),
-    ...notBehindOwners(questCards(world, actor), () => tables), ...tables.map(({ quest }) => quest)];
+    ...notBehindOwners(playerQuestCards(world, actor), () => tables), ...tables.map(({ quest }) => quest)];
   const visible = (id) => known(id) && !isLockedBox(world, id);
   const scene = (quest) => questSceneView(world, quest, visible);
   const choiceCount = record.spread.filter((slot, index) => index !== withheldTarot && slot.choice).length;

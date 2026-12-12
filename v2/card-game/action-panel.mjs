@@ -651,9 +651,12 @@ export function createActionPanel({
       row.append(reveal);
     }
     const picked = !rested && !coveredPick ? pickedQuest() : null;
+    // The owner is a larger tap target than the edge of a folded request.
+    const request = !picked && !rested && !closed && chosen.length === 1 &&
+      questEntry(`offer:${chosen[0]}`)?.quest;
     const questAction = pickedQuestAction(
-      picked,
-      picked ? legalActions(world) : [],
+      picked || (request?.offer && !request.shipCall ? request : null),
+      picked || request ? legalActions(world) : [],
       revision,
       abandonQuest,
     );
