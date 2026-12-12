@@ -390,6 +390,7 @@ for (const [width, motion] of [
   await shot("5-all-turned-done");
   if (width === 390 && motion === "reduce") {
     const original = page.viewportSize();
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
     for (const size of [{ width: 390, height: 688 }, { width: 320, height: 568 }]) {
       await page.setViewportSize(size);
       const problems = await page.evaluate(labelProblems, { root: "#hand", lines: 3 });
