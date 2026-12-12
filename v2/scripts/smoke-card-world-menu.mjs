@@ -14,6 +14,8 @@ import { createWorld, encodeSave } from "../card-game/world.mjs";
 // whoever you had there (owner, 2026-11-03). Each world's edge, and the
 // toolbar logo's glow, is the world's tier (world-level.mjs): the one played
 // from its state, another as this browser last saw it.
+const installUrl = "https://discord.com/oauth2/authorize?client_id=123456789012345678";
+const installText = "To create a new world, install the app on your Discord server.";
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
@@ -149,6 +151,7 @@ try {
         await page.addInitScript((cached) => {
           localStorage.setItem("cosyworld.world-tier", JSON.stringify(cached));
         }, state.cached);
+      await page.route("**/card-game/shared/discord", (route) => route.fulfill({ json: { installUrl } }));
       if (!state.worlds)
         await page.route("**/auth/account", (route) =>
           route.fulfill({ json: { authenticated: false } }),
@@ -190,6 +193,8 @@ try {
       if (!state.worlds) {
         await page.locator("#lobby-sign-in").waitFor();
         assert.match(await menu.innerText(), /Unranked/);
+        const install = menu.getByRole("link", { name: installText, exact: true });
+        assert.equal(await install.getAttribute("href"), installUrl);
         assert.equal(seen.slots, 0, `${name}: no world UI signed out`);
         assert.equal(seen.cast.length, 0);
         assert.equal(seen.newWorld, false);
@@ -317,12 +322,12 @@ try {
   await new Promise((resolve) => server.close(resolve));
 }
 
-// Opening either board, highlighting a score and selecting a character
-// must be read-only. Check both play bodies and the expired-link path.
+// Score rows never grant entry. Only /who links and active seats expose a
+// server name or a Play button, even when another room is resumed on load.
 async function checkManagedLobby(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" });
   page.setDefaultTimeout(10000);
-  const posts = [], errors = [];
+  const posts = [], reads = [], errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.route("**/auth/account", (route) => route.fulfill({
     json: { authenticated: true, user_id: "secret", account_revision: 0 },
@@ -331,32 +336,59 @@ async function checkManagedLobby(width, height) {
     name: ["Amber Heron", "Sable Swift", "Ivory Owl", "Golden Wren"][rank - 1],
     actor: ["rue", "ash", "vale", "mara"][rank - 1], level: 22 - rank, rank,
   }));
-  const expiresAt = Date.now() + 60000;
+  const room = { id: "room", seed: 1868, name: "Blue Lanterns", full: false };
+  const full = { id: "full", seed: 2789, name: "The Kitchen", full: true };
+  const second = { id: "second", seed: 3877, name: "Cloud Garden", full: false };
+  const expiresAt = Date.now() + 86400000;
   const data = {
     global: { top, you: { rank: 12, name: "Quiet Fox", actor: "vale", level: 4 } },
-    worlds: { top: [{ rank: 1, seed: 1868, level: 44 }], you: { rank: 1, seed: 1868, level: 44 } },
-    unlocked: ["vale", "rue"], solo: null, seats: [{ id: "room", actor: "rue", seed: 1868, expiresAt }],
+    worlds: { top: [room, full, second].map(({ seed }, i) =>
+      ({ rank: i + 1, seed, level: 44 - i })), you: null },
+    unlocked: ["vale", "rue"], solo: null, seats: [], installUrl,
   };
   await page.route(/\/card-game\/shared\/lobby(?:\?.*)?$/, (route) => {
-    if (route.request().method() === "GET")
-      return route.fulfill({ json: { ...data, now: Date.now() } });
+    if (route.request().method() === "GET") {
+      const link = new URL(route.request().url()).searchParams.get("world");
+      reads.push(link);
+      const servers = [room, full, second].filter((s) =>
+        s.id === link || data.seats.some((seat) => s.id === seat.id));
+      return route.fulfill({ json: { ...data, servers, now: Date.now() } });
+    }
     const body = route.request().postDataJSON();
     posts.push(body);
-    const id = body.mode === "solo" ? "solo" : "room";
+    const id = body.mode === "solo" ? "solo" : body.world;
+    if (id === room.id) {
+      data.seats = [{ id, actor: "rue", seed: room.seed, expiresAt }];
+      data.worlds.you = data.worlds.top[0];
+      room.full = true;
+    }
     return route.fulfill({ json: { id, actor: "rue", mode: body.mode } });
   });
   await page.route("**/card-game/shared/worlds", (route) => route.fulfill({
     json: { worlds: [{ id: "room", mode: "worlds", owner: true, actor: "rue" }] },
   }));
-  await page.route(/\/card-game\/shared\/worlds\/(room|solo|expired)(?:\/command)?$/, (route) => {
+  await page.route(/\/card-game\/shared\/worlds\/(room|solo|second|full|expired)(?:\/command)?$/, (route) => {
     const id = new URL(route.request().url()).pathname.split("/")[4];
     const mode = id === "solo" ? "solo" : "worlds";
-    return route.fulfill({json: id === "expired"
+    const seated = id === "solo" || data.seats.some((seat) => seat.id === id);
+    return route.fulfill({json: !seated
       ? { id, mode, actor: null, now: Date.now(), expiresAt: null }
       : { ...snapshot(), id, mode, expiresAt, owner: false }});
   });
   await page.goto(origin);
   const menu = page.locator("#world-menu");
+  const play = menu.locator("#lobby-play");
+  const server = menu.getByLabel("Discord server", { exact: true });
+  const choices = menu.getByLabel("Character for Worlds");
+  const worlds = menu.locator('#lobby-worlds[aria-pressed="true"]');
+  const openLink = async (id) => {
+    await page.goto(origin + "/?world=" + id);
+    await worlds.waitFor();
+    assert.equal(reads.at(-1), id);
+    assert.equal(await menu.locator(".seat-open, #shared-worlds-button").count(), 0);
+    assert.equal(await menu.locator(".lobby-install").getAttribute("href"), installUrl);
+    assert.doesNotMatch(await menu.locator(".lobby-board").innerText(), /Blue Lanterns|Kitchen|Cloud Garden/);
+  };
   await page.locator("#toolbar-menu-button").click();
   await menu.locator(".lobby-score").first().waitFor();
   assert.equal(await menu.locator(".lobby-score").count(), 5);
@@ -366,30 +398,48 @@ async function checkManagedLobby(width, height) {
   assert.equal(await menu.locator(".world-slot, .seat-open, #shared-worlds-button").count(), 0);
   await menu.locator(".lobby-score").first().click();
   await page.locator("#lobby-worlds").click();
-  assert.equal(await menu.locator(".lobby-score").count(), 1);
-  assert.match(await menu.innerText(), /24h seat ends/);
+  assert.equal(await menu.locator(".lobby-score").count(), 3);
+  await menu.locator(".lobby-score").first().click();
+  assert.equal(await play.count(), 0);
+  assert.match(await menu.innerText(), /\/who/);
+  assert.doesNotMatch(await menu.innerText(), /Blue Lanterns|Kitchen|Cloud Garden/);
+  assert.equal(await menu.locator(".lobby-install").innerText(), installText);
   await menu.screenshot({ path: "output/card-lobby-worlds-" + width + ".png" });
-  const choices = menu.locator("select");
-  assert.deepEqual(await choices.locator("option").allTextContents(), ["Automatic character", "Vale", "Rue"]);
-  await choices.selectOption("vale");
-  assert.equal(await page.locator("#lobby-play").innerText(), "Join a world");
+  await openLink("full");
+  assert.match(await menu.innerText(), /The Kitchen/);
+  assert.match(await menu.innerText(), /is full/);
+  assert.equal(await play.count(), 0);
+  await openLink("room");
+  assert.match(await menu.innerText(), /Blue Lanterns/);
   assert.equal(await menu.evaluate((m) => m.scrollWidth <= m.clientWidth), true);
+  assert.deepEqual(await choices.locator("option").allTextContents(), ["Automatic character", "Vale", "Rue"]);
+  await menu.screenshot({ path: "output/card-lobby-discord-" + width + ".png" });
   await choices.selectOption("rue");
   assert.deepEqual(posts, []);
-  await page.locator("#lobby-play").click();
+  await play.click();
   await page.waitForURL(origin + "/?world=room");
-  assert.deepEqual(posts, [{ mode: "worlds", avatar: "rue" }]);
+  assert.deepEqual(posts, [{ mode: "worlds", world: "room", avatar: "rue" }]);
   await page.locator("#toolbar-menu-button").click();
-  await page.locator('#lobby-worlds[aria-pressed="true"]').waitFor();
+  await worlds.waitFor();
+  assert.equal(await choices.count(), 0);
+  assert.equal(await play.innerText(), "Resume as Rue");
+  assert.match(await menu.innerText(), /24h seat ends/);
+  await play.click();
+  assert.equal(await menu.isVisible(), false);
+  await page.locator("#toolbar-menu-button").click();
   await page.locator("#lobby-global").click();
-  await page.locator("#lobby-play").click();
+  await play.click();
   await page.waitForURL(origin + "/?world=solo");
   assert.deepEqual(posts[1], { mode: "solo" });
   await page.locator("#toolbar-menu-button").waitFor();
-  await page.goto(origin + "/?world=expired");
-  await page.locator('#lobby-worlds[aria-pressed="true"]').waitFor();
-  assert.equal(await menu.locator(".seat-open, #shared-worlds-button").count(), 0);
-  assert.match(await menu.innerText(), /seat is unavailable/);
+  await openLink("expired");
+  assert.match(await menu.innerText(), /unavailable/);
+  assert.equal(await play.count(), 0, "stale links never open a different room");
+  await server.selectOption("room");
+  assert.equal(await play.innerText(), "Resume as Rue");
+  await openLink("second");
+  assert.equal(await server.inputValue(), "second");
+  assert.deepEqual(await choices.locator("option").allTextContents(), ["Automatic character", "Vale"]);
   assert.equal(posts.length, 2);
   assert.deepEqual(errors, []);
   await page.close();
