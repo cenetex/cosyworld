@@ -44,6 +44,7 @@ function breadAndListener() {
   t.give("greek-wine-skin", `${ACHARNIANS}-first`);
 
   t.s.actors.vale.arcana = { proved: [], did: [], calls: 3, dreamt: true };
+  delete t.s.actors.vale.levelQuest;
   const room = t.s.actors[LISTENER].place;
   at(t, room)
     .act("talk", { target: LISTENER })
