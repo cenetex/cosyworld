@@ -109,6 +109,11 @@ body[data-hand-expanded="true"] #hand {
     --card-height: clamp(176px, 24dvh, 224px);
   }
 }
+@media (max-width: 700px) {
+  body[data-hand-expanded="true"] #hand.showing-pack {
+    --fan-overlap: calc(var(--card-height) * 0.04);
+  }
+}
 body[data-hand-expanded="true"] .stage:not([data-combat="true"]) .cast[data-count] {
   --cast-bottom: var(--dock-height);
 }
