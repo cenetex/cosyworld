@@ -26,7 +26,7 @@ Once a resident trusts you, you can choose work. To help a resident directly, yo
 
 - **People** may need an item, an introduction, company on a journey or several things laid together.
 - **Items** may need a trip home. Carry the item to the place on its card.
-- **Places** may need a missing item. Lay it down where it belongs. When no other work is available, a place can ask you to leave and find your way back. Return on foot. Each place counts once per level for this trip.
+- **Places** may need a missing item. Lay it down where it belongs. When no other work is available, a place can ask you to **go somewhere new and return**. Take the request, then visit a place your traveler has never been. You can pass through familiar places along the way. Once the card changes from **Explore** to **Return**, walk back to the place that asked. Each starting place counts once per level.
 
 A seal goes to the traveler who chose the request and did the work. Gathering supplies along the way earns no extra seals. If two travelers choose the same request and one finishes it, the other can choose again. A resident can also solve a problem without either traveler earning credit.
 

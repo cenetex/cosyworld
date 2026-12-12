@@ -21,6 +21,24 @@ export function walkTargets(s, actor) {
   });
 }
 
+export function explorationStep(s, actor, source, legal = null) {
+  const player = s.actors[actor], start = player.place;
+  const visited = new Set([...player.visited, source]);
+  const first = new Map([[start, null]]), queue = [start];
+  for (const here of queue) {
+    const world = here === start ? s :
+      { ...s, actors: { ...s.actors, [actor]: { ...player, place: here } } };
+    for (const to of walkTargets(world, actor)) {
+      if (first.has(to) || (here === start && legal && !legal.has(to))) continue;
+      const step = first.get(here) ?? to;
+      first.set(to, step);
+      if (visited.has(to)) queue.push(to);
+      else if (routeBetween(s, to, source, actor)) return step;
+    }
+  }
+  return null;
+}
+
 // Check only when offering new help. A journey can outlast the trust that opened it.
 export function hasResidentTrust(s, actor = currentActor(s)) {
   return Object.keys(s.actors).some(id =>
@@ -71,7 +89,7 @@ export function sourceOffers(s, actor = currentActor(s)) {
       if (route(here, at) && route(at, here)) add("place", here, place.want);
     }
   }
-  if (!offers.some((o) => o.kind === "place") && walkTargets(s, actor).some(to => route(to, here)))
+  if (!offers.some((o) => o.kind === "place") && explorationStep(s, actor, here))
     add("route", here, newWant("place", here, s.turn));
   return offers;
 }

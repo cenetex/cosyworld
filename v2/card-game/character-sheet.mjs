@@ -57,7 +57,10 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
     .map(({ level, receipts }) => ({
       level,
       entries: receipts.map(receipt => ({
-        text: label(receipt.source, "Request"), turn: receipt.turn,
+        text: receipt.discovery && known(receipt.discovery) && known(receipt.source)
+          ? caption(`I visited ${nameOf(receipt.discovery)} and returned to ${nameOf(receipt.source)}.`)
+          : label(receipt.source, "Request"),
+        turn: receipt.turn,
         place: receipt.source === receipt.place ? "" : label(receipt.place, ""),
         ...reading(receiptMinor(receipt)),
       })),

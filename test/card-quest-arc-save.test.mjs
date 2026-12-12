@@ -9,7 +9,7 @@ import { act, legal, reload } from "./helpers/play.mjs";
 const yard = "behind-station";
 const walk = target => ({ kind: "move", target, item: null });
 const help = target => ({ kind: "assist", target });
-const journey = [help("oil"), walk("station"), help("station"), walk(yard), walk("station")];
+const journey = [help("oil"), walk("station"), help("station"), walk(yard), walk("station"), walk("pond"), walk("station")];
 function start() {
   const s = createWorld({ opening: false, seed: 17 });
   s.actors.vale.place = yard;
@@ -17,6 +17,8 @@ function start() {
   s.actors.moth.trust.vale = 1;
   s.actors.vale.arcana = { proved: [], did: [], questCount: 1, readings: 0 };
   s.items.oil.holder = "vale";
+  s.items.lamp.holder = "vale";
+  s.actors.vale.heldItem = "lamp";
   return s;
 }
 
@@ -38,6 +40,7 @@ describe("a saved personal level", () => {
       expect(world.actors.vale.levelQuest).toEqual(solo.actors.vale.levelQuest);
       expect(arcanaLevel(world, "vale")).toBe(1);
     }
+    expect(levelQuest(world).receipts[1].discovery).toBe("pond");
     expect(levelQuest(world)).toMatchObject({ phase: "rest", pendingRest: true, seals: 2 });
     expect(world.actors.vale.arcana.questCount).toBe(3);
   }, 60_000);
@@ -51,6 +54,9 @@ describe("a saved personal level", () => {
       r => { r.phase = "helping"; },
       r => { r.earnedLevel++; },
       r => { r.earned.pop(); },
+      r => { r.receipts[1].discovery = "station"; },
+      r => { r.receipts[1].discovery = "greek-harbor"; },
+      r => { r.receipts[0].discovery = "pond"; },
       r => { r.receipts[1].eventId = r.receipts[0].eventId; },
       r => { r.receipts[0].actor = "mara"; },
       r => { r.receipts[0].start = "pond"; },

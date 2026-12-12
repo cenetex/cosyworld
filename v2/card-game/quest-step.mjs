@@ -58,7 +58,7 @@ function sharesMeal(world, action, companion) {
 export function questStep(world, quest, covered, legal = legalActions(world)) {
   if (!questVisible(world, quest)) return null;
   const { actor, kind, target, step } = quest;
-  if (quest.phase) {
+  if (quest.phase || (quest.assisting && quest.returnTrip)) {
     if (quest.pendingTarot || (quest.pendingRest && quest.atGoal)) return null;
     if (covered && target) return { reason: NOT_FOUND[kind] ?? NOT_FOUND.item };
     return questPlan(world, actor, legal);
@@ -162,7 +162,7 @@ export function questStep(world, quest, covered, legal = legalActions(world)) {
 }
 
 export function questGuidance(world, quest, legal, known = () => true) {
-  if (!quest?.phase || quest.pendingTarot) return null;
+  if ((!quest?.phase && !(quest?.assisting && quest.returnTrip)) || quest.pendingTarot) return null;
   const plan = questStep(world, quest, false, legal);
   const action = plan?.action && legal.find(a => a.actor === quest.actor && a.key === plan.action.key);
   const visible = action && [action.target, action.item, action.destination, action.receive]

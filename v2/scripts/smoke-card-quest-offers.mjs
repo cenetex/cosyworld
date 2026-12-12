@@ -659,14 +659,13 @@ try {
     }
 
     {
-      let world = structuredClone(greekErrands().decree);
+      let world = structuredClone(greekErrands().opened);
       world.actors.vale.place = "attic";
       world.actors.vale.visited = [...new Set([...world.actors.vale.visited, "attic"])];
       for (const sleep of [false, true])
         world = play(world, legalActions(world).find(a => a.kind === "wait" && !a.guards && Boolean(a.sleep) === sleep)).state;
       assert.equal(levelOf(world, "vale"), 1);
       world.actors.vale.place = "greek-palace";
-      world.actors.vale.visited.push("greek-palace");
       world.items["greek-figs"].holder = "greek-palace";
       world = play(world, legalActions(world).find((a) => a.kind === "wait" && !a.sleep && !a.guards)).state;
       const t = await open("quest-offers-place", world);
@@ -720,7 +719,7 @@ try {
       assert.equal(met.log.filter((e) => e.verb === "want_met" && e.actorId === "vale" && e.ownerId === gate).length, 1);
       const next = await card.getAttribute("aria-label");
       assert.doesNotMatch(next, /figs/iu, "the completed placement leaves its owner");
-      assert.match(next, /Leave and find your way back to The Hillside Sanctuary/u,
+      assert.match(next, /Go somewhere new and return to The Hillside Sanctuary/u,
         "a separate return walk can fill the remaining level II seal");
       assert.equal(await fold.count(), 1);
       assert.equal(met.actors.vale.levelQuest.assist, undefined);

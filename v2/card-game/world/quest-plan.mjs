@@ -6,7 +6,7 @@ import { canBorrowPondLamp, owedPondLamp } from "../pond-lamp-loan.mjs";
 import { toldWant } from "../talk-quest.mjs";
 import { heldOf, holdsAsWanted, layItemCopies, matchesWantedItem, missingLayItems, tradePayment, wantedItems } from "../want.mjs";
 import { nameOf, theName, things } from "./catalog.mjs";
-import { hasResidentTrust } from "./assist-offers.mjs";
+import { explorationStep, hasResidentTrust } from "./assist-offers.mjs";
 import { rootHolder } from "./items.mjs";
 import { levelQuest } from "./level-quest.mjs";
 import { stepGoal } from "./lock-goals.mjs";
@@ -64,13 +64,20 @@ export function questPlan(s, actor, actions) {
       : speak() || advice("Try another place. Your seals are safe.");
   }
   if (level.pendingRest) return level.atGoal ? null : destination(level.root.target);
-  const want = stepGoal(s, level.assist?.want ?? level.root, actor);
-  const { kind, target, step } = want;
-  if (level.assist?.kind === "route" && target === here) {
-    const out = pick("move", a => !a.item && routeBetween(s, a.target, here, actor));
-    return out ? advice(`Walk to ${nameOf(out.target)}, then come back.`, out) : roadClosed();
+  if (level.assist?.kind === "route") {
+    const { source, discovery } = level.assist;
+    if (discovery) return destination(source);
+    const walks = legal.filter(a => a.kind === "move" && !a.item);
+    const step = explorationStep(s, actor, source, new Set(walks.map(a => a.target)));
+    const out = walks.find(a => a.target === step);
+    if (!out) return advice("Look for a new path or set this request aside.");
+    return advice(me.visited.includes(step)
+      ? `Go through ${nameOf(step)} to find somewhere new.`
+      : `Visit ${nameOf(step)}, then return.`, out);
   }
 
+  const want = stepGoal(s, level.assist?.want ?? level.root, actor);
+  const { kind, target, step } = want;
   const protectedByQuest = item => reservedItem(s, item) || things[item]?.office ||
     (item === "lamp" && owedPondLamp(s)?.borrower === actor) ||
     [want, ...heldOf(me)].some(w => matchesWantedItem(w, item) || w.step?.items?.some(id =>

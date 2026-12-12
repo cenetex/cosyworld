@@ -179,7 +179,10 @@ export function settleLevelQuest(before, s, actor, api, action) {
   const assist = current.assist;
   if (assist) {
     const { kind, want } = assist;
-    const returning = kind === "route" && action.kind === "move";
+    if (kind === "route" && !assist.discovery && moved && action.actor === actor &&
+        a.place !== assist.source && !before.actors[actor].visited.includes(a.place) && a.visited.includes(a.place))
+      record.assist.discovery = a.place;
+    const returning = kind === "route" && assist.discovery && action.kind === "move";
     const carrying = kind === "item" && ["move", "accompany"].includes(action.kind) &&
       rootHolder(before, assist.source) === actor && rootHolder(s, assist.source) === actor;
     if (moved && action.actor === actor && (returning || carrying) && questMet(s, actor, want)) {
@@ -224,7 +227,8 @@ function validReceipts(s, actor, receipts, count, until = s.revision) {
   const seen = new Set();
   let revision = 0, turn = 0;
   for (const r of receipts) {
-    if (!r || Object.keys(r).length !== (r.use === undefined ? 10 : 11) || r.actor !== actor ||
+    if (!r || r.actor !== actor ||
+        Object.keys(r).length !== 10 + Number(r.use !== undefined) + Number(r.discovery !== undefined) ||
         (r.use !== undefined && (r.kind !== "avatar" ||
           !(r.want?.step?.verb === "lay" && ["first", "shared"].includes(r.use) ||
             r.want?.step?.verb === "give" && ["first", "trade"].includes(r.use)))) ||
@@ -257,7 +261,7 @@ function validArc(s, actor, record) {
       receipts.some((r, i) => r.terms !== earned[i] || r.turn <= record.since)) return false;
   if (assist !== undefined) {
     if (phase !== "helping" || !assist || typeof record.start !== "string" || !Object.hasOwn(places, record.start) ||
-        Object.keys(assist).length !== 3 || !validSource(s, actor, assist) ||
+        !validAssist(s, actor, assist) ||
         earned.includes(questTerms(assist.want)) ||
         (assist.kind === "route" && (assist.want.target !== assist.source || record.start !== assist.source))) return false;
   } else if (record.start !== undefined) return false;
@@ -303,13 +307,20 @@ export function validLevelQuest(s, actor) {
       seals !== record.level - 1 || (record.target !== a.place && !restsAt(actor, record.target)))) return false;
   const assist = record.assist;
   if (assist === undefined) return true;
-  return Boolean(assist && seals < record.level - 1 && Object.keys(assist).length === 3 &&
-    validSource(s, actor, assist) && !record.earned.includes(questTerms(assist.want)));
+  return Boolean(assist && seals < record.level - 1 && validAssist(s, actor, assist) &&
+    !record.earned.includes(questTerms(assist.want)));
+}
+
+function validAssist(s, actor, assist) {
+  return Object.keys(assist).length === 3 + Number(assist.discovery !== undefined) &&
+    validSource(s, actor, assist);
 }
 
 function validSource(s, actor, assist) {
   const { source, kind, want } = assist;
   if (typeof source !== "string" || !validQuest(s, actor, want)) return false;
+  if (assist.discovery !== undefined && (kind !== "route" || assist.discovery === source ||
+      !s.actors[actor].visited?.includes(assist.discovery))) return false;
   const type = kind === "avatar" ? "resident" : kind === "route" ? "place" : kind;
   if (want.from !== offerId(type, source)) return false;
   if (kind === "avatar") return Object.hasOwn(s.actors, source) && !humanAvatar(source);

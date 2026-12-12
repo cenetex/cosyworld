@@ -97,6 +97,8 @@ describe("assist sources", () => {
       source: "station", want: { kind: "place", target: "station", from: "quest:place:station" },
     }]);
     expect(sourceOffers(s, "moth")).toEqual([]);
+    s.actors.vale.visited.push("behind-station");
+    expect(sourceOffers(s).some(o => o.kind === "route")).toBe(false);
     s.actors.vale.place = "pond";
     expect(legalActions(s).some(a => a.kind === "move" && a.target === "station")).toBe(true);
     expect(sourceOffers(s).some(o => o.kind === "route")).toBe(false);
