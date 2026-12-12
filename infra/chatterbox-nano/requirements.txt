@@ -7,6 +7,7 @@ librosa==0.11.0
 numpy==1.26.4
 omegaconf==2.4.0
 pykakasi==2.3.0
+python-dateutil==2.9.0.post0
 pyloudnorm==0.2.0
 resemble-perth @ git+https://github.com/resemble-ai/Perth.git@ff1c8ac55a976971245cdd53c18d6131ca00d993
 s3tokenizer==0.3.0
