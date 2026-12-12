@@ -108,6 +108,8 @@ body[data-hand-expanded="true"] #hand {
   body[data-hand-expanded="true"] #hand {
     --card-height: clamp(176px, 24dvh, 224px);
   }
+}
+@media (max-width: 700px) {
   body[data-hand-expanded="true"] #hand.showing-pack {
     --fan-overlap: calc(var(--card-height) * 0.04);
   }
