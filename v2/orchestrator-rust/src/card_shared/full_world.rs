@@ -67,7 +67,7 @@ impl World {
             game: result["world"].clone(),
             claimed: [0; 8],
             present: [0; 8],
-            pack: Some(super::super::content::current().into()),
+            pack: Some(super::content::current().into()),
         })
     }
     pub fn room(&self, a: usize) -> Result<&str> {
