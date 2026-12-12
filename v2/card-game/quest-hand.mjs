@@ -3,9 +3,8 @@ import { questEntryKey } from "./card-entry.mjs";
 import { imageUrl } from "./images.mjs";
 import { LOCKED_BACK } from "./locked-box.mjs";
 import { tableHolder } from "./mystery-view.mjs";
-import { recalled } from "./quest-recall.mjs";
 import { isQuestId, ownerCard, offerWords, questTier } from "./quest-card.mjs";
-import { questFor, toldWant, revealed, entityActive, people, places, knowsFact, placeFactId, questFactId, callTeller, ownerWant } from "./rules.mjs";
+import { questFor, toldWant, revealed, entityActive, people, places, knowsFact, placeFactId, questFactId, callTeller, ownerWant, recalled } from "./rules.mjs";
 
 export function tableQuest(world, viewer, owner) {
   const want = ownerWant(world, owner),

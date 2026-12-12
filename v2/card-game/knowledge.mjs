@@ -212,6 +212,7 @@ export function witnessKnowledge(
   if (
     !world.knowledge ||
     entry.generated ||
+    entry.levelUp ||
     (entry.kind !== "action" && !entry.consequence) ||
     (!newsVerbs.has(entry.verb) && !entry.consequence) ||
     !validFactText(entry.text) ||

@@ -12,11 +12,14 @@ import {
 import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
 import {
   KNOWLEDGE_FACT_LIMIT,
+  questFactId,
   witnessKnowledge,
 } from "../v2/card-game/knowledge.mjs";
 import { learnTold, questOwners } from "../v2/card-game/quest-learn.mjs";
 import { toldWant } from "../v2/card-game/talk-quest.mjs";
 import { heldOf, newWant } from "../v2/card-game/want.mjs";
+import { recalled } from "../v2/card-game/quest-recall.mjs";
+import { ownerWant } from "../v2/card-game/quest-call.mjs";
 import { recordOf } from "../v2/card-game/world/arcana-record.mjs";
 import { currentSharedEngine } from "./fixtures/shared-engine.mjs";
 
@@ -250,7 +253,7 @@ describe("saves that kept a heard map", () => {
   });
 });
 
-describe("worlds from rules 195 keep a taken quest and complete it by owner", () => {
+describe("worlds from rules 195 remember a taken quest and complete it by owner", () => {
   const taken = (old) => {
     const { createWorld: create, legalActions, play } = old.rules;
     let w = create();
@@ -281,7 +284,8 @@ describe("worlds from rules 195 keep a taken quest and complete it by owner", ()
 
   it("loads the quest and carries the earlier favor into quest progress", () => {
     const s = decodeSave(JSON.stringify(taken(engine(195))));
-    expect(heldOf(s.actors.vale).map((w) => w.from)).toEqual(["quest:from:moth"]);
+    expect(heldOf(s.actors.vale)).toEqual([]);
+    expect(recalled(s, "vale").at(-1)).toBe(questFactId("moth", ownerWant(s, "moth")));
     expect(recordOf(s, "vale")).toMatchObject({ calls: 1, callers: ["keeper"] });
     gave(move(s, lamp(s), s.revision).state);
   });

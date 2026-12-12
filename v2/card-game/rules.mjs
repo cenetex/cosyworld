@@ -180,6 +180,7 @@ export { transportScenery } from "./pack-transport.mjs";
 export { owedPondLamp } from "./pond-lamp-loan.mjs";
 export { callTeller, ownerWant } from "./quest-call.mjs";
 export { learnTold, questText } from "./quest-learn.mjs";
+export { recalled } from "./quest-recall.mjs";
 export { RADIO_ITEM, radioAudible } from "./radio-item.mjs";
 export {
   THOUGHT_GAP,

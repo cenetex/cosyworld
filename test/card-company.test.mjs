@@ -264,7 +264,7 @@ describe("independent residents", () => {
 });
 
 describe("escort requests and gates", () => {
-  it("does not move a resident on learning or accepting their escort request", () => {
+  it("does not move a resident on learning their escort request", () => {
     let state = world();
     state.actors[ANN].want = {
       kind: "place",
@@ -274,14 +274,11 @@ describe("escort requests and gates", () => {
     };
     state = step(state, "talk", { target: ANN });
     atBoth(state, ANN, "co-a");
-    state = step(state, "accept", { target: ANN });
-    atBoth(state, ANN, "co-a");
-    expect(state.actors.vale.want).toMatchObject({ from: `quest:from:${ANN}` });
+    expect(legalActions(state).some((a) => a.kind === "accept")).toBe(false);
     expectNoBinding(state);
     state = invite(state, ANN, "co-b");
     state = invite(state, ANN, "co-c");
     atBoth(state, ANN, "co-c");
-    expect(state.actors.vale.want?.from).not.toBe(`quest:from:${ANN}`);
   });
 
   it("accepts a trip at zero trust when it fulfills the resident's want", () => {
