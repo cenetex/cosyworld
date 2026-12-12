@@ -93,8 +93,7 @@ export function createHandDock({
     });
     return { shown, narrow };
   }
-  // Leave enough room for a name before the hand starts scrolling.
-  // Oversized hands can still scroll.
+  // Keep names readable and let oversized hands scroll.
   function fitRestingHand({ shown, narrow }) {
     const rootStyle = root.style;
     if (!wideLayout.matches || !shown.length) {
@@ -136,7 +135,6 @@ export function createHandDock({
     else if (hand.dataset.fade !== fade.join(" "))
       hand.dataset.fade = fade.join(" ");
   }
-  // Fade only the hand's edges that hide more cards.
   function updateHandEdges() {
     const row = fanHand();
     fitRestingHand(row);

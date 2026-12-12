@@ -2224,8 +2224,7 @@ function renderTable() {
           : [];
       if (!exits) leaving.length = 0;
       if (samePlace && !sceneChanged && folding.length) foldCards(folding, handExits(), reducedMotion.matches);
-      // A card gone from view falls from where it lay, while the hand
-      // redraws at once; a reveal keeps its card, so it never falls.
+      // Only departing cards fall. A reveal keeps its frame.
       if (swap) {
         const since = performance.now() - swap.at,
           { exits: steps, faceAt } = swapTiming(swap.left + leaving.length),
@@ -2253,10 +2252,7 @@ function renderTable() {
     const recipient = gift && handCard(gift.targetId)?.parentElement;
     handMotions.showRecipient(world, gift, recipient, { reduced: reducedMotion.matches, reset: resetArrival });
     $("hand").scrollLeft = stayed ? scroll : 0;
-    // A thing taken or received by the player's own play is in their hand
-    // at once: the row keeps its scroll, so the card would land out of view
-    // beside its new holder. Scrolled now, before the row's moves are
-    // measured, it slides from where it lay into view.
+    // Scroll the new card into view before measuring its slide from the previous holder.
     if (receivedCard) {
       revealHandCard(receivedCard, { instant: true });
       receivedCard = null;
@@ -2306,8 +2302,7 @@ function renderTable() {
     showQuests(opening || Boolean(handed));
     if (newOffer) $("discovery-announcement").textContent = `${newOffer.quest.caption}.`;
     if (turned) void turnCard(handCard(entryIdOf(turned)), { lid: imageUrl(TAROT_LOCKED_BACK, "card"), tier: "rare" });
-    // Every new place is measured before any card starts moving, so the
-    // row is laid out once rather than once per card.
+    // Measure all destinations before moving any cards so the browser lays out the row once.
     const moves = [];
     if (animate)
       for (const frame of $("hand").children) {
@@ -2398,10 +2393,8 @@ document.addEventListener("keydown", (e) => {
   if (action === "cancel_abandon") return actionPanel.cancelAbandon();
   if (action === "fold_hand") foldHand();
 });
-// A click outside the cards and dialogue folds the row, keeping the held
-// item but clearing targets: the action panel fades and the full dialogue card
-// is back. A tap on the dialogue steps its beat and leaves the
-// hand be, as do the toolbar, dialogs and buttons. Nothing else moves it.
+// Outside taps fold the row and clear targets while keeping the held item.
+// Dialogue, controls and dialogs handle their own taps.
 document.addEventListener("click", (e) => {
   const path = e.composedPath(),
     within = (selector) =>
@@ -2409,9 +2402,8 @@ document.addEventListener("click", (e) => {
         (element) => element instanceof Element && element.matches(selector),
       );
   if (rowCollapsed) {
-    // A folded row with a held item opens from any dock click; a resting
-    // hand opens from a card. A play leaves the row as it is, so its own
-    // button must not reopen it.
+    // A dock tap reopens a folded hand with a held item. Ignore the action that just played.
+    // A resting hand opens from a card.
     if (selected.length && within(".play-dock") && !within("#card-actions")) {
       rowCollapsed = false;
       render();
