@@ -543,6 +543,7 @@ pub(super) fn strategy(fact: &str) -> bool {
 /// 20 lines, with no assistant voice or echo. It must stay a command: "What
 /// you write is what you say aloud." did not work.
 pub(super) const SAY_ALOUD: &str = "Reply with only what you say aloud.";
+const NANO_DELIVERY: &str = "Say your line. If delivery matters, you can start with (I whisper.), (I sigh.), or (I laugh.).";
 pub(super) const FOLLOW_UP: &str =
     "You wait a moment. What do you add to what you just said? One short sentence.";
 
@@ -569,6 +570,18 @@ pub(super) fn messages(context: &Context, entity: &Entity) -> super::Prompt {
     } else {
         system(entity)
     };
+    if context.shared_voice_delivery
+        && entity.id != super::grounding::acting_avatar(context)
+        && kind(&entity.id, "avatar")
+        && super::expression::of(entity) == super::expression::Mode::Speech
+    {
+        if let Some(voice) = system.strip_suffix(SAY_ALOUD) {
+            system.truncate(voice.len());
+        } else {
+            system.push(' ');
+        }
+        system.push_str(NANO_DELIVERY);
+    }
     if context.elysium_introducer.as_deref() == Some(entity.id.as_str()) {
         system.push(' ');
         system.push_str(elysium::SELF_INTRODUCTION);
@@ -736,6 +749,21 @@ mod tests {
             .lead
             .starts_with("You are standing in Empty station."));
         assert!(!prompt.system.contains(SAY_ALOUD));
+    }
+
+    #[test]
+    fn shared_nano_residents_can_choose_one_delivery_cue() {
+        let mut c = talk();
+        let resident =
+            |context: &Context| messages(context, super::super::entity(context, "moth")).system;
+        assert!(!resident(&c).contains(NANO_DELIVERY));
+        c.shared_voice_delivery = true;
+        c.acting_avatar = Some("vale".into());
+        assert!(resident(&c).ends_with(NANO_DELIVERY));
+        assert!(!resident(&c).contains(SAY_ALOUD));
+        assert!(!messages(&c, super::super::entity(&c, "vale"))
+            .system
+            .contains(NANO_DELIVERY));
     }
 
     /// A provider whose replies take `delay(stem)` before they come back.

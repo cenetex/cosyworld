@@ -408,6 +408,8 @@ struct Reflection {
 struct Context {
     #[serde(skip)]
     acting_avatar: Option<String>,
+    #[serde(skip)]
+    shared_voice_delivery: bool,
     revision: u64,
     turn: u64,
     location: String,
@@ -1065,8 +1067,10 @@ pub(crate) async fn shared_lines_with_introduction(
     ids: &[String],
     models: &BTreeMap<String, String>,
     introduction: Option<&Introduction>,
+    voice_delivery: bool,
 ) -> Result<Value, String> {
-    let (context, settings) = shared_scene(scene, actor, ids)?;
+    let (mut context, settings) = shared_scene(scene, actor, ids)?;
+    context.shared_voice_delivery = voice_delivery;
     // Reflections follow in their own journal op (reflections::shared).
     let scene = complete_with_introduction(
         config,
@@ -1091,7 +1095,7 @@ async fn shared_lines(
     ids: &[String],
     models: &BTreeMap<String, String>,
 ) -> Result<Value, String> {
-    shared_lines_with_introduction(config, scene, actor, ids, models, None).await
+    shared_lines_with_introduction(config, scene, actor, ids, models, None, false).await
 }
 
 /// Generate a validated part with the speaker's configured model and fallback policy.

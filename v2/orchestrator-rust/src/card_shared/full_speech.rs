@@ -136,6 +136,7 @@ pub(super) async fn generate(
         &ids,
         &models,
         introduction,
+        state.nano_voice.is_some(),
     )
     .await?;
     parse(&value.to_string(), work, &ids)
