@@ -10,6 +10,7 @@ import {
   playText,
   restPlays,
 } from "../v2/card-game/cards.mjs";
+import { theName } from "../v2/card-game/combat-beats.mjs";
 import { packDefinitions } from "../v2/card-game/pack-registry.mjs";
 import { isArcanum } from "../v2/card-game/world/arcana.mjs";
 import {
@@ -180,8 +181,7 @@ describe("named card actions", () => {
     for (const id of ["oil", "cloth", "lamp"]) {
       const { actions, hint } = cardActions(world, [id]);
       expect(actions).toEqual([]);
-      expect(hint).toMatch(/this place to put it down/u);
-      expect(hint).not.toMatch(/Lamp|Bell|Oil|cloth/u);
+      expect(hint).toBe(`Vale holds ${theName(id)}.`);
       expect(kinds(world, [id, "station"])).toEqual(["drop"]);
     }
     expect(kinds(world, ["oil", "moth"])).toEqual(["give"]);
