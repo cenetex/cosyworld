@@ -29,8 +29,7 @@ const browser = await browserType.launch({
       ? process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
       : undefined,
 });
-const LAMP_ALONE =
-  "Pair with a person to give it, or this place to put it down.";
+const LAMP_HELD = "Vale holds the Lamp.";
 const meeting = () => {
   const s = createWorld({ seed: 2531 });
   s.actors.moth.place = s.actors.keeper.place = "station";
@@ -384,8 +383,8 @@ try {
     assert.equal(await card("vale").getAttribute("aria-pressed"), "false");
     assert.deepEqual(
       await labels(),
-      [LAMP_ALONE],
-      "quick reversals finish with the held Lamp alone, and its reason",
+      ["Stow"],
+      "quick reversals finish with the held Lamp alone, and its Stow",
     );
     // Wait for the existing media-query listeners as well as the new CSS.
     // WebKit can deliver the change after emulateMedia has returned.
@@ -680,33 +679,28 @@ try {
       for (const id of ["vale", "lamp"]) await selectCard(page, id);
       await page.locator('#action-beat[data-card-tap]').waitFor();
       assert.equal(await reason.count(), 1);
-      assert.equal(await actionLabel(reason), LAMP_ALONE);
-      assert.equal(await reason.getAttribute("aria-disabled"), "true");
-      assert.equal(await reason.evaluate((b) => b.disabled), false);
-      assert.equal(await page.locator(".action-beat-heading").isVisible(), true);
+      await page
+        .locator('#card-actions [data-stow="lamp"][data-revealing="false"]')
+        .waitFor();
+      assert.equal(await actionLabel(reason), "Stow");
+      assert.equal(await reason.textContent(), "Tap to stow");
+      assert.equal(await reason.getAttribute("data-stow"), "lamp");
+      assert.equal(
+        await page.locator(".action-beat-text").textContent(),
+        LAMP_HELD,
+        "a held thing with no play of its own says who holds it",
+      );
       await shot("no-play");
       await page.keyboard.press("Tab");
       assert.equal(
-        await page.evaluate(() => document.activeElement.dataset.blocked),
-        "hint",
-        "Tab from a card reaches the reason",
-      );
-      assert.equal(
-        await page.getByRole("button", { name: LAMP_ALONE, disabled: true }).count(),
-        1,
-        "the reason is announced as a dimmed button",
+        await page.evaluate(() => document.activeElement.dataset.stow),
+        "lamp",
+        "Tab from a card reaches Stow",
       );
       const turn = (await state()).turn;
       await page.keyboard.press("Enter");
-      await page.keyboard.press("Shift+Tab");
-      assert.equal(await focusedHandCard(page), "lamp");
-      await reason.click({ force: true });
-      await page.locator(".action-panel").click({ position: { x: 20, y: 20 } });
-      assert.equal((await state()).turn, turn, "a reason plays nothing");
-      assert.equal(await actionLabel(reason), LAMP_ALONE);
-      await page.keyboard.press("Escape");
-      await selectCard(page, "lamp");
-      assert.deepEqual(await chosen(), []);
+      assert.deepEqual(await chosen(), [], "Stow puts the Lamp away");
+      assert.equal((await state()).turn, turn, "Stow plays nothing");
       await selectCard(page, "moth");
       assert.deepEqual(await labels(), ["Talk"]);
       await page.locator('#card-actions [data-revealing="false"]').click();

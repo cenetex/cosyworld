@@ -427,7 +427,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
     if (meal) return result(meal);
     return result(
       use(id) || find("cut", id) || find("read", id),
-      "Pair with a person to give it, or this place to put it down.",
+      `${nameOf(currentActor(world))} holds ${theName(id)}.`,
     );
   }
   const item = cards.find((id) => things[id]);
