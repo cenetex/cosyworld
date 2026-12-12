@@ -5,6 +5,8 @@ import { currentSharedEngine } from "./fixtures/shared-engine.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { encodeSave } from "../v2/card-game/world.mjs";
 import { firstLoafCue, firstLoafFacts } from "../v2/card-game/world/first-loaf.mjs";
+import { playerQuestCards, questCaption } from "../v2/card-game/quest-card.mjs";
+import { cardPlay } from "../v2/card-game/cards.mjs";
 import { privateView } from "../v2/card-game/learning.mjs";
 import life from "../v2/card-game/world-life.json" with { type: "json" };
 
@@ -78,6 +80,16 @@ it("keeps a completed walk distinct from consent, even when the hosts help each 
   const homeAgain = run(invited, back);
   expect(homeAgain.firstLoaf.repair).toBeGreaterThan(homeAgain.firstLoaf.refusal);
   expect(cue(homeAgain)).toBe("Share Bread");
+  const blocked = run(homeAgain, [wait, wait, wait]);
+  expect(cardPlay(blocked, [bread]).action).toBeNull();
+  const stalled = playerQuestCards(blocked).find(q => q.ritual === "first-loaf");
+  expect(questCaption(stalled)).toMatch(/Dione.*Ismene.*won't eat together/);
+  expect(questCaption(stalled, false, null, id => id !== guest)).not.toContain("Ismene");
+  expect(blocked.items[bread].holder).toBe("vale");
+  const smaller = run(blocked, [walk(well), move(court), supper]);
+  expect(meal(smaller)).toEqual(expect.arrayContaining([baker, elder]));
+  expect(meal(smaller)).not.toContain(guest);
+  expect(smaller.firstLoaf.taught).toBeUndefined();
   const ate = run(homeAgain, [supper]);
   expect(meal(ate)).toEqual(expect.arrayContaining([guest, baker, elder]));
   expect(ate.firstLoaf.practice).toBeUndefined();
@@ -87,7 +99,7 @@ it("keeps a completed walk distinct from consent, even when the hosts help each 
   });
   expect(next.firstLoaf.taught.seq).toBeGreaterThan(next.firstLoaf.copied.seq);
   expect(meal(next)).toContain(guest);
-});
+}, 15000);
 
 it("requires a second witnessed exchange at the table after the earlier truce", () => {
   const s = run(greekStart(), [...quarrel, wait, ...there, talk(guest), ...back, supper]);

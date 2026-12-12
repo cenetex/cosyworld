@@ -105,7 +105,7 @@ export function playerQuestCards(world, actor = currentActor(world)) {
   if (cue) {
     const clash = cue.step.verb === "eat" && mealConflict(world, actor, cue.target);
     const next = clash ? { ...cue, key: cue.key + ":clash", owner: clash[0], kind: "person", target: clash[0],
-      label: "Supper waits", step: { verb: "talk" } } : cue;
+      label: "Supper waits", clash: true, model: clash[1], item: cue.target, step: { verb: "talk" } } : cue;
     cards.unshift({ ...next, actor, index: -1, ritual: "first-loaf" });
   }
   return cards;
@@ -325,6 +325,8 @@ export function questCaption(
   known = () => true,
 ) {
   if (quest.ritual === "first-loaf" && !covered && loafKnown(quest, known) && (!quest.item || known(quest.item))) {
+    if (quest.clash && known(quest.model))
+      return `${nameOf(quest.target)} and ${nameOf(quest.model)} won't eat together.`;
     const source = quest.model && known(quest.model) ? ` · from ${nameOf(quest.model)}` : "";
     return quest.label + source;
   }
@@ -441,7 +443,7 @@ export function questDetail(quest, known = () => true) {
 
 export function questLabel(quest, near, caption, known = () => true) {
   if (quest.ritual === "first-loaf") {
-    const who = quest.kind === "person" && known(quest.target) ? ` · ${nameOf(quest.target)}` : "";
+    const who = !quest.clash && quest.kind === "person" && known(quest.target) ? ` · ${nameOf(quest.target)}` : "";
     return `First Loaf${who} · ${caption}`;
   }
   if (quest.face === "offered") return quest.ready ? `${quest.heading} from the Listener` : "View the Listener's card offer";
