@@ -664,13 +664,15 @@ describe("incompatible histories become playable branches", () => {
   );
 
   it.each([
-    ["aeschylus", "greek-argos-tomb", "greek-antigone-grave-honey", "hearing"],
-    ["sophocles", "greek-mycenae-palace", "greek-ash-urn", "hearing"],
-    ["euripides", "greek-argive-farm", "greek-agora-cheese", "hearing"],
-    ["euripides", "greek-argive-farm", "greek-agora-cheese", "refusal"],
+    ["aeschylus", "greek-argos-tomb", "greek-antigone-grave-honey", "orestes"],
+    ["aeschylus", "greek-argos-tomb", "greek-antigone-grave-honey", "electra"],
+    ["sophocles", "greek-mycenae-palace", "greek-ash-urn", "orestes"],
+    ["sophocles", "greek-mycenae-palace", "greek-ash-urn", "electra"],
+    ["euripides", "greek-argive-farm", "greek-agora-cheese", "orestes"],
+    ["euripides", "greek-argive-farm", "greek-agora-cheese", "electra"],
   ])(
-    "offers the %s Atreid scene at %s with %s and %s",
-    (branch, destination, evidence, response) => {
+    "records the %s Atreid gift at %s with %s given to %s",
+    (branch, destination, evidence, recipient) => {
       const crossroads = "greek-argolid-road";
       const yard = "greek-argive-jury";
       const yardPath = ["greek-argos-sanctuary", yard];
@@ -713,11 +715,18 @@ describe("incompatible histories become playable branches", () => {
         ...approach,
       );
       expect(rootHolder(world, evidence)).toBe("vale");
-      world = choose(
-        move(world, destination),
-        `greek-atreid-${branch}-${response}`,
-      );
-      expect(stateOf(world).choices["greek-atreid-response"]).toBe(response);
+      const offering = `greek-atreid-${branch}-${recipient}`;
+      world = reload(choose(move(world, destination), offering));
+      const { choices, flags, receipts } = stateOf(world);
+      expect(receipts[offering]).toBe(world.turn);
+      expect(choices["greek-atreid-offering"]).toBe(recipient);
+      const gift = world.log.findLast(e => e.actorId === "vale" && e.verb === "give");
+      expect(gift.targetId).toBe(`greek-${recipient}-aeschylus`);
+      expect(gift.text).not.toMatch(/revenge|refus|hearing|promise|vow/iu);
+      expect(choices["greek-atreid-response"]).toBeUndefined();
+      expect(flags["greek-atreid-hearing-promised"]).toBeUndefined();
+      expect(flags["greek-atreid-refusal-recorded"]).toBeUndefined();
+      expect(entityActive(world, "greek-story-aeschylus-agamemnon-object")).toBe(true);
       expect(rootHolder(world, evidence)).not.toBe("vale");
       if (kept.locked) expect(world.usedUp).toContain(evidence);
       else expect(world.items[evidence].holder).toBe(kept.home);
@@ -732,6 +741,43 @@ describe("incompatible histories become playable branches", () => {
         expect(world.items["greek-farmhouse-hearing-writ"]).toBeUndefined();
     },
   );
+
+  it("keeps the farmhouse meal at the table when the siblings travel", () => {
+    const world = createWorld({ opening: false, seed: 7 });
+    const item = "greek-agora-cheese", actor = "vale";
+    stateOf(world).flags["greek-atreid-heard-euripides"] = true;
+    world.items[item].holder = actor;
+    for (const target of ["greek-electra-aeschylus", "greek-orestes-aeschylus"]) {
+      world.actors[actor].place = world.actors[target].place = "greek-argive-farm";
+      expect(packGiveChoice(world, { actor, target, item })?.choiceId).toMatch(/^greek-atreid-euripides-/u);
+      world.actors[actor].place = world.actors[target].place = "greek-argive-jury";
+      expect(packGiveChoice(world, { actor, target, item })?.choiceId).toBeUndefined();
+    }
+  });
+
+  it.each([
+    ["euripides", "refusal", "greek-farmhouse-departure-loaf-supply"],
+    ["euripides", "hearing", "greek-argos-hear-tomb-witness"],
+    ["aeschylus", "refusal", "greek-electra-tomb-offering"],
+    ["aeschylus", "hearing", "greek-argos-hear-tomb-witness"],
+    ["sophocles", "refusal", "greek-mycenae-electra-watch-bread-supply"],
+    ["sophocles", "hearing", "greek-argos-hear-tomb-witness"],
+  ])("preserves the archived %s Atreid %s and its follow-up", (branch, response, followUp) => {
+    const world = createWorld({ opening: false, seed: 7 });
+    const state = stateOf(world), archived = `greek-atreid-${branch}-${response}`;
+    const flag = response === "refusal" ? "greek-atreid-refusal-recorded" : "greek-atreid-hearing-promised";
+    world.turn = world.revision = 3;
+    state.revision = 119;
+    state.receipts = { [`greek-hear-electra-${branch}`]: 1, [archived]: 2, [followUp]: 3 };
+    state.choices["greek-atreid-response"] = response;
+    state.flags[`greek-atreid-heard-${branch}`] = state.flags[flag] = true;
+    const loaded = reload(decodeSave(JSON.stringify(world)));
+    expect(packDefinition(PACK).choices.find(c => c.id === archived).archived).toBe(true);
+    expect(stateOf(loaded).receipts).toEqual(state.receipts);
+    expect(stateOf(loaded).choices).toEqual(state.choices);
+    expect(stateOf(loaded).flags).toEqual(state.flags);
+    expect(entityActive(loaded, "greek-story-aeschylus-agamemnon-object")).toBe(true);
+  });
 });
 
 it("evaluates branch, witness and custody conditions with unrelated pack and entity names", () => {

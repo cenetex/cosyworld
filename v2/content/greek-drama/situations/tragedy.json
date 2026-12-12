@@ -22,7 +22,13 @@
       "item": "greek-antigone-grave-honey",
       "at": "greek-argos-tomb",
       "requires": [
-        { "kind": "receipt", "choiceId": "greek-atreid-aeschylus-refusal" }
+        {
+          "kind": "any",
+          "conditions": [
+            { "kind": "receipt", "choiceId": "greek-atreid-aeschylus-electra" },
+            { "kind": "receipt", "choiceId": "greek-atreid-aeschylus-refusal" }
+          ]
+        }
       ]
     },
     "greek-argos-palace-honey-supply": {
@@ -151,6 +157,19 @@
       "effects": [
         { "kind": "retire_item", "item": "greek-antigone-grave-honey", "consume": true }
       ]
+    },
+    {
+      "id": "greek-electra-tomb-honey",
+      "subject": "greek-electra-aeschylus",
+      "at": "greek-argos-tomb",
+      "on": "talk",
+      "humanOnly": true,
+      "workId": "aeschylus-libation-bearers",
+      "text": "Electra points to a bee on the stone. “It found the last drop of honey.”",
+      "requires": [
+        { "kind": "receipt", "choiceId": "greek-atreid-aeschylus-electra" }
+      ],
+      "effects": [{ "kind": "trust", "level": 1 }]
     },
     {
       "id": "greek-electra-tomb-offering",

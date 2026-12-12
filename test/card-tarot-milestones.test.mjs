@@ -12,6 +12,7 @@ function traveler(id = "vale") {
 }
 
 function atLevel(world, level, id = "vale") {
+  delete world.actors[id].levelQuest;
   const record = world.actors[id].arcana;
   record.questCount = questThreshold(level);
   record.readings ??= 0;

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
+import { appeal, electra, orestes } from "../../test/fixtures/card-appeal.mjs";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
-import { createWorld, encodeSave } from "../card-game/world.mjs";
+import { createWorld, encodeSave, legalActions, play } from "../card-game/world.mjs";
+import { settleHeldItems } from "../card-game/held-item.mjs";
 import { learnTold } from "../card-game/quest-learn.mjs";
 import { availableCards } from "../card-game/cards.mjs";
 import { clearSelection, readyActionButton, selectCard, tapCard } from "./card-browser-helpers.mjs";
@@ -20,7 +22,127 @@ Object.assign(pond.actors.moth, { level: 9, xp: 36 });
 pond.actors.moth.trust.vale = 2;
 learnTold(pond, "moth", "vale");
 await mkdir(output, { recursive: true });
+
+async function personalReturn(name) {
+  const farm = "greek-argive-farm", yard = "greek-argive-jury", shore = "greek-argos-sanctuary";
+  const electra = "greek-electra-aeschylus", orestes = "greek-orestes-aeschylus";
+  const king = "greek-story-aeschylus-suppliant-women-first", cheese = "greek-agora-cheese";
+  const recipient = name === "Electra" ? electra : orestes;
+  const suffix = name === "Electra" ? "" : "-orestes";
+  const gift = `I gave ${name} the Cheese.`;
+  let s = createWorld({ seed: 7 });
+  s.crossings["pond-greek-harbor"].discovered = true;
+  s.actors.vale.place = farm;
+  s.actors.vale.visited.push("pond", "greek-harbor", yard, farm);
+  s.actors.vale.arcana = { proved: [], did: [], questCount: 1, readings: 0 };
+  for (const id of [electra, orestes, king]) s.actors[id].trust.vale = 2;
+  s.items[cheese].holder = "vale";
+  settleHeldItems(s);
+  function take(kind, target, extra = () => true) {
+    const action = legalActions(s).find(a => a.kind === kind && (!target || a.target === target) && extra(a));
+    assert.ok(action, `${kind} ${target}`);
+    const result = play(s, action, s.revision, "vale");
+    assert.ok(result.ok, result.error);
+    s = result.state;
+  }
+  take("talk", electra);
+  take("talk", orestes);
+  take("assist", recipient);
+  take("give", recipient, a => a.item === cheese);
+  take("wait", null, a => !a.sleep && !a.guards);
+  take("move", yard, a => !a.item);
+  take("move", shore, a => !a.item);
+  take("talk", king);
+  take("assist", king);
+  take("accompany", king, a => a.destination === yard);
+  const { personal } = s.actors.vale.levelQuest;
+  assert.equal(personal.want.target, farm);
+  assert.equal(personal.source, recipient);
+  assert.equal(personal.reason, gift);
+  const page = await browser.newPage({ viewport: { width: 320, height: 568 }, hasTouch: true, reducedMotion: "reduce" });
+  const key = "cosyworld.reflected-shore.v1.personal-return";
+  await page.addInitScript(([key, save, seen]) => {
+    localStorage.setItem(key, save);
+    localStorage.setItem(key + ".seen", JSON.stringify(seen));
+    localStorage.setItem("cosyworld.dialogue.sound", "off");
+    localStorage.setItem("cosyworld.room-music", '{"enabled":false}');
+  }, [key, encodeSave(s), [...availableCards(s), farm, electra, orestes, king, cheese]]);
+  await page.route("**/card-game/text", route => route.fulfill({ status: 400, json: {} }));
+  await page.goto(`http://127.0.0.1:${server.address().port}/?table=personal-return`);
+  await page.locator('#hand[data-cooling="false"]').waitFor();
+  await page.locator("#toolbar-menu-button").click();
+  await page.locator("#history-button").click();
+  const journal = page.getByRole("region", { name: "Journal" });
+  await journal.waitFor();
+  assert.equal(await journal.locator("li p").first().innerText(), gift);
+  assert.doesNotMatch(await journal.innerText(), /citizens raise|promised to hear|refused to plan/iu);
+  await journal.evaluate(el => el.scrollIntoView({ block: "start" }));
+  await page.screenshot({ path: new URL(`journal${suffix}-320.png`, output).pathname });
+  const guide = page.locator(".sheet-minors");
+  await guide.locator(":scope > summary").click();
+  assert.equal(await guide.locator("dd").count(), 56);
+  await guide.locator("details > summary").last().click();
+  assert.equal(await guide.locator("dd:visible").count(), 14);
+  await guide.locator(":scope > summary").click();
+  await journal.locator("summary").click();
+  assert.equal(await journal.locator("details li:visible").count(), 2);
+  await page.locator('[data-close="history-dialog"]').click();
+  await selectCard(page, "vale", { touch: true });
+  const goal = page.locator('#hand .want-frame[data-phase="personal"]');
+  await goal.waitFor();
+  assert.equal(await goal.locator(".level-base").textContent(), "Level II");
+  assert.equal(await goal.getAttribute("data-layers"), null);
+  await tapCard(goal.locator(".want-card"), { touch: true });
+  assert.equal(await goal.locator(".quest-verb").textContent(), "Return");
+  const move = readyActionButton(page, "move");
+  await move.waitFor();
+  await page.screenshot({ path: new URL(`personal-return${suffix}-320.png`, output).pathname });
+  const note = await page.locator(".action-beat-note").innerText();
+  assert.equal(note, gift);
+  await move.click();
+  await page.waitForFunction(k => JSON.parse(localStorage.getItem(k)).actors.vale.levelQuest.phase === "rest", key);
+  const vale = await page.evaluate(k => JSON.parse(localStorage.getItem(k)).actors.vale, key);
+  assert.equal(vale.place, farm);
+  assert.equal(vale.levelQuest.receipts.length, 2);
+  await page.close();
+  console.log(`${name}’s gift, journal, personal return and separate rest passed at 320px.`);
+}
+
+async function witnessTalk(target, width, height) {
+  const s = appeal(3, true, 3, true);
+  const key = "cosyworld.reflected-shore.v1.farm-witness";
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, reducedMotion: "reduce" });
+  await page.addInitScript(([key, save, seen]) => {
+    localStorage.setItem(key, save);
+    localStorage.setItem(key + ".seen", JSON.stringify(seen));
+    localStorage.setItem("cosyworld.dialogue.sound", "off");
+    localStorage.setItem("cosyworld.room-music", '{"enabled":false}');
+  }, [key, encodeSave(s), [...availableCards(s), "greek-muster-seal", electra, orestes]]);
+  await page.route("**/card-game/text", route => route.fulfill({ status: 400, json: {} }));
+  await page.goto(`http://127.0.0.1:${server.address().port}/?table=farm-witness`);
+  await page.locator('#hand[data-cooling="false"]').waitFor();
+  await selectCard(page, target, { touch: true });
+  const panel = page.locator("#action-beat");
+  await panel.locator(".minor-title").waitFor();
+  assert.equal(await panel.locator(".minor-title").innerText(),
+    target === electra ? "Three of Swords" : "Seven of Swords");
+  assert.equal(await page.locator('[data-account], [data-phase="aftermath"]').count(), 0);
+  assert.doesNotMatch(await panel.innerText(), /I asked once|I kept asking/);
+  const talk = page.locator('#card-actions [data-action="talk"]');
+  assert.equal(await talk.count(), 1);
+  await page.screenshot({ path: new URL(`witness-talk-${width}.png`, output).pathname });
+  await talk.click();
+  await page.waitForFunction(key => JSON.parse(localStorage.getItem(key)).turn === 9, key);
+  const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
+  assert.equal(saved.actors[orestes].trust.vale, target === electra ? 2 : 3);
+  await page.close();
+  console.log(`Ordinary Talk and witness consequences passed at ${width}px.`);
+}
+
 try {
+  await witnessTalk(electra, 320, 568);
+  await witnessTalk(orestes, 1024, 768);
+  for (const recipient of ["Electra", "Orestes"]) await personalReturn(recipient);
   const late = createWorld({ opening: false, seed: 17 });
   const vale = late.actors.vale;
   vale.place = "greek-harbor";
@@ -105,14 +227,16 @@ try {
   await selectCard(mobile, "vale", { touch: true });
   await readyActionButton(mobile, "wait").waitFor();
   const backs = visible.locator(".place-edge");
-  assert.equal(await visible.locator(".place-edge:visible").count(), 20);
+  assert.equal(await visible.locator(".place-edge:visible").count(), 4);
+  assert.equal(await visible.getAttribute("data-seals"), "0/21");
+  assert.equal(await visible.getAttribute("data-layers"), "21");
   await tapCard(visible.locator("button"), { touch: true });
   await visible.locator(".level-base").waitFor();
-  assert.equal(await backs.count(), 20);
+  assert.equal(await backs.count(), 4);
   assert.ok(await backs.evaluateAll(cards => {
     const left = cards.map(card => card.getBoundingClientRect().left);
     return left[0] >= 0 && left.every((x, i) => !i || x > left[i - 1]);
-  }), "each remaining request has a distinct edge even at Level XXI");
+  }), "the compact fan stays on the screen even at Level XXI");
   await mobile.screenshot({ path: new URL("full-fan-320.png", output).pathname });
   await mobile.close();
   console.log("Level V hint and stack regression passed at 390, 320 and 1440px.");
@@ -315,7 +439,8 @@ try {
     });
     assert.equal(await card.getAttribute("aria-pressed"), "true");
     assert.match(await card.getAttribute("aria-label"), /Trade Lamp for Black cloth, near/u);
-    assert.equal(await quest.locator(".place-edge").count(), 1);
+    assert.equal(await quest.locator(".place-edge").count(), 2);
+    assert.equal(await quest.getAttribute("data-seals"), "0/2");
     assert.equal(await quest.locator(".level-base").textContent(), "Level II");
     assert.equal(await card.locator(".quest-verb").textContent(), "Trade");
     const aside = readyActionButton(page, "unassist");
@@ -367,9 +492,10 @@ try {
       "the Give paid a traveler no XP, with no claim",
     );
     assert.equal(await quest.count(), 1);
-    assert.equal(await card.locator("[data-level-quest]").textContent(), "Level II");
-    assert.match(await card.getAttribute("aria-label"), /Rest at a sanctuary to level up/u);
-    assert.equal(await quest.getAttribute("data-layers"), null);
+    assert.equal(await quest.getAttribute("data-phase"), "helping");
+    assert.equal(await quest.getAttribute("data-seals"), "1/2");
+    assert.match(await card.getAttribute("aria-label"), /1 of 2 seals/u);
+    assert.equal(await quest.getAttribute("data-layers"), "1");
     assert.equal(await page.locator(".quest-seal, .quest-xp").count(), 0);
     assert.deepEqual(errors, []);
     console.log(

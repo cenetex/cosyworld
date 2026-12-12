@@ -57,8 +57,17 @@ describe("unified Electra and Orestes", () => {
     expect(portrait(ELECTRA, null, s)).toBe("./assets/greek-drama/chthonic-electra.png");
   });
 
-  it("sends out only the Fates when Electra hits Rare, and skips curses after refusal", () => {
+  it.each([undefined, "electra", "orestes"])("never derives Fates from the new offering %s", recipient => {
     const s = fresh();
+    if (recipient) s.packs[PACK].choices["greek-atreid-offering"] = recipient;
+    setLevel(s, ELECTRA, 11);
+    expect(formHome(s, ELECTRA)).toBe("greek-mycenae-palace");
+    expect(s.actors[TIRESIAS].fateQueue ?? []).toEqual([]);
+  });
+
+  it("honors an old hearing or refusal in saves from before the offering changed", () => {
+    const s = fresh();
+    s.packs[PACK].choices["greek-atreid-response"] = "hearing";
     expect(fateKeeper(s)).toBe(TIRESIAS);
     setLevel(s, ELECTRA, 11);
     expect(s.actors[CLYTEMNESTRA].curses).toBeUndefined();

@@ -1,0 +1,259 @@
+{
+  "farm-electra": {
+    "minor": "two-of-swords",
+    "arc": "farm",
+    "verb": "give",
+    "source": "greek-electra-aeschylus",
+    "place": "greek-argive-farm",
+    "pack": "greek-drama",
+    "item": "greek-agora-cheese",
+    "other": "greek-orestes-aeschylus",
+    "choice": "greek-atreid-euripides-electra",
+    "exclusive": "meal",
+    "text": "I gave Electra the Cheese."
+  },
+  "farm-orestes": {
+    "minor": "two-of-swords",
+    "arc": "farm",
+    "verb": "give",
+    "source": "greek-orestes-aeschylus",
+    "place": "greek-argive-farm",
+    "pack": "greek-drama",
+    "item": "greek-agora-cheese",
+    "other": "greek-electra-aeschylus",
+    "choice": "greek-atreid-euripides-orestes",
+    "exclusive": "meal",
+    "text": "I gave Orestes the Cheese."
+  },
+  "farm-shared": {
+    "minor": "three-of-coins",
+    "arc": "farm",
+    "verb": "drop",
+    "source": "greek-argive-farm",
+    "place": "greek-argive-farm",
+    "item": "greek-agora-cheese",
+    "helps": [
+      "greek-electra-aeschylus",
+      "greek-orestes-aeschylus"
+    ],
+    "exclusive": "meal",
+    "text": "I set the Cheese between Electra and Orestes."
+  },
+  "farm-talk": {
+    "minor": "three-of-cups",
+    "arc": "farm",
+    "verb": "talk",
+    "source": "speaker",
+    "place": "greek-argive-farm",
+    "after": [
+      "farm-electra",
+      "farm-orestes"
+    ],
+    "witnessedTalk": true,
+    "text": "I heard Electra and Orestes talking at the farmhouse."
+  },
+  "farm-bread": {
+    "minor": "ten-of-coins",
+    "arc": "farm",
+    "verb": "wait",
+    "source": "greek-argive-farm",
+    "place": "greek-argive-farm",
+    "pack": "greek-drama",
+    "after": [
+      "farm-electra",
+      "farm-orestes"
+    ],
+    "choice": "greek-farmhouse-departure-loaf-supply",
+    "text": "While I waited, bread was set out at the farmhouse."
+  },
+  "farm-return": {
+    "minor": "six-of-batons",
+    "arc": "farm",
+    "verb": "move",
+    "source": "greek-argive-farm",
+    "place": "greek-argive-farm",
+    "after": [
+      "farm-electra",
+      "farm-orestes",
+      "farm-shared"
+    ],
+    "recall": {
+      "after": "farm-bread",
+      "item": "greek-bread",
+      "text": "I went back to the farmhouse. The bread was still there."
+    },
+    "callbacks": [
+      {
+        "from": "give",
+        "after": "shore-vote",
+        "text": "I’d watched the citizens raise their hands in the Jury Yard. Here I’d handed {first} the Cheese."
+      },
+      {
+        "from": "give",
+        "after": "shore-pledge",
+        "text": "I’d stood with the sisters at the altar as Pelasgus gave his word. Here I’d handed {first} the Cheese."
+      }
+    ],
+    "text": "I went back to the farmer’s table."
+  },
+  "farm-tomb": {
+    "minor": "page-of-swords",
+    "arc": "farm",
+    "verb": "talk",
+    "source": "greek-orestes-aeschylus",
+    "place": "greek-argos-tomb",
+    "pack": "greek-drama",
+    "choice": "greek-argos-hear-tomb-witness",
+    "text": "I spoke with Orestes at the tomb."
+  },
+  "shore-escort": {
+    "minor": "knight-of-swords",
+    "arc": "shore",
+    "verb": "accompany",
+    "source": "greek-story-aeschylus-suppliant-women-first",
+    "place": "greek-argive-jury",
+    "helps": [
+      "greek-story-aeschylus-suppliant-women-first"
+    ],
+    "text": "I walked with Pelasgus to the Jury Yard."
+  },
+  "shore-charcoal": {
+    "minor": "four-of-coins",
+    "arc": "shore",
+    "verb": "drop",
+    "source": "greek-story-aeschylus-suppliant-women-second",
+    "place": "greek-argos-sanctuary",
+    "item": "greek-hearth-charcoal",
+    "helps": [
+      "greek-story-aeschylus-suppliant-women-second"
+    ],
+    "text": "I brought the Danaid leader charcoal for the altar hearth."
+  },
+  "shore-vote": {
+    "minor": "ten-of-swords",
+    "arc": "shore",
+    "verb": "talk",
+    "source": "greek-story-aeschylus-suppliant-women-first",
+    "place": "greek-argive-jury",
+    "pack": "greek-drama",
+    "choice": "greek-story-aeschylus-suppliant-women-first-answer",
+    "exclusive": "civic-answer",
+    "text": "I saw the citizens raise their hands to shelter the sisters."
+  },
+  "shore-pledge": {
+    "minor": "four-of-swords",
+    "arc": "shore",
+    "verb": "talk",
+    "source": "greek-story-aeschylus-suppliant-women-second",
+    "place": "greek-argos-sanctuary",
+    "pack": "greek-drama",
+    "choice": "greek-story-aeschylus-suppliant-women-second-answer",
+    "exclusive": "civic-answer",
+    "text": "I stood with the sisters as Pelasgus pledged to protect them at the altar."
+  },
+  "flask-ravi": {
+    "minor": "two-of-swords",
+    "arc": "flask",
+    "verb": "give",
+    "source": "ruby-high-ravi",
+    "item": "ruby-high-lab-flask",
+    "other": "ruby-high-sally-science",
+    "helps": [
+      "ruby-high-ravi"
+    ],
+    "firstUse": true,
+    "purpose": "test a guess before the class knows the answer",
+    "exclusive": "reading",
+    "text": "I gave Ravi first use of the Lab Flask."
+  },
+  "flask-sally": {
+    "minor": "two-of-swords",
+    "arc": "flask",
+    "verb": "give",
+    "source": "ruby-high-sally-science",
+    "item": "ruby-high-lab-flask",
+    "other": "ruby-high-ravi",
+    "helps": [
+      "ruby-high-sally-science"
+    ],
+    "firstUse": true,
+    "purpose": "show the next observer how to repeat the reading",
+    "exclusive": "reading",
+    "text": "I gave Sally Science first use of the Lab Flask."
+  },
+  "flask-cards": {
+    "minor": "eight-of-coins",
+    "arc": "flask",
+    "verb": "give",
+    "source": "ruby-high-lyra",
+    "item": "ruby-high-flashcards",
+    "after": [
+      "flask-ravi",
+      "flask-sally"
+    ],
+    "helps": [
+      "ruby-high-lyra"
+    ],
+    "text": "I gave Lyra her Flashcards, crossed-out answers and all."
+  },
+  "flask-return": {
+    "minor": "six-of-batons",
+    "arc": "flask",
+    "verb": "move",
+    "source": "place",
+    "after": [
+      "flask-cards"
+    ],
+    "returnToOrigin": true,
+    "text": "I went back to {place} after giving Lyra her Flashcards."
+  },
+  "flask-talk": {
+    "minor": "page-of-swords",
+    "arc": "flask",
+    "verb": "talk",
+    "source": "other",
+    "after": [
+      "flask-ravi",
+      "flask-sally"
+    ],
+    "answer": true,
+    "text": "I spoke with {source} after {first} went first."
+  },
+  "pond-call": {
+    "minor": "ten-of-batons",
+    "arc": "pond",
+    "verb": "drop",
+    "source": "keeper",
+    "place": "pond",
+    "item": "lamp",
+    "signal": "call",
+    "crossing": "pond-greek-harbor",
+    "method": "pond-lamp",
+    "text": "I called the ship with the Lamp I borrowed from Pip."
+  },
+  "pond-waiting": {
+    "minor": "nine-of-coins",
+    "arc": "pond",
+    "verb": "move",
+    "source": "moth",
+    "place": "pond",
+    "after": [
+      "pond-call"
+    ],
+    "before": "pond-return",
+    "signal": "waiting",
+    "text": "When I came back to the pond, Pip was waiting for the Lamp."
+  },
+  "pond-return": {
+    "minor": "six-of-coins",
+    "arc": "pond",
+    "verb": "move",
+    "source": "moth",
+    "place": "pond",
+    "after": [
+      "pond-call"
+    ],
+    "signal": "returned",
+    "text": "When I came back to the pond, Pip had the Lamp back."
+  }
+}

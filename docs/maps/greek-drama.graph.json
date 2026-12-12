@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 119,
+  "revision": 120,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -2815,11 +2815,17 @@
           "act": [
             "greek-anoint-polynices",
             "greek-areopagus-file-atreid-evidence",
+            "greek-atreid-aeschylus-electra",
             "greek-atreid-aeschylus-hearing",
+            "greek-atreid-aeschylus-orestes",
             "greek-atreid-aeschylus-refusal",
+            "greek-atreid-euripides-electra",
             "greek-atreid-euripides-hearing",
+            "greek-atreid-euripides-orestes",
             "greek-atreid-euripides-refusal",
+            "greek-atreid-sophocles-electra",
             "greek-atreid-sophocles-hearing",
+            "greek-atreid-sophocles-orestes",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
@@ -2836,6 +2842,8 @@
             "greek-war-thebes-argos-offer"
           ],
           "choice": [
+            "greek-atreid-offering=electra",
+            "greek-atreid-offering=orestes",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-agamemnon-outcome=first",
@@ -4479,6 +4487,14 @@
               "of": [
                 {
                   "op": "atom",
+                  "atom": "choice(key=greek-atreid-offering,value=electra)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "choice(key=greek-atreid-offering,value=orestes)"
+                },
+                {
+                  "op": "atom",
                   "atom": "choice(key=greek-atreid-response,value=hearing)"
                 },
                 {
@@ -4489,9 +4505,11 @@
             }
           ]
         },
-        "words": "(greek-atreid-response chosen as hearing or greek-atreid-response chosen as refusal)",
-        "ids": "(greek-atreid-response chosen as hearing or greek-atreid-response chosen as refusal)",
+        "words": "(greek-atreid-offering chosen as electra or greek-atreid-offering chosen as orestes or greek-atreid-response chosen as hearing or greek-atreid-response chosen as refusal)",
+        "ids": "(greek-atreid-offering chosen as electra or greek-atreid-offering chosen as orestes or greek-atreid-response chosen as hearing or greek-atreid-response chosen as refusal)",
         "latch": [
+          "choice(key=greek-atreid-offering,value=electra)",
+          "choice(key=greek-atreid-offering,value=orestes)",
           "choice(key=greek-atreid-response,value=hearing)",
           "choice(key=greek-atreid-response,value=refusal)"
         ],
@@ -4499,11 +4517,17 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
+            "greek-atreid-aeschylus-electra",
             "greek-atreid-aeschylus-hearing",
+            "greek-atreid-aeschylus-orestes",
             "greek-atreid-aeschylus-refusal",
+            "greek-atreid-euripides-electra",
             "greek-atreid-euripides-hearing",
+            "greek-atreid-euripides-orestes",
             "greek-atreid-euripides-refusal",
+            "greek-atreid-sophocles-electra",
             "greek-atreid-sophocles-hearing",
+            "greek-atreid-sophocles-orestes",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
@@ -4517,6 +4541,8 @@
             "greek-war-thebes-argos-offer"
           ],
           "choice": [
+            "greek-atreid-offering=electra",
+            "greek-atreid-offering=orestes",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-eumenides-outcome=second"
@@ -5894,6 +5920,69 @@
         "retires": []
       },
       {
+        "id": "act:greek-atreid-euripides-orestes",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-atreid-heard-euripides,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "actor_at(place=greek-argive-farm)"
+            },
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-agora-cheese,role=actor)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-response)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-offering)"
+            }
+          ]
+        },
+        "words": "greek-atreid-heard-euripides is set and the traveler is at The Argive Farmhouse and the traveler holds Cheese and greek-atreid-response not chosen yet and greek-atreid-offering not chosen yet",
+        "ids": "greek-atreid-heard-euripides is set and the traveler is at greek-argive-farm and the traveler holds greek-agora-cheese and greek-atreid-response not chosen yet and greek-atreid-offering not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-atreid-offering)",
+          "choice_unset(key=greek-atreid-response)",
+          "flag(key=greek-atreid-heard-euripides,value=true)"
+        ],
+        "live": [
+          "actor_at(place=greek-argive-farm)",
+          "holding(item=greek-agora-cheese,role=actor)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-hear-electra-euripides"
+          ],
+          "flag": [
+            "greek-atreid-heard-euripides"
+          ],
+          "item": [
+            "greek-agora-cheese"
+          ]
+        },
+        "at": "greek-argive-farm",
+        "subject": "greek-orestes-aeschylus",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-atreid-offering=orestes"
+        ],
+        "gives": [],
+        "retires": [
+          "greek-agora-cheese"
+        ]
+      },
+      {
         "id": "act:greek-atreid-euripides-hearing",
         "kind": "act",
         "cond": {
@@ -5909,13 +5998,18 @@
             },
             {
               "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-offering)"
+            },
+            {
+              "op": "atom",
               "atom": "choice_unset(key=greek-atreid-response)"
             }
           ]
         },
-        "words": "greek-atreid-heard-euripides is set and the traveler holds Cheese and greek-atreid-response not chosen yet",
-        "ids": "greek-atreid-heard-euripides is set and the traveler holds greek-agora-cheese and greek-atreid-response not chosen yet",
+        "words": "greek-atreid-heard-euripides is set and the traveler holds Cheese and greek-atreid-offering not chosen yet and greek-atreid-response not chosen yet",
+        "ids": "greek-atreid-heard-euripides is set and the traveler holds greek-agora-cheese and greek-atreid-offering not chosen yet and greek-atreid-response not chosen yet",
         "latch": [
+          "choice_unset(key=greek-atreid-offering)",
           "choice_unset(key=greek-atreid-response)",
           "flag(key=greek-atreid-heard-euripides,value=true)"
         ],
@@ -5949,6 +6043,69 @@
         ]
       },
       {
+        "id": "act:greek-atreid-euripides-electra",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-atreid-heard-euripides,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "actor_at(place=greek-argive-farm)"
+            },
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-agora-cheese,role=actor)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-response)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-offering)"
+            }
+          ]
+        },
+        "words": "greek-atreid-heard-euripides is set and the traveler is at The Argive Farmhouse and the traveler holds Cheese and greek-atreid-response not chosen yet and greek-atreid-offering not chosen yet",
+        "ids": "greek-atreid-heard-euripides is set and the traveler is at greek-argive-farm and the traveler holds greek-agora-cheese and greek-atreid-response not chosen yet and greek-atreid-offering not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-atreid-offering)",
+          "choice_unset(key=greek-atreid-response)",
+          "flag(key=greek-atreid-heard-euripides,value=true)"
+        ],
+        "live": [
+          "actor_at(place=greek-argive-farm)",
+          "holding(item=greek-agora-cheese,role=actor)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-hear-electra-euripides"
+          ],
+          "flag": [
+            "greek-atreid-heard-euripides"
+          ],
+          "item": [
+            "greek-agora-cheese"
+          ]
+        },
+        "at": "greek-argive-farm",
+        "subject": "greek-electra-aeschylus",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-atreid-offering=electra"
+        ],
+        "gives": [],
+        "retires": [
+          "greek-agora-cheese"
+        ]
+      },
+      {
         "id": "act:greek-atreid-euripides-refusal",
         "kind": "act",
         "cond": {
@@ -5964,13 +6121,18 @@
             },
             {
               "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-offering)"
+            },
+            {
+              "op": "atom",
               "atom": "choice_unset(key=greek-atreid-response)"
             }
           ]
         },
-        "words": "greek-atreid-heard-euripides is set and the traveler holds Cheese and greek-atreid-response not chosen yet",
-        "ids": "greek-atreid-heard-euripides is set and the traveler holds greek-agora-cheese and greek-atreid-response not chosen yet",
+        "words": "greek-atreid-heard-euripides is set and the traveler holds Cheese and greek-atreid-offering not chosen yet and greek-atreid-response not chosen yet",
+        "ids": "greek-atreid-heard-euripides is set and the traveler holds greek-agora-cheese and greek-atreid-offering not chosen yet and greek-atreid-response not chosen yet",
         "latch": [
+          "choice_unset(key=greek-atreid-offering)",
           "choice_unset(key=greek-atreid-response)",
           "flag(key=greek-atreid-heard-euripides,value=true)"
         ],
@@ -6027,7 +6189,7 @@
         "retires": []
       },
       {
-        "id": "act:greek-atreid-aeschylus-hearing",
+        "id": "act:greek-atreid-aeschylus-orestes",
         "kind": "act",
         "cond": {
           "op": "and",
@@ -6043,12 +6205,103 @@
             {
               "op": "atom",
               "atom": "choice_unset(key=greek-atreid-response)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-offering)"
             }
           ]
         },
-        "words": "greek-atreid-heard-aeschylus is set and the traveler holds Honey and greek-atreid-response not chosen yet",
-        "ids": "greek-atreid-heard-aeschylus is set and the traveler holds greek-antigone-grave-honey and greek-atreid-response not chosen yet",
+        "words": "greek-atreid-heard-aeschylus is set and the traveler holds Honey and greek-atreid-response not chosen yet and greek-atreid-offering not chosen yet",
+        "ids": "greek-atreid-heard-aeschylus is set and the traveler holds greek-antigone-grave-honey and greek-atreid-response not chosen yet and greek-atreid-offering not chosen yet",
         "latch": [
+          "choice_unset(key=greek-atreid-offering)",
+          "choice_unset(key=greek-atreid-response)",
+          "flag(key=greek-atreid-heard-aeschylus,value=true)"
+        ],
+        "live": [
+          "holding(item=greek-antigone-grave-honey,role=actor)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-anoint-polynices",
+            "greek-atreid-aeschylus-refusal",
+            "greek-bury-polynices",
+            "greek-hear-electra-aeschylus",
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
+            "greek-story-aeschylus-eumenides-hear",
+            "greek-story-aeschylus-eumenides-second-answer"
+          ],
+          "choice": [
+            "greek-story-aeschylus-eumenides-outcome=second"
+          ],
+          "flag": [
+            "greek-atreid-heard-aeschylus",
+            "greek-burial-performed",
+            "greek-polynices-anointed",
+            "greek-polynices-veiled",
+            "greek-story-aeschylus-eumenides-heard"
+          ],
+          "item": [
+            "cloth",
+            "greek-agora-olives",
+            "greek-antigone-grave-honey",
+            "greek-oil-flask",
+            "greek-shelter-blanket",
+            "greek-shovel",
+            "greek-story-aeschylus-eumenides-object",
+            "greek-wool-fillets"
+          ],
+          "resident": [
+            "greek-polynices-shade"
+          ],
+          "want": [
+            "greek-antigone",
+            "greek-polynices-shade"
+          ]
+        },
+        "at": "greek-argos-tomb",
+        "subject": "greek-orestes-aeschylus",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-atreid-offering=orestes"
+        ],
+        "gives": [],
+        "retires": [
+          "greek-antigone-grave-honey"
+        ]
+      },
+      {
+        "id": "act:greek-atreid-aeschylus-hearing",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-atreid-heard-aeschylus,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-antigone-grave-honey,role=actor)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-offering)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-response)"
+            }
+          ]
+        },
+        "words": "greek-atreid-heard-aeschylus is set and the traveler holds Honey and greek-atreid-offering not chosen yet and greek-atreid-response not chosen yet",
+        "ids": "greek-atreid-heard-aeschylus is set and the traveler holds greek-antigone-grave-honey and greek-atreid-offering not chosen yet and greek-atreid-response not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-atreid-offering)",
           "choice_unset(key=greek-atreid-response)",
           "flag(key=greek-atreid-heard-aeschylus,value=true)"
         ],
@@ -6110,7 +6363,7 @@
         ]
       },
       {
-        "id": "act:greek-atreid-aeschylus-refusal",
+        "id": "act:greek-atreid-aeschylus-electra",
         "kind": "act",
         "cond": {
           "op": "and",
@@ -6126,12 +6379,103 @@
             {
               "op": "atom",
               "atom": "choice_unset(key=greek-atreid-response)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-offering)"
             }
           ]
         },
-        "words": "greek-atreid-heard-aeschylus is set and the traveler holds Honey and greek-atreid-response not chosen yet",
-        "ids": "greek-atreid-heard-aeschylus is set and the traveler holds greek-antigone-grave-honey and greek-atreid-response not chosen yet",
+        "words": "greek-atreid-heard-aeschylus is set and the traveler holds Honey and greek-atreid-response not chosen yet and greek-atreid-offering not chosen yet",
+        "ids": "greek-atreid-heard-aeschylus is set and the traveler holds greek-antigone-grave-honey and greek-atreid-response not chosen yet and greek-atreid-offering not chosen yet",
         "latch": [
+          "choice_unset(key=greek-atreid-offering)",
+          "choice_unset(key=greek-atreid-response)",
+          "flag(key=greek-atreid-heard-aeschylus,value=true)"
+        ],
+        "live": [
+          "holding(item=greek-antigone-grave-honey,role=actor)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-anoint-polynices",
+            "greek-atreid-aeschylus-refusal",
+            "greek-bury-polynices",
+            "greek-hear-electra-aeschylus",
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
+            "greek-story-aeschylus-eumenides-hear",
+            "greek-story-aeschylus-eumenides-second-answer"
+          ],
+          "choice": [
+            "greek-story-aeschylus-eumenides-outcome=second"
+          ],
+          "flag": [
+            "greek-atreid-heard-aeschylus",
+            "greek-burial-performed",
+            "greek-polynices-anointed",
+            "greek-polynices-veiled",
+            "greek-story-aeschylus-eumenides-heard"
+          ],
+          "item": [
+            "cloth",
+            "greek-agora-olives",
+            "greek-antigone-grave-honey",
+            "greek-oil-flask",
+            "greek-shelter-blanket",
+            "greek-shovel",
+            "greek-story-aeschylus-eumenides-object",
+            "greek-wool-fillets"
+          ],
+          "resident": [
+            "greek-polynices-shade"
+          ],
+          "want": [
+            "greek-antigone",
+            "greek-polynices-shade"
+          ]
+        },
+        "at": "greek-argos-tomb",
+        "subject": "greek-electra-aeschylus",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-atreid-offering=electra"
+        ],
+        "gives": [],
+        "retires": [
+          "greek-antigone-grave-honey"
+        ]
+      },
+      {
+        "id": "act:greek-atreid-aeschylus-refusal",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-atreid-heard-aeschylus,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-antigone-grave-honey,role=actor)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-offering)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-response)"
+            }
+          ]
+        },
+        "words": "greek-atreid-heard-aeschylus is set and the traveler holds Honey and greek-atreid-offering not chosen yet and greek-atreid-response not chosen yet",
+        "ids": "greek-atreid-heard-aeschylus is set and the traveler holds greek-antigone-grave-honey and greek-atreid-offering not chosen yet and greek-atreid-response not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-atreid-offering)",
           "choice_unset(key=greek-atreid-response)",
           "flag(key=greek-atreid-heard-aeschylus,value=true)"
         ],
@@ -6215,7 +6559,7 @@
         "retires": []
       },
       {
-        "id": "act:greek-atreid-sophocles-hearing",
+        "id": "act:greek-atreid-sophocles-orestes",
         "kind": "act",
         "cond": {
           "op": "and",
@@ -6231,12 +6575,85 @@
             {
               "op": "atom",
               "atom": "choice_unset(key=greek-atreid-response)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-offering)"
             }
           ]
         },
-        "words": "greek-atreid-heard-sophocles is set and the traveler holds The Funeral Urn and greek-atreid-response not chosen yet",
-        "ids": "greek-atreid-heard-sophocles is set and the traveler holds greek-ash-urn and greek-atreid-response not chosen yet",
+        "words": "greek-atreid-heard-sophocles is set and the traveler holds The Funeral Urn and greek-atreid-response not chosen yet and greek-atreid-offering not chosen yet",
+        "ids": "greek-atreid-heard-sophocles is set and the traveler holds greek-ash-urn and greek-atreid-response not chosen yet and greek-atreid-offering not chosen yet",
         "latch": [
+          "choice_unset(key=greek-atreid-offering)",
+          "choice_unset(key=greek-atreid-response)",
+          "flag(key=greek-atreid-heard-sophocles,value=true)"
+        ],
+        "live": [
+          "holding(item=greek-ash-urn,role=actor)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-hear-electra-sophocles",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
+          ],
+          "flag": [
+            "greek-atreid-heard-sophocles"
+          ],
+          "item": [
+            "greek-agora-olives",
+            "greek-ash-urn",
+            "greek-oil-flask",
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
+          ],
+          "resident": [
+            "greek-aethra"
+          ]
+        },
+        "at": "greek-mycenae-palace",
+        "subject": "greek-orestes-aeschylus",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-atreid-offering=orestes"
+        ],
+        "gives": [],
+        "retires": [
+          "greek-ash-urn"
+        ]
+      },
+      {
+        "id": "act:greek-atreid-sophocles-hearing",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-atreid-heard-sophocles,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-ash-urn,role=actor)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-offering)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-response)"
+            }
+          ]
+        },
+        "words": "greek-atreid-heard-sophocles is set and the traveler holds The Funeral Urn and greek-atreid-offering not chosen yet and greek-atreid-response not chosen yet",
+        "ids": "greek-atreid-heard-sophocles is set and the traveler holds greek-ash-urn and greek-atreid-offering not chosen yet and greek-atreid-response not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-atreid-offering)",
           "choice_unset(key=greek-atreid-response)",
           "flag(key=greek-atreid-heard-sophocles,value=true)"
         ],
@@ -6280,7 +6697,7 @@
         ]
       },
       {
-        "id": "act:greek-atreid-sophocles-refusal",
+        "id": "act:greek-atreid-sophocles-electra",
         "kind": "act",
         "cond": {
           "op": "and",
@@ -6296,12 +6713,85 @@
             {
               "op": "atom",
               "atom": "choice_unset(key=greek-atreid-response)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-offering)"
             }
           ]
         },
-        "words": "greek-atreid-heard-sophocles is set and the traveler holds The Funeral Urn and greek-atreid-response not chosen yet",
-        "ids": "greek-atreid-heard-sophocles is set and the traveler holds greek-ash-urn and greek-atreid-response not chosen yet",
+        "words": "greek-atreid-heard-sophocles is set and the traveler holds The Funeral Urn and greek-atreid-response not chosen yet and greek-atreid-offering not chosen yet",
+        "ids": "greek-atreid-heard-sophocles is set and the traveler holds greek-ash-urn and greek-atreid-response not chosen yet and greek-atreid-offering not chosen yet",
         "latch": [
+          "choice_unset(key=greek-atreid-offering)",
+          "choice_unset(key=greek-atreid-response)",
+          "flag(key=greek-atreid-heard-sophocles,value=true)"
+        ],
+        "live": [
+          "holding(item=greek-ash-urn,role=actor)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-hear-electra-sophocles",
+            "greek-war-athens-sparta-offer",
+            "greek-war-thebes-argos-offer"
+          ],
+          "flag": [
+            "greek-atreid-heard-sophocles"
+          ],
+          "item": [
+            "greek-agora-olives",
+            "greek-ash-urn",
+            "greek-oil-flask",
+            "greek-olive-branch",
+            "greek-olive-sprig",
+            "greek-wool-fillets"
+          ],
+          "resident": [
+            "greek-aethra"
+          ]
+        },
+        "at": "greek-mycenae-palace",
+        "subject": "greek-electra-aeschylus",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-atreid-offering=electra"
+        ],
+        "gives": [],
+        "retires": [
+          "greek-ash-urn"
+        ]
+      },
+      {
+        "id": "act:greek-atreid-sophocles-refusal",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-atreid-heard-sophocles,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-ash-urn,role=actor)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-offering)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-response)"
+            }
+          ]
+        },
+        "words": "greek-atreid-heard-sophocles is set and the traveler holds The Funeral Urn and greek-atreid-offering not chosen yet and greek-atreid-response not chosen yet",
+        "ids": "greek-atreid-heard-sophocles is set and the traveler holds greek-ash-urn and greek-atreid-offering not chosen yet and greek-atreid-response not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-atreid-offering)",
           "choice_unset(key=greek-atreid-response)",
           "flag(key=greek-atreid-heard-sophocles,value=true)"
         ],
@@ -10240,11 +10730,17 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
+            "greek-atreid-aeschylus-electra",
             "greek-atreid-aeschylus-hearing",
+            "greek-atreid-aeschylus-orestes",
             "greek-atreid-aeschylus-refusal",
+            "greek-atreid-euripides-electra",
             "greek-atreid-euripides-hearing",
+            "greek-atreid-euripides-orestes",
             "greek-atreid-euripides-refusal",
+            "greek-atreid-sophocles-electra",
             "greek-atreid-sophocles-hearing",
+            "greek-atreid-sophocles-orestes",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
@@ -10261,6 +10757,8 @@
             "greek-war-thebes-argos-offer"
           ],
           "choice": [
+            "greek-atreid-offering=electra",
+            "greek-atreid-offering=orestes",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-agamemnon-outcome=first",
@@ -10533,11 +11031,17 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
+            "greek-atreid-aeschylus-electra",
             "greek-atreid-aeschylus-hearing",
+            "greek-atreid-aeschylus-orestes",
             "greek-atreid-aeschylus-refusal",
+            "greek-atreid-euripides-electra",
             "greek-atreid-euripides-hearing",
+            "greek-atreid-euripides-orestes",
             "greek-atreid-euripides-refusal",
+            "greek-atreid-sophocles-electra",
             "greek-atreid-sophocles-hearing",
+            "greek-atreid-sophocles-orestes",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
@@ -10552,6 +11056,8 @@
             "greek-war-thebes-argos-offer"
           ],
           "choice": [
+            "greek-atreid-offering=electra",
+            "greek-atreid-offering=orestes",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-eumenides-outcome=second"
@@ -10633,11 +11139,17 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
+            "greek-atreid-aeschylus-electra",
             "greek-atreid-aeschylus-hearing",
+            "greek-atreid-aeschylus-orestes",
             "greek-atreid-aeschylus-refusal",
+            "greek-atreid-euripides-electra",
             "greek-atreid-euripides-hearing",
+            "greek-atreid-euripides-orestes",
             "greek-atreid-euripides-refusal",
+            "greek-atreid-sophocles-electra",
             "greek-atreid-sophocles-hearing",
+            "greek-atreid-sophocles-orestes",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
@@ -10652,6 +11164,8 @@
             "greek-war-thebes-argos-offer"
           ],
           "choice": [
+            "greek-atreid-offering=electra",
+            "greek-atreid-offering=orestes",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-eumenides-outcome=second"
@@ -14572,11 +15086,17 @@
           "act": [
             "greek-anoint-polynices",
             "greek-areopagus-file-atreid-evidence",
+            "greek-atreid-aeschylus-electra",
             "greek-atreid-aeschylus-hearing",
+            "greek-atreid-aeschylus-orestes",
             "greek-atreid-aeschylus-refusal",
+            "greek-atreid-euripides-electra",
             "greek-atreid-euripides-hearing",
+            "greek-atreid-euripides-orestes",
             "greek-atreid-euripides-refusal",
+            "greek-atreid-sophocles-electra",
             "greek-atreid-sophocles-hearing",
+            "greek-atreid-sophocles-orestes",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
@@ -14593,6 +15113,8 @@
             "greek-war-thebes-argos-offer"
           ],
           "choice": [
+            "greek-atreid-offering=electra",
+            "greek-atreid-offering=orestes",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-agamemnon-outcome=first",
@@ -14669,11 +15191,17 @@
           "act": [
             "greek-anoint-polynices",
             "greek-areopagus-file-atreid-evidence",
+            "greek-atreid-aeschylus-electra",
             "greek-atreid-aeschylus-hearing",
+            "greek-atreid-aeschylus-orestes",
             "greek-atreid-aeschylus-refusal",
+            "greek-atreid-euripides-electra",
             "greek-atreid-euripides-hearing",
+            "greek-atreid-euripides-orestes",
             "greek-atreid-euripides-refusal",
+            "greek-atreid-sophocles-electra",
             "greek-atreid-sophocles-hearing",
+            "greek-atreid-sophocles-orestes",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
             "greek-cilissa-agrees-to-testify",
@@ -14691,6 +15219,8 @@
             "greek-war-thebes-argos-offer"
           ],
           "choice": [
+            "greek-atreid-offering=electra",
+            "greek-atreid-offering=orestes",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-agamemnon-outcome=first",
@@ -14769,11 +15299,17 @@
             "greek-anoint-polynices",
             "greek-areopagus-file-atreid-evidence",
             "greek-areopagus-hear-cilissa",
+            "greek-atreid-aeschylus-electra",
             "greek-atreid-aeschylus-hearing",
+            "greek-atreid-aeschylus-orestes",
             "greek-atreid-aeschylus-refusal",
+            "greek-atreid-euripides-electra",
             "greek-atreid-euripides-hearing",
+            "greek-atreid-euripides-orestes",
             "greek-atreid-euripides-refusal",
+            "greek-atreid-sophocles-electra",
             "greek-atreid-sophocles-hearing",
+            "greek-atreid-sophocles-orestes",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
             "greek-cilissa-agrees-to-testify",
@@ -14791,6 +15327,8 @@
             "greek-war-thebes-argos-offer"
           ],
           "choice": [
+            "greek-atreid-offering=electra",
+            "greek-atreid-offering=orestes",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-agamemnon-outcome=first",
@@ -14868,11 +15406,17 @@
             "greek-areopagus-file-atreid-evidence",
             "greek-areopagus-hear-cilissa",
             "greek-areopagus-open-witness-bench",
+            "greek-atreid-aeschylus-electra",
             "greek-atreid-aeschylus-hearing",
+            "greek-atreid-aeschylus-orestes",
             "greek-atreid-aeschylus-refusal",
+            "greek-atreid-euripides-electra",
             "greek-atreid-euripides-hearing",
+            "greek-atreid-euripides-orestes",
             "greek-atreid-euripides-refusal",
+            "greek-atreid-sophocles-electra",
             "greek-atreid-sophocles-hearing",
+            "greek-atreid-sophocles-orestes",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
             "greek-cilissa-agrees-to-testify",
@@ -14890,6 +15434,8 @@
             "greek-war-thebes-argos-offer"
           ],
           "choice": [
+            "greek-atreid-offering=electra",
+            "greek-atreid-offering=orestes",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-agamemnon-outcome=first",
@@ -16742,8 +17288,21 @@
           "op": "and",
           "of": [
             {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-response,value=hearing)"
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "choice(key=greek-atreid-offering,value=electra)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "choice(key=greek-atreid-offering,value=orestes)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "choice(key=greek-atreid-response,value=hearing)"
+                }
+              ]
             },
             {
               "op": "atom",
@@ -16751,9 +17310,11 @@
             }
           ]
         },
-        "words": "greek-atreid-response chosen as hearing and the traveler has talked to Electra",
-        "ids": "greek-atreid-response chosen as hearing and the traveler has talked to greek-electra-aeschylus",
+        "words": "(greek-atreid-offering chosen as electra or greek-atreid-offering chosen as orestes or greek-atreid-response chosen as hearing) and the traveler has talked to Electra",
+        "ids": "(greek-atreid-offering chosen as electra or greek-atreid-offering chosen as orestes or greek-atreid-response chosen as hearing) and the traveler has talked to greek-electra-aeschylus",
         "latch": [
+          "choice(key=greek-atreid-offering,value=electra)",
+          "choice(key=greek-atreid-offering,value=orestes)",
           "choice(key=greek-atreid-response,value=hearing)",
           "talked(person=greek-electra-aeschylus)"
         ],
@@ -16761,10 +17322,16 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
+            "greek-atreid-aeschylus-electra",
             "greek-atreid-aeschylus-hearing",
+            "greek-atreid-aeschylus-orestes",
             "greek-atreid-aeschylus-refusal",
+            "greek-atreid-euripides-electra",
             "greek-atreid-euripides-hearing",
+            "greek-atreid-euripides-orestes",
+            "greek-atreid-sophocles-electra",
             "greek-atreid-sophocles-hearing",
+            "greek-atreid-sophocles-orestes",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
             "greek-hear-electra-euripides",
@@ -16777,6 +17344,8 @@
             "greek-war-thebes-argos-offer"
           ],
           "choice": [
+            "greek-atreid-offering=electra",
+            "greek-atreid-offering=orestes",
             "greek-atreid-response=hearing",
             "greek-story-aeschylus-eumenides-outcome=second"
           ],
@@ -16847,11 +17416,17 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
+            "greek-atreid-aeschylus-electra",
             "greek-atreid-aeschylus-hearing",
+            "greek-atreid-aeschylus-orestes",
             "greek-atreid-aeschylus-refusal",
+            "greek-atreid-euripides-electra",
             "greek-atreid-euripides-hearing",
+            "greek-atreid-euripides-orestes",
             "greek-atreid-euripides-refusal",
+            "greek-atreid-sophocles-electra",
             "greek-atreid-sophocles-hearing",
+            "greek-atreid-sophocles-orestes",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
@@ -16867,6 +17442,8 @@
             "greek-war-thebes-argos-offer"
           ],
           "choice": [
+            "greek-atreid-offering=electra",
+            "greek-atreid-offering=orestes",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-agamemnon-outcome=second",
@@ -17737,6 +18314,73 @@
         ]
       },
       {
+        "id": "act:greek-electra-tomb-honey",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "receipt(choiceId=greek-atreid-aeschylus-electra)"
+            }
+          ]
+        },
+        "words": "greek-atreid-aeschylus-electra has happened",
+        "ids": "greek-atreid-aeschylus-electra has happened",
+        "latch": [
+          "receipt(choiceId=greek-atreid-aeschylus-electra)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-anoint-polynices",
+            "greek-atreid-aeschylus-electra",
+            "greek-atreid-aeschylus-refusal",
+            "greek-bury-polynices",
+            "greek-hear-electra-aeschylus",
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
+            "greek-story-aeschylus-eumenides-hear",
+            "greek-story-aeschylus-eumenides-second-answer"
+          ],
+          "choice": [
+            "greek-story-aeschylus-eumenides-outcome=second"
+          ],
+          "flag": [
+            "greek-atreid-heard-aeschylus",
+            "greek-burial-performed",
+            "greek-polynices-anointed",
+            "greek-polynices-veiled",
+            "greek-story-aeschylus-eumenides-heard"
+          ],
+          "item": [
+            "cloth",
+            "greek-agora-olives",
+            "greek-antigone-grave-honey",
+            "greek-oil-flask",
+            "greek-shelter-blanket",
+            "greek-shovel",
+            "greek-story-aeschylus-eumenides-object",
+            "greek-wool-fillets"
+          ],
+          "resident": [
+            "greek-polynices-shade"
+          ],
+          "want": [
+            "greek-antigone",
+            "greek-polynices-shade"
+          ]
+        },
+        "at": "greek-argos-tomb",
+        "subject": "greek-electra-aeschylus",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
         "id": "act:greek-electra-tomb-offering",
         "kind": "act",
         "cond": {
@@ -17866,11 +18510,17 @@
           "act": [
             "greek-anoint-polynices",
             "greek-areopagus-file-atreid-evidence",
+            "greek-atreid-aeschylus-electra",
             "greek-atreid-aeschylus-hearing",
+            "greek-atreid-aeschylus-orestes",
             "greek-atreid-aeschylus-refusal",
+            "greek-atreid-euripides-electra",
             "greek-atreid-euripides-hearing",
+            "greek-atreid-euripides-orestes",
             "greek-atreid-euripides-refusal",
+            "greek-atreid-sophocles-electra",
             "greek-atreid-sophocles-hearing",
+            "greek-atreid-sophocles-orestes",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
@@ -17887,6 +18537,8 @@
             "greek-war-thebes-argos-offer"
           ],
           "choice": [
+            "greek-atreid-offering=electra",
+            "greek-atreid-offering=orestes",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-agamemnon-outcome=first",
@@ -18000,11 +18652,17 @@
           "act": [
             "greek-anoint-polynices",
             "greek-areopagus-file-atreid-evidence",
+            "greek-atreid-aeschylus-electra",
             "greek-atreid-aeschylus-hearing",
+            "greek-atreid-aeschylus-orestes",
             "greek-atreid-aeschylus-refusal",
+            "greek-atreid-euripides-electra",
             "greek-atreid-euripides-hearing",
+            "greek-atreid-euripides-orestes",
             "greek-atreid-euripides-refusal",
+            "greek-atreid-sophocles-electra",
             "greek-atreid-sophocles-hearing",
+            "greek-atreid-sophocles-orestes",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
@@ -18021,6 +18679,8 @@
             "greek-war-thebes-argos-offer"
           ],
           "choice": [
+            "greek-atreid-offering=electra",
+            "greek-atreid-offering=orestes",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-agamemnon-outcome=first",
@@ -18119,11 +18779,17 @@
           "act": [
             "greek-anoint-polynices",
             "greek-areopagus-file-atreid-evidence",
+            "greek-atreid-aeschylus-electra",
             "greek-atreid-aeschylus-hearing",
+            "greek-atreid-aeschylus-orestes",
             "greek-atreid-aeschylus-refusal",
+            "greek-atreid-euripides-electra",
             "greek-atreid-euripides-hearing",
+            "greek-atreid-euripides-orestes",
             "greek-atreid-euripides-refusal",
+            "greek-atreid-sophocles-electra",
             "greek-atreid-sophocles-hearing",
+            "greek-atreid-sophocles-orestes",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
@@ -18140,6 +18806,8 @@
             "greek-war-thebes-argos-offer"
           ],
           "choice": [
+            "greek-atreid-offering=electra",
+            "greek-atreid-offering=orestes",
             "greek-atreid-response=hearing",
             "greek-atreid-response=refusal",
             "greek-story-aeschylus-agamemnon-outcome=first",
@@ -19749,21 +20417,38 @@
           "op": "and",
           "of": [
             {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-response,value=refusal)"
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "receipt(choiceId=greek-atreid-euripides-electra)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "receipt(choiceId=greek-atreid-euripides-orestes)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "choice(key=greek-atreid-response,value=refusal)"
+                }
+              ]
             }
           ]
         },
-        "words": "greek-atreid-response chosen as refusal",
-        "ids": "greek-atreid-response chosen as refusal",
+        "words": "(greek-atreid-euripides-electra has happened or greek-atreid-euripides-orestes has happened or greek-atreid-response chosen as refusal)",
+        "ids": "(greek-atreid-euripides-electra has happened or greek-atreid-euripides-orestes has happened or greek-atreid-response chosen as refusal)",
         "latch": [
-          "choice(key=greek-atreid-response,value=refusal)"
+          "choice(key=greek-atreid-response,value=refusal)",
+          "receipt(choiceId=greek-atreid-euripides-electra)",
+          "receipt(choiceId=greek-atreid-euripides-orestes)"
         ],
         "live": [],
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
             "greek-atreid-aeschylus-refusal",
+            "greek-atreid-euripides-electra",
+            "greek-atreid-euripides-orestes",
             "greek-atreid-euripides-refusal",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
@@ -20041,15 +20726,30 @@
           "op": "and",
           "of": [
             {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-response,value=refusal)"
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "receipt(choiceId=greek-atreid-sophocles-electra)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "receipt(choiceId=greek-atreid-sophocles-orestes)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "choice(key=greek-atreid-response,value=refusal)"
+                }
+              ]
             }
           ]
         },
-        "words": "greek-atreid-response chosen as refusal",
-        "ids": "greek-atreid-response chosen as refusal",
+        "words": "(greek-atreid-sophocles-electra has happened or greek-atreid-sophocles-orestes has happened or greek-atreid-response chosen as refusal)",
+        "ids": "(greek-atreid-sophocles-electra has happened or greek-atreid-sophocles-orestes has happened or greek-atreid-response chosen as refusal)",
         "latch": [
-          "choice(key=greek-atreid-response,value=refusal)"
+          "choice(key=greek-atreid-response,value=refusal)",
+          "receipt(choiceId=greek-atreid-sophocles-electra)",
+          "receipt(choiceId=greek-atreid-sophocles-orestes)"
         ],
         "live": [],
         "prerequisites": {
@@ -20057,6 +20757,8 @@
             "greek-anoint-polynices",
             "greek-atreid-aeschylus-refusal",
             "greek-atreid-euripides-refusal",
+            "greek-atreid-sophocles-electra",
+            "greek-atreid-sophocles-orestes",
             "greek-atreid-sophocles-refusal",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
@@ -20244,20 +20946,31 @@
           "op": "and",
           "of": [
             {
-              "op": "atom",
-              "atom": "receipt(choiceId=greek-atreid-aeschylus-refusal)"
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "receipt(choiceId=greek-atreid-aeschylus-electra)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "receipt(choiceId=greek-atreid-aeschylus-refusal)"
+                }
+              ]
             }
           ]
         },
-        "words": "greek-atreid-aeschylus-refusal has happened",
-        "ids": "greek-atreid-aeschylus-refusal has happened",
+        "words": "(greek-atreid-aeschylus-electra has happened or greek-atreid-aeschylus-refusal has happened)",
+        "ids": "(greek-atreid-aeschylus-electra has happened or greek-atreid-aeschylus-refusal has happened)",
         "latch": [
+          "receipt(choiceId=greek-atreid-aeschylus-electra)",
           "receipt(choiceId=greek-atreid-aeschylus-refusal)"
         ],
         "live": [],
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
+            "greek-atreid-aeschylus-electra",
             "greek-atreid-aeschylus-refusal",
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
@@ -21309,7 +22022,9 @@
         "readBy": [
           "act:greek-areopagus-file-atreid-evidence",
           "act:greek-argos-palace-honey-supply",
+          "act:greek-atreid-aeschylus-electra",
           "act:greek-atreid-aeschylus-hearing",
+          "act:greek-atreid-aeschylus-orestes",
           "act:greek-atreid-aeschylus-refusal",
           "item:greek-antigone-grave-honey"
         ],
@@ -21319,7 +22034,9 @@
           "item:greek-antigone-grave-honey"
         ],
         "acts": [
+          "act:greek-atreid-aeschylus-orestes",
           "act:greek-atreid-aeschylus-hearing",
+          "act:greek-atreid-aeschylus-electra",
           "act:greek-atreid-aeschylus-refusal",
           "act:greek-areopagus-file-atreid-evidence",
           "act:greek-story-aeschylus-agamemnon-first-answer",
@@ -21332,6 +22049,7 @@
           "act:greek-argos-sit-with-cassandra",
           "act:greek-polynices-grave-offering",
           "act:greek-polynices-returning-offering",
+          "act:greek-electra-tomb-honey",
           "act:greek-electra-tomb-offering",
           "act:greek-areopagus-admit-atreid-witnesses",
           "act:greek-areopagus-question-from-tomb",
@@ -21350,7 +22068,9 @@
         ],
         "clearedBy": [],
         "readBy": [
+          "act:greek-atreid-euripides-electra",
           "act:greek-atreid-euripides-hearing",
+          "act:greek-atreid-euripides-orestes",
           "act:greek-atreid-euripides-refusal"
         ],
         "gates": [
@@ -21358,7 +22078,9 @@
           "item:greek-story-aeschylus-agamemnon-object"
         ],
         "acts": [
+          "act:greek-atreid-euripides-orestes",
           "act:greek-atreid-euripides-hearing",
+          "act:greek-atreid-euripides-electra",
           "act:greek-atreid-euripides-refusal",
           "act:greek-areopagus-file-atreid-evidence",
           "act:greek-story-aeschylus-agamemnon-first-answer",
@@ -21383,7 +22105,9 @@
         ],
         "clearedBy": [],
         "readBy": [
+          "act:greek-atreid-sophocles-electra",
           "act:greek-atreid-sophocles-hearing",
+          "act:greek-atreid-sophocles-orestes",
           "act:greek-atreid-sophocles-refusal"
         ],
         "gates": [
@@ -21391,7 +22115,9 @@
           "item:greek-story-aeschylus-agamemnon-object"
         ],
         "acts": [
+          "act:greek-atreid-sophocles-orestes",
           "act:greek-atreid-sophocles-hearing",
+          "act:greek-atreid-sophocles-electra",
           "act:greek-atreid-sophocles-refusal",
           "act:greek-areopagus-file-atreid-evidence",
           "act:greek-story-aeschylus-agamemnon-first-answer",
@@ -21457,7 +22183,9 @@
           "item:greek-antigone-grave-honey"
         ],
         "acts": [
+          "act:greek-atreid-aeschylus-orestes",
           "act:greek-atreid-aeschylus-hearing",
+          "act:greek-atreid-aeschylus-electra",
           "act:greek-atreid-aeschylus-refusal",
           "act:greek-meet-patroclus",
           "act:greek-areopagus-file-atreid-evidence",
@@ -21471,6 +22199,7 @@
           "act:greek-argos-sit-with-cassandra",
           "act:greek-polynices-grave-offering",
           "act:greek-polynices-returning-offering",
+          "act:greek-electra-tomb-honey",
           "act:greek-electra-tomb-offering",
           "act:greek-areopagus-admit-atreid-witnesses",
           "act:greek-areopagus-question-from-tomb",
@@ -22212,7 +22941,9 @@
           "item:greek-antigone-grave-honey"
         ],
         "acts": [
+          "act:greek-atreid-aeschylus-orestes",
           "act:greek-atreid-aeschylus-hearing",
+          "act:greek-atreid-aeschylus-electra",
           "act:greek-atreid-aeschylus-refusal",
           "act:greek-shroud-polynices",
           "act:greek-bury-polynices",
@@ -22229,6 +22960,7 @@
           "act:greek-shroud-polynices-woven",
           "act:greek-polynices-grave-offering",
           "act:greek-polynices-returning-offering",
+          "act:greek-electra-tomb-honey",
           "act:greek-electra-tomb-offering",
           "act:greek-areopagus-admit-atreid-witnesses",
           "act:greek-areopagus-question-from-tomb",
@@ -22289,7 +23021,9 @@
           "item:greek-antigone-grave-honey"
         ],
         "acts": [
+          "act:greek-atreid-aeschylus-orestes",
           "act:greek-atreid-aeschylus-hearing",
+          "act:greek-atreid-aeschylus-electra",
           "act:greek-atreid-aeschylus-refusal",
           "act:greek-bury-polynices",
           "act:greek-meet-patroclus",
@@ -22304,6 +23038,7 @@
           "act:greek-argos-sit-with-cassandra",
           "act:greek-polynices-grave-offering",
           "act:greek-polynices-returning-offering",
+          "act:greek-electra-tomb-honey",
           "act:greek-electra-tomb-offering",
           "act:greek-areopagus-admit-atreid-witnesses",
           "act:greek-areopagus-question-from-tomb",
@@ -22383,7 +23118,9 @@
           "item:greek-antigone-grave-honey"
         ],
         "acts": [
+          "act:greek-atreid-aeschylus-orestes",
           "act:greek-atreid-aeschylus-hearing",
+          "act:greek-atreid-aeschylus-electra",
           "act:greek-atreid-aeschylus-refusal",
           "act:greek-areopagus-file-atreid-evidence",
           "act:greek-story-aeschylus-agamemnon-first-answer",
@@ -22401,6 +23138,7 @@
           "act:greek-argos-sit-with-cassandra",
           "act:greek-polynices-grave-offering",
           "act:greek-polynices-returning-offering",
+          "act:greek-electra-tomb-honey",
           "act:greek-electra-tomb-offering",
           "act:greek-furies-welcome-offering",
           "act:greek-areopagus-admit-atreid-witnesses",
@@ -23337,11 +24075,15 @@
         "holder": "greek-eleusis",
         "home": "greek-eleusis",
         "consumedBy": [
+          "greek-atreid-sophocles-electra",
           "greek-atreid-sophocles-hearing",
+          "greek-atreid-sophocles-orestes",
           "greek-atreid-sophocles-refusal"
         ],
         "readBy": [
+          "act:greek-atreid-sophocles-electra",
           "act:greek-atreid-sophocles-hearing",
+          "act:greek-atreid-sophocles-orestes",
           "act:greek-atreid-sophocles-refusal",
           "act:greek-eleusis-urn-at-altar",
           "act:greek-eleusis-urn-at-quay",
@@ -23629,11 +24371,15 @@
         "holder": "greek-athens",
         "home": "greek-athens",
         "consumedBy": [
+          "greek-atreid-euripides-electra",
           "greek-atreid-euripides-hearing",
+          "greek-atreid-euripides-orestes",
           "greek-atreid-euripides-refusal"
         ],
         "readBy": [
+          "act:greek-atreid-euripides-electra",
           "act:greek-atreid-euripides-hearing",
+          "act:greek-atreid-euripides-orestes",
           "act:greek-atreid-euripides-refusal"
         ]
       },
@@ -23844,13 +24590,17 @@
         "holder": "greek-sanctuary",
         "home": "greek-sanctuary",
         "consumedBy": [
+          "greek-atreid-aeschylus-electra",
           "greek-atreid-aeschylus-hearing",
+          "greek-atreid-aeschylus-orestes",
           "greek-atreid-aeschylus-refusal",
           "greek-polynices-grave-offering",
           "greek-polynices-returning-offering"
         ],
         "readBy": [
+          "act:greek-atreid-aeschylus-electra",
           "act:greek-atreid-aeschylus-hearing",
+          "act:greek-atreid-aeschylus-orestes",
           "act:greek-atreid-aeschylus-refusal",
           "act:greek-polynices-grave-offering",
           "act:greek-polynices-returning-offering"
@@ -23931,6 +24681,7 @@
         "resident:greek-story-aristophanes-lysistrata-second"
       ],
       "act:greek-aeschylean-electra-offering-supply": [
+        "act:greek-atreid-aeschylus-electra",
         "act:greek-atreid-aeschylus-refusal",
         "place:greek-argos-tomb",
         "resident:greek-argos-tomb"
@@ -24182,6 +24933,8 @@
         "resident:greek-story-euripides-orestes-second"
       ],
       "act:greek-argos-hear-tomb-witness": [
+        "choice:greek-atreid-offering=electra",
+        "choice:greek-atreid-offering=orestes",
         "choice:greek-atreid-response=hearing",
         "place:greek-argos-tomb",
         "resident:greek-electra-aeschylus",
@@ -24203,7 +24956,19 @@
         "place:greek-assembly",
         "resident:greek-story-aristophanes-assemblywomen-first"
       ],
+      "act:greek-atreid-aeschylus-electra": [
+        "flag:greek-atreid-heard-aeschylus",
+        "item:greek-antigone-grave-honey",
+        "place:greek-argos-tomb",
+        "resident:greek-electra-aeschylus"
+      ],
       "act:greek-atreid-aeschylus-hearing": [
+        "flag:greek-atreid-heard-aeschylus",
+        "item:greek-antigone-grave-honey",
+        "place:greek-argos-tomb",
+        "resident:greek-orestes-aeschylus"
+      ],
+      "act:greek-atreid-aeschylus-orestes": [
         "flag:greek-atreid-heard-aeschylus",
         "item:greek-antigone-grave-honey",
         "place:greek-argos-tomb",
@@ -24215,7 +24980,19 @@
         "place:greek-argos-tomb",
         "resident:greek-electra-aeschylus"
       ],
+      "act:greek-atreid-euripides-electra": [
+        "flag:greek-atreid-heard-euripides",
+        "item:greek-agora-cheese",
+        "place:greek-argive-farm",
+        "resident:greek-electra-aeschylus"
+      ],
       "act:greek-atreid-euripides-hearing": [
+        "flag:greek-atreid-heard-euripides",
+        "item:greek-agora-cheese",
+        "place:greek-argive-farm",
+        "resident:greek-orestes-aeschylus"
+      ],
+      "act:greek-atreid-euripides-orestes": [
         "flag:greek-atreid-heard-euripides",
         "item:greek-agora-cheese",
         "place:greek-argive-farm",
@@ -24227,7 +25004,19 @@
         "place:greek-argive-farm",
         "resident:greek-electra-aeschylus"
       ],
+      "act:greek-atreid-sophocles-electra": [
+        "flag:greek-atreid-heard-sophocles",
+        "item:greek-ash-urn",
+        "place:greek-mycenae-palace",
+        "resident:greek-electra-aeschylus"
+      ],
       "act:greek-atreid-sophocles-hearing": [
+        "flag:greek-atreid-heard-sophocles",
+        "item:greek-ash-urn",
+        "place:greek-mycenae-palace",
+        "resident:greek-orestes-aeschylus"
+      ],
+      "act:greek-atreid-sophocles-orestes": [
         "flag:greek-atreid-heard-sophocles",
         "item:greek-ash-urn",
         "place:greek-mycenae-palace",
@@ -24326,6 +25115,11 @@
         "place:greek-argos-tomb",
         "resident:greek-electra-aeschylus"
       ],
+      "act:greek-electra-tomb-honey": [
+        "act:greek-atreid-aeschylus-electra",
+        "place:greek-argos-tomb",
+        "resident:greek-electra-aeschylus"
+      ],
       "act:greek-electra-tomb-offering": [
         "act:greek-atreid-aeschylus-refusal",
         "place:greek-argos-tomb",
@@ -24342,6 +25136,8 @@
         "resident:greek-piraeus"
       ],
       "act:greek-farmhouse-departure-loaf-supply": [
+        "act:greek-atreid-euripides-electra",
+        "act:greek-atreid-euripides-orestes",
         "choice:greek-atreid-response=refusal",
         "place:greek-argive-farm",
         "resident:greek-argive-farm"
@@ -24525,6 +25321,8 @@
         "resident:greek-patroclus"
       ],
       "act:greek-mycenae-electra-watch-bread-supply": [
+        "act:greek-atreid-sophocles-electra",
+        "act:greek-atreid-sophocles-orestes",
         "choice:greek-atreid-response=refusal",
         "place:greek-mycenae-palace",
         "resident:greek-mycenae-palace"
@@ -25430,6 +26228,16 @@
       "choice:greek-ajax-route=public": [
         "act:greek-ajax-choose-public"
       ],
+      "choice:greek-atreid-offering=electra": [
+        "act:greek-atreid-aeschylus-electra",
+        "act:greek-atreid-euripides-electra",
+        "act:greek-atreid-sophocles-electra"
+      ],
+      "choice:greek-atreid-offering=orestes": [
+        "act:greek-atreid-aeschylus-orestes",
+        "act:greek-atreid-euripides-orestes",
+        "act:greek-atreid-sophocles-orestes"
+      ],
       "choice:greek-atreid-response=hearing": [
         "act:greek-atreid-aeschylus-hearing",
         "act:greek-atreid-euripides-hearing",
@@ -26098,6 +26906,8 @@
         "resident:greek-story-sophocles-women-of-trachis-first"
       ],
       "item:greek-story-aeschylus-agamemnon-object": [
+        "choice:greek-atreid-offering=electra",
+        "choice:greek-atreid-offering=orestes",
         "choice:greek-atreid-response=hearing",
         "choice:greek-atreid-response=refusal"
       ],
@@ -26640,6 +27450,11 @@
       "class": "live",
       "words": "the traveler is at greek-fates-terrace"
     },
+    "actor_at(place=greek-argive-farm)": {
+      "kind": "actor_at",
+      "class": "live",
+      "words": "the traveler is at greek-argive-farm"
+    },
     "actor_at(place=pond)": {
       "kind": "actor_at",
       "class": "live",
@@ -26689,6 +27504,11 @@
       "kind": "choice_unset",
       "class": "latch",
       "words": "greek-ajax-route not chosen yet"
+    },
+    "choice_unset(key=greek-atreid-offering)": {
+      "kind": "choice_unset",
+      "class": "latch",
+      "words": "greek-atreid-offering not chosen yet"
     },
     "choice_unset(key=greek-atreid-response)": {
       "kind": "choice_unset",
@@ -26929,6 +27749,16 @@
       "kind": "choice",
       "class": "latch",
       "words": "greek-ajax-route chosen as public"
+    },
+    "choice(key=greek-atreid-offering,value=electra)": {
+      "kind": "choice",
+      "class": "latch",
+      "words": "greek-atreid-offering chosen as electra"
+    },
+    "choice(key=greek-atreid-offering,value=orestes)": {
+      "kind": "choice",
+      "class": "latch",
+      "words": "greek-atreid-offering chosen as orestes"
     },
     "choice(key=greek-atreid-response,value=hearing)": {
       "kind": "choice",
@@ -28200,10 +29030,35 @@
       "class": "latch",
       "words": "greek-assembly-register-bread has happened"
     },
+    "receipt(choiceId=greek-atreid-aeschylus-electra)": {
+      "kind": "receipt",
+      "class": "latch",
+      "words": "greek-atreid-aeschylus-electra has happened"
+    },
     "receipt(choiceId=greek-atreid-aeschylus-refusal)": {
       "kind": "receipt",
       "class": "latch",
       "words": "greek-atreid-aeschylus-refusal has happened"
+    },
+    "receipt(choiceId=greek-atreid-euripides-electra)": {
+      "kind": "receipt",
+      "class": "latch",
+      "words": "greek-atreid-euripides-electra has happened"
+    },
+    "receipt(choiceId=greek-atreid-euripides-orestes)": {
+      "kind": "receipt",
+      "class": "latch",
+      "words": "greek-atreid-euripides-orestes has happened"
+    },
+    "receipt(choiceId=greek-atreid-sophocles-electra)": {
+      "kind": "receipt",
+      "class": "latch",
+      "words": "greek-atreid-sophocles-electra has happened"
+    },
+    "receipt(choiceId=greek-atreid-sophocles-orestes)": {
+      "kind": "receipt",
+      "class": "latch",
+      "words": "greek-atreid-sophocles-orestes has happened"
     },
     "receipt(choiceId=greek-story-euripides-rhesus-hear)": {
       "kind": "receipt",

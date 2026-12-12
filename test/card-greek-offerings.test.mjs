@@ -21,8 +21,8 @@ const PHERAE = "greek-pherae";
 const COURTYARD = "greek-courtyard";
 const URN = "greek-ash-urn";
 const ELECTRA = "greek-electra-aeschylus";
-const REFUSAL = "greek-atreid-aeschylus-refusal";
-const TOMB_OFFERING = "greek-electra-tomb-offering";
+const HONEY_GIFT = "greek-atreid-aeschylus-electra";
+const TOMB_OFFERING = "greek-electra-tomb-honey";
 const ALC = "greek-story-euripides-alcestis";
 const EUM = "greek-story-aeschylus-eumenides";
 const PILOT = "greek-piraeus-pilot";
@@ -63,11 +63,11 @@ describe("Greek Honey offerings", () => {
     expect(itemCopies(HONEY)).not.toContain(ELECTRA_STOCK);
     expect(itemCopies(HONEY)).not.toContain(FURY_STOCK);
     expect(t.s.packs[PACK].flags["greek-burial-performed"]).toBeUndefined();
-    expect(talkChoice(t, ELECTRA)).toBe("greek-electra-tomb-offering");
+    expect(talkChoice(t, ELECTRA)).toBe(TOMB_OFFERING);
     t.talk(ELECTRA).act("wait");
     expect(receipts(t)[`${ELECTRA_STOCK}-supply`]).toBe(t.s.turn);
     t.take(HONEY);
-    expect(receipts(t)["greek-electra-tomb-offering"]).toBeTypeOf("number");
+    expect(receipts(t)[TOMB_OFFERING]).toBeTypeOf("number");
     expect(t.s.items[HONEY].holder).toBe("vale");
 
     arrive(t, COURT).act("talk", { target: `${EUM}-first` });
@@ -116,7 +116,7 @@ describe("Greek Honey offerings", () => {
   it("replays receipt prerequisites before accepting a saved offering", () => {
     const t = meetElectra().talk(ELECTRA).move("argos-palace");
     const offeringTurn = receipts(t)[TOMB_OFFERING];
-    expect(receipts(t)[REFUSAL]).toBeLessThan(offeringTurn);
+    expect(receipts(t)[HONEY_GIFT]).toBeLessThan(offeringTurn);
     expect(reload(t.s).packs[PACK].receipts[TOMB_OFFERING]).toBe(offeringTurn);
 
     const old = structuredClone(t.s);
@@ -125,12 +125,12 @@ describe("Greek Honey offerings", () => {
       decodeSave(JSON.stringify(old)).packs[PACK].receipts[TOMB_OFFERING],
     ).toBe(offeringTurn);
 
-    receipts(t)[REFUSAL] = t.s.turn;
+    receipts(t)[HONEY_GIFT] = t.s.turn;
     expect(() => decodeSave(JSON.stringify(t.s))).toThrow(/fresh start/);
 
-    old.packs[PACK].receipts[REFUSAL] = old.turn;
+    old.packs[PACK].receipts[HONEY_GIFT] = old.turn;
     const upgraded = decodeSave(JSON.stringify(old)).packs[PACK];
-    expect(upgraded.receipts[REFUSAL]).toBe(old.turn);
+    expect(upgraded.receipts[HONEY_GIFT]).toBe(old.turn);
     expect(upgraded.receipts[TOMB_OFFERING]).toBeUndefined();
   });
 

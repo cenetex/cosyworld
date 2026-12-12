@@ -2,7 +2,7 @@ import { discardable } from "./quest-card.mjs";
 import { playLabel, playText } from "./cards.mjs";
 import { questAction } from "./presentation.mjs";
 
-export function pickedQuestAction(quest, legal, revision, confirmation) {
+export function pickedQuestAction(quest, legal, revision, confirmation, guide) {
   if (!quest) return null;
   if (quest.unheard) {
     const action = quest.kind === "person" && legal.find((a) =>
@@ -29,6 +29,12 @@ export function pickedQuestAction(quest, legal, revision, confirmation) {
     return { action, confirmKey: null, label, tap: label, title: action.sleep ? "Sleep" : "Wait to settle down before sleeping" };
   }
   if (quest.locked && !quest.assisting) return null;
+  if (guide?.action && !quest.blocked && ["personal", "rest"].includes(quest.phase)) {
+    const action = legal.find(a => a.actor === quest.actor && a.key === guide.action.key);
+    if (!action) return null;
+    const label = playLabel(action);
+    return { action, confirmKey: null, label, tap: label, title: guide.title || label };
+  }
   if (quest.seals !== undefined || quest.offer) {
     const action = legal.find((a) => a.actor === quest.actor && (quest.assisting
       ? a.kind === "unassist"

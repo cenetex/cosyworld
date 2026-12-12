@@ -658,7 +658,11 @@ function stepMet(s, actor, want, action) {
           action.accepted
         : action.target === want.target);
   if (verb === "call") return false; // settled with the crossing's exact predicate
-  if (verb === "lay") return layMet(s, want);
+  if (verb === "lay") return layMet(s, want) || Boolean(
+    action?.kind === "give" && action.accepted && action.chosen &&
+    action.decision?.authored && action.target === actor && me.place === want.target &&
+    !want.step.finish && want.step.items.length === 1 && itemTypeMatches(want.step.items[0], action.item)
+  );
   if (verb === "find")
     return anyWantedItem(s, want, (item) => placeOfItem(s, item) === me.place);
   // Eat (rules 102): this avatar eats the food, there and with that
@@ -684,6 +688,8 @@ function stepMet(s, actor, want, action) {
       (want.lit === undefined || holdsAsWanted(s, to, want));
   // A person brought, as Talk asks (rules 99): to a place in your company,
   // or to the one they want to see.
+  if (verb === "bring" && want.kind === "person" && to === actor)
+    return action?.kind === "talk" && action.actor === actor && action.target === want.target;
   if (verb === "bring" && want.kind === "person")
     return at
       ? together(s, actor, want.target) && me.place === at
@@ -852,9 +858,21 @@ export function completeBoxQuest(s, actor, box, api, offered = null) {
 
 export function earnSeal(s, actor, want) {
   const record = s.actors[actor].levelQuest;
-  const selected = record?.assist?.want;
+  const assist = record?.assist, selected = assist?.want;
   if (!selected || selected.from !== want.from || !sameQuest(selected, want)) return;
-  record.earned.push(questTerms(selected));
+  const terms = questTerms(selected);
+  if (record.version === 2) {
+    const eventId = actor + ":" + s.revision;
+    if (record.phase !== "helping" || record.earned.includes(terms) ||
+        record.receipts.some(r => r.eventId === eventId)) return;
+    record.receipts.push({
+      ...assist, actor, eventId, terms, start: record.start, place: s.actors[actor].place,
+      turn: s.turn, revision: s.revision,
+    });
+    delete record.start;
+    if (record.receipts.length === record.level) record.phase = "personal";
+  }
+  record.earned.push(terms);
   delete record.assist;
   recordQuestCompletion(s, actor);
 }
@@ -863,7 +881,7 @@ export function creditPlayerQuest(s, id, api, want) {
   // After the introductory request only an explicitly chosen assist can
   // advance this traveler. Other requests still pay their owner's rewards.
   if (arcanaLevel(s, id) > 0) {
-    if (id === currentActor(s)) earnSeal(s, id, want);
+    if (id === currentActor(s) && api.resolver === id) earnSeal(s, id, want);
     return;
   }
   const a = s.actors[id];
@@ -878,7 +896,7 @@ export function completeCall(s, owner, by, api) {
   const knew = Object.keys(s.actors).filter((id) => id !== owner && id !== by &&
     knowsFact(s, id, questFactId(owner, want)));
   a.completedQuest = { want: structuredClone(want), by, turn: s.turn };
-  const met = [], quiet = { ...api, log: () => {} };
+  const met = [], quiet = { ...api, resolver: by, log: () => {} };
   const beforeXp = a.xp ?? 0;
   commitMet(s, owner, quiet, met, want);
   helped(s, owner, quiet, { kind: "call", actor: by }, met, want, beforeXp);

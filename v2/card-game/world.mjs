@@ -204,7 +204,11 @@ import {
   placeOffer, lockedOffer, questOffers, residentOffer, residentOffers,
 } from "./world/offers.mjs";
 import { lapseOffer } from "./offer-chance.mjs";
-import { changeAssist, settleLevelQuest } from "./world/level-quest.mjs";
+import { changeAssist, checkAssist, settleLevelQuest } from "./world/level-quest.mjs";
+import { rememberArcs } from "./world/arc-memory.mjs";
+import { respectSpace } from "./world/aftermath.mjs";
+import { settleGrievance } from "./world/grievance-response.mjs";
+import { settleGiftChoice } from "./world/quest-dependencies.mjs";
 import { settlePlaceCards } from "./quest-deck.mjs";
 import { settleEcosystem } from "./world/ecosystem.mjs";
 import { giveUpForGood, goneSince } from "./world/for-good.mjs";
@@ -292,8 +296,9 @@ export const accompanyDecision = (s, actor, companion, destination, routeApprove
 export { homeOf };
 // Avatars that became residents of a shared world (#1846) take a want at once.
 export const fillSeatWants = (s) => fillWants(s, wantAPI(s), true);
-export function wantAPI(s) {
+export function wantAPI(s, resolver) {
   return {
+    resolver,
     carried: (actor) => carried(s, actor),
     rootHolder: (item) => rootHolder(s, item),
     valueOf: (actor, item) => !controlledByHuman(s, actor) && reservedItem(s, item)
@@ -622,7 +627,7 @@ function perform(s, a, round = null, settle = []) {
       (needed(s, a.target, a.item) || (a.kind === "trade" && needed(s, a.actor, a.receive))),
   };
   const result = performPlay(s, a, round, settle, hands, stale, outcome);
-  settlePlaceCards(s, a.actor, wantAPI(s), from);
+  settlePlaceCards(s, a.actor, wantAPI(s, a.actor), from);
   settleEcosystem(s, a, from);
   settleLost(s, wantAPI(s), a);
   settleInvitedPlaces(s);
@@ -631,7 +636,7 @@ function perform(s, a, round = null, settle = []) {
   settleCarriedFuel(s, addLog);
   settleClaims(s);
   if (a.kind === "wait")
-    settleWants(s, wantActors(s, [a.actor, ...settle]), wantAPI(s), a, stale);
+    settleWants(s, wantActors(s, [a.actor, ...settle]), wantAPI(s, a.actor), a, stale);
   if (conflict && s.standoffs.includes(conflict)) {
     const calm = conflict.steppedBack;
     if (a.kind === "attack") for (const id in calm) calm[id] = false;
@@ -714,9 +719,8 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     (valueOf(s, a.target, a.item) >= 5 || needed(s, a.target, a.item));
   let text = a.text;
   let topicChoice = null;
-  let requestAccepted = false;
+  let requestAccepted = false, chosen = false;
   let sharedWith = [];
-  let chosen = false;
   let refusal = null;
   let affected = null, arrival = null, combat = null, invitation = null, led = [];
   let elysiumModel, portraitModel;
@@ -967,7 +971,11 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     );
   if (repair) closeRepaired(s, repair);
   settleCompany(s, entityActive);
-  if (a.kind === "talk") { talkKnowledge(s, a, event, topicChoice, addLog); openGateOnTalk(s, a.actor, a.target); }
+  if (a.kind === "talk") {
+    talkKnowledge(s, a, event, topicChoice, addLog);
+    openGateOnTalk(s, a.actor, a.target);
+    settleGrievance(s, a, event, addLog);
+  }
   const met = meetHidden(s, a, controlledByHuman(s, a.actor));
   if (met)
     addLog(s, "World", `${nameOf(a.target)} remembers ${who}.`, {
@@ -999,19 +1007,14 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   settleStandoffs(s);
   settleHeldItems(s);
   settleLamp(s);
+  const decision = requestAccepted && !pressure && a.decision?.authored === chosen ? a.decision : null;
   const settled = settleWants(
     s,
-    wantActors(s, [
-      a.actor,
-      ...(s.actors[a.target] ? [a.target] : []),
-      ...sharedWith,
-      ...settle,
-    ]),
-    wantAPI(s),
+    wantActors(s, [a.actor, ...(s.actors[a.target] ? [a.target] : []), ...sharedWith, ...settle]),
+    wantAPI(s, handover || invitation?.accepted === false ? null : a.actor),
     ["ask", "give", "trade", "eat"].includes(a.kind)
       ? {
-          ...a,
-          accepted: !a.target || requestAccepted,
+          ...a, decision, accepted: !a.target || requestAccepted,
           ...(handover ? { pressured: true } : {}),
           ...(chosen ? { chosen: true } : {}),
           ...(sharedWith.length ? { sharedWith } : {}),
@@ -1044,8 +1047,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     });
   for (const traveler of [a.actor, ...led, arrival?.actorId])
     if (traveler && s.actors[traveler].place !== here) scatterElysiumToken(s, traveler);
-  // Answering the request is the invited avatar's action for this round.
-  return invitation ? a.target : null;
+  return decision ? settleGiftChoice(s, a, settled, wantAPI(s), addLog) : invitation ? a.target : null;
 }
 
 export function play(
@@ -1114,6 +1116,7 @@ export function play(
     return { ok: true, state: next };
   }
   lapseOffer(next, actor);
+  checkAssist(next, actor);
   settleStationExits(next);
   if (actor !== "vale" || s.playerActorId) next.playerActorId = actor;
   if (!exact.guards) delete next.actors[actor].guarding;
@@ -1243,22 +1246,14 @@ export function play(
   if (stops() && unmetAt(next, next.actors[currentActor(next)]?.place)) meetCast(next);
   // Regrowth and kits follow the light and long rests.
   settleItemCycle(next, nameOf, worldLine);
-  reviseStalledWants(
-    next,
-    wantActors(next, residents).filter(
-      (id) => !controlledByHuman(next, id),
-    ),
-    wantAPI(next),
-    s,
-  );
+  const autonomous = wantActors(next, residents).filter(id => !controlledByHuman(next, id));
+  reviseStalledWants(next, autonomous, wantAPI(next), s);
   fadeTrust(next);
   settleLost(next, wantAPI(next));
   pruneTalkQuests(next, wantAPI(next));
   fillWants(next, wantAPI(next));
-  if (
-    exact.kind === "talk" &&
-    next.actors[exact.target]?.place === next.actors[actor].place
-  )
+  if (exact.kind === "talk" &&
+      next.actors[exact.target]?.place === next.actors[actor].place)
     talkQuest(next, actor, exact.target, wantAPI(next));
   settleHomeLevels(next, visibleExits, wantAPI(next).reachable, residentDreamLogger(next, addLog));
   settleFateCards(next, s);
@@ -1288,6 +1283,8 @@ export function play(
     }),
   });
   settleQuests(next);
+  respectSpace(s, next, exact, addLog);
+  rememberArcs(s, next, actor, exact);
   settleLevelQuest(s, next, actor, wantAPI(next), exact);
   if (exact.sleep && next.actors[actor].sleeping?.since === next.turn)
     offerDreamReading(next, actor, (line, detail) => addLog(next, "World", line, detail));
