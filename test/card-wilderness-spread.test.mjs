@@ -32,7 +32,7 @@ function entrance(seed) {
   return s;
 }
 
-it.each([[4, false], [2, true]])("travels from the preview to the real reward on seed %i", (seed, hunts) => {
+it.each([[2, false], [4, true]])("travels from the preview to the real reward on seed %i", (seed, hunts) => {
   let s = entrance(seed);
   const original = encodeSave(s);
   const deal = wildernessSpread(s, "vale");

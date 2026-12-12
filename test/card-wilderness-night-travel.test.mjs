@@ -38,8 +38,8 @@ it("checks the first clearing dealt behind the Earth Door before entering at nig
   expect(wildernessSpread(lit, "vale").room).toBe("wilderness-whispering-glade");
   const entered = step(lit, action(lit, "enter", earthDoor));
   expect(entered.actors.vale.place).toBe("wilderness-whispering-glade");
-  const dark = night(atDoor(1));
-  expect(wildernessSpread(dark, "vale").room).toBe("wilderness-ferns-hollow");
+  const dark = night(atDoor(3));
+  expect(wildernessSpread(dark, "vale").room).toBe("wilderness-blossom-meadow");
   expect(action(dark, "enter", earthDoor)).toBeUndefined();
   expect(lockCaption(lit, earthDoor)).toBeNull();
   expect(inspectClosedCards(dark, [earthDoor], null, () => true, () => false)).toEqual({
@@ -47,7 +47,7 @@ it("checks the first clearing dealt behind the Earth Door before entering at nig
   });
   expect(wildernessDoorNeedsLamp(dark, "vale", earthDoor)).toBe(true);
   expect(wildernessDoorNeedsLamp(lit, "vale", earthDoor)).toBe(false);
-  Object.assign(dark.items.lamp, { holder: "wilderness-ferns-hollow", lit: true });
+  Object.assign(dark.items.lamp, { holder: "wilderness-blossom-meadow", lit: true });
   expect(action(dark, "enter", earthDoor)).toBeDefined();
 });
 
@@ -95,7 +95,7 @@ it("keeps a saved journey when another door opens until the traveler explicitly 
 });
 
 it("can retrace the first dark stop to the entrance past its guard and retain the journey", () => {
-  const start = atDoor(1);
+  const start = atDoor(3);
   const world = night(step(start, action(start, "enter")));
   const journal = structuredClone(world.wilderness.active.vale);
   expect(journal.stops[0].monsterCleared).toBe(false);
@@ -109,12 +109,12 @@ it("can retrace the first dark stop to the entrance past its guard and retain th
 });
 
 
-const hollow = "wilderness-ferns-hollow", bridge = "wilderness-willowbrook-bridge";
-const arch = "wilderness-sunken-archway", tarn = "wilderness-mirror-tarn";
+const meadow = "wilderness-blossom-meadow", bridge = "wilderness-willowbrook-bridge";
+const heather = "wilderness-heather-rise", tarn = "wilderness-mirror-tarn";
 const stop = (room, cleared = true) => ({ room, kind: "item", monsterCleared: cleared });
 
 function onTrail(stops, depth) {
-  const world = night(atDoor(1));
+  const world = night(atDoor(3));
   ensureWilderness(world).active.vale = {
     from: entrance, depth, stops: stops.map((layer, index) => ({ depth: index + 1, ...layer })),
   };
@@ -123,33 +123,33 @@ function onTrail(stops, depth) {
 }
 
 it("retraces a saved trail one stop at a time even when the forward clearing is lit", () => {
-  const world = onTrail([stop(hollow), stop(arch), stop(bridge), stop(tarn, false)], 3);
-  expect(cardActions(world, [arch]).actions[0].shown).toMatch(/Sunken Archway.*Moonlit Trail/i);
+  const world = onTrail([stop(meadow), stop(heather), stop(bridge), stop(tarn, false)], 3);
+  expect(cardActions(world, [heather]).actions[0].shown).toMatch(/Heather Rise.*Moonlit Trail/i);
   expect(lockCaption(world, tarn)).toBe("carry a lamp");
   expect(action(world, "descend", tarn)).toBeUndefined();
   expect(legalActions(world, "vale").some(a => a.kind === "move" && a.target === tarn)).toBe(false);
-  const back = step(world, action(world, "backtrack", arch));
-  expect(cardActions(back, [hollow]).actions[0].shown).toMatch(/Fern's Hollow.*Moonlit Trail/i);
+  const back = step(world, action(world, "backtrack", heather));
+  expect(cardActions(back, [meadow]).actions[0].shown).toMatch(/Blossom Meadow.*Moonlit Trail/i);
   expect(action(back, "descend", bridge)).toBeUndefined();
-  const farther = step(back, action(back, "backtrack", hollow));
+  const farther = step(back, action(back, "backtrack", meadow));
   expect(step(farther, action(farther, "backtrack", entrance)).actors.vale.place).toBe(entrance);
 });
 
 it("spends the last charge on arrival and offers the lamp bearer only while their lamp works", () => {
   const glade = "wilderness-whispering-glade";
-  const start = onTrail([stop(tarn), stop(hollow, false), stop(glade, false)], 1);
+  const start = onTrail([stop(tarn), stop(meadow, false), stop(glade, false)], 1);
   Object.assign(start.items.lamp, { holder: "vale", fuelRooms: 1, fuel: 4, fuelPlace: tarn, fuelVisit: true });
   holdChoice(start, "vale", { item: "lamp", revision: start.revision });
-  const spent = step(start, action(start, "descend", hollow));
+  const spent = step(start, action(start, "descend", meadow));
   expect(spent.items.lamp).toMatchObject({ fuelRooms: 0, lit: false });
   expect(action(spent, "descend", glade)).toBeUndefined();
   expect(action(spent, "backtrack", tarn)).toBeDefined();
-  spent.actors.moth.place = hollow;
+  spent.actors.moth.place = meadow;
   spent.actors.moth.trust.vale = 2;
   const invitation = () => cardActions(spent, ["moth", glade]).actions.find(a => a.phase === "descend");
   expect(invitation()).toBeUndefined();
   holdChoice(spent, "vale", { item: null, revision: spent.revision });
-  Object.assign(spent.items.lamp, { holder: "moth", fuelRooms: 2, fuel: 8, fuelPlace: hollow, fuelVisit: true });
+  Object.assign(spent.items.lamp, { holder: "moth", fuelRooms: 2, fuel: 8, fuelPlace: meadow, fuelVisit: true });
   holdChoice(spent, "moth", { item: "lamp", revision: spent.revision });
   expect(action(spent, "descend", glade)).toBeUndefined();
   expect(invitation()).toMatchObject({ kind: "accompany", target: "moth", destination: glade });
@@ -158,7 +158,7 @@ it("spends the last charge on arrival and offers the lamp bearer only while thei
 });
 
 it("keeps an old trail with no reachable light behind it closed until daylight", () => {
-  const world = onTrail([stop(hollow), stop(arch), stop(tarn, false)], 2);
+  const world = onTrail([stop(meadow), stop(heather), stop(tarn, false)], 2);
   world.wilderness.active.vale.from = "greek-battlefield";
   const saved = decodeSave(encodeSave(world));
   expect(action(saved, "backtrack")).toBeUndefined();
@@ -171,7 +171,7 @@ it("keeps an old trail with no reachable light behind it closed until daylight",
 
 it("keeps a lit clearing open from another lit clearing and closes a shortcut over dark stops", () => {
   const glade = "wilderness-whispering-glade";
-  const world = onTrail([stop(hollow), stop(glade), stop(tarn, false)], 2);
+  const world = onTrail([stop(meadow), stop(glade), stop(tarn, false)], 2);
   const atTarn = step(world, action(world, "descend", tarn));
   expect(atTarn.actors.vale.place).toBe(tarn);
   expect(action(atTarn, "retreat")).toBeUndefined();
@@ -182,21 +182,21 @@ it("keeps a lit clearing open from another lit clearing and closes a shortcut ov
 
 it("can back out through a dark stop when a monster blocks the nearer forward light", () => {
   const guard = { room: bridge, kind: "monster", monster: "wilderness-briar-boar", monsterCleared: false };
-  const world = onTrail([stop(hollow), stop(arch), guard, stop(tarn)], 3);
-  expect(cardActions(world, [arch]).actions[0].shown).toMatch(/Sunken Archway.*Moonlit Trail/i);
-  expect(cardActions(world, [arch]).actions[0].shown).not.toMatch(/Mirror Tarn/);
+  const world = onTrail([stop(meadow), stop(heather), guard, stop(tarn)], 3);
+  expect(cardActions(world, [heather]).actions[0].shown).toMatch(/Heather Rise.*Moonlit Trail/i);
+  expect(cardActions(world, [heather]).actions[0].shown).not.toMatch(/Mirror Tarn/);
   expect(lockCaption(world, tarn)).not.toBe("carry a lamp");
-  const back = step(world, action(world, "backtrack", arch));
+  const back = step(world, action(world, "backtrack", heather));
   expect(action(back, "descend", bridge)).toBeUndefined();
-  const farther = step(back, action(back, "backtrack", hollow));
+  const farther = step(back, action(back, "backtrack", meadow));
   expect(step(farther, action(farther, "backtrack", entrance)).actors.vale.place).toBe(entrance);
   const fight = step(world, action(world, "engage-monster"));
   expect(action(fight, "backtrack")).toBeUndefined();
 });
 
 it("draws no new loot when retreading a cleared room from an older expedition", () => {
-  const world = onTrail([stop(tarn), stop(arch), stop(bridge)], 3);
-  const back = step(world, action(world, "backtrack", arch));
+  const world = onTrail([stop(tarn), stop(heather), stop(bridge)], 3);
+  const back = step(world, action(world, "backtrack", heather));
   const prize = back.usedUp.find((id) => id.startsWith("wilderness-") && !back.wilderness.finds[3].includes(id));
   expect(prize).toBeDefined();
   back.turn = back.revision = 48;
@@ -207,24 +207,24 @@ it("draws no new loot when retreading a cleared room from an older expedition", 
 });
 
 it("allows an invited companion to carry the lamp into a dark first clearing", () => {
-  const world = night(atDoor(1));
+  const world = night(atDoor(3));
   world.actors.moth.place = entrance;
   world.actors.moth.trust.vale = 2;
   Object.assign(world.items.lamp, { holder: "moth", fuel: 12, fuelRooms: 3, fuelPlace: entrance, fuelVisit: true });
   holdChoice(world, "moth", { item: "lamp", revision: world.revision });
   const invite = cardActions(world, ["moth", earthDoor]).actions.find((a) => a.phase === "enter");
-  expect(invite).toMatchObject({ kind: "accompany", target: "moth", destination: hollow });
+  expect(invite).toMatchObject({ kind: "accompany", target: "moth", destination: meadow });
   expect(lampInvitation(world, [invite], () => false)).toEqual(invite);
   const together = step(world, invite);
-  expect([together.actors.vale.place, together.actors.moth.place]).toEqual([hollow, hollow]);
+  expect([together.actors.vale.place, together.actors.moth.place]).toEqual([meadow, meadow]);
   expect(together.items.lamp.fuelRooms).toBe(2);
 });
 
 it("keeps the lost item available for rescue when the owner retraces a different stop", () => {
-  const world = onTrail([stop(tarn), stop(arch), stop(bridge)], 3);
+  const world = onTrail([stop(tarn), stop(heather), stop(bridge)], 3);
   const lost = "greek-wheat";
   world.items[lost].holder = bridge;
   world.wilderness.active.vale.lost = lost;
-  const back = step(world, action(world, "backtrack", arch));
+  const back = step(world, action(world, "backtrack", heather));
   expect(decodeSave(encodeSave(back)).wilderness.active.vale.lost).toBe(lost);
 });

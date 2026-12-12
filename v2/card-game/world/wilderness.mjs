@@ -43,6 +43,7 @@ import { dayOf, hear } from "./rumours.mjs";
 import { isNight } from "../level-tiers.mjs";
 import { rollDepthLoot, scatterPackLootTables } from "./loot.mjs";
 import { raiseItemLevel } from "./ecosystem.mjs";
+import { findSanctuaries, isWildSanctuary, placeSanctuaries, validFoundSanctuaries } from "./wild-sanctuaries.mjs";
 
 const WILDERNESS = "wilderness";
 export const EXPEDITION_VERB = "expedition";
@@ -172,12 +173,13 @@ function makeJourney(s, actor, from, to, orbs, plan = PLAIN_JOURNEY) {
     .map((id) => ({ id, biome: packPlaces[id].biome }));
   const roll = (key) => runHash(s, `wilderness:journey:${from}:${to}:${key}`);
   const free = journeyRooms(all.filter((room) => !taken.has(room.id)), orbs, roll);
-  const rooms = free.length >= plan.exitFrom ? free : journeyRooms(all, orbs, roll);
+  const rooms = placeSanctuaries(free.length >= plan.exitFrom ? free : journeyRooms(all, orbs, roll));
   const kinds = journeyKinds(rooms.length, plan, roll);
   const stops = kinds.map((kind, i) => {
     const depth = i + 1;
     const ownTier = DEPTH_MONSTERS[tierOf(depth)].filter((id) => !isWoodlandCarrier(s, id));
     const monsters = ownTier.length ? ownTier : [...WILDERNESS_MONSTER_IDS].filter((id) => !isWoodlandCarrier(s, id));
+    if (isWildSanctuary(rooms[i]) && kind !== "exit") kind = "sanctuary";
     if (kind === "monster" && !monsters.length) kind = "item";
     const h = roll(depth);
     return {
@@ -526,6 +528,7 @@ function moveActor(s, actorId, dest) {
   delete a.stay;
   delete a.sleeping;
   if (Array.isArray(a.visited) && !a.visited.includes(dest)) a.visited.push(dest);
+  findSanctuaries(s);
 }
 
 function summonLayerMonster(s, layer) {
@@ -557,6 +560,7 @@ function summonLayerMonster(s, layer) {
 }
 
 export function settleTolls(s) {
+  findSanctuaries(s);
   const rope = rescueRope();
   for (const actor of Object.keys(s.wilderness?.rescuing || {}))
     if (!rescueAt(s, actor)) delete s.wilderness.rescuing[actor];
@@ -666,6 +670,8 @@ export function wildernessScenery(s, place, actor) {
         if (present) lines.push(present);
       } else if (layer.kind === "exit") {
         lines.push(`Depth ${layer.depth} — the way out of the wilderness.`);
+      } else if (layer.kind === "sanctuary") {
+        lines.push(`Depth ${layer.depth} sanctuary — a safe place to rest.`);
       } else if (!layer.monsterCleared) {
         lines.push(`Depth ${layer.depth} — ${nameOf(layer.monster)} guards the way on.`);
       } else {
@@ -949,6 +955,10 @@ function arriveAtStop(s, actor, layer) {
     const arrival = shadeScenery(s, actor);
     return arrival ? ` ${arrival}` : "";
   }
+  if (layer.kind === "sanctuary") {
+    layer.monsterCleared = true;
+    return " A sanctuary light burns here.";
+  }
   if (layer.kind === "item" || layer.kind === "exit") {
     layer.monsterCleared = true;
     const found = revealClearingLoot(s, layer, actor, activeExpedition(s, actor)?.boost);
@@ -1230,7 +1240,7 @@ function validStop(s, stop, i) {
     (stop.tollTag === undefined || (stop.toll !== undefined && typeof stop.tollTag === "string")) &&
     stop.depth === i + 1 &&
     Object.hasOwn(places, stop.room) &&
-    (STOP_KINDS.includes(kind) || (kind === "shade" && aetherRoom(stop.room) && stop.monsterCleared &&
+    (STOP_KINDS.includes(kind) || (kind === "sanctuary" && isWildSanctuary(stop.room)) || (kind === "shade" && aetherRoom(stop.room) && stop.monsterCleared &&
       (stop.shade === undefined || Object.hasOwn(s.actors || {}, stop.shade)))) &&
     (kind !== "monster" || WILDERNESS_MONSTER_IDS.has(stop.monster)) &&
     typeof stop.monsterCleared === "boolean"
@@ -1246,7 +1256,8 @@ export function validWilderness(s) {
     !plainObject(w.active) ||
     !Array.isArray(w.gates) ||
     !plainObject(w.knownGates) ||
-    !itemList(s, w.listenerItems)
+    !itemList(s, w.listenerItems) ||
+    !validFoundSanctuaries(w.foundSanctuaries)
   )
     return false;
   if (
