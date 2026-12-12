@@ -159,9 +159,8 @@ const REFLECTION_CONCURRENCY: usize = 2;
 /// the client may retry once its short Retry-After passes. The minute and
 /// hour limits keep the long one.
 const BUSY_RETRY_AFTER: &str = "1";
-/// Model requests in flight per client. A client's play waits on its own
-/// story text, so one is enough, and it leaves the remaining capacity for
-/// other players.
+/// A client waits for its own story text. One active request per client
+/// leaves the other slots available to other players.
 const PER_CLIENT_CONCURRENCY: usize = 1;
 
 /// Counts the requests each client currently has in flight.
