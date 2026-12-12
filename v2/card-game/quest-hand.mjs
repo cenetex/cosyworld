@@ -21,6 +21,8 @@ export function tableQuest(world, viewer, owner, offer = assistOffer(world, view
   )
     return null;
   const quest = toldWant(world, viewer, owner) ? ownerCard(world, viewer, owner) : null;
+  // Only a current request can have a face-down Talk preview.
+  if (!quest && !world.actors[owner]?.want) return null;
   return { id: `offer:${owner}`, owner, quest };
 }
 

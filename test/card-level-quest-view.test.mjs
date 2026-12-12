@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createWorld, legalActions } from "../v2/card-game/world.mjs";
-import { offerWords, playerQuestCards, questCaption, questId, questLabel } from "../v2/card-game/quest-card.mjs";
+import { liveQuestCards, offerWords, playerQuestCards, questCaption, questId, questLabel } from "../v2/card-game/quest-card.mjs";
+import { characterSheet } from "../v2/card-game/character-sheet.mjs";
 import { pickedQuestAction } from "../v2/card-game/quest-action.mjs";
 import { tableQuests, notBehindOwners } from "../v2/card-game/quest-hand.mjs";
 import { MAX_QUESTS } from "../v2/card-game/world/arcana-record.mjs";
@@ -28,6 +29,15 @@ describe("the primary level card", () => {
       expect(questCaption(cards[0])).not.toContain("0/0");
       expect(pick(s, cards[0])).toBeNull();
     }
+  });
+
+  it("keeps the last rest and uncollected rewards in hand, and the final milestone on the sheet", () => {
+    const pending = atPond(MAX_QUESTS - 1);
+    expect(liveQuestCards(pending, [])[0]).toMatchObject({ pendingRest: true });
+    const done = atPond(MAX_QUESTS);
+    const reward = { face: "reward", index: 0 };
+    expect(liveQuestCards(done, [reward])).toEqual([reward]);
+    expect(characterSheet(done).quests.some(q => q.words.includes("All level quests complete"))).toBe(true);
   });
 
   it("shows outstanding requests in the fan and keeps their count out of the hint", () => {

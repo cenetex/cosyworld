@@ -105,7 +105,8 @@ export function playerQuestCards(world, actor = currentActor(world)) {
 export function liveQuestCards(world, tarots, withheld) {
   const personal = playerQuestCards(world);
   return [
-    ...personal.filter(quest => quest.seals !== undefined),
+    // The final milestone belongs on the character sheet.
+    ...personal.filter(quest => quest.seals !== undefined && !quest.maxLevel),
     ...tarots.filter(card => card.face !== "down"),
     ...tarots.filter(card => card.face === "down" && (card.index !== withheld || (card.dream && card.choice))),
     ...personal.filter(quest => quest.seals === undefined),
@@ -137,6 +138,8 @@ export function ownerCard(world, viewer, owner) {
       ? "Sea is turned off. Turn it on in Settings to use the ship."
       : transportScenery(world, want.target, nameOf)[0],
   };
+  // A completed call still supplies the ship controls at its berth.
+  if (completed && !shipCall?.status) return null;
   return card
     ? {
         ...questShape(world, viewer, card, `offer:${viewer}:${owner}:${card.kind}:${card.target}`, -1),
@@ -178,7 +181,6 @@ export function offerWords(quest, known = () => true) {
   if (quest.shipCall) return quest.shipCall.status;
   if (quest.unheard || quest.returnTrip || (quest.kind === "item" && quest.offer === quest.target && quest.step?.verb === "bring"))
     return questCaption(quest, false, null, known);
-  if (quest.completed) return `${nameOf(quest.completed.by)} called the ship for ${who}`;
   if (quest.lies) {
     const [item] = quest.step.items;
     const thing = known(item) ? theName(item) : UNKNOWN.item;
@@ -439,7 +441,6 @@ export function questVerb(world, quest, covered = false) {
   if (quest.layers) return "Help";
   if (quest.kind === "connect" && quest.seals !== undefined) return "Help";
   if (quest.shipCall) return "Ship";
-  if (quest.completed) return "Called";
   if (quest.step?.verb === "lay")
     return quest.goal ? questVerb(world, { ...quest.goal, actor: quest.actor }, covered) : "Lay";
   if (quest.step?.verb === "eat")

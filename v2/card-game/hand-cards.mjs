@@ -222,7 +222,7 @@ export function createHandCards({
     return !expandedHolders.has(holder) && (Boolean(places[holder]) || !raised);
   }
 
-  function updateCardSelection(frame) {
+  function updateCardSelection(frame, questBefore) {
     if (frame.dataset.want) {
       const button = frame.querySelector(".card");
       const picked = getQuestOpen() === frame.dataset.questId;
@@ -241,8 +241,10 @@ export function createHandCards({
       const returning = fold.hidden;
       syncQuestFold(fold);
       if (returning && !fold.hidden && !reducedMotion.matches) {
-        const angle = button.dataset.selected === "true" ? "var(--quest-peek)" : "";
-        const transform = `translateX(calc(-100% - 4px)) ${angle}`;
+        // The small card and the fold share a top-right pivot, even mid-turn.
+        const { pose, width } = questBefore.get(id) ?? {};
+        const shift = width ? `${width}px` : "100%";
+        const transform = `translateX(calc(-${shift} - var(--quest-gap))) ${pose && pose !== "none" ? pose : ""}`;
         fold.animate([{ transform, offset: 0 }, {}], { duration: 170, easing: "ease-out" });
       }
     }
