@@ -1,13 +1,18 @@
 # Multiplayer
 
-Go straight to play. Open the menu for Global and Worlds. The server holds the scores and chooses the room. A score row never moves anyone.
+Each Discord server with the app installed has one shared world. The gateway reports its installations and requests one persistent world per server. A full world stays full. Reinstalling the app reopens that server’s world and keeps its history.
 
-- Global lists the four players with the highest character levels on this server. Each account keeps one personal best, including verified solo play. Show my rank even if I am outside the four.
-- Worlds lists the four highest world levels and my room’s rank. The world grows through its residents, discoveries and opened paths. Player levels count on Global.
-- A public room has one seat per character. A claim lasts 24 hours from assignment. Opening the menu, playing, leaving, reconnecting and switching between solo and the room leave the deadline alone. After expiry the character stays in the world and another player can take the seat.
-- Join the busiest suitable room first. Break ties by world level and then by creation order. Open another public room only when needed. A new player must be able to meet another new player.
-- Solo uses one server-managed run per account. Keep old saves accessible. Independent world creation and importing saves into ranked play are closed. Existing private worlds and Discord rooms stay out of public matchmaking and scores.
+## Entry
 
-## Checks
+- Choose Worlds and follow “To create a new world, install the app on your Discord server.” The link uses the Discord application ID reported by the gateway.
+- Use /who in that server. The game link opens Worlds for that server. Anyone with the link can use it. The game does not check Discord membership. Treat the link as an invitation.
+- Choose an unlocked character or let the server assign a free character. A new player may temporarily play another character when Vale is occupied. One account can claim one character in that world and can hold only one claim for that character across Discord worlds.
+- The claim lasts 24 hours from assignment. Leaving, switching to solo, reloading and playing keep the original deadline. After expiry someone else can continue as the same character in the same place.
+- The gateway removes a server from Worlds when the app leaves. The game keeps its progress and stops accepting play in that world. No browser request can provision a shared world.
 
-Try two new accounts. Leave one offline and come back before the deadline. Retry a join at the deadline. Race for the last seat. Reload in solo and in a public room. Check that opening scores cannot assign a seat, that losing a level keeps both records, and that neither board lists account identifiers.
+## Scores
+
+Global shows one personal best per account on the game server. Solo uses one managed run per account. A public character contributes a score when its player gains a level. Existing private games and unranked local saves stay accessible and separate.
+
+Worlds ranks active Discord worlds by their highest world level. Public rows show generated world names. Only an invitation or a current claim reveals the server name in the lobby. The top four scores and the viewer’s own rank are visible on each board. A score cannot be used to enter a world.
+
