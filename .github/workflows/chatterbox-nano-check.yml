@@ -21,7 +21,8 @@ jobs:
         run: |
           docker run --rm -i --network none --cpus 3 --memory 6144m \
             --read-only --tmpfs /tmp:rw,size=512m \
-            --env NANO_VOICE_TOKEN=local-test --entrypoint python \
+            --env NANO_VOICE_TOKEN=local-test --env AWS_LAMBDA_INITIALIZATION_TYPE=snap-start \
+            --entrypoint python \
             --volume "$PWD/v2/card-game/assets/voices/vale.mp3:/reference.mp3:ro" \
             cosyworld-nano-smoke - <<'PY'
           import base64, io, json
