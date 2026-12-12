@@ -412,6 +412,25 @@ fn a_key_of_rules_words_is_dropped_where_it_does_not_fit() {
     World::create(Some(&kept.to_string())).unwrap();
 }
 
+#[test]
+fn only_minor_cards_keep_their_discovery_turns() {
+    let mut save = honest_save();
+    let chart =
+        json!({"ace-of-moths": 1, "two-of-lamps": 2, "knight-of-scarves": 2, "king-of-bells": 3});
+    save["actors"]["vale"]["minorChart"] = chart.clone();
+    for key in [
+        "vale",
+        "ace-of-cups",
+        "eleven-of-bells",
+        "king-of-bells-extra",
+    ] {
+        save["actors"]["vale"]["minorChart"][key] = json!(1);
+    }
+    let kept = trusted_save(&save.to_string(), &[]).unwrap();
+    let world = World::create(Some(&kept)).unwrap().game;
+    assert_eq!(world["actors"]["vale"]["minorChart"], chart);
+}
+
 /// Every key of an honest save stays.
 #[test]
 fn an_honest_save_keeps_every_key() {

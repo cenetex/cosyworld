@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { decodeSave, encodeSave } from "../v2/card-game/world.mjs";
 import { packDefinition, recapLines } from "../v2/card-game/pack-registry.mjs";
+import { completeIntroduction } from "./helpers/greek-introductions.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import "./helpers/still-cast.mjs";
 
@@ -39,6 +40,7 @@ it.each(migrations)(
     t.s.actors.vale.place = place;
     t.s.actors.vale.visited.push(place);
     t.talk(`${episode}-first`);
+    if (work === "heracles") completeIntroduction(t, episode);
     if (work === "ion") {
       t.s.usedUp = t.s.usedUp.filter((id) => id !== `${episode}-object`);
       t.take(`${episode}-object`).give(`${episode}-object`, `${episode}-${answer}`);

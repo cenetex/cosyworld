@@ -47,7 +47,7 @@ describe("want data", () => {
       Object.fromEntries(hub.map((id) => [id, forest.people[id].want])),
     ).toEqual({
       vale: undefined,
-      moth: { kind: "item", target: "lamp", lit: true },
+      moth: { kind: "item", target: "lamp", lit: true, tradeFor: "cloth" },
       keeper: {
         kind: "place",
         target: "pond",

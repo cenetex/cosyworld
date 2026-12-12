@@ -194,6 +194,7 @@ export function createHandCards({
   render,
 }) {
   const questsInView = createQuestEntries();
+  let unheardRequest = null, heardRequest = null;
   // Quests turned face up at least once: only these show their parts' tier
   // while folded.
   const revealedQuests = new Set();
@@ -240,7 +241,6 @@ export function createHandCards({
       const button = frame.querySelector(".card");
       const picked = getQuestOpen() === frame.dataset.questId;
       frame.dataset.raised = button.dataset.picked = String(picked);
-      if (button.dataset.questEntry?.startsWith("locked:")) button.dataset.unrevealed = String(!picked);
       if (button.hasAttribute("aria-pressed"))
         button.setAttribute("aria-pressed", String(picked));
       syncHandStack(frame, frame.dataset.questId);
@@ -353,6 +353,16 @@ export function createHandCards({
   // later. Once turned it stays face up while it stays in the hand, folded or
   // shown. A tap still plays it at once.
   function showQuests(opening) {
+    const offer = hand.querySelector('.want-frame:not([hidden]) > .want-card[data-quest-id^="offer:"]');
+    const id = offer?.dataset.questId;
+    const heard = offer?.dataset.unrevealed === "false" && !opening && !getReviewing();
+    const flip = heard && id === unheardRequest;
+    unheardRequest = offer?.dataset.questEntry.startsWith("locked:") ? id : null;
+    if (flip) heardRequest = { id, turn: getWorld().turn };
+    if (!heard || heardRequest?.id !== id || heardRequest.turn !== getWorld().turn || getQuestOpen())
+      heardRequest = null;
+    if (heardRequest) offer.parentElement.dataset.raised = "true";
+    if (flip) void turnCard(offer);
     const card = hand.querySelector(
       `.want-frame[data-quest-id="${questId()}"] > .want-card`,
     );
@@ -730,7 +740,7 @@ export function createHandCards({
     el.dataset.questFace = `${quest.offer ? "offer:" : ""}${questFaceKey(quest)}`;
     if (quest.face) el.dataset.face = quest.face;
     el.dataset.unrevealed = String(
-      (quest.unheard && !picked) || covered || quest.face === "down" || questsInView.down(questFaceKey(quest)),
+      quest.unheard || covered || quest.face === "down" || questsInView.down(questFaceKey(quest)),
     );
     const tell = packTell(id);
     if (tell) tellCard(el, tell);
@@ -833,7 +843,7 @@ export function createHandCards({
     hand.querySelector(`.want-card[data-quest-id="${id}"]`)?.focus({ preventScroll: true });
     revealHandCard(id);
     const quest = questEntry(id)?.quest;
-    if (quest && questsInView.down(questFaceKey(quest)))
+    if (quest && !quest.unheard && questsInView.down(questFaceKey(quest)))
       turnQuest(questFaceKey(quest));
   }
   const questShown = (quest) =>
