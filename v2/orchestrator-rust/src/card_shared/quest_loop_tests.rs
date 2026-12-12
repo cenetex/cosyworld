@@ -104,7 +104,10 @@ fn rules_133_one_want_commits_and_replays_in_the_c_host() {
     assert!(conversation["seq"].as_u64().unwrap() > 0);
     assert!(quests(&world).is_empty());
     assert!(play_missing(&world, |a| a["kind"] == "accept"));
-    assert_eq!(world.game["actors"]["vale"]["recall"], json!(["quest:keeper:bell"]));
+    assert_eq!(
+        world.game["actors"]["vale"]["recall"],
+        json!(["quest:keeper:bell"])
+    );
     assert_eq!(
         world.game["knowledge"]["known"]["vale"]["quest:keeper:bell"]["teller"],
         "keeper"
