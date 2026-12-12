@@ -82,9 +82,12 @@ vec3 landscape(vec2 light){
   c+=openDoor*(room==0?honey:vec3(.49,.78,1.))*(.41*exp(-abs(d-1.)*25.)+.095*exp(-d*.86));
   vec2 feet=plane(uv-view.zw)/view.x;
   c*=1.-.76*spot(feet/vec2(.38,.046));
-  for(int i=-1;i<=1;i+=2){
-    vec2 sole=screen(rotateY(vec3(float(i)*.15,0.,.067)));
-    c*=1.-.83*spot(plane(uv-sole)/view.x/vec2(.093,.02));
+  for(int i=0;i<2;i++){
+    vec3 boot=i==0?vec3(-.09,0.,.0245):vec3(.177,0.,-.0245);
+    vec3 toe=i==0?vec3(-.066,0.,.076):vec3(.022,0.,.098);
+    vec2 sole=screen(rotateY(boot)),front=screen(rotateY(boot+toe));
+    c*=1.-.72*spot(plane(uv-sole)/view.x/vec2(.079,.019));
+    c*=1.-.74*spot(plane(uv-front)/view.x/vec2(.09,.02));
   }
   c+=lit*honey*(.49*spot(glow/.056)+.17*spot(glow/.198));
   vec2 cell=plane(uv)*vec2(13.,9.);
@@ -100,7 +103,8 @@ void main(){
   float r=length(L);
   float lambert=dot(N,normalize(L)), sun=dot(N,normalize(vec3(-.6,.9,.46)));
   float rim=pow(1.-abs(N.z),3.);
-  float key=.33+.31*smoothstep(-.27,-.14,sun)+.35*max(sun,0.);
+  float skin=part==0?smoothstep(1.35,1.5,p.y)*smoothstep(.09,.31,base.r-base.b):0.;
+  float key=.33+.31*smoothstep(-.27-.21*skin,-.14+.33*skin,sun)+.35*max(sun,0.);
   vec3 sky=room==0?vec3(.71,.86,1.32):mix(vec3(.61,.72,1.),vec3(1.11,1.01,.96),lit);
   vec3 albedo=pow(max(base,vec3(.001)),vec3(.455));
   vec3 rgb=albedo*sky*key+vec3(.13,.27,.43)*rim*max(0.,sun+.2);
