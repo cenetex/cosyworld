@@ -392,11 +392,15 @@ for (const [width, motion] of [
     const original = page.viewportSize();
     for (const size of [{ width: 390, height: 688 }, { width: 320, height: 568 }]) {
       await page.setViewportSize(size);
-      assert.deepEqual(
-        await page.evaluate(labelProblems, { root: "#hand", lines: 3 }),
-        [],
-        `${size.width}×${size.height}: turned pack labels`,
-      );
+      const problems = await page.evaluate(labelProblems, { root: "#hand", lines: 3 });
+      if (problems.length) {
+        const evidence = new URL("../../output/pack-opening/", import.meta.url);
+        await mkdir(evidence, { recursive: true });
+        await page.screenshot({
+          path: new URL(`turned-labels-${size.width}x${size.height}.png`, evidence).pathname,
+        });
+      }
+      assert.deepEqual(problems, [], `${size.width}×${size.height}: turned pack labels`);
     }
     await page.setViewportSize(original);
   }
