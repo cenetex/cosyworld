@@ -119,7 +119,7 @@ fn writer(state: &AppState) -> Arc<Mutex<()>> {
         .map(std::path::PathBuf::as_path);
     crate::canonical_journal::sqlite_write_gate(path.unwrap_or_else(|| std::path::Path::new("")))
 }
-fn turn(gate: &Mutex<()>) -> MutexGuard<'_, ()> {
+pub(super) fn turn(gate: &Mutex<()>) -> MutexGuard<'_, ()> {
     gate.lock().unwrap_or_else(PoisonError::into_inner)
 }
 // Run one write in the world's turn. Tests that stand in for the clock or an
@@ -389,11 +389,20 @@ fn logged(id: &str, f: impl FnOnce() -> Result<Value>) -> Result<Value> {
     }
     result
 }
-// The signed-in viewer's snapshot. It writes, so it takes the write turn.
 pub(super) fn view_as(state: &AppState, id: &str, u: &str, cursor: Option<&str>) -> Result<Value> {
     let mut c = db(state)?;
     store::schema(&c)?;
-    if let Some(value) = store::view_readonly(&mut c, id, u, cursor, now())? {
+    view_prepared(state, &mut c, id, u, cursor)
+}
+
+pub(super) fn view_prepared(
+    state: &AppState,
+    c: &mut rusqlite::Connection,
+    id: &str,
+    u: &str,
+    cursor: Option<&str>,
+) -> Result<Value> {
+    if let Some(value) = store::view_readonly(c, id, u, cursor, now())? {
         return Ok(value);
     }
     let gate = writer(state);
@@ -1200,19 +1209,15 @@ pub(super) fn finish_work_with_lock_budget(
     budget: Duration,
 ) -> Result<bool> {
     let started = Instant::now();
-    let gate = writer(state);
     loop {
         let remaining = budget.saturating_sub(started.elapsed());
-        let attempt = {
-            let _turn = turn(&gate);
-            finish_work_attempt(
-                state,
-                id,
-                &work,
-                &lines,
-                remaining.min(Duration::from_millis(100)),
-            )
-        };
+        let attempt = finish_work_attempt(
+            state,
+            id,
+            &work,
+            &lines,
+            remaining.min(Duration::from_millis(100)),
+        );
         match attempt {
             Ok(result) => return result,
             Err(error) => {
@@ -1240,6 +1245,8 @@ fn finish_work_attempt(
     };
     let mut c = super::store::open_sqlite(path, busy_timeout)?;
     store::schema_sqlite(&c)?;
+    let gate = writer(state);
+    let _turn = turn(&gate);
     let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
     tx.busy_timeout(Duration::from_secs(5))?;
     Ok((|| -> Result<bool> {

@@ -66,9 +66,14 @@ pub(super) fn open_sqlite(path: &Path, busy_timeout: Duration) -> rusqlite::Resu
     let c = Connection::open(path)?;
     c.busy_timeout(busy_timeout)?;
     let _ = c.execute_batch("PRAGMA synchronous = NORMAL; PRAGMA temp_store = MEMORY;");
-    let ino = file_ino(path);
-    let version = schema_version(&c)?;
-    if schema_cached(&STORE_SCHEMA_READY, &(path.to_path_buf(), ino, version)) {
+    let key = (path.to_path_buf(), file_ino(path), schema_version(&c)?);
+    if schema_cached(&STORE_SCHEMA_READY, &key) {
+        return Ok(c);
+    }
+    let gate = crate::canonical_journal::sqlite_write_gate(path);
+    let _turn = super::full::turn(&gate);
+    let key = (path.to_path_buf(), file_ino(path), schema_version(&c)?);
+    if schema_cached(&STORE_SCHEMA_READY, &key) {
         return Ok(c);
     }
     // Back-fill bindings only when their table is new: a write on every open
@@ -206,6 +211,45 @@ pub(super) fn sql_error(e: impl std::fmt::Display) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn open_after_schema_change_waits_for_the_database_write_turn() {
+        let path = std::env::temp_dir().join(format!(
+            "card-store-schema-turn-{}.sqlite",
+            crate::random_hex(12)
+        ));
+        let mut c = open(&path).unwrap();
+        c.pragma_update(None, "journal_mode", "WAL").unwrap();
+        let gate = crate::canonical_journal::sqlite_write_gate(&path);
+        let turn = gate.lock().unwrap();
+        c.execute("CREATE TABLE cache_miss (id INTEGER)", [])
+            .unwrap();
+        let tx = c
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+            .unwrap();
+        let (result, completed) = std::sync::mpsc::channel();
+        let (start, started) = std::sync::mpsc::channel();
+        let opening_path = path.clone();
+        let opener = std::thread::spawn(move || {
+            start.send(()).unwrap();
+            let opened = open_sqlite(&opening_path, Duration::from_millis(1)).map(drop);
+            result.send(opened).unwrap();
+        });
+        started.recv().unwrap();
+        assert!(matches!(
+            completed.recv_timeout(Duration::from_millis(100)),
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout)
+        ));
+        tx.commit().unwrap();
+        drop(turn);
+        completed
+            .recv_timeout(Duration::from_secs(5))
+            .unwrap()
+            .unwrap();
+        opener.join().unwrap();
+        drop(c);
+        let _ = std::fs::remove_file(path);
+    }
 
     #[test]
     fn open_sets_normal_synchronous_and_caches_schema_across_reopens() {
