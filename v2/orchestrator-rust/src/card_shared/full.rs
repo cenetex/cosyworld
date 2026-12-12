@@ -119,7 +119,7 @@ fn writer(state: &AppState) -> Arc<Mutex<()>> {
         .map(std::path::PathBuf::as_path);
     crate::canonical_journal::sqlite_write_gate(path.unwrap_or_else(|| std::path::Path::new("")))
 }
-fn turn(gate: &Mutex<()>) -> MutexGuard<'_, ()> {
+pub(super) fn turn(gate: &Mutex<()>) -> MutexGuard<'_, ()> {
     gate.lock().unwrap_or_else(PoisonError::into_inner)
 }
 // Run one write in the world's turn. Tests that stand in for the clock or an
@@ -393,7 +393,17 @@ fn logged(id: &str, f: impl FnOnce() -> Result<Value>) -> Result<Value> {
 pub(super) fn view_as(state: &AppState, id: &str, u: &str, cursor: Option<&str>) -> Result<Value> {
     let mut c = db(state)?;
     store::schema(&c)?;
-    if let Some(value) = store::view_readonly(&mut c, id, u, cursor, now())? {
+    view_prepared(state, &mut c, id, u, cursor)
+}
+
+pub(super) fn view_prepared(
+    state: &AppState,
+    c: &mut rusqlite::Connection,
+    id: &str,
+    u: &str,
+    cursor: Option<&str>,
+) -> Result<Value> {
+    if let Some(value) = store::view_readonly(c, id, u, cursor, now())? {
         return Ok(value);
     }
     let gate = writer(state);
@@ -1235,9 +1245,9 @@ fn finish_work_attempt(
         return Ok(Err("Shared worlds need the saved-world service.".into()));
     };
     let mut c = super::store::open_sqlite(path, busy_timeout)?;
+    store::schema_sqlite(&c)?;
     let gate = writer(state);
     let _turn = turn(&gate);
-    store::schema_sqlite(&c)?;
     let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
     tx.busy_timeout(Duration::from_secs(5))?;
     Ok((|| -> Result<bool> {

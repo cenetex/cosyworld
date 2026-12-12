@@ -3,7 +3,7 @@ use serde_json::{json, Value};
 use std::{
     collections::HashSet,
     path::{Path, PathBuf},
-    sync::{Mutex, OnceLock, PoisonError},
+    sync::{Mutex, OnceLock},
     time::Duration,
 };
 
@@ -72,7 +72,7 @@ pub(super) fn open_sqlite(path: &Path, busy_timeout: Duration) -> rusqlite::Resu
     }
     // Schema checks can migrate saved data, so a cold open is a writer.
     let gate = crate::canonical_journal::sqlite_write_gate(path);
-    let _turn = gate.lock().unwrap_or_else(PoisonError::into_inner);
+    let _turn = super::full::turn(&gate);
     let key = (path.to_path_buf(), file_ino(path), schema_version(&c)?);
     if schema_cached(&STORE_SCHEMA_READY, &key) {
         return Ok(c);
