@@ -26,6 +26,7 @@ import {
 } from "../card-game/world.mjs";
 import { enableMotives } from "../card-game/motives.mjs";
 import { humanAvatars } from "../card-game/human-cast.mjs";
+import { chanceLine } from "../card-game/voice-chance.mjs";
 import { currentScene, backdrop } from "../card-game/scene.mjs";
 import { preferredLocations } from "../card-game/preferred-locations.mjs";
 import coreLocations from "../card-game/assets/staging/core.json" with { type: "json" };
@@ -67,6 +68,17 @@ function fixtureForNarrative(input, direction, prompt) {
     return JSON.stringify({ conveys, evidence: conveys ? fact : "" });
   }
   return null;
+}
+// Ordinary lines only sometimes get a hosted voice. Choose a Vale
+// reply eligible under the actual rule so both readers can test playback.
+function fixtureLine(input, fact) {
+  const say = (n) => (fact ? fact + " " : "") + "I pause for " + n + " quiet breaths.";
+  if (speakerOf(input) !== "Vale") return say(requests.length);
+  for (let n = 0; n < 1000; n++) {
+    const text = say(requests.length * 1000 + n);
+    if (chanceLine("vale", text)) return text;
+  }
+  assert.fail("No voiced fixture line found for Vale.");
 }
 const provider = createServer(async (req, res) => {
   let body = "";
@@ -128,7 +140,7 @@ const provider = createServer(async (req, res) => {
   const caption = /^An atmospheric caption/u.test(input.messages[0].content);
   const content = auxiliary || expression || (reflection ? "I remember this quiet moment." : caption
     ? `The air holds still for ${requests.length} quiet breaths.`
-    : `${fact ? `${fact} ` : ""}I pause for ${requests.length} quiet breaths.`);
+    : fixtureLine(input, fact));
   replies.set(input, content);
   res.writeHead(200, { "Content-Type": "application/json" });
   res.end(
@@ -603,6 +615,25 @@ try {
   assert.equal(initial.world.turn, initial.world.began);
   const local = await vale.evaluate(() => localStorage.getItem("cosyworld.reflected-shore.v1"));
   assert(local, "the separate local run remains on this device");
+  // While unclaimed these residents can pick up their own belongings.
+  // Seat the cast before anyone plays so every home starts untouched.
+  for (let i = 1; i < 8; i++) {
+    // Fresh accounts automatically take distinct seats in this room.
+    await joinRanked(pages[i]);
+    assert.equal(new URL(pages[i].url()).searchParams.get("world"), worldId);
+    await pages[i].locator("#shared-lobby").waitFor({ state: "hidden" });
+    await pages[i].locator("#stage").waitFor({ state: "visible" });
+    const home = await snapshot(pages[i]);
+    const avatar = avatarOf(names[i]);
+    assert.equal(home.actor, names[i]);
+    assert.equal(home.world.items[avatar.item.id].holder, avatar.home.id);
+    assert(
+      !home.exits.includes(home.world.doors[avatar.home.id]),
+      "new avatars start with a closed home door",
+    );
+  }
+  assert.equal((await snapshot(vale)).claimed.filter(Boolean).length, 8);
+  console.log("Eight fresh passkeys claimed distinct characters in the same room.");
   // Reach the pond using server actions. The local save already there must
   // never be the source of a ranked room or its progress.
   await idle(vale);
@@ -695,23 +726,7 @@ try {
     ["vale", "moth"],
   );
   assert.equal((await hold(vale, null)).world.items.lamp.lit, false);
-  for (let i = 1; i < 8; i++) {
-    // Fresh accounts automatically take distinct seats in this room.
-    await joinRanked(pages[i]);
-    assert.equal(new URL(pages[i].url()).searchParams.get("world"), worldId);
-    await pages[i].locator("#shared-lobby").waitFor({ state: "hidden" });
-    await pages[i].locator("#stage").waitFor({ state: "visible" });
-    const home = await snapshot(pages[i]);
-    const avatar = avatarOf(names[i]);
-    assert.equal(home.actor, names[i]);
-    assert.equal(home.world.items[avatar.item.id].holder, avatar.home.id);
-    assert(
-      !home.exits.includes(home.world.doors[avatar.home.id]),
-      "new avatars start with a closed home door",
-    );
-    await wake(pages[i]);
-  }
-  assert.equal((await snapshot(vale)).claimed.filter(Boolean).length, 8);
+  for (const page of pages.slice(1)) await wake(page);
   const ownAvatarFirst = async (page) => {
     const state = await snapshot(page);
     const ids = await page
