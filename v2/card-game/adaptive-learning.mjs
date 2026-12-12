@@ -232,7 +232,6 @@ export function learnedPlan(world, actor, selected, actions, conditionsFor, soci
       const prediction = social.socialPrior({
         world, actor, goal, action, estimate: { value, samples, local }, selected: selected.action,
       });
-      // Bound influence in reward units. Measured returns and evidence stay untouched.
       choice.prior = Number.isFinite(prediction) ? clamp(prediction, -4, 4) : 0;
       choice.score += choice.prior / (1 + local);
     }
