@@ -41,3 +41,17 @@ than five seconds, at most 60 seconds, and at most 512 KiB. Save the binary
 `audio/mpeg` response and inspect its `Server-Timing` header. Record wall-clock
 time on the first and subsequent requests, listen to the output, and check
 Lambda's reported memory and billed duration before enabling the dev caller.
+
+## Optional SnapStart benchmark
+
+Deploy a separate dev stack with `EnableSnapStart=true` to compare restored
+cold requests and warm requests. Lambda loads the model before it creates the
+snapshot. The stack publishes that version and points the speech URL at its
+alias. Read the endpoint output from the benchmark stack.
+
+The first snapshot can take several minutes. Verify that the published version
+reports SnapStart optimization as `On` and serves speech within the caller's
+deadline. Capture `RESTORE_REPORT` and request duration from CloudWatch. Test
+with a new voice as well as a repeat. Delete the benchmark stack after testing
+to remove the published snapshot. SnapStart caching has a minimum billing
+period of three hours per version.
