@@ -39,7 +39,7 @@ export function socialFeatures({world: s, actor, goal, action: a, estimate, sele
 export const CURRICULUM_FORMAT = "cw-social-prior-v6";
 export const CURRICULUM_FEATURES = [...SOCIAL_FEATURES,
   "delivery", "recipientHere", "priorAttempt", "attemptAge", "interveningTrial",
-  "changedIntent", "lastReward", "lastApproach", "travelTogether",
+  "changedIntent", "lastReward", "lastApproach", "priorContact",
 ];
 export function curriculumFeatures(input) {
   const { world, actor, goal, action } = input;
@@ -54,7 +54,7 @@ export function curriculumFeatures(input) {
     !!prior, prior ? (world.turn - prior.turn) / 8 : 0,
     !!prior && prior !== trials.at(-1), !!prior && prior.intent !== intent,
     (prior?.reward ?? 0) / 24, prior?.action.kind === action.kind,
-    goal.kind === "accompany" && step?.at === goal.destination,
+    !!me.talked?.includes(goal.target),
   ].map(clamp)];
 }
 

@@ -3,7 +3,7 @@ import { SOCIAL_FORMAT, SOCIAL_FEATURES, SOCIAL_HIDDEN, predictSocial, socialChe
 
 export const draw = seed => () => ((seed = (Math.imul(seed,1664525) + 1013904223) >>> 0) / 2**32);
 const dot = (w, x) => w.reduce((sum, a, i) => sum + a * x[i], 0);
-const snap = n => Math.min(127, Math.max(-127, Math.round(n * 64)));
+export const snap = n => Math.min(127, Math.max(-127, Math.round(n * 64)));
 export function fit(groups, variant, features = SOCIAL_FEATURES, format = SOCIAL_FORMAT) {
   const rng = draw(509);
   const matrix = (n, m) => Array.from({length:n}, () => Array.from({length:m}, () => (rng() - .5) / 3));
@@ -48,11 +48,11 @@ export function fit(groups, variant, features = SOCIAL_FEATURES, format = SOCIAL
 export function evaluate(model, groups) {
   let regret = 0, squared = 0, brier = 0, labels = 0;
   for (const group of groups) {
-    const scores = group.map(({x,role,reward,accepted}) => {
+    const scores = group.map(({x,role,reward,accepted,score,local}) => {
       const p = predictSocial(model, role, x);
       squared += (p.value - reward) ** 2;
       if (typeof accepted === "boolean") { labels++; brier += (p.acceptance / 64 - Number(accepted)) ** 2; }
-      return p.value;
+      return score == null ? p.value : score + p.value / (6 * (1 + local));
     });
     regret += Math.max(...group.map(r => r.reward)) - group[scores.indexOf(Math.max(...scores))].reward;
   }

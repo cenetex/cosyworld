@@ -4,7 +4,7 @@ import { actors, advance, fork, scenario } from "./social-forks.mjs";
 import { FACTION_BRAIN_IDS } from "../card-game/world/ranker.mjs";
 import { makeSocialPrior } from "../card-game/world/social-prior.mjs";
 
-import { draw, fit, evaluate, seal } from "./fit-social-prior.mjs";
+import { draw, snap, fit, evaluate, seal } from "./fit-social-prior.mjs";
 
 const groups = (start, n) => Array.from({length:n}, (_, i) =>
   fork(scenario(start+i, actors[i%3], i%4, i%2 === 0, i%5===1)));

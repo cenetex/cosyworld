@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 const mean = v => v.reduce((sum, n) => sum + n, 0) / v.length;
-function interval(deltas) {
+export function interval(deltas) {
   let sums = [0];
   for (let i = 0; i < deltas.length; i++)
     sums = sums.flatMap(sum => deltas.map(delta => sum + delta));
