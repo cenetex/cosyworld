@@ -114,6 +114,16 @@ export function revealed(world, id, want, listener) {
   );
 }
 
+export function helpingFact(world, owner, want, listener, nameOf) {
+  if (!revealed(world, owner, want, listener)) return null;
+  const said = stepGoal(world, want, listener), who = nameOf(owner), name = nameOf(said.target), step = said.step;
+  if (step?.verb === "talk") return `I'm helping ${who} reach ${name}.`;
+  if (step?.verb === "lay") return `I'm helping ${who} lay ${step.items.map((item) => article(nameOf(item))).join(", ")} in ${name}.`;
+  if (step?.verb === "call") return `I'm helping ${who} ${callWords(said, nameOf)}.`;
+  const to = step?.verb === "give" && nameOf(step.to) !== who ? step.to : step?.verb === "bring" ? step.at : null;
+  if (said.kind === "item") return `I'm helping ${who} get ${article(name)}${to ? ` to ${nameOf(to)}` : ""}.`;
+  return said.kind === "place" ? `I'm helping ${who} get to ${name}.` : `I'm helping ${who} find ${name}.`;
+}
 export function wantFact(world, id, nameOf, listener) {
   const done = world.actors?.[id]?.completedQuest;
   if (done && !world.actors[id].want) return `${nameOf(done.by)} called the ship for me.`;

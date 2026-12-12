@@ -250,7 +250,7 @@ describe("speech names only what its speaker has found (#1850)", () => {
       .filter((fact) => fact.source.kind === "quest" && fact.text.includes("Black cloth"));
     expect(oldRequests).toHaveLength(2);
     const facts = vale(context).facts;
-    expect(facts).toContain("I want the Olive Oil given to Antigone.");
+    expect(facts).toContain("I'm helping Polynices' Shade get the Olive Oil to Antigone.");
     expect(facts).toContain("Holding: empty hands.");
     for (const fact of oldRequests) expect(facts.join(" ")).not.toContain(fact.text);
     expect(facts.join(" ")).not.toContain("The Gate Guard reads");
