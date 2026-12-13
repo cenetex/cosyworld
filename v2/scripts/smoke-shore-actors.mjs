@@ -89,7 +89,7 @@ try {
   assert.equal(await count(), still + 5, "empty hands omit the Lamp draw");
   const idle = await page.screenshot();
   await show({ lamp: false, selected: true });
-  assert(!idle.equals(await page.screenshot()), "selection lights the base");
+  assert(!idle.equals(await page.screenshot()), "selection lights the silhouette");
   await show({ lamp: false, selected: false });
   assert(idle.equals(await page.screenshot()), "clearing selection restores it");
   await show({ facing: "left", walking: true, reduced: false });

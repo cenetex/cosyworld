@@ -153,7 +153,7 @@ float shadow(vec3 origin, vec3 dir, float end) {
   }
   return clamp(vis, .06, 1.);
 }
-// Tangent-plane eclipse with an hour dial and a thinner, inclined brass orbit.
+// Tangent-plane eclipse and a broken corona.
 float stroke(float x, float width, float aa) {
   return 1. - smoothstep(width - aa, width + aa, abs(x));
 }
@@ -182,17 +182,6 @@ vec3 eclipse(vec2 p, vec3 bg, float aa) {
   float ring = stroke(dist, .0016 + .003*sun*sun, aa);
   color += gold * (sun+.09) * (ring*2. + 1.9 * exp(-abs(dist)*158.));
   color += pearl * pow(sun,13.) * stroke(dist,.002,aa);
-  float etching = stroke(r-.143,.00054,aa)*.45 + stroke(r-.157,.0007,aa)*.38;
-  float tick = cos(a*60.+paths.z*.523599);
-  etching += stroke(r-.15,.003,aa) * smoothstep(.88,1.,tick)*.67;
-  etching += stroke(r-.150,.0075,aa) * smoothstep(.991,1.,cos(a*12.));
-  vec2 orbit = mat2(.955,-.296,.296,.955) * p;
-  orbit.y *= 3.85;
-  float side = step(0.,dist) + (1.-step(0.,dist))*step(orbit.y,0.);
-  etching += side * stroke(length(orbit)-.209,.0017,aa*2.);
-  color += gold * etching;
-  vec2 q = p - vec2(.184,.031);
-  color += pearl * (.89*stroke(length(q),.006,aa) + .07*exp(-length(q)*72.));
   return color;
 }
 
@@ -308,15 +297,6 @@ vec3 surface(vec3 p, vec3 dir, float m) {
         em+=amber*.32*pow(max(0.,dot(normalize(lpos-p),bounce)),36.);
       }
       em+=vec3(.069,.091,.184)*luster*(.6+grain);
-      vec2 icon = (p.xz-vec2(-1.43,5.84))*vec2(.63,1.);
-      if(p.z<.1) icon=(p.xz-vec2(3.05,p.z>-7.?-1.71:-10.5))*vec2(.66,1.);
-      float r=length(icon),a=atan(icon.y,icon.x);
-      float filigree=stroke(r-1.46,.011,.006)+stroke(r-1.29,.006,.006)
-          +stroke(r-1.38,.044,.007)*smoothstep(.976,.998,cos(a*64.));
-      filigree+=stroke(r-.92-.11*cos(8.*a),.009,.006);
-      filigree+=stroke(r-.6-.39*cos(4.*a),.009,.006);
-      albedo=mix(albedo,brass*.6,sat(filigree)*.84);
-      em+=vec3(.043,.021,.008)*filigree*(.3+.7*grain);
       if(p.z>2.83){
         float band=abs(p.z-3.13);
         albedo=mix(albedo,brass,stroke(band-.076,.012,.009));

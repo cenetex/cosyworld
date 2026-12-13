@@ -39,7 +39,7 @@ Movement, visibility, resolve and Lamp rules are unchanged.
   load. Reduced motion skips travel animation and keeps still frames.
 - Each visible rig uses its own transparent WebGL 2 layer in the existing
   portrait. The stage still controls layering, staging, accessible labels and
-  interaction. Selection lights the base. During a walk the base fades.
+  interaction. Selection lights the figure’s outline. Soft shadows anchor the feet.
   These characters do not cast shadows into the world or appear
   in water reflections. Contact shadows are local to the portraits.
 - The [cast exports](../card-game/black-pond/CAST.md) use one mesh per file,

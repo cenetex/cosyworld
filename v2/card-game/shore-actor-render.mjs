@@ -44,8 +44,8 @@ uniform int part;
 uniform bool isLamp;
 uniform sampler2D paint;
 uniform vec3 wick;
-uniform float lit,night,standing;
-uniform vec4 gem;
+uniform float lit,night;
+uniform vec4 edgeLight;
 uniform vec4 view;
 in vec3 p,n,base;
 in vec2 uv,st;
@@ -57,45 +57,18 @@ void main(){
   vec2 world=(uv-view.zw)*vec2(view.y,-1.)/view.x;
   vec2 light=world-vec2(wick.x,wick.y-.058*wick.z);
   if(part<0){
-    vec2 disk=vec2(world.x,world.y*5.1)/.462;
-    float r=length(disk), edge=length(disk+vec2(0.,.50));
-    float w=clamp(fwidth(r)*.58,.008,.19);
-    float shade=.79*glow((world+vec2(.012,.064*standing))/vec2(.394,.073));
+    float contact=glow((world+vec2(.006,.012))/vec2(.245,.039));
+    float penumbra=glow((world+vec2(.105,.023))/vec2(.412,.079));
+    float shade=min(.91,.71*contact+.47*penumbra);
     float power=lit*(.58*glow(light/.078)+.16*glow(light/.17));
-    if(standing<=0.||min(r,edge)>1.66){
-      pixel=vec4(amber*power,max(shade,power));
-      return;
-    }
-    float x=clamp(disk.x,-1.,1.);
-    float angle=atan(disk.y,disk.x);
-    float skirt=length(vec2(disk.x,disk.y-clamp(disk.y,-.50,0.)));
-    float cover=standing*(1.-smoothstep(1.-w,1.+w,skirt));
-    float top=1.-smoothstep(.97-w,.97+w,r);
-    float lightBand=.29+.39*pow(max(0.,1.-abs(x+.52)),7.)+.14*cos(7.*x);
-    vec3 gold=vec3(1.,.69,.31);
-    vec3 metal=gold*lightBand;
-    vec3 enamel=mix(vec3(.046,.056,.098),gem.rgb*.31,.41+.27*x);
-    vec3 bevel=metal*(.59+.32*cos(42.*x))+gold*.46*smoothstep(.88,.99,edge);
-    vec3 face=enamel*(.79+.34*disk.y)+gem.rgb*gem.w*.24;
-    float inset=1.-smoothstep(.021,.022+w,abs(r-.70));
-    float ticks=smoothstep(.73,.95,cos(24.*angle))*smoothstep(.71,.84,r);
-    face=mix(face,gold*(.61-.27*x),max(inset*.62,ticks));
-    face=mix(face,gold*(.95-.48*x),smoothstep(.86-w,.86+w,r));
-    vec3 baseColor=mix(bevel,face,top);
-    float jewel=abs(disk.x)*4.9+abs(disk.y+1.23)*2.53;
-    baseColor=mix(baseColor,gold,1.-smoothstep(.86,1.,jewel));
-    baseColor=mix(baseColor,gem.rgb,1.-smoothstep(.38,.68,jewel));
-    baseColor*=1.-.82*glow(world/vec2(.23,.049));
-    float ring=gem.w*standing*exp(-abs(skirt-1.03)*8.5);
-    pixel=vec4(baseColor*cover+amber*power+gem.rgb*ring,
-      max(max(power,ring),cover+(1.-cover)*shade));
+    pixel=vec4(amber*power+vec3(.019,.013,.034)*shade,max(power,shade));
     return;
   }
   vec3 N=normalize(n), L=wick-p;
   vec3 key=normalize(vec3(-.48,.82,.64));
   float sun=dot(N,key), diffuse=smoothstep(-.4,.85,sun);
   float rim=pow(max(0.,1.-abs(N.z)),3.);
-  vec3 sky=mix(vec3(1.05,1.,.97),vec3(.76,.87,1.23),night);
+  vec3 sky=mix(vec3(.97,.94,.96),vec3(.76,.87,1.23),night);
   vec3 albedo=pow(max(base*texture(paint,st).rgb,vec3(.001)),vec3(.455));
   float fill=.37+.32*smoothstep(-.31,.03,sun)+.30*max(sun,0.);
   vec3 rgb=albedo*sky*fill+vec3(.15,.26,.39)*rim*max(0.,sun+.32);
@@ -110,9 +83,9 @@ void main(){
     rgb=mix(rgb,face,.84*portrait*skin);
     rgb+=portrait*vec3(.22,.19,.17)*smoothstep(.45,.87,min(base.g,base.b));
   }
-  rgb+=rim*(vec3(.32,.48,.83)*max(0.,-N.x)+vec3(.88,.46,.23)*max(0.,N.x))
+  rgb+=rim*(vec3(.18,.31,.51)*max(0.,-N.x)+vec3(.62,.31,.14)*max(0.,N.x))
        *(.55+.48*max(0.,N.y));
-  rgb+=gem.rgb*gem.w*rim*.41;
+  rgb+=edgeLight.rgb*edgeLight.w*rim*.61;
   if(part==1||isLamp) rgb+=amber*(.12+pow(max(0.,N.y),5.)*.52);
   if(isLamp&&base.r>.88) rgb=mix(vec3(.16,.19,.23),albedo*1.32,lit);
   pixel=vec4(rgb+lit*amber*glow(light/.079)*.36*step(p.z,wick.z+.14),1.);
@@ -142,8 +115,7 @@ function uniforms(gl) {
       "view",
       "grip",
       "wick",
-      "gem",
-      "standing",
+      "edgeLight",
       "part",
       "lit",
       "turn",
@@ -166,8 +138,8 @@ export async function createPortrait(gl, id, bytes, prop) {
     keeper: [1, 0.24, 0.41],
   }[id];
   const soles = 0.908;
-  return ({ name, time, prior, mix, turn, lamp, lit, night, selected }) => {
-    const grip = model.pose(time, name, prior, mix);
+  return ({ name, time, prior, mix, turn, lamp, lit, night, selected, combat }) => {
+    const grip = model.pose(time, name, prior, mix, combat);
     const c = Math.cos(turn),
       s = Math.sin(turn);
     const { drawingBufferWidth: width, drawingBufferHeight: h } = gl;
@@ -179,8 +151,7 @@ export async function createPortrait(gl, id, bytes, prop) {
     gl.viewport(0, 0, width, h);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform4f(u.view, scale, ratio, 0.5, soles);
-    gl.uniform4f(u.gem, ...accent, Number(!!selected));
-    gl.uniform1f(u.standing, name.startsWith("Walk") ? 1 - mix : 1);
+    gl.uniform4f(u.edgeLight, ...accent, Number(!!selected));
     gl.uniform3f(
       u.wick,
       x - 0.191 * (c * grip[4] + s * grip[6]),
