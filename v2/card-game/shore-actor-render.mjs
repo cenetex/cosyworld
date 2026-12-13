@@ -70,13 +70,14 @@ in vec2 uv,st;
 in float portrait;
 out vec4 pixel;
 const vec3 amber=vec3(1.,.60,.25);
+const int eyeGlint=3;
 float glow(vec2 v){return exp(-dot(v,v));}
 vec3 spill(vec4 location,vec3 N,vec3 albedo,float rim){
   vec3 v=location.xyz-p;
   float d2=max(dot(v,v),.003);
   float face=dot(N,v*inversesqrt(d2));
-  return amber*location.w*(albedo*(.17+.81*max(0.,face))+
-           rim*.27*smoothstep(-.52,.4,face))/(.54+d2);
+  return amber*location.w*(albedo*(.12+.61*smoothstep(-.24,1.,face))+
+           rim*.14*smoothstep(-.52,.4,face))/(.54+d2);
 }
 float sole(vec2 world,vec3 foot) {
   vec2 contact = (vec2(foot.x,0.)+ray.xy*foot.z)/max(.42,1.-ray.z*foot.z);
@@ -94,39 +95,46 @@ void main(){
     return;
   }
   vec3 N=normalize(n), L=wick-p;
-  vec3 key=normalize(vec3(-.48,.82,.64));
-  float sun=dot(N,key), diffuse=smoothstep(-.4,.85,sun);
-  float rim=pow(max(0.,1.-abs(N.z)),3.);
-  vec3 sky=mix(vec3(.97,.94,.96),vec3(.76,.87,1.23),night);
+  vec3 key=normalize(vec3(-.52,.71,.77));
+  float sun=dot(N,key);
+  float diffuse=smoothstep(-.48,.82,sun);
+  float rim=pow(max(0.,1.-abs(N.z)),2.25);
+  vec3 sky=mix(vec3(.97,.94,.96),vec3(.84,.94,1.15),night);
   vec3 albedo=pow(max(base*texture(paint,st).rgb,vec3(.001)),vec3(.455));
-  float fill=.37+.32*smoothstep(-.31,.03,sun)+.30*max(sun,0.);
-  vec3 rgb=albedo*sky*fill+vec3(.15,.26,.39)*rim*max(0.,sun+.32);
-  float warm=lit/(1.+6.*dot(L,L));
+  float warm=lit/(1.+8.*dot(L,L));
   float facing=dot(N,normalize(L));
-  rgb+=amber*warm*((.23+1.38*max(facing,0.))*albedo+rim*.4);
+  vec3 fill=sky*mix(vec3(.29,.34,.435),vec3(.98,.96,.92),diffuse);
+  vec3 rgb=albedo*fill;
+  rgb+=amber*warm*((.13+.89*smoothstep(-.31,1.,facing))*albedo+rim*.15);
   if(portrait>0.){
-    float skin=smoothstep(.09,.31,base.r-base.b);
-    float spec=pow(max(0.,dot(N,normalize(key+vec3(0.,0.,1.)))),23.);
-    vec3 face=albedo*sky*(.42+.62*diffuse)+vec3(.065,.091,.111)*spec;
-    face+=amber*warm*albedo*(.23+1.33*smoothstep(-.24,1.,facing));
-    rgb=mix(rgb,face,.84*portrait*skin);
-    rgb+=portrait*vec3(.22,.19,.17)*smoothstep(.45,.87,min(base.g,base.b));
+    float skin=smoothstep(.09,.34,base.r-base.b);
+    float spec=pow(max(0.,dot(N,normalize(key+vec3(0.,0.,1.)))),16.);
+    vec3 soft=sky*mix(vec3(.49,.385,.39),vec3(1.08,.99,.99),diffuse);
+    vec3 face=albedo*soft+vec3(.072,.063,.055)*spec;
+    face+=amber*warm*albedo*(.14+.59*smoothstep(-.34,1.,facing));
+    rgb=mix(rgb,face,portrait*skin);
   }
-  rgb+=rim*(vec3(.18,.31,.51)*max(0.,-N.x)+vec3(.62,.31,.14)*max(0.,N.x))
-       *(.55+.48*max(0.,N.y));
+  rgb+=rim*(vec3(.19,.28,.40)*max(0.,-N.x)+vec3(.48,.27,.13)*max(0.,N.x))
+       *(.55+.47*max(0.,N.y));
+  rgb+=vec3(.072,.13,.19)*rim*max(0.,sun+.28);
   rgb+=edgeLight.rgb*edgeLight.w*rim*.61;
-  if(part==1||isLamp) rgb+=amber*(.12+pow(max(0.,N.y),5.)*.52);
+  if(part==1||isLamp) rgb+=amber*(.081+pow(max(0.,N.y),5.)*.42);
   if(isLamp&&base.r>.88) rgb=mix(vec3(.16,.19,.23),albedo*1.32,lit);
   if(presence>=0.){
     float skyEdge=max(0.,dot(moonlight,N));
-    rgb*=mix(vec3(.97,.99,1.05),vec3(.84,.92,1.11),night);
-    rgb+=vec3(.33,.57,.88)*skyEdge*(.4*rim+.18*albedo);
+    rgb*=mix(vec3(.97,.97,1.02),vec3(.87,.92,1.06),night);
+    rgb+=vec3(.33,.57,.88)*skyEdge*(.29*rim+.145*albedo);
     rgb+=spill(source,N,albedo,rim)+spill(fillLamp,N,albedo,rim);
-    rgb+=spill(carried,N,albedo,rim)*(1.-.65*lit);
+    if(lit==0. && carried.w>0.) rgb+=spill(carried,N,albedo,rim);
     rgb+=vec3(.094,.152,.214)*max(0.,-N.y)*albedo;
     rgb*=.69+.31*smoothstep(.0,.25,p.y);
   }
-  rgb+=lit*amber*glow(light/.079)*.36*step(p.z,wick.z+.14);
+  rgb+=lit*amber*glow(light/.079)*.24*step(p.z,wick.z+.14);
+  if(!isLamp){
+    vec3 excess=max(rgb-.61,vec3(0.));
+    rgb=min(rgb,vec3(.61))+.37*excess/(.37+excess);
+    if(part==eyeGlint) rgb=max(rgb,vec3(.94,.88,.76));
+  }
   pixel=vec4(rgb,presence<0.?1.:presence);
 }`;
 
