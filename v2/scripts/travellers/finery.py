@@ -24,19 +24,19 @@ CATALOGUE = {
     "locks": tiers("wisps", "ringlets", "twists"),
     "weave": tiers("reed", "tide", "vine", "sun"),
     "jewel": tiers("amber", "tide", "lyre", "palmette", "eclipse astrolabe"),
-    "detail": tiers(
-        "ribbing pouch hood shortbeard beard studs cap headband",
-        "straw chain sash bow hoops veil scarf brim longbeard",
-        "garden braid rosette spectacles helm curlybeard laurel pendant",
-        "diadem crest horns feathers",
-        "crown serpents wings brooch",
-    ),
     "palette": tiers(
         "brown linen cream sand olive rust slate umber ochre moss cedar clay",
         "crimson ivory plum red navy sea black copper bramble lagoon",
         "oxblood scarlet mist saffron iris lapis poppy honey iriswood",
         "tyrian midnight",
         "aurora",
+    ),
+    "detail": tiers(
+        "ribbing pouch hood shortbeard beard studs cap headband",
+        "straw chain sash bow hoops veil scarf brim longbeard",
+        "garden braid rosette spectacles helm curlybeard laurel pendant",
+        "diadem crest horns feathers",
+        "crown serpents wings brooch",
     ),
 }
 # Body and facial traits, conditions and mobility aids are outside the wardrobe.

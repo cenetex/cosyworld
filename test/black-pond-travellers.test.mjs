@@ -1,5 +1,6 @@
 import { it, expect } from "vitest";
 import { readFileSync } from "node:fs";
+import { pond, wardrobe } from "../v2/card-game/black-pond/ink/cast.mjs";
 import { humanAvatars } from "../v2/card-game/human-cast.mjs";
 import { publicAssets } from "../v2/card-game/public-assets.mjs";
 import { valeModel } from "../v2/card-game/black-pond/vale.mjs";
@@ -73,7 +74,7 @@ it.each(humanAvatars)(
       },
       raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength),
     );
-    expect(actor.pieces).toHaveLength(mesh.extras.pieces.length);
+    expect(actor.pieces).toEqual(wardrobe(pond.find((a) => a.id === id)));
     expect(actor.pieces.map((p) => p.slot)).toEqual(
       expect.arrayContaining(["hair", "cut", "palette"]),
     );

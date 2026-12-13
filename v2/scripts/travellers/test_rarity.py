@@ -36,11 +36,27 @@ class Wardrobe(unittest.TestCase):
     def test_population(self):
         hues, styles, coats, gems = Counter(), set(), set(), set()
         unique = set()
+        versions = {3: set(), 4: set()}
+        slots = (
+            "cut",
+            "hair",
+            "hairVariant",
+            "locks",
+            "weave",
+            "jewel",
+            "cloth",
+            "lining",
+            "shirt",
+            "trousers",
+        )
         for i in range(10000):
             actor = f"guest-{i}"
             row = resident(RECIPES, "shore", actor, 4)
+            before = resident(RECIPES, "shore", actor, 3)
+            for entry in (before, row):
+                key = tuple(entry.get(k) for k in slots) + tuple(entry["details"])
+                versions[entry["version"]].add(key)
             if i < 32:
-                before = resident(RECIPES, "shore", actor, 3)
                 for k in (
                     "skin",
                     "eyes",
@@ -63,6 +79,8 @@ class Wardrobe(unittest.TestCase):
             self.assertFalse(row["cut"] == "uniform" and row["hair"] == "ringlets")
             unique.add(json.dumps(row, sort_keys=True))
         self.assertEqual(len(unique), 10000)
+        self.assertEqual(len(versions[3]), 5982)
+        self.assertEqual(len(versions[4]), 8126)
         self.assertEqual(styles, {r["hair"] for r in RECIPES.values()})
         self.assertEqual(coats, {r["cut"] for r in RECIPES.values()} - {"seated"})
         self.assertEqual(gems, set(CATALOGUE["jewel"]))

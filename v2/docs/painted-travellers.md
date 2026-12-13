@@ -18,9 +18,9 @@ The skin uses the baked blush, a curved fringe shadow, a warm profile edge and s
 
 ## Generating a cast locally
 
-Run `python3 v2/scripts/travellers/studio.py` with NumPy installed and open the printed loopback URL. Choose **Residents** for the study pairs. In **Direct**, enter an ID from 0 to 9999 and choose **Open eight from this ID**. Each strip wraps at 9999. The server generates requested GLBs and caches eight. The public game server has no generation endpoint.
+Run `python3 v2/scripts/travellers/studio.py` with NumPy installed and open the printed loopback URL. Choose **Residents** for eight examples of the tiered wardrobe. In **Direct**, enter an ID from 0 to 9999 and choose **Open eight from this ID**. Each strip wraps at 9999. The server generates requested GLBs and caches eight. The public game server has no generation endpoint.
 
-To save one model, run `python3 v2/scripts/travellers/residents.py shore guest-242 --version 3 --output /tmp/travellers`. The generator defaults to v2 for compatibility. Version 3 independently selects head family, jaw, eyes, spacing, brow, nose and mouth. Keep the identity, pack and generator version together. The WebGL paint and camera correction live in the renderer. Exported GLBs carry the base model and clips.
+To save one model, run `python3 v2/scripts/travellers/residents.py shore guest-655 --version 4 --output /tmp/travellers`. The studio and CLI use version 4. The Python function keeps its version 2 default for existing callers. [Wardrobe rarity](../../docs/design/procedural-travellers.md#wardrobe-rarity) explains how to read each piece in the studio and in a GLB. Version 3 independently selects head family, jaw, eyes, spacing, brow, nose and mouth. Keep the identity, pack and generator version together. The WebGL paint and camera correction live in the renderer. Exported GLBs carry the base model and clips.
 
 Run `python3 -B -m unittest discover -s v2/scripts/travellers`, `npx vitest run test/black-pond*.test.mjs test/card-assets.test.mjs` and `node v2/scripts/smoke-traveller-studio.mjs` for the integration checks. `audit_faces.py` compares neutral landmark projections in three views. Use it to find neighbours for visual review. It does not measure recognition by people.
 
