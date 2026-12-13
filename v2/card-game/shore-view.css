@@ -64,8 +64,22 @@
   );
   mix-blend-mode: screen;
 }
+@media (max-height: 560px) {
+  .stage[data-shore-shot="talk"] ~ .dialogue { translate: 0 var(--dock-height); }
+  .stage[data-shore-shot="talk"] ~ .play-dock { translate: 0 100%; }
+}
+.stage[data-shore-shot="shoulder"][data-combat] #cast[data-battle] {
+  & .portrait:not([data-battle-row="front"]) { visibility: hidden; }
+  & .combat-word { top: 44%; }
+  & .combat-pips {
+    top: calc(88% + (100cqh - max(144px, 17cqh) - var(--foot-y)) / var(--foot-scale));
+    width: calc(clamp(65px, 18cqw, 110px) / var(--foot-scale));
+    height: calc(5px / var(--foot-scale));
+  }
+}
 .stage[data-shore-walking] .portrait:not([data-grounded]),
-.stage[data-shore-walking] .floor-items {
+.stage[data-shore-walking] .floor-items,
+.stage[data-shore-shot] .floor-items {
   opacity: 0;
 }
 .stage[data-shore]:not([data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"]))
