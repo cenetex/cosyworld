@@ -12,8 +12,7 @@ import { buildRules, rulesVersion } from "./build-card-shared-engine.mjs";
 const digest = text => createHash("sha256").update(text).digest("hex");
 const seat = {actor:"vale", claimed:["vale"], present:["vale"]};
 
-// A marked disclosure gives the same public clue to every policy. The player
-// asks for cloth when possible, then sails and explores unvisited rooms.
+// A marked disclosure gives every policy the same public clue.
 export function opening(seed, policy, turns = 104) {
   const trace = trackChoices("vale"), gates = {}, seen = new Set(), visits = {};
   const tally = ({reason}) => { gates[reason] = (gates[reason] || 0) + 1; };

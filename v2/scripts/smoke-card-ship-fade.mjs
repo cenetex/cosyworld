@@ -271,8 +271,7 @@ try {
       hit: true,
     });
     assert.equal(await frame.count(), 1);
-    // The harbor's outbound lane needs provisions. Start the departure
-    // with the Bard aboard so the fade test doesn't depend on his schedule.
+    // Board the Bard early so departure does not depend on his schedule.
     if (place === "greek-harbor") {
       const next = decodeSave(await page.evaluate(key => localStorage.getItem(key), key));
       const bard = "greek-rhapsode", vessel = "greek-ship";

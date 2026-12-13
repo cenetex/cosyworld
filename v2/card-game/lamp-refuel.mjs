@@ -6,10 +6,9 @@ import { usedUp } from "./item-use.mjs";
 import { fillLampFuel, lampDry, settleLamp } from "./lamp-state.mjs";
 import { consume } from "./pack-items.mjs";
 import { entityActive, entityEnabled, packThings } from "./pack-registry.mjs";
-import { nameOf } from "./world/catalog.mjs";
+import { nameOf, sanctuaries } from "./world/catalog.mjs";
 import { giveUpForGood } from "./world/for-good.mjs";
 import { itemPlace, rootHolder } from "./world/items.mjs";
-import { sanctuaries } from "./world/catalog.mjs";
 import { restPlace, sanctuaryFound } from "./world/wild-sanctuaries.mjs";
 
 const fuelOf = (id) => {
@@ -61,8 +60,7 @@ const restedBy = (s, previousTurn, place) =>
   Object.keys(s.actors).some((id) =>
     restPlace(s, id, place) &&
     [s, previousTurn].some((w) => w.actors[id]?.sleeping?.place === place));
-// A sanctuary, or a shrine once found, keeps the Lamp through the night by
-// itself: no one has to sleep beside it.
+// The Lamp can stay overnight without a sleeper.
 const keptOvernight = (s, previousTurn, place) =>
   (sanctuaries.includes(place) || sanctuaryFound(s, place)) &&
   itemPlace(previousTurn, "lamp") === place;

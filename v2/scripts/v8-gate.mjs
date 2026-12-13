@@ -1,5 +1,4 @@
-// Offline only. Disabled v7 corrections still leave v5 active. In those
-// cases keep only a winning, executable trade from the v5 policy.
+// Offline only. When v7 abstains, retain only a winning executable v5 trade.
 import { heldByHuman } from "../card-game/human-cast.mjs";
 import { v7Context } from "../card-game/world/social-v7.mjs";
 import models from "../card-game/world/social-v7-weights.json" with {type:"json"};
