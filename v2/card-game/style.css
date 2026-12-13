@@ -1423,6 +1423,14 @@ body .card.avatar[data-sleeping="true"] .art img {
 :is(body, :where(.title-intro)) .card .name:empty {
   display: none;
 }
+/* A place where sleep rests you keeps a low hearth glow at its foot. */
+body .card.location[data-sanctuary="true"] .art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 32% at 50% 104%, #f6b96a52, transparent);
+  pointer-events: none;
+}
 /* An unlit card dims its name with its face. */
 .card[data-lit="false"] :is(.name, .quest-head) {
   filter: brightness(0.6);
