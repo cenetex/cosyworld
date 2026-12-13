@@ -2,6 +2,7 @@ import {
   currentActor,
   humanAvatar,
 } from "../human-cast.mjs";
+import { learnedActionSignal } from "../learning.mjs";
 import { levelReady, levelTier } from "../level-tiers.mjs";
 import { keepReason } from "../life.mjs";
 import { resentment, valueOf } from "../motives.mjs";
@@ -691,6 +692,7 @@ export function extractActionFeatures(s, actor, action, ctx, out = new Int8Array
   ) {
     social -= 64;
   }
+  social += learnedActionSignal(s, actor, action);
   out[34] = clamp8(social);
 
   const isAlly = Boolean(targetActor && ctx.myMembers?.has(targetActor));

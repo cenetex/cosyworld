@@ -403,4 +403,25 @@ it("gives an earlier helpful gift credit when the later request reaches the goal
     expect(next.action.receive).toBe("lamp");
     expect(next.learning.exploring).toBe(true);
   });
+  it("generalizes grudge-regime lessons across partners using only private memory", () => {
+    const failedAsk = history(act(grudgeWorld(), { kind: "ask", item: "lamp" }));
+    const goodTrade = history(act(grudgeWorld(), { kind: "trade", item: "bell" }));
+    const w = probe([...failedAsk, ...goodTrade], () => {
+      const s = spareWorld();
+      s.actors.moth.place = "station";
+      s.actors.moth.want = newWant("item", "bell", s.turn);
+      s.items.oil.holder = "moth";
+      recordReaction(s, { kind: "threaten", actor: "vale", target: "moth" }, ["moth"], false, { seq: s.eventSeq });
+      return s;
+    });
+    for (const g of w.motives.grievances.moth) g.lastTouched = w.turn;
+    const offers = legalActions(w).filter((a) => expects(w, a));
+    const askMoth = offers.find((a) => a.kind === "ask" && a.target === "moth" && a.item === "oil");
+    expect(askMoth).toBeDefined();
+    const next = reconsiderPlan(w, "vale", { action: askMoth }, offers);
+    expect(next.action.kind).toBe("trade");
+    expect(next.action.target).toBe("moth");
+    expect(next.action.receive).toBe("oil");
+    expect(w.memories.moth.learning || []).toEqual([]);
+  });
 });

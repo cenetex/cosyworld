@@ -36,6 +36,7 @@ import {
   RANKER_FORMAT,
   RANKER_H,
   RANKER_IN,
+  rankAction,
   SCHEMA_HASH,
   scoreFeatures,
   serializeFactionBundle,
@@ -45,6 +46,7 @@ import {
   weightsChecksum,
   withPlanRanker,
 } from "../v2/card-game/world/ranker.mjs";
+import { learnedActionSignal } from "../v2/card-game/learning.mjs";
 
 const WEIGHTS_URL = new URL(
   "../v2/card-game/world/ranker-weights.json",
@@ -277,5 +279,28 @@ describe("deterministic room-card neural ranker and v2 ecosystem", () => {
     expect(s.standoffs).toEqual([]);
     expect(s.actors["greek-adrastus"].place).toBe("greek-eleusis");
     expect(validateWorld(decodeSave(encodeSave(s)))).toBeTruthy();
+  });
+
+  it("feeds private OAL trial estimates into ranker social_signal deterministically", () => {
+    let s = createWorld({ seed: 7 });
+    s.actors.keeper.place = "station";
+    s.actors.vale.place = "station";
+    s.items.bell.holder = "vale";
+    s.items.oil.holder = "keeper";
+    const ask = legalActions(s, "vale").find((a) => a.kind === "ask" && a.item === "oil");
+    expect(ask).toBeDefined();
+    expect(learnedActionSignal(s, "vale", ask)).toBe(0);
+    s = play(s, ask, s.revision, "vale").state;
+    const afterAsk = legalActions(s, "vale").find((a) => a.kind === "ask" && a.item === "oil");
+    expect(learnedActionSignal(s, "vale", afterAsk)).toBeLessThan(0);
+    expect(learnedActionSignal(s, "keeper", afterAsk)).toBe(0);
+    const w = createZeroWeights();
+    const socialIdx = FEATURE_NAMES.indexOf("social_signal");
+    w.w1[socialIdx * RANKER_H] = 64;
+    w.w2[0] = 64;
+    const talk = legalActions(s, "vale").find((a) => a.kind === "talk" && a.target === "keeper");
+    const picked = rankAction(s, "vale", [afterAsk, talk], w);
+    expect(picked).toBeTruthy();
+    expect(rankAction(decodeSave(encodeSave(s)), "vale", [afterAsk, talk], w).key).toBe(picked.key);
   });
 });
