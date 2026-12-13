@@ -259,18 +259,23 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
   const area = cast.getBoundingClientRect();
   const x0 = area.left + area.width * 0.5 - left,
     y0 = area.top - top;
-  const at = state.stop;
+  const at = state.site;
   const moving = trip && t < 1;
   for (const { figure, id, pose } of state.actors) {
     if (!Object.hasOwn(heights, id)) continue;
     const walking =
       moving &&
       (id === state.traveler || (trip.from.has(id) && pose === "walk"));
-    const leg = walking ? trip.leg : Number(at === 2);
+    const leg = walking ? trip.leg : at.leg;
     const beat =
       walking && id !== state.traveler ? Math.max(0, (t - 0.028) / 0.972) : t;
-    const u = walking ? progress(beat, trip.reverse) : at - leg;
-    const point = mark(id, leg, u, groupClose(width, height, floor));
+    const u = walking ? progress(beat, trip.reverse) : at.u;
+    const point = state.region.mark(
+      id,
+      leg,
+      u,
+      groupClose(width, height, floor),
+    );
     const target = projectFoot(point, camera, width, height, floor);
     const metres = heights[id];
     const scale = (target.pixels * metres) / (height * 0.52 * 0.815);
@@ -332,4 +337,57 @@ export function castLights(values, state, combat) {
     if (state.lamp && lamp && lit && wick) values.set([...wick, 1], 12);
   }
   return values;
+}
+
+export function trailRoutes(paths) {
+  const tracks = paths.map(({ points }) => {
+    let length = 0;
+    const nodes = points.map(([x, y, z], i) => {
+      if (i)
+        length += Math.hypot(
+          x - points[i - 1][0],
+          y - points[i - 1][1],
+          z - points[i - 1][2],
+        );
+      return { x, y, z, length };
+    });
+    return { points: nodes, length };
+  });
+  const position = (leg, u) => {
+    const track = tracks[leg],
+      d = track.length * Math.min(1, Math.max(0, u));
+    const n = track.points;
+    let k = 1;
+    while (k + 1 < n.length && n[k].length < d) k++;
+    const a = n[k - 1],
+      b = n[k],
+      t = (d - a.length) / (b.length - a.length);
+    return { x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), z: mix(a.z, b.z, t) };
+  };
+  function mark(id, leg, u, close = 0) {
+    const p = position(leg, u);
+    const a = position(leg, u - 0.05),
+      b = position(leg, u + 0.05);
+    const offset =
+      (id === "vale" ? 0 : id === "moth" ? -1 : 1) * (1.29 - 0.43 * close);
+    return {
+      ...p,
+      x: p.x + offset,
+      length: tracks[leg].length,
+      heading: Math.atan2(b.x - a.x, b.z - a.z),
+    };
+  }
+  function camera({ leg, u }, w, h, floor) {
+    const close = groupClose(w, h, floor);
+    const p = position(leg, u);
+    const bend = Math.sin(Math.PI * u);
+    const [side, rise, reach] = paths[leg].eye ?? [0.75, 1.26, 3.7];
+    return [
+      p.x + side * (1 - 0.8 * close),
+      p.y + rise + 0.25 * bend,
+      p.z + reach + 1.17 * bend,
+      0,
+    ];
+  }
+  return { mark, camera };
 }

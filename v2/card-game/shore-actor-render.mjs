@@ -184,17 +184,7 @@ function uniforms(gl) {
 }
 
 const shaders = new WeakMap();
-const lights = [
-  [-4.85, 1.89, 4.46],
-  [-6.67, 1.44, 2.84],
-  [-5.69, 2.25, -5],
-  [-7.23, 2.81, -3.41],
-  [-2.69, 2.84, -3.88],
-  [-9.46, 2.78, -7.08],
-  [-12.65, 2.19, -6.14],
-];
-
-function illuminate(gl, u, route, { station, back, shadows }) {
+function illuminate(gl, u, route, { lights, shadows }) {
   const { point, yaw } = route;
   const c = Math.cos(yaw),
     s = Math.sin(yaw);
@@ -211,9 +201,9 @@ function illuminate(gl, u, route, { station, back, shadows }) {
   };
   let best = Infinity,
     next = Infinity,
-    nearest = lights[0],
-    second = lights[1];
-  for (let i = 0; i < (back ? lights.length : 5); i++) {
+    nearest = lights[0] ?? [0, 0, 0, 0],
+    second = lights[1] ?? [0, 0, 0, 0];
+  for (let i = 0; i < lights.length; i++) {
     const [x, , z] = lights[i];
     const d = (point.x - x) ** 2 + (point.z - z) ** 2;
     if (d < best) {
@@ -226,10 +216,11 @@ function illuminate(gl, u, route, { station, back, shadows }) {
       second = lights[i];
     }
   }
-  const fill = Math.max(0, 1 - (next - best) * 0.24) ** 2;
-  const power = station ? 1.62 / (1 + fill) : 0;
-  local(u.source, ...nearest, power);
-  local(u.fillLamp, ...second, power * fill);
+  const fill =
+    lights.length > 1 ? Math.max(0, 1 - (next - best) * 0.24) ** 2 : 0;
+  const power = 1.62 / (1 + fill);
+  local(u.source, nearest[0], nearest[1], nearest[2], power * nearest[3]);
+  local(u.fillLamp, second[0], second[1], second[2], power * fill * second[3]);
   local(u.carried, shadows[12], shadows[13], shadows[14], 1.34 * shadows[15]);
   gl.uniform3f(
     u.moonlight,

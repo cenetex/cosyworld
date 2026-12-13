@@ -29,10 +29,12 @@ try {
       throw new Error(`Check ${name} against floooh/sokol at ${revision}`);
     writeFileSync(join(dir, name), data);
   }
-  for (const name of ["shore", "lens"]) {
-    const glsl = readFileSync(join(src, name + ".frag"), "utf8").replace(
-      /^#include "([a-z]+\.glsl)"$/gmu,
-      (_, file) => readFileSync(join(src, file), "utf8"),
+  for (const name of ["shore", "lens", "terrain", "surface"]) {
+    const glsl = readFileSync(
+      join(src, name + (name === "terrain" ? ".vert" : ".frag")),
+      "utf8",
+    ).replace(/^#include "([a-z]+\.glsl)"$/gmu, (_, file) =>
+      readFileSync(join(src, file), "utf8"),
     );
     writeFileSync(join(dir, name + ".h"), JSON.stringify(glsl));
   }

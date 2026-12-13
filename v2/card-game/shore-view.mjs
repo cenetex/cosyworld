@@ -3,10 +3,8 @@ import {
   cameraBeat,
   castLights,
   clearRoute,
-  frameCamera,
   progress,
   projectFoot,
-  footfall,
   shoreFloor,
   shoreCamera,
   travelMs,
@@ -16,24 +14,10 @@ import { renderDepth } from "./depth-parallax-view.mjs";
 import { imageUrl } from "./images.mjs";
 import { cardActions } from "./cards.mjs";
 
-const paintings = {
-  pond: "./assets/pond.png",
-  station: "./assets/station.png",
-  "behind-station": "./assets/shared/places/behind-station.webp",
-};
-const ship = "./assets/greek-drama/pond-ship-overlay.png";
+import { buildTerrain } from "./shore-terrain.mjs";
+import { sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
 const key = "cosyworld.shore3d";
-
-export function shorePlace({ id, painting, blocked, overlay }) {
-  return (
-    !blocked &&
-    (!overlay || (id === "pond" && overlay === ship)) &&
-    Object.hasOwn(paintings, id) &&
-    paintings[id] === painting
-  );
-}
-
-const stops = { pond: 0, station: 1, "behind-station": 2 };
+export { shorePlace };
 export { shoreCamera };
 
 function initialChoice() {
@@ -76,7 +60,8 @@ export function createShoreView({
     time = 0,
     start = 0,
     walk = false;
-  const shadows = new Float32Array(40);
+  const data = new Float32Array(96);
+  const shadows = data.subarray(16, 56);
   let posed;
   let scale = weak ? 0.62 : 1,
     slow = 0;
@@ -86,9 +71,10 @@ export function createShoreView({
     button.textContent = "3D shore: " + (enabled ? "on" : "off");
     status.textContent = failed
       ? "The painted view is active. Turn 3D on again to retry."
-      : "Explore Black Pond and the Station in 3D. Other places keep their paintings.";
+      : "Explore the forest shore and Theban coast in 3D. Other places keep their paintings.";
   }
   function stop() {
+    if (gpu && !gpu.ready) gpu.request = gpu.region = null;
     cancelAnimationFrame(frame);
     frame = 0;
     last = 0;
@@ -98,7 +84,7 @@ export function createShoreView({
     canvas.hidden = true;
     delete stage.dataset.shore;
     stage.style.removeProperty("--shore-ground");
-    delete canvas.dataset.painted;
+    delete canvas.dataset.terrain;
     delete stage.dataset.shoreWalking;
     delete stage.dataset.shoreTarget;
     models?.update(null);
@@ -131,8 +117,7 @@ export function createShoreView({
       .then((module) => {
         if (module._init() !== 1) throw Error("Cannot start WebGL 2");
         gpu = module;
-        gpu.castLights = shadows;
-        gpu.pictures = new Map();
+        gpu.sceneData = data;
         pending = false;
         if (enabled) refresh();
       })
@@ -141,41 +126,51 @@ export function createShoreView({
         fail();
       });
   }
-  async function prepareLandscape(device, slot, { painting, overlay }) {
-    if (device.pictures.has(slot)) return;
-    device.pictures.set(slot, false);
+  async function prepareLandscape(device, region, style) {
+    const key = region.id + JSON.stringify(style);
+    if (device.region === key) return;
+    const request = (device.request = {});
+    device.region = key;
+    device.ready = false;
     try {
+      const batches = buildTerrain(region.build, style);
       const layers = await Promise.all(
-        [painting, overlay].filter(Boolean).map(async (url) => {
+        batches.map(async ({ material }) => {
+          if (!material) return null;
+          const source = style.materials[material];
+          if (!source) throw Error("Missing material " + material);
           const img = new Image();
-          img.src = imageUrl(url);
+          img.src = imageUrl(source);
           await img.decode();
           return img;
         }),
       );
-      if (device !== gpu) return;
-      const [base, ship] = layers;
-      const w = base.naturalWidth,
-        h = base.naturalHeight;
-      let surface = base;
-      if (ship) {
-        surface = new OffscreenCanvas(w, h);
-        const brush = surface.getContext("2d");
-        brush.drawImage(base, 0, 0, w, h);
-        brush.drawImage(ship, 0, 0, w, h);
+      if (device !== gpu || device.request !== request) return;
+      device._clear_terrain();
+      for (let i = 0; i < batches.length; i++) {
+        const { vertices } = batches[i],
+          img = layers[i];
+        device.vertices = vertices;
+        device.landscape = img;
+        if (
+          !device._add_batch(
+            vertices.length / 9,
+            img?.naturalWidth ?? 0,
+            img?.naturalHeight ?? 0,
+          )
+        )
+          throw Error("Terrain batch failed");
       }
-      device.landscape = surface;
-      if (!device._paint(slot, w, h)) throw Error("Cannot bind the landscape");
-      device.pictures.set(slot, true);
+      device.ready = true;
       schedule();
-    } catch {
-      device.pictures.delete(slot);
-      if (device === gpu && slot === state?.picture) {
-        if (overlay) fail();
-        else schedule();
+    } catch (error) {
+      if (device === gpu && device.request === request) {
+        device._clear_terrain();
+        console.warn("Could not prepare 3D scenery", error);
+        fail();
       }
     } finally {
-      device.landscape = null;
+      device.vertices = device.landscape = null;
     }
   }
   function updateModels() {
@@ -199,7 +194,8 @@ export function createShoreView({
   function draw(now) {
     frame = 0;
     if (!state || document.hidden) return;
-    if (canvas.hidden && gpu.pictures.get(state.picture) === false) return;
+    if (!gpu.ready) return;
+    if (walk && !start) start = now;
     const reduced = reducedMotion.matches;
     const elapsed = last ? now - last : 0;
     if (!reduced && elapsed && elapsed < (walk ? 14 : weak ? 64 : 31))
@@ -226,18 +222,17 @@ export function createShoreView({
     }
     const t = reduced ? 1 : Math.min(1, Math.max(0, (now - start) / travelMs));
     if (walk) walk.u = progress(t, walk.reverse);
-    const view = walk || {
-      leg: Number(state.stop === 2),
-      u: Number(state.stop > 0),
-    };
+    const { region, style, site } = state;
+    const view = walk || site;
     const level = shoreFloor(height);
     const shot = { leg: view.leg, u: cameraBeat(view.leg, view.u) };
-    const camera = frameCamera(
-      shoreCamera(shot.leg + shot.u),
+    const camera = region.camera(shot, width, height, level);
+    const floorMark = projectFoot(
+      region.mark("vale", shot.leg, shot.u),
+      camera,
       width,
       height,
       level,
-      shot,
     );
     if (
       walk ||
@@ -247,13 +242,7 @@ export function createShoreView({
     ) {
       advance(state, walk, camera, level, t, rect, cast);
       if (!walk || t >= 1) {
-        const { top } = projectFoot(
-          footfall(shot.leg, shot.u),
-          camera,
-          width,
-          height,
-          level,
-        );
+        const top = floorMark.top;
         stage.style.setProperty("--shore-ground", top.toFixed(2) + "px");
       }
       posed = state;
@@ -261,47 +250,28 @@ export function createShoreView({
       state.height = height;
     }
     try {
-      const visible = models?.step(now, {
-        station: state.station,
-        back: state.back,
-        shadows,
-      });
-      const passes = visible ? (view.leg === 0 && view.u < 0.85 ? 2 : 1) : 0;
+      models?.step(now, { lights: style.lights, shadows });
       castLights(shadows, state, stage.hasAttribute("data-combat"));
-      const stop = shot.leg + Math.round(shot.u);
-      const picture = stop === state.stop ? state.picture : walk.picture;
-      const distance = Math.abs(shot.u - Math.round(shot.u));
-      const anchor =
-        distance > 0 && distance < 0.25
-          ? frameCamera(shoreCamera(stop), width, height, level, {
-              leg: shot.leg,
-              u: stop - shot.leg,
-            })
-          : camera;
-      const result = gpu._frame(
+      data.set([
         w,
         h,
         time,
         weak || scale < 0.65 ? 1 : 3,
         ...camera,
+        ...floorMark.projection,
+        1,
         +state.night,
         +state.lamp,
-        +state.station,
-        state.preview,
-        state.mirror,
-        +state.back,
-        stage.dataset.hour || 0,
-        level,
-        passes,
-        picture,
-        distance,
-        ...anchor,
-      );
-      if (!result) return fail();
-      if (result > 1) {
-        if (canvas.dataset.painted !== String(result - 1))
-          canvas.dataset.painted = String(result - 1);
-      } else if (canvas.dataset.painted) delete canvas.dataset.painted;
+        Number(stage.dataset.hour || 0),
+        +(state.id === "pond" && !cardIsClosed("attic")),
+      ]);
+      data.fill(0, 56);
+      data.set(style.water, 56);
+      data.set(style.air, 60);
+      style.lights.forEach((l, i) => data.set(l, 64 + 4 * i));
+      if (!gpu._frame(w, h, data[3], +!!style.water[3])) return fail();
+      if (canvas.dataset.terrain !== region.id)
+        canvas.dataset.terrain = region.id;
     } catch {
       fail();
       return;
@@ -318,15 +288,14 @@ export function createShoreView({
   function refresh() {
     if (!input) return;
     const { id, painting, depth, world, actors, traveler, night, lamp } = input;
-    if (
-      !enabled ||
-      !shorePlace(input) ||
-      (input.overlay && typeof OffscreenCanvas !== "function")
-    ) {
+    if (!enabled || !shorePlace(input)) {
       stop();
       renderDepth(stage, backdrop, depth, painting);
       return;
     }
+    const site = scenes.get(id);
+    const { region } = site;
+    if (state && region !== state.region) stop();
     renderDepth(stage, backdrop, null, painting);
     if (!gpu) {
       load();
@@ -334,8 +303,7 @@ export function createShoreView({
     }
     const selected = getSelected();
     const action =
-      selected.some((k) => Object.hasOwn(stops, k)) &&
-      !selected.some(cardIsClosed)
+      selected.some((k) => sceneLink(id, k)) && !selected.some(cardIsClosed)
         ? cardActions(world, selected).actions[0]
         : null;
     const target =
@@ -344,46 +312,33 @@ export function createShoreView({
         : action?.kind === "accompany"
           ? action.destination
           : null;
-    const destination = Object.hasOwn(stops, target) ? target : null;
-    if (destination) stage.dataset.shoreTarget = destination;
+    const outgoing = sceneLink(id, target);
+    if (outgoing) stage.dataset.shoreTarget = target;
     else delete stage.dataset.shoreTarget;
-    const preview = destination ? Math.sign(stops[destination] - stops[id]) : 0;
+    const preview = outgoing ? (outgoing.reverse ? -1 : 1) : 0;
     const moved = state && state.id !== id;
-
     if (!state || moved || state.reduced !== reducedMotion.matches) {
-      start = performance.now();
+      start = 0;
+      const link = moved && sceneLink(state.id, id);
       walk =
-        moved &&
-        !reducedMotion.matches &&
-        Math.abs(stops[state.id] - stops[id]) === 1 &&
-        !stage.hasAttribute("data-combat")
-          ? {
-              leg: Math.min(stops[state.id], stops[id]),
-              reverse: stops[state.id] > stops[id],
-              picture: state.picture,
-              from: new Set(state.actors.map(({ id }) => id)),
-            }
+        link && !reducedMotion.matches && !stage.hasAttribute("data-combat")
+          ? { ...link, from: new Set(state.actors.map(({ id }) => id)) }
           : false;
     }
+    const style = region.describe(input, cardIsCovered, cardIsClosed);
     state = {
       id,
-      stop: stops[id],
-      picture: input.overlay ? 4 : stops[id] + 1,
+      region,
+      site,
+      style,
       preview,
       actors: actors(),
       traveler,
       night,
       lamp,
       reduced: reducedMotion.matches,
-      station: id !== "pond" || !cardIsCovered("station"),
-      back: id === "behind-station" || !cardIsCovered("behind-station"),
-      mirror: cardIsCovered("attic")
-        ? 0
-        : id === "pond" && !cardIsClosed("attic")
-          ? 2
-          : 1,
     };
-    prepareLandscape(gpu, state.picture, input);
+    prepareLandscape(gpu, region, style);
     if (!models && !modelLoading) {
       modelLoading = true;
       import("./shore-actors.mjs")

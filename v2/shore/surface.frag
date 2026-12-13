@@ -1,0 +1,74 @@
+#version 300 es
+precision highp float;
+#include "common.glsl"
+uniform highp sampler2D paint;
+in vec3 p;
+in vec2 st;
+in vec4 pigment;
+out vec4 frag;
+float footprint(vec2 pos,vec4 shoe){
+  float c=cos(shoe.w),s=sin(shoe.w);
+  vec2 d=mat2(c,s,-s,c)*(pos-shoe.xy)/(vec2(.092,.165)+.38*shoe.z);
+  return exp(-dot(d,d)-11.*shoe.z);
+}
+float shadowAt(vec4 actor,int i,vec3 key){
+  if(actor.w<=0.||abs(p.y-actor.y)>.3)return 0.;
+  vec2 d=p.xz-actor.xz;
+  if(dot(d,d)>5.)return 0.;
+  vec2 away=actor.xz-key.xz;
+  float range=max(.01,length(away));
+  vec2 axis=mix(away/range,vec2(-.47,.88),smoothstep(1.8,5.5,range))*actor.w*.86;
+  float t=sat(dot(d,axis)/max(.01,dot(axis,axis)));
+  vec2 side=d-t*axis;
+  float soft=exp(-dot(side,side)/(.065+.25*t))*(1.-.85*t);
+  float plant=max(footprint(p.xz,world[i]),footprint(p.xz,world[i+1]));
+  float base=.32*soft+.28*exp(-dot(d,d)*9.);
+  return (base+(.88-base)*plant)*(1.-smoothstep(.04,.24,abs(p.y-actor.y)));
+}
+void main(){
+  vec4 swatch=texture(paint,st);
+  vec3 n=normalize(cross(dFdx(p),dFdy(p)));
+  if(swatch.a<.38 || p.y<-.002)discard;
+  vec3 c=swatch.rgb*pigment.rgb;
+  float d=distance(p,camera.xyz);
+  if(pigment.w==3. && world[3].w>.5){
+    float current=noise(st*vec2(28.,48.)+tm*.1);
+    c+=vec3(.07,.18,.23)*(.3+current);
+  }
+  if(pigment.w==4.){
+    vec2 coord=st*2.-1.;
+    float a=world[3].z*.523599;
+    vec2 hand=vec2(sin(a),-cos(a));
+    float mark=length(coord-hand*clamp(dot(coord,hand),0.,.65));
+    c=mix(c,vec3(.12,.08,.09),1.-smoothstep(.04,.088,mark));
+  }
+  vec3 key=vec3(2.,4.,-4.);
+  float nearest=1e4;
+  float warm=0.;
+  if(d<18.){
+    for(int i=16;i<24;i++){
+      vec4 light=world[i];
+      if(light.w<=0.)continue;
+      vec3 dir=light.xyz-p;
+      float r2=dot(dir,dir);
+      if(r2<nearest){nearest=r2;key=light.xyz;}
+      warm+=light.w*(.28+.72*abs(dot(n,normalize(dir))))/(.68+r2);
+    }
+    if(lantern.w>.5){
+      vec3 dir=lantern.xyz-p;
+      key=lantern.xyz;
+      warm+=.94*(.3+abs(dot(n,normalize(dir))))/(.49+dot(dir,dir));
+    }
+    c+=(.075+.53*c)*amber*min(1.8,warm);
+    if(abs(n.y)>.57 && p.y<1.1){
+      float shade=max(shadowAt(world[4],8,key),shadowAt(world[5],10,key));
+      shade=max(shade,shadowAt(world[6],12,key));
+      c*=1.-shade;
+      float gleam=pow(sat(dot(normalize(key-p),reflect(normalize(p-camera.xyz),n))),36.);
+      c+=amber*gleam*.084*noise(p.xz*vec2(21.,41.))*(1.-shade)*min(1.,warm);
+    }
+  }
+  if(pigment.w==5.) c=mix(c,air.rgb,.095+.075*noise(p.xy*.55+vec2(tm*.016,0.)));
+  c=mix(c,air.rgb,air.w*smoothstep(7.,44.,d));
+  frag=vec4(c,.25);
+}
