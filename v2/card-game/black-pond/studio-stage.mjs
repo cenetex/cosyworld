@@ -59,7 +59,7 @@ export function player(gl, actor, buffer) {
       accent: expression === "smirk" ? 1 : 0,
       wink: expression === "wink" ? 1 : 0,
       blink: moving ? Math.max(0, 1 - Math.abs(blink) * 10) : 0,
-      smile: expression === "smile" ? 1 : perform ? 0.65 : 0,
+      smile: expression === "smile" ? 1 : perform ? 0.686 : 0,
       gesture: moving ? 0.34 * Math.sin(beat * 1.7) : 0,
       eye: moving ? 0.42 * Math.sin(Math.floor(phase / 1.6)) : 0,
       handsFree,
@@ -119,20 +119,26 @@ export function drawCompany(
   const height = solo ? people[0].model.framing.height : 1.85;
   const scale = solo
     ? Math.min(
-        space / (portrait ? 0.64 : height),
-        ratio * (portrait ? 1.86 : 0.775),
+        space / (portrait ? 0.44 : height),
+        ratio * (portrait ? 2.72 : 0.775),
       )
     : Math.min(space / height, (ratio / columns) * 0.84);
   const positions = [];
   const frames = people.map((player, i) => {
     const pos = solo ? 0 : order[i];
-    const center = solo
-      ? narrow
+    const anchor = solo
+      ? narrow || state.compare
         ? 0.5
         : portrait
-          ? 0.65
+          ? 0.686
           : 0.626
       : ((pos % columns) + 0.5) / columns;
+    // The rig leans left. Orbit the rest head in a close-up so the face
+    // stays centred while preserving the acting and the stride.
+    const center =
+      solo && portrait
+        ? anchor + (0.077 * Math.cos(state.angle) * scale) / ratio
+        : anchor;
     const bottom =
       solo && portrait
         ? top + height * scale
@@ -155,6 +161,8 @@ export function drawCompany(
   });
   gl.clear(gl.DEPTH_BUFFER_BIT);
   gl.uniform1f(u.time, state.time);
+  gl.uniform1f(u.anime, state.anime ? 1 : 0);
+  gl.uniform1f(u.dusk, state.dusk ?? 0);
   gl.uniform1i(u.company, people.length);
   gl.uniform2fv(u.marks, positions);
   for (const [
