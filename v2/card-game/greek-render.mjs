@@ -26,10 +26,16 @@ export function createGreekRenderer(stage, reduced) {
     const slot = active.get(figure);
     if (!slot) return;
     slot.request.abort();
-    slot.canvas.remove();
+    // A departing shore resident keeps the last 2D frame until the figure
+    // goes off screen. Free the rig and its GPU resources immediately.
+    const still = figure.dataset.removing && figure.hasAttribute("data-shore-extra");
+    if (still) slot.canvas.dataset.shoreStill = "";
+    else slot.canvas.remove();
     slot.actor3d?.dispose();
-    figure.style.removeProperty("--ink-x");
-    figure.style.removeProperty("--ink-y");
+    if (!still) {
+      figure.style.removeProperty("--ink-x");
+      figure.style.removeProperty("--ink-y");
+    }
     active.delete(figure);
   };
   const clear = () => {

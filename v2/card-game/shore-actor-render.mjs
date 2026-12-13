@@ -135,7 +135,11 @@ void main(){
     rgb=min(rgb,vec3(.61))+.37*excess/(.37+excess);
     if(part==eyeGlint) rgb=max(rgb,vec3(.94,.88,.76));
   }
-  pixel=vec4(rgb,presence<0.?1.:presence);
+  // The composite pass reads alpha as a material tag. Fade a stationary
+  // actor by coverage so their depth cannot hide the scene while invisible.
+  if(presence>=0. && presence<1. &&
+     fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>=presence)discard;
+  pixel=vec4(rgb,1.);
 }`;
 
 function uniforms(gl) {

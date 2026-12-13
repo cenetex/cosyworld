@@ -39,6 +39,7 @@ export function createShoreView({
   cardIsCovered,
   cardIsClosed,
   getSelected,
+  dropFigure,
 }) {
   const button = document.getElementById("shore-toggle");
   const status = document.getElementById("shore-status");
@@ -74,7 +75,12 @@ export function createShoreView({
       ? "The painted view is active. Turn 3D on again to retry."
       : "Explore the forest shore, Thebes and the road to Oedipus in 3D. Other places keep their paintings.";
   }
+  function releaseResidents() {
+    for (const figure of cast.querySelectorAll("[data-shore-leaving]"))
+      dropFigure(figure);
+  }
   function stop() {
+    releaseResidents();
     if (gpu && !gpu.ready) gpu.request = gpu.region = null;
     cancelAnimationFrame(frame);
     frame = 0;
@@ -285,6 +291,7 @@ export function createShoreView({
     canvas.hidden = false;
     if (stage.dataset.shore !== state.id) stage.dataset.shore = state.id;
     if (walk && t >= 1) {
+      releaseResidents();
       walk.finish?.();
       walk = false;
       updateModels();
@@ -340,6 +347,7 @@ export function createShoreView({
           ? { ...link, companion: move?.targetId, from: new Set(state.actors.map(({ id }) => id)) }
           : false;
     }
+    if (!walk) releaseResidents();
     const style = region.describe(input, cardIsCovered, cardIsClosed);
     const visible = actors().filter(a => a.id !== "greek-ismene" || region.pack === "greek-drama");
     // The third shadow and walking lane are shared. Keep the Keeper in
@@ -435,8 +443,12 @@ export function createShoreView({
       last = 0;
     } else schedule();
   });
-  return (next) => {
-    input = next;
-    refresh();
+  return {
+    wide: (id, painting, overlay) => enabled && scenes.get(id)?.region.pack === "greek-drama" &&
+      shorePlace({ id, painting, overlay }),
+    render(next) {
+      input = next;
+      refresh();
+    },
   };
 }

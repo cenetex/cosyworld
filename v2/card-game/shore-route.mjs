@@ -59,6 +59,7 @@ const legs = [0, 1].map((leg) =>
 );
 export const travelMs = 5200;
 export const placement = new WeakMap();
+const residentMarks = new WeakMap();
 
 function path(track, u) {
   const { length, points } = track;
@@ -253,6 +254,7 @@ export function clearRoute(stage) {
     for (const key of ["x", "y", "scale", "depth", "presence"])
       el.style.removeProperty("--foot-" + key);
     placement.delete(el);
+    residentMarks.delete(el);
   }
 }
 
@@ -270,29 +272,43 @@ export function advance(state, trip, camera, floor, t, rect, cast, talk = null) 
       !(escort && el.dataset.avatar === maiden),
   );
   if (guests.length) {
-    const base = projectFoot(
-      state.region.mark("vale", at.leg, at.u),
-      camera,
-      width,
-      height,
-      floor,
-    );
-    const span = (escort ? 0.32 : 0.57) * width;
-    const h = Math.min(1.78 * base.pixels, (1.92 * span) / guests.length);
-    guests.forEach((figure, i) => {
+    // Work out a resident's position with the camera at rest. The same
+    // world point then projects through every frame of the moving camera.
+    const rest = state.region.camera(at, width, height, floor);
+    const home = state.region.mark("vale", at.leg, at.u);
+    const locals = guests.filter(el => !el.dataset.removing);
+    const seats = Math.max(locals.length, escort && at.id === "greek-gate" ? 2 : 1);
+    const span = (escort ? .34 : .57) * width;
+    const base = projectFoot(home, rest, width, height, floor);
+    const heightM = Math.min(1.78, 2.1 * span / seats / base.pixels);
+    for (const figure of guests) {
+      const i = locals.indexOf(figure);
+      if (i >= 0) {
+        const offset = (.95 * width - span + (i + .5) * span / seats - base.left) / base.pixels;
+        residentMarks.set(figure, {
+          x: home.x + offset * Math.cos(rest[3]), y: home.y,
+          z: home.z + offset * Math.sin(rest[3]), heightM,
+        });
+      }
+      const mark = residentMarks.get(figure);
+      if (!mark) continue;
+      const foot = projectFoot(mark, camera, width, height, floor);
+      const leaving = figure.hasAttribute("data-shore-leaving") || trip?.finish;
+      const visibility = leaving ? 1 - smooth((t - .1) / .32) :
+        moving ? smooth((t - .54) / .32) : 1;
       figure.dataset.grounded = figure.dataset.avatar;
       figure.dataset.shoreExtra = "";
-      const x = 0.944 * width - span + ((i + 0.5) * span) / guests.length;
-      figure.style.setProperty("--foot-x", (x - x0).toFixed(2) + "px");
+      figure.style.setProperty("--foot-presence", foot.pixels > 0 ? visibility.toFixed(3) : "0");
+      figure.style.setProperty("--foot-x", (foot.left - x0).toFixed(2) + "px");
       figure.style.setProperty(
         "--foot-y",
-        (base.top - y0 - 0.01 * height).toFixed(2) + "px",
+        (foot.top - y0 - 0.01 * height).toFixed(2) + "px",
       );
       figure.style.setProperty(
         "--foot-scale",
-        (h / (height * 0.52)).toFixed(5),
+        (Math.max(0, mark.heightM * foot.pixels) / (height * 0.52)).toFixed(5),
       );
-    });
+    }
   }
   for (const { figure, id, pose } of state.actors) {
     const ismene = id === maiden;

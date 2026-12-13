@@ -42,7 +42,7 @@
   );
   mix-blend-mode: screen;
 }
-.stage[data-shore-walking] .portrait:not([data-shore-model]),
+.stage[data-shore-walking] .portrait:not([data-grounded]),
 .stage[data-shore-walking] .floor-items {
   opacity: 0;
 }
@@ -124,7 +124,7 @@
 }
 .stage[data-shore]:not([data-combat], [data-sleep])
   #cast
-  .portrait:is([data-shore-model], [data-shore-extra])[data-grounded] {
+  .portrait[data-grounded] {
   left: 50% !important;
   top: 0;
   bottom: auto !important;
@@ -158,7 +158,7 @@
   width: 180%;
 }
 .stage[data-shore][data-shore-walking] {
-  & #cast .portrait[data-shore-model][data-grounded]:not([data-traversing]) {
+  & #cast .portrait[data-grounded]:not([data-traversing]) {
     opacity: var(--foot-presence, 0);
   }
   & #cast .portrait:not([data-grounded]),

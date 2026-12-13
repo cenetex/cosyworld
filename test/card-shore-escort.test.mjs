@@ -4,7 +4,7 @@ import { conversationStart } from "../v2/card-game/shore-escort.mjs";
 import { cardActions } from "../v2/card-game/cards.mjs";
 import { decodeSave, encodeSave, play } from "../v2/card-game/world.mjs";
 import { witnessedChange } from "../v2/card-game/ismene-scene.mjs";
-import { backdrop } from "../v2/card-game/scene.mjs";
+import { backdrop, sceneStaging, visibleStageCast } from "../v2/card-game/scene.mjs";
 import {
   sceneLink,
   scenes,
@@ -77,10 +77,17 @@ it("takes Ismene home one accepted card play at a time, including the gate and t
         () => false,
       ).cityOpen;
   };
+  const atGate = (covered = () => false) => {
+    const cast = visibleStageCast(world, null, covered, 4);
+    return sceneStaging(world, { cast, seats: 4 }).actors.map(a => a.id);
+  };
   expect(world.actors.vale.place).toBe("greek-sanctuary");
   expect(world.items[token].holder).toBe(maiden);
   for (const destination of stops) {
     if (destination === "greek-battlefield") {
+      const group = ["vale", "greek-antigone", maiden, "greek-guard"];
+      expect(atGate()).toEqual(group);
+      expect(atGate(id => id === maiden)).not.toContain(maiden);
       expect(gateOpen()).toBe(false);
       expect(
         cardActions(world, [maiden, destination]).actions.some(
@@ -91,8 +98,11 @@ it("takes Ismene home one accepted card play at a time, including the gate and t
         kind: "give",
         target: "greek-guard",
       });
+      expect(atGate()).toEqual(group);
       take(["greek-gate"], { kind: "wait" });
+      expect(atGate()).toEqual(group);
       take(["greek-gate"], { kind: "wait" });
+      expect(atGate()).toEqual(group.slice(0, 3));
       expect(gateOpen()).toBe(true);
     }
     const before = world;
