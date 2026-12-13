@@ -1,0 +1,61 @@
+import { it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { brushTile, panelEnds } from "../v2/card-game/black-pond/paint.mjs";
+import recipes from "../v2/scripts/travellers/recipes.json" with { type: "json" };
+
+it("regenerates the same neutral brush grain after a context reset", () => {
+  const a = brushTile(),
+    b = brushTile();
+  expect(a).toHaveLength(256 * 256);
+  expect(a.every((value, i) => value === b[i])).toBe(true);
+  expect(new Set(a).size).toBe(256);
+  expect(
+    Math.abs(a.reduce((n, x) => n + x, 0) / a.length - 127.5),
+  ).toBeLessThan(1);
+});
+
+function head(id) {
+  const file = new URL(
+    "../v2/card-game/assets/black-pond/" + id + ".glb",
+    import.meta.url,
+  );
+  const bytes = readFileSync(file);
+  const size = bytes.readUInt32LE(12);
+  const doc = JSON.parse(bytes.toString("utf8", 20, 20 + size));
+  const body = doc.meshes[0];
+  const accessor = doc.accessors[body.primitives[0].indices];
+  const view = doc.bufferViews[accessor.bufferView];
+  const start =
+    bytes.byteOffset +
+    28 +
+    size +
+    (view.byteOffset ?? 0) +
+    (accessor.byteOffset ?? 0);
+  const indices = new Uint16Array(bytes.buffer, start, accessor.count);
+  return {
+    panels: body.extras.panels,
+    triangles: indices.filter((v) => v < panelEnds.lids),
+  };
+}
+
+it("preserves the painted panel boundaries across all generated head shapes", () => {
+  const { panels, triangles } = head("vale");
+  expect(panels).toMatchObject({
+    complexion: [0, panelEnds.skin],
+    eyelids: [panelEnds.eyes, panelEnds.lids],
+    face: [0, panelEnds.lids],
+  });
+  const ends = Object.values(panelEnds);
+  const panel = (i) => ends.findIndex((end) => i < end);
+  expect(
+    triangles.every((id, i) => panel(id) === panel(triangles[i - (i % 3)])),
+  ).toBe(true);
+  for (const id of Object.keys(recipes)) {
+    const candidate = head(id).triangles;
+    expect(candidate.length, id).toBe(triangles.length);
+    expect(
+      candidate.every((v, i) => v === triangles[i]),
+      id,
+    ).toBe(true);
+  }
+});

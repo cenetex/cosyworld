@@ -1,3 +1,4 @@
+import { brush, paintVertex, paintFragment } from "./paint.mjs";
 import { weave } from "./weave.mjs";
 
 const shared = `#version 300 es
@@ -6,7 +7,7 @@ precision highp int;
 uniform vec4 view,propView,effect;
 uniform vec3 soles[4];
 uniform vec3 lamp;
-uniform float turn,lit,time;
+uniform float turn,lit,time,anime;
 uniform int part,room,quality;
 vec3 rotateY(vec3 v,float turn){
   v.xz=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*v.xz;
@@ -22,6 +23,7 @@ vec2 screen(vec3 p){
 export const vertex =
   shared +
   `
+${paintVertex}
 layout(location=0) in vec3 position;
 layout(location=1) in vec3 normal;
 layout(location=2) in vec3 color;
@@ -57,6 +59,7 @@ void main(){
     gl_Position=vec4(uv*vec2(2.,-2.)+vec2(-1.,1.),.99,1.);
     return;
   }
+  if(anime>.5) paintCoordinates();
   mat4 skin=mat4(1.);
   if(part<2){
     ivec4 j=ivec4(joints);
@@ -71,10 +74,10 @@ void main(){
     vec2 radial=body.xz-vec2(.018,0.);
     body.xz+=radial/max(length(radial),.01)*flutter(position)*fibre.z;
   }
-  if(part==0 && quality>0){
+  if(part==0 && (quality>0||anime>.5)){
     fibers.w=fibre.w;
     if(fibre.w>0.) fibers.xyz=rotateY(mat3(skin)*fibre.xyz,angle);
-    if(fibre.w<0.){
+    if(fibre.w<0.&&anime<.5){
       fibers.x=dot(max(fibre.xy,vec2(0.)),vec2(bend(8,9),bend(12,13)))+
                dot(max(-fibre.xy,vec2(0.)),vec2(bend(15,16),bend(18,19)));
       warp=rotateY(mat3(skin)[1],angle);
@@ -110,6 +113,7 @@ const vec3 honey=vec3(1.,.57,.22);
 float spot(vec2 v){return exp(-dot(v,v));}
 float noise(vec2 v){return fract(sin(dot(v,vec2(45.521,91.487)))*1847.63);}
 vec2 plane(vec2 a){return a*vec2(view.y,1.);}
+${paintFragment}
 vec3 landscape(vec2 light){
   vec2 scale=min(vec2(1.),vec2(view.y/1.77778,1.77778/view.y));
   vec2 q=uv*scale+vec2(room==0?.681:.444,.012)*(1.-scale);
@@ -168,10 +172,15 @@ vec3 landscape(vec2 light){
 vec3 studio(vec2 glow){
   vec2 v=plane(uv-vec2(company>1?.5:view.z,.404));
   vec3 sky=vec3(.032,.071,.102)+vec3(.146,.293,.30)*spot(v/vec2(.48,.54));
+  if(anime>.5){
+    vec2 brushUV=mat2(.74,.68,-.68,.74)*v;
+    float strokes=texture(brushMap,brushUV*vec2(1.1,4.)).r-.5;
+    sky=sky*mix(vec3(.62,.92,1.),vec3(.49,.64,.93),dusk)+.024*strokes;
+  }
   float dial=length(v);
   float ticks=pow(abs(cos(48.*atan(v.y,v.x))),36.);
   float thread=exp(-1100.*abs(dial-.316))+.47*exp(-950.*abs(dial-.328));
-  if(company<=1) sky+=vec3(.49,.367,.177)*(.55*thread+.47*ticks*spot(vec2((dial-.324)*146.,0.)));
+  if(company<=1) sky+=mix(vec3(.49,.367,.177),vec3(.88,.63,.23),anime)*(.55*thread+.47*ticks*spot(vec2((dial-.324)*146.,0.)));
   vec2 cell=uv*vec2(view.y,1.)*19.;
   float seed=noise(floor(cell));
   vec2 grain=fract(cell)-.5-.39*sin(vec2(seed*93.,seed*31.));
@@ -192,6 +201,12 @@ void main(){
   if(part<0){pixel=vec4(mix(landscape(prop(wick)),mist,effect.x),1.);return;}
   vec3 N=normalize(n), L=wick-p;
   float r=length(L);
+  if(anime>.5&&part<2){
+    float glow=lit*effect.w/(1.+6.*r*r);
+    vec3 ink=painted(N,pow(max(base,vec3(.001)),vec3(.455)),L/max(r,.0001),glow);
+    pixel=vec4(mix(ink,mist,effect.x),1.);
+    return;
+  }
   if(quality>1 && fibers.w<-.01){
     vec3 V=warp-dot(warp,N)*N;
     V/=max(length(V),.0001);
@@ -288,6 +303,7 @@ export function program(gl) {
     ),
   );
   weave(gl, uniforms);
+  brush(gl, uniforms);
   gl.uniform1i(uniforms.quality, 2);
   return uniforms;
 }
