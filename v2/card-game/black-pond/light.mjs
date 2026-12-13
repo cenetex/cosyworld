@@ -276,7 +276,7 @@ void main(){
   pixel=vec4(mix(rgb+lit*honey*gleam*.39*step(p.z,wick.z+.14),mist,effect.x),1.);
 }`;
 
-export function program(gl) {
+export function program(gl, capture = false) {
   const pipeline = gl.createProgram();
   for (const [kind, source] of [
     [gl.VERTEX_SHADER, vertex],
@@ -289,6 +289,12 @@ export function program(gl) {
       throw Error(gl.getShaderInfoLog(shader));
     gl.attachShader(pipeline, shader);
   }
+  if (capture)
+    gl.transformFeedbackVaryings(
+      pipeline,
+      ["gl_Position"],
+      gl.INTERLEAVED_ATTRIBS,
+    );
   gl.linkProgram(pipeline);
   if (!gl.getProgramParameter(pipeline, gl.LINK_STATUS))
     throw Error(gl.getProgramInfoLog(pipeline));

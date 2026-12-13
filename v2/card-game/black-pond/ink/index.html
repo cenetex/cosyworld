@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Black Pond · CosyWorld</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./scene.css" />
+  </head>
+  <body>
+    <main>
+      <canvas id="view" aria-label="Vale and the Lamp at Black Pond"></canvas>
+      <header>
+        <div>
+          <small
+            ><svg viewBox="0 0 24 24">
+              <path
+                d="M12 0 Q13 11 22 12 Q13 13 12 24 Q11 13 2 12 Q11 11 12 0Z"
+                fill="currentColor"
+              /></svg
+            >CosyWorld</small
+          >
+          <h1>Black Pond</h1>
+          <div id="destinations">
+            <button
+              id="cast"
+              aria-label="Choose cast"
+              aria-expanded="false"
+              aria-controls="studio"
+            >
+              <span>Vale</span
+              ><svg viewBox="0 0 24 24"><path d="M5 9L12 16L19 9" /></svg>
+            </button>
+            <button id="place">
+              <span>Socrates’ Porch</span
+              ><svg viewBox="0 0 24 24">
+                <path d="M4 12H20M13 5L20 12L13 19" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="tools">
+          <button
+            id="pencil"
+            aria-pressed="false"
+            aria-label="Pencil study"
+            title="Pencil study"
+          >
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M3 21L5 15 17 3 Q18 2 19 3L21 5Q22 6 21 7L9 19Z M5 15L9 19 M15 5L19 9 M13 21H21"
+              />
+            </svg>
+          </button>
+          <button
+            id="music"
+            aria-pressed="false"
+            aria-label="Play Quiet Night"
+            title="Quiet Night"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M9 17V6L20 3V14 M9 10L20 7" />
+              <ellipse cx="6" cy="17.5" rx="3" ry="2.5" />
+              <ellipse cx="17" cy="14.5" rx="3" ry="2.5" />
+            </svg>
+          </button>
+          <button id="screen" aria-label="Fullscreen" title="Fullscreen">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 10V4H10 M14 4H20V10 M20 14V20H14 M10 20H4V14" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <output role="status">Arriving at Black Pond…</output>
+      <aside id="studio" aria-label="Ink cast" hidden>
+        <div id="library">
+          <strong>Cast</strong><span id="total"></span
+          ><button id="dismiss" title="Close cast" aria-label="Close cast">
+            ×
+          </button>
+        </div>
+        <nav id="groups" aria-label="Cast collection">
+          <button data-group="pond">Travellers</button
+          ><button data-group="greek">Greek</button
+          ><button data-group="shore">Residents</button>
+        </nav>
+        <div id="portraits">
+          <button class="card">
+            <canvas width="156" height="178"></canvas></button
+          ><button class="card">
+            <canvas width="156" height="178"></canvas></button
+          ><button class="card">
+            <canvas width="156" height="178"></canvas>
+          </button>
+        </div>
+        <div id="chooser">
+          <button id="prev" aria-label="Previous actor">‹</button>
+          <select id="actor" aria-label="Character"></select>
+          <input
+            type="number"
+            min="0"
+            max="9999"
+            step="1"
+            id="seed"
+            aria-label="Resident number"
+            hidden
+          />
+          <button id="next" aria-label="Next actor">›</button>
+          <button
+            id="pick"
+            aria-label="Random character"
+            title="Random character"
+          >
+            <svg viewBox="0 0 24 24">
+              <rect x="2.5" y="2.5" width="19" height="19" rx="4" />
+              <path
+                stroke-width="3"
+                d="M7 7h.1M12 12h.1M17 17h.1M7 17h.1M17 7h.1"
+              />
+            </svg>
+          </button>
+        </div>
+        <div id="actor-title"></div>
+        <div id="treatment">
+          <nav aria-label="Rendering">
+            <button data-finish="trace">Trace 3D</button
+            ><button data-finish="paths" title="Isolate strokes on paper">
+              Paths</button
+            ><button data-finish="paint">Paint 3D</button
+            ><button data-finish="drawn">Drawn</button>
+          </nav>
+          <div id="source" role="status"></div>
+          <label id="strength"
+            >Ink weight<input
+              type="range"
+              id="weight"
+              min="25"
+              max="180"
+              value="100"
+          /></label>
+        </div>
+        <div id="acting">
+          <label
+            >Turn<input type="range" id="yaw" min="-100" max="100" value="46"
+          /></label>
+          <label
+            >Smile<input type="range" id="smile" min="0" max="100" value="17"
+          /></label>
+          <button
+            id="voice"
+            aria-label="Animate speech"
+            title="Animate the mouth silently"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M3 10V14 M8 6V18 M13 3V21 M18 7V17 M23 10V14" />
+            </svg>
+            Talk
+          </button>
+        </div>
+        <p>
+          Drag the face to turn and tilt. Choose Auto and press play to follow
+          the Lamp.
+        </p>
+      </aside>
+    </main>
+    <footer>
+      <div id="transport">
+        <button id="play" aria-label="Play" title="Play or pause">
+          <svg viewBox="0 0 24 24">
+            <path id="glyph" d="M7 4L20 12L7 20Z" fill="currentColor" />
+          </svg>
+        </button>
+        <input
+          type="range"
+          min="0"
+          max="1000"
+          value="0"
+          step="1"
+          id="time"
+          aria-label="Lamp placement"
+        />
+        <span id="counter">0.0 / 4.6</span>
+      </div>
+      <div id="controls">
+        <nav id="shots" aria-label="Camera">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9V5H9 M15 5H21V9 M21 15V19H15 M9 19H3V15" />
+            <circle cx="12" cy="12" r="3.5" />
+          </svg>
+          <button data-camera="auto" aria-pressed="true">Auto</button>
+          <button data-camera="vista" title="Establishing shot">Place</button>
+          <button data-camera="wide">Wide</button>
+          <button data-camera="talk" title="Conversation">Mid</button>
+          <button data-camera="face">Face</button>
+          <button data-camera="hand">Hand</button>
+        </nav>
+        <nav id="actions" aria-label="Actions">
+          <button id="flame">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M11 2C14 8 5 10 5 15A7 7 0 0 0 19 15Q19 11 16 9L15 12Q16 6 11 2ZM12 14Q6 21 12 22Q18 21 12 14Z"
+              /></svg
+            ><span>Douse</span>
+          </button>
+          <button id="carry">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M9 7V5A3 3 0 0 1 15 5V7 M5 7H19L17 10L19 20H5L7 10ZM7 10H17 M4 22H20 M12 12L10 16L12 18L14 16Z"
+              /></svg
+            ><span>Set down</span>
+          </button>
+          <button id="cross">
+            <svg viewBox="0 0 24 24">
+              <ellipse cx="9" cy="12" rx="6.8" ry="10" />
+              <path d="M7 12H23M19 8L23 12L19 16" /></svg
+            ><span>Enter mirror</span>
+          </button>
+        </nav>
+      </div>
+    </footer>
+    <script type="module" src="./play.mjs"></script>
+  </body>
+</html>

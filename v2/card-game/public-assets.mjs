@@ -29,6 +29,16 @@ import { CHIME_FILES } from "./card-sfx.mjs";
 import greekCast from "./assets/greek-stage/cast.json" with { type: "json" };
 
 const files = [
+  "assets/black-pond/ink-cast.json", "black-pond/ink/cast.mjs",
+  "black-pond/ink/index.html", "black-pond/ink/scene.css", "black-pond/ink/play.mjs",
+  "black-pond/ink/brush.mjs", "black-pond/ink/painting.mjs", "black-pond/ink/shore.mjs",
+  "black-pond/ink/portrait.mjs", "black-pond/ink/figure.mjs", "black-pond/ink/pose.mjs",
+  "black-pond/ink/tracing.mjs", "black-pond/ink/rig.mjs", "black-pond/ink/seated.mjs",
+  "black-pond/ink/model.mjs", "black-pond/ink/studio.mjs", "black-pond/ink/face.mjs",
+  "black-pond/ink/hair.mjs", "black-pond/ink/costume.mjs",
+  "black-pond/ink/academy.mjs", "black-pond/ink/surface-ink.mjs",
+  "black-pond/ink/fiber-paths.mjs", "black-pond/ink/lamp-paths.mjs", "black-pond/ink/portrait-paths.mjs",
+  "black-pond/ink/hand.mjs", "black-pond/ink/lamp.mjs",
   "greek-stage.mjs", "greek-stage-policy.mjs", "greek-render.mjs", "greek-models.mjs",
   "greek-stage.css", "assets/greek-stage/cast.json",
   ...Object.keys(greekCast.sizes).map((name) => `assets/greek-stage/${name}.bin`),
