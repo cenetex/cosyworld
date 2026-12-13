@@ -23,6 +23,26 @@ const key = "cosyworld.shore3d";
 export { shorePlace };
 export { shoreCamera };
 
+export function shoreResolution(weak) {
+  const levels = weak ? [0.62, 0.5] : [1, 0.8, 0.64, 0.5];
+  let level = 0, slow = 0, stableMs = 0;
+  return (elapsed, walking) => {
+    if (elapsed <= 0) return levels[level];
+    slow = elapsed > (weak ? 110 : 65) ? slow + 1 : Math.max(0, slow - 1);
+    // Require sustained headroom at the idle frame rate before resizing up.
+    stableMs = level && !walking && elapsed <= (weak ? 84 : 45)
+      ? stableMs + elapsed : 0;
+    if (slow >= 8) {
+      level = Math.min(level + 1, levels.length - 1);
+      slow = 0;
+    } else if (stableMs >= 3000) {
+      level--;
+      stableMs = 0;
+    }
+    return levels[level];
+  };
+}
+
 function initialChoice() {
   const mode = new URLSearchParams(location.search).get("shore");
   if (mode === "3d" || mode === "painted") return mode === "3d";
@@ -75,8 +95,7 @@ export function createShoreView({
     clearTimeout(opening);
     stage.removeAttribute("data-shore-preparing");
   }
-  let scale = weak ? 0.62 : 1,
-    slow = 0;
+  const resolution = shoreResolution(weak);
 
   function settings() {
     button.setAttribute("aria-pressed", String(enabled));
@@ -253,12 +272,7 @@ export function createShoreView({
     const elapsed = last ? now - last : 0;
     if (!reduced && elapsed && elapsed < (walk ? 14 : weak ? 64 : 31))
       return schedule();
-    if (!reduced && elapsed > 0)
-      slow = elapsed > (weak ? 110 : 65) ? slow + 1 : Math.max(0, slow - 1);
-    if (slow >= 8 && scale > 0.5) {
-      scale = Math.max(0.5, scale * 0.8);
-      slow = 0;
-    }
+    const scale = resolution(reduced ? 0 : elapsed, walk);
     if (!reduced) time += Math.min(elapsed, 100) / 1000;
     last = now;
     const rect = stage.getBoundingClientRect();

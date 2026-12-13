@@ -127,6 +127,7 @@ try {
   assert.equal(await page.locator("[data-shore-model]").count(), 0);
   await page.evaluate(() => {
     window.actors.dispose();
+    const getContext = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = () => null;
     const unsupported = window.init();
     unsupported.update({
@@ -141,9 +142,65 @@ try {
       night: false,
     });
     unsupported.dispose();
+    HTMLCanvasElement.prototype.getContext = getContext;
   });
   assert.equal(await page.locator("canvas,[data-shore-model]").count(), 0);
   assert.equal(requests, 2, "no asset fetch without WebGL 2");
+  const failure = page.waitForEvent("requestfailed", (request) => request.url().endsWith("/cast/lamp.glb"));
+  const blockLamp = (route) => route.abort();
+  await page.route("**/cast/lamp.glb", blockLamp);
+  await page.evaluate(async () => {
+    const { createShoreActors } = await import("./shore-actors.mjs");
+    const { placement } = await import("./shore-route.mjs");
+    const stage = document.getElementById("stage");
+    const vale = stage.querySelector(".portrait");
+    const pip = vale.cloneNode(true);
+    pip.dataset.avatar = "moth";
+    stage.append(pip);
+    const cloth = document.createElement("span");
+    cloth.className = "portrait-held-item";
+    cloth.dataset.item = "cloth";
+    pip.querySelector(".portrait-body").append(cloth);
+    const gl = document.createElement("canvas").getContext("webgl2");
+    const actors = createShoreActors(stage, () => {}, gl);
+    const body = { pose: "listen", facing: "right" };
+    const state = {
+      actors: [
+        { ...body, figure: vale, id: "vale", lamp: true, lit: true },
+        { ...body, figure: pip, id: "moth", lamp: false },
+      ],
+      reduced: true,
+    };
+    const route = {
+      point: { x: 0, y: 0, z: 0 }, ray: [0, 0, 0.25], yaw: 0,
+      presence: 1, time: 0, stride: 1, pivot: 1, walking: true,
+    };
+    placement.set(pip, { ...route, turn: Math.PI });
+    placement.set(vale, { ...route, turn: 0 });
+    window.recover = () => {
+      actors.update(null);
+      actors.update(state);
+    };
+    window.step = () => actors.step(performance.now(), {});
+    window.turnBack = () => { placement.get(pip).turn = 0; };
+    window.actors = actors;
+    actors.update(state);
+  });
+  await page.waitForFunction(() => window.step() === 1 &&
+    document.querySelector('[data-shore-model="moth"]'));
+  await failure;
+  assert.equal(await page.locator('[data-shore-model="vale"]').count(), 0,
+    "only the holder falls back to the painting");
+  const opacity = () => page.locator('[data-item="cloth"]').evaluate(el => getComputedStyle(el).opacity);
+  assert.equal(await opacity(), "0", "Pip's body hides the cloth on the outward walk");
+  await page.evaluate(() => { window.turnBack(); window.step(); });
+  assert.equal(await opacity(), "1", "the cloth returns when Pip faces the camera");
+  await page.unroute("**/cast/lamp.glb", blockLamp);
+  await page.evaluate(() => window.recover());
+  await page.waitForFunction(() => window.step() === 2);
+  assert.equal(await page.locator('[data-shore-model="vale"]').count(), 1);
+  await page.evaluate(() => window.actors.dispose());
+  console.log("A failed Lamp request leaves Pip visible. Toggling the stage restores Vale and the Lamp.");
   assert.deepEqual(errors, []);
   console.log(
     "Vale portrait, Lamp, animation, reduced motion, reuse and graphics fallback passed.",
