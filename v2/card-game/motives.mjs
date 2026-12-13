@@ -254,6 +254,17 @@ export function recordReaction(s, a, witnesses, accepted, entry) {
     for (const rule of rules)
       if (rule.on.some((p) => Object.entries(p).every(([k, v]) => a[k] === v)))
         add(id, rule.reason.replace("{actor}", names[a.actor]), rule.kind);
+  // Rivalry: a resident that wants a thing and sees someone else show a
+  // want for the same thing takes a grievance against them.
+  const shown = shownWant(a);
+  if (shown && s.items[shown])
+    for (const id of witnesses)
+      if (
+        actors.includes(id) &&
+        !humanAvatarIds.includes(id) &&
+        matchesWantedItem(s.actors[id]?.want, shown)
+      )
+        add(id, `${names[a.actor]} wants what I want.`, "rival");
   if (a.kind === "threaten" || a.kind === "attack")
     add(a.target, `${names[a.actor]} picked a fight.`, "threat");
   // A guard beaten in the target's place lost what it dropped.
@@ -374,7 +385,7 @@ export function validMotives(s) {
           (g) =>
             actors.includes(g.other) &&
             g.other !== id &&
-            ["noise", "light", "threat", "pestering"].includes(g.kind) &&
+            ["noise", "light", "threat", "pestering", "rival"].includes(g.kind) &&
             typeof g.reason === "string" &&
             g.reason.length <= 180 &&
             Number.isSafeInteger(g.turn) &&
