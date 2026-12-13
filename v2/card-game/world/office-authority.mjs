@@ -3,8 +3,14 @@ import { usedUp } from "../item-use.mjs";
 import { runHash } from "../pack-rules.mjs";
 import { rootHolder } from "./items.mjs";
 
-export const seeded = (s, key, ids) =>
-  ids.map((id) => [runHash(s, `${key}:${id}`), id]).sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1]))[0]?.[1] ?? null;
+export function seeded(s, key, ids) {
+  let best = null, low;
+  for (const id of ids) {
+    const hash = runHash(s, `${key}:${id}`);
+    if (best === null || hash < low || (hash === low && id.localeCompare(best) < 0)) [best, low] = [id, hash];
+  }
+  return best;
+}
 
 let offices;
 export const OFFICES = () => (offices ??= Object.keys(packThings).filter((id) => packThings[id].office).sort());

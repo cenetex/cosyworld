@@ -86,18 +86,23 @@ export const physicalRoute = (s, from, target, actor) =>
   readRouteBetween(s, from, target, actor, (s, at, id, previous) => visibleExits(s, at, id, false, previous));
 
 function readRouteBetween(s, from, target, actor = null, ways = exits) {
+  return nearestRoute(s, from, [target], actor, ways);
+}
+
+export function nearestRoute(s, from, targets, actor = null, ways = exits) {
   const queue = [from],
-    parent = new Map([[from, null]]);
+    parent = new Map([[from, null]]),
+    depth = new Map([[from, 0]]);
+  let found = null;
   const hasActor = Boolean(actor && s.actors[actor]);
   const projectedActor = hasActor ? { ...s.actors[actor] } : null;
   const projected = hasActor ? { ...s, actors: { ...s.actors, [actor]: projectedActor } } : s;
   for (let head = 0; head < queue.length; head++) {
     const here = queue[head];
-    if (here === target) {
-      const route = [];
-      for (let node = here; node !== null; node = parent.get(node)) route.push(node);
-      return route.reverse();
-    }
+    if (found !== null && depth.get(here) > depth.get(found)) break;
+    const rank = targets.indexOf(here);
+    if (rank >= 0 && (found === null || rank < targets.indexOf(found))) found = here;
+    if (found !== null) continue;
     const world = hasActor && s.actors[actor].place !== here
       ? ((projectedActor.place = here), projected)
       : s;
@@ -106,9 +111,14 @@ function readRouteBetween(s, from, target, actor = null, ways = exits) {
     for (const next of ways(world, here, actor, previous))
       if (!parent.has(next)) {
         parent.set(next, here);
+        depth.set(next, depth.get(here) + 1);
         queue.push(next);
       }
   }
+  if (found === null) return undefined;
+  const route = [];
+  for (let node = found; node !== null; node = parent.get(node)) route.push(node);
+  return route.reverse();
 }
 
 export const homeRoute = (s, from, target, actor) =>
