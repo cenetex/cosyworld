@@ -100,7 +100,13 @@ export function createGreekRenderer(stage, reduced) {
         const moving =
           !reduced.matches && actor.pose === "walk" && slot.time < 0.89;
         const { prop, lit } = slot.state;
-        const lamp = prop === "lamp" && canvas.dataset.kind !== "spirit";
+        const spirit = canvas.dataset.kind === "spirit";
+        const lamp =
+          prop === "lamp" &&
+          !spirit &&
+          (canvas.hasAttribute("data-lamp") ||
+            !figure.querySelector(".portrait-held-item")?.getAnimations()
+              .some((a) => a.id === "stage-give"));
         const grip = actor3d.draw({
           time: slot.time,
           dt,
@@ -127,7 +133,8 @@ export function createGreekRenderer(stage, reduced) {
           shot: "wide",
         });
         canvas.toggleAttribute("data-lamp", lamp);
-        if (prop && grip && !lamp) {
+        // The invisible prop marks the hand even when the Lamp is in the mesh.
+        if (grip && (prop || spirit)) {
           figure.style.setProperty("--ink-x", grip[0] * 100 + "%");
           figure.style.setProperty("--ink-y", grip[1] * 100 + "%");
         }
@@ -266,6 +273,7 @@ export function createGreekRenderer(stage, reduced) {
       ) {
         if (slot.actor.pose !== entry.actor.pose && entry.actor.pose === "walk")
           slot.time = 0;
+        if (slot.state.prop !== entry.state.prop) last = 0;
         slot.actor = entry.actor;
         slot.state = entry.state;
         continue;
