@@ -19,16 +19,19 @@ precedence on page load. A normal game still starts in the attic.
 
 The view follows the existing stage, legal card choices and committed moves.
 Three connected locations have cameras in one scene. Other locations, special
-paintings, hidden scenes and dreams use the existing artwork. Battles keep
-the dimmed 3D setting behind the illustrated combat poses and resolve pips.
-Movement, visibility, resolve and Lamp rules are unchanged.
+paintings, hidden scenes and dreams use the existing artwork. The existing
+combat beats drive the 3D rigs. The cards, resolve pips, visibility, Lamp
+and turn rules work as before.
 
 ## Rendering
 
 - `shore.c` uses Sokol and WebGL 2 to draw a fullscreen triangle.
   `shore.frag` marches a distance field, samples soft shadows and traces a
-  reflection across moving water. The sky, eclipse, viaduct and reeds are
-  procedural. No hardware ray tracing extensions are required.
+  reflection across moving water. The build inlines three shader files.
+  `terrain.glsl` places the station on the pond bank and the rear courtyard
+  against the woods. `materials.glsl` shades the path, platform, windows and
+  paving. `forest.glsl` draws the trees and mist. WebGL 2 needs no hardware
+  ray tracing extensions.
 - On the higher setting, a second triangle applies `lens.frag` to the
   landscape alone. A single RGBA8 target holds color and focus blur. At
   the pixel cap this costs about 5 MB. The lower setting skips this pass
@@ -37,6 +40,15 @@ Movement, visibility, resolve and Lamp rules are unchanged.
   cards rise. The landscape targets 30 updates per second at rest and up to
   60 while moving. It starts below 1.25 million pixels and scales down under
   load. Reduced motion skips travel animation and keeps still frames.
+- `shore-route.mjs` samples two authored paths in both directions. Traveled
+  distance drives the walk cycle. The actors turn with the path and climb
+  the platform steps. The camera follows the group on narrow screens.
+  Each move takes 4.4 seconds. When changing the bank, steps or station wall,
+  update the waypoints and check `test/card-shore-route.test.mjs` too.
+- `shore-combat.mjs` maps battle events to six poses for Vale, Pip and the
+  Keeper. Local joint rotations blend between ready, threat, attack, guard,
+  hit and defeat. Pip also moves his wings and feelers. The card engine
+  decides the outcome. The renderer does no collision detection.
 - Each visible rig uses its own transparent WebGL 2 layer in the existing
   portrait. The stage still controls layering, staging, accessible labels and
   interaction. Selection lights the figure’s outline. Soft shadows anchor the feet.
