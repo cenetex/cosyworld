@@ -75,21 +75,21 @@ function fitApron(skin, { hips, controls }) {
   const bend = Math.min(1, Math.max(0, (0.935 - y) / 0.25));
   for (const { joint, parent, side } of controls) {
     const fold = [
-      0.97,
-      0.4 * side,
+      1.04,
+      0.32 * side,
       0,
       0,
-      -0.215 * side,
-      0.82,
-      -0.16,
+      -0.135 * side,
+      0.86,
+      -0.06,
       0,
+      -0.13 * side,
+      0.084,
+      1.25,
       0,
-      0.08,
-      1.26,
-      0,
-      x + side * (0.096 + 0.74 * 0.215) + 0.01,
-      y + 0.015 - 0.74 * 0.82,
-      0.04 + 0.74 * 0.16,
+      x + side * (0.1 + 0.74 * 0.135) + 0.01,
+      y + 0.036 - 0.74 * 0.86,
+      0.04 + 0.74 * 0.06,
       1,
     ];
     for (let i = 0; i < 16; i++) {
@@ -105,11 +105,11 @@ function fitApron(skin, { hips, controls }) {
 function drapePlait(skin, s, bend) {
   const start = point(skin, s.parent, s.start);
   const axis = unit(sub(point(skin, s.parent, s.end), start), [0, -1, 0]);
-  const front = unit([-0.17, -0.2, 0.06], axis);
+  const front = unit([-0.12, -0.205, 0.115], axis);
   const target = unit(add(axis, sub(front, axis), bend), axis);
   turn(skin, s.joint, s.parent, start, axis, target);
-  skin[16 * s.joint + 13] += 0.065 * bend;
-  skin[16 * s.joint + 14] += 0.16 * bend;
+  skin[16 * s.joint + 13] += 0.067 * bend;
+  skin[16 * s.joint + 14] += 0.123 * bend;
 }
 
 export function secondaryMotion(doc, skin) {
