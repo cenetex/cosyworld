@@ -16,6 +16,58 @@ function blend(a, b, k) {
   );
 }
 
+function sweptLight(ctx, r, s, p, mask, front) {
+  const { glow, yaw, pitch = 0 } = s;
+  const dye = parseInt(r.hairColor, 16);
+  const fair = Math.max(0, Math.min(1, (((dye >> 8) & 255) - 115) / 90));
+  const copper = Math.max(0, Math.min(1, ((dye >> 16) - (dye & 255) - 6) / 60));
+  const shine = blend(
+    blend("#71c8ff", blend("#ec98d4", "#ffc37b", copper), glow),
+    "#fff5d7",
+    fair,
+  );
+  const lamp = 1 - 2 * glow;
+  const peak = 59 * lamp + 27 * yaw;
+  const under = ctx.createLinearGradient(-145, -105, 145, -34);
+  under.addColorStop(0, p.deep + Math.round(60 + 39 * lamp).toString(16));
+  under.addColorStop(0.5 + 0.18 * lamp, p.deep + "00");
+  under.addColorStop(1, p.deep + Math.round(60 - 39 * lamp).toString(16));
+  ctx.save();
+  ctx.clip(mask);
+  ctx.fillStyle = under;
+  ctx.fillRect(-240, -210, 480, 550);
+  ctx.translate(peak, -108 + 53 * pitch + 10 * Math.abs(yaw));
+  ctx.rotate(-0.14 * lamp + 0.17 * yaw);
+  const crown = ctx.createRadialGradient(0, 0, 10, 0, 0, 143);
+  crown.addColorStop(0, shine + "ff");
+  crown.addColorStop(0.52, shine + "b6");
+  crown.addColorStop(1, shine + "00");
+  ctx.globalAlpha *= front ? 0.15 : 0.11;
+  ink(
+    ctx,
+    "M-145 34 Q-92 -24 -31 -20 L-45 -25 Q41 -44 145 26 Q83 2 60 14 L69 10 Q20 1 -4 13 L5 6 Q-80 14 -145 34Z",
+    crown,
+  );
+  ctx.globalAlpha *= 2.9;
+  ink(
+    ctx,
+    "M-122 28 L-82 5 -91 14 -68 4 -81 18Z M-69 8 Q-49 -5 -22 -7 L-29 -1 -6 -6 -14 2 -51 7 -44 2Z M-3 -7 L19 -11 15 -7 55 -2 44 1 65 9 21 2 26 -1 4 3Z M59 1 L77 8 82 14 66 8Z M85 13 L114 27 93 22Z",
+    crown,
+  );
+  ink(
+    ctx,
+    "M-67 19 Q-53 12 -22 11 L-40 15Z M-1 13 Q26 6 46 14 L35 14 37 16 15 12Z M31 -13 L47 -10 40 -9Z",
+    crown,
+  );
+  ctx.globalAlpha *= 0.65;
+  ink(
+    ctx,
+    "M-115 64 L-84 46 -91 54 -77 50 -87 60Z M-70 63 L-51 59 -66 66Z M55 54 L71 52 65 55 84 63 63 60Z M92 62 L115 71 102 71Z",
+    crown,
+  );
+  ctx.restore();
+}
+
 function brushes(ctx, r, s) {
   const dye = "#" + r.hairColor;
   const glow = s.glow;
@@ -42,7 +94,7 @@ function temples(ctx, r, s, p, side) {
   ctx.save();
   ctx.translate(part, 0);
   ctx.scale(side * (1 - (side * part) / 113), 1);
-  const wind = Math.sin(2.13 * s.time + side) * 2.8;
+  const wind = Math.sin(2.13 * s.time + side) * 2.8 + 4 * side * (s.sway ?? 0);
   ctx.transform(1, 0, wind / 124, 1, wind, 0);
   d(
     "M-2 -149 C28 -181 124 -136 123 -31 Q122 -6 109 11 Q111 -8 101 -13 L102 9 Q97 3 92 -19 L87 -10 Q85 -44 62 -57 Q50 -60 40 -70 L47 -59 Q27 -65 12 -90 L15 -80 Q6 -86 -3 -104Z",
@@ -89,16 +141,29 @@ function curl(ctx, p, x, y, size, angle = 0) {
   ctx.restore();
 }
 
-function rear(ctx, r, s, p) {
+function rear(ctx, r, s, p, pin) {
   const { d, edge, stroke, shadow, light, deep, rim, base, sheen } = p;
   const style = r.hair;
   const n = r.hairVariant || 0;
-  const sway = 8 * Math.sin(s.time * 1.7 + n);
+  const sway = 8 * Math.sin(s.time * 1.7 + n) + 22 * (s.sway ?? 0);
   if (style === "tonsure") {
     d(
       "M-112 52 C-144 -34 -93 -97 -84 -85 L81 -84 Q147 -51 111 60 Q75 118 8 106 Q-83 116 -112 52Z",
       shadow,
     );
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 5; i++) {
+        const a = 0.64 * (i - 2);
+        curl(
+          ctx,
+          p,
+          side * (85 + 22 * Math.cos(a)) - 10 * s.yaw,
+          36 * i - 68,
+          0.76 + 0.08 * Math.cos(i + n),
+          side * a,
+        );
+      }
+    }
     return;
   }
   if (style === "knot") {
@@ -147,7 +212,7 @@ function rear(ctx, r, s, p) {
     );
     stroke(sheen, [-35, 65, 0], [-33, 95, 6], [-18, 144, 8], [-29, 163, 0]);
     stroke(rim, [-39, 143, 0], [-21, 219, 2], [-54, 251, 2], [-93, 266, 0]);
-    d("M-38 7L-33 -4 29 -7 30 8 25 21 -42 21Z", p.gold);
+    pin("M-38 7L-33 -4 29 -7 30 8 25 21 -42 21Z", p.gold);
     ctx.restore();
   }
   if (style === "loose" || style === "ringlets") {
@@ -201,7 +266,7 @@ function rear(ctx, r, s, p) {
       stroke(deep, [-21, -7, 0], [-22, 7, 3], [27, 46, 5], [31, 58, 0]);
       ctx.restore();
     }
-    d("M-17 200L14 199 13 216 -18 217Z", p.gold);
+    pin("M-17 200L14 199 13 216 -18 217Z", p.gold);
     ctx.restore();
   }
   d(
@@ -231,15 +296,13 @@ function fringe(ctx, r, s, p) {
     for (const side of [-1, 1]) {
       ctx.save();
       ctx.scale(side, 1);
-      ctx.translate(8 * side * s.yaw, 2);
-      d(
-        "M89 18 C106 -34 67 -48 90 -100 L92 -81 Q110 -98 106 -72 L124 -92 L116 -65 Q146 -54 126 -17 L129 -25 Q120 -9 108 -14 L106 -4 99 -11Z",
-      );
-      edge(
-        "M90 -66 Q107 -96 111 -69 L116 -74 Q133 -51 119 -44 L122 -60 L110 -54 L109 -62 L99 -49Z",
-        light,
-      );
-      stroke(sheen, [83, -101, 0], [118, -62, 3], [77, -72, 3], [98, -20, 0]);
+      const far = side * s.yaw;
+      ctx.translate(12 * far, 0);
+      ctx.scale(1 - 0.05 * far, 1);
+      curl(ctx, p, 99, -62, 0.68 - 0.08 * far, -0.8);
+      curl(ctx, p, 108, -42, 0.64 + 0.07 * Math.sin(v), -0.16);
+      curl(ctx, p, 98, -28, 0.56, 0.1);
+      stroke(deep, [88, -44, 0], [82, -24, 4], [100, -9, 4], [90, 14, 0]);
       ctx.restore();
     }
     return;
@@ -551,11 +614,23 @@ export function backdrop(ctx, r, s) {
 
 export function hair(ctx, r, s, front) {
   const p = brushes(ctx, r, s);
+  const mask = ctx.pencil ? null : new Path2D();
+  const fromCanvas = mask && ctx.getTransform().inverse();
+  const locks = mask
+    ? {
+        ...p,
+        d: (outline, ...paint) => {
+          const path = new Path2D(outline);
+          mask.addPath(path, fromCanvas.multiply(ctx.getTransform()));
+          p.d(path, ...paint);
+        },
+      }
+    : p;
   ctx.save();
   ctx.lineJoin = "round";
-  if (front) {
-    fringe(ctx, r, s, p);
-    wear(ctx, r, s, p);
-  } else rear(ctx, r, s, p);
+  if (front) fringe(ctx, r, s, locks);
+  else rear(ctx, r, s, locks, p.d);
+  if (mask) sweptLight(ctx, r, s, p, mask, front);
+  if (front) wear(ctx, r, s, p);
   ctx.restore();
 }
