@@ -193,7 +193,8 @@ export function createGreekRenderer(stage, reduced) {
         );
         return [
           0.5 + (light[0] * scale * height) / width,
-          0.995 - (light[1] + 0.273 - 0.058 * light[2]) * scale,
+          0.995 -
+            (light[1] + (s.lamp ? 0.082 : 0.273) - 0.058 * light[2]) * scale,
         ];
       },
     };
