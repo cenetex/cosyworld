@@ -33,7 +33,7 @@ import {
   fadeLayer,
   hauntScene,
 } from "./transitions.mjs";
-import { renderDepth } from "./depth-parallax-view.mjs";
+import { createShoreView } from "./shore-view.mjs";
 import { renderWeather } from "./weather-view.mjs";
 
 export function createStageView({
@@ -58,6 +58,7 @@ export function createStageView({
   releaseImages,
   getWorld,
   getTrip,
+  getSelected,
   getTravelShown,
   getFeaturedRoomItem,
   getListenerCardHeld,
@@ -69,6 +70,9 @@ export function createStageView({
   cardArt,
   placeHere,
 }) {
+  const shore = createShoreView({
+    stage, backdrop, reducedMotion, cardIsCovered, cardIsClosed, getSelected,
+  });
   const gestures = createStageGestures(cast, reducedMotion, cardIsClosed);
   let renderedCast = "";
   const shownStageLevels = new Map();
@@ -212,7 +216,6 @@ export function createStageView({
       : " The path grows dark beyond the lamplight.";
     if (blind) img.alt = "";
     const authored = placeLight(scene.locationId);
-    renderDepth(stage, img, upgrade ? null : authored.depth, painting);
     renderWeather(stage, scene.weather, {
       ease: stayed,
       ambience: blind || sleepLight.hold ? null : authored.ambience,
@@ -463,6 +466,18 @@ export function createStageView({
       ease: stayed && !sleepLight.cut,
     });
 
+    shore({
+      id, painting, world, night, traveler: currentActor(world),
+      depth: upgrade ? null : authored.depth, overlay: scene.overlay,
+      blocked: blind || reviewing || dreamReader || sleepLight.hold || cardIsCovered(id) ||
+        stage.hasAttribute("data-combat") || stage.hasAttribute("data-sleep"),
+      lamp: stage.dataset.portableLight === "true",
+      actors: staging.actors.map(({ id, pose, facing }, index) => {
+        const figure = cast.children[index];
+        const lamp = figure.querySelector('.portrait-held-item[data-item="lamp"]');
+        return { id, pose, facing, figure, lamp: !!lamp, lit: lamp?.dataset.lit === "true" };
+      }),
+    });
     // A reveal off stage (a place card, someone elsewhere) fades nothing later.
     stageReveals.clear();
     hauntScene(stage, scene.locationId, {

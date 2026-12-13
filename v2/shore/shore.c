@@ -8,7 +8,7 @@ static sg_pipeline pipeline;
 static sg_bindings bindings;
 static sg_pass pass;
 static int ok;
-EMSCRIPTEN_KEEPALIVE int init(int w, int h) {
+EMSCRIPTEN_KEEPALIVE int init(void) {
   EmscriptenWebGLContextAttributes a;
   emscripten_webgl_init_context_attributes(&a);
   a.majorVersion = 2;
@@ -36,11 +36,15 @@ EMSCRIPTEN_KEEPALIVE int init(int w, int h) {
   sg_shader shader = sg_make_shader(&(sg_shader_desc){
       .vertex_func.source = vs,
       .fragment_func.source = fs,
-      .uniform_blocks[0] = {.stage = SG_SHADERSTAGE_FRAGMENT,
-                            .size = 4 * sizeof(float),
-                            .layout = SG_UNIFORMLAYOUT_STD140,
-                            .glsl_uniforms = {{.type = SG_UNIFORMTYPE_FLOAT4,
-                                               .glsl_name = "params"}}}});
+      .uniform_blocks[0] = {
+          .stage = SG_SHADERSTAGE_FRAGMENT,
+          .size = 16 * sizeof(float),
+          .layout = SG_UNIFORMLAYOUT_STD140,
+          .glsl_uniforms = {
+              {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "params"},
+              {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "camera"},
+              {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "scene"},
+              {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "paths"}}}});
   if (sg_query_shader_state(shader) != SG_RESOURCESTATE_VALID)
     return -2;
   pipeline = sg_make_pipeline(&(sg_pipeline_desc){.shader = shader});
@@ -49,10 +53,14 @@ EMSCRIPTEN_KEEPALIVE int init(int w, int h) {
   ok = 1;
   return 1;
 }
-EMSCRIPTEN_KEEPALIVE void frame(int w, int h, float time, int mode) {
+EMSCRIPTEN_KEEPALIVE void frame(int w, int h, float time, int mode, float x,
+                                float y, float z, float yaw, float night,
+                                float lamp, float station, float preview,
+                                float mirror, float back, float hour) {
   if (!ok)
     return;
-  float v[4] = {w, h, time, mode};
+  float v[16] = {w,     h,    time,    mode,    x,      y,    z,    yaw,
+                 night, lamp, station, preview, mirror, back, hour, 0};
   pass.swapchain = (sg_swapchain){.width = w,
                                   .height = h,
                                   .sample_count = 1,

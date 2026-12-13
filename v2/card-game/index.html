@@ -43,6 +43,7 @@
     </script>
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./weather.css" />
+    <link rel="stylesheet" href="./shore-view.css" />
     <link rel="stylesheet" href="./toolbar.css" />
     <link rel="stylesheet" href="./combat.css" />
     <link rel="stylesheet" href="./pip-paperdoll.css" />
@@ -74,6 +75,7 @@
           decoding="async"
           fetchpriority="high"
         />
+        <canvas id="shore-canvas" aria-hidden="true" hidden></canvas>
         <div class="scene-shade"></div>
         <div class="stage-grade" aria-hidden="true"></div>
         <!-- The place card carries what the scene once labelled; the heading
@@ -279,6 +281,8 @@
       <button id="scares-toggle" type="button" aria-pressed="true">
         Flashes and scares: on
       </button>
+      <button id="shore-toggle" type="button" aria-pressed="false">3D shore: off</button>
+      <p id="shore-status" class="music-status" aria-live="polite"></p>
       <button id="combat-speed" type="button" aria-pressed="false">
         Fight speed: 1×
       </button>

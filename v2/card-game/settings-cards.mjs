@@ -36,6 +36,14 @@ export const TOGGLES = [
     "Turn flashes and scares",
   ],
   [
+    "shore3d",
+    "shore-toggle",
+    "3D shore",
+    bench("old-books"),
+    "shore-status",
+    "Turn 3D shore",
+  ],
+  [
     "fight",
     "combat-speed",
     "Fight speed",
@@ -87,7 +95,7 @@ export const PACKS = [
 export const GROUPS = [
   ["you", "You", "you", ["privacy", "account", "passkey", "counts"]],
   ["sound", "Sound", "candle", ["music", "voices", "volume"]],
-  ["play", "Play", "play", ["fight", "scares", "controls"]],
+  ["play", "Play", "play", ["fight", "scares", "shore3d", "controls"]],
   [
     "world",
     "World",

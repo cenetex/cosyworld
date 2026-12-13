@@ -1814,7 +1814,7 @@ stageView = createStageView({
   frameFigure,
   releaseImages: (root) => dialogueStack.releaseImages(root),
   getWorld: () => world,
-  getTrip: () => trip,
+  getTrip: () => trip, getSelected: () => selected,
   getTravelShown,
   getFeaturedRoomItem: () => featuredRoomItem,
   getListenerCardHeld: () => listenerCardHeld,

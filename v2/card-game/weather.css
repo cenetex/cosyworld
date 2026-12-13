@@ -442,7 +442,7 @@ body:not([data-dream-reading]) .stage:not([data-place-covered="true"]) > .stage-
 .stage[data-key-light]:not([data-portable-light="true"], [data-blind], [data-place-covered="true"], [data-combat]) [data-lit-edge] .portrait-body {
   -webkit-box-reflect: below -4% linear-gradient(transparent 79%, #0003);
 }
-.stage:not([data-blind], [data-combat], [data-place-covered="true"]):has(> #backdrop[data-source="./assets/pond.png"]) {
+.stage:not([data-shore], [data-blind], [data-combat], [data-place-covered="true"]):has(> #backdrop[data-source="./assets/pond.png"]) {
   & > #backdrop,
   & > canvas[data-depth] {
     filter: var(--weather-light, brightness(1)) brightness(calc(1.24 + var(--moonlight, 0) * 1.08)) saturate(0.95);

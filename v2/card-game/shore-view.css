@@ -1,0 +1,40 @@
+#shore-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  filter: var(--weather-light, none);
+  pointer-events: none;
+}
+.stage:is(
+    [data-blind],
+    [data-place-covered="true"],
+    [data-combat],
+    [data-sleep]
+  )
+  #shore-canvas {
+  visibility: hidden;
+}
+.stage[data-shore] .travel[data-shore-walk]:not(.waking, .fainting) {
+  background: linear-gradient(#07132166, transparent 42%, #07132138);
+  align-content: start;
+  padding-top: max(74px, 13cqh);
+  text-shadow: 0 1px 8px #101223;
+}
+.portrait[data-shore-model] .portrait-body > img,
+.portrait[data-shore-model] .portrait-held-item[data-item="lamp"] {
+  opacity: 0;
+}
+.portrait-body > canvas[data-shore-actor] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 7px #1114275c);
+}
+.portrait[data-shore-model] .portrait-body::before,
+.portrait[data-shore-model] .portrait-body::after {
+  display: none;
+}

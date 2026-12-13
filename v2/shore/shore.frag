@@ -1,6 +1,10 @@
 #version 300 es
 precision highp float;
+// Resolution, elapsed view time and quality. No game clock ticks in this pass.
 uniform vec4 params;
+uniform vec4 camera; // eye.xyz and yaw
+uniform vec4 scene;  // night, visible lamp, known station, signed route preview
+uniform vec4 paths;  // mirror (hidden, shut, open), back path, hour, reserved
 out vec4 frag;
 #define tm params.z
 const float PI = 3.141593;
@@ -31,7 +35,7 @@ float box(vec3 p, vec3 b) {
   vec3 d = abs(p) - b;
   return max(max(d.x, d.y), d.z);
 }
-float sq(float x) { return x * x; }
+
 vec2 closest(vec2 a, vec2 b) { return a.x < b.x ? a : b; }
 vec3 post(vec3 p) {
   float z = clamp(floor(p.z / 3.35 + .5), -1., 1.) * 3.35;
@@ -39,8 +43,17 @@ vec3 post(vec3 p) {
 }
 vec2 field(vec3 p) {
   vec3 u = p - center;
-  vec2 hit = vec2(box(u - vec3(0., .36, .12), vec3(3.92, .15, 2.53)), 2.);
-  if (abs(u.z) < 5.5) {
+  // Wooden landings put a continuous floor below the three cast positions.
+  vec2 hit = vec2(box(p - vec3(0., .31, 7.23), vec3(5., .14, 3.27)), 2.);
+  if (scene.z > .5) {
+    hit = closest(hit,
+                  vec2(box(u - vec3(0., .36, .12), vec3(4.05, .15, 3.8)), 2.));
+    if (paths.y > .5) {
+      hit = closest(
+          hit, vec2(box(u - vec3(0., .36, -3.92), vec3(4.34, .15, 3.08)), 2.));
+      hit = closest(
+          hit, vec2(box(u - vec3(3.95, .36, 0.), vec3(1.14, .15, 4.84)), 2.));
+    }
     float roof = 4.67 - abs(u.x) * .56;
     float wall =
         max(box(u - vec3(0, 1.5, 0), vec3(2.74, 3.35, 1.5)), (u.y - roof) * .8);
@@ -55,21 +68,25 @@ vec2 field(vec3 p) {
     hit = closest(
         hit, vec2(box(u - vec3(0, 2.68, 1.74), vec3(3.19, .075, .56)), 4.));
   }
-  vec3 board = p - vec3(1.42 - .225 * p.z, .34, 1.);
-  hit = closest(hit, vec2(box(board, vec3(1.105, .115, 5.1)) * .94, 2.));
-  vec3 l = p - post(p);
-  float pillar = box(l + vec3(0, .98, 0), vec3(.065, .806, .065));
-  pillar = min(pillar, box(l + vec3(0, .24, 0), vec3(.13, .048, .13)));
-  pillar = min(pillar, box(l - vec3(0, .236, 0), vec3(.175, .038, .175)));
-  pillar = min(pillar, max((abs(l.x) + abs(l.z) + l.y - .5) * .52,
-                           abs(l.y - .348) - .09));
-  hit = closest(hit, vec2(pillar, 6.));
-  hit = closest(hit, vec2(box(l, vec3(.124, .215, .124)), 5.));
-  vec3 r = p - vec3(-3.75, 1.45, -2.45);
-  float fr =
-      max(abs(max(abs(r.x) - .81, abs(r.y) - 1.45)) - .047, abs(r.z) - .067);
-  hit = closest(hit, vec2(fr, 7.));
-  hit = closest(hit, vec2(box(r, vec3(.77, 1.44, .023)), 8.));
+  if (scene.z > .5) {
+    vec3 board = p - vec3(1.42 - .225 * p.z, .34, 1.);
+    hit = closest(hit, vec2(box(board, vec3(1.105, .115, 5.1)) * .94, 2.));
+    vec3 l = p - post(p);
+    float pillar = box(l + vec3(0, .98, 0), vec3(.065, .806, .065));
+    pillar = min(pillar, box(l + vec3(0, .24, 0), vec3(.13, .048, .13)));
+    pillar = min(pillar, box(l - vec3(0, .236, 0), vec3(.175, .038, .175)));
+    pillar = min(pillar, max((abs(l.x) + abs(l.z) + l.y - .5) * .52,
+                             abs(l.y - .348) - .09));
+    hit = closest(hit, vec2(pillar, 6.));
+    hit = closest(hit, vec2(box(l, vec3(.124, .215, .124)), 5.));
+  }
+  if (paths.x > .5) {
+    vec3 r = p - vec3(-3.75, 1.45, -2.45);
+    float fr =
+        max(abs(max(abs(r.x) - .81, abs(r.y) - 1.45)) - .047, abs(r.z) - .067);
+    hit = closest(hit, vec2(fr, 7.));
+    hit = closest(hit, vec2(box(r, vec3(.77, 1.44, .023)), 8.));
+  }
   return hit;
 }
 vec2 march(vec3 ro, vec3 rd, float end, int steps) {
@@ -115,9 +132,14 @@ vec3 sky(vec3 d) {
   c += vec3(.39, .55, .86) * (.009 / (.035 + md)) +
        vec3(.34, .52, .78) * exp(-md * 13.);
   c += vec3(3.9, 4., 3.65) * (1. - smoothstep(.033, .0347, md));
+  float day = 1. - scene.x;
+  c = mix(c,
+          mix(vec3(.68, .76, .83), vec3(.12, .37, .73), sat(hy * 2.)) +
+              vec3(.38) * cloud,
+          day);
   vec2 st = d.xy * 320.;
   float star = hash(floor(st));
-  c += smoothstep(.985, 1., star) *
+  c += scene.x * smoothstep(.985, 1., star) *
        (1. - smoothstep(.025, .28, length(fract(st) - .5))) * 1.55 *
        smoothstep(.12, .27, hy);
   for (int i = 0; i < 4; i++) {
@@ -133,6 +155,7 @@ vec3 sky(vec3 d) {
         tree * (1. - branch * 2.16) + .012 * fract(y * 48.) * (.48 + branch);
     factor += .005 * (hash(floor(vec2(d.x, hy) * 880.)) - .5);
     vec3 mountains = mix(vec3(.045, .079, .16), vec3(.001, .008, .013), j / 3.);
+    mountains += vec3(.11, .21, .17) * day * (1. - .24 * j);
     mountains += vec3(.01, .016, .026) * exp(-abs(y) * 26.);
     c = mix(c, mountains, 1. - smoothstep(-.001, .001, y - max(0., factor)));
   }
@@ -152,6 +175,29 @@ vec3 surface(vec3 p, vec3 dir, float m) {
       albedo *= .88 + .18 * hash(vec2(5., floor(p.z * 3.07 + .5)));
   } else if (m < 3.5) {
     float x = abs(u.x), y = p.y;
+    if (u.z < -1.45 && paths.y > .5) {
+      // The staff door is tucked around the far side of the same building.
+      float arch = length(vec2(u.x, max(0., y - 1.92)));
+      albedo = vec3(.27, .235, .20) * (.44 + grain) *
+               mix(.4, 1., smoothstep(.0, .045, abs(fract(y * 5.) - .5)));
+      if (arch < .92)
+        albedo = vec3(.055, .035, .024);
+      if (arch < .815) {
+        albedo = vec3(.078, .23, .36) * (.46 + grain) *
+                 (.65 + .35 * smoothstep(0., .03, abs(fract(u.x * 6.) - .5)));
+        if (arch > .78)
+          em = vec3(.05, .32, .53);
+        if (abs(length(vec2(u.x, y - 2.21)) - .32) < .03 && y < 2.13)
+          em = vec3(.08, .44, .89);
+        if (length(vec2(u.x + .57, y - 1.29)) < .07)
+          em = vec3(.85, .53, .17);
+      }
+      if (abs(x - 1.83) < .41 && abs(y - 1.79) < .46) {
+        albedo *= .19;
+        if (abs(x - 1.83) > .025 && abs(y - 1.79) > .025)
+          em = amber * 1.72;
+      }
+    }
     albedo *= .65 + .65 * grain;
     albedo *= mix(.4, 1., smoothstep(.0, .055, abs(fract(y * 6.) - .5)));
     if (u.z > 1.45) {
@@ -176,8 +222,9 @@ vec3 surface(vec3 p, vec3 dir, float m) {
       if (r < .463) {
         albedo = vec3(.044, .025, .017);
         float a = atan(clock.x, clock.y);
+        float hour = paths.z * PI / 6.;
         if (r < .385 && !(r > .3 && cos(a * 12.) > .89) &&
-            !(cos(a + .94) > .994 && r < .211) &&
+            !(cos(a - hour) > .994 && r < .211) &&
             !(cos(a - .53) > .997 && r < .289) && r > .029)
           em = vec3(1.6, .97, .41);
       }
@@ -216,6 +263,8 @@ vec3 surface(vec3 p, vec3 dir, float m) {
           exp(-11. * length(fract(v.xy * 48.) - .5));
     em += vec3(.26, .67, .78) * exp(-max(.0, edge) * 64.);
     em += vec3(.16, .59, .66) * exp(-abs(v.x) * 10. - abs(v.y + .25) * 2.65);
+    if (paths.x < 1.5)
+      em = vec3(.018, .044, .086) + other * .18;
     albedo = vec3(.021);
   }
   vec3 L = lpos - p;
@@ -248,6 +297,21 @@ vec3 surface(vec3 p, vec3 dir, float m) {
         amber * max(.0, dot(n, normalize(dd)) + .14) * 1.6 / (.8 + dot(dd, dd));
   }
   light += door;
+  if (scene.z < .5)
+    light = vec3(.14, .22, .35);
+  light +=
+      (1. - scene.x) * vec3(1.1, 1.05, .9) * (.38 + nM * .82 + max(0., n.y));
+  light +=
+      scene.y * amber * 4.9 / (.78 + dot(p - camera.xyz, p - camera.xyz) * .29);
+  if (u.z < -1.46 && paths.y > .5)
+    light += vec3(.54, .65, .94) * (.59 + grain);
+  if (m < 2.5 && abs(scene.w) > .5) {
+    float edge =
+        p.z > -2.4 ? abs(abs(p.x + .225 * p.z - 1.42) - .87) : abs(u.x - 3.54);
+    float mark = 1. - smoothstep(.014, .047, edge);
+    em += amber * mark * (.61 + .36 * cos(p.z * 4. + scene.w * tm * 3.5));
+  }
+  em *= mix(.46, 1., scene.x);
   float ao = sat(field(p + n * .23).x / .22);
   return albedo * light * (.31 + .69 * ao) + em;
 }
@@ -263,25 +327,29 @@ vec3 shade(vec3 ro, vec3 rd, vec2 hit) {
   vec3 c = hit.y > 0. ? surface(p, rd, hit.y) : sky(rd);
   if (hit.y > 0.)
     c = mix(c, vec3(.053, .091, .172), .21 * (1. - exp(-.024 * t)));
-  for (int i = -1; i <= 1; i++) {
-    float z = 3.35 * float(i);
-    for (int j = 0; j < 2; j++)
-      c += halo(ro, rd, t,
-                vec3(1.42 - .225 * z + (j == 0 ? -1.03 : 1.03), 1.91, z), amber,
-                .77);
-    c += halo(ro, rd, t, center + vec3(float(i) * 1.71, 1.76, 1.55),
-              amber * .27, 1.65);
-  }
-  c += halo(ro, rd, t, vec3(-3.75, 1.47, -2.45), vec3(.056, .62, .91), 2.6) *
-       .27;
+  if (scene.z > .5)
+    for (int i = -1; i <= 1; i++) {
+      float z = 3.35 * float(i);
+      for (int j = 0; j < 2; j++)
+        c += halo(ro, rd, t,
+                  vec3(1.42 - .225 * z + (j == 0 ? -1.03 : 1.03), 1.91, z),
+                  amber, .77);
+      c += halo(ro, rd, t, center + vec3(float(i) * 1.71, 1.76, 1.55),
+                amber * .27, 1.65);
+    }
+  if (paths.x > 1.5)
+    c += halo(ro, rd, t, vec3(-3.75, 1.47, -2.45), vec3(.056, .62, .91), 2.6) *
+         .27;
   return c;
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy - params.xy * .5) / params.y;
-  float g = smoothstep(0., 6., tm);
-  vec3 ro = vec3(-1.52 + 2.13 * g, 1.87 - .136 * g, 7.72 - 1.84 * g);
-  vec3 rd = normalize(vec3(uv.x, uv.y - .054, -1.13));
-  float yaw = .118 - .178 * g;
+  float g = camera.x;
+  vec3 ro = camera.xyz;
+  float portrait = smoothstep(.0, 1., 1.35 - params.x / params.y);
+  float lens = mix(1.02, .64, portrait);
+  vec3 rd = normalize(vec3(uv.x, uv.y - .087, -lens));
+  float yaw = camera.w;
   rd.xz = mat2(cos(yaw), sin(yaw), -sin(yaw), cos(yaw)) * rd.xz;
   float wt = rd.y < 0. ? min(44., -ro.y / rd.y) : 44.;
   vec2 hit = march(ro, rd, min(24., wt), 88);
@@ -305,7 +373,8 @@ void main() {
     c = vec3(.004, .018, .034) * (.34 + ripple) +
         ref * vec3(.68, .81, .95) * fres;
     c += vec3(.20, .42, .64) * pow(sat(dot(rr, normalize(moon))), 184.);
-    c += .033 * exp(-abs(p.x + 3.75) * 1.9) * vec3(.09, .76, 1.);
+    if (paths.x > 1.5)
+      c += .033 * exp(-abs(p.x + 3.75) * 1.9) * vec3(.09, .76, 1.);
     c += vec3(.11, .13, .16) * smoothstep(11., 44., wt) * .37;
   } else
     c = shade(ro, rd, hit);
@@ -320,10 +389,10 @@ void main() {
     float intensity = (.64 + .34 * sin(tm * 1.9 + rnd * 220.)) *
                       smoothstep(.92, 1., rnd) * smoothstep(-.33, -.14, uv.y) *
                       (1. - smoothstep(-.04, .12, uv.y));
-    c += intensity * vec3(1., .56, .125) *
+    c += scene.x * intensity * vec3(1., .56, .125) *
          (.63 * exp(-d * 12.) + 2.4 * exp(-d * d * 1020.));
   }
-  c *= .94 - .37 * dot(uv, uv);
+  c *= max(.48, .94 - .37 * dot(uv, uv));
   c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14);
   c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
   c += (hash(gl_FragCoord.xy) - .5) * .013;

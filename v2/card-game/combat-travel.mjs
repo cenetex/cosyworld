@@ -174,6 +174,8 @@ export function createCombatTravel({
   // loss screen said where the player comes to.
   async function travel(place, arrive, landed, lost = false) {
     count("travel");
+    travelVeil.toggleAttribute("data-shore-walk", !lost && !sightKey() &&
+      stage.dataset.shoreTarget === place && !!stage.dataset.shore);
     travelVeil.classList.toggle("waking", lost);
     travelName.textContent = sightKey() ? "Unknown path" : nameOf(place);
     if (reducedMotion.matches) {
