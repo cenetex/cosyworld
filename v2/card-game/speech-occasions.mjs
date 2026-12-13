@@ -88,10 +88,10 @@ export function playedEntry(world) {
 export const SPEECH_OCCASIONS = [
   "opening",
   "defeat",
+  "battle_wait",
   "talk",
   "refused",
   "threatened",
-  "battle_wait",
   "companion",
   "first_meeting",
   "want_met",

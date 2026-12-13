@@ -692,10 +692,9 @@ export function createDialogueStack({
     liveLine.querySelector(".beat-live-count").textContent = newer
       ? ` · ${newer}`
       : "";
-    liveLine.title = newer
+    liveLine.setAttribute("aria-label", newer
       ? `Return to live dialogue · ${newer} newer`
-      : "Return to live dialogue";
-    liveLine.setAttribute("aria-label", liveLine.title);
+      : "Return to live dialogue");
   }
 
   function showLiveChoice() {
@@ -830,11 +829,6 @@ export function createDialogueStack({
 
   liveLine.onclick = showLiveChoice;
   let lastTap = -Infinity, lastWasAction = false;
-  // A ferry or wilderness confirmation ends the gesture that opened it.
-  document.addEventListener("close", (event) => {
-    if (event.target.matches("dialog[data-wilderness-spread]"))
-      lastTap = -Infinity;
-  }, true);
   dialogue.addEventListener(
     "click",
     (event) => {

@@ -154,6 +154,8 @@ function beforeReturn() {
   world.actors.keeper.place = "station";
   world.items.lamp.holder = "vale";
   world.items.oil.holder = "keeper";
+  // This pair remembers a gift. Pip wants the lamp itself, outside the standing trade for a lit one.
+  delete world.actors.moth.want.lit;
   const before = step(world, "talk", "moth", 0);
   world = step(before.world, "threaten", "moth", 1).world;
   const talks = (w) =>

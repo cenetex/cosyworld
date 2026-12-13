@@ -2,9 +2,13 @@
 
 Tap your avatar to fan out your quest cards. The level card stays at the bottom. A number on the stack tells you how many requests you have completed. Long stacks fold together. Reading a card costs no turn.
 
+## Read your character sheet
+
+Open **Menu → Character** to see where you are, what you carry and what your current quests need. The journal shows your three most recent entries first. Expand earlier entries or completed requests to retrace a choice. Below your dreams and memories, tap a revealed tarot card to read it in place. Tap it again to put it away.
+
 ## Read a Minor Arcana title
 
-The suit tells you what matters. **Moth** follows a path, **Lamp** marks something in your care, **Scarf** ties you to someone and **Bell** calls for a choice. The rank describes what’s happening. A Six means coming back. Open **The Minor Arcana** on your character sheet. Each suit has a row, with Ace through King across the top. Select a symbol to see its question and the first turn you found it.
+The suit tells you what matters. **Moth** follows a path, **Lamp** marks something in your care, **Scarf** ties you to someone and **Bell** calls for a choice. The rank describes what’s happening. A Six means coming back. Scroll to **The Minor Arcana** at the bottom of your character sheet. Each suit has a row, with Ace through King across the top. Select a symbol to see its question and the first turn you found it.
 
 Empty spaces fill as you play, complete requests and witness events. Looking at an offer or previewing an action leaves the chart alone. A familiar action can mean something new. Walk back to the farmhouse after choosing who gets the Cheese and see what you remember.
 
@@ -22,7 +26,7 @@ Once a resident trusts you, you can choose work. To help a resident directly, yo
 
 - **People** may need an item, an introduction, company on a journey or several things laid together.
 - **Items** may need a trip home. Carry the item to the place on its card.
-- **Places** may need a missing item. Lay it down where it belongs. When no other work is available, a place can ask you to leave and find your way back. Return on foot. Each place counts once per level for this trip.
+- **Places** may need a missing item. Lay it down where it belongs. When no other work is available, a place can ask you to **go somewhere new and return**. Take the request, then visit a place your traveler has never been. You can pass through familiar places along the way. Once the card changes from **Explore** to **Return**, walk back to the place that asked. Each starting place counts once per level.
 
 A seal goes to the traveler who chose the request and did the work. Gathering supplies along the way earns no extra seals. If two travelers choose the same request and one finishes it, the other can choose again. A resident can also solve a problem without either traveler earning credit.
 

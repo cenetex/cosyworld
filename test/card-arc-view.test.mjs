@@ -31,7 +31,10 @@ describe("a traveler's level arc", () => {
   });
 
   it("exposes the cause, a single legal play, and then the need for fresh rest", () => {
-    const helping = help(start("behind-station"), "oil");
+    const initial = start("behind-station");
+    initial.items.lamp.holder = "vale";
+    initial.actors.vale.heldItem = "lamp";
+    const helping = help(initial, "oil");
     const [active] = playerQuestCards(helping);
     const choices = legalActions(helping);
     const step = questGuidance(helping, active, choices, known);
@@ -39,7 +42,7 @@ describe("a traveler's level arc", () => {
     expect(pickedQuestAction(active, choices, helping.revision, null, step).action.kind).toBe("unassist");
     const first = walk(helping, "station");
     expect(questFan(playerQuestCards(first)[0])).toEqual({ seals: "1/2", layers: 1, depth: 1 });
-    const s = reload(walk(walk(help(first, "station"), "behind-station"), "station"));
+    const s = reload(walk(walk(help(first, "station"), "pond"), "station"));
     const [goal] = playerQuestCards(s);
     expect(goal).toMatchObject({ phase: "personal", target: "behind-station", seals: 2, required: 2 });
     expect(goal.layers).toBeUndefined();

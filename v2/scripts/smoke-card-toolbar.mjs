@@ -356,7 +356,7 @@ try {
         await memory.getByRole("heading", { name: "Character", exact: true }).waitFor();
         await memory.getByRole("region", { name: "Tarot collection" }).waitFor();
         await memory
-          .getByRole("button", { name: "Close", exact: true })
+          .getByRole("button", { name: "Back to table", exact: true })
           .waitFor();
       }
       await page.keyboard.press("Escape");

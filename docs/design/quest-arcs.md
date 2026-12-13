@@ -10,6 +10,8 @@ Suppose Vale gives it to Electra. Orestes no longer has that request. He may see
 
 In a tested Level II journey, Vale chooses Electra’s request, gives her the Cheese, then accompanies Pelasgus to the Jury Yard for a second seal. The personal card asks Vale to return to the farmhouse. Its reason is “I gave Electra the Cheese.” Orestes can be the recipient in a different run. The personal card never has to decide what either person meant.
 
+The farmhouse can also offer **Go somewhere new and return** when other requests have run out. Vale already knows the Jury Yard. Walking there and back leaves the request open. Crossing the yard to visit the Shore Altar for the first time changes the card from **Explore** to **Return**. Walking home earns the seal and records the discovery. The personal request to revisit someone or somewhere from an earlier part of the arc still works on a familiar road.
+
 ## 2 · What depends on what
 
 | Question | Rule | What remains open |

@@ -97,8 +97,8 @@ function withRitual(world, actor, cards) {
   });
   return cards.map(quest => withMinor(world, actor, quest));
 }
-const routeStep = (world, actor, offer) => offer?.kind === "route"
-  ? { returnTrip: world.actors[actor].place === offer.source ? "leave" : "return" } : {};
+const routeStep = offer => offer?.kind === "route"
+  ? { returnTrip: offer.discovery ? "return" : "explore" } : {};
 export function playerQuestCards(world, actor = currentActor(world)) {
   const cards = personalCards(world, actor);
   const cue = firstLoafCue(world, actor);
@@ -132,7 +132,7 @@ function personalCards(world, actor) {
     ...(phase ? { phase } : {}),
     ...(phase === "personal" && personal ? { personal } : {}),
     ...(progress.blocked ? { blocked: true } : {}),
-    ...routeStep(world, actor, assist),
+    ...routeStep(assist),
     ...(progress.pendingRest ? { pendingRest: true } : {}),
     ...(progress.pendingTarot && locked && !assist ? { pendingTarot: true } : {}),
     ...(choices && !choices.length && !hasResidentTrust(world, actor) ? { needsTrust: true } : {}),
@@ -160,7 +160,7 @@ export function assistCard(world, viewer, offer) {
   const { source, want } = offer;
   return withMinor(world, viewer, {
     ...questShape(world, viewer, want, `offer:${viewer}:${source}:${want.kind}:${want.target}`, -1),
-    offer: source, ...routeStep(world, viewer, offer),
+    offer: source, ...routeStep(offer),
   });
 }
 
@@ -334,7 +334,7 @@ export function questCaption(
     `Talk to ${known(quest.offer) ? nameOf(quest.offer) : "someone"} to hear their request`;
   if (quest.returnTrip) {
     const place = covered || !known(quest.target) ? UNKNOWN.place : nameOf(quest.target);
-    return quest.returnTrip === "leave" ? `Leave and find your way back to ${place}` : `Find your way back to ${place}`;
+    return quest.returnTrip === "explore" ? `Go somewhere new and return to ${place}` : `Find your way back to ${place}`;
   }
   if (quest.seals !== undefined) {
     const level = quest.level ? `Level ${romanLevel(quest.level)} · ` : "";
@@ -496,7 +496,7 @@ export const NEAR_MOVES = 2;
 export function questNear(world, quest) {
   if (quest.unheard) return false;
   if (quest.layers) return false;
-  if (quest.returnTrip === "leave" || !quest.target || quest.kind === "arcanum") return false;
+  if (quest.returnTrip === "explore" || !quest.target || quest.kind === "arcanum") return false;
   const { actor, kind, target } = quest;
   const near = (at) => {
     const moves = at ? questDistance(world, actor, at) : null;
@@ -528,7 +528,7 @@ export function questVerb(world, quest, covered = false) {
   if (quest.pendingRest || quest.pendingTarot) return "Sleep";
   if (quest.phase === "personal" && !quest.personal) return "Search";
   if (quest.phase === "personal" && quest.kind === "place") return "Return";
-  if (quest.returnTrip) return "Return";
+  if (quest.returnTrip) return quest.returnTrip === "explore" ? "Explore" : "Return";
   if (quest.layers) return "Help";
   if (quest.kind === "connect" && quest.seals !== undefined) return "Help";
   if (quest.shipCall) return "Ship";

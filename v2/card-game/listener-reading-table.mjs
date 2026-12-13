@@ -20,6 +20,7 @@ export function createListenerReadingTable({ mount, onSkip, onShuffle, onScore, 
   mount.insertBefore(surface, mount.querySelector(".dream-backdrop"));
 
   const dialog = element("dialog", "listener-reading-dialog");
+  dialog.setAttribute("closedby", "closerequest");
   dialog.setAttribute("aria-label", "The Listener reads your last cards");
   const spread = element("button", "listener-reading-spread");
   spread.type = "button";
@@ -223,7 +224,7 @@ export function createListenerReadingTable({ mount, onSkip, onShuffle, onScore, 
       spread.setAttribute("aria-disabled", "false");
       spread.replaceChildren(...cards.map(({ figure }) => figure));
       body.dataset.listenerReadingTable = "history";
-      dialog.showModal();
+      dialog.show();
       spread.focus({ preventScroll: true });
       question = prompt;
       schedule(650, () => flip(false));

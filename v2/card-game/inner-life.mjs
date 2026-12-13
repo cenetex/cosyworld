@@ -365,12 +365,14 @@ export function memoriesSection(chain, paragraphs, retry) {
   const { section, add } = lifeSection(chain, "memories");
   add("h3", "Memories");
   const passed = paragraphs.filter((place) => place.state === "passed").map((place) => place.name);
+  const missing = paragraphs.some((place) => place.state === "unavailable");
   for (const place of paragraphs.filter((place) => place.state !== "passed")) {
     add("h4", place.name, "memory-place");
     if (place.text) section.append(markedLine(place));
-    else add("p", place.state === "pending" ? "Remembering…" : "Recollection unavailable.", "sheet-note");
+    else if (place.state === "pending") add("p", "Remembering…", "sheet-note");
   }
-  if (retry && paragraphs.some((place) => place.state === "unavailable")) {
+  if (missing) add("p", "Some memories couldn’t be loaded.", "sheet-note");
+  if (retry && missing) {
     const button = add("button", "Retry recollections");
     button.type = "button";
     button.onclick = retry;

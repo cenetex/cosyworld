@@ -53,8 +53,10 @@ describe("Minor Arcana in the hand and journal", () => {
   it("shows the current return and leaves the earlier requests under their own titles", () => {
     const atStart = levelTwo("behind-station");
     atStart.items.oil.holder = "vale";
+    atStart.items.lamp.holder = "vale";
+    atStart.actors.vale.heldItem = "lamp";
     const first = walk(help(atStart, "oil"), "station");
-    const s = reload(walk(walk(help(first, "station"), "behind-station"), "station"));
+    const s = reload(walk(walk(help(first, "station"), "pond"), "station"));
     const [goal] = playerQuestCards(s);
     const sheet = characterSheet(s, { known });
     expect(goal.phase).toBe("personal");

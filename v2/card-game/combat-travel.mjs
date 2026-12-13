@@ -15,10 +15,7 @@ export function createCombatTravel({
   combatAnnounce,
   itemView,
   itemViewImage,
-  itemViewInscription,
   itemViewZoom,
-  historyDialog,
-  messages,
   reducedMotion,
   entrances,
   exits,
@@ -219,24 +216,15 @@ export function createCombatTravel({
   function showItemView(
     id,
     source = `./${things[id].view}`,
-    inscription = "",
   ) {
     if (sightKind(id)) return;
-    itemViewInscription.textContent = sightText(inscription);
-    itemViewInscription.hidden = !itemViewInscription.textContent;
     itemView.dataset.zoomed = "false";
     itemViewZoom.textContent = "Enlarge";
     itemView.setAttribute("aria-label", nameOf(id));
     itemViewImage.src = source;
     itemViewImage.alt = nameOf(id);
-    itemView.onclose = () => {
-      itemViewImage.removeAttribute("src");
-      if (historyDialog.open)
-        messages
-          .querySelector(`[data-tarot="${id}"]`)
-          ?.focus({ preventScroll: true });
-    };
-    itemView.showModal();
+    itemView.onclose = () => itemViewImage.removeAttribute("src");
+    itemView.show();
     pauseSpeech();
   }
   itemView.addEventListener("click", (event) => {

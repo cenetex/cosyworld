@@ -1,9 +1,8 @@
-// The wilderness monsters, apart so trust rules can name them without
-// loading the wilderness rules.
-export const WILDERNESS_MONSTER_IDS = new Set([
-  "wilderness-briar-boar",
-  "wilderness-brook-serpent",
-  "wilderness-scree-harpy",
-  "wilderness-frost-stalker",
-  "wilderness-moss-guardian",
-]);
+const serpent = "wilderness-brook-serpent";
+const stalker = "wilderness-frost-stalker";
+export const DEPTH_MONSTERS = Object.freeze({
+  1: ["wilderness-briar-boar", serpent],
+  2: ["wilderness-scree-harpy", serpent, stalker],
+  3: ["wilderness-moss-guardian", stalker],
+});
+export const WILDERNESS_MONSTER_IDS = new Set(Object.values(DEPTH_MONSTERS).flat());

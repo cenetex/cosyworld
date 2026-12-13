@@ -174,7 +174,7 @@ try {
       assert.equal(await locked.getAttribute("data-locked"), "true");
       const accept = page.locator('#card-actions [data-action="accept"]');
       assert(await accept.isEnabled());
-      assert.equal(await accept.getAttribute("title"), await page.locator(".action-beat-text").textContent());
+      assert.equal(await accept.getAttribute("aria-description"), await page.locator(".action-beat-text").textContent());
       assert.equal(await page.locator('#card-actions [data-action="gate"]').count(), 0);
       await photograph("locked");
       assert.equal((await state()).turn, 47, "Talk is chosen on the last night turn");

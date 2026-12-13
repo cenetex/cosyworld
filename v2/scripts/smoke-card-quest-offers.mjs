@@ -161,7 +161,7 @@ try {
         for (const root of roots)
           for (const el of [root, ...root.querySelectorAll("*")]) {
             seen.push(el.children.length ? "" : el.textContent);
-            for (const name of ["aria-label", "title", "alt", "src", "data-tap-verb"])
+            for (const name of ["aria-label", "aria-description", "title", "alt", "src", "data-tap-verb"])
               seen.push(el.getAttribute(name) ?? "");
           }
         return seen.filter(Boolean).join("\n");
@@ -250,7 +250,9 @@ try {
       await tapCard(offer);
       assert.equal(await offer.getAttribute("aria-pressed"), "true");
       assert.equal(await page.locator(".action-beat-text").textContent(), "Talk to Pip to hear their request");
-      assert.ok(await offer.locator(".quest-head").isVisible());
+      assert.equal(await offer.getAttribute("data-unrevealed"), "true", "selecting Talk keeps the back visible");
+      assert.ok(await offer.locator(".quest-head").isHidden());
+      assert.ok(await offer.locator(".card-back").isVisible());
       assert.equal(await t.oneButton(), 1);
       await selectCard(page, "moth");
       assert.ok(await offer.locator(".quest-head").isHidden());
@@ -262,6 +264,7 @@ try {
       await tapCard(offer);
       const talk = page.locator('#card-actions [data-action="talk"][data-revealing="false"]');
       assert.equal(await talk.textContent(), "Tap to Talk");
+      assert.equal(await offer.getAttribute("data-unrevealed"), "true");
       await talk.click();
       await page.waitForFunction(
         () =>
@@ -269,6 +272,9 @@ try {
             .unrevealed === "false",
       );
       assert.equal(await page.locator("#speech-row").isVisible(), true, "it turns while Pip speaks");
+      await offer.locator(".quest-head").waitFor({ state: "visible" });
+      assert.ok(await offer.locator(".card-back").isHidden());
+      assert.equal(await offer.locator("..").getAttribute("data-raised"), "true");
       assert.equal(await fold.getAttribute("data-face"), "up");
       assert.match(await fold.evaluate(el => getComputedStyle(el).backgroundImage), /tarot-back\.webp/u);
       assert.equal(await offer.getAttribute("aria-pressed"), "false", "a Talk opens no offer by itself");
@@ -541,15 +547,23 @@ try {
       assert.match(await sheet.locator(".sheet-level").textContent(), /Level I · Common/u);
       assert.doesNotMatch(await collection.innerText(), /Carry nothing|Discard|Level Up|Yours to keep|later quest spreads/u);
       assert.equal(await sheet.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), true);
+      const sceneOpacity = () => page.locator("main").evaluate(el => getComputedStyle(el).opacity);
+      assert.equal(await sceneOpacity(), "0", "dialogue and effects cannot paint over the sheet");
       await t.shot("character-sheet-fool");
       const beforeView = await t.state();
       await owned.click();
-      await page.getByRole("dialog", { name: "The Fool", exact: true }).waitFor();
-      assert.match(await page.locator("#item-view-image").getAttribute("src"), /arcanum-0/u);
-      await page.keyboard.press("Escape");
+      const reading = collection.locator(".sheet-reading");
+      assert.match(await reading.locator("img").getAttribute("src"), /arcanum-0/u);
+      assert.equal(await reading.locator("h4").innerText(), "The Fool");
+      assert.equal(await owned.getAttribute("aria-expanded"), "true");
+      assert.equal(await page.locator("dialog:modal, #item-view[open]").count(), 0);
+      await owned.click();
+      assert.equal(await reading.locator("img").count(), 0);
+      assert.equal(await owned.getAttribute("aria-expanded"), "false");
       assert.equal(await owned.evaluate((el) => document.activeElement === el), true);
       await page.keyboard.press("Escape");
       await page.waitForFunction(() => !document.querySelector("#history-dialog").open && !document.querySelector("#messages img"));
+      assert.equal(await sceneOpacity(), "1", "closing the sheet restores the scene");
       const afterView = await t.state();
       assert.equal(afterView.turn, beforeView.turn);
       assert.equal(afterView.revision, beforeView.revision);
@@ -654,14 +668,13 @@ try {
     }
 
     {
-      let world = structuredClone(greekErrands().decree);
+      let world = structuredClone(greekErrands().opened);
       world.actors.vale.place = "attic";
       world.actors.vale.visited = [...new Set([...world.actors.vale.visited, "attic"])];
       for (const sleep of [false, true])
         world = play(world, legalActions(world).find(a => a.kind === "wait" && !a.guards && Boolean(a.sleep) === sleep)).state;
       assert.equal(levelOf(world, "vale"), 1);
       world.actors.vale.place = "greek-palace";
-      world.actors.vale.visited.push("greek-palace");
       world.items["greek-figs"].holder = "greek-palace";
       world = play(world, legalActions(world).find((a) => a.kind === "wait" && !a.sleep && !a.guards)).state;
       const t = await open("quest-offers-place", world);
@@ -715,7 +728,7 @@ try {
       assert.equal(met.log.filter((e) => e.verb === "want_met" && e.actorId === "vale" && e.ownerId === gate).length, 1);
       const next = await card.getAttribute("aria-label");
       assert.doesNotMatch(next, /figs/iu, "the completed placement leaves its owner");
-      assert.match(next, /Leave and find your way back to The Hillside Sanctuary/u,
+      assert.match(next, /Go somewhere new and return to The Hillside Sanctuary/u,
         "a separate return walk can fill the remaining level II seal");
       assert.equal(await fold.count(), 1);
       assert.equal(met.actors.vale.levelQuest.assist, undefined);
