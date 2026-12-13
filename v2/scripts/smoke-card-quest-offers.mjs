@@ -421,7 +421,6 @@ try {
       await t.shot("tarot-offered");
       await page.reload();
       await t.ready();
-      // A tap during the reveal finishes the animation without choosing the card.
       const readyOffer = offer.and(page.locator(':enabled[data-ready="true"]:not([data-revealing])'));
       await readyOffer.waitFor();
       await tapCard(readyOffer);
