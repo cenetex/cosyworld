@@ -49,3 +49,41 @@ it("rotates each cast member around the existing elbow without stretching the fo
     expect(Math.abs(m[6])).toBeGreaterThan(0.05);
   }
 });
+
+it("loads the legs before the arm and trails the recoil with the head", () => {
+  const joints = (name) => combatJoints("moth", name, false);
+  const from = joints("threaten"),
+    to = joints("attack");
+  const halfway = sampleJoints({ from, to, start: 0, duration: 400 }, 200);
+  const progress = (bone) =>
+    (halfway[bone][0] - from[bone][0]) / (to[bone][0] - from[bone][0]);
+  expect(progress("Thigh.R")).toBeGreaterThan(progress("Chest"));
+  expect(progress("UpperArm.R")).toBeLessThan(progress("Chest"));
+  const recoil = sampleJoints(
+    { from: joints("ready"), to: joints("hit"), start: 0, duration: 100 },
+    50,
+  );
+  expect(recoil.Chest[0]).toBeLessThan(-8);
+  expect(recoil.Head[0]).toBeGreaterThan(-5);
+});
+
+it("keeps the foot angle and the carrying arm upright through the full transition", () => {
+  for (const id of ["vale", "keeper", "moth"]) {
+    const from = combatJoints(id, "threaten", true),
+      to = combatJoints(id, "attack", true);
+    for (let t = 0; t <= 20; t++) {
+      const pose = sampleJoints({ from, to, start: 0, duration: 20 }, t);
+      expect(
+        pose["Thigh.R"][0] + pose["Shin.R"][0] + pose["Foot.R"][0],
+      ).toBeCloseTo(0);
+      const arm = new Float32Array([
+        1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1,
+      ]);
+      bendJoint(arm, pose.Chest);
+      bendJoint(arm, pose["UpperArm.L"]);
+      expect(arm[5]).toBeCloseTo(1, 5);
+    }
+    expect(from.Hips[4]).toBeLessThan(0);
+    expect(to.Hips[4]).toBeGreaterThan(0);
+  }
+});
