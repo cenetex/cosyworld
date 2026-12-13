@@ -155,6 +155,11 @@ try {
       await page.keyboard.press("Escape");
       await selectCard(page, "vale");
       const writ = page.locator('#hand [data-card="greek-creon-writ"]');
+      const chooseWrit = async () => {
+        if (!(await writ.isVisible())) await selectCard(page, "vale");
+        await writ.waitFor();
+        await selectCard(page, "greek-creon-writ");
+      };
       assert.equal(await writ.getAttribute("data-unrevealed"), "true");
       assert.equal(await writ.getAttribute("data-locked"), "false");
       assert.equal(await writ.getAttribute("data-tier"), "common");
@@ -225,7 +230,7 @@ try {
       assert.doesNotMatch(await page.locator("#play-readout").textContent(), /Battlefield/u);
       assert.deepEqual(await questState(), beforeBox, "box preview adds no quest or outcome");
       await clearSelection(page);
-      await selectCard(page, "greek-creon-writ");
+      await chooseWrit();
       const beforePair = await questState();
       await selectCard(page, FIELD);
       assert.equal((await state()).actors.vale.heldItem, "greek-creon-writ");
@@ -254,7 +259,7 @@ try {
 
       // The writ sends the guard away. His presence keeps the gate shut.
       await page.keyboard.press("Escape");
-      await selectCard(page, "greek-creon-writ");
+      await chooseWrit();
       await selectCard(page, "greek-guard");
       const give = readyActionButton(page, "give");
       await give.waitFor();
