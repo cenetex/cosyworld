@@ -1,0 +1,251 @@
+import { link } from "./tracing.mjs";
+
+const vertex = `#version 300 es
+precision highp float;
+uniform highp sampler2D poses;
+uniform vec2 viewport;
+uniform float pressure;
+layout(location=0) in vec3 anchors;
+layout(location=1) in vec4 tip;
+layout(location=2) in vec4 ink;
+out vec4 pigment;
+out vec3 stroke;
+vec4 point(float id){
+  int i=int(id);
+  return texelFetch(poses,ivec2(i%256,i/256),0);
+}
+vec2 direction(vec2 v){return v/max(.0001,length(v));}
+void main(){
+  vec4 a=point(anchors.x), b=point(anchors.y), c=point(anchors.z);
+  vec2 left=direction((b.xy-a.xy)*viewport);
+  vec2 right=direction((c.xy-b.xy)*viewport);
+  vec2 tangent=direction(left+right);
+  if(tip.w<0.){b=mix(b,a,.21);tangent=left;}
+  if(tip.w==1.)b+=.0525*(a+c-2.*b);
+  if(tip.w==2.){b=mix(b,c,.21);tangent=right;}
+  float radius=.5*tip.y*pressure;
+  float edge=radius+1.;
+  vec2 normal=vec2(-tangent.y,tangent.x);
+  vec2 offset=normal*(tip.x*edge)/max(.72,max(dot(tangent,left),dot(tangent,right)));
+  gl_Position=b+vec4(2.*offset/viewport,0.,0.);
+  stroke=vec3(edge*tip.x,radius,tip.z);
+  pigment=ink;
+}`;
+
+const fragment = `#version 300 es
+precision highp float;
+uniform highp sampler2D zmap;
+uniform bool study;
+uniform bool pencil;
+uniform float glow;
+in vec4 pigment;
+in vec3 stroke;
+out vec4 pixel;
+void main(){
+  float depth=texelFetch(zmap,ivec2(gl_FragCoord.xy),0).r;
+  float delta=gl_FragCoord.z-depth;
+  float slope=min(.001,fwidth(gl_FragCoord.z));
+  float cover=1.-smoothstep(.00020+slope,.00059+slope,delta);
+  if(depth>=1. || cover<=0.)discard;
+  float r=stroke.y;
+  float d=abs(stroke.x);
+  float tooth=sin(stroke.z*2.41+stroke.x*7.)*sin(stroke.z*.67+stroke.x*3.8);
+  float mark=clamp(r+.5-d,0.,1.)*min(1.,2.*r);
+  float alpha=mark*cover*(study?1.:pigment.a)*(1.-(pencil?.39:.105)*abs(tooth));
+  vec3 color=pigment.rgb*mix(vec3(.59,.67,.84),vec3(1.),glow);
+  if(study||pencil)color=mix(vec3(.16,.095,.21),vec3(.54,.33,.26),dot(pigment.rgb,vec3(.24,.62,.14)));
+  pixel=vec4(color*alpha,alpha);
+}`;
+
+export function ribbons(paths) {
+  const vertices = [],
+    indices = [];
+  let bodyLength;
+  for (const {
+    id,
+    kind,
+    points,
+    width,
+    pressure,
+    color,
+    opacity = 1,
+  } of paths) {
+    if (kind === "lamp" && bodyLength === undefined)
+      bodyLength = indices.length;
+    const soft = kind === "hair" || kind === "cloth" || kind === "hand";
+    const rgb = parseInt(color.slice(1), 16);
+    let grain = 0;
+    for (const c of id) grain = (grain * 31 + c.charCodeAt(0)) % 4093;
+    const at = (i) =>
+      pressure?.[i] ??
+      0.08 +
+        0.92 *
+          Math.pow(
+            Math.max(0, Math.sin(Math.PI * (i / (points.length - 1)))),
+            0.62,
+          );
+    for (let i = 0; i < points.length; i++) {
+      const curve = soft && i > 0 && i < points.length - 1;
+      for (const knot of curve ? [-1, 1, 2] : [0]) {
+        const shift = knot === -1 ? -0.21 : knot === 2 ? 0.21 : 0;
+        const taper =
+          shift === 0 ? at(i) : 0.79 * at(i) + 0.21 * at(i + Math.sign(shift));
+        for (const side of [-1, 1]) {
+          indices.push(vertices.length / 11);
+          vertices.push(
+            points[i - 1] ?? points[i],
+            points[i],
+            points[i + 1] ?? points[i],
+            side,
+            width * taper,
+            grain + (i + shift) * 17,
+            knot,
+            (rgb >> 16) / 255,
+            ((rgb >> 8) & 255) / 255,
+            (rgb & 255) / 255,
+            opacity,
+          );
+        }
+      }
+    }
+    indices.push(0xffffffff);
+  }
+  return {
+    data: new Float32Array(vertices),
+    order: new Uint32Array(indices),
+    bodyLength: bodyLength ?? indices.length,
+  };
+}
+
+export function pen(gl) {
+  const pipeline = link(gl, vertex, fragment);
+  const loc = (key) => gl.getUniformLocation(pipeline, key);
+  gl.uniform1i(loc("zmap"), 5);
+  gl.uniform1i(loc("poses"), 7);
+  const viewport = loc("viewport"),
+    pressure = loc("pressure"),
+    study = loc("study"),
+    pencil = loc("pencil"),
+    glow = loc("glow");
+  const feedback = gl.createBuffer(),
+    texture = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE7);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  let rows = 0;
+  return (parts) => {
+    let total = 0;
+    parts.sort((a, b) => a.material - b.material);
+    const paths = [];
+    for (const part of parts) {
+      for (const path of part.paths)
+        paths.push({ ...path, points: path.points.map((i) => i + total) });
+      total += part.count;
+    }
+    const { data, order, bodyLength } = ribbons(paths);
+    const vao = gl.createVertexArray(),
+      vertices = gl.createBuffer(),
+      indices = gl.createBuffer();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, order, gl.STATIC_DRAW);
+    for (const [i, n, start] of [
+      [0, 3, 0],
+      [1, 4, 12],
+      [2, 4, 28],
+    ]) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, n, gl.FLOAT, false, 44, start);
+    }
+    gl.bindVertexArray(null);
+    if (rows * 256 < total) {
+      rows = Math.ceil(total / 256);
+      gl.bindBuffer(gl.TRANSFORM_FEEDBACK_BUFFER, feedback);
+      gl.bufferData(
+        gl.TRANSFORM_FEEDBACK_BUFFER,
+        rows * 256 * 16,
+        gl.DYNAMIC_COPY,
+      );
+      gl.bindBuffer(gl.TRANSFORM_FEEDBACK_BUFFER, null);
+      gl.activeTexture(gl.TEXTURE7);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RGBA32F,
+        256,
+        rows,
+        0,
+        gl.RGBA,
+        gl.FLOAT,
+        null,
+      );
+    }
+    return {
+      count: paths.length,
+      capture(uniform) {
+        gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, feedback);
+        gl.enable(gl.RASTERIZER_DISCARD);
+        gl.beginTransformFeedback(gl.POINTS);
+        for (const part of parts) {
+          gl.bindVertexArray(part.vao);
+          gl.uniform1i(uniform, part.material);
+          gl.drawArrays(gl.POINTS, 0, part.count);
+        }
+        gl.endTransformFeedback();
+        gl.disable(gl.RASTERIZER_DISCARD);
+        gl.bindVertexArray(null);
+        gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null);
+        gl.activeTexture(gl.TEXTURE7);
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, feedback);
+        gl.texSubImage2D(
+          gl.TEXTURE_2D,
+          0,
+          0,
+          0,
+          256,
+          rows,
+          gl.RGBA,
+          gl.FLOAT,
+          0,
+        );
+        gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null);
+      },
+      draw(s, scale, h) {
+        const { width, height } = gl.canvas;
+        gl.useProgram(pipeline);
+        gl.uniform2f(viewport, width, height);
+        gl.uniform1f(
+          pressure,
+          s.weight *
+            (height / h) *
+            Math.pow(scale / 1600, 0.6) *
+            (s.finish === "paths" ? 1.4 : 1),
+        );
+        gl.uniform1i(study, s.finish === "paths");
+        gl.uniform1i(pencil, s.pencil);
+        gl.uniform1f(glow, s.glow);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.bindVertexArray(vao);
+        gl.drawElements(
+          gl.TRIANGLE_STRIP,
+          s.here ? order.length : bodyLength,
+          gl.UNSIGNED_INT,
+          0,
+        );
+        gl.bindVertexArray(null);
+        gl.disable(gl.BLEND);
+      },
+      dispose() {
+        gl.deleteBuffer(vertices);
+        gl.deleteBuffer(indices);
+        gl.deleteVertexArray(vao);
+      },
+    };
+  };
+}

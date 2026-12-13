@@ -1,0 +1,80 @@
+import data from "../../assets/black-pond/ink-cast.json" with { type: "json" };
+
+const { fields, data: packed } = data.residents;
+const stride = fields.reduce((n, [, , width]) => n + width, 0);
+let raw;
+const vale = {
+  hair: "tousled",
+  hairColor: "201b26",
+  skin: "efa875",
+  eyes: "985127",
+  face: [0.98, 1.01, 0.95, 1.04, 0.14],
+  lid: 1,
+  build: 1,
+  cut: "tails",
+  cloth: "302b36",
+  lining: "413440",
+  shirt: "fff2d3",
+  trousers: "302834",
+  details: ["studs"],
+  hairVariant: 1,
+};
+export const pond = data.pond.map((r) =>
+  r.id === "vale" ? { ...vale, ...r } : r,
+);
+export const greek = data.greek.map((role) => ({
+  ...data.models[role.model],
+  ...role,
+}));
+export const population = 10000;
+
+export function guest(index) {
+  if (!Number.isInteger(index) || index < 0 || index >= population)
+    throw RangeError("Choose a resident from 0 to 9999.");
+  raw ??= atob(packed);
+  if (raw.length !== stride * population) throw Error("Invalid resident table");
+  const model = {
+    id: "guest-" + index,
+    name: "Resident " + index,
+    title: "Black Pond",
+    face: [],
+  };
+  let offset = stride * index;
+  for (const [name, options, bytes] of fields) {
+    let value = raw.charCodeAt(offset++);
+    if (bytes === 2) value += 256 * raw.charCodeAt(offset++);
+    if (name.length === 1) model.face[Number(name)] = options[value];
+    else model[name] = options[value];
+  }
+  return model;
+}
+
+export function member(group, index) {
+  if (group === "shore") return guest(index);
+  return (group === "greek" ? greek : pond)[index];
+}
+
+export function count(group) {
+  return group === "shore"
+    ? population
+    : group === "greek"
+      ? greek.length
+      : pond.length;
+}
+
+export function selection(search) {
+  const params = new URLSearchParams(search);
+  const id = params.get("actor");
+  const seed = params.get("resident") ?? id?.match(/^guest-(\d{1,4})$/)?.[1];
+  if (seed && /^\d{1,4}$/.test(seed)) return ["shore", Number(seed)];
+  for (const [group, actors] of [
+    ["pond", pond],
+    ["greek", greek],
+  ]) {
+    const index = actors.findIndex((a) => a.id === id);
+    if (index !== -1) return [group, index];
+  }
+  if (params.get("cast") === "greek") return ["greek", 3];
+  if (params.get("cast") === "shore") return ["shore", 242];
+  return ["pond", 0];
+}
