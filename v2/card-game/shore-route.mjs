@@ -255,7 +255,7 @@ export function exchangeCamera(base, a, b, w, h, floor, shoulder, amount) {
   const single = !shoulder && w < h && span > .6;
   const mid = single ? b : { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, y: (a.y + b.y) / 2 };
   const arc = Math.atan2(mid.x - base[0], base[2] - mid.z);
-  const angle = shoulder ? Math.sign(b.x - a.x) * (w < h ? .82 : .64) : 0;
+  const angle = shoulder ? Math.sign(b.x - a.x) * (w < h ? .82 : .70) : 0;
   const radius = Math.hypot(base[0] - mid.x, base[2] - mid.z);
   const range = shoulder ? 1.37 : single ? 1.85 : Math.max(1.85, span * 1.28);
   const yaw = mix(arc, angle, amount);

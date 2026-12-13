@@ -212,7 +212,7 @@
     ".hand:has(.card-frame[data-raised=\"true\"]) { scroll-snap-type: none }",
     ".hand:has(.card[data-selected=\"true\"]) .card-frame:not([data-raised=\"true\"]) { filter: saturate(0.45) brightness(0.6) }",
     ".hand>.card-frame:has(>.card:is([data-hovered=\"true\"],:focus-visible))+.card-frame>.card[data-setting]>:is(.quest-head,.name) { padding-left: calc(var(--fan-overlap)+8px) }",
-    ".hand>.card-frame:has(~.card-frame:not([hidden])) .card :is(.name,.quest-head) { padding-right: calc(var(--next-frame-overlap,var(--fan-overlap))+8px+var(--next-level-edge,0px)) }",
+    ".hand>.card-frame:has(~.card-frame:not([hidden])) .card :is(.name,.quest-head) { padding-right: calc(var(--next-frame-overlap,var(--fan-overlap))+clamp(4px,15cqi - 10px,8px)+var(--next-level-edge,0px)) }",
     ".hand>.card-frame:has(~.card-frame:not([hidden])):has(>.card:is([data-hovered=\"true\"],:focus-visible)) .card :is(.name,.quest-head),.hand>.card-frame:has(>.card[data-selected=\"true\"]) .card :is(.name,.quest-head),.hand>.card-frame.want-frame[data-raised=\"true\"] .card .quest-head { padding-right: 10px }",
     ".hand>.card-frame:is([data-raised=\"true\"],[data-quest-owner],:has(>.card[data-selected=\"true\"])):has(~.card-frame:not([hidden])) { margin-right: var(--next-frame-overlap,var(--fan-overlap)) }",
     ".hand>.card-frame:not([hidden])~.card-frame { margin-left: calc(var(--frame-overlap,var(--fan-overlap)) * -1) }",
