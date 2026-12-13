@@ -1,5 +1,3 @@
-// Portrait frame in the rest mesh, matching v2/scripts/travellers/geometry.py.
-// The portrait itself is already turned and pitched relative to the Head bone.
 const right = [0.85208807, 0.03199454, -0.52241964];
 const up = [-0.09994666, 0.98970905, -0.10240441];
 const forward = [0.51376706, 0.13947167, 0.84651702];
@@ -9,7 +7,6 @@ function dot(axis, x, y, z) {
 }
 
 export function portraitView(skin, turn) {
-  // Invert the orthographic stage turn and screen(p) shear from light.mjs.
   const x = -Math.sin(turn),
     z = Math.cos(turn);
   const along = (k) => skin[k] * x + skin[k + 1] * 0.058 + skin[k + 2] * z;
@@ -34,9 +31,6 @@ function bell(u) {
   return v * v;
 }
 
-// The shared portrait is the first panel of every traveller, including the
-// residents compiled without panel labels. Include the entire chin and lids,
-// which extend past the sparse expression ranges in both directions.
 export const portraitEnd = 4491;
 
 export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
@@ -50,8 +44,6 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
   const low = visible * Math.max(-1, Math.min(1, -pitch / 0.48));
   const [width, height] = face;
 
-  // A single field wraps the animated skin, ink, lashes and lip seam together.
-  // Work in portrait centimetres. Positive x is always the near cheek.
   function warp(a, b, c, out) {
     const x = (side * a) / width,
       y = b / height;
@@ -89,8 +81,6 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
           0.76 * occlude * far);
   }
 
-  // Transport two surface tangents through the same deformation. Their cross
-  // product preserves the authored smooth normals, including expressions.
   const p = [0, 0, 0],
     u = [0, 0, 0],
     v = [0, 0, 0];

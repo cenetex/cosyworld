@@ -152,7 +152,6 @@ function studio() {
       compute,
     };
     if (style === "compare") {
-      // Both sides use the same time. Advance cloth and springs only once.
       const stacked = narrow && h > 1.2 * w;
       const cw = stacked ? w : Math.floor(w / 2);
       const from = stacked ? Math.ceil((1 - floor) * h) : 0;

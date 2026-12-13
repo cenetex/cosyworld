@@ -50,7 +50,6 @@ export function player(gl, actor, buffer) {
     }
     const phase = time + seed,
       blink = (phase % 4.41) - 1.76;
-    // Draw the greeting on twos. Keep the camera, step and contacts continuous.
     const beat = holds && perform ? Math.floor(phase * 12) / 12 : phase;
     const controls = {
       anime,
@@ -133,8 +132,6 @@ export function drawCompany(
           ? 0.686
           : 0.626
       : ((pos % columns) + 0.5) / columns;
-    // The rig leans left. Orbit the rest head in a close-up so the face
-    // stays centred while preserving the acting and the stride.
     const center =
       solo && portrait
         ? anchor + (0.077 * Math.cos(state.angle) * scale) / ratio

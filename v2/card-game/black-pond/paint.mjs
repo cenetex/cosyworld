@@ -1,5 +1,3 @@
-// A single tile for the whole cast. Generate a stable set of bristles once,
-// then let the mip chain merge small strokes when a traveller recedes.
 const tileSize = 256;
 export function brushTile() {
   const tile = new Uint8Array(tileSize * tileSize);
@@ -35,15 +33,12 @@ export function brush(gl, uniforms) {
   gl.activeTexture(gl.TEXTURE0);
 }
 
-// The traveller compiler preserves the master face prefix when it replaces
-// the hair and clothing. Only use the panel IDs on the skinned body.
 export const panelEnds = { skin: 2438, lips: 2784, eyes: 3987, lids: 4491 };
 export const paintVertex = `
 layout(location=6) in vec3 restPosition;
 out vec3 paper;
 flat out int panel;
 void paintCoordinates(){
-  // Portrait-local centimetres, from the traveller compiler's geometry.py.
   mat3 face=mat3(.852088,.031995,-.522420,
                 -.099947,.989709,-.102404,
                  .513767,.139472,.846517);
@@ -64,9 +59,6 @@ flat in int panel;
 uniform sampler2D brushMap;
 uniform float dusk;
 
-// The tile stays fixed on the undeformed mesh, including during a smile.
-// Cross the broad wash with longer, finer strokes. Sample before branching
-// by material so hardware derivatives select a stable mip at silhouettes.
 vec2 dryBrush(){
   vec2 q=paper.xy+paper.z*vec2(.63,-.37);
   float wash=texture(brushMap,q*vec2(.007,.013)).r-.5;
@@ -92,8 +84,6 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
   vec3 light=mix(shade,key,.77*planeLight+.23*max(0.,ndl));
   vec3 c=albedo*light;
   if(panel==1||panel==4){
-    // Use the baked blush and shadow round the eyes. Keep the broad cheek
-    // softly lit, then lay a crisp stroke under the nose and lower lip.
     vec2 q=vec2(abs(paper.x),paper.y);
     float cheek=smoothstep(1.,7.,paper.z);
     float wedge=1.-smoothstep(-.67,-.36,ndl);
@@ -103,8 +93,6 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     vec3 warmth=mix(vec3(.95,.86,.79),vec3(.89,.81,.88),dusk);
     c=albedo*mix(warmth,shade,contour);
     c+=vec3(.035,-.036,-.016)*cheek*spot((q-vec2(4.6,-2.55))/vec2(2.35,1.3));
-    // A narrow warm edge on the nose and cheek separates the profile
-    // from dark hair. The curved shadow under the fringe follows the face.
     float fringe=smoothstep(2.9,3.15,q.y+.14*q.x+.32*sin(paper.x*1.25));
     float sideShade=smoothstep(4.7,7.8,q.x)*smoothstep(-5.,-2.,q.y);
     c*=mix(vec3(1.),vec3(.73,.62,.73),max(.81*fringe,.55*sideShade)*cheek);
@@ -115,12 +103,8 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     rake*=.45;
     dry*=.46;
   }else if(panel==2||panel==3){
-    // Eye whites, amber irises, the inked lids and lips have hand-authored
-    // value gradients. Keep the highlights readable at a distance.
     return albedo*mix(vec3(1.,.97,.93),vec3(.92,.94,1.),dusk);
   }else if(fibers.w>0.){
-    // Keep the main ribbon across several locks and break its edge along
-    // the groom's root-to-tip flow. Let the tips fall into one dark mass.
     vec3 T=fibers.xyz/max(.001,length(fibers.xyz));
     float tangent=abs(dot(T,normalize(sun+vec3(0.,0.,1.))));
     float band=paper.y+.21*paper.z+.12*paper.x-6.1+.53*sin(.47*paper.z+.58*paper.x);
@@ -134,13 +118,11 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     c+=(sky*(.037+sheen*float(quality>0))+vec3(0.,.009,.028))*(1.-.72*lightHair);
     rake*=1.33-lightHair;
   }else if(fibers.w<0.){
-    // Cool cloth shadows keep the jacket distinct from the warm lining.
     float dark=(1.-smoothstep(.22,.53,max(albedo.r,albedo.g)))*
                (1.-smoothstep(.08,.32,abs(albedo.r-albedo.b)));
     c=mix(c,albedo*vec3(.73,.81,1.24)*(.48+.44*planeLight)+
           vec3(.05,.04,.095)*smoothstep(.37,.77,ndl),dark);
   }else if(part==0){
-    // A sloping pool of shade where the chin overlaps the neck.
     float jaw=smoothstep(-13.65,-13.15,paper.y+.43*abs(paper.x)-.6*paper.z);
     float neck=smoothstep(-34.,-27.,paper.y)*(1.-smoothstep(-4.,0.,paper.y))*
                (1.-smoothstep(8.,12.,abs(paper.x)))*smoothstep(.09,.2,albedo.r-albedo.b);

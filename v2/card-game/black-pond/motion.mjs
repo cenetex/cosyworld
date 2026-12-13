@@ -155,7 +155,6 @@ function rotate([x, y, z, w], a, b, c) {
 }
 export function performanceLayer(face, controls, rolling) {
   const gaze = clamp(controls.gaze);
-  // A held drawing still tracks the viewer. No change to planted joints.
   const pitch = clamp(controls.pitch) * -0.5;
   const open = controls.anime ? Math.sin(controls.angle ?? 0) : 0;
   const accent = Math.max(0, clamp(controls.accent));
