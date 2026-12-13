@@ -343,6 +343,13 @@ async function run(page, origin, mode) {
     const shore = page.locator("#stage > [data-ink-pond]");
     await shore.waitFor({ state: "visible" });
     assert(Number(await shore.getAttribute("data-scene-paths")) > 1000);
+    assert.equal(
+      await page.locator("#stage-figures").evaluate(
+        (el) => getComputedStyle(el, "::after").backgroundImage,
+      ),
+      "none",
+      "The traced reeds replace the painted bank",
+    );
     for (const id of ["oil", "cloth"]) {
       const prop = page.locator(
         '#cast [data-item="' + id + '"] > canvas[data-ink-prop]',
