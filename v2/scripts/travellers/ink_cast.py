@@ -76,4 +76,3 @@ if __name__ == "__main__":
         OUTPUT.write_text(json.dumps(source, ensure_ascii=False, separators=(",", ":")) + "\n")
     print(f'{len(source["pond"])} travellers, {len(source["greek"])} roles, '
           f'{len(source["models"])} Greek appearances, 10000 residents')
-

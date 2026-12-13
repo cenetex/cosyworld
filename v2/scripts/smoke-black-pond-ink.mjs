@@ -20,7 +20,10 @@ async function check(engine, url) {
     const wait = async (selector) =>
       page.waitForSelector(selector, { timeout: 8000 });
     const camera = (name) => wait('canvas[data-shot="' + name + '"]');
-    await page.goto(url);
+    await page.goto(url + (url.startsWith("file:") ? "?classic=1" : ""));
+    await page.waitForFunction(
+      () => document.querySelector("#view").width > 300,
+    );
     await camera("wide");
     await page.mouse.click(440, 420);
     await camera("hand");
@@ -57,6 +60,37 @@ async function check(engine, url) {
     assert.equal(await page.locator("#cross").isDisabled(), true);
     await click("#flame");
     await wait("#cross:enabled");
+    await click("#cast");
+    await camera("face");
+    await page.selectOption("#actor", "7");
+    await wait('#cast span:text-is("Sage")');
+    await page.mouse.move(490, 300);
+    await page.mouse.down();
+    await page.mouse.move(260, 300, { steps: 6 });
+    await page.mouse.up();
+    assert.ok(Number(await page.locator("#yaw").inputValue()) < 0);
+    await camera("face");
+    await click("#voice");
+    await wait('#voice[aria-pressed="true"]');
+    await click('[data-camera="wide"]');
+    await click("#carry");
+    await wait('#carry span:text-is("Pick up")');
+    await click('[data-group="greek"]');
+    await wait('#cast span:text-is("Antigone")');
+    assert.equal(await time(), "1000");
+    assert.equal(await page.locator("#actor option").count(), 110);
+    await page.selectOption("#actor", { label: "Polyphemus" });
+    await click('[data-camera="face"]');
+    await click("#pencil");
+    await click('[data-group="shore"]');
+    await page.fill("#seed", "9999");
+    await page.press("#seed", "Enter");
+    await wait('#cast span:text-is("Resident 9999")');
+    await click("#next");
+    await wait('#cast span:text-is("Resident 0")');
+    await click("#prev");
+    await wait('#cast span:text-is("Resident 9999")');
+    await click("#pencil");
     for (const [width, height] of [
       [390, 844],
       [844, 390],
@@ -68,7 +102,7 @@ async function check(engine, url) {
         await camera(name);
       }
       const outside = await page
-        .locator("button:visible,input")
+        .locator("button:visible,input:visible,select:visible")
         .evaluateAll((nodes) =>
           nodes
             .filter((node) => {
@@ -83,6 +117,11 @@ async function check(engine, url) {
         );
       assert.deepEqual(outside, []);
     }
+    await click("#dismiss");
+    await wait('#cast[aria-expanded="false"]');
+    await click("#cross");
+    await wait('#view[aria-label^="Mirror Attic"]');
+    await wait('#cast span:text-is("Resident 9999")');
     assert.deepEqual(errors, []);
     console.log(engine.name(), "passed", url);
   } finally {

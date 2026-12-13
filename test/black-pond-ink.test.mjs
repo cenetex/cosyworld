@@ -1,3 +1,11 @@
+import {
+  greek,
+  guest,
+  pond,
+  selection,
+  member,
+  count,
+} from "../v2/card-game/black-pond/ink/cast.mjs";
 import { it, expect } from "vitest";
 import {
   command,
@@ -12,6 +20,81 @@ import {
 } from "../v2/card-game/black-pond/ink/pose.mjs";
 import { passage, stranded } from "../v2/card-game/black-pond/route.mjs";
 import { follow } from "../v2/card-game/black-pond/ink/painting.mjs";
+
+it("selects one identity for all cameras and keeps role names separate from appearances", () => {
+  expect(pond.map((a) => a.name)).toEqual([
+    "Vale",
+    "Mara",
+    "Ash",
+    "Iris",
+    "Tavi",
+    "Rue",
+    "Cass",
+    "Sage",
+  ]);
+  expect(member(...selection("?actor=ada"))).toMatchObject({
+    name: "Sage",
+    cut: "seated",
+  });
+  expect(guest(242)).toMatchObject({
+    id: "guest-242",
+    headFamily: "round",
+    hair: "coils",
+    eyeSpacing: -0.08,
+    face: [1.071, 0.922, 1.06, 1.096, 0.039],
+  });
+  expect(member(...selection("?actor=guest-9999"))).toMatchObject({
+    id: "guest-9999",
+    jawShape: "strong",
+    hairVariant: 3,
+  });
+  expect(selection("?resident=0")).toEqual(["shore", 0]);
+  expect(selection("?resident=10000")).toEqual(["pond", 0]);
+  expect(() => guest(-1)).toThrow(RangeError);
+  expect(() => guest(10000)).toThrow(RangeError);
+  expect(() => guest(1.2)).toThrow(RangeError);
+  expect(greek).toHaveLength(110);
+  expect(new Set(greek.map((a) => a.model)).size).toEqual(106);
+  const kings = greek.filter((a) => a.name === "Theseus");
+  expect(new Set(kings.map((a) => a.id)).size).toEqual(3);
+  expect(new Set(kings.map((a) => a.face)).size).toEqual(1);
+  expect(greek.find((a) => a.name === "Polyphemus").details).toContain(
+    "cyclops",
+  );
+  expect(member(...selection("?actor=greek-tiresias")).details).toContain(
+    "clouded",
+  );
+});
+
+it("decodes all version 3 residents with complete drawing recipes", () => {
+  expect(count("shore")).toBe(10000);
+  const bad = [];
+  for (let i = 0; i < count("shore"); i++) {
+    const r = guest(i);
+    if (
+      r.version !== 3 ||
+      r.face.length !== 5 ||
+      !r.face.every(Number.isFinite) ||
+      !r.build ||
+      !r.hair ||
+      !r.eyeShape ||
+      !r.mouthShape ||
+      !r.cut ||
+      !Array.isArray(r.details) ||
+      ![
+        r.skin,
+        r.hairColor,
+        r.eyes,
+        r.cloth,
+        r.lining,
+        r.shirt,
+        r.trousers,
+      ].every((c) => /^[0-9a-f]{6}$/i.test(c))
+    )
+      bad.push(i);
+  }
+  expect(bad).toEqual([]);
+});
 
 it("directs the camera from one reversible pose clock", () => {
   const state = start();
