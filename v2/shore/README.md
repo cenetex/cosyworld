@@ -25,17 +25,24 @@ and turn rules work as before.
 
 ## Rendering
 
-- `shore.c` uses Sokol and WebGL 2 to draw a fullscreen triangle.
-  `shore.frag` marches a distance field, samples soft shadows and traces a
-  reflection across moving water. The build inlines three shader files.
-  `terrain.glsl` places the station on the pond bank and the rear courtyard
-  against the woods. `materials.glsl` shades the path, platform, windows and
-  paving. `forest.glsl` draws the trees and mist. WebGL 2 needs no hardware
-  ray tracing extensions.
-- On the higher setting, a second triangle applies `lens.frag` to the
-  landscape alone. A single RGBA8 target holds color and focus blur. At
-  the pixel cap this costs about 5 MB. The lower setting skips this pass
-  and releases the target.
+- Exploration uses a single WebGL 2 context. `shore.c` allocates Sokol color
+  and depth targets. The first pass draws the visible skinned meshes. On the
+  pond leg, a second pass mirrors those meshes across the water at half the
+  width and height. The two passes reuse the same bones, morphs and Lamp
+  grip. Sokol resets its state cache after each WebGL callback.
+- `shore.frag` traces the terrain. It converts the mesh depth to distance
+  along the current ray, then resolves the nearest surface. This lets lamp
+  posts, steps, water, reeds and other walkers cover the cast. The reflected
+  ray samples the mirrored view with ripple distortion. Water and bank
+  depth tests reject reflections outside the visible water. This is a planar
+  approximation. Large ripples and the edge of the screen can clip detail.
+- The build inlines three shader files. `terrain.glsl` places the station
+  beside a forest pond. A narrow strip of shore carries the path around the
+  inlet. `materials.glsl` shades the path, platform, windows and paving.
+  `forest.glsl` draws trees and mist. No ray tracing hardware is required.
+- At the pixel cap, the main pair of targets costs about 10 MB. The mirror
+  takes about 2.5 MB. Unused passes shrink to a single pixel. The higher
+  setting adds a 5 MB RGBA8 target for focus and bloom in `lens.frag`.
 - `shore-view.mjs` sets the camera from the scene and viewport. Raising
   the hand leaves the lens and the cast in place. The landscape targets 30
   updates per second at rest and up to 60 during a walk. It starts below
@@ -47,12 +54,11 @@ and turn rules work as before.
   turns and climbs the steps. Each move takes 5.2 seconds including a pause
   for the turn. Pip starts a little later when following. Keep the paths
   aligned with `terrain.glsl` and check `test/card-shore-route.test.mjs`.
-- The cast and background share a frame clock during travel. The rig samples
-  each shoe's lower vertices and adjusts the root to keep the supporting
-  foot grounded. The landscape receives the visible cast positions and the
-  lit Lamp's wick. This gives soft projected shadows and moving light.
-  Each rig still draws in a transparent WebGL layer. It has local sole
-  shadows and stays out of the pond reflection and scene depth buffer.
+- The rig samples vertices under each shoe and grounds the supporting foot.
+  Contact shadows fade with the height of each sole. Long shadows use a
+  softer estimate based on the character's height and position. The two
+  nearest lamps blend as the walker moves. The carried wick lights the
+  holder, nearby characters and the ground.
 - `shore-combat.mjs` applies six poses to the card game's existing beats.
   Hip movement leads the strike. Hands, wings and feelers follow. The legs
   bend to hold the ankles still, using lengths from these cast exports.
@@ -63,11 +69,16 @@ and turn rules work as before.
   Other visible props keep their card art at that grip. If a rig fails,
   the corresponding portrait stays painted.
 
-The CSS canvas origin sits 88% down its height. Its projected size uses
-the stage height and each model's height in metres. A normal portrait
-entrance would shift the body sideways, so only the fade applies to a
-grounded actor. Keep the 16 floats from `castLights` in the order declared
-in `shore.c`. During combat or graphics fallback, zeros clear these lights.
+The HTML portraits keep the hit areas, labels, fallback art and combat
+layout. The projected foot is 88% down each hit area. The shared mesh
+shader uses the same lens, horizon and foot ray as `projectFoot`. The
+combat close-up creates its own portrait canvases on demand.
+
+Keep the 40 floats from `castLights` in sync with `shore.c` and the shader.
+The first four vectors are Vale, Pip, the Keeper and the wick. Six more
+vectors describe the left and right shoes in that order for each character.
+Each shoe carries world X, world Z, lift and heading in radians.
+Combat clears all ten vectors.
 
 ## Staging references
 
@@ -93,3 +104,8 @@ The builder checks both Sokol headers against a pinned revision and SHA-256
 hashes. Set `SOKOL_DIR` to a matching header directory to build offline.
 The committed artifacts were built with emcc 7.0.0-git. Other compiler
 builds can produce different bytes. The smoke scripts use Playwright Chromium.
+
+The browser check hides each traveler in turn and reads the shared canvas
+above and below the bank. It also triggers a WebGL reset when the browser
+provides the extension. To check occlusion by eye, leave Empty Station for
+the courtyard and watch Vale cross behind the foreground lamp.

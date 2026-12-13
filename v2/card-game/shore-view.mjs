@@ -61,6 +61,7 @@ export function createShoreView({
   let enabled = initialChoice(),
     failed = false,
     pending = false,
+    lost = false,
     gpu,
     models;
   let input,
@@ -70,7 +71,7 @@ export function createShoreView({
     time = 0,
     start = 0,
     walk = false;
-  const shadows = new Float32Array(16);
+  const shadows = new Float32Array(40);
   let posed;
   let scale = weak ? 0.62 : 1,
     slow = 0;
@@ -104,20 +105,26 @@ export function createShoreView({
   }
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
+    lost = true;
     models?.dispose();
     models = gpu = null;
     modelLoading = false;
     fail();
   });
 
+  canvas.addEventListener("webglcontextrestored", () => {
+    lost = false;
+    if (enabled) refresh();
+  });
   function load() {
-    if (pending) return;
+    if (pending || lost) return;
     pending = true;
     import("./shore-gpu.mjs")
       .then(({ default: create }) => create({ canvas }))
       .then((module) => {
         if (module._init() !== 1) throw Error("Cannot start WebGL 2");
         gpu = module;
+        gpu.castLights = shadows;
         pending = false;
         if (enabled) refresh();
       })
@@ -203,6 +210,7 @@ export function createShoreView({
         shadows,
       });
       const passes = visible ? (view.leg === 0 && view.u < 0.85 ? 2 : 1) : 0;
+      castLights(shadows, state, stage.hasAttribute("data-combat"));
       const result = gpu._frame(
         w,
         h,
@@ -217,7 +225,6 @@ export function createShoreView({
         +state.back,
         stage.dataset.hour || 0,
         level,
-        ...castLights(shadows, state, stage.hasAttribute("data-combat")),
         passes,
       );
       if (!result) return fail();

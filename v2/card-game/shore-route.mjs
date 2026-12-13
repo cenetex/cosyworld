@@ -118,7 +118,7 @@ export function shoreFloor(height) {
 }
 
 const cameras = [
-  [0, 1.22, 11.75, -0.025],
+  [0.58, 1.08, 12.42, -0.025],
   [-5.76, 1.96, 1.65, 0.022],
   [-10.56, 1.79, -0.58, 0.009],
 ];
@@ -162,8 +162,8 @@ export function frameCamera(camera, w, h, floor, trip) {
   const station = leg ? 1 - smooth(u / 0.56) : smooth((u - 0.52) / 0.48);
   const a = footfall(leg, u),
     b = footfall(leg, u, true);
-  const x = camera[0] - 3.31 * pond * narrow;
-  const z = camera[2] + narrow * (0.31 + 2.14 * station);
+  const x = camera[0] - 3.89 * pond * narrow;
+  const z = camera[2] + narrow * (0.31 + 2.14 * station - 0.84 * pond);
   const aim =
     (a.x + b.x) / 2 -
     0.74 * station +
@@ -171,7 +171,7 @@ export function frameCamera(camera, w, h, floor, trip) {
   const yaw = Math.atan2(aim - x, z - (a.z + b.z) / 2);
   return [
     x,
-    camera[1] + narrow * (0.38 + 0.29 * station),
+    camera[1] + narrow * (0.38 + 0.29 * station + 0.1 * pond),
     z,
     mix(camera[3], yaw, narrow),
   ];
@@ -181,6 +181,11 @@ export function projectFoot(point, camera, w, h, floor) {
   const frame = Math.min(1, Math.max(0.55, floor * 1.16)) * h;
   const portrait = smooth(1.35 - w / frame);
   const focal = mix(1.02, 0.58, portrait) * frame;
+  const horizon = mix(
+    0.405 - 0.055 * smooth((camera[2] - 8) / 4.42),
+    0.492,
+    portrait,
+  );
   const yaw = camera[3];
   const dx = point.x - camera[0],
     dz = point.z - camera[2];
@@ -190,13 +195,9 @@ export function projectFoot(point, camera, w, h, floor) {
     y = (point.y - camera[1]) / depth;
   return {
     left: w * 0.5 + focal * x,
-    top: frame * mix(0.405, 0.492, portrait) - focal * y,
+    top: frame * horizon - focal * y,
     pixels: focal / depth,
-    projection: [
-      focal / w,
-      focal / h,
-      1 - (frame / h) * mix(0.405, 0.492, portrait),
-    ],
+    projection: [focal / w, focal / h, 1 - (frame / h) * horizon],
     yaw,
     ray: [x, y, 1 / depth],
   };
@@ -249,7 +250,7 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
       point,
       yaw: target.yaw,
       metres,
-      wick: placement.get(figure)?.wick,
+      feet: placement.get(figure)?.feet,
       stride,
       pivot: smooth(beat / 0.088) * smooth((1 - beat) / 0.091),
       walking,
@@ -283,11 +284,10 @@ export function castLights(values, state, combat) {
       figure.classList.contains("entering")
     )
       continue;
-    const { point, metres, wick } = pose;
-    values.set(
-      [point.x, point.y, point.z, metres],
-      id === "vale" ? 0 : id === "moth" ? 4 : 8,
-    );
+    const { point, metres, wick, feet } = pose;
+    const slot = id === "vale" ? 0 : id === "moth" ? 1 : 2;
+    values.set([point.x, point.y, point.z, metres], slot * 4);
+    if (feet) values.set(feet, 16 + slot * 8);
     if (state.lamp && lamp && lit && wick) values.set([...wick, 1], 12);
   }
   return values;

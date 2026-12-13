@@ -8,7 +8,7 @@ float bank(vec2 p) {
   vec2 v = (p-vec2(2.,-1.26)) * vec2(1.22,.885);
   float outer=length(v)-5.35+.205*sin(1.34*p.x+.22*p.y)+.13*cos(1.76*p.y-.44*p.x);
   if(p.y<2.4) return min(outer,3.4-p.y);
-  float inlet=length((p-vec2(-.62,11.22))*vec2(.65,1.))-3.66;
+  float inlet=length((p-vec2(-.62,11.4))*vec2(.65,1.))-3.66;
   float channel=length((p-vec2(3.46,6.57))*vec2(1.,.61))-2.01;
   float shore=min(inlet,channel)+.079*sin(2.37*p.x-.88*p.y)+.038*cos(4.35*p.y+3.*p.x);
   return min(outer,shore);
@@ -112,7 +112,8 @@ vec2 yard(vec3 p) {
 }
 vec2 field(vec3 p) {
   float coast=bank(p.xz);
-  vec2 hit=vec2(max(p.y-.32,-coast*.68),1.);
+  float slope=(p.y-.78*coast)*.62;
+  vec2 hit=vec2(max((p.y-.32)*.95,slope),1.);
   if(scene.z>.5){
     if(p.x<-.9 && p.z<1.54) hit=closest(hit,depot(p));
     else hit.x=min(hit.x,max(p.x+.9,p.z-1.54)+.33);
@@ -134,7 +135,21 @@ vec2 field(vec3 p) {
     vec2 id=floor(q);
     float r=hash(id);
     float nearMirror=length((id+.5)/1.32-mirrorAt.xz);
-    if((abs(coast)<.79 && r>.38 && p.x> -2.36 && railPath(p.xz)>1.2) ||
+    if(p.z>6.55 && abs(coast)<.43){
+      vec2 grid=p.xz*vec2(2.65,3.1);
+      float j=hash(floor(grid));
+      vec2 k=fract(grid)-.5;
+      k+=.12*vec2(sin(j*25.),cos(j*53.));
+      vec3 stone=vec3(k.x*1.13,p.y*4.3-.077,k.y);
+      float chip=max(length(stone)-.035-.37*j*j,stone.y+abs(k.x)*.51-.21);
+      if(j>.28)hit=closest(hit,vec2(chip*.202,12.));
+    }
+    if(p.z>7.1 && p.x>-.1 && p.x<1.86){
+      vec3 b=p-vec3(.71,.094,7.94);
+      float slab=max(length(b*vec3(.77,1.2,1.05))-.41,b.y+.21*b.x+.14*b.z-.19);
+      hit=closest(hit,vec2(slab*.75,12.));
+    }
+    if((p.z<7.29 && abs(coast)<.79 && r>.38 && p.x> -2.36 && railPath(p.xz)>1.2) ||
         (paths.x>.5 && nearMirror<1.38 && nearMirror>.32)){
       vec3 k=vec3(fract(q.x)-.5,p.y*1.48-.042,fract(q.y)-.5);
       float rock=(length(k*vec3(1.,.85+.52*r,1.22))-.184-.19*r)*.626;

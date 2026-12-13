@@ -3,6 +3,7 @@ precision highp float;
 // Resolution, elapsed view time and quality. No game clock ticks in this pass.
 uniform vec4 params;
 uniform vec4 traveller, pip, keeper; // world foot position and silhouette height
+uniform vec4 soles[6];
 uniform vec4 lantern; // wick position and visibility
 uniform vec4 camera; // eye.xyz and yaw
 uniform vec4 scene;  // night, visible lamp, known station, signed route preview
@@ -261,7 +262,7 @@ vec3 reeds(vec3 c, vec3 ro, vec3 rd, float t, vec2 root, float size) {
 // Convert that to metres along each ray before comparing with the solids.
 float eyeDepth(float z) { return .1 / max(1.-z,.00001); }
 vec3 filmLight(vec3 color) {
-  return pow(color,vec3(1.78))*(.48+.69*color*color*color);
+  return pow(color,vec3(1.54))*(.58+.56*color*color*color);
 }
 void main() {
   // Share this projection with shore-route.mjs when the hand rises.
@@ -271,7 +272,7 @@ void main() {
   vec3 ro = camera.xyz;
   float portrait = smoothstep(.0, 1., 1.35 - params.x / frame);
   float lens = mix(1.02, .58, portrait);
-  vec3 rd = normalize(vec3(uv.x, uv.y - mix(.095,.008,portrait), -lens));
+  vec3 rd = normalize(vec3(uv.x, uv.y - mix(.095+.055*smoothstep(8.,12.42,ro.z),.008,portrait), -lens));
   float yaw = camera.w;
   rd.xz = mat2(cos(yaw), sin(yaw), -sin(yaw), cos(yaw)) * rd.xz;
   float wt = rd.y < 0. ? min(44., -ro.y / rd.y) : 44.;
@@ -295,7 +296,7 @@ void main() {
     float reach = -ro.y / rd.y;
     p = ro + rd * min(118.,reach);
     float nearField = 1.-smoothstep(12.,54.,reach);
-    vec2 q = p.xz * vec2(.93, 5.8);
+    vec2 q = p.xz * vec2(1.47, 8.8);
     float ripple = fbm(q + vec2(tm * .25, tm * .4));
     float fine = noise(q * vec2(5., 7.) - tm * .6);
     vec2 slope = vec2((noise(q.yx + tm * .26) - .5) * .019,
@@ -317,7 +318,7 @@ void main() {
         float beyond=(eyeDepth(texture(poolZ,sampleAt).r)-reach*viewZ)/rz;
         if(beyond>.0 && beyond<bounce.x){
           vec4 model=texture(poolPaint,sampleAt);
-          ref=mix(ref,filmLight(model.rgb)*1.54,model.a);
+          ref=mix(ref,filmLight(model.rgb)*vec3(3.35,2.87,2.22),model.a);
         }
       }
     } else
@@ -327,6 +328,10 @@ void main() {
         ref * vec3(.49, .79, 1.) * fres;
     c+=vec3(.067,.15,.284)*pow(sat(dot(rr,normalize(moon))),187.);
     float edge=abs(bank(p.xz));
+    float lace=noise(p.xz*vec2(23.,31.)+tm*.15);
+    float run=abs(edge-.056-.041*lace-.015*sin(p.x*9.+tm*1.3));
+    c+=vec3(.13,.24,.28)*exp(-run*51.)*(.4+.6*lace);
+    c+=vec3(.08,.125,.165)*smoothstep(.54,.88,ripple+.16*fine)*exp(-edge*1.97);
     c+=vec3(.056,.087,.104)*exp(-edge*9.)*(.31+.7*ripple);
     c+=vec3(.019,.044,.052)*exp(-edge*.58)*smoothstep(.28,.81,ripple);
     if (paths.x > 1.5)
@@ -354,9 +359,13 @@ void main() {
   }
   if(lantern.w>.5) c+=halo(ro,rd,depth,lantern.xyz,amber,.29);
   if (ro.y < 2.15 || rd.y < 0.) {
-    c=reeds(c,ro,rd,depth,vec2(-3.19,8.61),.48);
-    c=reeds(c,ro,rd,depth,vec2(1.63,7.79),.51);
-    c=reeds(c,ro,rd,depth,vec2(2.24,8.37),.76);
+    c=reeds(c,ro,rd,depth,vec2(-3.42,8.05),.61);
+    c=reeds(c,ro,rd,depth,vec2(-2.96,8.02),.31);
+    c=reeds(c,ro,rd,depth,vec2(-1.28,7.72),.16);
+    c=reeds(c,ro,rd,depth,vec2(.88,7.73),.47);
+    c=reeds(c,ro,rd,depth,vec2(1.44,8.01),.69);
+    c=reeds(c,ro,rd,depth,vec2(-1.62,7.78),.25);
+    c=reeds(c,ro,rd,depth,vec2(-.07,7.75),.23);
     c=reeds(c,ro,rd,depth,vec2(6.42,-3.49),.8);
     c=reeds(c,ro,rd,depth,vec2(6.51,-2.89),1.06);
     c=reeds(c,ro,rd,depth,vec2(6.25,-1.92),.74);
@@ -378,7 +387,7 @@ void main() {
     c=reeds(c,ro,rd,depth,vec2(-12.52,-6.22),.93);
     c=reeds(c,ro,rd,depth,vec2(-8.54,-6.71),1.06);
   }
-  c *= max(.50, .99 - .227 * dot(uv, uv));
+  c *= max(.61, 1.02 - .18 * dot(uv, uv));
   c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14);
   c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
   c += (hash(gl_FragCoord.xy) - .5) * .013;

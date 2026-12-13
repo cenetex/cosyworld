@@ -75,12 +75,25 @@
   background: radial-gradient(ellipse, #090812bb, transparent 69%);
 }
 
+.stage[data-shore="pond"]:not(
+    [data-portable-light="true"],
+    [data-blind],
+    [data-place-covered="true"]
+  )
+  > .stage-grade {
+  background: radial-gradient(
+    ellipse 78% 82% at 42% 43%,
+    transparent calc(50% - 24% * var(--trail-shadow)),
+    rgb(3 5 14 / calc(0.78 * var(--trail-shadow))) 75%,
+    rgb(1 2 6 / var(--trail-shadow))
+  );
+}
 .stage[data-shore] > .scene-shade {
   background: linear-gradient(
     #07061d88,
     transparent 18%,
-    transparent 65%,
-    #070718cf
+    transparent 77%,
+    #07071891
   );
 }
 .stage[data-shore]:not([data-combat]) > .weather-layer[data-shader] {

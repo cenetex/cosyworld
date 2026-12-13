@@ -90,9 +90,9 @@ try {
   await revealOpening(page);
   const stage = page.locator("#stage"),
     gpu = page.locator("#shore-canvas");
-  const model = page.locator('[data-shore-model="vale"] canvas');
-  const pip = page.locator('[data-shore-model="moth"] canvas');
-  const keeper = page.locator('[data-shore-model="keeper"] canvas');
+  const model = page.locator('[data-shore-model="vale"]');
+  const pip = page.locator('[data-shore-model="moth"]');
+  const keeper = page.locator('[data-shore-model="keeper"]');
   const save = () =>
     page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
   const initial = await save();
@@ -101,16 +101,49 @@ try {
   await model.waitFor();
   await pip.waitFor();
   assert.equal(await keeper.count(), 0);
-  assert(
-    await pip.evaluate(
-      (canvas) =>
-        Math.abs(
-          canvas.width / canvas.height -
-            canvas.clientWidth / canvas.clientHeight,
-        ) < 0.01,
-    ),
-    "Pip uses his full wingspan on the first still frame",
-  );
+  assert.equal(await stage.locator("canvas[data-shore-actor]").count(),0);
+  const differences=await gpu.evaluate(async canvas=>{
+    const gl=canvas.getContext("webgl2");
+    const {width,height}=canvas;
+    async function pixels(){
+      document.dispatchEvent(new Event("visibilitychange"));
+      await new Promise(requestAnimationFrame);
+      const result=new Uint8Array(width*height*4);
+      gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,result);
+      if(gl.getError()!==gl.NO_ERROR)throw new Error("WebGL error while reading shore");
+      return result;
+    }
+    const before=await pixels();
+    const changes=[];
+    for(const figure of document.querySelectorAll("[data-shore-model]")){
+      const old=figure.getAttribute("aria-hidden");
+      figure.setAttribute("aria-hidden","true");
+      const after=await pixels();
+      if(old===null)figure.removeAttribute("aria-hidden");
+      else figure.setAttribute("aria-hidden",old);
+      const rect=figure.getBoundingClientRect();
+      const left=(rect.x+rect.width*.5)/canvas.clientWidth;
+      const sole=(rect.y+rect.height*.88)/canvas.clientHeight;
+      let body=0, reflection=0;
+      for(let i=0;i<before.length;i+=4){
+        const x=(i/4%width)/width,y=1-Math.floor(i/4/width)/height;
+        if(Math.abs(x-left)>.085)continue;
+        const delta=Math.abs(before[i]-after[i])+Math.abs(before[i+1]-after[i+1])+Math.abs(before[i+2]-after[i+2]);
+        if(delta<38)continue;
+        if(y<sole-.03)body++;
+        if(y>sole+.14)reflection++;
+      }
+      changes.push({id:figure.dataset.shoreModel,body,reflection});
+    }
+    await pixels();
+    return changes;
+  });
+  console.log("Changed pixels in the shared scene",differences);
+  assert.equal(differences.length,2);
+  for(const {id,body,reflection} of differences){
+    assert(body>300,id+" has a visible body");
+    assert(reflection>100,id+" reflects below the waterline");
+  }
   assert.equal(await stage.getAttribute("data-shore"), "pond");
   assert.equal(loads, 2);
   assert.equal(
@@ -139,7 +172,8 @@ try {
     const previous = await stage.getAttribute(attr);
     await stage.evaluate((el, a) => el.setAttribute(a, "true"), attr);
     assert.equal(await gpu.isVisible(), attr === "data-combat", attr);
-    assert.equal(await model.isVisible(), attr === "data-combat", attr);
+    if(attr==="data-combat")await model.locator("canvas").waitFor();
+    else assert.equal(await model.locator("canvas").count(),0,attr);
     assert.equal(
       await stage
         .locator("[data-shore-model] .portrait-body > img")
@@ -153,6 +187,7 @@ try {
         v === null ? el.removeAttribute(a) : el.setAttribute(a, v),
       [attr, previous],
     );
+    await model.waitFor();
   }
   assert.equal(await model.isVisible(), true);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -164,7 +199,7 @@ try {
     await page.setViewportSize({ width, height });
     await page.waitForFunction(() => {
       const top = document.querySelector(".dialogue").getBoundingClientRect().top;
-      const pieces = [...document.querySelectorAll("[data-shore-actor]")];
+      const pieces = [...document.querySelectorAll("[data-shore-model]")];
       return pieces.length === 2 && pieces.every((el) => {
         const box = el.getBoundingClientRect();
         return box.height > 0 && box.top >= 0 && box.bottom <= top;
@@ -212,10 +247,10 @@ try {
     "Four legal moves under reduced motion and the Lamp return passed.",
   );
   async function marks(tab) {
-    return tab.locator("#cast [data-shore-model] canvas[data-shore-actor]").evaluateAll(
-      (canvases) => canvases.map((el)=>{
+    return tab.locator("#cast [data-shore-model]").evaluateAll(
+      (figures) => figures.map((el)=>{
         const {x,y,width,height}=el.getBoundingClientRect();
-        return [el.dataset.shoreActor,...[x,y,width,height].map(Math.round)];
+        return [el.dataset.shoreModel,...[x,y,width,height].map(Math.round)];
       }),
     );
   }
@@ -247,10 +282,10 @@ try {
   assert.equal(await walk.locator("body").getAttribute("data-hand-away"), "true");
   await walk.waitForFunction(() => {
     const stage = document.querySelector("#stage");
-    const walkers = [...stage.querySelectorAll("[data-traversing] canvas[data-shore-actor]")];
+    const walkers = [...stage.querySelectorAll("[data-traversing][data-shore-model]")];
     if(walkers.length !== 2) return false;
     const [vale,pip] = ["vale","moth"].map(id=>
-      walkers.find(el=>el.dataset.shoreActor===id).getBoundingClientRect());
+      walkers.find(el=>el.dataset.shoreModel===id).getBoundingClientRect());
     return vale.x+vale.width/2 > pip.x+pip.width/2+35 &&
       walkers.every(el=>{
         const box=el.getBoundingClientRect();
@@ -360,6 +395,27 @@ try {
   await failed.unroute("**/shore-gpu.wasm");
   await toggle(failed);
   await failed.locator('[data-shore-model="vale"]').waitFor();
+  const restored = await failed.locator("#shore-canvas").evaluate(async canvas=>{
+    const gl=canvas.getContext("webgl2");
+    const ext=gl.getExtension("WEBGL_lose_context");
+    if(!ext)return false;
+    const event=(name)=>new Promise(resolve=>canvas.addEventListener(name,resolve,{once:true}));
+    const lost=event("webglcontextlost");
+    ext.loseContext();
+    await lost;
+    if(!canvas.hidden || document.querySelector("[data-shore-model]"))throw Error("Lost context did not reset the cast");
+    const ready=event("webglcontextrestored");
+    await new Promise(resolve=>setTimeout(resolve,100));
+    ext.restoreContext();
+    await ready;
+    return true;
+  });
+  if(restored){
+    await toggle(failed);
+    await failed.locator('[data-shore-model="vale"]').waitFor();
+    assert(await failed.locator("#shore-canvas").evaluate(c=>c.getContext("webgl2").getError()===0));
+    console.log("The cast recovered after a WebGL reset.");
+  }
   assert.deepEqual(errors, []);
   console.log("Covered Pond, unavailable Wasm and retry passed.");
 } finally {

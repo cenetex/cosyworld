@@ -20,9 +20,33 @@ typedef struct {
 
 static cast_target people[2];
 
-EM_JS(void, draw_cast, (int mirror), {
-  if (Module["drawCast"]) Module["drawCast"](mirror);
+EM_JS(int, draw_cast, (int mirror), {
+  try {
+    Module["drawCast"](mirror);
+    return 1;
+  } catch (error) {
+    console.warn("Shore cast pass failed", error);
+    return 0;
+  }
 });
+
+EM_JS(void, read_lights, (float *out), {
+  const data = Module["castLights"];
+  if (data && data.length === 40) HEAPF32.set(data, out >>> 2);
+});
+
+static void release_cast(cast_target *t, sg_view *views) {
+  if (!t->w)
+    return;
+  sg_destroy_view(t->paint);
+  sg_destroy_view(t->z);
+  sg_destroy_view(views[0]);
+  sg_destroy_view(views[1]);
+  sg_destroy_image(t->color);
+  sg_destroy_image(t->depth);
+  *t = (cast_target){0};
+  views[0] = views[1] = (sg_view){0};
+}
 
 static bool render_cast(int w, int h, int mirror, bool visible) {
   cast_target *t = &people[mirror];
@@ -30,14 +54,7 @@ static bool render_cast(int w, int h, int mirror, bool visible) {
   if (!visible)
     w = h = 1;
   if (t->w != w || t->h != h) {
-    if (t->w) {
-      sg_destroy_view(t->paint);
-      sg_destroy_view(t->z);
-      sg_destroy_view(views[0]);
-      sg_destroy_view(views[1]);
-      sg_destroy_image(t->color);
-      sg_destroy_image(t->depth);
-    }
+    release_cast(t, views);
     t->w = w;
     t->h = h;
     t->color = sg_make_image(&(sg_image_desc){
@@ -52,8 +69,10 @@ static bool render_cast(int w, int h, int mirror, bool visible) {
     if (sg_query_view_state(t->paint) != SG_RESOURCESTATE_VALID ||
         sg_query_view_state(t->z) != SG_RESOURCESTATE_VALID ||
         sg_query_view_state(views[0]) != SG_RESOURCESTATE_VALID ||
-        sg_query_view_state(views[1]) != SG_RESOURCESTATE_VALID)
+        sg_query_view_state(views[1]) != SG_RESOURCESTATE_VALID) {
+      release_cast(t, views);
       return false;
+    }
   } else if (!visible)
     return true;
   sg_begin_pass(&(sg_pass){
@@ -62,12 +81,11 @@ static bool render_cast(int w, int h, int mirror, bool visible) {
                                .clear_value = {0, 0, 0, 0}},
                  .depth = {.load_action = SG_LOADACTION_CLEAR, .clear_value = 1,
                            .store_action = SG_STOREACTION_STORE}}});
-  if (visible)
-    draw_cast(mirror);
+  bool success = !visible || draw_cast(mirror);
   sg_end_pass();
   if (visible)
     sg_reset_state_cache();
-  return true;
+  return success;
 }
 
 static void prepare_lens(const char *vs) {
@@ -158,7 +176,7 @@ EMSCRIPTEN_KEEPALIVE int init(void) {
                       .sampler_type = SG_SAMPLERTYPE_NONFILTERING},
       .uniform_blocks[0] = {
           .stage = SG_SHADERSTAGE_FRAGMENT,
-          .size = 32 * sizeof(float),
+          .size = 56 * sizeof(float),
           .layout = SG_UNIFORMLAYOUT_STD140,
           .glsl_uniforms = {
               {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "params"},
@@ -168,7 +186,8 @@ EMSCRIPTEN_KEEPALIVE int init(void) {
               {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "traveller"},
               {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "pip"},
               {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "keeper"},
-              {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "lantern"}}}};
+              {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "lantern"},
+              {.type = SG_UNIFORMTYPE_FLOAT4, .array_count = 6, .glsl_name = "soles"}}}};
   const char *maps[] = {"castPaint", "castZ", "poolPaint", "poolZ"};
   for (int i = 0; i < 4; i++) {
     desc.views[i].texture.stage = SG_SHADERSTAGE_FRAGMENT;
@@ -195,18 +214,14 @@ EMSCRIPTEN_KEEPALIVE int frame(int w, int h, float time, int mode, float x,
                                 float y, float z, float yaw, float night,
                                 float lamp, float station, float preview,
                                 float mirror, float back, float hour, float floor,
-                                float vx, float vy, float vz, float vh,
-                                float px, float py, float pz, float ph,
-                                float kx, float ky, float kz, float kh,
-                                float lx, float ly, float lz, float lit,
                                 int cast) {
   if (!ok || !render_cast(w, h, 0, cast > 0) ||
       !render_cast((w+1)/2, (h+1)/2, 1, cast > 1))
     return 0;
-  float v[32] = {w,     h,    time,    mode,    x,      y,    z,    yaw,
-                 night, lamp, station, preview, mirror, back, hour, floor,
-                 vx, vy, vz, vh, px, py, pz, ph,
-                 kx, ky, kz, kh, lx, ly, lz, lit};
+  float v[56] = {w, h, time, mode, x, y, z, yaw, night, lamp, station, preview,
+                 mirror, back, hour, floor};
+  if (cast)
+    read_lights(v + 16);
   if (mode <= 1)
     release_film();
   const int with_lens = mode > 1 && focus(w, h);

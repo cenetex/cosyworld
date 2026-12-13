@@ -11,10 +11,10 @@ void main() {
   vec2 size = vec2(textureSize(shore,0));
   vec2 uv = gl_FragCoord.xy / size;
   vec4 center = texture(shore,uv);
-  // The ray pass stores circle of confusion in alpha. Keep the actors, cards
-  // and captions sharp by applying the lens to the scenery alone.
+  // The ray pass stores circle of confusion in alpha. Zero keeps the cast
+  // in focus, with just enough filtering to soften high-contrast edges.
   vec2 px = min(1.4, size.y/792.) / size;
-  vec2 stepUV = px * (.4 + 3.6 * center.a);
+  vec2 stepUV = px * (.68 + 3.32 * center.a);
   vec3 focus = center.rgb * 2.;
   float weight = 2.;
   vec3 bloom = light(center.rgb);

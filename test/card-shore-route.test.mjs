@@ -29,6 +29,13 @@ describe("3D shore paths", () => {
           0.205 * Math.sin(1.34 * x + 0.22 * z) +
           0.13 * Math.cos(1.76 * z - 0.44 * x);
         expect(d).toBeGreaterThan(1);
+        const inlet = Math.hypot((x + 0.62) * 0.65, z - 11.4) - 3.66;
+        const channel = Math.hypot(x - 3.46, (z - 6.57) * 0.61) - 2.01;
+        const edge =
+          Math.min(inlet, channel) +
+          0.079 * Math.sin(2.37 * x - 0.88 * z) +
+          0.038 * Math.cos(4.35 * z + 3 * x);
+        expect(edge * 0.78).toBeGreaterThan(0.32);
         expect(Math.hypot(x + 4.85, z - 4.46)).toBeGreaterThan(0.7);
         expect(Math.hypot(x + 6.67, z - 2.84)).toBeGreaterThan(0.7);
       }
@@ -80,13 +87,15 @@ describe("3D shore paths", () => {
       point: { x: 3, y: 0.5, z: 1 },
       metres: 1.78,
       wick: [2, 2, 1],
+      feet: [2.9, 2, 0, 0, 3.1, 2, 0.1, 0],
       presence: 1,
     };
     placement.set(figure, pose);
-    const values = new Float32Array(16);
+    const values = new Float32Array(40);
     castLights(values, state, false);
     expect([...values.slice(0, 3)]).toEqual([3, 0.5, 1]);
-    expect([...values.slice(12)]).toEqual([2, 2, 1, 1]);
+    expect([...values.slice(12, 16)]).toEqual([2, 2, 1, 1]);
+    expect(values.slice(16, 24)).toEqual(new Float32Array(pose.feet));
     state.lamp = false;
     castLights(values, state, false);
     expect(values[15]).toBe(0);

@@ -61,7 +61,7 @@ uniform vec3 wick, footL, footR;
 uniform float lit,night;
 uniform vec3 ray;
 uniform vec4 edgeLight;
-uniform vec4 source, carried;
+uniform vec4 source, fillLamp, carried;
 uniform vec3 moonlight;
 uniform float presence;
 uniform vec4 view;
@@ -119,9 +119,11 @@ void main(){
   if(isLamp&&base.r>.88) rgb=mix(vec3(.16,.19,.23),albedo*1.32,lit);
   if(presence>=0.){
     float skyEdge=max(0.,dot(moonlight,N));
-    rgb*=mix(vec3(.84,.91,1.),vec3(.69,.78,.98),night);
+    rgb*=mix(vec3(.97,.99,1.05),vec3(.84,.92,1.11),night);
     rgb+=vec3(.33,.57,.88)*skyEdge*(.4*rim+.18*albedo);
-    rgb+=spill(source,N,albedo,rim)+spill(carried,N,albedo,rim);
+    rgb+=spill(source,N,albedo,rim)+spill(fillLamp,N,albedo,rim);
+    rgb+=spill(carried,N,albedo,rim)*(1.-.65*lit);
+    rgb+=vec3(.094,.152,.214)*max(0.,-N.y)*albedo;
     rgb*=.69+.31*smoothstep(.0,.25,p.y);
   }
   rgb+=lit*amber*glow(light/.079)*.36*step(p.z,wick.z+.14);
@@ -150,6 +152,7 @@ function uniforms(gl) {
       "lens",
       "rootY",
       "source",
+      "fillLamp",
       "carried",
       "moonlight",
       "presence",
@@ -199,16 +202,26 @@ function illuminate(gl, u, route, { station, back, shadows }) {
     );
   };
   let best = Infinity,
-    nearest = lights[0];
+    next = Infinity,
+    nearest = lights[0],
+    second = lights[1];
   for (let i = 0; i < (back ? lights.length : 5); i++) {
     const [x, , z] = lights[i];
     const d = (point.x - x) ** 2 + (point.z - z) ** 2;
     if (d < best) {
+      next = best;
+      second = nearest;
       best = d;
       nearest = lights[i];
+    } else if (d < next) {
+      next = d;
+      second = lights[i];
     }
   }
-  local(u.source, ...nearest, station ? 1.62 : 0);
+  const fill = Math.max(0, 1 - (next - best) * 0.24) ** 2;
+  const power = station ? 1.62 / (1 + fill) : 0;
+  local(u.source, ...nearest, power);
+  local(u.fillLamp, ...second, power * fill);
   local(u.carried, shadows[12], shadows[13], shadows[14], 1.34 * shadows[15]);
   gl.uniform3f(
     u.moonlight,
@@ -221,7 +234,8 @@ function illuminate(gl, u, route, { station, back, shadows }) {
 export async function createPortrait(gl, id, bytes, prop) {
   const model = await shoreRig(gl, bytes);
   const lantern = await shoreRig(gl, prop);
-  if (!shaders.has(gl)) shaders.set(gl, uniforms(gl));
+  if (!shaders.has(gl) || !gl.isProgram(shaders.get(gl).program))
+    shaders.set(gl, uniforms(gl));
   const u = shaders.get(gl);
   const height = { vale: 1.78, moth: 1.69, keeper: 1.97 }[id];
   const accent = {
@@ -251,7 +265,7 @@ export async function createPortrait(gl, id, bytes, prop) {
     figure,
   ) => {
     const route = placement.get(figure);
-    if (figure && !route) return null;
+    if (figure && (!route || route.presence === 0)) return null;
     const strength = route?.stride ?? 0;
     const seconds = Math.min(0.12, Math.max(0, (now - lastTime) / 1000));
     const ease = reduced || lastTime == null ? 1 : 1 - Math.exp(-11 * seconds);
@@ -305,6 +319,21 @@ export async function createPortrait(gl, id, bytes, prop) {
       wy = y - 0.191 * grip[5],
       wz = z - 0.191 * (c * grip[6] - s * grip[4]);
 
+    if (route) {
+      const heading = turn - route.yaw;
+      const cosine = Math.cos(heading),
+        sine = Math.sin(heading);
+      const feet = (route.feet ??= new Float32Array(8));
+      const write = (i, [x, y, z]) => {
+        z *= 1 + 0.26 * strength;
+        feet[i] = route.point.x + cosine * x + sine * z;
+        feet[i + 1] = route.point.z + cosine * z - sine * x;
+        feet[i + 2] = y - ground;
+        feet[i + 3] = heading;
+      };
+      write(0, left);
+      write(4, right);
+    }
     if (route && lamp && lit) {
       const { point, yaw } = route;
       route.wick = [

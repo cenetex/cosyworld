@@ -53,7 +53,13 @@ float windowGlints(vec3 p, vec3 ray, float grain, float streak) {
 }
 // A soft shadow tapers away from each standing mark. Project towards the
 // camera from the moonlit bank and away from the nearest warm key light.
-float castShade(vec3 p,vec4 actor,vec3 keyLight) {
+float footprint(vec2 p, vec4 shoe){
+  float c=cos(shoe.w),s=sin(shoe.w);
+  vec2 offset=mat2(c,s,-s,c)*(p-shoe.xy);
+  vec2 uv=offset/(vec2(.094,.169)+.42*shoe.z);
+  return exp(-dot(uv,uv)-11.*shoe.z);
+}
+float castShade(vec3 p,vec4 actor,vec3 keyLight,int i) {
   if(actor.w<=0. || abs(p.y-actor.y)>.34) return 0.;
   vec2 d=p.xz-actor.xz;
   if(dot(d,d)>6.25)return 0.;
@@ -65,7 +71,9 @@ float castShade(vec3 p,vec4 actor,vec3 keyLight) {
   vec2 side=d-along*axis;
   float width=.072+.24*along;
   float soft=exp(-dot(side,side)/width)*(1.-.87*along);
-  return (.41*soft+.28*exp(-dot(d,d)*8.))*(1.-smoothstep(.14,.34,abs(p.y-actor.y)));
+  float plant=max(footprint(p.xz,soles[i]),footprint(p.xz,soles[i+1]));
+  float base=.41*soft+.29*exp(-dot(d,d)*8.);
+  return (base+(.97-base)*plant)*(1.-smoothstep(.08,.27,abs(p.y-actor.y)));
 }
 vec3 surface(vec3 p, vec3 ray, float m) {
   vec3 n=norm(p);
@@ -319,8 +327,8 @@ vec3 surface(vec3 p, vec3 ray, float m) {
   if(scene.y>.5)light+=lamplight(p,n,ray,source,2.43,gloss);
   if(n.y>.63 && p.y<.72) {
     vec3 keyLight=lantern.w>.5 ? source : (p.x< -8. && paths.y>.5 ? vec3(-9.46,2.78,-7.08) : lamp);
-    float cover=max(castShade(p,traveller,keyLight),castShade(p,pip,keyLight));
-    cover=max(cover,castShade(p,keeper,keyLight));
+    float cover=max(castShade(p,traveller,keyLight,0),castShade(p,pip,keyLight,2));
+    cover=max(cover,castShade(p,keeper,keyLight,4));
     light*=1.-cover;
     em*=1.-cover*.82;
   }

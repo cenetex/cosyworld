@@ -116,11 +116,13 @@ function portrait(stage, id, prop, ready, sceneGL) {
     frame = 0,
     last = 0;
   const lifetime = new AbortController();
+  const visibility = sceneGL && new MutationObserver(ready);
 
   function hide() {
     cancelAnimationFrame(frame);
     frame = last = 0;
     observer?.disconnect();
+    visibility?.disconnect();
     if (figure) delete figure.dataset.shoreModel;
     canvas?.remove();
     figure = current = cue = standing = null;
@@ -196,10 +198,7 @@ function portrait(stage, id, prop, ready, sceneGL) {
     if (sceneGL && !stage.hasAttribute("data-combat")) {
       canvas?.remove();
       observer?.disconnect();
-      if (mesh) {
-        figure.dataset.shoreModel = id;
-        ready();
-      }
+      if (mesh) ready();
       return;
     }
     if (!canvas) setupPortrait();
@@ -286,8 +285,14 @@ function portrait(stage, id, prop, ready, sceneGL) {
     if (stopped) return;
     const actor = visibleActor(stage, state, id);
     if (!actor || !actor.figure.querySelector(".portrait-body")) return hide();
-    if (actor.figure !== figure) hide();
-    figure = actor.figure;
+    if (actor.figure !== figure) {
+      hide();
+      figure = actor.figure;
+      visibility?.observe(figure, {
+        attributes: true,
+        attributeFilter: ["class", "aria-hidden"],
+      });
+    }
     if (!resources) {
       const { signal } = lifetime;
       document.addEventListener("visibilitychange", refresh, { signal });
@@ -317,8 +322,13 @@ function portrait(stage, id, prop, ready, sceneGL) {
       figure.classList.contains("entering")
     )
       return null;
-    const pose = mesh({ ...sample(current, now), now }, figure);
+    const stance = figure.dataset.traversing ? null : standing;
+    const pose = mesh(
+      { ...sample(current, now, stance, figure.dataset.facing), now },
+      figure,
+    );
     if (!pose) return null;
+    if (!figure.dataset.shoreModel) figure.dataset.shoreModel = id;
     if (figure.querySelector('.portrait-held-item:not([data-item="lamp"])'))
       grip(pose[0], pose[1], figure.clientHeight);
     return pose[2];
@@ -356,9 +366,13 @@ export function createShoreActors(stage, ready, gl) {
       gl.enable(gl.DEPTH_TEST);
       gl.depthMask(true);
       gl.depthFunc(gl.LESS);
-      for (const draw of draws) draw(scene, mirror);
-      gl.bindTexture(gl.TEXTURE_2D, null);
-      gl.useProgram(null);
+      try {
+        for (const draw of draws) draw(scene, mirror);
+      } finally {
+        gl.bindVertexArray(null);
+        gl.bindTexture(gl.TEXTURE_2D, null);
+        gl.useProgram(null);
+      }
     },
     update(state) {
       for (const layer of layers) layer.update(state);
