@@ -119,7 +119,7 @@ function blendFrames(figure, state, outgoing, hands, request, mirrored) {
     state.image.animate([{ opacity: 0 }, { opacity: 1 }], options),
   ];
   const held = figure.querySelector(".portrait-held-item");
-  if (held && hands) {
+  if (held && hands && !figure.querySelector(".greek-model")) {
     animations.push(
       held.animate(
         [

@@ -3,19 +3,30 @@ import { people } from "./rules.mjs";
 import { stageModelAllowed } from "./greek-stage-policy.mjs";
 
 const key = "cosyworld.greek-stage";
+const originals = new Map(travellers.avatars.map((a) => [a.id, a.image]));
+originals.set("moth", "assets/moth.png");
+function portraitFor(actor) {
+  if (actor.id === "keeper")
+    return actor.facing === "right"
+      ? "assets/keeper-right.png"
+      : "assets/keeper.png";
+  if (actor.id.startsWith("greek-") || actor.id.startsWith("elysium-"))
+    return people[actor.id]?.portrait;
+  return originals.get(actor.id);
+}
 
 export function greekStage(stage, reduced) {
   const button = document.getElementById("greek-stage-toggle");
-  let enabled = false,
+  let enabled = true,
     renderer,
     loading,
     current = [];
   try {
-    enabled = localStorage.getItem(key) === "3d";
+    enabled = localStorage.getItem(key) !== "illustrated";
   } catch {}
   function sync() {
     button.setAttribute("aria-pressed", String(enabled));
-    button.textContent = "Greek cast: " + (enabled ? "3D" : "illustrated");
+    button.textContent = "Stage cast: " + (enabled ? "anime" : "illustrated");
     const visible = enabled ? current : [];
     if (renderer) renderer.show(visible);
     else if (visible.length && !loading) {
@@ -29,7 +40,7 @@ export function greekStage(stage, reduced) {
         .catch(() => {
           enabled = false;
           button.setAttribute("aria-pressed", "false");
-          button.textContent = "Greek cast: 3D unavailable";
+          button.textContent = "Stage cast: 3D unavailable";
         })
         .finally(() => {
           loading = null;
@@ -47,10 +58,10 @@ export function greekStage(stage, reduced) {
   return (entries, scene) => {
     current = entries
       .filter(({ actor, state }) => {
-        const portrait = actor.id.startsWith("greek-")
-          ? people[actor.id]?.portrait
-          : travellers.avatars.find((item) => item.id === actor.id)?.image;
-        return stageModelAllowed(actor, portrait, { ...scene, ...state });
+        return stageModelAllowed(actor, portraitFor(actor), {
+          ...scene,
+          ...state,
+        });
       })
       .slice(0, 4);
     sync();

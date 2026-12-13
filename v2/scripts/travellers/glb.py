@@ -4,6 +4,7 @@ import json
 import struct
 
 import numpy as np
+from finery import pieces
 
 
 class Pattern:
@@ -52,8 +53,8 @@ class Pattern:
     def save(self, file, name, recipe):
         doc = self.doc
         doc["asset"]["generator"] = "CosyWorld Traveller 2"
-        if recipe and recipe.get("version") == 3:
-            doc["asset"]["generator"] = "CosyWorld Traveller 3"
+        if recipe and recipe.get("version") in (3, 4):
+            doc["asset"]["generator"] = f"CosyWorld Traveller {recipe['version']}"
         doc["scenes"][0]["name"] = name
         self.mesh["name"] = name
         if recipe is not None:
@@ -62,6 +63,8 @@ class Pattern:
                 "appearance": recipe,
                 "framing": self.mesh["extras"]["framing"],
             }
+        if recipe and "palette" in recipe:
+            self.mesh["extras"]["pieces"] = pieces(recipe)
         next(node for node in doc["nodes"] if node.get("skin") == 0)["name"] = name
         for mat in doc["materials"][:2]:
             mat["name"] = mat["name"].replace("Vale", name)
@@ -124,6 +127,11 @@ class Panel:
         self.keep = np.ones(len(self.p), bool)
         self.indices = pattern.access[self.part["indices"]]
         self.faces = pattern.array(self.indices, "<H").copy()
+        # Vale also supplies the base pattern. Discard his appended finish
+        # before deriving any new model, including a repeat bake of Vale.
+        if index == 0 and "baseVertices" in pattern.mesh["extras"]:
+            end = pattern.mesh["extras"]["baseVertices"]
+            self.keep[end:] = False
 
     def section(self, name):
         return slice(*self.sections[name])

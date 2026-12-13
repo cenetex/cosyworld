@@ -10,6 +10,8 @@ import {
   humanPresent,
 } from "../human-cast.mjs";
 import { resentment, valueOf } from "../motives.mjs";
+import { toldWant } from "../talk-quest.mjs";
+import { hostile } from "./factions.mjs";
 import { firstLoafIntent } from "./first-loaf.mjs";
 import { nextStop } from "./shared-walk.mjs";
 import { grievancePlay } from "./grievance-response.mjs";
@@ -284,6 +286,12 @@ function readPlan(s, actor, canExecute) {
   if (awayAvatar(s, actor) && !standoffFor(s, actor)) return awayPlan(s, actor);
   const actions = plannedActions(s, actor);
   const selected = wantPlan(s, actor, actions);
+  const handoff = social && hook.socialHandoff === true && !hook.shadow &&
+    !controlledByHuman(s, actor) && !awayAvatar(s, actor) && !standoffFor(s, actor) &&
+    !(s.peaceUntil[actor] > s.turn) && (!hook.filter || hook.filter(s, actor)) &&
+    ["wait", "move"].includes(selected.action.kind) &&
+    optionalHandoff(s, actor, actions, canExecute);
+  if (handoff) return { action: handoff };
   if (levelReturnHome(s, actor)) return selected;
   if (s.motives?.grievances[actor]?.length && !standoffFor(s, actor)) {
     const reply = grievancePlay(s, actor, selected.action, actions);
@@ -327,6 +335,22 @@ function readPlan(s, actor, canExecute) {
     } : null,
     canExecute,
   );
+}
+function optionalHandoff(s, actor, actions, canExecute) {
+  const recent = (s.log || []).filter((e) => e.kind === "action" && e.accepted === true && s.turn - e.turn <= 12);
+  return actions.find((a) => {
+    if (a.kind !== "give" || !a.item || !a.target || (canExecute && !canExecute(a))) return false;
+    if (priorRefusal(s, actor, a) || needed(s, actor, a.item) || keepReason(s, actor, a.item) ||
+        heldCrown(s, actor, a.item) || crownCarried(s, actor, a.item) || isProtectedItem(s, a.item) ||
+        hostile(s, actor, a.target) || resentment(s, actor, a.target) || !toldWant(s, actor, a.target)) return false;
+    const tw = s.actors[a.target]?.want;
+    if (tw?.kind !== "item" || !matchesWantedItem(tw, a.item) || !expects(s, a)) return false;
+    return !recent.some((e) =>
+      (e.verb === "give" && e.actorId === a.target && e.targetId === actor && e.itemId === a.item) ||
+      (e.verb === "ask" && e.actorId === actor && e.targetId === a.target && e.itemId === a.item) ||
+      (e.verb === "trade" && ((e.actorId === actor && e.targetId === a.target && e.receiveId === a.item) ||
+        (e.actorId === a.target && e.targetId === actor && e.itemId === a.item))));
+  }) || null;
 }
 function optionalTrip(s, actor, want, actions) {
   const to = want.step.at;

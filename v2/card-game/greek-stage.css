@@ -1,3 +1,23 @@
+.portrait[data-shore-model] .greek-model,
+.portrait-body:has(> .greek-model) > .pip-keyframe {
+  display: none;
+}
+#stage:not([data-combat="true"])
+  .portrait:not([data-combat-art], [data-shore-model])
+  .portrait-body {
+  &:has(> .greek-model) > .portrait-held-item {
+    z-index: 1;
+    left: var(--ink-x, var(--hand-x));
+    top: var(--ink-y, var(--hand-y));
+    translate: none;
+    transform: translate(-50%, -18%);
+    width: 23%;
+  }
+  &:has(> .greek-model[data-lamp]) > .portrait-held-item[data-item="lamp"] {
+    transform: translate(-50%, -50%);
+    opacity: 0;
+  }
+}
 .greek-model {
   position: absolute;
   inset: 0;
@@ -16,4 +36,55 @@
   .portrait-body:has(> .greek-model)
   > img {
   opacity: 1;
+}
+
+dialog.ismene-scene {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #12172b;
+  overflow: hidden;
+  isolation: isolate;
+  & > img, & canvas, &::before, &::after {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  & > img { object-fit: cover; z-index: -2; filter: saturate(.72); }
+  &::before {
+    content: "";
+    z-index: -1;
+    background: radial-gradient(ellipse at 50% 40%, #693b2799, #10152ac9 60%, #060818f7);
+  }
+  &[data-phase="seer"]::before { background: radial-gradient(ellipse at 50% 40%, #155677aa, #0a1527ca 60%, #060818f7); }
+  &::after { content: ""; background: linear-gradient(#0509167a, transparent 22%, transparent 53%, #070b19e8 83%, #060917); }
+  & button {
+    position: absolute;
+    z-index: 2;
+    top: max(14px, env(safe-area-inset-top));
+    right: max(18px, env(safe-area-inset-right));
+    padding: 7px 19px;
+    border: 1px solid #f4d8a762;
+    border-radius: 24px;
+    background: #080d1bc7;
+    color: #ffe5b6;
+  }
+  & div {
+    position: absolute;
+    z-index: 1;
+    width: 100%;
+    padding: 0 18px;
+    bottom: max(9%, env(safe-area-inset-bottom));
+    text-align: center;
+    text-shadow: 0 2px 12px #050815;
+  }
+  & h2 { font: 400 clamp(30px, 6.6vmin, 68px)/1.1 Georgia, serif; color: #ffdc9a; }
+  & h2::before, & h2::after { content: "✦"; display: inline-block; font: 35% Georgia; vertical-align: middle; margin: 0 1.2em; }
+  & p { font: italic clamp(17px, 2.8vmin, 30px)/1.35 Georgia, serif; margin: .5em auto 0; color: #fff2dc; }
 }

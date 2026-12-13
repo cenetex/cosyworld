@@ -46,7 +46,18 @@ try {
       0,
     );
   }
+  async function inspectWardrobe() {
+    await click("#inspect");
+    assert.equal(
+      await page.locator("#wearer").textContent(),
+      await page.locator("h1").textContent(),
+    );
+    assert.ok((await page.locator("#wardrobe li[data-tier]").count()) >= 3);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator("#wardrobe").isVisible(), false);
+  }
   await loaded();
+  await inspectWardrobe();
   await click("#play");
   assert.equal(
     await page.locator("#painted").getAttribute("aria-pressed"),
@@ -143,6 +154,7 @@ try {
   await click(".greek-link");
   await loaded();
   assert.equal(await page.locator("nav select option").count(), 110);
+  await inspectWardrobe();
   assert.equal(await page.locator("h1").innerText(), "Antigone");
   await click("#group");
   await loaded();

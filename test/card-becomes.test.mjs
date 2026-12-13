@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, legalActions, play, validateWorld, wantAPI } from "../v2/card-game/world.mjs";
+import { witnessedChange } from "../v2/card-game/ismene-scene.mjs";
 import { entityActive } from "../v2/card-game/pack-registry.mjs";
 import { rankOf } from "../v2/card-game/level-tiers.mjs";
 import { nameOf } from "../v2/card-game/world/catalog.mjs";
@@ -46,6 +47,41 @@ describe("a form that becomes another person", () => {
     settleForms(s, () => {});
     expect(figures(s)).toEqual([tiresias]);
     expect(s.became).toEqual({ [ismene]: tiresias });
+  });
+
+  it("saves the help earned by walking level VII Ismene to the forecourt", () => {
+    const s = world();
+    const street = "greek-cadmea-street", court = "greek-oedipus-court";
+    s.crossings["pond-greek-harbor"].discovered = true;
+    s.actors.vale.place = street;
+    s.actors.vale.arcana = { proved: [], did: [], questCount: 1, readings: 0 };
+    s.actors["greek-creon"].place = court;
+    Object.assign(s.actors[ismene], { place: street, lastTalk: 0, level: rankOf(7), xp: rankXp(rankOf(7)), heldItem: token });
+    s.actors[ismene].trust.vale = 2;
+    s.items[token].holder = ismene;
+    const act = (state, kind, destination) => play(state, legalActions(state).find(a =>
+      a.kind === kind && a.target === ismene && a.destination === destination)).state;
+    const helping = decodeSave(encodeSave(act(act(s, "talk"), "assist")));
+    expect(helping.actors.vale.levelQuest.assist.source).toBe(ismene);
+    const after = decodeSave(encodeSave(act(helping, "accompany", court)));
+    expect(after.became).toEqual({ [ismene]: tiresias });
+    expect(after.items[token].holder).toBe(oedipus);
+    const { receipts, earned } = after.actors.vale.levelQuest;
+    expect(receipts).toHaveLength(1);
+    expect(receipts[0]).toMatchObject({ source: tiresias, want: { from: "quest:from:" + tiresias, target: tiresias } });
+    expect(earned).toEqual([receipts[0].terms]);
+    expect(after.log.every(e => !e.wantKey?.includes(ismene))).toBe(true);
+    const visible = () => false;
+    expect(witnessedChange(helping, after, visible)).toMatchObject({ gift: true, seer: tiresias, court: true });
+    expect(witnessedChange(helping, after, id => id === token).gift).toBe(false);
+    expect(witnessedChange(helping, after, id => id === ismene)).toBeNull();
+    expect(witnessedChange(after, after, visible)).toBeNull();
+    const absent = structuredClone(helping);
+    absent.actors.vale.place = "pond";
+    expect(witnessedChange(absent, after, visible)).toBeNull();
+    expect(after.actors.vale.arcana.questCount).toBe(2);
+    expect(after.actors.vale.recall).toContain("quest:greek-tiresias:greek-household-token");
+    expect(unbecome(after).actors.vale.levelQuest.receipts[0].want.from).toBe("quest:from:" + ismene);
   });
 
   it("keeps her talks in order under his name", () => {

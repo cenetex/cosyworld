@@ -93,7 +93,38 @@
         <button id="group" aria-pressed="false">Group</button>
       </div>
       <output>Opening the studio…</output>
+      <button id="inspect" popovertarget="wardrobe" hidden>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+        >
+          <path d="M3 9 8 4h8l5 5-9 12L3 9ZM3 9h18M8 4l1 5 3 12 3-12 1-5" />
+        </svg>
+        Wardrobe
+      </button>
     </main>
+    <dialog id="wardrobe" popover aria-labelledby="wearer">
+      <button
+        popovertarget="wardrobe"
+        popovertargetaction="hide"
+        aria-label="Close wardrobe"
+      >
+        ×
+      </button>
+      <strong>Wardrobe</strong>
+      <h3 id="wearer"></h3>
+      <ul></ul>
+      <dl>
+        <dt>Piece rarity</dt>
+        <dd>Common · Uncommon · Rare · Epic · Legendary</dd>
+      </dl>
+    </dialog>
     <footer>
       <button id="residents" hidden>Residents</button>
       <nav aria-label="Travellers"></nav>

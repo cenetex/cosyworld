@@ -2,6 +2,7 @@ import {
   currentActor,
   humanAvatar,
 } from "../human-cast.mjs";
+import { learnedActionSignal } from "../learning.mjs";
 import { levelReady, levelTier } from "../level-tiers.mjs";
 import { keepReason } from "../life.mjs";
 import { resentment, valueOf } from "../motives.mjs";
@@ -467,12 +468,31 @@ function buildActorContext(s, actor) {
   }
 
   const recentSet = new Set();
+  const recentReceived = new Set();
+  const recentGave = new Set();
   const log = s.log || [];
   for (let i = log.length - 1; i >= 0; i--) {
     const e = log[i];
-    if (s.turn - e.turn > 4) break;
-    if (e.kind === "action" && e.actorId === actor) {
+    if (s.turn - e.turn > 12) break;
+    if (e.kind !== "action") continue;
+    if (s.turn - e.turn <= 4 && e.actorId === actor) {
       recentSet.add(`${e.verb}:${e.targetId ?? ""}:${e.itemId ?? ""}`);
+    }
+    if (e.accepted !== true) continue;
+    if (e.verb === "give") {
+      if (e.actorId === actor && e.targetId && e.itemId) recentGave.add(`${e.targetId}:${e.itemId}`);
+      else if (e.targetId === actor && e.actorId && e.itemId) recentReceived.add(`${e.actorId}:${e.itemId}`);
+    } else if (e.verb === "ask") {
+      if (e.actorId === actor && e.targetId && e.itemId) recentReceived.add(`${e.targetId}:${e.itemId}`);
+      else if (e.targetId === actor && e.actorId && e.itemId) recentGave.add(`${e.actorId}:${e.itemId}`);
+    } else if (e.verb === "trade") {
+      if (e.actorId === actor && e.targetId) {
+        if (e.itemId) recentGave.add(`${e.targetId}:${e.itemId}`);
+        if (e.receiveId) recentReceived.add(`${e.targetId}:${e.receiveId}`);
+      } else if (e.targetId === actor && e.actorId) {
+        if (e.itemId) recentReceived.add(`${e.actorId}:${e.itemId}`);
+        if (e.receiveId) recentGave.add(`${e.actorId}:${e.receiveId}`);
+      }
     }
   }
 
@@ -561,6 +581,8 @@ function buildActorContext(s, actor) {
     roomPeers,
     guardHere,
     recentSet,
+    recentReceived,
+    recentGave,
     guardSet,
     isGuard,
     myFaction,
@@ -691,6 +713,15 @@ export function extractActionFeatures(s, actor, action, ctx, out = new Int8Array
   ) {
     social -= 64;
   }
+  if (
+    targetActor &&
+    (((kind === "give" || kind === "trade") && action.item && ctx.recentReceived.has(`${targetActor}:${action.item}`)) ||
+      (kind === "ask" && action.item && ctx.recentGave.has(`${targetActor}:${action.item}`)) ||
+      (kind === "trade" && action.receive && ctx.recentGave.has(`${targetActor}:${action.receive}`)))
+  ) {
+    social -= 96;
+  }
+  social += learnedActionSignal(s, actor, action);
   out[34] = clamp8(social);
 
   const isAlly = Boolean(targetActor && ctx.myMembers?.has(targetActor));

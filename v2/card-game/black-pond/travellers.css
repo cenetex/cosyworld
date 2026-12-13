@@ -169,3 +169,69 @@ header a.greek-link {margin-right:auto}
 header:has(.greek-link:not([hidden])) aside {margin-right:auto}
 @media(max-width:860px){head:has(#resident-list) + body:not(.greek) header a:first-child {display:none}}
 @media(max-width:550px) and (min-aspect-ratio:1/1){.greek-link{display:none}}
+
+#inspect {
+  pointer-events:auto;
+  font:600 14px system-ui;
+  letter-spacing:.025em;
+  background:#071b27ba;
+  color:#ffdc9a;
+  border-radius:24px;
+  padding:0 17px;
+  margin-top:16px;
+}
+#inspect svg {vertical-align:middle; margin:-3px 6px 0 0}
+#inspect:hover {color:#fff0c9; border-color:currentColor}
+:is(.grouped,.comparison) #inspect {display:none}
+#wardrobe {
+  position:fixed;
+  inset:0 auto 0 6vw;
+  margin:auto 0;
+  padding:22px clamp(14px,2vw,28px);
+  width:min(418px,94vw);
+  max-height:86dvh;
+  overscroll-behavior:contain;
+  border:1px solid #efc5769e;
+  border-radius:14px;
+  background:linear-gradient(135deg,#163540,#0b202e 58%,#0a1a26);
+  color:#fff1d7;
+  box-shadow:0 16px 60px #0008, inset 0 0 0 5px #e2bc7010;
+}
+#wardrobe::backdrop {background:linear-gradient(90deg,#04131cc9,transparent 65%)}
+#wardrobe button {float:right; background:none; border-radius:50%; font:24px Georgia; width:42px; padding:0}
+#wardrobe button:hover {background:#ffe3ae}
+#wardrobe strong, #wardrobe dt {font:600 11px system-ui; letter-spacing:.19em; text-transform:uppercase; color:#f3c47c}
+#wardrobe h3 {font:normal clamp(24px,3vw,36px)/1.1 Georgia; margin:5px 0 16px; overflow-wrap:anywhere}
+#wardrobe ul {margin:0; padding:0}
+#wardrobe li {--gem:#c4d2db; display:grid; align-items:center; gap:8px; grid-template-columns:62px 1fr auto; border-top:1px solid #adc4c62e; padding:11px 0; font:17px Georgia}
+#wardrobe li[data-tier=uncommon] {--gem:#8cddb7}
+#wardrobe li[data-tier=rare] {--gem:#83caff}
+#wardrobe li[data-tier=epic] {--gem:#d8acff}
+#wardrobe li[data-tier=legendary] {--gem:#ffce73}
+#wardrobe li span:first-child {font:12px system-ui; color:#adbfca}
+#wardrobe li span:last-child {font:600 12px system-ui; color:var(--gem); text-transform:capitalize}
+#wardrobe li span:last-child::before {content:""; display:inline-block; width:7px; height:7px; margin:0 7px 1px 0; transform:rotate(45deg); background:linear-gradient(135deg,white,var(--gem) 45%,#0003 50%),var(--gem)}
+#wardrobe dl {margin:6px 0 0; border-top:1px solid #efc57666; padding-top:16px}
+#wardrobe dd {margin:6px 0 0; color:#c8d7da; font:13px/1.5 system-ui}
+@media(max-aspect-ratio:1/1) {
+  #inspect {position:fixed; bottom:calc(max(2vh,env(safe-area-inset-bottom)) + 145px); left:3vw; min-height:36px; font-size:12px; padding:0 12px}
+  .greek #inspect {bottom:calc(max(2vh,env(safe-area-inset-bottom)) + 110px)}
+  #wardrobe {inset:0; margin:auto}
+  #wardrobe::backdrop {background:#04131c85}
+}
+@media(max-width:390px) {
+  #wardrobe li {grid-template-columns:54px 1fr auto; font-size:15px; gap:5px}
+  #wardrobe li span:first-child, #wardrobe li span:last-child {font-size:11px}
+}
+@media(max-height:550px) {
+  #inspect {margin-top:8px; min-height:34px}
+  #wardrobe {max-height:94dvh}
+}
+
+body:has(#wardrobe:popover-open) main {opacity:0}
+@media(max-height:690px) {
+  #wardrobe {padding-block:14px}
+  #wardrobe li {padding-block:7px}
+  #wardrobe dl {padding-top:9px}
+  #wardrobe dd {font-size:12px}
+}

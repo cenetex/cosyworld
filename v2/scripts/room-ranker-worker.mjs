@@ -225,7 +225,7 @@ function evalRollout({
   }));
   if (s.turn !== turns) failedCheck ??= `incomplete rollout: ${s.turn}/${turns}`;
   const { verbs, acceptedDeals, usefulDeals, reversals, voyages } = all.summary();
-  const { verbs: targetVerbs, usefulDeals: targetDeals } = target.summary();
+  const { verbs: targetVerbs, usefulDeals: targetDeals, reversals: targetReversals } = target.summary();
   const targetTotalActs = Object.values(targetVerbs).reduce((sum, n) => sum + n, 0);
   const targetNonWait = targetTotalActs - (targetVerbs.wait || 0) - (targetVerbs.sleep || 0);
   const targetIntercepts = targetVerbs.intercept || 0;
@@ -356,16 +356,21 @@ function evalRollout({
     (targetBrain === "uncrowned" ? 2500 : targetBrain === "crowned" ? 900 : 800) * crownedDelta +
     (targetBrain === "uncrowned" ? 600 : targetBrain === "crowned" ? 350 : 250) *
       (targetBrain === "all" ? gateOpens : targetGateOpens);
-  const wantBonus = targetBrain !== "all" ? 40 * targetWantsMet : 0;
+  const wantBonus =
+    (targetBrain === "all" ? 50 : 40) * (targetBrain === "all" ? wantsMet : targetWantsMet);
   const breadthBonus =
     (targetBrain === "all" ? 80 : 110) * (targetBrain === "all" ? actedActors : targetActedActors);
   const dealBonus =
     (targetBrain === "all" ? 80 : 130) *
     (targetBrain === "all" ? usefulDeals : targetDeals);
+  const reversalPenalty =
+    (targetBrain === "all" ? 120 : 160) *
+    (targetBrain === "all" ? reversals : targetReversals);
   const voyageBonus = targetBrain === "natural" || targetBrain === "all" ? 90 * voyages : 0;
   const dramaBonus = (fatesAwake(s) ? 600 : 0) + 120 * fatesDelivered;
+  const netTransfers = Math.max(0, itemTransfers - reversals * 2);
   const askChurnPenalty =
-    6 * Math.max(0, ((targetBrain === "all" ? verbs : targetVerbs).ask || 0) - itemTransfers * 1.5);
+    6 * Math.max(0, ((targetBrain === "all" ? verbs : targetVerbs).ask || 0) - netTransfers * 1.5);
 
   const fitness =
     failedCheck
@@ -380,6 +385,7 @@ function evalRollout({
           voyageBonus +
           dramaBonus -
           askChurnPenalty -
+          reversalPenalty -
           friendlyPenalty) *
           turnScale -
         collapsePenalty -

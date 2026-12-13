@@ -32,7 +32,8 @@ function grip(figure, item) {
   const box = prop.getBoundingClientRect();
   if (box.width && box.height)
     return {
-      prop, body: figure.getBoundingClientRect(), flip: figure.dataset.flip,
+      prop, body: figure.getBoundingClientRect(),
+      flip: figure.querySelector(".greek-model") ? null : figure.dataset.flip,
       x: box.left + box.width / 2,
       y: box.top + box.height / 2,
       size: box.width,
@@ -98,7 +99,7 @@ function pass(from, to, giver, receiver) {
     if (elapsed < duration * 0.79) {
       motion.currentTime = duration * 0.95;
       const hand = to.prop.getBoundingClientRect(), body = giver.getBoundingClientRect();
-      const x = giver.dataset.flip === from.flip ? gripX : 1 - gripX;
+      const x = from.flip === null || giver.dataset.flip === from.flip ? gripX : 1 - gripX;
       motion.effect.setKeyframes(arc(
         body.left + x * body.width - hand.left - hand.width / 2,
         body.top + gripY * body.height - hand.top - hand.height / 2,

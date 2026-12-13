@@ -14,7 +14,7 @@ def age_factor(recipe):
 
 
 def base_warp(recipe):
-    if recipe.get("version") == 3:
+    if recipe.get("version") in (3, 4):
         return sculptor(recipe)
     width, length, jaw, smile, tilt = recipe["face"]
 

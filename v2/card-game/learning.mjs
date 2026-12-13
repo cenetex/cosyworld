@@ -4,6 +4,7 @@ import {
   beginLearning as prepare,
   finishLearning,
   learnedPlan,
+  learnedSignal,
   trialFacts,
   validTrial,
   TRIAL_LIMIT,
@@ -51,6 +52,10 @@ export function recordLearning(world, action, prepared, event) {
 }
 export function reconsiderPlan(world, actor, selected, actions, social, canExecute) {
   return learnedPlan(world, actor, selected, actions, requestConditions, social, canExecute);
+}
+export function learnedActionSignal(world, actor, action) {
+  if (world.motives?.version !== 1) return 0;
+  return learnedSignal(world, actor, action, requestConditions);
 }
 
 export function learningFacts(world, actor, nameOf) {

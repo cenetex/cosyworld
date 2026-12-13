@@ -1,3 +1,4 @@
+import { showChange } from "./ismene-scene.mjs";
 import { travelMs } from "./shore-route.mjs";
 import { createCombatView } from "./combat-view.mjs";
 import { settle } from "./figure-settle.mjs";
@@ -41,6 +42,7 @@ export function createCombatTravel({
   getTrip,
   clearSwapFrom,
   clearRenderedCast,
+  uncover,
 }) {
   // Standoff beats play over the scene the player saw before the play. The new
   // world is drawn only after the last beat (and any loss screen) is done.
@@ -136,7 +138,31 @@ export function createCombatTravel({
     TRAVEL_WAIT = 4000;
   let travelShown = Promise.resolve(),
     revealTravel = () => {};
+  let changing;
+  async function presentChange(change, landed) {
+    const mine = bumpTrip();
+    changing = new AbortController();
+    travelShown = new Promise(resolve => { revealTravel = resolve; });
+    setCovering(true);
+    syncHandDrop();
+    stage.setAttribute("data-transforming", "");
+    try {
+      uncover(change.seer, { batch: true, fade: false });
+      await showChange(change, backdrop, reducedMotion, sfx, changing.signal);
+    } catch (error) {
+      console.warn("Could not present the transformation", error);
+    } finally {
+      stage.removeAttribute("data-transforming");
+      if (mine === getTrip()) {
+        changing = null;
+        setCovering(false);
+        revealTravel();
+        landed();
+      }
+    }
+  }
   function cancelTravel() {
+    changing?.abort();
     endCombat();
     bumpTrip();
     clearSwapFrom();
@@ -258,6 +284,7 @@ export function createCombatTravel({
     getTravelShown: () => travelShown,
     endCombat,
     presentCombat,
+    presentChange,
     cancelTravel,
     travel,
     showItemView,
