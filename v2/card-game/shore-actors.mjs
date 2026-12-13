@@ -117,7 +117,8 @@ function sample(current, now, combat, toward) {
   };
 }
 
-function portrait(stage, id, prop, ready, sceneGL) {
+function portrait(stage, id, prop, ready, sceneGL, rigReady) {
+  let viewer, shotStart;
   let figure, canvas, gl, draw, observer, current;
   let resources, mesh, loading, deadline, delayed;
   let cue, standing, company, leaving, lampInScene, hiddenCloth;
@@ -135,6 +136,8 @@ function portrait(stage, id, prop, ready, sceneGL) {
     hiddenCloth?.style.removeProperty("opacity");
     hiddenCloth = null;
     if (figure) {
+      delete figure.dataset.shoreDuel;
+      shotStart = null;
       delete figure.dataset.shoreModel;
       delete figure.dataset.shorePending;
     }
@@ -189,7 +192,9 @@ function portrait(stage, id, prop, ready, sceneGL) {
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
       if (!w || !h) return;
-      const scale = Math.min(devicePixelRatio || 1, 2, 1000 / Math.max(w, h));
+      const close = figure.dataset.shoreDuel === "near";
+      const scale = Math.min((devicePixelRatio || 1) * (close ? 1.85 : 1), 2,
+        (close ? 1440 : 1000) / Math.max(w, h));
       const width = Math.round(scale * w),
         height = Math.round(scale * h);
       if (width !== canvas.width || height !== canvas.height) {
@@ -200,10 +205,15 @@ function portrait(stage, id, prop, ready, sceneGL) {
       const interval = 1000 / 24;
       if (figure.dataset.traversing || !last || now - last >= interval) {
         const combat = sampleJoints(cue, now) ?? standing;
-        const [dx, y] = draw({
-          ...sample(current, now, combat, figure.dataset.facing),
-          now,
-        });
+        const pose = sample(current, now, combat, figure.dataset.facing);
+        const role = figure.dataset.shoreDuel;
+        if (role) {
+          const t = current.reduced ? 1 : Math.min(1, Math.max(0, (now - shotStart) / 310));
+          const sign = figure.dataset.facing === "left" ? -1 : 1;
+          const angle = role === "near" ? 2.58 : 0.51;
+          pose.turn = sign * (1.12 + (angle - 1.12) * t * t * (3 - 2 * t));
+        }
+        const [dx, y] = draw({ ...pose, now });
         grip(dx, y, h);
         if (!last && (gl.isContextLost() || gl.getError() !== gl.NO_ERROR))
           return dispose();
@@ -285,6 +295,17 @@ function portrait(stage, id, prop, ready, sceneGL) {
 
   function standoff({ detail }) {
     if (!current) return;
+    if (!detail || detail.phase === "telegraph") {
+      const pair = detail?.beat.front;
+      if (!company && pair?.length === 2 && pair.includes(viewer) && pair.includes(id) &&
+          Object.keys(detail.beat.resolve ?? {}).length === 2 && pair.every(rigReady)) {
+        shotStart ??= performance.now();
+        figure.dataset.shoreDuel = viewer === id ? "near" : "far";
+      } else {
+        shotStart = null;
+        delete figure.dataset.shoreDuel;
+      }
+    }
     if (!detail) {
       if (!cue && !standing && !figure.querySelector(":scope > .combat-pips"))
         return;
@@ -344,6 +365,7 @@ function portrait(stage, id, prop, ready, sceneGL) {
       });
     }
     company = state.company;
+    viewer = state.traveler;
     leaving = actor.leaving;
     lampInScene = state.actors.some((a) => a.lamp);
     if (company && !mesh && !delayed) figure.dataset.shorePending = "";
@@ -407,6 +429,7 @@ export function createShoreActors(stage, ready, gl) {
     throw error;
   }));
   const layers = new Map();
+  const rigReady = id => layers.get(id)?.ready() ?? false;
   let company = false;
   const changes = new MutationObserver(() => {
     for (const layer of layers.values()) layer.refresh();
@@ -419,7 +442,7 @@ export function createShoreActors(stage, ready, gl) {
   let draws = [],
     scene;
   return {
-    hasModel: id => layers.get(id)?.ready() ?? false,
+    hasModel: rigReady,
     step(now, lighting) {
       scene = lighting;
       draws = !company && stage.hasAttribute("data-combat")
@@ -452,7 +475,7 @@ export function createShoreActors(stage, ready, gl) {
       for (const { id } of state?.actors ?? []) {
         if (!sceneRig(id, company)) continue;
         active.add(id);
-        if (!layers.has(id)) layers.set(id, portrait(stage, id, prop, ready, gl));
+        if (!layers.has(id)) layers.set(id, portrait(stage, id, prop, ready, gl, rigReady));
       }
       for (const [id, layer] of layers) {
         if (greek(id) && !active.has(id)) {
