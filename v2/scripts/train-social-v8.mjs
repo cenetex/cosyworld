@@ -28,7 +28,7 @@ function collectBatch({ split, index, count }) {
   const cases = [...curriculum(split), ...crowdCases(split)];
   return cases.flatMap((f, i) => {
     const rivals = f.family === "allocation" ? Object.keys(archives) : [split === "train" ? Object.keys(archives)[i % 3] : "rules"];
-    return rivals.flatMap((r, j) => (i + j * cases.length) % count === index ? [encodeReplayV8(f, replayV7(f, r))] : []);
+    return rivals.flatMap((r, j) => (i + j * cases.length) % count === index ? [encodeReplayV8(f, replayV7(f, r, split))] : []);
   });
 }
 

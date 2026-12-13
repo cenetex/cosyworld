@@ -170,6 +170,7 @@ try {
     assert(reflection>100,id+" reflects below the waterline");
   }
   assert.equal(await stage.getAttribute("data-shore"), "pond");
+  assert.equal(await stage.locator("[data-ink-pond]").count(), 0, "only the travelling Pond camera is mounted");
   assert.equal(loads, 2);
   assert.equal(
     await gpu.evaluate((canvas) => {

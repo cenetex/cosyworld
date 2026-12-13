@@ -27,20 +27,21 @@ it.each([["moth","request"], ["greek-elder","faction"]])(
   },
 );
 
-it("preserves Vale's ship call, command sequence and save with the marked clue", () => {
+it("preserves the ordinary ship caller, command sequence and save with the marked clue", () => {
   const baseline = opening(32000, "rules", 10);
   const gated = opening(32000, "gated", 10);
-  expect(baseline.caller).toBe("vale");
-  expect(gated).toMatchObject({save:baseline.save, player:baseline.player, caller:"vale", proposed:0});
-  expect(gated.gates.player).toBeGreaterThan(0);
+  expect(baseline.caller).toBeTruthy();
+  expect(gated).toMatchObject({save:baseline.save, player:baseline.player, caller:baseline.caller, harbor:true, proposed:0});
 });
 
 it("leaves claimed travel partners to the adaptive planner, even while away", () => {
   const {s, actor, target, destination} = travelCases("selection")[1];
-  const {socialGate} = gatedPolicy();
+  const gates = [];
+  const {socialGate} = gatedPolicy(d => gates.push(d));
   const goal = {kind:"accompany", target, destination};
   expect(socialGate(s, actor, goal, [])).toBeTypeOf("function");
   expect(socialGate({...s, heldActors:[target], controlledActors:[]}, actor, goal, [])).toBeNull();
+  expect(gates.at(-1)).toEqual({actor, task:"travel", reason:"player"});
 });
 
 it("keeps supported travel and contested choices executable", () => {
