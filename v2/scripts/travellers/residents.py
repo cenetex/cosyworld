@@ -6,8 +6,8 @@ import re
 from hashlib import sha256
 from pathlib import Path
 
-from face_shapes import features
 from build import HERE, POND, compile_model
+from face_shapes import features
 
 # A version pins the ordered slot choices. These are compatible standing sets.
 OUTFITS = ("tails", "uniform", "vest", "short", "overalls")
@@ -25,7 +25,9 @@ def resident(recipes, pack, actor, version=2):
     if version not in (1, 2, 3):
         raise ValueError("Unknown traveller appearance version")
 
-    def pick(slot, items, source=min(version, 2)):
+    style_version = min(version, 2)
+
+    def pick(slot, items, source=style_version):
         key = json.dumps(
             [f"traveller-{source}", pack, actor, slot], separators=(",", ":")
         )
@@ -37,18 +39,21 @@ def resident(recipes, pack, actor, version=2):
     choices = [recipes[k] for k in sorted(recipes)]
     outfit = outfits[pick("coat", OUTFITS)]
     style = pick("hair", STYLES)
-    portrait = styles[style] if version == 1 else pick("portrait", choices)
     palette = pick("dye", choices)
     recipe = {**outfit, **{key: palette[key] for key in DYES}}
     recipe["hair"] = style
-    for key in ["face", "lid"]:
-        recipe[key] = portrait[key]
     for key in ["skin", "eyes", "hairColor"]:
         recipe[key] = pick(key, choices)[key]
-    recipe["face"] = [
-        round(v + pick(f"face-{i}", range(-20, 21)) * 0.001, 3)
-        for i, v in enumerate(recipe["face"])
-    ]
+    if version == 3:
+        # Keep V2 styling for the same pack and ID. Only face slots use new seeds.
+        recipe.update(features(lambda slot, items: pick(slot, items, version)))
+    else:
+        portrait = styles[style] if version == 1 else pick("portrait", choices)
+        recipe["lid"] = portrait["lid"]
+        recipe["face"] = [
+            round(v + pick(f"face-{i}", range(-20, 21)) * 0.001, 3)
+            for i, v in enumerate(portrait["face"])
+        ]
     recipe["details"] = [d for d in outfit["details"] if d not in HEADWEAR]
     if version == 1:
         recipe["details"] += [
@@ -65,9 +70,6 @@ def resident(recipes, pack, actor, version=2):
             item = pick(slot, options)
             if item:
                 recipe["details"].append(item)
-    # V3 changes facial geometry only. Keep V2 styling for the same pack and ID.
-    if version == 3:
-        recipe.update(features(lambda slot, items: pick(slot, items, version)))
     return recipe
 
 

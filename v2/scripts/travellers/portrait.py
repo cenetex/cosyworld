@@ -1,7 +1,8 @@
 from math import cos, pi, sin
 
-import hair_shapes
 import numpy as np
+
+import hair_shapes
 from face_shapes import bell, sculptor
 from geometry import local, rgb, rot, unit, world
 from hair_flow import BRAID_STRANDS, TAIL_LOCKS

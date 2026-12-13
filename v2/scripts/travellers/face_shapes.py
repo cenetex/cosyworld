@@ -104,13 +104,18 @@ def sculptor(recipe):
                 x * width * (1 + (jaw - 1) * lower + cheek * cheekbone)
                 + x * (wings * nose + (mouth_width - 1) * mouth)
                 + recipe["eyeSpacing"] * np.tanh(x) * eye,
-                y * height - drop * point
+                y * height
+                - drop * point
                 + ((recipe["lid"] - 1) * (y - 0.14) + slope * eye_x) * eye
                 + (raise_brow + arch * bell(eye_x, 1.42) + angle * eye_x) * brow
                 + lift * nose
                 + ((thickness - 1) * (y + 5.58) + corner * (abs(x) - 0.8)) * mouth,
-                z + (chin + projection) * point + cheek * 3 * cheekbone
-                + bridge * ridge + tip * nose + (thickness - 1) * mouth,
+                z
+                + (chin + projection) * point
+                + cheek * 3 * cheekbone
+                + bridge * ridge
+                + tip * nose
+                + (thickness - 1) * mouth,
             ]
         )
 
