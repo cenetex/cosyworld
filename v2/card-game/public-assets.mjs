@@ -32,6 +32,8 @@ const files = [
   "assets/black-pond/vale.glb",
   "assets/black-pond/cast/vale.glb",
   "assets/black-pond/cast/lamp.glb",
+  "assets/black-pond/cast/pip.glb",
+  "assets/black-pond/cast/keeper.glb",
   "blind-view.mjs",
   "bow-art.mjs",
   "pip-paperdoll.mjs",
