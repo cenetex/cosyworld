@@ -261,7 +261,7 @@ describe("deterministic room-card neural ranker and v2 ecosystem", () => {
       defender: "greek-adrastus",
       location: "greek-eleusis",
       item: null,
-      opened: s.turn,
+      opened: 1,
       answered: true,
       resolve: { "greek-temple-attendant": 4, "greek-adrastus": 1 },
       guarding: { "greek-temple-attendant": false, "greek-adrastus": false },
@@ -302,5 +302,25 @@ describe("deterministic room-card neural ranker and v2 ecosystem", () => {
     const picked = rankAction(s, "vale", [afterAsk, talk], w);
     expect(picked).toBeTruthy();
     expect(rankAction(decodeSave(encodeSave(s)), "vale", [afterAsk, talk], w).key).toBe(picked.key);
+  });
+
+  it("penalizes reversing a recent accepted exchange in ranker social_signal", () => {
+    let s = createWorld({ seed: 7 });
+    s.actors.keeper.place = "station";
+    s.actors.vale.place = "station";
+    s.items.bell.holder = "vale";
+    const give = legalActions(s, "vale").find((a) => a.kind === "give" && a.target === "keeper" && a.item === "bell");
+    expect(give).toBeDefined();
+    s = play(s, give, s.revision, "vale").state;
+    const giveBack = legalActions(s, "keeper").find((a) => a.kind === "give" && a.target === "vale" && a.item === "bell");
+    const talk = legalActions(s, "keeper").find((a) => a.kind === "talk" && a.target === "vale");
+    expect(giveBack).toBeDefined();
+    expect(talk).toBeDefined();
+    const w = createZeroWeights();
+    const socialIdx = FEATURE_NAMES.indexOf("social_signal");
+    w.w1[socialIdx * RANKER_H] = 64;
+    w.w2[0] = 64;
+    const picked = rankAction(s, "keeper", [giveBack, talk], w);
+    expect(picked.key).toBe(talk.key);
   });
 });
