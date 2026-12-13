@@ -18,19 +18,19 @@ export function shorePlace({ id, painting, blocked, overlay }) {
   );
 }
 
-// A route lives in the view. The simulation only sees the card at its end.
 const stops = { pond: 0, station: 1, "behind-station": 2 };
 const cameras = [
   [-1.15, 1.92, 8.0, 0.09],
-  [2.84, 1.92, 1.52, 0.04],
+  [0.69, 1.92, 3.35, 0.24],
+  [2.48, 1.92, 1.52, 0.065],
   [8.36, 2.16, -2.56, -1.02],
   [8.3, 2.16, -9.63, -2.13],
   [3.31, 1.85, -13.8, -3.1],
 ];
 
 export function shoreCamera(position) {
-  const f = position <= 1 ? position : 1 + (position - 1) * 3;
-  const index = Math.min(3, Math.floor(f));
+  const f = position <= 1 ? position * 2 : 2 + (position - 1) * 3;
+  const index = Math.min(cameras.length - 2, Math.floor(f));
   return cameras[index].map(
     (v, i) => v + (cameras[index + 1][i] - v) * (f - index),
   );
@@ -48,6 +48,7 @@ function initialChoice() {
 
 export function createShoreView({
   stage,
+  cast,
   backdrop,
   reducedMotion,
   cardIsCovered,
@@ -94,6 +95,7 @@ export function createShoreView({
     state = null;
     canvas.hidden = true;
     delete stage.dataset.shore;
+    delete stage.dataset.shoreWalking;
     delete stage.dataset.shoreTarget;
     models?.update(null);
   }
@@ -149,13 +151,15 @@ export function createShoreView({
     const elapsed = last ? now - last : 0;
     if (!reduced && elapsed && elapsed < (walk ? 14 : weak ? 64 : 31))
       return schedule();
-    if (elapsed > 65 && ++slow >= 8 && scale > 0.5) {
+    if (!reduced && elapsed > 0)
+      slow = elapsed > (weak ? 110 : 65) ? slow + 1 : Math.max(0, slow - 1);
+    if (slow >= 8 && scale > 0.5) {
       scale = Math.max(0.5, scale * 0.8);
       slow = 0;
     }
     if (!reduced) time += Math.min(elapsed, 100) / 1000;
     last = now;
-    const { width, height } = stage.getBoundingClientRect();
+    const { width, height, top } = stage.getBoundingClientRect();
     if (!width || !height) return;
     const density =
       scale *
@@ -185,17 +189,19 @@ export function createShoreView({
         state.mirror,
         +state.back,
         stage.dataset.hour || 0,
+        (cast.getBoundingClientRect().bottom - top) / height,
       );
     } catch {
       fail();
       return;
     }
     canvas.hidden = false;
-    stage.dataset.shore = state.id;
+    if (stage.dataset.shore !== state.id) stage.dataset.shore = state.id;
     if (walk && t >= 1) {
       walk = false;
       updateModels();
     }
+    stage.toggleAttribute("data-shore-walking", walk);
     if (!reduced) schedule();
   }
   function refresh() {
@@ -227,7 +233,7 @@ export function createShoreView({
     if (destination) stage.dataset.shoreTarget = destination;
     else delete stage.dataset.shoreTarget;
     const preview = destination ? Math.sign(stops[destination] - stops[id]) : 0;
-    const aim = stops[id] + preview * 0.11;
+    const aim = stops[id] + preview * 0.07;
     const moved = state && state.id !== id;
     if (!state) position = aim;
     if (
@@ -248,14 +254,18 @@ export function createShoreView({
       id,
       aim,
       preview,
-      actors,
+      actors: actors(),
       traveler,
       night,
       lamp,
       reduced: reducedMotion.matches,
       station: id !== "pond" || !cardIsCovered("station"),
       back: id === "behind-station" || !cardIsCovered("behind-station"),
-      mirror: cardIsCovered("attic") ? 0 : cardIsClosed("attic") ? 1 : 2,
+      mirror: cardIsCovered("attic")
+        ? 0
+        : id === "pond" && !cardIsClosed("attic")
+          ? 2
+          : 1,
     };
     if (!models && !modelLoading) {
       modelLoading = true;
@@ -269,9 +279,11 @@ export function createShoreView({
         });
     }
     updateModels();
-    cancelAnimationFrame(frame);
-    last = 0;
-    draw(performance.now());
+    if (reducedMotion.matches || !last || moved) {
+      cancelAnimationFrame(frame);
+      last = 0;
+      draw(performance.now());
+    } else schedule();
   }
   let modelLoading = false;
   button.onclick = () => {
@@ -284,7 +296,9 @@ export function createShoreView({
     refresh();
   };
   settings();
-  new ResizeObserver(schedule).observe(stage);
+  const resize = new ResizeObserver(schedule);
+  resize.observe(stage);
+  resize.observe(cast);
   reducedMotion.addEventListener("change", refresh);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {

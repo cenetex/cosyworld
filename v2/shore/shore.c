@@ -56,11 +56,11 @@ EMSCRIPTEN_KEEPALIVE int init(void) {
 EMSCRIPTEN_KEEPALIVE void frame(int w, int h, float time, int mode, float x,
                                 float y, float z, float yaw, float night,
                                 float lamp, float station, float preview,
-                                float mirror, float back, float hour) {
+                                float mirror, float back, float hour, float floor) {
   if (!ok)
     return;
   float v[16] = {w,     h,    time,    mode,    x,      y,    z,    yaw,
-                 night, lamp, station, preview, mirror, back, hour, 0};
+                 night, lamp, station, preview, mirror, back, hour, floor};
   pass.swapchain = (sg_swapchain){.width = w,
                                   .height = h,
                                   .sample_count = 1,

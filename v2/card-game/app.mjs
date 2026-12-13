@@ -454,8 +454,7 @@ const cardIsCovered = (id) => {
 const unseenCards = () =>
   availableCards(world).filter((id) => !encountered.has(id) && !unmet(world, id));
 const cardIsClosed = (id) => cardIsCovered(id) || isLockedBox(world, id);
-const handCard = (id) =>
-  $("hand").querySelector(`.card[data-card="${id}"], .card[data-quest-id="${id}"]`);
+const handCard = (id) => $("hand").querySelector(`.card[data-card="${id}"], .card[data-quest-id="${id}"]`);
 const cardBack = (id) => handCardBack(world, id);
 const rawName = (id) => fateName(fateCardOf(world, id)?.fate) ?? elysiumPortrait.name(id) ?? solarForm(world, id)?.name ?? nameOf(id);
 const { sightKind, sightText, sightKey } = createBlindView(() => world, rawName);
@@ -1814,7 +1813,8 @@ stageView = createStageView({
   frameFigure,
   releaseImages: (root) => dialogueStack.releaseImages(root),
   getWorld: () => world,
-  getTrip: () => trip, getSelected: () => selected,
+  getTrip: () => trip,
+  getSelected: () => selected,
   getTravelShown,
   getFeaturedRoomItem: () => featuredRoomItem,
   getListenerCardHeld: () => listenerCardHeld,

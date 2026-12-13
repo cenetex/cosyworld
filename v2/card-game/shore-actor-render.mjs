@@ -1,8 +1,6 @@
 import { vertex } from "./black-pond/light.mjs";
 import { valeModel } from "./black-pond/vale.mjs";
 
-// Keep the game model's skinning and vertex colours. Only the figure, the
-// pool of light around the wick and foot contact shadows go in this layer.
 const fragment = `#version 300 es
 precision highp float;
 precision highp int;
@@ -58,7 +56,10 @@ void main(){
 
 function uniforms(gl) {
   const program = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, vertex],
+    [gl.FRAGMENT_SHADER, fragment],
+  ]) {
     const shader = gl.createShader(type);
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
@@ -70,8 +71,17 @@ function uniforms(gl) {
     throw new Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
   return Object.fromEntries(
-    ["bones", "view", "propView", "lamp", "part", "lit", "turn", "night", "soles"]
-      .map((name) => [name, gl.getUniformLocation(program, name)]),
+    [
+      "bones",
+      "view",
+      "propView",
+      "lamp",
+      "part",
+      "lit",
+      "turn",
+      "night",
+      "soles",
+    ].map((name) => [name, gl.getUniformLocation(program, name)]),
   );
 }
 
@@ -82,7 +92,8 @@ export function createValePortrait(gl, bytes) {
   gl.clearColor(0, 0, 0, 0);
   return ({ name, time, prior, mix, turn, lamp, lit, night }) => {
     const [x, y, z] = model.pose(time, name, prior, mix);
-    const c = Math.cos(turn), s = Math.sin(turn);
+    const c = Math.cos(turn),
+      s = Math.sin(turn);
     const { drawingBufferWidth: width, drawingBufferHeight: height } = gl;
     const ratio = width / height;
     const scale = Math.min(0.525, 0.81 * ratio);

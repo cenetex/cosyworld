@@ -1,4 +1,3 @@
-// Standalone WebGL check, without a save, live server, or hosted account.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -12,20 +11,25 @@ const html = `<style>
 </style>
 <div id="stage"><img id="backdrop" data-place="pond">
 <div class="portrait" data-avatar="vale"><div class="portrait-body"><img></div></div></div>`;
-const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch({
+  args: ["--enable-unsafe-swiftshader"],
+});
 try {
   const page = await browser.newPage({ viewport: { width: 380, height: 580 } });
   const errors = [];
-  page.on("pageerror", error => errors.push(error.message));
+  page.on("pageerror", (error) => errors.push(error.message));
   let requests = 0;
-  await page.route("**/*", async route => {
+  await page.route("**/*", async (route) => {
     const file = new URL(route.request().url()).pathname.slice(1);
     if (!file) return route.fulfill({ contentType: "text/html", body: html });
     const glb = file === "assets/black-pond/vale.glb";
     if (!glb && !file.endsWith(".mjs")) return route.abort();
     if (glb) requests++;
     const body = await readFile(new URL(file, game));
-    return route.fulfill({ body, contentType: glb ? "model/gltf-binary" : "text/javascript" });
+    return route.fulfill({
+      body,
+      contentType: glb ? "model/gltf-binary" : "text/javascript",
+    });
   });
   await page.goto("http://shore.test/");
   await page.evaluate(async () => {
@@ -33,7 +37,14 @@ try {
     const stage = document.querySelector("#stage");
     const figure = stage.querySelector(".portrait");
     const actors = createShoreActors(stage);
-    const vale = { id: "vale", figure, pose: "listen", facing: "right", lamp: true, lit: true };
+    const vale = {
+      id: "vale",
+      figure,
+      pose: "listen",
+      facing: "right",
+      lamp: true,
+      lit: true,
+    };
     window.draws = 0;
     const api = WebGL2RenderingContext.prototype;
     const draw = api.drawElements;
@@ -41,9 +52,12 @@ try {
       window.draws++;
       return draw.apply(this, args);
     };
-    window.show = (extra = {}) => actors.update({
-      actors: [{ ...vale, ...extra }], reduced: extra.reduced ?? true, night: true,
-    });
+    window.show = (extra = {}) =>
+      actors.update({
+        actors: [{ ...vale, ...extra }],
+        reduced: extra.reduced ?? true,
+        night: true,
+      });
     window.actors = actors;
     window.init = () => createShoreActors(stage);
     actors.update(null);
@@ -55,8 +69,10 @@ try {
     document.querySelector("#stage").removeAttribute("data-blind");
   });
   assert.equal(requests, 0);
-  const show = (state) => page.evaluate(value => window.show(value), state);
-  const visible = page.locator('[data-shore-model="vale"] canvas[data-shore-actor="vale"]');
+  const show = (state) => page.evaluate((value) => window.show(value), state);
+  const visible = page.locator(
+    '[data-shore-model="vale"] canvas[data-shore-actor="vale"]',
+  );
   await show();
   await visible.waitFor({ timeout: 6000 });
   assert.equal(await visible.getAttribute("aria-hidden"), "true");
@@ -71,7 +87,7 @@ try {
   await show({ lamp: false });
   assert.equal(await count(), still + 5, "empty hands omit the Lamp draw");
   await show({ facing: "left", walking: true, reduced: false });
-  await page.waitForFunction(n => window.draws >= n + 12, still + 5);
+  await page.waitForFunction((n) => window.draws >= n + 12, still + 5);
   await show({ pose: "sleep" });
   assert.equal(await visible.count(), 0);
   await page.evaluate(() => {
@@ -89,7 +105,12 @@ try {
   assert.equal(await page.locator("canvas,[data-shore-model]").count(), 0);
   await show();
   assert.equal(requests, 1, "returning reuses the same GLB");
-  await visible.evaluate(canvas => canvas.getContext("webgl2").getExtension("WEBGL_lose_context").loseContext());
+  await visible.evaluate((canvas) =>
+    canvas
+      .getContext("webgl2")
+      .getExtension("WEBGL_lose_context")
+      .loseContext(),
+  );
   await page.waitForSelector("canvas", { state: "detached" });
   assert.equal(await page.locator("[data-shore-model]").count(), 0);
   await page.evaluate(() => {
@@ -97,7 +118,13 @@ try {
     HTMLCanvasElement.prototype.getContext = () => null;
     const unsupported = window.init();
     unsupported.update({
-      actors: [{ id: "vale", pose: "listen", figure: document.querySelector(".portrait") }],
+      actors: [
+        {
+          id: "vale",
+          pose: "listen",
+          figure: document.querySelector(".portrait"),
+        },
+      ],
       reduced: false,
       night: false,
     });
@@ -106,7 +133,9 @@ try {
   assert.equal(await page.locator("canvas,[data-shore-model]").count(), 0);
   assert.equal(requests, 1, "no asset fetch without WebGL 2");
   assert.deepEqual(errors, []);
-  console.log("Vale portrait, Lamp, animation, reduced motion, reuse and graphics fallback passed.");
+  console.log(
+    "Vale portrait, Lamp, animation, reduced motion, reuse and graphics fallback passed.",
+  );
 } finally {
   await browser.close();
 }

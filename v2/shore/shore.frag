@@ -4,7 +4,7 @@ precision highp float;
 uniform vec4 params;
 uniform vec4 camera; // eye.xyz and yaw
 uniform vec4 scene;  // night, visible lamp, known station, signed route preview
-uniform vec4 paths;  // mirror (hidden, shut, open), back path, hour, reserved
+uniform vec4 paths;  // mirror (hidden, shut, open), back path, hour, cast floor
 out vec4 frag;
 #define tm params.z
 const float PI = 3.141593;
@@ -44,15 +44,15 @@ vec3 post(vec3 p) {
 vec2 field(vec3 p) {
   vec3 u = p - center;
   // Wooden landings put a continuous floor below the three cast positions.
-  vec2 hit = vec2(box(p - vec3(0., .31, 7.23), vec3(5., .14, 3.27)), 2.);
+  vec2 hit = vec2(box(p - vec3(0., .31, 6.94), vec3(5., .14, 4.14)), 2.);
   if (scene.z > .5) {
     hit = closest(hit,
-                  vec2(box(u - vec3(0., .36, .12), vec3(4.05, .15, 3.8)), 2.));
+                  vec2(box(u - vec3(0., .36, 1.86), vec3(4.85, .15, 5.54)), 2.));
     if (paths.y > .5) {
       hit = closest(
-          hit, vec2(box(u - vec3(0., .36, -3.92), vec3(4.34, .15, 3.08)), 2.));
+          hit, vec2(box(u - vec3(0., .36, -3.92), vec3(5.98, .15, 4.76)), 2.));
       hit = closest(
-          hit, vec2(box(u - vec3(3.95, .36, 0.), vec3(1.14, .15, 4.84)), 2.));
+          hit, vec2(box(u - vec3(4.38, .36, 0.), vec3(1.68, .15, 4.84)), 2.));
     }
     float roof = 4.67 - abs(u.x) * .56;
     float wall =
@@ -154,9 +154,14 @@ vec3 sky(vec3 d) {
     float factor =
         tree * (1. - branch * 2.16) + .012 * fract(y * 48.) * (.48 + branch);
     factor += .005 * (hash(floor(vec2(d.x, hy) * 880.)) - .5);
+    float crest = smoothstep(-.042, .0, y - .008 * sin(x * 87.));
     vec3 mountains = mix(vec3(.045, .079, .16), vec3(.001, .008, .013), j / 3.);
     mountains += vec3(.11, .21, .17) * day * (1. - .24 * j);
     mountains += vec3(.01, .016, .026) * exp(-abs(y) * 26.);
+    if (i == 0)
+      mountains += vec3(.22, .21, .19) * crest * smoothstep(.2, .28, hy);
+    if (i == 3)
+      mountains *= .65 + hash(vec2(id, 8.)) * .36;
     c = mix(c, mountains, 1. - smoothstep(-.001, .001, y - max(0., factor)));
   }
   c += vec3(.023, .044, .068) * exp(-hy * 27.);
@@ -169,21 +174,25 @@ vec3 surface(vec3 p, vec3 dir, float m) {
   float grain = fbm(vec2(p.x + p.z * .14, p.y * 8. + p.z * 3.) * vec2(2., 9.));
   vec3 lpos = post(p);
   if (m < 2.5) {
-    albedo = vec3(.25, .139, .094) * (.47 + .68 * grain);
+    albedo = vec3(.215, .106, .068) * (.47 + .68 * grain);
+    float plank = floor(p.z * 3.07 + .5);
+    float joint = abs(fract(.37 * p.x + hash(vec2(plank, .5))) - .5);
+    albedo *= (.72 + .42 * hash(vec2(plank, 3.))) *
+              mix(.48, 1., smoothstep(.0, .006, joint));
     albedo *= mix(.37, 1., smoothstep(.0, .04, abs(fract(p.z * 3.07) - .5)));
-    if (abs(p.x + .225 * p.z - 1.42) < 1.11 && p.z > -3.53)
-      albedo *= .88 + .18 * hash(vec2(5., floor(p.z * 3.07 + .5)));
+    if (joint < .042 && abs(abs(fract(p.z * 3.07) - .5) - .142) < .026)
+      albedo *= .37;
   } else if (m < 3.5) {
     float x = abs(u.x), y = p.y;
     if (u.z < -1.45 && paths.y > .5) {
       // The staff door is tucked around the far side of the same building.
       float arch = length(vec2(u.x, max(0., y - 1.92)));
-      albedo = vec3(.27, .235, .20) * (.44 + grain) *
+      albedo = vec3(.096, .07, .054) * (.44 + grain) *
                mix(.4, 1., smoothstep(.0, .045, abs(fract(y * 5.) - .5)));
       if (arch < .92)
         albedo = vec3(.055, .035, .024);
       if (arch < .815) {
-        albedo = vec3(.078, .23, .36) * (.46 + grain) *
+        albedo = vec3(.016, .085, .126) * (.46 + grain) *
                  (.65 + .35 * smoothstep(0., .03, abs(fract(u.x * 6.) - .5)));
         if (arch > .78)
           em = vec3(.05, .32, .53);
@@ -212,6 +221,8 @@ vec3 surface(vec3 p, vec3 dir, float m) {
         albedo = vec3(.076, .033, .019) * (.7 + grain);
         if (x < .446 && x > .022 && abs(y - 1.93) < .36)
           em = amber * 1.35;
+        if (length(vec2(x - .091, y - 1.41)) < .032)
+          em = amber * 1.82;
         if (x < .36 && abs(y - 1.01) < .32)
           albedo *= 2.3;
       }
@@ -304,7 +315,7 @@ vec3 surface(vec3 p, vec3 dir, float m) {
   light +=
       scene.y * amber * 4.9 / (.78 + dot(p - camera.xyz, p - camera.xyz) * .29);
   if (u.z < -1.46 && paths.y > .5)
-    light += vec3(.54, .65, .94) * (.59 + grain);
+    light += vec3(.16, .21, .38) * (.59 + grain);
   if (m < 2.5 && abs(scene.w) > .5) {
     float edge =
         p.z > -2.4 ? abs(abs(p.x + .225 * p.z - 1.42) - .87) : abs(u.x - 3.54);
@@ -343,11 +354,15 @@ vec3 shade(vec3 ro, vec3 rd, vec2 hit) {
   return c;
 }
 void main() {
-  vec2 uv = (gl_FragCoord.xy - params.xy * .5) / params.y;
+  // Reframe over the dock when the hand rises. Continue the boards below
+  // the players' feet, even while the cards cover most of the viewport.
+  float frame = clamp(paths.w * 1.06, .34, 1.) * params.y;
+  vec2 uv = (gl_FragCoord.xy - params.xy * vec2(.5, 1.)) / frame;
+  uv.y += .5;
   float g = camera.x;
   vec3 ro = camera.xyz;
-  float portrait = smoothstep(.0, 1., 1.35 - params.x / params.y);
-  float lens = mix(1.02, .64, portrait);
+  float portrait = smoothstep(.0, 1., 1.35 - params.x / frame);
+  float lens = mix(.98, .62, portrait);
   vec3 rd = normalize(vec3(uv.x, uv.y - .087, -lens));
   float yaw = camera.w;
   rd.xz = mat2(cos(yaw), sin(yaw), -sin(yaw), cos(yaw)) * rd.xz;
@@ -364,9 +379,9 @@ void main() {
     vec3 rr = reflect(rd, n);
     rr.y = max(rr.y, .001);
     vec3 ref;
-    if (params.w > .5 && wt < 23.)
+    if (wt < (params.w > 1.5 ? 23. : 10.))
       ref = shade(p + vec3(0, .002, 0), rr,
-                  march(p + vec3(0, .002, 0), rr, 26., 62));
+                  march(p + vec3(0, .002, 0), rr, 26., params.w > 1.5 ? 62 : 32));
     else
       ref = sky(rr);
     float fres = .29 + .58 * pow(1. - sat(-dot(rd, n)), 4.);

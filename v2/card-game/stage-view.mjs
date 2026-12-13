@@ -71,7 +71,7 @@ export function createStageView({
   placeHere,
 }) {
   const shore = createShoreView({
-    stage, backdrop, reducedMotion, cardIsCovered, cardIsClosed, getSelected,
+    stage, cast, backdrop, reducedMotion, cardIsCovered, cardIsClosed, getSelected,
   });
   const gestures = createStageGestures(cast, reducedMotion, cardIsClosed);
   let renderedCast = "";
@@ -397,7 +397,9 @@ export function createStageView({
         arrivalKey && figure.dataset.arrival !== arrivalKey && !reviewing;
       figure.dataset.arrival = arrivalKey;
       if (!arrivalKey) figure.classList.remove("entering");
-      if (entering) {
+      const walking = figure.dataset.shoreModel && id === currentActor(world) && stage.dataset.shore &&
+        travelVeil.matches(".travelling[data-shore-walk]");
+      if (entering && !walking) {
         figure.classList.add("entering");
         const version = trip;
         const task = waitForScene([getTravelShown(), image.decode()]).then(
@@ -472,7 +474,8 @@ export function createStageView({
       blocked: blind || reviewing || dreamReader || sleepLight.hold || cardIsCovered(id) ||
         stage.hasAttribute("data-combat") || stage.hasAttribute("data-sleep"),
       lamp: stage.dataset.portableLight === "true",
-      actors: staging.actors.map(({ id, pose, facing }, index) => {
+      actors: () => staging.actors.flatMap(({ id, pose, facing }, index) => {
+        if (drawnPortrait(id, pose === "sleep")) return [];
         const figure = cast.children[index];
         const lamp = figure.querySelector('.portrait-held-item[data-item="lamp"]');
         return { id, pose, facing, figure, lamp: !!lamp, lit: lamp?.dataset.lit === "true" };

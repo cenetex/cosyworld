@@ -22,19 +22,42 @@
   padding-top: max(74px, 13cqh);
   text-shadow: 0 1px 8px #101223;
 }
-.portrait[data-shore-model] .portrait-body > img,
-.portrait[data-shore-model] .portrait-held-item[data-item="lamp"] {
+.stage[data-shore-walking] .portrait:not([data-shore-model]),
+.stage[data-shore-walking] .floor-items {
   opacity: 0;
+}
+.stage[data-shore]:not(
+    [data-blind],
+    [data-place-covered="true"],
+    [data-combat],
+    [data-sleep]
+  )
+  .portrait[data-shore-model]:not([data-combat-art]) {
+  & .portrait-body > img,
+  & .portrait-held-item[data-item="lamp"] {
+    opacity: 0;
+  }
+  & .portrait-body::before,
+  & .portrait-body::after {
+    display: none;
+  }
+  & canvas[data-shore-actor] {
+    visibility: inherit;
+  }
 }
 .portrait-body > canvas[data-shore-actor] {
   position: absolute;
   inset: 0;
+  visibility: hidden;
   width: 100%;
   height: 100%;
   pointer-events: none;
   filter: drop-shadow(0 6px 7px #1114275c);
 }
-.portrait[data-shore-model] .portrait-body::before,
-.portrait[data-shore-model] .portrait-body::after {
-  display: none;
+.stage[data-shore]:not([data-combat], [data-sleep])
+  .portrait:not([data-shore-model])::before {
+  position: absolute;
+  content: "";
+  inset: 96% 17% -3%;
+  background: radial-gradient(ellipse, #090812bb, transparent 69%);
 }
