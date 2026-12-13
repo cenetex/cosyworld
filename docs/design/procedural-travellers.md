@@ -2,9 +2,9 @@
 
 **Keep the eight travellers art-directed. Give background residents a stable recipe and assemble only the people in view.** New characters should usually cost a row of data. New silhouettes, garments and movements should benefit every compatible actor.
 
-![Eight studio renders](assets/travellers/cast.jpg)
+![The eight travellers posed together in Blender](assets/travellers/ensemble.jpg)
 
-[Compare the two versions of Vale](assets/travellers/vale.jpg) · [See four generated residents](assets/travellers/residents.jpg)
+[Compare all eight studio models](assets/travellers/cast.jpg) · [Compare the two versions of Vale](assets/travellers/vale.jpg) · [See four generated residents](assets/travellers/residents.jpg)
 
 ## What you can try today
 
