@@ -4,6 +4,8 @@ Leave the ordinary planner and per-resident adaptive learning in place for live 
 
 ## Reproduce
 
+The results below and the checked-in weights use rules `full-card-world/25a2be077528f3ea`, before the rivalry change in #4543. For the byte comparison, use the trainer and models from `d412b1cd4` with `v2/card-game/motives.mjs` from `89eeca812` in an isolated checkout. On newer rules, collect fresh replays and evaluate the new run separately.
+
 ```sh
 node v2/scripts/train-social-v8.mjs collect /tmp/v81-fit.json 14 train selection
 node v2/scripts/train-social-v8.mjs train /tmp/v81-fit.json /tmp/v81-models.json
