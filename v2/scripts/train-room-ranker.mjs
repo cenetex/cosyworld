@@ -321,7 +321,7 @@ async function main() {
       coevRounds,
       turns,
       brains: FACTION_BRAIN_IDS,
-      reward: "resolved-outcomes-v1",
+      reward: "resolved-outcomes-v2",
       expandedSchedule, trainSeeds, valSeeds, testSeeds,
       validation: {
         ruleBaseline: {
@@ -369,10 +369,10 @@ async function main() {
         },
       },
     });
-    writeFileSync(outPath, `${JSON.stringify(artifact, null, 2)}\n`);
+    writeFileSync(outPath, `${JSON.stringify(artifact)}\n`);
     console.log(`\n[done] saved ${FACTION_BRAIN_IDS.length}-brain bundle (${FACTION_BRAIN_IDS.join(", ")}) to ${outPath} (checksum=${bundleChecksum(finalBundle)}) in ${elapsedSec}s`);
     console.log(
-      `[full-val]  fit=${fullVal.fitness.toFixed(1)} (rule ${ruleVal.fitness.toFixed(1)}) lv=${fullVal.chalLevels.toFixed(2)} (rule ${ruleVal.chalLevels.toFixed(2)}) items=${fullVal.itemLifts.toFixed(2)} places=${fullVal.placeLifts.toFixed(2)} treas=${fullVal.treasures.toFixed(2)} voy=${fullVal.voyages.toFixed(2)} kos=${fullVal.knockouts.toFixed(1)} gateKO=${fullVal.gateKos.toFixed(1)} warKO=${fullVal.warKos.toFixed(1)}`,
+      `[full-val]  fit=${fullVal.fitness.toFixed(1)} (rule ${ruleVal.fitness.toFixed(1)}) lv=${fullVal.chalLevels.toFixed(2)} (rule ${ruleVal.chalLevels.toFixed(2)}) items=${fullVal.itemLifts.toFixed(2)} places=${fullVal.placeLifts.toFixed(2)} treas=${fullVal.treasures.toFixed(2)} voy=${fullVal.voyages.toFixed(2)} deals=${fullVal.usefulDeals.toFixed(2)}/${fullVal.acceptedDeals.toFixed(1)} rev=${fullVal.reversals.toFixed(2)} wants=${fullVal.wantsMet.toFixed(2)} kos=${fullVal.knockouts.toFixed(1)}`,
     );
     console.log(
       `[split-val] NN lv=${splitVal.chalLevels.toFixed(2)} vs Rule lv=${splitVal.oppLevels.toFixed(2)} | items=${splitVal.itemLifts.toFixed(2)} places=${splitVal.placeLifts.toFixed(2)} treas=${splitVal.treasures.toFixed(2)}`,
