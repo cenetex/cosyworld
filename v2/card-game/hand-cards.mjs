@@ -79,6 +79,7 @@ import {
   locationWeather,
   people,
   places,
+  restPlace,
 } from "./rules.mjs";
 import {
   locationOverlay,
@@ -90,7 +91,6 @@ import {
 } from "./scene.mjs";
 import { revealedCover } from "./stage-reveal.mjs";
 import { renderWeather } from "./weather-view.mjs";
-import { restPlace } from "./world/wild-sanctuaries.mjs";
 
 export const CARD_BACK = "./assets/card-back.webp";
 const UNKNOWN_SIGHT = { path: "Unknown path", person: "Unknown person", item: "Unknown item" };

@@ -1,0 +1,23 @@
+#version 300 es
+precision highp float;
+uniform vec4 eye[3];
+layout(location=0) in vec3 point;
+layout(location=1) in vec2 uv;
+layout(location=2) in vec4 tint;
+out vec3 p;
+out vec2 st;
+out vec4 pigment;
+void main(){
+  st=uv;
+  p=point;
+  pigment=tint;
+  float clock=eye[0].z;
+  if(tint.w==1.)p.x+=.035*sin(clock*.75+p.x*1.73+p.z)*pow(clamp(1.-uv.y,0.,1.),2.);
+  if(tint.w==2.)p.y+=.022*sin(clock*1.27+p.x*.36);
+  vec3 ray=p-eye[1].xyz;
+  float c=cos(eye[1].w),s=sin(eye[1].w);
+  float z=s*ray.x-c*ray.z;
+  vec2 xy=vec2(c*ray.x+s*ray.z,ray.y+p.y*(eye[2].w-1.));
+  vec2 clip=2.*eye[2].xy*xy+vec2(0.,2.*eye[2].z-1.)*z;
+  gl_Position=vec4(clip,z-.2,z);
+}

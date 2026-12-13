@@ -1,0 +1,175 @@
+#shore-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  filter: var(--weather-light, none);
+  pointer-events: none;
+}
+.stage:is([data-blind], [data-place-covered="true"], [data-sleep])
+  #shore-canvas {
+  visibility: hidden;
+}
+.stage[data-shore]:not([data-sleep], [data-blind], [data-place-covered="true"])
+  > :is(#backdrop, #location-overlay) {
+  opacity: 0;
+  transition: none;
+}
+.stage[data-shore] .travel[data-shore-walk]:not(.waking, .fainting) {
+  background: linear-gradient(#07132166, transparent 42%, #07132138);
+  align-content: start;
+  padding-top: max(74px, 13cqh);
+  text-shadow: 0 1px 8px #101223;
+}
+.stage[data-shore]:not([data-combat]) .floor-item {
+  bottom: calc(100% - var(--shore-ground) - 1.7cqh + var(--lift) * 0.48cqh);
+  --prop-size: clamp(30px, 7.5cqh, 72px);
+}
+.stage[data-shore="pond"] .floor-item[data-item="lamp"] {
+  --x: clamp(31%, calc(42cqh - 1%), 47%);
+}
+.stage[data-shore="pond"]
+  .floor-item[data-item="lamp"][data-lit="true"][data-covered="false"]::before {
+  content: "";
+  position: absolute;
+  inset: 28% -140% -30%;
+  background: radial-gradient(
+    ellipse at 50% 66%,
+    #ffc16e66,
+    #ffa04020 37%,
+    transparent 69%
+  );
+  mix-blend-mode: screen;
+}
+.stage[data-shore-walking] .portrait:not([data-shore-model]),
+.stage[data-shore-walking] .floor-items {
+  opacity: 0;
+}
+.stage[data-shore]:not([data-blind], [data-place-covered="true"], [data-sleep])
+  .portrait[data-shore-model] {
+  & .portrait-body > img {
+    visibility: hidden;
+  }
+  & .portrait-held-item {
+    visibility: inherit;
+  }
+  & .portrait-held-item:not([data-item="lamp"]) {
+    z-index: 1;
+    left: var(--grip-x);
+    top: var(--grip-y);
+    translate: none;
+    transform: translate(-50%, -18%);
+    width: 23%;
+  }
+  & .portrait-body > img,
+  & .portrait-held-item[data-item="lamp"] {
+    opacity: 0;
+  }
+  & .portrait-body::before,
+  & .portrait-body::after {
+    display: none;
+  }
+  & .greek-model {
+    display: none;
+  }
+  & canvas[data-shore-actor] {
+    visibility: inherit;
+  }
+}
+.portrait-body > canvas[data-shore-actor] {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 7px #1114275c);
+}
+.portrait-body > canvas[data-shore-actor="moth"] {
+  left: -30%;
+  width: 160%;
+}
+.stage[data-shore]:not([data-combat], [data-sleep])
+  .portrait:not([data-shore-model])::before {
+  position: absolute;
+  content: "";
+  inset: 96% 17% -3%;
+  background: radial-gradient(ellipse, #090812bb, transparent 69%);
+}
+
+.stage[data-shore="pond"]:not(
+    [data-portable-light="true"],
+    [data-blind],
+    [data-place-covered="true"]
+  )
+  > .stage-grade {
+  background: radial-gradient(
+    ellipse 78% 82% at 42% 43%,
+    transparent calc(50% - 24% * var(--trail-shadow)),
+    rgb(3 5 14 / calc(0.78 * var(--trail-shadow))) 75%,
+    rgb(1 2 6 / var(--trail-shadow))
+  );
+}
+.stage[data-shore] > .scene-shade {
+  background: linear-gradient(
+    #07061d88,
+    transparent 18%,
+    transparent 77%,
+    #07071891
+  );
+}
+.stage[data-shore]:not([data-combat]) > .weather-layer[data-shader] {
+  opacity: 0.4;
+}
+.stage[data-shore]:not([data-combat], [data-sleep])
+  #cast
+  .portrait:is([data-shore-model], [data-shore-extra])[data-grounded] {
+  left: 50% !important;
+  top: 0;
+  bottom: auto !important;
+  height: 52cqh !important;
+  min-height: 52cqh !important;
+  max-height: none !important;
+  z-index: var(--foot-depth);
+  transform-origin: 50% 88%;
+  transform: translate(calc(-50% + var(--foot-x)), calc(-88% + var(--foot-y)))
+    scale(var(--foot-scale));
+  transition: none;
+  &[data-shore-extra] {
+    transform-origin: 50% 97%;
+    transform: translate(calc(-50% + var(--foot-x)), calc(-97% + var(--foot-y)))
+      scale(var(--foot-scale));
+  }
+  & .portrait-body {
+    transform: none;
+    translate: none !important;
+    scale: none;
+    -webkit-box-reflect: unset;
+    transition: filter 0.22s;
+  }
+}
+.stage[data-shore][data-combat] .portrait[data-shore-model] .portrait-body {
+  scale: 0.8;
+  transform-origin: 50% 100%;
+}
+.stage[data-shore][data-combat] .portrait-body > canvas[data-shore-actor] {
+  left: -40%;
+  width: 180%;
+}
+.stage[data-shore][data-shore-walking] {
+  & #cast .portrait[data-shore-model][data-grounded]:not([data-traversing]) {
+    opacity: var(--foot-presence, 0);
+  }
+  & #cast .portrait:not([data-grounded]),
+  & .stage-figures {
+    opacity: 0;
+  }
+}
+@media (min-width: 701px) {
+  .stage[data-shore][data-combat]
+    #cast[data-battle]
+    .portrait[data-shore-model][data-battle-row="front"] {
+    left: calc(50% + (var(--battle-x) - 50%) * 0.62) !important;
+  }
+}
