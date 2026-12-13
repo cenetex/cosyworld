@@ -1,9 +1,10 @@
-import { seedHash } from "../pack-specials.mjs";
 import { smoothStep } from "./surfaces.mjs";
 
 export function samples(seed, region) {
   return (layer) => {
-    const salt = seedHash("landscape-v1/" + region + "/" + seed + "/" + layer);
+    const label = "landscape-v1/" + region + "/" + seed + "/" + layer;
+    let salt = 0x811c9dc5;
+    for (const c of label) salt = Math.imul(salt ^ c.charCodeAt(0), 0x01000193);
     return (i, j = 0) => {
       let n = salt ^ Math.imul(i, 0x9e3779b1);
       n = Math.imul(n ^ (n >>> 16), 0x85ebca77) ^ Math.imul(j, 0xc2b2ae3d);
