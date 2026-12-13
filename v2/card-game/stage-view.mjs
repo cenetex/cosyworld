@@ -84,7 +84,7 @@ export function createStageView({
     figures,
     cast,
   );
-  const { renderStage, renderHeldItem, renderFloorItems } = createStageScenery({
+  const { renderStage, renderHeldItem, renderFloorItems, tradePreview } = createStageScenery({
     stage,
     backdrop,
     figures,
@@ -400,6 +400,7 @@ export function createStageView({
         figure,
         actor,
         sleeping || cardIsCovered(held) ? null : held,
+        wide,
       );
       const mood = drawn ? null : pipStagePose(view, actor);
       if (region && !cardIsCovered(id)) {
@@ -502,7 +503,7 @@ export function createStageView({
       stageOf(world, placeHere()).focus,
       staging.paintedResident,
     );
-    finishGesture?.(shore.handoff);
+    finishGesture?.(event => shore.handoff(event, tradePreview));
     const painted = Boolean(scene.daylight) && !upgrade;
     renderStageLight(stage, {
       turn: sceneLightTurn(scene.locationId, sleepLight.turn),

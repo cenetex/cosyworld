@@ -50,7 +50,7 @@ other end of the valley. Walk from the cottage to the garden and Oak.
 Each link starts a separate local save at seed 23. Return to resume it.
 The Earth Door, expeditions and rescues follow the usual game rules.
 
-### Try a conversation, a gift or a fight
+### Try a conversation, a gift, a trade or a fight
 
 [Open the City Gate](http://127.0.0.1:4186/shore.html?region=gate) to start
 a separate save after the first four escort plays. Select the guard and
@@ -59,6 +59,11 @@ the Wine over. Both hands meet at the handle and the guard takes it back
 to his post. To try combat, choose
 the Wine and play **Ask**, then choose it again and play **Threaten**.
 Select the guard and play **Strike**. Add `&take=2` for another practice table.
+
+For a two-way exchange, [start a fresh gate table](http://127.0.0.1:4186/shore.html?region=gate&take=5).
+Select **Wine** and **Ash Spear**, then play **Trade**. Both characters bring
+their items forward, accept the other item in their free hand and return
+to their posts. Select the two items again to trade back.
 
 ## Existing games
 
@@ -280,6 +285,12 @@ for the final approach. It also reviews an earlier line at the gate.
   `shore-rig.mjs` rotates the shoulder and elbow toward the hand target.
   This preserves the bone lengths, planted feet and the rest of the pose.
   Other stages keep their existing gestures.
+- **Trades.** Check both items on the witnessed action. During the approach,
+  project each prop from its new owner onto the outgoing hand of the other
+  actor. The two pairs of hands meet at different heights. Each actor takes
+  their new item in the right hand and brings it into the left before walking
+  back. A same-turn craft can consume the offered ingredient immediately.
+  Show it for the exchange only when the linked craft confirms its use.
 - **Identity changes.** The save and action log can already name Tiresias
   while the two departing models still walk to the court. Keep their street
   positions for the approach. Allow the court a frame to replace the cast

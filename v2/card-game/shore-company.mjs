@@ -97,7 +97,7 @@ export function meeting(actors, first, second, kind, start, speed = 1) {
     start,
     duration,
     kind,
-    back: kind === "fight" ? Infinity : end + (kind === "give" ? 2250 : 1750),
+    back: end + { talk: 1750, give: 2250, trade: 3090, fight: Infinity }[kind],
   };
 }
 
@@ -132,6 +132,35 @@ function offer(pose, cue, elapsed, giver, middle) {
   };
 }
 
+function trade(pose, cue, elapsed, first, middle, side) {
+  if (elapsed < 1210) {
+    pose.transfer = {
+      giver: true,
+      item: first ? cue.itemId : cue.receiveId,
+      to: first ? cue.to : cue.fromFigure,
+    };
+  }
+  if (elapsed < -430 || elapsed > 3510) return;
+  const pass = direction => ({
+    x: middle.x - direction * .096,
+    y: middle.y + (direction < 0 ? 1.12 : 1.415),
+    z: pose.point.z + direction * .11,
+  });
+  const chest = { x: pose.point.x - side * .22, y: pose.point.y + 1.24, z: pose.point.z };
+  const reach = smooth((elapsed - (first ? 60 : 200)) / 690) *
+    (1 - smooth((elapsed - 1450) / 610));
+  pose.reach = {
+    ...at(chest, pass(side), reach),
+    weight: smooth((elapsed + 430) / 400) * (1 - smooth((elapsed - 3090) / 420)),
+    receive: {
+      ...at(pass(-side), chest, smooth((elapsed - 1660) / 610)),
+      weight: smooth((elapsed - (first ? 310 : 180)) / 690) *
+        (1 - smooth((elapsed - 2490) / 570)),
+    },
+    inRight: elapsed >= 1210 && elapsed < 2380,
+  };
+}
+
 function gather(actors, homes, cue, now, close) {
   const a = homes.get(cue.first),
     b = homes.get(cue.second);
@@ -144,7 +173,8 @@ function gather(actors, homes, cue, now, close) {
   );
   const middle = at(a, b, 0.5);
   const gift = cue.kind === "give";
-  const gap = gift ? 0.94 : Math.min(Math.abs(a.x - b.x) * 0.79, combat ? 0.87 : 1.02);
+  const trading = cue.kind === "trade";
+  const gap = trading ? .76 : gift ? .94 : Math.min(Math.abs(a.x - b.x) * .79, combat ? .87 : 1.02);
   const poses = new Map();
   for (const { id } of actors) {
     const home = homes.get(id);
@@ -168,6 +198,10 @@ function gather(actors, homes, cue, now, close) {
     );
     if (partner) {
       pose.restTurn = -side * (combat ? 1.43 : 1.32) - 0.38;
+      if (trading) {
+        pose.restTurn = -side * 1.45 - .30;
+        trade(pose, cue, now - cue.start - cue.duration, id === cue.first, middle, side);
+      }
       if (gift && !back)
         offer(pose, cue, now - cue.start - cue.duration, id === cue.first, middle);
       const hit = cue.strike;
@@ -272,6 +306,8 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       yaw: foot.yaw,
       projection: foot.projection,
       reach: pose?.reach,
+      trading: state.meeting?.kind === "trade" &&
+        (id === state.meeting.first || id === state.meeting.second),
       transfer: pose?.transfer,
       screen: pose?.transfer && {
         x: foot.left, y: foot.top, height: foot.pixels * metres / 0.815,

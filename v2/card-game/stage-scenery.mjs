@@ -128,8 +128,16 @@ export function createStageScenery({
     preview.dataset.lit = String(item.lit ?? "");
     preview.dataset.covered = String(Boolean(covering));
   }
-  function renderHeldItem(figure, actor, itemId) {
-    let preview = figure.querySelector(".portrait-held-item");
+  function tradePreview(itemId) {
+    if (cardIsCovered(itemId)) return;
+    const preview = node("span", undefined, "portrait-held-item");
+    preview.setAttribute("aria-hidden", "true");
+    preview.dataset.tradeProp = "";
+    paintHeldPreview(getWorld(), preview, itemId);
+    if (preview.dataset.covered === "false") return preview;
+  }
+  function renderHeldItem(figure, actor, itemId, wide) {
+    let preview = figure.querySelector(".portrait-held-item:not([data-trade-prop])");
     const world = getWorld();
     const source = figure.querySelector(".portrait-body > img")?.dataset.source;
     figure.setAttribute(
@@ -138,7 +146,8 @@ export function createStageScenery({
         ? `${knownName(actor.id, "Someone")} holds ${knownName(itemId, "a covered card")}`
         : knownName(actor.id, "Someone"),
     );
-    if (!itemId || embeddedProp(world, actor.id, itemId, source)) {
+    const embedded = itemId && embeddedProp(world, actor.id, itemId, source);
+    if (!itemId || (embedded && !wide)) {
       preview?.remove();
       return;
     }
@@ -147,6 +156,7 @@ export function createStageScenery({
       preview.setAttribute("aria-hidden", "true");
       figure.querySelector(".portrait-body").append(preview);
     }
+    preview.toggleAttribute("data-shore-only", !!embedded);
     paintHeldPreview(world, preview, itemId);
   }
   // Floor cutouts are scenery. The hand cards own their plays.
@@ -190,5 +200,5 @@ export function createStageScenery({
       }),
     );
   }
-  return { renderStage, renderHeldItem, renderFloorItems };
+  return { renderStage, renderHeldItem, renderFloorItems, tradePreview };
 }

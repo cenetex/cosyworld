@@ -534,6 +534,52 @@ try {
   await gate.close();
   console.log("Both actors approached for Talk, Give and Fight. The Wine changed hands once at contact.");
 
+  const trade = await scene(decodeSave(gateSave));
+  await trade.emulateMedia({ reducedMotion: "no-preference" });
+  await trade.goto(url + "&shore=3d");
+  await revealOpening(trade);
+  const receive = "greek-guards-spear";
+  await trade.waitForFunction(() => document.querySelectorAll("#cast [data-shore-model]").length === 4);
+  await clearSelection(trade);
+  for (const id of [wine, receive]) await selectCard(trade, id);
+  await trade.evaluate(({ wine, receive, guard }) => {
+    const actors = [...document.querySelectorAll("#cast [data-shore-model]")];
+    const pair = ["vale", guard].map(id => actors.find(el => el.dataset.avatar === id));
+    const center = el => { const r = el.getBoundingClientRect(); return r.x + r.width/2; };
+    const apart = Math.abs(center(pair[1]) - center(pair[0]));
+    const results = window.tradeTest = { gaps: 0, phases: [] };
+    const stage = document.querySelector("#stage");
+    function sample() {
+      if (stage.dataset.shoreMeeting === "trade") {
+        const items = [wine, receive].map(id =>
+          document.querySelectorAll('#cast .portrait-held-item[data-item="' + id + '"]'));
+        if (actors.some(el => !el.isConnected || !el.dataset.shoreModel || getComputedStyle(el).opacity !== "1") ||
+            items.some(p => p.length !== 1 || !p[0].checkVisibility({ visibilityProperty: true, opacityProperty: true })))
+          results.gaps++;
+        else {
+          const [a,b] = pair.map(center), gap = Math.abs(a-b);
+          const [x,y] = items.map(([item]) => (center(item)-a)/(b-a));
+          const walking = pair.every(el => el.dataset.traversing);
+          const phase = walking && gap < apart*.9 && gap > apart*.55
+            ? x < .4 && y > .6 ? "approach" : x > .6 && y < .4 ? "return" : null
+            : !walking && gap < apart*.4 && x > .55 && y < .45 ? "exchange" : null;
+          if (phase && results.phases.at(-1) !== phase) results.phases.push(phase);
+        }
+      }
+      requestAnimationFrame(sample);
+    }
+    sample();
+  }, { wine, receive, guard });
+  await playReadyAction(trade, "trade");
+  await trade.waitForSelector('[data-shore-meeting="trade"]');
+  await trade.waitForSelector("[data-shore-meeting]", { state: "detached" });
+  assert.deepEqual(await trade.evaluate(() => window.tradeTest),
+    { gaps: 0, phases: ["approach", "exchange", "return"] });
+  for (const [id, item] of [["vale", receive], [guard, wine]])
+    assert.equal(await trade.locator('[data-shore-model="' + id + '"] .portrait-held-item').getAttribute("data-item"), item);
+  await trade.close();
+  console.log("Trade kept both items visible through the approach, handoff and return.");
+
   const battle = await scene();
   await battle.goto(url + "&shore=3d");
   await battle.locator('[data-shore-model="moth"]').waitFor();

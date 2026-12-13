@@ -9,6 +9,8 @@
 .stage[data-shore-company] .portrait[data-shore-pending] .portrait-body {
   visibility: hidden;
 }
+.portrait:not([data-shore-model]) [data-shore-only],
+.portrait:has([data-trade-prop]) .portrait-held-item:not([data-trade-prop]),
 .stage[data-shore-meeting="give"] .portrait[data-offering] .portrait-held-item {
   display: none;
 }
@@ -75,6 +77,11 @@
     translate: none;
     transform: translate(-50%, -18%);
     width: 23%;
+    &[data-item="greek-guards-spear"] {
+      width: 57%;
+      transform: translate(-50%, -50%) rotate(-26deg);
+      filter: drop-shadow(1px 2px 1px #100a08a6);
+    }
   }
   & .portrait-body > img,
   & .portrait-held-item[data-item="lamp"] {
