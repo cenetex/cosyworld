@@ -5,6 +5,7 @@ import {
   clearRoute,
   progress,
   projectFoot,
+  sceneRig,
   shoreFloor,
   shoreCamera,
   travelMs,
@@ -26,9 +27,9 @@ function initialChoice() {
   const mode = new URLSearchParams(location.search).get("shore");
   if (mode === "3d" || mode === "painted") return mode === "3d";
   try {
-    return localStorage.getItem(key) === "on";
+    return localStorage.getItem(key) !== "off";
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -41,6 +42,7 @@ export function createShoreView({
   cardIsClosed,
   getSelected,
   dropFigure,
+  renderScene,
 }) {
   const button = document.getElementById("shore-toggle");
   const status = document.getElementById("shore-status");
@@ -50,7 +52,8 @@ export function createShoreView({
     hardwareConcurrency: navigator.hardwareConcurrency,
     saveData: navigator.connection?.saveData,
   });
-  let enabled = initialChoice(),
+  let travel = initialChoice(),
+    enabled = travel,
     failed = false,
     pending = false,
     lost = false,
@@ -77,10 +80,10 @@ export function createShoreView({
 
   function settings() {
     button.setAttribute("aria-pressed", String(enabled));
-    button.textContent = "3D shore: " + (enabled ? "on" : "off");
+    button.textContent = "3D travel: " + (button.disabled ? "requires Painted + Ink" : enabled ? "on" : "off");
     status.textContent = failed
       ? "The painted view is active. Turn 3D on again to retry."
-      : "Explore the shore, Thebes, the road to Oedipus, Deep Wilderness and Lonely Forest in 3D. Other places keep their paintings.";
+      : "Walk through painted landscapes with the Ink cast on the shore, in Thebes and in the wilds. Other places keep their paintings.";
   }
   function releaseResidents() {
     for (const figure of cast.querySelectorAll("[data-shore-leaving]"))
@@ -131,7 +134,7 @@ export function createShoreView({
     enabled = false;
     settings();
     stop();
-    if (input) renderDepth(stage, backdrop, input.depth, input.painting);
+    if (input) queueMicrotask(renderScene);
   }
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
@@ -339,10 +342,11 @@ export function createShoreView({
     stage.toggleAttribute("data-shore-walking", walk);
     if (!reduced) schedule();
   }
+  const active = () => enabled && shorePlace(input);
   function refresh() {
     if (!input) return;
     const { id, painting, depth, world, actors, traveler, night, lamp } = input;
-    if (!enabled || !shorePlace(input)) {
+    if (!active()) {
       stop();
       renderDepth(stage, backdrop, depth, painting);
       return;
@@ -437,7 +441,9 @@ export function createShoreView({
           updateModels();
         })
         .catch(() => {
+          modelLoading = false;
           models = null;
+          if (enabled && state) fail();
         });
     }
     updateModels();
@@ -502,13 +508,13 @@ export function createShoreView({
     };
   });
   button.onclick = () => {
-    enabled = !enabled;
+    travel = enabled = !enabled;
     failed = false;
     try {
       localStorage.setItem(key, enabled ? "on" : "off");
     } catch {}
     settings();
-    refresh();
+    renderScene();
   };
   settings();
   const resize = new ResizeObserver(schedule);
@@ -523,6 +529,17 @@ export function createShoreView({
     } else schedule();
   });
   return {
+    setInk(ink) {
+      button.disabled = !ink;
+      enabled = ink && travel && !failed;
+      settings();
+      if (input) renderScene();
+    },
+    active,
+    owns(id) {
+      return active() &&
+        !!sceneRig(id, scenes.get(input.id).region.pack === "greek-drama");
+    },
     wide: (id, painting, overlay) => enabled && scenes.get(id)?.region.pack === "greek-drama" &&
       shorePlace({ id, painting, overlay }),
     handoff({ actorId, targetId, itemId, receiveId, turn, verb }, tradePreview) {

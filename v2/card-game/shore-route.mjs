@@ -1,5 +1,11 @@
 import { forestHeight, smoothStep as smooth } from "./landscape/surfaces.mjs";
 
+export function sceneRig(id, company) {
+  if (id === "vale" || id === "keeper") return id;
+  if (id === "moth") return "pip";
+  return company && id.startsWith("greek-") ? id : null;
+}
+
 const mix = (a, b, t) => a + (b - a) * t;
 const landing = [-5.42, -1.98];
 

@@ -48,7 +48,7 @@ try {
       },
     );
     await page.route("**/card-game/text", (r) => r.fulfill({ status: 400 }));
-    await page.goto(`${origin}/?table=${table}`);
+    await page.goto(`${origin}/?table=${table}&shore=painted`);
     await page.locator("#hand .card").first().waitFor();
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Animation.enable");

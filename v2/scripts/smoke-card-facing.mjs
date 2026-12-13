@@ -85,7 +85,7 @@ try {
         await page.route("**/card-game/shared/worlds/facing-view**", (route) =>
           route.fulfill({ json: snapshot }),
         );
-        await page.goto(`${origin}/?world=facing-view`);
+        await page.goto(`${origin}/?world=facing-view&shore=painted`);
         await page.waitForFunction(
           ({ actor, resident }) => {
             const portraits = [

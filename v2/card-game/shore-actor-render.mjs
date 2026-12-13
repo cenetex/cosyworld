@@ -1,5 +1,11 @@
 import { actorHeight, placement } from "./shore-route.mjs";
 import { shoreRig } from "./shore-rig.mjs";
+import { brush, paintVertex, paintFragment } from "./black-pond/paint.mjs";
+import { pen } from "./black-pond/ink/surface-ink.mjs";
+import { spiritPaths } from "./black-pond/ink/spirits.mjs";
+import { characterPaths } from "./black-pond/ink/portrait-paths.mjs";
+import { lampPaths } from "./black-pond/ink/lamp-paths.mjs";
+import { link, tracer } from "./black-pond/ink/tracing.mjs";
 
 const vertex = `#version 300 es
 precision highp float;
@@ -12,6 +18,9 @@ layout(location=5) in vec2 texcoord;
 uniform mat4 bones[36], grip;
 uniform int part;
 uniform bool isLamp;
+layout(location=8) in vec4 fibre;
+out vec4 fibers, inkPosition;
+${paintVertex}
 uniform vec4 view;
 uniform float turn, stride;
 uniform vec4 lens;
@@ -32,6 +41,9 @@ void main(){
   p=(skin*vec4(position,1.)).xyz;
   n=mat3(skin)*normal;
   mat2 spin=mat2(cos(turn),-sin(turn),sin(turn),cos(turn));
+  paintCoordinates();
+  fibers=part==0?vec4(mat3(skin)*fibre.xyz,fibre.w):vec4(0.);
+  fibers.xz=spin*fibers.xz;
   p.z*=1.+stride*.26*(1.-smoothstep(.41,.97,p.y));
   p.xz=spin*p.xz;
   n.xz=spin*n.xz;
@@ -49,6 +61,7 @@ void main(){
     vec2 clip=2.*lens.xy*offset+vec2(0.,2.*lens.z-1.)*depth;
     gl_Position=vec4(clip,depth-.2,depth);
   }
+  inkPosition=vec4(gl_Position.xyz/max(gl_Position.w,.001),1.);
 }`;
 
 const fragment = `#version 300 es
@@ -71,6 +84,12 @@ in vec2 uv,st;
 in float portrait;
 out vec4 pixel;
 const vec3 amber=vec3(1.,.60,.25);
+const vec3 honey=vec3(1.,.57,.22);
+const int quality=2;
+uniform bool human;
+in vec4 fibers;
+float spot(vec2 v){return exp(-dot(v,v));}
+${paintFragment}
 const int eyeGlint=3;
 float glow(vec2 v){return exp(-dot(v,v));}
 vec3 spill(vec4 location,vec3 N,vec3 albedo,float rim){
@@ -98,7 +117,7 @@ void main(){
   vec3 N=normalize(n), L=wick-p;
   vec3 key=normalize(vec3(-.52,.71,.77));
   float sun=dot(N,key);
-  float diffuse=smoothstep(-.48,.82,sun);
+  float diffuse=.65*smoothstep(-.09,.05,sun)+.35*smoothstep(.56,.72,sun);
   float rim=pow(max(0.,1.-abs(N.z)),2.25);
   vec3 sky=mix(vec3(.97,.94,.96),vec3(.84,.94,1.15),night);
   vec3 albedo=pow(max(base*texture(paint,st).rgb,vec3(.001)),vec3(.455));
@@ -107,7 +126,9 @@ void main(){
   vec3 fill=sky*mix(vec3(.29,.34,.435),vec3(.98,.96,.92),diffuse);
   vec3 rgb=albedo*fill;
   rgb+=amber*warm*((.13+.89*smoothstep(-.31,1.,facing))*albedo+rim*.15);
-  if(portrait>0.){
+  if(human && !isLamp) {
+    rgb=painted(N,albedo,L/max(.001,length(L)),warm);
+  }else if(portrait>0.){
     float skin=smoothstep(.09,.34,base.r-base.b);
     float spec=pow(max(0.,dot(N,normalize(key+vec3(0.,0.,1.)))),16.);
     vec3 soft=sky*mix(vec3(.49,.385,.39),vec3(1.08,.99,.99),diffuse);
@@ -143,22 +164,7 @@ void main(){
 }`;
 
 function uniforms(gl) {
-  const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment],
-  ]) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
-      throw new Error(gl.getShaderInfoLog(shader));
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS))
-    throw new Error(gl.getProgramInfoLog(program));
+  const program = link(gl, vertex, fragment, "inkPosition");
   const locations = Object.fromEntries(
     [
       "lens",
@@ -183,9 +189,13 @@ function uniforms(gl) {
       "ray",
       "night",
       "isLamp",
+      "brushMap",
+      "human",
+      "dusk",
     ].map((name) => [name, gl.getUniformLocation(program, name)]),
   );
-  return { program, ...locations };
+  const tile = brush(gl, locations);
+  return { program, ...locations, tile, bind: pen(gl) };
 }
 
 const shaders = new WeakMap();
@@ -235,13 +245,28 @@ function illuminate(gl, u, route, { lights, shadows }) {
   );
 }
 
+export function shoreStrokes(id, material, mesh) {
+  if (id !== "vale" && !id.startsWith("greek-")) return spiritPaths(id, material, mesh);
+  if (material !== 0) return [];
+  return characterPaths(mesh, { ...mesh.appearance, id });
+}
+
 export async function createPortrait(gl, id, bytes, prop) {
   const height = actorHeight(id);
-  const model = await shoreRig(gl, bytes, null, id.startsWith("greek-") ? height : undefined);
-  const lantern = await shoreRig(gl, prop);
+  const human = id === "vale" || id.startsWith("greek-");
+  const parts = [], lampParts = [];
+  const model = await shoreRig(gl, bytes, (material, vao, mesh) => {
+    const paths = shoreStrokes(id, material, mesh);
+    if (paths.length) parts.push({ material, vao, count: mesh.positions.length / 3, paths });
+  }, id.startsWith("greek-") ? height : undefined);
+  const lantern = await shoreRig(gl, prop, (material, vao, mesh) => {
+    lampParts.push({ material, vao, count: mesh.positions.length / 3, paths: lampPaths(mesh) });
+  });
   if (!shaders.has(gl) || !gl.isProgram(shaders.get(gl).program))
     shaders.set(gl, uniforms(gl));
   const u = shaders.get(gl);
+  const ink = u.bind(parts), lampInk = u.bind(lampParts);
+  let closeup;
   const accent = {
     vale: [0.19, 0.91, 1],
     moth: [1, 0.68, 0.14],
@@ -383,8 +408,13 @@ export async function createPortrait(gl, id, bytes, prop) {
         point.z + Math.sin(yaw) * wx + Math.cos(yaw) * wz,
       ];
     }
-    function render(scene, mirror) {
+    function prepare(mirror) {
       gl.useProgram(u.program);
+      gl.activeTexture(gl.TEXTURE3);
+      gl.bindSampler(3, null);
+      gl.bindTexture(gl.TEXTURE_2D, u.tile);
+      gl.uniform1i(u.human, human);
+      gl.uniform1f(u.dusk, night ? .83 : .18);
       gl.uniform1f(u.stride, strength);
       gl.uniform3f(u.ray, rayX, rayY, rayZ);
       gl.uniform4f(u.view, scale, ratio, 0.5, soles);
@@ -395,34 +425,58 @@ export async function createPortrait(gl, id, bytes, prop) {
       if (route) {
         gl.uniform4f(u.lens, ...route.projection, mirror ? -1 : 1);
         gl.uniform1f(u.rootY, route.point.y);
-        illuminate(gl, u, route, scene);
-      } else {
-        gl.enable(gl.DEPTH_TEST);
-        gl.clearColor(0, 0, 0, 0);
-        gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
-        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        contact(u.footL, left);
-        contact(u.footR, right);
-      }
+      } else gl.uniform4f(u.lens, 0, 0, 0, 0);
       gl.uniform1f(u.turn, turn);
       gl.uniform1f(u.lit, Number(lamp && lit));
       gl.uniform1f(u.night, Number(night));
       gl.uniformMatrix4fv(u.bones, false, model.skin);
       gl.uniform1i(u.part, -1);
       gl.uniform1i(u.isLamp, 0);
-      if (!route) gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (lamp) gl.uniformMatrix4fv(u.grip, false, grip);
+    }
+    function render(scene, mirror) {
+      prepare(mirror);
+      if (route) illuminate(gl, u, route, scene);
+      else {
+        closeup ??= tracer(gl);
+        gl.clearColor(0, 0, 0, 0);
+        closeup.begin(gl.drawingBufferWidth, gl.drawingBufferHeight);
+        contact(u.footL, left);
+        contact(u.footR, right);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
       model.draw(u.part);
       if (lamp) {
-        gl.uniformMatrix4fv(u.grip, false, grip);
         gl.uniform1i(u.isLamp, 1);
         lantern.draw(u.part);
       }
+      if (!route) {
+        closeup.finish(1, .94);
+        render.strokes();
+      }
     }
+    render.strokes = () => {
+      const h = gl.drawingBufferHeight;
+      const size = route ? h * route.projection[1] * rayZ : scale * h;
+      const style = { weight: 1.15, glow: night ? .55 : 1, perspective: !!route, here: true };
+      prepare(false);
+      ink.capture(u.part);
+      ink.draw(style, size, h);
+      if (lamp) {
+        prepare(false);
+        gl.uniform1i(u.isLamp, 1);
+        lampInk.capture(u.part);
+        lampInk.draw(style, size, h);
+      }
+    };
     if (!route) render();
     const factor = scale / Math.max(0.42, 1 - rayZ * z);
     return [factor * (x + rayX * z), soles - factor * (y + rayY * z), render];
   }
   renderActor.dispose = () => {
+    closeup?.dispose();
+    ink.dispose();
+    lampInk.dispose();
     model.dispose();
     lantern.dispose();
   };

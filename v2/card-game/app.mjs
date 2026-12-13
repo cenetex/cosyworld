@@ -1823,7 +1823,7 @@ stageView = createStageView({
   displayName,
   knownName,
   cardArt,
-  placeHere,
+  placeHere, renderScene,
 });
 dialogueStack = createDialogueStack({
   dialogue: document.querySelector(".dialogue"),

@@ -156,7 +156,7 @@ async function seed(
       },
     });
   });
-  await page.goto(origin + "/?table=greekstage");
+  await page.goto(origin + "/?table=greekstage&shore=painted");
   await settle(page);
 }
 async function inspect(page, name) {
@@ -423,7 +423,7 @@ async function run(page, origin, mode) {
       const action = page.locator("#setting-greek-stage");
       assert.equal(
         await actionLabel(action),
-        on ? "Use anime cast" : "Use illustrated cast",
+        on ? "Use Painted + Ink" : "Use illustrated cast",
       );
       await action.click();
       await page.waitForFunction(

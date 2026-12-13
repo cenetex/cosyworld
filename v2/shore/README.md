@@ -67,9 +67,13 @@ to their posts. Select the two items again to trade back.
 
 ## Existing games
 
-Use **Settings → Play → 3D shore** to save a preference on this device. The
-default is painted. The query parameter `shore=3d` or `shore=painted` takes
-precedence on page load. A normal game still starts in the attic.
+**Settings → Play → Stage** defaults to **Painted + Ink**. On a registered
+route, the camera follows the cast through the landscape. Turn off **3D
+travel** to keep the Ink cast on a still painting. Choosing the illustrated
+cast pauses 3D travel and remembers the travel preference for next time.
+The game honors existing choices on this device. For previews, `shore=3d`
+enables both features on load and `shore=painted` keeps the camera still.
+A normal game still starts in the attic.
 
 The view follows the existing stage, legal card choices and committed moves.
 The pond has three connected places. Thebes has thirteen. The valley joins
@@ -154,8 +158,16 @@ The normal stage also handles transitions between separate regions.
 
 ## Rendering
 
+Use the same Ink finish wherever a rig appears. The stage assigns each
+actor to Shore or the portrait view before either starts fetching geometry.
+Keep authored story forms such as blind Oedipus visible. A slow load can
+show the illustration while the model finishes. A lost context or failed
+terrain load returns the stage to the painting without changing the save.
+
 - The regular backdrop stays hidden throughout a supported walk.
-  The forest uses the source paintings. Thebes draws one untextured mesh.
+  The forest and valley use the source paintings. Thebes uses the upper
+  part of the open berth painting as a fixed day or night skyline. The
+  ship and the nearby buildings stay in the 3D scene.
   The fragment shader uses world coordinates for road stones, timber,
   plaster, foliage, grass, hills and clouds. Local surface coordinates keep
   the fluting, banners and bronze decorations attached to each piece.
@@ -167,6 +179,15 @@ The normal stage also handles transitions between separate regions.
   cast writes to the same depth buffer. Sokol resets its cached state
   around raw WebGL work. The second pass mirrors the terrain and actors
   across the water at half the width and height.
+- The [Ink engine](../card-game/black-pond/ink/README.md) runs on the main
+  view after every visible body writes its depth. `sceneTracer` reads
+  the Sokol attachments and takes the log of inverse distance to compare
+  nearby and distant surfaces. Alpha distinguishes actors from terrain.
+  The brush traces the strongest contours on the actors. The pen uses
+  transform feedback from those same posed vertices to draw smaller marks
+  on faces, hands, wings, clothes and the Lamp. Only the finished color
+  returns to Sokol. The material channel and depth stay intact for water
+  and focus. The reflection uses the painted models without a second trace.
 - `shore.frag` compares the water plane with the nearest solid depth.
   Ripples distort the mirrored view. The edge of the screen and strong
   ripples can clip reflected detail. The surface shader adds local light,
@@ -174,7 +195,8 @@ The normal stage also handles transitions between separate regions.
   distant edges and adds bloom at the higher quality setting.
 - At the pixel cap, the main pair of targets costs about 10 MB and the
   mirrored pair takes about 2.5 MB. The higher setting adds a 5 MB RGBA8
-  target. Texture mipmaps and mesh buffers are additional. Only the active
+  target. The two RGBA8 Ink targets add about 10 MB. Texture mipmaps,
+  stroke buffers and mesh buffers are additional. Only the active
   terrain occupies the renderer's material slots.
 - `shore-view.mjs` sets the camera from the scene and viewport. Raising
   the hand leaves the lens and the cast in place. The landscape targets 30
@@ -203,9 +225,9 @@ The normal stage also handles transitions between separate regions.
   bend to hold the ankles still, using lengths from these cast exports.
   Thebes uses the same scene during an exchange. The bank uses a separate
   close-up. Cards decide the outcome.
-- The [cast exports](../card-game/black-pond/CAST.md) use one mesh per file,
-  a single PNG, vertex colors, linear tracks at fixed intervals and up to 36
-  bones. The loader targets those files. The shared Lamp follows LampGrip.
+- Vale uses the Ink rig, with its facial landmarks and fiber tags.
+  Pip, the Keeper and the shared Lamp use the [cast exports](../card-game/black-pond/CAST.md).
+  The Lamp follows the grip of the active model.
   Other visible props keep their card art at that grip. If a rig fails,
   the corresponding portrait stays painted.
 

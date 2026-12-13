@@ -1,3 +1,14 @@
+import { fiberPaths } from "./fiber-paths.mjs";
+import { gripPaths } from "./lamp-paths.mjs";
+
+export function characterPaths(mesh, recipe) {
+  return [
+    ...portraitPaths(mesh),
+    ...gripPaths(mesh),
+    ...(mesh.fibers ? fiberPaths(mesh, recipe) : []),
+  ];
+}
+
 const eyes = [
   {
     side: "R",

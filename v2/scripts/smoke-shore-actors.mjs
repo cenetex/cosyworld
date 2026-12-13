@@ -23,7 +23,7 @@ try {
     const file = new URL(route.request().url()).pathname.slice(1);
     if (!file) return route.fulfill({ contentType: "text/html", body: html });
     const glb =
-      file.startsWith("assets/black-pond/cast/") && file.endsWith(".glb");
+      file.startsWith("assets/black-pond/") && file.endsWith(".glb");
     if (!glb && !file.endsWith(".mjs")) return route.abort();
     if (glb) requests++;
     const body = await readFile(new URL(file, game));
@@ -47,15 +47,18 @@ try {
       lit: true,
     };
     window.draws = 0;
+    window.strokes = 0;
     const api = WebGL2RenderingContext.prototype;
     const draw = api.drawElements;
     api.drawElements = function (...args) {
-      window.draws++;
+      if (args[0] === this.TRIANGLES) window.draws++;
+      if (args[0] === this.TRIANGLE_STRIP) window.strokes++;
       return draw.apply(this, args);
     };
     window.show = (extra = {}) =>
       actors.update({
         actors: [{ ...vale, ...extra }],
+        company: !!extra.company,
         reduced: extra.reduced ?? true,
         night: true,
       });
@@ -80,6 +83,7 @@ try {
   const lit = await page.screenshot();
   const count = () => page.evaluate(() => window.draws);
   const still = await count();
+  assert(await page.evaluate(() => window.strokes > 0), "the portrait draws surface ink");
   await page.waitForTimeout(160);
   assert.equal(await count(), still, "reduced motion holds a frame");
   await show({ lit: false });
@@ -96,13 +100,15 @@ try {
   await page.waitForFunction((n) => window.draws >= n + 12, still + 9);
   await show({ pose: "sleep" });
   assert.equal(await visible.count(), 0);
+  await show({ company: true, illustrated: true });
+  assert.equal(await visible.count(), 0);
   await page.evaluate(() => {
     const cover = document.createElement("span");
     cover.className = "portrait-held-item";
     cover.dataset.item = "lamp";
     cover.dataset.covered = "true";
     document.querySelector(".portrait-body").append(cover);
-    window.show();
+    window.show({ company: true });
     cover.remove();
   });
   assert.equal(await visible.count(), 0);

@@ -6,8 +6,8 @@ another seed and the channel, ridges, groves and lilies can change. Vale can
 still reach the station. The same rule keeps the Theban harbor, uphill road
 and court connected while the headland, planting and paving vary.
 
-The three regions use the game's **3D shore** setting. The default view,
-pack exits, movement costs, story props and save format stay in the game.
+The three regions use **Painted + Ink** with **3D travel** on by default.
+The game still owns pack exits, movement costs, story props and saves.
 The generator reads the run seed. It writes no state to the save.
 
 ## From a route to a region

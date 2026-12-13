@@ -1,4 +1,5 @@
 import { bendJoint } from "./shore-combat.mjs";
+import { portraitInk } from "./black-pond/portrait-ink.mjs";
 
 const attributes = ["POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0", "TEXCOORD_0"];
 const identity = [0, 0, 0, 1];
@@ -192,6 +193,22 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const parts = meshes[0].primitives.map(part => {
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
+    const a = part.attributes;
+    const appearance = meshes[0].extras?.appearance;
+    const fibre = accessors[a._FIBER];
+    const fibers = fibre && new Int8Array(buffer, offset(fibre), 4 * fibre.count);
+    const positions = floats(a.POSITION);
+    if (fibers) {
+      const bind = (slot, data, size, type, normalized = false) => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, allocate());
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(slot);
+        gl.vertexAttribPointer(slot, size, type, normalized, 0, 0);
+      };
+      bind(6, positions, 3, gl.FLOAT);
+      bind(7, portraitInk(positions, appearance?.hair), 3, gl.UNSIGNED_BYTE);
+      bind(8, fibers, 4, gl.BYTE, true);
+    }
     attributes.forEach((name, location) => {
       const index = part.attributes[name];
       if (index === undefined) return;
@@ -208,12 +225,14 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, bytes(indices), gl.STATIC_DRAW);
     gl.bindVertexArray(null);
     if (visitPart) {
-      const a = part.attributes;
+      const grip = accessors[part.targets?.at(-1)?.POSITION]?.sparse;
       visitPart(part.material, vao, {
-        positions: floats(a.POSITION),
+        positions, fibers, appearance,
+        grip: grip?.indices.componentType === 5123
+          ? new Uint16Array(buffer, offset(grip.indices), grip.count) : null,
         normals: floats(a.NORMAL),
         colors: floats(a.COLOR_0),
-        joints: bytes(accessors[a.JOINTS_0]),
+        joints: joints.length ? bytes(accessors[a.JOINTS_0]) : null,
         names: joints.map(i => nodes[i].name),
         indices: new Uint16Array(buffer, offset(indices), indices.count),
       });

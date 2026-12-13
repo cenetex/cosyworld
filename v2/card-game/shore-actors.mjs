@@ -1,7 +1,7 @@
 import { combatCue, combatJoints, sampleJoints } from "./shore-combat.mjs";
-import { placement } from "./shore-route.mjs";
+import { placement, sceneRig } from "./shore-route.mjs";
+import { sceneTracer } from "./black-pond/ink/tracing.mjs";
 
-const cast = { vale: "vale", moth: "pip", keeper: "keeper" };
 const greek = id => id.startsWith("greek-");
 const traveller = id => id === "vale" || greek(id);
 let residents;
@@ -11,7 +11,7 @@ async function fetchModel(name, signal) {
     return (residents ??= greekModels())(name, signal);
   }
   const url = new URL(
-    "./assets/black-pond/cast/" + name + ".glb",
+    "./assets/black-pond/" + (name === "vale" ? "" : "cast/") + name + ".glb",
     import.meta.url,
   );
   const response = await fetch(url, { signal });
@@ -22,7 +22,7 @@ async function fetchModel(name, signal) {
 function visibleActor(stage, state, id) {
   const actor = state?.actors.find((a) => a.id === id);
   if (
-    !actor ||
+    !actor || actor.illustrated ||
     !stage.contains(actor.figure) ||
     stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])') ||
     !["listen", "speak", "walk", "threaten", "attack", "guard"].includes(
@@ -37,16 +37,13 @@ function visibleActor(stage, state, id) {
   )
     return null;
   const item = figure.querySelector(".portrait-held-item:not([data-trade-prop])");
-  if (state.company) {
-    return { ...actor, carrying: !!item && item.dataset.covered !== "true" };
-  }
   if (
     item &&
     (item.dataset.covered === "true" ||
       (item.dataset.item === "lamp" && !actor.lamp))
   )
     return null;
-  return actor;
+  return state.company ? { ...actor, carrying: !!item } : actor;
 }
 
 function performanceFor(previous, actor, state, place, now) {
@@ -122,7 +119,7 @@ function sample(current, now, combat, toward) {
 
 function portrait(stage, id, prop, ready, sceneGL) {
   let figure, canvas, gl, draw, observer, current;
-  let resources, mesh, loading, deadline;
+  let resources, mesh, loading, deadline, delayed;
   let cue, standing, company, leaving;
   let stopped = false,
     frame = 0,
@@ -285,7 +282,7 @@ function portrait(stage, id, prop, ready, sceneGL) {
     const { signal } = lifetime;
     resources ??= Promise.all([
       import("./shore-actor-render.mjs"),
-      fetchModel(cast[id] ?? id, signal),
+      fetchModel(sceneRig(id, company), signal),
       prop(),
     ]);
     const [module, bytes, lamp] = await resources;
@@ -322,14 +319,18 @@ function portrait(stage, id, prop, ready, sceneGL) {
     }
     company = state.company;
     leaving = actor.leaving;
-    if (company && !mesh) figure.dataset.shorePending = "";
+    if (company && !mesh && !delayed) figure.dataset.shorePending = "";
     else delete figure.dataset.shorePending;
     if (!resources) {
       const { signal } = lifetime;
       document.addEventListener("visibilitychange", refresh, { signal });
       stage.addEventListener("standoff", standoff, { signal });
       if (sceneGL) {
-        if (greek(id)) deadline = setTimeout(dispose, 5000);
+        if (company) deadline = setTimeout(() => {
+          delayed = true;
+          if (figure) delete figure.dataset.shorePending;
+          ready();
+        }, 5000);
         load(sceneGL)
           .then((render) => {
             if (stopped) return render?.dispose();
@@ -371,6 +372,7 @@ function portrait(stage, id, prop, ready, sceneGL) {
 }
 
 export function createShoreActors(stage, ready, gl) {
+  const trace = gl && sceneTracer(gl);
   let lamp;
   const prop = () => (lamp ??= fetchModel("lamp"));
   const layers = new Map();
@@ -401,6 +403,11 @@ export function createShoreActors(stage, ready, gl) {
       gl.depthFunc(gl.LESS);
       try {
         for (const draw of draws) draw(scene, mirror);
+        if (!mirror) {
+          trace.draw(() => {
+            for (const draw of draws) draw.strokes();
+          });
+        }
       } finally {
         gl.bindVertexArray(null);
         gl.bindTexture(gl.TEXTURE_2D, null);
@@ -411,7 +418,7 @@ export function createShoreActors(stage, ready, gl) {
       company = !!state?.company;
       const active = new Set();
       for (const { id } of state?.actors ?? []) {
-        if (!Object.hasOwn(cast, id) && !(company && greek(id))) continue;
+        if (!sceneRig(id, company)) continue;
         active.add(id);
         if (!layers.has(id)) layers.set(id, portrait(stage, id, prop, ready, gl));
       }
@@ -424,6 +431,7 @@ export function createShoreActors(stage, ready, gl) {
     },
     dispose() {
       changes.disconnect();
+      trace?.dispose();
       for (const layer of layers.values()) layer.dispose();
     },
   };

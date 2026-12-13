@@ -68,6 +68,14 @@ async function scene(
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(
     ({ key, save, seen }) => {
+      window.shoreStrokes = 0;
+      const api = WebGL2RenderingContext.prototype;
+      const draw = api.drawElements;
+      api.drawElements = function (...args) {
+        if (this.canvas.id === "shore-canvas" && args[0] === this.TRIANGLE_STRIP)
+          window.shoreStrokes++;
+        return draw.apply(this, args);
+      };
       if (!localStorage.getItem(key)) {
         localStorage.setItem(key, save);
         localStorage.setItem(key + ".seen", JSON.stringify(seen));
@@ -111,10 +119,11 @@ try {
   const save = () =>
     page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
   const initial = await save();
-  assert.equal(loads, 0);
-  await toggle(page);
+  assert.equal(await page.locator("#shore-toggle").getAttribute("aria-pressed"), "true");
   await model.waitFor();
   await pip.waitFor();
+  assert(await page.evaluate(() => window.shoreStrokes > 0), "surface ink in the shared scene");
+  assert.equal(await stage.locator(".greek-model").count(), 0);
   assert.equal(await keeper.count(), 0);
   assert.equal(await stage.locator("canvas[data-shore-actor]").count(),0);
   await page.waitForSelector('#shore-canvas[data-terrain="reflected-shore"]');
@@ -231,6 +240,21 @@ try {
   assert.equal(loads, 2);
   await page.reload();
   await model.waitFor();
+  for (const ink of [false, true]) {
+    await openSettings(page);
+    await pressSetting(page, "greek-stage");
+    await closeSettings(page);
+    assert.equal(await page.locator("#shore-toggle").isDisabled(), !ink);
+    assert.equal(await page.locator("#shore-toggle").getAttribute("aria-pressed"), String(ink));
+    if (!ink) {
+      assert.equal(await gpu.isVisible(), false);
+      assert.equal(await stage.locator("[data-shore-model], .greek-model").count(), 0);
+      await page.reload();
+      await page.locator("#hand .card").first().waitFor();
+      assert.equal(await page.locator("#shore-toggle").isDisabled(), true);
+    } else await model.waitFor();
+    assert.equal((await save()).revision, initial.revision);
+  }
   console.log(
     "Settings, persistence, fallback artwork and phone layout passed.",
   );
@@ -343,13 +367,18 @@ try {
   const coast = await scene(harbor,[...availableCards(harbor),"greek-courtyard"]);
   await coast.emulateMedia({reducedMotion:"no-preference"});
   await coast.addInitScript(() => localStorage.setItem("cosyworld.greek-stage", "3d"));
-  await coast.goto(url + "&shore=3d");
+  await coast.route("**/black-pond/vale.glb", async route => {
+    await new Promise(resolve => setTimeout(resolve, 5200));
+    await route.continue();
+  });
+  await coast.goto(url);
   await coast.locator('[data-shore-model="vale"]').waitFor();
   const shore = coast.locator('#shore-canvas[data-terrain="theban-coast"]');
   await shore.waitFor();
   await coast.waitForSelector('[data-shore-model="greek-shipmaster"]');
   await coast.waitForSelector('[data-shore-model="greek-rhapsode"]');
-  assert.equal(await coast.locator("[data-shore-model] .greek-model:visible").count(), 0);
+  assert.equal(await coast.locator("[data-shore-model] .greek-model").count(), 0);
+  assert(await coast.evaluate(() => window.shoreStrokes > 0));
   await revealOpening(coast);
   assert.equal(await coast.locator("#cast [data-shore-model]").count(),3);
   assert.equal(await coast.evaluate(()=>performance.getEntriesByType("resource").some(r=>r.name.endsWith("/shore-forest.mjs"))),false);
@@ -586,13 +615,21 @@ try {
   await battle.evaluate(() => {
     const stage = document.querySelector("#stage");
     const samples = window.standoffSamples = [];
+    const poses = new WeakMap();
+    const api = WebGL2RenderingContext.prototype;
+    const draw = api.drawElements;
+    api.drawElements = function (...args) {
+      if (this.canvas.dataset?.shoreActor && args[0] === this.TRIANGLES)
+        poses.set(this, this.getParameter(this.CURRENT_PROGRAM));
+      return draw.apply(this, args);
+    };
     stage.addEventListener("standoff", ({ detail }) => {
       if (detail?.beat.kind !== "attack") return;
       const { phase, beat: { actorId, targetId } } = detail;
       const chest = (id) => {
         const canvas = stage.querySelector(`[data-shore-actor="${id}"]`);
         const gl = canvas.getContext("webgl2");
-        const program = gl.getParameter(gl.CURRENT_PROGRAM);
+        const program = poses.get(gl);
         const joint = id === "vale" ? 5 : 2;
         const bone = gl.getUniformLocation(program, `bones[${joint}]`);
         return Array.from(gl.getUniform(program, bone));

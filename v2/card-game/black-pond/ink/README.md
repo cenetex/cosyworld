@@ -18,7 +18,7 @@ Select Vale's name or open [Mara in the cast panel](http://127.0.0.1:4177/card-g
 
 - `?actor=ada&shot=wide` shows Sage's seated movement. Use `?actor=greek-antigone&shot=face` for a veiled portrait or `?resident=242&shot=hand` for a seeded resident's grip. Append `&studio=1` for the controls. The plain URL opens the traced Vale rig. Use `?classic=1` for the original drawings.
 
-In the game, open **Settings → Play → Stage cast**. Anime is on by default for ordinary visible poses at Black Pond, in Greece and in the Void. Choosing illustrated art is remembered. Covered actors, special portraits, combat and sleeping poses keep the game's own artwork. The separate 3D shore setting controls the terrain and its own actors.
+The game defaults to **Settings → Play → Stage → Painted + Ink**. On [connected routes](../../../shore/README.md), Shore draws the cast and landscape together. The Ink brush and pen follow each pose through walking, conversation, gifts and combat. Turn off **3D travel** to use the painted stage with Ink portraits where available. Choosing illustrated art pauses 3D travel. The game remembers both preferences. Covered actors, special story portraits and sleeping poses keep their authored artwork.
 
 Open [Pip](index.html?actor=moth&shot=face&studio=1), [Clockface](index.html?actor=keeper&shot=face&studio=1) or [a Void resident](index.html?actor=elysium-claude&shot=face&studio=1) in the studio. The Spirits collection uses the shore skeletons. Talk plays a gesture. The studio lamp is drawn at the hand joint and moves to the floor on cue. Spirit marks reference vertices in the shipped models. Recheck the paths if the mesh topology changes.
 

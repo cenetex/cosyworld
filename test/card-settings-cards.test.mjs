@@ -46,7 +46,7 @@ describe("settings as a hand of cards", () => {
     expect(labels(cards, "privacy")).toEqual(["Open privacy"]);
     expect(held("sound")).toEqual(["music", "voices", "volume"]);
     expect(held("play")).toEqual(["fight", "scares", "shore3d", "greek-stage", "controls"]);
-    expect(labels(cards, "greek-stage")).toEqual(["Use anime cast"]);
+    expect(labels(cards, "greek-stage")).toEqual(["Use Painted + Ink"]);
     expect(held("world").slice(0, PACKS.length)).toEqual(
       PACKS.map(([id]) => `pack-${id}`),
     );
@@ -85,7 +85,7 @@ describe("settings as a hand of cards", () => {
     expect([music.lit, music.state]).toEqual([true, "on"]);
     expect(labels(cards, "music")).toEqual(["Turn music off"]);
     expect(labels(cards, "voices")).toEqual(["Turn voices on"]);
-    expect(labels(cards, "shore3d")).toEqual(["Turn 3D shore on"]);
+    expect(labels(cards, "shore3d")).toEqual(["Turn 3D travel on"]);
     expect(labels(cards, "fight")).toEqual(["Fight at 2×"]);
     expect(labels(cards, "counts")).toEqual(["Stop sharing play counts"]);
     expect(labels(cards, "volume")).toEqual(["Set volume to 60%"]);

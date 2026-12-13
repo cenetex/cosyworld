@@ -1,8 +1,18 @@
 import { expect, it } from "vitest";
+import { storyPortrait } from "../v2/card-game/greek-stage.mjs";
 import {
   inkRegion,
   stageModelAllowed,
 } from "../v2/card-game/greek-stage-policy.mjs";
+
+it("keeps Oedipus's story forms and the guard's animated encounters", () => {
+  const actor = { id: "greek-colonus-keeper" };
+  for (const form of ["blind", "exile"]) {
+    expect(storyPortrait({ ...actor, cutout: `./assets/greek-drama/oedipus-${form}.webp` })).toBe(true);
+  }
+  expect(storyPortrait({ id: "greek-guard", cutout: "./assets/greek-drama/guard-royal-spear.webp" })).toBe(false);
+  expect(storyPortrait({ id: "greek-ismene", cutout: "./assets/greek-drama/chthonic-ismene.png" })).toBe(false);
+});
 
 it("preserves authored portraits outside ordinary stage poses", () => {
   const portrait = "assets/greek-drama/chthonic-antigone.png";
