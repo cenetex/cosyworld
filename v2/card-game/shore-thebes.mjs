@@ -224,6 +224,9 @@ export function buildThebes(kit, state) {
     for(let j=0;j<2;j++){
       ground("court",-14,-2,-18+j*4.21,-13.79+j*4.21,j?floor:[.23,.977,.918,.675],true);
     }
+    // Return the quay wall around the corner under the east exit.
+    for (let j=0;j<4;j++)
+      box("court",[-3.11,y-.18-j*.36,-9.48+j*.29],[2.26,.36,.48],marble,.92);
     wall(-14.52,-10.19,-16.77,4.96,[.002,.008,.322,.662]);
     wall(-10.21,-2.68,-16.77,2.31,[.333,.392,.959,.665]);
     box("court",[-6.43,y+2.32,-16.75],[7.61,.14,.41],timber);

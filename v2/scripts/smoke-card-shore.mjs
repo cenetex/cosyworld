@@ -22,6 +22,7 @@ import {
 
 import { createLandingWorld } from "../card-game/pack-landing.mjs";
 import { packDefinition } from "../card-game/pack-registry.mjs";
+import { ismeneOpening } from "../shore/ismene.mjs";
 
 const world = createWorld({ seed: 23, opening: true });
 holdChoice(world, "vale", { item: null, revision: world.revision });
@@ -346,6 +347,55 @@ try {
   }
   await coast.close();
   console.log("Theban coast stayed on one terrain upload for all four walks.");
+
+  // Use legal cards, even to prepare the final turn. Play the middle legs
+  // with reduced motion to catch stale movement across a change of preference.
+  const escort = await scene(ismeneOpening());
+  await escort.setViewportSize({ width: 390, height: 844 });
+  await escort.goto(url + "&shore=3d");
+  await revealOpening(escort);
+  const maiden = "greek-ismene", palace = "greek-oedipus-court";
+  const playCards = async (kind, ...cards) => {
+    await clearSelection(escort);
+    for (const id of cards) await selectCard(escort, id);
+    await readyActionButton(escort, kind).click();
+  };
+  for (const place of ["palace","well","courtyard","gate","battlefield","cithaeron",
+    "cithaeron-shrine","seven-gates","cadmea-street","oedipus-court"]) {
+    const target = "greek-" + place;
+    if (place === "battlefield") {
+      await playCards("give", "greek-wine-skin", "greek-guard");
+      await revealOpening(escort);
+      for (let i=0; i<2; i++) {
+        await playCards("wait", "greek-gate");
+        await revealOpening(escort);
+      }
+    }
+    const animate = target === palace || place === "palace";
+    await escort.emulateMedia({ reducedMotion: animate ? "no-preference" : "reduce" });
+    await escort.waitForSelector('[data-shore-model="greek-ismene"]');
+    await playCards("accompany", maiden, target);
+    if (animate) {
+      await escort.waitForSelector('[data-shore-model="greek-ismene"][data-traversing]');
+      assert.equal(await escort.locator('[data-shore-model="vale"][data-traversing]').count(), 1);
+      assert.equal(await escort.locator(".ismene-scene").count(), 0);
+      await escort.waitForSelector("[data-shore-walking]", {state:"detached"});
+    }
+    if (target === palace) {
+      await escort.locator(".ismene-scene button").click();
+      await escort.locator(".ismene-scene").waitFor({state:"detached"});
+    }
+    await escort.waitForSelector('#stage[data-shore="' + target + '"]');
+    assert.equal(await escort.locator("[data-traversing]").count(), 0);
+    await revealOpening(escort);
+  }
+  const home = await escort.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
+  assert.equal(home.turn, 24);
+  assert.equal(home.became[maiden], "greek-tiresias");
+  assert.equal(home.items["greek-household-token"].holder, "greek-colonus-keeper");
+  assert.equal(await escort.locator('[data-shore-model="greek-ismene"]').count(), 0);
+  await escort.close();
+  console.log("Ismene walked to Oedipus before becoming Tiresias in portrait.");
 
   const battle = await scene();
   await battle.goto(url + "&shore=3d");

@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { ismeneOpening } from "../v2/shore/ismene.mjs";
+import { conversationStart } from "../v2/card-game/shore-escort.mjs";
 import { cardActions } from "../v2/card-game/cards.mjs";
 import { decodeSave, encodeSave, play } from "../v2/card-game/world.mjs";
 import { witnessedChange } from "../v2/card-game/ismene-scene.mjs";
@@ -29,6 +30,34 @@ const stops = [
   "cadmea-street",
   "oedipus-court",
 ].map((id) => "greek-" + id);
+
+it("cues a witnessed Talk once and ignores selection, replay and other viewers", () => {
+  const before = ismeneOpening();
+  const id = before.actors.vale.place;
+  const prev = {
+    id,
+    turn: before.turn,
+    seed: before.run.seed,
+    traveler: "vale",
+  };
+  const talk = cardActions(before, [maiden]).actions[0];
+  expect(conversationStart(prev, before, id, "vale", 4)).toBeUndefined();
+  const after = play(before, talk).state;
+  expect(conversationStart(prev, after, id, "vale", 5)).toBe(5);
+  expect(
+    conversationStart(
+      { ...prev, turn: after.turn, talk: 5 },
+      after,
+      id,
+      "vale",
+      9,
+    ),
+  ).toBe(5);
+  expect(conversationStart(prev, after, id, maiden, 6)).toBeUndefined();
+  expect(
+    conversationStart({ ...prev, seed: 23 }, after, id, "vale", 7),
+  ).toBeUndefined();
+});
 
 it("takes Ismene home one accepted card play at a time, including the gate and the final change", () => {
   let world = decodeSave(encodeSave(ismeneOpening()));

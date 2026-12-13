@@ -256,7 +256,7 @@ export function clearRoute(stage) {
   }
 }
 
-export function advance(state, trip, camera, floor, t, rect, cast) {
+export function advance(state, trip, camera, floor, t, rect, cast, talk = null) {
   const { width, height, left, top } = rect;
   const area = cast.getBoundingClientRect();
   const x0 = area.left + area.width * 0.5 - left,
@@ -265,7 +265,8 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
   const moving = trip && t < 1;
   const escort = state.actors.some(a => a.id === maiden && a.figure.getAttribute("aria-hidden") !== "true");
   const guests = [...cast.children].filter(
-    (el) => el.dataset.avatar && !Object.hasOwn(heights, el.dataset.avatar) &&
+    (el) => el.dataset.avatar && (!Object.hasOwn(heights, el.dataset.avatar) ||
+      (escort && el.dataset.avatar === "keeper")) &&
       !(escort && el.dataset.avatar === maiden),
   );
   if (guests.length) {
@@ -296,6 +297,7 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
   for (const { figure, id, pose } of state.actors) {
     const ismene = id === maiden;
     if (!Object.hasOwn(heights, id) && !ismene) continue;
+    if (figure.hasAttribute("data-shore-extra")) delete figure.dataset.shoreExtra;
     const walking =
       moving &&
       (id === state.traveler || (trip.from.has(id) &&
@@ -310,6 +312,11 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
       u,
       groupClose(width, height, floor),
     );
+    const talking = talk != null && !moving && (ismene || id === "vale");
+    const approach = talking ? smooth(talk / .62) * smooth((3 - talk) / .62) : 0;
+    if (approach && !ismene) {
+      point.x += approach * (.31 - .19 * groupClose(width, height, floor));
+    }
     const target = projectFoot(point, camera, width, height, floor);
     const metres = ismene ? 1.7 : heights[id];
     const scale = (target.pixels * metres) / (height * 0.52 * 0.815);
@@ -325,7 +332,10 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
       presence,
       time: (duration * distance) / (step * 1.26),
       turn: point.heading + target.yaw + (reverse ? Math.PI : 0),
-      restTurn: !escort ? undefined : ismene ? -0.96 : id === "vale" ? 0.88 : undefined,
+      restTurn: !escort ? undefined : ismene ? -.96 - .4*approach :
+        id === "vale" ? .88 + .44*approach : undefined,
+      approach: !ismene && approach,
+      nod: talking && ismene ? Math.sin(Math.PI*smooth((talk-.76)/.7)) : 0,
       ray: target.ray,
       projection: target.projection,
       point,

@@ -16,6 +16,26 @@ to create or resume `thebes-preview`. It uses the Greek pack landing at
 seed 17. Take the Theban Harbor Road to the Theban Courtyard. Return to
 the road and then the harbor. Both preview saves are browser-local.
 
+## Ismene's walk
+
+Open [the Hillside Sanctuary](http://127.0.0.1:4186/shore.html?region=ismene)
+for a separate local table called `ismene-preview`. The first visit replays
+eleven legal card plays from the Greek landing at seed 17. Vale has traded
+water for the Household Token, given it to Ismene and gone with her to meet
+Creon. She now wants to give it to Oedipus. The game saves each choice.
+
+1. Pair Ismene with the Theban Palace Forecourt, Market Well, Courtyard and
+   City Gate in order. Choose **Accompany** for each destination.
+2. Give the Wine to the Gate Guard. Play the City Gate card to **Wait** twice.
+   The guard leaves and the gate opens.
+3. Accompany Ismene to the Exposed Battlefield, Cithaeron Road, the Hillside
+   Sanctuary of Cithaeron, the Seventh Gate, Cadmea Street and Oedipus’s
+   Palace Forecourt.
+
+On this route the final play takes the token to Oedipus on turn 24. Watch
+Ismene enter the court before she becomes Tiresias. Other choices can change
+the outcome. Returning to the preview resumes that browser’s save.
+
 ## Existing games
 
 Use **Settings → Play → 3D shore** to save a preference on this device. The
@@ -23,7 +43,7 @@ default is painted. The query parameter `shore=3d` or `shore=painted` takes
 precedence on page load. A normal game still starts in the attic.
 
 The view follows the existing stage, legal card choices and committed moves.
-Each region has three connected places. Other locations, special
+The pond has three connected places. The Theban region has thirteen. Other locations, special
 paintings, hidden scenes and dreams use the existing artwork. The existing
 combat beats drive the 3D rigs. The cards, resolve pips, visibility, Lamp
 and turn rules work as before.
@@ -40,6 +60,8 @@ about movement, company, visibility and time.
 | `shore-terrain.mjs` | Builds quads, grids, rocks, boxes, cylinders and beams. Batches triangles by material. |
 | `shore-forest.mjs` | Builds the pond bank, platform, tracks, station buildings and rear yard. |
 | `shore-thebes.mjs` | Builds the quay, moored vessel, arcades, hillside road, table and courtyard well. |
+| `shore-escort.mjs` | Locates the eleven inland stops and defines the grade shared by the road and the walkers. |
+| `shore-cadmea.mjs` | Builds the temples, market, gates, valley, hillside paths and palace around that road. |
 | `shore-route.mjs` | Interpolates positions in metres and projects the camera, feet and portrait anchors. |
 | `shore-view.mjs` | Loads the selected module, prepares its textures and submits frames. |
 
@@ -82,9 +104,10 @@ about movement, company, visibility and time.
 
 ### Scope
 
-The two working regions have three places each. Wine-Dark Harbor, Theban
-Harbor Road and Theban Courtyard are the first three of 106 places in the
-Wine-Dark Sea pack at revision 120. The ship at its berth is a scenic prop.
+The coast meets Ismene’s route at the Theban Courtyard. The buildings
+and distances are compressed to keep a single travel card to one short
+walk. Both gates take their state from the resolved artwork. The ship at
+its berth is a scenic prop.
 Boarding, sailing and other unsupported places use their original artwork.
 A voyage needs its own deck, horizon and transport poses. Standalone places
 without a walking edge will need an explicit resting camera before registration.
@@ -145,7 +168,7 @@ shader uses the same lens, horizon and foot ray as `projectFoot`. The
 combat close-up creates its own portrait canvases on demand.
 
 Keep the 40 floats from `castLights` in sync with `shore.c` and the shader.
-The first four vectors are Vale, Pip, the Keeper and the wick. Six more
+The first four vectors are Vale, Pip, the Keeper or Ismene, and the wick. Six more
 vectors describe the left and right shoes in that order for each character.
 Each shoe carries world X, world Z, lift and heading in radians.
 Combat clears all ten vectors.

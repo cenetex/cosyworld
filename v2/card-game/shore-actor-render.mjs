@@ -282,7 +282,7 @@ export async function createPortrait(gl, id, bytes, prop) {
       (settled > 0 || Math.abs(glance) > 0.005
         ? {
             Head: [
-              pitch * settled - 3 * Math.abs(glance),
+              pitch * settled - 3 * Math.abs(glance) + 10 * (route?.nod || 0),
               look * settled - 23 * glance,
               0,
             ],
@@ -290,6 +290,12 @@ export async function createPortrait(gl, id, bytes, prop) {
           }
         : null);
     const near = (a, b) => b + Math.atan2(Math.sin(a - b), Math.cos(a - b));
+    if (route?.approach && !combat) {
+      prior = { name, time };
+      name = carrying ? "Walk" : "Walk Empty";
+      time = route.approach * (14 / 24);
+      mix = .64 * Math.sin(route.approach * Math.PI);
+    }
     if (route?.walking) {
       const empty = !carrying && model.clips.has("Walk Empty");
       name = empty ? "Walk Empty" : "Walk";

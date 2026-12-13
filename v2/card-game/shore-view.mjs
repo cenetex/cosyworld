@@ -16,6 +16,7 @@ import { cardActions } from "./cards.mjs";
 
 import { buildTerrain } from "./shore-terrain.mjs";
 import { sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
+import { conversationStart } from "./shore-escort.mjs";
 const key = "cosyworld.shore3d";
 export { shorePlace };
 export { shoreCamera };
@@ -238,12 +239,14 @@ export function createShoreView({
       level,
     );
     if (
-      walk ||
+      walk || state.talk != null ||
       posed !== state ||
       width !== state.width ||
       height !== state.height
     ) {
-      advance(state, walk, camera, level, t, rect, cast);
+      const talk = state.talk == null ? null : (now - state.talk) / 1000;
+      advance(state, walk, camera, level, t, rect, cast, talk);
+      if (talk >= 3) state.talk = null;
       if (!walk || t >= 1) {
         const top = floorMark.top;
         stage.style.setProperty("--shore-ground", top.toFixed(2) + "px");
@@ -338,14 +341,21 @@ export function createShoreView({
           : false;
     }
     const style = region.describe(input, cardIsCovered, cardIsClosed);
+    const visible = actors().filter(a => a.id !== "greek-ismene" || region.pack === "greek-drama");
+    // The third shadow and walking lane are shared. Keep the Keeper in
+    // the guest row if he visits Thebes while Ismene is walking with Vale.
+    const escort = visible.some(a => a.id === "greek-ismene" && a.figure.getAttribute("aria-hidden") !== "true");
     state = {
       id,
       turn: world.turn,
+      seed: world.run.seed,
+      talk: escort && !walk && !reducedMotion.matches && !stage.hasAttribute("data-combat")
+        ? conversationStart(state, world, id, traveler, performance.now()) : null,
       region,
       site,
       style,
       preview,
-      actors: actors().filter(a => a.id !== "greek-ismene" || region.pack === "greek-drama"),
+      actors: escort ? visible.filter(a => a.id !== "keeper") : visible,
       traveler,
       night,
       lamp,
@@ -390,10 +400,19 @@ export function createShoreView({
     if (!link) return;
     state = { ...state, id: detail.to, site: scenes.get(detail.to) };
     start = performance.now();
-    walk = { ...link, companion: detail.companion, from: new Set([detail.companion]), finish: detail.finish };
+    const crossing = { ...link, companion: detail.companion, from: new Set([detail.companion]), finish: detail.finish };
+    walk = crossing;
+    delete stage.dataset.shoreTarget;
     stage.setAttribute("data-shore-walking", "");
     schedule();
-    detail.started = true;
+    detail.cancel = () => {
+      if (walk !== crossing) return;
+      walk = false;
+      posed = null;
+      clearRoute(stage);
+      stage.removeAttribute("data-shore-walking");
+      schedule();
+    };
   });
   button.onclick = () => {
     enabled = !enabled;

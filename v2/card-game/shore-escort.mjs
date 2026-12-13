@@ -36,3 +36,16 @@ export function roadHeight(x) {
   if (!a || !b) return (i < 0 ? sites[0] : sites.at(-1)).y;
   return a.y + (b.y - a.y) * Math.max(0, Math.min(1, (x - a.x - 2) / 4));
 }
+
+// Only a new, witnessed conversation cues the pair. Repainting the same
+// turn must not repeat the approach, even if more dialogue arrives.
+export function conversationStart(previous, world, place, viewer, now) {
+  if (viewer !== "vale" || previous?.traveler !== viewer ||
+      previous.id !== place || previous.seed !== world.run.seed) return;
+  if (world.turn === previous.turn) return previous.talk;
+  if (world.turn !== previous.turn + 1) return;
+  const heard = world.log.some(e => e.turn === world.turn && e.kind === "action" &&
+    e.verb === "talk" && e.locationId === place && e.actorId === viewer &&
+    e.targetId === "greek-ismene" && e.witnesses?.includes(viewer));
+  if (heard) return now;
+}

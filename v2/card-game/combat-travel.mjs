@@ -145,16 +145,21 @@ export function createCombatTravel({
     const promise = new Promise(done => { resolve = done; });
     const detail = { ...escort, finish: resolve };
     stage.dispatchEvent(new CustomEvent("shore-escort", { detail }));
-    if (!detail.started) return;
+    if (!detail.cancel) return;
     document.body.dataset.handAway = "true";
+    const stop = () => {
+      detail.cancel();
+      delete document.body.dataset.handAway;
+      resolve();
+    };
     try {
-      signal.addEventListener("abort", resolve, { once: true });
-      timer = setTimeout(resolve, travelMs + 300);
+      signal.addEventListener("abort", stop, { once: true });
+      timer = setTimeout(stop, travelMs + 300);
       await promise;
     } finally {
       clearTimeout(timer);
-      signal.removeEventListener("abort", resolve);
-      delete document.body.dataset.handAway;
+      signal.removeEventListener("abort", stop);
+      if (!signal.aborted) delete document.body.dataset.handAway;
     }
   }
   async function presentChange(change, landed) {
@@ -174,8 +179,8 @@ export function createCombatTravel({
     } catch (error) {
       console.warn("Could not present the transformation", error);
     } finally {
-      stage.removeAttribute("data-transforming");
       if (mine === getTrip()) {
+        stage.removeAttribute("data-transforming");
         changing = null;
         setCovering(false);
         revealTravel();
@@ -185,6 +190,8 @@ export function createCombatTravel({
   }
   function cancelTravel() {
     changing?.abort();
+    changing = null;
+    stage.removeAttribute("data-transforming");
     endCombat();
     bumpTrip();
     clearSwapFrom();

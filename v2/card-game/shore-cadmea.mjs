@@ -50,9 +50,9 @@ export function buildCadmea({ quad, box, beam, cylinder, rock }, { cityOpen, sev
   // A continuous mountain skyline beyond the towers. Alternate the crop
   // direction so the ridges meet at the same height.
   for (let i=0; i<4; i++) {
-    const [u,v] = i%2 ? [.83,.05] : [.05,.83];
-    wall("grove",-36+i*30,-.2,-28,30,12,[u,.02,v,.62]);
-    wall("grove",-36+i*30,11.8,-28,30,31,[u,0,v,.02]);
+    const [u,v] = i%2 ? [.78,.426] : [.426,.78];
+    wall("road",-36+i*30,-.2,-28,30,12,[u,.047,v,.44]);
+    wall("road",-36+i*30,11.8,-28,30,31,[u,0,v,.047]);
   }
   function column(x,y,z,h) {
     cylinder("stone",[x,y,z],h,.197,.149,marble,1.03,10);
