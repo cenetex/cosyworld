@@ -55,11 +55,17 @@ function crossing({ quad, box, beam: rail }, { x, z, length, north }) {
 function house(kit, { x, z, size: s, cottage }, night) {
   const at = (u, v, w) => [x + u * s, grade(z) + v * s, z + w * s];
   const box = (color, u, v, w, a, b, d) =>
-    kit.box(color, at(u, v, w), [a * s, b * s, d * s]);
+    kit.box(
+      color,
+      at(u, v, w),
+      [a * s, b * s, d * s],
+      undefined,
+      night && color === glow ? 2.95 : 1,
+    );
   const eave = cottage ? "#264855" : "#6b3c3c",
     tile = cottage ? "#428190" : "#b35939";
   const walls = cottage ? "#709ead" : "#e4c896";
-  const glow = night ? "#ffe49d" : "#ffc16c";
+  const glow = night ? "#ff9b38" : "#ffc16c";
   box(stone, 0, 0.12, 0, 4.25, 0.4, 3.54);
   box(walls, 0, 1.37, 0, 4, 2.23, 3.36);
   for (const sign of [-1, 1]) {

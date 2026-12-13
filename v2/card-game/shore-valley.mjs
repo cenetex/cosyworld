@@ -1,4 +1,5 @@
 import { watershed } from "./landscape/watershed.mjs";
+import { landmarks } from "./landscape/landmarks.mjs";
 import { hamlets } from "./landscape/hamlets.mjs";
 import { groves } from "./landscape/groves.mjs";
 
@@ -26,8 +27,9 @@ export function buildValley(kit, state) {
   land.field.draw(kit, {
     material: "earth",
     uv: [0.359, 0.213, 0.391, 0.24],
-    pigment: land.pigment,
+    pigment: groves(kit, land),
   });
   hamlets(kit, land, state);
-  groves(kit, land);
+
+  landmarks(kit, land, state);
 }

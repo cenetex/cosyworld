@@ -14,7 +14,7 @@ const palette = {
   tarn: [0.37, 0.62, 0.46],
   ruin: [0.38, 0.53, 0.31],
   tundra: [0.68, 0.45, 0.28],
-  alpine: [0.91, 1.05, 1.19],
+  alpine: [0.69, 0.81, 0.93],
 };
 const mix = (a, b, t) => a + (b - a) * t;
 function climate(layer) {

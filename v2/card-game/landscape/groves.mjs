@@ -40,12 +40,14 @@ function oak(kit, { x, y, z }, s, colors = green) {
       [x + sign * s, y + 3.14 * s, z - 0.18],
       0.31 * s,
     );
-    kit.beam(
-      bark,
-      [x, y + 0.42 * s, z],
-      [x + sign * 1.23 * s, y - 0.12, z + 0.25],
-      0.28 * s,
-    );
+    const reach = Math.min(1.23 * s, trailDistance(x, z) - 1.77);
+    if (reach > 0.26)
+      kit.beam(
+        bark,
+        [x, y + 0.42 * s, z],
+        [x + sign * reach, y - 0.12, z + 0.25],
+        0.28 * s,
+      );
   }
   crown(kit, x, y + 3.46 * s, z, 2.24 * s, colors);
   if (colors === willow) {
@@ -75,33 +77,39 @@ function conifer(kit, { x, y, z }, h, snow) {
     1,
     5,
   );
-  for (let j = 0; j < 3; j++) {
-    const r = h * (0.24 - j * 0.037),
-      v = y + h * (0.18 + j * 0.2);
-    kit.cylinder(
-      "#235044",
-      [x, v, z],
-      0.42 * h,
-      r,
-      0,
-      undefined,
-      0.82 + j * 0.16,
-      8,
-    );
-    if (snow)
-      kit.cylinder(
-        "#d8edfa",
-        [x, v + h * 0.05, z],
-        0.36 * h,
-        r * 0.94,
-        0,
+  for (let tier = 0; tier < 4; tier++) {
+    const radius = h * (0.225 - 0.029 * tier);
+    const base = y + h * (0.18 + 0.165 * tier);
+    const tip = [x, base + 0.339 * h, z];
+    function rim(index, snowcap) {
+      const angle = ((index % 14) * Math.PI) / 7 + x + tier;
+      const depth = index % 2 ? 0.76 : 1.04 + 0.12 * Math.sin(angle * 5);
+      const r = depth * radius * (snowcap ? 0.96 : 1);
+      return [
+        x + r * Math.sin(angle),
+        base + (1 - depth) * radius * 0.9 + (snowcap ? 0.045 * h : 0),
+        z + r * Math.cos(angle),
+      ];
+    }
+    for (let j = 0; j < 14; j++) {
+      const tone =
+        0.68 + 0.055 * tier + 0.18 * Math.cos((j * Math.PI) / 7 + x + tier);
+      kit.quad(
+        "#275c4e",
+        [tip, tip, rim(j, false), rim(j + 1, false)],
         undefined,
-        0.85 + j * 0.07,
-        8,
+        tone,
       );
+      if (snow)
+        kit.quad(
+          "#daedff",
+          [tip, tip, rim(j, true), rim(j + 1, true)],
+          undefined,
+          tone + 0.1,
+        );
+    }
   }
 }
-
 const featured = [
   [-3.58, 8.45, 1.2],
   [-15.63, 9.37, 1.12],
@@ -112,9 +120,17 @@ const featured = [
   [3.12, 20.85, 1.35],
 ];
 
-function trees(kit, { layer, field, climateAt, lotDistance }) {
-  for (const [x, z, size, colors] of featured)
+const reserves = [
+  [-15.23, -27.2, 3.4],
+  [-18.8, -6, 3.8],
+  [3.3, -1.6, 2],
+  [-3.4, -1.6, 2],
+];
+function trees(kit, { layer, field, climateAt, lotDistance }, shade) {
+  for (const [x, z, size, colors] of featured) {
+    shade(x, z, 2.8 * size);
     oak(kit, field.surface(x, z), size, colors);
+  }
   scatter(
     field,
     layer("canopy"),
@@ -126,13 +142,16 @@ function trees(kit, { layer, field, climateAt, lotDistance }) {
         slope > 1.3 ||
         clearance(x, z) < 2.63 ||
         lotDistance(x, z) < 1.1 ||
+        reserves.some(([a, b, d]) => Math.hypot(x - a, z - b) < d) ||
         featured.some(([a, b]) => Math.hypot(x - a, z - b) < 3.2)
       )
         return;
       const { biome } = climateAt(x, z);
+      if (biome === "alpine" && r < 0.32) return;
       if (biome === "tundra" || biome === "meadow" || biome === "tarn") {
         if (r < 0.76) return;
       }
+      shade(x, z, 1.55 + r * 0.81);
       if (biome === "woodland" && r < 0.26) oak(kit, p, 0.68 + r * 1.1);
       else conifer(kit, p, 2.45 + r * 3.45, biome === "alpine");
     },
@@ -162,7 +181,20 @@ function bloom({ quad }, x, y, z, r, color) {
 
 export function groves(kit, land) {
   const { layer, field, climateAt, lotDistance } = land;
-  trees(kit, land);
+  const shade = new Map();
+  const key = (x, z) => Math.round(2 * x) + 1024 * Math.round(2 * z);
+  trees(kit, land, (x, z, r) => {
+    for (let i = Math.floor((x - r) * 2); i <= (x + r) * 2; i++)
+      for (let j = Math.floor((z - r) * 2); j <= (z + r) * 2; j++) {
+        const d = ((i / 2 - x) ** 2 + (j / 2 - z) ** 2) / r ** 2;
+        if (d >= 1) continue;
+        const cell = key(i / 2, j / 2);
+        shade.set(
+          cell,
+          Math.min(shade.get(cell) ?? 1, 1 - 0.55 * (1 - d) ** 2),
+        );
+      }
+  });
   scatter(
     field,
     layer("undergrowth"),
@@ -232,4 +264,8 @@ export function groves(kit, land) {
       }
     },
   );
+  return (x, z, y) => {
+    const light = shade.get(key(x, z)) ?? 1;
+    return land.pigment(x, z, y).map((k) => k * light);
+  };
 }

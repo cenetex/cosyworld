@@ -136,7 +136,8 @@ describe("Procedural landscape", () => {
 });
 
 function groundAt(batches) {
-  const faces = [];
+  const cells = new Map();
+  const key = (x, z) => Math.floor(x) + 1024 * Math.floor(z);
   for (const { vertices: v } of batches)
     for (let i = 0; i < v.length; i += 27) {
       const x = v[i],
@@ -154,11 +155,25 @@ function groundAt(batches) {
         Math.hypot(dy * ez - ey * dz, dx * ey - ex * dy) > Math.abs(det) * 0.6
       )
         continue;
-      faces.push({ x, y, z, dx, dy, dz, ex, ey, ez, det });
+      const face = { x, y, z, dx, dy, dz, ex, ey, ez, det };
+      for (
+        let a = Math.floor(Math.min(x, x + dx, x + ex) - 1e-6);
+        a <= Math.max(x, x + dx, x + ex) + 1e-6;
+        a++
+      )
+        for (
+          let b = Math.floor(Math.min(z, z + dz, z + ez) - 1e-6);
+          b <= Math.max(z, z + dz, z + ez) + 1e-6;
+          b++
+        ) {
+          const k = key(a, b);
+          if (!cells.has(k)) cells.set(k, []);
+          cells.get(k).push(face);
+        }
     }
   return ({ x, y, z }) => {
     let highest = -Infinity;
-    for (const f of faces) {
+    for (const f of cells.get(key(x, z)) ?? []) {
       const u = ((x - f.x) * f.ez - (z - f.z) * f.ex) / f.det;
       if (u < -1e-6 || u > 1.000001) continue;
       const v = ((z - f.z) * f.dx - (x - f.x) * f.dz) / f.det;
@@ -170,7 +185,7 @@ function groundAt(batches) {
   };
 }
 
-it.each(["pond", "greek-harbor"])(
+it.each(["pond", "greek-harbor", "wilderness-mossy-crossroads"])(
   "supports both directions and all three lanes on the rendered %s triangles",
   async (id) => {
     const region = scenes.get(id).region;
@@ -179,7 +194,7 @@ it.each(["pond", "greek-harbor"])(
       known,
     );
     const height = groundAt(buildTerrain(await region.load(), style));
-    for (const leg of [0, 1])
+    for (const leg of region.paths.keys())
       for (const actor of ["vale", "keeper", "moth"])
         for (const close of [0, 1])
           for (const reverse of [true, false])

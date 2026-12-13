@@ -180,7 +180,9 @@ const valley = {
   available: ({ world, id, traveler }) =>
     !world || !expeditionLocksExits(world, id, traveler),
   describe({ id, world, night }, covered) {
-    const seen = valleySites.map((s) => s.id).filter((k) => k === id || !covered(k));
+    const seen = valleySites
+      .map((s) => s.id)
+      .filter((k) => k === id || !covered(k));
     return {
       seed: world?.run?.seed ?? 143,
       night,
@@ -190,7 +192,15 @@ const valley = {
         ridge: "./assets/wilderness/frostpine-ridge.webp",
         earth: "./assets/wilderness/mirror-tarn.webp",
       },
-      lights: [],
+      lights: [
+        ["wilderness-mossy-crossroads", -1.79, 2.17, 8.94],
+        ["wilderness-whispering-glade", -1.8, 2.1, -0.39],
+        ["wilderness-cairn-pass", 18.53, 2.41, -15.8],
+        ["wilderness-frostpine-ridge", 13.8, 2.59, -26.7],
+        ["forest-cottage", -19.14, 2.18, 22.49],
+      ]
+        .filter(([key]) => seen.includes(key))
+        .map(([, x, y, z]) => [x, y, z, night ? 1.3 : 0.21]),
       water: night ? [0.045, 0.14, 0.23, 0.55] : [0.078, 0.49, 0.6, 0.88],
       air: night ? [0.17, 0.25, 0.46, 0.32] : [0.68, 0.84, 0.95, 0.19],
     };
