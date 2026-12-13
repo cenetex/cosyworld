@@ -36,3 +36,5 @@ nav svg { color:#f2ce8c; }
   header,aside { top:12px; } h1 { font-size:26px; }
   footer { bottom:6px; } nav button { min-height:35px; } output { margin-bottom:.45em; }
 }
+header a { pointer-events:auto; color:#ffe1a3; font-size:clamp(14px,1.1vw,18px); text-decoration:none; }
+header a:hover { text-decoration:underline; }

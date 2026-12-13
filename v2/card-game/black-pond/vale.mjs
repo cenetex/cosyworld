@@ -44,7 +44,8 @@ export function valeModel(gl, buffer) {
   const { joints, inverseBindMatrices } = skins[0],
     bind = floats(inverseBindMatrices, 16);
   const socket = nodes.findIndex((n) => n.name === "LampSocket");
-  const face = meshes[nodes.find((n) => n.skin === 0).mesh].primitives[0];
+  const body = meshes[nodes.find((n) => n.skin === 0).mesh];
+  const face = body.primitives[0];
   const clips = new Map();
   for (const clip of animations) {
     const channels = new Map();
@@ -217,6 +218,7 @@ export function valeModel(gl, buffer) {
   return {
     skin,
     clips,
+    framing: body.extras.framing,
     feet,
     pose(t, name = "Pond Idle", from = null, mix = 1) {
       const main = sample(name, t);
@@ -252,6 +254,11 @@ export function valeModel(gl, buffer) {
         }
       }
       return lamp;
+    },
+    dispose() {
+      for (const { vao } of parts) gl.deleteVertexArray(vao);
+      for (const buffer of [gpu, elements, ...buffers.values()])
+        gl.deleteBuffer(buffer);
     },
     draw(uniform, visible) {
       for (const { vao, material, count, start } of parts) {

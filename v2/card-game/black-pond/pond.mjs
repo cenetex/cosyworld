@@ -1,6 +1,6 @@
 import { passage, stranded } from "./route.mjs";
 import { opening, planAction, sampleAction, smooth } from "./sequence.mjs";
-import { vertex, fragment } from "./light.mjs";
+import { program } from "./light.mjs";
 import { valeModel } from "./vale.mjs";
 
 const get = (selector) => document.querySelector(selector);
@@ -31,34 +31,6 @@ sound.onclick = async () => {
     music.paused ? "Play Quiet Night" : "Pause Quiet Night",
   );
 };
-
-function program(gl) {
-  const pipeline = gl.createProgram();
-  for (const [kind, source] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment],
-  ]) {
-    const shader = gl.createShader(kind);
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
-      throw Error(gl.getShaderInfoLog(shader));
-    gl.attachShader(pipeline, shader);
-  }
-  gl.linkProgram(pipeline);
-  if (!gl.getProgramParameter(pipeline, gl.LINK_STATUS))
-    throw Error(gl.getProgramInfoLog(pipeline));
-  gl.useProgram(pipeline);
-  return Object.fromEntries(
-    Array.from(
-      { length: gl.getProgramParameter(pipeline, gl.ACTIVE_UNIFORMS) },
-      (_, i) => {
-        const { name } = gl.getActiveUniform(pipeline, i);
-        return [name.split("[")[0], gl.getUniformLocation(pipeline, name)];
-      },
-    ),
-  );
-}
 
 async function start() {
   const gl = canvas.getContext("webgl2", { antialias: true, alpha: false });

@@ -119,18 +119,37 @@ vec3 landscape(vec2 light){
   c+=honey*step(.68,seed)*(.55+.45*pulse)*(spot(dotPos/.019)+.12*spot(dotPos/.083));
   return c*(1.-.48*dot(uv-.5,uv-.5));
 }
+vec3 studio(vec2 glow){
+  vec2 v=plane(uv-vec2(view.z,.404));
+  float d=length(v);
+  vec3 sky=vec3(.032,.071,.102)+vec3(.146,.293,.30)*spot(v/vec2(.48,.54));
+  float dial=length(v*vec2(1.,1.));
+  float marks=pow(abs(cos(48.*atan(v.y,v.x))),36.);
+  float thread=exp(-1100.*abs(dial-.316))+.47*exp(-950.*abs(dial-.328));
+  sky+=vec3(.49,.367,.177)*(.55*thread+.47*marks*spot(vec2((dial-.324)*146.,0.)));
+  vec2 cell=uv*vec2(view.y,1.)*19.;
+  float seed=noise(floor(cell));
+  vec2 grain=fract(cell)-.5-.39*sin(vec2(seed*93.,seed*31.));
+  sky+=honey*step(.74,seed)*(.28+.22*sin(time+seed*22.))*spot(grain/.018);
+  sky+=vec3(.052,.069,.064)*spot(plane(uv-view.zw)/vec2(.37,.046));
+  sky*=1.-.78*spot(plane(uv-view.zw)/view.x/vec2(.39,.037));
+  sky+=honey*lit*(.47*spot(glow/.065)+.14*spot(glow/.195));
+  return sky+.021*(noise(gl_FragCoord.xy)-.5);
+}
 void main(){
   vec3 wick=lamp+vec3(0,.082,0);
   vec3 mist=vec3(.32,.42,.55);
+  if(part<0&&room==2){pixel=vec4(studio(plane(uv-prop(wick))),1.);return;}
   if(part<0){pixel=vec4(mix(landscape(prop(wick)),mist,effect.x),1.);return;}
   vec3 N=normalize(n), L=wick-p;
   float r=length(L);
   float lambert=dot(N,normalize(L)), sun=dot(N,normalize(vec3(-.6,.9,.46)));
-  float rim=pow(1.-abs(N.z),3.);
+  float rim=pow(max(0.,1.-abs(N.z)),3.);
   float pigment=smoothstep(.09,.31,base.r-base.b);
   float skin=part==0?max(portrait,smoothstep(1.35,1.5,p.y))*pigment:0.;
   float key=.33+.31*smoothstep(-.27-.21*skin,-.14+.33*skin,sun)+.35*max(sun,0.);
   vec3 sky=room==0?vec3(.71,.86,1.32):mix(vec3(.61,.72,1.),vec3(1.11,1.01,.96),lit);
+  if(room==2) sky=vec3(.99,1.03,1.16);
   vec3 albedo=pow(max(base,vec3(.001)),vec3(.455));
   vec3 rgb=albedo*sky*key+vec3(.13,.27,.43)*rim*max(0.,sun+.2);
   float falloff=lit*(part==2?1.:effect.w)/(1.+6.*r*r);
@@ -146,11 +165,42 @@ void main(){
     vec3 face=albedo*tint*(.38+.62*diffuse);
     face+=honey*falloff*albedo*(.23+1.33*smoothstep(-.24,1.,lambert));
     face+=vec3(.065,.091,.111)*highlight+vec3(.23,.29,.41)*edgeLight;
-    rgb=mix(rgb,face,.82*portrait*pigment);
+    rgb=mix(rgb,face,.88*portrait*pigment);
+    float sheen=highlight*(1.-smoothstep(.019,.074,max(base.r,base.b)));
+    rgb+=vec3(.13,.16,.22)*sheen*portrait;
     rgb+=portrait*vec3(.22,.19,.17)*smoothstep(.45,.87,min(base.g,base.b));
   }
+  if(room==2) rgb+=vec3(.45,.31,.16)*rim*max(0.,dot(N,vec3(.75,.55,-.5)));
   if(part>0) rgb+=honey*(.12+pow(max(0.,N.y),5.)*.52);
   if(part==2&&base.r>.88) rgb=mix(vec3(.19,.22,.25),albedo*1.26,lit);
   float gleam=spot(plane(uv-prop(wick))/.04);
   pixel=vec4(mix(rgb+lit*honey*gleam*.39*step(p.z,wick.z+.14),mist,effect.x),1.);
 }`;
+
+export function program(gl) {
+  const pipeline = gl.createProgram();
+  for (const [kind, source] of [
+    [gl.VERTEX_SHADER, vertex],
+    [gl.FRAGMENT_SHADER, fragment],
+  ]) {
+    const shader = gl.createShader(kind);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+      throw Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(pipeline, shader);
+  }
+  gl.linkProgram(pipeline);
+  if (!gl.getProgramParameter(pipeline, gl.LINK_STATUS))
+    throw Error(gl.getProgramInfoLog(pipeline));
+  gl.useProgram(pipeline);
+  return Object.fromEntries(
+    Array.from(
+      { length: gl.getProgramParameter(pipeline, gl.ACTIVE_UNIFORMS) },
+      (_, i) => {
+        const { name } = gl.getActiveUniform(pipeline, i);
+        return [name.split("[")[0], gl.getUniformLocation(pipeline, name)];
+      },
+    ),
+  );
+}
