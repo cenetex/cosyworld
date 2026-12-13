@@ -49,8 +49,8 @@ export function beginLearning(world, action) {
 export function recordLearning(world, action, prepared, event) {
   finishLearning(world, action, prepared, event, requestConditions);
 }
-export function reconsiderPlan(world, actor, selected, actions, social) {
-  return learnedPlan(world, actor, selected, actions, requestConditions, social);
+export function reconsiderPlan(world, actor, selected, actions, social, canExecute) {
+  return learnedPlan(world, actor, selected, actions, requestConditions, social, canExecute);
 }
 
 export function learningFacts(world, actor, nameOf) {
