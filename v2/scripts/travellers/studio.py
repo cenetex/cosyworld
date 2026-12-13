@@ -4,9 +4,10 @@ import argparse
 import json
 import re
 from functools import lru_cache
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Lock
 from urllib.parse import urlsplit
 
 from build import GAME, HERE, POND, compile_model
@@ -81,11 +82,15 @@ def gallery():
 
 
 class Preview(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    model_lock = Lock()
+
     def do_GET(self):
         path = urlsplit(self.path).path
         if path == "/":
             self.send_response(302)
             self.send_header("Location", STUDIO)
+            self.send_header("Content-Length", "0")
             self.end_headers()
             return
         if path == STUDIO:
@@ -99,7 +104,8 @@ class Preview(BaseHTTPRequestHandler):
             if path == INK:
                 data = data.replace(b"<body>", b'<body data-residents="3d">', 1)
         elif match := GUEST.fullmatch(path):
-            data, content_type = generate(match[1]), MODEL
+            with self.model_lock:
+                data, content_type = generate(match[1]), MODEL
         elif path == "/favicon.ico":
             self.send_response(204)
             self.end_headers()
@@ -121,7 +127,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=0)
     args = parser.parse_args()
-    with HTTPServer(("127.0.0.1", args.port), Preview) as server:
+    with ThreadingHTTPServer(("127.0.0.1", args.port), Preview) as server:
         print(f"Open http://127.0.0.1:{server.server_port}{STUDIO}", flush=True)
         if INK in FILES:
             print(f"Ink http://127.0.0.1:{server.server_port}{INK}", flush=True)

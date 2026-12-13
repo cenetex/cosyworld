@@ -1,7 +1,7 @@
 import threading
 import unittest
 from http.client import HTTPConnection
-from http.server import HTTPServer
+from http.server import ThreadingHTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -11,7 +11,7 @@ from studio import FILES, INK, STUDIO, Preview, ink_files
 
 class InkStudio(unittest.TestCase):
     def test_local_only_ink_routes(self):
-        with TemporaryDirectory() as tmp, HTTPServer(("127.0.0.1", 0), Preview) as server:
+        with TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1", 0), Preview) as server:
             game = Path(tmp)
             folder = game / "black-pond/ink"
             folder.mkdir(parents=True)
@@ -55,7 +55,19 @@ class InkStudio(unittest.TestCase):
                     get("/assets/optimized/stage/png/pond.webp", kind="image/webp")
                     get("/assets/attic/attic-lit.webp", kind="image/webp")
                     get("/assets/attic/attic-doused.webp", kind="image/webp")
+                    get("/assets/greek-drama/academy-porch.webp", kind="image/webp")
+                    get("/assets/greek-drama/academy-porch-night.webp", kind="image/webp")
                     get("/assets/music/pond-1.mp3", kind="audio/mpeg")
+                    idle = HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+                    try:
+                        idle.request("GET", "/")
+                        redirect = idle.getresponse()
+                        self.assertEqual(redirect.status, 302)
+                        self.assertEqual(redirect.read(), b"")
+                        self.assertFalse(redirect.will_close)
+                        get(INK)
+                    finally:
+                        idle.close()
                     for route in ("nested/trace.mjs", "linked.mjs", "other.html", "note.txt",
                                   "../route.mjs", "%2e%2e/route.mjs", "missing.mjs"):
                         get("/black-pond/ink/" + route, 404)
