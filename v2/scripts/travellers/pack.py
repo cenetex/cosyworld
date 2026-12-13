@@ -1,7 +1,7 @@
 """Index the exact trailing animation bytes shared by standing actor GLBs."""
 
-import json
 import hashlib
+import json
 import struct
 
 

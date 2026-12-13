@@ -42,7 +42,8 @@ export function cloth() {
   let remaining = 0,
     time = 0,
     generation = 0,
-    pending = false;
+    pending = false,
+    completed = null;
   const offsets = new Float32Array(count);
   const next = new Float32Array(count);
   const velocity = new Float32Array(count);
@@ -52,10 +53,17 @@ export function cloth() {
     velocity.fill(0);
     remaining = time = 0;
     generation++;
+    completed = null;
   }
   function simulate(dt, wind, turn, gpu = null) {
     if (dt > 0.25 || dt < 0 || !Number.isFinite(dt)) reset();
     if (!(dt > 0 && dt <= 0.25)) return offsets;
+    // Keep the last displayed pose stable while paused or being inspected.
+    if (completed) {
+      offsets.set(completed.subarray(0, count));
+      velocity.set(completed.subarray(count));
+      completed = null;
+    }
     remaining = Math.min(4 * step, remaining + dt);
     if (pending) return offsets;
     const steps = Math.floor(remaining / step);
@@ -82,10 +90,10 @@ export function cloth() {
       gpu
         .solve(offsets, velocity, forces, steps)
         .then((result) => {
-          if (generation === tick && result.every(Number.isFinite)) {
-            offsets.set(result.subarray(0, count));
-            velocity.set(result.subarray(count));
-          }
+          if (generation !== tick) return;
+          if (result.length !== 2 * count || !result.every(Number.isFinite))
+            gpu.fail();
+          else completed = result;
         })
         .catch(gpu.fail)
         .finally(() => {

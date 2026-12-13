@@ -4,15 +4,15 @@ import json
 from pathlib import Path
 
 import numpy as np
+from garments import bind_loose
 from geometry import Trim
 from glb import Pattern
-from portrait import accessories, hair, sculpt
-from wardrobe import tailor
 from hair_flow import hair_loose
-from surfaces import materials
-from garments import bind_loose
 from locomotion import prepare
 from pack import catalogue
+from portrait import accessories, hair, sculpt
+from surfaces import materials
+from wardrobe import tailor
 
 HERE = Path(__file__).resolve().parent
 GAME = HERE.parents[1] / "card-game"

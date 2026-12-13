@@ -1,6 +1,9 @@
 import { cloth } from "./cloth.mjs";
 import { valeModel } from "./vale.mjs";
 
+// The lead stands just left of centre in a row, or top right in a grid.
+export const order = [1, 0, 2, 3];
+
 export function player(gl, actor, buffer) {
   const model = valeModel(gl, buffer);
   const fabric = cloth();
@@ -48,6 +51,9 @@ export function player(gl, actor, buffer) {
       blink: moving ? Math.max(0, 1 - Math.abs(blink) * 10) : 0,
       smile: perform ? 0.65 : 0,
       gesture: moving ? 0.34 * Math.sin(phase * 1.7) : 0,
+      // The skeleton turns continuously. The eyes settle between glances.
+      eye: moving ? 0.42 * Math.sin(Math.floor(phase / 1.6)) : 0,
+      handsFree,
       gaze: moving ? 0.45 * Math.sin(0.63 * phase) : 0,
       perform:
         roll || lamp
@@ -69,7 +75,7 @@ export function player(gl, actor, buffer) {
     model.secondary(dt, moving, reset);
     reset = false;
     const offset = fabric.simulate(
-      moving && wind && detail ? dt : 0,
+      moving && wind && detail && model.hasHem ? dt : 0,
       walk ? 1.45 : 0.95,
       angle,
       compute,
@@ -108,7 +114,7 @@ export function drawCompany(
     : Math.min(space / height, (ratio / columns) * 0.84);
   const positions = [];
   const frames = people.map((player, i) => {
-    const pos = solo ? 0 : [1, 0, 2, 3][i];
+    const pos = solo ? 0 : order[i];
     const center = solo
       ? narrow
         ? 0.5
@@ -128,7 +134,10 @@ export function drawCompany(
       ...state,
       angle,
       wind,
-      lamp: !i && !state.perform,
+      lamp:
+        !i &&
+        !state.perform &&
+        !(state.walk && player.model.locomotion === "Roll"),
       detail: i === 0,
     });
     return { ...frame, center, bottom };

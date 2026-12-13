@@ -67,14 +67,14 @@ void main(){
   fibers=vec4(0.);
   warp=vec3(0.);
   pattern=vec2(0.);
+  if(part==0 && fibre.w<0. && fibre.z>0. && body.y<1.05){
+    vec2 radial=body.xz-vec2(.018,0.);
+    body.xz+=radial/max(length(radial),.01)*flutter(position)*fibre.z;
+  }
   if(part==0 && quality>0){
     fibers.w=fibre.w;
     if(fibre.w>0.) fibers.xyz=rotateY(mat3(skin)*fibre.xyz,angle);
     if(fibre.w<0.){
-      if(fibre.z>0. && body.y<1.05){
-        vec2 radial=body.xz-vec2(.018,0.);
-        body.xz+=radial/max(length(radial),.01)*flutter(position)*fibre.z;
-      }
       // The core joints never change order. Positive weights mark sleeves,
       // negative weights mark knees. Optional joints follow the core.
       fibers.x=dot(max(fibre.xy,vec2(0.)),vec2(bend(8,9),bend(12,13)))+

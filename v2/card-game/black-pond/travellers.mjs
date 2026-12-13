@@ -1,7 +1,7 @@
 import cast from "../shared-cast.json" with { type: "json" };
 import { program } from "./light.mjs";
 import { travellerAssets } from "./traveller-assets.mjs";
-import { player, drawCompany } from "./studio-stage.mjs";
+import { player, drawCompany, order } from "./studio-stage.mjs";
 import { createClothCompute } from "./cloth-compute.mjs";
 
 const get = (selector) => document.querySelector(selector);
@@ -67,7 +67,7 @@ function studio() {
     if (!people.length) return;
     const dt = playing && previous != null ? (now - previous) / 1000 : 0;
     previous = now;
-    if (dt <= 0.25) elapsed += dt;
+    if (dt < 1) elapsed += Math.min(dt, 0.25);
     if (action) {
       action.time = elapsed;
       if (elapsed >= action.duration) {
@@ -123,6 +123,8 @@ function studio() {
     const first = people[0]?.model;
     if (!first) return;
     const grouped = people.length > 1;
+    wind.disabled = !first.hasHem || reduced.matches;
+    gpu.parentNode.hidden = !navigator.gpu || wind.disabled || !wind.checked;
     document.body.classList.toggle("grouped", grouped);
     group.textContent = grouped ? "Solo" : "Group";
     group.setAttribute("aria-pressed", grouped);
@@ -188,7 +190,7 @@ function studio() {
       for (const button of get("nav").children)
         button.setAttribute("aria-pressed", button.value === actor.id);
       status.textContent = grouped
-        ? actors.map((a) => a.name).join(" · ")
+        ? order.map((i) => actors[i].name).join(" · ")
         : "Drag to turn · Arrow keys to rotate";
       status.dataset.ready = "";
       controls();
@@ -247,7 +249,7 @@ function studio() {
   materials.onchange = request;
   wind.onchange = () => {
     for (const p of people) p.seek();
-    request();
+    controls();
   };
   gpu.parentNode.hidden = !navigator.gpu;
   function unavailable() {

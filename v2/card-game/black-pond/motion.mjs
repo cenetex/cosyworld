@@ -164,8 +164,8 @@ export function performanceLayer(face, controls, rolling) {
     face[i] = Math.max(face[i], clamp(controls.smile));
     face[7 + i] = Math.max(face[7 + i], clamp(controls.blink));
   }
-  face[6] = clamp(face[6] + 0.45 * gaze);
-  face[9] *= 1 - perform;
+  face[6] = clamp(face[6] + 0.45 * clamp(controls.eye ?? gaze));
+  face[9] *= controls.handsFree ? 0 : 1 - perform;
   return ({ name: bone, rotation: rest }, q) => {
     if (bone === "Head")
       return rotate(q, gesture * 0.059, gaze * 0.126, -gesture * 0.032);

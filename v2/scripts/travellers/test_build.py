@@ -3,7 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from build import GAME, HERE, POND, compile_model
+from build import GAME, HERE, POND, compile_model, master
+from pack import catalogue
 from residents import OUTFITS, STYLES, resident
 
 RECIPES = json.loads((HERE / "recipes.json").read_text())
@@ -12,15 +13,24 @@ RECIPES = json.loads((HERE / "recipes.json").read_text())
 class Casting(unittest.TestCase):
     def test_pinned_cast(self):
         with tempfile.TemporaryDirectory() as folder:
-            for actor in json.loads((GAME / "shared-cast.json").read_text())["avatars"]:
+            cast = json.loads((GAME / "shared-cast.json").read_text())["avatars"]
+            source = Path(folder, "vale.glb")
+            master(POND / "vale.glb", source)
+            self.assertEqual(source.read_bytes(), (POND / "vale.glb").read_bytes())
+            for actor in cast:
                 if actor["id"] == "vale":
                     continue
                 file = Path(folder, actor["id"] + ".glb")
                 recipe = RECIPES[actor["id"]]
-                compile_model(POND / "vale.glb", file, actor["name"], recipe)
+                compile_model(source, file, actor["name"], recipe)
                 self.assertEqual(
                     file.read_bytes(), (POND / file.name).read_bytes(), file.name
                 )
+
+            self.assertEqual(
+                catalogue(Path(folder), [a["id"] for a in cast]),
+                (GAME / "black-pond" / "clips.json").read_text(),
+            )
 
     def test_stable_background_cast(self):
         pairs = {}

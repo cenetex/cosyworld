@@ -54,6 +54,17 @@ export function valeModel(gl, buffer) {
   );
   const body = meshes[nodes.find((n) => n.skin === 0).mesh];
   const face = body.primitives[0];
+  function hasHem(index) {
+    if (index === undefined) return false;
+    const count = accessors[index].count;
+    const mask = new Int8Array(buffer, offset(index), count * 4);
+    const xyz = floats(face.attributes.POSITION, 3);
+    for (let i = 0; i < count; i++) {
+      if (mask[4 * i + 3] < 0 && mask[4 * i + 2] > 0 && xyz[3 * i + 1] < 1.05)
+        return true;
+    }
+    return false;
+  }
   const clips = motionLibrary(doc, floats, body, bind);
   function sample(name, time) {
     const clip = clips.get(name);
@@ -206,6 +217,7 @@ export function valeModel(gl, buffer) {
   return {
     skin,
     secondary: secondaryMotion(doc, skin),
+    hasHem: hasHem(face.attributes._FIBER),
     surface: face.attributes._FIBER !== undefined,
     clips,
     motion,
