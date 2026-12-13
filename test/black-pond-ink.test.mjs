@@ -1,6 +1,7 @@
 import {
   greek,
   guest,
+  wardrobe,
   pond,
   selection,
   member,
@@ -39,6 +40,8 @@ it("opens the same Void and spirit rigs from the studio links", () => {
   expect(member(...selection("?actor=clockface")).id).toBe("keeper");
   expect(member(...selection("?actor=moth")).spirit).toBe("pip");
   expect(count("spirits")).toBe(2);
+  for (const id of ["pip", "clockface"])
+    expect(wardrobe(member(...selection("?actor=" + id)))).toEqual([]);
   expect(count("void")).toBe(79);
   const role = member(...selection("?actor=elysium-claude"));
   expect(role.id).toBe("elysium-claude");
@@ -148,10 +151,13 @@ it("selects one identity for all cameras and keeps role names separate from appe
     name: "Sage",
     cut: "seated",
   });
+  expect(wardrobe(guest(655))).toContainEqual(
+    expect.objectContaining({ id: "astrolabe", rarity: "legendary" }),
+  );
   expect(guest(242)).toMatchObject({
     id: "guest-242",
     headFamily: "round",
-    hair: "coils",
+    hair: "queue",
     eyeSpacing: -0.08,
     face: [1.071, 0.922, 1.06, 1.096, 0.039],
   });
@@ -178,13 +184,16 @@ it("selects one identity for all cameras and keeps role names separate from appe
   );
 });
 
-it("decodes all version 3 residents with complete drawing recipes", () => {
+it("decodes all version 4 residents with complete drawing recipes", () => {
   expect(count("shore")).toBe(10000);
   const bad = [];
   for (let i = 0; i < count("shore"); i++) {
     const r = guest(i);
     if (
-      r.version !== 3 ||
+      r.version !== 4 ||
+      wardrobe(r).length < 4 ||
+      !r.palette ||
+      !r.locks ||
       r.face.length !== 5 ||
       !r.face.every(Number.isFinite) ||
       !r.build ||

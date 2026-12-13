@@ -6,9 +6,9 @@ Greek Drama has 110 roles and 106 distinct appearances on the [traveller rig](pr
 
 ## Try the cast
 
-Run `npm run play:cards` and open [Greek Drama](http://127.0.0.1:4177/card-game/black-pond/travellers.html?cast=greek). Choose a role or step through the cast. **Portrait** moves in, **Group** stages four neighbours in cast order, and **Compare** shows the original and painted versions of the same movement. Drag to turn and tilt. **Direct** controls expression, moonlight and breeze.
+Run `npm run play:cards` and open [Greek Drama](http://127.0.0.1:4177/card-game/black-pond/travellers.html?cast=greek). Choose a role or step through the cast. **Wardrobe** lists the [pieces and their rarity](procedural-travellers.md#wardrobe-rarity). **Portrait** moves in, **Group** stages four neighbours in cast order, and **Compare** shows the original and painted versions of the same movement. Drag to turn and tilt. **Direct** controls expression, moonlight and breeze.
 
-The game starts with illustrations. In **Settings → Play → Greek cast**, choose **Use 3D Greek cast**. The setting stays in local browser storage and has no effect on turns or saves. Visit the Wine-Dark Harbor or the Theban City Gate in Greek Drama.
+The game defaults to the animated cast for ordinary visible poses. Use **Settings → Play → Stage cast** to switch between animated and illustrated characters. The setting stays in local browser storage and has no effect on turns or saves. Visit the Wine-Dark Harbor or the Theban City Gate in Greek Drama.
 
 ![Vale, Myrto and the Bard at the Wine-Dark Harbor in a local game](assets/travellers/greek-harbor.jpg)
 
@@ -43,7 +43,7 @@ The stage checks use local saves and stub narration. They reveal a covered card,
 
 ## Download and storage costs
 
-The [compiler](../../v2/scripts/travellers/greek_pack.py) splits each GLB on buffer boundaries, shares repeated blocks and delta-encodes body triangle indices. It groups bytes by position within a word before compression. The full set occupies 39.6 MB in game assets versus 150.5 MB as standalone GLBs. The gallery loads a 39 KB manifest, a 595 KB shared file and about 367 KB per distinct model on average. The main stage also loads any visible Pond traveller from its existing GLB.
+The [compiler](../../v2/scripts/travellers/greek_pack.py) splits each GLB on buffer boundaries, shares repeated blocks and delta-encodes body triangle indices. It groups bytes by position within a word before compression. The full set occupies 41.6 MB in game assets versus 155.2 MB as standalone GLBs. The gallery loads a 39 KB manifest, a 466 KB shared file and about 387 KB per distinct model on average. The main stage also loads any visible Pond traveller from its existing GLB.
 
 The [loader](../../v2/card-game/greek-models.mjs) checks declared lengths, reconstructs the original bytes and verifies SHA-256 when Web Crypto is available. The [round-trip tests](../../test/greek-models.test.mjs) check every published model and run its idle and walk poses. Ship the manifest, shared bank and model packets together.
 

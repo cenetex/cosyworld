@@ -819,3 +819,23 @@ main:has(#studio:not([hidden])) output {
     min-height: 32px;
   }
 }
+
+#wardrobe summary {
+  cursor: pointer;
+  color: var(--gold);
+  padding: 5px 0;
+}
+#wardrobe ul {
+  margin: 0;
+  padding: 0;
+}
+#wardrobe li {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #ffffff1a;
+  padding: 5px 0;
+}
+#wardrobe li span {
+  color: var(--soft);
+  text-transform: capitalize;
+}

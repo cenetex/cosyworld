@@ -23,7 +23,7 @@ def compile_cast(directory, export):
             raise ValueError(f"{actor} shares guest {seed} with {owners[seed]}")
         owners[seed] = actor
         guest = f"guest-{seed}"
-        recipe = resident(recipes, "shore", guest, version=3)
+        recipe = resident(recipes, "shore", guest, version=4)
         models[actor] = export / (actor + ".glb")
         compile_model(POND / "vale.glb", models[actor], guest, recipe)
         actors[actor] = {"model": actor, "seed": seed}

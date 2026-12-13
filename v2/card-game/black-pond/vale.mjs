@@ -273,6 +273,7 @@ export function valeModel(gl, buffer, inspect) {
     locomotion: clips.has("Roll") ? "Roll" : clips.has("Walk") ? "Walk" : null,
     stride: motion?.stride ?? 0.89,
     framing: body.extras.framing,
+    pieces: body.extras.pieces ?? [],
     feet,
     pose(t, name = "Pond Idle", from = null, mix = 1, controls = null) {
       const main = sample(name, t);

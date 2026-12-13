@@ -46,9 +46,20 @@ export function guest(index) {
     let value = raw.charCodeAt(offset++);
     if (bytes === 2) value += 256 * raw.charCodeAt(offset++);
     if (name.length === 1) model.face[Number(name)] = options[value];
-    else model[name] = options[value];
+    else if (options[value] !== null) model[name] = options[value];
   }
   return model;
+}
+
+export function wardrobe(actor) {
+  if (actor.spirit) return [];
+  if (actor.id === "vale") return data.vale;
+  const selected = [];
+  for (const [slot, items] of Object.entries(data.catalogue)) {
+    const ids = slot === "detail" ? actor.details : [actor[slot]];
+    for (const id of ids) if (items[id]) selected.push(items[id]);
+  }
+  return selected;
 }
 
 const spirits = [

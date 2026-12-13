@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import packs from "../v2/card-game/packs.json" with { type: "json" };
 import cast from "../v2/card-game/assets/void-stage/cast.json" with { type: "json" };
 import { voidModels, voidSeed } from "../v2/card-game/void-models.mjs";
-import { guest } from "../v2/card-game/black-pond/ink/cast.mjs";
+import { guest, wardrobe } from "../v2/card-game/black-pond/ink/cast.mjs";
 import { portraitPaths } from "../v2/card-game/black-pond/ink/portrait-paths.mjs";
 import { fiberPaths } from "../v2/card-game/black-pond/ink/fiber-paths.mjs";
 import { valeModel } from "../v2/card-game/black-pond/vale.mjs";
@@ -72,6 +72,7 @@ it("loads each rig on demand, matches the drawn face and binds the ink to moving
     ).meshes[0];
     const actor = guest(voidSeed(id));
     expect(mesh.name, id).toBe(actor.id);
+    expect(mesh.extras.pieces, id).toEqual(wardrobe(actor));
     expect(
       {
         ...mesh.extras.appearance,

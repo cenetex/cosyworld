@@ -5,7 +5,6 @@ import unittest
 from hashlib import sha256
 
 import numpy as np
-
 from build import HERE, POND
 from geometry import Trim
 from glb import Pattern
@@ -78,7 +77,7 @@ class Hair(unittest.TestCase):
             "65d43feed2bad6de0ff77f2f4afc506c63d40a119bbafaa7e0700d341eaede5d",
         )
         with self.assertRaises(ValueError):
-            resident(RECIPES, "shore", "unsupported", version=4)
+            resident(RECIPES, "shore", "unsupported", version=5)
 
     def test_independent_slots(self):
         samples = [resident(RECIPES, "shore", f"guest-{i}") for i in range(2000)]

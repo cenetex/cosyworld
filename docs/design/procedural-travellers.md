@@ -68,11 +68,41 @@ node v2/scripts/smoke-traveller-studio.mjs
 
 Omitting `--output` on the cast builder refreshes the labelled Vale master, seven visitors and the track manifest. The resident preview writes separately. Each appearance slot hashes version, pack and actor ID independently. Version 2 separates the portrait, hair variation, earrings, headpiece and eyewear. Use `--version 1` to reproduce the former slot selections with current geometry. Freeze a version's choice lists and recipe values when extending the library.
 
-The local `shore` sweep from `guest-0` through `guest-9999` produced 10,000 distinct recipe records. The standing generator currently offers four haircuts, four variations per cut and five outfits. Those 80 combinations reached 1,415 distinct combinations with accessories in the sweep. Face and colour changes account for further variety. Small numerical differences count, so this number cannot measure visual recognition. The [resident sheet](assets/travellers/residents.jpg) shows guests 14, 41, 0 and 5 in that order.
+## Wardrobe rarity
+
+Choose **Wardrobe** on a solo portrait in the [traveller studio](http://127.0.0.1:4177/card-game/black-pond/travellers.html#rue) or the [Greek gallery](http://127.0.0.1:4177/card-game/black-pond/travellers.html?cast=greek#greek-story-aeschylus-agamemnon-second). In the ink studio, open **Cast** and expand **3D wardrobe**. Rue wears the astrolabe circlet. Cassandra wears eclipse drops. Socrates keeps the plain mantle from his card.
+
+![The eight travellers and four Greek portraits with their new finishes](assets/travellers/wardrobes.jpg)
+
+The [catalogue](../../v2/scripts/travellers/finery.py) assigns a tier to each garment, hairstyle, hair finish, weave, jewel, palette and costume detail. A GLB carries the equipped list at `meshes[0].extras.pieces`. Use the pair `(slot, id)` as a stable reference. Each entry also includes the name and rarity. Facial features, skin, age, conditions and mobility aids stay outside this system. Tiers have no effect on game rules or saves.
+
+[Version 4](../../v2/scripts/travellers/residents.py) retains each resident's version 3 face. Every wardrobe draw uses the pack, actor and slot as its seed. First filter for available fits, then [draw a tier](../../v2/scripts/travellers/rarity.py) by its weight. Split the tier equally among eligible pieces. Absent tiers drop out of the denominator. Adding a second piece in a tier keeps its total weight unchanged.
+
+| Tier | Base weight | Shore palette draws in 10,000 |
+| --- | ---: | ---: |
+| Common | 60 | 5,969 |
+| Uncommon | 25 | 2,577 |
+| Rare | 10 | 991 |
+| Epic | 4 | 376 |
+| Legendary | 1 | 87 |
+
+Palettes offer all five tiers. Embroidery has a separate 66% chance to appear. A compatible jewellery slot has a 48% chance. Glasses exclude additional jewellery with full ringlets or a braided uniform. Veils exclude earrings, and headwear cannot cover a receding crown with a circlet. Directed costumes can select a piece explicitly. Garment details such as a sash stay attached to the cut that supports them. The population contained 15 astrolabe circlets and 34 eclipse drops.
+
+A local build of `shore` residents 0–9,999 produced 10,000 distinct recipes, 26,258–39,256 triangles and at most 27 joints per model. Counting only cut, hairstyle and variant, hair finish, weave, jewel, four clothing colours and details yielded 8,126 combinations, up from 5,982 in version 3. This measures styling choices. Two recipes can still look alike at card scale.
+
+To extend the catalogue, add the tier and optional display name in `finery.py`, fit the geometry in [lock_finish.py](../../v2/scripts/travellers/lock_finish.py), [weaves.py](../../v2/scripts/travellers/weaves.py) or [regalia.py](../../v2/scripts/travellers/regalia.py), and check compatibility before sampling. Preserve existing versioned choices. Bake the four outputs together after a catalogue change. The 79 Void residents keep their assigned shore IDs and use the same version 4 recipes as the ink studio.
+
+```sh
+python3 -B v2/scripts/travellers/build.py
+python3 -B v2/scripts/travellers/greek_pack.py
+python3 -B v2/scripts/travellers/void_pack.py
+python3 -B v2/scripts/travellers/ink_cast.py
+python3 -B v2/scripts/travellers/ink_cast.py --check
+```
 
 ## Moving from eight to thousands
 
-At the current average, 1,000 standalone exports would cost about 1.72 GB before transfer compression. Most would repeat the skeleton, clips and common panels. **The next investment should be a shared parts library.** Keep full GLBs for the studio, handoff and regression tests. Ship reusable meshes once per family and cache assembled actors for active rooms.
+At the current average, 1,000 standalone exports would cost about 1.74 GB before transfer compression. Most would repeat the skeleton, clips and common panels. **The next investment should be a shared parts library.** Keep full GLBs for the studio, handoff and regression tests. Ship reusable meshes once per family and cache assembled actors for active rooms.
 
 The [world catalogue](../../v2/card-game/world/catalog.mjs) at `da7c1383d` contains 252 actor IDs. Twenty-eight have 59 conditional poses. Those counts include nonhumans, Fates and scenery. Use an explicit compatibility list for each rig.
 

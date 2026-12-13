@@ -369,9 +369,12 @@ def dress(body, metal, trim, recipe):
         recipe,
         cloth,
     )
+    borders = {"skirt": start, "neck": start + 1}
     if wrapped:
+        borders.update(cape=len(trim.parts), drape=len(trim.parts) + 1)
         mantle(trim, recipe)
     elif long:
+        borders["drape"] = len(trim.parts)
         # The folded top of a peplos hangs above the girdle.
         u, v = np.meshgrid(np.linspace(-1, 1, 35), np.linspace(0, 1, 14))
         fold = np.cos(16 * u + v * 2)
@@ -384,6 +387,7 @@ def dress(body, metal, trim, recipe):
         panel(trim, np.stack([x, y, z], axis=-1), colors, "Chest")
     woven = {i: 0.69 for i in range(start, len(trim.parts))}
     woven.update(sleeves)
+    borders["belt"] = len(trim.parts)
     # A fitted girdle covers the seam where the skirt follows the stride.
     trim.lathe(
         [
@@ -434,4 +438,7 @@ def dress(body, metal, trim, recipe):
     }
     if wrapped:
         hem[start + 2] = 0.95
-    return {"fabric": woven, "loose": [], "apron": [], "wheels": {}, "hem": hem}
+    tags = {"fabric": woven, "loose": [], "apron": [], "wheels": {}, "hem": hem}
+    if recipe.get("weave"):
+        tags["borders"] = borders
+    return tags

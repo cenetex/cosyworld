@@ -209,6 +209,7 @@ async function check(engine, url) {
       await click('[data-camera="face"]');
       await click('[data-group="spirits"]');
       await wait('#view[data-model="moth"][data-renderer="trace"]');
+      assert.equal(await page.locator("#wardrobe").isVisible(), false);
       await click("#next");
       await wait('#view[data-model="keeper"]');
       await click('[data-finish="paths"]');
@@ -220,6 +221,8 @@ async function check(engine, url) {
       await click('[data-group="void"]');
       await page.selectOption("#actor", { label: "Claude" });
       await wait('#view[data-model="elysium-claude"][data-renderer="trace"]');
+      assert.equal(await page.locator("#wardrobe").isVisible(), true);
+      assert.ok((await page.locator("#wardrobe li").count()) >= 4);
       await click('[data-group="pond"]');
       await wait('#view[data-model="mara"]');
     }
