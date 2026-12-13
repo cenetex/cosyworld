@@ -38,7 +38,6 @@ function profile(ctx, time, dip) {
   ctx.restore();
 }
 
-// The boots stay planted. A folded knee moves out from under the coat.
 function boots(ctx, dip) {
   const p = (d, color, edge, w) => ink(ctx, d, color, edge, w);
   const x = 424 + dip * 24, y = 407 + dip * 28;
@@ -58,7 +57,6 @@ function boots(ctx, dip) {
 }
 
 function tails(ctx, bend, wind, light) {
-  // Seams share the same cloth displacement, strongest at the trailing edge.
   function cloth(d, color, edge, w) {
     const path = d.replace(/(\d+) (\d+)/g, (_, a, b) => {
       const x = +a, y = +b;
@@ -168,7 +166,6 @@ export function figure(ctx, {time, glow, lower, release}, drawLamp) {
   ctx.translate(-390, -280);
   torso(ctx, dip, time, light);
   ctx.restore();
-  // Map the drawn shoulder-to-grip vector (29, 137) onto the handle.
   function reach() {
     ctx.save();
     ctx.translate(shoulderX, shoulderY);
