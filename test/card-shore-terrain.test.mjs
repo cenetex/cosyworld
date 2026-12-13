@@ -10,6 +10,7 @@ import {
 } from "../v2/card-game/shore-scenes.mjs";
 import {
   trailRoutes,
+  sceneRig,
   shoreFloor,
   projectFoot,
 } from "../v2/card-game/shore-route.mjs";
@@ -27,6 +28,15 @@ const world = {
 };
 
 describe("Registered 3D places", () => {
+  it("reserves only rigs the shared stage can draw", () => {
+    for (const company of [true, false]) {
+      expect(sceneRig("vale", company)).toBe("vale");
+      expect(sceneRig("keeper", company)).toBe("keeper");
+      expect(sceneRig("moth", company)).toBe("pip");
+      expect(sceneRig("mara", company)).toBeNull();
+      expect(sceneRig("greek-ismene", company)).toBe(company ? "greek-ismene" : null);
+    }
+  });
   it("follows only declared edges in either direction", () => {
     for (const region of [forest, coast]) {
       for (const [i, { from, to }] of region.paths.entries()) {
@@ -87,8 +97,8 @@ describe("Registered 3D places", () => {
       );
       expect(empty.docked).toBe(false);
       for (const style of [start, empty]) {
-        expect(style.materials).toEqual({});
-        expect(await checkBuild(coast, style)).toEqual([""]);
+        expect(style.materials.skyline).toBe(coast.sites[harbor][Number(night)]);
+        expect(await checkBuild(coast, style)).toEqual(["", "skyline"]);
       }
       const build = await coast.load();
       const [full] = buildTerrain(build, start);

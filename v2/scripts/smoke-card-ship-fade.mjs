@@ -8,7 +8,8 @@ import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import { decodeSave, encodeSave } from "../card-game/world.mjs";
 import { profiles } from "../card-game/memory.mjs";
-import { summonTransport } from "../card-game/pack-transport.mjs";
+import { isCourse, moveTransport, setCourse, summonTransport } from "../card-game/pack-transport.mjs";
+import { stowProvisions } from "../../test/helpers/provisions.mjs";
 import { openDoorStart } from "../../test/helpers/open-door.mjs";
 import {
   readyActionButton,
@@ -23,7 +24,9 @@ await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const origin = `http://127.0.0.1:${server.address().port}`;
 let browser;
 try {
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({
+    args: process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu"] : [],
+  });
   for (const [place, away, topWay] of [
     ["pond", "greek-harbor", "station"],
     ["greek-harbor", "pond", "greek-road-thebes"],
@@ -43,14 +46,12 @@ try {
     // page then plays a fresh world instead.
     for (const a of Object.values(fixture.actors))
       if (a.place === "greek-ship") a.place = "greek-harbor";
-    // Residents never call the ship away from a human at its dock, so it
-    // leaves only when a resident boards. Seed the Bard at either dock,
-    // bound for its opposite shore.
+    const destination = place === "pond" ? away : "greek-piraeus";
     Object.assign(fixture.actors["greek-rhapsode"], {
       place,
       want: {
         kind: "place",
-        target: away,
+        target: destination,
         since: fixture.turn,
         refusals: 0,
       },
@@ -133,7 +134,8 @@ try {
       // revealing finishes the words; only a ready button plays Wait.
       const action = readyActionButton(page, "wait").first();
       await action.waitFor();
-      assert.equal(await action.getAttribute("aria-label"), "Wait");
+      const label = (await ship()).dock === away ? "Wait for ship" : "Wait";
+      assert.equal(await action.getAttribute("aria-label"), label);
       await action.click();
       // Settled: the hand shows the play's revision, the overlay has no fade
       // running or waiting on its image (fadeLayer holds opacity 0 inline
@@ -190,7 +192,7 @@ try {
       });
       return samples;
     };
-    await page.goto(`${origin}/?table=${table}`);
+    await page.goto(`${origin}/?table=${table}&shore=painted`);
     await page.waitForSelector("#hand .card");
     await page.waitForTimeout(2000);
     const ways = () =>
@@ -220,7 +222,7 @@ try {
     assert.equal(await top.getAttribute("aria-expanded"), "false");
     assert.equal(await frame.evaluate((el) => el.hidden), true);
     assert.deepEqual(fade.card, [], "the folded ship card stays out of sight");
-    if (place === "pond") assert.ok(mid(fade.overlay), "the ship fades in");
+    if (place === "pond") assert.ok(mid(fade.overlay), `the ship fades in: ${JSON.stringify(fade.overlay)}`);
     else assert.ok(mid(fade.ghost), "the berth crossfades to the ship");
     assert.ok(
       await page.evaluate(() =>
@@ -269,8 +271,20 @@ try {
       hit: true,
     });
     assert.equal(await frame.count(), 1);
-    // Wait until the ship sails without the player; it fades out. At the
-    // harbor it leaves once the seeded Bard boards.
+    // Board the Bard early so departure does not depend on his schedule.
+    if (place === "greek-harbor") {
+      const next = decodeSave(await page.evaluate(key => localStorage.getItem(key), key));
+      const bard = "greek-rhapsode", vessel = "greek-ship";
+      next.actors[bard].place = vessel;
+      moveTransport(next, place, vessel);
+      stowProvisions(next, vessel);
+      assert(isCourse(next, vessel, destination, bard));
+      setCourse(next, vessel, destination);
+      await page.evaluate(({ key, newValue }) => {
+        localStorage.setItem(key, newValue);
+        window.dispatchEvent(new StorageEvent("storage", { key, newValue }));
+      }, { key, newValue: encodeSave(next) });
+    }
     for (let n = 0; n < 32 && (await ship()).dock === place; n++)
       fade = await wait();
     assert.notEqual((await ship()).dock, place, "the ship sails on");

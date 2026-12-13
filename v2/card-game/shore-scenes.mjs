@@ -176,7 +176,7 @@ const coast = {
       cityOpen: gate("greek-gate"),
       seventhOpen: gate("greek-seven-gates"),
       night,
-      materials: {},
+      materials: { skyline: greek(open, night) },
       lights: night
         ? [
             [8.3, 2.58, -5.74, 0.9],

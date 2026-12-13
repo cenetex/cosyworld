@@ -46,7 +46,7 @@ try {
       [key, encodeSave(world), [...availableCards(world), "lamp", "pond"], illustrated],
     );
     await page.route("**/card-game/text", (route) => route.fulfill({ status: 400, json: {} }));
-    await page.goto(`http://127.0.0.1:${server.address().port}/?table=gestures`);
+    await page.goto(`http://127.0.0.1:${server.address().port}/?table=gestures&shore=painted`);
     await page.locator('#hand[data-cooling="false"]').waitFor();
     await selectCard(page, "moth");
     const give = readyActionButton(page, "give");

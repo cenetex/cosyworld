@@ -47,8 +47,8 @@ async function walkToGivenLamp(browser, base) {
   for (const id of ["attic", "lamp"]) {
     await choose(id);
     await buttonReads(/new card unlocked/iu);
-    await button.first().click();
-    await page.waitForFunction((id) => document.querySelector(`#hand [data-card="${id}"]`)?.dataset.unrevealed === "false", id);
+    await press(() => page.waitForFunction((id) =>
+      document.querySelector(`#hand [data-card="${id}"]`)?.dataset.unrevealed === "false", id, { timeout: 1500 }));
   }
   const travel = async (place, name) => {
     await page.keyboard.press("Escape");
@@ -56,8 +56,8 @@ async function walkToGivenLamp(browser, base) {
     await choose(place);
     if ((await page.locator(`#hand [data-card="${place}"]`).getAttribute("data-unrevealed")) === "true") {
       await buttonReads(/new card unlocked/iu);
-      await button.first().click();
-      await page.waitForFunction((id) => document.querySelector(`#hand [data-card="${id}"]`)?.dataset.unrevealed === "false", place);
+      await press(() => page.waitForFunction((id) =>
+        document.querySelector(`#hand [data-card="${id}"]`)?.dataset.unrevealed === "false", place, { timeout: 1500 }));
     }
     await buttonReads(new RegExp(`(goes|carries the Lamp) to ${name}`, "iu"));
     await press(() => page.waitForFunction((name) => document.getElementById("place-title")?.textContent === name, name, { timeout: 2500 }));
@@ -72,7 +72,7 @@ async function walkToGivenLamp(browser, base) {
   await travel("pond", "Black pond");
   await choose("moth");
   await page.locator('#hand [data-quest-id="offer:moth"] > .want-card[data-unrevealed="false"]').click();
-  await page.waitForFunction(() => document.querySelector(".action-beat-text")?.textContent === "Pip asks for the Lamp", null, { timeout: 8000 });
+  await page.waitForFunction(() => document.querySelector(".action-beat-text")?.textContent === "Trade Lamp for Black cloth", null, { timeout: 8000 });
   assert.equal(await button.count(), 0, "Pip's card has no Accept");
   await page.keyboard.press("Escape");
   await choose("vale");

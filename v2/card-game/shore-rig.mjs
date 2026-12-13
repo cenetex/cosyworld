@@ -1,4 +1,5 @@
 import { bendJoint } from "./shore-combat.mjs";
+import { portraitInk } from "./black-pond/portrait-ink.mjs";
 
 const attributes = ["POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0", "TEXCOORD_0"];
 const identity = [0, 0, 0, 1];
@@ -41,7 +42,7 @@ function aim(matrix, from, to) {
   }
 }
 
-function reachFor(shoulder, elbow, hand, { target, weight }, update) {
+function reachFor(shoulder, elbow, hand, { target, weight }, update, sign) {
   const origin = position(shoulder);
   const upper = delta(position(elbow), origin);
   const lower = delta(hand, position(elbow));
@@ -51,7 +52,7 @@ function reachFor(shoulder, elbow, hand, { target, weight }, update) {
   const distance = Math.max(1e-5, Math.min(a+b, Math.hypot(...line)));
   const along = (a*a - b*b + distance*distance) / (2*distance);
   const bend = Math.sqrt(Math.max(0, a*a - along*along));
-  const pole = upper.map((v, i) => v * (1-weight) + [0.13,-0.24,0][i] * weight);
+  const pole = upper.map((v, i) => v * (1-weight) + [sign*0.13,-0.24,0][i] * weight);
   const side = direction(pole.map((v, i) => v - axis[i] * dot(axis, pole)));
   aim(shoulder, upper, axis.map((v, i) => v * along + side[i] * bend));
   const moved = update(true);
@@ -143,8 +144,8 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const skin = new Float32Array(joints.length * 16);
   const handle = data.skins?.[0]?.extras?.motion?.grip;
   const grip = nodes.findIndex(node => node.name === (handle?.socket ?? "LampGrip"));
-  const shoulder = nodes.findIndex(node => node.name === "UpperArm.L");
-  const elbow = nodes.findIndex(node => node.name === "Forearm.L");
+  const [left, right] = ["L", "R"].map(side =>
+    ["UpperArm", "Forearm", "Hand"].map(name => nodes.findIndex(node => node.name === name+"."+side)));
   const scale = height ? height / accessors[meshes[0].primitives[0].attributes.POSITION].max[1] : 1;
   const rootScale = scale === 1 ? null : transform(identity, zero, [scale, scale, scale]);
   const mesh = nodes.findIndex(node => node.mesh === 0);
@@ -192,6 +193,22 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const parts = meshes[0].primitives.map(part => {
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
+    const a = part.attributes;
+    const appearance = meshes[0].extras?.appearance;
+    const fibre = accessors[a._FIBER];
+    const fibers = fibre && new Int8Array(buffer, offset(fibre), 4 * fibre.count);
+    const positions = floats(a.POSITION);
+    if (fibers) {
+      const bind = (slot, data, size, type, normalized = false) => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, allocate());
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(slot);
+        gl.vertexAttribPointer(slot, size, type, normalized, 0, 0);
+      };
+      bind(6, positions, 3, gl.FLOAT);
+      bind(7, portraitInk(positions, appearance?.hair), 3, gl.UNSIGNED_BYTE);
+      bind(8, fibers, 4, gl.BYTE, true);
+    }
     attributes.forEach((name, location) => {
       const index = part.attributes[name];
       if (index === undefined) return;
@@ -208,12 +225,14 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, bytes(indices), gl.STATIC_DRAW);
     gl.bindVertexArray(null);
     if (visitPart) {
-      const a = part.attributes;
+      const grip = accessors[part.targets?.at(-1)?.POSITION]?.sparse;
       visitPart(part.material, vao, {
-        positions: floats(a.POSITION),
+        positions, fibers, appearance,
+        grip: grip?.indices.componentType === 5123
+          ? new Uint16Array(buffer, offset(grip.indices), grip.count) : null,
         normals: floats(a.NORMAL),
         colors: floats(a.COLOR_0),
-        joints: bytes(accessors[a.JOINTS_0]),
+        joints: joints.length ? bytes(accessors[a.JOINTS_0]) : null,
         names: joints.map(i => nodes[i].name),
         indices: new Uint16Array(buffer, offset(indices), indices.count),
       });
@@ -233,6 +252,12 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       for (let i = 0; i < 3; i++) m[12+i] += m[4+i] * handle.handleHeight;
       for (let i = 0; i < 12; i++) m[i] /= scale;
     }
+    return m;
+  }
+
+  function palm() {
+    const m = world[right[2]].slice();
+    for (let i = 0; i < 3; i++) m[12+i] += m[4+i] * .095;
     return m;
   }
 
@@ -258,15 +283,20 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       for (const child of nodes[i].children ?? []) visit(child, world[i]);
     }
     for (const root of data.scenes[data.scene ?? 0].nodes) visit(root, rootScale);
-    if (reach?.weight > 0 && shoulder >= 0 && elbow >= 0) {
-      reachFor(world[shoulder], world[elbow], position(socket()), reach, upper => {
+    function arm([shoulder, elbow, hand], goal, gripAt, side) {
+      if (!goal?.weight || shoulder < 0 || elbow < 0 || hand < 0) return;
+      reachFor(world[shoulder], world[elbow], position(gripAt()), goal, upper => {
         const parent = upper ? shoulder : elbow;
         for (const child of nodes[parent].children) visit(child, world[parent]);
-        return position(socket());
-      });
+        return position(gripAt());
+      }, side);
     }
+    arm(left, reach, socket, 1);
+    arm(right, reach?.receive, palm, -1);
     joints.forEach((id, i) => product(world[id], bind.subarray(i*16, i*16+16), skin, i*16));
-    return socket();
+    const held = socket();
+    if (reach?.inRight && right[2] >= 0) held.set(position(palm()), 12);
+    return held;
   }
 
   function draw(partLocation) {

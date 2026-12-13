@@ -42,12 +42,13 @@ describe("social choices and scheduler execution", () => {
     let s = createWorld({ seed: 21000, packScopes: { "greek-drama": "full" } });
     for (let i = 0; i < 47; i++) s = advance(s, v6);
     const actor = "hoppycat-glim-twice";
-    const prior = observe(s, actor, {});
+    const selectSocialAction = d => d.schedulerExcluded.find(a => a.kind === "wait").key;
+    const prior = observe(s, actor, { selectSocialAction });
     expect(prior).toMatchObject({ proposed: "wait", offstage: true, excluded: ["wait"], outcomes: [] });
     expect(prior.w.memories[actor].learning).toEqual(s.memories[actor].learning);
     const active = observe(s, actor, {
       executableOnly: true,
-      selectSocialAction: d => d.schedulerExcluded.find(a => a.kind === "wait").key,
+      selectSocialAction,
     });
     expect(active.choices).not.toContain("wait");
     expect(active.outcomes).toEqual([active.proposed]);

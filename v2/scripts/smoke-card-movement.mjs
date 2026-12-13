@@ -42,14 +42,16 @@ function fixture(kind) {
   if (kind === "shared") s.actors.vale.place = s.actors.moth.place = "station";
   s.items.lamp.holder = "vale";
   s.items.lamp.fuel = 8;
-  return holdItem(s, null);
+  return holdItem(s, kind === "shared" ? "lamp" : null);
 }
 
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const output = new URL("../../output/movement/", import.meta.url);
 await mkdir(output, { recursive: true });
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({
+  args: process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu"] : [],
+});
 const results = [];
 try {
   for (const [kind, width, motion, latency] of [
@@ -72,8 +74,9 @@ try {
     results.push(report);
     page.on("pageerror", (error) => report.errors.push(error.message));
     await page.addInitScript(
-      ({ key, save }) => {
+      ({ key, save, resident }) => {
         localStorage.setItem(key, save);
+        if (resident) localStorage.setItem(key + ".seen", '["vale","attic","moth"]');
         localStorage.setItem("cosyworld.dialogue.sound", "off");
         localStorage.setItem(
           "cosyworld.room-music",
@@ -87,7 +90,7 @@ try {
             this.matches(".portrait-body") &&
             args[1]?.fill === "backwards" &&
             this.closest("#cast [data-avatar]")?.dataset.avatar;
-          if (avatar && window.movementCheck.active) {
+          if (avatar && window.movementCheck.active && document.body.dataset.place === "pond") {
             const entry = {
               avatar,
               start: performance.now(),
@@ -107,7 +110,7 @@ try {
           return animate.apply(this, args);
         };
       },
-      { key, save: encodeSave(fixture(kind)) },
+      { key, save: encodeSave(fixture(kind)), resident: kind === "resident" },
     );
     let request;
     await page.route("**/card-game/text", async (route) => {
@@ -128,7 +131,7 @@ try {
     });
     try {
       await page.goto(
-        `http://127.0.0.1:${server.address().port}/?table=${table}`,
+        `http://127.0.0.1:${server.address().port}/?table=${table}&shore=painted`,
       );
       // A longer CSS fade also checks that travel follows rendered completion.
       if (kind === "follow" && width === 1440) {
@@ -195,10 +198,10 @@ try {
           (key) => JSON.parse(localStorage.getItem(key)).turn === 0,
           key,
         );
-        await page.waitForFunction(
-          () => document.querySelector("#hand").dataset.cooling === "false",
+        await page.waitForFunction(() =>
+          document.querySelector("#dialogue-text").textContent.includes("Vale has something to say"),
         );
-        // Vale speaks once his player uncovers him and the attic (#1575).
+        await settleHand(page);
         await revealCard(page, "vale");
         await revealCard(page, "attic");
         await page.waitForTimeout(2000);
@@ -228,10 +231,6 @@ try {
         );
         assert.equal(await page.locator("#cast .entering").count(), 0);
         assert.equal(await card("vale").isDisabled(), false);
-        assert.match(
-          await page.locator("#dialogue-text").textContent(),
-          /Vale has something to say/,
-        );
         assert.equal(request.turn, 0, "A new game asks for Vale's first line");
         assert.equal(request.action, null);
         assert.equal(

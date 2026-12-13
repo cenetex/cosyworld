@@ -13,8 +13,11 @@ it("removes the duplicate bow prop while preserving its accessible held label", 
   let removed = 0, label;
   const preview = { remove: () => { removed++; } };
   const figure = {
-    querySelector: (selector) => selector === ".portrait-held-item" ? preview :
-      { dataset: { source: `./${identity.reference}` } },
+    querySelector: (selector) => {
+      if (selector === ".portrait-body > img") return { dataset: { source: `./${identity.reference}` } };
+      if (selector === ".portrait-held-item:not([data-trade-prop])") return preview;
+      throw new Error("Unexpected portrait selector " + selector);
+    },
     setAttribute: (key, value) => { if (key === "aria-label") label = value; },
   };
   const view = createStageScenery({

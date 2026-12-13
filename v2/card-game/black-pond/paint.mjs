@@ -13,7 +13,8 @@ export function brushTile() {
 
 export function brush(gl, uniforms) {
   gl.activeTexture(gl.TEXTURE3);
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  const tile = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tile);
   gl.texImage2D(
     gl.TEXTURE_2D,
     0,
@@ -33,6 +34,7 @@ export function brush(gl, uniforms) {
   );
   gl.uniform1i(uniforms.brushMap, 3);
   gl.activeTexture(gl.TEXTURE0);
+  return tile;
 }
 
 export const panelEnds = { skin: 2438, lips: 2784, eyes: 3987, lids: 4491 };

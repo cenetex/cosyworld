@@ -6,6 +6,16 @@ Select **Set down** or click the Lamp. The camera cuts from the bank to the grip
 
 Leave the lit Lamp on the bank, enter the mirror and come back. Try the crossing while holding the light. In the attic, douse it to reopen the mirror. If the Lamp stays in the attic, **Start over** restores the opening. With reduced motion, actions jump to their final state. The play button and timeline still permit deliberate inspection.
 
+## Across the Glass
+
+Open [Across the Glass](http://127.0.0.1:4177/card-game/black-pond/ink/glass.html) on the same server. Press **Play story**. Vale holds a lamp at Black Pond while Mara searches the Academy steps. Choose **Hold it high** to see Mara’s reaction and try again. **Set it down** sends light across the pond. You can pause, mute the music, restart or replay. Dialogue is subtitled. The short has its own timeline and never opens a save.
+
+The two rigs use separate depth buffers. Mara's animated portrait feeds the oval mirror and the reflection below it. The lamp touches the bank at the same grip cue as the ink study. The scene uses the drawing fallback when WebGL 2 is unavailable.
+
+To make a single file with both rigs, three paintings and the music, choose a new output path and run `node v2/scripts/build-black-pond-glass.mjs Across-the-Glass.html`. Open the result directly in a browser. Run `node v2/scripts/smoke-black-pond-glass.mjs Across-the-Glass.html` to test it with all HTTP requests blocked.
+
+For Pip's flight, use a checkout with the shore spirit renderer from #4564 and pass `--pip` after the output filename. The packer animates the wings and legs on its private copy of Pip’s idle clip. The installed model stays unchanged. The light follows the hand socket as Pip flies across the pond. Without the optional renderer, a spark crosses on its own.
+
 ## Socrates’ Porch
 
 Choose **Socrates’ Porch** next to the cast button or [open the porch directly](http://127.0.0.1:4177/card-game/black-pond/ink/index.html?place=academy). **Listen** frames the speaker and animates his response silently. Douse the Lamp, then relight it and set it down for the approaching traveller. The light on the steps changes as the scene reaches its ending. **Replay** resets the porch. **Back** returns to the previous scene, actor, camera and timeline position.
@@ -18,7 +28,7 @@ Select Vale's name or open [Mara in the cast panel](http://127.0.0.1:4177/card-g
 
 - `?actor=ada&shot=wide` shows Sage's seated movement. Use `?actor=greek-antigone&shot=face` for a veiled portrait or `?resident=242&shot=hand` for a seeded resident's grip. Append `&studio=1` for the controls. The plain URL opens the traced Vale rig. Use `?classic=1` for the original drawings.
 
-In the game, open **Settings → Play → Stage cast**. Anime is on by default for ordinary visible poses at Black Pond, in Greece and in the Void. Choosing illustrated art is remembered. Covered actors, special portraits, combat and sleeping poses keep the game's own artwork. The separate 3D shore setting controls the terrain and its own actors.
+The game defaults to **Settings → Play → Stage → Painted + Ink**. On [connected routes](../../../shore/README.md), Shore draws the cast and landscape together. The Ink brush and pen follow each pose through walking, conversation, gifts and combat. Turn off **3D travel** to use the painted stage with Ink portraits where available. Choosing illustrated art pauses 3D travel. The game remembers both preferences. Covered actors, special story portraits and sleeping poses keep their authored artwork.
 
 Open [Pip](index.html?actor=moth&shot=face&studio=1), [Clockface](index.html?actor=keeper&shot=face&studio=1) or [a Void resident](index.html?actor=elysium-claude&shot=face&studio=1) in the studio. The Spirits collection uses the shore skeletons. Talk plays a gesture. The studio lamp is drawn at the hand joint and moves to the floor on cue. Spirit marks reference vertices in the shipped models. Recheck the paths if the mesh topology changes.
 
@@ -54,6 +64,7 @@ python3 -B -m unittest discover -s v2/scripts/travellers
 npx vitest run test/black-pond-*.test.mjs test/card-assets.test.mjs test/greek-models.test.mjs test/greek-stage.test.mjs
 npm run v2:card:assets:check
 node v2/scripts/smoke-black-pond-ink.mjs
+node v2/scripts/smoke-black-pond-glass.mjs
 ```
 
 The browser check uses Playwright Chromium and WebKit. Pass an optional standalone HTML file path to test an offline build.

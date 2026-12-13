@@ -127,9 +127,9 @@ try {
     assert.equal(await expanded(page, "sound"), "false");
     assert.equal(await shown(page, "music"), false);
     assert.equal(await actionLabel(button(page)), "Close settings");
-    assert.equal(await label(page, "shore3d"), "3D shore, off");
+    assert.equal(await label(page, "shore3d"), "3D travel, on");
     await pressSetting(page, "shore3d");
-    assert.equal(await label(page, "shore3d"), "3D shore, on");
+    assert.equal(await label(page, "shore3d"), "3D travel, off");
     assert.equal(await expanded(page, "play"), "false");
     // Show the next tip shows the next tip in place: Controls stays chosen.
     await pressSetting(page, "controls");

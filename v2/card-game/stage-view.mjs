@@ -2,7 +2,7 @@ import coreLocations from "./assets/staging/core.json" with { type: "json" };
 import greekLocations from "./assets/staging/greek.json" with { type: "json" };
 import worldLocations from "./assets/staging/worlds.json" with { type: "json" };
 import { inkRegion } from "./greek-stage-policy.mjs";
-import { greekStage } from "./greek-stage.mjs";
+import { greekStage, storyPortrait } from "./greek-stage.mjs";
 import { transformPortrait } from "./card-level-up.mjs";
 import { renderStandingResolve } from "./combat-view.mjs";
 import { renderCoordinateReadout } from "./coordinate-view.mjs";
@@ -71,12 +71,14 @@ export function createStageView({
   knownName,
   cardArt,
   placeHere,
+  renderScene,
 }) {
   const shore = createShoreView({
+    renderScene,
     stage, cast, backdrop, reducedMotion, cardIsCovered, cardIsClosed, getSelected, dropFigure,
   });
   const gestures = createStageGestures(cast, reducedMotion, cardIsClosed);
-  const showGreekCast = greekStage(stage, reducedMotion);
+  const showGreekCast = greekStage(stage, reducedMotion, shore.setInk);
   let renderedCast = "";
   const shownStageLevels = new Map();
   const showPreferredLocations = createPreferredLocationsView(
@@ -84,7 +86,7 @@ export function createStageView({
     figures,
     cast,
   );
-  const { renderStage, renderHeldItem, renderFloorItems } = createStageScenery({
+  const { renderStage, renderHeldItem, renderFloorItems, tradePreview } = createStageScenery({
     stage,
     backdrop,
     figures,
@@ -400,6 +402,7 @@ export function createStageView({
         figure,
         actor,
         sleeping || cardIsCovered(held) ? null : held,
+        wide,
       );
       const mood = drawn ? null : pipStagePose(view, actor);
       if (region && !cardIsCovered(id)) {
@@ -485,25 +488,12 @@ export function createStageView({
         });
       }
     });
-    showGreekCast(wide ? [] : models, {
-      locationId: scene.locationId, pack,
-      pond: id === "pond" && !upgrade && !scene.overlay && painting === "./assets/pond.png" ? {
-        seed: view.run?.seed ?? 143,
-        station: !cardIsCovered("station"),
-        back: !cardIsCovered("behind-station"),
-        mirror: !cardIsCovered("attic"),
-        lit: !cardIsCovered("lamp") && lampLitHere(view, id),
-      } : null,
-      obscured: blind || dreamReader || sleepLight.hold || cardIsCovered(scene.locationId) ||
-        trailDarkness >= 1 || stage.dataset.combat === "true",
-      reviewing: paintedReview,
-    });
     showPreferredLocations(
       staging.actors,
       stageOf(world, placeHere()).focus,
       staging.paintedResident,
     );
-    finishGesture?.(shore.handoff);
+    finishGesture?.(event => shore.handoff(event, tradePreview));
     const painted = Boolean(scene.daylight) && !upgrade;
     renderStageLight(stage, {
       turn: sceneLightTurn(scene.locationId, sleepLight.turn),
@@ -529,13 +519,28 @@ export function createStageView({
       blocked: blind || paintedReview || dreamReader || sleepLight.hold || cardIsCovered(id) ||
         stage.matches('[data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'),
       lamp: stage.dataset.portableLight === "true",
-      actors: () => staging.actors.flatMap(({ id, pose, facing }, index) => {
+      actors: () => staging.actors.flatMap((actor, index) => {
+        const { id, pose, facing } = actor;
         if (drawnPortrait(id, pose === "sleep") || cardIsCovered(id)) return [];
         const figure = cast.children[index];
         const lamp = figure.querySelector('.portrait-held-item[data-item="lamp"]');
-        return { id, pose, facing, figure, lamp: !!lamp && lamp.dataset.covered !== "true",
+        return { id, pose, facing, figure, illustrated: storyPortrait(actor),
+          lamp: !!lamp && lamp.dataset.covered !== "true",
           lit: lamp?.dataset.lit === "true" };
       }),
+    });
+    showGreekCast(models.filter(({ actor }) => !shore.owns(actor.id)), {
+      locationId: scene.locationId, pack,
+      pond: id === "pond" && !shore.active() && !upgrade && !scene.overlay && painting === "./assets/pond.png" ? {
+        seed: view.run?.seed ?? 143,
+        station: !cardIsCovered("station"),
+        back: !cardIsCovered("behind-station"),
+        mirror: !cardIsCovered("attic"),
+        lit: !cardIsCovered("lamp") && lampLitHere(view, id),
+      } : null,
+      obscured: blind || dreamReader || sleepLight.hold || cardIsCovered(scene.locationId) ||
+        trailDarkness >= 1 || stage.dataset.combat === "true",
+      reviewing: paintedReview,
     });
     // A reveal off stage (a place card, someone elsewhere) fades nothing later.
     stageReveals.clear();

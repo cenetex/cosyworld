@@ -80,7 +80,7 @@ try {
       },
       { key, save },
     );
-    await page.goto(`${origin}/?table=${table}`);
+    await page.goto(`${origin}/?table=${table}&shore=painted`);
     await page.locator("#hand .card").first().waitFor({ state: "attached" });
     // Settle any arrival dialogue until the stage shows this place. The
     // layout does not wait on a hand that stays busy.

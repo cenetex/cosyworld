@@ -35,6 +35,8 @@ void main(){
 const fragment = `#version 300 es
 precision highp float;
 uniform highp sampler2D zmap;
+uniform highp sampler2D scenePaint;
+uniform bool perspective;
 uniform bool study;
 uniform bool pencil;
 uniform float glow;
@@ -45,6 +47,10 @@ void main(){
   float depth=texelFetch(zmap,ivec2(gl_FragCoord.xy),0).r;
   float delta=gl_FragCoord.z-depth;
   float slope=min(.001,fwidth(gl_FragCoord.z));
+  if(perspective) {
+    if(texelFetch(scenePaint,ivec2(gl_FragCoord.xy),0).a<.6) discard;
+    delta*=.1/max(.00001,1.-depth);
+  }
   float cover=1.-smoothstep(.00020+slope,.00059+slope,delta);
   if(depth>=1. || cover<=0.)discard;
   float r=stroke.y;
@@ -121,6 +127,8 @@ export function pen(gl) {
   const pipeline = link(gl, vertex, fragment);
   const loc = (key) => gl.getUniformLocation(pipeline, key);
   gl.uniform1i(loc("zmap"), 5);
+  gl.uniform1i(loc("scenePaint"), 4);
+  const perspective = loc("perspective");
   gl.uniform1i(loc("poses"), 7);
   const viewport = loc("viewport"),
     pressure = loc("pressure"),
@@ -161,8 +169,9 @@ export function pen(gl) {
       gl.vertexAttribPointer(i, n, gl.FLOAT, false, 44, start);
     }
     gl.bindVertexArray(null);
-    if (rows * 256 < total) {
-      rows = Math.ceil(total / 256);
+    const used = Math.ceil(total / 256);
+    if (rows < used) {
+      rows = used;
       gl.bindBuffer(gl.TRANSFORM_FEEDBACK_BUFFER, feedback);
       gl.bufferData(
         gl.TRANSFORM_FEEDBACK_BUFFER,
@@ -208,7 +217,7 @@ export function pen(gl) {
           0,
           0,
           256,
-          rows,
+          used,
           gl.RGBA,
           gl.FLOAT,
           0,
@@ -227,6 +236,7 @@ export function pen(gl) {
             (s.finish === "paths" ? 1.4 : 1),
         );
         gl.uniform1i(study, s.finish === "paths");
+        gl.uniform1i(perspective, !!s.perspective);
         gl.uniform1i(pencil, s.pencil);
         gl.uniform1f(glow, s.glow);
         gl.enable(gl.BLEND);

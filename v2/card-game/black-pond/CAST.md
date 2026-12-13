@@ -31,4 +31,4 @@ For a lamp on the ground, reparent it to the scene, put its pivot 0.273 m above 
 
 Vale's `Set Down` and `Pick Up` clips have `extras.cue` in seconds. At that moment, transfer the Lamp between the hand and the ground while preserving its world transform. `LampPlacement` marks the base of the Lamp in those authored actions. Use `LampGrip` for the handle. The separate handoff model contains no Lamp geometry.
 
-The original playable demo uses `assets/black-pond/vale.glb`, which includes its own Lamp and uses the demo’s specific loader. Use the four files in `cast/` together in a general glTF renderer. The illustrated residents and landscape placement are independent of these assets.
+The playable demo and the game’s Painted + Ink stage share `assets/black-pond/vale.glb`. The demo uses its embedded Lamp. Shore reads the body mesh with its Ink attributes, uses `Pond Idle` as the idle clip and attaches the separate Lamp at the grip computed from `LampSocket`. Use the four files in `cast/` together in a general glTF renderer.

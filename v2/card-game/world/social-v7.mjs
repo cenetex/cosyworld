@@ -9,20 +9,26 @@ export const FEATURES = [...CURRICULUM_FEATURES, ...FACTION_BRAIN_IDS,
   "reciprocalAsk", "claimants", "paymentClaimants", "knownPayment", "knownDestination", "recentRefusals"];
 const scale = n => Math.max(0, Math.min(64, Math.round(64*n)));
 
-export function encodeV7(input) {
-  const {world:s, actor, goal, action} = input, me = s.actors[actor];
+export function v7Context(s, actor, goal) {
+  const me = s.actors[actor];
   const role = actorBrainKey(s,actor);
   const claims = [];
   for (const [id, person] of Object.entries(s.actors)) {
     if (id === actor || id === goal.target || person.place !== me.place || person.sleeping) continue;
     if (toldWant(s,actor,id) && person.want?.kind === "item") claims.push(person.want.target);
   }
-  const payment = ["trade","give"].includes(action.kind) ? action.item : null;
-  const known = toldWant(s,actor,goal.target) && s.actors[goal.target].want;
-  const recent = s.log.filter(e => !e.generated && e.kind === "action" && s.turn-e.turn <= 8);
   const contest = claims.some(item => item === goal.item || s.items[item]?.holder === actor);
   const task = goal.kind === "accompany" ? "travel" : contest ? "allocation" :
     role === "natural" ? "request" : "faction";
+  return {role, claims, task};
+}
+
+export function encodeV7(input) {
+  const {world:s, actor, goal, action} = input;
+  const {role, claims, task} = v7Context(s, actor, goal);
+  const payment = ["trade","give"].includes(action.kind) ? action.item : null;
+  const known = toldWant(s,actor,goal.target) && s.actors[goal.target].want;
+  const recent = s.log.filter(e => !e.generated && e.kind === "action" && s.turn-e.turn <= 8);
   const x = [...curriculumFeatures(input), ...[
     ...FACTION_BRAIN_IDS.map(id => role === id),
     recent.some(e => e.actorId === goal.target && e.targetId === actor && e.verb === "ask" && e.accepted),

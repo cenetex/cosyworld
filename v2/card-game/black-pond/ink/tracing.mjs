@@ -23,7 +23,10 @@ const gradient =
 vec3 sampleAt(vec2 delta){
   vec2 q=uv+delta*stepUV;
   vec4 c=texture(paint,q);
-  return vec3(dot(c.rgb,vec3(.28,.58,.14)),texture(zmap,q).r,c.a);
+  float z=texture(zmap,q).r;
+  if(finish==4) return vec3(dot(c.rgb,vec3(.28,.58,.14)),
+    -.35*log(max(1.-z,.0001)),step(.6,c.a));
+  return vec3(dot(c.rgb,vec3(.28,.58,.14)),z,c.a);
 }
 void main(){
   vec3 l=sampleAt(vec2(-1,0)),r=sampleAt(vec2(1,0));
@@ -63,6 +66,16 @@ void main(){
   if(finish==0){pixel=base;return;}
   if(finish==3){pixel=vec4(vec3(.99,.94,.83)*base.a,base.a);return;}
   vec4 e=texture(edges,uv);
+  if(finish==4 && base.a<.6){
+    vec3 wash=base.rgb;
+    float tone=dot(wash,vec3(.28,.58,.14));
+    float band=(floor(tone*9.)+smoothstep(.18,.82,fract(tone*9.)))/9.;
+    wash+=.55*(band-tone);
+    wash=mix(wash,vec3(tone),-.12);
+    wash*=1.-.23*e.z-.12*e.w;
+    pixel=vec4(wash,base.a);
+    return;
+  }
   vec2 strength=e.zw;
   if(max(e.z,e.w)>.045){
     vec2 integral=followLine(e,1.)+followLine(e,-1.);
@@ -93,7 +106,7 @@ void main(){
   pixel=vec4(mix(wash,dark,line)*alpha,alpha);
 }`;
 
-export function link(gl, vert, source) {
+export function link(gl, vert, source, feedback) {
   const p = gl.createProgram();
   for (const [type, text] of [
     [gl.VERTEX_SHADER, vert],
@@ -107,6 +120,7 @@ export function link(gl, vert, source) {
     gl.attachShader(p, shader);
     gl.deleteShader(shader);
   }
+  if (feedback) gl.transformFeedbackVaryings(p, [feedback], gl.INTERLEAVED_ATTRIBS);
   gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS))
     throw Error(gl.getProgramInfoLog(p));
@@ -220,6 +234,84 @@ export function tracer(gl) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       brush(w, h, mode, weight);
       return gl.canvas;
+    },
+  };
+}
+
+export function sceneTracer(gl) {
+  const field = pipeline(gl, gradient), brush = pipeline(gl, stroke);
+  const lines = gl.createFramebuffer(), painted = gl.createFramebuffer();
+  const edges = gl.createTexture(), color = gl.createTexture();
+  const nearest = gl.createSampler();
+  for (const filter of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+    gl.samplerParameteri(nearest, filter, gl.NEAREST);
+  for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+    gl.samplerParameteri(nearest, axis, gl.CLAMP_TO_EDGE);
+  const bind = (unit, texture, sampler = null) => {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindSampler(unit, sampler);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+  };
+  const attachment = point => gl.getFramebufferAttachmentParameter(
+    gl.FRAMEBUFFER, point, gl.FRAMEBUFFER_ATTACHMENT_OBJECT_NAME);
+  let width, height, paint, depth, previous;
+  function allocate(fbo, texture, w, h) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    bind(6, texture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+      throw Error("Cannot prepare the ink surface");
+  }
+  return {
+    draw(marks) {
+      const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+      const target = gl.getParameter(gl.FRAMEBUFFER_BINDING);
+      try {
+        if (w !== width || h !== height || target !== previous) {
+          paint = attachment(gl.COLOR_ATTACHMENT0);
+          depth = attachment(gl.DEPTH_ATTACHMENT);
+          previous = target;
+          if (w !== width || h !== height) {
+            allocate(lines, edges, w, h);
+            allocate(painted, color, w, h);
+            width = w;
+            height = h;
+          }
+        }
+        gl.disable(gl.DEPTH_TEST);
+        gl.bindVertexArray(null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, lines);
+        bind(4, paint, nearest);
+        bind(5, depth, nearest);
+        field(w, h, 4);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, painted);
+        bind(6, edges);
+        brush(w, h, 4, .85);
+        gl.colorMask(true, true, true, false);
+        marks();
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, target);
+        gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      } finally {
+        gl.colorMask(true, true, true, true);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+        for (let i = 4; i <= 7; i++) bind(i, null);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.enable(gl.DEPTH_TEST);
+      }
+    },
+    dispose() {
+      field.dispose();
+      brush.dispose();
+      gl.deleteSampler(nearest);
+      gl.deleteTexture(color);
+      gl.deleteTexture(edges);
+      gl.deleteFramebuffer(lines);
+      gl.deleteFramebuffer(painted);
     },
   };
 }

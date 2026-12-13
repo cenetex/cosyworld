@@ -3,10 +3,10 @@ import { paint, seed } from "./painting.mjs";
 
 const size = 1254;
 
-export async function loadAcademy() {
+export async function loadAcademy(source = (url) => url) {
   async function load(url) {
     const image = new Image();
-    image.src = url;
+    image.src = source(url);
     await image.decode();
     return paint(image);
   }

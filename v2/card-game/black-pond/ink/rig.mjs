@@ -7,14 +7,13 @@ import { voidModels } from "../../void-models.mjs";
 import { study } from "./spirit-study.mjs";
 import { groundCue } from "./pose.mjs";
 import { point, seatedReach } from "./seated.mjs";
-import { portraitPaths } from "./portrait-paths.mjs";
-import { fiberPaths } from "./fiber-paths.mjs";
-import { lampPaths, gripPaths } from "./lamp-paths.mjs";
+import { characterPaths } from "./portrait-paths.mjs";
+import { lampPaths } from "./lamp-paths.mjs";
 import { pen } from "./surface-ink.mjs";
 import { tracer } from "./tracing.mjs";
 import { pool } from "./lamp.mjs";
 
-async function resource(path, signal) {
+export async function resource(path, signal) {
   const packed = globalThis.inkModels?.[path];
   if (!packed) return fetch("../../" + path, { signal });
   const bytes = Uint8Array.from(atob(packed), (c) => c.charCodeAt(0));
@@ -62,14 +61,7 @@ export function setupInk(canvas = document.createElement("canvas")) {
 export function bindInk(device, recipe, build) {
   const parts = [];
   const rig = build((material, vao, mesh) => {
-    const paths =
-      material === 2
-        ? lampPaths(mesh)
-        : [
-            ...portraitPaths(mesh),
-            ...gripPaths(mesh),
-            ...(mesh.fibers ? fiberPaths(mesh, recipe) : []),
-          ];
+    const paths = material === 2 ? lampPaths(mesh) : characterPaths(mesh, recipe);
     parts.push({ material, vao, count: mesh.positions.length / 3, paths });
   });
   return { rig, ink: device.bind(parts) };
@@ -253,7 +245,6 @@ function draw(device, actor, ctx, w, h, s, hits) {
   }
 }
 
-
 export async function changeCast(ids, signal) {
   const load = greekModels();
   const meshes = await Promise.all(ids.map(id => load(id, signal)));
@@ -286,8 +277,7 @@ export async function changeCast(ids, signal) {
   };
 }
 
-export function rig(refresh) {
-  const canvas = document.getElementById("view");
+export function rig(refresh, canvas = document.getElementById("view")) {
   const pressure = document.getElementById("weight");
   const notice = document.getElementById("source");
   const choices = [...document.querySelectorAll("[data-finish]")];
@@ -298,8 +288,8 @@ export function rig(refresh) {
     failed = false;
   function status(mode, msg) {
     canvas.dataset.renderer = mode;
-    pressure.disabled = !["paths", "trace"].includes(mode);
-    notice.textContent = msg;
+    if (pressure) pressure.disabled = !["paths", "trace"].includes(mode);
+    if (notice) notice.textContent = msg;
     for (const button of choices) {
       button.disabled =
         button.dataset.finish !== "drawn" &&
@@ -382,7 +372,7 @@ export function rig(refresh) {
       refresh();
     }
   }
-  return (s) => {
+  const render = (s) => {
     if (selected !== s.actor) select(s.actor);
     const illustration = s.actor?.spirit ? study(s, refresh) : undefined;
     if (!active) return illustration;
@@ -418,4 +408,5 @@ export function rig(refresh) {
       }
     };
   };
+  return Object.assign(render, { prepare: select });
 }
