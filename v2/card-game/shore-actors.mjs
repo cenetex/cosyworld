@@ -35,7 +35,6 @@ function visibleActor(stage, state, id) {
   )
     return null;
   if (id === ismene) {
-    // A changed identity, such as Tiresias, keeps its own portrait.
     const source = figure.querySelector(".portrait-body > img")?.dataset.source;
     if (source !== "./assets/greek-drama/chthonic-ismene.png" ||
         figure.dataset.combatArt || !["listen", "speak", "walk"].includes(actor.pose)) return null;
@@ -214,7 +213,6 @@ function portrait(stage, id, prop, ready, sceneGL) {
       if (mesh) ready();
       return;
     }
-    // The Greek cast uses the card game's original combat portraits.
     if (id === ismene) {
       delete figure.dataset.shoreModel;
       return;

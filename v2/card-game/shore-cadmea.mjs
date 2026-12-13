@@ -1,7 +1,6 @@
 import * as m from "./shore-materials.mjs";
 import { sites, paths, roadHeight } from "./shore-escort.mjs";
 
-// The grade follows the route. Keep the front of the street open to the lens.
 export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, seventhOpen, night}) {
   const iron = night ? "#271e21" : "#503532";
   function wall(mat, x, y, z, w, h) {
@@ -44,7 +43,6 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
   pave([-40,sites[0].y,sites[0].z], paths[0].points[0], false);
   const last = paths.at(-1).points.at(-1);
   pave(last, [57,last[1],last[2]], false);
-  // Distant roofs move more slowly than the arcade in front of them.
   for (let j=0; j<37; j++) {
     const x = -42 + j*2.83;
     const z = -24.8 - 2.7*Math.cos(j*23);
@@ -132,7 +130,6 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
   facade(1,false);
   facade(4,cityOpen);
   facade(8,seventhOpen);
-  // Recessed double doors, red hangings and a high lintel at the house.
   box(m.lime,[49,5.33,-19.31],[11.2,6.3,1.72]);
   door(49,3.23,-18.16,false);
   for(const side of [-1,1]) {
@@ -164,7 +161,6 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
         [1.34,.49+.59*Math.cos(j*.82)**2,1.19],undefined,1,j);
     }
   }
-  // The exposed valley opens up after the first gate.
   grid(m.meadow, 64, 14, (u,v) => {
     const x = 1 + 32*u, z = -32+13*v;
     const ridge = 1.4+.44*Math.cos(x*.52)+.29*Math.sin(x*1.65+z*.68);
@@ -192,7 +188,6 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
   }
   box(m.roof,[p,well.y+2.72,z],[3.14,.22,1.32]);
   beam(iron,[p,well.y+2.64,z],[p,well.y+1.21,z],.037);
-  // Cadmea Street: a sheltered arcade between the red gate and the palace.
   const street=sites[9];
   box(m.lime,[41,4.82,-19.3],[9.5,5.56,1.6]);
   for (let i=0;i<4;i++) {

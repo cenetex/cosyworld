@@ -132,7 +132,6 @@ export function createStageView({
     if (remove && figure.hasAttribute("data-shore-extra") &&
         travelVeil.matches(".travelling[data-shore-walk]") && !reducedMotion.matches &&
         !stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]')) {
-      // Retain the last visible pose until the camera has passed this resident.
       figure.dataset.shoreLeaving = "";
       return;
     }
@@ -186,12 +185,8 @@ export function createStageView({
     const upgrade = !cardIsCovered(id) &&
       (drawings.grave(view, id) ?? placeTierPainting(view, id, cardIsCovered, drawings.tier(view, id)));
     const painting = upgrade || scene.background;
-    // Leave room for both companions and two locals at the gate, including
-    // on the turn the guard receives Wine. The usual reveal rules still apply.
     const wide = !world.controlledActors && !blind && !dreamReader &&
       !cardIsCovered(id) && shore.wide(id, painting, scene.overlay);
-    // Scrollback replays words with the present cast. Keep the current 3D
-    // stage mounted while reading, with gestures and arrivals still paused.
     const paintedReview = reviewing && !(wide && id === placeHere() && stage.dataset.shore === id);
     const seats = wide && !paintedReview ? 4 : undefined;
     scene.slots = visibleStageCast(world, dreamReader, cardIsCovered, seats);
@@ -318,7 +313,6 @@ export function createStageView({
         ...removed,
       );
       for (const figure of removed) {
-        // A completed transformation already showed the old identity leave.
         const successor = world.became?.[figure.dataset.avatar];
         if (stage.dataset.shore && successor && scene.slots.includes(successor))
           dropFigure(figure);

@@ -183,10 +183,8 @@ export function createCombatTravel({
         changing = null;
         setCovering(false);
         revealTravel();
-        // Return the hand with the new cast, after the old cards are gone.
         if (change.escort) delete document.body.dataset.handAway;
         landed();
-        // Give the court one paint to replace the old cast beneath the cut.
         if (change.escort && stage.dataset.shore && !reducedMotion.matches)
           stage.animate([{ opacity: 0 }, { opacity: 1 }], {
             delay: 80, duration: 320, fill: "backwards",

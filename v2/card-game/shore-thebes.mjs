@@ -30,7 +30,6 @@ export function buildThebes(kit, state) {
   }
 
   function hillside() {
-    // The skyline spans the coast and continues inland behind the gates.
     quad(m.hills, [[-100, 52, -35], [108, 52, -35], [108, -1, -35], [-100, -1, -35]]);
     for (let i = 0; i < 11; i++) {
       const x = 8.3 + i * 1.75;
@@ -186,7 +185,6 @@ export function buildThebes(kit, state) {
   function courtyard() {
     const y=grade(-10);
     ground(m.paving, -14, -2, -18, -9.6, true);
-    // Return the quay wall around the corner under the east exit.
     for (let j=0;j<4;j++)
       box(m.marble,[-3.11,y-.18-j*.36,-9.48+j*.29],[2.26,.36,.48], undefined,.92);
     box(m.lime, [-12.36,y+2.48,-17.02],[4.33,4.96,.5]);

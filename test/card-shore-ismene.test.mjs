@@ -26,7 +26,6 @@ it("grounds Ismene's packed walk and keeps the shared Lamp at her hand", async (
     expect(rig.skin.every(Number.isFinite)).toBe(true);
   }
   rig.draw("part");
-  // The two clothing/body passes exclude the packed Lamp mesh.
   expect(gl.drawElements).toHaveBeenCalledTimes(2);
   rig.dispose();
 });

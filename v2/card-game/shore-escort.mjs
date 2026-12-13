@@ -1,4 +1,3 @@
-// The old courtyard is the junction with the waterfront. Y is height in metres.
 export const sites = [
   ["sanctuary", 2.31, -13.08, "sanctuary-dawn", "sanctuary-night"],
   ["palace", 1.72, -12.12, "palace-day", "palace-night"],
@@ -17,8 +16,6 @@ export const sites = [
   art: files.map(file => "./assets/greek-drama/" + file + ".webp"),
 }));
 
-// The flat landings leave room for the pair to turn. The builder and the
-// walkers use exactly the same slopes between them.
 export const paths = sites.slice(1).map((b, i) => {
   const a = sites[i];
   return {
@@ -37,8 +34,6 @@ export function roadHeight(x) {
   return a.y + (b.y - a.y) * Math.max(0, Math.min(1, (x - a.x - 2) / 4));
 }
 
-// Only a new, witnessed conversation cues the pair. Repainting the same
-// turn must not repeat the approach, even if more dialogue arrives.
 export function conversationStart(previous, world, place, viewer, now) {
   if (viewer !== "vale" || previous?.traveler !== viewer ||
       previous.id !== place || previous.seed !== world.run.seed) return;

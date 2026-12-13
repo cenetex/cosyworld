@@ -3,8 +3,6 @@ import { packDefinition } from "../card-game/pack-registry.mjs";
 import { cardActions } from "../card-game/cards.mjs";
 import { play } from "../card-game/world.mjs";
 
-// Replay the opening on a separate practice table. The baker trades the token
-// for water. Visiting Creon with Ismene gives her a reason to take it home.
 export function ismeneOpening() {
   let world = createLandingWorld(packDefinition("greek-drama"), 17);
   for (const cards of [

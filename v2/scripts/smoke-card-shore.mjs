@@ -348,8 +348,6 @@ try {
   await coast.close();
   console.log("All four Theban coast walks ran without terrain image uploads.");
 
-  // Use legal cards, even to prepare the final turn. Play the middle legs
-  // with reduced motion to catch stale movement across a change of preference.
   const escort = await scene(ismeneOpening());
   await escort.setViewportSize({ width: 390, height: 844 });
   await escort.goto(url + "&shore=3d");
@@ -382,7 +380,6 @@ try {
     "cithaeron-shrine","seven-gates","cadmea-street","oedipus-court"]) {
     const target = "greek-" + place;
     if (place === "battlefield") {
-      // Reading an earlier line at the gate must keep the live 3D cast.
       await clearSelection(escort);
       await selectCard(escort, "greek-gate");
       await readyActionButton(escort, "wait").waitFor();

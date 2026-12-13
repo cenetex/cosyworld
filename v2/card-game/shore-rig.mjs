@@ -64,7 +64,6 @@ function motion(data, floats) {
 }
 
 async function surface(gl, bytes, image) {
-  // The Greek cast carries its paint in COLOR_0. White leaves it unchanged.
   if (!image) {
     const texture = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0);
@@ -104,8 +103,6 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const { joints = [], inverseBindMatrices } = data.skins?.[0] ?? {};
   const bind = joints.length ? floats(inverseBindMatrices) : null;
   const skin = new Float32Array(joints.length * 16);
-  // The packed cast defines a socket at the base of its built-in Lamp.
-  // Shore attaches one separate Lamp at the top of its handle instead.
   const handle = data.skins?.[0]?.extras?.motion?.grip;
   const grip = nodes.findIndex(node => node.name === (handle?.socket ?? "LampGrip"));
   const scale = height ? height / accessors[meshes[0].primitives[0].attributes.POSITION].max[1] : 1;
@@ -216,7 +213,6 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     const socket = world[grip].slice();
     if (handle) {
       for (let i = 0; i < 3; i++) socket[12+i] += socket[4+i] * handle.handleHeight;
-      // Keep the shared prop at its original size regardless of actor height.
       for (let i = 0; i < 12; i++) socket[i] /= scale;
     }
     return socket;

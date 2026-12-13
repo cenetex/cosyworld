@@ -1,5 +1,3 @@
-// One untextured batch. These indices select the branches of hellas.glsl.
-// Colors are daylight albedos. Light, weather and night are applied later.
 export const marble = { effect: 8, color: "#f0ddba" };
 export const paving = { effect: 9, color: "#d4b895" };
 export const masonry = { effect: 10, color: "#ceaa81" };

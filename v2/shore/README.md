@@ -215,3 +215,34 @@ The browser check hides each traveler in turn and reads the shared canvas
 above and below the bank. It also triggers a WebGL reset when the browser
 provides the extension. To check occlusion by eye, leave Empty Station for
 the courtyard and watch Vale cross behind the foreground lamp.
+
+## Attica rendering notes
+
+The practice table trades water for the Household Token and visits Creon
+with Ismene. Replay the route with legal card actions. The browser check
+switches to reduced motion for the middle legs, then restores animation
+for the final approach. It also reviews an earlier line at the gate.
+
+- **Ground and materials.** The waterfront meets the inland route at the
+  courtyard. Keep level landings for turns and share the same slopes with
+  the walkers. Leave the foreground clear through the valley and the arcade.
+  The skyline continues behind the gates. The material numbers select
+  branches in `hellas.glsl`. Their colours represent daylight before weather
+  and night lighting.
+- **Cast and light.** A white texture preserves the Greek models' `COLOR_0`.
+  Omit the packed Lamp mesh from the two body passes. Attach the shared Lamp
+  at the handle and preserve its scale across actors. The Keeper and Ismene
+  share a shadow and lane. Move the Keeper to the guest row during the escort.
+  Give the rigs a bounded wait on first load. Fade actors by coverage because
+  the composite pass uses alpha to identify materials.
+- **Residents.** Project each resident from a fixed world point measured
+  with the resting camera. A departing figure keeps its last image while
+  its rig releases GPU resources. Set narrow guest rows farther upstage.
+  The gate needs room for the guard and Antigone when Vale gives Wine.
+  Reviewing dialogue keeps the current cast in place. Only a newly witnessed
+  conversation triggers an approach.
+- **Identity changes.** The save and action log can already name Tiresias
+  while the two departing models still walk to the court. Keep their street
+  positions for the approach. Allow the court a frame to replace the cast
+  under the cut. Restore the hand after the old cards leave and show the
+  new identity's portrait. Combat retains the usual card portraits.

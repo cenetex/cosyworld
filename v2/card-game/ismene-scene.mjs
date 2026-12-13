@@ -16,7 +16,6 @@ export function witnessedChange(before, after, covered) {
     e.seq > before.eventSeq && e.turn === after.turn && e.locationId === now.place &&
     e.verb === "give" && e.itemId === token && e.accepted && e.actorId === seer &&
     e.targetId === "greek-colonus-keeper" && e.witnesses?.includes(viewer));
-  // The change of identity also renames Ismene in the saved action log.
   const escort = after.turn === before.turn + 1 && after.log.some(e =>
     e.seq > before.eventSeq && e.turn === after.turn && e.verb === "accompany" &&
     e.accepted && e.actorId === viewer && e.targetId === seer &&

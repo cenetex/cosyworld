@@ -321,8 +321,6 @@ export function createShoreView({
     if (state && region !== state.region) stop();
     renderDepth(stage, backdrop, null, painting);
     if (!gpu) {
-      // A cold start can otherwise show cutouts, then ink, then WebGL in
-      // three different slots. Bound the wait if a rig can't load.
       if (!pending && !lost && region.pack === "greek-drama" && !reducedMotion.matches) {
         stage.setAttribute("data-shore-preparing", "");
         opening = setTimeout(revealOpening, 1700);
@@ -365,8 +363,6 @@ export function createShoreView({
     if (!walk) releaseResidents();
     const style = region.describe(input, cardIsCovered, cardIsClosed);
     const visible = actors().filter(a => a.id !== "greek-ismene" || region.pack === "greek-drama");
-    // The third shadow and walking lane are shared. Keep the Keeper in
-    // the guest row if he visits Thebes while Ismene is walking with Vale.
     const escort = visible.some(a => a.id === "greek-ismene" && a.figure.getAttribute("aria-hidden") !== "true");
     state = {
       id,
@@ -411,8 +407,6 @@ export function createShoreView({
     } else schedule();
   }
   let modelLoading = false;
-  // On the turn of the transformation the saved world already contains
-  // Tiresias. Carry the two visible departure models to the court first.
   stage.addEventListener("shore-escort", ({ detail }) => {
     if (!gpu?.ready || walk || !state || state.id !== detail.from ||
         reducedMotion.matches || stage.hasAttribute("data-combat") ||
