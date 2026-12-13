@@ -7,6 +7,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from build import HERE, POND, compile_model
+from face_shapes import features
 
 # A version pins the ordered slot choices. These are compatible standing sets.
 OUTFITS = ("tails", "uniform", "vest", "short", "overalls")
@@ -20,13 +21,15 @@ HEADPIECES = (None, None, "rosette", "straw")
 
 
 def resident(recipes, pack, actor, version=2):
-    """Version 1 ties the face and accessories to hair. Version 2 separates them."""
-    if version not in (1, 2):
+    """V1 ties faces to hair. V2 separates them. V3 adds independent facial slots."""
+    if version not in (1, 2, 3):
         raise ValueError("Unknown traveller appearance version")
 
-    def pick(slot, items):
+    style_version = min(version, 2)
+
+    def pick(slot, items, source=style_version):
         key = json.dumps(
-            [f"traveller-{version}", pack, actor, slot], separators=(",", ":")
+            [f"traveller-{source}", pack, actor, slot], separators=(",", ":")
         )
         index = int.from_bytes(sha256(key.encode()).digest()[:8], "big")
         return items[index % len(items)]
@@ -36,18 +39,21 @@ def resident(recipes, pack, actor, version=2):
     choices = [recipes[k] for k in sorted(recipes)]
     outfit = outfits[pick("coat", OUTFITS)]
     style = pick("hair", STYLES)
-    portrait = styles[style] if version == 1 else pick("portrait", choices)
     palette = pick("dye", choices)
     recipe = {**outfit, **{key: palette[key] for key in DYES}}
     recipe["hair"] = style
-    for key in ["face", "lid"]:
-        recipe[key] = portrait[key]
     for key in ["skin", "eyes", "hairColor"]:
         recipe[key] = pick(key, choices)[key]
-    recipe["face"] = [
-        round(v + pick(f"face-{i}", range(-20, 21)) * 0.001, 3)
-        for i, v in enumerate(recipe["face"])
-    ]
+    if version == 3:
+        # Keep V2 styling for the same pack and ID. Only face slots use new seeds.
+        recipe.update(features(lambda slot, items: pick(slot, items, version)))
+    else:
+        portrait = styles[style] if version == 1 else pick("portrait", choices)
+        recipe["lid"] = portrait["lid"]
+        recipe["face"] = [
+            round(v + pick(f"face-{i}", range(-20, 21)) * 0.001, 3)
+            for i, v in enumerate(portrait["face"])
+        ]
     recipe["details"] = [d for d in outfit["details"] if d not in HEADWEAR]
     if version == 1:
         recipe["details"] += [
@@ -72,7 +78,7 @@ if __name__ == "__main__":
     parser.add_argument("pack")
     parser.add_argument("actor")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--version", type=int, choices=(1, 2), default=2)
+    parser.add_argument("--version", type=int, choices=(1, 2, 3), default=2)
     args = parser.parse_args()
     if (
         not re.fullmatch(r"[a-z0-9_-]+", args.actor)

@@ -155,23 +155,41 @@ function rotate([x, y, z, w], a, b, c) {
 }
 export function performanceLayer(face, controls, rolling) {
   const gaze = clamp(controls.gaze);
+  const pitch = clamp(controls.pitch) * -0.5;
+  const open = controls.anime ? Math.sin(controls.angle ?? 0) : 0;
+  const accent = Math.max(0, clamp(controls.accent));
   const gesture = clamp(controls.gesture);
   const perform = rolling ? 0 : Math.max(0, clamp(controls.perform));
   for (const i of [0, 1]) {
     face[i] = Math.max(face[i], clamp(controls.smile));
     face[7 + i] = Math.max(face[7 + i], clamp(controls.blink));
   }
+  if (accent) {
+    face[0] = Math.max(face[0], accent);
+    face[3] = Math.max(face[3], 0.7 * accent);
+    face[5] = Math.max(face[5], 0.92 * accent);
+  }
+  face[7] = Math.max(face[7], clamp(controls.wink));
   face[6] = clamp(face[6] + 0.45 * clamp(controls.eye ?? gaze));
   face[9] *= controls.handsFree ? 0 : 1 - perform;
   return ({ name: bone, rotation: rest }, q) => {
     if (bone === "Head")
-      return rotate(q, gesture * 0.059, gaze * 0.126, -gesture * 0.032);
+      return rotate(
+        q,
+        gesture * 0.059 + pitch,
+        gaze * 0.126,
+        -gesture * 0.032 - 0.034 * accent,
+      );
     if (!perform) return q;
     if (bone === "Chest") return rotate(q, -0.03 * perform, 0.072 * perform, 0);
     if (bone === "UpperArm.L")
-      return blendTrack(q, rotate(rest, -0.11, 0, -0.04), perform);
+      return blendTrack(
+        q,
+        rotate(rest, -0.11 - 0.046 * open, 0, -0.04 + 0.025 * open),
+        perform,
+      );
     if (bone === "Forearm.L")
-      return blendTrack(q, rotate(rest, 0, 0.07, 0.07), perform);
+      return blendTrack(q, rotate(rest, 0, 0.07 + 0.038 * open, 0.07), perform);
     if (bone === "Hand.L") return blendTrack(q, rest, perform);
     return q;
   };

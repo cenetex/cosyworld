@@ -167,3 +167,48 @@ it("keeps the seated model grounded and tests all available propulsion contacts"
   expect(actor.skin.every((v, i) => Math.abs(v - last[i]) < 0.0001)).toBe(true);
   actor.dispose();
 });
+
+it.each(["vale", "ada"])(
+  "preserves %s's contacts under tilt, facial acting and camera changes",
+  (id) => {
+    const { actor } = load(id);
+    const clip = actor.locomotion;
+    for (const t of [0, 0.27, 0.5, 0.86]) {
+      const lamp = actor.pose(t, clip);
+      const feet = actor.feet.slice();
+      const skull = actor.skin.slice(7 * 16, 8 * 16);
+      for (const angle of [-2.1, 0, 1.04]) {
+        expect(
+          actor.pose(t, clip, null, 1, {
+            anime: true,
+            angle,
+            pitch: 0.28,
+            wink: 1,
+            accent: 1,
+          }),
+        ).toEqual(lamp);
+        expect(actor.feet).toEqual(feet);
+        expect(actor.skin.slice(7 * 16, 8 * 16)).not.toEqual(skull);
+      }
+    }
+    actor.dispose();
+  },
+);
+
+it("adjusts the free greeting for each profile without moving the feet", () => {
+  const { actor } = load("vale");
+  const pose = (angle) => {
+    actor.pose(0.14, "Ground Idle", null, 1, {
+      anime: true,
+      angle,
+      perform: 0.85,
+      handsFree: true,
+    });
+    return actor.skin.slice();
+  };
+  const left = pose(-1.57);
+  const feet = actor.feet.slice();
+  expect(pose(1.57)).not.toEqual(left);
+  expect(actor.feet).toEqual(feet);
+  actor.dispose();
+});
