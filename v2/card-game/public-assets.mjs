@@ -36,6 +36,8 @@ const files = [
   "black-pond/ink/tracing.mjs", "black-pond/ink/rig.mjs", "black-pond/ink/seated.mjs",
   "black-pond/ink/model.mjs", "black-pond/ink/studio.mjs", "black-pond/ink/face.mjs",
   "black-pond/ink/hair.mjs", "black-pond/ink/costume.mjs",
+  "black-pond/ink/academy.mjs", "black-pond/ink/surface-ink.mjs",
+  "black-pond/ink/fiber-paths.mjs", "black-pond/ink/lamp-paths.mjs", "black-pond/ink/portrait-paths.mjs",
   "black-pond/ink/hand.mjs", "black-pond/ink/lamp.mjs",
   "greek-stage.mjs", "greek-stage-policy.mjs", "greek-render.mjs", "greek-models.mjs",
   "greek-stage.css", "assets/greek-stage/cast.json",

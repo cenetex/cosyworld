@@ -1,8 +1,11 @@
+import { loadAcademy } from "./academy.mjs";
 import { rig } from "./rig.mjs";
 import { director } from "./studio.mjs";
 import { passage, stranded } from "../route.mjs";
 import {
   start,
+  porchLine,
+  shared,
   command,
   seconds,
   pose,
@@ -31,10 +34,11 @@ let art,
   hits = [];
 function hit(e) {
   if (s.playing || s.cross || !art) return;
-  if (shot(s) !== "wide") return buttons[0];
+  if (!["wide", "vista"].includes(shot(s))) return buttons[0];
   for (const { action, x, y, rx, ry } of hits) {
     if (Math.hypot((e.offsetX - x) / rx, (e.offsetY - y) / ry) > 1) continue;
-    const el = action === "face" ? buttons[3] : get("#" + action);
+    const el =
+      action === "face" ? get('[data-camera="face"]') : get("#" + action);
     if (!el.disabled) return el;
   }
 }
@@ -45,6 +49,7 @@ function request() {
   if (!requested && art) requested = requestAnimationFrame(draw);
 }
 function describe() {
+  if (s.academy) return porchLine(s);
   const lost = stranded(s.world),
     outside = s.world.room === "pond";
   if (s.cross) return "Through the looking glass…";
@@ -64,7 +69,13 @@ function describe() {
 
 function labels() {
   const here = present(s);
-  const room = s.world.room === "pond" ? "Black Pond" : "Mirror Attic";
+  get("#place").disabled = !!s.cross;
+  get("#place span").textContent = s.academy ? "Back" : "Socrates’ Porch";
+  const room = s.academy
+    ? "Socrates’ Porch"
+    : s.world.room === "pond"
+      ? "Black Pond"
+      : "Mirror Attic";
   const lost = stranded(s.world);
   get("h1").textContent = room;
   const title = s.playing ? "Pause" : "Play";
@@ -76,11 +87,15 @@ function labels() {
   get("#carry span").textContent =
     s.world.lamp === "hand" ? "Set down" : "Pick up";
   get("#flame span").textContent = s.world.lit && here ? "Douse" : "Light";
-  get("#cross span").textContent = lost
-    ? "Start over"
-    : s.world.room === "pond"
-      ? "Enter mirror"
-      : "Return";
+  get("#cross span").textContent = s.academy
+    ? shared(s)
+      ? "Replay"
+      : "Listen"
+    : lost
+      ? "Start over"
+      : s.world.room === "pond"
+        ? "Enter mirror"
+        : "Return";
   get("#carry").disabled = !here || !!s.cross || s.playing;
   get("#flame").disabled =
     get("#play").disabled =
@@ -90,7 +105,7 @@ function labels() {
     !!s.cross ||
     s.playing ||
     (s.p > 0 && s.p < 1) ||
-    (!passage(s.world) && !lost);
+    (!s.academy && !passage(s.world) && !lost);
   for (const b of buttons) {
     b.disabled = !!s.cross || !here;
     b.setAttribute("aria-pressed", String(s.camera === b.dataset.camera));
@@ -159,15 +174,24 @@ function draw(now) {
     glow: s.glow,
     pencil: s.pencil,
     attic: s.world.room === "attic",
+    academy: s.academy,
+    day: s.day,
     shot: shot(s),
     here: present(s),
   };
   if (s.p < 0.05)
     params.look =
       (0.75 + 0.22 * Math.sin(time * 0.68)) * Math.max(0, 1 - 20 * s.p);
+  if (s.academy && s.speaking > 0 && !reduced.matches && !s.playing) {
+    params.talk = Math.max(
+      params.talk,
+      0.38 + 0.24 * Math.sin(time * 13) + 0.13 * Math.cos(time * 17),
+    );
+  }
   params.mesh = renderModel(params);
   ctx.pencil = s.pencil;
-  if (params.shot === "wide") hits = wide(ctx, w, h, art, params);
+  if (["wide", "vista"].includes(params.shot))
+    hits = wide(ctx, w, h, art, params);
   else close(ctx, w, h, art, params);
   ctx.restore();
   ctx.save();
@@ -189,6 +213,7 @@ function draw(now) {
     !reduced.matches ||
     s.playing ||
     s.cross ||
+    (s.academy && s.day !== Number(shared(s))) ||
     s.glow !== Number(s.world.lit && present(s))
   )
     request();
@@ -259,7 +284,12 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault();
     action("play");
   }
-  if (/^[1-4]$/.test(e.key)) buttons[Number(e.key) - 1].click();
+  if (/^[1-6]$/.test(e.key)) {
+    const name = ["auto", "wide", "hand", "face", "vista", "talk"][
+      Number(e.key) - 1
+    ];
+    get('[data-camera="' + name + '"]').click();
+  }
 });
 window.addEventListener("resize", request);
 new ResizeObserver(request).observe(canvas);
@@ -271,12 +301,13 @@ async function load(url, pond = false) {
   return paint(image, pond);
 }
 async function init() {
-  const [pond, attic, dark] = await Promise.all([
+  const [academy,pond, attic, dark] = await Promise.all([
+    loadAcademy(),
     load("../../assets/optimized/stage/png/pond.webp", true),
     load("../../assets/attic/attic-lit.webp"),
     load("../../assets/attic/attic-doused.webp"),
   ]);
-  art = { pond, attic, dark };
+  art = { pond, attic, dark, academy };
   labels();
   request();
 }

@@ -1,4 +1,5 @@
 import { member, selection, count, greek, pond, population } from "./cast.mjs";
+import { start } from "./pose.mjs";
 import { bust } from "./model.mjs";
 
 const get = (id) => document.getElementById(id);
@@ -15,7 +16,7 @@ export function director(scene, refresh) {
   const selected = { shore: 242, greek: 3, pond: 1 };
   const state = { yaw: 0.46, smile: 0.17, speaking: false };
   state.pitch = 0;
-  state.finish = ["drawn", "paint"].includes(params.get("finish"))
+  state.finish = ["drawn", "paint", "paths"].includes(params.get("finish"))
     ? params.get("finish")
     : "trace";
   for (const button of drawer.querySelectorAll("[data-finish]"))
@@ -26,7 +27,11 @@ export function director(scene, refresh) {
   const take = () => {
     if (!scene.cross) scene.camera = "face";
   };
-  if (["auto", "face", "hand", "wide"].includes(params.get("shot")))
+  if (
+    ["auto", "face", "hand", "wide", "vista", "talk"].includes(
+      params.get("shot"),
+    )
+  )
     scene.camera = params.get("shot");
   if (params.get("studio") === "1" && !matchMedia("(max-height:530px)").matches)
     drawer.hidden = false;
@@ -109,6 +114,47 @@ export function director(scene, refresh) {
   }
   options();
   update(params.get("classic") === "1" && index === 0 && group === "pond");
+  let previous;
+  get("place").onclick = () => {
+    if (scene.cross) return;
+    const pencil = scene.pencil;
+    if (!scene.academy) {
+      previous = {
+        scene: { ...scene, playing: false },
+        group,
+        index,
+        drawer: drawer.hidden,
+        selected: { ...selected },
+      };
+      Object.assign(scene, start(), {
+        academy: true,
+        world: { room: "academy", lamp: "hand", lit: true },
+      });
+      [group, index] = selection("?actor=greek-academy-socrates");
+      drawer.hidden = true;
+    } else {
+      ({ group, index } = previous);
+      Object.assign(scene, previous.scene);
+      Object.assign(selected, previous.selected);
+      drawer.hidden = previous.drawer;
+    }
+    scene.pencil = pencil;
+    open.setAttribute("aria-expanded", String(!drawer.hidden));
+    options();
+    update(!scene.academy && !scene.actor);
+  };
+  if (params.get("place") === "academy") {
+    get("place").click();
+    if (params.has("shot")) scene.camera = previous.scene.camera;
+    if (params.has("actor") || params.has("resident")) {
+      ({ group, index } = previous);
+      options();
+      update();
+    }
+    drawer.hidden = previous.drawer;
+    open.setAttribute("aria-expanded", String(!drawer.hidden));
+    if (!drawer.hidden) previews();
+  }
   open.onclick = () => toggle(drawer.hidden);
   get("dismiss").onclick = () => {
     toggle(false);
@@ -181,7 +227,7 @@ export function director(scene, refresh) {
   let drag;
   const canvas = get("view");
   canvas.addEventListener("pointerdown", (e) => {
-    if (canvas.dataset.shot !== "face" || !scene.actor) return;
+    if (!["face", "talk"].includes(canvas.dataset.shot) || !scene.actor) return;
     drag = { x: e.clientX, y: e.clientY, pitch: state.pitch, start: state.yaw };
     canvas.setPointerCapture(e.pointerId);
   });

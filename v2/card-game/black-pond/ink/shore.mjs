@@ -1,3 +1,4 @@
+import { academy } from "./academy.mjs";
 import { cubic, ink, trace } from "./brush.mjs";
 import { seed } from "./painting.mjs";
 import { lamp, pool } from "./lamp.mjs";
@@ -142,25 +143,41 @@ export function wide(ctx, w, h, art, s) {
   const top = narrow
     ? 54
     : Math.min(0, Math.max(h - 940 * k, h * 0.278 - (s.attic ? 315 : 175) * k));
-  const bed = s.attic ? (s.glow > 0.5 ? art.attic : art.dark) : art.pond;
-  ctx.save();
-  ctx.translate(left, top);
-  ctx.scale(k, k);
-  if (narrow) {
-    ctx.drawImage(bed(s.pencil), 0, 0, 1672, 22, 0, -54 / k, 1672, 54 / k + 1);
-  }
-  ctx.drawImage(bed(s.pencil), 0, 0);
-  mirror(ctx, art, s);
-  if (!s.attic) {
-    water(ctx, 1204, 305, 116, 273, s, true);
-    water(ctx, 815, 322, 595, 240, s);
-    if (!s.pencil) {
-      pool(ctx, 1204, 402, 88, 175, "#ffac50", 0.19 * s.glow);
-      pool(ctx, 158, 189, 220, 100, "#ffb451", 0.14);
+  if (s.academy) academy(ctx, w, h, art.academy, s);
+  else {
+    const bed = s.attic ? (s.glow > 0.5 ? art.attic : art.dark) : art.pond;
+    ctx.save();
+    ctx.translate(left, top);
+    ctx.scale(k, k);
+    if (narrow) {
+      ctx.drawImage(
+        bed(s.pencil),
+        0,
+        0,
+        1672,
+        22,
+        0,
+        -54 / k,
+        1672,
+        54 / k + 1,
+      );
     }
+    ctx.drawImage(bed(s.pencil), 0, 0);
+    mirror(ctx, art, s);
+    if (!s.attic) {
+      water(ctx, 1204, 305, 116, 273, s, true);
+      water(ctx, 815, 322, 595, 240, s);
+      if (!s.pencil) {
+        pool(ctx, 1204, 402, 88, 175, "#ffac50", 0.19 * s.glow);
+        pool(ctx, 158, 189, 220, 100, "#ffb451", 0.14);
+      }
+    }
+    ctx.restore();
   }
-  ctx.restore();
-  const scale = Math.min(h / 568, w / 335);
+  const scale =
+    s.shot === "vista"
+      ? Math.min(h / 868, w / 530)
+      : Math.min(h / 568, w / 335);
   const origin = s.actor
     ? Math.min(w * 0.4, Math.max(149 * scale, w * 0.316))
     : Math.min(w * 0.283, w - 218 * scale);
@@ -180,12 +197,13 @@ export function wide(ctx, w, h, art, s) {
       ry: 88 * scale,
     },
   ];
+  if (s.academy) hits.shift();
   if (s.mesh) s.mesh(ctx, w, h, hits);
   else {
     ctx.save();
     ctx.translate(origin - 390 * scale, h * 0.899 - 530 * scale);
     ctx.scale(scale, scale);
-    if (!s.attic) {
+    if (!s.attic && !s.academy) {
       ink(
         ctx,
         "M430 528L459 517L537 520L566 532L524 541L441 538L419 533Z",
@@ -231,6 +249,7 @@ export function wide(ctx, w, h, art, s) {
     }
     ctx.restore();
   }
+  if (s.academy) return hits;
   if (!s.attic) {
     reeds(ctx, 0, h, Math.min(w / 1140, h / 820), s, 1);
     reeds(ctx, w, h, Math.min(w / 980, h / 720), s, -1);
@@ -240,7 +259,7 @@ export function wide(ctx, w, h, art, s) {
 }
 
 export function close(ctx, w, h, art, s) {
-  const face = s.shot === "face";
+  const face = s.shot === "face" || s.shot === "talk";
   const scale =
     face && s.actor
       ? Math.min(h / 463, w / 315)
@@ -255,7 +274,8 @@ export function close(ctx, w, h, art, s) {
   const bg = (s.attic ? (s.glow > 0.5 ? art.attic : art.dark) : art.pond)(
     s.pencil,
   );
-  if (s.attic) ctx.drawImage(bg, 118, 48, 917, 852, 0, 0, w, h);
+  if (s.academy) academy(ctx, w, h, art.academy, s);
+  else if (s.attic) ctx.drawImage(bg, 118, 48, 917, 852, 0, 0, w, h);
   else if (face) ctx.drawImage(bg, 498, 0, 580, 289, 0, 0, w, h);
   else {
     ctx.drawImage(bg, 550, 302, 606, 425, 0, 0, w, h);
@@ -276,7 +296,7 @@ export function close(ctx, w, h, art, s) {
   if (face && s.actor) bust(ctx, s.actor, s);
   else if (face) portrait(ctx, s);
   else {
-    if (!s.attic) {
+    if (!s.attic && !s.academy) {
       ink(
         ctx,
         "M-800 460 L-148 377 114 398 224 360 264 366 343 354 495 370 622 359 693 374 723 411 680 467Z",

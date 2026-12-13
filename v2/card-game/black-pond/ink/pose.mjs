@@ -23,6 +23,10 @@ export function start() {
     camera: "auto",
     pencil: false,
     cross: 0,
+    academy: false,
+    asked: false,
+    day: 0,
+    speaking: 0,
   };
 }
 
@@ -43,7 +47,26 @@ export function present(s) {
 }
 export function shot(s) {
   if (s.cross || !present(s)) return "wide";
-  return s.camera === "auto" ? frame(s.p) : s.camera;
+  if (s.camera !== "auto") return s.camera;
+  if (s.academy && !s.playing) {
+    if (s.p === 0) return s.asked ? "talk" : "vista";
+    if (s.p === 1) return shared(s) ? "wide" : "talk";
+  }
+  return frame(s.p);
+}
+
+export function shared(s) {
+  return s.academy && s.p === 1 && s.world.lit && s.world.lamp === "academy";
+}
+
+export function porchLine(s) {
+  if (s.p > 0 && s.p < 1) return "";
+  if (shared(s))
+    return "“Now anyone on the steps can see. Who owns the light?”";
+  if (!s.world.lit) return "“We’ve shared the dark. Can we share the light?”";
+  if (s.asked)
+    return "“Two travellers need light. One lamp. Where would you put it?”";
+  return "Footsteps on the stairs. A traveller is climbing in the dark.";
 }
 
 export function command(s, key, reduced = false) {
@@ -58,6 +81,27 @@ export function command(s, key, reduced = false) {
     s.playing = !s.playing;
   }
   if (key === "flame") s.world = act(s.world, "flame");
+  if (s.academy) {
+    if (key === "cross" && !s.playing) {
+      if (shared(s)) {
+        Object.assign(s, start(), {
+          world: { ...arrival(), room: "academy" },
+          academy: true,
+          pencil: s.pencil,
+        });
+      } else {
+        s.asked = true;
+        s.camera = "auto";
+        s.speaking = reduced ? 0 : 3.4;
+      }
+    }
+    if (key === "flame" || key === "carry") s.asked = true;
+    if (reduced) {
+      s.glow = Number(s.world.lit);
+      s.day = Number(shared(s));
+    }
+    return;
+  }
   if (key === "cross" && !s.playing && (s.p === 1 || s.p === 0)) {
     if (stranded(s.world)) Object.assign(s, start(), { pencil: s.pencil });
     else if (passage(s.world)) {
@@ -78,6 +122,11 @@ export function tick(s, dt) {
       s.world = act(s.world, "cross");
       s.glow = Number(s.world.lit && present(s));
     }
+  }
+  if (s.academy) {
+    s.speaking = Math.max(0, s.speaking - dt);
+    const daylight = Number(shared(s)) - s.day;
+    s.day += Math.sign(daylight) * Math.min(Math.abs(daylight), dt * 0.69);
   }
   const diff = Number(s.world.lit && present(s)) - s.glow;
   s.glow += Math.sign(diff) * Math.min(Math.abs(diff), dt * 3.9);

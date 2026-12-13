@@ -24,15 +24,23 @@
             >CosyWorld</small
           >
           <h1>Black Pond</h1>
-          <button
-            id="cast"
-            aria-label="Choose cast"
-            aria-expanded="false"
-            aria-controls="studio"
-          >
-            <span>Vale</span
-            ><svg viewBox="0 0 24 24"><path d="M5 9L12 16L19 9" /></svg>
-          </button>
+          <div id="destinations">
+            <button
+              id="cast"
+              aria-label="Choose cast"
+              aria-expanded="false"
+              aria-controls="studio"
+            >
+              <span>Vale</span
+              ><svg viewBox="0 0 24 24"><path d="M5 9L12 16L19 9" /></svg>
+            </button>
+            <button id="place">
+              <span>Socrates’ Porch</span
+              ><svg viewBox="0 0 24 24">
+                <path d="M4 12H20M13 5L20 12L13 19" />
+              </svg>
+            </button>
+          </div>
         </div>
         <div id="tools">
           <button
@@ -119,6 +127,8 @@
         <div id="treatment">
           <nav aria-label="Rendering">
             <button data-finish="trace">Trace 3D</button
+            ><button data-finish="paths" title="Isolate strokes on paper">
+              Paths</button
             ><button data-finish="paint">Paint 3D</button
             ><button data-finish="drawn">Drawn</button>
           </nav>
@@ -182,9 +192,11 @@
             <circle cx="12" cy="12" r="3.5" />
           </svg>
           <button data-camera="auto" aria-pressed="true">Auto</button>
+          <button data-camera="vista" title="Establishing shot">Place</button>
           <button data-camera="wide">Wide</button>
-          <button data-camera="hand">Hand</button>
+          <button data-camera="talk" title="Conversation">Talk</button>
           <button data-camera="face">Face</button>
+          <button data-camera="hand">Hand</button>
         </nav>
         <nav id="actions" aria-label="Actions">
           <button id="flame">

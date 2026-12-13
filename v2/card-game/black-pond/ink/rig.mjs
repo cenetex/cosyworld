@@ -4,6 +4,10 @@ import { cloth } from "../cloth.mjs";
 import { greekModels } from "../../greek-models.mjs";
 import { groundCue } from "./pose.mjs";
 import { point, seatedReach } from "./seated.mjs";
+import { portraitPaths } from "./portrait-paths.mjs";
+import { fiberPaths } from "./fiber-paths.mjs";
+import { lampPaths } from "./lamp-paths.mjs";
+import { pen } from "./surface-ink.mjs";
 import { tracer } from "./tracing.mjs";
 import { pool } from "./lamp.mjs";
 
@@ -42,12 +46,12 @@ function setup() {
     antialias: false,
   });
   if (!gl) throw Error("WebGL 2 unavailable");
-  const u = program(gl);
+  const u = program(gl, true);
   gl.uniform1i(u.room, 2);
   gl.uniform4f(u.effect, 0, -1, 1, 1);
   gl.uniform1f(u.anime, 1);
   const brush = tracer(gl);
-  return { gl, u, brush };
+  return { gl, u, brush, bind: pen(gl) };
 }
 
 export function actionSample(progress, clip) {
@@ -82,8 +86,10 @@ function performance(model, s, angle) {
 function draw(device, actor, ctx, w, h, s, hits) {
   const { gl, u, brush } = device,
     { model, fabric } = actor;
-  const face = s.shot === "face",
-    wide = s.shot === "wide";
+  const talk = s.shot === "talk",
+    vista = s.shot === "vista";
+  const face = s.shot === "face" || talk,
+    wide = s.shot === "wide" || vista;
   const angle = face ? s.yaw * 1.135 - 0.55 : wide ? 0.12 + s.yaw * 0.16 : 0.14;
   const socket = performance(model, s, angle);
   const reset =
@@ -108,18 +114,25 @@ function draw(device, actor, ctx, w, h, s, hits) {
   const tall = s.actor.details.some((d) =>
     ["straw", "helm", "crest", "horns", "crown", "serpents"].includes(d),
   );
-  const scale = face
-    ? Math.min(h / (tall ? 0.508 : 0.44), w / (tall ? 0.41 : 0.323))
-    : wide
-      ? Math.min(h / 2.18, w / 1.45)
-      : Math.min(h / 0.43, w / 0.31);
+  const scale = talk
+    ? Math.min(h / 0.94, w / 0.65)
+    : vista
+      ? Math.min(h / 3.37, w / 2.3)
+      : face
+        ? Math.min(h / (tall ? 0.508 : 0.44), w / (tall ? 0.41 : 0.323))
+        : wide
+          ? Math.min(h / 2.18, w / 1.45)
+          : Math.min(h / 0.43, w / 0.31);
   const x = wide
-    ? Math.min(0.42 * w, Math.max(w * 0.323, scale * 0.52))
+    ? Math.min(
+        0.48 * w,
+        Math.max(w * (s.academy ? 0.412 : 0.323), scale * 0.52),
+      )
     : w * 0.5 - (face ? head[0] : grip[0]) * scale;
   const y = wide
-    ? h * 0.903
+    ? h * (vista ? 0.818 : 0.903)
     : face
-      ? h * 0.46 + head[1] * scale
+      ? h * (talk ? 0.285 : 0.46) + head[1] * scale
       : h * 0.865 + grip[1] * scale;
   const px = ([a, b]) => [x + a * scale, y - b * scale];
   const [lampX, lampY] = px(grip),
@@ -140,18 +153,26 @@ function draw(device, actor, ctx, w, h, s, hits) {
   gl.uniform4fv(u.hem, offset);
   gl.uniformMatrix4fv(u.bones, false, model.skin);
   model.draw(u.part, s.here);
+  const study = s.finish === "paths";
+  const tracing = study || s.finish === "trace";
+  if (tracing) actor.ink.capture(u.part);
   const canvas = brush.finish(
-    s.pencil ? 2 : s.finish === "paint" ? 0 : 1,
-    s.weight,
+    study ? 3 : s.pencil ? 2 : tracing ? 1 : 0,
+    s.weight * (0.94 + 0.28 * Math.abs(sa)),
   );
+  if (tracing) actor.ink.draw(s, scale, h);
   if (wide) {
-    hits.splice(1, 1, {
-      action: "face",
-      x: hx,
-      y: hy,
-      rx: Math.max(26, 0.166 * scale),
-      ry: Math.max(28, 0.18 * scale),
-    });
+    hits.splice(
+      hits.findIndex((hit) => hit.action === "face"),
+      1,
+      {
+        action: "face",
+        x: hx,
+        y: hy,
+        rx: Math.max(26, 0.166 * scale),
+        ry: Math.max(28, 0.18 * scale),
+      },
+    );
     if (s.here)
       hits.unshift({
         action: "carry",
@@ -161,7 +182,7 @@ function draw(device, actor, ctx, w, h, s, hits) {
         ry: Math.max(32, 0.16 * scale),
       });
     pool(ctx, x, y, 0.57 * scale, 0.048 * scale, "#120d23", 0.87);
-    if (s.here && !s.pencil)
+    if (s.here && !s.pencil && !study)
       pool(
         ctx,
         lampX,
@@ -172,7 +193,7 @@ function draw(device, actor, ctx, w, h, s, hits) {
         s.glow * (0.32 + 0.32 * s.lower),
       );
   }
-  if (s.here && !s.pencil)
+  if (s.here && !s.pencil && !study)
     pool(
       ctx,
       lampX,
@@ -183,7 +204,7 @@ function draw(device, actor, ctx, w, h, s, hits) {
       0.52 * s.glow,
     );
   ctx.drawImage(canvas, 0, 0, w, h);
-  if (s.here && !s.pencil) {
+  if (s.here && !s.pencil && !study) {
     pool(
       ctx,
       lampX,
@@ -217,7 +238,7 @@ export function rig(refresh) {
     failed = false;
   function status(mode, msg) {
     canvas.dataset.renderer = mode;
-    pressure.disabled = mode !== "trace";
+    pressure.disabled = !["paths", "trace"].includes(mode);
     notice.textContent = msg;
     for (const button of choices) {
       button.disabled =
@@ -237,6 +258,8 @@ export function rig(refresh) {
     loading?.abort();
     loading = null;
     delete canvas.dataset.model;
+    delete canvas.dataset.paths;
+    active?.ink.dispose();
     active?.model.dispose();
     active = null;
   }
@@ -277,7 +300,17 @@ export function rig(refresh) {
       }
       const data = await binary(r, controller.signal);
       if (controller.signal.aborted) return;
-      active = { model: valeModel(device.gl, data), fabric: cloth() };
+      const parts = [];
+      const model = valeModel(device.gl, data, (material, vao, mesh) => {
+        const paths =
+          material === 2
+            ? lampPaths(mesh)
+            : [...portraitPaths(mesh), ...fiberPaths(mesh, r)];
+        parts.push({ material, vao, count: mesh.positions.length / 3, paths });
+      });
+      const ink = device.bind(parts);
+      active = { model, fabric: cloth(), ink };
+      canvas.dataset.paths = String(ink.count);
       refresh();
     } catch (err) {
       if (controller.signal.aborted) return;
@@ -298,7 +331,9 @@ export function rig(refresh) {
           ? "Vector drawing"
           : finish === "paint"
             ? "3D model · painted"
-            : "3D model · traced strokes",
+            : finish === "paths"
+              ? active.ink.count + " paths · isolated on paper"
+              : "3D · " + active.ink.count + " attached strokes",
       );
     if (finish === "drawn") {
       delete canvas.dataset.model;

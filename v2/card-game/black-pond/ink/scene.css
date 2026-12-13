@@ -385,6 +385,15 @@ main:has(#studio:not([hidden])) h1 {
     display: none;
   }
 }
+#destinations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#place svg {
+  width: 15px;
+}
+#place,
 #cast {
   pointer-events: auto;
   display: flex;
@@ -407,6 +416,7 @@ main:has(#studio:not([hidden])) h1 {
 #cast svg {
   width: 14px;
 }
+#view[data-shot="talk"],
 #view[data-shot="face"] {
   touch-action: none;
 }
@@ -693,6 +703,7 @@ main:has(#studio:not([hidden])) output {
   main:has(#studio:not([hidden])) output {
     display: none;
   }
+  #place,
   #cast {
     min-height: 30px;
     margin-top: 4px;
@@ -734,6 +745,68 @@ main:has(#studio:not([hidden])) output {
     display: none;
   }
   #cast span {
-    max-width: 34vw;
+    max-width: 32vw;
+  }
+  #destinations {
+    flex-direction: column;
+    align-items: start;
+    gap: 0;
+  }
+  #place {
+    padding: 0 8px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  #shots svg {
+    display: none;
+  }
+  #shots button {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  #shots {
+    gap: 2px;
+  }
+  h1 {
+    font-size: 23px;
+  }
+  #view[data-shot="vista"] ~ header h1,
+  #view[data-shot="vista"] ~ header small {
+    display: none;
+  }
+}
+@media (max-width: 1000px) and (min-width: 861px), (max-height: 560px) {
+  #shots svg {
+    display: none;
+  }
+  #shots button {
+    padding: 0 6px;
+  }
+  #actions button {
+    padding: 0 9px;
+    gap: 4px;
+  }
+}
+@media (max-height: 560px) and (max-width: 760px) {
+  #actions svg {
+    display: none;
+  }
+  #actions button {
+    padding: 0 5px;
+    font-size: 12px;
+  }
+  #shots button {
+    padding: 0 4px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 360px) {
+  #tools {
+    gap: 3px;
+  }
+  #tools button {
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
   }
 }

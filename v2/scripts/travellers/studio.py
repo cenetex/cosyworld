@@ -50,6 +50,8 @@ def ink_files(game):
     for name in (
         "black-pond/ink-cast.json",
         "optimized/stage/png/pond.webp",
+        "greek-drama/academy-porch.webp",
+        "greek-drama/academy-porch-night.webp",
         "attic/attic-lit.webp",
         "attic/attic-doused.webp",
         "music/pond-1.mp3",
