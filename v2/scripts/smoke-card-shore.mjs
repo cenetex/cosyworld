@@ -365,6 +365,26 @@ try {
   await walk.locator(".dialogue").waitFor();
   await walk.close();
   console.log("Pip and Vale followed the bank together in portrait.");
+  const home = createLandingWorld(packDefinition("lonely-forest"), 23);
+  const cottage = await scene(home, availableCards(home));
+  await cottage.emulateMedia({reducedMotion:"no-preference"});
+  await cottage.goto(url + "&shore=3d");
+  const room = cottage.locator('#stage:not([data-shore]) #backdrop[data-place="forest-cottage"]');
+  await room.waitFor();
+  for (const id of ["forest-garden", "forest-cottage"]) {
+    await revealOpening(cottage);
+    await clearSelection(cottage);
+    await selectCard(cottage, id);
+    await cottage.waitForSelector(`#stage[data-shore-target="${id}"]`);
+    await playReadyAction(cottage, "move");
+    await cottage.locator('[data-traversing="vale"]').waitFor();
+    await cottage.waitForSelector("#stage[data-shore-walking]", {state:"detached"});
+    await cottage.waitForSelector("body[data-hand-away]", {state:"detached"});
+    if (id === "forest-garden") await cottage.waitForSelector('#stage[data-shore="forest-garden"]');
+    else await room.waitFor();
+  }
+  assert.equal(await cottage.locator("#shore-canvas").isVisible(), false);
+  await cottage.close();
   const wild = createLandingWorld(packDefinition("wilderness"), 23);
   const valley = await scene(wild, availableCards(wild));
   await valley.setViewportSize({width: 390, height: 844});

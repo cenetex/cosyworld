@@ -32,7 +32,7 @@
   opacity: 0;
   transition: none;
 }
-.stage[data-shore] .travel[data-shore-walk]:not(.waking, .fainting) {
+.stage .travel[data-shore-walk]:not(.waking, .fainting) {
   background: linear-gradient(#07132166, transparent 42%, #07132138);
   align-content: start;
   padding-top: max(74px, 13cqh);
@@ -41,6 +41,12 @@
 .stage[data-shore]:is([data-shore-company], :not([data-combat])) .floor-item {
   bottom: calc(100% - var(--shore-ground) - 1.7cqh + var(--lift) * 0.48cqh);
   --prop-size: clamp(30px, 7.5cqh, 72px);
+}
+@media (max-aspect-ratio: 3/4) and (min-height: 641px) {
+  .stage[data-shore][data-shore-company] .floor-item {
+    --prop-size: clamp(34px, 5.2cqh, 56px);
+    bottom: calc(100% - var(--shore-ground) - 8cqh + var(--lift) * 0.48cqh);
+  }
 }
 .stage[data-shore="pond"] .floor-item[data-item="lamp"] {
   --x: clamp(31%, calc(42cqh - 1%), 47%);

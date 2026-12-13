@@ -215,8 +215,18 @@ export function createShoreView({
       device.vertices = device.landscape = null;
     }
   }
+  const indoors = () => state?.id === "forest-cottage" && !walk;
   function updateModels() {
-    if (!state || !models) return;
+    if (!state) return;
+    if (indoors() && !canvas.hidden) {
+      clearRoute(stage);
+      models?.update(null);
+      posed = null;
+      canvas.hidden = true;
+      delete stage.dataset.shore;
+      stage.style.removeProperty("--shore-ground");
+    }
+    if (!models) return;
     models.update({
       company: state.company,
       actors: state.actors.map((actor) => ({
@@ -231,12 +241,12 @@ export function createShoreView({
     });
   }
   function schedule() {
-    if (!frame && state && !document.hidden)
+    if (!frame && state && !indoors() && !document.hidden)
       frame = requestAnimationFrame(draw);
   }
   function draw(now) {
     frame = 0;
-    if (!state || document.hidden) return;
+    if (!state || indoors() || document.hidden) return;
     if (!gpu.ready) return;
     if (walk && !start) start = now;
     const reduced = reducedMotion.matches;
@@ -374,9 +384,11 @@ export function createShoreView({
         : action?.kind === "accompany"
           ? action.destination
           : null;
-    const canWalk = state?.actors.some(
-      (actor) => actor.id === traveler && actor.figure.dataset.shoreModel === traveler,
-    );
+    const canWalk = indoors()
+      ? gpu.ready && models?.hasModel(traveler)
+      : state?.actors.some(
+          actor => actor.id === traveler && actor.figure.dataset.shoreModel === traveler,
+        );
     const outgoing = canWalk && sceneLink(id, target);
     if (outgoing) stage.dataset.shoreTarget = target;
     else delete stage.dataset.shoreTarget;

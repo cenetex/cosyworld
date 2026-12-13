@@ -368,7 +368,7 @@ function portrait(stage, id, prop, ready, sceneGL) {
     grip(pose[0], pose[1]);
     return pose[2];
   }
-  return { update, dispose, step, refresh };
+  return { update, dispose, step, refresh, ready: () => !!figure && !!mesh };
 }
 
 export function createShoreActors(stage, ready, gl) {
@@ -388,6 +388,7 @@ export function createShoreActors(stage, ready, gl) {
   let draws = [],
     scene;
   return {
+    hasModel: id => layers.get(id)?.ready() ?? false,
     step(now, lighting) {
       scene = lighting;
       draws = !company && stage.hasAttribute("data-combat")
