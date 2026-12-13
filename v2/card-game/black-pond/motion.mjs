@@ -1,5 +1,3 @@
-// GLBs remain usable on their own. Cache only one standing library and never
-// keep a whole first actor alive through a subarray of its binary payload.
 let standing;
 
 export function blendTrack(a, b, x) {
@@ -147,7 +145,6 @@ export function motionLibrary(
 
 const clamp = (v) => Math.max(-1, Math.min(1, v ?? 0));
 function rotate([x, y, z, w], a, b, c) {
-  // Small, additive local-space rotations after the authored pose.
   const d = Math.sqrt(1 - a * a - b * b - c * c);
   return [
     w * a + x * d + y * c - z * b,

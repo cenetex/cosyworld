@@ -75,8 +75,6 @@ void main(){
     fibers.w=fibre.w;
     if(fibre.w>0.) fibers.xyz=rotateY(mat3(skin)*fibre.xyz,angle);
     if(fibre.w<0.){
-      // The core joints never change order. Positive weights mark sleeves,
-      // negative weights mark knees. Optional joints follow the core.
       fibers.x=dot(max(fibre.xy,vec2(0.)),vec2(bend(8,9),bend(12,13)))+
                dot(max(-fibre.xy,vec2(0.)),vec2(bend(15,16),bend(18,19)));
       warp=rotateY(mat3(skin)[1],angle);
@@ -228,7 +226,6 @@ void main(){
     rgb+=portrait*vec3(.22,.19,.17)*smoothstep(.45,.87,min(base.g,base.b));
   }
   if(room==2) rgb+=vec3(.45,.31,.16)*rim*max(0.,dot(N,vec3(.75,.55,-.5)));
-  // Project the guide onto the lock and shift one broad highlight.
   if(fibers.w>0.01){
     vec3 T=fibers.xyz-N*dot(N,fibers.xyz);
     float len=length(T);
@@ -245,7 +242,6 @@ void main(){
     hcol+=vec3(.125,.155,.18)*glint;
     rgb=mix(rgb,hcol,.67)+vec3(.105,.122,.16)*pow(glint,2.6);
   }
-  // Charlie distribution with a direct-light cloth visibility approximation.
   if(fibers.w<-.01) {
     vec3 kd=normalize(vec3(-.76,.64,.34));
     vec3 h=normalize(kd+vec3(0.,0.,1.));

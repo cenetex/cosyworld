@@ -1,7 +1,6 @@
 import { cloth } from "./cloth.mjs";
 import { valeModel } from "./vale.mjs";
 
-// The lead stands just left of centre in a row, or top right in a grid.
 export const order = [1, 0, 2, 3];
 
 export function player(gl, actor, buffer) {
@@ -51,7 +50,6 @@ export function player(gl, actor, buffer) {
       blink: moving ? Math.max(0, 1 - Math.abs(blink) * 10) : 0,
       smile: perform ? 0.65 : 0,
       gesture: moving ? 0.34 * Math.sin(phase * 1.7) : 0,
-      // The skeleton turns continuously. The eyes settle between glances.
       eye: moving ? 0.42 * Math.sin(Math.floor(phase / 1.6)) : 0,
       handsFree,
       gaze: moving ? 0.45 * Math.sin(0.63 * phase) : 0,

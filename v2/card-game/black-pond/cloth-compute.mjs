@@ -1,7 +1,5 @@
 import { batches, count, step } from "./cloth.mjs";
 
-// One workgroup, with a separate multiplier for each constraint. Read back
-// only the active traveller's offsets and velocities. WebGL never waits for it.
 const kernel = `
 struct Edge { a: u32, b: u32, alpha:f32 }
 @group(0) @binding(0) var<storage,read> edges:array<Edge>;
@@ -40,8 +38,6 @@ fn main(@builtin(local_invocation_index) i:u32){
   state[i+32u]=speed;
 }`;
 
-// GPU use is opt-in. Loss, validation errors and unsupported devices leave the
-// same CPU solver available without interrupting the scene.
 export async function createClothCompute(onFailure) {
   const adapter = await navigator.gpu?.requestAdapter();
   if (!adapter) throw Error("No WebGPU adapter");
@@ -100,7 +96,6 @@ export async function createClothCompute(onFailure) {
         ],
       }),
     );
-    // Different selections can overlap. Keep one transfer in flight per device.
     let busy = false;
     async function solve(p, v, pressure, n) {
       if (!active || busy) return new Float32Array([...p, ...v]);

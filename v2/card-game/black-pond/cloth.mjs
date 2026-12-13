@@ -1,6 +1,3 @@
-// A fitted cloth proxy. 8 points around the body and 4 rings waist to hem.
-// Each point moves out from its skinned rest surface, which forms a one-sided
-// collision boundary. The first ring is pinned. Distances are in metres.
 export const step = 1 / 60;
 export const count = 32;
 const layers = [
@@ -10,7 +7,6 @@ const layers = [
   [1, 1, 0.007], // across each ring
   [16, 0, 0.014], // resist folding between alternate rows
 ];
-// Edges of a single colour share no points, so the GPU can solve them together.
 export const batches = layers.map(([stride, parity, compliance]) => {
   const edges = [];
   for (let i = 0; i < count; i++) {
@@ -58,7 +54,6 @@ export function cloth() {
   function simulate(dt, wind, turn, gpu = null) {
     if (dt > 0.25 || dt < 0 || !Number.isFinite(dt)) reset();
     if (!(dt > 0 && dt <= 0.25)) return offsets;
-    // Keep the last displayed pose stable while paused or being inspected.
     if (completed) {
       offsets.set(completed.subarray(0, count));
       velocity.set(completed.subarray(count));

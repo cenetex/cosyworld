@@ -9,9 +9,6 @@ async function matches(buffer, expected) {
   );
 }
 
-// Standalone GLBs end in the same aligned track data. Request just the new
-// geometry once a complete actor has supplied the shared tracks. Verify the
-// entire result before use, even if a deployment changes between selections.
 export function travellerAssets(
   load = (path, options) => fetch(path, options),
   catalog = packs,

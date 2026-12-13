@@ -111,12 +111,7 @@ it("keeps the seated model grounded and tests all available propulsion contacts"
   const root = point(rig, "Root");
   expect(root([0, 0, 0])).toEqual([0, 0, 0]);
   expect(actor.clips.has("Walk")).toBe(false);
-  if (!actor.motion) {
-    // Original studio files support only the stationary seated pose.
-    expect(actor.locomotion).toBeNull();
-    actor.dispose();
-    return;
-  }
+  expect(actor.motion).toBeDefined();
   expect(actor.locomotion).toBe("Roll");
   const { push, wheelContacts } = actor.motion;
   const { duration } = actor.clips.get("Roll");

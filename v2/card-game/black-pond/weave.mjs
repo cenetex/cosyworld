@@ -1,5 +1,3 @@
-// A repeating two-channel normal map shared by all coats. The pattern is
-// sampled in bind space so creases travel with the elbow or knee.
 export function weave(gl, uniforms) {
   const n = 128;
   const slopes = new Uint8Array(n * n * 2);

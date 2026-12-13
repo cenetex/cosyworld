@@ -1,5 +1,3 @@
-// Run with Node and the Playwright Chromium build. This compares the two
-// implementations using software graphics. It does not measure GPU speed.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
@@ -109,7 +107,6 @@ try {
         await pending;
         await Promise.resolve();
         await Promise.resolve();
-        // Collect this frame without advancing the fixed timestep.
         const b = gpu.simulate(Number.EPSILON, wind, 0.3);
         maximum = Math.max(maximum, ...a.map((v, k) => Math.abs(v - b[k])));
       }

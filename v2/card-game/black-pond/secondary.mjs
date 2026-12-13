@@ -1,5 +1,3 @@
-// The skinned pose is the spring's moving target. No displacement accumulates
-// in the bind matrices or crosses into gameplay, saves or the next traveller.
 const add = (a, b, s = 1) => [
   a[0] + s * b[0],
   a[1] + s * b[1],
@@ -30,8 +28,6 @@ function point(skin, joint, [x, y, z]) {
   );
 }
 
-// Turn the parent's skin matrix about the attachment. Rodrigues' shortest
-// rotation keeps twist continuous, including when the target is at rest.
 function turn(skin, joint, parent, pivot, from, to) {
   const axis = cross(from, to);
   const scale = 1 / (1 + dot(from, to));
@@ -52,8 +48,6 @@ function constrain(position, a, b, radius, start, axis, size, limit) {
   if (length(offset) < radius)
     position = add(nearest, unit(offset, [0, 0, 1]), radius);
 
-  // Restore the fixed length and bound the angular excursion. This also
-  // limits the correction when the authored pose already crosses a proxy.
   const direction = unit(sub(position, start), axis);
   const cosine = dot(direction, axis);
   const swing =
@@ -67,9 +61,6 @@ function constrain(position, a, b, radius, start, axis, size, limit) {
   return add(start, unit(swing, axis), size);
 }
 
-// As the hips descend, blend only the skirt controls toward a seated fold.
-// The waist remains held by Hips. Widen the hem laterally, let it fall below
-// both knees and swing the lower edge clear of the shins. Measurements are metres.
 function fitApron(skin, { hips, controls }) {
   const [x, y] = point(skin, hips, [-0.01, 0.96, 0]);
   const bend = Math.min(1, Math.max(0, (0.935 - y) / 0.25));
@@ -100,8 +91,6 @@ function fitApron(skin, { hips, controls }) {
   return Math.min(1, Math.max(0, (0.875 - y) / 0.38));
 }
 
-// Carry the plait over the folded skirt as the shoulders pitch forward.
-// The clasp follows this corrective pose even with spring motion disabled.
 function drapePlait(skin, s, bend) {
   const start = point(skin, s.parent, s.start);
   const axis = unit(sub(point(skin, s.parent, s.end), start), [0, -1, 0]);
@@ -122,7 +111,6 @@ export function secondaryMotion(doc, skin) {
   }));
   return (dt, enabled, reset) => {
     const bend = apron ? fitApron(skin, apron) : 0;
-    // Skip catch-up after hidden tabs, gallery swaps and jumps through a clip.
     const restart = reset || !enabled || !(dt >= 0 && dt <= 0.1);
     const steps = restart ? 0 : Math.ceil(dt * 120);
     const h = steps ? dt / steps : 0;
@@ -145,11 +133,8 @@ export function secondaryMotion(doc, skin) {
       const [joint, head, tail, radius] = s.collider;
       const a = point(skin, joint, head),
         b = point(skin, joint, tail);
-      // Semi-implicit spring, projected back onto its constraints each step.
       for (let i = 0; i < steps; i++) {
         const v = add(s.velocity, sub(target, s.tip), 310 * h);
-        // Projecting a tip back within reach must not launch it across the
-        // anchor on the next substep. Keep only the integrated velocity.
         s.velocity = add(zero, v, Math.exp(-15 * h));
         const candidate = add(s.tip, s.velocity, h);
         s.tip = constrain(
@@ -163,7 +148,6 @@ export function secondaryMotion(doc, skin) {
           s.swing,
         );
       }
-      // A paused view still re-skins the exact last pose on resize or rotation.
       turn(skin, s.joint, parent, start, axis, unit(sub(s.tip, start), axis));
     }
   };
