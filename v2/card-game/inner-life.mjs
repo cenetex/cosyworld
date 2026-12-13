@@ -3,6 +3,7 @@ import { signedMemoryLine } from "./signed-words.mjs";
 import { placeEvidence } from "./place-evidence.mjs";
 import { groundedInner, unfoundBlur } from "./speech-knowledge.mjs";
 import { glimpseCompanion, paintGlimpse } from "./glimpse-card.mjs";
+import { imageUrl } from "./images.mjs";
 
 const ASSISTANT_TALK = [
   "as an ai",
@@ -361,23 +362,91 @@ export function createMemoryProse(update, request = requestMemoryProse) {
   };
 }
 
-export function memoriesSection(chain, paragraphs, retry) {
+export function memoriesSection(chain, paragraphs, { selected, art, retry }) {
   const { section, add } = lifeSection(chain, "memories");
-  add("h3", "Memories");
-  const passed = paragraphs.filter((place) => place.state === "passed").map((place) => place.name);
-  const missing = paragraphs.some((place) => place.state === "unavailable");
-  for (const place of paragraphs.filter((place) => place.state !== "passed")) {
-    add("h4", place.name, "memory-place");
-    if (place.text) section.append(markedLine(place));
-    else if (place.state === "pending") add("p", "Remembering…", "sheet-note");
+  section.className = "sheet-section sheet-memories";
+  const heading = add("div", "", "sheet-heading");
+  add("h3", "Memories", "", heading);
+  const total = paragraphs.length;
+  if (!total) {
+    add("p", "No postcards yet.", "sheet-note");
+    return section;
   }
-  if (missing) add("p", "Some memories couldn’t be loaded.", "sheet-note");
-  if (retry && missing) {
-    const button = add("button", "Retry recollections");
-    button.type = "button";
-    button.onclick = retry;
+  const places = paragraphs.map(place => ({ ...place, picture: art(place.id) }));
+  const count = add("span", "", "sheet-count", heading);
+  const strip = total > 1 && add("div", "", "postcard-strip");
+  const card = add("article", "", "postcard");
+  card.tabIndex = -1;
+  card.setAttribute("aria-live", "polite");
+  card.setAttribute("aria-atomic", "true");
+  let index = Math.max(0, places.findIndex(place => place.id === selected));
+  const picture = (parent, place, size) => {
+    if (!place.picture) return;
+    const img = add("img", "", "", parent);
+    img.alt = "";
+    img.loading = "lazy";
+    img.src = imageUrl(place.picture, size);
+  };
+  function show(next, focus = false) {
+    if (strip) {
+      const old = strip.children[index];
+      old.setAttribute("aria-pressed", "false");
+      old.tabIndex = -1;
+    }
+    index = (next + total) % total;
+    const place = places[index];
+    count.textContent = total === 1 ? "1 postcard" : `${index + 1} / ${total}`;
+    if (strip) {
+      const current = strip.children[index];
+      current.setAttribute("aria-pressed", "true");
+      current.tabIndex = 0;
+      if (focus) current.focus({ preventScroll: true });
+      if (card.isConnected) current.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+    write(place);
+    if (card.isConnected) section.scrollIntoView({ block: "nearest" });
   }
-  if (passed.length || !paragraphs.length)
-    add("p", passed.length ? `I passed through ${new Intl.ListFormat("en").format(passed)}.` : "None yet.", "sheet-note");
+  function write(place) {
+    card.dataset.postcard = place.id;
+    card.replaceChildren();
+    picture(card, place, "phone");
+    const letter = add("div", "", "", card);
+    add("h4", place.name, "memory-place", letter);
+    if (place.text) letter.append(markedLine(place));
+    else if (place.state === "passed") add("p", `I passed through ${place.name}.`, "", letter);
+    else if (place.state === "pending") add("p", "Remembering…", "", letter);
+    else {
+      add("p", "This recollection couldn’t be loaded.", "", letter);
+      const button = add("button", "Try again", "", letter);
+      button.type = "button";
+      button.onclick = retry;
+    }
+  }
+  if (strip) {
+    strip.setAttribute("role", "toolbar");
+    strip.setAttribute("aria-label", "Postcards by location");
+    for (const step of [-1, 1]) {
+      const button = add("button", step < 0 ? "←" : "→", "", heading);
+      button.type = "button";
+      button.setAttribute("aria-label", step < 0 ? "Previous postcard" : "Next postcard");
+      button.onclick = () => show(index + step);
+    }
+    for (const [i, place] of places.entries()) {
+      const button = add("button", "", "", strip);
+      button.type = "button";
+      button.tabIndex = -1;
+      button.setAttribute("aria-pressed", "false");
+      picture(button, place, "card");
+      add("span", place.name, "", button);
+      button.onclick = () => show(i);
+    }
+    strip.onkeydown = event => {
+      const next = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: total - 1 }[event.key];
+      if (next === undefined || event.altKey || event.metaKey || event.ctrlKey) return;
+      event.preventDefault();
+      show(next, true);
+    };
+  }
+  show(index);
   return section;
 }
