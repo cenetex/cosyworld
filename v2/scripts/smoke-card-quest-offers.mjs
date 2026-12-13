@@ -421,9 +421,14 @@ try {
       await t.shot("tarot-offered");
       await page.reload();
       await t.ready();
-      await offer.waitFor();
-      await tapCard(offer);
-      await readyActionButton(page, "accept").click();
+      // A tap during the reveal finishes the animation without choosing the card.
+      const readyOffer = offer.and(page.locator(':enabled[data-ready="true"]:not([data-revealing])'));
+      await readyOffer.waitFor();
+      await tapCard(readyOffer);
+      assert.equal(await offer.getAttribute("aria-pressed"), "true");
+      const accept = readyActionButton(page, "accept");
+      assert.equal(await accept.textContent(), "Tap to accept card");
+      await accept.click();
       await offer.waitFor({ state: "detached" });
       const inspectAlbum = async (state, art, count = "0 / 22") => {
         await page.locator("#toolbar-menu-button").click();

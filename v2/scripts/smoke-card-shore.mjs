@@ -52,6 +52,9 @@ async function scene(
     "moth",
     "keeper",
     "lamp",
+    "oil",
+    "bell",
+    "elysium-wayfinder",
   ],
 ) {
   const page = await browser.newPage({

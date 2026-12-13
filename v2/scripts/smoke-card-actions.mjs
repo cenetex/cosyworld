@@ -563,7 +563,9 @@ try {
     assert.equal((await state()).items.lamp.holder, "moth");
     assert.equal(await card("cloth").isVisible(), true);
     assert.equal(await card("lamp").isVisible(), false);
-    await load(meeting());
+    const standoff = meeting();
+    standoff.actors.vale.place = standoff.actors.moth.place = "behind-station";
+    await load(standoff);
     if (width === 1440) {
       assert.equal(await card("vale").getAttribute("draggable"), null, "a card in the hand is not draggable");
       const transfer = await page.evaluateHandle(() => new DataTransfer());
