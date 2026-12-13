@@ -10,6 +10,8 @@ const WANTED = ["item", "place", "person"];
 const FIELDS = "at,day,holder,hops,kind,subject,teller";
 
 export const dayOf = (s) => Math.floor(s.turn / (2 * DAYLIGHT_TURNS));
+// How long a seen want stays fresh: one game day, as motives.mjs SEEN_TURNS.
+export const SEEN_SPAN = 2 * DAYLIGHT_TURNS;
 const trustIn = (s, id, other) => (other && s.actors[id]?.trust?.[other]) || 0;
 const keyOf = (kind, target) => `${kind}:${target}`;
 export const restless = (s, id) =>
@@ -178,6 +180,10 @@ export function heardWant(s, id, api, skip = [], roams = true) {
       offer(r.kind, r.subject, 3);
     offer(r.kind, r.subject, 2 + (thick === r.kind) + (r.teller === famed && famed !== id));
   }
+  // Seeing someone it trusts show a want (motives.seen) can pass the want on.
+  // Players count here, as models in sight, though never through rumour.
+  for (const m of s.motives?.seen?.[id] || [])
+    if (s.turn - m.turn < SEEN_SPAN && trustIn(s, id, m.other) >= 1) offer("item", m.item, 3);
   const cap = Math.ceil((near.length + 1) / 3);
   const thin = (key) =>
     near.filter(
