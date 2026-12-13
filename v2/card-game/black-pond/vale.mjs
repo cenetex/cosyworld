@@ -137,6 +137,7 @@ export function valeModel(gl, buffer) {
     region("POSITION", 0, grip),
     region("POSITION", grip),
     region("NORMAL", grip),
+    region("NORMAL", 0, grip),
   ];
   function morph(weights) {
     for (const { buffer, lo, rest, points, group, first } of regions) {

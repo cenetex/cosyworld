@@ -103,7 +103,8 @@ it("times the wink and two-sided blink independently in the shared body clip", (
   expect(names.at(-1)).toBe("Grip.L");
   const [face] = mesh.primitives;
   expect(face.targets).toHaveLength(names.length);
-  for (const { POSITION } of face.targets) {
+  for (const { POSITION, NORMAL } of face.targets) {
+    expect(model.accessors[NORMAL].sparse.indices.componentType).toBe(5123);
     expect(model.accessors[POSITION].sparse.indices.componentType).toBe(5123);
   }
   const floats = (index) => {
@@ -179,6 +180,22 @@ it("poses the face, skeleton and Lamp together and restores them after eight sec
   expect(pose(8)).toEqual(start);
 });
 
+it("keeps light on the moving eyelids and cheeks independent of grip", () => {
+  const { vale, regions } = loadVale();
+  function sample(frame) {
+    vale.pose(frame / 24);
+    const [, , hand, face] = regions.values();
+    expect(face.every(Number.isFinite)).toBe(true);
+    return { face, hand };
+  }
+  const start = sample(0);
+  for (const frame of [24, 52, 80, 93]) {
+    const { face, hand } = sample(frame);
+    expect(face.some((x, i) => Math.abs(x - start.face[i]) > 0.1)).toBe(true);
+    expect(hand).toEqual(start.hand);
+  }
+  expect(sample(192)).toEqual(start);
+});
 it("plants each boot on alternate steps and keeps the grounded Lamp still", () => {
   const { vale } = loadVale();
   for (const name of ["Walk", "Walk Empty"]) {
