@@ -447,7 +447,7 @@ body:not([data-dream-reading]) .stage:not([data-place-covered="true"]) > .stage-
   & > canvas[data-depth] {
     filter: var(--weather-light, brightness(1)) brightness(calc(1.24 + var(--moonlight, 0) * 1.08)) saturate(0.95);
   }
-  & > .stage-figures::after {
+  &:not(:has(> [data-ink-pond])) > .stage-figures::after {
     content: "";
     position: absolute;
     bottom: 0;
