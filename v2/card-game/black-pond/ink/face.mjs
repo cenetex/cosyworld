@@ -103,6 +103,24 @@ function skull(ctx, r, s, p) {
   return outline;
 }
 
+function irisLight(ctx, fire, p, glow, d) {
+  const arc = new Path2D("M-10 1Q-3 17 10 2C9 18 -7 20 -10 1Z");
+  ink(ctx, arc, fire);
+  if (ctx.pencil) return;
+  ctx.save();
+  ctx.clip(arc);
+  const light = "#" + blend("b2d2ff", "ffefac", glow);
+  cubic(ctx, light, [-10,1,0],[-7,17,2.4],[7,17,1.7],[10,1,0]);
+  for(let i=1; i<=6; i++){
+    const a = (i * Math.PI*2 - 0.7)/14;
+    const x = 10.1*Math.cos(a), y = 14.5*Math.sin(a);
+    cubic(ctx,light,[0.48*x,0.48*y,0],[0.86*x,0.86*y,1.8],[x,y,2],[x*1.04,y*1.04,0]);
+  }
+  ctx.restore();
+  ink(ctx, "M-10 -6Q-7 -13 0 -13Q9 -12 10 -4L3 -6L5 -3Q-2 -6 -10 -6", "#818bc94a");
+  ellipse(ctx, -d * 3, 11, 1.5, 1.2, p.rim);
+}
+
 function iris(ctx, r, s, p, d, opening, clouded) {
   const x = -d * s.yaw * 6 + 1.8;
   const y = (0.6 - s.look) * 8 + 2.6 * (1 - opening);
@@ -120,9 +138,14 @@ function iris(ctx, r, s, p, d, opening, clouded) {
   ctx.rotate(d * s.yaw * 0.09);
   ellipse(ctx, 0, 0, 11.7, 15.9, color, clouded ? "#6a7485" : dark, 1.8);
   if (!clouded) {
-    ink(ctx, "M-10 2Q-3 17 9 6L6 11L3 13Q-8 17 -10 2", fire);
+    irisLight(ctx, fire, p, s.glow, d);
     ellipse(ctx, 0, -1, 5.25, 10.6, base);
-    ellipse(ctx, -1, -2, 3.6, 8.5, "#17111f");
+    const pupil=ctx.createLinearGradient(-2,-11,1,-1);
+    pupil.addColorStop(0,"#170a17");
+    pupil.addColorStop(0.35,"#383057");
+    pupil.addColorStop(0.62,"#383057");
+    pupil.addColorStop(1,"#170a17");
+    ellipse(ctx, -1, -2, 3.6, 8.5, pupil);
     cubic(ctx, p.rim, [-9, 2, 0], [-8, 12, 1.8], [-5, 14, 3], [1, 13, 0]);
     ellipse(ctx, 3, 10, 1.8, 2.3, p.rim);
     ellipse(ctx, 7, 7, 0.9, 1.3, "#fffbd7");
@@ -130,7 +153,10 @@ function iris(ctx, r, s, p, d, opening, clouded) {
     ellipse(ctx, 0, 0, 5.3, 9.7, "#eef5ff44");
     cubic(ctx, "#f9fdff", [-11, 1, 0], [-4, 4, 1.8], [3, 3, 2], [9, 0, 0]);
   }
-  ellipse(ctx, -d * 5, -5, 2.5 + 0.8 * s.glow, 3.4, "#fffaf1");
+  const gleam=ctx.createLinearGradient(0,-8,0,-2);
+  gleam.addColorStop(0,"#fff");
+  gleam.addColorStop(1,p.rim);
+  ellipse(ctx, -d * 5, -5, 2.5 + 0.8 * s.glow, 3.4, gleam);
   ellipse(ctx, d * 7, 1, 1.3, 1.5, "#fff7e6");
   ctx.restore();
 }
@@ -228,11 +254,19 @@ function eye(ctx, r, s, p, placement) {
     ink(ctx, shadow, null, "#3b18384a", 12);
     ctx.restore();
   }
+  const lash=ctx.createLinearGradient(-27,0,26,0);
+  lash.addColorStop(0,"#341720");
+  lash.addColorStop(0.55,"#110915");
+  lash.addColorStop(1,"#30131e");
+  const water=ctx.createLinearGradient(-26,0,26,0);
+  water.addColorStop(0,"#572023");
+  water.addColorStop(0.56, "#" + blend("915469","a85440",s.glow));
+  water.addColorStop(1,"#572023");
   const wing = r.eyeShape === "winged" ? 9 : 0;
   const thick = age ? 0.78 : 1;
   cubic(
     ctx,
-    dark,
+    lash,
     [...start, 4.7 * thick],
     [...a, 8 * thick],
     [...b, 4.2],
@@ -240,7 +274,7 @@ function eye(ctx, r, s, p, placement) {
   );
   cubic(
     ctx,
-    dark,
+    lash,
     [-36 - wing, outer - 6, 0],
     [-29, outer + 2, 2.9],
     [-24, outer - 4 * opening, 7],
@@ -256,7 +290,7 @@ function eye(ctx, r, s, p, placement) {
   );
   cubic(
     ctx,
-    p.fold,
+    water,
     [-26, outer + 5, 0],
     [-19, curve + 2, 1.2],
     [7, curve + 6, 1.7],
@@ -268,7 +302,7 @@ function eye(ctx, r, s, p, placement) {
       const y = outer + i * (2.1 - 7 * opening);
       cubic(
         ctx,
-        dark,
+        lash,
         [-26 + i * 4, y, 2.4],
         [-29 + i * 4, y + 1, 2.7],
         [-33 + i * 4, y - 4, 1],
