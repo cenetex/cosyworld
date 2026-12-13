@@ -12,7 +12,7 @@
   visibility: hidden;
 }
 .stage[data-shore]:not([data-sleep], [data-blind], [data-place-covered="true"])
-  > #backdrop {
+  > :is(#backdrop, #location-overlay) {
   opacity: 0;
   transition: none;
 }

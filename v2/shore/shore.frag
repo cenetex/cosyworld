@@ -2,6 +2,8 @@
 precision highp float;
 // Resolution, elapsed view time and quality. No game clock ticks in this pass.
 uniform vec4 params;
+uniform vec4 art, anchor;
+uniform highp sampler2D landscape;
 uniform vec4 traveller, pip, keeper; // world foot position and silhouette height
 uniform vec4 soles[6];
 uniform vec4 lantern; // wick position and visibility
@@ -264,6 +266,7 @@ float eyeDepth(float z) { return .1 / max(1.-z,.00001); }
 vec3 filmLight(vec3 color) {
   return pow(color,vec3(1.54))*(.58+.56*color*color*color);
 }
+#include "painting.glsl"
 void main() {
   // Share this projection with shore-route.mjs when the hand rises.
   float frame = clamp(paths.w * 1.16, .55, 1.) * params.y;
@@ -288,8 +291,13 @@ void main() {
     float land = (ro.y-.32)/-rd.y;
     if (land>25. || bank(ro.xz+rd.xz*land)>.0) hit=vec2(min(land,62.),1.);
   }
+  vec4 pigment=landscapeAt(ro,rd,frame,lens,portrait);
+  bool inlet=hit.y==0. && rd.y<0. && ro.z+rd.z*wt>7.1;
+  if(inlet || (hit.y==12. && ro.z+rd.z*hit.x>7.1))pigment.a=0.;
   vec3 c;
-  if (hit.y == 0. && rd.y < 0.) {
+  if(pigment.a>=.999)
+    c=pigment.rgb;
+  else if (hit.y == 0. && rd.y < 0.) {
     vec3 p;
     // A grazing ray must tend to the far bank with a vanishing footprint
     // for the waves. A fixed distance cap stretches ripples into vertical bars.
@@ -350,6 +358,7 @@ void main() {
     c = mix(c, vec3(.034,.067,.135), .5*smoothstep(13.,56.,reach));
   } else
     c = shade(ro, rd, hit);
+  c=mix(c,pigment.rgb,pigment.a);
   float depth=hit.y>0. ? hit.x : wt;
   bool visible=actor<depth;
   if(visible){
@@ -366,6 +375,9 @@ void main() {
     c=reeds(c,ro,rd,depth,vec2(1.44,8.01),.69);
     c=reeds(c,ro,rd,depth,vec2(-1.62,7.78),.25);
     c=reeds(c,ro,rd,depth,vec2(-.07,7.75),.23);
+  }
+  if(pigment.a<.99){
+    vec3 base=c;
     c=reeds(c,ro,rd,depth,vec2(6.42,-3.49),.8);
     c=reeds(c,ro,rd,depth,vec2(6.51,-2.89),1.06);
     c=reeds(c,ro,rd,depth,vec2(6.25,-1.92),.74);
@@ -386,6 +398,7 @@ void main() {
     c=reeds(c,ro,rd,depth,vec2(-12.94,-5.84),1.12);
     c=reeds(c,ro,rd,depth,vec2(-12.52,-6.22),.93);
     c=reeds(c,ro,rd,depth,vec2(-8.54,-6.71),1.06);
+    c=mix(c,base,pigment.a);
   }
   c *= max(.61, 1.02 - .18 * dot(uv, uv));
   c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14);
@@ -393,5 +406,5 @@ void main() {
   c += (hash(gl_FragCoord.xy) - .5) * .013;
   float focus=abs(uv.y+.062);
   float blur=max(.51*smoothstep(.21,.50,focus),1.-smoothstep(1.15,3.2,depth));
-  frag = vec4(c, params.w>1.5 ? (visible ? .0 : blur) : 1.);
+  frag = vec4(c, params.w>1.5 ? (visible ? .0 : blur*(1.-.78*pigment.a)) : 1.);
 }

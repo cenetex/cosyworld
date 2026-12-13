@@ -11,6 +11,7 @@ import {
 } from "./shore-route.mjs";
 import { weakDevice } from "./depth-parallax.mjs";
 import { renderDepth } from "./depth-parallax-view.mjs";
+import { imageUrl } from "./images.mjs";
 import { cardActions } from "./cards.mjs";
 
 const paintings = {
@@ -18,12 +19,13 @@ const paintings = {
   station: "./assets/station.png",
   "behind-station": "./assets/shared/places/behind-station.webp",
 };
+const ship = "./assets/greek-drama/pond-ship-overlay.png";
 const key = "cosyworld.shore3d";
 
 export function shorePlace({ id, painting, blocked, overlay }) {
   return (
     !blocked &&
-    !overlay &&
+    (!overlay || (id === "pond" && overlay === ship)) &&
     Object.hasOwn(paintings, id) &&
     paintings[id] === painting
   );
@@ -126,6 +128,7 @@ export function createShoreView({
         if (module._init() !== 1) throw Error("Cannot start WebGL 2");
         gpu = module;
         gpu.castLights = shadows;
+        gpu.pictures = new Set();
         pending = false;
         if (enabled) refresh();
       })
@@ -133,6 +136,41 @@ export function createShoreView({
         pending = false;
         fail();
       });
+  }
+  async function prepareLandscape(device, slot, { painting, overlay }) {
+    if (device.pictures.has(slot)) return;
+    device.pictures.add(slot);
+    try {
+      const layers = await Promise.all(
+        [painting, overlay].filter(Boolean).map(async (url) => {
+          const img = new Image();
+          img.src = imageUrl(url);
+          await img.decode();
+          return img;
+        }),
+      );
+      if (device !== gpu) return;
+      const [base, ship] = layers;
+      const w = base.naturalWidth,
+        h = base.naturalHeight;
+      let surface = base;
+      if (ship) {
+        surface = document.createElement("canvas");
+        surface.width = w;
+        surface.height = h;
+        const brush = surface.getContext("2d");
+        brush.drawImage(base, 0, 0, w, h);
+        brush.drawImage(ship, 0, 0, w, h);
+      }
+      device.landscape = surface;
+      if (!device._paint(slot, w, h)) throw Error("Cannot bind the landscape");
+      schedule();
+    } catch {
+      device.pictures.delete(slot);
+      if (device === gpu && slot === state?.picture && overlay) fail();
+    } finally {
+      device.landscape = null;
+    }
   }
   function updateModels() {
     if (!state || !models) return;
@@ -213,6 +251,16 @@ export function createShoreView({
       });
       const passes = visible ? (view.leg === 0 && view.u < 0.85 ? 2 : 1) : 0;
       castLights(shadows, state, stage.hasAttribute("data-combat"));
+      const stop = shot.leg + Math.round(shot.u);
+      const picture = stop === state.stop ? state.picture : stop + 1;
+      const distance = Math.abs(shot.u - Math.round(shot.u));
+      const anchor =
+        distance > 0 && distance < 0.25
+          ? frameCamera(shoreCamera(stop), width, height, level, {
+              leg: shot.leg,
+              u: stop - shot.leg,
+            })
+          : camera;
       const result = gpu._frame(
         w,
         h,
@@ -228,6 +276,9 @@ export function createShoreView({
         stage.dataset.hour || 0,
         level,
         passes,
+        picture,
+        distance,
+        ...anchor,
       );
       if (!result) return fail();
     } catch {
@@ -291,6 +342,7 @@ export function createShoreView({
     state = {
       id,
       stop: stops[id],
+      picture: input.overlay ? 4 : stops[id] + 1,
       preview,
       actors: actors(),
       traveler,
@@ -305,6 +357,7 @@ export function createShoreView({
           ? 2
           : 1,
     };
+    prepareLandscape(gpu, state.picture, input);
     if (!models && !modelLoading) {
       modelLoading = true;
       import("./shore-actors.mjs")

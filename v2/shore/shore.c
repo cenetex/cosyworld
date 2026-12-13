@@ -143,6 +143,42 @@ static int focus(int w, int h) {
          sg_query_view_state(sample.views[0]) == SG_RESOURCESTATE_VALID;
 }
 
+static sg_view scenes[5];
+
+EM_JS(int, upload, (int texture), {
+  const gl = GLctx;
+  const previous = gl.getParameter(gl.TEXTURE_BINDING_2D);
+  try {
+    gl.bindTexture(gl.TEXTURE_2D, GL.textures[texture]);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE,
+                     Module["landscape"]);
+    return 1;
+  } catch (error) {
+    console.warn("Shore landscape upload failed", error);
+    return 0;
+  } finally {
+    gl.bindTexture(gl.TEXTURE_2D, previous);
+  }
+});
+
+EMSCRIPTEN_KEEPALIVE int paint(int slot, int w, int h) {
+  if (slot < 0 || slot >= 5 || w <= 0 || h <= 0)
+    return 0;
+  if (scenes[slot].id)
+    return 1;
+  sg_image img = sg_make_image(&(sg_image_desc){
+      .usage.color_attachment = true, .width = w, .height = h});
+  if (sg_query_image_state(img) != SG_RESOURCESTATE_VALID)
+    return 0;
+  const sg_gl_image_info info = sg_gl_query_image_info(img);
+  if (slot && !upload(info.tex[info.active_slot])) {
+    sg_destroy_image(img);
+    return 0;
+  }
+  scenes[slot] = sg_make_view(&(sg_view_desc){.texture.image = img});
+  return sg_query_view_state(scenes[slot]) == SG_RESOURCESTATE_VALID;
+}
+
 static int ok;
 EMSCRIPTEN_KEEPALIVE int init(void) {
   EmscriptenWebGLContextAttributes a;
@@ -176,7 +212,7 @@ EMSCRIPTEN_KEEPALIVE int init(void) {
                       .sampler_type = SG_SAMPLERTYPE_NONFILTERING},
       .uniform_blocks[0] = {
           .stage = SG_SHADERSTAGE_FRAGMENT,
-          .size = 56 * sizeof(float),
+          .size = 64 * sizeof(float),
           .layout = SG_UNIFORMLAYOUT_STD140,
           .glsl_uniforms = {
               {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "params"},
@@ -187,7 +223,9 @@ EMSCRIPTEN_KEEPALIVE int init(void) {
               {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "pip"},
               {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "keeper"},
               {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "lantern"},
-              {.type = SG_UNIFORMTYPE_FLOAT4, .array_count = 6, .glsl_name = "soles"}}}};
+              {.type = SG_UNIFORMTYPE_FLOAT4, .array_count = 6, .glsl_name = "soles"},
+              {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "art"},
+              {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "anchor"}}}};
   const char *maps[] = {"castPaint", "castZ", "poolPaint", "poolZ"};
   for (int i = 0; i < 4; i++) {
     desc.views[i].texture.stage = SG_SHADERSTAGE_FRAGMENT;
@@ -197,6 +235,15 @@ EMSCRIPTEN_KEEPALIVE int init(void) {
     desc.texture_sampler_pairs[i].view_slot = i;
     desc.texture_sampler_pairs[i].glsl_name = maps[i];
   }
+  desc.views[4].texture.stage = SG_SHADERSTAGE_FRAGMENT;
+  desc.views[4].texture.image_type = SG_IMAGETYPE_2D;
+  desc.views[4].texture.sample_type = SG_IMAGESAMPLETYPE_FLOAT;
+  desc.samplers[1].stage = SG_SHADERSTAGE_FRAGMENT;
+  desc.samplers[1].sampler_type = SG_SAMPLERTYPE_FILTERING;
+  desc.texture_sampler_pairs[4].stage = SG_SHADERSTAGE_FRAGMENT;
+  desc.texture_sampler_pairs[4].view_slot = 4;
+  desc.texture_sampler_pairs[4].sampler_slot = 1;
+  desc.texture_sampler_pairs[4].glsl_name = "landscape";
   bindings.samplers[0] = sg_make_sampler(&(sg_sampler_desc){
       .min_filter = SG_FILTER_NEAREST, .mag_filter = SG_FILTER_NEAREST,
       .wrap_u = SG_WRAP_CLAMP_TO_EDGE, .wrap_v = SG_WRAP_CLAMP_TO_EDGE});
@@ -207,6 +254,9 @@ EMSCRIPTEN_KEEPALIVE int init(void) {
   if (sg_query_pipeline_state(pipeline) != SG_RESOURCESTATE_VALID)
     return -3;
   prepare_lens(vs);
+  bindings.samplers[1] = sample.samplers[0];
+  if (!paint(0, 1, 1))
+    return -4;
   ok = 1;
   return 1;
 }
@@ -214,14 +264,25 @@ EMSCRIPTEN_KEEPALIVE int frame(int w, int h, float time, int mode, float x,
                                 float y, float z, float yaw, float night,
                                 float lamp, float station, float preview,
                                 float mirror, float back, float hour, float floor,
-                                int cast) {
+                                int cast, int slot, float distance,
+                                float ax, float ay, float az, float angle) {
   if (!ok || !render_cast(w, h, 0, cast > 0) ||
       !render_cast((w+1)/2, (h+1)/2, 1, cast > 1))
     return 0;
-  float v[56] = {w, h, time, mode, x, y, z, yaw, night, lamp, station, preview,
+  float v[64] = {w, h, time, mode, x, y, z, yaw, night, lamp, station, preview,
                  mirror, back, hour, floor};
   if (cast)
     read_lights(v + 16);
+  if (slot < 0 || slot >= 5 || !scenes[slot].id)
+    slot = 0;
+  bindings.views[4] = scenes[slot];
+  v[56] = slot == 4 ? 1 : slot;
+  v[57] = distance;
+  v[58] = slot == 4;
+  v[60] = ax;
+  v[61] = ay;
+  v[62] = az;
+  v[63] = angle;
   if (mode <= 1)
     release_film();
   const int with_lens = mode > 1 && focus(w, h);
