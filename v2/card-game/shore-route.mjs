@@ -52,6 +52,13 @@ function survey(leg, id) {
 
 const heights = { vale: 1.78, moth: 1.69, keeper: 1.97 };
 const maiden = "greek-ismene";
+export function actorHeight(id) {
+  if (Object.hasOwn(heights, id)) return heights[id];
+  if (id === maiden) return 1.7;
+  if (id === "greek-antigone") return 1.66;
+  if (id === "greek-creon" || id.endsWith("-guard")) return 1.84;
+  return 1.74;
+}
 const legs = [0, 1].map((leg) =>
   Object.fromEntries(Object.keys(heights).map((id) => [id, survey(leg, id)])),
 );

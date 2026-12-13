@@ -1,7 +1,29 @@
 import { readFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
-import { greekModels } from "../v2/card-game/greek-models.mjs";
+import { greekCast, greekModels } from "../v2/card-game/greek-models.mjs";
+import { actorHeight } from "../v2/card-game/shore-route.mjs";
 import { shoreRig } from "../v2/card-game/shore-rig.mjs";
+
+it("grounds every packed Greek resident on two feet with a walk cycle", async () => {
+  const load = greekModels((path) =>
+    new Response(readFileSync(new URL("../v2/card-game/" + path, import.meta.url))),
+  );
+  const gl = new Proxy({}, { get: () => () => {} });
+  for (const id of Object.keys(greekCast)) {
+    const rig = await shoreRig(gl, await load(id), null, actorHeight(id));
+    expect(rig.soles, id).toHaveLength(2);
+    for (const name of ["Walk", "Walk Empty"]) {
+      const cycle = rig.clips.get(name).duration;
+      rig.pose(cycle / 4, name);
+      const [left, right] = rig.soles;
+      expect(right()[1] - left()[1], id).toBeGreaterThan(.03);
+      rig.pose(3 * cycle / 4, name);
+      expect(left()[1] - right()[1], id).toBeGreaterThan(.03);
+      expect(rig.skin.every(Number.isFinite), id).toBe(true);
+    }
+    rig.dispose();
+  }
+}, 15000);
 
 it("grounds Ismene's packed walk and keeps the shared Lamp at her hand", async () => {
   const load = greekModels((path) =>

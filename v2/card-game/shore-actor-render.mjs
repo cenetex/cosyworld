@@ -1,4 +1,4 @@
-import { placement } from "./shore-route.mjs";
+import { actorHeight, placement } from "./shore-route.mjs";
 import { shoreRig } from "./shore-rig.mjs";
 
 const vertex = `#version 300 es
@@ -233,8 +233,8 @@ function illuminate(gl, u, route, { lights, shadows }) {
 }
 
 export async function createPortrait(gl, id, bytes, prop) {
-  const height = { vale: 1.78, moth: 1.69, keeper: 1.97, "greek-ismene": 1.70 }[id];
-  const model = await shoreRig(gl, bytes, null, id === "greek-ismene" ? height : undefined);
+  const height = actorHeight(id);
+  const model = await shoreRig(gl, bytes, null, id.startsWith("greek-") ? height : undefined);
   const lantern = await shoreRig(gl, prop);
   if (!shaders.has(gl) || !gl.isProgram(shaders.get(gl).program))
     shaders.set(gl, uniforms(gl));
@@ -243,8 +243,7 @@ export async function createPortrait(gl, id, bytes, prop) {
     vale: [0.19, 0.91, 1],
     moth: [1, 0.68, 0.14],
     keeper: [1, 0.24, 0.41],
-    "greek-ismene": [1, 0.83, 0.53],
-  }[id];
+  }[id] ?? [1, 0.83, 0.53];
   let lastTurn,
     lastTime,
     glance = 0;
