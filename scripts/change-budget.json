@@ -15,6 +15,7 @@
       "why": "Rebuilt by repository tools; review their sources instead.",
       "paths": [
         "v2/card-game/packs.json",
+        "v2/card-game/world/*-weights.json",
         "v2/card-game/image-variants.json",
         "v2/card-game/media-manifest.json",
         "v2/card-game/music-streams.json",

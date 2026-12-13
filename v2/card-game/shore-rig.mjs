@@ -1,0 +1,314 @@
+import { bendJoint } from "./shore-combat.mjs";
+
+const attributes = ["POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0", "TEXCOORD_0"];
+const identity = [0, 0, 0, 1];
+const zero = [0, 0, 0];
+const unit = [1, 1, 1];
+
+function transform([x, y, z, w], [a, b, c], [u, v, s]) {
+  return [
+    u * (1 - 2 * (y*y + z*z)), u * 2 * (x*y + z*w), u * 2 * (x*z - y*w), 0,
+    v * 2 * (x*y - z*w), v * (1 - 2 * (x*x + z*z)), v * 2 * (y*z + x*w), 0,
+    s * 2 * (x*z + y*w), s * 2 * (y*z - x*w), s * (1 - 2 * (x*x + y*y)), 0,
+    a, b, c, 1,
+  ];
+}
+
+function product(a, b, out, offset = 0) {
+  for (let i = 0; i < 16; i++) {
+    const r = i % 4, c = i - r;
+    out[offset + i] = a[r]*b[c] + a[r+4]*b[c+1] + a[r+8]*b[c+2] + a[r+12]*b[c+3];
+  }
+}
+
+const delta = (a, b) => a.map((v, i) => v - b[i]);
+const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const cross = ([x,y,z], [a,b,c]) => [y*c-z*b, z*a-x*c, x*b-y*a];
+const direction = v => {
+  const length = Math.max(1e-7, Math.hypot(...v));
+  return v.map(x => x / length);
+};
+const position = m => [m[12], m[13], m[14]];
+
+function aim(matrix, from, to) {
+  const a = direction(from), b = direction(to);
+  const axis = cross(a, b), divisor = 1 + dot(a, b);
+  if (divisor < 1e-6) return;
+  for (let i = 0; i < 12; i += 4) {
+    const turn = cross(axis, matrix.subarray(i, i + 3));
+    const bend = cross(axis, turn);
+    for (let j = 0; j < 3; j++) matrix[i+j] += turn[j] + bend[j] / divisor;
+  }
+}
+
+function reachFor(shoulder, elbow, hand, { target, weight }, update) {
+  const origin = position(shoulder);
+  const upper = delta(position(elbow), origin);
+  const lower = delta(hand, position(elbow));
+  const goal = hand.map((v, i) => v + (target[i] - v) * weight);
+  const line = delta(goal, origin), axis = direction(line);
+  const a = Math.hypot(...upper), b = Math.hypot(...lower);
+  const distance = Math.max(1e-5, Math.min(a+b, Math.hypot(...line)));
+  const along = (a*a - b*b + distance*distance) / (2*distance);
+  const bend = Math.sqrt(Math.max(0, a*a - along*along));
+  const pole = upper.map((v, i) => v * (1-weight) + [0.13,-0.24,0][i] * weight);
+  const side = direction(pole.map((v, i) => v - axis[i] * dot(axis, pole)));
+  aim(shoulder, upper, axis.map((v, i) => v * along + side[i] * bend));
+  const moved = update(true);
+  aim(elbow, delta(moved, position(elbow)), delta(goal, position(elbow)));
+  update(false);
+}
+
+function blend(a, b, t, rotation) {
+  let left = 1 - t, right = t;
+  if (rotation) {
+    const dot = a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3];
+    if (Math.abs(dot) < 0.9995) {
+      const angle = Math.acos(Math.abs(dot));
+      left = Math.sin(left * angle) / Math.sin(angle);
+      right = Math.sin(right * angle) / Math.sin(angle);
+    }
+    if (dot < 0) right *= -1;
+  }
+  const out = Array.from(a, (v, i) => v * left + b[i] * right);
+  if (rotation) {
+    const length = Math.hypot(...out);
+    for (let i = 0; i < 4; i++) out[i] /= length;
+  }
+  return out;
+}
+
+function motion(data, floats) {
+  const clips = new Map();
+  for (const animation of data.animations ?? []) {
+    const tracks = data.nodes.map(() => ({}));
+    let duration = 0;
+    for (const { target: { node, path }, sampler } of animation.channels) {
+      const { input, output } = animation.samplers[sampler];
+      const times = floats(input), values = floats(output);
+      const size = values.length / times.length;
+      duration = Math.max(duration, times.at(-1));
+      tracks[node][path] = (t) => {
+        const i = Math.min(times.length - 2, Math.floor(t / times.at(-1) * (times.length - 1)));
+        const x = Math.max(0, Math.min(1, (t - times[i]) / (times[i + 1] - times[i])));
+        const start = i * size;
+        return blend(values.subarray(start, start + size),
+          values.subarray(start + size, start + 2 * size), x, path === "rotation");
+      };
+    }
+    clips.set(animation.name, { ...animation.extras, duration, tracks });
+  }
+  return clips;
+}
+
+async function surface(gl, bytes, image) {
+  if (!image) {
+    const texture = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE,
+      new Uint8Array([255, 255, 255, 255]));
+    return texture;
+  }
+  const bitmap = await createImageBitmap(new Blob([bytes], { type: image.mimeType }), {
+    premultiplyAlpha: "none", colorSpaceConversion: "none",
+  });
+  const texture = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, bitmap);
+  bitmap.close();
+  gl.generateMipmap(gl.TEXTURE_2D);
+  return texture;
+}
+
+export async function shoreRig(gl, buffer, visitPart, height) {
+  const length = new DataView(buffer).getUint32(12, true);
+  const data = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, length)));
+  const { nodes, meshes, images, accessors, bufferViews } = data;
+  const offset = ({ bufferView, byteOffset }) =>
+    28 + length + (bufferViews[bufferView].byteOffset ?? 0) + (byteOffset ?? 0);
+  const bytes = (view) => new Uint8Array(buffer, offset(view), bufferViews[view.bufferView].byteLength);
+  const floats = (index) => {
+    const acc = accessors[index];
+    const channels = { SCALAR: 1, VEC3: 3, VEC4: 4, MAT4: 16 };
+    return new Float32Array(buffer, offset(acc), acc.count * channels[acc.type]);
+  };
+  const image = images?.[0];
+  const texture = await surface(gl, image && bytes(image), image);
+  const clips = motion(data, floats);
+  if (clips.has("Pond Idle")) clips.set("Idle", clips.get("Pond Idle"));
+  const { joints = [], inverseBindMatrices } = data.skins?.[0] ?? {};
+  const bind = joints.length ? floats(inverseBindMatrices) : null;
+  const skin = new Float32Array(joints.length * 16);
+  const handle = data.skins?.[0]?.extras?.motion?.grip;
+  const grip = nodes.findIndex(node => node.name === (handle?.socket ?? "LampGrip"));
+  const shoulder = nodes.findIndex(node => node.name === "UpperArm.L");
+  const elbow = nodes.findIndex(node => node.name === "Forearm.L");
+  const scale = height ? height / accessors[meshes[0].primitives[0].attributes.POSITION].max[1] : 1;
+  const rootScale = scale === 1 ? null : transform(identity, zero, [scale, scale, scale]);
+  const mesh = nodes.findIndex(node => node.mesh === 0);
+  const world = nodes.map(() => new Float32Array(16));
+  const morphs = [];
+  const buffers = [];
+  function allocate() {
+    const buffer = gl.createBuffer();
+    buffers.push(buffer);
+    return buffer;
+  }
+
+  function animateBuffer(gpu, index, name, targets) {
+    const base = floats(index);
+    const deltas = targets.flatMap((target, key) => {
+      const sparse = accessors[target[name]]?.sparse;
+      if (!sparse) return [];
+      const { indices, values, count } = sparse;
+      const ArrayType = indices.componentType === 5121 ? Uint8Array : Uint16Array;
+      const ids = new ArrayType(buffer, offset(indices), count);
+      const delta = new Float32Array(buffer, offset(values), count * 3);
+      return delta.some(value => value !== 0) ? [{ ids, delta, key }] : [];
+    });
+    for (const group of [deltas.slice(0, -1), deltas.slice(-1)]) {
+      if (!group.length) continue;
+      const lo = 3 * Math.min(...group.map(t => t.ids[0]));
+      const hi = 3 * (1 + Math.max(...group.map(t => t.ids.at(-1))));
+      const rest = base.subarray(lo, hi), points = new Float32Array(rest.length);
+      morphs.push(weights => {
+        points.set(rest);
+        for (const { ids, delta, key } of group) {
+          const w = weights[key];
+          if (!w) continue;
+          for (let i = 0; i < ids.length; i++) {
+            const k = 3 * ids[i] - lo;
+            for (let j = 0; j < 3; j++) points[k+j] += w * delta[3*i+j];
+          }
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
+        gl.bufferSubData(gl.ARRAY_BUFFER, lo * 4, points);
+      });
+    }
+  }
+
+  const parts = meshes[0].primitives.map(part => {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    attributes.forEach((name, location) => {
+      const index = part.attributes[name];
+      if (index === undefined) return;
+      const acc = accessors[index], gpu = allocate();
+      const morph = part.targets && location < 2;
+      gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
+      gl.bufferData(gl.ARRAY_BUFFER, bytes(acc), morph ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(location);
+      gl.vertexAttribPointer(location, +acc.type.at(-1), acc.componentType, !!acc.normalized, 0, 0);
+      if (morph) animateBuffer(gpu, index, name, part.targets);
+    });
+    const indices = accessors[part.indices];
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, allocate());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, bytes(indices), gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    if (visitPart) {
+      const a = part.attributes;
+      visitPart(part.material, vao, {
+        positions: floats(a.POSITION),
+        normals: floats(a.NORMAL),
+        colors: floats(a.COLOR_0),
+        joints: bytes(accessors[a.JOINTS_0]),
+        names: joints.map(i => nodes[i].name),
+        indices: new Uint16Array(buffer, offset(indices), indices.count),
+      });
+    }
+    return { vao, material: part.material, indices };
+  });
+
+  function sample(name, time) {
+    const { tracks, loop, duration } = clips.get(name);
+    const t = Math.max(0, loop ? time % duration : Math.min(time, duration));
+    return (i, path, fallback) => tracks[i][path]?.(t) ?? nodes[i][path] ?? fallback;
+  }
+
+  function socket() {
+    const m = world[grip].slice();
+    if (handle) {
+      for (let i = 0; i < 3; i++) m[12+i] += m[4+i] * handle.handleHeight;
+      for (let i = 0; i < 12; i++) m[i] /= scale;
+    }
+    return m;
+  }
+
+  function pose(seconds, name = "Idle", prior = null, mix = 1, combat, reach) {
+    if (!joints.length) return null;
+    const current = sample(name, seconds);
+    const previous = prior && mix < 1 ? sample(prior.name, prior.time) : null;
+    function value(i, path, fallback) {
+      const v = current(i, path, fallback);
+      return previous ? blend(previous(i, path, fallback), v, mix, path === "rotation") : v;
+    }
+    if (morphs.length) {
+      const weights = value(mesh, "weights", meshes[0].weights);
+      for (const morph of morphs) morph(weights);
+    }
+    function visit(i, parent) {
+      const local = transform(value(i, "rotation", identity), value(i, "translation", zero),
+        value(i, "scale", unit));
+      if (parent) product(parent, local, world[i]);
+      else world[i].set(local);
+      const angles = combat?.[nodes[i].name];
+      if (angles) bendJoint(world[i], angles);
+      for (const child of nodes[i].children ?? []) visit(child, world[i]);
+    }
+    for (const root of data.scenes[data.scene ?? 0].nodes) visit(root, rootScale);
+    if (reach?.weight > 0 && shoulder >= 0 && elbow >= 0) {
+      reachFor(world[shoulder], world[elbow], position(socket()), reach, upper => {
+        const parent = upper ? shoulder : elbow;
+        for (const child of nodes[parent].children) visit(child, world[parent]);
+        return position(socket());
+      });
+    }
+    joints.forEach((id, i) => product(world[id], bind.subarray(i*16, i*16+16), skin, i*16));
+    return socket();
+  }
+
+  function draw(partLocation) {
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    for (const { vao, material, indices } of parts) {
+      gl.bindVertexArray(vao);
+      gl.uniform1i(partLocation, material);
+      gl.drawElements(gl.TRIANGLES, indices.count, indices.componentType, 0);
+    }
+    gl.bindVertexArray(null);
+  }
+  const soles = joints.flatMap((node, joint) => {
+    if (!["Foot.L","Foot.R"].includes(nodes[node].name)) return [];
+    const attrs = meshes[0].primitives[0].attributes;
+    const p = floats(attrs.POSITION), ids = bytes(accessors[attrs.JOINTS_0]);
+    const base = [];
+    for (let i=0; i<p.length/3; i++) {
+      if(p[i*3+1]<.028 && ids[4*i]===joint)
+        base.push(p[i*3],p[i*3+1],p[i*3+2]);
+    }
+    if(!base.length) return [];
+    const m = skin.subarray(16*joint,16*(joint+1));
+    const position = [0,0,0];
+    return [() => {
+      let min=Infinity,x=0,z=0;
+      for (let k=0; k<base.length;k+=3){
+        const a=base[k],b=base[k+1],c=base[k+2];
+        x+=a*m[0]+b*m[4]+c*m[8];
+        min=Math.min(min,a*m[1]+b*m[5]+c*m[9]);
+        z+=a*m[2]+b*m[6]+c*m[10];
+      }
+      position[0]=m[12]+x*3/base.length;
+      position[1]=m[13]+min;
+      position[2]=m[14]+z*3/base.length;
+      return position;
+    }];
+  });
+  function dispose() {
+    for (const b of buffers) gl.deleteBuffer(b);
+    for (const { vao } of parts) gl.deleteVertexArray(vao);
+    gl.deleteTexture(texture);
+  }
+  return { skin, clips, pose, draw, soles, dispose };
+}

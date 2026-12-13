@@ -2,7 +2,7 @@ import { applyPackChoice, itemCopies, packBurialChoice, packOn, packPeople, pack
 import { usedUp, useUpForGood } from "../item-use.mjs";
 import { consume } from "../pack-items.mjs";
 import { restForGood } from "./for-good.mjs";
-import { carried, itemPlace } from "./items.mjs";
+import { itemPlace, rootHolder } from "./items.mjs";
 import { layCurse } from "./fate-cards.mjs";
 import { king, officePlace, officesOf } from "./office.mjs";
 import { burialPlace } from "./prophecy.mjs";
@@ -77,8 +77,11 @@ export function buryShade(s, action) {
 }
 
 export function burialWithheld(s) {
+  const holders = new Set();
+  for (const item of RITE_ITEMS)
+    if (s.items[item]) holders.add(rootHolder(s, item));
   for (const id of Object.keys(s.actors)) {
-    if (!king(s, id) || !carried(s, id).some((item) => RITE_ITEMS.has(item))) continue;
+    if (!holders.has(id) || !king(s, id)) continue;
     const places = new Set(officesOf(s, id).map(officePlace));
     const shade = Object.keys(s.actors)
       .sort()

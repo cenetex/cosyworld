@@ -160,6 +160,11 @@ async function view(page) {
 }
 async function command(page, body) {
   const result = await request(page, body);
+  if (result.status !== 200) {
+    const meta = await fetch(`${origin}/meta`, { signal: AbortSignal.timeout(3000) })
+      .then((response) => response.json()).catch(() => null);
+    console.error("Failed command", body.op, body.action?.kind, meta?.card_shared);
+  }
   assert.equal(result.status, 200, JSON.stringify(result.body));
   return result.body;
 }

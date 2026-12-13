@@ -71,8 +71,13 @@ class Hair(unittest.TestCase):
             sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest(),
             "0c048e70a920c0eee69b6b7ecb92ea64af815b7e7222bb03a8f65ebd52a8c903",
         )
+        rows = [resident(RECIPES, "shore", f"guest-{i}", version=2) for i in range(16)]
+        self.assertEqual(
+            sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest(),
+            "65d43feed2bad6de0ff77f2f4afc506c63d40a119bbafaa7e0700d341eaede5d",
+        )
         with self.assertRaises(ValueError):
-            resident(RECIPES, "shore", "unsupported", version=3)
+            resident(RECIPES, "shore", "unsupported", version=5)
 
     def test_independent_slots(self):
         samples = [resident(RECIPES, "shore", f"guest-{i}") for i in range(2000)]

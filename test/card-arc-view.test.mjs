@@ -69,16 +69,19 @@ describe("a traveler's level arc", () => {
     expect(questCaption(rest)).toMatch(/level up/u);
   });
 
-  it("never turns an unavailable personal goal into another request, a discard or a free rest", () => {
+  it("asks for a real sleep at the lit station, never a free rest", () => {
+    // The Empty station is a sanctuary, so the forest always has a lit place
+    // to go back to: the last seal there turns straight into the rest.
     const first = walk(help(start(), "oil"), "station");
     const s = reload(walk(walk(help(first, "station"), "behind-station"), "station"));
     const [goal] = playerQuestCards(s);
-    expect(goal.blocked).toBe(true);
-    expect(questCaption(goal)).toContain("Your seals are safe");
+    expect(goal).toMatchObject({ phase: "rest", pendingRest: true, atGoal: true, target: "station" });
+    expect(goal.blocked).toBeUndefined();
+    expect(questCaption(goal)).toBe("Sleep here to level up");
     expect(questDetail(goal)).toBe("2 of 2 seals");
     expect(goal.layers).toBeUndefined();
-    expect(goal.pendingRest).toBeUndefined();
-    expect(pickedQuestAction(goal, legalActions(s), s.revision, null)).toBeNull();
+    expect(s.actors.vale.arcana.questCount).toBe(3);
+    expect(pickedQuestAction(goal, legalActions(s), s.revision, null).action.kind).toBe("wait");
   });
 
   it.each([

@@ -1,0 +1,536 @@
+import {
+  advance,
+  cameraBeat,
+  castLights,
+  clearRoute,
+  progress,
+  projectFoot,
+  shoreFloor,
+  shoreCamera,
+  travelMs,
+} from "./shore-route.mjs";
+import { weakDevice } from "./depth-parallax.mjs";
+import { renderDepth } from "./depth-parallax-view.mjs";
+import { imageUrl } from "./images.mjs";
+import { cardActions } from "./cards.mjs";
+
+import { buildTerrain } from "./shore-terrain.mjs";
+import { sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
+import { conversationTarget } from "./shore-escort.mjs";
+import { advanceCompany, companyCast, meeting } from "./shore-company.mjs";
+const key = "cosyworld.shore3d";
+export { shorePlace };
+export { shoreCamera };
+
+function initialChoice() {
+  const mode = new URLSearchParams(location.search).get("shore");
+  if (mode === "3d" || mode === "painted") return mode === "3d";
+  try {
+    return localStorage.getItem(key) === "on";
+  } catch {
+    return false;
+  }
+}
+
+export function createShoreView({
+  stage,
+  cast,
+  backdrop,
+  reducedMotion,
+  cardIsCovered,
+  cardIsClosed,
+  getSelected,
+  dropFigure,
+}) {
+  const button = document.getElementById("shore-toggle");
+  const status = document.getElementById("shore-status");
+  const canvas = document.getElementById("shore-canvas");
+  const weak = weakDevice({
+    deviceMemory: navigator.deviceMemory,
+    hardwareConcurrency: navigator.hardwareConcurrency,
+    saveData: navigator.connection?.saveData,
+  });
+  let enabled = initialChoice(),
+    failed = false,
+    pending = false,
+    lost = false,
+    gpu,
+    models;
+  let input,
+    state,
+    frame,
+    last = 0,
+    time = 0,
+    start = 0,
+    walk = false;
+  const data = new Float32Array(132);
+  const shadows = data.subarray(16, 56);
+  const crowd = data.subarray(96);
+  let posed;
+  let opening;
+  function revealOpening() {
+    clearTimeout(opening);
+    stage.removeAttribute("data-shore-preparing");
+  }
+  let scale = weak ? 0.62 : 1,
+    slow = 0;
+
+  function settings() {
+    button.setAttribute("aria-pressed", String(enabled));
+    button.textContent = "3D shore: " + (enabled ? "on" : "off");
+    status.textContent = failed
+      ? "The painted view is active. Turn 3D on again to retry."
+      : "Explore the shore, Thebes, the road to Oedipus, Deep Wilderness and Lonely Forest in 3D. Other places keep their paintings.";
+  }
+  function releaseResidents() {
+    for (const figure of cast.querySelectorAll("[data-shore-leaving]"))
+      dropFigure(figure);
+  }
+  function showMeeting(cue) {
+    const body = document.body.dataset;
+    if (cue) {
+      if (stage.dataset.shoreMeeting !== cue.kind) {
+        stage.dataset.shoreMeeting = cue.kind;
+        body.handAway = "true";
+      }
+    } else if (stage.dataset.shoreMeeting) {
+      delete stage.dataset.shoreMeeting;
+      if (!stage.hasAttribute("data-combat") && !walk) delete body.handAway;
+    }
+  }
+  function stop() {
+    revealOpening();
+    releaseResidents();
+    if (gpu && !gpu.ready) gpu.request = gpu.region = null;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    last = 0;
+    clearRoute(stage);
+    walk?.finish?.();
+    walk = false;
+    state = posed = null;
+    canvas.hidden = true;
+    delete stage.dataset.shore;
+    delete stage.dataset.shoreCompany;
+    showMeeting(null);
+    stage.style.removeProperty("--shore-ground");
+    delete canvas.dataset.terrain;
+    delete stage.dataset.shoreWalking;
+    delete stage.dataset.shoreTarget;
+    models?.update(null);
+  }
+  function fail() {
+    failed = true;
+    enabled = false;
+    settings();
+    stop();
+    if (input) renderDepth(stage, backdrop, input.depth, input.painting);
+  }
+  canvas.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault();
+    lost = true;
+    models?.dispose();
+    models = gpu = null;
+    modelLoading = false;
+    fail();
+  });
+
+  canvas.addEventListener("webglcontextrestored", () => {
+    lost = false;
+    if (enabled) refresh();
+  });
+  function load() {
+    if (pending || lost) return;
+    pending = true;
+    import("./shore-gpu.mjs")
+      .then(({ default: create }) => create({ canvas }))
+      .then((module) => {
+        if (module._init() !== 1) throw Error("Cannot start WebGL 2");
+        gpu = module;
+        gpu.sceneData = data;
+        pending = false;
+        if (enabled) refresh();
+      })
+      .catch(() => {
+        pending = false;
+        fail();
+      });
+  }
+  async function prepareLandscape(device, region, style) {
+    const key = region.id + JSON.stringify(style);
+    if (device.region === key) return;
+    const request = (device.request = {});
+    device.region = key;
+    device.ready = false;
+    try {
+      const build = await region.load();
+      if (device !== gpu || device.request !== request) return;
+      const batches = buildTerrain(build, style);
+      const layers = await Promise.all(
+        batches.map(async ({ material }) => {
+          if (!material) return null;
+          const source = style.materials[material];
+          if (!source) throw Error("Missing material " + material);
+          const img = new Image();
+          img.src = imageUrl(source);
+          await img.decode();
+          return img;
+        }),
+      );
+      if (device !== gpu || device.request !== request) return;
+      device._clear_terrain();
+      for (let i = 0; i < batches.length; i++) {
+        const { vertices } = batches[i],
+          img = layers[i];
+        device.vertices = vertices;
+        device.landscape = img;
+        if (
+          !device._add_batch(
+            vertices.length / 9,
+            img?.naturalWidth ?? 0,
+            img?.naturalHeight ?? 0,
+          )
+        )
+          throw Error("Terrain batch failed");
+      }
+      device.ready = true;
+      schedule();
+    } catch (error) {
+      if (device === gpu && device.request === request) {
+        device._clear_terrain();
+        console.warn("Could not prepare 3D scenery", error);
+        fail();
+      }
+    } finally {
+      device.vertices = device.landscape = null;
+    }
+  }
+  function updateModels() {
+    if (!state || !models) return;
+    models.update({
+      company: state.company,
+      actors: state.actors.map((actor) => ({
+        ...actor,
+        walking: false,
+        preview: actor.id === state.traveler ? state.preview : 0,
+        selected: getSelected().includes(actor.id),
+      })),
+      place: state.id,
+      night: state.night,
+      reduced: reducedMotion.matches,
+    });
+  }
+  function schedule() {
+    if (!frame && state && !document.hidden)
+      frame = requestAnimationFrame(draw);
+  }
+  function draw(now) {
+    frame = 0;
+    if (!state || document.hidden) return;
+    if (!gpu.ready) return;
+    if (walk && !start) start = now;
+    const reduced = reducedMotion.matches;
+    const elapsed = last ? now - last : 0;
+    if (!reduced && elapsed && elapsed < (walk ? 14 : weak ? 64 : 31))
+      return schedule();
+    if (!reduced && elapsed > 0)
+      slow = elapsed > (weak ? 110 : 65) ? slow + 1 : Math.max(0, slow - 1);
+    if (slow >= 8 && scale > 0.5) {
+      scale = Math.max(0.5, scale * 0.8);
+      slow = 0;
+    }
+    if (!reduced) time += Math.min(elapsed, 100) / 1000;
+    last = now;
+    const rect = stage.getBoundingClientRect();
+    const { width, height } = rect;
+    if (!width || !height) return;
+    const density =
+      scale *
+      Math.min(devicePixelRatio, 1.5, Math.sqrt(1250000 / (width * height)));
+    const w = Math.round(width * density),
+      h = Math.round(height * density);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    const t = reduced ? 1 : Math.min(1, Math.max(0, (now - start) / travelMs));
+    if (walk) walk.u = progress(t, walk.reverse);
+    const { region, style, site } = state;
+    const view = walk || site;
+    const level = shoreFloor(height);
+    const shot = { leg: view.leg, u: region.paths[view.leg].follow ? view.u : cameraBeat(view.leg, view.u) };
+    const camera = region.camera(shot, width, height, level);
+    const floorMark = projectFoot(
+      region.mark("vale", shot.leg, shot.u),
+      camera,
+      width,
+      height,
+      level,
+    );
+    if (
+      walk || state.meeting || state.actors.some(a => a.arrival || a.exit) ||
+      posed !== state ||
+      width !== state.width ||
+      height !== state.height
+    ) {
+      if (state.company) {
+        advanceCompany(state, walk, camera, level, t, rect, cast, now);
+        showMeeting(state.meeting);
+        if (state.actors.some(a => a.gone)) {
+          for (const a of state.actors) if (a.gone) dropFigure(a.figure);
+          state.actors = state.actors.filter(a => !a.gone);
+          updateModels();
+        }
+      } else advance(state, walk, camera, level, t, rect, cast);
+      if (!walk || t >= 1) {
+        const top = floorMark.top;
+        stage.style.setProperty("--shore-ground", top.toFixed(2) + "px");
+      }
+      posed = state;
+      state.width = width;
+      state.height = height;
+    }
+    try {
+      models?.step(now, { lights: style.lights, shadows });
+      castLights(shadows, state, !state.company && stage.hasAttribute("data-combat"), crowd);
+      data.set([
+        w,
+        h,
+        time,
+        weak || scale < 0.65 ? 1 : 3,
+        ...camera,
+        ...floorMark.projection,
+        1,
+        +state.night,
+        +state.lamp,
+        Number(stage.dataset.hour || 0),
+        +!!region.signal?.(state.id, cardIsClosed),
+      ]);
+      data.fill(0, 56, 96);
+      data.set(style.water, 56);
+      data.set(style.air, 60);
+      style.lights.forEach((l, i) => data.set(l, 64 + 4 * i));
+      if (!gpu._frame(w, h, data[3], +!!style.water[3])) return fail();
+      if (canvas.dataset.terrain !== region.id)
+        canvas.dataset.terrain = region.id;
+    } catch {
+      fail();
+      return;
+    }
+    canvas.hidden = false;
+    if (stage.dataset.shore !== state.id) stage.dataset.shore = state.id;
+    if (stage.hasAttribute("data-shore-preparing") && models &&
+        state.actors.every(({figure}) => !figure.hasAttribute("data-shore-pending")))
+      revealOpening();
+    if (walk && t >= 1) {
+      releaseResidents();
+      if (state.company) state.actors = state.actors.filter(a => !a.leaving);
+      walk.finish?.();
+      walk = false;
+      updateModels();
+    }
+    stage.toggleAttribute("data-shore-walking", walk);
+    if (!reduced) schedule();
+  }
+  function refresh() {
+    if (!input) return;
+    const { id, painting, depth, world, actors, traveler, night, lamp } = input;
+    if (!enabled || !shorePlace(input)) {
+      stop();
+      renderDepth(stage, backdrop, depth, painting);
+      return;
+    }
+    const site = scenes.get(id);
+    const { region } = site;
+    if (state && region !== state.region) stop();
+    renderDepth(stage, backdrop, null, painting);
+    if (!gpu) {
+      if (!pending && !lost && region.pack === "greek-drama" && !reducedMotion.matches) {
+        stage.setAttribute("data-shore-preparing", "");
+        opening = setTimeout(revealOpening, 1700);
+      }
+      load();
+      return;
+    }
+    const selected = getSelected();
+    const action =
+      selected.some((k) => sceneLink(id, k)) && !selected.some(cardIsClosed)
+        ? cardActions(world, selected).actions[0]
+        : null;
+    const target =
+      action?.kind === "move"
+        ? action.target
+        : action?.kind === "accompany"
+          ? action.destination
+          : null;
+    const canWalk = state?.actors.some(
+      (actor) => actor.id === traveler && actor.figure.dataset.shoreModel === traveler,
+    );
+    const outgoing = canWalk && sceneLink(id, target);
+    if (outgoing) stage.dataset.shoreTarget = target;
+    else delete stage.dataset.shoreTarget;
+    const preview = outgoing ? (outgoing.reverse ? -1 : 1) : 0;
+    const moved = state && state.id !== id;
+    if (!state || moved || state.reduced !== reducedMotion.matches) {
+      start = 0;
+      walk?.finish?.();
+      const link = moved && canWalk && state.traveler === traveler && sceneLink(state.id, id);
+      const move = link && world.turn === state.turn + 1 && world.log.findLast(e =>
+        e.turn === world.turn && e.fromLocationId === state.id && e.locationId === id &&
+        (e.verb === "move" || (e.verb === "accompany" && e.accepted)) && e.actorId === traveler);
+      walk =
+        link && (move || !region.paths[link.leg].follow) &&
+        !reducedMotion.matches && !stage.hasAttribute("data-combat")
+          ? { ...link, companion: move?.targetId, from: new Set(state.actors.map(({ id }) => id)) }
+          : false;
+    }
+    const company = region.pack === "greek-drama";
+    if (!walk && (!company || moved || reducedMotion.matches)) releaseResidents();
+    stage.toggleAttribute("data-shore-company", company);
+    const style = region.describe(input, cardIsCovered, cardIsClosed);
+    const visible = company
+      ? companyCast(state, actors(), site, traveler, walk, reducedMotion.matches)
+      : actors();
+    let encounter;
+    if (company && !walk && !reducedMotion.matches && state?.seed === world.run.seed && !moved) {
+      const partner = conversationTarget(state, world, id, traveler);
+      if (partner) encounter = meeting(visible, traveler, partner, "talk", performance.now());
+      else if (state.turn === world.turn || state.meeting?.turn === world.turn ||
+          state.meeting?.kind === "fight") encounter = state.meeting;
+    }
+    state = {
+      id,
+      turn: world.turn,
+      seed: world.run.seed,
+      company,
+      meeting: encounter,
+      region,
+      site,
+      style,
+      preview,
+      actors: visible,
+      traveler,
+      night,
+      lamp,
+      reduced: reducedMotion.matches,
+    };
+    stage.toggleAttribute("data-shore-walking", !!walk);
+    prepareLandscape(gpu, region, style);
+    if (!models && !modelLoading) {
+      modelLoading = true;
+      import("./shore-actors.mjs")
+        .then(({ createShoreActors }) => {
+          if (!gpu) return;
+          models = createShoreActors(
+            stage,
+            schedule,
+            canvas.getContext("webgl2"),
+          );
+          gpu.drawCast = models.render;
+          updateModels();
+        })
+        .catch(() => {
+          models = null;
+        });
+    }
+    updateModels();
+    if (reducedMotion.matches || !last || moved || !walk) {
+      cancelAnimationFrame(frame);
+      last = 0;
+      draw(performance.now());
+    } else schedule();
+  }
+  let modelLoading = false;
+  stage.addEventListener("shore-approach", ({ detail }) => {
+    if (!state?.company || walk || reducedMotion.matches) return;
+    const { beat, scale } = detail;
+    if (!["attack", "threaten", "intercept"].includes(beat.kind)) return;
+    const { actorId, targetId } = beat;
+    const current = state.meeting;
+    if (current?.kind === "fight" && current.back === Infinity &&
+        [actorId, targetId].every(id => id === current.first || id === current.second)) return;
+    const cue = meeting(state.actors, actorId, targetId, "fight", performance.now(), 1 / scale);
+    if (!cue) return;
+    state.meeting = cue;
+    detail.duration = cue.duration;
+    schedule();
+  });
+  stage.addEventListener("standoff", ({ detail }) => {
+    const cue = state?.meeting;
+    if (cue?.kind !== "fight") return;
+    if (detail?.phase === "telegraph") {
+      delete document.body.dataset.handAway;
+      cue.start = performance.now() - cue.duration;
+      cue.strike = null;
+    }
+    if (detail?.phase === "strike" && detail.blend)
+      cue.strike = { actor: detail.beat.actorId, start: performance.now(),
+        scale: detail.blend, timing: detail.timing };
+    if (!detail && cue.back === Infinity && !stage.hasAttribute("data-combat"))
+      cue.back = performance.now();
+    schedule();
+  });
+  stage.addEventListener("shore-escort", ({ detail }) => {
+    if (!gpu?.ready || walk || !state || state.id !== detail.from ||
+        reducedMotion.matches || stage.hasAttribute("data-combat") ||
+        cardIsClosed(detail.to) || state.traveler !== detail.viewer ||
+        ![detail.viewer, detail.companion].every(id => state.actors.some(a =>
+          a.id === id && a.figure.dataset.shoreModel === id))) return;
+    const link = sceneLink(state.id, detail.to);
+    if (!link) return;
+    state = { ...state, id: detail.to, site: scenes.get(detail.to) };
+    start = performance.now();
+    const crossing = { ...link, companion: detail.companion, from: new Set([detail.companion]), finish: detail.finish };
+    walk = crossing;
+    delete stage.dataset.shoreTarget;
+    stage.setAttribute("data-shore-walking", "");
+    schedule();
+    detail.cancel = () => {
+      if (walk !== crossing) return;
+      walk = false;
+      posed = null;
+      clearRoute(stage);
+      stage.removeAttribute("data-shore-walking");
+      schedule();
+    };
+  });
+  button.onclick = () => {
+    enabled = !enabled;
+    failed = false;
+    try {
+      localStorage.setItem(key, enabled ? "on" : "off");
+    } catch {}
+    settings();
+    refresh();
+  };
+  settings();
+  const resize = new ResizeObserver(schedule);
+  resize.observe(stage);
+  resize.observe(cast);
+  reducedMotion.addEventListener("change", refresh);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      last = 0;
+    } else schedule();
+  });
+  return {
+    wide: (id, painting, overlay) => enabled && scenes.get(id)?.region.pack === "greek-drama" &&
+      shorePlace({ id, painting, overlay }),
+    handoff({ actorId, targetId, itemId, turn }) {
+      if (!state?.company || walk || reducedMotion.matches) return false;
+      const to = state.actors.find(a => a.id === targetId)?.figure;
+      const prop = to?.querySelector('.portrait-held-item[data-covered="false"]');
+      if (prop?.dataset.item !== itemId) return false;
+      const cue = meeting(state.actors, actorId, targetId, "give", performance.now());
+      if (!cue) return false;
+      state.meeting = { ...cue, turn, itemId, to };
+      return true;
+    },
+    render(next) {
+      input = next;
+      refresh();
+    },
+  };
+}

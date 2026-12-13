@@ -1,0 +1,172 @@
+import { heightField, noise, samples } from "./relief.mjs";
+import { smoothStep } from "./surfaces.mjs";
+import {
+  grade,
+  trailDistance,
+  clearance,
+  valleySites,
+  spans,
+} from "./valley.mjs";
+
+const palette = {
+  woodland: [0.34, 0.51, 0.21],
+  meadow: [0.64, 0.77, 0.27],
+  tarn: [0.37, 0.62, 0.46],
+  ruin: [0.38, 0.53, 0.31],
+  tundra: [0.68, 0.45, 0.28],
+  alpine: [0.69, 0.81, 0.93],
+};
+const mix = (a, b, t) => a + (b - a) * t;
+function climate(layer) {
+  const edges = layer("biome edges");
+  return (x, z) => {
+    const u = x + 3 * (noise(edges, x / 5, z / 5) - 0.5),
+      v = z + 4 * (noise(edges, z / 5, -x / 5) - 0.5);
+    let nearest = Infinity,
+      biome;
+    const color = [0, 0, 0];
+    let weight = 0;
+    for (const site of valleySites) {
+      const d = (u - site.x) ** 2 + (v - site.z) ** 2;
+      if (d < nearest) {
+        nearest = d;
+        biome = site.biome;
+      }
+      const w = 1 / (14 + d) ** 2.5;
+      weight += w;
+      for (let k = 0; k < 3; k++) color[k] += palette[site.biome][k] * w;
+    }
+    const snow = smoothStep((-z - 25) / 8);
+    return {
+      biome: snow > 0.5 ? "alpine" : biome,
+      color: color.map((c, k) => mix(c / weight, palette.alpine[k], snow)),
+    };
+  };
+}
+
+function rivers(layer) {
+  const bend = layer("meanders"),
+    width = layer("banks");
+  const crossings = spans.filter((s) => !s.north);
+  const brook = (z) =>
+    11 * smoothStep((z + 12) / 11) +
+    smoothStep((z - 2) / 7) +
+    (noise(bend, 0, z / 5) - 0.5) *
+      2.1 *
+      smoothStep(
+        (Math.min(...crossings.map((s) => Math.abs(s.z - z))) - 1) / 3,
+      );
+  const branch = (x) =>
+    -7 +
+    (noise(bend, x / 4, 4) - 0.5) *
+      2.7 *
+      smoothStep((Math.abs(x + 13) - 2) / 3);
+  const bank = (x, z) => {
+    const rough = (noise(width, x / 1.7, z / 1.7) - 0.5) * 0.56;
+    const lake = Math.hypot((x - 9) * 0.77, z + 4) - 3.45;
+    const channel = brook(z);
+    const tributary =
+      Math.hypot(Math.max(-19 - x, 0, x - channel), z - branch(x)) - 0.97;
+    return Math.min(Math.abs(x - channel) - 1.38, tributary, lake) + rough;
+  };
+  return { brook, branch, bank };
+}
+
+function lots(layer, bank) {
+  const pick = layer("hamlets");
+  const homes = [{ x: -22, z: 20.5, size: 1, cottage: true }];
+  for (const [town, [cx, cz]] of [
+    [-23, 17],
+    [24, 4],
+  ].entries()) {
+    for (
+      let i = 0;
+      i < 30 && homes.filter((h) => h.town === town).length < 3;
+      i++
+    ) {
+      const x = cx + 13 * (pick(3 * i, town) - 0.5),
+        z = cz + 12 * (pick(3 * i + 1, town) - 0.5);
+      if (
+        clearance(x, z) < 4.2 ||
+        bank(x, z) < 4 ||
+        homes.some((h) => Math.hypot(h.x - x, h.z - z) < 5.8)
+      )
+        continue;
+      homes.push({ x, z, size: 0.56 + 0.19 * pick(3 * i + 2, town), town });
+    }
+  }
+  return homes;
+}
+
+export function watershed(seed) {
+  const layer = samples(seed, "wilderness");
+  const relief = layer("foothills"),
+    turf = layer("turf"),
+    ruts = layer("footpaths");
+  const climateAt = climate(layer);
+  const { bank, brook, branch } = rivers(layer);
+  const homes = lots(layer, bank);
+  function doorDistance(x, z) {
+    let d = Infinity;
+    for (const h of homes) {
+      const v = z - h.z,
+        reach = h.cottage ? 4.5 : 3.3;
+      d = Math.min(d, Math.hypot(x - h.x, Math.max(-v, v - reach, 0)));
+    }
+    return d;
+  }
+  function lotDistance(x, z) {
+    let d = Infinity;
+    for (const h of homes)
+      d = Math.min(d, Math.hypot(x - h.x, z - h.z) - 3.3 * h.size);
+    return d;
+  }
+  function elevation(x, z) {
+    const road = trailDistance(x, z),
+      lot = lotDistance(x, z);
+    const rough = noise(relief, x / 1.4, z / 1.4);
+    const hills = noise(relief, x / 5.1, z / 4.2);
+    const amplitude =
+      1.35 + 3.7 * smoothStep((-z - 2) / 13) + 7 * smoothStep((-z - 27) / 8);
+    const rise =
+      amplitude *
+      (0.8 * hills * hills + 0.22 * rough) *
+      smoothStep(Math.min(road - 2, lot) / 3.2);
+    const safeRise = 0.46 + amplitude * smoothStep((clearance(x, z) - 1.9) / 2);
+    const ground = grade(z) + Math.min(rise, safeRise);
+    const shore = bank(x, z);
+    return Math.min(ground, shore * (0.94 + 0.42 * rough));
+  }
+  const field = heightField(
+    { left: -68, right: 66, back: -73, front: 62, step: 0.5 },
+    elevation,
+  );
+  function pigment(x, z, y) {
+    const { color, biome } = climateAt(x, z);
+    const grain = noise(turf, x / 0.72, z / 0.72);
+    const verge = noise(ruts, x / 2, z / 2);
+    const trail = Math.min(trailDistance(x, z), doorDistance(x, z) * 1.5);
+    const path = smoothStep((1.35 + 0.62 * (verge - 0.5) - trail) / 0.82);
+    const gravel = biome === "alpine" ? [0.66, 0.72, 0.79] : [0.81, 0.65, 0.43];
+    const wet = smoothStep((0.32 - y) / 0.29);
+    const stone = [0.61, 0.6, 0.47];
+    const light =
+      (0.74 + grain * 0.31 + verge * 0.18) *
+      (1 - 0.25 * smoothStep((1 - lotDistance(x, z)) / 2));
+    return color.map(
+      (c, k) => mix(mix(c, gravel[k], path), stone[k], wet) * light,
+    );
+  }
+  return {
+    layer,
+    field,
+    pigment,
+    climateAt,
+    brook,
+    branch,
+    bank,
+    homes,
+    lotDistance,
+    doorDistance,
+  };
+}

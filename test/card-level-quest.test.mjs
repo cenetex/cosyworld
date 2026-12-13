@@ -4,6 +4,7 @@ import { questTerms } from "../v2/card-game/want.mjs";
 import { assistOffers, levelQuest } from "../v2/card-game/world/level-quest.mjs";
 import { arcanaLevel, MAX_QUESTS, STARTER } from "../v2/card-game/world/arcana-record.mjs";
 import { bodiesAt } from "../v2/card-game/world/resident-life.mjs";
+import { nearestRoute } from "../v2/card-game/world/routing.mjs";
 import { act, reload } from "./helpers/play.mjs";
 import "./helpers/still-cast.mjs";
 
@@ -22,6 +23,22 @@ const walk = (s, target) => act(s, { kind: "move", target, item: null });
 const station = "station";
 
 describe("one level quest per traveler", () => {
+  it("picks rest stops by distance then preference, even when the exits are reversed", () => {
+    const state = atPond();
+    const paths = { pond: ["east", "west"], east: ["far"], west: ["pond"] };
+    const choose = (...targets) => nearestRoute(state, "pond", targets, "vale",
+      (world, place, actor) => {
+        expect(world.actors[actor].place).toBe(place);
+        return paths[place] ?? [];
+      });
+    expect(choose("far", "west", "east")).toEqual(["pond", "west"]);
+    expect(choose("far", "east", "west")).toEqual(["pond", "east"]);
+    expect(choose("far")).toEqual(["pond", "east", "far"]);
+    expect(choose("far", "pond")).toEqual(["pond"]);
+    expect(choose("unreachable")).toBeUndefined();
+    expect(state.actors.vale.place).toBe("pond");
+  });
+
   it("counts the selected assist", () => {
     const s = atPond();
     expect(levelQuest(s)).toMatchObject({ level: 3, locked: true, seals: 0, required: 3 });
@@ -107,7 +124,8 @@ describe("one level quest per traveler", () => {
     };
     const open = reload(walk(reload(legacy), station));
     expect(arcanaLevel(open, "vale")).toBe(1);
-    expect(levelQuest(open)).toMatchObject({ level: 2, pendingRest: true, atGoal: false, locked: false, seals: 1 });
+    // The Empty station is itself a sanctuary, so the rest may happen here.
+    expect(levelQuest(open)).toMatchObject({ level: 2, pendingRest: true, atGoal: true, locked: false, seals: 1 });
     expect(assistOffers(open)).toEqual([]);
     const away = reload(act(open, "wait"));
     expect(arcanaLevel(away, "vale")).toBe(1);
@@ -151,9 +169,11 @@ describe("one level quest per traveler", () => {
     s.sharedVersion = 1;
     const a = s.actors.vale;
     a.levelQuest = { level: 3, since: 0, earned: [], target: "attic", pendingRest: true };
-    const camp = reload(walk(s, station));
-    expect(levelQuest(camp)).toMatchObject({ pendingRest: true, atGoal: false, root: { target: "attic" } });
-    camp.actors.vale.sleeping = { since: camp.turn, place: station, present: bodiesAt(camp, station) };
+    // Camp behind the station, which is no sanctuary.
+    const away = "behind-station";
+    const camp = reload(walk(walk(s, station), away));
+    expect(levelQuest(camp)).toMatchObject({ pendingRest: true, atGoal: false, root: { target: station } });
+    camp.actors.vale.sleeping = { since: camp.turn, place: away, present: bodiesAt(camp, away) };
     const continued = act(camp, { sleep: true });
     expect(continued.actors.vale.sleeping?.since).toBe(camp.turn);
     expect(continued.actors.vale.arcana.questCount).toBe(5);
@@ -205,7 +225,8 @@ describe("one level quest per traveler", () => {
     expect(levelQuest(open)).toMatchObject({ locked: false, seals: 20 });
     const camp = reload(act(open, "wait"));
     expect(camp.actors.vale.arcana.questCount).toBe(MAX_QUESTS - 1);
-    expect(levelQuest(camp)).toMatchObject({ pendingRest: true, atGoal: false });
+    // The Empty station is itself a sanctuary, so the rest may happen here.
+    expect(levelQuest(camp)).toMatchObject({ pendingRest: true, atGoal: true });
     camp.actors.vale.place = "attic";
     camp.actors.vale.visited.push("attic");
     const waited = act(camp, "wait");

@@ -1,3 +1,5 @@
+import { showChange } from "./ismene-scene.mjs";
+import { travelMs } from "./shore-route.mjs";
 import { createCombatView } from "./combat-view.mjs";
 import { settle } from "./figure-settle.mjs";
 import { count } from "./metrics.mjs";
@@ -40,6 +42,7 @@ export function createCombatTravel({
   getTrip,
   clearSwapFrom,
   clearRenderedCast,
+  uncover,
 }) {
   // Standoff beats play over the scene the player saw before the play. The new
   // world is drawn only after the last beat (and any loss screen) is done.
@@ -135,7 +138,64 @@ export function createCombatTravel({
     TRAVEL_WAIT = 4000;
   let travelShown = Promise.resolve(),
     revealTravel = () => {};
+  let changing;
+  async function finishEscort(escort, signal) {
+    let timer;
+    let resolve;
+    const promise = new Promise(done => { resolve = done; });
+    const detail = { ...escort, finish: resolve };
+    stage.dispatchEvent(new CustomEvent("shore-escort", { detail }));
+    if (!detail.cancel) return;
+    document.body.dataset.handAway = "true";
+    const stop = () => {
+      detail.cancel();
+      delete document.body.dataset.handAway;
+      resolve();
+    };
+    try {
+      signal.addEventListener("abort", stop, { once: true });
+      timer = setTimeout(stop, travelMs + 300);
+      await promise;
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", stop);
+    }
+  }
+  async function presentChange(change, landed) {
+    const mine = bumpTrip();
+    changing = new AbortController();
+    travelShown = new Promise(resolve => { revealTravel = resolve; });
+    setCovering(true);
+    syncHandDrop();
+    try {
+      if (change.escort && !reducedMotion.matches) {
+        await finishEscort(change.escort, changing.signal);
+        if (mine !== getTrip()) return;
+      }
+      stage.setAttribute("data-transforming", "");
+      uncover(change.seer, { batch: true, fade: false });
+      await showChange(change, backdrop, reducedMotion, sfx, changing.signal);
+    } catch (error) {
+      console.warn("Could not present the transformation", error);
+    } finally {
+      if (mine === getTrip()) {
+        stage.removeAttribute("data-transforming");
+        changing = null;
+        setCovering(false);
+        revealTravel();
+        if (change.escort) delete document.body.dataset.handAway;
+        landed();
+        if (change.escort && stage.dataset.shore && !reducedMotion.matches)
+          stage.animate([{ opacity: 0 }, { opacity: 1 }], {
+            delay: 80, duration: 320, fill: "backwards",
+          });
+      }
+    }
+  }
   function cancelTravel() {
+    changing?.abort();
+    changing = null;
+    stage.removeAttribute("data-transforming");
     endCombat();
     bumpTrip();
     clearSwapFrom();
@@ -174,6 +234,8 @@ export function createCombatTravel({
   // loss screen said where the player comes to.
   async function travel(place, arrive, landed, lost = false) {
     count("travel");
+    travelVeil.toggleAttribute("data-shore-walk", !lost && !sightKey() &&
+      stage.dataset.shoreTarget === place && !!stage.dataset.shore);
     travelVeil.classList.toggle("waking", lost);
     travelName.textContent = sightKey() ? "Unknown path" : nameOf(place);
     if (reducedMotion.matches) {
@@ -186,6 +248,8 @@ export function createCombatTravel({
       revealTravel = resolve;
     });
     departHand();
+    const crossingShore = travelVeil.hasAttribute("data-shore-walk");
+    if (crossingShore) document.body.dataset.handAway = "true";
     setCovering(true);
     syncHandDrop();
     travelVeil.classList.add("travelling");
@@ -195,18 +259,20 @@ export function createCombatTravel({
     if (mine !== getTrip()) return;
     setCovering(false);
     arrive();
+    const crossing = stage.hasAttribute("data-shore-walking") ? travelMs : 0;
     const images = [
       backdrop,
       ...stage.querySelectorAll(".stage-figure, #cast img"),
     ];
     await Promise.race([
       Promise.all([
-        new Promise((done) => setTimeout(done, TRAVEL_HOLD)),
+        new Promise((done) => setTimeout(done, crossing || TRAVEL_HOLD)),
         ...images.map((img) => img.decode().catch(() => {})),
       ]),
-      new Promise((done) => setTimeout(done, TRAVEL_WAIT)),
+      new Promise((done) => setTimeout(done, Math.max(TRAVEL_WAIT, crossing + 250))),
     ]);
     if (mine !== getTrip()) return;
+    if (crossingShore) delete document.body.dataset.handAway;
     travelVeil.classList.remove("travelling");
     await Promise.allSettled(travelVeil.getAnimations().map((a) => a.finished));
     if (mine !== getTrip()) return;
@@ -251,6 +317,7 @@ export function createCombatTravel({
     getTravelShown: () => travelShown,
     endCombat,
     presentCombat,
+    presentChange,
     cancelTravel,
     travel,
     showItemView,

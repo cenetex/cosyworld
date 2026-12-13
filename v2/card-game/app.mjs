@@ -8,6 +8,7 @@ import { createStageView } from "./stage-view.mjs";
 import { createBlindView, unknownSight } from "./blind-view.mjs";
 import { createDialogueStack } from "./dialogue-stack.mjs";
 import { createSharedTable } from "./shared-table.mjs";
+import { witnessedChange } from "./ismene-scene.mjs";
 import { createCombatTravel } from "./combat-travel.mjs";
 import { CARD_BACK, createHandCards, handCardBack, stackEdges } from "./hand-cards.mjs";
 import { createActionPanel } from "./action-panel.mjs";
@@ -454,8 +455,7 @@ const cardIsCovered = (id) => {
 const unseenCards = () =>
   availableCards(world).filter((id) => !encountered.has(id) && !unmet(world, id));
 const cardIsClosed = (id) => cardIsCovered(id) || isLockedBox(world, id);
-const handCard = (id) =>
-  $("hand").querySelector(`.card[data-card="${id}"], .card[data-quest-id="${id}"]`);
+const handCard = (id) => $("hand").querySelector(`.card[data-card="${id}"], .card[data-quest-id="${id}"]`);
 const cardBack = (id) => handCardBack(world, id);
 const rawName = (id) => fateName(fateCardOf(world, id)?.fate) ?? elysiumPortrait.name(id) ?? solarForm(world, id)?.name ?? nameOf(id);
 const { sightKind, sightText, sightKey } = createBlindView(() => world, rawName);
@@ -1430,6 +1430,10 @@ function worldStuck() {
     rest && attemptPlay(() => play(world, rest, world.revision), saveCodec).fault,
   );
 }
+function changeAtTable(before, after) {
+  if (reviewing || sleepView.sleeper || sightKey()) return null;
+  return witnessedChange(before, after, cardIsCovered);
+}
 function performAction(action, revision) {
   if (saveBlocked || sharedSession) return;
   if (revision !== world.revision) {
@@ -1481,6 +1485,7 @@ function performAction(action, revision) {
     viewer: currentActor(world),
     place: from,
   });
+  const change = changeAtTable(world, result.state);
   world = result.state;
   rememberWait(action, selected.join("+"));
   music.setRadio(radioAudible(world, currentActor(world)));
@@ -1499,23 +1504,14 @@ function performAction(action, revision) {
   lastPlayAt = performance.now();
   keepHeldSelection(heldBefore, action);
   lineSeq = null;
-  save();
+  const saved = save();
   const land = (done = () => {}) => {
     const place = world.actors[currentActor(world)].place;
-    if (place !== from)
-      travel(
-        place,
-        render,
-        () => {
-          render();
-          done();
-        },
-        beats.some((beat) => beat.kind === "defeat" && beat.viewerLost),
-      );
-    else {
-      render();
-      done();
-    }
+    const landed = () => { render(); done(); };
+    if (saved && change) presentChange(change, landed);
+    else if (place !== from)
+      travel(place, render, landed, beats.some(beat => beat.kind === "defeat" && beat.viewerLost));
+    else landed();
     queueDiscoveries();
   };
   if (beats.length) presentCombat(beats, land);
@@ -1561,6 +1557,7 @@ const {
   hasCombatRelease,
   getTravelShown,
   presentCombat,
+  presentChange,
   cancelTravel,
   travel,
   showItemView,
@@ -1602,6 +1599,7 @@ const {
   getTrip: () => trip,
   clearSwapFrom: () => { swapFrom = null; },
   clearRenderedCast: () => stageView.clearRenderedCast(),
+  uncover,
 });
 function queueDiscoveries() {
   const version = trip;
@@ -1815,6 +1813,7 @@ stageView = createStageView({
   releaseImages: (root) => dialogueStack.releaseImages(root),
   getWorld: () => world,
   getTrip: () => trip,
+  getSelected: () => selected,
   getTravelShown,
   getFeaturedRoomItem: () => featuredRoomItem,
   getListenerCardHeld: () => listenerCardHeld,
@@ -1950,7 +1949,7 @@ sharedTable = createSharedTable({
   restoreHandFocus,
   cancelTravel,
   travel,
-  presentCombat,
+  presentCombat, presentChange, changeAtTable,
   queueDiscoveries,
   showActionBeat,
   clearActionBeat,
@@ -2347,9 +2346,9 @@ function renderTable() {
     }
     if (animate) followQuests($("hand"));
   }
-  // After a loss the new hand is dealt in as the black lifts; the old one
-  // never shows again.
-  if (document.body.dataset.handAway && !covering) {
+  // Deal after a blackout. A shore crossing returns the existing hand itself.
+  if (document.body.dataset.handAway && !covering && !$("stage").dataset.shoreMeeting &&
+      !$("travel").matches(".travelling[data-shore-walk]")) {
     delete document.body.dataset.handAway;
     dealHand();
   }

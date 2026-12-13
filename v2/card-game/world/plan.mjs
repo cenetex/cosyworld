@@ -10,6 +10,8 @@ import {
   humanPresent,
 } from "../human-cast.mjs";
 import { resentment, valueOf } from "../motives.mjs";
+import { toldWant } from "../talk-quest.mjs";
+import { hostile } from "./factions.mjs";
 import { firstLoafIntent } from "./first-loaf.mjs";
 import { nextStop } from "./shared-walk.mjs";
 import { grievancePlay } from "./grievance-response.mjs";
@@ -70,7 +72,7 @@ import {
 import { things } from "./catalog.mjs";
 import { hasSpace as hasItemSpace, itemPlace, rootHolder } from "./items.mjs";
 import { exits } from "./geography.mjs";
-import { lampNeeded } from "./trail-light.mjs";
+import { lampBurns } from "./trail-light.mjs";
 import {
   homeRoute,
   routeBetween as routeBetweenIn,
@@ -82,7 +84,7 @@ import { isDoomCard } from "./prophecy.mjs";
 import { OFFICES, heldCrown } from "./office-authority.mjs";
 import { claimsOffice, crownCarried, crownWant } from "./office.mjs";
 import { bringLeg } from "./escort.mjs";
-import { expects, nearbyWantedItem, needed, priorRefusal } from "./social.mjs";
+import { expects, nearbyWantedItem, needed, priorRefusal, willingToGive } from "./social.mjs";
 import { fightersOf, outranks, standoffFor } from "./standoffs.mjs";
 import { wildFoe as wildFoeOf } from "./wilderness.mjs";
 import {
@@ -92,6 +94,7 @@ import {
 } from "./legal-actions.mjs";
 import {
   getPlanRanker,
+  idleRankerFor,
   rankAction,
   rankerFor,
   recordRankerTelemetry,
@@ -284,6 +287,14 @@ function readPlan(s, actor, canExecute) {
   if (awayAvatar(s, actor) && !standoffFor(s, actor)) return awayPlan(s, actor);
   const actions = plannedActions(s, actor);
   const selected = wantPlan(s, actor, actions);
+  const canHandoff = !controlledByHuman(s, actor) && !awayAvatar(s, actor) && !standoffFor(s, actor) &&
+    !(s.peaceUntil[actor] > s.turn);
+  const optInHandoff = social && hook.socialHandoff === true && !hook.shadow &&
+    (!hook.filter || hook.filter(s, actor)) && ["wait", "move"].includes(selected.action.kind);
+  const liveIdleHandoff = !officeWant && selected.action.kind === "wait" && !selected.action.sleep;
+  const handoff = canHandoff && (optInHandoff || liveIdleHandoff) &&
+    optionalHandoff(s, actor, actions, canExecute, !optInHandoff);
+  if (handoff) return { action: handoff };
   if (levelReturnHome(s, actor)) return selected;
   if (s.motives?.grievances[actor]?.length && !standoffFor(s, actor)) {
     const reply = grievancePlay(s, actor, selected.action, actions);
@@ -300,6 +311,14 @@ function readPlan(s, actor, canExecute) {
     officeWant?.step?.verb === "give" && matchesWantedItem(officeWant, selected.action.item) &&
     selected.action.target === officeWant.step.to;
   if (delivering && !hook.shadow) return selected;
+  const idleWeights = !officeWant && selected.action.kind === "wait" && !selected.action.sleep &&
+    !controlledByHuman(s, actor) && !awayAvatar(s, actor) && !standoffFor(s, actor) &&
+    !(s.peaceUntil[actor] > s.turn) && !dwelling(s, actor) && !resting(s, actor) && !walksHome(s, actor)
+    ? idleRankerFor(s, actor) : null;
+  if (idleWeights) {
+    const idlePick = rankIdleAction(s, actor, actions, idleWeights, canExecute);
+    if (idlePick) return { action: idlePick };
+  }
   const spare = (a) => !["trade", "give"].includes(a.kind) ||
     (!needed(s, actor, a.item) && !keepReason(s, actor, a.item) &&
       !heldCrown(s, actor, a.item) && !crownCarried(s, actor, a.item));
@@ -327,6 +346,56 @@ function readPlan(s, actor, canExecute) {
     } : null,
     canExecute,
   );
+}
+function rankIdleAction(s, actor, actions, weights, canExecute) {
+  const canRoam = (travels(actor, s) || wanders(s, actor)) && !keepsHome(s, actor);
+  const actorHome = homeOf(actor, s);
+  const roams = wanders(s, actor);
+  const stays = held(s, actor);
+  const acts = actions.filter((a) => {
+    if (canExecute && !canExecute(a)) return false;
+    if (["accept", "threaten", "attack", "guard", "intercept"].includes(a.kind)) return false;
+    if (a.kind === "wait" && (a.sleep || a.guards)) return false;
+    if (priorRefusal(s, actor, a)) return false;
+    if (a.kind === "talk" && (controlledByHuman(s, a.target) || s.actors[a.target]?.sleeping || s.turn - s.actors[actor].lastTalk < 1)) return false;
+    if (["drop", "give", "trade"].includes(a.kind) && (keepReason(s, actor, a.item) ||
+        heldCrown(s, actor, a.item) || crownCarried(s, actor, a.item))) return false;
+    if (a.kind === "drop" && (a.quest !== undefined || a.tarot !== undefined)) return false;
+    if (a.kind === "ask" && (heldCrown(s, a.target, a.item) || crownCarried(s, a.target, a.item))) return false;
+    if (a.kind === "trade" && (heldCrown(s, s.items[a.receive]?.holder, a.receive) || crownCarried(s, s.items[a.receive]?.holder, a.receive))) return false;
+    if (a.item && (!entityActive(s, a.item) || isProtectedItem(s, a.item))) return false;
+    if (a.receive && (!entityActive(s, a.receive) || isProtectedItem(s, a.receive))) return false;
+    if (a.kind === "accompany") {
+      const dest = a.destination, target = a.target;
+      if (stays || !canRoam || escortBlocksMove(s, actor, dest) || (roams && !inRange(s, actor, dest))) return false;
+      if (target && !controlledByHuman(s, target) && !awayAvatar(s, target)) {
+        if (!((travels(target, s) || wanders(s, target)) && !keepsHome(s, target))) return false;
+        if (wanders(s, target) && !inRange(s, target, dest)) return false;
+      }
+    }
+    if (a.kind === "move" && (stays || (a.target !== actorHome &&
+      (!canRoam || escortBlocksMove(s, actor, a.target) ||
+        (roams && (!inRange(s, actor, a.target) || (Number.isFinite(rangeOf(s, actor)) && transportPlace(a.target)))))))) return false;
+    return true;
+  });
+  return acts.length > 1 ? rankAction(s, actor, acts, weights, recordRankerTelemetry) : null;
+}
+function optionalHandoff(s, actor, actions, canExecute, requireWilling = false) {
+  const recent = (s.log || []).filter((e) => e.kind === "action" && e.accepted === true && s.turn - e.turn <= 12);
+  return actions.find((a) => {
+    if (a.kind !== "give" || !a.item || !a.target || (canExecute && !canExecute(a))) return false;
+    if (priorRefusal(s, actor, a) || needed(s, actor, a.item) || keepReason(s, actor, a.item) ||
+        heldCrown(s, actor, a.item) || crownCarried(s, actor, a.item) || isProtectedItem(s, a.item) ||
+        hostile(s, actor, a.target) || resentment(s, actor, a.target) || !toldWant(s, actor, a.target)) return false;
+    if (requireWilling && !willingToGive(s, actor, a.item, a.target)) return false;
+    const tw = s.actors[a.target]?.want;
+    if (tw?.kind !== "item" || !matchesWantedItem(tw, a.item) || !expects(s, a)) return false;
+    return !recent.some((e) =>
+      (e.verb === "give" && e.actorId === a.target && e.targetId === actor && e.itemId === a.item) ||
+      (e.verb === "ask" && e.actorId === actor && e.targetId === a.target && e.itemId === a.item) ||
+      (e.verb === "trade" && ((e.actorId === actor && e.targetId === a.target && e.receiveId === a.item) ||
+        (e.actorId === a.target && e.targetId === actor && e.itemId === a.item))));
+  }) || null;
 }
 function optionalTrip(s, actor, want, actions) {
   const to = want.step.at;
@@ -615,7 +684,7 @@ function wantPlan(s, actor, acts = plannedActions(s, actor)) {
     const fix = cover ? find("take", (a) => a.item === cover) : null;
     if (fix) return { action: fix };
     if (item === "lamp" && want.lit && !s.items.lamp.lit && s.items.lamp.fuelRooms > 0) {
-      const dark = acts.find(a => a.kind === "move" && lampNeeded(s, a.target));
+      const dark = acts.find(a => a.kind === "move" && lampBurns(s, a.target));
       if (dark) return go(dark.target);
     }
     return idle();

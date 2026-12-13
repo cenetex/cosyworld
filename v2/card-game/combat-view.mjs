@@ -89,13 +89,13 @@ export function renderStandingResolve(cast, world, locationId) {
     const value = standing.get(figure.dataset.avatar);
     const bar = figure.querySelector(":scope > .combat-pips");
     if (value === undefined) bar?.remove();
-    else
-      setResolve(
-        bar || figure.appendChild(resolveBar()),
-        figure.dataset.avatar,
-        value,
-      );
+    else {
+      const pips = bar || figure.appendChild(resolveBar());
+      pips.toggleAttribute("data-guarding", guarding.has(figure.dataset.avatar));
+      setResolve(pips, figure.dataset.avatar, value);
+    }
   }
+  cast.closest("[data-shore]")?.dispatchEvent(new Event("standoff"));
 }
 
 // One slim resolve bar under a fighter, cut into MAX_RESOLVE parts: a fill
@@ -385,7 +385,8 @@ export function createCombatView({
     const dim = add(stage, document.createElement("div"));
     dim.className = "combat-dim";
     const scene = [
-      stage.querySelector("#backdrop:not([hidden])"),
+      stage.querySelector("#shore-canvas:not([hidden])") ??
+        stage.querySelector("#backdrop:not([hidden])"),
       stage.querySelector("#stage-figures"),
       stage.querySelector("#cast"),
       stage.querySelector("#floor-items"),
@@ -394,7 +395,7 @@ export function createCombatView({
     // Phones already step from the close-up into a wider two-shot, so a
     // push-in would fight that move and crowd the fighters off the edges.
     // The fighters push in further than the painting, which falls back.
-    const zoom = !phone();
+    const zoom = !phone() && !stage.hasAttribute("data-shore-company");
     const depth = (el) => (el.id === "cast" ? 1.08 : 1.03);
     cut = { dim, scene, zoom, depth };
     if (reduced()) {
@@ -448,10 +449,11 @@ export function createCombatView({
     const a = attacker.getBoundingClientRect(),
       b = target.getBoundingClientRect();
     const toward = Math.sign(b.x + b.width / 2 - (a.x + a.width / 2)) || 1;
-    const reach = Math.min(
-      90,
-      Math.abs(b.x + b.width / 2 - (a.x + a.width / 2)) * 0.35,
-    );
+    const gap = Math.abs(b.x + b.width / 2 - (a.x + a.width / 2));
+    const rigged = attacker.dataset.shoreModel && target.dataset.shoreModel;
+    const reach = rigged
+      ? Math.max(0, gap - Math.min(a.height, b.height) * 0.32)
+      : Math.min(90, gap * 0.35);
     const total = BEAT_MS.lunge + BEAT_MS.hold + BEAT_MS.back;
     // A short reach or a fighter without strike art jabs; others swipe.
     const source = attacker.querySelector(".portrait-body > img")?.dataset
@@ -462,7 +464,7 @@ export function createCombatView({
       source,
       attacker.dataset.facing,
     );
-    effect(
+    if (!rigged) effect(
       beat.actorId,
       `${armed && reach >= 40 ? "swipe" : "jab"}-${toward > 0 ? "right" : "left"}`,
       total,
@@ -482,7 +484,7 @@ export function createCombatView({
         },
         { translate: "0 0" },
       ],
-      { duration: total, easing: "ease-out" },
+      { duration: total, easing: rigged ? "linear" : "ease-out" },
     );
   };
   const impact = (beat) => {
@@ -638,7 +640,20 @@ export function createCombatView({
     }
   };
   const runner = createBeatRunner({
-    apply,
+    approach(beat, scale) {
+      if (reduced() || !stage.hasAttribute("data-shore-company")) return;
+      const detail = { beat, scale };
+      stage.dispatchEvent(new CustomEvent("shore-approach", { detail }));
+      return detail.duration;
+    },
+    apply(beat, phase, info) {
+      apply(beat, phase, info);
+      if (stage.dataset.shore) {
+        const blend = info.skipped || reduced() ? 0 : info.scale;
+        const detail = { beat, phase, blend, timing: BEAT_MS };
+        stage.dispatchEvent(new CustomEvent("standoff", { detail }));
+      }
+    },
     delay: (ms, done) => {
       const timer = setTimeout(done, ms);
       return { cancel: () => clearTimeout(timer) };
@@ -738,6 +753,7 @@ export function createCombatView({
       cut = null;
       recedeBackdrop(stage, "beats", false, { instant: fainted() });
       delete stage.dataset.combat;
+      if (stage.dataset.shore) stage.dispatchEvent(new Event("standoff"));
       for (const el of stage.querySelectorAll(
         ".combat-aim, .combat-outline, .combat-targeted, .combat-beaten",
       ))

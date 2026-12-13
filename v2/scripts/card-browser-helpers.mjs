@@ -1,6 +1,7 @@
 import { packDefinitions } from "../card-game/pack-registry.mjs";
 import { holdChoice } from "../card-game/world.mjs";
 import { roomFuelFromTurns } from "../card-game/lamp-room-fuel.mjs";
+import { TAP_GUARD_MS } from "../card-game/card-travel.mjs";
 import { TEST_SEED_KEY } from "../card-game/pack-landing.mjs";
 
 export const pinSeed = (page, seed) =>
@@ -91,7 +92,10 @@ export async function pressSetting(page, id, times = 1) {
     await tapCard(page.locator(`#settings-hand [data-setting="${group}"]`));
   }
   if ((await card.getAttribute("aria-pressed")) !== "true") await tapCard(card);
-  for (let i = 0; i < times; i++) await page.locator(`#setting-${id}`).click();
+  for (let i = 0; i < times; i++) {
+    await page.waitForTimeout(TAP_GUARD_MS + 16);
+    await page.locator(`#setting-${id}`).click();
+  }
 }
 export async function closeSettings(page) {
   while (await page.locator("#settings-screen[open]").count())
@@ -167,17 +171,9 @@ export async function revealCard(page, id, { keepSelected = false } = {}) {
   if ((await frame.getAttribute("hidden")) !== null) {
     if (!holder) await fanWays(page, frame);
     else if (!(await fanAvatarStack(page, holder))) {
-      // A pack settled back leaves more cards face up in the fan, so aim at
-      // a spot where the holder is topmost.
+      // One click opens the holder. Retrying a slow click can close it again.
       const owner = await revealCard(page, holder);
-      for (let tries = 0; ; tries++) {
-        try {
-          await owner.click({ position: await visibleSpot(owner), timeout: 3000 });
-          break;
-        } catch (error) {
-          if (tries === 2) throw error;
-        }
-      }
+      await owner.click({ position: await visibleSpot(owner) });
       await fanAvatarStack(page, holder);
     }
   } else if (
@@ -395,6 +391,15 @@ export async function selectCard(
 export function readyActionButton(page, kind) {
   const action = kind ? `[data-action="${kind}"]` : ".card-primary";
   return page.locator(`#card-actions ${action}:not([data-revealing="true"])`);
+}
+export async function playReadyAction(page, kind) {
+  const prompt = page.locator(`#card-actions [data-action="${kind}"]`);
+  await prompt.evaluate((button) => {
+    if (button.dataset.revealing === "true") button.click();
+  });
+  const action = readyActionButton(page, kind);
+  await action.waitFor();
+  await action.click();
 }
 // The opening hand lies lowered as one closed pack: Reveal all turns it,
 // and a card left face down is chosen and revealed by its own button.

@@ -1,0 +1,489 @@
+import { forestHeight, smoothStep as smooth } from "./landscape/surfaces.mjs";
+
+const mix = (a, b, t) => a + (b - a) * t;
+const landing = [-5.42, -1.98];
+
+function position(leg, t) {
+  if (!leg) {
+    const z = mix(7.02, landing[1], t);
+    return [-0.7 - 4.72 * smooth((7.02 - z) / 6.33), z];
+  }
+  if (t < 0.24)
+    return [
+      landing[0] - 0.57 * smooth((t - 0.13) / 0.11),
+      mix(landing[1], 0.48, t / 0.24),
+    ];
+  if (t < 0.6) return [mix(-5.99, -10.03, (t - 0.24) / 0.36), 0.48];
+  return [
+    -10.03 - 0.64 * smooth((t - 0.6) / 0.12),
+    mix(0.48, -4.32, (t - 0.6) / 0.4),
+  ];
+}
+
+function routePoint(leg, u, id) {
+  const [x, z] = position(leg, u);
+  const platform =
+    smooth((-z - 0.23) / 1.73) * (leg ? 1 - smooth(u / 0.22) : 1);
+  const yard = leg ? smooth((-z - 2.06) / 2.22) : 0;
+  if (id === "vale") return [x + 1.57 * platform - 1.07 * yard, z];
+  if (id === "keeper") {
+    const bench = smooth((-z - 0.58) / 1.4) * platform;
+    const lane = leg ? 1.08 * yard : 0.7 * (1 - smooth(u / 0.29));
+    return [x + lane - 2.34 * bench, z - 0.67 * bench];
+  }
+  const corner = leg
+    ? smooth((u - 0.14) / 0.13) * (1 - smooth((u - 0.56) / 0.14))
+    : 0;
+  const lane =
+    1.14 + (leg ? 0 : 0.38 * (1 - smooth(u / 0.26))) - 0.52 * platform;
+  return [x - lane * (1 - corner) * (1 - yard), z + corner * 1.14];
+}
+
+function survey(leg, id) {
+  const points = [];
+  let length = 0;
+  for (let i = 0; i <= 96; i++) {
+    const [x, z] = routePoint(leg, i / 96, id);
+    if (i) length += Math.hypot(x - points[i - 1].x, z - points[i - 1].z);
+    points.push({ x, z, length });
+  }
+  return { points, length };
+}
+
+const heights = { vale: 1.78, moth: 1.69, keeper: 1.97 };
+const maiden = "greek-ismene";
+export function actorHeight(id) {
+  if (Object.hasOwn(heights, id)) return heights[id];
+  if (id === maiden) return 1.7;
+  if (id === "greek-antigone") return 1.66;
+  if (id === "greek-creon" || id.endsWith("-guard")) return 1.84;
+  return 1.74;
+}
+const legs = [0, 1].map((leg) =>
+  Object.fromEntries(Object.keys(heights).map((id) => [id, survey(leg, id)])),
+);
+export const travelMs = 5200;
+export const placement = new WeakMap();
+const residentMarks = new WeakMap();
+
+function path(track, u) {
+  const { length, points } = track;
+  const d = length * Math.max(0, Math.min(1, u));
+  let lo = 0,
+    hi = points.length - 1;
+  while (hi - lo > 1) {
+    const k = (lo + hi) >> 1;
+    if (points[k].length < d) lo = k;
+    else hi = k;
+  }
+  const a = points[lo],
+    b = points[hi];
+  const f = (d - a.length) / (b.length - a.length);
+  return [mix(a.x, b.x, f), mix(a.z, b.z, f)];
+}
+
+export function footfall(leg, u, companion = false) {
+  return mark(companion ? "moth" : "vale", leg, u);
+}
+export function groupClose(w, h, floor) {
+  return smooth((1.29 - w / (h * floor * 1.16)) / 0.67);
+}
+
+export function mark(id, leg, u, close = 0) {
+  const track = legs[leg][id];
+  function lane(t) {
+    const [x, z] = path(track, t);
+    const platform = leg ? 1 - smooth(t / 0.18) : smooth((t - 0.73) / 0.25);
+    const pond = leg ? 0 : 1 - smooth(t / 0.22);
+    const offset = id === "moth" ? 0.19 : id === "keeper" ? -0.19 : 0;
+    const yard = leg ? smooth((t - 0.74) / 0.26) : 0;
+    const side = id === "keeper" ? -0.31 : id === "vale" ? 0.09 : 0;
+    return [
+      x +
+        close * (pond * offset + yard * side - 0.365 * (x + 5.805) * platform),
+      z,
+    ];
+  }
+  const [x, z] = lane(u);
+  const [ax, az] = lane(u - 0.031);
+  const [bx, bz] = lane(u + 0.031);
+  const y = forestHeight(x, z);
+  return {
+    x,
+    y,
+    z,
+    heading: Math.atan2(bx - ax, bz - az),
+    length: track.length,
+  };
+}
+
+export function progress(t, reverse) {
+  const hold = 0.043,
+    ramp = 0.113;
+  const v = Math.max(0, Math.min(t, 1 - t) - hold);
+  const edge = Math.min(1, v / ramp);
+  const distance =
+    (edge ** 3 * (1 - 0.5 * edge) * ramp + Math.max(0, v - ramp)) /
+    (1 - 2 * hold - ramp);
+  return t < 0.5 === reverse ? 1 - distance : distance;
+}
+
+export function shoreFloor(height) {
+  return (
+    0.48 +
+    0.13 * smooth((height - 400) / 190) +
+    0.13 * smooth((height - 590) / 160)
+  );
+}
+
+const cameras = [
+  [-0.24, 1.12, 10.17, -0.025],
+  [-5.76, 1.91, 1.39, 0.022],
+  [-10.39, 1.82, -0.96, 0.009],
+];
+
+export function shoreCamera(position) {
+  const leg = position < 1 ? 0 : 1;
+  const u = Math.min(1, Math.max(0, position - leg));
+  const track = legs[leg].vale;
+  const span = Math.min(0.087, u, 1 - u);
+  const [px, pz] = path(track, u);
+  const [ax, az] = path(track, u - span),
+    [bx, bz] = path(track, u + span);
+  const x = (ax + 2 * px + bx) * 0.25,
+    z = (az + 2 * pz + bz) * 0.25;
+  const a = cameras[leg],
+    b = cameras[leg + 1];
+  const bend = Math.sin(Math.PI * u);
+  return [
+    mix(a[0], b[0], u) + (leg ? 0.36 : 0.68) * bend,
+    mix(a[1], b[1], u) + 0.43 * bend,
+    z +
+      mix(a[2] - track.points[0].z, b[2] - track.points.at(-1).z, u) +
+      bend * 1.43 +
+      (leg ? 1.46 * smooth(u / 0.18) * (1 - smooth((u - 0.25) / 0.35)) : 0),
+    mix(a[3], b[3], u) - bend * 0.15 + bend * (x - mix(a[0], b[0], u)) * 0.071,
+  ];
+}
+
+export function cameraBeat(leg, u) {
+  const open = leg ? 0.055 : 0.075,
+    close = 0.955;
+  const t = Math.min(1, Math.max(0, (u - open) / (close - open)));
+  const edge = Math.min(t, 1 - t),
+    ramp = 0.085;
+  const distance =
+    (edge < ramp ? (edge * edge) / (2 * ramp) : edge - ramp / 2) / (1 - ramp);
+  return t < 0.5 ? distance : 1 - distance;
+}
+
+export function frameCamera(camera, w, h, floor, trip) {
+  const frame = Math.min(1, Math.max(0.55, floor * 1.16)) * h;
+  const narrow = smooth((1.56 - w / frame) / 0.88);
+  if (h < 460)
+    camera = [
+      camera[0],
+      camera[1] - 0.15 * smooth((460 - h) / 70),
+      camera[2],
+      camera[3],
+    ];
+  if (!narrow) return camera;
+  const { leg, u } = trip;
+  const pond = leg ? 0 : 1 - smooth(u / 0.63);
+  const station = leg ? 1 - smooth(u / 0.56) : smooth((u - 0.52) / 0.48);
+  const a = footfall(leg, u),
+    b = footfall(leg, u, true);
+  const x = camera[0] - 0.82 * pond * narrow;
+  const close = groupClose(w, h, floor);
+  const steps = leg ? 1 - smooth(u / 0.18) : smooth((u - 0.78) / 0.22);
+  const yard = leg ? smooth((u - 0.78) / 0.22) : 0;
+  const z =
+    camera[2] +
+    narrow * (0.86 + 2.25 * station - 0.61 * pond) -
+    close * (2.21 * steps + 0.87 * yard);
+  const aim =
+    (a.x + b.x) / 2 -
+    0.74 * station +
+    0.26 * pond -
+    close * (0.1 * pond + 0.21 * yard) +
+    (leg ? 0.535 * smooth((u - 0.62) / 0.38) : 0);
+  const yaw = Math.atan2(aim - x, z - (a.z + b.z) / 2);
+  return [
+    x,
+    camera[1] +
+      narrow * (0.49 + 0.26 * station - 0.3 * pond) -
+      close * (0.39 * steps + 0.36 * yard),
+    z,
+    mix(camera[3], yaw, narrow),
+  ];
+}
+
+export function projectFoot(point, camera, w, h, floor) {
+  const frame = Math.min(1, Math.max(0.55, floor * 1.16)) * h;
+  const portrait = smooth(1.35 - w / frame);
+  const focal = mix(1.02, 0.58, portrait) * frame;
+  const horizon = mix(
+    0.405 - 0.055 * smooth((camera[2] - 8) / 4.42),
+    0.492,
+    portrait,
+  );
+  const yaw = camera[3];
+  const dx = point.x - camera[0],
+    dz = point.z - camera[2];
+  const side = dx * Math.cos(yaw) + dz * Math.sin(yaw);
+  const depth = dx * Math.sin(yaw) - dz * Math.cos(yaw);
+  const x = side / depth,
+    y = (point.y - camera[1]) / depth;
+  return {
+    left: w * 0.5 + focal * x,
+    top: frame * horizon - focal * y,
+    pixels: focal / depth,
+    projection: [focal / w, focal / h, 1 - (frame / h) * horizon],
+    yaw,
+    ray: [x, y, 1 / depth],
+  };
+}
+
+export function clearRoute(stage) {
+  for (const el of stage.querySelectorAll("[data-grounded]")) {
+    delete el.dataset.traversing;
+    delete el.dataset.offering;
+    delete el.dataset.grounded;
+    delete el.dataset.shoreExtra;
+    for (const key of ["x", "y", "scale", "depth", "presence"])
+      el.style.removeProperty("--foot-" + key);
+    placement.delete(el);
+    residentMarks.delete(el);
+  }
+}
+
+export function advance(state, trip, camera, floor, t, rect, cast) {
+  const { width, height, left, top } = rect;
+  const area = cast.getBoundingClientRect();
+  const x0 = area.left + area.width * 0.5 - left,
+    y0 = area.top - top;
+  const at = state.site;
+  const moving = trip && t < 1;
+  const guests = [...cast.children].filter(
+    el => el.dataset.avatar && !Object.hasOwn(heights, el.dataset.avatar),
+  );
+  if (guests.length) {
+    const rest = state.region.camera(at, width, height, floor);
+    const home = state.region.mark("vale", at.leg, at.u);
+    const locals = guests.filter(el => !el.dataset.removing);
+    const seats = Math.max(locals.length, 1);
+    const span = .57 * width;
+    const base = projectFoot(home, rest, width, height, floor);
+    const heightM = Math.min(1.78, 2.1 * span / seats / base.pixels);
+    for (const figure of guests) {
+      const i = locals.indexOf(figure);
+      if (i >= 0 && !trip?.finish) {
+        const offset = (.95 * width - span + (i + .5) * span / seats - base.left) / base.pixels;
+        residentMarks.set(figure, {
+          x: home.x + offset * Math.cos(rest[3]), y: home.y,
+          z: home.z + offset * Math.sin(rest[3]), heightM,
+        });
+      }
+      const mark = residentMarks.get(figure);
+      if (!mark) continue;
+      const foot = projectFoot(mark, camera, width, height, floor);
+      const leaving = figure.hasAttribute("data-shore-leaving") || trip?.finish;
+      const visibility = leaving ? 1 - smooth((t - .1) / .32) :
+        moving ? smooth((t - .54) / .32) : 1;
+      figure.dataset.grounded = figure.dataset.avatar;
+      figure.dataset.shoreExtra = "";
+      figure.style.setProperty("--foot-presence", foot.pixels > 0 ? visibility.toFixed(3) : "0");
+      figure.style.setProperty("--foot-x", (foot.left - x0).toFixed(2) + "px");
+      figure.style.setProperty(
+        "--foot-y",
+        (foot.top - y0 - 0.01 * height).toFixed(2) + "px",
+      );
+      figure.style.setProperty(
+        "--foot-scale",
+        (Math.max(0, mark.heightM * foot.pixels) / (height * 0.52)).toFixed(5),
+      );
+    }
+  }
+  for (const { figure, id, pose } of state.actors) {
+    if (!Object.hasOwn(heights, id)) continue;
+    if (figure.hasAttribute("data-shore-extra")) delete figure.dataset.shoreExtra;
+    const walking =
+      moving &&
+      (id === state.traveler || (trip.from.has(id) && pose === "walk"));
+    const leg = walking ? trip.leg : at.leg;
+    const beat =
+      walking && id !== state.traveler ? Math.max(0, (t - 0.028) / 0.972) : t;
+    const u = walking
+      ? progress(state.region.paths[leg].follow ? t : beat, trip.reverse)
+      : at.u;
+    const point = state.region.mark(
+      id,
+      leg,
+      u,
+      groupClose(width, height, floor),
+    );
+    const target = projectFoot(point, camera, width, height, floor);
+    const metres = heights[id];
+    const scale = (target.pixels * metres) / (height * 0.52 * 0.815);
+    const stride = walking
+      ? smooth(beat / 0.115) * smooth((1 - beat) / 0.1)
+      : 0;
+    const reverse = walking && trip.reverse;
+    const distance = point.length * (reverse ? 1 - u : u);
+    const duration = id === "vale" ? 28 / 24 : 1;
+    const step = id === "moth" ? 0.76 : id === "vale" ? 0.9 : 0.86;
+    const presence = moving && !walking ? smooth((t - 0.69) / 0.18) : 1;
+    placement.set(figure, {
+      presence,
+      time: (duration * distance) / (step * 1.26),
+      turn: point.heading + target.yaw + (reverse ? Math.PI : 0),
+      ray: target.ray,
+      projection: target.projection,
+      point,
+      yaw: target.yaw,
+      metres,
+      feet: placement.get(figure)?.feet,
+      stride,
+      pivot: smooth(beat / 0.088) * smooth((1 - beat) / 0.091),
+      walking,
+    });
+    if (walking && !figure.dataset.traversing) figure.dataset.traversing = id;
+    else if (!walking) delete figure.dataset.traversing;
+    if (!figure.dataset.grounded) figure.dataset.grounded = id;
+    if (moving && !walking)
+      figure.style.setProperty("--foot-presence", presence.toFixed(3));
+    else figure.style.removeProperty("--foot-presence");
+    figure.style.setProperty("--foot-x", (target.left - x0).toFixed(2) + "px");
+    figure.style.setProperty("--foot-y", (target.top - y0).toFixed(2) + "px");
+    figure.style.setProperty("--foot-scale", scale.toFixed(5));
+    figure.style.setProperty(
+      "--foot-depth",
+      String(Math.round(100 * target.ray[2])),
+    );
+  }
+}
+
+export function castLights(values, state, combat, crowd) {
+  values.fill(0);
+  crowd?.fill(0);
+  if (combat) return values;
+  let index = 0;
+  for (const { figure, id, lamp, lit, leaving } of state.actors) {
+    const pose = placement.get(figure);
+    if (
+      !pose ||
+      !figure.dataset.shoreModel ||
+      pose.presence < 0.5 ||
+      (!leaving && figure.getAttribute("aria-hidden") === "true") ||
+      figure.classList.contains("entering")
+    )
+      continue;
+    const { point, metres, wick, feet } = pose;
+    const slot = state.company ? index++ : id === "vale" ? 0 : id === "moth" ? 1 : 2;
+    const body = [point.x, point.y, point.z, metres];
+    if (slot < 3) {
+      values.set(body, slot * 4);
+      if (feet) values.set(feet, 16 + slot * 8);
+    } else if (crowd && slot < 6) {
+      crowd.set(body, (slot - 3) * 12);
+      if (feet) crowd.set(feet, (slot - 3) * 12 + 4);
+    }
+    if (state.lamp && lamp && lit && wick) values.set([...wick, 1], 12);
+  }
+  return values;
+}
+
+export function trailRoutes(paths) {
+  const tracks = paths.map(({ points }) => {
+    if (
+      !points ||
+      points.length < 2 ||
+      points.some(
+        (p, i) =>
+          p.length !== 3 ||
+          !p.every(Number.isFinite) ||
+          (i && p.every((v, k) => v === points[i - 1][k])),
+      )
+    )
+      throw Error("Invalid terrain trail");
+    let length = 0;
+    const nodes = points.map(([x, y, z], i) => {
+      if (i)
+        length += Math.hypot(
+          x - points[i - 1][0],
+          y - points[i - 1][1],
+          z - points[i - 1][2],
+        );
+      return { x, y, z, length };
+    });
+    return { points: nodes, length };
+  });
+  const position = (leg, u) => {
+    const track = tracks[leg],
+      d = track.length * Math.min(1, Math.max(0, u));
+    const n = track.points;
+    let k = 1;
+    while (k + 1 < n.length && n[k].length < d) k++;
+    const a = n[k - 1],
+      b = n[k],
+      t = (d - a.length) / (b.length - a.length);
+    return { x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), z: mix(a.z, b.z, t) };
+  };
+  function mark(id, leg, u, close = 0) {
+    const p = position(leg, u);
+    const a = position(leg, u - 0.05),
+      b = position(leg, u + 0.05);
+    const offset =
+      (id === "vale" ? 0 : id === "moth" ? -1 : 1) * (1.29 - 0.43 * close);
+    return {
+      ...p,
+      x: p.x + offset,
+      length: tracks[leg].length,
+      heading: Math.atan2(b.x - a.x, b.z - a.z),
+    };
+  }
+  function camera({ leg, u }, w, h, floor) {
+    const close = groupClose(w, h, floor);
+    const p = position(leg, u);
+    const bend = Math.sin(Math.PI * u);
+    const [side, rise, reach] = paths[leg].eye ?? [0.75, 1.26, 3.7];
+    let offset = side * (1 - 0.8 * close);
+    const depart = paths[leg].departureX;
+    if (depart != null) {
+      const lens = projectFoot(
+        p,
+        [p.x, p.y + rise, p.z + reach, 0],
+        w,
+        h,
+        floor,
+      );
+      offset = mix(
+        ((0.5 - depart) * w) / lens.pixels,
+        offset,
+        smooth(u / 0.46),
+      );
+    }
+    const arrive = paths[leg].arrivalX;
+    if (arrive != null) {
+      const lens = projectFoot(
+        p,
+        [p.x, p.y + rise, p.z + reach, 0],
+        w,
+        h,
+        floor,
+      );
+      offset = mix(
+        offset,
+        ((0.5 - arrive) * w) / lens.pixels,
+        smooth((u - 0.54) / 0.46),
+      );
+    }
+    return [
+      p.x + offset,
+      p.y + rise + 0.25 * bend,
+      p.z + reach + 1.17 * bend,
+      0,
+    ];
+  }
+  return { mark, camera };
+}

@@ -50,6 +50,8 @@ def materials(pattern, body, parts, hair_count, recipe, tags):
         end = start + len(positions)
         if index in tags.get("fabric", {}):
             flow[start:end, 3] = -tags["fabric"][index]
+        if index in tags.get("hem", {}):
+            flow[start:end, 2] = tags["hem"][index]
         if index in tags.get("apron", ()):
             flow[start:end, 2] = 1
         start = end

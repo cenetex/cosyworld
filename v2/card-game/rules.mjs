@@ -62,6 +62,7 @@ export {
   MAX_WILDERNESS_DEPTH,
   activeExpedition,
   currentExpeditionLayer,
+  expeditionLocksExits,
   isWildernessRoom,
   journeyWays,
   wildernessSpread,
@@ -180,7 +181,7 @@ export {
 } from "./pack-rules.mjs";
 export { laneProblems } from "./pack-schema.mjs";
 export { isForm } from "./pack-schema-forms.mjs";
-export { RARITY_WEIGHTS, validSeed } from "./pack-specials.mjs";
+export { RARITY_WEIGHTS, seedHash, validSeed } from "./pack-specials.mjs";
 export { groupOn, packToggleBlock } from "./pack-toggle.mjs";
 export { transportScenery } from "./pack-transport.mjs";
 export { owedPondLamp } from "./pond-lamp-loan.mjs";
@@ -290,6 +291,7 @@ export {
   liveItemLevel,
 } from "./world/gems.mjs";
 export { rollDepthLoot } from "./world/loot.mjs";
+export { restPlace } from "./world/wild-sanctuaries.mjs";
 export { scatterWildernessLoot } from "./world/wilderness.mjs";
 export { hasResidentTrust } from "./world/assist-offers.mjs";
 export { assistOffers, assistOffer, levelQuest } from "./world/level-quest.mjs";

@@ -5,6 +5,7 @@
 // may cross into other packs. The allow-list is the whole list of who stays put
 // and why.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { setImmediate as yieldToRunner } from "node:timers/promises";
 import {
   createWorld,
   decodeSave,
@@ -270,7 +271,7 @@ const DAY = 48;
 
 describe("roaming residents walk on their wants and sleep where they stay", () => {
   for (const [id, scenario] of Object.entries(FREED))
-    it(`${id} walks out on a want and sleeps where it stays`, () => {
+    it(`${id} walks out on a want and sleeps where it stays`, async () => {
       let s = worlds[scenario]();
       const home = homeOf(id, s);
       s.actors.vale.place = "station";
@@ -309,6 +310,7 @@ describe("roaming residents walk on their wants and sleep where they stay", () =
       let slept = 0,
         strayAsleep = 0;
       for (let i = 0; i < 3 * DAY; i++) {
+        if (i % DAY === 0) await yieldToRunner();
         const wait = legalActions(s).find(
           (a) => a.kind === "wait" && !a.sleep && !a.guards,
         );

@@ -1,6 +1,8 @@
 import coreLocations from "./assets/staging/core.json" with { type: "json" };
 import greekLocations from "./assets/staging/greek.json" with { type: "json" };
 import worldLocations from "./assets/staging/worlds.json" with { type: "json" };
+import { inkRegion } from "./greek-stage-policy.mjs";
+import { greekStage } from "./greek-stage.mjs";
 import { transformPortrait } from "./card-level-up.mjs";
 import { renderStandingResolve } from "./combat-view.mjs";
 import { renderCoordinateReadout } from "./coordinate-view.mjs";
@@ -14,7 +16,7 @@ import { pipStagePose, renderPipStagePose } from "./pip-paperdoll.mjs";
 import { createPreferredLocationsView } from "./preferred-locations-view.mjs";
 import { crossedPortraitTier } from "./rarity-portraits.mjs";
 import { cardLevel } from "./rarity.mjs";
-import { LISTENER, currentActor, fateTraits, heldItem, nameOf, nightTrailDarkness, placeLightSource, placeText } from "./rules.mjs";
+import { LISTENER, currentActor, fateTraits, heldItem, nameOf, nightTrailDarkness, packOf, placeLightSource, placeText } from "./rules.mjs";
 import { lampLitHere, listenerInDream, placeTierPainting, sceneStaging, stageOf, visibleStageCast } from "./scene.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { createStageGestures } from "./stage-gestures.mjs";
@@ -33,7 +35,7 @@ import {
   fadeLayer,
   hauntScene,
 } from "./transitions.mjs";
-import { renderDepth } from "./depth-parallax-view.mjs";
+import { createShoreView } from "./shore-view.mjs";
 import { renderWeather } from "./weather-view.mjs";
 
 export function createStageView({
@@ -58,6 +60,7 @@ export function createStageView({
   releaseImages,
   getWorld,
   getTrip,
+  getSelected,
   getTravelShown,
   getFeaturedRoomItem,
   getListenerCardHeld,
@@ -69,7 +72,11 @@ export function createStageView({
   cardArt,
   placeHere,
 }) {
+  const shore = createShoreView({
+    stage, cast, backdrop, reducedMotion, cardIsCovered, cardIsClosed, getSelected, dropFigure,
+  });
   const gestures = createStageGestures(cast, reducedMotion, cardIsClosed);
+  const showGreekCast = greekStage(stage, reducedMotion);
   let renderedCast = "";
   const shownStageLevels = new Map();
   const showPreferredLocations = createPreferredLocationsView(
@@ -122,6 +129,14 @@ export function createStageView({
     if (exits.has(figure) || figure.dataset.settling) return;
     if (remove) figure.dataset.removing = "true";
     figure.setAttribute("aria-hidden", "true");
+    if (remove && (figure.hasAttribute("data-shore-extra") &&
+        travelVeil.matches(".travelling[data-shore-walk]") ||
+        stage.hasAttribute("data-shore-company") && figure.dataset.shoreModel &&
+        !cardIsCovered(figure.dataset.avatar)) && !reducedMotion.matches &&
+        !stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])')) {
+      figure.dataset.shoreLeaving = "";
+      return;
+    }
     if (reducedMotion.matches || travelVeil.classList.contains("travelling")) {
       if (remove) dropFigure(figure);
       return;
@@ -164,7 +179,6 @@ export function createStageView({
     stage.toggleAttribute("data-blind", blind);
     stage.setAttribute("aria-label", blind ? "Current scene, obscured by blindness" : "Current scene");
     cast.setAttribute("aria-hidden", String(blind));
-    scene.slots = visibleStageCast(world, dreamReader, cardIsCovered);
     stage.dataset.placeCovered = String(cardIsCovered(scene.locationId));
     stage.dataset.presentedRevision = String(world.revision);
     const img = backdrop;
@@ -173,6 +187,11 @@ export function createStageView({
     const upgrade = !cardIsCovered(id) &&
       (drawings.grave(view, id) ?? placeTierPainting(view, id, cardIsCovered, drawings.tier(view, id)));
     const painting = upgrade || scene.background;
+    const wide = !world.controlledActors && !blind && !dreamReader &&
+      !cardIsCovered(id) && shore.wide(id, painting, scene.overlay);
+    const paintedReview = reviewing && !(wide && id === placeHere() && stage.dataset.shore === id);
+    const seats = wide && !paintedReview ? Infinity : undefined;
+    scene.slots = visibleStageCast(world, dreamReader, cardIsCovered, seats);
     const background = imageUrl(painting);
     const stayed = img.dataset.place === scene.locationId;
     const phase = scene.daylight?.phase || "day";
@@ -212,7 +231,6 @@ export function createStageView({
       : " The path grows dark beyond the lamplight.";
     if (blind) img.alt = "";
     const authored = placeLight(scene.locationId);
-    renderDepth(stage, img, upgrade ? null : authored.depth, painting);
     renderWeather(stage, scene.weather, {
       ease: stayed,
       ambience: blind || sleepLight.hold ? null : authored.ambience,
@@ -249,6 +267,7 @@ export function createStageView({
       dream: Boolean(dreamReader),
       through: view.log.length - 1,
       cast: scene.slots,
+      seats,
       line: resolvedBeat ? null : scene.line,
       activeSpeaker: resolvedBeat ? null : scene.activeSpeaker,
       review: true,
@@ -283,7 +302,7 @@ export function createStageView({
           if (existing.has(id)) return existing.get(id);
           const figure = node("div", undefined, "portrait");
           figure.dataset.avatar = id;
-          if (stageReveals.delete(id))
+          if (stageReveals.delete(id) && !wide)
             fadeInRevealed(figure, { reduced: reducedMotion.matches });
           const body = node("div", undefined, "portrait-body");
           const image = node("img");
@@ -295,8 +314,16 @@ export function createStageView({
         }),
         ...removed,
       );
-      for (const figure of removed) leaveFigure(figure, true);
+      for (const figure of removed) {
+        const successor = world.became?.[figure.dataset.avatar];
+        if (stage.dataset.shore && successor && scene.slots.includes(successor))
+          dropFigure(figure);
+        else leaveFigure(figure, true);
+      }
     }
+    const models = [];
+    const pack = packOf(scene.locationId)?.id;
+    const region = inkRegion(scene.locationId, pack);
     staging.actors.forEach((actor, index) => {
       const { id } = actor;
       const sleeping = actor.pose === "sleep";
@@ -310,6 +337,8 @@ export function createStageView({
         // A returning actor keeps this figure after its earlier farewell.
         exits.delete(figure);
         delete figure.dataset.removing;
+        delete figure.dataset.shoreLeaving;
+        figure.querySelector("[data-shore-still]")?.remove();
         delete figure.dataset.settling;
         for (const animation of figure.getAnimations()) animation.cancel();
       }
@@ -372,9 +401,24 @@ export function createStageView({
         actor,
         sleeping || cardIsCovered(held) ? null : held,
       );
+      const mood = drawn ? null : pipStagePose(view, actor);
+      if (region && !cardIsCovered(id)) {
+        const preview = figure.querySelector('.portrait-held-item[data-covered="false"]');
+        models.push({
+          actor, image, figure,
+          state: {
+            drawn: Boolean(drawn), mood,
+            held,
+            prop: preview?.dataset.item,
+            lit: preview?.dataset.lit === "true",
+            shade: Boolean(image.dataset.shade),
+            combat: guardingHere || Boolean(figure.dataset.combatArt),
+          },
+        });
+      }
       renderPipStagePose(
         figure,
-        drawn ? null : pipStagePose(view, actor),
+        mood,
         from !== undefined && !reviewing && !reducedMotion.matches,
       );
       figure.classList.toggle(
@@ -393,8 +437,11 @@ export function createStageView({
       const entering =
         arrivalKey && figure.dataset.arrival !== arrivalKey && !reviewing;
       figure.dataset.arrival = arrivalKey;
-      if (!arrivalKey) figure.classList.remove("entering");
-      if (entering) {
+      const walking = stage.dataset.shore &&
+        (travelVeil.matches(".travelling[data-shore-walk]") ||
+          ((stayed || stage.dataset.shore === scene.locationId) && figure.dataset.grounded));
+      if (!arrivalKey || walking || wide) figure.classList.remove("entering");
+      if (entering && !walking && !wide) {
         figure.classList.add("entering");
         const version = trip;
         const task = waitForScene([getTravelShown(), image.decode()]).then(
@@ -438,12 +485,18 @@ export function createStageView({
         });
       }
     });
+    showGreekCast(wide ? [] : models, {
+      locationId: scene.locationId, pack,
+      obscured: blind || dreamReader || sleepLight.hold || cardIsCovered(scene.locationId) ||
+        trailDarkness >= 1 || stage.dataset.combat === "true",
+      reviewing: paintedReview,
+    });
     showPreferredLocations(
       staging.actors,
       stageOf(world, placeHere()).focus,
       staging.paintedResident,
     );
-    finishGesture?.();
+    finishGesture?.(shore.handoff);
     const painted = Boolean(scene.daylight) && !upgrade;
     renderStageLight(stage, {
       turn: sceneLightTurn(scene.locationId, sleepLight.turn),
@@ -463,6 +516,20 @@ export function createStageView({
       ease: stayed && !sleepLight.cut,
     });
 
+    shore.render({
+      id, painting, world, night, traveler: currentActor(world),
+      depth: upgrade ? null : authored.depth, overlay: scene.overlay,
+      blocked: blind || paintedReview || dreamReader || sleepLight.hold || cardIsCovered(id) ||
+        stage.matches('[data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'),
+      lamp: stage.dataset.portableLight === "true",
+      actors: () => staging.actors.flatMap(({ id, pose, facing }, index) => {
+        if (drawnPortrait(id, pose === "sleep") || cardIsCovered(id)) return [];
+        const figure = cast.children[index];
+        const lamp = figure.querySelector('.portrait-held-item[data-item="lamp"]');
+        return { id, pose, facing, figure, lamp: !!lamp && lamp.dataset.covered !== "true",
+          lit: lamp?.dataset.lit === "true" };
+      }),
+    });
     // A reveal off stage (a place card, someone elsewhere) fades nothing later.
     stageReveals.clear();
     hauntScene(stage, scene.locationId, {

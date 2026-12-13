@@ -503,15 +503,16 @@ export function wantCandidates(
   const items = gated.length ? gated : free;
   // A place is wanted only while a route to it is open.
   const places = reach.filter((id) => wide || !a.visited.includes(id));
-  const known = new Set(knownActors(s, !wide && !reach.length ? a.place : undefined));
+  let known;
   // A distant guide can become a mystery once someone outside the temple has met them.
   const people = Object.keys(s.actors).filter((id) => {
     const place = s.actors[id].place;
     if (id === actor || !within(place) || (a.talked.includes(id) && (!wide || place === a.place))) return false;
-    if (known.has(id)) return true;
-    if (humanAvatarIds.includes(id) || !entityActive(s, id)) return false;
-    return !anywhere || !entranceGuides.has(id) || near.has(place) ||
-      packPeople[id]?.packId === packPeople[actor]?.packId;
+    if (!entityActive(s, id)) return false;
+    if (!humanAvatarIds.includes(id) && (!anywhere || !entranceGuides.has(id) ||
+      near.has(place) || packPeople[id]?.packId === packPeople[actor]?.packId)) return true;
+    known ??= new Set(knownActors(s, !wide && !reach.length ? a.place : undefined));
+    return known.has(id);
   });
   return [
     ...items.map((target) => ["item", target]),

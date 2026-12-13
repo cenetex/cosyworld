@@ -13,7 +13,7 @@ import { greekErrands } from "../../test/helpers/greek-opening.mjs";
 import { profiles } from "../card-game/memory.mjs";
 import {
   clearSelection,
-  readyActionButton,
+  playReadyAction,
   revealCard,
   selectCard,
   smokeWidths,
@@ -155,6 +155,11 @@ try {
       await page.keyboard.press("Escape");
       await selectCard(page, "vale");
       const writ = page.locator('#hand [data-card="greek-creon-writ"]');
+      const chooseWrit = async () => {
+        if (!(await writ.isVisible())) await selectCard(page, "vale");
+        await writ.waitFor();
+        await selectCard(page, "greek-creon-writ");
+      };
       assert.equal(await writ.getAttribute("data-unrevealed"), "true");
       assert.equal(await writ.getAttribute("data-locked"), "false");
       assert.equal(await writ.getAttribute("data-tier"), "common");
@@ -225,7 +230,7 @@ try {
       assert.doesNotMatch(await page.locator("#play-readout").textContent(), /Battlefield/u);
       assert.deepEqual(await questState(), beforeBox, "box preview adds no quest or outcome");
       await clearSelection(page);
-      await selectCard(page, "greek-creon-writ");
+      await chooseWrit();
       const beforePair = await questState();
       await selectCard(page, FIELD);
       assert.equal((await state()).actors.vale.heldItem, "greek-creon-writ");
@@ -237,12 +242,12 @@ try {
       await clearSelection(page);
       await selectCard(page, "greek-guard");
       if (await page.locator('#card-actions [data-action="meet"]').count()) {
-        await readyActionButton(page, "meet").click();
+        await playReadyAction(page, "meet");
         await ready();
         await page.keyboard.press("Escape");
         await selectCard(page, "greek-guard");
       }
-      await readyActionButton(page, "talk").click();
+      await playReadyAction(page, "talk");
       await ready();
       await page.keyboard.press("Escape");
       await selectCard(page, FIELD);
@@ -254,11 +259,9 @@ try {
 
       // The writ sends the guard away. His presence keeps the gate shut.
       await page.keyboard.press("Escape");
-      await selectCard(page, "greek-creon-writ");
+      await chooseWrit();
       await selectCard(page, "greek-guard");
-      const give = readyActionButton(page, "give");
-      await give.waitFor();
-      await give.click();
+      await playReadyAction(page, "give");
       assert.equal(
         (await state()).items["greek-creon-writ"].holder,
         "greek-guard",
@@ -269,7 +272,7 @@ try {
         await boxed();
         await clearSelection(page);
         await selectCard(page, "vale");
-        await readyActionButton(page, "wait").click();
+        await playReadyAction(page, "wait");
         await ready();
         await page.keyboard.press("Escape");
       }

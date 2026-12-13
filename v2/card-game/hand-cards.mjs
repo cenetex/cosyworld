@@ -79,6 +79,7 @@ import {
   locationWeather,
   people,
   places,
+  restPlace,
 } from "./rules.mjs";
 import {
   locationOverlay,
@@ -513,6 +514,7 @@ export function createHandCards({
         img.style.objectPosition = `${focus.x ?? 50}% ${focus.y ?? 50}%`;
       graphic.dataset.timeOfDay = sceneLightPhase(id, world.turn);
       renderWeather(graphic, locationWeather(world, id));
+      if (restPlace(world, currentActor(world), id)) el.dataset.sanctuary = "true";
       el.dataset.locationVariant = locationVariant(world, id);
       const src = locationOverlay(world, id);
       if (src) {

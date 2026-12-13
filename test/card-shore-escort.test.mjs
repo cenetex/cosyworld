@@ -1,0 +1,285 @@
+import { expect, it } from "vitest";
+import { ismeneOpening } from "../v2/shore/ismene.mjs";
+import { conversationTarget } from "../v2/card-game/shore-escort.mjs";
+import { advanceCompany, companyCast, meeting } from "../v2/card-game/shore-company.mjs";
+import { cardActions } from "../v2/card-game/cards.mjs";
+import { visibleGift } from "../v2/card-game/stage-gestures.mjs";
+import { decodeSave, encodeSave, play } from "../v2/card-game/world.mjs";
+import { witnessedChange } from "../v2/card-game/ismene-scene.mjs";
+import { backdrop, sceneStaging, visibleStageCast } from "../v2/card-game/scene.mjs";
+import {
+  sceneLink,
+  scenes,
+  shorePlace,
+} from "../v2/card-game/shore-scenes.mjs";
+import {
+  placement,
+  groupClose,
+  projectFoot,
+  shoreFloor,
+} from "../v2/card-game/shore-route.mjs";
+
+const maiden = "greek-ismene",
+  token = "greek-household-token";
+const stops = [
+  "palace",
+  "well",
+  "courtyard",
+  "gate",
+  "battlefield",
+  "cithaeron",
+  "cithaeron-shrine",
+  "seven-gates",
+  "cadmea-street",
+  "oedipus-court",
+].map((id) => "greek-" + id);
+
+function castAt(id, ids) {
+  const site = scenes.get(id), region = site.region;
+  const rect = { left: 0, top: 0, width: 1100, height: 700 };
+  const floor = shoreFloor(rect.height);
+  const cast = { getBoundingClientRect: () => rect };
+  const actors = ids.map(id => ({
+    id, figure: { dataset: { shoreModel: id }, style: { setProperty() {} },
+      hasAttribute: name => name === "data-shore-leaving" },
+  }));
+  const state = { company: true, site, region, traveler: "vale",
+    actors: companyCast(null, actors, site, "vale", false, false) };
+  const frame = (now, trip = false, t = 1) => {
+    const shot = trip ? { leg: trip.leg, u: t } : state.site;
+    const eye = region.camera(shot, rect.width, rect.height, floor);
+    advanceCompany(state, trip, eye, floor, t, rect, cast, now);
+    return actors.map(a => placement.get(a.figure));
+  };
+  return { state, frame };
+}
+
+it("leaves a resident on their own mark with full visibility as the camera passes", () => {
+  const { state, frame } = castAt("greek-cadmea-street", ["vale", maiden, "greek-elder"]);
+  const before = frame(0)[2];
+  const court = scenes.get("greek-oedipus-court");
+  const trip = { ...sceneLink(state.site.id, court.id), companion: maiden };
+  state.actors = companyCast(state, state.actors.slice(0,2), court, "vale", trip, false);
+  state.site = court;
+  for (const t of [0,.17,.5,.9,1]) {
+    const [vale, partner, resident] = frame(5200*t, trip, t);
+    expect(resident.point).toEqual(before.point);
+    expect(resident.presence).toBe(1);
+    expect(resident.walking).toBe(false);
+    expect(vale.walking).toBe(t < 1);
+    expect(partner.walking).toBe(t < 1);
+  }
+});
+
+it("brings a revealed resident into view even when the mesh falls back to a portrait", () => {
+  const { state, frame } = castAt("greek-gate", ["vale", "greek-antigone"]);
+  const resident = state.actors[1];
+  const home = frame(0)[1].point;
+  resident.arrival = {};
+  delete resident.figure.dataset.shoreModel;
+  resident.figure.dataset.shorePending = "";
+  const edge = frame(1)[1].point;
+  expect(edge.x).toBeGreaterThan(home.x);
+  expect(frame(3300)[1].point).toEqual(edge);
+  delete resident.figure.dataset.shorePending;
+  frame(3400);
+  expect(frame(6500)[1].point.x).toBeCloseTo(home.x);
+  expect(resident.arrival).toBeNull();
+});
+
+it("moves both participants, holds the exchange and walks them back", () => {
+  const guard = "greek-guard";
+  const { state, frame } = castAt("greek-gate", ["vale", maiden, "greek-antigone", guard]);
+  const initial = frame(0);
+  expect(meeting(state.actors, "vale", "absent", "talk", 0)).toBeUndefined();
+  const cue = state.meeting = meeting(state.actors, "vale", guard, "talk", 0);
+  const middle = frame(cue.duration / 2);
+  const close = frame(cue.duration + 100);
+  expect(middle[0].point.x).toBeGreaterThan(initial[0].point.x);
+  expect(middle[3].point.x).toBeLessThan(initial[3].point.x);
+  for (const i of [0,3]) {
+    expect(middle[i].stride).toBeGreaterThan(.5);
+    expect(close[i].walking).toBe(false);
+  }
+  expect(close[3].point.x - close[0].point.x).toBeCloseTo(1.02);
+  expect(close[0].restTurn).toBeGreaterThan(0);
+  expect(close[3].restTurn).toBeLessThan(0);
+  expect(frame(cue.back + cue.duration / 2)[3].walking).toBe(true);
+  expect(frame(cue.back + cue.duration).map(a => a.point)).toEqual(initial.map(a => a.point));
+});
+
+it("hands the Wine over at contact, then releases the grip before walking back", () => {
+  const guard = "greek-guard";
+  const { state, frame } = castAt("greek-gate", ["vale", "greek-antigone", maiden, guard]);
+  const home = frame(0);
+  const cue = state.meeting = {
+    ...meeting(state.actors, "vale", guard, "give", 0),
+    itemId: "greek-wine-skin", to: state.actors[3].figure,
+  };
+  const approaching = frame(cue.duration / 2);
+  expect(approaching[0].transfer).toMatchObject({ giver: true, item: cue.itemId, to: cue.to });
+  expect(approaching[3].transfer.giver).toBe(false);
+  for (const i of [0,3]) expect(approaching[i].walking).toBe(true);
+  for (const time of [1050, 1250]) {
+    const pose = frame(cue.duration + time);
+    const { x,y,z } = pose[0].reach;
+    for (const i of [0,3]) {
+      expect(pose[i].walking).toBe(false);
+      expect(pose[i].reach).toMatchObject({ x,y,z, weight: 1 });
+      expect(Boolean(pose[i].transfer)).toBe(time < 1150);
+    }
+    expect(pose.every(a => a.presence === 1)).toBe(true);
+  }
+  const back = frame(cue.back + cue.duration / 2);
+  for (const i of [0,3]) {
+    expect(back[i].walking).toBe(true);
+    expect(back[i].reach).toBeUndefined();
+    expect(back[i].transfer).toBeUndefined();
+  }
+  expect(frame(cue.back + cue.duration).map(a => a.point)).toEqual(home.map(a => a.point));
+});
+
+it("plays a single witnessed Give at the gate, excluding a refusal and a trade for the same Wine", () => {
+  const before = ismeneOpening(true), wine = "greek-wine-skin", guard = "greek-guard";
+  const previous = { place: "greek-gate", viewer: "vale", turn: before.turn,
+    seed: before.run.seed, seq: before.eventSeq };
+  const give = to => play(before, cardActions(before, [wine, to]).actions[0]).state;
+  const cue = (world, prev = previous) => visibleGift(world, prev, previous.place, "vale", () => false);
+  const gift = give(guard);
+  expect(cue(gift)).toMatchObject({ actorId: "vale", targetId: guard, itemId: wine });
+  expect(cue(gift, { ...previous, turn: gift.turn })).toBeUndefined();
+  const refused = give("greek-antigone"), traded = give("greek-guards-spear");
+  expect(refused.items[wine].holder).toBe("vale");
+  expect(traded.items[wine].holder).toBe(guard);
+  expect(cue(refused)).toBeUndefined();
+  expect(cue(traded)).toBeUndefined();
+});
+
+it("cues only a newly committed, witnessed Talk with its actual target", () => {
+  for (const partner of [maiden, "greek-creon"]) {
+    const before = ismeneOpening();
+    const id = before.actors.vale.place;
+    const prev = { id, turn: before.turn, seed: before.run.seed, traveler: "vale" };
+    const after = play(before, cardActions(before, [partner]).actions[0]).state;
+    expect(conversationTarget(prev, before, id, "vale")).toBeUndefined();
+    expect(conversationTarget(prev, after, id, "vale")).toBe(partner);
+    expect(conversationTarget({ ...prev, turn: after.turn }, after, id, "vale")).toBeUndefined();
+    expect(conversationTarget(prev, after, id, maiden)).toBeUndefined();
+    expect(conversationTarget({ ...prev, seed: 23 }, after, id, "vale")).toBeUndefined();
+  }
+});
+
+it("takes Ismene home one accepted card play at a time, including the gate and the final change", () => {
+  let world = decodeSave(encodeSave(ismeneOpening()));
+  const take = (cards, expected) => {
+    const action = cardActions(world, cards).actions[0];
+    expect(action).toMatchObject(expected);
+    const result = play(world, action);
+    expect(result.ok, result.error).toBe(true);
+    world = decodeSave(encodeSave(result.state));
+  };
+  const gateOpen = () => {
+    const id = "greek-gate";
+    return scenes
+      .get(id)
+      .region.describe(
+        { id, world, painting: backdrop(id, world) },
+        () => false,
+      ).cityOpen;
+  };
+  const atGate = (covered = () => false) => {
+    const cast = visibleStageCast(world, null, covered, 4);
+    return sceneStaging(world, { cast, seats: 4 }).actors.map(a => a.id);
+  };
+  expect(world.actors.vale.place).toBe("greek-sanctuary");
+  expect(world.items[token].holder).toBe(maiden);
+  for (const destination of stops) {
+    if (destination === "greek-battlefield") {
+      const group = ["vale", "greek-antigone", maiden, "greek-guard"];
+      expect(atGate()).toEqual(group);
+      expect(atGate(id => id === maiden)).not.toContain(maiden);
+      expect(gateOpen()).toBe(false);
+      expect(
+        cardActions(world, [maiden, destination]).actions.some(
+          (a) => a.kind === "accompany",
+        ),
+      ).toBe(false);
+      take(["greek-wine-skin", "greek-guard"], {
+        kind: "give",
+        target: "greek-guard",
+      });
+      expect(atGate()).toEqual(group);
+      take(["greek-gate"], { kind: "wait" });
+      expect(atGate()).toEqual(group);
+      take(["greek-gate"], { kind: "wait" });
+      expect(atGate()).toEqual(group.slice(0, 3));
+      expect(gateOpen()).toBe(true);
+    }
+    const before = world;
+    take([maiden, destination], {
+      kind: "accompany",
+      target: maiden,
+      destination,
+    });
+    expect(world.actors.vale.place).toBe(destination);
+    expect(
+      shorePlace({ id: destination, painting: backdrop(destination, world) }),
+    ).toBe(true);
+    if (destination === stops.at(-1)) {
+      expect(witnessedChange(before, world, () => false)).toMatchObject({
+        gift: true,
+        court: true,
+        escort: {
+          from: "greek-cadmea-street",
+          to: destination,
+          viewer: "vale",
+          companion: maiden,
+        },
+      });
+      expect(witnessedChange(before, world, (id) => id === maiden)).toBeNull();
+    } else {
+      expect(world.actors[maiden].place).toBe(destination);
+      expect(world.items[token].holder).toBe(maiden);
+    }
+  }
+  expect(world.turn).toBe(24);
+  expect(world.became[maiden]).toBe("greek-tiresias");
+  expect(world.items[token].holder).toBe("greek-colonus-keeper");
+});
+
+it("shares the courtyard camera and keeps both walkers framed in both directions", () => {
+  let from = "greek-sanctuary";
+  for (const to of stops) {
+    const site = scenes.get(from),
+      region = site.region;
+    const { leg } = sceneLink(from, to);
+    expect(sceneLink(to, from)).toEqual({ leg, reverse: true });
+    for (const [w, h] of [
+      [1280, 760],
+      [390, 844],
+      [844, 390],
+    ]) {
+      const floor = shoreFloor(h);
+      for (const u of [0, 1]) {
+        const other = scenes.get(u ? to : from);
+        const rest = region.camera(other, w, h, floor);
+        region
+          .camera({ leg, u }, w, h, floor)
+          .forEach((v, k) => expect(v).toBeCloseTo(rest[k]));
+      }
+      for (let k = 0; k <= 20; k++) {
+        const u = k / 20,
+          camera = region.camera({ leg, u }, w, h, floor);
+        const pair = ["vale", maiden].map((id) => {
+          const mark = region.mark(id, leg, u, groupClose(w, h, floor));
+          return projectFoot(mark, camera, w, h, floor);
+        });
+        expect(pair[0].left / w).toBeGreaterThan(0.14);
+        expect(pair[1].left / w).toBeLessThan(0.86);
+        expect(pair[1].left - pair[0].left).toBeGreaterThan(46);
+        for (const p of pair) expect(p.top / h).toBeLessThan(0.84);
+      }
+    }
+    from = to;
+  }
+});

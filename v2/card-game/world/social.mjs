@@ -19,7 +19,7 @@ import { takes } from "./arcana.mjs";
 import { nameOf, things } from "./catalog.mjs";
 import { keepsServing, declinesServing, learnsOffering, walkTogether, wantsSupper } from "./first-loaf.mjs";
 import { nextStop } from "./shared-walk.mjs";
-import { ACCOMPANY_TRUST, gainTrust } from "./company.mjs";
+import { ACCOMPANY_TRUST, gainTrust, hostileByNature } from "./company.mjs";
 import { hostile } from "./factions.mjs";
 import { canSacrifice } from "./for-good.mjs";
 import { homeOf } from "./home.mjs";
@@ -163,6 +163,17 @@ export function mealDecision(s, a, witnesses, text) {
     text += ` ${list} ${names.length > 1 ? "share" : "shares"} it.`;
   }
   return { requestAccepted, refusal, sharedWith, text };
+}
+export function acquaintOnTalk(s, actor, target) {
+  if (!actor || !target || actor === target) return;
+  if (humanAvatar(actor) || humanAvatar(target)) return;
+  const recipient = s.actors?.[target];
+  if (!recipient?.trust || (recipient.trust[actor] ?? 0) > 0) return;
+  if (recipient.fate?.state === "shade" || atOdds(s, target, actor)) return;
+  if (hostileByNature(actor) || hostileByNature(target)) return;
+  if ((s.log || []).some((e) => e.kind === "action" && e.actorId === actor &&
+      e.targetId === target && e.accepted === false && s.turn - e.turn <= 4)) return;
+  gainTrust(s, target, actor);
 }
 export function shareTrust(s, host, invited, sharedWith) {
   if (invited && controlledByHuman(s, invited)) return;

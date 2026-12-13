@@ -36,6 +36,14 @@ export const TOGGLES = [
     "Turn flashes and scares",
   ],
   [
+    "shore3d",
+    "shore-toggle",
+    "3D shore",
+    bench("old-books"),
+    "shore-status",
+    "Turn 3D shore",
+  ],
+  [
     "fight",
     "combat-speed",
     "Fight speed",
@@ -43,6 +51,15 @@ export const TOGGLES = [
     "",
     "Fight at 1×",
     "Fight at 2×",
+  ],
+  [
+    "greek-stage",
+    "greek-stage-toggle",
+    "Stage cast",
+    bench("armillary"),
+    "",
+    "Use illustrated cast",
+    "Use anime cast",
   ],
   [
     "counts",
@@ -87,7 +104,7 @@ export const PACKS = [
 export const GROUPS = [
   ["you", "You", "you", ["privacy", "account", "passkey", "counts"]],
   ["sound", "Sound", "candle", ["music", "voices", "volume"]],
-  ["play", "Play", "play", ["fight", "scares", "controls"]],
+  ["play", "Play", "play", ["fight", "scares", "shore3d", "greek-stage", "controls"]],
   [
     "world",
     "World",

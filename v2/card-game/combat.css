@@ -36,6 +36,7 @@
   background: radial-gradient(circle at 50% 55%, #0000 30%, #06070cb3);
   opacity: 0;
 }
+.stage[data-combat="true"] #shore-canvas,
 .stage[data-combat="true"] .backdrop,
 .stage[data-combat="true"] .cast {
   transform-origin: 50% 62%;
@@ -44,16 +45,19 @@
    attribute and --recede-ms). weather.css keeps the opacity in its eased
    light. Reduced motion cuts to the same dim. */
 .stage > .backdrop,
-.stage > canvas[data-depth] {
+.stage > canvas[data-depth],
+.stage > #shore-canvas {
   transition: opacity var(--recede-ms, 0ms) ease-in-out;
 }
 .stage[data-recede] > .backdrop,
-.stage[data-recede] > canvas[data-depth] {
+.stage[data-recede] > canvas[data-depth],
+.stage[data-recede] > #shore-canvas {
   opacity: 0.45;
 }
 @media (prefers-reduced-motion: reduce) {
   .stage > .backdrop,
-  .stage > canvas[data-depth] {
+  .stage > canvas[data-depth],
+  .stage > #shore-canvas {
     transition: none;
   }
 }

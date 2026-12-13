@@ -1,0 +1,204 @@
+import { describe, expect, it } from "vitest";
+import {
+  cameraBeat,
+  castLights,
+  placement,
+  mark,
+  shoreFloor,
+  footfall,
+  frameCamera,
+  groupClose,
+  progress,
+  projectFoot,
+  shoreCamera,
+} from "../v2/card-game/shore-route.mjs";
+
+const route = Array.from({ length: 101 }, (_, i) => i / 100);
+
+describe("3D shore paths", () => {
+  it("traces the bank, climbs the step and goes around the platform wall", () => {
+    for (const companion of [false, true]) {
+      const end = footfall(0, 1, companion);
+      const start = footfall(1, 0, companion);
+      expect(end.x).toBeCloseTo(start.x);
+      expect(end.z).toBeCloseTo(start.z);
+      expect(end.y).toBeCloseTo(0.608);
+      const bank = route.map((u) => footfall(0, u, companion));
+      for (const { x, y, z } of bank) {
+        const d =
+          Math.hypot((x - 2) * 1.22, (z + 1.26) * 0.885) -
+          5.35 +
+          0.205 * Math.sin(1.34 * x + 0.22 * z) +
+          0.13 * Math.cos(1.76 * z - 0.44 * x);
+        expect(d).toBeGreaterThan(1);
+        const inlet = Math.hypot((x + 1.22) * 0.44, z - 11.08) - 3.66;
+        const channel = Math.hypot(x - 3.46, (z - 6.57) * 0.61) - 2.01;
+        const edge =
+          Math.min(inlet, channel) +
+          0.079 * Math.sin(2.37 * x - 0.88 * z) +
+          0.038 * Math.cos(4.35 * z + 3 * x);
+        expect(edge * 0.78).toBeGreaterThan(y);
+        expect(Math.hypot(x + 4.85, z - 4.46)).toBeGreaterThan(0.7);
+        expect(Math.hypot(x + 6.67, z - 2.84)).toBeGreaterThan(0.7);
+      }
+      const yard = route.map((u) => footfall(1, u, companion));
+      expect(
+        yard.filter((p) => p.x < -8 && p.x > -9).every((p) => p.z > 0),
+      ).toBe(true);
+      expect(yard.at(-1).x).toBeLessThan(-10);
+      expect(yard.at(-1).y).toBeCloseTo(0.32);
+    }
+  });
+
+  it("holds position while turning and eases through the halfway point", () => {
+    for (const reverse of [true, false]) {
+      expect(progress(0.04, reverse)).toBe(progress(0, reverse));
+      expect(progress(0.96, reverse)).toBe(progress(1, reverse));
+      expect(progress(0.5, reverse)).toBeCloseTo(0.5);
+      const positions = route.map((t) => progress(t, reverse));
+      const steps = positions
+        .slice(1)
+        .map((p, i) => (reverse ? positions[i] - p : p - positions[i]));
+      expect(Math.min(...steps)).toBeGreaterThanOrEqual(0);
+      expect(Math.max(...steps)).toBeLessThan(0.013);
+    }
+  });
+
+  it("keeps the same marks on either side of a cut at the station", () => {
+    for (const id of ["vale", "keeper", "moth"]) {
+      const { x, y, z } = mark(id, 0, 1);
+      const other = mark(id, 1, 0);
+      expect(other.x).toBeCloseTo(x, 10);
+      expect(other.y).toBeCloseTo(y, 10);
+      expect(other.z).toBeCloseTo(z, 10);
+      expect(y).toBeCloseTo(0.608);
+    }
+  });
+
+  it("uses the visible rig and wick for lighting and clears them on a cut", () => {
+    const figure = {
+      dataset: { shoreModel: "vale" },
+      classList: { contains: () => false },
+      getAttribute: () => null,
+    };
+    const state = {
+      actors: [{ id: "vale", figure, lamp: true, lit: true }],
+      lamp: true,
+    };
+    const pose = {
+      point: { x: 3, y: 0.5, z: 1 },
+      metres: 1.78,
+      wick: [2, 2, 1],
+      feet: [2.9, 2, 0, 0, 3.1, 2, 0.1, 0],
+      presence: 1,
+    };
+    placement.set(figure, pose);
+    const values = new Float32Array(40);
+    castLights(values, state, false);
+    expect([...values.slice(0, 3)]).toEqual([3, 0.5, 1]);
+    expect([...values.slice(12, 16)]).toEqual([2, 2, 1, 1]);
+    expect(values.slice(16, 24)).toEqual(new Float32Array(pose.feet));
+    state.lamp = false;
+    castLights(values, state, false);
+    expect(values[15]).toBe(0);
+    for (const combat of [true, false]) {
+      if (!combat) delete figure.dataset.shoreModel;
+      expect(castLights(values, state, combat).some(Boolean)).toBe(false);
+    }
+  });
+
+  it("holds each composition while the walkers turn, then eases into travel", () => {
+    for (const leg of [0, 1]) {
+      expect(cameraBeat(leg, 0.05)).toBe(0);
+      expect(cameraBeat(leg, 0.96)).toBe(1);
+      const walk = route.map((u) => cameraBeat(leg, u));
+      expect(walk).toEqual([...walk].sort((a, b) => a - b));
+    }
+  });
+  it("frames Vale above the hand with room for the mirror", () => {
+    for (const [w, h] of [
+      [1280, 760],
+      [960, 680],
+      [390, 844],
+      [320, 568],
+    ]) {
+      const floor = shoreFloor(h);
+      const camera = frameCamera(shoreCamera(0), w, h, floor, { leg: 0, u: 0 });
+      const { pixels, top, left } = projectFoot(
+        footfall(0, 0),
+        camera,
+        w,
+        h,
+        floor,
+      );
+      const body = (pixels * 1.78) / h;
+      expect(body).toBeGreaterThan(w > h ? 0.4 : 0.22);
+      expect(top / h - body).toBeGreaterThan(0.07);
+      expect(top / h).toBeLessThan(0.74);
+      if (w > h) expect(left / w).toBeLessThan(0.5);
+    }
+  });
+  it("reverses each journey along the same route", () => {
+    for (const t of route)
+      expect(progress(t, true)).toBeCloseTo(progress(1 - t, false));
+    expect(progress(0, false)).toBe(0);
+    expect(progress(1, false)).toBe(1);
+  });
+
+  it.each([
+    [390, 844],
+    [320, 568],
+    [1280, 760],
+    [960, 680],
+  ])("keeps both walkers in view at %i × %i", (w, h) => {
+    for (const leg of [0, 1]) {
+      const floor = shoreFloor(h);
+      for (const u of [0, 1]) {
+        const camera = frameCamera(shoreCamera(leg + u), w, h, floor, {
+          leg,
+          u,
+        });
+        const slots = ["vale", "moth", "keeper"]
+          .map(
+            (id) =>
+              projectFoot(
+                mark(id, leg, u, groupClose(w, h, floor)),
+                camera,
+                w,
+                h,
+                floor,
+              ).left,
+          )
+          .sort((a, b) => a - b);
+        expect(slots[0]).toBeGreaterThan(w * 0.07);
+        expect(slots[2]).toBeLessThan(w * 0.93);
+        expect(
+          Math.min(slots[1] - slots[0], slots[2] - slots[1]),
+        ).toBeGreaterThan(40);
+      }
+      for (const u of route) {
+        const camera = frameCamera(
+          shoreCamera(leg + cameraBeat(leg, u)),
+          w,
+          h,
+          0.48,
+          { leg, u: cameraBeat(leg, u), pair: true },
+          1,
+        );
+        for (const companion of [true, false]) {
+          const point = mark(
+            companion ? "moth" : "vale",
+            leg,
+            u,
+            groupClose(w, h, 0.48),
+          );
+          const { left, top, pixels } = projectFoot(point, camera, w, h, 0.48);
+          expect(left).toBeGreaterThan(w * 0.14);
+          expect(left).toBeLessThan(w * 0.86);
+          expect(top - 1.8 * pixels).toBeGreaterThan(0);
+          expect(top).toBeLessThan(h * 0.6);
+        }
+      }
+    }
+  });
+});

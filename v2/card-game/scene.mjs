@@ -321,9 +321,9 @@ export function listenerInDream(world) {
     ? LISTENER : null;
 }
 
-export function visibleStageCast(world, dreamReader, covered) {
+export function visibleStageCast(world, dreamReader, covered, seats) {
   if (dreamReader) return [currentActor(world), dreamReader];
-  return revealedStage({ cast: sceneCast(world) }, covered).cast;
+  return revealedStage({ cast: sceneCast(world, undefined, null, seats) }, covered).cast;
 }
 
 // Seats follow the cast, so a reply never pushes another character off stage.
@@ -331,6 +331,7 @@ export function sceneCast(
   world,
   through = world.log.length - 1,
   recordedCast = null,
+  seats = world.controlledActors ? 6 : 3,
 ) {
   const here = world.actors[currentActor(world)].place;
   const known = recordedCast ? null : new Set(knownActors(world));
@@ -359,7 +360,7 @@ export function sceneCast(
     )?.targetId;
   const priority = [...new Set([traveler, target, reader, ...present])]
     .filter((id) => present.includes(id) && people[id] && (id === encountered || showsOnStage(world, id, here)))
-    .slice(0, world.controlledActors ? 6 : 3);
+    .slice(0, seats);
   const slots = personIds.filter((id) => priority.includes(id));
   while (slots.length < 2) slots.push(null);
   return slots;
@@ -429,7 +430,8 @@ export function sceneStaging(
   {
     through = world.log.length - 1,
     locationId = world.actors[currentActor(world)].place,
-    cast = sceneCast(world, through),
+    seats = world.controlledActors ? 6 : 3,
+    cast = sceneCast(world, through, null, seats),
     line = world.log[through],
     activeSpeaker = line && entryKind(line) === "dialogue"
       ? speakerId(line)
@@ -465,7 +467,7 @@ export function sceneStaging(
         id !== stage.resident && id !== painted &&
         !(stage.player === false && id === currentActor(world)))),
     )
-    .slice(0, world.controlledActors ? 6 : 3);
+    .slice(0, seats);
   const ids = cast.filter(
     (id, index) => selected.includes(id) && cast.indexOf(id) === index,
   );

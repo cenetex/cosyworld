@@ -81,6 +81,7 @@
       }
     },
     "solar-bell-court": {
+      "sanctuary": true,
       "name": "Bell Court",
       "text": "Two arches open onto the clouds. An indigo cord marks the eastern bracket where the smaller temple bell belongs.",
       "persona": "A low bench stands in the shade of the bell arches. From its seat both the ledger walk and practice rings are visible.",

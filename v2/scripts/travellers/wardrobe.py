@@ -15,10 +15,18 @@ def dye(body, slot, color):
 
 
 def tailor(body, brass, trim, recipe):
+    if recipe.get("greek"):
+        from greek_wardrobe import dress
+
+        free_hand(trim, recipe)
+        return dress(body, brass, trim, recipe)
+
     tags = {"fabric": {}, "loose": [], "apron": [], "wheels": {}}
 
-    def mark(strength=0, loose=None):
+    def mark(strength=0, loose=None, border=None):
         index = len(trim.parts) - 1
+        if border and recipe.get("weave"):
+            tags.setdefault("borders", {})[border] = index
         if strength:
             tags["fabric"][index] = strength
         if loose:
@@ -50,7 +58,7 @@ def tailor(body, brass, trim, recipe):
         body.remove("coat", "lapels", "pocket", "waistcoat")
         brass.remove("lapels", "pocket")
         bib(trim, coat, width)
-        mark(0.38)
+        mark(0.38, border="bib")
     elif cut in ("short", "tails", "vest"):
         body.remove("pocket", "hipFlaps")
         brass.remove("pocket")
@@ -167,7 +175,7 @@ def tailor(body, brass, trim, recipe):
                 "Chest",
                 8,
             )
-            mark(0.78)
+            mark(0.78, border="hood")
         trim.bead([3, 146, 15], [2.4, 2.4, 1.34], gold, "Chest")
         trim.cord(
             [
@@ -205,7 +213,7 @@ def tailor(body, brass, trim, recipe):
             [-3, 0, 0],
             0.035,
         )
-        mark(0.88)
+        mark(0.88, border="sash")
         for i in range(2):
             tag = "Sash.L" if i else "Sash.R"
             trim.cord(
@@ -275,7 +283,7 @@ def tailor(body, brass, trim, recipe):
                 [-6, 0, 0],
                 0.044,
             )
-            mark(0.46)
+            mark(0.46, border="rib")
     if "bow" in details:
         trim.cord(
             [[-13, 145, 1], [-8, 140, 11], [-3, 137, 13], [2, 144, 4]],

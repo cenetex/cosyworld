@@ -80,6 +80,7 @@ export function createBeatMotion({
       return fadeGhost(ghost, { transform: STACK_NEARER }, STACK_LEAVE_MS);
     const from = ghost.getBoundingClientRect(),
       to = front.getBoundingClientRect();
+    if (!from.width || !from.height) return releaseGhost(ghost);
     ghost.style.transformOrigin = "0 0";
     fadeGhost(
       ghost,

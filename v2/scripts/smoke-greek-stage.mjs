@@ -1,0 +1,517 @@
+import assert from "node:assert/strict";
+import { mkdir, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { chromium } from "playwright";
+import { createServer } from "../card-game/serve.mjs";
+import {
+  createWorld,
+  holdChoice,
+  play as playWorld,
+  encodeSave,
+  decodeSave,
+  legalActions,
+} from "../card-game/world.mjs";
+import { DAYLIGHT_TURNS, nightTrailDarkness } from "../card-game/rules.mjs";
+import { profiles } from "../card-game/memory.mjs";
+import { availableCards } from "../card-game/cards.mjs";
+import { sceneCast, portrait } from "../card-game/scene.mjs";
+import {
+  openSettings,
+  pressSetting,
+  actionLabel,
+  closeSettings,
+  revealCard,
+  selectCard,
+  readyActionButton,
+} from "./card-browser-helpers.mjs";
+import { DEV_URL, devPasskeySession } from "./dev-test-passkey.mjs";
+const env = process.env;
+const development = env.COSYWORLD_STAGE_DEV === "1";
+const width = +(env.WIDTH || 1440),
+  height = +(env.HEIGHT || (width < 700 ? 844 : 900));
+const out = resolve(env.OUTPUT || "output/greek-stage-" + width);
+const key = "cosyworld.reflected-shore.v1.greekstage";
+const cases = (
+  env.CASES ||
+  "pond,dark,porch,void,harbor,gate,sleep,blind,nowebgl,missing,toggle"
+).split(",");
+
+function voidEncounter() {
+  let w = createWorld({ seed: 17 });
+  w.turn = w.revision = DAYLIGHT_TURNS;
+  w.actors.vale.place = "station";
+  w.items["elysium-wayfinder"].holder = "station";
+  for (const [kind, target] of [
+    ["take", "elysium-wayfinder"],
+    ["move", "elysium-void-001"],
+    ["move", "elysium-void-002"],
+  ]) {
+    const action = legalActions(w).find(
+      (a) => a.kind === kind && (a.target === target || a.item === target),
+    );
+    assert(action, target);
+    const result = playWorld(w, action);
+    assert(result.ok, result.error);
+    w = result.state;
+  }
+  holdChoice(w, "vale", { item: null, revision: w.revision });
+  return decodeSave(encodeSave(w));
+}
+const screenWait = Number(env.WAIT || 500);
+const report = [];
+function fixture(
+  place = "greek-harbor",
+  { sleep = false, blind = false, dark = false } = {},
+) {
+  if (place === "elysium-void-002") return voidEncounter();
+  const world = createWorld({
+    seed: 31,
+    packScopes: { "greek-drama": "full" },
+  });
+  world.turn = world.revision = 4;
+  world.crossings["pond-greek-harbor"].discovered = true;
+  world.actors.vale.place = place;
+  if (place === "pond" && !dark) {
+    world.actors.keeper.place = place;
+    Object.assign(world.items.lamp, {
+      holder: "vale",
+      lit: true,
+      fuelPlace: place,
+    });
+    holdChoice(world, "vale", { item: "lamp", revision: world.revision });
+  }
+  world.actors.vale.visited.push("pond", place);
+  if (sleep)
+    world.actors["greek-shipmaster"].sleeping = { since: 4, place, until: 16 };
+  if (blind) {
+    world.actors.vale.curses = { blind: { by: "greek-tiresias", turn: 4 } };
+    world.actors.vale.fateCards = { blind: 4 };
+  }
+  return decodeSave(encodeSave(world));
+}
+
+async function settle(page) {
+  await page.locator("#hand [data-card=vale]").waitFor({ state: "attached" });
+  for (let i = 0; i < 150; i++) {
+    const advance = page.locator("#dialogue-advance");
+    if (await advance.isVisible())
+      await advance.click({ timeout: 750 }).catch(() => {});
+    if (await page.locator("#hand[data-cooling=false]").count()) return;
+    await page.waitForTimeout(80);
+  }
+  throw Error("Hand still cooling at " + page.url());
+}
+async function seed(
+  page,
+  origin,
+  world,
+  { hidden = [], noWebGL = false, enabled = true } = {},
+) {
+  const seen = [
+    ...new Set([...Object.keys(profiles), ...availableCards(world)]),
+  ].filter((id) => !hidden.includes(id));
+  await page.addInitScript(
+    ({ key, save, seen, hidden, noWebGL, storage }) => {
+      if (!localStorage.getItem(key)) {
+        for (const [k, v] of Object.entries(storage))
+          localStorage.setItem(k, String(v));
+        localStorage.setItem(key, save);
+        localStorage.setItem(key + ".seen", JSON.stringify(seen));
+        localStorage.setItem(key + ".seen.covered", JSON.stringify(hidden));
+      }
+      localStorage.setItem("cosyworld.dialogue.sound", "off");
+      localStorage.setItem(
+        "cosyworld.room-music",
+        JSON.stringify({ enabled: false }),
+      );
+
+      if (noWebGL) {
+        const original = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (name, ...args) {
+          return String(name).startsWith("webgl")
+            ? null
+            : original.call(this, name, ...args);
+        };
+      }
+    },
+    {
+      key,
+      save: encodeSave(world),
+      seen,
+      hidden,
+      noWebGL,
+      storage: enabled ? {} : { "cosyworld.greek-stage": "illustrated" },
+    },
+  );
+  await page.route("**/card-game/text", (route) => {
+    const body = route.request().postDataJSON();
+    return route.fulfill({
+      json: {
+        revision: body.revision,
+        model: "local-stage-fixture",
+        entries: (body.entities || []).map(({ id }) => ({
+          id,
+          text: "The shore is quiet.",
+        })),
+      },
+    });
+  });
+  await page.goto(origin + "/?table=greekstage");
+  await settle(page);
+}
+async function inspect(page, name) {
+  const expected = {
+    porch: ["greek-academy-socrates", "vale"],
+    pond: ["moth", "keeper", "vale"],
+    dark: [],
+    void: ["elysium-claude", "vale"],
+    "harbor-covered": ["greek-rhapsode"],
+    harbor: ["greek-shipmaster", "greek-rhapsode"],
+    sleep: ["greek-rhapsode"],
+    gate: ["greek-antigone"],
+    courtyard: ["greek-baker"],
+    blind: [],
+    nowebgl: [],
+    missing: [],
+    off: [],
+    toggle: [],
+    on: ["greek-shipmaster", "greek-rhapsode"],
+    reloaded: ["greek-shipmaster", "greek-rhapsode"],
+  }[name];
+  if (expected)
+    for (const id of expected) {
+      await page
+        .locator(
+          '#cast [data-avatar="' + id + '"] .portrait-body canvas.greek-model',
+        )
+        .waitFor({ state: "visible" });
+    }
+  await page.waitForTimeout(
+    env.MOTION === "1" ? Math.max(1150, screenWait) : screenWait,
+  );
+  const result = await page.evaluate(
+    ({ key, name }) => {
+      const world = JSON.parse(localStorage.getItem(key));
+      const figure = (f) => {
+        const image = f.querySelector(".portrait-body img");
+        return {
+          id: f.dataset.avatar,
+          label: f.getAttribute("aria-label"),
+          pose: f.dataset.pose,
+          cutout: image?.dataset.source,
+          decoded: !!image?.naturalWidth,
+          hidden: f.getAttribute("aria-hidden"),
+          attributes: { ...f.dataset },
+          held: f.querySelector(".portrait-held-item")?.getAttribute("alt"),
+          imageOpacity: image && getComputedStyle(image).opacity,
+          imageVisibility: image && getComputedStyle(image).visibility,
+        };
+      };
+      return {
+        name,
+        turn: world.turn,
+        place: world.actors.vale.place,
+        blind: document.querySelector("#stage").hasAttribute("data-blind"),
+        castHidden: document.querySelector("#cast").getAttribute("aria-hidden"),
+        actors: [...document.querySelectorAll("#cast .portrait")].map(figure),
+        canvases: [...document.querySelectorAll("#stage canvas")].map((c) => ({
+          id: c.id,
+          cls: c.className,
+          avatar: c.closest("[data-avatar]")?.dataset.avatar,
+          data: { ...c.dataset },
+          size: [c.width, c.height],
+          ink: c.classList.contains("greek-model")
+            ? c
+                .getContext("2d")
+                ?.getImageData(0, 0, c.width, c.height)
+                .data.reduce((n, a, i) => n + Number(i % 4 === 3 && a > 40), 0)
+            : null,
+          visible: c.checkVisibility({
+            opacityProperty: true,
+            visibilityProperty: true,
+          }),
+        })),
+        covered: [...document.querySelectorAll("#hand [data-unrevealed=true]")]
+          .map((e) => e.dataset.card)
+          .filter(Boolean),
+      };
+    },
+    { key, name },
+  );
+  report.push(result);
+  const models = result.canvases.filter(
+    (c) => c.cls.split(" ").includes("greek-model") && c.visible,
+  );
+  if (expected) {
+    for (const id of expected)
+      assert(
+        models.some(
+          (c) =>
+            c.avatar === id &&
+            Number(c.data.paths) > 0 &&
+            c.ink > 100 &&
+            c.size.every((n) => n > 0),
+        ),
+        name + " should show 3D " + id,
+      );
+    for (const c of models)
+      if (c.avatar?.startsWith("greek-"))
+        assert(expected.includes(c.avatar), name + " leaked 3D " + c.avatar);
+    if (["off", "toggle", "blind", "dark", "nowebgl"].includes(name))
+      assert.equal(models.length, 0);
+    for (const a of result.actors.filter(
+      (a) =>
+        a.id.startsWith("greek-") &&
+        !expected.includes(a.id) &&
+        a.hidden !== "true" &&
+        !result.blind,
+    )) {
+      assert.notEqual(
+        a.imageVisibility,
+        "hidden",
+        name + " hid fallback " + a.id,
+      );
+      assert.notEqual(
+        a.imageOpacity,
+        "0",
+        name + " transparent fallback " + a.id,
+      );
+    }
+  }
+  console.log(
+    name,
+    result.place,
+    result.turn,
+    result.actors
+      .map((a) => a.id + "=" + a.cutout?.split("/").at(-1))
+      .join(", "),
+    result.canvases.map((c) => c.cls || c.id),
+    result.blind ? "blind" : "",
+  );
+  await mkdir(out, { recursive: true });
+  await page.screenshot({ path: resolve(out, name + ".png"), timeout: 10000 });
+  return result;
+}
+
+async function run(page, origin, mode) {
+  const gate = mode === "gate",
+    ship = "greek-shipmaster",
+    place =
+      {
+        gate: "greek-gate",
+        porch: "greek-academy-porch",
+        void: "elysium-void-002",
+        pond: "pond",
+        dark: "pond",
+      }[mode] ?? "greek-harbor";
+  const world = fixture(place, {
+    sleep: mode === "sleep",
+    blind: mode === "blind",
+    dark: mode === "dark",
+  });
+  if (mode === "dark") assert.equal(nightTrailDarkness(world), 1);
+  const seen = mode === "harbor" ? [ship] : [];
+  let blockedLibrary = 0;
+  if (mode === "missing")
+    await page.route("**/assets/greek-stage/shared.bin*", (route) => {
+      blockedLibrary++;
+      return route.abort();
+    });
+  await seed(page, origin, world, {
+    hidden: seen,
+    noWebGL: mode === "nowebgl",
+    enabled: mode !== "toggle" && mode !== "off",
+  });
+  const actor = (id) =>
+    page.locator('#cast .portrait[data-avatar="' + id + '"]');
+  if (seen.length) {
+    const before = await inspect(page, "harbor-covered");
+    assert(before.covered.includes(ship));
+    assert.equal(await actor(ship).count(), 0);
+    await revealCard(page, ship);
+    await actor(ship).waitFor({ state: "attached" });
+    await page.keyboard.press("Escape");
+    await settle(page);
+  }
+  const at = await inspect(page, mode);
+  if (mode === "pond") {
+    await page.waitForFunction(async () => {
+      const { stageLight } = await import("/card-game/stage-light-view.mjs");
+      const stage = document.querySelector("#stage");
+      const pool = stageLight(stage)?.pools.find((p) => p.portable);
+      const body = stage.querySelector('[data-avatar="vale"] .portrait-body');
+      if (!pool || !body?.querySelector("canvas[data-lamp]")) return false;
+      const art = stage.querySelector(".stage-figures").getBoundingClientRect();
+      const box = body.getBoundingClientRect();
+      const style = getComputedStyle(body);
+      const expected = (axis) =>
+        parseFloat(style.getPropertyValue("--ink-" + axis)) / 100;
+      return (
+        Math.abs(
+          art.left +
+            (pool.x * art.width) / 100 -
+            box.left -
+            expected("x") * box.width,
+        ) < 3 &&
+        Math.abs(
+          art.top +
+            (pool.y * art.height) / 100 -
+            box.top -
+            expected("y") * box.height,
+        ) < 3
+      );
+    });
+  }
+  if (mode === "missing") assert(blockedLibrary > 0);
+  assert.equal(at.place, place);
+  assert.equal(at.blind, mode === "blind");
+  assert.equal(at.castHidden, mode === "blind" ? "true" : "false");
+  if (mode === "blind") return;
+  for (const id of sceneCast(world).filter(Boolean)) {
+    const who = at.actors.find((a) => a.id === id);
+    assert(who, "Missing " + id + " at " + mode);
+    assert.equal(who.cutout, portrait(id, who.attributes.facing, world));
+    assert(who.decoded, "Undecoded image for " + id);
+  }
+  if (mode === "toggle") {
+    for (const on of [true, false]) {
+      await openSettings(page);
+      const button = page.locator("#greek-stage-toggle");
+      assert.equal(await button.getAttribute("aria-pressed"), String(!on));
+      await pressSetting(page, "greek-stage", 0);
+      const action = page.locator("#setting-greek-stage");
+      assert.equal(
+        await actionLabel(action),
+        on ? "Use anime cast" : "Use illustrated cast",
+      );
+      await action.click();
+      await page.waitForFunction(
+        (on) => (localStorage.getItem("cosyworld.greek-stage") === "3d") === on,
+        on,
+      );
+      await closeSettings(page);
+      await settle(page);
+      const updated = await inspect(page, on ? "on" : "off");
+      assert.equal(updated.turn, at.turn);
+      if (on) {
+        await page.reload();
+        await settle(page);
+        await inspect(page, "reloaded");
+      }
+    }
+  }
+  if (gate) {
+    const target = "greek-courtyard";
+    assert(
+      legalActions(world).some((a) => a.kind === "move" && a.target === target),
+    );
+    await page.keyboard.press("Escape");
+    await selectCard(page, target, { touch: width < 700 });
+    await readyActionButton(page, "move").first().click();
+    await page.waitForFunction(
+      ({ key, target }) =>
+        JSON.parse(localStorage.getItem(key)).actors.vale.place === target,
+      { key, target },
+    );
+    await settle(page);
+    const next = await inspect(page, "courtyard");
+    assert.equal(next.turn, world.turn + 1);
+    assert.equal(next.place, target);
+    assert(next.actors.some((a) => a.id === "greek-baker"));
+    assert(
+      next.actors
+        .find((a) => a.id === "greek-baker")
+        .label.includes("Household Token"),
+    );
+    assert(
+      !next.actors.some((a) => a.id === "greek-guard" && a.hidden !== "true"),
+    );
+  }
+}
+
+async function main() {
+  await mkdir(out, { recursive: true });
+  const server = createServer();
+  await new Promise((ok, fail) =>
+    server.once("error", fail).listen(0, "127.0.0.1", ok),
+  );
+  let browser;
+  try {
+    browser = await chromium.launch({
+      headless: true,
+      args: [
+        "--enable-unsafe-swiftshader",
+        "--enable-webgl",
+        "--ignore-gpu-blocklist",
+      ],
+    });
+    for (const mode of cases) {
+      const page = await browser.newPage({
+        viewport: { width, height },
+        hasTouch: width < 700,
+        reducedMotion: env.MOTION === "1" ? "no-preference" : "reduce",
+      });
+      page.setDefaultTimeout(development ? 45000 : 13000);
+      if (development) {
+        await devPasskeySession(page, { baseUrl: DEV_URL });
+        await page.route("**/*", (route) =>
+          route.request().method() === "GET" ? route.continue() : route.abort(),
+        );
+      }
+      const errors = [],
+        requests = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("response", (res) => {
+        const path = new URL(res.url()).pathname;
+        if (/\.(glb|bin)$/.test(path)) requests.push([res.status(), path]);
+        if (res.status() >= 400 && /\.(glb|bin|webp|png|mjs)$/.test(path))
+          errors.push(res.status() + " " + path);
+      });
+      try {
+        await run(
+          page,
+          development ? DEV_URL : "http://127.0.0.1:" + server.address().port,
+          mode,
+        );
+        assert.deepEqual(errors, []);
+        if (mode === "blind" || mode === "dark" || mode === "nowebgl")
+          assert.deepEqual(requests, []);
+        if (mode === "toggle") assert(requests.length > 0);
+      } catch (e) {
+        console.error(
+          mode,
+          errors,
+          requests,
+          await page
+            .locator("#cast .portrait")
+            .evaluateAll((nodes) =>
+              nodes.map((n) => [
+                n.dataset.avatar,
+                n.dataset.pose,
+                n.querySelector("img")?.dataset.source,
+                n.querySelector("canvas")?.dataset.kind,
+                n.querySelector(".portrait-held-item")?.dataset.item,
+              ]),
+            ),
+        );
+        await page
+          .screenshot({ path: resolve(out, mode + "-failure.png") })
+          .catch(() => {});
+        throw e;
+      } finally {
+        report.push({ mode, errors, requests });
+        await page.close();
+      }
+    }
+    console.log("Passed", cases, "Evidence", out);
+  } finally {
+    await writeFile(
+      resolve(out, "results.json"),
+      JSON.stringify(report, null, 2),
+    );
+    await browser?.close();
+    server.closeAllConnections();
+    await new Promise((done) => server.close(done));
+  }
+}
+await main();

@@ -1,0 +1,58 @@
+import { expect, it } from "vitest";
+import {
+  inkRegion,
+  stageModelAllowed,
+} from "../v2/card-game/greek-stage-policy.mjs";
+
+it("preserves authored portraits outside ordinary stage poses", () => {
+  const portrait = "assets/greek-drama/chthonic-antigone.png";
+  const actor = {
+    id: "greek-antigone",
+    presence: "present",
+    pose: "speak",
+    cutout: "./" + portrait,
+  };
+  const state = { locationId: "greek-gate" };
+  expect(inkRegion("pond")).toBe("pond");
+  expect(inkRegion("theatre", "shared-homes")).toBe("pond");
+  expect(inkRegion("elysium-void-099")).toBe("void");
+  expect(inkRegion("greek-academy-porch")).toBe("greek");
+  expect(inkRegion("forest-trail")).toBeNull();
+  expect(
+    stageModelAllowed(actor, portrait, {
+      ...state,
+      held: "lamp",
+      prop: "lamp",
+    }),
+  ).toBe(true);
+  expect(
+    stageModelAllowed(actor, portrait, { ...state, held: "lamp", prop: "oil" }),
+  ).toBe(false);
+  expect(stageModelAllowed(actor, portrait, state)).toBe(true);
+  for (const flag of [
+    "obscured",
+    "reviewing",
+    "drawn",
+    "held",
+    "shade",
+    "combat",
+  ]) {
+    expect(stageModelAllowed(actor, portrait, { ...state, [flag]: true })).toBe(
+      false,
+    );
+  }
+  for (const change of [
+    { presence: "departed" },
+    { pose: "sleep" },
+    { pose: "guard" },
+    { cutout: "./custom.png" },
+    { movement: { kind: "leave" } },
+  ]) {
+    expect(stageModelAllowed({ ...actor, ...change }, portrait, state)).toBe(
+      false,
+    );
+  }
+  expect(
+    stageModelAllowed(actor, portrait, { locationId: "solar-sun-gate" }),
+  ).toBe(false);
+});
