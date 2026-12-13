@@ -1507,21 +1507,11 @@ function performAction(action, revision) {
   const saved = save();
   const land = (done = () => {}) => {
     const place = world.actors[currentActor(world)].place;
-    if (saved && change) presentChange(change, () => { render(); done(); });
+    const landed = () => { render(); done(); };
+    if (saved && change) presentChange(change, landed);
     else if (place !== from)
-      travel(
-        place,
-        render,
-        () => {
-          render();
-          done();
-        },
-        beats.some((beat) => beat.kind === "defeat" && beat.viewerLost),
-      );
-    else {
-      render();
-      done();
-    }
+      travel(place, render, landed, beats.some(beat => beat.kind === "defeat" && beat.viewerLost));
+    else landed();
     queueDiscoveries();
   };
   if (beats.length) presentCombat(beats, land);
@@ -1959,9 +1949,7 @@ sharedTable = createSharedTable({
   restoreHandFocus,
   cancelTravel,
   travel,
-  presentCombat,
-  presentChange,
-  changeAtTable,
+  presentCombat, presentChange, changeAtTable,
   queueDiscoveries,
   showActionBeat,
   clearActionBeat,
