@@ -15,22 +15,37 @@ _PALETTES = {
 def _border(trim, tags, palette, weave):
     """Use the existing skin weights and fibre guides right through the border."""
     base, thread, edge = palette
-    for index in tags["fabric"]:
-        _, _, colors, faces, bone = trim.parts[index]
-        if bone != "Drape":
-            continue
-        # The pleated skirt and apron are closed rings. Garden pockets are beads.
+    for i, index in enumerate(tags.get("apron", ())):
+        colors = trim.parts[index][2]
+        if i:
+            colors[: len(colors) // 2] = base
+            colors[len(colors) // 2 :] = edge
+        else:
+            colors[: trim.parts[index][3][0, 2] : 2] = thread
+    for border, index in tags.get("borders", {}).items():
+        _, _, colors, faces, _ = trim.parts[index]
+        # Both the closed tubes and the open drapes start with triangle (0,1,n).
         n = faces[0, 2]
-        if n < 32:
-            continue
         cloth = colors.reshape(-1, n, 3)
-        i = np.arange(n)
-        if index in tags.get("apron", ()):
-            if len(cloth) == 2:
-                cloth[0], cloth[1] = base, edge
-            else:
-                cloth[0, ::2] = thread
+        if border == "neck":
+            cloth[-3], cloth[-2], cloth[-1] = base, edge, thread
+        elif border == "hood":
+            cloth[::2] = base
+            cloth[:, 2] = edge
+        elif border == "rib":
+            cloth[0], cloth[1], cloth[2] = base, thread, edge
+        elif border in ("cape", "drape"):
+            cloth[0], cloth[1] = edge, base
+            cloth[1, ::3] = thread
+        elif border == "belt":
+            cloth[:, ::2], cloth[:, 1::2] = thread, base
+        elif border == "sash":
+            cloth[0], cloth[-1] = thread, base
+        elif border == "bib":
+            cloth[-1, ::2] = thread
+        if border != "skirt":
             continue
+        i = np.arange(n)
         # Alternate stitches across the contrasting band at the foot of each fold.
         cloth[1:6] = base
         cloth[[1, 5]] = edge
@@ -44,6 +59,76 @@ def _border(trim, tags, palette, weave):
         else:
             cloth[2:5, ::4] = thread
             cloth[3, ::2] = edge
+
+
+def _badge(trim, bone, centre, outward, weave, palette):
+    """Facet raised thread over the upper shoulder at the same pivot as the cloth."""
+    base, thread, edge = palette
+    right = unit(np.cross([0, 1, 0], outward))
+    up = np.cross(outward, right)
+
+    def stitch(x, y, offset=(0, 0)):
+        n = len(x)
+        origin = centre + right * offset[0] + up * offset[1]
+        # Roll the outside of each motif down onto the curved shoulder.
+        radius = np.array([1, 0.82, 0.63])[:, None]
+        uv = x[:, None] * right + y[:, None] * up
+        lift = np.array([-0.14, 0.38, 0.52])[:, None] - radius**2 * (x * x + y * y) / 19
+        bands = origin + radius[:, :, None] * uv + lift[:, :, None] * outward
+        p = np.vstack((bands.reshape(-1, 3), origin + 0.91 * outward))
+        normals = unit(outward + (p - origin) * 0.21)
+        colors = np.vstack((np.repeat([base, edge, thread], n, axis=0), edge))
+        k = np.arange(n)
+        cap = np.column_stack([2 * n + k, 2 * n + (k + 1) % n, np.full(n, 3 * n)])
+        trim.add(p, normals, np.vstack((rings(n, 3), cap)), colors, bone)
+
+    if weave == "vine":
+        for a in (-0.84, 0.84, 0):
+            t = np.arange(8) * np.pi / 4
+            x, y = 1.18 * np.cos(t), (3.12 if a == 0 else 2.15) * np.sin(t)
+            stitch(
+                x * np.cos(a) + y * np.sin(a),
+                y * np.cos(a) - x * np.sin(a),
+                (2.45 * np.sin(a), 2.45 * (np.cos(a) - 1)),
+            )
+    elif weave == "reed":
+        for rise in (-1.5, 1.15):
+            stitch(
+                np.array([-3, 0, 3, 3, 0, -3]),
+                np.array([-0.25, -1.35, -0.25, 1.25, 0.05, 1.25]),
+                (0, rise),
+            )
+    else:
+        t = np.arange(24) * np.pi / 12
+        if weave == "sun":
+            radius = 3.1 + 0.95 * np.cos(t * 8)
+            stitch(radius * np.cos(t), radius * np.sin(t))
+        else:
+            radius = 3 + 0.41 * np.sin(t * 9)
+            stitch(radius * np.cos(t) * (1 + 0.32 * np.sin(t)), radius * np.sin(t))
+
+
+def _lapels(body, palette):
+    """Dye the narrow, connected piping around the turned-up coat collar."""
+    base, thread, edge = palette
+    a, b = body.sections["lapels"]
+    if not body.keep[a:b].any():
+        return
+    faces = body.faces[(body.faces[:, 0] >= a) & (body.faces[:, 0] < b)] - a
+    # Each continuous strip occupies a contiguous interval in the master.
+    spans = np.zeros(b - a, int)
+    np.add.at(spans, faces.min(1), 1)
+    np.add.at(spans, faces.max(1), -1)
+    start = a
+    piping = 0.65 * body.color[a:b].mean()
+    for end in a + np.flatnonzero(spans.cumsum() == 0) + 1:
+        part = slice(start, end)
+        start = end
+        y = body.p[part, 1]
+        if y.min() > 1.38 and body.color[part].mean() < piping:
+            body.color[part] = thread * 0.68 + edge * 0.32
+    for sleeve in ("cuffL", "cuffR"):
+        body.color[body.section(sleeve)] = base + thread * 0.18
 
 
 def _shoulder(trim, tags, weave, palette, width, side, pivot):
@@ -97,7 +182,9 @@ def _shoulder(trim, tags, weave, palette, width, side, pivot):
     if sign > 0:
         faces = faces[:, ::-1]
     tags["fabric"][len(trim.parts)] = 0.76
-    trim.add(points + pivot, normals, faces, cloth.reshape(-1, 3), "UpperArm." + side)
+    bone = "UpperArm." + side
+    trim.add(points + pivot, normals, faces, cloth.reshape(-1, 3), bone)
+    _badge(trim, bone, points[6, 11] + pivot, normals[6, 11], weave, palette)
 
 
 def decorate(body, trim, recipe, tags):
@@ -111,11 +198,9 @@ def decorate(body, trim, recipe, tags):
     palette = (base * 0.86 + rgb(recipe.get("lining", "493c45")) * 0.14, thread, edge)
     tags.setdefault("fabric", {})
     _border(trim, tags, palette, weave)
+    if not recipe.get("greek"):
+        _lapels(body, palette)
     for side, pivot in (("L", [7.7, 140.9, 0]), ("R", [-19.7, 137.1, 0])):
-        if not recipe.get("greek"):
-            # Keep the original, fully weighted cuffs so poses remain unchanged.
-            cuff = body.section("cuff" + side)
-            body.color[cuff] = palette[0] + thread * 0.18
         _shoulder(
             trim,
             tags,
