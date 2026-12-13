@@ -5,10 +5,12 @@ vec3 slate(vec2 uv,float grain){
   vec2 tile=uv*vec2(1.9,3.76);
   tile.x+=floor(tile.y)*.5;
   vec2 d=abs(fract(tile)-.5);
-  float bevel=min(.5-d.x,.5-d.y);
+  float bevel=min(.5-d.x,.5-d.y)+.034*(grain-.5);
   float id=hash(floor(tile));
-  return mix(vec3(.025,.019,.023),mix(vec3(.071,.054,.066),vec3(.138,.113,.093),id),smoothstep(.002,.046,bevel))
-    *(.5+.7*grain+.29*id);
+  vec3 stone=mix(vec3(.065,.059,.076),vec3(.146,.112,.088),id);
+  float lip=stroke(fract(tile.y)-.941,.009,.015)*smoothstep(.0,.05,bevel);
+  stone*=.42+.83*grain+.26*id+.33*lip;
+  return mix(vec3(.015,.013,.018),stone,smoothstep(.003,.056,bevel));
 }
 vec3 lamplight(vec3 p,vec3 n,vec3 ray,vec3 loc,float power,float gloss) {
   vec3 delta=loc-p;
@@ -17,6 +19,23 @@ vec3 lamplight(vec3 p,vec3 n,vec3 ray,vec3 loc,float power,float gloss) {
   float diffuse=max(0.,dot(dir,n));
   float spec=pow(sat(dot(dir,reflect(ray,n))),mix(16.,70.,gloss));
   return amber*power*(.18+diffuse+.13*gloss+gloss*spec*5.8)/(.47+d*d);
+}
+float platformWindows(vec3 p, vec3 ray, float grain, float curl) {
+  float distanceToWall=p.x+8.27;
+  if(distanceToWall<0. || p.z< -4.31) return 0.;
+  float along=abs(fract(p.z*.83)-.5);
+  float spill=(.073+.043*(1.-smoothstep(.26,.49,along))) /
+              (1.+distanceToWall*distanceToWall*1.81);
+  if(ray.x<-.04) {
+    vec2 glass=p.zy+vec2(ray.z,-ray.y)*(distanceToWall/-ray.x);
+    glass+=vec2(.57*(grain-.5),.92*(curl-.5));
+    float pane=abs(fract(glass.x*.83)-.5);
+    float side=1.-smoothstep(1.62,2.16,abs(glass.x+2.11));
+    float lit=(1.-smoothstep(.61,1.,abs(glass.y-2.15))) * side;
+    lit*=.37+.63*(1.-smoothstep(.32,.46,pane))*smoothstep(.0,.1,pane);
+    spill+=.155*lit*(.44+.78*curl);
+  }
+  return spill;
 }
 // Reflect the rear windows across the wet paving without a second march.
 // Vertical blur stretches the highlights over the uneven stone.
@@ -68,24 +87,37 @@ vec3 surface(vec3 p, vec3 ray, float m) {
     float onPath=1.-smoothstep(.94,1.57,trail);
     float sideLane=1.-smoothstep(.61,1.31,abs(p.z-.48)+.56*(rough-.5));
     if(p.x< -5.23 && p.x> -11.8) onPath=max(onPath,sideLane);
-    float wet=1.-smoothstep(.26,1.26,edge);
-    vec3 earth=mix(vec3(.051,.037,.031),vec3(.232,.146,.084),onPath);
-    vec3 moss=mix(vec3(.017,.051,.041),vec3(.084,.093,.047),rough);
-    albedo=mix(earth,moss,smoothstep(.37,.56,rough+.19*grain-.36*onPath));
-    float stone=length(fract(p.xz*vec2(5.6,8.1))-.5);
-    albedo=mix(albedo,vec3(.114,.103,.097),step(stone,.176)*step(.59,curl));
-    albedo*=.21+grain*.72+.42*micro+.19*rough;
+    float wet=1.-smoothstep(.26,1.26,edge+.3*(grain-.5));
+    float worn=onPath*smoothstep(.14,.61,rough*.38+grain*.32+.3*onPath);
+    float clump=noise(p.xz*3.73+vec2(.27*grain,.6*rough));
+    float blades=noise(p.xz*vec2(74.,32.)+vec2(3.7*clump+1.6*grain,1.23*curl));
+    vec3 earth=mix(vec3(.058,.041,.033),vec3(.207,.129,.077),worn);
+    float grass=smoothstep(.286,.58,rough*.62+.38*clump+.26*(grain-.5)-.33*worn);
+    vec3 moss=mix(vec3(.014,.042,.036),vec3(.074,.084,.043),clump);
+    moss+=vec3(.083,.064,.038)*smoothstep(.53,.95,blades)*smoothstep(.23,.76,clump);
+    albedo=mix(earth,moss,grass);
+    vec2 scatter=p.xz*vec2(8.9,9.3)+vec2(rough*.58,.86*clump);
+    vec2 id=floor(scatter);
+    float seed=hash(id);
+    vec2 chip=fract(scatter)-.5-.436*(vec2(hash(id+31.),hash(id-13.))-.5);
+    chip.x+=chip.y*(seed-.5)*.89;
+    float pebble=length(chip*vec2(1.36-.48*seed,1.16))-.029-.16*seed-.17*(blades-.5);
+    float cover=smoothstep(.39,.65,clump*.4+hash(id+5.)*.6)*(.78-.29*grass);
+    albedo*=1.-.54*cover*(1.-smoothstep(.0,.11,pebble));
+    vec3 stone=mix(vec3(.068,.064,.065),vec3(.173,.139,.12),curl);
+    albedo=mix(albedo,stone*(.64+grain-2.6*chip.y),cover*(1.-smoothstep(-.03,.039,pebble)));
+    albedo*=.22+grain*.82+.17*micro+.22*clump+.15*rough+.16*blades;
     albedo*=1.-.56*wet;
-    gloss=.06+.68*wet+.29*smoothstep(.75,.9,grain);
+    gloss=.047+.61*wet+.28*smoothstep(.52,.72,grain+.34*(clump-.5));
     if(p.x< -7.12 && p.z<1.3 && paths.y>.5){
       float garden=smoothstep(2.32,3.36,abs(p.x-yardX)+rough*.77);
       vec3 paving=slate(p.xz,grain);
       float damp=smoothstep(.34,.63,.53*rough+.47*grain);
       albedo=mix(paving*(.89-.41*damp),albedo,garden);
-      float wetStone=(1.-garden)*smoothstep(.016,.069,paving.r)*(.29+.71*damp);
+      float wetStone=(1.-garden)*smoothstep(.016,.069,paving.r)*(.27+.69*damp);
       em+=amber*windowGlints(p,ray,grain,curl)*wetStone;
-      gloss=mix(.81,gloss,garden);
-      if(fract(13.*grain)<.21 && rough>.58)albedo+=vec3(.068,.03,.007);
+      gloss=mix(.31+.58*damp,gloss,garden);
+      albedo+=vec3(.05,.029,.012)*smoothstep(.6,.84,blades)*smoothstep(.57,.81,rough);
     }
     if(p.z< -4.27 && abs(p.x+4.15)<1.27 && scene.z>.5) {
       float tie=abs(fract(p.z*2.7)-.5);
@@ -105,16 +137,33 @@ vec3 surface(vec3 p, vec3 ray, float m) {
     vec2 joinery=min(f,1.-f);
     float gap=min(joinery.x*8.,joinery.y);
     float timber=hash(floor(uv));
-    albedo=cedar*(.54+.63*timber)*(.37+.63*smoothstep(.007,.048,gap));
-    if(joinery.x<.012 && abs(joinery.y-.18)<.049)albedo=gilt;
+    vec2 center=.19+.62*vec2(timber,hash(floor(uv)+8.));
+    vec2 knot=(f-center)*vec2(16.,5.2);
+    float radius=dot(knot,knot);
+    float burl=exp(-radius)*smoothstep(.21,.52,timber);
+    float streak=noise(vec2(p.x*2.35,p.z*62.+1.21*curl+burl*3.4));
+    float fibre=sin(p.z*163.+6.2*curl+14.*timber+11.*burl);
+    float board=smoothstep(.007,.048,gap+.018*(grain-.5));
+    float damp=smoothstep(.32,.67,noise(p.xz*1.61)*.62+.27*grain+.11*timber);
+    albedo=cedar*(.55+.59*timber)*(.34+.66*board)*(.73+.52*streak+.086*fibre);
+    albedo*=1.-.52*burl-.18*damp;
+    albedo+=vec3(.056,.028,.013)*stroke(f.y-.051,.007,.011)*grain;
+    vec2 stud=vec2(9.*joinery.x-.174,joinery.y-.18);
+    if(dot(stud,stud)<.0022) albedo=gilt*(.11+.39*grain);
     if(p.z< -4.18 || p.x< -8.5)albedo*=.59;
-    gloss=.78+.12*grain;
+    gloss=(.4+.24*grain+.36*damp)*board;
     if(n.y>.9 && ray.y<0.){
       vec3 bounce=reflect(ray,normalize(n+vec3(.13*(grain-.5),0.,.21*(curl-.5))));
       float glint=pow(sat(dot(bounce,normalize(vec3(-5.69,2.25,-5.)-p))),48.);
-      em+=amber*.19*glint*timber*smoothstep(.012,.06,gap);
+      float spill=platformWindows(p,ray,grain,streak);
+      float sheen=(.47+.79*damp)*(.31+.97*streak);
+      em+=amber*(.21*glint*timber+spill)*board*sheen;
+      vec2 bench=max(abs(p.xz-vec2(-7.48,-3.52))-vec2(.8,.24),0.);
+      float shade=1.-.57*exp(-12.*dot(bench,bench));
+      albedo*=shade;
+      em*=shade;
     }
-    n=normalize(n+vec3(.037*(grain-.5),0.,.088*(curl-.5)));
+    n=normalize(n+vec3(.041*(grain-.5),0.,.123*(streak-.5)));
   } else if(m<3.5) {
     float line=abs(fract(face.x*4.)-.5);
     albedo=mix(cedar*.47,dark,step(.455,line));
@@ -126,13 +175,15 @@ vec3 surface(vec3 p, vec3 ray, float m) {
         albedo=vec3(.174,.109,.063)*(.13+grain*.89);
       else albedo=dark*(.54+curl*.51);
       vec2 leaves=face*vec2(16.,19.);
-      leaves.x+=.5*floor(leaves.y)+.34*curl;
+      leaves.x+=.5*floor(leaves.y)+.62*curl;
+      leaves.y+=.87*grain;
       float leaf=hash(floor(leaves));
       vec2 offset=fract(leaves)-.5;
       offset.y+=offset.x*(leaf-.5)*1.6;
       float vine=noise(face*vec2(3.14,.84))+.53*(leaf-.5)+.27*(grain-.5);
-      if(vine>.66 && dot(offset,offset)<.233 && y<2.91)
-        albedo=vec3(.036,.068,.027)*(.18+grain+1.21*offset.y);
+      float width=.32+.15*leaf-.53*abs(offset.y);
+      if(vine>.61 && abs(offset.x)<width && y<2.91)
+        albedo=vec3(.043,.079,.024)*(.25+grain+.67*offset.y+.45*step(0.,offset.x));
     }
     if(y>1.63&&y<2.81&&p.z< -4.6&&n.x>.1) {
       float pane=abs(fract(p.z*.65)-.5);
@@ -245,12 +296,18 @@ vec3 surface(vec3 p, vec3 ray, float m) {
   vec3 key=normalize(vec3(.27,.67,-.64));
   float moonlit=max(0.,dot(n,key));
   vec3 light=vec3(.226,.293,.469)*(.72+.56*max(n.y,0.)+.51*moonlit);
-  if(p.x< -7.86&&p.z< -3.27)light*=1.29;
+  light*=1.+.29*smoothstep(7.45,8.38,-p.x)*smoothstep(2.67,3.93,-p.z);
   if(scene.z>.5){
     float shade=1.;
     if(params.w>1.5&&distance(lamp,p)<4.2)
       shade=shadow(p+n*.012,normalize(lamp-p),max(.0,distance(lamp,p)-.29));
-    light+=lamplight(p,n,ray,lamp,1.82,gloss)*(.32+.68*shade);
+    vec3 pool=lamplight(p,n,ray,lamp,1.82,gloss);
+    float split=p.z<2.7 ? 1.2 : 4.13;
+    if(m<1.5 && abs(p.z-split)<.74){
+      vec3 other=nextLamp(vec3(p.xy,split+(p.z>split ? -.5 : .5)));
+      pool=mix(pool,lamplight(p,n,ray,other,1.82,gloss),.5*(1.-smoothstep(0.,.74,abs(p.z-split))));
+    }
+    light+=pool*(.32+.68*shade);
     light+=lamplight(p,n,ray,vec3(-7.23,2.81,-3.41),2.42,gloss);
     light+=lamplight(p,n,ray,vec3(-2.69,2.84,-3.88),1.61,gloss);
     if(paths.y>.5){
