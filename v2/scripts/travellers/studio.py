@@ -19,7 +19,7 @@ FILES = {"/shared-cast.json": GAME / "shared-cast.json"}
 FILES.update({f"/assets/black-pond/{a['id']}.glb": POND / f"{a['id']}.glb" for a in CAST})
 for name in (
     "travellers.css", "travellers.mjs", "studio-stage.mjs", "traveller-assets.mjs",
-    "portrait-ink.mjs", "hair-paint.mjs",
+    "portrait-ink.mjs", "hair-paint.mjs", "route.mjs", "sequence.mjs",
     "face-view.mjs", "vale.mjs", "motion.mjs", "secondary.mjs", "clips.json",
     "light.mjs", "paint.mjs", "weave.mjs", "cloth.mjs", "cloth-compute.mjs",
 ):
@@ -33,6 +33,32 @@ TYPES = {".bin": "application/octet-stream", ".mjs": "text/javascript", ".json":
 MODEL = "model/gltf-binary"
 GUEST = re.compile(r"/assets/black-pond/(guest-(?:0|[1-9][0-9]{0,3}))\.glb")
 STUDIO = "/black-pond/travellers.html"
+INK = "/black-pond/ink/index.html"
+TYPES.update({".html": "text/html; charset=utf-8", ".webp": "image/webp", ".mp3": "audio/mpeg"})
+
+
+def ink_files(game):
+    folder = game / "black-pond/ink"
+    if not folder.is_dir() or folder.is_symlink():
+        return {}
+    files = {
+        "/" + item.relative_to(game).as_posix(): item
+        for item in folder.iterdir()
+        if re.fullmatch(r"index\.html|[a-z][a-z0-9-]*\.(?:mjs|css)", item.name)
+        and item.is_file() and not item.is_symlink()
+    }
+    for name in (
+        "black-pond/ink-cast.json",
+        "optimized/stage/png/pond.webp",
+        "attic/attic-lit.webp",
+        "attic/attic-doused.webp",
+        "music/pond-1.mp3",
+    ):
+        files["/assets/" + name] = game / "assets" / name
+    return files
+
+
+FILES.update(ink_files(GAME))
 
 
 @lru_cache(maxsize=8)
@@ -64,7 +90,12 @@ class Preview(BaseHTTPRequestHandler):
             data, content_type = gallery(), "text/html; charset=utf-8"
         elif path in FILES:
             file = FILES[path]
+            if not file.is_file() or file.is_symlink():
+                self.send_error(404)
+                return
             data, content_type = file.read_bytes(), TYPES.get(file.suffix, MODEL)
+            if path == INK:
+                data = data.replace(b"<body>", b'<body data-residents="3d">', 1)
         elif match := GUEST.fullmatch(path):
             data, content_type = generate(match[1]), MODEL
         elif path == "/favicon.ico":
@@ -90,6 +121,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     with HTTPServer(("127.0.0.1", args.port), Preview) as server:
         print(f"Open http://127.0.0.1:{server.server_port}{STUDIO}", flush=True)
+        if INK in FILES:
+            print(f"Ink http://127.0.0.1:{server.server_port}{INK}", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
