@@ -25,6 +25,7 @@ import { layFate } from "../v2/card-game/world/fate-cards.mjs";
 import {
   actorBrainKey,
   bundleChecksum,
+  createIdleRankerHook,
   createRandomWeights,
   createZeroFactionBundle,
   createZeroWeights,
@@ -322,5 +323,17 @@ describe("deterministic room-card neural ranker and v2 ecosystem", () => {
     w.w2[0] = 64;
     const picked = rankAction(s, "keeper", [giveBack, talk], w);
     expect(picked.key).toBe(talk.key);
+  });
+
+  it("supports peaceful idleOnly hybrid mode while preserving active-want rule planning", () => {
+    const raw = JSON.parse(readFileSync(WEIGHTS_URL, "utf8"));
+    const weights = deserializeWeights(raw);
+    const hook = createIdleRankerHook(weights);
+    const a = runSim(123, 30, hook);
+    const b = runSim(123, 30, hook);
+    expect(encodeSave(a)).toBe(encodeSave(b));
+    expect(validateWorld(decodeSave(encodeSave(a)))).toBeTruthy();
+    const shadow = runSim(123, 30, { ...hook, shadow: true });
+    expect(encodeSave(shadow)).toBe(encodeSave(runSim(123, 30, null)));
   });
 });
