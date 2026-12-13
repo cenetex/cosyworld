@@ -65,6 +65,11 @@ export function createShoreView({
   const data = new Float32Array(96);
   const shadows = data.subarray(16, 56);
   let posed;
+  let opening;
+  function revealOpening() {
+    clearTimeout(opening);
+    stage.removeAttribute("data-shore-preparing");
+  }
   let scale = weak ? 0.62 : 1,
     slow = 0;
 
@@ -80,6 +85,7 @@ export function createShoreView({
       dropFigure(figure);
   }
   function stop() {
+    revealOpening();
     releaseResidents();
     if (gpu && !gpu.ready) gpu.request = gpu.region = null;
     cancelAnimationFrame(frame);
@@ -290,6 +296,9 @@ export function createShoreView({
     }
     canvas.hidden = false;
     if (stage.dataset.shore !== state.id) stage.dataset.shore = state.id;
+    if (stage.hasAttribute("data-shore-preparing") && state.actors.every(({id, figure}) =>
+      (id !== "vale" && id !== "greek-ismene") || figure.dataset.shoreModel === id))
+      revealOpening();
     if (walk && t >= 1) {
       releaseResidents();
       walk.finish?.();
@@ -312,6 +321,12 @@ export function createShoreView({
     if (state && region !== state.region) stop();
     renderDepth(stage, backdrop, null, painting);
     if (!gpu) {
+      // A cold start can otherwise show cutouts, then ink, then WebGL in
+      // three different slots. Bound the wait if a rig can't load.
+      if (!pending && !lost && region.pack === "greek-drama" && !reducedMotion.matches) {
+        stage.setAttribute("data-shore-preparing", "");
+        opening = setTimeout(revealOpening, 1700);
+      }
       load();
       return;
     }

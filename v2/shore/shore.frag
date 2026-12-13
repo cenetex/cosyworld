@@ -33,6 +33,20 @@ vec3 reflection(vec2 uv,vec3 p,float plane){
   c+=air.rgb*.05*lace*smoothstep(.43,.68,chop);
   return c;
 }
+// Trace short rays through the existing depth buffer. Keep the shade at
+// contact points and ignore silhouettes too far in front of the surface.
+float contactShade(vec2 uv,float z){
+  vec2 toward=vec2(-.73,1.)*lens.xy;
+  float shade=0.;
+  for(int i=1;i<=8;i++){
+    float t=.013*float(i*i);
+    vec2 probe=uv+t*toward/z;
+    float gap=z-forwardDepth(texture(castZ,probe).r);
+    float cover=smoothstep(.014,.043,gap)*(1.-smoothstep(.35,.86,gap));
+    shade=max(shade,cover*(1.-t));
+  }
+  return shade;
+}
 void main(){
   vec2 uv=gl_FragCoord.xy/params.xy;
   vec2 ray=(uv-vec2(.5,lens.z))/lens.xy;
@@ -49,6 +63,10 @@ void main(){
     z=plane;
     actor=false;
   }else if(z>650.)c=sky(rd.y);
+  else if(sampleColor.a>.4 && !actor && z<14. && params.w>1.5){
+    float shade=contactShade(uv,z)*(1.-smoothstep(9.,14.,z));
+    c*=1.-vec3(.335,.284,.193)*shade;
+  }
   if(actor)c=c*(1.09-.081*c);
   float end=z*length(rd);
   rd=normalize(rd);

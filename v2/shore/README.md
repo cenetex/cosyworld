@@ -35,6 +35,8 @@ Creon. She now wants to give it to Oedipus. The game saves each choice.
 On this route the final play takes the token to Oedipus on turn 24. Watch
 Ismene enter the court before she becomes Tiresias. Other choices can change
 the outcome. Returning to the preview resumes that browser’s save.
+Add `&take=2` to start a second practice table. Takes 1 through 99 each
+have a separate save, so the first trip remains available.
 
 ## Existing games
 
@@ -63,7 +65,8 @@ about movement, company, visibility and time.
 | `shore-escort.mjs` | Locates the eleven inland stops and defines the grade shared by the road and the walkers. |
 | `shore-cadmea.mjs` | Builds the temples, market, gates, valley, hillside paths and palace around that road. |
 | `shore-route.mjs` | Interpolates positions in metres and projects the camera, feet and portrait anchors. |
-| `shore-view.mjs` | Loads the selected module, prepares its textures and submits frames. |
+| `shore-view.mjs` | Loads the selected module, prepares its materials and submits frames. |
+| `shore-materials.mjs` | Gives each Theban material its daytime color and effect number in `hellas.glsl`. |
 
 ### Add a place
 
@@ -92,7 +95,8 @@ about movement, company, visibility and time.
    Pass momentary cues through frame uniforms. Unsupported scenes fall
    back to the normal stage, and leaving cancels pending scene preparation.
 5. Author one world in `build(kit, state)`. Give each surface a material
-   name from `state.materials` or a solid hex color. Use normalized image
+   name from `state.materials`, a solid hex color or a procedural material
+   with `color` and `effect` fields. Use normalized image
    rectangles `[left, top, right, bottom]` or four UV pairs for a quad.
    The builder emits XYZ, UV, RGB tint and an effect number per vertex.
    The current C upload accepts 16 batches of up to 200,000 vertices each.
@@ -116,8 +120,11 @@ The normal stage also handles transitions between separate regions.
 ## Rendering
 
 - The regular backdrop stays hidden throughout a supported walk.
-  The source paintings supply texture details for the terrain, props
-  and distant sky. The same geometry appears during rest and travel.
+  The forest uses the source paintings. Thebes draws one untextured mesh.
+  The fragment shader uses world coordinates for road stones, timber,
+  plaster, foliage, grass, hills and clouds. Local surface coordinates keep
+  the fluting, banners and bronze decorations attached to each piece.
+  The same geometry appears during rest and travel.
   The background is authored for these camera paths. A free camera
   could see the backs of walls and the ends of distant scenery.
 - `shore.c` uses Sokol for color and depth targets in a single WebGL 2
@@ -140,6 +147,12 @@ The normal stage also handles transitions between separate regions.
   1.25 million pixels and scales down under load. Reduced motion skips the
   trip and holds still frames.
 - `shore-route.mjs` samples the bank and courtyard paths in both directions.
+  A resident stays at a world position as the camera passes. An outgoing
+  guest retains their last visible pose through the fade. Known residents
+  at the next stop come into view on approach. Face-down cards still have
+  to be revealed before a new resident appears. The Theban stage has room
+  for two walkers and two residents. A short dim and lift keeps this cast
+  in place. A dream or a change of light uses the normal sleep presentation.
   Each character has a lane and a standing mark. Movement and rest use the
   same perspective projection. On narrow screens the actors stand closer
   together. The camera holds while they turn, then rounds the corner as they

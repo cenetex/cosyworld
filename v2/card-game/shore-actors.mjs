@@ -22,7 +22,7 @@ function visibleActor(stage, state, id) {
   if (
     !actor ||
     !stage.contains(actor.figure) ||
-    stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]') ||
+    stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])') ||
     !["listen", "speak", "walk", "threaten", "attack", "guard"].includes(
       actor.pose,
     )

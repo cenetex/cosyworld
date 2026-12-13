@@ -11,10 +11,11 @@ import { createLandingWorld } from "./pack-landing.mjs";
 import { packDefinition } from "./pack-registry.mjs";
 import { ismeneOpening } from "./ismene.mjs";
 const region = new URL(location.href).searchParams.get("region");
+const take = new URL(location.href).searchParams.get("take");
 const sea = region === "thebes",
   escort = region === "ismene";
 const table = escort
-  ? "ismene-preview"
+  ? "ismene-preview" + (/^[1-9]\d?$/u.test(take) ? "-" + take : "")
   : sea
     ? "thebes-preview"
     : "shore-preview";

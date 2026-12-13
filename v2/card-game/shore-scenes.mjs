@@ -158,16 +158,7 @@ const coast = {
       cityOpen: gate("greek-gate"),
       seventhOpen: gate("greek-seven-gates"),
       night,
-      materials: {
-        road: greek(road, night),
-        court: this.sites["greek-courtyard"][Number(!!night)],
-        stone: this.sites["greek-palace"][Number(!!night)],
-        grove: this.sites["greek-cithaeron"][Number(!!night)],
-        field: this.sites["greek-battlefield"][Number(!!night)],
-        manor: this.sites["greek-oedipus-court"][0],
-        street: this.sites["greek-cadmea-street"][0],
-        harbor: greek(docked ? moored : open, night),
-      },
+      materials: {},
       lights: night
         ? [
             [8.3, 2.58, -5.74, 0.9],

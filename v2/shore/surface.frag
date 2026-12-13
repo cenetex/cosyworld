@@ -6,6 +6,7 @@ in vec3 p;
 in vec2 st;
 in vec4 pigment;
 out vec4 frag;
+#include "hellas.glsl"
 float footprint(vec2 pos,vec4 shoe){
   float c=cos(shoe.w),s=sin(shoe.w);
   vec2 d=mat2(c,s,-s,c)*(pos-shoe.xy)/(vec2(.092,.165)+.38*shoe.z);
@@ -26,10 +27,12 @@ float shadowAt(vec4 actor,int i,vec3 key){
   return (base+(.88-base)*plant)*(1.-smoothstep(.04,.24,abs(p.y-actor.y)));
 }
 void main(){
-  vec4 swatch=texture(paint,st);
+  int mat=int(pigment.w+.5);
+  vec4 swatch=mat>=8 ? vec4(1.) : texture(paint,st);
   vec3 n=normalize(cross(dFdx(p),dFdy(p)));
   if(swatch.a<.38 || p.y<-.002)discard;
   vec3 c=swatch.rgb*pigment.rgb;
+  if(mat>=8)c=thebanSurface(mat,n,c);
   float d=distance(p,camera.xyz);
   if(pigment.w==7.){
     float needles=noise(p.xy*vec2(35.,22.)+p.z*19.);
@@ -95,5 +98,6 @@ void main(){
     float low=1.-smoothstep(.1,.86+1.76*mist,p.y);
     c=mix(c,air.rgb*vec3(.79,.84,.97),low*smoothstep(7.,19.,d)*.55);
   }
-  frag=vec4(c,.25);
+  // Mark the procedural landscape separately from paintings and the cast.
+  frag=vec4(c,mat>=8?.45:.25);
 }

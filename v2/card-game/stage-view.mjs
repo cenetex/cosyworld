@@ -431,9 +431,9 @@ export function createStageView({
       const entering =
         arrivalKey && figure.dataset.arrival !== arrivalKey && !reviewing;
       figure.dataset.arrival = arrivalKey;
-      if (!arrivalKey) figure.classList.remove("entering");
       const walking = stage.dataset.shore &&
-        travelVeil.matches(".travelling[data-shore-walk]");
+        (travelVeil.matches(".travelling[data-shore-walk]") || (stayed && figure.dataset.grounded));
+      if (!arrivalKey || walking) figure.classList.remove("entering");
       if (entering && !walking) {
         figure.classList.add("entering");
         const version = trip;
@@ -513,7 +513,7 @@ export function createStageView({
       id, painting, world, night, traveler: currentActor(world),
       depth: upgrade ? null : authored.depth, overlay: scene.overlay,
       blocked: blind || reviewing || dreamReader || sleepLight.hold || cardIsCovered(id) ||
-        stage.hasAttribute("data-sleep"),
+        stage.matches('[data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'),
       lamp: stage.dataset.portableLight === "true",
       actors: () => staging.actors.flatMap(({ id, pose, facing }, index) => {
         if (drawnPortrait(id, pose === "sleep") || (id === "greek-ismene" && cardIsCovered(id))) return [];

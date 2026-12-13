@@ -346,7 +346,7 @@ try {
     assert.equal(await coast.evaluate(()=>window.terrainUploads),0);
   }
   await coast.close();
-  console.log("Theban coast stayed on one terrain upload for all four walks.");
+  console.log("All four Theban coast walks ran without terrain image uploads.");
 
   // Use legal cards, even to prepare the final turn. Play the middle legs
   // with reduced motion to catch stale movement across a change of preference.
@@ -355,6 +355,24 @@ try {
   await escort.goto(url + "&shore=3d");
   await revealOpening(escort);
   const maiden = "greek-ismene", palace = "greek-oedipus-court";
+  await escort.waitForSelector('[data-shore-model="greek-ismene"]');
+  await escort.waitForSelector('[data-shore-model="vale"]');
+  await escort.evaluate(() => {
+    const pair = ["vale", "greek-ismene"].map(id =>
+      document.querySelector('[data-shore-model="' + id + '"]'));
+    const continuity = window.continuity = { gaps: 0, fade: false };
+    function sample() {
+      if (document.querySelector(".ismene-scene, [data-transforming]")) return;
+      if (!document.querySelector("#stage[data-shore]") || pair.some(el =>
+        !el.isConnected || !el.dataset.shoreModel || el.classList.contains("entering") ||
+        getComputedStyle(el).visibility !== "visible")) continuity.gaps++;
+      const resident = document.querySelector("[data-shore-leaving]");
+      const opacity = resident && Number(getComputedStyle(resident).opacity);
+      if (opacity > 0 && opacity < 1) continuity.fade = true;
+      requestAnimationFrame(sample);
+    }
+    sample();
+  });
   const playCards = async (kind, ...cards) => {
     await clearSelection(escort);
     for (const id of cards) await selectCard(escort, id);
@@ -364,12 +382,15 @@ try {
     "cithaeron-shrine","seven-gates","cadmea-street","oedipus-court"]) {
     const target = "greek-" + place;
     if (place === "battlefield") {
+      await escort.emulateMedia({ reducedMotion: "no-preference" });
       await playCards("give", "greek-wine-skin", "greek-guard");
       await revealOpening(escort);
       for (let i=0; i<2; i++) {
         await playCards("wait", "greek-gate");
         await revealOpening(escort);
       }
+      await escort.waitForSelector("#stage[data-sleep]", {state:"detached"});
+      assert.equal(await escort.locator('[data-shore-model="greek-ismene"]').count(), 1);
     }
     const animate = target === palace || place === "palace";
     await escort.emulateMedia({ reducedMotion: animate ? "no-preference" : "reduce" });
@@ -386,9 +407,11 @@ try {
       await escort.locator(".ismene-scene").waitFor({state:"detached"});
     }
     await escort.waitForSelector('#stage[data-shore="' + target + '"]');
+    assert.equal(await escort.locator("[data-shore-leaving]").count(), 0);
     assert.equal(await escort.locator("[data-traversing]").count(), 0);
     await revealOpening(escort);
   }
+  assert.deepEqual(await escort.evaluate(() => window.continuity), { gaps: 0, fade: true });
   const home = await escort.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
   assert.equal(home.turn, 24);
   assert.equal(home.became[maiden], "greek-tiresias");

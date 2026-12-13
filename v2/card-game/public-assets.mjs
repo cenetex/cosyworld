@@ -569,6 +569,7 @@ const files = [
   "shore-scenes.mjs",
   "shore-forest.mjs",
   "shore-thebes.mjs",
+  "shore-materials.mjs",
   "shore-cadmea.mjs",
   "shore-escort.mjs",
   "shore-view.mjs",
