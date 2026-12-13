@@ -450,6 +450,7 @@
       "seed": "Before the brothers die at Thebes, the exiled Oedipus asks to stay in the sacred grove."
     },
     "greek-eleusis": {
+      "sanctuary": true,
       "name": "Eleusinian Sanctuary",
       "exits": [
         "greek-road-cithaeron-eleusis",

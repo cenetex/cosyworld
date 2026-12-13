@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { createWorld, holdChoice, homeOf, humanAvatarIds, legalActions, places, play, sanctuaries, standoffFor, validateWorld, LONG_SLEEP_TURNS } from "../v2/card-game/world.mjs";
 import {
   crossings,
-  packDefinitions,
   packOf,
 } from "../v2/card-game/pack-registry.mjs";
 import { DREAM_FROM, knownActors, sleepQuest } from "../v2/card-game/want.mjs";
@@ -35,30 +34,32 @@ const seat = (ids) => {
 };
 
 describe("rest and sanctuary", () => {
-  it("gives each world exactly one sanctuary, and the Willows none", () => {
+  it("gives each world its sanctuaries, and the Willows none", () => {
     // Badger's glade is a hidden part of the Lonely Forest, which shares
-    // the Cosy Cottage as its one sanctuary.
+    // the Cosy Cottage as its one sanctuary. The hub rests at the dark
+    // attic and the lit Empty station; Athens rests at Eleusis.
     const partOf = { "badger-forest": "lonely-forest" };
     const worldOf = (id) => {
       const pack = packOf(id)?.id ?? "hub";
       return partOf[pack] ?? pack;
     };
-    const count = (world) =>
-      sanctuaries.filter((id) => worldOf(id) === world).length;
-    expect(count("hub")).toBe(1);
-    for (const id of ["greek-drama", "hoppycat-archive", "lonely-forest"])
-      expect(count(id)).toBe(1);
-    expect(count("willows")).toBe(0);
+    const of = (world) =>
+      sanctuaries.filter((id) => worldOf(id) === world).sort();
+    expect(of("hub")).toEqual(["attic", "station"]);
+    expect(of("greek-drama")).toEqual(["greek-eleusis", "greek-sanctuary"]);
+    for (const id of ["hoppycat-archive", "lonely-forest"])
+      expect(of(id)).toHaveLength(1);
+    expect(of("willows")).toEqual([]);
     expect(sanctuaries.some((id) => packOf(id)?.id === "badger-forest")).toBe(
       false,
     );
-    expect(packDefinitions.every((pack) => count(pack.id) <= 1)).toBe(true);
     expect(sanctuaries).not.toContain("greek-ship");
     expect(sanctuaries.every((id) => places[id])).toBe(true);
   });
 
   it("leaves a player's losses as they are on a Wait away from a sanctuary", () => {
     let s = createWorld();
+    s.actors.vale.place = "behind-station";
     s.defeats = { vale: 2 };
     s = wait(s);
     expect(s.defeats).toEqual({ vale: 2 });
