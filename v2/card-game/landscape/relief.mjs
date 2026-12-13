@@ -1,13 +1,12 @@
 import { seedHash } from "../pack-specials.mjs";
 import { smoothStep } from "./surfaces.mjs";
 
-// Address samples by world coordinates. A rejected tree or an extra layer
-// cannot move its neighbours or change the coast.
 export function samples(seed, region) {
   return (layer) => {
     const salt = seedHash("landscape-v1/" + region + "/" + seed + "/" + layer);
     return (i, j = 0) => {
-      let n = salt ^ Math.imul(i, 0x9e3779b1) ^ Math.imul(j, 0x85ebca77);
+      let n = salt ^ Math.imul(i, 0x9e3779b1);
+      n = Math.imul(n ^ (n >>> 16), 0x85ebca77) ^ Math.imul(j, 0xc2b2ae3d);
       n = Math.imul(n ^ (n >>> 16), 0x7feb352d);
       n = Math.imul(n ^ (n >>> 15), 0x846ca68b);
       return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
@@ -26,11 +25,10 @@ export function noise(sample, x, z) {
   return mix(row(j), row(j + 1), v);
 }
 
-// A patch has integer cell bounds and a world-space spacing. The outer
-// sample on each side supplies matching lighting at adjoining edges.
 export function heightField({ left, right, back, front, step }, elevation) {
   if (
-    ![left, right, back, front].every(Number.isSafeInteger) ||
+    ![left - 2, right + 2, back - 2, front + 2].every(Number.isSafeInteger) ||
+    (right - left + 3) * (front - back + 3) > 1000000 ||
     left >= right ||
     back >= front ||
     !Number.isFinite(step) ||
@@ -46,11 +44,18 @@ export function heightField({ left, right, back, front, step }, elevation) {
   if (!heights.every(Number.isFinite)) throw Error("Invalid landscape height");
   const y = (i, j) => heights[at(i, j)];
 
-  // Same diagonal as shore-terrain.quad, including the last shared edge.
   function surface(x, z) {
-    const u = x / step,
-      v = z / step;
-    if (u < left || u > right || v < back || v > front) return null;
+    if (
+      !(
+        x >= left * step &&
+        x <= right * step &&
+        z >= back * step &&
+        z <= front * step
+      )
+    )
+      return null;
+    const u = x === left * step ? left : x === right * step ? right : x / step,
+      v = z === back * step ? back : z === front * step ? front : z / step;
     const i = Math.min(right - 1, Math.floor(u)),
       j = Math.min(front - 1, Math.floor(v));
     const a = y(i, j),
@@ -61,7 +66,11 @@ export function heightField({ left, right, back, front, step }, elevation) {
       dz = v - j;
     const sx = dx > dz ? b - a : c - d,
       sz = dx > dz ? c - b : d - a;
-    return { x, z, y: a + sx * dx + sz * dz, slope: Math.hypot(sx, sz) / step };
+    const height =
+      dx > dz
+        ? a * (1 - dx) + b * (dx - dz) + c * dz
+        : a * (1 - dz) + d * (dz - dx) + c * dx;
+    return { x, z, y: height, slope: Math.hypot(sx, sz) / step };
   }
 
   function draw({ quad }, { material, uv, light = 1 }) {
@@ -94,7 +103,6 @@ export function tile([a, b, c, d], i, j) {
   return [i % 2 ? c : a, j % 2 ? d : b, i % 2 ? a : c, j % 2 ? b : d];
 }
 
-// Each candidate owns a cell. Keep a margin so adjacent trunks cannot meet.
 export function scatter(
   field,
   sample,

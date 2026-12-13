@@ -79,8 +79,12 @@ function platform({ quad, box, beam, grid }) {
     0.86,
   );
   timber(
-    [-5.435, station.step - 0.085, (station.front + station.toe) / 2],
-    [3.49, 0.17, station.toe - station.front],
+    [
+      (station.stepLeft + station.stepRight) / 2,
+      station.step - 0.085,
+      (station.front + station.toe) / 2,
+    ],
+    [station.stepRight - station.stepLeft, 0.17, station.toe - station.front],
     1.33,
   );
   for (const x of [-7.99, -2.57]) {

@@ -1,5 +1,6 @@
 import { bankHeight as level } from "./surfaces.mjs";
 import { tile } from "./relief.mjs";
+import { waterLilies } from "./lilies.mjs";
 import { pondBasin, woodland } from "./pond.mjs";
 
 const stone = [0.179, 0.741, 0.741, 0.983];
@@ -118,13 +119,13 @@ function hills({ quad, cylinder, rock }, state, basin) {
     [-14, -1.6, 7.1],
     [-14.1, -2.93, 4.42],
     [-14.7, -4.39, 6.9],
-    [-10.8, -10.7, 5.3],
+    [-10.8, -9.54, 5.3],
     [-8.7, -10, 7.3],
     [-1.98, -6, 3.33],
     [-2.14, -7.63, 3.59],
     [-2.25, -8.39, 3.62],
   ])
-    pine(x, z, h, 0.198, 0.32);
+    pine(x, z, h, 0.198, x > -3 ? 0.08 : 0.3);
   woodland({ quad, cylinder, rock }, basin, pine, (x, y, z, r) =>
     wall(
       quad,
@@ -228,6 +229,7 @@ function bank({ quad, box, grid, rock }, layer) {
     (i, j) => tile(stone, i, j),
     0.86,
   );
+  waterLilies(quad, layer("lilies"), right);
   const gravel = layer("gravel");
   for (let i = 0; i < 100; i++) {
     const x = gravel(i, 0) * 5.12 - 3.79,
@@ -235,7 +237,7 @@ function bank({ quad, box, grid, rock }, layer) {
     const r = 0.016 + gravel(i, 2) ** 3 * 0.116;
     rock(
       "pond",
-      [x, 0.025 + 0.34 * r, z],
+      [x, 0.38 * r, z],
       [r * 1.6, r, r * 1.4],
       rubble,
       0.62 + 0.57 * gravel(i, 3),
@@ -249,7 +251,7 @@ function bank({ quad, box, grid, rock }, layer) {
       r = 0.052 + 0.29 * scree(i, 2);
     rock(
       "pond",
-      [x, 0.11, z],
+      [x, 0.41 * r, z],
       [r * 1.42, r, r],
       rubble,
       0.58 + 0.57 * scree(i, 3),

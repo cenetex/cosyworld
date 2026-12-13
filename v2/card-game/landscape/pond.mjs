@@ -1,8 +1,10 @@
 import { heightField, noise, samples, scatter } from "./relief.mjs";
 import { smoothStep } from "./surfaces.mjs";
 
-// The channel opens towards the moon. Only the far shore and the eastern
-// headland can rise here. The station, walkway and mirror keep their sites.
+function railwayClearance(x, z) {
+  return smoothStep(Math.max(-8.25 - x, x + 2.35, -19.75 - z, z + 3) / 3.4);
+}
+
 export function pondBasin(seed) {
   const layer = samples(seed, "reflected-shore");
   const bends = layer("bends"),
@@ -17,10 +19,13 @@ export function pondBasin(seed) {
       const inland = Math.max(far, cape);
       const valley = smoothStep(Math.abs(x - 1) / 12);
       const ridge = (1.18 + 2.8 * valley) * (1 + 0.8 * inlet + 0.38 * broken);
-      return (
+      const height =
         -0.32 +
         0.63 * smoothStep((inland + 1.1) / 2) +
-        ridge * smoothStep(inland / 8)
+        ridge * smoothStep(inland / 8);
+      return (
+        Math.min(height, 0.25) +
+        Math.max(0, height - 0.25) * railwayClearance(x, z)
       );
     },
   );
@@ -31,15 +36,34 @@ export function woodland(kit, { field, layer }, pine, reeds) {
   field.draw(kit, {
     material: "pond",
     uv: [0.207, 0.756, 0.299, 0.845],
-    light: 1.04,
+    light: 0.82,
   });
   const cover = layer("groves");
+  scatter(
+    field,
+    layer("understory"),
+    { left: -18, right: 24, back: -22, front: 0, spacing: 1.15 },
+    ({ x, y, z, slope }, r) => {
+      if (y < 0.06 || slope > 0.97 || railwayClearance(x, z) < 0.12) return;
+      const stand = noise(cover, x / 4, z / 5);
+      if (r < 0.32 - 0.3 * stand) return;
+      const w = 0.52 + r * 0.6;
+      kit.rock(
+        "pond",
+        [x, y + 0.08, z],
+        [1.56 * w, w * 0.78, 1.32 * w],
+        [0.384, 0.075, 0.436, 0.222],
+        1.05 + 0.48 * stand,
+        r * 6,
+      );
+    },
+  );
   scatter(
     field,
     layer("pines"),
     { left: -13, right: 14, back: -12, front: 0, spacing: 2.12 },
     ({ x, y, z, slope }, roll) => {
-      if (y < 0.13 || slope > 0.85 || (x < -3 && z > -18)) return;
+      if (y < 0.13 || slope > 0.85 || railwayClearance(x, z) < 0.12) return;
       const stand = noise(cover, x / 4, z / 5);
       if (stand < 0.23 || roll < 0.17) return;
       const gap = smoothStep(Math.abs(x - 1) / 8.5);

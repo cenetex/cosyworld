@@ -1,5 +1,3 @@
-// Metres, Y up. These are the authored walking surfaces shared with the
-// region builders. Run-specific relief stays outside the occupied areas.
 export function smoothStep(t) {
   const u = Math.max(0, Math.min(1, t));
   return u * u * (3 - 2 * u);
@@ -12,6 +10,8 @@ export const station = {
   front: -0.49,
   floor: 0.608,
   step: 0.465,
+  stepLeft: -7.18,
+  stepRight: -3.69,
   toe: -0.046,
 };
 export const yard = {
@@ -26,10 +26,12 @@ export function bankHeight(z) {
   return 0.32 - 0.21 * smoothStep((z - 4.4) / 2.4);
 }
 
-// The soles ease over the two risers while the treads remain level.
 export function forestHeight(x, z) {
-  const base = bankHeight(z);
-  if (x >= station.left && x <= station.right && z >= station.back) {
+  const base =
+    x >= yard.left && x <= yard.right && z >= yard.back && z <= yard.front
+      ? yard.floor
+      : bankHeight(z);
+  if (x >= station.stepLeft && x <= station.stepRight && z >= station.back) {
     const rise = (edge) => smoothStep(0.5 + (edge - z) / 0.16);
     return (
       base +
@@ -37,8 +39,13 @@ export function forestHeight(x, z) {
       (station.floor - station.step) * rise(station.front)
     );
   }
-  if (x >= yard.left && x <= yard.right && z >= yard.back && z <= yard.front)
-    return yard.floor;
+  if (
+    x >= station.left &&
+    x <= station.right &&
+    z >= station.back &&
+    z <= station.front
+  )
+    return station.floor;
   return base;
 }
 
