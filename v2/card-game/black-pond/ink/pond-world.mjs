@@ -33,7 +33,7 @@ function geometry() {
     count++;
   }
   function model(
-    { triangles, paths },
+    { triangles, paths, grip },
     [x, y, z] = [0, 0, 0],
     size = 1,
     yaw = 0,
@@ -55,6 +55,7 @@ function geometry() {
       );
     for (const path of paths)
       stroke(path.points.map(point), path.color, path.width);
+    return grip && point(grip);
   }
   return {
     triangle,
@@ -70,11 +71,12 @@ function geometry() {
 
 export function objectMesh(id, solo = false) {
   const g = geometry();
+  let grip;
   if (id === "glass") g.model(lookingGlass());
   else {
     const size = { cloth: 0.345, oil: 0.257, lamp: 0.368 }[id];
     const origin = solo ? [0, 0, 0] : stillLife[id];
-    g.model(
+    grip = g.model(
       itemModel(id),
       origin,
       solo ? 1 : size,
@@ -95,7 +97,7 @@ export function objectMesh(id, solo = false) {
         );
       }
   }
-  return g.pack();
+  return { ...g.pack(), grip };
 }
 
 const lights = [

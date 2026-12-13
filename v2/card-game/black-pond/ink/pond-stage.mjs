@@ -51,7 +51,10 @@ export function stagePond(stage, reduced) {
       icon.dataset.inkProp = key;
       const ink = icon.getContext("2d");
       ink.globalCompositeOperation = "copy";
-      ink.drawImage(room.item(id, { glow }), 0, 0);
+      const preview = room.item(id, { glow });
+      const [x, y] = preview.grip;
+      el.style.setProperty("--ink-grip", `${-100 * x}%, ${-100 * y}%`);
+      ink.drawImage(preview, 0, 0);
     }
   }
   function draw(now) {
@@ -91,8 +94,7 @@ export function stagePond(stage, reduced) {
       last = now;
       room.draw(ctx, camera, {
         mirror: state.mirror,
-        glow: Number(state.glow),
-        wick: [-0.28, 0.91, 6.94],
+        glow: 0,
         time: (now - start) / 1000,
       });
       if (!canvas.isConnected) stage.querySelector("#backdrop").after(canvas);

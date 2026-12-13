@@ -492,7 +492,6 @@ export function createStageView({
         station: !cardIsCovered("station"),
         back: !cardIsCovered("behind-station"),
         mirror: !cardIsCovered("attic"),
-        glow: lampLitHere(view, id),
       } : null,
       obscured: blind || dreamReader || sleepLight.hold || cardIsCovered(scene.locationId) ||
         trailDarkness >= 1 || stage.dataset.combat === "true",

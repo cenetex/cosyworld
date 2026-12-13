@@ -349,6 +349,25 @@ async function run(page, origin, mode) {
       );
       await prop.waitFor({ state: "visible" });
       assert(
+        await prop.evaluate((el) => {
+          const held = el.parentElement;
+          const body = held.parentElement;
+          const [x, y] = held.style
+            .getPropertyValue("--ink-grip")
+            .split(",")
+            .map(parseFloat);
+          const matrix = new DOMMatrixReadOnly(
+            getComputedStyle(held).transform,
+          );
+          const side = parseFloat(getComputedStyle(held).width);
+          return (
+            body.querySelector(".greek-model") &&
+            Math.abs(matrix.e - (x * side) / 100) < 1 &&
+            Math.abs(matrix.f - (y * side) / 100) < 1
+          );
+        }),
+      );
+      assert(
         await prop.evaluate((el) =>
           el
             .getContext("2d")
@@ -512,7 +531,8 @@ async function main() {
                 n.dataset.pose,
                 n.querySelector("img")?.dataset.source,
                 n.querySelector("canvas.greek-model")?.dataset.kind,
-                n.querySelector("canvas.greek-model")?.getBoundingClientRect().width,
+                n.querySelector("canvas.greek-model")?.getBoundingClientRect()
+                  .width,
                 n.querySelector(".portrait-held-item")?.dataset.item,
               ]),
             ),

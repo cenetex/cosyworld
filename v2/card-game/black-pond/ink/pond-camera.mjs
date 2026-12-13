@@ -35,7 +35,7 @@ function aim([x, y, z], distance, yaw, lens, horizon, center, level) {
   ];
 }
 
-export function fixedCamera(shot, aspect, focus = mark) {
+export function fixedCamera(shot, aspect, focus = stillLife[shot] ?? mark) {
   const narrow = smoothStep((1.15 - aspect) / 0.72);
   const center = 0.32 + 0.145 * narrow;
   if (shot === "glass")
@@ -59,7 +59,15 @@ export function fixedCamera(shot, aspect, focus = mark) {
       0.72,
     );
   if (shot === "vista")
-    return aim(mark, 4.31, -0.095, 1.23 - 0.27 * narrow, 0.381, center, 0.818);
+    return aim(
+      mark,
+      4.31,
+      -0.095 + 0.315 * narrow,
+      1.23 - 0.48 * narrow,
+      0.381,
+      0.32,
+      0.818,
+    );
   if (shot === "talk")
     return aim(focus, 1.37, 0.035, 1.29 - 0.35 * narrow, 0.43, 0.5, 0.285);
   if (shot === "face")

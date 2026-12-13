@@ -38,6 +38,9 @@
     translate: none;
     transform: translate(-50%, -18%);
     width: 23%;
+    &:has(> [data-ink-prop]) {
+      transform: translate(var(--ink-grip));
+    }
   }
   &:has(> .greek-model[data-lamp]) > .portrait-held-item[data-item="lamp"] {
     transform: translate(-50%, -50%);

@@ -22,12 +22,11 @@ it.each([0.46, 1.0, 1.8, 2.7])(
       expect(y).toBeLessThan(0.96);
       expect(y - k * 1.9).toBeGreaterThan(0.05);
     }
+    const [mirror] = project(glass, fixedCamera("vista", aspect), aspect);
+    expect(mirror).toBeGreaterThan(0.37);
+    expect(mirror).toBeLessThan(0.99);
     for (const [key, origin] of Object.entries({ ...stillLife, glass })) {
-      const [x, y, k] = project(
-        origin,
-        fixedCamera(key, aspect, origin),
-        aspect,
-      );
+      const [x, y, k] = project(origin, fixedCamera(key, aspect), aspect);
       expect(x).toBeCloseTo(0.5);
       expect(y).toBeCloseTo(key === "glass" ? 0.5 : 0.72);
       expect(k).toBeGreaterThan(0);
@@ -67,6 +66,8 @@ it.each([...Object.keys(stillLife), "glass"])(
   "uploads finite triangles and tapered paths for %s",
   (id) => {
     const { vertices, strokes, count } = objectMesh(id);
+    if (id !== "glass")
+      expect(objectMesh(id, true).grip.every(Number.isFinite)).toBe(true);
     expect(vertices.length % 21).toBe(0);
     expect(vertices.every(Number.isFinite)).toBe(true);
     expect(strokes.length % 11).toBe(0);
