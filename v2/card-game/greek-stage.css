@@ -8,7 +8,6 @@
   pointer-events: none;
 }
 #stage:not([data-shore], [data-combat="true"], [data-sleep], [data-blind], [data-place-covered="true"]) {
-  &:has(> [data-ink-pond]) > .stage-figures::after { content: none; }
   & > [data-ink-pond] {
     display: block;
     z-index: -2;

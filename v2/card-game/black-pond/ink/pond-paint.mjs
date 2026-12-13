@@ -3,7 +3,7 @@ const common = `
 precision highp float;
 uniform vec4 eye,frame;
 uniform float clock,glow,mirror;
-uniform vec3 wick;
+uniform vec4 wick;
 vec4 clip(vec3 p){
   vec3 a=p-eye.xyz;
   float c=cos(eye.w),s=sin(eye.w);
@@ -70,8 +70,8 @@ void main(){
    vec3 pane=vec3(clamp(world.x,-6.15,-2.54),1.8,-3.94)-world;
    c+=vec3(.25,.085,.031)*exp(-1.83*dot(pane,pane));
  }
- if(mat<2.5||mat>4.5){
-   vec3 v=wick-world;
+ if(wick.w>.5&&(mat<2.5||mat>4.5)){
+   vec3 v=wick.xyz-world;
    c+=glow*vec3(1.,.49,.154)*(.27+.53*max(0.,dot(normalize(v),n)))/(.85+dot(v,v)*4.);
  }
  float mist=smoothstep(5.,32.,d);
@@ -249,7 +249,8 @@ export function painter(gl) {
       gl.uniform4f(u.frame, lens, horizon, cx, w / h);
       gl.uniform1f(u.clock, time);
       gl.uniform1f(u.glow, glow);
-      gl.uniform3fv(u.wick, wick);
+      if (wick) gl.uniform4f(u.wick, wick[0], wick[1], wick[2], 1);
+      else gl.uniform4f(u.wick, 0, 0, 0, 0);
       return u;
     }
     gl.clearColor(0, 0, 0, 0);

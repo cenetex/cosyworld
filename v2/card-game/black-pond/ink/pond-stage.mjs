@@ -94,7 +94,8 @@ export function stagePond(stage, reduced) {
       last = now;
       room.draw(ctx, camera, {
         mirror: state.mirror,
-        glow: 0,
+        glow: Number(state.lit),
+        wick: null,
         time: (now - start) / 1000,
       });
       if (!canvas.isConnected) stage.querySelector("#backdrop").after(canvas);
