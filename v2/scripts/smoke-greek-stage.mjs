@@ -334,6 +334,34 @@ async function run(page, origin, mode) {
     await settle(page);
   }
   const at = await inspect(page, mode);
+  if (mode === "pond") {
+    await page.waitForFunction(async () => {
+      const { stageLight } = await import("/card-game/stage-light-view.mjs");
+      const stage = document.querySelector("#stage");
+      const pool = stageLight(stage)?.pools.find((p) => p.portable);
+      const body = stage.querySelector('[data-avatar="vale"] .portrait-body');
+      if (!pool || !body?.querySelector("canvas[data-lamp]")) return false;
+      const art = stage.querySelector(".stage-figures").getBoundingClientRect();
+      const box = body.getBoundingClientRect();
+      const style = getComputedStyle(body);
+      const expected = (axis) =>
+        parseFloat(style.getPropertyValue("--ink-" + axis)) / 100;
+      return (
+        Math.abs(
+          art.left +
+            (pool.x * art.width) / 100 -
+            box.left -
+            expected("x") * box.width,
+        ) < 3 &&
+        Math.abs(
+          art.top +
+            (pool.y * art.height) / 100 -
+            box.top -
+            expected("y") * box.height,
+        ) < 3
+      );
+    });
+  }
   if (mode === "missing") assert(blockedLibrary > 0);
   assert.equal(at.place, place);
   assert.equal(at.blind, mode === "blind");

@@ -127,7 +127,7 @@ export function createGreekRenderer(stage, reduced) {
           shot: "wide",
         });
         canvas.toggleAttribute("data-lamp", lamp);
-        if (prop && grip && !lamp) {
+        if (prop && grip) {
           figure.style.setProperty("--ink-x", grip[0] * 100 + "%");
           figure.style.setProperty("--ink-y", grip[1] * 100 + "%");
         }
@@ -187,7 +187,8 @@ export function createGreekRenderer(stage, reduced) {
         );
         return [
           0.5 + (light[0] * scale * height) / width,
-          0.995 - (light[1] + 0.273 - 0.058 * light[2]) * scale,
+          0.995 -
+            (light[1] + (s.lamp ? 0.082 : 0.273) - 0.058 * light[2]) * scale,
         ];
       },
     };
