@@ -6,9 +6,97 @@ import numpy as np
 from geometry import rgb
 
 
+def receding(trim, w, h, tint, rng):
+    """Grow two staggered rows around the ears and nape, leaving the dome bare."""
+    f = np.linspace(0, 1, 10)
+    wave = np.sin(pi * f)
+    for layer in range(2):
+        for i, a in enumerate(np.linspace(-2.03, 2.03, 16 + layer)):
+            side = abs(a) / 2.03
+            start = 0.90 + 0.56 * layer + rng.uniform(-0.10, 0.10)
+            end = 1.98 + 0.50 * layer - (0.39 + 0.13 * layer) * side**3
+            theta = start + (end - start) * f
+            azimuth = a + 0.12 * np.sin(f * 6.8 + i) - 0.065 * a * f
+            lift = -0.98 + (2.08 + 0.32 * np.sin(f * 7 + i)) * wave
+            points = np.column_stack(
+                [
+                    w * (8.24 + lift) * np.sin(theta) * np.sin(azimuth),
+                    h * (0.85 + (9.94 + lift) * np.cos(theta)),
+                    -0.82 - (9.45 + lift) * np.sin(theta) * np.cos(azimuth),
+                ]
+            )
+            trim.cord(
+                points, 0.06 + 1.85 * wave**0.55, tint * rng.uniform(0.77, 1.34), n=6
+            )
+
+
+def curls(trim, w, h, jaw, tint):
+    """Rounded locks turn back under the jaw, with a swept moustache above."""
+    f = np.linspace(0, 1, 12)
+    wave = np.sin(pi * f)
+    for sign in (-1, 1):
+        for i in range(9):
+            u = (i + 0.43) / 9
+            a = u * 1.37
+            x = 8.1 * w * sin(a) * (1 + (jaw - 1) * 0.6)
+            y = -6.98 + 4.65 * u**2
+            z = 7.9 * cos(a) + 1.56 * u
+            path = np.column_stack(
+                [
+                    sign * (x * (1 - 0.32 * f**2) + 0.58 * wave * np.sin(9 * f + i)),
+                    h * (y - f * (7.6 + 0.55 * np.cos(i * 4)) + 1.12 * f**6),
+                    z + 1.32 * wave + 0.38 * np.cos(11 * f + i) - 4.03 * f**3,
+                ]
+            )
+            trim.cord(
+                path,
+                0.16 + 1.88 * np.sin(0.31 + 2.8 * f) ** 0.52,
+                tint * (0.79 + 0.20 * (i % 4)),
+                n=6,
+            )
+        trim.cord(
+            [
+                [0, -4.52 * h, 9.13],
+                [sign * 1.27 * w, -4.57 * h, 9.48],
+                [sign * 2.73 * w, -5.03 * h, 9.18],
+                [sign * 3.57 * w, -5.95 * h, 8.87],
+                [sign * 4.40 * w, -6.54 * h, 8.51],
+                [sign * 5.16 * w, -6.14 * h, 7.89],
+            ],
+            [0.42, 0.95, 0.92, 0.78, 0.56, 0.06],
+            tint * 0.93,
+            n=8,
+        )
+
+
+def brows(trim, w, h, tint):
+    for sign in (-1, 1):
+        path = np.array(
+            [
+                [0.8, 2.18, 8.78],
+                [1.48, 2.39, 9.03],
+                [2.5, 2.77, 8.91],
+                [3.7, 2.95, 8.5],
+                [4.86, 2.79, 7.92],
+                [5.58, 2.6, 7.17],
+                [6.26, 2.02, 5.97],
+            ]
+        ) * [sign * w, h, 1]
+        trim.cord(path, [0.09, 0.59, 0.75, 0.65, 0.48, 0.33, 0.03], tint * 0.9, n=7)
+        trim.cord(
+            path + [0, 0.36, 0.19],
+            [0.04, 0.25, 0.35, 0.34, 0.21, 0.08, 0.01],
+            tint * 1.29,
+            n=6,
+        )
+
+
 def crown(trim, recipe, tint, rng):
     style = recipe["hair"]
     w, h = recipe["face"][:2]
+    if style == "tonsure":
+        receding(trim, w, h, tint, rng)
+        return
     details = recipe["details"]
     hidden = any(
         key in details for key in ("helm", "crest", "cap", "brim", "wings", "scarf")
@@ -19,13 +107,11 @@ def crown(trim, recipe, tint, rng):
     # The part curves to the temples on tied hair. Shorter curls form two
     # irregular rows. Keep the crown bare for receding hairlines.
     for layer in range(2):
-        if layer == 0 and (hidden or pulled or style == "tonsure"):
+        if layer == 0 and (hidden or pulled):
             continue
         count = 20 if layer else 14
         for i in range(count):
             a = (i + 0.27) * 2 * pi / count
-            if style == "tonsure" and sin(a) > 0.15:
-                continue
             end = 1.65 - 0.54 * sin(a)
             if pulled:
                 theta = end * (0.08 + f * 0.95)
@@ -86,6 +172,9 @@ def beard(trim, recipe, kind):
     """Taper the locks below the animated mouth, following the jaw."""
     w, h, jaw = recipe["face"][:3]
     tint = rgb(recipe["hairColor"])
+    if kind == "curlybeard":
+        curls(trim, w, h, jaw, tint)
+        return
     length = {"shortbeard": 1.6, "beard": 4.5, "longbeard": 9.45}[kind]
     f = np.linspace(0, 1, 8)
     for sign in (-1, 1):

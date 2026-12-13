@@ -104,6 +104,10 @@ def _appearance(row):
         return values[int.from_bytes(key[:4], "big") % len(values)]
 
     shape = features(pick)
+    if "broadnose" in details:
+        shape.update(noseShape="low", mouthShape="wide")
+    if "heavybrow" in details:
+        shape.update(browShape="low", eyeShape="hooded")
     scale = (0.52, 0.32, 0.65, 0.76, 0.80)
     shape["face"] = [
         round(a + (b - a) * blend, 3)

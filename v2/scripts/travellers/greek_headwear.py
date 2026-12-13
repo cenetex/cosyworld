@@ -3,8 +3,8 @@
 from math import cos, sin
 
 import numpy as np
-from geometry import unit
-from greek_hair import beard
+from geometry import rgb, unit
+from greek_hair import beard, brows
 
 
 def drape(trim, recipe, w, h):
@@ -36,7 +36,9 @@ def headwear(trim, recipe):
     details = recipe["details"]
     w, h = recipe["face"][:2]
     gold = recipe["trim"]
-    for style in ("shortbeard", "beard", "longbeard"):
+    if "heavybrow" in details:
+        brows(trim, w, h, rgb(recipe["hairColor"]))
+    for style in ("shortbeard", "beard", "longbeard", "curlybeard"):
         if style in details:
             beard(trim, recipe, style)
     if "veil" in details:

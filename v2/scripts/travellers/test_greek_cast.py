@@ -58,6 +58,13 @@ class GreekDrama(unittest.TestCase):
                     recipe,
                     np.random.default_rng(int.from_bytes(seed[:8], "big")),
                 )
+                if recipe["hair"] == "tonsure":
+                    self.assertTrue(body.keep[body.section("complexion")].all())
+                    self.assertFalse(body.keep[body.section("hair")].any())
+                    locks = local(np.vstack([part[0] for part in trim.parts]))
+                    self.assertLess(locks[:, 1].max(), 9.8 * recipe["face"][1])
+                    self.assertLess(locks[:, 0].min(), -8 * recipe["face"][0])
+                    self.assertGreater(locks[:, 0].max(), 8 * recipe["face"][0])
                 accessories(trim, recipe)
                 self.assertTrue(np.isfinite(body.p).all())
                 first, end = body.sections["hair"]

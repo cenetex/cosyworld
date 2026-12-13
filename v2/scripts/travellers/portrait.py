@@ -125,6 +125,11 @@ def sculpt(body, recipe):
     for slot in ["neck", "hands", "complexion", "eyelids", "linerL", "linerR"]:
         c[body.section(slot)] *= tone
     c[body.section("lips")] *= tone**0.65
+    if recipe["hair"] == "tonsure":
+        skin = body.section("complexion")
+        height = local(body.p[skin])[:, 1:2]
+        # Fade out the pattern's baked fringe shadow above the eyebrows.
+        c[skin] += (rgb(recipe["skin"]) - c[skin]) * np.clip((height - 2.3) / 1.5, 0, 1)
     if age:
         section = body.section("complexion")
         x, y, z = local(body.p[section]).T
@@ -173,11 +178,7 @@ def hair(body, trim, recipe, rng):
         rng = np.random.default_rng(rng.integers(2**32))
     if recipe.get("greek"):
         if style == "tonsure":
-            y = q[:, 1:2]
-            blend = np.clip((y - 1.6) / 2.6, 0, 1)
-            body.color[section] = (
-                body.color[section] * (1 - blend) + rgb(recipe["skin"]) * blend
-            )
+            body.remove("hair")
         greek_hair.crown(trim, recipe, tint, rng)
     elif hat:
         hair_shapes.under_brim(trim, (w, h), tint)

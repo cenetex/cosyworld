@@ -23,6 +23,8 @@ The game starts with illustrations. In **Settings → Play → Greek cast**, cho
 
 Keep the pack's actor ID stable. Choose a build, age, complexion, hair, clothing and accessories in [greek_looks.csv](../../v2/scripts/travellers/greek_looks.csv). Use [IDENTITIES](../../v2/scripts/travellers/greek_cast.py) for a verified recurring person. The generator selects facial features from stable IDs and the shared version 3 face library. The same sculpt follows blink, brow and mouth movement. Polyphemus retains a single animated central eye.
 
+[Socrates](http://127.0.0.1:4177/card-game/black-pond/travellers.html?cast=greek#greek-academy-socrates) combines a receding hairline with a rounded beard, heavy eyebrows and a broad nose. The ten roles with the `tonsure` hairstyle expose the head mesh and grow curls around the sides and back. Their foreheads use skin lighting without the fringe shadow.
+
 The four reusable cuts are a chiton, peplos, himation and chlamys. The compiler also fits sandals, satyr legs, veils, diadems, beards, wings and crests. A new cut belongs in the garment library. A new actor usually needs only a row. Props that determine a story pose should stay with the authored illustration until the 3D model has a matching socket and gesture.
 
 From the repository root with NumPy installed, run the following commands. The optional export writes ordinary rigged GLBs with animations. The painted shader, view-dependent corrections and cloth solver run in CosyWorld.
@@ -41,7 +43,7 @@ The stage checks use local saves and stub narration. They reveal a covered card,
 
 ## Download and storage costs
 
-The [compiler](../../v2/scripts/travellers/greek_pack.py) splits each GLB on buffer boundaries, shares repeated blocks and delta-encodes body triangle indices. It groups bytes by position within a word before compression. The full set occupies 39.2 MB in game assets versus 149.7 MB as standalone GLBs. The gallery loads a 39 KB manifest, a 574 KB shared file and about 364 KB per distinct model on average. The main stage also loads any visible Pond traveller from its existing GLB.
+The [compiler](../../v2/scripts/travellers/greek_pack.py) splits each GLB on buffer boundaries, shares repeated blocks and delta-encodes body triangle indices. It groups bytes by position within a word before compression. The full set occupies 39.6 MB in game assets versus 150.5 MB as standalone GLBs. The gallery loads a 39 KB manifest, a 595 KB shared file and about 367 KB per distinct model on average. The main stage also loads any visible Pond traveller from its existing GLB.
 
 The [loader](../../v2/card-game/greek-models.mjs) checks declared lengths, reconstructs the original bytes and verifies SHA-256 when Web Crypto is available. The [round-trip tests](../../test/greek-models.test.mjs) check every published model and run its idle and walk poses. Ship the manifest, shared bank and model packets together.
 
