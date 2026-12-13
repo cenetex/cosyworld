@@ -1437,7 +1437,7 @@ body .card.location[data-sanctuary="true"] .art::after {
 }
 /* A name stays clear of the next card's overlap in the fan. */
 .hand > .card-frame:has(~ .card-frame:not([hidden])) .card :is(.name, .quest-head) {
-  padding-right: calc(var(--next-frame-overlap, var(--fan-overlap)) + 8px + var(--next-level-edge, 0px));
+  padding-right: calc(var(--next-frame-overlap, var(--fan-overlap)) + clamp(4px, 15cqi - 10px, 8px) + var(--next-level-edge, 0px));
 }
 .hand
   > .card-frame:has(~ .card-frame:not([hidden])):has(> .card:is([data-hovered="true"], :focus-visible))

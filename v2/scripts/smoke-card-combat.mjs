@@ -153,7 +153,7 @@ try {
       });
     });
     await page.goto(
-      `http://127.0.0.1:${server.address().port}/?table=${table}`,
+      `http://127.0.0.1:${server.address().port}/?table=${table}&shore=painted`,
     );
     await page.locator(`#hand [data-card="${opponent}"]`).waitFor();
     // In battle the room is locked: only this place (Wait), and no items but

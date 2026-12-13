@@ -1969,7 +1969,7 @@ function renderScene() {
   });
   const resolvedBeat = exchange.preparing || scene.line?.turn !== world.turn;
   shownSceneLine = scene.line;
-  stageView.renderStageScene({ view, scene, resolvedBeat, reviewing });
+  stageView.renderStageScene({ view, scene, resolvedBeat, reviewing, liveSeq: sharedSession ? sharedTable.getSharedLineSeq() : exchange.current?.seq });
   dialogueStack.renderBeatStack({ view, scene, visibleText });
 }
 const memoryProse = createMemoryProse(renderLog);
