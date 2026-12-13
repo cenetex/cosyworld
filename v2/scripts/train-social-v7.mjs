@@ -1,8 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { buildRules, rulesVersion } from "./build-card-shared-engine.mjs";
 import { draw, snap, seal } from "./fit-social-prior.mjs";
-import { archives, versions } from "./v7-archive.mjs";
+import { archives, assertGroups, assertVersions, versions } from "./v7-archive.mjs";
 import { socialChecksum, SOCIAL_HIDDEN } from "../card-game/world/social-prior.mjs";
 import { FORMAT, FEATURES, TASKS, HORIZONS, advantages, correction, makeV7 } from "../card-game/world/social-v7.mjs";
 
@@ -89,11 +88,13 @@ function calibrate(model,selection) {
   return {gain,rmse:Math.sqrt(mse/count)};
 }
 
-export function train({train,selection,versions:source},variant) {
-  if (socialChecksum(source) !== socialChecksum(versions) || !train.length || !selection.length)
-    throw Error("Missing data or archive mismatch");
+export function train({train,selection,holdout,versions:source},variant) {
+  assertVersions(source,"Training data");
+  if (holdout || !train?.length || !selection?.length) throw Error("Expected only train and selection data");
   const seeds = new Set(train.map(g => g.seed));
   if (selection.some(g => seeds.has(g.seed))) throw Error("Overlapping selection");
+  assertGroups(train,"train");
+  assertGroups(selection,"selection");
   for (const {rows} of [...train,...selection]) {
     if (rows.length<2 || rows.some(r => r.task !== rows[0].task || !TASKS.includes(r.task) ||
         !Number.isFinite(r.baseScore) || r.x.length !== FEATURES.length || r.x.some(v => !Number.isInteger(v) || Math.abs(v)>64) ||
@@ -114,7 +115,6 @@ export function train({train,selection,versions:source},variant) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const data = JSON.parse(readFileSync(process.argv[2],"utf8"));
-  if (data.holdout || versions.rules !== rulesVersion(await buildRules())) throw Error("Wrong dataset or stale rules");
   const models = {};
   for (const variant of ["linear","neural"]) {
     const model = models[variant] = train(data,variant);

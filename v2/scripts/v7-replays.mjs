@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { Worker, isMainThread, workerData, parentPort } from "node:worker_threads";
-import { archives, eligible, versions } from "./v7-archive.mjs";
+import { archives, assertGroups, eligible, versions } from "./v7-archive.mjs";
 import { crowdCases } from "./social-crowds.mjs";
 import { curriculum } from "./social-curriculum.mjs";
 import { advance } from "./social-forks.mjs";
@@ -67,14 +67,14 @@ export function opening(f) {
   return {rows,baseline};
 }
 
-export function replay(f, opponent = "rules") {
+export function replay(f, opponent = "rules", split) {
   const {actor,s,id,seed,family} = f;
   const rival = archives[opponent];
   const hook = {...eligible, filter:(_,who) => who === actor || !!rival,
     socialPrior: input => (input.actor === actor ? archives.v5 : rival)(input)};
   const {rows:options,baseline} = opening(f);
   const rows = options.map(({action,...r}) => ({...r,measurements:simulate(f,hook,action)}));
-  return {id,seed,family,opponent,role:actorBrainKey(s,actor),baseline,rows};
+  return {versions,split,id,seed,family,opponent,role:actorBrainKey(s,actor),baseline,rows};
 }
 
 function collect({split,index,count}) {
@@ -82,7 +82,7 @@ function collect({split,index,count}) {
   return cases.flatMap((f,i) => {
     const rivals = f.family === "allocation" ? Object.keys(archives) :
       [split === "train" ? Object.keys(archives)[i%3] : "rules"];
-    return rivals.flatMap((r,j) => (i+j*cases.length)%count === index ? [replay(f,r)] : []);
+    return rivals.flatMap((r,j) => (i+j*cases.length)%count === index ? [replay(f,r,split)] : []);
   });
 }
 
@@ -99,6 +99,7 @@ else if (isMainThread && process.argv[1] && import.meta.url === pathToFileURL(pr
       worker.once("exit", code => { if (code) reject(Error("Worker exited " + code)); });
     })));
     data[split] = batches.flat().sort((a,b) => a.seed-b.seed || a.opponent.localeCompare(b.opponent));
+    assertGroups(data[split],split);
     console.error(split, data[split].length, "decisions");
     writeFileSync(file,JSON.stringify(data)+"\n");
   }
