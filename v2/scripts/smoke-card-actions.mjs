@@ -9,6 +9,7 @@ import {
   selectCard as selectDesktopCard,
   revealCard,
   readyActionButton,
+  smokeWidths,
   tapCard,
 } from "./card-browser-helpers.mjs";
 
@@ -98,13 +99,15 @@ async function measureHand(page, selector) {
 }
 
 try {
-  for (const [width, height] of [
+  const viewports = new Map([
     [1440, 900],
     [390, 844],
     [360, 740],
     [320, 568],
     [667, 375],
-  ]) {
+  ]);
+  for (const width of smokeWidths([...viewports.keys()])) {
+    const height = viewports.get(width);
     const page = await browser.newPage({
       viewport: { width, height },
       reducedMotion: width === 320 ? "reduce" : "no-preference",
@@ -563,7 +566,9 @@ try {
     assert.equal((await state()).items.lamp.holder, "moth");
     assert.equal(await card("cloth").isVisible(), true);
     assert.equal(await card("lamp").isVisible(), false);
-    await load(meeting());
+    const standoff = meeting();
+    standoff.actors.vale.place = standoff.actors.moth.place = "behind-station";
+    await load(standoff);
     if (width === 1440) {
       assert.equal(await card("vale").getAttribute("draggable"), null, "a card in the hand is not draggable");
       const transfer = await page.evaluateHandle(() => new DataTransfer());

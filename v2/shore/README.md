@@ -50,7 +50,7 @@ other end of the valley. Walk from the cottage to the garden and Oak.
 Each link starts a separate local save at seed 23. Return to resume it.
 The Earth Door, expeditions and rescues follow the usual game rules.
 
-### Try a conversation or a fight
+### Try a conversation, a gift or a fight
 
 [Open the City Gate](http://127.0.0.1:4186/shore.html?region=gate) to start
 a separate save after the first four escort plays. Select the guard and
@@ -274,7 +274,12 @@ for the final approach. It also reviews an earlier line at the gate.
   custody before starting the walk. The new owner already has the item in
   the save. For two live Theban rigs, keep its single visible prop at the
   giver's grip until both arms reach the same spot. The receiving hand
-  carries it from there. Other stages keep their existing gestures.
+  carries it from there. Both palms stay at the handle from 950 to 1350 ms
+  after arrival. The item switches grips halfway through that pause. Wait
+  for the giver to withdraw before showing their next held item.
+  `shore-rig.mjs` rotates the shoulder and elbow toward the hand target.
+  This preserves the bone lengths, planted feet and the rest of the pose.
+  Other stages keep their existing gestures.
 - **Identity changes.** The save and action log can already name Tiresias
   while the two departing models still walk to the court. Keep their street
   positions for the approach. Allow the court a frame to replace the cast

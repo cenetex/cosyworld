@@ -30,8 +30,6 @@ const direction = v => {
 };
 const position = m => [m[12], m[13], m[14]];
 
-// Shortest rotation between two directions. Rotate the joint basis only,
-// preserving bone lengths, mesh scale and the rest of the sampled pose.
 function aim(matrix, from, to) {
   const a = direction(from), b = direction(to);
   const axis = cross(a, b), divisor = 1 + dot(a, b);
@@ -43,8 +41,6 @@ function aim(matrix, from, to) {
   }
 }
 
-// Solve the shoulder, elbow and grip triangle. Guide the elbow down and
-// out as the hand rises, then follow the idle clip back to its exact pose.
 function reachFor(shoulder, elbow, hand, { target, weight }, update) {
   const origin = position(shoulder);
   const upper = delta(position(elbow), origin);

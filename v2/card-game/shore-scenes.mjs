@@ -145,7 +145,6 @@ const coast = {
     const camera = trail.camera(shot, w, h, floor);
     const point = trail.mark("vale", shot.leg, shot.u);
     const foot = projectFoot(point, camera, w, h, floor);
-    // Keep four people in frame on narrow screens without shrinking bodies.
     const span = 1.29 - .43 * groupClose(w, h, floor);
     const depth = camera[2] - point.z;
     const wide = Math.max(depth, depth * foot.pixels * span / (w * .207));

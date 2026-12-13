@@ -4,6 +4,7 @@ import { questTerms } from "../v2/card-game/want.mjs";
 import { assistOffers, levelQuest } from "../v2/card-game/world/level-quest.mjs";
 import { arcanaLevel, MAX_QUESTS, STARTER } from "../v2/card-game/world/arcana-record.mjs";
 import { bodiesAt } from "../v2/card-game/world/resident-life.mjs";
+import { nearestRoute } from "../v2/card-game/world/routing.mjs";
 import { act, reload } from "./helpers/play.mjs";
 import "./helpers/still-cast.mjs";
 
@@ -22,6 +23,22 @@ const walk = (s, target) => act(s, { kind: "move", target, item: null });
 const station = "station";
 
 describe("one level quest per traveler", () => {
+  it("picks rest stops by distance then preference, even when the exits are reversed", () => {
+    const state = atPond();
+    const paths = { pond: ["east", "west"], east: ["far"], west: ["pond"] };
+    const choose = (...targets) => nearestRoute(state, "pond", targets, "vale",
+      (world, place, actor) => {
+        expect(world.actors[actor].place).toBe(place);
+        return paths[place] ?? [];
+      });
+    expect(choose("far", "west", "east")).toEqual(["pond", "west"]);
+    expect(choose("far", "east", "west")).toEqual(["pond", "east"]);
+    expect(choose("far")).toEqual(["pond", "east", "far"]);
+    expect(choose("far", "pond")).toEqual(["pond"]);
+    expect(choose("unreachable")).toBeUndefined();
+    expect(state.actors.vale.place).toBe("pond");
+  });
+
   it("counts the selected assist", () => {
     const s = atPond();
     expect(levelQuest(s)).toMatchObject({ level: 3, locked: true, seals: 0, required: 3 });

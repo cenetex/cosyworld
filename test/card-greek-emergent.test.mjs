@@ -233,18 +233,21 @@ describe("ordinary hospitality across Attica", () => {
     expectNoPoliticalDecision(world);
   }, 60_000);
 
-  it("makes hospitality and provisioning compete for the same loaf", () => {
+  function takeQuayLoaf() {
     const atQuay = acropolis.fork().move(QUAY).give(WATER, HOST).take(BREAD);
     atQuay.s.actors["greek-market-neighbor"].place = "greek-colonus";
-    const getSupplies = (t) =>
-      t
-        .move("courtyard")
-        .take(WINE)
-        .move("palace", "sanctuary")
-        .take(FIGS)
-        .move("harbor");
+    return atQuay;
+  }
+  const getSupplies = (t) =>
+    t.move("courtyard")
+      .take(WINE)
+      .move("palace", "sanctuary")
+      .take(FIGS)
+      .move("harbor");
+
+  it("uses the quay loaf for provisions when the shipmaster receives it", () => {
     const voyage = provisionsFromMyrto(
-      getSupplies(atQuay.fork())
+      getSupplies(takeQuayLoaf())
         .give(BREAD, SHIPMASTER)
         .give(WINE, SHIPMASTER)
         .give(FIGS, SHIPMASTER),
@@ -257,9 +260,12 @@ describe("ordinary hospitality across Attica", () => {
       consumedIds: [BREAD, FIGS, WINE],
     });
     expect(receipts(voyage.s)[MEAL]).toBeUndefined();
+    expectNoPoliticalDecision(voyage.s);
+  }, 30_000);
 
+  it("keeps the same loaf out of provisions when Lampito receives it", () => {
     const audience = getSupplies(
-      atQuay.fork().move(ACROPOLIS).give(BREAD, LAMPITO),
+      takeQuayLoaf().move(ACROPOLIS).give(BREAD, LAMPITO),
     )
       .give(WINE, SHIPMASTER)
       .give(FIGS, SHIPMASTER);
@@ -272,7 +278,6 @@ describe("ordinary hospitality across Attica", () => {
       }),
     );
     expectNoPoliticalDecision(audience.s);
-    expectNoPoliticalDecision(voyage.s);
   }, 30_000);
 
   it("keeps ordinary baking separate from Dicaeopolis’s private credit", () => {

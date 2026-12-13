@@ -165,8 +165,6 @@ function portrait(stage, id, prop, ready, sceneGL) {
     );
     if (item) {
       if (transfer) {
-        // The game already put the one prop on its new owner. Project the
-        // giver's moving grip into that portrait until their hands touch.
         const from = route.screen, to = placement.get(owner)?.screen;
         if (!to?.height || item.dataset.item !== transfer.item) return;
         dx = (from.x - to.x + dx * from.height) / to.height;
