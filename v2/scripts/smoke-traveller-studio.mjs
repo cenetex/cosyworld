@@ -48,6 +48,29 @@ try {
   }
   await loaded();
   await click("#play");
+  assert.equal(
+    await page.locator("#painted").getAttribute("aria-pressed"),
+    "true",
+  );
+  await click("#compare");
+  await loaded();
+  assert.ok(await page.isDisabled("#group"));
+  await page.locator("canvas").press("ArrowRight");
+  await page.locator("canvas").press("ArrowUp");
+  await click("summary");
+  await page.selectOption("#face", "wink");
+  await page.fill("#dusk", "85");
+  await loaded();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await loaded();
+  await page.keyboard.press("Escape");
+  await page.locator("canvas").press("Home");
+  assert.equal(await page.inputValue("#pitch"), "0");
+  assert.equal(await page.inputValue("#face"), "idle");
+  await click("#original");
+  assert.ok(await page.isDisabled("#dusk"));
+  await click("#painted");
+  await page.setViewportSize({ width: 1280, height: 800 });
   await click("#zoom");
   await click("summary");
   await click("#materials");

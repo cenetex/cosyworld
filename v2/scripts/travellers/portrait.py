@@ -1,31 +1,27 @@
 from math import cos, pi, sin
 
+import numpy as np
+
 import greek_hair
 import greek_headwear
 import hair_shapes
-import numpy as np
+from face_shapes import bell, sculptor
 from geometry import local, rgb, rot, unit, world
 from hair_flow import BRAID_STRANDS, TAIL_LOCKS
 
 
-def bell(x, w):
-    return np.exp(-((x / w) ** 2))
+def age_factor(recipe):
+    return {"old": 1.0, "mature": 0.5}.get(recipe.get("age"), 0)
 
 
-def sculpt(body, recipe):
-    """Fit expression targets along with the face, in portrait-local centimetres."""
-    body.remove("pendant")
+def face_warp(recipe):
+    if recipe.get("version") == 3:
+        shape = sculptor(recipe)
+        return lambda q, ids=None: shape(q)
     width, length, jaw, smile, tilt = recipe["face"]
 
-    age = {"old": 1.0, "mature": 0.5}.get(recipe.get("age"), 0)
+    age = age_factor(recipe)
     cyclops = "cyclops" in recipe["details"]
-
-    if cyclops and (
-        body.sections["irisR"] != [2917, 3029]
-        or body.sections["irisL"] != [3517, 3629]
-        or body.sections["eyelids"] != [3987, 4491]
-    ):
-        raise ValueError("Cyclops eye islands require the labelled Vale pattern")
 
     def warp(q, ids=None):
         x, y, z = q.T
@@ -71,6 +67,22 @@ def sculpt(body, recipe):
             result[right, 2] = z[right] - 0.48 * (x[right] + 3.58) + 1.96
         return result
 
+    return warp
+
+
+def sculpt(body, recipe):
+    """Fit expression targets along with the face, in portrait-local centimetres."""
+    body.remove("pendant")
+    age = age_factor(recipe)
+    cyclops = "cyclops" in recipe["details"]
+    if cyclops and (
+        body.sections["irisR"] != [2917, 3029]
+        or body.sections["irisL"] != [3517, 3629]
+        or body.sections["eyelids"] != [3987, 4491]
+    ):
+        raise ValueError("Cyclops eye islands require the labelled Vale pattern")
+
+    warp = face_warp(recipe)
     face = body.section("face")
     q = local(body.p[face])
     jac = np.stack(

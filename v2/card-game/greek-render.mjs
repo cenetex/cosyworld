@@ -28,6 +28,8 @@ export function createGreekRenderer(stage, reduced) {
     gl.uniform4f(u.effect, 0, -1, 1, 1);
     gl.uniform3f(u.lamp, 0, 1, 1);
     gl.uniform1f(u.lit, 0);
+    gl.uniform1f(u.anime, 1);
+    gl.uniform1f(u.dusk, 0.18);
     ready = true;
   }
   setup();
@@ -97,6 +99,7 @@ export function createGreekRenderer(stage, reduced) {
         const { offset, model } = actor3d.pose({
           time: slot.time,
           ensemble: true,
+          anime: detail,
           dt,
           angle,
           walk,

@@ -325,6 +325,7 @@ function readPlan(s, actor, canExecute) {
         return a.key !== selected.action.key || spare(a);
       },
     } : null,
+    canExecute,
   );
 }
 function optionalTrip(s, actor, want, actions) {
