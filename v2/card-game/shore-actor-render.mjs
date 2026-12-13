@@ -64,6 +64,7 @@ uniform vec4 edgeLight;
 uniform vec4 source, fillLamp, carried;
 uniform vec3 moonlight;
 uniform float presence;
+uniform bool shade;
 uniform vec4 view;
 in vec3 p,n,base;
 in vec2 uv,st;
@@ -137,6 +138,7 @@ void main(){
   }
   if(presence>=0. && presence<1. &&
      fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>=presence)discard;
+  if(shade)rgb=mix(rgb,vec3(.18,.29,.43)+vec3(.60,.86,1.)*(rim+.4*diffuse),.72);
   pixel=vec4(rgb,1.);
 }`;
 
@@ -166,6 +168,7 @@ function uniforms(gl) {
       "carried",
       "moonlight",
       "presence",
+      "shade",
       "bones",
       "view",
       "grip",
@@ -247,7 +250,7 @@ export async function createPortrait(gl, id, bytes, prop) {
   let lastTurn,
     lastTime,
     glance = 0;
-  return (
+  function renderActor(
     {
       name,
       time,
@@ -265,10 +268,10 @@ export async function createPortrait(gl, id, bytes, prop) {
       now,
     },
     figure,
-  ) => {
+  ) {
     const route = placement.get(figure);
     if (figure && (!route || route.presence === 0)) return null;
-    if (!combat && Number.isFinite(route?.restTurn)) turn = route.restTurn;
+    if (Number.isFinite(route?.restTurn)) turn = route.restTurn;
     const strength = route?.stride ?? 0;
     const seconds = Math.min(0.12, Math.max(0, (now - lastTime) / 1000));
     const ease = reduced || lastTime == null ? 1 : 1 - Math.exp(-11 * seconds);
@@ -291,12 +294,6 @@ export async function createPortrait(gl, id, bytes, prop) {
           }
         : null);
     const near = (a, b) => b + Math.atan2(Math.sin(a - b), Math.cos(a - b));
-    if (route?.approach && !combat) {
-      prior = { name, time };
-      name = carrying ? "Walk" : "Walk Empty";
-      time = route.approach * (14 / 24);
-      mix = .64 * Math.sin(route.approach * Math.PI);
-    }
     if (route?.walking) {
       const empty = !carrying && model.clips.has("Walk Empty");
       name = empty ? "Walk Empty" : "Walk";
@@ -367,6 +364,7 @@ export async function createPortrait(gl, id, bytes, prop) {
       gl.uniform4f(u.edgeLight, ...accent, Number(!!selected));
       gl.uniform3f(u.wick, wx, wy, wz);
       gl.uniform1f(u.presence, route?.presence ?? -1);
+      gl.uniform1i(u.shade, Number(id === "greek-polynices-shade"));
       if (route) {
         gl.uniform4f(u.lens, ...route.projection, mirror ? -1 : 1);
         gl.uniform1f(u.rootY, route.point.y);
@@ -396,5 +394,10 @@ export async function createPortrait(gl, id, bytes, prop) {
     if (!route) render();
     const factor = scale / Math.max(0.42, 1 - rayZ * z);
     return [factor * (x + rayX * z), soles - factor * (y + rayY * z), render];
+  }
+  renderActor.dispose = () => {
+    model.dispose();
+    lantern.dispose();
   };
+  return renderActor;
 }

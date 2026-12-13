@@ -2,10 +2,12 @@
 .stage[data-shore-preparing] :is(#cast, #shore-canvas) {
   opacity: 0;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .stage[data-shore]:not([data-shore-preparing]) :is(#cast, #shore-canvas) {
-    transition: opacity .28s ease-out;
-  }
+#stage[data-shore-company] > #shore-canvas {
+  opacity: 1;
+  transition: none;
+}
+.stage[data-shore-company] .portrait[data-shore-pending] .portrait-body {
+  visibility: hidden;
 }
 #shore-canvas {
   position: absolute;
@@ -31,7 +33,7 @@
   padding-top: max(74px, 13cqh);
   text-shadow: 0 1px 8px #101223;
 }
-.stage[data-shore]:not([data-combat]) .floor-item {
+.stage[data-shore]:is([data-shore-company], :not([data-combat])) .floor-item {
   bottom: calc(100% - var(--shore-ground) - 1.7cqh + var(--lift) * 0.48cqh);
   --prop-size: clamp(30px, 7.5cqh, 72px);
 }
@@ -131,7 +133,7 @@
 .stage[data-shore]:not([data-combat]) > .weather-layer[data-shader] {
   opacity: 0.4;
 }
-.stage[data-shore]:not([data-combat], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"]))
+.stage[data-shore]:is([data-shore-company], :not([data-combat])):not([data-sleep]:not([data-sleep="dim"], [data-sleep="lift"]))
   #cast
   .portrait[data-grounded] {
   left: 50% !important;
@@ -158,7 +160,7 @@
     transition: filter 0.22s;
   }
 }
-.stage[data-shore][data-combat] .portrait[data-shore-model] .portrait-body {
+.stage[data-shore]:not([data-shore-company])[data-combat] .portrait[data-shore-model] .portrait-body {
   scale: 0.8;
   transform-origin: 50% 100%;
 }
@@ -169,7 +171,7 @@
 .stage[data-shore] #cast .portrait[data-shore-extra]:not(.departed) {
   opacity: var(--foot-presence, 1);
 }
-.stage[data-shore][data-shore-walking] {
+.stage[data-shore]:not([data-shore-company])[data-shore-walking] {
   & #cast .portrait[data-grounded]:not([data-traversing]) {
     opacity: var(--foot-presence, 0);
   }
@@ -179,7 +181,7 @@
   }
 }
 @media (min-width: 701px) {
-  .stage[data-shore][data-combat]
+  .stage[data-shore]:not([data-shore-company])[data-combat]
     #cast[data-battle]
     .portrait[data-shore-model][data-battle-row="front"] {
     left: calc(50% + (var(--battle-x) - 50%) * 0.62) !important;

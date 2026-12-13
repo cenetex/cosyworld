@@ -256,29 +256,22 @@ export function clearRoute(stage) {
   }
 }
 
-export function advance(state, trip, camera, floor, t, rect, cast, talk = null) {
+export function advance(state, trip, camera, floor, t, rect, cast) {
   const { width, height, left, top } = rect;
   const area = cast.getBoundingClientRect();
   const x0 = area.left + area.width * 0.5 - left,
     y0 = area.top - top;
   const at = state.site;
   const moving = trip && t < 1;
-  const escort = state.actors.some(a => a.id === maiden && a.figure.getAttribute("aria-hidden") !== "true");
   const guests = [...cast.children].filter(
-    (el) => el.dataset.avatar && (!Object.hasOwn(heights, el.dataset.avatar) ||
-      (escort && el.dataset.avatar === "keeper")) &&
-      !(escort && el.dataset.avatar === maiden),
+    el => el.dataset.avatar && !Object.hasOwn(heights, el.dataset.avatar),
   );
   if (guests.length) {
     const rest = state.region.camera(at, width, height, floor);
     const home = state.region.mark("vale", at.leg, at.u);
     const locals = guests.filter(el => !el.dataset.removing);
-    const seer = locals.find(el => el.dataset.avatar === "greek-tiresias");
-    const court = at.id === "greek-oedipus-court" && seer;
-    if (court) locals.unshift(...locals.splice(locals.indexOf(seer), 1));
-    const seats = Math.max(locals.length, court || (escort && at.id === "greek-gate") ? 2 : 1);
-    const span = (escort ? .34 : .57) * width;
-    if (escort && seats > 1) home.z -= 1.48 * groupClose(width, height, floor);
+    const seats = Math.max(locals.length, 1);
+    const span = .57 * width;
     const base = projectFoot(home, rest, width, height, floor);
     const heightM = Math.min(1.78, 2.1 * span / seats / base.pixels);
     for (const figure of guests) {
@@ -311,16 +304,14 @@ export function advance(state, trip, camera, floor, t, rect, cast, talk = null) 
     }
   }
   for (const { figure, id, pose } of state.actors) {
-    const ismene = id === maiden;
-    if (!Object.hasOwn(heights, id) && !ismene) continue;
+    if (!Object.hasOwn(heights, id)) continue;
     if (figure.hasAttribute("data-shore-extra")) delete figure.dataset.shoreExtra;
     const walking =
       moving &&
-      (id === state.traveler || (trip.from.has(id) &&
-        (ismene ? trip.companion === id : pose === "walk")));
+      (id === state.traveler || (trip.from.has(id) && pose === "walk"));
     const leg = walking ? trip.leg : at.leg;
     const beat =
-      walking && id !== state.traveler && !ismene ? Math.max(0, (t - 0.028) / 0.972) : t;
+      walking && id !== state.traveler ? Math.max(0, (t - 0.028) / 0.972) : t;
     const u = walking
       ? progress(state.region.paths[leg].follow ? t : beat, trip.reverse)
       : at.u;
@@ -330,30 +321,21 @@ export function advance(state, trip, camera, floor, t, rect, cast, talk = null) 
       u,
       groupClose(width, height, floor),
     );
-    const talking = talk != null && !moving && (ismene || id === "vale");
-    const approach = talking ? smooth(talk / .62) * smooth((3 - talk) / .62) : 0;
-    if (approach && !ismene) {
-      point.x += approach * (.31 - .19 * groupClose(width, height, floor));
-    }
     const target = projectFoot(point, camera, width, height, floor);
-    const metres = ismene ? 1.7 : heights[id];
+    const metres = heights[id];
     const scale = (target.pixels * metres) / (height * 0.52 * 0.815);
     const stride = walking
       ? smooth(beat / 0.115) * smooth((1 - beat) / 0.1)
       : 0;
     const reverse = walking && trip.reverse;
     const distance = point.length * (reverse ? 1 - u : u);
-    const duration = id === "vale" || ismene ? 28 / 24 : 1;
-    const step = id === "moth" ? 0.76 : id === "vale" ? 0.9 : ismene ? 0.85 : 0.86;
+    const duration = id === "vale" ? 28 / 24 : 1;
+    const step = id === "moth" ? 0.76 : id === "vale" ? 0.9 : 0.86;
     const presence = moving && !walking ? smooth((t - 0.69) / 0.18) : 1;
     placement.set(figure, {
       presence,
       time: (duration * distance) / (step * 1.26),
       turn: point.heading + target.yaw + (reverse ? Math.PI : 0),
-      restTurn: !escort ? undefined : ismene ? -.96 - .4*approach :
-        id === "vale" ? .88 + .44*approach : undefined,
-      approach: !ismene && approach,
-      nod: talking && ismene ? Math.sin(Math.PI*smooth((talk-.76)/.7)) : 0,
       ray: target.ray,
       projection: target.projection,
       point,
@@ -380,23 +362,31 @@ export function advance(state, trip, camera, floor, t, rect, cast, talk = null) 
   }
 }
 
-export function castLights(values, state, combat) {
+export function castLights(values, state, combat, crowd) {
   values.fill(0);
+  crowd?.fill(0);
   if (combat) return values;
-  for (const { figure, id, lamp, lit } of state.actors) {
+  let index = 0;
+  for (const { figure, id, lamp, lit, leaving } of state.actors) {
     const pose = placement.get(figure);
     if (
       !pose ||
       !figure.dataset.shoreModel ||
       pose.presence < 0.5 ||
-      figure.getAttribute("aria-hidden") === "true" ||
+      (!leaving && figure.getAttribute("aria-hidden") === "true") ||
       figure.classList.contains("entering")
     )
       continue;
     const { point, metres, wick, feet } = pose;
-    const slot = id === "vale" ? 0 : id === "moth" ? 1 : 2;
-    values.set([point.x, point.y, point.z, metres], slot * 4);
-    if (feet) values.set(feet, 16 + slot * 8);
+    const slot = state.company ? index++ : id === "vale" ? 0 : id === "moth" ? 1 : 2;
+    const body = [point.x, point.y, point.z, metres];
+    if (slot < 3) {
+      values.set(body, slot * 4);
+      if (feet) values.set(feet, 16 + slot * 8);
+    } else if (crowd && slot < 6) {
+      crowd.set(body, (slot - 3) * 12);
+      if (feet) crowd.set(feet, (slot - 3) * 12 + 4);
+    }
     if (state.lamp && lamp && lit && wick) values.set([...wick, 1], 12);
   }
   return values;

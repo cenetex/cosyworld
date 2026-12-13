@@ -16,7 +16,8 @@ import { cardActions } from "./cards.mjs";
 
 import { buildTerrain } from "./shore-terrain.mjs";
 import { sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
-import { conversationStart } from "./shore-escort.mjs";
+import { conversationTarget } from "./shore-escort.mjs";
+import { advanceCompany, companyCast, meeting } from "./shore-company.mjs";
 const key = "cosyworld.shore3d";
 export { shorePlace };
 export { shoreCamera };
@@ -62,8 +63,9 @@ export function createShoreView({
     time = 0,
     start = 0,
     walk = false;
-  const data = new Float32Array(96);
+  const data = new Float32Array(132);
   const shadows = data.subarray(16, 56);
+  const crowd = data.subarray(96);
   let posed;
   let opening;
   function revealOpening() {
@@ -84,6 +86,20 @@ export function createShoreView({
     for (const figure of cast.querySelectorAll("[data-shore-leaving]"))
       dropFigure(figure);
   }
+  // Borrow the same hand tuck as a crossing. Combat and defeat take over
+  // once the first telegraph begins.
+  function showMeeting(cue) {
+    const body = document.body.dataset;
+    if (cue) {
+      if (stage.dataset.shoreMeeting !== cue.kind) {
+        stage.dataset.shoreMeeting = cue.kind;
+        body.handAway = "true";
+      }
+    } else if (stage.dataset.shoreMeeting) {
+      delete stage.dataset.shoreMeeting;
+      if (!stage.hasAttribute("data-combat") && !walk) delete body.handAway;
+    }
+  }
   function stop() {
     revealOpening();
     releaseResidents();
@@ -97,6 +113,8 @@ export function createShoreView({
     state = posed = null;
     canvas.hidden = true;
     delete stage.dataset.shore;
+    delete stage.dataset.shoreCompany;
+    showMeeting(null);
     stage.style.removeProperty("--shore-ground");
     delete canvas.dataset.terrain;
     delete stage.dataset.shoreWalking;
@@ -192,6 +210,7 @@ export function createShoreView({
   function updateModels() {
     if (!state || !models) return;
     models.update({
+      company: state.company,
       actors: state.actors.map((actor) => ({
         ...actor,
         walking: false,
@@ -251,14 +270,20 @@ export function createShoreView({
       level,
     );
     if (
-      walk || state.talk != null ||
+      walk || state.meeting || state.actors.some(a => a.arrival || a.exit) ||
       posed !== state ||
       width !== state.width ||
       height !== state.height
     ) {
-      const talk = state.talk == null ? null : (now - state.talk) / 1000;
-      advance(state, walk, camera, level, t, rect, cast, talk);
-      if (talk >= 3) state.talk = null;
+      if (state.company) {
+        advanceCompany(state, walk, camera, level, t, rect, cast, now);
+        showMeeting(state.meeting);
+        if (state.actors.some(a => a.gone)) {
+          for (const a of state.actors) if (a.gone) dropFigure(a.figure);
+          state.actors = state.actors.filter(a => !a.gone);
+          updateModels();
+        }
+      } else advance(state, walk, camera, level, t, rect, cast);
       if (!walk || t >= 1) {
         const top = floorMark.top;
         stage.style.setProperty("--shore-ground", top.toFixed(2) + "px");
@@ -269,7 +294,7 @@ export function createShoreView({
     }
     try {
       models?.step(now, { lights: style.lights, shadows });
-      castLights(shadows, state, stage.hasAttribute("data-combat"));
+      castLights(shadows, state, !state.company && stage.hasAttribute("data-combat"), crowd);
       data.set([
         w,
         h,
@@ -283,7 +308,7 @@ export function createShoreView({
         Number(stage.dataset.hour || 0),
         +!!region.signal?.(state.id, cardIsClosed),
       ]);
-      data.fill(0, 56);
+      data.fill(0, 56, 96);
       data.set(style.water, 56);
       data.set(style.air, 60);
       style.lights.forEach((l, i) => data.set(l, 64 + 4 * i));
@@ -296,11 +321,12 @@ export function createShoreView({
     }
     canvas.hidden = false;
     if (stage.dataset.shore !== state.id) stage.dataset.shore = state.id;
-    if (stage.hasAttribute("data-shore-preparing") && state.actors.every(({id, figure}) =>
-      (id !== "vale" && id !== "greek-ismene") || figure.dataset.shoreModel === id))
+    if (stage.hasAttribute("data-shore-preparing") && models &&
+        state.actors.every(({figure}) => !figure.hasAttribute("data-shore-pending")))
       revealOpening();
     if (walk && t >= 1) {
       releaseResidents();
+      if (state.company) state.actors = state.actors.filter(a => !a.leaving);
       walk.finish?.();
       walk = false;
       updateModels();
@@ -360,21 +386,30 @@ export function createShoreView({
           ? { ...link, companion: move?.targetId, from: new Set(state.actors.map(({ id }) => id)) }
           : false;
     }
-    if (!walk) releaseResidents();
+    const company = region.pack === "greek-drama";
+    if (!walk && (!company || moved || reducedMotion.matches)) releaseResidents();
+    stage.toggleAttribute("data-shore-company", company);
     const style = region.describe(input, cardIsCovered, cardIsClosed);
-    const visible = actors().filter(a => a.id !== "greek-ismene" || region.pack === "greek-drama");
-    const escort = visible.some(a => a.id === "greek-ismene" && a.figure.getAttribute("aria-hidden") !== "true");
+    const visible = company
+      ? companyCast(state, actors(), site, traveler, walk, reducedMotion.matches)
+      : actors();
+    let encounter;
+    if (company && !walk && !reducedMotion.matches && state?.seed === world.run.seed && !moved) {
+      const partner = conversationTarget(state, world, id, traveler);
+      if (partner) encounter = meeting(visible, traveler, partner, "talk", performance.now());
+      else if (state.turn === world.turn || state.meeting?.kind === "fight") encounter = state.meeting;
+    }
     state = {
       id,
       turn: world.turn,
       seed: world.run.seed,
-      talk: escort && !walk && !reducedMotion.matches && !stage.hasAttribute("data-combat")
-        ? conversationStart(state, world, id, traveler, performance.now()) : null,
+      company,
+      meeting: encounter,
       region,
       site,
       style,
       preview,
-      actors: escort ? visible.filter(a => a.id !== "keeper") : visible,
+      actors: visible,
       traveler,
       night,
       lamp,
@@ -407,6 +442,36 @@ export function createShoreView({
     } else schedule();
   }
   let modelLoading = false;
+  stage.addEventListener("shore-approach", ({ detail }) => {
+    if (!state?.company || walk || reducedMotion.matches) return;
+    const { beat, scale } = detail;
+    if (!["attack", "threaten", "intercept"].includes(beat.kind)) return;
+    const { actorId, targetId } = beat;
+    const current = state.meeting;
+    // A counterattack uses the same two marks in the same exchange.
+    if (current?.kind === "fight" && current.back === Infinity &&
+        [actorId, targetId].every(id => id === current.first || id === current.second)) return;
+    const cue = meeting(state.actors, actorId, targetId, "fight", performance.now(), 1 / scale);
+    if (!cue) return;
+    state.meeting = cue;
+    detail.duration = cue.duration;
+    schedule();
+  });
+  stage.addEventListener("standoff", ({ detail }) => {
+    const cue = state?.meeting;
+    if (cue?.kind !== "fight") return;
+    if (detail?.phase === "telegraph") {
+      delete document.body.dataset.handAway;
+      cue.start = performance.now() - cue.duration;
+      cue.strike = null;
+    }
+    if (detail?.phase === "strike" && detail.blend)
+      cue.strike = { actor: detail.beat.actorId, start: performance.now(),
+        scale: detail.blend, timing: detail.timing };
+    if (!detail && cue.back === Infinity && !stage.hasAttribute("data-combat"))
+      cue.back = performance.now();
+    schedule();
+  });
   stage.addEventListener("shore-escort", ({ detail }) => {
     if (!gpu?.ready || walk || !state || state.id !== detail.from ||
         reducedMotion.matches || stage.hasAttribute("data-combat") ||

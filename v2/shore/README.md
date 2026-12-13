@@ -50,6 +50,14 @@ other end of the valley. Walk from the cottage to the garden and Oak.
 Each link starts a separate local save at seed 23. Return to resume it.
 The Earth Door, expeditions and rescues follow the usual game rules.
 
+### Try a conversation or a fight
+
+[Open the City Gate](http://127.0.0.1:4186/shore.html?region=gate) to start
+a separate save after the first four escort plays. Select the guard and
+play **Talk**. To try combat on this save, give the guard the Wine. Choose
+the Wine and play **Ask**, then choose it again and play **Threaten**.
+Select the guard and play **Strike**. Add `&take=2` for another practice table.
+
 ## Existing games
 
 Use **Settings → Play → 3D shore** to save a preference on this device. The
@@ -81,6 +89,7 @@ about movement, company, visibility and time.
 | `shore-forest.mjs` | Assembles the pond bank, mirror, station, tracks and rear yard. |
 | `shore-thebes.mjs` | Builds the quay, moored vessel, arcades, hillside road, table and courtyard well. |
 | `shore-escort.mjs` | Locates the eleven inland stops and defines the grade shared by the road and the walkers. |
+| `shore-company.mjs` | Keeps the Theban cast in world space and moves both partners into a conversation or a fight. |
 | `shore-cadmea.mjs` | Builds the temples, market, gates, valley, hillside paths and palace around that road. |
 | `shore-route.mjs` | Interpolates positions in metres and projects the camera, feet and portrait anchors. |
 | `shore-view.mjs` | Loads the selected module, prepares its materials and submits frames. |
@@ -166,11 +175,10 @@ The normal stage also handles transitions between separate regions.
   1.25 million pixels and scales down under load. Reduced motion skips the
   trip and holds still frames.
 - `shore-route.mjs` samples the bank and courtyard paths in both directions.
-  A resident stays at a world position as the camera passes. An outgoing
-  guest retains their last visible pose through the fade. Known residents
+  A Theban resident stays at a world position as the camera passes. Known residents
   at the next stop come into view on approach. Face-down cards still have
-  to be revealed before a new resident appears. The Theban stage has room
-  for two walkers and two residents. A short dim and lift keeps this cast
+  to be revealed before a new resident walks in. The cast keeps its marks
+  across replies and trades. A short dim and lift keeps this cast
   in place. A dream or a change of light uses the normal sleep presentation.
   Each character has a lane and a standing mark. Movement and rest use the
   same perspective projection. On narrow screens the actors stand closer
@@ -186,7 +194,8 @@ The normal stage also handles transitions between separate regions.
 - `shore-combat.mjs` applies six poses to the card game's existing beats.
   Hip movement leads the strike. Hands, wings and feelers follow. The legs
   bend to hold the ankles still, using lengths from these cast exports.
-  Combat uses a separate close-up. Cards decide the outcome.
+  Thebes uses the same scene during an exchange. The bank uses a separate
+  close-up. Cards decide the outcome.
 - The [cast exports](../card-game/black-pond/CAST.md) use one mesh per file,
   a single PNG, vertex colors, linear tracks at fixed intervals and up to 36
   bones. The loader targets those files. The shared Lamp follows LampGrip.
@@ -197,13 +206,14 @@ The HTML portraits keep the hit areas, labels, fallback art and combat
 layout. Residents without GLB rigs use illustrated portraits and separate
 standing marks. They do not write to the depth or reflection textures. For rigged actors the projected foot is 88% down each hit area. The shared mesh
 shader uses the same lens, horizon and foot ray as `projectFoot`. The
-combat close-up creates its own portrait canvases on demand.
+combat close-up at Black Pond creates portrait canvases on demand.
 
-Keep the 40 floats from `castLights` in sync with `shore.c` and the shader.
-The first four vectors are Vale, Pip, the Keeper or Ismene, and the wick. Six more
+Keep the uniforms from `castLights` in sync with `shore.c` and the shader.
+Vectors 4 through 7 hold three bodies and a wick. Six more
 vectors describe the left and right shoes in that order for each character.
 Each shoe carries world X, world Z, lift and heading in radians.
-Combat clears all ten vectors.
+Vectors 24 through 32 hold up to three more residents, each with one body
+and two feet. Only the separate combat close-up clears the shadows.
 
 ## Staging references
 
@@ -250,18 +260,16 @@ for the final approach. It also reviews an earlier line at the gate.
   and night lighting.
 - **Cast and light.** A white texture preserves the Greek models' `COLOR_0`.
   Omit the packed Lamp mesh from the two body passes. Attach the shared Lamp
-  at the handle and preserve its scale across actors. The Keeper and Ismene
-  share a shadow and lane. Move the Keeper to the guest row during the escort.
-  Give the rigs a bounded wait on first load. Fade actors by coverage because
-  the composite pass uses alpha to identify materials.
-- **Residents.** Project each resident from a fixed world point measured
-  with the resting camera. A departing figure keeps its last image while
-  its rig releases GPU resources. Set narrow guest rows farther upstage.
-  The gate needs room for the guard and Antigone when Vale gives Wine.
-  Reviewing dialogue keeps the current cast in place. Only a newly witnessed
-  conversation triggers an approach.
+  at the handle and preserve its scale across actors. Give the rigs a
+  bounded wait on first load. The shared library loads once. Release each
+  departing rig after the camera passes or the character walks offscreen.
+- **Residents.** Talk uses the target of a new witnessed action. A combat
+  beat waits for the pair to approach before the first telegraph. A reply
+  from the same pair keeps both in reach. Bystanders step aside and return.
+  The hand tucks away during the approach. Reviewing dialogue keeps the
+  current cast in place. Reduced motion skips the approach.
 - **Identity changes.** The save and action log can already name Tiresias
   while the two departing models still walk to the court. Keep their street
   positions for the approach. Allow the court a frame to replace the cast
   under the cut. Restore the hand after the old cards leave and show the
-  new identity's portrait. Combat retains the usual card portraits.
+  new identity on the same mark.

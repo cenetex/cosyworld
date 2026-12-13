@@ -1,0 +1,292 @@
+// The Theban cast shares the landscape's coordinates, lighting and depth.
+// The hand owns discovery. Once revealed, people leave by walking out of
+// view or by staying where they are while the camera travels away.
+import {
+  actorHeight,
+  groupClose,
+  placement,
+  progress,
+  projectFoot,
+} from "./shore-route.mjs";
+import { smoothStep as smooth } from "./landscape/surfaces.mjs";
+import { roadHeight } from "./shore-escort.mjs";
+
+const distance = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
+const mix = (a, b, u) => a + (b - a) * u;
+const at = (a, b, u) => ({
+  x: mix(a.x, b.x, u),
+  y: mix(a.y, b.y, u),
+  z: mix(a.z, b.z, u),
+});
+const role = (id) => id === "greek-ismene" || id === "greek-tiresias";
+
+export function companyCast(
+  previous,
+  actors,
+  site,
+  traveler,
+  crossing,
+  reduced,
+) {
+  const same = previous?.company && previous.site.id === site.id;
+  const old = new Map(
+    previous?.company ? previous.actors.map((a) => [a.figure, a]) : [],
+  );
+  const occupied = new Set([0]);
+  const cast = actors.map((actor) => {
+    // The court interlude changes Ismene's identity at the end of the
+    // crossing. Her successor stands where she stopped.
+    const was =
+      old.get(actor.figure) ??
+      (actor.id === "greek-tiresias"
+        ? previous?.actors.find((a) => a.id === "greek-ismene")
+        : undefined);
+    if (was) old.delete(was.figure);
+    const slot = actor.id === traveler ? 0 : same ? was?.slot : undefined;
+    if (slot != null) occupied.add(slot);
+    return {
+      ...actor,
+      slot,
+      arrival: same && !reduced && !crossing ? (was ? was.arrival : {}) : null,
+    };
+  });
+  // Keep a resident's mark across card selection, new speakers and trades.
+  for (const actor of cast
+    .slice()
+    .sort((a, b) => Number(role(b.id)) - Number(role(a.id)))) {
+    if (actor.slot != null) continue;
+    let slot = 1;
+    while (occupied.has(slot)) slot++;
+    occupied.add(slot);
+    actor.slot = slot;
+  }
+  for (const actor of old.values()) {
+    if (reduced) break;
+    const { figure } = actor;
+    if (!figure.hasAttribute("data-shore-leaving") || !placement.has(figure))
+      continue;
+    const origin = actor.origin ?? placement.get(figure).point;
+    if (crossing || same)
+      cast.push({
+        ...actor,
+        leaving: true,
+        origin,
+        arrival: null,
+        exit: crossing ? null : (actor.exit ?? {}),
+      });
+  }
+  return cast;
+}
+
+// A conversation and a combat exchange use the same approach. Turning a
+// card or re-rendering the same turn cannot start another walk.
+export function meeting(actors, first, second, kind, start, speed = 1) {
+  const pair = [first, second].map((id) =>
+    actors.find((a) => a.id === id && !a.leaving),
+  );
+  if (
+    !first ||
+    first === second ||
+    pair.some((a) => !a?.figure.dataset.shoreModel)
+  )
+    return;
+  const points = pair.map((a) => placement.get(a.figure)?.point);
+  if (points.some((p) => !p)) return;
+  const duration =
+    Math.max(760, Math.min(1650, 540 + 255 * distance(...points))) / speed;
+  const from = new Map(
+    actors.map((a) => [a.id, placement.get(a.figure)?.point]),
+  );
+  const end = start + duration;
+  return {
+    first,
+    second,
+    from,
+    start,
+    duration,
+    kind,
+    back: kind === "talk" ? end + 1750 : Infinity,
+  };
+}
+
+function walk(from, to, u, returning = false) {
+  const weight = smooth(u / 0.19) * smooth((1 - u) / 0.19);
+  const t = returning ? 1 - smooth(u) : smooth(u);
+  const length = distance(from, to);
+  const turn = Math.atan2(to.x - from.x, to.z - from.z);
+  return {
+    point: at(from, to, t),
+    turn,
+    walking: length > 0.04 && u < 1,
+    stride: weight * Math.min(1, length * 1.75),
+    pivot: weight,
+    distance: length * t,
+  };
+}
+
+function gather(actors, homes, cue, now, close) {
+  const a = homes.get(cue.first),
+    b = homes.get(cue.second);
+  if (!a || !b || now >= cue.back + cue.duration) return;
+  const combat = cue.kind === "fight";
+  const back = now >= cue.back;
+  const u = Math.max(
+    0,
+    Math.min(1, (now - (back ? cue.back : cue.start)) / cue.duration),
+  );
+  const middle = at(a, b, 0.5);
+  const gap = Math.min(Math.abs(a.x - b.x) * 0.79, combat ? 0.87 : 1.02);
+  const poses = new Map();
+  for (const { id } of actors) {
+    const home = homes.get(id);
+    if (!home) continue;
+    const side = home.x < middle.x ? -1 : 1;
+    const partner = id === cue.first || id === cue.second;
+    const target = { ...home };
+    if (partner) {
+      target.x = middle.x + (side * gap) / 2;
+      target.z = middle.z + (combat ? 0.58 : 0.45) - 0.14 * close;
+      target.y = middle.y;
+    } else if (Math.abs(home.x - middle.x) < gap / 2 + 0.7) {
+      // Give the pair a clear lane, keeping the other residents in shot.
+      target.x = middle.x + side * (gap / 2 + 0.83);
+      target.z -= 0.45;
+    }
+    const pose = walk(
+      back ? home : (cue.from.get(id) ?? home),
+      target,
+      u,
+      back,
+    );
+    if (partner) {
+      // The packed idle poses have a slight rightward gaze.
+      pose.restTurn = -side * (combat ? 1.43 : 1.32) - 0.38;
+      const hit = cue.strike;
+      if (hit && u === 1 && !back) {
+        const elapsed = (now - hit.start) / hit.scale;
+        const { lunge, recoil, hitStop, back: recover } = hit.timing;
+        const settle = 1 - smooth((elapsed - recoil - hitStop) / recover);
+        const reach =
+          id === hit.actor
+            ? -0.24 * smooth(elapsed / lunge)
+            : 0.09 * smooth((elapsed - recoil) / hitStop);
+        pose.point.x += side * reach * settle;
+      }
+      if (!combat && !back && u === 1) {
+        const reply = (now - cue.start - cue.duration) / 1000;
+        pose.nod = Math.sin(
+          Math.PI * smooth((reply - (id === cue.first ? 0.04 : 0.82)) / 0.7),
+        );
+      }
+    }
+    poses.set(id, pose);
+  }
+  return poses;
+}
+
+function sideWalk(actor, home, camera, rect, floor, now) {
+  const motion = actor.exit ?? actor.arrival;
+  const foot = projectFoot(home, camera, rect.width, rect.height, floor);
+  const edge = {
+    ...home,
+    x: home.x + (rect.width + 0.65 * foot.pixels - foot.left) / foot.pixels,
+  };
+  if (actor.figure.dataset.shoreModel) motion.start ??= now;
+  const duration = Math.min(2600, 400 + 510 * distance(home, edge));
+  const u = Math.min(1, Math.max(0, now - (motion.start ?? now)) / duration);
+  const pose = actor.exit ? walk(home, edge, u) : walk(edge, home, u);
+  if (u === 1) {
+    if (actor.exit) actor.gone = true;
+    else actor.arrival = null;
+  }
+  return pose;
+}
+
+export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
+  const { width, height, left, top } = rect;
+  const area = cast.getBoundingClientRect();
+  const { site, region, actors } = state;
+  const close = groupClose(width, height, floor);
+  const homes = new Map();
+  const moving = trip && t < 1;
+  for (const actor of actors) {
+    if (actor.leaving) continue;
+    const p = region.mark("vale", site.leg, site.u);
+    const row = Math.floor(actor.slot / 4);
+    p.x += ((actor.slot % 4) + 0.48 * row) * (1.29 - 0.43 * close);
+    p.z -= 0.16 * (actor.slot > 1) + 0.95 * row;
+    if (p.z < -9) p.y = roadHeight(p.x);
+    homes.set(actor.id, p);
+  }
+  const gathering =
+    !trip && state.meeting
+      ? gather(actors, homes, state.meeting, now, close)
+      : null;
+  if (!gathering) state.meeting = null;
+  for (const actor of actors) {
+    const { id, figure } = actor;
+    const prior = placement.get(figure);
+    const home = homes.get(id);
+    const traveler = id === state.traveler || id === trip?.companion;
+    let pose = gathering?.get(id);
+    if (actor.leaving || (trip?.finish && !traveler)) {
+      const point = actor.origin ?? prior?.point ?? home;
+      pose = actor.exit
+        ? sideWalk(actor, point, camera, rect, floor, now)
+        : { point };
+    } else if (moving && traveler) {
+      const u = progress(t, trip.reverse);
+      const point = region.mark(id, trip.leg, u, close);
+      pose = {
+        point,
+        walking: true,
+        turn: point.heading + (trip.reverse ? Math.PI : 0),
+        distance: point.length * (trip.reverse ? 1 - u : u),
+        stride: smooth(t / 0.115) * smooth((1 - t) / 0.1),
+        pivot: smooth(t / 0.088) * smooth((1 - t) / 0.091),
+      };
+    } else if (!trip && actor.arrival && !gathering) {
+      pose = sideWalk(actor, home, camera, rect, floor, now);
+    }
+    const point = pose?.point ?? home;
+    const foot = projectFoot(point, camera, width, height, floor);
+    const metres = actorHeight(id);
+    const walking = !!pose?.walking;
+    const stride = id === "vale" ? 0.9 : 0.85;
+    placement.set(figure, {
+      point,
+      metres,
+      presence: 1,
+      ray: foot.ray,
+      yaw: foot.yaw,
+      projection: foot.projection,
+      walking,
+      stride: pose?.stride ?? 0,
+      pivot: pose?.pivot ?? 0,
+      time: ((pose?.distance ?? 0) * (28 / 24)) / (stride * 1.26),
+      turn: (pose?.turn ?? 0) + foot.yaw,
+      nod: pose?.nod ?? 0,
+      restTurn: pose?.restTurn ?? (actor.slot === 0 ? 0.79 : -0.97),
+      feet: prior?.feet,
+    });
+    if (walking) figure.dataset.traversing = id;
+    else delete figure.dataset.traversing;
+    if (figure.dataset.grounded !== id) figure.dataset.grounded = id;
+    const style = figure.style;
+    style.setProperty(
+      "--foot-x",
+      (foot.left + left - area.left - area.width / 2).toFixed(2) + "px",
+    );
+    style.setProperty(
+      "--foot-y",
+      (foot.top + top - area.top).toFixed(2) + "px",
+    );
+    style.setProperty(
+      "--foot-scale",
+      ((Math.max(0, foot.pixels) * metres) / (height * 0.52 * 0.815)).toFixed(
+        5,
+      ),
+    );
+    style.setProperty("--foot-depth", String(Math.round(100 * foot.ray[2])));
+  }
+}

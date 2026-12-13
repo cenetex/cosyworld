@@ -4,6 +4,7 @@ import { createServer } from "../card-game/serve.mjs";
 import { availableCards } from "../card-game/cards.mjs";
 import {
   createWorld,
+  decodeSave,
   encodeSave,
   holdChoice,
   legalActions,
@@ -340,10 +341,11 @@ try {
   await coast.locator('[data-shore-model="vale"]').waitFor();
   const shore = coast.locator('#shore-canvas[data-terrain="theban-coast"]');
   await shore.waitFor();
-  await coast.locator("[data-shore-extra] .greek-model").first().waitFor();
+  await coast.waitForSelector('[data-shore-model="greek-shipmaster"]');
+  await coast.waitForSelector('[data-shore-model="greek-rhapsode"]');
   assert.equal(await coast.locator("[data-shore-model] .greek-model:visible").count(), 0);
   await revealOpening(coast);
-  assert.equal(await coast.locator("#cast [data-shore-extra]").count(),2);
+  assert.equal(await coast.locator("#cast [data-shore-model]").count(),3);
   assert.equal(await coast.evaluate(()=>performance.getEntriesByType("resource").some(r=>r.name.endsWith("/shore-forest.mjs"))),false);
   await shore.evaluate(canvas=>{
     const gl=canvas.getContext("webgl2");
@@ -371,6 +373,7 @@ try {
   console.log("All four Theban coast walks ran without terrain image uploads.");
 
   const escort = await scene(ismeneOpening());
+  let gateSave;
   await escort.setViewportSize({ width: 390, height: 844 });
   await escort.goto(url + "&shore=3d");
   await revealOpening(escort);
@@ -380,15 +383,15 @@ try {
   await escort.evaluate(() => {
     const pair = ["vale", "greek-ismene"].map(id =>
       document.querySelector('[data-shore-model="' + id + '"]'));
-    const continuity = window.continuity = { gaps: 0, fade: false };
+    const continuity = window.continuity = { gaps: 0, stayed: false };
     function sample() {
       if (document.querySelector(".ismene-scene, [data-transforming]")) return;
       if (!document.querySelector("#stage[data-shore]") || pair.some(el =>
         !el.isConnected || !el.dataset.shoreModel || el.classList.contains("entering") ||
         getComputedStyle(el).visibility !== "visible")) continuity.gaps++;
-      const resident = document.querySelector("[data-shore-leaving]");
-      const opacity = resident && Number(getComputedStyle(resident).opacity);
-      if (opacity > 0 && opacity < 1) continuity.fade = true;
+      const resident = document.querySelector('[data-shore-leaving][data-shore-model="greek-creon"]');
+      if (resident && resident.getBoundingClientRect().right < 0) continuity.stayed = true;
+      if (resident && getComputedStyle(resident).opacity !== "1") continuity.gaps++;
       requestAnimationFrame(sample);
     }
     sample();
@@ -402,11 +405,14 @@ try {
     "cithaeron-shrine","seven-gates","cadmea-street","oedipus-court"]) {
     const target = "greek-" + place;
     if (place === "battlefield") {
+      gateSave = await escort.evaluate(key => localStorage.getItem(key), key);
+      await escort.waitForSelector('[data-shore-model="greek-guard"]');
       await clearSelection(escort);
       await selectCard(escort, "greek-gate");
       await readyActionButton(escort, "wait").waitFor();
       await settleHand(escort);
       const gateCast = await marks(escort);
+      assert.equal(gateCast.length, 4);
       await escort.keyboard.press("ArrowUp");
       await escort.locator("#live-line").waitFor();
       assert.deepEqual(await marks(escort), gateCast);
@@ -435,16 +441,18 @@ try {
     if (target === palace) {
       await escort.locator(".ismene-scene button").click();
       await escort.locator(".ismene-scene").waitFor({state:"detached"});
-      await escort.waitForSelector('[data-avatar="greek-tiresias"]');
+      await escort.waitForSelector('[data-shore-model="greek-tiresias"]');
+      assert.equal(await escort.locator('[data-traversing="greek-tiresias"]').count(), 0);
       assert.equal(await escort.locator('#cast [data-avatar="greek-ismene"]').count(), 0);
       assert.equal(await escort.locator('#cast [data-avatar="vale"].entering').count(), 0);
     }
     await escort.waitForSelector('#stage[data-shore="' + target + '"]');
     assert.equal(await escort.locator("[data-shore-leaving]").count(), 0);
-    assert.equal(await escort.locator("[data-traversing]").count(), 0);
+    assert.equal(await escort.locator('[data-traversing="vale"], [data-traversing="greek-ismene"]').count(), 0);
+    await escort.waitForSelector("[data-traversing]", { state: "detached", timeout: 5000 });
     await revealOpening(escort);
   }
-  assert.deepEqual(await escort.evaluate(() => window.continuity), { gaps: 0, fade: true });
+  assert.deepEqual(await escort.evaluate(() => window.continuity), { gaps: 0, stayed: true });
   const home = await escort.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
   assert.equal(home.turn, 24);
   assert.equal(home.became[maiden], "greek-tiresias");
@@ -452,6 +460,56 @@ try {
   assert.equal(await escort.locator('[data-shore-model="greek-ismene"]').count(), 0);
   await escort.close();
   console.log("Ismene walked to Oedipus before becoming Tiresias in portrait.");
+
+  // Replay the gate with different choices from the same legal save.
+  const gate = await scene(decodeSave(gateSave));
+  await gate.emulateMedia({ reducedMotion: "no-preference" });
+  await gate.goto(url + "&shore=3d");
+  await revealOpening(gate);
+  const guard = "greek-guard", wine = "greek-wine-skin";
+  await gate.waitForFunction(() => document.querySelectorAll("#cast [data-shore-model]").length === 4);
+  await gate.evaluate(() => {
+    const actors = [...document.querySelectorAll("#cast [data-shore-model]")];
+    const stage = document.querySelector("#stage");
+    const results = window.exchangeTest = { gaps: 0, strikes: 0, walking: [] };
+    const pair = ["vale", "greek-guard"].map(id => actors.find(el => el.dataset.avatar === id));
+    const gap = () => {
+      const [a,b] = pair.map(el => el.getBoundingClientRect());
+      return Math.abs(a.x + a.width / 2 - b.x - b.width / 2);
+    };
+    const apart = gap();
+    function sample() {
+      if (actors.some(el => !el.isConnected || el.dataset.shoreModel !== el.dataset.avatar ||
+          getComputedStyle(el).opacity !== "1") ||
+          getComputedStyle(document.querySelector("#shore-canvas")).opacity !== "1") results.gaps++;
+      const kind = stage.dataset.shoreMeeting;
+      if (kind && !results.walking.includes(kind) && gap() < apart * .8 &&
+          pair.every(el => el.dataset.traversing)) results.walking.push(kind);
+      requestAnimationFrame(sample);
+    }
+    stage.addEventListener("standoff", ({detail}) => {
+      if (detail?.phase === "strike" && gap() < apart * .55 &&
+          pair.every(el => !el.dataset.traversing)) results.strikes++;
+    });
+    sample();
+  });
+  for (const [kind, ...cards] of [["talk",guard], ["give",wine,guard],
+    ["ask",wine], ["threaten",wine], ["attack",guard]]) {
+    await clearSelection(gate);
+    for (const id of cards) await selectCard(gate, id);
+    await readyActionButton(gate, kind).waitFor();
+    assert.equal(await gate.locator("[data-shore-meeting]").count(), 0);
+    await readyActionButton(gate, kind).click();
+    if (["talk","threaten","attack"].includes(kind)) {
+      await gate.waitForSelector("[data-shore-meeting]");
+      await gate.waitForSelector("[data-shore-meeting]", { state: "detached" });
+    }
+    await revealOpening(gate);
+  }
+  assert.deepEqual(await gate.evaluate(() => window.exchangeTest),
+    { gaps: 0, strikes: 2, walking: ["talk", "fight"] });
+  await gate.close();
+  console.log("Both actors approached for Talk and Fight, with four continuous 3D models.");
 
   const battle = await scene();
   await battle.goto(url + "&shore=3d");

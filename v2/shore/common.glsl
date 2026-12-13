@@ -1,4 +1,4 @@
-uniform vec4 world[24];
+uniform vec4 world[33];
 #define params world[0]
 #define camera world[1]
 #define lens world[2]

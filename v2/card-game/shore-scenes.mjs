@@ -1,7 +1,7 @@
 import { valleySites, valleyPaths } from "./landscape/valley.mjs";
 import { expeditionLocksExits } from "./rules.mjs";
 import { quayHeight } from "./landscape/surfaces.mjs";
-import { frameCamera, mark, shoreCamera, trailRoutes } from "./shore-route.mjs";
+import { frameCamera, groupClose, mark, projectFoot, shoreCamera, trailRoutes } from "./shore-route.mjs";
 import { paths as inland, sites, roadHeight } from "./shore-escort.mjs";
 import { backdrop } from "./scene.mjs";
 
@@ -141,7 +141,19 @@ const coast = {
     ...Object.fromEntries(sites.map(site => [site.id, site.art])),
   },
   paths: thebanPaths,
-  camera: trail.camera,
+  camera(shot, w, h, floor) {
+    const camera = trail.camera(shot, w, h, floor);
+    const point = trail.mark("vale", shot.leg, shot.u);
+    const foot = projectFoot(point, camera, w, h, floor);
+    // Keep four people in frame on narrow screens without shrinking bodies.
+    const span = 1.29 - .43 * groupClose(w, h, floor);
+    const depth = camera[2] - point.z;
+    const wide = Math.max(depth, depth * foot.pixels * span / (w * .207));
+    camera[2] = point.z + wide;
+    const pixel = foot.pixels * depth / wide;
+    camera[0] = Math.max(camera[0], point.x + 3 * span - .347 * w / pixel);
+    return camera;
+  },
   mark(id, leg, u, close) {
     const point = trail.mark(id, leg, u, close);
     if (leg >= quayPaths.length) point.y = roadHeight(point.x);
