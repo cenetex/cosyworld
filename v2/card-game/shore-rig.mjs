@@ -1,0 +1,193 @@
+const attributes = ["POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0", "TEXCOORD_0"];
+const identity = [0, 0, 0, 1];
+const zero = [0, 0, 0];
+const unit = [1, 1, 1];
+
+function transform([x, y, z, w], [a, b, c], [u, v, s]) {
+  return [
+    u * (1 - 2 * (y*y + z*z)), u * 2 * (x*y + z*w), u * 2 * (x*z - y*w), 0,
+    v * 2 * (x*y - z*w), v * (1 - 2 * (x*x + z*z)), v * 2 * (y*z + x*w), 0,
+    s * 2 * (x*z + y*w), s * 2 * (y*z - x*w), s * (1 - 2 * (x*x + y*y)), 0,
+    a, b, c, 1,
+  ];
+}
+
+function product(a, b, out, offset = 0) {
+  for (let i = 0; i < 16; i++) {
+    const r = i % 4, c = i - r;
+    out[offset + i] = a[r]*b[c] + a[r+4]*b[c+1] + a[r+8]*b[c+2] + a[r+12]*b[c+3];
+  }
+}
+
+function blend(a, b, t, rotation) {
+  let left = 1 - t, right = t;
+  if (rotation) {
+    const dot = a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3];
+    if (Math.abs(dot) < 0.9995) {
+      const angle = Math.acos(Math.abs(dot));
+      left = Math.sin(left * angle) / Math.sin(angle);
+      right = Math.sin(right * angle) / Math.sin(angle);
+    }
+    if (dot < 0) right *= -1;
+  }
+  const out = Array.from(a, (v, i) => v * left + b[i] * right);
+  if (rotation) {
+    const length = Math.hypot(...out);
+    for (let i = 0; i < 4; i++) out[i] /= length;
+  }
+  return out;
+}
+
+function motion(data, floats) {
+  const clips = new Map();
+  for (const animation of data.animations ?? []) {
+    const tracks = data.nodes.map(() => ({}));
+    let duration = 0;
+    for (const { target: { node, path }, sampler } of animation.channels) {
+      const { input, output } = animation.samplers[sampler];
+      const times = floats(input), values = floats(output);
+      const size = values.length / times.length;
+      duration = Math.max(duration, times.at(-1));
+      tracks[node][path] = (t) => {
+        const i = Math.min(times.length - 2, Math.floor(t / times.at(-1) * (times.length - 1)));
+        const x = Math.max(0, Math.min(1, (t - times[i]) / (times[i + 1] - times[i])));
+        const start = i * size;
+        return blend(values.subarray(start, start + size),
+          values.subarray(start + size, start + 2 * size), x, path === "rotation");
+      };
+    }
+    clips.set(animation.name, { ...animation.extras, duration, tracks });
+  }
+  return clips;
+}
+
+async function surface(gl, bytes, image) {
+  const bitmap = await createImageBitmap(new Blob([bytes], { type: image.mimeType }), {
+    premultiplyAlpha: "none", colorSpaceConversion: "none",
+  });
+  const texture = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, bitmap);
+  bitmap.close();
+  gl.generateMipmap(gl.TEXTURE_2D);
+  return texture;
+}
+
+export async function shoreRig(gl, buffer) {
+  const length = new DataView(buffer).getUint32(12, true);
+  const data = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, length)));
+  const { nodes, meshes, images, accessors, bufferViews } = data;
+  const offset = ({ bufferView, byteOffset }) =>
+    28 + length + (bufferViews[bufferView].byteOffset ?? 0) + (byteOffset ?? 0);
+  const bytes = (view) => new Uint8Array(buffer, offset(view), bufferViews[view.bufferView].byteLength);
+  const floats = (index) => {
+    const acc = accessors[index];
+    const channels = { SCALAR: 1, VEC3: 3, VEC4: 4, MAT4: 16 };
+    return new Float32Array(buffer, offset(acc), acc.count * channels[acc.type]);
+  };
+  const texture = await surface(gl, bytes(images[0]), images[0]);
+  const clips = motion(data, floats);
+  const { joints = [], inverseBindMatrices } = data.skins?.[0] ?? {};
+  const bind = joints.length ? floats(inverseBindMatrices) : null;
+  const skin = new Float32Array(joints.length * 16);
+  const grip = nodes.findIndex(node => node.name === "LampGrip");
+  const mesh = nodes.findIndex(node => node.mesh === 0);
+  const world = nodes.map(() => new Float32Array(16));
+  const morphs = [];
+
+  function animateBuffer(gpu, index, name, targets) {
+    const base = floats(index);
+    const deltas = targets.flatMap((target, key) => {
+      const sparse = accessors[target[name]]?.sparse;
+      if (!sparse) return [];
+      const { indices, values, count } = sparse;
+      const ArrayType = indices.componentType === 5121 ? Uint8Array : Uint16Array;
+      const ids = new ArrayType(buffer, offset(indices), count);
+      const delta = new Float32Array(buffer, offset(values), count * 3);
+      return delta.some(value => value !== 0) ? [{ ids, delta, key }] : [];
+    });
+    for (const group of [deltas.slice(0, -1), deltas.slice(-1)]) {
+      if (!group.length) continue;
+      const lo = 3 * Math.min(...group.map(t => t.ids[0]));
+      const hi = 3 * (1 + Math.max(...group.map(t => t.ids.at(-1))));
+      const rest = base.subarray(lo, hi), points = new Float32Array(rest.length);
+      morphs.push(weights => {
+        points.set(rest);
+        for (const { ids, delta, key } of group) {
+          const w = weights[key];
+          if (!w) continue;
+          for (let i = 0; i < ids.length; i++) {
+            const k = 3 * ids[i] - lo;
+            for (let j = 0; j < 3; j++) points[k+j] += w * delta[3*i+j];
+          }
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
+        gl.bufferSubData(gl.ARRAY_BUFFER, lo * 4, points);
+      });
+    }
+  }
+
+  const parts = meshes[0].primitives.map(part => {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    attributes.forEach((name, location) => {
+      const index = part.attributes[name];
+      if (index === undefined) return;
+      const acc = accessors[index], gpu = gl.createBuffer();
+      const morph = part.targets && location < 2;
+      gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
+      gl.bufferData(gl.ARRAY_BUFFER, bytes(acc), morph ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(location);
+      gl.vertexAttribPointer(location, +acc.type.at(-1), acc.componentType, !!acc.normalized, 0, 0);
+      if (morph) animateBuffer(gpu, index, name, part.targets);
+    });
+    const indices = accessors[part.indices];
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, bytes(indices), gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { vao, material: part.material, indices };
+  });
+
+  function sample(name, time) {
+    const { tracks, loop, duration } = clips.get(name);
+    const t = Math.max(0, loop ? time % duration : Math.min(time, duration));
+    return (i, path, fallback) => tracks[i][path]?.(t) ?? nodes[i][path] ?? fallback;
+  }
+
+  function pose(seconds, name = "Idle", prior = null, mix = 1) {
+    if (!joints.length) return null;
+    const current = sample(name, seconds);
+    const previous = prior && mix < 1 ? sample(prior.name, prior.time) : null;
+    function value(i, path, fallback) {
+      const v = current(i, path, fallback);
+      return previous ? blend(previous(i, path, fallback), v, mix, path === "rotation") : v;
+    }
+    if (morphs.length) {
+      const weights = value(mesh, "weights", meshes[0].weights);
+      for (const morph of morphs) morph(weights);
+    }
+    function visit(i, parent) {
+      const local = transform(value(i, "rotation", identity), value(i, "translation", zero),
+        value(i, "scale", unit));
+      if (parent) product(parent, local, world[i]);
+      else world[i].set(local);
+      for (const child of nodes[i].children ?? []) visit(child, world[i]);
+    }
+    for (const root of data.scenes[data.scene ?? 0].nodes) visit(root, null);
+    joints.forEach((id, i) => product(world[id], bind.subarray(i*16, i*16+16), skin, i*16));
+    return world[grip].slice();
+  }
+
+  function draw(partLocation) {
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    for (const { vao, material, indices } of parts) {
+      gl.bindVertexArray(vao);
+      gl.uniform1i(partLocation, material);
+      gl.drawElements(gl.TRIANGLES, indices.count, indices.componentType, 0);
+    }
+    gl.bindVertexArray(null);
+  }
+  return { skin, clips, pose, draw };
+}
