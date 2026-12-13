@@ -34,9 +34,9 @@ function frame({ triangle, quad, stroke }) {
       const metal = j === 3 || j === 7 || j === 8;
       quad(
         rim(a, r, z),
-        rim(b, r, z),
-        rim(b, s, w),
         rim(a, s, w),
+        rim(b, s, w),
+        rim(b, r, z),
         metal && glint < -0.38 ? bronze : color,
       );
     }
@@ -106,8 +106,9 @@ function filigree({ triangle, stroke }) {
             crest[1] - 1.97 - t * 0.036 * edge,
             0.086,
           );
-          triangle(root, shoulder, crest, edge === 1 ? bronze : gold);
-          triangle(crest, shoulder, tip, edge === 1 ? gold : shine);
+          const [a, b] = edge * s * t > 0 ? [root, tip] : [tip, root];
+          triangle(a, shoulder, crest, edge === 1 ? bronze : gold);
+          triangle(crest, shoulder, b, edge === 1 ? gold : shine);
         }
         stroke([root, crest, tip], line, 0.9);
       }
@@ -137,6 +138,166 @@ function filigree({ triangle, stroke }) {
   }
 }
 
+function attic({ triangle, quad, stroke }) {
+  function board(x, y, w, h, d, color, depth = 0.03) {
+    const a = point(x - w / 2, y - h / 2, d),
+      b = point(x + w / 2, y - h / 2, d),
+      c = point(x + w / 2, y + h / 2, d),
+      e = point(x - w / 2, y + h / 2, d);
+    quad(a, b, c, e, color);
+    const back = ([x, y, z]) => [x, y, z - depth];
+    for (const [i, j] of [
+      [a, b],
+      [b, c],
+      [c, e],
+      [e, a],
+    ])
+      quad(i, back(i), back(j), j, i === c ? bronze : "#271d2b");
+  }
+  const aperture = (i) => rim((i * tau) / 80, 1, -0.415);
+  for (let i = 0; i < 80; i++) {
+    triangle(aperture(i + 1), aperture(i), point(0, 0, -0.415), "#362131");
+    quad(
+      aperture(i),
+      aperture(i + 1),
+      rim(((i + 1) * tau) / 80, 1, -0.06),
+      rim((i * tau) / 80, 1, -0.06),
+      "#583038",
+    );
+  }
+  for (let i = -6; i <= 6; i++) {
+    const h = 1.78 * Math.sqrt(1 - ((Math.abs(i) + 0.5) * 0.15) ** 2);
+    board(
+      i * 0.13,
+      0,
+      0.124,
+      2 * h,
+      -0.389,
+      i % 2 ? "#542d32" : "#653839",
+      0.018,
+    );
+    stroke(
+      [point(i * 0.13 + 0.043, -h, -0.387), point(i * 0.13 + 0.05, h, -0.387)],
+      bronze,
+      1,
+    );
+  }
+  const center = point(0, 0.465, -0.342);
+  for (let i = 0; i < 32; i++) {
+    const arch = (j, r, d) =>
+      point(
+        Math.cos((j * Math.PI) / 32) * r,
+        0.465 + Math.sin((j * Math.PI) / 32) * r,
+        d,
+      );
+    triangle(
+      center,
+      arch(i, 0.476, -0.342),
+      arch(i + 1, 0.476, -0.342),
+      i % 8 === 0 ? "#e09747" : "#ffdc79",
+    );
+    quad(
+      arch(i, 0.476, -0.32),
+      arch(i, 0.544, -0.32),
+      arch(i + 1, 0.544, -0.32),
+      arch(i + 1, 0.476, -0.32),
+      bronze,
+    );
+    if (i % 4 === 0)
+      stroke([point(0, 0.465, -0.323), arch(i, 0.486, -0.323)], line, 3);
+  }
+  for (let i = 0; i < 4; i++)
+    for (let j = 0; j < 3; j++) {
+      board(
+        (i - 1.5) * 0.238,
+        0.26 - 0.378 * j,
+        0.213,
+        0.355,
+        -0.339,
+        j === 0 ? "#fff4bf" : "#ffdc79",
+      );
+    }
+  board(0, -0.74, 1.21, 0.075, -0.224, gold, 0.16);
+  board(0, 0.464, 1.062, 0.048, -0.32, line);
+  board(0, -0.113, 0.047, 1.14, -0.306, line);
+  board(0, 1.108, 1.285, 0.077, -0.27, "#301d28");
+  for (const s of [-1, 1]) {
+    board(s * 0.507, -0.103, 0.065, 1.15, -0.291, bronze);
+    board(s * 0.632, 0.036, 0.072, 2.066, -0.25, "#412332");
+    stroke(
+      [point(s * 0.608, -0.98, -0.249), point(s * 0.608, 1.05, -0.249)],
+      "#c16d3b",
+      2,
+    );
+    const rafters = [
+      point(0, 1.68, -0.23),
+      point(0, 1.56, -0.23),
+      point(0.76 * s, 0.49, -0.23),
+      point(0.76 * s, 0.62, -0.23),
+    ];
+    quad(...(s < 0 ? rafters.reverse() : rafters), "#291c2b");
+    stroke(
+      [point(0, 1.562, -0.226), point(0.76 * s, 0.492, -0.226)],
+      "#bd6735",
+      2.5,
+    );
+  }
+  for (let i = 0; i < 9; i++) {
+    const floor = (x, j) =>
+      point(x * (0.679 - 0.052 * j), -1.067 - j * 0.075, -0.289 + j * 0.026);
+    quad(
+      floor(-1, i),
+      floor(-1, i + 1),
+      floor(1, i + 1),
+      floor(1, i),
+      i % 2 ? "#98533f" : "#723737",
+    );
+    stroke([floor(-1, i), floor(1, i)], line, 1.3);
+    for (const s of [-1, 1]) {
+      const ray = [
+        floor(s * 0.09, i),
+        floor(s * 0.19, i + 1),
+        floor(s * 0.46, i + 1),
+        floor(s * 0.42, i),
+      ];
+      for (const p of ray) p[2] += 0.004;
+      quad(...(s < 0 ? ray.reverse() : ray), i % 3 ? "#ffdc79" : "#ef974d");
+    }
+  }
+  for (const [x, y, w, h] of [
+    [-0.405, -0.904, 0.55, 0.392],
+    [0.44, -0.959, 0.412, 0.297],
+    [0.494, -0.69, 0.314, 0.223],
+  ]) {
+    board(x, y, w, h, -0.121, "#80402f", 0.159);
+    board(x, y + h * 0.26, w + 0.025, 0.022, -0.101, line);
+    for (const s of [-1, 1])
+      board(x + s * w * 0.35, y, 0.029, h, -0.09, "#bd753c");
+    board(x, y + h * 0.19, 0.06, 0.078, -0.085, gold);
+    stroke(
+      [
+        point(x - 0.48 * w, y + h * 0.48, -0.077),
+        point(x + 0.48 * w, y + h * 0.48, -0.077),
+      ],
+      shine,
+      1.3,
+    );
+  }
+  for (let side = 0; side < 2; side++)
+    for (let i = 0; i < 5; i++) {
+      const x = 0.046 * i + 0.22;
+      stroke(
+        [
+          point(x - 0.25, 0.94, -0.016),
+          point(x + 0.17, 0.085, -0.016),
+          point(x + 0.25, -0.07, -0.016),
+        ].map(([xt, y, z]) => [xt - side * 0.696, y - side * 0.665, z]),
+        "#ffc779",
+        i === 1 ? 1.7 : 0.73,
+      );
+    }
+}
+
 export function lookingGlass() {
   const triangles = [],
     paths = [];
@@ -148,6 +309,7 @@ export function lookingGlass() {
   const stroke = (points, color, width) => paths.push({ points, color, width });
   const kit = { triangle, quad, stroke };
   frame(kit);
+  attic(kit);
   filigree(kit);
   return { triangles, paths };
 }
