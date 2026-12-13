@@ -135,6 +135,25 @@ describe("Registered 3D places", () => {
       ),
     ).toContain("ship");
   });
+  it("continues the sky above each painting with a shaded horizon", async () => {
+    for (const [region, id, material] of [
+      [forest, "pond", "pond"],
+      [coast, "greek-sanctuary", "skyline"],
+    ]) {
+      const style = region.describe({ id, world }, known);
+      const batches = buildTerrain(await region.load(), style);
+      const sky = (key) => {
+        const data = batches.find((batch) => batch.material === key).vertices;
+        const heights = [];
+        for (let i = 8; i < data.length; i += 9)
+          if (data[i] === 5) heights.push(data[i - 7]);
+        return heights;
+      };
+      const extension = sky("");
+      expect(Math.min(...extension)).toBe(Math.max(...sky(material)));
+      expect(Math.max(...extension)).toBeGreaterThan(40);
+    }
+  });
   it("rejects duplicate or disconnected places and invalid trails", () => {
     expect(() => sceneRegistry([forest, forest])).toThrow(/Duplicate/);
     expect(() =>

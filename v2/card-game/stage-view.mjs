@@ -440,9 +440,9 @@ export function createStageView({
       const entering =
         arrivalKey && figure.dataset.arrival !== arrivalKey && !reviewing;
       figure.dataset.arrival = arrivalKey;
-      const walking = stage.dataset.shore &&
-        (travelVeil.matches(".travelling[data-shore-walk]") ||
-          ((stayed || stage.dataset.shore === scene.locationId) && figure.dataset.grounded));
+      const walking = travelVeil.matches(".travelling[data-shore-walk]") ||
+        (stage.dataset.shore && (stayed || stage.dataset.shore === scene.locationId) &&
+          figure.dataset.grounded);
       if (!arrivalKey || walking || wide) figure.classList.remove("entering");
       if (entering && !walking && !wide) {
         figure.classList.add("entering");

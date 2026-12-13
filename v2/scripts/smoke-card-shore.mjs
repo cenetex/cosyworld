@@ -337,6 +337,8 @@ try {
   }
   await readyActionButton(walk,"move").click();
   await walk.locator('[data-traversing="moth"]').waitFor();
+  assert(await walk.locator("#travel-name").isVisible());
+  assert(await walk.locator(".dialogue").isHidden(), "arrival waits for the walk");
   assert.equal(await walk.locator("body").getAttribute("data-hand-away"), "true");
   await walk.waitForFunction(() => {
     const stage = document.querySelector("#stage");
@@ -360,8 +362,29 @@ try {
   await settleHand(walk);
   assert.deepEqual(await marks(walk),landed,"Returning the hand must preserve the landing marks");
   await walk.waitForSelector("body[data-hand-away]",{state:"detached"});
+  await walk.locator(".dialogue").waitFor();
   await walk.close();
   console.log("Pip and Vale followed the bank together in portrait.");
+  const forest = createLandingWorld(packDefinition("lonely-forest"), 23);
+  const cottage = await scene(forest, availableCards(forest));
+  await cottage.emulateMedia({reducedMotion:"no-preference"});
+  await cottage.goto(url + "&shore=3d");
+  const room = cottage.locator('#stage:not([data-shore]) #backdrop[data-place="forest-cottage"]');
+  await room.waitFor();
+  for (const id of ["forest-garden", "forest-cottage"]) {
+    await revealOpening(cottage);
+    await clearSelection(cottage);
+    await selectCard(cottage, id);
+    await cottage.waitForSelector(`#stage[data-shore-target="${id}"]`);
+    await playReadyAction(cottage, "move");
+    await cottage.locator('[data-traversing="vale"]').waitFor();
+    await cottage.waitForSelector("#stage[data-shore-walking]", {state:"detached"});
+    await cottage.waitForSelector("body[data-hand-away]", {state:"detached"});
+    if (id === "forest-garden") await cottage.waitForSelector('#stage[data-shore="forest-garden"]');
+    else await room.waitFor();
+  }
+  assert.equal(await cottage.locator("#shore-canvas").isVisible(), false);
+  await cottage.close();
   const wild = createLandingWorld(packDefinition("wilderness"), 23);
   const valley = await scene(wild, availableCards(wild));
   await valley.setViewportSize({width: 390, height: 844});
@@ -519,6 +542,24 @@ try {
   await escort.close();
   console.log("Ismene walked to Oedipus before becoming Tiresias in portrait.");
 
+  const phone = await scene(ismeneOpening(true));
+  await phone.setViewportSize({width:390, height:844});
+  await phone.goto(url + "&shore=3d");
+  await phone.waitForSelector('[data-shore-model="vale"]');
+  await phone.waitForFunction(() => {
+    const hero = document.querySelector('[data-grounded="vale"]').getBoundingClientRect();
+    const prop = document.querySelector(".floor-item").getBoundingClientRect();
+    return prop.width > 0 && prop.top > hero.y + hero.height * .88;
+  });
+  await phone.setViewportSize({width:844, height:390});
+  await selectCard(phone, "greek-guard");
+  await settleHand(phone);
+  assert.equal(await phone.locator('#hand [data-card="greek-antigone"] .name').evaluate(el => {
+    const text = document.createRange();
+    text.selectNodeContents(el);
+    return text.getClientRects().length;
+  }), 1, "Antigone fits on a single line in landscape");
+  await phone.close();
   const gate = await scene(decodeSave(gateSave));
   await gate.emulateMedia({ reducedMotion: "no-preference" });
   await gate.goto(url + "&shore=3d");

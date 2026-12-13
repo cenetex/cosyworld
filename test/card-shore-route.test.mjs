@@ -138,6 +138,19 @@ describe("3D shore paths", () => {
       if (w > h) expect(left / w).toBeLessThan(0.5);
     }
   });
+  it.each([
+    [360, 800],
+    [390, 844],
+    [320, 568],
+  ])("keeps Pip’s open wings and the outer mirror rim in frame at %i × %i", (w, h) => {
+    const floor = shoreFloor(h);
+    const camera = frameCamera(shoreCamera(0), w, h, floor, { leg: 0, u: 0 });
+    const pip = mark("moth", 0, 0, groupClose(w, h, floor));
+    const wing = projectFoot(pip, camera, w, h, floor);
+    const rim = projectFoot({ x: 5.01, y: 1.97, z: 0.18 }, camera, w, h, floor);
+    expect(wing.left - wing.pixels * 0.86).toBeGreaterThan(6);
+    expect(rim.left).toBeLessThan(w - 6);
+  });
   it("reverses each journey along the same route", () => {
     for (const t of route)
       expect(progress(t, true)).toBeCloseTo(progress(1 - t, false));

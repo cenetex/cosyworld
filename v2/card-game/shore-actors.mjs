@@ -120,7 +120,7 @@ function sample(current, now, combat, toward) {
 function portrait(stage, id, prop, ready, sceneGL) {
   let figure, canvas, gl, draw, observer, current;
   let resources, mesh, loading, deadline, delayed;
-  let cue, standing, company, leaving;
+  let cue, standing, company, leaving, lampInScene, hiddenCloth;
   let stopped = false,
     frame = 0,
     last = 0;
@@ -132,6 +132,8 @@ function portrait(stage, id, prop, ready, sceneGL) {
     frame = last = 0;
     observer?.disconnect();
     visibility?.disconnect();
+    hiddenCloth?.style.removeProperty("opacity");
+    hiddenCloth = null;
     if (figure) {
       delete figure.dataset.shoreModel;
       delete figure.dataset.shorePending;
@@ -160,6 +162,12 @@ function portrait(stage, id, prop, ready, sceneGL) {
     const item = owner.querySelector(
       '.portrait-held-item:not([data-item="lamp"])',
     );
+    const occluded = route?.gripOccluded && item?.dataset.item === "cloth" ? item : null;
+    if (hiddenCloth !== occluded) {
+      hiddenCloth?.style.removeProperty("opacity");
+      hiddenCloth = occluded;
+      if (hiddenCloth) hiddenCloth.style.opacity = "0";
+    }
     if (item) {
       if (transfer) {
         const from = route.screen, to = placement.get(owner)?.screen;
@@ -215,6 +223,21 @@ function portrait(stage, id, prop, ready, sceneGL) {
     }
   }
 
+  function prepared(render) {
+    if (render.lampReady || !lampInScene) return true;
+    if (!render.loadingLamp) {
+      render.loadingLamp = true;
+      prop().then(render.attachLamp).then(
+        () => { if (!stopped && current?.lamp) refresh(); },
+        () => { render.loadingLamp = false; },
+      );
+    }
+    if (!current.lamp) return true;
+    delete figure.dataset.shorePending;
+    delete figure.dataset.shoreModel;
+    return false;
+  }
+
   function refresh() {
     cancelAnimationFrame(frame);
     frame = last = 0;
@@ -222,7 +245,10 @@ function portrait(stage, id, prop, ready, sceneGL) {
     if (sceneGL && (company || !stage.hasAttribute("data-combat"))) {
       canvas?.remove();
       observer?.disconnect();
-      if (mesh) ready();
+      if (mesh) {
+        prepared(mesh);
+        ready();
+      }
       return;
     }
     if (!canvas) setupPortrait();
@@ -232,8 +258,9 @@ function portrait(stage, id, prop, ready, sceneGL) {
       body.append(canvas);
       observer.observe(body);
     }
-    if (draw) paint(performance.now());
-    else if (!loading) {
+    if (draw) {
+      if (prepared(draw)) paint(performance.now());
+    } else if (!loading) {
       delete figure.dataset.shoreModel;
       loading = load(gl)
         .then((render) => {
@@ -283,10 +310,9 @@ function portrait(stage, id, prop, ready, sceneGL) {
     resources ??= Promise.all([
       import("./shore-actor-render.mjs"),
       fetchModel(sceneRig(id, company), signal),
-      prop(),
     ]);
-    const [module, bytes, lamp] = await resources;
-    if (!signal.aborted) return module.createPortrait(context, id, bytes, lamp);
+    const [module, bytes] = await resources;
+    if (!signal.aborted) return module.createPortrait(context, id, bytes);
   }
 
   function setupPortrait() {
@@ -319,6 +345,7 @@ function portrait(stage, id, prop, ready, sceneGL) {
     }
     company = state.company;
     leaving = actor.leaving;
+    lampInScene = state.actors.some((a) => a.lamp);
     if (company && !mesh && !delayed) figure.dataset.shorePending = "";
     else delete figure.dataset.shorePending;
     if (!resources) {
@@ -352,6 +379,7 @@ function portrait(stage, id, prop, ready, sceneGL) {
     if (
       !figure ||
       !mesh ||
+      (current.lamp && !mesh.lampReady) ||
       !stage.contains(figure) ||
       (!leaving && figure.getAttribute("aria-hidden") === "true") ||
       figure.classList.contains("entering")
@@ -368,13 +396,16 @@ function portrait(stage, id, prop, ready, sceneGL) {
     grip(pose[0], pose[1]);
     return pose[2];
   }
-  return { update, dispose, step, refresh };
+  return { update, dispose, step, refresh, ready: () => !!figure && !!mesh && (!current.lamp || mesh.lampReady) };
 }
 
 export function createShoreActors(stage, ready, gl) {
   const trace = gl && sceneTracer(gl);
   let lamp;
-  const prop = () => (lamp ??= fetchModel("lamp"));
+  const prop = () => (lamp ??= fetchModel("lamp").catch((error) => {
+    lamp = null;
+    throw error;
+  }));
   const layers = new Map();
   let company = false;
   const changes = new MutationObserver(() => {
@@ -388,6 +419,7 @@ export function createShoreActors(stage, ready, gl) {
   let draws = [],
     scene;
   return {
+    hasModel: id => layers.get(id)?.ready() ?? false,
     step(now, lighting) {
       scene = lighting;
       draws = !company && stage.hasAttribute("data-combat")

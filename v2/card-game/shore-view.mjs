@@ -23,6 +23,25 @@ const key = "cosyworld.shore3d";
 export { shorePlace };
 export { shoreCamera };
 
+export function shoreResolution(weak) {
+  const levels = weak ? [0.62, 0.5] : [1, 0.8, 0.64, 0.5];
+  let level = 0, slow = 0, stableMs = 0;
+  return (elapsed, walking) => {
+    if (elapsed <= 0) return levels[level];
+    slow = elapsed > (weak ? 110 : 65) ? slow + 1 : Math.max(0, slow - 1);
+    stableMs = level && !walking && elapsed <= (weak ? 84 : 45)
+      ? stableMs + elapsed : 0;
+    if (slow >= 8) {
+      level = Math.min(level + 1, levels.length - 1);
+      slow = 0;
+    } else if (stableMs >= 3000) {
+      level--;
+      stableMs = 0;
+    }
+    return levels[level];
+  };
+}
+
 function initialChoice() {
   const mode = new URLSearchParams(location.search).get("shore");
   if (mode === "3d" || mode === "painted") return mode === "3d";
@@ -75,8 +94,7 @@ export function createShoreView({
     clearTimeout(opening);
     stage.removeAttribute("data-shore-preparing");
   }
-  let scale = weak ? 0.62 : 1,
-    slow = 0;
+  const resolution = shoreResolution(weak);
 
   function settings() {
     button.setAttribute("aria-pressed", String(enabled));
@@ -215,8 +233,18 @@ export function createShoreView({
       device.vertices = device.landscape = null;
     }
   }
+  const indoors = () => state?.id === "forest-cottage" && !walk;
   function updateModels() {
-    if (!state || !models) return;
+    if (!state) return;
+    if (indoors() && !canvas.hidden) {
+      clearRoute(stage);
+      models?.update(null);
+      posed = null;
+      canvas.hidden = true;
+      delete stage.dataset.shore;
+      stage.style.removeProperty("--shore-ground");
+    }
+    if (!models) return;
     models.update({
       company: state.company,
       actors: state.actors.map((actor) => ({
@@ -231,24 +259,19 @@ export function createShoreView({
     });
   }
   function schedule() {
-    if (!frame && state && !document.hidden)
+    if (!frame && state && !indoors() && !document.hidden)
       frame = requestAnimationFrame(draw);
   }
   function draw(now) {
     frame = 0;
-    if (!state || document.hidden) return;
+    if (!state || indoors() || document.hidden) return;
     if (!gpu.ready) return;
     if (walk && !start) start = now;
     const reduced = reducedMotion.matches;
     const elapsed = last ? now - last : 0;
     if (!reduced && elapsed && elapsed < (walk ? 14 : weak ? 64 : 31))
       return schedule();
-    if (!reduced && elapsed > 0)
-      slow = elapsed > (weak ? 110 : 65) ? slow + 1 : Math.max(0, slow - 1);
-    if (slow >= 8 && scale > 0.5) {
-      scale = Math.max(0.5, scale * 0.8);
-      slow = 0;
-    }
+    const scale = resolution(reduced ? 0 : elapsed, walk);
     if (!reduced) time += Math.min(elapsed, 100) / 1000;
     last = now;
     const rect = stage.getBoundingClientRect();
@@ -374,9 +397,11 @@ export function createShoreView({
         : action?.kind === "accompany"
           ? action.destination
           : null;
-    const canWalk = state?.actors.some(
-      (actor) => actor.id === traveler && actor.figure.dataset.shoreModel === traveler,
-    );
+    const canWalk = indoors()
+      ? gpu.ready && models?.hasModel(traveler)
+      : state?.actors.some(
+          actor => actor.id === traveler && actor.figure.dataset.shoreModel === traveler,
+        );
     const outgoing = canWalk && sceneLink(id, target);
     if (outgoing) stage.dataset.shoreTarget = target;
     else delete stage.dataset.shoreTarget;

@@ -199,18 +199,18 @@ export function frameCamera(camera, w, h, floor, trip) {
   const station = leg ? 1 - smooth(u / 0.56) : smooth((u - 0.52) / 0.48);
   const a = footfall(leg, u),
     b = footfall(leg, u, true);
-  const x = camera[0] - 0.82 * pond * narrow;
   const close = groupClose(w, h, floor);
+  const x = camera[0] - (0.82 + 1.25 * close) * pond * narrow;
   const steps = leg ? 1 - smooth(u / 0.18) : smooth((u - 0.78) / 0.22);
   const yard = leg ? smooth((u - 0.78) / 0.22) : 0;
   const z =
     camera[2] +
-    narrow * (0.86 + 2.25 * station - 0.61 * pond) -
+    narrow * (0.86 + 2.25 * station - 0.24 * pond) -
     close * (2.21 * steps + 0.87 * yard);
   const aim =
     (a.x + b.x) / 2 -
     0.74 * station +
-    0.26 * pond -
+    0.18 * pond -
     close * (0.1 * pond + 0.21 * yard) +
     (leg ? 0.535 * smooth((u - 0.62) / 0.38) : 0);
   const yaw = Math.atan2(aim - x, z - (a.z + b.z) / 2);

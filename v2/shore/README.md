@@ -46,7 +46,8 @@ Glade and Mirror Tarn, then head back to the bridge. Try the turn toward
 Fern’s Hollow to reach the arch and the high country.
 
 [Cosy Cottage](http://127.0.0.1:4186/shore.html?region=forest) opens the
-other end of the valley. Walk from the cottage to the garden and Oak.
+other end of the valley. The cottage keeps its painted interior. Walk outside
+to the garden and Oak, then return to the room.
 Each link starts a separate local save at seed 23. Return to resume it.
 The Earth Door, expeditions and rescues follow the usual game rules.
 

@@ -235,7 +235,7 @@ export function createCombatTravel({
   async function travel(place, arrive, landed, lost = false) {
     count("travel");
     travelVeil.toggleAttribute("data-shore-walk", !lost && !sightKey() &&
-      stage.dataset.shoreTarget === place && !!stage.dataset.shore);
+      stage.dataset.shoreTarget === place);
     travelVeil.classList.toggle("waking", lost);
     travelName.textContent = sightKey() ? "Unknown path" : nameOf(place);
     if (reducedMotion.matches) {

@@ -47,18 +47,6 @@ function hills({ quad, cylinder, rock }, state, basin) {
       1.34,
       5,
     );
-    wall(
-      quad,
-      "pond",
-      x,
-      x + 28,
-      -31,
-      12.7,
-      47,
-      tile([0.303, 0, 0.64, 0.016], i, 0),
-      1.19,
-      5,
-    );
   }
   if (state.station)
     wall(
@@ -140,6 +128,7 @@ function hills({ quad, cylinder, rock }, state, basin) {
       1,
     ),
   );
+  wall(quad, "#16233f", -95, 73, -31, 12.7, 47, undefined, [0.45, 0.45, 1, 1], 5);
 }
 
 function bank({ quad, box, grid, rock }, layer) {
