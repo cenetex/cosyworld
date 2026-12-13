@@ -558,7 +558,7 @@ export function createActionPanel({
       : (play?.kind === "ask" || play?.minor && ["give", "drop"].includes(play.kind)) &&
         [play.item, play.target, play.decision?.other].every(id => !id || visible(id))
         ? playMinor(world, actor, play) : null;
-    if (minor && sentence) heading.before(minorTitle(minor));
+    if (minor && sentence) heading.before(minorTitle(minor, world.actors[actor]));
     // Who acts, then what it acts on: the chosen cards, or the place it
     // waits in.
     const others = selected.filter((id) => id !== actor);

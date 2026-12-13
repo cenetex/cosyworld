@@ -1991,7 +1991,7 @@ function renderLog(open = $("history-dialog").open) {
   renderCharacterSheet(box, sheet, {
     questArt, landscape: visible(placeHere()) ? $("backdrop").currentSrc : "",
     persona: personaSection(inner), dreams: innerLifeSection(inner),
-    memories: memoriesSection(inner, paragraphs, () => { memoryProse.close(); renderLog(); }),
+    memories: selected => memoriesSection(inner, paragraphs, { selected, art: placeArt, retry: () => { memoryProse.close(); renderLog(); } }),
   });
 }
 let hoveredCard = null;

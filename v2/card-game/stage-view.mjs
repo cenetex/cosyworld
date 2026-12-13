@@ -6,6 +6,7 @@ import { renderStandingResolve } from "./combat-view.mjs";
 import { renderCoordinateReadout } from "./coordinate-view.mjs";
 import { nightLightDescription, sceneLightPhase, sceneLightTurn } from "./daylight.mjs";
 import { waitForScene } from "./dialogue.mjs";
+import { renderGraveMarks } from "./grave-remembrance.mjs";
 import { imageUrl } from "./images.mjs";
 import { showShade } from "./player-fate-art.mjs";
 import { flipStagePortrait, portraitFraming } from "./portrait-facing.mjs";
@@ -16,6 +17,7 @@ import { cardLevel } from "./rarity.mjs";
 import { LISTENER, currentActor, fateTraits, heldItem, nameOf, nightTrailDarkness, placeLightSource, placeText } from "./rules.mjs";
 import { lampLitHere, listenerInDream, placeTierPainting, sceneStaging, stageOf, visibleStageCast } from "./scene.mjs";
 import { solarForm } from "./solar-forms.mjs";
+import { createStageGestures } from "./stage-gestures.mjs";
 import { renderStageLight } from "./stage-light-view.mjs";
 import {
   UNPAINTED_NIGHT_TINT,
@@ -67,6 +69,7 @@ export function createStageView({
   cardArt,
   placeHere,
 }) {
+  const gestures = createStageGestures(cast, reducedMotion, cardIsClosed);
   let renderedCast = "";
   const shownStageLevels = new Map();
   const showPreferredLocations = createPreferredLocationsView(
@@ -214,6 +217,10 @@ export function createStageView({
       ease: stayed,
       ambience: blind || sleepLight.hold ? null : authored.ambience,
     });
+    renderGraveMarks(
+      figures, blind || reviewing || dreamReader || sleepLight.hold ? null : view,
+      id, painting, cardIsClosed,
+    );
     let overlay = document.getElementById("location-overlay");
     if (scene.overlay && !overlay) {
       overlay = node("img", undefined, "backdrop location-overlay");
@@ -233,6 +240,11 @@ export function createStageView({
         ? placeText(world, scene.locationId) || nameOf(scene.locationId)
         : "";
     }
+    const finishGesture = gestures(
+      world, scene, currentActor(world),
+      blind || dreamReader || reviewing || sleepLight.hold || stage.dataset.combat === "true",
+      resolvedBeat,
+    );
     const staging = sceneStaging(view, {
       dream: Boolean(dreamReader),
       through: view.log.length - 1,
@@ -431,6 +443,7 @@ export function createStageView({
       stageOf(world, placeHere()).focus,
       staging.paintedResident,
     );
+    finishGesture?.();
     const painted = Boolean(scene.daylight) && !upgrade;
     renderStageLight(stage, {
       turn: sceneLightTurn(scene.locationId, sleepLight.turn),

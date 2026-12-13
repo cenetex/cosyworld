@@ -1,5 +1,6 @@
 import { imageUrl } from "./images.mjs";
 import {
+  depthAt,
   depthMapFor,
   easeToward,
   frameMeter,
@@ -56,7 +57,7 @@ function listen() {
     aim.target = [(clientX / innerWidth) * 2 - 1, 1 - (clientY / innerHeight) * 2];
   });
   document.addEventListener("pointerleave", () => (aim.target = [0, 0]));
-  if (typeof DeviceOrientationEvent?.requestPermission !== "function")
+  if (typeof globalThis.DeviceOrientationEvent?.requestPermission !== "function")
     addEventListener("deviceorientation", (event) => {
       if (mouseActive) return;
       aim.target = tiltAim(event);
@@ -130,6 +131,17 @@ const load = (source) => {
   return image.decode().then(() => image);
 };
 
+function projectedDepth(profile) {
+  const map = new ImageData(160, 90);
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      const d = depthAt(profile, (x + 0.5) * 100 / map.width, (y + 0.5) * 100 / map.height);
+      map.data.set([255 * d, 0, 0, 255], (y * map.width + x) * 4);
+    }
+  }
+  return map;
+}
+
 export function renderDepth(stage, backdrop, depth, source) {
   const map = depthMapFor(depth, source);
   const mode = parallaxMode({
@@ -160,7 +172,7 @@ export function renderDepth(stage, backdrop, depth, source) {
     if (stage.depthView === state) stage.depthView = null;
     state.gl?.release();
   };
-  Promise.all([load(source), load(map)])
+  Promise.all([load(source), typeof map === "string" ? load(map) : projectedDepth(map)])
     .then(([paint, depthImage]) => {
       if (state.gone || !stage.isConnected) return;
       const canvas = document.createElement("canvas");
