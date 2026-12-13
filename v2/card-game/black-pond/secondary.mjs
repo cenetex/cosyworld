@@ -116,8 +116,11 @@ export function secondaryMotion(doc, skin) {
       if (restart || !s.tip) {
         s.tip = enabled ? point(skin, s.parent, s.end) : null;
         s.velocity = zero;
+        s.active = false;
         continue;
       }
+      if (!steps && !s.active) continue;
+      s.active = true;
       const start = point(skin, s.parent, s.start);
       const target = point(skin, s.parent, s.end);
       const rest = sub(target, start);
@@ -129,8 +132,11 @@ export function secondaryMotion(doc, skin) {
       // Semi-implicit spring, projected back onto its constraints each step.
       for (let i = 0; i < steps; i++) {
         const v = add(s.velocity, sub(target, s.tip), 310 * h);
-        const candidate = add(s.tip, v, h * Math.exp(-15 * h));
-        const next = constrain(
+        // Projecting a tip back within reach must not launch it across the
+        // anchor on the next substep. Keep only the integrated velocity.
+        s.velocity = add(zero, v, Math.exp(-15 * h));
+        const candidate = add(s.tip, s.velocity, h);
+        s.tip = constrain(
           candidate,
           a,
           b,
@@ -140,8 +146,6 @@ export function secondaryMotion(doc, skin) {
           size,
           s.swing,
         );
-        s.velocity = add(zero, sub(next, s.tip), 1 / h);
-        s.tip = next;
       }
       // A paused view still re-skins the exact last pose on resize or rotation.
       turn(skin, s.joint, s.parent, start, axis, unit(sub(s.tip, start), axis));

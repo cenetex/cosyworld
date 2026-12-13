@@ -1,6 +1,7 @@
 import unittest
 
 import numpy as np
+from check_apron import intersect
 from garments import drape
 
 
@@ -24,6 +25,13 @@ class Drape(unittest.TestCase):
         self.assertEqual(
             set(joints[3]), {0, names.index("Thigh.L"), names.index("Thigh.R")}
         )
+
+    def test_strict_triangle_crossings(self):
+        apron = np.array([[[0.0, 0, 0], [1, 0, 0], [0, 1, 0]]])
+        leg = np.array([[[0.1, 0.1, -1], [0.2, 0.1, 1], [0.1, 0.2, 1]]])
+        self.assertTrue(intersect(leg, apron))
+        self.assertTrue(intersect(apron, leg))
+        self.assertFalse(intersect(apron, leg + [0.7, 0.7, 0]))
 
 
 if __name__ == "__main__":
