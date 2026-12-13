@@ -3,8 +3,6 @@ import { AJAX, AJAX_GRAVE, ajaxBuriedAtGrave, ajaxCrossing, currentActor, itemCo
 import { daylightBackdrop } from "./daylight.mjs";
 import { imageUrl } from "./images.mjs";
 
-// The saved rite outlasts the log. The gifts themselves were spent, so
-// their impressions belong to the stone, outside the movable floor items.
 export function graveMarks(view, place, painting, closed) {
   if (!view || place !== AJAX_GRAVE || !ajaxBuriedAtGrave(view)) return [];
   const actor = currentActor(view), grave = ajaxCrossing(view);
@@ -18,7 +16,6 @@ export function graveMarks(view, place, painting, closed) {
   );
 }
 
-// Fit the three impressions to the stone face before the phone crop.
 const positions = { fareBy: "76% 13%", waterBy: "63% 54%", breadBy: "50% 94%" };
 
 export function renderGraveMarks(figures, view, place, painting, closed) {

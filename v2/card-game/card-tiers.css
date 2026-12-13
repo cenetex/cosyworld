@@ -314,7 +314,6 @@ body .card.item.fate-card .art img {
 body .card.fate-card :is(.name, .card-level) {
   display: none;
 }
-/* Each impression sits on the same sloping stone in the two paintings. */
 .stage:not([data-combat="true"], [data-blind], [data-place-covered="true"])
   .stage-figures[data-remembrance]::after {
   content: "";
