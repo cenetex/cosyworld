@@ -145,7 +145,6 @@ import {
   openGateOnTalk,
   settleGuards,
 } from "./resident-guard.mjs";
-
 // Authored forest data and mounted packs share the same rule path.
 import {
   places,

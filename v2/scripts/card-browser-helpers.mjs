@@ -1,6 +1,7 @@
 import { packDefinitions } from "../card-game/pack-registry.mjs";
 import { holdChoice } from "../card-game/world.mjs";
 import { roomFuelFromTurns } from "../card-game/lamp-room-fuel.mjs";
+import { TAP_GUARD_MS } from "../card-game/card-travel.mjs";
 import { TEST_SEED_KEY } from "../card-game/pack-landing.mjs";
 
 export const pinSeed = (page, seed) =>
@@ -91,7 +92,10 @@ export async function pressSetting(page, id, times = 1) {
     await tapCard(page.locator(`#settings-hand [data-setting="${group}"]`));
   }
   if ((await card.getAttribute("aria-pressed")) !== "true") await tapCard(card);
-  for (let i = 0; i < times; i++) await page.locator(`#setting-${id}`).click();
+  for (let i = 0; i < times; i++) {
+    await page.waitForTimeout(TAP_GUARD_MS + 16);
+    await page.locator(`#setting-${id}`).click();
+  }
 }
 export async function closeSettings(page) {
   while (await page.locator("#settings-screen[open]").count())

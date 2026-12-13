@@ -1,0 +1,147 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const game = new URL("../card-game/", import.meta.url);
+const html = `<style>
+  body { background:#476470 }
+  .portrait-body { position:relative; width:360px; height:540px }
+  canvas { position:absolute; inset:0; width:100%; height:100% }
+  [data-shore-model] img { opacity:0 }
+</style>
+<div id="stage"><img id="backdrop" data-place="pond">
+<div class="portrait" data-avatar="vale"><div class="portrait-body"><img></div></div></div>`;
+const browser = await chromium.launch({
+  args: ["--enable-unsafe-swiftshader"],
+});
+try {
+  const page = await browser.newPage({ viewport: { width: 380, height: 580 } });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  let requests = 0;
+  await page.route("**/*", async (route) => {
+    const file = new URL(route.request().url()).pathname.slice(1);
+    if (!file) return route.fulfill({ contentType: "text/html", body: html });
+    const glb =
+      file.startsWith("assets/black-pond/cast/") && file.endsWith(".glb");
+    if (!glb && !file.endsWith(".mjs")) return route.abort();
+    if (glb) requests++;
+    const body = await readFile(new URL(file, game));
+    return route.fulfill({
+      body,
+      contentType: glb ? "model/gltf-binary" : "text/javascript",
+    });
+  });
+  await page.goto("http://shore.test/");
+  await page.evaluate(async () => {
+    const { createShoreActors } = await import("./shore-actors.mjs");
+    const stage = document.querySelector("#stage");
+    const figure = stage.querySelector(".portrait");
+    const actors = createShoreActors(stage);
+    const vale = {
+      id: "vale",
+      figure,
+      pose: "listen",
+      facing: "right",
+      lamp: true,
+      lit: true,
+    };
+    window.draws = 0;
+    const api = WebGL2RenderingContext.prototype;
+    const draw = api.drawElements;
+    api.drawElements = function (...args) {
+      window.draws++;
+      return draw.apply(this, args);
+    };
+    window.show = (extra = {}) =>
+      actors.update({
+        actors: [{ ...vale, ...extra }],
+        reduced: extra.reduced ?? true,
+        night: true,
+      });
+    window.actors = actors;
+    window.init = () => createShoreActors(stage);
+    actors.update(null);
+    window.show({ id: "nell" });
+  });
+  await page.evaluate(() => {
+    document.querySelector("#stage").toggleAttribute("data-blind", true);
+    window.show();
+    document.querySelector("#stage").removeAttribute("data-blind");
+  });
+  assert.equal(requests, 0);
+  const show = (state) => page.evaluate((value) => window.show(value), state);
+  const visible = page.locator(
+    '[data-shore-model="vale"] canvas[data-shore-actor="vale"]',
+  );
+  await show();
+  await visible.waitFor({ timeout: 6000 });
+  assert.equal(await visible.getAttribute("aria-hidden"), "true");
+  const lit = await page.screenshot();
+  const count = () => page.evaluate(() => window.draws);
+  const still = await count();
+  await page.waitForTimeout(160);
+  assert.equal(await count(), still, "reduced motion holds a frame");
+  await show({ lit: false });
+  assert.equal(await count(), still + 3, "a doused Lamp remains in the hand");
+  assert(!lit.equals(await page.screenshot()), "dousing changes the light");
+  await show({ lamp: false });
+  assert.equal(await count(), still + 5, "empty hands omit the Lamp draw");
+  const idle = await page.screenshot();
+  await show({ lamp: false, selected: true });
+  assert(!idle.equals(await page.screenshot()), "selection lights the silhouette");
+  await show({ lamp: false, selected: false });
+  assert(idle.equals(await page.screenshot()), "clearing selection restores it");
+  await show({ facing: "left", walking: true, reduced: false });
+  await page.waitForFunction((n) => window.draws >= n + 12, still + 9);
+  await show({ pose: "sleep" });
+  assert.equal(await visible.count(), 0);
+  await page.evaluate(() => {
+    const cover = document.createElement("span");
+    cover.className = "portrait-held-item";
+    cover.dataset.item = "lamp";
+    cover.dataset.covered = "true";
+    document.querySelector(".portrait-body").append(cover);
+    window.show();
+    cover.remove();
+  });
+  assert.equal(await visible.count(), 0);
+  await show();
+  await page.evaluate(() => window.actors.update(null));
+  assert.equal(await page.locator("canvas,[data-shore-model]").count(), 0);
+  await show();
+  assert.equal(requests, 2, "returning reuses the actor and Lamp");
+  await visible.evaluate((canvas) =>
+    canvas
+      .getContext("webgl2")
+      .getExtension("WEBGL_lose_context")
+      .loseContext(),
+  );
+  await page.waitForSelector("canvas", { state: "detached" });
+  assert.equal(await page.locator("[data-shore-model]").count(), 0);
+  await page.evaluate(() => {
+    window.actors.dispose();
+    HTMLCanvasElement.prototype.getContext = () => null;
+    const unsupported = window.init();
+    unsupported.update({
+      actors: [
+        {
+          id: "vale",
+          pose: "listen",
+          figure: document.querySelector(".portrait"),
+        },
+      ],
+      reduced: false,
+      night: false,
+    });
+    unsupported.dispose();
+  });
+  assert.equal(await page.locator("canvas,[data-shore-model]").count(), 0);
+  assert.equal(requests, 2, "no asset fetch without WebGL 2");
+  assert.deepEqual(errors, []);
+  console.log(
+    "Vale portrait, Lamp, animation, reduced motion, reuse and graphics fallback passed.",
+  );
+} finally {
+  await browser.close();
+}

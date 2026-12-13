@@ -454,8 +454,7 @@ const cardIsCovered = (id) => {
 const unseenCards = () =>
   availableCards(world).filter((id) => !encountered.has(id) && !unmet(world, id));
 const cardIsClosed = (id) => cardIsCovered(id) || isLockedBox(world, id);
-const handCard = (id) =>
-  $("hand").querySelector(`.card[data-card="${id}"], .card[data-quest-id="${id}"]`);
+const handCard = (id) => $("hand").querySelector(`.card[data-card="${id}"], .card[data-quest-id="${id}"]`);
 const cardBack = (id) => handCardBack(world, id);
 const rawName = (id) => fateName(fateCardOf(world, id)?.fate) ?? elysiumPortrait.name(id) ?? solarForm(world, id)?.name ?? nameOf(id);
 const { sightKind, sightText, sightKey } = createBlindView(() => world, rawName);
@@ -1815,6 +1814,7 @@ stageView = createStageView({
   releaseImages: (root) => dialogueStack.releaseImages(root),
   getWorld: () => world,
   getTrip: () => trip,
+  getSelected: () => selected,
   getTravelShown,
   getFeaturedRoomItem: () => featuredRoomItem,
   getListenerCardHeld: () => listenerCardHeld,
@@ -2347,9 +2347,9 @@ function renderTable() {
     }
     if (animate) followQuests($("hand"));
   }
-  // After a loss the new hand is dealt in as the black lifts; the old one
-  // never shows again.
-  if (document.body.dataset.handAway && !covering) {
+  // Deal after a blackout. A shore crossing returns the existing hand itself.
+  if (document.body.dataset.handAway && !covering &&
+      !$("travel").matches(".travelling[data-shore-walk]")) {
     delete document.body.dataset.handAway;
     dealHand();
   }

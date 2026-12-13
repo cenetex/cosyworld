@@ -1,0 +1,389 @@
+import { placement } from "./shore-route.mjs";
+import { shoreRig } from "./shore-rig.mjs";
+
+const vertex = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 position;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec3 color;
+layout(location=3) in vec4 joints;
+layout(location=4) in vec4 weights;
+layout(location=5) in vec2 texcoord;
+uniform mat4 bones[36], grip;
+uniform int part;
+uniform bool isLamp;
+uniform vec4 view;
+uniform float turn, stride;
+uniform vec4 lens;
+uniform float rootY;
+uniform vec3 ray;
+out vec3 p,n,base;
+out vec2 uv,st;
+out float portrait;
+void main(){
+  if(part<0){
+    uv=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);
+    gl_Position=vec4(uv*vec2(2.,-2.)+vec2(-1.,1.),.99,1.);
+    return;
+  }
+  ivec4 j=ivec4(joints);
+  mat4 skin=isLamp ? grip :
+    bones[j.x]*weights.x+bones[j.y]*weights.y+bones[j.z]*weights.z+bones[j.w]*weights.w;
+  p=(skin*vec4(position,1.)).xyz;
+  n=mat3(skin)*normal;
+  mat2 spin=mat2(cos(turn),-sin(turn),sin(turn),cos(turn));
+  p.z*=1.+stride*.26*(1.-smoothstep(.41,.97,p.y));
+  p.xz=spin*p.xz;
+  n.xz=spin*n.xz;
+  base=color;
+  st=texcoord;
+  portrait=part==0?smoothstep(1.28,1.55,position.y):0.;
+  vec2 projection=(p.xy+ray.xy*p.z)/max(.42,1.-ray.z*p.z);
+  uv=view.zw+vec2(projection.x/view.y,-projection.y)*view.x;
+  if(lens.w==0.){
+    gl_Position=vec4(uv*vec2(2.,-2.)+vec2(-1.,1.),-p.z*.72,1.);
+  }else{
+    float depth=1./ray.z-p.z;
+    vec2 offset=ray.xy/ray.z+p.xy;
+    offset.y+=(lens.w-1.)*(rootY+p.y);
+    vec2 clip=2.*lens.xy*offset+vec2(0.,2.*lens.z-1.)*depth;
+    gl_Position=vec4(clip,depth-.2,depth);
+  }
+}`;
+
+const fragment = `#version 300 es
+precision highp float;
+precision highp int;
+uniform int part;
+uniform bool isLamp;
+uniform sampler2D paint;
+uniform vec3 wick, footL, footR;
+uniform float lit,night;
+uniform vec3 ray;
+uniform vec4 edgeLight;
+uniform vec4 source, fillLamp, carried;
+uniform vec3 moonlight;
+uniform float presence;
+uniform vec4 view;
+in vec3 p,n,base;
+in vec2 uv,st;
+in float portrait;
+out vec4 pixel;
+const vec3 amber=vec3(1.,.60,.25);
+const int eyeGlint=3;
+float glow(vec2 v){return exp(-dot(v,v));}
+vec3 spill(vec4 location,vec3 N,vec3 albedo,float rim){
+  vec3 v=location.xyz-p;
+  float d2=max(dot(v,v),.003);
+  float face=dot(N,v*inversesqrt(d2));
+  return amber*location.w*(albedo*(.12+.61*smoothstep(-.24,1.,face))+
+           rim*.14*smoothstep(-.52,.4,face))/(.54+d2);
+}
+float sole(vec2 world,vec3 foot) {
+  vec2 contact = (vec2(foot.x,0.)+ray.xy*foot.z)/max(.42,1.-ray.z*foot.z);
+  return glow((world-contact)/vec2(.123,.029+abs(ray.y)*.076))*exp(-14.*foot.y);
+}
+void main(){
+  vec2 world=(uv-view.zw)*vec2(view.y,-1.)/view.x;
+  vec2 light=world-(wick.xy+ray.xy*wick.z)/max(.42,1.-ray.z*wick.z);
+  if(part<0){
+    float contact=max(sole(world,footL),sole(world,footR));
+    float penumbra=glow((world+vec2(.035,.023))/vec2(.375,.078));
+    float shade=min(.86,.72*contact+.27*penumbra);
+    float power=lit*(.58*glow(light/.078)+.16*glow(light/.17));
+    pixel=vec4(amber*power+vec3(.019,.013,.034)*shade,max(power,shade));
+    return;
+  }
+  vec3 N=normalize(n), L=wick-p;
+  vec3 key=normalize(vec3(-.52,.71,.77));
+  float sun=dot(N,key);
+  float diffuse=smoothstep(-.48,.82,sun);
+  float rim=pow(max(0.,1.-abs(N.z)),2.25);
+  vec3 sky=mix(vec3(.97,.94,.96),vec3(.84,.94,1.15),night);
+  vec3 albedo=pow(max(base*texture(paint,st).rgb,vec3(.001)),vec3(.455));
+  float warm=lit/(1.+8.*dot(L,L));
+  float facing=dot(N,normalize(L));
+  vec3 fill=sky*mix(vec3(.29,.34,.435),vec3(.98,.96,.92),diffuse);
+  vec3 rgb=albedo*fill;
+  rgb+=amber*warm*((.13+.89*smoothstep(-.31,1.,facing))*albedo+rim*.15);
+  if(portrait>0.){
+    float skin=smoothstep(.09,.34,base.r-base.b);
+    float spec=pow(max(0.,dot(N,normalize(key+vec3(0.,0.,1.)))),16.);
+    vec3 soft=sky*mix(vec3(.49,.385,.39),vec3(1.08,.99,.99),diffuse);
+    vec3 face=albedo*soft+vec3(.072,.063,.055)*spec;
+    face+=amber*warm*albedo*(.14+.59*smoothstep(-.34,1.,facing));
+    rgb=mix(rgb,face,portrait*skin);
+  }
+  rgb+=rim*(vec3(.19,.28,.40)*max(0.,-N.x)+vec3(.48,.27,.13)*max(0.,N.x))
+       *(.55+.47*max(0.,N.y));
+  rgb+=vec3(.072,.13,.19)*rim*max(0.,sun+.28);
+  rgb+=edgeLight.rgb*edgeLight.w*rim*.61;
+  if(part==1||isLamp) rgb+=amber*(.081+pow(max(0.,N.y),5.)*.42);
+  if(isLamp&&base.r>.88) rgb=mix(vec3(.16,.19,.23),albedo*1.32,lit);
+  if(presence>=0.){
+    float skyEdge=max(0.,dot(moonlight,N));
+    rgb*=mix(vec3(.97,.97,1.02),vec3(.87,.92,1.06),night);
+    rgb+=vec3(.33,.57,.88)*skyEdge*(.29*rim+.145*albedo);
+    rgb+=spill(source,N,albedo,rim)+spill(fillLamp,N,albedo,rim);
+    if(lit==0. && carried.w>0.) rgb+=spill(carried,N,albedo,rim);
+    rgb+=vec3(.094,.152,.214)*max(0.,-N.y)*albedo;
+    rgb*=.69+.31*smoothstep(.0,.25,p.y);
+  }
+  rgb+=lit*amber*glow(light/.079)*.24*step(p.z,wick.z+.14);
+  if(!isLamp){
+    vec3 excess=max(rgb-.61,vec3(0.));
+    rgb=min(rgb,vec3(.61))+.37*excess/(.37+excess);
+    if(part==eyeGlint) rgb=max(rgb,vec3(.94,.88,.76));
+  }
+  pixel=vec4(rgb,presence<0.?1.:presence);
+}`;
+
+function uniforms(gl) {
+  const program = gl.createProgram();
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, vertex],
+    [gl.FRAGMENT_SHADER, fragment],
+  ]) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+      throw new Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(program, shader);
+    gl.deleteShader(shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS))
+    throw new Error(gl.getProgramInfoLog(program));
+  const locations = Object.fromEntries(
+    [
+      "lens",
+      "rootY",
+      "source",
+      "fillLamp",
+      "carried",
+      "moonlight",
+      "presence",
+      "bones",
+      "view",
+      "grip",
+      "wick",
+      "footL",
+      "footR",
+      "edgeLight",
+      "part",
+      "lit",
+      "turn",
+      "stride",
+      "ray",
+      "night",
+      "isLamp",
+    ].map((name) => [name, gl.getUniformLocation(program, name)]),
+  );
+  return { program, ...locations };
+}
+
+const shaders = new WeakMap();
+function illuminate(gl, u, route, { lights, shadows }) {
+  const { point, yaw } = route;
+  const c = Math.cos(yaw),
+    s = Math.sin(yaw);
+  const local = (location, x, y, z, power) => {
+    const dx = x - point.x,
+      dz = z - point.z;
+    gl.uniform4f(
+      location,
+      c * dx + s * dz,
+      y - point.y,
+      c * dz - s * dx,
+      power,
+    );
+  };
+  let best = Infinity,
+    next = Infinity,
+    nearest = lights[0] ?? [0, 0, 0, 0],
+    second = lights[1] ?? [0, 0, 0, 0];
+  for (let i = 0; i < lights.length; i++) {
+    const [x, , z] = lights[i];
+    const d = (point.x - x) ** 2 + (point.z - z) ** 2;
+    if (d < best) {
+      next = best;
+      second = nearest;
+      best = d;
+      nearest = lights[i];
+    } else if (d < next) {
+      next = d;
+      second = lights[i];
+    }
+  }
+  const fill =
+    lights.length > 1 ? Math.max(0, 1 - (next - best) * 0.24) ** 2 : 0;
+  const power = 1.62 / (1 + fill);
+  local(u.source, nearest[0], nearest[1], nearest[2], power * nearest[3]);
+  local(u.fillLamp, second[0], second[1], second[2], power * fill * second[3]);
+  local(u.carried, shadows[12], shadows[13], shadows[14], 1.34 * shadows[15]);
+  gl.uniform3f(
+    u.moonlight,
+    -0.362 * c - 0.889 * s,
+    0.278,
+    -0.889 * c + 0.362 * s,
+  );
+}
+
+export async function createPortrait(gl, id, bytes, prop) {
+  const model = await shoreRig(gl, bytes);
+  const lantern = await shoreRig(gl, prop);
+  if (!shaders.has(gl) || !gl.isProgram(shaders.get(gl).program))
+    shaders.set(gl, uniforms(gl));
+  const u = shaders.get(gl);
+  const height = { vale: 1.78, moth: 1.69, keeper: 1.97 }[id];
+  const accent = {
+    vale: [0.19, 0.91, 1],
+    moth: [1, 0.68, 0.14],
+    keeper: [1, 0.24, 0.41],
+  }[id];
+  let lastTurn,
+    lastTime,
+    glance = 0;
+  return (
+    {
+      name,
+      time,
+      prior,
+      mix,
+      turn,
+      lamp,
+      lit,
+      night,
+      selected,
+      combat,
+      reduced,
+      preview,
+      now,
+    },
+    figure,
+  ) => {
+    const route = placement.get(figure);
+    if (figure && (!route || route.presence === 0)) return null;
+    const strength = route?.stride ?? 0;
+    const seconds = Math.min(0.12, Math.max(0, (now - lastTime) / 1000));
+    const ease = reduced || lastTime == null ? 1 : 1 - Math.exp(-11 * seconds);
+    lastTime = now;
+    const aim = !combat && !route?.walking && !reduced ? preview || 0 : 0;
+    glance += (aim - glance) * ease;
+    const settled = route ? 1 - Math.max(strength, Math.abs(glance)) : 0;
+    const pitch = id === "vale" ? 11 : id === "moth" ? 5 : 2;
+    const look = id === "moth" ? 19 : id === "vale" && turn < 0 ? -10 : 0;
+    const acting =
+      combat ||
+      (settled > 0 || Math.abs(glance) > 0.005
+        ? {
+            Head: [
+              pitch * settled - 3 * Math.abs(glance),
+              look * settled - 23 * glance,
+              0,
+            ],
+            Chest: [0, -5 * glance, 0],
+          }
+        : null);
+    const near = (a, b) => b + Math.atan2(Math.sin(a - b), Math.cos(a - b));
+    if (route?.walking) {
+      name = id === "vale" && !lamp ? "Walk Empty" : "Walk";
+      prior = { name: id === "vale" && !lamp ? "Ground Idle" : "Idle", time };
+      mix = strength;
+      time = route.time;
+      const facing = near(route.turn, lastTurn ?? turn);
+      const rest = near(turn, lastTurn ?? turn);
+      turn = rest + (facing - rest) * route.pivot;
+    } else if (route && !combat && lastTurn != null) {
+      turn = lastTurn + (near(turn, lastTurn) - lastTurn) * ease;
+    }
+    lastTurn = turn;
+
+    const [rayX, rayY, rayZ] = route?.ray ?? [0, -0.058, 0];
+
+    const grip = model.pose(time, name, prior, mix, acting);
+    const c = Math.cos(turn),
+      s = Math.sin(turn);
+    const ratio = route ? 1 : gl.drawingBufferWidth / gl.drawingBufferHeight;
+    const soles = route ? 0.88 : 0.908;
+    const scale = Math.min((route ? 0.815 : 0.88) / height, 0.81 * ratio);
+    const left = model.soles[0](),
+      right = model.soles[1]();
+    const ground = Math.min(left[1], right[1]);
+    for (let k = 13; k < model.skin.length; k += 16) model.skin[k] -= ground;
+    grip[13] -= ground;
+    function contact(location, [x, y, z]) {
+      z *= 1 + 0.26 * strength;
+      gl.uniform3f(location, c * x + s * z, y - ground, c * z - s * x);
+    }
+
+    const x = grip[12] * c + grip[14] * s,
+      y = grip[13],
+      z = grip[14] * c - grip[12] * s;
+    const wx = x - 0.191 * (c * grip[4] + s * grip[6]),
+      wy = y - 0.191 * grip[5],
+      wz = z - 0.191 * (c * grip[6] - s * grip[4]);
+
+    if (route) {
+      const heading = turn - route.yaw;
+      const cosine = Math.cos(heading),
+        sine = Math.sin(heading);
+      const feet = (route.feet ??= new Float32Array(8));
+      const write = (i, [x, y, z]) => {
+        z *= 1 + 0.26 * strength;
+        feet[i] = route.point.x + cosine * x + sine * z;
+        feet[i + 1] = route.point.z + cosine * z - sine * x;
+        feet[i + 2] = y - ground;
+        feet[i + 3] = heading;
+      };
+      write(0, left);
+      write(4, right);
+    }
+    if (route && lamp && lit) {
+      const { point, yaw } = route;
+      route.wick = [
+        point.x + Math.cos(yaw) * wx - Math.sin(yaw) * wz,
+        point.y + wy,
+        point.z + Math.sin(yaw) * wx + Math.cos(yaw) * wz,
+      ];
+    }
+    function render(scene, mirror) {
+      gl.useProgram(u.program);
+      gl.uniform1f(u.stride, strength);
+      gl.uniform3f(u.ray, rayX, rayY, rayZ);
+      gl.uniform4f(u.view, scale, ratio, 0.5, soles);
+      gl.uniform4f(u.edgeLight, ...accent, Number(!!selected));
+      gl.uniform3f(u.wick, wx, wy, wz);
+      gl.uniform1f(u.presence, route?.presence ?? -1);
+      if (route) {
+        gl.uniform4f(u.lens, ...route.projection, mirror ? -1 : 1);
+        gl.uniform1f(u.rootY, route.point.y);
+        illuminate(gl, u, route, scene);
+      } else {
+        gl.enable(gl.DEPTH_TEST);
+        gl.clearColor(0, 0, 0, 0);
+        gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        contact(u.footL, left);
+        contact(u.footR, right);
+      }
+      gl.uniform1f(u.turn, turn);
+      gl.uniform1f(u.lit, Number(lamp && lit));
+      gl.uniform1f(u.night, Number(night));
+      gl.uniformMatrix4fv(u.bones, false, model.skin);
+      gl.uniform1i(u.part, -1);
+      gl.uniform1i(u.isLamp, 0);
+      if (!route) gl.drawArrays(gl.TRIANGLES, 0, 3);
+      model.draw(u.part);
+      if (lamp) {
+        gl.uniformMatrix4fv(u.grip, false, grip);
+        gl.uniform1i(u.isLamp, 1);
+        lantern.draw(u.part);
+      }
+    }
+    if (!route) render();
+    const factor = scale / Math.max(0.42, 1 - rayZ * z);
+    return [factor * (x + rayX * z), soles - factor * (y + rayY * z), render];
+  };
+}

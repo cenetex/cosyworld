@@ -15,12 +15,14 @@ import { playedEntry } from "../v2/card-game/speech-occasions.mjs";
 
 function coveredBlow(laterDefeat = false) {
   const s = createWorld();
+  // Behind the station: the station is a sanctuary, where no one attacks.
   for (const id of [
+    "vale",
     "moth",
     "keeper",
     ...(laterDefeat ? ["greek-antigone"] : []),
   ]) {
-    s.actors[id].place = "station";
+    s.actors[id].place = "behind-station";
     s.actors[id].want = null;
     s.actors[id].metTurn = 0;
   }
@@ -65,7 +67,7 @@ it("retains the protected person's later defeat in the same exchange", () => {
   const personal = facts(s, "moth");
   expect(personal[0]).toContain("blow for me.");
   expect(personal[2]).toContain("resolve fell from 1 to 0. I yielded.");
-  expect(personal[3]).toBe("I retreated to Black pond.");
+  expect(personal[3]).toBe("I retreated to Empty station.");
   const context = narrativeContext(s);
   expect(
     context.entities.find((e) => e.id === "moth").facts.slice(0, 4),

@@ -18,6 +18,7 @@
   ],
   "places": {
     "station": {
+      "sanctuary": true,
       "name": "Empty station",
       "text": "The timetable lists years that have yet to happen. One path leads along the shore to the pond. A narrow walk rounds the station.",
       "exits": [

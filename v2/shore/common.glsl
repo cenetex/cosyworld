@@ -1,0 +1,21 @@
+uniform vec4 world[24];
+#define params world[0]
+#define camera world[1]
+#define lens world[2]
+#define night world[3].x
+#define lantern world[7]
+#define water world[14]
+#define air world[15]
+#define tm params.z
+const vec3 amber=vec3(1.,.59,.24);
+float sat(float x){return clamp(x,0.,1.);}
+float hash(vec2 p) {
+  vec3 p3=fract(p.xyx*.1031);
+  p3+=dot(p3,p3.yzx+33.33);
+  return fract((p3.x+p3.y)*p3.z);
+}
+float noise(vec2 p) {
+  vec2 i=floor(p), f=fract(p);
+  f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}

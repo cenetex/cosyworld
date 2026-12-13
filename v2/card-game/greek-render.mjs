@@ -95,7 +95,7 @@ export function createGreekRenderer(stage, reduced) {
         remove(figure);
         continue;
       }
-      if (!slot.actor3d) continue;
+      if (!slot.actor3d || (slot.canvas.isConnected && figure.dataset.shoreModel)) continue;
       try {
         const { actor3d, actor, canvas, ctx } = slot;
         const speaking = actor.pose === "speak";

@@ -34,7 +34,7 @@ import {
   fadeLayer,
   hauntScene,
 } from "./transitions.mjs";
-import { renderDepth } from "./depth-parallax-view.mjs";
+import { createShoreView } from "./shore-view.mjs";
 import { renderWeather } from "./weather-view.mjs";
 
 export function createStageView({
@@ -59,6 +59,7 @@ export function createStageView({
   releaseImages,
   getWorld,
   getTrip,
+  getSelected,
   getTravelShown,
   getFeaturedRoomItem,
   getListenerCardHeld,
@@ -70,6 +71,9 @@ export function createStageView({
   cardArt,
   placeHere,
 }) {
+  const shore = createShoreView({
+    stage, cast, backdrop, reducedMotion, cardIsCovered, cardIsClosed, getSelected,
+  });
   const gestures = createStageGestures(cast, reducedMotion, cardIsClosed);
   const showGreekCast = greekStage(stage, reducedMotion);
   let renderedCast = "";
@@ -214,7 +218,6 @@ export function createStageView({
       : " The path grows dark beyond the lamplight.";
     if (blind) img.alt = "";
     const authored = placeLight(scene.locationId);
-    renderDepth(stage, img, upgrade ? null : authored.depth, painting);
     renderWeather(stage, scene.weather, {
       ease: stayed,
       ambience: blind || sleepLight.hold ? null : authored.ambience,
@@ -408,7 +411,10 @@ export function createStageView({
         arrivalKey && figure.dataset.arrival !== arrivalKey && !reviewing;
       figure.dataset.arrival = arrivalKey;
       if (!arrivalKey) figure.classList.remove("entering");
-      if (entering) {
+      const walking = figure.dataset.shoreModel && (id === currentActor(world) || actor.pose === "walk") &&
+        stage.dataset.shore &&
+        travelVeil.matches(".travelling[data-shore-walk]");
+      if (entering && !walking) {
         figure.classList.add("entering");
         const version = trip;
         const task = waitForScene([getTravelShown(), image.decode()]).then(
@@ -483,6 +489,19 @@ export function createStageView({
       ease: stayed && !sleepLight.cut,
     });
 
+    shore({
+      id, painting, world, night, traveler: currentActor(world),
+      depth: upgrade ? null : authored.depth, overlay: scene.overlay,
+      blocked: blind || reviewing || dreamReader || sleepLight.hold || cardIsCovered(id) ||
+        stage.hasAttribute("data-sleep"),
+      lamp: stage.dataset.portableLight === "true",
+      actors: () => staging.actors.flatMap(({ id, pose, facing }, index) => {
+        if (drawnPortrait(id, pose === "sleep")) return [];
+        const figure = cast.children[index];
+        const lamp = figure.querySelector('.portrait-held-item[data-item="lamp"]');
+        return { id, pose, facing, figure, lamp: !!lamp, lit: lamp?.dataset.lit === "true" };
+      }),
+    });
     // A reveal off stage (a place card, someone elsewhere) fades nothing later.
     stageReveals.clear();
     hauntScene(stage, scene.locationId, {

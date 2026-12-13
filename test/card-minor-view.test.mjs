@@ -65,7 +65,8 @@ describe("Minor Arcana in the hand and journal", () => {
     expect(sheet.quests.find(q => q.key === goal.key)).toMatchObject({
       minor: { title: "Six of Moths" }, detail: questDetail(goal), words: questCaption(goal),
     });
-    expect(sheet.completed[0].entries.map(e => e.minor.title)).toEqual(["Six of Lamps", "Six of Moths"]);
+    // The walk back to the station, a sanctuary, reads as shelter.
+    expect(sheet.completed[0].entries.map(e => e.minor.title)).toEqual(["Six of Lamps", "Four of Moths"]);
   });
 
   it("keeps an observed choice separate from the title and the account of what happened", () => {

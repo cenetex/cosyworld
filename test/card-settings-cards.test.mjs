@@ -13,6 +13,7 @@ const table = (more = {}) => ({
     music: toggle(true),
     voices: toggle(false),
     scares: toggle(true),
+    shore3d: toggle(false),
     fight: toggle(false, "1×"),
     "greek-stage": toggle(false, "illustrated"),
     counts: toggle(true),
@@ -44,7 +45,7 @@ describe("settings as a hand of cards", () => {
     expect(held("you")).toEqual(["privacy", "counts"]);
     expect(labels(cards, "privacy")).toEqual(["Open privacy"]);
     expect(held("sound")).toEqual(["music", "voices", "volume"]);
-    expect(held("play")).toEqual(["fight", "scares", "greek-stage", "controls"]);
+    expect(held("play")).toEqual(["fight", "scares", "shore3d", "greek-stage", "controls"]);
     expect(labels(cards, "greek-stage")).toEqual(["Use 3D Greek cast"]);
     expect(held("world").slice(0, PACKS.length)).toEqual(
       PACKS.map(([id]) => `pack-${id}`),
@@ -84,6 +85,7 @@ describe("settings as a hand of cards", () => {
     expect([music.lit, music.state]).toEqual([true, "on"]);
     expect(labels(cards, "music")).toEqual(["Turn music off"]);
     expect(labels(cards, "voices")).toEqual(["Turn voices on"]);
+    expect(labels(cards, "shore3d")).toEqual(["Turn 3D shore on"]);
     expect(labels(cards, "fight")).toEqual(["Fight at 2×"]);
     expect(labels(cards, "counts")).toEqual(["Stop sharing play counts"]);
     expect(labels(cards, "volume")).toEqual(["Set volume to 60%"]);

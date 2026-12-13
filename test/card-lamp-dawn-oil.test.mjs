@@ -53,6 +53,15 @@ describe("the Oil flask at dawn", () => {
     expect(arrivals(world)).toHaveLength(1);
   });
 
+  it("brings the flask after a rest at the Empty station or the Eleusinian Sanctuary", () => {
+    const station = beforeDawn("vale", 0, "station");
+    station.items.oil.holder = "keeper";
+    expect(restUntilDawn(station).items.oil.holder).toBe("station");
+    const eleusis = restUntilDawn(beforeDawn("vale", 0, "greek-eleusis"));
+    expect(eleusis.items.oil.holder).toBe("greek-eleusis");
+    expect(arrivals(eleusis)).toMatchObject([{ locationId: "greek-eleusis" }]);
+  });
+
   it("leaves the flask at home after a night away from any sanctuary", () => {
     const waited = act(beforeDawn(), plainWait);
     expect(waited.turn).toBe(dawn);

@@ -11,6 +11,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
+import { TAP_GUARD_MS } from "../card-game/card-travel.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import {
   actionLabel,
@@ -126,12 +127,16 @@ try {
     assert.equal(await expanded(page, "sound"), "false");
     assert.equal(await shown(page, "music"), false);
     assert.equal(await actionLabel(button(page)), "Close settings");
+    assert.equal(await label(page, "shore3d"), "3D shore, off");
+    await pressSetting(page, "shore3d");
+    assert.equal(await label(page, "shore3d"), "3D shore, on");
+    assert.equal(await expanded(page, "play"), "false");
     // Show the next tip shows the next tip in place: Controls stays chosen.
     await pressSetting(page, "controls");
     const tipText = () => page.locator(".action-beat-heading").textContent();
     const tips = [await tipText()];
     for (let i = 0; i < 2; i++) {
-      await page.locator("#setting-controls").click();
+      await pressSetting(page, "controls");
       tips.push(await tipText());
       assert.equal(await actionLabel(button(page)), "Show the next tip");
       assert.equal(await expanded(page, "play"), "true");
@@ -213,6 +218,7 @@ try {
     await page.keyboard.press("Escape");
     assert.equal(await actionLabel(button(page)), "Close settings");
     await dealt();
+    await page.waitForTimeout(TAP_GUARD_MS + 16);
     await button(page).click();
     await page.locator("#hand .card").first().waitFor();
     assert(

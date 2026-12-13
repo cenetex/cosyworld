@@ -8,6 +8,8 @@ import { questThreshold, recordQuestCompletion, STARTER } from "../v2/card-game/
 function traveler(id = "vale") {
   const world = createWorld({ seed: 7 });
   world.actors[id].arcana = { proved: [], did: [] };
+  // Sleep behind the station, which is no sanctuary, so a nap is only a nap.
+  world.actors[id].place = "behind-station";
   return world;
 }
 
