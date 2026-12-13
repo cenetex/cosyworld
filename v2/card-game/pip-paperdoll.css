@@ -28,7 +28,6 @@
   --hand-x: 53%;
   --hand-y: 49%;
 }
-/* Rest the Lamp's base on the upturned palm. Other props use the low grip. */
 .portrait[data-avatar="moth"]:not([data-pip-frame]):has(
     .portrait-body > img[data-source="./assets/moth.png"]
   ):has(.portrait-held-item[data-item="lamp"]) {

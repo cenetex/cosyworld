@@ -1,5 +1,3 @@
-// Display only a witnessed, committed change. Catch-up, review and a first
-// render have no previous hand on screen from which to start the motion.
 export function visibleGift(world, previous, place, viewer, closed) {
   if (!previous || previous.place !== place || previous.viewer !== viewer ||
       previous.seed !== world.run.seed || previous.turn + 1 !== world.turn) return;
@@ -44,8 +42,6 @@ function grip(figure, item) {
 const duration = 660;
 const smooth = "cubic-bezier(.4,0,.35,1)";
 
-// The body's origin stays at the feet. The first lean offers the object,
-// the second absorbs its weight. Add to the speaker's existing pose.
 function lean(figure, angle, peak, length = duration) {
   return figure
     .querySelector(".portrait-body")
@@ -60,8 +56,6 @@ function lean(figure, angle, peak, length = duration) {
     );
 }
 
-// Move the real held prop so light follows it, even as the cast repositions.
-// Its own translation (Pip's moving hand) stays beneath the additive arc.
 function pass(from, to, giver, receiver) {
   const dx = from.x - to.x,
     dy = from.y - to.y;
@@ -91,9 +85,6 @@ function pass(from, to, giver, receiver) {
     lean(giver, sign * 1.7, 0.21),
     lean(receiver, -sign * 1.35, 0.64),
   ];
-  // A busy commit or a newly decoded pose can take longer than the whole pass.
-  // Keep the finite animations active for lamp tracking but advance them
-  // together, by at most one 30 Hz step per frame. Cancel returns the real grip.
   for (const a of group) a.playbackRate = 0;
   let previous, elapsed = 0;
   function advance(now) {
@@ -104,8 +95,6 @@ function pass(from, to, giver, receiver) {
       for (const a of group) a.cancel();
       return;
     }
-    // A bystander can leave on the same turn, moving both portraits.
-    // Measure the receiving grip with zero travel before projecting the arc.
     if (elapsed < duration * 0.79) {
       motion.currentTime = duration * 0.95;
       const hand = to.prop.getBoundingClientRect(), body = giver.getBoundingClientRect();

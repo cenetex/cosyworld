@@ -44,7 +44,6 @@ try {
     await selectCard(page, "moth");
     const give = readyActionButton(page, "give");
     await give.waitFor();
-    // The opened hand reframes Vale before the player commits Give.
     await page.waitForFunction(() => !document.getElementById("cast")
       .getAnimations({ subtree: true }).some(a => a instanceof CSSTransition));
 
@@ -59,8 +58,6 @@ try {
       document.addEventListener("pointerdown", () => {
         origin = x(document.querySelector(lamp));
       }, { once: true, capture: true });
-      // Sample visible frames after the real commit. Seeking by hand can
-      // pass even when rendering the turn takes longer than the gesture.
       const observer = new MutationObserver(() => {
         const prop = cast.querySelector('[data-avatar="moth"] [data-item="lamp"]');
         if (!prop) return;
