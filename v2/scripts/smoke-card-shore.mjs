@@ -68,9 +68,7 @@ async function scene(
 }
 async function toggle(page) {
   await openSettings(page);
-  await pressSetting(page, "shore3d", 0);
-  await page.waitForTimeout(550);
-  await page.locator('#setting-shore3d:not([data-revealing="true"])').click();
+  await pressSetting(page, "shore3d");
   await page.locator("#setting-shore3d").waitFor({ state: "hidden" });
   await closeSettings(page);
 }
@@ -102,6 +100,16 @@ try {
   await model.waitFor();
   await pip.waitFor();
   assert.equal(await keeper.count(), 0);
+  assert(
+    await pip.evaluate(
+      (canvas) =>
+        Math.abs(
+          canvas.width / canvas.height -
+            canvas.clientWidth / canvas.clientHeight,
+        ) < 0.01,
+    ),
+    "Pip uses his full wingspan on the first still frame",
+  );
   assert.equal(await stage.getAttribute("data-shore"), "pond");
   assert.equal(loads, 2);
   assert.equal(
