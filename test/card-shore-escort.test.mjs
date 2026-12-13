@@ -1,5 +1,7 @@
 import { expect, it } from "vitest";
 import { ismeneOpening } from "../v2/shore/ismene.mjs";
+import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
+import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { conversationTarget } from "../v2/card-game/shore-escort.mjs";
 import { advanceCompany, companyCast, meeting } from "../v2/card-game/shore-company.mjs";
 import { cardActions } from "../v2/card-game/cards.mjs";
@@ -175,14 +177,52 @@ it("only exchanges both visible cards on a new accepted Trade", () => {
 });
 
 it("recognizes Dione's Water exchange before she bakes with it on the same turn", () => {
-  const world = ismeneOpening(), place = "greek-courtyard";
-  const log = world.log.filter(e => e.turn === 7);
-  const previous = { place, viewer: "vale", seed: world.run.seed, turn: 6, seq: log[0].seq - 1 };
-  const cue = events => visibleTrade({ ...world, log: events, turn: 7,
-    items: { ...world.items, "greek-household-token": { holder: "vale" } } },
-  previous, place, "vale", () => false);
-  expect(cue(log)).toMatchObject({ itemId: "greek-water-jar", receiveId: "greek-household-token" });
-  expect(cue(log.filter(e => e.verb !== "craft"))).toBeUndefined();
+  let world = createLandingWorld(packDefinition("greek-drama"), 17);
+  const take = (...cards) => play(world, cardActions(world, cards.map(id => "greek-"+id)).actions[0]).state;
+  for (const id of ["road-thebes", "courtyard", "wine-skin", "well", "water-jar", "courtyard"])
+    world = take(id);
+  const previous = { place: world.actors.vale.place, viewer: "vale", seed: world.run.seed,
+    turn: world.turn, seq: world.eventSeq };
+  const cue = next => visibleTrade(next, previous, previous.place, "vale", () => false);
+  const after = take("water-jar", "household-token");
+  expect(cue(after)).toMatchObject({ itemId: "greek-water-jar", receiveId: "greek-household-token" });
+  expect(cue({ ...after, log: after.log.filter(e => e.verb !== "craft") })).toBeUndefined();
+  expect(cue(take("water-jar", "wheat"))).toMatchObject({ receiveId: "greek-wheat" });
+});
+
+it("keeps the two Trade items in separate hands and switches carriers only at contact", () => {
+  const guard = "greek-guard";
+  const { state, frame } = castAt("greek-gate", ["vale", "greek-antigone", maiden, guard]);
+  const original = frame(0);
+  const cue = state.meeting = {
+    ...meeting(state.actors, "vale", guard, "trade", 0),
+    itemId: "greek-wine-skin", to: state.actors[3].figure,
+    receiveId: "greek-guards-spear", fromFigure: state.actors[0].figure,
+  };
+  const moving = frame(cue.duration/2);
+  expect(moving[0].transfer).toMatchObject({ item: cue.itemId, to: cue.to });
+  expect(moving[3].transfer).toMatchObject({ item: cue.receiveId, to: cue.fromFigure });
+  for (const t of [1150, 1250]) {
+    const pose = frame(cue.duration + t);
+    for (const i of [0,3]) {
+      const { x, y, z } = pose[i].reach;
+      expect(pose[i].walking).toBe(false);
+      expect(pose[3-i].reach.receive).toMatchObject({ x, y, z, weight: 1 });
+      expect(pose[i].reach.inRight).toBe(t > 1210);
+      expect(Boolean(pose[i].transfer)).toBe(t < 1210);
+    }
+    expect(pose[3].reach.y - pose[0].reach.y).toBeGreaterThan(.25);
+  }
+  for (const t of [2330, 2430]) {
+    const [a,,,b] = frame(cue.duration + t);
+    for (const { reach } of [a,b]) {
+      expect(reach.receive).toMatchObject({ x: reach.x, y: reach.y, z: reach.z, weight: 1 });
+      expect(reach.inRight).toBe(t < 2380);
+    }
+  }
+  const back = frame(cue.back + cue.duration / 2);
+  for (const i of [0,3]) expect(back[i]).toMatchObject({ walking: true, transfer: undefined });
+  expect(frame(cue.back + cue.duration).map(a => a.point)).toEqual(original.map(a => a.point));
 });
 
 it("cues only a newly committed, witnessed Talk with its actual target", () => {

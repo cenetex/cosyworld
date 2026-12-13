@@ -147,11 +147,12 @@ export function createStageGestures(cast, reducedMotion, closed) {
     if (!last || !previous || previous.place !== place || previous.viewer !== viewer ||
         previous.seed !== last.seed) return stop();
     if (previous.turn !== world.turn) stop();
-    const gift = visibleGift(world, previous, place, viewer, closed);
+    const exchange = visibleTrade(world, previous, place, viewer, closed);
+    const gift = !exchange && visibleGift(world, previous, place, viewer, closed);
     const from = gift && grip(participant(cast, gift.actorId), gift.itemId);
     return (handoff) => {
       if (moving && (!moving.prop.isConnected || moving.prop.dataset.item !== moving.item)) stop();
-      if (gift && handoff?.(gift)) return;
+      if ((gift || exchange) && handoff?.(gift || exchange)) return;
       if (from) {
         const giver = participant(cast, gift.actorId);
         const receiver = participant(cast, gift.targetId);

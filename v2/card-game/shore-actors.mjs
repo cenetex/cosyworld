@@ -36,7 +36,7 @@ function visibleActor(stage, state, id) {
     (id !== "greek-polynices-shade" && figure.querySelector(".portrait-body > img[data-shade]"))
   )
     return null;
-  const item = figure.querySelector(".portrait-held-item");
+  const item = figure.querySelector(".portrait-held-item:not([data-trade-prop])");
   if (state.company) {
     return { ...actor, carrying: !!item && item.dataset.covered !== "true" };
   }

@@ -86,7 +86,14 @@ export function createShoreView({
     for (const figure of cast.querySelectorAll("[data-shore-leaving]"))
       dropFigure(figure);
   }
+  let temporaryProps;
   function showMeeting(cue) {
+    if (temporaryProps !== cue?.props) {
+      for (const [, prop] of temporaryProps ?? []) prop.remove();
+      temporaryProps = cue?.props;
+      for (const [owner, prop] of temporaryProps ?? [])
+        owner.querySelector(".portrait-body").prepend(prop);
+    }
     const body = document.body.dataset;
     if (cue) {
       if (stage.dataset.shoreMeeting !== cue.kind) {
@@ -518,14 +525,23 @@ export function createShoreView({
   return {
     wide: (id, painting, overlay) => enabled && scenes.get(id)?.region.pack === "greek-drama" &&
       shorePlace({ id, painting, overlay }),
-    handoff({ actorId, targetId, itemId, turn }) {
+    handoff({ actorId, targetId, itemId, receiveId, turn, verb }, tradePreview) {
       if (!state?.company || walk || reducedMotion.matches) return false;
-      const to = state.actors.find(a => a.id === targetId)?.figure;
-      const prop = to?.querySelector('.portrait-held-item[data-covered="false"]');
-      if (prop?.dataset.item !== itemId) return false;
-      const cue = meeting(state.actors, actorId, targetId, "give", performance.now());
+      const cue = meeting(state.actors, actorId, targetId, verb, performance.now());
       if (!cue) return false;
-      state.meeting = { ...cue, turn, itemId, to };
+      const to = state.actors.find(a => a.id === targetId).figure;
+      const fromFigure = state.actors.find(a => a.id === actorId).figure;
+      const props = [];
+      const items = [[to, itemId]];
+      if (verb === "trade") items.push([fromFigure, receiveId]);
+      for (const [owner, id] of items) {
+        const prop = owner.querySelector('.portrait-held-item[data-covered="false"]');
+        if (prop?.dataset.item === id) continue;
+        const preview = verb === "trade" && tradePreview(id);
+        if (!preview) return false;
+        props.push([owner, preview]);
+      }
+      state.meeting = { ...cue, turn, itemId, receiveId, to, fromFigure, props };
       return true;
     },
     render(next) {

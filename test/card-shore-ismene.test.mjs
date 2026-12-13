@@ -48,6 +48,19 @@ it("puts Vale's and the guard's grips at the same point without moving their fee
           expect(grip[12+i]).toBeCloseTo(rest[i] + weight * (target[i] - rest[i]), 4);
         expect(rig.soles.map(foot => [...foot()])).toEqual(soles);
       }
+      const turn = -side*1.45 - .30;
+      const arm = (x,y,z) => ({
+        target: [x*Math.cos(turn) - z*Math.sin(turn), y, z*Math.cos(turn) + x*Math.sin(turn)],
+        weight: 1,
+      });
+      const send = arm(-side*.476, side < 0 ? 1.12 : 1.415, side*.11);
+      const receive = arm(-side*.284, side < 0 ? 1.415 : 1.12, -side*.11);
+      for (const inRight of [false, true]) {
+        const grip = rig.pose(.5, "Idle", null, 1, null, { ...send, receive, inRight });
+        const hand = inRight ? receive : send;
+        for (let i = 0; i < 3; i++) expect(grip[12+i]).toBeCloseTo(hand.target[i], 4);
+        expect(rig.soles.map(foot => [...foot()])).toEqual(soles);
+      }
       rig.dispose();
     }
   } finally {
