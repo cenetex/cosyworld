@@ -1,7 +1,7 @@
 import { combatCue, combatJoints, sampleJoints } from "./shore-combat.mjs";
 import { placement } from "./shore-route.mjs";
+import { sceneRig } from "./shore-scenes.mjs";
 
-const cast = { vale: "vale", moth: "pip", keeper: "keeper" };
 const greek = id => id.startsWith("greek-");
 const traveller = id => id === "vale" || greek(id);
 let residents;
@@ -287,7 +287,7 @@ function portrait(stage, id, prop, ready, sceneGL) {
     const { signal } = lifetime;
     resources ??= Promise.all([
       import("./shore-actor-render.mjs"),
-      fetchModel(cast[id] ?? id, signal),
+      fetchModel(sceneRig(id, company), signal),
       prop(),
     ]);
     const [module, bytes, lamp] = await resources;
@@ -331,7 +331,7 @@ function portrait(stage, id, prop, ready, sceneGL) {
       document.addEventListener("visibilitychange", refresh, { signal });
       stage.addEventListener("standoff", standoff, { signal });
       if (sceneGL) {
-        if (greek(id)) deadline = setTimeout(dispose, 5000);
+        if (company) deadline = setTimeout(dispose, 5000);
         load(sceneGL)
           .then((render) => {
             if (stopped) return render?.dispose();
@@ -413,7 +413,7 @@ export function createShoreActors(stage, ready, gl) {
       company = !!state?.company;
       const active = new Set();
       for (const { id } of state?.actors ?? []) {
-        if (!Object.hasOwn(cast, id) && !(company && greek(id))) continue;
+        if (!sceneRig(id, company)) continue;
         active.add(id);
         if (!layers.has(id)) layers.set(id, portrait(stage, id, prop, ready, gl));
       }

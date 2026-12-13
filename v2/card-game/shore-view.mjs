@@ -15,7 +15,7 @@ import { imageUrl } from "./images.mjs";
 import { cardActions } from "./cards.mjs";
 
 import { buildTerrain } from "./shore-terrain.mjs";
-import { sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
+import { sceneLink, sceneRig, scenes, shorePlace } from "./shore-scenes.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
 import { advanceCompany, companyCast, meeting } from "./shore-company.mjs";
 const key = "cosyworld.shore3d";
@@ -41,6 +41,7 @@ export function createShoreView({
   cardIsClosed,
   getSelected,
   dropFigure,
+  renderScene,
 }) {
   const button = document.getElementById("shore-toggle");
   const status = document.getElementById("shore-status");
@@ -126,7 +127,7 @@ export function createShoreView({
     enabled = false;
     settings();
     stop();
-    if (input) renderDepth(stage, backdrop, input.depth, input.painting);
+    if (input) queueMicrotask(renderScene);
   }
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
@@ -432,7 +433,9 @@ export function createShoreView({
           updateModels();
         })
         .catch(() => {
+          modelLoading = false;
           models = null;
+          if (enabled && state) fail();
         });
     }
     updateModels();
@@ -504,7 +507,7 @@ export function createShoreView({
       localStorage.setItem(key, enabled ? "on" : "off");
     } catch {}
     settings();
-    refresh();
+    renderScene();
   };
   settings();
   const resize = new ResizeObserver(schedule);
@@ -519,6 +522,10 @@ export function createShoreView({
     } else schedule();
   });
   return {
+    owns(id) {
+      return enabled && shorePlace(input) &&
+        !!sceneRig(id, scenes.get(input.id).region.pack === "greek-drama");
+    },
     wide: (id, painting, overlay) => enabled && scenes.get(id)?.region.pack === "greek-drama" &&
       shorePlace({ id, painting, overlay }),
     handoff({ actorId, targetId, itemId, turn }) {

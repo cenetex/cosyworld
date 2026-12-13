@@ -71,8 +71,10 @@ export function createStageView({
   knownName,
   cardArt,
   placeHere,
+  renderScene,
 }) {
   const shore = createShoreView({
+    renderScene,
     stage, cast, backdrop, reducedMotion, cardIsCovered, cardIsClosed, getSelected, dropFigure,
   });
   const gestures = createStageGestures(cast, reducedMotion, cardIsClosed);
@@ -485,12 +487,6 @@ export function createStageView({
         });
       }
     });
-    showGreekCast(wide ? [] : models, {
-      locationId: scene.locationId, pack,
-      obscured: blind || dreamReader || sleepLight.hold || cardIsCovered(scene.locationId) ||
-        trailDarkness >= 1 || stage.dataset.combat === "true",
-      reviewing: paintedReview,
-    });
     showPreferredLocations(
       staging.actors,
       stageOf(world, placeHere()).focus,
@@ -529,6 +525,13 @@ export function createStageView({
         return { id, pose, facing, figure, lamp: !!lamp && lamp.dataset.covered !== "true",
           lit: lamp?.dataset.lit === "true" };
       }),
+    });
+    // Assign each actor once, including while the landscape is loading.
+    showGreekCast(models.filter(({ actor }) => !shore.owns(actor.id)), {
+      locationId: scene.locationId, pack,
+      obscured: blind || dreamReader || sleepLight.hold || cardIsCovered(scene.locationId) ||
+        trailDarkness >= 1 || stage.dataset.combat === "true",
+      reviewing: paintedReview,
     });
     // A reveal off stage (a place card, someone elsewhere) fades nothing later.
     stageReveals.clear();

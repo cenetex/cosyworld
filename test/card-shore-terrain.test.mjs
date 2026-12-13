@@ -5,6 +5,7 @@ import * as theban from "../v2/card-game/shore-materials.mjs";
 import {
   sceneLink,
   sceneRegistry,
+  sceneRig,
   scenes,
   shorePlace,
 } from "../v2/card-game/shore-scenes.mjs";
@@ -27,6 +28,15 @@ const world = {
 };
 
 describe("Registered 3D places", () => {
+  it("reserves only rigs the shared stage can draw", () => {
+    for (const company of [true, false]) {
+      expect(sceneRig("vale", company)).toBe("vale");
+      expect(sceneRig("keeper", company)).toBe("keeper");
+      expect(sceneRig("moth", company)).toBe("pip");
+      expect(sceneRig("mara", company)).toBeNull();
+      expect(sceneRig("greek-ismene", company)).toBe(company ? "greek-ismene" : null);
+    }
+  });
   it("follows only declared edges in either direction", () => {
     for (const region of [forest, coast]) {
       for (const [i, { from, to }] of region.paths.entries()) {
