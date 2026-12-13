@@ -1,3 +1,4 @@
+import { secondaryMotion } from "./secondary.mjs";
 import { blendTrack, motionLibrary, performanceLayer } from "./motion.mjs";
 
 function transform([x, y, z, w], [a, b, c] = [0, 0, 0]) {
@@ -145,11 +146,21 @@ export function valeModel(gl, buffer) {
     ),
   );
   let end = 0;
+  const vertexBytes = Math.max(
+    ...meshes.flatMap((mesh) =>
+      mesh.primitives.flatMap((part) =>
+        Object.values(part.attributes).map((i) => {
+          const view = bufferViews[accessors[i].bufferView];
+          return (view.byteOffset ?? 0) + view.byteLength;
+        }),
+      ),
+    ),
+  );
   const gpu = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
   gl.bufferData(
     gl.ARRAY_BUFFER,
-    new Uint8Array(buffer, 28 + length),
+    new Uint8Array(buffer, 28 + length, vertexBytes),
     gl.STATIC_DRAW,
   );
   const elements = gl.createBuffer();
@@ -160,24 +171,29 @@ export function valeModel(gl, buffer) {
       const vao = gl.createVertexArray();
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elements);
-      ["POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0"].forEach(
-        (name, i) => {
-          const index = attributes[name];
-          if (index === undefined) return;
-          const { type, componentType } = accessors[index];
-          gl.enableVertexAttribArray(i);
-          const animated = buffers.get(index);
-          gl.bindBuffer(gl.ARRAY_BUFFER, animated ?? gpu);
-          gl.vertexAttribPointer(
-            i,
-            Number(type.slice(-1)),
-            componentType,
-            false,
-            0,
-            animated ? 0 : offset(index) - 28 - length,
-          );
-        },
-      );
+      [
+        "POSITION",
+        "NORMAL",
+        "COLOR_0",
+        "JOINTS_0",
+        "WEIGHTS_0",
+        "_FIBER",
+      ].forEach((name, i) => {
+        const index = attributes[name];
+        if (index === undefined) return;
+        const { type, componentType } = accessors[index];
+        gl.enableVertexAttribArray(i);
+        const animated = buffers.get(index);
+        gl.bindBuffer(gl.ARRAY_BUFFER, animated ?? gpu);
+        gl.vertexAttribPointer(
+          i,
+          Number(type.slice(-1)),
+          componentType,
+          accessors[index].normalized ?? false,
+          0,
+          animated ? 0 : offset(index) - 28 - length,
+        );
+      });
       const count = accessors[indices].count,
         start = end;
       indicesData.set(new Uint16Array(buffer, offset(indices), count), start);
@@ -189,6 +205,8 @@ export function valeModel(gl, buffer) {
   gl.bindVertexArray(null);
   return {
     skin,
+    secondary: secondaryMotion(doc, skin),
+    surface: face.attributes._FIBER !== undefined,
     clips,
     motion,
     locomotion: clips.has("Roll") ? "Roll" : clips.has("Walk") ? "Walk" : null,

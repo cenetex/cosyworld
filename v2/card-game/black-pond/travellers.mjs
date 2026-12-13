@@ -1,14 +1,22 @@
-import { travellerAssets } from "./traveller-assets.mjs";
 import cast from "../shared-cast.json" with { type: "json" };
 import { program } from "./light.mjs";
-import { valeModel } from "./vale.mjs";
+import { travellerAssets } from "./traveller-assets.mjs";
+import { player, drawCompany } from "./studio-stage.mjs";
+import { createClothCompute } from "./cloth-compute.mjs";
 
 const get = (selector) => document.querySelector(selector);
 const canvas = get("canvas"),
   status = get("output");
 const zoom = get("#zoom"),
   play = get("#play"),
-  walk = get("#walk");
+  walk = get("#walk"),
+  group = get("#group"),
+  gesture = get("#gesture"),
+  bend = get("#bend"),
+  gpu = get("#compute"),
+  effects = get("details"),
+  wind = get("#wind"),
+  materials = get("#materials");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const swatches = {
   black: "#26222e",
@@ -24,37 +32,54 @@ const swatches = {
 function studio() {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: true });
   if (!gl) throw Error("WebGL 2 unavailable");
-  const u = program(gl);
-  const load = travellerAssets();
+  const u = program(gl),
+    load = travellerAssets();
   gl.enable(gl.DEPTH_TEST);
-  const noModel = (value) => {
-    zoom.disabled = play.disabled = walk.disabled = value;
-  };
-  noModel(true);
   gl.uniform1i(u.room, 2);
   gl.uniform4f(u.effect, 0, -1, 1, 1);
-  gl.uniform1f(u.lit, 0.95);
-  let model,
+  let people = [],
     loading,
     frame,
     drag,
     angle,
-    elapsed = 0,
     previous,
-    portrait = false,
+    compute,
+    action,
+    elapsed = 0;
+  let portrait = false,
     walking = false,
+    perform = false,
     playing = !reduced.matches;
+  const buttons = [zoom, play, walk, group, gesture, bend];
+  for (const button of buttons) button.disabled = true;
 
+  function request() {
+    if (!frame && !gl.isContextLost()) frame = requestAnimationFrame(draw);
+  }
+  function seek() {
+    for (const person of people) person.seek();
+    elapsed = 0;
+    action = null;
+    previous = null;
+  }
   function draw(now) {
     frame = 0;
-    if (!model) return;
-    if (playing && previous != null) elapsed += (now - previous) / 1000;
+    if (!people.length) return;
+    const dt = playing && previous != null ? (now - previous) / 1000 : 0;
     previous = now;
+    if (dt <= 0.25) elapsed += dt;
+    if (action) {
+      action.time = elapsed;
+      if (elapsed >= action.duration) {
+        seek();
+        controls();
+      }
+    }
     const ratio = innerWidth / innerHeight;
     const density = Math.min(
       devicePixelRatio,
       2,
-      2048 / Math.max(innerWidth, innerHeight),
+      (people.length > 1 ? 1600 : 2048) / Math.max(innerWidth, innerHeight),
     );
     const w = Math.round(innerWidth * density),
       h = Math.round(innerHeight * density);
@@ -65,78 +90,115 @@ function studio() {
     }
     const narrow = ratio <= 1;
     const floor =
-      (get(narrow ? "div" : "footer").getBoundingClientRect().top - 14) /
+      (get(narrow ? "main div" : "footer").getBoundingClientRect().top - 12) /
       innerHeight;
-    const top = narrow
-      ? get("h2").getBoundingClientRect().bottom / innerHeight + 0.035
-      : 0.056;
-    const height = model.framing.height;
-    const scale = Math.min(
-      (floor - top) / (portrait ? 0.64 : height),
-      ratio * (portrait ? 1.86 : 0.775),
-    );
-    const center = narrow ? 0.5 : portrait ? 0.65 : 0.626;
-    const bottom = portrait
-      ? top + height * scale
-      : (floor + top + height * scale) / 2;
-    const [x, y, z] = model.pose(elapsed, walking ? "Walk" : "Pond Idle");
-    const c = Math.cos(angle),
-      s = Math.sin(angle);
-    gl.uniform3f(u.lamp, x * c + z * s, y, z * c - x * s);
-    gl.uniform4f(u.view, scale, ratio, center, bottom);
-    gl.uniform4f(u.propView, scale, angle, center, bottom);
-    gl.uniform1f(u.turn, angle);
-    gl.uniform1f(u.time, elapsed);
-    gl.uniformMatrix4fv(u.bones, false, model.skin);
-    gl.clear(gl.DEPTH_BUFFER_BIT);
-    gl.uniform1i(u.part, -1);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    model.draw(u.part, true);
+    const top =
+      people.length > 1
+        ? narrow
+          ? 0.155
+          : 0.18
+        : narrow
+          ? get("h2").getBoundingClientRect().bottom / innerHeight + 0.035
+          : 0.065;
+    drawCompany(gl, u, people, {
+      ratio,
+      top,
+      floor,
+      portrait,
+      time: elapsed,
+      dt,
+      angle,
+      walk: walking,
+      perform,
+      action,
+      moving: !reduced.matches,
+      wind: wind.checked,
+      materials: materials.checked,
+      compute,
+    });
     if (playing) request();
   }
-  function request() {
-    if (!frame && !gl.isContextLost()) frame = requestAnimationFrame(draw);
-  }
+
   function controls() {
+    const first = people[0]?.model;
+    if (!first) return;
+    const grouped = people.length > 1;
+    document.body.classList.toggle("grouped", grouped);
+    group.textContent = grouped ? "Solo" : "Group";
+    group.setAttribute("aria-pressed", grouped);
     play.textContent = playing ? "Pause" : "Play";
+    zoom.hidden = grouped;
     zoom.textContent = portrait ? "Full figure" : "Portrait";
     zoom.setAttribute("aria-pressed", portrait);
+    walk.textContent = first.locomotion === "Roll" ? "Roll" : "Walk";
     walk.setAttribute("aria-pressed", walking);
-    walk.hidden = !model?.clips.has("Walk");
+    walk.hidden = !first.locomotion;
+    gesture.setAttribute("aria-pressed", perform);
+    gesture.textContent = perform ? "Hold Lamp" : "Greet";
+    bend.hidden = grouped || !first.clips.has("Set Down");
+    bend.disabled = !!action;
     previous = null;
     request();
   }
-  async function choose(actor) {
+  async function choose(actor, grouped = people.length > 1) {
     loading?.abort();
     const job = (loading = new AbortController());
+    const { signal } = job;
     status.removeAttribute("data-ready");
     status.textContent = "Arriving…";
+    const created = [];
+    const index = cast.avatars.indexOf(actor);
+    const actors = grouped
+      ? [
+          actor,
+          ...[1, 3, 5].map(
+            (n) => cast.avatars[(index + n) % cast.avatars.length],
+          ),
+        ]
+      : [actor];
     try {
-      const data = await load(actor.id, job.signal);
-      if (job.signal.aborted) return;
-      const next = valeModel(gl, data);
-      model?.dispose();
-      model = next;
-      noModel(false);
-      angle = model.framing.turn;
+      async function obtain(a) {
+        const current = people.find((p) => p.actor === a);
+        if (current) return current;
+        const data = await load(a.id, signal);
+        signal.throwIfAborted();
+        const p = player(gl, a, data);
+        created.push(p);
+        return p;
+      }
+      const first = await obtain(actor);
+      const next = [first, ...(await Promise.all(actors.slice(1).map(obtain)))];
+      signal.throwIfAborted();
+      for (const old of people) if (!next.includes(old)) old.model.dispose();
+      people = next;
+      for (const button of buttons) button.disabled = false;
+      angle = first.model.framing.turn;
       drag = null;
-      elapsed = 0;
-      walking = false;
+      walking = perform = false;
+      if (grouped) portrait = false;
+      seek();
       get("small").textContent =
-        `Traveller ${String(cast.avatars.indexOf(actor) + 1).padStart(2, "0")} / ${String(cast.avatars.length).padStart(2, "0")}`;
+        "Traveller " +
+        String(index + 1).padStart(2, "0") +
+        " / " +
+        String(cast.avatars.length).padStart(2, "0");
       get("h1").textContent = actor.name;
       get("h2").textContent = actor.title;
       get("p").textContent = actor.text;
       for (const button of get("nav").children)
         button.setAttribute("aria-pressed", button.value === actor.id);
-      status.textContent = "Drag to turn · Arrow keys to rotate";
+      status.textContent = grouped
+        ? actors.map((a) => a.name).join(" · ")
+        : "Drag to turn · Arrow keys to rotate";
       status.dataset.ready = "";
       controls();
     } catch (error) {
-      if (job.signal.aborted) return;
+      for (const p of created) p.model.dispose();
+      if (signal.aborted) return;
+      job.abort();
       console.error(error);
       status.textContent =
-        "Could not load " + actor.name + ". Select a traveller to retry.";
+        "Could not load the traveller. Select a name to retry.";
     }
   }
   for (const actor of cast.avatars) {
@@ -147,58 +209,114 @@ function studio() {
     button.onclick = () => choose(actor);
     get("nav").append(button);
   }
+  group.onclick = () => choose(people[0].actor, people.length === 1);
   play.onclick = () => {
     playing = !playing;
     controls();
   };
   walk.onclick = () => {
     walking = !walking;
-    elapsed = 0;
+    perform = false;
+    seek();
     if (walking) playing = true;
+    controls();
+  };
+  gesture.onclick = () => {
+    perform = !perform;
+    walking = false;
+    seek();
+    effects.open = false;
+    controls();
+  };
+  bend.onclick = () => {
+    seek();
+    const clips = people[0].model.clips;
+    action = {
+      time: 0,
+      duration: clips.get("Set Down").duration + clips.get("Pick Up").duration,
+    };
+    portrait = walking = perform = false;
+    playing = true;
+    effects.open = false;
     controls();
   };
   zoom.onclick = () => {
     portrait = !portrait;
     controls();
   };
+  materials.onchange = request;
+  wind.onchange = () => {
+    for (const p of people) p.seek();
+    request();
+  };
+  gpu.parentNode.hidden = !navigator.gpu;
+  function unavailable() {
+    compute = null;
+    gpu.checked = false;
+    get("#device").textContent = "Using CPU cloth";
+    request();
+  }
+  gpu.onchange = async () => {
+    compute?.dispose();
+    compute = null;
+    get("#device").textContent = "";
+    if (!gpu.checked) return;
+    gpu.disabled = true;
+    try {
+      compute = await createClothCompute(unavailable);
+    } catch {
+      unavailable();
+    } finally {
+      gpu.disabled = false;
+      request();
+    }
+  };
   canvas.onpointerdown = (e) => {
-    if (!model) return;
+    if (!people.length) return;
+    effects.open = false;
     drag = { x: e.clientX, angle };
     canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove = (e) => {
-    if (drag) {
-      angle = drag.angle + ((e.clientX - drag.x) * 6) / innerWidth;
-      request();
-    }
+    if (!drag) return;
+    angle = drag.angle + ((e.clientX - drag.x) * 6) / innerWidth;
+    request();
   };
   canvas.onlostpointercapture = () => {
     drag = null;
   };
   canvas.onkeydown = (e) => {
-    if (!model) return;
-    if (e.key === "Home") angle = model.framing.turn;
+    if (e.key === "Home") angle = people[0]?.model.framing.turn ?? 0;
     if (e.key === "ArrowLeft" || e.key === "ArrowRight")
       angle += e.key === "ArrowLeft" ? -0.16 : 0.16;
     request();
   };
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && effects.open) {
+      effects.open = false;
+      get("summary").focus();
+    }
+  });
   reduced.onchange = () => {
     playing = !reduced.matches;
+    for (const p of people) p.seek();
     controls();
   };
   window.addEventListener("resize", request);
-  canvas.addEventListener("webglcontextlost", (e) => e.preventDefault());
+  canvas.addEventListener("webglcontextlost", (e) => {
+    compute?.dispose();
+    e.preventDefault();
+  });
   canvas.addEventListener("webglcontextrestored", () => location.reload());
   choose(
-    cast.avatars.find((actor) => actor.id === location.hash.slice(1)) ??
+    cast.avatars.find((a) => a.id === location.hash.slice(1)) ??
       cast.avatars[0],
   );
 }
-
 try {
   studio();
 } catch (error) {
   console.error(error);
   status.textContent = "Enable WebGL 2 and reload to view the travellers.";
-  get("div").hidden = true;
+  get("main div").hidden = get("details").hidden = true;
 }

@@ -2,32 +2,32 @@
   "shared": 202852,
   "models": {
     "vale": {
-      "bytes": 1860912,
-      "digest": "7eab79603cd2507cbc09be0213d6029af1b75374850f96a1c274d531bbd19877"
+      "bytes": 1938932,
+      "digest": "a1275523a58700c442b0693501ea1aa7b3a9be60ff333c6658387fbe8120f274"
     },
     "mara": {
-      "bytes": 1816104,
-      "digest": "84977112b3e7b0e5400f189515e018d36806e110ecd69ad1801a9bae664d9097"
+      "bytes": 1874748,
+      "digest": "e4e1b9b4dbbb38f24c98f1ad235309c1641eac17fc1130f77b900dd7dd810d39"
     },
     "ash": {
-      "bytes": 1563704,
-      "digest": "29dbba71ecb91ea1754cedc462c7d1f7a988dfcecca1d41cd15ef0e487f50a4c"
+      "bytes": 1671632,
+      "digest": "ae968d56eb91a834bd777633ab0d89be539df49f683299bcb230b48eaa00d7ac"
     },
     "nell": {
-      "bytes": 1588344,
-      "digest": "41c96dc04dcdd7448bcf35f706a215d3b611bed409ec608d38d798f4b0165656"
+      "bytes": 1508580,
+      "digest": "9f4a670eba5aeeec83ab46a3c77345766efdd1ffb70cd662e3df47ba4bcad2fc"
     },
     "tavi": {
-      "bytes": 1706116,
-      "digest": "c3a7f5d2ecc7d25c66a809bfc2f8535073bf22eb4ab8aba7cbb5353df2db1cca"
+      "bytes": 1728780,
+      "digest": "25df4572ae26b44fe78c758243475ed0cb7ed67045a7ba9b2b053773047ac6c9"
     },
     "rue": {
-      "bytes": 1701136,
-      "digest": "82e236cef626dd28d75a7d37ba15673336fd5f17bfa914f8409eb8f10b6b3ca7"
+      "bytes": 1797360,
+      "digest": "de0faa86fcc6dd488e36c39e5979d8b7c142b3a4d682b63b0e141450b15b9b9d"
     },
     "orin": {
-      "bytes": 1781192,
-      "digest": "84fdc7c45b098f72a845efb0d82636315332f976a6248e8b683e56cca5b2c3b0"
+      "bytes": 1792352,
+      "digest": "a2632e863e3099af9e56328f06d630187fbee1528fb47abc3614f41b40e60f23"
     }
   }
 }

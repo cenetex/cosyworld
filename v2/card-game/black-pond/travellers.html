@@ -18,6 +18,17 @@
     <header>
       <a href="index.html">‹ &nbsp; Black Pond</a>
       <span>CosyWorld</span>
+      <details>
+        <summary>Effects</summary>
+        <section>
+          <label><input type="checkbox" id="materials" checked /> Hair and fabric</label>
+          <label><input type="checkbox" id="wind" checked /> Breeze</label>
+          <label hidden><input type="checkbox" id="compute" /> WebGPU cloth</label>
+          <em id="device" role="status"></em>
+          <button id="gesture" aria-pressed="false">Greet</button>
+          <button id="bend">Set down and lift</button>
+        </section>
+      </details>
     </header>
     <main aria-live="polite">
       <small></small>
@@ -28,6 +39,7 @@
         <button id="zoom" aria-pressed="false">Portrait</button>
         <button id="walk" aria-pressed="false">Walk</button>
         <button id="play">Pause</button>
+        <button id="group" aria-pressed="false">Group</button>
       </div>
       <output>Opening the studio…</output>
     </main>

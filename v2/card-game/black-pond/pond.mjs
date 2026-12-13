@@ -1,3 +1,4 @@
+import { cloth } from "./cloth.mjs";
 import { passage, stranded } from "./route.mjs";
 import { opening, planAction, sampleAction, smooth } from "./sequence.mjs";
 import { program } from "./light.mjs";
@@ -70,6 +71,8 @@ async function start() {
     idleTime = 0,
     firstAngle = 0.11,
     previousIdle = 0;
+  const fabric = cloth();
+  let previous;
   const ground = model.pose(0, "Ground Idle");
   const idle = (state) => (state.lamp === "hand" ? "Pond Idle" : "Ground Idle");
   const mix = (a, b, x) => a + (b - a) * x;
@@ -189,7 +192,7 @@ async function start() {
         Math.hypot((distance * ratio) / scale, offset * 0.62);
       const phase = crossing
         ? elapsed * 1.22
-        : (meters / 0.89) * model.clips.get(move.name).duration;
+        : (meters / model.stride) * model.clips.get(move.name).duration;
       socket = model.pose(
         walking ? phase : elapsed,
         move.name,
@@ -241,6 +244,18 @@ async function start() {
       lit * (0.977 + 0.016 * Math.sin(t * 8) + 0.007 * Math.cos(t * 13)),
     );
     gl.uniform1i(u.room, inside ? 1 : 0);
+    const dt = previous == null ? 0 : seconds - previous;
+    previous = seconds;
+    if (motion.matches || dt > 0.25) fabric.reset();
+    gl.uniform4fv(
+      u.hem,
+      fabric.simulate(
+        motion.matches ? 0 : dt,
+        sample?.walking ? 1 : 0.32,
+        rotation,
+      ),
+    );
+    gl.uniform1i(u.quality, model.surface ? (portrait ? 2 : 1) : 0);
     gl.uniformMatrix4fv(u.bones, false, model.skin);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(

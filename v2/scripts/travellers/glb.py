@@ -25,7 +25,7 @@ class Pattern:
         return np.frombuffer(self.chunks[entry["bufferView"]], dtype).reshape(-1, width)
 
     def replace(self, entry, values):
-        self.chunks[entry["bufferView"]] = values.tobytes()
+        self.chunks[entry["bufferView"]] = bytearray(values.tobytes())
         if "min" in entry:
             entry.update(min=values.min(0).tolist(), max=values.max(0).tolist())
 
@@ -51,14 +51,15 @@ class Pattern:
 
     def save(self, file, name, recipe):
         doc = self.doc
-        doc["asset"]["generator"] = "CosyWorld Traveller 1"
+        doc["asset"]["generator"] = "CosyWorld Traveller 2"
         doc["scenes"][0]["name"] = name
         self.mesh["name"] = name
-        self.mesh["extras"] = {
-            "targetNames": self.mesh["extras"]["targetNames"],
-            "appearance": recipe,
-            "framing": self.mesh["extras"]["framing"],
-        }
+        if recipe is not None:
+            self.mesh["extras"] = {
+                "targetNames": self.mesh["extras"]["targetNames"],
+                "appearance": recipe,
+                "framing": self.mesh["extras"]["framing"],
+            }
         next(node for node in doc["nodes"] if node.get("skin") == 0)["name"] = name
         for mat in doc["materials"][:2]:
             mat["name"] = mat["name"].replace("Vale", name)
@@ -135,16 +136,9 @@ class Panel:
                 [self.pattern.joints.index(bone), 0, 0, 0], (len(p), 1)
             ), np.tile([1, 0, 0, 0], (len(p), 1))
 
-        # Crossfade the apron across both thighs and anchor its waist to Hips.
-        side = np.clip((p[:, 0] + 0.076) / 0.146, 0, 1)
-        drape = np.clip((1.014 - p[:, 1]) / 0.22, 0, 1)
-        values = np.column_stack(
-            [1 - drape, drape * side, drape * (1 - side), np.zeros(len(p))]
-        )
-        ids = np.array(
-            [self.pattern.joints.index(k) for k in ["Hips", "Thigh.L", "Thigh.R"]] + [0]
-        )
-        return np.where(values > 0, ids, 0), values
+        from garments import drape
+
+        return drape(self.pattern.joints, p)
 
     def build(self, parts=()):
         pattern = self.pattern

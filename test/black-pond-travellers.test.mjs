@@ -30,7 +30,16 @@ it.each(humanAvatars)(
     const [mesh] = doc.meshes;
     expect(mesh.name).toBe(name);
     expect(mesh.extras.appearance).toEqual(recipes[id]);
-    expect(doc.skins[0].joints).toHaveLength(21);
+    const bones = doc.skins[0].joints;
+    expect(bones.length).toBeGreaterThanOrEqual(21);
+    expect(bones.length).toBeLessThanOrEqual(48);
+    const surface = doc.accessors[mesh.primitives[0].attributes._FIBER];
+    expect(surface).toMatchObject({
+      type: "VEC4",
+      componentType: 5120,
+      normalized: true,
+      count: doc.accessors[mesh.primitives[0].attributes.POSITION].count,
+    });
     const parts = doc.meshes.flatMap((m) => m.primitives);
     expect(parts.map((p) => p.material)).toEqual([0, 1, 2]);
     expect(
@@ -64,14 +73,17 @@ it.each(humanAvatars)(
       },
       raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength),
     );
-    expect(actor.clips.size).toBe(id === "ada" ? 1 : 10);
+    expect(actor.clips.size).toBe(id === "ada" ? 2 : 10);
     expect(actor.clips.has("Walk")).toBe(id !== "ada");
+    expect(actor.locomotion).toBe(id === "ada" ? "Roll" : "Walk");
+    expect(actor.surface).toBe(true);
     expect(actor.framing.height).toBeCloseTo(id === "ada" ? 1.43 : 1.83);
     const atRest = actor.pose(0);
     expect(atRest[1]).toBeGreaterThan(0);
     for (const [clip, { duration, cue }] of actor.clips) {
       for (const t of [0, cue ?? duration / 2, duration]) {
         expect(actor.pose(t, clip).every(Number.isFinite)).toBe(true);
+        actor.secondary(1 / 60, true, t === 0);
         expect(actor.skin.every(Number.isFinite)).toBe(true);
       }
     }
