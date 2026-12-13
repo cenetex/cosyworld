@@ -133,7 +133,6 @@ export function createGreekRenderer(stage, reduced) {
           shot: "wide",
         });
         canvas.toggleAttribute("data-lamp", lamp);
-        // The invisible prop marks the hand even when the Lamp is in the mesh.
         if (grip && (prop || spirit)) {
           figure.style.setProperty("--ink-x", grip[0] * 100 + "%");
           figure.style.setProperty("--ink-y", grip[1] * 100 + "%");
