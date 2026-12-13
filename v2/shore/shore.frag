@@ -39,13 +39,13 @@ float contactShade(vec2 uv,float z){
   vec2 toward=vec2(-.73,1.)*lens.xy;
   float shade=0.;
   for(int i=1;i<=8;i++){
-    float t=.013*float(i*i);
+    float t=.007*float(i*i);
     vec2 probe=uv+t*toward/z;
     float gap=z-forwardDepth(texture(castZ,probe).r);
     float cover=smoothstep(.014,.043,gap)*(1.-smoothstep(.35,.86,gap));
-    shade=max(shade,cover*(1.-t));
+    shade+=cover*(1.-1.9*t);
   }
-  return shade;
+  return 1.-exp(-.46*shade);
 }
 void main(){
   vec2 uv=gl_FragCoord.xy/params.xy;

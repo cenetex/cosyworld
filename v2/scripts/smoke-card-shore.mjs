@@ -405,6 +405,9 @@ try {
     if (target === palace) {
       await escort.locator(".ismene-scene button").click();
       await escort.locator(".ismene-scene").waitFor({state:"detached"});
+      await escort.waitForSelector('[data-avatar="greek-tiresias"]');
+      assert.equal(await escort.locator('#cast [data-avatar="greek-ismene"]').count(), 0);
+      assert.equal(await escort.locator('#cast [data-avatar="vale"].entering').count(), 0);
     }
     await escort.waitForSelector('#stage[data-shore="' + target + '"]');
     assert.equal(await escort.locator("[data-shore-leaving]").count(), 0);

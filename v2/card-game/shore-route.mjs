@@ -277,13 +277,20 @@ export function advance(state, trip, camera, floor, t, rect, cast, talk = null) 
     const rest = state.region.camera(at, width, height, floor);
     const home = state.region.mark("vale", at.leg, at.u);
     const locals = guests.filter(el => !el.dataset.removing);
-    const seats = Math.max(locals.length, escort && at.id === "greek-gate" ? 2 : 1);
+    const seer = locals.find(el => el.dataset.avatar === "greek-tiresias");
+    const court = at.id === "greek-oedipus-court" && seer;
+    if (court) locals.unshift(...locals.splice(locals.indexOf(seer), 1));
+    const seats = Math.max(locals.length, court || (escort && at.id === "greek-gate") ? 2 : 1);
     const span = (escort ? .34 : .57) * width;
+    // Put the narrower guest row further upstage on portrait displays.
+    if (escort && seats > 1) home.z -= 1.48 * groupClose(width, height, floor);
     const base = projectFoot(home, rest, width, height, floor);
     const heightM = Math.min(1.78, 2.1 * span / seats / base.pixels);
     for (const figure of guests) {
       const i = locals.indexOf(figure);
-      if (i >= 0) {
+      // During the final transformation we still have the departure cast.
+      // Its residents keep their street marks as the camera enters the court.
+      if (i >= 0 && !trip?.finish) {
         const offset = (.95 * width - span + (i + .5) * span / seats - base.left) / base.pixels;
         residentMarks.set(figure, {
           x: home.x + offset * Math.cos(rest[3]), y: home.y,

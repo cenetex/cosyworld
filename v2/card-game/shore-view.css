@@ -1,3 +1,4 @@
+.stage[data-shore][data-transforming],
 .stage[data-shore-preparing] :is(#cast, #shore-canvas) {
   opacity: 0;
 }
@@ -164,6 +165,9 @@
 .stage[data-shore][data-combat] .portrait-body > canvas[data-shore-actor] {
   left: -40%;
   width: 180%;
+}
+.stage[data-shore] #cast .portrait[data-shore-extra]:not(.departed) {
+  opacity: var(--foot-presence, 1);
 }
 .stage[data-shore][data-shore-walking] {
   & #cast .portrait[data-grounded]:not([data-traversing]) {

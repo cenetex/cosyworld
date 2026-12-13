@@ -313,7 +313,13 @@ export function createStageView({
         }),
         ...removed,
       );
-      for (const figure of removed) leaveFigure(figure, true);
+      for (const figure of removed) {
+        // A completed transformation already showed the old identity leave.
+        const successor = world.became?.[figure.dataset.avatar];
+        if (stage.dataset.shore && successor && scene.slots.includes(successor))
+          dropFigure(figure);
+        else leaveFigure(figure, true);
+      }
     }
     const models = [];
     const pack = packOf(scene.locationId)?.id;
@@ -432,7 +438,8 @@ export function createStageView({
         arrivalKey && figure.dataset.arrival !== arrivalKey && !reviewing;
       figure.dataset.arrival = arrivalKey;
       const walking = stage.dataset.shore &&
-        (travelVeil.matches(".travelling[data-shore-walk]") || (stayed && figure.dataset.grounded));
+        (travelVeil.matches(".travelling[data-shore-walk]") ||
+          ((stayed || stage.dataset.shore === scene.locationId) && figure.dataset.grounded));
       if (!arrivalKey || walking) figure.classList.remove("entering");
       if (entering && !walking) {
         figure.classList.add("entering");

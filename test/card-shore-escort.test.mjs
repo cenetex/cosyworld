@@ -11,6 +11,7 @@ import {
   shorePlace,
 } from "../v2/card-game/shore-scenes.mjs";
 import {
+  advance,
   groupClose,
   projectFoot,
   shoreFloor,
@@ -30,6 +31,34 @@ const stops = [
   "cadmea-street",
   "oedipus-court",
 ].map((id) => "greek-" + id);
+
+it("leaves a street resident on their original mark through the last crossing", () => {
+  const street = scenes.get("greek-cadmea-street");
+  const court = scenes.get("greek-oedipus-court");
+  const region = street.region;
+  const rect = { left: 0, top: 0, width: 1100, height: 700 };
+  const floor = shoreFloor(rect.height);
+  const style = new Map();
+  const guest = {
+    dataset: { avatar: "greek-elder" },
+    style: { setProperty: (k, v) => style.set(k, v) },
+    hasAttribute: () => false,
+  };
+  const cast = { children: [guest], getBoundingClientRect: () => rect };
+  const view = region.camera(street, rect.width, rect.height, floor);
+  const state = { actors: [], site: street, region };
+  advance(state, false, view, floor, 1, rect, cast);
+  const before = style.get("--foot-x");
+  state.site = court;
+  const trip = { ...sceneLink(street.id, court.id), finish: () => {} };
+  advance(state, trip, view, floor, 0, rect, cast);
+  expect(style.get("--foot-x")).toBe(before);
+  expect(style.get("--foot-presence")).toBe("1.000");
+  advance(state, trip, view, floor, .27, rect, cast);
+  expect(Number(style.get("--foot-presence"))).toBeCloseTo(.45, 1);
+  advance(state, trip, view, floor, 1, rect, cast);
+  expect(style.get("--foot-presence")).toBe("0.000");
+});
 
 it("cues a witnessed Talk once and ignores selection, replay and other viewers", () => {
   const before = ismeneOpening();
