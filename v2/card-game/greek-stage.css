@@ -1,11 +1,11 @@
-.portrait[data-shore-model] .ink-model,
-.portrait-body:has(> .ink-model) > .pip-keyframe {
+.portrait[data-shore-model] .greek-model,
+.portrait-body:has(> .greek-model) > .pip-keyframe {
   display: none;
 }
 #stage:not([data-combat="true"])
   .portrait:not([data-combat-art], [data-shore-model])
   .portrait-body {
-  &:has(> .ink-model) > .portrait-held-item {
+  &:has(> .greek-model) > .portrait-held-item {
     z-index: 1;
     left: var(--ink-x, var(--hand-x));
     top: var(--ink-y, var(--hand-y));
@@ -13,7 +13,7 @@
     transform: translate(-50%, -18%);
     width: 23%;
   }
-  &:has(> .ink-model[data-lamp]) > .portrait-held-item[data-item="lamp"] {
+  &:has(> .greek-model[data-lamp]) > .portrait-held-item[data-item="lamp"] {
     opacity: 0;
   }
 }

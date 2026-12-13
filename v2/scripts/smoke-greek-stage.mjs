@@ -24,7 +24,9 @@ import {
   selectCard,
   readyActionButton,
 } from "./card-browser-helpers.mjs";
+import { DEV_URL, devPasskeySession } from "./dev-test-passkey.mjs";
 const env = process.env;
+const development = env.COSYWORLD_STAGE_DEV === "1";
 const width = +(env.WIDTH || 1440),
   height = +(env.HEIGHT || (width < 700 ? 844 : 900));
 const out = resolve(env.OUTPUT || "output/greek-stage-" + width);
@@ -421,11 +423,13 @@ async function main() {
         hasTouch: width < 700,
         reducedMotion: env.MOTION === "1" ? "no-preference" : "reduce",
       });
-      page.setDefaultTimeout(env.DEV ? 45000 : 13000);
-      if (env.DEV)
+      page.setDefaultTimeout(development ? 45000 : 13000);
+      if (development) {
+        await devPasskeySession(page, { baseUrl: DEV_URL });
         await page.route("**/*", (route) =>
           route.request().method() === "GET" ? route.continue() : route.abort(),
         );
+      }
       const errors = [],
         requests = [];
       page.on("pageerror", (e) => errors.push(e.message));
@@ -438,9 +442,7 @@ async function main() {
       try {
         await run(
           page,
-          env.DEV
-            ? "https://cosyworld.fly.dev"
-            : "http://127.0.0.1:" + server.address().port,
+          development ? DEV_URL : "http://127.0.0.1:" + server.address().port,
           mode,
         );
         assert.deepEqual(errors, []);

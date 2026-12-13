@@ -272,7 +272,7 @@ export function createGreekRenderer(stage, reduced) {
       }
       if (slot) remove(entry.figure);
       const canvas = document.createElement("canvas");
-      canvas.className = "greek-model ink-model";
+      canvas.className = "greek-model";
       canvas.width = width;
       canvas.height = height;
       canvas.setAttribute("aria-hidden", "true");
