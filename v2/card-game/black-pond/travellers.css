@@ -1,4 +1,5 @@
 * { box-sizing:border-box }
+[hidden] { display:none }
 body { background:#08131b; color:#ffeacf; margin:0; font:18px Georgia,serif }
 canvas { display:block; width:100vw; height:100dvh; cursor:grab; touch-action:none }
 canvas:active { cursor:grabbing }
@@ -14,7 +15,7 @@ h1 { font-size:clamp(64px,min(9vw,14vh),155px); letter-spacing:-.05em; line-heig
 h2 { font-size:clamp(22px,2.22vw,40px); font-style:italic; color:#f4d296 }
 p { margin:1.28em 0; max-width:22em; font-size:clamp(16px,1.42vw,22px); line-height:1.48; color:#e5eae4 }
 div { display:flex; gap:7px; pointer-events:auto }
-button { font:inherit; color:inherit; border:1px solid #e6cb8e69; background:#0b1829a3; border-radius:5px; cursor:pointer; min-height:42px; padding:0 .98em }
+button { font:inherit; color:inherit; border:1px solid #e6cb8e69; background:#0b1829de; border-radius:5px; cursor:pointer; min-height:42px; padding:0 min(1.1vw, .98em) }
 div button { font-size:clamp(15px,1.2vw,18px) }
 button:hover, button[aria-pressed=true] { background:#f0d39d; color:#2b1e16 }
 :focus-visible { outline:2px solid #ffd786; outline-offset:-3px }
@@ -29,6 +30,7 @@ nav button:before { content:""; display:inline-block; width:.52em; height:.52em;
   h1 { font-size:clamp(38px,6.1vh,76px); display:inline-block; margin-right:.3em }
   h2 { font-size:clamp(17px,2.5vh,29px); display:inline-block }
   p,small,output[data-ready] { display:none }
+  div button { padding:0 .98em }
   div { position:fixed; bottom:calc(max(2vh,env(safe-area-inset-bottom)) + 94px); width:100%; justify-content:center }
   footer { bottom:max(2vh,env(safe-area-inset-bottom)); padding:0 3vw }
   nav { grid-template-columns:repeat(4,1fr); gap:4px }
@@ -42,5 +44,8 @@ nav button:before { content:""; display:inline-block; width:.52em; height:.52em;
   div button { font-size:14px; padding:0 .7em; min-height:36px }
   nav { gap:3px }
   nav button { font-size:14px; min-height:36px }
+  nav button:before { display:none }
+}
+@media (min-aspect-ratio: 1/1) and (max-width: 760px) {
   nav button:before { display:none }
 }

@@ -38,7 +38,7 @@ def rings(n, steps):
 
 
 class Trim:
-    """Swept meshes in centimetres, bound to a single joint per piece."""
+    """Swept meshes in centimetres, bound by joint name or a drape profile."""
 
     def __init__(self):
         self.parts = []

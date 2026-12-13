@@ -10,6 +10,7 @@ def bell(x, w):
 
 def sculpt(body, recipe):
     """Fit expression targets along with the face, in portrait-local centimetres."""
+    body.remove("pendant")
     width, length, jaw, smile, tilt = recipe["face"]
 
     def warp(q):
@@ -131,7 +132,26 @@ def hair(body, trim, recipe, rng):
                     color,
                     n=5,
                 )
-    if style in ("ringlets", "tousled"):
+    if style == "tousled":
+        for i in range(12):
+            f = np.linspace(0, 1, 15)
+            t = i * pi / 6
+            trim.cord(
+                np.column_stack(
+                    [
+                        6 * cos(t) - f * (6 + 3 * cos(t)) + 2.2 * np.cos(8 * f + t),
+                        8.5
+                        + 3.4 * sin(t)
+                        + f * (2 + 3 * sin(t))
+                        + 2 * np.sin(8 * f + t),
+                        4 + 4 * cos(t) + f * 2,
+                    ]
+                ),
+                0.08 + 1.62 * (1 - f),
+                tint * rng.uniform(0.75, 1.6),
+                n=5,
+            )
+    if style == "ringlets":
         for i in range(8):
             sign = (-1) ** i
             f = np.linspace(0, 1, 17)
@@ -213,9 +233,9 @@ def accessories(trim, recipe):
     gold = "f4bd58"
     for sign in [-1, 1]:
         if "hoops" in details:
-            trim.loop([sign * 8.63, -4.45, 1.46], [1.04, 1.84], 0.205, gold)
+            trim.loop([sign * 8.63, -5.34, 2.69], [1.04, 1.84], 0.205, gold)
         if "studs" in details:
-            trim.bead([sign * 8.52, -2.75, 1.7], [0.56] * 3, gold)
+            trim.bead([sign * 8.36, -4.31, 3.09], [0.56] * 3, gold)
         if "spectacles" in details:
             trim.loop([sign * 3.36, 0.1, 9.68], [2.72, 2.67], 0.145, "784125", steps=32)
             trim.cord(

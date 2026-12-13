@@ -25,6 +25,10 @@ function studio() {
   if (!gl) throw Error("WebGL 2 unavailable");
   const u = program(gl);
   gl.enable(gl.DEPTH_TEST);
+  const noModel = (value) => {
+    zoom.disabled = play.disabled = walk.disabled = value;
+  };
+  noModel(true);
   gl.uniform1i(u.room, 2);
   gl.uniform4f(u.effect, 0, -1, 1, 1);
   gl.uniform1f(u.lit, 0.95);
@@ -116,6 +120,7 @@ function studio() {
       const next = valeModel(gl, data);
       model?.dispose();
       model = next;
+      noModel(false);
       angle = model.framing.turn;
       drag = null;
       elapsed = 0;
@@ -152,7 +157,7 @@ function studio() {
   walk.onclick = () => {
     walking = !walking;
     elapsed = 0;
-    playing = true;
+    if (walking) playing = true;
     controls();
   };
   zoom.onclick = () => {

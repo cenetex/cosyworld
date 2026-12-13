@@ -36,13 +36,13 @@ def tailor(body, brass, trim, recipe):
     dye(body, "trousers", pants)
     body.color[body.section("lining")] *= rgb(dark) / rgb(coat)
     body.remove("brooch", "straps", "piping")
-    brass.remove("brooch")
+    brass.remove("brooch", "lapelBuckles")
     if cut in ("apron", "overalls", "seated"):
         body.remove("coat", "lapels", "pocket", "waistcoat")
         brass.remove("lapels", "pocket")
         bib(trim, coat, width)
     elif cut in ("short", "tails", "vest"):
-        body.remove("pocket")
+        body.remove("pocket", "hipFlaps")
         brass.remove("pocket")
         panel = body.p[body.section("coat")]
         rate = {"short": 0.20, "tails": 0.78, "vest": 0.64}[cut]
@@ -50,13 +50,21 @@ def tailor(body, brass, trim, recipe):
         panel[:, 1] += f * (1 - rate)
         panel[:, [0, 2]] *= 1 - f[:, None] * (1 - rate) * 0.88
         if cut == "tails":
-            panel[:, 1] -= np.maximum(0, -panel[:, 2]) * 0.9
+            panel[:, 1] -= np.maximum(0, -panel[:, 2]) * np.clip(f * 2, 0, 0.9)
     if cut == "short":
         body.remove("bootTopL", "bootTopR")
         for slot in ["shinsL", "shinsR"]:
             shin = body.section(slot)
             body.color[shin] = np.where(
                 body.p[shin, 1:2] > 0.206, rgb(recipe["skin"]), rgb("ebd6ab")
+            )
+        for side, x, y, z in [("L", 17, 38, -2), ("R", -8, 38, 2)]:
+            trim.lathe(
+                [(-3, 6.4, 6.3, 0), (0, 7, 7, 0), (4, 7, 7, 0)],
+                pants,
+                "Shin." + side,
+                12,
+                [x, y, z],
             )
         brass.remove("boots")
     for panel in [body, brass]:
@@ -81,39 +89,47 @@ def tailor(body, brass, trim, recipe):
         chair(trim, pants)
         body.pattern.seated(0.40)
     if cut in ("apron", "seated", "overalls"):
-        brass.remove("shirt")
+        brass.remove("shirt", "tieBuckle")
         body.remove("ties")
     if cut == "apron":
         trim.lathe(
-            [(55, 31, 20, 0), (70, 28, 17, 0), (94, 20, 14, 0), (111, 13, 11, 0)],
+            [
+                (52, 32, 25, 2),
+                (64, 30, 23, 2),
+                (74, 27, 21, 2),
+                (84, 24, 19, 2),
+                (94, 21, 15, 1),
+                (100, 17, 13, 0),
+                (110, 13, 11, 0),
+            ],
             coat,
-            "Hips",
+            "Drape",
             32,
             [-1, 0, 0],
             0.065,
         )
         trim.lathe(
-            [(56, 31.5, 20.5, 0), (57, 31.4, 20.4, 0)],
+            [(53, 32.3, 25.4, 2), (54, 32.2, 25.3, 2)],
             dark,
-            "Hips",
+            "Drape",
             32,
             [-1, 0, 0],
             0.065,
         )
     if "garden" in details:
         trim.lathe(
-            [(106, 15, 13.4, 0), (111, 15.2, 13.6, 0)], hide, "Hips", 20, [-3, 0, 0]
+            [(106, 15, 13.4, 0), (111, 15.2, 13.6, 0)], hide, "Drape", 20, [-3, 0, 0]
         )
-        trim.loop([-3, 109, 14], [4, 3], 0.68, gold, "Hips", steps=10)
-        trim.bead([11, 88, 14], [8, 10, 1.5], "d19927", "Hips")
+        trim.loop([-3, 109, 14], [4, 3], 0.68, gold, "Drape", steps=10)
+        trim.bead([11, 88, 16.6], [8, 10, 1.5], "d19927", "Drape")
         for i in range(5):
             trim.cord(
-                [[10, 91, 15], [8 + 2 * i, 100 + i % 2 * 3, 15]],
+                [[10, 91, 18], [8 + 2 * i, 100 + i % 2 * 3, 14]],
                 [1.3, 0.1],
                 "56864b",
-                "Hips",
+                "Drape",
             )
-            trim.bead([8 + 2 * i, 100 + i % 2 * 3, 15], [1.4] * 3, "fff2c3", "Hips", 6)
+            trim.bead([8 + 2 * i, 100 + i % 2 * 3, 14], [1.4] * 3, "fff2c3", "Drape", 6)
     if "pouch" in details:
         trim.bead([-13, 95, 13], [7, 9, 4], hide, "Hips")
         trim.bead([-13, 98, 16], [6, 4, 1], "99502c", "Hips")
@@ -163,7 +179,7 @@ def tailor(body, brass, trim, recipe):
         )
     if "sash" in details:
         trim.lathe(
-            [(105, 16, 14, 0), (109, 17, 14, 0), (115, 16, 13, 0)],
+            [(105, 17, 16, -1), (109, 17.5, 15, -1), (115, 16, 14, -1)],
             dark,
             "Hips",
             20,
@@ -304,6 +320,9 @@ def chair(trim, cloth):
 
     trim.bead([0, 48, 9], [27, 5, 24], "43232c", "Root", 20)
     trim.bead([0, 67, -10], [24, 24, 6], hide, "Root", 20)
+    trim.loop([0, 67, -13], [20.5, 20.5], 0.81, gold, "Root", steps=32)
+    for x in [-10, 0, 10]:
+        trim.bead([x, 67, -15.6], [1.35] * 3, gold, "Root")
     trim.bead([0, 60, 1], [18, 14, 14], cloth, "Root", 16)
     for s in [-1, 1]:
         x = s * 10
@@ -327,6 +346,8 @@ def chair(trim, cloth):
         trim.bead([x, 11, 49], [7, 5.9, 13], hide, "Root", 12)
         trim.bead([x, 6.5, 49], [7.5, 2, 13.5], "30212b", "Root", 12)
         bar([[x, 19, 43], [x, 18, 43]], [7.7, 7.7], gold, 14)
+        for y in [12, 14, 16]:
+            bar([[x - 5, y, 49], [x, y + 0.9, 51], [x + 5, y, 49]], 0.43, gold, 5)
         wheel(s * 30, 34, 0, 34)
         trim.loop(
             [s * 33, 34, 0], [28] * 2, 1.33, "d99647", "Root", axis=0, steps=32, n=7

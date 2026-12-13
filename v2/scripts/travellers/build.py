@@ -28,6 +28,8 @@ def compile_model(source, file, name, recipe):
         pattern.access[pattern.doc["meshes"][1]["primitives"][0]["indices"]]["count"]
         // 3
     )
+    if count >= 40000:
+        raise ValueError(f"{name} exceeds the pond triangle budget")
     pattern.save(file, name, recipe)
     print(f"{name}: {count:,} triangles, {file.stat().st_size:,} bytes")
 
@@ -44,5 +46,8 @@ if __name__ == "__main__":
         item["id"]: item["name"]
         for item in json.loads(args.cast.read_text())["avatars"]
     }
-    for actor, recipe in json.loads(args.recipes.read_text()).items():
+    recipes = json.loads(args.recipes.read_text())
+    if set(recipes) != set(names) - {"vale"}:
+        parser.error("Provide exactly one recipe per visiting traveller")
+    for actor, recipe in recipes.items():
         compile_model(args.source, args.output / (actor + ".glb"), names[actor], recipe)

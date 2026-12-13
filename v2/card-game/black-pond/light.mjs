@@ -121,9 +121,8 @@ vec3 landscape(vec2 light){
 }
 vec3 studio(vec2 glow){
   vec2 v=plane(uv-vec2(view.z,.404));
-  float d=length(v);
   vec3 sky=vec3(.032,.071,.102)+vec3(.146,.293,.30)*spot(v/vec2(.48,.54));
-  float dial=length(v*vec2(1.,1.));
+  float dial=length(v);
   float marks=pow(abs(cos(48.*atan(v.y,v.x))),36.);
   float thread=exp(-1100.*abs(dial-.316))+.47*exp(-950.*abs(dial-.328));
   sky+=vec3(.49,.367,.177)*(.55*thread+.47*marks*spot(vec2((dial-.324)*146.,0.)));

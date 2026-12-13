@@ -129,6 +129,23 @@ class Panel:
         for name in names:
             self.keep[self.section(name)] = False
 
+    def bind(self, bone, p):
+        if bone != "Drape":
+            return np.tile(
+                [self.pattern.joints.index(bone), 0, 0, 0], (len(p), 1)
+            ), np.tile([1, 0, 0, 0], (len(p), 1))
+
+        # Crossfade the apron across both thighs and anchor its waist to Hips.
+        side = np.clip((p[:, 0] + 0.076) / 0.146, 0, 1)
+        drape = np.clip((1.014 - p[:, 1]) / 0.22, 0, 1)
+        values = np.column_stack(
+            [1 - drape, drape * side, drape * (1 - side), np.zeros(len(p))]
+        )
+        ids = np.array(
+            [self.pattern.joints.index(k) for k in ["Hips", "Thigh.L", "Thigh.R"]] + [0]
+        )
+        return np.where(values > 0, ids, 0), values
+
     def build(self, parts=()):
         pattern = self.pattern
         faces = self.faces[self.keep[self.faces].all(axis=1)]
@@ -149,16 +166,7 @@ class Panel:
         for p, n, c, f, bone in parts:
             triangles.append(f + total)
             total += len(p)
-            j = pattern.joints.index(bone)
-            rows.append(
-                (
-                    p,
-                    n,
-                    c,
-                    np.tile([j, 0, 0, 0], (len(p), 1)),
-                    np.tile([1, 0, 0, 0], (len(p), 1)),
-                )
-            )
+            rows.append((p, n, c, *self.bind(bone, p)))
         if total >= 65536:
             raise ValueError("Traveller exceeds 16-bit indices")
         for attr, values, (dtype, _) in zip(self.attrs, zip(*rows), self.types):
