@@ -9,6 +9,9 @@
 .stage[data-shore-company] .portrait[data-shore-pending] .portrait-body {
   visibility: hidden;
 }
+.stage[data-shore-meeting="give"] .portrait[data-offering] .portrait-held-item {
+  display: none;
+}
 #shore-canvas {
   position: absolute;
   inset: 0;

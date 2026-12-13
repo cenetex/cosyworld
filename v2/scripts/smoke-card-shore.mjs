@@ -420,6 +420,8 @@ try {
       await escort.locator("#live-line").waitFor({ state: "hidden" });
       await escort.emulateMedia({ reducedMotion: "no-preference" });
       await playCards("give", "greek-wine-skin", "greek-guard");
+      await escort.waitForSelector('[data-shore-meeting="give"]');
+      await escort.waitForSelector("[data-shore-meeting]", { state: "detached" });
       await revealOpening(escort);
       for (let i=0; i<2; i++) {
         await playCards("wait", "greek-gate");
@@ -471,7 +473,7 @@ try {
   await gate.evaluate(() => {
     const actors = [...document.querySelectorAll("#cast [data-shore-model]")];
     const stage = document.querySelector("#stage");
-    const results = window.exchangeTest = { gaps: 0, strikes: 0, walking: [] };
+    const results = window.exchangeTest = { gaps: 0, strikes: 0, walking: [], wine: [] };
     const pair = ["vale", "greek-guard"].map(id => actors.find(el => el.dataset.avatar === id));
     const gap = () => {
       const [a,b] = pair.map(el => el.getBoundingClientRect());
@@ -485,6 +487,20 @@ try {
       const kind = stage.dataset.shoreMeeting;
       if (kind && !results.walking.includes(kind) && gap() < apart * .8 &&
           pair.every(el => el.dataset.traversing)) results.walking.push(kind);
+      if (kind === "give") {
+        const wine = document.querySelectorAll('#cast .portrait-held-item[data-item="greek-wine-skin"]');
+        if (wine.length !== 1 || !wine[0].checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+          results.gaps++;
+        else {
+          const center = el => { const r = el.getBoundingClientRect(); return r.x + r.width/2; };
+          const [a,b] = pair.map(center);
+          const fraction = (center(wine[0]) - a) / (b - a);
+          const walking = pair.every(el => el.dataset.traversing);
+          const held = walking && fraction < .3 ? "vale" : walking && fraction > .7 ? "guard" :
+            !walking && Math.abs(fraction - .5) < .04 ? "contact" : null;
+          if (held && results.wine.at(-1) !== held) results.wine.push(held);
+        }
+      }
       requestAnimationFrame(sample);
     }
     stage.addEventListener("standoff", ({detail}) => {
@@ -500,16 +516,18 @@ try {
     await readyActionButton(gate, kind).waitFor();
     assert.equal(await gate.locator("[data-shore-meeting]").count(), 0);
     await readyActionButton(gate, kind).click();
-    if (["talk","threaten","attack"].includes(kind)) {
+    if (["talk","give","threaten","attack"].includes(kind)) {
       await gate.waitForSelector("[data-shore-meeting]");
       await gate.waitForSelector("[data-shore-meeting]", { state: "detached" });
     }
     await revealOpening(gate);
+    if (kind === "give")
+      assert.equal(await gate.locator('[data-shore-model="greek-guard"] .portrait-held-item').getAttribute("data-item"), wine);
   }
   assert.deepEqual(await gate.evaluate(() => window.exchangeTest),
-    { gaps: 0, strikes: 2, walking: ["talk", "fight"] });
+    { gaps: 0, strikes: 2, walking: ["talk", "give", "fight"], wine: ["vale", "contact", "guard"] });
   await gate.close();
-  console.log("Both actors approached for Talk and Fight, with four continuous 3D models.");
+  console.log("Both actors approached for Talk, Give and Fight. The Wine changed hands once at contact.");
 
   const battle = await scene();
   await battle.goto(url + "&shore=3d");

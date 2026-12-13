@@ -1,4 +1,5 @@
 import { combatCue, combatJoints, sampleJoints } from "./shore-combat.mjs";
+import { placement } from "./shore-route.mjs";
 
 const cast = { vale: "vale", moth: "pip", keeper: "keeper" };
 const greek = id => id.startsWith("greek-");
@@ -155,11 +156,23 @@ function portrait(stage, id, prop, ready, sceneGL) {
   }
 
   function grip(dx, y, h) {
-    const item = figure.querySelector(
+    const route = placement.get(figure);
+    const transfer = route?.transfer;
+    if (transfer && !transfer.giver) return;
+    const owner = transfer?.to ?? figure;
+    const item = owner.querySelector(
       '.portrait-held-item:not([data-item="lamp"])',
     );
     if (item) {
-      const left = 50 + (100 * dx * h) / Math.max(1, figure.clientWidth);
+      if (transfer) {
+        // The game already put the one prop on its new owner. Project the
+        // giver's moving grip into that portrait until their hands touch.
+        const from = route.screen, to = placement.get(owner)?.screen;
+        if (!to?.height || item.dataset.item !== transfer.item) return;
+        dx = (from.x - to.x + dx * from.height) / to.height;
+        y = 0.88 + (from.y - to.y + (y - 0.88) * from.height) / to.height;
+      }
+      const left = 50 + (100 * dx * (h ?? owner.clientHeight)) / Math.max(1, owner.clientWidth);
       item.style.setProperty("--grip-x", left.toFixed(1) + "%");
       item.style.setProperty("--grip-y", (100 * y).toFixed(1) + "%");
     }
@@ -353,8 +366,7 @@ function portrait(stage, id, prop, ready, sceneGL) {
     if (!pose) return null;
     if (figure.hasAttribute("data-shore-pending")) delete figure.dataset.shorePending;
     if (!figure.dataset.shoreModel) figure.dataset.shoreModel = id;
-    if (figure.querySelector('.portrait-held-item:not([data-item="lamp"])'))
-      grip(pose[0], pose[1], figure.clientHeight);
+    grip(pose[0], pose[1]);
     return pose[2];
   }
   return { update, dispose, step, refresh };

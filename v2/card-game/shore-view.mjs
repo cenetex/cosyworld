@@ -397,7 +397,8 @@ export function createShoreView({
     if (company && !walk && !reducedMotion.matches && state?.seed === world.run.seed && !moved) {
       const partner = conversationTarget(state, world, id, traveler);
       if (partner) encounter = meeting(visible, traveler, partner, "talk", performance.now());
-      else if (state.turn === world.turn || state.meeting?.kind === "fight") encounter = state.meeting;
+      else if (state.turn === world.turn || state.meeting?.turn === world.turn ||
+          state.meeting?.kind === "fight") encounter = state.meeting;
     }
     state = {
       id,
@@ -520,6 +521,16 @@ export function createShoreView({
   return {
     wide: (id, painting, overlay) => enabled && scenes.get(id)?.region.pack === "greek-drama" &&
       shorePlace({ id, painting, overlay }),
+    handoff({ actorId, targetId, itemId, turn }) {
+      if (!state?.company || walk || reducedMotion.matches) return false;
+      const to = state.actors.find(a => a.id === targetId)?.figure;
+      const prop = to?.querySelector('.portrait-held-item[data-covered="false"]');
+      if (prop?.dataset.item !== itemId) return false;
+      const cue = meeting(state.actors, actorId, targetId, "give", performance.now());
+      if (!cue) return false;
+      state.meeting = { ...cue, turn, itemId, to };
+      return true;
+    },
     render(next) {
       input = next;
       refresh();

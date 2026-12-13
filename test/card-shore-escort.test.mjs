@@ -3,6 +3,7 @@ import { ismeneOpening } from "../v2/shore/ismene.mjs";
 import { conversationTarget } from "../v2/card-game/shore-escort.mjs";
 import { advanceCompany, companyCast, meeting } from "../v2/card-game/shore-company.mjs";
 import { cardActions } from "../v2/card-game/cards.mjs";
+import { visibleGift } from "../v2/card-game/stage-gestures.mjs";
 import { decodeSave, encodeSave, play } from "../v2/card-game/world.mjs";
 import { witnessedChange } from "../v2/card-game/ismene-scene.mjs";
 import { backdrop, sceneStaging, visibleStageCast } from "../v2/card-game/scene.mjs";
@@ -105,6 +106,53 @@ it("moves both participants, holds the exchange and walks them back", () => {
   expect(close[3].restTurn).toBeLessThan(0);
   expect(frame(cue.back + cue.duration / 2)[3].walking).toBe(true);
   expect(frame(cue.back + cue.duration).map(a => a.point)).toEqual(initial.map(a => a.point));
+});
+
+it("hands the Wine over at contact, then releases the grip before walking back", () => {
+  const guard = "greek-guard";
+  const { state, frame } = castAt("greek-gate", ["vale", "greek-antigone", maiden, guard]);
+  const home = frame(0);
+  const cue = state.meeting = {
+    ...meeting(state.actors, "vale", guard, "give", 0),
+    itemId: "greek-wine-skin", to: state.actors[3].figure,
+  };
+  const approaching = frame(cue.duration / 2);
+  expect(approaching[0].transfer).toMatchObject({ giver: true, item: cue.itemId, to: cue.to });
+  expect(approaching[3].transfer.giver).toBe(false);
+  for (const i of [0,3]) expect(approaching[i].walking).toBe(true);
+  for (const time of [1050, 1250]) {
+    const pose = frame(cue.duration + time);
+    const { x,y,z } = pose[0].reach;
+    for (const i of [0,3]) {
+      expect(pose[i].walking).toBe(false);
+      expect(pose[i].reach).toMatchObject({ x,y,z, weight: 1 });
+      expect(Boolean(pose[i].transfer)).toBe(time < 1150);
+    }
+    expect(pose.every(a => a.presence === 1)).toBe(true);
+  }
+  const back = frame(cue.back + cue.duration / 2);
+  for (const i of [0,3]) {
+    expect(back[i].walking).toBe(true);
+    expect(back[i].reach).toBeUndefined();
+    expect(back[i].transfer).toBeUndefined();
+  }
+  expect(frame(cue.back + cue.duration).map(a => a.point)).toEqual(home.map(a => a.point));
+});
+
+it("plays a single witnessed Give at the gate, excluding a refusal and a trade for the same Wine", () => {
+  const before = ismeneOpening(true), wine = "greek-wine-skin", guard = "greek-guard";
+  const previous = { place: "greek-gate", viewer: "vale", turn: before.turn,
+    seed: before.run.seed, seq: before.eventSeq };
+  const give = to => play(before, cardActions(before, [wine, to]).actions[0]).state;
+  const cue = (world, prev = previous) => visibleGift(world, prev, previous.place, "vale", () => false);
+  const gift = give(guard);
+  expect(cue(gift)).toMatchObject({ actorId: "vale", targetId: guard, itemId: wine });
+  expect(cue(gift, { ...previous, turn: gift.turn })).toBeUndefined();
+  const refused = give("greek-antigone"), traded = give("greek-guards-spear");
+  expect(refused.items[wine].holder).toBe("vale");
+  expect(traded.items[wine].holder).toBe(guard);
+  expect(cue(refused)).toBeUndefined();
+  expect(cue(traded)).toBeUndefined();
 });
 
 it("cues only a newly committed, witnessed Talk with its actual target", () => {

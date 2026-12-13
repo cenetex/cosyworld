@@ -496,7 +496,7 @@ export function createStageView({
       stageOf(world, placeHere()).focus,
       staging.paintedResident,
     );
-    finishGesture?.();
+    finishGesture?.(shore.handoff);
     const painted = Boolean(scene.daylight) && !upgrade;
     renderStageLight(stage, {
       turn: sceneLightTurn(scene.locationId, sleepLight.turn),

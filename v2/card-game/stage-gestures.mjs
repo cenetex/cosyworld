@@ -138,8 +138,9 @@ export function createStageGestures(cast, reducedMotion, closed) {
     if (previous.turn !== world.turn) stop();
     const gift = visibleGift(world, previous, place, viewer, closed);
     const from = gift && grip(participant(cast, gift.actorId), gift.itemId);
-    return () => {
+    return (handoff) => {
       if (moving && (!moving.prop.isConnected || moving.prop.dataset.item !== moving.item)) stop();
+      if (gift && handoff?.(gift)) return;
       if (from) {
         const giver = participant(cast, gift.actorId);
         const receiver = participant(cast, gift.targetId);

@@ -271,6 +271,13 @@ export async function createPortrait(gl, id, bytes, prop) {
   ) {
     const route = placement.get(figure);
     if (figure && (!route || route.presence === 0)) return null;
+    const transfer = route?.transfer;
+    if (transfer) {
+      carrying = transfer.giver;
+      lamp = carrying && transfer.item === "lamp";
+      lit = lamp && transfer.to.querySelector(".portrait-held-item")?.dataset.lit === "true";
+      name = carrying ? "Idle" : "Ground Idle";
+    }
     if (Number.isFinite(route?.restTurn)) turn = route.restTurn;
     const strength = route?.stride ?? 0;
     const seconds = Math.min(0.12, Math.max(0, (now - lastTime) / 1000));
@@ -310,7 +317,17 @@ export async function createPortrait(gl, id, bytes, prop) {
 
     const [rayX, rayY, rayZ] = route?.ray ?? [0, -0.058, 0];
 
-    const grip = model.pose(time, name, prior, mix, acting);
+    let reach;
+    if (route?.reach) {
+      const { x, y, z, weight, hold } = route.reach;
+      const angle = turn - route.yaw, c = Math.cos(angle), s = Math.sin(angle);
+      const dx = x - route.point.x, dz = z - route.point.z;
+      reach = { weight, target: [dx*c - dz*s, y - route.point.y, dz*c + dx*s] };
+      name = "Idle";
+      prior = { name: "Ground Idle", time };
+      mix = hold;
+    }
+    const grip = model.pose(time, name, prior, mix, acting, reach);
     const c = Math.cos(turn),
       s = Math.sin(turn);
     const ratio = route ? 1 : gl.drawingBufferWidth / gl.drawingBufferHeight;

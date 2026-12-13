@@ -54,7 +54,9 @@ The Earth Door, expeditions and rescues follow the usual game rules.
 
 [Open the City Gate](http://127.0.0.1:4186/shore.html?region=gate) to start
 a separate save after the first four escort plays. Select the guard and
-play **Talk**. To try combat on this save, give the guard the Wine. Choose
+play **Talk**. Select Wine and the guard, then play **Give**. Vale carries
+the Wine over. Both hands meet at the handle and the guard takes it back
+to his post. To try combat, choose
 the Wine and play **Ask**, then choose it again and play **Threaten**.
 Select the guard and play **Strike**. Add `&take=2` for another practice table.
 
@@ -268,6 +270,11 @@ for the final approach. It also reviews an earlier line at the gate.
   from the same pair keeps both in reach. Bystanders step aside and return.
   The hand tucks away during the approach. Reviewing dialogue keeps the
   current cast in place. Reduced motion skips the approach.
+- **Gifts.** The stage checks for an accepted, witnessed Give and confirms
+  custody before starting the walk. The new owner already has the item in
+  the save. For two live Theban rigs, keep its single visible prop at the
+  giver's grip until both arms reach the same spot. The receiving hand
+  carries it from there. Other stages keep their existing gestures.
 - **Identity changes.** The save and action log can already name Tiresias
   while the two departing models still walk to the court. Keep their street
   positions for the approach. Allow the court a frame to replace the cast

@@ -78,7 +78,7 @@ export function companyCast(
   return cast;
 }
 
-// A conversation and a combat exchange use the same approach. Turning a
+// Talk, Give and Fight use the same approach. Turning a
 // card or re-rendering the same turn cannot start another walk.
 export function meeting(actors, first, second, kind, start, speed = 1) {
   const pair = [first, second].map((id) =>
@@ -105,7 +105,7 @@ export function meeting(actors, first, second, kind, start, speed = 1) {
     start,
     duration,
     kind,
-    back: kind === "talk" ? end + 1750 : Infinity,
+    back: kind === "fight" ? Infinity : end + (kind === "give" ? 2250 : 1750),
   };
 }
 
@@ -124,6 +124,23 @@ function walk(from, to, u, returning = false) {
   };
 }
 
+function offer(pose, cue, elapsed, giver, middle) {
+  // Both palms hold the same spot from 950 to 1350 ms. Change carriers
+  // during this pause, before either person draws their arm back.
+  if (elapsed < 1150)
+    pose.transfer = { giver, item: cue.itemId, to: cue.to };
+  if (elapsed <= 0 || elapsed >= 2250) return;
+  const lift = smooth((elapsed - (giver ? 50 : 370)) / 580);
+  const lower = smooth((elapsed - (giver ? 1350 : 1560)) / 560);
+  pose.reach = {
+    x: middle.x,
+    y: middle.y + 1.21,
+    z: pose.point.z + 0.045,
+    weight: lift * (1 - lower),
+    hold: giver ? 1 - smooth((elapsed - 1650) / 540) : smooth(elapsed / 480),
+  };
+}
+
 function gather(actors, homes, cue, now, close) {
   const a = homes.get(cue.first),
     b = homes.get(cue.second);
@@ -135,7 +152,8 @@ function gather(actors, homes, cue, now, close) {
     Math.min(1, (now - (back ? cue.back : cue.start)) / cue.duration),
   );
   const middle = at(a, b, 0.5);
-  const gap = Math.min(Math.abs(a.x - b.x) * 0.79, combat ? 0.87 : 1.02);
+  const gift = cue.kind === "give";
+  const gap = gift ? 0.94 : Math.min(Math.abs(a.x - b.x) * 0.79, combat ? 0.87 : 1.02);
   const poses = new Map();
   for (const { id } of actors) {
     const home = homes.get(id);
@@ -161,6 +179,8 @@ function gather(actors, homes, cue, now, close) {
     if (partner) {
       // The packed idle poses have a slight rightward gaze.
       pose.restTurn = -side * (combat ? 1.43 : 1.32) - 0.38;
+      if (gift && !back)
+        offer(pose, cue, now - cue.start - cue.duration, id === cue.first, middle);
       const hit = cue.strike;
       if (hit && u === 1 && !back) {
         const elapsed = (now - hit.start) / hit.scale;
@@ -264,6 +284,11 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       ray: foot.ray,
       yaw: foot.yaw,
       projection: foot.projection,
+      reach: pose?.reach,
+      transfer: pose?.transfer,
+      screen: pose?.transfer && {
+        x: foot.left, y: foot.top, height: foot.pixels * metres / 0.815,
+      },
       walking,
       stride: pose?.stride ?? 0,
       pivot: pose?.pivot ?? 0,
@@ -275,6 +300,8 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     });
     if (walking) figure.dataset.traversing = id;
     else delete figure.dataset.traversing;
+    if (pose?.transfer?.giver) figure.dataset.offering = id;
+    else delete figure.dataset.offering;
     if (figure.dataset.grounded !== id) figure.dataset.grounded = id;
     const style = figure.style;
     style.setProperty(
