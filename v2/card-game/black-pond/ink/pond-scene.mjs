@@ -6,7 +6,7 @@ import {
   mark,
   stillLife,
 } from "./pond-camera.mjs";
-import { landscape, objectMesh } from "./pond-world.mjs";
+import { geometry, landscape, objectMesh } from "./pond-world.mjs";
 import { painter } from "./pond-paint.mjs";
 
 export function pondRoom(
@@ -18,7 +18,7 @@ export function pondRoom(
   if (!gl) throw new Error("Pond needs WebGL 2");
   surface.addEventListener("webglcontextlost", lost, { once: true });
   const paint = painter(gl);
-  let shore;
+  let shore, locationKey;
   const plate = display ? document.createElement("canvas") : null;
   let lastFrame;
   const models = new Map(),
@@ -27,12 +27,23 @@ export function pondRoom(
     const key = id + Number(solo);
     if (!models.has(key)) {
       const mesh = objectMesh(id, solo);
+      if (models.size >= 16) {
+        const oldest = models.keys().next().value;
+        models.get(oldest).dispose();
+        models.delete(oldest);
+      }
       models.set(key, { ...paint.mount(mesh), grip: mesh.grip });
     }
     return models.get(key);
   }
-  function draw(ctx, camera, { mirror = true, inspect, ...style }) {
-    shore ??= paint.mount(landscape(seed, station, display, back));
+  function draw(ctx, camera, { mirror = true, inspect, set, key, build, ...style }) {
+    if (!shore || locationKey !== key) {
+      const mesh = geometry();
+      if (build) build(mesh, set);
+      shore?.dispose();
+      shore = paint.mount(build ? mesh.pack() : landscape(seed, station, display, back));
+      locationKey = key;
+    }
     const parts = [shore];
     if (mirror) parts.push(part("glass"));
     if (display) parts.push(part("cloth"), part("oil"));

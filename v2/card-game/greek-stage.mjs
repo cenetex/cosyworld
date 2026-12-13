@@ -73,7 +73,7 @@ export function greekStage(stage, reduced, setInk) {
   setInk(enabled);
   sync();
   return (entries, scene) => {
-    place = scene.obscured || scene.reviewing ? null : scene.pond;
+    place = scene.obscured || scene.reviewing ? null : scene.landscape;
     current = entries
       .filter(({ actor, state }) => {
         return stageModelAllowed(actor, portraitFor(actor), {

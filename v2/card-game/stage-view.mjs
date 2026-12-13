@@ -531,7 +531,13 @@ export function createStageView({
     });
     showGreekCast(models.filter(({ actor }) => !shore.owns(actor.id)), {
       locationId: scene.locationId, pack,
-      pond: ["pond", "station", "behind-station"].includes(id) && !upgrade && !scene.overlay ? {
+      landscape: region === "greek" || region === "void" ? {
+        id, region, painting, night, seed: view.run?.seed ?? 143,
+        scenery: view.elysiumCoordinates?.[id]?.scenery,
+        travel: shore.active(),
+        itemsOnly: Boolean(upgrade || scene.overlay || shore.active() ||
+          staging.paintedResident || /jocasta-rooms-(buried|shrouded|hanging)|polynices-hollow/.test(painting)),
+      } : ["pond", "station", "behind-station"].includes(id) && !upgrade && !scene.overlay ? {
         travel: shore.active(),
         itemsOnly: id !== "pond" || painting !== "./assets/pond.png" || shore.active(),
         seed: view.run?.seed ?? 143,

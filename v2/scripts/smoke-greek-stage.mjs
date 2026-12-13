@@ -448,6 +448,42 @@ async function run(page, origin, mode) {
       }
     }
   }
+  if (mode === "porch" || mode === "void") {
+    const target = mode === "porch" ? "greek-academy" : "elysium-void-003";
+    const plate = at.canvases.find(c => c.visible && c.data.inkPlace === place);
+    assert(Number(plate?.data.scenePaths) > 100, "missing ink landscape at " + place);
+    if (mode === "void") {
+      const stone = page.locator('#floor-items [data-item="elysium-ring-outer"]');
+      await stone.locator("canvas[data-ink-prop]").waitFor({ state: "visible" });
+      assert.equal(await stone.locator("img").first().evaluate(el => getComputedStyle(el).opacity), "0");
+    }
+    await page.evaluate((target) => {
+      const cameras = new Set();
+      const tracker = new MutationObserver(() => {
+        const stage = document.querySelector("[data-ink-place]");
+        if (stage?.dataset.inkPlace === target) cameras.add(stage.dataset.camera);
+      });
+      tracker.observe(document.querySelector("#stage"), {
+        subtree: true, attributes: true, attributeFilter: ["data-camera", "data-ink-place"],
+      });
+      window.finishMove = () => {
+        tracker.disconnect();
+        return [...cameras];
+      };
+    }, target);
+    await page.keyboard.press("Escape");
+    await selectCard(page, target, { touch: width < 700 });
+    await readyActionButton(page, "move").first().click();
+    await page.locator('[data-ink-place="' + target + '"]').waitFor({ state: "visible" });
+    await settle(page);
+    const next = await inspect(page, target);
+    assert.equal(next.turn, world.turn + 1);
+    assert.equal(next.place, target);
+    const cameras = await page.evaluate(() => window.finishMove());
+    if (env.MOTION === "1") assert(cameras.length >= 2, "the camera must move");
+    else assert.equal(cameras.length, 1, "reduced motion should cut directly");
+    assert.equal(next.canvases.filter(c => c.visible && c.data.inkPlace).length, 1);
+  }
   if (gate) {
     const target = "greek-courtyard";
     assert(
