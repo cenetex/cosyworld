@@ -76,7 +76,7 @@ async function surface(gl, bytes, image) {
   return texture;
 }
 
-export async function shoreRig(gl, buffer) {
+export async function shoreRig(gl, buffer, visitPart) {
   const length = new DataView(buffer).getUint32(12, true);
   const data = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, length)));
   const { nodes, meshes, images, accessors, bufferViews } = data;
@@ -97,6 +97,12 @@ export async function shoreRig(gl, buffer) {
   const mesh = nodes.findIndex(node => node.mesh === 0);
   const world = nodes.map(() => new Float32Array(16));
   const morphs = [];
+  const buffers = [];
+  function allocate() {
+    const buffer = gl.createBuffer();
+    buffers.push(buffer);
+    return buffer;
+  }
 
   function animateBuffer(gpu, index, name, targets) {
     const base = floats(index);
@@ -136,7 +142,7 @@ export async function shoreRig(gl, buffer) {
     attributes.forEach((name, location) => {
       const index = part.attributes[name];
       if (index === undefined) return;
-      const acc = accessors[index], gpu = gl.createBuffer();
+      const acc = accessors[index], gpu = allocate();
       const morph = part.targets && location < 2;
       gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
       gl.bufferData(gl.ARRAY_BUFFER, bytes(acc), morph ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
@@ -145,9 +151,20 @@ export async function shoreRig(gl, buffer) {
       if (morph) animateBuffer(gpu, index, name, part.targets);
     });
     const indices = accessors[part.indices];
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, allocate());
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, bytes(indices), gl.STATIC_DRAW);
     gl.bindVertexArray(null);
+    if (visitPart) {
+      const a = part.attributes;
+      visitPart(part.material, vao, {
+        positions: floats(a.POSITION),
+        normals: floats(a.NORMAL),
+        colors: floats(a.COLOR_0),
+        joints: bytes(accessors[a.JOINTS_0]),
+        names: joints.map(i => nodes[i].name),
+        indices: new Uint16Array(buffer, offset(indices), indices.count),
+      });
+    }
     return { vao, material: part.material, indices };
   });
 
@@ -219,5 +236,10 @@ export async function shoreRig(gl, buffer) {
       return position;
     }];
   });
-  return { skin, clips, pose, draw, soles };
+  function dispose() {
+    for (const b of buffers) gl.deleteBuffer(b);
+    for (const { vao } of parts) gl.deleteVertexArray(vao);
+    gl.deleteTexture(texture);
+  }
+  return { skin, clips, pose, draw, soles, dispose };
 }

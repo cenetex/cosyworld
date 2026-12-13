@@ -523,12 +523,15 @@ main:has(#studio:not([hidden])) h1 {
   color: var(--gold);
 }
 #groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 4px;
   border-bottom: 1px solid #dfcec13b;
   justify-content: space-between;
 }
 #groups button {
   color: var(--soft);
-  font-size: 13px;
+  font-size: 12px;
   border-radius: 0;
   border-bottom: 2px solid transparent;
   flex: auto;

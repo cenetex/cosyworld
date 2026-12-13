@@ -25,12 +25,14 @@ for name in (
     "light.mjs", "paint.mjs", "weave.mjs", "cloth.mjs", "cloth-compute.mjs",
 ):
     FILES["/black-pond/" + name] = SCENE / name
-STAGE = GAME / "assets/greek-stage"
-FILES["/greek-models.mjs"] = GAME / "greek-models.mjs"
-FILES["/assets/greek-stage/cast.json"] = STAGE / "cast.json"
-for key in json.loads((STAGE / "cast.json").read_text())["sizes"]:
-    FILES[f"/assets/greek-stage/{key}.bin"] = STAGE / f"{key}.bin"
-TYPES = {".bin": "application/octet-stream", ".mjs": "text/javascript", ".json": "application/json", ".css": "text/css"}
+for name in ("greek-models", "void-models", "shore-rig", "shore-combat"):
+    FILES[f"/{name}.mjs"] = GAME / f"{name}.mjs"
+for stage in ("greek-stage", "void-stage"):
+    folder = GAME / "assets" / stage
+    FILES[f"/assets/{stage}/cast.json"] = folder / "cast.json"
+    for key in json.loads((folder / "cast.json").read_text())["sizes"]:
+        FILES[f"/assets/{stage}/{key}.bin"] = folder / f"{key}.bin"
+TYPES = {".png": "image/png", ".bin": "application/octet-stream", ".mjs": "text/javascript", ".json": "application/json", ".css": "text/css"}
 MODEL = "model/gltf-binary"
 GUEST = re.compile(r"/assets/black-pond/(guest-(?:0|[1-9][0-9]{0,3}))\.glb")
 STUDIO = "/black-pond/travellers.html"
@@ -49,7 +51,8 @@ def ink_files(game):
         and item.is_file() and not item.is_symlink()
     }
     for name in (
-        "black-pond/ink-cast.json",
+        "black-pond/ink-cast.json", "black-pond/cast/pip.glb", "black-pond/cast/keeper.glb",
+        "moth.png", "keeper.png",
         "optimized/stage/png/pond.webp",
         "greek-drama/academy-porch.webp",
         "greek-drama/academy-porch-night.webp",

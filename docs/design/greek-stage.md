@@ -8,7 +8,7 @@ Greek Drama has 110 roles and 106 distinct appearances on the [traveller rig](pr
 
 Run `npm run play:cards` and open [Greek Drama](http://127.0.0.1:4177/card-game/black-pond/travellers.html?cast=greek). Choose a role or step through the cast. **Wardrobe** lists the [pieces and their rarity](procedural-travellers.md#wardrobe-rarity). **Portrait** moves in, **Group** stages four neighbours in cast order, and **Compare** shows the original and painted versions of the same movement. Drag to turn and tilt. **Direct** controls expression, moonlight and breeze.
 
-The game starts with illustrations. In **Settings → Play → Greek cast**, choose **Use 3D Greek cast**. The setting stays in local browser storage and has no effect on turns or saves. Visit the Wine-Dark Harbor or the Theban City Gate in Greek Drama.
+The game defaults to the animated cast for ordinary visible poses. Use **Settings → Play → Stage cast** to switch between animated and illustrated characters. The setting stays in local browser storage and has no effect on turns or saves. Visit the Wine-Dark Harbor or the Theban City Gate in Greek Drama.
 
 ![Vale, Myrto and the Bard at the Wine-Dark Harbor in a local game](assets/travellers/greek-harbor.jpg)
 

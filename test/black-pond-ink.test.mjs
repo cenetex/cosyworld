@@ -36,6 +36,18 @@ import {
 import { passage, stranded } from "../v2/card-game/black-pond/route.mjs";
 import { follow } from "../v2/card-game/black-pond/ink/painting.mjs";
 
+it("opens the same Void and spirit rigs from the studio links", () => {
+  expect(member(...selection("?actor=clockface")).id).toBe("keeper");
+  expect(member(...selection("?actor=moth")).spirit).toBe("pip");
+  expect(count("spirits")).toBe(2);
+  for (const id of ["pip", "clockface"])
+    expect(wardrobe(member(...selection("?actor=" + id)))).toEqual([]);
+  expect(count("void")).toBe(79);
+  const role = member(...selection("?actor=elysium-claude"));
+  expect(role.id).toBe("elysium-claude");
+  expect(role.face).toEqual(guest(role.seed).face);
+});
+
 it("replays both answers on the porch without moving the Pond Lamp", () => {
   const pond = start(),
     s = start(true);

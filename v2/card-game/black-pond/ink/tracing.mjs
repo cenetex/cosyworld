@@ -125,13 +125,15 @@ function pipeline(gl, source) {
   const pixel = uniform("stepUV"),
     finish = uniform("finish"),
     pressure = uniform("width");
-  return (w, h, mode, weight = 1) => {
+  const pass = (w, h, mode, weight = 1) => {
     gl.useProgram(p);
     gl.uniform2f(pixel, 1 / w, 1 / h);
     gl.uniform1i(finish, mode);
     gl.uniform1f(pressure, weight * Math.min(1.35, Math.max(0.75, h / 980)));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
+  pass.dispose = () => gl.deleteProgram(p);
+  return pass;
 }
 
 export function tracer(gl) {
@@ -144,15 +146,18 @@ export function tracer(gl) {
   let w = 0,
     h = 0;
   function fit(width, height) {
-    if (w === width && h === height) return;
-    w = gl.canvas.width = width;
-    h = gl.canvas.height = height;
-    gl.viewport(0, 0, w, h);
+    if (gl.canvas.width !== width) gl.canvas.width = width;
+    if (gl.canvas.height !== height) gl.canvas.height = height;
+    gl.viewport(0, 0, width, height);
+    const resize = w !== width || h !== height;
+    w = width;
+    h = height;
     for (const [i, t] of layers.entries()) {
-      const z = i === 1;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, i === 2 ? lines : surface);
       gl.activeTexture(gl.TEXTURE4 + i);
       gl.bindTexture(gl.TEXTURE_2D, t);
+      if (!resize) continue;
+      const z = i === 1;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, i === 2 ? lines : surface);
       gl.texParameteri(
         gl.TEXTURE_2D,
         gl.TEXTURE_MIN_FILTER,
@@ -191,6 +196,13 @@ export function tracer(gl) {
     }
   }
   return {
+    dispose() {
+      field.dispose();
+      brush.dispose();
+      for (const layer of layers) gl.deleteTexture(layer);
+      gl.deleteFramebuffer(surface);
+      gl.deleteFramebuffer(lines);
+    },
     begin(width, height) {
       fit(width, height);
       gl.bindFramebuffer(gl.FRAMEBUFFER, surface);

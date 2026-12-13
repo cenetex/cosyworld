@@ -90,11 +90,12 @@ Palettes offer all five tiers. Embroidery has a separate 66% chance to appear. A
 
 A local build of `shore` residents 0–9,999 produced 10,000 distinct recipes, 26,258–39,256 triangles and at most 27 joints per model. Counting only cut, hairstyle and variant, hair finish, weave, jewel, four clothing colours and details yielded 8,126 combinations, up from 5,982 in version 3. This measures styling choices. Two recipes can still look alike at card scale.
 
-To extend the catalogue, add the tier and optional display name in `finery.py`, fit the geometry in [lock_finish.py](../../v2/scripts/travellers/lock_finish.py), [weaves.py](../../v2/scripts/travellers/weaves.py) or [regalia.py](../../v2/scripts/travellers/regalia.py), and check compatibility before sampling. Preserve existing versioned choices. Bake the three outputs together after a catalogue change.
+To extend the catalogue, add the tier and optional display name in `finery.py`, fit the geometry in [lock_finish.py](../../v2/scripts/travellers/lock_finish.py), [weaves.py](../../v2/scripts/travellers/weaves.py) or [regalia.py](../../v2/scripts/travellers/regalia.py), and check compatibility before sampling. Preserve existing versioned choices. Bake the four outputs together after a catalogue change. The 79 Void residents keep their assigned shore IDs and use the same version 4 recipes as the ink studio.
 
 ```sh
 python3 -B v2/scripts/travellers/build.py
 python3 -B v2/scripts/travellers/greek_pack.py
+python3 -B v2/scripts/travellers/void_pack.py
 python3 -B v2/scripts/travellers/ink_cast.py
 python3 -B v2/scripts/travellers/ink_cast.py --check
 ```

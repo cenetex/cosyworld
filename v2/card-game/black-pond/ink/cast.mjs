@@ -1,5 +1,7 @@
 import data from "../../assets/black-pond/ink-cast.json" with { type: "json" };
 
+import voidCast from "../../assets/void-stage/cast.json" with { type: "json" };
+
 const { fields, data: packed } = data.residents;
 const stride = fields.reduce((n, [, , width]) => n + width, 0);
 let raw;
@@ -44,12 +46,13 @@ export function guest(index) {
     let value = raw.charCodeAt(offset++);
     if (bytes === 2) value += 256 * raw.charCodeAt(offset++);
     if (name.length === 1) model.face[Number(name)] = options[value];
-    else model[name] = options[value];
+    else if (options[value] !== null) model[name] = options[value];
   }
   return model;
 }
 
 export function wardrobe(actor) {
+  if (actor.spirit) return [];
   if (actor.id === "vale") return data.vale;
   const selected = [];
   for (const [slot, items] of Object.entries(data.catalogue)) {
@@ -59,31 +62,46 @@ export function wardrobe(actor) {
   return selected;
 }
 
+const spirits = [
+  { id: "moth", name: "Pip", title: "The moth", spirit: "pip" },
+  { id: "keeper", name: "Keeper", title: "Clockface", spirit: "keeper" },
+];
+const residents = Object.entries(voidCast.actors).map(([id, { seed }]) => ({
+  id,
+  seed,
+  name: id
+    .slice(8)
+    .split("-")
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join(" "),
+  title: "The Void · Resident " + seed,
+}));
+export const collections = { pond, greek, void: residents, spirits };
+
 export function member(group, index) {
   if (group === "shore") return guest(index);
-  return (group === "greek" ? greek : pond)[index];
+  const actor = collections[group][index];
+  if (group === "void") return { ...guest(actor.seed), ...actor, void: true };
+  return actor;
 }
 
 export function count(group) {
-  return group === "shore"
-    ? population
-    : group === "greek"
-      ? greek.length
-      : pond.length;
+  return group === "shore" ? population : collections[group].length;
 }
 
 export function selection(search) {
   const params = new URLSearchParams(search);
-  const id = params.get("actor");
+  const alias = params.get("actor");
+  const id =
+    alias === "pip" ? "moth" : alias === "clockface" ? "keeper" : alias;
   const seed = params.get("resident") ?? id?.match(/^guest-(\d{1,4})$/)?.[1];
   if (seed && /^\d{1,4}$/.test(seed)) return ["shore", Number(seed)];
-  for (const [group, actors] of [
-    ["pond", pond],
-    ["greek", greek],
-  ]) {
+  for (const [group, actors] of Object.entries(collections)) {
     const index = actors.findIndex((a) => a.id === id);
     if (index !== -1) return [group, index];
   }
+  if (params.get("cast") === "void" || params.get("cast") === "spirits")
+    return [params.get("cast"), 0];
   if (params.get("cast") === "greek") return ["greek", 3];
   if (params.get("cast") === "shore") return ["shore", 242];
   return ["pond", 0];
