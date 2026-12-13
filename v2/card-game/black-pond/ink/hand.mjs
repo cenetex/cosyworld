@@ -15,7 +15,7 @@ function finger(ctx, i, open, skin, shadow) {
   ctx.translate(x, y);
   const r = 10 + (i === 0 ? -1 : 1);
   const curl = 1 - open;
-  const tilt = open * 0.26 + (0.2 - 0.05 * i) * curl;
+  const tilt = open * (0.12 + i * 0.115) + (0.2 - 0.05 * i) * curl;
   ctx.rotate(-tilt);
   const t1 = (0.86 - 0.115 * i) * curl - 0.06;
   const t2 = (2.47 - 0.1 * i) * curl + 0.23;
@@ -38,7 +38,7 @@ function finger(ctx, i, open, skin, shadow) {
     ctx.stroke();
   }
   contour("#411f2b", 2 * r + 2.8, true);
-  contour(skin, 2 * r, false);
+  contour(ctx.pencil ? "#f4e9d3" : skin, 2 * r, false);
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(r - 1, a - 6);
@@ -47,7 +47,7 @@ function finger(ctx, i, open, skin, shadow) {
   ctx.lineTo(x2 - 4, y2 + 4);
   ctx.lineTo(x1 - 3, y1 + 4);
   ctx.lineTo(1, a);
-  ctx.fillStyle = shadow;
+  ctx.fillStyle = ctx.pencil ? "#b6a6a1" : shadow;
   ctx.fill();
   ctx.restore();
   cubic(
@@ -125,8 +125,8 @@ export function hand(ctx, frame) {
   const y = 59 + 50 * lower;
   const open = smooth(release / 0.39);
   const pull = smooth((release - 0.23) / 0.77);
-  const across = -335 * pull - 22 * open;
-  const up = -207 * pull - 48 * open;
+  const across = -335 * pull - 15 * open;
+  const up = -207 * pull - 64 * open;
   const skin = glow > 0.4 ? "#eda370" : "#b58c92",
     shadow = glow > 0.4 ? "#af5440" : "#774e68";
   const place = () => {
@@ -154,13 +154,21 @@ export function hand(ctx, frame) {
     ctx,
     "M-173 -108 Q-130 -111 -75 -85 L-26 -74 Q8 -70 34 -48 L45 -32 23 -19 -22 -8 Q-45 -9 -69 -23 L-121 -51 -192 -63Z",
     skin,
-    "#462235",
+    null,
     1.8,
   );
   ink(
     ctx,
     "M-176 -74 Q-104 -56 -71 -34 L-46 -38 -52 -17 Q-69 -19 -103 -42 L-185 -62Z",
     shadow,
+  );
+  cubic(
+    ctx,
+    "#542633",
+    [-173, -108, 0],
+    [-126, -108, 2],
+    [-48, -69, 1.1],
+    [-25, -74, 0],
   );
   for (let i = 3; i >= 0; i--)
     finger(ctx, i, smooth(open * 1.42 - i * 0.14), skin, shadow);

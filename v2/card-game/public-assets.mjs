@@ -27,6 +27,10 @@ import { pipFrameAssets } from "./pip-paperdoll.mjs";
 import { CHIME_FILES } from "./card-sfx.mjs";
 
 const files = [
+  "black-pond/ink/index.html", "black-pond/ink/scene.css", "black-pond/ink/play.mjs",
+  "black-pond/ink/brush.mjs", "black-pond/ink/painting.mjs", "black-pond/ink/shore.mjs",
+  "black-pond/ink/portrait.mjs", "black-pond/ink/figure.mjs", "black-pond/ink/pose.mjs",
+  "black-pond/ink/hand.mjs", "black-pond/ink/lamp.mjs",
   "black-pond/index.html", "black-pond/pond.css", "black-pond/pond.mjs",
   "black-pond/light.mjs", "black-pond/route.mjs", "black-pond/sequence.mjs", "black-pond/vale.mjs",
   "assets/black-pond/vale.glb",

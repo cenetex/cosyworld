@@ -2,6 +2,18 @@
 // another layer hides part of the mark. No screen-space noise or frame seed.
 export function ink(ctx, d, fill, stroke, width = 1) {
   const path = typeof d === "string" ? new Path2D(d) : d;
+  if (ctx.pencil) {
+    // Let the paper mask previously drawn features at a filled silhouette.
+    // Keep a light construction line for shadow shapes and uninked folds.
+    if (fill) {
+      ctx.fillStyle = stroke ? "#f6edd9" : "#90796921";
+      ctx.fill(path);
+    }
+    ctx.strokeStyle = stroke ? "#433044" : "#66566675";
+    ctx.lineWidth = stroke ? Math.min(2.3, width) : 0.65;
+    ctx.stroke(path);
+    return;
+  }
   if (fill) {
     ctx.fillStyle = fill;
     ctx.fill(path);
@@ -34,7 +46,8 @@ export function trace(ctx, points, color) {
     }
   }
   ribbon.closePath();
-  ink(ctx, ribbon, color);
+  ctx.fillStyle = ctx.pencil ? "#443449c7" : color;
+  ctx.fill(ribbon);
 }
 
 export function cubic(ctx, color, a, b, c, d, steps = 20) {

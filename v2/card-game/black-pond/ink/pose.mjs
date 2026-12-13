@@ -21,6 +21,7 @@ export function start() {
     glow: 1,
     playing: false,
     camera: "auto",
+    pencil: false,
     cross: 0,
   };
 }
@@ -29,7 +30,8 @@ export function seek(s, p) {
   if (s.cross || !present(s)) return;
   s.p = Math.min(1, Math.max(p, 0));
   const grounded = s.world.lamp !== "hand";
-  if (grounded !== s.p >= groundCue) s.world = act(s.world, "carry");
+  const onBank = s.p >= groundCue;
+  if (grounded !== onBank) s.world = act(s.world, "carry");
   if (s.p === 0 || s.p === 1) {
     s.playing = false;
     s.target = s.p;
@@ -57,7 +59,7 @@ export function command(s, key, reduced = false) {
   }
   if (key === "flame") s.world = act(s.world, "flame");
   if (key === "cross" && !s.playing && (s.p === 1 || s.p === 0)) {
-    if (stranded(s.world)) Object.assign(s, start());
+    if (stranded(s.world)) Object.assign(s, start(), { pencil: s.pencil });
     else if (passage(s.world)) {
       s.camera = "auto";
       if (reduced) s.world = act(s.world, "cross");

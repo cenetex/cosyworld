@@ -1,7 +1,7 @@
 import { ink, cubic } from "./brush.mjs";
 
 export function pool(ctx, x, y, rx, ry, color, strength = 1) {
-  if (strength <= 0) return;
+  if (ctx.pencil || strength <= 0) return;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(rx, ry);
@@ -90,7 +90,7 @@ export function lamp(ctx, x, y, height, { time, glow }) {
   ["#fff8be", "#ffca4c", "#df7428", "#723527"].forEach((c, i) =>
     amber.addColorStop(i / 3, c),
   );
-  ctx.fillStyle = amber;
+  ctx.fillStyle = ctx.pencil ? "#ece2d1" : amber;
   ctx.fillRect(-70, 120, 140, 160);
   pool(ctx, 0, 213, 47, 62, "#fffbc2");
   ctx.save();

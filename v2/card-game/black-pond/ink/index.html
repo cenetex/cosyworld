@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Black Pond · CosyWorld</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./scene.css" />
+  </head>
+  <body>
+    <main>
+      <canvas aria-label="Vale and the Lamp at Black Pond"></canvas>
+      <header>
+        <div>
+          <small
+            ><svg viewBox="0 0 24 24">
+              <path
+                d="M12 0 Q13 11 22 12 Q13 13 12 24 Q11 13 2 12 Q11 11 12 0Z"
+                fill="currentColor"
+              /></svg
+            >CosyWorld</small
+          >
+          <h1>Black Pond</h1>
+        </div>
+        <div id="tools">
+          <button
+            id="pencil"
+            aria-pressed="false"
+            aria-label="Pencil study"
+            title="Pencil study"
+          >
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M3 21L5 15 17 3 Q18 2 19 3L21 5Q22 6 21 7L9 19Z M5 15L9 19 M15 5L19 9 M13 21H21"
+              />
+            </svg>
+          </button>
+          <button
+            id="music"
+            aria-pressed="false"
+            aria-label="Play Quiet Night"
+            title="Quiet Night"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M9 17V6L20 3V14 M9 10L20 7" />
+              <ellipse cx="6" cy="17.5" rx="3" ry="2.5" />
+              <ellipse cx="17" cy="14.5" rx="3" ry="2.5" />
+            </svg>
+          </button>
+          <button id="screen" aria-label="Fullscreen" title="Fullscreen">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 10V4H10 M14 4H20V10 M20 14V20H14 M10 20H4V14" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <output role="status">Arriving at Black Pond…</output>
+    </main>
+    <footer>
+      <div id="transport">
+        <button id="play" aria-label="Play" title="Play or pause">
+          <svg viewBox="0 0 24 24">
+            <path id="glyph" d="M7 4L20 12L7 20Z" fill="currentColor" />
+          </svg>
+        </button>
+        <input
+          type="range"
+          min="0"
+          max="1000"
+          value="0"
+          step="1"
+          id="time"
+          aria-label="Lamp placement"
+        />
+        <span id="counter">0.0 / 4.6</span>
+      </div>
+      <div id="controls">
+        <nav id="shots" aria-label="Camera">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9V5H9 M15 5H21V9 M21 15V19H15 M9 19H3V15" />
+            <circle cx="12" cy="12" r="3.5" />
+          </svg>
+          <button data-camera="auto" aria-pressed="true">Auto</button>
+          <button data-camera="wide">Wide</button>
+          <button data-camera="hand">Hand</button>
+          <button data-camera="face">Face</button>
+        </nav>
+        <nav id="actions" aria-label="Actions">
+          <button id="flame">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M11 2C14 8 5 10 5 15A7 7 0 0 0 19 15Q19 11 16 9L15 12Q16 6 11 2ZM12 14Q6 21 12 22Q18 21 12 14Z"
+              /></svg
+            ><span>Douse</span>
+          </button>
+          <button id="carry">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M9 7V5A3 3 0 0 1 15 5V7 M5 7H19L17 10L19 20H5L7 10ZM7 10H17 M4 22H20 M12 12L10 16L12 18L14 16Z"
+              /></svg
+            ><span>Set down</span>
+          </button>
+          <button id="cross">
+            <svg viewBox="0 0 24 24">
+              <ellipse cx="9" cy="12" rx="6.8" ry="10" />
+              <path d="M7 12H23M19 8L23 12L19 16" /></svg
+            ><span>Enter mirror</span>
+          </button>
+        </nav>
+      </div>
+    </footer>
+    <script type="module" src="./play.mjs"></script>
+  </body>
+</html>
