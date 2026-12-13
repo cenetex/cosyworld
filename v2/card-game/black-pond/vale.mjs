@@ -47,11 +47,13 @@ export function valeModel(gl, buffer) {
     new Float32Array(buffer, offset(index), accessors[index].count * n);
   const { joints, inverseBindMatrices } = skins[0],
     bind = floats(inverseBindMatrices, 16);
-  const socket = nodes.findIndex((n) => n.name === "LampSocket");
+  const motion = skins[0].extras?.motion;
+  const socket = nodes.findIndex(
+    (n) => n.name === (motion?.grip?.socket ?? "LampSocket"),
+  );
   const body = meshes[nodes.find((n) => n.skin === 0).mesh];
   const face = body.primitives[0];
   const clips = motionLibrary(doc, floats, body, bind);
-  const motion = skins[0].extras?.motion;
   function sample(name, time) {
     const clip = clips.get(name);
     const t = clip.loop ? time % clip.duration : Math.min(time, clip.duration);
@@ -125,10 +127,12 @@ export function valeModel(gl, buffer) {
     previousWeights = weights;
   }
   const skin = new Float32Array(joints.length * 16);
-  const feet = new Float32Array(12);
-  const soles = joints
-    .map((id, i) => [nodes[id].name, i])
-    .filter(([n]) => n.startsWith("Foot."));
+  const feet = new Float32Array(motion?.wheelContacts ?? 12);
+  const soles = motion?.wheelContacts
+    ? []
+    : joints
+        .map((id, i) => [nodes[id].name, i])
+        .filter(([n]) => n.startsWith("Foot."));
   const indicesData = new Uint16Array(
     meshes.reduce(
       (sum, mesh) =>
@@ -186,6 +190,7 @@ export function valeModel(gl, buffer) {
   return {
     skin,
     clips,
+    motion,
     locomotion: clips.has("Roll") ? "Roll" : clips.has("Walk") ? "Walk" : null,
     stride: motion?.stride ?? 0.89,
     framing: body.extras.framing,

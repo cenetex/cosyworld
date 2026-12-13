@@ -58,6 +58,8 @@ function uniformTime(times, duration) {
     throw Error("Expected evenly sampled traveller motion");
 }
 
+const jointNames =
+  "Root Hips Coat.L Coat.R Spine Chest Neck Head UpperArm.L Forearm.L Hand.L LampSocket UpperArm.R Forearm.R Hand.R Thigh.L Shin.L Foot.L Thigh.R Shin.R Foot.R";
 const targets =
   "Smile.R Smile.L LipPress CheekLift Brow.R Brow.L SideEye Blink.R Blink.L Grip.L";
 export function motionLibrary(
@@ -73,7 +75,12 @@ export function motionLibrary(
     joints.length > 48 ||
     bind.length !== 16 * joints.length ||
     body.extras.targetNames.join(" ") !== targets ||
-    !core.some((i) => nodes[i].name === "LampSocket")
+    core.map((i) => nodes[i].name).join(" ") !== jointNames ||
+    joints.some((id, i) =>
+      nodes[id].children?.some(
+        (child) => joints.includes(child) && joints.indexOf(child) <= i,
+      ),
+    )
   )
     throw Error("Incompatible traveller rig");
   const layout = core.map((i) => {
@@ -92,6 +99,8 @@ export function motionLibrary(
   ]);
   const records = animations.map(({ name, extras, samplers, channels }) => {
     const duration = accessors[samplers[0].input].max[0];
+    if (extras?.cue !== undefined && !(extras.cue > 0 && extras.cue < duration))
+      throw Error("Invalid traveller contact cue");
     const tracks = channels.map(({ target: { node, path }, sampler }) => {
       const { input, output, interpolation = "LINEAR" } = samplers[sampler];
       const times = floats(input, 1);
@@ -105,7 +114,7 @@ export function motionLibrary(
       )
         throw Error("Incompatible traveller motion track");
       const data = floats(output, path === "weights" ? 1 : width);
-      if (data.length !== times.length * width)
+      if (data.length !== times.length * width || !data.every(Number.isFinite))
         throw Error("Invalid traveller key count");
       return { node, path, data, width };
     });
