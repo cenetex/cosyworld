@@ -1,6 +1,7 @@
 import { keepReason } from "../life.mjs";
 import { valueOf } from "../motives.mjs";
 import { toldWant } from "../talk-quest.mjs";
+import { matchesWantedItem } from "../want.mjs";
 import { needed } from "./social.mjs";
 import { SOCIAL_HIDDEN, socialChecksum } from "./social-prior.mjs";
 import { encodeV7, FEATURES as V7_FEATURES, HORIZONS, TASKS } from "./social-v7.mjs";
@@ -19,8 +20,9 @@ export function encodeV8(input) {
   const knownPay = Boolean(payment && knownItem && knownItem === payment);
   const holdsKnownSpare = Boolean(knownItem && s.items[knownItem]?.holder === actor &&
     !needed(s, actor, knownItem) && !keepReason(s, actor, knownItem));
-  const askCold = Boolean(action.kind === "ask" && goal.item &&
-    valueOf(s, actor, goal.item) >= 4 && (me.trust?.[goal.target] || 0) <= 0);
+  const baseVal = goal.item ? valueOf(s, actor, goal.item) - (matchesWantedItem(me.want, goal.item) ? 6 : 0) : 0;
+  const askCold = Boolean(action.kind === "ask" && baseVal >= 4 &&
+    (me.trust?.[goal.target] || 0) <= 0 && !me.talked?.includes(goal.target));
   return { task, x: [...x, ...[
     action.kind === "trade" && knownPay, action.kind === "give" && knownPay,
     action.kind === "trade" && !knownPay && holdsKnownSpare, askCold,

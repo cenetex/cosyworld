@@ -48,6 +48,15 @@ it("decouples trade/give known-payment features and respects private memory boun
   s.memories[participants[2]].learning = [{ version: 2, reward: 100 }];
   s.actors[target].trust[actor] = 9;
   expect(enc({ kind: "trade", item: "greek-agora-olives", receive: item, target })).toEqual(tradeKnown);
+  const cold = createWorld({ seed: 7, packScopes: { "greek-drama": "full" } });
+  const seeker = "greek-ismene", holder = "greek-quay-host";
+  cold.actors.vale.place = cold.actors[seeker].place = cold.actors[holder].place = "greek-courtyard";
+  cold.actors[seeker].trust[holder] = 0;
+  cold.actors[seeker].want = newWant("item", "greek-household-token", 0);
+  const askFeature = (wanted) => encodeV8({ world: cold, actor: seeker, goal: { kind: "ask", item: wanted, target: holder }, action: { kind: "ask", item: wanted, target: holder }, estimate: { samples: 0, local: 0, value: null } }).x[FEATURES_V8.indexOf("askHighValueCold")];
+  expect(askFeature("greek-household-token")).toBe(64);
+  cold.actors[seeker].want = newWant("item", "greek-wine-skin", 0);
+  expect(askFeature("greek-wine-skin")).toBe(0);
 });
 
 it("completes rival handoff cleanly under opt-in socialHandoff without affecting default rules", () => {
