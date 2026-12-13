@@ -51,8 +51,13 @@ export function owner(s, item) {
 }
 // Dormant and repaired grievances keep their strength but stay off mind:
 // out of prompts and out of hostile choices.
+// A rivalry lasts only while its holder still wants the thing.
 export const activeGrievances = (s, actor) =>
-  (s.motives?.grievances[actor] || []).filter((g) => grievanceActive(s, g));
+  (s.motives?.grievances[actor] || []).filter(
+    (g) =>
+      grievanceActive(s, g) &&
+      (g.kind !== "rival" || matchesWantedItem(s.actors[actor]?.want, g.item)),
+  );
 export function resentment(s, actor, other) {
   return Math.min(
     3,
@@ -191,6 +196,15 @@ const grievanceRules = [
 export function recordReaction(s, a, witnesses, accepted, entry) {
   if (!hasMotives(s)) return;
   markSeen(s, a, witnesses);
+  // A rivalry ends once its holder no longer wants the thing.
+  for (const id of actors)
+    for (const g of s.motives.grievances[id] || [])
+      if (
+        g.kind === "rival" &&
+        !g.repaired &&
+        !matchesWantedItem(s.actors[id]?.want, g.item)
+      )
+        g.repaired = true;
   const incident = `event:${entry.seq}`;
   // The avatar a strike landed on: a guard who stepped in, or the target.
   const struck = entry.targetId ?? a.target;
@@ -204,7 +218,9 @@ export function recordReaction(s, a, witnesses, accepted, entry) {
         ? s.items[a.target]
           ? a.target
           : a.item
-        : null;
+        : kind === "rival"
+          ? shownWant(a)
+          : null;
   const add = (id, reason, kind) => {
     if (id === a.actor || !witnesses.includes(id)) return;
     const list = s.motives.grievances[id];
@@ -254,6 +270,17 @@ export function recordReaction(s, a, witnesses, accepted, entry) {
     for (const rule of rules)
       if (rule.on.some((p) => Object.entries(p).every(([k, v]) => a[k] === v)))
         add(id, rule.reason.replace("{actor}", names[a.actor]), rule.kind);
+  // Rivalry: a resident that wants a thing and sees someone else show a
+  // want for the same thing takes a grievance against them.
+  const shown = shownWant(a);
+  if (shown && s.items[shown])
+    for (const id of witnesses)
+      if (
+        actors.includes(id) &&
+        !humanAvatarIds.includes(id) &&
+        matchesWantedItem(s.actors[id]?.want, shown)
+      )
+        add(id, `${names[a.actor]} wants what I want.`, "rival");
   if (a.kind === "threaten" || a.kind === "attack")
     add(a.target, `${names[a.actor]} picked a fight.`, "threat");
   // A guard beaten in the target's place lost what it dropped.
@@ -374,7 +401,7 @@ export function validMotives(s) {
           (g) =>
             actors.includes(g.other) &&
             g.other !== id &&
-            ["noise", "light", "threat", "pestering"].includes(g.kind) &&
+            ["noise", "light", "threat", "pestering", "rival"].includes(g.kind) &&
             typeof g.reason === "string" &&
             g.reason.length <= 180 &&
             Number.isSafeInteger(g.turn) &&
