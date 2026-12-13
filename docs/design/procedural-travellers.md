@@ -8,7 +8,7 @@
 
 ## What you can try today
 
-Run `npm run play:cards` and open [the studio](http://127.0.0.1:4177/card-game/black-pond/travellers.html). The Black Pond demo also links to it. Pick a name, drag to turn, switch to Portrait or pause. With reduced motion enabled the studio starts paused. Each selection fetches one GLB and releases the previous model's GPU resources.
+Run `npm run play:cards` and open [the studio](http://127.0.0.1:4177/card-game/black-pond/travellers.html). The Black Pond demo also links to it. Pick a name, drag to turn, switch to Portrait or pause. With reduced motion enabled the studio starts paused. Use Group for a quartet, Walk to see them travel together and Effects to inspect the materials or perform a gesture. Sage has a Roll control. The studio reuses models that stay on screen and releases the rest.
 
 | Actor ID | Traveller | Recognition cues |
 | --- | --- | --- |
@@ -21,37 +21,58 @@ Run `npm run play:cards` and open [the studio](http://127.0.0.1:4177/card-game/b
 | orin | Cass | Tied copper hair, round spectacles, waistcoat and watch chain |
 | ada | Sage | White bob, violet bow and a seated silhouette with a brass hand-powered chair |
 
-The eight GLBs total 13,493,328 bytes. Each fits the existing three material groups and 40,000-triangle ceiling, including the Lamp. The seven standing models share ten animation clips. The studio exposes idle and walk. Sage has a seated idle and a fixed chair. Her upper body and face move while the seat and wheels stay grounded. She still needs a propulsion cycle and wheel rig for travel.
-
 The Lamp is a common **studio prop** for testing grip and lighting. Choosing a character has no effect on inventory or saves. Vale remains the player in the pond puzzle. Existing card stages continue to use authored illustrations.
 
-## How the prototype works
+## Building a traveller
 
-The [master GLB](../../v2/card-game/assets/black-pond/vale.glb) carries the named panel ranges, camera framing, 21-joint skin, facial shape keys, hand grip and clips. Keep its vertex order and local head basis stable when editing. A fresh export needs labels and anchor checks. The compiler reads this specific pattern and its tightly packed attributes.
+The [master GLB](../../v2/card-game/assets/black-pond/vale.glb) carries the named panel ranges, camera framing, 21 core joints, facial shape keys, hand grip and clips. Keep its vertex order and local head basis stable when editing. A fresh export needs labels and anchor checks. The compiler reads this specific pattern and its tightly packed attributes.
 
 [Recipes](../../v2/scripts/travellers/recipes.json) use the IDs in [shared-cast.json](../../v2/card-game/shared-cast.json). The five face values control width, length, jaw, smile width and eye tilt. The lid scale controls eye opening. Colours are six-digit RGB. The cut selects a compatible outfit and the details list adds reusable pieces.
 
 1. [Sculpt the head](../../v2/scripts/travellers/portrait.py) and transform each expression through the same deformation. Adjust the normals so light follows the blink. Preserve the hand grip separately.
 2. [Fit the outfit](../../v2/scripts/travellers/wardrobe.py). Remove covered panels and their hardware together. A pocket can hide a hand. A short jacket needs visible fingers. The apron blends between both thighs and the waist.
 3. [Sweep the details](../../v2/scripts/travellers/geometry.py) around named joints. One set of mesh tools makes curls, rims, buckles, cords, cuffs and the woven braid.
-4. [Pack the GLB](../../v2/scripts/travellers/glb.py). Remap indices and sparse morphs after cuts, remove unused animation tracks and store the recipe and framing with the mesh.
+4. [Bind moving details](../../v2/scripts/travellers/garments.py) to the core skeleton and extra joints. These eight use 21 to 27 joints per traveller. The shader accepts up to 48.
+5. [Pack the GLB](../../v2/scripts/travellers/glb.py). Remap indices and sparse morphs after cuts, remove unused animation tracks and store the recipe and framing with the mesh.
 
-Run from the repository root with Python 3 and NumPy 2. The reference build used Python 3.14 and NumPy 2.4.4. The browser needs only WebGL 2.
+## Shared rendering and motion
+
+[Surface data](../../v2/scripts/travellers/surfaces.py) adds four signed bytes per body vertex. Positive W identifies hair. XYZ holds the rest direction along a lock, projected onto its surface. Negative W identifies textiles. Its magnitude controls the sheen. Two components weight the nearby knees or elbows and the third marks fabric that can move in a breeze. A zero tag keeps the original paint. This uses the existing opaque body pass.
+
+[WebGL lighting](../../v2/card-game/black-pond/light.mjs) rotates the hair direction with the skin and shapes a broad highlight along it. Fabric uses a soft, tinted Charlie sheen. The lead also samples a small [procedural normal texture](../../v2/card-game/black-pond/weave.mjs) in rest coordinates. Bending a joint increases the local crease contrast. Toggle **Hair and fabric** to compare the light on the same pose.
+
+[The animation library](../../v2/card-game/black-pond/motion.mjs) checks joint order, bind transforms, sample timing and face channels. It shares matching tracks and keeps each actor's pose, blinks and gestures separate. The rig records the standing stride, soles, stance windows and grip socket. Lamp release and pickup use clip cues. Sage's separate [rolling cycle](../../v2/scripts/travellers/locomotion.py) uses two-link arm IK and wheel radii. The handrims carry the palms during the push and release them for recovery. The 15-second loop covers ten pushes, five rear wheel turns and seventeen caster turns. The studio hides the Lamp during Roll. The exported animation stows its socket on the chair rail.
+
+[Loose parts](../../v2/card-game/black-pond/secondary.mjs) use damped joints with length and swing limits and simple body capsules. A fitted correction folds Iris's apron at the knees. The pose check samples the skirt against the trousers. It excludes the waistband, boot and sleeve contacts, transitions and GPU wind deformation. A GLB viewer can play the base clips. The additional fit, lighting and springs run in the pond renderer.
+
+**Breeze** moves loose hems on the lead traveller. The [cloth solver](../../v2/card-game/black-pond/cloth.mjs) uses 32 points in four rings, including a fixed waist. It solves compliant distance constraints on outward displacements with three iterations per 1/60 second step. It caps catch-up at four steps and resets on jumps. This is a fitted surface approximation. It cannot resolve arbitrary contact between fabric layers. Ash's overalls and Sage's seated outfit have no free hem. Reduced motion starts paused and disables springs and wind.
+
+**WebGPU cloth** is optional. The [compute implementation](../../v2/card-game/black-pond/cloth-compute.mjs) dispatches a single workgroup and reads the result asynchronously for the next WebGL frame. The CPU version runs by default and covers adapter failures and device loss. Keep it as the default until a device profile shows a benefit from the GPU round trip. Both paths allow the lighting toggle to work independently.
+
+## Cost and checks
+
+The eight full models total 13,770,160 bytes. Each stays under 40,000 triangles with the Lamp. The seven standing actors share ten clips. Once one complete file has supplied the last 202,852 bytes, the [loader](../../v2/card-game/black-pond/traveller-assets.mjs) can request the unique prefix for each of the next six. This saves up to 1,217,112 bytes for one pass through the cast before compression. Node and Rust accept these range requests. A failed hash check retries the full file. Sage uses her own animation data.
+
+A four-traveller Walk test over 60 frames after warmup reduced face and grip transfers from 29,252,160 to 312,624 bytes. The head follows the pose continuously while eye movements settle between glances. Released hands keep a steady grip weight. This test counts WebGL uploads. Measure frame times on a physical device before setting a performance budget.
+
+Run from the repository root with Python 3, NumPy 2, Node and the project's installed dependencies. The smoke test also needs Playwright Chromium. It checks WebGL rendering, partial downloads, group controls, reduced motion and 30 CPU versus WebGPU steps of varying duration on a software adapter.
 
 ```sh
 python3 -B v2/scripts/travellers/build.py --output output/travellers
 python3 -B v2/scripts/travellers/residents.py shore guest-17 --output output/residents
-python3 -B v2/scripts/travellers/test_build.py
-npx vitest run test/black-pond-demo.test.mjs test/black-pond-travellers.test.mjs test/card-assets.test.mjs
+python3 -B -m unittest discover -s v2/scripts/travellers -p 'test_*.py'
+python3 -B v2/scripts/travellers/check_apron.py
+npx vitest run test/black-pond*.test.mjs test/card-assets.test.mjs
+node v2/scripts/smoke-traveller-studio.mjs
 ```
 
-Omitting `--output` on the cast builder regenerates the seven checked-in visitors. The resident preview always writes separately. It hashes version, pack, actor ID and slot separately. Reordering the input rows preserves the result. Keep the version's choice lists and source values frozen when adding options or ship a new version.
+Omitting `--output` on the cast builder refreshes the labelled Vale master, seven visitors and the track manifest. The resident preview writes separately. Each appearance slot hashes version, pack and actor ID independently. Version 2 separates the portrait, hair variation, earrings, headpiece and eyewear. Use `--version 1` to reproduce the former slot selections with current geometry. Freeze a version's choice lists and recipe values when extending the library.
 
-A local sweep of `shore` with IDs `guest-0` through `guest-9999` produced 10,000 distinct recipe records. Small parameter differences count here. Visual variety still depends on the part library. The test builds one sample for each pairing of four hair styles and five standing outfits. These samples cover the geometry budget. Artists should still review motion and likeness before promoting any combination.
+The local `shore` sweep from `guest-0` through `guest-9999` produced 10,000 distinct recipe records. The standing generator currently offers four haircuts, four variations per cut and five outfits. Those 80 combinations reached 1,415 distinct combinations with accessories in the sweep. Face and colour changes account for further variety. Small numerical differences count, so this number cannot measure visual recognition. The [resident sheet](assets/travellers/residents.jpg) shows guests 14, 41, 0 and 5 in that order.
 
 ## Moving from eight to thousands
 
-At the current average, 1,000 standalone exports would cost about 1.69 GB before transfer compression. Most would repeat the skeleton, clips and common panels. **The next investment should be a shared parts library.** Keep full GLBs for the studio, handoff and regression tests. Ship reusable meshes once per family and cache assembled actors for active rooms.
+At the current average, 1,000 standalone exports would cost about 1.72 GB before transfer compression. Most would repeat the skeleton, clips and common panels. **The next investment should be a shared parts library.** Keep full GLBs for the studio, handoff and regression tests. Ship reusable meshes once per family and cache assembled actors for active rooms.
 
 The [world catalogue](../../v2/card-game/world/catalog.mjs) at `da7c1383d` contains 252 actor IDs. Twenty-eight have 59 conditional poses. Those counts include nonhumans, Fates and scenery. Use an explicit compatibility list for each rig.
 
@@ -70,4 +91,4 @@ The [world catalogue](../../v2/card-game/world/catalog.mjs) at `da7c1383d` conta
 3. **Assemble only visible actors.** Load a shared family once. Cache immutable assembled geometry by family version, recipe, visible equipment and detail level. Give each actor its own bone and expression state. Keep faces at portrait detail for the speaker, reduce geometry for other figures and retain illustrated cards for small views. Evict unused geometry as rooms change.
 4. **Check story states and performance.** Cover lamp transfers, scarf ownership, sleep, blindness, shade, movement, seating, history and two clients looking at the same actor. Require identical rules and save output. Measure first frame, peak memory and repeated room changes on a physical phone. Use 30 fps for four visible actors as a proposed pilot target. Fall back immediately if the context fails or an asset is missing.
 
-Wheels, additional rig families, runtime part assembly, automatic casting in saves and main-stage replacement remain future work. The current compiler and gallery let artists review a recipe before any of those changes.
+Chair steering, additional rig families, runtime part assembly, automatic casting in saves and main-stage replacement remain future work. The current compiler and gallery let artists review a recipe before any of those changes.
