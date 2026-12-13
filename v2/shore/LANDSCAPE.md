@@ -6,7 +6,7 @@ another seed and the channel, ridges, groves and lilies can change. Vale can
 still reach the station. The same rule keeps the Theban harbor, uphill road
 and court connected while the headland, planting and paving vary.
 
-The first two regions use the game's **3D shore** setting. The default view,
+The three regions use the game's **3D shore** setting. The default view,
 pack exits, movement costs, story props and save format stay in the game.
 The generator reads the run seed. It writes no state to the save.
 
@@ -38,6 +38,36 @@ The generator reads the run seed. It writes no state to the save.
    Selection, travel progress and the turn counter stay out of it.
    A different material, discovery or ship state can require a fresh upload.
    The seed keeps geography stable when the stage rebuilds.
+
+## A valley shared by two packs
+
+[Valley layout](../card-game/landscape/valley.mjs) assigns a position to each
+of 12 Deep Wilderness places and four Lonely Forest places. It reads the
+exits and crossings of both packs to find the 20 physical trails. The view
+can draw a path in either direction. The card rules authorize a direction
+and determine when a journey can start. The normal paintings remain in
+use during expeditions, rescues, hidden scenes and special art variants.
+
+[Watershed](../card-game/landscape/watershed.mjs) blends six biome colours
+by distance to the sites. Noise varies the edges and hillside profiles.
+Snow Brook feeds Mirror Tarn and passes beneath Willowbrook Footbridge.
+A western branch comes down from the falls. The brook can bend between
+crossings. Near a bridge it stays within the span. Both channels carve
+through the height field before the ground is drawn. The bridge decks
+share the same grade as the trails. Higher ground leaves room for the
+camera along its whole sweep.
+
+[Groves](../card-game/landscape/groves.mjs) chooses trees, stones and
+ground cover by biome, height, slope and distance to the trails. The
+canopy shades the ground vertices. [Hamlets](../card-game/landscape/hamlets.mjs)
+builds on level, dry sites with space between neighbours and a short
+path to each door. Cosy Cottage stays in place. The nearby roofs and
+the eastern settlement vary by seed. The extra buildings are scenery.
+They add no destinations, inventories, inhabitants or new game actions.
+
+[Landmarks](../card-game/landscape/landmarks.mjs) adds the visible sites’
+lanterns, arch, rowboat and other markers. Discovery and time of day can
+change the scene. The heights and positions remain stable across a rebuild.
 
 ## Reusing the generator
 
@@ -95,7 +125,10 @@ npm run v2:card:assets:check
 
 The [landscape tests](../../test/card-shore-landscape.test.mjs) compare
 generated vertex buffers across seeds, measure shared edges and check the
-actual supporting triangles at 3,120 route samples. They allow 7 mm of
+actual supporting triangles at 18,720 route samples. The
+[valley tests](../../test/card-shore-valley.test.mjs) check stream continuity,
+building footprints, daylight and night geometry, camera clearance and
+phone framing. The triangle checks allow 7 mm of
 clearance on paving and banks and half a riser at the station steps.
 Keep each material below the renderer's 200,000 vertex limit and each region
 within 16 batches. Register new modules in the public asset list and keep

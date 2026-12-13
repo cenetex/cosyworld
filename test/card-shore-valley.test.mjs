@@ -2,6 +2,10 @@ import { watershed } from "../v2/card-game/landscape/watershed.mjs";
 import { scenes, shorePlace } from "../v2/card-game/shore-scenes.mjs";
 import { buildTerrain } from "../v2/card-game/shore-terrain.mjs";
 import {
+  advance,
+  placement,
+  progress,
+  trailRoutes,
   groupClose,
   projectFoot,
   shoreFloor,
@@ -9,7 +13,6 @@ import {
 import { createHash } from "node:crypto";
 import { expect, it } from "vitest";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
-import { trailRoutes } from "../v2/card-game/shore-route.mjs";
 import {
   grade,
   trailDistance,
@@ -144,4 +147,47 @@ it("reproduces a valley mesh and stays inside the WebGL upload limits", async ()
   expect(render(0)).toBe(render(0));
   expect(render(23)).not.toBe(render(0));
   expect(render(23, true)).not.toBe(render(23));
+});
+
+it("keeps travelling companions inside a narrow phone frame through the full walk", () => {
+  const width = 320,
+    height = 800,
+    floor = shoreFloor(height);
+  const rect = { width, height, left: 0, top: 0 };
+  const cast = { children: [], getBoundingClientRect: () => rect };
+  const actors = ["vale", "moth", "keeper"].map((id) => ({
+    id,
+    pose: "walk",
+    figure: {
+      dataset: {},
+      hasAttribute: () => false,
+      style: { setProperty() {}, removeProperty() {} },
+    },
+  }));
+  const from = new Set(actors.map((a) => a.id));
+  const state = { region: valley, traveler: "vale", actors };
+  for (const leg of valley.paths.keys())
+    for (const reverse of [true, false]) {
+      for (let i = 0; i < 20; i++) {
+        const t = i / 20;
+        const camera = valley.camera(
+          { leg, u: progress(t, reverse) },
+          width,
+          height,
+          floor,
+        );
+        advance(state, { leg, from, reverse }, camera, floor, t, rect, cast);
+        for (const { figure } of actors) {
+          const foot = projectFoot(
+            placement.get(figure).point,
+            camera,
+            width,
+            height,
+            floor,
+          );
+          expect(foot.left).toBeGreaterThan(40);
+          expect(foot.left).toBeLessThan(width - 40);
+        }
+      }
+    }
 });

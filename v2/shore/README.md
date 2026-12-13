@@ -16,6 +16,18 @@ to create or resume `thebes-preview`. It uses the Greek pack landing at
 seed 17. Take the Theban Harbor Road to the Theban Courtyard. Return to
 the road and then the harbor. Both preview saves are browser-local.
 
+## Valley walks
+
+Start at [Mossy Crossroads](http://127.0.0.1:4186/shore.html?region=wilderness)
+and walk over Willowbrook Footbridge. Continue to Blossom Meadow, Whispering
+Glade and Mirror Tarn, then head back to the bridge. Try the turn toward
+Fern’s Hollow to reach the arch and the high country.
+
+[Cosy Cottage](http://127.0.0.1:4186/shore.html?region=forest) opens the
+other end of the valley. Walk from the cottage to the garden and Oak.
+Each link starts a separate local save at seed 23. Return to resume it.
+The Earth Door, expeditions and rescues follow the usual game rules.
+
 ## Existing games
 
 Use **Settings → Play → 3D shore** to save a preference on this device. The
@@ -23,7 +35,7 @@ default is painted. The query parameter `shore=3d` or `shore=painted` takes
 precedence on page load. A normal game still starts in the attic.
 
 The view follows the existing stage, legal card choices and committed moves.
-Each region has three connected places. Other locations, special
+The valley joins 16 places across two packs. Other locations, special
 paintings, hidden scenes and dreams use the existing artwork. The existing
 combat beats drive the 3D rigs. The cards, resolve pips, visibility, Lamp
 and turn rules work as before.
@@ -42,6 +54,7 @@ about movement, company, visibility and time.
 | `shore-scenes.mjs` | Maps a place and its resolved artwork to a region. Describes the materials, light sources, water and current story props. |
 | `shore-terrain.mjs` | Builds quads, grids, rocks, boxes, cylinders and beams. Batches triangles by material. |
 | `landscape/` | Generates relief, shoreline, planting and paving. Shares grades with the routes. |
+| `shore-valley.mjs` | Combines the two packs’ trails, river system, planting, hamlets and discovered landmarks. |
 | `shore-forest.mjs` | Assembles the pond bank, mirror, station, tracks and rear yard. |
 | `shore-thebes.mjs` | Builds the quay, moored vessel, arcades, hillside road, table and courtyard well. |
 | `shore-route.mjs` | Interpolates positions in metres and projects the camera, feet and portrait anchors. |
@@ -65,6 +78,7 @@ about movement, company, visibility and time.
    used to build the ground. Adjacent paths must share the exact position
    and framing at a junction. The first incident edge defines the resting
    shot. `departureX` and `arrivalX` are optional horizontal screen fractions.
+   Set `follow` to keep the camera level with the walker on long trails.
    A path can be sampled in either direction. Only a legal move or accompany
    action can start a walk.
 4. Return stable visual state from `describe`. Keep the current place,
@@ -86,7 +100,7 @@ about movement, company, visibility and time.
 
 ### Scope
 
-The two working regions have three places each. Wine-Dark Harbor, Theban
+The pond and coast each have three places. Wine-Dark Harbor, Theban
 Harbor Road and Theban Courtyard are the first three of 106 places in the
 Wine-Dark Sea pack at revision 120. The ship at its berth is a scenic prop.
 Boarding, sailing and other unsupported places use their original artwork.

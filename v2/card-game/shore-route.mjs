@@ -289,7 +289,9 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
     const leg = walking ? trip.leg : at.leg;
     const beat =
       walking && id !== state.traveler ? Math.max(0, (t - 0.028) / 0.972) : t;
-    const u = walking ? progress(beat, trip.reverse) : at.u;
+    const u = walking
+      ? progress(state.region.paths[leg].follow ? t : beat, trip.reverse)
+      : at.u;
     const point = state.region.mark(
       id,
       leg,
