@@ -1,0 +1,219 @@
+import { grade } from "./valley.mjs";
+
+const oak = "#684331",
+  iron = "#393940",
+  granite = "#85827b",
+  shale = "#606670";
+
+function lantern({ box, beam, cylinder }, [x, y, z], night) {
+  box(oak, [x - 0.37, y - 0.84, z], [0.13, 2.77, 0.13]);
+  beam(oak, [x - 0.48, y + 0.42, z], [x + 0.14, y + 0.42, z], 0.12);
+  box(iron, [x, y + 0.26, z], [0.045, 0.36, 0.045]);
+  cylinder(
+    night ? "#ffbc4f" : "#ffce75",
+    [x, y - 0.16, z],
+    0.32,
+    0.115,
+    0.13,
+    undefined,
+    night ? 2.47 : 1.16,
+    6,
+  );
+  cylinder(iron, [x, y + 0.15, z], 0.11, 0.2, 0.046);
+  box(iron, [x, y - 0.17, z], [0.27, 0.056, 0.27]);
+}
+
+function arch({ box, quad, rock }, field) {
+  for (const side of [-1, 1]) {
+    const x = -13 + side * 2.26;
+    for (let j = 0; j < 5; j++)
+      box(
+        j === 4 ? shale : granite,
+        [x, 0.43 + j * 0.42, -0.94],
+        [j === 4 ? 0.9 : 0.71, 0.41, 0.93],
+        undefined,
+        1 + 0.14 * Math.cos(j),
+      );
+    for (let j = 0; j < 13; j++)
+      rock(
+        "#4c772a",
+        [x + 0.25 * Math.sin(2 * j), 2.72 - j * 0.12, -0.46],
+        [0.39, 0.34, 0.32],
+        undefined,
+        0.8 + 0.3 * Math.sin(j),
+      );
+  }
+  const point = (i, r, d) => [
+    -13 + r * Math.cos(i),
+    2.31 + r * 0.8 * Math.sin(i),
+    d,
+  ];
+  for (let k = 0; k < 13; k++) {
+    const a = (k * Math.PI) / 13,
+      b = a + Math.PI / 13 - 0.005,
+      r = k === 6 ? 2.82 : 2.61;
+    const face = (d) => [
+      point(a, 1.9, d),
+      point(b, 1.9, d),
+      point(b, r, d),
+      point(a, r, d),
+    ];
+    const front = face(-0.48),
+      back = face(-1.4);
+    quad(
+      k === 6 ? "#c2b88e" : granite,
+      front,
+      undefined,
+      1 + 0.12 * Math.sin(k * 3),
+    );
+    quad(shale, back);
+    for (let j = 0; j < 4; j++)
+      quad(shale, [front[j], front[(j + 1) % 4], back[(j + 1) % 4], back[j]]);
+  }
+  for (let j = 0; j < 7; j++) {
+    const x = -20.7 + j * 0.65,
+      z = -8.3;
+    rock(
+      j % 2 ? shale : granite,
+      [x, field.surface(x, z).y + 0.78, z],
+      [2.05, 4.9 + Math.sin(j), 2],
+    );
+  }
+  for (let j = 0; j < 13; j++) {
+    const x = -19.5 + 0.107 * j,
+      h = 3 + 0.16 * Math.cos(j);
+    quad(
+      j % 3 ? "#93dfe5" : "#ddfbff",
+      [
+        [x, h, -7.93],
+        [x + 0.13, h, -7.93],
+        [x + 0.13, 0, -6.93],
+        [x, 0, -6.93],
+      ],
+      undefined,
+      [0.76, 0.82, 1.1, 1.23],
+    );
+    rock("#b2ecee", [x, 0.04, -6.91], [0.42, 0.37, 0.5]);
+  }
+}
+
+function boat({ quad, box, beam }) {
+  const sections = [
+    [-1.39, 0.08, 0.44],
+    [-0.9, 0.43, 0.34],
+    [0.5, 0.47, 0.29],
+    [1.21, 0.29, 0.35],
+  ];
+  const at = ([u, w, h], side, top) => [
+    11.4 + u,
+    top ? h : -0.04,
+    -2.75 + w * side * (top ? 1 : 0.63),
+  ];
+  for (let i = 1; i < sections.length; i++) {
+    const a = sections[i - 1],
+      b = sections[i];
+    for (const sign of [-1, 1]) {
+      quad(oak, [
+        at(a, sign, 0),
+        at(b, sign, 0),
+        at(b, sign, 1),
+        at(a, sign, 1),
+      ]);
+      beam("#b77e4b", at(a, sign, 1), at(b, sign, 1), 0.069);
+    }
+    quad(
+      "#bd905e",
+      [at(a, -1, 0), at(b, -1, 0), at(b, 1, 0), at(a, 1, 0)].map(([x, , z]) => [
+        x,
+        0.08,
+        z,
+      ]),
+    );
+  }
+  for (const a of [sections[0], sections.at(-1)])
+    quad(oak, [at(a, -1, 0), at(a, 1, 0), at(a, 1, 1), at(a, -1, 1)]);
+  for (const x of [10.94, 11.77])
+    box("#a67148", [x, 0.26, -2.75], [0.22, 0.09, 0.89]);
+  box(oak, [13.13, 0.36, -2.62], [0.15, 1.02, 0.15]);
+  beam("#d5be87", [12.6, 0.37, -2.66], [13.13, 0.77, -2.62], 0.035);
+}
+
+export function landmarks(kit, { field }, { seen, lights, night }) {
+  const known = (key) => seen.includes("wilderness-" + key);
+  for (const light of lights) lantern(kit, light, night);
+  if (known("mossy-crossroads")) {
+    for (const sign of [-1, 1]) {
+      const y = 1.54 + sign * 0.16;
+      const x = -2.16;
+      kit.box("#9a6a39", [x, y, 9.05], [0.89, 0.233, 0.09]);
+      const point = [x + 0.64 * sign, y, 9.05];
+      kit.quad("#9a6a39", [
+        [x + 0.44 * sign, y + 0.127, 9.05],
+        point,
+        point,
+        [x + 0.44 * sign, y - 0.127, 9.05],
+      ]);
+    }
+  }
+  if (known("sunken-archway")) arch(kit, field);
+  if (known("mirror-tarn")) boat(kit);
+  if (known("blossom-meadow")) {
+    for (let i = 0; i < 8; i++) {
+      const x = 4.58 + 0.48 * i,
+        z = 3.72 + 0.19 * Math.sin(i * 0.6);
+      for (let j = 0; j < 2; j++)
+        kit.rock(
+          j ? granite : shale,
+          [x + j * 0.16, field.surface(x, z).y + j * 0.19, z],
+          [0.48, 0.34, 0.48],
+          undefined,
+          1 + (i % 3) * 0.1,
+          i,
+        );
+    }
+  }
+  if (known("whispering-glade")) {
+    for (const x of [-4.3, -3.1, 3.12, 3.84]) {
+      const z = -1.83 + Math.sin(x);
+      const y = field.surface(x, z).y;
+      kit.cylinder("#dedbd1", [x, y - 0.3, z], 4.87, 0.185, 0.063);
+      for (let j = 0; j < 8; j++)
+        kit.box(shale, [x, y + 0.4 + j * 0.37, z + 0.132], [0.18, 0.056, 0.07]);
+      kit.rock("#83ad52", [x, y + 4.5, z], [2.79, 3.07, 2.3]);
+    }
+    for (let i = 0; i < 9; i++) {
+      const x = 1.96 + 0.58 * Math.cos(i * 0.698),
+        z = -0.8 + 0.44 * Math.sin(i * 0.698);
+      kit.rock(
+        granite,
+        [x, field.surface(x, z).y + 0.08, z],
+        [0.37, 0.31, 0.35],
+      );
+    }
+  }
+  if (known("cairn-pass")) {
+    for (let i = 0; i < 6; i++) {
+      const w = 1.07 - i * 0.123;
+      kit.rock(
+        granite,
+        [13.88, grade(-15) + i * 0.227, -15.9],
+        [w, 0.39, w],
+        undefined,
+        1,
+        i,
+      );
+    }
+  }
+  if (known("highland-monolith")) {
+    const x = -15.23,
+      z = -27.2;
+    kit.rock(shale, [x, 2.35, z], [1.73, 5.28, 1.41]);
+    const spiral = (i) => [
+      x + 0.01 * i * Math.cos(i * 0.36),
+      2.98 + 0.01 * i * Math.sin(i * 0.36),
+      z + 0.77 - i * 0.0006,
+    ];
+    for (let i = 0; i < 39; i++)
+      kit.beam("#cfb87f", spiral(i), spiral(i + 1), 0.033);
+  }
+}

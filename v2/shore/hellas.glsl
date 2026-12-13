@@ -1,0 +1,141 @@
+// Thebes. Coordinates are in metres. Use local coordinates only for the
+// motifs that follow a single face (fluting, banners, borders, leaves).
+float patina(vec2 q){
+  return .53*noise(q)+.3*noise(q*2.39)+.17*noise(q*5.21);
+}
+float band(float x,float width,float aa){
+  return 1.-smoothstep(width,width+aa,abs(x));
+}
+vec3 ridge(vec2 q){
+  // Three receding ridgelines. The high peaks turn blue in the haze.
+  float thread=patina(vec2(q.x*.081,2.3));
+  float crest=3.9+6.75*thread+.66*patina(q*.75);
+  float cloud=patina(q*vec2(.068,.23)+vec2(tm*.007,0.));
+  vec3 sky=mix(vec3(1.,.867,.687),vec3(.24,.628,.89),smoothstep(4.8,12.6,q.y));
+  sky=mix(sky,vec3(1.,.959,.843),.71*smoothstep(.52,.73,cloud));
+  float stars=step(.997,hash(floor(q*13.)))*band(length(fract(q*13.)-.5),.08,.26);
+  sky=mix(sky,vec3(.069,.125,.239)+.44*stars,night);
+  float rock=patina(q*vec2(1.25,.43)+q.y*.33);
+  vec3 far=mix(vec3(.29,.405,.59),vec3(.77,.78,.85),rock);
+  far+=.12*smoothstep(9.,13.,q.y)*smoothstep(.4,.7,rock);
+  float hill=.8+6.6*patina(vec2(.109*q.x,5.2))+.66*rock;
+  float brush=patina(q*vec2(3.4,1.5));
+  vec3 mid=mix(vec3(.16,.331,.375),vec3(.613,.658,.492),.65*brush+.35*rock);
+  float grove=.79+3.1*patina(vec2(q.x*.19,1.5))+.73*brush;
+  vec3 near=mix(vec3(.155,.291,.206),vec3(.627,.668,.276),brush);
+  vec3 land=mix(near,mid,smoothstep(grove-.1,grove,q.y));
+  land=mix(land,far,smoothstep(hill-.08,hill,q.y));
+  land*=mix(vec3(1.),vec3(.246,.33,.522),night);
+  return mix(land,sky,smoothstep(crest-.08,crest,q.y));
+}
+vec3 blocks(vec2 q,vec3 color,float grit,float weather,float aa){
+  vec2 a=q+(.014+.027*grit)*(weather-.5);
+  a.x+=.5*mod(floor(a.y),2.);
+  vec2 seam=.5-abs(fract(a)-.5);
+  float edge=min(seam.x,seam.y);
+  float crack=band(edge,.004+grit*.006,aa);
+  float bevel=band(edge-.019,.008,aa);
+  vec3 stone=color*(.95+.17*hash(floor(a))+.2*(weather-.5));
+  stone+=vec3(.19,.16,.1)*bevel*(1.-crack);
+  return mix(stone,stone*vec3(.55,.51,.54),crack);
+}
+// A repeating stepped key between bronze rails.
+float keyPattern(vec2 uv){
+  vec2 q=vec2(fract(uv.x),uv.y);
+  float rail=band(abs(q.y-.5)-.423,.031,.012);
+  vec2 cell=floor(vec2(q.x*8.,(q.y-.5)*9.+3.5));
+  float line=0.;
+  if(cell.y==1. || cell.y==5.) line=step(1.,cell.x);
+  if(cell.x==1. && cell.y>0. && cell.y<6.) line=1.;
+  if(cell.y==3. && cell.x>=3.) line=1.;
+  if(cell.x==3. && cell.y==4.) line=1.;
+  if(cell.x==7. && cell.y==2.) line=1.;
+  return max(rail,line);
+}
+vec3 thebanSurface(int mat,vec3 n,vec3 dye){
+  vec3 axis=abs(n);
+  vec2 q=axis.y>.62?p.xz:(axis.x>axis.z?p.zy:p.xy);
+  float size=max(.0001,length(fwidth(q)));
+  float aa=clamp(size,.005,.045);
+  float grit=mix(noise(q*63.),.5,smoothstep(.015,.05,size));
+  float weather=patina(q*2.7);
+  vec3 c=dye;
+  if(mat==20) return ridge(p.xy);
+  if(mat==9 || mat==10){
+    bool ground=mat==9;
+    vec2 cell=ground?q*vec2(1.08,1.67):q*vec2(1.21,2.51);
+    c=blocks(cell,c,grit,weather,aa);
+    if(ground){
+      float vein=patina(q*vec2(.85,2.86)+weather*.36);
+      c*=.91+.16*vein-.104*band(vein-.49,.004,.019);
+    }
+  }else if(mat==8 || mat==23 || mat==11){
+    float vein=patina(vec2(q.x+q.y*.65,q.y*2.)+.56*weather);
+    c*=.91+.17*vein;
+    if(mat==11)c*=.72+.28*smoothstep(0.,.24,st.y);
+    if(mat!=11)c*=1.-.17*band(vein-.446,.005,.015);
+    if(mat==23 && axis.y<.6){
+      float flute=abs(sin(st.x*6.283185));
+      c*=.75+.3*flute+.19*band(flute-.22,.065,.12);
+      c*=.82+.18*smoothstep(.0,.14,min(st.y,1.-st.y));
+    }
+  }else if(mat==12){
+    float grain=patina(vec2(q.x*19.+weather*.72,q.y*1.86));
+    c*=.64+.58*grain+.18*weather+.09*sin(grain*29.);
+  }else if(mat==13){
+    float lip=band(st.y-.13,.049,.016)+band(st.y-.25,.014,.012);
+    c=mix(c,vec3(.167,.111,.119),.91*lip);
+  }else if(mat==14){
+    float leaves=patina(p.xy*vec2(8.,4.)+p.z*2.7);
+    float needle=noise(p.xy*vec2(34.,21.)+p.z*11.);
+    if(.71*leaves+.29*needle<.255)discard;
+    c=mix(c*vec3(.34,.47,.57),c*vec3(1.62,1.35,.82),smoothstep(.17,.87,leaves));
+    c*=.83+.39*needle;
+  }else if(mat==15){
+    c*=.59+.73*weather+.18*patina(q*13.);
+    c=mix(c,vec3(.39,.42,.22),.58*smoothstep(.59,.78,weather));
+  }else if(mat==16 || mat==21){
+    float grit2=patina(p.xz*12.);
+    float mottle=patina(p.xz*1.24);
+    vec3 grass=mix(vec3(.157,.33,.164),vec3(.833,.703,.282),mottle);
+    grass*=.71+.57*grit2;
+    float edge=abs(st.y-.5)*2.+.48*(weather-.5)+.16*(grit2-.5);
+    float verge=mat==21?1.:smoothstep(.47,.94,edge);
+    float pebble=smoothstep(.72,.84,grit2);
+    vec3 dirt=c*(.74+.33*weather+.23*grit2+.14*pebble);
+    c=mix(dirt,grass,verge);
+    c+=.09*pebble;
+  }else if(mat==17){
+    vec2 tile=q*vec2(5.4,3.1);
+    c*=.73+.29*abs(sin(tile.x*3.14159))+.19*hash(floor(tile));
+    c*=.68+.32*smoothstep(.0,.14,fract(tile.y));
+  }else if(mat==18){
+    float key=axis.y>.62?0.:keyPattern(vec2(q.x*1.74,st.y));
+    c=mix(c,vec3(.99,.784,.374),.94*key);
+  }else if(mat==19){
+    vec2 a=abs(st-.5);
+    float trim=band(a.x-.416,.019,.009)+band(a.y-.459,.006,.004);
+    vec2 b=vec2(a.x,fract(8.*st.y+1.-a.x*1.94)-.5);
+    float leaf=1.-smoothstep(.84,1.,length((b-vec2(.145,0.))/vec2(.144,.238)));
+    c=mix(c,vec3(.995,.755,.32),sat(trim+leaf*step(a.y,.35)));
+    c*=.9+.11*sin(17.*st.x);
+  }else if(mat==22){
+    c*=1.15-.54*st.y;
+  }else if(mat==24){
+    // Round bronze door bosses with a hammered rim.
+    vec2 v=(st-.5)*2.;
+    float r=length(v);
+    if(r>1.)discard;
+    c=vec3(.92,.521,.172)*(.64-.31*v.x-.23*v.y+.44*band(r-.83,.032,.024));
+  }
+  c*=.955+.09*grit+.089*(weather-.5);
+  vec3 sun=normalize(vec3(-.64,.91,.56));
+  float key=.61+.55*sat(dot(n,sun));
+  if(axis.y>.62 && (mat==9 || mat==16 || mat==21)){
+    float canopy=patina(q*.48+vec2(tm*.009,0.));
+    float mottled=smoothstep(.53,.74,canopy+.095*weather);
+    c*=mix(vec3(1.),vec3(.64,.733,.858),mottled*(1.-night));
+  }
+  c*=mix(vec3(key),vec3(.32,.392,.549)*(.83+.28*key),night);
+  return c;
+}

@@ -135,7 +135,9 @@ void main(){
     rgb=min(rgb,vec3(.61))+.37*excess/(.37+excess);
     if(part==eyeGlint) rgb=max(rgb,vec3(.94,.88,.76));
   }
-  pixel=vec4(rgb,presence<0.?1.:presence);
+  if(presence>=0. && presence<1. &&
+     fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>=presence)discard;
+  pixel=vec4(rgb,1.);
 }`;
 
 function uniforms(gl) {
@@ -231,16 +233,17 @@ function illuminate(gl, u, route, { lights, shadows }) {
 }
 
 export async function createPortrait(gl, id, bytes, prop) {
-  const model = await shoreRig(gl, bytes);
+  const height = { vale: 1.78, moth: 1.69, keeper: 1.97, "greek-ismene": 1.70 }[id];
+  const model = await shoreRig(gl, bytes, null, id === "greek-ismene" ? height : undefined);
   const lantern = await shoreRig(gl, prop);
   if (!shaders.has(gl) || !gl.isProgram(shaders.get(gl).program))
     shaders.set(gl, uniforms(gl));
   const u = shaders.get(gl);
-  const height = { vale: 1.78, moth: 1.69, keeper: 1.97 }[id];
   const accent = {
     vale: [0.19, 0.91, 1],
     moth: [1, 0.68, 0.14],
     keeper: [1, 0.24, 0.41],
+    "greek-ismene": [1, 0.83, 0.53],
   }[id];
   let lastTurn,
     lastTime,
@@ -253,6 +256,7 @@ export async function createPortrait(gl, id, bytes, prop) {
       mix,
       turn,
       lamp,
+      carrying = lamp,
       lit,
       night,
       selected,
@@ -265,6 +269,7 @@ export async function createPortrait(gl, id, bytes, prop) {
   ) => {
     const route = placement.get(figure);
     if (figure && (!route || route.presence === 0)) return null;
+    if (!combat && Number.isFinite(route?.restTurn)) turn = route.restTurn;
     const strength = route?.stride ?? 0;
     const seconds = Math.min(0.12, Math.max(0, (now - lastTime) / 1000));
     const ease = reduced || lastTime == null ? 1 : 1 - Math.exp(-11 * seconds);
@@ -279,7 +284,7 @@ export async function createPortrait(gl, id, bytes, prop) {
       (settled > 0 || Math.abs(glance) > 0.005
         ? {
             Head: [
-              pitch * settled - 3 * Math.abs(glance),
+              pitch * settled - 3 * Math.abs(glance) + 10 * (route?.nod || 0),
               look * settled - 23 * glance,
               0,
             ],
@@ -287,9 +292,16 @@ export async function createPortrait(gl, id, bytes, prop) {
           }
         : null);
     const near = (a, b) => b + Math.atan2(Math.sin(a - b), Math.cos(a - b));
+    if (route?.approach && !combat) {
+      prior = { name, time };
+      name = carrying ? "Walk" : "Walk Empty";
+      time = route.approach * (14 / 24);
+      mix = .64 * Math.sin(route.approach * Math.PI);
+    }
     if (route?.walking) {
-      name = id === "vale" && !lamp ? "Walk Empty" : "Walk";
-      prior = { name: id === "vale" && !lamp ? "Ground Idle" : "Idle", time };
+      const empty = !carrying && model.clips.has("Walk Empty");
+      name = empty ? "Walk Empty" : "Walk";
+      prior = { name: empty ? "Ground Idle" : "Idle", time };
       mix = strength;
       time = route.time;
       const facing = near(route.turn, lastTurn ?? turn);

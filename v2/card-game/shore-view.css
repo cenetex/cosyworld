@@ -1,3 +1,12 @@
+.stage[data-shore][data-transforming],
+.stage[data-shore-preparing] :is(#cast, #shore-canvas) {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-shore]:not([data-shore-preparing]) :is(#cast, #shore-canvas) {
+    transition: opacity .28s ease-out;
+  }
+}
 #shore-canvas {
   position: absolute;
   inset: 0;
@@ -7,11 +16,11 @@
   filter: var(--weather-light, none);
   pointer-events: none;
 }
-.stage:is([data-blind], [data-place-covered="true"], [data-sleep])
+.stage:is([data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"]))
   #shore-canvas {
   visibility: hidden;
 }
-.stage[data-shore]:not([data-sleep], [data-blind], [data-place-covered="true"])
+.stage[data-shore]:not([data-blind], [data-place-covered="true"], [data-shore-preparing], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"]))
   > :is(#backdrop, #location-overlay) {
   opacity: 0;
   transition: none;
@@ -42,11 +51,11 @@
   );
   mix-blend-mode: screen;
 }
-.stage[data-shore-walking] .portrait:not([data-shore-model]),
+.stage[data-shore-walking] .portrait:not([data-grounded]),
 .stage[data-shore-walking] .floor-items {
   opacity: 0;
 }
-.stage[data-shore]:not([data-blind], [data-place-covered="true"], [data-sleep])
+.stage[data-shore]:not([data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"]))
   .portrait[data-shore-model] {
   & .portrait-body > img {
     visibility: hidden;
@@ -122,9 +131,9 @@
 .stage[data-shore]:not([data-combat]) > .weather-layer[data-shader] {
   opacity: 0.4;
 }
-.stage[data-shore]:not([data-combat], [data-sleep])
+.stage[data-shore]:not([data-combat], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"]))
   #cast
-  .portrait:is([data-shore-model], [data-shore-extra])[data-grounded] {
+  .portrait[data-grounded] {
   left: 50% !important;
   top: 0;
   bottom: auto !important;
@@ -157,8 +166,11 @@
   left: -40%;
   width: 180%;
 }
+.stage[data-shore] #cast .portrait[data-shore-extra]:not(.departed) {
+  opacity: var(--foot-presence, 1);
+}
 .stage[data-shore][data-shore-walking] {
-  & #cast .portrait[data-shore-model][data-grounded]:not([data-traversing]) {
+  & #cast .portrait[data-grounded]:not([data-traversing]) {
     opacity: var(--foot-presence, 0);
   }
   & #cast .portrait:not([data-grounded]),
