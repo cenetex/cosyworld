@@ -30,6 +30,9 @@ and turn rules work as before.
 
 ## How a region works
 
+See the [landscape guide](LANDSCAPE.md) for run seeds, shared grades,
+building footprints, terrain patches, planting and route checks.
+
 Each region owns a group of places that can share one model. The model stays
 in place while the camera moves along a path. The game still owns decisions
 about movement, company, visibility and time.
@@ -38,7 +41,8 @@ about movement, company, visibility and time.
 | --- | --- |
 | `shore-scenes.mjs` | Maps a place and its resolved artwork to a region. Describes the materials, light sources, water and current story props. |
 | `shore-terrain.mjs` | Builds quads, grids, rocks, boxes, cylinders and beams. Batches triangles by material. |
-| `shore-forest.mjs` | Builds the pond bank, platform, tracks, station buildings and rear yard. |
+| `landscape/` | Generates relief, shoreline, planting and paving. Shares grades with the routes. |
+| `shore-forest.mjs` | Assembles the pond bank, mirror, station, tracks and rear yard. |
 | `shore-thebes.mjs` | Builds the quay, moored vessel, arcades, hillside road, table and courtyard well. |
 | `shore-route.mjs` | Interpolates positions in metres and projects the camera, feet and portrait anchors. |
 | `shore-view.mjs` | Loads the selected module, prepares its textures and submits frames. |
