@@ -121,7 +121,7 @@ function sample(current, now, combat, toward) {
 
 function portrait(stage, id, prop, ready, sceneGL) {
   let figure, canvas, gl, draw, observer, current;
-  let resources, mesh, loading;
+  let resources, mesh, loading, deadline;
   let cue, standing, company, leaving;
   let stopped = false,
     frame = 0,
@@ -145,6 +145,7 @@ function portrait(stage, id, prop, ready, sceneGL) {
   function dispose() {
     if (stopped) return;
     stopped = true;
+    clearTimeout(deadline);
     lifetime.abort();
     hide();
     if (gl && !gl.isContextLost())
@@ -316,14 +317,17 @@ function portrait(stage, id, prop, ready, sceneGL) {
       const { signal } = lifetime;
       document.addEventListener("visibilitychange", refresh, { signal });
       stage.addEventListener("standoff", standoff, { signal });
-      if (sceneGL)
+      if (sceneGL) {
+        if (greek(id)) deadline = setTimeout(dispose, 5000);
         load(sceneGL)
           .then((render) => {
             if (stopped) return render?.dispose();
+            clearTimeout(deadline);
             mesh = render;
             refresh();
           })
           .catch(dispose);
+      }
     }
     const place =
       state.place ?? stage.querySelector("#backdrop")?.dataset.place;

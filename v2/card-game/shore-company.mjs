@@ -191,7 +191,8 @@ function sideWalk(actor, home, camera, rect, floor, now) {
     ...home,
     x: home.x + (rect.width + 0.65 * foot.pixels - foot.left) / foot.pixels,
   };
-  if (actor.figure.dataset.shoreModel) motion.start ??= now;
+  // A failed mesh or a special portrait still needs to reach its mark.
+  if (actor.figure.dataset.shorePending == null) motion.start ??= now;
   const duration = Math.min(2600, 400 + 510 * distance(home, edge));
   const u = Math.min(1, Math.max(0, now - (motion.start ?? now)) / duration);
   const pose = actor.exit ? walk(home, edge, u) : walk(edge, home, u);
@@ -245,7 +246,10 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
         stride: smooth(t / 0.115) * smooth((1 - t) / 0.1),
         pivot: smooth(t / 0.088) * smooth((1 - t) / 0.091),
       };
-    } else if (!trip && actor.arrival && !gathering) {
+    } else if (gathering) {
+      // The meeting takes over from the current position, even mid-entrance.
+      actor.arrival = null;
+    } else if (!trip && actor.arrival) {
       pose = sideWalk(actor, home, camera, rect, floor, now);
     }
     const point = pose?.point ?? home;

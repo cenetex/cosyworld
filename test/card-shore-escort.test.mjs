@@ -70,6 +70,22 @@ it("leaves a resident on their own mark with full visibility as the camera passe
   }
 });
 
+it("brings a revealed resident into view even when the mesh falls back to a portrait", () => {
+  const { state, frame } = castAt("greek-gate", ["vale", "greek-antigone"]);
+  const resident = state.actors[1];
+  const home = frame(0)[1].point;
+  resident.arrival = {};
+  delete resident.figure.dataset.shoreModel;
+  resident.figure.dataset.shorePending = "";
+  const edge = frame(1)[1].point;
+  expect(edge.x).toBeGreaterThan(home.x);
+  expect(frame(3300)[1].point).toEqual(edge);
+  delete resident.figure.dataset.shorePending;
+  frame(3400);
+  expect(frame(6500)[1].point.x).toBeCloseTo(home.x);
+  expect(resident.arrival).toBeNull();
+});
+
 it("moves both participants, holds the exchange and walks them back", () => {
   const guard = "greek-guard";
   const { state, frame } = castAt("greek-gate", ["vale", maiden, "greek-antigone", guard]);
