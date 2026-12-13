@@ -1,5 +1,10 @@
 import { it, expect } from "vitest";
 import { readFileSync } from "node:fs";
+import {
+  opening,
+  planAction,
+  sampleAction,
+} from "../v2/card-game/black-pond/sequence.mjs";
 import { valeModel } from "../v2/card-game/black-pond/vale.mjs";
 import {
   act,
@@ -226,4 +231,47 @@ it("grips the handle at contact and stops one-shot clips at the intended height"
       low || name === "Set Down" ? floor : palm,
     );
   }
+});
+
+it("waits for the wick and the mirror midpoint to change rooms and lighting", () => {
+  const { vale } = loadVale();
+  const start = opening();
+  const [out] = planAction(start, "flame", vale.clips);
+  expect(sampleAction(out, out.cue - 0.01).stage.world.lit).toBe(true);
+  expect(sampleAction(out, out.cue).stage.world.lit).toBe(false);
+  expect(sampleAction(out, out.cue).glow).toBeCloseTo(0.5);
+  expect(planAction(out.after, "cross", vale.clips)).toEqual([]);
+  const [cross] = planAction(start, "cross", vale.clips);
+  expect(sampleAction(cross, cross.cue - 0.01).stage.world.room).toBe("pond");
+  const at = sampleAction(cross, cross.cue);
+  expect(at.veil).toBe(1);
+  expect(at.door).toBe(1);
+  expect(at.stage.world.room).toBe("attic");
+  expect(sampleAction(cross, cross.duration).door).toBe(0);
+});
+
+it("walks back before reaching for a Lamp left on the ground", () => {
+  const { vale } = loadVale();
+  const actions = (state, action) => planAction(state, action, vale.clips);
+  const far = actions(opening(), "walk")[0].after;
+  const [set] = actions(far, "carry");
+  expect(set.after.lampSide).toBe(1);
+  expect(sampleAction(set, set.cue).stage.world.lamp).toBe("pond");
+  const [away] = actions(set.after, "walk");
+  expect(away.name).toBe("Walk Empty");
+  expect(sampleAction(away, away.cue).side).toBeCloseTo(0.5);
+  expect(away.after.lampSide).toBe(1);
+  const [upstairs] = actions(away.after, "cross");
+  expect(actions(upstairs.after, "carry")).toEqual([]);
+  expect(actions(upstairs.after, "flame")).toEqual([]);
+  const [back] = actions(upstairs.after, "cross");
+  const [walk, low] = actions(back.after, "flame");
+  expect(walk.after.side).toBe(1);
+  expect(low.name).toBe("Douse Low");
+  expect(actions(low.after, "flame")[0].name).toBe("Light Low");
+  const [returnWalk, pick] = actions(back.after, "carry");
+  expect(returnWalk.name).toBe("Walk Empty");
+  expect(pick.before.side).toBe(pick.before.lampSide);
+  expect(sampleAction(pick, pick.cue - 0.01).stage.world.lamp).toBe("pond");
+  expect(sampleAction(pick, pick.cue).stage.world).toEqual(arrival());
 });

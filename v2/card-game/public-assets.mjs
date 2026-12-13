@@ -28,7 +28,7 @@ import { CHIME_FILES } from "./card-sfx.mjs";
 
 const files = [
   "black-pond/index.html", "black-pond/pond.css", "black-pond/pond.mjs",
-  "black-pond/light.mjs", "black-pond/route.mjs", "black-pond/vale.mjs",
+  "black-pond/light.mjs", "black-pond/route.mjs", "black-pond/sequence.mjs", "black-pond/vale.mjs",
   "assets/black-pond/vale.glb",
   "blind-view.mjs",
   "bow-art.mjs",

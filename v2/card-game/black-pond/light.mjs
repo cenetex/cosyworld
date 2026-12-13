@@ -1,13 +1,17 @@
 const shared = `#version 300 es
 precision highp float;
 precision highp int;
-uniform vec4 view;
+uniform vec4 view,propView,effect;
+uniform vec3 soles[4];
 uniform vec3 lamp;
 uniform float turn,lit,time;
 uniform int part,room;
-vec3 rotateY(vec3 v){
+vec3 rotateY(vec3 v,float turn){
   v.xz=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*v.xz;
   return v;
+}
+vec2 prop(vec3 p){
+  return propView.zw+vec2(p.x/view.y,-p.y+.058*p.z)*propView.x;
 }
 vec2 screen(vec3 p){
   return view.zw+vec2(p.x/view.y,-p.y+.058*p.z)*view.x;
@@ -35,11 +39,12 @@ void main(){
     ivec4 j=ivec4(joints);
     skin=bones[j.x]*weights.x+bones[j.y]*weights.y+bones[j.z]*weights.z+bones[j.w]*weights.w;
   }
-  p=rotateY((skin*vec4(position,1.)).xyz);
+  float angle=part==2?propView.y:turn;
+  p=rotateY((skin*vec4(position,1.)).xyz,angle);
   if(part==2) p+=lamp;
-  n=rotateY(mat3(skin)*normal);
+  n=rotateY(mat3(skin)*normal,angle);
   base=color;
-  uv=screen(p);
+  uv=part==2?prop(p):screen(p);
   gl_Position=vec4(uv*vec2(2.,-2.)+vec2(-1.,1.),-p.z*.83,1.);
 }`;
 
@@ -82,12 +87,27 @@ vec3 landscape(vec2 light){
   c+=openDoor*(room==0?honey:vec3(.49,.78,1.))*(.41*exp(-abs(d-1.)*25.)+.095*exp(-d*.86));
   vec2 feet=plane(uv-view.zw)/view.x;
   c*=1.-.76*spot(feet/vec2(.38,.046));
-  for(int i=0;i<2;i++){
-    vec3 boot=i==0?vec3(-.09,0.,.0245):vec3(.177,0.,-.0245);
-    vec3 toe=i==0?vec3(-.066,0.,.076):vec3(.022,0.,.098);
-    vec2 sole=screen(rotateY(boot)),front=screen(rotateY(boot+toe));
-    c*=1.-.72*spot(plane(uv-sole)/view.x/vec2(.079,.019));
-    c*=1.-.74*spot(plane(uv-front)/view.x/vec2(.09,.02));
+  for(int i=0;i<4;i++){
+    vec3 foot=rotateY(soles[i],turn);
+    float pressure=exp(-22.*max(0.,foot.y));
+    foot.y=0.;
+    c*=1.-.72*pressure*spot(plane(uv-screen(foot))/view.x/vec2(.083,.019));
+  }
+  if(effect.y>=0.&&effect.y<.85){
+    float phase=effect.y/.85;
+    vec2 w=glow/propView.x;
+    if(effect.z<.5){
+      w.y+=.106+.28*phase;
+      w.x+=sin(16.*w.y+10.*phase)*(.012+phase*.024)+phase*.09;
+      c+=vec3(.48,.58,.65)*sin(3.14159*phase)*spot(w/vec2(.019+.053*phase,.09+.08*phase));
+    }else{
+      c+=honey*spot(w/(.089+.21*phase))*exp(-phase*8.);
+      for(int j=0;j<9;j++){
+        float a=2.4*float(j);
+        vec2 spark=vec2(cos(a),sin(a))*phase*.205-vec2(0.,phase*.21);
+        c+=honey*spot((w-spark)/.008)*(1.-phase);
+      }
+    }
   }
   c+=lit*honey*(.49*spot(glow/.056)+.17*spot(glow/.198));
   vec2 cell=plane(uv)*vec2(13.,9.);
@@ -98,7 +118,8 @@ vec3 landscape(vec2 light){
 }
 void main(){
   vec3 wick=lamp+vec3(0,.082,0);
-  if(part<0){pixel=vec4(landscape(screen(wick)),1.);return;}
+  vec3 mist=vec3(.32,.42,.55);
+  if(part<0){pixel=vec4(mix(landscape(prop(wick)),mist,effect.x),1.);return;}
   vec3 N=normalize(n), L=wick-p;
   float r=length(L);
   float lambert=dot(N,normalize(L)), sun=dot(N,normalize(vec3(-.6,.9,.46)));
@@ -108,12 +129,12 @@ void main(){
   vec3 sky=room==0?vec3(.71,.86,1.32):mix(vec3(.61,.72,1.),vec3(1.11,1.01,.96),lit);
   vec3 albedo=pow(max(base,vec3(.001)),vec3(.455));
   vec3 rgb=albedo*sky*key+vec3(.13,.27,.43)*rim*max(0.,sun+.2);
-  float falloff=lit/(1.+6.*r*r);
+  float falloff=lit*(part==2?1.:effect.w)/(1.+6.*r*r);
   rgb+=honey*falloff*((.23+1.37*max(lambert,0.))*albedo+rim*.41);
   rgb+=vec3(.11,.18,.25)*max(N.y,0.)*rim*step(.2,p.y);
   if(part==0 && base.b>.5 && base.g>.53 && p.y>1.59) rgb+=vec3(.17,.15,.13);
   if(part>0) rgb+=honey*(.12+pow(max(0.,N.y),5.)*.52);
   if(part==2&&base.r>.88) rgb=mix(vec3(.19,.22,.25),albedo*1.26,lit);
-  float gleam=spot(plane(uv-screen(wick))/.04);
-  pixel=vec4(rgb+lit*honey*gleam*.39*step(p.z,wick.z+.14),1.);
+  float gleam=spot(plane(uv-prop(wick))/.04);
+  pixel=vec4(mix(rgb+lit*honey*gleam*.39*step(p.z,wick.z+.14),mist,effect.x),1.);
 }`;
