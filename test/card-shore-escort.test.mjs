@@ -28,7 +28,8 @@ it("takes Ismene home one accepted card play at a time, including the gate and t
     expect(result.ok, result.error).toBe(true);
     world = decodeSave(encodeSave(result.state));
   };
-  take([token, maiden], { kind: "give", item: token, target: maiden });
+  expect(world.actors.vale.place).toBe("greek-sanctuary");
+  expect(world.items[token].holder).toBe(maiden);
   for (const destination of stops) {
     if (destination === "greek-battlefield") {
       expect(
@@ -36,7 +37,9 @@ it("takes Ismene home one accepted card play at a time, including the gate and t
           (a) => a.kind === "accompany",
         ),
       ).toBe(false);
-      take(["greek-guard"], { kind: "talk", target: "greek-guard" });
+      take(["greek-wine-skin", "greek-guard"], { kind: "give", target: "greek-guard" });
+      take(["greek-gate"], { kind: "wait" });
+      take(["greek-gate"], { kind: "wait" });
     }
     const before = world;
     take([maiden, destination], {
@@ -55,7 +58,7 @@ it("takes Ismene home one accepted card play at a time, including the gate and t
       expect(world.items[token].holder).toBe(maiden);
     }
   }
-  expect(world.turn).toBe(12);
+  expect(world.turn).toBe(24);
   expect(world.became[maiden]).toBe("greek-tiresias");
   expect(world.items[token].holder).toBe("greek-colonus-keeper");
 });

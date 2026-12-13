@@ -503,7 +503,7 @@ export function createStageView({
         stage.hasAttribute("data-sleep"),
       lamp: stage.dataset.portableLight === "true",
       actors: () => staging.actors.flatMap(({ id, pose, facing }, index) => {
-        if (drawnPortrait(id, pose === "sleep")) return [];
+        if (drawnPortrait(id, pose === "sleep") || (id === "greek-ismene" && cardIsCovered(id))) return [];
         const figure = cast.children[index];
         const lamp = figure.querySelector('.portrait-held-item[data-item="lamp"]');
         return { id, pose, facing, figure, lamp: !!lamp, lit: lamp?.dataset.lit === "true" };
