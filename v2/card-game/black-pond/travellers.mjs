@@ -1,4 +1,4 @@
-import cast from "../shared-cast.json" with { type: "json" };
+import travellers from "../shared-cast.json" with { type: "json" };
 import { program } from "./light.mjs";
 import { travellerAssets } from "./traveller-assets.mjs";
 import { player, drawCompany, order } from "./studio-stage.mjs";
@@ -29,11 +29,10 @@ const swatches = {
   violet: "#b379bb",
 };
 
-function studio() {
+function studio(cast, load, greek) {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: true });
   if (!gl) throw Error("WebGL 2 unavailable");
-  const u = program(gl),
-    load = travellerAssets();
+  const u = program(gl);
   gl.enable(gl.DEPTH_TEST);
   gl.uniform1i(u.room, 2);
   gl.uniform4f(u.effect, 0, -1, 1, 1);
@@ -109,6 +108,7 @@ function studio() {
       dt,
       angle,
       walk: walking,
+      emptyHands: greek,
       perform,
       action,
       moving: !reduced.matches,
@@ -136,8 +136,8 @@ function studio() {
     walk.setAttribute("aria-pressed", walking);
     walk.hidden = !first.locomotion;
     gesture.setAttribute("aria-pressed", perform);
-    gesture.textContent = perform ? "Hold Lamp" : "Greet";
-    bend.hidden = grouped || !first.clips.has("Set Down");
+    gesture.textContent = perform ? (greek ? "Rest" : "Hold Lamp") : "Greet";
+    bend.hidden = greek || grouped || !first.clips.has("Set Down");
     bend.disabled = !!action;
     previous = null;
     request();
@@ -153,7 +153,7 @@ function studio() {
     const actors = grouped
       ? [
           actor,
-          ...[1, 3, 5].map(
+          ...(greek ? [1, 2, 3] : [1, 3, 5]).map(
             (n) => cast.avatars[(index + n) % cast.avatars.length],
           ),
         ]
@@ -180,15 +180,24 @@ function studio() {
       if (grouped) portrait = false;
       seek();
       get("small").textContent =
-        "Traveller " +
+        (greek ? "Greek Drama  ·  " : "Traveller ") +
         String(index + 1).padStart(2, "0") +
         " / " +
         String(cast.avatars.length).padStart(2, "0");
       get("h1").textContent = actor.name;
       get("h2").textContent = actor.title;
       get("p").textContent = actor.text;
-      for (const button of get("nav").children)
-        button.setAttribute("aria-pressed", button.value === actor.id);
+      if (greek) {
+        get("h1").className =
+          actor.name.length > 13
+            ? "long"
+            : actor.name.length > 7
+              ? "medium"
+              : "";
+        get("select").value = actor.id;
+      } else
+        for (const button of get("nav").children)
+          button.setAttribute("aria-pressed", button.value === actor.id);
       status.textContent = grouped
         ? order.map((i) => actors[i].name).join(" · ")
         : "Drag to turn · Arrow keys to rotate";
@@ -203,14 +212,38 @@ function studio() {
         "Could not load the traveller. Select a name to retry.";
     }
   }
-  for (const actor of cast.avatars) {
-    const button = document.createElement("button");
-    button.value = actor.id;
-    button.textContent = actor.name;
-    button.style.setProperty("--tone", swatches[actor.color]);
-    button.onclick = () => choose(actor);
-    get("nav").append(button);
-  }
+  if (greek) {
+    const nav = get("nav");
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", "Greek role");
+    for (const a of cast.avatars) {
+      select.add(new Option(a.name + " · " + a.title, a.id));
+    }
+    select.onchange = () => choose(cast.avatars[select.selectedIndex]);
+    for (const dir of [-1, 1]) {
+      const button = document.createElement("button");
+      button.textContent = dir < 0 ? "‹" : "›";
+      button.setAttribute(
+        "aria-label",
+        dir < 0 ? "Previous role" : "Next role",
+      );
+      button.onclick = () => {
+        const n = cast.avatars.length;
+        select.selectedIndex = (select.selectedIndex + dir + n) % n;
+        select.onchange();
+      };
+      nav.append(button);
+      if (dir === -1) nav.append(select);
+    }
+  } else
+    for (const actor of cast.avatars) {
+      const button = document.createElement("button");
+      button.value = actor.id;
+      button.textContent = actor.name;
+      button.style.setProperty("--tone", swatches[actor.color]);
+      button.onclick = () => choose(actor);
+      get("nav").append(button);
+    }
   group.onclick = () => choose(people[0].actor, people.length === 1);
   play.onclick = () => {
     playing = !playing;
@@ -312,13 +345,29 @@ function studio() {
   canvas.addEventListener("webglcontextrestored", () => location.reload());
   choose(
     cast.avatars.find((a) => a.id === location.hash.slice(1)) ??
-      cast.avatars[0],
+      (greek
+        ? cast.avatars.find((a) => a.id === "greek-antigone")
+        : cast.avatars[0]),
   );
 }
-try {
-  studio();
-} catch (error) {
+async function start() {
+  if (new URLSearchParams(location.search).get("cast") !== "greek")
+    return studio(travellers, travellerAssets(), false);
+  document.body.classList.add("greek");
+  document.title = "Greek Drama · CosyWorld";
+  get("header a").href = "travellers.html";
+  get("header a").textContent = "‹  Travellers";
+  get("header .greek-link").hidden = true;
+  get("nav").setAttribute("aria-label", "Greek cast");
+  const { greekCast, greekModels } = await import("../greek-models.mjs");
+  const avatars = Object.entries(greekCast).map(([id, actor]) => ({
+    id,
+    ...actor,
+  }));
+  studio({ avatars }, greekModels(), true);
+}
+start().catch((error) => {
   console.error(error);
   status.textContent = "Enable WebGL 2 and reload to view the travellers.";
   get("main div").hidden = get("details").hidden = true;
-}
+});

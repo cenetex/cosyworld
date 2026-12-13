@@ -80,3 +80,30 @@ em:empty { display:none }
 }
 @media(max-width:420px), (max-height:500px) {header span { display:none }}
 @media(max-width:360px){div button {padding:0 2vw;font-size:14px} h2{font-size:16px}}
+
+.greek nav { grid-template-columns: 54px minmax(0,1fr) 54px; max-width: 610px }
+.greek nav button { font-size:30px }
+.greek nav button:before { display:none }
+.greek select { color:#ffe7be; background:#0b1b28ed; border:1px solid #e6cb8e69; border-radius:5px; padding:0 14px; font:inherit; text-align:center; min-width:0 }
+.greek h1 { font-size:clamp(40px,min(6.2vw,11vh),108px); overflow-wrap:anywhere }
+.greek h1.medium { font-size:clamp(36px,min(4.75vw,9vh),86px) }
+.greek h1.long { font-size:clamp(31px,min(4.1vw,7.2vh),75px) }
+.greek :is(h2,p) { text-wrap:balance }
+@media(max-aspect-ratio:1/1) {
+ .greek h1,.greek h1.medium,.greek h1.long { display:block; font-size:min(7.3vw,4.1vh); margin:0; }
+ .greek h2 { font-size:min(4.5vw,2.1vh); max-width:96vw }
+ .greek nav { grid-template-columns:42px minmax(0,1fr) 42px; font-size:15px }
+ .greek select { padding:0 2px }
+ .greek main div { bottom:calc(max(2vh,env(safe-area-inset-bottom)) + 58px) }
+ .greek.grouped output[data-ready] { padding:0 12px; line-height:1.14 }
+}
+@media(max-width:555px){
+ header { gap:.55em }
+ header a { font-size:14px }
+ header span {display:none}
+}
+@media(max-height:500px) and (min-aspect-ratio:1/1) {
+ .greek h1,.greek h1.medium,.greek h1.long { font-size:8vh }
+ .greek h2 { font-size:4.2vh }
+ .greek.grouped output[data-ready]{display:none}
+}

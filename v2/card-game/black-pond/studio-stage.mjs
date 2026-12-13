@@ -28,6 +28,7 @@ export function player(gl, actor, buffer) {
     compute,
     detail,
     action,
+    ensemble,
   }) {
     const roll = walk && model.locomotion === "Roll";
     const handsFree = !lamp && model.clips.has("Ground Idle");
@@ -58,9 +59,15 @@ export function player(gl, actor, buffer) {
           ? 0
           : perform
             ? 0.93
-            : moving
-              ? 0.5 + 0.4 * Math.sin(phase)
-              : 0.32,
+            : ensemble
+              ? walk
+                ? 0
+                : 0.04 +
+                  0.18 * (1 + Math.cos(seed * 3.1)) +
+                  (moving ? 0.04 * Math.sin(phase) : 0)
+              : moving
+                ? 0.5 + 0.4 * Math.sin(phase)
+                : 0.32,
     };
     const hand = model.pose(t, name, null, 1, controls);
     const grounded =
@@ -134,9 +141,11 @@ export function drawCompany(
       wind,
       lamp:
         !i &&
+        !state.emptyHands &&
         !state.perform &&
         !(state.walk && player.model.locomotion === "Roll"),
       detail: i === 0,
+      ensemble: state.emptyHands,
     });
     return { ...frame, center, bottom };
   });
