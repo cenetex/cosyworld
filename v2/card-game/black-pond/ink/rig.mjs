@@ -38,7 +38,7 @@ async function binary(r, signal) {
   return result.arrayBuffer();
 }
 
-function setup() {
+export function setupInk() {
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl2", {
     alpha: true,
@@ -52,6 +52,22 @@ function setup() {
   gl.uniform1f(u.anime, 1);
   const brush = tracer(gl);
   return { gl, u, brush, bind: pen(gl) };
+}
+
+export function bindInk(device, recipe, build) {
+  const parts = [];
+  const rig = build((material, vao, mesh) => {
+    const paths =
+      material === 2
+        ? lampPaths(mesh)
+        : [
+            ...portraitPaths(mesh),
+            ...gripPaths(mesh),
+            ...(mesh.fibers ? fiberPaths(mesh, recipe) : []),
+          ];
+    parts.push({ material, vao, count: mesh.positions.length / 3, paths });
+  });
+  return { rig, ink: device.bind(parts) };
 }
 
 export function actionSample(progress, clip) {
@@ -286,7 +302,7 @@ export function rig(refresh) {
     status("loading", "Loading the rig…");
     try {
       if (!device) {
-        device = setup();
+        device = setupInk();
         device.gl.canvas.addEventListener("webglcontextlost", (e) => {
           e.preventDefault();
           release();
@@ -301,19 +317,9 @@ export function rig(refresh) {
       }
       const data = await binary(r, controller.signal);
       if (controller.signal.aborted) return;
-      const parts = [];
-      const model = valeModel(device.gl, data, (material, vao, mesh) => {
-        const paths =
-          material === 2
-            ? lampPaths(mesh)
-            : [
-                ...portraitPaths(mesh),
-                ...gripPaths(mesh),
-                ...(mesh.fibers ? fiberPaths(mesh, r) : []),
-              ];
-        parts.push({ material, vao, count: mesh.positions.length / 3, paths });
-      });
-      const ink = device.bind(parts);
+      const { rig: model, ink } = bindInk(device, r, (inspect) =>
+        valeModel(device.gl, data, inspect),
+      );
       active = { model, fabric: cloth(), ink };
       canvas.dataset.paths = String(ink.count);
       refresh();

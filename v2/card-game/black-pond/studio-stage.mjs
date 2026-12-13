@@ -3,8 +3,8 @@ import { valeModel } from "./vale.mjs";
 
 export const order = [1, 0, 2, 3];
 
-export function player(gl, actor, buffer) {
-  const model = valeModel(gl, buffer);
+export function player(gl, actor, buffer, inspect) {
+  const model = valeModel(gl, buffer, inspect);
   const fabric = cloth();
   const ground = model.clips.has("Ground Idle")
     ? model.pose(0, "Ground Idle")
