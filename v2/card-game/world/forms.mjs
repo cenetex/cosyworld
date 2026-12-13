@@ -76,6 +76,17 @@ function swapActors(s, from, to) {
       p.factId = swapQuestId(p.factId, from, to);
   }
   for (const a of Object.values(s.actors || {})) {
+    if (a.recall) a.recall = a.recall.map((id) => swapQuestId(id, from, to));
+    for (const arc of [a.levelQuest, a.lastArc]) {
+      if (!arc) continue;
+      for (const receipt of arc.receipts ?? []) {
+        receipt.want.from = swapQuestId(receipt.want.from, from, to);
+        receipt.terms = swapJson(receipt.terms, from, to);
+      }
+      if (arc.assist) arc.assist.want.from = swapQuestId(arc.assist.want.from, from, to);
+      if (arc.earned) arc.earned = arc.earned.map((terms) =>
+        terms.startsWith("[") ? swapJson(terms, from, to) : terms);
+    }
     a.told?.sort();
     a.foreseen?.sort();
     a.sleeping?.present?.sort();
