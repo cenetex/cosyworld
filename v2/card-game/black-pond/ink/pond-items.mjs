@@ -404,11 +404,118 @@ function cloth({ panel, mark, tube, triangles }) {
   return { grip: surface(0.32, 0.45) };
 }
 
+function bell({ turn, arc, mark }) {
+  const honey = "#e99d37";
+  const gilding = (a) => {
+    const gleam = Math.sin(2 * a);
+    if (gleam < -0.86) return "#ffd875";
+    if (gleam < -0.58) return honey;
+    return gleam > 0.79 ? "#95511d" : "#c97b28";
+  };
+  const skirt = [
+    [0.106, 0.236, gilding],
+    [0.162, 0.205, gilding],
+    [0.233, 0.181, gilding],
+    [0.362, 0.159, gilding],
+    [0.394, 0.147, gilding],
+  ];
+  const handle = [
+    [0.631, 0.05, gilding],
+    [0.677, 0.045, gilding],
+    [0.744, 0.052, gilding],
+    [0.823, 0.071, gilding],
+    [0.875, 0.085, gilding],
+    [0.905, 0.084, gilding],
+    [0.936, 0.069, honey],
+    [0.95, 0.046, burnish],
+  ];
+  turn(
+    [
+      [0.374, 0.119, shade],
+      [0.23, 0.157, "#794524"],
+      [0.15, 0.183, shade],
+      [0.06, 0.236, "#834622"],
+      [0, 0.283, shade],
+      [0, 0.3, brass],
+      [0.012, 0.312, honey],
+      [0.026, 0.312, burnish],
+      [0.035, 0.298, gilding],
+      [0.087, 0.254, gilding],
+      [0.094, 0.258, brass],
+      [0.103, 0.255, honey],
+      ...skirt,
+      [0.415, 0.125, burnish],
+      [0.448, 0.073, honey],
+      [0.47, 0.071, gilding],
+      [0.482, 0.049, brass],
+      [0.503, 0.063, gilding],
+      [0.53, 0.066, burnish],
+      [0.563, 0.048, gilding],
+      [0.575, 0.067, brass],
+      [0.591, 0.067, honey],
+      [0.602, 0.056, burnish],
+      ...handle,
+      [0.959, 0.05, shade],
+      [0.972, 0.055, burnish],
+      [0.99, 0.043, honey],
+      [1, 0.018, rim],
+    ],
+    32,
+  );
+  turn(
+    [
+      [0.012, 0.021, shade],
+      [0.035, 0.048, brass],
+      [0.076, 0.046, burnish],
+      [0.101, 0.016, shade],
+      [0.38, 0.016, brass],
+    ],
+    16,
+  );
+  for (const [r, y] of [
+    [0.312, 0.012],
+    [0.254, 0.087],
+    [0.236, 0.106],
+    [0.147, 0.394],
+    [0.073, 0.448],
+    [0.049, 0.482],
+    [0.048, 0.563],
+    [0.056, 0.602],
+    [0.046, 0.95],
+  ])
+    arc(r, y);
+  for (const side of [0, Math.PI]) {
+    for (const [r, y] of [
+      [0.312, 0.026],
+      [0.255, 0.103],
+      [0.147, 0.394],
+      [0.071, 0.47],
+      [0.067, 0.591],
+      [0.055, 0.972],
+    ])
+      arc(r, y, flash, 1.55, side - 1.24, side - 0.25);
+    for (const row of [skirt, handle]) {
+      for (const [a, color, w] of [
+        [-0.785, flash, 2.5],
+        [-0.58, rim, 1.4],
+        [0.97, "#ffe2a2", 1.5],
+        [1.37, shade, 1.25],
+      ])
+        mark(
+          row.map(([y, r]) => radial(r + 0.001, y, side + a)),
+          color,
+          w,
+        );
+    }
+  }
+  return { grip: [0, 0.741, 0] };
+}
+
+const models = { lamp, cloth, oil, bell };
+
 export function itemModel(id) {
-  const make =
-    id === "lamp" ? lamp : id === "cloth" ? cloth : id === "oil" ? oil : null;
-  if (!make) return null;
+  if (!Object.hasOwn(models, id)) return null;
   const b = builder(),
-    sockets = make(b);
+    sockets = models[id](b);
   return { triangles: b.triangles, paths: b.paths, ...sockets };
 }
