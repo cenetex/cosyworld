@@ -963,7 +963,7 @@ export function withPlanRanker(hook, fn) {
 }
 
 export function rankerFor(s, actor) {
-  if (!activeHook || activeHook.shadow || typeof activeHook.socialPrior === "function") return null;
+  if (!activeHook || activeHook.shadow || activeHook.idleOnly || typeof activeHook.socialPrior === "function") return null;
   if (typeof activeHook === "function") return activeHook(s, actor);
   if (activeHook.filter && !activeHook.filter(s, actor)) return null;
   const w = activeHook.weights || null;
@@ -973,6 +973,22 @@ export function rankerFor(s, actor) {
     return w.factions?.[key] ?? w.default ?? null;
   }
   return w;
+}
+
+export function idleRankerFor(s, actor) {
+  if (!activeHook || activeHook.shadow || !activeHook.idleOnly || typeof activeHook.socialPrior === "function") return null;
+  if (activeHook.filter && !activeHook.filter(s, actor)) return null;
+  const w = activeHook.weights || null;
+  if (!w) return null;
+  if (w.format === FACTION_BUNDLE_FORMAT) {
+    const key = actorBrainKey(s, actor);
+    return w.factions?.[key] ?? w.default ?? null;
+  }
+  return w;
+}
+
+export function createIdleRankerHook(weights, overrides = {}) {
+  return { weights, idleOnly: true, filter: (_s, id) => !humanAvatar(id), ...overrides };
 }
 
 export function recordRankerTelemetry(entry) {
