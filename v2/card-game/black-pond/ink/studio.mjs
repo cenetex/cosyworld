@@ -1,4 +1,12 @@
-import { member, selection, count, greek, pond, population } from "./cast.mjs";
+import {
+  member,
+  wardrobe,
+  selection,
+  count,
+  greek,
+  pond,
+  population,
+} from "./cast.mjs";
 import { start } from "./pose.mjs";
 import { bust } from "./model.mjs";
 
@@ -79,6 +87,17 @@ export function director(scene, refresh) {
     scene.actor = classic ? null : r;
     open.querySelector("span").textContent = r.name;
     get("actor-title").textContent = r.title;
+    get("wardrobe")
+      .querySelector("ul")
+      .replaceChildren(
+        ...wardrobe(r).map(({ name, rarity }) => {
+          const li = document.createElement("li");
+          const tier = document.createElement("span");
+          tier.textContent = rarity;
+          li.append(name, tier);
+          return li;
+        }),
+      );
     get("total").textContent =
       (index + 1).toLocaleString("en-US") +
       " / " +

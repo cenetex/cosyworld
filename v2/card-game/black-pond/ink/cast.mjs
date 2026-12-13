@@ -49,6 +49,16 @@ export function guest(index) {
   return model;
 }
 
+export function wardrobe(actor) {
+  if (actor.id === "vale") return data.vale;
+  const selected = [];
+  for (const [slot, items] of Object.entries(data.catalogue)) {
+    const ids = slot === "detail" ? actor.details : [actor[slot]];
+    for (const id of ids) if (items[id]) selected.push(items[id]);
+  }
+  return selected;
+}
+
 export function member(group, index) {
   if (group === "shore") return guest(index);
   return (group === "greek" ? greek : pond)[index];

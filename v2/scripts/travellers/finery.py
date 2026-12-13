@@ -100,15 +100,16 @@ VALE = {
 def pieces(recipe):
     items = [(slot, recipe[slot]) for slot in CATALOGUE if recipe.get(slot)]
     items.extend(("detail", k) for k in recipe["details"] if k not in TRAITS)
-    return [
-        {
-            "slot": slot,
-            "id": key,
-            "name": LABELS.get(slot, {}).get(key, key.capitalize()),
-            "rarity": CATALOGUE[slot][key],
-        }
-        for slot, key in items
-    ]
+    return [piece(slot, key) for slot, key in items]
+
+
+def piece(slot, key):
+    return {
+        "slot": slot,
+        "id": key,
+        "name": LABELS.get(slot, {}).get(key, key.capitalize()),
+        "rarity": CATALOGUE[slot][key],
+    }
 
 
 def finish(pack, actor, recipe):
