@@ -38,10 +38,14 @@ export function pondRoom(
   }
   function draw(ctx, camera, { mirror = true, inspect, set, key, build, ...style }) {
     if (!shore || locationKey !== key) {
-      const mesh = geometry();
-      if (build) build(mesh, set);
       shore?.dispose();
-      shore = paint.mount(build ? mesh.pack() : landscape(seed, station, display, back));
+      if (build) {
+        const mesh = geometry();
+        build(mesh, set);
+        shore = paint.mount(mesh.pack());
+      } else {
+        shore = paint.mount(landscape(set?.seed ?? seed, set?.station ?? station, display, set?.back ?? back));
+      }
       locationKey = key;
     }
     const parts = [shore];

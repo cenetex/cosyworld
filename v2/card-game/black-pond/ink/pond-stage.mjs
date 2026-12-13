@@ -1,7 +1,6 @@
 import { fixedCamera, dolly, stillLife } from "./pond-camera.mjs";
 import { pondRoom } from "./pond-scene.mjs";
-
-import { realmCamera } from "./realm-camera.mjs";
+import { realmCamera, realmDolly } from "./realm-camera.mjs";
 import { greekWorld } from "./greek-world.mjs";
 import { voidWorld } from "./void-world.mjs";
 import { hasRelic } from "./relics.mjs";
@@ -13,7 +12,6 @@ export function inkStage(stage, reduced) {
   const ctx = canvas.getContext("2d", { alpha: false });
   let room,
     state,
-    identity,
     shot,
     frame = 0,
     start = 0,
@@ -81,12 +79,7 @@ export function inkStage(stage, reduced) {
     if (!w || !h) return;
     try {
       const { id, region, night, painting, seed, scenery } = state;
-      const identityNow = region ? "realms" : [seed, state.station, state.back].join("/");
-      if (identity !== identityNow) {
-        room?.dispose();
-        room = pondRoom(state, lost);
-        identity = identityNow;
-      }
+      room ??= pondRoom({}, lost);
       props();
       if (state.itemsOnly || stage.hasAttribute("data-shore")) {
         canvas.remove();
@@ -103,19 +96,20 @@ export function inkStage(stage, reduced) {
         canvas.height = height;
       }
       const aspect = w / h;
-      const key = region ? [id, seed, painting, night, scenery].join("/") : identityNow;
+      const key = region ? [id, seed, painting, night, scenery].join("/") : [seed, state.station, state.back].join("/");
+      const framing = id ?? "pond";
       const view = (arrival) =>
         region ? realmCamera(id, aspect, arrival) : fixedCamera(arrival ? "vista" : "stage", aspect);
-      if (shot !== key) {
+      if (shot !== framing) {
         previous.width = 0;
         if (!reduced.matches && canvas.isConnected && shot) {
           previous.width = width;
           previous.height = height;
           previous.getContext("2d").drawImage(canvas, 0, 0);
         }
-        shot = key;
+        shot = framing;
         start = last = now;
-        move = dolly();
+        move = region ? realmDolly() : dolly();
         move("vista", view(true), 0);
       }
       const target = view(false);

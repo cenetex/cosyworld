@@ -27,6 +27,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
   const grave = /grave|tomb|hollow|battlefield/.test(name);
   const walled = /gate|palace|^troy$|^susa|troezen|precinct/.test(name) || painting.includes("closed");
   const porch = /academy|court|terrace|sanctuary|altar|eleusis$|acropolis|heights/.test(name) && !grove;
+  const brush = grove || (road && !walled) || grave;
   const rural = road || grove || grave || camp || cave || sea || hereafter;
   const accent = roll() < 0.5 ? red : blue;
   const side = roll() < 0.5 ? -1 : 1;
@@ -141,13 +142,15 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
       if (moored) sail(0.95, 0.37, -4.61, 1.69, false);
     }
   }
+  const path = ["#bc804d", "#c48c5d", "#c78e65", "#c88f59", "#cb9967"];
+  const floor = cave ? rock : brush || camp ? path : marble;
   const slab = deck ? 0.34 : rural ? 0.91 : 0.72;
   for (let j = 0; j < 14; j++) {
     const z = 3 - j * slab;
     if ((sea || hereafter || deck) && z < -2.5) break;
     for (let i = -7; i <= 7; i++) {
       const x = (i + (j % 2) * 0.5) * (deck ? 2.12 : 1.19);
-      const c = deck ? clay[j % 4] : hereafter ? "#6a5975" : marble[Math.floor(roll() * 5)];
+      const c = deck ? clay[j % 4] : hereafter ? "#6a5975" : floor[Math.floor(roll() * 5)];
       block(x, 0.45, z, deck ? 2.12 : 1.19, 0.2, slab, ink, c, ink);
       stroke(
         [
@@ -209,10 +212,129 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
   if (road || grove || cave || grave || camp) {
     for (let i = 0; i < 48; i++) {
       const z = -roll() * 8,
-        x = (i % 2 ? 1 : -1) * (1.76 + roll() * 3.8 - z * 0.175);
-      stone(x, 0.31, z, 0.38 + roll(), cave ? 2.85 + roll() * 4 : 1.1 + roll(), 0.76, rock);
+        x = (i % 2 ? 1 : -1) * (2.16 + roll() * 3.8 - z * 0.175);
+      stone(
+        x,
+        0.35,
+        z,
+        0.32 + roll() * 0.88,
+        cave ? 2.85 + roll() * 4 : 0.44 + roll() * 0.64,
+        0.61,
+        rock,
+      );
     }
     if (cave) for (let i = -4; i <= 4; i++) stone(i, 3.7 + 0.4 * roll(), -1, 1.4, 3, 1.21, rock);
+  }
+  if (brush) {
+    const reeds = name === "aether-reeds";
+    for (let i = 0; i < 114; i++) {
+      const z = roll() * 6 - 4.84;
+      const x = (i % 2 ? 1 : -1) * (1.7 + roll() * 3.8 - 0.25 * z);
+      const c = roll() > 0.34 ? "#58633b" : "#887d3d";
+      for (let j = 0; j < 9; j++) {
+        const p = x + roll() * 0.35,
+          r = z + roll() * 0.41;
+        const tip = [p - 0.17 + roll() * 0.31, 0.71 + roll() * (reeds ? 0.97 : 0.42), r + 0.054];
+        triangle([p, 0.65, r], [p + 0.08, 0.65, r], tip, c, 2);
+        if (j % 3 === 0) stroke([[p, 0.658, r], [p, 0.71, r], tip], "#c9b85d", 1.44);
+        if (grove && j === 0) {
+          const [a, b, d] = tip;
+          triangle(
+            [a - 0.047, b + 0.046, d],
+            [a + 0.032, b + 0.034, d],
+            tip,
+            i % 4 ? "#fff0b3" : "#e66b47",
+            4,
+          );
+        }
+      }
+    }
+  }
+  if (/press|farm/.test(name)) {
+    const wine = name === "wine-press";
+    const oak = "#774037",
+      amber = "#c07943";
+    for (const a of [-1, 1]) {
+      block(a * 1.54, 0.64, -3.5, 0.27, 2.84, 0.33, oak, amber, ink);
+      block(a * 1.54, 2.8, -3.5, 0.39, 0.14, 0.42, amber);
+    }
+    block(0, 3, -3.5, 4.25, 0.38, 0.52, oak, amber);
+    block(0, 1.98, -3.5, 0.25, 1.59, 0.39, amber);
+    for (let i = 0; i < 11; i++)
+      stroke(
+        [
+          [-0.137, 2.11 + i * 0.079, -3.28],
+          [0.137, 2.18 + i * 0.079, -3.28],
+        ],
+        ink,
+        2.6,
+      );
+    block(0, 1.74, -3.52, 2.32, 0.31, 0.87, oak);
+    turn(
+      0,
+      0.65,
+      -3.5,
+      [
+        [0, 0.88],
+        [0.12, 0.9, ink],
+        [0.69, 1.04],
+        [0.84, 1.05, oak],
+        [0.89, 0.8, gold],
+        [0.73, 0.71, ink],
+      ],
+      marble,
+      32,
+    );
+    for (let i = 0; i < 37; i++) {
+      const x = roll() * 2.3 - 1.15;
+      const h = 2.99 - 0.39 * Math.abs(Math.sin(i * 0.14));
+      const y = h + roll() * 0.3;
+      triangle([x - 0.21, y, -3.1], [x, y - 0.18, -3.03], [x + 0.26, y + 0.09, -3.1], "#687e3d", 2);
+      if (i % 3 === 0)
+        for (let j = 0; j < 7; j++) {
+          const p = x + (roll() - 0.5) * 0.19,
+            q = h - j * 0.042;
+          triangle(
+            [p - 0.08, q, -3.01],
+            [p, q - 0.12, -3.08],
+            [p + 0.08, q + 0.04, -3.03],
+            wine ? "#613459" : "#afac42",
+          );
+        }
+    }
+    for (let j = 0; j < 4; j++)
+      vessel(side * (2.27 + j * 0.39), 0.65, -1.7 + roll(), 0.61 + 0.39 * roll());
+  }
+  if (/sanctuary|altar|marathon|delphi|fates|tauris|eleusis$/.test(name)) {
+    for (const a of [-1, 1]) {
+      const x = a * 2.09;
+      turn(
+        x,
+        0.65,
+        -1.86,
+        [
+          [0, 0.46],
+          [0.18, 0.42],
+          [0.27, 0.29, gold],
+          [1.17, 0.22],
+          [1.24, 0.48, ink],
+          [1.37, 0.52, red],
+          [1.4, 0.32, gold],
+        ],
+        marble,
+      );
+      for (let j = 0; j < 19; j++) {
+        const p = x + roll() * 0.47 - 0.23,
+          z = -1.86 + roll() * 0.26;
+        triangle(
+          [p - 0.068, 2.05, z],
+          [p + roll() * 0.16, 2.15 + roll() * 0.47, z],
+          [p + 0.061, 2.05, z],
+          j % 2 ? "#ff9b3d" : "#fff0a4",
+          4,
+        );
+      }
+    }
   }
   if (deck) {
     sail(-2.79, 0.66, -1.85, 1.54, false);

@@ -168,10 +168,18 @@ export function atelier({ triangle, stroke }, random) {
       y + h * (0.25 + 0.38 * roll()),
       z + d * Math.sin(tau * t),
     ]);
+    ring[n - 1] = ring[0];
     const top = [x + w * (roll() - 0.5) * 0.68, y + h, z];
+    const upper = ring.map(([a, , b]) => [
+      x + (a - x) * 0.73,
+      y + h * (0.79 + roll() * 0.13),
+      z + (b - z) * 0.7,
+    ]);
+    upper[n - 1] = upper[0];
     for (let i = 0; i < n - 1; i++) {
-      triangle(top, ring[i], ring[i + 1], colors[i % colors.length], tag);
-      triangle([x, y, z], ring[i + 1], ring[i], colors.at(-1), tag);
+      quad(ring[i], ring[i + 1], upper[i + 1], upper[i], colors[i % colors.length], tag);
+      triangle(top, upper[i], upper[i + 1], colors[2], tag);
+      triangle([x, y, z], ring[i + 1], ring[i], tag === 2 ? "#527043" : colors.at(-1), tag);
     }
   }
   function cypress(x, y, z, h) {

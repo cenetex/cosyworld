@@ -257,8 +257,10 @@ async function inspect(page, name) {
     for (const c of models)
       if (c.avatar?.startsWith("greek-"))
         assert(expected.includes(c.avatar), name + " leaked 3D " + c.avatar);
-    if (["off", "toggle", "blind", "dark", "nowebgl"].includes(name))
+    if (["off", "toggle", "blind", "dark", "nowebgl"].includes(name)) {
       assert.equal(models.length, 0);
+      assert(!result.canvases.some(c => c.data.inkProp || c.data.inkPlace));
+    }
     for (const a of result.actors.filter(
       (a) =>
         a.id.startsWith("greek-") &&
@@ -502,6 +504,10 @@ async function run(page, origin, mode) {
     assert.equal(next.turn, world.turn + 1);
     assert.equal(next.place, target);
     assert(next.actors.some((a) => a.id === "greek-baker"));
+    for (const [item, holder] of [["greek-household-token", "greek-baker"], ["greek-wine-skin", undefined], ["greek-oil-flask", undefined]]) {
+      const prop = next.canvases.find(c => c.data.inkProp?.startsWith(item));
+      assert(prop && prop.avatar === holder, "missing or misplaced " + item);
+    }
     assert(
       next.actors
         .find((a) => a.id === "greek-baker")
@@ -523,7 +529,7 @@ async function main() {
   try {
     browser = await chromium.launch({
       headless: true,
-      args: [
+      args: process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu"] : [
         "--enable-unsafe-swiftshader",
         "--enable-webgl",
         "--ignore-gpu-blocklist",

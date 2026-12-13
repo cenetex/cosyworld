@@ -68,7 +68,7 @@ void main(){
  }
  if(mat>2.5&&mat<3.5)c=col*(.24+.89*glow);
  if(mat>3.5&&mat<4.5)c=col*1.15;
- if(mat<.5){
+ if(realm==0 && mat<.5){
    vec3 pane=vec3(clamp(world.x,-6.15,-2.54),1.8,-3.94)-world;
    c+=vec3(.25,.085,.031)*exp(-1.83*dot(pane,pane));
  }
@@ -83,6 +83,13 @@ void main(){
  } else if(realm!=0){
    float warm=step(.3,sun);
    c*=mix(vec3(.91,.9,1.04),vec3(1.076,1.01,.87),warm);
+   if(mat<.5 && world.y<.66){
+     vec2 ground=world.xz+vec2(world.z*.54,0.);
+     float patchiness=noise(ground*.78)+.39*noise(ground*3.3)+.15*broad;
+     float shade=.63*(1.-smoothstep(.38,.61,patchiness));
+     shade=max(shade,.85*smoothstep(1.45,3.51,abs(ground.x)));
+     c*=mix(vec3(.96,.935,.93),vec3(.57,.58,.69),shade);
+   }
    if(realm==2 && mat<3.5)c*=vec3(.36,.42,.65);
    c=mix(c,realm==2?vec3(.126,.147,.332):vec3(.78,.78,.81),.82*mist);
  } else c=mix(c,vec3(.245,.36,.51),.77*mist);
