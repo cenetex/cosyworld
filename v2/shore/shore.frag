@@ -1,0 +1,331 @@
+#version 300 es
+precision highp float;
+uniform vec4 params;
+out vec4 frag;
+#define tm params.z
+const float PI = 3.141593;
+const vec3 amber = vec3(1., .41, .09), moon = vec3(-.362, .278, -.889);
+const vec3 center = vec3(2.95, 0., -6.05);
+float sat(float f) { return clamp(f, 0., 1.); }
+float hash(vec2 p) {
+  vec3 p3 = fract(p.xyx * .1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
+             mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y);
+}
+float fbm(vec2 p) {
+  float a = .55, f = 0.;
+  for (int i = 0; i < 4; i++) {
+    f += a * noise(p);
+    p = mat2(1.7, -1.2, 1.2, 1.7) * p + 2.125;
+    a *= .49;
+  }
+  return f;
+}
+float box(vec3 p, vec3 b) {
+  vec3 d = abs(p) - b;
+  return max(max(d.x, d.y), d.z);
+}
+float sq(float x) { return x * x; }
+vec2 closest(vec2 a, vec2 b) { return a.x < b.x ? a : b; }
+vec3 post(vec3 p) {
+  float z = clamp(floor(p.z / 3.35 + .5), -1., 1.) * 3.35;
+  return vec3(1.42 - .225 * z + sign(p.x - 1.42 + .225 * p.z) * 1.03, 1.91, z);
+}
+vec2 field(vec3 p) {
+  vec3 u = p - center;
+  vec2 hit = vec2(box(u - vec3(0., .36, .12), vec3(3.92, .15, 2.53)), 2.);
+  if (abs(u.z) < 5.5) {
+    float roof = 4.67 - abs(u.x) * .56;
+    float wall =
+        max(box(u - vec3(0, 1.5, 0), vec3(2.74, 3.35, 1.5)), (u.y - roof) * .8);
+    hit = closest(hit, vec2(wall, 3.));
+    hit = closest(hit, vec2(max(abs(u.y - roof) * .8 - .122,
+                                max(abs(u.x) - 3.15, abs(u.z) - 1.94)),
+                            4.));
+    hit = closest(
+        hit, vec2(box(u - vec3(1.65, 3.58, -.4), vec3(.225, .81, .22)), 4.));
+    vec3 col = vec3(abs(u.x) - 2.6, u.y - 1.55, u.z - 2.06);
+    hit = closest(hit, vec2(box(col, vec3(.085, 1.19, .085)), 6.));
+    hit = closest(
+        hit, vec2(box(u - vec3(0, 2.68, 1.74), vec3(3.19, .075, .56)), 4.));
+  }
+  vec3 board = p - vec3(1.42 - .225 * p.z, .34, 1.);
+  hit = closest(hit, vec2(box(board, vec3(1.105, .115, 5.1)) * .94, 2.));
+  vec3 l = p - post(p);
+  float pillar = box(l + vec3(0, .98, 0), vec3(.065, .806, .065));
+  pillar = min(pillar, box(l + vec3(0, .24, 0), vec3(.13, .048, .13)));
+  pillar = min(pillar, box(l - vec3(0, .236, 0), vec3(.175, .038, .175)));
+  pillar = min(pillar, max((abs(l.x) + abs(l.z) + l.y - .5) * .52,
+                           abs(l.y - .348) - .09));
+  hit = closest(hit, vec2(pillar, 6.));
+  hit = closest(hit, vec2(box(l, vec3(.124, .215, .124)), 5.));
+  vec3 r = p - vec3(-3.75, 1.45, -2.45);
+  float fr =
+      max(abs(max(abs(r.x) - .81, abs(r.y) - 1.45)) - .047, abs(r.z) - .067);
+  hit = closest(hit, vec2(fr, 7.));
+  hit = closest(hit, vec2(box(r, vec3(.77, 1.44, .023)), 8.));
+  return hit;
+}
+vec2 march(vec3 ro, vec3 rd, float end, int steps) {
+  float t = .016;
+  for (int i = 0; i < 88; i++) {
+    if (i >= steps || t >= end)
+      break;
+    vec3 p = ro + rd * t;
+    if (p.y > 5.25 && rd.y > 0.)
+      break;
+    vec2 f = field(p);
+    if (f.x < .00055 * (t + .4))
+      return vec2(t, f.y);
+    t += f.x * .92;
+  }
+  return vec2(end, 0.);
+}
+vec3 norm(vec3 p) {
+  vec2 e = vec2(.0018, -.0018);
+  return normalize(e.xyy * field(p + e.xyy).x + e.yyx * field(p + e.yyx).x +
+                   e.yxy * field(p + e.yxy).x + e.xxx * field(p + e.xxx).x);
+}
+float shadow(vec3 origin, vec3 dir, float end) {
+  float t = .015, vis = 1.;
+  for (int i = 0; i < 28; i++) {
+    if (t >= end)
+      break;
+    float d = field(origin + t * dir).x;
+    if (d < .0015)
+      return .06;
+    vis = min(vis, 9. * d / t);
+    t += max(.009, d * .88);
+  }
+  return clamp(vis, .06, 1.);
+}
+vec3 sky(vec3 d) {
+  float hy = max(.0, d.y);
+  float md = length(d - normalize(moon));
+  vec3 c = mix(vec3(.20, .235, .38), vec3(.007, .012, .047),
+               smoothstep(.0, .41, hy));
+  float cloud = fbm(vec2(d.x * 3., hy * 14.) + vec2(.011 * tm, 2.));
+  c += vec3(.25, .22, .29) * max(.0, cloud - .5) * smoothstep(.0, .12, hy);
+  c += vec3(.39, .55, .86) * (.009 / (.035 + md)) +
+       vec3(.34, .52, .78) * exp(-md * 13.);
+  c += vec3(3.9, 4., 3.65) * (1. - smoothstep(.033, .0347, md));
+  vec2 st = d.xy * 320.;
+  float star = hash(floor(st));
+  c += smoothstep(.985, 1., star) *
+       (1. - smoothstep(.025, .28, length(fract(st) - .5))) * 1.55 *
+       smoothstep(.12, .27, hy);
+  for (int i = 0; i < 4; i++) {
+    float j = float(i), x = d.x * (4. + j * 2.) + j * 17.4;
+    float slope =
+        .038 + .065 * (3. - j) + (.16 - j * .024) * (fbm(vec2(x, .32)) - .54);
+    slope += .015 * sin(x * 4.) + .026 * abs(d.x);
+    float id = floor(x * 3.3);
+    float tree = (.34 + .66 * hash(vec2(id, 11.))) * .069 * max(.0, j - 1.25);
+    float y = hy - slope;
+    float branch = abs(fract(x * 3.3) - .5);
+    float factor =
+        tree * (1. - branch * 2.16) + .012 * fract(y * 48.) * (.48 + branch);
+    factor += .005 * (hash(floor(vec2(d.x, hy) * 880.)) - .5);
+    vec3 mountains = mix(vec3(.045, .079, .16), vec3(.001, .008, .013), j / 3.);
+    mountains += vec3(.01, .016, .026) * exp(-abs(y) * 26.);
+    c = mix(c, mountains, 1. - smoothstep(-.001, .001, y - max(0., factor)));
+  }
+  c += vec3(.023, .044, .068) * exp(-hy * 27.);
+  return c;
+}
+vec3 surface(vec3 p, vec3 dir, float m) {
+  vec3 n = norm(p);
+  vec3 albedo = vec3(.245, .121, .068), em = vec3(0.);
+  vec3 u = p - center;
+  float grain = fbm(vec2(p.x + p.z * .14, p.y * 8. + p.z * 3.) * vec2(2., 9.));
+  vec3 lpos = post(p);
+  if (m < 2.5) {
+    albedo = vec3(.25, .139, .094) * (.47 + .68 * grain);
+    albedo *= mix(.37, 1., smoothstep(.0, .04, abs(fract(p.z * 3.07) - .5)));
+    if (abs(p.x + .225 * p.z - 1.42) < 1.11 && p.z > -3.53)
+      albedo *= .88 + .18 * hash(vec2(5., floor(p.z * 3.07 + .5)));
+  } else if (m < 3.5) {
+    float x = abs(u.x), y = p.y;
+    albedo *= .65 + .65 * grain;
+    albedo *= mix(.4, 1., smoothstep(.0, .055, abs(fract(y * 6.) - .5)));
+    if (u.z > 1.45) {
+      float w = abs(x - 1.71);
+      if (w < .6 && abs(y - 1.72) < .79) {
+        albedo *= .36;
+        if (w < .49 && abs(y - 1.72) < .664 && w > .022 &&
+            abs(y - 1.78) > .03 && abs(y - 2.18) > .027)
+          em = amber * (1.7 + 1.36 * grain + .92 * max(0., 2.1 - y));
+      }
+      if (x < .591 && y < 2.52) {
+        albedo = vec3(.076, .033, .019) * (.7 + grain);
+        if (x < .446 && x > .022 && abs(y - 1.93) < .36)
+          em = amber * 1.35;
+        if (x < .36 && abs(y - 1.01) < .32)
+          albedo *= 2.3;
+      }
+      if (abs(x - .71) < .055 || x > 2.54 || abs(y - 2.86) < .08)
+        albedo *= .36;
+      vec2 clock = vec2(u.x, y - 3.51);
+      float r = length(clock);
+      if (r < .463) {
+        albedo = vec3(.044, .025, .017);
+        float a = atan(clock.x, clock.y);
+        if (r < .385 && !(r > .3 && cos(a * 12.) > .89) &&
+            !(cos(a + .94) > .994 && r < .211) &&
+            !(cos(a - .53) > .997 && r < .289) && r > .029)
+          em = vec3(1.6, .97, .41);
+      }
+      if (abs(y - 2.565) < .021 && x < 2.65)
+        em = amber * .56;
+    }
+  } else if (m < 4.5) {
+    albedo = vec3(.065, .071, .094) * (.69 + grain) *
+             (.73 + .27 * smoothstep(.0, .12, abs(fract(p.z * 5.) - .5)));
+    if (abs(u.z - 1.94) < .018 && p.y < 4.6 && p.y > 3.0)
+      albedo = vec3(.32, .14, .064);
+  } else if (m < 5.5) {
+    vec3 diff = abs(p - lpos);
+    if (min(diff.x, diff.z) < .101 && diff.y < .192 &&
+        abs(diff.y - .128) > .009)
+      em = vec3(5., 2.69, .65) * (1.25 - .75 * diff.y);
+    albedo *= .37;
+  } else if (m < 6.5) {
+    albedo = vec3(.105, .067, .046) * (.7 + grain);
+  } else if (m < 7.5) {
+    albedo = vec3(.29, .15, .055);
+    em = vec3(.024, .073, .086);
+  } else {
+    vec3 v = vec3(p.x + 3.75, p.y - 1.45, p.z + 2.45);
+    float edge = min(.77 - abs(v.x), 1.45 - abs(v.y));
+    em = vec3(.005, .016, .042) +
+         (.095 + .30 * fbm(v.xy * vec2(7., 1.1) + tm * .13)) *
+             vec3(.031, .23, .45);
+    vec3 other =
+        sky(normalize(vec3(v.x * .32, .1 + abs(v.y - .22) * .305, -1.)));
+    em += vec3(.6, .86, 1.) * other * (v.y > .22 ? .44 : .25);
+    float cir = length(v.xy - vec2(-.04, .95));
+    em += vec3(.78, .88, 1.) * (1. - smoothstep(.155, .16, cir));
+    em += vec3(.1, .33, .51) * exp(-cir * 6.);
+    em += vec3(.4, .52, .51) * smoothstep(.97, 1., hash(floor(v.xy * 48.))) *
+          exp(-11. * length(fract(v.xy * 48.) - .5));
+    em += vec3(.26, .67, .78) * exp(-max(.0, edge) * 64.);
+    em += vec3(.16, .59, .66) * exp(-abs(v.x) * 10. - abs(v.y + .25) * 2.65);
+    albedo = vec3(.021);
+  }
+  vec3 L = lpos - p;
+  if (m < 2.5)
+    L.x += lpos.x < 1.42 - .225 * lpos.z ? .37 : -.37;
+  float dist = length(L);
+  L /= max(.001, dist);
+  vec3 moonDir = normalize(moon);
+  float vis = 1., moonvis = 1.;
+  if (params.w > 2.5) {
+    if (dot(n, L) > 0. && dist > .38)
+      vis = shadow(p + n * .015, L, dist - .31);
+    if (dot(n, moonDir) > 0.)
+      moonvis = shadow(p + n * .015, moonDir, 9.);
+  }
+  float nL = max(0., dot(n, L)), nM = max(0., dot(n, moonDir));
+  vec3 light = vec3(.072, .105, .23) * (.48 + sat(n.y * .5 + .5)) +
+               moonvis * vec3(.22, .36, .64) * nM;
+  float spec = pow(sat(dot(reflect(dir, n), L)), 23.) * .25;
+  light += amber * (.31 + .69 * vis) * (nL + spec) * 3.14 / (.36 + dist * dist);
+  if (m < 2.5) {
+    vec3 other = L;
+    other.x += L.x > 0. ? -1.42 : 1.42;
+    light += .56 * amber / (1. + 5. * dot(other, other));
+  }
+  vec3 door = vec3(0.);
+  for (int i = -1; i <= 1; i++) {
+    vec3 dd = center + vec3(1.71 * float(i), 1.82, 1.84) - p;
+    door +=
+        amber * max(.0, dot(n, normalize(dd)) + .14) * 1.6 / (.8 + dot(dd, dd));
+  }
+  light += door;
+  float ao = sat(field(p + n * .23).x / .22);
+  return albedo * light * (.31 + .69 * ao) + em;
+}
+vec3 halo(vec3 ro, vec3 rd, float t, vec3 loc, vec3 col, float size) {
+  vec3 pos = loc - ro;
+  float h = clamp(dot(pos, rd), .0, t);
+  float d = length(pos - rd * h);
+  return col * (.58 * exp(-d * 4. / size) + .09 * exp(-d / size * 1.47));
+}
+vec3 shade(vec3 ro, vec3 rd, vec2 hit) {
+  float t = hit.x;
+  vec3 p = ro + rd * t;
+  vec3 c = hit.y > 0. ? surface(p, rd, hit.y) : sky(rd);
+  if (hit.y > 0.)
+    c = mix(c, vec3(.053, .091, .172), .21 * (1. - exp(-.024 * t)));
+  for (int i = -1; i <= 1; i++) {
+    float z = 3.35 * float(i);
+    for (int j = 0; j < 2; j++)
+      c += halo(ro, rd, t,
+                vec3(1.42 - .225 * z + (j == 0 ? -1.03 : 1.03), 1.91, z), amber,
+                .77);
+    c += halo(ro, rd, t, center + vec3(float(i) * 1.71, 1.76, 1.55),
+              amber * .27, 1.65);
+  }
+  c += halo(ro, rd, t, vec3(-3.75, 1.47, -2.45), vec3(.056, .62, .91), 2.6) *
+       .27;
+  return c;
+}
+void main() {
+  vec2 uv = (gl_FragCoord.xy - params.xy * .5) / params.y;
+  float g = smoothstep(0., 6., tm);
+  vec3 ro = vec3(-1.52 + 2.13 * g, 1.87 - .136 * g, 7.72 - 1.84 * g);
+  vec3 rd = normalize(vec3(uv.x, uv.y - .054, -1.13));
+  float yaw = .118 - .178 * g;
+  rd.xz = mat2(cos(yaw), sin(yaw), -sin(yaw), cos(yaw)) * rd.xz;
+  float wt = rd.y < 0. ? min(44., -ro.y / rd.y) : 44.;
+  vec2 hit = march(ro, rd, min(24., wt), 88);
+  vec3 c;
+  if (hit.y == 0. && rd.y < 0.) {
+    vec3 p = ro + rd * wt;
+    vec2 q = p.xz * vec2(1.6, 6.7);
+    float ripple = fbm(q + vec2(tm * .25, tm * .4));
+    float fine = noise(q * vec2(5., 7.) - tm * .6);
+    vec3 n = normalize(vec3((noise(q.yx + tm * .26) - .5) * .048, 1.,
+                            (ripple - .48) * .096 + (fine - .5) * .019));
+    vec3 rr = reflect(rd, n);
+    rr.y = max(rr.y, .001);
+    vec3 ref;
+    if (params.w > .5 && wt < 23.)
+      ref = shade(p + vec3(0, .002, 0), rr,
+                  march(p + vec3(0, .002, 0), rr, 26., 62));
+    else
+      ref = sky(rr);
+    float fres = .29 + .58 * pow(1. - sat(-dot(rd, n)), 4.);
+    c = vec3(.004, .018, .034) * (.34 + ripple) +
+        ref * vec3(.68, .81, .95) * fres;
+    c += vec3(.20, .42, .64) * pow(sat(dot(rr, normalize(moon))), 184.);
+    c += .033 * exp(-abs(p.x + 3.75) * 1.9) * vec3(.09, .76, 1.);
+    c += vec3(.11, .13, .16) * smoothstep(11., 44., wt) * .37;
+  } else
+    c = shade(ro, rd, hit);
+  for (int i = 0; i < 3; i++) {
+    vec2 f = uv * (16. + float(i) * 7.) +
+             vec2(2.4 + .6 * g * float(i) + .15 * sin(tm * .58 + float(i)),
+                  sin(tm * .58 + uv.x * 3.) * .26);
+    vec2 k = floor(f);
+    float rnd = hash(k + float(i));
+    vec2 pos = vec2(hash(k + 56.), hash(k + 27.)) * .63 + .18;
+    float d = length(fract(f) - pos);
+    float intensity = (.64 + .34 * sin(tm * 1.9 + rnd * 220.)) *
+                      smoothstep(.92, 1., rnd) * smoothstep(-.33, -.14, uv.y) *
+                      (1. - smoothstep(-.04, .12, uv.y));
+    c += intensity * vec3(1., .56, .125) *
+         (.63 * exp(-d * 12.) + 2.4 * exp(-d * d * 1020.));
+  }
+  c *= .94 - .37 * dot(uv, uv);
+  c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14);
+  c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
+  c += (hash(gl_FragCoord.xy) - .5) * .013;
+  frag = vec4(c, 1.);
+}
