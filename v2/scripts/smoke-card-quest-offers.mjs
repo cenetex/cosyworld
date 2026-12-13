@@ -421,10 +421,10 @@ try {
       await t.shot("tarot-offered");
       await page.reload();
       await t.ready();
-      await offer.locator(".art img").evaluate((img) => img.decode());
-      await page.locator('#cast [data-avatar="listener"] img[data-source*="listener-offering"]').waitFor();
-      assert.equal(await offer.getAttribute("data-ready"), "true");
-      await tapCard(offer);
+      // A tap during the reveal finishes the animation without choosing the card.
+      const readyOffer = offer.and(page.locator(':enabled[data-ready="true"]:not([data-revealing])'));
+      await readyOffer.waitFor();
+      await tapCard(readyOffer);
       assert.equal(await offer.getAttribute("aria-pressed"), "true");
       const accept = readyActionButton(page, "accept");
       assert.equal(await accept.textContent(), "Tap to accept card");
