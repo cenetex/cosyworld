@@ -31,6 +31,10 @@ import greekCast from "./assets/greek-stage/cast.json" with { type: "json" };
 
 const files = [
   "assets/black-pond/ink-cast.json", "black-pond/ink/cast.mjs",
+  "black-pond/ink/pond-scene.mjs",
+  "black-pond/ink/pond-stage.mjs",
+  "black-pond/ink/pond-camera.mjs", "black-pond/ink/pond-paint.mjs", "black-pond/ink/pond-world.mjs",
+  "black-pond/ink/pond-items.mjs", "black-pond/ink/looking-glass.mjs",
   "black-pond/ink/index.html", "black-pond/ink/scene.css", "black-pond/ink/play.mjs",
   "black-pond/ink/brush.mjs", "black-pond/ink/painting.mjs", "black-pond/ink/shore.mjs",
   "black-pond/ink/portrait.mjs", "black-pond/ink/figure.mjs", "black-pond/ink/pose.mjs",

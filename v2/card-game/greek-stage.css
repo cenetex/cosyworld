@@ -1,3 +1,29 @@
+[data-ink-pond],
+[data-ink-prop] {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#stage:not([data-shore], [data-combat="true"], [data-sleep], [data-blind], [data-place-covered="true"]) {
+  &:has(> [data-ink-pond]) > .stage-figures::after { content: none; }
+  & > [data-ink-pond] {
+    display: block;
+    z-index: -2;
+  }
+  & [data-covered="false"]:has(> [data-ink-prop]) {
+    & > img { opacity: 0; }
+    & > [data-ink-prop] {
+      display: block;
+      filter: drop-shadow(0 3px 4px #08091399) var(--tod-figure,);
+    }
+    &[data-lit="true"] > [data-ink-prop] {
+      filter: drop-shadow(0 0 8px #e0a94a99);
+    }
+  }
+}
 .portrait[data-shore-model] .greek-model,
 .portrait-body:has(> .greek-model) > .pip-keyframe {
   display: none;

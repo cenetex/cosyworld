@@ -41,12 +41,12 @@ export function fixedCamera(shot, aspect, focus = mark) {
   if (shot === "glass")
     return aim(
       glass,
-      4.55,
+      4.97,
       -0.12,
       Math.min(1.04, 1.82 * aspect),
       0.59,
       0.5,
-      0.47,
+      0.5,
     );
   if (stillLife[shot])
     return aim(
@@ -96,8 +96,10 @@ export function dolly() {
     if (!from) return (now = target);
     elapsed += dt;
     const t = smoothStep(elapsed / 0.54);
-    now = target.map((v, i) => from[i] + (v - from[i]) * t);
-    if (t === 1) from = null;
-    return now;
+    if (t === 1) {
+      from = null;
+      return (now = target);
+    }
+    return (now = target.map((v, i) => from[i] + (v - from[i]) * t));
   };
 }

@@ -1,0 +1,306 @@
+import { link, tracer } from "./tracing.mjs";
+const common = `
+precision highp float;
+uniform vec4 eye,frame;
+uniform float clock,glow,mirror;
+uniform vec3 wick;
+vec4 clip(vec3 p){
+  vec3 a=p-eye.xyz;
+  float c=cos(eye.w),s=sin(eye.w);
+  float d=a.x*s-a.z*c;
+  return vec4((2.*frame.z-1.)*d+2.*frame.x*(a.x*c+a.z*s)/frame.w,
+    (1.-2.*frame.y)*d+2.*frame.x*a.y, 1.001*d-.083,d);
+}
+float rand(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
+float noise(vec2 p){
+  vec2 i=floor(p),f=smoothstep(0.,1.,fract(p));
+  return mix(mix(rand(i),rand(i+vec2(1,0)),f.x),mix(rand(i+vec2(0,1)),rand(i+1.),f.x),f.y);
+}
+`;
+const model =
+  `#version 300 es
+` +
+  common +
+  `
+layout(location=0) in vec3 position;
+layout(location=1) in vec3 pigment;
+layout(location=2) in float kind;
+out vec3 world,col;
+out float mat;
+void main(){
+  world=position;
+  col=pigment;
+  mat=kind;
+  if(kind==5.)world.x+=.016*sin(clock*1.1+position.z*9.+position.x)*max(0.,position.y);
+  vec3 p=world;
+  p.y*=mirror;
+  gl_Position=clip(p);
+}`;
+
+const paint =
+  `#version 300 es
+` +
+  common +
+  `
+in vec3 world,col;
+in float mat;
+out vec4 pixel;
+void main(){
+ vec3 n=normalize(cross(dFdx(world),dFdy(world)));
+ if(world.y<-.003)discard;
+ vec2 uv=world.xz+world.xy*vec2(.25,1.5);
+ float d=1./gl_FragCoord.w;
+ float sun=dot(n,normalize(vec3(.42,.81,-.38)));
+ float broad=noise(uv*vec2(3.8,7.));
+ float grain=noise(uv*vec2(12.,47.)+broad*3.);
+ float value=.78+.18*smoothstep(-.35,-.20,sun)+.14*smoothstep(.27,.41,sun);
+ value+=.14*(grain-.45)+.1*(broad-.5);
+ vec3 c=col*value;
+ if(mat>1.5&&mat<2.5){
+   float leaf=noise(uv*vec2(13.,23.));
+   c*=.64+.29*smoothstep(.31,.43,leaf)+.23*smoothstep(.6,.68,leaf);
+ }
+ if(mat>.5&&mat<1.5){
+   c+=vec3(.1,.074,.027)*smoothstep(.54,.62,broad);
+   c*=.72+.28*smoothstep(.29,.36,grain);
+ }
+ if(mat>2.5&&mat<3.5)c=col*(.24+.89*glow);
+ if(mat>3.5&&mat<4.5)c=col*1.15;
+ if(mat<.5){
+   vec3 pane=vec3(clamp(world.x,-6.15,-2.54),1.8,-3.94)-world;
+   c+=vec3(.25,.085,.031)*exp(-1.83*dot(pane,pane));
+ }
+ if(mat<2.5||mat>4.5){
+   vec3 v=wick-world;
+   c+=glow*vec3(1.,.49,.154)*(.27+.53*max(0.,dot(normalize(v),n)))/(.85+dot(v,v)*4.);
+ }
+ float mist=smoothstep(5.,32.,d);
+ float veil=exp(-abs(world.y-.48)*1.36)*smoothstep(5.,16.,d);
+ c=mix(c,vec3(.245,.36,.51),.77*mist);
+ c+=vec3(.1,.135,.155)*veil*(.68+.55*noise(world.xz*.62+clock*.018));
+ if(mirror<0.){
+   float t=gl_FragCoord.y;
+   float glint=sin(t*1.1+clock*1.24+.007*gl_FragCoord.x);
+   if(noise(vec2(gl_FragCoord.x*.034,t*.49-clock*.76))>.737)discard;
+   c=mix(vec3(.034,.082,.162),c*vec3(.83,.98,1.15),.47+.094*glint);
+ }
+ pixel=vec4(c,1.);
+}`;
+
+const screen = `#version 300 es
+out vec2 uv;
+void main(){
+ uv=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);
+ gl_Position=vec4(uv*2.-1.,.999999,1.);
+}`;
+const sky =
+  `#version 300 es
+` +
+  common +
+  `
+in vec2 uv;
+out vec4 pixel;
+void main(){
+ vec2 p=(uv-vec2(frame.z,1.-frame.y))*vec2(frame.w,1.)/frame.x;
+ float x=atan(p.x)+eye.w;
+ float h=abs(p.y);
+ float ripple=noise(vec2(x*23.,h*265.-clock*.5));
+ if(p.y<0.)x+=(ripple-.5)*.067;
+ float veil=noise(vec2(x*3.5,h*28.)+clock*.007);
+ vec3 c=mix(vec3(.55,.57,.68),vec3(.065,.133,.292),smoothstep(.0,.31,h+veil*.062));
+ c=mix(c,vec3(.024,.041,.13),smoothstep(.17,.62,h));
+ vec2 m=vec2(x-.106,h-.205);
+ float r=length(m);
+ c+=vec3(1.,.78,.41)*(.24*exp(-r*16.)+1.-smoothstep(.034,.035,r));
+ vec2 cell=vec2(x,h)*95.;
+ c+=vec3(.96,.88,.65)*step(.954,rand(floor(cell)))*(1.-smoothstep(.014,.118,length(fract(cell)-.5)));
+ float f=abs(noise(vec2(x*4.,2.))-.5);
+ float ridge=.073+.175*f+.035*noise(vec2(x*39.,1.))+.012*noise(vec2(x*135.,1.));
+ c=mix(c,vec3(.18,.246,.405)+.14*veil,1.-smoothstep(ridge,ridge+.0017,h));
+ if(p.y<0.){
+   c=mix(vec3(.028,.073,.143),c,.46+.11*ripple);
+   c+=vec3(.25,.32,.39)*smoothstep(.74,.84,ripple);
+ }
+ pixel=vec4(c,1.);
+}`;
+const penVertex =
+  `#version 300 es
+` +
+  common +
+  `
+layout(location=0) in vec3 a;
+layout(location=1) in vec3 b;
+layout(location=2) in vec3 pigment;
+layout(location=3) in vec2 thickness;
+uniform vec2 size;
+uniform float pressure;
+out vec3 col;
+out vec2 edge;
+void main(){
+  vec4 p=clip(a),q=clip(b);
+  if(min(p.w,q.w)<.044){gl_Position=vec4(0.,0.,2.,1.);return;}
+  vec2 v=(q.xy/q.w-p.xy/p.w)*size;
+  v/=max(.001,length(v));
+  bool start=gl_VertexID==0||gl_VertexID==1||gl_VertexID==3;
+  float signY=gl_VertexID==1||gl_VertexID==4||gl_VertexID==5?-1.:1.;
+  float halfWidth=.5*pressure*(start?thickness.x:thickness.y);
+  vec4 anchor=start?p:q;
+  float off=signY*(halfWidth+.73);
+  anchor.xy+=(vec2(-v.y,v.x)*off+(start?-.44:.44)*v)*2.*anchor.w/size;
+  gl_Position=anchor;
+  edge=vec2(off,halfWidth);
+  col=pigment;
+}`;
+const penFragment = `#version 300 es
+precision highp float;
+uniform highp sampler2D depthMap;
+uniform float pencil;
+in vec3 col;
+in vec2 edge;
+out vec4 pixel;
+void main(){
+ float z=texelFetch(depthMap,ivec2(gl_FragCoord.xy),0).r;
+ if(gl_FragCoord.z>z+.00007+min(.003,.00046*gl_FragCoord.w))discard;
+ float a=1.-smoothstep(edge.y-.64,edge.y+.64,abs(edge.x));
+ pixel=vec4(mix(col,vec3(.176,.12,.23),pencil),a);
+}`;
+function upload(gl, data, layout, instanced = false) {
+  const vao = gl.createVertexArray(),
+    buffer = gl.createBuffer();
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  const stride = layout.reduce((a, b) => a + b);
+  let offset = 0;
+  layout.forEach((n, i) => {
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i, n, gl.FLOAT, false, 4 * stride, 4 * offset);
+    if (instanced) gl.vertexAttribDivisor(i, 1);
+    offset += n;
+  });
+  gl.bindVertexArray(null);
+  return {
+    vao,
+    count: data.length / stride,
+    dispose() {
+      gl.deleteVertexArray(vao);
+      gl.deleteBuffer(buffer);
+    },
+  };
+}
+
+export function painter(gl) {
+  const skyPass = link(gl, screen, sky),
+    lines = link(gl, penVertex, penFragment),
+    solid = link(gl, model, paint);
+  const brush = tracer(gl);
+  const uniforms = new Map(
+    [skyPass, lines, solid].map((p) => [
+      p,
+      Object.fromEntries(
+        [
+          "eye",
+          "frame",
+          "clock",
+          "glow",
+          "mirror",
+          "wick",
+          "pressure",
+          "pencil",
+          "size",
+          "depthMap",
+        ].map((k) => [k, gl.getUniformLocation(p, k)]),
+      ),
+    ]),
+  );
+  function mount({ vertices, strokes, count }) {
+    const faces = upload(gl, vertices, [3, 3, 1]),
+      edges = upload(gl, strokes, [3, 3, 3, 2], true);
+    return {
+      faces,
+      edges,
+      count,
+      dispose() {
+        faces.dispose();
+        edges.dispose();
+      },
+    };
+  }
+  function render(
+    parts,
+    camera,
+    w,
+    h,
+    {
+      time = 0,
+      glow = 1,
+      wick = [0, 5, 0],
+      finish = "trace",
+      pencil = false,
+      weight = 1,
+    },
+    location = true,
+  ) {
+    const [ex, ey, ez, yaw, lens, horizon, cx] = camera;
+    function use(program) {
+      gl.useProgram(program);
+      const u = uniforms.get(program);
+      gl.uniform4f(u.eye, ex, ey, ez, yaw);
+      gl.uniform4f(u.frame, lens, horizon, cx, w / h);
+      gl.uniform1f(u.clock, time);
+      gl.uniform1f(u.glow, glow);
+      gl.uniform3fv(u.wick, wick);
+      return u;
+    }
+    gl.clearColor(0, 0, 0, 0);
+    gl.disable(gl.BLEND);
+    gl.disable(gl.CULL_FACE);
+    gl.depthMask(true);
+    brush.begin(w, h);
+    gl.bindVertexArray(null);
+    if (location) {
+      use(skyPass);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    const u = use(solid);
+    for (const direction of location ? [-1, 1] : [1]) {
+      gl.uniform1f(u.mirror, direction);
+      for (const { faces } of parts) {
+        gl.bindVertexArray(faces.vao);
+        gl.drawArrays(gl.TRIANGLES, 0, faces.count);
+      }
+    }
+    gl.bindVertexArray(null);
+    const study = finish === "paths";
+    brush.finish(study ? 4 : pencil ? 2 : finish === "paint" ? 0 : 1, weight);
+    if (finish !== "paint") {
+      const pen = use(lines);
+      gl.uniform1f(pen.pressure, weight * Math.max(0.76, h / 780));
+      gl.uniform1i(pen.depthMap, 5);
+      gl.uniform1f(pen.pencil, Number(pencil || study));
+      gl.uniform2f(pen.size, w, h);
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(
+        gl.SRC_ALPHA,
+        gl.ONE_MINUS_SRC_ALPHA,
+        gl.ONE,
+        gl.ONE_MINUS_SRC_ALPHA,
+      );
+      for (const { edges } of parts) {
+        gl.bindVertexArray(edges.vao);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, edges.count);
+      }
+      gl.bindVertexArray(null);
+      gl.disable(gl.BLEND);
+    }
+    return gl.canvas;
+  }
+  return {
+    mount,
+    render,
+    dispose() {
+      brush.dispose();
+      for (const p of uniforms.keys()) gl.deleteProgram(p);
+    },
+  };
+}

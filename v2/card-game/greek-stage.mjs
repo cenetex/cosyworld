@@ -20,6 +20,7 @@ export function greekStage(stage, reduced) {
   let enabled = true,
     renderer,
     loading,
+    place,
     current = [];
   try {
     enabled = localStorage.getItem(key) !== "illustrated";
@@ -28,13 +29,13 @@ export function greekStage(stage, reduced) {
     button.setAttribute("aria-pressed", String(enabled));
     button.textContent = "Stage cast: " + (enabled ? "anime" : "illustrated");
     const visible = enabled ? current : [];
-    if (renderer) renderer.show(visible);
-    else if (visible.length && !loading) {
+    if (renderer) renderer.show(visible, enabled ? place : null);
+    else if ((visible.length || (enabled && place)) && !loading) {
       loading = import("./greek-render.mjs")
         .then(({ createGreekRenderer }) => {
-          if (enabled && current.length) {
+          if (enabled && (current.length || place)) {
             renderer = createGreekRenderer(stage, reduced);
-            renderer.show(current);
+            renderer.show(current, place);
           }
         })
         .catch(() => {
@@ -56,6 +57,7 @@ export function greekStage(stage, reduced) {
   };
   sync();
   return (entries, scene) => {
+    place = scene.obscured || scene.reviewing ? null : scene.pond;
     current = entries
       .filter(({ actor, state }) => {
         return stageModelAllowed(actor, portraitFor(actor), {

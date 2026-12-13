@@ -35,9 +35,18 @@ export function director(scene, refresh) {
     if (!scene.cross) scene.camera = "face";
   };
   if (
-    ["auto", "face", "hand", "wide", "vista", "talk"].includes(
-      params.get("shot"),
-    )
+    [
+      "auto",
+      "face",
+      "hand",
+      "wide",
+      "vista",
+      "talk",
+      "lamp",
+      "oil",
+      "cloth",
+      "glass",
+    ].includes(params.get("shot"))
   )
     scene.camera = params.get("shot");
   if (params.get("studio") === "1" && !matchMedia("(max-height:530px)").matches)

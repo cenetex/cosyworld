@@ -1,4 +1,5 @@
 import { loadAcademy } from "./academy.mjs";
+import { studioPond } from "./pond-scene.mjs";
 import { rig } from "./rig.mjs";
 import { director } from "./studio.mjs";
 import { passage, stranded } from "../route.mjs";
@@ -22,6 +23,14 @@ const canvas = get("canvas"),
   ctx = canvas.getContext("2d", { alpha: false });
 const buttons = [...document.querySelectorAll("[data-camera]")];
 const s = start();
+const explore = get("#explore");
+const drawPond = studioPond(canvas, request);
+function focusOn(key) {
+  s.camera = key;
+  labels();
+  request();
+}
+explore.onchange = () => focusOn(explore.value || "wide");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const timeline = get("#time"),
   status = get("output");
@@ -37,6 +46,8 @@ function hit(e) {
   if (!["wide", "vista"].includes(shot(s))) return buttons[0];
   for (const { action, x, y, rx, ry } of hits) {
     if (Math.hypot((e.offsetX - x) / rx, (e.offsetY - y) / ry) > 1) continue;
+    if (["oil", "cloth", "glass"].includes(action))
+      return { click: () => focusOn(action) };
     const el =
       action === "face" ? get('[data-camera="face"]') : get("#" + action);
     if (!el.disabled) return el;
@@ -114,6 +125,9 @@ function labels() {
   const desc = describe();
   if (status.textContent !== desc) status.textContent = desc;
   canvas.dataset.shot = shot(s);
+  explore.value = ["lamp", "oil", "cloth", "glass"].includes(s.camera)
+    ? s.camera
+    : "";
   canvas.setAttribute(
     "aria-label",
     room +
@@ -179,6 +193,7 @@ function draw(now) {
     academy: s.academy,
     day: s.day,
     shot: shot(s),
+    cross: s.cross,
     here: present(s),
   };
   if (s.p < 0.05)
@@ -192,7 +207,12 @@ function draw(now) {
   }
   params.mesh = renderModel(params);
   ctx.pencil = s.pencil;
-  if (["wide", "vista"].includes(params.shot))
+  const pondHits = drawPond(ctx, w, h, params);
+  explore.hidden = !pondHits || !!s.cross || !params.here;
+  if (pondHits) hits = pondHits;
+  else if (
+    ["wide", "vista", "lamp", "oil", "cloth", "glass"].includes(params.shot)
+  )
     hits = wide(ctx, w, h, art, params);
   else close(ctx, w, h, art, params);
   ctx.restore();
@@ -229,12 +249,7 @@ function action(id) {
 }
 for (const id of ["cross", "carry", "play", "flame"])
   get("#" + id).onclick = () => action(id);
-for (const b of buttons)
-  b.onclick = () => {
-    s.camera = b.dataset.camera;
-    labels();
-    request();
-  };
+for (const b of buttons) b.onclick = () => focusOn(b.dataset.camera);
 timeline.oninput = () => {
   s.playing = false;
   seek(s, Number(timeline.value) / 1000);
