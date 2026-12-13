@@ -14,6 +14,15 @@ export function director(scene, refresh) {
   let [group, index] = selection(search);
   const selected = { shore: 242, greek: 3, pond: 1 };
   const state = { yaw: 0.46, smile: 0.17, speaking: false };
+  state.pitch = 0;
+  state.finish = ["drawn", "paint"].includes(params.get("finish"))
+    ? params.get("finish")
+    : "trace";
+  for (const button of drawer.querySelectorAll("[data-finish]"))
+    button.onclick = () => {
+      state.finish = button.dataset.finish;
+      refresh();
+    };
   const take = () => {
     if (!scene.cross) scene.camera = "face";
   };
@@ -156,6 +165,12 @@ export function director(scene, refresh) {
   turn.oninput = () => pose(turn, "yaw");
   const smile = get("smile");
   smile.oninput = () => pose(smile, "smile");
+  const weight = get("weight");
+  weight.oninput = () => {
+    slider(weight);
+    refresh();
+  };
+  slider(weight);
   slider(turn);
   slider(smile);
   get("voice").onclick = () => {
@@ -167,14 +182,21 @@ export function director(scene, refresh) {
   const canvas = get("view");
   canvas.addEventListener("pointerdown", (e) => {
     if (canvas.dataset.shot !== "face" || !scene.actor) return;
-    drag = { x: e.clientX, start: state.yaw };
+    drag = { x: e.clientX, y: e.clientY, pitch: state.pitch, start: state.yaw };
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener("pointermove", (e) => {
     if (!drag) return;
     const amount = e.clientX - drag.x;
-    if (Math.abs(amount) < 3 && !drag.moved) return;
+    if (Math.hypot(amount, e.clientY - drag.y) < 3 && !drag.moved) return;
     drag.moved = true;
+    state.pitch = Math.max(
+      -0.36,
+      Math.min(
+        0.36,
+        drag.pitch - ((e.clientY - drag.y) * 1.2) / canvas.clientHeight,
+      ),
+    );
     turn.value = Math.round(
       100 * (drag.start + (amount * 3) / canvas.clientWidth),
     );
@@ -190,19 +212,37 @@ export function director(scene, refresh) {
     },
     true,
   );
-  return (time, reduced) => ({
-    yaw: Math.max(
-      -1,
-      Math.min(1, state.yaw + (reduced ? 0 : 0.052 * Math.sin(time * 1.7))),
-    ),
-    smile: state.smile,
-    talk: state.speaking
-      ? reduced
-        ? 0.65
-        : Math.max(
-            0,
-            0.37 + 0.36 * Math.sin(13 * time) + 0.27 * Math.sin(21 * time),
-          )
-      : 0,
-  });
+  let spring = state.yaw,
+    velocity = 0;
+  return (time, reduced, dt) => {
+    if (reduced) {
+      spring = state.yaw;
+      velocity = 0;
+    } else {
+      for (let i = 0; i < 4; i++) {
+        velocity =
+          (velocity + (state.yaw - spring) * dt * 50) * Math.exp(-4 * dt);
+        spring += (velocity * dt) / 4;
+      }
+    }
+    return {
+      finish: state.finish,
+      weight: Number(weight.value) / 100,
+      pitch: state.pitch,
+      sway: Math.max(-1, Math.min(1, spring - state.yaw)),
+      yaw: Math.max(
+        -1,
+        Math.min(1, state.yaw + (reduced ? 0 : 0.052 * Math.sin(time * 1.7))),
+      ),
+      smile: state.smile,
+      talk: state.speaking
+        ? reduced
+          ? 0.65
+          : Math.max(
+              0,
+              0.37 + 0.36 * Math.sin(13 * time) + 0.27 * Math.sin(21 * time),
+            )
+        : 0,
+    };
+  };
 }

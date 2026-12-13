@@ -1,3 +1,4 @@
+import { rig } from "./rig.mjs";
 import { director } from "./studio.mjs";
 import { passage, stranded } from "../route.mjs";
 import {
@@ -148,7 +149,10 @@ function draw(now) {
   const blink = Math.max(0, 1 - Math.abs((time % 4.3) - 3.85) / 0.128);
   const params = {
     ...pose(s.p),
-    ...acting(time, reduced.matches),
+    ...acting(time, reduced.matches, dt),
+    motion: !reduced.matches,
+    dt,
+    progress: s.p,
     actor: s.actor,
     time,
     blink,
@@ -161,6 +165,7 @@ function draw(now) {
   if (s.p < 0.05)
     params.look =
       (0.75 + 0.22 * Math.sin(time * 0.68)) * Math.max(0, 1 - 20 * s.p);
+  params.mesh = renderModel(params);
   ctx.pencil = s.pencil;
   if (params.shot === "wide") hits = wide(ctx, w, h, art, params);
   else close(ctx, w, h, art, params);
@@ -275,6 +280,7 @@ async function init() {
   labels();
   request();
 }
+const renderModel = rig(request);
 const acting = director(s, () => {
   labels();
   request();

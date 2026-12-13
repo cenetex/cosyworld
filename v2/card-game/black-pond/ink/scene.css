@@ -408,7 +408,7 @@ main:has(#studio:not([hidden])) h1 {
   width: 14px;
 }
 #view[data-shot="face"] {
-  touch-action: pan-y;
+  touch-action: none;
 }
 #studio {
   --soft: #abaaba;
@@ -444,6 +444,46 @@ main:has(#studio:not([hidden])) h1 {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+#treatment nav {
+  display: flex;
+  border: 1px solid #ffeecc33;
+  padding: 2px;
+  border-radius: 7px;
+}
+#treatment button {
+  flex: 1;
+  font: 500 12px system-ui;
+  color: var(--soft);
+}
+#treatment [aria-pressed="true"] {
+  background: #43537266;
+  color: var(--gold);
+}
+#strength {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  align-items: center;
+  font-size: 12px;
+  color: #dfdce3;
+  margin-top: 4px;
+}
+#strength:has(input:disabled) {
+  opacity: 0.44;
+}
+#studio {
+  justify-content: safe center;
+}
+@media (max-width: 860px), (max-height: 675px) {
+  #strength {
+    display: none;
+  }
+}
+#source {
+  color: var(--soft);
+  font-size: 12px;
+  text-align: center;
+  margin-top: 6px;
 }
 #library strong {
   font:
@@ -599,12 +639,13 @@ main:has(#studio:not([hidden])) output {
     bottom: 0;
     width: 100%;
     padding: 7px 4%;
-    height: 166px;
+    height: 192px;
     gap: 4px;
     justify-content: flex-start;
     border-top: 1px solid #ffffff25;
     border-left: 0;
   }
+  #source,
   #studio p,
   #studio #portraits,
   #actor-title,
@@ -644,7 +685,7 @@ main:has(#studio:not([hidden])) output {
   }
   main:has(#studio:not([hidden])) #view {
     width: 100%;
-    height: calc(100% - 166px);
+    height: calc(100% - 192px);
   }
   main:has(#studio:not([hidden])) header {
     right: 3vw;

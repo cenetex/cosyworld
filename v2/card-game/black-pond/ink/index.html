@@ -116,6 +116,22 @@
           </button>
         </div>
         <div id="actor-title"></div>
+        <div id="treatment">
+          <nav aria-label="Rendering">
+            <button data-finish="trace">Trace 3D</button
+            ><button data-finish="paint">Paint 3D</button
+            ><button data-finish="drawn">Drawn</button>
+          </nav>
+          <div id="source" role="status"></div>
+          <label id="strength"
+            >Ink weight<input
+              type="range"
+              id="weight"
+              min="25"
+              max="180"
+              value="100"
+          /></label>
+        </div>
         <div id="acting">
           <label
             >Turn<input type="range" id="yaw" min="-100" max="100" value="46"
@@ -136,7 +152,7 @@
           </button>
         </div>
         <p>
-          Drag the face to turn. Switch to Wide to watch the same actor set down
+          Drag the face to turn and tilt. Choose Auto and press play to follow
           the Lamp.
         </p>
       </aside>

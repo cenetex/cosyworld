@@ -64,6 +64,13 @@ async function check(engine, url) {
     await camera("face");
     await page.selectOption("#actor", "7");
     await wait('#cast span:text-is("Sage")');
+    await wait('#view[data-renderer="trace"][data-model="ada"]');
+    await click('[data-finish="paint"]');
+    await wait('#view[data-renderer="paint"]');
+    await click('[data-finish="drawn"]');
+    await wait('#view[data-renderer="drawn"]');
+    await click('[data-finish="trace"]');
+    await wait('#view[data-model="ada"]');
     await page.mouse.move(490, 300);
     await page.mouse.down();
     await page.mouse.move(260, 300, { steps: 6 });
@@ -77,10 +84,12 @@ async function check(engine, url) {
     await wait('#carry span:text-is("Pick up")');
     await click('[data-group="greek"]');
     await wait('#cast span:text-is("Antigone")');
+    await wait('#view[data-model="greek-antigone"]');
     assert.equal(await time(), "1000");
     assert.equal(await page.locator("#actor option").count(), 110);
     await page.selectOption("#actor", { label: "Polyphemus" });
     await click('[data-camera="face"]');
+    await wait('#view[data-model="greek-story-euripides-cyclops-second"]');
     await click("#pencil");
     await click('[data-group="shore"]');
     await page.fill("#seed", "9999");

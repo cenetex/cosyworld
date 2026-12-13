@@ -1,0 +1,205 @@
+const screen = `#version 300 es
+precision highp float;
+out vec2 uv;
+void main(){
+  uv=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);
+  gl_Position=vec4(2.*uv-1.,0.,1.);
+}`;
+
+const header = `#version 300 es
+precision highp float;
+precision highp sampler2D;
+uniform sampler2D paint,zmap,edges;
+uniform vec2 stepUV;
+uniform float width;
+uniform int finish;
+in vec2 uv;
+out vec4 pixel;
+`;
+
+const gradient =
+  header +
+  `
+vec3 sampleAt(vec2 delta){
+  vec2 q=uv+delta*stepUV;
+  vec4 c=texture(paint,q);
+  return vec3(dot(c.rgb,vec3(.28,.58,.14)),texture(zmap,q).r,c.a);
+}
+void main(){
+  vec3 l=sampleAt(vec2(-1,0)),r=sampleAt(vec2(1,0));
+  vec3 b=sampleAt(vec2(0,-1)),t=sampleAt(vec2(0,1));
+  vec3 c=sampleAt(vec2(0));
+  vec2 wash=vec2(r.x-l.x,t.x-b.x);
+  vec2 contour=vec2(r.y-l.y,t.y-b.y);
+  vec2 cut=vec2(r.z-l.z,t.z-b.z);
+  float outer=max(abs(c.z-l.z),max(abs(c.z-r.z),max(abs(c.z-b.z),abs(c.z-t.z))));
+  float mark=max(smoothstep(.003,.022,length(contour))*.85,.74*smoothstep(.088,.46,length(wash)));
+  vec2 n=outer>.5?cut:(length(contour)>.01?contour:wash);
+  vec2 tangent=vec2(-n.y,n.x)/max(length(n),.0001);
+  pixel=vec4(.5+.5*tangent,mark,outer);
+}`;
+
+const stroke =
+  header +
+  `
+vec2 tangent(vec4 e){return e.xy*2.-1.;}
+vec2 followLine(vec4 center,float side){
+  vec2 dir=tangent(center)*side;
+  vec2 q=uv;
+  vec2 total=vec2(0.);
+  for(int i=0;i<4;++i){
+    q+=stepUV*dir*1.14;
+    vec4 samplePoint=texture(edges,q);
+    vec2 next=tangent(samplePoint);
+    float agreement=dot(next,dir);
+    if(abs(agreement)<.4||abs(samplePoint.w-center.w)>.74) break;
+    total+=samplePoint.zw*(1.-float(i)*.21);
+    dir=normalize(dir+sign(agreement)*next);
+  }
+  return total;
+}
+void main(){
+  vec4 base=texture(paint,uv);
+  if(finish==0){pixel=base;return;}
+  vec4 e=texture(edges,uv);
+  vec2 strength=e.zw;
+  if(max(e.z,e.w)>.045){
+    vec2 integral=followLine(e,1.)+followLine(e,-1.);
+    strength=max(strength*vec2(.57,.92),.38*strength+.12*integral);
+  }
+  vec2 across=stepUV*vec2(e.y-.5,.5-e.x)*2.*width;
+  vec2 flank=max(texture(edges,uv+across).zw,texture(edges,uv-across).zw);
+  strength=max(strength,flank*vec2(.28,.84));
+  float alpha=max(base.a,strength.y);
+  if(alpha<.01){pixel=vec4(0.);return;}
+  vec3 pigment=base.rgb/max(.001,base.a);
+  float luma=dot(pigment,vec3(.28,.58,.14));
+  float pressure=.46+.73*width;
+  float line=clamp(max(strength.y*min(pressure,1.),pressure*strength.x*(.78+.34*luma)),0.,1.);
+  vec3 dark=mix(vec3(.064,.044,.105),pigment*vec3(.44,.23,.38),.49);
+  vec3 wash=mix(pigment,vec3(luma),-.044);
+  float stepTone=(floor(luma*7.)+smoothstep(.22,.78,fract(luma*7.)))/7.;
+  wash+=vec3(.68*(stepTone-luma))+.027*vec3(.65,.46,.50);
+  wash=mix(wash,sqrt(max(vec3(0.),wash)),.105);
+  if(finish==2){
+    float hatch=smoothstep(.79,.88,fract((gl_FragCoord.x-.47*gl_FragCoord.y)/6.));
+    wash=vec3(.969,.917,.813)-vec3(.19,.22,.20)*(1.-luma)*(.56+.85*hatch);
+    line=clamp(max(strength.y,1.63*strength.x),0.,1.);
+    dark=vec3(.235,.175,.25);
+  }
+  pixel=vec4(mix(wash,dark,line)*alpha,alpha);
+}`;
+
+function pipeline(gl, source) {
+  const p = gl.createProgram();
+  for (const [type, text] of [
+    [gl.VERTEX_SHADER, screen],
+    [gl.FRAGMENT_SHADER, source],
+  ]) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, text);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+      throw Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(p, shader);
+    gl.deleteShader(shader);
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS))
+    throw Error(gl.getProgramInfoLog(p));
+  gl.useProgram(p);
+  const uniform = (name) => gl.getUniformLocation(p, name);
+  for (const [name, unit] of [
+    ["paint", 4],
+    ["zmap", 5],
+    ["edges", 6],
+  ])
+    gl.uniform1i(uniform(name), unit);
+  const pixel = uniform("stepUV"),
+    finish = uniform("finish"),
+    pressure = uniform("width");
+  return (w, h, mode, weight = 1) => {
+    gl.useProgram(p);
+    gl.uniform2f(pixel, 1 / w, 1 / h);
+    gl.uniform1i(finish, mode);
+    gl.uniform1f(pressure, weight * Math.min(1.35, Math.max(0.75, h / 980)));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+}
+
+export function tracer(gl) {
+  const source = gl.getParameter(gl.CURRENT_PROGRAM);
+  const field = pipeline(gl, gradient),
+    brush = pipeline(gl, stroke);
+  const surface = gl.createFramebuffer(),
+    lines = gl.createFramebuffer();
+  const layers = [gl.createTexture(), gl.createTexture(), gl.createTexture()];
+  let w = 0,
+    h = 0;
+  function fit(width, height) {
+    if (w === width && h === height) return;
+    w = gl.canvas.width = width;
+    h = gl.canvas.height = height;
+    gl.viewport(0, 0, w, h);
+    for (const [i, t] of layers.entries()) {
+      const z = i === 1;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, i === 2 ? lines : surface);
+      gl.activeTexture(gl.TEXTURE4 + i);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(
+        gl.TEXTURE_2D,
+        gl.TEXTURE_MIN_FILTER,
+        z ? gl.NEAREST : gl.LINEAR,
+      );
+      gl.texParameteri(
+        gl.TEXTURE_2D,
+        gl.TEXTURE_MAG_FILTER,
+        z ? gl.NEAREST : gl.LINEAR,
+      );
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        z ? gl.DEPTH_COMPONENT24 : gl.RGBA8,
+        w,
+        h,
+        0,
+        z ? gl.DEPTH_COMPONENT : gl.RGBA,
+        z ? gl.UNSIGNED_INT : gl.UNSIGNED_BYTE,
+        null,
+      );
+      gl.framebufferTexture2D(
+        gl.FRAMEBUFFER,
+        z ? gl.DEPTH_ATTACHMENT : gl.COLOR_ATTACHMENT0,
+        gl.TEXTURE_2D,
+        t,
+        0,
+      );
+      if (
+        i > 0 &&
+        gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE
+      )
+        throw Error("Cannot trace the current viewport");
+    }
+  }
+  return {
+    begin(width, height) {
+      fit(width, height);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, surface);
+      gl.useProgram(source);
+      gl.enable(gl.DEPTH_TEST);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    },
+    finish(mode, weight) {
+      gl.disable(gl.DEPTH_TEST);
+      if (mode) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, lines);
+        field(w, h, mode);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      brush(w, h, mode, weight);
+      return gl.canvas;
+    },
+  };
+}

@@ -180,54 +180,57 @@ export function wide(ctx, w, h, art, s) {
       ry: 88 * scale,
     },
   ];
-  ctx.save();
-  ctx.translate(origin - 390 * scale, h * 0.899 - 530 * scale);
-  ctx.scale(scale, scale);
-  if (!s.attic) {
-    ink(
-      ctx,
-      "M430 528L459 517L537 520L566 532L524 541L441 538L419 533Z",
-      "#30273b",
-      "#201b2e",
-      1,
-    );
-    ink(
-      ctx,
-      "M431 527L459 518L526 520L555 529L503 531L467 528L434 533Z",
-      "#625057",
-    );
-    cubic(
-      ctx,
-      "#a48168",
-      [417, 533, 0],
-      [463, 524, 2],
-      [510, 526, 4],
-      [554, 530, 0],
-    );
-  }
-  if (s.here && !s.pencil)
-    pool(ctx, 466, 524, 182, 42, "#f7ac52", s.glow * (0.49 + 0.36 * s.lower));
-  pool(ctx, 384, 529, 113, 13, "#0f0d20", 0.92);
-  if (s.here) pool(ctx, 485, 529, 36, 6, "#120e20", s.lower);
-  const center = (s.actor ? castBody : figure)(ctx, s, (x, y) => {
-    if (!s.here) return;
-    if (!s.pencil) pool(ctx, x, y + 51, 104, 116, "#ff993d", s.glow * 0.43);
-    hits.unshift({
-      action: "carry",
-      x: origin + (x - 390) * scale,
-      y: h * 0.899 + (y - 486) * scale,
-      rx: Math.max(25, 35 * scale),
-      ry: Math.max(30, 50 * scale),
+  if (s.mesh) s.mesh(ctx, w, h, hits);
+  else {
+    ctx.save();
+    ctx.translate(origin - 390 * scale, h * 0.899 - 530 * scale);
+    ctx.scale(scale, scale);
+    if (!s.attic) {
+      ink(
+        ctx,
+        "M430 528L459 517L537 520L566 532L524 541L441 538L419 533Z",
+        "#30273b",
+        "#201b2e",
+        1,
+      );
+      ink(
+        ctx,
+        "M431 527L459 518L526 520L555 529L503 531L467 528L434 533Z",
+        "#625057",
+      );
+      cubic(
+        ctx,
+        "#a48168",
+        [417, 533, 0],
+        [463, 524, 2],
+        [510, 526, 4],
+        [554, 530, 0],
+      );
+    }
+    if (s.here && !s.pencil)
+      pool(ctx, 466, 524, 182, 42, "#f7ac52", s.glow * (0.49 + 0.36 * s.lower));
+    pool(ctx, 384, 529, 113, 13, "#0f0d20", 0.92);
+    if (s.here) pool(ctx, 485, 529, 36, 6, "#120e20", s.lower);
+    const center = (s.actor ? castBody : figure)(ctx, s, (x, y) => {
+      if (!s.here) return;
+      if (!s.pencil) pool(ctx, x, y + 51, 104, 116, "#ff993d", s.glow * 0.43);
+      hits.unshift({
+        action: "carry",
+        x: origin + (x - 390) * scale,
+        y: h * 0.899 + (y - 486) * scale,
+        rx: Math.max(25, 35 * scale),
+        ry: Math.max(30, 50 * scale),
+      });
+      lamp(ctx, x, y, 82, s);
     });
-    lamp(ctx, x, y, 82, s);
-  });
-  if (s.actor) {
-    const target = hits.find((h) => h.action === "face");
-    target.x = origin + (center[0] - 390) * scale;
-    target.y = h * 0.899 + (center[1] - 530) * scale;
-    target.ry = 56 * scale;
+    if (s.actor) {
+      const target = hits.find((h) => h.action === "face");
+      target.x = origin + (center[0] - 390) * scale;
+      target.y = h * 0.899 + (center[1] - 530) * scale;
+      target.ry = 56 * scale;
+    }
+    ctx.restore();
   }
-  ctx.restore();
   if (!s.attic) {
     reeds(ctx, 0, h, Math.min(w / 1140, h / 820), s, 1);
     reeds(ctx, w, h, Math.min(w / 980, h / 720), s, -1);
@@ -263,6 +266,11 @@ export function close(ctx, w, h, art, s) {
     ctx.restore();
   }
   if (!s.pencil) dust(ctx, w, h, s);
+  if (s.mesh) {
+    s.mesh(ctx, w, h);
+    ctx.restore();
+    return;
+  }
   ctx.translate(left, top);
   ctx.scale(scale, scale);
   if (face && s.actor) bust(ctx, s.actor, s);
