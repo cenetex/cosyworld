@@ -365,8 +365,8 @@ try {
   await walk.locator(".dialogue").waitFor();
   await walk.close();
   console.log("Pip and Vale followed the bank together in portrait.");
-  const home = createLandingWorld(packDefinition("lonely-forest"), 23);
-  const cottage = await scene(home, availableCards(home));
+  const forest = createLandingWorld(packDefinition("lonely-forest"), 23);
+  const cottage = await scene(forest, availableCards(forest));
   await cottage.emulateMedia({reducedMotion:"no-preference"});
   await cottage.goto(url + "&shore=3d");
   const room = cottage.locator('#stage:not([data-shore]) #backdrop[data-place="forest-cottage"]');
@@ -542,6 +542,24 @@ try {
   await escort.close();
   console.log("Ismene walked to Oedipus before becoming Tiresias in portrait.");
 
+  const phone = await scene(ismeneOpening(true));
+  await phone.setViewportSize({width:390, height:844});
+  await phone.goto(url + "&shore=3d");
+  await phone.waitForSelector('[data-shore-model="vale"]');
+  await phone.waitForFunction(() => {
+    const hero = document.querySelector('[data-grounded="vale"]').getBoundingClientRect();
+    const prop = document.querySelector(".floor-item").getBoundingClientRect();
+    return prop.width > 0 && prop.top > hero.y + hero.height * .88;
+  });
+  await phone.setViewportSize({width:844, height:390});
+  await selectCard(phone, "greek-guard");
+  await settleHand(phone);
+  assert.equal(await phone.locator('#hand [data-card="greek-antigone"] .name').evaluate(el => {
+    const text = document.createRange();
+    text.selectNodeContents(el);
+    return text.getClientRects().length;
+  }), 1, "Antigone fits on a single line in landscape");
+  await phone.close();
   const gate = await scene(decodeSave(gateSave));
   await gate.emulateMedia({ reducedMotion: "no-preference" });
   await gate.goto(url + "&shore=3d");

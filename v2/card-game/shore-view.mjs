@@ -29,7 +29,6 @@ export function shoreResolution(weak) {
   return (elapsed, walking) => {
     if (elapsed <= 0) return levels[level];
     slow = elapsed > (weak ? 110 : 65) ? slow + 1 : Math.max(0, slow - 1);
-    // Require sustained headroom at the idle frame rate before resizing up.
     stableMs = level && !walking && elapsed <= (weak ? 84 : 45)
       ? stableMs + elapsed : 0;
     if (slow >= 8) {

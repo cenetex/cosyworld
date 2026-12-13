@@ -1399,12 +1399,12 @@ body .card.avatar[data-sleeping="true"] .art img {
   inset: 0 0 auto;
   z-index: 3;
   margin: 0;
-  padding: calc(var(--label-size) * 0.85) 10px calc(var(--label-size) * 2.4);
+  padding: calc(var(--label-size) * 0.85) clamp(5px, 15cqi - 9px, 10px) calc(var(--label-size) * 2.4);
   background: linear-gradient(#080b12db, #080b1285 50%, transparent);
   font:
     600 var(--label-size) / 1.18 system-ui,
     sans-serif;
-  letter-spacing: 0.055em;
+  letter-spacing: clamp(0px, 4cqi - 4px, 0.055em);
   text-transform: uppercase;
   text-align: left;
   color: var(--tier-color, #c8dce6);

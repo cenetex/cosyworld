@@ -383,7 +383,6 @@ export async function createPortrait(gl, id, bytes) {
       wz = z - 0.191 * (c * grip[6] - s * grip[4]);
 
     if (route) {
-      // Project Pip’s facing and hand depth onto the direction to the camera.
       route.gripOccluded = id === "moth" && route.walking &&
         c - rayX * s < 0 && z - rayX * x < 0;
       const heading = turn - route.yaw;

@@ -225,8 +225,6 @@ function portrait(stage, id, prop, ready, sceneGL) {
 
   function prepared(render) {
     if (render.lampReady || !lampInScene) return true;
-    // Both hands may need the same Lamp during a handoff. Only its holder
-    // needs the painted fallback while the prop is unavailable.
     if (!render.loadingLamp) {
       render.loadingLamp = true;
       prop().then(render.attachLamp).then(
@@ -398,7 +396,7 @@ function portrait(stage, id, prop, ready, sceneGL) {
     grip(pose[0], pose[1]);
     return pose[2];
   }
-  return { update, dispose, step, refresh, ready: () => !!figure && !!mesh };
+  return { update, dispose, step, refresh, ready: () => !!figure && !!mesh && (!current.lamp || mesh.lampReady) };
 }
 
 export function createShoreActors(stage, ready, gl) {
