@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { profiles } from "../card-game/memory.mjs";
-import { readyActionButton, selectCard, tapCard } from "./card-browser-helpers.mjs";
+import { openPack, readyActionButton, selectCard, tapCard } from "./card-browser-helpers.mjs";
 
 const FIELD = "greek-battlefield",
   SHADE = "greek-polynices-shade";
@@ -107,8 +107,7 @@ try {
   await page.waitForSelector(
     `#hand [data-card="${SHADE}"][data-unrevealed="true"]`,
   );
-  await shade.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(500);
+  await openPack(page, SHADE);
   await tapCard(shade, { touch: true });
   await page.waitForSelector(
     `#hand [data-card="${SHADE}"][data-unrevealed="false"][aria-pressed="true"]`,
