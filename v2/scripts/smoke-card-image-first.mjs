@@ -488,9 +488,11 @@ try {
       await page.locator("#toolbar-menu-button").click();
       await page.locator("#history-button").click();
       const memories = page.getByRole("region", { name: "Vale's memories" });
+      await memories.getByRole("button", { name: "Black pond", exact: true }).click();
       const pond = memories.locator("h4.memory-place").filter({ hasText: /^Black pond$/u });
       assert.equal(await pond.count(), 1);
       await memories.getByText("I remember my time at Black pond.", { exact: true }).waitFor();
+      await memories.getByRole("button", { name: "Theban Courtyard", exact: true }).click();
       const lampMemory = memories.locator("p").filter({ hasText: "I still had the Lamp in the courtyard." });
       assert.equal(await lampMemory.locator("strong").innerText(), "Lamp");
       assert.equal(await lampMemory.locator("xpath=preceding-sibling::h4[1]").textContent(), "Theban Courtyard");

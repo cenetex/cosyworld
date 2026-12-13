@@ -418,6 +418,7 @@ fn only_minor_cards_keep_their_discovery_turns() {
     let chart =
         json!({"ace-of-moths": 1, "two-of-lamps": 2, "knight-of-scarves": 2, "king-of-bells": 3});
     save["actors"]["vale"]["minorChart"] = chart.clone();
+    save["actors"]["vale"]["minorCounts"] = json!({"ace-of-moths": 2, "ace-of-cups": 2});
     for key in [
         "vale",
         "ace-of-cups",
@@ -429,6 +430,10 @@ fn only_minor_cards_keep_their_discovery_turns() {
     let kept = trusted_save(&save.to_string(), &[]).unwrap();
     let world = World::create(Some(&kept)).unwrap().game;
     assert_eq!(world["actors"]["vale"]["minorChart"], chart);
+    assert_eq!(
+        world["actors"]["vale"]["minorCounts"],
+        json!({"ace-of-moths": 2})
+    );
 }
 
 /// Every key of an honest save stays.

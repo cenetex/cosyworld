@@ -80,7 +80,7 @@ async function personalReturn(name) {
   await page.screenshot({ path: new URL(`journal${suffix}-320.png`, output).pathname });
   const collection = page.getByRole("region", { name: "The Minor Arcana" });
   assert.equal(await page.locator("dialog:modal").count(), 0);
-  assert.equal(await collection.evaluate(el => el === el.parentElement.lastElementChild), true);
+  assert.equal(await collection.evaluate(el => el.nextElementSibling === el.parentElement.lastElementChild && el.nextElementSibling?.classList.contains("sheet-memories")), true);
   assert.equal(await page.locator(".sheet-deck").count(), 0, "an empty tarot collection shows only the count");
   const chart = collection.locator(".minor-chart");
   assert.deepEqual(await chart.locator("tbody th").allTextContents(), ["Moth", "Lamp", "Scarf", "Bell"]);
@@ -89,6 +89,9 @@ async function personalReturn(name) {
   assert.ok(found > 0 && found < 56);
   assert.equal(await chart.locator('td[aria-label="Undiscovered"]:empty').count(), 56 - found);
   await chart.getByRole("button", { name: "Two of Bells" }).click();
+  assert.equal(await collection.locator(".minor-grade").innerText(), "Level I · Common");
+  assert.equal(await collection.locator(".minor-meter").getAttribute("max"), "3");
+  assert.equal(await chart.locator(".minor-level").count(), found);
   assert.match(await collection.locator(".minor-reading").innerText(), /who should it be/);
   assert.equal(await collection.evaluate(el => el.scrollWidth <= el.clientWidth), true);
   await collection.evaluate(el => el.scrollIntoView({ block: "center" }));

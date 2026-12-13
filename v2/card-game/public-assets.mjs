@@ -27,6 +27,9 @@ import { pipFrameAssets } from "./pip-paperdoll.mjs";
 import { CHIME_FILES } from "./card-sfx.mjs";
 
 const files = [
+  "black-pond/index.html", "black-pond/pond.css", "black-pond/pond.mjs",
+  "black-pond/light.mjs", "black-pond/route.mjs", "black-pond/sequence.mjs", "black-pond/vale.mjs",
+  "assets/black-pond/vale.glb",
   "blind-view.mjs",
   "bow-art.mjs",
   "pip-paperdoll.mjs",
@@ -223,6 +226,7 @@ const files = [
   ...rarityPortraitAssets,
   "tiresias-art.mjs",
   "oedipus-art.mjs",
+  "grave-remembrance.mjs",
   "player-fate-art.mjs",
   "fate-art.mjs",
   "assets/sleep/audited-portraits.json",
@@ -423,6 +427,7 @@ const files = [
   "hand-cards.mjs",
   "shared-table.mjs",
   "stage-view.mjs",
+  "stage-gestures.mjs",
   "action-beat-note.mjs",
   "first-fool-view.mjs",
   "listener-offer-view.mjs",
@@ -522,6 +527,8 @@ const files = [
   "stage-light.json",
   "trail-light.json",
   "stage-light-view.mjs",
+  "stage-light-cast.mjs",
+  "assets/staging/pond-reeds.webp",
   "stage-scenery.mjs",
   "coordinate-view.mjs",
   "coordinate-view.css",
@@ -686,6 +693,7 @@ for (const { stage, card, phone } of Object.values(imageVariants.images))
   for (const file of [stage, card, phone])
     if (file && !files.includes(file)) files.push(file);
 const types = {
+  glb: "model/gltf-binary",
   html: "text/html; charset=utf-8",
   css: "text/css; charset=utf-8",
   mjs: "text/javascript; charset=utf-8",

@@ -132,6 +132,9 @@ describe("Minor Arcana in the hand and journal", () => {
       expect(minorTitle(minorCard("Moth", "Knight"))).toMatchObject({
         textContent: "Knight of Moths", className: "minor-title", dataset: { suit: "moth" },
       });
+      const traveler = { minorChart: { "knight-of-moths": 1 }, minorCounts: { "knight-of-moths": 40 } };
+      expect(minorTitle(minorCard("Moth", "Knight"), traveler).textContent)
+        .toBe("Knight of Moths · Level VI · Uncommon");
     } finally {
       vi.unstubAllGlobals();
     }

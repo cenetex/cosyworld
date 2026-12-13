@@ -1,0 +1,6 @@
+{
+  "asset": "assets/staging/pond-reeds.webp",
+  "source": "OpenAI imagegen",
+  "reference": "assets/optimized/phone/png/pond.webp",
+  "prompt": "Use case: illustration-story. Asset type: game foreground scenery sprite, isolated on fully TRANSPARENT alpha. The reference is a nighttime painted pond. Draw ONLY one low clump of the reeds growing along the left bank, a separate transparent foreground element in the exact fine ink and watercolor book illustration style of this painting. No scene, no sky, no dirt or ground. A strongly asymmetric landscape 3:2 triangular composition rising from the bottom-left. Silhouette like a few groups of curved deep midnight blue-black sedge and thin reeds, a handful of drooping feathery oat-like panicles tipped with soft cool silver and restrained dull amber glints along one edge. Tallest at left, a few longer bent ribbon leaves reach out toward the lower right and thinner stems run out close to the ground at right. The open strands must have transparent spaces between. Bases exit the bottom edge naturally. Dark inky foreground against genuine alpha with nuanced brushwork on individual stems. The foreground will sit over boot tips at night. No glow, no magic, no floating particles, no text, no person, no water, no mirror or framing, no rectangle or cast shadow."
+}

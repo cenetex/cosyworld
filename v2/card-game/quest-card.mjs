@@ -5,7 +5,7 @@ import { inSentence, theName } from "./combat-beats.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
 import { TAROT_BACK, TAROT_LOCKED_BACK } from "./locked-box.mjs";
 import { cardLevel, levelTier, romanLevel } from "./rarity.mjs";
-import { POLYNICES_GRAVE, polynicesRitual, questMinor } from "./rules.mjs";
+import { POLYNICES_GRAVE, polynicesRitual, questMinor, minorProgress } from "./rules.mjs";
 
 export const QUEST_CARD = "quest";
 const HOLLOW = "greek-polynices-hollow";
@@ -80,11 +80,15 @@ export function revealedMinor(quest, known = () => false) {
   return named.every(id => !id || known(id)) ? quest.minor : null;
 }
 
-export function minorTitle(minor) {
+export function minorTitle(minor, traveler) {
   const label = document.createElement("span");
   label.className = "minor-title";
   label.dataset.suit = minor.suit.toLowerCase();
   label.textContent = minor.title;
+  if (traveler?.minorChart?.[minor.id]) {
+    const { level, tier } = minorProgress(traveler.minorCounts?.[minor.id] ?? 1);
+    label.textContent += ` · Level ${romanLevel(level)} · ${tier.label}`;
+  }
   return label;
 }
 

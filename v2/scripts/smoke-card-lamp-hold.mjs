@@ -20,11 +20,18 @@ try {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     const key = `cosyworld.reflected-shore.v1.lamp-${width}`;
-    const initial = createWorld();
-    const world = play(
+    const initial = createWorld({ seed: 17 });
+    const station = play(
       initial,
       legalActions(initial).find((a) => a.kind === "take" && a.item === "lamp"),
     ).state;
+    assert.equal(station.items.lamp.lit, false);
+    assert.equal(station.items.lamp.fuelRooms, 3);
+    const world = play(
+      station,
+      legalActions(station).find((a) => a.kind === "move" && a.target === "pond"),
+    ).state;
+    const pool = (on) => page.locator(`#stage[data-portable-light="${on}"]`).waitFor();
     await page.addInitScript(
       ({ key, save }) => {
         if (!localStorage.getItem(key)) localStorage.setItem(key, save);
@@ -50,7 +57,8 @@ try {
     const opened = await read();
     assert.equal(opened.actors.vale.heldItem, "lamp");
     assert.equal(opened.items.lamp.lit, true);
-    assert.equal(opened.items.lamp.fuelRooms, 3);
+    assert.equal(opened.items.lamp.fuelRooms, 2);
+    await pool(true);
     assert.equal(opened.turn, world.turn);
     await tapCard(lamp);
     await page.waitForFunction(
@@ -61,7 +69,8 @@ try {
     let state = await read();
     assert.equal(state.items.lamp.lit, false);
     assert.equal(state.turn, world.turn);
-    assert.equal(state.items.lamp.fuelRooms, 3);
+    assert.equal(state.items.lamp.fuelRooms, 2);
+    await pool(false);
     await page.reload();
     assert.equal((await read()).actors.vale.heldItem, null);
     await tapCard(await revealCard(page, "lamp"));
@@ -73,7 +82,8 @@ try {
     state = await read();
     assert.equal(state.items.lamp.lit, true);
     assert.equal(state.turn, world.turn);
-    assert.equal(state.items.lamp.fuelRooms, 3);
+    assert.equal(state.items.lamp.fuelRooms, 2);
+    await pool(true);
     assert.deepEqual(errors, []);
     console.log(`Lamp hold/stow/reload passed at ${width}px.`);
     await page.close();

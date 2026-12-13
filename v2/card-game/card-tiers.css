@@ -314,6 +314,16 @@ body .card.item.fate-card .art img {
 body .card.fate-card :is(.name, .card-level) {
   display: none;
 }
+.stage:not([data-combat="true"], [data-blind], [data-place-covered="true"])
+  .stage-figures[data-remembrance]::after {
+  content: "";
+  position: absolute;
+  inset: 31% 46% 50%;
+  background: var(--grave-marks);
+  mix-blend-mode: screen;
+  opacity: 0.58;
+  filter: saturate(0.22) contrast(1.15) drop-shadow(0 1px 0.5px #fdedd08c) var(--tod-figure,);
+}
 body :is(.portrait, .card, .speaker-portrait, .beat-behind-portrait) img[data-shade="painted"],
 .stage-figure[data-shade="painted"] {
   mask-image: linear-gradient(to bottom, #000 60%, #000f 74%, #0009 100%);

@@ -41,6 +41,13 @@ export function createPreferredLocationsView(stage, art, cast) {
       : stageBox.bottom - 12;
     const ceiling = raised ? castBox.top : stageBox.top + 14;
     const room = Math.max(1, floor - ceiling);
+    const group = closeUp && spots.size > 1 && stageBox.height > stageBox.width && !homePortrait;
+    const lane = group ? stageBox.width / spots.size : 0;
+    const cropped = group && !raised && dialogue?.hidden && cast.dataset.shared === "false" &&
+      ![...cast.children].some(figure => figure.dataset.pose === "sleep");
+    const reaching = cropped && [...cast.children].find(figure =>
+      figure.dataset.depth === "foreground" && figure.querySelector(".portrait-held-item"),
+    );
     const placed = [];
     for (const figure of cast.children) {
       const spot = spots.get(figure.dataset.avatar);
@@ -52,10 +59,16 @@ export function createPreferredLocationsView(stage, art, cast) {
         continue;
       }
       const scale = fatePortraitScale(figure.dataset.avatar);
+      let limit = group ? lane * 1.5 * 1.5 : Infinity;
+      if (cropped) {
+        const lead = figure.dataset.depth === "foreground";
+        limit = stageBox.width * (figure === reaching ? 1.44 : lead ? 1.18 : 1.06);
+      }
       const maxHeight = Math.max(
         1,
         Math.min(
           homePortrait ? stageBox.width * 1.08 : Infinity,
+          limit,
           (stageBox.width * 1.5) /
             (stageBox.width < 701
               ? closeUp
@@ -66,7 +79,10 @@ export function createPreferredLocationsView(stage, art, cast) {
         ) * scale,
       );
       figure.style.maxHeight = `${maxHeight}px`;
-      figure.style.minHeight = `${Math.min(maxHeight, stageBox.height * 0.4 * scale, 140 * scale)}px`;
+      const minHeight = cropped && figure.dataset.framing === "wide"
+        ? Math.min(stageBox.width, castBox.height * spot[2] * 0.75) * scale
+        : Math.min(stageBox.height * 0.4, 140) * scale;
+      figure.style.minHeight = `${Math.min(maxHeight, minHeight)}px`;
       const { width, height } = figure.getBoundingClientRect();
       const image = figure.dataset.pose === "sleep"
         ? figure.querySelector(".portrait-body > img") : null;
@@ -80,14 +96,27 @@ export function createPreferredLocationsView(stage, art, cast) {
         point.bottom,
         topLimit,
       );
-      const half = width / 2;
+      const half = cropped ? Math.min(width, lane) / 2 : width / 2;
       const min = stageBox.left - castBox.left + half;
       const max = stageBox.right - castBox.left - half;
-      placed.push({ figure, point, min, max, width, height, topLimit });
+      placed.push({ figure, point, min, max, width, height, topLimit, x: spot[0] });
     }
-    placed.sort((a, b) => a.point.left - b.point.left);
+    placed.sort((a, b) => a.x - b.x);
+    if (group) {
+      for (const [index, { point }] of placed.entries())
+        point.left = stageBox.left - castBox.left + (index + 0.5) * lane;
+      if (cropped && placed.length === 3) {
+        const [left, middle, right] = placed;
+        if (left.figure === reaching) middle.point.left += lane * 0.28;
+        if (right.figure === reaching) middle.point.left -= lane * 0.28;
+        middle.point.bottom = Math.max(
+          middle.point.bottom,
+          Math.min(left.point.bottom, right.point.bottom) + lane / 2,
+        );
+      }
+    }
     const gap =
-      stageBox.width < 701 && placed.length > 1
+      !group && stageBox.width < 701 && placed.length > 1
         ? stageBox.width / (placed.length + 1)
         : 0;
     for (let i = 0; i < placed.length; i++) {

@@ -271,7 +271,10 @@ impl Vocabulary {
 
     /// Whether `key` may name an entry of the object at `path`.
     fn key(&self, key: &str, path: &[String]) -> bool {
-        if path.len() == 3 && path[0] == "actors" && path[2] == "minorChart" {
+        if path.len() == 3
+            && path[0] == "actors"
+            && matches!(path[2].as_str(), "minorChart" | "minorCounts")
+        {
             // minor-arcana.mjs constructs these IDs at runtime.
             const RANKS: [&str; 14] = [
                 "ace", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
