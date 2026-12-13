@@ -27,6 +27,7 @@ layout(location=3) in vec4 joints;
 layout(location=4) in vec4 weights;
 uniform mat4 bones[21];
 out vec3 p,n,base;
+out float portrait;
 out vec2 uv;
 void main(){
   if(part<0){
@@ -44,6 +45,7 @@ void main(){
   if(part==2) p+=lamp;
   n=rotateY(mat3(skin)*normal,angle);
   base=color;
+  portrait=part==0?smoothstep(1.455,1.56,position.y):0.;
   uv=part==2?prop(p):screen(p);
   gl_Position=vec4(uv*vec2(2.,-2.)+vec2(-1.,1.),-p.z*.83,1.);
 }`;
@@ -52,6 +54,7 @@ export const fragment =
   shared +
   `
 in vec3 p,n,base;
+in float portrait;
 in vec2 uv;
 out vec4 pixel;
 uniform sampler2D art, beyond;
@@ -124,7 +127,8 @@ void main(){
   float r=length(L);
   float lambert=dot(N,normalize(L)), sun=dot(N,normalize(vec3(-.6,.9,.46)));
   float rim=pow(1.-abs(N.z),3.);
-  float skin=part==0?smoothstep(1.35,1.5,p.y)*smoothstep(.09,.31,base.r-base.b):0.;
+  float pigment=smoothstep(.09,.31,base.r-base.b);
+  float skin=part==0?max(portrait,smoothstep(1.35,1.5,p.y))*pigment:0.;
   float key=.33+.31*smoothstep(-.27-.21*skin,-.14+.33*skin,sun)+.35*max(sun,0.);
   vec3 sky=room==0?vec3(.71,.86,1.32):mix(vec3(.61,.72,1.),vec3(1.11,1.01,.96),lit);
   vec3 albedo=pow(max(base,vec3(.001)),vec3(.455));
@@ -132,7 +136,19 @@ void main(){
   float falloff=lit*(part==2?1.:effect.w)/(1.+6.*r*r);
   rgb+=honey*falloff*((.23+1.37*max(lambert,0.))*albedo+rim*.41);
   rgb+=vec3(.11,.18,.25)*max(N.y,0.)*rim*step(.2,p.y);
-  if(part==0 && base.b>.5 && base.g>.53 && p.y>1.59) rgb+=vec3(.17,.15,.13);
+  if(portrait>0.){
+    vec3 moon=normalize(vec3(-.36,.78,.61));
+    vec3 halfLight=normalize(moon+vec3(0.,0.,1.));
+    float diffuse=smoothstep(-.39,.85,dot(N,moon));
+    float highlight=pow(max(0.,dot(N,halfLight)),23.);
+    float edgeLight=pow(1.-abs(N.z),2.)*max(0.,N.x+.24);
+    vec3 tint=room==0?vec3(.83,.91,1.19):sky;
+    vec3 face=albedo*tint*(.38+.62*diffuse);
+    face+=honey*falloff*albedo*(.23+1.33*smoothstep(-.24,1.,lambert));
+    face+=vec3(.065,.091,.111)*highlight+vec3(.23,.29,.41)*edgeLight;
+    rgb=mix(rgb,face,.82*portrait*pigment);
+    rgb+=portrait*vec3(.22,.19,.17)*smoothstep(.45,.87,min(base.g,base.b));
+  }
   if(part>0) rgb+=honey*(.12+pow(max(0.,N.y),5.)*.52);
   if(part==2&&base.r>.88) rgb=mix(vec3(.19,.22,.25),albedo*1.26,lit);
   float gleam=spot(plane(uv-prop(wick))/.04);
