@@ -71,7 +71,7 @@ export function createShoreView({
     button.textContent = "3D shore: " + (enabled ? "on" : "off");
     status.textContent = failed
       ? "The painted view is active. Turn 3D on again to retry."
-      : "Explore the forest shore and Theban coast in 3D. Other places keep their paintings.";
+      : "Explore the shore, Theban coast, Deep Wilderness and Lonely Forest in 3D. Other places keep their paintings.";
   }
   function stop() {
     if (gpu && !gpu.ready) gpu.request = gpu.region = null;
@@ -227,7 +227,7 @@ export function createShoreView({
     const { region, style, site } = state;
     const view = walk || site;
     const level = shoreFloor(height);
-    const shot = { leg: view.leg, u: cameraBeat(view.leg, view.u) };
+    const shot = { leg: view.leg, u: region.paths[view.leg].follow ? view.u : cameraBeat(view.leg, view.u) };
     const camera = region.camera(shot, width, height, level);
     const floorMark = projectFoot(
       region.mark("vale", shot.leg, shot.u),

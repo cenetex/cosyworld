@@ -1,3 +1,12 @@
+import { watershed } from "../v2/card-game/landscape/watershed.mjs";
+import { scenes, shorePlace } from "../v2/card-game/shore-scenes.mjs";
+import { buildTerrain } from "../v2/card-game/shore-terrain.mjs";
+import {
+  groupClose,
+  projectFoot,
+  shoreFloor,
+} from "../v2/card-game/shore-route.mjs";
+import { createHash } from "node:crypto";
 import { expect, it } from "vitest";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { trailRoutes } from "../v2/card-game/shore-route.mjs";
@@ -38,4 +47,101 @@ it("keeps the two pack maps connected only along existing trails", () => {
       expect(trailDistance(x, z)).toBeCloseTo(0, 8);
     }
   }
+});
+
+const id = "wilderness-mossy-crossroads";
+const valley = scenes.get(id).region;
+
+it("reserves journey and rescue scenes for the illustrated stage", () => {
+  const input = { id, traveler: "vale", painting: valley.sites[id][0] };
+  const world = { actors: { vale: { place: id } }, wilderness: {} };
+  expect(shorePlace({ ...input, world })).toBe(true);
+  world.wilderness.active = { vale: { depth: 1, stops: [{ room: id }] } };
+  expect(shorePlace({ ...input, world })).toBe(false);
+  world.wilderness = { rescuing: { vale: { room: id } } };
+  expect(shorePlace({ ...input, world })).toBe(false);
+});
+
+it("keeps two streams continuous and hamlets dry between seeds", () => {
+  const variants = new Set();
+  for (const seed of [0, 1, 2, 7, 11, 23, 53, 72, 143]) {
+    const { field, brook, branch, homes, climateAt } = watershed(seed);
+    variants.add(JSON.stringify([brook(5), branch(-7), homes]));
+    for (const site of valleySites)
+      expect(climateAt(site.x, site.z).biome).toBe(site.biome);
+    for (let z = -35; z < 30; z += 0.25)
+      expect(field.surface(brook(z), z).y).toBeLessThan(0);
+    for (let x = -19; x <= brook(branch(x)); x += 0.25)
+      expect(field.surface(x, branch(x)).y).toBeLessThan(0);
+    expect(homes.some((h) => h.cottage)).toBe(true);
+    for (const town of [0, 1])
+      expect(homes.some((h) => h.town === town)).toBe(true);
+    for (const h of homes) {
+      for (const i of [-1, 1])
+        for (const j of [-1, 1])
+          expect(
+            field.surface(h.x + i * 2.1 * h.size, h.z + j * 1.75 * h.size).y,
+          ).toBeCloseTo(0.38, 2);
+      for (const other of homes)
+        if (h !== other)
+          expect(
+            Math.hypot(h.x - other.x, h.z - other.z),
+          ).toBeGreaterThanOrEqual(5.8);
+    }
+  }
+  expect(variants.size).toBe(9);
+});
+
+it("keeps the lens above hills and the party in frame on long crossings", () => {
+  const fields = [0, 3, 23, 143].map((seed) => watershed(seed).field);
+  for (const [width, height] of [
+    [390, 844],
+    [1280, 760],
+  ]) {
+    const floor = shoreFloor(height),
+      close = groupClose(width, height, floor);
+    for (const [leg, path] of valley.paths.entries()) {
+      expect(path.follow).toBe(true);
+      for (let i = 0; i <= 30; i++) {
+        const u = i / 30;
+        const camera = valley.camera({ leg, u }, width, height, floor);
+        const [x, y, z] = camera;
+        for (const f of fields)
+          expect(y - f.surface(x, z).y).toBeGreaterThan(0.8);
+        for (const actor of ["vale", "moth", "keeper"]) {
+          const foot = projectFoot(
+            valley.mark(actor, leg, u, close),
+            camera,
+            width,
+            height,
+            floor,
+          );
+          expect(foot.left / width).toBeGreaterThan(0.1);
+          expect(foot.left / width).toBeLessThan(0.9);
+        }
+      }
+    }
+  }
+});
+
+it("reproduces a valley mesh and stays inside the WebGL upload limits", async () => {
+  const build = await valley.load();
+  const render = (seed, night = false) => {
+    const style = valley.describe(
+      { world: { run: { seed } }, night, id },
+      () => false,
+    );
+    const hash = createHash("sha256");
+    const batches = buildTerrain(build, style);
+    expect(batches.length).toBeLessThanOrEqual(16);
+    for (const { material, vertices } of batches) {
+      if (material) expect(style.materials[material]).toBeTruthy();
+      expect(vertices.length / 9).toBeLessThanOrEqual(200000);
+      hash.update(vertices);
+    }
+    return hash.digest("hex");
+  };
+  expect(render(0)).toBe(render(0));
+  expect(render(23)).not.toBe(render(0));
+  expect(render(23, true)).not.toBe(render(23));
 });

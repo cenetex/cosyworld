@@ -1,3 +1,5 @@
+import { valleySites, valleyPaths } from "./landscape/valley.mjs";
+import { expeditionLocksExits } from "./rules.mjs";
 import { quayHeight } from "./landscape/surfaces.mjs";
 import { frameCamera, mark, shoreCamera, trailRoutes } from "./shore-route.mjs";
 
@@ -168,12 +170,40 @@ const coast = {
   },
 };
 
-export const scenes = sceneRegistry([forest, coast]);
-export function shorePlace({ id, painting, blocked, overlay }) {
+const valley = {
+  id: "wilderness-valley",
+  pack: "wilderness",
+  sites: Object.fromEntries(valleySites.map(({ id, art }) => [id, [art]])),
+  paths: valleyPaths,
+  ...trailRoutes(valleyPaths),
+  load: async () => (await import("./shore-valley.mjs")).buildValley,
+  available: ({ world, id, traveler }) =>
+    !world || !expeditionLocksExits(world, id, traveler),
+  describe({ id, world, night }, covered) {
+    const seen = valleySites.map((s) => s.id).filter((k) => k === id || !covered(k));
+    return {
+      seed: world?.run?.seed ?? 143,
+      night,
+      seen,
+      tint: night ? [0.34, 0.44, 0.69] : [1, 1, 1],
+      materials: {
+        ridge: "./assets/wilderness/frostpine-ridge.webp",
+        earth: "./assets/wilderness/mirror-tarn.webp",
+      },
+      lights: [],
+      water: night ? [0.045, 0.14, 0.23, 0.55] : [0.078, 0.49, 0.6, 0.88],
+      air: night ? [0.17, 0.25, 0.46, 0.32] : [0.68, 0.84, 0.95, 0.19],
+    };
+  },
+};
+export const scenes = sceneRegistry([forest, coast, valley]);
+export function shorePlace(input) {
+  const { id, painting, blocked, overlay } = input;
   const site = scenes.get(id);
   return Boolean(
     site &&
       !blocked &&
+      (site.region.available?.(input) ?? true) &&
       site.art.includes(painting) &&
       (!overlay || site.region.overlays?.[id]?.includes(overlay)),
   );

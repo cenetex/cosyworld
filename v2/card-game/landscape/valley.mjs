@@ -1,4 +1,4 @@
-import { packDefinition } from "../pack-registry.mjs";
+import { packDefinition } from "../rules.mjs";
 
 const wild = packDefinition("wilderness");
 const forest = packDefinition("lonely-forest");
@@ -82,7 +82,7 @@ function trails() {
       }
       points.push([x, grade(z), z]);
     }
-    paths.push({ from, to, points, eye: [0.3, 1.75, 4.25] });
+    paths.push({ from, to, points, follow: true, eye: [0.3, 1.75, 4.25] });
   }
   for (const { id } of valleySites)
     for (const exit of (wild.places[id] ?? forest.places[id]).exits)

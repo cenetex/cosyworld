@@ -1,4 +1,4 @@
-import { seedHash } from "../pack-specials.mjs";
+import { seedHash } from "../rules.mjs";
 import { smoothStep } from "./surfaces.mjs";
 
 export function samples(seed, region) {
@@ -73,8 +73,11 @@ export function heightField({ left, right, back, front, step }, elevation) {
     return { x, z, y: height, slope: Math.hypot(sx, sz) / step };
   }
 
-  function draw({ quad }, { material, uv, light = 1 }) {
+  function draw({ quad }, { material, uv, light = 1, pigment }) {
     const vertex = (i, j) => [i * step, y(i, j), j * step];
+    const swatches = pigment && [];
+    const color = (i, j) =>
+      (swatches[at(i, j)] ??= pigment(i * step, j * step, y(i, j)));
     const tone = (i, j) => {
       const dx = (y(i + 1, j) - y(i - 1, j)) / (2 * step);
       const dz = (y(i, j + 1) - y(i, j - 1)) / (2 * step);
@@ -92,7 +95,14 @@ export function heightField({ left, right, back, front, step }, elevation) {
       for (let i = left; i < right; i++) {
         const points = corners(vertex, i, j);
         if (points.every(([, h]) => h < -0.002)) continue;
-        quad(material, points, tile(uv, i, j), corners(tone, i, j));
+        quad(
+          material,
+          points,
+          tile(uv, i, j),
+          corners(tone, i, j),
+          0,
+          pigment && corners(color, i, j),
+        );
       }
     }
   }
