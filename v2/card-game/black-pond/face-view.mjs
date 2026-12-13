@@ -80,9 +80,9 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
       c +
       front *
         (turn *
-          (0.22 * cheek +
-            0.1 * nose -
-            0.15 * dip -
+          (0.28 * cheek +
+            0.22 * nose -
+            0.24 * dip -
             0.53 * corner -
             0.08 * mouth) +
           profile * (0.21 * (4.25 - x) * near + 0.08 * chin) -

@@ -103,7 +103,15 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     vec3 warmth=mix(vec3(.95,.86,.79),vec3(.89,.81,.88),dusk);
     c=albedo*mix(warmth,shade,contour);
     c+=vec3(.035,-.036,-.016)*cheek*spot((q-vec2(4.6,-2.55))/vec2(2.35,1.3));
-    edge*=.48;
+    // A narrow warm edge on the nose and cheek separates the profile
+    // from dark hair. The curved shadow under the fringe follows the face.
+    float fringe=smoothstep(2.9,3.15,q.y+.14*q.x+.32*sin(paper.x*1.25));
+    float sideShade=smoothstep(4.7,7.8,q.x)*smoothstep(-5.,-2.,q.y);
+    c*=mix(vec3(1.),vec3(.73,.62,.73),max(.81*fringe,.55*sideShade)*cheek);
+    float blush=spot((q-vec2(.23,-2.47))/vec2(.59,.34));
+    c+=vec3(.15,.095,.065)*cheek*smoothstep(.18,.43,blush);
+    c+=mix(vec3(.19,.105,.045),vec3(.09,.16,.21),dusk)*edge*cheek;
+    edge*=.42;
     rake*=.45;
     dry*=.46;
   }else if(panel==2||panel==3){

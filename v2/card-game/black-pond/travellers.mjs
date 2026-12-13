@@ -39,13 +39,16 @@ const players = cast.avatars;
 let roster = players;
 const residents = get("#residents");
 const examples = JSON.parse(get("#resident-list")?.textContent ?? "[]");
-const visitors = examples.map((n, i) => ({
-  id: "guest-" + n,
-  name: "#" + n,
-  title: "Shore resident",
-  color: players[i % players.length].color,
-  text: "Generated from a stable identity. Compare the profile, brow and smile under the same light.",
-}));
+function resident(n, i) {
+  return {
+    id: "guest-" + n,
+    name: "#" + n,
+    title: "Shore resident",
+    color: players[i % players.length].color,
+    text: "Generated from a stable identity. Compare the profile, brow and smile under the same light.",
+  };
+}
+let visitors = examples.map(resident);
 function studio() {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: true });
   if (!gl) throw Error("WebGL 2 unavailable");
@@ -203,6 +206,7 @@ function studio() {
     walk.textContent = first.locomotion === "Roll" ? "Roll" : "Walk";
     walk.setAttribute("aria-pressed", walking);
     walk.hidden = !first.locomotion;
+    gesture.disabled = !!action;
     gesture.setAttribute("aria-pressed", perform);
     gesture.textContent = perform ? "Hold Lamp" : "Greet";
     bend.hidden = grouped || !first.clips.has("Set Down");
@@ -279,13 +283,26 @@ function studio() {
   }
   list();
   residents.hidden = visitors.length < 4;
-  residents.onclick = () => {
-    roster = roster === players ? visitors : players;
+  function changeCast(next) {
+    roster = next;
     document.body.classList.toggle("guests", roster === visitors);
     residents.textContent = roster === players ? "Residents" : "Travellers";
     list();
     choose(roster[0], false);
-  };
+  }
+  residents.onclick = () => changeCast(roster === players ? visitors : players);
+  if (get("#resident-list")?.hasAttribute("data-live")) {
+    get("#generate").hidden = false;
+    get("#generate").onsubmit = (event) => {
+      event.preventDefault();
+      const first = get("#number").valueAsNumber;
+      visitors = Array.from({ length: 8 }, (_, i) =>
+        resident((first + i) % 10000, i),
+      );
+      effects.open = false;
+      changeCast(visitors);
+    };
+  }
   for (const b of get("aside").children)
     b.onclick = () => {
       style = b.id;
@@ -390,8 +407,11 @@ function studio() {
       pitch.valueAsNumber += e.key === "ArrowUp" ? 2 : -2;
       e.preventDefault();
     }
-    if (e.key === "ArrowLeft" || e.key === "ArrowRight")
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      orbit.checked = false;
       angle += e.key === "ArrowLeft" ? -0.16 : 0.16;
+      e.preventDefault();
+    }
     request();
   };
   window.addEventListener("keydown", (e) => {

@@ -126,3 +126,12 @@ button:disabled { opacity:.48; cursor:default }
 header b {font:italic 18px Georgia;letter-spacing:.04em}
 .guests h1 {font-size:clamp(40px,6.6vw,90px)}
 @media(max-aspect-ratio:1/1){.guests h1 {font-size:clamp(26px,5vh,50px)}}
+
+#generate { border-bottom:1px solid #b3d7cf54; padding-bottom:10px }
+#generate label { justify-content:space-between }
+#generate input { width:100px; height:32px; font:inherit; background:#18363f; color:#fff0d8; border:1px solid #75918e; border-radius:5px; padding-left:8px }
+#generate button { width:100%; margin-top:5px }
+@media(max-aspect-ratio:1/1) {
+  #residents { position:fixed; top:max(1.5vh,env(safe-area-inset-top)); left:50%; transform:translateX(-50%); bottom:auto; right:auto }
+}
+@media(max-width:355px){header a,header b { font-size:12px } #residents { padding:0 8px }}
