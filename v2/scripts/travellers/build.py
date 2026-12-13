@@ -1,0 +1,83 @@
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+from garments import bind_loose
+from geometry import Trim
+from glb import Pattern
+from hair_flow import hair_loose
+from locomotion import prepare
+from pack import catalogue
+from portrait import accessories, hair, sculpt
+from surfaces import materials
+from wardrobe import tailor
+
+HERE = Path(__file__).resolve().parent
+GAME = HERE.parents[1] / "card-game"
+POND = GAME / "assets/black-pond"
+
+
+def compile_model(source, file, name, recipe):
+    pattern = Pattern(source)
+    body, metal = pattern.panel(0), pattern.panel(1)
+    trim = Trim()
+    seed = hashlib.sha256(recipe["hair"].encode()).digest()
+    sculpt(body, recipe)
+    hair(body, trim, recipe, np.random.default_rng(int.from_bytes(seed[:8], "big")))
+    hair_count = len(trim.parts)
+    accessories(trim, recipe)
+    tags = tailor(body, metal, trim, recipe)
+    count = body.build(trim.parts) + metal.build()
+    count += (
+        pattern.access[pattern.doc["meshes"][1]["primitives"][0]["indices"]]["count"]
+        // 3
+    )
+    if count >= 40000:
+        raise ValueError(f"{name} exceeds the pond triangle budget")
+    materials(pattern, body, trim.parts, hair_count, recipe, tags)
+    bind_loose(
+        pattern, trim.parts, hair_loose(trim.parts, hair_count, recipe), recipe, tags
+    )
+    prepare(pattern, trim.parts, recipe, tags)
+    if len(pattern.doc["skins"][0]["joints"]) > 48:
+        raise ValueError("Traveller exceeds the WebGL skin palette")
+    pattern.save(file, name, recipe)
+    print(f"{name}: {count:,} triangles, {file.stat().st_size:,} bytes")
+
+
+def master(source, file):
+    pattern = Pattern(source)
+    materials(pattern, pattern.panel(0), [], 0, None, {})
+    prepare(pattern, [], None, {})
+    pattern.save(file, "Vale", None)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--source", type=Path, default=POND / "vale.glb")
+    parser.add_argument("--output", type=Path, default=POND)
+    parser.add_argument("--cast", type=Path, default=GAME / "shared-cast.json")
+    parser.add_argument("--recipes", type=Path, default=HERE / "recipes.json")
+    args = parser.parse_args()
+    args.output.mkdir(exist_ok=True, parents=True)
+    names = {
+        item["id"]: item["name"]
+        for item in json.loads(args.cast.read_text())["avatars"]
+    }
+    recipes = json.loads(args.recipes.read_text())
+    if set(recipes) != set(names) - {"vale"}:
+        parser.error("Provide exactly one recipe per visiting traveller")
+    master(args.source, args.output / "vale.glb")
+    for actor, recipe in recipes.items():
+        compile_model(
+            args.output / "vale.glb",
+            args.output / (actor + ".glb"),
+            names[actor],
+            recipe,
+        )
+    directory = (
+        GAME / "black-pond" if args.output.resolve() == POND.resolve() else args.output
+    )
+    (directory / "clips.json").write_text(catalogue(args.output, names))

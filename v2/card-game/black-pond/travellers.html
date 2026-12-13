@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>The travellers · CosyWorld</title>
+    <link rel="stylesheet" href="travellers.css" />
+    <script type="module" src="travellers.mjs"></script>
+  </head>
+  <body>
+    <canvas
+      tabindex="0"
+      aria-label="Drag or use the arrow keys to turn the traveller. Home resets the view."
+    ></canvas>
+    <header>
+      <a href="index.html">‹ &nbsp; Black Pond</a>
+      <span>CosyWorld</span>
+      <details>
+        <summary>Effects</summary>
+        <section>
+          <label><input type="checkbox" id="materials" checked /> Hair and fabric</label>
+          <label><input type="checkbox" id="wind" checked /> Breeze</label>
+          <label hidden><input type="checkbox" id="compute" /> WebGPU cloth</label>
+          <em id="device" role="status"></em>
+          <button id="gesture" aria-pressed="false">Greet</button>
+          <button id="bend">Set down and lift</button>
+        </section>
+      </details>
+    </header>
+    <main aria-live="polite">
+      <small></small>
+      <h1></h1>
+      <h2></h2>
+      <p></p>
+      <div>
+        <button id="zoom" aria-pressed="false">Portrait</button>
+        <button id="walk" aria-pressed="false">Walk</button>
+        <button id="play">Pause</button>
+        <button id="group" aria-pressed="false">Group</button>
+      </div>
+      <output>Opening the studio…</output>
+    </main>
+    <footer>
+      <nav aria-label="Travellers"></nav>
+    </footer>
+  </body>
+</html>
