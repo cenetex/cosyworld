@@ -205,25 +205,61 @@ function partnerTrialsFor(world, actor, goal, before) {
       l.before.strain === before.strain,
   );
 }
-function partnerBonus(world, actor, pTrials, action) {
-  if (!pTrials.length) return 0;
+function regimeTrialsFor(world, actor, goal, before) {
+  const ownKey = goalKey(goal);
+  const hasTrust = before.trust > 0;
+  const hasStrain = before.strain > 0;
+  return (world.memories[actor]?.learning || []).filter(
+    (l) =>
+      l.version === 2 &&
+      l.goal.kind === goal.kind &&
+      l.goal.target !== goal.target &&
+      goalKey(l.goal) !== ownKey &&
+      (l.before.trust > 0) === hasTrust &&
+      (l.before.strain > 0) === hasStrain,
+  );
+}
+function transferFrom(world, actor, list, action, priorN, scale, limit) {
+  if (!list.length) return 0;
   const maxGap = gapLimit(world, actor);
   const all = (world.memories[actor]?.learning || []).filter(
     (l) => l.version === 2,
   );
   let sum = 0,
     weight = 0;
-  for (const [index, trial] of pTrials.entries()) {
+  for (const [index, trial] of list.entries()) {
     if (trial.action.kind !== action.kind) continue;
     const key = goalKey(trial.goal);
     const gTrials = all.filter((l) => goalKey(l.goal) === key);
     const gIndex = gTrials.indexOf(trial);
-    const w = 0.9 ** (pTrials.length - index - 1);
+    const w = 0.9 ** (list.length - index - 1);
     sum += w * returns(gTrials, gIndex, maxGap);
     weight += w;
   }
   if (!weight) return 0;
-  return clamp((sum / (weight + 2)) * 0.25, -4, 4);
+  return clamp((sum / (weight + priorN)) * scale, -limit, limit);
+}
+function partnerBonus(world, actor, pTrials, rTrials, before, action) {
+  const direct = transferFrom(world, actor, pTrials, action, 2, 0.25, 4);
+  if (direct !== 0 || pTrials.some((t) => t.action.kind === action.kind))
+    return direct;
+  if (before.strain === 0 && rTrials.length < 2) return 0;
+  return transferFrom(world, actor, rTrials, action, 4, 0.15, 2);
+}
+export function learnedSignal(world, actor, action, conditionsFor) {
+  if (!world.memories?.[actor]?.learning?.length) return 0;
+  const goal = goalFor(world, actor, action);
+  if (!goal) return 0;
+  const before = observation(world, actor, goal);
+  if (before.met) return 0;
+  const conditions = conditionsFor(world, { ...goal, actor });
+  const est = actionEstimate(world, actor, goal, conditions, action);
+  if (est.samples > 0 && est.value !== null)
+    return clamp(Math.round(est.value * 3), -64, 64);
+  const pTrials = partnerTrialsFor(world, actor, goal, before);
+  const rTrials = regimeTrialsFor(world, actor, goal, before);
+  const bonus = partnerBonus(world, actor, pTrials, rTrials, before, action);
+  return bonus ? clamp(Math.round(bonus * 12), -48, 48) : 0;
 }
 const plannedGoals = new WeakMap();
 export function beginLearning(world, action, conditionsFor) {
@@ -278,7 +314,9 @@ export function learnedPlan(world, actor, selected, actions, conditionsFor, soci
   if (before.met) return selected;
   const trials = ignore ? [] : trialsFor(world, actor, goal);
   const pTrials = ignore ? [] : partnerTrialsFor(world, actor, goal, before);
-  if (!trials.length && !pTrials.length && !social) return selected;
+  const rTrials = ignore ? [] : regimeTrialsFor(world, actor, goal, before);
+  const hasRegime = rTrials.length > 0 && (before.strain > 0 || rTrials.length >= 2);
+  if (!trials.length && !pTrials.length && !hasRegime && !social) return selected;
   const conditions = conditionsFor(world, { ...goal, actor });
   const total = trials.filter((l) => l.conditions === conditions).length;
   const schedulerExcluded = [];
@@ -293,7 +331,7 @@ export function learnedPlan(world, actor, selected, actions, conditionsFor, soci
       const estimate = ignore
         ? { value: null, samples: 0, local: 0 }
         : actionEstimate(world, actor, goal, conditions, action);
-      const transfer = ignore ? 0 : partnerBonus(world, actor, pTrials, action);
+      const transfer = ignore ? 0 : partnerBonus(world, actor, pTrials, rTrials, before, action);
       const hash = tieBreak(`${actor}:${goalKey(goal)}:${actionKey(action)}`);
       return {
         action,
@@ -342,7 +380,7 @@ export function learnedPlan(world, actor, selected, actions, conditionsFor, soci
     if (social.shadow) return baseline;
     if (["talk", "give", "wait"].includes(chosen.action.kind))
       plannedGoals.set(chosen.action, { world, turn: world.turn, goal: { ...goal } });
-    if (!trials.length && !pTrials.length) return chosen.action.key === selected.action.key ? selected : { action: chosen.action };
+    if (!trials.length && !pTrials.length && !hasRegime) return chosen.action.key === selected.action.key ? selected : { action: chosen.action };
   }
   if (!chosen) return selected;
   // A legal trade completes this goal in one play with the same item count.
@@ -358,7 +396,7 @@ export function learnedPlan(world, actor, selected, actions, conditionsFor, soci
     plannedGoals.set(chosen.action, { world, turn: world.turn, goal: { ...goal } });
   return {
     action: chosen.action,
-    lessonSeq: (trials.at(-1) || pTrials.at(-1)).seq,
+    lessonSeq: (trials.at(-1) || pTrials.at(-1) || rTrials.at(-1)).seq,
     learning: {
       goal,
       expected: {
