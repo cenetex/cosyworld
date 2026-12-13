@@ -5,10 +5,12 @@ import {
   expects,
   legalActions,
   people,
+  plan,
   play,
   encodeSave,
   decodeSave,
 } from "../v2/card-game/world.mjs";
+import { DAYLIGHT_TURNS } from "../v2/card-game/level-tiers.mjs";
 import { act, reload } from "./helpers/play.mjs";
 // Play here starts past the pond, where the first quest begins.
 const createWorld = (...args) => questing(baseCreateWorld(...args));
@@ -283,5 +285,80 @@ it("gives an earlier helpful gift credit when the later request reaches the goal
     expect(reconsiderPlan(w, "vale", selected, legalActions(w))).toEqual(
       selected,
     );
+  });
+  it("records explored offstage trials and excludes unexecutable offstage waits", () => {
+    let w = baseCreateWorld({ seed: 30001, packScopes: { "greek-drama": "full" } });
+    for (let i = 0; i < 80; i++) {
+      const wait = legalActions(w).find((a) => a.kind === "wait" && !a.sleep);
+      const res = play(w, wait);
+      expect(res.ok).toBe(true);
+      w = res.state;
+    }
+    const trials = (w.memories["greek-ismene"]?.learning || []).filter(
+      (t) => t.version === 2,
+    );
+    expect(trials.length).toBeGreaterThanOrEqual(2);
+    expect(trials.map((t) => t.action.kind)).toContain("talk");
+    expect(trials.map((t) => t.action.kind)).not.toContain("wait");
+    expect(decodeSave(encodeSave(w))).toEqual(w);
+  });
+  it("credits an offstage resident's helpful gift across a full daylight cycle", () => {
+    const w = setup();
+    w.actors.vale.place = "pond";
+    w.actors.keeper.place = "station";
+    w.actors.moth.place = "station";
+    w.actors.moth.want = newWant("item", "cloth", w.turn);
+    w.items.bell.holder = "moth";
+    w.items.cloth.holder = "keeper";
+    const goal = { kind: "ask", target: "keeper", item: "cloth", destination: null };
+    const beforeGive = requestConditions(w, { ...goal, actor: "moth" });
+    const giveTrial = {
+      version: 2,
+      seq: 2,
+      turn: 29,
+      goal,
+      intent: JSON.stringify(["item", "cloth"]),
+      conditions: beforeGive,
+      before: { met: false, trust: 0, held: 1, strain: 0 },
+      expected: { value: null, samples: 0, local: 0 },
+      action: { kind: "give", target: "keeper", item: "bell", receive: null, destination: null },
+      after: { met: false, trust: 1, held: 0, strain: 0 },
+      afterConditions: beforeGive,
+      reward: -3,
+      evidence: "Pip gives Bell to The Keeper.",
+    };
+    w.actors.keeper.trust.moth = 1;
+    w.items.bell.holder = "keeper";
+    const afterGive = requestConditions(w, { ...goal, actor: "moth" });
+    giveTrial.afterConditions = afterGive;
+    const askTrial = {
+      version: 2,
+      seq: 3,
+      turn: 29 + DAYLIGHT_TURNS,
+      goal,
+      intent: JSON.stringify(["item", "cloth"]),
+      conditions: afterGive,
+      before: { met: false, trust: 1, held: 0, strain: 0 },
+      expected: { value: null, samples: 0, local: 0 },
+      action: { kind: "ask", target: "keeper", item: "cloth", receive: null, destination: null },
+      after: { met: true, trust: 1, held: 1, strain: 0 },
+      afterConditions: afterGive,
+      reward: 23,
+      evidence: "Pip asks The Keeper for Black cloth.",
+    };
+    w.memories.moth.learning = [giveTrial, askTrial];
+    expect(actionEstimate(w, "moth", goal, beforeGive, giveTrial.action).value).toBe(13.1);
+    askTrial.turn = 29 + DAYLIGHT_TURNS + 7;
+    expect(actionEstimate(w, "moth", goal, beforeGive, giveTrial.action).value).toBe(-3);
+  });
+  it("respects canExecute in live reconsiderPlan when no social prior is set", () => {
+    const w = act(setup(), { kind: "ask", item: "oil" });
+    const offers = legalActions(w).filter((a) => expects(w, a));
+    const ask = offers.find((a) => a.kind === "ask" && a.item === "oil");
+    const onlyTalkOrAsk = (a) => a.kind === "ask" || a.kind === "talk";
+    const revised = reconsiderPlan(w, "vale", { action: ask }, offers, null, onlyTalkOrAsk);
+    expect(revised.action.kind).toBe("talk");
+    expect(revised.learning.alternatives.every((c) => onlyTalkOrAsk(c.action))).toBe(true);
+    expect(plan(w, "vale", onlyTalkOrAsk).action.kind).not.toBe("wait");
   });
 });

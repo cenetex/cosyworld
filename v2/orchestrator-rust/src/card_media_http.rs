@@ -74,7 +74,7 @@ pub(super) fn serve(
     method: &Method,
     request: &HeaderMap,
 ) -> Response {
-    let media = is_media(content_type);
+    let media = is_media(content_type) || content_type == "model/gltf-binary";
     let bytes: Bytes = bytes.into();
     let immutable = query.and_then(|value| value.strip_prefix("v="))
         == etag
@@ -176,6 +176,26 @@ mod tests {
             );
         }
         serve("audio/mpeg", BYTES, ETAG, query, &method, &headers)
+    }
+
+    #[tokio::test]
+    async fn shared_animation_bytes_can_be_omitted_from_the_next_model() {
+        let mut headers = HeaderMap::new();
+        headers.insert(header::RANGE, HeaderValue::from_static("bytes=0-4"));
+        let reply = serve(
+            "model/gltf-binary",
+            BYTES,
+            ETAG,
+            None,
+            &Method::GET,
+            &headers,
+        );
+        assert_eq!(reply.status(), StatusCode::PARTIAL_CONTENT);
+        assert_eq!(reply.headers()[header::ETAG], ETAG);
+        assert_eq!(
+            &to_bytes(reply.into_body(), 100).await.unwrap()[..],
+            &BYTES[..5]
+        );
     }
 
     #[tokio::test]
