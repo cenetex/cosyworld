@@ -28,6 +28,10 @@ export function player(gl, actor, buffer) {
     compute,
     detail,
     action,
+    anime = false,
+    pitch = 0,
+    expression = "idle",
+    holds = false,
   }) {
     const roll = walk && model.locomotion === "Roll";
     const handsFree = !lamp && model.clips.has("Ground Idle");
@@ -46,10 +50,17 @@ export function player(gl, actor, buffer) {
     }
     const phase = time + seed,
       blink = (phase % 4.41) - 1.76;
+    // Draw the greeting on twos. Keep the camera, step and contacts continuous.
+    const beat = holds && perform ? Math.floor(phase * 12) / 12 : phase;
     const controls = {
+      anime,
+      angle,
+      pitch,
+      accent: expression === "smirk" ? 1 : 0,
+      wink: expression === "wink" ? 1 : 0,
       blink: moving ? Math.max(0, 1 - Math.abs(blink) * 10) : 0,
-      smile: perform ? 0.65 : 0,
-      gesture: moving ? 0.34 * Math.sin(phase * 1.7) : 0,
+      smile: expression === "smile" ? 1 : perform ? 0.65 : 0,
+      gesture: moving ? 0.34 * Math.sin(beat * 1.7) : 0,
       eye: moving ? 0.42 * Math.sin(Math.floor(phase / 1.6)) : 0,
       handsFree,
       gaze: moving ? 0.45 * Math.sin(0.63 * phase) : 0,
@@ -57,7 +68,9 @@ export function player(gl, actor, buffer) {
         roll || lamp
           ? 0
           : perform
-            ? 0.93
+            ? holds
+              ? 0.79 + 0.2 * Math.sin(beat * 2.5)
+              : 0.93
             : moving
               ? 0.5 + 0.4 * Math.sin(phase)
               : 0.32,
