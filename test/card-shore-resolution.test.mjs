@@ -1,0 +1,36 @@
+import { describe, expect, it, vi } from "vitest";
+import { shoreResolution } from "../v2/card-game/shore-view.mjs";
+
+vi.mock("../v2/card-game/depth-parallax-view.mjs", () => ({ renderDepth() {} }));
+
+describe("Shore rendering resolution", () => {
+  it("restores detail one step at a time after a slowdown", () => {
+    const sample = shoreResolution(false);
+    const frames = (count, ms, walking = false) => {
+      for (let i = 0; i < count; i++) sample(ms, walking);
+      return sample(0);
+    };
+    expect(frames(7, 80)).toBe(1);
+    expect(frames(1, 80)).toBe(0.8);
+    expect(frames(8, 80)).toBe(0.64);
+    expect(frames(150, 20, true)).toBe(0.64);
+    expect(frames(100, 55)).toBe(0.64);
+    expect(frames(74, 40)).toBe(0.64);
+    expect(frames(1, 40)).toBe(0.8);
+    expect(frames(75, 40)).toBe(1);
+    expect(frames(150, 40)).toBe(1);
+  });
+
+  it("keeps the lower ceiling on weak devices and resets recovery on stalls", () => {
+    const sample = shoreResolution(true);
+    expect(sample(0)).toBe(0.62);
+    for (let i = 0; i < 100; i++) sample(120);
+    expect(sample(0)).toBe(0.5);
+    for (let i = 0; i < 40; i++) sample(70);
+    sample(120);
+    for (let i = 0; i < 40; i++) sample(70);
+    expect(sample(0)).toBe(0.5);
+    for (let i = 0; i < 100; i++) sample(70);
+    expect(sample(0)).toBe(0.62);
+  });
+});
