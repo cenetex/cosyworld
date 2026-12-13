@@ -36,10 +36,11 @@ export function buildThebes({ quad, box, beam, cylinder }, { docked, night }) {
   }
 
   function hillside() {
+    const horizon = night ? 0.417 : 0.451;
     const panels = [
       [-61, -17, -44, -34, 0.88, 0.993],
-      [-44, -34, 41, -34, 0.993, 0.423],
-      [41, -34, 61, -17, 0.423, 0.55],
+      [-44, -34, 41, -34, 0.993, horizon],
+      [41, -34, 61, -17, horizon, 0.55],
     ];
     for (const [x, z, X, Z, u, U] of panels) {
       quad("road", [[x, 20, z], [X, 20, Z], [X, -1, Z], [x, -1, z]], [u, 0.025, U, 0.36]);
@@ -83,9 +84,9 @@ export function buildThebes({ quad, box, beam, cylinder }, { docked, night }) {
     line([3.39, 0.64, 4.61], [5.78, 0.64, 4.61], 0.26, 0.04);
     amphora(3.65, 0.34, 5.53, 0.79);
     amphora(3.13, 0.34, 5.66, 0.53);
-    const slats = [0.266, 0.476, 0.291, 0.548];
+    const slats = [0.052, 0.41, 0.076, 0.515];
     for (const [x, z, angle] of [[4.43, 5.47, 0.16], [4.87, 6.38, -0.23]]) {
-      box("harbor", [x, 0.68, z], [0.82, 0.68, 0.78], slats, 1.28, angle);
+      box("harbor", [x, 0.68, z], [0.82, 0.68, 0.78], slats, 1.04, angle);
       for (const y of [0.41, 0.94])
         box("harbor", [x, y, z], [0.85, 0.08, 0.81], wood, 0.92, angle);
     }
