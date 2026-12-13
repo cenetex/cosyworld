@@ -48,10 +48,10 @@ try {
   });
   for (const width of smokeWidths([1440, 390, 320])) {
     const height = width === 1440 ? 900 : width === 390 ? 844 : 640;
-    const open = async (name, world, covered = [], motion = "reduce") => {
+    const open = async (name, world, covered = []) => {
       const page = await browser.newPage({
         viewport: { width, height },
-        reducedMotion: motion,
+        reducedMotion: "reduce",
       });
       page.setDefaultTimeout(20000);
       const key = `cosyworld.reflected-shore.v1.${name}-${width}`;
@@ -405,7 +405,7 @@ try {
         called,
         legalActions(called).find((a) => a.kind === "talk" && a.target === "listener"),
       ).state;
-      const t = await open("quest-offers-level", called, [], "no-preference");
+      const t = await open("quest-offers-level", called);
       const { page } = t;
       await page.goto(`${origin}/?table=quest-offers-level-${width}`);
       await page.locator('[data-card="vale"]').waitFor({ state: "attached" });
@@ -482,6 +482,7 @@ try {
       const beforeTurn = await t.state();
       const turn = readyActionButton(page, "accept");
       assert.equal(await turn.textContent(), "Tap to turn over");
+      await page.emulateMedia({ reducedMotion: "no-preference" });
       await Promise.all([
         page.waitForFunction(() =>
           /tarot-back-locked/u.test(document.querySelector("#hand .want-card > .reveal-lid")?.src ?? ""),
@@ -496,6 +497,7 @@ try {
       );
       assert.match(await back.getAttribute("src"), /tarot-back\.webp/u);
       await page.waitForFunction(() => !document.querySelector("#hand [data-revealing]"));
+      await page.emulateMedia({ reducedMotion: "reduce" });
       assert.equal(await tarot.getAttribute("data-unrevealed"), "false");
       assert.match(await tarot.locator(".art img").getAttribute("src"), /arcanum-0/u);
       const invitation = "The Fool · Enter a place new to you with empty hands";

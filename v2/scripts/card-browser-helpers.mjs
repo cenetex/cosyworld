@@ -171,17 +171,9 @@ export async function revealCard(page, id, { keepSelected = false } = {}) {
   if ((await frame.getAttribute("hidden")) !== null) {
     if (!holder) await fanWays(page, frame);
     else if (!(await fanAvatarStack(page, holder))) {
-      // A pack settled back leaves more cards face up in the fan, so aim at
-      // a spot where the holder is topmost.
+      // One click opens the holder. Retrying a slow click can close it again.
       const owner = await revealCard(page, holder);
-      for (let tries = 0; ; tries++) {
-        try {
-          await owner.click({ position: await visibleSpot(owner), timeout: 3000 });
-          break;
-        } catch (error) {
-          if (tries === 2) throw error;
-        }
-      }
+      await owner.click({ position: await visibleSpot(owner) });
       await fanAvatarStack(page, holder);
     }
   } else if (
