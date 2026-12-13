@@ -1,6 +1,7 @@
 // Rules 133, package 1 (#2605): one want per avatar. A player takes its want
 // by a tap and is never drawn one; a resident keeps drawing its own.
 import { describe, expect, it } from "vitest";
+import { setImmediate as yieldToRunner } from "node:timers/promises";
 import {
   createWorld,
   decodeSave,
@@ -109,9 +110,10 @@ describe("one want per avatar", () => {
     expect(s.actors.vale.want).toBeNull();
   });
 
-  it("holds no receipts, and no stack but a player's, through a long run", () => {
+  it("holds no receipts, and no stack but a player's, through a long run", async () => {
     let s = createWorld();
     for (let turn = 0; turn < 300; turn++) {
+      if (turn % 50 === 0) await yieldToRunner();
       const actions = legalActions(s);
       s = play(s, actions[(turn * 7919) % actions.length]).state;
       if (turn % 50 === 0) setWant(s.actors.vale, s.actors.vale.want ?? pond(s.turn));
