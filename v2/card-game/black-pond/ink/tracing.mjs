@@ -6,6 +6,9 @@ void main(){
   gl_Position=vec4(2.*uv-1.,0.,1.);
 }`;
 
+export const paperContours = 4;
+const paintedScene = 5;
+
 const header = `#version 300 es
 precision highp float;
 precision highp sampler2D;
@@ -24,7 +27,7 @@ vec3 sampleAt(vec2 delta){
   vec2 q=uv+delta*stepUV;
   vec4 c=texture(paint,q);
   float z=texture(zmap,q).r;
-  if(finish==4) return vec3(dot(c.rgb,vec3(.28,.58,.14)),
+  if(finish==${paintedScene}) return vec3(dot(c.rgb,vec3(.28,.58,.14)),
     -.35*log(max(1.-z,.0001)),step(.6,c.a));
   return vec3(dot(c.rgb,vec3(.28,.58,.14)),z,c.a);
 }
@@ -66,7 +69,7 @@ void main(){
   if(finish==0){pixel=base;return;}
   if(finish==3){pixel=vec4(vec3(.99,.94,.83)*base.a,base.a);return;}
   vec4 e=texture(edges,uv);
-  if(finish==4 && base.a<.6){
+  if(finish==${paintedScene} && base.a<.6){
     vec3 wash=base.rgb;
     float tone=dot(wash,vec3(.28,.58,.14));
     float band=(floor(tone*9.)+smoothstep(.18,.82,fract(tone*9.)))/9.;
@@ -102,7 +105,7 @@ void main(){
     line=clamp(max(strength.y,1.63*strength.x),0.,1.);
     dark=vec3(.235,.175,.25);
   }
-  if(finish==4){wash=vec3(.99,.94,.83);dark=vec3(.17,.125,.205);}
+  if(finish==${paperContours}){wash=vec3(.99,.94,.83);dark=vec3(.17,.125,.205);}
   pixel=vec4(mix(wash,dark,line)*alpha,alpha);
 }`;
 
@@ -227,7 +230,7 @@ export function tracer(gl) {
     },
     finish(mode, weight) {
       gl.disable(gl.DEPTH_TEST);
-      if (mode === 1 || mode === 2 || mode === 4) {
+      if (mode === 1 || mode === 2 || mode === paperContours) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, lines);
         field(w, h, mode);
       }
@@ -288,10 +291,10 @@ export function sceneTracer(gl) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, lines);
         bind(4, paint, nearest);
         bind(5, depth, nearest);
-        field(w, h, 4);
+        field(w, h, paintedScene);
         gl.bindFramebuffer(gl.FRAMEBUFFER, painted);
         bind(6, edges);
-        brush(w, h, 4, .85);
+        brush(w, h, paintedScene, .85);
         gl.colorMask(true, true, true, false);
         marks();
         gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, target);

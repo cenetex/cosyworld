@@ -531,7 +531,9 @@ export function createStageView({
     });
     showGreekCast(models.filter(({ actor }) => !shore.owns(actor.id)), {
       locationId: scene.locationId, pack,
-      pond: id === "pond" && !shore.active() && !upgrade && !scene.overlay && painting === "./assets/pond.png" ? {
+      pond: ["pond", "station", "behind-station"].includes(id) && !upgrade && !scene.overlay ? {
+        travel: shore.active(),
+        itemsOnly: id !== "pond" || painting !== "./assets/pond.png" || shore.active(),
         seed: view.run?.seed ?? 143,
         station: !cardIsCovered("station"),
         back: !cardIsCovered("behind-station"),

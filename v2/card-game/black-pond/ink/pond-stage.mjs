@@ -35,7 +35,12 @@ export function stagePond(stage, reduced) {
     )) {
       const id = el.dataset.item;
       let icon = el.querySelector("[data-ink-prop]");
-      if (!Object.hasOwn(stillLife, id) || el.dataset.covered !== "false") {
+      const integrated = state.travel && id === "lamp" && el.closest("#cast");
+      if (
+        integrated ||
+        (!Object.hasOwn(stillLife, id) && id !== "bell") ||
+        el.dataset.covered !== "false"
+      ) {
         icon?.remove();
         continue;
       }
@@ -59,7 +64,7 @@ export function stagePond(stage, reduced) {
   }
   function draw(now) {
     frame = 0;
-    if (!state || document.hidden || stage.hasAttribute("data-shore")) return;
+    if (!state || document.hidden) return;
     const w = stage.clientWidth,
       h = stage.clientHeight;
     if (!w || !h) return;
@@ -71,6 +76,11 @@ export function stagePond(stage, reduced) {
         identity = identityNow;
       }
       props();
+      if (state.itemsOnly || stage.hasAttribute("data-shore")) {
+        canvas.remove();
+        start = last = 0;
+        return;
+      }
       const ratio = Math.min(devicePixelRatio, 1.6, 1640 / Math.max(w, h));
       const width = Math.round(w * ratio),
         height = Math.round(h * ratio);

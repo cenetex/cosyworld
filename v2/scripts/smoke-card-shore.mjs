@@ -127,7 +127,7 @@ try {
   assert.equal(await keeper.count(), 0);
   assert.equal(await stage.locator("canvas[data-shore-actor]").count(),0);
   await page.waitForSelector('#shore-canvas[data-terrain="reflected-shore"]');
-  const differences=await gpu.evaluate(async canvas=>{
+  async function measureCast(canvas) {
     const gl=canvas.getContext("webgl2");
     const {width,height}=canvas;
     async function pixels(){
@@ -149,20 +149,26 @@ try {
       const rect=figure.getBoundingClientRect();
       const left=(rect.x+rect.width*.5)/canvas.clientWidth;
       const sole=(rect.y+rect.height*.88)/canvas.clientHeight;
-      let body=0, reflection=0;
+      let body=0, reflection=0, pigment=0;
       for(let i=0;i<before.length;i+=4){
         const x=(i/4%width)/width,y=1-Math.floor(i/4/width)/height;
         if(Math.abs(x-left)>.085)continue;
         const delta=Math.abs(before[i]-after[i])+Math.abs(before[i+1]-after[i+1])+Math.abs(before[i+2]-after[i+2]);
         if(delta<38)continue;
-        if(y<sole-.03)body++;
+        if(y<sole-.03) {
+          body++;
+          const low = Math.min(before[i], before[i+1], before[i+2]);
+          const high = Math.max(before[i], before[i+1], before[i+2]);
+          if (low < 170 && high - low > 20) pigment++;
+        }
         if(y>sole+.14)reflection++;
       }
-      changes.push({id:figure.dataset.shoreModel,body,reflection});
+      changes.push({id:figure.dataset.shoreModel,body,reflection,pigment});
     }
     await pixels();
     return changes;
-  });
+  }
+  const differences = await gpu.evaluate(measureCast);
   console.log("Changed pixels in the shared scene",differences);
   assert.equal(differences.length,2);
   for(const {id,body,reflection} of differences){
@@ -278,6 +284,20 @@ try {
     if (target === "station") {
       await keeper.waitFor();
       await pip.waitFor();
+      await model.waitFor();
+      const station = await gpu.evaluate(measureCast);
+      console.log("Station paint", station);
+      assert.deepEqual(station.map(actor => actor.id).sort(), ["keeper","moth","vale"]);
+      for (const {id,body,pigment} of station)
+        assert(body > 300 && pigment > body * .25, id + " retains painted colour under the ink");
+      for (const id of ["oil", "cloth", "bell"]) {
+        const prop = stage.locator('[data-item="' + id + '"] > [data-ink-prop]');
+        await prop.waitFor();
+        assert(await prop.evaluate(el =>
+          getComputedStyle(el.parentElement.querySelector("img")).opacity === "0" &&
+          el.getContext("2d").getImageData(0,0,el.width,el.height).data.some(n => n > 0)
+        ), "Traced " + id + " replaces its cutout");
+      }
     }
     if (target === "behind-station") assert.equal(await keeper.count(), 0);
   }

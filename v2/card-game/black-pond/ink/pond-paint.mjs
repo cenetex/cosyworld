@@ -1,4 +1,4 @@
-import { link, tracer } from "./tracing.mjs";
+import { link, paperContours, tracer } from "./tracing.mjs";
 const common = `
 precision highp float;
 uniform vec4 eye,frame;
@@ -273,7 +273,10 @@ export function painter(gl) {
     }
     gl.bindVertexArray(null);
     const study = finish === "paths";
-    brush.finish(study ? 4 : pencil ? 2 : finish === "paint" ? 0 : 1, weight);
+    brush.finish(
+      study ? paperContours : pencil ? 2 : finish === "paint" ? 0 : 1,
+      weight,
+    );
     if (finish !== "paint") {
       const pen = use(lines);
       gl.uniform1f(pen.pressure, weight * Math.max(0.76, h / 780));
