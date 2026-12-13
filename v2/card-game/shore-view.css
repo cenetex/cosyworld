@@ -22,6 +22,11 @@
   padding-top: max(74px, 13cqh);
   text-shadow: 0 1px 8px #101223;
 }
+/* The game already locks the hand for the crossing. Clear the sight line
+   before the first step, then bring the cards back after the last. */
+.stage[data-shore]:has(.travel.travelling[data-shore-walk]) ~ .play-dock {
+  translate: 0 100%;
+}
 .stage[data-shore-walking] .portrait:not([data-shore-model]),
 .stage[data-shore-walking] .floor-items {
   opacity: 0;
@@ -86,58 +91,28 @@
 .stage[data-shore]:not([data-combat]) > .weather-layer[data-shader] {
   opacity: 0.4;
 }
+/* World coordinates are relative to the centre of the cast container.
+   The neutral canvas size stays constant during travel and card reflow. */
 .stage[data-shore]:not([data-combat], [data-sleep])
-  .portrait[data-shore-model]
-  .portrait-body {
-  scale: 0.83;
-  translate: 0 var(--shore-lift, 0px);
-  -webkit-box-reflect: unset;
-}
-.stage[data-shore]:not([data-combat], [data-sleep])
-  .portrait[data-shore-model="keeper"]
-  .portrait-body {
-  scale: 0.98;
-}
-body[data-hand-expanded="false"] .stage[data-shore] {
-  --shore-lift: max(-4cqh, -12%);
-}
-body[data-hand-expanded="false"] .stage[data-shore="pond"] {
-  --shore-lift: max(-8.8cqh, -19%);
-}
-@media (min-width: 1100px) and (min-aspect-ratio: 3/2) {
-  body[data-hand-expanded="false"] .stage[data-shore="pond"] {
-    --shore-lift: max(-9.5cqh, -17%);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .stage[data-shore] .portrait[data-shore-model] .portrait-body {
-    transition:
-      filter 0.22s,
-      transform 0.22s,
-      translate 0.28s ease-out;
-  }
-}
-@media (max-width: 1099px) and (max-height: 640px),
-  (min-width: 701px) and (max-width: 1099px),
-  (min-width: 1100px) and (aspect-ratio < 3/2) {
-  body[data-hand-expanded="false"]
-    .stage[data-shore]:not([data-combat], [data-sleep])
-    .cast:has([data-shore-model]) {
-    --shore-lift: 0px;
-    bottom: var(--resting-dock);
-    & .portrait[data-shore-model] {
-      bottom: 0 !important;
-    }
-  }
-}
-@media (max-width: 1099px) and (max-height: 640px) {
-  body[data-hand-expanded="false"]
-    .stage[data-shore]:not([data-combat], [data-sleep])
-    .cast:has([data-shore-model]) {
-    bottom: min(
-      64cqh,
-      calc(var(--dock-height) + max(96px, var(--dialogue-size, 0px)))
-    );
+  #cast
+  .portrait[data-shore-model][data-grounded] {
+  left: 50% !important;
+  top: 0;
+  bottom: auto !important;
+  height: 52cqh !important;
+  min-height: 52cqh !important;
+  max-height: none !important;
+  z-index: var(--foot-depth);
+  transform-origin: 50% 90.8%;
+  transform: translate(calc(-50% + var(--foot-x)), calc(-90.8% + var(--foot-y)))
+    scale(var(--foot-scale));
+  transition: none;
+  & .portrait-body {
+    transform: none;
+    translate: none;
+    scale: none;
+    -webkit-box-reflect: unset;
+    transition: filter 0.22s;
   }
 }
 .stage[data-shore][data-combat] .portrait[data-shore-model] .portrait-body {
@@ -152,13 +127,6 @@ body[data-hand-expanded="false"] .stage[data-shore="pond"] {
   & #cast .portrait:not([data-traversing]),
   & .stage-figures {
     opacity: 0;
-  }
-  & #cast .portrait[data-traversing] .portrait-body {
-    translate: var(--foot-x) var(--foot-y);
-    scale: var(--foot-scale);
-    transform: none;
-    transition: none;
-    transform-origin: 50% 90.8%;
   }
 }
 @media (min-width: 701px) {

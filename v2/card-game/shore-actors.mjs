@@ -151,7 +151,7 @@ function portrait(stage, id, prop) {
         last = 0;
       }
       const interval = 1000 / 24;
-      if (!last || now - last >= interval) {
+      if (figure.dataset.traversing || !last || now - last >= interval) {
         const combat = sampleJoints(cue, now) ?? standing;
         const [dx, y] = draw(
           sample(current, now, combat, figure.dataset.facing),
@@ -169,7 +169,8 @@ function portrait(stage, id, prop) {
         if (!last) figure.dataset.shoreModel = id;
         last = last ? now - ((now - last) % interval) : now;
       }
-      if (!current.reduced) frame = requestAnimationFrame(paint);
+      if (!current.reduced && !figure.dataset.traversing)
+        frame = requestAnimationFrame(paint);
     } catch {
       dispose();
     }
@@ -262,7 +263,12 @@ function portrait(stage, id, prop) {
     refresh();
   }
 
-  return { update, dispose };
+  function step(now) {
+    if (!figure?.dataset.traversing || !draw) return;
+    cancelAnimationFrame(frame);
+    paint(now);
+  }
+  return { update, dispose, step };
 }
 
 export function createShoreActors(stage) {
@@ -270,6 +276,9 @@ export function createShoreActors(stage) {
   const prop = () => (lamp ??= fetchModel("lamp"));
   const layers = Object.keys(cast).map((id) => portrait(stage, id, prop));
   return {
+    step(now) {
+      for (const layer of layers) layer.step(now);
+    },
     update(state) {
       for (const layer of layers) layer.update(state);
     },

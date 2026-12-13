@@ -1,4 +1,4 @@
-import { walking } from "./shore-route.mjs";
+import { placement } from "./shore-route.mjs";
 import { shoreRig } from "./shore-rig.mjs";
 
 const vertex = `#version 300 es
@@ -157,9 +157,9 @@ export async function createPortrait(gl, id, bytes, prop) {
     selected,
     combat,
   }) => {
-    const route = walking.get(gl.canvas);
+    const route = combat ? null : placement.get(gl.canvas.closest(".portrait"));
     const strength = route?.stride ?? 0;
-    if (route) {
+    if (route?.walking) {
       name = id === "vale" && !lamp ? "Walk Empty" : "Walk";
       prior = { name: id === "vale" && !lamp ? "Ground Idle" : "Idle", time };
       mix = strength;
@@ -168,9 +168,7 @@ export async function createPortrait(gl, id, bytes, prop) {
       turn += Math.atan2(Math.sin(delta), Math.cos(delta)) * strength;
     }
     gl.uniform1f(u.stride, strength);
-    const rayX = (route?.ray[0] ?? 0) * strength;
-    const rayY = -0.058 * (1 - strength) + (route?.ray[1] ?? 0) * strength;
-    const rayZ = (route?.ray[2] ?? 0) * strength;
+    const [rayX, rayY, rayZ] = route?.ray ?? [0, -0.058, 0];
     gl.uniform3f(u.ray, rayX, rayY, rayZ);
     const grip = model.pose(time, name, prior, mix, combat);
     const c = Math.cos(turn),

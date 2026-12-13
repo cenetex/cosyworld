@@ -31,7 +31,9 @@ function routePoint(leg, u, companion) {
   const corner = leg
     ? smooth((u - 0.14) / 0.13) * (1 - smooth((u - 0.56) / 0.14))
     : 0;
-  return [x - 1.14 * (1 - corner), z + corner * 1.14];
+  const lane =
+    1.14 + (leg ? 0 : 0.38 * (1 - smooth(u / 0.26))) - 0.52 * platform;
+  return [x - lane * (1 - corner), z + corner * 1.14];
 }
 
 function survey(leg, companion) {
@@ -46,8 +48,8 @@ function survey(leg, companion) {
 }
 
 const legs = [0, 1].map((leg) => [survey(leg, false), survey(leg, true)]);
-export const travelMs = 4400;
-export const walking = new WeakMap();
+export const travelMs = 5200;
+export const placement = new WeakMap();
 
 function path(track, u) {
   const { length, points } = track;
@@ -94,10 +96,20 @@ export function progress(t, reverse) {
   return t < 0.5 === reverse ? 1 - distance : distance;
 }
 
+// The stage belongs to the world. Card and dialogue layout never feeds back
+// into this camera. Leave room for the hand even before the player raises it.
+export function shoreFloor(height) {
+  return (
+    0.48 +
+    0.13 * smooth((height - 400) / 190) +
+    0.13 * smooth((height - 590) / 160)
+  );
+}
+
 const cameras = [
-  [0, 2.44, 10.86, -0.025],
-  [-5.46, 2.21, 2.12, 0.113],
-  [-10.56, 2.18, -0.27, 0.009],
+  [0, 1.56, 10.48, -0.025],
+  [-5.76, 1.96, 1.65, 0.022],
+  [-10.56, 1.79, -0.58, 0.009],
 ];
 
 export function shoreCamera(position) {
@@ -107,35 +119,40 @@ export function shoreCamera(position) {
   const a = cameras[leg],
     b = cameras[leg + 1];
   const bend = Math.sin(Math.PI * u);
-  const side = leg ? 0.43 : 0.79;
   return [
-    mix(a[0], b[0], u) + side * bend,
-    mix(a[1], b[1], u) + 0.47 * bend,
+    mix(a[0], b[0], u) + (leg ? 0.36 : 0.68) * bend,
+    mix(a[1], b[1], u) + 0.43 * bend,
     z +
       mix(
         a[2] - legs[leg][0].points[0].z,
         b[2] - legs[leg][0].points.at(-1).z,
         u,
       ) +
-      bend * 1.06,
+      bend * 1.43,
     mix(a[3], b[3], u) - bend * 0.15 + bend * (x - mix(a[0], b[0], u)) * 0.071,
   ];
 }
 
-export function frameCamera(camera, w, h, floor, trip, fade = 0) {
+export function frameCamera(camera, w, h, floor, trip) {
   const frame = Math.min(1, Math.max(0.55, floor * 1.16)) * h;
-  const portrait = smooth(1.35 - w / frame);
-  let yaw = camera[3] + 0.237 * portrait * smooth((camera[2] - 4) / 4);
-  if (trip) {
-    const point = footfall(trip.leg, trip.u);
-    const other = trip.pair ? footfall(trip.leg, trip.u, true) : point;
-    const target = Math.atan2(
-      (point.x + other.x) / 2 - camera[0],
-      camera[2] - (point.z + other.z) / 2,
-    );
-    yaw = mix(yaw, target, fade * smooth((1.53 - w / frame) / 0.79));
-  }
-  return [camera[0], camera[1], camera[2], yaw];
+  const narrow = smooth((1.36 - w / frame) / 0.8);
+  if (!narrow) return camera;
+  const { leg, u } = trip;
+  const pond = leg ? 0 : 1 - smooth(u / 0.63);
+  const station = leg ? 1 - smooth(u / 0.56) : smooth((u - 0.52) / 0.48);
+  const a = footfall(leg, u),
+    b = footfall(leg, u, true);
+  const x = camera[0] - 3.31 * pond * narrow;
+  const z = camera[2] + narrow * (0.31 + 2.14 * station);
+  // The far-left slot at the platform belongs to the Keeper.
+  const aim = (a.x + b.x) / 2 - 0.74 * station;
+  const yaw = Math.atan2(aim - x, z - (a.z + b.z) / 2);
+  return [
+    x,
+    camera[1] + narrow * (0.38 + 0.29 * station),
+    z,
+    mix(camera[3], yaw, narrow),
+  ];
 }
 
 export function projectFoot(point, camera, w, h, floor) {
@@ -159,51 +176,68 @@ export function projectFoot(point, camera, w, h, floor) {
 }
 
 export function clearRoute(stage) {
-  for (const el of stage.querySelectorAll("[data-traversing]")) {
+  for (const el of stage.querySelectorAll("[data-grounded]")) {
     delete el.dataset.traversing;
-    el.style.removeProperty("--foot-x");
-    el.style.removeProperty("--foot-y");
-    el.style.removeProperty("--foot-scale");
-    const canvas = el.querySelector("[data-shore-actor]");
-    if (canvas) walking.delete(canvas);
+    delete el.dataset.grounded;
+    for (const key of ["x", "y", "scale", "depth"])
+      el.style.removeProperty("--foot-" + key);
+    placement.delete(el);
   }
 }
 
-export function advance(state, trip, camera, floor, t, rect) {
-  const stride = smooth(t / 0.086) * smooth((1 - t) / 0.096);
-  const party = state.actors.filter(
-    ({ id, pose }) =>
-      id === state.traveler || (trip.from.has(id) && pose === "walk"),
-  );
-  for (const { figure, id } of party) {
-    const canvas = figure.querySelector("[data-shore-actor]");
-    if (!canvas || !figure.dataset.shoreModel) continue;
-    const { width, height, left, top } = rect;
-    const box = figure.getBoundingClientRect();
-    if (!box.height) continue;
-    const point = footfall(trip.leg, trip.u, id !== state.traveler);
+export function mark(id, leg, u) {
+  const companion = id === "moth";
+  const point = footfall(leg, u, companion);
+  if (id === "keeper") {
+    const station = leg ? 1 - smooth(u / 0.22) : smooth((u - 0.77) / 0.23);
+    const direction = leg ? 1 : -1;
+    point.x += mix(direction * 1.31, -3.91, station);
+    point.z -= station * 0.67;
+  }
+  return point;
+}
+
+// Project the resting mark and the walk through exactly the same lens.
+// Size follows world depth and the rig's metre scale, never the portrait art.
+export function advance(state, trip, camera, floor, t, rect, cast) {
+  const { width, height, left, top } = rect;
+  const area = cast.getBoundingClientRect();
+  const x0 = area.left + area.width * 0.5 - left,
+    y0 = area.top - top;
+  const at = state.stop;
+  const moving = trip && t < 1;
+  for (const { figure, id, pose } of state.actors) {
+    if (!["vale", "moth", "keeper"].includes(id)) continue;
+    const walking =
+      moving &&
+      (id === state.traveler || (trip.from.has(id) && pose === "walk"));
+    const leg = walking ? trip.leg : Number(at === 2);
+    const u = walking ? trip.u : at - leg;
+    const point = mark(id, leg, u);
     const target = projectFoot(point, camera, width, height, floor);
-    const dx = left + target.left - (box.left + box.width / 2);
-    const dy = top + target.top - (box.top + box.height * 0.908);
     const metres = { vale: 1.78, moth: 1.69, keeper: 1.97 }[id];
-    const ratio = canvas.clientWidth / canvas.clientHeight;
-    const size =
-      target.pixels / (box.height * Math.min(0.88 / metres, 0.81 * ratio));
+    const scale = (target.pixels * metres) / (height * 0.52 * 0.88);
+    const stride = walking ? smooth(t / 0.093) * smooth((1 - t) / 0.11) : 0;
+    const reverse = walking && trip.reverse;
+    const distance = point.length * (reverse ? 1 - u : u);
     const duration = id === "vale" ? 28 / 24 : 1;
-    const step = id === "moth" ? 0.79 : 0.91;
-    const distance = point.length * (trip.reverse ? 1 - trip.u : trip.u);
-    walking.set(canvas, {
+    const step = id === "moth" ? 0.76 : id === "vale" ? 0.9 : 0.86;
+    placement.set(figure, {
       time: (duration * distance) / (step * 1.26),
-      turn: point.heading + target.yaw + (trip.reverse ? Math.PI : 0),
+      turn: point.heading + target.yaw + (reverse ? Math.PI : 0),
       ray: target.ray,
       stride,
+      walking,
     });
-    figure.dataset.traversing = id;
-    figure.style.setProperty("--foot-x", (dx * stride).toFixed(2) + "px");
-    figure.style.setProperty("--foot-y", (dy * stride).toFixed(2) + "px");
+    if (walking && !figure.dataset.traversing) figure.dataset.traversing = id;
+    else if (!walking) delete figure.dataset.traversing;
+    if (!figure.dataset.grounded) figure.dataset.grounded = id;
+    figure.style.setProperty("--foot-x", (target.left - x0).toFixed(2) + "px");
+    figure.style.setProperty("--foot-y", (target.top - y0).toFixed(2) + "px");
+    figure.style.setProperty("--foot-scale", scale.toFixed(5));
     figure.style.setProperty(
-      "--foot-scale",
-      mix(0.83, size, stride).toFixed(4),
+      "--foot-depth",
+      String(Math.round(100 * target.ray[2])),
     );
   }
 }

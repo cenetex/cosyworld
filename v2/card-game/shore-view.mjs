@@ -3,6 +3,7 @@ import {
   clearRoute,
   frameCamera,
   progress,
+  shoreFloor,
   shoreCamera,
   travelMs,
 } from "./shore-route.mjs";
@@ -66,10 +67,9 @@ export function createShoreView({
     frame,
     last = 0,
     time = 0,
-    position = 0,
     start = 0,
-    from = 0,
     walk = false;
+  let posed;
   let scale = weak ? 0.62 : 1,
     slow = 0;
 
@@ -86,7 +86,7 @@ export function createShoreView({
     last = 0;
     clearRoute(stage);
     walk = false;
-    state = null;
+    state = posed = null;
     canvas.hidden = true;
     delete stage.dataset.shore;
     delete stage.dataset.shoreWalking;
@@ -155,7 +155,7 @@ export function createShoreView({
     if (!reduced) time += Math.min(elapsed, 100) / 1000;
     last = now;
     const rect = stage.getBoundingClientRect();
-    const { width, height, top } = rect;
+    const { width, height } = rect;
     if (!width || !height) return;
     const density =
       scale *
@@ -166,32 +166,32 @@ export function createShoreView({
       canvas.width = w;
       canvas.height = h;
     }
-    const t = reduced
-      ? 1
-      : Math.min(1, Math.max(0, (now - start) / (walk ? travelMs : 310)));
-    position = from + (state.aim - from) * t * t * (3 - 2 * t);
-    if (walk) {
-      walk.u = progress(t, walk.reverse);
-      position = walk.leg + walk.u;
-    }
-    const feet = state.actors
-      .filter(({ figure }) => figure.getAttribute("aria-hidden") !== "true")
-      .map(({ figure }) => figure.getBoundingClientRect().bottom);
-    const floor = feet.length
-      ? Math.min(...feet)
-      : cast.getBoundingClientRect().bottom;
-    const rest = (floor - top) / height;
-    const fade = walk ? Math.min(1, t * 10, (1 - t) * 10) : 0;
-    const level = rest * (1 - 0.132 * fade);
+    const t = reduced ? 1 : Math.min(1, Math.max(0, (now - start) / travelMs));
+    if (walk) walk.u = progress(t, walk.reverse);
+    const view = walk || {
+      leg: Number(state.stop === 2),
+      u: Number(state.stop > 0),
+    };
+    const level = shoreFloor(height);
     const camera = frameCamera(
-      shoreCamera(position),
+      shoreCamera(view.leg + view.u),
       width,
       height,
       level,
-      walk,
-      fade,
+      view,
     );
-    if (walk) advance(state, walk, camera, level, t, rect);
+    if (
+      walk ||
+      posed !== state ||
+      width !== state.width ||
+      height !== state.height
+    ) {
+      advance(state, walk, camera, level, t, rect, cast);
+      posed = state;
+      state.width = width;
+      state.height = height;
+      if (walk) models?.step(now);
+    }
     try {
       gpu._frame(
         w,
@@ -215,7 +215,6 @@ export function createShoreView({
     canvas.hidden = false;
     if (stage.dataset.shore !== state.id) stage.dataset.shore = state.id;
     if (walk && t >= 1) {
-      clearRoute(stage);
       walk = false;
       updateModels();
     }
@@ -251,18 +250,10 @@ export function createShoreView({
     if (destination) stage.dataset.shoreTarget = destination;
     else delete stage.dataset.shoreTarget;
     const preview = destination ? Math.sign(stops[destination] - stops[id]) : 0;
-    const aim = stops[id] + preview * (id === "pond" ? 0.035 : 0.07);
     const moved = state && state.id !== id;
-    if (!state) position = aim;
-    if (
-      !state ||
-      moved ||
-      (!walk && state.aim !== aim) ||
-      state.reduced !== reducedMotion.matches
-    ) {
-      from = position;
+
+    if (!state || moved || state.reduced !== reducedMotion.matches) {
       start = performance.now();
-      if (walk) clearRoute(stage);
       walk =
         moved &&
         !reducedMotion.matches &&
@@ -277,7 +268,7 @@ export function createShoreView({
     }
     state = {
       id,
-      aim,
+      stop: stops[id],
       preview,
       actors: actors(),
       traveler,
@@ -292,12 +283,6 @@ export function createShoreView({
           ? 2
           : 1,
     };
-    if (walk) {
-      walk.pair = state.actors.some(
-        ({ id, pose }) =>
-          id !== traveler && walk.from.has(id) && pose === "walk",
-      );
-    }
     if (!models && !modelLoading) {
       modelLoading = true;
       import("./shore-actors.mjs")
@@ -310,7 +295,7 @@ export function createShoreView({
         });
     }
     updateModels();
-    if (reducedMotion.matches || !last || moved) {
+    if (reducedMotion.matches || !last || moved || !walk) {
       cancelAnimationFrame(frame);
       last = 0;
       draw(performance.now());
