@@ -152,12 +152,10 @@ async function start() {
     const available =
       (1 - margin - (get("footer").offsetHeight + 12) / innerHeight - 0.041) /
       1.79;
+    const fullHeight = Math.max(0.18, available);
+    const portraitScale = held ? Math.min(0.92, 2.18 * fullHeight) : 1.19;
     const scale = Math.min(
-      portrait
-        ? held
-          ? Math.min(0.92, 2.18 * available)
-          : 1.19
-        : Math.min(0.409, Math.max(0.18, available)),
+      portrait ? portraitScale : Math.min(0.409, fullHeight),
       ratio * (portrait ? 1.07 : 0.675),
     );
     const center = portrait

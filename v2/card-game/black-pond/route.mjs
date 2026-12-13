@@ -18,6 +18,7 @@ export function act(state, action) {
   if (action === "cross") return { ...state, room: passage(state) ?? room };
   if (lamp !== "hand" && lamp !== room) return state;
   if (action === "flame") return { ...state, lit: !lit };
-  if (action === "carry") return { ...state, lamp: lamp === "hand" ? room : "hand" };
+  if (action === "carry")
+    return { ...state, lamp: lamp === "hand" ? room : "hand" };
   return state;
 }
