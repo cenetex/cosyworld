@@ -65,6 +65,8 @@ export function createSharedTable({
   cancelTravel,
   travel,
   presentCombat,
+  presentChange,
+  changeAtTable,
   queueDiscoveries,
   showActionBeat,
   clearActionBeat,
@@ -316,6 +318,7 @@ export function createSharedTable({
       // The Talk that met the hidden avatar unlocks it: a beat says so.
       const found =
         alreadyOpen && unlockedSince(next, value.actor, lastSeq(prevWorld));
+      const change = alreadyOpen && changeAtTable(prevWorld, next);
       const previousHeld = heldItem(prevWorld, previousActor);
       setWorld(next);
       const nextHeld = heldItem(next, currentActor(next));
@@ -359,7 +362,8 @@ export function createSharedTable({
       }
       const land = (done = () => {}) => {
         const current = getWorld();
-        if (moved)
+        if (change) presentChange(change, () => { render(); syncSharedLine(); done(); });
+        else if (moved)
           travel(
             current.actors[currentActor(current)].place,
             render,

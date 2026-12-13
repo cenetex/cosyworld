@@ -43,10 +43,16 @@ export function buildTerrain(build, state = {}) {
     rect = [0, 0, 1, 1],
     brightness = 1,
     effect = 0,
+    pigments,
   ) {
+    if (typeof material === "object") {
+      effect = material.effect;
+      material = material.color;
+    }
     const solid = material.startsWith("#");
     const key = solid ? "" : material;
     const color = solid ? rgb(material) : white;
+    const tint = state.tint ?? white;
     if (!batches.has(key)) batches.set(key, []);
     const data = batches.get(key);
     const [u, v, s, t] = rect;
@@ -60,12 +66,13 @@ export function buildTerrain(build, state = {}) {
         ];
     for (const i of triangles) {
       const k = Array.isArray(brightness) ? brightness[i] : brightness;
+      const dye = pigments?.[i] ?? white;
       data.push(
         ...points[i],
         ...coords[i],
-        color[0] * k,
-        color[1] * k,
-        color[2] * k,
+        color[0] * k * dye[0] * tint[0],
+        color[1] * k * dye[1] * tint[1],
+        color[2] * k * dye[2] * tint[2],
         effect,
       );
     }

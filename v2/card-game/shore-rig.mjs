@@ -64,6 +64,14 @@ function motion(data, floats) {
 }
 
 async function surface(gl, bytes, image) {
+  if (!image) {
+    const texture = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE,
+      new Uint8Array([255, 255, 255, 255]));
+    return texture;
+  }
   const bitmap = await createImageBitmap(new Blob([bytes], { type: image.mimeType }), {
     premultiplyAlpha: "none", colorSpaceConversion: "none",
   });
@@ -76,7 +84,7 @@ async function surface(gl, bytes, image) {
   return texture;
 }
 
-export async function shoreRig(gl, buffer, visitPart) {
+export async function shoreRig(gl, buffer, visitPart, height) {
   const length = new DataView(buffer).getUint32(12, true);
   const data = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, length)));
   const { nodes, meshes, images, accessors, bufferViews } = data;
@@ -88,12 +96,17 @@ export async function shoreRig(gl, buffer, visitPart) {
     const channels = { SCALAR: 1, VEC3: 3, VEC4: 4, MAT4: 16 };
     return new Float32Array(buffer, offset(acc), acc.count * channels[acc.type]);
   };
-  const texture = await surface(gl, bytes(images[0]), images[0]);
+  const image = images?.[0];
+  const texture = await surface(gl, image && bytes(image), image);
   const clips = motion(data, floats);
+  if (clips.has("Pond Idle")) clips.set("Idle", clips.get("Pond Idle"));
   const { joints = [], inverseBindMatrices } = data.skins?.[0] ?? {};
   const bind = joints.length ? floats(inverseBindMatrices) : null;
   const skin = new Float32Array(joints.length * 16);
-  const grip = nodes.findIndex(node => node.name === "LampGrip");
+  const handle = data.skins?.[0]?.extras?.motion?.grip;
+  const grip = nodes.findIndex(node => node.name === (handle?.socket ?? "LampGrip"));
+  const scale = height ? height / accessors[meshes[0].primitives[0].attributes.POSITION].max[1] : 1;
+  const rootScale = scale === 1 ? null : transform(identity, zero, [scale, scale, scale]);
   const mesh = nodes.findIndex(node => node.mesh === 0);
   const world = nodes.map(() => new Float32Array(16));
   const morphs = [];
@@ -195,9 +208,14 @@ export async function shoreRig(gl, buffer, visitPart) {
       if (angles) bendJoint(world[i], angles);
       for (const child of nodes[i].children ?? []) visit(child, world[i]);
     }
-    for (const root of data.scenes[data.scene ?? 0].nodes) visit(root, null);
+    for (const root of data.scenes[data.scene ?? 0].nodes) visit(root, rootScale);
     joints.forEach((id, i) => product(world[id], bind.subarray(i*16, i*16+16), skin, i*16));
-    return world[grip].slice();
+    const socket = world[grip].slice();
+    if (handle) {
+      for (let i = 0; i < 3; i++) socket[12+i] += socket[4+i] * handle.handleHeight;
+      for (let i = 0; i < 12; i++) socket[i] /= scale;
+    }
+    return socket;
   }
 
   function draw(partLocation) {

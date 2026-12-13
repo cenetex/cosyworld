@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildTerrain, rgb } from "../v2/card-game/shore-terrain.mjs";
+import * as theban from "../v2/card-game/shore-materials.mjs";
 
 import {
   sceneLink,
@@ -85,8 +86,17 @@ describe("Registered 3D places", () => {
         empty,
       );
       expect(empty.docked).toBe(false);
-      expect(start.materials.harbor).not.toBe(empty.materials.harbor);
-      for (const style of [start, empty]) await checkBuild(coast, style);
+      for (const style of [start, empty]) {
+        expect(style.materials).toEqual({});
+        expect(await checkBuild(coast, style)).toEqual([""]);
+      }
+      const build = await coast.load();
+      const [full] = buildTerrain(build, start);
+      const [vacant] = buildTerrain(build, empty);
+      expect(full.vertices.length).toBeGreaterThan(vacant.vertices.length);
+      const effects = new Set();
+      for (let i = 8; i < full.vertices.length; i += 9) effects.add(full.vertices[i]);
+      for (const material of Object.values(theban)) expect(effects.has(material.effect)).toBe(true);
     }
   });
   it("keeps the same forest mesh at each known stop and respects hidden landmarks", async () => {
@@ -103,7 +113,7 @@ describe("Registered 3D places", () => {
       station: false,
       lights: [],
     });
-    expect(await checkBuild(forest, hidden)).toEqual(["pond", "reeds"]);
+    expect(await checkBuild(forest, hidden)).toEqual(["pond", "reeds", ""]);
     await checkBuild(forest, style);
     expect(
       await checkBuild(
