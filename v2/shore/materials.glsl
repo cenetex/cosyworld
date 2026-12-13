@@ -18,6 +18,20 @@ vec3 lamplight(vec3 p,vec3 n,vec3 ray,vec3 loc,float power,float gloss) {
   float spec=pow(sat(dot(dir,reflect(ray,n))),mix(16.,70.,gloss));
   return amber*power*(.18+diffuse+.13*gloss+gloss*spec*5.8)/(.47+d*d);
 }
+// Reflect the rear windows across the wet paving without a second march.
+// Vertical blur stretches the highlights over the uneven stone.
+float windowGlints(vec3 p, vec3 ray, float grain, float streak) {
+  if(ray.z>-.25 || ray.y>=0.)return 0.;
+  vec2 wall=p.xy+vec2(ray.x,-ray.y)*((p.z+7.62)/-ray.z);
+  wall+=vec2(.78*(streak-.5),1.07*(grain-.5));
+  vec2 light=wall-vec2(-9.46,2.58);
+  vec2 fan=wall-vec2(-10.96,2.12);
+  vec2 panes=wall-vec2(-12.48,1.86);
+  float shine=.41*exp(-dot(light*light,vec2(6.8,.62)));
+  shine+=.14*exp(-dot(fan*fan,vec2(6.2,1.38)));
+  shine+=.24*exp(-dot(panes*panes,vec2(4.1,.71)));
+  return 2.32*shine*sat(.68+2.2*(streak-.5));
+}
 vec3 surface(vec3 p, vec3 ray, float m) {
   vec3 n=norm(p);
   vec2 face=abs(n.y)>.68?p.xz:vec2(abs(n.x)>.7?p.z:p.x,p.y);
@@ -35,13 +49,13 @@ vec3 surface(vec3 p, vec3 ray, float m) {
     float rough=fbm(p.xz*1.64);
     float micro=hash(floor(p.xz*104.));
     float trail=railPath(p.xz)+.54*(rough-.5);
-    float onPath=1.-smoothstep(.66,1.44,trail);
+    float onPath=1.-smoothstep(.94,1.57,trail);
     float sideLane=1.-smoothstep(.61,1.31,abs(p.z-.48)+.56*(rough-.5));
     if(p.x< -5.23 && p.x> -11.8) onPath=max(onPath,sideLane);
     float wet=1.-smoothstep(.26,1.26,edge);
-    vec3 earth=mix(vec3(.051,.037,.031),vec3(.194,.116,.059),onPath);
+    vec3 earth=mix(vec3(.051,.037,.031),vec3(.232,.146,.084),onPath);
     vec3 moss=mix(vec3(.017,.051,.041),vec3(.084,.093,.047),rough);
-    albedo=mix(earth,moss,smoothstep(.37,.56,rough+.19*grain-.277*onPath));
+    albedo=mix(earth,moss,smoothstep(.37,.56,rough+.19*grain-.36*onPath));
     float stone=length(fract(p.xz*vec2(5.6,8.1))-.5);
     albedo=mix(albedo,vec3(.114,.103,.097),step(stone,.176)*step(.59,curl));
     albedo*=.21+grain*.72+.42*micro+.19*rough;
@@ -49,7 +63,11 @@ vec3 surface(vec3 p, vec3 ray, float m) {
     gloss=.06+.68*wet+.29*smoothstep(.75,.9,grain);
     if(p.x< -7.12 && p.z<1.3 && paths.y>.5){
       float garden=smoothstep(2.32,3.36,abs(p.x-yardX)+rough*.77);
-      albedo=mix(slate(p.xz,grain),albedo,garden);
+      vec3 paving=slate(p.xz,grain);
+      float damp=smoothstep(.34,.63,.53*rough+.47*grain);
+      albedo=mix(paving*(.89-.41*damp),albedo,garden);
+      float wetStone=(1.-garden)*smoothstep(.016,.069,paving.r)*(.29+.71*damp);
+      em+=amber*windowGlints(p,ray,grain,curl)*wetStone;
       gloss=mix(.81,gloss,garden);
       if(fract(13.*grain)<.21 && rough>.58)albedo+=vec3(.068,.03,.007);
     }
@@ -75,10 +93,31 @@ vec3 surface(vec3 p, vec3 ray, float m) {
     if(joinery.x<.012 && abs(joinery.y-.18)<.049)albedo=gilt;
     if(p.z< -4.18 || p.x< -8.5)albedo*=.59;
     gloss=.78+.12*grain;
+    if(n.y>.9 && ray.y<0.){
+      vec3 bounce=reflect(ray,normalize(n+vec3(.13*(grain-.5),0.,.21*(curl-.5))));
+      float glint=pow(sat(dot(bounce,normalize(vec3(-5.69,2.25,-5.)-p))),48.);
+      em+=amber*.19*glint*timber*smoothstep(.012,.06,gap);
+    }
     n=normalize(n+vec3(.037*(grain-.5),0.,.088*(curl-.5)));
   } else if(m<3.5) {
     float line=abs(fract(face.x*4.)-.5);
     albedo=mix(cedar*.47,dark,step(.455,line));
+    if(n.x<-.8 && p.z> -4.56){
+      // Timber braces, shaded plaster bays and ivy on the courtyard side.
+      vec2 bay=vec2(abs(fract((p.z+.06)*.64)-.5),y-1.82);
+      float brace=abs(bay.x+.58*bay.y-.88);
+      if(bay.x<.446 && abs(bay.y)<.97 && brace>.065)
+        albedo=vec3(.174,.109,.063)*(.13+grain*.89);
+      else albedo=dark*(.54+curl*.51);
+      vec2 leaves=face*vec2(16.,19.);
+      leaves.x+=.5*floor(leaves.y)+.34*curl;
+      float leaf=hash(floor(leaves));
+      vec2 offset=fract(leaves)-.5;
+      offset.y+=offset.x*(leaf-.5)*1.6;
+      float vine=noise(face*vec2(3.14,.84))+.53*(leaf-.5)+.27*(grain-.5);
+      if(vine>.66 && dot(offset,offset)<.233 && y<2.91)
+        albedo=vec3(.036,.068,.027)*(.18+grain+1.21*offset.y);
+    }
     if(y>1.63&&y<2.81&&p.z< -4.6&&n.x>.1) {
       float pane=abs(fract(p.z*.65)-.5);
       if(pane<.37&&pane>.012&&abs(y-2.24)>.027)em=amber*.72*(.4+grain);
