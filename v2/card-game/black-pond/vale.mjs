@@ -140,8 +140,16 @@ export function valeModel(gl, buffer) {
     region("NORMAL", grip),
     region("NORMAL", 0, grip),
   ];
+  let previousWeights;
   function morph(weights) {
+    const sameFace =
+      previousWeights &&
+      weights
+        .slice(0, grip)
+        .every((weight, i) => weight === previousWeights[i]);
+    const sameGrip = previousWeights && weights[grip] === previousWeights[grip];
     for (const { buffer, lo, rest, points, group, first } of regions) {
+      if (first === grip ? sameGrip : sameFace) continue;
       let n = first;
       points.set(rest);
       for (const { ids, deltas } of group) {
@@ -155,6 +163,7 @@ export function valeModel(gl, buffer) {
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.bufferSubData(gl.ARRAY_BUFFER, lo * 4, points);
     }
+    previousWeights = weights;
   }
   const skin = new Float32Array(joints.length * 16);
   const feet = new Float32Array(12);
