@@ -86,7 +86,8 @@ export function study(s, refresh) {
     }
     ctx.drawImage(target, x, y, width, height);
     if (s.here && !face && s.finish !== "paths") {
-      lamp(ctx, px, py, size, s);
+      if (s.prop) ctx.drawImage(s.prop, px - size * 0.5, py, size, size);
+      else lamp(ctx, px, py, size, s);
       pool(
         ctx,
         px,

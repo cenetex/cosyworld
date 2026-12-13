@@ -1,3 +1,4 @@
+import { stagePond } from "./black-pond/ink/pond-stage.mjs";
 import { player } from "./black-pond/studio-stage.mjs";
 import { setupInk, bindInk } from "./black-pond/ink/rig.mjs";
 import { collections, guest } from "./black-pond/ink/cast.mjs";
@@ -10,6 +11,7 @@ const recipes = new Map(
 );
 
 export function createGreekRenderer(stage, reduced) {
+  const pond = stagePond(stage, reduced);
   const scratch = document.createElement("canvas");
   const height = 600,
     width = 400;
@@ -18,6 +20,7 @@ export function createGreekRenderer(stage, reduced) {
   let frame = 0,
     last = 0,
     ready = true,
+    place,
     latest = [];
   const active = new Map();
   const load = greekModels();
@@ -44,12 +47,13 @@ export function createGreekRenderer(stage, reduced) {
   scratch.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
     ready = false;
+    pond(null);
     clear();
   });
   scratch.addEventListener("webglcontextrestored", () => {
     device = setupInk(scratch);
     ready = true;
-    show(latest);
+    show(latest, place);
   });
   const settings = document.getElementById("settings-screen");
   if (settings) {
@@ -259,9 +263,11 @@ export function createGreekRenderer(stage, reduced) {
     if (!response.ok) throw Error("Missing traveller");
     return response.arrayBuffer();
   }
-  function show(entries) {
+  function show(entries, scene) {
     latest = entries;
+    place = scene;
     if (!ready) return;
+    pond(place);
     if (!entries.length) {
       clear();
       return;

@@ -334,7 +334,48 @@ async function run(page, origin, mode) {
     await settle(page);
   }
   const at = await inspect(page, mode);
+  if (mode === "dark")
+    assert.equal(
+      await page.locator("[data-ink-pond], [data-ink-prop]").count(),
+      0,
+    );
   if (mode === "pond") {
+    const shore = page.locator("#stage > [data-ink-pond]");
+    await shore.waitFor({ state: "visible" });
+    assert(Number(await shore.getAttribute("data-scene-paths")) > 1000);
+    for (const id of ["oil", "cloth"]) {
+      const prop = page.locator(
+        '#cast [data-item="' + id + '"] > canvas[data-ink-prop]',
+      );
+      await prop.waitFor({ state: "visible" });
+      assert(
+        await prop.evaluate((el) => {
+          const held = el.parentElement;
+          const body = held.parentElement;
+          const [x, y] = held.style
+            .getPropertyValue("--ink-grip")
+            .split(",")
+            .map(parseFloat);
+          const matrix = new DOMMatrixReadOnly(
+            getComputedStyle(held).transform,
+          );
+          const side = parseFloat(getComputedStyle(held).width);
+          return (
+            body.querySelector(".greek-model") &&
+            Math.abs(matrix.e - (x * side) / 100) < 1 &&
+            Math.abs(matrix.f - (y * side) / 100) < 1
+          );
+        }),
+      );
+      assert(
+        await prop.evaluate((el) =>
+          el
+            .getContext("2d")
+            .getImageData(0, 0, 256, 256)
+            .data.some((n) => n),
+        ),
+      );
+    }
     await page.waitForFunction(async () => {
       const { stageLight } = await import("/card-game/stage-light-view.mjs");
       const stage = document.querySelector("#stage");
@@ -489,7 +530,9 @@ async function main() {
                 n.dataset.avatar,
                 n.dataset.pose,
                 n.querySelector("img")?.dataset.source,
-                n.querySelector("canvas")?.dataset.kind,
+                n.querySelector("canvas.greek-model")?.dataset.kind,
+                n.querySelector("canvas.greek-model")?.getBoundingClientRect()
+                  .width,
                 n.querySelector(".portrait-held-item")?.dataset.item,
               ]),
             ),

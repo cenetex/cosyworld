@@ -89,6 +89,7 @@ void main(){
     line=clamp(max(strength.y,1.63*strength.x),0.,1.);
     dark=vec3(.235,.175,.25);
   }
+  if(finish==4){wash=vec3(.99,.94,.83);dark=vec3(.17,.125,.205);}
   pixel=vec4(mix(wash,dark,line)*alpha,alpha);
 }`;
 
@@ -212,7 +213,7 @@ export function tracer(gl) {
     },
     finish(mode, weight) {
       gl.disable(gl.DEPTH_TEST);
-      if (mode === 1 || mode === 2) {
+      if (mode === 1 || mode === 2 || mode === 4) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, lines);
         field(w, h, mode);
       }

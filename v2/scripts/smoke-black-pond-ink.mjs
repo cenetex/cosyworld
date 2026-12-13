@@ -142,6 +142,19 @@ async function check(engine, url) {
     const first = url.startsWith("file:") ? "mara" : "vale";
     await wait('#view[data-renderer="trace"][data-model="' + first + '"]');
     await page.emulateMedia({ reducedMotion: "reduce" });
+    await wait("#view[data-scene-paths]");
+    const cameras = new Set();
+    for (const key of ["glass", "oil", "cloth", "lamp"]) {
+      await page.selectOption("#explore", key);
+      await camera(key);
+      await wait('#view[data-framed="' + key + '"]');
+      const frame = await page.locator("#view").evaluate((el) => el.dataset);
+      assert(Number(frame.scenePaths) > 3000);
+      cameras.add(frame.camera);
+    }
+    assert.equal(cameras.size, 4);
+    await click('[data-camera="wide"]');
+    await camera("wide");
     if (await page.locator("#studio").isHidden()) await click("#cast");
     await click('[data-group="pond"]');
     await page.selectOption("#actor", "1");

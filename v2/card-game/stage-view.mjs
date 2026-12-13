@@ -487,6 +487,12 @@ export function createStageView({
     });
     showGreekCast(wide ? [] : models, {
       locationId: scene.locationId, pack,
+      pond: id === "pond" && !upgrade && !scene.overlay && painting === "./assets/pond.png" ? {
+        seed: view.run?.seed ?? 143,
+        station: !cardIsCovered("station"),
+        back: !cardIsCovered("behind-station"),
+        mirror: !cardIsCovered("attic"),
+      } : null,
       obscured: blind || dreamReader || sleepLight.hold || cardIsCovered(scene.locationId) ||
         trailDarkness >= 1 || stage.dataset.combat === "true",
       reviewing: paintedReview,

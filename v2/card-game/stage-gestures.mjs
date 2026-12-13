@@ -79,7 +79,7 @@ function pass(from, to, giver, receiver) {
   const group = [
     motion,
     receiver.animate([{ zIndex: 5 }, { zIndex: 5 }], { duration }),
-    to.prop.firstElementChild.animate(
+    (to.prop.closest("#stage:has(> [data-ink-pond])") ? to.prop : to.prop.firstElementChild).animate(
       [{ scale: String(from.size / to.size) }, { scale: "1", offset: 0.79 }, { scale: "1" }],
       { duration, easing: smooth },
     ),

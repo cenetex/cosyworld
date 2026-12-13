@@ -120,7 +120,8 @@ try {
       const hand = el.closest(".portrait").style;
       const x = illustrated ? .835 : parseFloat(hand.getPropertyValue("--ink-x")) / 100;
       const y = illustrated ? .325 : parseFloat(hand.getPropertyValue("--ink-y")) / 100;
-      const handle = box.top + box.height * (illustrated ? 1 : .18);
+      const bail = el.querySelector("[data-ink-prop]") ? .5 - (.991 - .48) * 2.14 / 2.45 : .18;
+      const handle = box.top + box.height * (illustrated ? 1 : bail);
       return [(box.left + box.width / 2 - body.left) / body.width - x,
         (handle - body.top) / body.height - y];
     }, illustrated);

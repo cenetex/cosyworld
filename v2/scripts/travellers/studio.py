@@ -64,6 +64,10 @@ def ink_files(game):
     return files
 
 
+for name in ("shore-terrain", "shore-forest", "pack-specials", "pack-sections",
+             "landscape/relief", "landscape/pond", "landscape/bank",
+             "landscape/lilies", "landscape/surfaces"):
+    FILES[f"/{name}.mjs"] = GAME / f"{name}.mjs"
 FILES.update(ink_files(GAME))
 
 

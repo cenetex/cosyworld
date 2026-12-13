@@ -399,7 +399,18 @@ main:has(#studio:not([hidden])) h1 {
 #place svg {
   width: 15px;
 }
+#view[data-scene-paths] ~ header #destinations {
+  flex-direction: column;
+  align-items: start;
+  gap: 0;
+}
+#explore {
+  max-width: 136px;
+  cursor: pointer;
+  color-scheme: dark;
+}
 #place,
+#explore:not([hidden]),
 #cast {
   pointer-events: auto;
   display: flex;

@@ -1,4 +1,4 @@
-import { seedHash } from "../rules.mjs";
+import { seedHash } from "../pack-specials.mjs";
 import { smoothStep } from "./surfaces.mjs";
 
 export function samples(seed, region) {

@@ -135,7 +135,7 @@ function draw(device, actor, ctx, w, h, s, hits) {
   const tall = s.actor.details.some((d) =>
     ["straw", "helm", "crest", "horns", "crown", "serpents"].includes(d),
   );
-  const scale = talk
+  let scale = talk
     ? Math.min(h / 1.06, w / 0.75)
     : vista
       ? Math.min(h / 3.37, w / 2.3)
@@ -144,18 +144,23 @@ function draw(device, actor, ctx, w, h, s, hits) {
         : wide
           ? Math.min(h / 2.18, w / 1.45)
           : Math.min(h / 0.43, w / 0.31);
-  const x = wide
+  let x = wide
     ? Math.min(
         0.48 * w,
         Math.max(w * (s.academy ? 0.412 : 0.323), scale * 0.52),
       )
     : w * (talk && s.academy && w > h ? 0.425 : 0.5) -
       (face ? head[0] : grip[0]) * scale;
-  const y = wide
+  let y = wide
     ? h * (vista ? 0.818 : 0.903)
     : face
       ? h * (talk ? 0.285 : 0.46) + head[1] * scale
       : h * 0.865 + grip[1] * scale;
+  if (s.location) {
+    const view = s.location({ x, y, scale, lamp });
+    if (!view) return;
+    [x, y, scale] = view;
+  }
   const px = ([a, b]) => [x + a * scale, y - b * scale];
   const [lampX, lampY] = px(grip),
     [hx, hy] = px(head);
