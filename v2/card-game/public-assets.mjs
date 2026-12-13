@@ -26,6 +26,7 @@ import { bowPortraitAssets } from "./bow-art.mjs";
 import { pipFrameAssets } from "./pip-paperdoll.mjs";
 import { CHIME_FILES } from "./card-sfx.mjs";
 
+import voidCast from "./assets/void-stage/cast.json" with { type: "json" };
 import greekCast from "./assets/greek-stage/cast.json" with { type: "json" };
 
 const files = [
@@ -36,6 +37,8 @@ const files = [
   "black-pond/ink/tracing.mjs", "black-pond/ink/rig.mjs", "black-pond/ink/seated.mjs",
   "black-pond/ink/model.mjs", "black-pond/ink/studio.mjs", "black-pond/ink/face.mjs",
   "black-pond/ink/hair.mjs", "black-pond/ink/costume.mjs",
+  "void-models.mjs", "assets/void-stage/cast.json", "black-pond/ink/spirits.mjs", "black-pond/ink/spirit-study.mjs",
+  ...Object.keys(voidCast.sizes).map((name) => `assets/void-stage/${name}.bin`),
   "black-pond/ink/academy.mjs", "black-pond/ink/surface-ink.mjs",
   "black-pond/ink/fiber-paths.mjs", "black-pond/ink/lamp-paths.mjs", "black-pond/ink/portrait-paths.mjs",
   "black-pond/ink/hand.mjs", "black-pond/ink/lamp.mjs",

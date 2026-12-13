@@ -1,4 +1,4 @@
-import { member, selection, count, greek, pond, population } from "./cast.mjs";
+import { member, selection, count, collections, population } from "./cast.mjs";
 import { start } from "./pose.mjs";
 import { bust } from "./model.mjs";
 
@@ -13,7 +13,7 @@ export function director(scene, refresh) {
   const search = location.search || document.body.dataset.study || "";
   const params = new URLSearchParams(search);
   let [group, index] = selection(search);
-  const selected = { shore: 242, greek: 3, pond: 1 };
+  const selected = { shore: 242, greek: 3, pond: 1, void: 0, spirits: 0 };
   const state = { yaw: 0.46, smile: 0.17, speaking: false };
   state.pitch = 0;
   state.finish = ["drawn", "paint", "paths"].includes(params.get("finish"))
@@ -39,6 +39,8 @@ export function director(scene, refresh) {
 
   const tiles = [...drawer.querySelectorAll(".card")];
   function previews() {
+    get("portraits").hidden = group === "spirits";
+    if (group === "spirits") return;
     const n = count(group);
     for (let i = 0; i < tiles.length; i++) {
       const j = (index + i - 1 + n) % n,
@@ -76,6 +78,10 @@ export function director(scene, refresh) {
   function update(classic = false) {
     const r = member(group, index);
     selected[group] = index;
+    get("smile").disabled = Boolean(r.spirit);
+    get("voice").title = r.spirit
+      ? "Animate the speaking gesture"
+      : "Animate the mouth silently";
     scene.actor = classic ? null : r;
     open.querySelector("span").textContent = r.name;
     get("actor-title").textContent = r.title;
@@ -93,7 +99,7 @@ export function director(scene, refresh) {
     refresh();
   }
   function options() {
-    const roster = group === "pond" ? pond : greek;
+    const roster = collections[group];
     if (group !== "shore")
       menu.replaceChildren(
         ...roster.map((a, i) => {

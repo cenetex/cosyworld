@@ -1,9 +1,8 @@
 import cast from "./assets/greek-stage/cast.json" with { type: "json" };
 
 export const greekCast = cast.actors;
-const path = "assets/greek-stage/";
 
-export function assembleModel(shared, packet, size) {
+export function assembleModel(shared, packet, size, stage = "Greek") {
   const view = new DataView(
     packet.buffer,
     packet.byteOffset,
@@ -17,7 +16,7 @@ export function assembleModel(shared, packet, size) {
     size > 4 * 1024 * 1024 ||
     String.fromCharCode(...shared.subarray(0, 4)) !== "CW02"
   )
-    throw Error("Unknown Greek mesh format");
+    throw Error(`Unknown ${stage} mesh format`);
   const bytes = new Uint8Array(size);
   let start = end,
     cursor = 0;
@@ -27,28 +26,35 @@ export function assembleModel(shared, packet, size) {
     const src = offset ? shared : packet,
       from = offset || start;
     if (!length || from + length > src.length || cursor + length > size)
-      throw Error("Invalid Greek mesh block");
+      throw Error(`Invalid ${stage} mesh block`);
     bytes.set(src.subarray(from, from + length), cursor);
     cursor += length;
     if (!offset) start += length;
   }
   if (cursor !== size || start !== packet.length)
-    throw Error("Incomplete Greek mesh");
+    throw Error(`Incomplete ${stage} mesh`);
   const header = new DataView(bytes.buffer);
   const offset = 28 + header.getUint32(12, true);
   if (header.getUint32(0, true) !== 0x46546c67 || offset + count * 2 > size)
-    throw Error("Invalid Greek model indices");
+    throw Error(`Invalid ${stage} model indices`);
   const indices = new Uint16Array(bytes.buffer, offset, count);
   for (let i = 1; i < count; i++) indices[i] += indices[i - 1];
   return bytes.buffer;
 }
 
-export function greekModels(
+export function greekModels(load) {
+  return packedModels(cast, "Greek", load);
+}
+
+export function packedModels(
+  catalogue,
+  stage,
   load = (file, signal) => fetch(new URL(file, import.meta.url), { signal }),
 ) {
+  const path = "assets/" + stage.toLowerCase() + "-stage/";
   let library;
   async function read(key, signal) {
-    const length = cast.sizes[key];
+    const length = catalogue.sizes[key];
     const response = await load(path + key + ".bin", signal);
     if (
       !response.ok ||
@@ -56,7 +62,7 @@ export function greekModels(
       length % 4 !== 0 ||
       length > 32 * 1024 * 1024
     )
-      throw Error("Greek mesh unavailable");
+      throw Error(`${stage} mesh unavailable`);
     const reader = response.body
       .pipeThrough(new globalThis.DecompressionStream("deflate"))
       .getReader();
@@ -67,14 +73,14 @@ export function greekModels(
         const { value, done } = await reader.read();
         if (done) break;
         if (value.length > length - index)
-          throw Error("Greek cast version mismatch");
+          throw Error(`${stage} cast version mismatch`);
         data.set(value, index);
         index += value.length;
       }
     } finally {
       await reader.cancel();
     }
-    if (index !== length) throw Error("Incomplete Greek model download");
+    if (index !== length) throw Error(`Incomplete ${stage} model download`);
     const block = new Uint8Array(length);
     const n = length / 4;
     for (let lane = 0; lane < 4; lane++)
@@ -84,16 +90,19 @@ export function greekModels(
   }
   return async function model(id, signal) {
     signal?.throwIfAborted();
-    const key = greekCast[id]?.model;
-    if (!key) throw Error("Unknown Greek actor");
+    const key =
+      typeof id === "string" &&
+      Object.hasOwn(catalogue.actors, id) &&
+      catalogue.actors[id].model;
+    if (!key) throw Error(`Unknown ${stage} actor`);
     library ??= read("shared").catch((error) => {
       library = null;
       throw error;
     });
     const [bank, packet] = await Promise.all([library, read(key, signal)]);
     signal?.throwIfAborted();
-    const [size, hash] = cast.models[key];
-    const data = assembleModel(bank, packet, size);
+    const [size, hash] = catalogue.models[key];
+    const data = assembleModel(bank, packet, size, stage);
     if (globalThis.crypto?.subtle) {
       const digest = new Uint8Array(
         await crypto.subtle.digest("SHA-256", data),
@@ -102,7 +111,7 @@ export function greekModels(
         Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("") !==
         hash
       )
-        throw Error("Greek cast version mismatch");
+        throw Error(`${stage} cast version mismatch`);
     }
     signal?.throwIfAborted();
     return data;

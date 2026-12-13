@@ -2,6 +2,8 @@ import { program } from "../light.mjs";
 import { valeModel } from "../vale.mjs";
 import { cloth } from "../cloth.mjs";
 import { greekModels } from "../../greek-models.mjs";
+import { voidModels } from "../../void-models.mjs";
+import { study } from "./spirit-study.mjs";
 import { groundCue } from "./pose.mjs";
 import { point, seatedReach } from "./seated.mjs";
 import { portraitPaths } from "./portrait-paths.mjs";
@@ -22,7 +24,9 @@ async function resource(path, signal) {
   );
 }
 const greek = greekModels(resource);
-const pathFor = (r) => "assets/black-pond/" + r.id + ".glb";
+const loadVoid = voidModels(resource);
+const pathFor = (r) =>
+  "assets/black-pond/" + (r.spirit ? "cast/" + r.spirit : r.id) + ".glb";
 function available(r) {
   return (
     !r.id.startsWith("guest-") ||
@@ -32,14 +36,14 @@ function available(r) {
 }
 
 async function binary(r, signal) {
+  if (r.void) return loadVoid(r.id, signal);
   if (r.greek) return greek(r.id, signal);
   const result = await resource(pathFor(r), signal);
   if (!result.ok) throw Error("Unavailable model for " + r.name);
   return result.arrayBuffer();
 }
 
-function setup() {
-  const canvas = document.createElement("canvas");
+export function setupInk(canvas = document.createElement("canvas")) {
   const gl = canvas.getContext("webgl2", {
     alpha: true,
     premultipliedAlpha: true,
@@ -52,6 +56,22 @@ function setup() {
   gl.uniform1f(u.anime, 1);
   const brush = tracer(gl);
   return { gl, u, brush, bind: pen(gl) };
+}
+
+export function bindInk(device, recipe, build) {
+  const parts = [];
+  const rig = build((material, vao, mesh) => {
+    const paths =
+      material === 2
+        ? lampPaths(mesh)
+        : [
+            ...portraitPaths(mesh),
+            ...gripPaths(mesh),
+            ...(mesh.fibers ? fiberPaths(mesh, recipe) : []),
+          ];
+    parts.push({ material, vao, count: mesh.positions.length / 3, paths });
+  });
+  return { rig, ink: device.bind(parts) };
 }
 
 export function actionSample(progress, clip) {
@@ -261,7 +281,7 @@ export function rig(refresh) {
     delete canvas.dataset.model;
     delete canvas.dataset.paths;
     active?.ink.dispose();
-    active?.model.dispose();
+    active?.model?.dispose();
     active = null;
   }
   async function select(r) {
@@ -286,7 +306,7 @@ export function rig(refresh) {
     status("loading", "Loading the rig…");
     try {
       if (!device) {
-        device = setup();
+        device = setupInk();
         device.gl.canvas.addEventListener("webglcontextlost", (e) => {
           e.preventDefault();
           release();
@@ -301,21 +321,19 @@ export function rig(refresh) {
       }
       const data = await binary(r, controller.signal);
       if (controller.signal.aborted) return;
-      const parts = [];
-      const model = valeModel(device.gl, data, (material, vao, mesh) => {
-        const paths =
-          material === 2
-            ? lampPaths(mesh)
-            : [
-                ...portraitPaths(mesh),
-                ...gripPaths(mesh),
-                ...(mesh.fibers ? fiberPaths(mesh, r) : []),
-              ];
-        parts.push({ material, vao, count: mesh.positions.length / 3, paths });
-      });
-      const ink = device.bind(parts);
-      active = { model, fabric: cloth(), ink };
-      canvas.dataset.paths = String(ink.count);
+      if (r.spirit) {
+        const { spirit } = await import("./spirits.mjs");
+        if (controller.signal.aborted) return;
+        const ink = await spirit(device.gl, r.id, data, device.bind);
+        if (controller.signal.aborted) return ink.dispose();
+        active = { ink };
+      } else {
+        const { rig: model, ink } = bindInk(device, r, (inspect) =>
+          valeModel(device.gl, data, inspect),
+        );
+        active = { model, fabric: cloth(), ink };
+      }
+      canvas.dataset.paths = String(active.ink.count);
       refresh();
     } catch (err) {
       if (controller.signal.aborted) return;
@@ -327,13 +345,16 @@ export function rig(refresh) {
   }
   return (s) => {
     if (selected !== s.actor) select(s.actor);
-    if (!active) return;
+    const illustration = s.actor?.spirit ? study(s, refresh) : undefined;
+    if (!active) return illustration;
     const finish = s.finish;
     if (canvas.dataset.renderer !== finish)
       status(
         finish,
         finish === "drawn"
-          ? "Vector drawing"
+          ? illustration
+            ? "Illustrated portrait"
+            : "Vector drawing"
           : finish === "paint"
             ? "3D model · painted"
             : finish === "paths"
@@ -342,11 +363,13 @@ export function rig(refresh) {
       );
     if (finish === "drawn") {
       delete canvas.dataset.model;
-      return;
+      return illustration;
     }
     return (ctx, w, h, hits) => {
       try {
-        draw(device, active, ctx, w, h, s, hits);
+        if (illustration)
+          illustration(ctx, w, h, hits, device.gl.canvas, active.ink);
+        else draw(device, active, ctx, w, h, s, hits);
         canvas.dataset.model = s.actor.id;
       } catch (error) {
         release();
