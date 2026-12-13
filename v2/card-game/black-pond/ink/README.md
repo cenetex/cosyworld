@@ -6,6 +6,16 @@ Select **Set down** or click the Lamp. The camera cuts from the bank to the grip
 
 Leave the lit Lamp on the bank, enter the mirror and come back. Try the crossing while holding the light. In the attic, douse it to reopen the mirror. If the Lamp stays in the attic, **Start over** restores the opening. With reduced motion, actions jump to their final state. The play button and timeline still permit deliberate inspection.
 
+## Across the Glass
+
+Open [Across the Glass](http://127.0.0.1:4177/card-game/black-pond/ink/glass.html) on the same server. Press **Play story**. Vale holds a lamp at Black Pond while Mara searches the Academy steps. Choose **Hold it high** to see Mara’s reaction and try again. **Set it down** sends light across the pond. You can pause, mute the music, restart or replay. Dialogue is subtitled. The short has its own timeline and never opens a save.
+
+The two rigs use separate depth buffers. Mara's animated portrait feeds the oval mirror and the reflection below it. The lamp touches the bank at the same grip cue as the ink study. The scene uses the drawing fallback when WebGL 2 is unavailable.
+
+To make a single file with both rigs, three paintings and the music, choose a new output path and run `node v2/scripts/build-black-pond-glass.mjs Across-the-Glass.html`. Open the result directly in a browser. Run `node v2/scripts/smoke-black-pond-glass.mjs Across-the-Glass.html` to test it with all HTTP requests blocked.
+
+For Pip's flight, use a checkout with the shore spirit renderer from #4564 and pass `--pip` after the output filename. The packer animates the wings and legs on its private copy of Pip’s idle clip. The installed model stays unchanged. The light follows the hand socket as Pip flies across the pond. Without the optional renderer, a spark crosses on its own.
+
 ## Socrates’ Porch
 
 Choose **Socrates’ Porch** next to the cast button or [open the porch directly](http://127.0.0.1:4177/card-game/black-pond/ink/index.html?place=academy). **Listen** frames the speaker and animates his response silently. Douse the Lamp, then relight it and set it down for the approaching traveller. The light on the steps changes as the scene reaches its ending. **Replay** resets the porch. **Back** returns to the previous scene, actor, camera and timeline position.
@@ -54,6 +64,7 @@ python3 -B -m unittest discover -s v2/scripts/travellers
 npx vitest run test/black-pond-*.test.mjs test/card-assets.test.mjs test/greek-models.test.mjs test/greek-stage.test.mjs
 npm run v2:card:assets:check
 node v2/scripts/smoke-black-pond-ink.mjs
+node v2/scripts/smoke-black-pond-glass.mjs
 ```
 
 The browser check uses Playwright Chromium and WebKit. Pass an optional standalone HTML file path to test an offline build.
