@@ -32,7 +32,8 @@ def centers(part):
 class LockFinish(unittest.TestCase):
     def test_unchanged(self):
         trim = Trim()
-        for recipe in (None, RECIPES["rue"], dict(RECIPES["rue"], locks=None)):
+        plain = {k: v for k, v in RECIPES["rue"].items() if k != "locks"}
+        for recipe in (None, plain, dict(plain, locks=None)):
             finish(trim, recipe)
         for kind in FINISHES:
             finish(trim, dict(CAST["greek-academy-socrates"], locks=kind))
@@ -41,7 +42,7 @@ class LockFinish(unittest.TestCase):
             finish(trim, dict(RECIPES["rue"], locks="unknown"))
 
     def test_vale(self):
-        recipe = dict(hair="tousled", locks="wisps", hairColor="2b2335")
+        recipe = {"hair": "tousled", "locks": "wisps", "hairColor": "2b2335"}
         a, b = Trim(), Trim()
         finish(a, recipe)
         finish(b, recipe)

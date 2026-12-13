@@ -73,6 +73,12 @@ it.each(humanAvatars)(
       },
       raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength),
     );
+    expect(actor.pieces).toHaveLength(mesh.extras.pieces.length);
+    expect(actor.pieces.map((p) => p.slot)).toEqual(
+      expect.arrayContaining(["hair", "cut", "palette"]),
+    );
+    for (const piece of actor.pieces)
+      expect(piece.rarity).toMatch(/^(common|uncommon|rare|epic|legendary)$/);
     expect(actor.clips.size).toBe(id === "ada" ? 2 : 10);
     expect(actor.clips.has("Walk")).toBe(id !== "ada");
     expect(actor.locomotion).toBe(id === "ada" ? "Roll" : "Walk");

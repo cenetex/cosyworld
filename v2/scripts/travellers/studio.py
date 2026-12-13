@@ -37,7 +37,7 @@ STUDIO = "/black-pond/travellers.html"
 
 @lru_cache(maxsize=8)
 def generate(actor):
-    recipe = resident(RECIPES, "shore", actor, version=3)
+    recipe = resident(RECIPES, "shore", actor, version=4)
     with TemporaryDirectory() as directory:
         output = Path(directory) / "actor.glb"
         compile_model(POND / "vale.glb", output, actor, recipe)
@@ -45,7 +45,7 @@ def generate(actor):
 
 
 def gallery():
-    roster = '<script type="application/json" id="resident-list" data-live>[242,8638,3001,8599,48,28,3,116]</script>'
+    roster = '<script type="application/json" id="resident-list" data-live>[655,12,692,145,822,26,69,0]</script>'
     html = (SCENE / "travellers.html").read_text().replace("</head>", roster + "</head>")
     return html.replace('href="index.html"', 'href="travellers.html"').replace(
         "‹ &nbsp; Black Pond", "Black Pond"

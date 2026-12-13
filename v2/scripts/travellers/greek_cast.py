@@ -5,6 +5,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from face_shapes import features
+from finery import greek_costume
 
 # The same person can be encountered in separate stories. Their game records
 # remain distinct. Share the appearance by matching the pack's biographies.
@@ -114,25 +115,28 @@ def _appearance(row):
         for a, b, blend in zip(face, shape["face"], scale, strict=True)
     ]
     shape["lid"] = round(lid * (0.24 + 0.76 * shape["lid"]), 3)
-    return {
-        **shape,
-        "version": 3,
-        "greek": True,
-        "age": age,
-        "build": round(build, 2),
-        "eyes": eyes,
-        "hair": row["hair"],
-        "hairColor": DYE[row["dye"]],
-        "hairVariant": seed[6] % 4,
-        "skin": SKIN[row["skin"]],
-        "cut": cut,
-        "trim": trim,
-        "cloth": WOOL[row["cloth"]],
-        "lining": WOOL[row["under"]],
-        "shirt": WOOL[row["under"]],
-        "trousers": "7c4f34",
-        "details": details,
-    }
+    return greek_costume(
+        row,
+        {
+            **shape,
+            "version": 3,
+            "greek": True,
+            "age": age,
+            "build": round(build, 2),
+            "eyes": eyes,
+            "hair": row["hair"],
+            "hairColor": DYE[row["dye"]],
+            "hairVariant": seed[6] % 4,
+            "skin": SKIN[row["skin"]],
+            "cut": cut,
+            "trim": trim,
+            "cloth": WOOL[row["cloth"]],
+            "lining": WOOL[row["under"]],
+            "shirt": WOOL[row["under"]],
+            "trousers": "7c4f34",
+            "details": details,
+        },
+    )
 
 
 def greek_cast(avatars):

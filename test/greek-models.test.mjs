@@ -70,6 +70,11 @@ it("restores every GLB from a single shared download and animates each rig", asy
       createHash("sha256").update(new Uint8Array(bytes)).digest("hex"),
     ).toBe(hash);
     const actor = player(gl, { id }, bytes);
+    expect(actor.model.pieces.map((p) => p.slot), id).toEqual(
+      expect.arrayContaining(["hair", "cut", "palette"]),
+    );
+    for (const piece of actor.model.pieces)
+      expect(piece.rarity, id).toMatch(/^(common|uncommon|rare|epic|legendary)$/);
     expect(actor.model.hasHem, id).toBe(true);
     for (const walk of [false, true]) {
       const { model, offset } = actor.pose({

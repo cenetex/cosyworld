@@ -4,15 +4,19 @@ import json
 from pathlib import Path
 
 import numpy as np
+from finery import VALE, pieces
 from garments import bind_loose
 from geometry import Trim
 from glb import Pattern
 from hair_flow import hair_loose
+from lock_finish import finish
 from locomotion import prepare
 from pack import catalogue
 from portrait import accessories, hair, sculpt
+from regalia import adorn
 from surfaces import materials
 from wardrobe import tailor
+from weaves import decorate
 
 HERE = Path(__file__).resolve().parent
 GAME = HERE.parents[1] / "card-game"
@@ -26,9 +30,12 @@ def compile_model(source, file, name, recipe):
     seed = hashlib.sha256(recipe["hair"].encode()).digest()
     sculpt(body, recipe)
     hair(body, trim, recipe, np.random.default_rng(int.from_bytes(seed[:8], "big")))
+    finish(trim, recipe)
     hair_count = len(trim.parts)
     accessories(trim, recipe)
+    adorn(trim, recipe)
     tags = tailor(body, metal, trim, recipe)
+    decorate(body, trim, recipe, tags)
     count = body.build(trim.parts) + metal.build()
     count += (
         pattern.access[pattern.doc["meshes"][1]["primitives"][0]["indices"]]["count"]
@@ -49,8 +56,14 @@ def compile_model(source, file, name, recipe):
 
 def master(source, file):
     pattern = Pattern(source)
-    materials(pattern, pattern.panel(0), [], 0, None, {})
-    prepare(pattern, [], None, {})
+    body, trim = pattern.panel(0), Trim()
+    finish(trim, dict(VALE, hair="tousled", hairColor="2b2335", face=[1, 1]))
+    extras = pattern.mesh["extras"]
+    extras["baseVertices"] = int(body.keep.sum())
+    extras["pieces"] = pieces(VALE)
+    body.build(trim.parts)
+    materials(pattern, body, trim.parts, len(trim.parts), None, {})
+    prepare(pattern, trim.parts, None, {})
     pattern.save(file, "Vale", None)
 
 

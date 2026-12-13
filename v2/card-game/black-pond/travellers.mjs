@@ -35,6 +35,31 @@ const orbit = get("#orbit"),
   dusk = get("#dusk"),
   holds = get("#holds"),
   compare = get("#compare");
+function showWardrobe(name, pieces) {
+  get("#inspect").hidden = !pieces.length;
+  get("#wearer").textContent = name;
+  const slots = {
+    cut: "Garment",
+    palette: "Dye",
+    hair: "Hair",
+    locks: "Finish",
+    weave: "Weave",
+    jewel: "Jewellery",
+    detail: "Detail",
+  };
+  const rows = pieces.map((piece) => {
+    const row = document.createElement("li");
+    row.dataset.tier = piece.rarity;
+    for (const text of [slots[piece.slot], piece.name, piece.rarity]) {
+      const cell = document.createElement("span");
+      cell.textContent = text;
+      row.append(cell);
+    }
+    return row;
+  });
+  get("#wardrobe ul").replaceChildren(...rows);
+}
+
 function studio(cast, load, greek) {
   const players = cast.avatars;
   let roster = players;
@@ -46,7 +71,7 @@ function studio(cast, load, greek) {
       name: "#" + n,
       title: "Shore resident",
       color: players[i % players.length].color,
-      text: "Generated from a stable identity. Compare the profile, brow and smile under the same light.",
+      text: "A familiar face from the shore. Open Wardrobe to see the pieces chosen for this resident.",
     };
   }
   let visitors = examples.map(resident);
@@ -226,6 +251,8 @@ function studio(cast, load, greek) {
   }
   async function choose(actor, grouped = people.length > 1) {
     loading?.abort();
+    get("#wardrobe").hidePopover?.();
+    get("#inspect").hidden = true;
     const job = (loading = new AbortController());
     const { signal } = job;
     status.removeAttribute("data-ready");
@@ -268,6 +295,7 @@ function studio(cast, load, greek) {
         " / " +
         String(roster.length).padStart(2, "0");
       get("h1").textContent = actor.name;
+      showWardrobe(actor.name, first.model.pieces);
       get("h2").textContent = actor.title;
       get("p").textContent = actor.text;
       if (greek) {
