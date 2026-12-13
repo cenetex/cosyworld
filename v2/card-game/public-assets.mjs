@@ -30,6 +30,8 @@ const files = [
   "black-pond/index.html", "black-pond/pond.css", "black-pond/pond.mjs",
   "black-pond/light.mjs", "black-pond/route.mjs", "black-pond/sequence.mjs", "black-pond/vale.mjs",
   "assets/black-pond/vale.glb",
+  "assets/black-pond/cast/vale.glb",
+  "assets/black-pond/cast/lamp.glb",
   "blind-view.mjs",
   "bow-art.mjs",
   "pip-paperdoll.mjs",
