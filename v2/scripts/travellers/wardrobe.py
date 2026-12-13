@@ -15,6 +15,15 @@ def dye(body, slot, color):
 
 
 def tailor(body, brass, trim, recipe):
+    tags = {"fabric": {}, "loose": [], "apron": [], "wheels": {}}
+
+    def mark(strength=0, loose=None):
+        index = len(trim.parts) - 1
+        if strength:
+            tags["fabric"][index] = strength
+        if loose:
+            tags["loose"].append((index, loose))
+
     cut = recipe["cut"]
     details = recipe["details"]
     coat = recipe["cloth"]
@@ -41,6 +50,7 @@ def tailor(body, brass, trim, recipe):
         body.remove("coat", "lapels", "pocket", "waistcoat")
         brass.remove("lapels", "pocket")
         bib(trim, coat, width)
+        mark(0.38)
     elif cut in ("short", "tails", "vest"):
         body.remove("pocket", "hipFlaps")
         brass.remove("pocket")
@@ -66,6 +76,7 @@ def tailor(body, brass, trim, recipe):
                 12,
                 [x, y, z],
             )
+            mark(0.47)
         brass.remove("boots")
     for panel in [body, brass]:
         x, y, z = panel.p.T
@@ -86,12 +97,13 @@ def tailor(body, brass, trim, recipe):
     if cut == "seated":
         body.remove("trousers", "boots", "belt")
         brass.remove("boots", "belt")
-        chair(trim, pants)
+        chair(trim, pants, tags)
         body.pattern.seated(0.40)
     if cut in ("apron", "seated", "overalls"):
         brass.remove("shirt", "tieBuckle")
         body.remove("ties")
     if cut == "apron":
+        tags["apron"].append(len(trim.parts))
         trim.lathe(
             [
                 (52, 32, 25, 2),
@@ -108,6 +120,8 @@ def tailor(body, brass, trim, recipe):
             [-1, 0, 0],
             0.065,
         )
+        mark(0.43)
+        tags["apron"].append(len(trim.parts))
         trim.lathe(
             [(53, 32.3, 25.4, 2), (54, 32.2, 25.3, 2)],
             dark,
@@ -116,12 +130,14 @@ def tailor(body, brass, trim, recipe):
             [-1, 0, 0],
             0.065,
         )
+        mark(0.43)
     if "garden" in details:
         trim.lathe(
             [(106, 15, 13.4, 0), (111, 15.2, 13.6, 0)], hide, "Drape", 20, [-3, 0, 0]
         )
         trim.loop([-3, 109, 14], [4, 3], 0.68, gold, "Drape", steps=10)
         trim.bead([11, 88, 16.6], [8, 10, 1.5], "d19927", "Drape")
+        mark(0.43)
         for i in range(5):
             trim.cord(
                 [[10, 91, 18], [8 + 2 * i, 100 + i % 2 * 3, 14]],
@@ -151,6 +167,7 @@ def tailor(body, brass, trim, recipe):
                 "Chest",
                 8,
             )
+            mark(0.78)
         trim.bead([3, 146, 15], [2.4, 2.4, 1.34], gold, "Chest")
         trim.cord(
             [
@@ -169,6 +186,7 @@ def tailor(body, brass, trim, recipe):
             7,
             0.42,
         )
+        mark(0.78, "Scarf.L")
         trim.cord(
             [[-11, 143, -11], [-22, 136, -17], [-37, 124, -17], [-54, 122, -18]],
             [5, 6, 4, 0.35],
@@ -177,6 +195,7 @@ def tailor(body, brass, trim, recipe):
             7,
             0.45,
         )
+        mark(0.78, "Scarf.R")
     if "sash" in details:
         trim.lathe(
             [(105, 17, 16, -1), (109, 17.5, 15, -1), (115, 16, 14, -1)],
@@ -186,7 +205,9 @@ def tailor(body, brass, trim, recipe):
             [-3, 0, 0],
             0.035,
         )
+        mark(0.88)
         for i in range(2):
+            tag = "Sash.L" if i else "Sash.R"
             trim.cord(
                 [[4, 111, 15], [9 + i * 4, 99, 16], [10 + i * 7, 77 + i * 9, 18]],
                 [4, 3, 1.8],
@@ -195,7 +216,9 @@ def tailor(body, brass, trim, recipe):
                 6,
                 0.43,
             )
+            mark(0.88, tag)
             trim.bead([10 + i * 7, 77 + i * 9, 18], [1.9, 3, 1.9], gold, "Hips")
+            mark(loose=tag)
         trim.loop([4, 111, 15], [3.6, 3.6], 0.69, gold, "Hips")
     if "braid" in details:
         for h in [119, 126, 133]:
@@ -225,6 +248,7 @@ def tailor(body, brass, trim, recipe):
             [-6, 0, 0],
             0.04,
         )
+        mark(0.46)
         trim.lathe(
             [(106, 19, 15.8, 0), (111, 19.3, 15.5, 0)], hide, "Hips", 20, [-3, 0, 0]
         )
@@ -251,6 +275,7 @@ def tailor(body, brass, trim, recipe):
                 [-6, 0, 0],
                 0.044,
             )
+            mark(0.46)
     if "bow" in details:
         trim.cord(
             [[-13, 145, 1], [-8, 140, 11], [-3, 137, 13], [2, 144, 4]],
@@ -258,15 +283,20 @@ def tailor(body, brass, trim, recipe):
             "7b3c75",
             "Chest",
         )
+        mark(0.74)
         for sign in [-1, 1]:
             trim.bead([-3 + sign * 4, 137, 15], [4.4, 3.2, 2.2], "94448b", "Chest")
+            mark(0.74)
             trim.cord(
                 [[-3, 136, 15], [-4 + sign * 4, 127, 15], [-3 + sign * 6, 122, 13]],
                 [2.5, 2.5, 0.24],
                 "863975",
                 "Chest",
             )
+            mark(0.74, "Bow.L" if sign > 0 else "Bow.R")
         trim.bead([-3, 137, 17], [2.5] * 3, "ac629b", "Chest")
+        mark(0.74)
+    return tags
 
 
 def bib(trim, coat, width):
@@ -301,7 +331,7 @@ def bib(trim, coat, width):
     )
 
 
-def chair(trim, cloth):
+def chair(trim, cloth, tags):
     # Fixed seat in model space. The rig's hips move down to meet it.
     def bar(path, r, color=hide, n=7):
         trim.cord(path, r, color, "Root", n)
@@ -324,6 +354,7 @@ def chair(trim, cloth):
     for x in [-10, 0, 10]:
         trim.bead([x, 67, -15.6], [1.35] * 3, gold, "Root")
     trim.bead([0, 60, 1], [18, 14, 14], cloth, "Root", 16)
+    tags["fabric"][len(trim.parts) - 1] = 0.61
     for s in [-1, 1]:
         x = s * 10
         bar(
@@ -342,17 +373,23 @@ def chair(trim, cloth):
             cloth,
             14,
         )
+        tags["fabric"][len(trim.parts) - 1] = 0.61
         bar([[x, 26, 43], [x, 22, 43], [x, 11, 44]], [7.6, 7, 6.2], hide, 12)
         trim.bead([x, 11, 49], [7, 5.9, 13], hide, "Root", 12)
         trim.bead([x, 6.5, 49], [7.5, 2, 13.5], "30212b", "Root", 12)
         bar([[x, 19, 43], [x, 18, 43]], [7.7, 7.7], gold, 14)
         for y in [12, 14, 16]:
             bar([[x - 5, y, 49], [x, y + 0.9, 51], [x + 5, y, 49]], 0.43, gold, 5)
+        side = ".L" if s > 0 else ".R"
+        start = len(trim.parts)
         wheel(s * 30, 34, 0, 34)
         trim.loop(
             [s * 33, 34, 0], [28] * 2, 1.33, "d99647", "Root", axis=0, steps=32, n=7
         )
+        tags["wheels"]["rear" + side] = list(range(start, len(trim.parts)))
+        start = len(trim.parts)
         wheel(s * 22, 10, 36, 10)
+        tags["wheels"]["front" + side] = list(range(start, len(trim.parts)))
         bar(
             [
                 [s * 22, 10, 36],
