@@ -85,11 +85,34 @@ function skull(ctx, r, s, p) {
   ink(ctx, outline, wash, dark, 2);
   ctx.save();
   ctx.clip(outline);
-  ink(
-    ctx,
-    "M-130 -145H118L112 -34L84 -87L92 -68Q47 -105 -7 -88L12 -91L-69 -63L-85 23L-72 5Q-78 58 -52 88L-62 82L12 172L-113 177Z",
-    "#481b3936",
-  );
+  if (r.hair === "tonsure") {
+    ink(
+      ctx,
+      "M-116 -30Q-89 -8 -83 29L-72 11Q-76 56 -52 88L-62 82L12 172L-113 177Z",
+      "#481b3936",
+    );
+    cubic(
+      ctx,
+      p.rim,
+      [13, -149, 0],
+      [54, -144, 4],
+      [77, -124, 4.2],
+      [94, -86, 0],
+    );
+    cubic(
+      ctx,
+      p.rim,
+      [38, -126, 0],
+      [43, -127, 2.4],
+      [52, -122, 1.5],
+      [53, -118, 0],
+    );
+  } else
+    ink(
+      ctx,
+      "M-130 -145H118L112 -34L84 -87L92 -68Q47 -105 -7 -88L12 -91L-69 -63L-85 23L-72 5Q-78 58 -52 88L-62 82L12 172L-113 177Z",
+      "#481b3936",
+    );
   cubic(ctx, p.rim, [99, -28, 0], [107, 6, 3], [101, 68, 5], [80, 102, 0]);
   if (r.age === "old") {
     ctx.save();
@@ -110,15 +133,27 @@ function irisLight(ctx, fire, p, glow, d) {
   ctx.save();
   ctx.clip(arc);
   const light = "#" + blend("b2d2ff", "ffefac", glow);
-  cubic(ctx, light, [-10,1,0],[-7,17,2.4],[7,17,1.7],[10,1,0]);
-  for(let i=1; i<=6; i++){
-    const a = (i * Math.PI*2 - 0.7)/14;
-    const x = 10.1*Math.cos(a), y = 14.5*Math.sin(a);
-    cubic(ctx,light,[0.48*x,0.48*y,0],[0.86*x,0.86*y,1.8],[x,y,2],[x*1.04,y*1.04,0]);
+  cubic(ctx, light, [-10, 1, 0], [-7, 17, 2.4], [7, 17, 1.7], [10, 1, 0]);
+  for (let i = 1; i <= 6; i++) {
+    const a = (i * Math.PI * 2 - 0.7) / 14;
+    const x = 10.1 * Math.cos(a),
+      y = 14.5 * Math.sin(a);
+    cubic(
+      ctx,
+      light,
+      [0.48 * x, 0.48 * y, 0],
+      [0.86 * x, 0.86 * y, 1.8],
+      [x, y, 2],
+      [x * 1.04, y * 1.04, 0],
+    );
   }
   ctx.restore();
-  ink(ctx, "M-10 -6Q-7 -13 0 -13Q9 -12 10 -4L3 -6L5 -3Q-2 -6 -10 -6", "#818bc94a");
-  ellipse(ctx, -d * 3, 11, 1.5, 1.2, p.rim);
+  ink(
+    ctx,
+    "M-10 -6Q-7 -13 0 -13Q9 -12 10 -4L3 -6L5 -3Q-2 -6 -10 -6",
+    "#818bc94a",
+  );
+  ellipse(ctx, -d * 5, 9, 1.5, 1.2, p.rim);
 }
 
 function iris(ctx, r, s, p, d, opening, clouded) {
@@ -140,11 +175,11 @@ function iris(ctx, r, s, p, d, opening, clouded) {
   if (!clouded) {
     irisLight(ctx, fire, p, s.glow, d);
     ellipse(ctx, 0, -1, 5.25, 10.6, base);
-    const pupil=ctx.createLinearGradient(-2,-11,1,-1);
-    pupil.addColorStop(0,"#170a17");
-    pupil.addColorStop(0.35,"#383057");
-    pupil.addColorStop(0.62,"#383057");
-    pupil.addColorStop(1,"#170a17");
+    const pupil = ctx.createLinearGradient(-2, -11, 1, -1);
+    pupil.addColorStop(0, "#170a17");
+    pupil.addColorStop(0.35, "#383057");
+    pupil.addColorStop(0.62, "#383057");
+    pupil.addColorStop(1, "#170a17");
     ellipse(ctx, -1, -2, 3.6, 8.5, pupil);
     cubic(ctx, p.rim, [-9, 2, 0], [-8, 12, 1.8], [-5, 14, 3], [1, 13, 0]);
     ellipse(ctx, 3, 10, 1.8, 2.3, p.rim);
@@ -153,9 +188,9 @@ function iris(ctx, r, s, p, d, opening, clouded) {
     ellipse(ctx, 0, 0, 5.3, 9.7, "#eef5ff44");
     cubic(ctx, "#f9fdff", [-11, 1, 0], [-4, 4, 1.8], [3, 3, 2], [9, 0, 0]);
   }
-  const gleam=ctx.createLinearGradient(0,-8,0,-2);
-  gleam.addColorStop(0,"#fff");
-  gleam.addColorStop(1,p.rim);
+  const gleam = ctx.createLinearGradient(0, -8, 0, -2);
+  gleam.addColorStop(0, "#fff");
+  gleam.addColorStop(1, p.rim);
   ellipse(ctx, -d * 5, -5, 2.5 + 0.8 * s.glow, 3.4, gleam);
   ellipse(ctx, d * 7, 1, 1.3, 1.5, "#fff7e6");
   ctx.restore();
@@ -172,6 +207,21 @@ function brow(ctx, r, s, p) {
   ctx.save();
   ctx.translate(0, -31 + s.blink * 2 - s.smile * 2 + (0.5 - s.look) * 5);
   const end = 2 + tip;
+  if (r.details.includes("heavybrow")) {
+    ink(
+      ctx,
+      "M-35 1Q-29 -10 -14 -13L-19 -17Q-9 -17 5 -12L-1 -17Q21 -14 28 4L30 -3Q34 8 25 15Q12 4 -2 4L2 8Q-21 -4 -35 1Z",
+      p.hair,
+      p.root,
+      1.2,
+    );
+    cubic(ctx, p.sheen, [-33, -5, 0], [-12, -21, 5], [13, -12, 7], [27, 5, 0]);
+    cubic(ctx, p.root, [-14, -9, 0], [5, -12, 2], [16, 1, 2], [24, 11, 0]);
+    cubic(ctx, p.rim, [-34, 0, 0], [-12, -10, 2], [11, -3, 3], [18, 2, 0]);
+    cubic(ctx, p.fold, [26, -17, 0], [30, -14, 2], [36, -4, 1], [32, 3, 0]);
+    ctx.restore();
+    return;
+  }
   cubic(
     ctx,
     p.root,
@@ -254,14 +304,14 @@ function eye(ctx, r, s, p, placement) {
     ink(ctx, shadow, null, "#3b18384a", 12);
     ctx.restore();
   }
-  const lash=ctx.createLinearGradient(-27,0,26,0);
-  lash.addColorStop(0,"#341720");
-  lash.addColorStop(0.55,"#110915");
-  lash.addColorStop(1,"#30131e");
-  const water=ctx.createLinearGradient(-26,0,26,0);
-  water.addColorStop(0,"#572023");
-  water.addColorStop(0.56, "#" + blend("915469","a85440",s.glow));
-  water.addColorStop(1,"#572023");
+  const lash = ctx.createLinearGradient(-27, 0, 26, 0);
+  lash.addColorStop(0, "#341720");
+  lash.addColorStop(0.55, "#110915");
+  lash.addColorStop(1, "#30131e");
+  const water = ctx.createLinearGradient(-26, 0, 26, 0);
+  water.addColorStop(0, "#572023");
+  water.addColorStop(0.56, "#" + blend("915469", "a85440", s.glow));
+  water.addColorStop(1, "#572023");
   const wing = r.eyeShape === "winged" ? 9 : 0;
   const thick = age ? 0.78 : 1;
   cubic(
@@ -388,7 +438,18 @@ function nose(ctx, r, s, p) {
   const profile = Math.abs(s.yaw);
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(width, 1);
+  const broad = r.details.includes("broadnose");
+  ctx.scale(width * (broad ? 1.19 : 1), 1);
+  if (broad) {
+    ink(
+      ctx,
+      "M-18 -4Q-19 -9 -5 -14Q6 -21 14 -5L20 -2Q17 5 9 4Q0 13 -8 6Q-20 6 -18 -4Z",
+      p.lip + "59",
+    );
+    cubic(ctx, p.fold, [-18, -3, 0], [-17, -9, 2], [-10, -7, 1], [-8, -11, 0]);
+    cubic(ctx, p.fold, [-8, 3, 0], [-6, 12, 2], [5, 10, 2], [6, 3, 0]);
+    cubic(ctx, p.rim, [-6, -12, 0], [-2, -16, 3], [8, -14, 4], [9, -7, 0]);
+  }
   const shadow = new Path2D();
   shadow.moveTo(-7 - 15 * s.yaw, -44 * bridge);
   shadow.quadraticCurveTo(-6 - 10 * s.yaw, -19, -13 - 6 * s.yaw, -3);
@@ -449,7 +510,9 @@ function nose(ctx, r, s, p) {
 }
 
 function lips(ctx, r, s, p) {
-  const size = r.face[3];
+  const size =
+    r.face[3] *
+    (r.details.includes("broadnose") && r.mouthShape === "wide" ? 1.11 : 1);
   const x = 52 * s.yaw;
   const full = r.mouthShape === "full";
   const bow = r.mouthShape === "bow";
@@ -477,16 +540,38 @@ function lips(ctx, r, s, p) {
     left,
     -up,
   );
-  ink(ctx, border, p.lip + (full || bow ? "b0" : "69"));
+  const paint = ctx.createLinearGradient(0, top - 6, 0, bottom + 6);
+  const upper = blend(p.lip.slice(1), "962d43", 0.28);
+  const lower = blend(p.lip.slice(1), p.rim.slice(1), 0.18 + 0.12 * s.glow);
+  const alpha = full || bow ? "cb" : "91";
+  paint.addColorStop(0, "#" + upper + alpha);
+  paint.addColorStop(0.46, "#" + upper + alpha);
+  paint.addColorStop(0.6, p.lip + alpha);
+  paint.addColorStop(1, "#" + lower + alpha);
+  ink(ctx, border, paint);
   const mouth = new Path2D();
   mouth.moveTo(left, -up);
   mouth.bezierCurveTo(-16, top + 1, 11, top + 1, right, -up);
   mouth.bezierCurveTo(12, bottom + 1, -16, bottom + 1, left, -up);
   if (part > 0) {
-    ink(ctx, mouth, "#521e30", dark, 1.15);
+    const shade = ctx.createRadialGradient(
+      0,
+      bottom,
+      0,
+      0,
+      bottom,
+      Math.max(1, part),
+    );
+    shade.addColorStop(0, "#802731");
+    shade.addColorStop(1, "#2c131b");
+    ink(ctx, mouth, shade, dark, 1.15);
     ctx.save();
     ctx.clip(mouth);
-    ink(ctx, "M-24 -15Q-18 3 -13 0L14 0Q21 0 24 -16Z", "#fff1d9");
+    const teeth = ctx.createLinearGradient(-21, 0, 21, 0);
+    teeth.addColorStop(0, "#b77765");
+    teeth.addColorStop(0.5, "#" + blend("d7c5c9", "ffe5cf", s.glow));
+    teeth.addColorStop(1, "#b77765");
+    ink(ctx, "M-24 -15Q-18 3 -13 0L14 0Q21 0 24 -16Z", teeth);
     ellipse(ctx, 1, 15, 18, 9.6, "#d87168");
     ctx.restore();
   }
@@ -580,9 +665,122 @@ function cheeks(ctx, r, s, p, eyes) {
   }
 }
 
+function ringlet(ctx, p, x, y, w, h, tilt) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(tilt);
+  ctx.scale(w / 24, h / 42);
+  ink(
+    ctx,
+    "M-6 -18C-19 -10 -16 14 -6 19Q2 25 9 17C20 6 4 -5 9 -15L4 -10L1 -19Q-4 -9 -6 -18Z",
+    p.root,
+  );
+  ink(
+    ctx,
+    "M-6 -23C-15 -13 -14 -3 -12 6Q-9 18 4 19Q-6 14 -3 9Q2 3 7 9Q3 0 -3 -1Q5 -6 9 2L6 -8L8 -15Q2 -9 -3 -16Z",
+    p.hair,
+  );
+  ink(
+    ctx,
+    "M-9 1Q-4 -6 3 0L0 -7L5 -3Q-2 -15 -9 -6ZM-9 5Q-7 13 0 16L-4 11L-3 7L-7 4Z",
+    p.sheen,
+  );
+  cubic(ctx, p.root, [-11, 16, 0], [-16, 4, 1.3], [-6, -7, 1.8], [5, 0, 0]);
+  cubic(ctx, p.sheen, [4, 14, 0], [14, 9, 2], [4, 3, 1.7], [0, 8, 0]);
+  ctx.restore();
+}
+
+function curlyBeard(ctx, r, s, p) {
+  const pivot = 48 * s.yaw;
+  const sway = 1.7 * Math.sin(s.time * 2.3);
+  const drop = s.talk * 5;
+  for (const d of sides) {
+    ctx.save();
+    ctx.translate(pivot, 0);
+    ctx.scale(d * (1 - 0.47 * d * s.yaw), 1);
+    const mass = new Path2D();
+    mass.moveTo(-1, 111 + drop);
+    mass.quadraticCurveTo(29, 110 + drop, 34, 91);
+    mass.bezierCurveTo(51, 75, 87, 74, 95, 33);
+    mass.bezierCurveTo(116, 108, 65, 183, -5, 188 + drop);
+    mass.lineTo(-1, 111 + drop);
+    ink(ctx, mass, p.root);
+    ringlet(ctx, p, 83, 102, 36, 56, 0.36);
+    ringlet(ctx, p, 72, 134, 34, 51, 0.05);
+    ringlet(ctx, p, 53, 160, 36, 56, 0.23);
+    ringlet(ctx, p, 28, 169, 35, 58, 0.51);
+    for (let index = 8; index >= 0; index--) {
+      const t = (index + 0.5) / 9;
+      const phase = 3.7 * index + d;
+      const wave = Math.cos(phase);
+      const x = 96 * Math.sin(1.37 * t) * (0.85 + 0.15 * r.face[2]);
+      const y = 115 - 62 * t * t + drop;
+      const dx = x * 0.76 + d * (sway - pivot * 0.14);
+      const dy = y + 60 - 12 * t + 6 * wave;
+      const w = 26 + 5 * Math.sin(phase);
+      cubic(
+        ctx,
+        p.root,
+        [x, y, 19],
+        [x + 6 * wave, y + 22, w + 10],
+        [dx - 8 * wave, dy - 21, w + 14],
+        [dx, dy + 7, 16],
+      );
+      cubic(
+        ctx,
+        p.hair,
+        [x, y, 11],
+        [x + 7 * wave, y + 20, w - 1],
+        [dx - 9 * wave, dy - 21, w + 1],
+        [dx, dy, 13],
+      );
+      cubic(
+        ctx,
+        p.sheen,
+        [x, y + 3, 0],
+        [x + 7 * wave, y + 18, 5],
+        [dx - 9 * wave, dy - 21, 4],
+        [dx, dy, 0],
+      );
+      ringlet(ctx, p, dx + 3, dy, w + 4, 50 + 7 * wave, 0.26 + 0.44 * wave);
+      ringlet(ctx, p, x * 0.91, y + 26, w, 43, 0.3 - 0.36 * wave);
+      if (index > 3) ringlet(ctx, p, x - 3, y + 4, w * 0.85, 32, 0.46);
+    }
+    ctx.restore();
+  }
+  ringlet(ctx, p, pivot * 0.88 + sway, 183 + drop, 28, 42, -0.27);
+  ringlet(ctx, p, pivot, 141 + drop, 27, 51, 0.32);
+  cubic(
+    ctx,
+    p.sheen,
+    [pivot - 19, 116, 0],
+    [pivot - 13, 111, 2.1],
+    [pivot + 6, 118, 5],
+    [pivot + 18, 114, 0],
+  );
+  for (const d of sides) {
+    ctx.save();
+    ctx.translate(52 * s.yaw, 72);
+    ctx.scale(d * (1 - 0.33 * d * s.yaw), 1);
+    ink(
+      ctx,
+      "M0 2Q19 -12 42 12Q60 32 73 16C72 32 48 34 41 25L45 31Q31 26 23 14Q1 15 0 2Z",
+      p.hair,
+      p.root,
+      1.5,
+    );
+    cubic(ctx, p.root, [1, 2, 0], [21, -4, 2], [34, 32, 4], [65, 25, 0]);
+    cubic(ctx, p.sheen, [7, 0, 0], [35, -3, 6], [39, 27, 5], [64, 22, 0]);
+    cubic(ctx, p.sheen, [31, 7, 0], [47, 12, 2], [54, 34, 2.5], [77, 11, 0]);
+    cubic(ctx, p.root, [3, 9, 0], [24, 12, 2], [36, 20, 1], [43, 35, 0]);
+    ctx.restore();
+  }
+}
+
 function beard(ctx, r, s, p) {
   const style = r.details.find((v) => v.endsWith("beard"));
   if (!style) return;
+  if (style === "curlybeard") return curlyBeard(ctx, r, s, p);
   const extra = { shortbeard: 0, beard: 22, longbeard: 58 }[style];
   const length = 165 + extra + s.talk * 3;
   const bulk = r.face[2];
