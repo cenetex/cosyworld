@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { characterSheet } from "../v2/card-game/character-sheet.mjs";
 import { createWorld, encodeSave, play } from "../v2/card-game/world.mjs";
 import { minorChart } from "../v2/card-game/world/minor-chart.mjs";
+import { minorProgress } from "../v2/card-game/minor-arcana.mjs";
+import { LEVEL_CAP, tiers } from "../v2/card-game/level-tiers.mjs";
 import { playMinor } from "../v2/card-game/world/minor-quests.mjs";
 import { talkContext } from "../v2/card-game/world/aftermath.mjs";
 import { act, legal, reload } from "./helpers/play.mjs";
@@ -18,6 +20,8 @@ describe("a traveler's Minor Arcana chart", () => {
 
   it("records the conversation played, never its preview or the unchosen alternative", () => {
     const s = appeal(3, true, 3, true), prior = encodeSave(s);
+    expect(characterSheet(s).minorLevels["two-of-bells"].copies).toBe(1);
+    expect(characterSheet(s).minorLevels["eight-of-bells"].copies).toBe(2);
     for (const id of [electra, orestes]) {
       const a = legal(s, talk(id));
       const card = playMinor(s, "vale", a, talkContext(s, "vale", id));
@@ -37,6 +41,7 @@ describe("a traveler's Minor Arcana chart", () => {
 
   it("backfills witnessed journal entries on older saves and keeps them after the source is gone", () => {
     const s = appeal(3, true, 3, true);
+    delete s.actors.vale.minorCounts;
     delete s.actors.vale.minorChart;
     const old = reload(s);
     expect(characterSheet(old).minors["two-of-bells"]).toBe(6);
@@ -44,6 +49,50 @@ describe("a traveler's Minor Arcana chart", () => {
     const after = act(old, talk(electra));
     delete after.actors.vale.arcMemory;
     expect(characterSheet(reload(after)).minors["two-of-bells"]).toBe(6);
+    expect(characterSheet(after).minorLevels["two-of-bells"].copies).toBe(1);
+  });
+
+  it("spends one discovery then successive odd primes per level through Mythic", () => {
+    const costs = [1, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73];
+    let total = 0;
+    for (let n = 0; n < LEVEL_CAP; n++) {
+      total += costs[n];
+      expect(minorProgress(total - 1)).toMatchObject({ level: n, progress: costs[n] - 1, needed: costs[n] });
+      expect(minorProgress(total)).toMatchObject({
+        level: n + 1, progress: 0, tier: tiers.findLast(t => t.minLevel <= n + 1),
+      });
+    }
+    expect(minorProgress(total + 1)).toMatchObject({ level: LEVEL_CAP, needed: 0, tier: { label: "Mythic" } });
+  });
+
+  it("levels the card played across reloads without leveling other cards or the traveler", () => {
+    let s = createWorld({ seed: 7, opening: false });
+    for (let turn = 1; turn <= 10; turn++) {
+      s = act(s, { kind: "move", target: turn % 2 ? "behind-station" : "station" });
+      if (turn === 2) {
+        expect(s.actors.vale.minorCounts).toBeUndefined();
+        s = reload(s);
+      }
+      if (turn === 5) {
+        expect(characterSheet(s).minorLevels["six-of-moths"]).toMatchObject({ copies: 4, level: 2, progress: 0, needed: 5 });
+        s = reload(s);
+      }
+    }
+    const before = encodeSave(s);
+    const sheet = characterSheet(s);
+    expect(sheet.minors["six-of-moths"]).toBe(2);
+    expect(sheet.minorLevels["six-of-moths"]).toMatchObject({ copies: 9, level: 3, progress: 0, needed: 7 });
+    expect(sheet.minorLevels["ace-of-moths"].copies).toBe(1);
+    expect(characterSheet(s).minorLevels).toEqual(sheet.minorLevels);
+    expect(encodeSave(s)).toBe(before);
+  });
+
+  it("rejects repeat counts without enough turns or a matching discovery", () => {
+    const s = appeal(3, true, 3, true);
+    for (const counts of [null, [], { bogus: 2 }, { "two-of-bells": 4 }, { "ace-of-scarves": 1.5 }]) {
+      s.actors.vale.minorCounts = counts;
+      expect(() => encodeSave(s)).toThrow(expect.objectContaining({ check: "actor:vale:minor-chart" }));
+    }
   });
 
   it("distinguishes a return to the scene of a choice from a detour and an uneventful retrace", () => {

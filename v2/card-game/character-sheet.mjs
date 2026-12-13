@@ -1,5 +1,5 @@
 import { STARTER, currentActor, carried, nameOf, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, tarotCardLevel, unlockedOf, homeOf } from "./rules.mjs";
-import { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, minorCard, minorChart, arcMemories, foolInscription, grievanceMemories, levelQuest, memoryMinor, receiptMinor } from "./rules.mjs";
+import { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, minorCard, minorChart, minorProgress, arcMemories, foolInscription, grievanceMemories, levelQuest, memoryMinor, receiptMinor } from "./rules.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
 import { levelTier, romanLevel } from "./rarity.mjs";
@@ -16,6 +16,7 @@ const reading = minor => minor ? { minor: { title: minor.title, suit: minor.suit
 
 export function characterSheet(world, { known = () => false, withheldTarot, caption = (text) => text } = {}) {
   const actor = currentActor(world), person = world.actors[actor];
+  const minors = minorChart(world, actor);
   const level = levelOf(world, actor), record = recordOf(world, actor);
   const owned = new Set(unlockedOf(world, actor));
   const spread = new Map(record.spread.filter((slot, index) => index !== withheldTarot && !(slot.dream && (slot.face === "down" || slot.face === "locked"))).map((slot) => [slot.card, slot]));
@@ -78,7 +79,8 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
     visited: new Set((person.visited || []).filter(known)).size,
     items: carried(world, actor).map((id) => label(id, "An unrevealed item")),
     total: slots.length,
-    cards, slots, journal, completed, minors: minorChart(world, actor),
+    cards, slots, journal, completed, minors,
+    minorLevels: Object.fromEntries(Object.keys(minors).map(id => [id, minorProgress(person.minorCounts?.[id] ?? 1)])),
     progress: withheldTarot === undefined && choiceCount > 1
       ? `Choose 1 of ${choiceCount} tarot cards — the others return to the deck`
       : withheldTarot === undefined && record.need.length
@@ -145,7 +147,7 @@ function journalSection(sheet) {
   return journal;
 }
 
-function minorCollection(minors, reading) {
+function minorCollection({ minors, minorLevels }, reading) {
   const section = element("section", "sheet-section sheet-minors");
   section.setAttribute("aria-label", "The Minor Arcana");
   const heading = element("div", "sheet-heading");
@@ -176,17 +178,31 @@ function minorCollection(minors, reading) {
         continue;
       }
       const tile = element("button", "minor-title");
+      const { level, tier, progress, needed, copies } = minorLevels[card.id];
+      const grade = `Level ${romanLevel(level)} · ${tier.label}`;
+      const next = needed ? `${progress} / ${needed} to Level ${romanLevel(level + 1)}` : "Max level";
       tile.type = "button";
       tile.dataset.suit = label.dataset.suit;
+      tile.dataset.tier = tier.id;
+      tile.style.setProperty("--tier-color", tier.color);
       tile.setAttribute("aria-label", card.title);
+      tile.setAttribute("aria-description", `${grade}. ${next}.`);
+      tile.append(element("span", "minor-level", String(level)));
       tile.setAttribute("aria-pressed", "false");
       tile.dataset.minor = card.id;
       tile.onclick = (event) => {
         selected?.setAttribute("aria-pressed", "false");
         selected = tile;
         tile.setAttribute("aria-pressed", "true");
-        detail.replaceChildren(minorTitle(card), element("span", "sheet-count", `${card.beat} · Turn ${turn}`),
-          element("p", "", card.prompt));
+        const meter = element("progress", "minor-meter");
+        meter.max = needed || 1;
+        meter.value = needed ? progress : 1;
+        meter.setAttribute("aria-label", next);
+        detail.style.setProperty("--tier-color", tier.color);
+        detail.replaceChildren(minorTitle(card), element("span", "minor-grade", grade),
+          meter, element("span", "sheet-count", next), element("p", "", card.prompt),
+          element("span", "sheet-count", `${card.beat} · First seen on turn ${turn}`),
+          element("span", "sheet-count", `${copies} collected`));
         if (event) detail.scrollIntoView({ block: "nearest" });
       };
       cell.append(tile);
@@ -325,7 +341,7 @@ export function renderCharacterSheet(box, sheet, { questArt, landscape, persona,
   if (persona) profile.append(persona);
   profile.append(facts, items);
   story.append(quests, journalSection(sheet));
-  root.append(profile, story, dreams, memories, tarot, minorCollection(sheet.minors, reading));
+  root.append(profile, story, dreams, memories, tarot, minorCollection(sheet, reading));
   for (const summary of root.querySelectorAll("details > summary"))
     if (opened.has(summary.textContent)) summary.parentElement.open = true;
   box.replaceChildren(root);

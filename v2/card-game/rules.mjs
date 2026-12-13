@@ -295,7 +295,7 @@ export { hasResidentTrust } from "./world/assist-offers.mjs";
 export { assistOffers, assistOffer, levelQuest } from "./world/level-quest.mjs";
 export { arcMemories } from "./world/arc-memory.mjs";
 export { grievanceMemories } from "./world/grievance-response.mjs";
-export { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, minorCard } from "./minor-arcana.mjs";
+export { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, minorCard, minorProgress } from "./minor-arcana.mjs";
 export { minorChart } from "./world/minor-chart.mjs";
 export { questMinor, memoryMinor, receiptMinor, playMinor } from "./world/minor-quests.mjs";
 export { talkContext } from "./world/aftermath.mjs";

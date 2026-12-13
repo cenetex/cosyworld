@@ -11,28 +11,31 @@ import { minorForWant } from "./minor-want.mjs";
 const ids = new Set(MINOR_ARCANA.map(card => card.id));
 
 export function validMinorChart(s, actor) {
-  const chart = s.actors[actor].minorChart;
+  const { minorChart: chart, minorCounts: counts = {} } = s.actors[actor];
   return Boolean(humanAvatar(actor) && chart && typeof chart === "object" && !Array.isArray(chart) &&
     Object.entries(chart).every(([id, turn]) =>
-      ids.has(id) && Number.isSafeInteger(turn) && turn > 0 && turn <= s.turn));
+      ids.has(id) && Number.isSafeInteger(turn) && turn > 0 && turn <= s.turn) &&
+    counts && typeof counts === "object" && !Array.isArray(counts) &&
+    Object.entries(counts).every(([id, count]) => Object.hasOwn(chart, id) &&
+      Number.isSafeInteger(count) && count >= 2 && count <= s.turn - chart[id] + 1));
 }
 
 function mark(chart, card, turn) {
   if (card && turn > 0 && (chart[card.id] ?? Infinity) > turn) chart[card.id] = turn;
 }
 
-function addEvidence(s, actor, chart) {
+function addEvidence(s, actor, collect) {
   const a = s.actors[actor];
   for (const arc of [a.lastArc, a.levelQuest]) {
-    for (const receipt of arc?.receipts ?? []) mark(chart, receiptMinor(receipt), receipt.turn);
+    for (const receipt of arc?.receipts ?? []) collect(receiptMinor(receipt), receipt.turn);
   }
   for (const memory of [...(a.arcMemory ?? []), ...grievanceMemories(s, actor)])
-    mark(chart, memoryMinor(s, actor, memory), memory.turn);
+    collect(memoryMinor(s, actor, memory), memory.turn);
 }
 
 export function minorChart(s, actor = currentActor(s)) {
   const chart = { ...s.actors[actor].minorChart };
-  addEvidence(s, actor, chart);
+  addEvidence(s, actor, (card, turn) => mark(chart, card, turn));
   return chart;
 }
 
@@ -47,7 +50,7 @@ function linkedCard(before, actor, event, chart, shared) {
   const walks = plays.filter(moving), last = walks.at(-1);
   const talks = plays.filter(e => e.verb === "talk" && e.locationId === here);
   const contacts = new Set(talks.map(e => e.targetId));
-  const first = (...cards) => cards.find(card => card && !Object.hasOwn(chart, card.id));
+  const first = (...cards) => cards.find(card => card && !Object.hasOwn(chart, card.id)) ?? cards.find(Boolean);
   const moth = rank => minorCard("Moth", rank), scarf = rank => minorCard("Scarf", rank);
   const lamp = rank => minorCard("Lamp", rank), bell = rank => minorCard("Bell", rank);
   const afterChoice = e => e.turn === chart["two-of-bells"] && e.verb === "give";
@@ -102,6 +105,11 @@ export function recordMinors(before, s, actor, action) {
     const a = s.actors[id];
     if (!a || (id !== actor && !controlledByHuman(s, id))) continue;
     const chart = a.minorChart ?? minorChart(before, id);
+    const earned = new Set();
+    const collect = (card, turn) => {
+      if (card && turn === s.turn) earned.add(card.id);
+      mark(chart, card, turn);
+    };
     if (actor === id && !before.actors[id].sleeping) {
       const event = s.log.find(e => e.turn === s.turn && e.actorId === actor &&
         e.kind === "action" && e.verb === action.kind && !e.generated);
@@ -110,14 +118,19 @@ export function recordMinors(before, s, actor, action) {
         const played = playMinor(before, id, action, context);
         const sharing = action.kind === "drop" && played === minorCard("Lamp", "Three");
         if (!played || chart[played.id] !== undefined || sharing)
-          mark(chart, linkedCard(before, id, event, chart, sharing), s.turn);
-        mark(chart, played, s.turn);
+          collect(linkedCard(before, id, event, chart, sharing), s.turn);
+        collect(played, s.turn);
       }
     }
     const old = before.actors[id].levelQuest;
     if (old?.phase === "personal" && old.personal && a.levelQuest?.metRevision === s.revision)
-      mark(chart, minorForWant(old.personal.want, { phase: "personal" }), s.turn);
-    addEvidence(s, id, chart);
+      collect(minorForWant(old.personal.want, { phase: "personal" }), s.turn);
+    addEvidence(s, id, collect);
+    for (const key of earned) {
+      if (chart[key] === s.turn) continue;
+      const counts = a.minorCounts ??= {};
+      counts[key] = (counts[key] ?? 1) + 1;
+    }
     if (Object.keys(chart).length) a.minorChart = chart;
   }
 }

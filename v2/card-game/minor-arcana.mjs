@@ -1,3 +1,17 @@
+import { LEVEL_CAP, levelTier } from "./level-tiers.mjs";
+
+const costs = [1, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73];
+
+export function minorProgress(copies) {
+  let level = 0, progress = copies;
+  while (level < LEVEL_CAP && progress >= costs[level]) {
+    progress -= costs[level];
+    level++;
+  }
+  const needed = costs[level] ?? 0;
+  return { copies, level, tier: levelTier(level), progress: needed ? progress : 0, needed };
+}
+
 const suits = {
   Moth: { plural: "Moths", reason: "Travel & discovery" },
   Lamp: { plural: "Lamps", reason: "Objects & care" },
