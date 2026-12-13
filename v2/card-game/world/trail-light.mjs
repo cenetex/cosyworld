@@ -43,8 +43,8 @@ export function unlitPath(world, place) {
   return exposed.has(place);
 }
 
-export const lampNeeded = (world, place) =>
-  place === "attic" || place === "pond" || (isNight(world) && unlitPath(world, place));
+export const lampNeeded = (world, place) => place === "attic" ||
+  (place === "pond" ? !placeLightSource(world, place) : isNight(world) && unlitPath(world, place));
 
 export const pathIsLit = (world, place) => !lampNeeded(world, place) ||
   (world.items.lamp.lit && world.items.cloth?.holder !== "lamp" && itemPlace(world, "lamp") === place);
