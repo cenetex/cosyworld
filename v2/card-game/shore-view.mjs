@@ -159,9 +159,7 @@ export function createShoreView({
         h = base.naturalHeight;
       let surface = base;
       if (ship) {
-        surface = document.createElement("canvas");
-        surface.width = w;
-        surface.height = h;
+        surface = new OffscreenCanvas(w, h);
         const brush = surface.getContext("2d");
         brush.drawImage(base, 0, 0, w, h);
         brush.drawImage(ship, 0, 0, w, h);
@@ -320,7 +318,11 @@ export function createShoreView({
   function refresh() {
     if (!input) return;
     const { id, painting, depth, world, actors, traveler, night, lamp } = input;
-    if (!enabled || !shorePlace(input)) {
+    if (
+      !enabled ||
+      !shorePlace(input) ||
+      (input.overlay && typeof OffscreenCanvas !== "function")
+    ) {
       stop();
       renderDepth(stage, backdrop, depth, painting);
       return;
