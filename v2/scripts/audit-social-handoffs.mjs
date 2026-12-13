@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
+import { cpus } from "node:os";
 import { pathToFileURL } from "node:url";
+import { Worker, isMainThread, workerData, parentPort } from "node:worker_threads";
 import { legalActions } from "../card-game/world.mjs";
 import { expects } from "../card-game/world/social.mjs";
 import { HORIZONS } from "../card-game/world/social-v7.mjs";
@@ -53,14 +55,29 @@ function summarizeReplays(groups, choose) {
   return { wins, ties, losses, gained, lost, delta: Number(delta.toFixed(2)), t1: done(0), t8: done(1), t32: done(2), refusals: h(2, "refusals"), usefulDeals: h(2, "usefulDeals"), reversals: h(2, "reversals") };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const cases = crowdCases("holdout");
-  const markets = Object.fromEntries(Object.entries(v8Policies).map(([name, hook]) => {
-    const rows = cases.map((f) => playMarket(f, hook)), first = rows.flatMap((r) => r.first);
+if (!isMainThread && workerData?.auditV8) {
+  const cases = crowdCases("holdout"), { kind, name } = workerData;
+  if (kind === "market") {
+    const rows = cases.map((f) => playMarket(f, v8Policies[name])), first = rows.flatMap((r) => r.first);
     const totals = Object.fromEntries(Object.keys(rows[0]).slice(2).map((k) => [k, rows.reduce((s, r) => s + r[k], 0)]));
-    return [name, { completed: HORIZONS.map((t) => first.filter((n) => n && n <= t).length), possible: first.length, totals }];
+    parentPort.postMessage({ kind, name, value: { completed: HORIZONS.map((t) => first.filter((n) => n && n <= t).length), possible: first.length, totals } });
+  } else parentPort.postMessage({ kind, name, value: auditHandoffLegality(cases, v8Policies[name]) });
+} else if (isMainThread && process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const jobs = [...Object.keys(v8Policies).map((name) => ({ kind: "market", name })),
+    ...["rules", "v5Travel", "v7Neural", "v8Neural"].map((name) => ({ kind: "legality", name }))];
+  const limit = Math.min(cpus().length, jobs.length), results = [];
+  let cursor = 0;
+  await Promise.all(Array.from({ length: limit }, async () => {
+    while (cursor < jobs.length) {
+      const job = jobs[cursor++];
+      results.push(await new Promise((resolve, reject) => {
+        const w = new Worker(new URL(import.meta.url), { workerData: { auditV8: true, ...job } });
+        w.once("message", resolve).once("error", reject);
+      }));
+    }
   }));
-  const handoffLegality = Object.fromEntries(["rules", "v5Travel", "v7Neural", "v8Neural"].map((k) => [k, auditHandoffLegality(cases, v8Policies[k])]));
+  const markets = Object.fromEntries(Object.keys(v8Policies).map((k) => [k, results.find((r) => r.kind === "market" && r.name === k).value]));
+  const handoffLegality = Object.fromEntries(["rules", "v5Travel", "v7Neural", "v8Neural"].map((k) => [k, results.find((r) => r.kind === "legality" && r.name === k).value]));
   const out = { markets, handoffLegality };
   if (process.argv[2]) {
     const data = JSON.parse(readFileSync(process.argv[2], "utf8"));
