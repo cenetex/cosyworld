@@ -523,6 +523,8 @@ const files = [
   "stage-light.json",
   "trail-light.json",
   "stage-light-view.mjs",
+  "stage-light-cast.mjs",
+  "assets/staging/pond-reeds.webp",
   "stage-scenery.mjs",
   "coordinate-view.mjs",
   "coordinate-view.css",

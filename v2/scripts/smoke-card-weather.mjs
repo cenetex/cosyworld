@@ -395,6 +395,16 @@ try {
           Number(stage.style.getPropertyValue("--light-on")) > 0
         );
       }, kind);
+      await page.waitForFunction(() => {
+        const stage = document.querySelector("#stage");
+        const lit = stage.querySelector(".portrait[data-lit-edge] .portrait-body");
+        return lit && getComputedStyle(lit, "::after").maskImage.includes("url(") &&
+          getComputedStyle(stage.querySelector(".scene-shade"), "::after").backgroundImage.includes("image/svg");
+      });
+      await page.locator("#stage").evaluate(stage => stage.toggleAttribute("data-blind", true));
+      await page.waitForFunction(() => !document.querySelector("#stage [data-lit-edge]"));
+      await page.locator("#stage").evaluate(stage => stage.removeAttribute("data-blind"));
+      await page.waitForSelector("#stage [data-lit-edge]");
       let matched = await aligned();
       for (let i = 0; i < 30 && !matched; i++) {
         await page.waitForTimeout(100);

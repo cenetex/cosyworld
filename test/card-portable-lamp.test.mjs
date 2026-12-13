@@ -14,15 +14,23 @@ function stage({
   lit = "true",
   covered = "false",
   hidden = false,
+  blind = false,
+  placeCovered = "false",
   width = 20,
   visibility = "visible",
 } = {}) {
+  const attributes = new Set(blind ? ["data-blind"] : []);
   return {
+    dataset: { placeCovered },
+    hasAttribute: (name) => attributes.has(name),
+    toggleAttribute: (name, force) =>
+      force ? attributes.add(name) : attributes.delete(name),
     querySelector: (selector) => {
+      if (selector === "#backdrop") return null;
       expect(selector).toBe(".stage-figures");
       return { getBoundingClientRect: () => rect(10, 20, 400, 200) };
     },
-    querySelectorAll: () => [
+    querySelectorAll: (selector) => selector === "#cast > .portrait" ? [] : [
       {
         dataset: { lit, covered },
         visibility,
@@ -55,6 +63,8 @@ describe("portable lamp pool", () => {
     { lit: "false" },
     { covered: "true" },
     { hidden: true },
+    { blind: true },
+    { placeCovered: "true" },
     { width: 0 },
     { visibility: "hidden" },
   ])("does not disclose or light hidden/unlit props %j", (options) => {
@@ -99,7 +109,8 @@ it("moves a pool without cutting an active time-of-day ease", () => {
   const lamp = shown.querySelectorAll()[0];
   let x = 200;
   lamp.getBoundingClientRect = () => rect(x, 110, 20, 20);
-  shown.querySelectorAll = () => [lamp];
+  shown.querySelectorAll = (selector) =>
+    selector === '[data-item="lamp"]' ? [lamp] : [];
   const style = new Map();
   shown.style = { setProperty: (name, value) => style.set(name, value) };
   shown.dataset = {};

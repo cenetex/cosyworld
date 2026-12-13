@@ -37,7 +37,18 @@ export function tiltAim({ beta, gamma }) {
 
 export function depthMapFor(depth, source) {
   const painting = String(source || "").replace(/^\.\//, "");
-  return depth?.map && depth.painting === painting ? depth.map : null;
+  return depth?.map && depth.painting === painting ? depth.map : depth?.profiles?.[painting] ?? null;
+}
+
+export function depthAt({ floor, openings }, x, y) {
+  const near = clamp((y - floor) / (100 - floor), 0, 1);
+  let distance = 0;
+  for (const [left, top, right, bottom] of openings) {
+    const inside = Math.min(x - left, right - x, y - top, bottom - y);
+    const t = clamp((inside + 1.5) / 3, 0, 1);
+    distance = Math.max(distance, t * t * (3 - 2 * t));
+  }
+  return 0.48 + 0.5 * near - 0.4 * distance;
 }
 
 export function frameMeter(size = 120) {
