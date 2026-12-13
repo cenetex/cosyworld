@@ -18,7 +18,6 @@ it.each([[390, 844], [320, 568]])("separates three faces at %i × %i and clears 
     body: { dataset: {} }, querySelector: s => s === ".dialogue" ? dialogue : dock,
   });
   const stage = { ...element(box), dataset: {}, style: { setProperty() {} } };
-  // Two painted marks project off the left edge in reverse DOM order.
   const painting = element({ ...box, left: -height, width: height * 1.78 });
   const cast = { ...element(box), dataset: { shared: "false" }, addEventListener() {} };
   const show = createPreferredLocationsView(stage, painting, cast);

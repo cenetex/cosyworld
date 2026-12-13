@@ -41,9 +41,6 @@ export function createPreferredLocationsView(stage, art, cast) {
       : stageBox.bottom - 12;
     const ceiling = raised ? castBox.top : stageBox.top + 14;
     const room = Math.max(1, floor - ceiling);
-    // The phone crop can put multiple painted marks beyond the same edge.
-    // Keep their original order. At rest let shoulders leave the frame,
-    // keeping faces apart. Shared views and dialogue need the full figures.
     const group = closeUp && spots.size > 1 && stageBox.height > stageBox.width && !homePortrait;
     const lane = group ? stageBox.width / spots.size : 0;
     const cropped = group && !raised && dialogue?.hidden && cast.dataset.shared === "false" &&
@@ -62,8 +59,6 @@ export function createPreferredLocationsView(stage, art, cast) {
         continue;
       }
       const scale = fatePortraitScale(figure.dataset.avatar);
-      // A 2:3 portrait can fill one and a half lanes when fully framed.
-      // In close-up keep the lead larger and bring a held prop into view.
       let limit = group ? lane * 1.5 * 1.5 : Infinity;
       if (cropped) {
         const lead = figure.dataset.depth === "foreground";
@@ -110,7 +105,6 @@ export function createPreferredLocationsView(stage, art, cast) {
     if (group) {
       for (const [index, { point }] of placed.entries())
         point.left = stageBox.left - castBox.left + (index + 0.5) * lane;
-      // Leave room for an outstretched hand between faces.
       if (cropped && placed.length === 3) {
         const [left, middle, right] = placed;
         if (left.figure === reaching) middle.point.left += lane * 0.28;
