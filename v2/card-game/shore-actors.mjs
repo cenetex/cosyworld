@@ -1,0 +1,156 @@
+// One optional, transparent layer inside Vale's existing stage portrait.
+// The stage still owns the cast, gestures, timing of arrivals and visibility.
+const modelUrl = new URL("./assets/black-pond/vale.glb", import.meta.url);
+
+function visibleVale(stage, state) {
+  const actor = state?.actors.find(({ id }) => id === "vale");
+  if (!actor || !stage.contains(actor.figure) ||
+      stage.matches('[data-blind], [data-place-covered="true"], [data-combat], [data-sleep]') ||
+      !["listen", "speak", "walk"].includes(actor.pose)) return null;
+  const figure = actor.figure;
+  if (figure.matches('[aria-hidden="true"], [data-combat-art]') ||
+      figure.querySelector(".portrait-body > img[data-shade]")) return null;
+  // Items without a matching grip and covered Lamps keep the painted hand.
+  const item = figure.querySelector(".portrait-held-item");
+  if (item && (!actor.lamp || item.dataset.item !== "lamp" || item.dataset.covered === "true"))
+    return null;
+  return actor;
+}
+
+// A movement remains in the scene log until the next turn. Play its gait
+// once even when dialogue redraws that scene. Custody and light are supplied
+// by the stage and can change at any time, independently of animation.
+function performanceFor(previous, actor, state, place, now) {
+  const { lamp, lit, walking, facing } = actor;
+  const same = previous && previous.place === place && previous.lamp === lamp;
+  let action = same && !state.reduced ? previous.action : null;
+  if (state.reduced) action = null;
+  else if (walking && (!same || !previous.walking))
+    action = { name: lamp ? "Walk" : "Walk Empty", start: now, duration: 28 / 24 };
+  else if (same && lamp && lit !== previous.lit)
+    action = { name: lit ? "Light" : "Douse", start: now, duration: lit ? 36 / 24 : 40 / 24 };
+  return { lamp, lit, walking, facing, place, action, night: state.night,
+    reduced: state.reduced, start: same ? previous.start : now };
+}
+
+function sample(current, now) {
+  const { lamp, facing, action, reduced, start } = current;
+  const direction = facing === "left" ? -1 : 1;
+  const idle = { name: lamp ? "Pond Idle" : "Ground Idle", time: reduced ? 0 : (now - start) / 1000 };
+  const turn = direction > 0 ? 0.19 : -0.95;
+  const time = action ? (now - action.start) / 1000 : 0;
+  if (!action || time >= action.duration)
+    return { ...current, ...idle, turn };
+  const u = Math.min(1, time / 0.2, (action.duration - time) / 0.2);
+  const mix = u * u * (3 - 2 * u);
+  const angle = action.name.startsWith("Walk") ? direction * 1.03 : turn;
+  return { ...current, name: action.name, time, prior: idle, mix,
+    turn: turn + (angle - turn) * mix };
+}
+
+export function createShoreActors(stage) {
+  let figure, canvas, gl, draw, observer, current;
+  let stopped = false, frame = 0, last = 0;
+  const lifetime = new AbortController();
+
+  function hide() {
+    cancelAnimationFrame(frame);
+    frame = last = 0;
+    observer?.disconnect();
+    if (figure) delete figure.dataset.shoreModel;
+    canvas?.remove();
+    figure = current = null;
+  }
+
+  function dispose() {
+    if (stopped) return;
+    stopped = true;
+    lifetime.abort();
+    hide();
+    if (gl && !gl.isContextLost()) gl.getExtension("WEBGL_lose_context")?.loseContext();
+    draw = canvas = gl = null;
+  }
+
+  function paint(now) {
+    frame = 0;
+    if (!figure || !draw || document.hidden) return;
+    if (!stage.contains(figure)) return hide();
+    try {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (!w || !h) return;
+      const scale = Math.min(devicePixelRatio || 1, 2, 1000 / Math.max(w, h));
+      const width = Math.round(scale * w), height = Math.round(scale * h);
+      if (width !== canvas.width || height !== canvas.height) {
+        canvas.width = width;
+        canvas.height = height;
+        last = 0;
+      }
+      const interval = 1000 / 24;
+      if (!last || now - last >= interval) {
+        draw(sample(current, now));
+        if (!last && (gl.isContextLost() || gl.getError() !== gl.NO_ERROR)) return dispose();
+        if (!last) figure.dataset.shoreModel = "vale";
+        last = last ? now - ((now - last) % interval) : now;
+      }
+      if (!current.reduced) frame = requestAnimationFrame(paint);
+    } catch {
+      dispose();
+    }
+  }
+
+  function refresh() {
+    cancelAnimationFrame(frame);
+    frame = last = 0;
+    if (figure && draw && !document.hidden) paint(performance.now());
+  }
+
+  async function load() {
+    const { signal } = lifetime;
+    const [module, bytes] = await Promise.all([
+      import("./shore-actor-render.mjs"),
+      fetch(modelUrl, { signal }).then((response) => {
+        if (!response.ok) throw new Error("Could not load Vale");
+        return response.arrayBuffer();
+      }),
+    ]);
+    if (!signal.aborted) {
+      draw = module.createValePortrait(gl, bytes);
+      refresh();
+    }
+  }
+
+  function update(state) {
+    if (stopped) return;
+    const actor = visibleVale(stage, state);
+    if (!actor) return hide();
+    if (actor.figure !== figure) hide();
+    const body = actor.figure.querySelector(".portrait-body");
+    if (!body) return hide();
+    if (!canvas) {
+      canvas = document.createElement("canvas");
+      canvas.setAttribute("aria-hidden", "true");
+      canvas.dataset.shoreActor = "vale";
+      try {
+        gl = canvas.getContext("webgl2", { alpha: true, antialias: true });
+      } catch {
+        return dispose();
+      }
+      if (!gl) return dispose();
+      const { signal } = lifetime;
+      canvas.addEventListener("webglcontextlost", dispose, { signal });
+      document.addEventListener("visibilitychange", refresh, { signal });
+      observer = new ResizeObserver(refresh);
+      load().catch(dispose);
+    }
+    figure = actor.figure;
+    if (canvas.parentNode !== body) {
+      body.append(canvas);
+      observer.observe(body);
+    }
+    const place = state.place ?? stage.querySelector("#backdrop")?.dataset.place;
+    current = performanceFor(current, actor, state, place, performance.now());
+    refresh();
+  }
+
+  return { update, dispose };
+}
