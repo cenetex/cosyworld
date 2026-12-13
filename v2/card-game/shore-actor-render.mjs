@@ -251,22 +251,19 @@ export function shoreStrokes(id, material, mesh) {
   return characterPaths(mesh, { ...mesh.appearance, id });
 }
 
-export async function createPortrait(gl, id, bytes, prop) {
+export async function createPortrait(gl, id, bytes) {
   const height = actorHeight(id);
   const human = id === "vale" || id.startsWith("greek-");
-  const parts = [], lampParts = [];
+  const parts = [];
   const model = await shoreRig(gl, bytes, (material, vao, mesh) => {
     const paths = shoreStrokes(id, material, mesh);
     if (paths.length) parts.push({ material, vao, count: mesh.positions.length / 3, paths });
   }, id.startsWith("greek-") ? height : undefined);
-  const lantern = await shoreRig(gl, prop, (material, vao, mesh) => {
-    lampParts.push({ material, vao, count: mesh.positions.length / 3, paths: lampPaths(mesh) });
-  });
   if (!shaders.has(gl) || !gl.isProgram(shaders.get(gl).program))
     shaders.set(gl, uniforms(gl));
   const u = shaders.get(gl);
-  const ink = u.bind(parts), lampInk = u.bind(lampParts);
-  let closeup;
+  const ink = u.bind(parts);
+  let closeup, lantern, lampInk, disposed;
   const accent = {
     vale: [0.19, 0.91, 1],
     moth: [1, 0.68, 0.14],
@@ -386,6 +383,9 @@ export async function createPortrait(gl, id, bytes, prop) {
       wz = z - 0.191 * (c * grip[6] - s * grip[4]);
 
     if (route) {
+      // Project Pip’s facing and hand depth onto the direction to the camera.
+      route.gripOccluded = id === "moth" && route.walking &&
+        c - rayX * s < 0 && z - rayX * x < 0;
       const heading = turn - route.yaw;
       const cosine = Math.cos(heading),
         sine = Math.sin(heading);
@@ -446,7 +446,7 @@ export async function createPortrait(gl, id, bytes, prop) {
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
       model.draw(u.part);
-      if (lamp) {
+      if (lamp && lantern) {
         gl.uniform1i(u.isLamp, 1);
         lantern.draw(u.part);
       }
@@ -462,7 +462,7 @@ export async function createPortrait(gl, id, bytes, prop) {
       prepare(false);
       ink.capture(u.part);
       ink.draw(style, size, h);
-      if (lamp) {
+      if (lamp && lampInk) {
         prepare(false);
         gl.uniform1i(u.isLamp, 1);
         lampInk.capture(u.part);
@@ -473,12 +473,24 @@ export async function createPortrait(gl, id, bytes, prop) {
     const factor = scale / Math.max(0.42, 1 - rayZ * z);
     return [factor * (x + rayX * z), soles - factor * (y + rayY * z), render];
   }
+  renderActor.attachLamp = async (bytes) => {
+    if (disposed) return;
+    const lampParts = [];
+    const rig = await shoreRig(gl, bytes, (material, vao, mesh) => {
+      lampParts.push({ material, vao, count: mesh.positions.length / 3, paths: lampPaths(mesh) });
+    });
+    if (disposed) return rig.dispose();
+    lantern = rig;
+    lampInk = u.bind(lampParts);
+    renderActor.lampReady = true;
+  };
   renderActor.dispose = () => {
+    disposed = true;
     closeup?.dispose();
     ink.dispose();
-    lampInk.dispose();
+    lampInk?.dispose();
     model.dispose();
-    lantern.dispose();
+    lantern?.dispose();
   };
   return renderActor;
 }
