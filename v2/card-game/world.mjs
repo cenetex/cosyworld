@@ -1223,7 +1223,6 @@ export function play(
   settleHeldItems(next, handSnapshot(s));
   settleCarriedFuel(next, addLog, s);
   settleCrossingUnlocks(next, sensesFor(next));
-  // Narrate crossings that opened or closed.
   endRound(next, round, sensesFor(next), (line, locationId) =>
     addLog(next, "World", line, { locationId }),
   );
