@@ -2,6 +2,7 @@ import {
   fields,
   inks,
   portraitInk,
+  scalpInk,
 } from "../v2/card-game/black-pond/portrait-ink.mjs";
 import { it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -72,6 +73,20 @@ it("preserves the painted panel boundaries across all generated head shapes", ()
       id,
     ).toBe(true);
   }
+});
+
+it("removes the fringe shadow only from exposed skin on receding hairlines", () => {
+  const { points } = head("vale");
+  const original = portraitInk(points);
+  const bare = portraitInk(points, "tonsure");
+  expect(Object.values(inks)).not.toContain(scalpInk);
+  expect(
+    bare.every((value, i) =>
+      i < panelEnds.skin * 3 && i % 3 === 2
+        ? value === scalpInk
+        : value === original[i],
+    ),
+  ).toBe(true);
 });
 
 it("fits separate mouth and eye paint to each traveller's rest shape", () => {

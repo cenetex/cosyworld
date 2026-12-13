@@ -1,0 +1,19 @@
+.greek-model {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 14px #08091390) var(--tod-figure,);
+}
+.portrait-body:has(> .greek-model) > img {
+  opacity: 0;
+}
+:is(.stage[data-combat="true"], .portrait[data-combat-art]) .greek-model {
+  display: none;
+}
+:is(.stage[data-combat="true"], .portrait[data-combat-art])
+  .portrait-body:has(> .greek-model)
+  > img {
+  opacity: 1;
+}

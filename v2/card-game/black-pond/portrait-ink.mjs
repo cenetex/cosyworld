@@ -29,8 +29,13 @@ export const fields = [
 const names = [...new Set(fields.map(([name]) => name))];
 export const inks = Object.fromEntries(names.map((name, i) => [name, i + 1]));
 
-export function portraitInk(positions) {
+export const scalpInk = names.length + 1;
+
+export function portraitInk(positions, hair) {
   const bytes = new Uint8Array(positions.length);
+  if (hair === "tonsure") {
+    for (let i = 0; i < lips[0][1]; i++) bytes[3 * i + 2] = scalpInk;
+  }
   for (const [name, start, end] of fields) {
     let left = Infinity,
       right = -Infinity,
