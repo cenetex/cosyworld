@@ -3,7 +3,7 @@ import { ismeneOpening } from "../v2/shore/ismene.mjs";
 import { conversationTarget } from "../v2/card-game/shore-escort.mjs";
 import { advanceCompany, companyCast, meeting } from "../v2/card-game/shore-company.mjs";
 import { cardActions } from "../v2/card-game/cards.mjs";
-import { visibleGift } from "../v2/card-game/stage-gestures.mjs";
+import { visibleGift, visibleTrade } from "../v2/card-game/stage-gestures.mjs";
 import { decodeSave, encodeSave, play } from "../v2/card-game/world.mjs";
 import { witnessedChange } from "../v2/card-game/ismene-scene.mjs";
 import { backdrop, sceneStaging, visibleStageCast } from "../v2/card-game/scene.mjs";
@@ -153,6 +153,36 @@ it("plays a single witnessed Give at the gate, excluding a refusal and a trade f
   expect(traded.items[wine].holder).toBe(guard);
   expect(cue(refused)).toBeUndefined();
   expect(cue(traded)).toBeUndefined();
+});
+
+it("only exchanges both visible cards on a new accepted Trade", () => {
+  const before = ismeneOpening(true), wine = "greek-wine-skin", item = "greek-guards-spear";
+  const previous = { place: "greek-gate", viewer: "vale", turn: before.turn,
+    seed: before.run.seed, seq: before.eventSeq };
+  const trade = id => play(before, cardActions(before, [wine, id]).actions[0]).state;
+  const after = trade(item);
+  const cue = (world, hide, prev = previous) =>
+    visibleTrade(world, prev, previous.place, "vale", id => id === hide);
+  expect(cue(after)).toMatchObject({
+    actorId: "vale", targetId: "greek-guard", itemId: wine, receiveId: item,
+  });
+  for (const id of [item, wine, "vale", "greek-guard"]) expect(cue(after, id)).toBeUndefined();
+  for (const id of [item, wine])
+    expect(cue({ ...after, items: { ...after.items, [id]: before.items[id] } })).toBeUndefined();
+  expect(cue(after, null, { ...previous, turn: after.turn })).toBeUndefined();
+  expect(cue(trade("greek-household-token"))).toBeUndefined();
+  expect(cue(trade("greek-guard"))).toBeUndefined();
+});
+
+it("recognizes Dione's Water exchange before she bakes with it on the same turn", () => {
+  const world = ismeneOpening(), place = "greek-courtyard";
+  const log = world.log.filter(e => e.turn === 7);
+  const previous = { place, viewer: "vale", seed: world.run.seed, turn: 6, seq: log[0].seq - 1 };
+  const cue = events => visibleTrade({ ...world, log: events, turn: 7,
+    items: { ...world.items, "greek-household-token": { holder: "vale" } } },
+  previous, place, "vale", () => false);
+  expect(cue(log)).toMatchObject({ itemId: "greek-water-jar", receiveId: "greek-household-token" });
+  expect(cue(log.filter(e => e.verb !== "craft"))).toBeUndefined();
 });
 
 it("cues only a newly committed, witnessed Talk with its actual target", () => {

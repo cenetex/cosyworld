@@ -1,13 +1,24 @@
-export function visibleGift(world, previous, place, viewer, closed) {
+function visibleTransfer(world, previous, place, viewer, closed, verb) {
   if (!previous || previous.place !== place || previous.viewer !== viewer ||
       previous.seed !== world.run.seed || previous.turn + 1 !== world.turn) return;
-  return world.log.findLast(e =>
-    e.seq > previous.seq && e.turn === world.turn && e.locationId === place &&
-    e.kind === "action" && !e.generated && e.verb === "give" && e.accepted === true &&
-    e.witnesses?.includes(viewer) && e.actorId !== e.targetId &&
-    world.items[e.itemId]?.holder === e.targetId &&
-    ![e.actorId, e.targetId, e.itemId].some(closed));
+  return world.log.findLast(e => {
+    if (e.seq <= previous.seq || e.turn !== world.turn || e.locationId !== place ||
+        e.kind !== "action" || e.generated || e.verb !== verb || e.accepted !== true ||
+        !e.witnesses?.includes(viewer) || e.actorId === e.targetId ||
+        [e.actorId, e.targetId, e.itemId].some(closed)) return false;
+    const delivered = world.items[e.itemId]?.holder === e.targetId;
+    if (verb === "give") return delivered;
+    if (!e.receiveId || e.itemId === e.receiveId || closed(e.receiveId) ||
+        world.items[e.receiveId]?.holder !== e.actorId) return false;
+    return delivered || (e.items?.some(i => i.id === e.itemId && i.holder === e.targetId) &&
+      world.log.some(next => next.sourceSeq === e.seq && next.turn === e.turn &&
+        next.verb === "craft" && next.actorId === e.targetId &&
+        next.witnesses?.includes(viewer) && next.consumedIds?.includes(e.itemId)));
+  });
 }
+
+export const visibleGift = (...args) => visibleTransfer(...args, "give");
+export const visibleTrade = (...args) => visibleTransfer(...args, "trade");
 
 function participant(cast, id) {
   return [...cast.children].find(
