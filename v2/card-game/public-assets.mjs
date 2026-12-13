@@ -27,13 +27,19 @@ import { pipFrameAssets } from "./pip-paperdoll.mjs";
 import { CHIME_FILES } from "./card-sfx.mjs";
 
 const files = [
+  "black-pond/cloth.mjs", "black-pond/cloth-compute.mjs", "black-pond/weave.mjs",
+  "black-pond/motion.mjs", "black-pond/secondary.mjs", "black-pond/studio-stage.mjs",
+  "black-pond/clips.json", "black-pond/traveller-assets.mjs",
   "black-pond/index.html", "black-pond/pond.css", "black-pond/pond.mjs",
   "black-pond/light.mjs", "black-pond/route.mjs", "black-pond/sequence.mjs", "black-pond/vale.mjs",
-  "assets/black-pond/vale.glb",
   "assets/black-pond/cast/vale.glb",
   "assets/black-pond/cast/lamp.glb",
   "assets/black-pond/cast/pip.glb",
   "assets/black-pond/cast/keeper.glb",
+  "black-pond/travellers.html", "black-pond/travellers.css", "black-pond/travellers.mjs",
+  ...["vale", "mara", "ash", "nell", "tavi", "rue", "orin", "ada"].map(
+    (id) => `assets/black-pond/${id}.glb`,
+  ),
   "blind-view.mjs",
   "bow-art.mjs",
   "pip-paperdoll.mjs",

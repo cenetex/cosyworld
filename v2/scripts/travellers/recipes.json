@@ -1,0 +1,44 @@
+{
+  "mara": {
+    "hair": "ringlets", "hairColor": "432424", "skin": "d78b5d", "eyes": "8d4921",
+    "face": [0.97, 0.95, 0.94, 1.15, 0.20], "lid": 0.91, "build": 0.94,
+    "cut": "tails", "cloth": "ca302b", "lining": "831c34", "trousers": "a72e35", "shirt": "ffe8c1",
+    "details": ["rosette", "hoops", "sash"]
+  },
+  "ash": {
+    "hair": "coils", "hairColor": "66514a", "skin": "975438", "eyes": "482d21",
+    "face": [1.13, 1.07, 1.16, 1.18, -0.19], "lid": 0.63, "build": 1.27,
+    "cut": "overalls", "cloth": "da6821", "lining": "97412a", "trousers": "df7222", "shirt": "bf4b18",
+    "details": ["beard", "ribbing"]
+  },
+  "nell": {
+    "hair": "plait", "hairColor": "dcd1bd", "skin": "efb486", "eyes": "51704e",
+    "face": [0.96, 1.04, 1.06, 1.07, -0.12], "lid": 0.69, "build": 0.94,
+    "cut": "apron", "cloth": "edac20", "lining": "976332", "trousers": "c5a278", "shirt": "fff0cc",
+    "details": ["straw", "garden"]
+  },
+  "tavi": {
+    "hair": "tousled", "hairColor": "412820", "skin": "cd7949", "eyes": "805030",
+    "face": [1.04, 0.91, 0.95, 1.14, 0.11], "lid": 1.08, "build": 0.90,
+    "cut": "short", "cloth": "618333", "lining": "224a3a", "trousers": "66544a", "shirt": "ffe3b5",
+    "details": ["hood", "pouch"]
+  },
+  "rue": {
+    "hair": "crop", "hairColor": "241920", "skin": "80442e", "eyes": "341f1b",
+    "face": [0.94, 1.05, 1.02, 1.08, 0.26], "lid": 0.78, "build": 0.93,
+    "cut": "uniform", "cloth": "284d8c", "lining": "142549", "trousers": "273864", "shirt": "fff1ce",
+    "details": ["braid", "studs"]
+  },
+  "orin": {
+    "hair": "queue", "hairColor": "a24d25", "skin": "f2b581", "eyes": "528379",
+    "face": [0.92, 1.09, 1.01, 0.98, -0.08], "lid": 0.9, "build": 0.96,
+    "cut": "vest", "cloth": "443c67", "lining": "292645", "trousers": "615050", "shirt": "ffedc5",
+    "details": ["spectacles", "chain"]
+  },
+  "ada": {
+    "hair": "bob", "hairColor": "f3e6d6", "skin": "f2b388", "eyes": "60816a",
+    "face": [1.04, 0.94, 1.01, 1.18, 0.15], "lid": 0.84, "build": 0.97,
+    "cut": "seated", "cloth": "553058", "lining": "38243a", "trousers": "673765", "shirt": "c982ba",
+    "details": ["bow", "studs"]
+  }
+}

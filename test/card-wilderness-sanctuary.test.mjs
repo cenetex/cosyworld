@@ -88,7 +88,10 @@ describe("wilderness sanctuaries", () => {
       world.items.oil.holder = "station";
       world.turn = world.revision = dawn - 3;
       world = step(world, legalActions(world, "vale").find((a) => a.kind === "wait" && !a.sleep && !a.guards));
-      while (world.turn < dawn) world = step(world, legalActions(world, "vale").find((a) => a.sleep));
+      // Away from a found sanctuary the dark may draw a beast that wakes the sleeper.
+      const rest = () => legalActions(world, "vale").find((a) => a.sleep) ??
+        legalActions(world, "vale").find((a) => a.kind === "wait" && !a.guards);
+      while (world.turn < dawn) world = step(world, rest());
       return world;
     };
     expect(restUntilDawn(3).items.oil.holder).toBe(fern);

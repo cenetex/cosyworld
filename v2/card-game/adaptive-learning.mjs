@@ -1,7 +1,24 @@
+import {
+  controlledByHuman,
+  humanAvatarIds,
+  humanPresent,
+} from "./human-cast.mjs";
 import { grievanceActive } from "./knowledge.mjs";
+import { DAYLIGHT_TURNS } from "./level-tiers.mjs";
 import { quietWant } from "./want.mjs";
+import { OFFSTAGE_TURNS } from "./world/offstage.mjs";
 export const TRIAL_LIMIT = 32;
 const horizon = 4;
+const offstageGap = DAYLIGHT_TURNS + OFFSTAGE_TURNS;
+const isOffstage = (world, actor) => {
+  if (controlledByHuman(world, actor)) return false;
+  const here = world.actors[actor]?.place;
+  return Boolean(here) && !humanAvatarIds.some(
+    (id) => humanPresent(world, id) && world.actors[id]?.place === here,
+  );
+};
+const gapLimit = (world, actor) =>
+  isOffstage(world, actor) ? offstageGap : horizon;
 const discount = 0.7;
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -84,7 +101,7 @@ function goalFor(world, actor, action, ignoreHistory = false) {
     last &&
     !last.after.met &&
     last.intent === learningIntent(world, actor) &&
-    world.turn - last.turn <= horizon &&
+    world.turn - last.turn <= gapLimit(world, actor) &&
     world.actors[actor].place === world.actors[last.goal.target]?.place &&
     related(action, last.goal)
   )
@@ -107,13 +124,13 @@ function trialsFor(world, actor, goal) {
     (l) => l.version === 2 && goalKey(l.goal) === goalKey(goal),
   );
 }
-function sequence(trials, index) {
+function sequence(trials, index, maxGap = horizon) {
   const chain = [];
   for (let i = index; i < Math.min(trials.length, index + horizon); i++) {
     const trial = trials[i];
     if (
       i > index &&
-      (trial.turn - trials[i - 1].turn > horizon ||
+      (trial.turn - trials[i - 1].turn > maxGap ||
         !same(trials[i - 1].after, trial.before) ||
         trials[i - 1].afterConditions !== trial.conditions)
     )
@@ -123,14 +140,15 @@ function sequence(trials, index) {
   }
   return chain;
 }
-function returns(trials, index) {
-  return sequence(trials, index).reduce(
+function returns(trials, index, maxGap) {
+  return sequence(trials, index, maxGap).reduce(
     (value, trial, i) => value + discount ** i * trial.reward,
     0,
   );
 }
 export function actionEstimate(world, actor, goal, conditions, action) {
   const trials = trialsFor(world, actor, goal);
+  const maxGap = gapLimit(world, actor);
   let sum = 0,
     weight = 0,
     samples = 0,
@@ -141,7 +159,7 @@ export function actionEstimate(world, actor, goal, conditions, action) {
     // Recent evidence matters most. Other conditions give a modest starting
     // estimate while fresh attempts establish a value for this situation.
     const w = (exact ? 1 : 0.25) * 0.9 ** (trials.length - index - 1);
-    sum += w * returns(trials, index);
+    sum += w * returns(trials, index, maxGap);
     weight += w;
     samples++;
     if (exact) local++;
@@ -194,8 +212,8 @@ function tieBreak(text) {
   for (const c of text) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619);
   return hash >>> 0;
 }
-export function learnedPlan(world, actor, selected, actions, conditionsFor, social) {
-  const baseline = social && learnedPlan(world, actor, selected, actions, conditionsFor);
+export function learnedPlan(world, actor, selected, actions, conditionsFor, social, canExecute = social?.canExecute) {
+  const baseline = social && learnedPlan(world, actor, selected, actions, conditionsFor, null, canExecute);
   const ignore = social?.ignoreHistory === true;
   const goal = goalFor(world, actor, social?.travelAction || selected.action, ignore);
   if (!goal && social?.shadow) return baseline;
@@ -211,9 +229,9 @@ export function learnedPlan(world, actor, selected, actions, conditionsFor, soci
   let choices = actions
     .filter((a) => related(a, goal) && (!social || social.eligible(a)))
     .filter((a) => {
-      if (!social?.canExecute || social.canExecute(a)) return true;
+      if (!canExecute || canExecute(a)) return true;
       schedulerExcluded.push(a);
-      return social.executableOnly !== true;
+      return Boolean(social) && social.executableOnly !== true;
     })
     .map((action) => {
       const estimate = ignore
@@ -275,6 +293,8 @@ export function learnedPlan(world, actor, selected, actions, conditionsFor, soci
       outcomeReward(before, { ...before, met: true })
   )
     return selected;
+  if (["talk", "give", "wait"].includes(chosen.action.kind))
+    plannedGoals.set(chosen.action, { world, turn: world.turn, goal: { ...goal } });
   return {
     action: chosen.action,
     lessonSeq: trials.at(-1).seq,
@@ -330,7 +350,7 @@ export function trialFacts(world, actor, nameOf) {
       const reached = trials.filter(
         (t, i) =>
           actionKey(t.action) === actionKey(a) &&
-          sequence(trials, i).some((t) => t.after.met),
+          sequence(trials, i, gapLimit(world, actor)).some((t) => t.after.met),
       ).length;
       const label = describe(a);
       return `${label[0].toUpperCase()}${label.slice(1)}: ${estimate.samples} measured ${estimate.samples === 1 ? "attempt" : "attempts"}. This approach helped reach my goal ${reached} ${reached === 1 ? "time" : "times"}.`;
