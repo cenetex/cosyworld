@@ -29,8 +29,10 @@ try {
       throw new Error(`Check ${name} against floooh/sokol at ${revision}`);
     writeFileSync(join(dir, name), data);
   }
-  const glsl = readFileSync(join(src, "shore.frag"), "utf8");
-  writeFileSync(join(dir, "source.h"), JSON.stringify(glsl));
+  for (const name of ["shore", "lens"]) {
+    const glsl = readFileSync(join(src, name + ".frag"), "utf8");
+    writeFileSync(join(dir, name + ".h"), JSON.stringify(glsl));
+  }
   execFileSync(
     "emcc",
     [

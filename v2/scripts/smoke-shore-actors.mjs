@@ -87,8 +87,13 @@ try {
   assert(!lit.equals(await page.screenshot()), "dousing changes the light");
   await show({ lamp: false });
   assert.equal(await count(), still + 5, "empty hands omit the Lamp draw");
+  const idle = await page.screenshot();
+  await show({ lamp: false, selected: true });
+  assert(!idle.equals(await page.screenshot()), "selection lights the base");
+  await show({ lamp: false, selected: false });
+  assert(idle.equals(await page.screenshot()), "clearing selection restores it");
   await show({ facing: "left", walking: true, reduced: false });
-  await page.waitForFunction((n) => window.draws >= n + 12, still + 5);
+  await page.waitForFunction((n) => window.draws >= n + 12, still + 9);
   await show({ pose: "sleep" });
   assert.equal(await visible.count(), 0);
   await page.evaluate(() => {

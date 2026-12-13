@@ -472,7 +472,7 @@ export function createStageView({
       id, painting, world, night, traveler: currentActor(world),
       depth: upgrade ? null : authored.depth, overlay: scene.overlay,
       blocked: blind || reviewing || dreamReader || sleepLight.hold || cardIsCovered(id) ||
-        stage.hasAttribute("data-combat") || stage.hasAttribute("data-sleep"),
+        stage.hasAttribute("data-sleep"),
       lamp: stage.dataset.portableLight === "true",
       actors: () => staging.actors.flatMap(({ id, pose, facing }, index) => {
         if (drawnPortrait(id, pose === "sleep")) return [];

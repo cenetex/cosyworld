@@ -385,7 +385,8 @@ export function createCombatView({
     const dim = add(stage, document.createElement("div"));
     dim.className = "combat-dim";
     const scene = [
-      stage.querySelector("#backdrop:not([hidden])"),
+      stage.querySelector("#shore-canvas:not([hidden])") ??
+        stage.querySelector("#backdrop:not([hidden])"),
       stage.querySelector("#stage-figures"),
       stage.querySelector("#cast"),
       stage.querySelector("#floor-items"),

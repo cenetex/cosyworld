@@ -60,6 +60,12 @@ void main(){
     vec2 disk=vec2(world.x,world.y*5.1)/.462;
     float r=length(disk), edge=length(disk+vec2(0.,.50));
     float w=clamp(fwidth(r)*.58,.008,.19);
+    float shade=.79*glow((world+vec2(.012,.064*standing))/vec2(.394,.073));
+    float power=lit*(.58*glow(light/.078)+.16*glow(light/.17));
+    if(standing<=0.||min(r,edge)>1.66){
+      pixel=vec4(amber*power,max(shade,power));
+      return;
+    }
     float x=clamp(disk.x,-1.,1.);
     float angle=atan(disk.y,disk.x);
     float skirt=length(vec2(disk.x,disk.y-clamp(disk.y,-.50,0.)));
@@ -81,8 +87,6 @@ void main(){
     baseColor=mix(baseColor,gem.rgb,1.-smoothstep(.38,.68,jewel));
     baseColor*=1.-.82*glow(world/vec2(.23,.049));
     float ring=gem.w*standing*exp(-abs(skirt-1.03)*8.5);
-    float shade=.79*glow((world+vec2(.012,.064*standing))/vec2(.394,.073));
-    float power=lit*(.58*glow(light/.078)+.16*glow(light/.17));
     pixel=vec4(baseColor*cover+amber*power+gem.rgb*ring,
       max(max(power,ring),cover+(1.-cover)*shade));
     return;
@@ -175,7 +179,7 @@ export async function createPortrait(gl, id, bytes, prop) {
     gl.viewport(0, 0, width, h);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform4f(u.view, scale, ratio, 0.5, soles);
-    gl.uniform4f(u.gem, ...accent, Number(selected));
+    gl.uniform4f(u.gem, ...accent, Number(!!selected));
     gl.uniform1f(u.standing, name.startsWith("Walk") ? 1 - mix : 1);
     gl.uniform3f(
       u.wick,

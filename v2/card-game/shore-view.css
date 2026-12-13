@@ -10,11 +10,14 @@
 .stage:is(
     [data-blind],
     [data-place-covered="true"],
-    [data-combat],
     [data-sleep]
   )
   #shore-canvas {
   visibility: hidden;
+}
+.stage[data-shore]:not([data-sleep], [data-blind], [data-place-covered="true"]) > #backdrop {
+  opacity: 0;
+  transition: none;
 }
 .stage[data-shore] .travel[data-shore-walk]:not(.waking, .fainting) {
   background: linear-gradient(#07132166, transparent 42%, #07132138);
@@ -82,8 +85,25 @@
 }
 .stage[data-shore]:not([data-combat],[data-sleep]) .portrait[data-shore-model] .portrait-body {
   scale: .83;
+  translate: 0 var(--shore-lift, 0px);
   -webkit-box-reflect: unset;
 }
 .stage[data-shore]:not([data-combat],[data-sleep]) .portrait[data-shore-model="keeper"] .portrait-body {
   scale: .98;
+}
+body[data-hand-expanded="false"] .stage[data-shore] {
+  --shore-lift: max(-4cqh, -12%);
+}
+body[data-hand-expanded="false"] .stage[data-shore="pond"] {
+  --shore-lift: max(-8.8cqh, -19%);
+}
+@media (min-width: 1100px) and (min-aspect-ratio: 3/2) {
+  body[data-hand-expanded="false"] .stage[data-shore="pond"] {
+    --shore-lift: max(-9.5cqh, -17%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-shore] .portrait[data-shore-model] .portrait-body {
+    transition: filter .22s, transform .22s, translate .28s ease-out;
+  }
 }

@@ -19,22 +19,28 @@ precedence on page load. A normal game still starts in the attic.
 
 The view follows the existing stage, legal card choices and committed moves.
 Three connected locations have cameras in one scene. Other locations, special
-paintings, hidden scenes, dreams and combat use the existing artwork. No
-movement, visibility or Lamp rule is added to a save.
+paintings, hidden scenes and dreams use the existing artwork. Battles keep
+the dimmed 3D setting behind the illustrated combat poses and resolve pips.
+Movement, visibility, resolve and Lamp rules are unchanged.
 
 ## Rendering
 
-- `shore.c` draws one fullscreen triangle with Sokol. The fragment shader
-  marches a distance field, samples soft shadows, and traces a reflection
-  across moving water. This is a WebGL 2 effect. It requires no hardware ray
-  tracing extensions.
+- `shore.c` uses Sokol and WebGL 2 to draw a fullscreen triangle.
+  `shore.frag` marches a distance field, samples soft shadows and traces a
+  reflection across moving water. The sky, eclipse, viaduct and reeds are
+  procedural. No hardware ray tracing extensions are required.
+- On the higher setting, a second triangle applies `lens.frag` to the
+  landscape alone. A single RGBA8 target holds color and focus blur. At
+  the pixel cap this costs about 5 MB. The lower setting skips this pass
+  and releases the target.
 - `shore-view.mjs` interpolates the camera and fits the ground to the cast as
   cards rise. The landscape targets 30 updates per second at rest and up to
   60 while moving. It starts below 1.25 million pixels and scales down under
   load. Reduced motion skips travel animation and keeps still frames.
 - Each visible rig uses its own transparent WebGL 2 layer in the existing
   portrait. The stage still controls layering, staging, accessible labels and
-  interaction. These characters do not cast shadows into the world or appear
+  interaction. Selection lights the base. During a walk the base fades.
+  These characters do not cast shadows into the world or appear
   in water reflections. Contact shadows are local to the portraits.
 - The [cast exports](../card-game/black-pond/CAST.md) use one mesh per file,
   a single PNG, vertex colors, linear tracks at fixed intervals and up to 36

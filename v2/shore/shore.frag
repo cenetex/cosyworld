@@ -38,7 +38,8 @@ float box(vec3 p, vec3 b) {
 
 vec2 closest(vec2 a, vec2 b) { return a.x < b.x ? a : b; }
 vec3 lantern(float z, float side) {
-  return vec3(1.42 - .225 * z + side * (z > 1. ? 1.03 : 2.56), 1.91, z);
+  float x = z>1. ? 1.42 - .225*z + side*1.03 : 2.11 + side*3.25;
+  return vec3(x, 1.91, z);
 }
 vec3 post(vec3 p) {
   float z = clamp(floor(p.z / 3.35 + .5), -1., 1.) * 3.35;
@@ -52,8 +53,8 @@ float gable(float x) {
 vec2 field(vec3 p) {
   vec3 u = p - center;
   // Wooden landings put a continuous floor below the three cast positions.
-  vec2 hit = vec2(box(p - vec3(0., .31, 7.46), vec3(7.22, .14, 3.79)), 2.);
-  vec3 edge = vec3(abs(p.x) - 5.82, p.y - .51, p.z - 4.14);
+  vec2 hit = vec2(box(p - vec3(0., .31, 7.04), vec3(7.22, .14, 4.21)), 2.);
+  vec3 edge = vec3(abs(p.x) - 5.82, p.y - .51, p.z - 3.32);
   edge.z -= clamp(floor(edge.z * .5 + .5), 0., 3.) * 2.;
   hit = closest(hit, vec2(box(edge, vec3(.13, .86, .13)), 6.));
   hit=closest(hit,vec2(box(edge-vec3(0,.92,0),vec3(.175,.068,.175)),7.));
@@ -206,7 +207,7 @@ float pine(vec2 p, float tier) {
 }
 
 vec3 sky(vec3 d) {
-  float hy=max(d.y,0.), angle = atan(d.x,-d.z);
+  float hy=max(d.y,0.), angle = atan(-d.z,-d.x)-PI*.5;
   float day=1.-scene.x;
   vec2 uv=vec2(angle,hy);
   vec2 clouds=vec2(d.x + .52*d.z,hy * 2.5);
@@ -316,8 +317,8 @@ vec3 surface(vec3 p, vec3 dir, float m) {
       filigree+=stroke(r-.6-.39*cos(4.*a),.009,.006);
       albedo=mix(albedo,brass*.6,sat(filigree)*.84);
       em+=vec3(.043,.021,.008)*filigree*(.3+.7*grain);
-      if(p.z>3.64){
-        float band=abs(p.z-3.96);
+      if(p.z>2.83){
+        float band=abs(p.z-3.13);
         albedo=mix(albedo,brass,stroke(band-.076,.012,.009));
       }
     }
@@ -517,7 +518,7 @@ vec3 shade(vec3 ro, vec3 rd, vec2 hit) {
   vec3 p = ro + rd * t;
   vec3 c = hit.y > 0. ? surface(p, rd, hit.y) : sky(rd);
   if (hit.y > 0.)
-    c = mix(c, vec3(.053, .091, .172), .21 * (1. - exp(-.024 * t)));
+    c = mix(c, vec3(.053, .091, .172), .14 * (1. - exp(-.024 * t)));
   if (scene.z > .5)
     for (int i = -1; i <= 1; i++) {
       float z = 3.35 * float(i);
@@ -531,6 +532,50 @@ vec3 shade(vec3 ro, vec3 rd, vec2 hit) {
   if (paths.x > 1.5)
     c += halo(ro, rd, t, mirrorAt, vec3(.056, .62, .91), 2.6) *
          .27;
+  return c;
+}
+// Each tuft stands at a fixed position on the water. Intersect the plane
+// facing the eye, then draw the curved blades only inside its footprint.
+vec3 reeds(vec3 c, vec3 ro, vec3 rd, float t, vec2 root, float size) {
+  vec2 to=root-ro.xz;
+  float len=length(to);
+  vec2 axis=to/max(.001,len);
+  float along=dot(axis,rd.xz);
+  float d=len/max(.001,along);
+  if(d>t || along<.05) return c;
+  vec2 side=vec2(-axis.y,axis.x);
+  vec2 p=vec2(dot(rd.xz,side)*d, ro.y+rd.y*d)/size;
+  if(abs(p.x)>1.24 || p.y<0. || p.y>1.64) return c;
+  float aa=max(.003,1.27*d/(size*params.y));
+  float seed=hash(root);
+  float wind=sin(tm*1.14+seed*5.9)*p.y*p.y*.048;
+  float brightness=mix(1.,.53,scene.x);
+  for(int i=0;i<17;i++){
+    float index=float(i);
+    float roll=hash(vec2(seed,index));
+    float lean=hash(vec2(index,seed+.42))-.5;
+    bool spike=(i%5)==0;
+    float height=spike ? .91+.48*roll : .48+.59*roll;
+    float f=p.y/height;
+    float arc=spike ? .39*f : 1.22*f*f;
+    float x=p.x-lean*(.93+arc)-wind;
+    float w=(.018+.056*roll)*(1.-sat(f))+.002;
+    vec3 leaf=mix(vec3(.004,.009,.025),vec3(.019,.086,.099),roll);
+    leaf*=.75+.6*f;
+    leaf+=vec3(.15,.23,.19)*stroke(x+w*.7,.0045,aa)*f;
+    float alpha=1.-smoothstep(-aa,aa,max(abs(x)-(spike?.009:w),p.y-height));
+    if(spike){
+      float tip=length(vec2(x,(p.y-height)*.24));
+      float edge=tip-.029;
+      vec3 reed=mix(vec3(.088,.031,.039),vec3(.49,.16,.038),
+                    smoothstep(-.018,.013,x));
+      float bulb=length(vec2(x,p.y-height-.104));
+      leaf=mix(leaf,reed,1.-smoothstep(-aa,aa,edge));
+      alpha=max(alpha,1.-smoothstep(-aa,aa,edge));
+      c+=amber*(.4+.6*roll)*(1.3*exp(-bulb*78.)+.114*exp(-bulb*12.));
+    }
+    c=mix(c,leaf*brightness,alpha);
+  }
   return c;
 }
 void main() {
@@ -550,7 +595,7 @@ void main() {
   vec2 hit = march(ro, rd, min(24., wt), 88);
   vec3 c;
   if (hit.y == 0. && rd.y < 0.) {
-    vec3 p = ro + rd * wt;
+    vec3 p;
     // A grazing ray must tend to the far bank with a vanishing footprint
     // for the waves. A fixed distance cap stretches ripples into vertical bars.
     float reach = -ro.y / rd.y;
@@ -579,9 +624,26 @@ void main() {
     float glitter = smoothstep(.652,.775,ripple+.06*fine);
     float gleam=glitter*nearField*(.16+1.1*pow(sat(dot(rr, normalize(moon))), 66.));
     c += vec3(.24,.57,.74)*gleam;
+    // Scattered raindrop rings catch the light along the banks.
+    vec2 drop = p.xz * .79;
+    vec2 cell = floor(drop);
+    float phase=fract(tm*.32+hash(cell));
+    float ring=length(fract(drop)-vec2(.24,.36)-.33*vec2(hash(cell+17.),hash(cell+9.)));
+    float radius=phase*.235;
+    float wave=stroke(ring-radius,.002,.009)+.6*stroke(ring-.72*radius,.002,.01);
+    c+=vec3(.12,.28,.31)*nearField*wave*sin(phase*PI)*smoothstep(.69,.95,hash(cell+36.));
     c = mix(c, vec3(.034,.067,.135), .5*smoothstep(13.,56.,reach));
   } else
     c = shade(ro, rd, hit);
+  float depth=hit.y>0. ? hit.x : wt;
+  c=reeds(c,ro,rd,depth,vec2(-5.98,2.06),1.6);
+  c=reeds(c,ro,rd,depth,vec2(-4.87,2.54),.96);
+  c=reeds(c,ro,rd,depth,vec2(3.45,1.87),1.44);
+  c=reeds(c,ro,rd,depth,vec2(2.63,2.55),.94);
+  c=reeds(c,ro,rd,depth,vec2(-1.93,-1.82),1.44);
+  c=reeds(c,ro,rd,depth,vec2(7.88,-3.29),1.42);
+  c=reeds(c,ro,rd,depth,vec2(-1.86,-11.79),1.72);
+  c=reeds(c,ro,rd,depth,vec2(8.07,-12.87),1.6);
   for (int i = 0; i < 3; i++) {
     vec2 f = uv * (16. + float(i) * 7.) +
              vec2(2.4 + .6 * g * float(i) + .15 * sin(tm * .58 + float(i)),
@@ -600,5 +662,7 @@ void main() {
   c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14);
   c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
   c += (hash(gl_FragCoord.xy) - .5) * .013;
-  frag = vec4(c, 1.);
+  float focus=abs(uv.y+.062);
+  float blur=max(.82*smoothstep(.18,.50,focus),1.-smoothstep(1.1,3.57,depth));
+  frag = vec4(c, params.w>1.5 ? blur : 1.);
 }

@@ -17,6 +17,7 @@ import {
   readyActionButton,
   revealOpening,
   selectCard,
+  settleHand,
 } from "./card-browser-helpers.mjs";
 
 const world = createWorld({ seed: 23, opening: true });
@@ -137,7 +138,7 @@ try {
   ]) {
     const previous = await stage.getAttribute(attr);
     await stage.evaluate((el, a) => el.setAttribute(a, "true"), attr);
-    assert.equal(await gpu.isVisible(), false, attr);
+    assert.equal(await gpu.isVisible(), attr === "data-combat", attr);
     assert.equal(await model.isVisible(), false, attr);
     assert.equal(
       await stage
@@ -199,6 +200,45 @@ try {
   console.log(
     "Four legal moves under reduced motion and the Lamp return passed.",
   );
+  const battle = await scene();
+  await battle.goto(url + "&shore=3d");
+  await battle.locator('[data-shore-model="moth"]').waitFor();
+  await revealOpening(battle);
+  await clearSelection(battle);
+  await selectCard(battle, "moth");
+  await selectCard(battle, "cloth");
+  await readyActionButton(battle, "ask").click();
+  await settleHand(battle);
+  await clearSelection(battle);
+  await selectCard(battle, "cloth");
+  await readyActionButton(battle, "threaten").click();
+  const fight = battle.locator("#stage[data-combat][data-recede]");
+  await fight.locator("#combat-caption:not([hidden])").waitFor();
+  const scenery = fight.locator("#shore-canvas");
+  assert.equal(await scenery.isVisible(), true);
+  assert.equal(
+    await scenery.evaluate((el) => getComputedStyle(el).opacity),
+    "0.45",
+  );
+  assert.equal(
+    await fight.locator("#backdrop").evaluate((el) => getComputedStyle(el).opacity),
+    "0",
+  );
+  assert.equal(await fight.locator("[data-shore-actor]:visible").count(), 0);
+  await settleHand(battle);
+  await battle.keyboard.press("Escape");
+  await selectCard(battle, "moth");
+  await readyActionButton(battle, "attack").click();
+  await settleHand(battle);
+  await battle.locator('#stage[data-shore="pond"][data-recede]').waitFor();
+  const after = await battle.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key)),
+    key,
+  );
+  assert.equal(after.turn, initial.turn + 3);
+  assert.equal(after.standoffs.length, 1);
+  await battle.close();
+  console.log("Pond standoff, combat art and persistent 3D scenery passed.");
   const covered = await scene(pond, ["vale", "lamp", "attic"]);
   await covered.addInitScript(
     (key) => localStorage.setItem(key + ".seen.covered", '["pond"]'),
