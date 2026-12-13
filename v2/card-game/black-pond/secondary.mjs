@@ -67,13 +67,47 @@ function constrain(position, a, b, radius, start, axis, size, limit) {
   return add(start, unit(swing, axis), size);
 }
 
+// As the hips descend, blend only the skirt controls toward a seated fold.
+// The waist remains held by Hips. Widen the hem laterally, compress its
+// height and lift the front edge over both knees. Measurements are metres.
+function fitApron(skin, { hips, controls }) {
+  const [x, y] = point(skin, hips, [-0.01, 0.96, 0]);
+  const bend = Math.min(1, Math.max(0, (0.935 - y) / 0.25));
+  for (const { joint, parent, side } of controls) {
+    const fold = [
+      1.2,
+      0,
+      0,
+      0,
+      0,
+      0.72,
+      0,
+      0,
+      0,
+      0.34,
+      1.22,
+      0,
+      x + side * 0.083 + 0.012,
+      y + 0.08 - 0.74 * 0.72,
+      0.026,
+      1,
+    ];
+    for (let i = 0; i < 16; i++) {
+      const rest = skin[parent * 16 + i];
+      skin[joint * 16 + i] = rest + bend * (fold[i] - rest);
+    }
+  }
+}
+
 export function secondaryMotion(doc, skin) {
+  const apron = doc.skins[0].extras?.apronFit;
   const springs = (doc.skins[0].extras?.secondary ?? []).map((def) => ({
     ...def,
     tip: null,
     velocity: zero,
   }));
   return (dt, enabled, reset) => {
+    if (apron) fitApron(skin, apron);
     // Skip catch-up after hidden tabs, gallery swaps and jumps through a clip.
     const restart = reset || !enabled || !(dt >= 0 && dt <= 0.1);
     const steps = restart ? 0 : Math.ceil(dt * 120);
@@ -109,17 +143,7 @@ export function secondaryMotion(doc, skin) {
         s.velocity = add(zero, sub(next, s.tip), 1 / h);
         s.tip = next;
       }
-      if (!steps)
-        s.tip = constrain(
-          s.tip,
-          a,
-          b,
-          radius + s.radius,
-          start,
-          axis,
-          size,
-          s.swing,
-        );
+      // A paused view still re-skins the exact last pose on resize or rotation.
       turn(skin, s.joint, s.parent, start, axis, unit(sub(s.tip, start), axis));
     }
   };

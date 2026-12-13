@@ -7,7 +7,7 @@ def drape(joints, p):
     """Anchor the waist, follow the stride and lift the back over a bent knee."""
     x, y, z = p.T
     left = np.clip((x + 0.076) / 0.146, 0, 1)
-    legs = np.clip((1.014 - y) / 0.22, 0, 1)
+    legs = np.clip((1.065 - y) / 0.19, 0, 1)
     shin = 0.65 * np.clip((0.76 - y) / 0.18, 0, 1) * np.clip((0.02 - z) / 0.19, 0, 1)
     # The hips and shins never overlap. Reuse the last two influences at the hem.
     thigh = legs - shin
@@ -102,12 +102,23 @@ def bind_loose(pattern, parts, hair_loose, recipe, garment_loose):
             tip = spring("QueueTip", middle, path[mid], path[-1], 0.26, chest, 0.035)
             for i in strands:
                 sides = parts[i][3][0, 2]
-                weight(i, [parent, middle, tip], np.repeat(np.linspace(0, 1, len(path)), sides))
+                weight(
+                    i,
+                    [parent, middle, tip],
+                    np.repeat(np.linspace(0, 1, len(path)), sides),
+                )
         elif tag == "braid":
             # Blend the root from Head to Chest. Only the dangling end has inertia.
             parent = index("Chest")
-            tip = spring("Plait", parent, [-0.16, 1.39, 0.13], [-0.18, 1.12, 0.16],
-                         0.14, chest, 0.033)
+            tip = spring(
+                "Plait",
+                parent,
+                [-0.16, 1.39, 0.13],
+                [-0.18, 1.12, 0.16],
+                0.14,
+                chest,
+                0.033,
+            )
             for i in indices:
                 y = parts[i][0][:, 1]
                 u = np.interp(y, [1.19, 1.39, 1.46, 1.56], [1, 0.5, 0.5, 0])
@@ -119,14 +130,27 @@ def bind_loose(pattern, parts, hair_loose, recipe, garment_loose):
                 parent = index("Chest")
                 mid = len(path) // 2
                 joint = spring(tag, parent, path[0], path[mid], 0.16, shoulder, 0.037)
-                end = spring(tag + ".Tip", joint, path[mid], path[-1], 0.24, shoulder, 0.023)
+                end = spring(
+                    tag + ".Tip", joint, path[mid], path[-1], 0.24, shoulder, 0.023
+                )
                 chain = [parent, joint, end]
             else:
                 sash = tag.startswith("Sash")
                 parent = index("Hips" if sash else "Chest")
-                collider = ("Thigh.L", [0.06, 0.98, 0], [0.14, 0.59, 0], 0.092) if sash else chest
-                joint = spring(tag, parent, path[0], path[-1], 0.17 if sash else 0.10,
-                               collider, 0.019)
+                collider = (
+                    ("Thigh.L", [0.06, 0.98, 0], [0.14, 0.59, 0], 0.092)
+                    if sash
+                    else chest
+                )
+                joint = spring(
+                    tag,
+                    parent,
+                    path[0],
+                    path[-1],
+                    0.17 if sash else 0.10,
+                    collider,
+                    0.019,
+                )
                 chain = [parent, joint]
             weight(first, chain, np.repeat(np.linspace(0, 1, len(path)), sides))
             for i in indices[1:]:
@@ -137,10 +161,37 @@ def bind_loose(pattern, parts, hair_loose, recipe, garment_loose):
         for side, x in [("L", 0.13), ("R", -0.17)]:
             joint = index("Coat." + side)
             thigh = ("Thigh." + side, [x, 0.96, 0], [x, 0.59, 0], 0.09)
-            spring("Coat." + side, joint, [x, 1.08, -0.01], [x, 0.55, -0.19],
-                   0.07, thigh, 0.024, joint)
-    if motions:
+            spring(
+                "Coat." + side,
+                joint,
+                [x, 1.08, -0.01],
+                [x, 0.55, -0.19],
+                0.07,
+                thigh,
+                0.024,
+                joint,
+            )
+    if garment_loose["apron"]:
+        # Preserve the legs' original transforms. Only the apron (including
+        # piping and pocket) can fan over the knees during a crouch.
+        controls = []
+        for side in ("L", "R"):
+            for limb in ("Thigh", "Shin"):
+                name = limb + "." + side
+                parent = index(name)
+                joint = _child(pattern, "Apron." + name, parent, [0, 0, 0])
+                controls.append(
+                    {"joint": joint, "parent": parent, "side": 1 if side == "L" else -1}
+                )
+                for i, part in enumerate(parts):
+                    if part[4] == "Drape":
+                        region = bones[offsets[i] : offsets[i] + len(part[0])]
+                        region[region == parent] = joint
+        pattern.doc["skins"][0].setdefault("extras", {})["apronFit"] = {
+            "hips": index("Hips"),
+            "controls": controls,
+        }
+    if motions or garment_loose["apron"]:
         pattern.replace(pattern.access[attrs["JOINTS_0"]], bones)
         pattern.replace(pattern.access[attrs["WEIGHTS_0"]], weights)
         pattern.doc["skins"][0].setdefault("extras", {})["secondary"] = motions
-

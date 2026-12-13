@@ -15,9 +15,15 @@ class Drape(unittest.TestCase):
         self.assertTrue((weights >= 0).all())
         self.assertTrue((joints[weights == 0] == 0).all())
         self.assertEqual(joints[0].max(), names.index("Hips"))
-        self.assertAlmostEqual(weights[1, joints[1] == names.index("Shin.L")].item(), 0.65)
-        self.assertAlmostEqual(weights[2, joints[2] == names.index("Shin.R")].item(), 0.65)
-        self.assertEqual(set(joints[3]), {0, names.index("Thigh.L"), names.index("Thigh.R")})
+        self.assertAlmostEqual(
+            weights[1, joints[1] == names.index("Shin.L")].item(), 0.65
+        )
+        self.assertAlmostEqual(
+            weights[2, joints[2] == names.index("Shin.R")].item(), 0.65
+        )
+        self.assertEqual(
+            set(joints[3]), {0, names.index("Thigh.L"), names.index("Thigh.R")}
+        )
 
 
 if __name__ == "__main__":
