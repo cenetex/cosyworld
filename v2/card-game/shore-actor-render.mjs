@@ -231,16 +231,17 @@ function illuminate(gl, u, route, { lights, shadows }) {
 }
 
 export async function createPortrait(gl, id, bytes, prop) {
-  const model = await shoreRig(gl, bytes);
+  const height = { vale: 1.78, moth: 1.69, keeper: 1.97, "greek-ismene": 1.70 }[id];
+  const model = await shoreRig(gl, bytes, null, id === "greek-ismene" ? height : undefined);
   const lantern = await shoreRig(gl, prop);
   if (!shaders.has(gl) || !gl.isProgram(shaders.get(gl).program))
     shaders.set(gl, uniforms(gl));
   const u = shaders.get(gl);
-  const height = { vale: 1.78, moth: 1.69, keeper: 1.97 }[id];
   const accent = {
     vale: [0.19, 0.91, 1],
     moth: [1, 0.68, 0.14],
     keeper: [1, 0.24, 0.41],
+    "greek-ismene": [1, 0.83, 0.53],
   }[id];
   let lastTurn,
     lastTime,
@@ -253,6 +254,7 @@ export async function createPortrait(gl, id, bytes, prop) {
       mix,
       turn,
       lamp,
+      carrying = lamp,
       lit,
       night,
       selected,
@@ -265,6 +267,7 @@ export async function createPortrait(gl, id, bytes, prop) {
   ) => {
     const route = placement.get(figure);
     if (figure && (!route || route.presence === 0)) return null;
+    if (!combat && Number.isFinite(route?.restTurn)) turn = route.restTurn;
     const strength = route?.stride ?? 0;
     const seconds = Math.min(0.12, Math.max(0, (now - lastTime) / 1000));
     const ease = reduced || lastTime == null ? 1 : 1 - Math.exp(-11 * seconds);
@@ -288,8 +291,9 @@ export async function createPortrait(gl, id, bytes, prop) {
         : null);
     const near = (a, b) => b + Math.atan2(Math.sin(a - b), Math.cos(a - b));
     if (route?.walking) {
-      name = id === "vale" && !lamp ? "Walk Empty" : "Walk";
-      prior = { name: id === "vale" && !lamp ? "Ground Idle" : "Idle", time };
+      const empty = !carrying && model.clips.has("Walk Empty");
+      name = empty ? "Walk Empty" : "Walk";
+      prior = { name: empty ? "Ground Idle" : "Idle", time };
       mix = strength;
       time = route.time;
       const facing = near(route.turn, lastTurn ?? turn);
