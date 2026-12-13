@@ -2,7 +2,10 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
 import { valeModel } from "../v2/card-game/black-pond/vale.mjs";
-import { portraitView } from "../v2/card-game/black-pond/face-view.mjs";
+import {
+  portraitView,
+  shapePortrait,
+} from "../v2/card-game/black-pond/face-view.mjs";
 
 const base = new URL("../v2/card-game/assets/black-pond/", import.meta.url);
 const bytes = readFileSync(new URL("vale.glb", base));
@@ -100,5 +103,49 @@ it("changes the portrait when the head turns independently of the stage", () => 
   const [first] = pose(0.5, { gaze: -1, eye: 0 });
   const [second] = pose(0.5, { gaze: 1, eye: 0 });
   expect(distance(first, second, panels.lips)).toBeGreaterThan(0.001);
+  model.dispose();
+});
+
+const across = [0.85208807, 0.03199454, -0.52241964];
+const upright = [-0.09994666, 0.98970905, -0.10240441];
+
+function local(points, vertex, axis) {
+  return axis.reduce((sum, f, k) => sum + f * points[3 * vertex + k], 0);
+}
+
+function span(points, start, end, axis) {
+  const values = Array.from({ length: end - start }, (_, i) =>
+    local(points, start + i, axis),
+  );
+  return Math.max(...values) - Math.min(...values);
+}
+
+it.each(humanAvatarIds)(
+  "opens %s's eyes, tapers the chin, and keeps the smile on the face",
+  (id) => {
+    const { model, pose } = rig(id);
+    const [base] = pose(-0.55, { anime: false, smile: 0.9 });
+    const [ink] = pose(-0.55, { smile: 0.9 });
+    const ratio = (start, end, axis) =>
+      span(ink, start, end, axis) / span(base, start, end, axis);
+    expect(ratio(2784, 2917, across)).toBeGreaterThan(1.08);
+    expect(ratio(3163, 3212, across)).toBeGreaterThan(1.08);
+    expect(ratio(0, 46, across)).toBeLessThan(0.85);
+    expect(ratio(...panels.lips, upright)).toBeLessThan(0.97);
+    model.dispose();
+  },
+);
+
+it("smooths a raised bow lip without reversing the middle of the smile", () => {
+  const { model, pose } = rig("vale");
+  const [points, normals] = pose(0, { anime: false });
+  const rise = () =>
+    0.5 * (local(points, 2503, upright) + local(points, 2505, upright)) -
+    local(points, 2504, upright);
+  for (let i = 0; i < 3; i++) points[2504 * 3 + i] -= 0.00052 * upright[i];
+  expect(rise()).toBeGreaterThan(0.00055);
+  shapePortrait(points, normals, { yaw: 0, pitch: 0 });
+  expect(Math.abs(rise())).toBeLessThan(0.00028);
+  expect(normals.every(Number.isFinite)).toBe(true);
   model.dispose();
 });

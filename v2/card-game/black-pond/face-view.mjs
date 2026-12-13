@@ -33,6 +33,26 @@ function bell(u) {
 
 export const portraitEnd = 4491;
 
+function lipCurve(position) {
+  const seam = 3 * 2504;
+  const offset = (axis, step) =>
+    100 *
+    dot(
+      axis,
+      position[seam + step] - position[seam],
+      position[seam + step + 1] - position[seam + 1],
+      position[seam + step + 2] - position[seam + 2],
+    );
+  const rise = 0.5 * (offset(up, -3) + offset(up, 3));
+  const width = Math.max(0.2, offset(right, 3) - offset(right, -3));
+  return {
+    bend:
+      Math.min(0.4, Math.max(0, (rise - 0.011) * 7.6)) *
+      smooth(0.025, 0.16, rise / width),
+    scale: 0.34 / width,
+  };
+}
+
 export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
   const angle = Math.abs(yaw);
   const visible = 1 - smooth(1.66, 2.15, angle);
@@ -42,42 +62,62 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
   const profile = visible * smooth(0.78, 1.48, angle);
   const occlude = visible * smooth(0.88, 1.17, angle);
   const low = visible * Math.max(-1, Math.min(1, -pitch / 0.48));
-  const [width, height] = face;
+  const [width, height, jawWidth = 1, , tilt = 0] = face;
+  const jawTaper = 0.12 + 0.07 * smooth(0.84, 1, jawWidth);
+
+  const { bend, scale } = lipCurve(position);
 
   function warp(a, b, c, out) {
     const x = (side * a) / width,
       y = b / height;
+    const radius = Math.abs(x);
     const front = smooth(2, 5.6, c);
     const cheek = bell((x - 4.1) / 4) * bell((y + 2.9) / 3.9);
     const chin = bell((y + 9.6) / 4.6);
+    const jaw = smooth(-4.7, -9.9, y);
+    const taper = smooth(0.55, 4.9, radius);
     const center = bell(x / 4.8);
     const mouth = center * bell((y + 5.55) / 2.05);
     const corner = x * smooth(-1, 1, x) * bell(x / 6) * bell((y + 5.55) / 2.85);
+    const lip = bell((y + 5.55) / 2.15) * bell(x / 5.6);
+    const smileArc = 0.14 * smooth(0.07, 1.86, radius);
+    const lipX = Math.abs(a) * scale;
+    const round = bend * (0.87 - lipX) * bell(lipX / 3.35);
     const nose = bell(x / 1.95) * bell((y + 2.55) / 2.7);
     const dip = center * bell((y + 6.95) / 1.1);
     const eye = bell((y - 0.25) / 3.35);
+    const socket = eye * smooth(0.22, 1.45, radius) * smooth(7.6, 5.8, radius);
+    const wing = smooth(5.15, 6.3, radius);
     const near = smooth(0.4, 2, x) * eye;
     const far = smooth(-0.3, -2.4, x) * eye;
+    const opening = socket * (visible * 0.12 + turn * 0.07 * smooth(0, 1.8, x));
+    const arch = bell((radius - 3) / 2.35);
     out[0] =
       a +
       front *
-        (side * turn * (0.85 * mouth + 0.22 * cheek) -
-          a * (0.095 * visible + 0.04 * turn) * chin);
+        (opening * Math.sign(a) * (radius - 3.45 + 0.87 * wing) +
+          side * turn * (0.85 * mouth + 0.22 * cheek) -
+          a * (jawTaper * visible + 0.04 * turn) * chin);
     out[1] =
       b +
       front *
-        (turn * ((0.22 - 0.1 * (y + 5.5)) * mouth + 0.14 * cheek) +
+        (opening *
+          (y + 1.08 * arch + 1.57 * wing - 1.3 * tilt * (radius - 3.1)) +
+          visible *
+            (lip * (0.04 + round - smileArc - 0.13 * (y + 5.5)) +
+              jaw * (0.73 * taper - 0.15)) +
+          turn * (0.21 * mouth + 0.14 * cheek) +
           low * (0.31 * mouth - 0.19 * nose - 0.22 * chin));
     out[2] =
       c +
       front *
         (turn *
           (0.28 * cheek +
-            0.22 * nose -
-            0.24 * dip -
-            0.53 * corner -
-            0.08 * mouth) +
-          profile * (0.21 * (4.25 - x) * near + 0.08 * chin) -
+            0.14 * nose -
+            0.12 * dip -
+            0.59 * corner -
+            0.06 * mouth) +
+          profile * (0.31 * (5.25 - x) * near + 0.2 * jaw - 0.07 * chin) -
           0.76 * occlude * far);
   }
 
