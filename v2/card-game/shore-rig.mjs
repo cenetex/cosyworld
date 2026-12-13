@@ -199,7 +199,6 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     const fibers = fibre && new Int8Array(buffer, offset(fibre), 4 * fibre.count);
     const positions = floats(a.POSITION);
     if (fibers) {
-      // Keep the painted face in bind space as the pose and morphs change.
       const bind = (slot, data, size, type, normalized = false) => {
         gl.bindBuffer(gl.ARRAY_BUFFER, allocate());
         gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);

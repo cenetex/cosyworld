@@ -97,8 +97,8 @@ describe("Registered 3D places", () => {
       );
       expect(empty.docked).toBe(false);
       for (const style of [start, empty]) {
-        expect(style.materials).toEqual({});
-        expect(await checkBuild(coast, style)).toEqual([""]);
+        expect(style.materials.skyline).toBe(coast.sites[harbor][Number(night)]);
+        expect(await checkBuild(coast, style)).toEqual(["", "skyline"]);
       }
       const build = await coast.load();
       const [full] = buildTerrain(build, start);

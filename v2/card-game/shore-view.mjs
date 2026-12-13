@@ -27,8 +27,7 @@ function initialChoice() {
   const mode = new URLSearchParams(location.search).get("shore");
   if (mode === "3d" || mode === "painted") return mode === "3d";
   try {
-    return localStorage.getItem(key) !== "off" &&
-      localStorage.getItem("cosyworld.greek-stage") !== "illustrated";
+    return localStorage.getItem(key) !== "off";
   } catch {
     return true;
   }
@@ -53,7 +52,8 @@ export function createShoreView({
     hardwareConcurrency: navigator.hardwareConcurrency,
     saveData: navigator.connection?.saveData,
   });
-  let enabled = initialChoice(),
+  let travel = initialChoice(),
+    enabled = travel,
     failed = false,
     pending = false,
     lost = false,
@@ -80,7 +80,7 @@ export function createShoreView({
 
   function settings() {
     button.setAttribute("aria-pressed", String(enabled));
-    button.textContent = "3D travel: " + (enabled ? "on" : "off");
+    button.textContent = "3D travel: " + (button.disabled ? "requires Painted + Ink" : enabled ? "on" : "off");
     status.textContent = failed
       ? "The painted view is active. Turn 3D on again to retry."
       : "Walk through painted landscapes with the Ink cast on the shore, in Thebes and in the wilds. Other places keep their paintings.";
@@ -500,7 +500,7 @@ export function createShoreView({
     };
   });
   button.onclick = () => {
-    enabled = !enabled;
+    travel = enabled = !enabled;
     failed = false;
     try {
       localStorage.setItem(key, enabled ? "on" : "off");
@@ -521,6 +521,12 @@ export function createShoreView({
     } else schedule();
   });
   return {
+    setInk(ink) {
+      button.disabled = !ink;
+      enabled = ink && travel && !failed;
+      settings();
+      if (input) renderScene();
+    },
     owns(id) {
       return enabled && shorePlace(input) &&
         !!sceneRig(id, scenes.get(input.id).region.pack === "greek-drama");

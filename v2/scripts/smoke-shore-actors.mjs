@@ -58,6 +58,7 @@ try {
     window.show = (extra = {}) =>
       actors.update({
         actors: [{ ...vale, ...extra }],
+        company: !!extra.company,
         reduced: extra.reduced ?? true,
         night: true,
       });
@@ -99,13 +100,15 @@ try {
   await page.waitForFunction((n) => window.draws >= n + 12, still + 9);
   await show({ pose: "sleep" });
   assert.equal(await visible.count(), 0);
+  await show({ company: true, illustrated: true });
+  assert.equal(await visible.count(), 0);
   await page.evaluate(() => {
     const cover = document.createElement("span");
     cover.className = "portrait-held-item";
     cover.dataset.item = "lamp";
     cover.dataset.covered = "true";
     document.querySelector(".portrait-body").append(cover);
-    window.show();
+    window.show({ company: true });
     cover.remove();
   });
   assert.equal(await visible.count(), 0);

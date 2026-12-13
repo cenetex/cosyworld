@@ -3,10 +3,9 @@ import { shoreRig } from "./shore-rig.mjs";
 import { brush, paintVertex, paintFragment } from "./black-pond/paint.mjs";
 import { pen } from "./black-pond/ink/surface-ink.mjs";
 import { spiritPaths } from "./black-pond/ink/spirits.mjs";
-import { portraitPaths } from "./black-pond/ink/portrait-paths.mjs";
-import { fiberPaths } from "./black-pond/ink/fiber-paths.mjs";
-import { gripPaths, lampPaths } from "./black-pond/ink/lamp-paths.mjs";
-import { tracer } from "./black-pond/ink/tracing.mjs";
+import { characterPaths } from "./black-pond/ink/portrait-paths.mjs";
+import { lampPaths } from "./black-pond/ink/lamp-paths.mjs";
+import { link, tracer } from "./black-pond/ink/tracing.mjs";
 
 const vertex = `#version 300 es
 precision highp float;
@@ -43,7 +42,7 @@ void main(){
   n=mat3(skin)*normal;
   mat2 spin=mat2(cos(turn),-sin(turn),sin(turn),cos(turn));
   paintCoordinates();
-  fibers=vec4(mat3(skin)*fibre.xyz,fibre.w);
+  fibers=part==0?vec4(mat3(skin)*fibre.xyz,fibre.w):vec4(0.);
   fibers.xz=spin*fibers.xz;
   p.z*=1.+stride*.26*(1.-smoothstep(.41,.97,p.y));
   p.xz=spin*p.xz;
@@ -62,7 +61,6 @@ void main(){
     vec2 clip=2.*lens.xy*offset+vec2(0.,2.*lens.z-1.)*depth;
     gl_Position=vec4(clip,depth-.2,depth);
   }
-  // The ribbon shader works in normalized device coordinates.
   inkPosition=vec4(gl_Position.xyz/max(gl_Position.w,.001),1.);
 }`;
 
@@ -166,23 +164,7 @@ void main(){
 }`;
 
 function uniforms(gl) {
-  const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment],
-  ]) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
-      throw new Error(gl.getShaderInfoLog(shader));
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
-  }
-  gl.transformFeedbackVaryings(program, ["inkPosition"], gl.INTERLEAVED_ATTRIBS);
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS))
-    throw new Error(gl.getProgramInfoLog(program));
+  const program = link(gl, vertex, fragment, "inkPosition");
   const locations = Object.fromEntries(
     [
       "lens",
@@ -212,7 +194,6 @@ function uniforms(gl) {
       "dusk",
     ].map((name) => [name, gl.getUniformLocation(program, name)]),
   );
-  gl.useProgram(program);
   const tile = brush(gl, locations);
   return { program, ...locations, tile, bind: pen(gl) };
 }
@@ -264,16 +245,18 @@ function illuminate(gl, u, route, { lights, shadows }) {
   );
 }
 
+export function shoreStrokes(id, material, mesh) {
+  if (id !== "vale" && !id.startsWith("greek-")) return spiritPaths(id, material, mesh);
+  if (material !== 0) return [];
+  return characterPaths(mesh, { ...mesh.appearance, id });
+}
+
 export async function createPortrait(gl, id, bytes, prop) {
   const height = actorHeight(id);
   const human = id === "vale" || id.startsWith("greek-");
   const parts = [], lampParts = [];
   const model = await shoreRig(gl, bytes, (material, vao, mesh) => {
-    if (human && material !== 0) return;
-    const paths = human ? [
-      ...portraitPaths(mesh), ...gripPaths(mesh),
-      ...fiberPaths(mesh, { ...mesh.appearance, id, greek: id.startsWith("greek-") }),
-    ] : spiritPaths(id, material, mesh);
+    const paths = shoreStrokes(id, material, mesh);
     if (paths.length) parts.push({ material, vao, count: mesh.positions.length / 3, paths });
   }, id.startsWith("greek-") ? height : undefined);
   const lantern = await shoreRig(gl, prop, (material, vao, mesh) => {

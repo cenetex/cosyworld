@@ -24,8 +24,6 @@ vec3 sampleAt(vec2 delta){
   vec2 q=uv+delta*stepUV;
   vec4 c=texture(paint,q);
   float z=texture(zmap,q).r;
-  // Shore packs the material into alpha. Perspective depth is .1 / distance
-  // from the far end of the depth range. Trace relative changes in distance.
   if(finish==4) return vec3(dot(c.rgb,vec3(.28,.58,.14)),
     -.35*log(max(1.-z,.0001)),step(.6,c.a));
   return vec3(dot(c.rgb,vec3(.28,.58,.14)),z,c.a);
@@ -69,8 +67,6 @@ void main(){
   if(finish==3){pixel=vec4(vec3(.99,.94,.83)*base.a,base.a);return;}
   vec4 e=texture(edges,uv);
   if(finish==4 && base.a<.6){
-    // Leave the material channel intact for the water, fog and focus passes.
-    // Broken strokes along the contours of the set are lighter than the cast.
     vec3 wash=base.rgb;
     float tone=dot(wash,vec3(.28,.58,.14));
     float band=(floor(tone*9.)+smoothstep(.18,.82,fract(tone*9.)))/9.;
@@ -109,7 +105,7 @@ void main(){
   pixel=vec4(mix(wash,dark,line)*alpha,alpha);
 }`;
 
-export function link(gl, vert, source) {
+export function link(gl, vert, source, feedback) {
   const p = gl.createProgram();
   for (const [type, text] of [
     [gl.VERTEX_SHADER, vert],
@@ -123,6 +119,7 @@ export function link(gl, vert, source) {
     gl.attachShader(p, shader);
     gl.deleteShader(shader);
   }
+  if (feedback) gl.transformFeedbackVaryings(p, [feedback], gl.INTERLEAVED_ATTRIBS);
   gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS))
     throw Error(gl.getProgramInfoLog(p));
@@ -240,8 +237,6 @@ export function tracer(gl) {
   };
 }
 
-// Sokol owns both attachments. Sample them from separate targets and copy
-// only the finished color back. The original depth still occludes the cast.
 export function sceneTracer(gl) {
   const field = pipeline(gl, gradient), brush = pipeline(gl, stroke);
   const lines = gl.createFramebuffer(), painted = gl.createFramebuffer();

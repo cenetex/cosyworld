@@ -1,6 +1,5 @@
 import { forestHeight, smoothStep as smooth } from "./landscape/surfaces.mjs";
 
-// Assign a visible actor before either renderer starts fetching a model.
 export function sceneRig(id, company) {
   if (id === "vale" || id === "keeper") return id;
   if (id === "moth") return "pip";

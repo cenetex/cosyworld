@@ -15,18 +15,25 @@ function portraitFor(actor) {
   return originals.get(actor.id);
 }
 
-export function greekStage(stage, reduced) {
+export function storyPortrait(actor) {
+  if (!actor.id.startsWith("greek-")) return false;
+  if (["greek-tiresias", "greek-guard", "greek-polynices-shade"].includes(actor.id)) return false;
+  return actor.cutout !== "./" + portraitFor(actor);
+}
+
+export function greekStage(stage, reduced, setInk) {
   const button = document.getElementById("greek-stage-toggle");
   let enabled = true,
     renderer,
     loading,
     current = [];
   try {
-    enabled = localStorage.getItem(key) !== "illustrated";
+    enabled = new URLSearchParams(location.search).get("shore") === "3d" ||
+      localStorage.getItem(key) !== "illustrated";
   } catch {}
   function sync() {
     button.setAttribute("aria-pressed", String(enabled));
-    button.textContent = "Stage cast: " + (enabled ? "anime" : "illustrated");
+    button.textContent = "Stage: " + (enabled ? "Painted + Ink" : "illustrated");
     const visible = enabled ? current : [];
     if (renderer) renderer.show(visible);
     else if (visible.length && !loading) {
@@ -40,7 +47,8 @@ export function greekStage(stage, reduced) {
         .catch(() => {
           enabled = false;
           button.setAttribute("aria-pressed", "false");
-          button.textContent = "Stage cast: 3D unavailable";
+          button.textContent = "Stage: 3D unavailable";
+          setInk(false);
         })
         .finally(() => {
           loading = null;
@@ -52,8 +60,9 @@ export function greekStage(stage, reduced) {
     try {
       localStorage.setItem(key, enabled ? "3d" : "illustrated");
     } catch {}
-    sync();
+    setInk(enabled);
   };
+  setInk(enabled);
   sync();
   return (entries, scene) => {
     current = entries

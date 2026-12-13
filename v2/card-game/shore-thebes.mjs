@@ -31,6 +31,14 @@ export function buildThebes(kit, state) {
 
   function hillside() {
     quad(m.hills, [[-100, 52, -35], [108, 52, -35], [108, -1, -35], [-100, -1, -35]]);
+    for (const i of [-1, 0, 1]) {
+      const x = i * 74;
+      const panel = (top, bottom, v, w, light) => quad("skyline",
+        [[x - 37, top, -34], [x + 37, top, -34], [x + 37, bottom, -34], [x - 37, bottom, -34]],
+        i ? [.97, v, .17, w] : [.17, v, .97, w], light, 5);
+      panel(18, -.01, .02, .43, 1);
+      panel(52, 18, 0, .02, [.52, .52, 1, 1]);
+    }
     for (let i = 0; i < 11; i++) {
       const x = 8.3 + i * 1.75;
       box(m.masonry, [x, 0.26, -5.74], [1.74, 0.8, 1.45]);

@@ -128,7 +128,7 @@ try {
     });
     try {
       await page.goto(
-        `http://127.0.0.1:${server.address().port}/?table=${table}`,
+        `http://127.0.0.1:${server.address().port}/?table=${table}&shore=painted`,
       );
       // A longer CSS fade also checks that travel follows rendered completion.
       if (kind === "follow" && width === 1440) {

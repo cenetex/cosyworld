@@ -22,7 +22,7 @@ async function fetchModel(name, signal) {
 function visibleActor(stage, state, id) {
   const actor = state?.actors.find((a) => a.id === id);
   if (
-    !actor ||
+    !actor || actor.illustrated ||
     !stage.contains(actor.figure) ||
     stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])') ||
     !["listen", "speak", "walk", "threaten", "attack", "guard"].includes(
@@ -37,16 +37,13 @@ function visibleActor(stage, state, id) {
   )
     return null;
   const item = figure.querySelector(".portrait-held-item");
-  if (state.company) {
-    return { ...actor, carrying: !!item && item.dataset.covered !== "true" };
-  }
   if (
     item &&
     (item.dataset.covered === "true" ||
       (item.dataset.item === "lamp" && !actor.lamp))
   )
     return null;
-  return actor;
+  return state.company ? { ...actor, carrying: !!item } : actor;
 }
 
 function performanceFor(previous, actor, state, place, now) {
@@ -122,7 +119,7 @@ function sample(current, now, combat, toward) {
 
 function portrait(stage, id, prop, ready, sceneGL) {
   let figure, canvas, gl, draw, observer, current;
-  let resources, mesh, loading, deadline;
+  let resources, mesh, loading, deadline, delayed;
   let cue, standing, company, leaving;
   let stopped = false,
     frame = 0,
@@ -322,14 +319,18 @@ function portrait(stage, id, prop, ready, sceneGL) {
     }
     company = state.company;
     leaving = actor.leaving;
-    if (company && !mesh) figure.dataset.shorePending = "";
+    if (company && !mesh && !delayed) figure.dataset.shorePending = "";
     else delete figure.dataset.shorePending;
     if (!resources) {
       const { signal } = lifetime;
       document.addEventListener("visibilitychange", refresh, { signal });
       stage.addEventListener("standoff", standoff, { signal });
       if (sceneGL) {
-        if (company) deadline = setTimeout(dispose, 5000);
+        if (company) deadline = setTimeout(() => {
+          delayed = true;
+          if (figure) delete figure.dataset.shorePending;
+          ready();
+        }, 5000);
         load(sceneGL)
           .then((render) => {
             if (stopped) return render?.dispose();

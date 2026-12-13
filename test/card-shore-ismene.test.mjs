@@ -3,6 +3,18 @@ import { expect, it, vi } from "vitest";
 import { greekCast, greekModels } from "../v2/card-game/greek-models.mjs";
 import { actorHeight } from "../v2/card-game/shore-route.mjs";
 import { shoreRig } from "../v2/card-game/shore-rig.mjs";
+import { shoreStrokes } from "../v2/card-game/shore-actor-render.mjs";
+
+function checkInk(id) {
+  return (material, vao, mesh) => {
+    const paths = shoreStrokes(id, material, mesh);
+    if (material !== 0) return expect(paths).toHaveLength(0);
+    expect(paths.length, id).toBeGreaterThan(20);
+    const count = mesh.positions.length / 3;
+    expect(paths.every(({ points }) => points.length >= 2 &&
+      points.every(i => Number.isInteger(i) && i >= 0 && i < count)), id).toBe(true);
+  };
+}
 
 it("grounds every packed Greek resident on two feet with a walk cycle", async () => {
   const load = greekModels((path) =>
@@ -10,7 +22,7 @@ it("grounds every packed Greek resident on two feet with a walk cycle", async ()
   );
   const gl = new Proxy({}, { get: () => () => {} });
   for (const id of Object.keys(greekCast)) {
-    const rig = await shoreRig(gl, await load(id), null, actorHeight(id));
+    const rig = await shoreRig(gl, await load(id), checkInk(id), actorHeight(id));
     expect(rig.soles, id).toHaveLength(2);
     for (const name of ["Walk", "Walk Empty"]) {
       const cycle = rig.clips.get(name).duration;
@@ -36,7 +48,7 @@ it("puts Vale's and the guard's grips at the same point without moving their fee
     for (const [bytes, height, side] of [
       [vale.buffer, undefined, -1], [await load("greek-guard"), 1.84, 1],
     ]) {
-      const rig = await shoreRig(gl, bytes, null, height);
+      const rig = await shoreRig(gl, bytes, checkInk(side < 0 ? "vale" : "greek-guard"), height);
       const angle = -side * 1.32 - .38, c = Math.cos(angle), s = Math.sin(angle);
       const target = [-side*.47*c - .045*s, 1.21, .045*c - side*.47*s];
       const pose = weight => rig.pose(.5, "Idle", null, 1, null, { target, weight });

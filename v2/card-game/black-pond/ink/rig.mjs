@@ -7,9 +7,8 @@ import { voidModels } from "../../void-models.mjs";
 import { study } from "./spirit-study.mjs";
 import { groundCue } from "./pose.mjs";
 import { point, seatedReach } from "./seated.mjs";
-import { portraitPaths } from "./portrait-paths.mjs";
-import { fiberPaths } from "./fiber-paths.mjs";
-import { lampPaths, gripPaths } from "./lamp-paths.mjs";
+import { characterPaths } from "./portrait-paths.mjs";
+import { lampPaths } from "./lamp-paths.mjs";
 import { pen } from "./surface-ink.mjs";
 import { tracer } from "./tracing.mjs";
 import { pool } from "./lamp.mjs";
@@ -62,14 +61,7 @@ export function setupInk(canvas = document.createElement("canvas")) {
 export function bindInk(device, recipe, build) {
   const parts = [];
   const rig = build((material, vao, mesh) => {
-    const paths =
-      material === 2
-        ? lampPaths(mesh)
-        : [
-            ...portraitPaths(mesh),
-            ...gripPaths(mesh),
-            ...(mesh.fibers ? fiberPaths(mesh, recipe) : []),
-          ];
+    const paths = material === 2 ? lampPaths(mesh) : characterPaths(mesh, recipe);
     parts.push({ material, vao, count: mesh.positions.length / 3, paths });
   });
   return { rig, ink: device.bind(parts) };

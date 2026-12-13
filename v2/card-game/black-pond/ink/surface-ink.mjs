@@ -46,11 +46,11 @@ out vec4 pixel;
 void main(){
   float depth=texelFetch(zmap,ivec2(gl_FragCoord.xy),0).r;
   float delta=gl_FragCoord.z-depth;
+  float slope=min(.001,fwidth(gl_FragCoord.z));
   if(perspective) {
     if(texelFetch(scenePaint,ivec2(gl_FragCoord.xy),0).a<.6) discard;
     delta*=.1/max(.00001,1.-depth);
   }
-  float slope=min(.001,fwidth(gl_FragCoord.z));
   float cover=1.-smoothstep(.00020+slope,.00059+slope,delta);
   if(depth>=1. || cover<=0.)discard;
   float r=stroke.y;
@@ -169,8 +169,9 @@ export function pen(gl) {
       gl.vertexAttribPointer(i, n, gl.FLOAT, false, 44, start);
     }
     gl.bindVertexArray(null);
-    if (rows * 256 < total) {
-      rows = Math.ceil(total / 256);
+    const used = Math.ceil(total / 256);
+    if (rows < used) {
+      rows = used;
       gl.bindBuffer(gl.TRANSFORM_FEEDBACK_BUFFER, feedback);
       gl.bufferData(
         gl.TRANSFORM_FEEDBACK_BUFFER,
@@ -216,7 +217,7 @@ export function pen(gl) {
           0,
           0,
           256,
-          rows,
+          used,
           gl.RGBA,
           gl.FLOAT,
           0,

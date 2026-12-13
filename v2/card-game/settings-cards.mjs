@@ -55,11 +55,11 @@ export const TOGGLES = [
   [
     "greek-stage",
     "greek-stage-toggle",
-    "Stage cast",
+    "Stage",
     bench("armillary"),
     "",
     "Use illustrated cast",
-    "Use anime cast",
+    "Use Painted + Ink",
   ],
   [
     "counts",

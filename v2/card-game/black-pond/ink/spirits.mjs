@@ -159,16 +159,7 @@ export async function spirit(gl, id, buffer, bind) {
     });
   });
   const ink = bind(parts);
-  const program = link(gl, vertex, fragment);
-  gl.transformFeedbackVaryings(
-    program,
-    ["gl_Position"],
-    gl.INTERLEAVED_ATTRIBS,
-  );
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS))
-    throw Error(gl.getProgramInfoLog(program));
-  gl.useProgram(program);
+  const program = link(gl, vertex, fragment, "gl_Position");
   const u = Object.fromEntries(
     ["bones", "frame", "turn", "part", "night", "accent"].map((n) => [
       n,
