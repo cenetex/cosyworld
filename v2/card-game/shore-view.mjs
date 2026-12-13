@@ -247,6 +247,7 @@ export function createShoreView({
     if (!models) return;
     models.update({
       company: state.company,
+      traveler: state.traveler,
       actors: state.actors.map((actor) => ({
         ...actor,
         walking: false,

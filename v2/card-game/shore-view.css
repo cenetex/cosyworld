@@ -206,3 +206,24 @@
     left: calc(50% + (var(--battle-x) - 50%) * 0.62) !important;
   }
 }
+
+#stage[data-shore][data-combat]:not([data-shore-company]) #cast[data-battle]:has([data-shore-duel]) {
+  top: max(118px, 16cqh);
+  bottom: max(83px, 12cqh);
+  & .portrait[data-shore-duel] {
+    height: 100%;
+    bottom: 0;
+    left: calc(50% + (var(--battle-x) - 50%) * .83) !important;
+  }
+  & .portrait[data-shore-duel="far"] .portrait-body {
+    scale: .96;
+  }
+  & .portrait[data-shore-duel="near"] {
+    z-index: 6;
+    & .portrait-body {
+      scale: 1.85;
+      transform-origin: 50% -8%;
+      filter: brightness(.83);
+    }
+  }
+}
