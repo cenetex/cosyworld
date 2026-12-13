@@ -21,6 +21,48 @@ function product(a, b, out, offset = 0) {
   }
 }
 
+const delta = (a, b) => a.map((v, i) => v - b[i]);
+const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const cross = ([x,y,z], [a,b,c]) => [y*c-z*b, z*a-x*c, x*b-y*a];
+const direction = v => {
+  const length = Math.max(1e-7, Math.hypot(...v));
+  return v.map(x => x / length);
+};
+const position = m => [m[12], m[13], m[14]];
+
+// Shortest rotation between two directions. Rotate the joint basis only,
+// preserving bone lengths, mesh scale and the rest of the sampled pose.
+function aim(matrix, from, to) {
+  const a = direction(from), b = direction(to);
+  const axis = cross(a, b), divisor = 1 + dot(a, b);
+  if (divisor < 1e-6) return;
+  for (let i = 0; i < 12; i += 4) {
+    const turn = cross(axis, matrix.subarray(i, i + 3));
+    const bend = cross(axis, turn);
+    for (let j = 0; j < 3; j++) matrix[i+j] += turn[j] + bend[j] / divisor;
+  }
+}
+
+// Solve the shoulder, elbow and grip triangle. Guide the elbow down and
+// out as the hand rises, then follow the idle clip back to its exact pose.
+function reachFor(shoulder, elbow, hand, { target, weight }, update) {
+  const origin = position(shoulder);
+  const upper = delta(position(elbow), origin);
+  const lower = delta(hand, position(elbow));
+  const goal = hand.map((v, i) => v + (target[i] - v) * weight);
+  const line = delta(goal, origin), axis = direction(line);
+  const a = Math.hypot(...upper), b = Math.hypot(...lower);
+  const distance = Math.max(1e-5, Math.min(a+b, Math.hypot(...line)));
+  const along = (a*a - b*b + distance*distance) / (2*distance);
+  const bend = Math.sqrt(Math.max(0, a*a - along*along));
+  const pole = upper.map((v, i) => v * (1-weight) + [0.13,-0.24,0][i] * weight);
+  const side = direction(pole.map((v, i) => v - axis[i] * dot(axis, pole)));
+  aim(shoulder, upper, axis.map((v, i) => v * along + side[i] * bend));
+  const moved = update(true);
+  aim(elbow, delta(moved, position(elbow)), delta(goal, position(elbow)));
+  update(false);
+}
+
 function blend(a, b, t, rotation) {
   let left = 1 - t, right = t;
   if (rotation) {
@@ -105,6 +147,8 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const skin = new Float32Array(joints.length * 16);
   const handle = data.skins?.[0]?.extras?.motion?.grip;
   const grip = nodes.findIndex(node => node.name === (handle?.socket ?? "LampGrip"));
+  const shoulder = nodes.findIndex(node => node.name === "UpperArm.L");
+  const elbow = nodes.findIndex(node => node.name === "Forearm.L");
   const scale = height ? height / accessors[meshes[0].primitives[0].attributes.POSITION].max[1] : 1;
   const rootScale = scale === 1 ? null : transform(identity, zero, [scale, scale, scale]);
   const mesh = nodes.findIndex(node => node.mesh === 0);
@@ -187,7 +231,16 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     return (i, path, fallback) => tracks[i][path]?.(t) ?? nodes[i][path] ?? fallback;
   }
 
-  function pose(seconds, name = "Idle", prior = null, mix = 1, combat) {
+  function socket() {
+    const m = world[grip].slice();
+    if (handle) {
+      for (let i = 0; i < 3; i++) m[12+i] += m[4+i] * handle.handleHeight;
+      for (let i = 0; i < 12; i++) m[i] /= scale;
+    }
+    return m;
+  }
+
+  function pose(seconds, name = "Idle", prior = null, mix = 1, combat, reach) {
     if (!joints.length) return null;
     const current = sample(name, seconds);
     const previous = prior && mix < 1 ? sample(prior.name, prior.time) : null;
@@ -209,13 +262,15 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       for (const child of nodes[i].children ?? []) visit(child, world[i]);
     }
     for (const root of data.scenes[data.scene ?? 0].nodes) visit(root, rootScale);
-    joints.forEach((id, i) => product(world[id], bind.subarray(i*16, i*16+16), skin, i*16));
-    const socket = world[grip].slice();
-    if (handle) {
-      for (let i = 0; i < 3; i++) socket[12+i] += socket[4+i] * handle.handleHeight;
-      for (let i = 0; i < 12; i++) socket[i] /= scale;
+    if (reach?.weight > 0 && shoulder >= 0 && elbow >= 0) {
+      reachFor(world[shoulder], world[elbow], position(socket()), reach, upper => {
+        const parent = upper ? shoulder : elbow;
+        for (const child of nodes[parent].children) visit(child, world[parent]);
+        return position(socket());
+      });
     }
-    return socket;
+    joints.forEach((id, i) => product(world[id], bind.subarray(i*16, i*16+16), skin, i*16));
+    return socket();
   }
 
   function draw(partLocation) {

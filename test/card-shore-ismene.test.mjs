@@ -25,6 +25,36 @@ it("grounds every packed Greek resident on two feet with a walk cycle", async ()
   }
 }, 15000);
 
+it("puts Vale's and the guard's grips at the same point without moving their feet", async () => {
+  const load = greekModels(path =>
+    new Response(readFileSync(new URL("../v2/card-game/" + path, import.meta.url))));
+  const gl = new Proxy({}, { get: () => () => {} });
+  const vale = new Uint8Array(readFileSync(
+    new URL("../v2/card-game/assets/black-pond/cast/vale.glb", import.meta.url)));
+  vi.stubGlobal("createImageBitmap", async () => ({ close() {} }));
+  try {
+    for (const [bytes, height, side] of [
+      [vale.buffer, undefined, -1], [await load("greek-guard"), 1.84, 1],
+    ]) {
+      const rig = await shoreRig(gl, bytes, null, height);
+      const angle = -side * 1.32 - .38, c = Math.cos(angle), s = Math.sin(angle);
+      const target = [-side*.47*c - .045*s, 1.21, .045*c - side*.47*s];
+      const pose = weight => rig.pose(.5, "Idle", null, 1, null, { target, weight });
+      const rest = pose(0).slice(12,15);
+      const soles = rig.soles.map(foot => [...foot()]);
+      for (const weight of [.25, .5, 1, .5, 0]) {
+        const grip = pose(weight);
+        for (let i = 0; i < 3; i++)
+          expect(grip[12+i]).toBeCloseTo(rest[i] + weight * (target[i] - rest[i]), 4);
+        expect(rig.soles.map(foot => [...foot()])).toEqual(soles);
+      }
+      rig.dispose();
+    }
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
 it("grounds Ismene's packed walk and keeps the shared Lamp at her hand", async () => {
   const load = greekModels((path) =>
     new Response(readFileSync(new URL("../v2/card-game/" + path, import.meta.url))),
