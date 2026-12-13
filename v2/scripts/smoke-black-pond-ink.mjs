@@ -20,7 +20,7 @@ async function check(engine, url) {
     const wait = async (selector) =>
       page.waitForSelector(selector, { timeout: 8000 });
     const camera = (name) => wait('canvas[data-shot="' + name + '"]');
-    await page.goto(url + (url.startsWith("file:") ? "?classic=1" : ""));
+    await page.goto(url + "?classic=1");
     await page.waitForFunction(
       () => document.querySelector("#view").width > 300,
     );
@@ -100,6 +100,10 @@ async function check(engine, url) {
     await click("#prev");
     await wait('#cast span:text-is("Resident 9999")');
     await click("#pencil");
+    if (url.startsWith("file:")) await wait('#view[data-model="guest-9999"]');
+    else await wait('#view[data-renderer="missing"]');
+    await click('[data-group="greek"]');
+    await wait('#view[data-model="greek-story-euripides-cyclops-second"]');
     for (const [width, height] of [
       [390, 844],
       [844, 390],
@@ -110,6 +114,9 @@ async function check(engine, url) {
         await click('[data-camera="' + name + '"]');
         await camera(name);
       }
+      await wait(
+        '#view[data-renderer="trace"][data-model="greek-story-euripides-cyclops-second"]',
+      );
       const outside = await page
         .locator("button:visible,input:visible,select:visible")
         .evaluateAll((nodes) =>
@@ -130,7 +137,10 @@ async function check(engine, url) {
     await wait('#cast[aria-expanded="false"]');
     await click("#cross");
     await wait('#view[aria-label^="Mirror Attic"]');
-    await wait('#cast span:text-is("Resident 9999")');
+    await wait('#cast span:text-is("Polyphemus")');
+    await page.goto(url);
+    const first = url.startsWith("file:") ? "mara" : "vale";
+    await wait('#view[data-renderer="trace"][data-model="' + first + '"]');
     assert.deepEqual(errors, []);
     console.log(engine.name(), "passed", url);
   } finally {

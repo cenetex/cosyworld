@@ -108,7 +108,7 @@ export function director(scene, refresh) {
     } else refresh();
   }
   options();
-  update((!search || params.has("classic")) && index === 0 && group === "pond");
+  update(params.get("classic") === "1" && index === 0 && group === "pond");
   open.onclick = () => toggle(drawer.hidden);
   get("dismiss").onclick = () => {
     toggle(false);

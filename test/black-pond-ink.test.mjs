@@ -6,6 +6,8 @@ import {
   member,
   count,
 } from "../v2/card-game/black-pond/ink/cast.mjs";
+import { point, seatedReach } from "../v2/card-game/black-pond/ink/seated.mjs";
+import { actionSample } from "../v2/card-game/black-pond/ink/rig.mjs";
 import { it, expect } from "vitest";
 import {
   command,
@@ -94,6 +96,37 @@ it("decodes all version 3 residents with complete drawing recipes", () => {
       bad.push(i);
   }
   expect(bad).toEqual([]);
+});
+
+it("maps the same grip cue onto the actual animation timeline in either direction", () => {
+  const clip = { duration: 2.5, cue: 29 / 24 };
+  expect(actionSample(0, clip)).toBe(0);
+  expect(actionSample(groundCue, clip)).toBeCloseTo(clip.cue);
+  expect(actionSample(1, clip)).toBeCloseTo(clip.duration);
+  const values = Array.from({ length: 101 }, (_, i) =>
+    actionSample(i / 100, clip),
+  );
+  expect(values.every((v, i) => i === 0 || v > values[i - 1])).toBe(true);
+});
+it("keeps the chair fixed while the wrist carries the lamp and leaves it grounded on release", () => {
+  const rest = new Float32Array(25 * 16);
+  for (let j = 0; j < 25; j++)
+    rest.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -0.4, 0, 1], j * 16);
+  const lamp = [0.416, 0.582, 0.332],
+    wrist = [0.365, 1.23, 0.243];
+  const start = point(rest, 10, wrist);
+  for (let i = 0; i <= 100; i++) {
+    const skin = rest.slice();
+    const { lower, release } = pose(i / 100);
+    const at = seatedReach(skin, lamp, lower, release);
+    if (release > 0) expect(at).toEqual([0.598, 0, 0.332]);
+    else
+      point(skin, 10, wrist).forEach((value, k) =>
+        expect(value - at[k]).toBeCloseTo(start[k] - lamp[k], 4),
+      );
+    expect(skin.every(Number.isFinite)).toBe(true);
+    expect(skin.slice(15 * 16)).toEqual(rest.slice(15 * 16));
+  }
 });
 
 it("directs the camera from one reversible pose clock", () => {
