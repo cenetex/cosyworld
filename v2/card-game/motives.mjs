@@ -51,8 +51,13 @@ export function owner(s, item) {
 }
 // Dormant and repaired grievances keep their strength but stay off mind:
 // out of prompts and out of hostile choices.
+// A rivalry lasts only while its holder still wants the thing.
 export const activeGrievances = (s, actor) =>
-  (s.motives?.grievances[actor] || []).filter((g) => grievanceActive(s, g));
+  (s.motives?.grievances[actor] || []).filter(
+    (g) =>
+      grievanceActive(s, g) &&
+      (g.kind !== "rival" || matchesWantedItem(s.actors[actor]?.want, g.item)),
+  );
 export function resentment(s, actor, other) {
   return Math.min(
     3,
@@ -191,6 +196,15 @@ const grievanceRules = [
 export function recordReaction(s, a, witnesses, accepted, entry) {
   if (!hasMotives(s)) return;
   markSeen(s, a, witnesses);
+  // A rivalry ends once its holder no longer wants the thing.
+  for (const id of actors)
+    for (const g of s.motives.grievances[id] || [])
+      if (
+        g.kind === "rival" &&
+        !g.repaired &&
+        !matchesWantedItem(s.actors[id]?.want, g.item)
+      )
+        g.repaired = true;
   const incident = `event:${entry.seq}`;
   // The avatar a strike landed on: a guard who stepped in, or the target.
   const struck = entry.targetId ?? a.target;
@@ -204,7 +218,9 @@ export function recordReaction(s, a, witnesses, accepted, entry) {
         ? s.items[a.target]
           ? a.target
           : a.item
-        : null;
+        : kind === "rival"
+          ? shownWant(a)
+          : null;
   const add = (id, reason, kind) => {
     if (id === a.actor || !witnesses.includes(id)) return;
     const list = s.motives.grievances[id];

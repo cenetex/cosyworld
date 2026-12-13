@@ -115,3 +115,18 @@ describe("a rival want", () => {
     expect(refused.length).toBeGreaterThan(0);
   });
 });
+
+describe("a rivalry", () => {
+  it("ends once its holder no longer wants the thing", () => {
+    const world = station();
+    ask(world, "moth", "vale", "oil", ["vale", "keeper"]);
+    expect(resentment(world, "keeper", "moth")).toBe(1);
+    world.actors.keeper.want = null;
+    expect(resentment(world, "keeper", "moth")).toBe(0);
+    recordReaction(world, { kind: "wait", actor: "vale" }, ["keeper"], false, { seq: 2 });
+    expect(rivals(world, "keeper")[0].repaired).toBe(true);
+    world.actors.keeper.want = { ...OIL };
+    expect(resentment(world, "keeper", "moth")).toBe(0);
+    expect(validMotives(world)).toBe(true);
+  });
+});
