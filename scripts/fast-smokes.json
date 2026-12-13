@@ -37,6 +37,7 @@
       "smoke-card-dialogue-timing": 133,
       "smoke-card-exit": 72,
       "smoke-card-figure-settle": 115,
+      "smoke-card-stage-gestures": 20,
       "smoke-card-find-hidden": 9,
       "smoke-card-hosted-voices": 35,
       "smoke-card-image-first": 123,
@@ -275,6 +276,10 @@
     {
       "paths": "^v2/card-game/figure-settle\\.",
       "smokes": ["smoke-card-figure-settle"]
+    },
+    {
+      "paths": "^v2/card-game/(stage-gestures|stage-view|stage-scenery|pip-paperdoll)\\.",
+      "smokes": ["smoke-card-stage-gestures"]
     },
     {
       "paths": "^v2/card-game/(weather|stage-light)",
