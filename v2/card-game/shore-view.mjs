@@ -5,6 +5,8 @@ import {
   clearRoute,
   frameCamera,
   progress,
+  projectFoot,
+  footfall,
   shoreFloor,
   shoreCamera,
   travelMs,
@@ -95,6 +97,8 @@ export function createShoreView({
     state = posed = null;
     canvas.hidden = true;
     delete stage.dataset.shore;
+    stage.style.removeProperty("--shore-ground");
+    delete canvas.dataset.painted;
     delete stage.dataset.shoreWalking;
     delete stage.dataset.shoreTarget;
     models?.update(null);
@@ -128,7 +132,7 @@ export function createShoreView({
         if (module._init() !== 1) throw Error("Cannot start WebGL 2");
         gpu = module;
         gpu.castLights = shadows;
-        gpu.pictures = new Set();
+        gpu.pictures = new Map();
         pending = false;
         if (enabled) refresh();
       })
@@ -139,7 +143,7 @@ export function createShoreView({
   }
   async function prepareLandscape(device, slot, { painting, overlay }) {
     if (device.pictures.has(slot)) return;
-    device.pictures.add(slot);
+    device.pictures.set(slot, false);
     try {
       const layers = await Promise.all(
         [painting, overlay].filter(Boolean).map(async (url) => {
@@ -164,10 +168,14 @@ export function createShoreView({
       }
       device.landscape = surface;
       if (!device._paint(slot, w, h)) throw Error("Cannot bind the landscape");
+      device.pictures.set(slot, true);
       schedule();
     } catch {
       device.pictures.delete(slot);
-      if (device === gpu && slot === state?.picture && overlay) fail();
+      if (device === gpu && slot === state?.picture) {
+        if (overlay) fail();
+        else schedule();
+      }
     } finally {
       device.landscape = null;
     }
@@ -193,6 +201,7 @@ export function createShoreView({
   function draw(now) {
     frame = 0;
     if (!state || document.hidden) return;
+    if (canvas.hidden && gpu.pictures.get(state.picture) === false) return;
     const reduced = reducedMotion.matches;
     const elapsed = last ? now - last : 0;
     if (!reduced && elapsed && elapsed < (walk ? 14 : weak ? 64 : 31))
@@ -239,6 +248,16 @@ export function createShoreView({
       height !== state.height
     ) {
       advance(state, walk, camera, level, t, rect, cast);
+      if (!walk || t >= 1) {
+        const { top } = projectFoot(
+          footfall(shot.leg, shot.u),
+          camera,
+          width,
+          height,
+          level,
+        );
+        stage.style.setProperty("--shore-ground", top.toFixed(2) + "px");
+      }
       posed = state;
       state.width = width;
       state.height = height;
@@ -252,7 +271,7 @@ export function createShoreView({
       const passes = visible ? (view.leg === 0 && view.u < 0.85 ? 2 : 1) : 0;
       castLights(shadows, state, stage.hasAttribute("data-combat"));
       const stop = shot.leg + Math.round(shot.u);
-      const picture = stop === state.stop ? state.picture : stop + 1;
+      const picture = stop === state.stop ? state.picture : walk.picture;
       const distance = Math.abs(shot.u - Math.round(shot.u));
       const anchor =
         distance > 0 && distance < 0.25
@@ -281,6 +300,10 @@ export function createShoreView({
         ...anchor,
       );
       if (!result) return fail();
+      if (result > 1) {
+        if (canvas.dataset.painted !== String(result - 1))
+          canvas.dataset.painted = String(result - 1);
+      } else if (canvas.dataset.painted) delete canvas.dataset.painted;
     } catch {
       fail();
       return;
@@ -335,6 +358,7 @@ export function createShoreView({
           ? {
               leg: Math.min(stops[state.id], stops[id]),
               reverse: stops[state.id] > stops[id],
+              picture: state.picture,
               from: new Set(state.actors.map(({ id }) => id)),
             }
           : false;

@@ -78,11 +78,28 @@ function path(track, u) {
 export function footfall(leg, u, companion = false) {
   return mark(companion ? "moth" : "vale", leg, u);
 }
-export function mark(id, leg, u) {
+export function groupClose(w, h, floor) {
+  return smooth((1.29 - w / (h * floor * 1.16)) / 0.67);
+}
+
+export function mark(id, leg, u, close = 0) {
   const track = legs[leg][id];
-  const [x, z] = path(track, u);
-  const [ax, az] = path(track, u - 0.031);
-  const [bx, bz] = path(track, u + 0.031);
+  function lane(t) {
+    const [x, z] = path(track, t);
+    const platform = leg ? 1 - smooth(t / 0.18) : smooth((t - 0.73) / 0.25);
+    const pond = leg ? 0 : 1 - smooth(t / 0.22);
+    const offset = id === "moth" ? 0.19 : id === "keeper" ? -0.19 : 0;
+    const yard = leg ? smooth((t - 0.74) / 0.26) : 0;
+    const side = id === "keeper" ? -0.31 : id === "vale" ? 0.09 : 0;
+    return [
+      x +
+        close * (pond * offset + yard * side - 0.365 * (x + 5.805) * platform),
+      z,
+    ];
+  }
+  const [x, z] = lane(u);
+  const [ax, az] = lane(u - 0.031);
+  const [bx, bz] = lane(u + 0.031);
   const y =
     z > 4.4
       ? 0.32 - 0.21 * smooth((z - 4.4) / 2.4)
@@ -177,16 +194,25 @@ export function frameCamera(camera, w, h, floor, trip) {
   const a = footfall(leg, u),
     b = footfall(leg, u, true);
   const x = camera[0] - 0.82 * pond * narrow;
-  const z = camera[2] + narrow * (1.1 + 2.01 * station - 0.85 * pond);
+  const close = groupClose(w, h, floor);
+  const steps = leg ? 1 - smooth(u / 0.18) : smooth((u - 0.78) / 0.22);
+  const yard = leg ? smooth((u - 0.78) / 0.22) : 0;
+  const z =
+    camera[2] +
+    narrow * (0.86 + 2.25 * station - 0.61 * pond) -
+    close * (2.21 * steps + 0.87 * yard);
   const aim =
     (a.x + b.x) / 2 -
     0.74 * station +
-    0.26 * pond +
+    0.26 * pond -
+    close * (0.1 * pond + 0.21 * yard) +
     (leg ? 0.535 * smooth((u - 0.62) / 0.38) : 0);
   const yaw = Math.atan2(aim - x, z - (a.z + b.z) / 2);
   return [
     x,
-    camera[1] + narrow * (0.38 + 0.29 * station - 0.28 * pond),
+    camera[1] +
+      narrow * (0.49 + 0.26 * station - 0.3 * pond) -
+      close * (0.39 * steps + 0.36 * yard),
     z,
     mix(camera[3], yaw, narrow),
   ];
@@ -244,7 +270,7 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
     const beat =
       walking && id !== state.traveler ? Math.max(0, (t - 0.028) / 0.972) : t;
     const u = walking ? progress(beat, trip.reverse) : at - leg;
-    const point = mark(id, leg, u);
+    const point = mark(id, leg, u, groupClose(width, height, floor));
     const target = projectFoot(point, camera, width, height, floor);
     const metres = heights[id];
     const scale = (target.pixels * metres) / (height * 0.52 * 0.815);

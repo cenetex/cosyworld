@@ -17,11 +17,20 @@ vec4 landscapeAt(vec3 ro,vec3 rd,float frame,float lens,float portrait){
   vec2 uv=vec2(.5,frame*horizon/params.y)+span/params.xy;
   float aspect=params.x/params.y;
   vec2 crop=vec2(clamp(aspect*.5625,.45,1.),min(1.,1.778/aspect));
-  vec2 center=vec2(pond?.50+.1*portrait:.5,.5);
+  vec2 center=vec2(pond?.5+.089*portrait:.5,.5);
   uv=(uv-.5)*crop+center;
-  if(pond) uv.y+=.138*smoothstep(.27,.65,uv.y);
+  // Line the painted bank, boards and paving up with the actors' feet,
+  // including on short screens where the hand occupies most of the view.
+  float standingZ=anchor.z-(pond?7.02:platform?-1.98:-4.32);
+  float foot=(horizon+lens*(anchor.y-floorY)/standingZ)*frame/params.y;
+  foot=(foot-.5)*crop.y+.5;
+  float landing=pond?.787:platform?.697:.781;
+  float lift=landing-foot;
+  float upper=smoothstep(.14*foot,foot,uv.y);
+  float lower=1.-smoothstep(foot,1.,uv.y);
+  uv.y+=lift*upper*lower;
   float lo=min(uv.x,uv.y),hi=max(uv.x,uv.y);
-  float opacity=(1.-smoothstep(.02,.19,art.y))*smoothstep(-.028,.002,min(lo,1.-hi));
+  float opacity=(1.-smoothstep(.012,.172,art.y))*smoothstep(-.028,.002,min(lo,1.-hi));
   if(pond) {
     if(scene.z<.5) opacity*=smoothstep(.29,.38,uv.x);
     if(paths.x<.5) opacity*=smoothstep(.133,.196,abs(uv.x-.724));
@@ -44,6 +53,13 @@ vec4 landscapeAt(vec3 ro,vec3 rd,float frame,float lens,float portrait){
     c+=amber*.057*exp(-d*24.)*(.76+.24*sin(tm*2.3));
   }
   c*=mix(vec3(1.),vec3(.78,.82,.94),scene.x);
+  if(pond){
+    float crest=noise(uv*vec2(19.,66.)+vec2(tm*.078,.0));
+    float fog=exp(-abs(uv.y-.286)*57.)*smoothstep(.32,.4,uv.x);
+    c+=vec3(.014,.018,.027)*fog*crest;
+    vec2 shine=(uv-vec2(.72,.056))*vec2(29.,37.);
+    c+=vec3(.105,.078,.052)*exp(-length(shine)*4.)*(.6+.4*sin(tm*.56));
+  }
   if(floorT<wallT){
     vec3 key=lantern.w>.5 ? lantern.xyz : (p.x< -8. && paths.y>.5 ? vec3(-9.46,2.78,-7.08):nextLamp(p));
     float shade=max(castShade(p,traveller,key,0),castShade(p,pip,key,2));
@@ -52,7 +68,7 @@ vec4 landscapeAt(vec3 ro,vec3 rd,float frame,float lens,float portrait){
       vec3 spill=lamplight(p,vec3(0.,1.,0.),rd,key,2.1,.24);
       c+=spill*(c+.012)*(.74+grit(p.xz));
     }
-    c*=1.-shade;
+    c*=pow(max(.02,1.-shade),1.34);
   }
   return vec4(c,opacity);
 }

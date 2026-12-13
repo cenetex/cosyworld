@@ -280,11 +280,18 @@ export async function createPortrait(gl, id, bytes, prop) {
     lastTime = now;
     const aim = !combat && !route?.walking && !reduced ? preview || 0 : 0;
     glance += (aim - glance) * ease;
+    const settled = route ? 1 - Math.max(strength, Math.abs(glance)) : 0;
+    const pitch = id === "vale" ? 11 : id === "moth" ? 5 : 2;
+    const look = id === "moth" ? 19 : id === "vale" && turn < 0 ? -10 : 0;
     const acting =
       combat ||
-      (Math.abs(glance) > 0.005
+      (settled > 0 || Math.abs(glance) > 0.005
         ? {
-            Head: [-3 * Math.abs(glance), -23 * glance, 0],
+            Head: [
+              pitch * settled - 3 * Math.abs(glance),
+              look * settled - 23 * glance,
+              0,
+            ],
             Chest: [0, -5 * glance, 0],
           }
         : null);

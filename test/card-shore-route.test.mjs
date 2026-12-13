@@ -7,6 +7,7 @@ import {
   shoreFloor,
   footfall,
   frameCamera,
+  groupClose,
   progress,
   projectFoot,
   shoreCamera,
@@ -158,7 +159,16 @@ describe("3D shore paths", () => {
           u,
         });
         const slots = ["vale", "moth", "keeper"]
-          .map((id) => projectFoot(mark(id, leg, u), camera, w, h, floor).left)
+          .map(
+            (id) =>
+              projectFoot(
+                mark(id, leg, u, groupClose(w, h, floor)),
+                camera,
+                w,
+                h,
+                floor,
+              ).left,
+          )
           .sort((a, b) => a - b);
         expect(slots[0]).toBeGreaterThan(w * 0.07);
         expect(slots[2]).toBeLessThan(w * 0.93);
@@ -176,7 +186,12 @@ describe("3D shore paths", () => {
           1,
         );
         for (const companion of [true, false]) {
-          const point = footfall(leg, u, companion);
+          const point = mark(
+            companion ? "moth" : "vale",
+            leg,
+            u,
+            groupClose(w, h, 0.48),
+          );
           const { left, top, pixels } = projectFoot(point, camera, w, h, 0.48);
           expect(left).toBeGreaterThan(w * 0.14);
           expect(left).toBeLessThan(w * 0.86);

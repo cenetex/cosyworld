@@ -14,8 +14,9 @@ void main() {
   // The ray pass stores circle of confusion in alpha. Zero keeps the cast
   // in focus, with just enough filtering to soften high-contrast edges.
   vec2 px = min(1.4, size.y/792.) / size;
-  vec2 stepUV = px * (.68 + 3.32 * center.a);
+  vec2 stepUV = max(px,.91/size) * (.82 + 3.18 * center.a);
   vec3 focus = center.rgb * 2.;
+  vec3 low=center.rgb, high=center.rgb;
   float weight = 2.;
   vec3 bloom = light(center.rgb);
   vec2 dir = vec2(1.,0.);
@@ -23,13 +24,16 @@ void main() {
     float dist = sqrt((float(i)+.5)*.125);
     dir = mat2(-.737369,.675490,-.675490,-.737369)*dir;
     vec3 hit = texture(shore,uv + stepUV * dir * dist).rgb;
+    low=min(low,hit);
+    high=max(high,hit);
     float gleam = dot(hit,hit);
     weight += 1.+center.a*gleam;
     focus += hit * (1.+center.a*gleam);
     bloom += light(texture(shore,uv + px * dir * (.9 + dist*dist*11.)).rgb);
   }
   vec3 color = focus / weight;
-  color = mix(center.rgb,color,.7+.3*center.a);
+  float edge=smoothstep(.061,.29,dot(high-low,vec3(.3,.56,.14)));
+  color = mix(center.rgb,color,mix(.47+.51*edge,1.,center.a));
   color += bloom * vec3(1.,.91,.82) * .046 * (1.-.56*color);
   frag = vec4(color,1.);
 }

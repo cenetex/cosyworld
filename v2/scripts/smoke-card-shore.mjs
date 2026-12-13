@@ -102,6 +102,7 @@ try {
   await pip.waitFor();
   assert.equal(await keeper.count(), 0);
   assert.equal(await stage.locator("canvas[data-shore-actor]").count(),0);
+  await page.waitForSelector('#shore-canvas[data-painted="1"]');
   const differences=await gpu.evaluate(async canvas=>{
     const gl=canvas.getContext("webgl2");
     const {width,height}=canvas;
@@ -233,6 +234,8 @@ try {
       target,
     );
     assert.equal(await stage.getAttribute("data-shore-walking"), null);
+    const picture = {pond:1, station:2, "behind-station":3}[target];
+    await page.waitForSelector(`#shore-canvas[data-painted="${picture}"]`);
     assert.equal((await save()).actors.vale.place, target);
     if (target === "station") {
       await keeper.waitFor();
@@ -297,6 +300,7 @@ try {
   await walk.locator("#stage[data-shore-walking]").waitFor({state:"detached"});
   assert.equal(await walk.locator("[data-traversing]").count(),0);
   await walk.locator('[data-shore-model="keeper"]').waitFor();
+  await walk.waitForSelector('#shore-canvas[data-painted="2"]');
   const landed=await marks(walk);
   await settleHand(walk);
   assert.deepEqual(await marks(walk),landed,"Returning the hand must preserve the landing marks");
@@ -413,6 +417,7 @@ try {
   if(restored){
     await toggle(failed);
     await failed.locator('[data-shore-model="vale"]').waitFor();
+    await failed.waitForSelector('#shore-canvas[data-painted="1"]');
     assert(await failed.locator("#shore-canvas").evaluate(c=>c.getContext("webgl2").getError()===0));
     console.log("The cast recovered after a WebGL reset.");
   }

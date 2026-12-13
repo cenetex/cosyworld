@@ -36,13 +36,27 @@ and turn rules work as before.
   ray samples the mirrored view with ripple distortion. Water and bank
   depth tests reject reflections outside the visible water. This is a planar
   approximation. Large ripples and the edge of the screen can clip detail.
-- The build inlines three shader files. `terrain.glsl` places the station
+- `painting.glsl` projects the original illustrations from a fixed camera
+  at each stop. The ground carries the actors' shadows and light. The
+  distant scenery stands upright. Mist, lamps, the mirror and water move
+  in the shader. The crossing uses its own painting with the ship when
+  the game supplies that overlay. No new story flags are needed.
+- Travel eases out of the painting into the traced world. The path picks
+  up its surface texture from the lower part of the nearest painting.
+  These views share a camera and walking marks. Details in the paintings
+  can shift against the simpler geometry during the transition.
+- `terrain.glsl` places the station
   beside a forest pond. A narrow strip of shore carries the path around the
   inlet. `materials.glsl` shades the path, platform, windows and paving.
   `forest.glsl` draws trees and mist. No ray tracing hardware is required.
 - At the pixel cap, the main pair of targets costs about 10 MB. The mirror
   takes about 2.5 MB. Unused passes shrink to a single pixel. The higher
   setting adds a 5 MB RGBA8 target for focus and bloom in `lens.frag`.
+  Each visited illustration uses one RGBA8 texture in the WebGL context,
+  up to 6.3 MB per view or about 2.1 MB using the narrow image variant.
+  Slots 1 through 4 hold the pond, station, courtyard and ship. Slot 0
+  keeps the traced world available without an illustration. Context
+  recovery reloads the current painting and rigs.
 - `shore-view.mjs` sets the camera from the scene and viewport. Raising
   the hand leaves the lens and the cast in place. The landscape targets 30
   updates per second at rest and up to 60 during a walk. It starts below
@@ -50,8 +64,9 @@ and turn rules work as before.
   trip and holds still frames.
 - `shore-route.mjs` samples the bank and courtyard paths in both directions.
   Each character has a lane and a standing mark. Movement and rest use the
-  same perspective projection. The camera rounds the corners as the cast
-  turns and climbs the steps. Each move takes 5.2 seconds including a pause
+  same perspective projection. On narrow screens the actors stand closer
+  together. The camera holds while they turn, then rounds the corner as they
+  climb the steps. Each move takes 5.2 seconds including a pause
   for the turn. Pip starts a little later when following. Keep the paths
   aligned with `terrain.glsl` and check `test/card-shore-route.test.mjs`.
 - The rig samples vertices under each shoe and grounds the supporting foot.

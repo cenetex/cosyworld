@@ -188,10 +188,28 @@ vec3 halo(vec3 ro, vec3 rd, float t, vec3 loc, vec3 col, float size) {
   float d = length(pos - rd * h);
   return col * (.58 * exp(-d * 4. / size) + .09 * exp(-d / size * 1.47));
 }
+// On the walk, carry the brushwork from the lower part of the nearest
+// painting across the path, platform and paving in world coordinates.
+vec3 pathPaint(vec3 c,vec3 p){
+  if(art.x<.5 || art.y>=.5) return c;
+  vec2 coord=p.xz*vec2(.17,.41);
+  float worn=noise(p.xz*2.8);
+  coord+=vec2(.017,.036)*(worn-.5);
+  vec2 tile=1.-abs(mod(coord,2.)-1.);
+  vec2 low=art.x<1.5?vec2(.235,.775):vec2(.13,.768);
+  vec2 high=art.x<1.5?vec2(.68,.97):vec2(.865,.976);
+  vec3 paint=texture(landscape,mix(low,high,tile)).rgb;
+  float gray=dot(paint,vec3(.32,.52,.16));
+  float wash=clamp(gray/(art.x==2.?.298:.22),.29,1.69);
+  vec3 detail=c*wash*wash+paint*gray*.065;
+  float weight=1.-smoothstep(.38,.5,art.y);
+  return mix(c,detail,weight*(.48+.23*worn));
+}
 vec3 shade(vec3 ro, vec3 rd, vec2 hit) {
   float t = hit.y>0. ? hit.x : 56.;
   vec3 p = ro + rd * t;
   vec3 c = hit.y > 0. ? (t>29.?vec3(.022,.026,.039):surface(p, rd, hit.y)) : sky(rd);
+  if(hit.y>0. && hit.y<=2. && p.y<.65) c=pathPaint(c,p);
   if (hit.y > 0.) {
     float haze=smoothstep(5.,31.,t);
     c=mix(c,vec3(.053,.071,.127),.64*haze);
@@ -225,7 +243,7 @@ vec3 reeds(vec3 c, vec3 ro, vec3 rd, float t, vec2 root, float size) {
   float aa=max(.003,1.27*d/(size*params.y));
   float seed=hash(root);
   float wind=sin(tm*.72+seed*5.9)*p.y*p.y*.023;
-  float brightness=mix(1.,.53,scene.x);
+  float brightness=mix(.83,.53,scene.x);
   for(int i=0;i<17;i++){
     float index=float(i);
     float roll=hash(vec2(seed,index));
@@ -245,8 +263,8 @@ vec3 reeds(vec3 c, vec3 ro, vec3 rd, float t, vec2 root, float size) {
       float tuft=(p.y-height)*3.4;
       float bend=(.31+abs(lean))*sign(lean);
       x-=bend*.21*sat(tuft)*sat(tuft);
-      float feather=fract(9.*tuft-abs(x)*26.+roll);
-      float spread=(.054+.028*roll)*(1.-sat(abs(tuft-.33)*1.65));
+      float feather=fract(19.*tuft-abs(x)*34.+roll+.27*noise(p*81.));
+      float spread=(.037+.023*roll)*(1.-sat(abs(tuft-.33)*1.65));
       float edge=abs(x)-spread*(.39+.65*feather);
       vec3 straw=mix(vec3(.073,.036,.022),vec3(.31,.19,.103),
                      sat(.36*feather+.63*tuft-.1+abs(x)*9.));
@@ -313,6 +331,7 @@ void main() {
     vec3 rr = reflect(rd, n);
     rr.y = max(rr.y, .001);
     vec3 ref;
+    float silhouette=0.;
     if (wt < (params.w > 1.5 ? 23. : 10.)) {
       vec3 start=p+vec3(0,.002,0);
       vec2 bounce=march(start,rr,26.,params.w>1.5?62:32);
@@ -326,12 +345,13 @@ void main() {
         float beyond=(eyeDepth(texture(poolZ,sampleAt).r)-reach*viewZ)/rz;
         if(beyond>.0 && beyond<bounce.x){
           vec4 model=texture(poolPaint,sampleAt);
-          ref=mix(ref,filmLight(model.rgb)*vec3(3.35,2.87,2.22),model.a);
+          silhouette=model.a;
+          ref=mix(ref,filmLight(model.rgb)*vec3(3.27,2.81,2.01),model.a);
         }
       }
     } else
       ref = woodland(sky(rr),p,rr,50.);
-    float fres = .29 + .58 * pow(1. - sat(-dot(rd, n)), 4.);
+    float fres = .32 + .52 * pow(1. - sat(-dot(rd, n)), 4.);
     c = vec3(.004, .018, .034) * (.34 + ripple) +
         ref * vec3(.49, .79, 1.) * fres;
     c+=vec3(.067,.15,.284)*pow(sat(dot(rr,normalize(moon))),187.);
@@ -355,9 +375,16 @@ void main() {
     float radius=phase*.235;
     float wave=stroke(ring-radius,.002,.009)+.6*stroke(ring-.72*radius,.002,.01);
     c+=vec3(.12,.28,.31)*nearField*wave*sin(phase*PI)*smoothstep(.69,.95,hash(cell+36.));
-    c = mix(c, vec3(.034,.067,.135), .5*smoothstep(13.,56.,reach));
+    c=mix(c,vec3(.034,.067,.135),.5*smoothstep(13.,56.,reach));
+    vec3 pool=mix(vec3(.31,.31,.34),vec3(.48,.44,.39),ripple);
+    c*=mix(pool,vec3(.86,.83,.88),silhouette);
+    c+=vec3(.009,.006,.003)*smoothstep(.67,.95,lace)*exp(-edge*7.);
   } else
     c = shade(ro, rd, hit);
+  if(pigment.a<.999 && hit.y>0.){
+    float ink=dot(c,vec3(.3,.55,.15));
+    c=mix(c,ink*vec3(.94,.97,1.05),.16)*(.72-.18*smoothstep(.13,.61,ink));
+  }
   c=mix(c,pigment.rgb,pigment.a);
   float depth=hit.y>0. ? hit.x : wt;
   bool visible=actor<depth;
@@ -370,10 +397,14 @@ void main() {
   if (ro.y < 2.15 || rd.y < 0.) {
     c=reeds(c,ro,rd,depth,vec2(-3.42,8.05),.61);
     c=reeds(c,ro,rd,depth,vec2(-2.96,8.02),.31);
-    c=reeds(c,ro,rd,depth,vec2(-1.28,7.72),.16);
+    c=reeds(c,ro,rd,depth,vec2(-1.46,7.63),.13);
     c=reeds(c,ro,rd,depth,vec2(.88,7.73),.47);
     c=reeds(c,ro,rd,depth,vec2(1.44,8.01),.69);
-    c=reeds(c,ro,rd,depth,vec2(-1.62,7.78),.25);
+    c=reeds(c,ro,rd,depth,vec2(-1.64,7.62),.187);
+    c=reeds(c,ro,rd,depth,vec2(-2.61,7.53),.31);
+    c=reeds(c,ro,rd,depth,vec2(.71,7.49),.28);
+    c=reeds(c,ro,rd,depth,vec2(.32,7.57),.16);
+    c=reeds(c,ro,rd,depth,vec2(1.42,7.77),.35);
     c=reeds(c,ro,rd,depth,vec2(-.07,7.75),.23);
   }
   if(pigment.a<.99){

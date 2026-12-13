@@ -278,7 +278,6 @@ EMSCRIPTEN_KEEPALIVE int frame(int w, int h, float time, int mode, float x,
   bindings.views[4] = scenes[slot];
   v[56] = slot == 4 ? 1 : slot;
   v[57] = distance;
-  v[58] = slot == 4;
   v[60] = ax;
   v[61] = ay;
   v[62] = az;
@@ -313,5 +312,5 @@ EMSCRIPTEN_KEEPALIVE int frame(int w, int h, float time, int mode, float x,
     sg_end_pass();
   }
   sg_commit();
-  return 1;
+  return 1 + slot;
 }

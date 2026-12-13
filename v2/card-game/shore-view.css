@@ -22,6 +22,26 @@
   padding-top: max(74px, 13cqh);
   text-shadow: 0 1px 8px #101223;
 }
+.stage[data-shore]:not([data-combat]) .floor-item {
+  bottom: calc(100% - var(--shore-ground) - 1.7cqh + var(--lift) * 0.48cqh);
+  --prop-size: clamp(30px, 7.5cqh, 72px);
+}
+.stage[data-shore="pond"] .floor-item[data-item="lamp"] {
+  --x: clamp(31%, calc(42cqh - 1%), 47%);
+}
+.stage[data-shore="pond"]
+  .floor-item[data-item="lamp"][data-lit="true"][data-covered="false"]::before {
+  content: "";
+  position: absolute;
+  inset: 28% -140% -30%;
+  background: radial-gradient(
+    ellipse at 50% 66%,
+    #ffc16e66,
+    #ffa04020 37%,
+    transparent 69%
+  );
+  mix-blend-mode: screen;
+}
 .stage[data-shore-walking] .portrait:not([data-shore-model]),
 .stage[data-shore-walking] .floor-items {
   opacity: 0;

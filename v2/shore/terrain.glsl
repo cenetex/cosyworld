@@ -11,7 +11,7 @@ float bank(vec2 p) {
   float inlet=length((p-vec2(-1.22,11.08))*vec2(.44,1.))-3.66;
   float channel=length((p-vec2(3.46,6.57))*vec2(1.,.61))-2.01;
   float shore=min(inlet,channel)+.079*sin(2.37*p.x-.88*p.y)+.038*cos(4.35*p.y+3.*p.x);
-  return min(outer,shore);
+  return min(outer,shore-.138*smoothstep(.56,1.27,p.x)-.075*sin(7.*p.x)*smoothstep(.65,1.1,p.x));
 }
 float railPath(vec2 p) {
   float z=clamp((7.02-p.y)/6.33,0.,1.);
@@ -146,8 +146,8 @@ vec2 field(vec3 p) {
       if(j>.28)hit=closest(hit,vec2(chip*.202,12.));
     }
     if(p.z>7.1 && p.x>-.1 && p.x<1.86){
-      vec3 b=p-vec3(.71,.094,7.94);
-      float slab=max(length(b*vec3(.77,1.2,1.05))-.41,b.y+.21*b.x+.14*b.z-.19);
+      vec3 b=p-vec3(.79,.048,7.73);
+      float slab=max(length(b*vec3(.77,1.2,1.05))-.264,b.y+.21*b.x+.14*b.z-.091);
       hit=closest(hit,vec2(slab*.75,12.));
     }
     if((p.z<7.29 && abs(coast)<.79 && r>.38 && p.x> -2.36 && railPath(p.xz)>1.2) ||
