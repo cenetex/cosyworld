@@ -165,6 +165,7 @@ try {
     const actors = createShoreActors(stage, () => {}, gl);
     const body = { pose: "listen", facing: "right" };
     const state = {
+      traveler: "vale",
       actors: [
         { ...body, figure: vale, id: "vale", lamp: true, lit: true },
         { ...body, figure: pip, id: "moth", lamp: false },
@@ -199,7 +200,24 @@ try {
   await page.evaluate(() => window.recover());
   await page.waitForFunction(() => window.step() === 2);
   assert.equal(await page.locator('[data-shore-model="vale"]').count(), 1);
-  await page.evaluate(() => window.actors.dispose());
+  const roles = await page.evaluate(() => {
+    const stage = document.getElementById("stage");
+    const shot = () => [...stage.querySelectorAll("[data-shore-duel]")].map(el => el.dataset.shoreDuel);
+    const beat = { actorId: "moth", targetId: "vale", kind: "attack", front: ["moth", "vale"],
+      resolve: { moth: 3, vale: 4 } };
+    const detail = { beat, phase: "telegraph", timing: { telegraph: 360 }, blend: 0 };
+    stage.dataset.combat = "true";
+    stage.dispatchEvent(new CustomEvent("standoff", { detail }));
+    const pair = shot();
+    beat.resolve.keeper = 4;
+    stage.dispatchEvent(new CustomEvent("standoff", { detail }));
+    const crowd = shot();
+    delete stage.dataset.combat;
+    stage.dispatchEvent(new Event("standoff"));
+    window.actors.dispose();
+    return [pair, crowd, shot()];
+  });
+  assert.deepEqual(roles, [["near", "far"], [], []]);
   console.log("A failed Lamp request leaves Pip visible. Toggling the stage restores Vale and the Lamp.");
   assert.deepEqual(errors, []);
   console.log(

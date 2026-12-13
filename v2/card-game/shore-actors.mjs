@@ -192,7 +192,9 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady) {
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
       if (!w || !h) return;
-      const scale = Math.min(devicePixelRatio || 1, 2, 1000 / Math.max(w, h));
+      const close = figure.dataset.shoreDuel === "near";
+      const scale = Math.min((devicePixelRatio || 1) * (close ? 1.85 : 1), 2,
+        (close ? 1440 : 1000) / Math.max(w, h));
       const width = Math.round(scale * w),
         height = Math.round(scale * h);
       if (width !== canvas.width || height !== canvas.height) {
