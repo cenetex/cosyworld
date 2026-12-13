@@ -10,6 +10,11 @@ const server = createServer({
       contentType: "text/html",
     },
     {
+      file: "ismene.mjs",
+      source: "../shore/ismene.mjs",
+      contentType: "text/javascript",
+    },
+    {
       file: "preview.mjs",
       source: "../shore/preview.mjs",
       contentType: "text/javascript",
