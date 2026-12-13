@@ -37,7 +37,7 @@ function product(a, b) {
   });
 }
 
-export function valeModel(gl, buffer) {
+export function valeModel(gl, buffer, inspect) {
   const length = new DataView(buffer).getUint32(12, true);
   const doc = JSON.parse(
     new TextDecoder().decode(new Uint8Array(buffer, 20, length)),
@@ -240,6 +240,23 @@ export function valeModel(gl, buffer) {
         start = end;
       indicesData.set(new Uint16Array(buffer, offset(indices), count), start);
       end += count;
+      if (inspect && (material === 0 || material === 2)) {
+        const fibers = attributes._FIBER;
+        inspect(material, vao, {
+          positions: floats(attributes.POSITION, 3),
+          normals: floats(attributes.NORMAL, 3),
+          colors: floats(attributes.COLOR_0, 3),
+          fibers:
+            fibers === undefined
+              ? null
+              : new Int8Array(
+                  buffer,
+                  offset(fibers),
+                  accessors[fibers].count * 4,
+                ),
+          indices: indicesData.subarray(start, end),
+        });
+      }
       return { vao, material, count, start };
     }),
   );

@@ -61,6 +61,7 @@ vec2 followLine(vec4 center,float side){
 void main(){
   vec4 base=texture(paint,uv);
   if(finish==0){pixel=base;return;}
+  if(finish==3){pixel=vec4(vec3(.99,.94,.83)*base.a,base.a);return;}
   vec4 e=texture(edges,uv);
   vec2 strength=e.zw;
   if(max(e.z,e.w)>.045){
@@ -90,10 +91,10 @@ void main(){
   pixel=vec4(mix(wash,dark,line)*alpha,alpha);
 }`;
 
-function pipeline(gl, source) {
+export function link(gl, vert, source) {
   const p = gl.createProgram();
   for (const [type, text] of [
-    [gl.VERTEX_SHADER, screen],
+    [gl.VERTEX_SHADER, vert],
     [gl.FRAGMENT_SHADER, source],
   ]) {
     const shader = gl.createShader(type);
@@ -108,6 +109,11 @@ function pipeline(gl, source) {
   if (!gl.getProgramParameter(p, gl.LINK_STATUS))
     throw Error(gl.getProgramInfoLog(p));
   gl.useProgram(p);
+  return p;
+}
+
+function pipeline(gl, source) {
+  const p = link(gl, screen, source);
   const uniform = (name) => gl.getUniformLocation(p, name);
   for (const [name, unit] of [
     ["paint", 4],
@@ -193,7 +199,7 @@ export function tracer(gl) {
     },
     finish(mode, weight) {
       gl.disable(gl.DEPTH_TEST);
-      if (mode) {
+      if (mode === 1 || mode === 2) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, lines);
         field(w, h, mode);
       }
