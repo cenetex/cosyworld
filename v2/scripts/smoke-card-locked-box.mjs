@@ -98,6 +98,15 @@ try {
           null,
           { polling: 40 },
         );
+      const playAction = async (kind) => {
+        const prompt = page.locator(`#card-actions [data-action="${kind}"]`);
+        await prompt.evaluate((button) => {
+          if (button.dataset.revealing === "true") button.click();
+        });
+        const action = readyActionButton(page, kind);
+        await action.waitFor();
+        await action.click();
+      };
       const shot = async (name, wait = 900) => {
         if (reduced) return;
         await page.waitForTimeout(wait);
@@ -242,12 +251,12 @@ try {
       await clearSelection(page);
       await selectCard(page, "greek-guard");
       if (await page.locator('#card-actions [data-action="meet"]').count()) {
-        await readyActionButton(page, "meet").click();
+        await playAction("meet");
         await ready();
         await page.keyboard.press("Escape");
         await selectCard(page, "greek-guard");
       }
-      await readyActionButton(page, "talk").click();
+      await playAction("talk");
       await ready();
       await page.keyboard.press("Escape");
       await selectCard(page, FIELD);
@@ -261,9 +270,7 @@ try {
       await page.keyboard.press("Escape");
       await chooseWrit();
       await selectCard(page, "greek-guard");
-      const give = readyActionButton(page, "give");
-      await give.waitFor();
-      await give.click();
+      await playAction("give");
       assert.equal(
         (await state()).items["greek-creon-writ"].holder,
         "greek-guard",
@@ -274,7 +281,7 @@ try {
         await boxed();
         await clearSelection(page);
         await selectCard(page, "vale");
-        await readyActionButton(page, "wait").click();
+        await playAction("wait");
         await ready();
         await page.keyboard.press("Escape");
       }
