@@ -18,7 +18,7 @@ export function pondRoom(
   if (!gl) throw new Error("Pond needs WebGL 2");
   surface.addEventListener("webglcontextlost", lost, { once: true });
   const paint = painter(gl);
-  const shore = paint.mount(landscape(seed, station, display, back));
+  let shore;
   const plate = display ? document.createElement("canvas") : null;
   let lastFrame;
   const models = new Map(),
@@ -32,6 +32,7 @@ export function pondRoom(
     return models.get(key);
   }
   function draw(ctx, camera, { mirror = true, inspect, ...style }) {
+    shore ??= paint.mount(landscape(seed, station, display, back));
     const parts = [shore];
     if (mirror) parts.push(part("glass"));
     if (display) parts.push(part("cloth"), part("oil"));
@@ -99,7 +100,7 @@ export function pondRoom(
     dispose() {
       surface.removeEventListener("webglcontextlost", lost);
       for (const m of models.values()) m.dispose();
-      shore.dispose();
+      shore?.dispose();
       paint.dispose();
     },
   };

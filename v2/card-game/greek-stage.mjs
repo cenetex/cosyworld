@@ -32,12 +32,24 @@ export function greekStage(stage, reduced, setInk) {
     enabled = new URLSearchParams(location.search).get("shore") === "3d" ||
       localStorage.getItem(key) !== "illustrated";
   } catch {}
+  function unavailable() {
+    if (!enabled) return;
+    enabled = false;
+    button.setAttribute("aria-pressed", "false");
+    button.textContent = "Stage: 3D unavailable";
+    setInk(false);
+  }
   function sync() {
     button.setAttribute("aria-pressed", String(enabled));
     button.textContent = "Stage: " + (enabled ? "Painted + Ink" : "illustrated");
     const visible = enabled ? current : [];
-    if (renderer) renderer.show(visible, enabled ? place : null);
-    else if ((visible.length || (enabled && place)) && !loading) {
+    if (renderer) {
+      try {
+        renderer.show(visible, enabled ? place : null);
+      } catch {
+        unavailable();
+      }
+    } else if ((visible.length || (enabled && place)) && !loading) {
       loading = import("./greek-render.mjs")
         .then(({ createGreekRenderer }) => {
           if (enabled && (current.length || place)) {
@@ -45,12 +57,7 @@ export function greekStage(stage, reduced, setInk) {
             renderer.show(current, place);
           }
         })
-        .catch(() => {
-          enabled = false;
-          button.setAttribute("aria-pressed", "false");
-          button.textContent = "Stage: 3D unavailable";
-          setInk(false);
-        })
+        .catch(unavailable)
         .finally(() => {
           loading = null;
         });

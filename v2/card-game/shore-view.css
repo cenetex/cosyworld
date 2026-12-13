@@ -77,6 +77,9 @@
     translate: none;
     transform: translate(-50%, -18%);
     width: 23%;
+    &:has(> [data-ink-prop]) {
+      transform: translate(var(--ink-grip));
+    }
     &[data-item="greek-guards-spear"] {
       width: 57%;
       transform: translate(-50%, -50%) rotate(-26deg);
