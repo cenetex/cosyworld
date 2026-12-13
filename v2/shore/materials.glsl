@@ -18,6 +18,23 @@ vec3 lamplight(vec3 p,vec3 n,vec3 ray,vec3 loc,float power,float gloss) {
   float spec=pow(sat(dot(dir,reflect(ray,n))),mix(16.,70.,gloss));
   return amber*power*(.18+diffuse+.13*gloss+gloss*spec*5.8)/(.47+d*d);
 }
+float platformWindows(vec3 p, vec3 ray, float grain, float curl) {
+  float distanceToWall=p.x+8.27;
+  if(distanceToWall<0. || p.z< -4.31) return 0.;
+  float along=abs(fract(p.z*.83)-.5);
+  float spill=(.052+.049*(1.-smoothstep(.26,.49,along))) /
+              (1.+distanceToWall*distanceToWall*1.81);
+  if(ray.x<-.04) {
+    vec2 glass=p.zy+vec2(ray.z,-ray.y)*(distanceToWall/-ray.x);
+    glass+=vec2(.57*(grain-.5),.92*(curl-.5));
+    float pane=abs(fract(glass.x*.83)-.5);
+    float side=1.-smoothstep(1.62,2.16,abs(glass.x+2.11));
+    float lit=(1.-smoothstep(.61,1.,abs(glass.y-2.15))) * side;
+    lit*=.37+.63*(1.-smoothstep(.32,.46,pane))*smoothstep(.0,.1,pane);
+    spill+=.123*lit*(.44+.78*curl);
+  }
+  return spill;
+}
 // Reflect the rear windows across the wet paving without a second march.
 // Vertical blur stretches the highlights over the uneven stone.
 float windowGlints(vec3 p, vec3 ray, float grain, float streak) {
@@ -112,7 +129,8 @@ vec3 surface(vec3 p, vec3 ray, float m) {
     if(n.y>.9 && ray.y<0.){
       vec3 bounce=reflect(ray,normalize(n+vec3(.13*(grain-.5),0.,.21*(curl-.5))));
       float glint=pow(sat(dot(bounce,normalize(vec3(-5.69,2.25,-5.)-p))),48.);
-      em+=amber*.19*glint*timber*smoothstep(.012,.06,gap);
+      float spill=platformWindows(p,ray,grain,curl);
+      em+=amber*(.19*glint*timber+spill)*smoothstep(.012,.06,gap);
     }
     n=normalize(n+vec3(.037*(grain-.5),0.,.088*(curl-.5)));
   } else if(m<3.5) {
