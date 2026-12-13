@@ -2347,7 +2347,7 @@ function renderTable() {
     if (animate) followQuests($("hand"));
   }
   // Deal after a blackout. A shore crossing returns the existing hand itself.
-  if (document.body.dataset.handAway && !covering &&
+  if (document.body.dataset.handAway && !covering && !$("stage").dataset.shoreMeeting &&
       !$("travel").matches(".travelling[data-shore-walk]")) {
     delete document.body.dataset.handAway;
     dealHand();

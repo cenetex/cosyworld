@@ -316,7 +316,7 @@ export function sequencePlan(beats, { speed = 1 } = {}) {
 // Run beats through `apply(beat, phase, info)`. finishBeat() lands the
 // current beat at once: every remaining phase still applies, so outcome text
 // is never skipped. cancel() stops after the current call.
-export function createBeatRunner({ apply, delay }) {
+export function createBeatRunner({ apply, delay, approach }) {
   let skip = null,
     skipping = false,
     cancelled = false;
@@ -336,6 +336,9 @@ export function createBeatRunner({ apply, delay }) {
       for (const { beat, steps, duration } of plan.plans) {
         if (cancelled) return false;
         skipping = false;
+        const walk = approach?.(beat, plan.scale);
+        if (walk) await wait(walk);
+        if (cancelled) return false;
         let at = 0;
         for (const step of steps) {
           await wait(step.at - at);

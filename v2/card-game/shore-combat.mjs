@@ -16,7 +16,7 @@ const legs = {
 const targets = new WeakMap();
 
 function balance(pose, { id, held }) {
-  const [upper, lower, rightZ, shinZ, leftZ = rightZ] = legs[id];
+  const [upper, lower, rightZ, shinZ, leftZ = rightZ] = legs[id] ?? legs.vale;
   const down = upper + lower + pose.Hips[3];
   for (const side of ["L", "R"]) {
     const thighZ = side === "R" ? rightZ : leftZ;
@@ -51,7 +51,8 @@ export function combatJoints(id, stance, held) {
     stances[stance];
   const pip = id === "moth";
   const strike = stance === "attack";
-  const height = legs[id][0] + legs[id][1];
+  const [thigh, shin] = legs[id] ?? legs.vale;
+  const height = thigh + shin;
   const tilt = shift * rad * (id === "keeper" ? 0.76 : 1);
   const drop = height * (Math.cos(knees * rad) * Math.cos(tilt) - 1);
   const pose = {
