@@ -177,7 +177,13 @@ function draw(now) {
   timeline.value = Math.round(s.p * 1000);
   timeline.style.setProperty("--t", s.p * 100 + "%");
   get("#counter").textContent = (s.p * seconds).toFixed(1) + " / " + seconds;
-  if (!reduced.matches || s.playing || s.cross) request();
+  if (
+    !reduced.matches ||
+    s.playing ||
+    s.cross ||
+    s.glow !== Number(s.world.lit && present(s))
+  )
+    request();
   else last = 0;
 }
 

@@ -8,7 +8,6 @@ function oval(ctx, x, y, rx, ry, color, angle = 0) {
   ctx.fill();
 }
 
-// Both eyes share the light and gaze. The farther eye turns into the profile.
 function eye(ctx, far, look, blink, glow) {
   ctx.save();
   ctx.translate(far ? 481 : 383, far ? 133 : 130);
@@ -96,7 +95,6 @@ function profile(ctx, time, glow, look, blink) {
   cheek.addColorStop(0, shade);
   cheek.addColorStop(0.59, skin);
   cheek.addColorStop(1, light(0xaaa9be, 0xffb67a, glow));
-  // Keep the underside of the jaw in the moon's shadow.
   paint("M266 209L408 305Q390 357 346 451L211 371Z", skin, line, 1.6);
   paint("M270 188L325 267Q288 280 303 350L232 322L226 318Z", shade);
   paint("M322 254L384 342Q399 330 421 313L460 311Z", shade, brown, 0.7);
@@ -161,7 +159,6 @@ function profile(ctx, time, glow, look, blink) {
   paint("M503 193Q505 184 511 182Q506 187 506 193Z", brown);
   cubic(ctx, rim, [481, 130, 0.3], [490, 150, 2], [503, 157, 3], [513, 166, 0]);
   oval(ctx, 507, 167, 1, 2.4, rim, 1);
-  // Brow and lids can lead the turn while the head holds still.
   ctx.save();
   ctx.translate(0, (1 - look) * 5 + blink * 2);
   paint(
@@ -391,7 +388,6 @@ function hair(ctx, time, glow, back) {
     [232, 306, 1],
     [255, 312, 0],
   );
-  // The silhouette of the fringe overlaps the brows and ear.
   lock(
     "M141 42C160 -6 185 -30 240 -37L544 -49Q557 -40 565 -20Q526 7 483 12Q494 69 468 83Q493 61 462 19L442 10Q446 37 441 60Q435 31 430 24Q424 69 393 76Q401 66 404 47Q390 117 337 140Q336 151 350 143Q338 157 322 154Q335 186 358 185Q345 197 323 183Q315 199 339 219Q316 212 307 182Q304 205 320 212Q303 208 295 173Q279 193 256 178L275 169Q241 148 237 204Q217 250 170 249Q171 235 185 227Q145 249 117 224Q97 166 134 138Q98 152 83 179Q69 151 104 123L97 129L128 81Q74 93 60 135Q50 83 141 42Z",
     dark,

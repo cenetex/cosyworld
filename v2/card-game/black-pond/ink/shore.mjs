@@ -7,8 +7,6 @@ import { portrait } from "./portrait.mjs";
 
 const tau = 2 * Math.PI;
 
-// Broken, tapered paint marks. The pigment follows the water, while the
-// highlighted region changes with distance from the reflected light.
 function water(ctx, x, y, w, h, { time, glow, pencil }, column = false) {
   ctx.save();
   ctx.translate(x, y);
@@ -148,7 +146,6 @@ export function wide(ctx, w, h, art, s) {
   ctx.translate(left, top);
   ctx.scale(k, k);
   if (narrow) {
-    // Extend the sky under the title without moving the mirror behind the toolbar.
     ctx.drawImage(bed(s.pencil), 0, 0, 1672, 22, 0, -54 / k, 1672, 54 / k + 1);
   }
   ctx.drawImage(bed(s.pencil), 0, 0);

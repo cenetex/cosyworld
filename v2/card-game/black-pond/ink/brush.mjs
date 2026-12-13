@@ -1,10 +1,6 @@
-// Draw in shot coordinates. Pressure follows the original curve even when
-// another layer hides part of the mark. No screen-space noise or frame seed.
 export function ink(ctx, d, fill, stroke, width = 1) {
   const path = typeof d === "string" ? new Path2D(d) : d;
   if (ctx.pencil) {
-    // Let the paper mask previously drawn features at a filled silhouette.
-    // Keep a light construction line for shadow shapes and uninked folds.
     if (fill) {
       ctx.fillStyle = stroke ? "#f6edd9" : "#90796921";
       ctx.fill(path);
@@ -26,8 +22,6 @@ export function ink(ctx, d, fill, stroke, width = 1) {
 }
 
 export function trace(ctx, points, color) {
-  // [x, y, full width] samples along a stroke, from
-  // one end to the other. A single ribbon avoids seams in translucent paint.
   if (points.length < 2) return;
   const ribbon = new Path2D();
   for (let pass = 0; pass < 2; pass++) {

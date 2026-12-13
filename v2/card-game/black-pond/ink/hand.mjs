@@ -2,8 +2,6 @@ import { ink, cubic } from "./brush.mjs";
 import { lamp, pool } from "./lamp.mjs";
 import { smooth } from "../sequence.mjs";
 
-// The near fingers curl towards the viewer in front of the wire. The thumb
-// stays behind it. Flexion travels from the knuckle to the fingertip.
 function finger(ctx, i, open, skin, shadow) {
   const [x, y, a, b, c] = [
     [-36, -24, 31, 21, 13],

@@ -20,8 +20,6 @@ function oval(ctx, x, y, rx, ry, fill, outline, width = 1.5) {
   ink(ctx, p, fill, outline, width);
 }
 
-// Handle pivot is the local origin. The sole sits exactly 330 units below it.
-// The bail passes between the palm and the row of curled fingers.
 export function lamp(ctx, x, y, height, { time, glow }) {
   ctx.save();
   ctx.translate(x, y);

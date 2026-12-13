@@ -1,7 +1,5 @@
 import { trace } from "./brush.mjs";
 
-// Trace across the local brightness gradient. Stop if the brush encounters
-// an edge or a sharp turn. Both halves start at the same fixed seed.
 export function follow(light, w, h, x, y, count, step, width) {
   const center = light[Math.floor(y) * w + Math.floor(x)];
   const points = [[x, y, width]];
@@ -13,7 +11,7 @@ export function follow(light, w, h, x, y, count, step, width) {
     for (let j = 1; j <= count; j++) {
       if (u < 2 || u >= w - 2 || v < 2 || v >= h - 2) break;
       const k = Math.floor(v) * w + Math.floor(u);
-      let a = light[k - w] - light[k + w],
+      const a = light[k - w] - light[k + w],
         b = light[k + 1] - light[k - 1];
       const len = Math.hypot(a, b);
       if (len < 2) break;
@@ -90,7 +88,6 @@ function strokes(ctx, pixels, light, w, h, pencil) {
   return out.canvas;
 }
 
-// Compute the direction field once per background. Animated paint is separate.
 export function paint(image, pond = false) {
   const w = 836,
     h = 470;
@@ -126,7 +123,6 @@ export function paint(image, pond = false) {
   };
 }
 
-// Paper grain stays registered to the canvas, even in a paused shot.
 export function paper() {
   const tile = surface(256, 256);
   const data = tile.createImageData(256, 256);

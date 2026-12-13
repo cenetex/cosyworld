@@ -70,7 +70,7 @@ export function command(s, key, reduced = false) {
 }
 
 export function tick(s, dt) {
-  if (s.playing) seek(s, s.p + (s.target === 1 ? dt : -dt) / seconds);
+  if (s.playing && dt > 0) seek(s, s.p + (s.target === 1 ? dt : -dt) / seconds);
   if (s.cross) {
     const was = s.cross;
     s.cross = Math.max(0, s.cross - dt);
