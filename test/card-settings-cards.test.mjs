@@ -46,7 +46,7 @@ describe("settings as a hand of cards", () => {
     expect(labels(cards, "privacy")).toEqual(["Open privacy"]);
     expect(held("sound")).toEqual(["music", "voices", "volume"]);
     expect(held("play")).toEqual(["fight", "scares", "shore3d", "greek-stage", "controls"]);
-    expect(labels(cards, "greek-stage")).toEqual(["Use 3D Greek cast"]);
+    expect(labels(cards, "greek-stage")).toEqual(["Use anime cast"]);
     expect(held("world").slice(0, PACKS.length)).toEqual(
       PACKS.map(([id]) => `pack-${id}`),
     );

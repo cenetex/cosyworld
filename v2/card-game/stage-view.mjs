@@ -1,6 +1,7 @@
 import coreLocations from "./assets/staging/core.json" with { type: "json" };
 import greekLocations from "./assets/staging/greek.json" with { type: "json" };
 import worldLocations from "./assets/staging/worlds.json" with { type: "json" };
+import { inkRegion } from "./greek-stage-policy.mjs";
 import { greekStage } from "./greek-stage.mjs";
 import { transformPortrait } from "./card-level-up.mjs";
 import { renderStandingResolve } from "./combat-view.mjs";
@@ -15,7 +16,7 @@ import { pipStagePose, renderPipStagePose } from "./pip-paperdoll.mjs";
 import { createPreferredLocationsView } from "./preferred-locations-view.mjs";
 import { crossedPortraitTier } from "./rarity-portraits.mjs";
 import { cardLevel } from "./rarity.mjs";
-import { LISTENER, currentActor, fateTraits, heldItem, nameOf, nightTrailDarkness, placeLightSource, placeText } from "./rules.mjs";
+import { LISTENER, currentActor, fateTraits, heldItem, nameOf, nightTrailDarkness, packOf, placeLightSource, placeText } from "./rules.mjs";
 import { lampLitHere, listenerInDream, placeTierPainting, sceneStaging, stageOf, visibleStageCast } from "./scene.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { createStageGestures } from "./stage-gestures.mjs";
@@ -303,6 +304,8 @@ export function createStageView({
       for (const figure of removed) leaveFigure(figure, true);
     }
     const models = [];
+    const pack = packOf(scene.locationId)?.id;
+    const region = inkRegion(scene.locationId, pack);
     staging.actors.forEach((actor, index) => {
       const { id } = actor;
       const sleeping = actor.pose === "sleep";
@@ -373,22 +376,25 @@ export function createStageView({
       }
       // Everyone sees the same saved prop; target selection is presentation.
       const held = heldItem(world, id);
-      if (scene.locationId.startsWith("greek-") && !cardIsCovered(id)) {
-        models.push({
-          actor, image, figure,
-          state: {
-            drawn: Boolean(drawn),
-            held: Boolean(held),
-            shade: Boolean(image.dataset.shade),
-            combat: guardingHere || Boolean(figure.dataset.combatArt),
-          },
-        });
-      }
       renderHeldItem(
         figure,
         actor,
         sleeping || cardIsCovered(held) ? null : held,
       );
+      if (region && !cardIsCovered(id)) {
+        const preview = figure.querySelector('.portrait-held-item[data-covered="false"]');
+        models.push({
+          actor, image, figure,
+          state: {
+            drawn: Boolean(drawn),
+            held,
+            prop: preview?.dataset.item,
+            lit: preview?.dataset.lit === "true",
+            shade: Boolean(image.dataset.shade),
+            combat: guardingHere || Boolean(figure.dataset.combatArt),
+          },
+        });
+      }
       renderPipStagePose(
         figure,
         drawn ? null : pipStagePose(view, actor),
@@ -459,9 +465,9 @@ export function createStageView({
       }
     });
     showGreekCast(models, {
-      locationId: scene.locationId,
+      locationId: scene.locationId, pack,
       obscured: blind || dreamReader || sleepLight.hold || cardIsCovered(scene.locationId) ||
-        trailDarkness > 0 || stage.dataset.combat === "true",
+        trailDarkness >= 1 || stage.dataset.combat === "true",
       reviewing,
     });
     showPreferredLocations(

@@ -38,8 +38,7 @@ async function binary(r, signal) {
   return result.arrayBuffer();
 }
 
-export function setupInk() {
-  const canvas = document.createElement("canvas");
+export function setupInk(canvas = document.createElement("canvas")) {
   const gl = canvas.getContext("webgl2", {
     alpha: true,
     premultipliedAlpha: true,

@@ -5,10 +5,13 @@ import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import {
   createWorld,
+  holdChoice,
+  play as playWorld,
   encodeSave,
   decodeSave,
   legalActions,
 } from "../card-game/world.mjs";
+import { DAYLIGHT_TURNS } from "../card-game/rules.mjs";
 import { profiles } from "../card-game/memory.mjs";
 import { availableCards } from "../card-game/cards.mjs";
 import { sceneCast, portrait } from "../card-game/scene.mjs";
@@ -27,18 +30,37 @@ const width = +(env.WIDTH || 1440),
 const out = resolve(env.OUTPUT || "output/greek-stage-" + width);
 const key = "cosyworld.reflected-shore.v1.greekstage";
 const cases = (
-  env.CASES || "harbor,gate,sleep,blind,nowebgl,missing,toggle"
+  env.CASES || "pond,porch,void,harbor,gate,sleep,blind,nowebgl,missing,toggle"
 ).split(",");
 
-const storage = {
-  "cosyworld.greek-stage": "3d",
-};
+function voidEncounter() {
+  let w = createWorld({ seed: 17 });
+  w.turn = w.revision = DAYLIGHT_TURNS;
+  w.actors.vale.place = "station";
+  w.items["elysium-wayfinder"].holder = "station";
+  for (const [kind, target] of [
+    ["take", "elysium-wayfinder"],
+    ["move", "elysium-void-001"],
+    ["move", "elysium-void-002"],
+  ]) {
+    const action = legalActions(w).find(
+      (a) => a.kind === kind && (a.target === target || a.item === target),
+    );
+    assert(action, target);
+    const result = playWorld(w, action);
+    assert(result.ok, result.error);
+    w = result.state;
+  }
+  holdChoice(w, "vale", { item: null, revision: w.revision });
+  return decodeSave(encodeSave(w));
+}
 const screenWait = Number(env.WAIT || 500);
 const report = [];
 function fixture(
   place = "greek-harbor",
   { sleep = false, blind = false } = {},
 ) {
+  if (place === "elysium-void-002") return voidEncounter();
   const world = createWorld({
     seed: 31,
     packScopes: { "greek-drama": "full" },
@@ -46,6 +68,15 @@ function fixture(
   world.turn = world.revision = 4;
   world.crossings["pond-greek-harbor"].discovered = true;
   world.actors.vale.place = place;
+  if (place === "pond") {
+    world.actors.keeper.place = place;
+    Object.assign(world.items.lamp, {
+      holder: "vale",
+      lit: true,
+      fuelPlace: place,
+    });
+    holdChoice(world, "vale", { item: "lamp", revision: world.revision });
+  }
   world.actors.vale.visited.push("pond", place);
   if (sleep)
     world.actors["greek-shipmaster"].sleeping = { since: 4, place, until: 16 };
@@ -106,7 +137,7 @@ async function seed(
       seen,
       hidden,
       noWebGL,
-      storage: enabled ? storage : {},
+      storage: enabled ? {} : { "cosyworld.greek-stage": "illustrated" },
     },
   );
   await page.route("**/card-game/text", (route) => {
@@ -127,11 +158,14 @@ async function seed(
 }
 async function inspect(page, name) {
   const expected = {
+    porch: ["greek-academy-socrates", "vale"],
+    pond: ["moth", "keeper", "vale"],
+    void: ["elysium-claude", "vale"],
     "harbor-covered": ["greek-rhapsode"],
     harbor: ["greek-shipmaster", "greek-rhapsode"],
     sleep: ["greek-rhapsode"],
     gate: ["greek-antigone"],
-    courtyard: [],
+    courtyard: ["greek-baker"],
     blind: [],
     nowebgl: [],
     missing: [],
@@ -208,7 +242,11 @@ async function inspect(page, name) {
     for (const id of expected)
       assert(
         models.some(
-          (c) => c.avatar === id && c.ink > 100 && c.size.every((n) => n > 0),
+          (c) =>
+            c.avatar === id &&
+            Number(c.data.paths) > 0 &&
+            c.ink > 100 &&
+            c.size.every((n) => n > 0),
         ),
         name + " should show 3D " + id,
       );
@@ -254,7 +292,13 @@ async function inspect(page, name) {
 async function run(page, origin, mode) {
   const gate = mode === "gate",
     ship = "greek-shipmaster",
-    place = gate ? "greek-gate" : "greek-harbor";
+    place =
+      {
+        gate: "greek-gate",
+        porch: "greek-academy-porch",
+        void: "elysium-void-002",
+        pond: "pond",
+      }[mode] ?? "greek-harbor";
   const world = fixture(place, {
     sleep: mode === "sleep",
     blind: mode === "blind",
@@ -291,7 +335,7 @@ async function run(page, origin, mode) {
   for (const id of sceneCast(world).filter(Boolean)) {
     const who = at.actors.find((a) => a.id === id);
     assert(who, "Missing " + id + " at " + mode);
-    assert.equal(who.cutout, portrait(id, null, world));
+    assert.equal(who.cutout, portrait(id, who.attributes.facing, world));
     assert(who.decoded, "Undecoded image for " + id);
   }
   if (mode === "toggle") {
@@ -303,7 +347,7 @@ async function run(page, origin, mode) {
       const action = page.locator("#setting-greek-stage");
       assert.equal(
         await actionLabel(action),
-        on ? "Use 3D Greek cast" : "Use illustrated Greek cast",
+        on ? "Use anime cast" : "Use illustrated cast",
       );
       await action.click();
       await page.waitForFunction(
@@ -372,7 +416,11 @@ async function main() {
         hasTouch: width < 700,
         reducedMotion: env.MOTION === "1" ? "no-preference" : "reduce",
       });
-      page.setDefaultTimeout(13000);
+      page.setDefaultTimeout(env.DEV ? 45000 : 13000);
+      if (env.DEV)
+        await page.route("**/*", (route) =>
+          route.request().method() === "GET" ? route.continue() : route.abort(),
+        );
       const errors = [],
         requests = [];
       page.on("pageerror", (e) => errors.push(e.message));
@@ -383,13 +431,34 @@ async function main() {
           errors.push(res.status() + " " + path);
       });
       try {
-        await run(page, "http://127.0.0.1:" + server.address().port, mode);
+        await run(
+          page,
+          env.DEV
+            ? "https://cosyworld.fly.dev"
+            : "http://127.0.0.1:" + server.address().port,
+          mode,
+        );
         assert.deepEqual(errors, []);
         if (mode === "blind" || mode === "nowebgl")
           assert.deepEqual(requests, []);
         if (mode === "toggle") assert(requests.length > 0);
       } catch (e) {
-        console.error(mode, errors);
+        console.error(
+          mode,
+          errors,
+          requests,
+          await page
+            .locator("#cast .portrait")
+            .evaluateAll((nodes) =>
+              nodes.map((n) => [
+                n.dataset.avatar,
+                n.dataset.pose,
+                n.querySelector("img")?.dataset.source,
+                n.querySelector("canvas")?.dataset.kind,
+                n.querySelector(".portrait-held-item")?.dataset.item,
+              ]),
+            ),
+        );
         await page
           .screenshot({ path: resolve(out, mode + "-failure.png") })
           .catch(() => {});

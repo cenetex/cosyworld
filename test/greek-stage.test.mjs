@@ -1,10 +1,33 @@
 import { expect, it } from "vitest";
-import { stageModelAllowed } from "../v2/card-game/greek-stage-policy.mjs";
+import {
+  inkRegion,
+  stageModelAllowed,
+} from "../v2/card-game/greek-stage-policy.mjs";
 
-it("preserves authored portraits outside ordinary Greek stage poses", () => {
+it("preserves authored portraits outside ordinary stage poses", () => {
   const portrait = "assets/greek-drama/chthonic-antigone.png";
-  const actor = { presence: "present", pose: "speak", cutout: "./" + portrait };
+  const actor = {
+    id: "greek-antigone",
+    presence: "present",
+    pose: "speak",
+    cutout: "./" + portrait,
+  };
   const state = { locationId: "greek-gate" };
+  expect(inkRegion("pond")).toBe("pond");
+  expect(inkRegion("theatre", "shared-homes")).toBe("pond");
+  expect(inkRegion("elysium-void-099")).toBe("void");
+  expect(inkRegion("greek-academy-porch")).toBe("greek");
+  expect(inkRegion("forest-trail")).toBeNull();
+  expect(
+    stageModelAllowed(actor, portrait, {
+      ...state,
+      held: "lamp",
+      prop: "lamp",
+    }),
+  ).toBe(true);
+  expect(
+    stageModelAllowed(actor, portrait, { ...state, held: "lamp", prop: "oil" }),
+  ).toBe(false);
   expect(stageModelAllowed(actor, portrait, state)).toBe(true);
   for (const flag of [
     "obscured",
@@ -29,7 +52,7 @@ it("preserves authored portraits outside ordinary Greek stage poses", () => {
       false,
     );
   }
-  expect(stageModelAllowed(actor, portrait, { locationId: "pond" })).toBe(
-    false,
-  );
+  expect(
+    stageModelAllowed(actor, portrait, { locationId: "solar-sun-gate" }),
+  ).toBe(false);
 });
