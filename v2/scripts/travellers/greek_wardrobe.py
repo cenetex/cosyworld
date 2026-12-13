@@ -350,7 +350,7 @@ def dress(body, metal, trim, recipe):
         fold = np.cos(16 * u + v * 2)
         x = -5 + u * (17 - 3 * v)
         y = 116 + 24 * v + (1 - v) * 4 * u + 5 * u * u
-        z = (16 + 1.3 * fold - 4 * v) * np.sqrt(1 - 0.8 * u * u) * width
+        z = (17.5 + 1.1 * fold - 1.9 * v) * np.sqrt(1 - 0.65 * u * u) * width
         colors = rgb(cloth) * (0.93 + 0.13 * fold[:, :, None])
         colors[0] = rgb(recipe["lining"])
         colors[1] = rgb(gold)
@@ -401,4 +401,9 @@ def dress(body, metal, trim, recipe):
     else:
         pin(trim, -19, 141, gold)
         pin(trim, 7, 144, gold)
-    return {"fabric": woven, "loose": [], "apron": [], "wheels": {}}
+    hem = {
+        i: 0.62 for i in range(start, len(trim.parts)) if trim.parts[i][4] == "Drape"
+    }
+    if wrapped:
+        hem[start + 2] = 0.95
+    return {"fabric": woven, "loose": [], "apron": [], "wheels": {}, "hem": hem}

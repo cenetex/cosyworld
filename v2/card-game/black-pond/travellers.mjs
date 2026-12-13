@@ -94,7 +94,13 @@ function studio(cast, load, greek) {
     const top =
       people.length > 1
         ? narrow
-          ? 0.155
+          ? greek
+            ? Math.max(
+                0.155,
+                get("output").getBoundingClientRect().bottom / innerHeight +
+                  0.01,
+              )
+            : 0.155
           : 0.18
         : narrow
           ? get("h2").getBoundingClientRect().bottom / innerHeight + 0.035
@@ -150,6 +156,7 @@ function studio(cast, load, greek) {
     status.textContent = "Arriving…";
     const created = [];
     const index = cast.avatars.indexOf(actor);
+    if (greek) get("select").value = actor.id;
     const actors = grouped
       ? [
           actor,
@@ -194,7 +201,6 @@ function studio(cast, load, greek) {
             : actor.name.length > 7
               ? "medium"
               : "";
-        get("select").value = actor.id;
       } else
         for (const button of get("nav").children)
           button.setAttribute("aria-pressed", button.value === actor.id);
@@ -207,6 +213,7 @@ function studio(cast, load, greek) {
       for (const p of created) p.model.dispose();
       if (signal.aborted) return;
       job.abort();
+      if (greek && people.length) get("select").value = people[0].actor.id;
       console.error(error);
       status.textContent =
         "Could not load the traveller. Select a name to retry.";
@@ -217,7 +224,10 @@ function studio(cast, load, greek) {
     const select = document.createElement("select");
     select.setAttribute("aria-label", "Greek role");
     for (const a of cast.avatars) {
-      select.add(new Option(a.name + " · " + a.title, a.id));
+      const repeat = cast.avatars.some(
+        (other) => other !== a && other.name === a.name,
+      );
+      select.add(new Option(repeat ? a.name + " · " + a.title : a.name, a.id));
     }
     select.onchange = () => choose(cast.avatars[select.selectedIndex]);
     for (const dir of [-1, 1]) {

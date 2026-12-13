@@ -3,6 +3,7 @@
 import argparse
 import collections
 import hashlib
+import itertools
 import json
 import struct
 import tempfile
@@ -40,7 +41,7 @@ def chunks(raw):
     ends = [payload + v["byteOffset"] for v in doc["bufferViews"]] + [len(raw)]
     if ends[0] != payload:
         raise ValueError("Unaligned traveller payload")
-    for start, end in zip(ends, ends[1:]):
+    for start, end in itertools.pairwise(ends):
         for offset in range(start, end, 4096):
             yield raw[offset : min(offset + 4096, end)]
 

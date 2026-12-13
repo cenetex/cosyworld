@@ -1,5 +1,5 @@
 import travellers from "./shared-cast.json" with { type: "json" };
-import { people } from "./world/catalog.mjs";
+import { people } from "./rules.mjs";
 import { stageModelAllowed } from "./greek-stage-policy.mjs";
 
 const key = "cosyworld.greek-stage";

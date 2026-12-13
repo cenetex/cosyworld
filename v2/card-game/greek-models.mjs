@@ -58,7 +58,7 @@ export function greekModels(
     )
       throw Error("Greek mesh unavailable");
     const reader = response.body
-      .pipeThrough(new DecompressionStream("deflate"))
+      .pipeThrough(new globalThis.DecompressionStream("deflate"))
       .getReader();
     const data = new Uint8Array(length);
     let index = 0;
@@ -81,6 +81,7 @@ export function greekModels(
     return block;
   }
   return async function model(id, signal) {
+    signal?.throwIfAborted();
     const key = greekCast[id]?.model;
     if (!key) throw Error("Unknown Greek actor");
     library ??= read("shared").catch((error) => {
