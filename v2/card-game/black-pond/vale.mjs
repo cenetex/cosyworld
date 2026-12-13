@@ -1,3 +1,4 @@
+import { portraitEnd, portraitView, shapePortrait } from "./face-view.mjs";
 import { secondaryMotion } from "./secondary.mjs";
 import { blendTrack, motionLibrary, performanceLayer } from "./motion.mjs";
 
@@ -94,9 +95,9 @@ export function valeModel(gl, buffer) {
         deltas: new Float32Array(buffer, startOf(values), count * 3),
       };
     });
-    const lo = 3 * Math.min(...group.map(({ ids }) => ids[0]));
+    const lo = first ? 3 * Math.min(...group.map(({ ids }) => ids[0])) : 0;
     const hi = 3 * (1 + Math.max(...group.map(({ ids }) => ids.at(-1))));
-    const rest = base.subarray(lo, hi);
+    const rest = base.subarray(lo, first ? hi : 3 * portraitEnd);
     return {
       buffer: buffers.get(index),
       lo,
@@ -113,15 +114,17 @@ export function valeModel(gl, buffer) {
     region("NORMAL", grip),
     region("NORMAL", 0, grip),
   ];
-  let previousWeights;
-  function morph(weights) {
+  let previousWeights, previousView;
+  function morph(weights, view) {
     const sameFace =
       previousWeights &&
+      previousView?.yaw === view?.yaw &&
+      previousView?.pitch === view?.pitch &&
       weights
         .slice(0, grip)
         .every((weight, i) => weight === previousWeights[i]);
     const sameGrip = previousWeights && weights[grip] === previousWeights[grip];
-    for (const { buffer, lo, rest, points, group, first } of regions) {
+    for (const { lo, rest, points, group, first } of regions) {
       if (first === grip ? sameGrip : sameFace) continue;
       let n = first;
       points.set(rest);
@@ -133,10 +136,21 @@ export function valeModel(gl, buffer) {
           for (let i = 0; i < 3; i++) points[d + i] += w * deltas[3 * j + i];
         }
       }
+    }
+    if (!sameFace && view)
+      shapePortrait(
+        regions[0].points,
+        regions[3].points,
+        view,
+        body.extras.appearance?.face,
+      );
+    for (const { buffer, lo, points, first } of regions) {
+      if (first === grip ? sameGrip : sameFace) continue;
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.bufferSubData(gl.ARRAY_BUFFER, lo * 4, points);
     }
     previousWeights = weights;
+    previousView = view;
   }
   const skin = new Float32Array(joints.length * 16);
   const feet = new Float32Array(motion?.wheelContacts ?? 12);
@@ -234,7 +248,6 @@ export function valeModel(gl, buffer) {
         : main.face;
       const layer =
         controls && performanceLayer(weights, controls, name === "Roll");
-      morph(weights);
       let lamp;
       const world = new Map();
       joints.forEach((id, k) => {
@@ -249,6 +262,10 @@ export function valeModel(gl, buffer) {
         skin.set(product(m, bind.subarray(k * 16, k * 16 + 16)), 16 * k);
         if (id === socket) lamp = m.slice(12, 15);
       });
+      morph(
+        weights,
+        controls?.anime ? portraitView(skin, controls.angle ?? 0) : null,
+      );
       for (const [bone, index] of soles) {
         const left = bone === "Foot.L";
         const [x, z, dx, dz] =
