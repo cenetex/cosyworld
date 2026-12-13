@@ -1,3 +1,5 @@
+import { combatCue, combatJoints, sampleJoints } from "./shore-combat.mjs";
+
 const cast = { vale: "vale", moth: "pip", keeper: "keeper" };
 async function fetchModel(name, signal) {
   const url = new URL(
@@ -14,15 +16,15 @@ function visibleActor(stage, state, id) {
   if (
     !actor ||
     !stage.contains(actor.figure) ||
-    stage.matches(
-      '[data-blind], [data-place-covered="true"], [data-combat], [data-sleep]',
-    ) ||
-    !["listen", "speak", "walk"].includes(actor.pose)
+    stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]') ||
+    !["listen", "speak", "walk", "threaten", "attack", "guard"].includes(
+      actor.pose,
+    )
   )
     return null;
   const figure = actor.figure;
   if (
-    figure.matches('[aria-hidden="true"], [data-combat-art]') ||
+    figure.matches('[aria-hidden="true"]') ||
     figure.querySelector(".portrait-body > img[data-shade]")
   )
     return null;
@@ -74,13 +76,20 @@ function performanceFor(previous, actor, state, place, now) {
   };
 }
 
-function sample(current, now) {
+function sample(current, now, combat, toward) {
   const { lamp, facing, action, reduced, start } = current;
   const direction = facing === "left" ? -1 : 1;
   const idle = {
     name: current.id === "vale" && !lamp ? "Ground Idle" : "Idle",
     time: reduced ? 0 : (now - start) / 1000,
   };
+  if (combat)
+    return {
+      ...current,
+      ...idle,
+      combat,
+      turn: toward === "left" ? -1.12 : 1.12,
+    };
   const turn =
     current.id === "vale" ? (direction > 0 ? 0.19 : -0.72) : direction * 0.37;
   const time = action ? (now - action.start) / 1000 : 0;
@@ -100,6 +109,7 @@ function sample(current, now) {
 
 function portrait(stage, id, prop) {
   let figure, canvas, gl, draw, observer, current;
+  let cue, standing;
   let stopped = false,
     frame = 0,
     last = 0;
@@ -111,7 +121,7 @@ function portrait(stage, id, prop) {
     observer?.disconnect();
     if (figure) delete figure.dataset.shoreModel;
     canvas?.remove();
-    figure = current = null;
+    figure = current = cue = standing = null;
   }
 
   function dispose() {
@@ -142,7 +152,10 @@ function portrait(stage, id, prop) {
       }
       const interval = 1000 / 24;
       if (!last || now - last >= interval) {
-        const [dx, y] = draw(sample(current, now));
+        const combat = sampleJoints(cue, now) ?? standing;
+        const [dx, y] = draw(
+          sample(current, now, combat, figure.dataset.facing),
+        );
         const item = figure.querySelector(
           '.portrait-held-item:not([data-item="lamp"])',
         );
@@ -166,6 +179,39 @@ function portrait(stage, id, prop) {
     cancelAnimationFrame(frame);
     frame = last = 0;
     if (figure && draw && !document.hidden) paint(performance.now());
+  }
+
+  function rest() {
+    const pips = figure.querySelector(":scope > .combat-pips");
+    standing =
+      pips &&
+      combatJoints(
+        id,
+        pips.hasAttribute("data-guarding") ? "guard" : "ready",
+        current.lamp,
+      );
+  }
+
+  function standoff({ detail }) {
+    if (!current) return;
+    if (!detail) {
+      if (!cue && !standing && !figure.querySelector(":scope > .combat-pips"))
+        return;
+      cue = null;
+      rest();
+    } else {
+      const next = combatCue(id, detail);
+      if (next) {
+        const start = performance.now();
+        cue = {
+          start,
+          duration: next.duration,
+          from: sampleJoints(cue, start) ?? standing,
+          to: combatJoints(id, next.pose, current.lamp),
+        };
+      } else if (detail.phase !== "telegraph") return;
+    }
+    refresh();
   }
 
   async function load() {
@@ -200,6 +246,7 @@ function portrait(stage, id, prop) {
       const { signal } = lifetime;
       canvas.addEventListener("webglcontextlost", dispose, { signal });
       document.addEventListener("visibilitychange", refresh, { signal });
+      stage.addEventListener("standoff", standoff, { signal });
       observer = new ResizeObserver(refresh);
       load().catch(dispose);
     }
@@ -211,6 +258,7 @@ function portrait(stage, id, prop) {
     const place =
       state.place ?? stage.querySelector("#backdrop")?.dataset.place;
     current = performanceFor(current, actor, state, place, performance.now());
+    if (!stage.hasAttribute("data-combat")) rest();
     refresh();
   }
 

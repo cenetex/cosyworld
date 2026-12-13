@@ -1,3 +1,5 @@
+import { bendJoint } from "./shore-combat.mjs";
+
 const attributes = ["POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0", "TEXCOORD_0"];
 const identity = [0, 0, 0, 1];
 const zero = [0, 0, 0];
@@ -155,7 +157,7 @@ export async function shoreRig(gl, buffer) {
     return (i, path, fallback) => tracks[i][path]?.(t) ?? nodes[i][path] ?? fallback;
   }
 
-  function pose(seconds, name = "Idle", prior = null, mix = 1) {
+  function pose(seconds, name = "Idle", prior = null, mix = 1, combat) {
     if (!joints.length) return null;
     const current = sample(name, seconds);
     const previous = prior && mix < 1 ? sample(prior.name, prior.time) : null;
@@ -172,6 +174,8 @@ export async function shoreRig(gl, buffer) {
         value(i, "scale", unit));
       if (parent) product(parent, local, world[i]);
       else world[i].set(local);
+      const angles = combat?.[nodes[i].name];
+      if (angles) bendJoint(world[i], angles);
       for (const child of nodes[i].children ?? []) visit(child, world[i]);
     }
     for (const root of data.scenes[data.scene ?? 0].nodes) visit(root, null);
