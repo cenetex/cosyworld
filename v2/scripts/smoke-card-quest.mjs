@@ -89,6 +89,9 @@ async function personalReturn(name) {
   assert.ok(found > 0 && found < 56);
   assert.equal(await chart.locator('td[aria-label="Undiscovered"]:empty').count(), 56 - found);
   await chart.getByRole("button", { name: "Two of Bells" }).click();
+  assert.equal(await collection.locator(".minor-grade").innerText(), "Level I · Common");
+  assert.equal(await collection.locator(".minor-meter").getAttribute("max"), "3");
+  assert.equal(await chart.locator(".minor-level").count(), found);
   assert.match(await collection.locator(".minor-reading").innerText(), /who should it be/);
   assert.equal(await collection.evaluate(el => el.scrollWidth <= el.clientWidth), true);
   await collection.evaluate(el => el.scrollIntoView({ block: "center" }));

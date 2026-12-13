@@ -407,7 +407,8 @@ export function validateWorld(s) {
     )
       fail(`actor:${id}:place`);
     if (!validLevelQuest(s, id)) fail(`actor:${id}:level-quest`);
-    if (a.minorChart !== undefined && !validMinorChart(s, id)) fail(`actor:${id}:minor-chart`);
+    if ((a.minorChart !== undefined || a.minorCounts !== undefined) && !validMinorChart(s, id))
+      fail(`actor:${id}:minor-chart`);
     if (!validArcMemory(s, id)) fail(`actor:${id}:arc-memory`);
     if (!validWant(s, id)) fail(`actor:${id}:want`);
     if (
