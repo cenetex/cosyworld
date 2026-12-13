@@ -470,6 +470,7 @@ const files = [
   "action-panel.mjs",
   "combat-travel.mjs",
   "dialogue-stack.mjs",
+  "dialogue-pair.mjs",
   "hand-cards.mjs",
   "shared-table.mjs",
   "stage-view.mjs",

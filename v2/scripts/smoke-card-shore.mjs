@@ -338,6 +338,7 @@ try {
   await readyActionButton(walk,"move").click();
   await walk.locator('[data-traversing="moth"]').waitFor();
   assert(await walk.locator("#travel-name").isVisible());
+  assert.equal(await walk.locator("[data-shore-shot]").count(), 0);
   assert(await walk.locator(".dialogue").isHidden(), "arrival waits for the walk");
   assert.equal(await walk.locator("body").getAttribute("data-hand-away"), "true");
   await walk.waitForFunction(() => {
@@ -614,6 +615,15 @@ try {
     await readyActionButton(gate, kind).click();
     if (["talk","give","threaten","attack"].includes(kind)) {
       await gate.waitForSelector("[data-shore-meeting]");
+      if (kind === "talk" || kind === "attack") {
+        const shot = kind === "talk" ? "talk" : "shoulder";
+        await gate.waitForSelector(`#stage[data-shore-shot="${shot}"]`);
+        await gate.waitForFunction(() => {
+          const height = id => document.querySelector(`[data-shore-model="${id}"]`).getBoundingClientRect().height;
+          return height("vale") > (document.querySelector("#stage").dataset.shoreShot === "talk"
+            ? innerHeight : height("greek-guard") * 1.3);
+        });
+      }
       await gate.waitForSelector("[data-shore-meeting]", { state: "detached" });
     }
     await revealOpening(gate);
@@ -622,6 +632,7 @@ try {
   }
   assert.deepEqual(await gate.evaluate(() => window.exchangeTest),
     { gaps: 0, strikes: 2, walking: ["talk", "give", "fight"], wine: ["vale", "contact", "guard"] });
+  await gate.locator('[data-shore-shot]').waitFor({state:'detached'});
   await gate.close();
   console.log("Both actors approached for Talk, Give and Fight. The Wine changed hands once at contact.");
 

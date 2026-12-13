@@ -227,7 +227,7 @@ export function frameCamera(camera, w, h, floor, trip) {
 export function projectFoot(point, camera, w, h, floor) {
   const frame = Math.min(1, Math.max(0.55, floor * 1.16)) * h;
   const portrait = smooth(1.35 - w / frame);
-  const focal = mix(1.02, 0.58, portrait) * frame;
+  const focal = mix(1.02, 0.58, portrait) * frame * (camera[4] ?? 1);
   const horizon = mix(
     0.405 - 0.055 * smooth((camera[2] - 8) / 4.42),
     0.492,
@@ -248,6 +248,30 @@ export function projectFoot(point, camera, w, h, floor) {
     yaw,
     ray: [x, y, 1 / depth],
   };
+}
+
+export function exchangeCamera(base, a, b, w, h, floor, shoulder, amount) {
+  const span = Math.hypot(b.x - a.x, b.z - a.z);
+  const single = !shoulder && w < h && span > .6;
+  const mid = single ? b : { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, y: (a.y + b.y) / 2 };
+  const arc = Math.atan2(mid.x - base[0], base[2] - mid.z);
+  const angle = shoulder ? Math.sign(b.x - a.x) * (w < h ? .82 : .70) : 0;
+  const radius = Math.hypot(base[0] - mid.x, base[2] - mid.z);
+  const range = shoulder ? 1.37 : single ? 1.85 : Math.max(1.85, span * 1.28);
+  const yaw = mix(arc, angle, amount);
+  const distance = mix(radius, range, amount);
+  const camera = [
+    mid.x - distance * Math.sin(yaw), base[1],
+    mid.z + distance * Math.cos(yaw), mix(base[3], angle, amount),
+  ];
+  const lens = projectFoot(mid, camera, w, h, floor);
+  const pixels = Math.min(h * (shoulder ? .64 : .7),
+    w / (single ? 1.03 : shoulder ? 1.38 : span + .92));
+  const line = h * (shoulder ? h < 460 ? .49 : .395 : h < 560 ? .34 : .3);
+  const horizon = lens.top + (mid.y - base[1]) * lens.pixels;
+  camera[1] = mix(base[1], mid.y + (line - horizon) / pixels, amount);
+  camera[4] = mix(1, pixels * range / (lens.projection[0] * w), amount);
+  return camera;
 }
 
 export function clearRoute(stage) {

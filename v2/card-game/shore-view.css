@@ -64,8 +64,22 @@
   );
   mix-blend-mode: screen;
 }
+@media (max-height: 560px) {
+  .stage[data-shore-shot="talk"] ~ .dialogue { translate: 0 var(--dock-height); }
+  .stage[data-shore-shot="talk"] ~ .play-dock { translate: 0 100%; }
+}
+.stage[data-shore-shot="shoulder"][data-combat] #cast[data-battle] {
+  & .portrait:not([data-battle-row="front"]) { visibility: hidden; }
+  & .combat-word { top: 44%; }
+  & .combat-pips {
+    top: calc(88% + (100cqh - max(144px, 17cqh) - var(--foot-y)) / var(--foot-scale));
+    width: calc(clamp(65px, 18cqw, 110px) / var(--foot-scale));
+    height: calc(5px / var(--foot-scale));
+  }
+}
 .stage[data-shore-walking] .portrait:not([data-grounded]),
-.stage[data-shore-walking] .floor-items {
+.stage[data-shore-walking] .floor-items,
+.stage[data-shore-shot] .floor-items {
   opacity: 0;
 }
 .stage[data-shore]:not([data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"]))
@@ -204,5 +218,34 @@
     #cast[data-battle]
     .portrait[data-shore-model][data-battle-row="front"] {
     left: calc(50% + (var(--battle-x) - 50%) * 0.62) !important;
+  }
+}
+
+#stage[data-shore][data-combat]:not([data-shore-company]) #cast[data-battle]:has([data-shore-duel]) {
+  top: max(138px, 19cqh);
+  bottom: max(83px, 12cqh);
+  & .combat-word { top: 7%; }
+  & .combat-outline[data-shore-duel] .portrait-body {
+    outline: none;
+    & canvas { filter: drop-shadow(0 0 2px var(--focus)) drop-shadow(0 0 4px var(--focus)); }
+  }
+  & .portrait[data-shore-duel] {
+    height: min(100%, 130cqw);
+    bottom: 0;
+    left: calc(50% + (var(--battle-x) - 50%) * .83) !important;
+    @media (max-aspect-ratio: 3/4) {
+      left: var(--battle-x) !important;
+    }
+  }
+  & .portrait[data-shore-duel="far"] .portrait-body {
+    scale: .96;
+  }
+  & .portrait[data-shore-duel="near"] {
+    z-index: 6;
+    & .portrait-body {
+      scale: 1.85;
+      transform-origin: 50% -8%;
+      filter: brightness(.83);
+    }
   }
 }

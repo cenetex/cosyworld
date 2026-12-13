@@ -164,7 +164,7 @@ export function createStageView({
     exits.set(figure, task);
   }
 
-  function renderStageScene({ view, scene, resolvedBeat, reviewing }) {
+  function renderStageScene({ view, scene, resolvedBeat, reviewing, liveSeq }) {
     const world = getWorld();
     const trip = getTrip();
     renderStage(scene.locationId);
@@ -515,6 +515,7 @@ export function createStageView({
 
     shore.render({
       id, painting, world, night, traveler: currentActor(world),
+      line: !reviewing && !resolvedBeat && liveSeq === scene.line?.seq ? scene.line : null,
       depth: upgrade ? null : authored.depth, overlay: scene.overlay,
       blocked: blind || paintedReview || dreamReader || sleepLight.hold || cardIsCovered(id) ||
         stage.matches('[data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'),
