@@ -1,5 +1,3 @@
-// Work in the image's own coordinates, before any mirroring. The second
-// silhouette is shifted away from the light, leaving a thin illuminated edge.
 export function lightOnFigure(art, box, pool, flipped) {
   const x = art.left + art.width * pool.x / 100 - box.left;
   const y = art.top + art.height * pool.y / 100 - box.top;
@@ -16,7 +14,6 @@ export function lightOnFigure(art, box, pool, flipped) {
   };
 }
 
-// Reuse the portable light's layout pass. Batch the reads before style writes.
 export function lightCast(stage, pool) {
   const art = pool && stage.querySelector(".stage-figures")?.getBoundingClientRect();
   const updates = [];
@@ -45,8 +42,6 @@ export function lightCast(stage, pool) {
       if (figure.style.getPropertyValue(name) !== value) figure.style.setProperty(name, value);
   }
 }
-// A broken column of reflected light, wider and less frequent near the bank.
-// Only the center moves with the flame. The ripple pattern stays in the water.
 export function waterGlints() {
   let marks = "";
   for (let i = 0; i < 86; i++) {

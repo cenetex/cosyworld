@@ -131,7 +131,6 @@ const load = (source) => {
   return image.decode().then(() => image);
 };
 
-// Small per-painting texture. No extra renderer or frame loop.
 function projectedDepth(profile) {
   const map = new ImageData(160, 90);
   for (let y = 0; y < map.height; y++) {

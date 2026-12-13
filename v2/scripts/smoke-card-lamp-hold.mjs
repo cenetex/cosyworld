@@ -25,7 +25,6 @@ try {
       initial,
       legalActions(initial).find((a) => a.kind === "take" && a.item === "lamp"),
     ).state;
-    // The Station is bright. Cross to the Pond to test a real burning Lamp.
     assert.equal(station.items.lamp.lit, false);
     assert.equal(station.items.lamp.fuelRooms, 3);
     const world = play(

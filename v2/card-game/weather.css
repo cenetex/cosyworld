@@ -394,7 +394,6 @@ body:not([data-dream-reading]) .stage:not([data-place-covered="true"]) > .stage-
   z-index: 6;
 }
 
-/* Contact at the floor stays with the feet as the speaker leans. */
 .stage:not([data-blind], [data-place-covered="true"]) .portrait:not(
   [aria-hidden="true"], [data-pose="sleep"], :has(img[data-shade])
 )::before,
@@ -410,8 +409,6 @@ body:not([data-dream-reading]) .stage:not([data-place-covered="true"]) > .stage-
   inset: 83% 7% -4%;
 }
 
-/* Each pose supplies its own alpha mask. Light and rim wrap only that
-   silhouette. The held object stays above both layers. */
 .stage:not([data-blind], [data-place-covered="true"], [data-combat]):is([data-portable-light="true"], [data-key-light]) {
   & [data-lit-edge] .portrait-body {
     isolation: isolate;
@@ -445,8 +442,6 @@ body:not([data-dream-reading]) .stage:not([data-place-covered="true"]) > .stage-
 .stage[data-key-light]:not([data-portable-light="true"], [data-blind], [data-place-covered="true"], [data-combat]) [data-lit-edge] .portrait-body {
   -webkit-box-reflect: below -4% linear-gradient(transparent 79%, #0003);
 }
-/* The original Black Pond painting is already moonlit. Keep the far shore
-   legible under the midnight grade and confine reflections to open water. */
 .stage:not([data-blind], [data-combat], [data-place-covered="true"]):has(> #backdrop[data-source="./assets/pond.png"]) {
   & > #backdrop,
   & > canvas[data-depth] {
