@@ -1,5 +1,6 @@
 import {
   advance,
+  cameraBeat,
   castLights,
   clearRoute,
   frameCamera,
@@ -185,12 +186,13 @@ export function createShoreView({
       u: Number(state.stop > 0),
     };
     const level = shoreFloor(height);
+    const shot = { leg: view.leg, u: cameraBeat(view.leg, view.u) };
     const camera = frameCamera(
-      shoreCamera(view.leg + view.u),
+      shoreCamera(shot.leg + shot.u),
       width,
       height,
       level,
-      view,
+      shot,
     );
     if (
       walk ||

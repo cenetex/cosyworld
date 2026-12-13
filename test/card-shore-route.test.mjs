@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  cameraBeat,
   castLights,
   placement,
   mark,
@@ -22,20 +23,20 @@ describe("3D shore paths", () => {
       expect(end.z).toBeCloseTo(start.z);
       expect(end.y).toBeCloseTo(0.608);
       const bank = route.map((u) => footfall(0, u, companion));
-      for (const { x, z } of bank) {
+      for (const { x, y, z } of bank) {
         const d =
           Math.hypot((x - 2) * 1.22, (z + 1.26) * 0.885) -
           5.35 +
           0.205 * Math.sin(1.34 * x + 0.22 * z) +
           0.13 * Math.cos(1.76 * z - 0.44 * x);
         expect(d).toBeGreaterThan(1);
-        const inlet = Math.hypot((x + 0.62) * 0.65, z - 11.4) - 3.66;
+        const inlet = Math.hypot((x + 1.22) * 0.44, z - 11.08) - 3.66;
         const channel = Math.hypot(x - 3.46, (z - 6.57) * 0.61) - 2.01;
         const edge =
           Math.min(inlet, channel) +
           0.079 * Math.sin(2.37 * x - 0.88 * z) +
           0.038 * Math.cos(4.35 * z + 3 * x);
-        expect(edge * 0.78).toBeGreaterThan(0.32);
+        expect(edge * 0.78).toBeGreaterThan(y);
         expect(Math.hypot(x + 4.85, z - 4.46)).toBeGreaterThan(0.7);
         expect(Math.hypot(x + 6.67, z - 2.84)).toBeGreaterThan(0.7);
       }
@@ -105,6 +106,37 @@ describe("3D shore paths", () => {
     }
   });
 
+  it("holds each composition while the walkers turn, then eases into travel", () => {
+    for (const leg of [0, 1]) {
+      expect(cameraBeat(leg, 0.05)).toBe(0);
+      expect(cameraBeat(leg, 0.96)).toBe(1);
+      const walk = route.map((u) => cameraBeat(leg, u));
+      expect(walk).toEqual([...walk].sort((a, b) => a - b));
+    }
+  });
+  it("frames Vale above the hand with room for the mirror", () => {
+    for (const [w, h] of [
+      [1280, 760],
+      [960, 680],
+      [390, 844],
+      [320, 568],
+    ]) {
+      const floor = shoreFloor(h);
+      const camera = frameCamera(shoreCamera(0), w, h, floor, { leg: 0, u: 0 });
+      const { pixels, top, left } = projectFoot(
+        footfall(0, 0),
+        camera,
+        w,
+        h,
+        floor,
+      );
+      const body = (pixels * 1.78) / h;
+      expect(body).toBeGreaterThan(w > h ? 0.4 : 0.22);
+      expect(top / h - body).toBeGreaterThan(0.07);
+      expect(top / h).toBeLessThan(0.74);
+      if (w > h) expect(left / w).toBeLessThan(0.5);
+    }
+  });
   it("reverses each journey along the same route", () => {
     for (const t of route)
       expect(progress(t, true)).toBeCloseTo(progress(1 - t, false));
@@ -136,11 +168,11 @@ describe("3D shore paths", () => {
       }
       for (const u of route) {
         const camera = frameCamera(
-          shoreCamera(leg + u),
+          shoreCamera(leg + cameraBeat(leg, u)),
           w,
           h,
           0.48,
-          { leg, u, pair: true },
+          { leg, u: cameraBeat(leg, u), pair: true },
           1,
         );
         for (const companion of [true, false]) {

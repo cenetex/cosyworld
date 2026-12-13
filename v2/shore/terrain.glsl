@@ -8,7 +8,7 @@ float bank(vec2 p) {
   vec2 v = (p-vec2(2.,-1.26)) * vec2(1.22,.885);
   float outer=length(v)-5.35+.205*sin(1.34*p.x+.22*p.y)+.13*cos(1.76*p.y-.44*p.x);
   if(p.y<2.4) return min(outer,3.4-p.y);
-  float inlet=length((p-vec2(-.62,11.4))*vec2(.65,1.))-3.66;
+  float inlet=length((p-vec2(-1.22,11.08))*vec2(.44,1.))-3.66;
   float channel=length((p-vec2(3.46,6.57))*vec2(1.,.61))-2.01;
   float shore=min(inlet,channel)+.079*sin(2.37*p.x-.88*p.y)+.038*cos(4.35*p.y+3.*p.x);
   return min(outer,shore);
@@ -113,7 +113,8 @@ vec2 yard(vec3 p) {
 vec2 field(vec3 p) {
   float coast=bank(p.xz);
   float slope=(p.y-.78*coast)*.62;
-  vec2 hit=vec2(max((p.y-.32)*.95,slope),1.);
+  float ground=.32-.21*smoothstep(4.4,6.8,p.z);
+  vec2 hit=vec2(max((p.y-ground)*.95,slope),1.);
   if(scene.z>.5){
     if(p.x<-.9 && p.z<1.54) hit=closest(hit,depot(p));
     else hit.x=min(hit.x,max(p.x+.9,p.z-1.54)+.33);

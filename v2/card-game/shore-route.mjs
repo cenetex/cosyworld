@@ -30,7 +30,7 @@ function routePoint(leg, u, id) {
   if (id === "vale") return [x + 1.57 * platform - 1.07 * yard, z];
   if (id === "keeper") {
     const bench = smooth((-z - 0.58) / 1.4) * platform;
-    const lane = leg ? 1.08 * yard : 0.79 * (1 - smooth(u / 0.29));
+    const lane = leg ? 1.08 * yard : 0.7 * (1 - smooth(u / 0.29));
     return [x + lane - 2.34 * bench, z - 0.67 * bench];
   }
   const corner = leg
@@ -84,11 +84,13 @@ export function mark(id, leg, u) {
   const [ax, az] = path(track, u - 0.031);
   const [bx, bz] = path(track, u + 0.031);
   const y =
-    x > -8.27 && x < -3.73
-      ? 0.32 +
-        0.145 * smooth((-z + 0.06) / 0.16) +
-        0.143 * smooth((-z - 0.39) / 0.18)
-      : 0.32;
+    z > 4.4
+      ? 0.32 - 0.21 * smooth((z - 4.4) / 2.4)
+      : x > -8.27 && x < -3.73
+        ? 0.32 +
+          0.145 * smooth((-z + 0.06) / 0.16) +
+          0.143 * smooth((-z - 0.39) / 0.18)
+        : 0.32;
   return {
     x,
     y,
@@ -118,9 +120,9 @@ export function shoreFloor(height) {
 }
 
 const cameras = [
-  [0.58, 1.08, 12.42, -0.025],
-  [-5.76, 1.96, 1.65, 0.022],
-  [-10.56, 1.79, -0.58, 0.009],
+  [-0.24, 1.12, 10.17, -0.025],
+  [-5.76, 1.91, 1.39, 0.022],
+  [-10.39, 1.82, -0.96, 0.009],
 ];
 
 export function shoreCamera(position) {
@@ -141,14 +143,26 @@ export function shoreCamera(position) {
     mix(a[1], b[1], u) + 0.43 * bend,
     z +
       mix(a[2] - track.points[0].z, b[2] - track.points.at(-1).z, u) +
-      bend * 1.43,
+      bend * 1.43 +
+      (leg ? 1.46 * smooth(u / 0.18) * (1 - smooth((u - 0.25) / 0.35)) : 0),
     mix(a[3], b[3], u) - bend * 0.15 + bend * (x - mix(a[0], b[0], u)) * 0.071,
   ];
 }
 
+export function cameraBeat(leg, u) {
+  const open = leg ? 0.055 : 0.075,
+    close = 0.955;
+  const t = Math.min(1, Math.max(0, (u - open) / (close - open)));
+  const edge = Math.min(t, 1 - t),
+    ramp = 0.085;
+  const distance =
+    (edge < ramp ? (edge * edge) / (2 * ramp) : edge - ramp / 2) / (1 - ramp);
+  return t < 0.5 ? distance : 1 - distance;
+}
+
 export function frameCamera(camera, w, h, floor, trip) {
   const frame = Math.min(1, Math.max(0.55, floor * 1.16)) * h;
-  const narrow = smooth((1.36 - w / frame) / 0.8);
+  const narrow = smooth((1.56 - w / frame) / 0.88);
   if (h < 460)
     camera = [
       camera[0],
@@ -162,16 +176,17 @@ export function frameCamera(camera, w, h, floor, trip) {
   const station = leg ? 1 - smooth(u / 0.56) : smooth((u - 0.52) / 0.48);
   const a = footfall(leg, u),
     b = footfall(leg, u, true);
-  const x = camera[0] - 3.89 * pond * narrow;
-  const z = camera[2] + narrow * (0.31 + 2.14 * station - 0.84 * pond);
+  const x = camera[0] - 0.82 * pond * narrow;
+  const z = camera[2] + narrow * (1.1 + 2.01 * station - 0.85 * pond);
   const aim =
     (a.x + b.x) / 2 -
     0.74 * station +
+    0.26 * pond +
     (leg ? 0.535 * smooth((u - 0.62) / 0.38) : 0);
   const yaw = Math.atan2(aim - x, z - (a.z + b.z) / 2);
   return [
     x,
-    camera[1] + narrow * (0.38 + 0.29 * station + 0.1 * pond),
+    camera[1] + narrow * (0.38 + 0.29 * station - 0.28 * pond),
     z,
     mix(camera[3], yaw, narrow),
   ];
