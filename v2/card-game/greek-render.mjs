@@ -1,4 +1,4 @@
-import { stagePond } from "./black-pond/ink/pond-stage.mjs";
+import { inkStage } from "./black-pond/ink/pond-stage.mjs";
 import { player } from "./black-pond/studio-stage.mjs";
 import { setupInk, bindInk } from "./black-pond/ink/rig.mjs";
 import { collections, guest } from "./black-pond/ink/cast.mjs";
@@ -11,13 +11,13 @@ const recipes = new Map(
 );
 
 export function createGreekRenderer(stage, reduced) {
-  const pond = stagePond(stage, reduced);
+  const renderStage = inkStage(stage, reduced);
   let actors;
   return {
     show(entries, place) {
       if (entries.length) actors ??= createCast(stage, reduced);
       actors?.show(entries);
-      pond(place);
+      renderStage(place);
     },
   };
 }

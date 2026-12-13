@@ -257,8 +257,10 @@ async function inspect(page, name) {
     for (const c of models)
       if (c.avatar?.startsWith("greek-"))
         assert(expected.includes(c.avatar), name + " leaked 3D " + c.avatar);
-    if (["off", "toggle", "blind", "dark", "nowebgl"].includes(name))
+    if (["off", "toggle", "blind", "dark", "nowebgl"].includes(name)) {
       assert.equal(models.length, 0);
+      assert(!result.canvases.some(c => c.data.inkProp || c.data.inkPlace));
+    }
     for (const a of result.actors.filter(
       (a) =>
         a.id.startsWith("greek-") &&
@@ -448,6 +450,42 @@ async function run(page, origin, mode) {
       }
     }
   }
+  if (mode === "porch" || mode === "void") {
+    const target = mode === "porch" ? "greek-academy" : "elysium-void-003";
+    const plate = at.canvases.find(c => c.visible && c.data.inkPlace === place);
+    assert(Number(plate?.data.scenePaths) > 100, "missing ink landscape at " + place);
+    if (mode === "void") {
+      const stone = page.locator('#floor-items [data-item="elysium-ring-outer"]');
+      await stone.locator("canvas[data-ink-prop]").waitFor({ state: "visible" });
+      assert.equal(await stone.locator("img").first().evaluate(el => getComputedStyle(el).opacity), "0");
+    }
+    await page.evaluate((target) => {
+      const cameras = new Set();
+      const tracker = new MutationObserver(() => {
+        const stage = document.querySelector("[data-ink-place]");
+        if (stage?.dataset.inkPlace === target) cameras.add(stage.dataset.camera);
+      });
+      tracker.observe(document.querySelector("#stage"), {
+        subtree: true, attributes: true, attributeFilter: ["data-camera", "data-ink-place"],
+      });
+      window.finishMove = () => {
+        tracker.disconnect();
+        return [...cameras];
+      };
+    }, target);
+    await page.keyboard.press("Escape");
+    await selectCard(page, target, { touch: width < 700 });
+    await readyActionButton(page, "move").first().click();
+    await page.locator('[data-ink-place="' + target + '"]').waitFor({ state: "visible" });
+    await settle(page);
+    const next = await inspect(page, target);
+    assert.equal(next.turn, world.turn + 1);
+    assert.equal(next.place, target);
+    const cameras = await page.evaluate(() => window.finishMove());
+    if (env.MOTION === "1") assert(cameras.length >= 2, "the camera must move");
+    else assert.equal(cameras.length, 1, "reduced motion should cut directly");
+    assert.equal(next.canvases.filter(c => c.visible && c.data.inkPlace).length, 1);
+  }
   if (gate) {
     const target = "greek-courtyard";
     assert(
@@ -466,6 +504,10 @@ async function run(page, origin, mode) {
     assert.equal(next.turn, world.turn + 1);
     assert.equal(next.place, target);
     assert(next.actors.some((a) => a.id === "greek-baker"));
+    for (const [item, holder] of [["greek-household-token", "greek-baker"], ["greek-wine-skin", undefined], ["greek-oil-flask", undefined]]) {
+      const prop = next.canvases.find(c => c.data.inkProp?.startsWith(item));
+      assert(prop && prop.avatar === holder, "missing or misplaced " + item);
+    }
     assert(
       next.actors
         .find((a) => a.id === "greek-baker")
@@ -487,7 +529,7 @@ async function main() {
   try {
     browser = await chromium.launch({
       headless: true,
-      args: [
+      args: process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu"] : [
         "--enable-unsafe-swiftshader",
         "--enable-webgl",
         "--ignore-gpu-blocklist",

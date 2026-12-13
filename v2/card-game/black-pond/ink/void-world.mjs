@@ -1,0 +1,225 @@
+import { samples } from "../../landscape/relief.mjs";
+import { socketNumber, voidNumber } from "../../world/elysium-frontier.mjs";
+
+const gold = "#efb966", sun = "#ffefb5", bronze = "#896042";
+const ink = "#191629", slate = "#343153", frost = "#98f4fa";
+const tau = 2 * Math.PI;
+const along = (n, fn) => Array.from({ length: n + 1 }, (_, i) => fn(i / n, i));
+const ring = (x, y, z, r, a) => [x + r * Math.sin(a), y, z + r * Math.cos(a)];
+
+function masonry({ triangle, stroke }) {
+  function strip(a, b, tone, tag = 6) {
+    for (let i = 1; i < a.length; i++) {
+      const col = Array.isArray(tone) ? tone[i % tone.length] : tone;
+      triangle(a[i - 1], a[i], b[i], col, tag);
+      triangle(a[i - 1], b[i], b[i - 1], col, tag);
+    }
+  }
+  function drum(x, y, z, r, h, tone = slate, n = 32) {
+    const base = along(n, (t) => ring(x, y, z, r, t * tau));
+    const rim = along(n, (t) => ring(x, y + h, z, r, t * tau));
+    strip(base, rim, [ink, "#211f39", "#242342", "#282844"]);
+    for (let i = 0; i < n; i++)
+      triangle([x, y + h, z], rim[i], rim[i + 1], tone, 6);
+    stroke(rim, bronze, 1.2);
+  }
+  function glint([x, y, z], r, tone = sun) {
+    const top = [x, y + r, z], bottom = [x, y - r, z];
+    const ribs = along(4, (t) => ring(x, y, z, r * .38, t * tau));
+    for (let i = 0; i < 4; i++) {
+      triangle(top, ribs[i], ribs[i + 1], tone, 4);
+      triangle(bottom, ribs[i], ribs[i + 1], gold, 4);
+    }
+    stroke([[x - r, y, z], [x, y, z + r * .4], [x + r, y, z]], tone, 1);
+  }
+  return { strip, drum, glint };
+}
+
+export function voidWorld(g, { id, seed, painting, scenery }) {
+  const { stroke } = g, { drum, glint, strip } = masonry(g);
+  const number = voidNumber(id);
+  const random = samples(seed, id)("basalt");
+  const phase = random(1) * tau;
+  drum(0, 0, 0, 4.65, .637, "#23213e", 56);
+  for (let i = 0; i < 48; i++) {
+    const edge = (j) => [.003, 1.84, 2.16, 3.8, 4.15, 4.62].map((r, k) =>
+      ring(0, .65, 0, r, tau * (j + random(j % 48, k) * .42) / 48));
+    const face = ["#373658", "#242641", "#2e2c4a", "#222442", "#2c2d4e"];
+    strip(edge(i), edge(i + 1), face.slice(i % 5).concat(face.slice(0, i % 5)));
+    if (i % 4 === 0) {
+      const cut = (r, a) => ring(0, .662, 0, r, tau * i / 48 + phase + a);
+      for (const sign of [-1, 1])
+        stroke([cut(.47, 0), cut(1.48, .04 * sign), cut(1.98, 0)], bronze, 1.8);
+      glint(cut(1.98, 0), .047);
+    }
+  }
+  const circle = (r) => along(96, (t) => ring(0, .661, 0, r, t * tau));
+  for (const r of [1.85, 2.14, 3.8, 4.14, 4.21, 4.51])
+    stroke(circle(r), r === 4.14 || r === 1.85 ? gold : bronze, r === 4.14 ? 3 : 1.65);
+  for (let i = 0; i < 96; i++) {
+    const tick = (r) => ring(0, .662, 0, r, i * tau / 96 + phase);
+    stroke([tick(i % 4 ? 3.98 : 3.82), tick(4.12)], gold, i % 4 ? 1 : 2.5);
+    if (i % 8 === 0) stroke([tick(.02), tick(4.58)], "#131126", 2);
+    const point = (j) => ring(0, .66, 0, .7 + j * .54,
+      tau * (i + .96 * random(i, j)) / 96);
+    stroke(along(7, (_, j) => point(j)), i % 8 ? "#3b3756" : bronze, .72);
+  }
+
+  for (let i = 0; i < 12; i++) {
+    const x = (i - 5.5) * 2.29, y = 2.45 + random(i, 2) * 3.4;
+    const z = -10 - random(i, 3) * 9, r = .28 + .93 * random(i);
+    const base = along(11, (t) => ring(x, y, z, r, tau * t));
+    const cleft = along(11, (t, j) => ring(x, y - (.22 + random(i, j % 11) * .65) * r,
+      z, r * (.63 + .49 * random(i, j % 11 + 35)), tau * t + .2));
+    strip(base, cleft, [ink, "#48406d", "#292440", "#47335c"]);
+    strip(cleft, along(11, (t) => ring(x - .22, y - 1.6 * r, z, .08, tau * t)),
+      [ink, "#282645", "#2f2c50"]);
+    drum(x, y, z, r * .93, .13, slate, 11);
+    stroke(base, gold, 1.85);
+    for (let j = -1; j <= 1; j++) {
+      const cx = x + r * j * .42, h = r * (j ? .25 + .53 * random(i, j) : 1.26);
+      strip(along(6, (t) => ring(cx, y + .13, z, r * .22, t * tau)),
+        along(6, (t) => ring(cx, y + h + .13, z, .027, t * tau)), [ink, slate, "#624965"]);
+      glint([cx, y + .25 + h, z], .107);
+    }
+    if ((i + number) % 3 === 0)
+      stroke(along(40, (t) => [x * t, .67 + (y - .67) * t ** 2, -4.32 + (z + 4.32) * t]), gold, 2.18);
+  }
+
+  function spire(x, z, h, color) {
+    const tiers = [[.01, .62], [.65, .62], [.72, .4], [h - .56, .19], [h - .45, .24], [h, .018]];
+    let prev;
+    for (const [y, r] of tiers) {
+      const row = along(6, (t) => ring(x, y, z, r, tau * t));
+      if (prev) strip(prev, row, [slate, color, ink]);
+      stroke(row, gold, 1.55);
+      prev = row;
+    }
+    for (const a of [0, .94, -.94])
+      stroke(tiers.map(([y, r]) => ring(x, y, z, r, a)), a ? bronze : gold, 1.35);
+    glint([x, h + .12, z], .13);
+  }
+  function halo(x, y, z, radius, tilt, tone = bronze, yaw = 0) {
+    const point = (r, a) => {
+      const dx = r * Math.cos(a), dy = r * Math.sin(a), dz = Math.sin(tilt) * dy;
+      return [x + dx * Math.cos(yaw) - dz * Math.sin(yaw),
+        y + Math.cos(tilt) * dy, z + dz * Math.cos(yaw) + dx * Math.sin(yaw)];
+    };
+    const rim = (r) => along(80, (t) => point(r, tau * t));
+    strip(rim(radius - .1), rim(radius), tone);
+    for (const r of [radius - .1, radius]) stroke(rim(r), gold, 1.55);
+    for (let i = 0; i < 36; i++) {
+      const a = i * tau / 36;
+      stroke([point(radius - .09, a), point(radius + (i % 3 ? 0 : .06), a)], sun, 1.42);
+    }
+    return point;
+  }
+  function spiral(x, y, z, radius) {
+    for (let i = 0; i < 5; i++) {
+      const thread = along(157, (t) => {
+        const a = tau * 2.6 * t + .013 * i;
+        const r = radius * (.022 + t ** 1.7 + i * .013);
+        return [x + Math.cos(a) * r, y + Math.sin(a) * r, z + t * 2 - .28 * Math.sin(a)];
+      });
+      stroke(thread, [bronze, gold, sun, gold, bronze][i], i === 2 ? 2.9 : 1.2);
+      if (i === 1) for (let j = 19; j < thread.length; j += 13) glint(thread[j], .082);
+    }
+    glint([x, y, z], .24);
+  }
+
+  const deep = painting?.match(/void-(\d+)\./u)?.[1];
+  const type = Number(deep) || number;
+  const shift = number > 9 ? .54 * Math.cos(phase) : 0;
+  const sides = [-1, 1];
+  if (id === "elysium-gold-spiral" || id === "elysium-keystone-ledge" || number === 1) {
+    const large = id === "elysium-gold-spiral";
+    spiral(large ? 0 : 2.71, large ? 3.7 : 4.75, -9, large ? 2.65 : 1.24);
+    if (large) {
+      const path = along(60, (t) => [6 * t, .68 + t * t * 3, -3.48 - t * 8]);
+      stroke(painting?.includes("-open.") ? path : path.slice(21), gold, 2.55);
+    } else if (!number) {
+      drum(-1.46, .65, -2.3, .86, .22);
+      drum(-1.46, .87, -2.3, .76, .1, bronze);
+      drum(-1.46, .97, -2.3, .59, .015, ink);
+    }
+  } else if (id === "elysium-observatory") {
+    for (const s of sides) {
+      spire(s * 2.35, -5.2, 3.82, bronze);
+      halo(0, 3.58, -5.2, 2.27, s * .47, bronze, s * .72);
+    }
+    halo(0, 3.58, -5.2, 2.48, 1.46);
+    for (const x of [-1.6, 0, 1.6]) halo(x, 1.43, -3.3, .74, -.26);
+    glint([0, 3.58, -5.2], .44);
+  } else if (number === 2) {
+    for (const s of sides) {
+      spire(s * 2.77, -5.9, 4.89, bronze);
+      const point = (u, v, d = 0) => [s * 2.38 * u, 2.34 + v * 2.47 + .36 * Math.sin(2.7 * u),
+        -5.69 + .6 * u - .32 * v + d];
+      for (let j = 0; j < 4; j++) {
+        const edge = (v) => along(18, (t) => point(t, v - .049 * j, .03 * j));
+        strip(edge(0), edge(1), ["#553442", "#88522e", bronze, "#c77636"][j]);
+        stroke(edge(0), gold, 1.75);
+      }
+      for (const v of [.02, .79]) stroke(along(32, (t) => point(t, v, .103)), sun, 2);
+      for (let j = 0; j < 8; j++)
+        stroke(along(18, (t) => point(.13 + t * (.48 + random(j) * .33), .1 + .062 * j, .102)), bronze, 1.65);
+      stroke([[s * 2.77, 4.9, -5.9], point(1, 1)], gold, 2.1);
+    }
+  } else if (type === 3 || type === 13) {
+    for (const s of sides) {
+      const x = s * 1.86 + shift;
+      const p = halo(x, 3.4, -5.6, 1.82, -.19, "#6b6997", -s * .91);
+      for (let j = 0; j < 36; j++)
+        g.triangle(p(0, 0), p(1.7, j * tau / 36), p(1.7, (j + 1) * tau / 36),
+          ["#6079a7", "#8bbbce", "#a2ccd5", "#8892b5"][Math.floor(j / 9)], 6);
+      stroke(along(40, (t) => p(1.57, t * tau)), frost, 2);
+      for (let i = 0; i < 5; i++) stroke([p(1.66, .54 + .18 * i), p(1.66, 3.54 - .18 * i)], frost, 1.5);
+      glint([x, 3.36, -5.4], .25, frost);
+      drum(x, .1, -5.6, .51, 1.5);
+    }
+    const points = number === 13 ? 12 : number === 9 ? 9 : 0;
+    if (number !== 9) glint([shift, 3.43, -4.35], .21, frost);
+    for (let j = 0; j < points; j++)
+      glint([shift + (number === 13 ? (j - 5.5) * .26 : .29 * (j % 3 - 1)), number === 13 ? 1.69 : 4.26 - Math.floor(j / 3) * .29, -4.67], .076, frost);
+  } else if (type === 4 || type === 8) {
+    for (const s of sides) spire(s * 2.24 + shift, -6, 5.4, "#236979");
+    for (let i = 0; i < (type === 8 ? 3 : 1); i++)
+      drum(shift, 4.66 - .66 * i, -6, 2.13 - .15 * i, .105, bronze);
+    const count = type === 8 ? 8 : 26;
+    for (let i = 0; i < count; i++) {
+      const u = (i + .5) / count - .5;
+      const line = along(51, (t) => [shift + u * (3.49 + .28 * Math.sin(t * 8)),
+        5 + .48 * Math.cos(u * 5) - t * 4.58, -6 + .22 * Math.sin(t * 14 + i) + t ** 5 * 2.4]);
+      stroke(line, type === 8 || i % 3 === 1 ? gold : frost, type === 8 ? 3.55 : 2.1);
+      glint(line[12 + i % 4 * 7], .057);
+    }
+  } else if (type === 5) {
+    for (const s of sides) {
+      spire(2.18 * s, -6.2, 4.72, "#a15646");
+      spire(5.9 * s, -8.1, 5.42, bronze);
+      for (let j = 0; j < 4; j++)
+        stroke(along(36, (t) => [s * (2.18 + 3.72 * t),
+          4.1 + .78 * t - .22 * j - (1.61 + .18 * j) * Math.sin(t * 3.14), -6.2 - t * 1.9]), gold, 1.45);
+    }
+    stroke(along(39, (t) => [4.36 * t - 2.18, 4.5 - Math.sin(t * 3.14), -6.2]), "#ef8a65", 1.61);
+  } else if (type === 6 || type === 19) {
+    for (let j = 0; j < 5; j++)
+      drum(shift, .12 + j * .18, -4.6, 2.77 - .17 * j, .18, j === 4 ? "#211c58" : slate, 60);
+    for (let j = 0; j < 5; j++) halo(shift, 1.23 + j * .59, -4.6, 2.04 - .19 * j, 1.49, "#6363ae");
+    const count = type === 19 ? 19 : 12;
+    for (let j = 0; j < count; j++)
+      glint(ring(shift, 3.85, -4.6, 1.39, tau * j / count), .095, socketNumber(j + 1) ? sun : frost);
+  } else {
+    for (const s of sides) for (let j = 0; j < 17; j++) {
+      const x = shift + s * (4.5 - j * .239);
+      const y = .89 + j * .216, z = -4.95 - j * .29;
+      drum(x, y - .47, z, .99, .47, j % 4 ? "#356460" : "#659e8b", 6);
+      stroke([ring(x, y, z, .99, -.99), ring(x, y, z, .99, 0), ring(x, y, z, .99, .99)], frost, 1.46);
+    }
+    glint([shift, 5.18, -9.5], .26);
+  }
+  for (let i = 0; i < (scenery === 1 ? 140 : 46); i++) {
+    const p = [(random(i, 41) - .5) * 13, .69 + random(i, 46) * 5.8, -1.8 - random(i, 49) * 8];
+    glint(p, .02 + random(i, 51) * .045, scenery === 0 ? frost : sun);
+  }
+}

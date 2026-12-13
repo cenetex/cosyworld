@@ -3,10 +3,11 @@ import { buildShore } from "../../shore-forest.mjs";
 import { bankHeight } from "../../landscape/surfaces.mjs";
 import { samples } from "../../landscape/relief.mjs";
 import { lookingGlass } from "./looking-glass.mjs";
+import { relicModel } from "./relics.mjs";
 import { itemModel } from "./pond-items.mjs";
 import { stillLife } from "./pond-camera.mjs";
 
-function geometry() {
+export function geometry() {
   const faces = [],
     lines = [],
     palette = new Map();
@@ -77,7 +78,7 @@ export function objectMesh(id, solo = false) {
     const size = { cloth: 0.345, oil: 0.257, lamp: 0.368 }[id];
     const origin = solo ? [0, 0, 0] : stillLife[id];
     grip = g.model(
-      itemModel(id),
+      relicModel(id) ?? itemModel(id),
       origin,
       solo ? 1 : size,
       id === "cloth" ? -0.37 : 0.14,

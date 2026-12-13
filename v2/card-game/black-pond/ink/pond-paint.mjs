@@ -1,8 +1,10 @@
 import { link, paperContours, tracer } from "./tracing.mjs";
+import { realmSky } from "./realm-sky.mjs";
 const common = `
 precision highp float;
 uniform vec4 eye,frame;
 uniform float clock,glow,mirror;
+uniform int realm;
 uniform vec4 wick;
 vec4 clip(vec3 p){
   vec3 a=p-eye.xyz;
@@ -66,7 +68,7 @@ void main(){
  }
  if(mat>2.5&&mat<3.5)c=col*(.24+.89*glow);
  if(mat>3.5&&mat<4.5)c=col*1.15;
- if(mat<.5){
+ if(realm==0 && mat<.5){
    vec3 pane=vec3(clamp(world.x,-6.15,-2.54),1.8,-3.94)-world;
    c+=vec3(.25,.085,.031)*exp(-1.83*dot(pane,pane));
  }
@@ -76,7 +78,21 @@ void main(){
  }
  float mist=smoothstep(5.,32.,d);
  float veil=exp(-abs(world.y-.48)*1.36)*smoothstep(5.,16.,d);
- c=mix(c,vec3(.245,.36,.51),.77*mist);
+ if(realm==3) {
+   c=mix(c,vec3(.195,.136,.323),.52*mist);
+ } else if(realm!=0){
+   float warm=step(.3,sun);
+   c*=mix(vec3(.91,.9,1.04),vec3(1.076,1.01,.87),warm);
+   if(mat<.5 && world.y<.66){
+     vec2 ground=world.xz+vec2(world.z*.54,0.);
+     float patchiness=noise(ground*.78)+.39*noise(ground*3.3)+.15*broad;
+     float shade=.63*(1.-smoothstep(.38,.61,patchiness));
+     shade=max(shade,.85*smoothstep(1.45,3.51,abs(ground.x)));
+     c*=mix(vec3(.96,.935,.93),vec3(.57,.58,.69),shade);
+   }
+   if(realm==2 && mat<3.5)c*=vec3(.36,.42,.65);
+   c=mix(c,realm==2?vec3(.126,.147,.332):vec3(.78,.78,.81),.82*mist);
+ } else c=mix(c,vec3(.245,.36,.51),.77*mist);
  c+=vec3(.1,.135,.155)*veil*(.68+.55*noise(world.xz*.62+clock*.018));
  if(mirror<0.){
    float t=gl_FragCoord.y;
@@ -98,11 +114,17 @@ const sky =
 ` +
   common +
   `
+${realmSky}
 in vec2 uv;
 out vec4 pixel;
 void main(){
  vec2 p=(uv-vec2(frame.z,1.-frame.y))*vec2(frame.w,1.)/frame.x;
  float x=atan(p.x)+eye.w;
+ if(realm!=0){
+   vec2 view=vec2(x,p.y*cos(atan(p.x)));
+   pixel=vec4(realm==3?heavens(view):aegean(view,realm==2),1.);
+   return;
+ }
  float h=abs(p.y);
  float ripple=noise(vec2(x*23.,h*265.-clock*.5));
  if(p.y<0.)x+=(ripple-.5)*.067;
@@ -199,6 +221,7 @@ export function painter(gl) {
       p,
       Object.fromEntries(
         [
+          "realm",
           "eye",
           "frame",
           "clock",
@@ -232,6 +255,7 @@ export function painter(gl) {
     w,
     h,
     {
+      realm = 0,
       time = 0,
       glow = 1,
       wick = [0, 5, 0],
@@ -245,6 +269,7 @@ export function painter(gl) {
     function use(program) {
       gl.useProgram(program);
       const u = uniforms.get(program);
+      gl.uniform1i(u.realm, realm);
       gl.uniform4f(u.eye, ex, ey, ez, yaw);
       gl.uniform4f(u.frame, lens, horizon, cx, w / h);
       gl.uniform1f(u.clock, time);
@@ -264,7 +289,7 @@ export function painter(gl) {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     const u = use(solid);
-    for (const direction of location ? [-1, 1] : [1]) {
+    for (const direction of location && !realm ? [-1, 1] : [1]) {
       gl.uniform1f(u.mirror, direction);
       for (const { faces } of parts) {
         gl.bindVertexArray(faces.vao);
