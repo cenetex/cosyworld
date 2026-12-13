@@ -103,27 +103,44 @@ export function valeModel(gl, buffer) {
         clip.channels.get(id)?.[kind]?.(t) ?? nodes[id][kind] ?? [0, 0, 0],
     };
   }
-  const targets = face.targets.map(({ POSITION }) => {
-    const { count, indices, values } = accessors[POSITION].sparse;
-    return {
-      ids: new Uint16Array(buffer, startOf(indices), count),
-      deltas: new Float32Array(buffer, startOf(values), count * 3),
-    };
-  });
-  const positions = floats(face.attributes.POSITION, 3);
-  const moving = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, moving);
-  gl.bufferData(gl.ARRAY_BUFFER, positions, gl.DYNAMIC_DRAW);
-  const regions = [targets.slice(0, -1), targets.slice(-1)].map((group) => {
+  const buffers = new Map();
+  function region(attribute, first, end) {
+    const index = face.attributes[attribute];
+    const base = floats(index, 3);
+    if (!buffers.has(index)) {
+      const gpu = gl.createBuffer();
+      buffers.set(index, gpu);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
+      gl.bufferData(gl.ARRAY_BUFFER, base, gl.DYNAMIC_DRAW);
+    }
+    const group = face.targets.slice(first, end).map((target) => {
+      const { count, indices, values } = accessors[target[attribute]].sparse;
+      return {
+        ids: new Uint16Array(buffer, startOf(indices), count),
+        deltas: new Float32Array(buffer, startOf(values), count * 3),
+      };
+    });
     const lo = 3 * Math.min(...group.map(({ ids }) => ids[0]));
     const hi = 3 * (1 + Math.max(...group.map(({ ids }) => ids.at(-1))));
-    const rest = positions.subarray(lo, hi);
-    return { lo, rest, points: new Float32Array(rest.length), group };
-  });
+    const rest = base.subarray(lo, hi);
+    return {
+      buffer: buffers.get(index),
+      lo,
+      rest,
+      points: new Float32Array(rest.length),
+      group,
+      first,
+    };
+  }
+  const grip = face.targets.length - 1;
+  const regions = [
+    region("POSITION", 0, grip),
+    region("POSITION", grip),
+    region("NORMAL", grip),
+  ];
   function morph(weights) {
-    gl.bindBuffer(gl.ARRAY_BUFFER, moving);
-    let n = 0;
-    for (const { lo, rest, points, group } of regions) {
+    for (const { buffer, lo, rest, points, group, first } of regions) {
+      let n = first;
       points.set(rest);
       for (const { ids, deltas } of group) {
         const w = weights[n++];
@@ -133,6 +150,7 @@ export function valeModel(gl, buffer) {
           for (let i = 0; i < 3; i++) points[d + i] += w * deltas[3 * j + i];
         }
       }
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.bufferSubData(gl.ARRAY_BUFFER, lo * 4, points);
     }
   }
@@ -174,8 +192,8 @@ export function valeModel(gl, buffer) {
           if (index === undefined) return;
           const { type, componentType } = accessors[index];
           gl.enableVertexAttribArray(i);
-          const animated = index === face.attributes.POSITION;
-          gl.bindBuffer(gl.ARRAY_BUFFER, animated ? moving : gpu);
+          const animated = buffers.get(index);
+          gl.bindBuffer(gl.ARRAY_BUFFER, animated ?? gpu);
           gl.vertexAttribPointer(
             i,
             Number(type.slice(-1)),

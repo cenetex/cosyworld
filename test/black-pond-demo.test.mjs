@@ -134,17 +134,21 @@ it("times the wink and two-sided blink independently in the shared body clip", (
 
 function loadVale() {
   const regions = new Map();
+  let next = 0,
+    bound;
   const noop = () => {};
   const gl = {
-    createBuffer: noop,
-    bindBuffer: noop,
+    createBuffer: () => ++next,
+    bindBuffer: (_, id) => {
+      bound = id;
+    },
     bufferData: noop,
     createVertexArray: noop,
     bindVertexArray: noop,
     enableVertexAttribArray: noop,
     vertexAttribPointer: noop,
     bufferSubData: (_, offset, positions) => {
-      regions.set(offset, positions.slice());
+      regions.set(bound + "-" + offset, positions.slice());
     },
   };
   const vale = valeModel(
@@ -200,12 +204,62 @@ it("plants each boot on alternate steps and keeps the grounded Lamp still", () =
     );
   }
 });
+it("keeps the handle inside the same grip until release and updates finger normals", () => {
+  const { vale, regions } = loadVale();
+  const joint = model.skins[0].joints.findIndex(
+    (id) => model.nodes[id].name === "Hand.L",
+  );
+  expect(joint).toBeGreaterThanOrEqual(0);
+  const hand = vale.skin.subarray(joint * 16, joint * 16 + 16);
+  const handleInRestPose = ([x, y, z]) => {
+    const top = y + 0.273;
+    return [0, 4, 8].map(
+      (i) =>
+        hand[i] * (x - hand[12]) +
+        hand[i + 1] * (top - hand[13]) +
+        hand[i + 2] * (z - hand[14]),
+    );
+  };
+  const anchor = handleInRestPose(vale.pose(0));
+  const closed = [...regions.values()][2];
+  expect(closed.every(Number.isFinite)).toBe(true);
+  for (const name of [
+    "Pond Idle",
+    "Walk",
+    "Douse",
+    "Light",
+    "Set Down",
+    "Pick Up",
+  ]) {
+    const { duration, cue } = vale.clips.get(name);
+    const start = name === "Pick Up" ? cue : 0;
+    const stop = name === "Set Down" ? cue : duration;
+    for (
+      let frame = Math.round(start * 24);
+      frame <= Math.round(stop * 24);
+      frame++
+    ) {
+      const lamp = vale.pose(frame / 24, name);
+      const closing = name === "Pick Up" && lamp[1] <= 0.0021;
+      const position = handleInRestPose(lamp);
+      expect(
+        Math.hypot(...position.map((x, i) => x - anchor[i])),
+        name + " " + frame,
+      ).toBeLessThan(closing ? 0.005 : 0.001);
+    }
+  }
+  vale.pose(0, "Ground Idle");
+  const relaxed = [...regions.values()][2];
+  expect(relaxed.every(Number.isFinite)).toBe(true);
+  expect(relaxed.some((x, i) => Math.abs(x - closed[i]) > 0.1)).toBe(true);
+});
 it("grips the handle at contact and stops one-shot clips at the intended height", () => {
   const { vale, regions } = loadVale();
   const floor = vale.pose(0, "Ground Idle"),
     palm = vale.pose(0);
   const same = (a, b) => a.forEach((x, i) => expect(x).toBeCloseTo(b[i], 4));
   const hand = () => [...regions.values()][1];
+  vale.pose(0, "Ground Idle");
   const open = hand();
   for (const name of [
     "Set Down",
