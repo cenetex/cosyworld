@@ -73,7 +73,9 @@ void main(){
       warm+=.94*(.3+abs(dot(n,normalize(dir))))/(.49+dot(dir,dir));
     }
     c+=(.075+.53*c)*amber*min(1.8,warm);
-    if(abs(n.y)>.57 && p.y<1.1){
+    // shadowAt already rejects surfaces away from the walker's feet.
+    // The Theban hills rise above the old shoreline cutoff.
+    if(abs(n.y)>.57){
       float shade=max(shadowAt(world[4],8,key),shadowAt(world[5],10,key));
       shade=max(shade,shadowAt(world[6],12,key));
       c*=1.-shade;
@@ -81,7 +83,7 @@ void main(){
       c+=amber*gleam*.084*noise(p.xz*vec2(21.,41.))*(1.-shade)*min(1.,warm);
     }
   }
-  if(pigment.w==0. && abs(n.y)>.57 && p.y<1.15){
+  if(pigment.w==0. && abs(n.y)>.57){
     float grain=noise(p.xz*vec2(3.8,14.));
     float cloud=noise(p.xz*1.4)+.63*noise(p.xz*3.5);
     c*=.77+.17*grain+.17*cloud;

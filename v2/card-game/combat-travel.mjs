@@ -139,14 +139,36 @@ export function createCombatTravel({
   let travelShown = Promise.resolve(),
     revealTravel = () => {};
   let changing;
+  async function finishEscort(escort, signal) {
+    let timer;
+    let resolve;
+    const promise = new Promise(done => { resolve = done; });
+    const detail = { ...escort, finish: resolve };
+    stage.dispatchEvent(new CustomEvent("shore-escort", { detail }));
+    if (!detail.started) return;
+    document.body.dataset.handAway = "true";
+    try {
+      signal.addEventListener("abort", resolve, { once: true });
+      timer = setTimeout(resolve, travelMs + 300);
+      await promise;
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", resolve);
+      delete document.body.dataset.handAway;
+    }
+  }
   async function presentChange(change, landed) {
     const mine = bumpTrip();
     changing = new AbortController();
     travelShown = new Promise(resolve => { revealTravel = resolve; });
     setCovering(true);
     syncHandDrop();
-    stage.setAttribute("data-transforming", "");
     try {
+      if (change.escort && !reducedMotion.matches) {
+        await finishEscort(change.escort, changing.signal);
+        if (mine !== getTrip()) return;
+      }
+      stage.setAttribute("data-transforming", "");
       uncover(change.seer, { batch: true, fade: false });
       await showChange(change, backdrop, reducedMotion, sfx, changing.signal);
     } catch (error) {

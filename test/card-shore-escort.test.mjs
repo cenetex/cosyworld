@@ -3,6 +3,17 @@ import { ismeneOpening } from "../v2/shore/ismene.mjs";
 import { cardActions } from "../v2/card-game/cards.mjs";
 import { decodeSave, encodeSave, play } from "../v2/card-game/world.mjs";
 import { witnessedChange } from "../v2/card-game/ismene-scene.mjs";
+import { backdrop } from "../v2/card-game/scene.mjs";
+import {
+  sceneLink,
+  scenes,
+  shorePlace,
+} from "../v2/card-game/shore-scenes.mjs";
+import {
+  groupClose,
+  projectFoot,
+  shoreFloor,
+} from "../v2/card-game/shore-route.mjs";
 
 const maiden = "greek-ismene",
   token = "greek-household-token";
@@ -28,18 +39,32 @@ it("takes Ismene home one accepted card play at a time, including the gate and t
     expect(result.ok, result.error).toBe(true);
     world = decodeSave(encodeSave(result.state));
   };
+  const gateOpen = () => {
+    const id = "greek-gate";
+    return scenes
+      .get(id)
+      .region.describe(
+        { id, world, painting: backdrop(id, world) },
+        () => false,
+      ).cityOpen;
+  };
   expect(world.actors.vale.place).toBe("greek-sanctuary");
   expect(world.items[token].holder).toBe(maiden);
   for (const destination of stops) {
     if (destination === "greek-battlefield") {
+      expect(gateOpen()).toBe(false);
       expect(
         cardActions(world, [maiden, destination]).actions.some(
           (a) => a.kind === "accompany",
         ),
       ).toBe(false);
-      take(["greek-wine-skin", "greek-guard"], { kind: "give", target: "greek-guard" });
+      take(["greek-wine-skin", "greek-guard"], {
+        kind: "give",
+        target: "greek-guard",
+      });
       take(["greek-gate"], { kind: "wait" });
       take(["greek-gate"], { kind: "wait" });
+      expect(gateOpen()).toBe(true);
     }
     const before = world;
     take([maiden, destination], {
@@ -48,11 +73,21 @@ it("takes Ismene home one accepted card play at a time, including the gate and t
       destination,
     });
     expect(world.actors.vale.place).toBe(destination);
+    expect(
+      shorePlace({ id: destination, painting: backdrop(destination, world) }),
+    ).toBe(true);
     if (destination === stops.at(-1)) {
       expect(witnessedChange(before, world, () => false)).toMatchObject({
         gift: true,
         court: true,
+        escort: {
+          from: "greek-cadmea-street",
+          to: destination,
+          viewer: "vale",
+          companion: maiden,
+        },
       });
+      expect(witnessedChange(before, world, (id) => id === maiden)).toBeNull();
     } else {
       expect(world.actors[maiden].place).toBe(destination);
       expect(world.items[token].holder).toBe(maiden);
@@ -61,4 +96,41 @@ it("takes Ismene home one accepted card play at a time, including the gate and t
   expect(world.turn).toBe(24);
   expect(world.became[maiden]).toBe("greek-tiresias");
   expect(world.items[token].holder).toBe("greek-colonus-keeper");
+});
+
+it("shares the courtyard camera and keeps both walkers framed in both directions", () => {
+  let from = "greek-sanctuary";
+  for (const to of stops) {
+    const site = scenes.get(from),
+      region = site.region;
+    const { leg } = sceneLink(from, to);
+    expect(sceneLink(to, from)).toEqual({ leg, reverse: true });
+    for (const [w, h] of [
+      [1280, 760],
+      [390, 844],
+      [844, 390],
+    ]) {
+      const floor = shoreFloor(h);
+      for (const u of [0, 1]) {
+        const other = scenes.get(u ? to : from);
+        const rest = region.camera(other, w, h, floor);
+        region
+          .camera({ leg, u }, w, h, floor)
+          .forEach((v, k) => expect(v).toBeCloseTo(rest[k]));
+      }
+      for (let k = 0; k <= 20; k++) {
+        const u = k / 20,
+          camera = region.camera({ leg, u }, w, h, floor);
+        const pair = ["vale", maiden].map((id) => {
+          const mark = region.mark(id, leg, u, groupClose(w, h, floor));
+          return projectFoot(mark, camera, w, h, floor);
+        });
+        expect(pair[0].left / w).toBeGreaterThan(0.14);
+        expect(pair[1].left / w).toBeLessThan(0.86);
+        expect(pair[1].left - pair[0].left).toBeGreaterThan(46);
+        for (const p of pair) expect(p.top / h).toBeLessThan(0.84);
+      }
+    }
+    from = to;
+  }
 });

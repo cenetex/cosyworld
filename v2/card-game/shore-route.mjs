@@ -53,6 +53,7 @@ function survey(leg, id) {
 }
 
 const heights = { vale: 1.78, moth: 1.69, keeper: 1.97 };
+const maiden = "greek-ismene";
 const legs = [0, 1].map((leg) =>
   Object.fromEntries(Object.keys(heights).map((id) => [id, survey(leg, id)])),
 );
@@ -262,8 +263,10 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
     y0 = area.top - top;
   const at = state.site;
   const moving = trip && t < 1;
+  const escort = state.actors.some(a => a.id === maiden && a.figure.getAttribute("aria-hidden") !== "true");
   const guests = [...cast.children].filter(
-    (el) => el.dataset.avatar && !Object.hasOwn(heights, el.dataset.avatar),
+    (el) => el.dataset.avatar && !Object.hasOwn(heights, el.dataset.avatar) &&
+      !(escort && el.dataset.avatar === maiden),
   );
   if (guests.length) {
     const base = projectFoot(
@@ -273,12 +276,12 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
       height,
       floor,
     );
-    const span = 0.57 * width;
+    const span = (escort ? 0.32 : 0.57) * width;
     const h = Math.min(1.78 * base.pixels, (1.92 * span) / guests.length);
     guests.forEach((figure, i) => {
       figure.dataset.grounded = figure.dataset.avatar;
       figure.dataset.shoreExtra = "";
-      const x = 0.374 * width + ((i + 0.5) * span) / guests.length;
+      const x = 0.944 * width - span + ((i + 0.5) * span) / guests.length;
       figure.style.setProperty("--foot-x", (x - x0).toFixed(2) + "px");
       figure.style.setProperty(
         "--foot-y",
@@ -291,13 +294,15 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
     });
   }
   for (const { figure, id, pose } of state.actors) {
-    if (!Object.hasOwn(heights, id)) continue;
+    const ismene = id === maiden;
+    if (!Object.hasOwn(heights, id) && !ismene) continue;
     const walking =
       moving &&
-      (id === state.traveler || (trip.from.has(id) && pose === "walk"));
+      (id === state.traveler || (trip.from.has(id) &&
+        (ismene ? trip.companion === id : pose === "walk")));
     const leg = walking ? trip.leg : at.leg;
     const beat =
-      walking && id !== state.traveler ? Math.max(0, (t - 0.028) / 0.972) : t;
+      walking && id !== state.traveler && !ismene ? Math.max(0, (t - 0.028) / 0.972) : t;
     const u = walking ? progress(beat, trip.reverse) : at.u;
     const point = state.region.mark(
       id,
@@ -306,20 +311,21 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
       groupClose(width, height, floor),
     );
     const target = projectFoot(point, camera, width, height, floor);
-    const metres = heights[id];
+    const metres = ismene ? 1.7 : heights[id];
     const scale = (target.pixels * metres) / (height * 0.52 * 0.815);
     const stride = walking
       ? smooth(beat / 0.115) * smooth((1 - beat) / 0.1)
       : 0;
     const reverse = walking && trip.reverse;
     const distance = point.length * (reverse ? 1 - u : u);
-    const duration = id === "vale" ? 28 / 24 : 1;
-    const step = id === "moth" ? 0.76 : id === "vale" ? 0.9 : 0.86;
+    const duration = id === "vale" || ismene ? 28 / 24 : 1;
+    const step = id === "moth" ? 0.76 : id === "vale" ? 0.9 : ismene ? 0.85 : 0.86;
     const presence = moving && !walking ? smooth((t - 0.69) / 0.18) : 1;
     placement.set(figure, {
       presence,
       time: (duration * distance) / (step * 1.26),
       turn: point.heading + target.yaw + (reverse ? Math.PI : 0),
+      restTurn: !escort ? undefined : ismene ? -0.96 : id === "vale" ? 0.88 : undefined,
       ray: target.ray,
       projection: target.projection,
       point,

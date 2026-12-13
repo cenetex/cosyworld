@@ -71,7 +71,7 @@ export function createShoreView({
     button.textContent = "3D shore: " + (enabled ? "on" : "off");
     status.textContent = failed
       ? "The painted view is active. Turn 3D on again to retry."
-      : "Explore the forest shore and Theban coast in 3D. Other places keep their paintings.";
+      : "Explore the forest shore, Thebes and the road to Oedipus in 3D. Other places keep their paintings.";
   }
   function stop() {
     if (gpu && !gpu.ready) gpu.request = gpu.region = null;
@@ -79,6 +79,7 @@ export function createShoreView({
     frame = 0;
     last = 0;
     clearRoute(stage);
+    walk?.finish?.();
     walk = false;
     state = posed = null;
     canvas.hidden = true;
@@ -227,7 +228,7 @@ export function createShoreView({
     const { region, style, site } = state;
     const view = walk || site;
     const level = shoreFloor(height);
-    const shot = { leg: view.leg, u: cameraBeat(view.leg, view.u) };
+    const shot = { leg: view.leg, u: region.paths[view.leg].follow ? view.u : cameraBeat(view.leg, view.u) };
     const camera = region.camera(shot, width, height, level);
     const floorMark = projectFoot(
       region.mark("vale", shot.leg, shot.u),
@@ -281,6 +282,7 @@ export function createShoreView({
     canvas.hidden = false;
     if (stage.dataset.shore !== state.id) stage.dataset.shore = state.id;
     if (walk && t >= 1) {
+      walk.finish?.();
       walk = false;
       updateModels();
     }
@@ -324,20 +326,26 @@ export function createShoreView({
     const moved = state && state.id !== id;
     if (!state || moved || state.reduced !== reducedMotion.matches) {
       start = 0;
-      const link = moved && canWalk && sceneLink(state.id, id);
+      walk?.finish?.();
+      const link = moved && canWalk && state.traveler === traveler && sceneLink(state.id, id);
+      const move = link && world.turn === state.turn + 1 && world.log.findLast(e =>
+        e.turn === world.turn && e.fromLocationId === state.id && e.locationId === id &&
+        (e.verb === "move" || (e.verb === "accompany" && e.accepted)) && e.actorId === traveler);
       walk =
-        link && !reducedMotion.matches && !stage.hasAttribute("data-combat")
-          ? { ...link, from: new Set(state.actors.map(({ id }) => id)) }
+        link && (move || !region.paths[link.leg].follow) &&
+        !reducedMotion.matches && !stage.hasAttribute("data-combat")
+          ? { ...link, companion: move?.targetId, from: new Set(state.actors.map(({ id }) => id)) }
           : false;
     }
     const style = region.describe(input, cardIsCovered, cardIsClosed);
     state = {
       id,
+      turn: world.turn,
       region,
       site,
       style,
       preview,
-      actors: actors(),
+      actors: actors().filter(a => a.id !== "greek-ismene" || region.pack === "greek-drama"),
       traveler,
       night,
       lamp,
@@ -370,6 +378,23 @@ export function createShoreView({
     } else schedule();
   }
   let modelLoading = false;
+  // On the turn of the transformation the saved world already contains
+  // Tiresias. Carry the two visible departure models to the court first.
+  stage.addEventListener("shore-escort", ({ detail }) => {
+    if (!gpu?.ready || walk || !state || state.id !== detail.from ||
+        reducedMotion.matches || stage.hasAttribute("data-combat") ||
+        cardIsClosed(detail.to) || state.traveler !== detail.viewer ||
+        ![detail.viewer, detail.companion].every(id => state.actors.some(a =>
+          a.id === id && a.figure.dataset.shoreModel === id))) return;
+    const link = sceneLink(state.id, detail.to);
+    if (!link) return;
+    state = { ...state, id: detail.to, site: scenes.get(detail.to) };
+    start = performance.now();
+    walk = { ...link, companion: detail.companion, from: new Set([detail.companion]), finish: detail.finish };
+    stage.setAttribute("data-shore-walking", "");
+    schedule();
+    detail.started = true;
+  });
   button.onclick = () => {
     enabled = !enabled;
     failed = false;

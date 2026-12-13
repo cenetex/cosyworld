@@ -1,4 +1,8 @@
-export function buildThebes({ quad, box, beam, cylinder }, { docked, night }) {
+import { buildCadmea } from "./shore-cadmea.mjs";
+
+export function buildThebes(kit, state) {
+  const { quad, box, beam, cylinder } = kit;
+  const { docked, night } = state;
   const stone = [0.297, 0.6, 0.385, 0.659];
   const block = [0.389, 0.827, 0.57, 0.904];
   const wood = [0.27, 0.476, 0.291, 0.553];
@@ -49,13 +53,13 @@ export function buildThebes({ quad, box, beam, cylinder }, { docked, night }) {
     }
     for (let i = 0; i < 11; i++) {
       const x = 8.3 + i * 1.75;
-      box("harbor", [x, 0.26, -10.2], [1.74, 0.8, 1.45], stone);
-      box("harbor", [x, 0.71, -10.2], [1.75, 0.12, 1.54], block);
+      box("harbor", [x, 0.26, -5.74], [1.74, 0.8, 1.45], stone);
+      box("harbor", [x, 0.71, -5.74], [1.75, 0.12, 1.54], block);
     }
     for (const x of [8.3, 16.6]) {
-      cylinder("harbor", [x, 0.76, -10.2], 1.37, 0.53, 0.26, stone, 1, 7);
-      cylinder(iron, [x, 2.13, -10.2], 0.29, 0.24, 0.42, wood);
-      if (night) cylinder("#ffbc52", [x, 2.41, -10.2], 0.47, 0.21, 0, wood);
+      cylinder("harbor", [x, 0.76, -5.74], 1.37, 0.53, 0.26, stone, 1, 7);
+      cylinder(iron, [x, 2.13, -5.74], 0.29, 0.24, 0.42, wood);
+      if (night) cylinder("#ffbc52", [x, 2.41, -5.74], 0.47, 0.21, 0, wood);
     }
   }
   function amphora(x, y, z, h) {
@@ -218,7 +222,7 @@ export function buildThebes({ quad, box, beam, cylinder }, { docked, night }) {
       quad("court",[[x,y+h,z],[X,y+h,z],[X,y,z],[x,y,z]],uv);
     };
     for(let j=0;j<2;j++){
-      ground("court",-14.5,-2.78,-18+j*4.21,-13.79+j*4.21,j?floor:[.23,.977,.918,.675],true);
+      ground("court",-14,-2,-18+j*4.21,-13.79+j*4.21,j?floor:[.23,.977,.918,.675],true);
     }
     wall(-14.52,-10.19,-16.77,4.96,[.002,.008,.322,.662]);
     wall(-10.21,-2.68,-16.77,2.31,[.333,.392,.959,.665]);
@@ -232,7 +236,7 @@ export function buildThebes({ quad, box, beam, cylinder }, { docked, night }) {
       cylinder("court",p,.21+.24*Math.sin(i*2.2)**2,.41,.27,[.337,.24,.417,.368],.92+.14*Math.cos(i),6);
     }
     for(const x of [-3.49,-13.82]){
-      for(const z of [-10.82,-12.91,-15.34]){
+      for(const z of [-13.36,-15.34]){
         box("court",[x,y+1.372,z],[.29,2.76,.29],clay,.97);
         box("court",[x,y+2.754,z],[.42,.18,.42],marble);
       }
@@ -243,13 +247,13 @@ export function buildThebes({ quad, box, beam, cylinder }, { docked, night }) {
         box("court",[x,y+t,-15.49],[.55,.28,.54],marble);
     }
     box("court",[-12.11,y+3.88,-16.2],[4.75,.32,2.15],timber);
-    box("court",[-14.24,y+1.51,-13.38],[.31,3.02,6.76],plaster);
-    box("court",[-3.21,y+1.33,-13.34],[.26,2.67,6.87],plaster);
+    box("court",[-14.24,y+1.51,-15.02],[.31,3.02,3.48],plaster);
+    box("court",[-3.21,y+1.33,-15.02],[.26,2.67,3.48],plaster);
     box("court",[-3.19,y+2.66,-13.34],[.42,.13,6.9],timber);
     for(const x of [-3.28,-13.48]){
       for(let i=0;i<3;i++){
         const width= .47+.31*(3-i);
-        box("court",[x, y+.123+.236*i,-13.31],[width,.244,3.83],marble,.87);
+        box("court",[x, y+.123+.236*i,-14.53],[width,.244,2.2],marble,.87);
       }
     }
     const well=[-6.92,y,-15.11];
@@ -278,11 +282,12 @@ export function buildThebes({ quad, box, beam, cylinder }, { docked, night }) {
   hillside();
   waterfront();
   moorings();
-  arcade(-12.18, -2.91, 5.02, 2.44);
-  arcade(-12.11, -7.1, 5.13, 3.54);
+  arcade(-12.18, -0.46, 5.02, 2.44);
+  arcade(-12.11, -4.12, 5.13, 3.54);
   courtyard();
+  buildCadmea(kit, state);
   for (const [x, z, h] of [
-    [-9.95, 1.21, 5.25], [-10.71, 1.76, 4.02], [-9.39, -5.61, 5.94],
+    [-9.95, 1.21, 5.25], [-10.71, 1.76, 4.02], [-9.39, -3.02, 5.94],
     [-12.98, -18.31, 6.4], [-9.33, -17.86, 4.11], [-5.05, -4.58, 4.44],
     [-4.96, -6.04, 3.82], [-4.41, -17.42, 5.32], [-4.82, -17.63, 4.9],
   ]) cypress(x, z, h);

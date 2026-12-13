@@ -1,4 +1,6 @@
 import { frameCamera, mark, shoreCamera, trailRoutes } from "./shore-route.mjs";
+import { paths as inland, sites, roadHeight } from "./shore-escort.mjs";
+import { backdrop } from "./scene.mjs";
 
 function shoreLights(station, back) {
   if (!station) return [];
@@ -93,7 +95,6 @@ const dayNight = (file) => [greek(file), greek(file, true)];
 const road = "theban-harbor-road",
   open = "harbor-open-berth",
   moored = "harbor-ship-at-berth";
-const court = [greek("courtyard-day"), greek("courtyard", true)];
 const quayPaths = [
   {
     from: "greek-harbor",
@@ -122,16 +123,23 @@ const quayPaths = [
     ],
   },
 ];
+const thebanPaths = [...quayPaths, ...inland];
+const trail = trailRoutes(thebanPaths);
 const coast = {
   id: "theban-coast",
   pack: "greek-drama",
   sites: {
     "greek-harbor": [...dayNight(open), ...dayNight(moored)],
     "greek-road-thebes": dayNight(road),
-    "greek-courtyard": court,
+    ...Object.fromEntries(sites.map(site => [site.id, site.art])),
   },
-  paths: quayPaths,
-  ...trailRoutes(quayPaths),
+  paths: thebanPaths,
+  camera: trail.camera,
+  mark(id, leg, u, close) {
+    const point = trail.mark(id, leg, u, close);
+    if (leg >= quayPaths.length) point.y = roadHeight(point.x);
+    return point;
+  },
   load: async () => (await import("./shore-thebes.mjs")).buildThebes,
   describe({ id, world, painting, night }, covered) {
     const vessel = world.transports?.["greek-ship"];
@@ -141,19 +149,32 @@ const coast = {
         : !covered("greek-harbor") &&
           vessel?.phase === "docked" &&
           vessel.dock === "greek-harbor";
+    const gate = (name) => {
+      const art = id === name ? painting : world.packs && !covered(name) && backdrop(name, world);
+      return this.sites[name].slice(2).includes(art);
+    };
     return {
       docked,
+      cityOpen: gate("greek-gate"),
+      seventhOpen: gate("greek-seven-gates"),
       night,
       materials: {
         road: greek(road, night),
-        court: court[Number(!!night)],
+        court: this.sites["greek-courtyard"][Number(!!night)],
+        stone: this.sites["greek-palace"][Number(!!night)],
+        grove: this.sites["greek-cithaeron"][Number(!!night)],
+        field: this.sites["greek-battlefield"][Number(!!night)],
+        manor: this.sites["greek-oedipus-court"][0],
+        street: this.sites["greek-cadmea-street"][0],
         harbor: greek(docked ? moored : open, night),
       },
       lights: night
         ? [
-            [8.3, 2.58, -10.2, 0.9],
+            [8.3, 2.58, -5.74, 0.9],
             [-9.58, 2, -2.9, 0.55],
             [-10.12, 3.82, -15.42, 0.94],
+            [-31, 4, -14, 0.9], [-22, 3.8, -13, 0.85],
+            [1, 3.9, -13, 0.82], [32, 4.4, -16, 0.92], [49, 4.7, -15, 1],
           ]
         : [],
       water: night ? [0.036, 0.094, 0.184, 0.95] : [0.027, 0.302, 0.52, 1.5],
