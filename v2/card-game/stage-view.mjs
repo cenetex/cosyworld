@@ -17,7 +17,7 @@ import { createPreferredLocationsView } from "./preferred-locations-view.mjs";
 import { crossedPortraitTier } from "./rarity-portraits.mjs";
 import { cardLevel } from "./rarity.mjs";
 import { LISTENER, currentActor, fateTraits, heldItem, nameOf, nightTrailDarkness, packOf, placeLightSource, placeText } from "./rules.mjs";
-import { lampLitHere, listenerInDream, placeTierPainting, sceneStaging, stageOf, visibleStageCast } from "./scene.mjs";
+import { lampLitHere, listenerInDream, placeTierPainting, portrait, sceneStaging, stageOf, visibleStageCast } from "./scene.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { createStageGestures } from "./stage-gestures.mjs";
 import { renderStageLight } from "./stage-light-view.mjs";
@@ -529,18 +529,22 @@ export function createStageView({
           lit: lamp?.dataset.lit === "true" };
       }),
     });
+    const resident = staging.paintedResident;
+    const home = id.startsWith("solar-") && resident && !cardIsCovered(resident)
+      ? {
+          src: imageUrl(drawnPortrait(resident) || portrait(resident, null, view)),
+          name: displayName(resident),
+          left: stageOf(view, id).mark < 50 ? 72 : 26,
+        }
+      : null;
+    const travel = shore.active();
     showGreekCast(models.filter(({ actor }) => !shore.owns(actor.id)), {
       locationId: scene.locationId, pack,
-      landscape: region === "greek" || region === "void" ? {
-        id, region, painting, night, seed: view.run?.seed ?? 143,
+      landscape: region ? {
+        id, painting, night, home, travel, seed: view.run?.seed ?? 143,
         scenery: view.elysiumCoordinates?.[id]?.scenery,
-        travel: shore.active(),
-        itemsOnly: Boolean(upgrade || scene.overlay || shore.active() ||
-          staging.paintedResident || /jocasta-rooms-(buried|shrouded|hanging)|polynices-hollow/.test(painting)),
-      } : ["pond", "station", "behind-station"].includes(id) && !upgrade && !scene.overlay ? {
-        travel: shore.active(),
-        itemsOnly: id !== "pond" || painting !== "./assets/pond.png" || shore.active(),
-        seed: view.run?.seed ?? 143,
+        itemsOnly: Boolean(upgrade || (travel && id !== "forest-cottage") ||
+          (resident && !home) || /jocasta-rooms-(buried|shrouded|hanging)|polynices-hollow/.test(painting)),
         station: !cardIsCovered("station"),
         back: !cardIsCovered("behind-station"),
         mirror: !cardIsCovered("attic"),

@@ -1,3 +1,15 @@
+.ink-resident {
+  display: none;
+  position: absolute;
+  bottom: 26cqh;
+  height: min(50cqh, 87vw);
+  max-width: 44vw;
+  object-fit: contain;
+  object-position: bottom;
+  translate: -50% 0;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 6px #18102b82) var(--tod-figure,);
+}
 [data-ink-place],
 [data-ink-prop] {
   display: none;
@@ -13,6 +25,16 @@
     z-index: -2;
   }
   &:not([data-shore]):has(> [data-ink-place]:not([data-ink-pond])) {
+    & > .ink-resident { display: block; }
+    &:has(> [data-ink-world]) #cast .portrait:not(:has(.greek-model)) {
+      height: min(57cqh, var(--stage-size), 70vw);
+      bottom: calc(25.5cqh - var(--cast-bottom) + clamp(0px, var(--stage-floor), 4cqh)) !important;
+    }
+    @media (max-width: 700px) {
+      &:has(> [data-ink-world]) #cast .portrait {
+        bottom: calc(max(25.5cqh, var(--cast-bottom)) - var(--cast-bottom)) !important;
+      }
+    }
     & > canvas[data-depth] { visibility: hidden; }
     & > .stage-grade, & > .weather-layer[data-shader] { opacity: .32; }
     & > .scene-shade {

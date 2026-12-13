@@ -125,6 +125,7 @@ export function createStageScenery({
       preview.dataset.key = key;
     }
     preview.dataset.item = itemId;
+    preview.dataset.variant = itemId === "kite" ? cardArt(itemId) : "";
     preview.dataset.lit = String(item.lit ?? "");
     preview.dataset.covered = String(Boolean(covering));
   }
@@ -194,6 +195,7 @@ export function createStageScenery({
           prop.style.setProperty(`--${layout}-x`, `${spot.x}%`);
           prop.style.setProperty(`--${layout}-lift`, String(spot.lift));
         }
+        prop.dataset.variant = id === "kite" ? cardArt(id) : "";
         prop.dataset.lit = lit === undefined ? "" : String(lit);
         prop.dataset.covered = String(Boolean(cover));
         return prop;

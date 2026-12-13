@@ -22,6 +22,14 @@ Choose **Socrates’ Porch** next to the cast button or [open the porch directly
 
 The five shots are **Place**, **Wide**, **Mid**, **Face** and **Hand**. **Auto** cuts between them. The existing shortcuts 1 through 4 select Auto, Wide, Hand and Face. Keys 5 and 6 select Place and Mid. The URL accepts `shot=vista` and `shot=talk` for those two views.
 
+## The rest of the map
+
+Choose **Settings → Play → Stage → Painted + Ink**. A fixed camera frames each room. Arrival eases from a wider view into the cast mark. Reduced motion cuts directly to the mark. **3D travel** keeps the continuous walks on connected routes. Turn it off to see the fixed views along those routes too.
+
+Each place uses a procedural set, depth contours and brush paths. The painted cards, custom drawings, earned scenes, special story art and covered objects retain their original artwork. **pond-stage.mjs** selects the set and its sky. **pond-world.mjs** mounts the same item meshes for the floor and hands. **test/atlas-ink.test.mjs** checks the live catalog against both builders.
+
+Run `CASES=river,school,temple,archive,radio,cottage,brook,clearing,station,attic MOTION=1 node v2/scripts/smoke-greek-stage.mjs` for the fixed views and moves. Replace `MOTION=1` with `WIDTH=390 HEIGHT=844` to check touch with reduced motion.
+
 ## Cast
 
 Select Vale's name or open [Mara in the cast panel](http://127.0.0.1:4177/card-game/black-pond/ink/index.html?actor=mara&shot=face&studio=1). Drag the 3D face horizontally to turn and vertically to tilt. The Turn slider also works with a keyboard. Smile adjusts the mouth and eyelids. Talk animates the mouth without audio. Switch the camera or cross the mirror to take the current actor with you. Changing actors keeps the current pose and Lamp state.

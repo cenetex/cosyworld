@@ -26,8 +26,12 @@ export function realmDolly() {
 export function realmCamera(id, aspect, arrival = false) {
   const narrow = smoothStep((1.15 - aspect) / 0.72);
   const sky = id.startsWith("elysium-");
-  const interior = /house|workshop|gallery|palace|rooms|thinkery|kitchen|window|staff|booth|parlour|homeroom|library|lab|loft|train|attic|cottage/.test(id);
-  const panorama = /road|harbor|beach|heights|ledge|bank|crag|landing|jetty|hill|ridge|tarn|tidelands|meadow/.test(id);
+  const interior =
+    /house|workshop|gallery|palace|rooms|thinkery|kitchen|window|staff|booth|parlour|homeroom|library|lab|loft|train|attic|cottage/.test(
+      id,
+    );
+  const panorama =
+    /road|harbor|beach|heights|ledge|bank|crag|landing|jetty|hill|ridge|tarn|tidelands|meadow/.test(id);
   const river = id.startsWith("willows-");
   const yaw = (interior ? -0.052 : panorama ? 0.074 : 0) + (arrival ? (sky || river ? -0.105 : 0.088) : 0);
   const distance = (interior ? 5.05 : panorama ? 5.85 : 5.4) + (arrival ? 1.18 : 0);

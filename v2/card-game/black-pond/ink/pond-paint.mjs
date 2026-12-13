@@ -90,7 +90,11 @@ void main(){
      shade=max(shade,.85*smoothstep(1.45,3.51,abs(ground.x)));
      c*=mix(vec3(.96,.935,.93),vec3(.57,.58,.69),shade);
    }
-   if(realm==2 && mat<3.5)c*=vec3(.36,.42,.65);
+   if((realm==2 || realm==5) && mat<3.5)c*=vec3(.36,.42,.65);
+   if(realm>=4){
+     vec3 air=realm==5?vec3(.148,.198,.328):vec3(.693,.814,.804);
+     c=mix(c,air,.82*smoothstep(6.,24.,d));
+   } else
    c=mix(c,realm==2?vec3(.126,.147,.332):vec3(.78,.78,.81),.82*mist);
  } else c=mix(c,vec3(.245,.36,.51),.77*mist);
  c+=vec3(.1,.135,.155)*veil*(.68+.55*noise(world.xz*.62+clock*.018));
@@ -122,7 +126,7 @@ void main(){
  float x=atan(p.x)+eye.w;
  if(realm!=0){
    vec2 view=vec2(x,p.y*cos(atan(p.x)));
-   pixel=vec4(realm==3?heavens(view):aegean(view,realm==2),1.);
+   pixel=vec4(realm==3?heavens(view):realm>=4?highlands(view,realm==5):aegean(view,realm==2),1.);
    return;
  }
  float h=abs(p.y);

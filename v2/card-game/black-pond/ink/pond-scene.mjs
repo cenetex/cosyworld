@@ -23,10 +23,10 @@ export function pondRoom(
   let lastFrame;
   const models = new Map(),
     icons = new Map();
-  function part(id, solo = false) {
-    const key = id + Number(solo);
+  function part(id, solo = false, variant = "") {
+    const key = [id, Number(solo), variant].join("/");
     if (!models.has(key)) {
-      const mesh = objectMesh(id, solo);
+      const mesh = objectMesh(id, solo, variant);
       if (models.size >= 16) {
         const oldest = models.keys().next().value;
         models.get(oldest).dispose();
@@ -84,8 +84,8 @@ export function pondRoom(
     ctx.restore();
     ctx.canvas.dataset.scenePaths = parts.reduce((n, p) => n + p.count, 0);
   }
-  function item(id, { glow, finish = "trace", pencil = false, weight = 1 }) {
-    const key = [id, Math.round(glow * 4), finish, pencil, weight].join("/");
+  function item(id, { glow, variant = "", finish = "trace", pencil = false, weight = 1 }) {
+    const key = [id, variant, Math.round(glow * 4), finish, pencil, weight].join("/");
     if (!icons.has(key)) {
       const icon = document.createElement("canvas");
       icon.width = icon.height = 256;
@@ -93,7 +93,7 @@ export function pondRoom(
         id === "cloth"
           ? [0, 0.8, 2.44, 0, 2.07, 0.07, 0.5]
           : [0, 0.48, 2.45, 0, 2.14, 0.5, 0.5];
-      const model = part(id, true);
+      const model = part(id, true, variant);
       icon.grip = project(model.grip, lens, 1);
       const target = paint.render(
         [model],

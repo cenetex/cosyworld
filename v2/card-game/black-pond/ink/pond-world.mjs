@@ -3,6 +3,7 @@ import { buildShore } from "../../shore-forest.mjs";
 import { bankHeight } from "../../landscape/surfaces.mjs";
 import { samples } from "../../landscape/relief.mjs";
 import { lookingGlass } from "./looking-glass.mjs";
+import { keepsakeModel } from "./keepsakes.mjs";
 import { relicModel } from "./relics.mjs";
 import { itemModel } from "./pond-items.mjs";
 import { stillLife } from "./pond-camera.mjs";
@@ -28,7 +29,7 @@ export function geometry() {
       width *
       (last < 2
         ? 0.82
-        : 0.16 + 0.84 * Math.pow(Math.sin((i * Math.PI) / last), 0.38));
+        : 0.16 + 0.84 * Math.pow(Math.max(0, Math.sin((i * Math.PI) / last)), 0.38));
     for (let i = 0; i < last; i++)
       lines.push(...points[i], ...points[i + 1], ...col, tip(i), tip(i + 1));
     count++;
@@ -70,7 +71,7 @@ export function geometry() {
   };
 }
 
-export function objectMesh(id, solo = false) {
+export function objectMesh(id, solo = false, variant = "") {
   const g = geometry();
   let grip;
   if (id === "glass") g.model(lookingGlass());
@@ -78,7 +79,7 @@ export function objectMesh(id, solo = false) {
     const size = { cloth: 0.345, oil: 0.257, lamp: 0.368 }[id];
     const origin = solo ? [0, 0, 0] : stillLife[id];
     grip = g.model(
-      relicModel(id) ?? itemModel(id),
+      relicModel(id) ?? keepsakeModel(id, variant) ?? itemModel(id),
       origin,
       solo ? 1 : size,
       id === "cloth" ? -0.37 : 0.14,

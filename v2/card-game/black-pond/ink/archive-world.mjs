@@ -64,6 +64,11 @@ export function archiveWorld(g, { id, seed, night, painting = "" }) {
     for (let j = 0; j < 10; j++) for (let i = -6; i <= 6; i++)
       block((i + .5*(j%2))*1.2, .45, 3-j*.8, 1.196, .2, .795, sandstone,
         [peach,"#ffd3a1","#ffdbb5","#efb18e"][Math.floor(roll()*4)], "#a96562");
+    for (let i = 0; i < 128; i++) {
+      const a = i * Math.PI / 64;
+      const ray = (r) => [Math.cos(a)*r, .655, Math.sin(a)*r-1.26];
+      stroke([ray(1.67),ray(1.71),ray(i%8 ? 1.82 : 2.04)], i%8 ? brass : linen, 1.61);
+    }
     for (let i = -14; i <= 14; i++) {
       if (Math.abs(i) < 3 && name === "sun-gate") continue;
       block(i*.53,.65,-3.85,.16,.62,.21,sandstone);
