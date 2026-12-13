@@ -1,0 +1,139 @@
+// Portrait frame in the rest mesh, matching v2/scripts/travellers/geometry.py.
+// The portrait itself is already turned and pitched relative to the Head bone.
+const right = [0.85208807, 0.03199454, -0.52241964];
+const up = [-0.09994666, 0.98970905, -0.10240441];
+const forward = [0.51376706, 0.13947167, 0.84651702];
+
+function dot(axis, x, y, z) {
+  return axis[0] * x + axis[1] * y + axis[2] * z;
+}
+
+export function portraitView(skin, turn) {
+  // Invert the orthographic stage turn and screen(p) shear from light.mjs.
+  const x = -Math.sin(turn),
+    z = Math.cos(turn);
+  const along = (k) => skin[k] * x + skin[k + 1] * 0.058 + skin[k + 2] * z;
+  const a = along(7 * 16),
+    b = along(7 * 16 + 4),
+    c = along(7 * 16 + 8);
+  const side = dot(right, a, b, c);
+  const depth = dot(forward, a, b, c);
+  return {
+    yaw: Math.atan2(side, depth),
+    pitch: Math.atan2(dot(up, a, b, c), Math.hypot(side, depth)),
+  };
+}
+
+function smooth(a, b, value) {
+  const t = Math.max(0, Math.min(1, (value - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+
+function bell(u) {
+  const v = Math.max(0, 1 - u * u);
+  return v * v;
+}
+
+// The shared portrait is the first panel of every traveller, including the
+// residents compiled without panel labels. Include the entire chin and lids,
+// which extend past the sparse expression ranges in both directions.
+export const portraitEnd = 4491;
+
+export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
+  const angle = Math.abs(yaw);
+  const visible = 1 - smooth(1.66, 2.15, angle);
+  if (!visible) return;
+  const side = yaw < 0 ? -1 : 1;
+  const turn = visible * smooth(0.06, 1.54, angle);
+  const profile = visible * smooth(0.78, 1.48, angle);
+  const occlude = visible * smooth(0.88, 1.17, angle);
+  const low = visible * Math.max(-1, Math.min(1, -pitch / 0.48));
+  const [width, height] = face;
+
+  // A single field wraps the animated skin, ink, lashes and lip seam together.
+  // Work in portrait centimetres. Positive x is always the near cheek.
+  function warp(a, b, c, out) {
+    const x = (side * a) / width,
+      y = b / height;
+    const front = smooth(2, 5.6, c);
+    const cheek = bell((x - 4.1) / 4) * bell((y + 2.9) / 3.9);
+    const chin = bell((y + 9.6) / 4.6);
+    const center = bell(x / 4.8);
+    const mouth = center * bell((y + 5.55) / 2.05);
+    const corner = x * smooth(-1, 1, x) * bell(x / 6) * bell((y + 5.55) / 2.85);
+    const nose = bell(x / 1.95) * bell((y + 2.55) / 2.7);
+    const dip = center * bell((y + 6.95) / 1.1);
+    const eye = bell((y - 0.25) / 3.35);
+    const near = smooth(0.4, 2, x) * eye;
+    const far = smooth(-0.3, -2.4, x) * eye;
+    out[0] =
+      a +
+      front *
+        (side * turn * (0.85 * mouth + 0.22 * cheek) -
+          a * (0.095 * visible + 0.04 * turn) * chin);
+    out[1] =
+      b +
+      front *
+        (turn * ((0.22 - 0.1 * (y + 5.5)) * mouth + 0.14 * cheek) +
+          low * (0.31 * mouth - 0.19 * nose - 0.22 * chin));
+    out[2] =
+      c +
+      front *
+        (turn *
+          (0.22 * cheek +
+            0.1 * nose -
+            0.15 * dip -
+            0.53 * corner -
+            0.08 * mouth) +
+          profile * (0.21 * (4.25 - x) * near + 0.08 * chin) -
+          0.76 * occlude * far);
+  }
+
+  // Transport two surface tangents through the same deformation. Their cross
+  // product preserves the authored smooth normals, including expressions.
+  const p = [0, 0, 0],
+    u = [0, 0, 0],
+    v = [0, 0, 0];
+  const step = 0.001;
+  for (let i = 0; i < position.length; i += 3) {
+    const a = position[i] * 100 + 7.90465064;
+    const b = position[i + 1] * 100 - 163.98259427;
+    const c = position[i + 2] * 100 - 0.22925112;
+    const z = dot(forward, a, b, c);
+    const y = dot(up, a, b, c);
+    if (z <= 2 || y > 3.6 * height) continue;
+    const x = dot(right, a, b, c);
+    warp(x, y, z, p);
+    if (p[0] === x && p[1] === y && p[2] === z) continue;
+    const nx = normal[i],
+      ny = normal[i + 1],
+      nz = normal[i + 2];
+    const l = dot(right, nx, ny, nz),
+      m = dot(up, nx, ny, nz),
+      n = dot(forward, nx, ny, nz);
+    const tx = Math.abs(n) > Math.abs(m) ? n : m;
+    const ty = Math.abs(n) > Math.abs(m) ? 0 : -l;
+    const tz = Math.abs(n) > Math.abs(m) ? -l : 0;
+    warp(x + step * tx, y + step * ty, z + step * tz, u);
+    warp(
+      x + step * (m * tz - n * ty),
+      y + step * (n * tx - l * tz),
+      z + step * (l * ty - m * tx),
+      v,
+    );
+    for (let k = 0; k < 3; k++) {
+      position[i + k] +=
+        (right[k] * (p[0] - x) + up[k] * (p[1] - y) + forward[k] * (p[2] - z)) *
+        0.01;
+      u[k] -= p[k];
+      v[k] -= p[k];
+    }
+    const dx = u[1] * v[2] - u[2] * v[1],
+      dy = u[2] * v[0] - u[0] * v[2],
+      dz = u[0] * v[1] - u[1] * v[0];
+    const length = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    if (length > 1e-12)
+      for (let k = 0; k < 3; k++)
+        normal[i + k] = (right[k] * dx + up[k] * dy + forward[k] * dz) / length;
+  }
+}
