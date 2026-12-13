@@ -337,6 +337,8 @@ try {
   }
   await readyActionButton(walk,"move").click();
   await walk.locator('[data-traversing="moth"]').waitFor();
+  assert(await walk.locator("#travel-name").isVisible());
+  assert(await walk.locator(".dialogue").isHidden(), "arrival waits for the walk");
   assert.equal(await walk.locator("body").getAttribute("data-hand-away"), "true");
   await walk.waitForFunction(() => {
     const stage = document.querySelector("#stage");
@@ -360,6 +362,7 @@ try {
   await settleHand(walk);
   assert.deepEqual(await marks(walk),landed,"Returning the hand must preserve the landing marks");
   await walk.waitForSelector("body[data-hand-away]",{state:"detached"});
+  await walk.locator(".dialogue").waitFor();
   await walk.close();
   console.log("Pip and Vale followed the bank together in portrait.");
   const wild = createLandingWorld(packDefinition("wilderness"), 23);

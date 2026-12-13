@@ -665,7 +665,8 @@ export function createDialogueStack({
   // front of the dialogue. The spoken beat settles behind it and comes back
   // forward when it leaves; reduced motion crossfades. The hand never moves.
   function syncDialogueShown() {
-    dialogue.hidden = speechRow.hidden && actionPanelEl.hidden && replyStatus.hidden;
+    dialogue.hidden = Boolean(document.querySelector("#travel.travelling[data-shore-walk]")) ||
+      (speechRow.hidden && actionPanelEl.hidden && replyStatus.hidden);
     const footer = speechRow.hidden || !actionPanelEl.hidden ? dialogue : speechHint.parentElement;
     if (replyStatus.parentElement !== footer) footer.append(replyStatus);
     syncLayering();
