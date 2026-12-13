@@ -190,7 +190,7 @@ try {
       });
       return samples;
     };
-    await page.goto(`${origin}/?table=${table}`);
+    await page.goto(`${origin}/?table=${table}&shore=painted`);
     await page.waitForSelector("#hand .card");
     await page.waitForTimeout(2000);
     const ways = () =>

@@ -156,7 +156,7 @@ async function seed(
       },
     });
   });
-  await page.goto(origin + "/?table=greekstage");
+  await page.goto(origin + "/?table=greekstage&shore=painted");
   await settle(page);
 }
 async function inspect(page, name) {

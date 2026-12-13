@@ -30,7 +30,7 @@ it("puts Vale's and the guard's grips at the same point without moving their fee
     new Response(readFileSync(new URL("../v2/card-game/" + path, import.meta.url))));
   const gl = new Proxy({}, { get: () => () => {} });
   const vale = new Uint8Array(readFileSync(
-    new URL("../v2/card-game/assets/black-pond/cast/vale.glb", import.meta.url)));
+    new URL("../v2/card-game/assets/black-pond/vale.glb", import.meta.url)));
   vi.stubGlobal("createImageBitmap", async () => ({ close() {} }));
   try {
     for (const [bytes, height, side] of [

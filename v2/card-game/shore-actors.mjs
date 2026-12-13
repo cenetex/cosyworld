@@ -1,6 +1,6 @@
 import { combatCue, combatJoints, sampleJoints } from "./shore-combat.mjs";
-import { placement } from "./shore-route.mjs";
-import { sceneRig } from "./shore-scenes.mjs";
+import { placement, sceneRig } from "./shore-route.mjs";
+import { sceneTracer } from "./black-pond/ink/tracing.mjs";
 
 const greek = id => id.startsWith("greek-");
 const traveller = id => id === "vale" || greek(id);
@@ -11,7 +11,7 @@ async function fetchModel(name, signal) {
     return (residents ??= greekModels())(name, signal);
   }
   const url = new URL(
-    "./assets/black-pond/cast/" + name + ".glb",
+    "./assets/black-pond/" + (name === "vale" ? "" : "cast/") + name + ".glb",
     import.meta.url,
   );
   const response = await fetch(url, { signal });
@@ -371,6 +371,7 @@ function portrait(stage, id, prop, ready, sceneGL) {
 }
 
 export function createShoreActors(stage, ready, gl) {
+  const trace = gl && sceneTracer(gl);
   let lamp;
   const prop = () => (lamp ??= fetchModel("lamp"));
   const layers = new Map();
@@ -401,6 +402,11 @@ export function createShoreActors(stage, ready, gl) {
       gl.depthFunc(gl.LESS);
       try {
         for (const draw of draws) draw(scene, mirror);
+        if (!mirror) {
+          trace.draw(() => {
+            for (const draw of draws) draw.strokes();
+          });
+        }
       } finally {
         gl.bindVertexArray(null);
         gl.bindTexture(gl.TEXTURE_2D, null);
@@ -424,6 +430,7 @@ export function createShoreActors(stage, ready, gl) {
     },
     dispose() {
       changes.disconnect();
+      trace?.dispose();
       for (const layer of layers.values()) layer.dispose();
     },
   };

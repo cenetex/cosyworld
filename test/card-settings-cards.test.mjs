@@ -85,7 +85,7 @@ describe("settings as a hand of cards", () => {
     expect([music.lit, music.state]).toEqual([true, "on"]);
     expect(labels(cards, "music")).toEqual(["Turn music off"]);
     expect(labels(cards, "voices")).toEqual(["Turn voices on"]);
-    expect(labels(cards, "shore3d")).toEqual(["Turn 3D shore on"]);
+    expect(labels(cards, "shore3d")).toEqual(["Turn 3D travel on"]);
     expect(labels(cards, "fight")).toEqual(["Fight at 2×"]);
     expect(labels(cards, "counts")).toEqual(["Stop sharing play counts"]);
     expect(labels(cards, "volume")).toEqual(["Set volume to 60%"]);

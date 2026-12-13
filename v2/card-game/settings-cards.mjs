@@ -38,10 +38,10 @@ export const TOGGLES = [
   [
     "shore3d",
     "shore-toggle",
-    "3D shore",
+    "3D travel",
     bench("old-books"),
     "shore-status",
-    "Turn 3D shore",
+    "Turn 3D travel",
   ],
   [
     "fight",

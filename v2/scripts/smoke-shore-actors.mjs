@@ -23,7 +23,7 @@ try {
     const file = new URL(route.request().url()).pathname.slice(1);
     if (!file) return route.fulfill({ contentType: "text/html", body: html });
     const glb =
-      file.startsWith("assets/black-pond/cast/") && file.endsWith(".glb");
+      file.startsWith("assets/black-pond/") && file.endsWith(".glb");
     if (!glb && !file.endsWith(".mjs")) return route.abort();
     if (glb) requests++;
     const body = await readFile(new URL(file, game));
@@ -47,10 +47,12 @@ try {
       lit: true,
     };
     window.draws = 0;
+    window.strokes = 0;
     const api = WebGL2RenderingContext.prototype;
     const draw = api.drawElements;
     api.drawElements = function (...args) {
-      window.draws++;
+      if (args[0] === this.TRIANGLES) window.draws++;
+      if (args[0] === this.TRIANGLE_STRIP) window.strokes++;
       return draw.apply(this, args);
     };
     window.show = (extra = {}) =>
@@ -80,6 +82,7 @@ try {
   const lit = await page.screenshot();
   const count = () => page.evaluate(() => window.draws);
   const still = await count();
+  assert(await page.evaluate(() => window.strokes > 0), "the portrait draws surface ink");
   await page.waitForTimeout(160);
   assert.equal(await count(), still, "reduced motion holds a frame");
   await show({ lit: false });

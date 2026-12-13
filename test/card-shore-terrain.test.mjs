@@ -5,12 +5,12 @@ import * as theban from "../v2/card-game/shore-materials.mjs";
 import {
   sceneLink,
   sceneRegistry,
-  sceneRig,
   scenes,
   shorePlace,
 } from "../v2/card-game/shore-scenes.mjs";
 import {
   trailRoutes,
+  sceneRig,
   shoreFloor,
   projectFoot,
 } from "../v2/card-game/shore-route.mjs";

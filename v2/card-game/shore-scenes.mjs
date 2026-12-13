@@ -230,12 +230,6 @@ const valley = {
   },
 };
 export const scenes = sceneRegistry([forest, coast, valley]);
-// Assign a visible actor before either renderer starts fetching a model.
-export function sceneRig(id, company) {
-  if (id === "vale" || id === "keeper") return id;
-  if (id === "moth") return "pip";
-  return company && id.startsWith("greek-") ? id : null;
-}
 export function shorePlace(input) {
   const { id, painting, blocked, overlay } = input;
   const site = scenes.get(id);

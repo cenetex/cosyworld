@@ -5,6 +5,7 @@ import {
   clearRoute,
   progress,
   projectFoot,
+  sceneRig,
   shoreFloor,
   shoreCamera,
   travelMs,
@@ -15,7 +16,7 @@ import { imageUrl } from "./images.mjs";
 import { cardActions } from "./cards.mjs";
 
 import { buildTerrain } from "./shore-terrain.mjs";
-import { sceneLink, sceneRig, scenes, shorePlace } from "./shore-scenes.mjs";
+import { sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
 import { advanceCompany, companyCast, meeting } from "./shore-company.mjs";
 const key = "cosyworld.shore3d";
@@ -26,9 +27,10 @@ function initialChoice() {
   const mode = new URLSearchParams(location.search).get("shore");
   if (mode === "3d" || mode === "painted") return mode === "3d";
   try {
-    return localStorage.getItem(key) === "on";
+    return localStorage.getItem(key) !== "off" &&
+      localStorage.getItem("cosyworld.greek-stage") !== "illustrated";
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -78,10 +80,10 @@ export function createShoreView({
 
   function settings() {
     button.setAttribute("aria-pressed", String(enabled));
-    button.textContent = "3D shore: " + (enabled ? "on" : "off");
+    button.textContent = "3D travel: " + (enabled ? "on" : "off");
     status.textContent = failed
       ? "The painted view is active. Turn 3D on again to retry."
-      : "Explore the shore, Thebes, the road to Oedipus, Deep Wilderness and Lonely Forest in 3D. Other places keep their paintings.";
+      : "Walk through painted landscapes with the Ink cast on the shore, in Thebes and in the wilds. Other places keep their paintings.";
   }
   function releaseResidents() {
     for (const figure of cast.querySelectorAll("[data-shore-leaving]"))

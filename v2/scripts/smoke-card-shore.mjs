@@ -68,6 +68,14 @@ async function scene(
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(
     ({ key, save, seen }) => {
+      window.shoreStrokes = 0;
+      const api = WebGL2RenderingContext.prototype;
+      const draw = api.drawElements;
+      api.drawElements = function (...args) {
+        if (this.canvas.id === "shore-canvas" && args[0] === this.TRIANGLE_STRIP)
+          window.shoreStrokes++;
+        return draw.apply(this, args);
+      };
       if (!localStorage.getItem(key)) {
         localStorage.setItem(key, save);
         localStorage.setItem(key + ".seen", JSON.stringify(seen));
@@ -111,10 +119,11 @@ try {
   const save = () =>
     page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
   const initial = await save();
-  assert.equal(loads, 0);
-  await toggle(page);
+  assert.equal(await page.locator("#shore-toggle").getAttribute("aria-pressed"), "true");
   await model.waitFor();
   await pip.waitFor();
+  assert(await page.evaluate(() => window.shoreStrokes > 0), "surface ink in the shared scene");
+  assert.equal(await stage.locator(".greek-model").count(), 0);
   assert.equal(await keeper.count(), 0);
   assert.equal(await stage.locator("canvas[data-shore-actor]").count(),0);
   await page.waitForSelector('#shore-canvas[data-terrain="reflected-shore"]');
