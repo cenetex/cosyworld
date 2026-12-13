@@ -438,6 +438,21 @@ export function trailRoutes(paths) {
         smooth(u / 0.46),
       );
     }
+    const arrive = paths[leg].arrivalX;
+    if (arrive != null) {
+      const lens = projectFoot(
+        p,
+        [p.x, p.y + rise, p.z + reach, 0],
+        w,
+        h,
+        floor,
+      );
+      offset = mix(
+        offset,
+        ((0.5 - arrive) * w) / lens.pixels,
+        smooth((u - 0.54) / 0.46),
+      );
+    }
     return [
       p.x + offset,
       p.y + rise + 0.25 * bend,

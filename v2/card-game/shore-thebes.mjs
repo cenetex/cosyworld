@@ -4,7 +4,7 @@ export function buildThebes({ quad, box, beam, cylinder }, { docked, night }) {
   const wood = [0.27, 0.476, 0.291, 0.553];
   const rope = night ? "#907050" : "#ba8a55";
   const iron = night ? "#281f24" : "#473326";
-  const grade = (z) => 0.34 + Math.max(0, -z - 2) * 0.134;
+  const grade = (z) => 0.34 + Math.min(7.6,Math.max(0, -z - 2)) * 0.134;
 
   function ground(material, left, right, far, near, uv, slope) {
     const top = slope ? grade(far) : 0.34;
@@ -22,12 +22,13 @@ export function buildThebes({ quad, box, beam, cylinder }, { docked, night }) {
       }
       box("harbor", [x + 4, 0.12, 4.31], [8, 0.42, 0.22], stone, 0.74);
     }
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 5; i++) {
       const z = 4.2 - 3.1 * i;
+      const far=Math.max(-9.6, z-3.1);
       const uv = i % 2 ? [0.213, 0.879, 0.953, 0.677] : [0.213, 0.677, 0.953, 0.879];
-      ground("road", -16, -4.4, z - 3.1, z, uv, true);
+      ground("road", -16, -4.4, far, z, uv, true);
       for (let k = 0; k < 3; k++) {
-        const at = z - (k + 0.5) * 3.1 / 3;
+        const at = z - (k + 0.5) * (z-far) / 3;
         const h = grade(at) + 0.24;
         box("harbor", [-4.285, h / 2 - 0.13, at], [0.38, h + 0.26, 1.025], stone, 0.86 + 0.09 * (k % 2));
         box("harbor", [-4.285, h + 0.058, at], [0.46, 0.116, 1.02], block);
@@ -206,16 +207,84 @@ export function buildThebes({ quad, box, beam, cylinder }, { docked, night }) {
       }
     }
   }
+  function courtyard() {
+    const y=grade(-10);
+    const plaster=[.588,.455,.625,.532];
+    const marble=[.732,.568,.784,.603];
+    const timber=[.056,.737,.113,.779];
+    const floor=[.23,.675,.918,.977];
+    const clay=[.256,.107,.288,.337];
+    const wall=(x,X,z,h,uv)=>{
+      quad("court",[[x,y+h,z],[X,y+h,z],[X,y,z],[x,y,z]],uv);
+    };
+    for(let j=0;j<2;j++){
+      ground("court",-14.5,-2.78,-18+j*4.21,-13.79+j*4.21,j?floor:[.23,.977,.918,.675],true);
+    }
+    wall(-14.52,-10.19,-16.77,4.96,[.002,.008,.322,.662]);
+    wall(-10.21,-2.68,-16.77,2.31,[.333,.392,.959,.665]);
+    box("court",[-6.43,y+2.32,-16.75],[7.61,.14,.41],timber);
+    for(const x of [-9.69,-8.27,-5.76,-3.49]){
+      box("court",[x,y+1.18,-16.58],[.192,2.42,.21],clay);
+      box("court",[x,y+2.38,-16.58],[.27,.14,.33],marble);
+    }
+    for(let i=0;i<17;i++){
+      const p=[-10.09+i*.46,y+2.32+.082*Math.sin(i*1.6),-16.44];
+      cylinder("court",p,.21+.24*Math.sin(i*2.2)**2,.41,.27,[.337,.24,.417,.368],.92+.14*Math.cos(i),6);
+    }
+    for(const x of [-3.49,-13.82]){
+      for(const z of [-10.82,-12.91,-15.34]){
+        box("court",[x,y+1.372,z],[.29,2.76,.29],clay,.97);
+        box("court",[x,y+2.754,z],[.42,.18,.42],marble);
+      }
+    }
+    for(const x of [-13.61,-10.41]){
+      cylinder("court",[x,y,-15.49],3.82,.206,.159,clay,1,9);
+      for(const t of [.12,3.67])
+        box("court",[x,y+t,-15.49],[.55,.28,.54],marble);
+    }
+    box("court",[-12.11,y+3.88,-16.2],[4.75,.32,2.15],timber);
+    box("court",[-14.24,y+1.51,-13.38],[.31,3.02,6.76],plaster);
+    box("court",[-3.21,y+1.33,-13.34],[.26,2.67,6.87],plaster);
+    box("court",[-3.19,y+2.66,-13.34],[.42,.13,6.9],timber);
+    for(const x of [-3.28,-13.48]){
+      for(let i=0;i<3;i++){
+        const width= .47+.31*(3-i);
+        box("court",[x, y+.123+.236*i,-13.31],[width,.244,3.83],marble,.87);
+      }
+    }
+    const well=[-6.92,y,-15.11];
+    const lip=[.538,.602,.591,.638];
+    for(const [lift,h,r,k] of [[0,.14,1.23,.81],[.14,.76,.94,1],[.9,.15,1.04,1.12]])
+      cylinder("court",[well[0],y+lift,well[2]],h,r,r,lip,k,14);
+    cylinder(iron,[well[0],y+1.05,well[2]],.019,.81,.81,lip,1,14);
+    for(const x of [-7.76,-6.08])
+      beam("court",[x,y+.97,-15.11],[x,y+2.51,-15.11],.096,timber);
+    beam("court",[-8.04,y+2.49,-15.11],[-5.81,y+2.49,-15.11],.14,timber);
+    beam(rope,[-6.93,y+2.41,-15.11],[-6.93,y+.93,-15.11],.029);
+    for(const [x,z,h] of [[-8.56,-15,1.05],[-8.08,-14.84,.54],[-5.56,-14.61,.89],[-4.2,-13.12,1.08],[-9.96,-14.64,.76]])
+      amphora(x,y,z,h);
+    const table=[-11.19,y+.97,-13.56];
+    box("court",table,[2.52,.113,1.05],timber);
+    for(const x of [-12.23,-10.13])
+      for(const z of [-13.96,-13.17])
+        box("court",[x,y+.48,z],[.109,.96,.109],timber);
+    box("court",[-10.84,y+.72,-13.025],[.73,.68,.038],[.136,.577,.191,.729]);
+    amphora(-11.65,y+1.026,-13.62,.61);
+    if(night){
+      beam(iron,[-10.12,y+3.75,-15.42],[-10.12,y+2.64,-15.42],.034);
+      cylinder("#ffc276",[-10.12,y+2.27,-15.42],.39,.16,.11,undefined,1.3,6);
+    }
+  }
   hillside();
   waterfront();
   moorings();
   arcade(-12.18, -2.91, 5.02, 2.44);
   arcade(-12.11, -7.1, 5.13, 3.54);
-  arcade(-9.58, -16.77, 8.3, 3.17);
+  courtyard();
   for (const [x, z, h] of [
     [-9.95, 1.21, 5.25], [-10.71, 1.76, 4.02], [-9.39, -5.61, 5.94],
-    [-9.6, -10.85, 6.4], [-9.33, -11.86, 4.51], [-5.05, -4.58, 4.44],
-    [-4.96, -6.04, 3.82], [-5.18, -11.42, 5.32], [-4.82, -12.63, 4.9],
+    [-12.98, -18.31, 6.4], [-9.33, -17.86, 4.11], [-5.05, -4.58, 4.44],
+    [-4.96, -6.04, 3.82], [-4.41, -17.42, 5.32], [-4.82, -17.63, 4.9],
   ]) cypress(x, z, h);
   amphora(-9.41, 0.34, -0.92, 0.93);
   amphora(-9.04, 0.34, -1.13, 0.5);

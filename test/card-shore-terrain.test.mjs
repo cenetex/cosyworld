@@ -141,6 +141,33 @@ describe("Registered 3D places", () => {
       /terrain trail/,
     );
   });
+  it("joins the road and uphill leg without a cut or step at the junction", () => {
+    const court = "greek-courtyard";
+    const pack = packs.packs.find((p) => p.id === coast.pack);
+    expect(pack.places[road].exits).toContain(court);
+    expect(pack.places[court].exits).toContain(road);
+    expect(coast.sites[court]).toContain("./" + pack.places[court].backdrop);
+    expect(sceneLink(harbor, court)).toBeNull();
+    const end = coast.mark("vale", 0, 1);
+    const first = coast.mark("vale", 1, 0);
+    for (const key of ["x", "y", "z"]) expect(first[key]).toBeCloseTo(end[key]);
+    for (const [w, h] of [
+      [1280, 760],
+      [390, 844],
+    ]) {
+      const floor = shoreFloor(h);
+      const last = coast.camera({ leg: 0, u: 1 }, w, h, floor);
+      coast
+        .camera({ leg: 1, u: 0 }, w, h, floor)
+        .forEach((v, i) => expect(v).toBeCloseTo(last[i]));
+      for (let i = 0; i <= 50; i++) {
+        const p = coast.mark("vale", 1, i / 50);
+        expect(p.y).toBeCloseTo(
+          0.34 + 0.134 * Math.min(7.6, Math.max(0, -p.z - 2)),
+        );
+      }
+    }
+  });
   it("keeps the traveler on the quay and in frame across the bend", () => {
     for (const [w, h] of [
       [1280, 760],

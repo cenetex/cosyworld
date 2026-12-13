@@ -310,7 +310,7 @@ try {
   await walk.close();
   console.log("Pip and Vale followed the bank together in portrait.");
   const harbor = createLandingWorld(packDefinition("greek-drama"),17);
-  const coast = await scene(harbor);
+  const coast = await scene(harbor,[...availableCards(harbor),"greek-courtyard"]);
   await coast.emulateMedia({reducedMotion:"no-preference"});
   await coast.goto(url + "&shore=3d");
   await coast.locator('[data-shore-model="vale"]').waitFor();
@@ -328,7 +328,7 @@ try {
       return upload(...args);
     };
   });
-  for (const id of ["greek-road-thebes","greek-harbor"]){
+  for (const id of ["greek-road-thebes","greek-courtyard","greek-road-thebes","greek-harbor"]){
     await clearSelection(coast);
     await selectCard(coast,id);
     await readyActionButton(coast,"move").click();
@@ -342,7 +342,7 @@ try {
     assert.equal(await coast.evaluate(()=>window.terrainUploads),0);
   }
   await coast.close();
-  console.log("Theban coast stayed on one terrain upload for both walks.");
+  console.log("Theban coast stayed on one terrain upload for all four walks.");
 
   const battle = await scene();
   await battle.goto(url + "&shore=3d");

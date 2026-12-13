@@ -93,6 +93,7 @@ const dayNight = (file) => [greek(file), greek(file, true)];
 const road = "theban-harbor-road",
   open = "harbor-open-berth",
   moored = "harbor-ship-at-berth";
+const court = [greek("courtyard-day"), greek("courtyard", true)];
 const quayPaths = [
   {
     from: "greek-harbor",
@@ -108,6 +109,18 @@ const quayPaths = [
       [-7, 0.34, 0.1],
     ],
   },
+  {
+    from: "greek-road-thebes",
+    to: "greek-courtyard",
+    arrivalX: 0.31,
+    points: [
+      [-7, 0.34, 0.1],
+      [-7.18, 0.34, -2],
+      [-7.66, 0.876, -6],
+      [-7.98, 1.3584, -9.6],
+      [-8, 1.3584, -11.46],
+    ],
+  },
 ];
 const coast = {
   id: "theban-coast",
@@ -115,6 +128,7 @@ const coast = {
   sites: {
     "greek-harbor": [...dayNight(open), ...dayNight(moored)],
     "greek-road-thebes": dayNight(road),
+    "greek-courtyard": court,
   },
   paths: quayPaths,
   ...trailRoutes(quayPaths),
@@ -132,12 +146,14 @@ const coast = {
       night,
       materials: {
         road: greek(road, night),
+        court: court[Number(!!night)],
         harbor: greek(docked ? moored : open, night),
       },
       lights: night
         ? [
             [8.3, 2.58, -10.2, 0.9],
             [-9.58, 2, -2.9, 0.55],
+            [-10.12, 3.82, -15.42, 0.94],
           ]
         : [],
       water: night ? [0.036, 0.094, 0.184, 0.95] : [0.027, 0.302, 0.52, 1.5],
