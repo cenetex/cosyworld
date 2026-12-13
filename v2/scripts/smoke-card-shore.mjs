@@ -160,6 +160,17 @@ try {
     () => document.getElementById("shore-canvas").width <= 390,
   );
   assert.equal(await model.isVisible(), true);
+  for (const [width, height] of [[320, 568], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForFunction(() => {
+      const top = document.querySelector(".dialogue").getBoundingClientRect().top;
+      const pieces = [...document.querySelectorAll("[data-shore-actor]")];
+      return pieces.length === 2 && pieces.every((el) => {
+        const box = el.getBoundingClientRect();
+        return box.height > 0 && box.top >= 0 && box.bottom <= top;
+      });
+    });
+  }
   await page.setViewportSize({ width: 960, height: 680 });
   await toggle(page);
   assert.equal(await gpu.isVisible(), false);

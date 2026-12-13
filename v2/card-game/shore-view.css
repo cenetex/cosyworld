@@ -107,3 +107,19 @@ body[data-hand-expanded="false"] .stage[data-shore="pond"] {
     transition: filter .22s, transform .22s, translate .28s ease-out;
   }
 }
+@media (max-width: 1099px) and (max-height: 640px),
+       (min-width: 701px) and (max-width: 1099px),
+       (min-width: 1100px) and (aspect-ratio < 3/2) {
+  body[data-hand-expanded="false"] .stage[data-shore]:not([data-combat], [data-sleep]) .cast:has([data-shore-model]) {
+    --shore-lift: 0px;
+    bottom: var(--resting-dock);
+    & .portrait[data-shore-model] {
+      bottom: 0 !important;
+    }
+  }
+}
+@media (max-width: 1099px) and (max-height: 640px) {
+  body[data-hand-expanded="false"] .stage[data-shore]:not([data-combat], [data-sleep]) .cast:has([data-shore-model]) {
+    bottom: min(64cqh, calc(var(--dock-height) + max(96px, var(--dialogue-size, 0px))));
+  }
+}
