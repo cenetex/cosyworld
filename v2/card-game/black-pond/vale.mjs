@@ -189,12 +189,13 @@ export function valeModel(gl, buffer) {
         "JOINTS_0",
         "WEIGHTS_0",
         "_FIBER",
+        "POSITION", // Bind-space coordinates keep painted marks attached.
       ].forEach((name, i) => {
         const index = attributes[name];
         if (index === undefined) return;
         const { type, componentType } = accessors[index];
         gl.enableVertexAttribArray(i);
-        const animated = buffers.get(index);
+        const animated = i === 6 ? undefined : buffers.get(index);
         gl.bindBuffer(gl.ARRAY_BUFFER, animated ?? gpu);
         gl.vertexAttribPointer(
           i,
