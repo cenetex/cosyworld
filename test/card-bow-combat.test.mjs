@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("../v2/card-game/forest.json", async (importOriginal) => {
+  const real = (await importOriginal()).default;
+  const { sanctuary, ...station } = real.places.station;
+  return { default: { ...real, places: { ...real.places, station } } };
+});
+
 vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
   const real = await importOriginal();
   const spot = (name, exits) => ({ name, text: `${name}.`, persona: `${name}.`, exits, backdrop: "assets/bw-pack/place.webp" });

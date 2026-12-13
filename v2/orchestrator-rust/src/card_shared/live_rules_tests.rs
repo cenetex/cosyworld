@@ -22,14 +22,21 @@ fn strikes(w: &World) -> Vec<Value> {
         .cloned()
         .collect()
 }
-// A world with Vale at the station, her claim and seat journaled.
-fn station(c: &rusqlite::Connection, id: &str, with: &[&str], armed: bool, reason: &str) -> World {
+// A world with Vale at `place`, her claim and seat journaled.
+fn station(
+    c: &rusqlite::Connection,
+    id: &str,
+    place: &str,
+    with: &[&str],
+    armed: bool,
+    reason: &str,
+) -> World {
     let mut w = World::seeded(None, Some(9)).unwrap();
     let game = &mut w.game;
     game.as_object_mut().unwrap().remove("opening");
     (game["turn"], game["revision"]) = (json!(3), json!(3));
     for actor in with {
-        game["actors"][*actor]["place"] = json!("station");
+        game["actors"][*actor]["place"] = json!(place);
         if armed {
             (
                 game["actors"][*actor]["metTurn"],
@@ -52,7 +59,7 @@ fn station(c: &rusqlite::Connection, id: &str, with: &[&str], armed: bool, reaso
 #[test]
 fn strikes_roll_by_tier_in_the_c_host_and_replay() {
     let (path, c, id) = open("card-tiers", 'e');
-    let mut w = station(&c, &id, &["vale", "moth"], true, "tiers");
+    let mut w = station(&c, &id, "behind-station", &["vale", "moth"], true, "tiers");
     for action in ["threaten:vale:lamp:moth", "attack:vale::moth"] {
         full_store::commit(&c, &id, &mut w, play(action), now()).unwrap();
     }
@@ -84,7 +91,7 @@ fn strikes_roll_by_tier_in_the_c_host_and_replay() {
 fn standoffs_and_battles_run_in_the_c_host_and_replay() {
     let (path, c, id) = open("card-battle", 'f');
     let fighters = ["vale", "moth", "keeper"];
-    let mut w = station(&c, &id, &fighters, true, "battle");
+    let mut w = station(&c, &id, "station", &fighters, true, "battle");
     full_store::commit(&c, &id, &mut w, play("threaten:vale:lamp:moth"), now()).unwrap();
     assert_eq!(
         w.game["standoffs"][0]["resolve"],
@@ -111,7 +118,7 @@ fn standoffs_and_battles_run_in_the_c_host_and_replay() {
 #[test]
 fn speech_keeps_to_the_voices_its_play_named() {
     let (path, c, id) = open("card-speech", 'g');
-    let mut w = station(&c, &id, &["vale", "moth"], false, "speech");
+    let mut w = station(&c, &id, "station", &["vale", "moth"], false, "speech");
     let commit = |w: &mut World, command: Value| {
         full_store::commit(&c, &id, w, command.clone(), now())
             .unwrap_or_else(|e| panic!("{command}: {e}"))
