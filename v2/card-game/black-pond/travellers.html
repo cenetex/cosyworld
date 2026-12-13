@@ -17,19 +17,69 @@
     ></canvas>
     <header>
       <a href="index.html">‹ &nbsp; Black Pond</a>
-      <span>CosyWorld</span>
+      <aside aria-label="Rendering style">
+        <button id="original" aria-pressed="false">Original</button>
+        <button id="painted" aria-pressed="true">Painted</button>
+        <button id="compare" aria-pressed="false">Compare</button>
+      </aside>
       <details>
-        <summary>Effects</summary>
+        <summary>Direct</summary>
         <section>
-          <label><input type="checkbox" id="materials" checked /> Hair and fabric</label>
+          <form id="generate" hidden>
+            <label
+              >Resident ID
+              <input
+                type="number"
+                id="number"
+                min="0"
+                max="9999"
+                step="1"
+                required
+                value="0"
+              />
+            </label>
+            <button type="submit">Open eight from this ID</button>
+          </form>
+          <label
+            >Expression
+            <select id="face">
+              <option value="idle">Natural</option>
+              <option value="smirk">Smirk</option>
+              <option value="smile">Smile</option>
+              <option value="wink">Wink</option>
+            </select>
+          </label>
+          <label
+            >Head tilt
+            <input id="pitch" type="range" min="-22" max="18" value="0"
+          /></label>
+          <label
+            >Moonlight
+            <input id="dusk" type="range" min="0" max="100" value="18"
+          /></label>
+          <label><input type="checkbox" id="orbit" /> Slow turn</label>
+          <label
+            ><input type="checkbox" id="holds" checked /> Hold greeting
+            poses</label
+          >
+          <button id="reset">Reset view</button>
+          <label
+            ><input type="checkbox" id="materials" checked /> Hair and
+            fabric</label
+          >
           <label><input type="checkbox" id="wind" checked /> Breeze</label>
-          <label hidden><input type="checkbox" id="compute" /> WebGPU cloth</label>
+          <label hidden
+            ><input type="checkbox" id="compute" /> WebGPU cloth</label
+          >
           <em id="device" role="status"></em>
           <button id="gesture" aria-pressed="false">Greet</button>
           <button id="bend">Set down and lift</button>
         </section>
       </details>
     </header>
+    <article aria-hidden="true">
+      <span>Original</span><span>Painted</span>
+    </article>
     <main aria-live="polite">
       <small></small>
       <h1></h1>
@@ -44,6 +94,7 @@
       <output>Opening the studio…</output>
     </main>
     <footer>
+      <button id="residents" hidden>Residents</button>
       <nav aria-label="Travellers"></nav>
     </footer>
   </body>

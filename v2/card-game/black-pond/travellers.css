@@ -80,3 +80,58 @@ em:empty { display:none }
 }
 @media(max-width:420px), (max-height:500px) {header span { display:none }}
 @media(max-width:360px){div button {padding:0 2vw;font-size:14px} h2{font-size:16px}}
+aside { display:flex; pointer-events:auto; border:1px solid #b3d7cf54; border-radius:26px; background:#081923cc; padding:3px; gap:2px; font:600 13px system-ui }
+aside button { border-radius:24px; background:none; border:0; min-height:34px; padding:0 18px }
+summary { min-height:38px; text-align:center }
+article { display:none }
+.comparison article { position:absolute; inset:14% 0 auto; display:flex; justify-content:space-around; font:600 11px system-ui; letter-spacing:.16em; text-transform:uppercase; color:#f7d09b; pointer-events:none }
+.comparison main { left:0; width:100%; text-align:center; top:auto; bottom:calc(5vh + clamp(46px,7vh,75px)); transform:none }
+.comparison main :is(h1,h2,p,small,output[data-ready]) { display:none }
+.comparison main div { justify-content:center; width:fit-content; margin:auto }
+.comparison canvas { background:#091c24 }
+section { width:255px; gap:5px; max-height:80dvh }
+section label:has(select,input[type=range]) { justify-content:space-between }
+section input[type=range] { width:120px; margin:0 }
+select { font:inherit; background:#18363f; color:#fff0d8; border:1px solid #75918e; padding:5px 8px; border-radius:5px }
+button:disabled { opacity:.48; cursor:default }
+#residents { display:block; position:absolute; right:5vw; bottom:calc(100% + 16px); font:600 13px system-ui; min-height:36px; padding:0 15px; border-radius:21px; background:#071e27e8 }
+.grouped aside { visibility:hidden }
+@media (min-aspect-ratio:1/1) {
+  .comparison #residents { right:4vw; bottom:calc(100% + 11px) }
+  .grouped header { justify-content:space-between }
+}
+@media(max-width:860px) {
+  aside button {padding:0 10px; font-size:12px}
+  header { gap:5px; inset-inline:3vw }
+  header a { font-size:14px }
+}
+@media(max-aspect-ratio:1/1) {
+  aside { position:absolute; top:46px; left:50%; transform:translateX(-50%); white-space:nowrap }
+  main { top:calc(2vh + 91px) }
+  .comparison main div {width:100%}
+  .comparison main {width:100%}
+  #residents {bottom:calc(100% + 59px);right:3vw}
+  .comparison article { top:14.9%; justify-content:space-around }
+  .grouped main {top:9vh}
+}
+@media(max-aspect-ratio:5/6) {
+  .comparison article { top:15.5%; height:calc((84.5vh - max(2vh,env(safe-area-inset-bottom)) - 106px)/2 + 16px);align-items:flex-start; flex-direction:column; justify-content:space-between; padding-left:4vw }
+}
+@media(max-height:550px) and (min-aspect-ratio:1/1) {
+  .comparison article {top:17%}
+  .comparison #residents {bottom:calc(100% + 8px)}
+  .grouped aside {display:none}
+}
+#residents[hidden] {display:none}
+header b {font:italic 18px Georgia;letter-spacing:.04em}
+.guests h1 {font-size:clamp(40px,6.6vw,90px)}
+@media(max-aspect-ratio:1/1){.guests h1 {font-size:clamp(26px,5vh,50px)}}
+
+#generate { border-bottom:1px solid #b3d7cf54; padding-bottom:10px }
+#generate label { justify-content:space-between }
+#generate input { width:100px; height:32px; font:inherit; background:#18363f; color:#fff0d8; border:1px solid #75918e; border-radius:5px; padding-left:8px }
+#generate button { width:100%; margin-top:5px }
+@media(max-aspect-ratio:1/1) {
+  #residents { position:fixed; top:max(1.5vh,env(safe-area-inset-top)); left:50%; transform:translateX(-50%); bottom:auto; right:auto }
+}
+@media(max-width:355px){header a,header b { font-size:12px } #residents { padding:0 8px }}

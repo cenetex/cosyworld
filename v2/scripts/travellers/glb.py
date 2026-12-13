@@ -52,6 +52,8 @@ class Pattern:
     def save(self, file, name, recipe):
         doc = self.doc
         doc["asset"]["generator"] = "CosyWorld Traveller 2"
+        if recipe and recipe.get("version") == 3:
+            doc["asset"]["generator"] = "CosyWorld Traveller 3"
         doc["scenes"][0]["name"] = name
         self.mesh["name"] = name
         if recipe is not None:
