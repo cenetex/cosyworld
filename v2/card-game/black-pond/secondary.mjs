@@ -68,28 +68,28 @@ function constrain(position, a, b, radius, start, axis, size, limit) {
 }
 
 // As the hips descend, blend only the skirt controls toward a seated fold.
-// The waist remains held by Hips. Widen the hem laterally, compress its
-// height and lift the front edge over both knees. Measurements are metres.
+// The waist remains held by Hips. Widen the hem laterally, let it fall below
+// both knees and swing the lower edge clear of the shins. Measurements are metres.
 function fitApron(skin, { hips, controls }) {
   const [x, y] = point(skin, hips, [-0.01, 0.96, 0]);
   const bend = Math.min(1, Math.max(0, (0.935 - y) / 0.25));
   for (const { joint, parent, side } of controls) {
     const fold = [
-      1.2,
+      1.04,
+      0.32 * side,
       0,
       0,
+      -0.135 * side,
+      0.86,
+      -0.06,
       0,
+      -0.13 * side,
+      0.084,
+      1.25,
       0,
-      0.72,
-      0,
-      0,
-      0,
-      0.34,
-      1.22,
-      0,
-      x + side * 0.083 + 0.012,
-      y + 0.08 - 0.74 * 0.72,
-      0.026,
+      x + side * (0.1 + 0.74 * 0.135) + 0.01,
+      y + 0.036 - 0.74 * 0.86,
+      0.04 + 0.74 * 0.06,
       1,
     ];
     for (let i = 0; i < 16; i++) {
@@ -97,32 +97,48 @@ function fitApron(skin, { hips, controls }) {
       skin[joint * 16 + i] = rest + bend * (fold[i] - rest);
     }
   }
+  return Math.min(1, Math.max(0, (0.875 - y) / 0.38));
+}
+
+// Carry the plait over the folded skirt as the shoulders pitch forward.
+// The clasp follows this corrective pose even with spring motion disabled.
+function drapePlait(skin, s, bend) {
+  const start = point(skin, s.parent, s.start);
+  const axis = unit(sub(point(skin, s.parent, s.end), start), [0, -1, 0]);
+  const front = unit([-0.12, -0.205, 0.115], axis);
+  const target = unit(add(axis, sub(front, axis), bend), axis);
+  turn(skin, s.joint, s.parent, start, axis, target);
+  skin[16 * s.joint + 13] += 0.067 * bend;
+  skin[16 * s.joint + 14] += 0.123 * bend;
 }
 
 export function secondaryMotion(doc, skin) {
   const apron = doc.skins[0].extras?.apronFit;
   const springs = (doc.skins[0].extras?.secondary ?? []).map((def) => ({
     ...def,
+    plait: doc.nodes?.[doc.skins[0].joints[def.joint]]?.name === "Plait",
     tip: null,
     velocity: zero,
   }));
   return (dt, enabled, reset) => {
-    if (apron) fitApron(skin, apron);
+    const bend = apron ? fitApron(skin, apron) : 0;
     // Skip catch-up after hidden tabs, gallery swaps and jumps through a clip.
     const restart = reset || !enabled || !(dt >= 0 && dt <= 0.1);
     const steps = restart ? 0 : Math.ceil(dt * 120);
     const h = steps ? dt / steps : 0;
     for (const s of springs) {
+      const parent = s.plait && bend ? s.joint : s.parent;
+      if (s.plait && bend) drapePlait(skin, s, bend);
       if (restart || !s.tip) {
-        s.tip = enabled ? point(skin, s.parent, s.end) : null;
+        s.tip = enabled ? point(skin, parent, s.end) : null;
         s.velocity = zero;
         s.active = false;
         continue;
       }
       if (!steps && !s.active) continue;
       s.active = true;
-      const start = point(skin, s.parent, s.start);
-      const target = point(skin, s.parent, s.end);
+      const start = point(skin, parent, s.start);
+      const target = point(skin, parent, s.end);
       const rest = sub(target, start);
       const size = length(rest);
       const axis = unit(rest, [0, -1, 0]);
@@ -148,7 +164,7 @@ export function secondaryMotion(doc, skin) {
         );
       }
       // A paused view still re-skins the exact last pose on resize or rotation.
-      turn(skin, s.joint, s.parent, start, axis, unit(sub(s.tip, start), axis));
+      turn(skin, s.joint, parent, start, axis, unit(sub(s.tip, start), axis));
     }
   };
 }
