@@ -193,5 +193,31 @@ export async function shoreRig(gl, buffer) {
     }
     gl.bindVertexArray(null);
   }
-  return { skin, clips, pose, draw };
+  const soles = joints.flatMap((node, joint) => {
+    if (!["Foot.L","Foot.R"].includes(nodes[node].name)) return [];
+    const attrs = meshes[0].primitives[0].attributes;
+    const p = floats(attrs.POSITION), ids = bytes(accessors[attrs.JOINTS_0]);
+    const base = [];
+    for (let i=0; i<p.length/3; i++) {
+      if(p[i*3+1]<.028 && ids[4*i]===joint)
+        base.push(p[i*3],p[i*3+1],p[i*3+2]);
+    }
+    if(!base.length) return [];
+    const m = skin.subarray(16*joint,16*(joint+1));
+    const position = [0,0,0];
+    return [() => {
+      let min=Infinity,x=0,z=0;
+      for (let k=0; k<base.length;k+=3){
+        const a=base[k],b=base[k+1],c=base[k+2];
+        x+=a*m[0]+b*m[4]+c*m[8];
+        min=Math.min(min,a*m[1]+b*m[5]+c*m[9]);
+        z+=a*m[2]+b*m[6]+c*m[10];
+      }
+      position[0]=m[12]+x*3/base.length;
+      position[1]=m[13]+min;
+      position[2]=m[14]+z*3/base.length;
+      return position;
+    }];
+  });
+  return { skin, clips, pose, draw, soles };
 }

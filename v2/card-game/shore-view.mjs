@@ -1,5 +1,6 @@
 import {
   advance,
+  castLights,
   clearRoute,
   frameCamera,
   progress,
@@ -69,6 +70,7 @@ export function createShoreView({
     time = 0,
     start = 0,
     walk = false;
+  const shadows = new Float32Array(16);
   let posed;
   let scale = weak ? 0.62 : 1,
     slow = 0;
@@ -128,6 +130,7 @@ export function createShoreView({
       actors: state.actors.map((actor) => ({
         ...actor,
         walking: false,
+        preview: actor.id === state.traveler ? state.preview : 0,
         selected: getSelected().includes(actor.id),
       })),
       place: state.id,
@@ -190,7 +193,7 @@ export function createShoreView({
       posed = state;
       state.width = width;
       state.height = height;
-      if (walk) models?.step(now);
+      if (walk || reduced) models?.step(now);
     }
     try {
       gpu._frame(
@@ -207,6 +210,7 @@ export function createShoreView({
         +state.back,
         stage.dataset.hour || 0,
         level,
+        ...castLights(shadows, state, stage.hasAttribute("data-combat")),
       );
     } catch {
       fail();
@@ -287,19 +291,19 @@ export function createShoreView({
       modelLoading = true;
       import("./shore-actors.mjs")
         .then(({ createShoreActors }) => {
-          models = createShoreActors(stage);
+          models = createShoreActors(stage, schedule);
           updateModels();
         })
         .catch(() => {
           models = null;
         });
     }
-    updateModels();
     if (reducedMotion.matches || !last || moved || !walk) {
       cancelAnimationFrame(frame);
       last = 0;
       draw(performance.now());
     } else schedule();
+    updateModels();
   }
   let modelLoading = false;
   button.onclick = () => {

@@ -189,6 +189,8 @@ export function createCombatTravel({
       revealTravel = resolve;
     });
     departHand();
+    const crossingShore = travelVeil.hasAttribute("data-shore-walk");
+    if (crossingShore) document.body.dataset.handAway = "true";
     setCovering(true);
     syncHandDrop();
     travelVeil.classList.add("travelling");
@@ -211,6 +213,7 @@ export function createCombatTravel({
       new Promise((done) => setTimeout(done, Math.max(TRAVEL_WAIT, crossing + 250))),
     ]);
     if (mine !== getTrip()) return;
+    if (crossingShore) delete document.body.dataset.handAway;
     travelVeil.classList.remove("travelling");
     await Promise.allSettled(travelVeil.getAnimations().map((a) => a.finished));
     if (mine !== getTrip()) return;

@@ -211,6 +211,14 @@ try {
   console.log(
     "Four legal moves under reduced motion and the Lamp return passed.",
   );
+  async function marks(tab) {
+    return tab.locator("#cast [data-shore-model] canvas[data-shore-actor]").evaluateAll(
+      (canvases) => canvases.map((el)=>{
+        const {x,y,width,height}=el.getBoundingClientRect();
+        return [el.dataset.shoreActor,...[x,y,width,height].map(Math.round)];
+      }),
+    );
+  }
   const walk = await scene();
   await walk.setViewportSize({width:390,height:844});
   await walk.emulateMedia({reducedMotion:"no-preference"});
@@ -218,9 +226,25 @@ try {
   await walk.locator('[data-shore-model="moth"]').waitFor();
   await revealOpening(walk);
   await clearSelection(walk);
-  await selectCard(walk,"station");
+  await walk.locator('[data-shore-model="vale"]').waitFor();
+  for (const [width,height] of [[1280,760],[390,844]]) {
+    await walk.setViewportSize({width,height});
+    await walk.waitForFunction(() => {
+      const canvas = document.getElementById("shore-canvas");
+      return Math.abs(canvas.width/canvas.height - innerWidth/innerHeight) < .005;
+    });
+    await settleHand(walk);
+    const before=await marks(walk);
+    assert.equal(before.length,2);
+    await selectCard(walk,"station");
+    await readyActionButton(walk,"move").waitFor();
+    await settleHand(walk);
+    assert.deepEqual(await marks(walk),before,"Selecting a route must keep the cast planted");
+    if (width===1280) await clearSelection(walk);
+  }
   await readyActionButton(walk,"move").click();
   await walk.locator('[data-traversing="moth"]').waitFor();
+  assert.equal(await walk.locator("body").getAttribute("data-hand-away"), "true");
   await walk.waitForFunction(() => {
     const stage = document.querySelector("#stage");
     const walkers = [...stage.querySelectorAll("[data-traversing] canvas[data-shore-actor]")];
@@ -237,6 +261,11 @@ try {
   });
   await walk.locator("#stage[data-shore-walking]").waitFor({state:"detached"});
   assert.equal(await walk.locator("[data-traversing]").count(),0);
+  await walk.locator('[data-shore-model="keeper"]').waitFor();
+  const landed=await marks(walk);
+  await settleHand(walk);
+  assert.deepEqual(await marks(walk),landed,"Returning the hand must preserve the landing marks");
+  await walk.waitForSelector("body[data-hand-away]",{state:"detached"});
   await walk.close();
   console.log("Pip and Vale followed the bank together in portrait.");
   const battle = await scene();

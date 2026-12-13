@@ -22,11 +22,6 @@
   padding-top: max(74px, 13cqh);
   text-shadow: 0 1px 8px #101223;
 }
-/* The game already locks the hand for the crossing. Clear the sight line
-   before the first step, then bring the cards back after the last. */
-.stage[data-shore]:has(.travel.travelling[data-shore-walk]) ~ .play-dock {
-  translate: 0 100%;
-}
 .stage[data-shore-walking] .portrait:not([data-shore-model]),
 .stage[data-shore-walking] .floor-items {
   opacity: 0;
@@ -91,8 +86,6 @@
 .stage[data-shore]:not([data-combat]) > .weather-layer[data-shader] {
   opacity: 0.4;
 }
-/* World coordinates are relative to the centre of the cast container.
-   The neutral canvas size stays constant during travel and card reflow. */
 .stage[data-shore]:not([data-combat], [data-sleep])
   #cast
   .portrait[data-shore-model][data-grounded] {
@@ -103,13 +96,13 @@
   min-height: 52cqh !important;
   max-height: none !important;
   z-index: var(--foot-depth);
-  transform-origin: 50% 90.8%;
-  transform: translate(calc(-50% + var(--foot-x)), calc(-90.8% + var(--foot-y)))
+  transform-origin: 50% 88%;
+  transform: translate(calc(-50% + var(--foot-x)), calc(-88% + var(--foot-y)))
     scale(var(--foot-scale));
   transition: none;
   & .portrait-body {
     transform: none;
-    translate: none;
+    translate: none !important;
     scale: none;
     -webkit-box-reflect: unset;
     transition: filter 0.22s;
@@ -124,7 +117,10 @@
   width: 180%;
 }
 .stage[data-shore][data-shore-walking] {
-  & #cast .portrait:not([data-traversing]),
+  & #cast .portrait[data-shore-model][data-grounded]:not([data-traversing]) {
+    opacity: var(--foot-presence, 0);
+  }
+  & #cast .portrait:not([data-grounded]),
   & .stage-figures {
     opacity: 0;
   }

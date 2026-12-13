@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  castLights,
+  placement,
+  mark,
+  shoreFloor,
   footfall,
   frameCamera,
   progress,
@@ -37,6 +41,61 @@ describe("3D shore paths", () => {
     }
   });
 
+  it("holds position while turning and eases through the halfway point", () => {
+    for (const reverse of [true, false]) {
+      expect(progress(0.04, reverse)).toBe(progress(0, reverse));
+      expect(progress(0.96, reverse)).toBe(progress(1, reverse));
+      expect(progress(0.5, reverse)).toBeCloseTo(0.5);
+      const positions = route.map((t) => progress(t, reverse));
+      const steps = positions
+        .slice(1)
+        .map((p, i) => (reverse ? positions[i] - p : p - positions[i]));
+      expect(Math.min(...steps)).toBeGreaterThanOrEqual(0);
+      expect(Math.max(...steps)).toBeLessThan(0.013);
+    }
+  });
+
+  it("keeps the same marks on either side of a cut at the station", () => {
+    for (const id of ["vale", "keeper", "moth"]) {
+      const { x, y, z } = mark(id, 0, 1);
+      const other = mark(id, 1, 0);
+      expect(other.x).toBeCloseTo(x, 10);
+      expect(other.y).toBeCloseTo(y, 10);
+      expect(other.z).toBeCloseTo(z, 10);
+      expect(y).toBeCloseTo(0.608);
+    }
+  });
+
+  it("uses the visible rig and wick for lighting and clears them on a cut", () => {
+    const figure = {
+      dataset: { shoreModel: "vale" },
+      classList: { contains: () => false },
+      getAttribute: () => null,
+    };
+    const state = {
+      actors: [{ id: "vale", figure, lamp: true, lit: true }],
+      lamp: true,
+    };
+    const pose = {
+      point: { x: 3, y: 0.5, z: 1 },
+      metres: 1.78,
+      wick: [2, 2, 1],
+      presence: 1,
+    };
+    placement.set(figure, pose);
+    const values = new Float32Array(16);
+    castLights(values, state, false);
+    expect([...values.slice(0, 3)]).toEqual([3, 0.5, 1]);
+    expect([...values.slice(12)]).toEqual([2, 2, 1, 1]);
+    state.lamp = false;
+    castLights(values, state, false);
+    expect(values[15]).toBe(0);
+    for (const combat of [true, false]) {
+      if (!combat) delete figure.dataset.shoreModel;
+      expect(castLights(values, state, combat).some(Boolean)).toBe(false);
+    }
+  });
+
   it("reverses each journey along the same route", () => {
     for (const t of route)
       expect(progress(t, true)).toBeCloseTo(progress(1 - t, false));
@@ -51,6 +110,21 @@ describe("3D shore paths", () => {
     [960, 680],
   ])("keeps both walkers in view at %i × %i", (w, h) => {
     for (const leg of [0, 1]) {
+      const floor = shoreFloor(h);
+      for (const u of [0, 1]) {
+        const camera = frameCamera(shoreCamera(leg + u), w, h, floor, {
+          leg,
+          u,
+        });
+        const slots = ["vale", "moth", "keeper"]
+          .map((id) => projectFoot(mark(id, leg, u), camera, w, h, floor).left)
+          .sort((a, b) => a - b);
+        expect(slots[0]).toBeGreaterThan(w * 0.07);
+        expect(slots[2]).toBeLessThan(w * 0.93);
+        expect(
+          Math.min(slots[1] - slots[0], slots[2] - slots[1]),
+        ).toBeGreaterThan(40);
+      }
       for (const u of route) {
         const camera = frameCamera(
           shoreCamera(leg + u),

@@ -98,13 +98,17 @@ EMSCRIPTEN_KEEPALIVE int init(void) {
       .fragment_func.source = fs,
       .uniform_blocks[0] = {
           .stage = SG_SHADERSTAGE_FRAGMENT,
-          .size = 16 * sizeof(float),
+          .size = 32 * sizeof(float),
           .layout = SG_UNIFORMLAYOUT_STD140,
           .glsl_uniforms = {
               {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "params"},
               {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "camera"},
               {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "scene"},
-              {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "paths"}}}});
+              {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "paths"},
+              {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "traveller"},
+              {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "pip"},
+              {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "keeper"},
+              {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "lantern"}}}});
   if (sg_query_shader_state(shader) != SG_RESOURCESTATE_VALID)
     return -2;
   pipeline = sg_make_pipeline(&(sg_pipeline_desc){.shader = shader});
@@ -117,11 +121,17 @@ EMSCRIPTEN_KEEPALIVE int init(void) {
 EMSCRIPTEN_KEEPALIVE void frame(int w, int h, float time, int mode, float x,
                                 float y, float z, float yaw, float night,
                                 float lamp, float station, float preview,
-                                float mirror, float back, float hour, float floor) {
+                                float mirror, float back, float hour, float floor,
+                                float vx, float vy, float vz, float vh,
+                                float px, float py, float pz, float ph,
+                                float kx, float ky, float kz, float kh,
+                                float lx, float ly, float lz, float lit) {
   if (!ok)
     return;
-  float v[16] = {w,     h,    time,    mode,    x,      y,    z,    yaw,
-                 night, lamp, station, preview, mirror, back, hour, floor};
+  float v[32] = {w,     h,    time,    mode,    x,      y,    z,    yaw,
+                 night, lamp, station, preview, mirror, back, hour, floor,
+                 vx, vy, vz, vh, px, py, pz, ph,
+                 kx, ky, kz, kh, lx, ly, lz, lit};
   if (mode <= 1)
     release_film();
   const int with_lens = mode > 1 && focus(w, h);

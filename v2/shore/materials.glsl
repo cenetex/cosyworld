@@ -32,6 +32,22 @@ float windowGlints(vec3 p, vec3 ray, float grain, float streak) {
   shine+=.24*exp(-dot(panes*panes,vec2(4.1,.71)));
   return 2.32*shine*sat(.68+2.2*(streak-.5));
 }
+// A soft shadow tapers away from each standing mark. Project towards the
+// camera from the moonlit bank and away from the nearest warm key light.
+float castShade(vec3 p,vec4 actor,vec3 keyLight) {
+  if(actor.w<=0. || abs(p.y-actor.y)>.34) return 0.;
+  vec2 d=p.xz-actor.xz;
+  if(dot(d,d)>6.25)return 0.;
+  vec2 away=actor.xz-keyLight.xz;
+  float range=max(.01,length(away));
+  vec2 direction=mix(away/range,vec2(-.42,.91),smoothstep(1.8,5.5,range));
+  vec2 axis=direction*actor.w*.87;
+  float along=sat(dot(d,axis)/max(.01,dot(axis,axis)));
+  vec2 side=d-along*axis;
+  float width=.072+.24*along;
+  float soft=exp(-dot(side,side)/width)*(1.-.87*along);
+  return (.41*soft+.28*exp(-dot(d,d)*8.))*(1.-smoothstep(.14,.34,abs(p.y-actor.y)));
+}
 vec3 surface(vec3 p, vec3 ray, float m) {
   vec3 n=norm(p);
   vec2 face=abs(n.y)>.68?p.xz:vec2(abs(n.x)>.7?p.z:p.x,p.y);
@@ -242,8 +258,15 @@ vec3 surface(vec3 p, vec3 ray, float m) {
       light+=lamplight(p,n,ray,vec3(-12.65,2.19,-6.14),1.83,gloss);
     }
   }
-  if(scene.y>.5)
-    light+=lamplight(p,n,ray,camera.xyz+vec3(.41,-.64,-3.72),2.43,gloss);
+  vec3 source=lantern.w>.5 ? lantern.xyz : camera.xyz+vec3(.41,-.64,-3.72);
+  if(scene.y>.5)light+=lamplight(p,n,ray,source,2.43,gloss);
+  if(n.y>.63 && p.y<.72) {
+    vec3 keyLight=lantern.w>.5 ? source : (p.x< -8. && paths.y>.5 ? vec3(-9.46,2.78,-7.08) : lamp);
+    float cover=max(castShade(p,traveller,keyLight),castShade(p,pip,keyLight));
+    cover=max(cover,castShade(p,keeper,keyLight));
+    light*=1.-cover;
+    em*=1.-cover*.82;
+  }
   vec3 rim=vec3(.046,.071,.109)*pow(sat(1.+dot(n,ray)),3.)*gloss;
   float ao=sat(field(p+n*.235).x/.226);
   return albedo*light*(.44+.56*ao)+em+rim;

@@ -2,6 +2,8 @@
 precision highp float;
 // Resolution, elapsed view time and quality. No game clock ticks in this pass.
 uniform vec4 params;
+uniform vec4 traveller, pip, keeper; // world foot position and silhouette height
+uniform vec4 lantern; // wick position and visibility
 uniform vec4 camera; // eye.xyz and yaw
 uniform vec4 scene;  // night, visible lamp, known station, signed route preview
 uniform vec4 paths;  // mirror (hidden, shut, open), back path, hour, cast floor
@@ -128,7 +130,7 @@ vec3 sky(vec3 d) {
   c+=vec3(.044,.041,.097)*smoothstep(.33,.66,nebula);
   c+=(stars(uv,92.,.86)*.61 + stars(uv,34.,.91)*1.08)*smoothstep(.07,.23,hy);
   float aa = 1.15 / max(320.,params.y);
-  vec2 solar = vec2(.241, .10);
+  vec2 solar = vec2(.16, .132);
   vec3 axis=normalize(vec3(sin(solar.x),solar.y,-cos(solar.x)));
   vec3 side=vec3(cos(solar.x),0.,sin(solar.x));
   vec2 p=vec2(dot(d,side),dot(d,cross(side,axis)));
@@ -197,7 +199,7 @@ vec3 shade(vec3 ro, vec3 rd, vec2 hit) {
       c+=halo(ro,rd,t,lamp,amber,.67);
     }
     c+=halo(ro,rd,t,vec3(-4.85,1.89,4.46),amber,.87);
-    c+=halo(ro,rd,t,vec3(-6.67,1.95,2.84),amber,.81);
+    c+=halo(ro,rd,t,vec3(-6.67,.94,2.84),amber,.52);
     c+=halo(ro,rd,t,vec3(-7.43,2.68,-3.98),amber*.38,1.45);
     if(paths.y>.5)c+=halo(ro,rd,t,vec3(-9.45,2.77,-7.36),amber,.77);
   }

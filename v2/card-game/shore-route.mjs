@@ -22,32 +22,40 @@ function position(leg, t) {
   ];
 }
 
-function routePoint(leg, u, companion) {
+function routePoint(leg, u, id) {
   const [x, z] = position(leg, u);
   const platform =
     smooth((-z - 0.23) / 1.73) * (leg ? 1 - smooth(u / 0.22) : 1);
   const yard = leg ? smooth((-z - 2.06) / 2.22) : 0;
-  if (!companion) return [x + 1.57 * platform - 1.07 * yard, z];
+  if (id === "vale") return [x + 1.57 * platform - 1.07 * yard, z];
+  if (id === "keeper") {
+    const bench = smooth((-z - 0.58) / 1.4) * platform;
+    const lane = leg ? 1.08 * yard : 0.79 * (1 - smooth(u / 0.29));
+    return [x + lane - 2.34 * bench, z - 0.67 * bench];
+  }
   const corner = leg
     ? smooth((u - 0.14) / 0.13) * (1 - smooth((u - 0.56) / 0.14))
     : 0;
   const lane =
     1.14 + (leg ? 0 : 0.38 * (1 - smooth(u / 0.26))) - 0.52 * platform;
-  return [x - lane * (1 - corner), z + corner * 1.14];
+  return [x - lane * (1 - corner) * (1 - yard), z + corner * 1.14];
 }
 
-function survey(leg, companion) {
+function survey(leg, id) {
   const points = [];
   let length = 0;
   for (let i = 0; i <= 96; i++) {
-    const [x, z] = routePoint(leg, i / 96, companion);
+    const [x, z] = routePoint(leg, i / 96, id);
     if (i) length += Math.hypot(x - points[i - 1].x, z - points[i - 1].z);
     points.push({ x, z, length });
   }
   return { points, length };
 }
 
-const legs = [0, 1].map((leg) => [survey(leg, false), survey(leg, true)]);
+const heights = { vale: 1.78, moth: 1.69, keeper: 1.97 };
+const legs = [0, 1].map((leg) =>
+  Object.fromEntries(Object.keys(heights).map((id) => [id, survey(leg, id)])),
+);
 export const travelMs = 5200;
 export const placement = new WeakMap();
 
@@ -68,12 +76,15 @@ function path(track, u) {
 }
 
 export function footfall(leg, u, companion = false) {
-  const track = legs[leg][Number(companion)];
+  return mark(companion ? "moth" : "vale", leg, u);
+}
+export function mark(id, leg, u) {
+  const track = legs[leg][id];
   const [x, z] = path(track, u);
   const [ax, az] = path(track, u - 0.031);
   const [bx, bz] = path(track, u + 0.031);
   const y =
-    x > -7.14 && x < -3.73
+    x > -8.27 && x < -3.73
       ? 0.32 +
         0.145 * smooth((-z + 0.06) / 0.16) +
         0.143 * smooth((-z - 0.39) / 0.18)
@@ -88,16 +99,16 @@ export function footfall(leg, u, companion = false) {
 }
 
 export function progress(t, reverse) {
-  const ramp = 0.125;
-  const edge = Math.min(t, 1 - t, ramp);
+  const hold = 0.043,
+    ramp = 0.113;
+  const v = Math.max(0, Math.min(t, 1 - t) - hold);
+  const edge = Math.min(1, v / ramp);
   const distance =
-    ((edge * edge) / (2 * ramp) + Math.max(0, Math.min(t, 1 - t) - ramp)) /
-    (1 - ramp);
+    (edge ** 3 * (1 - 0.5 * edge) * ramp + Math.max(0, v - ramp)) /
+    (1 - 2 * hold - ramp);
   return t < 0.5 === reverse ? 1 - distance : distance;
 }
 
-// The stage belongs to the world. Card and dialogue layout never feeds back
-// into this camera. Leave room for the hand even before the player raises it.
 export function shoreFloor(height) {
   return (
     0.48 +
@@ -115,7 +126,13 @@ const cameras = [
 export function shoreCamera(position) {
   const leg = position < 1 ? 0 : 1;
   const u = Math.min(1, Math.max(0, position - leg));
-  const [x, z] = path(legs[leg][0], u);
+  const track = legs[leg].vale;
+  const span = Math.min(0.087, u, 1 - u);
+  const [px, pz] = path(track, u);
+  const [ax, az] = path(track, u - span),
+    [bx, bz] = path(track, u + span);
+  const x = (ax + 2 * px + bx) * 0.25,
+    z = (az + 2 * pz + bz) * 0.25;
   const a = cameras[leg],
     b = cameras[leg + 1];
   const bend = Math.sin(Math.PI * u);
@@ -123,11 +140,7 @@ export function shoreCamera(position) {
     mix(a[0], b[0], u) + (leg ? 0.36 : 0.68) * bend,
     mix(a[1], b[1], u) + 0.43 * bend,
     z +
-      mix(
-        a[2] - legs[leg][0].points[0].z,
-        b[2] - legs[leg][0].points.at(-1).z,
-        u,
-      ) +
+      mix(a[2] - track.points[0].z, b[2] - track.points.at(-1).z, u) +
       bend * 1.43,
     mix(a[3], b[3], u) - bend * 0.15 + bend * (x - mix(a[0], b[0], u)) * 0.071,
   ];
@@ -136,6 +149,13 @@ export function shoreCamera(position) {
 export function frameCamera(camera, w, h, floor, trip) {
   const frame = Math.min(1, Math.max(0.55, floor * 1.16)) * h;
   const narrow = smooth((1.36 - w / frame) / 0.8);
+  if (h < 460)
+    camera = [
+      camera[0],
+      camera[1] - 0.15 * smooth((460 - h) / 70),
+      camera[2],
+      camera[3],
+    ];
   if (!narrow) return camera;
   const { leg, u } = trip;
   const pond = leg ? 0 : 1 - smooth(u / 0.63);
@@ -144,8 +164,10 @@ export function frameCamera(camera, w, h, floor, trip) {
     b = footfall(leg, u, true);
   const x = camera[0] - 3.31 * pond * narrow;
   const z = camera[2] + narrow * (0.31 + 2.14 * station);
-  // The far-left slot at the platform belongs to the Keeper.
-  const aim = (a.x + b.x) / 2 - 0.74 * station;
+  const aim =
+    (a.x + b.x) / 2 -
+    0.74 * station +
+    (leg ? 0.535 * smooth((u - 0.62) / 0.38) : 0);
   const yaw = Math.atan2(aim - x, z - (a.z + b.z) / 2);
   return [
     x,
@@ -179,26 +201,12 @@ export function clearRoute(stage) {
   for (const el of stage.querySelectorAll("[data-grounded]")) {
     delete el.dataset.traversing;
     delete el.dataset.grounded;
-    for (const key of ["x", "y", "scale", "depth"])
+    for (const key of ["x", "y", "scale", "depth", "presence"])
       el.style.removeProperty("--foot-" + key);
     placement.delete(el);
   }
 }
 
-export function mark(id, leg, u) {
-  const companion = id === "moth";
-  const point = footfall(leg, u, companion);
-  if (id === "keeper") {
-    const station = leg ? 1 - smooth(u / 0.22) : smooth((u - 0.77) / 0.23);
-    const direction = leg ? 1 : -1;
-    point.x += mix(direction * 1.31, -3.91, station);
-    point.z -= station * 0.67;
-  }
-  return point;
-}
-
-// Project the resting mark and the walk through exactly the same lens.
-// Size follows world depth and the rig's metre scale, never the portrait art.
 export function advance(state, trip, camera, floor, t, rect, cast) {
   const { width, height, left, top } = rect;
   const area = cast.getBoundingClientRect();
@@ -207,31 +215,45 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
   const at = state.stop;
   const moving = trip && t < 1;
   for (const { figure, id, pose } of state.actors) {
-    if (!["vale", "moth", "keeper"].includes(id)) continue;
+    if (!Object.hasOwn(heights, id)) continue;
     const walking =
       moving &&
       (id === state.traveler || (trip.from.has(id) && pose === "walk"));
     const leg = walking ? trip.leg : Number(at === 2);
-    const u = walking ? trip.u : at - leg;
+    const beat =
+      walking && id !== state.traveler ? Math.max(0, (t - 0.028) / 0.972) : t;
+    const u = walking ? progress(beat, trip.reverse) : at - leg;
     const point = mark(id, leg, u);
     const target = projectFoot(point, camera, width, height, floor);
-    const metres = { vale: 1.78, moth: 1.69, keeper: 1.97 }[id];
-    const scale = (target.pixels * metres) / (height * 0.52 * 0.88);
-    const stride = walking ? smooth(t / 0.093) * smooth((1 - t) / 0.11) : 0;
+    const metres = heights[id];
+    const scale = (target.pixels * metres) / (height * 0.52 * 0.815);
+    const stride = walking
+      ? smooth(beat / 0.115) * smooth((1 - beat) / 0.1)
+      : 0;
     const reverse = walking && trip.reverse;
     const distance = point.length * (reverse ? 1 - u : u);
     const duration = id === "vale" ? 28 / 24 : 1;
     const step = id === "moth" ? 0.76 : id === "vale" ? 0.9 : 0.86;
+    const presence = moving && !walking ? smooth((t - 0.69) / 0.18) : 1;
     placement.set(figure, {
+      presence,
       time: (duration * distance) / (step * 1.26),
       turn: point.heading + target.yaw + (reverse ? Math.PI : 0),
       ray: target.ray,
+      point,
+      yaw: target.yaw,
+      metres,
+      wick: placement.get(figure)?.wick,
       stride,
+      pivot: smooth(beat / 0.088) * smooth((1 - beat) / 0.091),
       walking,
     });
     if (walking && !figure.dataset.traversing) figure.dataset.traversing = id;
     else if (!walking) delete figure.dataset.traversing;
     if (!figure.dataset.grounded) figure.dataset.grounded = id;
+    if (moving && !walking)
+      figure.style.setProperty("--foot-presence", presence.toFixed(3));
+    else figure.style.removeProperty("--foot-presence");
     figure.style.setProperty("--foot-x", (target.left - x0).toFixed(2) + "px");
     figure.style.setProperty("--foot-y", (target.top - y0).toFixed(2) + "px");
     figure.style.setProperty("--foot-scale", scale.toFixed(5));
@@ -240,4 +262,27 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
       String(Math.round(100 * target.ray[2])),
     );
   }
+}
+
+export function castLights(values, state, combat) {
+  values.fill(0);
+  if (combat) return values;
+  for (const { figure, id, lamp, lit } of state.actors) {
+    const pose = placement.get(figure);
+    if (
+      !pose ||
+      !figure.dataset.shoreModel ||
+      pose.presence < 0.5 ||
+      figure.getAttribute("aria-hidden") === "true" ||
+      figure.classList.contains("entering")
+    )
+      continue;
+    const { point, metres, wick } = pose;
+    values.set(
+      [point.x, point.y, point.z, metres],
+      id === "vale" ? 0 : id === "moth" ? 4 : 8,
+    );
+    if (state.lamp && lamp && lit && wick) values.set([...wick, 1], 12);
+  }
+  return values;
 }

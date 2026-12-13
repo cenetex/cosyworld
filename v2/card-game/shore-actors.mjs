@@ -64,6 +64,7 @@ function performanceFor(previous, actor, state, place, now) {
   return {
     id,
     selected,
+    preview: actor.preview,
     lamp,
     lit,
     walking,
@@ -107,7 +108,7 @@ function sample(current, now, combat, toward) {
   };
 }
 
-function portrait(stage, id, prop) {
+function portrait(stage, id, prop, ready) {
   let figure, canvas, gl, draw, observer, current;
   let cue, standing;
   let stopped = false,
@@ -153,9 +154,10 @@ function portrait(stage, id, prop) {
       const interval = 1000 / 24;
       if (figure.dataset.traversing || !last || now - last >= interval) {
         const combat = sampleJoints(cue, now) ?? standing;
-        const [dx, y] = draw(
-          sample(current, now, combat, figure.dataset.facing),
-        );
+        const [dx, y] = draw({
+          ...sample(current, now, combat, figure.dataset.facing),
+          now,
+        });
         const item = figure.querySelector(
           '.portrait-held-item:not([data-item="lamp"])',
         );
@@ -166,8 +168,14 @@ function portrait(stage, id, prop) {
         }
         if (!last && (gl.isContextLost() || gl.getError() !== gl.NO_ERROR))
           return dispose();
-        if (!last) figure.dataset.shoreModel = id;
-        last = last ? now - ((now - last) % interval) : now;
+        if (!figure.dataset.shoreModel) {
+          figure.dataset.shoreModel = id;
+          ready?.();
+        }
+        last =
+          last && !figure.dataset.traversing
+            ? now - ((now - last) % interval)
+            : now;
       }
       if (!current.reduced && !figure.dataset.traversing)
         frame = requestAnimationFrame(paint);
@@ -264,17 +272,20 @@ function portrait(stage, id, prop) {
   }
 
   function step(now) {
-    if (!figure?.dataset.traversing || !draw) return;
+    if (!figure || (!current.reduced && !figure.dataset.traversing) || !draw)
+      return;
     cancelAnimationFrame(frame);
     paint(now);
   }
   return { update, dispose, step };
 }
 
-export function createShoreActors(stage) {
+export function createShoreActors(stage, ready) {
   let lamp;
   const prop = () => (lamp ??= fetchModel("lamp"));
-  const layers = Object.keys(cast).map((id) => portrait(stage, id, prop));
+  const layers = Object.keys(cast).map((id) =>
+    portrait(stage, id, prop, ready),
+  );
   return {
     step(now) {
       for (const layer of layers) layer.step(now);

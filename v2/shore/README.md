@@ -36,29 +36,46 @@ and turn rules work as before.
   landscape alone. A single RGBA8 target holds color and focus blur. At
   the pixel cap this costs about 5 MB. The lower setting skips this pass
   and releases the target.
-- `shore-view.mjs` interpolates the camera and fits the ground to the cast as
-  cards rise. The landscape targets 30 updates per second at rest and up to
-  60 while moving. It starts below 1.25 million pixels and scales down under
-  load. Reduced motion skips travel animation and keeps still frames.
-- `shore-route.mjs` samples two authored paths in both directions. Traveled
-  distance drives the walk cycle. The actors turn with the path and climb
-  the platform steps. The camera follows the group on narrow screens.
-  Each move takes 4.4 seconds. When changing the bank, steps or station wall,
-  update the waypoints and check `test/card-shore-route.test.mjs` too.
-- `shore-combat.mjs` maps battle events to six poses for Vale, Pip and the
-  Keeper. Local joint rotations blend between ready, threat, attack, guard,
-  hit and defeat. Pip also moves his wings and feelers. The card engine
-  decides the outcome. The renderer does no collision detection.
-- Each visible rig uses its own transparent WebGL 2 layer in the existing
-  portrait. The stage still controls layering, staging, accessible labels and
-  interaction. Selection lights the figure’s outline. Soft shadows anchor the feet.
-  These characters do not cast shadows into the world or appear
-  in water reflections. Contact shadows are local to the portraits.
+- `shore-view.mjs` sets the camera from the scene and viewport. Raising
+  the hand leaves the lens and the cast in place. The landscape targets 30
+  updates per second at rest and up to 60 during a walk. It starts below
+  1.25 million pixels and scales down under load. Reduced motion skips the
+  trip and holds still frames.
+- `shore-route.mjs` samples the bank and courtyard paths in both directions.
+  Each character has a lane and a standing mark. Movement and rest use the
+  same perspective projection. The camera rounds the corners as the cast
+  turns and climbs the steps. Each move takes 5.2 seconds including a pause
+  for the turn. Pip starts a little later when following. Keep the paths
+  aligned with `terrain.glsl` and check `test/card-shore-route.test.mjs`.
+- The cast and background share a frame clock during travel. The rig samples
+  each shoe's lower vertices and adjusts the root to keep the supporting
+  foot grounded. The landscape receives the visible cast positions and the
+  lit Lamp's wick. This gives soft projected shadows and moving light.
+  Each rig still draws in a transparent WebGL layer. It has local sole
+  shadows and stays out of the pond reflection and scene depth buffer.
+- `shore-combat.mjs` applies six poses to the card game's existing beats.
+  Hip movement leads the strike. Hands, wings and feelers follow. The legs
+  bend to hold the ankles still, using lengths from these cast exports.
+  Combat uses a separate close-up. Cards decide the outcome.
 - The [cast exports](../card-game/black-pond/CAST.md) use one mesh per file,
   a single PNG, vertex colors, linear tracks at fixed intervals and up to 36
   bones. The loader targets those files. The shared Lamp follows LampGrip.
   Other visible props keep their card art at that grip. If a rig fails,
   the corresponding portrait stays painted.
+
+The CSS canvas origin sits 88% down its height. Its projected size uses
+the stage height and each model's height in metres. A normal portrait
+entrance would shift the body sideways, so only the fade applies to a
+grounded actor. Keep the 16 floats from `castLights` in the order declared
+in `shore.c`. During combat or graphics fallback, zeros clear these lights.
+
+## Staging references
+
+The [Disney Animation layout guide](https://www.disneyanimation.com/process/layout/)
+and [animation guide](https://disneyanimation.com/process/animation/) informed
+the shot design. The traveler looks down the route on selection. The hand
+moves aside for the crossing. The destination enters the shot before the
+party settles and the cards return.
 
 ## Building and checking
 

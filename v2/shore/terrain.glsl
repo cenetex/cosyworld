@@ -26,7 +26,7 @@ vec2 postLight(vec3 p) {
 }
 vec3 nextLamp(vec3 p) {
   float z = clamp(floor((p.z+5.)*.25+.5),-4.,0.)*4.-5.;
-  if(p.z>1.2) return p.z>4.13 ? vec3(-4.85,1.89,4.46) : vec3(-6.67,1.95,2.84);
+  if(p.z>1.2) return p.z>4.13 ? vec3(-4.85,1.89,4.46) : vec3(-6.67,.94,2.84);
   return vec3(-5.69,2.25,z);
 }
 vec2 depot(vec3 p) {

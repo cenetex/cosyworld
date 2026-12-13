@@ -47,7 +47,7 @@ precision highp int;
 uniform int part;
 uniform bool isLamp;
 uniform sampler2D paint;
-uniform vec3 wick;
+uniform vec3 wick, footL, footR;
 uniform float lit,night;
 uniform vec3 ray;
 uniform vec4 edgeLight;
@@ -58,13 +58,17 @@ in float portrait;
 out vec4 pixel;
 const vec3 amber=vec3(1.,.60,.25);
 float glow(vec2 v){return exp(-dot(v,v));}
+float sole(vec2 world,vec3 foot) {
+  vec2 contact = (vec2(foot.x,0.)+ray.xy*foot.z)/max(.42,1.-ray.z*foot.z);
+  return glow((world-contact)/vec2(.123,.029+abs(ray.y)*.076))*exp(-14.*foot.y);
+}
 void main(){
   vec2 world=(uv-view.zw)*vec2(view.y,-1.)/view.x;
   vec2 light=world-(wick.xy+ray.xy*wick.z)/max(.42,1.-ray.z*wick.z);
   if(part<0){
-    float contact=glow((world+vec2(.006,.012))/vec2(.245,.039));
-    float penumbra=glow((world+vec2(.105,.023))/vec2(.412,.079));
-    float shade=min(.91,.71*contact+.47*penumbra);
+    float contact=max(sole(world,footL),sole(world,footR));
+    float penumbra=glow((world+vec2(.035,.023))/vec2(.375,.078));
+    float shade=min(.86,.72*contact+.27*penumbra);
     float power=lit*(.58*glow(light/.078)+.16*glow(light/.17));
     pixel=vec4(amber*power+vec3(.019,.013,.034)*shade,max(power,shade));
     return;
@@ -120,6 +124,8 @@ function uniforms(gl) {
       "view",
       "grip",
       "wick",
+      "footL",
+      "footR",
       "edgeLight",
       "part",
       "lit",
@@ -144,7 +150,9 @@ export async function createPortrait(gl, id, bytes, prop) {
     moth: [1, 0.68, 0.14],
     keeper: [1, 0.24, 0.41],
   }[id];
-  const soles = 0.908;
+  let lastTurn,
+    lastTime,
+    glance = 0;
   return ({
     name,
     time,
@@ -156,26 +164,61 @@ export async function createPortrait(gl, id, bytes, prop) {
     night,
     selected,
     combat,
+    reduced,
+    preview,
+    now,
   }) => {
-    const route = combat ? null : placement.get(gl.canvas.closest(".portrait"));
+    const route = gl.canvas.closest("[data-combat]")
+      ? null
+      : placement.get(gl.canvas.closest(".portrait"));
     const strength = route?.stride ?? 0;
+    const seconds = Math.min(0.12, Math.max(0, (now - lastTime) / 1000));
+    const ease = reduced || lastTime == null ? 1 : 1 - Math.exp(-11 * seconds);
+    lastTime = now;
+    const aim = !combat && !route?.walking && !reduced ? preview || 0 : 0;
+    glance += (aim - glance) * ease;
+    const acting =
+      combat ||
+      (Math.abs(glance) > 0.005
+        ? {
+            Head: [-3 * Math.abs(glance), -23 * glance, 0],
+            Chest: [0, -5 * glance, 0],
+          }
+        : null);
+    const near = (a, b) => b + Math.atan2(Math.sin(a - b), Math.cos(a - b));
     if (route?.walking) {
       name = id === "vale" && !lamp ? "Walk Empty" : "Walk";
       prior = { name: id === "vale" && !lamp ? "Ground Idle" : "Idle", time };
       mix = strength;
       time = route.time;
-      const delta = route.turn - turn;
-      turn += Math.atan2(Math.sin(delta), Math.cos(delta)) * strength;
+      const facing = near(route.turn, lastTurn ?? turn);
+      const rest = near(turn, lastTurn ?? turn);
+      turn = rest + (facing - rest) * route.pivot;
+    } else if (route && !combat && lastTurn != null) {
+      turn = lastTurn + (near(turn, lastTurn) - lastTurn) * ease;
     }
+    lastTurn = turn;
     gl.uniform1f(u.stride, strength);
     const [rayX, rayY, rayZ] = route?.ray ?? [0, -0.058, 0];
     gl.uniform3f(u.ray, rayX, rayY, rayZ);
-    const grip = model.pose(time, name, prior, mix, combat);
+    const grip = model.pose(time, name, prior, mix, acting);
     const c = Math.cos(turn),
       s = Math.sin(turn);
     const { drawingBufferWidth: width, drawingBufferHeight: h } = gl;
     const ratio = width / h;
-    const scale = Math.min(0.88 / height, 0.81 * ratio);
+    const soles = route ? 0.88 : 0.908;
+    const scale = Math.min((route ? 0.815 : 0.88) / height, 0.81 * ratio);
+    const left = model.soles[0](),
+      right = model.soles[1]();
+    const ground = Math.min(left[1], right[1]);
+    for (let k = 13; k < model.skin.length; k += 16) model.skin[k] -= ground;
+    grip[13] -= ground;
+    function contact(location, [x, y, z]) {
+      z *= 1 + 0.26 * strength;
+      gl.uniform3f(location, c * x + s * z, y - ground, c * z - s * x);
+    }
+    contact(u.footL, left);
+    contact(u.footR, right);
     const x = grip[12] * c + grip[14] * s,
       y = grip[13],
       z = grip[14] * c - grip[12] * s;
@@ -183,12 +226,18 @@ export async function createPortrait(gl, id, bytes, prop) {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform4f(u.view, scale, ratio, 0.5, soles);
     gl.uniform4f(u.edgeLight, ...accent, Number(!!selected));
-    gl.uniform3f(
-      u.wick,
-      x - 0.191 * (c * grip[4] + s * grip[6]),
-      y - 0.191 * grip[5],
-      z - 0.191 * (c * grip[6] - s * grip[4]),
-    );
+    const wx = x - 0.191 * (c * grip[4] + s * grip[6]),
+      wy = y - 0.191 * grip[5],
+      wz = z - 0.191 * (c * grip[6] - s * grip[4]);
+    gl.uniform3f(u.wick, wx, wy, wz);
+    if (route && lamp && lit) {
+      const { point, yaw } = route;
+      route.wick = [
+        point.x + Math.cos(yaw) * wx - Math.sin(yaw) * wz,
+        point.y + wy,
+        point.z + Math.sin(yaw) * wx + Math.cos(yaw) * wz,
+      ];
+    }
     gl.uniform1f(u.turn, turn);
     gl.uniform1f(u.lit, Number(lamp && lit));
     gl.uniform1f(u.night, Number(night));

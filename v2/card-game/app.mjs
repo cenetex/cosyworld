@@ -2349,7 +2349,8 @@ function renderTable() {
   }
   // After a loss the new hand is dealt in as the black lifts; the old one
   // never shows again.
-  if (document.body.dataset.handAway && !covering) {
+  if (document.body.dataset.handAway && !covering &&
+      !$("travel").matches(".travelling[data-shore-walk]")) {
     delete document.body.dataset.handAway;
     dealHand();
   }
