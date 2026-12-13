@@ -1,3 +1,6 @@
+import { secondaryMotion } from "./secondary.mjs";
+import { blendTrack, motionLibrary, performanceLayer } from "./motion.mjs";
+
 function transform([x, y, z, w], [a, b, c] = [0, 0, 0]) {
   return [
     1 - 2 * (y * y + z * z),
@@ -34,8 +37,10 @@ function product(a, b) {
 
 export function valeModel(gl, buffer) {
   const length = new DataView(buffer).getUint32(12, true);
-  const { nodes, meshes, skins, animations, accessors, bufferViews } =
-    JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, length)));
+  const doc = JSON.parse(
+    new TextDecoder().decode(new Uint8Array(buffer, 20, length)),
+  );
+  const { nodes, meshes, skins, accessors, bufferViews } = doc;
   const startOf = ({ bufferView, byteOffset }) =>
     28 + length + (bufferViews[bufferView].byteOffset ?? 0) + (byteOffset ?? 0);
   const offset = (index) => startOf(accessors[index]);
@@ -43,64 +48,33 @@ export function valeModel(gl, buffer) {
     new Float32Array(buffer, offset(index), accessors[index].count * n);
   const { joints, inverseBindMatrices } = skins[0],
     bind = floats(inverseBindMatrices, 16);
-  const socket = nodes.findIndex((n) => n.name === "LampSocket");
-  const face = meshes[nodes.find((n) => n.skin === 0).mesh].primitives[0];
-  const clips = new Map();
-  for (const clip of animations) {
-    const channels = new Map();
-    let weights, duration;
-    for (const {
-      target: { node, path },
-      sampler,
-    } of clip.channels) {
-      const { input, output } = clip.samplers[sampler];
-      const count = accessors[input].count;
-      const data = floats(
-        output,
-        path === "rotation" ? 4 : path === "translation" ? 3 : 1,
-      );
-      const width = data.length / count;
-      function sample(seconds) {
-        const f = Math.min(
-          count - 1,
-          (seconds * (count - 1)) / accessors[input].max[0],
-        );
-        const i = Math.min(count - 2, Math.floor(f)),
-          k = i * width;
-        return blendTrack(
-          data.subarray(k, k + width),
-          data.subarray(k + width, k + 2 * width),
-          f - i,
-        );
-      }
-      if (path === "weights") {
-        weights = sample;
-        duration = accessors[input].max[0];
-      } else {
-        if (!channels.has(node)) channels.set(node, {});
-        channels.get(node)[path] = sample;
-      }
+  const motion = skins[0].extras?.motion;
+  const socket = nodes.findIndex(
+    (n) => n.name === (motion?.grip?.socket ?? "LampSocket"),
+  );
+  const body = meshes[nodes.find((n) => n.skin === 0).mesh];
+  const face = body.primitives[0];
+  function hasHem(index) {
+    if (index === undefined) return false;
+    const count = accessors[index].count;
+    const mask = new Int8Array(buffer, offset(index), count * 4);
+    const xyz = floats(face.attributes.POSITION, 3);
+    for (let i = 0; i < count; i++) {
+      if (mask[4 * i + 3] < 0 && mask[4 * i + 2] > 0 && xyz[3 * i + 1] < 1.05)
+        return true;
     }
-    clips.set(clip.name, { ...clip.extras, duration, channels, weights });
+    return false;
   }
-  function blendTrack(a, b, x) {
-    const quaternion = a.length === 4;
-    const flip =
-      quaternion && a.reduce((v, q, i) => v + q * b[i], 0) < 0 ? -1 : 1;
-    const result = Array.from(a, (v, i) => v + x * (b[i] * flip - v));
-    if (quaternion) {
-      const length = Math.hypot(...result);
-      for (let i = 0; i < 4; i++) result[i] /= length;
-    }
-    return result;
-  }
+  const clips = motionLibrary(doc, floats, body, bind);
   function sample(name, time) {
     const clip = clips.get(name);
     const t = clip.loop ? time % clip.duration : Math.min(time, clip.duration);
     return {
       face: clip.weights(t),
       bone: (id, kind) =>
-        clip.channels.get(id)?.[kind]?.(t) ?? nodes[id][kind] ?? [0, 0, 0],
+        clip.channels.get(id)?.[kind]?.(t) ??
+        nodes[id][kind] ??
+        (kind === "rotation" ? [0, 0, 0, 1] : [0, 0, 0]),
     };
   }
   const buffers = new Map();
@@ -139,8 +113,16 @@ export function valeModel(gl, buffer) {
     region("NORMAL", grip),
     region("NORMAL", 0, grip),
   ];
+  let previousWeights;
   function morph(weights) {
+    const sameFace =
+      previousWeights &&
+      weights
+        .slice(0, grip)
+        .every((weight, i) => weight === previousWeights[i]);
+    const sameGrip = previousWeights && weights[grip] === previousWeights[grip];
     for (const { buffer, lo, rest, points, group, first } of regions) {
+      if (first === grip ? sameGrip : sameFace) continue;
       let n = first;
       points.set(rest);
       for (const { ids, deltas } of group) {
@@ -154,12 +136,15 @@ export function valeModel(gl, buffer) {
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.bufferSubData(gl.ARRAY_BUFFER, lo * 4, points);
     }
+    previousWeights = weights;
   }
   const skin = new Float32Array(joints.length * 16);
-  const feet = new Float32Array(12);
-  const soles = joints
-    .map((id, i) => [nodes[id].name, i])
-    .filter(([n]) => n.startsWith("Foot."));
+  const feet = new Float32Array(motion?.wheelContacts ?? 12);
+  const soles = motion?.wheelContacts
+    ? []
+    : joints
+        .map((id, i) => [nodes[id].name, i])
+        .filter(([n]) => n.startsWith("Foot."));
   const indicesData = new Uint16Array(
     meshes.reduce(
       (sum, mesh) =>
@@ -172,11 +157,21 @@ export function valeModel(gl, buffer) {
     ),
   );
   let end = 0;
+  const vertexBytes = Math.max(
+    ...meshes.flatMap((mesh) =>
+      mesh.primitives.flatMap((part) =>
+        Object.values(part.attributes).map((i) => {
+          const view = bufferViews[accessors[i].bufferView];
+          return (view.byteOffset ?? 0) + view.byteLength;
+        }),
+      ),
+    ),
+  );
   const gpu = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
   gl.bufferData(
     gl.ARRAY_BUFFER,
-    new Uint8Array(buffer, 28 + length),
+    new Uint8Array(buffer, 28 + length, vertexBytes),
     gl.STATIC_DRAW,
   );
   const elements = gl.createBuffer();
@@ -187,24 +182,29 @@ export function valeModel(gl, buffer) {
       const vao = gl.createVertexArray();
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elements);
-      ["POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0"].forEach(
-        (name, i) => {
-          const index = attributes[name];
-          if (index === undefined) return;
-          const { type, componentType } = accessors[index];
-          gl.enableVertexAttribArray(i);
-          const animated = buffers.get(index);
-          gl.bindBuffer(gl.ARRAY_BUFFER, animated ?? gpu);
-          gl.vertexAttribPointer(
-            i,
-            Number(type.slice(-1)),
-            componentType,
-            false,
-            0,
-            animated ? 0 : offset(index) - 28 - length,
-          );
-        },
-      );
+      [
+        "POSITION",
+        "NORMAL",
+        "COLOR_0",
+        "JOINTS_0",
+        "WEIGHTS_0",
+        "_FIBER",
+      ].forEach((name, i) => {
+        const index = attributes[name];
+        if (index === undefined) return;
+        const { type, componentType } = accessors[index];
+        gl.enableVertexAttribArray(i);
+        const animated = buffers.get(index);
+        gl.bindBuffer(gl.ARRAY_BUFFER, animated ?? gpu);
+        gl.vertexAttribPointer(
+          i,
+          Number(type.slice(-1)),
+          componentType,
+          accessors[index].normalized ?? false,
+          0,
+          animated ? 0 : offset(index) - 28 - length,
+        );
+      });
       const count = accessors[indices].count,
         start = end;
       indicesData.set(new Uint16Array(buffer, offset(indices), count), start);
@@ -216,12 +216,24 @@ export function valeModel(gl, buffer) {
   gl.bindVertexArray(null);
   return {
     skin,
+    secondary: secondaryMotion(doc, skin),
+    hasHem: hasHem(face.attributes._FIBER),
+    surface: face.attributes._FIBER !== undefined,
     clips,
+    motion,
+    locomotion: clips.has("Roll") ? "Roll" : clips.has("Walk") ? "Walk" : null,
+    stride: motion?.stride ?? 0.89,
+    framing: body.extras.framing,
     feet,
-    pose(t, name = "Pond Idle", from = null, mix = 1) {
+    pose(t, name = "Pond Idle", from = null, mix = 1, controls = null) {
       const main = sample(name, t);
       const other = from && mix < 1 ? sample(from.name, from.time) : null;
-      morph(other ? blendTrack(other.face, main.face, mix) : main.face);
+      const weights = other
+        ? blendTrack(other.face, main.face, mix)
+        : main.face;
+      const layer =
+        controls && performanceLayer(weights, controls, name === "Roll");
+      morph(weights);
       let lamp;
       const world = new Map();
       joints.forEach((id, k) => {
@@ -229,7 +241,8 @@ export function valeModel(gl, buffer) {
           const a = main.bone(id, kind);
           return other ? blendTrack(other.bone(id, kind), a, mix) : a;
         }
-        let m = transform(get("rotation"), get("translation"));
+        const q = get("rotation");
+        let m = transform(layer ? layer(nodes[id], q) : q, get("translation"));
         if (world.has(id)) m = product(world.get(id), m);
         for (const child of nodes[id].children ?? []) world.set(child, m);
         skin.set(product(m, bind.subarray(k * 16, k * 16 + 16)), 16 * k);
@@ -237,21 +250,26 @@ export function valeModel(gl, buffer) {
       });
       for (const [bone, index] of soles) {
         const left = bone === "Foot.L";
-        const x = left ? 0.178 : -0.09,
-          z = left ? -0.0245 : 0.0245;
+        const [x, z, dx, dz] =
+          motion?.soles?.[bone] ??
+          (left
+            ? [0.178, -0.0245, 0.022, 0.098]
+            : [-0.09, 0.0245, -0.066, 0.076]);
         const m = index * 16;
         for (let i = 0; i < 3; i++) {
           const at = m + i;
           const p = skin[at] * x + skin[at + 8] * z + skin[at + 12];
           const off = (left ? 0 : 6) + i;
           feet[off] = p;
-          feet[off + 3] =
-            p +
-            skin[at] * (left ? 0.022 : -0.066) +
-            skin[at + 8] * (left ? 0.098 : 0.076);
+          feet[off + 3] = p + skin[at] * dx + skin[at + 8] * dz;
         }
       }
       return lamp;
+    },
+    dispose() {
+      for (const { vao } of parts) gl.deleteVertexArray(vao);
+      for (const buffer of [gpu, elements, ...buffers.values()])
+        gl.deleteBuffer(buffer);
     },
     draw(uniform, visible) {
       for (const { vao, material, count, start } of parts) {

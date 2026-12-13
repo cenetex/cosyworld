@@ -1,0 +1,165 @@
+import { cloth } from "./cloth.mjs";
+import { valeModel } from "./vale.mjs";
+
+export const order = [1, 0, 2, 3];
+
+export function player(gl, actor, buffer) {
+  const model = valeModel(gl, buffer);
+  const fabric = cloth();
+  const ground = model.clips.has("Ground Idle")
+    ? model.pose(0, "Ground Idle")
+    : null;
+  const seed =
+    Array.from(actor.id).reduce((s, a) => s * 1.17 + a.charCodeAt(0), 0) % 6;
+  let reset = true;
+  function seek() {
+    reset = true;
+    fabric.reset();
+  }
+  function pose({
+    time,
+    dt,
+    angle,
+    walk,
+    perform,
+    lamp,
+    moving,
+    wind,
+    compute,
+    detail,
+    action,
+  }) {
+    const roll = walk && model.locomotion === "Roll";
+    const handsFree = !lamp && model.clips.has("Ground Idle");
+    let name = walk
+      ? handsFree
+        ? "Walk Empty"
+        : model.locomotion
+      : handsFree
+        ? "Ground Idle"
+        : "Pond Idle";
+    let t = time + (lamp ? 0 : seed);
+    if (action && lamp) {
+      const down = model.clips.get("Set Down").duration;
+      name = action.time < down ? "Set Down" : "Pick Up";
+      t = action.time - (name === "Pick Up" ? down : 0);
+    }
+    const phase = time + seed,
+      blink = (phase % 4.41) - 1.76;
+    const controls = {
+      blink: moving ? Math.max(0, 1 - Math.abs(blink) * 10) : 0,
+      smile: perform ? 0.65 : 0,
+      gesture: moving ? 0.34 * Math.sin(phase * 1.7) : 0,
+      eye: moving ? 0.42 * Math.sin(Math.floor(phase / 1.6)) : 0,
+      handsFree,
+      gaze: moving ? 0.45 * Math.sin(0.63 * phase) : 0,
+      perform:
+        roll || lamp
+          ? 0
+          : perform
+            ? 0.93
+            : moving
+              ? 0.5 + 0.4 * Math.sin(phase)
+              : 0.32,
+    };
+    const hand = model.pose(t, name, null, 1, controls);
+    const grounded =
+      action &&
+      lamp &&
+      (name === "Set Down"
+        ? t >= model.clips.get(name).cue
+        : t < model.clips.get(name).cue);
+    const grip = grounded ? ground : hand;
+    model.secondary(dt, moving, reset);
+    reset = false;
+    const offset = fabric.simulate(
+      moving && wind && detail && model.hasHem ? dt : 0,
+      walk ? 1.45 : 0.95,
+      angle,
+      compute,
+    );
+    const [x, y, z] = grip,
+      c = Math.cos(angle),
+      s = Math.sin(angle);
+    return {
+      model,
+      angle,
+      offset,
+      lamp,
+      light: [x * c + z * s, y, z * c - x * s],
+    };
+  }
+  return { actor, model, pose, seek };
+}
+
+export function drawCompany(
+  gl,
+  u,
+  people,
+  { ratio, top, floor, portrait, materials, wind, ...state },
+) {
+  const solo = people.length === 1,
+    narrow = ratio <= 1;
+  const rows = solo || !narrow ? 1 : 2;
+  const columns = people.length / rows;
+  const space = (floor - top) / rows;
+  const height = solo ? people[0].model.framing.height : 1.85;
+  const scale = solo
+    ? Math.min(
+        space / (portrait ? 0.64 : height),
+        ratio * (portrait ? 1.86 : 0.775),
+      )
+    : Math.min(space / height, (ratio / columns) * 0.84);
+  const positions = [];
+  const frames = people.map((player, i) => {
+    const pos = solo ? 0 : order[i];
+    const center = solo
+      ? narrow
+        ? 0.5
+        : portrait
+          ? 0.65
+          : 0.626
+      : ((pos % columns) + 0.5) / columns;
+    const bottom =
+      solo && portrait
+        ? top + height * scale
+        : top +
+          (Math.floor(pos / columns) + 0.5) * space +
+          height * scale * 0.5;
+    const angle = state.angle + (solo ? 0 : (0.48 - center) * 0.55);
+    positions.push(center, bottom);
+    const frame = player.pose({
+      ...state,
+      angle,
+      wind,
+      lamp:
+        !i &&
+        !state.perform &&
+        !(state.walk && player.model.locomotion === "Roll"),
+      detail: i === 0,
+    });
+    return { ...frame, center, bottom };
+  });
+  gl.clear(gl.DEPTH_BUFFER_BIT);
+  gl.uniform1f(u.time, state.time);
+  gl.uniform1i(u.company, people.length);
+  gl.uniform2fv(u.marks, positions);
+  for (const [
+    i,
+    { model, angle, offset, lamp, light, center, bottom },
+  ] of frames.entries()) {
+    gl.uniform1f(u.lit, lamp ? 0.95 : 0);
+    gl.uniform3fv(u.lamp, light);
+    gl.uniform4f(u.view, scale, ratio, center, bottom);
+    gl.uniform4f(u.propView, scale, angle, center, bottom);
+    gl.uniform1f(u.turn, angle);
+    gl.uniform1i(u.quality, materials && model.surface ? (i === 0 ? 2 : 1) : 0);
+    gl.uniform4fv(u.hem, offset);
+    gl.uniformMatrix4fv(u.bones, false, model.skin);
+    if (!i) {
+      gl.uniform1i(u.part, -1);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    model.draw(u.part, lamp);
+  }
+}

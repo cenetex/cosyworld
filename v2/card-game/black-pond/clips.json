@@ -1,0 +1,33 @@
+{
+  "shared": 202852,
+  "models": {
+    "vale": {
+      "bytes": 1938932,
+      "digest": "a1275523a58700c442b0693501ea1aa7b3a9be60ff333c6658387fbe8120f274"
+    },
+    "mara": {
+      "bytes": 1874748,
+      "digest": "e4e1b9b4dbbb38f24c98f1ad235309c1641eac17fc1130f77b900dd7dd810d39"
+    },
+    "ash": {
+      "bytes": 1671632,
+      "digest": "ae968d56eb91a834bd777633ab0d89be539df49f683299bcb230b48eaa00d7ac"
+    },
+    "nell": {
+      "bytes": 1508580,
+      "digest": "9f4a670eba5aeeec83ab46a3c77345766efdd1ffb70cd662e3df47ba4bcad2fc"
+    },
+    "tavi": {
+      "bytes": 1728780,
+      "digest": "25df4572ae26b44fe78c758243475ed0cb7ed67045a7ba9b2b053773047ac6c9"
+    },
+    "rue": {
+      "bytes": 1797360,
+      "digest": "de0faa86fcc6dd488e36c39e5979d8b7c142b3a4d682b63b0e141450b15b9b9d"
+    },
+    "orin": {
+      "bytes": 1792352,
+      "digest": "a2632e863e3099af9e56328f06d630187fbee1528fb47abc3614f41b40e60f23"
+    }
+  }
+}

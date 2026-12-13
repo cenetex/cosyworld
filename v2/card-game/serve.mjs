@@ -246,7 +246,7 @@ export function createServer({
         asset.offset,
       );
       const etag = `"${hash}"`;
-      const media = isMedia(asset.contentType);
+      const media = isMedia(asset.contentType) || asset.contentType === "model/gltf-binary";
       headers.ETag = media ? etag : `W/${etag}`;
       headers["Cache-Control"] =
         url.search === `?v=${hash}`
