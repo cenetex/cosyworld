@@ -17,7 +17,7 @@ function blend(a, b, weight) {
     .join("");
 }
 
-function palette(r, glow) {
+export function palette(r, glow) {
   const skin = blend(r.skin, "ffdaac", 0.2);
   const moon = blend(r.skin, "7185b6", 0.49);
   const base = blend(moon, skin, glow);

@@ -31,6 +31,8 @@ const files = [
   "black-pond/ink/index.html", "black-pond/ink/scene.css", "black-pond/ink/play.mjs",
   "black-pond/ink/brush.mjs", "black-pond/ink/painting.mjs", "black-pond/ink/shore.mjs",
   "black-pond/ink/portrait.mjs", "black-pond/ink/figure.mjs", "black-pond/ink/pose.mjs",
+  "black-pond/ink/model.mjs", "black-pond/ink/studio.mjs", "black-pond/ink/face.mjs",
+  "black-pond/ink/hair.mjs", "black-pond/ink/costume.mjs",
   "black-pond/ink/hand.mjs", "black-pond/ink/lamp.mjs",
   "black-pond/cloth.mjs", "black-pond/cloth-compute.mjs", "black-pond/weave.mjs",
   "black-pond/motion.mjs", "black-pond/secondary.mjs", "black-pond/studio-stage.mjs",

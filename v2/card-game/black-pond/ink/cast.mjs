@@ -3,7 +3,25 @@ import data from "../../assets/black-pond/ink-cast.json" with { type: "json" };
 const { fields, data: packed } = data.residents;
 const stride = fields.reduce((n, [, , width]) => n + width, 0);
 let raw;
-export const pond = data.pond;
+const vale = {
+  hair: "tousled",
+  hairColor: "201b26",
+  skin: "efa875",
+  eyes: "985127",
+  face: [0.98, 1.01, 0.95, 1.04, 0.14],
+  lid: 1,
+  build: 1,
+  cut: "tails",
+  cloth: "302b36",
+  lining: "413440",
+  shirt: "fff2d3",
+  trousers: "302834",
+  details: ["studs"],
+  hairVariant: 1,
+};
+export const pond = data.pond.map((r) =>
+  r.id === "vale" ? { ...vale, ...r } : r,
+);
 export const greek = data.greek.map((role) => ({
   ...data.models[role.model],
   ...role,

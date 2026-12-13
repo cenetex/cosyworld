@@ -1,3 +1,5 @@
+import { palette } from "./face.mjs";
+import { shade } from "./model.mjs";
 import { ink, cubic } from "./brush.mjs";
 import { lamp, pool } from "./lamp.mjs";
 import { smooth } from "../sequence.mjs";
@@ -67,46 +69,74 @@ function finger(ctx, i, open, skin, shadow) {
   ctx.restore();
 }
 
-function sleeve(ctx, glow) {
+function sleeve(ctx, glow, r, skin, shadow) {
   const d = (p, col, s, w = 1.8) => ink(ctx, p, col, s, w);
+  const fabric = ["vest", "apron", "overalls", "seated"].includes(r?.cut)
+    ? r.shirt
+    : r?.cloth;
+  if (r?.greek) {
+    d(
+      "M-523 -264 Q-353 -224 -170 -111 L-67 -80 31 -51 41 -21 -40 -8 -127 -36 -200 -57 Q-332 -85 -522 -99Z",
+      skin,
+      "#361e2d",
+    );
+    d(
+      "M-520 -146 Q-356 -126 -215 -80 L-151 -66 -87 -27 -215 -56 -520 -99Z",
+      shadow,
+    );
+    d(
+      "M-244 -144 Q-224 -115 -256 -61 L-210 -48 Q-184 -63 -193 -127Z",
+      "#" + r.trim,
+      "#432332",
+    );
+    d(
+      "M-251 -75 Q-224 -102 -243 -143 L-208 -131 -236 -129 Q-222 -104 -251 -75Z",
+      "#ffe6b3",
+    );
+    d("M-229 -74 L-218 -108 -207 -82Z M-225 -68 L-214 -78 -207 -63Z", shadow);
+    return;
+  }
   d(
     "M-520 -370 L-107 -195 -135 -23 Q-232 20 -253 182 L-315 360 -570 496Z",
-    "#1a1c30",
+    r ? shade(fabric, "1a1c30", 0.5) : "#1a1c30",
     "#0f1021",
   );
   d(
     "M-512 -92 L-174 -128 Q-250 -38 -241 -50 L-355 0 -296 -46 -498 51Z M-330 112 L-416 419 -381 128 -327 53 -367 81Z",
-    "#303047",
+    r ? shade(fabric, "303047", 0.22) : "#303047",
   );
   d(
     "M-519 -50 L-295 -105 -198 -196 -159 -41 Q-237 -59 -298 20 L-379 68 -338 17 -512 112Z",
-    "#282537",
+    r ? shade(fabric, "282537", 0.38) : "#282537",
     "#100f1d",
   );
   d(
     "M-267 -125 L-129 -91 -146 -48 -203 -25 -224 4 -269 -23 -308 -67Z",
-    "#706273",
+    r ? shade(fabric, "706273", 0.29) : "#706273",
     "#241729",
   );
   d(
     "M-194 -106 Q-130 -111 -91 -87 L-29 -76 Q9 -74 34 -47 L44 -23 31 -9 15 -16 -21 -14 -54 -1 -85 -20 -162 -42 -214 -49Z",
-    glow > 0.4 ? "#d9865c" : "#876074",
+    r ? shadow : glow > 0.4 ? "#d9865c" : "#876074",
     "#361e2d",
   );
   d(
     "M-259 -167 L-164 -123 Q-148 -84 -194 -38 L-222 -4 -248 -12 -235 -23 -264 -17 -282 -46 -267 -66 -303 -70Z",
-    "#dbb897",
+    r ? shade(r.shirt, "dbb897", 0.15) : "#dbb897",
     "#322536",
   );
   d(
     "M-235 -23 L-215 -61 -218 -84 -242 -58 -229 -93 -258 -112 -197 -115 -187 -93 -220 -31Z M-277 -50 L-262 -39 -269 -32Z",
-    "#8b6b68",
+    r ? shade(r.shirt, "8b6b68", 0.69) : "#8b6b68",
   );
   d(
     "M-202 -49 L-186 -108 -199 -93 -193 -113 -167 -120 Q-156 -100 -202 -49Z",
-    "#ffe6b3",
+    r ? shade(r.shirt, "ffe6b3", 0.68) : "#ffe6b3",
   );
-  d("M-443 -18 L-294 -133 -257 -201 -278 -145 -276 -110 -343 -66Z", "#414053");
+  d(
+    "M-443 -18 L-294 -133 -257 -201 -278 -145 -276 -110 -343 -66Z",
+    r ? shade(fabric, "414053", 0.28) : "#414053",
+  );
   cubic(
     ctx,
     "#995846",
@@ -125,15 +155,16 @@ export function hand(ctx, frame) {
   const pull = smooth((release - 0.23) / 0.77);
   const across = -335 * pull - 15 * open;
   const up = -207 * pull - 64 * open;
-  const skin = glow > 0.4 ? "#eda370" : "#b58c92",
-    shadow = glow > 0.4 ? "#af5440" : "#774e68";
+  const colors = frame.actor && palette(frame.actor, glow);
+  const skin = colors?.skin ?? (glow > 0.4 ? "#eda370" : "#b58c92"),
+    shadow = colors?.wash ?? (glow > 0.4 ? "#af5440" : "#774e68");
   const place = () => {
     ctx.translate(x + across, y + up);
     ctx.rotate(-0.17 * pull + 0.015 * Math.sin(time * 2));
   };
   ctx.save();
   place();
-  sleeve(ctx, glow);
+  sleeve(ctx, glow, frame.actor, skin, shadow);
   ink(
     ctx,
     "M-77 -57 Q-50 -21 -41 3 Q-29 30 -6 22 L18 13 Q30 4 10 -3 L-11 -10 -2 -45Z",

@@ -1,3 +1,4 @@
+import { director } from "./studio.mjs";
 import { passage, stranded } from "../route.mjs";
 import {
   start,
@@ -104,9 +105,9 @@ function labels() {
       " · " +
       (here
         ? s.world.lamp === "hand"
-          ? "Vale holds the Lamp"
+          ? (s.actor?.name || "Vale") + " holds the Lamp"
           : "The Lamp rests on the ground"
-        : "Vale stands alone"),
+        : (s.actor?.name || "Vale") + " is alone"),
   );
 }
 
@@ -147,6 +148,8 @@ function draw(now) {
   const blink = Math.max(0, 1 - Math.abs((time % 4.3) - 3.85) / 0.128);
   const params = {
     ...pose(s.p),
+    ...acting(time, reduced.matches),
+    actor: s.actor,
     time,
     blink,
     glow: s.glow,
@@ -240,7 +243,12 @@ get("#music").onclick = async () => {
   }
 };
 window.addEventListener("keydown", (e) => {
-  if (e.target.matches("button,input") || e.metaKey || e.ctrlKey || e.altKey)
+  if (
+    e.target.closest("button,input,select") ||
+    e.metaKey ||
+    e.ctrlKey ||
+    e.altKey
+  )
     return;
   if (e.code === "Space") {
     e.preventDefault();
@@ -249,6 +257,7 @@ window.addEventListener("keydown", (e) => {
   if (/^[1-4]$/.test(e.key)) buttons[Number(e.key) - 1].click();
 });
 window.addEventListener("resize", request);
+new ResizeObserver(request).observe(canvas);
 reduced.addEventListener("change", request);
 async function load(url, pond = false) {
   const image = new Image();
@@ -266,6 +275,10 @@ async function init() {
   labels();
   request();
 }
+const acting = director(s, () => {
+  labels();
+  request();
+});
 init().catch((error) => {
   console.error(error);
   status.textContent = "The paintings could not be loaded.";

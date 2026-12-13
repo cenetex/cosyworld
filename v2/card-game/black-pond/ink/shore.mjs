@@ -1,6 +1,7 @@
 import { cubic, ink, trace } from "./brush.mjs";
 import { seed } from "./painting.mjs";
 import { lamp, pool } from "./lamp.mjs";
+import { castBody, bust } from "./model.mjs";
 import { figure } from "./figure.mjs";
 import { hand } from "./hand.mjs";
 import { portrait } from "./portrait.mjs";
@@ -160,7 +161,9 @@ export function wide(ctx, w, h, art, s) {
   }
   ctx.restore();
   const scale = Math.min(h / 568, w / 335);
-  const origin = Math.min(w * 0.283, w - 218 * scale);
+  const origin = s.actor
+    ? Math.min(w * 0.4, Math.max(149 * scale, w * 0.316))
+    : Math.min(w * 0.283, w - 218 * scale);
   const hits = [
     {
       action: "cross",
@@ -206,7 +209,7 @@ export function wide(ctx, w, h, art, s) {
     pool(ctx, 466, 524, 182, 42, "#f7ac52", s.glow * (0.49 + 0.36 * s.lower));
   pool(ctx, 384, 529, 113, 13, "#0f0d20", 0.92);
   if (s.here) pool(ctx, 485, 529, 36, 6, "#120e20", s.lower);
-  figure(ctx, s, (x, y) => {
+  const center = (s.actor ? castBody : figure)(ctx, s, (x, y) => {
     if (!s.here) return;
     if (!s.pencil) pool(ctx, x, y + 51, 104, 116, "#ff993d", s.glow * 0.43);
     hits.unshift({
@@ -218,6 +221,12 @@ export function wide(ctx, w, h, art, s) {
     });
     lamp(ctx, x, y, 82, s);
   });
+  if (s.actor) {
+    const target = hits.find((h) => h.action === "face");
+    target.x = origin + (center[0] - 390) * scale;
+    target.y = h * 0.899 + (center[1] - 530) * scale;
+    target.ry = 56 * scale;
+  }
   ctx.restore();
   if (!s.attic) {
     reeds(ctx, 0, h, Math.min(w / 1140, h / 820), s, 1);
@@ -229,10 +238,16 @@ export function wide(ctx, w, h, art, s) {
 
 export function close(ctx, w, h, art, s) {
   const face = s.shot === "face";
-  const scale = Math.max(h / 450, Math.min(w / 768, h / 407));
-  const eye = Math.max(386, 528 - (w * 0.35) / scale);
+  const scale =
+    face && s.actor
+      ? Math.min(h / 463, w / 315)
+      : Math.max(h / 450, Math.min(w / 768, h / 407));
+  const eye = s.actor ? 385 : Math.max(386, 528 - (w * 0.35) / scale);
   const left = w / 2 - (face ? eye : 409) * scale,
-    top = h - 450 * scale;
+    top =
+      face && s.actor
+        ? h - Math.min(505 * scale, (h + 437 * scale) / 2)
+        : h - 450 * scale;
   ctx.save();
   const bg = (s.attic ? (s.glow > 0.5 ? art.attic : art.dark) : art.pond)(
     s.pencil,
@@ -250,7 +265,8 @@ export function close(ctx, w, h, art, s) {
   if (!s.pencil) dust(ctx, w, h, s);
   ctx.translate(left, top);
   ctx.scale(scale, scale);
-  if (face) portrait(ctx, s);
+  if (face && s.actor) bust(ctx, s.actor, s);
+  else if (face) portrait(ctx, s);
   else {
     if (!s.attic) {
       ink(

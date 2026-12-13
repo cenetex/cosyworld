@@ -151,10 +151,6 @@ function rear(ctx, r, s, p) {
     ctx.restore();
   }
   if (style === "loose" || style === "ringlets") {
-    d(
-      "M-121 6 Q-131 101 -118 208 Q-90 244 0 245 Q100 245 116 190 L121 -10Z",
-      deep,
-    );
     for (const side of [-1, 1]) {
       ctx.save();
       ctx.scale(side, 1);
@@ -540,6 +536,16 @@ function wear(ctx, r, s, p) {
       }
     }
     ctx.restore();
+  }
+}
+
+export function backdrop(ctx, r, s) {
+  if (r.hair === "loose" || r.hair === "ringlets") {
+    const p = brushes(ctx, r, s);
+    p.d(
+      "M-121 6 Q-131 101 -118 208 Q-90 244 0 245 Q100 245 116 190 L121 -10Z",
+      p.deep,
+    );
   }
 }
 

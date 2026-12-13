@@ -12,7 +12,7 @@
   </head>
   <body>
     <main>
-      <canvas aria-label="Vale and the Lamp at Black Pond"></canvas>
+      <canvas id="view" aria-label="Vale and the Lamp at Black Pond"></canvas>
       <header>
         <div>
           <small
@@ -24,6 +24,15 @@
             >CosyWorld</small
           >
           <h1>Black Pond</h1>
+          <button
+            id="cast"
+            aria-label="Choose cast"
+            aria-expanded="false"
+            aria-controls="studio"
+          >
+            <span>Vale</span
+            ><svg viewBox="0 0 24 24"><path d="M5 9L12 16L19 9" /></svg>
+          </button>
         </div>
         <div id="tools">
           <button
@@ -58,6 +67,79 @@
         </div>
       </header>
       <output role="status">Arriving at Black Pond…</output>
+      <aside id="studio" aria-label="Ink cast" hidden>
+        <div id="library">
+          <strong>Cast</strong><span id="total"></span
+          ><button id="dismiss" title="Close cast" aria-label="Close cast">
+            ×
+          </button>
+        </div>
+        <nav id="groups" aria-label="Cast collection">
+          <button data-group="pond">Travellers</button
+          ><button data-group="greek">Greek</button
+          ><button data-group="shore">Residents</button>
+        </nav>
+        <div id="portraits">
+          <button class="card">
+            <canvas width="156" height="178"></canvas></button
+          ><button class="card">
+            <canvas width="156" height="178"></canvas></button
+          ><button class="card">
+            <canvas width="156" height="178"></canvas>
+          </button>
+        </div>
+        <div id="chooser">
+          <button id="prev" aria-label="Previous actor">‹</button>
+          <select id="actor" aria-label="Character"></select>
+          <input
+            type="number"
+            min="0"
+            max="9999"
+            step="1"
+            id="seed"
+            aria-label="Resident number"
+            hidden
+          />
+          <button id="next" aria-label="Next actor">›</button>
+          <button
+            id="pick"
+            aria-label="Random character"
+            title="Random character"
+          >
+            <svg viewBox="0 0 24 24">
+              <rect x="2.5" y="2.5" width="19" height="19" rx="4" />
+              <path
+                stroke-width="3"
+                d="M7 7h.1M12 12h.1M17 17h.1M7 17h.1M17 7h.1"
+              />
+            </svg>
+          </button>
+        </div>
+        <div id="actor-title"></div>
+        <div id="acting">
+          <label
+            >Turn<input type="range" id="yaw" min="-100" max="100" value="46"
+          /></label>
+          <label
+            >Smile<input type="range" id="smile" min="0" max="100" value="17"
+          /></label>
+          <button
+            id="voice"
+            aria-label="Animate speech"
+            title="Animate the mouth silently"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M3 10V14 M8 6V18 M13 3V21 M18 7V17 M23 10V14" />
+            </svg>
+            Talk
+          </button>
+        </div>
+        <p>
+          Drag the face to turn. Switch to Wide to watch the same actor set down
+          the Lamp.
+        </p>
+      </aside>
     </main>
     <footer>
       <div id="transport">
