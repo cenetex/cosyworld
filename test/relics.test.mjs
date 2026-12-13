@@ -50,7 +50,7 @@ it("matches generated frontier models to their authored originals", () => {
     /^elysium-\w+-token$/u.test(id)).map(([id, thing]) => [thing.art, id]));
   const checked = new Set();
   for (const [id, thing] of Object.entries(packThings)) {
-    if (!id.startsWith("elysium-frontier-relic-") || checked.has(thing.art)) continue;
+    if (!id.startsWith("elysium-frontier-relic-")) continue;
     checked.add(thing.art);
     expect(relicModel(id)).toEqual(relicModel(originals.get(thing.art)));
   }
