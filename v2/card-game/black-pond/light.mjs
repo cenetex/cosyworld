@@ -1,3 +1,4 @@
+import { paintVertex, paintFragment } from "./paint.mjs";
 import { weave } from "./weave.mjs";
 
 const shared = `#version 300 es
@@ -22,6 +23,7 @@ vec2 screen(vec3 p){
 export const vertex =
   shared +
   `
+${paintVertex}
 layout(location=0) in vec3 position;
 layout(location=1) in vec3 normal;
 layout(location=2) in vec3 color;
@@ -57,6 +59,7 @@ void main(){
     gl_Position=vec4(uv*vec2(2.,-2.)+vec2(-1.,1.),.99,1.);
     return;
   }
+  paintCoordinates();
   mat4 skin=mat4(1.);
   if(part<2){
     ivec4 j=ivec4(joints);
@@ -110,6 +113,7 @@ const vec3 honey=vec3(1.,.57,.22);
 float spot(vec2 v){return exp(-dot(v,v));}
 float noise(vec2 v){return fract(sin(dot(v,vec2(45.521,91.487)))*1847.63);}
 vec2 plane(vec2 a){return a*vec2(view.y,1.);}
+${paintFragment}
 vec3 landscape(vec2 light){
   vec2 scale=min(vec2(1.),vec2(view.y/1.77778,1.77778/view.y));
   vec2 q=uv*scale+vec2(room==0?.681:.444,.012)*(1.-scale);
@@ -192,6 +196,12 @@ void main(){
   if(part<0){pixel=vec4(mix(landscape(prop(wick)),mist,effect.x),1.);return;}
   vec3 N=normalize(n), L=wick-p;
   float r=length(L);
+  if(anime>.5&&part<2){
+    float glow=lit*effect.w/(1.+6.*r*r);
+    vec3 ink=painted(N,pow(max(base,vec3(.001)),vec3(.455)),L/max(r,.0001),glow);
+    pixel=vec4(mix(ink,mist,effect.x),1.);
+    return;
+  }
   if(quality>1 && fibers.w<-.01){
     vec3 V=warp-dot(warp,N)*N;
     V/=max(length(V),.0001);
