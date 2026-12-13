@@ -67,6 +67,8 @@ function mirror(ctx, art, s) {
   ctx.clip(open);
   if (attic)
     ctx.drawImage(art.pond(pencil), 532, 50, 510, 754, -122, -240, 244, 454);
+  else if (art.portal)
+    ctx.drawImage(art.portal,-64,-125,128,250);
   else
     ctx.drawImage(art.attic(pencil), 1170, 35, 398, 752, -66, -138, 133, 275);
   if (!pencil) pool(ctx, 0, 50, w * 1.6, h, attic ? "#77caff" : "#ffaf45", 0.5);

@@ -1,0 +1,110 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #070a14;
+  color: #ffe7b8;
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+  overflow: hidden;
+  font:
+    16px Georgia,
+    serif;
+}
+main {
+  position: relative;
+  isolation: isolate;
+  width: min(100vw, 177.77778dvh);
+  aspect-ratio: 16/9;
+  container-type: size;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+button {
+  position: absolute;
+  cursor: pointer;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  touch-action: manipulation;
+  border-radius: 8px;
+}
+button:focus-visible {
+  outline: 2px solid #fff0b1;
+  outline-offset: 4px;
+}
+#start {
+  left: 57%;
+  width: 22%;
+  top: 68%;
+  height: 10%;
+  border-radius: 6cqh;
+}
+#high,
+#low {
+  top: 36%;
+  height: 48%;
+  width: 17.4%;
+}
+#high {
+  left: 50.25%;
+}
+#low {
+  left: 69.75%;
+}
+#controls {
+  position: absolute;
+  right: 2%;
+  top: 3%;
+  display: flex;
+  gap: 8px;
+  transition: opacity 0.3s;
+}
+#controls button {
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: #080e209e;
+  border: 1px solid #eed39650;
+  border-radius: 50%;
+  width: clamp(28px, 5.4cqh, 52px);
+  height: clamp(28px, 5.4cqh, 52px);
+}
+#controls button[hidden] {
+  display: none;
+}
+#controls svg {
+  width: 47%;
+  height: 47%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#controls button:hover {
+  background: #27192e;
+}
+#controls.idle:not(:hover, :focus-within) {
+  opacity: 0;
+}
+#notice {
+  position: absolute;
+  inset: 45% 10% auto;
+  text-align: center;
+  font-size: clamp(13px, 2.6cqh, 26px);
+  letter-spacing: 0.05em;
+}
+#live {
+  position: absolute;
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+}
