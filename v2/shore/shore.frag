@@ -7,6 +7,7 @@ uniform vec4 lantern; // wick position and visibility
 uniform vec4 camera; // eye.xyz and yaw
 uniform vec4 scene;  // night, visible lamp, known station, signed route preview
 uniform vec4 paths;  // mirror (hidden, shut, open), back path, hour, cast floor
+uniform highp sampler2D castPaint, castZ, poolPaint, poolZ;
 out vec4 frag;
 #define tm params.z
 const float PI = 3.141593;
@@ -199,7 +200,7 @@ vec3 shade(vec3 ro, vec3 rd, vec2 hit) {
       c+=halo(ro,rd,t,lamp,amber,.67);
     }
     c+=halo(ro,rd,t,vec3(-4.85,1.89,4.46),amber,.87);
-    c+=halo(ro,rd,t,vec3(-6.67,.94,2.84),amber,.52);
+    c+=halo(ro,rd,t,vec3(-6.67,1.44,2.84),amber,.52);
     c+=halo(ro,rd,t,vec3(-7.43,2.68,-3.98),amber*.38,1.45);
     if(paths.y>.5)c+=halo(ro,rd,t,vec3(-9.45,2.77,-7.36),amber,.77);
   }
@@ -256,6 +257,12 @@ vec3 reeds(vec3 c, vec3 ro, vec3 rd, float t, vec2 root, float size) {
   }
   return c;
 }
+// The skinned mesh projection encodes 1 - .1 / forward in hardware Z.
+// Convert that to metres along each ray before comparing with the solids.
+float eyeDepth(float z) { return .1 / max(1.-z,.00001); }
+vec3 filmLight(vec3 color) {
+  return pow(color,vec3(1.78))*(.48+.69*color*color*color);
+}
 void main() {
   // Share this projection with shore-route.mjs when the hand rises.
   float frame = clamp(paths.w * 1.16, .55, 1.) * params.y;
@@ -268,6 +275,11 @@ void main() {
   float yaw = camera.w;
   rd.xz = mat2(cos(yaw), sin(yaw), -sin(yaw), cos(yaw)) * rd.xz;
   float wt = rd.y < 0. ? min(44., -ro.y / rd.y) : 44.;
+  vec2 pixel = gl_FragCoord.xy / params.xy;
+  vec2 forward = vec2(sin(yaw),-cos(yaw));
+  vec2 right = vec2(cos(yaw),sin(yaw));
+  float viewZ = dot(rd.xz,forward);
+  float actor = eyeDepth(texture(castZ,pixel).r)/viewZ;
   vec2 hit = march(ro, rd, min(26., wt), 88);
   // A ray that missed the bounded solids only sees water inside the pond.
   // Finish grazing rays analytically on the forest floor.
@@ -292,10 +304,23 @@ void main() {
     vec3 rr = reflect(rd, n);
     rr.y = max(rr.y, .001);
     vec3 ref;
-    if (wt < (params.w > 1.5 ? 23. : 10.))
-      ref = shade(p + vec3(0, .002, 0), rr,
-                  march(p + vec3(0, .002, 0), rr, 26., params.w > 1.5 ? 62 : 32));
-    else
+    if (wt < (params.w > 1.5 ? 23. : 10.)) {
+      vec3 start=p+vec3(0,.002,0);
+      vec2 bounce=march(start,rr,26.,params.w>1.5?62:32);
+      ref=shade(start,rr,bounce);
+      // Mirror the eye across y=0. Reproject the wave-perturbed ray and
+      // reject samples in front of the waterline or behind the far bank.
+      float rz=max(.01,dot(rr.xz,forward));
+      vec2 bend=vec2(dot(rr.xz,right),-rr.y)/rz-vec2(dot(rd.xz,right),rd.y)/viewZ;
+      vec2 sampleAt=pixel+bend*lens*frame*.51/params.xy;
+      if(all(greaterThan(sampleAt,vec2(0.)))&&all(lessThan(sampleAt,vec2(1.)))){
+        float beyond=(eyeDepth(texture(poolZ,sampleAt).r)-reach*viewZ)/rz;
+        if(beyond>.0 && beyond<bounce.x){
+          vec4 model=texture(poolPaint,sampleAt);
+          ref=mix(ref,filmLight(model.rgb)*1.54,model.a);
+        }
+      }
+    } else
       ref = woodland(sky(rr),p,rr,50.);
     float fres = .29 + .58 * pow(1. - sat(-dot(rd, n)), 4.);
     c = vec3(.004, .018, .034) * (.34 + ripple) +
@@ -321,7 +346,17 @@ void main() {
   } else
     c = shade(ro, rd, hit);
   float depth=hit.y>0. ? hit.x : wt;
+  bool visible=actor<depth;
+  if(visible){
+    vec4 body=texture(castPaint,pixel);
+    c=mix(c,filmLight(body.rgb),body.a);
+    depth=actor;
+  }
+  if(lantern.w>.5) c+=halo(ro,rd,depth,lantern.xyz,amber,.29);
   if (ro.y < 2.15 || rd.y < 0.) {
+    c=reeds(c,ro,rd,depth,vec2(-3.19,8.61),.48);
+    c=reeds(c,ro,rd,depth,vec2(1.63,7.79),.51);
+    c=reeds(c,ro,rd,depth,vec2(2.24,8.37),.76);
     c=reeds(c,ro,rd,depth,vec2(6.42,-3.49),.8);
     c=reeds(c,ro,rd,depth,vec2(6.51,-2.89),1.06);
     c=reeds(c,ro,rd,depth,vec2(6.25,-1.92),.74);
@@ -349,5 +384,5 @@ void main() {
   c += (hash(gl_FragCoord.xy) - .5) * .013;
   float focus=abs(uv.y+.062);
   float blur=max(.51*smoothstep(.21,.50,focus),1.-smoothstep(1.15,3.2,depth));
-  frag = vec4(c, params.w>1.5 ? blur : 1.);
+  frag = vec4(c, params.w>1.5 ? (visible ? .0 : blur) : 1.);
 }

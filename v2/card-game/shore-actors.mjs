@@ -108,8 +108,9 @@ function sample(current, now, combat, toward) {
   };
 }
 
-function portrait(stage, id, prop, ready) {
+function portrait(stage, id, prop, ready, sceneGL) {
   let figure, canvas, gl, draw, observer, current;
+  let resources, mesh, loading;
   let cue, standing;
   let stopped = false,
     frame = 0,
@@ -132,7 +133,18 @@ function portrait(stage, id, prop, ready) {
     hide();
     if (gl && !gl.isContextLost())
       gl.getExtension("WEBGL_lose_context")?.loseContext();
-    draw = canvas = gl = null;
+    draw = canvas = gl = mesh = resources = null;
+  }
+
+  function grip(dx, y, h) {
+    const item = figure.querySelector(
+      '.portrait-held-item:not([data-item="lamp"])',
+    );
+    if (item) {
+      const left = 50 + (100 * dx * h) / Math.max(1, figure.clientWidth);
+      item.style.setProperty("--grip-x", left.toFixed(1) + "%");
+      item.style.setProperty("--grip-y", (100 * y).toFixed(1) + "%");
+    }
   }
 
   function paint(now) {
@@ -158,14 +170,7 @@ function portrait(stage, id, prop, ready) {
           ...sample(current, now, combat, figure.dataset.facing),
           now,
         });
-        const item = figure.querySelector(
-          '.portrait-held-item:not([data-item="lamp"])',
-        );
-        if (item) {
-          const left = 50 + (100 * dx * h) / Math.max(1, figure.clientWidth);
-          item.style.setProperty("--grip-x", left.toFixed(1) + "%");
-          item.style.setProperty("--grip-y", (100 * y).toFixed(1) + "%");
-        }
+        grip(dx, y, h);
         if (!last && (gl.isContextLost() || gl.getError() !== gl.NO_ERROR))
           return dispose();
         if (!figure.dataset.shoreModel) {
@@ -187,7 +192,34 @@ function portrait(stage, id, prop, ready) {
   function refresh() {
     cancelAnimationFrame(frame);
     frame = last = 0;
-    if (figure && draw && !document.hidden) paint(performance.now());
+    if (!figure || document.hidden) return;
+    if (sceneGL && !stage.hasAttribute("data-combat")) {
+      canvas?.remove();
+      observer?.disconnect();
+      if (mesh) {
+        figure.dataset.shoreModel = id;
+        ready();
+      }
+      return;
+    }
+    if (!canvas) setupPortrait();
+    if (!canvas) return;
+    const body = figure.querySelector(".portrait-body");
+    if (canvas.parentNode !== body) {
+      body.append(canvas);
+      observer.observe(body);
+    }
+    if (draw) paint(performance.now());
+    else if (!loading) {
+      delete figure.dataset.shoreModel;
+      loading = load(gl)
+        .then((render) => {
+          if (stopped) return;
+          draw = render;
+          refresh();
+        })
+        .catch(dispose);
+    }
   }
 
   function rest() {
@@ -223,46 +255,51 @@ function portrait(stage, id, prop, ready) {
     refresh();
   }
 
-  async function load() {
+  async function load(context) {
     const { signal } = lifetime;
-    const [module, bytes, lamp] = await Promise.all([
+    resources ??= Promise.all([
       import("./shore-actor-render.mjs"),
       fetchModel(cast[id], signal),
       prop(),
     ]);
-    if (signal.aborted) return;
-    draw = await module.createPortrait(gl, id, bytes, lamp);
-    if (!signal.aborted) refresh();
+    const [module, bytes, lamp] = await resources;
+    if (!signal.aborted) return module.createPortrait(context, id, bytes, lamp);
+  }
+
+  function setupPortrait() {
+    canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.dataset.shoreActor = id;
+    try {
+      gl = canvas.getContext("webgl2", { alpha: true, antialias: true });
+    } catch {
+      return dispose();
+    }
+    if (!gl) return dispose();
+    canvas.addEventListener("webglcontextlost", dispose, {
+      signal: lifetime.signal,
+    });
+    observer = new ResizeObserver(refresh);
   }
 
   function update(state) {
     if (stopped) return;
     const actor = visibleActor(stage, state, id);
-    if (!actor) return hide();
+    if (!actor || !actor.figure.querySelector(".portrait-body")) return hide();
     if (actor.figure !== figure) hide();
-    const body = actor.figure.querySelector(".portrait-body");
-    if (!body) return hide();
-    if (!canvas) {
-      canvas = document.createElement("canvas");
-      canvas.setAttribute("aria-hidden", "true");
-      canvas.dataset.shoreActor = id;
-      try {
-        gl = canvas.getContext("webgl2", { alpha: true, antialias: true });
-      } catch {
-        return dispose();
-      }
-      if (!gl) return dispose();
+    figure = actor.figure;
+    if (!resources) {
       const { signal } = lifetime;
-      canvas.addEventListener("webglcontextlost", dispose, { signal });
       document.addEventListener("visibilitychange", refresh, { signal });
       stage.addEventListener("standoff", standoff, { signal });
-      observer = new ResizeObserver(refresh);
-      load().catch(dispose);
-    }
-    figure = actor.figure;
-    if (canvas.parentNode !== body) {
-      body.append(canvas);
-      observer.observe(body);
+      if (sceneGL)
+        load(sceneGL)
+          .then((render) => {
+            if (stopped) return;
+            mesh = render;
+            refresh();
+          })
+          .catch(dispose);
     }
     const place =
       state.place ?? stage.querySelector("#backdrop")?.dataset.place;
@@ -272,28 +309,62 @@ function portrait(stage, id, prop, ready) {
   }
 
   function step(now) {
-    if (!figure || (!current.reduced && !figure.dataset.traversing) || !draw)
-      return;
-    cancelAnimationFrame(frame);
-    paint(now);
+    if (
+      !figure ||
+      !mesh ||
+      !stage.contains(figure) ||
+      figure.getAttribute("aria-hidden") === "true" ||
+      figure.classList.contains("entering")
+    )
+      return null;
+    const pose = mesh({ ...sample(current, now), now }, figure);
+    if (!pose) return null;
+    if (figure.querySelector('.portrait-held-item:not([data-item="lamp"])'))
+      grip(pose[0], pose[1], figure.clientHeight);
+    return pose[2];
   }
-  return { update, dispose, step };
+  return { update, dispose, step, refresh };
 }
 
-export function createShoreActors(stage, ready) {
+export function createShoreActors(stage, ready, gl) {
   let lamp;
   const prop = () => (lamp ??= fetchModel("lamp"));
   const layers = Object.keys(cast).map((id) =>
-    portrait(stage, id, prop, ready),
+    portrait(stage, id, prop, ready, gl),
   );
+  const changes = new MutationObserver(() => {
+    for (const layer of layers) layer.refresh();
+    ready?.();
+  });
+  changes.observe(stage, {
+    attributes: true,
+    attributeFilter: ["data-combat"],
+  });
+  let draws = [],
+    scene;
   return {
-    step(now) {
-      for (const layer of layers) layer.step(now);
+    step(now, lighting) {
+      scene = lighting;
+      draws = stage.hasAttribute("data-combat")
+        ? []
+        : layers.map((layer) => layer.step(now)).filter(Boolean);
+      return draws.length;
+    },
+    render(mirror) {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindSampler(0, null);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthMask(true);
+      gl.depthFunc(gl.LESS);
+      for (const draw of draws) draw(scene, mirror);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.useProgram(null);
     },
     update(state) {
       for (const layer of layers) layer.update(state);
     },
     dispose() {
+      changes.disconnect();
       for (const layer of layers) layer.dispose();
     },
   };

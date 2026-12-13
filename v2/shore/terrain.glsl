@@ -2,11 +2,16 @@ const vec3 mirrorAt = vec3(2.91,1.38,-1.26);
 const float stationX = -5.42;
 const float yardX = -10.67;
 
-// The bank is irregular but stays east of the line at x = -2.4.
+// A narrow spit carries the trail between the pond and its near inlet.
 // This boundary also drives the foam, gravel and rushes.
 float bank(vec2 p) {
   vec2 v = (p-vec2(2.,-1.26)) * vec2(1.22,.885);
-  return length(v)-5.35+.205*sin(1.34*p.x+.22*p.y)+.13*cos(1.76*p.y-.44*p.x);
+  float outer=length(v)-5.35+.205*sin(1.34*p.x+.22*p.y)+.13*cos(1.76*p.y-.44*p.x);
+  if(p.y<2.4) return min(outer,3.4-p.y);
+  float inlet=length((p-vec2(-.62,11.22))*vec2(.65,1.))-3.66;
+  float channel=length((p-vec2(3.46,6.57))*vec2(1.,.61))-2.01;
+  float shore=min(inlet,channel)+.079*sin(2.37*p.x-.88*p.y)+.038*cos(4.35*p.y+3.*p.x);
+  return min(outer,shore);
 }
 float railPath(vec2 p) {
   float z=clamp((7.02-p.y)/6.33,0.,1.);
@@ -26,7 +31,7 @@ vec2 postLight(vec3 p) {
 }
 vec3 nextLamp(vec3 p) {
   float z = clamp(floor((p.z+5.)*.25+.5),-4.,0.)*4.-5.;
-  if(p.z>1.2) return p.z>4.13 ? vec3(-4.85,1.89,4.46) : vec3(-6.67,.94,2.84);
+  if(p.z>1.2) return p.z>4.13 ? vec3(-4.85,1.89,4.46) : vec3(-6.67,1.44,2.84);
   return vec3(-5.69,2.25,z);
 }
 vec2 depot(vec3 p) {

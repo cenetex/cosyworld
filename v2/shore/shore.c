@@ -12,6 +12,64 @@ static sg_view target;
 static sg_bindings sample;
 static int width, height;
 
+typedef struct {
+  sg_image color, depth;
+  sg_view paint, z;
+  int w, h;
+} cast_target;
+
+static cast_target people[2];
+
+EM_JS(void, draw_cast, (int mirror), {
+  if (Module["drawCast"]) Module["drawCast"](mirror);
+});
+
+static bool render_cast(int w, int h, int mirror, bool visible) {
+  cast_target *t = &people[mirror];
+  sg_view *views = &bindings.views[mirror * 2];
+  if (!visible)
+    w = h = 1;
+  if (t->w != w || t->h != h) {
+    if (t->w) {
+      sg_destroy_view(t->paint);
+      sg_destroy_view(t->z);
+      sg_destroy_view(views[0]);
+      sg_destroy_view(views[1]);
+      sg_destroy_image(t->color);
+      sg_destroy_image(t->depth);
+    }
+    t->w = w;
+    t->h = h;
+    t->color = sg_make_image(&(sg_image_desc){
+        .usage.color_attachment = true, .width = w, .height = h});
+    t->depth = sg_make_image(&(sg_image_desc){
+        .usage.depth_stencil_attachment = true, .width = w, .height = h,
+        .pixel_format = SG_PIXELFORMAT_DEPTH});
+    t->paint = sg_make_view(&(sg_view_desc){.color_attachment.image = t->color});
+    t->z = sg_make_view(&(sg_view_desc){.depth_stencil_attachment.image = t->depth});
+    views[0] = sg_make_view(&(sg_view_desc){.texture.image = t->color});
+    views[1] = sg_make_view(&(sg_view_desc){.texture.image = t->depth});
+    if (sg_query_view_state(t->paint) != SG_RESOURCESTATE_VALID ||
+        sg_query_view_state(t->z) != SG_RESOURCESTATE_VALID ||
+        sg_query_view_state(views[0]) != SG_RESOURCESTATE_VALID ||
+        sg_query_view_state(views[1]) != SG_RESOURCESTATE_VALID)
+      return false;
+  } else if (!visible)
+    return true;
+  sg_begin_pass(&(sg_pass){
+      .attachments = {.colors[0] = t->paint, .depth_stencil = t->z},
+      .action = {.colors[0] = {.load_action = SG_LOADACTION_CLEAR,
+                               .clear_value = {0, 0, 0, 0}},
+                 .depth = {.load_action = SG_LOADACTION_CLEAR, .clear_value = 1,
+                           .store_action = SG_STOREACTION_STORE}}});
+  if (visible)
+    draw_cast(mirror);
+  sg_end_pass();
+  if (visible)
+    sg_reset_state_cache();
+  return true;
+}
+
 static void prepare_lens(const char *vs) {
   const char *fs =
 #include "lens.h"
@@ -93,9 +151,11 @@ EMSCRIPTEN_KEEPALIVE int init(void) {
   const char *fs =
 #include "shore.h"
       ;
-  sg_shader shader = sg_make_shader(&(sg_shader_desc){
+  sg_shader_desc desc = {
       .vertex_func.source = vs,
       .fragment_func.source = fs,
+      .samplers[0] = {.stage = SG_SHADERSTAGE_FRAGMENT,
+                      .sampler_type = SG_SAMPLERTYPE_NONFILTERING},
       .uniform_blocks[0] = {
           .stage = SG_SHADERSTAGE_FRAGMENT,
           .size = 32 * sizeof(float),
@@ -108,7 +168,20 @@ EMSCRIPTEN_KEEPALIVE int init(void) {
               {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "traveller"},
               {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "pip"},
               {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "keeper"},
-              {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "lantern"}}}});
+              {.type = SG_UNIFORMTYPE_FLOAT4, .glsl_name = "lantern"}}}};
+  const char *maps[] = {"castPaint", "castZ", "poolPaint", "poolZ"};
+  for (int i = 0; i < 4; i++) {
+    desc.views[i].texture.stage = SG_SHADERSTAGE_FRAGMENT;
+    desc.views[i].texture.image_type = SG_IMAGETYPE_2D;
+    desc.views[i].texture.sample_type = SG_IMAGESAMPLETYPE_UNFILTERABLE_FLOAT;
+    desc.texture_sampler_pairs[i].stage = SG_SHADERSTAGE_FRAGMENT;
+    desc.texture_sampler_pairs[i].view_slot = i;
+    desc.texture_sampler_pairs[i].glsl_name = maps[i];
+  }
+  bindings.samplers[0] = sg_make_sampler(&(sg_sampler_desc){
+      .min_filter = SG_FILTER_NEAREST, .mag_filter = SG_FILTER_NEAREST,
+      .wrap_u = SG_WRAP_CLAMP_TO_EDGE, .wrap_v = SG_WRAP_CLAMP_TO_EDGE});
+  sg_shader shader = sg_make_shader(&desc);
   if (sg_query_shader_state(shader) != SG_RESOURCESTATE_VALID)
     return -2;
   pipeline = sg_make_pipeline(&(sg_pipeline_desc){.shader = shader});
@@ -118,16 +191,18 @@ EMSCRIPTEN_KEEPALIVE int init(void) {
   ok = 1;
   return 1;
 }
-EMSCRIPTEN_KEEPALIVE void frame(int w, int h, float time, int mode, float x,
+EMSCRIPTEN_KEEPALIVE int frame(int w, int h, float time, int mode, float x,
                                 float y, float z, float yaw, float night,
                                 float lamp, float station, float preview,
                                 float mirror, float back, float hour, float floor,
                                 float vx, float vy, float vz, float vh,
                                 float px, float py, float pz, float ph,
                                 float kx, float ky, float kz, float kh,
-                                float lx, float ly, float lz, float lit) {
-  if (!ok)
-    return;
+                                float lx, float ly, float lz, float lit,
+                                int cast) {
+  if (!ok || !render_cast(w, h, 0, cast > 0) ||
+      !render_cast((w+1)/2, (h+1)/2, 1, cast > 1))
+    return 0;
   float v[32] = {w,     h,    time,    mode,    x,      y,    z,    yaw,
                  night, lamp, station, preview, mirror, back, hour, floor,
                  vx, vy, vz, vh, px, py, pz, ph,
@@ -162,4 +237,5 @@ EMSCRIPTEN_KEEPALIVE void frame(int w, int h, float time, int mode, float x,
     sg_end_pass();
   }
   sg_commit();
+  return 1;
 }

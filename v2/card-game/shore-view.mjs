@@ -104,7 +104,9 @@ export function createShoreView({
   }
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
-    gpu = null;
+    models?.dispose();
+    models = gpu = null;
+    modelLoading = false;
     fail();
   });
 
@@ -193,10 +195,15 @@ export function createShoreView({
       posed = state;
       state.width = width;
       state.height = height;
-      if (walk || reduced) models?.step(now);
     }
     try {
-      gpu._frame(
+      const visible = models?.step(now, {
+        station: state.station,
+        back: state.back,
+        shadows,
+      });
+      const passes = visible ? (view.leg === 0 && view.u < 0.85 ? 2 : 1) : 0;
+      const result = gpu._frame(
         w,
         h,
         time,
@@ -211,7 +218,9 @@ export function createShoreView({
         stage.dataset.hour || 0,
         level,
         ...castLights(shadows, state, stage.hasAttribute("data-combat")),
+        passes,
       );
+      if (!result) return fail();
     } catch {
       fail();
       return;
@@ -291,19 +300,25 @@ export function createShoreView({
       modelLoading = true;
       import("./shore-actors.mjs")
         .then(({ createShoreActors }) => {
-          models = createShoreActors(stage, schedule);
+          if (!gpu) return;
+          models = createShoreActors(
+            stage,
+            schedule,
+            canvas.getContext("webgl2"),
+          );
+          gpu.drawCast = models.render;
           updateModels();
         })
         .catch(() => {
           models = null;
         });
     }
+    updateModels();
     if (reducedMotion.matches || !last || moved || !walk) {
       cancelAnimationFrame(frame);
       last = 0;
       draw(performance.now());
     } else schedule();
-    updateModels();
   }
   let modelLoading = false;
   button.onclick = () => {

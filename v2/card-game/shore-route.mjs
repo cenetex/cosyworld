@@ -118,7 +118,7 @@ export function shoreFloor(height) {
 }
 
 const cameras = [
-  [0, 1.56, 10.48, -0.025],
+  [0, 1.22, 11.75, -0.025],
   [-5.76, 1.96, 1.65, 0.022],
   [-10.56, 1.79, -0.58, 0.009],
 ];
@@ -192,6 +192,11 @@ export function projectFoot(point, camera, w, h, floor) {
     left: w * 0.5 + focal * x,
     top: frame * mix(0.405, 0.492, portrait) - focal * y,
     pixels: focal / depth,
+    projection: [
+      focal / w,
+      focal / h,
+      1 - (frame / h) * mix(0.405, 0.492, portrait),
+    ],
     yaw,
     ray: [x, y, 1 / depth],
   };
@@ -240,6 +245,7 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
       time: (duration * distance) / (step * 1.26),
       turn: point.heading + target.yaw + (reverse ? Math.PI : 0),
       ray: target.ray,
+      projection: target.projection,
       point,
       yaw: target.yaw,
       metres,
