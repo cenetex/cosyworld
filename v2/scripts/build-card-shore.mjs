@@ -30,7 +30,10 @@ try {
     writeFileSync(join(dir, name), data);
   }
   for (const name of ["shore", "lens"]) {
-    const glsl = readFileSync(join(src, name + ".frag"), "utf8");
+    const glsl = readFileSync(join(src, name + ".frag"), "utf8").replace(
+      /^#include "([a-z]+\.glsl)"$/gmu,
+      (_, file) => readFileSync(join(src, file), "utf8"),
+    );
     writeFileSync(join(dir, name + ".h"), JSON.stringify(glsl));
   }
   execFileSync(
