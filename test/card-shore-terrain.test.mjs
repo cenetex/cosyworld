@@ -113,7 +113,7 @@ describe("Registered 3D places", () => {
       station: false,
       lights: [],
     });
-    expect(await checkBuild(forest, hidden)).toEqual(["pond", "reeds"]);
+    expect(await checkBuild(forest, hidden)).toEqual(["pond", "reeds", ""]);
     await checkBuild(forest, style);
     expect(
       await checkBuild(

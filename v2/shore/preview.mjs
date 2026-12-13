@@ -11,20 +11,24 @@ import { createLandingWorld } from "./pack-landing.mjs";
 import { packDefinition } from "./pack-registry.mjs";
 import { ismeneOpening } from "./ismene.mjs";
 const region = new URL(location.href).searchParams.get("region");
+const landing = new Map([
+  ["thebes", ["greek-drama", 17]],
+  ["wilderness", ["wilderness", 23]],
+  ["forest", ["lonely-forest", 23]],
+]).get(region);
 const take = new URL(location.href).searchParams.get("take");
-const sea = region === "thebes",
-  escort = region === "ismene";
+const escort = region === "ismene";
 const table = escort
   ? "ismene-preview" + (/^[1-9]\d?$/u.test(take) ? "-" + take : "")
-  : sea
-    ? "thebes-preview"
+  : landing
+    ? region + "-preview"
     : "shore-preview";
 const key = "cosyworld.reflected-shore.v1." + table;
 if (localStorage.getItem(key) === null) {
-  if (sea || escort) {
+  if (landing || escort) {
     const start = escort
       ? ismeneOpening()
-      : createLandingWorld(packDefinition("greek-drama"), 17);
+      : createLandingWorld(packDefinition(landing[0]), landing[1]);
     localStorage.setItem(key, encodeSave(start));
     localStorage.setItem(key + ".seen", JSON.stringify(availableCards(start)));
   } else {

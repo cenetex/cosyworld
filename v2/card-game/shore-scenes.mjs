@@ -1,3 +1,6 @@
+import { valleySites, valleyPaths } from "./landscape/valley.mjs";
+import { expeditionLocksExits } from "./rules.mjs";
+import { quayHeight } from "./landscape/surfaces.mjs";
 import { frameCamera, mark, shoreCamera, trailRoutes } from "./shore-route.mjs";
 import { paths as inland, sites, roadHeight } from "./shore-escort.mjs";
 import { backdrop } from "./scene.mjs";
@@ -67,11 +70,12 @@ const forest = {
   },
   load: async () => (await import("./shore-forest.mjs")).buildShore,
   signal: (id, closed) => id === "pond" && !closed("attic"),
-  describe({ id, overlay }, covered) {
+  describe({ id, overlay, world }, covered) {
     const stationKnown = id !== "pond" || !covered("station");
     const behind = id === "behind-station" || !covered("behind-station");
     const mirror = !covered("attic");
     return {
+      seed: world?.run?.seed ?? 143,
       station: stationKnown,
       back: behind,
       mirror,
@@ -89,6 +93,9 @@ const forest = {
     };
   },
 };
+function quayPoint(x, z) {
+  return [x, quayHeight(z), z];
+}
 const greek = (file, night = false) =>
   "./assets/greek-drama/" + file + (night ? "-night" : "") + ".webp";
 const dayNight = (file) => [greek(file), greek(file, true)];
@@ -101,13 +108,13 @@ const quayPaths = [
     to: "greek-road-thebes",
     departureX: 0.24,
     points: [
-      [0, 0.34, 6.8],
-      [-2.7, 0.34, 6.8],
-      [-3.4, 0.34, 6.64],
-      [-5.74, 0.34, 5.55],
-      [-6.13, 0.34, 5.22],
-      [-6.38, 0.34, 4.65],
-      [-7, 0.34, 0.1],
+      quayPoint(0, 6.8),
+      quayPoint(-2.7, 6.8),
+      quayPoint(-3.4, 6.64),
+      quayPoint(-5.74, 5.55),
+      quayPoint(-6.13, 5.22),
+      quayPoint(-6.38, 4.65),
+      quayPoint(-7, 0.1),
     ],
   },
   {
@@ -115,11 +122,11 @@ const quayPaths = [
     to: "greek-courtyard",
     arrivalX: 0.31,
     points: [
-      [-7, 0.34, 0.1],
-      [-7.18, 0.34, -2],
-      [-7.66, 0.876, -6],
-      [-7.98, 1.3584, -9.6],
-      [-8, 1.3584, -11.46],
+      quayPoint(-7, 0.1),
+      quayPoint(-7.18, -2),
+      quayPoint(-7.66, -6),
+      quayPoint(-7.98, -9.6),
+      quayPoint(-8, -11.46),
     ],
   },
 ];
@@ -169,17 +176,56 @@ const coast = {
           ]
         : [],
       water: night ? [0.036, 0.094, 0.184, 0.95] : [0.027, 0.302, 0.52, 1.5],
+      seed: world.run?.seed ?? 143,
       air: night ? [0.192, 0.247, 0.42, 0.21] : [0.61, 0.79, 0.98, 0.084],
     };
   },
 };
 
-export const scenes = sceneRegistry([forest, coast]);
-export function shorePlace({ id, painting, blocked, overlay }) {
+const valley = {
+  id: "wilderness-valley",
+  pack: "wilderness",
+  sites: Object.fromEntries(valleySites.map(({ id, art }) => [id, [art]])),
+  paths: valleyPaths,
+  ...trailRoutes(valleyPaths),
+  load: async () => (await import("./shore-valley.mjs")).buildValley,
+  available: ({ world, id, traveler }) =>
+    !world || !expeditionLocksExits(world, id, traveler),
+  describe({ id, world, night }, covered) {
+    const seen = valleySites
+      .map((s) => s.id)
+      .filter((k) => k === id || !covered(k));
+    return {
+      seed: world?.run?.seed ?? 143,
+      night,
+      seen,
+      tint: night ? [0.34, 0.44, 0.69] : [1, 1, 1],
+      materials: {
+        ridge: "./assets/wilderness/frostpine-ridge.webp",
+        earth: "./assets/wilderness/mirror-tarn.webp",
+      },
+      lights: [
+        ["wilderness-mossy-crossroads", -1.79, 2.17, 8.94],
+        ["wilderness-whispering-glade", -1.8, 2.1, -0.39],
+        ["wilderness-cairn-pass", 18.53, 2.41, -15.8],
+        ["wilderness-frostpine-ridge", 13.8, 2.59, -26.7],
+        ["forest-cottage", -19.14, 2.18, 22.49],
+      ]
+        .filter(([key]) => seen.includes(key))
+        .map(([, x, y, z]) => [x, y, z, night ? 1.3 : 0.21]),
+      water: night ? [0.045, 0.14, 0.23, 0.55] : [0.078, 0.49, 0.6, 0.88],
+      air: night ? [0.17, 0.25, 0.46, 0.32] : [0.68, 0.84, 0.95, 0.19],
+    };
+  },
+};
+export const scenes = sceneRegistry([forest, coast, valley]);
+export function shorePlace(input) {
+  const { id, painting, blocked, overlay } = input;
   const site = scenes.get(id);
   return Boolean(
     site &&
       !blocked &&
+      (site.region.available?.(input) ?? true) &&
       site.art.includes(painting) &&
       (!overlay || site.region.overlays?.[id]?.includes(overlay)),
   );

@@ -310,6 +310,28 @@ try {
   await walk.waitForSelector("body[data-hand-away]",{state:"detached"});
   await walk.close();
   console.log("Pip and Vale followed the bank together in portrait.");
+  const wild = createLandingWorld(packDefinition("wilderness"), 23);
+  const valley = await scene(wild, availableCards(wild));
+  await valley.setViewportSize({width: 390, height: 844});
+  await valley.emulateMedia({reducedMotion:"no-preference"});
+  await valley.goto(url + "&shore=3d");
+  const valleyCanvas = valley.locator('#shore-canvas[data-terrain="wilderness-valley"]');
+  await valleyCanvas.waitFor();
+  await valley.locator('[data-shore-model="vale"]').waitFor();
+  await revealOpening(valley);
+  for (const id of ["wilderness-willowbrook-bridge", "wilderness-mossy-crossroads"]) {
+    await clearSelection(valley);
+    await selectCard(valley, id);
+    await readyActionButton(valley, "move").click();
+    await valley.locator('[data-traversing="vale"]').waitFor();
+    await valley.waitForSelector("#stage[data-shore-walking]", {state:"detached"});
+    await valley.waitForSelector(`#stage[data-shore="${id}"]`);
+    await valley.waitForSelector("body[data-hand-away]", {state:"detached"});
+    await revealOpening(valley);
+    assert.equal(await valleyCanvas.evaluate(canvas=>canvas.getContext("webgl2").getError()),0);
+  }
+  await valley.close();
+  console.log("Vale crossed Willowbrook and returned in portrait.");
   const harbor = createLandingWorld(packDefinition("greek-drama"),17);
   const coast = await scene(harbor,[...availableCards(harbor),"greek-courtyard"]);
   await coast.emulateMedia({reducedMotion:"no-preference"});

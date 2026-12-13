@@ -78,7 +78,7 @@ export function createShoreView({
     button.textContent = "3D shore: " + (enabled ? "on" : "off");
     status.textContent = failed
       ? "The painted view is active. Turn 3D on again to retry."
-      : "Explore the forest shore, Thebes and the road to Oedipus in 3D. Other places keep their paintings.";
+      : "Explore the shore, Thebes, the road to Oedipus, Deep Wilderness and Lonely Forest in 3D. Other places keep their paintings.";
   }
   function releaseResidents() {
     for (const figure of cast.querySelectorAll("[data-shore-leaving]"))

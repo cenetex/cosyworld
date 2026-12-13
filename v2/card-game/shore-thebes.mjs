@@ -1,3 +1,5 @@
+import { coastline } from "./landscape/coast.mjs";
+import { quayHeight as grade } from "./landscape/surfaces.mjs";
 import * as m from "./shore-materials.mjs";
 import { buildCadmea } from "./shore-cadmea.mjs";
 
@@ -6,7 +8,6 @@ export function buildThebes(kit, state) {
   const { docked, night } = state;
   const rope = night ? "#907050" : "#ba8a55";
   const iron = night ? "#281f24" : "#473326";
-  const grade = (z) => 0.34 + Math.min(7.6,Math.max(0, -z - 2)) * 0.134;
 
   function ground(material, left, right, far, near, slope) {
     const top = slope ? grade(far) : 0.34;
@@ -14,12 +15,11 @@ export function buildThebes(kit, state) {
     quad(material, [[left, top, far], [right, top, far], [right, base, near], [left, base, near]]);
   }
   function waterfront() {
-    ground(m.paving, -16, 16, 4.2, 14.45);
+    coastline(kit, state, cypress);
     box(m.masonry, [0, 0.12, 4.31], [32, 0.42, 0.22]);
     for (let i = 0; i < 5; i++) {
       const z = 4.2 - 3.1 * i;
       const far=Math.max(-9.6, z-3.1);
-      ground(m.paving, -16, -4.4, far, z, true);
       for (let k = 0; k < 3; k++) {
         const at = z - (k + 0.5) * (z-far) / 3;
         const h = grade(at) + 0.24;
@@ -74,8 +74,7 @@ export function buildThebes(kit, state) {
         box(m.oak, [x, y, z], [0.85, 0.08, 0.81], undefined, 0.92, angle);
     }
   }
-  function cypress(x, z, h) {
-    const bottom = grade(z);
+  function cypress(x, z, h, bottom = grade(z)) {
     cylinder(m.oak, [x, bottom, z], 0.92, 0.12, 0.08, undefined, 0.73, 6);
     for (const [y, r, s, light] of [[0, 0.055, 0.094, 0.65], [0.29, 0.095, 0.071, 0.93], [0.56, 0.072, 0.036, 1.11], [0.75, 0.036, 0, 1.2]]) {
       cylinder(m.needles, [x + 0.096 * y, bottom + 0.51 + h * y, z], h * 0.31, h * r, h * s, undefined, light, 7);

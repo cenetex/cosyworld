@@ -38,6 +38,18 @@ the outcome. Returning to the preview resumes that browser’s save.
 Add `&take=2` to start a second practice table. Takes 1 through 99 each
 have a separate save, so the first trip remains available.
 
+## Valley walks
+
+Start at [Mossy Crossroads](http://127.0.0.1:4186/shore.html?region=wilderness)
+and walk over Willowbrook Footbridge. Continue to Blossom Meadow, Whispering
+Glade and Mirror Tarn, then head back to the bridge. Try the turn toward
+Fern’s Hollow to reach the arch and the high country.
+
+[Cosy Cottage](http://127.0.0.1:4186/shore.html?region=forest) opens the
+other end of the valley. Walk from the cottage to the garden and Oak.
+Each link starts a separate local save at seed 23. Return to resume it.
+The Earth Door, expeditions and rescues follow the usual game rules.
+
 ## Existing games
 
 Use **Settings → Play → 3D shore** to save a preference on this device. The
@@ -45,12 +57,16 @@ default is painted. The query parameter `shore=3d` or `shore=painted` takes
 precedence on page load. A normal game still starts in the attic.
 
 The view follows the existing stage, legal card choices and committed moves.
-The pond has three connected places. The Theban region has thirteen. Other locations, special
+The pond has three connected places. Thebes has thirteen. The valley joins
+16 places across two packs. Other locations, special
 paintings, hidden scenes and dreams use the existing artwork. The existing
 combat beats drive the 3D rigs. The cards, resolve pips, visibility, Lamp
 and turn rules work as before.
 
 ## How a region works
+
+See the [landscape guide](LANDSCAPE.md) for run seeds, shared grades,
+building footprints, terrain patches, planting and route checks.
 
 Each region owns a group of places that can share one model. The model stays
 in place while the camera moves along a path. The game still owns decisions
@@ -60,7 +76,9 @@ about movement, company, visibility and time.
 | --- | --- |
 | `shore-scenes.mjs` | Maps a place and its resolved artwork to a region. Describes the materials, light sources, water and current story props. |
 | `shore-terrain.mjs` | Builds quads, grids, rocks, boxes, cylinders and beams. Batches triangles by material. |
-| `shore-forest.mjs` | Builds the pond bank, platform, tracks, station buildings and rear yard. |
+| `landscape/` | Generates relief, shoreline, planting and paving. Shares grades with the routes. |
+| `shore-valley.mjs` | Combines the two packs’ trails, river system, planting, hamlets and discovered landmarks. |
+| `shore-forest.mjs` | Assembles the pond bank, mirror, station, tracks and rear yard. |
 | `shore-thebes.mjs` | Builds the quay, moored vessel, arcades, hillside road, table and courtyard well. |
 | `shore-escort.mjs` | Locates the eleven inland stops and defines the grade shared by the road and the walkers. |
 | `shore-cadmea.mjs` | Builds the temples, market, gates, valley, hillside paths and palace around that road. |
@@ -86,6 +104,7 @@ about movement, company, visibility and time.
    used to build the ground. Adjacent paths must share the exact position
    and framing at a junction. The first incident edge defines the resting
    shot. `departureX` and `arrivalX` are optional horizontal screen fractions.
+   Set `follow` to keep the camera level with the walker on long trails.
    A path can be sampled in either direction. Only a legal move or accompany
    action can start a walk.
 4. Return stable visual state from `describe`. Keep the current place,
