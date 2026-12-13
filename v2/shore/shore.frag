@@ -80,7 +80,7 @@ vec3 stars(vec2 uv, float scale, float density) {
   f += .46 * (vec2(hash(cell + 7.), hash(cell - 23.)) - .5);
   float d = length(f);
   float rays = exp(-28. * min(abs(f.x), abs(f.y))) * exp(-9. * d);
-  float star = (exp(-d*d*235.) + .58 * rays) * (.75 + .25 * sin(id * 375. + tm * 1.5));
+  float star = (exp(-d*d*320.) + .18 * rays) * (.89 + .11 * sin(id * 375. + tm * .63));
   return mix(vec3(.52,.92,1.), vec3(1.,.58,.28), hash(cell + 34.)) *
          star * smoothstep(density,1.,id);
 }
@@ -127,7 +127,7 @@ vec3 sky(vec3 d) {
   c += vec3(.049,.033,.073) * nebula * (1.-.55*horizon);
   c += mix(vec3(.02,.06,.18),vec3(.134,.068,.097),day) * pow(nebula,3.) *
     exp(-abs(hy - .15 - sin(angle*3.2)*.07)*8.);
-  c += (stars(uv,92.,.84)*1.7 + stars(uv,29.,.88)*2.25)*smoothstep(.07,.23,hy);
+  c += (stars(uv,92.,.86)*.61 + stars(uv,34.,.91)*1.08)*smoothstep(.07,.23,hy);
   float aa = 1.15 / max(320.,params.y);
   vec2 solar = vec2(.241, .10);
   vec3 axis=normalize(vec3(sin(solar.x),solar.y,-cos(solar.x)));
@@ -211,7 +211,7 @@ vec3 reeds(vec3 c, vec3 ro, vec3 rd, float t, vec2 root, float size) {
   if(abs(p.x)>1.24 || p.y<0. || p.y>1.64) return c;
   float aa=max(.003,1.27*d/(size*params.y));
   float seed=hash(root);
-  float wind=sin(tm*1.14+seed*5.9)*p.y*p.y*.048;
+  float wind=sin(tm*.72+seed*5.9)*p.y*p.y*.023;
   float brightness=mix(1.,.53,scene.x);
   for(int i=0;i<17;i++){
     float index=float(i);
@@ -235,7 +235,7 @@ vec3 reeds(vec3 c, vec3 ro, vec3 rd, float t, vec2 root, float size) {
       float bulb=length(vec2(x,p.y-height-.104));
       leaf=mix(leaf,reed,1.-smoothstep(-aa,aa,edge));
       alpha=max(alpha,1.-smoothstep(-aa,aa,edge));
-      c+=amber*(.4+.6*roll)*(.32*exp(-bulb*78.)+.068*exp(-bulb*12.));
+      c+=amber*(.4+.6*roll)*(.14*exp(-bulb*78.)+.015*exp(-bulb*12.));
     }
     c=mix(c,leaf*brightness,alpha);
   }
@@ -246,7 +246,6 @@ void main() {
   float frame = clamp(paths.w * 1.16, .55, 1.) * params.y;
   vec2 uv = (gl_FragCoord.xy - params.xy * vec2(.5, 1.)) / frame;
   uv.y += .5;
-  float g = camera.x;
   vec3 ro = camera.xyz;
   float portrait = smoothstep(.0, 1., 1.35 - params.x / frame);
   float lens = mix(1.02, .58, portrait);
@@ -320,20 +319,6 @@ void main() {
   c=reeds(c,ro,rd,depth,vec2(-12.86,-5.94),1.22);
   c=reeds(c,ro,rd,depth,vec2(-12.21,-6.12),1.14);
   c=reeds(c,ro,rd,depth,vec2(-8.54,-6.71),1.22);
-  for (int i = 0; i < 3; i++) {
-    vec2 f = uv * (16. + float(i) * 7.) +
-             vec2(2.4 + .6 * g * float(i) + .15 * sin(tm * .58 + float(i)),
-                  sin(tm * .58 + uv.x * 3.) * .26);
-    vec2 k = floor(f);
-    float rnd = hash(k + float(i));
-    vec2 pos = vec2(hash(k + 56.), hash(k + 27.)) * .63 + .18;
-    float d = length(fract(f) - pos);
-    float intensity = (.64 + .34 * sin(tm * 1.9 + rnd * 220.)) *
-                      smoothstep(.92, 1., rnd) * smoothstep(-.33, -.14, uv.y) *
-                      (1. - smoothstep(-.04, .12, uv.y));
-    c += (1.2+scene.x) * intensity * vec3(1., .56, .125) *
-         (.63 * exp(-d * 12.) + 2.4 * exp(-d * d * 1020.));
-  }
   c *= max(.50, .99 - .227 * dot(uv, uv));
   c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14);
   c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
