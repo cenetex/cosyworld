@@ -523,7 +523,6 @@ export function createStageView({
     dropFigure,
     renderStageScene,
     clearRenderedCast() {
-      showGreekCast([], {});
       renderedCast = "";
     },
     clearShownStageLevels() {
