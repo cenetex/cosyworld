@@ -345,7 +345,8 @@ export function createCombatView({
     // Facing reads the marks the figures are drawn at.
     const mark = phone() ? "--battle-x" : "--stage-x";
     const at = (el) => parseFloat(el.style.getPropertyValue(mark));
-    const aim = fighter(beat.coveredId || beat.targetId);
+    const aim = fighter(beat.coveredId || beat.targetId) ??
+      (beat.kind === "guard" && rest.length === 1 ? rest[0] : null);
     for (const el of front) {
       const other = el === fighter(beat.actorId) ? aim : fighter(beat.actorId);
       if (other)
