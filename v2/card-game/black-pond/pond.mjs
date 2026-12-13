@@ -24,7 +24,10 @@ sound.onclick = async () => {
     }
   } else music.pause();
   sound.setAttribute("aria-pressed", String(!music.paused));
-  sound.setAttribute("aria-label", music.paused ? "Play Quiet Night" : "Pause Quiet Night");
+  sound.setAttribute(
+    "aria-label",
+    music.paused ? "Play Quiet Night" : "Pause Quiet Night",
+  );
 };
 
 function program(gl) {
@@ -36,17 +39,22 @@ function program(gl) {
     const shader = gl.createShader(kind);
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+      throw Error(gl.getShaderInfoLog(shader));
     gl.attachShader(pipeline, shader);
   }
   gl.linkProgram(pipeline);
-  if (!gl.getProgramParameter(pipeline, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(pipeline));
+  if (!gl.getProgramParameter(pipeline, gl.LINK_STATUS))
+    throw Error(gl.getProgramInfoLog(pipeline));
   gl.useProgram(pipeline);
   return Object.fromEntries(
-    Array.from({ length: gl.getProgramParameter(pipeline, gl.ACTIVE_UNIFORMS) }, (_, i) => {
-      const { name } = gl.getActiveUniform(pipeline, i);
-      return [name.split("[")[0], gl.getUniformLocation(pipeline, name)];
-    }),
+    Array.from(
+      { length: gl.getProgramParameter(pipeline, gl.ACTIVE_UNIFORMS) },
+      (_, i) => {
+        const { name } = gl.getActiveUniform(pipeline, i);
+        return [name.split("[")[0], gl.getUniformLocation(pipeline, name)];
+      },
+    ),
   );
 }
 
@@ -87,7 +95,11 @@ async function start() {
     refresh = 0;
     const t = motion.matches ? 0 : now / 1000;
     const ratio = innerWidth / innerHeight,
-      density = Math.min(devicePixelRatio, 2, 1700 / Math.max(innerWidth, innerHeight));
+      density = Math.min(
+        devicePixelRatio,
+        2,
+        1700 / Math.max(innerWidth, innerHeight),
+      );
     const w = Math.round(innerWidth * density),
       h = Math.round(innerHeight * density);
     if (canvas.width !== w || canvas.height !== h) {
@@ -100,15 +112,17 @@ async function start() {
       present = held || state.room === state.lamp;
     const lit = present && state.lit;
     const margin = innerHeight < 560 ? 0.135 : ratio < 0.95 ? 0.157 : 0.104;
-    const available = (1 - margin - (get("footer").offsetHeight + 12) / innerHeight - 0.041) / 1.79;
+    const available =
+      (1 - margin - (get("footer").offsetHeight + 12) / innerHeight - 0.041) /
+      1.79;
     const scale = Math.min(
-      portrait ? 0.82 : Math.min(0.409, Math.max(0.18, available)),
+      portrait ? 1.19 : Math.min(0.409, Math.max(0.18, available)),
       ratio * (portrait ? 1.07 : 0.78),
     );
     const center = portrait
       ? ratio < 0.96
         ? 0.393
-        : 0.466
+        : 0.427
       : inside && ratio > 0.92
         ? 0.32
         : ratio < 0.9
@@ -126,7 +140,10 @@ async function start() {
     ];
     const lamp = held ? [x * c + z * s, y, z * c - x * s] : [0.49, 0.002, 0.12];
     handle = present
-      ? [center + (lamp[0] * scale) / ratio, floor - (lamp[1] + 0.09 - 0.058 * lamp[2]) * scale]
+      ? [
+          center + (lamp[0] * scale) / ratio,
+          floor - (lamp[1] + 0.09 - 0.058 * lamp[2]) * scale,
+        ]
       : null;
     gl.uniform4f(u.view, scale, ratio, center, floor);
     gl.uniform1f(u.time, t);
@@ -134,7 +151,10 @@ async function start() {
     gl.uniform1f(u.age, t - at);
     gl.uniform2fv(u.ripple, ripple);
     gl.uniform3fv(u.lamp, lamp);
-    gl.uniform1f(u.lit, lit ? 0.977 + 0.016 * Math.sin(t * 8) + 0.007 * Math.cos(t * 13) : 0);
+    gl.uniform1f(
+      u.lit,
+      lit ? 0.977 + 0.016 * Math.sin(t * 8) + 0.007 * Math.cos(t * 13) : 0,
+    );
     gl.uniform1i(u.room, inside ? 1 : 0);
     gl.uniformMatrix4fv(u.bones, false, model.skin);
     gl.activeTexture(gl.TEXTURE0);
@@ -156,10 +176,14 @@ async function start() {
     const inside = state.room === "attic",
       present = state.lamp === "hand" || state.lamp === state.room;
     get("h1").textContent = inside ? "Mirror Attic" : "Black Pond";
-    get("#carry span").textContent = state.lamp === "hand" ? "Set down" : "Pick up";
-    get("#flame span").textContent = state.lit && present ? "Douse lamp" : "Light lamp";
+    get("#carry span").textContent =
+      state.lamp === "hand" ? "Set down" : "Pick up";
+    get("#flame span").textContent =
+      state.lit && present ? "Douse lamp" : "Light lamp";
     flame.disabled = carry.disabled = !present;
-    get("#cross span").textContent = stranded(state) ? "Start over" : "Enter mirror";
+    get("#cross span").textContent = stranded(state)
+      ? "Start over"
+      : "Enter mirror";
     cross.disabled = !passage(state) && !stranded(state);
     output.textContent = inside
       ? cross.disabled
@@ -176,7 +200,8 @@ async function start() {
     request();
   }
   for (const button of [flame, carry, cross])
-    button.onclick = () => change(button === cross && stranded(state) ? "restart" : button.id);
+    button.onclick = () =>
+      change(button === cross && stranded(state) ? "restart" : button.id);
   zoom.onclick = () => {
     portrait = !portrait;
     zoom.setAttribute("aria-pressed", String(portrait));
@@ -196,9 +221,14 @@ async function start() {
     if (press && Math.abs(e.clientX - press.start) < 5) {
       ripple = [e.clientX / innerWidth, e.clientY / innerHeight];
       const hit = (v, r) =>
-        v && Math.hypot((v[0] - ripple[0]) * innerWidth, (v[1] - ripple[1]) * innerHeight) < r;
+        v &&
+        Math.hypot(
+          (v[0] - ripple[0]) * innerWidth,
+          (v[1] - ripple[1]) * innerHeight,
+        ) < r;
       if (hit(handle, Math.max(27, innerHeight * 0.056))) change("flame");
-      else if (hit(mirror, innerHeight * 0.102) && passage(state)) change("cross");
+      else if (hit(mirror, innerHeight * 0.102) && passage(state))
+        change("cross");
       else {
         at = performance.now() / 1000;
         request();
@@ -210,7 +240,8 @@ async function start() {
     press = null;
   };
   canvas.onkeydown = (e) => {
-    if (e.key === "ArrowLeft" || e.key === "ArrowRight") angle += e.key === "ArrowLeft" ? -0.19 : 0.19;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight")
+      angle += e.key === "ArrowLeft" ? -0.19 : 0.19;
     if (e.key === "Home") angle = 0.11;
     request();
   };
