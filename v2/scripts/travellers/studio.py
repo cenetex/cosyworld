@@ -19,6 +19,7 @@ FILES = {"/shared-cast.json": GAME / "shared-cast.json"}
 FILES.update({f"/assets/black-pond/{a['id']}.glb": POND / f"{a['id']}.glb" for a in CAST})
 for name in (
     "travellers.css", "travellers.mjs", "studio-stage.mjs", "traveller-assets.mjs",
+    "portrait-ink.mjs", "hair-paint.mjs",
     "face-view.mjs", "vale.mjs", "motion.mjs", "secondary.mjs", "clips.json",
     "light.mjs", "paint.mjs", "weave.mjs", "cloth.mjs", "cloth-compute.mjs",
 ):
