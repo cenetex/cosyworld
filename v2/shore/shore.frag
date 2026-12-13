@@ -37,17 +37,23 @@ float box(vec3 p, vec3 b) {
 }
 
 vec2 closest(vec2 a, vec2 b) { return a.x < b.x ? a : b; }
+vec3 lantern(float z, float side) {
+  return vec3(1.42 - .225 * z + side * (z > 1. ? 1.03 : 2.85), 1.91, z);
+}
 vec3 post(vec3 p) {
   float z = clamp(floor(p.z / 3.35 + .5), -1., 1.) * 3.35;
-  return vec3(1.42 - .225 * z + sign(p.x - 1.42 + .225 * p.z) * 1.03, 1.91, z);
+  return lantern(z, p.x < 1.42 - .225 * z ? -1. : 1.);
 }
 vec2 field(vec3 p) {
   vec3 u = p - center;
   // Wooden landings put a continuous floor below the three cast positions.
-  vec2 hit = vec2(box(p - vec3(0., .31, 6.94), vec3(5., .14, 4.14)), 2.);
+  vec2 hit = vec2(box(p - vec3(0., .31, 7.46), vec3(6.13, .14, 3.79)), 2.);
+  vec3 edge = vec3(abs(p.x) - 5.82, p.y - .51, p.z - 4.14);
+  edge.z -= clamp(floor(edge.z * .5 + .5), 0., 3.) * 2.;
+  hit = closest(hit, vec2(box(edge, vec3(.13, .86, .13)), 6.));
   if (scene.z > .5) {
     hit = closest(hit,
-                  vec2(box(u - vec3(0., .36, 1.86), vec3(4.85, .15, 5.54)), 2.));
+                  vec2(box(u - vec3(0., .36, 1.31), vec3(4.85, .15, 4.99)), 2.));
     if (paths.y > .5) {
       hit = closest(
           hit, vec2(box(u - vec3(0., .36, -3.92), vec3(5.98, .15, 4.76)), 2.));
@@ -70,6 +76,8 @@ vec2 field(vec3 p) {
   }
   if (scene.z > .5) {
     vec3 board = p - vec3(1.42 - .225 * p.z, .34, 1.);
+    vec3 piling = vec3(abs(u.x) - 4.66, p.y - .4, u.z - 5.98);
+    hit = closest(hit, vec2(box(piling, vec3(.135, .79, .135)), 6.));
     hit = closest(hit, vec2(box(board, vec3(1.105, .115, 5.1)) * .94, 2.));
     vec3 l = p - post(p);
     float pillar = box(l + vec3(0, .98, 0), vec3(.065, .806, .065));
@@ -137,6 +145,10 @@ vec3 sky(vec3 d) {
           mix(vec3(.68, .76, .83), vec3(.12, .37, .73), sat(hy * 2.)) +
               vec3(.38) * cloud,
           day);
+  float dawn = 1. - smoothstep(0., 3., abs(paths.z - 6.));
+  float sunset = 1. - smoothstep(0., 3., abs(paths.z - 18.));
+  vec3 haze = vec3(.64,.28,.105) * (dawn + sunset) * day;
+  c += haze * (1.12 - hy);
   vec2 st = d.xy * 320.;
   float star = hash(floor(st));
   c += scene.x * smoothstep(.985, 1., star) *
@@ -158,6 +170,7 @@ vec3 sky(vec3 d) {
     vec3 mountains = mix(vec3(.045, .079, .16), vec3(.001, .008, .013), j / 3.);
     mountains += vec3(.11, .21, .17) * day * (1. - .24 * j);
     mountains += vec3(.01, .016, .026) * exp(-abs(y) * 26.);
+    mountains += haze * .16 * (3. - j);
     if (i == 0)
       mountains += vec3(.22, .21, .19) * crest * smoothstep(.2, .28, hy);
     if (i == 3)
@@ -343,7 +356,7 @@ vec3 shade(vec3 ro, vec3 rd, vec2 hit) {
       float z = 3.35 * float(i);
       for (int j = 0; j < 2; j++)
         c += halo(ro, rd, t,
-                  vec3(1.42 - .225 * z + (j == 0 ? -1.03 : 1.03), 1.91, z),
+                  lantern(z, j == 0 ? -1. : 1.),
                   amber, .77);
       c += halo(ro, rd, t, center + vec3(float(i) * 1.71, 1.76, 1.55),
                 amber * .27, 1.65);
@@ -356,7 +369,7 @@ vec3 shade(vec3 ro, vec3 rd, vec2 hit) {
 void main() {
   // Reframe over the dock when the hand rises. Continue the boards below
   // the players' feet, even while the cards cover most of the viewport.
-  float frame = clamp(paths.w * 1.06, .34, 1.) * params.y;
+  float frame = clamp(paths.w * 1.14, .34, 1.) * params.y;
   vec2 uv = (gl_FragCoord.xy - params.xy * vec2(.5, 1.)) / frame;
   uv.y += .5;
   float g = camera.x;

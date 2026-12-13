@@ -22,7 +22,7 @@ const stops = { pond: 0, station: 1, "behind-station": 2 };
 const cameras = [
   [-1.15, 1.92, 8.0, 0.09],
   [0.69, 1.92, 3.35, 0.24],
-  [2.48, 1.92, 1.52, 0.065],
+  [2.68, 1.92, 0.93, 0.047],
   [8.36, 2.16, -2.56, -1.02],
   [8.3, 2.16, -9.63, -2.13],
   [3.31, 1.85, -13.8, -3.1],
@@ -133,7 +133,8 @@ export function createShoreView({
     models.update({
       actors: state.actors.map((actor) => ({
         ...actor,
-        walking: walk && actor.id === state.traveler,
+        walking: walk && (actor.id === state.traveler || actor.pose === "walk"),
+        selected: getSelected().includes(actor.id),
       })),
       place: state.id,
       night: state.night,
@@ -175,6 +176,12 @@ export function createShoreView({
       : Math.min(1, Math.max(0, (now - start) / (walk ? 1050 : 310)));
     position = from + (state.aim - from) * t * t * (3 - 2 * t);
     const camera = shoreCamera(position);
+    const feet = state.actors
+      .filter(({ figure }) => figure.getAttribute("aria-hidden") !== "true")
+      .map(({ figure }) => figure.getBoundingClientRect().bottom);
+    const floor = feet.length
+      ? Math.min(...feet)
+      : cast.getBoundingClientRect().bottom;
     try {
       gpu._frame(
         w,
@@ -189,7 +196,7 @@ export function createShoreView({
         state.mirror,
         +state.back,
         stage.dataset.hour || 0,
-        (cast.getBoundingClientRect().bottom - top) / height,
+        (floor - top) / height,
       );
     } catch {
       fail();
@@ -233,7 +240,7 @@ export function createShoreView({
     if (destination) stage.dataset.shoreTarget = destination;
     else delete stage.dataset.shoreTarget;
     const preview = destination ? Math.sign(stops[destination] - stops[id]) : 0;
-    const aim = stops[id] + preview * 0.07;
+    const aim = stops[id] + preview * (id === "pond" ? 0.035 : 0.07);
     const moved = state && state.id !== id;
     if (!state) position = aim;
     if (

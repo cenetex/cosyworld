@@ -33,6 +33,14 @@
     [data-sleep]
   )
   .portrait[data-shore-model]:not([data-combat-art]) {
+  & .portrait-held-item:not([data-item="lamp"]) {
+    z-index: 1;
+    left: var(--grip-x);
+    top: var(--grip-y);
+    translate: none;
+    transform: translate(-50%, -18%);
+    width: 23%;
+  }
   & .portrait-body > img,
   & .portrait-held-item[data-item="lamp"] {
     opacity: 0;
@@ -40,6 +48,10 @@
   & .portrait-body::before,
   & .portrait-body::after {
     display: none;
+  }
+  & canvas[data-shore-actor="moth"] {
+    left: -30%;
+    width: 160%;
   }
   & canvas[data-shore-actor] {
     visibility: inherit;

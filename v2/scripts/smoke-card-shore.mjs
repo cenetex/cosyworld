@@ -1,0 +1,224 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { createServer } from "../card-game/serve.mjs";
+import { availableCards } from "../card-game/cards.mjs";
+import {
+  createWorld,
+  encodeSave,
+  holdChoice,
+  legalActions,
+  play,
+} from "../card-game/world.mjs";
+import {
+  clearSelection,
+  closeSettings,
+  openSettings,
+  pressSetting,
+  readyActionButton,
+  revealOpening,
+  selectCard,
+} from "./card-browser-helpers.mjs";
+
+const world = createWorld({ seed: 23, opening: true });
+holdChoice(world, "vale", { item: null, revision: world.revision });
+const pond = play(
+  world,
+  legalActions(world).find((a) => a.kind === "move" && a.target === "pond"),
+).state;
+const server = createServer();
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const url = "http://127.0.0.1:" + server.address().port + "/?table=shoretest";
+const key = "cosyworld.reflected-shore.v1.shoretest";
+const errors = [];
+let browser;
+async function scene(
+  save = pond,
+  seen = [
+    ...availableCards(save),
+    "pond",
+    "attic",
+    "station",
+    "behind-station",
+    "moth",
+    "keeper",
+    "lamp",
+  ],
+) {
+  const page = await browser.newPage({
+    viewport: { width: 960, height: 680 },
+    reducedMotion: "reduce",
+  });
+  page.setDefaultTimeout(20000);
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.addInitScript(
+    ({ key, save, seen }) => {
+      if (!localStorage.getItem(key)) {
+        localStorage.setItem(key, save);
+        localStorage.setItem(key + ".seen", JSON.stringify(seen));
+      }
+      localStorage.setItem("cosyworld.dialogue.sound", "off");
+      localStorage.setItem(
+        "cosyworld.room-music",
+        JSON.stringify({ enabled: false, volume: 0 }),
+      );
+    },
+    { key, save: encodeSave(save), seen },
+  );
+  return page;
+}
+async function toggle(page) {
+  await openSettings(page);
+  await pressSetting(page, "shore3d", 0);
+  await page.waitForTimeout(550);
+  await page.locator('#setting-shore3d:not([data-revealing="true"])').click();
+  await page.locator("#setting-shore3d").waitFor({ state: "hidden" });
+  await closeSettings(page);
+}
+try {
+  browser = await chromium.launch({
+    args:
+      process.platform === "darwin"
+        ? ["--use-angle=metal", "--enable-gpu"]
+        : ["--enable-unsafe-swiftshader"],
+  });
+  const page = await scene();
+  let loads = 0;
+  page.on("request", (req) => {
+    if (/shore-gpu\.wasm|vale\.glb/u.test(req.url())) loads++;
+  });
+  await page.goto(url);
+  await page.locator("#hand .card").first().waitFor();
+  await revealOpening(page);
+  const stage = page.locator("#stage"),
+    gpu = page.locator("#shore-canvas");
+  const model = page.locator('[data-shore-model="vale"] canvas');
+  const pip = page.locator('[data-shore-model="moth"] canvas');
+  const keeper = page.locator('[data-shore-model="keeper"] canvas');
+  const save = () =>
+    page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
+  const initial = await save();
+  assert.equal(loads, 0);
+  await toggle(page);
+  await model.waitFor();
+  await pip.waitFor();
+  assert.equal(await keeper.count(), 0);
+  assert.equal(await stage.getAttribute("data-shore"), "pond");
+  assert.equal(loads, 2);
+  assert.equal(
+    await gpu.evaluate((canvas) => {
+      const gl = canvas.getContext("webgl2");
+      const pixel = new Uint8Array(4);
+      gl.readPixels(
+        canvas.width >> 1,
+        canvas.height >> 1,
+        1,
+        1,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        pixel,
+      );
+      return pixel[0] + pixel[1] + pixel[2] > 0;
+    }),
+    true,
+  );
+  for (const attr of [
+    "data-combat",
+    "data-sleep",
+    "data-blind",
+    "data-place-covered",
+  ]) {
+    const previous = await stage.getAttribute(attr);
+    await stage.evaluate((el, a) => el.setAttribute(a, "true"), attr);
+    assert.equal(await gpu.isVisible(), false, attr);
+    assert.equal(await model.isVisible(), false, attr);
+    assert.equal(
+      await stage
+        .locator("[data-shore-model] .portrait-body > img")
+        .first()
+        .evaluate((el) => getComputedStyle(el).opacity),
+      "1",
+      attr,
+    );
+    await stage.evaluate(
+      (el, [a, v]) =>
+        v === null ? el.removeAttribute(a) : el.setAttribute(a, v),
+      [attr, previous],
+    );
+  }
+  assert.equal(await model.isVisible(), true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForFunction(
+    () => document.getElementById("shore-canvas").width <= 390,
+  );
+  assert.equal(await model.isVisible(), true);
+  await page.setViewportSize({ width: 960, height: 680 });
+  await toggle(page);
+  assert.equal(await gpu.isVisible(), false);
+  assert.equal(await model.count(), 0);
+  assert.equal((await save()).revision, initial.revision);
+  await toggle(page);
+  await model.waitFor();
+  assert.equal(loads, 2);
+  await page.reload();
+  await model.waitFor();
+  console.log(
+    "Settings, persistence, fallback artwork and phone layout passed.",
+  );
+  for (const target of ["station", "behind-station", "station", "pond"]) {
+    await revealOpening(page);
+    await clearSelection(page);
+    if (target === "pond") await selectCard(page, "lamp");
+    await selectCard(page, target);
+    const move = readyActionButton(page, "move");
+    await move.waitFor();
+    assert.equal(await stage.getAttribute("data-shore-target"), target);
+    await move.click();
+    await page.waitForFunction(
+      (place) => document.querySelector("#stage").dataset.shore === place,
+      target,
+    );
+    assert.equal(await stage.getAttribute("data-shore-walking"), null);
+    assert.equal((await save()).actors.vale.place, target);
+    if (target === "station") {
+      await keeper.waitFor();
+      await pip.waitFor();
+    }
+    if (target === "behind-station") assert.equal(await keeper.count(), 0);
+  }
+  assert.equal(await stage.getAttribute("data-portable-light"), "true");
+  assert.equal((await save()).turn, initial.turn + 4);
+  await page.close();
+  console.log(
+    "Four legal moves under reduced motion and the Lamp return passed.",
+  );
+  const covered = await scene(pond, ["vale", "lamp", "attic"]);
+  await covered.addInitScript(
+    (key) => localStorage.setItem(key + ".seen.covered", '["pond"]'),
+    key,
+  );
+  await covered.goto(url + "&shore=3d");
+  await covered.locator("#hand .card").first().waitFor();
+  assert.equal(
+    await covered.locator("#stage").getAttribute("data-place-covered"),
+    "true",
+  );
+  assert.equal(await covered.locator("#shore-canvas").isVisible(), false);
+  await covered.close();
+  const failed = await scene();
+  await failed.route("**/shore-gpu.wasm", (route) => route.abort());
+  await failed.goto(url + "&shore=3d");
+  await failed.waitForFunction(() =>
+    document.querySelector("#shore-status").textContent.includes("retry"),
+  );
+  assert.equal(await failed.locator("#shore-canvas").isVisible(), false);
+  assert.equal(await failed.locator("#backdrop").isVisible(), true);
+  await failed.unroute("**/shore-gpu.wasm");
+  await toggle(failed);
+  await failed.locator('[data-shore-model="vale"]').waitFor();
+  assert.deepEqual(errors, []);
+  console.log("Covered Pond, unavailable Wasm and retry passed.");
+} finally {
+  await browser?.close();
+  server.closeAllConnections();
+  server.close();
+}

@@ -22,7 +22,8 @@ try {
   await page.route("**/*", async (route) => {
     const file = new URL(route.request().url()).pathname.slice(1);
     if (!file) return route.fulfill({ contentType: "text/html", body: html });
-    const glb = file === "assets/black-pond/vale.glb";
+    const glb =
+      file.startsWith("assets/black-pond/cast/") && file.endsWith(".glb");
     if (!glb && !file.endsWith(".mjs")) return route.abort();
     if (glb) requests++;
     const body = await readFile(new URL(file, game));
@@ -61,7 +62,7 @@ try {
     window.actors = actors;
     window.init = () => createShoreActors(stage);
     actors.update(null);
-    window.show({ id: "moth" });
+    window.show({ id: "nell" });
   });
   await page.evaluate(() => {
     document.querySelector("#stage").toggleAttribute("data-blind", true);
@@ -104,7 +105,7 @@ try {
   await page.evaluate(() => window.actors.update(null));
   assert.equal(await page.locator("canvas,[data-shore-model]").count(), 0);
   await show();
-  assert.equal(requests, 1, "returning reuses the same GLB");
+  assert.equal(requests, 2, "returning reuses the actor and Lamp");
   await visible.evaluate((canvas) =>
     canvas
       .getContext("webgl2")
@@ -131,7 +132,7 @@ try {
     unsupported.dispose();
   });
   assert.equal(await page.locator("canvas,[data-shore-model]").count(), 0);
-  assert.equal(requests, 1, "no asset fetch without WebGL 2");
+  assert.equal(requests, 2, "no asset fetch without WebGL 2");
   assert.deepEqual(errors, []);
   console.log(
     "Vale portrait, Lamp, animation, reduced motion, reuse and graphics fallback passed.",

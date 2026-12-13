@@ -543,6 +543,7 @@ const files = [
   "shore-gpu.mjs",
   "shore-gpu.wasm",
   "shore-actors.mjs",
+  "shore-rig.mjs",
   "shore-actor-render.mjs",
   "depth-parallax.mjs",
   "depth-parallax-view.mjs",

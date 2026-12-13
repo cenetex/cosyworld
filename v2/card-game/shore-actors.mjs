@@ -1,7 +1,16 @@
-const modelUrl = new URL("./assets/black-pond/vale.glb", import.meta.url);
+const cast = { vale: "vale", moth: "pip", keeper: "keeper" };
+async function fetchModel(name, signal) {
+  const url = new URL(
+    "./assets/black-pond/cast/" + name + ".glb",
+    import.meta.url,
+  );
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error("Cannot load " + name);
+  return response.arrayBuffer();
+}
 
-function visibleVale(stage, state) {
-  const actor = state?.actors.find(({ id }) => id === "vale");
+function visibleActor(stage, state, id) {
+  const actor = state?.actors.find((a) => a.id === id);
   if (
     !actor ||
     !stage.contains(actor.figure) ||
@@ -20,32 +29,39 @@ function visibleVale(stage, state) {
   const item = figure.querySelector(".portrait-held-item");
   if (
     item &&
-    (!actor.lamp ||
-      item.dataset.item !== "lamp" ||
-      item.dataset.covered === "true")
+    (item.dataset.covered === "true" ||
+      (item.dataset.item === "lamp" && !actor.lamp))
   )
     return null;
   return actor;
 }
 
 function performanceFor(previous, actor, state, place, now) {
-  const { lamp, lit, walking, facing } = actor;
+  const { id, lamp, lit, walking, facing, selected } = actor;
   const same = previous && previous.place === place && previous.lamp === lamp;
   let action = same && !state.reduced ? previous.action : null;
   if (state.reduced) action = null;
   else if (walking && (!same || !previous.walking))
     action = {
-      name: lamp ? "Walk" : "Walk Empty",
+      name: id === "vale" && !lamp ? "Walk Empty" : "Walk",
       start: now,
-      duration: 28 / 24,
+      duration: id === "vale" ? 28 / 24 : 1,
     };
-  else if (same && lamp && lit !== previous.lit)
+  else if (id === "vale" && same && lamp && lit !== previous.lit)
     action = {
       name: lit ? "Light" : "Douse",
       start: now,
       duration: lit ? 36 / 24 : 40 / 24,
     };
+  else if (id !== "vale" && selected && !previous?.selected && !walking)
+    action = {
+      name: id === "moth" ? "Offer" : "Hush",
+      start: now,
+      duration: id === "moth" ? 2 : 3,
+    };
   return {
+    id,
+    selected,
     lamp,
     lit,
     walking,
@@ -62,10 +78,11 @@ function sample(current, now) {
   const { lamp, facing, action, reduced, start } = current;
   const direction = facing === "left" ? -1 : 1;
   const idle = {
-    name: lamp ? "Pond Idle" : "Ground Idle",
+    name: current.id === "vale" && !lamp ? "Ground Idle" : "Idle",
     time: reduced ? 0 : (now - start) / 1000,
   };
-  const turn = direction > 0 ? 0.19 : -0.95;
+  const turn =
+    current.id === "vale" ? (direction > 0 ? 0.19 : -0.72) : direction * 0.37;
   const time = action ? (now - action.start) / 1000 : 0;
   if (!action || time >= action.duration) return { ...current, ...idle, turn };
   const u = Math.min(1, time / 0.2, (action.duration - time) / 0.2);
@@ -81,7 +98,7 @@ function sample(current, now) {
   };
 }
 
-export function createShoreActors(stage) {
+function portrait(stage, id, prop) {
   let figure, canvas, gl, draw, observer, current;
   let stopped = false,
     frame = 0,
@@ -125,10 +142,18 @@ export function createShoreActors(stage) {
       }
       const interval = 1000 / 24;
       if (!last || now - last >= interval) {
-        draw(sample(current, now));
+        const [dx, y] = draw(sample(current, now));
+        const item = figure.querySelector(
+          '.portrait-held-item:not([data-item="lamp"])',
+        );
+        if (item) {
+          const left = 50 + (100 * dx * h) / Math.max(1, figure.clientWidth);
+          item.style.setProperty("--grip-x", left.toFixed(1) + "%");
+          item.style.setProperty("--grip-y", (100 * y).toFixed(1) + "%");
+        }
         if (!last && (gl.isContextLost() || gl.getError() !== gl.NO_ERROR))
           return dispose();
-        if (!last) figure.dataset.shoreModel = "vale";
+        if (!last) figure.dataset.shoreModel = id;
         last = last ? now - ((now - last) % interval) : now;
       }
       if (!current.reduced) frame = requestAnimationFrame(paint);
@@ -145,22 +170,19 @@ export function createShoreActors(stage) {
 
   async function load() {
     const { signal } = lifetime;
-    const [module, bytes] = await Promise.all([
+    const [module, bytes, lamp] = await Promise.all([
       import("./shore-actor-render.mjs"),
-      fetch(modelUrl, { signal }).then((response) => {
-        if (!response.ok) throw new Error("Could not load Vale");
-        return response.arrayBuffer();
-      }),
+      fetchModel(cast[id], signal),
+      prop(),
     ]);
-    if (!signal.aborted) {
-      draw = module.createValePortrait(gl, bytes);
-      refresh();
-    }
+    if (signal.aborted) return;
+    draw = await module.createPortrait(gl, id, bytes, lamp);
+    if (!signal.aborted) refresh();
   }
 
   function update(state) {
     if (stopped) return;
-    const actor = visibleVale(stage, state);
+    const actor = visibleActor(stage, state, id);
     if (!actor) return hide();
     if (actor.figure !== figure) hide();
     const body = actor.figure.querySelector(".portrait-body");
@@ -168,7 +190,7 @@ export function createShoreActors(stage) {
     if (!canvas) {
       canvas = document.createElement("canvas");
       canvas.setAttribute("aria-hidden", "true");
-      canvas.dataset.shoreActor = "vale";
+      canvas.dataset.shoreActor = id;
       try {
         gl = canvas.getContext("webgl2", { alpha: true, antialias: true });
       } catch {
@@ -193,4 +215,18 @@ export function createShoreActors(stage) {
   }
 
   return { update, dispose };
+}
+
+export function createShoreActors(stage) {
+  let lamp;
+  const prop = () => (lamp ??= fetchModel("lamp"));
+  const layers = Object.keys(cast).map((id) => portrait(stage, id, prop));
+  return {
+    update(state) {
+      for (const layer of layers) layer.update(state);
+    },
+    dispose() {
+      for (const layer of layers) layer.dispose();
+    },
+  };
 }
