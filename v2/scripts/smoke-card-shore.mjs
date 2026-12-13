@@ -469,7 +469,6 @@ try {
   await escort.close();
   console.log("Ismene walked to Oedipus before becoming Tiresias in portrait.");
 
-  // Replay the gate with different choices from the same legal save.
   const gate = await scene(decodeSave(gateSave));
   await gate.emulateMedia({ reducedMotion: "no-preference" });
   await gate.goto(url + "&shore=3d");

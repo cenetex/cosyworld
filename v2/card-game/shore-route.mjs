@@ -247,6 +247,7 @@ export function projectFoot(point, camera, w, h, floor) {
 export function clearRoute(stage) {
   for (const el of stage.querySelectorAll("[data-grounded]")) {
     delete el.dataset.traversing;
+    delete el.dataset.offering;
     delete el.dataset.grounded;
     delete el.dataset.shoreExtra;
     for (const key of ["x", "y", "scale", "depth", "presence"])

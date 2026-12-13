@@ -86,8 +86,6 @@ export function createShoreView({
     for (const figure of cast.querySelectorAll("[data-shore-leaving]"))
       dropFigure(figure);
   }
-  // Borrow the same hand tuck as a crossing. Combat and defeat take over
-  // once the first telegraph begins.
   function showMeeting(cue) {
     const body = document.body.dataset;
     if (cue) {
@@ -449,7 +447,6 @@ export function createShoreView({
     if (!["attack", "threaten", "intercept"].includes(beat.kind)) return;
     const { actorId, targetId } = beat;
     const current = state.meeting;
-    // A counterattack uses the same two marks in the same exchange.
     if (current?.kind === "fight" && current.back === Infinity &&
         [actorId, targetId].every(id => id === current.first || id === current.second)) return;
     const cue = meeting(state.actors, actorId, targetId, "fight", performance.now(), 1 / scale);

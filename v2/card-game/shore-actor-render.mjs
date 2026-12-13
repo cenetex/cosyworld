@@ -325,7 +325,8 @@ export async function createPortrait(gl, id, bytes, prop) {
       reach = { weight, target: [dx*c - dz*s, y - route.point.y, dz*c + dx*s] };
       name = "Idle";
       prior = { name: "Ground Idle", time };
-      mix = hold;
+      mix = carrying ? 1 : hold;
+      if (!transfer && figure.dataset.offering) lamp = false;
     }
     const grip = model.pose(time, name, prior, mix, acting, reach);
     const c = Math.cos(turn),

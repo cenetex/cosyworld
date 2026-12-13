@@ -1,6 +1,3 @@
-// The Theban cast shares the landscape's coordinates, lighting and depth.
-// The hand owns discovery. Once revealed, people leave by walking out of
-// view or by staying where they are while the camera travels away.
 import {
   actorHeight,
   groupClose,
@@ -34,8 +31,6 @@ export function companyCast(
   );
   const occupied = new Set([0]);
   const cast = actors.map((actor) => {
-    // The court interlude changes Ismene's identity at the end of the
-    // crossing. Her successor stands where she stopped.
     const was =
       old.get(actor.figure) ??
       (actor.id === "greek-tiresias"
@@ -50,7 +45,6 @@ export function companyCast(
       arrival: same && !reduced && !crossing ? (was ? was.arrival : {}) : null,
     };
   });
-  // Keep a resident's mark across card selection, new speakers and trades.
   for (const actor of cast
     .slice()
     .sort((a, b) => Number(role(b.id)) - Number(role(a.id)))) {
@@ -78,8 +72,6 @@ export function companyCast(
   return cast;
 }
 
-// Talk, Give and Fight use the same approach. Turning a
-// card or re-rendering the same turn cannot start another walk.
 export function meeting(actors, first, second, kind, start, speed = 1) {
   const pair = [first, second].map((id) =>
     actors.find((a) => a.id === id && !a.leaving),
@@ -125,8 +117,7 @@ function walk(from, to, u, returning = false) {
 }
 
 function offer(pose, cue, elapsed, giver, middle) {
-  // Both palms hold the same spot from 950 to 1350 ms. Change carriers
-  // during this pause, before either person draws their arm back.
+  pose.offering = giver && elapsed < 1910;
   if (elapsed < 1150)
     pose.transfer = { giver, item: cue.itemId, to: cue.to };
   if (elapsed <= 0 || elapsed >= 2250) return;
@@ -166,7 +157,6 @@ function gather(actors, homes, cue, now, close) {
       target.z = middle.z + (combat ? 0.58 : 0.45) - 0.14 * close;
       target.y = middle.y;
     } else if (Math.abs(home.x - middle.x) < gap / 2 + 0.7) {
-      // Give the pair a clear lane, keeping the other residents in shot.
       target.x = middle.x + side * (gap / 2 + 0.83);
       target.z -= 0.45;
     }
@@ -177,7 +167,6 @@ function gather(actors, homes, cue, now, close) {
       back,
     );
     if (partner) {
-      // The packed idle poses have a slight rightward gaze.
       pose.restTurn = -side * (combat ? 1.43 : 1.32) - 0.38;
       if (gift && !back)
         offer(pose, cue, now - cue.start - cue.duration, id === cue.first, middle);
@@ -211,7 +200,6 @@ function sideWalk(actor, home, camera, rect, floor, now) {
     ...home,
     x: home.x + (rect.width + 0.65 * foot.pixels - foot.left) / foot.pixels,
   };
-  // A failed mesh or a special portrait still needs to reach its mark.
   if (actor.figure.dataset.shorePending == null) motion.start ??= now;
   const duration = Math.min(2600, 400 + 510 * distance(home, edge));
   const u = Math.min(1, Math.max(0, now - (motion.start ?? now)) / duration);
@@ -267,7 +255,6 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
         pivot: smooth(t / 0.088) * smooth((1 - t) / 0.091),
       };
     } else if (gathering) {
-      // The meeting takes over from the current position, even mid-entrance.
       actor.arrival = null;
     } else if (!trip && actor.arrival) {
       pose = sideWalk(actor, home, camera, rect, floor, now);
@@ -300,7 +287,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     });
     if (walking) figure.dataset.traversing = id;
     else delete figure.dataset.traversing;
-    if (pose?.transfer?.giver) figure.dataset.offering = id;
+    if (pose?.offering) figure.dataset.offering = id;
     else delete figure.dataset.offering;
     if (figure.dataset.grounded !== id) figure.dataset.grounded = id;
     const style = figure.style;
