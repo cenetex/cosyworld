@@ -457,6 +457,7 @@ const files = [
   "hand-cards.mjs",
   "shared-table.mjs",
   "stage-view.mjs",
+  "ismene-scene.mjs",
   "stage-gestures.mjs",
   "action-beat-note.mjs",
   "first-fool-view.mjs",

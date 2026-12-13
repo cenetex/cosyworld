@@ -74,7 +74,7 @@ export function createGreekRenderer(stage, reduced) {
   }
   function draw(now) {
     frame = 0;
-    if (settings?.open || document.hidden || !ready) return;
+    if (settings?.open || document.hidden || !ready || stage.hasAttribute("data-transforming")) return;
     if (last && now - last < 1000 / 24 && !reduced.matches) {
       tick();
       return;
