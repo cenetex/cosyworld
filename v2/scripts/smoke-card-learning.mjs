@@ -95,7 +95,7 @@ const output =
 await mkdir(output, { recursive: true });
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH });
 try {
   for (const width of [1440, 390]) {
     const page = await browser.newPage({
@@ -116,6 +116,8 @@ try {
     );
     const [latest] = placeMemories(world, "vale");
     assert(latest, "Vale remembers a place");
+    const long = "I recall the lamplight on my attic wall. ".repeat(9) + "I can still see that red light.";
+    let retry;
     const recollection = "I asked for the Oil flask. The keeper held on to it.";
     await page.route("**/card-game/memory-summaries", async (route) => {
       const request = route.request().postDataJSON();
@@ -123,9 +125,9 @@ try {
       const station = request.places.find(({ id }) => id === "station");
       assert.doesNotMatch(JSON.stringify(request), /private sentinel/u);
       if (station) assert.match(station.evidence, /asks .+ for the Oil flask/u);
-      await route.fulfill({ json: {
-        summaries: station ? [{ id: "station", text: recollection }] : [],
-      } });
+      if (!station && retry) await retry.promise;
+      const summaries = station ? [{ id: "station", text: recollection }] : [{ id: "attic", text: long }];
+      await route.fulfill({ json: { summaries } });
     });
     await page.route("**/card-game/text", async (route) => {
       const scene = route.request().postDataJSON();
@@ -195,9 +197,31 @@ try {
       await memories.getByRole("heading", { name: "Memories", exact: true }).waitFor();
       await memories.getByRole("heading", { name: latest.name, exact: true }).first().waitFor();
       assert.equal(await memories.getByText(latest.lines[0].text, { exact: true }).count(), 0);
+      assert.equal(await memories.locator("article").count(), 1);
+      const next = memories.getByRole("button", { name: "Next postcard" });
+      const station = memories.getByRole("button", { name: "Empty station" });
+      retry = Promise.withResolvers();
+      await memories.getByRole("button", { name: "Try again" }).click();
+      await memories.getByText("Remembering…").waitFor();
+      await next.click();
+      const pending = await next.elementHandle();
+      retry.resolve();
+      await page.waitForFunction(el => !el.isConnected, pending);
+      assert.equal(await next.evaluate(button => document.activeElement === button), true);
+      assert.equal(await station.getAttribute("aria-pressed"), "true");
       const written = memories.locator("p").filter({ hasText: recollection });
       await written.waitFor();
       assert.equal(await written.locator("strong").filter({ hasText: "Oil flask" }).count(), 1);
+      await station.press("ArrowLeft");
+      await memories.getByText(long, { exact: true }).waitFor();
+      assert.equal(await memories.locator(".postcard > img").evaluate(async image => {
+        await image.decode();
+        return image.naturalWidth > 0;
+      }), true);
+      assert.equal(await dialog.locator("#messages").evaluate(el => el.scrollWidth <= el.clientWidth), true);
+      await memories.getByRole("button", { name: "Previous postcard" }).click();
+      await written.waitFor();
+      await dialog.locator("#messages").evaluate(el => { el.scrollTop = 0; });
       assert.equal(
         await dreams.locator(`.glimpse-card[data-key="arcanum:${world.actors.vale.glimpse.id}"] img`)
           .evaluate((image) => image.decode().then(() => image.naturalWidth > 0)),
@@ -208,13 +232,12 @@ try {
       assert.match(await persona.innerText(), /learning to listen/u);
       assert.match(await dreams.innerText(), /little boat/u);
       assert.equal(await persona.evaluate((el) =>
-        el.previousElementSibling?.classList.contains("sheet-identity")), true);
+        el.parentElement.previousElementSibling?.classList.contains("sheet-identity")), true);
       const headings = await dialog.locator("#messages h3").allTextContents();
       assert(headings.indexOf("Persona") < headings.indexOf("Tarot collection"));
       assert(headings.indexOf("Carrying") < headings.indexOf("Dreams"));
       assert(headings.indexOf("Dreams") < headings.indexOf("Memories"));
-      assert(headings.indexOf("Memories") < headings.indexOf("Tarot collection"));
-      assert.equal(headings.at(-1), "The Minor Arcana");
+      assert.deepEqual(headings.slice(-3), ["Tarot collection", "The Minor Arcana", "Memories"]);
       assert.equal(await page.locator("dialog:modal").count(), 0);
       assert(!text.includes("I'm Vale. The Lamplighter."));
       assert(!text.includes("A fair offer may help."));

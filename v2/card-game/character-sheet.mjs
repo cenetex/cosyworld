@@ -216,16 +216,7 @@ function minorCollection({ minors, minorLevels }, reading) {
   return section;
 }
 
-export function renderCharacterSheet(box, sheet, { questArt, landscape, persona, dreams, memories }) {
-  const previous = box.firstElementChild?.dataset.actor === sheet.actor ? box.firstElementChild : null;
-  const focused = previous?.contains(document.activeElement) ? document.activeElement : null;
-  const opened = new Set([...previous?.querySelectorAll("details[open] > summary") ?? []].map(el => el.textContent));
-  const reading = previous?.querySelector('[data-minor][aria-pressed="true"]')?.dataset.minor;
-  const inspecting = previous?.querySelector('[data-tarot][aria-expanded="true"]')?.dataset.tarot;
-  const scroll = previous ? box.scrollTop : 0;
-  const root = element("section", "character-sheet");
-  root.dataset.actor = sheet.actor;
-  root.setAttribute("aria-label", `${sheet.name}'s character sheet`);
+function identity(sheet, landscape) {
   const hero = element("div", "sheet-identity");
   if (landscape) {
     const scene = element("img", "sheet-landscape");
@@ -248,6 +239,21 @@ export function renderCharacterSheet(box, sheet, { questArt, landscape, persona,
     fact.append(element("dt", "", label), element("dd", "", String(value)));
     facts.append(fact);
   }
+  hero.append(facts);
+  return hero;
+}
+
+function profileSection(sheet, persona, dreams) {
+  const profile = element("div", "sheet-profile");
+  const items = element("section", "sheet-section");
+  items.append(element("h3", "", "Carrying"),
+    element("p", "sheet-note", sheet.items.length ? sheet.items.join(" · ") : "Empty hands."));
+  if (persona) profile.append(persona);
+  profile.append(items, dreams);
+  return profile;
+}
+
+function tarotCollection(sheet, inspecting) {
   const tarot = element("section", "sheet-section");
   tarot.setAttribute("aria-label", "Tarot collection");
   const heading = element("div", "sheet-heading");
@@ -313,6 +319,10 @@ export function renderCharacterSheet(box, sheet, { questArt, landscape, persona,
     deck.append(tile);
   }
   if (started) tarot.append(deck, detail);
+  return tarot;
+}
+
+function currentQuests(sheet, questArt) {
   const quests = element("section", "sheet-section");
   quests.setAttribute("aria-label", "Current quests");
   quests.append(element("h3", "", "Current quests"));
@@ -333,24 +343,37 @@ export function renderCharacterSheet(box, sheet, { questArt, landscape, persona,
     }
     quests.append(grid);
   }
-  const items = element("section", "sheet-section");
-  items.append(element("h3", "", "Carrying"),
-    element("p", "sheet-note", sheet.items.length ? sheet.items.join(" · ") : "Empty hands."));
-  const profile = element("div", "sheet-profile"), story = element("div", "sheet-story");
-  profile.append(hero);
-  if (persona) profile.append(persona);
-  profile.append(facts, items);
-  story.append(quests, journalSection(sheet));
-  root.append(profile, story, dreams, memories, tarot, minorCollection(sheet, reading));
+  return quests;
+}
+
+export function renderCharacterSheet(box, sheet, { questArt, landscape, persona, dreams, memories }) {
+  const previous = box.firstElementChild?.dataset.actor === sheet.actor ? box.firstElementChild : null;
+  const focused = previous?.contains(document.activeElement) ? document.activeElement : null;
+  const opened = new Set([...previous?.querySelectorAll("details[open] > summary") ?? []].map(el => el.textContent));
+  const reading = previous?.querySelector('[data-minor][aria-pressed="true"]')?.dataset.minor;
+  const inspecting = previous?.querySelector('[data-tarot][aria-expanded="true"]')?.dataset.tarot;
+  const scroll = previous ? box.scrollTop : 0;
+  const root = element("section", "character-sheet");
+  root.dataset.actor = sheet.actor;
+  root.setAttribute("aria-label", `${sheet.name}'s character sheet`);
+  const postcard = previous?.querySelector("[data-postcard]")?.dataset.postcard;
+  const strip = previous?.querySelector(".postcard-strip")?.scrollLeft;
+  const story = element("div", "sheet-story");
+  story.append(currentQuests(sheet, questArt), journalSection(sheet));
+  root.append(identity(sheet, landscape), profileSection(sheet, persona, dreams), story,
+    tarotCollection(sheet, inspecting), minorCollection(sheet, reading), memories(postcard));
   for (const summary of root.querySelectorAll("details > summary"))
     if (opened.has(summary.textContent)) summary.parentElement.open = true;
   box.replaceChildren(root);
   box.scrollTop = scroll;
+  const places = root.querySelector(".postcard-strip");
+  if (strip && places) places.scrollLeft = strip;
   if (focused) {
     const next = [...root.querySelectorAll("button, summary")].find(el =>
       focused.dataset.tarot ? el.dataset.tarot === focused.dataset.tarot :
       focused.dataset.minor ? el.dataset.minor === focused.dataset.minor :
       el.tagName === focused.tagName && el.textContent === focused.textContent);
-    next?.focus({ preventScroll: true });
+    const target = next ?? (focused.closest(".postcard") && root.querySelector(".postcard"));
+    target?.focus({ preventScroll: true });
   }
 }
