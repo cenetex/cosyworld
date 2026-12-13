@@ -2347,8 +2347,7 @@ function renderTable() {
     }
     if (animate) followQuests($("hand"));
   }
-  // After a loss the new hand is dealt in as the black lifts; the old one
-  // never shows again.
+  // Deal after a blackout. A shore crossing returns the existing hand itself.
   if (document.body.dataset.handAway && !covering &&
       !$("travel").matches(".travelling[data-shore-walk]")) {
     delete document.body.dataset.handAway;
