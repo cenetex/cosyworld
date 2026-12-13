@@ -84,7 +84,7 @@ import { isDoomCard } from "./prophecy.mjs";
 import { OFFICES, heldCrown } from "./office-authority.mjs";
 import { claimsOffice, crownCarried, crownWant } from "./office.mjs";
 import { bringLeg } from "./escort.mjs";
-import { expects, nearbyWantedItem, needed, priorRefusal } from "./social.mjs";
+import { expects, nearbyWantedItem, needed, priorRefusal, willingToGive } from "./social.mjs";
 import { fightersOf, outranks, standoffFor } from "./standoffs.mjs";
 import { wildFoe as wildFoeOf } from "./wilderness.mjs";
 import {
@@ -287,11 +287,13 @@ function readPlan(s, actor, canExecute) {
   if (awayAvatar(s, actor) && !standoffFor(s, actor)) return awayPlan(s, actor);
   const actions = plannedActions(s, actor);
   const selected = wantPlan(s, actor, actions);
-  const handoff = social && hook.socialHandoff === true && !hook.shadow &&
-    !controlledByHuman(s, actor) && !awayAvatar(s, actor) && !standoffFor(s, actor) &&
-    !(s.peaceUntil[actor] > s.turn) && (!hook.filter || hook.filter(s, actor)) &&
-    ["wait", "move"].includes(selected.action.kind) &&
-    optionalHandoff(s, actor, actions, canExecute);
+  const canHandoff = !controlledByHuman(s, actor) && !awayAvatar(s, actor) && !standoffFor(s, actor) &&
+    !(s.peaceUntil[actor] > s.turn);
+  const optInHandoff = social && hook.socialHandoff === true && !hook.shadow &&
+    (!hook.filter || hook.filter(s, actor)) && ["wait", "move"].includes(selected.action.kind);
+  const liveIdleHandoff = !officeWant && selected.action.kind === "wait" && !selected.action.sleep;
+  const handoff = canHandoff && (optInHandoff || liveIdleHandoff) &&
+    optionalHandoff(s, actor, actions, canExecute, !optInHandoff);
   if (handoff) return { action: handoff };
   if (levelReturnHome(s, actor)) return selected;
   if (s.motives?.grievances[actor]?.length && !standoffFor(s, actor)) {
@@ -378,13 +380,14 @@ function rankIdleAction(s, actor, actions, weights, canExecute) {
   });
   return acts.length > 1 ? rankAction(s, actor, acts, weights, recordRankerTelemetry) : null;
 }
-function optionalHandoff(s, actor, actions, canExecute) {
+function optionalHandoff(s, actor, actions, canExecute, requireWilling = false) {
   const recent = (s.log || []).filter((e) => e.kind === "action" && e.accepted === true && s.turn - e.turn <= 12);
   return actions.find((a) => {
     if (a.kind !== "give" || !a.item || !a.target || (canExecute && !canExecute(a))) return false;
     if (priorRefusal(s, actor, a) || needed(s, actor, a.item) || keepReason(s, actor, a.item) ||
         heldCrown(s, actor, a.item) || crownCarried(s, actor, a.item) || isProtectedItem(s, a.item) ||
         hostile(s, actor, a.target) || resentment(s, actor, a.target) || !toldWant(s, actor, a.target)) return false;
+    if (requireWilling && !willingToGive(s, actor, a.item, a.target)) return false;
     const tw = s.actors[a.target]?.want;
     if (tw?.kind !== "item" || !matchesWantedItem(tw, a.item) || !expects(s, a)) return false;
     return !recent.some((e) =>

@@ -1,5 +1,7 @@
 import { expect, it } from "vitest";
-import { decodeSave, encodeSave, validateWorld } from "../v2/card-game/world.mjs";
+import { createWorld, decodeSave, encodeSave, plan, validateWorld } from "../v2/card-game/world.mjs";
+import { learnTold } from "../v2/card-game/quest-learn.mjs";
+import { newWant } from "../v2/card-game/want.mjs";
 import { advantagesV8, correctionV8, encodeV8, FEATURES_V8, HORIZONS, makeV8, TASKS } from "../v2/card-game/world/social-v8.mjs";
 import models from "../v2/card-game/world/social-v8-weights.json" with { type: "json" };
 import { seal } from "../v2/scripts/fit-social-prior.mjs";
@@ -61,4 +63,28 @@ it("rejects overlapping splits and mismatched archive versions", () => {
   const groups = [{ seed: 111 }];
   expect(() => trainV8({ train: groups, selection: groups, versions }, "linear")).toThrow(/Overlapping/);
   expect(() => trainV8({ train: groups, selection: groups, versions: {} }, "neural")).toThrow(/archive/);
+});
+
+it("raises resident acquaintance trust 0->1 on unpressured friendly talk and enables willing live idle handoff", () => {
+  let s = createWorld({ seed: 7, packScopes: { "greek-drama": "full" } });
+  const buyer = "greek-academy-socrates", rival = "greek-quay-host", item = "wilderness-moss-locket";
+  s.actors.vale.place = s.actors[buyer].place = s.actors[rival].place = "greek-courtyard";
+  s.packs["greek-drama"].met[buyer] = s.packs["greek-drama"].met[rival] = 0;
+  s.items[item].holder = buyer;
+  s.actors[buyer].want = null;
+  s.actors[rival].want = newWant("person", buyer, 0);
+  s.actors[buyer].trust[rival] = 0;
+  learnTold(s, rival, buyer);
+  expect(plan(s, buyer).action.kind).toBe("wait");
+  s = advance(s, null);
+  expect(s.actors[buyer].trust[rival]).toBe(1);
+  s.actors[rival].want = newWant("item", item, s.turn);
+  learnTold(s, rival, buyer);
+  const handoff = plan(s, buyer).action;
+  expect(handoff.kind).toBe("give");
+  expect(handoff.item).toBe(item);
+  expect(handoff.target).toBe(rival);
+  s = advance(s, null);
+  expect(s.items[item].holder).toBe(rival);
+  expect(validateWorld(decodeSave(encodeSave(s)))).toBeTruthy();
 });
