@@ -22,7 +22,6 @@ function visibleActor(stage, state, id) {
   if (
     !actor ||
     !stage.contains(actor.figure) ||
-    (id === ismene && !["listen", "speak", "walk"].includes(actor.pose)) ||
     stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]') ||
     !["listen", "speak", "walk", "threaten", "attack", "guard"].includes(
       actor.pose,
@@ -35,6 +34,12 @@ function visibleActor(stage, state, id) {
     figure.querySelector(".portrait-body > img[data-shade]")
   )
     return null;
+  if (id === ismene) {
+    // A changed identity, such as Tiresias, keeps its own portrait.
+    const source = figure.querySelector(".portrait-body > img")?.dataset.source;
+    if (source !== "./assets/greek-drama/chthonic-ismene.png" ||
+        figure.dataset.combatArt || !["listen", "speak", "walk"].includes(actor.pose)) return null;
+  }
   const item = figure.querySelector(".portrait-held-item");
   if (
     item &&
@@ -42,17 +47,17 @@ function visibleActor(stage, state, id) {
       (item.dataset.item === "lamp" && !actor.lamp))
   )
     return null;
-  return actor;
+  return id === ismene ? { ...actor, carrying: !!item } : actor;
 }
 
 function performanceFor(previous, actor, state, place, now) {
-  const { id, lamp, lit, walking, facing, selected } = actor;
+  const { id, lamp, lit, walking, facing, selected, carrying = lamp } = actor;
   const same = previous && previous.place === place && previous.lamp === lamp;
   let action = same && !state.reduced ? previous.action : null;
   if (state.reduced) action = null;
   else if (walking && (!same || !previous.walking))
     action = {
-      name: traveller(id) && !lamp ? "Walk Empty" : "Walk",
+      name: traveller(id) && !carrying ? "Walk Empty" : "Walk",
       start: now,
       duration: traveller(id) ? 28 / 24 : 1,
     };
@@ -72,6 +77,7 @@ function performanceFor(previous, actor, state, place, now) {
     id,
     selected,
     preview: actor.preview,
+    carrying,
     lamp,
     lit,
     walking,
@@ -85,10 +91,10 @@ function performanceFor(previous, actor, state, place, now) {
 }
 
 function sample(current, now, combat, toward) {
-  const { lamp, facing, action, reduced, start } = current;
+  const { facing, action, reduced, start } = current;
   const direction = facing === "left" ? -1 : 1;
   const idle = {
-    name: traveller(current.id) && !lamp ? "Ground Idle" : "Idle",
+    name: traveller(current.id) && !current.carrying ? "Ground Idle" : "Idle",
     time: reduced ? 0 : (now - start) / 1000,
   };
   if (combat)

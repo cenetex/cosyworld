@@ -254,6 +254,7 @@ export async function createPortrait(gl, id, bytes, prop) {
       mix,
       turn,
       lamp,
+      carrying = lamp,
       lit,
       night,
       selected,
@@ -290,7 +291,7 @@ export async function createPortrait(gl, id, bytes, prop) {
         : null);
     const near = (a, b) => b + Math.atan2(Math.sin(a - b), Math.cos(a - b));
     if (route?.walking) {
-      const empty = !lamp && model.clips.has("Walk Empty");
+      const empty = !carrying && model.clips.has("Walk Empty");
       name = empty ? "Walk Empty" : "Walk";
       prior = { name: empty ? "Ground Idle" : "Idle", time };
       mix = strength;
