@@ -18,10 +18,12 @@ const eye = [
   ["brow", 3303, 3384],
 ];
 
+const leftIndex = (index) => index + (index >= 3106 ? 603 : 600);
+
 export const fields = [
   ...lips,
   ...eye,
-  ...eye.map(([name, lo, hi]) => [name, lo + 600, hi + 600]),
+  ...eye.map(([name, lo, hi]) => [name, leftIndex(lo), leftIndex(hi)]),
 ];
 
 const names = [...new Set(fields.map(([name]) => name))];

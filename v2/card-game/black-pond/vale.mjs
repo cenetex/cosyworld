@@ -1,3 +1,4 @@
+import { portraitInk } from "./portrait-ink.mjs";
 import { portraitEnd, portraitView, shapePortrait } from "./face-view.mjs";
 import { secondaryMotion } from "./secondary.mjs";
 import { blendTrack, motionLibrary, performanceLayer } from "./motion.mjs";
@@ -188,6 +189,13 @@ export function valeModel(gl, buffer) {
     new Uint8Array(buffer, 28 + length, vertexBytes),
     gl.STATIC_DRAW,
   );
+  const ink = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, ink);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    portraitInk(floats(face.attributes.POSITION, 3)),
+    gl.STATIC_DRAW,
+  );
   const elements = gl.createBuffer();
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elements);
 
@@ -220,6 +228,11 @@ export function valeModel(gl, buffer) {
           animated ? 0 : offset(index) - 28 - length,
         );
       });
+      if (attributes === face.attributes) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, ink);
+        gl.enableVertexAttribArray(7);
+        gl.vertexAttribPointer(7, 3, gl.UNSIGNED_BYTE, false, 0, 0);
+      }
       const count = accessors[indices].count,
         start = end;
       indicesData.set(new Uint16Array(buffer, offset(indices), count), start);
@@ -286,7 +299,7 @@ export function valeModel(gl, buffer) {
     },
     dispose() {
       for (const { vao } of parts) gl.deleteVertexArray(vao);
-      for (const buffer of [gpu, elements, ...buffers.values()])
+      for (const buffer of [gpu, ink, elements, ...buffers.values()])
         gl.deleteBuffer(buffer);
     },
     draw(uniform, visible) {

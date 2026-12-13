@@ -1,3 +1,5 @@
+import { hairPaint } from "./hair-paint.mjs";
+import { inks } from "./portrait-ink.mjs";
 const tileSize = 256;
 export function brushTile() {
   const tile = new Uint8Array(tileSize * tileSize);
@@ -36,6 +38,9 @@ export function brush(gl, uniforms) {
 export const panelEnds = { skin: 2438, lips: 2784, eyes: 3987, lids: 4491 };
 export const paintVertex = `
 layout(location=6) in vec3 restPosition;
+layout(location=7) in vec3 details;
+out vec2 mark;
+flat out int field;
 out vec3 paper;
 flat out int panel;
 void paintCoordinates(){
@@ -43,6 +48,8 @@ void paintCoordinates(){
                 -.099947,.989709,-.102404,
                  .513767,.139472,.846517);
   paper=(100.*restPosition-vec3(-7.90465,163.98259,.22925))*face;
+  mark=details.xy/255.;
+  field=int(details.z);
   panel=0;
   if(part!=0) return;
   int id=gl_VertexID;
@@ -54,6 +61,8 @@ void paintCoordinates(){
 `;
 
 export const paintFragment = `
+in vec2 mark;
+flat in int field;
 in vec3 paper;
 flat in int panel;
 uniform sampler2D brushMap;
@@ -67,6 +76,42 @@ vec2 dryBrush(){
   float pigment=texture(brushMap,curl*vec2(.015,.060)).r-.5;
   float tooth=texture(brushMap,q*vec2(.042,.066)).r-.5;
   return vec2(wash,.76*pigment+.42*tooth);
+}
+
+vec3 features(vec3 a){
+  vec2 q=mark*2.-1.;
+  float x=abs(q.x);
+  vec3 plum=vec3(.106,.062,.136);
+  if(field==${inks.iris}){
+    float r=length(q);
+    vec3 hue=a/max(.12,max(a.r,max(a.g,a.b)));
+    float arc=1.-smoothstep(.05,.115,abs(r-.801));
+    float sparks=pow(max(0.,cos(14.*atan(q.y,q.x)+.7)),5.);
+    float crescent=smoothstep(.14,.53,-q.y+.12*q.x)*(1.-smoothstep(.79,.968,r));
+    vec3 c=mix(plum,a*.94,.7+.3*smoothstep(.05,.46,-q.y));
+    c=mix(c,.105+hue*vec3(1.04,1.13,1.19),crescent*(.36+.35*arc));
+    c+=vec3(.16,.171,.145)*crescent*(.33*arc+.79*sparks);
+    c=mix(c,plum,.89*smoothstep(.83,.97,r));
+    return c+vec3(.078,.096,.16)*smoothstep(.22,.38,q.y)*(1.-smoothstep(.5,.64,q.y+.14*q.x));
+  }
+  if(field==${inks.pupil}){
+    float sky=smoothstep(.22,.38,q.y)*(1.-smoothstep(.6,.85,q.y+.19*q.x));
+    return mix(vec3(.09,.041,.092),vec3(.22,.19,.34),sky);
+  }
+  if(field==${inks.spark}) return mix(vec3(1.,.93,.69),vec3(1.,1.,1.),smoothstep(-.5,.42,q.y));
+  if(field==${inks.white}){
+    float shade=smoothstep(.18,.28,q.y+.47*x*x);
+    return mix(.67*a+vec3(.336,.358,.346),.75*a+vec3(.123,.143,.21),shade);
+  }
+  if(field==${inks.lash}) return mix(vec3(.065,.036,.085),vec3(.23,.102,.127),.57*x);
+  if(field==${inks.waterline})return mix(vec3(.34,.126,.136),vec3(.66,.33,.25),1.-x);
+  if(field==${inks.crease})return a*vec3(.98,.9,.87);
+  if(field==${inks.brow})return a*vec3(.79,.72,.87)+.027;
+  if(field==${inks.mouth})return mix(vec3(.174,.076,.107),vec3(.5,.153,.19),smoothstep(.44,.93,-q.y)*(1.-x));
+  if(field==${inks.teeth})return mix(a,vec3(.58,.255,.205),.19+.55*x);
+  if(field==${inks.upperLip})return a*vec3(1.04,1.39,1.32);
+  if(field==${inks.lowerLip})return a*vec3(.96,1.16,1.12);
+  return vec3(1.,.747,.577);
 }
 
 vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
@@ -86,37 +131,34 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
   if(panel==1||panel==4){
     vec2 q=vec2(abs(paper.x),paper.y);
     float cheek=smoothstep(1.,7.,paper.z);
-    float wedge=1.-smoothstep(-.67,-.36,ndl);
-    float nose=spot((q-vec2(.32,-3.28))/vec2(1.25,.34));
-    float lip=spot((q-vec2(0.,-6.65))/vec2(1.05,.24));
-    float contour=max(wedge*(.64-.46*cheek),.64*smoothstep(.23,.5,max(nose,lip)));
-    vec3 warmth=mix(vec3(.95,.86,.79),vec3(.89,.81,.88),dusk);
+    float side=smoothstep(3.6,7.6,q.x);
+    float slope=smoothstep(.13,.71,-ndl);
+    float temple=smoothstep(2.45,2.78,q.y+.157*q.x-.31*sin(1.14*paper.x+1.3)+.13*fleck.y);
+    float plane=smoothstep(.38,.52,side+.66*slope-.2*cheek);
+    float jaw=smoothstep(8.25,8.65,-q.y+.44*q.x-.32*paper.z);
+    float nose=spot((q-vec2(.31,-3.225))/vec2(1.19,.295));
+    float lip=spot((q-vec2(0.,-6.69))/vec2(.7,.107));
+    float contour=max(max(.46*plane,.43*temple),.64*jaw);
+    contour=max(contour,.8*smoothstep(.17,.38,max(nose,lip)));
+    vec3 warmth=mix(vec3(1.,.911,.822),vec3(.854,.82,.924),dusk);
     c=albedo*mix(warmth,shade,contour);
-    c+=vec3(.035,-.036,-.016)*cheek*spot((q-vec2(4.6,-2.55))/vec2(2.35,1.3));
-    float fringe=smoothstep(2.9,3.15,q.y+.14*q.x+.32*sin(paper.x*1.25));
-    float sideShade=smoothstep(4.7,7.8,q.x)*smoothstep(-5.,-2.,q.y);
-    c*=mix(vec3(1.),vec3(.73,.62,.73),max(.81*fringe,.55*sideShade)*cheek);
-    float blush=spot((q-vec2(.23,-2.47))/vec2(.59,.34));
-    c+=vec3(.15,.095,.065)*cheek*smoothstep(.18,.43,blush);
-    c+=mix(vec3(.19,.105,.045),vec3(.09,.16,.21),dusk)*edge*cheek;
-    edge*=.42;
-    rake*=.45;
-    dry*=.46;
+    float cheekWash=spot((q-vec2(4.7,-2.25))/vec2(2.33,1.46))*cheek;
+    c+=vec3(.041,-.034,-.036)*cheekWash;
+    float hatch=fract((q.x-.49*q.y+.35*sin(.8*q.y))*2.05);
+    c-=vec3(.012,.052,.041)*cheekWash*smoothstep(.55,1.35,view.x)*smoothstep(.27,.82,albedo.r)*smoothstep(.53,.7,hatch)*(1.-smoothstep(.73,.92,hatch));
+    float noseLight=spot((q-vec2(.17,-2.575))/vec2(.38,.168));
+    float cheekLight=spot((q-vec2(4.14,-1.45))/vec2(.61,.091));
+    c+=vec3(.16,.13,.101)*cheek*smoothstep(.25,.46,max(noseLight,cheekLight));
+    float outline=(1.-smoothstep(.04,.2,facing))*smoothstep(2.88,4.1,-q.y+.12*q.x);
+    c=mix(c,albedo*vec3(.47,.275,.39),.72*outline);
+    c+=mix(vec3(.14,.073,.034),vec3(.075,.19,.25),dusk)*edge*cheek*(1.-outline);
+    edge*=.33;
+    rake*=.56;
+    dry*=.54;
   }else if(panel==2||panel==3){
-    return albedo*mix(vec3(1.,.97,.93),vec3(.92,.94,1.),dusk);
+    return features(albedo)*mix(vec3(1.,.984,.965),vec3(.89,.94,1.03),dusk);
   }else if(fibers.w>0.){
-    vec3 T=fibers.xyz/max(.001,length(fibers.xyz));
-    float tangent=abs(dot(T,normalize(sun+vec3(0.,0.,1.))));
-    float band=paper.y+.21*paper.z+.12*paper.x-6.1+.53*sin(.47*paper.z+.58*paper.x);
-    float glint=1.-smoothstep(.52,1.69,abs(band+1.08*fleck.x+1.48*fleck.y));
-    float gloss=1.-smoothstep(.12,.36,tangent);
-    float sheen=(glint*(.37+.43*gloss)+.23*gloss)*smoothstep(-.22,.55,ndl)*fibers.w;
-    float lightHair=smoothstep(.55,.9,albedo.g);
-    vec3 sky=mix(vec3(.44,.28,.55),vec3(.14,.55,.73),dusk);
-    c=albedo*mix(vec3(.64,.63,.81),vec3(1.02,1.03,1.25),planeLight);
-    c=mix(c,albedo*mix(vec3(.69,.61,.64),vec3(.98,.93,.9),planeLight),lightHair);
-    c+=(sky*(.037+sheen*float(quality>0))+vec3(0.,.009,.028))*(1.-.72*lightHair);
-    rake*=1.33-lightHair;
+    ${hairPaint}
   }else if(fibers.w<0.){
     float dark=(1.-smoothstep(.22,.53,max(albedo.r,albedo.g)))*
                (1.-smoothstep(.08,.32,abs(albedo.r-albedo.b)));
