@@ -81,6 +81,7 @@ function draw(now) {
   if (document.hidden || now - last < 32) return;
   const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
   last = now;
+  if (mode === "paused" && canvas.dataset.mode === "paused") return;
   if (mode === "playing") {
     time = advance(time, dt, route);
     score.volume =
