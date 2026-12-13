@@ -9,7 +9,8 @@ import { entityActive, entityEnabled, packThings } from "./pack-registry.mjs";
 import { nameOf } from "./world/catalog.mjs";
 import { giveUpForGood } from "./world/for-good.mjs";
 import { itemPlace, rootHolder } from "./world/items.mjs";
-import { restPlace } from "./world/wild-sanctuaries.mjs";
+import { sanctuaries } from "./world/catalog.mjs";
+import { restPlace, sanctuaryFound } from "./world/wild-sanctuaries.mjs";
 
 const fuelOf = (id) => {
   const thing = packThings[id] ?? forest.things[id];
@@ -60,6 +61,11 @@ const restedBy = (s, previousTurn, place) =>
   Object.keys(s.actors).some((id) =>
     restPlace(s, id, place) &&
     [s, previousTurn].some((w) => w.actors[id]?.sleeping?.place === place));
+// A sanctuary, or a shrine once found, keeps the Lamp through the night by
+// itself: no one has to sleep beside it.
+const keptOvernight = (s, previousTurn, place) =>
+  (sanctuaries.includes(place) || sanctuaryFound(s, place)) &&
+  itemPlace(previousTurn, "lamp") === place;
 
 export function settleCarriedFuel(s, addLog, previousTurn = null) {
   settleLamp(s);
@@ -70,7 +76,8 @@ export function settleCarriedFuel(s, addLog, previousTurn = null) {
       !entityActive(s, "lamp") || !entityEnabled(s, "oil")) return;
   const place = itemPlace(s, "lamp");
   if (s.items.oil.holder === place || rootHolder(s, "oil") === rootHolder(s, "lamp") ||
-      !entityActive(s, place) || !restedBy(s, previousTurn, place)) return;
+      !entityActive(s, place) ||
+      !(keptOvernight(s, previousTurn, place) || restedBy(s, previousTurn, place))) return;
   s.items.oil.holder = place;
   const text = "At dawn, the Oil flask appears beside the Lamp.";
   s.items.oil.history = [...s.items.oil.history, `Turn ${s.turn}: ${text}`].slice(-12);

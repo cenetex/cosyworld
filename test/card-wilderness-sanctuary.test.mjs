@@ -98,6 +98,19 @@ describe("wilderness sanctuaries", () => {
     expect(restUntilDawn(4).items.oil.holder).toBe("station");
   });
 
+  it("brings the flask at dawn to a Lamp kept overnight in a found shrine, with no one asleep", () => {
+    const dawn = DAYLIGHT_TURNS * 2;
+    const nightAt = (found) => {
+      let world = onTrail(3);
+      world.wilderness.foundSanctuaries = found;
+      Object.assign(world.items.lamp, { holder: fern, fuel: 0, fuelRooms: 0, fuelPlace: fern, fuelVisit: true, lit: false });
+      world.items.oil.holder = "station";
+      world.turn = world.revision = dawn - 1;
+      return step(world, legalActions(world, "vale").find((a) => a.kind === "wait" && !a.sleep && !a.guards));
+    };
+    expect(nightAt([fern]).items.oil.holder).toBe(fern);
+    expect(nightAt([]).items.oil.holder).toBe("station");
+  });
   it("rejects a found list naming anything but a wilderness sanctuary", () => {
     const world = onTrail(2);
     world.wilderness.foundSanctuaries = ["wilderness-mossy-crossroads"];
