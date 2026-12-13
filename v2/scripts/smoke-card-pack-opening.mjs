@@ -40,7 +40,7 @@ import {
   focusedHandCard,
   holdItem,
   labelProblems,
-  readyActionButton,
+  playReadyAction,
   selectCard,
   settleHand,
   tapCard,
@@ -488,7 +488,7 @@ for (const width of [390, 1440])
         [...document.querySelectorAll('#hand .card[aria-pressed="true"]')].map((c) => c.dataset.card),
       );
     await selectCard(page, arrival.to);
-    await readyActionButton(page, "move").click();
+    await playReadyAction(page, "move");
     await page.waitForFunction(() => document.querySelectorAll('#hand [data-pack="closed"]').length > 1);
     assert.equal(await page.locator("#play-status").isHidden(), true, `${label}: no status line repeats the pack`);
     assert.deepEqual(
@@ -643,7 +643,7 @@ for (const [width, motion] of [
       }));
     };
   }, { item, travelMs: TRAVEL_MS, signature: travelFrames({ left: 0, top: 0 }, { left: 0, top: 0 }) });
-  await page.locator('#card-actions [data-action="take"]:not([data-revealing="true"])').click();
+  await playReadyAction(page, "take");
   const taken = await lies(page, item, "vale", `${label}: at once after Take`, { settled: false });
   assert.equal(taken.hidden, false, `${label}: the taken card shows`);
   assert.equal(taken.pressed, "true", `${label}: the taken card stays chosen`);
@@ -666,7 +666,7 @@ for (const [width, motion] of [
   if ((await page.locator(`#hand [data-card="${item}"]`).getAttribute("aria-pressed")) !== "true")
     await tapCard(page.locator(`#hand [data-card="${item}"]`));
   await turnAndChoose(page, resident);
-  await page.locator('#card-actions [data-action="give"]:not([data-revealing="true"])').click();
+  await playReadyAction(page, "give");
   await page.waitForFunction(
     ({ item, resident }) =>
       document.querySelector(`#hand [data-card="${item}"]`)?.parentElement.dataset.holder === resident,
@@ -740,7 +740,7 @@ const tarotFaces = (page) =>
   assert.match(levelled, /, level 1$/u, `${label}: Vale with a card keeps the level`);
   await selectCard(page, "bell");
   await selectCard(page, "listener");
-  await readyActionButton(page, "give").click();
+  await playReadyAction(page, "give");
   await settleHand(page);
   const offer = page.getByRole("button", {
     name: "Accept spread from the Listener",
@@ -752,7 +752,7 @@ const tarotFaces = (page) =>
     `${label}: payment leaves the spread with the Listener`,
   );
   await tapCard(offer);
-  await readyActionButton(page, "accept").click();
+  await playReadyAction(page, "accept");
   await page.waitForFunction(
     () => document.querySelectorAll('#hand .want-card[data-quest-key^="tarot:vale:"]').length === 3,
   );
