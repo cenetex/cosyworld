@@ -382,6 +382,17 @@ try {
     "cithaeron-shrine","seven-gates","cadmea-street","oedipus-court"]) {
     const target = "greek-" + place;
     if (place === "battlefield") {
+      // Reading an earlier line at the gate must keep the live 3D cast.
+      await clearSelection(escort);
+      await selectCard(escort, "greek-gate");
+      await readyActionButton(escort, "wait").waitFor();
+      await settleHand(escort);
+      const gateCast = await marks(escort);
+      await escort.keyboard.press("ArrowUp");
+      await escort.locator("#live-line").waitFor();
+      assert.deepEqual(await marks(escort), gateCast);
+      await escort.locator("#live-line").click();
+      await escort.locator("#live-line").waitFor({ state: "hidden" });
       await escort.emulateMedia({ reducedMotion: "no-preference" });
       await playCards("give", "greek-wine-skin", "greek-guard");
       await revealOpening(escort);

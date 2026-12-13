@@ -188,8 +188,12 @@ export function createStageView({
     const painting = upgrade || scene.background;
     // Leave room for both companions and two locals at the gate, including
     // on the turn the guard receives Wine. The usual reveal rules still apply.
-    const seats = !world.controlledActors && !blind && !dreamReader && !reviewing &&
-      !cardIsCovered(id) && shore.wide(id, painting, scene.overlay) ? 4 : undefined;
+    const wide = !world.controlledActors && !blind && !dreamReader &&
+      !cardIsCovered(id) && shore.wide(id, painting, scene.overlay);
+    // Scrollback replays words with the present cast. Keep the current 3D
+    // stage mounted while reading, with gestures and arrivals still paused.
+    const paintedReview = reviewing && !(wide && id === placeHere() && stage.dataset.shore === id);
+    const seats = wide && !paintedReview ? 4 : undefined;
     scene.slots = visibleStageCast(world, dreamReader, cardIsCovered, seats);
     const background = imageUrl(painting);
     const stayed = img.dataset.place === scene.locationId;
@@ -489,7 +493,7 @@ export function createStageView({
       locationId: scene.locationId, pack,
       obscured: blind || dreamReader || sleepLight.hold || cardIsCovered(scene.locationId) ||
         trailDarkness >= 1 || stage.dataset.combat === "true",
-      reviewing,
+      reviewing: paintedReview,
     });
     showPreferredLocations(
       staging.actors,
@@ -519,7 +523,7 @@ export function createStageView({
     shore.render({
       id, painting, world, night, traveler: currentActor(world),
       depth: upgrade ? null : authored.depth, overlay: scene.overlay,
-      blocked: blind || reviewing || dreamReader || sleepLight.hold || cardIsCovered(id) ||
+      blocked: blind || paintedReview || dreamReader || sleepLight.hold || cardIsCovered(id) ||
         stage.matches('[data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'),
       lamp: stage.dataset.portableLight === "true",
       actors: () => staging.actors.flatMap(({ id, pose, facing }, index) => {
