@@ -1,4 +1,4 @@
-import { placement } from "./shore-route.mjs";
+import { actorHeight, placement } from "./shore-route.mjs";
 import { shoreRig } from "./shore-rig.mjs";
 
 const vertex = `#version 300 es
@@ -64,6 +64,7 @@ uniform vec4 edgeLight;
 uniform vec4 source, fillLamp, carried;
 uniform vec3 moonlight;
 uniform float presence;
+uniform bool shade;
 uniform vec4 view;
 in vec3 p,n,base;
 in vec2 uv,st;
@@ -137,6 +138,7 @@ void main(){
   }
   if(presence>=0. && presence<1. &&
      fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>=presence)discard;
+  if(shade)rgb=mix(rgb,vec3(.18,.29,.43)+vec3(.60,.86,1.)*(rim+.4*diffuse),.72);
   pixel=vec4(rgb,1.);
 }`;
 
@@ -166,6 +168,7 @@ function uniforms(gl) {
       "carried",
       "moonlight",
       "presence",
+      "shade",
       "bones",
       "view",
       "grip",
@@ -233,8 +236,8 @@ function illuminate(gl, u, route, { lights, shadows }) {
 }
 
 export async function createPortrait(gl, id, bytes, prop) {
-  const height = { vale: 1.78, moth: 1.69, keeper: 1.97, "greek-ismene": 1.70 }[id];
-  const model = await shoreRig(gl, bytes, null, id === "greek-ismene" ? height : undefined);
+  const height = actorHeight(id);
+  const model = await shoreRig(gl, bytes, null, id.startsWith("greek-") ? height : undefined);
   const lantern = await shoreRig(gl, prop);
   if (!shaders.has(gl) || !gl.isProgram(shaders.get(gl).program))
     shaders.set(gl, uniforms(gl));
@@ -243,12 +246,11 @@ export async function createPortrait(gl, id, bytes, prop) {
     vale: [0.19, 0.91, 1],
     moth: [1, 0.68, 0.14],
     keeper: [1, 0.24, 0.41],
-    "greek-ismene": [1, 0.83, 0.53],
-  }[id];
+  }[id] ?? [1, 0.83, 0.53];
   let lastTurn,
     lastTime,
     glance = 0;
-  return (
+  function renderActor(
     {
       name,
       time,
@@ -266,10 +268,17 @@ export async function createPortrait(gl, id, bytes, prop) {
       now,
     },
     figure,
-  ) => {
+  ) {
     const route = placement.get(figure);
     if (figure && (!route || route.presence === 0)) return null;
-    if (!combat && Number.isFinite(route?.restTurn)) turn = route.restTurn;
+    const transfer = route?.transfer;
+    if (transfer) {
+      carrying = transfer.giver;
+      lamp = carrying && transfer.item === "lamp";
+      lit = lamp && transfer.to.querySelector(".portrait-held-item")?.dataset.lit === "true";
+      name = carrying ? "Idle" : "Ground Idle";
+    }
+    if (Number.isFinite(route?.restTurn)) turn = route.restTurn;
     const strength = route?.stride ?? 0;
     const seconds = Math.min(0.12, Math.max(0, (now - lastTime) / 1000));
     const ease = reduced || lastTime == null ? 1 : 1 - Math.exp(-11 * seconds);
@@ -292,12 +301,6 @@ export async function createPortrait(gl, id, bytes, prop) {
           }
         : null);
     const near = (a, b) => b + Math.atan2(Math.sin(a - b), Math.cos(a - b));
-    if (route?.approach && !combat) {
-      prior = { name, time };
-      name = carrying ? "Walk" : "Walk Empty";
-      time = route.approach * (14 / 24);
-      mix = .64 * Math.sin(route.approach * Math.PI);
-    }
     if (route?.walking) {
       const empty = !carrying && model.clips.has("Walk Empty");
       name = empty ? "Walk Empty" : "Walk";
@@ -314,7 +317,18 @@ export async function createPortrait(gl, id, bytes, prop) {
 
     const [rayX, rayY, rayZ] = route?.ray ?? [0, -0.058, 0];
 
-    const grip = model.pose(time, name, prior, mix, acting);
+    let reach;
+    if (route?.reach) {
+      const { x, y, z, weight, hold } = route.reach;
+      const angle = turn - route.yaw, c = Math.cos(angle), s = Math.sin(angle);
+      const dx = x - route.point.x, dz = z - route.point.z;
+      reach = { weight, target: [dx*c - dz*s, y - route.point.y, dz*c + dx*s] };
+      name = "Idle";
+      prior = { name: "Ground Idle", time };
+      mix = carrying ? 1 : hold;
+      if (!transfer && figure.dataset.offering) lamp = false;
+    }
+    const grip = model.pose(time, name, prior, mix, acting, reach);
     const c = Math.cos(turn),
       s = Math.sin(turn);
     const ratio = route ? 1 : gl.drawingBufferWidth / gl.drawingBufferHeight;
@@ -368,6 +382,7 @@ export async function createPortrait(gl, id, bytes, prop) {
       gl.uniform4f(u.edgeLight, ...accent, Number(!!selected));
       gl.uniform3f(u.wick, wx, wy, wz);
       gl.uniform1f(u.presence, route?.presence ?? -1);
+      gl.uniform1i(u.shade, Number(id === "greek-polynices-shade"));
       if (route) {
         gl.uniform4f(u.lens, ...route.projection, mirror ? -1 : 1);
         gl.uniform1f(u.rootY, route.point.y);
@@ -397,5 +412,10 @@ export async function createPortrait(gl, id, bytes, prop) {
     if (!route) render();
     const factor = scale / Math.max(0.42, 1 - rayZ * z);
     return [factor * (x + rayX * z), soles - factor * (y + rayY * z), render];
+  }
+  renderActor.dispose = () => {
+    model.dispose();
+    lantern.dispose();
   };
+  return renderActor;
 }

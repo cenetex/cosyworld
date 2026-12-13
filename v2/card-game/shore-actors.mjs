@@ -1,12 +1,14 @@
 import { combatCue, combatJoints, sampleJoints } from "./shore-combat.mjs";
+import { placement } from "./shore-route.mjs";
 
-const ismene = "greek-ismene";
-const cast = { vale: "vale", moth: "pip", keeper: "keeper", [ismene]: ismene };
-const traveller = (id) => id === "vale" || id === ismene;
+const cast = { vale: "vale", moth: "pip", keeper: "keeper" };
+const greek = id => id.startsWith("greek-");
+const traveller = id => id === "vale" || greek(id);
+let residents;
 async function fetchModel(name, signal) {
-  if (name === ismene) {
+  if (greek(name)) {
     const { greekModels } = await import("./greek-models.mjs");
-    return greekModels()(name, signal);
+    return (residents ??= greekModels())(name, signal);
   }
   const url = new URL(
     "./assets/black-pond/cast/" + name + ".glb",
@@ -30,23 +32,21 @@ function visibleActor(stage, state, id) {
     return null;
   const figure = actor.figure;
   if (
-    figure.matches('[aria-hidden="true"]') ||
-    figure.querySelector(".portrait-body > img[data-shade]")
+    (figure.matches('[aria-hidden="true"]') && !actor.leaving) ||
+    (id !== "greek-polynices-shade" && figure.querySelector(".portrait-body > img[data-shade]"))
   )
     return null;
-  if (id === ismene) {
-    const source = figure.querySelector(".portrait-body > img")?.dataset.source;
-    if (source !== "./assets/greek-drama/chthonic-ismene.png" ||
-        figure.dataset.combatArt || !["listen", "speak", "walk"].includes(actor.pose)) return null;
-  }
   const item = figure.querySelector(".portrait-held-item");
+  if (state.company) {
+    return { ...actor, carrying: !!item && item.dataset.covered !== "true" };
+  }
   if (
     item &&
     (item.dataset.covered === "true" ||
       (item.dataset.item === "lamp" && !actor.lamp))
   )
     return null;
-  return id === ismene ? { ...actor, carrying: !!item } : actor;
+  return actor;
 }
 
 function performanceFor(previous, actor, state, place, now) {
@@ -122,8 +122,8 @@ function sample(current, now, combat, toward) {
 
 function portrait(stage, id, prop, ready, sceneGL) {
   let figure, canvas, gl, draw, observer, current;
-  let resources, mesh, loading;
-  let cue, standing;
+  let resources, mesh, loading, deadline;
+  let cue, standing, company, leaving;
   let stopped = false,
     frame = 0,
     last = 0;
@@ -135,7 +135,10 @@ function portrait(stage, id, prop, ready, sceneGL) {
     frame = last = 0;
     observer?.disconnect();
     visibility?.disconnect();
-    if (figure) delete figure.dataset.shoreModel;
+    if (figure) {
+      delete figure.dataset.shoreModel;
+      delete figure.dataset.shorePending;
+    }
     canvas?.remove();
     figure = current = cue = standing = null;
   }
@@ -143,19 +146,31 @@ function portrait(stage, id, prop, ready, sceneGL) {
   function dispose() {
     if (stopped) return;
     stopped = true;
+    clearTimeout(deadline);
     lifetime.abort();
     hide();
     if (gl && !gl.isContextLost())
       gl.getExtension("WEBGL_lose_context")?.loseContext();
+    mesh?.dispose();
     draw = canvas = gl = mesh = resources = null;
   }
 
   function grip(dx, y, h) {
-    const item = figure.querySelector(
+    const route = placement.get(figure);
+    const transfer = route?.transfer;
+    if (transfer && !transfer.giver) return;
+    const owner = transfer?.to ?? figure;
+    const item = owner.querySelector(
       '.portrait-held-item:not([data-item="lamp"])',
     );
     if (item) {
-      const left = 50 + (100 * dx * h) / Math.max(1, figure.clientWidth);
+      if (transfer) {
+        const from = route.screen, to = placement.get(owner)?.screen;
+        if (!to?.height || item.dataset.item !== transfer.item) return;
+        dx = (from.x - to.x + dx * from.height) / to.height;
+        y = 0.88 + (from.y - to.y + (y - 0.88) * from.height) / to.height;
+      }
+      const left = 50 + (100 * dx * (h ?? owner.clientHeight)) / Math.max(1, owner.clientWidth);
       item.style.setProperty("--grip-x", left.toFixed(1) + "%");
       item.style.setProperty("--grip-y", (100 * y).toFixed(1) + "%");
     }
@@ -207,14 +222,10 @@ function portrait(stage, id, prop, ready, sceneGL) {
     cancelAnimationFrame(frame);
     frame = last = 0;
     if (!figure || document.hidden) return;
-    if (sceneGL && !stage.hasAttribute("data-combat")) {
+    if (sceneGL && (company || !stage.hasAttribute("data-combat"))) {
       canvas?.remove();
       observer?.disconnect();
       if (mesh) ready();
-      return;
-    }
-    if (id === ismene) {
-      delete figure.dataset.shoreModel;
       return;
     }
     if (!canvas) setupPortrait();
@@ -274,7 +285,7 @@ function portrait(stage, id, prop, ready, sceneGL) {
     const { signal } = lifetime;
     resources ??= Promise.all([
       import("./shore-actor-render.mjs"),
-      fetchModel(cast[id], signal),
+      fetchModel(cast[id] ?? id, signal),
       prop(),
     ]);
     const [module, bytes, lamp] = await resources;
@@ -309,23 +320,30 @@ function portrait(stage, id, prop, ready, sceneGL) {
         attributeFilter: ["class", "aria-hidden"],
       });
     }
+    company = state.company;
+    leaving = actor.leaving;
+    if (company && !mesh) figure.dataset.shorePending = "";
+    else delete figure.dataset.shorePending;
     if (!resources) {
       const { signal } = lifetime;
       document.addEventListener("visibilitychange", refresh, { signal });
-      if (id !== ismene) stage.addEventListener("standoff", standoff, { signal });
-      if (sceneGL)
+      stage.addEventListener("standoff", standoff, { signal });
+      if (sceneGL) {
+        if (greek(id)) deadline = setTimeout(dispose, 5000);
         load(sceneGL)
           .then((render) => {
-            if (stopped) return;
+            if (stopped) return render?.dispose();
+            clearTimeout(deadline);
             mesh = render;
             refresh();
           })
           .catch(dispose);
+      }
     }
     const place =
       state.place ?? stage.querySelector("#backdrop")?.dataset.place;
     current = performanceFor(current, actor, state, place, performance.now());
-    if (id !== ismene && !stage.hasAttribute("data-combat")) rest();
+    if (!stage.hasAttribute("data-combat")) rest();
     refresh();
   }
 
@@ -334,19 +352,19 @@ function portrait(stage, id, prop, ready, sceneGL) {
       !figure ||
       !mesh ||
       !stage.contains(figure) ||
-      figure.getAttribute("aria-hidden") === "true" ||
+      (!leaving && figure.getAttribute("aria-hidden") === "true") ||
       figure.classList.contains("entering")
     )
       return null;
-    const stance = figure.dataset.traversing ? null : standing;
+    const stance = figure.dataset.traversing ? null : sampleJoints(cue, now) ?? standing;
     const pose = mesh(
       { ...sample(current, now, stance, figure.dataset.facing), now },
       figure,
     );
     if (!pose) return null;
+    if (figure.hasAttribute("data-shore-pending")) delete figure.dataset.shorePending;
     if (!figure.dataset.shoreModel) figure.dataset.shoreModel = id;
-    if (figure.querySelector('.portrait-held-item:not([data-item="lamp"])'))
-      grip(pose[0], pose[1], figure.clientHeight);
+    grip(pose[0], pose[1]);
     return pose[2];
   }
   return { update, dispose, step, refresh };
@@ -355,11 +373,10 @@ function portrait(stage, id, prop, ready, sceneGL) {
 export function createShoreActors(stage, ready, gl) {
   let lamp;
   const prop = () => (lamp ??= fetchModel("lamp"));
-  const layers = Object.keys(cast).map((id) =>
-    portrait(stage, id, prop, ready, gl),
-  );
+  const layers = new Map();
+  let company = false;
   const changes = new MutationObserver(() => {
-    for (const layer of layers) layer.refresh();
+    for (const layer of layers.values()) layer.refresh();
     ready?.();
   });
   changes.observe(stage, {
@@ -371,9 +388,9 @@ export function createShoreActors(stage, ready, gl) {
   return {
     step(now, lighting) {
       scene = lighting;
-      draws = stage.hasAttribute("data-combat")
+      draws = !company && stage.hasAttribute("data-combat")
         ? []
-        : layers.map((layer) => layer.step(now)).filter(Boolean);
+        : Array.from(layers.values(), layer => layer.step(now)).filter(Boolean);
       return draws.length;
     },
     render(mirror) {
@@ -391,11 +408,23 @@ export function createShoreActors(stage, ready, gl) {
       }
     },
     update(state) {
-      for (const layer of layers) layer.update(state);
+      company = !!state?.company;
+      const active = new Set();
+      for (const { id } of state?.actors ?? []) {
+        if (!Object.hasOwn(cast, id) && !(company && greek(id))) continue;
+        active.add(id);
+        if (!layers.has(id)) layers.set(id, portrait(stage, id, prop, ready, gl));
+      }
+      for (const [id, layer] of layers) {
+        if (greek(id) && !active.has(id)) {
+          layer.dispose();
+          layers.delete(id);
+        } else layer.update(state);
+      }
     },
     dispose() {
       changes.disconnect();
-      for (const layer of layers) layer.dispose();
+      for (const layer of layers.values()) layer.dispose();
     },
   };
 }

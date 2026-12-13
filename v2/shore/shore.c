@@ -43,7 +43,7 @@ static terrain_batch terrain[MAX_BATCHES];
 static int batch_count;
 static sg_pipeline terrain_pipeline;
 static sg_sampler brush;
-static float uniforms[96];
+static float uniforms[132];
 
 EM_JS(void, read_uniforms, (float *dst), {
   HEAPF32.set(Module["sceneData"], dst >>> 2);
@@ -112,7 +112,7 @@ static sg_shader_uniform_block world_block(void) {
   return (sg_shader_uniform_block){
       .stage = SG_SHADERSTAGE_FRAGMENT, .size = sizeof(uniforms),
       .layout = SG_UNIFORMLAYOUT_STD140,
-      .glsl_uniforms[0] = {.type = SG_UNIFORMTYPE_FLOAT4, .array_count = 24,
+      .glsl_uniforms[0] = {.type = SG_UNIFORMTYPE_FLOAT4, .array_count = 33,
                            .glsl_name = "world"}};
 }
 

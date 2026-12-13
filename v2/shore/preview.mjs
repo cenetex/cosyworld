@@ -17,9 +17,9 @@ const landing = new Map([
   ["forest", ["lonely-forest", 23]],
 ]).get(region);
 const take = new URL(location.href).searchParams.get("take");
-const escort = region === "ismene";
+const escort = region === "ismene" || region === "gate";
 const table = escort
-  ? "ismene-preview" + (/^[1-9]\d?$/u.test(take) ? "-" + take : "")
+  ? region + "-preview" + (/^[1-9]\d?$/u.test(take) ? "-" + take : "")
   : landing
     ? region + "-preview"
     : "shore-preview";
@@ -27,7 +27,7 @@ const key = "cosyworld.reflected-shore.v1." + table;
 if (localStorage.getItem(key) === null) {
   if (landing || escort) {
     const start = escort
-      ? ismeneOpening()
+      ? ismeneOpening(region === "gate")
       : createLandingWorld(packDefinition(landing[0]), landing[1]);
     localStorage.setItem(key, encodeSave(start));
     localStorage.setItem(key + ".seen", JSON.stringify(availableCards(start)));

@@ -395,7 +395,7 @@ export function createCombatView({
     // Phones already step from the close-up into a wider two-shot, so a
     // push-in would fight that move and crowd the fighters off the edges.
     // The fighters push in further than the painting, which falls back.
-    const zoom = !phone();
+    const zoom = !phone() && !stage.hasAttribute("data-shore-company");
     const depth = (el) => (el.id === "cast" ? 1.08 : 1.03);
     cut = { dim, scene, zoom, depth };
     if (reduced()) {
@@ -640,6 +640,12 @@ export function createCombatView({
     }
   };
   const runner = createBeatRunner({
+    approach(beat, scale) {
+      if (reduced() || !stage.hasAttribute("data-shore-company")) return;
+      const detail = { beat, scale };
+      stage.dispatchEvent(new CustomEvent("shore-approach", { detail }));
+      return detail.duration;
+    },
     apply(beat, phase, info) {
       apply(beat, phase, info);
       if (stage.dataset.shore) {

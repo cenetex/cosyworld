@@ -129,9 +129,11 @@ export function createStageView({
     if (exits.has(figure) || figure.dataset.settling) return;
     if (remove) figure.dataset.removing = "true";
     figure.setAttribute("aria-hidden", "true");
-    if (remove && figure.hasAttribute("data-shore-extra") &&
-        travelVeil.matches(".travelling[data-shore-walk]") && !reducedMotion.matches &&
-        !stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]')) {
+    if (remove && (figure.hasAttribute("data-shore-extra") &&
+        travelVeil.matches(".travelling[data-shore-walk]") ||
+        stage.hasAttribute("data-shore-company") && figure.dataset.shoreModel &&
+        !cardIsCovered(figure.dataset.avatar)) && !reducedMotion.matches &&
+        !stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])')) {
       figure.dataset.shoreLeaving = "";
       return;
     }
@@ -188,7 +190,7 @@ export function createStageView({
     const wide = !world.controlledActors && !blind && !dreamReader &&
       !cardIsCovered(id) && shore.wide(id, painting, scene.overlay);
     const paintedReview = reviewing && !(wide && id === placeHere() && stage.dataset.shore === id);
-    const seats = wide && !paintedReview ? 4 : undefined;
+    const seats = wide && !paintedReview ? Infinity : undefined;
     scene.slots = visibleStageCast(world, dreamReader, cardIsCovered, seats);
     const background = imageUrl(painting);
     const stayed = img.dataset.place === scene.locationId;
@@ -300,7 +302,7 @@ export function createStageView({
           if (existing.has(id)) return existing.get(id);
           const figure = node("div", undefined, "portrait");
           figure.dataset.avatar = id;
-          if (stageReveals.delete(id))
+          if (stageReveals.delete(id) && !wide)
             fadeInRevealed(figure, { reduced: reducedMotion.matches });
           const body = node("div", undefined, "portrait-body");
           const image = node("img");
@@ -438,8 +440,8 @@ export function createStageView({
       const walking = stage.dataset.shore &&
         (travelVeil.matches(".travelling[data-shore-walk]") ||
           ((stayed || stage.dataset.shore === scene.locationId) && figure.dataset.grounded));
-      if (!arrivalKey || walking) figure.classList.remove("entering");
-      if (entering && !walking) {
+      if (!arrivalKey || walking || wide) figure.classList.remove("entering");
+      if (entering && !walking && !wide) {
         figure.classList.add("entering");
         const version = trip;
         const task = waitForScene([getTravelShown(), image.decode()]).then(
@@ -483,7 +485,7 @@ export function createStageView({
         });
       }
     });
-    showGreekCast(models, {
+    showGreekCast(wide ? [] : models, {
       locationId: scene.locationId, pack,
       obscured: blind || dreamReader || sleepLight.hold || cardIsCovered(scene.locationId) ||
         trailDarkness >= 1 || stage.dataset.combat === "true",
@@ -494,7 +496,7 @@ export function createStageView({
       stageOf(world, placeHere()).focus,
       staging.paintedResident,
     );
-    finishGesture?.();
+    finishGesture?.(shore.handoff);
     const painted = Boolean(scene.daylight) && !upgrade;
     renderStageLight(stage, {
       turn: sceneLightTurn(scene.locationId, sleepLight.turn),
@@ -521,10 +523,11 @@ export function createStageView({
         stage.matches('[data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'),
       lamp: stage.dataset.portableLight === "true",
       actors: () => staging.actors.flatMap(({ id, pose, facing }, index) => {
-        if (drawnPortrait(id, pose === "sleep") || (id === "greek-ismene" && cardIsCovered(id))) return [];
+        if (drawnPortrait(id, pose === "sleep") || cardIsCovered(id)) return [];
         const figure = cast.children[index];
         const lamp = figure.querySelector('.portrait-held-item[data-item="lamp"]');
-        return { id, pose, facing, figure, lamp: !!lamp, lit: lamp?.dataset.lit === "true" };
+        return { id, pose, facing, figure, lamp: !!lamp && lamp.dataset.covered !== "true",
+          lit: lamp?.dataset.lit === "true" };
       }),
     });
     // A reveal off stage (a place card, someone elsewhere) fades nothing later.

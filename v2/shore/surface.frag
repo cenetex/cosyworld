@@ -81,6 +81,11 @@ void main(){
     if(abs(n.y)>.57){
       float shade=max(shadowAt(world[4],8,key),shadowAt(world[5],10,key));
       shade=max(shade,shadowAt(world[6],12,key));
+      // Additional residents in the foreground and the near end of a crossing.
+      for(int i=24;i<33;i+=3) {
+        if(world[i].w==0.)break;
+        shade=max(shade,shadowAt(world[i],i+1,key));
+      }
       c*=1.-shade;
       float gleam=pow(sat(dot(normalize(key-p),reflect(normalize(p-camera.xyz),n))),36.);
       c+=amber*gleam*.084*noise(p.xz*vec2(21.,41.))*(1.-shade)*min(1.,warm);

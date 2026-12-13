@@ -34,13 +34,11 @@ export function roadHeight(x) {
   return a.y + (b.y - a.y) * Math.max(0, Math.min(1, (x - a.x - 2) / 4));
 }
 
-export function conversationStart(previous, world, place, viewer, now) {
-  if (viewer !== "vale" || previous?.traveler !== viewer ||
+export function conversationTarget(previous, world, place, viewer) {
+  if (previous?.traveler !== viewer ||
       previous.id !== place || previous.seed !== world.run.seed) return;
-  if (world.turn === previous.turn) return previous.talk;
   if (world.turn !== previous.turn + 1) return;
-  const heard = world.log.some(e => e.turn === world.turn && e.kind === "action" &&
+  return world.log.findLast(e => e.turn === world.turn && e.kind === "action" &&
     e.verb === "talk" && e.locationId === place && e.actorId === viewer &&
-    e.targetId === "greek-ismene" && e.witnesses?.includes(viewer));
-  if (heard) return now;
+    e.witnesses?.includes(viewer))?.targetId;
 }
