@@ -31,7 +31,13 @@ async function play(engine, url) {
     const gpu = await page.evaluate(() =>
       Boolean(document.createElement("canvas").getContext("webgl2")),
     );
-    if (gpu) assert.equal(paint, "trace/trace");
+    if (gpu) {
+      assert.equal(paint, "trace/trace");
+      const pip = await page.evaluate(() =>
+        Boolean(globalThis.inkModels?.["assets/black-pond/cast/pip.glb"]),
+      );
+      assert.equal(await canvas.getAttribute("data-pip"), pip ? "ink" : "none");
+    }
     await page.click("#start");
     await mode("playing");
     await page.click("#pause");

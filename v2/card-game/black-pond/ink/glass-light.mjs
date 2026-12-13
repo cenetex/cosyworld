@@ -151,6 +151,7 @@ export function ripple(ctx, portal, w, h, time, lit) {
 
 export function carryLight(ctx, w, h, t) {
   const progress = ease(18.74, 20.73, t);
+  let light;
   ctx.save();
   ctx.scale(w / 1600, h / 900);
   ctx.globalCompositeOperation = "screen";
@@ -170,6 +171,7 @@ export function carryLight(ctx, w, h, t) {
       (21 * (seed(k + 1) - 0.5) * k) / 30;
     const r = 2 + 5.2 * width;
     if (!k) {
+      light = { x, y, u };
       pool(ctx, x, y, 114, 99, "#ff983d", 0.66);
       pool(ctx, x, y, 35, 36, "#fff0af", 1);
       pool(ctx, x, 690 - 389 * u, 145, 37, "#ffd964", 0.34);
@@ -181,4 +183,5 @@ export function carryLight(ctx, w, h, t) {
     ctx.fill();
   }
   ctx.restore();
+  return light;
 }

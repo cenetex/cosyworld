@@ -11,7 +11,7 @@ import { pen } from "./surface-ink.mjs";
 import { tracer } from "./tracing.mjs";
 import { pool } from "./lamp.mjs";
 
-async function resource(path, signal) {
+export async function resource(path, signal) {
   const packed = globalThis.inkModels?.[path];
   if (!packed) return fetch("../../" + path, { signal });
   const bytes = Uint8Array.from(atob(packed), (c) => c.charCodeAt(0));

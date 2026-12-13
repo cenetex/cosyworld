@@ -14,6 +14,8 @@ The two rigs use separate depth buffers. Mara's animated portrait feeds the oval
 
 To make a single file with both rigs, three paintings and the music, choose a new output path and run `node v2/scripts/build-black-pond-glass.mjs Across-the-Glass.html`. Open the result directly in a browser. Run `node v2/scripts/smoke-black-pond-glass.mjs Across-the-Glass.html` to test it with all HTTP requests blocked.
 
+For Pip's flight, use a checkout with the shore spirit renderer from #4564 and pass `--pip` after the output filename. The packer animates the wings and legs on its private copy of Pip’s idle clip. The installed model stays unchanged. The light follows the hand socket as Pip flies across the pond. Without the optional renderer, a spark crosses on its own.
+
 ## Socrates’ Porch
 
 Choose **Socrates’ Porch** next to the cast button or [open the porch directly](http://127.0.0.1:4177/card-game/black-pond/ink/index.html?place=academy). **Listen** frames the speaker and animates his response silently. Douse the Lamp, then relight it and set it down for the approaching traveller. The light on the steps changes as the scene reaches its ending. **Replay** resets the porch. **Back** returns to the previous scene, actor, camera and timeline position.

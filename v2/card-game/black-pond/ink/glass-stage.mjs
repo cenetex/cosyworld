@@ -1,3 +1,4 @@
+import { guide } from "./glass-guide.mjs";
 import { pond } from "./cast.mjs";
 import { paint, paper } from "./painting.mjs";
 import { rig } from "./rig.mjs";
@@ -115,10 +116,11 @@ function caption(ctx, w, h, beat) {
 export async function stage(canvas, source = (url) => url) {
   const image = new Image();
   image.src = source("../../assets/optimized/stage/png/pond.webp");
-  const [vale, mara, academy] = await Promise.all([
+  const [vale, mara, academy, pip] = await Promise.all([
     player("vale"),
     player("mara"),
     loadAcademy(source),
+    guide(),
     image.decode(),
   ]);
   const portal = document.createElement("canvas");
@@ -188,7 +190,10 @@ export async function stage(canvas, source = (url) => url) {
         flash * 0.88,
       );
     }
-    if (low && time > 18.6 && time < 21.12) carryLight(ctx, w, h, time);
+    const flight =
+      low && time >= 18.6 && time < 21 ? carryLight(ctx, w, h, time) : null;
+    if (!waiting) pip?.(ctx, w, h, beat, time, clock, flight);
+    canvas.dataset.pip = pip ? "ink" : "none";
     if (low) {
       const pulse =
         ease(20.23, 20.97, time) * (1 - ease(21, 21.67, time)) * 0.76;
