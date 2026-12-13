@@ -1,3 +1,4 @@
+import { travellerAssets } from "./traveller-assets.mjs";
 import cast from "../shared-cast.json" with { type: "json" };
 import { program } from "./light.mjs";
 import { valeModel } from "./vale.mjs";
@@ -24,6 +25,7 @@ function studio() {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: true });
   if (!gl) throw Error("WebGL 2 unavailable");
   const u = program(gl);
+  const load = travellerAssets();
   gl.enable(gl.DEPTH_TEST);
   const noModel = (value) => {
     zoom.disabled = play.disabled = walk.disabled = value;
@@ -110,12 +112,7 @@ function studio() {
     status.removeAttribute("data-ready");
     status.textContent = "Arriving…";
     try {
-      const response = await fetch(
-        "../assets/black-pond/" + actor.id + ".glb",
-        { signal: job.signal },
-      );
-      if (!response.ok) throw Error("Missing model");
-      const data = await response.arrayBuffer();
+      const data = await load(actor.id, job.signal);
       if (job.signal.aborted) return;
       const next = valeModel(gl, data);
       model?.dispose();
