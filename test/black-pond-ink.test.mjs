@@ -7,10 +7,22 @@ import {
   count,
 } from "../v2/card-game/black-pond/ink/cast.mjs";
 import { point, seatedReach } from "../v2/card-game/black-pond/ink/seated.mjs";
+import { readFileSync } from "node:fs";
+import { greekModels } from "../v2/card-game/greek-models.mjs";
+import { portraitPaths } from "../v2/card-game/black-pond/ink/portrait-paths.mjs";
+import {
+  lampPaths,
+  gripPaths,
+} from "../v2/card-game/black-pond/ink/lamp-paths.mjs";
+import { fiberPaths } from "../v2/card-game/black-pond/ink/fiber-paths.mjs";
+import { ribbons } from "../v2/card-game/black-pond/ink/surface-ink.mjs";
+import { valeModel } from "../v2/card-game/black-pond/vale.mjs";
 import { actionSample } from "../v2/card-game/black-pond/ink/rig.mjs";
 import { it, expect } from "vitest";
 import {
   command,
+  porchLine,
+  shared,
   groundCue,
   pose,
   present,
@@ -22,6 +34,94 @@ import {
 } from "../v2/card-game/black-pond/ink/pose.mjs";
 import { passage, stranded } from "../v2/card-game/black-pond/route.mjs";
 import { follow } from "../v2/card-game/black-pond/ink/painting.mjs";
+
+it("replays both answers on the porch without moving the Pond Lamp", () => {
+  const pond = start(),
+    s = start(true);
+  expect(shot(s)).toBe("vista");
+  command(s, "cross");
+  expect(shot(s)).toBe("talk");
+  command(s, "flame");
+  expect(porchLine(s)).toContain("dark");
+  command(s, "carry");
+  tick(s, seconds * 0.43);
+  expect(shot(s)).toBe("hand");
+  expect(s.world.lamp).toBe("academy");
+  tick(s, seconds * 0.57);
+  expect(shared(s)).toBe(false);
+  expect(s.day).toBe(0);
+  command(s, "flame");
+  tick(s, 0.45);
+  expect(s.day).toBeGreaterThan(0);
+  expect(s.day).toBeLessThan(1);
+  tick(s, 2);
+  expect(s.day).toBe(1);
+  expect(shot(s)).toBe("wide");
+  expect(porchLine(s)).toContain("owns");
+  command(s, "cross");
+  expect(s).toEqual(start(true));
+  command(s, "carry", true);
+  expect(s.day).toBe(1);
+  expect(pond).toEqual(start());
+});
+
+it("keeps immutable stroke IDs and valid body and prop anchors on the published rigs", async () => {
+  const read = (file) =>
+    readFileSync(new URL("../v2/card-game/" + file, import.meta.url));
+  const load = greekModels(async (file) => new Response(read(file)));
+  const gl = new Proxy({}, { get: () => () => ({}) });
+  for (const actor of [...pond, ...greek]) {
+    const buffer = actor.greek
+      ? await load(actor.id)
+      : new Uint8Array(read("assets/black-pond/" + actor.id + ".glb")).buffer;
+    const paths = [];
+    const model = valeModel(gl, buffer, (material, vao, mesh) => {
+      const marks =
+        material === 2
+          ? lampPaths(mesh)
+          : [
+              ...portraitPaths(mesh),
+              ...gripPaths(mesh),
+              ...fiberPaths(mesh, actor),
+            ];
+      const n = mesh.positions.length / 3;
+      expect(
+        marks.every(
+          ({ points, pressure }) =>
+            points.length >= 2 &&
+            points.every((i) => Number.isInteger(i) && i >= 0 && i < n) &&
+            (!pressure || pressure.length === points.length),
+        ),
+        actor.id,
+      ).toBe(true);
+      paths.push(...marks);
+    });
+    const ids = paths.map((p) => p.id);
+    expect(new Set(ids).size, actor.id).toBe(ids.length);
+    expect(new Set(paths.map((p) => p.kind))).toEqual(
+      new Set(["face", "hand", "hair", "cloth", "lamp"]),
+    );
+    expect(ids).toContain("grip-index");
+    expect(ids).toContain("lamp-handle");
+    const { data, order, bodyLength } = ribbons(paths);
+    expect(bodyLength).toBeLessThan(order.length);
+    expect(order[bodyLength - 1]).toBe(0xffffffff);
+    expect(data.every(Number.isFinite)).toBe(true);
+    if (actor.id === "mara" || actor.id === "greek-academy-socrates") {
+      model.pose(0.2, "Pond Idle", null, 1, {
+        anime: true,
+        angle: 0.6,
+        blink: 1,
+        smile: 1,
+      });
+      expect(paths.map((p) => p.id)).toEqual(ids);
+      const pairs = Array.from(order).filter((i) => i !== 0xffffffff);
+      expect(pairs.every((i, j) => i === j)).toBe(true);
+      expect(pairs.length * 11).toBe(data.length);
+    }
+    model.dispose();
+  }
+});
 
 it("selects one identity for all cameras and keeps role names separate from appearances", () => {
   expect(pond.map((a) => a.name)).toEqual([

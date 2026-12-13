@@ -6,7 +6,7 @@ uniform highp sampler2D poses;
 uniform vec2 viewport;
 uniform float pressure;
 layout(location=0) in vec3 anchors;
-layout(location=1) in vec3 tip;
+layout(location=1) in vec4 tip;
 layout(location=2) in vec4 ink;
 out vec4 pigment;
 out vec3 stroke;
@@ -16,10 +16,13 @@ vec4 point(float id){
 }
 vec2 direction(vec2 v){return v/max(.0001,length(v));}
 void main(){
-  vec4 b=point(anchors.y);
-  vec2 left=direction((b.xy-point(anchors.x).xy)*viewport);
-  vec2 right=direction((point(anchors.z).xy-b.xy)*viewport);
+  vec4 a=point(anchors.x), b=point(anchors.y), c=point(anchors.z);
+  vec2 left=direction((b.xy-a.xy)*viewport);
+  vec2 right=direction((c.xy-b.xy)*viewport);
   vec2 tangent=direction(left+right);
+  if(tip.w<0.){b=mix(b,a,.21);tangent=left;}
+  if(tip.w==1.)b+=.0525*(a+c-2.*b);
+  if(tip.w==2.){b=mix(b,c,.21);tangent=right;}
   float radius=.5*tip.y*pressure;
   float edge=radius+1.;
   vec2 normal=vec2(-tangent.y,tangent.x);
@@ -57,33 +60,61 @@ void main(){
 export function ribbons(paths) {
   const vertices = [],
     indices = [];
-  for (const { id, points, width, pressure, color, opacity = 1 } of paths) {
+  let bodyLength;
+  for (const {
+    id,
+    kind,
+    points,
+    width,
+    pressure,
+    color,
+    opacity = 1,
+  } of paths) {
+    if (kind === "lamp" && bodyLength === undefined)
+      bodyLength = indices.length;
+    const soft = kind === "hair" || kind === "cloth" || kind === "hand";
     const rgb = parseInt(color.slice(1), 16);
     let grain = 0;
     for (const c of id) grain = (grain * 31 + c.charCodeAt(0)) % 4093;
+    const at = (i) =>
+      pressure?.[i] ??
+      0.08 +
+        0.92 *
+          Math.pow(
+            Math.max(0, Math.sin(Math.PI * (i / (points.length - 1)))),
+            0.62,
+          );
     for (let i = 0; i < points.length; i++) {
-      const t = i / (points.length - 1);
-      const taper =
-        pressure?.[i] ?? 0.08 + 0.92 * Math.pow(Math.sin(Math.PI * t), 0.62);
-      for (const side of [-1, 1]) {
-        indices.push(vertices.length / 10);
-        vertices.push(
-          points[i - 1] ?? points[i],
-          points[i],
-          points[i + 1] ?? points[i],
-          side,
-          width * taper,
-          grain + i * 17,
-          (rgb >> 16) / 255,
-          ((rgb >> 8) & 255) / 255,
-          (rgb & 255) / 255,
-          opacity,
-        );
+      const curve = soft && i > 0 && i < points.length - 1;
+      for (const knot of curve ? [-1, 1, 2] : [0]) {
+        const shift = knot === -1 ? -0.21 : knot === 2 ? 0.21 : 0;
+        const taper =
+          shift === 0 ? at(i) : 0.79 * at(i) + 0.21 * at(i + Math.sign(shift));
+        for (const side of [-1, 1]) {
+          indices.push(vertices.length / 11);
+          vertices.push(
+            points[i - 1] ?? points[i],
+            points[i],
+            points[i + 1] ?? points[i],
+            side,
+            width * taper,
+            grain + (i + shift) * 17,
+            knot,
+            (rgb >> 16) / 255,
+            ((rgb >> 8) & 255) / 255,
+            (rgb & 255) / 255,
+            opacity,
+          );
+        }
       }
     }
     indices.push(0xffffffff);
   }
-  return { data: new Float32Array(vertices), order: new Uint32Array(indices) };
+  return {
+    data: new Float32Array(vertices),
+    order: new Uint32Array(indices),
+    bodyLength: bodyLength ?? indices.length,
+  };
 }
 
 export function pen(gl) {
@@ -104,19 +135,15 @@ export function pen(gl) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   let rows = 0;
   return (parts) => {
-    let total = 0,
-      body = 0;
+    let total = 0;
+    parts.sort((a, b) => a.material - b.material);
     const paths = [];
     for (const part of parts) {
       for (const path of part.paths)
         paths.push({ ...path, points: path.points.map((i) => i + total) });
       total += part.count;
-      if (part.material === 0) body = paths.length;
     }
-    const { data, order } = ribbons(paths);
-    const bodyLength = paths
-      .slice(0, body)
-      .reduce((n, p) => n + 2 * p.points.length + 1, 0);
+    const { data, order, bodyLength } = ribbons(paths);
     const vao = gl.createVertexArray(),
       vertices = gl.createBuffer(),
       indices = gl.createBuffer();
@@ -127,11 +154,11 @@ export function pen(gl) {
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, order, gl.STATIC_DRAW);
     for (const [i, n, start] of [
       [0, 3, 0],
-      [1, 3, 12],
-      [2, 4, 24],
+      [1, 4, 12],
+      [2, 4, 28],
     ]) {
       gl.enableVertexAttribArray(i);
-      gl.vertexAttribPointer(i, n, gl.FLOAT, false, 40, start);
+      gl.vertexAttribPointer(i, n, gl.FLOAT, false, 44, start);
     }
     gl.bindVertexArray(null);
     if (rows * 256 < total) {

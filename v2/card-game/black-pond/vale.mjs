@@ -243,6 +243,7 @@ export function valeModel(gl, buffer, inspect) {
       if (inspect && (material === 0 || material === 2)) {
         const fibers = attributes._FIBER;
         inspect(material, vao, {
+          grip: material === 0 ? regions[1].group[0].ids : null,
           positions: floats(attributes.POSITION, 3),
           normals: floats(attributes.NORMAL, 3),
           colors: floats(attributes.COLOR_0, 3),

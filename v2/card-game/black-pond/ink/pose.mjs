@@ -13,9 +13,9 @@ export function pose(p) {
   };
 }
 
-export function start() {
+export function start(academy = false) {
   return {
-    world: arrival(),
+    world: academy ? { ...arrival(), room: "academy" } : arrival(),
     p: 0,
     target: 0,
     glow: 1,
@@ -23,7 +23,7 @@ export function start() {
     camera: "auto",
     pencil: false,
     cross: 0,
-    academy: false,
+    academy,
     asked: false,
     day: 0,
     speaking: 0,
@@ -84,11 +84,7 @@ export function command(s, key, reduced = false) {
   if (s.academy) {
     if (key === "cross" && !s.playing) {
       if (shared(s)) {
-        Object.assign(s, start(), {
-          world: { ...arrival(), room: "academy" },
-          academy: true,
-          pencil: s.pencil,
-        });
+        Object.assign(s, start(true), { pencil: s.pencil });
       } else {
         s.asked = true;
         s.camera = "auto";

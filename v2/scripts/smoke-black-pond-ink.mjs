@@ -141,6 +141,70 @@ async function check(engine, url) {
     await page.goto(url);
     const first = url.startsWith("file:") ? "mara" : "vale";
     await wait('#view[data-renderer="trace"][data-model="' + first + '"]');
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    if (await page.locator("#studio").isHidden()) await click("#cast");
+    await click('[data-group="pond"]');
+    await page.selectOption("#actor", "1");
+    await wait('#view[data-model="mara"]');
+    await click('[data-camera="face"]');
+    await click('[data-finish="paths"]');
+    await wait('#view[data-renderer="paths"]');
+    const count = () => page.locator("#view").getAttribute("data-paths");
+    const marks = await count();
+    assert.ok(Number(marks) > 100);
+    const range = async (id, v) => {
+      await page.locator("#" + id).evaluate((el, value) => {
+        el.value = value;
+        el.dispatchEvent(new Event("input"));
+      }, v);
+      await page.evaluate(
+        () =>
+          new Promise((r) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => r())),
+          ),
+      );
+    };
+    const pixels = () =>
+      page.locator("#view").evaluate((el) => {
+        const ctx = el.getContext("2d");
+        const { data } = ctx.getImageData(
+          Math.floor(el.width / 2) - 100,
+          Math.floor(el.height * 0.45) - 50,
+          200,
+          100,
+        );
+        return data.reduce((n, v) => (31 * n + v) >>> 0, 0);
+      });
+    const right = await pixels();
+    await range("yaw", -42);
+    assert.notEqual(await pixels(), right);
+    const light = await pixels();
+    await range("weight", 170);
+    assert.notEqual(await pixels(), light);
+    await click('[data-camera="hand"]');
+    await range("time", 420);
+    const grip = await pixels();
+    await range("time", 620);
+    assert.notEqual(await pixels(), grip);
+    assert.equal(await count(), marks);
+    await click('[data-finish="trace"]');
+    await click("#place");
+    await camera("vista");
+    await wait('#view[data-model="greek-academy-socrates"]');
+    await click("#cross");
+    await camera("talk");
+    await click("#flame");
+    await wait('output:has-text("shared the dark")');
+    await click("#flame");
+    await click("#carry");
+    await camera("wide");
+    await wait('#cross span:text-is("Replay")');
+    await click("#cross");
+    await camera("vista");
+    await click("#place");
+    await wait('#view[data-model="mara"][data-shot="hand"]');
+    assert.equal(await time(), "620");
+    assert.equal(await count(), marks);
     assert.deepEqual(errors, []);
     console.log(engine.name(), "passed", url);
   } finally {

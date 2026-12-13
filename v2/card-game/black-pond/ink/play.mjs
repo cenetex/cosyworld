@@ -70,6 +70,7 @@ function describe() {
 function labels() {
   const here = present(s);
   get("#place").disabled = !!s.cross;
+  canvas.dataset.place = s.world.room;
   get("#place span").textContent = s.academy ? "Back" : "Socrates’ Porch";
   const room = s.academy
     ? "Socrates’ Porch"
@@ -137,6 +138,7 @@ function draw(now) {
   last = now;
   const before = [s.playing, shot(s), s.world, Boolean(s.cross)];
   tick(s, dt);
+  if (s.academy && reduced.matches) s.day = Number(shared(s));
   if (!reduced.matches) time += dt;
   if (
     before[0] !== s.playing ||
@@ -301,7 +303,7 @@ async function load(url, pond = false) {
   return paint(image, pond);
 }
 async function init() {
-  const [academy,pond, attic, dark] = await Promise.all([
+  const [academy, pond, attic, dark] = await Promise.all([
     loadAcademy(),
     load("../../assets/optimized/stage/png/pond.webp", true),
     load("../../assets/attic/attic-lit.webp"),

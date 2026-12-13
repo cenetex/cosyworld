@@ -6,7 +6,7 @@ import { groundCue } from "./pose.mjs";
 import { point, seatedReach } from "./seated.mjs";
 import { portraitPaths } from "./portrait-paths.mjs";
 import { fiberPaths } from "./fiber-paths.mjs";
-import { lampPaths } from "./lamp-paths.mjs";
+import { lampPaths, gripPaths } from "./lamp-paths.mjs";
 import { pen } from "./surface-ink.mjs";
 import { tracer } from "./tracing.mjs";
 import { pool } from "./lamp.mjs";
@@ -115,7 +115,7 @@ function draw(device, actor, ctx, w, h, s, hits) {
     ["straw", "helm", "crest", "horns", "crown", "serpents"].includes(d),
   );
   const scale = talk
-    ? Math.min(h / 0.94, w / 0.65)
+    ? Math.min(h / 1.06, w / 0.75)
     : vista
       ? Math.min(h / 3.37, w / 2.3)
       : face
@@ -128,7 +128,8 @@ function draw(device, actor, ctx, w, h, s, hits) {
         0.48 * w,
         Math.max(w * (s.academy ? 0.412 : 0.323), scale * 0.52),
       )
-    : w * 0.5 - (face ? head[0] : grip[0]) * scale;
+    : w * (talk && s.academy && w > h ? 0.425 : 0.5) -
+      (face ? head[0] : grip[0]) * scale;
   const y = wide
     ? h * (vista ? 0.818 : 0.903)
     : face
@@ -305,7 +306,11 @@ export function rig(refresh) {
         const paths =
           material === 2
             ? lampPaths(mesh)
-            : [...portraitPaths(mesh), ...fiberPaths(mesh, r)];
+            : [
+                ...portraitPaths(mesh),
+                ...gripPaths(mesh),
+                ...(mesh.fibers ? fiberPaths(mesh, r) : []),
+              ];
         parts.push({ material, vao, count: mesh.positions.length / 3, paths });
       });
       const ink = device.bind(parts);

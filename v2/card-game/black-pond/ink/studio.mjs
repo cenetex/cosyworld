@@ -126,10 +126,7 @@ export function director(scene, refresh) {
         drawer: drawer.hidden,
         selected: { ...selected },
       };
-      Object.assign(scene, start(), {
-        academy: true,
-        world: { room: "academy", lamp: "hand", lit: true },
-      });
+      Object.assign(scene, start(true));
       [group, index] = selection("?actor=greek-academy-socrates");
       drawer.hidden = true;
     } else {

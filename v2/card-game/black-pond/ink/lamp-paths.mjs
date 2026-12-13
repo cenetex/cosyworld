@@ -1,3 +1,28 @@
+const folds = [
+  ["little", [355, 405, 389, 393, 385, 423, 406, 407, 113], true],
+  ["little-edge", [395, 397, 401, 93, 408, 407]],
+  ["ring", [326, 329, 316, 317, 324, 305, 304], true],
+  ["ring-edge", [341, 340, 338, 90, 76, 70]],
+  ["middle", [314, 319, 320, 312, 269, 268, 13], true],
+  ["middle-edge", [257, 247, 248, 249, 32, 54, 23, 22]],
+  ["index", [10, 209, 246, 36, 37, 31], true],
+  ["joint", [401, 398, 388, 385]],
+  ["crease", [348, 324, 318]],
+  ["curl", [253, 254, 249]],
+  ["thumb", [451, 450, 166, 457], true],
+];
+export function gripPaths({ grip }) {
+  if (grip?.length !== 520) return [];
+  return folds.map(([name, ids, light]) => ({
+    id: "grip-" + name,
+    kind: "hand",
+    points: ids.map((i) => grip[i]),
+    color: light ? "#ffd295" : "#6f302e",
+    width: light ? 2.4 : 1.7,
+    opacity: light ? 0.66 : 0.8,
+  }));
+}
+
 const details = [
   [
     "handle",

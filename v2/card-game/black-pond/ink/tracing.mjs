@@ -68,7 +68,8 @@ void main(){
     vec2 integral=followLine(e,1.)+followLine(e,-1.);
     strength=max(strength*vec2(.57,.92),.38*strength+.12*integral);
   }
-  vec2 across=stepUV*vec2(e.y-.5,.5-e.x)*2.*width;
+  float side=dot(tangent(e),vec2(.81,.58));
+  vec2 across=stepUV*vec2(e.y-.5,.5-e.x)*2.*width*(1.+.29*side);
   vec2 flank=max(texture(edges,uv+across).zw,texture(edges,uv-across).zw);
   strength=max(strength,flank*vec2(.28,.84));
   float alpha=max(base.a,strength.y);

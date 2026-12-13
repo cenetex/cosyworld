@@ -390,6 +390,12 @@ main:has(#studio:not([hidden])) h1 {
   flex-wrap: wrap;
   gap: 6px;
 }
+#view[data-place="academy"] ~ header #place svg {
+  transform: rotate(180deg);
+}
+#view[data-place="academy"] ~ header #place {
+  flex-direction: row-reverse;
+}
 #place svg {
   width: 15px;
 }
