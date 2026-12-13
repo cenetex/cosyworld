@@ -1,3 +1,4 @@
+import { quayHeight } from "./landscape/surfaces.mjs";
 import { frameCamera, mark, shoreCamera, trailRoutes } from "./shore-route.mjs";
 
 function shoreLights(station, back) {
@@ -94,19 +95,22 @@ const road = "theban-harbor-road",
   open = "harbor-open-berth",
   moored = "harbor-ship-at-berth";
 const court = [greek("courtyard-day"), greek("courtyard", true)];
+function quayPoint(x, z) {
+  return [x, quayHeight(z), z];
+}
 const quayPaths = [
   {
     from: "greek-harbor",
     to: "greek-road-thebes",
     departureX: 0.24,
     points: [
-      [0, 0.34, 6.8],
-      [-2.7, 0.34, 6.8],
-      [-3.4, 0.34, 6.64],
-      [-5.74, 0.34, 5.55],
-      [-6.13, 0.34, 5.22],
-      [-6.38, 0.34, 4.65],
-      [-7, 0.34, 0.1],
+      quayPoint(0, 6.8),
+      quayPoint(-2.7, 6.8),
+      quayPoint(-3.4, 6.64),
+      quayPoint(-5.74, 5.55),
+      quayPoint(-6.13, 5.22),
+      quayPoint(-6.38, 4.65),
+      quayPoint(-7, 0.1),
     ],
   },
   {
@@ -114,11 +118,11 @@ const quayPaths = [
     to: "greek-courtyard",
     arrivalX: 0.31,
     points: [
-      [-7, 0.34, 0.1],
-      [-7.18, 0.34, -2],
-      [-7.66, 0.876, -6],
-      [-7.98, 1.3584, -9.6],
-      [-8, 1.3584, -11.46],
+      quayPoint(-7, 0.1),
+      quayPoint(-7.18, -2),
+      quayPoint(-7.66, -6),
+      quayPoint(-7.98, -9.6),
+      quayPoint(-8, -11.46),
     ],
   },
 ];

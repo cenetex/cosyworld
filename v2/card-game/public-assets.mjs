@@ -565,6 +565,7 @@ const files = [
   "coordinate-view.css",
   "transitions.mjs",
   "weather-shader.mjs",
+  "landscape/surfaces.mjs",
   "shore-terrain.mjs",
   "shore-scenes.mjs",
   "shore-forest.mjs",

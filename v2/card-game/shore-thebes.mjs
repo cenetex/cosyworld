@@ -1,10 +1,13 @@
+import { quayHeight } from "./landscape/surfaces.mjs";
+
 export function buildThebes({ quad, box, beam, cylinder }, { docked, night }) {
+  const grade = quayHeight;
   const stone = [0.297, 0.6, 0.385, 0.659];
   const block = [0.389, 0.827, 0.57, 0.904];
   const wood = [0.27, 0.476, 0.291, 0.553];
   const rope = night ? "#907050" : "#ba8a55";
   const iron = night ? "#281f24" : "#473326";
-  const grade = (z) => 0.34 + Math.min(7.6,Math.max(0, -z - 2)) * 0.134;
+
 
   function ground(material, left, right, far, near, uv, slope) {
     const top = slope ? grade(far) : 0.34;

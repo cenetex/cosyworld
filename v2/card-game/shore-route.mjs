@@ -1,7 +1,5 @@
-const smooth = (v) => {
-  const t = Math.max(0, Math.min(1, v));
-  return t * t * (3 - 2 * t);
-};
+import { forestHeight, smoothStep as smooth } from "./landscape/surfaces.mjs";
+
 const mix = (a, b, t) => a + (b - a) * t;
 const landing = [-5.42, -1.98];
 
@@ -100,14 +98,7 @@ export function mark(id, leg, u, close = 0) {
   const [x, z] = lane(u);
   const [ax, az] = lane(u - 0.031);
   const [bx, bz] = lane(u + 0.031);
-  const y =
-    z > 4.4
-      ? 0.32 - 0.21 * smooth((z - 4.4) / 2.4)
-      : x > -8.27 && x < -3.73
-        ? 0.32 +
-          0.145 * smooth((-z + 0.06) / 0.16) +
-          0.143 * smooth((-z - 0.39) / 0.18)
-        : 0.32;
+  const y = forestHeight(x, z);
   return {
     x,
     y,

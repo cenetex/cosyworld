@@ -1,3 +1,5 @@
+import { bankHeight as level, station, yard } from "./landscape/surfaces.mjs";
+
 const plank = [0.146, 0.664, 0.89, 0.966];
 const oak = [0.091, 0.238, 0.112, 0.509];
 const cedar = [0.712, 0.171, 0.753, 0.533];
@@ -130,10 +132,6 @@ function bank({ quad, box, grid, rock }, state) {
   let seed = 143;
   const roll = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  const level = (z) => {
-    const a = Math.min(1, Math.max(0, (z - 4.4) / 2.4));
-    return 0.32 - 0.21 * a * a * (3 - 2 * a);
-  };
   const right = (z) =>
     -2.4 +
     3.46 * Math.pow(Math.max(0, Math.min(1, (z - 2.48) / 4.89)), 1.45) +
@@ -387,19 +385,40 @@ function lookingGlass({ quad, rock }) {
     );
   }
 }
+function foundation(
+  grid,
+  material,
+  { left, right, back, front, floor },
+  uv,
+  light,
+) {
+  grid(
+    material,
+    1,
+    2,
+    (u, v) => [left + (right - left) * u, floor, back + (front - back) * v],
+    (_, j) => tile(uv, 0, j),
+    light,
+  );
+}
 function platform({ quad, box, beam, grid }) {
   const timber = (p, size, k = 1) => box("station", p, size, oak, k);
   const post = (x, z) => timber([x, 2.04, z], [0.18, 3.39, 0.19]);
-  grid(
-    "station",
-    1,
-    2,
-    (u, v) => [-8.62 + 6.47 * u, 0.608, -4.31 + 3.82 * v],
-    (_, j) => tile(plank, 0, j),
-    1.05,
+  foundation(grid, "station", station, plank, 1.05);
+  timber(
+    [
+      (station.left + station.right) / 2,
+      station.floor - 0.152,
+      station.front - 0.055,
+    ],
+    [station.right - station.left, 0.304, 0.11],
+    0.86,
   );
-  timber([-5.385, 0.45, -0.54], [6.47, 0.304, 0.11], 0.86);
-  timber([-5.435, 0.38, -0.27], [3.49, 0.17, 0.444], 1.33);
+  timber(
+    [-5.435, station.step - 0.085, (station.front + station.toe) / 2],
+    [3.49, 0.17, station.toe - station.front],
+    1.33,
+  );
   for (const x of [-7.99, -2.57]) {
     for (const z of [-0.71, -4.21]) {
       post(x, z);
@@ -501,14 +520,7 @@ function platform({ quad, box, beam, grid }) {
     timber([-4.11, 0.352, -4.37 - 0.53 * i], [1.78, 0.068, 0.133], 0.75);
 }
 function courtyard({ quad, box, beam, grid }) {
-  grid(
-    "yard",
-    1,
-    2,
-    (u, v) => [-15 + 7.15 * u, 0.322, -7.79 + 9.63 * v],
-    (_, j) => tile([0.16, 0.713, 0.843, 0.992], 0, j),
-    0.86,
-  );
+  foundation(grid, "yard", yard, [0.16, 0.713, 0.843, 0.992], 0.86);
   wall(
     quad,
     "yard",
