@@ -361,4 +361,46 @@ it("gives an earlier helpful gift credit when the later request reaches the goal
     expect(revised.learning.alternatives.every((c) => onlyTalkOrAsk(c.action))).toBe(true);
     expect(plan(w, "vale", onlyTalkOrAsk).action.kind).not.toBe("wait");
   });
+  it("adapts after a single refusal when relationship strain shifts from an earlier success", () => {
+    const success = history(act(spareWorld(), { kind: "ask", item: "lamp" }));
+    const oneFailure = history(act(grudgeWorld(), { kind: "ask", item: "lamp" }));
+    const learned = probe([...success, ...oneFailure], grudgeWorld);
+    const next = choice(learned, "lamp");
+    expect(next.action.kind).not.toBe("ask");
+    const ask = next.learning.alternatives.find((a) => a.action.kind === "ask");
+    expect(ask.local).toBe(1);
+    expect(ask.value).toBeLessThan(1);
+    const twoFailures = [...oneFailure, ...oneFailure];
+    const afterTwo = choice(probe([...success, ...twoFailures], grudgeWorld), "lamp");
+    expect(afterTwo.learning.alternatives.find((a) => a.action.kind === "ask").value).toBeLessThan(0);
+  });
+  it("transfers same-partner experience to a new wanted item in the same trust and strain regime", () => {
+    const failedAsk = history(act(grudgeWorld(), { kind: "ask", item: "lamp" }));
+    const goodTrade = history(act(grudgeWorld(), { kind: "trade", item: "bell" }));
+    const w = probe([...failedAsk, ...goodTrade], () => {
+      const s = grudgeWorld();
+      s.items.lamp.holder = "station";
+      s.items.oil.holder = "keeper";
+      s.actors.keeper.want = newWant("item", "bell", s.turn);
+      return s;
+    });
+    const next = choice(w, "oil", "ask");
+    expect(next.action.kind).toBe("trade");
+    expect(next.action.receive).toBe("oil");
+    expect(next.lessonSeq).toBe(history(w).at(-1).seq);
+    const freshRegime = probe([...failedAsk, ...goodTrade], () => {
+      const s = spareWorld();
+      s.items.lamp.holder = "station";
+      s.items.oil.holder = "keeper";
+      return s;
+    });
+    expect(choice(freshRegime, "oil", "ask").action.kind).toBe("ask");
+  });
+  it("explores an untried legal trade before idle ties after an ask refusal", () => {
+    const w = act(grudgeWorld(), { kind: "ask", item: "lamp" });
+    const next = choice(w, "lamp", "ask");
+    expect(next.action.kind).toBe("trade");
+    expect(next.action.receive).toBe("lamp");
+    expect(next.learning.exploring).toBe(true);
+  });
 });
