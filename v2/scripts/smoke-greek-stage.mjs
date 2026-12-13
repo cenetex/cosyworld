@@ -11,7 +11,7 @@ import {
   decodeSave,
   legalActions,
 } from "../card-game/world.mjs";
-import { DAYLIGHT_TURNS } from "../card-game/rules.mjs";
+import { DAYLIGHT_TURNS, nightTrailDarkness } from "../card-game/rules.mjs";
 import { profiles } from "../card-game/memory.mjs";
 import { availableCards } from "../card-game/cards.mjs";
 import { sceneCast, portrait } from "../card-game/scene.mjs";
@@ -59,7 +59,7 @@ const screenWait = Number(env.WAIT || 500);
 const report = [];
 function fixture(
   place = "greek-harbor",
-  { sleep = false, blind = false } = {},
+  { sleep = false, blind = false, dark = false } = {},
 ) {
   if (place === "elysium-void-002") return voidEncounter();
   const world = createWorld({
@@ -69,7 +69,7 @@ function fixture(
   world.turn = world.revision = 4;
   world.crossings["pond-greek-harbor"].discovered = true;
   world.actors.vale.place = place;
-  if (place === "pond") {
+  if (place === "pond" && !dark) {
     world.actors.keeper.place = place;
     Object.assign(world.items.lamp, {
       holder: "vale",
@@ -305,8 +305,9 @@ async function run(page, origin, mode) {
   const world = fixture(place, {
     sleep: mode === "sleep",
     blind: mode === "blind",
+    dark: mode === "dark",
   });
-  if (mode === "dark") world.items.lamp.lit = false;
+  if (mode === "dark") assert.equal(nightTrailDarkness(world), 1);
   const seen = mode === "harbor" ? [ship] : [];
   let blockedLibrary = 0;
   if (mode === "missing")
