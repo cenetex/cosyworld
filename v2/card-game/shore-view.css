@@ -121,7 +121,7 @@
 }
 .stage[data-shore]:not([data-combat], [data-sleep])
   #cast
-  .portrait[data-shore-model][data-grounded] {
+  .portrait:is([data-shore-model], [data-shore-extra])[data-grounded] {
   left: 50% !important;
   top: 0;
   bottom: auto !important;
@@ -133,6 +133,11 @@
   transform: translate(calc(-50% + var(--foot-x)), calc(-88% + var(--foot-y)))
     scale(var(--foot-scale));
   transition: none;
+  &[data-shore-extra] {
+    transform-origin: 50% 97%;
+    transform: translate(calc(-50% + var(--foot-x)), calc(-97% + var(--foot-y)))
+      scale(var(--foot-scale));
+  }
   & .portrait-body {
     transform: none;
     translate: none !important;

@@ -31,6 +31,19 @@ void main(){
   if(swatch.a<.38 || p.y<-.002)discard;
   vec3 c=swatch.rgb*pigment.rgb;
   float d=distance(p,camera.xyz);
+  if(pigment.w==7.){
+    float needles=noise(p.xy*vec2(35.,22.)+p.z*19.);
+    float frond=noise(p.xz*8.+p.y*3.);
+    float density=needles*.39+frond*.48;
+    if(density<smoothstep(.108,.244,st.y)*.62)discard;
+    c*=.66+density;
+    c+=vec3(.012,.021,.04)*smoothstep(7.,19.,d);
+  }
+  if(pigment.w==6.){
+    float edge=length((st-vec2(.628,.217))/vec2(.074,.1305));
+    if(edge>1.)discard;
+    c=mix(c,vec3(.078,.109,.168),smoothstep(.81,1.,edge));
+  }
   if(pigment.w==3. && world[3].w>.5){
     float current=noise(st*vec2(28.,48.)+tm*.1);
     c+=vec3(.07,.18,.23)*(.3+current);
@@ -68,7 +81,17 @@ void main(){
       c+=amber*gleam*.084*noise(p.xz*vec2(21.,41.))*(1.-shade)*min(1.,warm);
     }
   }
+  if(pigment.w==0. && abs(n.y)>.57 && p.y<1.15){
+    float grain=noise(p.xz*vec2(3.8,14.));
+    float cloud=noise(p.xz*1.4)+.63*noise(p.xz*3.5);
+    c*=.77+.17*grain+.17*cloud;
+  }
   if(pigment.w==5.) c=mix(c,air.rgb,.095+.075*noise(p.xy*.55+vec2(tm*.016,0.)));
   c=mix(c,air.rgb,air.w*smoothstep(7.,44.,d));
+  if(air.w>.13 && d>7. && p.y<3.){
+    float mist=noise(p.xz*.34+vec2(tm*.014,0.));
+    float low=1.-smoothstep(.1,.86+1.76*mist,p.y);
+    c=mix(c,air.rgb*vec3(.79,.84,.97),low*smoothstep(7.,19.,d)*.55);
+  }
   frag=vec4(c,.25);
 }

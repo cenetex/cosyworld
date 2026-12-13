@@ -20,6 +20,9 @@ import {
   settleHand,
 } from "./card-browser-helpers.mjs";
 
+import { createLandingWorld } from "../card-game/pack-landing.mjs";
+import { packDefinition } from "../card-game/pack-registry.mjs";
+
 const world = createWorld({ seed: 23, opening: true });
 holdChoice(world, "vale", { item: null, revision: world.revision });
 const pond = play(
@@ -306,6 +309,41 @@ try {
   await walk.waitForSelector("body[data-hand-away]",{state:"detached"});
   await walk.close();
   console.log("Pip and Vale followed the bank together in portrait.");
+  const harbor = createLandingWorld(packDefinition("greek-drama"),17);
+  const coast = await scene(harbor);
+  await coast.emulateMedia({reducedMotion:"no-preference"});
+  await coast.goto(url + "&shore=3d");
+  await coast.locator('[data-shore-model="vale"]').waitFor();
+  const shore = coast.locator('#shore-canvas[data-terrain="theban-coast"]');
+  await shore.waitFor();
+  await revealOpening(coast);
+  assert.equal(await coast.locator("#cast [data-shore-extra]").count(),2);
+  assert.equal(await coast.evaluate(()=>performance.getEntriesByType("resource").some(r=>r.name.endsWith("/shore-forest.mjs"))),false);
+  await shore.evaluate(canvas=>{
+    const gl=canvas.getContext("webgl2");
+    const upload=gl.texSubImage2D.bind(gl);
+    window.terrainUploads=0;
+    gl.texSubImage2D=(...args)=>{
+      if(args.at(-1) instanceof HTMLImageElement) window.terrainUploads++;
+      return upload(...args);
+    };
+  });
+  for (const id of ["greek-road-thebes","greek-harbor"]){
+    await clearSelection(coast);
+    await selectCard(coast,id);
+    await readyActionButton(coast,"move").click();
+    await coast.locator('[data-traversing="vale"]').waitFor();
+    assert(await shore.isVisible());
+    await coast.waitForSelector("#stage[data-shore-walking]",{state:"detached"});
+    await coast.waitForSelector(`#stage[data-shore="${id}"]`);
+    await coast.waitForSelector("body[data-hand-away]",{state:"detached"});
+    await revealOpening(coast);
+    assert.equal(await shore.evaluate(canvas=>canvas.getContext("webgl2").getError()),0);
+    assert.equal(await coast.evaluate(()=>window.terrainUploads),0);
+  }
+  await coast.close();
+  console.log("Theban coast stayed on one terrain upload for both walks.");
+
   const battle = await scene();
   await battle.goto(url + "&shore=3d");
   await battle.locator('[data-shore-model="moth"]').waitFor();

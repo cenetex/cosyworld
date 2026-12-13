@@ -133,7 +133,9 @@ export function createShoreView({
     device.region = key;
     device.ready = false;
     try {
-      const batches = buildTerrain(region.build, style);
+      const build = await region.load();
+      if (device !== gpu || device.request !== request) return;
+      const batches = buildTerrain(build, style);
       const layers = await Promise.all(
         batches.map(async ({ material }) => {
           if (!material) return null;
@@ -263,7 +265,7 @@ export function createShoreView({
         +state.night,
         +state.lamp,
         Number(stage.dataset.hour || 0),
-        +(state.id === "pond" && !cardIsClosed("attic")),
+        +!!region.signal?.(state.id, cardIsClosed),
       ]);
       data.fill(0, 56);
       data.set(style.water, 56);
@@ -338,6 +340,7 @@ export function createShoreView({
       lamp,
       reduced: reducedMotion.matches,
     };
+    stage.toggleAttribute("data-shore-walking", !!walk);
     prepareLandscape(gpu, region, style);
     if (!models && !modelLoading) {
       modelLoading = true;

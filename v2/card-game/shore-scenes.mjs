@@ -1,6 +1,17 @@
 import { frameCamera, mark, shoreCamera, trailRoutes } from "./shore-route.mjs";
-import { buildShore, shoreLights } from "./shore-forest.mjs";
-import { buildThebes } from "./shore-thebes.mjs";
+
+function shoreLights(station, back) {
+  if (!station) return [];
+  const lights = [
+    [-4.85, 1.89, 4.46, 0.87],
+    [-6.67, 1.44, 2.84, 0.87],
+    [-5.69, 2.25, -5, 0.77],
+    [-7.23, 2.81, -3.41, 0.96],
+    [-2.69, 2.84, -3.88, 0.83],
+  ];
+  if (back) lights.push([-9.46, 2.78, -7.08, 1], [-12.65, 2.19, -6.14, 0.89]);
+  return lights;
+}
 
 const pond = "./assets/pond.png";
 const station = "./assets/station.png";
@@ -8,9 +19,14 @@ const yard = "./assets/shared/places/behind-station.webp";
 const ship = "./assets/greek-drama/pond-ship-overlay.png";
 
 export function sceneRegistry(regions) {
-  const places = new Map();
+  const places = new Map(),
+    ids = new Set();
   for (const region of regions) {
+    if (!region.id || ids.has(region.id))
+      throw Error("Duplicate or missing region id");
+    ids.add(region.id);
     const { sites, paths } = region;
+    const links = new Set();
     for (const [id, art] of Object.entries(sites)) {
       if (places.has(id) || !art.length)
         throw Error("Invalid terrain site " + id);
@@ -23,6 +39,10 @@ export function sceneRegistry(regions) {
       places.set(id, { id, region, art, leg, u });
     }
     for (const edge of paths) {
+      const key = JSON.stringify([edge.from, edge.to].sort());
+      if (links.has(key) || edge.from === edge.to)
+        throw Error("Invalid terrain path " + key);
+      links.add(key);
       if (!Object.hasOwn(sites, edge.from) || !Object.hasOwn(sites, edge.to))
         throw Error("Unknown terrain endpoint " + edge.to);
     }
@@ -43,7 +63,8 @@ const forest = {
   camera(shot, w, h, floor) {
     return frameCamera(shoreCamera(shot.leg + shot.u), w, h, floor, shot);
   },
-  build: buildShore,
+  load: async () => (await import("./shore-forest.mjs")).buildShore,
+  signal: (id, closed) => id === "pond" && !closed("attic"),
   describe({ id, overlay }, covered) {
     const stationKnown = id !== "pond" || !covered("station");
     const behind = id === "behind-station" || !covered("behind-station");
@@ -76,6 +97,7 @@ const quayPaths = [
   {
     from: "greek-harbor",
     to: "greek-road-thebes",
+    departureX: 0.24,
     points: [
       [0, 0.34, 6.8],
       [-2.7, 0.34, 6.8],
@@ -96,7 +118,7 @@ const coast = {
   },
   paths: quayPaths,
   ...trailRoutes(quayPaths),
-  build: buildThebes,
+  load: async () => (await import("./shore-thebes.mjs")).buildThebes,
   describe({ id, world, painting, night }, covered) {
     const vessel = world.transports?.["greek-ship"];
     const docked =

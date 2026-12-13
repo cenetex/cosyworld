@@ -128,6 +128,36 @@ export function buildTerrain(build, state = {}) {
       if (r1) quad(material, [top, top, b, a], uv, light * 1.08);
     }
   }
+  function rock(material, center, [w, h, d], uv, light = 1, yaw = 0) {
+    const [x, y, z] = center;
+    const side = (i, r, t) => {
+      const a = yaw + ((i % 7) * Math.PI * 2) / 7;
+      const radius =
+        r * (0.94 + 0.15 * Math.cos(a * 3 + z) + 0.11 * Math.sin(a * 5 + x));
+      return [
+        x + w * radius * Math.cos(a),
+        y + h * (t + 0.067 * Math.cos(a * 2)),
+        z + d * radius * Math.sin(a),
+      ];
+    };
+    for (let i = 0; i < 7; i++) {
+      const a = side(i, 0.344, 0.263),
+        b = side(i + 1, 0.344, 0.263);
+      quad(
+        material,
+        [a, b, side(i + 1, 0.57, -0.56), side(i, 0.57, -0.56)],
+        uv,
+        light * (0.78 + 0.12 * Math.sin(yaw + i)),
+      );
+      const top = [x + 0.05 * w, y + h * 0.46, z + 0.07 * d];
+      quad(
+        material,
+        [top, top, b, a],
+        uv,
+        light * (0.96 + 0.14 * Math.sin(yaw + i)),
+      );
+    }
+  }
   function grid(material, columns, rows, sample, uv, light = 1) {
     const row = (j) =>
       Array.from({ length: columns + 1 }, (_, i) =>
@@ -146,7 +176,7 @@ export function buildTerrain(build, state = {}) {
       prior = next;
     }
   }
-  build({ quad, box, beam, cylinder, grid }, state);
+  build({ quad, box, beam, cylinder, grid, rock }, state);
   return Array.from(batches, ([material, data]) => {
     const vertices = new Float32Array(data);
     if (vertices.length % 54 || !vertices.every(Number.isFinite))

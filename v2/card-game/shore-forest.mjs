@@ -6,18 +6,6 @@ const rubble = [0.207, 0.756, 0.299, 0.845];
 const stone = [0.179, 0.741, 0.741, 0.983];
 const canopy = [0.303, 0.016, 0.64, 0.311];
 
-export function shoreLights(station, back) {
-  if (!station) return [];
-  const lights = [
-    [-4.85, 1.89, 4.46, 0.87],
-    [-6.67, 1.44, 2.84, 0.87],
-    [-5.69, 2.25, -5, 0.77],
-    [-7.23, 2.81, -3.41, 0.96],
-    [-2.69, 2.84, -3.88, 0.83],
-  ];
-  if (back) lights.push([-9.46, 2.78, -7.08, 1], [-12.65, 2.19, -6.14, 0.89]);
-  return lights;
-}
 function wall(quad, material, x, X, z, bottom, top, uv, light = 1, effect = 0) {
   quad(
     material,
@@ -36,63 +24,109 @@ function tile(rect, i, j) {
   const [a, b, c, d] = rect;
   return [i % 2 ? c : a, j % 2 ? d : b, i % 2 ? a : c, j % 2 ? b : d];
 }
-function hills({ quad }, state) {
+function hills({ quad, cylinder }, state) {
   for (let i = -3; i < 3; i++) {
-    const x = 25 * i;
-    wall(quad, "pond", x, x + 25, -24, -0.1, 15, tile(canopy, i, 0), 1.16, 5);
+    const x = 28 * i - 11;
     wall(
       quad,
       "pond",
       x,
-      x + 25,
-      -24,
-      15,
-      45,
-      tile([0.303, 0, 0.64, 0.018], i, 0),
-      1,
-    );
-  }
-  if (state.station) {
-    wall(
-      quad,
-      "station",
-      -9.2,
-      0.67,
-      -17.5,
-      0.24,
-      7.14,
-      [0.377, 0.105, 0.718, 0.511],
-      1.08,
+      x + 28,
+      -31,
+      -0.12,
+      12.7,
+      tile(canopy, i, 0),
+      1.34,
+      5,
     );
     wall(
       quad,
-      "station",
-      -9.2,
-      0.67,
-      -17.5,
-      7.14,
-      20,
-      [0.377, 0.105, 0.718, 0.106],
-      0.78,
+      "pond",
+      x,
+      x + 28,
+      -31,
+      12.7,
+      47,
+      tile([0.303, 0, 0.64, 0.016], i, 0),
+      1.19,
+      5,
     );
   }
-  if (state.back) {
-    for (let i = 0; i < 3; i++) {
-      const x = -34 + i * 10.7;
-      wall(
-        quad,
-        "yard",
-        x,
-        x + 10.7,
-        -13.7,
-        0,
-        7.9,
-        tile([0.691, 0.002, 0.965, 0.361], i, 0),
-      );
+  if (state.station)
+    wall(
+      quad,
+      "station",
+      0.2,
+      5.12,
+      -27.8,
+      4.66,
+      9.58,
+      [0.554, 0.086, 0.702, 0.347],
+      1.24,
+      6,
+    );
+  const pine = (x, z, h, wide) => {
+    const bark = [0.252, 0.097, 0.26, 0.232];
+    cylinder("pond", [x, 0, z], h * 0.7, h * 0.031, h * 0.01, bark, 0.98, 6);
+    for (let i = 0; i < 6; i++) {
+      const y = h * (0.067 + 0.132 * i),
+        r = h * wide * (1 - i * 0.139);
+      for (let k = 0; k < 8; k++) {
+        const pt = (j, l, tip) => {
+          const a = ((j + i * 0.47) * Math.PI) / 4;
+          const radius = r * l * (0.92 + 0.18 * Math.sin(x * 2 + j * 3 + i));
+          return [
+            x + Math.cos(a) * radius,
+            y + h * tip + 0.11 * Math.sin(7 * j + i),
+            z + Math.sin(a) * radius,
+          ];
+        };
+        quad(
+          "pond",
+          [
+            pt(k, 0.09, 0.335),
+            pt((k + 1) % 8, 0.09, 0.335),
+            pt((k + 1) % 8, 1, 0),
+            pt(k, 1, 0),
+          ],
+          [0.384, 0.075, 0.436, 0.222],
+          [1.51, 1.66, 1.24, 1.08].map(
+            (v) => v * (0.93 + 0.18 * Math.sin(k + i)),
+          ),
+          7,
+        );
+      }
     }
+  };
+  for (let i = 0; i < 48; i++) {
+    const x = -28 + i * 1.19,
+      z = -18.6 + 1.91 * Math.sin(i * 7.3);
+    const gap = Math.min(1, Math.abs(x + 0.5) / 11.6);
+    const height = 1.31 + (5.17 + 1.68 * Math.sin(i * 5.11)) * gap;
+    pine(x, z, height, 0.285 + 0.075 * Math.sin(i * 3.3));
   }
+  for (const [x, z, h] of [
+    [-14, -1.6, 7.1],
+    [-14.1, -2.93, 4.42],
+    [-14.7, -4.39, 6.9],
+    [-10.8, -10.7, 5.3],
+    [-8.7, -10, 7.3],
+    [-1.98, -6, 3.33],
+    [-1.38, -7.63, 3.59],
+    [-2.25, -8.39, 3.62],
+    [9.22, -2.14, 6.45],
+    [8.28, -2.36, 4.53],
+    [10.21, -1.31, 5.11],
+    [7.49, -4.04, 3.57],
+    [8.63, -4.2, 4.35],
+    [6.45, -6.91, 2.7],
+    [6.97, -7.8, 3.45],
+    [10.11, -6.94, 5.22],
+    [12.1, -1, 8.19],
+  ])
+    pine(x, z, h, 0.198);
 }
-function bank({ quad, box, grid }, state) {
+function bank({ quad, box, grid, rock }, state) {
   let seed = 143;
   const roll = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -174,11 +208,47 @@ function bank({ quad, box, grid }, state) {
     (i, j) => tile(stone, i, j),
     0.76,
   );
+  grid(
+    "pond",
+    14,
+    4,
+    (u, v) => [
+      -32 + 65 * u,
+      0.09 + 1.83 * (1 - v) ** 2,
+      -26 + 10.9 * v + 0.86 * Math.sin(12 * u),
+    ],
+    (i, j) => tile(stone, i, j),
+    0.89,
+  );
+  grid(
+    "pond",
+    5,
+    6,
+    (u, v) => [
+      6.62 + 9.11 * u + 2.1 * v - 0.48 * Math.cos(v * 11),
+      0.07 + 1.32 * u,
+      -16.7 + 16.84 * v,
+    ],
+    (i, j) => tile(stone, i, j),
+    0.86,
+  );
+  grid(
+    "pond",
+    2,
+    6,
+    (u, v) => [
+      -3.04 + 1.3 * u + 0.18 * Math.sin(v * 19),
+      0.02 + 0.39 * (1 - u),
+      -17 + 12.1 * v,
+    ],
+    (i, j) => tile(stone, i, j),
+    0.86,
+  );
   for (let i = 0; i < 100; i++) {
     const x = roll() * 5.12 - 3.79,
       z = lip(x) + roll() * 0.18;
     const r = 0.016 + roll() ** 3 * 0.116;
-    box(
+    rock(
       "pond",
       [x, 0.025 + 0.34 * r, z],
       [r * 1.6, r, r * 1.4],
@@ -191,7 +261,7 @@ function bank({ quad, box, grid }, state) {
     const z = roll() * 7.1,
       x = right(z) + 0.08 + roll() * 0.25,
       r = 0.052 + 0.29 * roll();
-    box(
+    rock(
       "pond",
       [x, 0.11, z],
       [r * 1.42, r, r],
@@ -202,6 +272,17 @@ function bank({ quad, box, grid }, state) {
   }
   for (const [x, z, r] of [
     [-3.45, 7.62, 1.33],
+    [-3.48, 7.89, 1.19],
+    [1.41, 7.92, 1.06],
+    [1.14, 7.83, 0.56],
+    [0.84, 7.81, 0.41],
+    [-0.41, 5.96, 0.39],
+    [-0.75, 5.31, 0.62],
+    [-1.1, 5.33, 0.48],
+    [-1.53, 4.24, 0.66],
+    [-1.89, 3.57, 0.72],
+    [-2, 3.26, 0.58],
+    [-1.92, 2.85, 0.45],
     [-2.74, 7.48, 0.68],
     [-1.42, 7.58, 0.23],
     [0.61, 7.52, 0.64],
@@ -233,6 +314,24 @@ function bank({ quad, box, grid }, state) {
       z = -5 - roll() * 11;
     wall(quad, "reeds", x, x + 1.1, z, 0.29, 0.95, [0, 0, 1, 1], 0.84, 1);
   }
+  for (let i = 0; i < 70; i++) {
+    const u = i / 70;
+    const x = -11.3 + u * 27.6,
+      z = -13.9 - 3 * roll();
+    const s = 0.6 + roll() * 0.94;
+    wall(
+      quad,
+      "reeds",
+      x - s,
+      x + s,
+      z,
+      0.015,
+      0.015 + s,
+      [0, 0, 1, 1],
+      0.67,
+      1,
+    );
+  }
   if (state.ship)
     wall(
       quad,
@@ -247,7 +346,7 @@ function bank({ quad, box, grid }, state) {
       2,
     );
 }
-function lookingGlass({ quad, box }) {
+function lookingGlass({ quad, rock }) {
   const x = 4.04,
     y = 1.97,
     z = 0.18;
@@ -278,7 +377,7 @@ function lookingGlass({ quad, box }) {
   for (let i = 0; i < 31; i++) {
     const d = Math.sin(i * 4.587) * 1.56,
       r = 0.13 + 0.2 * (1 + Math.cos(i * 8.71));
-    box(
+    rock(
       "pond",
       [x + d, 0.04, z + 0.51 * Math.sin(2 * i)],
       [r, 0.73 * r, r],
@@ -375,7 +474,7 @@ function platform({ quad, box, beam, grid }) {
       [-8.47, 0.32, 0.05],
       [-8.47, 0.32, -4.22],
     ],
-    [0.134, 0.243, 0.376, 0.682],
+    [0.696, 0.438, 0.84, 0.674],
     0.78,
   );
   for (const z of [-0.03, -2.44, -4.2])
@@ -404,11 +503,11 @@ function platform({ quad, box, beam, grid }) {
 function courtyard({ quad, box, beam, grid }) {
   grid(
     "yard",
+    1,
     2,
-    4,
     (u, v) => [-15 + 7.15 * u, 0.322, -7.79 + 9.63 * v],
-    (i, j) => tile(slate, i, j),
-    1.03,
+    (_, j) => tile([0.16, 0.713, 0.843, 0.992], 0, j),
+    0.86,
   );
   wall(
     quad,
@@ -442,6 +541,15 @@ function courtyard({ quad, box, beam, grid }) {
     [0.66, 0.315, 0.87, 0.692],
     0.84,
   );
+  beam(
+    "station",
+    [-16.69, 4.37, -7.69],
+    [-15.06, 5.76, -7.69],
+    0.19,
+    oak,
+    1.07,
+  );
+  beam("station", [-15.06, 5.76, -7.69], [-12.7, 4.13, -7.69], 0.19, oak, 1.07);
   box("yard", [-10.41, 0.386, -7.285], [3.95, 0.132, 0.757], slate, 0.76);
   for (const x of [-13.22, -11.86, -10.29, -8.26])
     box("station", [x, 1.832, -7.579], [0.119, 2.92, 0.143], oak, 1.02);

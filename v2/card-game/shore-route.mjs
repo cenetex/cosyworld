@@ -248,6 +248,7 @@ export function clearRoute(stage) {
   for (const el of stage.querySelectorAll("[data-grounded]")) {
     delete el.dataset.traversing;
     delete el.dataset.grounded;
+    delete el.dataset.shoreExtra;
     for (const key of ["x", "y", "scale", "depth", "presence"])
       el.style.removeProperty("--foot-" + key);
     placement.delete(el);
@@ -261,6 +262,34 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
     y0 = area.top - top;
   const at = state.site;
   const moving = trip && t < 1;
+  const guests = [...cast.children].filter(
+    (el) => el.dataset.avatar && !Object.hasOwn(heights, el.dataset.avatar),
+  );
+  if (guests.length) {
+    const base = projectFoot(
+      state.region.mark("vale", at.leg, at.u),
+      camera,
+      width,
+      height,
+      floor,
+    );
+    const span = 0.57 * width;
+    const h = Math.min(1.78 * base.pixels, (1.92 * span) / guests.length);
+    guests.forEach((figure, i) => {
+      figure.dataset.grounded = figure.dataset.avatar;
+      figure.dataset.shoreExtra = "";
+      const x = 0.374 * width + ((i + 0.5) * span) / guests.length;
+      figure.style.setProperty("--foot-x", (x - x0).toFixed(2) + "px");
+      figure.style.setProperty(
+        "--foot-y",
+        (base.top - y0 - 0.01 * height).toFixed(2) + "px",
+      );
+      figure.style.setProperty(
+        "--foot-scale",
+        (h / (height * 0.52)).toFixed(5),
+      );
+    });
+  }
   for (const { figure, id, pose } of state.actors) {
     if (!Object.hasOwn(heights, id)) continue;
     const walking =
@@ -341,6 +370,17 @@ export function castLights(values, state, combat) {
 
 export function trailRoutes(paths) {
   const tracks = paths.map(({ points }) => {
+    if (
+      !points ||
+      points.length < 2 ||
+      points.some(
+        (p, i) =>
+          p.length !== 3 ||
+          !p.every(Number.isFinite) ||
+          (i && p.every((v, k) => v === points[i - 1][k])),
+      )
+    )
+      throw Error("Invalid terrain trail");
     let length = 0;
     const nodes = points.map(([x, y, z], i) => {
       if (i)
@@ -382,8 +422,24 @@ export function trailRoutes(paths) {
     const p = position(leg, u);
     const bend = Math.sin(Math.PI * u);
     const [side, rise, reach] = paths[leg].eye ?? [0.75, 1.26, 3.7];
+    let offset = side * (1 - 0.8 * close);
+    const depart = paths[leg].departureX;
+    if (depart != null) {
+      const lens = projectFoot(
+        p,
+        [p.x, p.y + rise, p.z + reach, 0],
+        w,
+        h,
+        floor,
+      );
+      offset = mix(
+        ((0.5 - depart) * w) / lens.pixels,
+        offset,
+        smooth(u / 0.46),
+      );
+    }
     return [
-      p.x + side * (1 - 0.8 * close),
+      p.x + offset,
       p.y + rise + 0.25 * bend,
       p.z + reach + 1.17 * bend,
       0,
