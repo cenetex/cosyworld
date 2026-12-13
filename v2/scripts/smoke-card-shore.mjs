@@ -51,6 +51,7 @@ async function scene(
 ) {
   const page = await browser.newPage({
     viewport: { width: 960, height: 680 },
+    deviceScaleFactor: process.env.CI && process.platform === "linux" ? 0.4 : 1,
     reducedMotion: "reduce",
   });
   page.setDefaultTimeout(20000);
