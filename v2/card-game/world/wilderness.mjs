@@ -553,6 +553,72 @@ function summonLayerMonster(s, layer) {
   return layer.monster;
 }
 
+// Everyone awake enough in the room joins a fight a beast or a traveller opens there.
+function openWildStandoff(s, actor, monster, room) {
+  const fighters = [actor, monster];
+  for (const [id, other] of Object.entries(s.actors || {})) {
+    if (
+      !fighters.includes(id) &&
+      (!isWildernessMonster(id) || companion(s, id, room)) &&
+      other.place === room &&
+      entityActive(s, id) &&
+      !inStandoff(s, id) &&
+      !avoidsStandoffs(id) &&
+      (!controlledByHuman(s, id) || humanPresent(s, id))
+    ) {
+      delete other.sleeping;
+      fighters.push(id);
+    }
+  }
+  // Clear any residual peace cooldown so wilderness ambushes satisfy validateWorld.
+  for (const id of fighters) {
+    s.peaceUntil[id] = Math.min(s.peaceUntil[id] ?? 0, s.turn);
+  }
+  const mapOf = (val) => Object.fromEntries(fighters.map((id) => [id, val]));
+  s.standoffs.push({
+    challenger: actor,
+    defender: monster,
+    location: room,
+    item: null,
+    opened: s.turn,
+    answered: false,
+    resolve: mapOf(4),
+    guarding: mapOf(false),
+    struck: mapOf(false),
+    steppedBack: mapOf(false),
+    covering: {},
+    hitBy: {},
+  });
+}
+
+// Sleeping in the dark in the wilderness draws a beast on about one turn in three.
+// A lit lamp in the room, a found sanctuary or daylight keeps the sleeper safe.
+export const DARK_SLEEP_ODDS = 3;
+const roomDepth = (s, room) => {
+  for (const exp of Object.values(s.wilderness?.active || {}))
+    for (const stop of exp?.stops || []) if (stop.room === room) return stop.depth;
+  return 1;
+};
+export function darkSleepAmbush(s) {
+  const lines = [];
+  for (const id of Object.keys(s.actors || {}).sort()) {
+    const room = s.actors[id].place;
+    if (!s.actors[id].sleeping || !isWildernessRoom(room) || isWildernessMonster(id)) continue;
+    if (pathIsLit(s, room) || inStandoff(s, id) || s.standoffs.some((c) => c.location === room)) continue;
+    if (runHash(s, `dark-sleep:${id}:${s.turn}`) % DARK_SLEEP_ODDS) continue;
+    const roll = (m) => runHash(s, `dark-beast:${id}:${s.turn}:${m}`);
+    const beast = DEPTH_MONSTERS[tierOf(roomDepth(s, room))]
+      .filter((m) => s.actors[m] && entityActive(s, m) && !inStandoff(s, m) &&
+        !isWoodlandCarrier(s, m) && !companion(s, m, s.actors[m].place))
+      .sort((x, y) => roll(x) - roll(y))[0];
+    if (!beast) continue;
+    moveActor(s, beast, room);
+    openWildStandoff(s, id, beast, room);
+    lines.push({ room, text: `${nameOf(beast)} comes out of the dark at ${nameOf(room)}.` });
+  }
+  return lines;
+}
+
 export function settleTolls(s) {
   findSanctuaries(s);
   const rope = rescueRope();
@@ -1046,42 +1112,7 @@ export function applyWildernessAction(s, a, { transfer }) {
     if (!monster) {
       return `${nameOf(layer.monster)} is already fighting in another clearing.`;
     }
-    if (!s.standoffs.some((c) => c.location === layer.room)) {
-      const fighters = [actor, monster];
-      for (const [id, other] of Object.entries(s.actors || {})) {
-        if (
-          !fighters.includes(id) &&
-          (!isWildernessMonster(id) || companion(s, id, layer.room)) &&
-          other.place === layer.room &&
-          entityActive(s, id) &&
-          !inStandoff(s, id) &&
-          !avoidsStandoffs(id) &&
-          (!controlledByHuman(s, id) || humanPresent(s, id))
-        ) {
-          delete other.sleeping;
-          fighters.push(id);
-        }
-      }
-      // Clear any residual peace cooldown so wilderness ambushes satisfy validateWorld.
-      for (const id of fighters) {
-        s.peaceUntil[id] = Math.min(s.peaceUntil[id] ?? 0, s.turn);
-      }
-      const mapOf = (val) => Object.fromEntries(fighters.map((id) => [id, val]));
-      s.standoffs.push({
-        challenger: actor,
-        defender: monster,
-        location: layer.room,
-        item: null,
-        opened: s.turn,
-        answered: false,
-        resolve: mapOf(4),
-        guarding: mapOf(false),
-        struck: mapOf(false),
-        steppedBack: mapOf(false),
-        covering: {},
-        hitBy: {},
-      });
-    }
+    if (!s.standoffs.some((c) => c.location === layer.room)) openWildStandoff(s, actor, monster, layer.room);
     return `${who} steps forward to fight ${nameOf(layer.monster)}!`;
   }
 
