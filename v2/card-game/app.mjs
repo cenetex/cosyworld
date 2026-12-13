@@ -8,6 +8,7 @@ import { createStageView } from "./stage-view.mjs";
 import { createBlindView, unknownSight } from "./blind-view.mjs";
 import { createDialogueStack } from "./dialogue-stack.mjs";
 import { createSharedTable } from "./shared-table.mjs";
+import { witnessedChange } from "./ismene-scene.mjs";
 import { createCombatTravel } from "./combat-travel.mjs";
 import { CARD_BACK, createHandCards, handCardBack, stackEdges } from "./hand-cards.mjs";
 import { createActionPanel } from "./action-panel.mjs";
@@ -1429,6 +1430,10 @@ function worldStuck() {
     rest && attemptPlay(() => play(world, rest, world.revision), saveCodec).fault,
   );
 }
+function changeAtTable(before, after) {
+  if (reviewing || sleepView.sleeper || sightKey()) return null;
+  return witnessedChange(before, after, cardIsCovered);
+}
 function performAction(action, revision) {
   if (saveBlocked || sharedSession) return;
   if (revision !== world.revision) {
@@ -1480,6 +1485,7 @@ function performAction(action, revision) {
     viewer: currentActor(world),
     place: from,
   });
+  const change = changeAtTable(world, result.state);
   world = result.state;
   rememberWait(action, selected.join("+"));
   music.setRadio(radioAudible(world, currentActor(world)));
@@ -1498,10 +1504,11 @@ function performAction(action, revision) {
   lastPlayAt = performance.now();
   keepHeldSelection(heldBefore, action);
   lineSeq = null;
-  save();
+  const saved = save();
   const land = (done = () => {}) => {
     const place = world.actors[currentActor(world)].place;
-    if (place !== from)
+    if (saved && change) presentChange(change, () => { render(); done(); });
+    else if (place !== from)
       travel(
         place,
         render,
@@ -1560,6 +1567,7 @@ const {
   hasCombatRelease,
   getTravelShown,
   presentCombat,
+  presentChange,
   cancelTravel,
   travel,
   showItemView,
@@ -1601,6 +1609,7 @@ const {
   getTrip: () => trip,
   clearSwapFrom: () => { swapFrom = null; },
   clearRenderedCast: () => stageView.clearRenderedCast(),
+  uncover,
 });
 function queueDiscoveries() {
   const version = trip;
@@ -1951,6 +1960,8 @@ sharedTable = createSharedTable({
   cancelTravel,
   travel,
   presentCombat,
+  presentChange,
+  changeAtTable,
   queueDiscoveries,
   showActionBeat,
   clearActionBeat,

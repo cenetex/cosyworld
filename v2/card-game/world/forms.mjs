@@ -49,6 +49,9 @@ const swapJson = (text, from, to) => {
   return JSON.stringify(value);
 };
 
+const swapTerms = (text, from, to) =>
+  text.replace(/"([\w-]+)"/gu, (_, id) => JSON.stringify(swapped(id, from, to)));
+
 const swapQuestId = (id, from, to) =>
   typeof id === "string" && id.startsWith("quest:")
     ? id.split(":").map((part) => swapped(part, from, to)).join(":")
@@ -81,11 +84,10 @@ function swapActors(s, from, to) {
       if (!arc) continue;
       for (const receipt of arc.receipts ?? []) {
         receipt.want.from = swapQuestId(receipt.want.from, from, to);
-        receipt.terms = swapJson(receipt.terms, from, to);
+        receipt.terms = swapTerms(receipt.terms, from, to);
       }
       if (arc.assist) arc.assist.want.from = swapQuestId(arc.assist.want.from, from, to);
-      if (arc.earned) arc.earned = arc.earned.map((terms) =>
-        terms.startsWith("[") ? swapJson(terms, from, to) : terms);
+      if (arc.earned) arc.earned = arc.earned.map(terms => swapTerms(terms, from, to));
     }
     a.told?.sort();
     a.foreseen?.sort();
@@ -106,7 +108,7 @@ function swapActors(s, from, to) {
   s.absent?.sort();
   for (const e of s.log || []) {
     if (typeof e.wantKey !== "string") continue;
-    const [actor, kind, target, ...rest] = e.wantKey.split(":");
+    const [actor, kind, target, ...rest] = swapTerms(e.wantKey, from, to).split(":");
     e.wantKey = [swapped(actor, from, to), kind, swapped(target, from, to), ...rest].join(":");
   }
   for (const m of Object.values(s.memories || {}))

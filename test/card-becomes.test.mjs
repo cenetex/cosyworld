@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, legalActions, play, validateWorld, wantAPI } from "../v2/card-game/world.mjs";
+import { witnessedChange } from "../v2/card-game/ismene-scene.mjs";
 import { entityActive } from "../v2/card-game/pack-registry.mjs";
 import { rankOf } from "../v2/card-game/level-tiers.mjs";
 import { nameOf } from "../v2/card-game/world/catalog.mjs";
@@ -69,6 +70,15 @@ describe("a form that becomes another person", () => {
     expect(receipts).toHaveLength(1);
     expect(receipts[0]).toMatchObject({ source: tiresias, want: { from: "quest:from:" + tiresias, target: tiresias } });
     expect(earned).toEqual([receipts[0].terms]);
+    expect(after.log.every(e => !e.wantKey?.includes(ismene))).toBe(true);
+    const visible = () => false;
+    expect(witnessedChange(helping, after, visible)).toMatchObject({ gift: true, seer: tiresias, court: true });
+    expect(witnessedChange(helping, after, id => id === token).gift).toBe(false);
+    expect(witnessedChange(helping, after, id => id === ismene)).toBeNull();
+    expect(witnessedChange(after, after, visible)).toBeNull();
+    const absent = structuredClone(helping);
+    absent.actors.vale.place = "pond";
+    expect(witnessedChange(absent, after, visible)).toBeNull();
     expect(after.actors.vale.arcana.questCount).toBe(2);
     expect(after.actors.vale.recall).toContain("quest:greek-tiresias:greek-household-token");
     expect(unbecome(after).actors.vale.levelQuest.receipts[0].want.from).toBe("quest:from:" + ismene);

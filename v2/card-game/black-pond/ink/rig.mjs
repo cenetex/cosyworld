@@ -1,6 +1,7 @@
 import { program } from "../light.mjs";
 import { valeModel } from "../vale.mjs";
 import { cloth } from "../cloth.mjs";
+import { greek as greekRoles } from "./cast.mjs";
 import { greekModels } from "../../greek-models.mjs";
 import { voidModels } from "../../void-models.mjs";
 import { study } from "./spirit-study.mjs";
@@ -158,7 +159,7 @@ function draw(device, actor, ctx, w, h, s, hits) {
   const px = ([a, b]) => [x + a * scale, y - b * scale];
   const [lampX, lampY] = px(grip),
     [hx, hy] = px(head);
-  const density = Math.min(1.8, 1536 / Math.max(w, h));
+  const density = Math.min(s.density ?? 1.8, 1536 / Math.max(w, h));
   brush.begin(
     Math.max(1, Math.round(w * density)),
     Math.max(1, Math.round(h * density)),
@@ -245,6 +246,39 @@ function draw(device, actor, ctx, w, h, s, hits) {
       s.glow * 0.95,
     );
   }
+}
+
+
+export async function changeCast(ids, signal) {
+  const load = greekModels();
+  const meshes = await Promise.all(ids.map(id => load(id, signal)));
+  signal.throwIfAborted();
+  const device = setupInk();
+  const actors = [];
+  signal.addEventListener("abort", () => {
+    for (const { model, ink } of actors) {
+      ink.dispose();
+      model.dispose();
+    }
+    device.gl.getExtension("WEBGL_lose_context")?.loseContext();
+  }, { once: true });
+  for (const [index, id] of ids.entries()) {
+    const actor = greekRoles.find(r => r.id === id);
+    const { rig: model, ink } = bindInk(device, actor, inspect => valeModel(device.gl, meshes[index], inspect));
+    actors.push({ actor, model, ink, fabric: cloth() });
+  }
+  return (ctx, size, index, time, dt, turn, veil) => {
+    if (device.gl.isContextLost()) throw Error("Lost the portrait context");
+    const active = actors[index];
+    const voice = time - (index ? 5.1 : .35);
+    draw(device, active, ctx, size, size, {
+      actor: active.actor, shot: "talk", progress: 1, time, dt, motion: true,
+      yaw: turn, pitch: -0.08 + 0.31 * veil, blink: veil,
+      look: 0.48 + 0.2 * Math.sin(time), smile: 0.06, density: 1.3,
+      talk: voice > 0 && voice < 1.7 ? .43 * Math.sin(voice * 13) ** 2 : 0,
+      glow: 0.68 + 0.32 * veil, finish: "trace", weight: 1.08,
+    }, []);
+  };
 }
 
 export function rig(refresh) {
