@@ -85,7 +85,7 @@ vec3 stars(vec2 uv, float scale, float density) {
          star * smoothstep(density,1.,id);
 }
 vec3 eclipse(vec2 p, vec3 bg, float aa) {
-  float r = length(p), dist = r - .079;
+  float r = length(p), dist = r - .067;
   float a = atan(p.y,p.x);
   vec3 gold = vec3(1.,.48,.135);
   vec3 pearl = vec3(1.,.78,.44);
@@ -94,7 +94,7 @@ vec3 eclipse(vec2 p, vec3 bg, float aa) {
   vec3 color = bg + vec3(1.,.29,.125) * exp(-max(0.,dist)*18.) *
                (.17+.83*sun) * (corona + .16);
   vec3 disc = vec3(.014,.009,.045) + vec3(.043,.017,.055) * corona
-            + vec3(.154,.03,.041)*pow(sat(r/.079),7.) * (.33+sun);
+            + vec3(.154,.03,.041)*pow(sat(r/.067),7.) * (.33+sun);
   color = mix(disc,color,smoothstep(-aa,aa,dist));
   float ring = stroke(dist, .0016 + .003*sun*sun, aa);
   color += gold * (sun+.09) * (ring*2. + 1.9 * exp(-abs(dist)*158.));
@@ -129,7 +129,7 @@ vec3 sky(vec3 d) {
     exp(-abs(hy - .15 - sin(angle*3.2)*.07)*8.);
   c += (stars(uv,92.,.84)*1.7 + stars(uv,29.,.88)*2.25)*smoothstep(.07,.23,hy);
   float aa = 1.15 / max(320.,params.y);
-  vec2 solar = vec2(.178, .125);
+  vec2 solar = vec2(.241, .10);
   vec3 axis=normalize(vec3(sin(solar.x),solar.y,-cos(solar.x)));
   vec3 side=vec3(cos(solar.x),0.,sin(solar.x));
   vec2 p=vec2(dot(d,side),dot(d,cross(side,axis)));
@@ -148,7 +148,7 @@ vec3 sky(vec3 d) {
     float layer=float(i);
     float x=angle*(3.4+layer*2.2)+layer*28.;
     float ridge=fbm(vec2(x,layer+7.));
-    float slope=.134-.039*layer+(.22-.043*layer)*(ridge-.54)+.036*sin(x*.83);
+    float slope=.113-.034*layer+(.22-.043*layer)*(ridge-.54)+.036*sin(x*.83);
     slope*=.65+.35*smoothstep(.12,.43,abs(d.x-.16));
     slope*= .62+.38*smoothstep(.085,.32,abs(d.x-.45));
     float h=hy-slope;
@@ -251,7 +251,7 @@ void main() {
   float portrait = smoothstep(.0, 1., 1.35 - params.x / frame);
   float lens = mix(1.02, .58, portrait);
   vec3 rd = normalize(vec3(uv.x, uv.y - mix(.095,.008,portrait), -lens));
-  float yaw = camera.w + .237 * portrait * smoothstep(4.,8.,camera.z);
+  float yaw = camera.w;
   rd.xz = mat2(cos(yaw), sin(yaw), -sin(yaw), cos(yaw)) * rd.xz;
   float wt = rd.y < 0. ? min(44., -ro.y / rd.y) : 44.;
   vec2 hit = march(ro, rd, min(26., wt), 88);
@@ -308,6 +308,9 @@ void main() {
     c = shade(ro, rd, hit);
   float depth=hit.y>0. ? hit.x : wt;
   c=reeds(c,ro,rd,depth,vec2(-2.29,3.87),1.13);
+  c=reeds(c,ro,rd,depth,vec2(1.57,4.87),.62);
+  c=reeds(c,ro,rd,depth,vec2(2.19,4.54),.51);
+  c=reeds(c,ro,rd,depth,vec2(4.18,6.01),.93);
   c=reeds(c,ro,rd,depth,vec2(-1.76,3.32),.83);
   c=reeds(c,ro,rd,depth,vec2(3.47,5.14),1.02);
   c=reeds(c,ro,rd,depth,vec2(3.89,5.86),1.26);

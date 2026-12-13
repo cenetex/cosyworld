@@ -397,7 +397,8 @@ export function createStageView({
         arrivalKey && figure.dataset.arrival !== arrivalKey && !reviewing;
       figure.dataset.arrival = arrivalKey;
       if (!arrivalKey) figure.classList.remove("entering");
-      const walking = figure.dataset.shoreModel && id === currentActor(world) && stage.dataset.shore &&
+      const walking = figure.dataset.shoreModel && (id === currentActor(world) || actor.pose === "walk") &&
+        stage.dataset.shore &&
         travelVeil.matches(".travelling[data-shore-walk]");
       if (entering && !walking) {
         figure.classList.add("entering");

@@ -1,3 +1,4 @@
+import { travelMs } from "./shore-route.mjs";
 import { createCombatView } from "./combat-view.mjs";
 import { settle } from "./figure-settle.mjs";
 import { count } from "./metrics.mjs";
@@ -197,16 +198,17 @@ export function createCombatTravel({
     if (mine !== getTrip()) return;
     setCovering(false);
     arrive();
+    const crossing = stage.hasAttribute("data-shore-walking") ? travelMs : 0;
     const images = [
       backdrop,
       ...stage.querySelectorAll(".stage-figure, #cast img"),
     ];
     await Promise.race([
       Promise.all([
-        new Promise((done) => setTimeout(done, TRAVEL_HOLD)),
+        new Promise((done) => setTimeout(done, crossing || TRAVEL_HOLD)),
         ...images.map((img) => img.decode().catch(() => {})),
       ]),
-      new Promise((done) => setTimeout(done, TRAVEL_WAIT)),
+      new Promise((done) => setTimeout(done, Math.max(TRAVEL_WAIT, crossing + 250))),
     ]);
     if (mine !== getTrip()) return;
     travelVeil.classList.remove("travelling");

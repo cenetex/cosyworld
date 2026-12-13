@@ -449,10 +449,11 @@ export function createCombatView({
     const a = attacker.getBoundingClientRect(),
       b = target.getBoundingClientRect();
     const toward = Math.sign(b.x + b.width / 2 - (a.x + a.width / 2)) || 1;
-    const reach = Math.min(
-      90,
-      Math.abs(b.x + b.width / 2 - (a.x + a.width / 2)) * 0.35,
-    );
+    const gap = Math.abs(b.x + b.width / 2 - (a.x + a.width / 2));
+    const rigged = attacker.dataset.shoreModel && target.dataset.shoreModel;
+    const reach = rigged
+      ? Math.max(0, gap - Math.min(a.height, b.height) * 0.32)
+      : Math.min(90, gap * 0.35);
     const total = BEAT_MS.lunge + BEAT_MS.hold + BEAT_MS.back;
     // A short reach or a fighter without strike art jabs; others swipe.
     const source = attacker.querySelector(".portrait-body > img")?.dataset
@@ -463,7 +464,7 @@ export function createCombatView({
       source,
       attacker.dataset.facing,
     );
-    effect(
+    if (!rigged) effect(
       beat.actorId,
       `${armed && reach >= 40 ? "swipe" : "jab"}-${toward > 0 ? "right" : "left"}`,
       total,
@@ -483,7 +484,7 @@ export function createCombatView({
         },
         { translate: "0 0" },
       ],
-      { duration: total, easing: "ease-out" },
+      { duration: total, easing: rigged ? "linear" : "ease-out" },
     );
   };
   const impact = (beat) => {

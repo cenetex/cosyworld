@@ -1,3 +1,4 @@
+import { walking } from "./shore-route.mjs";
 import { shoreRig } from "./shore-rig.mjs";
 
 const vertex = `#version 300 es
@@ -12,7 +13,8 @@ uniform mat4 bones[36], grip;
 uniform int part;
 uniform bool isLamp;
 uniform vec4 view;
-uniform float turn;
+uniform float turn, stride;
+uniform vec3 ray;
 out vec3 p,n,base;
 out vec2 uv,st;
 out float portrait;
@@ -28,12 +30,14 @@ void main(){
   p=(skin*vec4(position,1.)).xyz;
   n=mat3(skin)*normal;
   mat2 spin=mat2(cos(turn),-sin(turn),sin(turn),cos(turn));
+  p.z*=1.+stride*.26*(1.-smoothstep(.41,.97,p.y));
   p.xz=spin*p.xz;
   n.xz=spin*n.xz;
   base=color;
   st=texcoord;
   portrait=part==0?smoothstep(1.28,1.55,position.y):0.;
-  uv=view.zw+vec2(p.x/view.y,-p.y+.058*p.z)*view.x;
+  vec2 projection=(p.xy+ray.xy*p.z)/max(.42,1.-ray.z*p.z);
+  uv=view.zw+vec2(projection.x/view.y,-projection.y)*view.x;
   gl_Position=vec4(uv*vec2(2.,-2.)+vec2(-1.,1.),-p.z*.72,1.);
 }`;
 
@@ -45,6 +49,7 @@ uniform bool isLamp;
 uniform sampler2D paint;
 uniform vec3 wick;
 uniform float lit,night;
+uniform vec3 ray;
 uniform vec4 edgeLight;
 uniform vec4 view;
 in vec3 p,n,base;
@@ -55,7 +60,7 @@ const vec3 amber=vec3(1.,.60,.25);
 float glow(vec2 v){return exp(-dot(v,v));}
 void main(){
   vec2 world=(uv-view.zw)*vec2(view.y,-1.)/view.x;
-  vec2 light=world-vec2(wick.x,wick.y-.058*wick.z);
+  vec2 light=world-(wick.xy+ray.xy*wick.z)/max(.42,1.-ray.z*wick.z);
   if(part<0){
     float contact=glow((world+vec2(.006,.012))/vec2(.245,.039));
     float penumbra=glow((world+vec2(.105,.023))/vec2(.412,.079));
@@ -119,6 +124,8 @@ function uniforms(gl) {
       "part",
       "lit",
       "turn",
+      "stride",
+      "ray",
       "night",
       "isLamp",
     ].map((name) => [name, gl.getUniformLocation(program, name)]),
@@ -138,7 +145,33 @@ export async function createPortrait(gl, id, bytes, prop) {
     keeper: [1, 0.24, 0.41],
   }[id];
   const soles = 0.908;
-  return ({ name, time, prior, mix, turn, lamp, lit, night, selected, combat }) => {
+  return ({
+    name,
+    time,
+    prior,
+    mix,
+    turn,
+    lamp,
+    lit,
+    night,
+    selected,
+    combat,
+  }) => {
+    const route = walking.get(gl.canvas);
+    const strength = route?.stride ?? 0;
+    if (route) {
+      name = id === "vale" && !lamp ? "Walk Empty" : "Walk";
+      prior = { name: id === "vale" && !lamp ? "Ground Idle" : "Idle", time };
+      mix = strength;
+      time = route.time;
+      const delta = route.turn - turn;
+      turn += Math.atan2(Math.sin(delta), Math.cos(delta)) * strength;
+    }
+    gl.uniform1f(u.stride, strength);
+    const rayX = (route?.ray[0] ?? 0) * strength;
+    const rayY = -0.058 * (1 - strength) + (route?.ray[1] ?? 0) * strength;
+    const rayZ = (route?.ray[2] ?? 0) * strength;
+    gl.uniform3f(u.ray, rayX, rayY, rayZ);
     const grip = model.pose(time, name, prior, mix, combat);
     const c = Math.cos(turn),
       s = Math.sin(turn);
@@ -171,6 +204,7 @@ export async function createPortrait(gl, id, bytes, prop) {
       gl.uniform1i(u.isLamp, 1);
       lantern.draw(u.part);
     }
-    return [scale * x, soles + scale * (-y + 0.058 * z)];
+    const factor = scale / Math.max(0.42, 1 - rayZ * z);
+    return [factor * (x + rayX * z), soles - factor * (y + rayY * z)];
   };
 }

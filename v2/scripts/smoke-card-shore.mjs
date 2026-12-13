@@ -211,6 +211,34 @@ try {
   console.log(
     "Four legal moves under reduced motion and the Lamp return passed.",
   );
+  const walk = await scene();
+  await walk.setViewportSize({width:390,height:844});
+  await walk.emulateMedia({reducedMotion:"no-preference"});
+  await walk.goto(url + "&shore=3d");
+  await walk.locator('[data-shore-model="moth"]').waitFor();
+  await revealOpening(walk);
+  await clearSelection(walk);
+  await selectCard(walk,"station");
+  await readyActionButton(walk,"move").click();
+  await walk.locator('[data-traversing="moth"]').waitFor();
+  await walk.waitForFunction(() => {
+    const stage = document.querySelector("#stage");
+    const walkers = [...stage.querySelectorAll("[data-traversing] canvas[data-shore-actor]")];
+    if(walkers.length !== 2) return false;
+    const [vale,pip] = ["vale","moth"].map(id=>
+      walkers.find(el=>el.dataset.shoreActor===id).getBoundingClientRect());
+    return vale.x+vale.width/2 > pip.x+pip.width/2+35 &&
+      walkers.every(el=>{
+        const box=el.getBoundingClientRect();
+        return getComputedStyle(el).visibility==="visible" &&
+          box.left+box.width/2 > 60 && box.right-box.width/2 < innerWidth-50 &&
+          box.height>80 && box.height<190;
+      });
+  });
+  await walk.locator("#stage[data-shore-walking]").waitFor({state:"detached"});
+  assert.equal(await walk.locator("[data-traversing]").count(),0);
+  await walk.close();
+  console.log("Pip and Vale followed the bank together in portrait.");
   const battle = await scene();
   await battle.goto(url + "&shore=3d");
   await battle.locator('[data-shore-model="moth"]').waitFor();

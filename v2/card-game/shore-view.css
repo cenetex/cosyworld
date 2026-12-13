@@ -7,15 +7,12 @@
   filter: var(--weather-light, none);
   pointer-events: none;
 }
-.stage:is(
-    [data-blind],
-    [data-place-covered="true"],
-    [data-sleep]
-  )
+.stage:is([data-blind], [data-place-covered="true"], [data-sleep])
   #shore-canvas {
   visibility: hidden;
 }
-.stage[data-shore]:not([data-sleep], [data-blind], [data-place-covered="true"]) > #backdrop {
+.stage[data-shore]:not([data-sleep], [data-blind], [data-place-covered="true"])
+  > #backdrop {
   opacity: 0;
   transition: none;
 }
@@ -29,13 +26,14 @@
 .stage[data-shore-walking] .floor-items {
   opacity: 0;
 }
-.stage[data-shore]:not(
-    [data-blind],
-    [data-place-covered="true"],
-    [data-combat],
-    [data-sleep]
-  )
-  .portrait[data-shore-model]:not([data-combat-art]) {
+.stage[data-shore]:not([data-blind], [data-place-covered="true"], [data-sleep])
+  .portrait[data-shore-model] {
+  & .portrait-body > img {
+    visibility: hidden;
+  }
+  & .portrait-held-item {
+    visibility: inherit;
+  }
   & .portrait-held-item:not([data-item="lamp"]) {
     z-index: 1;
     left: var(--grip-x);
@@ -78,18 +76,27 @@
 }
 
 .stage[data-shore] > .scene-shade {
-  background: linear-gradient(#07061d88, transparent 18%, transparent 65%, #070718cf);
+  background: linear-gradient(
+    #07061d88,
+    transparent 18%,
+    transparent 65%,
+    #070718cf
+  );
 }
 .stage[data-shore]:not([data-combat]) > .weather-layer[data-shader] {
-  opacity: .4;
+  opacity: 0.4;
 }
-.stage[data-shore]:not([data-combat],[data-sleep]) .portrait[data-shore-model] .portrait-body {
-  scale: .83;
+.stage[data-shore]:not([data-combat], [data-sleep])
+  .portrait[data-shore-model]
+  .portrait-body {
+  scale: 0.83;
   translate: 0 var(--shore-lift, 0px);
   -webkit-box-reflect: unset;
 }
-.stage[data-shore]:not([data-combat],[data-sleep]) .portrait[data-shore-model="keeper"] .portrait-body {
-  scale: .98;
+.stage[data-shore]:not([data-combat], [data-sleep])
+  .portrait[data-shore-model="keeper"]
+  .portrait-body {
+  scale: 0.98;
 }
 body[data-hand-expanded="false"] .stage[data-shore] {
   --shore-lift: max(-4cqh, -12%);
@@ -104,13 +111,18 @@ body[data-hand-expanded="false"] .stage[data-shore="pond"] {
 }
 @media (prefers-reduced-motion: no-preference) {
   .stage[data-shore] .portrait[data-shore-model] .portrait-body {
-    transition: filter .22s, transform .22s, translate .28s ease-out;
+    transition:
+      filter 0.22s,
+      transform 0.22s,
+      translate 0.28s ease-out;
   }
 }
 @media (max-width: 1099px) and (max-height: 640px),
-       (min-width: 701px) and (max-width: 1099px),
-       (min-width: 1100px) and (aspect-ratio < 3/2) {
-  body[data-hand-expanded="false"] .stage[data-shore]:not([data-combat], [data-sleep]) .cast:has([data-shore-model]) {
+  (min-width: 701px) and (max-width: 1099px),
+  (min-width: 1100px) and (aspect-ratio < 3/2) {
+  body[data-hand-expanded="false"]
+    .stage[data-shore]:not([data-combat], [data-sleep])
+    .cast:has([data-shore-model]) {
     --shore-lift: 0px;
     bottom: var(--resting-dock);
     & .portrait[data-shore-model] {
@@ -119,7 +131,40 @@ body[data-hand-expanded="false"] .stage[data-shore="pond"] {
   }
 }
 @media (max-width: 1099px) and (max-height: 640px) {
-  body[data-hand-expanded="false"] .stage[data-shore]:not([data-combat], [data-sleep]) .cast:has([data-shore-model]) {
-    bottom: min(64cqh, calc(var(--dock-height) + max(96px, var(--dialogue-size, 0px))));
+  body[data-hand-expanded="false"]
+    .stage[data-shore]:not([data-combat], [data-sleep])
+    .cast:has([data-shore-model]) {
+    bottom: min(
+      64cqh,
+      calc(var(--dock-height) + max(96px, var(--dialogue-size, 0px)))
+    );
+  }
+}
+.stage[data-shore][data-combat] .portrait[data-shore-model] .portrait-body {
+  scale: 0.8;
+  transform-origin: 50% 100%;
+}
+.stage[data-shore][data-combat] .portrait-body > canvas[data-shore-actor] {
+  left: -40%;
+  width: 180%;
+}
+.stage[data-shore][data-shore-walking] {
+  & #cast .portrait:not([data-traversing]),
+  & .stage-figures {
+    opacity: 0;
+  }
+  & #cast .portrait[data-traversing] .portrait-body {
+    translate: var(--foot-x) var(--foot-y);
+    scale: var(--foot-scale);
+    transform: none;
+    transition: none;
+    transform-origin: 50% 90.8%;
+  }
+}
+@media (min-width: 701px) {
+  .stage[data-shore][data-combat]
+    #cast[data-battle]
+    .portrait[data-shore-model][data-battle-row="front"] {
+    left: calc(50% + (var(--battle-x) - 50%) * 0.62) !important;
   }
 }
