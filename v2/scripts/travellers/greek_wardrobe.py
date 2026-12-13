@@ -64,7 +64,13 @@ def sandals(trim, skin, leather, long_skirt):
         )
         # The long skirt masks the thighs so they cannot poke through on a stride.
         if long_skirt:
-            trim.cord([[x, 16, z], [x, 25, z]], [4.15, 4.6], skin, shin, 12)
+            trim.cord(
+                [[x, 16, z], [x, 29, z], [x - sign * 2, 46, z]],
+                [4.15, 4.75, 5.6],
+                skin,
+                shin,
+                12,
+            )
             continue
         knee = np.array([14, 59, -0.3] if side == "L" else [-8.6, 59, 4.5])
         hip = [6, 98, 0] if side == "L" else [-8, 98, 0]
@@ -86,7 +92,46 @@ def sandals(trim, skin, leather, long_skirt):
         trim.cord([knee, knee + [0, 7, 0], hip], [5.4, 6.8, 8.3], skin, thigh, 12)
 
 
-def arms(trim, skin, build):
+def satyr_legs(trim, skin):
+    """A shaggy calf and split hoof for the satyr costume."""
+    for side, x, z, knee in (
+        ("L", 17.8, -2.4, [14, 59, -0.3]),
+        ("R", -9, 2.4, [-8.6, 59, 4.5]),
+    ):
+        foot, shin, thigh = "Foot." + side, "Shin." + side, "Thigh." + side
+        for split in (-1, 1):
+            trim.lathe(
+                [(0.2, 2.65, 8, 4), (2, 2.63, 8, 4), (10, 2.3, 4, 0)],
+                "493029",
+                foot,
+                10,
+                [x + 2.8 * split, 0, z],
+            )
+        trim.cord(
+            [[x, 7, z], [x, 15, z], [x, 29, z - 4], knee],
+            [5.8, 4.9, 6.2, 7.1],
+            "a37650",
+            shin,
+            12,
+        )
+        for i in range(11):
+            a = 2 * np.pi * i / 11
+            trim.cord(
+                [
+                    np.array(knee) + [5 * np.cos(a), -2, 5 * np.sin(a)],
+                    [x + 7 * np.cos(a), 43, z + 7 * np.sin(a)],
+                    [x + 6 * np.cos(a), 29 + 5 * np.sin(a * 4), z - 3 + 6 * np.sin(a)],
+                ],
+                [1.9, 2.4, 0.12],
+                "895e41" if i % 2 else "c49969",
+                shin,
+                5,
+            )
+        trim.bead(knee, [6.6, 7, 6.8], skin, thigh, 12)
+        trim.cord([knee, [knee[0], 85, 0]], [6.8, 8], skin, thigh, 12)
+
+
+def arms(trim, skin, build, gold):
     """Fit the exposed upper arms between the neck and existing animated hands."""
     for side, shoulder, elbow, wrist in [
         ("R", [-19.7, 137.1, 0], [-24, 114.6, 3.1], [-18.7, 102.6, 11.2]),
@@ -98,14 +143,24 @@ def arms(trim, skin, build):
         trim.cord(
             [s, (s + e) * 0.5, e], np.array([5.9, 5.35, 4.15]) * build, skin, upper, 12
         )
-        trim.bead(e, [4.4 * build] * 3, skin, upper, 10)
+        trim.bead(e, [4.63 * build] * 3, skin, upper, 16)
+        forearm = "Forearm." + side
+        delta = w - e
         trim.cord(
-            [e, (e + w) * 0.5, w],
-            [4.2 * build, 4.25 * build, 3.05],
+            [e + u * delta for u in (-0.05, 0.06, 0.3, 0.7, 0.91, 1.02, 1.13)],
+            [3.3 * build, 4.1 * build, 4.55 * build, 3.7, 3.2, 3, 1.1],
             skin,
-            "Forearm." + side,
-            12,
+            forearm,
+            14,
         )
+        trim.cord(
+            [e + u * delta for u in (0.81, 0.84, 0.99, 1.01)],
+            [3.6, 4.25, 4, 3.25],
+            gold,
+            forearm,
+            14,
+        )
+        trim.bead(w, [3.27] * 3, skin, "Hand." + side, 12)
 
 
 def panel(trim, points, dye, bone, closed=False):
@@ -127,7 +182,7 @@ def panel(trim, points, dye, bone, closed=False):
 def pleats(trim, profile, recipe, cloth, skirt=False):
     """Shape each gathered tube, including the woven edge on the same mesh."""
     y, r, d, center = np.array(profile).T[:, :, None]
-    t = -np.arange(64) * np.pi / 32
+    t = np.arange(64) * np.pi / 32
     width = 1 + (recipe["build"] - 1) * (0.6 if skirt else 1)
     hem = np.clip((110 - y) / (110 - y[0]) if skirt else (y - 126) / 18, 0, 1)
     twist = hem * (1.4 if skirt else 3.7) + 1.6 * np.sin(t * 3)
@@ -135,9 +190,13 @@ def pleats(trim, profile, recipe, cloth, skirt=False):
     lift = hem * (
         2.2 * np.cos(t) + 0.9 * fold
         if skirt
-        else 2 * np.cos(t) - 6 * np.maximum(0, -np.sin(t)) ** 2
+        else 2 * np.cos(t) - 4.5 * np.maximum(0, -np.sin(t)) ** 2
     )
     depth = fold * (0.8 + hem * 0.55)
+    if not skirt:
+        # Gather the pleats into a smooth, continuous neckline.
+        depth[-3:] *= np.array([[0.45], [0.12], [0]])
+        width = np.maximum(width, np.where(y >= 145, 1, 0))
     points = np.stack(
         [
             center + (r * width + depth) * np.cos(t),
@@ -187,8 +246,13 @@ def mantle(trim, recipe):
     # Run the wrap over the shoulders to the back.
     for side in [1] if long else [-1, 1]:
         u, v = np.meshgrid(np.linspace(-1, 1, 15), np.linspace(0, np.pi, 13))
-        x = -6 + side * 15 + u * (8 if long else 6)
-        y = 140 + 2 * side + (6 + np.cos(u * 9)) * np.sin(v)
+        x = -6 + side * 15 + u * (7 if long else 6)
+        y = (
+            140
+            + 2 * side
+            + (6 + 0.7 * np.cos(u * 9)) * np.sin(v)
+            - 7 * np.maximum(u * side, 0) ** 2
+        )
         z = 8 * np.cos(v)
         panel(trim, np.stack([x, y, z], axis=-1), color, "Chest")
 
@@ -222,6 +286,10 @@ def dress(body, metal, trim, recipe):
         "brooch",
         "piping",
     )
+    neck = body.p[body.section("neck")]
+    gather = 1 - 0.19 * np.clip((1.47 - neck[:, 1]) / 0.045, 0, 1)
+    neck[:, 0] = (neck[:, 0] + 0.06) * gather - 0.06
+    neck[:, 2] *= gather
     metal.remove(*(key for key in metal.sections if key != "bracelet"))
     gold = recipe["trim"]
     metal.color[metal.section("bracelet")] = rgb(gold)
@@ -231,8 +299,16 @@ def dress(body, metal, trim, recipe):
     width = recipe["build"]
     leather = "69412d"
     skin = recipe["skin"]
-    arms(trim, skin, width)
-    sandals(trim, skin, leather, long)
+    # The template forearms extend beneath rolled cuffs. Cut them back
+    # before fitting the exposed arms and wrist bands. Keep all hand keys.
+    hand = body.section("hands")
+    x, y, _ = body.p[hand].T
+    body.keep[hand] &= (x > 0.314) | ((x < 0) & (y < 1.032))
+    arms(trim, skin, width, gold)
+    if "satyr" in recipe["details"]:
+        satyr_legs(trim, skin)
+    else:
+        sandals(trim, skin, leather, long)
     start = len(trim.parts)
     height, r, d = (15, 32, 22) if long else (66, 25, 17)
     profile = [
@@ -254,25 +330,67 @@ def dress(body, metal, trim, recipe):
             (129, 16, 13, -5),
             (138, 18, 12, -6),
             (143, 18, 10, -6),
-            (145, 14, 9, -6),
-            (146, 12, 8, -6),
-            (146.4, 10, 7, -6),
+            (145, 15, 11, -6),
+            (146, 13, 10, -6),
+            (146.4, 11, 9, -6),
         ],
         recipe,
         cloth,
     )
     if wrapped:
         mantle(trim, recipe)
+    elif long:
+        # The folded top of a peplos hangs above the girdle.
+        u, v = np.meshgrid(np.linspace(-1, 1, 35), np.linspace(0, 1, 14))
+        fold = np.cos(16 * u + v * 2)
+        x = -5 + u * (17 - 3 * v)
+        y = 116 + 24 * v + (1 - v) * 4 * u + 5 * u * u
+        z = (16 + 1.3 * fold - 4 * v) * np.sqrt(1 - 0.8 * u * u) * width
+        colors = rgb(cloth) * (0.93 + 0.13 * fold[:, :, None])
+        colors[0] = rgb(recipe["lining"])
+        colors[1] = rgb(gold)
+        panel(trim, np.stack([x, y, z], axis=-1), colors, "Chest")
     woven = {i: 0.69 for i in range(start, len(trim.parts))}
     # A fitted girdle covers the seam where the skirt follows the stride.
     trim.lathe(
-        [(106, 16 * width, 13 * width, 0), (111, 15.6 * width, 13 * width, 0)],
+        [
+            (105.7, 17.4 * width, 14.5 * width, 0),
+            (111.6, 16.4 * width, 14.2 * width, 0),
+        ],
         leather,
         "Hips",
         28,
         [-3, 0, 0],
     )
-    trim.loop([-4, 108, 13 * width], [3.7, 2.9], 0.68, gold, "Hips", steps=16)
+    trim.loop([-4, 108, 14.5 * width], [3.7, 2.9], 0.68, gold, "Hips", steps=16)
+    if cut == "peplos":
+        for side in (-1, 1):
+            trim.cord(
+                [
+                    [-4, 108, 14 * width],
+                    [-4 + side * 2, 97, 16 * width],
+                    [-3 + side * 4, 80 + side * 3, 18 * width],
+                ],
+                [1.1, 0.88, 0.46],
+                gold,
+                "Drape",
+                6,
+            )
+    else:
+        trim.cord(
+            [
+                [-9, 111, 14.3 * width],
+                [-9, 104, 12.5 * width],
+                [-9, 94, 15 * width],
+                [-9, 88, 16 * width],
+            ],
+            [2.2, 2.1, 2.1, 0.25],
+            leather,
+            "Drape",
+            6,
+            0.48,
+        )
+        trim.bead([-9, 94, 16 * width], [1.22, 1.22, 0.73], gold, "Drape", 8)
     if wrapped:
         pin(trim, 8, 144, gold)
     else:
