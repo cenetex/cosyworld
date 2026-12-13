@@ -93,12 +93,25 @@ function rear(ctx, r, s, p) {
   const { d, edge, stroke, shadow, light, deep, rim, base, sheen } = p;
   const style = r.hair;
   const n = r.hairVariant || 0;
-  const sway = 8 * Math.sin(s.time * 1.7 + n);
+  const sway = 8 * Math.sin(s.time * 1.7 + n) + 22 * (s.sway ?? 0);
   if (style === "tonsure") {
     d(
       "M-112 52 C-144 -34 -93 -97 -84 -85 L81 -84 Q147 -51 111 60 Q75 118 8 106 Q-83 116 -112 52Z",
       shadow,
     );
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 5; i++) {
+        const a = 0.64 * (i - 2);
+        curl(
+          ctx,
+          p,
+          side * (87 + 22 * Math.cos(a)) - 16 * s.yaw,
+          36 * i - 68,
+          0.76 + 0.08 * Math.cos(i + n),
+          side * a,
+        );
+      }
+    }
     return;
   }
   if (style === "knot") {
@@ -231,15 +244,13 @@ function fringe(ctx, r, s, p) {
     for (const side of [-1, 1]) {
       ctx.save();
       ctx.scale(side, 1);
-      ctx.translate(8 * side * s.yaw, 2);
-      d(
-        "M89 18 C106 -34 67 -48 90 -100 L92 -81 Q110 -98 106 -72 L124 -92 L116 -65 Q146 -54 126 -17 L129 -25 Q120 -9 108 -14 L106 -4 99 -11Z",
-      );
-      edge(
-        "M90 -66 Q107 -96 111 -69 L116 -74 Q133 -51 119 -44 L122 -60 L110 -54 L109 -62 L99 -49Z",
-        light,
-      );
-      stroke(sheen, [83, -101, 0], [118, -62, 3], [77, -72, 3], [98, -20, 0]);
+      const far = side * s.yaw;
+      ctx.translate(12 * far, 0);
+      ctx.scale(1 - 0.05 * far, 1);
+      curl(ctx, p, 99, -62, 0.68 - 0.08 * far, -0.8);
+      curl(ctx, p, 108, -42, 0.64 + 0.07 * Math.sin(v), -0.16);
+      curl(ctx, p, 98, -28, 0.56, 0.1);
+      stroke(deep, [88, -44, 0], [82, -24, 4], [100, -9, 4], [90, 14, 0]);
       ctx.restore();
     }
     return;
