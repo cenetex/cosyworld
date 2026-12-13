@@ -13,7 +13,7 @@ import { greekErrands } from "../../test/helpers/greek-opening.mjs";
 import { profiles } from "../card-game/memory.mjs";
 import {
   clearSelection,
-  readyActionButton,
+  playReadyAction,
   revealCard,
   selectCard,
   smokeWidths,
@@ -98,15 +98,6 @@ try {
           null,
           { polling: 40 },
         );
-      const playAction = async (kind) => {
-        const prompt = page.locator(`#card-actions [data-action="${kind}"]`);
-        await prompt.evaluate((button) => {
-          if (button.dataset.revealing === "true") button.click();
-        });
-        const action = readyActionButton(page, kind);
-        await action.waitFor();
-        await action.click();
-      };
       const shot = async (name, wait = 900) => {
         if (reduced) return;
         await page.waitForTimeout(wait);
@@ -251,12 +242,12 @@ try {
       await clearSelection(page);
       await selectCard(page, "greek-guard");
       if (await page.locator('#card-actions [data-action="meet"]').count()) {
-        await playAction("meet");
+        await playReadyAction(page, "meet");
         await ready();
         await page.keyboard.press("Escape");
         await selectCard(page, "greek-guard");
       }
-      await playAction("talk");
+      await playReadyAction(page, "talk");
       await ready();
       await page.keyboard.press("Escape");
       await selectCard(page, FIELD);
@@ -270,7 +261,7 @@ try {
       await page.keyboard.press("Escape");
       await chooseWrit();
       await selectCard(page, "greek-guard");
-      await playAction("give");
+      await playReadyAction(page, "give");
       assert.equal(
         (await state()).items["greek-creon-writ"].holder,
         "greek-guard",
@@ -281,7 +272,7 @@ try {
         await boxed();
         await clearSelection(page);
         await selectCard(page, "vale");
-        await playAction("wait");
+        await playReadyAction(page, "wait");
         await ready();
         await page.keyboard.press("Escape");
       }

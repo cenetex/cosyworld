@@ -14,6 +14,7 @@ import {
   closeSettings,
   openSettings,
   pressSetting,
+  playReadyAction,
   readyActionButton,
   revealOpening,
   selectCard,
@@ -327,7 +328,7 @@ try {
   for (const id of ["wilderness-willowbrook-bridge", "wilderness-mossy-crossroads"]) {
     await clearSelection(valley);
     await selectCard(valley, id);
-    await readyActionButton(valley, "move").click();
+    await playReadyAction(valley, "move");
     await valley.locator('[data-traversing="vale"]').waitFor();
     await valley.waitForSelector("#stage[data-shore-walking]", {state:"detached"});
     await valley.waitForSelector(`#stage[data-shore="${id}"]`);
@@ -362,7 +363,7 @@ try {
   for (const id of ["greek-road-thebes","greek-courtyard","greek-road-thebes","greek-harbor"]){
     await clearSelection(coast);
     await selectCard(coast,id);
-    await readyActionButton(coast,"move").click();
+    await playReadyAction(coast, "move");
     await coast.locator('[data-traversing="vale"]').waitFor();
     assert(await shore.isVisible());
     await coast.waitForSelector("#stage[data-shore-walking]",{state:"detached"});
@@ -402,7 +403,7 @@ try {
     await clearSelection(escort);
     for (const id of cards) await selectCard(escort, id);
     if (kind === "give") await escort.emulateMedia({ reducedMotion: "no-preference" });
-    await readyActionButton(escort, kind).click();
+    await playReadyAction(escort, kind);
   };
   for (const place of ["palace","well","courtyard","gate","battlefield","cithaeron",
     "cithaeron-shrine","seven-gates","cadmea-street","oedipus-court"]) {
