@@ -1,0 +1,130 @@
+"""Stable Greek Drama appearance data, keyed by story ID rather than display text."""
+
+import csv
+from hashlib import sha256
+from pathlib import Path
+
+# The same person can be encountered in separate stories. Their game records
+# remain distinct. Share the appearance by matching the pack's biographies.
+IDENTITIES = {
+    "greek-colonus-theseus": "greek-theseus",
+    "greek-story-euripides-hippolytus-second": "greek-theseus",
+    "greek-story-euripides-trojan-women-first": "greek-story-euripides-andromache-first",
+    "greek-story-euripides-iphigenia-at-aulis-first": "greek-story-aeschylus-agamemnon-first",
+}
+
+SKIN = {
+    "tawny": "ca8654",
+    "olive": "dfa06c",
+    "bronze": "ac663c",
+    "fair": "eab583",
+    "tan": "d68c5b",
+    "dark": "88462b",
+    "cool": "ae816e",
+    "ghost": "8aaeba",
+}
+DYE = {
+    "ebony": "221d23",
+    "dark": "382528",
+    "ash": "68584e",
+    "silver": "b6aa95",
+    "ivory": "ece0c6",
+    "chestnut": "623821",
+    "honey": "c58a45",
+    "copper": "954521",
+    "ghost": "3b556b",
+    "teal": "1f4245",
+}
+WOOL = {
+    "ochre": "aa642d",
+    "cream": "e6c796",
+    "slate": "50617a",
+    "olive": "766431",
+    "rust": "a43d26",
+    "linen": "efdbb4",
+    "oxblood": "722329",
+    "ivory": "f6e8cc",
+    "iris": "746a90",
+    "black": "27212a",
+    "tyrian": "66264d",
+    "lapis": "264e8a",
+    "moss": "3e673c",
+    "umber": "634334",
+    "scarlet": "bf2a21",
+    "brown": "72503b",
+    "sea": "225759",
+    "navy": "202f50",
+    "terracotta": "b65b3c",
+    "plum": "4b3645",
+    "sand": "c3a07a",
+    "mist": "778da2",
+    "smoke": "515e72",
+    "turquoise": "197e78",
+    "saffron": "d98e25",
+    "crimson": "8a232f",
+    "gold": "c38c3b",
+    "red": "a33335",
+}
+
+
+def _appearance(row):
+    actor = row["actor"]
+    seed = sha256(("greek-1/" + actor).encode()).digest()
+    age, cut = row["age"], row["cut"]
+    build = int(row["build"]) * 0.01
+    details = row["details"].split()
+    width = 1 + (build - 1) * 0.57 + (seed[0] / 255 - 0.5) * 0.1
+    jaw = 1 + (build - 1) * 0.95 + (seed[1] / 255 - 0.5) * 0.14
+    length, lid = {
+        "young": (0.94, 0.98),
+        "adult": (1, 0.89),
+        "mature": (1.04, 0.77),
+        "old": (1.07, 0.66),
+    }[age]
+    eyes = ("55331d", "46231b", "5b4730", "70482a", "43605d", "633e2d")[seed[2] % 6]
+    if "clouded" in details or "shade" in details:
+        eyes = "adcdd5"
+    trim = (
+        "e5b657" if {"diadem", "crest", "crown", "laurel"} & set(details) else "bd894e"
+    )
+    if "shade" in details:
+        trim = "a0c1d6"
+    face = [
+        width,
+        length + seed[3] / 2800 - 0.05,
+        jaw,
+        0.93 + seed[4] / 1300,
+        seed[5] / 680 - 0.19,
+    ]
+    return {
+        "greek": True,
+        "age": age,
+        "build": round(build, 2),
+        "face": [round(n, 3) for n in face],
+        "lid": lid,
+        "eyes": eyes,
+        "hair": row["hair"],
+        "hairColor": DYE[row["dye"]],
+        "hairVariant": seed[6] % 4,
+        "skin": SKIN[row["skin"]],
+        "cut": cut,
+        "trim": trim,
+        "cloth": WOOL[row["cloth"]],
+        "lining": WOOL[row["under"]],
+        "shirt": WOOL[row["under"]],
+        "trousers": "7c4f34",
+        "details": details,
+    }
+
+
+def greek_cast(avatars):
+    """Return independent recipe objects even for repeated dramatic roles."""
+    with (
+        Path(__file__)
+        .with_name("greek_looks.csv")
+        .open(encoding="utf8", newline="") as source
+    ):
+        looks = {row["actor"]: row for row in csv.DictReader(source)}
+    return {
+        actor: _appearance(looks[IDENTITIES.get(actor, actor)]) for actor in avatars
+    }
