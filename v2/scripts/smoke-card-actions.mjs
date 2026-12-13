@@ -9,6 +9,7 @@ import {
   selectCard as selectDesktopCard,
   revealCard,
   readyActionButton,
+  smokeWidths,
   tapCard,
 } from "./card-browser-helpers.mjs";
 
@@ -98,13 +99,15 @@ async function measureHand(page, selector) {
 }
 
 try {
-  for (const [width, height] of [
+  const viewports = new Map([
     [1440, 900],
     [390, 844],
     [360, 740],
     [320, 568],
     [667, 375],
-  ]) {
+  ]);
+  for (const width of smokeWidths([...viewports.keys()])) {
+    const height = viewports.get(width);
     const page = await browser.newPage({
       viewport: { width, height },
       reducedMotion: width === 320 ? "reduce" : "no-preference",

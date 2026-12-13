@@ -13,7 +13,7 @@ import { greekErrands } from "../../test/helpers/greek-opening.mjs";
 import { profiles } from "../card-game/memory.mjs";
 import {
   clearSelection,
-  readyActionButton,
+  playReadyAction,
   revealCard,
   selectCard,
   smokeWidths,
@@ -242,12 +242,12 @@ try {
       await clearSelection(page);
       await selectCard(page, "greek-guard");
       if (await page.locator('#card-actions [data-action="meet"]').count()) {
-        await readyActionButton(page, "meet").click();
+        await playReadyAction(page, "meet");
         await ready();
         await page.keyboard.press("Escape");
         await selectCard(page, "greek-guard");
       }
-      await readyActionButton(page, "talk").click();
+      await playReadyAction(page, "talk");
       await ready();
       await page.keyboard.press("Escape");
       await selectCard(page, FIELD);
@@ -261,9 +261,7 @@ try {
       await page.keyboard.press("Escape");
       await chooseWrit();
       await selectCard(page, "greek-guard");
-      const give = readyActionButton(page, "give");
-      await give.waitFor();
-      await give.click();
+      await playReadyAction(page, "give");
       assert.equal(
         (await state()).items["greek-creon-writ"].holder,
         "greek-guard",
@@ -274,7 +272,7 @@ try {
         await boxed();
         await clearSelection(page);
         await selectCard(page, "vale");
-        await readyActionButton(page, "wait").click();
+        await playReadyAction(page, "wait");
         await ready();
         await page.keyboard.press("Escape");
       }
