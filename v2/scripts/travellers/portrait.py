@@ -1,10 +1,9 @@
 from math import cos, pi, sin
 
-import numpy as np
-
 import greek_hair
 import greek_headwear
 import hair_shapes
+import numpy as np
 from face_shapes import bell, sculptor
 from geometry import local, rgb, rot, unit, world
 from hair_flow import BRAID_STRANDS, TAIL_LOCKS
@@ -14,22 +13,18 @@ def age_factor(recipe):
     return {"old": 1.0, "mature": 0.5}.get(recipe.get("age"), 0)
 
 
-def face_warp(recipe):
+def base_warp(recipe):
     if recipe.get("version") == 3:
-        shape = sculptor(recipe)
-        return lambda q, ids=None: shape(q)
+        return sculptor(recipe)
     width, length, jaw, smile, tilt = recipe["face"]
 
-    age = age_factor(recipe)
-    cyclops = "cyclops" in recipe["details"]
-
-    def warp(q, ids=None):
+    def warp(q):
         x, y, z = q.T
         front = np.clip((z - 2) * 0.26, 0, 1)
         cheek = bell(y + 5.6, 3.8)
         eye = bell(y - 0.1, 1.7) * front
         mouth = bell(y + 5.55, 1.15) * front * bell(x, 3.3)
-        result = np.column_stack(
+        return np.column_stack(
             [
                 x * width * (1 + (jaw - 1) * cheek + (smile - 1) * mouth),
                 y * length
@@ -42,7 +37,21 @@ def face_warp(recipe):
             ]
         )
 
+    return warp
+
+
+def face_warp(recipe):
+    base = base_warp(recipe)
+    age = age_factor(recipe)
+    cyclops = "cyclops" in recipe.get("details", ())
+
+    def warp(q, ids=None):
+        result = base(q)
+        x, y, z = q.T
         if age:
+            front = np.clip((z - 2) * 0.26, 0, 1)
+            cheek = bell(y + 5.6, 3.8)
+            eye = bell(y - 0.1, 1.7) * front
             # Deeper nasion and cheek hollows follow the expression targets.
             result[:, 1] -= age * (0.33 * cheek + 0.21 * eye)
             result[:, 2] += (

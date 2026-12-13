@@ -43,7 +43,7 @@ export function player(gl, actor, buffer) {
       : handsFree
         ? "Ground Idle"
         : "Pond Idle";
-    let t = time + (lamp ? 0 : seed);
+    let t = time + (lamp || (ensemble && !moving) ? 0 : seed);
     if (action && lamp) {
       const down = model.clips.get("Set Down").duration;
       name = action.time < down ? "Set Down" : "Pick Up";

@@ -1,3 +1,4 @@
+import { deflateSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { it, expect } from "vitest";
@@ -111,4 +112,12 @@ it("skips cancelled loads, retries a missing bank and rejects corrupt parts", as
   expect(() => assembleModel(new Uint8Array(4), new Uint8Array(8), 1)).toThrow(
     "Unknown Greek mesh format",
   );
+});
+
+it("rejects a larger library from another release before assembling a model", async () => {
+  const wrong = deflateSync(new Uint8Array(cast.sizes.shared + 4));
+  const get = greekModels(async (file) =>
+    file.endsWith("shared.bin") ? new Response(wrong) : fileResponse(file),
+  );
+  await expect(get(first)).rejects.toThrow("Greek cast version mismatch");
 });

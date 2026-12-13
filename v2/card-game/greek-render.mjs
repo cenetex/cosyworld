@@ -29,7 +29,7 @@ export function createGreekRenderer(stage, reduced) {
     gl.uniform3f(u.lamp, 0, 1, 1);
     gl.uniform1f(u.lit, 0);
     gl.uniform1f(u.anime, 1);
-    gl.uniform1f(u.dusk, 0.18);
+
     ready = true;
   }
   setup();
@@ -55,8 +55,15 @@ export function createGreekRenderer(stage, reduced) {
     setup();
     show(latest);
   });
+  const settings = document.getElementById("settings-screen");
+  if (settings) {
+    new MutationObserver(tick).observe(settings, {
+      attributes: true,
+      attributeFilter: ["open"],
+    });
+  }
   function tick() {
-    if (!frame && ready && active.size && !document.hidden)
+    if (!settings?.open && !frame && ready && active.size && !document.hidden)
       frame = requestAnimationFrame(draw);
   }
   function valid({ figure, actor, image }) {
@@ -74,7 +81,7 @@ export function createGreekRenderer(stage, reduced) {
   }
   function draw(now) {
     frame = 0;
-    if (document.hidden || !ready) return;
+    if (settings?.open || document.hidden || !ready) return;
     if (last && now - last < 1000 / 24 && !reduced.matches) {
       tick();
       return;
@@ -82,6 +89,7 @@ export function createGreekRenderer(stage, reduced) {
     const dt =
       last && now - last < 300 && !reduced.matches ? (now - last) / 1000 : 0;
     last = now;
+    gl.uniform1f(u.dusk, stage.dataset.timeOfDay === "night" ? 0.83 : 0.18);
     for (const [figure, slot] of active) {
       if (!valid(slot)) {
         remove(figure);
@@ -94,7 +102,7 @@ export function createGreekRenderer(stage, reduced) {
         const detail = speaking || actor.depth === "foreground";
         slot.time += dt;
         const moving = !reduced.matches;
-        const angle = actor.facing === "right" ? 0.53 : -0.53;
+        const angle = actor.facing === "right" ? 0.16 : -1.14;
         const walk = moving && actor.pose === "walk" && slot.time < 0.89;
         const { offset, model } = actor3d.pose({
           time: slot.time,
@@ -162,12 +170,17 @@ export function createGreekRenderer(stage, reduced) {
       if (!entries.some((e) => e.figure === figure)) remove(figure);
     for (const entry of entries) {
       const slot = active.get(entry.figure);
-      if (slot) {
+      if (
+        slot &&
+        slot.actor.id === entry.actor.id &&
+        slot.image === entry.image
+      ) {
         if (slot.actor.pose !== entry.actor.pose && entry.actor.pose === "walk")
           slot.time = 0;
         slot.actor = entry.actor;
         continue;
       }
+      if (slot) remove(entry.figure);
       const canvas = document.createElement("canvas");
       canvas.className = "greek-model";
       canvas.width = width;

@@ -131,15 +131,41 @@ def satyr_legs(trim, skin):
         trim.cord([knee, [knee[0], 85, 0]], [6.8, 8], skin, thigh, 12)
 
 
-def arms(trim, skin, build, gold):
+def arms(trim, skin, build, gold, recipe):
     """Fit the exposed upper arms between the neck and existing animated hands."""
+    seams = {}
     for side, shoulder, elbow, wrist in [
         ("R", [-19.7, 137.1, 0], [-24, 114.6, 3.1], [-18.7, 102.6, 11.2]),
         ("L", [7.7, 140.9, 0], [16, 118.6, 4.4], [36.5, 123, 24.3]),
     ]:
         upper = "UpperArm." + side
         s, e, w = map(np.asarray, (shoulder, elbow, wrist))
-        trim.bead(s, [6.4 * build, 6.6, 6.1 * build], skin, upper, 12)
+        cloth = (
+            recipe["shirt"]
+            if side == "R" and recipe["cut"] == "himation"
+            else recipe["cloth"]
+        )
+        seams[len(trim.parts)] = 0.69
+        trim.lathe(
+            [
+                (-6.7, 7.14 * build, 7.0 * build, 1.0),
+                (-5.7, 7.24 * build, 7.1 * build, 0.8),
+                (-2, 7.32 * build, 7.2 * build, 0.4),
+                (1, 7.10 * build, 7.02 * build, 0),
+                (4, 6.35 * build, 6.1 * build, 0),
+                (6.25, 4.5 * build, 4.42 * build, 0),
+                (7.16, 2.4 * build, 2.5 * build, 0),
+                (7.63, 0.01, 0.01, 0),
+            ],
+            cloth,
+            upper,
+            24,
+            s,
+            0.024,
+        )
+        trim.loop(
+            s + [0, -6, 0.95], [7.12 * build, 7.24 * build], 0.49, gold, upper, 1, 24, 6
+        )
         trim.cord(
             [s, (s + e) * 0.5, e], np.array([5.9, 5.35, 4.15]) * build, skin, upper, 12
         )
@@ -160,7 +186,8 @@ def arms(trim, skin, build, gold):
             forearm,
             14,
         )
-        trim.bead(w, [3.27] * 3, skin, "Hand." + side, 12)
+        trim.bead(w, [3.31] * 3, skin, "Hand." + side, 12)
+    return seams
 
 
 def panel(trim, points, dye, bone, closed=False):
@@ -309,7 +336,7 @@ def dress(body, metal, trim, recipe):
     hand = body.section("hands")
     x, y, _ = body.p[hand].T
     body.keep[hand] &= (x > 0.314) | ((x < 0) & (y < 1.032))
-    arms(trim, skin, width, gold)
+    sleeves = arms(trim, skin, width, gold, recipe)
     if "satyr" in recipe["details"]:
         satyr_legs(trim, skin)
     else:
@@ -356,6 +383,7 @@ def dress(body, metal, trim, recipe):
         colors[1] = rgb(gold)
         panel(trim, np.stack([x, y, z], axis=-1), colors, "Chest")
     woven = {i: 0.69 for i in range(start, len(trim.parts))}
+    woven.update(sleeves)
     # A fitted girdle covers the seam where the skirt follows the stride.
     trim.lathe(
         [
@@ -399,8 +427,8 @@ def dress(body, metal, trim, recipe):
     if wrapped:
         pin(trim, 8.5, 144, gold, 10.6)
     else:
-        pin(trim, -19, 141, gold)
-        pin(trim, 7, 144, gold)
+        pin(trim, -19, 141, gold, 9.8)
+        pin(trim, 7, 144, gold, 10.9)
     hem = {
         i: 0.62 for i in range(start, len(trim.parts)) if trim.parts[i][4] == "Drape"
     }

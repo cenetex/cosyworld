@@ -66,6 +66,8 @@ export function greekModels(
       while (true) {
         const { value, done } = await reader.read();
         if (done) break;
+        if (value.length > length - index)
+          throw Error("Greek cast version mismatch");
         data.set(value, index);
         index += value.length;
       }

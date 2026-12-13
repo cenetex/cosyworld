@@ -131,6 +131,11 @@ function studio(cast, load, greek) {
         : narrow
           ? get("h2").getBoundingClientRect().bottom / innerHeight + 0.035
           : 0.065;
+    if (!narrow && people.length === 1 && style !== "compare")
+      top = Math.max(
+        top,
+        (get("aside").getBoundingClientRect().bottom + 7) / innerHeight,
+      );
     if (people.length > 1 && greek)
       top = Math.max(
         top,
@@ -296,10 +301,14 @@ function studio(cast, load, greek) {
       const nav = get("nav");
       const select = document.createElement("select");
       select.setAttribute("aria-label", "Greek role");
+      const seen = new Set();
+      const repeats = new Set();
+      for (const { name } of roster) {
+        if (seen.has(name)) repeats.add(name);
+        seen.add(name);
+      }
       for (const a of roster) {
-        const repeat = roster.some(
-          (other) => other !== a && other.name === a.name,
-        );
+        const repeat = repeats.has(a.name);
         select.add(
           new Option(repeat ? a.name + " · " + a.title : a.name, a.id),
         );

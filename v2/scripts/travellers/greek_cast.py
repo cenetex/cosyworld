@@ -4,6 +4,8 @@ import csv
 from hashlib import sha256
 from pathlib import Path
 
+from face_shapes import features
+
 # The same person can be encountered in separate stories. Their game records
 # remain distinct. Share the appearance by matching the pack's biographies.
 IDENTITIES = {
@@ -96,12 +98,24 @@ def _appearance(row):
         0.93 + seed[4] / 1300,
         seed[5] / 680 - 0.19,
     ]
+
+    def pick(slot, values):
+        key = sha256(seed + slot.encode()).digest()
+        return values[int.from_bytes(key[:4], "big") % len(values)]
+
+    shape = features(pick)
+    scale = (0.52, 0.32, 0.65, 0.76, 0.80)
+    shape["face"] = [
+        round(a + (b - a) * blend, 3)
+        for a, b, blend in zip(face, shape["face"], scale, strict=True)
+    ]
+    shape["lid"] = round(lid * (0.24 + 0.76 * shape["lid"]), 3)
     return {
+        **shape,
+        "version": 3,
         "greek": True,
         "age": age,
         "build": round(build, 2),
-        "face": [round(n, 3) for n in face],
-        "lid": lid,
         "eyes": eyes,
         "hair": row["hair"],
         "hairColor": DYE[row["dye"]],
