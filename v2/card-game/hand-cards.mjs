@@ -90,6 +90,7 @@ import {
 } from "./scene.mjs";
 import { revealedCover } from "./stage-reveal.mjs";
 import { renderWeather } from "./weather-view.mjs";
+import { restPlace } from "./world/wild-sanctuaries.mjs";
 
 export const CARD_BACK = "./assets/card-back.webp";
 const UNKNOWN_SIGHT = { path: "Unknown path", person: "Unknown person", item: "Unknown item" };
@@ -513,6 +514,7 @@ export function createHandCards({
         img.style.objectPosition = `${focus.x ?? 50}% ${focus.y ?? 50}%`;
       graphic.dataset.timeOfDay = sceneLightPhase(id, world.turn);
       renderWeather(graphic, locationWeather(world, id));
+      if (restPlace(world, currentActor(world), id)) el.dataset.sanctuary = "true";
       el.dataset.locationVariant = locationVariant(world, id);
       const src = locationOverlay(world, id);
       if (src) {
