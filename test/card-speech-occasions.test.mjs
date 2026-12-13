@@ -25,7 +25,8 @@ const act = (s, kind, target) =>
 const occasions = (s) => speechOccasions(s, dialogueCast(s));
 const meeting = () => {
   const s = createWorld();
-  s.actors.moth.place = "station";
+  // Behind the station: the station is a sanctuary, where no one attacks.
+  s.actors.vale.place = s.actors.moth.place = "behind-station";
   s.actors.keeper.place = "pond";
   Object.assign(s.actors.wittgenstein, { place: "pond", want: null, metTurn: 0 });
   s.actors.baudrillard.want = null;

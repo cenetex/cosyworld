@@ -290,6 +290,7 @@ export {
   liveItemLevel,
 } from "./world/gems.mjs";
 export { rollDepthLoot } from "./world/loot.mjs";
+export { restPlace } from "./world/wild-sanctuaries.mjs";
 export { scatterWildernessLoot } from "./world/wilderness.mjs";
 export { hasResidentTrust } from "./world/assist-offers.mjs";
 export { assistOffers, assistOffer, levelQuest } from "./world/level-quest.mjs";

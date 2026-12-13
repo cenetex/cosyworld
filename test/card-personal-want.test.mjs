@@ -169,6 +169,11 @@ describe("the personal card", () => {
 
   it("keeps a stranded traveler blocked and lets a traveler at home rest", () => {
     const s = createWorld({ seed: 7 });
+    // The Empty station is a sanctuary: Vale can rest at the start.
+    expect(personalWant(s, "vale", [])).toMatchObject({ rest: true, source: "station" });
+    // Behind it, knowing no sanctuary and with the attic dark, Vale is stranded.
+    s.actors.vale.place = "behind-station";
+    s.actors.vale.visited = ["behind-station"];
     expect(personalWant(s, "vale", [])).toBeNull();
     s.actors.vale.place = "attic";
     expect(personalWant(s, "vale", [])).toMatchObject({ rest: true, source: "attic" });

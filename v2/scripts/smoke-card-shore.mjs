@@ -312,10 +312,13 @@ try {
   const harbor = createLandingWorld(packDefinition("greek-drama"),17);
   const coast = await scene(harbor,[...availableCards(harbor),"greek-courtyard"]);
   await coast.emulateMedia({reducedMotion:"no-preference"});
+  await coast.addInitScript(() => localStorage.setItem("cosyworld.greek-stage", "3d"));
   await coast.goto(url + "&shore=3d");
   await coast.locator('[data-shore-model="vale"]').waitFor();
   const shore = coast.locator('#shore-canvas[data-terrain="theban-coast"]');
   await shore.waitFor();
+  await coast.locator("[data-shore-extra] .greek-model").first().waitFor();
+  assert.equal(await coast.locator("[data-shore-model] .greek-model:visible").count(), 0);
   await revealOpening(coast);
   assert.equal(await coast.locator("#cast [data-shore-extra]").count(),2);
   assert.equal(await coast.evaluate(()=>performance.getEntriesByType("resource").some(r=>r.name.endsWith("/shore-forest.mjs"))),false);

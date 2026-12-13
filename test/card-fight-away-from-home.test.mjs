@@ -53,7 +53,8 @@ describe("a player's avatar can be fought anywhere but its home", () => {
   });
   it("has the away avatar fight back by the resident rules until one yields", () => {
     let world = fresh();
-    world.actors.mara.place = "station";
+    // Behind the station: the station is a sanctuary, where no one attacks.
+    for (const id of ["keeper", "mara"]) world.actors[id].place = "behind-station";
     world.items.cloth.holder = "mara";
     wantsCloth(world);
     for (let i = 0; i < 20 && !(plays(world, "keeper", "threaten").length && !world.standoffs.length); i++)
@@ -62,7 +63,7 @@ describe("a player's avatar can be fought anywhere but its home", () => {
     expect(plays(world, "mara", "attack").length).toBeGreaterThan(0);
     expect(world.standoffs).toEqual([]);
     expect(world.items.cloth.holder).not.toBe("mara");
-    expect(world.actors.mara.place).not.toBe("station");
+    expect(world.actors.mara.place).not.toBe("behind-station");
   });
   it("offers no standoff with an unclaimed avatar at its own home", () => {
     const world = fresh();

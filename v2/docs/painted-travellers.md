@@ -1,0 +1,33 @@
+# Painted travellers
+
+Open `/card-game/black-pond/travellers.html` to see the eight existing travellers. The studio starts with a painted portrait. Choose **Compare** to see the same performance under both treatments. Drag horizontally to turn or vertically to tilt. The arrow keys also work after focusing the canvas. Home resets the view. **Direct** controls expression, moonlight, motion and cloth. The Black Pond game scene keeps its previous lighting.
+
+## Making a turn read
+
+The portrait in the rest mesh already has pitch and yaw relative to the Head bone. The axes in `face-view.mjs` match `v2/scripts/travellers/geometry.py`. We transform the viewing direction through the stage turn, projection shear and posed head. This works during a blink or a head turn even when the camera holds still.
+
+Every traveller keeps the first 4,491 vertices of the body for the portrait. This includes the chin, face paint and lids outside the sparse expression targets. The same continuous field moves the face, lash and lip vertices after expression blending. In portrait centimetres, positive local x in the reflected field points to the near cheek. The mouth moves toward that cheek as the nose hides the far side. The far eye recedes while the near aperture remains readable. Two deformed surface tangents give a corrected normal. At the back the correction fades away. A change to the source topology needs new panel boundaries, axes and rig tests.
+
+In the close view the frame compensates for the rest head's lean so the face stays centered as the stage turns. The greeting samples its arm and head accents at 12 Hz when holds are enabled. Walking, the camera, planted feet and Lamp contacts continue to use continuous time. Compare mode uses one clock and advances cloth and springs once. The second pass has zero elapsed time.
+
+## Painting the material
+
+`paint.mjs` assigns portrait panel IDs only on the skinned body. A shared noise tile supplies a broad wash and finer strokes with mip filtering. The strokes use rest coordinates recorded before animation. The shader samples these coordinates before material branches so a smile or a changing silhouette keeps stable texture derivatives.
+
+The skin uses the baked blush, a curved fringe shadow, a warm profile edge and small shapes beneath the nose and lower lip. Eyes and lips preserve their authored value gradients. A broken ribbon crosses several locks and follows the groom. A dark mass unifies the tips. Cool coat shadows separate the fabric from its warm lining. A sloping shadow joins the neck and jaw.
+
+## Generating a cast locally
+
+Run `python3 v2/scripts/travellers/studio.py` with NumPy installed and open the printed loopback URL. Choose **Residents** for the study pairs. In **Direct**, enter an ID from 0 to 9999 and choose **Open eight from this ID**. Each strip wraps at 9999. The server generates requested GLBs and caches eight. The public game server has no generation endpoint.
+
+To save one model, run `python3 v2/scripts/travellers/residents.py shore guest-242 --version 3 --output /tmp/travellers`. The generator defaults to v2 for compatibility. Version 3 independently selects head family, jaw, eyes, spacing, brow, nose and mouth. Keep the identity, pack and generator version together. The WebGL paint and camera correction live in the renderer. Exported GLBs carry the base model and clips.
+
+Run `python3 -B -m unittest discover -s v2/scripts/travellers`, `npx vitest run test/black-pond*.test.mjs test/card-assets.test.mjs` and `node v2/scripts/smoke-traveller-studio.mjs` for the integration checks. `audit_faces.py` compares neutral landmark projections in three views. Use it to find neighbours for visual review. It does not measure recognition by people.
+
+## Ink, eyes and silhouette
+
+The second pass uses local coordinates for each eye, lash, brow, mouth and lip region. `portrait-ink.mjs` fits those coordinates to the actor's rest shape. The first body primitive stores two coordinates and a region ID as three unsigned bytes per vertex. The left pupil has one extra triangle, so its end and the landmarks beyond it shift by three vertices. The panel tests check every triangle of every named head.
+
+The near eye opens into a turn and tapers at the lash corners. Jaw taper follows face width. The animated mouth seam at vertices 2503–2505 determines how far to round a pointed smile. Hair gets a shared dark base, broken highlights over several locks and a hue adjustment for pale and copper hair. The brush follows the existing strand directions. Test the highlight response with `node v2/scripts/smoke-traveller-hair.mjs`.
+
+For art review, compare both profiles under daylight and moonlight, then test a front-facing wink. In the local generator, look at a full smile on 8638 and 8599. Those two residents have strongly bowed lip shapes. Check 242 and 3001 for a more gradual curve.

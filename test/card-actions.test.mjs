@@ -42,6 +42,8 @@ function primary(world, cards) {
 describe("named card actions", () => {
   it("offers one explicit follow-up on the refused item, leaving Talk on its owner", () => {
     let world = meeting();
+    // Behind the station: the station is a sanctuary, where no one attacks.
+    world.actors.vale.place = world.actors.moth.place = "behind-station";
     world.items.bell.holder = "moth";
     const before = encodeSave(world);
     expect(kinds(world, ["moth"])).toEqual(["talk"]);

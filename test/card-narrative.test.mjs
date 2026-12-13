@@ -1021,7 +1021,8 @@ describe("witnessed departures and conversation continuity", () => {
   });
   it("includes a retreating opponent's answer with the witnessed result", () => {
     let world = createWorld();
-    world.actors.moth.place = "station";
+    // Behind the station: the station is a sanctuary, where no one attacks.
+    world.actors.vale.place = world.actors.moth.place = "behind-station";
     world.items.lamp.holder = "moth";
     // Vale outranks Pip, so Pip braces rather than answering with words,
     // which would end the standoff.
@@ -1036,11 +1037,11 @@ describe("witnessed departures and conversation continuity", () => {
     expect(context.speakers).toContain("moth");
     expect(context.action).toContain("retreats");
     const destination = world.actors.moth.place;
-    expect(destination).not.toBe("station");
+    expect(destination).not.toBe("behind-station");
     const next = applyGeneratedText(world, context, response(context));
     expect(
       next.log.findLast((e) => e.generated && e.actorId === "moth"),
-    ).toMatchObject({ arrivalFrom: "station", locationId: destination });
+    ).toMatchObject({ arrivalFrom: "behind-station", locationId: destination });
   });
   it("validates saved movement captions and preserves old generated lines", () => {
     const world = createWorld(),

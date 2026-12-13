@@ -3,7 +3,7 @@ import { DAYLIGHT_TURNS } from "../v2/card-game/level-tiers.mjs";
 import { createWorld, decodeSave, encodeSave, legalActions, play, validateWorld } from "../v2/card-game/world.mjs";
 import { placeLightSource, pathIsLit } from "../v2/card-game/world/trail-light.mjs";
 import { expeditionLightRoutes, wildernessScenery } from "../v2/card-game/world/wilderness.mjs";
-import { isWildSanctuary, placeSanctuaries } from "../v2/card-game/world/wild-sanctuaries.mjs";
+import { isWildSanctuary, placeSanctuaries, restPlace } from "../v2/card-game/world/wild-sanctuaries.mjs";
 
 const entrance = "forest-trail";
 const fern = "wilderness-ferns-hollow";
@@ -102,5 +102,14 @@ describe("wilderness sanctuaries", () => {
     const world = onTrail(2);
     world.wilderness.foundSanctuaries = ["wilderness-mossy-crossroads"];
     expect(() => validateWorld(world)).toThrow();
+  });
+  it("marks a place as a rest only at a sanctuary, the avatar's home or a found shrine", () => {
+    const world = onTrail(3);
+    expect(restPlace(world, "vale", "attic")).toBe(true);
+    expect(restPlace(world, "vale", "forest-cottage")).toBe(true);
+    expect(restPlace(world, "vale", "behind-station")).toBe(false);
+    expect(restPlace(world, "vale", fern)).toBe(false);
+    world.wilderness.foundSanctuaries = [fern];
+    expect(restPlace(world, "vale", fern)).toBe(true);
   });
 });

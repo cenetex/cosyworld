@@ -70,6 +70,9 @@
   & .portrait-body::after {
     display: none;
   }
+  & .greek-model {
+    display: none;
+  }
   & canvas[data-shore-actor] {
     visibility: inherit;
   }

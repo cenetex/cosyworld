@@ -314,14 +314,17 @@ export function createShoreView({
         : action?.kind === "accompany"
           ? action.destination
           : null;
-    const outgoing = sceneLink(id, target);
+    const canWalk = state?.actors.some(
+      (actor) => actor.id === traveler && actor.figure.dataset.shoreModel === traveler,
+    );
+    const outgoing = canWalk && sceneLink(id, target);
     if (outgoing) stage.dataset.shoreTarget = target;
     else delete stage.dataset.shoreTarget;
     const preview = outgoing ? (outgoing.reverse ? -1 : 1) : 0;
     const moved = state && state.id !== id;
     if (!state || moved || state.reduced !== reducedMotion.matches) {
       start = 0;
-      const link = moved && sceneLink(state.id, id);
+      const link = moved && canWalk && sceneLink(state.id, id);
       walk =
         link && !reducedMotion.matches && !stage.hasAttribute("data-combat")
           ? { ...link, from: new Set(state.actors.map(({ id }) => id)) }

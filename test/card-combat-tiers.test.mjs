@@ -64,7 +64,8 @@ describe("strike strength by level tier", () => {
   it("records the rolled damage, and a Brace never takes it below one", () => {
     for (let seed = 1; seed <= 40; seed++) {
       let s = createWorld({ seed });
-      s.actors.moth.place = "station";
+      // Behind the station: the station is a sanctuary, where no one attacks.
+      s.actors.vale.place = s.actors.moth.place = "behind-station";
       s.actors.moth.want = null;
       s.actors.moth.metTurn = 0;
       s.items.lamp.holder = "moth";
@@ -91,7 +92,7 @@ describe("strike strength by level tier", () => {
     for (let seed = 1; seed <= 12; seed++) {
       const save = encodeSave(createWorld());
       let world = dispatchShared({ op: "create", save, seed }).world;
-      world.actors.moth.place = world.actors.vale.place;
+      world.actors.moth.place = world.actors.vale.place = "behind-station";
       world.items.lamp.holder = "moth";
       world.actors.moth.want = null;
       world.actors.moth.metTurn = 0;

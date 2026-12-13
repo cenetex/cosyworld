@@ -1,6 +1,7 @@
 import coreLocations from "./assets/staging/core.json" with { type: "json" };
 import greekLocations from "./assets/staging/greek.json" with { type: "json" };
 import worldLocations from "./assets/staging/worlds.json" with { type: "json" };
+import { greekStage } from "./greek-stage.mjs";
 import { transformPortrait } from "./card-level-up.mjs";
 import { renderStandingResolve } from "./combat-view.mjs";
 import { renderCoordinateReadout } from "./coordinate-view.mjs";
@@ -74,6 +75,7 @@ export function createStageView({
     stage, cast, backdrop, reducedMotion, cardIsCovered, cardIsClosed, getSelected,
   });
   const gestures = createStageGestures(cast, reducedMotion, cardIsClosed);
+  const showGreekCast = greekStage(stage, reducedMotion);
   let renderedCast = "";
   const shownStageLevels = new Map();
   const showPreferredLocations = createPreferredLocationsView(
@@ -300,6 +302,7 @@ export function createStageView({
       );
       for (const figure of removed) leaveFigure(figure, true);
     }
+    const models = [];
     staging.actors.forEach((actor, index) => {
       const { id } = actor;
       const sleeping = actor.pose === "sleep";
@@ -370,6 +373,17 @@ export function createStageView({
       }
       // Everyone sees the same saved prop; target selection is presentation.
       const held = heldItem(world, id);
+      if (scene.locationId.startsWith("greek-") && !cardIsCovered(id)) {
+        models.push({
+          actor, image, figure,
+          state: {
+            drawn: Boolean(drawn),
+            held: Boolean(held),
+            shade: Boolean(image.dataset.shade),
+            combat: guardingHere || Boolean(figure.dataset.combatArt),
+          },
+        });
+      }
       renderHeldItem(
         figure,
         actor,
@@ -444,6 +458,12 @@ export function createStageView({
         });
       }
     });
+    showGreekCast(models, {
+      locationId: scene.locationId,
+      obscured: blind || dreamReader || sleepLight.hold || cardIsCovered(scene.locationId) ||
+        trailDarkness > 0 || stage.dataset.combat === "true",
+      reviewing,
+    });
     showPreferredLocations(
       staging.actors,
       stageOf(world, placeHere()).focus,
@@ -496,6 +516,7 @@ export function createStageView({
     dropFigure,
     renderStageScene,
     clearRenderedCast() {
+      showGreekCast([], {});
       renderedCast = "";
     },
     clearShownStageLevels() {

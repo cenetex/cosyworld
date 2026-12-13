@@ -26,11 +26,18 @@ import { bowPortraitAssets } from "./bow-art.mjs";
 import { pipFrameAssets } from "./pip-paperdoll.mjs";
 import { CHIME_FILES } from "./card-sfx.mjs";
 
+import greekCast from "./assets/greek-stage/cast.json" with { type: "json" };
+
 const files = [
+  "greek-stage.mjs", "greek-stage-policy.mjs", "greek-render.mjs", "greek-models.mjs",
+  "greek-stage.css", "assets/greek-stage/cast.json",
+  ...Object.keys(greekCast.sizes).map((name) => `assets/greek-stage/${name}.bin`),
   "black-pond/cloth.mjs", "black-pond/cloth-compute.mjs", "black-pond/weave.mjs",
   "black-pond/motion.mjs", "black-pond/secondary.mjs", "black-pond/studio-stage.mjs",
   "black-pond/clips.json", "black-pond/traveller-assets.mjs",
   "black-pond/index.html", "black-pond/pond.css", "black-pond/pond.mjs",
+  "black-pond/portrait-ink.mjs", "black-pond/hair-paint.mjs",
+  "black-pond/face-view.mjs", "black-pond/paint.mjs",
   "black-pond/light.mjs", "black-pond/route.mjs", "black-pond/sequence.mjs", "black-pond/vale.mjs",
   "assets/black-pond/cast/vale.glb",
   "assets/black-pond/cast/lamp.glb",
@@ -716,6 +723,7 @@ for (const { stage, card, phone } of Object.values(imageVariants.images))
   for (const file of [stage, card, phone])
     if (file && !files.includes(file)) files.push(file);
 const types = {
+  bin: "application/octet-stream",
   glb: "model/gltf-binary",
   html: "text/html; charset=utf-8",
   css: "text/css; charset=utf-8",

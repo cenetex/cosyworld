@@ -107,7 +107,8 @@ describe("one level quest per traveler", () => {
     };
     const open = reload(walk(reload(legacy), station));
     expect(arcanaLevel(open, "vale")).toBe(1);
-    expect(levelQuest(open)).toMatchObject({ level: 2, pendingRest: true, atGoal: false, locked: false, seals: 1 });
+    // The Empty station is itself a sanctuary, so the rest may happen here.
+    expect(levelQuest(open)).toMatchObject({ level: 2, pendingRest: true, atGoal: true, locked: false, seals: 1 });
     expect(assistOffers(open)).toEqual([]);
     const away = reload(act(open, "wait"));
     expect(arcanaLevel(away, "vale")).toBe(1);
@@ -151,9 +152,11 @@ describe("one level quest per traveler", () => {
     s.sharedVersion = 1;
     const a = s.actors.vale;
     a.levelQuest = { level: 3, since: 0, earned: [], target: "attic", pendingRest: true };
-    const camp = reload(walk(s, station));
-    expect(levelQuest(camp)).toMatchObject({ pendingRest: true, atGoal: false, root: { target: "attic" } });
-    camp.actors.vale.sleeping = { since: camp.turn, place: station, present: bodiesAt(camp, station) };
+    // Camp behind the station, which is no sanctuary.
+    const away = "behind-station";
+    const camp = reload(walk(walk(s, station), away));
+    expect(levelQuest(camp)).toMatchObject({ pendingRest: true, atGoal: false, root: { target: station } });
+    camp.actors.vale.sleeping = { since: camp.turn, place: away, present: bodiesAt(camp, away) };
     const continued = act(camp, { sleep: true });
     expect(continued.actors.vale.sleeping?.since).toBe(camp.turn);
     expect(continued.actors.vale.arcana.questCount).toBe(5);
@@ -205,7 +208,8 @@ describe("one level quest per traveler", () => {
     expect(levelQuest(open)).toMatchObject({ locked: false, seals: 20 });
     const camp = reload(act(open, "wait"));
     expect(camp.actors.vale.arcana.questCount).toBe(MAX_QUESTS - 1);
-    expect(levelQuest(camp)).toMatchObject({ pendingRest: true, atGoal: false });
+    // The Empty station is itself a sanctuary, so the rest may happen here.
+    expect(levelQuest(camp)).toMatchObject({ pendingRest: true, atGoal: true });
     camp.actors.vale.place = "attic";
     camp.actors.vale.visited.push("attic");
     const waited = act(camp, "wait");
