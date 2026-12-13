@@ -26,10 +26,14 @@ export function createGreekRenderer(stage, reduced) {
     const slot = active.get(figure);
     if (!slot) return;
     slot.request.abort();
-    slot.canvas.remove();
+    const still = figure.dataset.removing && figure.hasAttribute("data-shore-extra");
+    if (still) slot.canvas.dataset.shoreStill = "";
+    else slot.canvas.remove();
     slot.actor3d?.dispose();
-    figure.style.removeProperty("--ink-x");
-    figure.style.removeProperty("--ink-y");
+    if (!still) {
+      figure.style.removeProperty("--ink-x");
+      figure.style.removeProperty("--ink-y");
+    }
     active.delete(figure);
   };
   const clear = () => {
@@ -66,7 +70,7 @@ export function createGreekRenderer(stage, reduced) {
       !figure.dataset.combatArt &&
       figure.getAttribute("aria-hidden") !== "true" &&
       !image.dataset.shade &&
-      !stage.hasAttribute("data-sleep") &&
+      !stage.matches('[data-sleep]:not([data-shore][data-sleep="dim"], [data-shore][data-sleep="lift"])') &&
       !stage.hasAttribute("data-blind") &&
       stage.dataset.placeCovered !== "true" &&
       stage.dataset.combat !== "true"
