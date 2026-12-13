@@ -205,6 +205,24 @@ async function check(engine, url) {
     await wait('#view[data-model="mara"][data-shot="hand"]');
     assert.equal(await time(), "620");
     assert.equal(await count(), marks);
+    if (!url.startsWith("file:")) {
+      await click('[data-camera="face"]');
+      await click('[data-group="spirits"]');
+      await wait('#view[data-model="moth"][data-renderer="trace"]');
+      await click("#next");
+      await wait('#view[data-model="keeper"]');
+      await click('[data-finish="paths"]');
+      await wait('#view[data-renderer="paths"]');
+      assert(Number(await count()) > 0);
+      await click('[data-finish="drawn"]');
+      await wait('#view[data-renderer="drawn"]');
+      await click('[data-finish="trace"]');
+      await click('[data-group="void"]');
+      await page.selectOption("#actor", { label: "Claude" });
+      await wait('#view[data-model="elysium-claude"][data-renderer="trace"]');
+      await click('[data-group="pond"]');
+      await wait('#view[data-model="mara"]');
+    }
     assert.deepEqual(errors, []);
     console.log(engine.name(), "passed", url);
   } finally {

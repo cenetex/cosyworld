@@ -381,12 +381,13 @@ export function createStageView({
         actor,
         sleeping || cardIsCovered(held) ? null : held,
       );
+      const mood = drawn ? null : pipStagePose(view, actor);
       if (region && !cardIsCovered(id)) {
         const preview = figure.querySelector('.portrait-held-item[data-covered="false"]');
         models.push({
           actor, image, figure,
           state: {
-            drawn: Boolean(drawn),
+            drawn: Boolean(drawn), mood,
             held,
             prop: preview?.dataset.item,
             lit: preview?.dataset.lit === "true",
@@ -397,7 +398,7 @@ export function createStageView({
       }
       renderPipStagePose(
         figure,
-        drawn ? null : pipStagePose(view, actor),
+        mood,
         from !== undefined && !reviewing && !reducedMotion.matches,
       );
       figure.classList.toggle(

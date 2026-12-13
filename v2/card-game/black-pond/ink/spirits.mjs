@@ -192,6 +192,7 @@ export async function spirit(gl, id, buffer, bind) {
     pencil = false,
     shot = "wide",
     yaw,
+    pitch = 0,
   } = {}) {
     const close = shot === "face";
     const dir = facing === "left" || facing === -1 ? -1 : 1;
@@ -208,7 +209,7 @@ export async function spirit(gl, id, buffer, bind) {
       moving ? Number(moving) : 0.69 * voice,
       {
         Head: [
-          voice * 4 * Math.sin(time * 7),
+          pitch * 48 + voice * 4 * Math.sin(time * 7),
           0,
           voice * 2 * Math.sin(time * 3),
         ],

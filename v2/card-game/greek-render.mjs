@@ -1,10 +1,12 @@
 import { player } from "./black-pond/studio-stage.mjs";
 import { setupInk, bindInk } from "./black-pond/ink/rig.mjs";
-import { greek, pond, guest } from "./black-pond/ink/cast.mjs";
+import { collections, guest } from "./black-pond/ink/cast.mjs";
 import { voidModels, voidSeed } from "./void-models.mjs";
 import { greekModels, greekCast } from "./greek-models.mjs";
 const recipes = new Map(
-  [...pond, ...greek].map((recipe) => [recipe.id, recipe]),
+  [...collections.pond, ...collections.greek, ...collections.spirits].map(
+    (recipe) => [recipe.id, recipe],
+  ),
 );
 
 export function createGreekRenderer(stage, reduced) {
@@ -108,6 +110,12 @@ export function createGreekRenderer(stage, reduced) {
           walk: moving ? slot.time : null,
           motion: !reduced.matches,
           facing: actor.facing,
+          pitch:
+            slot.state.mood === "happy"
+              ? -0.15
+              : slot.state.mood === "sad"
+                ? 0.25
+                : 0,
           prop,
           lit,
           lamp,
@@ -189,7 +197,12 @@ export function createGreekRenderer(stage, reduced) {
     try {
       const { id } = actor;
       const seed = voidSeed(id);
-      const special = id === "moth" || id === "keeper";
+      const recipe = recipes.get(id);
+      const special = recipe?.spirit;
+      if (!recipe && seed == null) {
+        remove(figure);
+        return;
+      }
       const kind = special
         ? "spirit"
         : seed != null
@@ -202,10 +215,7 @@ export function createGreekRenderer(stage, reduced) {
           ? await loadVoid(id, request.signal)
           : kind === "greek"
             ? await load(id, request.signal)
-            : await traveller(
-                special ? "cast/" + (id === "moth" ? "pip" : "keeper") : id,
-                request.signal,
-              );
+            : await traveller(special ? "cast/" + special : id, request.signal);
       if (request.signal.aborted) return;
       if (!valid(slot)) {
         remove(figure);
@@ -216,12 +226,7 @@ export function createGreekRenderer(stage, reduced) {
         const { spirit } = await import("./black-pond/ink/spirits.mjs");
         if (request.signal.aborted) return;
         drawable = await spirit(gl, id, data, device.bind);
-      } else
-        drawable = human(
-          actor,
-          seed == null ? recipes.get(id) : guest(seed),
-          data,
-        );
+      } else drawable = human(actor, seed == null ? recipe : guest(seed), data);
       if (request.signal.aborted || !valid(slot)) {
         drawable.dispose();
         if (!request.signal.aborted) remove(figure);

@@ -30,7 +30,8 @@ const width = +(env.WIDTH || 1440),
 const out = resolve(env.OUTPUT || "output/greek-stage-" + width);
 const key = "cosyworld.reflected-shore.v1.greekstage";
 const cases = (
-  env.CASES || "pond,porch,void,harbor,gate,sleep,blind,nowebgl,missing,toggle"
+  env.CASES ||
+  "pond,dark,porch,void,harbor,gate,sleep,blind,nowebgl,missing,toggle"
 ).split(",");
 
 function voidEncounter() {
@@ -160,6 +161,7 @@ async function inspect(page, name) {
   const expected = {
     porch: ["greek-academy-socrates", "vale"],
     pond: ["moth", "keeper", "vale"],
+    dark: [],
     void: ["elysium-claude", "vale"],
     "harbor-covered": ["greek-rhapsode"],
     harbor: ["greek-shipmaster", "greek-rhapsode"],
@@ -253,7 +255,7 @@ async function inspect(page, name) {
     for (const c of models)
       if (c.avatar?.startsWith("greek-"))
         assert(expected.includes(c.avatar), name + " leaked 3D " + c.avatar);
-    if (["off", "toggle", "blind", "nowebgl"].includes(name))
+    if (["off", "toggle", "blind", "dark", "nowebgl"].includes(name))
       assert.equal(models.length, 0);
     for (const a of result.actors.filter(
       (a) =>
@@ -298,11 +300,13 @@ async function run(page, origin, mode) {
         porch: "greek-academy-porch",
         void: "elysium-void-002",
         pond: "pond",
+        dark: "pond",
       }[mode] ?? "greek-harbor";
   const world = fixture(place, {
     sleep: mode === "sleep",
     blind: mode === "blind",
   });
+  if (mode === "dark") world.items.lamp.lit = false;
   const seen = mode === "harbor" ? [ship] : [];
   let blockedLibrary = 0;
   if (mode === "missing")
@@ -439,7 +443,7 @@ async function main() {
           mode,
         );
         assert.deepEqual(errors, []);
-        if (mode === "blind" || mode === "nowebgl")
+        if (mode === "blind" || mode === "dark" || mode === "nowebgl")
           assert.deepEqual(requests, []);
         if (mode === "toggle") assert(requests.length > 0);
       } catch (e) {
