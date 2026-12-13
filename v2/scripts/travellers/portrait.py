@@ -2,17 +2,14 @@ from math import cos, pi, sin
 
 import hair_shapes
 import numpy as np
+from face_shapes import bell, sculptor
 from geometry import local, rgb, rot, unit, world
 from hair_flow import BRAID_STRANDS, TAIL_LOCKS
 
 
-def bell(x, w):
-    return np.exp(-((x / w) ** 2))
-
-
-def sculpt(body, recipe):
-    """Fit expression targets along with the face, in portrait-local centimetres."""
-    body.remove("pendant")
+def face_warp(recipe):
+    if recipe.get("version") == 3:
+        return sculptor(recipe)
     width, length, jaw, smile, tilt = recipe["face"]
 
     def warp(q):
@@ -34,6 +31,13 @@ def sculpt(body, recipe):
             ]
         )
 
+    return warp
+
+
+def sculpt(body, recipe):
+    """Fit expression targets along with the face, in portrait-local centimetres."""
+    body.remove("pendant")
+    warp = face_warp(recipe)
     face = body.section("face")
     q = local(body.p[face])
     jac = np.stack(

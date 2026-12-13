@@ -6,6 +6,7 @@ import re
 from hashlib import sha256
 from pathlib import Path
 
+from face_shapes import features
 from build import HERE, POND, compile_model
 
 # A version pins the ordered slot choices. These are compatible standing sets.
@@ -20,13 +21,13 @@ HEADPIECES = (None, None, "rosette", "straw")
 
 
 def resident(recipes, pack, actor, version=2):
-    """Version 1 ties the face and accessories to hair. Version 2 separates them."""
-    if version not in (1, 2):
+    """V1 ties faces to hair. V2 separates them. V3 adds independent facial slots."""
+    if version not in (1, 2, 3):
         raise ValueError("Unknown traveller appearance version")
 
-    def pick(slot, items):
+    def pick(slot, items, source=min(version, 2)):
         key = json.dumps(
-            [f"traveller-{version}", pack, actor, slot], separators=(",", ":")
+            [f"traveller-{source}", pack, actor, slot], separators=(",", ":")
         )
         index = int.from_bytes(sha256(key.encode()).digest()[:8], "big")
         return items[index % len(items)]
@@ -64,6 +65,9 @@ def resident(recipes, pack, actor, version=2):
             item = pick(slot, options)
             if item:
                 recipe["details"].append(item)
+    # V3 changes facial geometry only. Keep V2 styling for the same pack and ID.
+    if version == 3:
+        recipe.update(features(lambda slot, items: pick(slot, items, version)))
     return recipe
 
 
@@ -72,7 +76,7 @@ if __name__ == "__main__":
     parser.add_argument("pack")
     parser.add_argument("actor")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--version", type=int, choices=(1, 2), default=2)
+    parser.add_argument("--version", type=int, choices=(1, 2, 3), default=2)
     args = parser.parse_args()
     if (
         not re.fullmatch(r"[a-z0-9_-]+", args.actor)
