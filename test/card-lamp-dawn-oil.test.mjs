@@ -62,6 +62,18 @@ describe("the Oil flask at dawn", () => {
     expect(arrivals(eleusis)).toMatchObject([{ locationId: "greek-eleusis" }]);
   });
 
+  it("brings the flask when the Lamp spends the night at a sanctuary, with no one asleep", () => {
+    const held = act(beforeDawn("vale", 0, sanctuary), plainWait);
+    expect(held.turn).toBe(dawn);
+    expect(held.actors.vale.sleeping).toBeFalsy();
+    expect(held.items.oil.holder).toBe(sanctuary);
+    const left = beforeDawn(sanctuary, 0, sanctuary);
+    left.actors.vale.place = place;
+    const lying = act(left, plainWait);
+    expect(lying.items.oil.holder).toBe(sanctuary);
+    expect(arrivals(lying)).toMatchObject([{ locationId: sanctuary }]);
+  });
+
   it("leaves the flask at home after a night away from any sanctuary", () => {
     const waited = act(beforeDawn(), plainWait);
     expect(waited.turn).toBe(dawn);
