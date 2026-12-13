@@ -122,11 +122,15 @@ void main(){
     rgb*=mix(vec3(.97,.99,1.05),vec3(.84,.92,1.11),night);
     rgb+=vec3(.33,.57,.88)*skyEdge*(.4*rim+.18*albedo);
     rgb+=spill(source,N,albedo,rim)+spill(fillLamp,N,albedo,rim);
-    rgb+=spill(carried,N,albedo,rim)*(1.-.65*lit);
+    rgb+=spill(carried,N,albedo,rim)*(1.-lit);
     rgb+=vec3(.094,.152,.214)*max(0.,-N.y)*albedo;
     rgb*=.69+.31*smoothstep(.0,.25,p.y);
   }
   rgb+=lit*amber*glow(light/.079)*.36*step(p.z,wick.z+.14);
+  if(!isLamp){
+    vec3 excess=max(rgb-.76,vec3(0.));
+    rgb=min(rgb,vec3(.76))+.24*excess/(.24+excess);
+  }
   pixel=vec4(rgb,presence<0.?1.:presence);
 }`;
 
