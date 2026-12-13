@@ -42,17 +42,22 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
   const profile = visible * smooth(0.78, 1.48, angle);
   const occlude = visible * smooth(0.88, 1.17, angle);
   const low = visible * Math.max(-1, Math.min(1, -pitch / 0.48));
-  const [width, height] = face;
+  const [width, height, , smile = 1] = face;
 
   function warp(a, b, c, out) {
     const x = (side * a) / width,
       y = b / height;
+    const radius = Math.abs(x);
     const front = smooth(2, 5.6, c);
     const cheek = bell((x - 4.1) / 4) * bell((y + 2.9) / 3.9);
     const chin = bell((y + 9.6) / 4.6);
+    const jaw = smooth(-4.7, -9.9, y);
+    const taper = smooth(0.55, 4.9, radius);
     const center = bell(x / 4.8);
     const mouth = center * bell((y + 5.55) / 2.05);
     const corner = x * smooth(-1, 1, x) * bell(x / 6) * bell((y + 5.55) / 2.85);
+    const lip = bell((y + 5.55) / 2.15) * bell(x / 5.6);
+    const smileArc = (0.34 + 0.92 * (smile - 1)) * smooth(0.15, 2.5, radius);
     const nose = bell(x / 1.95) * bell((y + 2.55) / 2.7);
     const dip = center * bell((y + 6.95) / 1.1);
     const eye = bell((y - 0.25) / 3.35);
@@ -62,22 +67,25 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
       a +
       front *
         (side * turn * (0.85 * mouth + 0.22 * cheek) -
-          a * (0.095 * visible + 0.04 * turn) * chin);
+          a * (0.21 * visible + 0.04 * turn) * chin);
     out[1] =
       b +
       front *
-        (turn * ((0.22 - 0.1 * (y + 5.5)) * mouth + 0.14 * cheek) +
+        (visible *
+          (lip * (0.1 - smileArc - 0.16 * (y + 5.5)) +
+            jaw * (0.92 * taper - 0.48)) +
+          turn * (0.12 * mouth + 0.14 * cheek) +
           low * (0.31 * mouth - 0.19 * nose - 0.22 * chin));
     out[2] =
       c +
       front *
         (turn *
           (0.28 * cheek +
-            0.22 * nose -
-            0.24 * dip -
-            0.53 * corner -
-            0.08 * mouth) +
-          profile * (0.21 * (4.25 - x) * near + 0.08 * chin) -
+            0.14 * nose -
+            0.12 * dip -
+            0.59 * corner -
+            0.22 * mouth) +
+          profile * (0.21 * (4.25 - x) * near + 0.36 * jaw - 0.08 * chin) -
           0.76 * occlude * far);
   }
 
