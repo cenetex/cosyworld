@@ -1,4 +1,5 @@
 import { expect, it, vi } from "vitest";
+import { setImmediate as yieldToRunner } from "node:timers/promises";
 import {
   encodeSave,
   decodeSave,
@@ -241,7 +242,7 @@ function traveler(engine, world, actor = "vale") {
   return t;
 }
 const journeys = {};
-function journey(name) {
+async function journey(name) {
   if (journeys[name]) return journeys[name];
   const engine = name === "shared" ? shared() : local();
   const start = greekStart();
@@ -262,6 +263,7 @@ function journey(name) {
       expect(t.world.packs[pack].receipts[later]).toBeUndefined();
   };
   t.follow(errands);
+  await yieldToRunner();
   if (t.find("accept")) t.act("accept");
   t.walk(grave);
   rite(rites[0], 0);
@@ -272,10 +274,12 @@ function journey(name) {
   rite(rites[1], 1);
   rite(rites[2], 2);
   mark("buried");
+  await yieldToRunner();
   t.walk(harbor);
   mark("leaving");
   t.act("move", { target: ship }).sail(hub);
   mark("hub");
+  await yieldToRunner();
   t.act("move", { target: inland });
   t.world.items.lamp.holder = inland;
   fillLampFuel(t.world);
@@ -290,8 +294,9 @@ function journey(name) {
 }
 
 for (const name of ["local", "shared"])
-  it(`buries Polynices once, through reload, retries and the hub (${name})`, () => {
-    const { engine, at, riteAction } = journey(name);
+  it(`buries Polynices once, through reload, retries and the hub (${name})`, async () => {
+    const { engine, at, riteAction } = await journey(name);
+    await yieldToRunner();
     const t = traveler(engine, structuredClone(at.buried));
     const done = deed(at.buried),
       mine = own(at.buried, "vale");
@@ -336,9 +341,9 @@ for (const name of ["local", "shared"])
     expect(visibleExits(away.world, gate, "vale")).toContain(field);
   });
 
-it("reaches the same consequences through shared play as through local play", () => {
-  const solo = journey("local"),
-    table = journey("shared");
+it("reaches the same consequences through shared play as through local play", async () => {
+  const solo = await journey("local"),
+    table = await journey("shared");
   expect(table.plays).toEqual(solo.plays);
   for (const checkpoint of Object.keys(solo.at))
     expect(consequences(table.at[checkpoint]), checkpoint).toEqual(
@@ -346,8 +351,8 @@ it("reaches the same consequences through shared play as through local play", ()
     );
 });
 
-it("shows a second traveler the public deed and none of the first one's own record", () => {
-  const { at, riteAction } = journey("shared");
+it("shows a second traveler the public deed and none of the first one's own record", async () => {
+  const { at, riteAction } = await journey("shared");
   const engine = shared(),
     both = { claimed: humanAvatarIds, present: travelers };
   const start = structuredClone(at.returned);

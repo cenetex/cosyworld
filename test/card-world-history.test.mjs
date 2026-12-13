@@ -8,7 +8,7 @@ import { doomDue } from "../v2/card-game/world/prophecy.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import recorded from "../v2/card-game/world-history.json" with { type: "json" };
 import { DAY_TURNS } from "../v2/card-game/resident-home.mjs";
-import { changes, refusal, runHistory, startWorld } from "../v2/scripts/world-history.mjs";
+import { changes, HISTORY_DAYS, HISTORY_SEEDS, refusal, runHistory, startWorld } from "../v2/scripts/world-history.mjs";
 
 const RESIDENT = "whiskerwind";
 const thebes = Object.keys(packDefinition("greek-drama").avatars);
@@ -28,6 +28,13 @@ const deed = (seq, text, witnesses = [RESIDENT]) =>
   ({ seq, turn: 1, verb: "ring", text, mentions: [], witnesses, landmark: false, private: false });
 
 describe("a new world begins with history", () => {
+  it("keeps each seed at both ages, including histories with expired sightings", () => {
+    const ages = HISTORY_DAYS.map((days) => days * DAY_TURNS);
+    expect(recorded.worlds.map(({ seed, turns }) => [seed, turns])).toEqual(
+      HISTORY_SEEDS.flatMap((seed) => ages.map((turns) => [seed, turns])),
+    );
+  });
+
   it("starts public morning visits in play while leaving prehistory crossings untouched", () => {
     const opening = startWorld(11);
     const { end } = runHistory(structuredClone(opening), 1);

@@ -9,20 +9,15 @@ import { arcanaLevel, questThreshold, recordQuestCompletion } from "./arcana-rec
 import { sourceOffers } from "./assist-offers.mjs";
 import { places, sanctuaries, things } from "./catalog.mjs";
 import { rootHolder } from "./items.mjs";
-import { routeBetween } from "./routing.mjs";
+import { nearestRoute } from "./routing.mjs";
 import { offerId } from "./offers.mjs";
 import { personalWant, personalMet, personalInvalid, validPersonal } from "./personal-want.mjs";
 
 function restTarget(s, actor) {
   const here = s.actors[actor].place;
   if (restsAt(actor, here)) return here;
-  let nearest;
-  for (const place of new Set([...sanctuaries, homeOf(actor)])) {
-    if (!entityActive(s, place)) continue;
-    const route = routeBetween(s, here, place, actor);
-    if (route && (!nearest || route.length < nearest.length)) nearest = route;
-  }
-  return nearest?.at(-1) ?? homeOf(actor);
+  const places = [...new Set([...sanctuaries, homeOf(actor)])].filter((place) => entityActive(s, place));
+  return nearestRoute(s, here, places, actor)?.at(-1) ?? homeOf(actor);
 }
 
 // Older tarot saves carry their progress as calls until the first completion.

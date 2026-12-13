@@ -1,5 +1,5 @@
 import { createWorld, legalActions, play, seedRun, validateWorld } from "../card-game/world.mjs";
-import { enableMotives } from "../card-game/motives.mjs";
+import { SEEN_TURNS, enableMotives } from "../card-game/motives.mjs";
 import { fateAvatars, humanAvatarIds } from "../card-game/human-cast.mjs";
 import { levelOf } from "../card-game/want.mjs";
 import { levelTier } from "../card-game/level-tiers.mjs";
@@ -204,6 +204,17 @@ export function refusal(start, end, scene) {
   return null;
 }
 
+function forgetFadedSights(s) {
+  const seen = s.motives?.seen;
+  for (const [id, marks] of Object.entries(seen || {})) {
+    const kept = marks.filter((m) => s.turn - m.turn < SEEN_TURNS);
+    if (kept.length) seen[id] = kept;
+    else delete seen[id];
+  }
+  if (seen && !Object.keys(seen).length) delete s.motives.seen;
+  return s;
+}
+
 export function makeHistory({ seeds = HISTORY_SEEDS, days = HISTORY_DAYS, report = () => {} } = {}) {
   const worlds = [];
   for (const seed of seeds) {
@@ -211,7 +222,7 @@ export function makeHistory({ seeds = HISTORY_SEEDS, days = HISTORY_DAYS, report
     let end = structuredClone(start);
     for (const day of days) {
       end = runHistory(structuredClone(end), day * DAY_TURNS, scene).end;
-      const seen = unbecome(end);
+      const seen = forgetFadedSights(unbecome(end));
       const refused = refusal(start, seen, scene);
       const scored = score(start, seen);
       report({ seed, day, refused, ...scored });
