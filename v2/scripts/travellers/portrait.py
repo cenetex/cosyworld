@@ -1,7 +1,9 @@
 from math import cos, pi, sin
 
+import hair_shapes
 import numpy as np
 from geometry import local, rgb, rot, unit, world
+from hair_flow import BRAID_STRANDS, TAIL_LOCKS
 
 
 def bell(x, w):
@@ -75,104 +77,48 @@ def hair(body, trim, recipe, rng):
     tint = rgb(recipe["hairColor"])
     w, h = recipe["face"][:2]
     start, end = body.sections["hair"]
-    layer = {
-        "crop": "cap",
-        "coils": "cap",
-        "ringlets": "nape",
-        "tousled": "nape",
-        "plait": "waves",
-        "queue": "waves",
-        "bob": "hair",
-    }[style]
+    hat = "straw" in recipe["details"]
+    if style not in ("crop", "coils", "tousled", "ringlets", "bob", "plait", "queue"):
+        raise ValueError(f"Unknown haircut {style}")
+    layer = "cap" if style in ("crop", "coils") else "nape"
     stop = body.sections[layer][1]
     body.keep[stop:end] = False
     section = slice(start, stop)
-    q = local(body.p[section])
-    q *= [w, h, 1]
-    if style == "bob":
-        q[:, 0] *= 1.15
-        q[:, 1] -= np.maximum(0, 6 - q[:, 1]) * 0.28
+    scale = [w, h, 1]
+    q = local(body.p[section]) * scale
     body.p[section] = world(q)
+    body.normal[section] = unit(body.normal[section] @ rot / scale) @ rot.T
     body.color[section] = (
-        np.clip(body.color[section].mean(axis=1)[:, None] / 0.016, 0.28, 1.45) * tint
+        np.clip(body.color[section].mean(axis=1)[:, None] / 0.016, 0.38, 1.16) * tint
     )
-    if style in ("crop", "coils", "ringlets", "tousled"):
-        short = style in ("crop", "coils")
-        # Fibonacci points give even curl density on the cap.
-        count = 66 if short else 38
-        for i in range(count):
-            t = i * 2.39996
-            u = (i + 0.5) / count
-            a = np.arccos(1 - u * (1.33 - 0.69 * sin(t)))
-            x = 9 * w * sin(a) * cos(t)
-            y = 1 + 10.6 * h * cos(a)
-            z = 9.9 * sin(a) * sin(t) - 1.3
-            color = tint * rng.uniform(0.48, 1.48)
-            if style == "coils" and (y < 5 or i % 4 == 0):
-                color = rgb("d6bca6") * rng.uniform(0.32, 0.8)
-            if short:
-                r = 1.44 if style == "crop" else 2.32
-                trim.bead([x, y, z], [r * 1.18, r, r * 1.24], color, n=6)
-            else:
-                length = rng.uniform(4, 9) if style == "tousled" else rng.uniform(6, 12)
-                if z > 3 and abs(x) < 6.6:
-                    length = min(length, max(2, y - 0.94))
-                radius = rng.uniform(1.35, 2.46)
-                f = np.linspace(0, 1, 12)
-                curl = f * 8.6 + t
-                trim.cord(
-                    np.column_stack(
-                        [
-                            x * (0.8 + 0.58 * f) + radius * np.sin(curl),
-                            y + 2.56 - f * length,
-                            z * (0.9 + 0.46 * f) + radius * np.cos(curl),
-                        ]
-                    ),
-                    0.07 + 1.79 * np.sin(0.65 + 2.48 * f) ** 0.75,
-                    color,
-                    n=5,
-                )
-    if style == "tousled":
-        for i in range(12):
-            f = np.linspace(0, 1, 15)
-            t = i * pi / 6
-            trim.cord(
-                np.column_stack(
-                    [
-                        6 * cos(t) - f * (6 + 3 * cos(t)) + 2.2 * np.cos(8 * f + t),
-                        8.5
-                        + 3.4 * sin(t)
-                        + f * (2 + 3 * sin(t))
-                        + 2 * np.sin(8 * f + t),
-                        4 + 4 * cos(t) + f * 2,
-                    ]
-                ),
-                0.08 + 1.62 * (1 - f),
-                tint * rng.uniform(0.75, 1.6),
-                n=5,
-            )
-    if style == "ringlets":
-        for i in range(8):
-            sign = (-1) ** i
-            f = np.linspace(0, 1, 17)
-            t = f * 12 + i
-            x = (6.0 + i * 0.52 + f * 3.3 + np.sin(t) * 1.19) * sign
-            trim.cord(
-                np.column_stack(
-                    [x, 8 - f * (8 + i * 1.38), 7 - i * 0.96 + 1.7 * np.cos(t)]
-                ),
-                0.04 + 1.25 * (1 - f),
-                tint * rng.uniform(0.6, 1.7),
-                n=4,
-            )
+    # Each resident picks one of four reusable profiles. Only the crown and
+    # fringe vary. The tail and braid keep their original attachment points.
+    variant = recipe.get("hairVariant", 0)
+    if variant >= 2:
+        rng = np.random.default_rng(rng.integers(2**32))
+    if hat:
+        hair_shapes.under_brim(trim, (w, h), tint)
+    elif style in ("crop", "coils"):
+        hair_shapes.crop(trim, (w, h), tint, rng, style == "coils")
+    elif style in ("tousled", "ringlets"):
+        hair_shapes.curls(trim, (w, h), tint, rng, style == "ringlets")
+    elif style in ("queue", "bob"):
+        hair_shapes.comb(trim, (w, h), tint, rng, style)
+    if variant % 2:
+        for points, normals, _, faces, _ in trim.parts:
+            q = local(points)
+            q[:, 0] *= -1
+            points[:] = world(q)
+            normals[:] = (normals @ rot * [-1, 1, 1]) @ rot.T
+            faces[:, [0, 1]] = faces[:, [1, 0]]
     if style in ("ringlets", "queue"):
         top = style == "ringlets"
         y = 6 if top else -5
         trim.bead([0, y, -10], [5, 5.5, 4], tint)
         trim.loop([0, y, -11], [4.9, 5.3], 0.68, "ce4b33" if top else "493044")
-        for i in range(14):
+        for i in range(TAIL_LOCKS):
             f = np.linspace(0, 1, 15)
-            t = 2 * pi * i / 14
+            t = 2 * pi * i / TAIL_LOCKS
             curve = t + f * (14 if top else 6)
             trim.cord(
                 np.column_stack(
@@ -186,26 +132,11 @@ def hair(body, trim, recipe, rng):
                 tint * rng.uniform(0.62, 1.5),
                 n=5,
             )
-    if style == "bob":
-        for sign in [-1, 1]:
-            for i in range(8):
-                f = np.linspace(0, 1, 10)
-                trim.cord(
-                    np.column_stack(
-                        [
-                            sign * (7 + 5 * np.sin(2.5 * f) + 2 * np.sin(6 * f + i)),
-                            8 - 18 * f + i * 0.48,
-                            -8 + 1.95 * i + 1.4 * np.cos(f * 7),
-                        ]
-                    ),
-                    0.12 + 2.2 * np.sin(2.99 * f),
-                    tint * rng.uniform(0.65, 1.14),
-                )
     if style == "plait":
         # The loose end lies over the jacket and follows the chest.
         f = np.linspace(0, 1, 37)
-        for i in range(3):
-            t = 2 * pi * i / 3 + f * 23
+        for i in range(BRAID_STRANDS):
+            t = 2 * pi * i / BRAID_STRANDS + f * 23
             trim.cord(
                 np.column_stack(
                     [
@@ -227,22 +158,43 @@ def hair(body, trim, recipe, rng):
             "Chest",
         )
 
+    # Darken roots and taper the brightest band towards the tips.
+    for p, _, colors, faces, _ in trim.parts:
+        sides = int(faces[0, 2])
+        t = np.linspace(0, 1, len(p) // sides)
+        colors *= np.repeat(0.69 + 0.40 * np.sin(2.73 * t), sides)[:, None]
+    # Preserve hue and midtones for light dyes with a smooth highlight roll-off.
+    if tint.max() > 0.45:
+        for colors in [body.color[section], *(p[2] for p in trim.parts)]:
+            peak = colors.max(axis=1, keepdims=True)
+            above = np.maximum(0, peak - 0.43)
+            colors *= (peak - above + 0.39 * (1 - np.exp(-above / 0.39))) / np.maximum(
+                peak, 1e-7
+            )
+
 
 def accessories(trim, recipe):
     details = recipe["details"]
     gold = "f4bd58"
+    w, h = recipe["face"][:2]
     for sign in [-1, 1]:
         if "hoops" in details:
-            trim.loop([sign * 8.63, -5.34, 2.69], [1.04, 1.84], 0.205, gold)
+            trim.loop([sign * 8.89 * w, -5.48 * h, 2.69], [1.04, 1.84], 0.205, gold)
         if "studs" in details:
-            trim.bead([sign * 8.36, -4.31, 3.09], [0.56] * 3, gold)
+            trim.bead([sign * 8.73 * w, -4.19 * h, 3.09], [0.56] * 3, gold)
         if "spectacles" in details:
-            trim.loop([sign * 3.36, 0.1, 9.68], [2.72, 2.67], 0.145, "784125", steps=32)
+            trim.loop(
+                [sign * 3.65 * w, 0.1, 9.85],
+                [2.96 * w, 2.67],
+                0.145,
+                "784125",
+                steps=32,
+            )
             trim.cord(
                 [
-                    [sign * 6, 0.46, 9.6],
-                    [sign * 7.3, 0.68, 7.8],
-                    [sign * 8.37, 0.38, 0],
+                    [sign * 6.52 * w, 0.46, 9.85],
+                    [sign * 7.94 * w, 0.68, 7.8],
+                    [sign * 9.1 * w, 0.38, 0],
                 ],
                 0.12,
                 gold,
@@ -275,7 +227,11 @@ def accessories(trim, recipe):
                 n=6,
             )
     if "spectacles" in details:
-        trim.cord([[-0.76, 0.6, 9.83], [0, 0.96, 10.31], [0.76, 0.6, 9.83]], 0.12, gold)
+        trim.cord(
+            [[-0.75 * w, 0.6, 9.85], [0, 0.96, 10.31], [0.75 * w, 0.6, 9.85]],
+            0.12,
+            gold,
+        )
     if "straw" in details:
         trim.lathe(
             [
@@ -290,7 +246,7 @@ def accessories(trim, recipe):
             n=32,
             fold=0.025,
         )
-        trim.lathe([(6.75, 12.5, 12.55, 0), (8.9, 12.14, 12.25, 0)], "784428", n=24)
+        trim.lathe([(6.73, 12.85, 12.77, 0), (8.9, 12.28, 12.56, 0)], "784428", n=24)
         for r in [15, 18, 21]:
             trim.loop(
                 [0, 4.5 + (22 - r) * 0.214, 0],
@@ -302,10 +258,11 @@ def accessories(trim, recipe):
                 n=4,
             )
     if "rosette" in details:
+        temple = -9.64 * w
         for t in np.arange(6) * pi / 3:
             trim.bead(
-                [-10 + 1.75 * cos(t), 5 + 1.75 * sin(t), 6],
+                [temple + 1.75 * cos(t), 5 + 1.75 * sin(t), 6],
                 [1.43, 1.51, 1.13],
                 "cd2639",
             )
-        trim.bead([-10, 5, 7], [1.1] * 3, gold)
+        trim.bead([temple, 5, 7], [1.1] * 3, gold)
