@@ -37,7 +37,7 @@ describe("rest and sanctuary", () => {
   it("gives each world its sanctuaries, and the Willows none", () => {
     // Badger's glade is a hidden part of the Lonely Forest, which shares
     // the Cosy Cottage as its one sanctuary. The hub rests at the dark
-    // attic and the lit Empty station; Athens rests at Eleusis.
+    // attic and the lit Empty station.
     const partOf = { "badger-forest": "lonely-forest" };
     const worldOf = (id) => {
       const pack = packOf(id)?.id ?? "hub";
@@ -46,7 +46,18 @@ describe("rest and sanctuary", () => {
     const of = (world) =>
       sanctuaries.filter((id) => worldOf(id) === world).sort();
     expect(of("hub")).toEqual(["attic", "station"]);
-    expect(of("greek-drama")).toEqual(["greek-eleusis", "greek-sanctuary"]);
+    // Each lit island of Greece keeps one of its own.
+    expect(of("greek-drama")).toEqual([
+      "greek-academy-workshop",
+      "greek-aether-asphodel",
+      "greek-argive-farm",
+      "greek-delphi",
+      "greek-eleusis",
+      "greek-heracles-altar",
+      "greek-pherae",
+      "greek-sanctuary",
+    ]);
+    expect(of("solar-temple")).toEqual(["solar-bell-court"]);
     for (const id of ["hoppycat-archive", "lonely-forest"])
       expect(of(id)).toHaveLength(1);
     expect(of("willows")).toEqual([]);

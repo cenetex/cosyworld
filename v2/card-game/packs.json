@@ -555,6 +555,7 @@
           "seed": "A covered walk borders a garden. Aristotle stops here to watch what grows along the edge of the path."
         },
         "greek-academy-workshop": {
+          "sanctuary": true,
           "name": "Wittgenstein’s Workshop",
           "exits": [
             "greek-academy-walk"
@@ -1279,6 +1280,7 @@
           }
         },
         "greek-argive-farm": {
+          "sanctuary": true,
           "name": "The Argive Farmhouse",
           "exits": [],
           "backdrop": "assets/greek-drama/house-atreus-farmhouse.webp",
@@ -1320,6 +1322,7 @@
           "seed": "The conflict of Hippolytus is unfolding here."
         },
         "greek-delphi": {
+          "sanctuary": true,
           "name": "Delphic Temple",
           "exits": [
             "greek-road-sacred-way",
@@ -1363,6 +1366,7 @@
           ]
         },
         "greek-pherae": {
+          "sanctuary": true,
           "name": "The House of Admetus at Pherae",
           "exits": [
             "greek-trachis",
@@ -1588,6 +1592,7 @@
           "seed": "Mist clings to the open door. Footsteps lead out into the fields of the dead."
         },
         "greek-aether-asphodel": {
+          "sanctuary": true,
           "name": "The Asphodel Meadow",
           "exits": [
             "greek-aether-bank"
@@ -2312,6 +2317,7 @@
           "seed": "The brothers are alive and Jocasta is looking for terms before battle."
         },
         "greek-heracles-altar": {
+          "sanctuary": true,
           "name": "Zeus’s Altar in the House of Heracles",
           "exits": [
             "greek-oedipus-court"
@@ -27866,6 +27872,7 @@
           }
         },
         "solar-bell-court": {
+          "sanctuary": true,
           "name": "Bell Court",
           "text": "Two arches open onto the clouds. An indigo cord marks the eastern bracket where the smaller temple bell belongs.",
           "persona": "A low bench stands in the shade of the bell arches. From its seat both the ledger walk and practice rings are visible.",

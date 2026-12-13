@@ -82,6 +82,7 @@
       "seed": "A covered walk borders a garden. Aristotle stops here to watch what grows along the edge of the path."
     },
     "greek-academy-workshop": {
+      "sanctuary": true,
       "name": "Wittgenstein’s Workshop",
       "exits": [
         "greek-academy-walk"
@@ -659,6 +660,7 @@
       }
     },
     "greek-argive-farm": {
+      "sanctuary": true,
       "name": "The Argive Farmhouse",
       "exits": [],
       "backdrop": "assets/greek-drama/house-atreus-farmhouse.webp",
@@ -693,6 +695,7 @@
       "seed": "The conflict of Hippolytus is unfolding here."
     },
     "greek-delphi": {
+      "sanctuary": true,
       "name": "Delphic Temple",
       "exits": ["greek-road-sacred-way", "greek-oeta", "greek-ion-court"],
       "backdrop": "assets/greek-drama/repertoire-greek-delphi.webp"
@@ -722,6 +725,7 @@
       ]
     },
     "greek-pherae": {
+      "sanctuary": true,
       "name": "The House of Admetus at Pherae",
       "exits": ["greek-trachis", "greek-thetis", "greek-pagasae"],
       "backdrop": "assets/greek-drama/book-two-pherae-day.webp",
@@ -897,6 +901,7 @@
       "seed": "Mist clings to the open door. Footsteps lead out into the fields of the dead."
     },
     "greek-aether-asphodel": {
+      "sanctuary": true,
       "name": "The Asphodel Meadow",
       "exits": ["greek-aether-bank"],
       "backdrop": "assets/greek-drama/asphodel-meadow.webp",
@@ -1500,6 +1505,7 @@
       "seed": "The brothers are alive and Jocasta is looking for terms before battle."
     },
     "greek-heracles-altar": {
+      "sanctuary": true,
       "name": "Zeus’s Altar in the House of Heracles",
       "exits": ["greek-oedipus-court"],
       "backdrop": "assets/greek-drama/repertoire-greek-heracles-altar.webp",
