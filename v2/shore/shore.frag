@@ -130,54 +130,125 @@ float shadow(vec3 origin, vec3 dir, float end) {
   }
   return clamp(vis, .06, 1.);
 }
+// Tangent-plane eclipse with an hour dial and a thinner, inclined brass orbit.
+float stroke(float x, float width, float aa) {
+  return 1. - smoothstep(width - aa, width + aa, abs(x));
+}
+vec3 stars(vec2 uv, float scale, float density) {
+  vec2 cell = floor(uv * scale), f = fract(uv * scale) - .5;
+  float id = hash(cell);
+  f += .46 * (vec2(hash(cell + 7.), hash(cell - 23.)) - .5);
+  float d = length(f);
+  float rays = exp(-28. * min(abs(f.x), abs(f.y))) * exp(-9. * d);
+  float star = (exp(-d*d*235.) + .58 * rays) * (.75 + .25 * sin(id * 375. + tm * 1.5));
+  return mix(vec3(.52,.92,1.), vec3(1.,.58,.28), hash(cell + 34.)) *
+         star * smoothstep(density,1.,id);
+}
+vec3 eclipse(vec2 p, vec3 bg, float aa) {
+  float r = length(p), dist = r - .106;
+  float a = atan(p.y,p.x);
+  vec3 gold = vec3(1.,.48,.135);
+  vec3 pearl = vec3(1.,.78,.44);
+  float corona = fbm(p * 23. + tm * .022);
+  float sun = .54 + .46 * cos(a - .46);
+  vec3 color = bg + vec3(1.,.29,.125) * exp(-max(0.,dist)*18.) *
+               (.17+.83*sun) * (corona + .16);
+  vec3 disc = vec3(.014,.009,.045) + vec3(.043,.017,.055) * corona
+            + vec3(.154,.03,.041)*pow(sat(r/.106),7.) * (.33+sun);
+  color = mix(disc,color,smoothstep(-aa,aa,dist));
+  float ring = stroke(dist, .0016 + .003*sun*sun, aa);
+  color += gold * (sun+.09) * (ring*2. + 1.9 * exp(-abs(dist)*158.));
+  color += pearl * pow(sun,13.) * stroke(dist,.002,aa);
+  float etching = stroke(r-.143,.00054,aa)*.45 + stroke(r-.157,.0007,aa)*.38;
+  float tick = cos(a*60.+paths.z*.523599);
+  etching += stroke(r-.15,.003,aa) * smoothstep(.88,1.,tick)*.67;
+  etching += stroke(r-.150,.0075,aa) * smoothstep(.991,1.,cos(a*12.));
+  vec2 orbit = mat2(.955,-.296,.296,.955) * p;
+  orbit.y *= 3.85;
+  float side = step(0.,dist) + (1.-step(0.,dist))*step(orbit.y,0.);
+  etching += side * stroke(length(orbit)-.209,.0017,aa*2.);
+  color += gold * etching;
+  vec2 q = p - vec2(.184,.031);
+  color += pearl * (.89*stroke(length(q),.006,aa) + .07*exp(-length(q)*72.));
+  return color;
+}
+
+float pine(vec2 p, float tier) {
+  float column = floor(p.x);
+  float seed = hash(vec2(column, tier));
+  float size = .44 + .63*seed;
+  vec2 t = vec2(abs(fract(p.x)-.5),p.y/size);
+  float wave = fract(t.y*7. + seed*.44);
+  float spread = (.32 + .16 * wave + .045*sin(93.*p.y+seed*60.)) * (1.-t.y);
+  return (1.-smoothstep(spread-.025,spread+.025,t.x))*step(t.y,1.);
+}
+
 vec3 sky(vec3 d) {
-  float hy = max(.0, d.y);
-  float md = length(d - normalize(moon));
-  vec3 c = mix(vec3(.20, .235, .38), vec3(.007, .012, .047),
-               smoothstep(.0, .41, hy));
-  float cloud = fbm(vec2(d.x * 3., hy * 14.) + vec2(.011 * tm, 2.));
-  c += vec3(.25, .22, .29) * max(.0, cloud - .5) * smoothstep(.0, .12, hy);
-  c += vec3(.39, .55, .86) * (.009 / (.035 + md)) +
-       vec3(.34, .52, .78) * exp(-md * 13.);
-  c += vec3(3.9, 4., 3.65) * (1. - smoothstep(.033, .0347, md));
-  float day = 1. - scene.x;
-  c = mix(c,
-          mix(vec3(.68, .76, .83), vec3(.12, .37, .73), sat(hy * 2.)) +
-              vec3(.38) * cloud,
-          day);
-  float dawn = 1. - smoothstep(0., 3., abs(paths.z - 6.));
-  float sunset = 1. - smoothstep(0., 3., abs(paths.z - 18.));
-  vec3 haze = vec3(.64,.28,.105) * (dawn + sunset) * day;
-  c += haze * (1.12 - hy);
-  vec2 st = d.xy * 320.;
-  float star = hash(floor(st));
-  c += scene.x * smoothstep(.985, 1., star) *
-       (1. - smoothstep(.025, .28, length(fract(st) - .5))) * 1.55 *
-       smoothstep(.12, .27, hy);
-  for (int i = 0; i < 4; i++) {
-    float j = float(i), x = d.x * (4. + j * 2.) + j * 17.4;
-    float slope =
-        .038 + .065 * (3. - j) + (.16 - j * .024) * (fbm(vec2(x, .32)) - .54);
-    slope += .015 * sin(x * 4.) + .026 * abs(d.x);
-    float id = floor(x * 3.3);
-    float tree = (.34 + .66 * hash(vec2(id, 11.))) * .069 * max(.0, j - 1.25);
-    float y = hy - slope;
-    float branch = abs(fract(x * 3.3) - .5);
-    float factor =
-        tree * (1. - branch * 2.16) + .012 * fract(y * 48.) * (.48 + branch);
-    factor += .005 * (hash(floor(vec2(d.x, hy) * 880.)) - .5);
-    float crest = smoothstep(-.042, .0, y - .008 * sin(x * 87.));
-    vec3 mountains = mix(vec3(.045, .079, .16), vec3(.001, .008, .013), j / 3.);
-    mountains += vec3(.11, .21, .17) * day * (1. - .24 * j);
-    mountains += vec3(.01, .016, .026) * exp(-abs(y) * 26.);
-    mountains += haze * .16 * (3. - j);
-    if (i == 0)
-      mountains += vec3(.22, .21, .19) * crest * smoothstep(.2, .28, hy);
-    if (i == 3)
-      mountains *= .65 + hash(vec2(id, 8.)) * .36;
-    c = mix(c, mountains, 1. - smoothstep(-.001, .001, y - max(0., factor)));
+  float hy=max(d.y,0.), angle = atan(d.x,-d.z);
+  float day=1.-scene.x;
+  vec2 uv=vec2(angle,hy);
+  vec2 clouds=vec2(d.x + .52*d.z,hy * 2.5);
+  float veil = fbm(clouds*4.3 + vec2(tm*.007,1.7));
+  float dust = fbm(clouds * 12. + veil*1.55 + vec2(tm*.012,0.));
+  float nebula = sat((veil*.87 + .44*dust - .38) * 2.75);
+  vec3 zenith=mix(vec3(.006,.005,.037), vec3(.018,.014,.074),day);
+  vec3 rose= mix(vec3(.084,.055,.21),vec3(.69,.24,.233),day);
+  float horizon = exp(-hy*6.);
+  vec3 c = mix(zenith,rose,horizon);
+  c += vec3(.093,.044,.185) * nebula * (1.-.55*horizon);
+  c += mix(vec3(.02,.06,.18),vec3(.34,.13,.18),day) * pow(nebula,3.) *
+    exp(-abs(hy - .15 - sin(angle*3.2)*.07)*8.);
+  c += (stars(uv,92.,.84)*1.7 + stars(uv,29.,.88)*2.25)*smoothstep(.07,.23,hy);
+  float aa = 1.15 / max(320.,params.y);
+  vec2 solar = vec2(.505, .196);
+  vec3 axis=normalize(vec3(sin(solar.x),solar.y,-cos(solar.x)));
+  vec3 side=vec3(cos(solar.x),0.,sin(solar.x));
+  vec2 p=vec2(dot(d,side),dot(d,cross(side,axis)));
+  if (dot(d,axis)>.86) c=eclipse(p,c,aa);
+  else if(d.z>.5){
+    vec2 second = vec2(d.x+.335,hy-.191);
+    float r=length(second), edge=abs(r-.098);
+    float crescent=smoothstep(.086,.091,length(second-vec2(.03,.024)));
+    c+=vec3(.22,.62,1.)*((1.-smoothstep(.096,.099,r))*crescent + .23*exp(-10.*r));
+    c+=vec3(.79,.53,.23)*(.43*stroke(r-.137,.0009,aa)+stroke(edge,.0006,aa));
   }
-  c += vec3(.023, .044, .068) * exp(-hy * 27.);
+  float fog = smoothstep(.42,.78,veil+.22*dust) * exp(-hy*5.);
+  c=mix(c,rose*.61 + vec3(.064,.089,.15),fog*.6);
+
+  for(int i=0; i<4; i++){
+    float layer=float(i);
+    float x=angle*(3.4+layer*2.2)+layer*28.;
+    float ridge=fbm(vec2(x,layer+7.));
+    float slope=.147-.044*layer+(.22-.043*layer)*(ridge-.54)+.036*sin(x*.83);
+    slope*=.65+.35*smoothstep(.12,.43,abs(d.x-.16));
+    float h=hy-slope;
+    vec3 tone=mix(vec3(.117,.087,.20),vec3(.004,.014,.046),layer/3.);
+    tone+=day*vec3(.166,.062,.077)*pow(1.-layer/3.,2.);
+    tone+=vec3(.067,.093,.176)*exp(-abs(h)*38.)*(.24+ridge);
+    float cover=1.-smoothstep(-aa,aa,h);
+    if(i>0){
+      float seed=floor(x*5.);
+      float tree = pine(vec2(x*5.,h/(.02+.018*layer)),layer);
+      cover=max(cover,tree);
+      tone*=.69+.33*hash(vec2(seed,layer));
+    }
+    c=mix(c,tone,cover);
+    // The railway becomes an impossibly long arcade across the horizon.
+    if(i==2 && scene.z>.5){
+      float v=angle*9.8+.053*camera.x;
+      float h0=.09+.024*sin(v*.82)+.05*smoothstep(.15,.91,abs(d.x));
+      float rise=h0-hy;
+      float arch=length(vec2(fract(v)-.5,max(0.,.465-rise*10.9)));
+      float bridge=step(0.,rise)*smoothstep(.38,.407,arch);
+      vec3 stone=vec3(.034,.024,.07)+.05*ridge;
+      stone+=vec3(.38,.132,.05)*stroke(arch-.42,.014,.013)*step(rise,.09);
+      c=mix(c,stone,bridge);
+      c+=vec3(.72,.22,.049)*stroke(rise,.00063,aa)*.66;
+      vec2 lamp=vec2((fract(v)-.5)*.10,rise+.003);
+      c+=amber*(.8*exp(-length(lamp)*254.)+stroke(length(lamp),.001,aa));
+    }
+  }
+  c+=vec3(.043,.101,.155)*(1.+.18*sin(angle*21.))*exp(-hy*61.);
   return c;
 }
 vec3 surface(vec3 p, vec3 dir, float m) {
@@ -369,15 +440,15 @@ vec3 shade(vec3 ro, vec3 rd, vec2 hit) {
 void main() {
   // Reframe over the dock when the hand rises. Continue the boards below
   // the players' feet, even while the cards cover most of the viewport.
-  float frame = clamp(paths.w * 1.14, .34, 1.) * params.y;
+  float frame = clamp(paths.w * 1.16, .39, 1.) * params.y;
   vec2 uv = (gl_FragCoord.xy - params.xy * vec2(.5, 1.)) / frame;
   uv.y += .5;
   float g = camera.x;
   vec3 ro = camera.xyz;
   float portrait = smoothstep(.0, 1., 1.35 - params.x / frame);
-  float lens = mix(.98, .62, portrait);
-  vec3 rd = normalize(vec3(uv.x, uv.y - .087, -lens));
-  float yaw = camera.w;
+  float lens = mix(1.04, .67, portrait);
+  vec3 rd = normalize(vec3(uv.x, uv.y - mix(.095,.008,portrait), -lens));
+  float yaw = camera.w + .188 * portrait * (1.-smoothstep(3.,9.,abs(camera.x))) * smoothstep(4.,8.,camera.z);
   rd.xz = mat2(cos(yaw), sin(yaw), -sin(yaw), cos(yaw)) * rd.xz;
   float wt = rd.y < 0. ? min(44., -ro.y / rd.y) : 44.;
   vec2 hit = march(ro, rd, min(24., wt), 88);
@@ -400,7 +471,7 @@ void main() {
     float fres = .29 + .58 * pow(1. - sat(-dot(rd, n)), 4.);
     c = vec3(.004, .018, .034) * (.34 + ripple) +
         ref * vec3(.68, .81, .95) * fres;
-    c += vec3(.20, .42, .64) * pow(sat(dot(rr, normalize(moon))), 184.);
+    c += vec3(.18, .35, .59) * pow(sat(dot(rr, normalize(moon))), 184.);
     if (paths.x > 1.5)
       c += .033 * exp(-abs(p.x + 3.75) * 1.9) * vec3(.09, .76, 1.);
     c += vec3(.11, .13, .16) * smoothstep(11., 44., wt) * .37;
@@ -417,10 +488,10 @@ void main() {
     float intensity = (.64 + .34 * sin(tm * 1.9 + rnd * 220.)) *
                       smoothstep(.92, 1., rnd) * smoothstep(-.33, -.14, uv.y) *
                       (1. - smoothstep(-.04, .12, uv.y));
-    c += scene.x * intensity * vec3(1., .56, .125) *
+    c += (1.2+scene.x) * intensity * vec3(1., .56, .125) *
          (.63 * exp(-d * 12.) + 2.4 * exp(-d * d * 1020.));
   }
-  c *= max(.48, .94 - .37 * dot(uv, uv));
+  c *= max(.50, .99 - .227 * dot(uv, uv));
   c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14);
   c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
   c += (hash(gl_FragCoord.xy) - .5) * .013;

@@ -73,3 +73,17 @@
   inset: 96% 17% -3%;
   background: radial-gradient(ellipse, #090812bb, transparent 69%);
 }
+
+.stage[data-shore] > .scene-shade {
+  background: linear-gradient(#07061d88, transparent 18%, transparent 65%, #070718cf);
+}
+.stage[data-shore]:not([data-combat]) > .weather-layer[data-shader] {
+  opacity: .4;
+}
+.stage[data-shore]:not([data-combat],[data-sleep]) .portrait[data-shore-model] .portrait-body {
+  scale: .83;
+  -webkit-box-reflect: unset;
+}
+.stage[data-shore]:not([data-combat],[data-sleep]) .portrait[data-shore-model="keeper"] .portrait-body {
+  scale: .98;
+}
