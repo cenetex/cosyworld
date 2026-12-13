@@ -44,7 +44,18 @@ it("keeps the GLB within the pond renderer's vertex, index and animation limits"
   const [skin] = model.skins;
   expect(skin.joints).toHaveLength(21);
   expect(skin.joints.map((id) => model.nodes[id].name)).toContain("LampSocket");
-  expect(model.animations).toHaveLength(1);
+  expect(model.animations.map((clip) => clip.name)).toEqual([
+    "Pond Idle",
+    "Walk",
+    "Douse",
+    "Light",
+    "Set Down",
+    "Douse Low",
+    "Light Low",
+    "Ground Idle",
+    "Walk Empty",
+    "Pick Up",
+  ]);
   const clip = model.animations[0];
   const facial = clip.channels.find(({ target }) => target.path === "weights");
   const { input } = clip.samplers[facial.sampler];
@@ -83,7 +94,8 @@ it("times the wink and two-sided blink independently in the shared body clip", (
   );
   const mesh = model.meshes[model.nodes[target.node].mesh];
   const names = mesh.extras.targetNames;
-  expect(names).toHaveLength(9);
+  expect(names).toHaveLength(10);
+  expect(names.at(-1)).toBe("Grip.L");
   const [face] = mesh.primitives;
   expect(face.targets).toHaveLength(names.length);
   for (const { POSITION } of face.targets) {
@@ -115,8 +127,8 @@ it("times the wink and two-sided blink independently in the shared body clip", (
   expect(at(80, "Blink.L")).toBeLessThan(0.15);
 });
 
-it("poses the face, skeleton and Lamp together and restores them after eight seconds", () => {
-  let face;
+function loadVale() {
+  const regions = new Map();
   const noop = () => {};
   const gl = {
     createBuffer: noop,
@@ -127,19 +139,24 @@ it("poses the face, skeleton and Lamp together and restores them after eight sec
     enableVertexAttribArray: noop,
     vertexAttribPointer: noop,
     bufferSubData: (_, offset, positions) => {
-      expect(offset).toBe(0);
-      face = positions.slice();
+      regions.set(offset, positions.slice());
     },
   };
   const vale = valeModel(
     gl,
     data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
   );
+  return { vale, regions };
+}
+it("poses the face, skeleton and Lamp together and restores them after eight seconds", () => {
+  const { vale, regions } = loadVale();
   const pose = (time) => {
     const lamp = vale.pose(time);
     expect(lamp.every(Number.isFinite)).toBe(true);
     expect(vale.skin.every(Number.isFinite)).toBe(true);
+    const [face, hand] = regions.values();
     expect(face.every(Number.isFinite)).toBe(true);
+    expect(hand.every(Number.isFinite)).toBe(true);
     return { lamp, skin: vale.skin.slice(), face };
   };
   const start = pose(0);
@@ -151,4 +168,62 @@ it("poses the face, skeleton and Lamp together and restores them after eight sec
   const between = pose(79.5 / 24);
   expect(between.face.some((x, i) => x !== wink.face[i])).toBe(true);
   expect(pose(8)).toEqual(start);
+});
+
+it("plants each boot on alternate steps and keeps the grounded Lamp still", () => {
+  const { vale } = loadVale();
+  for (const name of ["Walk", "Walk Empty"]) {
+    const { duration } = vale.clips.get(name);
+    const heights = [0, 0];
+    for (let i = 0; i < 28; i++) {
+      const lamp = vale.pose((i * duration) / 28, name);
+      if (name === "Walk Empty") expect(lamp[1]).toBeCloseTo(0.002, 4);
+      const heel = [vale.feet[1], vale.feet[7]];
+      const toe = [vale.feet[4], vale.feet[10]];
+      const soles = heel.map((v, k) => Math.min(v, toe[k]));
+      expect(Math.min(...soles)).toBeLessThan(0.02);
+      soles.forEach((v, k) => {
+        heights[k] = Math.max(heights[k], v);
+      });
+    }
+    expect(Math.min(...heights)).toBeGreaterThan(0.06);
+    vale.pose(duration - 0.000001, name);
+    const last = vale.skin.slice();
+    vale.pose(0, name);
+    expect(vale.skin.every((x, i) => Math.abs(x - last[i]) < 0.0001)).toBe(
+      true,
+    );
+  }
+});
+it("grips the handle at contact and stops one-shot clips at the intended height", () => {
+  const { vale, regions } = loadVale();
+  const floor = vale.pose(0, "Ground Idle"),
+    palm = vale.pose(0);
+  const same = (a, b) => a.forEach((x, i) => expect(x).toBeCloseTo(b[i], 4));
+  const hand = () => [...regions.values()][1];
+  const open = hand();
+  for (const name of [
+    "Set Down",
+    "Pick Up",
+    "Douse",
+    "Light",
+    "Douse Low",
+    "Light Low",
+  ]) {
+    const { duration, cue } = vale.clips.get(name);
+    expect(cue).toBeGreaterThan(0);
+    expect(cue).toBeLessThan(duration);
+    const low = name.endsWith("Low");
+    same(vale.pose(0, name), low || name === "Pick Up" ? floor : palm);
+    const touch = vale.pose(cue, name);
+    if (name === "Douse" || name === "Light")
+      expect(touch[1]).toBeGreaterThan(palm[1] + 0.07);
+    else same(touch, floor);
+    if (name === "Set Down" || name === "Pick Up")
+      expect(hand().some((x, i) => Math.abs(open[i] - x) > 0.01)).toBe(true);
+    same(
+      vale.pose(duration + 2, name),
+      low || name === "Set Down" ? floor : palm,
+    );
+  }
 });

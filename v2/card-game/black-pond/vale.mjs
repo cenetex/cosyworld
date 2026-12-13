@@ -43,21 +43,66 @@ export function valeModel(gl, buffer) {
     new Float32Array(buffer, offset(index), accessors[index].count * n);
   const { joints, inverseBindMatrices } = skins[0],
     bind = floats(inverseBindMatrices, 16);
-  const clip = animations[0],
-    rotations = new Map();
-  for (const { target, sampler } of clip.channels) {
-    const { output } = clip.samplers[sampler];
-    if (target.path === "rotation")
-      rotations.set(target.node, floats(output, 4));
-  }
   const socket = nodes.findIndex((n) => n.name === "LampSocket");
-  const steps =
-    Math.max(...Array.from(rotations.values(), (r) => r.length / 4)) - 1;
-  const channel = clip.channels.find(({ target }) => target.path === "weights");
-  const { input, output } = clip.samplers[channel.sampler];
-  const duration = accessors[input].max[0];
-  const weights = floats(output, 1);
-  const face = meshes[nodes[channel.target.node].mesh].primitives[0];
+  const face = meshes[nodes.find((n) => n.skin === 0).mesh].primitives[0];
+  const clips = new Map();
+  for (const clip of animations) {
+    const channels = new Map();
+    let weights, duration;
+    for (const {
+      target: { node, path },
+      sampler,
+    } of clip.channels) {
+      const { input, output } = clip.samplers[sampler];
+      const count = accessors[input].count;
+      const data = floats(
+        output,
+        path === "rotation" ? 4 : path === "translation" ? 3 : 1,
+      );
+      const width = data.length / count;
+      function sample(seconds) {
+        const f = Math.min(
+          count - 1,
+          (seconds * (count - 1)) / accessors[input].max[0],
+        );
+        const i = Math.min(count - 2, Math.floor(f)),
+          k = i * width;
+        return blendTrack(
+          data.subarray(k, k + width),
+          data.subarray(k + width, k + 2 * width),
+          f - i,
+        );
+      }
+      if (path === "weights") {
+        weights = sample;
+        duration = accessors[input].max[0];
+      } else {
+        if (!channels.has(node)) channels.set(node, {});
+        channels.get(node)[path] = sample;
+      }
+    }
+    clips.set(clip.name, { ...clip.extras, duration, channels, weights });
+  }
+  function blendTrack(a, b, x) {
+    const quaternion = a.length === 4;
+    const flip =
+      quaternion && a.reduce((v, q, i) => v + q * b[i], 0) < 0 ? -1 : 1;
+    const result = Array.from(a, (v, i) => v + x * (b[i] * flip - v));
+    if (quaternion) {
+      const length = Math.hypot(...result);
+      for (let i = 0; i < 4; i++) result[i] /= length;
+    }
+    return result;
+  }
+  function sample(name, time) {
+    const clip = clips.get(name);
+    const t = clip.loop ? time % clip.duration : Math.min(time, clip.duration);
+    return {
+      face: clip.weights(t),
+      bone: (id, kind) =>
+        clip.channels.get(id)?.[kind]?.(t) ?? nodes[id][kind] ?? [0, 0, 0],
+    };
+  }
   const targets = face.targets.map(({ POSITION }) => {
     const { count, indices, values } = accessors[POSITION].sparse;
     return {
@@ -66,48 +111,36 @@ export function valeModel(gl, buffer) {
     };
   });
   const positions = floats(face.attributes.POSITION, 3);
-  const stop = 1 + Math.max(...targets.map(({ ids }) => ids.at(-1)));
-  const rest = positions.subarray(0, stop * 3);
-  const expression = new Float32Array(rest.length);
   const moving = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, moving);
   gl.bufferData(gl.ARRAY_BUFFER, positions, gl.DYNAMIC_DRAW);
-  function animateFace(frame, mix) {
-    expression.set(rest);
-    const n = targets.length;
-    for (let i = 0; i < n; i++) {
-      const k = frame * n + i;
-      const w = weights[k] + mix * (weights[k + n] - weights[k]);
-      if (!w) continue;
-      const { ids, deltas } = targets[i];
-      for (let j = 0; j < ids.length; j++) {
-        const d = ids[j] * 3;
-        expression[d] += w * deltas[3 * j];
-        expression[d + 1] += w * deltas[3 * j + 1];
-        expression[d + 2] += w * deltas[3 * j + 2];
-      }
-    }
-    gl.bindBuffer(gl.ARRAY_BUFFER, moving);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, expression);
-  }
-  const poses = Array.from({ length: steps + 1 }, (_, frame) => {
-    const world = new Map(),
-      matrices = [];
-    let socketPosition;
-    joints.forEach((index, k) => {
-      const node = nodes[index],
-        track = rotations.get(index);
-      const first = track.length === 8 ? 0 : frame * 4;
-      let m = transform(track.subarray(first, first + 4), node.translation);
-      if (world.has(index)) m = product(world.get(index), m);
-      for (const child of node.children ?? []) world.set(child, m);
-      matrices.push(...product(m, bind.subarray(k * 16, k * 16 + 16)));
-      if (index === socket) socketPosition = m.slice(12, 15);
-    });
-    return [...matrices, ...socketPosition];
+  const regions = [targets.slice(0, -1), targets.slice(-1)].map((group) => {
+    const lo = 3 * Math.min(...group.map(({ ids }) => ids[0]));
+    const hi = 3 * (1 + Math.max(...group.map(({ ids }) => ids.at(-1))));
+    const rest = positions.subarray(lo, hi);
+    return { lo, rest, points: new Float32Array(rest.length), group };
   });
-  const slot = joints.length * 16;
+  function morph(weights) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, moving);
+    let n = 0;
+    for (const { lo, rest, points, group } of regions) {
+      points.set(rest);
+      for (const { ids, deltas } of group) {
+        const w = weights[n++];
+        if (!w) continue;
+        for (let j = 0; j < ids.length; j++) {
+          const d = ids[j] * 3 - lo;
+          for (let i = 0; i < 3; i++) points[d + i] += w * deltas[3 * j + i];
+        }
+      }
+      gl.bufferSubData(gl.ARRAY_BUFFER, lo * 4, points);
+    }
+  }
   const skin = new Float32Array(joints.length * 16);
+  const feet = new Float32Array(12);
+  const soles = joints
+    .map((id, i) => [nodes[id].name, i])
+    .filter(([n]) => n.startsWith("Foot."));
   const indicesData = new Uint16Array(
     meshes.reduce(
       (sum, mesh) =>
@@ -164,15 +197,42 @@ export function valeModel(gl, buffer) {
   gl.bindVertexArray(null);
   return {
     skin,
-    pose(t) {
-      const f = ((t % duration) / duration) * steps,
-        k = Math.floor(f),
-        a = poses[k],
-        b = poses[k + 1];
-      animateFace(k, f - k);
-      const sample = (i) => a[i] + (b[i] - a[i]) * (f - k);
-      for (let i = 0; i < skin.length; i++) skin[i] = sample(i);
-      return [sample(slot), sample(slot + 1), sample(slot + 2)];
+    clips,
+    feet,
+    pose(t, name = "Pond Idle", from = null, mix = 1) {
+      const main = sample(name, t);
+      const other = from && mix < 1 ? sample(from.name, from.time) : null;
+      morph(other ? blendTrack(other.face, main.face, mix) : main.face);
+      let lamp;
+      const world = new Map();
+      joints.forEach((id, k) => {
+        function get(kind) {
+          const a = main.bone(id, kind);
+          return other ? blendTrack(other.bone(id, kind), a, mix) : a;
+        }
+        let m = transform(get("rotation"), get("translation"));
+        if (world.has(id)) m = product(world.get(id), m);
+        for (const child of nodes[id].children ?? []) world.set(child, m);
+        skin.set(product(m, bind.subarray(k * 16, k * 16 + 16)), 16 * k);
+        if (id === socket) lamp = m.slice(12, 15);
+      });
+      for (const [bone, index] of soles) {
+        const left = bone === "Foot.L";
+        const x = left ? 0.178 : -0.09,
+          z = left ? -0.0245 : 0.0245;
+        const m = index * 16;
+        for (let i = 0; i < 3; i++) {
+          const at = m + i;
+          const p = skin[at] * x + skin[at + 8] * z + skin[at + 12];
+          const off = (left ? 0 : 6) + i;
+          feet[off] = p;
+          feet[off + 3] =
+            p +
+            skin[at] * (left ? 0.022 : -0.066) +
+            skin[at + 8] * (left ? 0.098 : 0.076);
+        }
+      }
+      return lamp;
     },
     draw(uniform, visible) {
       for (const { vao, material, count, start } of parts) {
