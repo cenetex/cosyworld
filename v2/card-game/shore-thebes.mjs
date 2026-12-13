@@ -1,13 +1,14 @@
-import { quayHeight } from "./landscape/surfaces.mjs";
+import { coastline } from "./landscape/coast.mjs";
+import { quayHeight as grade } from "./landscape/surfaces.mjs";
 
-export function buildThebes({ quad, box, beam, cylinder }, { docked, night }) {
-  const grade = quayHeight;
+export function buildThebes(kit, state) {
+  const { quad, box, beam, cylinder } = kit;
+  const { docked, night } = state;
   const stone = [0.297, 0.6, 0.385, 0.659];
   const block = [0.389, 0.827, 0.57, 0.904];
   const wood = [0.27, 0.476, 0.291, 0.553];
   const rope = night ? "#907050" : "#ba8a55";
   const iron = night ? "#281f24" : "#473326";
-
 
   function ground(material, left, right, far, near, uv, slope) {
     const top = slope ? grade(far) : 0.34;
@@ -15,21 +16,14 @@ export function buildThebes({ quad, box, beam, cylinder }, { docked, night }) {
     quad(material, [[left, top, far], [right, top, far], [right, base, near], [left, base, near]], uv);
   }
   function waterfront() {
-    const tile = [0.018, 0.826, 0.847, 0.994];
+    coastline(kit, state, cypress);
     for (let i = -2; i <= 1; i++) {
       const x = i * 8;
-      for (let j = 0; j < 5; j++) {
-        const z = 4.2 + 2.05 * j;
-        const [u, v, s, t] = tile;
-        ground("harbor", x, x + 8, z, z + 2.05, [i % 2 ? s : u, j % 2 ? t : v, i % 2 ? u : s, j % 2 ? v : t]);
-      }
       box("harbor", [x + 4, 0.12, 4.31], [8, 0.42, 0.22], stone, 0.74);
     }
     for (let i = 0; i < 5; i++) {
       const z = 4.2 - 3.1 * i;
       const far=Math.max(-9.6, z-3.1);
-      const uv = i % 2 ? [0.213, 0.879, 0.953, 0.677] : [0.213, 0.677, 0.953, 0.879];
-      ground("road", -16, -4.4, far, z, uv, true);
       for (let k = 0; k < 3; k++) {
         const at = z - (k + 0.5) * (z-far) / 3;
         const h = grade(at) + 0.24;
@@ -95,9 +89,8 @@ export function buildThebes({ quad, box, beam, cylinder }, { docked, night }) {
         box("harbor", [x, y, z], [0.85, 0.08, 0.81], wood, 0.92, angle);
     }
   }
-  function cypress(x, z, h) {
+  function cypress(x, z, h, bottom = grade(z)) {
     const leaf = [0.932, 0.123, 0.945, 0.224];
-    const bottom = grade(z);
     cylinder("harbor", [x, bottom, z], 0.92, 0.12, 0.08, wood, 0.73, 6);
     for (const [y, r, s, light] of [[0, 0.055, 0.094, 0.65], [0.29, 0.095, 0.071, 0.93], [0.56, 0.072, 0.036, 1.11], [0.75, 0.036, 0, 1.2]]) {
       cylinder("road", [x + 0.096 * y, bottom + 0.51 + h * y, z], h * 0.31, h * r, h * s, leaf, light, 7);

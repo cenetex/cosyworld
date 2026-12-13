@@ -66,11 +66,12 @@ const forest = {
   },
   load: async () => (await import("./shore-forest.mjs")).buildShore,
   signal: (id, closed) => id === "pond" && !closed("attic"),
-  describe({ id, overlay }, covered) {
+  describe({ id, overlay, world }, covered) {
     const stationKnown = id !== "pond" || !covered("station");
     const behind = id === "behind-station" || !covered("behind-station");
     const mirror = !covered("attic");
     return {
+      seed: world?.run?.seed ?? 143,
       station: stationKnown,
       back: behind,
       mirror,
@@ -88,6 +89,9 @@ const forest = {
     };
   },
 };
+function quayPoint(x, z) {
+  return [x, quayHeight(z), z];
+}
 const greek = (file, night = false) =>
   "./assets/greek-drama/" + file + (night ? "-night" : "") + ".webp";
 const dayNight = (file) => [greek(file), greek(file, true)];
@@ -95,9 +99,6 @@ const road = "theban-harbor-road",
   open = "harbor-open-berth",
   moored = "harbor-ship-at-berth";
 const court = [greek("courtyard-day"), greek("courtyard", true)];
-function quayPoint(x, z) {
-  return [x, quayHeight(z), z];
-}
 const quayPaths = [
   {
     from: "greek-harbor",
@@ -161,6 +162,7 @@ const coast = {
           ]
         : [],
       water: night ? [0.036, 0.094, 0.184, 0.95] : [0.027, 0.302, 0.52, 1.5],
+      seed: world.run?.seed ?? 143,
       air: night ? [0.192, 0.247, 0.42, 0.21] : [0.61, 0.79, 0.98, 0.084],
     };
   },
