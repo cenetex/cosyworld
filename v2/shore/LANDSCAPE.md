@@ -125,7 +125,7 @@ npm run v2:card:assets:check
 
 The [landscape tests](../../test/card-shore-landscape.test.mjs) compare
 generated vertex buffers across seeds, measure shared edges and check the
-actual supporting triangles at 18,720 route samples. The
+actual supporting triangles at 26,520 route samples. The
 [valley tests](../../test/card-shore-valley.test.mjs) check stream continuity,
 building footprints, daylight and night geometry, camera clearance and
 phone framing. The triangle checks allow 7 mm of

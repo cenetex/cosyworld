@@ -139,30 +139,63 @@ export function createCombatTravel({
   let travelShown = Promise.resolve(),
     revealTravel = () => {};
   let changing;
+  async function finishEscort(escort, signal) {
+    let timer;
+    let resolve;
+    const promise = new Promise(done => { resolve = done; });
+    const detail = { ...escort, finish: resolve };
+    stage.dispatchEvent(new CustomEvent("shore-escort", { detail }));
+    if (!detail.cancel) return;
+    document.body.dataset.handAway = "true";
+    const stop = () => {
+      detail.cancel();
+      delete document.body.dataset.handAway;
+      resolve();
+    };
+    try {
+      signal.addEventListener("abort", stop, { once: true });
+      timer = setTimeout(stop, travelMs + 300);
+      await promise;
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", stop);
+    }
+  }
   async function presentChange(change, landed) {
     const mine = bumpTrip();
     changing = new AbortController();
     travelShown = new Promise(resolve => { revealTravel = resolve; });
     setCovering(true);
     syncHandDrop();
-    stage.setAttribute("data-transforming", "");
     try {
+      if (change.escort && !reducedMotion.matches) {
+        await finishEscort(change.escort, changing.signal);
+        if (mine !== getTrip()) return;
+      }
+      stage.setAttribute("data-transforming", "");
       uncover(change.seer, { batch: true, fade: false });
       await showChange(change, backdrop, reducedMotion, sfx, changing.signal);
     } catch (error) {
       console.warn("Could not present the transformation", error);
     } finally {
-      stage.removeAttribute("data-transforming");
       if (mine === getTrip()) {
+        stage.removeAttribute("data-transforming");
         changing = null;
         setCovering(false);
         revealTravel();
+        if (change.escort) delete document.body.dataset.handAway;
         landed();
+        if (change.escort && stage.dataset.shore && !reducedMotion.matches)
+          stage.animate([{ opacity: 0 }, { opacity: 1 }], {
+            delay: 80, duration: 320, fill: "backwards",
+          });
       }
     }
   }
   function cancelTravel() {
     changing?.abort();
+    changing = null;
+    stage.removeAttribute("data-transforming");
     endCombat();
     bumpTrip();
     clearSwapFrom();

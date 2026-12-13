@@ -6,6 +6,7 @@ in vec3 p;
 in vec2 st;
 in vec4 pigment;
 out vec4 frag;
+#include "hellas.glsl"
 float footprint(vec2 pos,vec4 shoe){
   float c=cos(shoe.w),s=sin(shoe.w);
   vec2 d=mat2(c,s,-s,c)*(pos-shoe.xy)/(vec2(.092,.165)+.38*shoe.z);
@@ -26,10 +27,12 @@ float shadowAt(vec4 actor,int i,vec3 key){
   return (base+(.88-base)*plant)*(1.-smoothstep(.04,.24,abs(p.y-actor.y)));
 }
 void main(){
-  vec4 swatch=texture(paint,st);
+  int mat=int(pigment.w+.5);
+  vec4 swatch=mat>=8 ? vec4(1.) : texture(paint,st);
   vec3 n=normalize(cross(dFdx(p),dFdy(p)));
   if(swatch.a<.38 || p.y<-.002)discard;
   vec3 c=swatch.rgb*pigment.rgb;
+  if(mat>=8)c=thebanSurface(mat,n,c);
   float d=distance(p,camera.xyz);
   if(pigment.w==7.){
     float needles=noise(p.xy*vec2(35.,22.)+p.z*19.);
@@ -73,7 +76,9 @@ void main(){
       warm+=.94*(.3+abs(dot(n,normalize(dir))))/(.49+dot(dir,dir));
     }
     c+=(.075+.53*c)*amber*min(1.8,warm);
-    if(abs(n.y)>.57 && p.y<1.1){
+    // shadowAt already rejects surfaces away from the walker's feet.
+    // The Theban hills rise above the old shoreline cutoff.
+    if(abs(n.y)>.57){
       float shade=max(shadowAt(world[4],8,key),shadowAt(world[5],10,key));
       shade=max(shade,shadowAt(world[6],12,key));
       c*=1.-shade;
@@ -81,7 +86,7 @@ void main(){
       c+=amber*gleam*.084*noise(p.xz*vec2(21.,41.))*(1.-shade)*min(1.,warm);
     }
   }
-  if(pigment.w==0. && abs(n.y)>.57 && p.y<1.15){
+  if(pigment.w==0. && abs(n.y)>.57){
     float grain=noise(p.xz*vec2(3.8,14.));
     float cloud=noise(p.xz*1.4)+.63*noise(p.xz*3.5);
     c*=.77+.17*grain+.17*cloud;
@@ -93,5 +98,6 @@ void main(){
     float low=1.-smoothstep(.1,.86+1.76*mist,p.y);
     c=mix(c,air.rgb*vec3(.79,.84,.97),low*smoothstep(7.,19.,d)*.55);
   }
-  frag=vec4(c,.25);
+  // Mark the procedural landscape separately from paintings and the cast.
+  frag=vec4(c,mat>=8?.45:.25);
 }

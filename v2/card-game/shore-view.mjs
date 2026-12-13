@@ -16,6 +16,7 @@ import { cardActions } from "./cards.mjs";
 
 import { buildTerrain } from "./shore-terrain.mjs";
 import { sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
+import { conversationStart } from "./shore-escort.mjs";
 const key = "cosyworld.shore3d";
 export { shorePlace };
 export { shoreCamera };
@@ -38,6 +39,7 @@ export function createShoreView({
   cardIsCovered,
   cardIsClosed,
   getSelected,
+  dropFigure,
 }) {
   const button = document.getElementById("shore-toggle");
   const status = document.getElementById("shore-status");
@@ -63,6 +65,11 @@ export function createShoreView({
   const data = new Float32Array(96);
   const shadows = data.subarray(16, 56);
   let posed;
+  let opening;
+  function revealOpening() {
+    clearTimeout(opening);
+    stage.removeAttribute("data-shore-preparing");
+  }
   let scale = weak ? 0.62 : 1,
     slow = 0;
 
@@ -71,14 +78,21 @@ export function createShoreView({
     button.textContent = "3D shore: " + (enabled ? "on" : "off");
     status.textContent = failed
       ? "The painted view is active. Turn 3D on again to retry."
-      : "Explore the shore, Theban coast, Deep Wilderness and Lonely Forest in 3D. Other places keep their paintings.";
+      : "Explore the shore, Thebes, the road to Oedipus, Deep Wilderness and Lonely Forest in 3D. Other places keep their paintings.";
+  }
+  function releaseResidents() {
+    for (const figure of cast.querySelectorAll("[data-shore-leaving]"))
+      dropFigure(figure);
   }
   function stop() {
+    revealOpening();
+    releaseResidents();
     if (gpu && !gpu.ready) gpu.request = gpu.region = null;
     cancelAnimationFrame(frame);
     frame = 0;
     last = 0;
     clearRoute(stage);
+    walk?.finish?.();
     walk = false;
     state = posed = null;
     canvas.hidden = true;
@@ -237,12 +251,14 @@ export function createShoreView({
       level,
     );
     if (
-      walk ||
+      walk || state.talk != null ||
       posed !== state ||
       width !== state.width ||
       height !== state.height
     ) {
-      advance(state, walk, camera, level, t, rect, cast);
+      const talk = state.talk == null ? null : (now - state.talk) / 1000;
+      advance(state, walk, camera, level, t, rect, cast, talk);
+      if (talk >= 3) state.talk = null;
       if (!walk || t >= 1) {
         const top = floorMark.top;
         stage.style.setProperty("--shore-ground", top.toFixed(2) + "px");
@@ -280,7 +296,12 @@ export function createShoreView({
     }
     canvas.hidden = false;
     if (stage.dataset.shore !== state.id) stage.dataset.shore = state.id;
+    if (stage.hasAttribute("data-shore-preparing") && state.actors.every(({id, figure}) =>
+      (id !== "vale" && id !== "greek-ismene") || figure.dataset.shoreModel === id))
+      revealOpening();
     if (walk && t >= 1) {
+      releaseResidents();
+      walk.finish?.();
       walk = false;
       updateModels();
     }
@@ -300,6 +321,10 @@ export function createShoreView({
     if (state && region !== state.region) stop();
     renderDepth(stage, backdrop, null, painting);
     if (!gpu) {
+      if (!pending && !lost && region.pack === "greek-drama" && !reducedMotion.matches) {
+        stage.setAttribute("data-shore-preparing", "");
+        opening = setTimeout(revealOpening, 1700);
+      }
       load();
       return;
     }
@@ -324,20 +349,32 @@ export function createShoreView({
     const moved = state && state.id !== id;
     if (!state || moved || state.reduced !== reducedMotion.matches) {
       start = 0;
-      const link = moved && canWalk && sceneLink(state.id, id);
+      walk?.finish?.();
+      const link = moved && canWalk && state.traveler === traveler && sceneLink(state.id, id);
+      const move = link && world.turn === state.turn + 1 && world.log.findLast(e =>
+        e.turn === world.turn && e.fromLocationId === state.id && e.locationId === id &&
+        (e.verb === "move" || (e.verb === "accompany" && e.accepted)) && e.actorId === traveler);
       walk =
-        link && !reducedMotion.matches && !stage.hasAttribute("data-combat")
-          ? { ...link, from: new Set(state.actors.map(({ id }) => id)) }
+        link && (move || !region.paths[link.leg].follow) &&
+        !reducedMotion.matches && !stage.hasAttribute("data-combat")
+          ? { ...link, companion: move?.targetId, from: new Set(state.actors.map(({ id }) => id)) }
           : false;
     }
+    if (!walk) releaseResidents();
     const style = region.describe(input, cardIsCovered, cardIsClosed);
+    const visible = actors().filter(a => a.id !== "greek-ismene" || region.pack === "greek-drama");
+    const escort = visible.some(a => a.id === "greek-ismene" && a.figure.getAttribute("aria-hidden") !== "true");
     state = {
       id,
+      turn: world.turn,
+      seed: world.run.seed,
+      talk: escort && !walk && !reducedMotion.matches && !stage.hasAttribute("data-combat")
+        ? conversationStart(state, world, id, traveler, performance.now()) : null,
       region,
       site,
       style,
       preview,
-      actors: actors(),
+      actors: escort ? visible.filter(a => a.id !== "keeper") : visible,
       traveler,
       night,
       lamp,
@@ -370,6 +407,30 @@ export function createShoreView({
     } else schedule();
   }
   let modelLoading = false;
+  stage.addEventListener("shore-escort", ({ detail }) => {
+    if (!gpu?.ready || walk || !state || state.id !== detail.from ||
+        reducedMotion.matches || stage.hasAttribute("data-combat") ||
+        cardIsClosed(detail.to) || state.traveler !== detail.viewer ||
+        ![detail.viewer, detail.companion].every(id => state.actors.some(a =>
+          a.id === id && a.figure.dataset.shoreModel === id))) return;
+    const link = sceneLink(state.id, detail.to);
+    if (!link) return;
+    state = { ...state, id: detail.to, site: scenes.get(detail.to) };
+    start = performance.now();
+    const crossing = { ...link, companion: detail.companion, from: new Set([detail.companion]), finish: detail.finish };
+    walk = crossing;
+    delete stage.dataset.shoreTarget;
+    stage.setAttribute("data-shore-walking", "");
+    schedule();
+    detail.cancel = () => {
+      if (walk !== crossing) return;
+      walk = false;
+      posed = null;
+      clearRoute(stage);
+      stage.removeAttribute("data-shore-walking");
+      schedule();
+    };
+  });
   button.onclick = () => {
     enabled = !enabled;
     failed = false;
@@ -391,8 +452,12 @@ export function createShoreView({
       last = 0;
     } else schedule();
   });
-  return (next) => {
-    input = next;
-    refresh();
+  return {
+    wide: (id, painting, overlay) => enabled && scenes.get(id)?.region.pack === "greek-drama" &&
+      shorePlace({ id, painting, overlay }),
+    render(next) {
+      input = next;
+      refresh();
+    },
   };
 }

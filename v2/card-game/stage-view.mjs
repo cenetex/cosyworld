@@ -73,7 +73,7 @@ export function createStageView({
   placeHere,
 }) {
   const shore = createShoreView({
-    stage, cast, backdrop, reducedMotion, cardIsCovered, cardIsClosed, getSelected,
+    stage, cast, backdrop, reducedMotion, cardIsCovered, cardIsClosed, getSelected, dropFigure,
   });
   const gestures = createStageGestures(cast, reducedMotion, cardIsClosed);
   const showGreekCast = greekStage(stage, reducedMotion);
@@ -129,6 +129,12 @@ export function createStageView({
     if (exits.has(figure) || figure.dataset.settling) return;
     if (remove) figure.dataset.removing = "true";
     figure.setAttribute("aria-hidden", "true");
+    if (remove && figure.hasAttribute("data-shore-extra") &&
+        travelVeil.matches(".travelling[data-shore-walk]") && !reducedMotion.matches &&
+        !stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]')) {
+      figure.dataset.shoreLeaving = "";
+      return;
+    }
     if (reducedMotion.matches || travelVeil.classList.contains("travelling")) {
       if (remove) dropFigure(figure);
       return;
@@ -171,7 +177,6 @@ export function createStageView({
     stage.toggleAttribute("data-blind", blind);
     stage.setAttribute("aria-label", blind ? "Current scene, obscured by blindness" : "Current scene");
     cast.setAttribute("aria-hidden", String(blind));
-    scene.slots = visibleStageCast(world, dreamReader, cardIsCovered);
     stage.dataset.placeCovered = String(cardIsCovered(scene.locationId));
     stage.dataset.presentedRevision = String(world.revision);
     const img = backdrop;
@@ -180,6 +185,11 @@ export function createStageView({
     const upgrade = !cardIsCovered(id) &&
       (drawings.grave(view, id) ?? placeTierPainting(view, id, cardIsCovered, drawings.tier(view, id)));
     const painting = upgrade || scene.background;
+    const wide = !world.controlledActors && !blind && !dreamReader &&
+      !cardIsCovered(id) && shore.wide(id, painting, scene.overlay);
+    const paintedReview = reviewing && !(wide && id === placeHere() && stage.dataset.shore === id);
+    const seats = wide && !paintedReview ? 4 : undefined;
+    scene.slots = visibleStageCast(world, dreamReader, cardIsCovered, seats);
     const background = imageUrl(painting);
     const stayed = img.dataset.place === scene.locationId;
     const phase = scene.daylight?.phase || "day";
@@ -255,6 +265,7 @@ export function createStageView({
       dream: Boolean(dreamReader),
       through: view.log.length - 1,
       cast: scene.slots,
+      seats,
       line: resolvedBeat ? null : scene.line,
       activeSpeaker: resolvedBeat ? null : scene.activeSpeaker,
       review: true,
@@ -301,7 +312,12 @@ export function createStageView({
         }),
         ...removed,
       );
-      for (const figure of removed) leaveFigure(figure, true);
+      for (const figure of removed) {
+        const successor = world.became?.[figure.dataset.avatar];
+        if (stage.dataset.shore && successor && scene.slots.includes(successor))
+          dropFigure(figure);
+        else leaveFigure(figure, true);
+      }
     }
     const models = [];
     const pack = packOf(scene.locationId)?.id;
@@ -319,6 +335,8 @@ export function createStageView({
         // A returning actor keeps this figure after its earlier farewell.
         exits.delete(figure);
         delete figure.dataset.removing;
+        delete figure.dataset.shoreLeaving;
+        figure.querySelector("[data-shore-still]")?.remove();
         delete figure.dataset.settling;
         for (const animation of figure.getAnimations()) animation.cancel();
       }
@@ -417,10 +435,10 @@ export function createStageView({
       const entering =
         arrivalKey && figure.dataset.arrival !== arrivalKey && !reviewing;
       figure.dataset.arrival = arrivalKey;
-      if (!arrivalKey) figure.classList.remove("entering");
-      const walking = figure.dataset.shoreModel && (id === currentActor(world) || actor.pose === "walk") &&
-        stage.dataset.shore &&
-        travelVeil.matches(".travelling[data-shore-walk]");
+      const walking = stage.dataset.shore &&
+        (travelVeil.matches(".travelling[data-shore-walk]") ||
+          ((stayed || stage.dataset.shore === scene.locationId) && figure.dataset.grounded));
+      if (!arrivalKey || walking) figure.classList.remove("entering");
       if (entering && !walking) {
         figure.classList.add("entering");
         const version = trip;
@@ -469,7 +487,7 @@ export function createStageView({
       locationId: scene.locationId, pack,
       obscured: blind || dreamReader || sleepLight.hold || cardIsCovered(scene.locationId) ||
         trailDarkness >= 1 || stage.dataset.combat === "true",
-      reviewing,
+      reviewing: paintedReview,
     });
     showPreferredLocations(
       staging.actors,
@@ -496,14 +514,14 @@ export function createStageView({
       ease: stayed && !sleepLight.cut,
     });
 
-    shore({
+    shore.render({
       id, painting, world, night, traveler: currentActor(world),
       depth: upgrade ? null : authored.depth, overlay: scene.overlay,
-      blocked: blind || reviewing || dreamReader || sleepLight.hold || cardIsCovered(id) ||
-        stage.hasAttribute("data-sleep"),
+      blocked: blind || paintedReview || dreamReader || sleepLight.hold || cardIsCovered(id) ||
+        stage.matches('[data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'),
       lamp: stage.dataset.portableLight === "true",
       actors: () => staging.actors.flatMap(({ id, pose, facing }, index) => {
-        if (drawnPortrait(id, pose === "sleep")) return [];
+        if (drawnPortrait(id, pose === "sleep") || (id === "greek-ismene" && cardIsCovered(id))) return [];
         const figure = cast.children[index];
         const lamp = figure.querySelector('.portrait-held-item[data-item="lamp"]');
         return { id, pose, facing, figure, lamp: !!lamp, lit: lamp?.dataset.lit === "true" };

@@ -45,6 +45,10 @@ export function buildTerrain(build, state = {}) {
     effect = 0,
     pigments,
   ) {
+    if (typeof material === "object") {
+      effect = material.effect;
+      material = material.color;
+    }
     const solid = material.startsWith("#");
     const key = solid ? "" : material;
     const color = solid ? rgb(material) : white;

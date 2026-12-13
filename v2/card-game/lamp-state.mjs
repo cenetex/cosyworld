@@ -1,5 +1,5 @@
 import lighting from "./trail-light.json" with { type: "json" };
-import { lampNeeded } from "./world/trail-light.mjs";
+import { lampBurns } from "./world/trail-light.mjs";
 import { heldItem } from "./held-item.mjs";
 import { itemPlace, rootHolder } from "./world/items.mjs";
 import {
@@ -31,7 +31,7 @@ export function settleLamp(world) {
   const lamp = world.items.lamp,
     owner = rootHolder(world, "lamp"),
     place = itemPlace(world, "lamp"),
-    needsFlame = !lighting || lampNeeded(world, place),
+    needsFlame = !lighting || lampBurns(world, place),
     mayBurn = needsFlame || lighting.ritualFlames.includes(place);
   Object.assign(
     lamp,

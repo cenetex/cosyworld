@@ -27,6 +27,7 @@
     "greek-road-thebes": {"bearing": "the lights along the Theban Harbor Road"},
     "greek-road-athens-eleusis": {"bearing": "the lights along the Sacred Way"},
     "willows-camp": {"bearing": "the River Camp fire"},
+    "pond": {"bearing": "the Charybdis’s lights at Black Pond", "berth": "greek-ship"},
     "greek-ajax-landing": {"bearing": "the Scylla’s lights at the Trojan Camp Landing", "berth": "greek-scylla"},
     "willows-landing": {"bearing": "the Charybdis’s lights in the mist at the River Landing", "mist": {"ship": "greek-ship", "dock": "pond"}},
     "wilderness-mossy-crossroads": {"bearing": "the wayside lantern at Mossy Crossroads"},

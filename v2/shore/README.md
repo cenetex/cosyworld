@@ -16,6 +16,28 @@ to create or resume `thebes-preview`. It uses the Greek pack landing at
 seed 17. Take the Theban Harbor Road to the Theban Courtyard. Return to
 the road and then the harbor. Both preview saves are browser-local.
 
+## Ismene's walk
+
+Open [the Hillside Sanctuary](http://127.0.0.1:4186/shore.html?region=ismene)
+for a separate local table called `ismene-preview`. The first visit replays
+eleven legal card plays from the Greek landing at seed 17. Vale has traded
+water for the Household Token, given it to Ismene and gone with her to meet
+Creon. She now wants to give it to Oedipus. The game saves each choice.
+
+1. Pair Ismene with the Theban Palace Forecourt, Market Well, Courtyard and
+   City Gate in order. Choose **Accompany** for each destination.
+2. Give the Wine to the Gate Guard. Play the City Gate card to **Wait** twice.
+   The guard leaves and the gate opens.
+3. Accompany Ismene to the Exposed Battlefield, Cithaeron Road, the Hillside
+   Sanctuary of Cithaeron, the Seventh Gate, Cadmea Street and Oedipus’s
+   Palace Forecourt.
+
+On this route the final play takes the token to Oedipus on turn 24. Watch
+Ismene enter the court before she becomes Tiresias. Other choices can change
+the outcome. Returning to the preview resumes that browser’s save.
+Add `&take=2` to start a second practice table. Takes 1 through 99 each
+have a separate save, so the first trip remains available.
+
 ## Valley walks
 
 Start at [Mossy Crossroads](http://127.0.0.1:4186/shore.html?region=wilderness)
@@ -35,7 +57,8 @@ default is painted. The query parameter `shore=3d` or `shore=painted` takes
 precedence on page load. A normal game still starts in the attic.
 
 The view follows the existing stage, legal card choices and committed moves.
-The valley joins 16 places across two packs. Other locations, special
+The pond has three connected places. Thebes has thirteen. The valley joins
+16 places across two packs. Other locations, special
 paintings, hidden scenes and dreams use the existing artwork. The existing
 combat beats drive the 3D rigs. The cards, resolve pips, visibility, Lamp
 and turn rules work as before.
@@ -57,8 +80,11 @@ about movement, company, visibility and time.
 | `shore-valley.mjs` | Combines the two packs’ trails, river system, planting, hamlets and discovered landmarks. |
 | `shore-forest.mjs` | Assembles the pond bank, mirror, station, tracks and rear yard. |
 | `shore-thebes.mjs` | Builds the quay, moored vessel, arcades, hillside road, table and courtyard well. |
+| `shore-escort.mjs` | Locates the eleven inland stops and defines the grade shared by the road and the walkers. |
+| `shore-cadmea.mjs` | Builds the temples, market, gates, valley, hillside paths and palace around that road. |
 | `shore-route.mjs` | Interpolates positions in metres and projects the camera, feet and portrait anchors. |
-| `shore-view.mjs` | Loads the selected module, prepares its textures and submits frames. |
+| `shore-view.mjs` | Loads the selected module, prepares its materials and submits frames. |
+| `shore-materials.mjs` | Gives each Theban material its daytime color and effect number in `hellas.glsl`. |
 
 ### Add a place
 
@@ -88,7 +114,8 @@ about movement, company, visibility and time.
    Pass momentary cues through frame uniforms. Unsupported scenes fall
    back to the normal stage, and leaving cancels pending scene preparation.
 5. Author one world in `build(kit, state)`. Give each surface a material
-   name from `state.materials` or a solid hex color. Use normalized image
+   name from `state.materials`, a solid hex color or a procedural material
+   with `color` and `effect` fields. Use normalized image
    rectangles `[left, top, right, bottom]` or four UV pairs for a quad.
    The builder emits XYZ, UV, RGB tint and an effect number per vertex.
    The current C upload accepts 16 batches of up to 200,000 vertices each.
@@ -100,9 +127,10 @@ about movement, company, visibility and time.
 
 ### Scope
 
-The pond and coast each have three places. Wine-Dark Harbor, Theban
-Harbor Road and Theban Courtyard are the first three of 106 places in the
-Wine-Dark Sea pack at revision 120. The ship at its berth is a scenic prop.
+The coast meets Ismene’s route at the Theban Courtyard. The buildings
+and distances are compressed to keep a single travel card to one short
+walk. Both gates take their state from the resolved artwork. The ship at
+its berth is a scenic prop.
 Boarding, sailing and other unsupported places use their original artwork.
 A voyage needs its own deck, horizon and transport poses. Standalone places
 without a walking edge will need an explicit resting camera before registration.
@@ -111,8 +139,11 @@ The normal stage also handles transitions between separate regions.
 ## Rendering
 
 - The regular backdrop stays hidden throughout a supported walk.
-  The source paintings supply texture details for the terrain, props
-  and distant sky. The same geometry appears during rest and travel.
+  The forest uses the source paintings. Thebes draws one untextured mesh.
+  The fragment shader uses world coordinates for road stones, timber,
+  plaster, foliage, grass, hills and clouds. Local surface coordinates keep
+  the fluting, banners and bronze decorations attached to each piece.
+  The same geometry appears during rest and travel.
   The background is authored for these camera paths. A free camera
   could see the backs of walls and the ends of distant scenery.
 - `shore.c` uses Sokol for color and depth targets in a single WebGL 2
@@ -135,6 +166,12 @@ The normal stage also handles transitions between separate regions.
   1.25 million pixels and scales down under load. Reduced motion skips the
   trip and holds still frames.
 - `shore-route.mjs` samples the bank and courtyard paths in both directions.
+  A resident stays at a world position as the camera passes. An outgoing
+  guest retains their last visible pose through the fade. Known residents
+  at the next stop come into view on approach. Face-down cards still have
+  to be revealed before a new resident appears. The Theban stage has room
+  for two walkers and two residents. A short dim and lift keeps this cast
+  in place. A dream or a change of light uses the normal sleep presentation.
   Each character has a lane and a standing mark. Movement and rest use the
   same perspective projection. On narrow screens the actors stand closer
   together. The camera holds while they turn, then rounds the corner as they
@@ -163,7 +200,7 @@ shader uses the same lens, horizon and foot ray as `projectFoot`. The
 combat close-up creates its own portrait canvases on demand.
 
 Keep the 40 floats from `castLights` in sync with `shore.c` and the shader.
-The first four vectors are Vale, Pip, the Keeper and the wick. Six more
+The first four vectors are Vale, Pip, the Keeper or Ismene, and the wick. Six more
 vectors describe the left and right shoes in that order for each character.
 Each shoe carries world X, world Z, lift and heading in radians.
 Combat clears all ten vectors.
@@ -197,3 +234,34 @@ The browser check hides each traveler in turn and reads the shared canvas
 above and below the bank. It also triggers a WebGL reset when the browser
 provides the extension. To check occlusion by eye, leave Empty Station for
 the courtyard and watch Vale cross behind the foreground lamp.
+
+## Attica rendering notes
+
+The practice table trades water for the Household Token and visits Creon
+with Ismene. Replay the route with legal card actions. The browser check
+switches to reduced motion for the middle legs, then restores animation
+for the final approach. It also reviews an earlier line at the gate.
+
+- **Ground and materials.** The waterfront meets the inland route at the
+  courtyard. Keep level landings for turns and share the same slopes with
+  the walkers. Leave the foreground clear through the valley and the arcade.
+  The skyline continues behind the gates. The material numbers select
+  branches in `hellas.glsl`. Their colours represent daylight before weather
+  and night lighting.
+- **Cast and light.** A white texture preserves the Greek models' `COLOR_0`.
+  Omit the packed Lamp mesh from the two body passes. Attach the shared Lamp
+  at the handle and preserve its scale across actors. The Keeper and Ismene
+  share a shadow and lane. Move the Keeper to the guest row during the escort.
+  Give the rigs a bounded wait on first load. Fade actors by coverage because
+  the composite pass uses alpha to identify materials.
+- **Residents.** Project each resident from a fixed world point measured
+  with the resting camera. A departing figure keeps its last image while
+  its rig releases GPU resources. Set narrow guest rows farther upstage.
+  The gate needs room for the guard and Antigone when Vale gives Wine.
+  Reviewing dialogue keeps the current cast in place. Only a newly witnessed
+  conversation triggers an approach.
+- **Identity changes.** The save and action log can already name Tiresias
+  while the two departing models still walk to the court. Keep their street
+  positions for the approach. Allow the court a frame to replace the cast
+  under the cut. Restore the hand after the old cards leave and show the
+  new identity's portrait. Combat retains the usual card portraits.

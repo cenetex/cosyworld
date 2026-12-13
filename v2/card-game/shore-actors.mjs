@@ -1,7 +1,13 @@
 import { combatCue, combatJoints, sampleJoints } from "./shore-combat.mjs";
 
-const cast = { vale: "vale", moth: "pip", keeper: "keeper" };
+const ismene = "greek-ismene";
+const cast = { vale: "vale", moth: "pip", keeper: "keeper", [ismene]: ismene };
+const traveller = (id) => id === "vale" || id === ismene;
 async function fetchModel(name, signal) {
+  if (name === ismene) {
+    const { greekModels } = await import("./greek-models.mjs");
+    return greekModels()(name, signal);
+  }
   const url = new URL(
     "./assets/black-pond/cast/" + name + ".glb",
     import.meta.url,
@@ -16,7 +22,7 @@ function visibleActor(stage, state, id) {
   if (
     !actor ||
     !stage.contains(actor.figure) ||
-    stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]') ||
+    stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])') ||
     !["listen", "speak", "walk", "threaten", "attack", "guard"].includes(
       actor.pose,
     )
@@ -28,6 +34,11 @@ function visibleActor(stage, state, id) {
     figure.querySelector(".portrait-body > img[data-shade]")
   )
     return null;
+  if (id === ismene) {
+    const source = figure.querySelector(".portrait-body > img")?.dataset.source;
+    if (source !== "./assets/greek-drama/chthonic-ismene.png" ||
+        figure.dataset.combatArt || !["listen", "speak", "walk"].includes(actor.pose)) return null;
+  }
   const item = figure.querySelector(".portrait-held-item");
   if (
     item &&
@@ -35,27 +46,27 @@ function visibleActor(stage, state, id) {
       (item.dataset.item === "lamp" && !actor.lamp))
   )
     return null;
-  return actor;
+  return id === ismene ? { ...actor, carrying: !!item } : actor;
 }
 
 function performanceFor(previous, actor, state, place, now) {
-  const { id, lamp, lit, walking, facing, selected } = actor;
+  const { id, lamp, lit, walking, facing, selected, carrying = lamp } = actor;
   const same = previous && previous.place === place && previous.lamp === lamp;
   let action = same && !state.reduced ? previous.action : null;
   if (state.reduced) action = null;
   else if (walking && (!same || !previous.walking))
     action = {
-      name: id === "vale" && !lamp ? "Walk Empty" : "Walk",
+      name: traveller(id) && !carrying ? "Walk Empty" : "Walk",
       start: now,
-      duration: id === "vale" ? 28 / 24 : 1,
+      duration: traveller(id) ? 28 / 24 : 1,
     };
-  else if (id === "vale" && same && lamp && lit !== previous.lit)
+  else if (traveller(id) && same && lamp && lit !== previous.lit)
     action = {
       name: lit ? "Light" : "Douse",
       start: now,
       duration: lit ? 36 / 24 : 40 / 24,
     };
-  else if (id !== "vale" && selected && !previous?.selected && !walking)
+  else if (!traveller(id) && selected && !previous?.selected && !walking)
     action = {
       name: id === "moth" ? "Offer" : "Hush",
       start: now,
@@ -65,6 +76,7 @@ function performanceFor(previous, actor, state, place, now) {
     id,
     selected,
     preview: actor.preview,
+    carrying,
     lamp,
     lit,
     walking,
@@ -78,10 +90,10 @@ function performanceFor(previous, actor, state, place, now) {
 }
 
 function sample(current, now, combat, toward) {
-  const { lamp, facing, action, reduced, start } = current;
+  const { facing, action, reduced, start } = current;
   const direction = facing === "left" ? -1 : 1;
   const idle = {
-    name: current.id === "vale" && !lamp ? "Ground Idle" : "Idle",
+    name: traveller(current.id) && !current.carrying ? "Ground Idle" : "Idle",
     time: reduced ? 0 : (now - start) / 1000,
   };
   if (combat)
@@ -201,6 +213,10 @@ function portrait(stage, id, prop, ready, sceneGL) {
       if (mesh) ready();
       return;
     }
+    if (id === ismene) {
+      delete figure.dataset.shoreModel;
+      return;
+    }
     if (!canvas) setupPortrait();
     if (!canvas) return;
     const body = figure.querySelector(".portrait-body");
@@ -296,7 +312,7 @@ function portrait(stage, id, prop, ready, sceneGL) {
     if (!resources) {
       const { signal } = lifetime;
       document.addEventListener("visibilitychange", refresh, { signal });
-      stage.addEventListener("standoff", standoff, { signal });
+      if (id !== ismene) stage.addEventListener("standoff", standoff, { signal });
       if (sceneGL)
         load(sceneGL)
           .then((render) => {
@@ -309,7 +325,7 @@ function portrait(stage, id, prop, ready, sceneGL) {
     const place =
       state.place ?? stage.querySelector("#backdrop")?.dataset.place;
     current = performanceFor(current, actor, state, place, performance.now());
-    if (!stage.hasAttribute("data-combat")) rest();
+    if (id !== ismene && !stage.hasAttribute("data-combat")) rest();
     refresh();
   }
 

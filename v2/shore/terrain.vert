@@ -12,6 +12,7 @@ void main(){
   p=point;
   pigment=tint;
   float clock=eye[0].z;
+  if(tint.w==22.)p.x+=.046*sin(clock*1.8+p.x*1.73+p.z)*(1.-uv.y);
   if(tint.w==1.)p.x+=.035*sin(clock*.75+p.x*1.73+p.z)*pow(clamp(1.-uv.y,0.,1.),2.);
   if(tint.w==2.)p.y+=.022*sin(clock*1.27+p.x*.36);
   vec3 ray=p-eye[1].xyz;
