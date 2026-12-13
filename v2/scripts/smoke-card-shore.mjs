@@ -36,6 +36,11 @@ const url = "http://127.0.0.1:" + server.address().port + "/?table=shoretest";
 const key = "cosyworld.reflected-shore.v1.shoretest";
 const errors = [];
 let browser;
+function canvasFitsViewport() {
+  const canvas = document.getElementById("shore-canvas");
+  return canvas?.width > 0 && canvas.height > 0 &&
+    Math.abs(canvas.width / canvas.height - innerWidth / innerHeight) < 0.005;
+}
 async function scene(
   save = pond,
   seen = [
@@ -197,9 +202,8 @@ try {
   }
   assert.equal(await model.isVisible(), true);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.waitForFunction(
-    () => document.getElementById("shore-canvas").width <= 390,
-  );
+  await page.waitForFunction(canvasFitsViewport);
+  assert(await gpu.evaluate((canvas) => canvas.width <= 390));
   assert.equal(await model.isVisible(), true);
   for (const [width, height] of [[320, 568], [844, 390]]) {
     await page.setViewportSize({ width, height });
@@ -271,10 +275,7 @@ try {
   await walk.locator('[data-shore-model="vale"]').waitFor();
   for (const [width,height] of [[1280,760],[390,844]]) {
     await walk.setViewportSize({width,height});
-    await walk.waitForFunction(() => {
-      const canvas = document.getElementById("shore-canvas");
-      return Math.abs(canvas.width/canvas.height - innerWidth/innerHeight) < .005;
-    });
+    await walk.waitForFunction(canvasFitsViewport);
     await settleHand(walk);
     const before=await marks(walk);
     assert.equal(before.length,2);
@@ -397,6 +398,7 @@ try {
   const playCards = async (kind, ...cards) => {
     await clearSelection(escort);
     for (const id of cards) await selectCard(escort, id);
+    if (kind === "give") await escort.emulateMedia({ reducedMotion: "no-preference" });
     await readyActionButton(escort, kind).click();
   };
   for (const place of ["palace","well","courtyard","gate","battlefield","cithaeron",
@@ -413,7 +415,6 @@ try {
       assert.deepEqual(await marks(escort), gateCast);
       await escort.locator("#live-line").click();
       await escort.locator("#live-line").waitFor({ state: "hidden" });
-      await escort.emulateMedia({ reducedMotion: "no-preference" });
       await playCards("give", "greek-wine-skin", "greek-guard");
       await revealOpening(escort);
       for (let i=0; i<2; i++) {

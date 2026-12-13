@@ -34,13 +34,25 @@ export function rivalries() {
 }
 const rivalryOf = (item) => rivalries().find((r) => r.office === item);
 
+const heirDraws = new WeakMap();
 export function heirOf(s, id) {
-  const ids = Object.keys(s.actors).sort(), seen = new Set([id]);
-  for (let heir = id; ;) {
-    heir = seeded(s, `heir:${heir}`, ids.filter((other) => !seen.has(other)));
-    if (!heir || alive(s, heir)) return heir;
-    seen.add(heir);
+  const ids = Object.keys(s.actors), seed = s.run?.seed;
+  let draws = heirDraws.get(s.actors);
+  if (!draws || draws.seed !== seed || draws.ids.length !== ids.length ||
+    ids.some((actor, i) => actor !== draws.ids[i])) {
+    draws = { seed, ids, sorted: [...ids].sort(), first: new Map() };
+    heirDraws.set(s.actors, draws);
   }
+  if (!draws.first.has(id))
+    draws.first.set(id, seeded(s, `heir:${id}`, draws.sorted.filter((other) => other !== id)));
+  let heir = draws.first.get(id);
+  if (!heir || alive(s, heir)) return heir;
+  const seen = new Set([id]);
+  do {
+    seen.add(heir);
+    heir = seeded(s, `heir:${heir}`, draws.sorted.filter((other) => !seen.has(other)));
+  } while (heir && !alive(s, heir));
+  return heir;
 }
 export function claimant(s, line) {
   const head = line.find((id) => unburied(s, id));
@@ -51,7 +63,7 @@ const crowned = (s, item, id) => !rivalryOf(item) || claimants(s, rivalryOf(item
 export const officesOf = (s, id) =>
   OFFICES().filter((item) => inPlay(s, item) && rootHolder(s, item) === id && crowned(s, item, id));
 export const heldCrown = (s, id, item) =>
-  Boolean(id) && officesOf(s, id).includes(item);
+  Boolean(id) && OFFICES().includes(item) && inPlay(s, item) && rootHolder(s, item) === id && crowned(s, item, id);
 export function kingOf(s, r) {
   const id = inPlay(s, r.office) ? rootHolder(s, r.office) : null;
   return id && king(s, id) && claimants(s, r).includes(id) ? id : null;

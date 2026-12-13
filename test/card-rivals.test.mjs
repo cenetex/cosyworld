@@ -25,6 +25,24 @@ afterEach(() => {
 });
 
 describe("two rivals", () => {
+  it("checks the heir's fate on every lookup and redraws when the roster or seed changes", () => {
+    const s = world();
+    const first = heirOf(s, "test-a");
+    const check = () => expect(heirOf(s, "test-a")).toBe(heirOf(structuredClone(s), "test-a"));
+    s.actors[first].fate = { state: "grave" };
+    expect(heirOf(s, "test-a")).not.toBe(first);
+    check();
+    delete s.actors[first].fate;
+    expect(heirOf(s, "test-a")).toBe(first);
+    s.actors.replacement = s.actors[first];
+    delete s.actors[first];
+    check();
+    for (const seed of [1, 7, 19]) {
+      s.run.seed = seed;
+      check();
+    }
+  });
+
   it("only a living rival holding the token is king", () => {
     rivalData.override = [rivalry];
     const s = world();
