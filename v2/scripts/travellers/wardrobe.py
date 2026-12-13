@@ -15,6 +15,12 @@ def dye(body, slot, color):
 
 
 def tailor(body, brass, trim, recipe):
+    if recipe.get("greek"):
+        from greek_wardrobe import dress
+
+        free_hand(trim, recipe)
+        return dress(body, brass, trim, recipe)
+
     tags = {"fabric": {}, "loose": [], "apron": [], "wheels": {}}
 
     def mark(strength=0, loose=None):

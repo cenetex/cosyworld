@@ -1,14 +1,19 @@
 from math import cos, pi, sin
 
-import numpy as np
-
+import greek_hair
+import greek_headwear
 import hair_shapes
+import numpy as np
 from face_shapes import bell, sculptor
 from geometry import local, rgb, rot, unit, world
 from hair_flow import BRAID_STRANDS, TAIL_LOCKS
 
 
-def face_warp(recipe):
+def age_factor(recipe):
+    return {"old": 1.0, "mature": 0.5}.get(recipe.get("age"), 0)
+
+
+def base_warp(recipe):
     if recipe.get("version") == 3:
         return sculptor(recipe)
     width, length, jaw, smile, tilt = recipe["face"]
@@ -35,9 +40,57 @@ def face_warp(recipe):
     return warp
 
 
+def face_warp(recipe):
+    base = base_warp(recipe)
+    age = age_factor(recipe)
+    cyclops = "cyclops" in recipe.get("details", ())
+
+    def warp(q, ids=None):
+        result = base(q)
+        x, y, z = q.T
+        if age:
+            front = np.clip((z - 2) * 0.26, 0, 1)
+            cheek = bell(y + 5.6, 3.8)
+            eye = bell(y - 0.1, 1.7) * front
+            # Deeper nasion and cheek hollows follow the expression targets.
+            result[:, 1] -= age * (0.33 * cheek + 0.21 * eye)
+            result[:, 2] += (
+                age
+                * front
+                * (
+                    0.78 * bell(x, 1.7) * bell(y + 2.4, 1.42)
+                    - 0.46 * bell(abs(x) - 4.6, 1.45) * bell(y + 3.65, 1.68)
+                )
+            )
+        if cyclops:
+            # The pattern has one complete eye island per side and four lid
+            # strips. Keep one animated eye at the centre and tuck the other
+            # below the intact skin. Transform its blink and gaze as well.
+            if ids is None:
+                ids = np.arange(len(q))
+            right = ((ids >= 2784) & (ids < 3384)) | ((ids >= 3987) & (ids < 4239))
+            left = ((ids >= 3384) & (ids < 3987)) | (ids >= 4239)
+            result[left, 2] -= 5
+            result[right, 0] = (x[right] + 3.58) * 1.52
+            result[right, 1] = 0.68 + y[right] * 1.44
+            result[right, 2] = z[right] - 0.48 * (x[right] + 3.58) + 1.96
+        return result
+
+    return warp
+
+
 def sculpt(body, recipe):
     """Fit expression targets along with the face, in portrait-local centimetres."""
     body.remove("pendant")
+    age = age_factor(recipe)
+    cyclops = "cyclops" in recipe["details"]
+    if cyclops and (
+        body.sections["irisR"] != [2917, 3029]
+        or body.sections["irisL"] != [3517, 3629]
+        or body.sections["eyelids"] != [3987, 4491]
+    ):
+        raise ValueError("Cyclops eye islands require the labelled Vale pattern")
+
     warp = face_warp(recipe)
     face = body.section("face")
     q = local(body.p[face])
@@ -58,7 +111,7 @@ def sculpt(body, recipe):
             ids = pattern.array(s["indices"], "<H", 1).ravel()
             delta = pattern.array(s["values"])
             if attr == "POSITION":
-                delta[:] = world(warp(local(body.p[ids] + delta))) - new[ids]
+                delta[:] = world(warp(local(body.p[ids] + delta), ids)) - new[ids]
                 entry.update(
                     min=np.minimum(delta.min(0), 0).tolist(),
                     max=np.maximum(delta.max(0), 0).tolist(),
@@ -72,6 +125,20 @@ def sculpt(body, recipe):
     for slot in ["neck", "hands", "complexion", "eyelids", "linerL", "linerR"]:
         c[body.section(slot)] *= tone
     c[body.section("lips")] *= tone**0.65
+    if recipe["hair"] == "tonsure":
+        skin = body.section("complexion")
+        height = local(body.p[skin])[:, 1:2]
+        # Fade out the pattern's baked fringe shadow above the eyebrows.
+        c[skin] += (rgb(recipe["skin"]) - c[skin]) * np.clip((height - 2.3) / 1.5, 0, 1)
+    if age:
+        section = body.section("complexion")
+        x, y, z = local(body.p[section]).T
+        eyes = bell(abs(x) - 3.46, 2.0) * bell(y + 1.52, 0.47)
+        folds = bell(abs(x) - 2.22 + 0.37 * (y + 4), 0.36) * bell(y + 5, 1.76)
+        c[section] *= (1 - age * np.clip(z / 6, 0, 1) * (0.29 * eyes + 0.25 * folds))[
+            :, None
+        ]
+        c[body.section("lips")] *= 0.86
     for side in ["L", "R"]:
         c[body.section("iris" + side)] *= rgb(recipe["eyes"]) / rgb("703f24")
         c[body.section("brow" + side)] = rgb(recipe["hairColor"]) * 0.36
@@ -83,7 +150,15 @@ def hair(body, trim, recipe, rng):
     w, h = recipe["face"][:2]
     start, end = body.sections["hair"]
     hat = "straw" in recipe["details"]
-    if style not in ("crop", "coils", "tousled", "ringlets", "bob", "plait", "queue"):
+    if not recipe.get("greek") and style not in (
+        "crop",
+        "coils",
+        "tousled",
+        "ringlets",
+        "bob",
+        "plait",
+        "queue",
+    ):
         raise ValueError(f"Unknown haircut {style}")
     layer = "cap" if style in ("crop", "coils") else "nape"
     stop = body.sections[layer][1]
@@ -101,7 +176,11 @@ def hair(body, trim, recipe, rng):
     variant = recipe.get("hairVariant", 0)
     if variant >= 2:
         rng = np.random.default_rng(rng.integers(2**32))
-    if hat:
+    if recipe.get("greek"):
+        if style == "tonsure":
+            body.remove("hair")
+        greek_hair.crown(trim, recipe, tint, rng)
+    elif hat:
         hair_shapes.under_brim(trim, (w, h), tint)
     elif style in ("crop", "coils"):
         hair_shapes.crop(trim, (w, h), tint, rng, style == "coils")
@@ -180,6 +259,8 @@ def hair(body, trim, recipe, rng):
 
 def accessories(trim, recipe):
     details = recipe["details"]
+    if recipe.get("greek"):
+        greek_headwear.headwear(trim, recipe)
     gold = "f4bd58"
     w, h = recipe["face"][:2]
     for sign in [-1, 1]:
@@ -204,7 +285,7 @@ def accessories(trim, recipe):
                 0.12,
                 gold,
             )
-        if "beard" in details:
+        if "beard" in details and not recipe.get("greek"):
             for i in range(11):
                 f = i / 10
                 trim.bead(
@@ -222,7 +303,7 @@ def accessories(trim, recipe):
                 [0.7, 1.06, 0.91, 0.22],
                 "62443a",
             )
-    if "beard" in details:
+    if "beard" in details and not recipe.get("greek"):
         for i in range(24):
             t = i * 2.39996
             trim.bead(

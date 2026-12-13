@@ -28,6 +28,7 @@ export function player(gl, actor, buffer) {
     compute,
     detail,
     action,
+    ensemble,
     anime = false,
     pitch = 0,
     expression = "idle",
@@ -42,7 +43,7 @@ export function player(gl, actor, buffer) {
       : handsFree
         ? "Ground Idle"
         : "Pond Idle";
-    let t = time + (lamp ? 0 : seed);
+    let t = time + (lamp || (ensemble && !moving) ? 0 : seed);
     if (action && lamp) {
       const down = model.clips.get("Set Down").duration;
       name = action.time < down ? "Set Down" : "Pick Up";
@@ -70,9 +71,15 @@ export function player(gl, actor, buffer) {
             ? holds
               ? 0.79 + 0.2 * Math.sin(beat * 2.5)
               : 0.93
-            : moving
-              ? 0.5 + 0.4 * Math.sin(phase)
-              : 0.32,
+            : ensemble
+              ? walk
+                ? 0
+                : 0.04 +
+                  0.18 * (1 + Math.cos(seed * 3.1)) +
+                  (moving ? 0.04 * Math.sin(phase) : 0)
+              : moving
+                ? 0.5 + 0.4 * Math.sin(phase)
+                : 0.32,
     };
     const hand = model.pose(t, name, null, 1, controls);
     const grounded =
@@ -150,9 +157,11 @@ export function drawCompany(
       wind,
       lamp:
         !i &&
+        !state.emptyHands &&
         !state.perform &&
         !(state.walk && player.model.locomotion === "Roll"),
       detail: i === 0,
+      ensemble: state.emptyHands,
     });
     return { ...frame, center, bottom };
   });

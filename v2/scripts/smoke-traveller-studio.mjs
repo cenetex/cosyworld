@@ -140,6 +140,31 @@ try {
     }
   });
   assert.ok(delta < 0.00001, "CPU / WebGPU difference in metres " + delta);
+  await click(".greek-link");
+  await loaded();
+  assert.equal(await page.locator("nav select option").count(), 110);
+  assert.equal(await page.locator("h1").innerText(), "Antigone");
+  await click("#group");
+  await loaded();
+  assert.equal(
+    await page.locator("output").innerText(),
+    "Ismene · Antigone · Creon · Theban Guard",
+  );
+  await click("#group");
+  await loaded();
+  await page.selectOption("nav select", "greek-story-euripides-cyclops-second");
+  await loaded();
+  assert.equal(await page.locator("h1").innerText(), "Polyphemus");
+  await click("#zoom");
+  await click("#compare");
+  await loaded();
+  assert.ok(await page.isDisabled("#group"));
+  await click("#painted");
+  await page.setViewportSize({ width: 740, height: 350 });
+  await loaded();
+  await click("header a:first-child");
+  await loaded();
+  assert.equal(await page.locator("h1").innerText(), "Vale");
   assert.deepEqual(errors, []);
   console.log(
     "Traveller studio passed. Maximum cloth difference in metres",

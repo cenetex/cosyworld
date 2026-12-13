@@ -193,7 +193,10 @@ export function valeModel(gl, buffer) {
   gl.bindBuffer(gl.ARRAY_BUFFER, ink);
   gl.bufferData(
     gl.ARRAY_BUFFER,
-    portraitInk(floats(face.attributes.POSITION, 3)),
+    portraitInk(
+      floats(face.attributes.POSITION, 3),
+      body.extras.appearance?.hair,
+    ),
     gl.STATIC_DRAW,
   );
   const elements = gl.createBuffer();

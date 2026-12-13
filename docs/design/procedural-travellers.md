@@ -8,7 +8,7 @@
 
 ## What you can try today
 
-Run `npm run play:cards` and open [the studio](http://127.0.0.1:4177/card-game/black-pond/travellers.html). The Black Pond demo also links to it. Pick a name, drag to turn, switch to Portrait or pause. With reduced motion enabled the studio starts paused. Use Group for a quartet, Walk to see them travel together and Effects to inspect the materials or perform a gesture. Sage has a Roll control. The studio reuses models that stay on screen and releases the rest.
+Run `npm run play:cards` and open [the studio](http://127.0.0.1:4177/card-game/black-pond/travellers.html). The Black Pond demo also links to it. Pick a name, drag to turn, switch to Full figure or pause. With reduced motion enabled the studio starts paused. Use Group for a quartet, Walk to see them travel together and Direct to inspect the materials or perform a gesture. Sage has a Roll control. The studio reuses models that stay on screen and releases the rest.
 
 | Actor ID | Traveller | Recognition cues |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Run `npm run play:cards` and open [the studio](http://127.0.0.1:4177/card-game/b
 | orin | Cass | Tied copper hair, round spectacles, waistcoat and watch chain |
 | ada | Sage | White bob, violet bow and a seated silhouette with a brass hand-powered chair |
 
-The Lamp is a common **studio prop** for testing grip and lighting. Choosing a character has no effect on inventory or saves. Vale remains the player in the pond puzzle. Existing card stages continue to use authored illustrations.
+The Lamp is a common **studio prop** for testing grip and lighting. Choosing a character has no effect on inventory or saves. Vale remains the player in the pond puzzle. Card stages start with the authored illustrations. The [Greek Drama pilot](greek-stage.md) adds an optional 3D cast in Greek locations.
 
 ## Building a traveller
 

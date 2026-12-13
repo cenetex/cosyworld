@@ -1,5 +1,5 @@
 import { hairPaint } from "./hair-paint.mjs";
-import { inks } from "./portrait-ink.mjs";
+import { inks, scalpInk } from "./portrait-ink.mjs";
 const tileSize = 256;
 export function brushTile() {
   const tile = new Uint8Array(tileSize * tileSize);
@@ -133,7 +133,8 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     float cheek=smoothstep(1.,7.,paper.z);
     float side=smoothstep(3.6,7.6,q.x);
     float slope=smoothstep(.13,.71,-ndl);
-    float temple=smoothstep(2.45,2.78,q.y+.157*q.x-.31*sin(1.14*paper.x+1.3)+.13*fleck.y);
+    bool bare=field==${scalpInk};
+    float temple=bare ? 0. : smoothstep(2.45,2.78,q.y+.157*q.x-.31*sin(1.14*paper.x+1.3)+.13*fleck.y);
     float plane=smoothstep(.38,.52,side+.66*slope-.2*cheek);
     float jaw=smoothstep(8.25,8.65,-q.y+.44*q.x-.32*paper.z);
     float nose=spot((q-vec2(.31,-3.225))/vec2(1.19,.295));
@@ -142,6 +143,10 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     contour=max(contour,.8*smoothstep(.17,.38,max(nose,lip)));
     vec3 warmth=mix(vec3(1.,.911,.822),vec3(.854,.82,.924),dusk);
     c=albedo*mix(warmth,shade,contour);
+    if(bare){
+      vec3 scalp=albedo*mix(warmth,light,.73)+.14*albedo*max(0.,ndl);
+      c=mix(c,scalp,smoothstep(2.3,5.8,q.y));
+    }
     float cheekWash=spot((q-vec2(4.7,-2.25))/vec2(2.33,1.46))*cheek;
     c+=vec3(.041,-.034,-.036)*cheekWash;
     float hatch=fract((q.x-.49*q.y+.35*sin(.8*q.y))*2.05);
