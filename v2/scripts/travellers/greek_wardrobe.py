@@ -197,9 +197,11 @@ def pleats(trim, profile, recipe, cloth, skirt=False):
         # Gather the pleats into a smooth, continuous neckline.
         depth[-3:] *= np.array([[0.45], [0.12], [0]])
         width = np.maximum(width, np.where(y >= 145, 1, 0))
+    # Return to the shared shoulder span above the chest.
+    span = width + (1 - width) * np.clip((y - 129) / 10, 0, 1)
     points = np.stack(
         [
-            center + (r * width + depth) * np.cos(t),
+            center + (r * span + depth) * np.cos(t),
             y + lift,
             -(d * width + depth) * np.sin(t) + hem * (1.7 if skirt else 0),
         ],
@@ -239,7 +241,10 @@ def mantle(trim, recipe):
     x = -22 + u * 31
     y = (102 + 21 * v if long else 141 + 3 * v) * (1 - u) + (140 + 7 * v) * u
     y -= np.sin(np.pi * u) * (7 + (1 - v) * (10 if long else 8))
-    z = 6 + np.sin(np.pi * u) * (9.4 + 1.8 * (recipe["build"] - 1)) + wave * 1.15
+    # Leave room for the gathered tunic and buckle even on broad builds.
+    arch = np.sin(np.pi * u) ** 0.6
+    clearance = 11.9 if long else 10.4
+    z = 7.55 + arch * (clearance + 15 * (recipe["build"] - 1)) + wave * 1.1
     colors = color * (0.89 + 0.18 * wave[:, :, None])
     colors[0] = edge
     panel(trim, np.stack([x, y, z], axis=-1), colors, "Chest")
@@ -257,11 +262,11 @@ def mantle(trim, recipe):
         panel(trim, np.stack([x, y, z], axis=-1), color, "Chest")
 
 
-def pin(trim, x, y, metal):
-    center = [x, y, 8]
+def pin(trim, x, y, metal, z=8):
+    center = [x, y, z]
     trim.bead(center, [3.15, 3.15, 1.35], metal, "Chest", 12)
-    trim.loop([x, y, 9], [2.41, 2.41], 0.4, "76482e", "Chest", steps=14, n=5)
-    trim.bead([x, y, 9.45], [1.12, 1.12, 0.75], metal, "Chest")
+    trim.loop([x, y, z + 1], [2.41, 2.41], 0.4, "76482e", "Chest", steps=14, n=5)
+    trim.bead([x, y, z + 1.45], [1.12, 1.12, 0.75], metal, "Chest")
 
 
 def dress(body, metal, trim, recipe):
@@ -297,7 +302,7 @@ def dress(body, metal, trim, recipe):
     wrapped = cut in ("himation", "chlamys")
     cloth = recipe["shirt"] if wrapped else recipe["cloth"]
     width = recipe["build"]
-    leather = "69412d"
+    leather = recipe["trousers"]
     skin = recipe["skin"]
     # The template forearms extend beneath rolled cuffs. Cut them back
     # before fitting the exposed arms and wrist bands. Keep all hand keys.
@@ -392,7 +397,7 @@ def dress(body, metal, trim, recipe):
         )
         trim.bead([-9, 94, 16 * width], [1.22, 1.22, 0.73], gold, "Drape", 8)
     if wrapped:
-        pin(trim, 8, 144, gold)
+        pin(trim, 8.5, 144, gold, 10.6)
     else:
         pin(trim, -19, 141, gold)
         pin(trim, 7, 144, gold)
