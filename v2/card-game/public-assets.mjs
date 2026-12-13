@@ -223,6 +223,7 @@ const files = [
   ...rarityPortraitAssets,
   "tiresias-art.mjs",
   "oedipus-art.mjs",
+  "grave-remembrance.mjs",
   "player-fate-art.mjs",
   "fate-art.mjs",
   "assets/sleep/audited-portraits.json",

@@ -6,6 +6,7 @@ import { renderStandingResolve } from "./combat-view.mjs";
 import { renderCoordinateReadout } from "./coordinate-view.mjs";
 import { nightLightDescription, sceneLightPhase, sceneLightTurn } from "./daylight.mjs";
 import { waitForScene } from "./dialogue.mjs";
+import { renderGraveMarks } from "./grave-remembrance.mjs";
 import { imageUrl } from "./images.mjs";
 import { showShade } from "./player-fate-art.mjs";
 import { flipStagePortrait, portraitFraming } from "./portrait-facing.mjs";
@@ -216,6 +217,10 @@ export function createStageView({
       ease: stayed,
       ambience: blind || sleepLight.hold ? null : authored.ambience,
     });
+    renderGraveMarks(
+      figures, blind || reviewing || dreamReader || sleepLight.hold ? null : view,
+      id, painting, cardIsClosed,
+    );
     let overlay = document.getElementById("location-overlay");
     if (scene.overlay && !overlay) {
       overlay = node("img", undefined, "backdrop location-overlay");
