@@ -1,3 +1,4 @@
+import { atticaLink, cliffWalk } from "./attica.mjs";
 import { smoothStep } from "./surfaces.mjs";
 
 const rooms = {
@@ -36,7 +37,7 @@ span("pond", "attic", "mirror");
 
 export function terrace(a, b) {
   const start = rooms[a], end = rooms[b];
-  if (!start || !end) return;
+  if (!start || !end) return atticaLink(a, b);
   const sign = Math.sign(end[0] - start[0]) || Math.sign(end[2] - start[2]);
   const plan = links.get(sign > 0 ? a + "/" + b : b + "/" + a);
   if (!plan) return;
@@ -53,6 +54,7 @@ export function terrace(a, b) {
 }
 
 export function flights(link, center, y, z) {
+  if (link.form === "cliff") return cliffWalk(link, center, y, z);
   const { halfSpan: r, form, sign } = link;
   const rise = sign * link.rise, depth = sign * link.depth;
   const nodes = [], decks = [];
@@ -100,9 +102,10 @@ export function flights(link, center, y, z) {
     add(r, rise, depth);
   } else if (form === "stair") {
     add(-r + .91, 0, 0);
-    line(14, [-.92, rise / 2, 0], true);
-    line(4, [.92, rise / 2, 0]);
-    line(14, [r - .91, rise, 0], true);
+    const flank = t => 3.43 * smoothStep(t / .82);
+    curve(14, t => [-r + .91 + (r - 1.83) * t, rise * t / 2, flank(t)], true);
+    line(4, [.92, rise / 2, flank(1)]);
+    curve(14, t => [.92 + (r - 1.83) * t, rise * (.5 + t / 2), flank(1 - t)], true);
     add(r, rise, 0);
   } else if (form === "ladder") {
     add(-0.42, 0, 0);

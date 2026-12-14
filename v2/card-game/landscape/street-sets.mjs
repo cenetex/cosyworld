@@ -176,10 +176,10 @@ function quadGarden({ box, rock, cylinder }, [x, y, z], night) {
   for (const s of [-1, 1]) {
     box("#cca06c", at(0, -.08, s * 2.27), [10.4, .1, .8]);
     box("#c79363", at(s * 3.82, -.08, 0), [.8, .1, 4.1]);
-    for (let i = -5; i <= 5; i++) {
-      rock(i % 2 ? "#426d43" : "#628648", at(s * 4.38, .14, i * .36), [.59, .43, .55]);
-      rock(i % 3 ? "#eb7355" : "#ffd565", at(s * 4.38, .315, i * .36), [.12, .1, .12]);
-    }
+    const bed = s * 4.16;
+    box(wood, at(bed, .006, 0), [.65, .107, 4.12]);
+    for (const side of [-1, 1]) box(stone, at(bed + side * .32, .067, 0), [.065, .195, 4.25]);
+    for (const end of [-2.08, 2.08]) box(stone, at(bed, .067, end), [.65, .195, .084]);
   }
   const pool = (color, h, depth, r, r2 = r) => cylinder(color, at(0, h, 0), depth, r, r2, undefined, 1, 36);
   pool(wood, -.11, .37, 1.76, 1.86);
@@ -233,14 +233,13 @@ function school(kit, link, night) {
       box(wood, [x, (h + y) / 2 - .13, d + 1.06], [.22, y - h, .23]);
       box(brass, [x, y - .43, d + 1.06], [.3, .09, .3]);
     }
-    return;
+    box(stone, [center, ends[0][1] - .12, z], [halfSpan * 2, .22, 2.9]);
   }
 
-  // Run the portico along the two inner faces of the U. Keep its garden side open.
   const conservatory = form === "east" || form === "garden";
   const trim = conservatory ? teal : "#8d283c";
   const span = wing ? 5.8 : halfSpan;
-  const bays = wing ? 4 : form === "pergola" ? 5 : 1;
+  const bays = wing ? 4 : link.overlook ? 5 : 1;
   const at = (u, h, d) => wing
     ? [center + wing * (7.1 + d), ends[0][1] + h, z + u]
     : [center + u, ends[0][1] + h, z + d];
@@ -248,9 +247,15 @@ function school(kit, link, night) {
     const w = 2 * span + .13;
     box(color, at(0, h, d), wing ? [depth, height, w] : [w, height, depth]);
   };
-  course(iron, 3.36, .06, 3.4, .16);
-  course(trim, 3.47, .06, 3.62, .14);
-  course(brass, 3.34, 1.75, .04, .055);
+  if (form === "stair") {
+    course(iron, 3.36, -.83, 1.58, .16);
+    course(trim, 3.47, -.83, 1.74, .14);
+    course(brass, 3.34, .06, .04, .055);
+  } else {
+    course(iron, 3.36, .06, 3.4, .16);
+    course(trim, 3.47, .06, 3.62, .14);
+    course(brass, 3.34, 1.75, .04, .055);
+  }
   const width = 2 * span / bays;
   for (let j = 0; j <= bays; j++) {
     const u = -span + j * width;
@@ -259,6 +264,11 @@ function school(kit, link, night) {
       cylinder(trim, at(u, -.1, stonework), 3.42, .152, .124);
       for (const h of [0, .19, 2.21, 2.43, 3.15])
         cylinder(h === 2.21 ? brass : stone, at(u, h, stonework), .126, .234, .21);
+    }
+    if (wing && (j === 1 || j === 3)) {
+      beam(trim, at(u, 2.33, -1.49), at(u, 3.3, -1.49), .15);
+      cylinder(brass, at(u, 2.26, -1.49), .13, .075, .14);
+      beam(trim, at(0, 1.67, -1.49), at(u * .49, 3.22, -1.49), .11);
     }
     if (j === bays) break;
     if (wing && (j === 0 || j === bays - 1)) continue;
@@ -271,7 +281,7 @@ function school(kit, link, night) {
       beam(trim, arc(i, 0), arc(i + 1, 0), .08);
     }
     const mid = u + width / 2;
-    beam(trim, at(mid, 3.24, -1.54), at(mid, 3.24, 1.65), .12);
+    beam(trim, at(mid, 3.24, -1.54), at(mid, 3.24, form === "stair" ? .04 : 1.65), .12);
     beam(iron, at(mid, 3.27, -.75), at(mid, 2.87, -.75), .032);
     cylinder("#ffd78a", at(mid, 2.58, -.75), .3, .18, .09, undefined, night ? 2 : 1.2);
     cylinder(brass, at(mid, 2.55, -.75), .045, .19, .19);

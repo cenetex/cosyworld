@@ -643,6 +643,7 @@ const files = [
   "shore-valley.mjs",
   "shore-terrain.mjs",
   "shore-scenes.mjs",
+  "landscape/attica.mjs",
   "landscape/terraces.mjs", "landscape/stairway.mjs", "landscape/hillside.mjs",
   "landscape/looking-glass.mjs", "landscape/street-sets.mjs",
   "realm-scenes.mjs", "realm-geometry.mjs", "realm-routes.mjs",

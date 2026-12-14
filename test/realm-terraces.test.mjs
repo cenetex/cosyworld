@@ -123,6 +123,9 @@ it("places each district on consistent streets even when the upper route doubles
   expect(library.shift[2]).toBe(0);
   expect(library.link.decks.filter(d => d.stepped)).toHaveLength(28);
   expect(library.link.rise).toBeCloseTo(5.04);
+  const mid = link => link.ends[Math.floor(link.ends.length / 2)];
+  const landing = mid(library.link), coveredWalk = mid(loop[2].link);
+  expect(landing[2] - coveredWalk[2]).toBeGreaterThan(1.32 + 1.45);
   expect(new Set(loop.map(r => r.link.form)).size).toBe(loop.length);
 });
 

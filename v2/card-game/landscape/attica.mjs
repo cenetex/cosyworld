@@ -1,7 +1,6 @@
 import { samples } from "./relief.mjs";
 import { smoothStep } from "./surfaces.mjs";
 
-// Left to right along the exposed face. Gateways, shops and house interiors stay level.
 const cuts = new Map();
 const sites = new Set();
 export const byCliff = id => sites.has(id);
@@ -55,7 +54,6 @@ export function cliffWalk(link, center, y, z) {
 
 const limestone = ["#89636a", "#b47f6a", "#c99675", "#d6a380", "#e0ba91", "#a66f64"];
 
-// Each band grows from the same vertex as the one below it, including the broken lip of the path.
 function crag({ quad }, link, random) {
   const crest = random(2) * 5;
   const cuts = link.ends.map(([x, y, z], i) => {

@@ -1,3 +1,4 @@
+import { buildAttica } from "./landscape/attica.mjs";
 import { atticWater } from "./landscape/looking-glass.mjs";
 import { stairway } from "./landscape/stairway.mjs";
 import { buildTerrain } from "./shore-terrain.mjs";
@@ -55,11 +56,11 @@ function ends(site, style, walk) {
   }
   if (r.link?.form === "mirror") (r.a.id === "pond" ? from : to).side = 0;
   const cells = [from, to];
-  if (r.link?.overlook && r.link.campus) {
+  if (r.link?.campus && (r.link.overlook || r.link.wing)) {
     const id = "ruby-high-courtyard", [x, y, z] = r.link.garden;
     cells.push({
       site: { id, region: { streamed: true } },
-      style: { id, seed: style.seed, night: style.night, garden: true },
+      style: { id, seed: style.seed, night: style.night, garden: r.link.wing ? "border" : "full" },
       preview: true,
       offset: [x, y - .65, z],
     });
@@ -166,6 +167,7 @@ function footpath({ box, cylinder, rock }, x, y, z, sites) {
 }
 
 function bridge(kit, [a, b], { kind, link }) {
+  if (link?.form === "cliff") return buildAttica(kit, link, b.style.night);
   if (link) return stairway(kit, link, b.style.night);
   const { box, beam, cylinder } = kit;
   if (kind === "door") {
@@ -221,7 +223,7 @@ export async function prepareRealm(site, style, walk) {
       const build = sceneBuilder(set.id),
         mesh = geometry();
       const waterGlass = set.id === "attic";
-      build(mesh, { ...set, waterGlass, exitSide: cell.preview ? undefined : cell.side });
+      build(mesh, { ...set, waterGlass, exitSide: cell.preview ? set.exitSide : cell.side });
       if (waterGlass) batches.push(...buildTerrain(atticWater, cell));
       const part = mesh.pack();
       part.vertices = translate(part.vertices, 7, cell);

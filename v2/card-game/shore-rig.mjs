@@ -46,7 +46,6 @@ function aim(matrix, from, to) {
   }
 }
 
-// Solve in the actor's local frame. Each limb holds a rung while its partner swings two pitches.
 function ladderPose({ height, pitch, weight, carrying }) {
   const step = height / pitch;
   const sway = Math.cos(Math.PI * step);
