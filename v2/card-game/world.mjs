@@ -217,6 +217,7 @@ import { buryShade, burialWithheld, hearShades } from "./world/burial.mjs";
 import { ensurePolynicesRitual } from "./world/polynices-ritual.mjs";
 import { deliverAjaxOffering, settleAjaxBurial } from "./world/ajax-grave.mjs";
 import { darkSleepAmbush, scatterOffering } from "./world/wilderness.mjs";
+import { turnOnScapegoat } from "./world/scapegoat.mjs";
 import { guestHarmed, officesFall } from "./world/office.mjs";
 import { settleGuardShields, shieldlessGuardId } from "./guard-shields.mjs";
 import { weaponProfile } from "./world/bow.mjs";
@@ -1241,6 +1242,7 @@ export function play(
       { locationId: reflectionSource },
     );
   for (const { room, text } of darkSleepAmbush(next)) addLog(next, "World", text, { locationId: room });
+  for (const { room, text } of turnOnScapegoat(next)) addLog(next, "World", text, { locationId: room });
   wakeSleepers(next, s, voyages, { addLog, wantAPI });
   if (stops() && unmetAt(next, next.actors[currentActor(next)]?.place)) meetCast(next);
   // Regrowth and kits follow the light and long rests.
