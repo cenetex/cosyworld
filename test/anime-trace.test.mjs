@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import {
+  createTracer,
   drawTrace,
   traceImage,
   traceSvg,
@@ -66,4 +67,17 @@ it("tapers to the exact visible distance and shares paths between canvas and SVG
   expect(traceSvg(trace, { weight: 0 })).not.toContain("<path");
   expect(traceSvg(trace).match(/<path/g)).toHaveLength(2);
   expect(() => traceSvg(trace, { color: '" onload="alert()' })).toThrow(TypeError);
+});
+
+it("reuses the frame buffers without carrying ink between shots or across resizes", () => {
+  const trace = createTracer();
+  const art = frame((x, y) => [x * 11 % 256, y * 15 % 256, 80, 255]);
+  const blank = frame(() => [0, 0, 0, 0]);
+  const original = trace(art);
+  expect(original.paths.length).toBeGreaterThan(1);
+  for (const src of [blank, art, { ...art, width: 48, height: 192 }, blank, art]) {
+    expect(trace(src)).toEqual(traceImage(src));
+  }
+  expect(original).toEqual(traceImage(art));
+  expect(() => trace({ ...art, width: 999 })).toThrow(RangeError);
 });

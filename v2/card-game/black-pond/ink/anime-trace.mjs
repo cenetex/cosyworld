@@ -1,11 +1,18 @@
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const square = (n) => n * n;
 
-function gradients(data, w, h) {
+function workspace(width, height) {
+  const size = width * height;
+  return {
+    width, height,
+    value: new Int16Array(size), alpha: new Int16Array(size), tint: new Int16Array(size),
+    slope: new Float32Array(size), power: new Float32Array(size), normal: new Int32Array(size),
+    peak: new Uint8Array(size), ridge: new Uint8Array(size), shift: new Float32Array(size),
+  };
+}
+
+function gradients(data, { width: w, height: h, value, alpha, tint, slope, power, normal }) {
   const size = w * h;
-  const value = new Int16Array(size), alpha = new Int16Array(size), tint = new Int16Array(size);
-  const slope = new Float32Array(size);
-  const power = new Float32Array(size), normal = new Int32Array(size);
   for (let i = 0, k = 0; i < size; i++, k += 4) {
     const a = data[k + 3], r = data[k], g = data[k + 1], b = data[k + 2];
     alpha[i] = a;
@@ -34,7 +41,6 @@ function gradients(data, w, h) {
       power[i] = Math.sqrt(square(dx) + square(dy));
     }
   }
-  return { power, normal, slope };
 }
 
 function simplifyPath(points, error) {
@@ -63,17 +69,34 @@ function simplifyPath(points, error) {
   return points.filter((_, i) => keep[i]);
 }
 
-export function traceImage({ width, height, data }, { detail = 0.5, simplify } = {}) {
-  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) ||
-      width < 1 || height < 1 || data?.length !== width * height * 4)
-    throw RangeError("Supply RGBA pixels with matching width and height.");
-  const w = width, { power, normal, slope } = gradients(data, w, height);
-  const peak = new Uint8Array(power.length);
+export function createTracer() {
+  let temp;
+  return (image, options) => {
+    const { width, height, data } = image;
+    if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) ||
+        width < 1 || height < 1 || data?.length !== width * height * 4)
+      throw RangeError("Supply RGBA pixels with matching width and height.");
+    if (temp?.width !== width || temp.height !== height) temp = workspace(width, height);
+    else {
+      temp.peak.fill(0);
+      temp.ridge.fill(0);
+    }
+    gradients(data, temp);
+    return contours(temp, options);
+  };
+}
+
+export function traceImage(image, options) {
+  return createTracer()(image, options);
+}
+
+function contours(temp, { detail = 0.5, simplify } = {}) {
+  const { width, height, power, normal, slope, peak, ridge, shift } = temp;
+  const w = width;
   const scale = Math.max(1, Math.min(w, height) / 540);
   detail = Number.isFinite(detail) ? clamp(detail, 0, 1) : 0.5;
   const high = 350 - 292 * detail;
   const low = high * 0.42;
-  const shift = new Float32Array(power.length);
   for (let i = w + 1; i < power.length - w - 1; i++) {
     const v = power[i];
     if (v < low) continue;
@@ -83,7 +106,6 @@ export function traceImage({ width, height, data }, { detail = 0.5, simplify } =
     shift[i] = (b - a) / (2 * (2 * v - a - b));
     peak[i] = 1;
   }
-  const ridge = new Uint8Array(power.length);
   for (let i = w + 1; i < peak.length - w; i++) {
     if (!peak[i]) continue;
     const step = normal[i];

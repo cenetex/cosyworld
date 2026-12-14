@@ -62,24 +62,32 @@ export function generate(options = {}) {
   const cue = String(options.cue ?? "").trim();
   if (cue.length > 3200)
     throw Error("Use up to 3,200 characters in Scene direction.");
-  const script = [];
+  const script = [],
+    notes = [];
   for (const line of cue.split(/\r?\n/u)) {
     const parts = /^\s*([a-z]+)\s*[:：]\s*(.+)$/iu.exec(line);
-    if (!parts) continue;
+    if (
+      !parts ||
+      ![...castIds, "lead", "partner"].includes(parts[1].toLowerCase())
+    ) {
+      notes.push(line);
+      continue;
+    }
     const name = parts[1].toLowerCase(),
       text = parts[2].trim();
-    if (![...castIds, "lead", "partner"].includes(name) || !text) continue;
+    if (!text) continue;
     if (text.length > 120)
       throw Error("Limit each line of dialogue to 120 characters.");
     script.push({ name, text });
   }
   if (script.length > 22) throw Error("Use up to 22 lines of dialogue.");
+  const direction = notes.join("\n");
   const rng = random(seedOf(seed + "\n" + cue));
   const pick = (list) => list[Math.floor(rng() * list.length)];
   const choose = (key, list) =>
     list.includes(options[key])
       ? options[key]
-      : (list.find((x) => clues[x].test(cue)) ?? pick(list));
+      : (list.find((x) => clues[x].test(direction)) ?? pick(list));
   const place = choose("place", places),
     light = choose("light", lights);
   const motif = choose("motif", motifs),
@@ -88,7 +96,7 @@ export function generate(options = {}) {
   const names = [
     ...new Set([
       ...speaking,
-      ...cue
+      ...direction
         .toLowerCase()
         .split(/\W+/)
         .filter((x) => castIds.includes(x)),

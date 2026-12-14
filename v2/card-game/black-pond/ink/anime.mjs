@@ -460,21 +460,7 @@ function study(source, existing) {
     play();
 }
 
-function filmSource() {
-  if (paths) return original;
-  const buffer = document.createElement("canvas");
-  buffer.width = canvas.width;
-  buffer.height = canvas.height;
-  engine.render(frame, {
-    ...rendering(),
-    style: style === "color" ? "color" : "source",
-    captions: false,
-  });
-  buffer.getContext("2d").drawImage(canvas, 0, 0);
-  paint(frame);
-  return buffer;
-}
-on("study", () => study(filmSource(), lastTrace));
+on("study", () => study(engine.snapshot(), lastTrace));
 on("picture", () => $("source").click());
 $("source").onchange = safe(async (e) => {
   const f = e.target.files[0];
@@ -595,7 +581,7 @@ on("still", () =>
   canvas.toBlob((blob) => save(blob, filename() + "-" + frame + ".png")),
 );
 on("vector", () => {
-  const trace = paths ?? lastTrace ?? scan(filmSource(), detail());
+  const trace = paths ?? (lastTrace ??= scan(engine.snapshot(), detail()));
   if (!trace.paths.length) return notice("No paths to export.");
   save(
     new Blob([traceSvg(trace, pen())], { type: "image/svg+xml" }),

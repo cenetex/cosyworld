@@ -2,16 +2,16 @@ import { createCast } from "./anime-cast.mjs";
 import { createSets } from "./anime-sets.mjs";
 import { atmosphere, grade, caption } from "./anime-effects.mjs";
 import { project, direct } from "./anime-story.mjs";
-import { traceImage, drawTrace, traceSvg } from "./anime-trace.mjs";
+import {
+  createTracer,
+  traceImage,
+  drawTrace,
+  traceSvg,
+} from "./anime-trace.mjs";
 export { generate, project, direct, frameCount, fps } from "./anime-story.mjs";
-export { traceImage, drawTrace, traceSvg };
+export { createTracer, traceImage, drawTrace, traceSvg };
 
-export function scan(
-  source,
-  detail = 0.52,
-  resolution = 1280,
-  buffer = document.createElement("canvas"),
-) {
+function capture(source, resolution, buffer) {
   const w = Math.max(1, Math.min(source.width, Math.round(resolution)));
   const h = Math.max(1, Math.round((source.height * w) / source.width));
   if (buffer.width !== w) buffer.width = w;
@@ -19,7 +19,18 @@ export function scan(
   const ctx = buffer.getContext("2d", { willReadFrequently: true });
   ctx.globalCompositeOperation = "copy";
   ctx.drawImage(source, 0, 0, w, h);
-  return traceImage(ctx.getImageData(0, 0, w, h), { detail });
+}
+
+function contours(buffer, detail, trace) {
+  const ctx = buffer.getContext("2d", { willReadFrequently: true });
+  const pixels = ctx.getImageData(0, 0, buffer.width, buffer.height);
+  return trace(pixels, { detail });
+}
+
+export function scan(source, detail = 0.52, resolution = 1280) {
+  const buffer = document.createElement("canvas");
+  capture(source, resolution, buffer);
+  return contours(buffer, detail, traceImage);
 }
 
 export function drawLines(
@@ -46,6 +57,7 @@ export function createEngine(canvas) {
   const cast = createCast(),
     backdrop = createSets();
   const buffer = document.createElement("canvas");
+  let trace = createTracer();
   let film,
     revision = 0,
     closed = false;
@@ -81,9 +93,10 @@ export function createEngine(canvas) {
       );
       atmosphere(ctx, s, width, height, true);
       grade(ctx, s, width, height);
+      capture(canvas, 1280, buffer);
       let paths;
       if (style === "ink" || style === "anime") {
-        paths = scan(canvas, detail, 1280, buffer);
+        paths = contours(buffer, detail, trace);
         const overlay = style === "anime";
         drawLines(ctx, paths, {
           weight: overlay ? weight * 0.67 : weight,
@@ -101,8 +114,15 @@ export function createEngine(canvas) {
     closed = true;
     revision++;
     film = null;
+    trace = null;
     cast.dispose();
     buffer.width = buffer.height = 1;
   }
-  return { prepare, render, dispose };
+  function snapshot() {
+    if (closed || !film) throw Error("Prepare a film first");
+    const copy = document.createElement("canvas");
+    capture(buffer, buffer.width, copy);
+    return copy;
+  }
+  return { prepare, render, snapshot, dispose };
 }

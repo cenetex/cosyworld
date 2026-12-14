@@ -66,3 +66,19 @@ it("scores exactly the current cut length in mono samples", () => {
     Buffer.from(audio.buffer).equals(Buffer.from(score(film).buffer)),
   ).toBe(true);
 });
+
+it("keeps direction separate from the characters' words", () => {
+  const film = generate({
+    seed: "54",
+    cue: "A farewell at the harbor at night. Fireflies.\nAda: The last train?\nOrin: Meet me at the station at dusk. I'll bring the bird home.",
+  });
+  expect(film).toMatchObject({
+    place: "harbor",
+    light: "night",
+    lead: "ada",
+    partner: "orin",
+    arc: "farewell",
+    motif: "firefly",
+  });
+  expect(film.cuts[2].line).toMatch(/station at dusk/);
+});
