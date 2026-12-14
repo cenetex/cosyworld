@@ -32,6 +32,7 @@ export function player(gl, actor, buffer, inspect) {
     anime = false,
     pitch = 0,
     expression = "idle",
+    reaction,
     holds = false,
   }) {
     const roll = walk && model.locomotion === "Roll";
@@ -55,7 +56,8 @@ export function player(gl, actor, buffer, inspect) {
     const controls = {
       anime,
       angle,
-      pitch,
+      pitch: pitch - (reaction?.nod ?? 0) * Math.PI / 90,
+      portraitWeights: reaction?.weights,
       accent: expression === "smirk" ? 1 : 0,
       wink: expression === "wink" ? 1 : 0,
       blink: moving ? Math.max(0, 1 - Math.abs(blink) * 10) : 0,
@@ -63,7 +65,7 @@ export function player(gl, actor, buffer, inspect) {
       gesture: moving ? 0.34 * Math.sin(beat * 1.7) : 0,
       eye: moving ? 0.42 * Math.sin(Math.floor(phase / 1.6)) : 0,
       handsFree,
-      gaze: moving ? 0.45 * Math.sin(0.63 * phase) : 0,
+      gaze: reaction?.gaze ?? (moving ? 0.45 * Math.sin(0.63 * phase) : 0),
       perform:
         roll || lamp
           ? 0

@@ -13,6 +13,17 @@ function aim(distance, yaw, lens, horizon) {
   ];
 }
 
+export function realmFocus(base, shot, aspect, fixed = false) {
+  const zoom = { face: 1.38, hands: 1.18, pair: 1.2, reaction: 1.28, vista: .9, detail: 1.08 }[shot?.kind];
+  if (!zoom) return base;
+  if (fixed) return base.map((n, i) => i === 4 ? n * zoom : n);
+  const [x, , z, yaw, lens, horizon] = base;
+  const direction = shot.left ? -1 : 1;
+  const arc = shot.subject ? direction * Math.min(.16, .18 * aspect) * (shot.kind === "pair" ? .44 : 1) : 0;
+  const push = 1 / Math.sqrt(zoom);
+  return aim(Math.hypot(x, z) * push, yaw + arc, lens / push, horizon);
+}
+
 export function realmDolly() {
   const move = dolly();
   return (shot, target, dt, motion) => {

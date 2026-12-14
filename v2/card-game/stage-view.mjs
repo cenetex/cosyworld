@@ -555,8 +555,11 @@ export function createStageView({
     for (const prop of floor.children)
       prop.toggleAttribute("data-card-detail", !!frame?.item && prop.dataset.item === frame.item);
     shore.render({
-      id, painting, world, night, traveler: currentActor(world),
+      id, painting, world, night, trailDarkness, traveler: currentActor(world),
       frame,
+      speaker: !frame && !resolvedBeat && !reviewing && !blind && !dreamReader && !sleepLight.hold &&
+        !reducedMotion.matches && !stage.hasAttribute("data-combat") && !trailDarkness &&
+        scene.activeSpeaker && !cardIsClosed(scene.activeSpeaker) ? scene.activeSpeaker : null,
       depth: upgrade ? null : authored.depth, overlay: scene.overlay,
       blocked: blind || paintedReview || dreamReader || sleepLight.hold || cardIsCovered(id) ||
         stage.matches('[data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'),
@@ -575,7 +578,7 @@ export function createStageView({
     showGreekCast(models.filter(({ actor }) => !shore.owns(actor.id)), {
       locationId: scene.locationId, pack,
       landscape: region ? {
-        id, painting, night, frame, seed: view.run?.seed ?? 143,
+        id, painting, night, trailDarkness, frame, seed: view.run?.seed ?? 143,
         scenery: view.elysiumCoordinates?.[id]?.scenery,
         oak: id === "forest-oak" && !cardIsCovered("oak") && !drawnPortrait("oak") &&
           view.actors.oak?.place === id && (view.actors.oak.sleeping ? "Sleep" : "Idle"),

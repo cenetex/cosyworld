@@ -500,6 +500,8 @@ const files = [
   "hand-cards.mjs",
   "shared-table.mjs",
   "stage-view.mjs",
+  "stage-ink.mjs",
+  "live-expression.mjs",
   "ismene-scene.mjs",
   "stage-gestures.mjs",
   "action-beat-note.mjs",

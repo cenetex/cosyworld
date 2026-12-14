@@ -84,6 +84,7 @@ try {
             JSON.stringify({ enabled: false }),
           );
           localStorage.setItem("cosyworld.scares", "off");
+          localStorage.setItem("cosyworld.greek-stage", "illustrated");
         },
         { key, save: encodeSave(world) },
       );
