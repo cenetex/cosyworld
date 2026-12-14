@@ -6,12 +6,12 @@ body[data-harbor-rest] .play-dock {
 }
 body[data-harbor-rest] #hand {
   --card-height: clamp(96px, 16dvh, 172px);
-  --hand-inline: clamp(9px, 1vw, 16px);
-  --hand-fade: 16px;
+  --hand-inline: 14px;
+  --hand-fade: 14px;
   --harbor-foot: clamp(8px, 1.4vw, 24px);
   --resting-show: 1;
   --fan-overlap: 0px;
-  gap: max(6px, var(--card-height) * .06);
+  gap: max(6px, var(--card-height) * .065);
   height: calc(var(--card-height) + var(--hand-top) + var(--harbor-foot) + var(--dialogue-cover, 0px));
   padding-bottom: calc(var(--harbor-foot) + var(--dialogue-cover, 0px));
 }
@@ -33,16 +33,41 @@ body[data-harbor-rest] .play-dock .hand-wrap #hand.hand > .card-frame {
 }
 body[data-harbor-rest] #hand > .card-frame:not(.want-frame) {
   top: 0;
+  transform-origin: 50% 80%;
 }
-body[data-harbor-rest] #hand > .card-frame:has(> .card.avatar) {
-  --frame-width: calc(var(--card-height) * .7);
+/* Keep the inventory, stacked exits and folded quest as edge cues.
+   Their full labels, sizes and controls return as the hand opens. */
+body[data-harbor-rest] #hand .card-frame:not(.want-frame) > :is(.held-preview, .place-edge) {
+  rotate: none;
+  translate: none;
+  transform: translateY(-3px) scaleX(.97);
+  box-shadow: none;
+}
+body[data-harbor-rest] #hand .card-frame:not(.want-frame) > .quest-fold {
+  inset: auto 20% -3px;
+  height: 10px;
+  width: auto;
+  transform: none;
+  overflow: hidden;
+  color: transparent;
+  font-size: 0;
+}
+body[data-harbor-rest] #hand .card:is(.avatar, .location) .name {
+  inset: auto 0 0;
+  padding: 20px 9px 10px;
+  text-align: center;
+  text-wrap: balance;
+  background: linear-gradient(transparent, #09122be8 50%);
+}
+body[data-harbor-rest] #hand > .card-frame:has(> .card.avatar[data-unrevealed="false"][data-locked="false"]) {
+  --frame-width: calc(var(--card-height) * .71);
 }
 body[data-harbor-rest] #hand > .card-frame:has(> .card.location[data-unrevealed="false"][data-locked="false"]) {
-  --frame-width: calc(var(--card-height) * .925);
+  --frame-width: calc(var(--card-height) * .94);
   height: var(--frame-width);
   align-self: flex-end;
 }
-body[data-harbor-rest] #hand > .card-frame:nth-child(1 of .card-frame:not([hidden]):has(> .card.location)):not(:first-child) {
+body[data-harbor-rest] #hand > .card-frame:has(> .card.avatar):not([hidden]) ~ .card-frame:nth-child(1 of .card-frame:not([hidden]):has(> .card.location)) {
   margin-left: calc(var(--card-height) * .13);
 }
 
@@ -67,12 +92,12 @@ body[data-harbor-rest] #hand .card.avatar[data-unrevealed="false"][data-locked="
 }
 
 /* Nine-slice Greek keys keep their proportions on square location cards. */
-body[data-harbor-rest] #hand .card:is(.avatar, .location)[data-unrevealed="false"][data-locked="false"] {
+body[data-harbor-rest] #hand .card:is(.avatar, .location):where([data-unrevealed="false"][data-locked="false"]) {
   border-color: #e6b969;
   border-radius: clamp(7px, var(--card-height) * .065, 15px);
   box-shadow: 0 0 0 1px #171a26, 0 4px 10px #05081380;
 }
-body[data-harbor-rest] #hand .card:is(.avatar, .location)::before {
+body[data-harbor-rest] #hand .card:is(.avatar, .location):where([data-unrevealed="false"][data-locked="false"])::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -81,12 +106,12 @@ body[data-harbor-rest] #hand .card:is(.avatar, .location)::before {
   border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60' width='60' height='60'%3E%3Cpath stroke='%23e9bc71' stroke-width='1.2' fill='none' d='M12 10V7H8V12H15V3H45V12H52V7H48V10M3 15H15V3 M57 15H45V3 M3 15V45H15V57H45V45H57V15 M8 45V53H12V49H10 M52 45V53H48V49H50'/%3E%3C/svg%3E") 18;
   pointer-events: none;
 }
-body[data-harbor-rest] #hand .card:is(.avatar, .location):is([data-harbor-focus], [data-hovered], :focus-visible) {
+body[data-harbor-rest] #hand .card:is(.avatar, .location):where([data-unrevealed="false"][data-locked="false"]):is([data-harbor-focus], [data-hovered], :focus-visible) {
   border-color: #ffe9a5;
   box-shadow: 0 0 0 2px #f8c65c, 0 0 14px 2px #ffab36c9, 0 4px 10px #05081380;
 }
 @media (prefers-reduced-motion: no-preference) {
   body[data-harbor-rest] #hand > .card-frame:has(> .card:is([data-harbor-focus], [data-hovered], :focus-visible)) {
-    transform: translateY(-5%) scale(1.035);
+    transform: translateY(-1%) scale(1.05);
   }
 }
