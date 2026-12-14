@@ -9,7 +9,9 @@ const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
-  args: ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
+  args: process.platform === "darwin"
+    ? ["--use-angle=metal", "--enable-gpu"]
+    : ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
 });
 const world = createWorld({ opening: false, seed: 17 });
 world.actors.vale.place = "pond";
