@@ -1,5 +1,6 @@
 import { amber, castPalette } from "./stage-palette.mjs";
 import { actorHeight, placement, playable } from "./shore-route.mjs";
+import { expressionTrack } from "./live-expression.mjs";
 import { shoreRig } from "./shore-rig.mjs";
 import { brush, paintVertex, paintFragment } from "./black-pond/paint.mjs";
 import { pen } from "./black-pond/ink/surface-ink.mjs";
@@ -276,6 +277,7 @@ export async function createPortrait(gl, id, bytes) {
     shaders.set(gl, uniforms(gl));
   const u = shaders.get(gl);
   const roll = model.clips.get("Roll");
+  const expressionAt = expressionTrack(id);
   const ink = u.bind(parts);
   let closeup, lantern, lampInk, disposed;
   const accent = {
@@ -301,6 +303,8 @@ export async function createPortrait(gl, id, bytes) {
       selected,
       combat,
       reduced,
+      expression,
+      facing,
       preview,
       framing = 0.88,
       now,
@@ -333,14 +337,17 @@ export async function createPortrait(gl, id, bytes) {
     const settled = route ? 1 - Math.max(strength, Math.abs(glance)) : 0;
     const pitch = playable(id) && !roll ? 11 : id === "moth" ? 5 : 2;
     const look = id === "moth" ? 19 : playable(id) && turn < 0 ? -10 : 0;
+    const face = !reduced && !resting && !combat && !route?.walking &&
+      !route?.reach && !route?.trading && !transfer && !prior && !aim
+      ? expressionAt(time, expression, facing) : null;
     const acting =
       combat ||
-      (settled > 0 || Math.abs(glance) > 0.005
+      (face || settled > 0 || Math.abs(glance) > 0.005
         ? {
             Head: [
-              pitch * settled - 3 * Math.abs(glance) + 10 * (route?.nod || 0),
-              look * settled - 23 * glance,
-              0,
+              pitch * settled - 3 * Math.abs(glance) + 10 * (route?.nod || 0) + (face?.nod ?? 0),
+              look * settled - 23 * glance + 7 * (face?.gaze ?? 0),
+              face?.tilt ?? 0,
             ],
             Chest: [0, -5 * glance, 0],
           }
@@ -378,7 +385,9 @@ export async function createPortrait(gl, id, bytes) {
       }
       if (!transfer && figure.dataset.offering) lamp = false;
     }
-    const grip = model.pose(time, name, prior, mix, resting ? null : acting, reach, { turn, ray: route?.ray });
+    const grip = model.pose(time, name, prior, mix, resting ? null : acting, reach, {
+      turn, ray: route?.ray, portraitWeights: face?.weights,
+    });
     const c = Math.cos(turn),
       s = Math.sin(turn);
     const ratio = route ? 1 : gl.drawingBufferWidth / gl.drawingBufferHeight;
