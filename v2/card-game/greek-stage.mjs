@@ -44,7 +44,7 @@ export function storyPortrait(actor) {
   return actor.cutout !== "./" + portraitFor(actor);
 }
 
-export function greekStage(stage, reduced, setInk) {
+export function greekStage(stage, reduced, inkUnavailable) {
   try {
     localStorage.removeItem("cosyworld.greek-stage");
   } catch {}
@@ -55,7 +55,10 @@ export function greekStage(stage, reduced, setInk) {
     current = [];
   function unavailable() {
     failed = true;
-    setInk(false);
+    try {
+      renderer?.show([], null);
+    } catch {}
+    inkUnavailable();
   }
   function sync() {
     if (renderer) {

@@ -209,21 +209,9 @@ try {
   assert.equal(loads, 2);
   await page.reload();
   await model.waitFor();
-  for (const ink of [false, true]) {
-    await openSettings(page);
-    await pressSetting(page, "greek-stage");
-    await closeSettings(page);
-    assert.equal(await page.locator("#shore-toggle").isDisabled(), !ink);
-    assert.equal(await page.locator("#shore-toggle").getAttribute("aria-pressed"), String(ink));
-    if (!ink) {
-      assert.equal(await gpu.isVisible(), false);
-      assert.equal(await stage.locator("[data-shore-model], .greek-model").count(), 0);
-      await page.reload();
-      await page.locator("#hand .card").first().waitFor();
-      assert.equal(await page.locator("#shore-toggle").isDisabled(), true);
-    } else await model.waitFor();
-    assert.equal((await save()).revision, initial.revision);
-  }
+  assert.equal(await page.locator("#shore-toggle").isEnabled(), true);
+  assert.equal(await page.locator("#shore-toggle").getAttribute("aria-pressed"), "true");
+  assert.equal((await save()).revision, initial.revision);
   console.log(
     "Settings, persistence, fallback artwork and phone layout passed.",
   );
@@ -386,7 +374,6 @@ try {
   const harbor = createLandingWorld(packDefinition("greek-drama"),17);
   const coast = await scene(harbor,[...availableCards(harbor),"greek-courtyard"]);
   await coast.emulateMedia({reducedMotion:"no-preference"});
-  await coast.addInitScript(() => localStorage.setItem("cosyworld.greek-stage", "3d"));
   await coast.route("**/black-pond/vale.glb", async route => {
     await new Promise(resolve => setTimeout(resolve, 5200));
     await route.continue();

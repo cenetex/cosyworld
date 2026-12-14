@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import { withoutWebGL } from "./card-browser-helpers.mjs";
 import sharp from "sharp";
 import { createServer } from "../card-game/serve.mjs";
 import { encodeSave } from "../card-game/world.mjs";
@@ -75,6 +76,7 @@ try {
       const expected = backdrop(world.actors.vale.place, world)
         .split("/")
         .at(-1);
+      await page.addInitScript(withoutWebGL);
       await page.addInitScript(
         ({ key, save }) => {
           if (!localStorage.getItem(key)) localStorage.setItem(key, save);
@@ -84,11 +86,10 @@ try {
             JSON.stringify({ enabled: false }),
           );
           localStorage.setItem("cosyworld.scares", "off");
-          localStorage.setItem("cosyworld.greek-stage", "illustrated");
         },
         { key, save: encodeSave(world) },
       );
-      await page.goto(`${origin}/?table=${table}`);
+      await page.goto(`${origin}/?table=${table}&shore=painted`);
       let screenshot;
       const inspect = async () => {
         await page.waitForFunction((file) => {

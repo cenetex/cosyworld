@@ -8,7 +8,7 @@ Greek Drama has 110 roles and 106 distinct appearances on the [traveller rig](pr
 
 Run `npm run play:cards` and open [Greek Drama](http://127.0.0.1:4177/card-game/black-pond/travellers.html?cast=greek). Choose a role or step through the cast. **Wardrobe** lists the [pieces and their rarity](procedural-travellers.md#wardrobe-rarity). **Portrait** moves in, **Group** stages four neighbours in cast order, and **Compare** shows the original and painted versions of the same movement. Drag to turn and tilt. **Direct** controls expression, moonlight and breeze.
 
-The game defaults to the animated cast for ordinary visible poses. Use **Settings → Play → Stage cast** to switch between animated and illustrated characters. The setting stays in local browser storage and has no effect on turns or saves. Visit the Wine-Dark Harbor or the Theban City Gate in Greek Drama.
+The game uses **Painted + Ink** for ordinary visible poses. Turn **Settings → Play → 3D travel** off to keep the camera fixed on connected routes. This camera preference stays on the device and has no effect on turns or saves. Visit the Wine-Dark Harbor or the Theban City Gate in Greek Drama.
 
 ![Vale, Myrto and the Bard at the Wine-Dark Harbor in a local game](assets/travellers/greek-harbor.jpg)
 
@@ -39,7 +39,7 @@ MOTION=1 node v2/scripts/smoke-greek-stage.mjs
 WIDTH=390 node v2/scripts/smoke-greek-stage.mjs
 ```
 
-The stage checks use local saves and stub narration. They reveal a covered card, walk from the gate to the courtyard, check a sleeping actor and blindness, interrupt the shared download, disable WebGL and toggle the setting across a reload. Screenshots and a JSON report go to `output/greek-stage-<width>`.
+The stage checks use local saves and stub narration. They reveal a covered card, walk from the gate to the courtyard, check a sleeping actor and blindness, interrupt the shared download, disable WebGL and verify that an old illustrated preference clears without changing the turn on reload. Screenshots and a JSON report go to `output/greek-stage-<width>`.
 
 ## Download and storage costs
 

@@ -4,6 +4,15 @@ import { roomFuelFromTurns } from "../card-game/lamp-room-fuel.mjs";
 import { TAP_GUARD_MS } from "../card-game/card-travel.mjs";
 import { TEST_SEED_KEY } from "../card-game/pack-landing.mjs";
 
+export function withoutWebGL() {
+  const original = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (name, ...args) {
+    return String(name).startsWith("webgl")
+      ? null
+      : original.call(this, name, ...args);
+  };
+}
+
 export const pinSeed = (page, seed) =>
   page.addInitScript(([key, value]) => localStorage.setItem(key, value), [
     TEST_SEED_KEY,

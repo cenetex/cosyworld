@@ -3,7 +3,7 @@ import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { availableCards } from "../card-game/cards.mjs";
-import { selectCard, readyActionButton } from "./card-browser-helpers.mjs";
+import { selectCard, readyActionButton, withoutWebGL } from "./card-browser-helpers.mjs";
 
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -35,15 +35,15 @@ try {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.setDefaultTimeout(illustrated ? 15000 : 30000);
+    if (illustrated) await page.addInitScript(withoutWebGL);
     await page.addInitScript(
-      ([key, save, seen, illustrated]) => {
-        if (illustrated) localStorage.setItem("cosyworld.greek-stage", "illustrated");
+      ([key, save, seen]) => {
         localStorage.setItem(key, save);
         localStorage.setItem(key + ".seen", JSON.stringify(seen));
         localStorage.setItem("cosyworld.dialogue.sound", "off");
         localStorage.setItem("cosyworld.room-music", '{"enabled":false}');
       },
-      [key, encodeSave(world), [...availableCards(world), "lamp", "pond"], illustrated],
+      [key, encodeSave(world), [...availableCards(world), "lamp", "pond"]],
     );
     await page.route("**/card-game/text", (route) => route.fulfill({ status: 400, json: {} }));
     await page.goto(`http://127.0.0.1:${server.address().port}/?table=gestures&shore=painted`);
