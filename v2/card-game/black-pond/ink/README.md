@@ -32,6 +32,10 @@ Each place uses a procedural set, depth contours and brush paths. The painted ca
 
 The game keeps the original item cards and the existing limits of six floor items on desktop and three on narrow screens. Held items and continuous walks use the separate item previews. Hiding the fixed scene restores the illustrated fallback.
 
+**pond-paint.mjs** uses the cast's mipmapped brush texture. The strokes follow the surface as the camera moves. Fixed sets use material 1 for boards, 8 for upright timber and 2 for foliage. Material 9 lets light through sails and awnings. Keep 3 for the switchable flame, 4 for steady light, 5 for reeds and 7 for floor props. `g.light(x, y, z, power)` adds warm light around a fixture. Each set can supply up to four fixtures in addition to the movable Lamp.
+
+Continuous travel uses a separate material list in **v2/shore/surface.frag**. In the valley, 25 follows the bark and 26 paints the canopy. Rebuild the travel renderer with `npm run v2:card:shore:build` after editing GLSL.
+
 Run `CASES=lamplight,gift,carry,river,school,temple,archive,radio,cottage,brook,clearing,station,attic MOTION=1 node v2/scripts/smoke-greek-stage.mjs` for the fixed views and moves. Replace `MOTION=1` with `WIDTH=390 HEIGHT=844` to check touch with reduced motion.
 
 ## Cast

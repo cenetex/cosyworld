@@ -10,6 +10,7 @@ import { stillLife } from "./pond-camera.mjs";
 
 export function geometry() {
   const faces = [],
+    lights = [],
     lines = [],
     palette = new Map();
   let count = 0;
@@ -63,7 +64,11 @@ export function geometry() {
     triangle,
     stroke,
     model,
+    light(x, y, z, power) {
+      lights.push(x, y, z, power);
+    },
     pack: () => ({
+      lights: new Float32Array(lights),
       vertices: new Float32Array(faces),
       strokes: new Float32Array(lines),
       count,
