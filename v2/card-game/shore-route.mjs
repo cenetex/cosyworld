@@ -389,7 +389,7 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
     const u = walking
       ? progress(state.region.paths[leg].follow ? t : beat, trip.reverse)
       : at.u;
-    const point = state.region.mark(lane, leg, u, close, guest);
+    const point = state.region.mark(lane, leg, u, close, walking && !lead);
     if (seat >= lanes.length) {
       extra ??= backRow(state.region, at, rect, floor, close);
       const [dx, dz] = extra();
@@ -505,7 +505,7 @@ export function trailRoutes(paths) {
       t = (d - a.length) / (b.length - a.length);
     return { x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), z: mix(a.z, b.z, t) };
   };
-  function mark(id, leg, u, close = 0, escort = false) {
+  function mark(id, leg, u, close = 0) {
     const p = position(leg, u);
     const a = position(leg, u - 0.05),
       b = position(leg, u + 0.05);

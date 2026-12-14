@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { scenes } from "../v2/card-game/shore-scenes.mjs";
 import {
+  advance,
   cameraBeat,
   castLights,
   placement,
@@ -214,4 +216,64 @@ describe("3D shore paths", () => {
       }
     }
   });
+});
+
+function sharedCast(ids, site, width, height) {
+  const floor = shoreFloor(height);
+  const rect = { width, height, left: 0, top: 0 };
+  const actors = ids.map(id => ({
+    id, pose: "walk", figure: {
+      dataset: { avatar: id, shoreModel: id },
+      style: { setProperty() {}, removeProperty() {} },
+      classList: { contains: () => false },
+      hasAttribute: () => false, getAttribute: () => null,
+    },
+  }));
+  const cast = { children: actors.map(a => a.figure), getBoundingClientRect: () => rect };
+  const state = { site, actors, region: site.region, traveler: "mara" };
+  const camera = site.region.camera(site, width, height, floor);
+  function frame(trip, t = 1) {
+    advance(state, trip, camera, floor, t, rect, cast);
+    return actors.map(a => placement.get(a.figure));
+  }
+  return { frame, camera, floor, state };
+}
+
+it("separates the lead from human and spirit escorts through both bends, in either direction", () => {
+  for (const ids of [["mara", "moth", "keeper"], ["vale", "mara", "moth"], ["ada", "mara"]]) {
+    const { frame } = sharedCast(ids, scenes.get("station"), 390, 844);
+    for (const leg of [0, 1]) for (const reverse of [false, true]) {
+      const trip = { leg, reverse, from: new Set(ids) };
+      const gaps = route.slice(0, -1).flatMap(t => {
+        const poses = frame(trip, t);
+        const lead = poses[ids.indexOf("mara")];
+        expect(lead.point).toEqual(mark("vale", leg, progress(t, reverse), 1));
+        return poses.filter(p => p !== lead).map(({ point }) =>
+          Math.hypot(point.x - lead.point.x, point.z - lead.point.z));
+      });
+      expect(Math.min(...gaps)).toBeGreaterThan(.48);
+    }
+  }
+});
+
+it("seats six visible players and spirits with separate faces and shadow slots", () => {
+  const ids = ["mara", "vale", "ada", "rue", "nell", "moth"];
+  const values = new Float32Array(40), crowd = new Float32Array(36);
+  for (const site of scenes.values()) {
+    if (site.region.pack === "greek-drama") continue;
+    const { frame, camera, floor, state } = sharedCast(ids, site, 390, 844);
+    const poses = frame();
+    const xs = poses.map(({point}) => projectFoot(point, camera, 390, 844, floor).left).sort((a,b) => a-b);
+    expect(poses[2].metres).toBeCloseTo(1.43);
+    expect(Math.min(xs[0], 390-xs.at(-1), ...xs.slice(1).map((x,i) => x-xs[i]))).toBeGreaterThan(30);
+    poses.forEach((p, i) => { p.feet = new Float32Array(8).fill(i+1); });
+    castLights(values, state, false, crowd);
+    for (const [i, { point, metres }] of poses.entries()) {
+      const data = i < 3 ? values : crowd;
+      const start = i < 3 ? 4*i : (i-3)*12;
+      const feet = i < 3 ? 16 + i*8 : start + 4;
+      expect(data.slice(start, start+4)).toEqual(new Float32Array([point.x,point.y,point.z,metres]));
+      expect(data.slice(feet, feet+8)).toEqual(poses[i].feet);
+    }
+  }
 });
