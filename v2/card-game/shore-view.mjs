@@ -456,7 +456,6 @@ export function createShoreView({
       data.fill(0, 56, 96);
       data.set(style.water ?? palette.water, 56);
       data.set(style.air ?? palette.air, 60);
-      // The reflected shore and the Theban night skyline are already painted.
       data.set(region.pack === "hub" ? [1, 1, 1] : palette.shade, 132);
       data[135] = Number(state.company && state.night);
       style.lights.forEach((l, i) => data.set(l, 64 + 4 * i));

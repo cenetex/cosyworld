@@ -67,7 +67,6 @@ export function lightAt(hour, strength = 1, ambient = false) {
   const sunlight = from.shade.map((v, i) => mix(v, to.shade[i], t));
   return {
     hour: h,
-    // Windows, rain, and lamps follow the sky even in a brightly lit room.
     dark: (1 - mix(from.light, to.light, t)) / (1 - KEYS[0].light),
     sunlight,
     period: (t < 0.5 ? from : to).period,
@@ -80,8 +79,6 @@ export function lightAt(hour, strength = 1, ambient = false) {
   };
 }
 
-// Painted backdrops already contain some of the hour's light. The 3D sets
-// start from local pigments instead, so use the full sky before that adjustment.
 export function scenePalette(light, { place = "", interior, underground, lamp } = {}) {
   const coast = place.startsWith("greek-");
   const attic = place === "attic";
