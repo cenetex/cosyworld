@@ -18,13 +18,75 @@ function ladder({ beam, box }, a, b) {
   }
 }
 
+function lane({ quad, beam, cylinder, box, rock }, { ends, form }, night) {
+  const slope = form === "bend";
+  const last = ends.length - 1;
+  const sections = ends.map(([x, y, z], i) => {
+    const a = ends[i - 1], b = ends[i + 1];
+    const angle = !a || !b ? 0 : Math.atan2(b[2] - a[2], b[0] - a[0]);
+    const width = slope ? 1.07 + .14 * Math.cos(i * .34) : 1.32;
+    return (side, h = 0) => [x - width * side * Math.sin(angle), y + h, z + width * side * Math.cos(angle)];
+  });
+  const stone = slope ? "#b68f70" : "#c09c82";
+  for (let i = 0; i < last; i++) {
+    const a = sections[i], b = sections[i + 1];
+    const join = (color, u, v, h, k, light = 1) =>
+      quad(color, [a(u, h), b(u, h), b(v, k), a(v, k)], undefined, light);
+    const shade = slope ? .95 : [.96, 1, .94, .91, .98][Math.floor(i / 2) % 5];
+    for (const [u, v, tone] of [[-.84, -.43, .83], [-.43, .42, 1], [.42, .82, .93]])
+      join(stone, u, v, 0, 0, tone * shade);
+    for (const side of [-1, 1]) {
+      const edge = side < 0 ? -.84 : .82;
+      join("#886b60", edge, side, 0, 0);
+      join("#554d52", side, side, 0, slope ? -3.6 : -.35, [1, 1, .55, .55]);
+      join("#c58961", side * .95, side * 1.04, .011, .011);
+      join("#995b48", side * 1.04, side * 1.04, .011, -.14);
+      join("#433948", side, side, -.14, -.25);
+    }
+    if (slope) {
+      for (const [row, color] of ["#87695d", "#786664", "#5f595e", "#665863"].entries()) {
+        const h = -.24 - row * .29;
+        const side = 1.03 + .04 * row;
+        join(color, side, side + .02, h, h - .28, .87 + .12 * Math.sin(i * 2.25 + row));
+      }
+      if (i % 3 !== 0) {
+        const [x, y, z] = a(1.18, -1.14);
+        rock(i % 2 ? "#546459" : "#716661", [x, y - .07 * (i % 5), z], [1.18, 1.32, 1.27], undefined, 1, i);
+      }
+      join("#6b4544", -.94, -.94, 0, .35);
+      join("#eda46a", -1.04, -.93, .35, .35);
+      join("#554653", -1.04, -1.04, .35, 0);
+      if (i % 8 === 5) {
+        cylinder(teal, a(-.98, .34), .13, .12, .094);
+        cylinder("#ffbd6a", a(-.98, .47), .19, .069, .069, undefined, night ? 2.4 : 1.35);
+        cylinder(iron, a(-.98, .66), .07, .103, .064);
+      }
+    }
+  }
+  for (const s of [-1, 1]) {
+    const [x, y, z] = s > 0 ? ends[0] : ends.at(-1);
+    const at = (u, v, d) => [x + s * u, y + v, z + d];
+    const timber = "#754036";
+    box(timber, at(.14, 1.36, -1), [.24, 2.72, .22]);
+    box(timber, at(.14, 2.72, .03), [.25, .18, 2.42]);
+    box(brass, at(.14, 2.62, .03), [.26, .035, 2.3]);
+    beam(brass, at(.04, .014, -1.01), at(.04, .014, 1.05), .032);
+    box(teal, at(.73, 1.26, -.98), [1.15, 2.52, .113]);
+    for (const h of [.13, 1.05, 2.39]) box(timber, at(.73, h, -.91), [1.15, .1, .085]);
+    for (const d of [.28, 1.18]) box(timber, at(d, 1.26, -.91), [.09, 2.52, .08]);
+    box("#597e85", at(.73, 1.73, -.91), [.79, 1.23, .04]);
+    for (const h of [1.52, 1.95]) box(iron, at(.73, h, -.87), [.87, .039, .041]);
+    box(brass, at(1.16, 1.15, -.81), [.082, .24, .09]);
+  }
+}
+
 function floorboards(kit, link) {
   const { quad, beam, cylinder } = kit;
   const { ends, decks, form } = link;
   const helix = form === "spiral", timber = ["ladder", "garret", "stair"].includes(form);
-  const stone = form === "alley" || (link.campus && !timber);
+  const stone = link.campus && !timber;
   const width = helix ? 0.92 : stone ? 1.45 : timber ? 1.32 : 1.11;
-  const rail = !stone && !["garden", "alley", "arch", "mirror", "ladder"].includes(form);
+  const rail = !stone && !["mirror", "ladder"].includes(form);
   const tint = stone ? ["#bc967d", "#d0b295", "#ac8574"] : timber ?
     ["#ba754a", "#9e583b", "#b36a4b"] : ["#557076", "#486670", "#5e7e7e"];
   const edges = ends.map(([x, y, z], i) => {
@@ -94,6 +156,7 @@ export function stairway(kit, link, night) {
   const skyline = ["alley", "bend", "spiral"].indexOf(form);
   if (skyline !== -1) hillside(kit, { x, y, z: z - Math.abs(link.depth) / 2, night, index: skyline });
   if (form === "mirror") lookingGlass(kit, { x, y, z: z + 1.68, night, open: true });
-  floorboards(kit, link);
+  if (form === "alley" || form === "bend") lane(kit, link, night);
+  else floorboards(kit, link);
   wings(kit, link, night);
 }

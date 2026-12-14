@@ -118,7 +118,7 @@ export function flights(link, center, y, z) {
     line(12, [r - 0.62, rise, 0], true);
     add(r, rise, 0);
   } else {
-    const bow = { alley: 1.12, ramp: 0.92 }[form] ?? 0;
+    const bow = { alley: .68, ramp: 0.92 }[form] ?? 0;
     curve(form === "arch" || form === "garden" ? 4 : 22, t => {
       const along = smoothStep(t);
       return [r * (2 * t - 1), rise * smoothStep(t), depth * along + bow * Math.sin(Math.PI * t) ** 2];
@@ -148,11 +148,11 @@ export function crossingCamera(link, lens, route, u, point) {
   const intimate = form === "mirror" || form === "ladder";
   const panorama = form === "stair" || form === "bend" || form === "pergola";
   const library = form === "stair";
-  const turn = library ? .34 : form === "ladder" ? 0.58 : tower ? -0.51 * Math.cos(Math.PI * t) : panorama ? -0.29 : 0.08;
+  const turn = form === "bend" ? .16 : library ? .34 : form === "ladder" ? 0.58 : tower ? -0.51 * Math.cos(Math.PI * t) : panorama ? -0.29 : 0.08;
   const yaw = link.wing ? -link.wing * 1.43 * reveal : (turn + curve * 0.28) * reveal;
-  const reach = lens[2] - point.z + (library ? 3.86 : intimate ? 0.09 : panorama ? 1.81 : 1.12) * reveal;
+  const reach = lens[2] - point.z + (library ? 3.86 : intimate ? 0.09 : form === "bend" ? 1.18 : panorama ? 1.81 : 1.12) * reveal;
   lens[0] += reveal * (point.x - lens[0]) + ease("x") - reach * Math.sin(yaw);
-  lens[1] += ease("y") + (library ? -.36 : panorama ? 0.73 : tower ? 0.59 : intimate ? 0.06 : 0.3) * reveal;
+  lens[1] += ease("y") + (library ? -.36 : form === "bend" ? 1.16 : panorama ? 0.73 : tower ? 0.59 : intimate ? 0.06 : 0.3) * reveal;
   lens[2] = point.z + ease("z") + reach * Math.cos(yaw);
   lens[3] += yaw;
   if (form === "mirror") {
