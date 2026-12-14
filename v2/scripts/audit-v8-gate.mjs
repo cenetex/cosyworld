@@ -9,7 +9,7 @@ import { encodeSave } from "../card-game/world.mjs";
 import { trackChoices } from "./audit-social-worlds.mjs";
 import { v8Policies } from "./audit-social-handoffs.mjs";
 import { policies } from "./v7-policies.mjs";
-import { gatedPolicy, gatedV8Policy } from "./v8-gate.mjs";
+import { gatedPolicy, gatedV8Policy, hybridV8Policy } from "./v8-gate.mjs";
 import { buildRules, rulesVersion } from "./build-card-shared-engine.mjs";
 
 const digest = text => createHash("sha256").update(text).digest("hex");
@@ -21,7 +21,8 @@ export function opening(seed, policy, turns = 104) {
   const tally = ({reason}) => { gates[reason] = (gates[reason] || 0) + 1; };
   const config = policy === "gated" ? gatedPolicy(tally) :
     policy === "v8Gated" ? gatedV8Policy(tally) :
-      policy === "v8Neural" ? v8Policies.v8Neural : policies[policy];
+      policy === "v8Hybrid" ? hybridV8Policy(tally) :
+        policy === "v8Neural" ? v8Policies.v8Neural : policies[policy];
   if (config === undefined) throw Error("Unknown policy");
   const hook = config && {...config, onSocialChoice:trace.record};
   let r = dispatchShared({op:"create", history:true, seed});

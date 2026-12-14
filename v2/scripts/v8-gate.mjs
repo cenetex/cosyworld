@@ -1,5 +1,7 @@
 // Offline only. When v7 abstains, retain only a winning executable v5 trade.
 import { heldByHuman } from "../card-game/human-cast.mjs";
+import { createHybridRankerHook } from "../card-game/world/ranker.mjs";
+import roomWeights from "../card-game/world/ranker-weights.json" with {type:"json"};
 import { v7Context } from "../card-game/world/social-v7.mjs";
 import { createGatedV8Hook } from "../card-game/world/social-v8.mjs";
 import v5Models from "../card-game/world/social-prior-weights.json" with {type:"json"};
@@ -27,4 +29,8 @@ export function gatedPolicy(observe) {
 
 export function gatedV8Policy(observe, overrides = {}) {
   return createGatedV8Hook(v8Models.neural, v5Models.neural, { observe, ...overrides });
+}
+
+export function hybridV8Policy(observe, overrides = {}) {
+  return createHybridRankerHook(roomWeights, gatedV8Policy(observe), overrides);
 }

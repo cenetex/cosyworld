@@ -976,7 +976,7 @@ export function rankerFor(s, actor) {
 }
 
 export function idleRankerFor(s, actor) {
-  if (!activeHook || activeHook.shadow || !activeHook.idleOnly || typeof activeHook.socialPrior === "function") return null;
+  if (!activeHook || activeHook.shadow || !activeHook.idleOnly) return null;
   if (activeHook.filter && !activeHook.filter(s, actor)) return null;
   const w = activeHook.weights || null;
   if (!w) return null;
@@ -989,6 +989,17 @@ export function idleRankerFor(s, actor) {
 
 export function createIdleRankerHook(weights, overrides = {}) {
   return { weights, idleOnly: true, filter: (_s, id) => !humanAvatar(id), ...overrides };
+}
+
+export function createHybridRankerHook(weights, socialHook, overrides = {}) {
+  const baseFilter = socialHook?.filter;
+  return {
+    ...(socialHook || {}),
+    weights,
+    idleOnly: true,
+    filter: (s, id) => !humanAvatar(id) && (!baseFilter || baseFilter(s, id)),
+    ...overrides,
+  };
 }
 
 export function recordRankerTelemetry(entry) {
