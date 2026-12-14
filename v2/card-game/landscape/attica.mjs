@@ -12,15 +12,20 @@ function ridge(...places) {
   }
 }
 
-ridge(["piraeus", 0, 0], ["road-athens-piraeus", 1.41, -1], ["city-road-fork", 3.07, -2.3]);
-ridge(["road-saronic", 1.16, 1.4], ["piraeus", 0, 0]);
-ridge(["north-gate", 3.22, -2.6], ["road-athens-marathon", 2.13, -1], ["marathon", 0.39, 0]);
-ridge(["north-gate", 3.22, -2.6], ["assembly", 4.7, -3.8]);
-ridge(["athens", 3.07, -2.3], ["acropolis", 5.4, -3.6], ["areopagus", 4.04, -2.12]);
-ridge(["festival", 3.58, -2.67], ["acropolis", 5.4, -3.6]);
-ridge(["road-cithaeron-eleusis", 4.16, -4], ["eleusis", 2.28, -2.5], ["road-athens-eleusis", 1.49, -1.2], ["athens", 3.07, -2.3]);
-ridge(["eleusis", 2.28, -2.5], ["eleusis-lower-precinct", 0.7, -1.1], ["attic-farm", 1.78, 0.25], ["colonus", 3.25, -0.48], ["road-isthmian-grove", 2.11, -1.83]);
-ridge(["attic-farm", 1.78, 0.25], ["wine-press", 2.86, 1.59], ["acharnae", 1.76, 0.09], ["bird-wilderness", 3.43, -1.55]);
+// The city walls and the streets through them share a datum. Reserve the
+// longer grades for the Acropolis, the passes and the way up from the sea.
+const athens = ["athens", 0.86, -2.3], gate = ["north-gate", 0.86, -2.6];
+const acropolis = ["acropolis", 2.27, -3.6], eleusis = ["eleusis", 1.43, -2.5];
+const farm = ["attic-farm", 0.71, 0.25], port = ["piraeus", 0, 0];
+ridge(port, ["road-athens-piraeus", 0.86, -1], ["city-road-fork", 0.86, -2.3]);
+ridge(["road-saronic", 0.47, 1.4], port);
+ridge(gate, ["road-athens-marathon", 0.66, -1], ["marathon", 0, 0]);
+ridge(gate, ["assembly", 0.86, -3.8]);
+ridge(athens, acropolis, ["areopagus", 1.74, -2.12]);
+ridge(["festival", 1.18, -2.67], acropolis);
+ridge(["road-cithaeron-eleusis", 2.65, -4], eleusis, ["road-athens-eleusis", 0.86, -1.2], athens);
+ridge(eleusis, ["eleusis-lower-precinct", 0.51, -1.1], farm, ["colonus", 1.37, -0.48], ["road-isthmian-grove", 1.03, -1.83]);
+ridge(farm, ["wine-press", 0.48, 1.59], ["acharnae", 0.48, 0.09], ["bird-wilderness", 1.32, -1.55]);
 
 export function atticaLink(a, b) {
   if (!a.startsWith("greek-") || !b.startsWith("greek-")) return;
@@ -28,7 +33,7 @@ export function atticaLink(a, b) {
   const key = sign > 0 ? a + "/" + b : b + "/" + a;
   const cut = cuts.get(key);
   if (!cut) return;
-  const halfSpan = 4.84 + Math.abs(cut.rise) * 0.91;
+  const halfSpan = cut.rise ? 2.95 + Math.abs(cut.rise) * 1.35 : 2.45;
   return {
     form: "cliff", key, sign, halfSpan, width: 2 * halfSpan + 10.3,
     rise: cut.rise * sign, depth: cut.depth * sign,
@@ -39,13 +44,16 @@ export function cliffWalk(link, center, y, z) {
   const { halfSpan, sign, key } = link;
   const random = samples(0, key)("shelf");
   const rise = sign * link.rise, depth = sign * link.depth;
-  const bends = random(0) > 0.5 ? 1 : -1;
+  const bow = 1.57 + random(0) * (rise ? 0.66 : 0.21);
+  const bend = (random(1) - 0.5) * (rise ? 2.12 : 0.82);
+  const grade = (random(2) - 0.5) * 0.56;
   const ends = [], decks = [];
   for (let i = 0; i <= 40; i++) {
     const t = i / 40, u = smoothStep(t), angle = t * Math.PI;
     const bulge = Math.sin(angle) ** 2;
-    const sweep = 1.87 + bends * 1.27 * Math.sin(2 * angle);
-    const b = [center + halfSpan * (2 * t - 1), y + (u - 0.5) * rise, z + (u - 0.5) * depth + bulge * sweep];
+    const sweep = bow + bend * Math.sin(2 * angle);
+    const climb = smoothStep(t + grade * t * (1 - t));
+    const b = [center + halfSpan * (2 * t - 1), y + (climb - 0.5) * rise, z + (u - 0.5) * depth + bulge * sweep];
     if (i) decks.push({ a: ends.at(-1), b, stepped: false });
     ends.push(b);
   }
