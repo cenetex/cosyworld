@@ -74,6 +74,7 @@ uniform vec3 wick, footL, footR;
 uniform float lit,night;
 uniform vec3 ray;
 uniform vec4 edgeLight;
+uniform float keyLight;
 uniform vec4 source, fillLamp, carried;
 uniform vec3 moonlight;
 uniform float presence;
@@ -152,6 +153,14 @@ void main(){
     rgb*=.69+.31*smoothstep(.0,.25,p.y);
   }
   rgb+=lit*amber*glow(light/.079)*.24*step(p.z,wick.z+.14);
+  if(keyLight!=0. && !isLamp){
+    float face=smoothstep(1.09,1.5,p.y);
+    float key=smoothstep(-.14,.02,dot(N,normalize(vec3(-.58,.44,.74))));
+    vec3 highlight=mix(vec3(1.,.78,.54),vec3(.78,.85,1.),night);
+    rgb*=1.+min(0.,keyLight)*.32;
+    rgb+=max(0.,keyLight)*(highlight*albedo*key*(.08+.32*face)
+      +vec3(.11,.21,.36)*rim*smoothstep(.1,.8,N.x));
+  }
   if(!isLamp){
     vec3 excess=max(rgb-.61,vec3(0.));
     rgb=min(rgb,vec3(.61))+.37*excess/(.37+excess);
@@ -181,7 +190,7 @@ function uniforms(gl) {
       "wick",
       "footL",
       "footR",
-      "edgeLight",
+      "edgeLight", "keyLight",
       "part",
       "lit",
       "turn",
@@ -272,7 +281,7 @@ export async function createPortrait(gl, id, bytes) {
   }[id] ?? [1, 0.83, 0.53];
   let lastTurn,
     lastTime,
-    glance = 0;
+    glance = 0, light = 0;
   function renderActor(
     {
       name,
@@ -312,6 +321,7 @@ export async function createPortrait(gl, id, bytes) {
     lastTime = now;
     const aim = !combat && !route?.walking && !reduced ? preview || 0 : 0;
     glance += (aim - glance) * ease;
+    light += ((route?.keyLight ?? 0) - light) * ease;
     const settled = route ? 1 - Math.max(strength, Math.abs(glance)) : 0;
     const pitch = playable(id) && !roll ? 11 : id === "moth" ? 5 : 2;
     const look = id === "moth" ? 19 : playable(id) && turn < 0 ? -10 : 0;
@@ -419,6 +429,7 @@ export async function createPortrait(gl, id, bytes) {
       gl.uniform3f(u.ray, rayX, rayY, rayZ);
       gl.uniform4f(u.view, scale, ratio, 0.5, soles);
       gl.uniform4f(u.edgeLight, ...accent, Number(!!selected));
+      gl.uniform1f(u.keyLight, light);
       gl.uniform3f(u.wick, wx, wy, wz);
       gl.uniform1f(u.presence, route?.presence ?? -1);
       gl.uniform1i(u.shade, Number(id === "greek-polynices-shade"));

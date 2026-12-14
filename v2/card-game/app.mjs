@@ -17,11 +17,7 @@ import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-vie
 import { createFigureFramer } from "./figure-frame.mjs";
 import { createDrawnPortraits, tableItemArt, tablePlaceArt, UNNAMED_ELYSIUM_RESIDENT } from "./card-art.mjs";
 import {
-  nameTitleWaker,
-  onTitleWake,
-  playNewWorldIntro,
-  playTitleIntro,
-  voiceTitle,
+  nameTitleWaker, onTitleWake, playNewWorldIntro, playTitleIntro, voiceTitle,
 } from "./title-intro.mjs";
 import { count, lineCounter, metWants, playCounter, startMetrics } from "./metrics.mjs";
 import { imageUrl } from "./images.mjs";
@@ -1255,6 +1251,7 @@ function chosenFirst(cards) {
 // after it: the same cards chosen again offer Sleep.
 let lastWait = null;
 function rememberWait(action, key) {
+  stageView.frameCard(action.kind === "move" || action.kind === "accompany" || action.sleep ? null : action.target ?? action.item ?? currentActor(world), true);
   lastWait =
     action.kind === "wait" && !action.sleep
       ? { key, revision: world.revision }
@@ -1348,6 +1345,7 @@ function choose(id) {
     questOpen = false;
     rowCollapsed = false;
     selectCards(selected.includes(id) ? [] : [id]);
+    stageView.frameCard(selected.at(-1));
     expandedHolders.add(fated.holder);
     lastPlayAt = -Infinity;
     selectionRevision = world.revision;
@@ -1390,6 +1388,7 @@ function choose(id) {
   fresh.delete(id);
   if (meeting) uncover(id);
   if (next.selection !== null) selectCards(next.selection, { keepOpen: next.keepOpen });
+  stageView.frameCard(selected.includes(id) ? id : selected.at(-1));
   if (next.expandAfter) expandedHolders.add(next.expandAfter);
   if (world.items[id]?.holder === actor && !cardIsCovered(id)) {
     const current = heldItem(world, actor);
@@ -1969,7 +1968,7 @@ function renderScene() {
   });
   const resolvedBeat = exchange.preparing || scene.line?.turn !== world.turn;
   shownSceneLine = scene.line;
-  stageView.renderStageScene({ view, scene, resolvedBeat, reviewing, liveSeq: sharedSession ? sharedTable.getSharedLineSeq() : exchange.current?.seq });
+  stageView.renderStageScene({ view, scene, resolvedBeat, reviewing });
   dialogueStack.renderBeatStack({ view, scene, visibleText });
 }
 const memoryProse = createMemoryProse(renderLog);
@@ -2422,6 +2421,7 @@ document.addEventListener("click", (e) => {
   foldHand();
 });
 function foldHand() {
+  stageView.frameCard(null);
   dropQueuedPlay();
   const next = transitionFoldHand(shownHeld());
   if (next.dismissPack) packDismiss();

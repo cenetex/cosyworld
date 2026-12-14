@@ -25,7 +25,7 @@ export function floorMarks(stage, elements) {
   return elements
     .filter((el) => el.offsetWidth > 0)
     .map((el) => ({
-      id: el.dataset.item,
+      id: el.dataset.item, detail: el.dataset.cardDetail !== undefined,
       avoid,
       lanes: bankLamp && el.dataset.item === "lamp" ? lanes : undefined,
       variant: el.dataset.variant,
@@ -89,10 +89,10 @@ export function floorMesh(marks, target, aspect, place, support) {
     contacts = [],
     centers = [];
   let wick = null;
-  for (const { id, variant, x, lift, span, lit, avoid, lanes } of marks) {
+  for (const { id, variant, x, lift, span, lit, avoid, lanes, detail } of marks) {
     const model = objectModel(id, variant);
     if (!model) continue;
-    const height = Math.min(0.123, aspect * 0.166, span * 1.24);
+    const height = Math.min(0.123, aspect * 0.166, span * 1.24) * (detail ? 1.38 : 1);
     const center = Math.max((height * 0.68) / aspect, Math.min(1 - (height * 0.68) / aspect, x));
     const bank = place === "pond" && id === "lamp" && openBank(center, lanes, aspect);
     const desired = anchor(
