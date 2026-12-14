@@ -10,24 +10,50 @@ from greek_hair import beard, brows
 def drape(trim, recipe, w, h):
     """Drape a continuous open veil around the brow, down to the shoulders."""
     fabric = recipe["lining"] if "crown" not in recipe["details"] else recipe["cloth"]
-    steps = 32
-    rows = 13
-    a = np.linspace(-2.84, 2.84, steps + 1)[None, :]
+    # The first row runs from shoulder to shoulder over the brow. Each
+    # following arch wraps farther round the skull until the two hems meet
+    # down the back. Loose locks and tied knots need more room at the nape.
+    steps, rows = 32, 13
+    loose = recipe["hair"] == "loose"
+    plait = recipe["hair"] == "plait"
+    radius = 14.8 if loose else 13.1
+    back = 15.8 if plait else 19.0
+    seam = np.linspace(-1, 1, steps + 1)[None, :]
     depth = np.linspace(0, 1, rows)[:, None]
-    drop = np.maximum(0, abs(a) - 1.57)
-    angle = np.clip(a, -1.57, 1.57)
-    pleat = (0.24 + drop * 0.64) * np.sin(22 * depth + 2 * drop)
-    x = np.sin(angle) * w * (11.65 + pleat + 2.28 * drop - 2.17 * depth**2)
-    y = 2.1 + (12.74 * h + pleat) * np.cos(angle) - drop * 15.75 - depth**2 * 9.55
-    z = 5.9 - 20.22 * depth + drop * 1.4 + np.cos(angle) * 1.7
+    angle = 2.05 * (1 - depth)
+    side = np.sin(angle) * np.sign(seam)
+    rear = (np.cos(angle) - np.cos(2.05)) / (1 - np.cos(2.05))
+    rise = np.minimum(1, abs(seam) * 2) * np.pi / 2
+    drop = np.maximum(0, 2 * abs(seam) - 1)
+    width = np.sin(rise)
+    fold = (0.48 + 0.98 * drop) * np.cos(9 * angle + 2 * drop)
+    x = side * w * (radius + 2.55 * drop + fold) * width
+    height = 16.8 if "crown" in recipe["details"] else 13.4
+    y = 2 + (height * h - 1.4 * (2 * depth - 1) ** 2) * np.cos(rise)
+    y -= (20 + 8.5 * np.sqrt(rear)) * drop
+    lip = 6.5 + 1.4 * drop
+    if plait:
+        # Tuck the leading edge behind the braid on the left shoulder.
+        tuck = np.clip(1.95 * drop + 0.08, 0, 1)
+        lip = lip - (seam < 0) * 11.0 * tuck**2 * (3 - 2 * tuck)
+    rim = lip * (1 - rear) - (back + 3 * drop + fold) * rear
+    z = (1 - width) * (7.7 - 14.5 * depth) + width * rim
     p = np.stack([x, y, z], axis=-1)
     outer = unit(np.cross(np.gradient(p, axis=1), np.gradient(p, axis=0)))
+    # The left and right edges share a smooth seam along the back.
+    outer[-1] = unit(outer[-1] + outer[-1, ::-1])
+    outer[-1, steps // 2] = outer[-2, steps // 2]
     i, j = np.indices((rows - 1, steps))
     k = (i * (steps + 1) + j).ravel()
     faces = np.stack(
         [k, k + 1, k + steps + 1, k + 1, k + steps + 2, k + steps + 1], 1
     ).reshape(-1, 3)
-    trim.add(p, outer, faces, fabric, "Head")
+    # Split the last crown quad away from the centre line of the back seam.
+    q = (rows - 2) * steps + steps // 2 - 1
+    a, b, c = faces[2 * q]
+    faces[2 * q : 2 * q + 2] = [[a, b, c + 1], [a, c + 1, c]]
+    shade = 0.94 + 0.15 * fold
+    trim.add(p, outer, faces, rgb(fabric) * shade.ravel()[:, None], "Head")
     trim.cord(p[0], 0.44, recipe["trim"], n=6)
     trim.cord(p[1] + outer[1] * 0.18, 0.19, recipe["trim"], n=5)
 
@@ -90,7 +116,8 @@ def headwear(trim, recipe):
                 n=24,
             )
         if "laurel" in details or "diadem" in details or "crown" in details:
-            for a in np.linspace(-1.32, 1.32, 13):
+            arc = 0.82 if "veil" in details and "laurel" in details else 1.32
+            for a in np.linspace(-arc, arc, 13):
                 x, z = 11 * w * sin(a), 11.85 * cos(a) - 0.46
                 if "laurel" in details:
                     sign = -1 if a < 0 else 1
