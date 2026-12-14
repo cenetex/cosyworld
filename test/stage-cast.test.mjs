@@ -82,6 +82,11 @@ it("builds complete finite triangle and ink buffers for both poses of every scul
       expect(vertices.length % 21, id).toBe(0);
       expect(vertices.length / 21, id).toBeLessThan(40000);
       expect(strokes.length % 11, id).toBe(0);
+      let floor = Infinity;
+      for (let i = 1; i < vertices.length; i += 7) floor = Math.min(floor, vertices[i]);
+      for (let i = 1; i < strokes.length; i += 11) floor = Math.min(floor, strokes[i], strokes[i+3]);
+      expect(floor, id).toBeGreaterThan(-0.005);
+      if (id !== "oak") expect(floor, id).toBeLessThan(0.016);
       expect(grip, id).toHaveLength(3);
       for (const buffer of [vertices, strokes, grip]) {
         expect(buffer.length, id).toBeGreaterThan(0);

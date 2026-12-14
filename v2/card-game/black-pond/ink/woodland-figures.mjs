@@ -38,7 +38,8 @@ function beast(id, g, sleep) {
     cat = id === "whiskerwind",
     badger = id === "badger",
     ice = id.endsWith("stalker");
-  const hip = sleep ? 0.24 : badger ? 0.29 : cat ? 0.365 : 0.575;
+  const restingHip = boar ? 0.36 : cat ? 0.296 : 0.27;
+  const hip = sleep ? restingHip : badger ? 0.29 : cat ? 0.365 : 0.575;
   const h = hip + (sleep ? 0.055 : cat ? 0.53 : badger ? 0.17 : boar ? 0.02 : 0.34);
   const front = cat ? 0.21 : badger ? 0.37 : 0.485;
   const length = cat ? 0.36 : badger ? 0.51 : 0.625;
@@ -230,7 +231,7 @@ function bird(id, g, sleep) {
   const feather = harpy
     ? ["#342233", "#563736", "#895543", "#c99667"]
     : ["#12152a", "#201d39", "#39354f", "#487086"];
-  const h = sleep ? 0.33 : 0.61;
+  const h = sleep ? 0.361 : 0.61;
   for (const s of sides) {
     tube(
       [
@@ -309,7 +310,7 @@ function bird(id, g, sleep) {
           : [s * (0.267 + 0.043 * t), h + 0.041 - 0.137 * t, 0.163 - 0.343 * t];
         const tip = spread
           ? [s * (0.2 + (0.79 - 0.39 * t) * f), h + 0.27 + (0.32 - 0.809 * t) * f, -0.127 + t * 0.217]
-          : [s * (0.205 + 0.137 * f), h + 0.05 - 0.28 * t - 0.187 * f, 0.044 - t * 0.521];
+          : [s * (0.205 + 0.137 * f), h + 0.05 - (sleep ? 0.214 : 0.28) * t - 0.187 * f, 0.044 - t * 0.521];
         const b = q.map((v, j) => v + [s * 0.009 * row, row * 0.029, row * 0.064][j]);
         tube([p, b, tip], [0.048, 0.073, 0.003], feather[(i % 2) + row], 7);
         line([[b[0] + s * 0.051, b[1], b[2] + 0.058], tip], feather[0], 1);
@@ -337,7 +338,7 @@ function serpent(g, sleep) {
   const path = steps(82, (t) => {
     if (t < 0.65) {
       const a = t * 18.7;
-      return [Math.sin(a) * (0.477 - 0.396 * t), 0.111 + 0.286 * t, Math.cos(a) * (0.45 - 0.346 * t)];
+      return [Math.sin(a) * (0.477 - 0.396 * t), 0.073 + 0.344 * t, Math.cos(a) * (0.45 - 0.346 * t)];
     }
     const v = (t - 0.65) / 0.35;
     return [
