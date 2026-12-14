@@ -1,5 +1,3 @@
-/* The quay leaves a strip below the actors. On narrow screens the dialogue
-   keeps its measured space underneath the scrolling hand. */
 body[data-harbor-rest] .play-dock {
   padding-inline: 0;
   background: linear-gradient(transparent, #070f2440 58%, #070d1d80);
@@ -8,7 +6,7 @@ body[data-harbor-rest] #hand {
   --card-height: clamp(96px, 16dvh, 172px);
   --hand-inline: 14px;
   --hand-fade: 14px;
-  --harbor-foot: clamp(8px, 1.4vw, 24px);
+  --harbor-foot: clamp(14px, 1.4vw, 24px);
   --resting-show: 1;
   --fan-overlap: 0px;
   gap: max(6px, var(--card-height) * .065);
@@ -26,6 +24,12 @@ body[data-harbor-rest] #hand {
     --hand-inline: var(--harbor-gap);
     --harbor-foot: var(--harbor-gap);
   }
+  body[data-harbor-rest] #hand:has(> :nth-child(8 of .card-frame:not([hidden]))) {
+    --harbor-bust: .667;
+    --harbor-way: .705;
+    --harbor-way-height: .8;
+    gap: calc(var(--card-height) * .05);
+  }
 }
 body[data-harbor-rest] .play-dock .hand-wrap #hand.hand > .card-frame {
   rotate: none;
@@ -35,8 +39,6 @@ body[data-harbor-rest] #hand > .card-frame:not(.want-frame) {
   top: 0;
   transform-origin: 50% 80%;
 }
-/* Keep the inventory, stacked exits and folded quest as edge cues.
-   Their full labels, sizes and controls return as the hand opens. */
 body[data-harbor-rest] #hand .card-frame:not(.want-frame) > :is(.held-preview, .place-edge) {
   rotate: none;
   translate: none;
@@ -49,6 +51,7 @@ body[data-harbor-rest] #hand .card-frame:not(.want-frame) > .quest-fold {
   width: auto;
   transform: none;
   overflow: hidden;
+  background: var(--tier-color);
   color: transparent;
   font-size: 0;
 }
@@ -60,18 +63,17 @@ body[data-harbor-rest] #hand .card:is(.avatar, .location) .name {
   background: linear-gradient(transparent, #09122be8 50%);
 }
 body[data-harbor-rest] #hand > .card-frame:has(> .card.avatar[data-unrevealed="false"][data-locked="false"]) {
-  --frame-width: calc(var(--card-height) * .71);
+  --frame-width: calc(var(--card-height) * var(--harbor-bust, .71));
 }
 body[data-harbor-rest] #hand > .card-frame:has(> .card.location[data-unrevealed="false"][data-locked="false"]) {
-  --frame-width: calc(var(--card-height) * .94);
-  height: var(--frame-width);
+  --frame-width: calc(var(--card-height) * var(--harbor-way, .94));
+  height: calc(var(--card-height) * var(--harbor-way-height, .94));
   align-self: flex-end;
 }
 body[data-harbor-rest] #hand > .card-frame:has(> .card.avatar):not([hidden]) ~ .card-frame:nth-child(1 of .card-frame:not([hidden]):has(> .card.location)) {
   margin-left: calc(var(--card-height) * .13);
 }
 
-/* Keep the native card as a fallback while the painted bust loads. */
 body[data-harbor-rest] #hand .card.avatar .art {
   --art-inset: 0px;
   background: radial-gradient(ellipse at 50% 62%, #394566, #12182a);
@@ -91,7 +93,12 @@ body[data-harbor-rest] #hand .card.avatar[data-unrevealed="false"][data-locked="
   pointer-events: none;
 }
 
-/* Nine-slice Greek keys keep their proportions on square location cards. */
+@media (max-resolution: 1.25dppx) {
+  body[data-harbor-rest] #hand .card.avatar .art::before {
+    filter: blur(.42px);
+  }
+}
+
 body[data-harbor-rest] #hand .card:is(.avatar, .location):where([data-unrevealed="false"][data-locked="false"]) {
   border-color: #e6b969;
   border-radius: clamp(7px, var(--card-height) * .065, 15px);
