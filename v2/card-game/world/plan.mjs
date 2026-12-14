@@ -348,23 +348,15 @@ function readPlan(s, actor, canExecute) {
   );
 }
 function rankIdleAction(s, actor, actions, weights, canExecute) {
-  const canRoam = (travels(actor, s) || wanders(s, actor)) && !keepsHome(s, actor);
-  const actorHome = homeOf(actor, s);
-  const roams = wanders(s, actor);
-  const stays = held(s, actor);
+  const here = s.actors[actor].place;
+  const withHuman = Object.keys(s.actors).some((id) => humanPresent(s, id) && s.actors[id].place === here);
   const acts = actions.filter((a) => {
     if (canExecute && !canExecute(a)) return false;
-    if (["accept", "threaten", "attack", "guard", "intercept", "accompany", "ask", "trade", "give"].includes(a.kind)) return false;
+    if (!["wait", "talk"].includes(a.kind)) return false;
     if (a.kind === "wait" && (a.sleep || a.guards)) return false;
     if (priorRefusal(s, actor, a)) return false;
-    if (a.kind === "talk" && (controlledByHuman(s, a.target) || s.actors[a.target]?.sleeping || s.turn - s.actors[actor].lastTalk < 1)) return false;
-    if (a.kind === "drop" && (keepReason(s, actor, a.item) ||
-        heldCrown(s, actor, a.item) || crownCarried(s, actor, a.item) ||
-        a.quest !== undefined || a.tarot !== undefined)) return false;
+    if (a.kind === "talk" && (withHuman || controlledByHuman(s, a.target) || s.actors[a.target]?.sleeping || s.turn - s.actors[actor].lastTalk < 1)) return false;
     if (a.item && (!entityActive(s, a.item) || isProtectedItem(s, a.item))) return false;
-    if (a.kind === "move" && (stays || (a.target !== actorHome &&
-      (!canRoam || escortBlocksMove(s, actor, a.target) ||
-        (roams && (!inRange(s, actor, a.target) || (Number.isFinite(rangeOf(s, actor)) && transportPlace(a.target)))))))) return false;
     return true;
   });
   return acts.length > 1 ? rankAction(s, actor, acts, weights, recordRankerTelemetry) : null;

@@ -68,9 +68,10 @@ export function keepsServing(s, owner, item, recipient) {
 }
 export function declinesServing(s, actor, companion, item) {
   const f = s.firstLoaf;
-  return item === bread && actor === baker && ongoing(s, f) && hosts.every(id => at(s, id, court)) &&
-    ((companion === elder && f?.phase === "serve" && trusts(s, elder, baker)) ||
-      (companion === guest && f?.phase === "invite" && f.witnesses?.includes(guest)));
+  if (item !== bread || !ongoing(s, f) || f.phase === "done" || !hosts.every(id => at(s, id, court))) return false;
+  if (actor === baker && companion === elder && f.phase === "serve" && trusts(s, elder, baker)) return true;
+  if (actor === baker && companion === guest && f.phase === "invite" && f.witnesses?.includes(guest)) return true;
+  return companion === guest && Boolean(f.refusal) && !wantsSupper(s, actor, guest, bread);
 }
 export function learnsOffering(s, actor, item, recipient) {
   const f = s.firstLoaf;

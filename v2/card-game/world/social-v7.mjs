@@ -1,12 +1,12 @@
 import { toldWant } from "../talk-quest.mjs";
-import { actorBrainKey, FACTION_BRAIN_IDS } from "./ranker.mjs";
-import { curriculumFeatures, CURRICULUM_FEATURES, SOCIAL_HIDDEN, socialChecksum } from "./social-prior.mjs";
+import { actorBrainKey } from "./ranker.mjs";
+import { curriculumFeatures, SOCIAL_HIDDEN, socialChecksum } from "./social-prior.mjs";
+import { FACTION_BRAIN_IDS, V7_FEATURES as FEATURES } from "./social-schema.mjs";
 
 export const FORMAT = "cw-social-prior-v7";
 export const TASKS = ["request", "travel", "allocation", "faction"];
 export const HORIZONS = [1,8,32];
-export const FEATURES = [...CURRICULUM_FEATURES, ...FACTION_BRAIN_IDS,
-  "reciprocalAsk", "claimants", "paymentClaimants", "knownPayment", "knownDestination", "recentRefusals"];
+export { FEATURES };
 const scale = n => Math.max(0, Math.min(64, Math.round(64*n)));
 
 export function v7Context(s, actor, goal) {

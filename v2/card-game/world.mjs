@@ -33,12 +33,7 @@ export {
   humanPresent,
   roomHumanCount,
 } from "./human-cast.mjs";
-export {
-  newTable,
-  applyTable,
-  canVisit,
-  itemPlace as sharedItemPlace,
-} from "./shared-rules.mjs";
+export { newTable, applyTable, canVisit, itemPlace as sharedItemPlace } from "./shared-rules.mjs";
 import {
   resentment,
   valueOf,
@@ -1339,3 +1334,4 @@ export function decodeSave(text) {
     throw error;
   }
 }
+import "./world/live-neural.mjs";
