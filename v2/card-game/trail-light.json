@@ -38,14 +38,14 @@
     "wilderness-frostpine-ridge": {"bearing": "the lantern at Frostpine Ridge"},
     "wilderness-ferns-hollow": {"bearing": "the shrine light in Fern's Hollow", "found": true},
     "wilderness-sunken-archway": {"bearing": "the shrine light under the Sunken Archway", "found": true},
-    "wilderness-snow-brook": {"bearing": "the light by the standing stone at Snow Brook", "found": true}
+    "wilderness-snow-brook": {"bearing": "the light by the standing stone at Snow Brook", "found": true},
+    "greek-cithaeron-shrine": {"bearing": "the shrine light on Cithaeron", "found": true}
   },
   "exposed": [
     "greek-battlefield",
     "greek-polynices-hollow",
     "greek-ajax-grave",
     "greek-argos-tomb",
-    "greek-cithaeron-shrine",
     "greek-colonus",
     "greek-argolid-road",
     "greek-bird-wilderness",
