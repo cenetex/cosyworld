@@ -69,7 +69,6 @@ export function ornament() {
     }
     mark(points, tint, 4.5);
   }
-  // The two faces, hem and ink share one surface, so the drawing follows every fold.
   function sheet(point, paint, thickness = 0.023, cols = 16, rows = 4) {
     const { triangles } = b;
     function panel(a, b, c, d, color) {
