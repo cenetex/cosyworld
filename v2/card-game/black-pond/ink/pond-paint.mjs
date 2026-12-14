@@ -1,4 +1,5 @@
 import { link, paperContours, tracer } from "./tracing.mjs";
+import { brush as loadBrush } from "../paint.mjs";
 import { shade, sunMap } from "./stage-shadows.mjs";
 import { realmSky } from "./realm-sky.mjs";
 const common = `
@@ -29,7 +30,7 @@ layout(location=0) in vec3 position;
 layout(location=1) in vec3 pigment;
 layout(location=2) in float kind;
 out vec3 world,col;
-out float mat;
+flat out float mat;
 void main(){
   world=position;
   col=pigment;
@@ -47,30 +48,49 @@ const paint =
   `
 ${shade}
 in vec3 world,col;
-in float mat;
+flat in float mat;
+uniform sampler2D brushMap;
+uniform bool preview;
 out vec4 pixel;
 void main(){
  vec3 n=normalize(cross(dFdx(world),dFdy(world)));
- vec2 uv=world.xz+world.xy*vec2(.25,1.5);
+ vec3 axis=abs(n);
+ bool prop=preview||mat==7.;
+ bool timber=mat==1.;
+ bool foliage=mat==2.;
+ vec2 uv=axis.y>.64?world.xz:(axis.x>axis.z?world.zy:world.xy);
+ uv*=preview?2.:prop?5.:1.;
  float d=1./gl_FragCoord.w;
  float sun=dot(n,normalize(vec3(.42,.81,-.38)));
- float broad=noise(uv*vec2(3.8,7.));
- vec2 fibre=uv*vec2(12.,47.);
+ float broad=texture(brushMap,uv*vec2(2.7,4.8)/256.).r;
+ vec2 drag=timber?uv:mat2(.92,-.39,.39,.92)*uv;
+ drag.y+=.037*sin(drag.x*6.+drag.y*2.)+.056*broad;
+ float grain=texture(brushMap,drag*vec2(7.,39.)/256.).r;
+ float dry=texture(brushMap,drag*vec2(24.,113.)/256.).r;
  float phase=dot(world,vec3(12.,-9.,6.))+.24*broad;
- float hatchWidth=haze>0.?fwidth(phase):0.;
- float grainWidth=haze>0.?length(fwidth(fibre)):0.;
+ float hatchWidth=fwidth(phase);
  if(world.y<-.003)discard;
- float grain=mix(noise(fibre+broad*3.),.5,.83*smoothstep(.27,.9,grainWidth));
- float value=.78+.18*smoothstep(-.35,-.20,sun)+.14*smoothstep(.27,.41,sun);
- value+=.14*(grain-.45)+.1*(broad-.5);
- vec3 c=col*value;
- if(mat>1.5&&mat<2.5){
-   float leaf=noise(uv*vec2(13.,23.));
-   c*=.64+.29*smoothstep(.31,.43,leaf)+.23*smoothstep(.6,.68,leaf);
+ float daub=.52*broad+.31*grain+.17*dry;
+ float key=sun+.28*(daub-.5);
+ float light=.57*smoothstep(-.46,-.19,key)+.43*smoothstep(.16,.48,key);
+ vec3 c=col*mix(vec3(.68,.64,.8),vec3(1.16,1.1,1.01),light);
+ float stroke=smoothstep(.55,.73,daub)-smoothstep(.56,.78,1.-daub);
+ c+=(.068+.12*col)*(.58*stroke+.36*(grain-.5)+.34*(dry-.5))*vec3(1.,.85,.67);
+ if(foliage){
+   float leaf=smoothstep(.37,.68,.42*broad+.58*grain);
+   c*=mix(vec3(.57,.66,.83),vec3(1.4,1.29,1.04),leaf);
+   c+=vec3(.18,.155,.061)*smoothstep(.62,.8,daub);
  }
- if(mat>.5&&mat<1.5){
-   c+=vec3(.1,.074,.027)*smoothstep(.54,.62,broad);
-   c*=.72+.28*smoothstep(.29,.36,grain);
+ if(timber){
+   c+=vec3(.13,.079,.034)*smoothstep(.53,.78,grain+.22*(broad-.5));
+   c*=.73+.27*smoothstep(.21,.43,grain);
+ }
+ if(prop){
+   vec3 view=normalize(eye.xyz-world);
+   float edge=1.-smoothstep(.06,.47,abs(dot(view,n)));
+   float glint=dot(n,normalize(view+normalize(vec3(-.54,.77,.36))));
+   c+=edge*mix(vec3(.065,.064,.14),vec3(.26,.137,.048),light);
+   c+=vec3(.29,.213,.128)*smoothstep(.91,.985,glint+.065*(grain-.5));
  }
  if(mat>2.5&&mat<3.5)c=col*(.24+.89*glow);
  if(mat>3.5&&mat<4.5)c=col*1.15;
@@ -83,9 +103,9 @@ void main(){
    vec3 cool=vec3(.65,.694,.816);
    float tone=shadow*(.9+.1*grain);
    float hatch=fract(phase);
-   float dry=1.-smoothstep(.015,.18,abs(hatch-.5));
-   dry=mix(dry,.195,smoothstep(.22,.65,hatchWidth));
-   tone+=shadow*dry*.21*(1.-smoothstep(6.,12.,d));
+   float line=1.-smoothstep(.015,.18,abs(hatch-.5));
+   line=mix(line,.195,smoothstep(.22,.65,hatchWidth));
+   tone+=shadow*line*.21*(1.-smoothstep(6.,12.,d));
    c*=mix(vec3(1.),cool,tone);
    if(mat<6.5 && world.y<1.5) c*=1.-.64*contact(world);
  }
@@ -247,6 +267,7 @@ export function painter(gl) {
   const skyPass = link(gl, screen, sky),
     lines = link(gl, penVertex, penFragment),
     solid = link(gl, model, paint);
+  const tile = loadBrush(gl, { brushMap: gl.getUniformLocation(solid, "brushMap") });
   const brush = tracer(gl);
   const shadows = sunMap(gl);
   const uniforms = new Map(
@@ -256,6 +277,7 @@ export function painter(gl) {
         [
           "realm",
           "haze",
+          "preview",
           "lightCenter",
           "castShadows",
           "sunDepth",
@@ -334,6 +356,7 @@ export function painter(gl) {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     const u = use(solid);
+    gl.uniform1i(u.preview, Number(!location));
     gl.uniform1i(u.sunDepth,7);
     gl.uniform1i(u.castShadows,Number(castShadows));
     gl.uniform1f(u.lightCenter,offset);
@@ -378,6 +401,7 @@ export function painter(gl) {
     mount,
     render,
     dispose() {
+      gl.deleteTexture(tile);
       shadows.dispose();
       brush.dispose();
       for (const p of uniforms.keys()) gl.deleteProgram(p);
