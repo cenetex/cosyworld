@@ -77,7 +77,7 @@ void main(){
  float dry=texture(brushMap,drag*vec2(24.,113.)/256.).r;
  float phase=dot(world,vec3(12.,-9.,6.))+.24*broad;
  float hatchWidth=fwidth(phase);
- if(world.y<-.003)discard;
+ if(!sharedDepth && world.y<-.003)discard;
  float daub=.52*broad+.31*grain+.17*dry;
  float key=sun+.28*(daub-.5);
  float light=.57*smoothstep(-.46,-.19,key)+.43*smoothstep(.16,.48,key);

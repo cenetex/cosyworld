@@ -204,8 +204,9 @@ function highway({block, tree, cypress, stone, temple, turn, quad, roll}, name, 
       const royal = name==="road-royal";
       for(let i=0;i<(royal?1:8);i++) {
         const x=s*(2.14+.17*i), h=royal?3.82:2.86;
-        block(x,.4,-3.57+i*.47,1.86,h,.68,royal?"#c47245":ashlar[i%3],linen,ashlar[0]);
-        for(let j=-1;j<=1;j++) block(x+.65*j,h+.4,-3.57+i*.47,.41,.37,.55,ashlar[1],linen);
+        const z = -3.57 + i * (royal ? .47 : .36);
+        block(x,.4,z,1.86,h,.68,royal?"#c47245":ashlar[i%3],linen,ashlar[0]);
+        for(let j=-1;j<=1;j++) block(x+.65*j,h+.4,z,.41,.37,.55,ashlar[1],linen);
       }
       if(painting.includes("closed")) for(let j=0;j<7;j++)
         block(s*(.089+j*.18),.65,-3.54,.175,2.61,.21,j%2?oak:umber);

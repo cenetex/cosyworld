@@ -1,3 +1,6 @@
+import { buildAttica } from "./landscape/attica.mjs";
+import { atticWater } from "./landscape/looking-glass.mjs";
+import { stairway } from "./landscape/stairway.mjs";
 import { buildTerrain } from "./shore-terrain.mjs";
 import { geometry, objectModel } from "./black-pond/ink/pond-world.mjs";
 import { sceneBuilder, skyFor } from "./black-pond/ink/pond-stage.mjs";
@@ -35,14 +38,52 @@ function ends(site, style, walk) {
   }
   const from = { site: r.a, style: walk.source, offset: r.shift };
   const to = { site: r.b, style, offset: origin };
-  if (r.kind !== "door") {
-    const mid = (centered(r.a) + r.shift[0] + centered(r.b)) / 2;
-    from.edge = mid - r.sign * 1.14;
-    to.edge = mid + r.sign * 1.14;
+  if (r.kind === "door") {
+    const yard = r.a.id === "behind-station" ? from : to;
+    yard.back = -8.5 + yard.offset[2];
+  } else {
+    const mid = r.link?.center ?? (centered(r.a) + r.shift[0] + centered(r.b)) / 2;
+    const reach = r.link?.halfSpan ?? 1.14;
+    from.edge = mid - r.sign * reach;
+    to.edge = mid + r.sign * reach;
+    if (r.link) from.passage = to.passage = true;
     from.side = r.sign;
     to.side = -r.sign;
   }
-  return [from, to];
+  if (r.link?.wing) {
+    from.side = to.side = r.link.wing;
+    from.edge = to.edge = r.link.ends[0][0];
+  }
+  if (r.link?.form === "mirror") (r.a.id === "pond" ? from : to).side = 0;
+  const cells = [from, to];
+  if (r.link?.campus && (r.link.overlook || r.link.wing)) {
+    const id = "ruby-high-courtyard", [x, y, z] = r.link.garden;
+    cells.push({
+      site: { id, region: { streamed: true } },
+      style: { id, seed: style.seed, night: style.night, garden: r.link.wing ? "border" : r.link.form === "stair" ? "library" : "full" },
+      preview: true,
+      offset: [x, y - .65, z],
+    });
+    if (r.link.form === "stair") cells.push({
+      site: { id, region: { streamed: true } },
+      style: { id, seed: style.seed, night: style.night },
+      preview: true, facade: true,
+      offset: [x, y - .65, z - 5.8],
+    });
+  }
+  if (r.link?.overlook) {
+    const { overlook: id, below } = r.link;
+    const left = r.sign > 0 ? from : to;
+    cells.push({
+      site: { id, region: { streamed: true } },
+      style: { id, seed: style.seed, night: style.night, exitSide: r.link.form === "stair" ? -1 : 0 },
+      preview: true,
+      facade: true,
+      underLibrary: r.link.form === "stair",
+      offset: below.map((n, i) => n + left.offset[i]),
+    });
+  }
+  return cells;
 }
 
 function translate(data, stride, cell) {
@@ -54,17 +95,27 @@ function translate(data, stride, cell) {
   const points = stride === 11 ? 2 : size / step;
   let end = 0;
   for (let i = 0; i < data.length; i += size) {
-    let outside = !!side,
-      front = !!side && !!p,
+    let outside = !!side || cell.back != null,
+      front = !!side && !!p && !cell.passage,
       high = false;
     for (let k = 0; k < points; k++) {
       const j = i + k * step;
       front &&= (data[j] - p.x) * side > 3.35 && data[j + 2] > p.z - 1.02;
       high ||= front && data[j + 1] > p.y + 0.12;
+      if ((cell.passage || cell.facade) && cell.site.region.streamed) {
+        const back = cell.site.id === "ruby-high-courtyard" ? -6.97 : cell.site.id === "ruby-high-greenhouse" ? -4.56 : -3.39;
+        if (data[j + 1] <= .66) data[j + 2] = Math.max(back, data[j + 2]);
+      }
+      if (cell.underLibrary) data[j + 1] = Math.min(5.53, data[j + 1]);
+      if (cell.facade) {
+        data[j] = Math.max(-5.14, Math.min(5.14, data[j]));
+        data[j + 2] = Math.min(3.7, data[j + 2]);
+      }
       data[j] += offset[0];
       data[j + 1] += offset[1];
       data[j + 2] += offset[2];
-      if (side && (data[j] - edge) * side > 0) data[j] = edge;
+      if (cell.back != null && data[j + 2] < cell.back) data[j + 2] = cell.back;
+      else if (side && (data[j] - edge) * side > 0) data[j] = edge;
       else outside = false;
     }
     if (outside || (front && high)) continue;
@@ -115,7 +166,9 @@ function footpath({ box, cylinder, rock }, x, y, z, sites) {
   }
 }
 
-function bridge(kit, [a, b], kind) {
+function bridge(kit, [a, b], { kind, link }) {
+  if (link?.form === "cliff") return buildAttica(kit, link, b.style.night);
+  if (link) return stairway(kit, link, b.style.night);
   const { box, beam, cylinder } = kit;
   if (kind === "door") {
     const yard = a.site.id === "behind-station" ? a : b;
@@ -169,7 +222,9 @@ export async function prepareRealm(site, style, walk) {
     if (region.streamed) {
       const build = sceneBuilder(set.id),
         mesh = geometry();
-      build(mesh, set);
+      const waterGlass = set.id === "attic";
+      build(mesh, { ...set, waterGlass, exitSide: cell.preview ? set.exitSide : cell.side });
+      if (waterGlass) batches.push(...buildTerrain(atticWater, cell));
       const part = mesh.pack();
       part.vertices = translate(part.vertices, 7, cell);
       part.strokes = translate(part.strokes, 11, cell);
@@ -180,7 +235,7 @@ export async function prepareRealm(site, style, walk) {
       const door = walk?.route?.kind === "door";
       const through = cells.some((c) => c.site.id === "boardyai-parlour") ? "parlour" : "kitchen";
       const preview = cells.some((c) => c.preview);
-      const terrain =
+      const terrain = walk?.route?.link?.form === "mirror" ? { ...set, mirrorWalk: true } :
         door || preview ? { ...set, doors: { ...set.doors, through: preview ? "both" : through } } : set;
       for (const batch of buildTerrain(await region.load(), terrain)) {
         batch.vertices = translate(batch.vertices, 9, cell);
@@ -192,7 +247,7 @@ export async function prepareRealm(site, style, walk) {
         lamps.push([x + cell.offset[0], y + cell.offset[1], z + cell.offset[2], p]);
     }
   }
-  if (walk?.route) batches.push(...buildTerrain((kit) => bridge(kit, cells, walk.route.kind)));
+  if (walk?.route) batches.push(...buildTerrain((kit) => bridge(kit, cells, walk.route)));
   if (!batches.length)
     batches.push(...buildTerrain(({ box }) => box("#292439", [0, 0.25, 0], [6.6, 0.48, 3.8])));
   return { batches, rooms, lights: lamps.slice(0, 8) };

@@ -357,7 +357,10 @@ export async function createPortrait(gl, id, bytes) {
       name = carrying ? "Idle" : "Ground Idle";
     }
     if (!resting && Number.isFinite(route?.restTurn)) turn = route.restTurn;
-    const strength = resting ? 0 : route?.stride ?? 0;
+    const climb = human && !roll && route?.walking && route.climb?.weight && !resting && !combat
+      ? { ...route.climb, carrying } : null;
+    const walking = 1 - (climb?.weight ?? 0);
+    const strength = resting ? 0 : (route?.stride ?? 0) * walking;
     const seconds = Math.min(0.12, Math.max(0, (now - lastTime) / 1000));
     const ease = reduced || lastTime == null ? 1 : 1 - Math.exp(-11 * seconds);
     lastTime = now;
@@ -388,7 +391,7 @@ export async function createPortrait(gl, id, bytes) {
     if (!resting && route?.walking) {
       const empty = !carrying && model.clips.has("Walk Empty");
       name = empty ? "Walk Empty" : "Walk";
-      prior = { name: empty ? "Ground Idle" : "Idle", time };
+      prior = { name: empty ? "Ground Idle" : "Idle", time: time * walking };
       mix = strength;
       time = roll && route.distance != null ? route.distance * roll.duration / model.stride : route.time;
       const facing = near(route.turn, lastTurn ?? turn);
@@ -419,7 +422,7 @@ export async function createPortrait(gl, id, bytes) {
     }
     const grip = model.pose(time, name, prior, mix, resting ? null : acting, reach, {
       turn, ray: route?.ray, portraitWeights: face?.weights,
-    });
+    }, climb);
     const c = Math.cos(turn),
       s = Math.sin(turn);
     const ratio = route ? 1 : gl.drawingBufferWidth / gl.drawingBufferHeight;
@@ -428,7 +431,7 @@ export async function createPortrait(gl, id, bytes) {
     const scale = bust ? (resting ? 1.44 : 2.02) : Math.min((route ? 0.815 : framing) / height, 0.81 * ratio);
     const left = model.soles[0](),
       right = model.soles[1]();
-    const ground = resting ? 0 : Math.min(left[1], right[1]);
+    const ground = resting ? 0 : Math.min(left[1], right[1]) * walking;
     for (let k = 13; k < model.skin.length; k += 16) model.skin[k] -= ground;
     grip[13] -= ground;
     if (bust) {

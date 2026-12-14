@@ -15,6 +15,7 @@ import {
   travelMs,
 } from "./shore-route.mjs";
 import { stageLight } from "./stage-light-view.mjs";
+import { terrace } from "./landscape/terraces.mjs";
 import { stageInk } from "./stage-ink.mjs";
 import { weakDevice } from "./depth-parallax.mjs";
 import { renderDepth } from "./depth-parallax-view.mjs";
@@ -346,7 +347,7 @@ export function createShoreView({
   function frameScene(base, now, w, h, floor, t) {
     if (walk || (!state.company && stage.hasAttribute("data-combat"))) {
       framing = focus = null;
-      if (walk && !state.reduced && walk.route?.kind !== "door") {
+      if (walk && !state.reduced && walk.route?.kind !== "door" && !walk.route?.link) {
         const pivot = (walk.route ?? state.region).mark("vale", walk.leg, walk.u, groupClose(w, h, floor));
         base = followCamera(base, pivot, t, walk.reverse);
       }
@@ -509,10 +510,15 @@ export function createShoreView({
         Number(stage.dataset.hour || 0),
         +!!region.signal?.(state.id, cardIsClosed),
       ]);
+      if (path.link?.form === "mirror" && !reduced) {
+        const depth = path.mark("vale", shot.leg, shot.u).z - path.link.z;
+        data[15] = Math.max(-1, Math.min(1, depth / 6)) - 2;
+      }
       data.fill(0, 56, 96);
-      data.set(style.water ?? palette.water, 56);
+      const atmosphere = path.link?.form === "mirror" && path.a.id === "pond" ? walk.source : style;
+      data.set(atmosphere.water ?? palette.water, 56);
       if (region.streamed && (!walk || walk.route?.a.region.streamed)) data[59] = -1;
-      data.set(style.air ?? palette.air, 60);
+      data.set(atmosphere.air ?? palette.air, 60);
       data.set(region.pack === "hub" ? [1, 1, 1] : palette.shade, 132);
       data[135] = Number(state.company && state.night);
       lights.forEach((l, i) => data.set(l, 64 + 4 * i));
@@ -581,10 +587,12 @@ export function createShoreView({
           actor => actor.id === traveler && (actor.figure.dataset.shoreModel === traveler ||
             !!models?.hasModel(traveler)),
         );
-    const outgoing = canWalk && target && (sceneLink(id, target) || {reverse: id > target});
+    const outgoing = canWalk && target;
+    const localLink = outgoing && sceneLink(id, target);
+    const facing = localLink ? (localLink.reverse ? -1 : 1) : outgoing && terrace(id, target)?.sign;
     if (outgoing) stage.dataset.shoreTarget = target;
     else delete stage.dataset.shoreTarget;
-    const preview = outgoing ? (outgoing.reverse ? -1 : 1) : 0;
+    const preview = outgoing ? facing ?? (id < target ? 1 : -1) : 0;
     const moved = state && state.id !== id;
     if (!state || moved || state.reduced !== reducedMotion.matches) {
       start = 0;

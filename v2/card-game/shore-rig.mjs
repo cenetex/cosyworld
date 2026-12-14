@@ -46,7 +46,35 @@ function aim(matrix, from, to) {
   }
 }
 
-function reachFor(shoulder, elbow, hand, { target, weight }, update, sign) {
+function ladderPose({ height, pitch, weight, carrying }) {
+  const step = height / pitch;
+  const sway = Math.cos(Math.PI * step);
+  const angles = {
+    Hips: [0, 0, 0, -.035 * weight, .045 * weight],
+    Spine: [34 * weight, -6 * sway * weight, 0],
+    Head: [-46 * weight, 0, 0],
+  };
+  if (carrying) angles["UpperArm.L"] = [-34 * weight, 0, 0];
+  function goal(side, hand) {
+    const phase = step - (hand ? .33 : 0);
+    const offset = (side > 0) === hand ? 1 : 0;
+    const rung = 2 * Math.floor((phase - offset) / 2) + offset;
+    const u = Math.min(1, phase - rung);
+    const start = Math.min(8, rung + (hand ? 5 : 0));
+    const span = Math.min(2, 8 - start);
+    const lift = span ? Math.sin(Math.PI * u) ** 2 : 0;
+    const y = (start + span * u * u * (3 - 2 * u)) * pitch - height;
+    const z = .22 + .32 * y - .105 * lift;
+    if (hand) {
+      const release = Math.min(1, Math.max(0, (y - .56) / .38));
+      return { target: [side * .205, y, z], weight: weight * release };
+    }
+    return { target: [side * .115, y + .1, z - .125], weight, pole: [side * .13, 0, .3] };
+  }
+  return { angles, goal, carrying };
+}
+
+function reachFor(shoulder, elbow, hand, { target, weight, pole: preferred }, update, sign) {
   const origin = position(shoulder);
   const upper = delta(position(elbow), origin);
   const lower = delta(hand, position(elbow));
@@ -56,7 +84,7 @@ function reachFor(shoulder, elbow, hand, { target, weight }, update, sign) {
   const distance = Math.max(1e-5, Math.min(a+b, Math.hypot(...line)));
   const along = (a*a - b*b + distance*distance) / (2*distance);
   const bend = Math.sqrt(Math.max(0, a*a - along*along));
-  const pole = upper.map((v, i) => v * (1-weight) + [sign*0.13,-0.24,0][i] * weight);
+  const pole = upper.map((v, i) => v * (1-weight) + (preferred ?? [sign*0.13,-0.24,0])[i] * weight);
   const side = direction(pole.map((v, i) => v - axis[i] * dot(axis, pole)));
   aim(shoulder, upper, axis.map((v, i) => v * along + side[i] * bend));
   const moved = update(true);
@@ -153,6 +181,8 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const grip = nodes.findIndex(node => node.name === (handle?.socket ?? "LampGrip"));
   const [left, right] = ["L", "R"].map(side =>
     ["UpperArm", "Forearm", "Hand"].map(name => nodes.findIndex(node => node.name === name+"."+side)));
+  const legs = ["L", "R"].map(side =>
+    ["Thigh", "Shin", "Foot"].map(name => nodes.findIndex(node => node.name === name+"."+side)));
   const scale = height ? height / accessors[meshes[0].primitives[0].attributes.POSITION].max[1] : 1;
   const rootScale = scale === 1 ? null : transform(identity, zero, [scale, scale, scale]);
   const mesh = nodes.findIndex(node => node.mesh === 0);
@@ -315,19 +345,20 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     return m;
   }
 
-  function palm() {
-    const m = world[right[2]].slice();
+  function palm(chain = right) {
+    const m = world[chain[2]].slice();
     for (let i = 0; i < 3; i++) m[12+i] += m[4+i] * .095;
     return m;
   }
 
-  function pose(seconds, name = "Idle", prior = null, mix = 1, combat, reach, camera) {
+  function pose(seconds, name = "Idle", prior = null, mix = 1, combat, reach, camera, climb) {
     if (!joints.length) return null;
     const rest = name === "Sleep" || name === "Repose"
       ? restPose(name, seconds, clips, meshes[0], scale, apron || robe) : null;
     const current = rest ? sample(rest.clip, 0) : sample(name, seconds);
     const previous = !rest && prior && mix < 1 ? sample(prior.name, prior.time) : null;
-    const jointsPose = rest?.recline && combat ? { ...rest.angles, ...combat } : rest?.angles ?? combat;
+    const ladder = !rest && !wheels && climb?.weight ? ladderPose(climb) : null;
+    const jointsPose = ladder?.angles ?? (rest?.recline && combat ? { ...rest.angles, ...combat } : rest?.angles ?? combat);
     for (const fit of skirts) fit(name === "Sleep");
     function value(i, path, fallback) {
       if (rest && nodes[i].name?.startsWith("Eye.")) {
@@ -348,7 +379,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       for (const child of nodes[i].children ?? []) visit(child, world[i]);
     }
     for (const root of data.scenes[data.scene ?? 0].nodes) visit(root, rootScale);
-    function arm([shoulder, elbow, hand], goal, gripAt, side) {
+    function limb([shoulder, elbow, hand], goal, gripAt, side) {
       if (!goal?.weight || shoulder < 0 || elbow < 0 || hand < 0) return;
       reachFor(world[shoulder], world[elbow], position(gripAt()), goal, upper => {
         const parent = upper ? shoulder : elbow;
@@ -356,9 +387,19 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         return position(gripAt());
       }, side);
     }
-    if (!rest) {
-      arm(left, reach, socket, 1);
-      arm(right, reach?.receive, palm, -1);
+    if (ladder) {
+      for (const [i, leg] of legs.entries()) {
+        const side = i ? -1 : 1, arm = i ? right : left;
+        if (i || !ladder.carrying) limb(arm, ladder.goal(side, true), () => palm(arm), side);
+        const foot = world[leg[2]];
+        if (!foot) continue;
+        const basis = foot.slice(0, 12);
+        limb(leg, ladder.goal(side, false), () => foot, side);
+        foot.set(basis);
+      }
+    } else if (!rest) {
+      limb(left, reach, socket, 1);
+      limb(right, reach?.receive, palm, -1);
     }
     if (rest?.recline) {
       const floor = transform(identity, [0, rest.height * scale, 0], unit);
