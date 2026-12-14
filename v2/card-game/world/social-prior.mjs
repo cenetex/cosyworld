@@ -1,15 +1,10 @@
 import { valueOf } from "../motives.mjs";
-import { actorBrainKey, FACTION_BRAIN_IDS } from "./ranker.mjs";
+import { actorBrainKey } from "./ranker.mjs";
+import { CURRICULUM_FEATURES, FACTION_BRAIN_IDS, SOCIAL_ACTIONS, SOCIAL_FEATURES } from "./social-schema.mjs";
 
 export const SOCIAL_FORMAT = "cw-social-prior-v5";
 export const SOCIAL_HIDDEN = 24;
-export const SOCIAL_ACTIONS = ["ask", "trade", "accompany", "give", "talk", "wait"];
-export const SOCIAL_FEATURES = [
-  ...SOCIAL_ACTIONS, "escortGoal", "selected", "alreadyTalking", "recentRefusal",
-  "recentReverse", "repeatedExchange", "goalProgress", "deliveryCost",
-  "samples", "local", "estimate", "lastFailure", "turnsSinceAttempt",
-  "offeredForWant", "targetHere", "heldCount", "ownTrust", "paymentValue", "goalValue", "bias",
-];
+export { CURRICULUM_FEATURES, SOCIAL_ACTIONS, SOCIAL_FEATURES };
 const clamp = n => Math.max(-64, Math.min(64, Math.round(n * 64)));
 export function socialFeatures({world: s, actor, goal, action: a, estimate, selected}) {
   const me = s.actors[actor], target = goal.target;
@@ -37,10 +32,6 @@ export function socialFeatures({world: s, actor, goal, action: a, estimate, sele
 }
 
 export const CURRICULUM_FORMAT = "cw-social-prior-v6";
-export const CURRICULUM_FEATURES = [...SOCIAL_FEATURES,
-  "delivery", "recipientHere", "priorAttempt", "attemptAge", "interveningTrial",
-  "changedIntent", "lastReward", "lastApproach", "priorContact",
-];
 export function curriculumFeatures(input) {
   const { world, actor, goal, action } = input;
   const me = world.actors[actor], step = me.want?.step;

@@ -39,6 +39,7 @@ import { carried, itemPlace, rootHolder } from "./items.mjs";
 import { knownActors, planningReadsFor } from "./legal-actions.mjs";
 import { routeBetween } from "./routing.mjs";
 import { expects, nearbyWantedItem, needed } from "./social.mjs";
+import { defaultRankerSlot, registerDefaultPlanRanker } from "./social-schema.mjs";
 import { standoffFor } from "./standoffs.mjs";
 
 export const RANKER_FORMAT = "cw-room-ranker-v4";
@@ -944,12 +945,15 @@ export function rankAction(s, actor, actions, weights, onChoice = null) {
 
 let activeHook = undefined;
 
+export { registerDefaultPlanRanker };
+
 export function setPlanRanker(hook) {
   activeHook = hook === undefined ? undefined : hook || null;
 }
 
 export function getPlanRanker() {
-  return activeHook ?? null;
+  if (activeHook !== undefined) return activeHook;
+  return defaultRankerSlot.factory ? defaultRankerSlot.factory() : null;
 }
 
 export function hasPlanRankerOverride() {
@@ -967,10 +971,11 @@ export function withPlanRanker(hook, fn) {
 }
 
 export function rankerFor(s, actor) {
-  if (!activeHook || activeHook.shadow || activeHook.idleOnly || typeof activeHook.socialPrior === "function") return null;
-  if (typeof activeHook === "function") return activeHook(s, actor);
-  if (activeHook.filter && !activeHook.filter(s, actor)) return null;
-  const w = activeHook.weights || null;
+  const hook = getPlanRanker();
+  if (!hook || hook.shadow || hook.idleOnly || typeof hook.socialPrior === "function") return null;
+  if (typeof hook === "function") return hook(s, actor);
+  if (hook.filter && !hook.filter(s, actor)) return null;
+  const w = hook.weights || null;
   if (!w) return null;
   if (w.format === FACTION_BUNDLE_FORMAT) {
     const key = actorBrainKey(s, actor);
@@ -980,9 +985,10 @@ export function rankerFor(s, actor) {
 }
 
 export function idleRankerFor(s, actor) {
-  if (!activeHook || activeHook.shadow || !activeHook.idleOnly) return null;
-  if (activeHook.filter && !activeHook.filter(s, actor)) return null;
-  const w = activeHook.weights || null;
+  const hook = getPlanRanker();
+  if (!hook || hook.shadow || !hook.idleOnly) return null;
+  if (hook.filter && !hook.filter(s, actor)) return null;
+  const w = hook.weights || null;
   if (!w) return null;
   if (w.format === FACTION_BUNDLE_FORMAT) {
     const key = actorBrainKey(s, actor);

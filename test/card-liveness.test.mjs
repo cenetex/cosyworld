@@ -9,6 +9,7 @@ import {
   play,
 } from "../v2/card-game/world.mjs";
 import { newWant } from "../v2/card-game/want.mjs";
+import { withPlanRanker } from "../v2/card-game/world/ranker.mjs";
 import { seeded } from "./helpers/play.mjs";
 import { transports } from "../v2/card-game/pack-registry.mjs";
 
@@ -32,7 +33,7 @@ describe("the table stays alive", () => {
     expect(s.items.lamp.holder).toBe("moth");
   });
 
-  it("asks before it trades, and trades its least valued spare", () => {
+  it("asks before it trades, and trades its least valued spare", () => withPlanRanker(null, () => {
     const s = createWorld();
     s.actors.moth.place = "station";
     s.actors.keeper.place = "station";
@@ -56,7 +57,7 @@ describe("the table stays alive", () => {
     expect(trade).toMatchObject({ kind: "trade", receive: "oil" });
     // Pip values the bell least, so it is the spare on offer.
     expect(trade.item).toBe("bell");
-  });
+  }));
 
   it("keeps whole worlds moving with offers the other side would refuse", async () => {
     let s = createWorld();
