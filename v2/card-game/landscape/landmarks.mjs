@@ -1,3 +1,4 @@
+import { birch } from "./groves.mjs";
 import { grade } from "./valley.mjs";
 
 const oak = "#684331",
@@ -176,10 +177,7 @@ export function landmarks(kit, { field }, { seen, lights, night }) {
     for (const x of [-4.3, -3.1, 3.12, 3.84]) {
       const z = -1.83 + Math.sin(x);
       const y = field.surface(x, z).y;
-      kit.cylinder("#dedbd1", [x, y - 0.3, z], 4.87, 0.185, 0.063);
-      for (let j = 0; j < 8; j++)
-        kit.box(shale, [x, y + 0.4 + j * 0.37, z + 0.132], [0.18, 0.056, 0.07]);
-      kit.rock("#83ad52", [x, y + 4.5, z], [2.79, 3.07, 2.3]);
+      birch(kit, x, y, z);
     }
     for (let i = 0; i < 9; i++) {
       const x = 1.96 + 0.58 * Math.cos(i * 0.698),
