@@ -14,6 +14,12 @@ describe("giving the Lamp at Black Pond", () => {
   const shown = (world = state, last = previous, hidden) =>
     visibleGift(world, last, "pond", "vale", (id) => id === hidden);
 
+  it("keeps a handover within the same unseeded table", () => {
+    const unseeded = { ...state, run: undefined };
+    expect(shown(unseeded, { ...previous, seed: undefined })).toMatchObject({ itemId: "lamp" });
+    expect(shown(unseeded, previous)).toBeUndefined();
+    expect(shown(state, { ...previous, seed: undefined })).toBeUndefined();
+  });
   it("tracks the accepted action even when more events follow", () => {
     expect(shown()).toMatchObject({ actorId: "vale", targetId: "moth", itemId: "lamp" });
   });

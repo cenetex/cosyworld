@@ -90,7 +90,7 @@ export function createStageView({
     if (!id || cardIsClosed(id)) return;
     const focus = cardShot(world, viewer, id, tableHolder(world, id), play);
     if (focus.subject && cardIsClosed(focus.subject)) return;
-    shot = { ...focus, viewer, place: placeHere(), seed: world.run.seed };
+    shot = { ...focus, viewer, place: placeHere(), seed: world.run?.seed };
   }
   let renderedCast = "";
   const shownStageLevels = new Map();
@@ -539,7 +539,7 @@ export function createStageView({
       ease: stayed && !sleepLight.cut,
     });
 
-    if (shot && (shot.place !== id || shot.seed !== world.run.seed || shot.viewer !== currentActor(world) ||
+    if (shot && (shot.place !== id || shot.seed !== world.run?.seed || shot.viewer !== currentActor(world) ||
         paintedReview || blind || dreamReader || sleepLight.hold || cardIsCovered(id) ||
         (shot.subject && (cardIsClosed(shot.subject) || world.actors[shot.subject]?.place !== id)))) shot = null;
     const frame = region && !stage.hasAttribute("data-combat") ? shot : null;
@@ -577,7 +577,7 @@ export function createStageView({
       }),
     });
     const travel = shore.active();
-    const rite = burial(painting, currentActor(world), world.run.seed, roles,
+    const rite = burial(painting, currentActor(world), world.run?.seed, roles,
       id !== "greek-polynices-hollow" || reviewing || blind || dreamReader || sleepLight.hold ||
       cardIsCovered(id) || cardIsCovered(currentActor(world)) || trailDarkness >= 1 ||
       stage.matches('[data-combat="true"], [data-sleep]') ||
