@@ -25,8 +25,7 @@ export function createGreekRenderer(stage, reduced) {
 
 function createCast(stage, reduced) {
   const scratch = document.createElement("canvas");
-  const height = 600,
-    width = 400;
+  let height = 600, width = 400;
   let device = setupInk(scratch);
   const { gl } = device;
   let frame = 0,
@@ -101,6 +100,8 @@ function createCast(stage, reduced) {
       last && now - last < 300 && !reduced.matches ? (now - last) / 1000 : 0;
     last = now;
     const palette = stagePalette(stage);
+    height = stage.matches('[data-card-shot]:not([data-shore]):has([data-card-subject])') ? 1020 : 600;
+    width = height * 2 / 3;
     for (const [figure, slot] of active) {
       if (!valid(slot)) {
         remove(figure);
@@ -153,6 +154,11 @@ function createCast(stage, reduced) {
           figure.style.setProperty("--ink-y", grip[1] * 100 + "%");
         }
         if (gl.isContextLost()) return;
+        if (canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+          ctx.globalCompositeOperation = "copy";
+        }
         ctx.drawImage(scratch, 0, 0);
         if (!canvas.isConnected) slot.image.parentElement.append(canvas);
       } catch {

@@ -607,6 +607,7 @@ const files = [
   "shore-materials.mjs",
   "shore-cadmea.mjs",
   "shore-escort.mjs",
+  "card-camera.mjs",
   "shore-company.mjs",
   "shore-view.mjs",
   "shore-view.css",
