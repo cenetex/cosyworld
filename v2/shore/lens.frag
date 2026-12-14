@@ -15,13 +15,13 @@ void main() {
   // in focus, with just enough filtering to soften high-contrast edges.
   vec2 px = min(1.4, size.y/792.) / size;
   vec2 stepUV = max(px,.91/size) * (.82 + 3.18 * center.a);
-  vec3 focus = center.rgb * 2.;
+  vec3 focus = center.rgb * 1.45;
   vec3 low=center.rgb, high=center.rgb;
-  float weight = 2.;
+  float weight = 1.45;
   vec3 bloom = light(center.rgb);
   vec2 dir = vec2(1.,0.);
-  for (int i = 0; i < 8; ++i) {
-    float dist = sqrt((float(i)+.5)*.125);
+  for (int i = 0; i < 5; ++i) {
+    float dist = sqrt((float(i)+.5)*.2);
     dir = mat2(-.737369,.675490,-.675490,-.737369)*dir;
     vec3 hit = texture(shore,uv + stepUV * dir * dist).rgb;
     low=min(low,hit);
@@ -34,6 +34,6 @@ void main() {
   vec3 color = focus / weight;
   float edge=smoothstep(.061,.29,dot(high-low,vec3(.3,.56,.14)));
   color = mix(center.rgb,color,mix(.47+.51*edge,1.,center.a));
-  color += bloom * vec3(1.,.91,.82) * .046 * (1.-.56*color);
+  color += bloom * vec3(1.,.91,.82) * .069 * (1.-.56*color);
   frag = vec4(color,1.);
 }

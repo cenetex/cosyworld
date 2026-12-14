@@ -2,6 +2,7 @@
 precision highp float;
 #include "common.glsl"
 uniform highp sampler2D paint;
+uniform highp sampler2DShadow sunDepth;
 in vec3 p;
 in vec2 st;
 in vec4 pigment;
@@ -89,13 +90,22 @@ void main(){
     float mark=length(coord-hand*clamp(dot(coord,hand),0.,.65));
     c=mix(c,vec3(.12,.08,.09),1.-smoothstep(.04,.088,mark));
   }
+  if((mat==0 || (mat>=8 && mat!=20)) && d<40.){
+    vec2 lightUV=.5+(p.xz+p.y*vec2(.63,-.53))/vec2(128.,84.);
+    float edge=max(abs(lightUV.x-.5),abs(lightUV.y-.5));
+    float slope=abs(dot(n,normalize(vec3(-.63,1.,.53))));
+    float bias=.0018+.0038*(1.-slope);
+    float lit=texture(sunDepth,vec3(lightUV,.5-.025*p.y-bias));
+    float occlusion=(1.-lit)*(1.-smoothstep(.47,.50,edge))*(1.-smoothstep(25.,40.,d));
+    c*=mix(vec3(1.),vec3(.61,.71,.885),occlusion*(1.-.68*night));
+  }
   vec3 key=vec3(2.,4.,-4.);
   float nearest=1e4;
   float warm=0.;
   if(d<18.){
     for(int i=16;i<24;i++){
       vec4 light=world[i];
-      if(light.w<=0.)continue;
+      if(light.w<=0.)break;
       vec3 dir=light.xyz-p;
       float r2=dot(dir,dir);
       if(r2<nearest){nearest=r2;key=light.xyz;}
@@ -118,8 +128,10 @@ void main(){
         shade=max(shade,shadowAt(world[i],i+1,key));
       }
       c*=1.-shade;
-      float gleam=pow(sat(dot(normalize(key-p),reflect(normalize(p-camera.xyz),n))),36.);
-      c+=amber*gleam*.084*noise(p.xz*vec2(21.,41.))*(1.-shade)*min(1.,warm);
+      if(warm>.001){
+        float gleam=pow(sat(dot(normalize(key-p),reflect(normalize(p-camera.xyz),n))),36.);
+        c+=amber*gleam*.084*noise(p.xz*vec2(21.,41.))*(1.-shade)*min(1.,warm);
+      }
     }
   }
   if(pigment.w==0. && abs(n.y)>.57){

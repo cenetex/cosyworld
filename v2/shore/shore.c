@@ -52,7 +52,10 @@ typedef struct {
 static terrain_batch terrain[MAX_BATCHES];
 static int batch_count;
 static sg_pipeline terrain_pipeline;
-static sg_sampler brush;
+static sg_sampler brush, sunlight;
+static sg_pipeline shadow_pipeline;
+static sg_view light_map, shadow_target;
+static bool shadows_dirty;
 static float uniforms[136];
 
 EM_JS(void, read_uniforms, (float *dst), {
@@ -106,6 +109,11 @@ static void include_point(plot *p, const float *v) {
   p->end++;
 }
 
+static bool coincident(const float *a, const float *b) {
+  if (a[8] == 1.f || a[8] == 22.f) return false;
+  return a[0] == b[0] && a[1] == b[1] && a[2] == b[2];
+}
+
 static bool upload_plots(terrain_batch *b, float *data, int count) {
   plot *bins = calloc(CELLS, sizeof(plot));
   uint32_t *indices = malloc(count * sizeof(uint32_t));
@@ -145,17 +153,29 @@ static bool upload_plots(terrain_batch *b, float *data, int count) {
   b->plots = malloc(b->count * sizeof(plot));
   if (b->plots) {
     int n = 0;
-    for (int i = 0; i < CELLS; i++)
-      if (bins[i].end) b->plots[n++] = bins[i];
+    int read = 0, used = 0;
+    for (int i = 0; i < CELLS; i++) {
+      if (!bins[i].end) continue;
+      while (read < bins[i].end) {
+        uint32_t a = indices[read++], b2 = indices[read++], c = indices[read++];
+        float *v = data + a*9, *w = data + b2*9, *u = data + c*9;
+        if (coincident(v,w) || coincident(w,u) || coincident(u,v)) continue;
+        indices[used++] = a;
+        indices[used++] = b2;
+        indices[used++] = c;
+      }
+      bins[i].end = used;
+      b->plots[n++] = bins[i];
+    }
     b->vertices = sg_make_buffer(&(sg_buffer_desc){
         .data = {data, corners * 9 * sizeof(float)}});
-    b->indices = sg_make_buffer(&(sg_buffer_desc){
-        .usage.index_buffer = true, .data = {indices, count * sizeof(uint32_t)}});
+    if (used) b->indices = sg_make_buffer(&(sg_buffer_desc){
+        .usage.index_buffer = true, .data = {indices, used * sizeof(uint32_t)}});
   }
   free(indices);
   free(bins);
   return b->plots && sg_query_buffer_state(b->vertices) == SG_RESOURCESTATE_VALID &&
-         sg_query_buffer_state(b->indices) == SG_RESOURCESTATE_VALID;
+         (!b->plots[b->count-1].end || sg_query_buffer_state(b->indices) == SG_RESOURCESTATE_VALID);
 }
 
 EMSCRIPTEN_KEEPALIVE int add_batch(int count, int w, int h) {
@@ -164,6 +184,7 @@ EMSCRIPTEN_KEEPALIVE int add_batch(int count, int w, int h) {
   float *data = malloc(count * 9 * sizeof(float));
   if (!data) return 0;
   read_vertices(data);
+  shadows_dirty = true;
   terrain_batch *b = &terrain[batch_count++];
   bool ready = upload_plots(b, data, count);
   free(data);
@@ -194,6 +215,54 @@ static sg_shader_uniform_block world_block(void) {
                            .glsl_name = "world"}};
 }
 
+static bool prepare_light(void) {
+  sg_image depth = sg_make_image(&(sg_image_desc){
+      .usage.depth_stencil_attachment = true, .width = 1536, .height = 1024,
+      .pixel_format = SG_PIXELFORMAT_DEPTH});
+  shadow_target = sg_make_view(&(sg_view_desc){.depth_stencil_attachment.image = depth});
+  light_map = sg_make_view(&(sg_view_desc){.texture.image = depth});
+  sunlight = sg_make_sampler(&(sg_sampler_desc){
+      .min_filter = SG_FILTER_LINEAR, .mag_filter = SG_FILTER_LINEAR,
+      .compare = SG_COMPAREFUNC_LESS_EQUAL,
+      .wrap_u = SG_WRAP_CLAMP_TO_EDGE, .wrap_v = SG_WRAP_CLAMP_TO_EDGE});
+  sg_shader shader = sg_make_shader(&(sg_shader_desc){
+      .vertex_func.source =
+          "#version 300 es\nprecision highp float;"
+          "layout(location=0) in vec3 p; layout(location=1) in float mat;"
+          "void main(){vec2 uv=(p.xz+p.y*vec2(.63,-.53))/vec2(64.,42.);"
+          "gl_Position=vec4(uv,(mat==5.||mat==20.||mat==7.||mat==6.)?2.:-p.y*.05,1.);}",
+      .fragment_func.source = "#version 300 es\nvoid main(){}"});
+  shadow_pipeline = sg_make_pipeline(&(sg_pipeline_desc){
+      .shader = shader, .index_type = SG_INDEXTYPE_UINT32,
+      .layout.buffers[0].stride = 36,
+      .layout.attrs = {{.format = SG_VERTEXFORMAT_FLOAT3},
+                       {.offset = 32, .format = SG_VERTEXFORMAT_FLOAT}},
+      .colors[0].pixel_format = SG_PIXELFORMAT_NONE,
+      .depth = {.pixel_format = SG_PIXELFORMAT_DEPTH,
+                .compare = SG_COMPAREFUNC_LESS, .write_enabled = true}});
+  return sg_query_pipeline_state(shadow_pipeline) == SG_RESOURCESTATE_VALID &&
+         sg_query_sampler_state(sunlight) == SG_RESOURCESTATE_VALID &&
+         sg_query_view_state(light_map) == SG_RESOURCESTATE_VALID &&
+         sg_query_view_state(shadow_target) == SG_RESOURCESTATE_VALID;
+}
+
+static void paint_light(void) {
+  sg_begin_pass(&(sg_pass){
+      .attachments.depth_stencil = shadow_target,
+      .action.depth = {.load_action = SG_LOADACTION_CLEAR, .clear_value = 1,
+                       .store_action = SG_STOREACTION_STORE}});
+  sg_apply_pipeline(shadow_pipeline);
+  for (int i = 0; i < batch_count; i++) {
+    terrain_batch *b = &terrain[i];
+    if (!b->indices.id) continue;
+    sg_apply_bindings(&(sg_bindings){.vertex_buffers[0] = b->vertices,
+        .index_buffer = b->indices});
+    sg_draw(0, b->plots[b->count-1].end, 1);
+  }
+  sg_end_pass();
+  shadows_dirty = false;
+}
+
 static bool prepare_terrain(void) {
   const char *vs =
 #include "terrain.h"
@@ -215,7 +284,14 @@ static bool prepare_terrain(void) {
       .samplers[0] = {.stage = SG_SHADERSTAGE_FRAGMENT,
                       .sampler_type = SG_SAMPLERTYPE_FILTERING},
       .texture_sampler_pairs[0] = {.stage = SG_SHADERSTAGE_FRAGMENT,
-                                   .glsl_name = "paint"}});
+                                   .glsl_name = "paint"},
+      .views[1].texture = {.stage = SG_SHADERSTAGE_FRAGMENT,
+                           .image_type = SG_IMAGETYPE_2D,
+                           .sample_type = SG_IMAGESAMPLETYPE_DEPTH},
+      .samplers[1] = {.stage = SG_SHADERSTAGE_FRAGMENT,
+                      .sampler_type = SG_SAMPLERTYPE_COMPARISON},
+      .texture_sampler_pairs[1] = {.stage = SG_SHADERSTAGE_FRAGMENT,
+          .view_slot = 1, .sampler_slot = 1, .glsl_name = "sunDepth"}});
   if (sg_query_shader_state(shader) != SG_RESOURCESTATE_VALID) return false;
   terrain_pipeline = sg_make_pipeline(&(sg_pipeline_desc){
       .shader = shader,
@@ -256,12 +332,14 @@ static void draw_terrain(int mirror) {
   float c = cosf(uniforms[7]), s = sinf(uniforms[7]);
   for (int i = 0; i < batch_count; i++) {
     terrain_batch *b = &terrain[i];
+    if (!b->indices.id) continue;
     sg_apply_bindings(&(sg_bindings){.vertex_buffers[0] = b->vertices,
-        .index_buffer = b->indices, .views[0] = b->view, .samplers[0] = brush});
+        .index_buffer = b->indices, .views = {b->view, light_map},
+        .samplers = {brush, sunlight}});
     int first = 0, end = 0;
     for (int j = 0; j < b->count; j++) {
       plot *p = &b->plots[j];
-      if (!visible(p, c, s, mirror)) {
+      if ((first == end || p->end - end > 192) && !visible(p, c, s, mirror)) {
         if (end > first) sg_draw(first, end - first, 1);
         first = p->end;
       }
@@ -431,7 +509,7 @@ EMSCRIPTEN_KEEPALIVE int init(void) {
   if (sg_query_pipeline_state(pipeline) != SG_RESOURCESTATE_VALID)
     return -3;
   prepare_lens(vs);
-  if (!prepare_terrain())
+  if (!prepare_light() || !prepare_terrain())
     return -4;
   ok = 1;
   return 1;
@@ -440,6 +518,7 @@ EMSCRIPTEN_KEEPALIVE int frame(int w, int h, int mode, int reflect) {
   if (!ok || !batch_count) return 0;
   sg_reset_state_cache();
   read_uniforms(uniforms);
+  if (shadows_dirty) paint_light();
   if (!render_cast(w, h, 0, true) ||
       !render_cast((w+1)/2, (h+1)/2, 1, reflect != 0))
     return 0;
