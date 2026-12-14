@@ -61,9 +61,10 @@ function ladderPose({ height, pitch, weight, carrying }) {
     const offset = (side > 0) === hand ? 1 : 0;
     const rung = 2 * Math.floor((phase - offset) / 2) + offset;
     const u = Math.min(1, phase - rung);
-    const lift = Math.sin(Math.PI * u) ** 2;
-    const next = rung + 2 * u * u * (3 - 2 * u) + (hand ? 5 : 0);
-    const y = Math.min(next, 8) * pitch - height;
+    const start = Math.min(8, rung + (hand ? 5 : 0));
+    const span = Math.min(2, 8 - start);
+    const lift = span ? Math.sin(Math.PI * u) ** 2 : 0;
+    const y = (start + span * u * u * (3 - 2 * u)) * pitch - height;
     const z = .22 + .32 * y - .105 * lift;
     if (hand) {
       const release = Math.min(1, Math.max(0, (y - .56) / .38));
