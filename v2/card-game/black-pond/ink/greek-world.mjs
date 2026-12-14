@@ -1,5 +1,6 @@
 import { samples } from "../../landscape/relief.mjs";
 import { atelier } from "./aegean-art.mjs";
+import { academyWorld } from "./academy-world.mjs";
 
 const marble = ["#e1ae88", "#edc391", "#e9bd9a", "#db9d75", "#edbb8b"];
 const clay = ["#a94f37", "#c36a49", "#ae5240", "#82403e"];
@@ -10,6 +11,7 @@ const red = "#a23537",
   ink = "#432841";
 
 export function greekWorld(g, { id, seed, painting = "", night }) {
+  if (id === "greek-academy" || id.startsWith("greek-academy-")) return academyWorld(g, { id, seed, night });
   const { block, triangle, quad, stroke, column, frieze, turn, roll, stone, cypress, tree, temple } =
     atelier(g, samples(seed, id)("stage"));
   const name = id.slice(6);
