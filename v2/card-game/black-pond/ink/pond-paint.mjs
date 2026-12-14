@@ -4,7 +4,7 @@ import { realmSky } from "./realm-sky.mjs";
 const common = `
 precision highp float;
 uniform vec4 eye,frame;
-uniform float clock,glow,mirror;
+uniform float clock,glow,mirror,haze;
 uniform int realm;
 uniform vec4 wick;
 vec4 clip(vec3 p){
@@ -57,10 +57,10 @@ void main(){
  float broad=noise(uv*vec2(3.8,7.));
  vec2 fibre=uv*vec2(12.,47.);
  float phase=dot(world,vec3(12.,-9.,6.))+.24*broad;
- float hatchWidth=fwidth(phase);
- float grainWidth=length(fwidth(fibre));
+ float hatchWidth=haze>0.?fwidth(phase):0.;
+ float grainWidth=haze>0.?length(fwidth(fibre)):0.;
  if(world.y<-.003)discard;
- float grain=mix(noise(fibre+broad*3.),.5,smoothstep(.27,.9,grainWidth));
+ float grain=mix(noise(fibre+broad*3.),.5,.83*smoothstep(.27,.9,grainWidth));
  float value=.78+.18*smoothstep(-.35,-.20,sun)+.14*smoothstep(.27,.41,sun);
  value+=.14*(grain-.45)+.1*(broad-.5);
  vec3 c=col*value;
@@ -98,7 +98,7 @@ void main(){
  if(realm==3) {
    c=mix(c,vec3(.195,.136,.323),.52*mist);
  } else if(realm!=0){
-   float warm=smoothstep(.21,.39,sun);
+   float warm=haze>0.?smoothstep(.21,.39,sun):step(.3,sun);
    c*=mix(vec3(.91,.9,1.04),vec3(1.076,1.01,.87),warm);
    if(mat<.5 && world.y<.66){
      vec2 ground=world.xz+vec2(world.z*.54,0.);
@@ -114,6 +114,15 @@ void main(){
    } else c=mix(c,realm==2?vec3(.126,.147,.332):vec3(.78,.78,.81),.82*mist);
  } else c=mix(c,vec3(.245,.36,.51),.77*mist);
  c+=vec3(.1,.135,.155)*veil*(.68+.55*noise(world.xz*.62+clock*.018));
+ if(haze>0.){
+   float farBank=smoothstep(5.8,13.,d);
+   float low=1.-smoothstep(.64,4.1,world.y);
+   float fade=haze*(.39*farBank+.14*low*smoothstep(6.4,15.,d));
+   bool dark=realm==2||realm==5;
+   vec3 air=realm==1?mix(vec3(.66,.747,.84),vec3(.974,.801,.583),.44*max(sun,0.)+.17*low)
+                     :dark?vec3(.165,.194,.35):vec3(.76,.852,.924);
+   c=mix(c,air,fade*(dark?.72:1.));
+ }
  if(mirror<0.){
    float t=gl_FragCoord.y;
    float glint=sin(t*1.1+clock*1.24+.007*gl_FragCoord.x);
@@ -142,7 +151,9 @@ void main(){
  float x=atan(p.x)+eye.w;
  if(realm!=0){
    vec2 view=vec2(x,p.y*cos(atan(p.x)));
-   pixel=vec4(realm==3?heavens(view):realm>=4?highlands(view,realm==5):aegean(view,realm==2),1.);
+   vec3 sky=realm==3?heavens(view):realm>=4?highlands(view,realm==5):aegean(view,realm==2);
+   vec3 overcast=realm==2||realm==5?vec3(.165,.194,.35):vec3(.74,.8,.855);
+   pixel=vec4(mix(sky,overcast,max(0.,haze-.78)),1.);
    return;
  }
  float h=abs(p.y);
@@ -196,7 +207,7 @@ void main(){
 const penFragment = `#version 300 es
 precision highp float;
 uniform highp sampler2D depthMap;
-uniform float pencil;
+uniform float pencil,haze;
 in vec3 col;
 in vec2 edge;
 out vec4 pixel;
@@ -204,6 +215,7 @@ void main(){
  float z=texelFetch(depthMap,ivec2(gl_FragCoord.xy),0).r;
  if(gl_FragCoord.z>z+.00007+min(.003,.00046*gl_FragCoord.w))discard;
  float a=1.-smoothstep(edge.y-.64,edge.y+.64,abs(edge.x));
+ a*=1.-.66*haze*smoothstep(5.8,11.5,1./gl_FragCoord.w);
  pixel=vec4(mix(col,vec3(.176,.12,.23),pencil),a);
 }`;
 function upload(gl, data, layout, instanced = false) {
@@ -243,6 +255,7 @@ export function painter(gl) {
       Object.fromEntries(
         [
           "realm",
+          "haze",
           "lightCenter",
           "castShadows",
           "sunDepth",
@@ -282,6 +295,7 @@ export function painter(gl) {
     h,
     {
       realm = 0,
+      haze = 0,
       contacts,
       scenery = false,
       time = 0,
@@ -298,6 +312,7 @@ export function painter(gl) {
       gl.useProgram(program);
       const u = uniforms.get(program);
       gl.uniform1i(u.realm, realm);
+      gl.uniform1f(u.haze, haze);
       gl.uniform4f(u.eye, ex, ey, ez, yaw);
       gl.uniform4f(u.frame, lens, horizon, cx, w / h);
       gl.uniform1f(u.clock, time);

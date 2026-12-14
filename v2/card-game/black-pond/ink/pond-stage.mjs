@@ -30,6 +30,24 @@ export function skyFor(build, night) {
   return night ? 5 : 4;
 }
 
+const openCourts = new Set([
+  "clearing",
+  "hoppycat-signal-jetty", "hoppycat-concordance-tidelands", "hoppycat-halfway-tea-garden",
+  "solar-sun-gate", "solar-practice-court", "solar-cloud-landing", "solar-bell-court",
+]);
+
+export function distanceHaze(id, { exposure, weather }) {
+  const build = sceneBuilder(id);
+  if (build === greekWorld) {
+    if (!["coast", "open", "grove", "court"].includes(exposure)) return 0;
+    if (/palace|rooms|corinth|pherae|crag/.test(id)) return 0;
+  } else if (build !== woodlandWorld && !openCourts.has(id)) return 0;
+  if (/snow|frost/.test(id)) return 0.32;
+  if (weather === "mist") return 1.22;
+  if (weather === "rain") return 1.02;
+  return weather === "cloud" ? 0.89 : 0.78;
+}
+
 export function inkStage(stage, reduced) {
   const canvas = document.createElement("canvas");
   const previous = document.createElement("canvas");
@@ -163,6 +181,7 @@ export function inkStage(stage, reduced) {
         key,
         build,
         realm,
+        haze: distanceHaze(id, stage.dataset),
         mirror: !build && state.mirror,
         glow: build ? 1 : Number(state.lit),
         wick: null,
