@@ -78,25 +78,8 @@ body[data-harbor-rest] #hand .card.avatar .art {
   --art-inset: 0px;
   background: radial-gradient(ellipse at 50% 62%, #394566, #12182a);
 }
-body[data-harbor-rest] #hand .card.avatar[data-sleeping="false"] .art img {
-  --shown: calc(var(--figure-height, 1) * var(--portrait-crop, .4));
-  top: calc(6% - 100% * var(--figure-top, 0) / var(--shown));
-  height: calc(100% / var(--shown));
-  translate: calc(-100% * var(--head-x, .5)) 0;
-}
-body[data-harbor-rest] #hand .card.avatar[data-unrevealed="false"][data-locked="false"] .art:not(:has([data-shade]))::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: var(--harbor-portrait, none) center / cover no-repeat;
-  pointer-events: none;
-}
-
-@media (max-resolution: 1.25dppx) {
-  body[data-harbor-rest] #hand .card.avatar .art::before {
-    filter: blur(.42px);
-  }
+body[data-harbor-rest] #hand .card.avatar:has(.art[data-portrait-missing]) .name {
+  opacity: 1;
 }
 
 body[data-harbor-rest] #hand .card:is(.avatar, .location):where([data-unrevealed="false"][data-locked="false"]) {
