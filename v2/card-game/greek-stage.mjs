@@ -90,6 +90,7 @@ export function greekStage(stage, reduced, setInk) {
   }
   button.onclick = () => {
     enabled = !enabled;
+    button.setAttribute("aria-pressed", String(enabled));
     try {
       localStorage.setItem(key, enabled ? "3d" : "illustrated");
     } catch {}

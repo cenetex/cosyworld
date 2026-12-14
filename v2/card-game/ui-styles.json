@@ -267,6 +267,7 @@
     ".stage { --figure-top: 0 }",
     ".stage[data-combat=\"true\"]:has(.defeat-reveal)~.play-dock { translate: 0 100% }",
     ".stage[data-combat=\"true\"]~.play-dock { translate: 0 calc(100% - 44px) }",
+    ".stage[data-rite-acting]~.play-dock:not(:has(:focus-visible)) { translate: 0 calc(100% - 44px) }",
     ".title-ack .speech-letter { visibility: visible }",
     ".title-card .card { cursor: pointer }",
     ".title-card { --card-height: clamp(200px,30dvh,280px) }",
