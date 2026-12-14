@@ -291,6 +291,7 @@ export async function createPortrait(gl, id, bytes) {
       combat,
       reduced,
       preview,
+      framing = 0.88,
       now,
     },
     figure,
@@ -369,7 +370,7 @@ export async function createPortrait(gl, id, bytes) {
       s = Math.sin(turn);
     const ratio = route ? 1 : gl.drawingBufferWidth / gl.drawingBufferHeight;
     const soles = route ? 0.88 : resting ? 0.94 : 0.908;
-    const scale = Math.min((route ? 0.815 : 0.88) / height, 0.81 * ratio);
+    const scale = Math.min((route ? 0.815 : framing) / height, 0.81 * ratio);
     const left = model.soles[0](),
       right = model.soles[1]();
     const ground = resting ? 0 : Math.min(left[1], right[1]);

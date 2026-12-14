@@ -111,7 +111,6 @@ function portrait({oval, line, tube, ring}, [kind, fur, muzzle, , iris], h, asle
   }
 }
 
-// Hem rings are rippled in depth. Stitch neighbouring rings into one shell.
 function dress({face, line},h,asleep,k,mouse) {
   let previous;
   for (const [j, [height,width,depth]] of [

@@ -9,11 +9,11 @@ const loaders = new Map();
 
 export const stageFiles = Object.entries(casts).flatMap(([name, cast]) => {
   const root = "assets/" + name.toLowerCase() + "-stage/";
-  return [root + "cast.json", ...Object.keys(cast.sizes).map(id => root + id + ".bin")];
+  return [root + "cast.json", ...Object.keys(cast.sizes).map((id) => root + id + ".bin")];
 });
 
 export function modelFamily(id) {
-  return Object.keys(casts).find(key => Object.hasOwn(casts[key].actors, id));
+  return Object.keys(casts).find((key) => Object.hasOwn(casts[key].actors, id));
 }
 
 export function loadCast(id, signal) {

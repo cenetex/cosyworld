@@ -1,5 +1,3 @@
-// Pose deltas from frame zero of the free-handed idle, in stage axes. Mirrored
-// sides are intentionally uneven so the wrists and knees can settle together.
 function seated(breath, scale, tucked, wheels, robe) {
   const bow = tucked ? 22 : 13;
   return {
@@ -52,9 +50,6 @@ function spirit(breath, pip) {
   };
 }
 
-// A long skirt has no solid thighs underneath. Its walking weights follow
-// both thighs and would swing the hem past the face in a deep fold. Fit the
-// panels to a seated profile from the floor to the knees and back to the belt.
 export function foldSkirt(apron, names, positions, joints) {
   const bone = apron ? "Apron.Thigh." : "Thigh.";
   const left = names.indexOf(bone + "L"), right = names.indexOf(bone + "R");
@@ -79,8 +74,6 @@ export function foldSkirt(apron, names, positions, joints) {
     folded[k+1] = lift + top * Math.max(.02, y - .9);
     folded[k+2] = (1-top) * (z * .69 + edge * .37 + .017) + top * (z - .26);
     if (apron) {
-      // The shorter panels wrap the thighs. Extend longer aprons around
-      // the bent knee while keeping the original opening at the belt.
       const knee = Math.max(.58, hem);
       const t = Math.min(1, (1.065 - y) / (1.065 - knee));
       const shin = Math.max(0, knee-y) / .26;

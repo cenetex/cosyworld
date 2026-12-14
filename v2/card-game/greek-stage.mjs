@@ -7,20 +7,24 @@ import { stageModelAllowed } from "./greek-stage-policy.mjs";
 const key = "cosyworld.greek-stage";
 const originals = new Map(travellers.avatars.map((a) => [a.id, a.image]));
 originals.set("moth", "assets/moth.png");
-// Route only the portrait that the rules chose for this particular state.
 export function stageRole(actor, world, place) {
   const { id, cutout } = actor;
   const solar = solarForm(world, id);
-  const role = solar && [".webp", "-sleep.webp"].some(s => cutout === "./" + solar.art + s)
-    ? "solar-" + solar.art.split("/").at(-1) : id;
+  const role =
+    solar && [".webp", "-sleep.webp"].some((s) => cutout === "./" + solar.art + s)
+      ? "solar-" + solar.art.split("/").at(-1)
+      : id;
   const result = { ...actor, role };
   if (id === "badger" && cutout === "./" + people.badger.variants.asleep.portrait)
     return { ...result, rest: "Sleep" };
   if (actor.pose !== "sleep") return result;
   const source = sleepingPortrait(world, id, true);
   if (solar ? cutout !== "./" + solar.art + "-sleep.webp" : source && cutout !== "./" + source) return result;
-  if (!source && cutout !== "./" + portraitFor(result) && id !== "greek-guard") return result;
-  if (source?.includes("-scarf.") || (id === "greek-antigone" && source?.includes("greek-story-"))) return result;
+  const guard = id === "greek-guard" && cutout === "./assets/greek-drama/guard-royal-spear.webp";
+  if (!source && cutout !== "./" + portraitFor(result) && !guard) return result;
+  if (id === "greek-colonus-keeper" && /oedipus-(blind|exile)/.test(source)) return result;
+  if (source?.includes("-scarf.") || (id === "greek-antigone" && source?.includes("greek-story-")))
+    return result;
   result.rest = corpseAt(world, id, place) ? "Repose" : "Sleep";
   return result;
 }
@@ -29,9 +33,7 @@ function portraitFor(actor) {
   if (actor.id === "badger") return people.badger.variants.awake.portrait;
   if (actor.id.startsWith("solar-")) return "assets/solar-temple/midsummer/" + actor.role.slice(6) + ".webp";
   if (actor.id === "keeper")
-    return actor.facing === "right"
-      ? "assets/keeper-right.png"
-      : "assets/keeper.png";
+    return actor.facing === "right" ? "assets/keeper-right.png" : "assets/keeper.png";
   return originals.get(actor.id) ?? people[actor.id]?.portrait;
 }
 
@@ -51,7 +53,8 @@ export function greekStage(stage, reduced, setInk) {
     place,
     current = [];
   try {
-    enabled = new URLSearchParams(location.search).get("shore") === "3d" ||
+    enabled =
+      new URLSearchParams(location.search).get("shore") === "3d" ||
       localStorage.getItem(key) !== "illustrated";
   } catch {}
   function unavailable() {

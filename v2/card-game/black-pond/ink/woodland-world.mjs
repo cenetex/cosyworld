@@ -259,7 +259,7 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
     }
   }
   if (hollow) {
-    const x = -1.19,
+    const x = id === "forest-oak" ? 1.03 : -1.19,
       z = -3.39;
     tree(x, 0.5, z - 1.7, 2.42);
     turn(
