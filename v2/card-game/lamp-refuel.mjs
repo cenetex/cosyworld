@@ -5,6 +5,7 @@ import { isNight } from "./level-tiers.mjs";
 import { usedUp } from "./item-use.mjs";
 import { fillLampFuel, lampDry, settleLamp } from "./lamp-state.mjs";
 import { consume } from "./pack-items.mjs";
+import { worldLife } from "./resident-home.mjs";
 import { entityActive, entityEnabled, packThings } from "./pack-registry.mjs";
 import { nameOf, sanctuaries } from "./world/catalog.mjs";
 import { giveUpForGood } from "./world/for-good.mjs";
@@ -62,6 +63,7 @@ const restedBy = (s, previousTurn, place) =>
     [s, previousTurn].some((w) => w.actors[id]?.sleeping?.place === place));
 // The Lamp can stay overnight without a sleeper.
 const keptOvernight = (s, previousTurn, place) =>
+  worldLife.visits &&
   (sanctuaries.includes(place) || sanctuaryFound(s, place)) &&
   itemPlace(previousTurn, "lamp") === place;
 
