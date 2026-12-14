@@ -215,37 +215,75 @@ export function atelier({ triangle, stroke }, random) {
       );
     }
   }
-  function tree(x, y, z, s = 1) {
-    const palette = ["#738748", "#536540", "#88a24e", "#496550", "#9da453", "#233e43"];
-    for (let i = 0; i < 8; i++) {
-      const b = x + (i - 3.5) * 0.44 * s,
-        t = y + s * (1.85 + roll() * 0.86);
-      const a = [x - 0.2 * s, y, z],
-        c = [x + 0.22 * s, y, z],
-        tip = [b, t + 0.22, z - 0.08];
-      const m = [x - 0.27 * s, y + 1.35 * s, z + 0.24],
-        o = [x + 0.12 * s, y + 1.24 * s, z + 0.16];
-      quad(a, c, o, m, "#603c3b");
-      triangle(m, [o[0] - 0.19 * s, o[1], o[2]], tip, "#4a3742");
-      stroke([a, m, tip], "#c28255", 2.3);
-      for (let j = 0; j < 5; j++) {
-        const p = b + s * (roll() - 0.5),
-          q = t + s * (roll() - 0.5) * 0.62,
-          r = z + s * (roll() - 0.5);
-        stone(p, q, r, s * 0.67, s * 0.61, s * 0.42, palette, 2);
-        for (let k = 0; k < 17; k++) {
-          const u = p + s * (roll() - 0.5) * 1.16,
-            v = q + roll() * s * 0.47,
-            l = s * (0.045 + roll() * 0.135);
-          triangle(
-            [u - l, v, r + 0.3],
-            [u, v + l * 0.48, r + 0.3],
-            [u + l * 0.52, v + l, r + 0.34],
-            k % 3 ? palette[k % 6] : "#d0bd5a",
-            2,
-          );
+  function tree(x, y, z, s = 1, bloom = false) {
+    // Keep later scenery and encounters on their existing seeded sequence.
+    const start = index;
+    index += 8 * (1 + 5 * (3 + 37 + 51));
+    let k = 0;
+    const draw = () => random(start, ++k);
+    const near = z > -7;
+    const bark = ["#3a2c38", "#4d383b", "#754032", "#905438", "#714036", "#432e36"];
+    const green = bloom ? ["#934b70", "#ce607d", "#e8808d", "#f8b3a0", "#ffe8cb"]
+      : ["#1e4543", "#305648", "#537844", "#89a348", "#cad767"];
+    const lean = (draw() - .5) * .48;
+    const at = (a, b, c) => [x + a * s, y + b * s, z + c * s];
+    function limb(spine) {
+      const rows = spine.map(([u, v, w, r], j) => {
+        const a = spine[j-1] || spine[j], b = spine[j+1] || spine[j];
+        const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
+        return steps(6, t => at(u + r*Math.sin(angle)*Math.sin(t*tau),
+          v - r*Math.cos(angle)*Math.sin(t*tau), w + r*Math.cos(t*tau)));
+      });
+      for (let j = 1; j < rows.length; j++) {
+        const a = rows[j-1], b = rows[j];
+        for (let i = 0; i < 6; i++) quad(a[i], b[i], b[i+1], a[i+1], bark[(i+3)%6]);
+      }
+      for (const edge of near ? [0,1,5] : [0])
+        stroke(rows.map(row=>row[edge]), edge === 0 ? "#ce8750" : "#302434", edge === 1 ? 1.92 : 1.32);
+    }
+    limb([[0,0,0,.31],[.04,.29,.025,.22],[lean,.82,0,.16],[lean-.08,1.39,-.08,.12],[.08,2.52,0,.056]]);
+    if (near) for (let i = 0; i < 6; i++) {
+      const a = (i / 5 - .5) * 3.65, dx = Math.sin(a), dz = Math.cos(a);
+      const r = .65 + .32 * draw();
+      limb([[.04,.48,.02,.11],[dx*.28,.12,dz*.26,.082],
+        [dx*.54,.054,dz*.5,.052],[dx*r,.003,dz*r,.007]]);
+    }
+    function spray(u,v,w,r) {
+      const center = at(u,v,w), top = at(u,v+.43*r,w);
+      const rim = steps(near ? 9 : 7, t => {
+        const d = r*(.39 + draw()*.37);
+        return at(u+Math.cos(t*tau)*d, v+(draw()-.55)*r*.16, w+Math.sin(t*tau)*d*.92);
+      });
+      rim[rim.length-1] = rim[0];
+      const lower = at(u,v-.22*r,w);
+      const crown = rim.map(([a,b,c]) => [center[0] + (a-center[0])*.69, b+.27*r*s, center[2]+(c-center[2])*.67]);
+      for(let i=1;i<rim.length;i++){
+        const a=rim[i-1], b=rim[i], c=crown[i-1], d=crown[i];
+        triangle(lower,a,b,green[0],2);
+        quad(a,b,d,c,green[draw() < .55 ? 1 : 2],2);
+        triangle(c,d,top,green[draw() < .65 ? 3 : 2],2);
+        if (!near && i%2) continue;
+        const tip = [a[0]+s*r*(draw()-.5)*.36,a[1]-.11*r*s,a[2]+.15*r*s];
+        triangle(a,c,tip,green[1],2);
+        for(let j=0;j<(near?4:1);j++){
+          const p = j%2 ? a : c;
+          const l = (.077+.128*draw())*r*s;
+          const q = [p[0]+(draw()-.5)*l*2,p[1]+l*(draw()-.26),p[2]+l*.51];
+          const mid = [q[0]+l*.25,p[1]+l*.17,q[2]-.017];
+          triangle(p,mid,q,green[j%2 ? 2 : 4],2);
+          if (j===0) stroke([p,mid,q],bloom ? "#ffeed0" : "#dbcc67",1.56);
         }
       }
+    }
+    const branches = near ? 9 : 6;
+    for(let i=0;i<branches;i++){
+      const a=i*2.4, dx=Math.cos(a), dz=Math.sin(a);
+      const r=(1-i/branches)*1.36 + draw()*.29, v=1.78+i*.94/branches+draw()*.24;
+      limb([[lean-.05,1.08+i*.096,-.034,.091],
+        [lean+dx*r*.42,1.52+i*.07,dz*.26,.058],
+        [dx*r*.82,v-.31,dz*.56,.044],[dx*r,v,dz*.63,.014]]);
+      spray(dx*r,v,dz*.63,.93+draw()*.29);
+      if (near) spray(dx*(r-.27),v+.06+draw()*.29,dz*.39,.83);
     }
   }
   return { roll, block, quad, turn, tree, cypress, stone, column, temple, frieze, stroke, triangle };
