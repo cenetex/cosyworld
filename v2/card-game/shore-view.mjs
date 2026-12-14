@@ -14,6 +14,7 @@ import {
   travelMs,
 } from "./shore-route.mjs";
 import { stageLight } from "./stage-light-view.mjs";
+import { stageInk } from "./stage-ink.mjs";
 import { weakDevice } from "./depth-parallax.mjs";
 import { renderDepth } from "./depth-parallax-view.mjs";
 import { imageUrl } from "./images.mjs";
@@ -184,6 +185,7 @@ export function createShoreView({
         if (module._init() !== 1) throw Error("Cannot start WebGL 2");
         gpu = module;
         gpu.sceneData = data;
+        gpu.ink = stageInk(canvas.getContext("webgl2"), weak);
         pending = false;
         if (enabled) refresh();
       })
@@ -460,6 +462,7 @@ export function createShoreView({
       data[135] = Number(state.company && state.night);
       style.lights.forEach((l, i) => data.set(l, 64 + 4 * i));
       if (!gpu._frame(w, h, data[3], +!!data[59])) return fail();
+      gpu.ink(w, h, input.trailDarkness);
       if (canvas.dataset.terrain !== region.id)
         canvas.dataset.terrain = region.id;
     } catch {
