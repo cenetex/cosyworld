@@ -60,3 +60,14 @@ it("matches generated frontier models to their authored originals", () => {
     expect(relicModel(id)).toBeNull();
   }
 });
+
+it("keeps the hems and ink attached to the folds on the linen and bronze star chart", () => {
+  for (const id of ["greek-shelter-blanket", "greek-ion-weaving", "elysium-star-chart"]) {
+    const { paths, triangles } = relicModel(id);
+    const vertices = new Set(triangles.flatMap(t => t.slice(0, 3).map(String)));
+    const hem = paths[0].points;
+    expect(hem.every(p => vertices.has(String(p))), id).toBe(true);
+    const z = hem.map(p => p[2]);
+    expect(Math.max(...z) - Math.min(...z), id).toBeGreaterThan(.12);
+  }
+});

@@ -186,13 +186,37 @@ function sewing({ mark, turn, bead, seal, loop, ribbon }, kind, id) {
   }
 }
 
-function crystal({ mark, turn, bead, star, seal, ribbon }, kind, id) {
+function cutStone({triangles, mark, star, ribbon}, gem, tint) {
+  const emerald = gem==="emerald", count = emerald ? 8 : 16;
+  const brilliance = emerald ? [tint,"#52ac83","#123f3e","#2d665c"] : [tint, "#68afeb", "#24284e", "#486abe"];
+  const edge = (i,scale,z) => {
+    const a = tau*i/count;
+    const bevel = emerald ? 1/Math.max(.75, Math.abs(Math.sin(a)),Math.abs(Math.cos(a))) : 1;
+    return [scale*(emerald ? .34 : .442)*Math.sin(a)*bevel, .48+.44*scale*Math.cos(a)*bevel,z];
+  };
+  const rim = series(count,i=>edge(i+.5,1,0));
+  const heart = series(count,i=>edge(i,emerald ? .613 : i%2 ? .652 : .381,.176));
+  const point = [0,.48,-.234], face = [0,.48,.209];
+  for (let i=0;i<count;i++) {
+    const j = (i+1)%count;
+    triangles.push([rim[i],rim[j],point,tint], [heart[j],rim[j],rim[i],brilliance[i%4]],
+      [heart[i],heart[j],rim[i],brilliance[(i+1)%4]], [heart[j],heart[i],face,emerald ? tint : brilliance[(i+2)%4]]);
+    mark([rim[i],heart[j],rim[j]],i%3 ? ink : gleam,1.8);
+  }
+  mark([...heart,heart[0]],gleam,3.5);
+  if (emerald) ribbon([[-.16,.289,.186],[-.049,.36,.218],[-.067,.486,.225],[.156,.675,.208]],gold,.011);
+  star(-.178,.754,.183,.088);
+}
+
+function crystal(form, kind, id) {
+  const { mark, turn, bead, star, ribbon } = form;
   const gem = id.split("-")[1],
     tint = gems[gem] ?? sky,
     prism = kind === "unfinished-prism";
   const shard = kind === "shard",
     ruby = gem === "ruby",
     round = ["opal", "amber"].includes(gem);
+  if (!prism && !shard && ["emerald","sapphire"].includes(gem)) return cutStone(form,gem,tint);
   const colors = prism
     ? [blue, sky, gold, jade, violet, red]
     : [tint, round ? paper : ink, tint, gem === "opal" ? violet : tint, gem === "amber" ? "#ef8d18" : sky];
@@ -227,22 +251,11 @@ function crystal({ mark, turn, bead, star, seal, ribbon }, kind, id) {
       2.25,
     );
   for (const r of rings.slice(1, -1)) if (!round || shard) mark([...r, r[0]], ink, 1.8);
-  if (gem === "sapphire" && !shard) {
-    seal(0, 0.49, 0.364, 0.29, blue, sky, 8);
-    star(0, 0.49, 0.421, 0.253, sky, 8);
+  if (ruby && !shard) {
+    for (const d of sides)
+      ribbon([[0,.063,.052],[d*.16,.509,.393],[d*.296,.658,.362],[d*.12,.777,.352]],"#ffc5b4",.012);
+    ribbon([[-.31,.594,.311],[0,.533,.438],[.294,.596,.347]],"#701a40",.013);
   }
-  if (gem === "emerald" && !shard)
-    ribbon(
-      [
-        [-0.186, 0.284, 0.311],
-        [-0.043, 0.376, 0.39],
-        [-0.074, 0.468, 0.39],
-        [0.125, 0.596, 0.39],
-        [0.209, 0.739, 0.315],
-      ],
-      gold,
-      0.009,
-    );
   if (shard && id.endsWith("-2")) bead(-0.191, 0.163, 0.03, 0.141, ink, 0.133, 0.116, 6);
   if (prism)
     turn([
@@ -252,29 +265,19 @@ function crystal({ mark, turn, bead, star, seal, ribbon }, kind, id) {
       [0.232, 0.219, gold],
     ]);
   if (round && !shard) {
-    const amber = gem === "amber";
-    for (const d of sides)
-      for (let i = 0; i < 6; i++) {
-        const y = 0.199 + i * 0.082;
-        mark(
-          [
-            [0, y, 0.259],
-            [d * 0.079, y + 0.058, 0.26],
-            [d * (0.173 - i * 0.016), y + 0.137, 0.178],
-          ],
-          amber ? wood : violet,
-          4,
-        );
+    const amber = gem==="amber";
+    const dome=(x,y)=>[x,y,.012+.244*Math.sqrt(Math.max(.03,1-(x/.39)**2-((y-.49)/.451)**2))];
+    if(amber) {
+      ribbon(series(9,i=>dome((i-4)*.009,.145+.08*i)),wood,.015);
+      for (const d of sides) for (let i=0;i<6;i++) {
+        const y=.211+i*.086;
+        ribbon([dome((i-3)*.009,y),dome(d*.088,y+.043),dome(d*(.216-i*.026),y+.132)],wood,.011);
       }
-    mark(
-      [
-        [0, 0.164, 0.176],
-        [0, 0.486, 0.276],
-        [0, 0.821, 0.19],
-      ],
-      amber ? wood : paper,
-      4,
-    );
+    } else {
+      for (const [i,hue] of [sky,violet,paper,"#61d4ca",paper].entries())
+        ribbon(series(13,j=>dome((j-6)*.045,.244+.114*i+.055*Math.cos((j+i)*.65))),hue,.017);
+      star(...dome(.21,.59),.069);
+    }
   }
   star(shard ? 0.095 : -0.153, 0.638, round ? 0.269 : 0.402, 0.076);
 }
@@ -442,81 +445,77 @@ function signalKite({ triangles, mark, turn, star, loop, ribbon }, variant) {
   return [0, 0.259, 0];
 }
 
-function stationery({ mark, hoop, circle, box, bead, star, seal, loop, ribbon }, kind) {
-  const two = ["map", "routes", "notebook"].includes(kind),
-    hall = kind === "hall-pass",
-    card = kind === "boardyai-calling-card";
-  const pages = kind === "flashcards",
-    tag = kind === "name-tag",
-    library = kind === "library-card";
-  const color = hall ? red : library ? jade : tag ? "#efd4ad" : paper;
-  const h = two || tag || library || pages ? 0.551 : hall ? 0.583 : 0.879,
-    w = h < 0.58 ? 0.421 : 0.307;
-  if (hall) loop(0, 0.662, 0, 0.247, 0.76, 1.1, 0.044, red);
-  if (pages)
-    for (let i = 1; i <= 3; i++)
-      box(-0.024 * i, 0.017 * i, -0.034 * i, w, 0.55, 0.022, [gold, sky, violet][i - 1]);
-  box(0, 0.06, 0, w, h, 0.042, color);
-  for (const d of sides) {
-    mark(
-      [
-        [w * d, 0.067, 0.046],
-        [w * d, h + 0.052, 0.046],
-        [-w * d, h + 0.052, 0.046],
-      ],
-      wood,
-      3,
-    );
-    if (two) {
-      box(0.21 * d, 0.081, 0.051, 0.196, 0.51, 0.013, paper);
-      for (let i = 0; i < 5; i++)
-        mark(
-          [
-            [0.049 * d, 0.149 + i * 0.074, 0.069],
-            [0.166 * d, 0.153 + i * 0.074, 0.071],
-            [d * (0.275 + i * 0.019), 0.14 + i * 0.074, 0.069],
-          ],
-          kind === "notebook" ? ink : gold,
-          2.3,
-        );
+function openLeaves({ sheet, mark, ribbon, bead, star, box }, kind) {
+  const map = kind === "map", journal = kind === "notebook";
+  const cover = journal ? jade : blue;
+  const surface = (u, v) => {
+    const crease = map ? Math.cos(u * tau * 2) : -Math.cos(u * tau * 2);
+    const fold = Math.abs(2 * u - 1);
+    return [
+      (u - .5) * .87 + (map ? .048 * (v - .5) : 0),
+      .123 + v * .603 + (map ? .052 * crease - .11 * (u - .5) : .055 * crease + .024 * fold),
+      .06 + .091 * crease + .072 * fold + (v - .5) * .042,
+    ];
+  };
+  if (!map) sheet((u, v) => {
+    const [x,y,z] = surface(u,v);
+    return [1.065*x, .422 + 1.12*(y-.422), z-.072];
+  }, cover, .052);
+  const page = sheet(surface,(i) => map && i % 4 === 0 ? "#e3c897" : paper, map ? .018 : .067);
+  const ruled = (v, a, b) => series(17, i => page(a+(b-a)*i/16,v));
+  if (map) {
+    for (const u of [.25,.5,.75]) mark([page(u,0), page(u,.5), page(u,1)], rust, 3);
+    ribbon(series(33, i => page(i/32,.53 + .224*Math.cos(i*.289) + .034*Math.sin(i))), sea, .024);
+    for (const [u,v] of [[.21,.76],[.74,.34],[.87,.74]])
+      mark([page(u-.067,v), page(u,v+.14), page(u+.067,v)], wood, 6);
+    for (let i=0; i<4; i++) mark(ruled(.087+i*.043,.08,.317-.03*i),wood,2.9);
+  } else {
+    for (let i=0; i<6; i++) {
+      const y = .154+i*.097;
+      ribbon([[0,y,.082],[-.054,y,.064]], gold, .012);
+      ribbon([[0,y,.082],[.054,y,.064]], gold, .012);
+    }
+    if (journal) {
+      for (let i=0; i<7; i++) for (const side of [0,.5])
+        mark(ruled(.146+i*.111,side+.075,side+.417-.048*(i%3)),i===6 ? red : blue,4.5);
+      box(.34,.024,.191,.029,.221,.014,red);
+      ribbon(ruled(.566,.088,.381), red, .011);
+    } else {
+      for (const u of [.137,.832]) {
+        const path = series(8, i => page(u+.056*Math.sin(i),.16+i*.092));
+        for (let i=0; i<path.length; i++) {
+          if (i%2===0) ribbon([path[i],path[i+1]], wood,.012);
+          if (i===0 || i===7) bead(...path[i],.032,red);
+        }
+      }
+      star(...page(.71,.606,.034),.107,blue,6);
+      box(.431,.355,.15,.064,.14,.026,wood);
+      bead(.431,.429,.181,.032,gold);
     }
   }
-  if (two) {
-    mark(
-      [
-        [0, 0.06, 0.07],
-        [0, h + 0.06, 0.07],
-      ],
-      ink,
-      3,
-    );
-    if (kind !== "notebook") {
-      ribbon(
-        [
-          [-0.29, 0.481, 0.073],
-          [-0.133, 0.222, 0.074],
-          [0, 0.281, 0.075],
-          [0.153, 0.36, 0.072],
-          [0.31, 0.115, 0.073],
-        ],
-        sea,
-        0.012,
-      );
-      if (kind === "routes") {
-        for (const d of sides) box(0.424 * d, 0.058, 0.073, 0.021, 0.559, 0.006, blue);
-        star(0.284, 0.381, 0.084, 0.08, red);
-      }
-    } else
-      for (let i = 0; i < 6; i++)
-        mark(
-          [
-            [-0.044, 0.138 + i * 0.072, 0.074],
-            [0.046, 0.138 + i * 0.072, 0.074],
-          ],
-          ink,
-          4,
-        );
-  } else if (card) {
+  return page(.94,.44,0);
+}
+
+function stationery(form, kind) {
+  if (["map", "routes", "notebook"].includes(kind)) return openLeaves(form,kind);
+  const { mark, hoop, circle, box, bead, star, seal, loop, ribbon, sheet } = form;
+  const hall = kind==="hall-pass", card = kind==="boardyai-calling-card";
+  const pages = kind==="flashcards", tag = kind==="name-tag", library = kind==="library-card";
+  const color = hall ? red : library ? jade : tag ? "#efd4ad" : paper;
+  const h = tag || library || pages ? .551 : hall ? .583 : .879, w = h < .58 ? .421 : .307;
+  if (hall) loop(0,.662,0,.247,.76,1.1,.044,red);
+  if (pages) for (let i=3; i>0; i--) {
+    const tilt = i*.077;
+    sheet((u,v)=>[-.356+u*.788-.121*tilt*v, .061+v*.48+u*.773*tilt, -.038*i-v*.023],
+      [gold,sky,violet][i-1],.036,4,2);
+  }
+  const front = sheet((u,v)=>{
+    const curl = (tag || kind==="sketch") ? Math.max(0, (u+v-1.648)*3) : 0;
+    const scallop = (tag || kind==="sketch") ? Math.sin(tau*u*2.25) : 0;
+    return [(u*2-1)*w-.105*curl, .06+v*h-.109*curl+.017*scallop,.042+.132*curl-.019*scallop];
+  }, color, .039, 12, 8);
+  if (pages || library || hall) for(const v of [.074,.937]) mark([front(.041,v),front(.516,v),front(.959,v)], gold,5);
+  if (card) {
     for (const d of sides) bead(0.103 * d, 0.556, 0.055, 0.033, sea, 0.063, 0.021);
     circle(0, 0.563, 0.075, 0.188, sea, 10, 1.91, 4.36);
     hoop(-0.263, 0.752, 0.06, 0.086, 0.018, gold);
