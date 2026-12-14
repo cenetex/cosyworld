@@ -2,6 +2,7 @@ import { bendJoint } from "./shore-combat.mjs";
 import { foldSkirt, restPose } from "./shore-rest.mjs";
 import { portraitEnd, portraitView, shapePortrait } from "./black-pond/face-view.mjs";
 import { portraitInk } from "./black-pond/portrait-ink.mjs";
+import { sculptLocks } from "./black-pond/sculpt-locks.mjs";
 
 const attributes = ["POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0", "TEXCOORD_0"];
 const identity = [0, 0, 0, 1];
@@ -129,6 +130,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const length = new DataView(buffer).getUint32(12, true);
   const data = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, length)));
   const { nodes, meshes, images, accessors, bufferViews } = data;
+  if (meshes[0].primitives.some(p => p.attributes._FIBER !== undefined)) buffer = buffer.slice(0);
   const offset = ({ bufferView, byteOffset }) =>
     28 + length + (bufferViews[bufferView].byteOffset ?? 0) + (byteOffset ?? 0);
   const bytes = (view) => new Uint8Array(buffer, offset(view), bufferViews[view.bufferView].byteLength);
@@ -229,6 +231,11 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     const fibre = accessors[a._FIBER];
     const fibers = fibre && new Int8Array(buffer, offset(fibre), 4 * fibre.count);
     const positions = floats(a.POSITION);
+    if (fibers && part.material === 0) {
+      const triangles = accessors[part.indices];
+      sculptLocks(positions, floats(a.NORMAL), fibers,
+        new Uint16Array(buffer, offset(triangles), triangles.count), appearance);
+    }
     const slots = [];
     if (apron || robe) {
       const ids = bytes(accessors[a.JOINTS_0]);

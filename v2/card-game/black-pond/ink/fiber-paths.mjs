@@ -71,14 +71,15 @@ function lockLines(mesh, panel, beard, add) {
   const sample = 3 * light[Math.floor(light.length / 2)];
   const fair = mesh.colors[sample + 1] > 0.24;
   const warm = mesh.colors[sample] > mesh.colors[sample + 2] * 1.25;
-  const highlight = fair ? "#fff7d9" : warm ? "#ffb073" : "#d5abec";
+  const copper = !beard && Math.sin(start * 0.17) > 0.64;
+  const highlight = fair ? "#fff7d9" : warm || copper ? "#ffb073" : "#d5abec";
   add("hair", dark, beard ? 2.7 : 2.4, fair ? "#533945" : "#190e24", 0.83);
   add(
     "hair",
     light,
     (beard ? 4.6 : 5.2) + 0.45 * (start % 3),
     highlight,
-    fair ? 0.83 : 0.53,
+    fair ? 0.83 : copper ? 0.72 : 0.53,
   );
 }
 
