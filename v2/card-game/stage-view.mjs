@@ -557,6 +557,9 @@ export function createStageView({
     shore.render({
       id, painting, world, night, trailDarkness, traveler: currentActor(world),
       frame,
+      speaker: !frame && !resolvedBeat && !reviewing && !blind && !dreamReader && !sleepLight.hold &&
+        !reducedMotion.matches && !stage.hasAttribute("data-combat") && !trailDarkness &&
+        scene.activeSpeaker && !cardIsClosed(scene.activeSpeaker) ? scene.activeSpeaker : null,
       depth: upgrade ? null : authored.depth, overlay: scene.overlay,
       blocked: blind || paintedReview || dreamReader || sleepLight.hold || cardIsCovered(id) ||
         stage.matches('[data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'),

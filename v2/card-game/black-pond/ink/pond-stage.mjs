@@ -1,7 +1,7 @@
 import { fixedCamera, dolly, stillLife } from "./pond-camera.mjs";
 import { floorMarks } from "./stage-floor.mjs";
 import { pondRoom } from "./pond-scene.mjs";
-import { realmCamera, realmDolly } from "./realm-camera.mjs";
+import { realmCamera, realmDolly, realmFocus } from "./realm-camera.mjs";
 import { riverWorld } from "./river-world.mjs";
 import { greekWorld } from "./greek-world.mjs";
 import { voidWorld } from "./void-world.mjs";
@@ -169,11 +169,9 @@ export function inkStage(stage, reduced, getPalette) {
         move = build ? realmDolly() : dolly();
         if (previous.width) move("vista", view(true), 0);
       }
-      const target = view(false);
       const focus = state.frame;
-      const zoom = { face: 1.38, hands: 1.18, pair: 1.2, reaction: 1.28, vista: .9, detail: 1.08 }[focus?.kind] ?? 1;
-      target[4] *= zoom;
-      if (build) target[1] = .65 + (target[1] - .65) / zoom;
+      const wide = view(false);
+      const target = realmFocus(wide, focus, aspect, !build);
       const camera = move(focus ?? "stage", target, Math.min(.08, (now - last) * .001), !reduced.matches);
       last = now;
       const realm = skyFor(build, night || (id === "attic" && !state.lit));
@@ -183,7 +181,7 @@ export function inkStage(stage, reduced, getPalette) {
       if (!canvas.isConnected) stage.querySelector("#backdrop").after(canvas);
       room.draw(ctx, camera, {
         marks: focus?.subject ? [] : floorMarks(stage, floor),
-        targetCamera: focus ? view(false) : target,
+        targetCamera: wide,
         aspect,
         set: state,
         key,

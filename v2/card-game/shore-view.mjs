@@ -1,6 +1,7 @@
 import {
   advance,
   exchangeCamera,
+  groupClose,
   placement,
   playable,
   cameraBeat,
@@ -22,7 +23,7 @@ import { cardActions } from "./cards.mjs";
 
 import { buildTerrain } from "./shore-terrain.mjs";
 import { sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
-import { cameraMove, cardCamera } from "./card-camera.mjs";
+import { cameraMove, cardCamera, followCamera } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
 import { advanceCompany, companyCast, meeting } from "./shore-company.mjs";
 const key = "cosyworld.shore3d";
@@ -276,9 +277,10 @@ export function createShoreView({
       frame = requestAnimationFrame(draw);
   }
   let focus, framing;
+  const presence = new WeakMap();
   const move = cameraMove();
   function compose(base, now, w, h, floor) {
-    const frame = state.frame;
+    const frame = state.frame ?? state.line;
     if (!frame) framing = null;
     else if (frame !== framing?.frame || framing.w !== w || framing.h !== h) {
       const head = id => {
@@ -309,7 +311,10 @@ export function createShoreView({
   function frameScene(base, now, w, h, floor, t) {
     if (walk || (!state.company && stage.hasAttribute("data-combat"))) {
       framing = focus = null;
-      if (walk && !state.reduced) base[4] = 1 - .14 * Math.sin(Math.PI * t) ** 2;
+      if (walk && !state.reduced) {
+        const pivot = state.region.mark("vale", walk.leg, walk.u, groupClose(w, h, floor));
+        base = followCamera(base, pivot, t, walk.reverse);
+      }
       base[4] ??= 1;
       return move(walk || null, base, now, !walk || state.reduced);
     }
@@ -420,15 +425,23 @@ export function createShoreView({
           pose.restTurn = rest + (face + camera[3] - rest) * focus.blend;
         });
       }
-      if (framing && !walk && !focus) {
+      if (!walk && !focus) {
+        const subject = framing?.frame.subject;
+        const line = framing?.frame.kind === "line";
         for (const {id, figure} of state.actors) {
           const pose = placement.get(figure);
           if (!pose || pose.walking) continue;
-          const lead = id === framing.frame.subject;
-          const pair = framing.frame.kind === "pair";
-          if (framing.frame.subject) pose.keyLight = lead ? 1 : pair && id === state.traveler ? .52 : -.7;
-          if (lead && !pair && !state.meeting)
-            pose.restTurn = (id === state.traveler ? .17 : -.68) + camera[3];
+          const lead = id === subject;
+          const partner = id === framing?.frame.partner;
+          const show = !subject || line || lead || partner ? 1 : 0;
+          const old = presence.get(figure) ?? 1;
+          const fade = state.movingLens ? Math.min(1, elapsed / 90) : 1;
+          pose.presence = old + (show - old) * fade;
+          presence.set(figure, pose.presence);
+          if (lead) pose.keyLight = line ? .52 : .87;
+          if (partner) pose.keyLight = .42;
+          if (lead && !line && !framing.frame.partner && !state.meeting)
+            pose.restTurn = (id === state.traveler ? .12 : -.65) + camera[3];
         }
       }
       if (!walk || t >= 1) {
@@ -562,6 +575,10 @@ export function createShoreView({
       company,
       meeting: encounter,
       frame: input.frame, continuous: !!state && !moved,
+      line: !walk && !encounter && input.speaker && visible.some(a => a.id === input.speaker)
+        ? state?.line?.subject === input.speaker && !moved ? state.line
+          : { kind: "line", subject: input.speaker }
+        : null,
       region,
       site,
       style,

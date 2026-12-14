@@ -13,37 +13,72 @@ export function cardShot(world, viewer, id, holder, play) {
   return { kind: "vista" };
 }
 
+function twoShot(base, a, b, w, h, floor) {
+  const dx = b.x - a.x, dz = b.z - a.z;
+  const axis = Math.atan2(dz, dx) - base[3];
+  const angle = Math.atan(Math.tan(axis));
+  const yaw = base[3] + angle - Math.max(-.66, Math.min(.66, angle * .58));
+  const c = Math.cos(yaw), s = Math.sin(yaw);
+  const span = dx * c + dz * s;
+  const depth = dx * s - dz * c;
+  const range = Math.max(3.1, Math.abs(depth) * 2.5);
+  const shift = span * depth / (4 * range);
+  const mid = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, y: Math.max(a.y, b.y) };
+  const camera = [mid.x - s * range - c * shift, mid.y, mid.z + c * range - s * shift, yaw];
+  const lens = projectFoot(mid, camera, w, h, floor);
+  const top = h < 480 ? 32 : Math.max(64, h * .119);
+  const pixels = Math.min(h * .7, w * .45 / Math.max(.68, Math.abs(span)),
+    (h * .54 - top) / (.36 + Math.abs(a.y - b.y)));
+  const headroom = (top - lens.top) / pixels;
+  camera[1] = Math.max(a.y + headroom * (1 - depth / (2 * range)),
+    b.y + headroom * (1 + depth / (2 * range)));
+  camera[4] = pixels / lens.pixels;
+  return camera;
+}
+
 export function cardCamera(base, shot, a, b, w, h, floor) {
   if (!shot) return base;
   if (shot.kind === "vista") return [...base.slice(0, 4), .89];
   if (shot.kind === "detail") return [...base.slice(0, 4), .96];
   if (!a) return base;
-  const pair = shot.kind === "pair" && b;
+  if (shot.kind === "line") {
+    const head = projectFoot(a, base, w, h, floor);
+    if (head.pixels <= 0) return base;
+    const drift = .115 * (head.left - .5 * w) / head.pixels;
+    return [base[0] + Math.cos(base[3]) * drift, base[1] + .029,
+      base[2] + Math.sin(base[3]) * drift, base[3], 1.058];
+  }
+  if (shot.kind === "pair") return b ? twoShot(base, a, b, w, h, floor) : base;
   const hands = shot.kind === "hands";
-  const side = shot.side;
-  const span = pair ? Math.hypot(b.x - a.x, b.z - a.z) : 0;
-  const mark = pair ? { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2,
-    y: Math.max(a.y, b.y) } : a;
-  const pixels = pair ? Math.min(h * .64, w * .46 / Math.max(.72, span))
-    : Math.min(h * (hands ? .46 : shot.kind === "reaction" ? .78 : h < 480 ? .82 : 1.06), w * (hands ? .91 : 1.35));
-  const x = pair ? .5 : .5 + side * (hands ? .14 : w < h ? .075 : .125);
-  const top = h < 480 && !pair ? 30 : Math.max(62, h * (pair || w < h ? .135 : .094));
-  const yaw = base[3] + (pair ? 0 : .08 * side);
-  const range = pair ? 3.45 : 2.75;
-  const offset = (x - .5) * w / pixels;
+  const pip = shot.subject === "moth";
+  const side = shot.side ?? (shot.left ? -1 : 1);
+  const scale = hands ? .45 : shot.kind === "reaction" ? .73 : pip ? .81 : 1.04;
+  const pixels = Math.min(h * (h < 480 ? scale * .65 : scale), w * (hands ? .87 : pip ? 1.22 : 1.46));
+  const top = h < 480 ? 30 : Math.max(65, h * (w < h ? .135 : pip ? .082 : .108));
+  const yaw = base[3] + (hands ? .1 : .165) * side;
+  const range = hands ? 3.15 : 2.48;
+  const offset = side * (w < h ? .04 : .104) * w / pixels;
   const c = Math.cos(yaw), s = Math.sin(yaw);
-  const camera = [mark.x - s * range - c * offset, mark.y,
-    mark.z + c * range - s * offset, yaw];
-  const lens = projectFoot(mark, camera, w, h, floor);
+  const camera = [a.x - s * range - c * offset, a.y, a.z + c * range - s * offset, yaw];
+  const lens = projectFoot(a, camera, w, h, floor);
   camera[1] += (top - lens.top) / pixels;
   camera[4] = pixels / lens.pixels;
   return camera;
 }
 
+export function followCamera(base, point, t, reverse) {
+  const weight = Math.sin(Math.PI * t) ** 2;
+  const angle = (reverse ? -.069 : .069) * weight;
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const x = base[0] - point.x, z = base[2] - point.z;
+  return [point.x + c * x - s * z, base[1], point.z + c * z + s * x,
+    base[3] + angle, 1 - .12 * weight];
+}
+
 export function cameraMove() {
   let key, from, current, start;
   return (next, target, now, reduced) => {
-    if (!current || reduced) from = null;
+    if (!current || reduced || current.length !== target.length) from = null;
     else if (key !== next) {
       from = current;
       start = now;
@@ -51,7 +86,13 @@ export function cameraMove() {
     key = next;
     const u = from ? smoothStep((now - start) / 510) : 1;
     if (u === 1) from = null;
-    current = from ? target.map((n, i) => from[i] + (n - from[i]) * u) : target;
+    if (!from) return (current = target);
+    current = target.map((n, i) => from[i] + (n - from[i]) * u);
+    if (current.length >= 5) {
+      const turn = target[3] - from[3];
+      current[3] = from[3] + Math.atan2(Math.sin(turn), Math.cos(turn)) * u;
+      current[4] = from[4] * (target[4] / from[4]) ** u;
+    }
     return current;
   };
 }

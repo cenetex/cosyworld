@@ -29,7 +29,15 @@ void main(){
   float b=tone(uv+other)-tone(uv-other);
   vec2 gradient=.5*vec2(a+b,a-b);
   float contrast=length(gradient);
-  if(contrast<.036){stroke=vec4(0.);return;}
+  vec3 color=texture(paint,uv).rgb;
+  float center=dot(color,vec3(.30,.56,.14));
+  float light=smoothstep(.23,.5,center);
+  float cel=.77+.17*smoothstep(.14,.19,center)+.13*smoothstep(.39,.45,center)
+    +.15*smoothstep(.65,.7,center);
+  vec3 wash=color*cel+mix(vec3(.035,.066,.172),vec3(.138,.082,.016),light);
+  wash+=.37*(color-center);
+  float glaze=.27*smoothstep(.015,.1,center)*(1.-.85*smoothstep(.045,.31,contrast));
+  if(contrast<.036){stroke=vec4(wash,strength*glaze);return;}
 
   vec2 normal=gradient/contrast;
   vec2 tangent=vec2(-normal.y,normal.x);
@@ -39,18 +47,18 @@ void main(){
   float right=continuation(uv+along,across);
   float taper=dot(smoothstep(vec2(.035),vec2(.18),vec2(left,right)),vec2(.5));
   float pressure=(.22+.78*taper)*(.86+.14*dot(normal,vec2(-.6,.8)));
-  float width=.66+.68*pressure;
+  float width=.79+.79*pressure;
   float high=tone(uv+across*width);
   float low=tone(uv-across*width);
-  vec3 color=texture(paint,uv).rgb;
-  float center=dot(color,vec3(.30,.56,.14));
   float edge=smoothstep(.04,.31,contrast);
-  float line=.86*smoothstep(.02,.22,high-center)*(.19+.81*edge)*pressure;
-  float rim=.16*smoothstep(.1,.47,center-low)*(1.-smoothstep(.0,.15,line))*pressure;
+  float line=.94*smoothstep(.02,.18,high-center)*(.27+.73*edge)*pressure;
+  float rim=.24*smoothstep(.1,.47,center-low)*(1.-smoothstep(.0,.15,line))*pressure;
   vec3 pigment=min(color,vec3(.075,.043,.11)+color*vec3(.16,.10,.19));
   vec3 gleam=mix(vec3(1.,.88,.69),color,.38);
-  float cover=line+rim;
-  stroke=vec4(mix(pigment,gleam,rim/max(.001,cover)),strength*cover*smoothstep(.036,.09,contrast));
+  float cover=(line+rim)*smoothstep(.036,.09,contrast);
+  vec3 mark=mix(pigment,gleam,rim/max(.001,line+rim));
+  float opacity=cover+(1.-cover)*glaze;
+  stroke=vec4(mix(wash,mark,cover/max(.001,opacity)),strength*opacity);
 }`;
 
 export function inkSize(width, height, weak) {

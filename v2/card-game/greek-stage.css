@@ -229,11 +229,11 @@ dialog.ismene-scene {
       opacity: 0;
     }
     & #cast .portrait:is([data-card-subject], [data-card-partner]):has(.greek-model) {
-      --shot-height: min(152cqh, 235vw);
-      --offset: 8%;
+      --shot-height: min(173cqh, 252vw);
+      --offset: min(10%, 7cqh);
       height: var(--shot-height) !important;
       max-height: none !important;
-      bottom: calc(100cqh - var(--cast-bottom) - var(--shot-height) - max(48px, 6cqh)) !important;
+      bottom: calc(100cqh - var(--cast-bottom) - var(--shot-height) - var(--head-room, max(20px, 3cqh))) !important;
       left: calc(50% + var(--offset)) !important;
       z-index: 5;
       opacity: 1;
@@ -251,6 +251,12 @@ dialog.ismene-scene {
     }
     &[data-card-shot="hands"] #cast .portrait:has(.greek-model) {
       --shot-height: min(88cqh, 132vw);
+    }
+    @media (max-height: 480px) {
+      &[data-card-shot] #cast .portrait:has(.greek-model) {
+        --head-room: -5cqh;
+        --shot-height: 111cqh;
+      }
     }
     & .floor-items { opacity: 0; }
   }
