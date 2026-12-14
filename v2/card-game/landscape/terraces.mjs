@@ -95,11 +95,13 @@ export function flights(link, center, y, z) {
     curve(14, orbit, true);
     add(r, rise, depth);
   } else if (form === "bend") {
-    add(-r + 1.7, 0, 0);
-    line(9, [-0.54, rise / 2, -1.81], true);
-    line(4, [0.5, rise / 2, -5.75]);
-    line(10, [r - 1.13, rise, depth], true);
-    add(r, rise, depth);
+    // Ease into the grade at both sills. The skyline and the walking surface share these stations.
+    curve(32, t => {
+      const wave = Math.sin(2 * Math.PI * t);
+      const turn = t - wave / (2 * Math.PI);
+      const grade = smoothStep(t);
+      return [r * (2 * t - 1) + .36 * wave, rise * grade, depth * turn + .78 * Math.sin(Math.PI * t) ** 2];
+    });
   } else if (form === "stair") {
     add(-r + .91, 0, 0);
     const flank = t => 3.43 * smoothStep(t / .82);
