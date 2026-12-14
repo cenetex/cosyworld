@@ -124,8 +124,8 @@ export function joinSites(a, b) {
       }
       if (door) {
         const s = entering ? u : 1 - u;
-        const middle = smoothStep(s / 0.34) * smoothStep((1 - s) / 0.105);
-        lens[0] = mix(lens[0], x + (entering ? shift[0] : 0), middle);
+        const middle = smoothStep(s / 0.275) * smoothStep((1 - s) / 0.105);
+        lens[0] = mix(lens[0], point.x, middle);
         lens[1] = mix(lens[1], point.y + 1.18, middle);
         lens[2] = mix(lens[2], point.z + 2.87, middle);
         lens[3] *= 1 - middle;

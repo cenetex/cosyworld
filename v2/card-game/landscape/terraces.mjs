@@ -1,19 +1,39 @@
-const radio = ["staff-kitchen", "dispatch-window", "listening-room", "broadcast-booth"].map(
-  (room) => "ratiradio-" + room,
-);
-const levels = [0, 1.68, 3.6, 5.4];
+const districts = [
+  {
+    name: "radio",
+    sites: {
+      "ratiradio-staff-kitchen": [0, 0],
+      "ratiradio-dispatch-window": [1.68, -0.94],
+      "ratiradio-listening-room": [3.6, -0.22],
+      "ratiradio-broadcast-booth": [5.4, -1.38],
+    },
+  },
+  {
+    name: "campus",
+    sites: {
+      "ruby-high-courtyard": [0, 0],
+      "ruby-high-cafeteria": [0, 0],
+      "ruby-high-homeroom": [1.8, -0.81],
+      "ruby-high-library": [1.8, -0.81],
+      "ruby-high-greenhouse": [1.8, -1.06],
+      "ruby-high-science-lab": [3.6, -0.13],
+    },
+  },
+];
 const halfSpan = 3.35, landing = 0.66, run = 2.16;
 const end = landing + run;
 
 export function terrace(a, b) {
-  const i = radio.indexOf(a), j = radio.indexOf(b);
-  if (i < 0 || j < 0 || Math.abs(i - j) !== 1) return;
-  const index = Math.min(i, j);
-  return {
-    index, halfSpan, width: 2 * (5.15 + halfSpan),
-    rise: levels[j] - levels[i],
-    depth: (j - i) * [-0.94, 0.72, -1.16][index],
-  };
+  for (const { name, sites } of districts) {
+    if (!Object.hasOwn(sites, a) || !Object.hasOwn(sites, b)) continue;
+    const [y, z] = sites[a], [v, d] = sites[b];
+    const rise = v - y;
+    if (!rise || Math.abs(rise) > 2) return;
+    return {
+      district: name, index: Object.keys(sites).indexOf(rise > 0 ? a : b),
+      halfSpan, width: 2 * (5.15 + halfSpan), rise, depth: d - z,
+    };
+  }
 }
 
 export function flights(link, center, y, z) {

@@ -325,11 +325,14 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     const watching = resting && !gathering && !walking &&
       (actor.slot === 0 || actor.slot === 2);
     const direction = actor.slot === 0 ? .79 : -.97;
+    const door = trip?.route?.kind === "door";
+    const presence = !trip?.route || traveler ? 1 : actor.leaving
+      ? 1 - smooth(t / (door ? 0.21 : 0.38))
+      : door ? smooth((t - 0.78) / 0.2) : smooth((t - 0.57) / 0.32);
     placement.set(figure, {
       point, home,
       metres,
-      presence: trip?.route && !traveler ?
-        (actor.leaving ? 1-smooth(t/.38) : smooth((t-.57)/.32)) : 1,
+      presence,
       ray: foot.ray,
       yaw: foot.yaw,
       projection: foot.projection,
@@ -357,6 +360,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     else delete figure.dataset.offering;
     if (figure.dataset.grounded !== id) figure.dataset.grounded = id;
     const style = figure.style;
+    style.setProperty("--foot-presence", presence < 1 ? presence.toFixed(3) : "");
     style.setProperty(
       "--foot-x",
       (foot.left + left - area.left - area.width / 2).toFixed(2) + "px",

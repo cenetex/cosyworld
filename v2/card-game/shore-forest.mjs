@@ -243,7 +243,7 @@ function rearEntrance({ quad, box, cylinder }, doors) {
     const open = doors?.[room];
     const left = x - radius, right = x + radius;
     const hinge = x + side * radius;
-    const angle = open ? side * 1.28 : 0;
+    const angle = open ? side * 1.68 : 0;
     const leaf = (u,y) => [
       hinge + (u-hinge) * Math.cos(angle), y, z + .018 - (u-hinge) * Math.sin(angle),
     ];

@@ -36,7 +36,10 @@ function ends(site, style, walk) {
   }
   const from = { site: r.a, style: walk.source, offset: r.shift };
   const to = { site: r.b, style, offset: origin };
-  if (r.kind !== "door") {
+  if (r.kind === "door") {
+    const yard = r.a.id === "behind-station" ? from : to;
+    yard.back = -8.5 + yard.offset[2];
+  } else {
     const mid = (centered(r.a) + r.shift[0] + centered(r.b)) / 2;
     const reach = r.link?.halfSpan ?? 1.14;
     from.edge = mid - r.sign * reach;
@@ -44,6 +47,16 @@ function ends(site, style, walk) {
     if (r.link) from.passage = to.passage = true;
     from.side = r.sign;
     to.side = -r.sign;
+  }
+  if (r.link?.district === "campus") {
+    const { center, y, z, index } = r.link;
+    const id = "ruby-high-courtyard";
+    return [from, to, {
+      site: { id, region: { streamed: true } },
+      style: { id, seed: style.seed, night: style.night, garden: r.a.id === id || r.b.id === id },
+      preview: true,
+      offset: [center + (index % 2 ? 1.64 : -1.63), y - 2.9, z - 9.21],
+    }];
   }
   return [from, to];
 }
@@ -57,7 +70,7 @@ function translate(data, stride, cell) {
   const points = stride === 11 ? 2 : size / step;
   let end = 0;
   for (let i = 0; i < data.length; i += size) {
-    let outside = !!side,
+    let outside = !!side || cell.back != null,
       front = !!side && !!p && !cell.passage,
       high = false;
     for (let k = 0; k < points; k++) {
@@ -67,7 +80,8 @@ function translate(data, stride, cell) {
       data[j] += offset[0];
       data[j + 1] += offset[1];
       data[j + 2] += offset[2];
-      if (side && (data[j] - edge) * side > 0) data[j] = edge;
+      if (cell.back != null && data[j + 2] < cell.back) data[j + 2] = cell.back;
+      else if (side && (data[j] - edge) * side > 0) data[j] = edge;
       else outside = false;
     }
     if (outside || (front && high)) continue;

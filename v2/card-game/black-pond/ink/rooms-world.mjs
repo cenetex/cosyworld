@@ -386,7 +386,7 @@ function workshop(g, id, seed, night) {
   };
 }
 
-function academy(a, id) {
+function academy(a, id, exit, garden) {
   const {
     room,
     planks,
@@ -513,6 +513,25 @@ function academy(a, id) {
 
   if (id.endsWith("courtyard")) {
     planks(true, true);
+    if (garden) {
+      for (const [x, z, scale] of [[-6, -3, 1.7], [-3.3, -1.3, 2.1], [0, -3, 1.48], [3.8, -2.5, 1.95], [6, -1, 1.63]])
+        tree(x, 0.65, z, scale);
+      for (const d of sides) {
+        const x = d * 2.36;
+        block(x, 0.65, 1.21, 0.11, 4.34, 0.11, teal);
+        badge(x, 3.76, 1.31, 1.46);
+        block(x, 0.65, 1.21, 0.4, 0.54, 0.4, oak, cream, walnut);
+        table(x, 1.84, 2.73, 0.48, 0.56);
+        for (const side of sides) plant(x + side * 1.83, 0.65, 1.84, 0.48);
+      }
+      for (let i = -8; i <= 8; i++) {
+        const h = 4.89 - 1.18 * (1 - (i / 8) ** 2);
+        if (i > -8) pin([(i - 1) * 0.61, h - 1.18 * (2 * i - 1) / 64, 0], [i * 0.61, h, 0], 0.017, ink);
+        triangle([i * 0.61 - 0.21, h, 0], [i * 0.61 + 0.21, h, 0], [i * 0.61, h - 0.47, 0.11], i % 2 ? ruby : brass);
+      }
+      for (const d of sides) block(d * 4.88, 0.65, 0, 0.074, 4.34, 0.074, ink);
+      return;
+    }
     block(0, 0.65, -6.7, 22, 4.67, 0.44, "#b85845");
     block(0, 0.65, -5.85, 2.54, 5.33, 1.47, "#b45439");
     for (const y of [0.68, 2.9, 5.21]) {
@@ -549,7 +568,7 @@ function academy(a, id) {
         block(x, 1.12, -1.48, 0.061, 0.19, 0.061, teal);
       }
       for (let i = 0; i < 3; i++) block(d * 3, 1.16 + i * 0.16, -1.94, 2, 0.124, 0.07, oak, maple, walnut);
-      for (const z of [-1.75, 1.83])
+      for (const z of d === exit ? [-1.75] : [-1.75, 1.83])
         for (let i = 0; i < 3; i++) plant(d * ((z < 0 ? 4.24 : 2.91) + i * 0.42), 0.65, z, 0.22 + roll() * 0.13);
     }
     block(0, 0.65, -4.72, 2.01, 0.075, 1.1, "#d59a6c", cream);
@@ -589,6 +608,7 @@ function academy(a, id) {
       frame(d * 0.6, 0.68, -3.97, 1.18, 2.64, teal);
       block(d * 0.13, 1.56, -3.88, 0.055, 0.32, 0.078, brass);
       for (const z of [-4, -2.56, -1.12, 1.12, 2.56]) {
+        if (d === exit && z > 0) continue;
         block(d * 3.86, 0.65, z, 0.11, 3.52, 0.12, teal);
         quad(
           [0, 5.51, z],
@@ -614,6 +634,7 @@ function academy(a, id) {
         for (const f of sides) pin([x + f * 0.21, y + 0.21, z], [x, 5.43 - Math.abs(x) * 0.34, z], 0.011, ink);
       }
       for (const z of [-3.55, -2.65, -1.75, 1.64, 2.54]) {
+        if (d === exit && z > 0) continue;
         table(d * 2.98, z, 1.58);
         for (let j = 0; j < 3; j++)
           plant(d * (2.47 + j * 0.51), 1.52, z, 0.17 + roll() * 0.13);
@@ -623,7 +644,7 @@ function academy(a, id) {
     badge(0, 3.92, -3.9, 1.02);
     return;
   }
-  room(lab ? "#6e8890" : lunch ? "#b96a4b" : "#e5b887", true);
+  room(lab ? "#6e8890" : lunch ? "#b96a4b" : "#e5b887", true, exit);
   if (id.endsWith("library")) {
     planks();
     glazing(0, 1.35, 2.54, 2.66);
@@ -654,6 +675,7 @@ function academy(a, id) {
     light(d * 2.26, 3.65, -1, 1.05);
     plant(d * 4.47, 0.65, -2.52, 0.24);
     for (const z of [lunch ? -1.92 : -2.14, 1.52]) {
+      if (d === exit && z > 0) continue;
       const x = d * (lunch ? 3.27 : 2.68);
       desk(x, z, lunch ? 3 : 1.84);
       for (const b of sides) {
@@ -1428,14 +1450,14 @@ function lakeside(a, id) {
   }
 }
 
-export function roomsWorld(g, { id, seed, night, painting = "", exitSide }) {
+export function roomsWorld(g, { id, seed, night, painting = "", exitSide, garden }) {
   const art = workshop(
     g,
     id,
     seed,
     night || Boolean(painting?.includes("-night.")),
   );
-  if (id.startsWith("ruby-high-")) academy(art, id);
+  if (id.startsWith("ruby-high-")) academy(art, id, exitSide, garden);
   else if (id.startsWith("ratiradio-") || id === "boardyai-parlour")
     station(art, id, painting?.includes("listening-room-booth-open"), exitSide);
   else if (["theatre", "train", "loft", "pavilion"].includes(id))
