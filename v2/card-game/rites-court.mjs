@@ -9,7 +9,7 @@ function ease(a,b,t){
 const maiden=[-.55,0,0], father=[.55,0,-.05];
 const gold=[1.44,.88,.35], glint=[1.6,1.15,.74], copper=0xb06629;
 function seal(mesh,hand,t) {
-  const angle=.32*sin(t*15), s=sin(angle),c=cos(angle);
+  const angle=.56*sin(t*15)+.46*ease(.34,.49,t), s=sin(angle),c=cos(angle);
   const p=(x,y,z)=>[hand[0]+x*c+z*s,hand[1]+.052+y,hand[2]+.066+z*c-x*s];
   const ring=(a,r,z)=>p(r*cos(a),r*sin(a),z);
   const wire=(a,b,r=.0027,color=gold)=>mesh.rod(a,b,r,r,color,5);
@@ -70,17 +70,34 @@ function threads(mesh,t,lift,energy) {
     mesh.quad(center(a,.85,.014),side,center(a,1+energy*.31,.014),back,gold);
   }
 }
+// Seven points of the seal stay behind the seer as the last threads unwind.
+function crown(mesh,t,k) {
+  const r=.305+.13*(1-ease(.74,.96,t));
+  const point=(a,d)=>[maiden[0]+d*cos(a),1.55+d*sin(a),-.235+.055*cos(a)];
+  const light=[1.3,.71+.25*k,.44+.25*k];
+  for(let i=0;i<84;i++){
+    const start=tau*i/84+.47*t,end=start+tau/84;
+    mesh.rod(point(start,r),point(end,r),k*.004,k*.004,light,4);
+    if(i%3) mesh.rod(point(start,r+.028),point(end,r+.028),k*.002,k*.002,glint,3);
+    if(i%12===0) {
+      mesh.quad(point(start,r-.049*k),point(start-.042*k,r),point(start,r+.112*k),
+        point(start+.042*k,r),glint);
+    }
+  }
+}
 function frame(stage,t,gift){
   const move=(a,b,p,q,f,start,end)=>{
     const u=ease(start,end,t);
-    stage.camera(between(a,b,u),between(p,q,u),f);
+    const target=between(p,q,u);
+    if(gift && t>=.485 && t<.855) target[0]+= .45*(1-ease(.65,1.22,stage.aspect ?? 1.6));
+    stage.camera(between(a,b,u),target,f);
   };
   if(gift && t<.22)
     return move([-.54,1.28,3.63],[.29,1.25,2.52],[0,1.01,0],[0,1.15,0],37,0,.24);
   if(gift && t<.365)
     return move([.04,1.56,1.03],[.25,1.24,.93],[-.053,1.17,.08],[.07,1.17,.12],32,.21,.37);
   if(t<.485)
-    return move([.22,1.57,1.38],[-.21,1.19,1.7],[-.56,1.39,0],[-.54,1.36,0],32,gift?.365:0,.49);
+    return move([.22,1.57,1.38],[-.21,1.19,1.7],[-.56,1.39,0],[-.54,1.36,0],32,gift ? .365 : 0,.49);
   if(t<.73)
     return move([.66,2.91,2.38],[-1.43,.78,2.74],[-.47,.8,0],[-.46,1.03,0],44,.485,.73);
   if(t<.855)
@@ -120,8 +137,8 @@ export function court(stage,gift,t) {
   }
   const transition = rise>0 && rise<1;
   if(rise<1){
-    const spread = hand(maiden,yaw,[-.005,1.25,.21],1);
-    const reach=gift ? hand(maiden,yaw,between(goal,[-.005,1.25,.21],release),1) : spread;
+    const reach=hand(maiden,yaw,between(goal,[-.005,1.25,.21],gift ? release : 1),1);
+    reach.receive={target:[-.59,1.19,.21],weight:turn};
     const open=turn;
     const palm=stage.actor("greek-ismene",{
       at:maiden,yaw,seconds:t*8,clip:"Idle",
@@ -139,10 +156,13 @@ export function court(stage,gift,t) {
       at:maiden,yaw,seconds:t*8,clip:"Ground Idle",
       joints:{Chest:[-8*open+3*remember,0,1],Head:[-19*open+3*breathe,-12+6*remember,2],
         "UpperArm.L":[-15*open,0,41*open],"UpperArm.R":[-17*open,0,-47*open]},
-      reach:{receive:{target:[.025,1.34,.24],weight:remember},target:[.55,1.25,.18],weight:open},
+      reach:{receive:{target:between([-.59,1.19,.21],[.025,1.34,.24],remember),weight:1},
+        target:[.55,1.25,.18],weight:open},
       face:expression(t,.789,-.18,remember*(1-ease(.962,1,t)),.56),tide:transition?-lift:0,
     });
   }
   threads(stage.mesh,t,lift,energy);
-  stage.light(between(goal,[maiden[0],lift,.15],turn),energy*.81+(gift?.28:0)*offer*(1-turn));
+  const halo=ease(.51,.73,t)*(1-.72*ease(.82,1,t));
+  if(halo>0) crown(stage.mesh,t,halo);
+  stage.light(between(goal,[maiden[0],lift,.15],turn),energy*.81+(gift ? .28 : 0)*offer*(1-turn));
 }

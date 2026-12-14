@@ -141,6 +141,9 @@
   opacity: 1;
 }
 
+.stage[data-rite-acting] ~ .play-dock:not(:has(:focus-visible)) {
+  translate: 0 calc(100% - 44px);
+}
 .burial-stage {
   position: absolute;
   inset: 0;

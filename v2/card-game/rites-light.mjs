@@ -142,7 +142,7 @@ uniform float dusk;
 ${camera}
 void main(){
   vec3 r=normalize(basis*vec3((uv*2.-1.)/scale,1.));
-  float sun=length(r-normalize(vec3(.4,.14,-1.)));
+  float sun=length(r-normalize(vec3(.4,.125,-1.)));
   vec3 c=mix(vec3(1.,.61,.38),vec3(.26,.32,.60),dusk);
   c=mix(c,mix(vec3(.25,.21,.44),vec3(.025,.044,.147),dusk),smoothstep(-.06,.52,r.y));
   vec2 q=r.xz/(.19+max(.0,r.y))*.016;

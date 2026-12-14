@@ -35,7 +35,8 @@ async function model(id,signal) {
   return res.arrayBuffer();
 }
 
-export async function createStage(canvas,court,ids,signal) {
+export async function createStage(canvas,setting,ids,signal) {
+  const court=setting==="court";
   const bytes=await Promise.all(ids.map(id=>model(id,signal)));
   signal.throwIfAborted();
   const gl=canvas.getContext("webgl2",{alpha:false,antialias:false,depth:false});
@@ -104,7 +105,8 @@ export async function createStage(canvas,court,ids,signal) {
     gl.bindTexture(gl.TEXTURE_2D,paint);
     for(const key of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,key,gl.LINEAR);
     for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE);
-    const light=weakDevice(navigator);
+    const light=weakDevice({deviceMemory:navigator.deviceMemory,
+      hardwareConcurrency:navigator.hardwareConcurrency,saveData:navigator.connection?.saveData});
     let width=0,height=0;
     function size(){
       const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -126,8 +128,15 @@ export async function createStage(canvas,court,ids,signal) {
       gl.viewport(0,0,x,y);
     }
     function landscape(){
-      const land=geometry(34000);
-      buildSet(land,court);
+      const land=geometry(setting==="vision"?1024:34000);
+      if(setting==="vision") {
+        // When the seer changes far from the court, keep the vision independent of place.
+        land.rod([0,-.12,0],[0,0,0],5,5,0x17233f,64);
+        for(let i=0;i<70;i++){
+          const a=Math.PI*i/35;
+          land.ball([2*Math.cos(a),.003,2*Math.sin(a)],[.014,.008,.014],0xf7b856,5,2);
+        }
+      } else buildSet(land,court);
       return batch(land.vertices());
     }
     const set=landscape(), props=batch(), mesh=geometry(5000);
@@ -135,6 +144,7 @@ export async function createStage(canvas,court,ids,signal) {
     let shot,shade,flare;
     const stage={
       mesh,
+      get aspect(){return width/height;},
       camera(eye,target,fov){shot=lens(eye,target,fov,width/height);},
       shadow(x,z,rx,rz,alpha=.5){
         if(shade>=32) return;
@@ -156,7 +166,7 @@ export async function createStage(canvas,court,ids,signal) {
         return at.map((v,i)=>v+rot[i]*grip[12]+rot[i+3]*grip[13]+rot[i+6]*grip[14]);
       },
     };
-    function render(direct,dusk=court?.79:.12) {
+    function render(direct,dusk = court ? .79 : .12) {
       size();
       cast.length=shade=0;
       shadows.fill(10000);

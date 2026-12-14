@@ -12,7 +12,7 @@ export function witnessedChange(before, after, covered) {
       [before, after].some(s => fateTraits(s, viewer).senses?.includes("blind")) ||
       was.place !== before.actors[maiden].place || now.place !== after.actors[seer].place ||
       before.actors[maiden].sleeping || after.actors[seer].sleeping) return null;
-  const gift = !covered("greek-colonus-keeper") && !covered(token) && after.log.some(e =>
+  const gift = !covered(token) && after.log.some(e =>
     e.seq > before.eventSeq && e.turn === after.turn && e.locationId === now.place &&
     e.verb === "give" && e.itemId === token && e.accepted && e.actorId === seer &&
     e.targetId === "greek-colonus-keeper" && e.witnesses?.includes(viewer));
@@ -98,7 +98,6 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
   const caption = document.createElement("div"), skip = document.createElement("button");
   const ground = new Image();
   ground.alt = "";
-  ground.src = scene.court ? "./assets/greek-drama/repertoire-greek-oedipus-court.webp" : backdrop.currentSrc;
   caption.setAttribute("aria-live", "polite");
   caption.append(heading, line);
   dialog.append(ground, canvas, caption, skip);
@@ -107,7 +106,12 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
   let frame, timeout, began;
   const stills = [...scene.paintings];
   if (scene.gift) stills.push("./assets/greek-drama/household-token.png");
-  const art = stills.map(src => { const img = new Image(); img.src = src; return img; });
+  let art;
+  function illustrations() {
+    if (art) return art;
+    ground.src = scene.court ? "./assets/greek-drama/repertoire-greek-oedipus-court.webp" : backdrop.currentSrc;
+    return art = stills.map(src => { const img = new Image(); img.src = src; return img; });
+  }
   const title = phase => {
     if (dialog.dataset.phase === phase) return;
     dialog.dataset.phase = phase;
@@ -137,6 +141,7 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
         dialog.dataset.renderer = "painted";
       }
     }
+    illustrations();
     ctx ??= canvas.getContext("2d");
     const w = canvas.clientWidth, h = canvas.clientHeight;
     const size = Math.min(h * .91, w * 1.3), density = Math.min(2, 1620 / Math.max(w, h));
@@ -173,6 +178,7 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
     else if (!picture.complete) picture.onload = () => { if (dialog.open) paint(now); };
   };
   const finish = () => dialog.close();
+  if (signal.aborted) { dialog.remove(); return; }
   try {
     const done = new Promise(resolve => { dialog.onclose = resolve; });
     skip.onclick = finish;
@@ -180,7 +186,7 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
     dialog.showModal();
     signal.addEventListener("abort", finish, { once: true });
     timeout = setTimeout(finish, 12000);
-    const anime = document.querySelector("#greek-stage-toggle")?.getAttribute("aria-pressed") === "true";
+    const enabled = document.querySelector("#greek-stage-toggle")?.getAttribute("aria-pressed") === "true";
     const prepare = async () => {
       const [{ createStage }, { court }] = await Promise.all([
         import("./rites-stage.mjs"), import("./rites-court.mjs"),
@@ -188,7 +194,7 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
       const layer = document.createElement("canvas");
       const ids = [maiden, seer];
       if (scene.gift) ids.push("greek-colonus-keeper");
-      const stage = await createStage(layer, true, ids, loading.signal);
+      const stage = await createStage(layer, scene.court ? "court" : "vision", ids, loading.signal);
       if (loading.signal.aborted || !dialog.open) return stage.dispose();
       canvas.after(layer);
       canvas.hidden = true;
@@ -198,7 +204,9 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
       };
     };
     let deadline;
-    await Promise.race([done, anime ? prepare().catch(() => {}) : Promise.allSettled(art.map(img => img.decode())),
+    await Promise.race([done, enabled ? prepare().catch(error => {
+      if (!loading.signal.aborted) console.warn("Using illustrated transformation", error);
+    }) : Promise.allSettled(illustrations().map(img => img.decode())),
       new Promise(resolve => { deadline = setTimeout(resolve, 2600); })]);
     clearTimeout(deadline);
     if (!dialog.open) return;

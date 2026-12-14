@@ -17,6 +17,7 @@ export function createBurial(stage, reduced, refresh) {
     const old = current;
     current = null;
     delete stage.dataset.rite;
+    stage.removeAttribute("data-rite-acting");
     old.controller.abort();
     old.resize.disconnect();
     cancelAnimationFrame(old.frame);
@@ -53,7 +54,8 @@ export function createBurial(stage, reduced, refresh) {
           },
         }, step, t), night ? .94 : .12);
         const first = !stage.dataset.rite;
-        stage.dataset.rite = step;
+        if (stage.dataset.rite !== step) stage.dataset.rite = step;
+        stage.toggleAttribute("data-rite-acting", t < 1);
         if (first) refresh();
         if (t < 1) schedule();
       } catch (error) { fail(error); }
@@ -66,7 +68,7 @@ export function createBurial(stage, reduced, refresh) {
     const {signal} = controller;
     Promise.all([import("./rites-stage.mjs"), import("./rites-hollow.mjs")])
       .then(async ([{ createStage }, { hollow }]) => {
-        const renderer = await createStage(canvas, false, [viewer, sister, body], signal);
+        const renderer = await createStage(canvas, "hollow", [viewer, sister, body], signal);
         if (signal.aborted) return renderer.dispose();
         session.renderer = renderer;
         session.hollow = hollow;
@@ -83,6 +85,7 @@ export function createBurial(stage, reduced, refresh) {
     const step = !blocked && burialStep(painting);
     const here = id => roles.some(a => a.id === id && a.presence === "present" && a.pose !== "sleep");
     if (!step || !playable(viewer) || !here(viewer) ||
+        roles.some(a => a.presence === "present" && a.id !== viewer && a.id !== sister) ||
         document.getElementById("greek-stage-toggle")?.getAttribute("aria-pressed") !== "true") {
       stop();
       return false;
@@ -95,14 +98,14 @@ export function createBurial(stage, reduced, refresh) {
     const present = here(sister);
     if (current.step !== step || current.present !== present) {
       const sequence = Object.values(steps);
-      current.animate = present && (step === "body" ||
+      current.animate = !reduced.matches && present && (step === "body" ||
         current.step && sequence.indexOf(step) === sequence.indexOf(current.step)+1);
       current.start = null;
       current.step = step;
       current.present = present;
     }
+    if (current.start == null || current.night !== night) current.schedule();
     current.night = night;
-    current.schedule();
     return !!stage.dataset.rite;
   };
 }
