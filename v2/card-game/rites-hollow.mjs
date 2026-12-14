@@ -13,10 +13,10 @@ const repose = { clip: "Repose", yaw: 157 * Math.PI / 180, at: [0, .009, 0],
     Head: [8, -36, 3], "Thigh.L": [-7, 0, 2], "Shin.L": [17, 0, 0],
     "Thigh.R": [0, 0, -3], "Shin.R": [8, 0, 0],
   } };
-const witness = { at: [1.88, 0, -1.27], yaw: -1.12, clip: "Ground Idle" };
+const witness = { at: [1.47, 0, -1.32], yaw: -1.12, clip: "Ground Idle" };
 
 function vigil(stage, t) {
-  stage.shadow(1.88, -1.27, .38, .24);
+  stage.shadow(1.47, -1.32, .38, .24);
   stage.actor("vale", {
     ...witness,
     seconds: 3 * t,
@@ -28,7 +28,7 @@ function vigil(stage, t) {
 function camera(stage, step, t) {
   const shot = (a, b, focus, fov, p = t) => stage.camera(between(a, b, p), focus, fov);
   if (step === "body")
-    return shot([-1.39, 1.49, 3.69], [-.06, 1.07, 3.21], [.14, .66, -.24], 37, ease(0, 1, t));
+    return shot([-1.39, 1.49, 3.69], [-.19, 1.11, 3.29], [.16, .66, -.24], 38, ease(0, 1, t));
   if (step === "oil") {
     if (t < .31) return shot([.91, 1.25, 2.64], [.44, .93, 2.05], [-.24, .79, -.24], 34, t / .31);
     if (t < .78) return shot([-.61, .91, 1.66], [.08, .71, 1.57], [-.41, .542, -.12], 40, (t - .31) / .47);
@@ -39,7 +39,7 @@ function camera(stage, step, t) {
     return shot([.79, .91, 2.46], [.84, 1.16, 2.76], [-.03, .493, -.12], 35, ease(.68, 1, t));
   }
   if (t < .59) return shot([1.66, 1.62, 2.29], [.93, 1.42, 2.21], [-.11, .68, -.18], 42, t / .59);
-  return shot([.37, 1.17, 2.44], [-1.06, 1.49, 3.81], [.07, .65, -.15], 33, ease(.59, 1, t));
+  return shot([-.45, 1.21, 3.5], [-1.3, 1.55, 4], [.13, .65, -.15], 35, ease(.59, 1, t));
 }
 
 function mourner(stage, t, kneel, lean, left, right, eyes) {
@@ -257,7 +257,8 @@ function bury(stage, t) {
 
 export function hollow(stage, step, t) {
   camera(stage, step, t);
-  vigil(stage, t);
+  // Keep the witness in the wide shots. Skip a full skinning pass during inserts.
+  if (step === "body" || step === "buried" && t >= .59) vigil(stage, t);
   stage.shadow(0, 0, 1.39, .68, .78);
   const mesh = stage.mesh;
   scatter(mesh);
