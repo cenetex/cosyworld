@@ -2,6 +2,7 @@ import { fixedCamera, dolly, stillLife } from "./pond-camera.mjs";
 import { floorMarks } from "./stage-floor.mjs";
 import { pondRoom } from "./pond-scene.mjs";
 import { realmCamera, realmDolly } from "./realm-camera.mjs";
+import { riverWorld } from "./river-world.mjs";
 import { greekWorld } from "./greek-world.mjs";
 import { voidWorld } from "./void-world.mjs";
 import { roomsWorld } from "./rooms-world.mjs";
@@ -13,6 +14,7 @@ import { hasRelic } from "./relics.mjs";
 
 export function sceneBuilder(id) {
   if (id === "pond") return null;
+  if (id === "greek-underworld" || id === "greek-aether-bank") return riverWorld;
   if (id.startsWith("greek-")) return greekWorld;
   if (id.startsWith("elysium-")) return voidWorld;
   if (/^(hoppycat-|solar-|clearing$)/.test(id)) return archiveWorld;
@@ -26,6 +28,7 @@ export function sceneBuilder(id) {
 export function skyFor(build, night) {
   if (!build) return 0;
   if (build === voidWorld) return 3;
+  if (build === riverWorld) return 2;
   if (build === greekWorld) return night ? 2 : 1;
   return night ? 5 : 4;
 }

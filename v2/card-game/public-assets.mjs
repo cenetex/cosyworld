@@ -33,6 +33,7 @@ const files = [
   "assets/black-pond/ink-cast.json", "black-pond/ink/cast.mjs",
   "black-pond/ink/pond-scene.mjs",
   "black-pond/ink/pond-stage.mjs",
+  "black-pond/ink/river-world.mjs",
   "black-pond/ink/stage-floor.mjs",
   "black-pond/ink/stage-shadows.mjs",
   "black-pond/ink/ornament.mjs",
