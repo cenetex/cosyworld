@@ -303,7 +303,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       if (parent) product(parent, local, world[i]);
       else world[i].set(local);
       const angles = combat?.[nodes[i].name];
-      if (angles) bendJoint(world[i], angles);
+      if (angles && !(wheels && /^(Hips|Thigh|Shin|Foot)/.test(nodes[i].name))) bendJoint(world[i], angles);
       for (const child of nodes[i].children ?? []) visit(child, world[i]);
     }
     for (const root of data.scenes[data.scene ?? 0].nodes) visit(root, rootScale);

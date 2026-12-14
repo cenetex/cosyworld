@@ -43,7 +43,7 @@ function visibleActor(stage, state, id) {
       (item.dataset.item === "lamp" && !actor.lamp))
   )
     return null;
-  return state.company || playable(id) && !actor.lamp ? { ...actor, carrying: !!item } : actor;
+  return state.company || playable(id) ? { ...actor, carrying: actor.lamp || !!item } : actor;
 }
 
 function performanceFor(previous, actor, state, place, now) {

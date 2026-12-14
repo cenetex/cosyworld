@@ -1,8 +1,8 @@
 import cast from "./shared-cast.json" with { type: "json" };
 import { forestHeight, smoothStep as smooth } from "./landscape/surfaces.mjs";
 
-const seats = new Set(cast.avatars.map(a => a.id));
-export const playable = id => seats.has(id);
+const playableIds = new Set(cast.avatars.map(a => a.id));
+export const playable = id => playableIds.has(id);
 
 export function sceneRig(id, company) {
   if (playable(id) || id === "keeper") return id;
@@ -100,10 +100,19 @@ export function groupClose(w, h, floor) {
   return smooth((1.29 - w / (h * floor * 1.16)) / 0.67);
 }
 
-export function mark(id, leg, u, close = 0) {
+export function mark(id, leg, u, close = 0, escort = false) {
   const track = legs[leg][id];
   function lane(t) {
-    const [x, z] = path(track, t);
+    let [x, z] = path(track, t);
+    if (escort) {
+      const bend = (a, b) => Math.sin(Math.PI * Math.max(0, Math.min(1, (t - a) / (b - a))));
+      if (!leg && id === "keeper") {
+        x += .67 * bend(0, .8);
+        z -= .92 * bend(0, .8);
+      }
+      if (leg && id === "keeper") x += .89 * bend(.32, 1);
+      if (leg && id === "moth") z -= 1.06 * bend(.66, 1);
+    }
     const platform = leg ? 1 - smooth(t / 0.18) : smooth((t - 0.73) / 0.25);
     const pond = leg ? 0 : 1 - smooth(t / 0.22);
     const offset = id === "moth" ? 0.19 : id === "keeper" ? -0.19 : 0;
@@ -292,6 +301,27 @@ export function clearRoute(stage) {
   }
 }
 
+function backRow(region, at, rect, floor, close) {
+  const { width, height } = rect;
+  const camera = region.camera(at, width, height, floor);
+  const front = ["vale", "keeper", "moth"].map(id => region.mark(id, at.leg, at.u, close));
+  const project = p => projectFoot(p, camera, width, height, floor);
+  const xs = front.map(p => project(p).left).sort((a,b) => a - b);
+  const depth = .96, c = Math.cos(camera[3]), s = Math.sin(camera[3]);
+  const base = project({ ...front[0], x: front[0].x + depth*s, z: front[0].z - depth*c });
+  xs.unshift(Math.max(0, xs[0] - 1.8 * base.pixels));
+  xs.push(Math.min(width, xs.at(-1) + 1.8 * base.pixels));
+  return () => {
+    let gap = 1;
+    for (let i = 2; i < xs.length; i++)
+      if (xs[i] - xs[i-1] > xs[gap] - xs[gap-1]) gap = i;
+    const mid = (xs[gap] + xs[gap-1]) / 2;
+    xs.splice(gap, 0, mid);
+    const shift = (mid - base.left) / base.pixels;
+    return [depth*s + shift*c, -depth*c + shift*s];
+  };
+}
+
 export function advance(state, trip, camera, floor, t, rect, cast) {
   const { width, height, left, top } = rect;
   const area = cast.getBoundingClientRect();
@@ -341,7 +371,8 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
   }
   const lanes = ["moth", "keeper"].filter(lane => !state.actors.some(a => a.id === lane));
   const traveler = state.traveler ?? "vale";
-  let next = 0;
+  const close = groupClose(width, height, floor);
+  let next = 0, extra;
   for (const { figure, id, pose } of state.actors) {
     if (!sceneRig(id, false)) continue;
     const lead = id === traveler;
@@ -358,16 +389,12 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
     const u = walking
       ? progress(state.region.paths[leg].follow ? t : beat, trip.reverse)
       : at.u;
-    const point = state.region.mark(
-      lane,
-      leg,
-      u,
-      groupClose(width, height, floor),
-    );
+    const point = state.region.mark(lane, leg, u, close, guest);
     if (seat >= lanes.length) {
-      const row = seat - lanes.length;
-      point.x += (row - 1) * .84;
-      point.z -= .96;
+      extra ??= backRow(state.region, at, rect, floor, close);
+      const [dx, dz] = extra();
+      point.x += dx;
+      point.z += dz;
       if (state.region.id === "reflected-shore") point.y = forestHeight(point.x, point.z);
     }
     const target = projectFoot(point, camera, width, height, floor);
@@ -478,7 +505,7 @@ export function trailRoutes(paths) {
       t = (d - a.length) / (b.length - a.length);
     return { x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), z: mix(a.z, b.z, t) };
   };
-  function mark(id, leg, u, close = 0) {
+  function mark(id, leg, u, close = 0, escort = false) {
     const p = position(leg, u);
     const a = position(leg, u - 0.05),
       b = position(leg, u + 0.05);
