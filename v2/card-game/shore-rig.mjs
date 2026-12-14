@@ -205,6 +205,11 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   function morph(weights, camera) {
     const view = camera && portrait.POSITION && portraitView(skin, camera.turn, camera.ray);
     const grip = weights.length - 1;
+    const face = camera?.portraitWeights;
+    if (face && face.length === 9 && grip === 9) {
+      weights = weights.slice();
+      for (let i = 0; i < grip; i++) weights[i] = face[i];
+    }
     const sameHand = lastWeights && lastWeights[grip] === weights[grip];
     const sameFace = lastWeights && view?.yaw === lastView?.yaw && view?.pitch === lastView?.pitch &&
       weights.every((w, i) => i === grip || w === lastWeights[i]);

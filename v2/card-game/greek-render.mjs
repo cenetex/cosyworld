@@ -1,4 +1,5 @@
 import { sculpted, mountFigure } from "./black-pond/ink/stage-figures.mjs";
+import { expressionTrack } from "./live-expression.mjs";
 import { stagePalette } from "./stage-light-view.mjs";
 import { inkStage } from "./black-pond/ink/pond-stage.mjs";
 import { player } from "./black-pond/studio-stage.mjs";
@@ -139,6 +140,7 @@ function createCast(stage, reduced) {
           dt,
           moving,
           speaking,
+          listening: actor.pose === "listen" && !!actor.gazeTargetId,
           palette,
           night: palette.night,
           walk: moving ? slot.time : null,
@@ -175,6 +177,7 @@ function createCast(stage, reduced) {
       player(gl, actor, buffer, inspect),
     );
     const { u, brush } = device;
+    const expressionAt = expressionTrack(actor.id);
     return {
       count: ink.count,
       dispose() {
@@ -190,6 +193,9 @@ function createCast(stage, reduced) {
           moving: s.motion,
           ensemble: true,
           anime: true,
+          reaction: s.motion && !s.moving
+            ? expressionAt(s.time, s.speaking ? "speak" : s.listening ? "listen" : null, s.facing)
+            : null,
           walk: s.walk !== null,
           perform: s.speaking && s.motion,
           lamp: Boolean(s.prop),

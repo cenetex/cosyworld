@@ -76,6 +76,9 @@ function performanceFor(previous, actor, state, place, now) {
     selected,
     rest: actor.rest,
     preview: actor.preview,
+    expression: actor.pose === "speak" ? "speak"
+      : actor.pose !== "listen" ? null
+      : selected ? "focus" : actor.figure.dataset.gaze ? "listen" : null,
     carrying,
     lamp,
     lit,
