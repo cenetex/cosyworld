@@ -21,7 +21,6 @@ it("gives the six Academy stops distinct silhouettes and stable layouts", () => 
     expect(vertices.every((v, i) => v === again.vertices[i]), id).toBe(true);
     expect(strokes.every((v, i) => v === again.strokes[i]), id).toBe(true);
     expect(vertices.some((v, i) => v !== nextRun.vertices[i]), id).toBe(true);
-    // Compare shape independently of the random paving pigments.
     const heights = new Map();
     for (let i = 0; i < vertices.length; i += 7) {
       const [x, y, z] = vertices.subarray(i, i + 3);

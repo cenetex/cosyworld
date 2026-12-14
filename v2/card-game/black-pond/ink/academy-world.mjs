@@ -78,7 +78,6 @@ function porch({ block, stroke, column, frieze, tree, quad }) {
   }
   frieze(0, 4.12, -1.81, 13);
   block(0, 4.48, -1.81, 13, .32, 3.7, shadow);
-  // A shallow hollow in the leading edge where Socrates rests his feet.
   const step = x => [x, .83 - .06 * Math.exp(-((x + .92) ** 2) * 7), -1.84];
   for (let i = 0; i < 36; i++) {
     const a = step(-2.5 + i / 9), b = step(-2.5 + (i + 1) / 9);
@@ -155,7 +154,6 @@ function studio(art, gallery, night) {
   const { block, column, stroke, frieze, quad, turn } = art;
   const plaster = gallery ? "#3d767a" : "#c06342";
   const wood = "#7e4037", pine = "#d18745";
-  // An opening to the garden lets the roof and its shadow read in depth.
   block(-2.79, .65, -4.7, 8.04, 4.64, .34, plaster);
   block(5.11, .65, -4.7, 4.76, 4.64, .34, plaster);
   block(1.98, 3.6, -4.7, 1.51, 1.69, .34, plaster);
@@ -207,7 +205,6 @@ function studio(art, gallery, night) {
         [ochre, cream, teal, shadow].slice(i % 2), 10);
     }
   }
-  // A pleated cloth hangs from the workshop rail beside the garden door.
   block(3.81, 3.29, -4.19, 1.78, .08, .1, bronze);
   const fold = (i, t) => [3.15 + i * .073, 3.32 - t * (1.53 + .13 * Math.sin(i * .34)),
     -4.17 + (i % 2) * .062 + t * .083];
@@ -215,7 +212,6 @@ function studio(art, gallery, night) {
     quad(fold(i, 0), fold(i + 1, 0), fold(i + 1, 1), fold(i, 1), i % 2 ? teal : "#308686");
     for (const t of [.13, .84, .9]) stroke([fold(i, t), fold(i + 1, t)], gold, 2.8);
   }
-  // A small model of the entrance, still under construction.
   block(-1.51, 1.48, -2.91, 1.29, .09, .55, cream);
   for (let j = 0; j < 4; j++) column(-2 + j * .324, 1.57, -2.91, .67, .052);
   block(-1.5, 2.24, -2.91, 1.29, .08, .36, teal);
@@ -230,7 +226,6 @@ export function academyWorld(g, { id, seed, night }) {
       const stone = ["#e9bd91", "#eac19f", "#dfa77d", "#f1c499"][Math.floor(roll() * 4)];
       block((i + (j % 2) * .5) * 1.31, .43, 3 - .76 * j, 1.302, .22, .754, shadow, stone);
     }
-  // The same inlaid border continues from the front steps into the garden and studios.
   const rim = (i, r) => [r * Math.sin(i * Math.PI / 60), .654, -1.08 + r * Math.cos(i * Math.PI / 60)];
   const tile = (i, r) => [r * Math.sin(i * Math.PI / 60), .657, -1.08 + r * Math.cos(i * Math.PI / 60)];
   for (let i = 0; i < 120; i++) {
