@@ -203,6 +203,11 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
   const path = ["#bc804d", "#c48c5d", "#c78e65", "#c88f59", "#cb9967"];
   const floor = cave ? rock : brush || camp ? path : marble;
   const slab = deck ? 0.34 : rural ? 0.91 : 0.72;
+  if (ledge) {
+    block(0, -9, 0, 17.84, 9.46, 6 + slab, "#87564c", "#bd8259", "#785260");
+    for (let i = 0; i < 4; i++)
+      block(0, .15 - .48 * i, 0, 17.84, .23, 6 + slab + .15, i ? "#9d6557" : "#cb936c");
+  }
   for (let j = 0; j < 14; j++) {
     const z = 3 - j * slab;
     if (!road && (sea || hereafter || deck) && z < -2.5) break;

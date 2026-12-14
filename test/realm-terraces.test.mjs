@@ -54,6 +54,17 @@ function collisionProbe({ rooms, batches }, minZ = -20) {
 }
 
 const routes = [...realmPaths.values(), { from: "attic", to: "pond" }].filter(r => terrace(r.from, r.to));
+it("only builds stair treads for rooms on distinct floors", () => {
+  const stairs = [];
+  for (const { from, to } of routes) {
+    const { link } = joinSites(site(from), site(to));
+    if (!link.decks.some(d => d.stepped)) continue;
+    expect(Math.abs(link.rise)).toBeGreaterThan(2);
+    stairs.push(link.form);
+  }
+  expect(stairs.sort()).toEqual(["garret", "spiral", "stair"]);
+});
+
 it.each(routes)("keeps the walk between $from and $to visible and supported", async ({ from, to }) => {
   for (const [a, b] of [[site(from), site(to)], [site(to), site(from)]]) {
     const route = joinSites(a, b);
@@ -104,6 +115,11 @@ it("places each district on consistent streets even when the upper route doubles
   const radio = turns.slice(1).map((s, i) => route(turns[i], s));
   expect(radio.map(r => r.sign)).toEqual([1, -1, 1]);
   expect(radio.map(r => r.link.form)).toEqual(["alley", "bend", "spiral"]);
+  for (const r of radio.slice(0, 2)) expect(r.link.decks.every(d => !d.stepped)).toBe(true);
+  const grade = radio[1].link.decks.map(({ a, b }) => Math.abs(a[1] - b[1]) / Math.hypot(a[0] - b[0], a[2] - b[2]));
+  expect(Math.max(...grade)).toBeLessThan(.34);
+  expect(Math.max(grade[0], grade.at(-1))).toBeLessThan(.03);
+  expect(radio[2].link.decks.some(d => d.stepped)).toBe(true);
   expect(radio.reduce((sum, r) => sum + r.link.rise, 0)).toBeCloseTo(5.4);
   const campus = ["courtyard", "greenhouse", "science-lab", "homeroom", "cafeteria", "courtyard"].map(s => "ruby-high-" + s);
   const loop = campus.slice(1).map((s, i) => route(campus[i], s));

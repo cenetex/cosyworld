@@ -41,3 +41,41 @@ it.each(passes)("gives $from and $to the same ledge and the same two level thres
   expect(Math.min(...ys)).toBeLessThan(-5);
   expect(Math.max(...ys)).toBeGreaterThan(7);
 });
+
+it("reserves the longest grades for hilltops and bends the paths at different points", () => {
+  const peaks = new Set();
+  for (const { from, to } of passes) {
+    const pass = atticaLink(from, to);
+    expect(pass.halfSpan * 2).toBeLessThan(10);
+    if (!pass.rise) continue;
+    const { ends } = cliffWalk(pass, 0, 0, 0);
+    const crest = Math.max(...ends.map(p => p[2]));
+    peaks.add(ends.findIndex(p => p[2] === crest));
+  }
+  expect(peaks.size).toBeGreaterThan(5);
+  expect(atticaLink("greek-athens", "greek-acropolis").rise).toBeGreaterThan(1);
+});
+
+it.each([
+  ["north-gate", "assembly"], ["road-athens-piraeus", "city-road-fork"],
+  ["road-athens-eleusis", "athens"], ["wine-press", "acharnae"],
+])("keeps the short street from %s to %s level from threshold to threshold", (a, b) => {
+  const pass = atticaLink("greek-" + a, "greek-" + b);
+  const { ends } = cliffWalk(pass, 0, 2, 0);
+  expect(pass.halfSpan * 2).toBeLessThan(5);
+  expect(ends.every(p => p[1] === 2)).toBe(true);
+  const tiles = [];
+  buildTerrain(kit => buildAttica({
+    ...kit,
+    box(color, center, size) {
+      expect(size.every(n => n > 0)).toBe(true);
+      if (size[1] === .036) tiles.push({ center, size });
+      kit.box(color, center, size);
+    },
+  }, { ...pass, ...cliffWalk(pass, 0, 2, 0) }, true));
+  for (const row of [0, .6]) {
+    const paving = tiles.filter(t => t.center[2] === row);
+    const span = paving.reduce((n, t) => n + t.size[0] + .012, 0);
+    expect(span).toBeCloseTo(2 * pass.halfSpan);
+  }
+});

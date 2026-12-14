@@ -261,8 +261,8 @@ function mountainside(kit, { x, y, z, index }) {
   ];
   const slices = columns.map(([u, h, d], i) => {
     const flank = Math.min(1, Math.abs(u) / link.halfSpan);
-    const lip = d + [.71, .43, .16][index] + .41 * rock(i);
-    const ledge = h - [1.39, 1.08, 1.64][index] - .29 * rock(i, 2) - .59 * (1 - flank);
+    const lip = d + [.71, 1.35, .16][index] + .41 * rock(i);
+    const ledge = h - [1.39, .88, 1.64][index] - .29 * rock(i, 2) - .59 * (1 - flank);
     const point = (v, depth) => [x + u, y + v, z + depth];
     const wall = profile.map(([drop, reach], k) => point(
       ledge - drop + .054 * (rock(i, k) - .5),

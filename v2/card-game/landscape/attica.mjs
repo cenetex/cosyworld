@@ -12,15 +12,18 @@ function ridge(...places) {
   }
 }
 
-ridge(["piraeus", 0, 0], ["road-athens-piraeus", 1.41, -1], ["city-road-fork", 3.07, -2.3]);
-ridge(["road-saronic", 1.16, 1.4], ["piraeus", 0, 0]);
-ridge(["north-gate", 3.22, -2.6], ["road-athens-marathon", 2.13, -1], ["marathon", 0.39, 0]);
-ridge(["north-gate", 3.22, -2.6], ["assembly", 4.7, -3.8]);
-ridge(["athens", 3.07, -2.3], ["acropolis", 5.4, -3.6], ["areopagus", 4.04, -2.12]);
-ridge(["festival", 3.58, -2.67], ["acropolis", 5.4, -3.6]);
-ridge(["road-cithaeron-eleusis", 4.16, -4], ["eleusis", 2.28, -2.5], ["road-athens-eleusis", 1.49, -1.2], ["athens", 3.07, -2.3]);
-ridge(["eleusis", 2.28, -2.5], ["eleusis-lower-precinct", 0.7, -1.1], ["attic-farm", 1.78, 0.25], ["colonus", 3.25, -0.48], ["road-isthmian-grove", 2.11, -1.83]);
-ridge(["attic-farm", 1.78, 0.25], ["wine-press", 2.86, 1.59], ["acharnae", 1.76, 0.09], ["bird-wilderness", 3.43, -1.55]);
+const athens = ["athens", 0.86, -2.3], gate = ["north-gate", 0.86, -2.6];
+const acropolis = ["acropolis", 2.27, -3.6], eleusis = ["eleusis", 1.43, -2.5];
+const farm = ["attic-farm", 0.71, 0.25], port = ["piraeus", 0, 0];
+ridge(port, ["road-athens-piraeus", 0.86, -1], ["city-road-fork", 0.86, -2.3]);
+ridge(["road-saronic", 0.47, 1.4], port);
+ridge(gate, ["road-athens-marathon", 0.66, -1], ["marathon", 0, 0]);
+ridge(gate, ["assembly", 0.86, -3.8]);
+ridge(athens, acropolis, ["areopagus", 1.74, -2.12]);
+ridge(["festival", 1.18, -2.67], acropolis);
+ridge(["road-cithaeron-eleusis", 2.65, -4], eleusis, ["road-athens-eleusis", 0.86, -1.2], athens);
+ridge(eleusis, ["eleusis-lower-precinct", 0.51, -1.1], farm, ["colonus", 1.37, -0.48], ["road-isthmian-grove", 1.03, -1.83]);
+ridge(farm, ["wine-press", 0.48, 1.59], ["acharnae", 0.48, 0.09], ["bird-wilderness", 1.32, -1.55]);
 
 export function atticaLink(a, b) {
   if (!a.startsWith("greek-") || !b.startsWith("greek-")) return;
@@ -28,7 +31,7 @@ export function atticaLink(a, b) {
   const key = sign > 0 ? a + "/" + b : b + "/" + a;
   const cut = cuts.get(key);
   if (!cut) return;
-  const halfSpan = 4.84 + Math.abs(cut.rise) * 0.91;
+  const halfSpan = cut.rise ? 2.95 + Math.abs(cut.rise) * 1.35 : 2.45;
   return {
     form: "cliff", key, sign, halfSpan, width: 2 * halfSpan + 10.3,
     rise: cut.rise * sign, depth: cut.depth * sign,
@@ -39,13 +42,16 @@ export function cliffWalk(link, center, y, z) {
   const { halfSpan, sign, key } = link;
   const random = samples(0, key)("shelf");
   const rise = sign * link.rise, depth = sign * link.depth;
-  const bends = random(0) > 0.5 ? 1 : -1;
+  const bow = 1.57 + random(0) * (rise ? 0.66 : 0.21);
+  const bend = (random(1) - 0.5) * (rise ? 2.12 : 0.82);
+  const grade = (random(2) - 0.5) * 0.56;
   const ends = [], decks = [];
   for (let i = 0; i <= 40; i++) {
     const t = i / 40, u = smoothStep(t), angle = t * Math.PI;
     const bulge = Math.sin(angle) ** 2;
-    const sweep = 1.87 + bends * 1.27 * Math.sin(2 * angle);
-    const b = [center + halfSpan * (2 * t - 1), y + (u - 0.5) * rise, z + (u - 0.5) * depth + bulge * sweep];
+    const sweep = bow + bend * Math.sin(2 * angle);
+    const climb = smoothStep(t + grade * t * (1 - t));
+    const b = [center + halfSpan * (2 * t - 1), y + (climb - 0.5) * rise, z + (u - 0.5) * depth + bulge * sweep];
     if (i) decks.push({ a: ends.at(-1), b, stepped: false });
     ends.push(b);
   }
@@ -56,17 +62,18 @@ const limestone = ["#89636a", "#b47f6a", "#c99675", "#d6a380", "#e0ba91", "#a66f
 
 function crag({ quad }, link, random) {
   const crest = random(2) * 5;
+  const frequency = 0.21 + random(13) * 0.21;
   const cuts = link.ends.map(([x, y, z], i) => {
     const trim = smoothStep(Math.min(i, link.decks.length - i) / 8);
-    const crown = 1.01 + trim * 5.23 + 0.86 * Math.sin(crest + i * 0.37) * trim + 0.47 * random(i);
+    const crown = 1.01 + trim * 5.23 + 0.86 * Math.sin(crest + i * frequency) * trim + 0.47 * random(i);
     const ledge = 1.42 + 0.14 * Math.sin(i * 0.44) + 0.1 * random(i);
     const front = ledge + 2.05 * smoothStep(1 - Math.min(i, link.decks.length - i) / 7);
     const cut = [[x, y, z - ledge]];
     for (let j = 1; j <= 9; j++) {
       const t = j / 9;
-      const h = crown * t + trim * (0.17 * Math.sin(i * 0.37 + t) + 0.16 * random(i, j));
-      const facet = 0.46 * Math.sin(i * 0.57 + t) + 0.18 * random(i, j + 30);
-      cut.push([x + 0.22 * Math.sin(j * 0.6 + i * 0.38), y + h, z - 2.03 - t * 1.38 + facet]);
+      const h = crown * t + trim * (0.17 * Math.sin(i * frequency + t) + 0.16 * random(i, j));
+      const facet = 0.46 * Math.sin(i * (frequency + 0.2) + t) + 0.18 * random(i, j + 30);
+      cut.push([x + 0.13 * Math.sin(j * 0.6 + i * 0.38), y + h, z - 2.03 - t * 1.38 + facet]);
     }
     return { cut, front, lip: [x, y, z + front] };
   });
@@ -108,14 +115,85 @@ function scrub({ quad }, x, y, z, roll, n) {
   }
 }
 
+function street({ box, cylinder, quad }, { center: x, y, z, halfSpan: r, key }) {
+  const stoa = key.includes("assembly"), gateway = key.includes("city-road-fork");
+  const vineyard = key.includes("wine-press");
+  const plaster = vineyard ? "#df965e" : gateway ? "#c99575" : "#e6bb87";
+  const trim = stoa ? "#275666" : vineyard ? "#91453e" : "#845255";
+  const tile = ["#d9ac7e", "#e0b685", "#cda37c", "#d7a77a"];
+  const width = r * 2;
+  const block = (color, u, h, d, w, height, depth) =>
+    box(color, [x + u, y + h + height / 2, z + d], [w, height, depth]);
+  block("#966851", 0, -9, 0, width, 8.98, 8.4);
+  for (let row = -5; row <= 6; row++) {
+    const stride = width / 6, shift = row % 2 ? stride / 2 : 0;
+    for (let i = 0; i * stride - shift < width; i++) {
+      const a = Math.max(-r, -r + i * stride - shift);
+      const b = Math.min(r, -r + (i + 1) * stride - shift);
+      block(tile[(i + 2 * row + 12) % 4], (a + b) / 2, -0.036, 0.6 * row, b - a - 0.012, 0.036, 0.589);
+    }
+  }
+
+  const top = gateway ? 5.24 : 3.72;
+  for (const side of [-1, 1]) {
+    const u = side * (r + 0.88) / 2;
+    block(plaster, u, 0, -2.51, r - 0.88, top, 1.92);
+    block(trim, u, 0, -1.55, r - 0.88, 0.69, 0.1);
+    block("#f3d091", u, 0.69, -1.55, r - 0.88, 0.068, 0.14);
+    if (!gateway) {
+      block("#623940", u, 1.55, -1.54, 0.63, 0.84, 0.12);
+      for (const s of [-1, 1]) block(trim, u + 0.47 * s, 1.55, -1.49, 0.3, 0.84, 0.09);
+      block("#e6bf8c", u, 1.44, -1.46, 0.87, 0.11, 0.22);
+    }
+  }
+  if (gateway) {
+    block("#b48068", 0, -0.18, -5.23, width, 0.18, 2.1);
+    for (const side of [-1, 1]) block("#96685c", side * 1.46, 0, -4.88, 0.81, 2.79, 2.82);
+  } else block("#70404a", 0, 0, -3.63, width, 2.79, 0.32);
+  block(plaster, 0, 2.79, -2.51, 1.76, top - 2.79, 1.92);
+  block(trim, 0, 2.67, -1.51, 2.26, 0.18, 0.33);
+  block("#cc8863", 0, top, -2.52, width, 0.17, 2.44);
+  if (gateway) {
+    for (const side of [-1, 1]) {
+      block("#dbaa77", 1.03 * side, 0, -1.27, 0.52, 2.81, 0.63);
+      block("#f3d091", 1.03 * side, 2.68, -1.27, 0.69, 0.18, 0.88);
+      block("#995347", 1.03 * side, 3.27, -1.45, 0.63, 1.68, 0.09);
+    }
+    block("#724555", 0, 2.86, -1.18, 3.14, 0.26, 0.88);
+    block("#ecbc84", 0, 3.12, -1.18, 3.33, 0.11, 1.02);
+    return;
+  }
+
+  const tower = vineyard ? 1 : -1;
+  for (const side of [-1, 1]) block(trim, tower * 1.2 + side * 0.41, top + 0.52, -1.96, 0.31, 0.6, 0.04);
+  block(plaster, tower * 1.2, top, -3.02, 2.16, 1.59, 2.11);
+  block("#a84d39", tower * 1.2, top + 1.59, -3.02, 2.39, 0.17, 2.35);
+  const front = stoa ? -1.01 : -1.17;
+  for (const u of stoa ? [-1.76, -0.93, 0.93, 1.76] : [-0.97, 0.97]) {
+    block("#af7660", u, 0, front, 0.51, 0.18, 0.51);
+    cylinder("#efc798", [x + u, y + 0.18, z + front], 2.46, 0.196, 0.146);
+    cylinder("#d0966f", [x + u, y + 2.64, z + front], 0.12, 0.155, 0.268);
+    block("#f7d29c", u, 2.76, front, 0.49, 0.13, 0.49);
+  }
+  block(trim, 0, 2.89, front, width, 0.23, 0.42);
+  block("#f2c282", 0, 3.12, front, width, 0.08, 0.56);
+  const eave = (u, h, d) => [x + u, y + h, z + d];
+  for (let i = 0; i < 20; i++) {
+    const a = (i / 10 - 1) * r, b = a + r / 10;
+    quad(i % 2 ? "#b55d43" : "#aa4e3b", [eave(a, 3.74, -1.52), eave(b, 3.74, -1.52),
+      eave(b, 3.18, front + 0.39), eave(a, 3.18, front + 0.39)]);
+  }
+}
+
 export function buildAttica(kit, link, night) {
+  if (link.rise === 0) return street(kit, link);
   const { rock, quad, cylinder, box } = kit;
   const random = samples(0, link.key);
   const roll = random("rubble"), thyme = random("thyme");
   const cuts = crag(kit, link, random("faults"));
   for (const [i, [x, y, z]] of link.ends.entries()) {
     const { cut, front } = cuts[i];
-    if (roll(i, 8) > 0.35) {
+    if (roll(i, 8) > 0.67) {
       const h = 0.47 + roll(i) * 1.25, d = 0.57 + roll(i, 4) * 0.42;
       rock(limestone[i % 6], [x, y + h * 0.4, z - 1.79], [0.81, h, d], undefined, 1, roll(i));
     }
@@ -123,11 +201,11 @@ export function buildAttica(kit, link, night) {
     const foot = (j, side) => [x, y, z + side * (0.82 + 0.33 * roll(i, j))];
     for (const side of [-1, 1]) {
       const [u, v, w] = foot(side, side);
-      if (roll(i, side) > 0.46) scrub(kit, u, v, w, thyme, i * side);
-      if (roll(i, 3 * side) > 0.44)
+      if (roll(i, side) > 0.69) scrub(kit, u, v, w, thyme, i * side);
+      if (roll(i, 3 * side) > 0.71)
         rock("#c59a71", [u, v + 0.041, w], [0.22, 0.17, 0.23], undefined, 0.91, i);
     }
-    for (let k = 0; k < 6; k++) {
+    for (let k = 0; k < 3; k++) {
       const u = roll(i, 12 + k), v = roll(i, 21 + k), w = z - 0.87 + v * 1.74;
       const d = u * 0.136, h = y + 0.008;
       quad(k % 2 ? "#eec68a" : "#bd885e", [[x, h, w], [x + d, h, w + 0.014], [x + d, h, w], [x, h, w - 0.02]]);
@@ -142,20 +220,15 @@ export function buildAttica(kit, link, night) {
       rock("#89635d", [x, y - 1.32, w], [1.17, 1.37, 0.96], undefined, 1.05, i);
       if (roll(i, 70) > 0.48) scrub(kit, x, y - 0.71, w, thyme, i * 12);
     }
-    if (i === 3 || i === 37) {
+    if ((i === 3 || i === 37) && roll(i, 34) > 0.39) {
       const h = 2.46 + roll(i) * 2.09, w = z - 1.57;
       cylinder("#553d37", [x, y - 0.06, w], h * 0.49, 0.09, 0.053);
       for (let j = 0; j < 4; j++)
         cylinder(["#254640", "#355746", "#4a683d", "#667841"][j], [x, y + h * (0.18 + j * 0.156), w],
           h * 0.36, 0.35 - j * 0.049, 0.03, undefined, 1, 8);
     }
-    if (i % 12 === 4) {
-      const w = z + front - 0.22;
-      cylinder("#915f53", [x, y - 0.09, w], 0.37, 0.16, 0.102);
-      cylinder("#ffe0a0", [x, y + 0.28, w], 0.05, 0.117, 0.132, undefined, night ? 1.7 : 1);
-    }
   }
-  if (/acropolis|athens|eleusis/.test(link.key)) {
+  if (/festival|eleusis-lower-precinct\/greek-attic-farm/.test(link.key)) {
     const [x, y, z] = link.ends[11 + Math.floor(roll(40) * 17)];
     const w = z - 1.26;
     box("#8a5844", [x, y + 0.5, w - 0.17], [0.84, 1.2, 0.49]);
