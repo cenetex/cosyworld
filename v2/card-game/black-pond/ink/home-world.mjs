@@ -11,7 +11,7 @@ const bronze = ["#865034", "#ca7839", "#e29543", "#eeae60", "#ae5829", "#623739"
 const steel = ["#314257", "#455676", "#788492", "#263245"];
 const arc = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
 
-export function homeWorld(g, { id, seed, painting = "", night }) {
+export function homeWorld(g, { id, seed, painting = "", night, doors }) {
   const { block, stroke, quad, triangle, turn, roll, stone, tree } = atelier(g, samples(seed, id)("home"));
   const attic = id === "attic",
     cottage = id === "forest-cottage",
@@ -19,8 +19,7 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
   const station = id === "station",
     rear = id === "behind-station",
     belfry = id === "belfry";
-  const open = painting.includes("staff-open"),
-    lit = painting.includes("attic-lit");
+  const lit = painting.includes("attic-lit");
   const indoor = cottage || attic;
   const plank = (x, y, z, w, h, d) => block(x, y, z, w, h, d, board[Math.floor(5 * roll())], brass, edge, 1);
   const bright = (x, y, z, w, h, d, c) => block(x, y, z, w, h, d, c, c, c, 4);
@@ -352,70 +351,57 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
         );
       }
     }
-    const door = open ? "#c57f41" : "#226480";
-    block(x, 0.64, -2.54, 2.14, 1.99, 0.32, door, door, door, open ? 4 : 0);
-    if (open) {
-      quad(
-        [x - 1, 0.661, -2.37],
-        [x + 0.87, 0.661, -2.37],
-        [x + 0.18, 0.661, 0.8],
-        [x - 2.29, 0.661, 0.8],
-        "#f3ad55",
-        6,
-      );
-      for (let i = 0; i < 4; i++) {
-        const a = -1 + i * 0.16;
-        quad(
-          [x + a, 0.65, -2.31 + i * 0.19],
-          [x + a + 0.16, 0.65, -2.12 + i * 0.19],
-          [x + a + 0.16, 2.66, -2.12 + i * 0.19],
-          [x + a, 2.66, -2.31 + i * 0.19],
-          steel[0],
-        );
+    function entrance(center, side, open) {
+      const parlour = side < 0;
+      const paint = parlour ? board : ["#315654", "#466664", "#2c504c"];
+      const point = (u, y, trim = 0) => [
+        center + side * (0.77 - u * (open ? 0.436 : 1.54) - (open ? trim : 0)),
+        y, -2.29 + (open ? 1.477 * u : trim),
+      ];
+      for (const sign of [-1, 1]) plank(center + sign * 0.86, 0.64, -2.54, 0.18, 2.11, 0.46);
+      block(center, 2.66, -2.55, 1.86, 0.13, 0.47, edge, brass);
+      if (parlour) {
+        fan(center, 2.79, -2.43, 0.81, 0.55);
+        const pane = t => [center + 0.8 * Math.cos(t), 2.79 + 0.55 * Math.sin(t), -2.54];
+        for (let i = 0; i < 24; i++)
+          triangle([center, 2.79, -2.54], pane(Math.PI * i / 24), pane(Math.PI * (i + 1) / 24), brass, 4);
+      } else {
+        for (let i = -1; i <= 1; i++) bright(center + i * 0.5, 2.79, -2.53, 0.45, 0.41, 0.09, "#ffc165");
+        block(center, 3.21, -2.56, 1.85, 0.14, 0.43, edge, brass);
       }
-      block(x - 0.42, 1.48, -1.56, 0.118, 0.131, 0.15, brass, gold);
-    } else {
-      for (const d of [-1, 1]) {
-        block(x + d * 0.88, 0.84, -2.342, 0.069, 1.52, 0.047, steel[0]);
-        for (const y of [1.04, 1.85]) block(x + d * 0.86, y, -2.316, 0.38, 0.078, 0.064, brass);
+      if (open) {
+        g.light(center, 1.52, -2.17, 1.06);
+        bright(center, 0.65, -2.73, 1.54, 2.01, 0.04, parlour ? "#ab6435" : "#647876");
+        if (parlour) {
+          for (const y of [1.06, 1.56, 2.06]) {
+            plank(center, y, -2.61, 1.54, 0.08, 0.18);
+            for (let i = 0; i < 6; i++)
+              block(center - 0.59 + i * 0.22, y + 0.08, -2.64, 0.18, 0.32, 0.11, bronze[i], gold);
+          }
+        } else {
+          block(center, 0.65, -2.62, 1.53, 0.72, 0.17, "#297679", gold);
+          block(center + 0.42, 0.65, -2.54, 0.57, 1.77, 0.22, "#dbb575", gold);
+          block(center + 0.24, 1.53, -2.4, 0.05, 0.31, 0.06, steel[0]);
+        }
+        quad([center - 0.74, 0.661, -2.65], [center + 0.74, 0.661, -2.65],
+          [center + 0.94, 0.661, 0.4], [center - 0.94, 0.661, 0.4], "#edaa52", 6);
       }
-      block(x + 0.67, 1.56, -2.292, 0.129, 0.136, 0.152, brass, gold);
+      for (let i = 0; i < 6; i++) {
+        const l = i / 6, r = (i + 1) / 6;
+        quad(point(l, 0.65), point(r, 0.65), point(r, 2.66), point(l, 2.66), paint[i % paint.length], 1);
+        stroke([point(l, 0.68, 0.004), point(l, 2.64, 0.004)], edge, 1.7);
+      }
+      for (const y of [0.85, 1.45, 2.48])
+        quad(point(0, y, 0.01), point(1, y, 0.01), point(1, y+0.1, 0.01), point(0, y+0.1, 0.01), paint[2]);
+      if (parlour) {
+        for (const u of [0.42, 0.58]) bright(...point(u, 2.13, 0.03), 0.063, 0.087, 0.06, gold);
+        stroke(arc(20, t => point(0.35 + t*0.3, 2.04 - 0.12*Math.sin(Math.PI*t), 0.03)), gold, 4);
+      }
+      block(...point(0.89, 1.51, 0.06), 0.117, 0.117, 0.112, brass, gold);
     }
-    const rim = (t, r) => [x + Math.cos(Math.PI * t) * r, 2.63 + Math.sin(Math.PI * t) * r, -2.38];
-    for (let j = 0; j < 24; j++) {
-      triangle([x, 2.62, -2.38], rim(j / 24, 1.07), rim((j + 1) / 24, 1.07), door, open ? 4 : 0);
-      quad(
-        rim(j / 24, 1.07),
-        rim((j + 1) / 24, 1.07),
-        rim((j + 1) / 24, 1.26),
-        rim(j / 24, 1.26),
-        bronze[j % 6],
-      );
-    }
-    for (const s of [-1, 1]) {
-      plank(x + s * 1.15, 0.65, -2.52, 0.19, 2, 0.32);
-      bright(x + s * 0.23, 2.61, -2.35, 0.079, 0.137, 0.075, "#65eafa");
-    }
-    stroke(
-      arc(20, (t) => [x + (t - 0.5) * 0.83, 2.34 - 0.21 * Math.sin(Math.PI * t), -2.34]),
-      "#68e5ff",
-      6,
-    );
-    block(-1.36, 1.87, -2.32, 0.45, 0.51, 0.22, brass, gold);
-    stroke(
-      arc(24, (t) => [-1.36 + 0.15 * Math.cos(t * Math.PI), 2.37 + 0.246 * Math.sin(t * Math.PI), -2.31]),
-      gold,
-      6.7,
-    );
-    stroke(
-      [
-        [-1.61, 1.87, -2.39],
-        [-1.94, 4.15, -2.39],
-      ],
-      ink,
-      3,
-    );
-    lantern(2.78, 2.65, -2.33);
+    entrance(x - 1, -1, doors?.parlour);
+    entrance(x + 1, 1, doors?.kitchen ?? painting.includes("staff-open"));
+    lantern(x, 2.65, -2.21);
   }
   if (attic) {
     g.model(lookingGlass(), [-5.23, 0.41, -1.86], 1.08);
