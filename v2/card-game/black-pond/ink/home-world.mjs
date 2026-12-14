@@ -69,6 +69,40 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
       8,
     );
   }
+  function rib(a, b, radius, color, tag = 0) {
+    const [x, y, z] = a, [u, v, w] = b;
+    const scale = radius / Math.hypot(u - x, v - y);
+    const dx = (v - y) * scale, dy = (x - u) * scale;
+    quad([x-dx,y-dy,z], [x+dx,y+dy,z], [u+dx,v+dy,w], [u-dx,v-dy,w], color, tag);
+  }
+  function fan(x, y, z, w, h) {
+    const at = (t, r = 1, d = 0) => [x+w*r*Math.cos(Math.PI*t), y+h*r*Math.sin(Math.PI*t), z+d];
+    for(let i=0;i<36;i++){
+      const a=i/36,b=(i+1)/36;
+      quad(at(a),at(b),at(b,1.13),at(a,1.13),edge);
+      quad(at(a),at(b),at(b,1,-.24),at(a,1,-.24),brass);
+      if(i%4===0)rib(at(a,.07),at(a),.026,edge);
+    }
+    for (const r of [.39,1.07])stroke(arc(36,t=>at(t,r,.01)),gold,2.1);
+    plank(x,y-.072,z,2.16*w,.114,.26);
+  }
+  function platformClock(){
+    const x=.71, y=3.57, z=-3.21;
+    const tick=(a,r,d=0)=>[x+Math.sin(a)*r,y+Math.cos(a)*r,z+d];
+    fan(1.41,4.16,-3.42,1.91,1.24);
+    block(x,4,z-.09,.079,.42,.083,ink);
+    for(let i=0;i<60;i++){
+      const a=i*Math.PI/30,b=(i+1)*Math.PI/30;
+      quad(tick(a,.48),tick(b,.48),tick(b,.48,-.26),tick(a,.48,-.26),bronze[i%6]);
+      quad(tick(a,.48),tick(b,.48),tick(b,.412),tick(a,.412),edge);
+      triangle([x,y,z-.012],tick(a,.415,-.012),tick(b,.415,-.012),gold,6);
+      if(i%5===0)rib(tick(a,.326),tick(a,.397),.014,ink,6);
+      else stroke([tick(a,.372),tick(a,.398)],edge,1.28);
+    }
+    rib(tick(0,0,.02),tick(-1.14,.213,.02),.021,ink,6);
+    rib(tick(0,0,.022),tick(.34,.31,.022),.013,ink,6);
+    stroke(arc(48,t=>tick(2*Math.PI*t,.456,.01)),brass,2.4);
+  }
   function window(x, y, z, w, h) {
     block(x, y, z, w, h, 0.11, "#456b80");
     for (let j = 0; j <= 4; j++) plank(x + w * (j / 4 - 0.5), y, z + 0.12, 0.082, h, 0.18);
@@ -132,6 +166,33 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
     }
   }
   if (station) {
+    platformClock();
+    for(const d of [-1,1]){
+      const x=1.38+d*1.28;
+      for(let i=0;i<12;i++){
+        const z=-5.8-i*1.45;
+        block(x,.36,z,.076,.42,.076,steel[1]);
+        if(i%3===0){
+          block(x+d*.39,.36,z,.11,3.84,.11,ink);
+          block(x+d*.39,3.72,z,.93,.088,.1,steel[0]);
+          stroke(arc(16,t=>[x+d*.53,3.83-.45*Math.sin(Math.PI*t),z-4.35*t]),ink,2.05);
+          bright(x+d*.39,3.48,z,.16,.24,.16,gold);
+        }
+      }
+    }
+    for(let i=0;i<11;i++){
+      const x=-3.28-.28*i, y=.65+.297*i;
+      plank(x,y,-2.98,.35,.17,1.41);
+      block(x,y+.13,-2.32,.052,1.07,.052,edge);
+    }
+    rib([-3.28,1.84,-2.32],[-6.1,4.83,-2.32],.062,edge);
+    for(let j=0;j<4;j++)plank(-2.86,1.16+j*.134,-2.17,3.15,.115,.081);
+    for(const x of [-4,-1.72])plank(x,.8,-2.21,.14,.91,.13);
+    for(let j=0;j<12;j++){
+      const x=-3.38+j*.246;
+      stroke([[x,1.08,-2.13],[x,1.096,-1.57]],gold,1.1);
+    }
+    for(let i=0;i<28;i++)block(1.41+(i-14)*.364,.652,-4.14,.281,.015,.077,brass);
     plank(-2.86, 0.91, -1.86, 3.17, 0.17, 0.77);
     for (const x of [-4, -1.72]) plank(x, 0.65, -1.86, 0.17, 0.37, 0.47);
     block(-2.45, 1.48, -3.74, 2.69, 2.25, 0.21, ink);
@@ -436,3 +497,4 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
   }
   if (!indoor && night && !station && !rear) lantern(1.93, 2.51, -2.89);
 }
+
