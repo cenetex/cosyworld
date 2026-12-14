@@ -101,7 +101,9 @@ void main(){
   vec3 c=swatch.rgb*pigment.rgb;
   if(mat>=8 && mat<=24)c=thebanSurface(mat,n,c,q,max(.0001,size));
   else if(mat!=5 || paintedSky<.5)c*=sunlight;
-  if(size<.11 && (mat==0 || (mat>=8 && mat!=20)))c=brushwork(c,n,q,size,mat);
+  // Snowfields keep a quiet surface: dabs and sun patches read as smears on white.
+  float snow=mat==0?smoothstep(.5,.62,min(pigment.r,min(pigment.g,pigment.b)))*smoothstep(-.02,.06,pigment.b-pigment.r):0.;
+  if(size<.11 && (mat==0 || (mat>=8 && mat!=20)))c=mix(brushwork(c,n,q,size,mat),c,.75*snow);
   if(mat==27){
     vec2 line=abs(st-vec2(.5));
     float wear=noise(vec2(st.y*6.,st.x*2.)+floor((p.x+p.z)*.4));
@@ -180,7 +182,7 @@ void main(){
     float grain=noise(p.xz*vec2(7.8,14.));
     float cloud=noise(p.xz*1.4)+.63*noise(p.xz*3.5);
     float sun=smoothstep(.62,1.,cloud+.29*(grain-.5));
-    c*=mix(vec3(.78,.81,.91),vec3(1.13,1.08,1.),sun);
+    c*=mix(vec3(1.),mix(vec3(.78,.81,.91),vec3(1.13,1.08,1.),sun),1.-.7*snow);
     float grit=(1.-smoothstep(.013,.044,size))*smoothstep(.73,.88,grain);
     c+=grit*(.044+.093*c)*vec3(1.,.83,.54);
   }

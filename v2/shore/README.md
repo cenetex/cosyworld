@@ -274,7 +274,7 @@ npm run v2:card:assets:check
 
 The builder checks both Sokol headers against a pinned revision and SHA-256
 hashes. Set `SOKOL_DIR` to a matching header directory to build offline.
-The committed artifacts were built with emcc 7.0.0-git. Other compiler
+The committed artifacts were built with emcc 7.0.5. Other compiler
 builds can produce different bytes. The smoke scripts use Playwright Chromium.
 
 The browser check hides each traveler in turn and reads the shared canvas
