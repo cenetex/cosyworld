@@ -132,7 +132,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
   vec3 bounce=mix(vec3(.93,.51,.32),vec3(.22,.77,1.),dusk);
   float facing=abs(N.z);
   float ndl=dot(N,sun)+.08*fleck.x+.14*fleck.y;
-  float planeLight=smoothstep(-.15,-.04,ndl);
+  float planeLight=smoothstep(-.27,.09,ndl);
   float edge=1.-smoothstep(.06,.3,facing);
   float rake=smoothstep(.49,.79,ndl)*(1.-smoothstep(.025,.48,facing));
   float dry=.038*fleck.x+.086*fleck.y;
@@ -190,12 +190,12 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
                (1.-smoothstep(.08,.32,abs(albedo.r-albedo.b)));
     vec3 silk=mix(vec3(.81,.78,.88),vec3(.54,.77,1.),dusk);
     float crest=smoothstep(.66,.85,ndl+.09*fleck.x);
-    float fold=smoothstep(-.28,.06,ndl);
+    float fold=smoothstep(-.39,.25,ndl);
     float sheen=smoothstep(.2,.58,1.-facing)*smoothstep(.19,.56,ndl);
     vec3 dye=mix(albedo,albedo*vec3(.78,.91,1.33),dark);
     vec3 shadow=mix(vec3(.48,.38,.56),vec3(.33,.36,.65),dusk);
     c=dye*mix(shadow,key,.72*fold+.28*max(0.,ndl));
-    c+=silk*(.105*crest+.17*sheen)*(.77+.23*fleck.y);
+    c+=silk*(.065*crest+.072*sheen)*(.83+.17*fleck.y);
     c+=vec3(.08,.12,.21)*(1.-fold)*smoothstep(.34,.75,N.x);
     if(quality>0 && fibers.w<-.95 && abs(mark.y)<4.){
       float v=abs(mark.y);
@@ -211,7 +211,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
       vec3 thread=mix(metal,vec3(1.,.93,.73),crest);
       c=mix(c,thread*(.57+.43*fold),gold*.72);
     }
-    dry*=.77;
+    dry*=.5;
   }else if(part==0){
     float jaw=smoothstep(-13.65,-13.15,paper.y+.43*abs(paper.x)-.6*paper.z);
     float neck=smoothstep(-34.,-27.,paper.y)*(1.-smoothstep(-4.,0.,paper.y))*
@@ -225,6 +225,6 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
   }
   c+=honey*falloff*(.08+.20*max(dot(N,L),0.))*albedo;
   c*=mix(vec3(1.),vec3(.52,.40,.57),edge);
-  return c+bounce*(.31*rake)+dry;
+  return c+bounce*(.24*rake)+dry;
 }
 `;

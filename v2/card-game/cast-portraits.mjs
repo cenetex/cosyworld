@@ -16,9 +16,9 @@ export function shareModel(figure, role, bytes) {
 }
 
 export function portraitPose(role, asleep) {
-  const turn = asleep ? -.12 : playable(role) ? .51 :
-    role === "fate-death" ? -1.49 : role === "greek-rhapsode" ? -1.21 :
-    role === "fate-blind" ? -.94 : -.09;
+  const turn = asleep ? -.12 : playable(role) ? .42 :
+    role === "fate-death" ? -1.6 : role === "greek-rhapsode" ? -1.38 :
+    role === "fate-blind" ? -1.17 : -.09;
   return {
     name: asleep ? "Sleep" : "Ground Idle", time: 0, now: 0, reduced: true,
     framing: "portrait", turn, lamp: false, lit: false, night: false,
