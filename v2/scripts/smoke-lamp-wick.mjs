@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
+import sharp from "sharp";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
@@ -83,8 +84,14 @@ async function checkLamp(page, width, height) {
     return last;
   });
   console.log(width, result);
-  await page.screenshot({ path: resolve(output, "pond-" + width + ".png") });
+  const screenshot = await page.screenshot({ path: resolve(output, "pond-" + width + ".png") });
   assert(result?.maxError < 3, "Floor light must follow the projected wick");
+  const { channels } = await sharp(screenshot)
+    .extract({ left: Math.round(result.x) - 5, top: Math.round(result.y) - 9, width: 10, height: 10 })
+    .raw().toBuffer({ resolveWithObject: true })
+    .then(({ data, info }) => sharp(data, { raw: info }).stats());
+  assert(channels[0].mean > 160 && channels[1].mean > 120 && channels[0].mean - channels[2].mean > 50,
+    "Lamp glass hidden behind cast or parallax");
 }
 
 let browser;
