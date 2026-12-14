@@ -56,9 +56,10 @@ function clearing(mesh, rand) {
       const [x,y,z] = p, j = (i+1)%count;
       const sand = path(x,z);
       const base = radius<2.75 || sand>.48 ? 0x99633f : 0x705035;
-      const light = .87 + .08*sin(x*3+z*4) + .12*cos(z*1.7+x) + .13*y + .085*sand;
-      mesh.tri(previous[i],p,row[j],tone(base,light+rand()*.15));
-      if (ring>1) mesh.tri(previous[i],previous[j],row[j],tone(base,light+rand()*.13));
+      const rough = .01+.13*clamp(radius*.46);
+      const light = .91 + .06*sin(x*3+z*4) + .09*cos(z*1.7+x) + .13*y + .085*sand;
+      mesh.tri(previous[i],p,row[j],tone(base,light+rand()*rough));
+      if (ring>1) mesh.tri(previous[i],previous[j],row[j],tone(base,light+rand()*rough));
     });
     previous = row;
   }
@@ -81,9 +82,26 @@ function cypress(mesh, x, y, z, h) {
 }
 
 function olive(mesh, rand) {
+  function spray([x,y,z],k) {
+    for (let i=0; i<13; i++) {
+      const a = i*2.4, r = k*(.107+.13*rand());
+      const tip = [x+r*cos(a),y+r*(1.52*rand()-.89),z+r*sin(a)];
+      const base = [x,y,z];
+      const left = s => [x+r*(.44*cos(a)+s*.11*sin(a)),y+.44*(tip[1]-y)+s*r*.141,z+.39*r*sin(a)-s*.09*r*cos(a)];
+      mesh.quad(base,left(1),tip,left(-1),tone(i%3 ? 0xca7323 : 0xf8bb43,.78+.26*rand()));
+    }
+  }
   const trunk = [-2.48,height(-2.48,-1.8)-.17,-1.8];
   function branch(a,b,r,s,depth) {
-    mesh.rod(a,b,r,s,tone(0x4d3126,.8+.31*rand()),depth>2 ? 9 : 5);
+    mesh.rod(a,b,r,s,tone(0x573526,.8+.31*rand()),r>.1 ? 8 : 4);
+    if (r>.066) {
+      mesh.ball(b,[s*1.04,s*1.09,s],0x533325,7,4);
+      for(let i=0; i<7; i++) {
+        const d = tau*i/7;
+        const bark = (p,w,t) => [p[0]+w*cos(d+t),p[1]+.21*w*sin(2*d),p[2]+w*sin(d+t)];
+        mesh.tri(bark(a,r,.11),bark(a,r,-.11),bark(b,s,.25),i%3 ? 0x402529 : 0x80543a);
+      }
+    }
     if (!depth) return;
     const [u,v,w] = b.map((x,i)=>x-a[i]);
     for (const side of [-1,1]) {
@@ -92,13 +110,11 @@ function olive(mesh, rand) {
       const next = [b[0]+k*(u*cos(bend)-v*sin(bend)),b[1]+k*(u*sin(bend)+v*cos(bend)),
         b[2]+w*.47+len*(rand()-.5)];
       branch(b,next,s,.52*s,depth-1);
-      if (depth===1 && rand()<.31) {
-        const [x,y,z] = next;
-        for (let i=0; i<6; i++) {
-          const a = tau*i/6;
-          mesh.tri(next,[x+.032*sin(a),y+.076,z+.035*cos(a)],
-            [x+.14*cos(a),y+.21*rand(),z-.11*sin(a)],i%2 ? 0x99642c : 0xbf8639);
-        }
+      if (depth===1 && rand()<.62) spray(next,.61+rand()*.62);
+      if (depth===2) {
+        const tip = [b[0]+.28*rand()-.14,b[1]+.31*(rand()-.39),b[2]-.21];
+        mesh.rod(b,tip,s*.42,0,0x5a3524,4);
+        spray(tip,.82);
       }
     }
   }
@@ -113,8 +129,9 @@ function olive(mesh, rand) {
   branch(crown,[-2.56,2.72,-1.58],.2,.11,5);
   const perch = [-1.28,2.08,-2.06];
   branch(crown,perch,.24,.136,0);
+  branch(crown,[-1.88,2.34,-2.04],.122,.076,3);
   branch(perch,[-.58,2.57,-2.3],.14,.08,4);
-  branch(perch,[-.35,2.13,-2.35],.087,.047,3);
+  branch(perch,[-.49,2.18,-2.35],.087,.047,3);
   for (const [x,y,z] of [[-1.34,2.2,-2.03],[-.61,2.62,-2.31]]) {
     mesh.ball([x,y+.091,z],[.12,.094,.076],0x201926,7,4);
     mesh.ball([x+.068,y+.185,z],[.064,.072,.069],0x161624,7,4);
@@ -131,32 +148,40 @@ function wilds(mesh, rand) {
     if (z<0 && abs(x+z*.32)<5) continue;
     cypress(mesh,x,height(x,z)-.42,z,1.8+2.1*rand());
   }
-  for (let i=0; i<270; i++) {
+  for (let i=0; i<11; i++) {
+    const x = 3.08+rand()*4.67, z = -7.61-rand()*2.18;
+    cypress(mesh,x,height(x,z)-.35,z,1.37+.54*rand());
+  }
+  for (let i=0; i<228; i++) {
     const a = i*2.4, r = i<155 ? 2.8 + 3.35*rand() : .55+2.21*rand();
     const [x,,z] = polar(a,r,0);
     const k = (.09+rand()**2*.46)*(r<2.8 || path(x,z)>.55 ? .065 : 1);
-    mesh.ball([x,height(x,z)-.09*k,z],[k,k*(.32+.65*rand()),k*.8],
-      tone(i%2 ? 0x725446 : 0x644d45,.75+.61*rand()),6,3);
+    const y = height(x,z), h = k*(.27+.43*rand());
+    const corner = j => [x+k*cos(a+j*tau/6),y-.16*k,z+.81*k*sin(a+j*tau/6)];
+    for (let j=0; j<6; j++)
+      mesh.tri(corner(j),corner(j+1),[x+.15*k,y+h,z+.18*k],tone(i%2 ? 0x725446 : 0x644d45,.82+.46*rand()));
   }
-  for (let j=0; j<742; j++) {
+  for (let j=0; j<749; j++) {
     const radius = 2.16+rand()*3.9;
     const [x,,z] = polar(j*2.4,radius,0);
     if ((z>1.5 && abs(x)<1.65) || path(x,z)>.54) continue;
-    const y = height(x,z), h = (.16+.31*rand())*clamp(radius-1.91);
-    for (let i=0; i<9; i++) {
+    const y = height(x,z)-max(0,radius-2.84)*.027, h = (.16+.37*rand())*clamp(radius-1.91);
+    for (let i=0; i<8; i++) {
       const u = cos(i*2.4)*rand(), v = sin(i*2.4)*rand();
-      const base = [x+u*.08,y-.07,z+v*.08];
+      const base = [x+u*.06,y-.24,z+v*.06];
       const mid = [x+u*h*.49,y+h*(.22+.49*rand()),z+v*h*.44];
       const edge = [mid[0]+.033,mid[1],mid[2]+.013];
       mesh.tri(base,mid,edge,tone(j%3 ? 0x635234 : 0x696033,.71+.59*rand()));
       mesh.tri(mid,edge,[x+u*h,y+h*(.57+rand()*.46),z+v*h],tone(j%3 ? 0xde9f46 : 0xaf953c,.69+.48*rand()));
     }
-    if (j%4) continue;
-    const bloom = [x,y+h,z];
+    if ((j%3 && radius>2.94) || h<.107) continue;
+    const bloom = [x+.079,y+.065+h*.99,z];
+    mesh.quad([x-.015,y-.21,z],bloom,[bloom[0]+.019,bloom[1],z+.011],[x+.015,y-.21,z+.011],0x66592b);
+    mesh.tri([x+.045,y+.46*h,z],[x-.036,y+.85*h,z+.061],[x+.068,y+.68*h,z],0x827131);
     for (let i=0; i<5; i++) {
       const a = tau*i/5;
-      const petal = dir => [x+.049*cos(dir),y+h+.023+cos(dir)*.023,z+.049*sin(dir)];
-      mesh.tri(bloom,petal(a-.78),petal(a+.78),j%3 ? 0xdf552e : 0xffdda0);
+      const petal = dir => [bloom[0]+.068*cos(dir),bloom[1]+.041+cos(dir)*.032,z+.068*sin(dir)];
+      mesh.tri(bloom,petal(a-.78),petal(a+.78),j%2 ? 0xea4127 : 0xffedb3);
     }
   }
 }
@@ -266,8 +291,8 @@ function palace(mesh, rand) {
     }
     mesh.box([1.686*side,2.575,-6.72],[.36,3.94,.64],stone);
     mesh.rod([d*.59,2.36,-6.61],[d*.59,2.36,-6.52],.209,.162,gold,16);
-    banner(mesh,side*2.87,-6.763,0x20356e);
-    banner(mesh,side*5.61,-6.763,0x862d46);
+    banner(mesh,side*3.55,-6.763,0x20356e);
+    banner(mesh,side*5.75,-6.763,0x862d46);
     brazier(mesh,2.52*side,-2.55);
     for (const x of [2.13,3.96]) column(mesh,x*side,.648,-5.17,3.9);
     for (let i=-1;i<4;i++) column(mesh,4.94*side,0,-2.92+2.75*i,4.55);
@@ -276,6 +301,11 @@ function palace(mesh, rand) {
     mesh.box([side*4.94,5.04,.1],[1.52,.22,14.61],stone);
     mesh.box([side*7.14,.66,.1],[.5,1.36,14.44],dusk);
     mesh.box([side*7.14,1.38,.1],[.62,.13,14.54],stone);
+    for (const y of [.52,1.15]) mesh.box([side*7.14,y,.1],[.539,.061,14.48],bronze);
+    for (let k=-5; k<=5; k++) {
+      mesh.box([side*6.851,.82,k*1.29],[.12,.557,1.22],lapis);
+      mesh.rod([side*6.79,.82,k*1.29],[side*6.74,.82,k*1.29],.183,.138,gold,8);
+    }
     for (let j=0;j<14;j++) cypress(mesh,side*(8.47+2.5*rand()),0,-7+j+rand(),2.92+3.45*rand());
   }
   mesh.box([0,4.68,-5.17],[9.52,.29,1.14],lapis);
@@ -283,6 +313,7 @@ function palace(mesh, rand) {
   mesh.box([0,5.04,-5.17],[9.82,.22,1.51],stone);
   for (let j=-16;j<=16;j++) mesh.box([j*.279,4.68,-4.59],[.123,.128,.063],bronze);
 }
+
 // The renderer batches the entire set once, independently of animated props.
 export function buildSet(mesh, court) {
   let seed = 7283;
