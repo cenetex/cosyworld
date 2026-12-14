@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { checkTerrainBatches } from "./smoke-shore-batches.mjs";
+import { measureCast } from "./shore-pixels.mjs";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import { availableCards } from "../card-game/cards.mjs";
@@ -103,6 +105,7 @@ try {
         ? ["--use-angle=metal", "--enable-gpu"]
         : ["--enable-unsafe-swiftshader"],
   });
+  await checkTerrainBatches(browser, url);
   const page = await scene();
   let loads = 0;
   page.on("request", (req) => {
@@ -127,47 +130,6 @@ try {
   assert.equal(await keeper.count(), 0);
   assert.equal(await stage.locator("canvas[data-shore-actor]").count(),0);
   await page.waitForSelector('#shore-canvas[data-terrain="reflected-shore"]');
-  async function measureCast(canvas) {
-    const gl=canvas.getContext("webgl2");
-    const {width,height}=canvas;
-    async function pixels(){
-      document.dispatchEvent(new Event("visibilitychange"));
-      await new Promise(requestAnimationFrame);
-      const result=new Uint8Array(width*height*4);
-      gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,result);
-      if(gl.getError()!==gl.NO_ERROR)throw new Error("WebGL error while reading shore");
-      return result;
-    }
-    const before=await pixels();
-    const changes=[];
-    for(const figure of document.querySelectorAll("[data-shore-model]")){
-      const old=figure.getAttribute("aria-hidden");
-      figure.setAttribute("aria-hidden","true");
-      const after=await pixels();
-      if(old===null)figure.removeAttribute("aria-hidden");
-      else figure.setAttribute("aria-hidden",old);
-      const rect=figure.getBoundingClientRect();
-      const left=(rect.x+rect.width*.5)/canvas.clientWidth;
-      const sole=(rect.y+rect.height*.88)/canvas.clientHeight;
-      let body=0, reflection=0, pigment=0;
-      for(let i=0;i<before.length;i+=4){
-        const x=(i/4%width)/width,y=1-Math.floor(i/4/width)/height;
-        if(Math.abs(x-left)>.085)continue;
-        const delta=Math.abs(before[i]-after[i])+Math.abs(before[i+1]-after[i+1])+Math.abs(before[i+2]-after[i+2]);
-        if(delta<38)continue;
-        if(y<sole-.03) {
-          body++;
-          const low = Math.min(before[i], before[i+1], before[i+2]);
-          const high = Math.max(before[i], before[i+1], before[i+2]);
-          if (low < 170 && high - low > 20) pigment++;
-        }
-        if(y>sole+.14)reflection++;
-      }
-      changes.push({id:figure.dataset.shoreModel,body,reflection,pigment});
-    }
-    await pixels();
-    return changes;
-  }
   const differences = await gpu.evaluate(measureCast);
   console.log("Changed pixels in the shared scene",differences);
   assert.equal(differences.length,2);
@@ -332,8 +294,21 @@ try {
     await selectCard(walk,"station");
     await readyActionButton(walk,"move").waitFor();
     await settleHand(walk);
-    assert.deepEqual(await marks(walk),before,"Selecting a route must keep the cast planted");
-    if (width===1280) await clearSelection(walk);
+    await walk.waitForSelector('#stage[data-card-shot="vista"]');
+    await walk.waitForTimeout(650);
+    const wide = await marks(walk);
+    for (const [i, [id,x,,size,h]] of wide.entries()) {
+      const [prior, left,,original, height] = before[i];
+      assert.equal(id, prior);
+      assert(Math.abs(h / height - .89) < .015, "The route widens the lens");
+      assert(Math.abs(x+size/2 - (width/2 + .89*(left+original/2-width/2))) < 3);
+    }
+    assert.equal(await walk.locator("[data-traversing]").count(), 0);
+    if (width===1280) {
+      await clearSelection(walk);
+      await walk.waitForTimeout(650);
+      assert.deepEqual(await marks(walk),before,"Folding the hand restores the original marks");
+    }
   }
   await readyActionButton(walk,"move").click();
   await walk.locator('[data-traversing="moth"]').waitFor();
@@ -611,6 +586,14 @@ try {
     await clearSelection(gate);
     for (const id of cards) await selectCard(gate, id);
     await readyActionButton(gate, kind).waitFor();
+    if (kind === "talk") {
+      await gate.waitForSelector('#stage[data-card-shot="face"] [data-card-subject][data-avatar="greek-guard"]');
+      await gate.waitForTimeout(650);
+      const portrait = await marks(gate);
+      assert(portrait.find(([id]) => id === guard)[4] > 1.3 * gate.viewportSize().height);
+      await gate.waitForTimeout(250);
+      assert.deepEqual(await marks(gate), portrait, "Idle animation holds the shot");
+    }
     assert.equal(await gate.locator("[data-shore-meeting]").count(), 0);
     await readyActionButton(gate, kind).click();
     if (["talk","give","threaten","attack"].includes(kind)) {
@@ -620,13 +603,24 @@ try {
         await gate.waitForSelector(`#stage[data-shore-shot="${shot}"]`);
         await gate.waitForFunction(() => {
           const height = id => document.querySelector(`[data-shore-model="${id}"]`).getBoundingClientRect().height;
-          return height("vale") > (document.querySelector("#stage").dataset.shoreShot === "talk"
-            ? innerHeight : height("greek-guard") * 1.3);
+          if (document.querySelector("#stage").dataset.shoreShot !== "talk")
+            return height("vale") > height("greek-guard") * 1.3;
+          const [a,b] = ["vale", "greek-guard"].map(id =>
+            document.querySelector(`[data-shore-model="${id}"]`).getBoundingClientRect());
+          return !document.querySelector("[data-traversing]") &&
+            a.x+a.width/2 > innerWidth*.12 && b.x+b.width/2 < innerWidth*.88 &&
+            a.x+a.width/2 < innerWidth*.48 && b.x+b.width/2 > innerWidth*.52;
         });
       }
       await gate.waitForSelector("[data-shore-meeting]", { state: "detached" });
     }
     await revealOpening(gate);
+    if (kind === "talk") {
+      assert.equal(await gate.locator("#stage").getAttribute("data-card-shot"), "pair");
+      const pair = await marks(gate);
+      await gate.waitForTimeout(650);
+      assert.deepEqual(await marks(gate), pair, "The two-shot survives the end of the line");
+    }
     if (kind === "give")
       assert.equal(await gate.locator('[data-shore-model="greek-guard"] .portrait-held-item').getAttribute("data-item"), wine);
   }
@@ -648,7 +642,8 @@ try {
     const actors = [...document.querySelectorAll("#cast [data-shore-model]")];
     const pair = ["vale", guard].map(id => actors.find(el => el.dataset.avatar === id));
     const center = el => { const r = el.getBoundingClientRect(); return r.x + r.width/2; };
-    const apart = Math.abs(center(pair[1]) - center(pair[0]));
+    const separation = () => Math.abs(center(pair[1]) - center(pair[0])) / pair[0].getBoundingClientRect().height;
+    const apart = separation();
     const results = window.tradeTest = { gaps: 0, phases: [] };
     const stage = document.querySelector("#stage");
     function sample() {
@@ -659,7 +654,7 @@ try {
             items.some(p => p.length !== 1 || !p[0].checkVisibility({ visibilityProperty: true, opacityProperty: true })))
           results.gaps++;
         else {
-          const [a,b] = pair.map(center), gap = Math.abs(a-b);
+          const [a,b] = pair.map(center), gap = separation();
           const [x,y] = items.map(([item]) => (center(item)-a)/(b-a));
           const walking = pair.every(el => el.dataset.traversing);
           const phase = walking && gap < apart*.9 && gap > apart*.55

@@ -7,19 +7,20 @@ import {
   lightAt,
   lightPath,
   lightStyle,
-  nightness,
+  scenePalette,
   tintShade,
 } from "./stage-light.mjs";
 
 // Eases the stage's time of day between committed turns. The grade is CSS
 // custom properties on the stage (style.css "Time of day").
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const reducedMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
 const states = new WeakMap();
 const noWindows = [];
 // The stage shader (weather-view.mjs) follows the eased light each frame.
 const listeners = new Set();
 export const onStageLight = (listener) => listeners.add(listener);
 export const stageLight = (stage) => states.get(stage)?.light;
+export const stagePalette = (stage) => stageLight(stage)?.palette ?? scenePalette(lightAt(12));
 
 const propPools = (stage, { lamp }) =>
   lamp ? [portableLampPool(stage)].filter(Boolean) : [];
@@ -40,18 +41,18 @@ function apply(stage, light) {
   const state = states.get(stage);
   const props = propPools(stage, state.options);
   state.geometry = JSON.stringify(props);
-  stage.style.setProperty("--moonlight", nightness(light.hour).toFixed(3));
+  stage.style.setProperty("--moonlight", light.dark.toFixed(3));
   light.pools = [
     ...props.map((pool) => ({
       ...pool,
-      on: Math.max(0.15, nightness(light.hour)),
+      on: Math.max(0.15, light.dark),
     })),
     ...(state.ambientPools || []),
   ].slice(0, 4);
   for (const [name, value] of Object.entries(lightStyle(light)))
     stage.style.setProperty(name, value);
   if (state.options.windows.length)
-    stage.style.setProperty("--outside-night", String(nightness(light.hour)));
+    stage.style.setProperty("--outside-night", String(light.dark));
   stage.dataset.hour = String(Math.floor(light.hour));
   stage.dataset.period = light.period;
   stage.dataset.portableLight = String(props.length > 0);
@@ -74,9 +75,20 @@ export function portableLampPool(stage) {
   const art = stage.querySelector(".stage-figures")?.getBoundingClientRect();
   const box = lamp?.getBoundingClientRect();
   if (!art?.width || !art.height || !box?.width || !box.height) return null;
+  let x = box.left + box.width / 2;
+  let y = box.top + box.height / 2;
+  if (lamp.dataset.inkFloor !== undefined) {
+    const canvas = stage.querySelector(":scope > canvas[data-ink-place][data-ink-wick]");
+    const frame = canvas?.getBoundingClientRect();
+    if (frame?.width && frame.height) {
+      const [u, v] = canvas.dataset.inkWick.split(",").map(Number);
+      x = frame.left + u * frame.width;
+      y = frame.top + v * frame.height;
+    }
+  }
   return {
-    x: (100 * (box.left + box.width / 2 - art.left)) / art.width,
-    y: (100 * (box.top + box.height / 2 - art.top)) / art.height,
+    x: (100 * (x - art.left)) / art.width,
+    y: (100 * (y - art.top)) / art.height,
     r: 0.38,
     tint: "lamp",
     on: true,
@@ -93,6 +105,9 @@ export function renderStageLight(
   stage,
   {
     turn,
+    place = "",
+    interior = false,
+    underground = false,
     strength = 1,
     pools = [],
     sky = {},
@@ -114,19 +129,22 @@ export function renderStageLight(
     state.resize.observe(stage);
     const figures = stage.querySelector(".stage-figures");
     if (figures) state.resize.observe(figures);
+    const syncPool = () => {
+      const props = propPools(stage, state.options);
+      const hidden = stage.hasAttribute("data-blind") || stage.dataset.placeCovered === "true";
+      lightCast(stage, hidden ? null : props[0] || state.keyLight);
+      const geometry = JSON.stringify(props);
+      if (geometry !== state.geometry && state.light)
+        // Move only the pool. Do not cut an in-flight time-of-day ease.
+        apply(stage, { ...state.light });
+    };
     // Hand/dialogue height and figure visibility can change without resizing
     // the stage. Watch layout changes, never run a permanent polling loop.
     const followLayout = () => {
       if (state.layoutFrame || !(state.options?.lamp || state.keyLight)) return;
       state.layoutFrame = requestAnimationFrame(() => {
         state.layoutFrame = 0;
-        const props = propPools(stage, state.options);
-        const hidden = stage.hasAttribute("data-blind") || stage.dataset.placeCovered === "true";
-        lightCast(stage, hidden ? null : props[0] || state.keyLight);
-        const geometry = JSON.stringify(props);
-        if (geometry !== state.geometry && state.light)
-          // Move only the pool. Do not cut an in-flight time-of-day ease.
-          apply(stage, { ...state.light });
+        syncPool();
         // CSS/WAAPI transforms do not mutate attributes on every frame.
         // Follow finite stage motions only; idle and repeating effects stop.
         if (
@@ -144,7 +162,11 @@ export function renderStageLight(
     };
     state.followLayout = followLayout;
     stage.addEventListener?.("load", followLayout, true);
-    state.layout = new MutationObserver(followLayout);
+    state.layout = new MutationObserver((changes) => {
+      if (state.options?.lamp && changes?.some(c => c.attributeName === "data-ink-wick"))
+        syncPool();
+      else followLayout();
+    });
     state.layout.observe(stage, {
       subtree: true,
       childList: true,
@@ -154,6 +176,8 @@ export function renderStageLight(
         "class",
         "aria-hidden",
         "data-lit",
+        "data-ink-floor",
+        "data-ink-wick",
         "data-covered",
         "data-combat-art",
         "data-pose",
@@ -181,16 +205,16 @@ export function renderStageLight(
   if (!lamp && !state.keyLight && (state.options?.lamp || stage.hasAttribute("data-key-light")))
     lightCast(stage, null);
   stage.toggleAttribute("data-key-light", Boolean(state.keyLight));
-  state.options = { turn, strength, pools, sky, windows, ease, tint, ambient, lamp, trailDarkness };
+  state.options = { turn, place, interior, underground, strength, pools, sky, windows, ease, tint, ambient, lamp, trailDarkness };
   stage.style.setProperty("--trail-darkness", String(trailDarkness));
   state.followLayout();
   const lit = pools.map((pool) => Number(Boolean(pool.on)));
-  const key = JSON.stringify([pools, sky, windows, tint, ambient, lamp, trailDarkness]);
+  const key = JSON.stringify([place, interior, underground, pools, sky, windows, tint, ambient, lamp, trailDarkness]);
   if (state.turn === turn && state.strength === strength && state.key === key)
     return;
   const shown = state.shown ?? { turn, strength, lit };
   if (!ease || shown.lit.length !== lit.length) shown.lit = lit;
-  const motion = ease && !reducedMotion.matches;
+  const motion = ease && !reducedMotion?.matches;
   const path = motion
     ? lightPath(shown.turn, turn)
     : { from: turn, to: turn, duration: 0 };
@@ -223,11 +247,18 @@ export function renderStageLight(
     const hour = hourOf(now.turn);
     const light = tintShade(lightAt(hour, now.strength, ambient), tint, hour);
     light.sky = sky;
+    light.palette = scenePalette(light, state.options);
+    light.outside = interior ? scenePalette(light, { place }) : light.palette;
+    stage.style.setProperty("--ink-figure", light.palette.figure);
     state.ambientPools = pools.map((pool, i) => ({
       ...pool,
-      on: now.lit[i] * nightness(hour),
+      on: now.lit[i] * light.dark,
     }));
+    const prior = state.light?.palette;
     apply(stage, light);
+    const { sky: darkness, warmth, night } = light.palette;
+    if (prior && (prior.sky !== darkness || prior.warmth !== warmth || prior.night !== night))
+      stage.dispatchEvent?.(new Event("palettechange"));
     if (progress < 1) state.frame = requestAnimationFrame(step);
   };
   step();

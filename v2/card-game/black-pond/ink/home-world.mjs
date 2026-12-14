@@ -45,6 +45,7 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
     }
   }
   function lantern(x, y, z) {
+    g.light(x, y + 0.25, z + 0.23, 0.76);
     stroke(
       [
         [x, y + 0.53, z],
@@ -53,7 +54,12 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
       ink,
       2.8,
     );
-    bright(x, y, z, 0.32, 0.5, 0.32, "#ffdb79");
+    bright(x, y, z, 0.32, 0.5, 0.32, "#ec913e");
+    const pane = (a, b) => [x + a, y + b, z + 0.164];
+    const glass = [pane(0, 0), pane(0.15, 0.25), pane(0, 0.5), pane(-0.15, 0.25)];
+    quad(...glass, "#ffea96", 4);
+    stroke([...glass, glass[0]], edge, 2.7);
+    stroke([pane(-0.11, 0.25), pane(0, 0.44), pane(0.11, 0.25)], gold, 2);
     for (const d of [-0.16, 0.16]) block(x + d, y, z, 0.033, 0.5, 0.34, "#563339");
     for (const d of [-0.07, 0.49]) block(x, y + d, z, 0.47, 0.079, 0.42, edge, brass);
     turn(
@@ -554,15 +560,30 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
     }
     block(1.54, 0.65, -2.47, 2.3, 2, 0.89, edge);
     block(1.54, 0.66, -1.98, 1.6, 1.64, 0.12, ink);
+    g.light(1.54, 1.14, -1.47, 1.74);
     for (let j = 0; j < 6; j++) {
-      const x = 1.04 + 0.17 * j;
-      triangle(
-        [x, 0.66, -1.87],
-        [x + 0.34, 0.66, -1.87],
-        [x + 0.21, 0.97 + roll() * 0.87, -1.04],
-        j % 2 ? "#ff7b36" : gold,
-        4,
-      );
+      const x = 1.06 + 0.19 * j;
+      const h = 0.31 + 0.49 * roll() + 0.53 * Math.sin(j * 0.74) + (j % 2 ? 0.12 : -0.14);
+      for (let layer = 0; layer < 3; layer++) {
+        const tongue = (t, s) => [
+          x + t * (0.096 * Math.sin(9 * t + j * 3.7) + 0.08 * Math.cos(j)) +
+            s * (0.19 - layer * 0.031) * (1 - t) * (1 + 0.3 * Math.sin(9 * t + j)),
+          0.7 + h * t * (1 - layer * (0.23 + 0.07 * Math.cos(2 * j))),
+          -1.85 + 0.093 * layer + j * 0.009 + 0.054 * Math.sin(6 * t),
+        ];
+        for (let i = 0; i < 10; i++) {
+          const a = i / 10, b = (i + 1) / 10;
+          quad(tongue(a, -1), tongue(a, 1), tongue(b, 1), tongue(b, -1),
+            ["#ef651b", "#ffa42c", "#ffeda2"][layer], 4);
+        }
+      }
+      stroke([[x-0.08,0.83,-1.47],[x,0.84,-1.47],[x+0.03,0.76,-1.47]], "#ff9b39", 2.9);
+    }
+    const ember = samples(seed, id)("embers");
+    for (let i = 0; i < 44; i++) {
+      const x = 0.93 + 1.22 * ember(i, 0), y = 0.82 + 1.39 * ember(i, 1);
+      stroke([[x, y, -1.59], [x + 0.013, y + 0.047 * ember(i, 2), -1.59]],
+        i % 3 ? "#ff922c" : gold, 0.91 + 2.2 * ember(i, 3));
     }
     block(1.54, 2.63, -2.39, 2.63, 0.18, 1.31, "#963d29", brass);
     for (let i = 0; i < 4; i++) plank(-2.52 + i * 0.5, 0.64, -1.27, 0.075, 0.6, 0.19);

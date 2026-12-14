@@ -8,9 +8,27 @@ import { relicModel } from "./relics.mjs";
 import { itemModel } from "./pond-items.mjs";
 import { stillLife } from "./pond-camera.mjs";
 
+function paintBuffer(stride) {
+  let data = new Float32Array(stride * 64), used = 0;
+  return {
+    reserve() {
+      if (used === data.length) {
+        const larger = new Float32Array(used * 2);
+        larger.set(data);
+        data = larger;
+      }
+      used += stride;
+      return used - stride;
+    },
+    get data() { return data; },
+    pack() { return data.subarray(0, used); },
+  };
+}
+
 export function geometry() {
-  const faces = [],
-    lines = [],
+  const faces = paintBuffer(21),
+    lights = [],
+    lines = paintBuffer(11),
     palette = new Map();
   let count = 0;
   const color = (k) => {
@@ -20,7 +38,17 @@ export function geometry() {
   };
   function triangle(a, b, c, k, tag = 0) {
     const tint = color(k);
-    for (const v of [a, b, c]) faces.push(...v, ...tint, tag);
+    let i = faces.reserve();
+    const data = faces.data;
+    for (const v of [a, b, c]) {
+      data[i++] = v[0];
+      data[i++] = v[1];
+      data[i++] = v[2];
+      data[i++] = tint[0];
+      data[i++] = tint[1];
+      data[i++] = tint[2];
+      data[i++] = tag;
+    }
   }
   function stroke(points, k, width) {
     const col = color(k);
@@ -30,8 +58,20 @@ export function geometry() {
       (last < 2
         ? 0.82
         : 0.16 + 0.84 * Math.pow(Math.max(0, Math.sin((i * Math.PI) / last)), 0.38));
-    for (let i = 0; i < last; i++)
-      lines.push(...points[i], ...points[i + 1], ...col, tip(i), tip(i + 1));
+    let widthAtStart = tip(0);
+    for (let i = 0; i < last; i++) {
+      const at = lines.reserve();
+      const data = lines.data;
+      const a = points[i], b = points[i + 1];
+      for (let j = 0; j < 3; j++) {
+        data[at + j] = a[j];
+        data[at + 3 + j] = b[j];
+        data[at + 6 + j] = col[j];
+      }
+      data[at + 9] = widthAtStart;
+      widthAtStart = tip(i + 1);
+      data[at + 10] = widthAtStart;
+    }
     count++;
   }
   function model(
@@ -63,9 +103,13 @@ export function geometry() {
     triangle,
     stroke,
     model,
+    light(x, y, z, power) {
+      lights.push(x, y, z, power);
+    },
     pack: () => ({
-      vertices: new Float32Array(faces),
-      strokes: new Float32Array(lines),
+      lights: new Float32Array(lights),
+      vertices: faces.pack(),
+      strokes: lines.pack(),
       count,
     }),
   };
@@ -155,6 +199,7 @@ export function landscape(
       if (j % 6 === 1) g.stroke([blade(0.85), tip, blade(1.12)], "#c78951", 4);
     }
   }
+  let dial;
   for (const { material, vertices: v } of forest) {
     for (let i = 0; i < v.length; i += 54) {
       const effect = v[i + 8];
@@ -164,6 +209,11 @@ export function landscape(
         b = p(1),
         c = p(2),
         d = p(5);
+      if (effect === 4) {
+        dial = c;
+        g.triangle(a, b, c, "#edb578", 4);
+        continue;
+      }
       if (material === "reeds") {
         reeds((a[0] + b[0]) * 0.5, d[1], d[2], Math.abs(a[1] - d[1]), i / 54);
         continue;
@@ -250,7 +300,12 @@ export function landscape(
         d = [x, y + h, z];
       g.triangle(a, b, c, tone);
       g.triangle(a, d, c, tone);
-      g.stroke([a, b, c], "#191b32", 1.45);
+      const dy = dial ? Math.abs(y - dial[1]) : Infinity;
+      if (dy < 0.37 && x < dial[0] && x + w > dial[0]) {
+        const r = Math.sqrt(0.37 ** 2 - dy ** 2);
+        g.stroke([a, [dial[0] - r, y, z]], "#191b32", 1.45);
+        g.stroke([[dial[0] + r, y, z], b, c], "#191b32", 1.45);
+      } else g.stroke([a, b, c], "#191b32", 1.45);
     }
     for (let i = 0; i < 19; i++)
       board(
@@ -265,33 +320,15 @@ export function landscape(
       board(-6.25 + i * 0.934, 0.61, 0.08, 2.83, -3.97, "#352737");
     for (const y of [1.125, 2.42, 3.28])
       board(-6.33, y, 3.98, 0.077, -3.85, "#6a4540");
-    const center = [-4.35, 2.905, -3.88];
-    const dial = (i, r, z) => [
-      center[0] + r * Math.sin((i * Math.PI) / 24),
-      center[1] + r * Math.cos((i * Math.PI) / 24),
-      z,
-    ];
-    for (let i = 0; i < 48; i++) {
-      g.triangle(
-        center,
-        dial(i, 0.305, -3.88),
-        dial(i + 1, 0.305, -3.88),
-        "#edb578",
-        4,
-      );
+    if (dial) {
+      const [x, y, z] = dial;
+      const pin = [x, y, z + 0.024];
       g.stroke(
-        [dial(i, 0.305, -3.87), dial(i + 1, 0.305, -3.87)],
-        "#362239",
-        3,
+        [[x - 0.147, y + 0.113, pin[2]], pin, [x + 0.265, y, pin[2]]],
+        "#381e38",
+        3.5,
       );
-      if (i % 4 === 0)
-        g.stroke([dial(i, 0.212, -3.86), dial(i, 0.27, -3.86)], "#412738", 1.5);
     }
-    g.stroke(
-      [dial(41, 0.185, -3.85), center, dial(12, 0.265, -3.85)],
-      "#381e38",
-      3.5,
-    );
     for (let i = 0; i < 15; i++) {
       const x = -6.17 + i * 0.247,
         z = -3.94;

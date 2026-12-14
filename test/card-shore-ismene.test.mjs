@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
 import { greekCast, greekModels } from "../v2/card-game/greek-models.mjs";
+import cast from "../v2/card-game/shared-cast.json" with { type: "json" };
 import { actorHeight } from "../v2/card-game/shore-route.mjs";
 import { shoreRig } from "../v2/card-game/shore-rig.mjs";
 import { shoreStrokes } from "../v2/card-game/shore-actor-render.mjs";
@@ -136,4 +137,46 @@ it("refits only the painted face when the camera crosses a stationary actor", as
     expect(points.some((v, k) => Math.abs(v - restored.writes[i].points[k]) > .001)).toBe(true);
   }
   model.dispose();
+});
+
+it("grounds Sage on the rear wheels and keeps the Lamp on the rail through propulsion", async () => {
+  const gl = new Proxy({}, { get: () => () => {} });
+  const bytes = readFileSync(new URL("../v2/card-game/assets/black-pond/ada.glb", import.meta.url));
+  const rig = await shoreRig(gl, new Uint8Array(bytes).buffer);
+  const cycle = rig.clips.get("Roll").duration;
+  rig.pose(0, "Ground Idle");
+  const idle = rig.skin.slice();
+  for (const name of ["Walk", "Walk Empty"]) {
+    const grip = rig.pose(cycle / 20, name, { name: "Idle", time: 0 }, 1);
+    expect(rig.soles.map(f => f())).toEqual([[.3, 0, 0], [-.3, 0, 0]]);
+    expect(rig.skin.every(Number.isFinite)).toBe(true);
+    expect(rig.skin).not.toEqual(idle);
+    expect(grip[12]).toBeCloseTo(.22, 3);
+    expect(grip[13]).toBeCloseTo(.407 + .273, 3);
+    expect(grip[14]).toBeCloseTo(.27, 3);
+  }
+  rig.dispose();
+});
+
+it("loads each shared player's own face, grip, motion and ground contacts", async () => {
+  const gl = new Proxy({}, { get: () => () => {} });
+  vi.stubGlobal("createImageBitmap", async () => ({ close() {} }));
+  try {
+    for (const { id } of cast.avatars) {
+      const file = new URL(`../v2/card-game/assets/black-pond/${id}.glb`, import.meta.url);
+      const bytes = new Uint8Array(readFileSync(file));
+      const rig = await shoreRig(gl, bytes.buffer, checkInk(id));
+      expect(rig.soles, id).toHaveLength(2);
+      expect(rig.stride, id).toBeGreaterThan(0);
+      for (const clip of ["Ground Idle", "Walk", "Walk Empty", "Douse", "Light"]) {
+        const grip = rig.pose(.25, clip);
+        expect(grip.every(Number.isFinite), id).toBe(true);
+        expect(rig.skin.every(Number.isFinite), id).toBe(true);
+        expect(rig.soles.every(f => f().every(Number.isFinite)), id).toBe(true);
+      }
+      rig.dispose();
+    }
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

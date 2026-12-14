@@ -1,10 +1,12 @@
+import { INTERIOR_GRADE, skyPalette } from "./stage-palette.mjs";
+import { DAYLIGHT_TURNS } from "./rules.mjs";
 import authored from "./stage-light.json" with { type: "json" };
 
 // Presentation-only time of day. The rules keep two light settings, each
 // DAYLIGHT_TURNS plays long; the stage reads the same committed turn as a
 // continuous game hour, so every viewer of a world sees the same sky. Nothing
 // here is read by the rules, saves, the journal or the shared engine.
-const DAY_TURNS = 48;
+const DAY_TURNS = 2 * DAYLIGHT_TURNS;
 const HOURS_PER_TURN = 24 / DAY_TURNS;
 
 // Turn 0 is 06:00 and the painted night starts at turn 24, 18:00.
@@ -13,7 +15,6 @@ export const hourOf = (turn) => (((6 + HOURS_PER_TURN * turn) % 24) + 24) % 24;
 // shade multiplies the painting, desat greys it, vignette darkens its edges,
 // light and saturate grade the figures, stars fill an open sky.
 const neutral = {
-  shade: [1, 1, 1],
   desat: 0,
   vignette: 0,
   light: 1,
@@ -62,16 +63,14 @@ export function lightAt(hour, strength = 1, ambient = false) {
   const to = KEYS[(at + 1) % KEYS.length];
   const span = (to.hour - from.hour + 24) % 24 || 24;
   const t = smooth(((h - from.hour + 24) % 24) / span);
-  const value = (name, i) => {
-    const a = i === undefined ? from[name] : from[name][i];
-    const b = i === undefined ? to[name] : to[name][i];
-    const base = i === undefined ? neutral[name] : neutral[name][i];
-    return mix(base, mix(a, b, t), strength);
-  };
+  const value = (name) => mix(neutral[name], mix(from[name], to[name], t), strength);
+  const sunlight = from.shade.map((v, i) => mix(v, to.shade[i], t));
   return {
     hour: h,
+    dark: (1 - mix(from.light, to.light, t)) / (1 - KEYS[0].light),
+    sunlight,
     period: (t < 0.5 ? from : to).period,
-    shade: [0, 1, 2].map((i) => value("shade", i)),
+    shade: sunlight.map((v) => mix(1, v, strength)),
     desat: value("desat"),
     vignette: ambient ? 0 : value("vignette"),
     light: value("light"),
@@ -80,13 +79,23 @@ export function lightAt(hour, strength = 1, ambient = false) {
   };
 }
 
+export function scenePalette(light, { place = "", interior, underground, lamp } = {}) {
+  const coast = place.startsWith("greek-");
+  const attic = place === "attic";
+  const moonlit = underground || place === "pond" || (attic && !lamp);
+  const sky = moonlit ? 1 : light.dark;
+  const sun = moonlit ? KEYS[0].shade : light.sunlight;
+  const indoors = interior || (attic && lamp);
+  return skyPalette(sun, sky, coast, indoors);
+}
+
 // Whether a grade reads as night: the stars are out and the figures dim.
 export const gradedNight = (light) => light.stars > 0.5 && light.light < 0.8;
 
 // An unlit place without night art takes the full cool grade.
 export const UNPAINTED_NIGHT_TINT = [0.8, 0.88, 1];
 export function gradeStrength({ grade, painted = false, night = false, source }) {
-  if (source?.interior) return grade ?? 0.16;
+  if (source?.interior) return grade ?? INTERIOR_GRADE;
   if (source) return Math.min(grade ?? 1, painted ? GENTLE : 0.35);
   if (night && painted) return grade ?? GENTLE;
   if (night) return Math.max(grade ?? 1, 1);
@@ -95,7 +104,7 @@ export function gradeStrength({ grade, painted = false, night = false, source })
 // The tint multiplied into the shade as the hour darkens.
 export function tintShade(light, tint, hour) {
   if (!tint) return light;
-  const n = nightness(hour);
+  const n = light.hour === hour ? light.dark : nightness(hour);
   return {
     ...light,
     shade: light.shade.map((v, i) => v * mix(1, tint[i], n)),
@@ -129,8 +138,7 @@ export function lightPath(fromTurn, toTurn) {
 
 // How dark the hour itself is, whatever share the painting takes: 0 by day,
 // 1 at midnight. Weather tones and light pools follow it.
-export const nightness = (hour) =>
-  Math.min(1, Math.max(0, (1 - lightAt(hour).light) / 0.44));
+export const nightness = (hour) => lightAt(hour).dark;
 
 // A place's authored stage light (stage-light.json); places without an entry
 // are open to the sky and take the full grade.

@@ -683,11 +683,6 @@ main:has(#studio:not([hidden])) output {
   #total {
     display: none;
   }
-  #library {
-    position: absolute;
-    right: 3%;
-    top: 6px;
-  }
   #groups {
     width: calc(100% - 38px);
   }
@@ -849,4 +844,29 @@ main:has(#studio:not([hidden])) output {
 #wardrobe li span {
   color: var(--soft);
   text-transform: capitalize;
+}
+#anime-link {
+  color: var(--gold);
+  font-size: 12px;
+  margin-left: 10px;
+  text-decoration: none;
+}
+#anime-link:hover {
+  text-decoration: underline;
+}
+@media (max-width: 860px) {
+  #library {
+    display: contents;
+  }
+  #dismiss {
+    position: absolute;
+    right: 3%;
+    top: 6px;
+  }
+  #anime-link {
+    order: 1;
+    margin: 0;
+    text-align: center;
+    padding: 6px 0;
+  }
 }

@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, plan, validateWorld } from "../v2/card-game/world.mjs";
+import { withPlanRanker } from "../v2/card-game/world/ranker.mjs";
 import { learnTold } from "../v2/card-game/quest-learn.mjs";
 import { newWant } from "../v2/card-game/want.mjs";
 import { advantagesV8, correctionV8, encodeV8, FEATURES_V8, HORIZONS, makeV8, TASKS } from "../v2/card-game/world/social-v8.mjs";
@@ -84,7 +85,7 @@ it("raises resident acquaintance trust 0->1 on unpressured friendly talk and ena
   s.actors[rival].want = newWant("person", buyer, 0);
   s.actors[buyer].trust[rival] = 0;
   learnTold(s, rival, buyer);
-  expect(plan(s, buyer).action.kind).toBe("wait");
+  expect(withPlanRanker(null, () => plan(s, buyer).action.kind)).toBe("wait");
   s = advance(s, null);
   expect(s.actors[buyer].trust[rival]).toBe(1);
   s.actors[rival].want = newWant("item", item, s.turn);

@@ -2,7 +2,7 @@ import coreLocations from "./assets/staging/core.json" with { type: "json" };
 import greekLocations from "./assets/staging/greek.json" with { type: "json" };
 import worldLocations from "./assets/staging/worlds.json" with { type: "json" };
 import { inkRegion } from "./greek-stage-policy.mjs";
-import { greekStage, storyPortrait } from "./greek-stage.mjs";
+import { greekStage, stageRole, storyPortrait } from "./greek-stage.mjs";
 import { transformPortrait } from "./card-level-up.mjs";
 import { renderStandingResolve } from "./combat-view.mjs";
 import { renderCoordinateReadout } from "./coordinate-view.mjs";
@@ -35,6 +35,8 @@ import {
   fadeLayer,
   hauntScene,
 } from "./transitions.mjs";
+import { cardShot } from "./card-camera.mjs";
+import { tableHolder } from "./mystery-view.mjs";
 import { createShoreView } from "./shore-view.mjs";
 import { renderWeather } from "./weather-view.mjs";
 
@@ -79,6 +81,15 @@ export function createStageView({
   });
   const gestures = createStageGestures(cast, reducedMotion, cardIsClosed);
   const showGreekCast = greekStage(stage, reducedMotion, shore.setInk);
+  let shot;
+  function frameCard(id, play = false) {
+    const world = getWorld(), viewer = currentActor(world);
+    shot = null;
+    if (!id || cardIsClosed(id)) return;
+    const focus = cardShot(world, viewer, id, tableHolder(world, id), play);
+    if (focus.subject && cardIsClosed(focus.subject)) return;
+    shot = { ...focus, viewer, place: placeHere(), seed: world.run.seed };
+  }
   let renderedCast = "";
   const shownStageLevels = new Map();
   const showPreferredLocations = createPreferredLocationsView(
@@ -164,7 +175,7 @@ export function createStageView({
     exits.set(figure, task);
   }
 
-  function renderStageScene({ view, scene, resolvedBeat, reviewing, liveSeq }) {
+  function renderStageScene({ view, scene, resolvedBeat, reviewing }) {
     const world = getWorld();
     const trip = getTrip();
     renderStage(scene.locationId);
@@ -286,7 +297,7 @@ export function createStageView({
     });
     const resident = staging.paintedResident;
     const home = id.startsWith("solar-") && resident && !cardIsCovered(resident) ? resident : null;
-    renderResident(view, id, home);
+    const anchored = renderResident(view, id, home);
     renderFloorItems(staging.floorItems);
     cast.dataset.layout = staging.layout;
     cast.dataset.count = String(staging.actors.length);
@@ -329,7 +340,12 @@ export function createStageView({
     const models = [];
     const pack = packOf(scene.locationId)?.id;
     const region = inkRegion(scene.locationId, pack);
-    staging.actors.forEach((actor, index) => {
+    if (anchored && region) {
+      anchored.actor = stageRole(anchored.actor, view, id);
+      models.push(anchored);
+    }
+    const roles = staging.actors.map(actor => stageRole(actor, view, scene.locationId));
+    roles.forEach((actor, index) => {
       const { id } = actor;
       const sleeping = actor.pose === "sleep";
       const figure = cast.children[index];
@@ -414,7 +430,7 @@ export function createStageView({
           actor, image, figure,
           state: {
             drawn: Boolean(drawn), mood,
-            held,
+            held: sleeping ? null : held,
             prop: preview?.dataset.item,
             lit: preview?.dataset.lit === "true",
             shade: Boolean(image.dataset.shade),
@@ -497,9 +513,14 @@ export function createStageView({
       staging.paintedResident,
     );
     finishGesture?.(event => shore.handoff(event, tradePreview));
-    const painted = Boolean(scene.daylight) && !upgrade;
+    const underground = scene.weather?.exposure === "underground";
+    const painted = !upgrade && (Boolean(scene.daylight) || underground);
+    const lamp = !cardIsCovered("lamp") && lampLitHere(view, id);
     renderStageLight(stage, {
-      turn: sceneLightTurn(scene.locationId, sleepLight.turn),
+      turn: sceneLightTurn(id, sleepLight.turn),
+      place: id,
+      interior: Boolean(source?.interior),
+      underground,
       trailDarkness,
       strength: gradeStrength({
         grade: authored.grade,
@@ -508,7 +529,7 @@ export function createStageView({
       tint: painted || source ? null : UNPAINTED_NIGHT_TINT,
       ambient: Boolean(source),
       windows: source?.interior && !upgrade ? authored.windows : undefined,
-      lamp: lampLitHere(view, scene.locationId),
+      lamp,
       pools: source ? (authored.lights || [])
         .filter((pool) => !pool.item)
         .map((pool) => ({ ...pool, on: true })) : [],
@@ -516,19 +537,39 @@ export function createStageView({
       ease: stayed && !sleepLight.cut,
     });
 
+    if (shot && (shot.place !== id || shot.seed !== world.run.seed || shot.viewer !== currentActor(world) ||
+        paintedReview || blind || dreamReader || sleepLight.hold || cardIsCovered(id) ||
+        (shot.subject && (cardIsClosed(shot.subject) || world.actors[shot.subject]?.place !== id)))) shot = null;
+    const frame = region && !stage.hasAttribute("data-combat") ? shot : null;
+    if (frame) stage.dataset.cardShot = frame.kind;
+    else delete stage.dataset.cardShot;
+    if (frame?.subject) frame.left ??= [...cast.children].find(el =>
+      el.dataset.avatar === frame.subject)?.dataset.facing === "right";
+    for (const figure of cast.children) {
+      const lead = !!frame?.subject && figure.dataset.avatar === frame.subject;
+      const other = !!frame?.partner && figure.dataset.avatar === frame.partner;
+      figure.toggleAttribute("data-card-subject", lead);
+      figure.toggleAttribute("data-card-partner", other);
+      figure.toggleAttribute("data-card-left", lead ? frame.left : other && !frame.left);
+    }
+    for (const prop of floor.children)
+      prop.toggleAttribute("data-card-detail", !!frame?.item && prop.dataset.item === frame.item);
     shore.render({
-      id, painting, world, night, traveler: currentActor(world),
-      line: !reviewing && !resolvedBeat && liveSeq === scene.line?.seq ? scene.line : null,
+      id, painting, world, night, trailDarkness, traveler: currentActor(world),
+      frame,
+      speaker: !frame && !resolvedBeat && !reviewing && !blind && !dreamReader && !sleepLight.hold &&
+        !reducedMotion.matches && !stage.hasAttribute("data-combat") && !trailDarkness &&
+        scene.activeSpeaker && !cardIsClosed(scene.activeSpeaker) ? scene.activeSpeaker : null,
       depth: upgrade ? null : authored.depth, overlay: scene.overlay,
       blocked: blind || paintedReview || dreamReader || sleepLight.hold || cardIsCovered(id) ||
         stage.matches('[data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'),
       lamp: stage.dataset.portableLight === "true",
-      actors: () => staging.actors.flatMap((actor, index) => {
+      actors: () => roles.flatMap((actor, index) => {
         const { id, pose, facing } = actor;
         if (drawnPortrait(id, pose === "sleep") || cardIsCovered(id)) return [];
         const figure = cast.children[index];
         const lamp = figure.querySelector('.portrait-held-item[data-item="lamp"]');
-        return { id, pose, facing, figure, illustrated: storyPortrait(actor),
+        return { id, pose, facing, figure, rest: actor.rest, illustrated: storyPortrait(actor),
           lamp: !!lamp && lamp.dataset.covered !== "true",
           lit: lamp?.dataset.lit === "true" };
       }),
@@ -537,14 +578,16 @@ export function createStageView({
     showGreekCast(models.filter(({ actor }) => !shore.owns(actor.id)), {
       locationId: scene.locationId, pack,
       landscape: region ? {
-        id, painting, night, seed: view.run?.seed ?? 143,
+        id, painting, night, trailDarkness, frame, seed: view.run?.seed ?? 143,
         scenery: view.elysiumCoordinates?.[id]?.scenery,
+        oak: id === "forest-oak" && !cardIsCovered("oak") && !drawnPortrait("oak") &&
+          view.actors.oak?.place === id && (view.actors.oak.sleeping ? "Sleep" : "Idle"),
         itemsOnly: Boolean(upgrade || (travel && id !== "forest-cottage") ||
           (resident && !home) || /jocasta-rooms-(buried|shrouded|hanging)|polynices-hollow/.test(painting)),
         station: !cardIsCovered("station"),
         back: !cardIsCovered("behind-station"),
         mirror: !cardIsCovered("attic"),
-        lit: !cardIsCovered("lamp") && lampLitHere(view, id),
+        lit: lamp,
       } : null,
       obscured: blind || dreamReader || sleepLight.hold || cardIsCovered(scene.locationId) ||
         trailDarkness >= 1 || stage.dataset.combat === "true",
@@ -560,10 +603,11 @@ export function createStageView({
   }
 
   return {
-    prepareStage,
+    prepareStage, frameCard,
     dropFigure,
     renderStageScene,
     clearRenderedCast() {
+      shot = null;
       renderedCast = "";
     },
     clearShownStageLevels() {

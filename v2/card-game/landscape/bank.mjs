@@ -73,15 +73,18 @@ function hills({ quad, cylinder, rock }, state, basin) {
       0.98,
       6,
     );
-    for (let i = 0; i < 6; i++) {
-      const y = root + h * (0.067 + 0.132 * i),
-        r = h * wide * (1 - i * 0.139);
-      for (let k = 0; k < 8; k++) {
+    const far = z < -13 || x > 6 || x < -15;
+    const tiers = far ? 4 : 6;
+    const sides = far ? 6 : 8;
+    for (let i = 0; i < tiers; i++) {
+      const y = root + h * (0.067 + (0.66 * i) / (tiers - 1)),
+        r = h * wide * (1 - (i * 0.695) / (tiers - 1));
+      for (let k = 0; k < sides; k++) {
         const pt = (j, l, tip) => {
-          const a = ((j + i * 0.47) * Math.PI) / 4;
-          const radius = r * l * (0.92 + 0.18 * Math.sin(x * 2 + j * 3 + i));
+          const a = ((j + i * 0.47) * Math.PI * 2) / sides;
+          const radius = r * l * (0.92 + 0.25 * Math.sin(x * 2 + j * 3 + i));
           return [
-            x + Math.cos(a) * radius,
+            x + Math.cos(a) * radius + (0.05 * h * Math.sin(z) * i) / tiers,
             y + h * tip + 0.11 * Math.sin(7 * j + i),
             z + Math.sin(a) * radius,
           ];
@@ -90,8 +93,8 @@ function hills({ quad, cylinder, rock }, state, basin) {
           "pond",
           [
             pt(k, 0.09, 0.335),
-            pt((k + 1) % 8, 0.09, 0.335),
-            pt((k + 1) % 8, 1, 0),
+            pt((k + 1) % sides, 0.09, 0.335),
+            pt((k + 1) % sides, 1, 0),
             pt(k, 1, 0),
           ],
           [0.384, 0.075, 0.436, 0.222],
@@ -128,7 +131,18 @@ function hills({ quad, cylinder, rock }, state, basin) {
       1,
     ),
   );
-  wall(quad, "#16233f", -95, 73, -31, 12.7, 47, undefined, [0.45, 0.45, 1, 1], 5);
+  wall(
+    quad,
+    "#16233f",
+    -95,
+    73,
+    -31,
+    12.7,
+    47,
+    undefined,
+    [0.45, 0.45, 1, 1],
+    5,
+  );
 }
 
 function bank({ quad, box, grid, rock }, layer) {

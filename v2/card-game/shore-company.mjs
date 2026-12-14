@@ -1,5 +1,6 @@
 import {
   actorHeight,
+  playable,
   groupClose,
   placement,
   progress,
@@ -37,12 +38,12 @@ export function companyCast(
         ? previous?.actors.find((a) => a.id === "greek-ismene")
         : undefined);
     if (was) old.delete(was.figure);
-    const slot = actor.id === traveler ? 0 : same ? was?.slot : undefined;
+    const slot = actor.id === traveler ? 0 : same && was?.slot ? was.slot : undefined;
     if (slot != null) occupied.add(slot);
     return {
       ...actor,
       slot,
-      arrival: same && !reduced && !crossing ? (was ? was.arrival : {}) : null,
+      arrival: actor.pose !== "sleep" && same && !reduced && !crossing ? (was ? was.arrival : {}) : null,
     };
   });
   for (const actor of cast
@@ -79,7 +80,7 @@ export function meeting(actors, first, second, kind, start, speed = 1) {
   if (
     !first ||
     first === second ||
-    pair.some((a) => !a?.figure.dataset.shoreModel)
+    pair.some((a) => !a?.figure.dataset.shoreModel || a.pose === "sleep")
   )
     return;
   const points = pair.map((a) => placement.get(a.figure)?.point);
@@ -279,7 +280,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
         : { point };
     } else if (moving && traveler) {
       const u = progress(t, trip.reverse);
-      const point = region.mark(id, trip.leg, u, close);
+      const point = region.mark(id === state.traveler ? "vale" : "keeper", trip.leg, u, close);
       pose = {
         point,
         walking: true,
@@ -297,9 +298,9 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     const foot = projectFoot(point, camera, width, height, floor);
     const metres = actorHeight(id);
     const walking = !!pose?.walking;
-    const stride = id === "vale" ? 0.9 : 0.85;
+    const stride = playable(id) ? 0.9 : 0.85;
     placement.set(figure, {
-      point,
+      point, home,
       metres,
       presence: 1,
       ray: foot.ray,
@@ -315,6 +316,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       walking,
       stride: pose?.stride ?? 0,
       pivot: pose?.pivot ?? 0,
+      distance: pose?.distance,
       time: ((pose?.distance ?? 0) * (28 / 24)) / (stride * 1.26),
       turn: (pose?.turn ?? 0) + foot.yaw,
       nod: pose?.nod ?? 0,

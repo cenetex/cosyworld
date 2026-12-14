@@ -4,12 +4,13 @@ import { valueOf } from "../motives.mjs";
 import { toldWant } from "../talk-quest.mjs";
 import { matchesWantedItem } from "../want.mjs";
 import { needed } from "./social.mjs";
+import { things } from "./catalog.mjs";
 import { makeSocialPrior, SOCIAL_HIDDEN, socialChecksum } from "./social-prior.mjs";
-import { encodeV7, FEATURES as V7_FEATURES, HORIZONS, TASKS, v7Context } from "./social-v7.mjs";
+import { encodeV7, HORIZONS, TASKS, v7Context } from "./social-v7.mjs";
+import { FEATURES_V8 } from "./social-schema.mjs";
 
 export const FORMAT_V8 = "cw-social-prior-v8";
-export { HORIZONS, TASKS };
-export const FEATURES_V8 = [...V7_FEATURES, "tradeKnownPayment", "giveKnownPayment", "tradeOtherWhenKnown", "askHighValueCold"];
+export { FEATURES_V8, HORIZONS, TASKS };
 const scale = (n) => Math.max(0, Math.min(64, Math.round(64 * n)));
 
 export function encodeV8(input) {
@@ -70,8 +71,9 @@ export function createGatedV8Hook(v8Artifact, v5Artifact, options = {}) {
     socialGate(world, actor, goal, candidates) {
       const { task } = v7Context(world, actor, goal);
       const reason = heldByHuman(world, goal.target) ? "player" :
-        v8Artifact.thresholds[task] < 24 ? "supported" :
-          candidates.some(allowTrade) ? "tradeOnly" : "disabled";
+        goal.item && (things[goal.item]?.office || things[goal.item]?.requires?.length) ? "story" :
+          v8Artifact.thresholds[task] < 24 ? "supported" :
+            candidates.some(allowTrade) ? "tradeOnly" : "disabled";
       observe?.({ actor, task, reason });
       if (reason === "supported") return allowAll;
       return reason === "tradeOnly" ? allowTrade : null;

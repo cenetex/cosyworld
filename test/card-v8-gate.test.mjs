@@ -1,11 +1,13 @@
 import { expect, it } from "vitest";
 import { learnedPlan } from "../v2/card-game/adaptive-learning.mjs";
+import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { encodeSave } from "../v2/card-game/world.mjs";
+import { withPlanRanker } from "../v2/card-game/world/ranker.mjs";
 import { advance, scenario } from "../v2/scripts/social-forks.mjs";
 import { travelCases } from "../v2/scripts/social-travel.mjs";
 import { crowdCases } from "../v2/scripts/social-crowds.mjs";
 import { policies } from "../v2/scripts/v7-policies.mjs";
-import { gatedPolicy, gatedV8Policy } from "../v2/scripts/v8-gate.mjs";
+import { gatedPolicy, gatedV8Policy, hybridV8Policy } from "../v2/scripts/v8-gate.mjs";
 import { opening } from "../v2/scripts/audit-v8-gate.mjs";
 
 it.each([["moth","request"], ["greek-elder","faction"]])(
@@ -96,5 +98,23 @@ it("gates v8 neural choices safely away from human targets while preserving open
   expect(gates.at(-1)).toEqual({actor, task:"travel", reason:"player"});
   const baseline = opening(32000, "rules", 10);
   const v8Gated = opening(32000, "v8Gated", 10);
+  const v8Hybrid = opening(32000, "v8Hybrid", 10);
   expect(v8Gated).toMatchObject({player:baseline.player, caller:baseline.caller, harbor:true, reversals:0});
+  expect(v8Hybrid).toMatchObject({player:baseline.player, caller:baseline.caller, harbor:true, reversals:0, refusals:0});
+  expect(hybridV8Policy().idleOnly).toBe(true);
+  expect(hybridV8Policy().socialPrior).toBeTypeOf("function");
+});
+
+it("applies hybrid v8 + idle ranker by default in live dispatchShared while honoring explicit null override", () => {
+  const f = travelCases("selection")[1];
+  const created = dispatchShared({ op: "create", save: encodeSave(f.s), seed: f.seed });
+  const view = dispatchShared({ op: "view", world: created.world, actor: "vale", claimed: ["vale"], present: ["vale"] });
+  const wait = view.actions.find(a => a.kind === "wait" && !a.sleep && !a.guards);
+  const live = dispatchShared({ op: "play", world: created.world, action: wait, actor: "vale", claimed: ["vale"], present: ["vale"] });
+  const explicitHybrid = withPlanRanker(hybridV8Policy(), () =>
+    dispatchShared({ op: "play", world: created.world, action: wait, actor: "vale", claimed: ["vale"], present: ["vale"] }));
+  const explicitRules = withPlanRanker(null, () =>
+    dispatchShared({ op: "play", world: created.world, action: wait, actor: "vale", claimed: ["vale"], present: ["vale"] }));
+  expect(encodeSave(live.world)).toBe(encodeSave(explicitHybrid.world));
+  expect(encodeSave(live.world)).not.toBe(encodeSave(explicitRules.world));
 });

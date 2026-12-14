@@ -72,7 +72,8 @@ void main(){
   rd=normalize(rd);
   if(lantern.w>.5)c+=glow(rd,end,lantern,.69);
   for(int i=16;i<24;i++){
-    if(world[i].w>.0)c+=glow(rd,end,world[i],1.08);
+    if(world[i].w<=0.)break;
+    c+=glow(rd,end,world[i],1.08);
   }
   float vignette=dot(uv-.5,uv-.5);
   c*=1.035-.41*vignette;

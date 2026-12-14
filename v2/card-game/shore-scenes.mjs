@@ -186,9 +186,7 @@ const coast = {
             [1, 3.9, -13, 0.82], [32, 4.4, -16, 0.92], [49, 4.7, -15, 1],
           ]
         : [],
-      water: night ? [0.036, 0.094, 0.184, 0.95] : [0.027, 0.302, 0.52, 1.5],
       seed: world.run?.seed ?? 143,
-      air: night ? [0.192, 0.247, 0.42, 0.21] : [0.61, 0.79, 0.98, 0.084],
     };
   },
 };
@@ -210,7 +208,6 @@ const valley = {
       seed: world?.run?.seed ?? 143,
       night,
       seen,
-      tint: night ? [0.34, 0.44, 0.69] : [1, 1, 1],
       materials: {
         ridge: "./assets/wilderness/frostpine-ridge.webp",
         earth: "./assets/wilderness/mirror-tarn.webp",
@@ -224,8 +221,6 @@ const valley = {
       ]
         .filter(([key]) => seen.includes(key))
         .map(([, x, y, z]) => [x, y, z, night ? 1.3 : 0.21]),
-      water: night ? [0.045, 0.14, 0.23, 0.55] : [0.078, 0.49, 0.6, 0.88],
-      air: night ? [0.17, 0.25, 0.46, 0.32] : [0.68, 0.84, 0.95, 0.19],
     };
   },
 };

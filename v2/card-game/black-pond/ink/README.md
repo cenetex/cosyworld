@@ -28,9 +28,21 @@ Choose **Settings → Play → Stage → Painted + Ink**. A fixed camera frames 
 
 Each place uses a procedural set, depth contours and brush paths. The painted cards, custom drawings, earned scenes, special story art and covered objects retain their original artwork. **pond-stage.mjs** selects the set and its sky. **pond-world.mjs** mounts the same item meshes for the floor and hands. **test/atlas-ink.test.mjs** checks the live catalog against both builders.
 
+The illustrated stage, fixed sets and travel use the same clock in **stage-light.mjs**. Edit its hourly keys to change daylight across all views. **stage-palette.mjs** converts that light to colors for the landscape, air, water and cast. Keep local materials in the set builders. The weather layer adds rain, mist and light pools over shaded geometry. The fixed sky supplies its own moon and stars.
+
+Keep **stage-palette.mjs** independent of the world so standalone previews can share it. Sky darkness ranges from zero in daylight to one at midnight. The fourth components of the air and water vectors set fog density and wave speed during travel.
+
+Windows, rain and lamps follow the outdoor sky even in a warm room. The walk to the cottage uses outdoor light up to the door. The reflected shore and the Theban night skyline already have their lighting painted in. Apply the time of day once, before fog, to the remaining surfaces.
+
+Run `CASES=harbor node v2/scripts/smoke-greek-stage.mjs` to check the fixed camera at noon, dusk and midnight. Rebuild the travel shader with `node v2/scripts/build-card-shore.mjs` after changing its GLSL or the shared lamp color.
+
 **stage-floor.mjs** casts the existing floor marks through the final fixed camera. It checks the nearby triangles for ground height and tests sightlines past leaves and railings. On the train, side props can rest on the benches. The objects keep those world coordinates during arrival. Their faces and tapered paths share the landscape depth buffer. **stage-shadows.mjs** caches a light-space depth map for the set and props. A lit floor lamp illuminates nearby surfaces.
 
 The game keeps the original item cards and the existing limits of six floor items on desktop and three on narrow screens. Held items and continuous walks use the separate item previews. Hiding the fixed scene restores the illustrated fallback.
+
+**pond-paint.mjs** uses the cast's mipmapped brush texture. The strokes follow the surface as the camera moves. Fixed sets use material 1 for boards, 8 for upright timber and 2 for foliage. Material 9 lets light through sails and awnings. Keep 3 for the switchable flame, 4 for steady light, 5 for reeds and 7 for floor props. `g.light(x, y, z, power)` adds warm light around a fixture. Each set can supply up to four fixtures in addition to the movable Lamp.
+
+Continuous travel uses a separate material list in **v2/shore/surface.frag**. In the valley, 25 follows the bark and 26 paints the canopy. Rebuild the travel renderer with `npm run v2:card:shore:build` after editing GLSL.
 
 Run `CASES=lamplight,gift,carry,river,school,temple,archive,radio,cottage,brook,clearing,station,attic MOTION=1 node v2/scripts/smoke-greek-stage.mjs` for the fixed views and moves. Replace `MOTION=1` with `WIDTH=390 HEIGHT=844` to check touch with reduced motion.
 
@@ -40,7 +52,17 @@ Select Vale's name or open [Mara in the cast panel](http://127.0.0.1:4177/card-g
 
 - `?actor=ada&shot=wide` shows Sage's seated movement. Use `?actor=greek-antigone&shot=face` for a veiled portrait or `?resident=242&shot=hand` for a seeded resident's grip. Append `&studio=1` for the controls. The plain URL opens the traced Vale rig. Use `?classic=1` for the original drawings.
 
-The game defaults to **Settings → Play → Stage → Painted + Ink**. On [connected routes](../../../shore/README.md), Shore draws the cast and landscape together. The Ink brush and pen follow each pose through walking, conversation, gifts and combat. Every location has a fixed camera for use off those routes. An arrival moves toward the actors’ mark while the last view fades. Reduced motion cuts straight to that mark. Turn off **3D travel** to keep the fixed stage even on the Theban coast. Choosing illustrated art pauses 3D travel. The game remembers both preferences. Covered actors, special story portraits and sleeping poses keep their authored artwork.
+The game defaults to **Settings → Play → Stage → Painted + Ink**. On [connected routes](../../../shore/README.md), Shore draws the cast and landscape together. The Ink brush and pen follow each pose through walking, conversation, gifts and combat. Every location has a fixed camera for use off those routes. An arrival moves toward the actors’ mark while the last view fades. Reduced motion cuts straight to that mark. Turn off **3D travel** to keep the fixed stage even on the Theban coast. Choosing illustrated art pauses 3D travel. The game remembers both preferences. Covered actors, custom drawings and special story portraits keep their authored artwork.
+
+### Cast and sleep poses
+
+Run `node v2/scripts/build-cast-study.mjs /tmp/cosy-cast.html` from the repository root with an unused output path. Open that file in a WebGL 2 browser. Choose a character and drag to turn. It contains the new models, the eight travellers, both spirits and a sample of the Greek and Void cast. All meshes and shaders are embedded in the file.
+
+- **stage-cast.mjs** loads the Fate, Solar, Ruby and visitor packs from a shared mesh library and one compressed packet per model. Each Solar character has a second model outside the temple. The game selects the model from the portrait chosen by the rules.
+- **stage-figures.mjs** builds woodland animals, tree faces, archive residents and the two brass mechanisms. Shapes use metres with the feet at Y = 0 and the nose toward +Z. Each view specifies yaw in radians and projected width in metres. The painter belongs to the current WebGL device. Texture unit 7 stores posed vertices and unit 8 holds the shadow map.
+- **shore-rest.mjs** bends the rig from its first idle frame. The hands and knees use different angles on each side. Long skirts wrap the seated knees in place of the normal walking deformation. Sage rests in her chair. The sleep pose breathes when motion is enabled. Repose holds still. Sculpted figures have separate awake and resting geometry and use the resting shape for both states.
+
+Run `node_modules/.bin/vitest run test/stage-cast.test.mjs test/card-shore-rest.test.mjs` to check roster coverage, sleep routing and model data. Run `CASES=fates,school,temple,gift,clearing,oak,archive,radio,sleep node v2/scripts/smoke-greek-stage.mjs` for prepared local game scenes.
 
 The game builds Greek scenery from the location, saved seed, light and berth or gate state. Void terraces also use the saved coordinate scenery. The same WebGL painter traces faces and strokes for both landscapes and renders the item models at their grips or floor positions. Covered objects, custom art and story paintings with an embedded character retain their existing presentation. These choices do not change discoveries or game rules.
 

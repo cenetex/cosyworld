@@ -6,20 +6,28 @@ export function floorMarks(stage, elements) {
   const w = stage.clientWidth,
     h = stage.clientHeight;
   const cast = stage.querySelector("#cast");
-  const avoid = [];
-  if (elements.length && cast && w > 700) {
+  const avoid = [], lanes = [];
+  const bankLamp = elements.some(el => el.dataset.item === "lamp") &&
+    stage.querySelector(":scope > [data-ink-pond]");
+  if (elements.length && cast && (w > 700 || bankLamp)) {
     const rect = cast.getBoundingClientRect();
     const left = rect.left - stage.getBoundingClientRect().left;
     for (const el of cast.querySelectorAll(".portrait:not([data-removing])")) {
       const mark = Number.parseFloat(el.style.getPropertyValue("--stage-x"));
-      if (Number.isFinite(mark)) avoid.push((left + (rect.width * mark) / 100) / w);
+      const at = (rect.width * mark) / 100;
+      if (Number.isFinite(at) && w > 700) avoid.push((left + at) / w);
+      if (bankLamp && el.getAttribute("aria-hidden") !== "true") {
+        const x = el.style.left.endsWith("px") ? parseFloat(el.style.left) : at;
+        if (Number.isFinite(x)) lanes.push((left + x) / w);
+      }
     }
   }
   return elements
     .filter((el) => el.offsetWidth > 0)
     .map((el) => ({
-      id: el.dataset.item,
+      id: el.dataset.item, detail: el.dataset.cardDetail !== undefined,
       avoid,
+      lanes: bankLamp && el.dataset.item === "lamp" ? lanes : undefined,
       variant: el.dataset.variant,
       lit: el.dataset.lit === "true",
       x: el.offsetLeft / w,
@@ -61,23 +69,39 @@ function pose(model, at, size, yaw, tilt) {
   };
 }
 
+function openBank(x, lanes, aspect) {
+  const narrow = aspect < 1;
+  const room = Math.min(0.14 / aspect, 0.126);
+  if (!lanes?.some(at => Math.abs(at - x) < room)) return null;
+  const positions = lanes.slice().sort((a, b) => a - b);
+  const gaps = [];
+  for (let i = 1; i < positions.length; i++) {
+    const a = positions[i - 1], b = positions[i];
+    if (b - a >= 2 * room) gaps.push(a + (b - a) * (narrow ? 0.4 : 0.5));
+  }
+  const nearest = gaps.sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0];
+  if (nearest == null || Math.abs(nearest - x) > 0.26) return null;
+  return [nearest, narrow ? 0.68 : 0.735];
+}
+
 export function floorMesh(marks, target, aspect, place, support) {
   const mesh = geometry(),
     contacts = [],
     centers = [];
   let wick = null;
-  for (const { id, variant, x, lift, span, lit, avoid } of marks) {
+  for (const { id, variant, x, lift, span, lit, avoid, lanes, detail } of marks) {
     const model = objectModel(id, variant);
     if (!model) continue;
-    const height = Math.min(0.123, aspect * 0.166, span * 1.24);
+    const height = Math.min(0.123, aspect * 0.166, span * 1.24) * (detail ? 1.38 : 1);
     const center = Math.max((height * 0.68) / aspect, Math.min(1 - (height * 0.68) / aspect, x));
+    const bank = place === "pond" && id === "lamp" && openBank(center, lanes, aspect);
     const desired = anchor(
-      [center, (place === "pond" ? 0.818 : 0.763) - lift * 0.009],
+      bank || [center, (place === "pond" ? 0.818 : 0.763) - lift * 0.009],
       target,
       aspect,
       place,
     );
-    const at = support ? support(desired, target, aspect, height, avoid, centers) : desired;
+    const at = support ? support(desired, target, aspect, height, bank ? [] : avoid, centers) : desired;
     const size = height / project(at, target, aspect)[2];
     const facing = Math.atan2(target[0] - at[0], target[2] - at[2]);
     const paper = /map|pass|card|sketch|notebook|writ|routes|tag|weaving/.test(id);

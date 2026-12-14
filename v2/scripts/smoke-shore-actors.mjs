@@ -24,12 +24,13 @@ try {
     if (!file) return route.fulfill({ contentType: "text/html", body: html });
     const glb =
       file.startsWith("assets/black-pond/") && file.endsWith(".glb");
-    if (!glb && !file.endsWith(".mjs")) return route.abort();
+    const json = file === "shared-cast.json";
+    if (!glb && !json && !file.endsWith(".mjs")) return route.abort();
     if (glb) requests++;
     const body = await readFile(new URL(file, game));
     return route.fulfill({
       body,
-      contentType: glb ? "model/gltf-binary" : "text/javascript",
+      contentType: glb ? "model/gltf-binary" : json ? "application/json" : "text/javascript",
     });
   });
   await page.goto("http://shore.test/");
@@ -65,7 +66,7 @@ try {
     window.actors = actors;
     window.init = () => createShoreActors(stage);
     actors.update(null);
-    window.show({ id: "nell" });
+    window.show({ id: "listener" });
   });
   await page.evaluate(() => {
     document.querySelector("#stage").toggleAttribute("data-blind", true);
@@ -98,6 +99,9 @@ try {
   assert(idle.equals(await page.screenshot()), "clearing selection restores it");
   await show({ facing: "left", walking: true, reduced: false });
   await page.waitForFunction((n) => window.draws >= n + 12, still + 9);
+  await show({ pose: "sleep", rest: "Sleep", lamp: false });
+  assert.equal(await visible.count(), 1);
+  assert(!idle.equals(await page.screenshot()), "a sleeping actor leaves the idle stance");
   await show({ pose: "sleep" });
   assert.equal(await visible.count(), 0);
   await show({ company: true, illustrated: true });

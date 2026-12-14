@@ -8,6 +8,8 @@ import {
 } from "./pond-camera.mjs";
 import { geometry, landscape, objectMesh } from "./pond-world.mjs";
 import { floorMesh, floorSupport } from "./stage-floor.mjs";
+import { stageInk } from "../../stage-ink.mjs";
+import { weakDevice } from "../../depth-parallax.mjs";
 import { painter } from "./pond-paint.mjs";
 
 export function pondRoom(
@@ -19,7 +21,7 @@ export function pondRoom(
   if (!gl) throw new Error("Pond needs WebGL 2");
   surface.addEventListener("webglcontextlost", lost, { once: true });
   const paint = painter(gl);
-  let shore, locationKey, support, floor, floorKey;
+  let trace, shore, locationKey, support, floor, floorKey;
   const plate = display ? document.createElement("canvas") : null;
   let lastFrame;
   const models = new Map(),
@@ -98,11 +100,26 @@ export function pondRoom(
         plate.getContext("2d").drawImage(ink, 0, 0);
         lastFrame = frame;
       }
-    } else target = paint.render(parts, camera, width, height, style);
+    } else {
+      target = paint.render(parts, camera, width, height, style);
+      if (set) {
+        trace ??= stageInk(gl, weakDevice({
+          deviceMemory: navigator.deviceMemory,
+          hardwareConcurrency: navigator.hardwareConcurrency,
+          saveData: navigator.connection?.saveData,
+        }));
+        trace(width, height, set.trailDarkness);
+      }
+    }
     ctx.save();
     ctx.resetTransform();
     ctx.drawImage(target, 0, 0);
     ctx.restore();
+    if (floor?.wick) {
+      const [x, y] = project(floor.wick, camera, width / height);
+      const wick = x.toFixed(6) + "," + y.toFixed(6);
+      if (ctx.canvas.dataset.inkWick !== wick) ctx.canvas.dataset.inkWick = wick;
+    } else delete ctx.canvas.dataset.inkWick;
     if (floor) ctx.canvas.dataset.floorModels = JSON.stringify(floor.centers);
     else delete ctx.canvas.dataset.floorModels;
     ctx.canvas.dataset.scenePaths = parts.reduce((n, p) => n + p.count, 0);
@@ -140,6 +157,7 @@ export function pondRoom(
       for (const m of models.values()) m.dispose();
       shore?.dispose();
       floor?.dispose();
+      trace?.dispose();
       paint.dispose();
     },
   };

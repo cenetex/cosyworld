@@ -35,9 +35,215 @@ function masonry({ triangle, stroke }) {
   return { strip, drum, glint };
 }
 
+function numberedDiadem(g, number) {
+  const { strip, glint } = masonry(g);
+  const prime = socketNumber(number);
+  for (const side of [-1, 1]) {
+    const point = (u, v, depth) => [
+      side * (.21 + u * 2.35),
+      5.35 + v + (prime ? .51 - u * .59 : .38 * Math.sin(u * Math.PI) - .19 * u),
+      -6.32 + depth + .62 * u * u,
+    ];
+    const edge = (v, depth) => along(24, (t) => point(t, v, depth));
+    strip(edge(-.14, 0), edge(.14, 0), ink);
+    strip(edge(-.14, 0), edge(-.23, -.12), bronze);
+    strip(edge(.14, 0), edge(.19, -.09), gold);
+    g.stroke(edge(-.14, 0), gold, 1.85);
+    const count = side < 0 ? Math.floor(number / 10) : number % 10;
+    for (let j = 0; j < count; j++) {
+      const cut = (u, v) => point(.5 + .107 * (j - (count - 1) / 2) + u, v, .018);
+      const jewel = [cut(0, .127), cut(.033, 0), cut(0, -.127), cut(-.033, 0)];
+      g.triangle(jewel[0], jewel[1], jewel[3], side < 0 ? "#ffe391" : "#97efff", 4);
+      g.triangle(jewel[2], jewel[1], jewel[3], side < 0 ? gold : "#65b6dd", 4);
+    }
+    glint(point(1, 0, .05), .21);
+  }
+  glint([0, prime ? 5.79 : 5.37, -6.3], prime ? .36 : .29, prime ? sun : frost);
+}
+
+function inlay(g, number, type) {
+  const colors = {
+    8: ["#774057", "#c46a4e", "#e49652"],
+    13: ["#345482", "#4789af", "#81c7d9"],
+    19: ["#513c7a", "#735194", "#a58fe4"],
+    21: ["#225359", "#307670", "#60b696"],
+  };
+  const [shade, body, edge] = colors[type];
+  const flushHeight = .6508;
+  const petals = 8 + (number % 10);
+  const { strip } = masonry(g);
+  for (let j = 0; j < petals; j++) {
+    const path = (side) => along(9, (t) => ring(0, flushHeight, 0, 2.23 + 1.45 * t,
+      (j + side * .41 * Math.sin(Math.PI * t) + (t - .5) * .13) * tau / petals));
+    const ridge = path(0);
+    strip(path(-1), ridge, shade);
+    strip(path(1), ridge, body);
+    g.stroke(path(1), edge, 2.1);
+    g.stroke(ridge, bronze, 1.75);
+  }
+}
+
+function frontierLandmark(g, number, type) {
+  const { stroke, triangle } = g;
+  const { drum, strip, glint } = masonry(g);
+  const tens = Math.floor(number / 10), units = number % 10;
+  const sides = [-1, 1];
+  const jade = "#50c9ab", violet = "#6a589e", pearl = "#b0daee";
+  const thread = (path, tone, width) => stroke(along(32, path), tone, width);
+  function hoop(path, radius, width, paint) {
+    const curve = (r, z) => along(48, (t) => path(radius + r, z, t * tau));
+    const front = curve(0, 0), lip = curve(-width, 0);
+    strip(front, curve(.04, -.17), bronze);
+    strip(front, lip, paint);
+    strip(lip, curve(-width, -.22), ink);
+    stroke(front, gold, 2);
+    stroke(lip, sun, 1.35);
+  }
+
+  function goldLoom() {
+    const angle = .39 * Math.sin(number);
+    const height = 2.17 + .19 * tens;
+    const shuttle = (u, v, z) => [u, height + v + u * angle, -5.45 + z];
+    for (const s of sides) {
+      const post = (y, r) => along(8, (t) => ring(s * 2.19, y, -6, r, tau * t));
+      const profile = [[.14, .55], [.85, .47], [1.04, .25], [4.48, .17], [4.66, .36], [4.93, .26], [5.14, .016]];
+      for (let j = 1; j < profile.length; j++) {
+        const rim = post(...profile[j]);
+        strip(post(...profile[j - 1]), rim, j % 2 ? [ink, slate, "#724652"] : bronze);
+        stroke(rim, gold, 1.7);
+      }
+      for (let i = -1; i <= 1; i++)
+        stroke([[s * 2.19 + i * .16, 1.04, -5.76], [s * 2.19 + i * .11, 4.48, -5.83]], gold, 1.5);
+      for (const y of [1.12, 4.46]) {
+        const bar = (v) => [[0, y + v, -6], [s * 2.2, y + v, -6]];
+        strip(bar(-.13), bar(.13), bronze);
+        stroke(bar(0), sun, 2);
+      }
+      const tip = shuttle(1.52 * s, 0, 0);
+      for (const v of sides) {
+        triangle(shuttle(0, v * .32, 0), tip, shuttle(0, 0, .23), v === 1 ? "#dc8954" : "#78374d", 6);
+        stroke([shuttle(0, v * .32, 0), tip], gold, 2);
+      }
+    }
+    const count = 12 + units;
+    for (let i = 0; i < count; i++) {
+      const f = (i + .5) / count - .5;
+      const line = (t) => [f * (3.86 - .92 * Math.sin(Math.PI * t)), 4.46 - t * 3.34,
+        -5.96 + (i % 2 ? .17 : -.17) * Math.sin(t * Math.PI)];
+      strip(along(24, line), along(24, (t) => {
+        const [x, y, z] = line(t);
+        return [x + .047, y, z];
+      }), i % 4 ? "#eda64c" : sun, 4);
+      glint(line(.79 + .12 * Math.cos(i * .6)), .09);
+    }
+    for (let i = -6; i <= 6; i++) {
+      const x = i * .065;
+      const end = .31 * (1 - Math.abs(x / 1.52));
+      const at = (v) => shuttle(x, end * v, .75 * end * (1 - Math.abs(v)) + .04);
+      stroke([at(-1), at(0), at(1)], i % 3 ? jade : frost, 3.4);
+    }
+    thread((t) => shuttle(t * 2.19, -.17 - .94 * Math.sin(Math.PI * t), .24 - .79 * t), jade, 3);
+  }
+
+  function starMirrors() {
+    const count = 2 + tens % 3;
+    for (const s of sides) for (let i = 0; i < count; i++) {
+      const x = s * (1.49 + i * 1.32), y = 3.18 - .38 * i, z = -5.78 - i * 1.68;
+      const yaw = s * (.46 + units * .038 - .11 * i);
+      const mirror = (r, d, a) => {
+        const u = r * Math.cos(a);
+        return [x + u * Math.cos(yaw) - d * Math.sin(yaw),
+          y + r * 1.42 * Math.sin(a), z + d * Math.cos(yaw) + u * Math.sin(yaw)];
+      };
+      const radius = 1.23 - i * .15;
+      hoop(mirror, radius, .13, pearl);
+      for (let j = 0; j < 24; j++)
+        triangle(mirror(0, -.16, 0), mirror(radius - .12, -.16, j * tau / 24),
+          mirror(radius - .12, -.16, (j + 1) * tau / 24),
+          ["#538cb0", "#8ccdda", "#5773ac", violet, "#574685", "#416998"][Math.floor(j / 4)], 6);
+      for (let k = 0; k < 3; k++)
+        stroke([mirror(radius - .17, -.12, 1.43 + k * .19), mirror(radius - .17, -.12, 3.5 - k * .19)], frost, 2);
+      glint(mirror(0, -.02, 0), .31 - .04 * i, frost);
+      const seat = y - 1.42 * radius;
+      drum(x, .26, z, .31, seat - .19, slate, 8);
+      drum(x, seat - .15, z, .48, .16, bronze, 8);
+      drum(x, .18, z, .66, .21, violet, 8);
+      stroke([[x, .39, z + .31], [x, seat - .15, z + .31]], frost, 2);
+    }
+    for (let j = 0; j < 9; j++) drum(0, .36 + j * .20, -4.47 - j * .48, .88, .24, violet, 6);
+    glint([0, 3.18, -5.7], .55, frost);
+  }
+
+  function spiralWell() {
+    const turns = 24 + units;
+    const mouth = (r, d, a) => ring(0, 1.92 + d, -7, r, a);
+    hoop(mouth, 1.77, .42, violet);
+    for (let i = 0; i < 12; i++) {
+      const wall = (d, r) => along(4, (t) => mouth(r, d, tau * (i + t) / 12));
+      strip(wall(-.13, 1.74), wall(-1.83, 1.37), i % 2 ? "#353575" : "#4d5296");
+      stroke([wall(-.13, 1.74)[0], wall(-1.83, 1.37)[0]], violet, 2);
+    }
+    for (let j = 0; j < turns; j++) {
+      const a = tau * (j / turns + tens / 10);
+      const [x, y, z] = ring(0, .26 + 2.55 * j / turns, -7, 2.34, a);
+      drum(x, y, z, .64, .22, j % 3 ? violet : "#8879c5", 7);
+      if (j % 3 === 0) {
+        stroke([[x, y + .22, z], [x, y + .61, z]], gold, 3);
+        glint([x, y + .67, z], .14);
+      }
+    }
+    for (let i = 0; i < 3; i++) {
+      hoop((r, depth, a) => ring(0, 3.28 + depth + i * .51, -7, r, a), 1.72 - i * .37, .18, violet);
+    }
+    for (let i = 0; i < 12; i++) {
+      const drop = (h) => ring(0, h, -7, 1.6, i * tau / 12);
+      const y = 2.54 + .28 * Math.cos(i + tens);
+      stroke([drop(3.12), drop(y)], gold, 2);
+      glint(drop(y), .23);
+    }
+    glint([0, 4.69, -7], .27);
+  }
+
+  function jadeStairs() {
+    const steps = 10 + tens;
+    for (const s of sides) {
+      const stair = (t) => [s * (3.32 * (1 - t) + .44 * Math.sin(tau * t)),
+        .64 + 3.18 * t, -4.84 - t * (3.37 + .29 * units)];
+      for (let i = 0; i <= steps; i++) {
+        const [x, y, z] = stair(i / steps);
+        if (s > 0 && i === steps) continue;
+        drum(x, y - .41, z, .83, .41, i % 3 ? "#34897e" : jade, 6);
+        const edge = along(6, (t) => ring(x, y - .34, z, .837, tau * t));
+        strip(edge, along(6, (t) => ring(x, y - .045, z, .837, tau * t)), ["#21515b", "#287c75", "#309582"]);
+        stroke(edge, jade, 1.54);
+      }
+      const cable = (t) => [s * 3.32 * (1 - t), 4.65 - 1.46 * Math.sin(t * Math.PI), stair(t)[2]];
+      const pier = (y, r) => along(6, (t) => ring(s * 3.32, y, -4.84, r, tau * t));
+      strip(pier(.64, .29), pier(4.65, .096), [jade, "#34897e", ink]);
+      drum(s * 3.32, 4.51, -4.84, .21, .15, gold, 8);
+      glint([s * 3.32, 4.79, -4.84], .17, frost);
+      thread(cable, gold, 3.4);
+      for (let i = 2; i < steps; i += 2) {
+        const t = i / steps;
+        stroke([stair(t), cable(t)], gold, 1.72);
+        glint(cable(t), .083, frost);
+      }
+    }
+    glint([0, 4.65, -8.21 - .29 * units], .41);
+  }
+
+  if (type === 8) goldLoom();
+  else if (type === 13) starMirrors();
+  else if (type === 19) spiralWell();
+  else jadeStairs();
+}
+
 export function voidWorld(g, { id, seed, painting, scenery }) {
   const { stroke } = g, { drum, glint, strip } = masonry(g);
   const number = voidNumber(id);
+  const deep = painting?.match(/void-(\d+)\./u)?.[1];
+  const type = Number(deep) || number;
+  const frontier = number >= 10 && number !== type && [8, 13, 19, 21].includes(type);
   const random = samples(seed, id)("basalt");
   const phase = random(1) * tau;
   drum(0, 0, 0, 4.65, .637, "#23213e", 56);
@@ -66,6 +272,7 @@ export function voidWorld(g, { id, seed, painting, scenery }) {
   }
 
   for (let i = 0; i < 12; i++) {
+    if (frontier && i >= 4 && i < 8) continue;
     const x = (i - 5.5) * 2.29, y = 2.45 + random(i, 2) * 3.4;
     const z = -10 - random(i, 3) * 9, r = .28 + .93 * random(i);
     const base = along(11, (t) => ring(x, y, z, r, tau * t));
@@ -127,8 +334,6 @@ export function voidWorld(g, { id, seed, painting, scenery }) {
     glint([x, y, z], .24);
   }
 
-  const deep = painting?.match(/void-(\d+)\./u)?.[1];
-  const type = Number(deep) || number;
   const shift = number > 9 ? .54 * Math.cos(phase) : 0;
   const sides = [-1, 1];
   if (id === "elysium-gold-spiral" || id === "elysium-keystone-ledge" || number === 1) {
@@ -165,6 +370,10 @@ export function voidWorld(g, { id, seed, painting, scenery }) {
         stroke(along(18, (t) => point(.13 + t * (.48 + random(j) * .33), .1 + .062 * j, .102)), bronze, 1.65);
       stroke([[s * 2.77, 4.9, -5.9], point(1, 1)], gold, 2.1);
     }
+  } else if (frontier) {
+    numberedDiadem(g, number);
+    inlay(g, number, type);
+    frontierLandmark(g, number, type);
   } else if (type === 3 || type === 13) {
     for (const s of sides) {
       const x = s * 1.86 + shift;

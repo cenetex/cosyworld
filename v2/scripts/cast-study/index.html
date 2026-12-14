@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CosyWorld · The evening cast</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #1e222a;
+      color: #fff3d8;
+      font:
+        16px Georgia,
+        serif;
+      display: grid;
+      min-height: 100svh;
+      grid-template-rows: auto 1fr auto;
+    }
+    header,
+    footer,
+    .line,
+    .tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    header,
+    footer {
+      padding: 20px clamp(20px, 5vw, 84px);
+    }
+    header {
+      border-bottom: 1px solid #f5d0a033;
+    }
+    header b {
+      font-size: 24px;
+      font-style: italic;
+      font-weight: normal;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(280px, 32%) 1fr;
+      align-items: center;
+      max-width: 1640px;
+      width: 100%;
+      margin: auto;
+    }
+    article {
+      padding: 32px 0 32px clamp(20px, 5vw, 84px);
+    }
+    small,
+    label,
+    header span,
+    footer,
+    .line,
+    button,
+    select {
+      font:
+        500 14px system-ui,
+        sans-serif;
+    }
+    small,
+    label,
+    header span {
+      color: #e2bc84;
+      font-size: 11px;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: clamp(38px, 4.1vw, 78px);
+      line-height: 1.07;
+      letter-spacing: -0.04em;
+      font-weight: 400;
+      margin: 0.28em 0 0.5em;
+      overflow-wrap: anywhere;
+    }
+    p {
+      line-height: 1.5;
+      color: #dbcbb8;
+    }
+    label {
+      display: block;
+      margin: 24px 0 8px;
+    }
+    select,
+    button {
+      background: #282e38;
+      color: inherit;
+      border: 1px solid #817460;
+      border-radius: 6px;
+      padding: 12px;
+      cursor: pointer;
+    }
+    select {
+      width: 100%;
+      min-width: 0;
+    }
+    button:hover,
+    select:hover {
+      background: #3a4551;
+      border-color: #f4c97e;
+    }
+    button {
+      min-width: 76px;
+    }
+    .line {
+      margin-top: 24px;
+      padding-top: 19px;
+      border-top: 1px solid #f5d0a033;
+      color: #f2d29c;
+    }
+    .line button {
+      font-size: 22px;
+      line-height: 1;
+    }
+    figure {
+      position: relative;
+      margin: 0 auto;
+      width: min(100%, 76svh);
+      isolation: isolate;
+    }
+    figure::before {
+      content: "";
+      position: absolute;
+      inset: 3%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, #ddd1b8 5%, #b6a48f 61%, #938573 100%);
+      box-shadow:
+        inset 0 0 0 6px #21252c,
+        inset 0 0 0 7px #e4c58c,
+        0 0 0 1px #e4c58c99;
+      z-index: -1;
+    }
+    canvas {
+      width: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+      filter: drop-shadow(0 7px 6px #130f283d);
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+    #angle {
+      width: 100%;
+      accent-color: #e3b77c;
+      margin: 8px auto;
+      cursor: ew-resize;
+    }
+    #error {
+      position: absolute;
+      inset: 25% 12% auto;
+      color: #571d0d;
+      text-align: center;
+    }
+    footer {
+      color: #c6b6a3;
+      border-top: 1px solid #f5d0a033;
+      font-size: 12px;
+    }
+    @media (max-width: 760px) {
+      main {
+        display: flex;
+        flex-direction: column-reverse;
+      }
+      article {
+        padding: 5px 20px 18px;
+        width: 100%;
+        max-width: 490px;
+      }
+      figure {
+        width: min(100%, 47svh);
+      }
+      h1 {
+        font-size: 31px;
+        margin: 4px 0 0;
+      }
+      article p {
+        display: none;
+      }
+      header,
+      footer {
+        padding: 13px 20px;
+      }
+      label {
+        margin: 10px 0 5px;
+      }
+      select,
+      button {
+        padding: 9px;
+      }
+      header b {
+        font-size: 19px;
+      }
+      header span {
+        font-size: 9px;
+      }
+      .line {
+        margin-top: 8px;
+        padding-top: 8px;
+      }
+      footer span:last-child {
+        display: none;
+      }
+    }
+  </style>
+  <body>
+    <header><b>CosyWorld</b><span>Painted + Ink &nbsp; ✦ &nbsp; Cast study</span></header>
+    <main>
+      <article>
+        <small id="group"></small>
+        <h1 id="name" aria-live="polite"></h1>
+        <p>Drag the model to turn it. Choose a pose to see how the figure settles.</p>
+        <label for="cast">Character</label
+        ><select id="cast"></select>
+        <label for="poses">Pose</label>
+        <div class="tools">
+          <select id="poses">
+            <option value="Idle">Awake</option>
+            <option value="Sleep">Sleeping</option>
+            <option value="Walk">Walking</option>
+            <option value="Repose">Still repose</option></select
+          ><button id="play"></button>
+        </div>
+        <label for="angle">Turn</label><input id="angle" type="range" min="-3.142" max="3.142" step=".001" />
+        <div class="line">
+          <button id="before" aria-label="Previous character">←</button><span id="folio"></span
+          ><button id="after" aria-label="Next character">→</button>
+        </div>
+      </article>
+      <figure>
+        <canvas width="960" height="960" id="actor" aria-label="Rotatable 3D character"></canvas>
+        <p id="error" role="alert" hidden></p>
+      </figure>
+    </main>
+    <footer>
+      <span>Offline model viewer &nbsp; | &nbsp; WebGL 2</span><span>Use ← and → to browse the cast</span>
+    </footer>
+  </body>
+</html>

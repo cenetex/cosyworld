@@ -1,3 +1,5 @@
+import { woodlandFigure } from "./woodland-figures.mjs";
+import { figureMesh } from "./figure-mesh.mjs";
 import { samples } from "../../landscape/relief.mjs";
 import { atelier } from "./aegean-art.mjs";
 
@@ -13,7 +15,7 @@ const gold = "#ffcd71",
   timber = "#833e2d",
   shade = "#381f33";
 
-export function woodlandWorld(g, { id, seed, painting = "" }) {
+export function woodlandWorld(g, { id, seed, painting = "", oak }) {
   const { block, triangle, quad, turn, stroke, stone, roll, tree } = atelier(
     g,
     samples(seed, id)("woodland"),
@@ -257,7 +259,7 @@ export function woodlandWorld(g, { id, seed, painting = "" }) {
     }
   }
   if (hollow) {
-    const x = -1.19,
+    const x = id === "forest-oak" ? 1.03 : -1.19,
       z = -3.39;
     tree(x, 0.5, z - 1.7, 2.42);
     turn(
@@ -297,12 +299,19 @@ export function woodlandWorld(g, { id, seed, painting = "" }) {
       triangle([x, 2.4, z + 1.94], f(i / 34), f((i + 1) / 34), shade);
       stroke([f(i / 34), f((i + 1) / 34)], "#f6a354", 3);
     }
+    if (id === "forest-oak" && oak) {
+      const point = ([u,v,w]) => [x+1.23*u, 1.18+1.23*v, z+2.08+1.23*w];
+      woodlandFigure("oak", figureMesh({
+        triangle: (a,b,c,k) => g.triangle(point(a), point(b), point(c), k),
+        stroke: (points,k,width) => g.stroke(points.map(point), k, width),
+      }), oak === "Sleep");
+    }
     if (id.endsWith("hollow")) block(x, 1.77, z + 2.08, 1.49, 0.087, 0.48, timber, gold);
   }
   if (trail) {
     const z = id.endsWith("garden") ? -5.28 : -9,
       x = 1.5;
-    block(x, 0.6, z, 4.6, 2.9, 2.1, "#526f77");
+    block(x, 0.6, z, 4.6, 2.9, 2.1, "#526f77", shade, shade, 1);
     triangle([x - 2.36, 3.48, z + 1.06], [x + 2.36, 3.48, z + 1.06], [x, 5.24, z + 1.06], "#475061");
     for (const s of [-1, 1])
       quad(
@@ -313,10 +322,35 @@ export function woodlandWorld(g, { id, seed, painting = "" }) {
         "#9d4836",
       );
     for (let j = 0; j < 16; j++) block(x, 0.62 + j * 0.175, z + 1.052, 4.6, 0.027, 0.079, "#273643");
+    const attic = (t, r) => [x + r * Math.cos(t * tau), 4 + r * Math.sin(t * tau), z + 1.13];
+    for (let i = 0; i < 24; i++)
+      triangle(attic(0, 0), attic(i/24, 0.32), attic((i+1)/24, 0.32), "#ffb044", 4);
+    for (const r of [0.32, 0.39]) stroke(curve(40,t=>attic(t,r)), shade, 4);
+    for (const s of [-1,1]) {
+      stroke([attic(0.125*s,0.32), attic(0,0), attic(0.5+0.125*s,0.32)], shade, 3.8);
+      const eave = (t, h) => [x + s * t * 2.79, 5.34 - t * 2.08 + h, z + 1.48];
+      quad(eave(0,0),eave(1,0),eave(1,-0.19),eave(0,-0.19),timber,1);
+      stroke([eave(0,-0.14),eave(0.5,-0.14),eave(1,-0.14)],gold,2.6);
+      block(x+s*2.19,0.57,z+1.14,0.18,2.98,0.25,shade,timber,shade,1);
+      for (let i = 0; i < 42; i++) {
+        const [a,b,c] = eave(0.2+trace(i,s+31)*0.72,-0.12);
+        const l = trace(i,s+41)*0.36;
+        triangle([a,b,c],[a+0.11,b+0.07,c+0.04],[a+0.04,b-l,c+0.08],leaf[i%4],2);
+      }
+    }
     for (let j = -1; j <= 1; j++) {
-      block(x + j * 1.44, 1.29, z + 1.1, 0.95, 1.25, 0.094, "#ffb854", gold, gold, 4);
-      block(x + j * 1.44, 1.26, z + 1.2, 0.063, 1.31, 0.094, shade);
-      block(x + j * 1.44, 1.87, z + 1.2, 1, 0.08, 0.1, shade);
+      const center = x + j * 1.44;
+      g.light(center, 1.83, z + 1.51, 0.49);
+      block(center,1.17,z+1.13,1.15,1.47,0.15,shade);
+      for (const y of [1.19,2.52]) block(center,y,z+1.22,1.26,0.1,0.32,timber,gold,shade,1);
+      for (let i = 0; i < 17; i++) {
+        const a = center + i * 0.064 - 0.51, b = 1.28 + trace(j+5,i)*0.21;
+        triangle([a-0.04,1.23,z+1.37],[a+0.06,1.23,z+1.36],[a+0.12,b,z+1.35],leaf[i%4],2);
+        if (i % 2) stroke([[a,b,z+1.36],[a+0.053,b+0.042,z+1.36]],blush[i%4],4.3);
+      }
+      block(center, 1.29, z + 1.2, 0.95, 1.25, 0.094, "#ffb854", gold, gold, 4);
+      block(center, 1.26, z + 1.26, 0.063, 1.31, 0.094, shade);
+      block(center, 1.87, z + 1.26, 1, 0.08, 0.1, shade);
     }
     for (let j = 0; j < 11; j++) {
       const a = -1.8 + j * 0.26,

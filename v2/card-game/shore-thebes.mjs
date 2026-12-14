@@ -1,6 +1,8 @@
+import { samples } from "./landscape/relief.mjs";
 import { coastline } from "./landscape/coast.mjs";
 import { quayHeight as grade } from "./landscape/surfaces.mjs";
 import * as m from "./shore-materials.mjs";
+import { roadHeight } from "./shore-escort.mjs";
 import { buildCadmea } from "./shore-cadmea.mjs";
 
 export function buildThebes(kit, state) {
@@ -16,6 +18,10 @@ export function buildThebes(kit, state) {
   }
   function waterfront() {
     coastline(kit, state, cypress);
+    const top = (x, z) => [x,roadHeight(x),z];
+    quad(m.masonry,[top(-2,-9.6),top(-2,-4.86),[-2,-.12,-4.86],[-2,-.12,-9.6]],undefined,.74);
+    for(const [a,b] of [[-2,2],[2,6]])
+      quad(m.masonry,[top(a,-4.86),top(b,-4.86),[b,-.12,-4.86],[a,-.12,-4.86]],undefined,.81);
     box(m.masonry, [0, 0.12, 4.31], [32, 0.42, 0.22]);
     for (let i = 0; i < 5; i++) {
       const z = 4.2 - 3.1 * i;
@@ -52,13 +58,62 @@ export function buildThebes(kit, state) {
       if (night) cylinder("#ffbc52", [x, 2.41, -5.74], 0.47, 0.21, 0);
     }
   }
+  function upperCity() {
+    const x = -3.7, z = -20.7;
+    const relief = samples(state.seed, "thebes")("upper city");
+    for (const i of [-3,-2,2,3]) {
+      const px = x + 3.73 * i;
+      const h = 4.65 + relief(i) * 1.88;
+      const pz = z - 1.24 - relief(i,1);
+      box(m.lime,[px,h/2,pz],[3.86,h,2.82]);
+      box(m.masonry,[px,1.09,pz],[3.94,2.72,3.01]);
+      box(m.oak,[px,h-1.65,pz+1.43],[3.8,.12,.19]);
+      for (const s of [-1,1]) {
+        const end = pz+1.76*s;
+        quad(m.roof,[[px-2,h+.76,pz],[px+2,h+.76,pz],[px+2,h,end],[px-2,h,end]]);
+        const a = px + .9*s, b = pz + 1.43;
+        quad(m.banner,[[a-.52,h-.16,b],[a+.52,h-.16,b],[a+.52,h-.57,b+.41],[a-.52,h-.57,b+.41]]);
+        quad(night ? "#ffcf7e" : iron,[[a-.31,h-.31,b],[a+.31,h-.31,b],[a+.31,h-1.43,b],[a-.31,h-1.43,b]]);
+      }
+    }
+    box(m.masonry,[x,3.02,z-1.69],[10.77,6.36,3.68],undefined,.87);
+    box(m.marble,[x,6.29,z-1.66],[11.18,.21,3.88]);
+    box(m.lime,[x,7.71,z-2.46],[9.16,2.94,2.37],undefined,.53);
+    for (let j = 0; j < 8; j++) {
+      const col = x + 1.36 * (j-3.5);
+      cylinder(m.pillar,[col,6.36,z-.24],2.67,.238,.18,undefined,1.1,7);
+      box(m.marble,[col,8.99,z-.24],[.68,.29,.69]);
+    }
+    box(m.frieze,[x,9.32,z-1.61],[10.67,.39,3.78]);
+    box(m.marble,[x,9.61,z-1.61],[10.93,.19,4.01]);
+    const ridge = [x,11.15,z+.48], base = (s) => [x+s*5.6,9.68,z+.48];
+    quad(m.lime,[ridge,ridge,base(1),base(-1)]);
+    for(const s of [-1,1]) {
+      const a = base(s);
+      quad(m.roof,[a,ridge,[x,11.15,z-3.83],[a[0],a[1],z-3.83]]);
+      beam(m.roof,a,ridge,.21);
+    }
+    const seal = z+.51;
+    quad(m.bronze,[[x-.49,10.8,seal],[x+.49,10.8,seal],[x+.49,9.82,seal],[x-.49,9.82,seal]]);
+  }
+
+  function taper(material,x,y,z,h,r,s,light,sides) {
+    const point = (i,r,lift) => {
+      const a = (i % sides) * 2 * Math.PI / sides;
+      return [x+r*Math.sin(a),y+lift,z+r*Math.cos(a)];
+    };
+    for (let i=0; i<sides; i++) {
+      quad(material, [point(i,s,h),point(i+1,s,h),point(i+1,r,0),point(i,r,0)],
+        undefined, light * (.84 + .19 * Math.cos(i*2*Math.PI/sides+.6)));
+    }
+  }
   function amphora(x, y, z, h) {
     const pot = (at, height, base, top, light) =>
-      cylinder(m.clay, [x, y + h * at, z], h * height, h * base, h * top, undefined, light, 9);
+      taper(m.clay, x, y + h * at, z, h * height, h * base, h * top, light, 9);
     pot(0, 0.53, 0.14, 0.31, 0.84);
     pot(0.53, 0.21, 0.31, 0.14, 1.05);
     pot(0.74, 0.17, 0.14, 0.13, 0.76);
-    pot(0.91, 0.06, 0.15, 0.19, 1.21);
+    cylinder(m.clay, [x,y+.91*h,z], .06*h, .13*h, .19*h, undefined, 1.21, 9);
     cylinder(iron, [x, y + h * 0.97, z], h * 0.008, h * 0.14, h * 0.14);
     for (const s of [-1, 1]) {
       const handle = [x + s * h * 0.34, y + h * 0.82, z];
@@ -87,7 +142,7 @@ export function buildThebes(kit, state) {
   function cypress(x, z, h, bottom = grade(z)) {
     cylinder(m.oak, [x, bottom, z], 0.92, 0.12, 0.08, undefined, 0.73, 6);
     for (const [y, r, s, light] of [[0, 0.055, 0.094, 0.65], [0.29, 0.095, 0.071, 0.93], [0.56, 0.072, 0.036, 1.11], [0.75, 0.036, 0, 1.2]]) {
-      cylinder(m.needles, [x + 0.096 * y, bottom + 0.51 + h * y, z], h * 0.31, h * r, h * s, undefined, light, 7);
+      taper(m.needles, x + 0.096 * y, bottom + 0.51 + h * y, z, h * 0.31, h * r, h * s, light, 7);
     }
   }
 
@@ -162,6 +217,12 @@ export function buildThebes(kit, state) {
       box(m.oak, [wall, level, z - 0.48], [0.18, 0.13, 2.46], undefined, 0.88);
     box(m.oak, [wall, y + 1.31, z - 0.96], [0.065, 1.21, 0.8]);
     box(m.marble, [wall, y + 0.68, z - 0.96], [0.28, 0.11, 1.03]);
+    const awning = (i,dx,dy) => [wall+dx,y+dy,z-1.62+i*.205];
+    for(let i=0;i<7;i++){
+      const cloth = i%2 ? "#f7d28c" : "#b94328";
+      quad(cloth,[awning(i,0,2.17),awning(i+1,0,2.17),awning(i+1,.82,1.88),awning(i,.82,1.88)]);
+      quad(cloth,[awning(i,.82,1.88),awning(i+1,.82,1.88),awning(i+1,.83,1.74),awning(i,.83,1.74)],undefined,.83);
+    }
     const edge = width / 2 + 0.25;
     quad(m.roof, [[x - edge, h + 0.79, z - 0.31], [x + edge, h + 0.79, z - 0.31], [x + edge, h, front + 0.33], [x - edge, h, front + 0.33]]);
     quad(m.roof, [[x - edge, h, z - 2], [x + edge, h, z - 2], [x + edge, h + 0.79, z - 0.31], [x - edge, h + 0.79, z - 0.31]]);
@@ -231,13 +292,36 @@ export function buildThebes(kit, state) {
       }
     }
     const well=[-6.92,y,-15.11];
-    for(const [lift,h,r,k] of [[0,.14,1.23,.81],[.14,.76,.94,1],[.9,.15,1.04,1.12]])
-      cylinder(m.marble,[well[0],y+lift,well[2]],h,r,r, undefined,k,14);
-    cylinder(iron,[well[0],y+1.05,well[2]],.019,.81,.81, undefined,1,14);
+    for(const [lift,h,r,top] of [[0,.14,1.23,.97],[.14,.11,.97,.95],[.25,.51,.95,.99],[.76,.14,.99,1],[.9,.15,1,1.12]])
+      taper(lift===.25?m.frieze:m.marble,well[0],y+lift,well[2],h,r,top,1,14);
+    cylinder(m.marble,[well[0],y+1.04,well[2]],.02,1.12,1.12,undefined,1,14);
+    cylinder(iron,[well[0],y+1.06,well[2]],.019,.81,.81, undefined,1,14);
     for(const x of [-7.76,-6.08])
       beam(m.oak,[x,y+.97,-15.11],[x,y+2.51,-15.11],.096);
     beam(m.oak,[-8.04,y+2.49,-15.11],[-5.81,y+2.49,-15.11],.14);
-    beam(rope,[-6.93,y+2.41,-15.11],[-6.93,y+.93,-15.11],.029);
+    beam(rope,[-6.93,y+2.41,-15.11],[-6.93,y+1.55,-15.11],.029);
+    const canopy = [well[0],y+3.38,well[2]];
+    const rim = (s,b) => [well[0]+s*1.39,y+2.62,well[2]+b*.94];
+    for (const s of [-1,1]) {
+      const a = rim(s,-1), b = rim(s,1), c = rim(-s,s);
+      quad(m.roof,[a,b,canopy,canopy]);
+      quad(m.roof,[rim(s,s),c,canopy,canopy]);
+      beam(m.oak,b,canopy,.072);
+      beam(m.frieze,a,b,.16);
+      beam(m.oak,rim(s,s),c,.16);
+      beam(m.oak,[-6.92+s*.84,y+2.08,-15.11],[-6.92+s*1.29,y+2.56,-14.31],.073);
+      box(m.marble,[-6.92+s*.84,y+2.41,-15.11],[.24,.17,.24]);
+    }
+    quad(m.frieze,[[-8.31,y+2.71,-14.08],[-5.53,y+2.71,-14.08],[-5.53,y+2.53,-14.08],[-8.31,y+2.53,-14.08]]);
+    cylinder(m.clay,canopy,.21,.138,.048,undefined,1,7);
+    box(rope,[-6.93,y+2.44,-15.11],[.33,.22,.21]);
+    for (let j=-3;j<=3;j++) {
+      const x=-6.93+.041*j;
+      quad(iron,[[x,y+2.56,-15],[x+.012,y+2.56,-15],[x+.012,y+2.33,-15],[x,y+2.33,-15]]);
+    }
+    cylinder(m.oak,[-6.93,y+1.18,-15.11],.38,.143,.2,undefined,1,8);
+    for(const [h,r] of [[1.23,.164],[1.49,.201]])
+      cylinder(iron,[-6.93,y+h,-15.11],.037,r,r+.006,undefined,1,8);
     for(const [x,z,h] of [[-8.56,-15,1.05],[-8.08,-14.84,.54],[-5.56,-14.61,.89],[-4.2,-13.12,1.08],[-9.96,-14.64,.76]])
       amphora(x,y,z,h);
     const table=[-11.19,y+.97,-13.56];
@@ -253,6 +337,7 @@ export function buildThebes(kit, state) {
     }
   }
   hillside();
+  upperCity();
   waterfront();
   moorings();
   arcade(-12.18, -0.46, 5.02, 2.44);

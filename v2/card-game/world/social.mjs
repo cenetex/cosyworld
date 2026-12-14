@@ -4,7 +4,7 @@ import { gateGuardIds, gatePost, kingTrusts } from "../gate-presence.mjs";
 import { controlledByHuman, heldByHuman, humanAvatar, residentAvatar } from "../human-cast.mjs";
 import { knowsFact } from "../knowledge.mjs";
 import { keepReason } from "../life.mjs";
-import { giftDecision, resentment, socialTravel, tradeDecision, valueOf } from "../motives.mjs";
+import { activeGrievances, giftDecision, resentment, socialTravel, tradeDecision, valueOf } from "../motives.mjs";
 import { wantsWeavingSupply } from "../pack-items.mjs";
 import { recitalContext } from "../pack-recital.mjs";
 import { anchored, entityActive, packActorIds, packDefinitions, packGiveChoice, packTalkChoice } from "../pack-registry.mjs";
@@ -170,7 +170,12 @@ export function acquaintOnTalk(s, actor, target) {
   const recipient = s.actors?.[target];
   if (!recipient?.trust || (recipient.trust[actor] ?? 0) > 0) return;
   if (recipient.fate?.state === "shade" || atOdds(s, target, actor)) return;
+  if (activeGrievances(s, actor).length) return;
   if (hostileByNature(actor) || hostileByNature(target)) return;
+  const want = wantOf(s, actor);
+  if (want?.kind === "item" && rootHolder(s, want.target) === target &&
+      (want.refusals > 0 || things[want.target]?.office || things[want.target]?.requires?.length))
+    return;
   if ((s.log || []).some((e) => e.kind === "action" && e.actorId === actor &&
       e.targetId === target && e.accepted === false && s.turn - e.turn <= 4)) return;
   gainTrust(s, target, actor);

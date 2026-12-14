@@ -1,5 +1,6 @@
 import { samples } from "../../landscape/relief.mjs";
 import { atelier } from "./aegean-art.mjs";
+import { academyWorld } from "./academy-world.mjs";
 
 const marble = ["#e1ae88", "#edc391", "#e9bd9a", "#db9d75", "#edbb8b"];
 const clay = ["#a94f37", "#c36a49", "#ae5240", "#82403e"];
@@ -10,6 +11,7 @@ const red = "#a23537",
   ink = "#432841";
 
 export function greekWorld(g, { id, seed, painting = "", night }) {
+  if (id === "greek-academy" || id.startsWith("greek-academy-")) return academyWorld(g, { id, seed, night });
   const { block, triangle, quad, stroke, column, frieze, turn, roll, stone, cypress, tree, temple } =
     atelier(g, samples(seed, id)("stage"));
   const name = id.slice(6);
@@ -84,17 +86,24 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
       const point = (k, t) => [
         x + s * ((k - 6) * 0.24 + t * (awning ? 0 : 0.17)),
         y + s * (h - t * (awning ? 0.48 : 1.61) + Math.pow((k - 6) / 6, 2) * 0.18),
-        z + s * (0.06 + (awning ? t * 1.1 : 0.51 * Math.sin(t * 3.14))),
+        z + s * (0.06 + (awning ? t * 1.1 : (0.51 + 0.026 * Math.cos(k * 2.6)) * Math.sin(t * Math.PI))),
       ];
       const color = i % 3 ? (awning ? accent : "#ffdeac") : awning ? "#f4b868" : "#dc8754";
-      for (let j = 0; j < 6; j++)
+      const rows = 14;
+      for (let j = 0; j < rows; j++)
         quad(
-          point(i, j / 6),
-          point(i + 1, j / 6),
-          point(i + 1, (j + 1) / 6),
-          point(i, (j + 1) / 6),
+          point(i, j / rows),
+          point(i + 1, j / rows),
+          point(i + 1, (j + 1) / rows),
+          point(i, (j + 1) / rows),
           color,
+          9,
         );
+      const seam = k => Array.from({ length: rows + 1 }, (_, j) => point(k, j / rows));
+      stroke(seam(i), "#8f5053", 1.42);
+      stroke(seam(i + 0.06), "#ffedb4", 1.09);
+      for (const t of [0.13, 0.85, 0.96])
+        stroke([point(i,t),point(i+0.5,t+0.012),point(i+1,t)], t === 0.96 ? ink : "#e9af70", 1.36);
       stroke([point(i, 1), point(i + 0.5, 1.04), point(i + 1, 1)], gold, 2.4);
     }
     if (!awning) {

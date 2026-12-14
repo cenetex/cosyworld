@@ -1,7 +1,8 @@
 import { fixedCamera, dolly, stillLife } from "./pond-camera.mjs";
 import { floorMarks } from "./stage-floor.mjs";
 import { pondRoom } from "./pond-scene.mjs";
-import { realmCamera, realmDolly } from "./realm-camera.mjs";
+import { realmCamera, realmDolly, realmFocus } from "./realm-camera.mjs";
+import { riverWorld } from "./river-world.mjs";
 import { greekWorld } from "./greek-world.mjs";
 import { voidWorld } from "./void-world.mjs";
 import { roomsWorld } from "./rooms-world.mjs";
@@ -13,6 +14,8 @@ import { hasRelic } from "./relics.mjs";
 
 export function sceneBuilder(id) {
   if (id === "pond") return null;
+  if (id === "greek-underworld" || id === "greek-aether" || id === "greek-aether-bank" ||
+      id === "greek-aether-asphodel" || id === "greek-aether-reeds") return riverWorld;
   if (id.startsWith("greek-")) return greekWorld;
   if (id.startsWith("elysium-")) return voidWorld;
   if (/^(hoppycat-|solar-|clearing$)/.test(id)) return archiveWorld;
@@ -26,11 +29,30 @@ export function sceneBuilder(id) {
 export function skyFor(build, night) {
   if (!build) return 0;
   if (build === voidWorld) return 3;
+  if (build === riverWorld) return 2;
   if (build === greekWorld) return night ? 2 : 1;
   return night ? 5 : 4;
 }
 
-export function inkStage(stage, reduced) {
+const openCourts = new Set([
+  "clearing",
+  "hoppycat-signal-jetty", "hoppycat-concordance-tidelands", "hoppycat-halfway-tea-garden",
+  "solar-sun-gate", "solar-practice-court", "solar-cloud-landing", "solar-bell-court",
+]);
+
+export function distanceHaze(id, { exposure, weather }) {
+  const build = sceneBuilder(id);
+  if (build === greekWorld) {
+    if (!["coast", "open", "grove", "court"].includes(exposure)) return 0;
+    if (/palace|rooms|corinth|pherae|crag/.test(id)) return 0;
+  } else if (build !== woodlandWorld && !openCourts.has(id)) return 0;
+  if (/snow|frost/.test(id)) return 0.32;
+  if (weather === "mist") return 1.22;
+  if (weather === "rain") return 1.02;
+  return weather === "cloud" ? 0.89 : 0.78;
+}
+
+export function inkStage(stage, reduced, getPalette) {
   const canvas = document.createElement("canvas");
   const previous = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
@@ -131,7 +153,7 @@ export function inkStage(stage, reduced) {
       }
       const aspect = w / h;
       const key = build
-        ? [id, seed, painting, night, scenery].join("/")
+        ? [id, seed, painting, night, scenery, state.oak].join("/")
         : [seed, state.station, state.back].join("/");
       const view = (arrival) =>
         build ? realmCamera(id, aspect, arrival) : fixedCamera(arrival ? "vista" : "stage", aspect);
@@ -145,10 +167,12 @@ export function inkStage(stage, reduced) {
         shot = id;
         start = last = now;
         move = build ? realmDolly() : dolly();
-        move("vista", view(true), 0);
+        if (previous.width) move("vista", view(true), 0);
       }
-      const target = view(false);
-      const camera = move("stage", target, (now - last) * 0.001, !reduced.matches);
+      const focus = state.frame;
+      const wide = view(false);
+      const target = realmFocus(wide, focus, aspect, !build);
+      const camera = move(focus ?? "stage", target, Math.min(.08, (now - last) * .001), !reduced.matches);
       last = now;
       const realm = skyFor(build, night || (id === "attic" && !state.lit));
       canvas.toggleAttribute("data-ink-pond", !build);
@@ -156,13 +180,15 @@ export function inkStage(stage, reduced) {
       canvas.dataset.inkPlace = id;
       if (!canvas.isConnected) stage.querySelector("#backdrop").after(canvas);
       room.draw(ctx, camera, {
-        marks: floorMarks(stage, floor),
-        targetCamera: target,
+        marks: focus?.subject ? [] : floorMarks(stage, floor),
+        targetCamera: wide,
         aspect,
         set: state,
         key,
         build,
         realm,
+        palette: getPalette(),
+        haze: distanceHaze(id, stage.dataset),
         mirror: !build && state.mirror,
         glow: build ? 1 : Number(state.lit),
         wick: null,
@@ -186,6 +212,9 @@ export function inkStage(stage, reduced) {
   function schedule() {
     if (state && !frame) frame = requestAnimationFrame(draw);
   }
+  stage.addEventListener("palettechange", () => {
+    if (state && !state.itemsOnly && !stage.hasAttribute("data-shore")) schedule();
+  });
   reduced.addEventListener("change", schedule);
   document.addEventListener("visibilitychange", schedule);
   new MutationObserver(schedule).observe(stage, {

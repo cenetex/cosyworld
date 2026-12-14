@@ -33,7 +33,7 @@ const out = resolve(env.OUTPUT || "output/greek-stage-" + width);
 const key = "cosyworld.reflected-shore.v1.greekstage";
 const cases = (
   env.CASES ||
-  "pond,dark,porch,void,harbor,gate,sleep,blind,nowebgl,missing,toggle,framing"
+  "pond,dark,porch,void,harbor,gate,sleep,fates,school,temple,clearing,oak,blind,nowebgl,missing,toggle,framing"
 ).split(",");
 
 function voidEncounter() {
@@ -71,6 +71,8 @@ function fixture(
   world.turn = world.revision = 4;
   world.crossings["pond-greek-harbor"].discovered = true;
   world.actors.vale.place = place;
+  if (place === "clearing") world.crossings["pond-clearing"].discovered = true;
+  if (place === "forest-oak") world.crossings["attic-forest-cottage"].discovered = true;
   if (place === "pond" && !dark) {
     world.actors.keeper.place = place;
     Object.assign(world.items.lamp, {
@@ -81,6 +83,12 @@ function fixture(
     holdChoice(world, "vale", { item: "lamp", revision: world.revision });
   }
   world.actors.vale.visited.push("pond", place);
+  if (place === "greek-fates-terrace") {
+    world.packs["shared-homes"].met = { "fate-blind": 0, "fate-death": 0 };
+    world.actors["fate-death"].sleeping = { since: 4, place, until: 16 };
+  }
+  if (place === "ruby-high-library")
+    world.crossings["station-ruby-high-courtyard"].discovered = true;
   if (sleep)
     world.actors["greek-shipmaster"].sleeping = { since: 4, place, until: 16 };
   if (blind) {
@@ -160,6 +168,12 @@ async function seed(
   await settle(page);
 }
 async function inspect(page, name) {
+  const anchor = { clearing: "badger", temple: "solar-chamuel", gift: "solar-chamuel" }[name];
+  if (anchor) await page.locator('.stage-figures .greek-model[data-anchored="' + anchor + '"]').waitFor({state: "visible"});
+  if (Object.hasOwn(atlas, name)) {
+    const place = atlas[name][0];
+    await page.locator(`#stage > canvas[data-ink-place="${place}"][data-scene-paths]`).waitFor({ state: "visible" });
+  }
   const expected = {
     porch: ["greek-academy-socrates", "vale"],
     pond: ["moth", "keeper", "vale"],
@@ -167,7 +181,9 @@ async function inspect(page, name) {
     void: ["elysium-claude", "vale"],
     "harbor-covered": ["greek-rhapsode"],
     harbor: ["greek-shipmaster", "greek-rhapsode"],
-    sleep: ["greek-rhapsode"],
+    sleep: ["greek-shipmaster", "greek-rhapsode"],
+    fates: ["fate-blind", "fate-death"],
+    school: ["ruby-high-indra", "ruby-high-professor-edward"],
     gate: ["greek-antigone"],
     courtyard: ["greek-baker"],
     blind: [],
@@ -242,6 +258,11 @@ async function inspect(page, name) {
   const models = result.canvases.filter(
     (c) => c.cls.split(" ").includes("greek-model") && c.visible,
   );
+  if (anchor) assert(models.some(c => c.data.anchored === anchor && c.ink > 100), "missing resident " + anchor);
+  if (name === "sleep" || name === "fates") {
+    const sleeper = name === "fates" ? "fate-death" : "greek-shipmaster";
+    assert(models.some(c => c.avatar === sleeper && c.data.rest === "Sleep"), "missing sleep pose for " + sleeper);
+  }
   if (expected) {
     for (const id of expected)
       assert(
@@ -305,6 +326,7 @@ const atlas = {
   radio: ["ratiradio-listening-room", "ratiradio-thermos", "ratiradio-dispatch-window"],
   temple: ["solar-ledger-arcade", "bell", "solar-bell-court"],
   clearing: ["clearing", "bell"],
+  oak: ["forest-oak", "bell"],
   cottage: ["forest-cottage", "forest-wolfprint-charm", "forest-garden"],
   brook: ["wilderness-snow-brook", "wilderness-earth-orb", "wilderness-frostpine-ridge"],
   attic: ["attic", "lamp"],
@@ -329,6 +351,35 @@ async function checkFloor(page, item) {
     "Missing projected floor mesh for " + item);
   assert.equal(await prop.locator("canvas").count(), 0, "Duplicate floor preview");
   assert.equal(await prop.locator("img").first().evaluate(el => getComputedStyle(el).opacity), "0");
+}
+
+async function checkFixtureLight(page) {
+  const [before, lit, after] = await page.evaluate(async () => {
+    const { geometry } = await import("/card-game/black-pond/ink/pond-world.mjs");
+    const { painter } = await import("/card-game/black-pond/ink/pond-paint.mjs");
+    const gl = document.createElement("canvas").getContext("webgl2");
+    const paint = painter(gl);
+    const wall = geometry();
+    wall.triangle([-2, 0, 0], [2, 0, 0], [0, 3, 0], "#704732");
+    const unlit = paint.mount(wall.pack());
+    wall.light(0, 1, 0.55, 0.83);
+    const bright = paint.mount(wall.pack());
+    try {
+      return [unlit, bright, unlit].map(part => {
+        paint.render([part], [0, 1, 2, 0, 1, 0.5, 0.5], 96, 96, { realm: 4, wick: null });
+        const rgb = new Uint8Array(4);
+        gl.readPixels(48, 48, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, rgb);
+        if (gl.getError() !== gl.NO_ERROR) throw Error("Stage WebGL error");
+        return [...rgb];
+      });
+    } finally {
+      unlit.dispose();
+      bright.dispose();
+      paint.dispose();
+    }
+  });
+  assert(lit[0] > before[0] + 20 && lit[0] - before[0] > lit[2] - before[2], "warm fixture spill");
+  assert.deepEqual(after, before, "fixture light must clear when changing sets");
 }
 
 async function run(page, origin, mode) {
@@ -374,6 +425,7 @@ async function run(page, origin, mode) {
     ship = "greek-shipmaster",
     place =
       {
+        fates: "greek-fates-terrace",
         gate: "greek-gate",
         porch: "greek-academy-porch",
         void: "elysium-void-002",
@@ -419,6 +471,26 @@ async function run(page, origin, mode) {
     await settle(page);
   }
   const at = await inspect(page, mode);
+  if (mode === "harbor" && !development) {
+    const [noon, dusk, midnight] = await page.locator("#stage > [data-ink-place]").evaluate(async canvas => {
+      const { renderStageLight } = await import("/card-game/stage-light-view.mjs");
+      const samples = [];
+      for (const turn of [12, 23, 36]) {
+        renderStageLight(canvas.parentElement, { turn, place: canvas.dataset.inkPlace, ease: false });
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+        const { width, height } = canvas;
+        const pixels = canvas.getContext("2d").getImageData(0, 0, width, height).data;
+        let sum = 0;
+        for (let i = 0; i < pixels.length; i += 4 * 97)
+          sum += pixels[i] + pixels[i + 1] + pixels[i + 2];
+        samples.push(sum / pixels.length);
+      }
+      return samples;
+    });
+    assert(noon > dusk && dusk > midnight, "The harbor should fade through dusk");
+  }
+  if (mode === "cottage") await checkFixtureLight(page);
   if (mode === "dark")
     assert.equal(
       await page.locator("[data-ink-pond], [data-ink-prop]").count(),

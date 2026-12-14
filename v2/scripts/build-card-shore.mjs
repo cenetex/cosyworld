@@ -1,3 +1,4 @@
+import { amber } from "../card-game/stage-palette.mjs";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -34,7 +35,7 @@ try {
       join(src, name + (name === "terrain" ? ".vert" : ".frag")),
       "utf8",
     ).replace(/^#include "([a-z]+\.glsl)"$/gmu, (_, file) =>
-      readFileSync(join(src, file), "utf8"),
+      readFileSync(join(src, file), "utf8").replace("LAMP_COLOR", amber),
     );
     writeFileSync(join(dir, name + ".h"), JSON.stringify(glsl));
   }

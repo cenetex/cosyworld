@@ -65,9 +65,50 @@ function foundation(
     light,
   );
 }
+function stationClock({quad, box}) {
+  const bronze = "#b76c36", brass = "#edb668", iron = "#393343";
+  const x = -5.29, y = 2.86, z = -3.84;
+  const ray = (i, r, a = i * Math.PI / 6) => [r * Math.sin(a), r * Math.cos(a)];
+  const point = (i, r, d = 0) => {
+    const [u, v] = ray(i,r);
+    return [x + u, y + v, z + d];
+  };
+  const uv = (i) => {
+    const [u,v] = ray(i,.5);
+    return [.5+u,.5-v];
+  };
+  box(iron,[x,3.33,z-.18],[.08,.32,.32]);
+  box(brass,[x,3.242,z-.08],[.16,.09,.19]);
+  for (let i = 0; i < 12; i++) {
+    const a = point(i,.37), b = point(i+1,.37);
+    const p = point(i,.31), q = point(i+1,.31);
+    quad(iron,[a,b,point(i+1,.37,-.16),point(i,.37,-.16)]);
+    quad(bronze,[a,b,q,p],undefined, i<5 ? .85 : 1.17);
+    quad("#e3be81",[p,q,[x,y,z],[x,y,z]], [uv(i),uv(i+1),[.5,.5],[.5,.5]], 1, 4);
+    const r = i%3 ? .245 : .212;
+    quad(iron,[point(i-.064,.295,.008),point(i+.064,.295,.008),
+      point(i+.064,r,.008),point(i-.064,r,.008)]);
+  }
+  box(iron,[x,y,z+.01],[.055,.055,.017]);
+  for (const [start,s] of [[-7.99,1],[-2.57,-1]]) {
+    const arch = (j,r,d) => {
+      const [u,v] = ray(j*.375, r);
+      return [start+s*(1.43-v),2.05+1.01*u,-4.08+d];
+    };
+    for (let j=0;j<8;j++) {
+      quad(iron,[arch(j,1.44,0),arch(j+1,1.44,0),arch(j+1,1.33,0),arch(j,1.33,0)]);
+      quad(bronze,[arch(j,1.34,.01),arch(j+1,1.34,.01),arch(j+1,1.29,.01),arch(j,1.29,.01)]);
+    }
+    for (let j=1;j<6;j++){
+      const a=arch(j,1.39,0), b=arch(j+.25,1.39,0);
+      quad(bronze,[a,b,[b[0],3.42,b[2]],[a[0],3.42,a[2]]]);
+    }
+  }
+}
 function platform({ quad, box, beam, grid }) {
   const timber = (p, size, k = 1) => box("station", p, size, oak, k);
   const post = (x, z) => timber([x, 2.04, z], [0.18, 3.39, 0.19]);
+  stationClock({quad,box});
   foundation(grid, "station", station, plank, 1.05);
   timber(
     [
@@ -170,11 +211,12 @@ function platform({ quad, box, beam, grid }) {
   timber([-7.4, 1.29, -3.8], [1.66, 0.332, 0.09], 1.21);
   for (const x of [-8.04, -6.76])
     timber([x, 0.835, -3.58], [0.084, 0.466, 0.33], 0.81);
+  timber([-6.11, 0.487, -10.95], [2.2, 0.241, 13.26]);
+  timber([-6.34, 3.23, -10.95], [2.77, 0.167, 13.26]);
   for (let i = 0; i < 6; i++) {
-    const z = -4.32 - 2.21 * i;
-    timber([-6.11, 0.487, z - 1.105], [2.2, 0.241, 2.21]);
-    post(-5.31, z - 0.57);
-    timber([-6.34, 3.23, z - 1.105], [2.77, 0.167, 2.21]);
+    const z = -4.89 - 2.21 * i;
+    timber([-5.31, 1.88, z], [.18, 2.58, .19]);
+    wall(quad, "#ab672d", -5.46,-5.16,z+.104,2.96,3.15);
   }
   for (const x of [-4.71, -3.51])
     box(
@@ -184,8 +226,11 @@ function platform({ quad, box, beam, grid }) {
       [0.591, 0.432, 0.605, 0.504],
       1.65,
     );
-  for (let i = 0; i < 26; i++)
-    timber([-4.11, 0.352, -4.37 - 0.53 * i], [1.78, 0.068, 0.133], 0.75);
+  for (let i = 0; i < 26; i++) {
+    const z = -4.304 - 0.53 * i;
+    wall(quad,"station",-5,-3.22,z,.318,.386,oak,.7);
+    quad("station",[[-5,.386,z-.133],[-3.22,.386,z-.133],[-3.22,.386,z],[-5,.386,z]],oak,.81);
+  }
 }
 function courtyard({ quad, box, beam, grid }) {
   foundation(grid, "yard", yard, [0.16, 0.713, 0.843, 0.992], 0.86);
