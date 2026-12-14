@@ -141,6 +141,27 @@
   opacity: 1;
 }
 
+.burial-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+  visibility: hidden;
+}
+#stage[data-rite]:not([data-sleep], [data-blind], [data-place-covered="true"], [data-combat="true"]) {
+  & > .burial-stage { visibility: visible; }
+  & > .scene-shade { opacity: .32; }
+  & > .weather-layer { opacity: .22; }
+  & > :is(#backdrop, #location-overlay, #cast, [data-depth], [data-ink-place]) { opacity: 0; }
+}
+dialog.ismene-scene[data-renderer="3d"] {
+  &::after { background: linear-gradient(transparent 61%, #070b19c7); }
+  & div { bottom: max(3%, env(safe-area-inset-bottom)); }
+  & h2 { font-size: clamp(24px, 4.6vmin, 46px); }
+  & p { margin-top: .24em; font-size: clamp(16px, 2.35vmin, 26px); }
+}
 dialog.ismene-scene {
   width: 100vw;
   height: 100dvh;
