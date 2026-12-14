@@ -54,7 +54,7 @@ export function palette(light, place) {
     dusk: ["#3f4888", "#e48689", "#ffcb83", "#927197", "#cc889c", "#ffe2a8", "#b97c91", "#795782", "#403d68", "#221d3a", "#ffe480"],
     night: ["#10132f", "#254477", "#5a95ab", "#1d2c54", "#344877", "#93bfd4", "#32547c", "#263861", "#162746", "#0c122d", "#fff7c5"],
   };
-  const blue = place === "harbor" && light !== "night";
+  const blue = place === "harbor" && light === "dawn";
   const [top, mid, rim, shade, bell, edge, far, hill, grove, ink, lamp] = colors[light];
   return {
     light, night: light === "night", top: blue ? "#1367ad" : top, mid: blue ? "#69c7eb" : mid,
