@@ -55,13 +55,13 @@ void main(){
 
 export function inkSize(width, height, weak) {
   const ratio = Math.min(1, Math.sqrt((weak ? 160000 : 760000) / (width * height)));
-  return [Math.max(1, Math.round(width * ratio)), Math.max(1, Math.round(height * ratio))];
+  return [Math.max(1, Math.floor(width * ratio)), Math.max(1, Math.floor(height * ratio))];
 }
 
 export function stageInk(gl, weak) {
   let program, frame, texture, strength, width, height, w, h, failed;
-  return (x, y, darkness = 0) => {
-    if (failed || darkness >= 1 || !x || !y) return;
+  function draw(x, y, darkness = 0) {
+    if (!gl || failed || darkness >= 1 || !x || !y) return;
     try {
       gl.bindVertexArray(null);
       gl.disable(gl.SCISSOR_TEST);
@@ -98,13 +98,11 @@ export function stageInk(gl, weak) {
       gl.viewport(0, 0, x, y);
       gl.uniform1f(strength, (weak ? .74 : 1) * (1 - darkness));
       gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     } catch (error) {
       failed = true;
-      if (frame) gl.deleteFramebuffer(frame);
-      if (texture) gl.deleteTexture(texture);
-      if (program) gl.deleteProgram(program);
+      draw.dispose();
       console.warn("Skipping stage ink", error);
     } finally {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -112,5 +110,13 @@ export function stageInk(gl, weak) {
       gl.bindTexture(gl.TEXTURE_2D, null);
       gl.useProgram(null);
     }
+  }
+  draw.dispose = () => {
+    if (frame) gl.deleteFramebuffer(frame);
+    if (texture) gl.deleteTexture(texture);
+    if (program) gl.deleteProgram(program);
+    frame = texture = program = strength = null;
+    width = height = 0;
   };
+  return draw;
 }

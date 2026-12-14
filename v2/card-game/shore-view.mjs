@@ -147,6 +147,7 @@ export function createShoreView({
     delete stage.dataset.shoreShot;
     state = posed = framing = null;
     canvas.hidden = true;
+    if (!enabled) gpu?.ink.dispose();
     delete stage.dataset.shore;
     delete stage.dataset.shoreCompany;
     showMeeting(null);
@@ -462,7 +463,8 @@ export function createShoreView({
       data[135] = Number(state.company && state.night);
       style.lights.forEach((l, i) => data.set(l, 64 + 4 * i));
       if (!gpu._frame(w, h, data[3], +!!data[59])) return fail();
-      gpu.ink(w, h, input.trailDarkness);
+      if (!stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'))
+        gpu.ink(w, h, input.trailDarkness);
       if (canvas.dataset.terrain !== region.id)
         canvas.dataset.terrain = region.id;
     } catch {
