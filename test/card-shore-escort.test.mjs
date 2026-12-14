@@ -36,9 +36,9 @@ const stops = [
   "oedipus-court",
 ].map((id) => "greek-" + id);
 
-function castAt(id, ids) {
+function castAt(id, ids, width = 1100, height = 700) {
   const site = scenes.get(id), region = site.region;
-  const rect = { left: 0, top: 0, width: 1100, height: 700 };
+  const rect = { left: 0, top: 0, width, height };
   const floor = shoreFloor(rect.height);
   const cast = { getBoundingClientRect: () => rect };
   const actors = ids.map(id => ({
@@ -55,6 +55,29 @@ function castAt(id, ids) {
   };
   return { state, frame };
 }
+
+it.each([[1672, 941], [390, 844]])("separates Myrto, the lantern and the rear wings at %i × %i", (width, height) => {
+  const { state, frame } = castAt("greek-harbor", [
+    "vale", "greek-rhapsode", "greek-shipmaster", "fate-blind", "fate-death",
+  ], width, height);
+  const { site, region } = state;
+  const floor = shoreFloor(height);
+  const camera = region.camera(site, width, height, floor);
+  const { quayLamp: [x, y, z] } = region.describe({ id: site.id, world: {}, night: true }, () => false);
+  const project = p => projectFoot(p, camera, width, height, floor).left;
+  const [standing] = frame(0);
+  state.actors[2].rest = "Sleep";
+  const [vale, bard, sleeper, blind, death] = frame(0);
+  expect(vale.nod).toBeGreaterThan(standing.nod);
+  expect(bard.nod).toBeGreaterThan(0);
+  expect(sleeper.nod).toBe(0);
+  const marks = [vale.point, death.point, { x, y, z }, sleeper.point, bard.point, blind.point].map(project);
+  expect(marks).toEqual([...marks].sort((a,b) => a-b));
+  expect(marks[3] - marks[2]).toBeGreaterThan(width * .05);
+  expect(death.point.z).toBeLessThan(sleeper.point.z - 1);
+  state.frame = { kind: "pair" };
+  expect(frame(1)[0].nod).toBe(0);
+});
 
 it("leaves a resident on their own mark with full visibility as the camera passes", () => {
   const { state, frame } = castAt("greek-cadmea-street", ["vale", maiden, "greek-elder"]);
