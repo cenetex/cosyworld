@@ -1,3 +1,4 @@
+import { sculptDrapery } from "./drapery.mjs";
 import { portraitInk } from "./portrait-ink.mjs";
 import { sculptLocks } from "./sculpt-locks.mjs";
 import { portraitEnd, portraitView, shapePortrait } from "./face-view.mjs";
@@ -76,6 +77,14 @@ export function valeModel(gl, buffer, inspect) {
     }
     return false;
   }
+  const embroidery = face.attributes._FIBER !== undefined && sculptDrapery({
+    positions: floats(face.attributes.POSITION, 3),
+    normals: floats(face.attributes.NORMAL, 3),
+    colors: floats(face.attributes.COLOR_0, 3),
+    fibers: new Int8Array(buffer, offset(face.attributes._FIBER), accessors[face.attributes._FIBER].count * 4),
+    indices: new Uint16Array(buffer, offset(face.indices), accessors[face.indices].count),
+    appearance: body.extras?.appearance,
+  });
   const clips = motionLibrary(doc, floats, body, bind);
   function sample(name, time) {
     const clip = clips.get(name);
@@ -193,11 +202,13 @@ export function valeModel(gl, buffer, inspect) {
   );
   const gpu = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
-  gl.bufferData(
-    gl.ARRAY_BUFFER,
-    new Uint8Array(buffer, 28 + length, vertexBytes),
-    gl.STATIC_DRAW,
-  );
+  const base = 28 + length;
+  let vertices = new Uint8Array(buffer, base, vertexBytes);
+  if (embroidery) {
+    vertices = vertices.slice();
+    vertices.set(new Uint8Array(embroidery.buffer), offset(face.attributes.POSITION) - base);
+  }
+  gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
   const ink = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, ink);
   gl.bufferData(

@@ -1,4 +1,4 @@
-function panels({ indices, fibers, positions }) {
+export function panels({ indices, fibers, positions }) {
   const count = positions.length / 3;
   const spans = new Int32Array(count),
     width = new Uint16Array(count);
@@ -312,6 +312,17 @@ export function fiberPaths(mesh, actor) {
       (a, b) =>
         mesh.positions[b.start * 3 + 1] - mesh.positions[a.start * 3 + 1],
     );
+  for (const { start, rings, stride } of cloth) {
+    const skirt = stride === 64 && [11, 13].includes(rings);
+    const mantle = stride === 48 && rings === 17;
+    if (!skirt && !mantle) continue;
+    for (let i = 0; i < stride; i += 8) {
+      const ridge = start + (skirt ? 5 : 2) * stride;
+      const hem = Array.from({ length: 10 }, (_, j) => (i + j) % stride);
+      add("cloth", hem.map(j => start + j), 3.6, "#271d31", .8);
+      add("cloth", hem.map(j => ridge + j), 2.5, "#ffda8c", .68);
+    }
+  }
   for (const p of cloth) {
     if (p.rings >= 5 && p.stride >= 14) pleatLines(mesh, p, add);
     else threadLines(mesh, graph, p, covered, add);

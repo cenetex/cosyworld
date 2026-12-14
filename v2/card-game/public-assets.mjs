@@ -86,7 +86,7 @@ const files = [
   "greek-stage.mjs", "greek-stage-policy.mjs", "greek-render.mjs", "greek-models.mjs",
   "greek-stage.css", "assets/greek-stage/cast.json",
   ...Object.keys(greekCast.sizes).map((name) => `assets/greek-stage/${name}.bin`),
-  "black-pond/cloth.mjs", "black-pond/cloth-compute.mjs", "black-pond/weave.mjs",
+  "black-pond/drapery.mjs", "black-pond/cloth.mjs", "black-pond/cloth-compute.mjs", "black-pond/weave.mjs",
   "black-pond/motion.mjs", "black-pond/secondary.mjs", "black-pond/studio-stage.mjs",
   "black-pond/clips.json", "black-pond/traveller-assets.mjs",
   "black-pond/index.html", "black-pond/pond.css", "black-pond/pond.mjs",

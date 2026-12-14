@@ -1,3 +1,4 @@
+import { sculptDrapery } from "./black-pond/drapery.mjs";
 import { bendJoint } from "./shore-combat.mjs";
 import { foldSkirt, restPose } from "./shore-rest.mjs";
 import { portraitEnd, portraitView, shapePortrait } from "./black-pond/face-view.mjs";
@@ -251,6 +252,10 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         }
       });
     }
+    const embroidery = fibers && sculptDrapery({
+      positions, normals: floats(a.NORMAL), colors: floats(a.COLOR_0), fibers, appearance,
+      indices: new Uint16Array(buffer, offset(accessors[part.indices]), accessors[part.indices].count),
+    });
     if (fibers) {
       const bind = (slot, data, size, type, normalized = false) => {
         gl.bindBuffer(gl.ARRAY_BUFFER, allocate());
@@ -258,7 +263,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         gl.enableVertexAttribArray(slot);
         gl.vertexAttribPointer(slot, size, type, normalized, 0, 0);
       };
-      bind(6, positions, 3, gl.FLOAT);
+      bind(6, embroidery ?? positions, 3, gl.FLOAT);
       bind(7, portraitInk(positions, appearance?.hair), 3, gl.UNSIGNED_BYTE);
       bind(8, fibers, 4, gl.BYTE, true);
     }
