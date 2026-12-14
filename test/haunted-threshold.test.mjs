@@ -2,6 +2,11 @@ import { it, expect } from "vitest";
 import { buildTerrain } from "../v2/card-game/shore-terrain.mjs";
 import { lookingGlass } from "../v2/card-game/landscape/looking-glass.mjs";
 
+import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
+import { crossing, realmSite } from "../v2/card-game/realm-scenes.mjs";
+import { createWorld } from "../v2/card-game/world.mjs";
+import { backdrop } from "../v2/card-game/scene.mjs";
+
 function geometry(night) {
   const batches = buildTerrain(lookingGlass, { x: -13, y: 2, z: 7, night });
   expect(batches).toHaveLength(1);
@@ -26,4 +31,53 @@ it("relights the glass at night without moving the geometry", () => {
   expect(day.length).toBe(night.length);
   expect(day.every((v, i) => i % 9 > 2 || v === night[i])).toBe(true);
   expect(day.some((v, i) => i % 9 === 6 && night[i] > 1.4 * v)).toBe(true);
+});
+
+function place(id, covered = false) {
+  const world = createWorld({ seed: 31 });
+  const input = { world, id, painting: backdrop(id, world) };
+  const site = realmSite(input), region = site.region;
+  return { site, id, region, local: region.describe(input, () => covered), actors: [] };
+}
+
+function materials({ batches }) {
+  const tags = new Set();
+  for (const { vertices } of batches)
+    for (let j = 8; j < vertices.length; j += 9) tags.add(vertices[j]);
+  return tags;
+}
+
+it("keeps the attic in the water reflection and respects a covered attic", async () => {
+  for (const covered of [true, false]) {
+    const { site, local } = place("pond", covered);
+    const tags = materials(await prepareRealm(site, local));
+    expect(tags.has(28)).toBe(!covered);
+    expect(tags.has(29)).toBe(false);
+    expect(tags.has(30)).toBe(false);
+  }
+  const attic = place("attic");
+  expect(materials(await prepareRealm(attic.site, attic.local))).toEqual(new Set([29]));
+});
+
+it("crosses the water at the frame centre both ways and skips travel with reduced motion", async () => {
+  const pond = place("pond"), attic = place("attic");
+  for (const [a, b] of [[attic, pond], [pond, attic]]) {
+    const move = { verb: "move", actorId: "vale" };
+    expect(crossing(a, b.site, move, true)).toBe(false);
+    const walk = crossing(a, b.site, move, false);
+    const tags = materials(await prepareRealm(b.site, b.local, walk));
+    for (const tag of [28, 29, 30]) expect(tags.has(tag)).toBe(true);
+    const { link } = walk.route;
+    let last, crossed = false;
+    for (let i = 0; i <= 200; i++) {
+      const p = walk.route.mark("vale", 0, i / 200);
+      if (last && (p.z - link.z) * (last.z - link.z) <= 0) {
+        expect(Math.abs(p.x - link.center)).toBeLessThan(.02);
+        expect(p.y).toBeCloseTo(link.y);
+        crossed = true;
+      }
+      last = p;
+    }
+    expect(crossed).toBe(true);
+  }
 });

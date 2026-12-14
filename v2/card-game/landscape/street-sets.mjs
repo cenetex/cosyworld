@@ -283,7 +283,7 @@ export function wings(kit, link, night) {
   else if (link.form === "mirror") {
     const [x, y, z] = link.ends[0];
     kit.box(iron, [link.center, y - .164, link.z], [6.41, .31, 1.99]);
-    for (let i = 0; i < 16; i++)
-      kit.box(i % 2 ? "#465965" : "#404e61", [x - .2 - i * .38, y - .052, z], [.386, .1, 2.19]);
+    kit.quad("#ffffff", [[x - 6.15, y, z - 1.11], [x, y, z - 1.11],
+      [x, y, z + 1.11], [x - 6.15, y, z + 1.11]], [[-1, -2], [-1, -1], [1, -1], [1, -2]], 1, 30);
   }
 }

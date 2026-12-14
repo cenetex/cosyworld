@@ -1,3 +1,4 @@
+import { atticWater } from "./landscape/looking-glass.mjs";
 import { stairway } from "./landscape/stairway.mjs";
 import { buildTerrain } from "./shore-terrain.mjs";
 import { geometry, objectModel } from "./black-pond/ink/pond-world.mjs";
@@ -206,7 +207,9 @@ export async function prepareRealm(site, style, walk) {
     if (region.streamed) {
       const build = sceneBuilder(set.id),
         mesh = geometry();
-      build(mesh, cell.side && !cell.preview ? { ...set, exitSide: cell.side } : set);
+      const waterGlass = set.id === "attic";
+      build(mesh, { ...set, waterGlass, exitSide: cell.preview ? undefined : cell.side });
+      if (waterGlass) batches.push(...buildTerrain(atticWater, cell));
       const part = mesh.pack();
       part.vertices = translate(part.vertices, 7, cell);
       part.strokes = translate(part.strokes, 11, cell);
@@ -217,7 +220,7 @@ export async function prepareRealm(site, style, walk) {
       const door = walk?.route?.kind === "door";
       const through = cells.some((c) => c.site.id === "boardyai-parlour") ? "parlour" : "kitchen";
       const preview = cells.some((c) => c.preview);
-      const terrain = walk?.route?.link?.form === "mirror" ? { ...set, mirrorWalk: true, mirror: false } :
+      const terrain = walk?.route?.link?.form === "mirror" ? { ...set, mirrorWalk: true } :
         door || preview ? { ...set, doors: { ...set.doors, through: preview ? "both" : through } } : set;
       for (const batch of buildTerrain(await region.load(), terrain)) {
         batch.vertices = translate(batch.vertices, 9, cell);

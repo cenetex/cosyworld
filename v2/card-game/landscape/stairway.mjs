@@ -42,6 +42,11 @@ function floorboards(kit, link) {
     const start = edges[i], end = edges[i + 1];
     const dy = stepped ? (b[1] - a[1]) * 0.5 : 0;
     const A = (t, v = 0) => start(t, dy + v), B = (t, v = 0) => end(t, -dy + v);
+    if (form === "mirror") {
+      const u = (i / decks.length - .5) * 2, v = ((i + 1) / decks.length - .5) * 2;
+      quad("#ffffff", [A(-1), B(-1), B(1), A(1)], [[-1, u], [-1, v], [1, v], [1, u]], 1, 30);
+      continue;
+    }
     const w = stone ? 5 : helix ? 2 : 4;
     for (let j = 0; j < w; j++) {
       const l = -1 + 2 * j / w, r = -1 + 2 * (j + 1) / w;

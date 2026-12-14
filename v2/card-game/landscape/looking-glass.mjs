@@ -1,6 +1,19 @@
+import { atticFrame } from "../black-pond/ink/looking-glass.mjs";
+
 const brass = "#be8551", glint = "#ffda8e", walnut = "#50343c", shadow = "#281f31";
 const mint = "#95fff4", silver = "#75bfbf", tarnish = "#2b4a56";
 const { sin, cos, PI } = Math;
+
+export function atticWater({ quad }, { offset }) {
+  const { origin, scale } = atticFrame;
+  const [x, y, z] = [4.04, 1.97, .165].map((v, i) => origin[i] + offset[i] + scale * v);
+  const surface = a => [x + .877 * scale * sin(a), y + 1.826 * scale * cos(a), z];
+  const uv = a => [sin(a), cos(a)];
+  for (let i = 0; i < 80; i++) {
+    const a = i * PI / 40, b = (i + 1) * PI / 40, mid = [x, y, z];
+    quad("#ffffff", [surface(a), surface(b), mid, mid], [uv(a), uv(b), [0, 0], [0, 0]], 1, 29);
+  }
+}
 
 export function lookingGlass(kit, { x, y, z, night, open = false }) {
   const at = (u, v, d) => [x + u, y + v, z - d];

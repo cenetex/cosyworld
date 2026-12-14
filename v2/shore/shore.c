@@ -230,7 +230,7 @@ static bool prepare_light(void) {
           "#version 300 es\nprecision highp float;"
           "layout(location=0) in vec3 p; layout(location=1) in float mat;"
           "void main(){vec2 uv=(p.xz+p.y*vec2(.63,-.53))/vec2(64.,42.);"
-          "bool solid=mat==0.||mat==3.||mat==4.||(mat>=8.&&mat!=20.&&mat!=22.);"
+          "bool solid=mat==0.||mat==3.||mat==4.||(mat>=8.&&mat!=20.&&mat!=22.&&mat<28.);"
           "gl_Position=vec4(uv,solid?-p.y*.05:2.,1.);}",
       .fragment_func.source = "#version 300 es\nvoid main(){}"});
   shadow_pipeline = sg_make_pipeline(&(sg_pipeline_desc){

@@ -1,6 +1,6 @@
 import { samples } from "../../landscape/relief.mjs";
 import { atelier } from "./aegean-art.mjs";
-import { lookingGlass } from "./looking-glass.mjs";
+import { lookingGlass, atticFrame } from "./looking-glass.mjs";
 
 const ink = "#291c2b",
   edge = "#48242e",
@@ -11,7 +11,7 @@ const bronze = ["#865034", "#ca7839", "#e29543", "#eeae60", "#ae5829", "#623739"
 const steel = ["#314257", "#455676", "#788492", "#263245"];
 const arc = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
 
-export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide }) {
+export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, waterGlass }) {
   const { block, stroke, quad, triangle, turn, roll, stone, tree } = atelier(g, samples(seed, id)("home"));
   const attic = id === "attic",
     cottage = id === "forest-cottage",
@@ -407,7 +407,7 @@ export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide }
     lantern(x, 2.65, -2.21);
   }
   if (attic) {
-    if (exitSide !== -1) g.model(lookingGlass(), [-5.23, 0.41, -1.86], 1.08);
+    g.model(lookingGlass(!waterGlass), atticFrame.origin, atticFrame.scale);
     window(1.55, 1.62, -2.69, 1.65, 1.94);
     for (const d of [-1, 1]) {
       for (let j = 0; j < 4; j++) {
