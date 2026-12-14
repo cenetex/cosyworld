@@ -62,6 +62,7 @@ void main(){
   if(swatch.a<.38 || p.y<-.002)discard;
   vec3 c=swatch.rgb*pigment.rgb;
   if(mat>=8 && mat<=24)c=thebanSurface(mat,n,c,q,max(.0001,size));
+  else if(mat!=5 || paintedSky<.5)c*=sunlight;
   if(size<.11 && (mat==0 || (mat>=8 && mat!=20)))c=brushwork(c,n,q,size,mat);
   float d=distance(p,camera.xyz);
   if(pigment.w==7.){

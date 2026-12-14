@@ -1,3 +1,4 @@
+import { amber, castPalette } from "./stage-palette.mjs";
 import { actorHeight, placement, playable } from "./shore-route.mjs";
 import { shoreRig } from "./shore-rig.mjs";
 import { brush, paintVertex, paintFragment } from "./black-pond/paint.mjs";
@@ -86,8 +87,8 @@ in vec3 p,n,base;
 in vec2 uv,st;
 in float portrait;
 out vec4 pixel;
-const vec3 amber=vec3(1.,.60,.25);
-const vec3 honey=vec3(1.,.57,.22);
+const vec3 amber=${amber};
+const vec3 honey=amber;
 const int quality=2;
 uniform bool human;
 in vec4 fibers;
@@ -295,6 +296,7 @@ export async function createPortrait(gl, id, bytes) {
       lamp,
       carrying = lamp,
       lit,
+      getPalette,
       night,
       selected,
       combat,
@@ -305,6 +307,7 @@ export async function createPortrait(gl, id, bytes) {
     },
     figure,
   ) {
+    const palette = getPalette?.() ?? castPalette(Number(!!night));
     const route = placement.get(figure);
     if (figure && (!route || route.presence === 0)) return null;
     const resting = name === "Sleep" || name === "Repose";
@@ -430,7 +433,7 @@ export async function createPortrait(gl, id, bytes) {
       gl.bindTexture(gl.TEXTURE_2D, u.tile);
       gl.uniform1i(u.human, human);
       gl.uniform1i(u.resting, resting);
-      gl.uniform1f(u.dusk, night ? .83 : .18);
+      gl.uniform1f(u.dusk, palette.dusk);
       gl.uniform1f(u.stride, roll ? 0 : strength);
       gl.uniform3f(u.ray, rayX, rayY, rayZ);
       gl.uniform4f(u.view, scale, ratio, 0.5, soles);
@@ -445,7 +448,7 @@ export async function createPortrait(gl, id, bytes) {
       } else gl.uniform4f(u.lens, 0, 0, 0, 0);
       gl.uniform1f(u.turn, turn);
       gl.uniform1f(u.lit, Number(lamp && lit));
-      gl.uniform1f(u.night, Number(night));
+      gl.uniform1f(u.night, palette.night);
       gl.uniformMatrix4fv(u.bones, false, model.skin);
       gl.uniform1i(u.part, -1);
       gl.uniform1i(u.isLamp, 0);
@@ -475,7 +478,7 @@ export async function createPortrait(gl, id, bytes) {
     render.strokes = () => {
       const h = gl.drawingBufferHeight;
       const size = route ? h * route.projection[1] * rayZ : scale * h;
-      const style = { weight: 1.15, glow: night ? .55 : 1, perspective: !!route, here: true };
+      const style = { weight: 1.15, glow: palette.glow, perspective: !!route, here: true };
       prepare(false);
       ink.capture(u.part);
       ink.draw(style, size, h);

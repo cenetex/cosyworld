@@ -582,6 +582,7 @@ const files = [
   ...daylightAssets,
   "weather-view.mjs",
   "stage-light.mjs",
+  "stage-palette.mjs",
   "stage-light.json",
   "trail-light.json",
   "stage-light-view.mjs",

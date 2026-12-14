@@ -55,7 +55,7 @@ export function mountFigure(device, actor) {
   return {
     count: mesh.count,
     dispose: mesh.dispose,
-    draw({ time, width, height, night, motion, facing, speaking, moving, yaw }) {
+    draw({ time, width, height, night, palette, motion, facing, speaking, moving, yaw }) {
       const swing =
         !motion || rest || id === "listener"
           ? 0
@@ -86,7 +86,7 @@ export function mountFigure(device, actor) {
         camera,
         width,
         height,
-        { wick: null, glow: night ? 0.58 : 1, breath, weight: 1.18 },
+        { wick: null, palette, glow: palette?.glow ?? (night ? 0.58 : 1), breath, weight: 1.18 },
         false,
       );
       return project(model.grip, camera, width / height);

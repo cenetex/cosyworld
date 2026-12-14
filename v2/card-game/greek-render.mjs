@@ -1,4 +1,5 @@
 import { sculpted, mountFigure } from "./black-pond/ink/stage-figures.mjs";
+import { stagePalette } from "./stage-light-view.mjs";
 import { inkStage } from "./black-pond/ink/pond-stage.mjs";
 import { player } from "./black-pond/studio-stage.mjs";
 import { setupInk, bindInk } from "./black-pond/ink/rig.mjs";
@@ -13,7 +14,7 @@ const recipes = new Map(
 );
 
 export function createGreekRenderer(stage, reduced) {
-  const renderStage = inkStage(stage, reduced);
+  const renderStage = inkStage(stage, reduced, () => stagePalette(stage));
   let actors;
   return {
     show(entries, place) {
@@ -101,7 +102,7 @@ function createCast(stage, reduced) {
     const dt =
       last && now - last < 300 && !reduced.matches ? (now - last) / 1000 : 0;
     last = now;
-    const night = stage.dataset.timeOfDay === "night";
+    const palette = stagePalette(stage);
     height = stage.matches('[data-card-shot]:not([data-shore]):has([data-card-subject])') ? 1020 : 600;
     width = height * 2 / 3;
     for (const [figure, slot] of active) {
@@ -138,7 +139,8 @@ function createCast(stage, reduced) {
           dt,
           moving,
           speaking,
-          night,
+          palette,
+          night: palette.night,
           walk: moving ? slot.time : null,
           motion: !reduced.matches,
           facing: actor.facing,
@@ -200,7 +202,7 @@ function createCast(stage, reduced) {
         brush.begin(width, height);
         gl.uniform1f(u.time, s.time);
         gl.uniform1i(u.quality, 2);
-        gl.uniform1f(u.dusk, s.night ? 0.83 : 0.18);
+        gl.uniform1f(u.dusk, s.palette.dusk);
         gl.uniform4f(u.view, scale, width / height, center, floor);
         gl.uniform4f(u.propView, scale, angle, center, floor);
         gl.uniform1f(u.turn, angle);
@@ -212,7 +214,7 @@ function createCast(stage, reduced) {
         ink.capture(u.part);
         brush.finish(1, s.weight);
         ink.draw(
-          { ...s, here: s.lamp, glow: s.night ? 0.5 : 1 },
+          { ...s, here: s.lamp, glow: s.palette.glow },
           scale * height,
           height,
         );
@@ -271,12 +273,12 @@ function createCast(stage, reduced) {
         const render = await createPortrait(gl, role, data);
         drawable = {
           count: render.count, dispose: render.dispose,
-          draw({ time, motion, facing, night, width }) {
+          draw({ time, motion, facing, palette, width }) {
             const angle = actor.rest === "Repose" ? .15 : .4;
             if (scratch.width !== width) scratch.width = width;
             if (scratch.height !== height) scratch.height = height;
             render({ name: actor.rest, time, now: time * 1000, reduced: !motion,
-              turn: facing === "left" ? -angle : angle, night, lamp: false, lit: false });
+              turn: facing === "left" ? -angle : angle, getPalette: () => palette, lamp: false, lit: false });
           },
         };
       } else if (special) {

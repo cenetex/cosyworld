@@ -1,12 +1,16 @@
+import { amber, skyPalette } from "../../stage-palette.mjs";
 import { link, paperContours, tracer } from "./tracing.mjs";
 import { brush as loadBrush } from "../paint.mjs";
 import { shade, sunMap } from "./stage-shadows.mjs";
 import { realmSky } from "./realm-sky.mjs";
+const daylight = skyPalette([1, 1, 1], 0, false, false);
 const common = `
 precision highp float;
 uniform vec4 eye,frame;
 uniform float clock,glow,mirror,haze,breath;
 uniform int realm;
+uniform float darkness,warmth;
+uniform vec3 sunlight,air,water;
 uniform vec4 wick;
 vec4 clip(vec3 p){
   p.y+=breath*smoothstep(.03,.78,p.y);
@@ -112,9 +116,10 @@ void main(){
    c*=mix(vec3(1.),cool,tone);
    if(mat!=7. && world.y<1.5) c*=1.-.64*contact(world);
  }
+ if(realm!=0 && realm!=3 && (mat<2.5 || mat>4.5))c*=sunlight;
  if(wick.w>.5&&(mat<2.5||mat>4.5)){
    vec3 v=wick.xyz-world;
-   c+=glow*vec3(1.,.49,.154)*(.27+.53*max(0.,dot(normalize(v),n)))/(.85+dot(v,v)*4.);
+   c+=glow*${amber}*(.27+.53*max(0.,dot(normalize(v),n)))/(.85+dot(v,v)*4.);
  }
  float mist=smoothstep(5.,32.,d);
  float veil=exp(-abs(world.y-.48)*1.36)*smoothstep(5.,16.,d);
@@ -130,11 +135,7 @@ void main(){
      shade=max(shade,.85*smoothstep(1.45,3.51,abs(ground.x)));
      c*=mix(vec3(.96,.935,.93),vec3(.57,.58,.69),shade);
    }
-   if((realm==2 || realm==5) && (mat<3.5||mat==8.||mat==9.))c*=vec3(.36,.42,.65);
-   if(realm>=4){
-     vec3 air=realm==5?vec3(.148,.198,.328):vec3(.693,.814,.804);
-     c=mix(c,air,.82*smoothstep(6.,24.,d));
-   } else c=mix(c,realm==2?vec3(.126,.147,.332):vec3(.78,.78,.81),.82*mist);
+   c=mix(c,air,.82*(realm>=4?smoothstep(6.,24.,d):mist));
  } else c=mix(c,vec3(.245,.36,.51),.77*mist);
  for(int i=0;i<lightCount;i++){
    vec3 v=lights[i].xyz-world;
@@ -149,10 +150,8 @@ void main(){
    float farBank=smoothstep(5.8,13.,d);
    float low=1.-smoothstep(.64,4.1,world.y);
    float fade=haze*(.39*farBank+.14*low*smoothstep(6.4,15.,d));
-   bool dark=realm==2||realm==5;
-   vec3 air=realm==1?mix(vec3(.66,.747,.84),vec3(.974,.801,.583),.44*max(sun,0.)+.17*low)
-                     :dark?vec3(.165,.194,.35):vec3(.76,.852,.924);
-   c=mix(c,air,fade*(dark?.72:1.));
+   float gold=(1.-darkness)*(.31*max(sun,0.)+.12*low+warmth);
+   c=mix(c,mix(air,vec3(.974,.801,.583),gold),fade*(1.-.28*darkness));
  }
  if(mirror<0.){
    float t=gl_FragCoord.y;
@@ -183,9 +182,8 @@ void main(){
  float x=atan(p.x)+eye.w;
  if(realm!=0){
    vec2 view=vec2(x,p.y*cos(atan(p.x)));
-   vec3 sky=realm==3?heavens(view):realm>=4?highlands(view,realm==5):aegean(view,realm==2);
-   vec3 overcast=realm==2||realm==5?vec3(.165,.194,.35):vec3(.74,.8,.855);
-   pixel=vec4(mix(sky,overcast,max(0.,haze-.78)),1.);
+   vec3 sky=realm==3?heavens(view):realm>=4?highlands(view):aegean(view);
+   pixel=vec4(mix(sky,air,max(0.,haze-.78)),1.);
    return;
  }
  float h=abs(p.y);
@@ -234,7 +232,7 @@ void main(){
   anchor.xy+=(vec2(-v.y,v.x)*off+(start?-.44:.44)*v)*2.*anchor.w/size;
   gl_Position=anchor;
   edge=vec2(off,halfWidth);
-  col=pigment;
+  col=pigment*mix(vec3(1.),sunlight,.55);
 }`;
 const penFragment = `#version 300 es
 precision highp float;
@@ -287,7 +285,7 @@ export function painter(gl) {
       p,
       Object.fromEntries(
         [
-          "realm",
+          "realm", "darkness", "warmth", "sunlight", "air", "water",
           "brushMap",
           "haze",
           "preview",
@@ -334,6 +332,7 @@ export function painter(gl) {
     h,
     {
       realm = 0,
+      palette = daylight,
       haze = 0,
       contacts,
       scenery = false,
@@ -352,6 +351,11 @@ export function painter(gl) {
       gl.useProgram(program);
       const u = uniforms.get(program);
       gl.uniform1i(u.realm, realm);
+      gl.uniform1f(u.darkness, palette.sky);
+      gl.uniform1f(u.warmth, palette.warmth);
+      gl.uniform3fv(u.sunlight, !realm || realm === 3 ? [1, 1, 1] : palette.shade);
+      gl.uniform3fv(u.air, palette.air, 0, 3);
+      gl.uniform3fv(u.water, palette.water, 0, 3);
       gl.uniform1f(u.haze, haze);
       gl.uniform4f(u.eye, ex, ey, ez, yaw);
       gl.uniform4f(u.frame, lens, horizon, cx, w / h);
