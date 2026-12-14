@@ -232,19 +232,72 @@ function platform({ quad, box, beam, grid }) {
     quad("station",[[-5,.386,z-.133],[-3.22,.386,z-.133],[-3.22,.386,z],[-5,.386,z]],oak,.81);
   }
 }
-function courtyard({ quad, box, beam, grid }) {
+function rearEntrance({ quad, box, cylinder }, doors) {
+  const z = -7.67, sill = .452;
+  const tex = (x,y) => [.222 + .44 * (x + 13.34) / 5.18, .173 + .517 * (4.13 - y) / 3.789];
+  function panel(l, r, bottom = .341, top = 4.13) {
+    wall(quad, "yard", l, r, z, bottom, top, [...tex(l,top), ...tex(r,bottom)], 1.02);
+  }
+  let last = -13.34;
+  function entrance(room, x, radius, side) {
+    const open = doors?.[room];
+    const left = x - radius, right = x + radius;
+    const hinge = x + side * radius;
+    const angle = open ? side * 1.28 : 0;
+    const leaf = (u,y) => [
+      hinge + (u-hinge) * Math.cos(angle), y, z + .018 - (u-hinge) * Math.sin(angle),
+    ];
+    const parlour = room === "parlour";
+    const top = u => parlour ? 1.994 + .383*Math.sqrt(Math.max(0,1-u*u)) : 2.508;
+    panel(last, left);
+    last = right;
+    panel(left, right, .341, sill);
+    const steps = parlour ? 22 : 1;
+    for (let i = 0; i < steps; i++) {
+      const u = i * 2 / steps - 1, v = (i + 1) * 2 / steps - 1;
+      const a = x + radius*u, b = x + radius*v, h = top(u), k = top(v);
+      quad("yard", [[a,4.13,z],[b,4.13,z],[b,k,z],[a,h,z]],
+        [tex(a,4.13),tex(b,4.13),tex(b,k),tex(a,h)], 1.02);
+      quad("yard", [leaf(a,h),leaf(b,k),leaf(b,sill),leaf(a,sill)],
+        [tex(a,h),tex(b,k),tex(b,sill),tex(a,sill)], open ? 1.24 : 1.02);
+      if (open) quad("#582e20", [[a,h,z],[b,k,z],[b,k,z-.82],[a,h,z-.82]]);
+    }
+    for (const y of [.67,1.68])
+      cylinder("#b27b48", [hinge,y,z+.042], .151, .022, .022);
+    const handle = leaf(x - side * (radius-.083), 1.35);
+    box("#d09950", handle, [.054,.062,.075], undefined, 1.15, angle);
+    if (!open) return;
+    const edge = leaf(x - side * radius, sill);
+    const height = top(1) - sill;
+    box("#633521", [edge[0],sill + height/2,edge[2]], [.043,height,.067], undefined, 1, angle);
+    for (const jamb of [left, right]) {
+      box("station", [jamb,1.45,z-.402], [.044,2,.819], oak, 1.8);
+      box("#d59548", [jamb,1.22,z-.09], [.047,1.54,.039]);
+    }
+    wall(quad, room, left, right, z-.81, sill, 2.56,
+      parlour ? [.284,.124,.54,.79] : [.29,.132,.598,.85], parlour ? 1.27 : 1.48);
+    box("station", [x,.425,z-.39], [radius*2,.059,.88], plank, 1.6);
+    quad("yard", [[left,.455,z],[right,.455,z],[right+.14,.455,-6.914],[left-.14,.455,-6.914]],
+      [.442,.88,.579,.941], [2.1,2,1.4,1.58]);
+    const floorUV = ([u,,v]) => [.16 + .683*(u-yard.left)/(yard.right-yard.left),
+      .713 + .558*(v-yard.back)/(yard.front-yard.back)];
+    const ray = (u,t) => [x + u*(radius+.18+.42*t), yard.floor+.003, -6.91 + 2.34*t];
+    const falloff = (u,t) => .86 + 1.48*(1-t)**2*(1-u*u);
+    for (let i = -5; i < 5; i++) for (let j = 0; j < 4; j++) {
+      const a = i/5, b = (i+1)/5, c = j/4, d = (j+1)/4;
+      const strip = [ray(a,c),ray(b,c),ray(b,d),ray(a,d)];
+      quad("yard", strip, strip.map(floorUV), [falloff(a,c),falloff(b,c),falloff(b,d),falloff(a,d)]);
+    }
+  }
+  entrance("parlour", -10.94, .415, -1);
+  entrance("kitchen", -9.35, .449, 1);
+  panel(last, -8.16);
+}
+
+function courtyard(kit, doors) {
+  const { quad, box, beam, grid } = kit;
   foundation(grid, "yard", yard, [0.16, 0.713, 0.843, 0.992], 0.86);
-  wall(
-    quad,
-    "yard",
-    -13.34,
-    -8.16,
-    -7.67,
-    0.341,
-    4.13,
-    [0.222, 0.173, 0.662, 0.69],
-    1.02,
-  );
+  rearEntrance(kit, doors);
   wall(
     quad,
     "yard",
@@ -341,6 +394,6 @@ export function buildShore(kit, state) {
     );
   if (state.mirror) lookingGlass(kit);
   if (state.station) platform(kit);
-  if (state.back) courtyard(kit);
+  if (state.back) courtyard(kit, state.doors);
   for (const light of state.lights.slice(0, 7)) lampPost(kit, light);
 }
