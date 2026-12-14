@@ -1,6 +1,8 @@
 import { expect, it } from "vitest";
 import { learnedPlan } from "../v2/card-game/adaptive-learning.mjs";
+import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { encodeSave } from "../v2/card-game/world.mjs";
+import { withPlanRanker } from "../v2/card-game/world/ranker.mjs";
 import { advance, scenario } from "../v2/scripts/social-forks.mjs";
 import { travelCases } from "../v2/scripts/social-travel.mjs";
 import { crowdCases } from "../v2/scripts/social-crowds.mjs";
@@ -101,4 +103,18 @@ it("gates v8 neural choices safely away from human targets while preserving open
   expect(v8Hybrid).toMatchObject({player:baseline.player, caller:baseline.caller, harbor:true, reversals:0, refusals:0});
   expect(hybridV8Policy().idleOnly).toBe(true);
   expect(hybridV8Policy().socialPrior).toBeTypeOf("function");
+});
+
+it("applies gated v8 by default in live dispatchShared while honoring explicit null override", () => {
+  const f = travelCases("selection")[1];
+  const created = dispatchShared({ op: "create", save: encodeSave(f.s), seed: f.seed });
+  const view = dispatchShared({ op: "view", world: created.world, actor: "vale", claimed: ["vale"], present: ["vale"] });
+  const wait = view.actions.find(a => a.kind === "wait" && !a.sleep && !a.guards);
+  const live = dispatchShared({ op: "play", world: created.world, action: wait, actor: "vale", claimed: ["vale"], present: ["vale"] });
+  const explicitV8 = withPlanRanker(gatedV8Policy(), () =>
+    dispatchShared({ op: "play", world: created.world, action: wait, actor: "vale", claimed: ["vale"], present: ["vale"] }));
+  const explicitRules = withPlanRanker(null, () =>
+    dispatchShared({ op: "play", world: created.world, action: wait, actor: "vale", claimed: ["vale"], present: ["vale"] }));
+  expect(encodeSave(live.world)).toBe(encodeSave(explicitV8.world));
+  expect(encodeSave(live.world)).not.toBe(encodeSave(explicitRules.world));
 });
