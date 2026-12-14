@@ -59,6 +59,18 @@ import { settleStrandedWayfinder } from "./world/elysium-travel.mjs";
 import { dialogueCast } from "./scene-cast.mjs";
 import { speechOccasions } from "./speech-occasions.mjs";
 import { elysiumTalk, resetImportedElysiumEncounters } from "./elysium-models.mjs";
+import { hasPlanRankerOverride, withPlanRanker } from "./world/ranker.mjs";
+import { createGatedV8Hook } from "./world/social-v8.mjs";
+import v5SocialWeights from "./world/social-prior-weights.json" with { type: "json" };
+import v8SocialWeights from "./world/social-v8-weights.json" with { type: "json" };
+
+let cachedLiveSocialHook = null;
+function liveSocialHook() {
+  return (cachedLiveSocialHook ??= createGatedV8Hook(
+    v8SocialWeights.neural,
+    v5SocialWeights.neural,
+  ));
+}
 
 function validateTransition(world) {
   settleStrandedWayfinder(world);
@@ -320,13 +332,17 @@ export function dispatchShared(request) {
         : request.action || (candidates.length === 1 ? candidates[0] : null);
     const before = world.eventSeq;
     const previousLevel = levelOf(world, actor);
-    const result = play(
-      world,
-      action,
-      request.revision ?? world.revision,
-      actor,
-      request.elysiumPortraits,
-    );
+    const runPlay = () =>
+      play(
+        world,
+        action,
+        request.revision ?? world.revision,
+        actor,
+        request.elysiumPortraits,
+      );
+    const result = hasPlanRankerOverride()
+      ? runPlay()
+      : withPlanRanker(liveSocialHook(), runPlay);
     if (!result.ok)
       return { ok: false, world: stored(world), error: result.error };
     // The voices this play named, fixed now: an enter or expire before its

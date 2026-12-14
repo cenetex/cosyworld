@@ -942,14 +942,18 @@ export function rankAction(s, actor, actions, weights, onChoice = null) {
   return bestAction;
 }
 
-let activeHook = null;
+let activeHook = undefined;
 
 export function setPlanRanker(hook) {
-  activeHook = hook || null;
+  activeHook = hook === undefined ? undefined : hook || null;
 }
 
 export function getPlanRanker() {
-  return activeHook;
+  return activeHook ?? null;
+}
+
+export function hasPlanRankerOverride() {
+  return activeHook !== undefined;
 }
 
 export function withPlanRanker(hook, fn) {
